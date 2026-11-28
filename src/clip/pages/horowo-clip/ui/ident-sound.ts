@@ -7,6 +7,8 @@ import { IDENT_CUES } from './ident-cues';
 const HISS = { snow: 0.07, card: 0.03 } as const;
 /** The beeps: a test tone's pitch and level, a short pip and the last long one. */
 const BEEP = { hz: 1000, gain: 0.16, pip: 0.12, last: 0.55 } as const;
+/** The last beep sounds a tritone over the pips. */
+const TRITONE = Math.SQRT2;
 /** How long a level takes to change, so no edge clicks. */
 const RAMP = 0.012;
 /** The band the hiss is heard in: tape hiss, not rumble. */
@@ -17,7 +19,8 @@ export type Hush = () => void;
 
 /**
  * Plays the pre-roll's sound on `audio` — the tape hiss from the snow to the
- * song's first hit, a beep on each line the test card writes — with film
+ * song's first hit, a beep on each line the test card writes, the address's
+ * a tritone higher — with film
  * time `from` heard at the context's time `at`. The page runs it on an
  * `AudioContext`, the film on an `OfflineAudioContext`, so both hear one
  * score.
@@ -54,12 +57,12 @@ export function identSound(
     sources.push(hiss);
   }
   const beeps = [
-    ...lines.map((cue) => [cue, BEEP.pip] as const),
-    [address, BEEP.last] as const,
+    ...lines.map((cue) => [cue, BEEP.pip, BEEP.hz] as const),
+    [address, BEEP.last, BEEP.hz * TRITONE] as const,
   ];
-  for (const [cue, length] of beeps) {
+  for (const [cue, length, hz] of beeps) {
     if (cue < from) continue;
-    sources.push(beep(audio, when(cue), length));
+    sources.push(beep(audio, when(cue), length, hz));
   }
   return () => {
     for (const source of sources) source.stop();
@@ -100,13 +103,14 @@ function noise(
   return new AudioBufferSourceNode(audio, { buffer });
 }
 
-/** A test tone `length` seconds long from `at`, its edges ramped. */
+/** A test tone at `hz`, `length` seconds long from `at`, its edges ramped. */
 function beep(
   audio: BaseAudioContext,
   at: number,
   length: number,
+  hz: number,
 ): OscillatorNode {
-  const tone = new OscillatorNode(audio, { frequency: BEEP.hz });
+  const tone = new OscillatorNode(audio, { frequency: hz });
   const level = new GainNode(audio, { gain: 0 });
   tone.connect(level).connect(audio.destination);
   level.gain.setValueAtTime(0, at);

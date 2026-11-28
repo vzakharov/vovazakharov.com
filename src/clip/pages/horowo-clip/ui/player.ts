@@ -2,7 +2,6 @@ import { type ClipFilmHook, FILM_HOOK } from '@/clip/shared/film';
 import { INK_PALETTE, penAt, STAGE } from '@/clip/shared/ink';
 import { FILM_END, filmTime, PREROLL, SONG_SECONDS } from '@/clip/shared/score';
 import { frame, type Shot } from '@/clip/shared/timeline';
-import { sungLine } from '@/clip/features/sung-line';
 
 import { fitStage, type PlayerMode, type StageFit } from '../lib/stage-fit';
 import { base64, wav } from '../lib/wav';
@@ -48,7 +47,6 @@ export function mountPlayer(
     ctx.clip();
     const pen = penAt(ctx, t);
     frame(pen, shots);
-    sungLine(pen);
     ctx.restore();
   };
 
