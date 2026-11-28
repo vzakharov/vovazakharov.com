@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 2473,
+    "inputTokens": 2477,
     "cacheWrite5mTokens": 513,
-    "cacheWrite1hTokens": 352930,
-    "cacheReadTokens": 29841395,
-    "outputTokens": 82752,
+    "cacheWrite1hTokens": 356286,
+    "cacheReadTokens": 30172698,
+    "outputTokens": 83049,
     "thinkingTokens": 22106,
-    "responses": 150,
-    "costUsd": 10.459216000000001
+    "responses": 152,
+    "costUsd": 10.558280600000002
   },
   "estimate": {
     "at": "2026-11-28T21:38:12.466Z",
@@ -66,18 +66,18 @@
   "url": "https://claude.ai/code/session_01DaohkBuyNSrohGQdqvY3Yu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-11-28T21:14:22.847Z",
-  "lastResponseAt": "2026-11-28T22:28:38.902Z",
+  "lastResponseAt": "2026-11-28T23:11:35.153Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 313,
+    "inputTokens": 317,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 352930,
-    "cacheReadTokens": 29538309,
-    "outputTokens": 74379,
+    "cacheWrite1hTokens": 356286,
+    "cacheReadTokens": 29869612,
+    "outputTokens": 74676,
     "thinkingTokens": 22106,
-    "responses": 149,
-    "costUsd": 10.219933800000002
+    "responses": 151,
+    "costUsd": 10.318998400000002
   },
   "subagents": {
     "inputTokens": 0,
@@ -91,14 +91,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 2473,
+      "inputTokens": 2477,
       "cacheWrite5mTokens": 513,
-      "cacheWrite1hTokens": 352930,
-      "cacheReadTokens": 29841395,
-      "outputTokens": 82752,
+      "cacheWrite1hTokens": 356286,
+      "cacheReadTokens": 30172698,
+      "outputTokens": 83049,
       "thinkingTokens": 22106,
-      "responses": 150,
-      "costUsd": 10.459216000000001
+      "responses": 152,
+      "costUsd": 10.558280600000002
     }
   },
   "warnings": [],
@@ -125,19 +125,21 @@
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 361,
+        "estimatedUsd": 0.002888
       },
       "billedUsd": 0.23928220000000003
     }
   ],
   "telemetry": {
-    "events": 150,
-    "matched": 149,
-    "matchedTableUsd": 10.219933800000002,
-    "matchedEventUsd": 10.219933800000002,
+    "events": 152,
+    "matched": 151,
+    "matchedTableUsd": 10.318998400000002,
+    "matchedEventUsd": 10.318998400000002,
     "unseen": {
       "compact": {
         "inputTokens": 2160,
