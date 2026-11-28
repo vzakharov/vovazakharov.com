@@ -1,0 +1,109 @@
+{
+  "total": {
+    "inputTokens": 17,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 68628,
+    "cacheReadTokens": 835896,
+    "outputTokens": 3153,
+    "thinkingTokens": 455,
+    "responses": 8,
+    "costUsd": 0.7793311999999999
+  },
+  "estimate": {
+    "at": "2026-11-28T21:14:53.356Z",
+    "subjectLine": "docs: pick up the clip lead awaiting the second verdict",
+    "parts": [
+      {
+        "hours": 0.25,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "picking up a nine-package run means checking each branch is merged and the release is current before any verdict is acted on"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-11-28T21:14:42.873Z",
+    "contextTokens": 117249,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 53687,
+      "cacheReadTokens": 367264,
+      "outputTokens": 1123,
+      "thinkingTokens": 52,
+      "responses": 4,
+      "costUsd": 0.5254487999999999
+    }
+  },
+  "sessionId": "08e3f958-efd4-5585-a86d-0d46065c4b84",
+  "branch": "claude/horowo-clip-lrxscd",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take claude/horowo-clip-lrxscd — второй монтаж по вердикту лежит в релизе, vet зелёный, ждёт второго вердикта Вовы",
+  "prs": [
+    295
+  ],
+  "url": "https://claude.ai/code/session_01DaohkBuyNSrohGQdqvY3Yu",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-11-28T21:14:22.847Z",
+  "lastResponseAt": "2026-11-28T21:15:03.233Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 17,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 68628,
+    "cacheReadTokens": 835896,
+    "outputTokens": 3153,
+    "thinkingTokens": 455,
+    "responses": 8,
+    "costUsd": 0.7793311999999999
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 17,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 68628,
+      "cacheReadTokens": 835896,
+      "outputTokens": 3153,
+      "thinkingTokens": 455,
+      "responses": 8,
+      "costUsd": 0.7793311999999999
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 8,
+    "matched": 8,
+    "matchedTableUsd": 0.7793311999999999,
+    "matchedEventUsd": 0.7793312000000001,
+    "unseen": {}
+  },
+  "operatorWords": {
+    "chat": 32,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 1724,
+    ".json": 261,
+    ".ts": 19119,
+    ".tsx": 44,
+    ".scss": 12
+  }
+}
