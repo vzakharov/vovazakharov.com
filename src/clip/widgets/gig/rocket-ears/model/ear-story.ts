@@ -21,9 +21,10 @@ type Beat = Moment & { story: number };
  */
 const BEATS: readonly Beat[] = [
   { story: 0, flight: -5, centre: [480, 2130], zoom: 1.9 },
-  { story: 3, flight: -2, centre: [520, 2110], zoom: 1.7 },
-  { story: 5, flight: 0.5, centre: [470, 2060], zoom: 1.3 },
-  { story: 7, flight: 1.7, centre: [480, 1900], zoom: 1 },
+  { story: 3, flight: -2, centre: [520, 2140], zoom: 2.1 },
+  { story: 5, flight: 0.5, centre: [480, 2100], zoom: 2 },
+  { story: 6.2, flight: 1.3, centre: [480, 1960], zoom: 1.6 },
+  { story: 7, flight: 1.7, centre: [480, 1840], zoom: 1.1 },
   { story: 8.5, flight: 2.3, centre: [480, 1380], zoom: 0.46 },
   { story: 10, flight: 3, centre: [480, 760], zoom: 0.5 },
   { story: 12, flight: 4.4, centre: [480, 250], zoom: 0.66 },
@@ -64,8 +65,8 @@ const section = (name: string) => {
  */
 const ALONG: ReadonlyArray<readonly [number, number]> = [
   [section('double time').from, 0],
-  [section('double time').to, 0.44],
-  [section('chorus').from, 0.44],
+  [section('double time').to, 0.51],
+  [section('chorus').from, 0.51],
   [section('chorus').to, 0.66],
   [section('melodic bridge').from, 0.66],
   [section('melodic bridge').to, 0.8],

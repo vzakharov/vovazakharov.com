@@ -97,6 +97,14 @@ const CROPS = {
     anchor: [0.42, 0.4],
     spin: 6,
   },
+  'vocal roar': {
+    role: 'vocal',
+    target: [0, -560],
+    zoom: 2.5,
+    cant: -6,
+    anchor: [0.5, 0.5],
+    spin: 5,
+  },
   'vocal eye': {
     role: 'vocal',
     target: [-50, -620],

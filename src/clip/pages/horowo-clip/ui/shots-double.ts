@@ -10,9 +10,11 @@ const wide = gigWide();
 
 // The section cut on the half-beat, each entry a picture and how many
 // half-beats it holds: the wide slams in, then pieces of the players tear by,
-// a whole player now and then. The audience's ears come back further along
-// each time — twitching, then smoking — and take the last bar and a half,
-// the first of them leaving their heads as the verse comes in.
+// a whole player now and then. The singer's roar is his face filling the
+// frame, mouth open. The audience's ears come back further along each time —
+// twitching, then smoking — and take the last two bars and a half: sparks at
+// the roots, the lift-off, the first of them rising over the heads as the
+// verse comes in.
 const CUTS: ReadonlyArray<readonly [Drawing, number]> = [
   [wide, 2],
   [gigPart('guitar pick'), 1],
@@ -25,16 +27,13 @@ const CUTS: ReadonlyArray<readonly [Drawing, number]> = [
   [gigPart('bass neck'), 1],
   [gigPart('drums tom'), 1],
   [gigPart('vocal eye'), 1],
-  [wide, 2],
-  [gigPart('guitar neck'), 1],
-  [gigPart('boot'), 1],
+  [wide, 1],
+  [gigPart('vocal roar'), 3],
   [gigPart('drums jaw'), 1],
   [rocketEars(0.22), 2],
   [gigClose('vocal'), 1],
-  [gigPart('guitar headstock'), 2],
-  [gigPart('drums eye'), 1],
-  [gigPart('boot'), 1],
-  [rocketEars(0.3), 6],
+  [gigPart('bass pick'), 1],
+  [rocketEars(0.34), 9],
 ];
 
 function cuts(): Shot[] {
