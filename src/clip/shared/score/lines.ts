@@ -3,7 +3,7 @@ import { CALL_WORDS, CHANT_WORDS, SUNG_LINES, type Word } from './words';
 /** Who sings a line: the lead, the verse's shouted call, or the chant. */
 const LINE_KINDS = ['sung', 'call', 'chant'] as const;
 
-export type LineKind = (typeof LINE_KINDS)[number];
+type LineKind = (typeof LINE_KINDS)[number];
 
 /** One line of the song as the words publish it, from its first word's onset to its last word's end. */
 export type Line = Word & {
@@ -75,9 +75,3 @@ export const LYRIC_LINES: readonly Line[] = linesOf(
   CALL_WORDS,
   CHANT_WORDS,
 );
-
-/** The latest line begun by `t`, whether or not it is still being sung; none before the first. */
-export const lineAt = (
-  t: number,
-  lines: readonly Line[] = LYRIC_LINES,
-): Line | undefined => lines.findLast((line) => line.from <= t);

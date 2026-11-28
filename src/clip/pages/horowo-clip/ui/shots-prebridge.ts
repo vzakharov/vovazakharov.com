@@ -1,9 +1,4 @@
-import {
-  beatSeconds,
-  CHANT,
-  VERSE_CALLS,
-  within,
-} from '@/clip/shared/score';
+import { beatSeconds, CHANT, VERSE_CALLS, within } from '@/clip/shared/score';
 import type { Shot } from '@/clip/shared/timeline';
 import { channel } from '@/clip/widgets/channels';
 import { spoonBunnyReveal } from '@/clip/widgets/spoon-bunny';
@@ -38,7 +33,7 @@ const channels: readonly Shot[] = starts.map((start, n) => ({
 const lastChant = starts.at(-1) ?? from;
 const SHO = 77.46;
 if (!(SHO > lastChant && SHO < to)) {
-  throw new Error('The last chant\'s «ШО» is not in the pre-bridge');
+  throw new Error("The last chant's «ШО» is not in the pre-bridge");
 }
 
 const reveal = spoonBunnyReveal({ from: SHO - 0.14, to: SHO });
