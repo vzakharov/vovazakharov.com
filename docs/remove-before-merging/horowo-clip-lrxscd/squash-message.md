@@ -20,9 +20,8 @@ follows the vocal stem's loudness, so the mask sings. Against him
 stands the ghost bunny the words take off the wallpaper. Two pictures
 tell the story apart: a worn VHS broadcast of channel «ГБ» for the
 gig, the meadow chorus and the channels, and a clean dark frame for
-the face, the bedroom, the ward and the ending. The sung line is set
-over the picture throughout by one overlay, except where the picture
-letters it itself.
+the face, the bedroom, the ward and the ending. No caption carries
+the sung words; only the picture letters a few of them itself.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
