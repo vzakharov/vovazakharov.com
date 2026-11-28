@@ -28,9 +28,12 @@ const BRIDGE = sectionNamed('melodic bridge');
 const BEAT = beatSeconds(BRIDGE);
 const beat = (n: number): number => BRIDGE.from + n * BEAT;
 
-/** The looks away, in beats from the section's start: each longer than the last. */
+/**
+ * The looks away, in beats from the section's start: each longer than the
+ * last, the first half a bar after the spoon bunny's face leaves him.
+ */
 const AWAY: ReadonlyArray<readonly [number, number]> = [
-  [6, 8],
+  [3.5, 5.5],
   [11, 13.5],
   [16, 19],
   [21.5, 25],

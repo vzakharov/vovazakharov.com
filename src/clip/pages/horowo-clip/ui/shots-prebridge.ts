@@ -1,7 +1,6 @@
 import {
   beatSeconds,
   CHANT,
-  KICKS,
   VERSE_CALLS,
   within,
 } from '@/clip/shared/score';
@@ -34,13 +33,15 @@ const channels: readonly Shot[] = starts.map((start, n) => ({
   }),
 }));
 
-// The spoon bunny's head lands round on the last kick before the bridge,
-// leaving the face up until the cut.
+// The spoon bunny's head lands round on the last chant's «ШО», read off the
+// vocal stem a kick after its «РО».
 const lastChant = starts.at(-1) ?? from;
-const landing = KICKS.find((k) => k > lastChant + 0.25 && k < to - 0.2);
-if (landing === undefined) throw new Error('No kick to land the reveal on');
+const SHO = 77.46;
+if (!(SHO > lastChant && SHO < to)) {
+  throw new Error('The last chant\'s «ШО» is not in the pre-bridge');
+}
 
-const reveal = spoonBunnyReveal({ from: landing - 0.16, to: landing - 0.02 });
+const reveal = spoonBunnyReveal({ from: SHO - 0.14, to: SHO });
 
 /**
  * The pre-bridge: the zapping slowed to a crawl, one channel to each chant,
@@ -52,11 +53,11 @@ export const PREBRIDGE_SHOTS: readonly Shot[] = [
 ];
 
 /**
- * The bunny's face held a beat into the bridge, long enough to be read. It
- * cuts into the bridge's opening, so it goes after the bridge's shots.
+ * The bunny's face held half a bar from «ШО», into the bridge. It cuts into
+ * the bridge's opening, so it goes after the bridge's shots.
  */
 export const REVEAL_HOLD: Shot = {
   from: to,
-  to: to + beatSeconds(PREBRIDGE),
+  to: SHO + 2 * beatSeconds(PREBRIDGE),
   draw: reveal,
 };

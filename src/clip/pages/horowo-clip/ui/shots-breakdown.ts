@@ -19,7 +19,7 @@ import {
 } from '@/clip/widgets/ending';
 import { gigClose, gigWide, rocketEars } from '@/clip/widgets/gig';
 import { meadowParty } from '@/clip/widgets/meadow-party';
-import { spoonBunny } from '@/clip/widgets/spoon-bunny';
+import { spoonBunny, spoonBunnyReveal } from '@/clip/widgets/spoon-bunny';
 import { wardHole, wardInsert } from '@/clip/widgets/ward';
 
 import { sectionNamed } from './stand-in';
@@ -70,6 +70,12 @@ const HOLE_1 = { from: 103.3, to: 105.523 } as const;
 const HOLE_2 = { from: 112.7, to: 114.724 } as const;
 /** Where the held chord of the second hole changes: his head steps nearer. */
 const HOLE_2_STEPS = [113.2, 113.8, 114.3] as const;
+/**
+ * The spoon bunny's hanging eye, flashed into his last step nearer on the
+ * last shout's «ХОРО», as the operator hears it: the master's vocal band is
+ * buried under the held chord there.
+ */
+const EYE_FLASH = { from: 114.4, to: 114.55 } as const;
 /** Instants the whole band stops dead inside a riff. */
 const DROPOUTS = [
   { from: 97.33, to: 97.51 },
@@ -116,8 +122,9 @@ const black: Drawing = ({ ctx }) => {
 
 /**
  * The breakdown and the ending: the clip's pictures torn through on every
- * half beat and every kick, the holes gone still and wrong, then the bunny
- * with the globe on the last shout and the pull back into silence.
+ * half beat and every kick, the holes gone still and wrong — the second
+ * stabbed once by the hanging eye — then the bunny with the globe on the last
+ * shout and the pull back into silence.
  */
 export const BREAKDOWN_SHOTS: readonly Shot[] = [
   riff(BREAKDOWN.from, HOLE_1.from, 2, { fury: [0.3, 0.7], seed: 31 }),
@@ -125,6 +132,10 @@ export const BREAKDOWN_SHOTS: readonly Shot[] = [
   riff(HOLE_1.to, HOLE_2.from, 2, { fury: [0.6, 1], seed: 47 }),
   ...DROPOUTS.map((span) => ({ ...span, draw: black })),
   { ...HOLE_2, draw: staringHead(HOLE_2_STEPS) },
+  {
+    ...EYE_FLASH,
+    draw: spoonBunnyReveal({ from: EYE_FLASH.from - 1, to: EYE_FLASH.from }),
+  },
   riff(HOLE_2.to, LAST_SHOUT, 4, { fury: [1, 1], seed: 59 }),
   { from: LAST_SHOUT, to: FILM_END, draw: pullBack(STEPS, SWITCH_OFF) },
 ];
