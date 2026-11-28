@@ -254,6 +254,38 @@ Corrected at about 18:10 UTC, quoting the lead's «три строки стоп�
 
 So not a stack: one word in one place, changing on each «шо» — «хорошо», then its ШО capital, then that ШО larger still, the «хоро» staying put. The rest of the reading stands (the break's lettering, over the verse's last picture, C's export, the overlay silenced).
 
+## The second verdict
+
+On the second cut, at about 21:00 UTC on 2026-11-28, to a new lead session on the same account, verbatim:
+
+> так, почти всё идеально, осталось:
+> 1- в заставке, четвертый бип давай на тритон выше
+> 1.5- перед самым началом ("не сдох...") нужно показать черноту, то есть картинка должна начинаться ровно с "не"
+> 2- интро -- давай начинать с меньшего лица, и увиличивать его на каждый такт. Вторая половина интро при этом должна как-то различаться, а то у нас просто по кругу одни и те же штуки "в углу" идут.
+> 3- подписи слов (в смысле тех что по тексту идут) везде убрать, чё-т не смотрится
+> 4- на "как, сука, хорошо" в интро вообще челюсть не двигается
+> переход "через язык к выступлению" -- отлично
+> 5- на рык на ~23.5 лучше показать крупный план лица с открытым ртом
+> 6- больше времени уделить взлетанию "ушей-ракет", пока это последняя split-second, и там вообще непонятно
+> 7- на зарядке вместо подписи "ЗАРЯДКА" -- "СЕРОТОНИНОПАД!"
+> 8- болтающийся глаз -- сейчас выпадает на "хоРОшо", нужно на "хороШО", и подольше подержать, где-то полтакта, чтобы успеть показать начало засыпания, которое ещё через полтакта перейдёт в танцующих на поляне. дальше -- ок
+> 9- болтающийся глаз показать на split second на последние "ХОРО", сейчас это где идёт последний зум-ин аватара перед сменой на зайца с шаром.
+>
+> сейчас 86% недельной квоты, но мы на Опусе, и правки кажутся в основном механическими, поэтому, думаю, должно хватить
+
+The lead's readings, built by the lead alone with no children:
+
+1. The fourth beep is the address's long one; it sounds at √2 times the pips' 1000 Hz.
+2. (1.5) Black from the song's first hit to «Не» at 0.6 s; the face's shot starts on the first sung line.
+3. (2) The face starts at about a third of its old size and steps nearer on every bar, to the old size on «Как, сука, хорошо». The second half differs: from «И на стене дурдома» the black is the ward's wall in shadow, its tallies scratched in as the stanza goes on, and each emblem stays where it lands, so the corners fill up; the wall-scrap emblem is gone, the wall itself standing for it.
+4. (3) The overlay of sung lines is removed from the whole film, and its feature with it. The words the scenes letter themselves (the chorus's break, «хороШО», the ward's scratching) stay.
+5. (4) The jaw was held fully open from «Как» on; it now follows the voice through the line and hangs open only for the fall into the mouth. The face still startles on «Как».
+6. (5) The roar is on the vocal stem at 23.8–24.3 s; the singer's face fills the frame there for three half-beats from 23.58 s, mouth open with the voice.
+7. (6) The double time's last nine half-beats (2.3 s) are the rocket ears' take-off, the camera close on the heads and tilting up after the ears; the chorus's returns pick the story up from there.
+8. (7) The aerobics show's caption reads «СЕРОТОНИНОПАД!».
+9. (8) The last chant's «ШО» is at 77.46 s on the vocal stem, a kick after its «РО», where the face landed. The face now lands on «ШО» and holds half a bar; half a bar of him falling asleep follows, then the meadow's dancers, the bridge's first look away moved from beat 6 to beat 3.5.
+10. (9) The «ХОРО» he hears is inside the staring head's last step nearer, before the bunny with the globe; the master's vocal band is buried under the held chord there, so it is placed by his ear: the spoon bunny's face flashes for 0.15 s at 114.4 s.
+
 ## Typed into a child's session
 
 The operator also writes to the children directly; each such message is kept here as the child reported it.
