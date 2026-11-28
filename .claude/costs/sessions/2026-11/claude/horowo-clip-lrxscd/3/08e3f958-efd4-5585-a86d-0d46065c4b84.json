@@ -1,23 +1,41 @@
 {
   "total": {
-    "inputTokens": 17,
+    "inputTokens": 241,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 68628,
-    "cacheReadTokens": 835896,
-    "outputTokens": 3153,
-    "thinkingTokens": 455,
-    "responses": 8,
-    "costUsd": 0.7793311999999999
+    "cacheWrite1hTokens": 248488,
+    "cacheReadTokens": 24922254,
+    "outputTokens": 62869,
+    "thinkingTokens": 19877,
+    "responses": 116,
+    "costUsd": 8.230698800000003
   },
   "estimate": {
-    "at": "2026-11-28T21:14:53.356Z",
-    "subjectLine": "docs: pick up the clip lead awaiting the second verdict",
+    "at": "2026-11-28T21:38:12.466Z",
+    "subjectLine": "feat: the clip's second verdict — nine notes built, the film re-shot",
     "parts": [
       {
-        "hours": 0.25,
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "designer",
+        "comment": "nine directing calls on picture and timing — the intro's second half, the take-off's framing, where a flash lands — each judged from stills"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "the changes cross the shot lists, two widgets and the ident's audio graph, kept inside the slice rules"
+      },
+      {
+        "hours": 0.5,
+        "grade": "senior",
+        "role": "audio-engineer",
+        "comment": "placing the roar, «ШО» and «ХОРО» meant reading the vocal stem and the master's vocal band"
+      },
+      {
+        "hours": 1.0,
         "grade": "senior",
         "role": "producer",
-        "comment": "picking up a nine-package run means checking each branch is merged and the release is current before any verdict is acted on"
+        "comment": "taking the run over cold, recording the verdict and rerunning the film, release and review tail"
       }
     ],
     "comment": null
@@ -48,18 +66,18 @@
   "url": "https://claude.ai/code/session_01DaohkBuyNSrohGQdqvY3Yu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-11-28T21:14:22.847Z",
-  "lastResponseAt": "2026-11-28T21:15:03.233Z",
+  "lastResponseAt": "2026-11-28T21:40:02.916Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 17,
+    "inputTokens": 241,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 68628,
-    "cacheReadTokens": 835896,
-    "outputTokens": 3153,
-    "thinkingTokens": 455,
-    "responses": 8,
-    "costUsd": 0.7793311999999999
+    "cacheWrite1hTokens": 248488,
+    "cacheReadTokens": 24922254,
+    "outputTokens": 62869,
+    "thinkingTokens": 19877,
+    "responses": 116,
+    "costUsd": 8.230698800000003
   },
   "subagents": {
     "inputTokens": 0,
@@ -73,36 +91,36 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 17,
+      "inputTokens": 241,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 68628,
-      "cacheReadTokens": 835896,
-      "outputTokens": 3153,
-      "thinkingTokens": 455,
-      "responses": 8,
-      "costUsd": 0.7793311999999999
+      "cacheWrite1hTokens": 248488,
+      "cacheReadTokens": 24922254,
+      "outputTokens": 62869,
+      "thinkingTokens": 19877,
+      "responses": 116,
+      "costUsd": 8.230698800000003
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 8,
-    "matched": 8,
-    "matchedTableUsd": 0.7793311999999999,
-    "matchedEventUsd": 0.7793312000000001,
+    "events": 116,
+    "matched": 116,
+    "matchedTableUsd": 8.230698800000003,
+    "matchedEventUsd": 8.230698800000003,
     "unseen": {}
   },
   "operatorWords": {
-    "chat": 32,
+    "chat": 245,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1724,
-    ".json": 261,
-    ".ts": 19119,
+    ".md": 1756,
+    ".json": 289,
+    ".ts": 18793,
     ".tsx": 44,
     ".scss": 12
   }
