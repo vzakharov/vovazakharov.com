@@ -131,7 +131,7 @@ function studio(pen: Pen): void {
   }
   box(pen, aerobics.floor, [0, FLOOR, WIDTH, HEIGHT - FLOOR]);
   box(pen, aerobics.stripe, [0, FLOOR - 10, WIDTH, 14]);
-  caption(pen, 'ЗАРЯДКА', [WIDTH / 2, 34], 8);
+  caption(pen, 'СЕРОТОНИНОПАД!', [WIDTH / 2 + 30, 34], 6);
 }
 
 /**
