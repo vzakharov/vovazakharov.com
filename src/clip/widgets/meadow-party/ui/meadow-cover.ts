@@ -23,6 +23,11 @@ const BLOCK_PITCH = 122;
 const BLOCK_FLOOR = 950;
 const ARCH_RISE = 70;
 const ARCH_TIP = 16;
+// Each block's slip off the arch, so it reads as tossed rather than ruled:
+// along it, up off it, and its tip.
+const SLIP_X = [-8, 6, -4, 9, -3, 7, -6] as const;
+const SLIP_Y = [4, -12, 9, -6, 13, -9, 6] as const;
+const SLIP_TIP = [-6, 5, -4, 7, -8, 3, -2] as const;
 
 // The three bunnies standing over the blocks, right of the sun and in its
 // gaze: x, y as the bunny places it, its size and its arms.
@@ -33,8 +38,13 @@ const BUNNIES = [
 ] as const;
 const SUN = { x: 190, y: 180 } as const;
 
-// «грёбаный бал» in small letters, in the sky under the sun the bunnies left.
-const BYLINE = { x: 190, y: 352, letterHeight: 30 } as const;
+// «грёбаный бал» in small letters, top right over the big cloud, and the
+// clouds: the big one under it, the small one left, between it and the sun.
+const BYLINE = { x: 815, y: 92, letterHeight: 30 } as const;
+const CLOUDS = [
+  { x: 820, y: 200, scale: 0.95, drift: 0, seed: 3 },
+  { x: 480, y: 95, scale: 0.6, drift: 0, seed: 4 },
+] as const;
 
 /**
  * The single's cover: the chorus meadow without its band or confetti, the
@@ -45,8 +55,7 @@ export function meadowCover(pen: Pen): void {
   const { ctx } = pen;
   ctx.fillStyle = PARTY_PALETTE.sky;
   ctx.fillRect(0, 0, COVER_SIDE, COVER_SIDE);
-  cloud(pen, { x: 820, y: 200, scale: 0.95, drift: 0, seed: 3 });
-  cloud(pen, { x: 640, y: 90, scale: 0.6, drift: 0, seed: 4 });
+  for (const puff of CLOUDS) cloud(pen, puff);
   cardboardSun(pen, {
     ...SUN,
     scale: 1.45,
@@ -81,9 +90,12 @@ export function meadowCover(pen: Pen): void {
     // Where along the arch, -1 at its left foot to 1 at its right.
     const along = (2 * n) / (TITLE.length - 1) - 1;
     const place = {
-      x: left + n * BLOCK_PITCH,
-      y: BLOCK_FLOOR - ARCH_RISE * Math.cos((along * Math.PI) / 2),
-      rot: ARCH_TIP * along,
+      x: left + n * BLOCK_PITCH + (SLIP_X[n] ?? 0),
+      y:
+        BLOCK_FLOOR -
+        ARCH_RISE * Math.cos((along * Math.PI) / 2) -
+        (SLIP_Y[n] ?? 0),
+      rot: ARCH_TIP * along + (SLIP_TIP[n] ?? 0),
     };
     at(pen, place, () => {
       alphabetBlock(pen, {

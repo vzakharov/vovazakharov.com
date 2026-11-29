@@ -362,6 +362,19 @@ Then, over a frame of the clip's meadow — the ХОРОШО blocks rising in an
 
 The lead's reading: the cover's blocks stand on that arch, the middle highest and each outer block tipped away from the middle.
 
+Over the second cover draft — «ГРЁБАНЫЙ БАЛ» under the sun, the blocks on an even arch — verbatim:
+
+> 1- лучше справа-сверху над большим облаком. маленькое можно сдвинуть влево или вообще убрать
+> 2- дуга получилась слишком геометрично ровной
+
+The lead's readings: «грёбаный бал» moves top right, over the big cloud, and the small cloud moves left out of its way. The arch keeps its shape but each block is set off it by hand — its lift, tip and spacing each a little out.
+
+Answering the lead's «и вставить их вспышками на экран телевизора можно», verbatim:
+
+> не на экран, а прямо вместо всего кадра
+
+The lead's reading: each flash of the ident takes the story's whole 9:16 frame, set and wall included — the ident is shot vertical, so it fills it.
+
 The lead's readings on the third verdict: the film is accepted as it stands. Items 1 and 2 are questions — proposals go out and wait for his pick. Items 3 and 4 are work to do now. The story cut is the 16:9 picture as a TV set in a 9:16 frame, the sung words under it — the words he had removed from the film come back for the story alone, because a story plays muted first. The cover is one of his four scenes, recomposed for a square rather than cropped from the frame: a draft of each goes to him to pick from.
 
 ## Typed into a child's session
