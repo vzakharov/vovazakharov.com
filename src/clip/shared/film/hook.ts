@@ -34,10 +34,9 @@ const { from: chorusFrom } = sectionNamed('chorus');
 
 /**
  * The story's stretch of the song, in song time: from the chorus's first
- * downbeat — in the gap the «ш» of the «шо» before it leaves, a breath ahead
- * of «не», whose soft «н» a cut on it would swallow — to the end of the
- * ident's fourth flash, eight frames from the chant's fourth «хорошо»
- * (`STORY_FLASHES` in the clip's page).
+ * downbeat, in the gap the «ш» of the «шо» before it leaves, a breath ahead
+ * of «не», to the end of the ident's fourth flash, eight frames from the
+ * chant's fourth «хорошо» (`STORY_FLASHES` in the clip's page).
  */
 export const STORY_SPAN = {
   from: chorusFrom,

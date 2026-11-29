@@ -4,7 +4,7 @@ import { type Pen, reseed, rng } from '@/clip/shared/ink';
 import { STORY_PALETTE } from './palette-story';
 import { STORY_FRAME } from './story-tv';
 
-// How the flashes step: one picture per film frame, as the tape's cuts do.
+// A flash's length in pictures, one to a film frame, as the tape's cuts step.
 const STEPS = 8;
 /** The biscuit's diameter across the story's frame. */
 const SIZE = 960;
@@ -12,7 +12,11 @@ const LEFT = (STORY_FRAME.width - SIZE) / 2;
 const TOP = (STORY_FRAME.height - SIZE) / 2;
 
 /** The still's three colour channels apart, each over black, which `lighter` adds back up. */
-type Channels = readonly [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement];
+type Channels = readonly [
+  HTMLCanvasElement,
+  HTMLCanvasElement,
+  HTMLCanvasElement,
+];
 
 const SPLIT = new WeakMap<HTMLImageElement, Channels>();
 
@@ -36,7 +40,8 @@ function channelsOf(still: HTMLImageElement): Channels {
     return canvas;
   });
   const [red, green, blue] = made;
-  if (!red || !green || !blue) throw new Error('The ident split into no channels');
+  if (!red || !green || !blue)
+    throw new Error('The ident split into no channels');
   const channels = [red, green, blue] as const;
   SPLIT.set(still, channels);
   return channels;
@@ -54,7 +59,12 @@ type Look = {
  * The biscuit at the frame's middle, its channels laid over black by
  * `lighter`, each `split` from the next, in bands thrown up to `tear` sideways.
  */
-function biscuit(pen: Pen, still: HTMLImageElement, look: Look, seed: number): void {
+function biscuit(
+  pen: Pen,
+  still: HTMLImageElement,
+  look: Look,
+  seed: number,
+): void {
   const { ctx } = pen;
   const { split, tear, cool = 1 } = look;
   const channels = channelsOf(still);
@@ -101,7 +111,12 @@ function turned(pen: Pen, angle: number, draw: () => void): void {
 function scorch(pen: Pen, step: number): void {
   const { ctx } = pen;
   const middle = [STORY_FRAME.width / 2, STORY_FRAME.height / 2] as const;
-  const glow = ctx.createRadialGradient(...middle, SIZE * 0.15, ...middle, SIZE * 0.56);
+  const glow = ctx.createRadialGradient(
+    ...middle,
+    SIZE * 0.15,
+    ...middle,
+    SIZE * 0.56,
+  );
   const depth = 0.75 + 0.25 * Math.sin(step * 2.3);
   const { char, charred } = STORY_PALETTE;
   glow.addColorStop(0, `rgba(${char}, 0)`);

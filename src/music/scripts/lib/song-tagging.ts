@@ -5,9 +5,8 @@
  * Per repository, one commit: each song's master and MP3 copy, tagged from
  * the catalogue and checked to decode to the same audio, under every name a
  * page saves it as, each tagged in its name's spelling, at the repository's
- * root; a FLAC master's MP4 rewrap,
- * which the player streams on lossless; and the README's mentions of the old
- * names renamed. Then each document's `mp3Bytes` states the tagged size —
+ * root; a FLAC master's MP4 rewrap, which the player streams on lossless; and
+ * the README's mentions of the old names renamed. Then each document's `mp3Bytes` states the tagged size —
  * every URL is derived, so nothing else in it moves.
  *
  * `tag-renders.json` beside the songs records, per song, a hash of what its

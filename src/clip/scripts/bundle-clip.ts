@@ -1,8 +1,9 @@
 /**
  * Bundles the clip's player into one self-contained page: `index.html` with the
  * player inline, and beside it the song as `horowo.mp3` and the ident's still
- * as `ident.jpg`, which the page loads by those relative names. Click or Space plays, the strip at the foot seeks, and
- * `?t=<seconds>` holds a still, as on the site.
+ * as `ident.jpg`, which the page loads by those relative names. Click or Space
+ * plays, the strip at the foot seeks, and `?t=<seconds>` holds a still, as on
+ * the site.
  *
  *   pnpm bundle:clip                     # into tmp/clip/artifact/
  *   pnpm bundle:clip --out tmp/clip/v2   # elsewhere

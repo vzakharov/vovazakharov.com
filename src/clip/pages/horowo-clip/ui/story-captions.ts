@@ -44,10 +44,7 @@ const respelt = (word: Caption): Caption[] =>
 
 const { to: chorusEnd } = sectionNamed('chorus');
 
-/**
- * Each line's words through the chorus, from the story's opening «не» on:
- * the chant after it goes uncaptioned.
- */
+/** The words of each line the chorus opens, from the story's opening «не» on. */
 const LINES: ReadonlyArray<readonly Caption[]> = LYRIC_LINES.filter(
   ({ words: [first] }) => (first?.from ?? Infinity) < chorusEnd,
 )

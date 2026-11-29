@@ -20,10 +20,9 @@ export type Hush = () => void;
 /**
  * Plays the pre-roll's sound on `audio` — the tape hiss from the snow to the
  * song's first hit, a beep on each line the test card writes, the address's
- * a tritone higher — with film
- * time `from` heard at the context's time `at`. The page runs it on an
- * `AudioContext`, the film on an `OfflineAudioContext`, so both hear one
- * score.
+ * a tritone higher — with film time `from` heard at the context's time `at`.
+ * The page runs it on an `AudioContext`, the film on an
+ * `OfflineAudioContext`, so both hear one score.
  */
 export function identSound(
   audio: BaseAudioContext,
