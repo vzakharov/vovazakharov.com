@@ -5,7 +5,7 @@ language: en
 project: ['Полуживые', 'за/обложкой', 'GENERATED']
 repo: 'bronte'
 seconds: 194
-mp3Bytes: 7943553
+mp3Bytes: 7943549
 explicit: false
 album: ctfu
 track: 9

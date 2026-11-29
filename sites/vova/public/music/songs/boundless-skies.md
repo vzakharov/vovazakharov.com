@@ -7,7 +7,7 @@ repo: 'bezm'
 album: father-sea
 track: 3
 seconds: 253
-mp3Bytes: 10138076
+mp3Bytes: 10138082
 explicit: false
 credits:
   lyrics: ['Omar Khayyam', 'Игорь Голубев', 'Vladimir Zakharov Sr.']

@@ -5,7 +5,7 @@ language: ru
 project: ['Полуживые']
 repo: 'pobeg'
 seconds: 220
-mp3Bytes: 8927604
+mp3Bytes: 8927610
 explicit: false
 album: father-river
 track: 1

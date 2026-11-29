@@ -6,7 +6,7 @@ language: instrumental
 project: ['Полуживые', 'GENERATED']
 repo: 'steppe'
 seconds: 316
-mp3Bytes: 12743442
+mp3Bytes: 12743440
 explicit: false
 album: vagabond
 track: 5

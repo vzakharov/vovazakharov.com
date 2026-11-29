@@ -6,7 +6,7 @@ project: ['Полуживые']
 repo: 'sad'
 album: null
 seconds: 312
-mp3Bytes: 12477768
+mp3Bytes: 12477762
 explicit: false
 credits:
   lyrics: ['Николай Заболоцкий']

@@ -5,7 +5,7 @@ language: ru
 project: ['Дамы и господа']
 repo: 'stiham'
 seconds: 176
-mp3Bytes: 7093928
+mp3Bytes: 7093918
 explicit: false
 album: five-romances
 track: 1

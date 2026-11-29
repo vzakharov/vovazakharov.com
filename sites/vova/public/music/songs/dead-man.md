@@ -7,7 +7,7 @@ repo: 'poko'
 album: for-none-and-for-all
 track: 8
 seconds: 257
-mp3Bytes: 10297479
+mp3Bytes: 10297469
 explicit: false
 credits:
   lyrics: ['Vova Zakharov', 'Александр Блок']

@@ -5,7 +5,7 @@ language: ru
 project: ['Полуживые']
 repo: 'ophelia'
 seconds: 203
-mp3Bytes: 8215774
+mp3Bytes: 8215766
 explicit: false
 album: father-river
 track: 6

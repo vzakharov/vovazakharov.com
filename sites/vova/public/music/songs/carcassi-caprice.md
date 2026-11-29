@@ -7,7 +7,7 @@ repo: 'caprice'
 album: father-sea
 track: 2
 seconds: 214
-mp3Bytes: 8549015
+mp3Bytes: 8549007
 explicit: false
 en:
   title:

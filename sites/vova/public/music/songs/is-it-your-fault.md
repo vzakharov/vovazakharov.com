@@ -5,7 +5,7 @@ language: ru
 project: ['Дамы и господа', 'Полуживые']
 repo: 'sonnet61'
 seconds: 255
-mp3Bytes: 10255056
+mp3Bytes: 10255034
 explicit: false
 album: five-romances
 track: 5
