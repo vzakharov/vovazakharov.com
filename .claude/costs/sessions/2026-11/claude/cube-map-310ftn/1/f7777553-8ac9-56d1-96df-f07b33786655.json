@@ -1,15 +1,39 @@
 {
   "total": {
-    "inputTokens": 50,
+    "inputTokens": 70,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 152346,
-    "cacheReadTokens": 3264561,
-    "outputTokens": 14827,
-    "thinkingTokens": 8048,
-    "responses": 22,
-    "costUsd": 2.1684202000000004
+    "cacheWrite1hTokens": 168364,
+    "cacheReadTokens": 5195135,
+    "outputTokens": 17345,
+    "thinkingTokens": 8262,
+    "responses": 31,
+    "costUsd": 2.733119
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-11-29T18:53:52.376Z",
+    "subjectLine": "feat: the cube's map, seen rooms remembered, M to show, click to pan",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "what counts as seen and how a portal hides as a door are rules of the world that need a designer's call"
+      },
+      {
+        "hours": 6.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "BigInt floors, IndexedDB memory, a per-frame canvas and a pannable overlay wired into the walk loop without breaking pointer lock"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "the map has to be walked in a real browser across floors, portals and reloads"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -30,22 +54,24 @@
   "branch": "claude/cube-map-310ftn",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "давай сделаем карту в углу, где сейчас идёшь. вначале закрытая, открывается, когда увидишь соответствующий кусок. Люки на карте не видно, должен находить сам. П…",
-  "prs": [],
+  "prs": [
+    297
+  ],
   "url": "https://claude.ai/code/session_01DaohkEeK8b6EbmRuPmHZ4p",
   "operator": "vzakharov",
   "firstResponseAt": "2026-11-29T18:50:44.314Z",
-  "lastResponseAt": "2026-11-29T18:53:47.733Z",
+  "lastResponseAt": "2026-11-29T18:54:32.762Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 50,
+    "inputTokens": 70,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 152346,
-    "cacheReadTokens": 3264561,
-    "outputTokens": 14827,
-    "thinkingTokens": 8048,
-    "responses": 22,
-    "costUsd": 2.1684202000000004
+    "cacheWrite1hTokens": 168364,
+    "cacheReadTokens": 5195135,
+    "outputTokens": 17345,
+    "thinkingTokens": 8262,
+    "responses": 31,
+    "costUsd": 2.733119
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,23 +85,23 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 50,
+      "inputTokens": 70,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 152346,
-      "cacheReadTokens": 3264561,
-      "outputTokens": 14827,
-      "thinkingTokens": 8048,
-      "responses": 22,
-      "costUsd": 2.1684202000000004
+      "cacheWrite1hTokens": 168364,
+      "cacheReadTokens": 5195135,
+      "outputTokens": 17345,
+      "thinkingTokens": 8262,
+      "responses": 31,
+      "costUsd": 2.733119
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 21,
-    "matched": 21,
-    "matchedTableUsd": 2.077408,
-    "matchedEventUsd": 2.077408,
+    "events": 30,
+    "matched": 30,
+    "matchedTableUsd": 2.677409,
+    "matchedEventUsd": 2.677409,
     "unseen": {}
   },
   "operatorWords": {
@@ -85,5 +111,7 @@
   },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": {}
+  "branchLines": {
+    ".md": 102
+  }
 }
