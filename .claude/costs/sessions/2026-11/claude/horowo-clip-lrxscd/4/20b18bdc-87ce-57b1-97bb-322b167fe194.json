@@ -1,35 +1,35 @@
 {
   "total": {
-    "inputTokens": 19013,
+    "inputTokens": 19142,
     "cacheWrite5mTokens": 404278,
-    "cacheWrite1hTokens": 1301253,
-    "cacheReadTokens": 138284226,
-    "outputTokens": 428572,
-    "thinkingTokens": 133886,
-    "responses": 661,
-    "costUsd": 48.735751199999996
+    "cacheWrite1hTokens": 1414231,
+    "cacheReadTokens": 152294065,
+    "outputTokens": 466385,
+    "thinkingTokens": 143924,
+    "responses": 727,
+    "costUsd": 53.19831899999996
   },
   "estimate": {
-    "at": "2026-11-29T04:28:15.567Z",
+    "at": "2026-11-29T07:17:22.839Z",
     "subjectLine": "fix: tag each saved name in its spelling; the clip on the song's page",
     "parts": [
       {
-        "hours": 3.0,
+        "hours": 4.0,
         "grade": "senior",
         "role": "developer",
-        "comment": "the tag run's job model splits per spelling across five modules and a catalogue barrel, with tests; the stream and feed size must not move"
+        "comment": "The tag run's per-spelling job model across five modules with tests, plus the post-review refactors: the story's end derived from its flashes, the spoon bunny on the ghost bunny's parts, one page poll for six scripts across five apps."
       },
       {
         "hours": 1.5,
         "grade": "senior",
         "role": "audio-engineer",
-        "comment": "re-tagging every master, a web encode judged against the source frame by frame, captions timed and pinned off the score"
+        "comment": "Re-tagging every master, a web encode judged against the source frame by frame, captions timed and pinned off the score."
       },
       {
         "hours": 1.0,
         "grade": "senior",
         "role": "producer",
-        "comment": "the story-cut and cover proposals, picked against the song's map and the operator's past notes"
+        "comment": "The story-cut and cover proposals, picked against the song's map and the operator's past notes."
       }
     ],
     "comment": null
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01DaohkEM1aKnZYzmYKYoyJu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-11-29T04:15:02.966Z",
-  "lastResponseAt": "2026-11-29T06:42:02.157Z",
+  "lastResponseAt": "2026-11-29T07:17:32.095Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1077,
+    "inputTokens": 1206,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1301253,
-    "cacheReadTokens": 116231934,
-    "outputTokens": 324973,
-    "thinkingTokens": 110137,
-    "responses": 549,
-    "costUsd": 40.160178800000004
+    "cacheWrite1hTokens": 1414231,
+    "cacheReadTokens": 130241773,
+    "outputTokens": 362786,
+    "thinkingTokens": 120175,
+    "responses": 615,
+    "costUsd": 44.62274659999997
   },
   "subagents": {
     "inputTokens": 202,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 19013,
+      "inputTokens": 19142,
       "cacheWrite5mTokens": 404278,
-      "cacheWrite1hTokens": 1301253,
-      "cacheReadTokens": 138284226,
-      "outputTokens": 428572,
-      "thinkingTokens": 133886,
-      "responses": 661,
-      "costUsd": 48.735751199999996
+      "cacheWrite1hTokens": 1414231,
+      "cacheReadTokens": 152294065,
+      "outputTokens": 466385,
+      "thinkingTokens": 143924,
+      "responses": 727,
+      "costUsd": 53.19831899999996
     }
   },
   "warnings": [],
@@ -244,19 +244,22 @@
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "calls": 3,
+        "byTool": {
+          "Read": 2,
+          "Bash": 1
+        },
+        "estimatedTokens": 3310,
+        "estimatedUsd": 0.0471456
       },
       "billedUsd": 0.4081062
     }
   ],
   "telemetry": {
-    "events": 661,
-    "matched": 655,
-    "matchedTableUsd": 47.366389199999986,
-    "matchedEventUsd": 47.36638919999999,
+    "events": 727,
+    "matched": 721,
+    "matchedTableUsd": 51.82895699999995,
+    "matchedEventUsd": 51.82895699999996,
     "unseen": {
       "compact": {
         "inputTokens": 17734,
@@ -271,7 +274,7 @@
     }
   },
   "operatorWords": {
-    "chat": 584,
+    "chat": 612,
     "review": 0,
     "threads": 0
   },
@@ -279,9 +282,9 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 23,
-    ".ts": 19997,
-    ".json": 8,
-    ".tsx": 56,
+    ".ts": 20058,
+    ".json": 19,
+    ".tsx": 54,
     ".vtt": 212,
     ".scss": 12
   }
