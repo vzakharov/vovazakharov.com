@@ -17,6 +17,7 @@ import {
   sub,
   times,
 } from '@/clip/shared/ink';
+import { BUNNY_HEAD, bunnyEar } from '@/clip/entities/bunny';
 
 import { SPOON_PALETTE } from './palette-spoon';
 
@@ -57,16 +58,6 @@ const HANDLE = 2.6;
 const RAIL_TOP = 330;
 const RAIL_DEPTH = 56;
 const POSTS = 150;
-
-export const SPOON_HEAD_D =
-  'M -84,1 C -90,-69 -50,-85 0,-85 C 50,-85 90,-69 84,1 C 82,70 44,112 0,112 C -44,112 -82,70 -84,1 Z';
-const HEAD = path(SPOON_HEAD_D);
-
-/** An ear, `side` -1 or 1, its tip pushed sideways by `bend`. */
-export const ear = (side: number, bend: number): Path =>
-  path(
-    `M ${side * 22},-59 C ${side * 6},-159 ${side * 20},-269 ${side * 44 + bend},-309 C ${side * 70 + bend},-269 ${side * 62},-149 ${side * 50},-59 Z`,
-  );
 
 /** The sitting body from behind, broad and round-shouldered, drawn up by `hunch`. */
 function body(hunch: number): Path {
@@ -170,9 +161,9 @@ function spoonArm(pen: Pen, { elbow, paw, bowl }: Reach, seed: number): void {
 export function headBack(pen: Pen, droop: number, seed: number): void {
   const style = { fill: SPOON_PALETTE.paperBack, width: PAPER_EDGE, seed };
   for (const side of [-1, 1]) {
-    ink(pen, ear(side, side * 34 + side * droop * 16), style);
+    ink(pen, bunnyEar(side, side * 34 + side * droop * 16), style);
   }
-  ink(pen, HEAD, style);
+  ink(pen, BUNNY_HEAD, style);
   ink(pen, path('M -30,-60 C -10,-20 -24,30 -4,96'), {
     stroke: SPOON_PALETTE.paperShade,
     width: 3,

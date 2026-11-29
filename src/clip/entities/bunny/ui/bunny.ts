@@ -58,15 +58,17 @@ export type BunnyDrawing = Figure &
 
 const HEAD_D =
   'M -84,1 C -90,-69 -50,-85 0,-85 C 50,-85 90,-69 84,1 C 82,70 44,112 0,112 C -44,112 -82,70 -84,1 Z';
-const HEAD = path(HEAD_D);
+/** The bunny's head, about its centre, in its units: the shape every cut of it shares. */
+export const BUNNY_HEAD = path(HEAD_D);
 const BODY = path(
   'M -46,90 C -88,200 -96,420 -70,560 C -62,602 -18,606 -6,580 L 0,566 L 6,580 C 18,606 62,602 70,560 C 96,420 88,200 46,90 Z',
 );
 // The crease down the paper it was cut from.
 const CREASE = path('M -20,140 L 14,240 L -18,350 L 12,460 L -6,560');
 const BUNNY_NOSE = path('M -8,17 L 8,17 L 0,27 Z');
-const EYE_X = 36;
-const EYE_Y = -5;
+/** Where its right eye sits off the head's centre; the left mirrors it. */
+export const BUNNY_EYE = { x: 36, y: -5 } as const;
+const { x: EYE_X, y: EYE_Y } = BUNNY_EYE;
 const BUTTON = ellipse([0, 0], 17);
 const BUTTON_HOLES: readonly Point[] = [
   [-5, -5],
@@ -79,13 +81,14 @@ const STITCHES = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
 const OUTLINE = 6;
 
 /** An ear, `side` -1 or 1, its tip pushed sideways by `bend`. */
-function ear(side: number, bend: number): Path {
+export function bunnyEar(side: number, bend: number): Path {
   const s = side;
   return path(
     `M ${s * 22},-59 C ${s * 6},-159 ${s * 20},-269 ${s * 44 + bend},-309 C ${s * 70 + bend},-269 ${s * 62},-149 ${s * 50},-59 Z`,
   );
 }
-const earLining = (side: number, bend: number): Path =>
+/** The pink line down an ear's inside, bent as `bunnyEar` bends it. */
+export const bunnyEarLining = (side: number, bend: number): Path =>
   path(
     `M ${side * 34},-79 C ${side * 26},-159 ${side * 34},-239 ${side * 44 + bend * 0.8},-281`,
   );
@@ -174,8 +177,14 @@ function glowingEyes(pen: Pen, seed: number): void {
   }
 }
 
-function buttonEye(pen: Pen, x: number, seed: number): void {
-  at(pen, { x, y: EYE_Y }, () => {
+/** A sewn-on button eye at `place`, turned `rot` degrees. */
+export function buttonEye(
+  pen: Pen,
+  place: Point,
+  rot: number,
+  seed: number,
+): void {
+  at(pen, { x: place[0], y: place[1], rot }, () => {
     ink(pen, BUTTON, { fill: BUNNY_PALETTE.button, width: 4, seed });
     const { ctx } = pen;
     ctx.fillStyle = BUNNY_PALETTE.thread;
@@ -262,9 +271,9 @@ export function bunny(pen: Pen, drawing: BunnyDrawing = {}): void {
       for (const side of [-1, 1]) {
         const sweep = droop + (hopping?.earSweep ?? 0);
         const bend = side * 34 + side * sweep * 14;
-        ink(layer, ear(side, bend), style);
+        ink(layer, bunnyEar(side, bend), style);
         if (!shadow) {
-          ink(layer, earLining(side, bend), {
+          ink(layer, bunnyEarLining(side, bend), {
             stroke: BUNNY_PALETTE.pink,
             width: 9,
             seed,
@@ -290,7 +299,7 @@ export function bunny(pen: Pen, drawing: BunnyDrawing = {}): void {
           seed,
         });
       }
-      ink(layer, HEAD, style);
+      ink(layer, BUNNY_HEAD, style);
       if (inFront) drawArms();
       if (held && arms === 'hold') {
         at(layer, { x: HELD_AT[0], y: HELD_AT[1] }, held);
@@ -357,7 +366,9 @@ function drawArm(
 
 function face(pen: Pen, look: BunnyLook, seed: number): void {
   if (look.eyes === 'glow') glowingEyes(pen, seed);
-  else for (const side of [-1, 1]) buttonEye(pen, side * EYE_X, seed);
+  else {
+    for (const side of [-1, 1]) buttonEye(pen, [side * EYE_X, EYE_Y], 0, seed);
+  }
   ink(pen, BUNNY_NOSE, { fill: BUNNY_PALETTE.pink, width: 3, seed });
   const { lips, gap, stitches } = mouth(look.grin);
   if (look.grin > 0.05) {

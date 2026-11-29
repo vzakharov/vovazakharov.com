@@ -1,5 +1,4 @@
 import {
-  at,
   ellipse,
   ink,
   limb,
@@ -10,20 +9,18 @@ import {
   type Point,
   polygon,
 } from '@/clip/shared/ink';
+import {
+  BUNNY_EYE,
+  BUNNY_HEAD,
+  bunnyEar,
+  bunnyEarLining,
+  buttonEye,
+} from '@/clip/entities/bunny';
 
-import { ear, PAPER_EDGE, SPOON_HEAD_D } from './back';
+import { PAPER_EDGE } from './back';
 import { SPOON_PALETTE } from './palette-spoon';
 
-const HEAD = path(SPOON_HEAD_D);
-const EYE_X = 36;
-const EYE_Y = -5;
-const BUTTON = ellipse([0, 0], 17);
-const BUTTON_HOLES: readonly Point[] = [
-  [-5, -5],
-  [5, -5],
-  [-5, 5],
-  [5, 5],
-];
+const { x: EYE_X, y: EYE_Y } = BUNNY_EYE;
 
 /** The mouth torn open past its stitches: a ragged hole from cheek to cheek. */
 const TORN: readonly Point[] = [
@@ -189,19 +186,6 @@ function threads(pen: Pen, seed: number): void {
   }
 }
 
-function buttonEye(pen: Pen, place: Point, rot: number, seed: number): void {
-  at(pen, { x: place[0], y: place[1], rot }, () => {
-    ink(pen, BUTTON, { fill: SPOON_PALETTE.button, width: 4, seed });
-    const { ctx } = pen;
-    ctx.fillStyle = SPOON_PALETTE.thread;
-    for (const [hx, hy] of BUTTON_HOLES) {
-      ctx.beginPath();
-      ctx.arc(hx, hy, 2.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  });
-}
-
 /** The eye at the nerve's end, looking back up at whoever came so close. */
 function eyeball(pen: Pen, centre: Point, swing: number, seed: number): void {
   const [x, y] = centre;
@@ -316,16 +300,14 @@ export function headFront(
   const paper = { fill: SPOON_PALETTE.paperFront, width: PAPER_EDGE, seed };
   for (const side of [-1, 1]) {
     const bend = side * 30;
-    ink(pen, ear(side, bend), paper);
-    ink(
-      pen,
-      path(
-        `M ${side * 34},-79 C ${side * 26},-159 ${side * 34},-239 ${side * 44 + bend * 0.8},-281`,
-      ),
-      { stroke: SPOON_PALETTE.pink, width: 9, seed },
-    );
+    ink(pen, bunnyEar(side, bend), paper);
+    ink(pen, bunnyEarLining(side, bend), {
+      stroke: SPOON_PALETTE.pink,
+      width: 9,
+      seed,
+    });
   }
-  ink(pen, HEAD, paper);
+  ink(pen, BUNNY_HEAD, paper);
   ink(pen, SMEAR, {
     fill: SPOON_PALETTE.bloodDark,
     stroke: null,
