@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 79,
+    "inputTokens": 90,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 178132,
-    "cacheReadTokens": 6330576,
-    "outputTokens": 18736,
-    "thinkingTokens": 8337,
-    "responses": 36,
-    "costUsd": 3.0662072
+    "cacheWrite1hTokens": 184575,
+    "cacheReadTokens": 7499636,
+    "outputTokens": 22640,
+    "thinkingTokens": 9657,
+    "responses": 41,
+    "costUsd": 3.4296872
   },
   "estimate": {
     "at": "2026-11-29T18:53:52.376Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01DaohkEeK8b6EbmRuPmHZ4p",
   "operator": "vzakharov",
   "firstResponseAt": "2026-11-29T18:50:44.314Z",
-  "lastResponseAt": "2026-11-29T18:55:00.478Z",
+  "lastResponseAt": "2026-11-29T18:55:43.298Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 79,
+    "inputTokens": 90,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 178132,
-    "cacheReadTokens": 6330576,
-    "outputTokens": 18736,
-    "thinkingTokens": 8337,
-    "responses": 36,
-    "costUsd": 3.0662072
+    "cacheWrite1hTokens": 184575,
+    "cacheReadTokens": 7499636,
+    "outputTokens": 22640,
+    "thinkingTokens": 9657,
+    "responses": 41,
+    "costUsd": 3.4296872
   },
   "subagents": {
     "inputTokens": 0,
@@ -85,23 +85,23 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 79,
+      "inputTokens": 90,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 178132,
-      "cacheReadTokens": 6330576,
-      "outputTokens": 18736,
-      "thinkingTokens": 8337,
-      "responses": 36,
-      "costUsd": 3.0662072
+      "cacheWrite1hTokens": 184575,
+      "cacheReadTokens": 7499636,
+      "outputTokens": 22640,
+      "thinkingTokens": 9657,
+      "responses": 41,
+      "costUsd": 3.4296872
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 35,
-    "matched": 35,
-    "matchedTableUsd": 3.011955,
-    "matchedEventUsd": 3.011955,
+    "events": 40,
+    "matched": 40,
+    "matchedTableUsd": 3.3530958,
+    "matchedEventUsd": 3.3530958,
     "unseen": {}
   },
   "operatorWords": {
@@ -112,6 +112,6 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 129
+    ".md": 123
   }
 }
