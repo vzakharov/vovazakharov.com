@@ -7,7 +7,7 @@ repo: birdie
 album: stronger-than-love
 track: 1
 seconds: 207
-mp3Bytes: 8276384
+mp3Bytes: 8276390
 explicit: true
 en:
   title:
