@@ -1,14 +1,14 @@
 import type { Ranged } from '@/kernel/shared/typings';
 
 import { type ClipFilmHook, FILM_HOOK } from '@/clip/shared/film';
-import { INK_PALETTE } from '@/clip/shared/ink';
+import { clamp, INK_PALETTE } from '@/clip/shared/ink';
 import { filmTime, SONG_SECONDS } from '@/clip/shared/score';
 
 import { fitFrame, type PlayerMode, type StageFit } from '../lib/stage-fit';
 import { base64, wav } from '../lib/wav';
 import type { Cut } from './cuts';
 import { type Hush, identSound, renderedIdent } from './ident-sound';
-import { PLACEHOLDER_PALETTE } from './palette-placeholder';
+import { PLAYER_PALETTE } from './palette-player';
 
 /** The scrub bar's height, and the strip over it a click seeks in, in CSS pixels. */
 const SCRUB_HEIGHT = 4;
@@ -101,9 +101,9 @@ function chrome(
   const width = canvas.width / ratio;
   const height = canvas.height / ratio;
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  ctx.fillStyle = PLACEHOLDER_PALETTE.track;
+  ctx.fillStyle = PLAYER_PALETTE.track;
   ctx.fillRect(0, height - SCRUB_HEIGHT, width, SCRUB_HEIGHT);
-  ctx.fillStyle = PLACEHOLDER_PALETTE.played;
+  ctx.fillStyle = PLAYER_PALETTE.played;
   ctx.fillRect(0, height - SCRUB_HEIGHT, width * share, SCRUB_HEIGHT);
   if (!paused) return;
   const size = Math.min(width, height) / 10;
@@ -199,7 +199,7 @@ function play(
   const paused = () => (outside ? !running : audio.paused);
 
   const seek = (to: number) => {
-    const t = Math.min(closes, Math.max(opens, to));
+    const t = clamp(to, opens, closes);
     const playing = !paused();
     outside = t < 0 || t >= Math.min(length(), closes);
     if (outside) {
@@ -223,9 +223,7 @@ function play(
   };
   const onPointer = (event: PointerEvent) => {
     if (event.clientY >= globalThis.innerHeight - SCRUB_REACH) {
-      seek(
-        opens + (event.clientX / globalThis.innerWidth) * (closes - opens),
-      );
+      seek(opens + (event.clientX / globalThis.innerWidth) * (closes - opens));
       return;
     }
     toggle();

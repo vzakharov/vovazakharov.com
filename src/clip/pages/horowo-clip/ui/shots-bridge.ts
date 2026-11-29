@@ -1,6 +1,6 @@
 import type { Ranged } from '@/kernel/shared/typings';
 
-import { beatSeconds, sectionNamed } from '@/clip/shared/score';
+import { sectionNamed } from '@/clip/shared/score';
 import { type Drawing, halfDream, type Shot } from '@/clip/shared/timeline';
 import { reverseAngle } from '@/clip/widgets/bedroom';
 import { channel } from '@/clip/widgets/channels';
@@ -8,6 +8,8 @@ import { rocketEars } from '@/clip/widgets/gig';
 import { meadowParty } from '@/clip/widgets/meadow-party';
 import { spoonBunny } from '@/clip/widgets/spoon-bunny';
 import { wardInsert, wardSinking } from '@/clip/widgets/ward';
+
+import { beatsOf } from './beats';
 
 /**
  * What he half-dreams on the edge of sleep, in the order the bridge cuts to
@@ -23,8 +25,6 @@ const HALF_DREAMS: readonly Drawing[] = [
 ];
 
 const BRIDGE = sectionNamed('melodic bridge');
-const BEAT = beatSeconds(BRIDGE);
-const beat = (n: number): number => BRIDGE.from + n * BEAT;
 
 /**
  * The looks away, in beats from the section's start: each longer than the
@@ -38,10 +38,9 @@ const AWAY: ReadonlyArray<readonly [number, number]> = [
   [27, 31],
   [32.5, 37],
 ];
-const AWAY_SPANS: readonly Ranged[] = AWAY.map(([from, to]) => ({
-  from: beat(from),
-  to: beat(to),
-}));
+const AWAY_SPANS: readonly Ranged[] = AWAY.map(([from, to]) =>
+  beatsOf(BRIDGE, from, to),
+);
 
 /**
  * The «о о о о о» in the lull before the breakdown, read off the master's
@@ -56,7 +55,7 @@ export const BRIDGE_SHOTS: readonly Shot[] = [
     ...BRIDGE,
     draw: wardSinking({
       away: AWAY_SPANS,
-      fade: { from: beat(38.5), to: beat(42.8) },
+      fade: beatsOf(BRIDGE, 38.5, 42.8),
       breaths: BREATHS,
     }),
   },

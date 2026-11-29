@@ -2,7 +2,7 @@ import type { Angled, Strewn } from '@/kernel/shared/typings';
 
 import type { Point as ScenePoint } from '@/scene/shared/lib/plane';
 
-import { rng } from '@/clip/shared/ink';
+import { clamp, rng } from '@/clip/shared/ink';
 
 /** What falls: a two-tone capsule, a scored tablet, a flake of one broken. */
 export const KINDS = ['capsule', 'tablet', 'flake'] as const;
@@ -118,7 +118,7 @@ export function fleckAt(fleck: Fleck, t: number, fall: Fall): FleckState {
 /** The flecks falling at `density`, far ones first so near ones cover them. */
 export function fallingFlecks(fall: Fall): readonly Fleck[] {
   const { density = 0.5, seed = 0 } = fall;
-  const count = Math.round(Math.min(1, Math.max(0, density)) * POOL_SIZE);
+  const count = Math.round(clamp(density, 0, 1) * POOL_SIZE);
   return fleckPool(seed)
     .slice(0, count)
     .toSorted((a, b) => a.layer - b.layer);

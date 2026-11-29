@@ -1,17 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { frameAt, smooth, trackingBar, tubeOffState, zapState } from './curves';
-
-describe('smooth', () => {
-  it('runs 0 to 1 and clamps outside', () => {
-    assert.equal(smooth(-1), 0);
-    assert.equal(smooth(0), 0);
-    assert.equal(smooth(0.5), 0.5);
-    assert.equal(smooth(1), 1);
-    assert.equal(smooth(2), 1);
-  });
-});
+import { frameAt, trackingBar, tubeOffState, zapState } from './curves';
 
 describe('frameAt', () => {
   it('counts video frames at 30 a second', () => {

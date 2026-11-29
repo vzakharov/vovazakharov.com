@@ -1,6 +1,6 @@
 import type { Strewn } from '@/kernel/shared/typings';
 
-import { noise, type Point, reseed } from '@/clip/shared/ink';
+import { clamp, noise, type Point, reseed } from '@/clip/shared/ink';
 
 /** A wall of tally marks: the area it covers, and the hand that scratched it. */
 export type TallyWall = Strewn & {
@@ -115,7 +115,7 @@ export function scratchedUpTo(
   total: number,
   progress: number,
 ): { whole: number; partial: number } {
-  const reached = Math.min(1, Math.max(0, progress)) * total;
+  const reached = clamp(progress, 0, 1) * total;
   const whole = Math.floor(reached);
   return { whole, partial: reached - whole };
 }

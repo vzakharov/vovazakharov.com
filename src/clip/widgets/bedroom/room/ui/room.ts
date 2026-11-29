@@ -8,6 +8,7 @@ import {
   type Pen,
   type Point,
   polygon,
+  rect,
   STAGE,
 } from '@/clip/shared/ink';
 import { pulse } from '@/clip/shared/score';
@@ -32,14 +33,6 @@ export const SLEEPER_FACE: Point = [412, 285];
 /** The wallpaper's cell, and the cell the bunny has stepped out of. */
 const CELL = 150;
 const HOLE: Cell = { column: 2, row: 1 };
-
-const rect = (x: number, y: number, w: number, h: number) =>
-  polygon([
-    [x, y],
-    [x + w, y],
-    [x + w, y + h],
-    [x, y + h],
-  ]);
 
 /** Where the bunny gone from the wallpaper was printed: its head's centre. */
 export const HOLE_AT: Point = motifAt(CELL, HOLE);

@@ -1,4 +1,4 @@
-import { at, ellipse, ink, type Pen, polygon, STAGE } from '@/clip/shared/ink';
+import { at, ellipse, ink, type Pen, rect, STAGE } from '@/clip/shared/ink';
 import { serotoninFall } from '@/clip/entities/serotonin';
 
 import { ENDING_PALETTE } from '../../palette';
@@ -14,23 +14,15 @@ const paneHeight = (pane: Pane): number =>
 
 const FLECK_SCALE = 0.2;
 
-export const boxAt = (x: number, y: number, w: number, h: number) =>
-  polygon([
-    [x, y],
-    [x + w, y],
-    [x + w, y + h],
-    [x, y + h],
-  ]);
-
 /** A red cross on the roof, `size` its arm's length, centred at the origin. */
 function cross(pen: Pen, size: number, seed: number): void {
   const thin = size * 0.36;
-  ink(pen, boxAt(-thin / 2, -size / 2, thin, size), {
+  ink(pen, rect(-thin / 2, -size / 2, thin, size), {
     fill: ENDING_PALETTE.cross,
     stroke: null,
     seed,
   });
-  ink(pen, boxAt(-size / 2, -thin / 2, size, thin), {
+  ink(pen, rect(-size / 2, -thin / 2, size, thin), {
     fill: ENDING_PALETTE.cross,
     stroke: null,
     seed: seed + 1,
@@ -51,7 +43,7 @@ export function domeHospital(pen: Pen, r: number): void {
     seed: 121,
   });
   const [w, h] = [r * 1.1, r * 0.7];
-  ink(pen, boxAt(-w / 2, r * 0.55 - h, w, h), {
+  ink(pen, rect(-w / 2, r * 0.55 - h, w, h), {
     fill: ENDING_PALETTE.hospital,
     width: 2,
     seed: 122,
@@ -62,7 +54,7 @@ export function domeHospital(pen: Pen, r: number): void {
       const lit = row === 1 && column === 3;
       ink(
         pen,
-        boxAt(
+        rect(
           -w / 2 + cell * (1 + column) + cell * 0.15,
           r * 0.55 - h + cell * 0.6 + row * cell * 1.2,
           cell * 0.6,
@@ -115,12 +107,12 @@ export function hospitalNight(pen: Pen): void {
   ctx.fillRect(0, 0, STAGE.width, STAGE.height);
   ctx.fillStyle = ENDING_PALETTE.snowGround;
   ctx.fillRect(0, FRONT.y + FRONT.height - 10, STAGE.width, STAGE.height);
-  ink(pen, boxAt(FRONT.x, FRONT.y, FRONT.width, FRONT.height), {
+  ink(pen, rect(FRONT.x, FRONT.y, FRONT.width, FRONT.height), {
     fill: ENDING_PALETTE.hospitalNight,
     width: 4,
     seed: 170,
   });
-  ink(pen, boxAt(FRONT.x, FRONT.y, FRONT.width * 0.12, FRONT.height), {
+  ink(pen, rect(FRONT.x, FRONT.y, FRONT.width * 0.12, FRONT.height), {
     fill: ENDING_PALETTE.hospitalNightShade,
     stroke: null,
     seed: 171,
@@ -146,7 +138,7 @@ export function hospitalNight(pen: Pen): void {
       if (row === LIT.row && column === LIT.column) continue;
       ink(
         pen,
-        boxAt(
+        rect(
           FRONT.x + CELL * (column + 0.69),
           FRONT.y + 70 + row * 100,
           WINDOW_WIDTH,
@@ -173,18 +165,18 @@ export function wardWindowBars(pen: Pen): void {
   const [x, y, w] = WARD_WINDOW;
   const h = paneHeight(WARD_WINDOW);
   for (let n = 1; n < 6; n += 1) {
-    ink(pen, boxAt(x + (w * n) / 6 - 5, y, 10, h), {
+    ink(pen, rect(x + (w * n) / 6 - 5, y, 10, h), {
       fill: ENDING_PALETTE.bars,
       width: 2,
       seed: 210 + n,
     });
   }
-  ink(pen, boxAt(x, y + h * 0.5 - 5, w, 10), {
+  ink(pen, rect(x, y + h * 0.5 - 5, w, 10), {
     fill: ENDING_PALETTE.bars,
     width: 2,
     seed: 217,
   });
-  ink(pen, boxAt(x, y, w, h), { width: 7, seed: 218 });
+  ink(pen, rect(x, y, w, h), { width: 7, seed: 218 });
 }
 
 /** The hospital's wall at night round `WARD_WINDOW`, the sill under it. */
@@ -197,19 +189,19 @@ export function wardWall(pen: Pen): void {
   for (let row = 0; row < 9; row += 1) {
     const offset = row % 2 === 0 ? 0 : 60;
     for (let column = -1; column < 12; column += 1) {
-      ink(pen, boxAt(column * 120 + offset, row * 80, 120, 80), {
+      ink(pen, rect(column * 120 + offset, row * 80, 120, 80), {
         stroke: ENDING_PALETTE.hospitalNightShade,
         width: 1.5,
         seed: 230 + row * 13 + column,
       });
     }
   }
-  ink(pen, boxAt(x - 30, y - 30, w + 60, h + 60), {
+  ink(pen, rect(x - 30, y - 30, w + 60, h + 60), {
     fill: ENDING_PALETTE.hospitalNightShade,
     width: 4,
     seed: 228,
   });
-  ink(pen, boxAt(x - 50, y + h + 24, w + 100, 26), {
+  ink(pen, rect(x - 50, y + h + 24, w + 100, 26), {
     fill: ENDING_PALETTE.hospital,
     width: 4,
     seed: 229,

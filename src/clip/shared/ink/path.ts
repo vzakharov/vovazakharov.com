@@ -65,6 +65,20 @@ export const polygon = (
   ...(ends === 'closed' ? [{ kind: 'Z', points: [] } as const] : []),
 ];
 
+/** The box `width` by `height` whose top-left corner is at `x`, `y`. */
+export const rect = (
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): Path =>
+  polygon([
+    [x, y],
+    [x + width, y],
+    [x + width, y + height],
+    [x, y + height],
+  ]);
+
 // How far a cubic's control sits from its end for four of them to make a circle.
 const KAPPA = 0.552_284_75;
 

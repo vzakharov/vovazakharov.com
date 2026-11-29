@@ -1,6 +1,6 @@
 import type { Seeded, Sized } from '@/kernel/shared/typings';
 
-import { type Point, rng } from '@/clip/shared/ink';
+import { clamp, type Point, rng } from '@/clip/shared/ink';
 
 import type { Glyph, Stroke } from './glyph';
 import { CYRILLIC } from './glyphs-cyrillic';
@@ -165,7 +165,7 @@ export function writtenUpTo(
   layout: TextLayout,
   progress: number,
 ): WrittenStroke[] {
-  const reach = Math.min(1, Math.max(0, progress)) * layout.inkLength;
+  const reach = clamp(progress, 0, 1) * layout.inkLength;
   const written: WrittenStroke[] = [];
   for (const stroke of layout.strokes) {
     const into = reach - stroke.inkBefore;

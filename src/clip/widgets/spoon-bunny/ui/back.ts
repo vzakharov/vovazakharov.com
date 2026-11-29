@@ -13,6 +13,7 @@ import {
   type Pen,
   type Point,
   polygon,
+  rect,
   sub,
   times,
 } from '@/clip/shared/ink';
@@ -79,24 +80,16 @@ const HEART = path(
   `M 0,${RAIL_TOP + 46} C -30,${RAIL_TOP + 24} -22,${RAIL_TOP + 4} 0,${RAIL_TOP + 16} C 22,${RAIL_TOP + 4} 30,${RAIL_TOP + 24} 0,${RAIL_TOP + 46} Z`,
 );
 
-const bar = (left: number, top: number, right: number, bottom: number): Path =>
-  polygon([
-    [left, top],
-    [right, top],
-    [right, bottom],
-    [left, bottom],
-  ]);
-
 /** The chair's back across its own: two posts and a rail with a heart cut through it. */
 function chairBack(pen: Pen, seed: number): void {
   const wood = { fill: SPOON_PALETTE.chair, width: PAPER_EDGE, seed };
   for (const side of [-1, 1]) {
     const x = side * POSTS;
-    ink(pen, bar(x - 17, RAIL_TOP - 24, x + 17, 900), wood);
+    ink(pen, rect(x - 17, RAIL_TOP - 24, 34, 924 - RAIL_TOP), wood);
   }
-  ink(pen, bar(-POSTS - 4, RAIL_TOP, POSTS + 4, RAIL_TOP + RAIL_DEPTH), wood);
+  ink(pen, rect(-POSTS - 4, RAIL_TOP, 2 * POSTS + 8, RAIL_DEPTH), wood);
   ink(pen, HEART, { fill: SPOON_PALETTE.paperBack, width: 4, seed: seed + 1 });
-  ink(pen, bar(-POSTS, RAIL_TOP + 150, POSTS, RAIL_TOP + 180), {
+  ink(pen, rect(-POSTS, RAIL_TOP + 150, 2 * POSTS, 30), {
     fill: SPOON_PALETTE.chairDark,
     width: PAPER_EDGE,
     seed: seed + 2,

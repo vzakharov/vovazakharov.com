@@ -1,18 +1,10 @@
-import { noise } from '../ink';
+import { clamp, noise, smoothstep } from '../ink';
 
 /** How many times a second the tape's noise changes: one draw per video frame. */
 export const TAPE_FPS = 30;
 
 /** The video frame `t` falls in. */
 export const frameAt = (t: number): number => Math.floor(t * TAPE_FPS);
-
-const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
-
-/** Smoothstep over `[0, 1]`, clamped outside it. */
-export function smooth(x: number): number {
-  const c = clamp01(x);
-  return c * c * (3 - 2 * c);
-}
 
 /**
  * Where a channel change stands at `progress` in `[0, 1]`: `snow` covering the
@@ -21,12 +13,12 @@ export function smooth(x: number): number {
  * frames sampled at their middles read as burst, roll, grey, lock.
  */
 export function zapState(progress: number) {
-  const p = clamp01(progress);
+  const p = clamp(progress, 0, 1);
   return {
-    snow: 1 - smooth(p / 0.55),
+    snow: 1 - smoothstep(0, 0.55, p),
     roll: (1 - p) ** 2 * 0.9,
-    colour: smooth((p - 0.35) / 0.6),
-    light: smooth(p / 0.4),
+    colour: smoothstep(0.35, 0.95, p),
+    light: smoothstep(0, 0.4, p),
     jitter: (1 - p) ** 1.5,
   };
 }
@@ -42,16 +34,16 @@ const DOT = 0.006;
  * around its centre (`glow`).
  */
 export function tubeOffState(progress: number) {
-  const p = clamp01(progress);
-  const collapse = smooth(p / 0.4);
-  const shrink = smooth((p - 0.4) / 0.2);
-  const fade = 1 - smooth((p - 0.6) / 0.4);
+  const p = clamp(progress, 0, 1);
+  const collapse = smoothstep(0, 0.4, p);
+  const shrink = smoothstep(0.4, 0.6, p);
+  const fade = 1 - smoothstep(0.6, 1, p);
   return {
     height: Math.max(LINE, 1 - collapse),
     width: Math.max(DOT, 1 - shrink),
     picture: 1 - collapse,
     flash: collapse * fade,
-    glow: p < 0.35 ? 0 : smooth((p - 0.35) / 0.1) * fade,
+    glow: p < 0.35 ? 0 : smoothstep(0.35, 0.45, p) * fade,
   };
 }
 

@@ -2,7 +2,7 @@ import { sectionNamed } from '@/clip/shared/score';
 import type { Drawing, Shot } from '@/clip/shared/timeline';
 import { gigClose, gigPart, gigWide, rocketEars } from '@/clip/widgets/gig';
 
-import { beatsOf } from './stand-in';
+import { beatsOf } from './beats';
 
 const DOUBLE = sectionNamed('double time');
 const { from, to } = DOUBLE;

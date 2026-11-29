@@ -1,4 +1,4 @@
-import { at, ink, INK_PALETTE, type Pen, polygon } from '@/clip/shared/ink';
+import { at, ink, INK_PALETTE, type Pen, rect } from '@/clip/shared/ink';
 import { widthOf, writePlain } from '@/clip/shared/lettering';
 import { bunny } from '@/clip/entities/bunny';
 import {
@@ -54,14 +54,6 @@ const PLATE_SMALL = 10;
 const PLATE_BIG = 14;
 const PLATE_GAP = 5;
 
-const box = (left: number, top: number, right: number, bottom: number) =>
-  polygon([
-    [left, top],
-    [right, top],
-    [right, bottom],
-    [left, bottom],
-  ]);
-
 /**
  * «ВНИМАНИЕ / НЕНОРМАТИВНАЯ / ЛЕКСИКА» on an ink plate, the middle word on a
  * bone band, all in the clip's marker hand: a warning label as the meadow
@@ -77,18 +69,22 @@ function explicitPlate(pen: Pen): void {
   const hand = { jitter: 0.15, weight: 0.14, seed: 70 } as const;
   at(pen, PLATE, () => {
     at(pen, { x: -width / 2, y: -height / 2 }, () => {
-      ink(pen, box(0, 0, width, height), {
+      ink(pen, rect(0, 0, width, height), {
         fill: INK_PALETTE.ink,
         width: 3,
         wobble: 0.8,
         seed: 70,
       });
-      ink(pen, box(PLATE_GAP, bandTop, width - PLATE_GAP, bandBottom), {
-        fill: INK_PALETTE.bone,
-        stroke: null,
-        wobble: 0.6,
-        seed: 71,
-      });
+      ink(
+        pen,
+        rect(PLATE_GAP, bandTop, width - 2 * PLATE_GAP, bandBottom - bandTop),
+        {
+          fill: INK_PALETTE.bone,
+          stroke: null,
+          wobble: 0.6,
+          seed: 71,
+        },
+      );
       const middle = width / 2;
       writePlain(pen, 'ВНИМАНИЕ', {
         ...small,

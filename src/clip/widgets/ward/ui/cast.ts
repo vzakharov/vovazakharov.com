@@ -4,13 +4,14 @@ import {
   lerp,
   type Pen,
   type Point,
+  rect,
   smoothstep,
   STAGE,
 } from '@/clip/shared/ink';
 import { bunny } from '@/clip/entities/bunny';
 import { type Look, puppet } from '@/clip/entities/puppet';
 
-import { cot, wardRect } from './room';
+import { cot } from './room';
 
 /** The middle of the man's face in the cell's coordinates, where the zoom ends up. */
 export const HIS_FACE: Point = [565, 325];
@@ -84,7 +85,7 @@ function approaching(pen: Pen, approach: Approach, behind: boolean): void {
     draw();
     return;
   }
-  clipped(pen, wardRect(0, 0, STAGE.width, COT_BOTTOM), draw);
+  clipped(pen, rect(0, 0, STAGE.width, COT_BOTTOM), draw);
 }
 
 /** The man on the cot in his strait-jacket, as `look` has him, and the bunny at `approach`. */

@@ -1,4 +1,4 @@
-import { ink, type Pen, STAGE } from '@/clip/shared/ink';
+import { ink, type Pen, rect, STAGE } from '@/clip/shared/ink';
 import { writeScratched } from '@/clip/shared/lettering';
 import { bunny } from '@/clip/entities/bunny';
 import { puppet } from '@/clip/entities/puppet';
@@ -6,7 +6,7 @@ import { snowGlobe } from '@/clip/entities/snow-globe';
 import { tallies } from '@/clip/entities/tally';
 
 import { ENDING_PALETTE } from '../../palette';
-import { boxAt, domeHospital } from './hospital';
+import { domeHospital } from './hospital';
 
 /** The globe the bunny holds up, the channel's address on its plaque. */
 export function channelGlobe(
@@ -48,7 +48,7 @@ export function wardClose(pen: Pen, shaking: number): void {
   });
   ctx.fillStyle = ENDING_PALETTE.wardFloor;
   ctx.fillRect(0, 560, STAGE.width, STAGE.height - 560);
-  ink(pen, boxAt(40, 560, 520, 70), {
+  ink(pen, rect(40, 560, 520, 70), {
     fill: ENDING_PALETTE.cot,
     width: 5,
     seed: 252,
