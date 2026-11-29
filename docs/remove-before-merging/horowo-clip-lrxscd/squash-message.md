@@ -1,27 +1,33 @@
 Proposed squash body:
 
 ```
-«Хорошо!» gets a music video at /music/clips/horowo, and since no
-outside image or video generator is used, every frame of it is drawn
-in code.
+«Хорошо!» gets a music video, every frame drawn in code since no
+outside image or video generator is used, and with it the single's
+story cut, its cover and correctly spelled tags.
 
 The clip is a new app, `clip`, under `scene` and `music`: one pure
-function of the playhead on a Canvas 2D stage, which the page plays
-against the song's audio and `pnpm film:clip` walks frame by frame
-into an mp4. It cuts on the song's own grid, each section with its
-measured tempo and unit of pulse. The picture runs 13 seconds before
-the first note, for a flicker warning and the channel's ident, whose
-hiss and beeps are one score the page plays live and the film renders
-offline, and 5 seconds past the last, in silence.
+function of the playhead on a Canvas 2D stage, which the page at
+/music/clips/horowo plays against the song and `pnpm film:clip` walks
+frame by frame into an mp4. It cuts on the song's own grid, each
+section at its measured tempo, and runs 13 s before the first note,
+for a flicker warning and the channel's ident, and 5 s past the last.
 
-The cast is the author's robo-avatar redrawn as an ink-cartoon puppet,
-four of him for the band: the skull half-mask has a hinged jaw that
-follows the vocal stem's loudness, so the mask sings. Against him
-stands the ghost bunny the words take off the wallpaper. Two pictures
-tell the story apart: a worn VHS broadcast of channel «ГБ» for the
-gig, the meadow chorus and the channels, and a clean dark frame for
-the face, the bedroom, the ward and the ending. No caption carries
-the sung words; only the picture letters a few of them itself.
+The cast is the author's robo-avatar as an ink-cartoon puppet, four of
+him for the band, his hinged jaw following the vocal stem so the mask
+sings, against the ghost bunny the words take off the wallpaper. A
+worn VHS broadcast of channel «ГБ» carries the gig, the meadow chorus
+and the channels; a clean dark frame the face, the bedroom, the ward
+and the ending. The film carries no captions; only the picture
+letters a few words itself.
+
+The song's page plays the film at 720p with Russian and English
+caption tracks. `?story` cuts it for a story: the tape picture on an
+old TV set in a 9:16 frame, the sung words lit under it, from the
+chorus's first downbeat to the fourth ident flash, which the page
+draws from the channel's still. The cover is drawn from the meadow
+with an explicit-content plate. The tag run tags each name a page
+saves a file under in that name's spelling, and opens an explicit
+song's title tag with «🅴 ».
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
