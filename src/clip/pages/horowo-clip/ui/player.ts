@@ -85,7 +85,7 @@ export function mountPlayer(
     };
   }
 
-  return play(canvas, ctx, paint, resize, audio);
+  return play(canvas, ctx, paint, resize, audio, cut.opens);
 }
 
 /** The scrub bar and, while paused, a play mark, drawn over the stage in CSS pixels. */
@@ -124,10 +124,10 @@ function settle(task: Promise<void>): void {
 }
 
 /**
- * Plays the film and draws the clip at its song time on every animation
- * frame: the song's own clock leads while it plays, and outside it — the
- * pre-roll before its first note, the post-roll after its end — a clock of
- * the player's own runs, the pre-roll's sound with it.
+ * Plays the film from song time `opens` and draws the clip at its song time
+ * on every animation frame: the song's own clock leads while it plays, and
+ * outside it — the pre-roll before its first note, the post-roll after its
+ * end — a clock of the player's own runs, the pre-roll's sound with it.
  */
 function play(
   canvas: HTMLCanvasElement,
@@ -135,6 +135,7 @@ function play(
   paint: (t: number) => void,
   resize: () => void,
   url: string,
+  opens: number,
 ): () => void {
   const audio = new Audio(url);
   audio.preload = 'auto';
@@ -143,7 +144,7 @@ function play(
   // Outside the song: the time held at `heldAt`, running from
   // `runningSince` (a `performance.now()`) while `running`.
   let outside = true;
-  let heldAt = -PREROLL;
+  let heldAt = opens;
   let runningSince = 0;
   let running = false;
   // Made on the first play, which a gesture starts, as a browser requires.
@@ -175,7 +176,11 @@ function play(
       hold(length(), true);
     }
     const t = own();
-    if (t >= 0 && t < length()) {
+    // Held inside the song before a first play, it waits for the play: the
+    // song's clock takes over only once the own clock runs into it, and the
+    // song knows its length — a seek before that lands at its start.
+    const seekable = audio.readyState >= HTMLMediaElement.HAVE_METADATA;
+    if (running && seekable && t >= 0 && t < length()) {
       // The pre-roll's sound runs out on its own at the first note.
       outside = false;
       audio.currentTime = t;
@@ -209,7 +214,7 @@ function play(
     }
     const t = own();
     // Played again from its last frame, the film starts over.
-    hold(!running && t >= FILM_END ? -PREROLL : t, !running);
+    hold(!running && t >= FILM_END ? opens : t, !running);
   };
   const onPointer = (event: PointerEvent) => {
     if (event.clientY >= globalThis.innerHeight - SCRUB_REACH) {

@@ -375,6 +375,26 @@ Answering the lead's «и вставить их вспышками на экра
 
 The lead's reading: each flash of the ident takes the story's whole 9:16 frame, set and wall included — the ident is shot vertical, so it fills it.
 
+Then, over a picture of a black-and-white «ВНИМАНИЕ / НЕНОРМАТИВНАЯ / ЛЕКСИКА» plate, verbatim:
+
+> ой, ещё правка по тегам: там где explicit, перед названием должно быть `🅴 `
+>
+> ну и на обложку где-то не сильно заметно а-ля (но перерисуй сам)
+
+The lead's readings: an explicit song's title tag opens with «🅴 » in every spelling; its file names stay as they are. The cover gets a small plate of that kind, redrawn in the clip's hand, placed where it is not the first thing seen.
+
+Over the third cover draft — «ГРЁБАНЫЙ БАЛ» just over the big cloud, the blocks tossed — verbatim:
+
+> самую малость выше над облаком, чтобы воздух был. буквы -- хорошо :)
+
+The lead's reading: the byline rises a little off the cloud; the blocks stay as they are.
+
+Then, verbatim:
+
+> а артефакт с видео для сториз ты ещё не собирал? посмотреть бы текущее состояние пока ты доделываешь
+
+The lead's reading: the story's page player, published as an artifact with the song beside it, opening at the story's first frame; the video itself stays unencoded until he has seen it.
+
 The lead's readings on the third verdict: the film is accepted as it stands. Items 1 and 2 are questions — proposals go out and wait for his pick. Items 3 and 4 are work to do now. The story cut is the 16:9 picture as a TV set in a 9:16 frame, the sung words under it — the words he had removed from the film come back for the story alone, because a story plays muted first. The cover is one of his four scenes, recomposed for a square rather than cropped from the frame: a draft of each goes to him to pick from.
 
 ## Typed into a child's session

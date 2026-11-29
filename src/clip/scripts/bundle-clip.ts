@@ -6,27 +6,36 @@
  *
  *   pnpm bundle:clip                     # into tmp/clip/artifact/
  *   pnpm bundle:clip --out tmp/clip/v2   # elsewhere
+ *   pnpm bundle:clip --story             # the story's vertical cut, into tmp/clip/story-artifact/
+ *
+ * An artifact host frames the page without its address, so `--story` fixes
+ * the cut in the bundle rather than reading `?story` off the URL.
  */
 
 import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { STORY_QUERY } from '@/clip/shared/film';
 import { INK_PALETTE } from '@/clip/shared/ink';
 
 import { bundleEntry, inline } from './lib/bundle';
 import { CLIP_TMP, songFile } from './lib/song-file';
 
-import { flag } from '@/kernel/scripts/lib/argv';
+import { flag, given } from '@/kernel/scripts/lib/argv';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 
+const STORY = given('story');
 const OUT = path.resolve(
   REPO_ROOT,
-  flag('out') ?? path.join(CLIP_TMP, 'artifact'),
+  flag('out') ?? path.join(CLIP_TMP, STORY ? 'story-artifact' : 'artifact'),
 );
 const SONG = 'horowo.mp3';
 
 /** The page's entry, bundled from `src/` so the `@/` alias resolves. */
-const ENTRY = `import { mountStandalone } from '@/clip/pages/horowo-clip/index.node-safe';\nmountStandalone(${JSON.stringify(SONG)});\n`;
+const MOUNTED = [SONG, ...(STORY ? [`?${STORY_QUERY}`] : [])]
+  .map((arg) => JSON.stringify(arg))
+  .join(', ');
+const ENTRY = `import { mountStandalone } from '@/clip/pages/horowo-clip/index.node-safe';\nmountStandalone(${MOUNTED});\n`;
 
 /** The page's whole stylesheet: the canvas over the viewport, as the site's stage module sets it. */
 const STYLE = `html,body{margin:0;height:100%;overflow:hidden;background:${INK_PALETTE.ink}}canvas{position:fixed;inset:0;display:block;width:100%;height:100dvh;cursor:pointer;touch-action:none;user-select:none}`;

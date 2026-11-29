@@ -1,27 +1,33 @@
 import type { Sized } from '@/kernel/shared/typings';
 
+import { STORY_SPAN } from '@/clip/shared/film';
 import { INK_PALETTE, penAt, STAGE } from '@/clip/shared/ink';
+import { PREROLL } from '@/clip/shared/score';
 import { SCREEN } from '@/clip/shared/tape';
 import { frame } from '@/clip/shared/timeline';
 
 import { readsStory } from '../lib/stage-fit';
 import { SHOTS } from './shots';
 import { STORY_CHORUS } from './shots-chorus';
+import { storyAddress } from './story-address';
 import { storyCaptions } from './story-captions';
 import { STORY_FRAME, STORY_SCREEN, storyTv } from './story-tv';
 
 /**
- * One way of putting the clip on a canvas: the frame it is drawn in, and how
- * to paint it at a song time, in that frame's own units.
+ * One way of putting the clip on a canvas: the frame it is drawn in, how to
+ * paint it at a song time, in that frame's own units, and the song time a
+ * viewer's first play starts from.
  */
 export type Cut = {
   frame: Sized;
+  opens: number;
   paint: (ctx: CanvasRenderingContext2D, t: number) => void;
 };
 
 /** The film: the stage, edge to edge. */
 const FILM_CUT: Cut = {
   frame: STAGE,
+  opens: -PREROLL,
   paint: (ctx, t) => {
     ctx.beginPath();
     ctx.rect(0, 0, STAGE.width, STAGE.height);
@@ -38,10 +44,11 @@ const INTO_SCREEN = STORY_SCREEN.width / SCREEN.width;
 
 /**
  * The story: the film's 4:3 tape picture on an old set standing upright in a
- * phone's frame, the words sung under it.
+ * phone's frame, the words sung under it and the channel's address after.
  */
 const STORY_CUT: Cut = {
   frame: STORY_FRAME,
+  opens: STORY_SPAN.from,
   paint: (ctx, t) => {
     const pen = penAt(ctx, t);
     storyTv(pen);
@@ -62,6 +69,7 @@ const STORY_CUT: Cut = {
     frame(pen, STORY_SHOTS);
     ctx.restore();
     storyCaptions(pen);
+    storyAddress(pen);
   },
 };
 

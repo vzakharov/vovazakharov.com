@@ -40,7 +40,7 @@ const SUN = { x: 190, y: 180 } as const;
 
 // «грёбаный бал» in small letters, top right over the big cloud, and the
 // clouds: the big one under it, the small one left, between it and the sun.
-const BYLINE = { x: 815, y: 92, letterHeight: 30 } as const;
+const BYLINE = { x: 815, y: 68, letterHeight: 30 } as const;
 const CLOUDS = [
   { x: 820, y: 200, scale: 0.95, drift: 0, seed: 3 },
   { x: 480, y: 95, scale: 0.6, drift: 0, seed: 4 },

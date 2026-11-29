@@ -59,6 +59,9 @@ const LINES: ReadonlyArray<readonly Caption[]> = LYRIC_LINES.filter(
   )
   .filter((words) => words.length > 0);
 
+/** When the last caption leaves the screen, its line held past its last word. */
+export const CAPTIONS_END = (LINES.at(-1)?.at(-1)?.to ?? 0) + HOLD;
+
 /** The line on screen at `t`, if any. */
 function lineAt(t: number): readonly Caption[] | undefined {
   const n = LINES.findLastIndex(
