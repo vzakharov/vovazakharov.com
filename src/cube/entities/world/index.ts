@@ -4,7 +4,7 @@ export {
   encodeAddress,
   type Hatched,
 } from './model/address';
-export { type Charted, chartOf, type SideKind } from './model/chart';
+export { type Shut, shutOf } from './model/chart';
 export {
   type Ajar,
   doorFrame,

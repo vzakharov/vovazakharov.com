@@ -1,15 +1,14 @@
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import {
-  type Charted,
-  chartOf,
-  maze,
-  mazeDoored,
-  planted,
+  type DoorWall,
   type Pose,
-  type SideKind,
+  type Shut,
+  shutOf,
 } from '@/cube/entities/world';
 
 import { isShown, type Size, squareOf, type View } from '../model/view';
+import { floorPlan } from './floor-plan';
+import type { Known } from './store';
 
 /** The map's colours, as the stylesheet names them. */
 export type Palette = Record<'fog' | 'floor' | 'wall' | 'door' | 'me', string>;
@@ -28,41 +27,31 @@ export function paletteOf(element: Element): Palette {
   };
 }
 
-const walls = mazeDoored(maze(planted.seed));
-const charts = new Map<string, Charted>();
+const shuts = new WeakMap<DoorWall, Shut | null>();
 
-/** The room `x/y` of floor `n`, as its map shows it, worked out once. */
-function chartAt(n: number, key: string): Charted | null {
-  const cached = charts.get(`${String(n)}/${key}`);
-  if (cached !== undefined) return cached;
-  const [x, y] = key.split('/');
-  if (x === undefined || y === undefined) return null;
-  const charted = chartOf(walls, { n, x: BigInt(x), y: BigInt(y) });
-  charts.set(`${String(n)}/${key}`, charted);
-  return charted;
+/** What `wall` shows, worked out once while the map holds it. */
+function shutAt(wall: DoorWall): Shut | null {
+  if (shuts.has(wall)) return shuts.get(wall) ?? null;
+  const shut = shutOf(floorPlan, wall);
+  shuts.set(wall, shut);
+  return shut;
 }
 
-/** A side's two ends along a square, in the order of `STEPS`: east, south, west, north. */
-const ENDS = [
-  [1, 0, 1, 1],
-  [0, 1, 1, 1],
-  [0, 0, 0, 1],
-  [0, 0, 1, 0],
-] as const;
+/** A wall's two ends along the square of the room west or north of it. */
+const EAST_ENDS = [1, 0, 1, 1] as const;
+const SOUTH_ENDS = [0, 1, 1, 1] as const;
 
-/** One side of a square at `(left, top)`, the doorway where the cube cuts it. */
+/** A wall along the square at `(left, top)`, the doorway where the cube cuts it. */
 function side(
   context: CanvasRenderingContext2D,
   left: number,
   top: number,
   size: number,
-  i: number,
-  kind: SideKind,
+  isEast: boolean,
+  kind: Shut,
   palette: Palette,
 ): void {
-  const ends = ENDS[i];
-  if (kind === 'open' || ends === undefined) return;
-  const [u0, v0, u1, v1] = ends;
+  const [u0, v0, u1, v1] = isEast ? EAST_ENDS : SOUTH_ENDS;
   const point = (t: number): [number, number] => [
     left + (u0 + (u1 - u0) * t) * size,
     top + (v0 + (v1 - v0) * t) * size,
@@ -85,38 +74,44 @@ function side(
 }
 
 /**
- * Floor `n` as `view` shows it on a canvas of `size`: the fog, the rooms of
- * `seen` drawn over it, and the eye at `me` where it is on that floor.
+ * Floor `n` as `view` shows it on a canvas of `size`: the fog, the rooms and
+ * walls `known` holds drawn over it, and the eye at `me` where it is on that
+ * floor.
  */
 export function paint(
   context: CanvasRenderingContext2D,
   size: Size,
   view: View,
   n: number,
-  seen: ReadonlySet<string>,
+  known: Known,
   me: Pose | null,
   palette: Palette,
 ): void {
   context.fillStyle = palette.fog;
   context.clearRect(0, 0, size.width, size.height);
   context.fillRect(0, 0, size.width, size.height);
-  const shown: Array<[Charted, number, number]> = [];
-  for (const key of seen) {
-    const charted = chartAt(n, key);
-    if (charted === null) continue;
-    const square = squareOf(view, size, charted.room);
-    if (!isShown(square, size)) continue;
-    shown.push([charted, square.left, square.top]);
-  }
   context.fillStyle = palette.floor;
-  for (const [, left, top] of shown) {
-    context.fillRect(left, top, view.side, view.side);
+  for (const room of known.rooms.values()) {
+    const square = squareOf(view, size, room);
+    if (isShown(square, size)) {
+      context.fillRect(square.left, square.top, view.side, view.side);
+    }
   }
   context.lineWidth = Math.max(1, view.side / 10);
   context.lineCap = 'square';
-  for (const [{ sides }, left, top] of shown) {
-    for (const [i, kind] of sides.entries()) {
-      side(context, left, top, view.side, i, kind, palette);
+  for (const wall of known.walls.values()) {
+    const square = squareOf(view, size, wall);
+    const kind = shutAt(wall);
+    if (kind !== null && isShown(square, size)) {
+      side(
+        context,
+        square.left,
+        square.top,
+        view.side,
+        wall.isEast,
+        kind,
+        palette,
+      );
     }
   }
   if (me?.n === n) mark(context, size, view, me, palette);

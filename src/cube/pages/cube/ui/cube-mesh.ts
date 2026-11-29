@@ -66,12 +66,10 @@ export type SignOf = (room: Room) => Sign | null;
 /**
  * One room's view: its faces, the pill taken left off its shelf, its boards,
  * `stood`, a frame's moving quads where the view has their rooms, `leaf`, the
- * leaf of the door it was built open as a frame's `door` swings it, the
- * settings of the rooms whose happenings it shows, and `seen`, the rooms of
- * its floor in its sight.
+ * leaf of the door it was built open as a frame's `door` swings it, and the
+ * settings of the rooms whose happenings it shows.
  */
 export type Mesh = {
-  seen: readonly Room[];
   faces: (taken: InRoomOf | null) => Scenery;
   stood: (moving: readonly Quad[]) => Scenery;
   leaf: (door: Ajar | null) => Quad[];
@@ -228,7 +226,6 @@ export async function build(
     ),
   );
   return {
-    seen: seen.near,
     faces: (taken) =>
       pack(
         kept([

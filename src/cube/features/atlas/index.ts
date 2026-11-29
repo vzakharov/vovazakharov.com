@@ -1,2 +1,2 @@
-export type { Charting, Here } from './model/here';
-export { Atlas, type AtlasCopy } from './ui/atlas';
+export { Atlas, type AtlasCopy } from './map';
+export type { Charting, Here } from './sight';

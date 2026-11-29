@@ -17,6 +17,8 @@ import {
 import type { Charting } from '@/cube/features/atlas';
 
 import {
+  acrossOf,
+  FAR,
   gazeInCube,
   OUTSIDE_FAR,
   seenInWorld,
@@ -373,8 +375,8 @@ export function mountCube(
     here: () => {
       const outdoors = stagedEye !== null || hooked !== null;
       if (outdoors || built === null) return null;
-      const { seen } = built.mesh;
-      return { pose, seen };
+      const across = acrossOf(canvas.width / canvas.height);
+      return { pose, across, far: FAR * pose.scale };
     },
     adapter: () => renderer?.adapter ?? 'none',
     ...timing.timed,

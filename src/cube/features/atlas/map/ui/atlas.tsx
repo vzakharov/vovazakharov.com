@@ -10,11 +10,12 @@ import {
 } from 'react';
 
 import { useKeyPress } from '@/cube/shared/lib/key-press';
-import { planted, type Pose, type Room } from '@/cube/entities/world';
+import { planted, type Pose } from '@/cube/entities/world';
 
-import type { Charting } from '../model/here';
+import { type Charting, sighted } from '../../sight';
 import { centredOn, type Size, type View } from '../model/view';
 import classes from './atlas.module.scss';
+import { floorPlan } from './floor-plan';
 import { gestures } from './gestures';
 import { paint, type Palette, paletteOf } from './paint';
 import { openAtlas } from './store';
@@ -76,8 +77,8 @@ function fitted(canvas: HTMLCanvasElement): Size {
 
 /**
  * The map of the floor the eye is on, in a corner once `M` is pressed and
- * gone on the next, the whole floor opening from it on a press. It remembers
- * the rooms the scene has built its view from all along, shown or not.
+ * gone on the next, the whole floor opening from it on a press. It takes in
+ * what the eye sees every frame, shown or not.
  */
 export function Atlas({ here, copy, touch, onOpen }: AtlasProps) {
   const [{ shown, open }, act] = useReducer(shownAfter, HIDDEN);
@@ -110,7 +111,6 @@ export function Atlas({ here, copy, touch, onOpen }: AtlasProps) {
   useEffect(() => {
     const store = openAtlas(planted.seed);
     const palettes = new WeakMap<HTMLCanvasElement, Palette>();
-    let seen: readonly Room[] | null = null;
     const draw = (canvas: HTMLCanvasElement | null, pose: Pose, view: View) => {
       const context = canvas?.getContext('2d');
       if (canvas === null || context === undefined || context === null) return;
@@ -125,9 +125,8 @@ export function Atlas({ here, copy, touch, onOpen }: AtlasProps) {
       setAway(now === null);
       setForgetful(!store.remembers());
       if (now !== null) {
-        if (now.seen !== seen) store.remember(now.seen);
-        seen = now.seen;
         const { pose } = now;
+        store.remember(pose.n, sighted(floorPlan, pose, now));
         draw(cornerRef.current, pose, centredOn(pose, pose, CORNER_SIDE));
         viewRef.current ??= centredOn(pose, pose, WHOLE_SIDE);
         draw(wholeRef.current, pose, viewRef.current);
