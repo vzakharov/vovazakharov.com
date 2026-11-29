@@ -10,15 +10,15 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 
 import { bundleEntry, inline } from './lib/bundle';
 import { CLIP_TMP } from './lib/song-file';
 
+import { poll } from '@/kernel/scripts/lib/poll';
 import { withPrintOrigin } from '@/kernel/scripts/lib/print-origin';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
-import { launch, openTab, type Tab } from '@/scene/scripts/lib/cdp';
+import { launch, openTab } from '@/scene/scripts/lib/cdp';
 import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 
 const SIDE = 3000;
@@ -79,23 +79,19 @@ async function draw(origin: string, errors: string[]): Promise<Buffer> {
       errors.push(message);
     });
     await tab.send('Page.navigate', { url: `${origin}/index.html` });
-    const png = await waitForPng(tab, Date.now() + DRAW_TIMEOUT_MS);
+    const png = await poll(
+      async () =>
+        tab.evaluate('globalThis.coverPng ?? null', z.string().nullable()),
+      {
+        timeoutMs: DRAW_TIMEOUT_MS,
+        everyMs: POLL_MS,
+        missing: 'The cover page drew nothing',
+      },
+    );
     return Buffer.from(png.replace(/^data:image\/png;base64,/, ''), 'base64');
   } finally {
     await browser.close();
   }
-}
-
-/** Polls until the page has left its PNG, failing past the deadline. */
-async function waitForPng(tab: Tab, deadline: number): Promise<string> {
-  const png = await tab.evaluate(
-    'globalThis.coverPng ?? null',
-    z.string().nullable(),
-  );
-  if (png !== null) return png;
-  if (Date.now() > deadline) throw new Error('The cover page drew nothing');
-  await sleep(POLL_MS);
-  return waitForPng(tab, deadline);
 }
 
 async function main(): Promise<void> {

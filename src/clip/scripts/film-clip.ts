@@ -21,7 +21,6 @@ import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 
 import { PAGE_ROUTES } from '@/kernel/shared/config/index.node-safe';
@@ -38,6 +37,7 @@ import { STORY_SPAN } from '@/clip/pages/horowo-clip/index.node-safe';
 import { CLIP_TMP, songFile } from './lib/song-file';
 
 import { flag, given } from '@/kernel/scripts/lib/argv';
+import { poll } from '@/kernel/scripts/lib/poll';
 import { withPrintOrigin } from '@/kernel/scripts/lib/print-origin';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { launch, openTab, type Tab } from '@/scene/scripts/lib/cdp';
@@ -86,18 +86,17 @@ function buildExport(): void {
   if (built.status !== 0) throw new Error('The vova build failed');
 }
 
-/** Polls until the page has installed its hook, failing past the deadline. */
-async function hooked(tab: Tab, deadline: number): Promise<void> {
-  const there = await tab.evaluate(
-    `typeof ${hook}?.draw === 'function'`,
-    z.boolean(),
+/** Resolves once the page has installed its hook, failing past `HOOK_TIMEOUT_MS`. */
+async function hooked(tab: Tab): Promise<void> {
+  await poll(
+    async () =>
+      tab.evaluate(`typeof ${hook}?.draw === 'function'`, z.boolean()),
+    {
+      timeoutMs: HOOK_TIMEOUT_MS,
+      everyMs: POLL_MS,
+      missing: `The clip page installed no ${hook} (@/clip/shared/film)`,
+    },
   );
-  if (there) return;
-  if (Date.now() > deadline) {
-    throw new Error(`The clip page installed no ${hook} (@/clip/shared/film)`);
-  }
-  await sleep(POLL_MS);
-  return hooked(tab, deadline);
 }
 
 /**
@@ -198,7 +197,7 @@ async function film(
     await tab.send('Page.navigate', {
       url: `${origin}${PAGE_ROUTES.horowoClip}?${FILM_QUERY}${STORY ? `&${STORY_QUERY}` : ''}`,
     });
-    await hooked(tab, Date.now() + HOOK_TIMEOUT_MS);
+    await hooked(tab);
     await tab.evaluate(`${hook}.ready()`, z.literal(true), {
       awaitPromise: true,
     });

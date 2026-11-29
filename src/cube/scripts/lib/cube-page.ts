@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 
 import type { Outside, Pose } from '@/cube/entities/world';
@@ -13,6 +12,7 @@ import {
   PLAY_QUERY,
 } from '@/cube/pages/cube/index.node-safe';
 
+import { poll } from '@/kernel/scripts/lib/poll';
 import { withPrintOrigin } from '@/kernel/scripts/lib/print-origin';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import {
@@ -50,13 +50,12 @@ function source(value: unknown): string {
   return JSON.stringify(value);
 }
 
-async function until(tab: Tab, expression: string, deadline: number) {
-  if (await tab.evaluate(`Boolean(${expression})`, z.boolean())) return;
-  if (Date.now() > deadline) {
-    throw new Error(`/cube?${PLAY_QUERY}: ${expression} never held`);
-  }
-  await sleep(POLL_MS);
-  await until(tab, expression, deadline);
+async function until(tab: Tab, expression: string) {
+  await poll(async () => tab.evaluate(`Boolean(${expression})`, z.boolean()), {
+    timeoutMs: HOOK_TIMEOUT_MS,
+    everyMs: POLL_MS,
+    missing: `/cube?${PLAY_QUERY}: ${expression} never held`,
+  });
 }
 
 /** What a script does with `/cube` once its hook is up. */
@@ -142,8 +141,7 @@ export async function withCubePage(
     failed.reject(new Error(`The page reported an error:\n${message}`));
   };
   const drive = async (tab: Tab): Promise<void> => {
-    const deadline = Date.now() + HOOK_TIMEOUT_MS;
-    await until(tab, `typeof ${hook}?.ready === 'function'`, deadline);
+    await until(tab, `typeof ${hook}?.ready === 'function'`);
     await tab.evaluate(call('ready'), z.unknown(), { awaitPromise: true });
     const adapter = await tab.evaluate(call('adapter'), z.string());
     process.stdout.write(`adapter: ${adapter}\n`);
