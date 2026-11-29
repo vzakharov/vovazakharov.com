@@ -51,6 +51,7 @@ export {
   carried,
   farSideOf,
   isBeyond,
+  isPortal,
   pastDoorway,
   roomBeyond,
   wayThrough,

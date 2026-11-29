@@ -125,8 +125,8 @@ export function Atlas({ here, copy, touch, onOpen }: AtlasProps) {
       setAway(now === null);
       setForgetful(!store.remembers());
       if (now !== null) {
-        const { pose } = now;
-        store.remember(pose.n, sighted(floorPlan, pose, now));
+        const { pose, opened } = now;
+        store.remember(pose.n, sighted(floorPlan, pose, now, opened));
         draw(cornerRef.current, pose, centredOn(pose, pose, CORNER_SIDE));
         viewRef.current ??= centredOn(pose, pose, WHOLE_SIDE);
         draw(wholeRef.current, pose, viewRef.current);

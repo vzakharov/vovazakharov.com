@@ -376,7 +376,7 @@ export function mountCube(
       const outdoors = stagedEye !== null || hooked !== null;
       if (outdoors || built === null) return null;
       const across = acrossOf(canvas.width / canvas.height);
-      return { pose, across, far: FAR * pose.scale };
+      return { pose, across, far: FAR * pose.scale, opened: door };
     },
     adapter: () => renderer?.adapter ?? 'none',
     ...timing.timed,

@@ -1,6 +1,9 @@
+import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import {
   type Doors,
   type DoorWall,
+  isPortal,
+  isSameWall,
   type Pose,
   type Room,
   shutOf,
@@ -25,12 +28,17 @@ const WIDEST_STEP = 0.02;
  * crosses and stops at the first shut wall, which it takes in too. So a wall
  * counts as seen only where a line of sight reaches it, and the far side of a
  * room glimpsed through a doorway stays unknown until something looks at it.
+ * The door the body holds `opened` lets through the rays that cross it inside
+ * its doorway, the wall either side stopping the rest — unless it is a portal,
+ * whose doorway shows another floor's room rather than the one behind it.
  */
 export function sighted(
   walls: Walls & Doors,
   { n, x, y, u, v, yaw }: Pose,
   { across, far }: Reach,
+  opened: DoorWall | null,
 ): Sighting {
+  const through = opened !== null && !isPortal(opened) ? opened : null;
   const rooms = new Map<string, Room>();
   const met = new Map<string, DoorWall>();
   const take = (dx: number, dy: number): void => {
@@ -75,7 +83,12 @@ export function sighted(
           `${String(wall.x)}/${String(wall.y)}/${String(wall.isEast)}`,
           wall,
         );
-        return;
+        // How far along the wall the ray crosses it, from its north or west end.
+        const along = crossesX ? v + ey * nextX - dy : u + ex * nextY - dx;
+        const inDoorway = along >= DOORWAY_CUT.from && along <= DOORWAY_CUT.to;
+        if (through === null || !isSameWall(wall, through) || !inDoorway) {
+          return;
+        }
       }
       if (crossesX) {
         dx += stepX;
