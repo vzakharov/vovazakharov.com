@@ -5,7 +5,7 @@ language: ru
 project: ['Грёбаный бал']
 repo: 'horowo'
 seconds: 120
-mp3Bytes: 4793706
+mp3Bytes: 4793696
 explicit: true
 album: stronger-than-love
 track: 8

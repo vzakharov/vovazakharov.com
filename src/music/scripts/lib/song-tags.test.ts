@@ -21,11 +21,12 @@ const SNOW: TagSource = {
     [String.raw`Снег идёт\!`, 'x2'],
   ],
   url: 'https://vovazakharov.com/music/songs/snow-is-falling',
+  locale: 'ru',
 };
 
 describe('buildTags', () => {
-  it('names the song in Latin and keeps the words in the script they are sung in', () => {
-    assert.deepEqual(buildTags(SNOW), {
+  it('names the Latin copy in Latin and keeps the words in the script they are sung in', () => {
+    assert.deepEqual(buildTags(SNOW, 'latin'), {
       title: 'Sneg idyot',
       artist: 'Poluzhivye',
       album: 'Brodyaga',
@@ -41,18 +42,40 @@ describe('buildTags', () => {
     });
   });
 
-  it('bills features, credits people by their English names, and tags a single with no album', () => {
-    const tags = buildTags({
-      ...pick(SNOW, 'title', 'date', 'url'),
-      artists: [
-        { original: 'GENERATED' },
-        { original: 'Полуживые', latin: 'Poluzhivye' },
-      ],
-      credits: {
-        lyrics: [{ en: 'Anna Akhmatova', ru: 'Анна Ахматова' }],
+  it('names the original copy as the locale’s page spells it, people included', () => {
+    const tags = buildTags(
+      {
+        ...SNOW,
+        credits: { music: [{ en: 'Anna Akhmatova', ru: 'Анна Ахматова' }] },
       },
-      sungLanguage: 'instrumental',
+      'original',
+    );
+
+    assert.deepEqual(pick(tags, 'title', 'artist', 'album', 'albumArtist'), {
+      title: 'Снег идёт',
+      artist: 'Полуживые',
+      album: 'Бродяга',
+      albumArtist: 'Полуживые',
     });
+    assert.deepEqual(tags.lyricists, ['Вова Захаров']);
+    assert.deepEqual(tags.composers, ['Анна Ахматова']);
+  });
+
+  it('bills features, credits people by their English names, and tags a single with no album', () => {
+    const tags = buildTags(
+      {
+        ...pick(SNOW, 'title', 'date', 'url', 'locale'),
+        artists: [
+          { original: 'GENERATED' },
+          { original: 'Полуживые', latin: 'Poluzhivye' },
+        ],
+        credits: {
+          lyrics: [{ en: 'Anna Akhmatova', ru: 'Анна Ахматова' }],
+        },
+        sungLanguage: 'instrumental',
+      },
+      'latin',
+    );
 
     assert.equal(tags.artist, 'GENERATED feat. Poluzhivye');
     assert.deepEqual(tags.lyricists, ['Anna Akhmatova']);
@@ -64,7 +87,7 @@ describe('buildTags', () => {
 
   it('refuses a language it has no code for', () => {
     assert.throws(
-      () => buildTags({ ...SNOW, sungLanguage: 'xx' }),
+      () => buildTags({ ...SNOW, sungLanguage: 'xx' }, 'latin'),
       /ISO_639_2/,
     );
   });

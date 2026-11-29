@@ -48,7 +48,7 @@ export {
   songPicture,
 } from './pictures';
 export { songDownloads } from './song-downloads';
-export { mp3Url, savedNames } from './song-names';
+export { mp3Url, type SavedName, savedSpellings } from './song-names';
 export {
   type LocalizedSongDocument,
   localizeSong,

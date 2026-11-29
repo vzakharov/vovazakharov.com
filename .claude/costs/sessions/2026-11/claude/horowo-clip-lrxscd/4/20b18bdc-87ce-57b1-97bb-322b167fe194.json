@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 40,
+    "inputTokens": 106,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 120675,
-    "cacheReadTokens": 2338784,
-    "outputTokens": 7824,
-    "thinkingTokens": 3032,
-    "responses": 18,
-    "costUsd": 1.5897968000000002
+    "cacheWrite1hTokens": 188283,
+    "cacheReadTokens": 9883536,
+    "outputTokens": 41518,
+    "thinkingTokens": 15128,
+    "responses": 53,
+    "costUsd": 4.313755199999998
   },
   "estimate": {
     "at": "2026-11-29T04:15:34.331Z",
@@ -42,22 +42,24 @@
   "branch": "claude/horowo-clip-lrxscd",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/relay take claude/horowo-clip-lrxscd — третий монтаж по второму вердикту лежит в релизе, vet зелёный, ждёт третьего вердикта Вовы",
-  "prs": [],
+  "prs": [
+    295
+  ],
   "url": "https://claude.ai/code/session_01DaohkEM1aKnZYzmYKYoyJu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-11-29T04:15:02.966Z",
-  "lastResponseAt": "2026-11-29T04:17:51.855Z",
+  "lastResponseAt": "2026-11-29T04:25:03.223Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 40,
+    "inputTokens": 106,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 120675,
-    "cacheReadTokens": 2338784,
-    "outputTokens": 7824,
-    "thinkingTokens": 3032,
-    "responses": 18,
-    "costUsd": 1.5897968000000002
+    "cacheWrite1hTokens": 188283,
+    "cacheReadTokens": 9883536,
+    "outputTokens": 41518,
+    "thinkingTokens": 15128,
+    "responses": 53,
+    "costUsd": 4.313755199999998
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,23 +73,23 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 40,
+      "inputTokens": 106,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 120675,
-      "cacheReadTokens": 2338784,
-      "outputTokens": 7824,
-      "thinkingTokens": 3032,
-      "responses": 18,
-      "costUsd": 1.5897968000000002
+      "cacheWrite1hTokens": 188283,
+      "cacheReadTokens": 9883536,
+      "outputTokens": 41518,
+      "thinkingTokens": 15128,
+      "responses": 53,
+      "costUsd": 4.313755199999998
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 17,
-    "matched": 17,
-    "matchedTableUsd": 1.5427988000000001,
-    "matchedEventUsd": 1.5427988000000001,
+    "events": 52,
+    "matched": 52,
+    "matchedTableUsd": 4.247679599999999,
+    "matchedEventUsd": 4.247679599999999,
     "unseen": {}
   },
   "operatorWords": {
@@ -98,7 +100,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1874,
+    ".md": 1890,
     ".json": 289,
     ".ts": 18771,
     ".tsx": 44,

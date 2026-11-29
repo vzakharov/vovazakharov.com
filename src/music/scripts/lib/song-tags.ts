@@ -1,11 +1,14 @@
 /**
  * The tags a song's files carry, built from the catalogue as its page resolves
- * it. One set per file, whatever name it is saved under, so every name is in
- * Latin — the spelling every listener reads — while the lyrics stay in the
- * script they are sung in, the words someone reading along sings.
+ * it. One set per name a page saves the file under, spelled as that name is —
+ * the Russian page's `Грёбаный бал - Хорошо!.mp3` says Грёбаный бал inside it
+ * too — while the lyrics stay in the script they are sung in, the words
+ * someone reading along sings.
  */
 
+import type { WithLocale } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
+import type { Script } from '@/kernel/shared/lib/script-preference';
 import type { Titled, WithLanguage, WithUrl } from '@/kernel/shared/typings';
 
 import {
@@ -27,10 +30,11 @@ type TagRelease = WithSpelledTitle & {
   total: number;
 };
 
-/** A song's catalogue facts, resolved but not yet spelled. */
+/** A song's catalogue facts as one locale's page resolves them, not yet spelled. */
 export type TagSource = SongBilling &
   /** The canonical song page. */
-  WithUrl & {
+  WithUrl &
+  WithLocale & {
     release?: TagRelease;
     date: Date;
     /** The language sung first, as the frontmatter names it. */
@@ -89,8 +93,15 @@ function languageCode(language: string): string {
   return code;
 }
 
-function credited(people: CreditedName[] | undefined): string[] {
-  return (people ?? [SONG_AUTHOR]).map(({ en }) => en);
+/** People in the Latin-lettered English spelling, or in the original one the locale's page shows. */
+function credited(
+  people: CreditedName[] | undefined,
+  { locale }: WithLocale,
+  script: Script,
+): string[] {
+  return (people ?? [SONG_AUTHOR]).map(
+    (person) => person[script === 'latin' ? 'en' : locale],
+  );
 }
 
 /** The words as a player shows them: a line to a line, a blank line between stanzas, the italics' marks dropped. */
@@ -110,24 +121,24 @@ function lyricsText(stanzas: TagSource['stanzas']): string | undefined {
     .join('\n\n');
 }
 
-export function buildTags(source: TagSource): SongTags {
+export function buildTags(source: TagSource, script: Script): SongTags {
   const { title, artists, release, date, sungLanguage, credits, stanzas, url } =
     source;
   const lyrics = lyricsText(stanzas);
 
   return {
-    title: spelledText(title),
-    artist: billedArtists(artists, 'latin'),
+    title: spelledText(title, script),
+    artist: billedArtists(artists, script),
     ...(release && {
-      album: spelledText(release.title),
-      albumArtist: spelledText(release.artist),
+      album: spelledText(release.title, script),
+      albumArtist: spelledText(release.artist, script),
       ...pick(release, 'track'),
       trackTotal: release.total,
     }),
     year: date.getUTCFullYear(),
     language: languageCode(sungLanguage),
-    lyricists: credited(credits?.lyrics),
-    composers: credited(credits?.music),
+    lyricists: credited(credits?.lyrics, source, script),
+    composers: credited(credits?.music, source, script),
     ...(lyrics !== undefined && { lyrics }),
     url,
   };
