@@ -300,7 +300,11 @@ And mid-turn, verbatim, his typo kept:
 
 > (в сторизе предлагаю "телевизорный" вормат, а снизу подписи слов, т.к. сториз часто смотрят без звука изначально
 
-The lead's readings: the film is accepted as it stands. Items 1 and 2 are questions — proposals go out and wait for his pick. Items 3 and 4 are work to do now. The story cut is the 16:9 picture as a TV set in a 9:16 frame, the sung words under it — the words he had removed from the film come back for the story alone, because a story plays muted first.
+Later in the same turn, verbatim, over four stills of the film — the snow globe of pills on its wooden base with a «ХОРОШО!» plaque, the meadow with the letter blocks spelling ХОРОШО and three bunnies under the grinning sun, the tape's red frame with the bunny's black silhouette and the glitched «НЕ СДОХ…» across it, and the face sweating behind «хороШО» with eyed bunnies in the dark:
+
+> варианты для обложки, как вижу я (не именно те картинки что я прикрепил; сюжеты/сцены имею в виду)
+
+The lead's readings: the film is accepted as it stands. Items 1 and 2 are questions — proposals go out and wait for his pick. Items 3 and 4 are work to do now. The story cut is the 16:9 picture as a TV set in a 9:16 frame, the sung words under it — the words he had removed from the film come back for the story alone, because a story plays muted first. The cover is one of his four scenes, recomposed for a square rather than cropped from the frame: a draft of each goes to him to pick from.
 
 ## Typed into a child's session
 
