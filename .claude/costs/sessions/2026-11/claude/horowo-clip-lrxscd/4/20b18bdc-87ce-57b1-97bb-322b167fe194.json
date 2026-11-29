@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 12373,
+    "inputTokens": 12386,
     "cacheWrite5mTokens": 2118,
-    "cacheWrite1hTokens": 956864,
-    "cacheReadTokens": 85348884,
-    "outputTokens": 287690,
-    "thinkingTokens": 93733,
-    "responses": 406,
-    "costUsd": 30.538570799999984
+    "cacheWrite1hTokens": 960150,
+    "cacheReadTokens": 87081418,
+    "outputTokens": 289582,
+    "thinkingTokens": 93743,
+    "responses": 412,
+    "costUsd": 30.949257599999985
   },
   "estimate": {
     "at": "2026-11-29T04:28:15.567Z",
@@ -52,7 +52,7 @@
   },
   "sessionId": "20b18bdc-87ce-57b1-97bb-322b167fe194",
   "branch": "claude/horowo-clip-lrxscd",
-  "cwd": "/home/user/vovazakharov.com/tmp/clip/flash-stills",
+  "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/relay take claude/horowo-clip-lrxscd — третий монтаж по второму вердикту лежит в релизе, vet зелёный, ждёт третьего вердикта Вовы",
   "prs": [
     295
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01DaohkEM1aKnZYzmYKYoyJu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-11-29T04:15:02.966Z",
-  "lastResponseAt": "2026-11-29T05:39:55.280Z",
+  "lastResponseAt": "2026-11-29T05:40:55.697Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 780,
+    "inputTokens": 793,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 956864,
-    "cacheReadTokens": 84449669,
-    "outputTokens": 262136,
-    "thinkingTokens": 93733,
-    "responses": 403,
-    "costUsd": 29.790685799999984
+    "cacheWrite1hTokens": 960150,
+    "cacheReadTokens": 86182203,
+    "outputTokens": 264028,
+    "thinkingTokens": 93743,
+    "responses": 409,
+    "costUsd": 30.201372599999985
   },
   "subagents": {
     "inputTokens": 0,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 12373,
+      "inputTokens": 12386,
       "cacheWrite5mTokens": 2118,
-      "cacheWrite1hTokens": 956864,
-      "cacheReadTokens": 85348884,
-      "outputTokens": 287690,
-      "thinkingTokens": 93733,
-      "responses": 406,
-      "costUsd": 30.538570799999984
+      "cacheWrite1hTokens": 960150,
+      "cacheReadTokens": 87081418,
+      "outputTokens": 289582,
+      "thinkingTokens": 93743,
+      "responses": 412,
+      "costUsd": 30.949257599999985
     }
   },
   "warnings": [],
@@ -186,16 +186,16 @@
           "Read": 2
         },
         "estimatedTokens": 5276,
-        "estimatedUsd": 0.090017
+        "estimatedUsd": 0.09634820000000002
       },
       "billedUsd": 0.2604376
     }
   ],
   "telemetry": {
-    "events": 406,
-    "matched": 403,
-    "matchedTableUsd": 29.790685799999984,
-    "matchedEventUsd": 29.790685799999984,
+    "events": 411,
+    "matched": 408,
+    "matchedTableUsd": 30.136373599999985,
+    "matchedEventUsd": 30.136373599999985,
     "unseen": {
       "compact": {
         "inputTokens": 11593,
@@ -217,10 +217,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 2000,
+    ".md": 2010,
     ".json": 290,
-    ".ts": 19914,
-    ".tsx": 45,
+    ".ts": 19998,
+    ".tsx": 56,
     ".vtt": 212,
     ".scss": 12
   }

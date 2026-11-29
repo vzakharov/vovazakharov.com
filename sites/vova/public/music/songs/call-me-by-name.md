@@ -7,7 +7,7 @@ repo: 'nazovi'
 album: for-none-and-for-all
 track: 6
 seconds: 231
-mp3Bytes: 9242279
+mp3Bytes: 9242267
 explicit: false
 en:
   title:
