@@ -1,4 +1,9 @@
-import { beatSeconds, sectionAt, sectionNamed,VERSE_CALLS } from '@/clip/shared/score';
+import {
+  beatSeconds,
+  sectionAt,
+  sectionNamed,
+  VERSE_CALLS,
+} from '@/clip/shared/score';
 import type { Drawing, Shot } from '@/clip/shared/timeline';
 import {
   BEDROOM_CUES,

@@ -1,4 +1,10 @@
-import { beatSeconds, CHANT, sectionNamed,VERSE_CALLS, within } from '@/clip/shared/score';
+import {
+  beatSeconds,
+  CHANT,
+  sectionNamed,
+  VERSE_CALLS,
+  within,
+} from '@/clip/shared/score';
 import type { Shot } from '@/clip/shared/timeline';
 import { channel } from '@/clip/widgets/channels';
 import { spoonBunnyReveal } from '@/clip/widgets/spoon-bunny';

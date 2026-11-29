@@ -1,5 +1,10 @@
 import { INK_PALETTE, STAGE } from '@/clip/shared/ink';
-import { beatSeconds, FILM_END, KICKS, sectionNamed } from '@/clip/shared/score';
+import {
+  beatSeconds,
+  FILM_END,
+  KICKS,
+  sectionNamed,
+} from '@/clip/shared/score';
 import type { Drawing, Shot } from '@/clip/shared/timeline';
 import {
   offTheWall,
