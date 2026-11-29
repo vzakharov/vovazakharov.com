@@ -27,6 +27,7 @@ import { z } from 'zod';
 import { PAGE_ROUTES } from '@/kernel/shared/config/index.node-safe';
 
 import {
+  FILM_FPS as FPS,
   FILM_HOOK,
   FILM_QUERY,
   STORY_QUERY,
@@ -42,7 +43,6 @@ import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { launch, openTab, type Tab } from '@/scene/scripts/lib/cdp';
 import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 
-const FPS = 30;
 const STORY = given('story');
 const SIZE = STORY
   ? { width: 1080, height: 1920 }
@@ -212,11 +212,13 @@ async function film(
     exited = new Promise((resolve) => {
       encoding.on('exit', resolve);
     });
+    // Every frame starting short of `TO`, so a span closing between two
+    // frames keeps the one it opens.
     await shootFrom(
       tab,
       encoding,
       0,
-      Math.round((TO - FROM) * FPS),
+      Math.ceil((TO - FROM) * FPS - 1e-6),
       Date.now(),
     );
   } finally {

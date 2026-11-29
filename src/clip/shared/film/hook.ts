@@ -9,6 +9,9 @@ export const FILM_QUERY = 'film';
 
 export const FILM_HOOK = '__horowoClip';
 
+/** The film's frames a second, which the page's frame-stepped drawing keeps to. */
+export const FILM_FPS = 30;
+
 export type ClipFilmHook = {
   /** Resolves once the stage is sized and its fonts are loaded. */
   ready: () => Promise<boolean>;
@@ -33,7 +36,10 @@ const { from: chorusFrom } = sectionNamed('chorus');
  * The story's stretch of the song, in song time: from the chorus's first
  * downbeat — in the gap the «ш» of the «шо» before it leaves, a breath ahead
  * of «не», whose soft «н» a cut on it would swallow — to the end of the
- * chant's fourth «хорошо», held long, short of the «не» that opens «Не
- * сдохнуть бы, как хорошо» after it.
+ * ident's fourth flash, eight frames from the chant's fourth «хорошо»
+ * (`STORY_FLASHES` in the clip's page).
  */
-export const STORY_SPAN = { from: chorusFrom, to: 70.84 } as const;
+export const STORY_SPAN = {
+  from: chorusFrom,
+  to: 69.44 + 8 / FILM_FPS,
+} as const;

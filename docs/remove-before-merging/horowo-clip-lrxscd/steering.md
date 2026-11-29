@@ -433,6 +433,12 @@ Then, over the artifact's frame on the fourth flash — the biscuit torn, its re
 
 The lead's reading: the story opens on the chorus's first downbeat, in the gap after «шо»'s «ш», so «не» is heard whole; it closes after the fourth flash's «хорошо» rings out, before the «не» of the chant after it, and the fifth flash goes with that chant.
 
+Over the same flash in the republished artifact, verbatim:
+
+> нет, лишнего захватил. тебе ориентир -- кончаться должно ровно на конце вот этой штуки
+
+The lead's reading: the story's last frame is the fourth flash's last, 69.44 plus its eight steps at 30 a second.
+
 The lead's readings on the third verdict: the film is accepted as it stands. Items 1 and 2 are questions — proposals go out and wait for his pick. Items 3 and 4 are work to do now. The story cut is the 16:9 picture as a TV set in a 9:16 frame, the sung words under it — the words he had removed from the film come back for the story alone, because a story plays muted first. The cover is one of his four scenes, recomposed for a square rather than cropped from the frame: a draft of each goes to him to pick from.
 
 ## Typed into a child's session

@@ -1,10 +1,10 @@
+import { FILM_FPS } from '@/clip/shared/film';
 import { type Pen, reseed, rng } from '@/clip/shared/ink';
 
 import { STORY_PALETTE } from './palette-story';
 import { STORY_FRAME } from './story-tv';
 
 // How the flashes step: one picture per film frame, as the tape's cuts do.
-const STEPS_PER_SECOND = 30;
 const STEPS = 8;
 /** The biscuit's diameter across the story's frame. */
 const SIZE = 960;
@@ -143,7 +143,7 @@ const STORY_FLASHES: readonly Flash[] = [
 ];
 
 const stepAt = (t: number, from: number): number =>
-  Math.floor((t - from) * STEPS_PER_SECOND + 1e-6);
+  Math.floor((t - from) * FILM_FPS + 1e-6);
 
 /**
  * Where a flash is on, the channel's ident over the story's whole frame: its

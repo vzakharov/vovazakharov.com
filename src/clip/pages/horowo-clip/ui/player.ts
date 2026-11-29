@@ -236,10 +236,13 @@ function play(
     toggle();
   };
 
+  // The span's close is where the picture stops, so what is held there is
+  // the picture a moment short of it, the last one played.
+  const lastFrame = closes - 1e-3;
   let request = 0;
   const tick = () => {
     const t = now();
-    paint(t);
+    paint(Math.min(t, lastFrame));
     chrome(canvas, ctx, (t - opens) / (closes - opens), paused());
     request = requestAnimationFrame(tick);
   };
