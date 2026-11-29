@@ -8,12 +8,12 @@
  *   pnpm bundle:clip --out tmp/clip/v2   # elsewhere
  */
 
-import { build as esbuild } from 'esbuild';
 import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { INK_PALETTE } from '@/clip/shared/ink';
 
+import { bundleEntry, inline } from './lib/bundle';
 import { CLIP_TMP, songFile } from './lib/song-file';
 
 import { flag } from '@/kernel/scripts/lib/argv';
@@ -31,30 +31,6 @@ const ENTRY = `import { mountStandalone } from '@/clip/pages/horowo-clip/index.n
 /** The page's whole stylesheet: the canvas over the viewport, as the site's stage module sets it. */
 const STYLE = `html,body{margin:0;height:100%;overflow:hidden;background:${INK_PALETTE.ink}}canvas{position:fixed;inset:0;display:block;width:100%;height:100dvh;cursor:pointer;touch-action:none;user-select:none}`;
 
-/** `</` inside an inline script would close its tag early. */
-const inline = (text: string): string => text.replaceAll('</', String.raw`<\/`);
-
-async function bundle(): Promise<string> {
-  const result = await esbuild({
-    stdin: {
-      contents: ENTRY,
-      resolveDir: REPO_ROOT,
-      loader: 'ts',
-      sourcefile: 'clip-entry.ts',
-    },
-    tsconfig: path.join(REPO_ROOT, 'tsconfig.json'),
-    bundle: true,
-    write: false,
-    format: 'iife',
-    target: 'es2022',
-    minify: true,
-    logLevel: 'warning',
-  });
-  const [script] = result.outputFiles;
-  if (script === undefined) throw new Error('esbuild produced no output');
-  return script.text;
-}
-
 const page = (script: string): string =>
   `<!doctype html>
 <html lang="ru">
@@ -70,7 +46,7 @@ const page = (script: string): string =>
 </html>
 `;
 
-const [script, song] = await Promise.all([bundle(), songFile()]);
+const [script, song] = await Promise.all([bundleEntry(ENTRY), songFile()]);
 await mkdir(OUT, { recursive: true });
 await Promise.all([
   writeFile(path.join(OUT, 'index.html'), page(script), 'utf8'),

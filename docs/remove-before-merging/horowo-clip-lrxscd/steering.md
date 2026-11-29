@@ -346,6 +346,22 @@ While those were in hand, verbatim:
 
 The lead's reading: a ward slot whose gouging has reached only «СУ» stays in the story; only a slot showing «СУК» or more is cut away.
 
+Then, verbatim:
+
+> посмори, получится ли не меняя настроения, после припева где-то вкрапить перемежениями кадры из идента с https://github.com/vovas-music/lebed/commit/161d879e7e1e9dd0e1c7299ddf4bc5b8fc92fe6d#diff-99cc97a52a50eeba0c2eb0eb798aeafc2ecf7d006de07acb4c6324b82ef8acb1
+
+And straight after, verbatim:
+
+> ну и t.me/fknball где-то, можно в принципе просто под телевизором после припева
+
+The lead's readings: both are for the story, whose span past the chorus is the chant. The ident's frames are cut in among the chant's shots without changing its mood, and the channel's address, t.me/fknball, takes the captions' place under the set once the chorus is over.
+
+Then, over a frame of the clip's meadow — the ХОРОШО blocks rising in an arch from the left, the outer ones tipped outward, three bunnies to the right — verbatim:
+
+> полукруглый -- вот этот имел в виду
+
+The lead's reading: the cover's blocks stand on that arch, the middle highest and each outer block tipped away from the middle.
+
 The lead's readings on the third verdict: the film is accepted as it stands. Items 1 and 2 are questions — proposals go out and wait for his pick. Items 3 and 4 are work to do now. The story cut is the 16:9 picture as a TV set in a 9:16 frame, the sung words under it — the words he had removed from the film come back for the story alone, because a story plays muted first. The cover is one of his four scenes, recomposed for a square rather than cropped from the frame: a draft of each goes to him to pick from.
 
 ## Typed into a child's session
