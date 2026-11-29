@@ -1,0 +1,89 @@
+{
+  "total": {
+    "inputTokens": 50,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 152346,
+    "cacheReadTokens": 3264561,
+    "outputTokens": 14827,
+    "thinkingTokens": 8048,
+    "responses": 22,
+    "costUsd": 2.1684202000000004
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-11-29T18:50:55.201Z",
+    "contextTokens": 97734,
+    "spend": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 41661,
+      "cacheReadTokens": 144937,
+      "outputTokens": 713,
+      "thinkingTokens": 78,
+      "responses": 2,
+      "costUsd": 0.37655140000000004
+    }
+  },
+  "sessionId": "f7777553-8ac9-56d1-96df-f07b33786655",
+  "branch": "claude/cube-map-310ftn",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "давай сделаем карту в углу, где сейчас идёшь. вначале закрытая, открывается, когда увидишь соответствующий кусок. Люки на карте не видно, должен находить сам. П…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkEeK8b6EbmRuPmHZ4p",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-11-29T18:50:44.314Z",
+  "lastResponseAt": "2026-11-29T18:53:47.733Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 50,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 152346,
+    "cacheReadTokens": 3264561,
+    "outputTokens": 14827,
+    "thinkingTokens": 8048,
+    "responses": 22,
+    "costUsd": 2.1684202000000004
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 50,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 152346,
+      "cacheReadTokens": 3264561,
+      "outputTokens": 14827,
+      "thinkingTokens": 8048,
+      "responses": 22,
+      "costUsd": 2.1684202000000004
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 21,
+    "matched": 21,
+    "matchedTableUsd": 2.077408,
+    "matchedEventUsd": 2.077408,
+    "unseen": {}
+  },
+  "operatorWords": {
+    "chat": 83,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
