@@ -40,8 +40,8 @@ describe('a room as its map shows it', () => {
   });
 
   it('closes the floor’s edge, floor 1’s way out aside', () => {
-    const [, , west, north] = chartOf(walls, { n: 9, x: 0n, y: 0n }).sides;
-    assert.deepEqual([west, north], ['wall', 'wall']);
+    const { sides } = chartOf(walls, { n: 9, x: 0n, y: 0n });
+    assert.deepEqual(sides.slice(2), ['wall', 'wall']);
     const first = chartOf(walls, { n: 1, x: 0n, y: 0n }).sides;
     assert.equal(first.filter((side) => side === 'door').length, 1);
     assert.equal(first.filter((side) => side === 'wall').length, 3);

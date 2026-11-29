@@ -74,6 +74,7 @@ export {
   UP,
 } from './model/quad';
 export {
+  type Cell,
   type Floored,
   type InRoomOf,
   isRoom,

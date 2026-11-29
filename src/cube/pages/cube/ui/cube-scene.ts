@@ -14,6 +14,7 @@ import {
   roomKey,
   type Whereabouts,
 } from '@/cube/entities/world';
+import type { Charting } from '@/cube/features/atlas';
 
 import {
   gazeInCube,
@@ -81,9 +82,12 @@ export type CubeOptions = Building & {
 /**
  * The play hook's calls, which the page also drives itself; `refresh`, which
  * rebuilds the mesh once a purchase changes what it draws; the GPU's time per
- * stage, as the renderer gives it; and its end.
+ * stage, as the renderer gives it; where the eye is, for its map; and its end.
  */
-export type CubeScene = ScenePlay & Drawing & Hinting & { refresh: () => void };
+export type CubeScene = ScenePlay &
+  Drawing &
+  Hinting &
+  Charting & { refresh: () => void };
 
 const noSign: SignOf = () => null;
 
@@ -365,6 +369,12 @@ export function mountCube(
       stagedState = state;
       stagedThrough = null;
       await shown(FIRST_ROOM);
+    },
+    here: () => {
+      const outdoors = stagedEye !== null || hooked !== null;
+      if (outdoors || built === null) return null;
+      const { seen } = built.mesh;
+      return { pose, seen };
     },
     adapter: () => renderer?.adapter ?? 'none',
     ...timing.timed,
