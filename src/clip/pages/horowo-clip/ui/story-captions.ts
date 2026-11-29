@@ -6,10 +6,11 @@ import { widthOf, writePlain } from '@/clip/shared/lettering';
 import { LYRIC_LINES } from '@/clip/shared/score';
 
 import { STORY_PALETTE } from './palette-story';
+import { sectionNamed } from './stand-in';
 import { STORY_FRAME } from './story-tv';
 
-/** One sung word as the captions set it. */
-type Caption = Ranged & WithText;
+/** One sung word as the captions set it, or a syllable of one, set flush against the next. */
+type Caption = Ranged & WithText & { runsOn?: true };
 
 // Where the words sit under the set, in the story's frame: the first row's
 // top, how wide a row may run, and the lettering's size.
@@ -25,10 +26,38 @@ const HOLD = 1.2;
 
 const SET = { letterHeight: LETTER, jitter: 0.35, seed: 140 } as const;
 
-/** Each line's words from the story's first on: the words before its opening «не» are not in it. */
-const LINES: ReadonlyArray<readonly Caption[]> = LYRIC_LINES.map((line) =>
-  line.words.filter(({ from }) => from >= STORY_SPAN.from),
-).filter((words) => words.length > 0);
+// «нуть» of «лопнуть», which takes «сдохнуть»'s place, from where the vocal
+// stem opens on its second syllable.
+const NUT = 44.1;
+
+/** The story's own words for the song's: «лопнуть», lit a syllable at a time, and «Как всё же хорошо». */
+const RESPELT: Readonly<Record<string, (word: Caption) => Caption[]>> = {
+  сдохнуть: ({ from, to }) => [
+    { text: 'лоп', from, to: NUT, runsOn: true },
+    { text: 'нуть', from: NUT, to },
+  ],
+  'Как,': (word) => [{ ...word, text: 'Как' }],
+  'сука,': (word) => [{ ...word, text: 'всё же' }],
+};
+
+const respelt = (word: Caption): Caption[] =>
+  RESPELT[word.text]?.(word) ?? [word];
+
+const { to: chorusEnd } = sectionNamed('chorus');
+
+/**
+ * Each line's words through the chorus, from the story's opening «не» on:
+ * the chant after it goes uncaptioned.
+ */
+const LINES: ReadonlyArray<readonly Caption[]> = LYRIC_LINES.filter(
+  ({ words: [first] }) => (first?.from ?? Infinity) < chorusEnd,
+)
+  .map((line) =>
+    line.words
+      .filter(({ from }) => from >= STORY_SPAN.from)
+      .flatMap((word) => respelt(word)),
+  )
+  .filter((words) => words.length > 0);
 
 /** The line on screen at `t`, if any. */
 function lineAt(t: number): readonly Caption[] | undefined {
@@ -42,10 +71,10 @@ function lineAt(t: number): readonly Caption[] | undefined {
   return t < end ? line : undefined;
 }
 
-/** A word's width, and the gap after it: none after a word running into the next on a hyphen. */
+/** A word's width, and the gap after it: none after a syllable, or a word running into the next on a hyphen. */
 const widthsOf = (word: Caption): [number, number] => [
   widthOf(word.text, SET),
-  word.text.endsWith('-') ? 0 : SPACE,
+  word.runsOn || word.text.endsWith('-') ? 0 : SPACE,
 ];
 
 /** `words` broken into rows no wider than `ROW_WIDTH`, each with its width. */

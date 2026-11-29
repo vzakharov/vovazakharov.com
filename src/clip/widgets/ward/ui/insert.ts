@@ -12,7 +12,7 @@ import {
   STAGE,
   times,
 } from '@/clip/shared/ink';
-import { nailAt } from '@/clip/shared/lettering';
+import { inkOf, nailAt } from '@/clip/shared/lettering';
 import { reality } from '@/clip/shared/tape';
 import type { Drawing, Local } from '@/clip/shared/timeline';
 
@@ -36,6 +36,10 @@ function focusAt(progress: number): Point {
   for (const tip of tips) sum = add(sum, tip);
   return times(sum, 1 / tips.length);
 }
+
+/** The progress at which the nail has gouged `opening`, the words' first letters, and no further. */
+export const gougedThrough = (opening: string): number =>
+  inkOf(opening, WRITING) / inkOf(GOUGED_WORDS, WRITING);
 
 /** The finger gouging at `tip`, coming in from below right, pressed or lifted. */
 function finger(pen: Pen, tip: Point, pressing: boolean): void {

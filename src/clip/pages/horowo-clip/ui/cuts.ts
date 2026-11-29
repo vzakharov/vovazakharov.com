@@ -6,7 +6,7 @@ import { frame } from '@/clip/shared/timeline';
 
 import { readsStory } from '../lib/stage-fit';
 import { SHOTS } from './shots';
-import { STORY_BREAK } from './shots-chorus';
+import { STORY_CHORUS } from './shots-chorus';
 import { storyCaptions } from './story-captions';
 import { STORY_FRAME, STORY_SCREEN, storyTv } from './story-tv';
 
@@ -30,8 +30,8 @@ const FILM_CUT: Cut = {
   },
 };
 
-// The story's shots: the film's, its break cut in over the film's.
-const STORY_SHOTS = [...SHOTS, STORY_BREAK];
+// The story's shots: the film's, its own chorus cut in over the film's.
+const STORY_SHOTS = [...SHOTS, ...STORY_CHORUS];
 
 /** How far the stage is scaled into the set's screen, which shows its 4:3 middle. */
 const INTO_SCREEN = STORY_SCREEN.width / SCREEN.width;

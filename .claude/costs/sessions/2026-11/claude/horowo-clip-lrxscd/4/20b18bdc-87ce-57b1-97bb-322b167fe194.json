@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 4885,
-    "cacheWrite5mTokens": 449,
-    "cacheWrite1hTokens": 482063,
-    "cacheReadTokens": 39487156,
-    "outputTokens": 134723,
-    "thinkingTokens": 50008,
-    "responses": 183,
-    "costUsd": 14.470180200000001
+    "inputTokens": 8644,
+    "cacheWrite5mTokens": 2038,
+    "cacheWrite1hTokens": 587848,
+    "cacheReadTokens": 45417706,
+    "outputTokens": 166545,
+    "thinkingTokens": 57518,
+    "responses": 221,
+    "costUsd": 17.161991199999996
   },
   "estimate": {
     "at": "2026-11-29T04:28:15.567Z",
@@ -52,7 +52,7 @@
   },
   "sessionId": "20b18bdc-87ce-57b1-97bb-322b167fe194",
   "branch": "claude/horowo-clip-lrxscd",
-  "cwd": "/home/user/vovazakharov.com",
+  "cwd": "/home/user/vovazakharov.com/tmp/clip/story-v2",
   "openingPrompt": "/relay take claude/horowo-clip-lrxscd — третий монтаж по второму вердикту лежит в релизе, vet зелёный, ждёт третьего вердикта Вовы",
   "prs": [
     295
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01DaohkEM1aKnZYzmYKYoyJu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-11-29T04:15:02.966Z",
-  "lastResponseAt": "2026-11-29T04:58:06.460Z",
+  "lastResponseAt": "2026-11-29T05:04:29.162Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 360,
+    "inputTokens": 431,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 482063,
-    "cacheReadTokens": 39187019,
-    "outputTokens": 128678,
-    "thinkingTokens": 50008,
-    "responses": 182,
-    "costUsd": 14.268907800000001
+    "cacheWrite1hTokens": 587848,
+    "cacheReadTokens": 44816379,
+    "outputTokens": 150338,
+    "thinkingTokens": 57518,
+    "responses": 219,
+    "costUsd": 16.674543799999995
   },
   "subagents": {
     "inputTokens": 0,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 4885,
-      "cacheWrite5mTokens": 449,
-      "cacheWrite1hTokens": 482063,
-      "cacheReadTokens": 39487156,
-      "outputTokens": 134723,
-      "thinkingTokens": 50008,
-      "responses": 183,
-      "costUsd": 14.470180200000001
+      "inputTokens": 8644,
+      "cacheWrite5mTokens": 2038,
+      "cacheWrite1hTokens": 587848,
+      "cacheReadTokens": 45417706,
+      "outputTokens": 166545,
+      "thinkingTokens": 57518,
+      "responses": 221,
+      "costUsd": 17.161991199999996
     }
   },
   "warnings": [],
@@ -124,38 +124,67 @@
           "Read": 2
         },
         "estimatedTokens": 3578,
-        "estimatedUsd": 0.0806892
+        "estimatedUsd": 0.08355159999999999
       },
       "billedUsd": 0.20127240000000002
+    },
+    {
+      "at": "2026-11-29T05:00:29.241Z",
+      "trigger": "auto",
+      "compactedFrom": 303706,
+      "summaryChars": 18744,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/clip/pages/horowo-clip/ui/shots-chorus.ts",
+        "endedAt": "2026-11-29T05:00:32.888Z",
+        "contextTokens": 110881,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": 0.28617499999999996
     }
   ],
   "telemetry": {
-    "events": 182,
-    "matched": 181,
-    "matchedTableUsd": 14.123808200000001,
-    "matchedEventUsd": 14.123808200000003,
+    "events": 220,
+    "matched": 218,
+    "matchedTableUsd": 16.609650399999996,
+    "matchedEventUsd": 16.609650399999996,
     "unseen": {
       "compact": {
-        "inputTokens": 4525,
-        "cacheWrite5mTokens": 449,
+        "inputTokens": 8213,
+        "cacheWrite5mTokens": 2038,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 300137,
-        "outputTokens": 6045,
+        "cacheReadTokens": 601327,
+        "outputTokens": 16207,
         "thinkingTokens": 0,
-        "responses": 1,
-        "costUsd": 0.20127240000000002
+        "responses": 2,
+        "costUsd": 0.4874474
       }
     }
   },
   "operatorWords": {
-    "chat": 292,
+    "chat": 297,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1917,
+    ".md": 1933,
     ".json": 289,
     ".ts": 19341,
     ".tsx": 45,

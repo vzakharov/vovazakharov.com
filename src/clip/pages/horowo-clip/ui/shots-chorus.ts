@@ -10,7 +10,7 @@ import {
   syllableSuns,
 } from '@/clip/widgets/meadow-party';
 import { spoonBunny } from '@/clip/widgets/spoon-bunny';
-import { wardInsert } from '@/clip/widgets/ward';
+import { gougedThrough, wardInsert } from '@/clip/widgets/ward';
 
 import { sectionNamed } from './stand-in';
 
@@ -46,6 +46,30 @@ const BURST_PULSES = 3;
 // дурдома», «выскребу три слова» and «Как, сука, хорошо», which finishes it.
 const ROTATION = 'AAMWMIMIWMAAWIMIMW';
 
+// The story's, which shows no more of «СУКА» than «СУ»: the ward's third slot,
+// the rest of the word, cuts to the meadow instead.
+const STORY_ROTATION = 'AAMWMIMIWMAAMIMIMW';
+
+/** How far a ward slot's shot gouges the line, from and to. */
+type Gouge = readonly [from: number, to: number];
+
+// The film's ward slots, which key each ward shot's gouge, so a slot the story
+// cuts away moves no other on.
+const WARD_SLOTS = Array.from(ROTATION, (_, n) => n).filter(
+  (n) => ROTATION[n] === 'W',
+);
+
+// The film's: a share of the line at each ward slot, the last finishing it.
+const FILM_GOUGES: readonly Gouge[] = WARD_SLOTS.map((_, k) => [
+  k / WARD_SLOTS.length,
+  (k + 1) / WARD_SLOTS.length,
+]);
+
+// The story's: the second slot's stops at «СУ», slowed to fill the slot.
+const STORY_GOUGES: readonly Gouge[] = FILM_GOUGES.map(([from, to], k) =>
+  k === 1 ? [from, gougedThrough('КАК, СУ')] : [from, to],
+);
+
 // The aerobics show's nearness across the chorus: its backing line freezes
 // and turns to the camera between its first return and its second.
 const AEROBICS_NEARNESS = [0.5, 0.75] as const;
@@ -61,32 +85,30 @@ function pulseStarts(): number[] {
   return starts;
 }
 
-const slotAt = (n: number): string => ROTATION[n % ROTATION.length] ?? 'M';
-
 const alongAt = (t: number): number => (t - opening) / (closing - opening);
 
 /**
- * The rotation after the burst. The meadow's framing changes at every return,
- * the ward's words are gouged a share further at each of its slots, the last
- * finishing the line, and the storylines are taken in turn.
+ * The rotation after the burst, laid by `slots`. The meadow's framing changes
+ * at every return, each ward slot gouges the line as `gouges` has it at that
+ * slot's place in the film's rotation, and the storylines are taken in turn.
  */
-function rotation(): Shot[] {
+function rotation(slots: string, gouges: readonly Gouge[]): Shot[] {
+  const slotAt = (n: number): string => slots[n % slots.length] ?? 'M';
   const starts = pulseStarts();
   const runs = starts.filter((_, n) => n === 0 || slotAt(n) !== slotAt(n - 1));
-  const wardRuns = runs.filter((from) => slotAt(starts.indexOf(from)) === 'W');
   let framing = 1;
   let storyline = 0;
   return runs.map((from, r) => {
     const to = runs[r + 1] ?? closing;
-    const slot = slotAt(starts.indexOf(from));
+    const n = starts.indexOf(from);
+    const slot = slotAt(n);
     const along = alongAt(from);
     if (slot === 'W') {
-      const gouged = wardRuns.indexOf(from);
-      const draw = wardInsert(
-        gouged / wardRuns.length,
-        (gouged + 1) / wardRuns.length,
-      );
-      return { from, to, draw };
+      const gouge = gouges[WARD_SLOTS.indexOf(n % slots.length)];
+      if (gouge === undefined) {
+        throw new Error(`Slot ${String(n)} is no ward slot of the film's`);
+      }
+      return { from, to, draw: wardInsert(...gouge) };
     }
     if (slot === 'A') {
       const [first, last] = AEROBICS_NEARNESS;
@@ -104,7 +126,13 @@ function rotation(): Shot[] {
   });
 }
 
-const rotated = rotation();
+/** The chorus after its break: the meadow's burst, then the rotation. */
+function afterBreak(rotated: readonly Shot[]): Shot[] {
+  return [
+    { from: BURST, to: rotated[0]?.from ?? closing, draw: meadowBurst },
+    ...rotated,
+  ];
+}
 
 /**
  * The chorus: «не сдохнуть бы» on black, word by word, then the meadow, seen
@@ -114,13 +142,14 @@ const rotated = rotation();
  */
 export const CHORUS_SHOTS: readonly Shot[] = [
   { from: opening, to: BURST, draw: lyricBreak },
-  { from: BURST, to: rotated[0]?.from ?? closing, draw: meadowBurst },
-  ...rotated,
+  ...afterBreak(rotation(ROTATION, FILM_GOUGES)),
 ];
 
-/** The story's break, over the film's: a sun a syllable up to the same burst. */
-export const STORY_BREAK: Shot = {
-  from: opening,
-  to: BURST,
-  draw: syllableSuns,
-};
+/**
+ * The story's chorus, laid over the film's: a sun a syllable up to the same
+ * burst, and a rotation that shows no more of «СУКА» than «СУ».
+ */
+export const STORY_CHORUS: readonly Shot[] = [
+  { from: opening, to: BURST, draw: syllableSuns },
+  ...afterBreak(rotation(STORY_ROTATION, STORY_GOUGES)),
+];

@@ -132,6 +132,10 @@ const LAYOUT_CACHE_SIZE = 256;
 export const widthOf = (text: string, set: TextSet): number =>
   layOut(text, set).width;
 
+/** How much ink `text` takes, in stage units: the length `progress` is a share of. */
+export const inkOf = (text: string, set: TextSet): number =>
+  layOut(text, set).inkLength;
+
 /** `text` laid out as strokes. Lower case is set in capitals; a character with no glyph throws. */
 export function layOut(text: string, set: TextSet): TextLayout {
   const key = JSON.stringify([text, set]);

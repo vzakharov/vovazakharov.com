@@ -340,6 +340,12 @@ And over the cover's draft — the sun top left, three bunnies standing over the
 
 The lead's readings: the story's captions say «лопнуть», lit «лоп», then «нуть», and «Как всё же хорошо»; the song itself is not touched. Every ward-wall slot of the story that shows «СУКА» cuts to another of the chorus's storylines instead. Nothing is captioned past the chorus, the chant included. The story's video waits for his look: stills go to him, nothing is encoded. On the cover the blocks arc as the clip's meadow lays them, the bunnies move right into the sun's gaze, and «грёбаный бал» goes small into free space.
 
+While those were in hand, verbatim:
+
+> кадры по "су" можно оставить
+
+The lead's reading: a ward slot whose gouging has reached only «СУ» stays in the story; only a slot showing «СУК» or more is cut away.
+
 The lead's readings on the third verdict: the film is accepted as it stands. Items 1 and 2 are questions — proposals go out and wait for his pick. Items 3 and 4 are work to do now. The story cut is the 16:9 picture as a TV set in a 9:16 frame, the sung words under it — the words he had removed from the film come back for the story alone, because a story plays muted first. The cover is one of his four scenes, recomposed for a square rather than cropped from the frame: a draft of each goes to him to pick from.
 
 ## Typed into a child's session
