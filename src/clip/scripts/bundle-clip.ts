@@ -16,8 +16,11 @@
 import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { PUBLIC_DIR } from '@/kernel/shared/config/index.node-safe';
+
 import { STORY_QUERY } from '@/clip/shared/film';
 import { INK_PALETTE } from '@/clip/shared/ink';
+import { IDENT_STILL } from '@/clip/pages/horowo-clip/index.node-safe';
 
 import { bundleEntry, inline } from './lib/bundle';
 import { CLIP_TMP, songFile } from './lib/song-file';
@@ -31,12 +34,8 @@ const OUT = path.resolve(
   flag('out') ?? path.join(CLIP_TMP, STORY ? 'story-artifact' : 'artifact'),
 );
 const SONG = 'horowo.mp3';
-/** The ident's still the story flashes, as the site serves it and as the bundle names it. */
-const IDENT_SOURCE = path.join(
-  REPO_ROOT,
-  'sites/vova/public/music/assets/clip/ident.jpg',
-);
-const IDENT = 'ident.jpg';
+/** The ident's still as the bundle names it, beside the page. */
+const IDENT = path.basename(IDENT_STILL);
 
 /** The page's entry, bundled from `src/` so the `@/` alias resolves. */
 const MOUNTED = [SONG, IDENT, ...(STORY ? [`?${STORY_QUERY}`] : [])]
@@ -67,6 +66,6 @@ await mkdir(OUT, { recursive: true });
 await Promise.all([
   writeFile(path.join(OUT, 'index.html'), page(script), 'utf8'),
   copyFile(song, path.join(OUT, SONG)),
-  copyFile(IDENT_SOURCE, path.join(OUT, IDENT)),
+  copyFile(path.join(PUBLIC_DIR, IDENT_STILL), path.join(OUT, IDENT)),
 ]);
 process.stdout.write(`${path.relative(REPO_ROOT, OUT)}\n`);

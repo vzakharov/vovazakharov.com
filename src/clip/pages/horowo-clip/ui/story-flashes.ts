@@ -2,9 +2,13 @@ import type { Ramped } from '@/kernel/shared/typings';
 
 import { FILM_FPS } from '@/clip/shared/film';
 import { type Pen, reseed, rng } from '@/clip/shared/ink';
+import { sectionNamed } from '@/clip/shared/score';
 
 import { STORY_PALETTE } from './palette-story';
 import { STORY_FRAME } from './story-tv';
+
+/** The channel ident's still, the «Г.Б.» biscuit the flashes draw, site-root. */
+export const IDENT_STILL = '/music/assets/clip/ident.jpg';
 
 // A flash's length in pictures, one to a film frame, as the tape's cuts step.
 const STEPS = 8;
@@ -158,6 +162,19 @@ const STORY_FLASHES: readonly Flash[] = [
   { from: 67.65, treatment: 'burning' },
   { from: 69.44, treatment: 'bleeding' },
 ];
+
+const { from: chorusFrom } = sectionNamed('chorus');
+const lastFlash = Math.max(...STORY_FLASHES.map(({ from }) => from));
+
+/**
+ * The story's stretch of the song, in song time: from the chorus's first
+ * downbeat, in the gap the «ш» of the «шо» before it leaves, a breath ahead
+ * of «не», to the last flash's last frame.
+ */
+export const STORY_SPAN = {
+  from: chorusFrom,
+  to: lastFlash + STEPS / FILM_FPS,
+};
 
 const stepAt = (t: number, from: number): number =>
   Math.floor((t - from) * FILM_FPS + 1e-6);

@@ -5,5 +5,4 @@ export {
   FILM_QUERY,
   STILL_QUERY,
   STORY_QUERY,
-  STORY_SPAN,
 } from './hook';

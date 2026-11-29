@@ -31,9 +31,9 @@ import {
   FILM_HOOK,
   FILM_QUERY,
   STORY_QUERY,
-  STORY_SPAN,
 } from '@/clip/shared/film';
 import { FILM_END, PREROLL } from '@/clip/shared/score';
+import { STORY_SPAN } from '@/clip/pages/horowo-clip/index.node-safe';
 
 import { CLIP_TMP, songFile } from './lib/song-file';
 

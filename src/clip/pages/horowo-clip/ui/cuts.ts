@@ -1,6 +1,5 @@
 import type { Ranged, Sized } from '@/kernel/shared/typings';
 
-import { STORY_SPAN } from '@/clip/shared/film';
 import { INK_PALETTE, penAt, STAGE } from '@/clip/shared/ink';
 import { FILM_END, PREROLL } from '@/clip/shared/score';
 import { SCREEN } from '@/clip/shared/tape';
@@ -11,7 +10,7 @@ import { SHOTS } from './shots';
 import { STORY_CHORUS } from './shots-chorus';
 import { storyAddress } from './story-address';
 import { storyCaptions } from './story-captions';
-import { storyFlash } from './story-flashes';
+import { STORY_SPAN, storyFlash } from './story-flashes';
 import { STORY_FRAME, STORY_SCREEN, storyTv } from './story-tv';
 
 /**

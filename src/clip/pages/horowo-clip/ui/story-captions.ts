@@ -1,9 +1,9 @@
-import { STORY_SPAN } from '@/clip/shared/film';
 import type { Pen } from '@/clip/shared/ink';
 import { widthOf, writePlain } from '@/clip/shared/lettering';
 import { LYRIC_LINES, sectionNamed, type Word } from '@/clip/shared/score';
 
 import { STORY_PALETTE } from './palette-story';
+import { STORY_SPAN } from './story-flashes';
 import { STORY_FRAME } from './story-tv';
 
 /** One sung word as the captions set it, or a syllable of one, set flush against the next. */
