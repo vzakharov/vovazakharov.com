@@ -1,7 +1,7 @@
 /**
  * Bundles the clip's player into one self-contained page: `index.html` with the
- * player inline, and the song beside it as `horowo.mp3`, which the page plays
- * by that relative name. Click or Space plays, the strip at the foot seeks, and
+ * player inline, and beside it the song as `horowo.mp3` and the ident's still
+ * as `ident.jpg`, which the page loads by those relative names. Click or Space plays, the strip at the foot seeks, and
  * `?t=<seconds>` holds a still, as on the site.
  *
  *   pnpm bundle:clip                     # into tmp/clip/artifact/
@@ -30,9 +30,15 @@ const OUT = path.resolve(
   flag('out') ?? path.join(CLIP_TMP, STORY ? 'story-artifact' : 'artifact'),
 );
 const SONG = 'horowo.mp3';
+/** The ident's still the story flashes, as the site serves it and as the bundle names it. */
+const IDENT_SOURCE = path.join(
+  REPO_ROOT,
+  'sites/vova/public/music/assets/clip/ident.jpg',
+);
+const IDENT = 'ident.jpg';
 
 /** The page's entry, bundled from `src/` so the `@/` alias resolves. */
-const MOUNTED = [SONG, ...(STORY ? [`?${STORY_QUERY}`] : [])]
+const MOUNTED = [SONG, IDENT, ...(STORY ? [`?${STORY_QUERY}`] : [])]
   .map((arg) => JSON.stringify(arg))
   .join(', ');
 const ENTRY = `import { mountStandalone } from '@/clip/pages/horowo-clip/index.node-safe';\nmountStandalone(${MOUNTED});\n`;
@@ -60,5 +66,6 @@ await mkdir(OUT, { recursive: true });
 await Promise.all([
   writeFile(path.join(OUT, 'index.html'), page(script), 'utf8'),
   copyFile(song, path.join(OUT, SONG)),
+  copyFile(IDENT_SOURCE, path.join(OUT, IDENT)),
 ]);
 process.stdout.write(`${path.relative(REPO_ROOT, OUT)}\n`);

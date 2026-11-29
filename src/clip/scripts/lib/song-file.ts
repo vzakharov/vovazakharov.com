@@ -23,7 +23,7 @@ const VOCALS_URL =
 export const VOCALS_LEAD = 2.508_625;
 
 /** The file at `url` on disk, downloaded into `CLIP_TMP` on first use. */
-export async function cached(url: string): Promise<string> {
+async function cached(url: string): Promise<string> {
   const name = path.basename(decodeURIComponent(new URL(url).pathname));
   const file = path.join(CLIP_TMP, name);
   if (fs.existsSync(file)) return file;

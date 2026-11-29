@@ -13,4 +13,9 @@ export const STORY_PALETTE = {
   sung: '#fff6dc',
   singing: '#ffd23f',
   coming: '#6f6878',
+  /** Behind the ident's flashes, black as the footage it stands in for. */
+  void: '#000000',
+  /** The burnt edge the ident's burning flash creeps in from: char, and its deepest. */
+  char: '26, 12, 4',
+  charred: '8, 4, 2',
 } as const;

@@ -11,6 +11,7 @@ import { SHOTS } from './shots';
 import { STORY_CHORUS } from './shots-chorus';
 import { storyAddress } from './story-address';
 import { storyCaptions } from './story-captions';
+import { storyFlash } from './story-flashes';
 import { STORY_FRAME, STORY_SCREEN, storyTv } from './story-tv';
 
 /**
@@ -44,9 +45,10 @@ const INTO_SCREEN = STORY_SCREEN.width / SCREEN.width;
 
 /**
  * The story: the film's 4:3 tape picture on an old set standing upright in a
- * phone's frame, the words sung under it and the channel's address after.
+ * phone's frame, the words sung under it, the channel's address after, and
+ * the channel's ident, `ident`, flashing over the whole frame.
  */
-const STORY_CUT: Cut = {
+const storyCut = (ident: HTMLImageElement): Cut => ({
   frame: STORY_FRAME,
   span: STORY_SPAN,
   paint: (ctx, t) => {
@@ -70,9 +72,19 @@ const STORY_CUT: Cut = {
     ctx.restore();
     storyCaptions(pen);
     storyAddress(pen);
+    storyFlash(pen, ident);
   },
-};
+});
 
-/** The cut a page address asks for: `?story`, or the film. */
-export const cutFor = (search: string): Cut =>
-  readsStory(search) ? STORY_CUT : FILM_CUT;
+/** The image at `url`, decoded and ready to draw. */
+async function decoded(url: string): Promise<HTMLImageElement> {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  return image;
+}
+
+/** The cut a page address asks for: `?story`, its ident's still loaded from `ident`, or the film. */
+export async function cutFor(search: string, ident: string): Promise<Cut> {
+  return readsStory(search) ? storyCut(await decoded(ident)) : FILM_CUT;
+}

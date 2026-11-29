@@ -10,19 +10,27 @@ import { cutFor } from './cuts';
 import styles from './horowo-clip.module.scss';
 import { mountPlayer } from './player';
 
-/** The canvas the clip plays on, against the song at `audio`. */
-export function ClipStage({ audio }: WithAudio) {
+/** The canvas the clip plays on, against the song at `audio`, the story's ident still at `ident`. */
+export function ClipStage({ audio, ident }: WithAudio & { ident: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    if (!canvasRef.current) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
     const { search } = globalThis.location;
-    return mountPlayer(
-      canvasRef.current,
-      readMode(search),
-      cutFor(search),
-      audio,
-    );
-  }, [audio]);
+    let stop: (() => void) | undefined;
+    let gone = false;
+    cutFor(search, ident)
+      .then((cut) => {
+        if (!gone) stop = mountPlayer(canvas, readMode(search), cut, audio);
+      })
+      .catch((error: unknown) => {
+        globalThis.reportError(error);
+      });
+    return () => {
+      gone = true;
+      stop?.();
+    };
+  }, [audio, ident]);
   return (
     <canvas
       ref={canvasRef}

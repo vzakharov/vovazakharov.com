@@ -14,9 +14,7 @@
  *   pnpm film:clip --story               # the story's vertical cut, over its span
  *
  * The story is filmed at 1080×1920 from `STORY_SPAN` unless `--from`/`--to`
- * say otherwise, its sound faded in and out at the cuts, and the channel
- * ident's footage spliced over its whole frame in flashes after the chorus
- * (`lib/ident-flashes.ts`) — which the page itself never shows.
+ * say otherwise, its sound faded in and out at the cuts.
  */
 
 import { spawn, spawnSync } from 'node:child_process';
@@ -36,7 +34,6 @@ import {
 } from '@/clip/shared/film';
 import { FILM_END, PREROLL } from '@/clip/shared/score';
 
-import { storyFlashes } from './lib/ident-flashes';
 import { CLIP_TMP, songFile } from './lib/song-file';
 
 import { flag, given } from '@/kernel/scripts/lib/argv';
@@ -147,11 +144,16 @@ function encoder(song: string, ident: string) {
 
 type Encoder = ReturnType<typeof encoder>;
 
-/** A song time's frame cut from footage rather than drawn, if any: its PNG. */
-type Spliced = (t: number) => string | undefined;
-
-/** Frame `t` drawn on the page and screenshotted, as PNG bytes. */
-async function shoot(tab: Tab, t: number): Promise<Buffer> {
+/** Draws, shoots and encodes frame `n` of `frames`, then the ones after it. */
+async function shootFrom(
+  tab: Tab,
+  ffmpeg: Encoder,
+  n: number,
+  frames: number,
+  started: number,
+): Promise<void> {
+  if (n >= frames) return;
+  const t = FROM + n / FPS;
   // The frame is drawn, then one animation frame passes so the compositor
   // holds it before the screenshot.
   await tab.evaluate(
@@ -162,24 +164,7 @@ async function shoot(tab: Tab, t: number): Promise<Buffer> {
   const { data } = z
     .object({ data: z.string() })
     .parse(await tab.send('Page.captureScreenshot', { format: 'png' }));
-  return Buffer.from(data, 'base64');
-}
-
-/** Draws or splices, then encodes, frame `n` of `frames`, then the ones after it. */
-async function shootFrom(
-  tab: Tab,
-  ffmpeg: Encoder,
-  spliced: Spliced | undefined,
-  n: number,
-  frames: number,
-  started: number,
-): Promise<void> {
-  if (n >= frames) return;
-  const t = FROM + n / FPS;
-  const footage = spliced?.(t);
-  const png =
-    footage === undefined ? await shoot(tab, t) : fs.readFileSync(footage);
-  if (!ffmpeg.stdin.write(png)) {
+  if (!ffmpeg.stdin.write(Buffer.from(data, 'base64'))) {
     await once(ffmpeg.stdin, 'drain');
   }
   if (n % FPS === 0) {
@@ -188,13 +173,12 @@ async function shootFrom(
       `frame ${String(n)}/${String(frames)} at ${t.toFixed(2)} s, ${rate.toFixed(2)} s a frame\n`,
     );
   }
-  return shootFrom(tab, ffmpeg, spliced, n + 1, frames, started);
+  return shootFrom(tab, ffmpeg, n + 1, frames, started);
 }
 
 async function film(
   origin: string,
   song: string,
-  spliced: Spliced | undefined,
   errors: string[],
 ): Promise<void> {
   const report = (message: string) => {
@@ -231,7 +215,6 @@ async function film(
     await shootFrom(
       tab,
       encoding,
-      spliced,
       0,
       Math.round((TO - FROM) * FPS),
       Date.now(),
@@ -249,10 +232,9 @@ async function main(): Promise<void> {
     throw new Error(`Nothing to film from ${String(FROM)} to ${String(TO)}`);
   buildExport();
   const song = await songFile();
-  const spliced = STORY ? await storyFlashes(SIZE, FPS) : undefined;
   const errors: string[] = [];
   await withPrintOrigin({ serve: 'export', dir: VOVA_EXPORT }, async (origin) =>
-    film(origin, song, spliced, errors),
+    film(origin, song, errors),
   );
   for (const line of errors) process.stderr.write(`${line}\n`);
   if (errors.length > 0) {

@@ -407,6 +407,16 @@ Over a close crop of the cover's plate, a dashed red line drawn along the hill's
 
 The lead's reading: the plate is drawn at 0.85 and tilted to the hill's slope, about 12° up to the right.
 
+Replying to the sheet of the five ident flashes cut from the lebed footage, verbatim:
+
+> блин, там вотермарки соры, забей тогда. или из того же коммита возьми пнгшку вместо мп4 и попробуй повертеть-поглитчить сам
+
+Then, replying to the lead's "делаю вспышки через ffmpeg сам", verbatim:
+
+> а чего не в хтмле?
+
+The lead's reading: the footage goes; the flashes are drawn from the commit's still of the biscuit, on the page's own canvas, so the player and the artifact show them as the filmed story does, and filming splices nothing.
+
 The lead's readings on the third verdict: the film is accepted as it stands. Items 1 and 2 are questions — proposals go out and wait for his pick. Items 3 and 4 are work to do now. The story cut is the 16:9 picture as a TV set in a 9:16 frame, the sung words under it — the words he had removed from the film come back for the story alone, because a story plays muted first. The cover is one of his four scenes, recomposed for a square rather than cropped from the frame: a draft of each goes to him to pick from.
 
 ## Typed into a child's session
