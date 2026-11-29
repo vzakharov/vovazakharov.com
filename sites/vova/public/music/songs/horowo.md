@@ -4,6 +4,9 @@ date: 2026-11-02
 language: ru
 project: ['Грёбаный бал']
 repo: 'horowo'
+video:
+  src: /music/assets/horowo.mp4
+  offsetSeconds: 13
 seconds: 120
 mp3Bytes: 4793696
 explicit: true
