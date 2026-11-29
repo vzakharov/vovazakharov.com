@@ -316,6 +316,14 @@ His next message, verbatim, after the lead proposed the chorus for the story, th
 
 The lead's readings: the story is the chorus from the «не» of «шо-шо не сдохнуть бы» (song 43.68), 30 seconds. Its break is reshot for the story alone: the pharmacy cross and the stacked words go, and each syllable of «не сдох-нуть бы от счас-тья» lights one sun on black, larger each time; the standard chorus follows from the burst. The film keeps its break. The story's captions under the TV still run, the break's syllables included. Item 2 asks for the lead's own pick among his four scenes.
 
+His answer to the lead's snow-globe pick, verbatim, over a frame of the meadow — the ХОРОШО blocks along the foot, three bunnies right of them and the sun top right — with a dashed red line round the bunnies and the sun and an arrow pointing left:
+
+> обложка -- аргументы принял, но давай всё же луг!, только "сдвинем" зайчиков и солнце влево над буквами. плюс-минус поиграться, чтобы не очень мусорно было.
+>
+> а, и в буквах должен быть восклицательный знак тоже (именно на обложке, в клипе не переделывать)
+
+The lead's reading: the cover is the meadow, recomposed square: the bunnies and the sun above the letter blocks rather than beside them, the clutter thinned, and a seventh block «!» ending ХОРОШО on the cover alone; the clip's blocks stay as they are.
+
 The lead's readings on the third verdict: the film is accepted as it stands. Items 1 and 2 are questions — proposals go out and wait for his pick. Items 3 and 4 are work to do now. The story cut is the 16:9 picture as a TV set in a 9:16 frame, the sung words under it — the words he had removed from the film come back for the story alone, because a story plays muted first. The cover is one of his four scenes, recomposed for a square rather than cropped from the frame: a draft of each goes to him to pick from.
 
 ## Typed into a child's session
