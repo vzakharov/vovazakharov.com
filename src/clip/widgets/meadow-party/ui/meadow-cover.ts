@@ -1,5 +1,5 @@
-import { at, INK_PALETTE, type Pen } from '@/clip/shared/ink';
-import { writePlain } from '@/clip/shared/lettering';
+import { at, ink, INK_PALETTE, type Pen, polygon } from '@/clip/shared/ink';
+import { widthOf, writePlain } from '@/clip/shared/lettering';
 import { bunny } from '@/clip/entities/bunny';
 import {
   alphabetBlock,
@@ -46,10 +46,77 @@ const CLOUDS = [
   { x: 480, y: 95, scale: 0.6, drift: 0, seed: 4 },
 ] as const;
 
+// The explicit-content plate, small on the grass left of the bunnies: where
+// its middle is and its tilt, its lines' cap heights, and the space between.
+const PLATE = { x: 165, y: 700, rot: -4 } as const;
+const PLATE_SMALL = 10;
+const PLATE_BIG = 14;
+const PLATE_GAP = 5;
+
+/**
+ * «ВНИМАНИЕ / НЕНОРМАТИВНАЯ / ЛЕКСИКА» on an ink plate, the middle word on a
+ * bone band, all in the clip's marker hand: a warning label as the meadow
+ * would draw one.
+ */
+function explicitPlate(pen: Pen): void {
+  const small = { letterHeight: PLATE_SMALL, alignment: 'center' } as const;
+  const big = { letterHeight: PLATE_BIG, alignment: 'center' } as const;
+  const width = widthOf('НЕНОРМАТИВНАЯ', big) + 4 * PLATE_GAP;
+  const bandTop = 2 * PLATE_GAP + PLATE_SMALL;
+  const bandBottom = bandTop + 2 * PLATE_GAP + PLATE_BIG;
+  const height = bandBottom + 2 * PLATE_GAP + PLATE_SMALL;
+  const box = (left: number, top: number, right: number, bottom: number) =>
+    polygon([
+      [left, top],
+      [right, top],
+      [right, bottom],
+      [left, bottom],
+    ]);
+  const hand = { jitter: 0.15, weight: 0.14, seed: 70 } as const;
+  at(pen, PLATE, () => {
+    at(pen, { x: -width / 2, y: -height / 2 }, () => {
+      ink(pen, box(0, 0, width, height), {
+        fill: INK_PALETTE.ink,
+        width: 3,
+        wobble: 0.8,
+        seed: 70,
+      });
+      ink(pen, box(PLATE_GAP, bandTop, width - PLATE_GAP, bandBottom), {
+        fill: INK_PALETTE.bone,
+        stroke: null,
+        wobble: 0.6,
+        seed: 71,
+      });
+      const middle = width / 2;
+      writePlain(pen, 'ВНИМАНИЕ', {
+        ...small,
+        ...hand,
+        x: middle,
+        y: PLATE_GAP,
+        color: INK_PALETTE.bone,
+      });
+      writePlain(pen, 'НЕНОРМАТИВНАЯ', {
+        ...big,
+        ...hand,
+        x: middle,
+        y: bandTop + PLATE_GAP,
+        color: INK_PALETTE.ink,
+      });
+      writePlain(pen, 'ЛЕКСИКА', {
+        ...small,
+        ...hand,
+        x: middle,
+        y: bandBottom + PLATE_GAP,
+        color: INK_PALETTE.bone,
+      });
+    });
+  });
+}
+
 /**
  * The single's cover: the chorus meadow without its band or confetti, the
  * sun and three bunnies over the title spelled in alphabet blocks, grinning
- * a little wider than a meadow should.
+ * a little wider than a meadow should, and the song's explicit-content plate.
  */
 export function meadowCover(pen: Pen): void {
   const { ctx } = pen;
@@ -73,6 +140,7 @@ export function meadowCover(pen: Pen): void {
     seed: 12,
   });
   rollingHills(pen, { x: -120, y: 420, width: 1240, height: 640, seed: 5 });
+  explicitPlate(pen);
   for (const [n, [x, y, size, arms]] of BUNNIES.entries()) {
     bunny(pen, {
       x,
