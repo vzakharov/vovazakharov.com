@@ -85,6 +85,13 @@ describe('buildTags', () => {
     assert.equal('lyrics' in tags, false);
   });
 
+  it('opens an explicit song’s title with its mark in every spelling', () => {
+    const explicit = { ...SNOW, explicit: true } as const;
+
+    assert.equal(buildTags(explicit, 'latin').title, '🅴 Sneg idyot');
+    assert.equal(buildTags(explicit, 'original').title, '🅴 Снег идёт');
+  });
+
   it('refuses a language it has no code for', () => {
     assert.throws(
       () => buildTags({ ...SNOW, sungLanguage: 'xx' }, 'latin'),

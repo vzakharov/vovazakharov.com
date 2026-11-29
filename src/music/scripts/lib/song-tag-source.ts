@@ -105,7 +105,7 @@ function tagSource(
   locale: Locale,
 ): TagSource {
   const { slug, frontmatter } = document;
-  const { album, track, date, language, credits } = frontmatter;
+  const { album, track, date, language, credits, explicit } = frontmatter;
   const [sung = 'instrumental'] = language;
   const stanzas = sungStanzas(document)?.map((stanza) =>
     stanza.map((entry) => entryText(entry)),
@@ -121,6 +121,7 @@ function tagSource(
     sungLanguage: sung,
     ...(credits && { credits }),
     ...(stanzas && { stanzas }),
+    ...(explicit && { explicit }),
     url: getAbsoluteUrl(songPath(slug)),
     locale,
   };

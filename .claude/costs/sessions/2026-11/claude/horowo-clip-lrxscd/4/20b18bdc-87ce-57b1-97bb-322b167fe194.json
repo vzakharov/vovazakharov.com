@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 12236,
+    "inputTokens": 12253,
     "cacheWrite5mTokens": 2118,
-    "cacheWrite1hTokens": 823232,
-    "cacheReadTokens": 69471892,
-    "outputTokens": 233024,
-    "thinkingTokens": 76034,
-    "responses": 334,
-    "costUsd": 25.200248399999982
+    "cacheWrite1hTokens": 842491,
+    "cacheReadTokens": 70614790,
+    "outputTokens": 236024,
+    "thinkingTokens": 76440,
+    "responses": 341,
+    "costUsd": 25.642967999999982
   },
   "estimate": {
     "at": "2026-11-29T04:28:15.567Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01DaohkEM1aKnZYzmYKYoyJu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-11-29T04:15:02.966Z",
-  "lastResponseAt": "2026-11-29T05:23:47.912Z",
+  "lastResponseAt": "2026-11-29T05:24:39.227Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 643,
+    "inputTokens": 660,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 823232,
-    "cacheReadTokens": 68572677,
-    "outputTokens": 207470,
-    "thinkingTokens": 76034,
-    "responses": 331,
-    "costUsd": 24.45236339999998
+    "cacheWrite1hTokens": 842491,
+    "cacheReadTokens": 69715575,
+    "outputTokens": 210470,
+    "thinkingTokens": 76440,
+    "responses": 338,
+    "costUsd": 24.895082999999982
   },
   "subagents": {
     "inputTokens": 0,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 12236,
+      "inputTokens": 12253,
       "cacheWrite5mTokens": 2118,
-      "cacheWrite1hTokens": 823232,
-      "cacheReadTokens": 69471892,
-      "outputTokens": 233024,
-      "thinkingTokens": 76034,
-      "responses": 334,
-      "costUsd": 25.200248399999982
+      "cacheWrite1hTokens": 842491,
+      "cacheReadTokens": 70614790,
+      "outputTokens": 236024,
+      "thinkingTokens": 76440,
+      "responses": 341,
+      "costUsd": 25.642967999999982
     }
   },
   "warnings": [],
@@ -190,10 +190,10 @@
     }
   ],
   "telemetry": {
-    "events": 333,
-    "matched": 330,
-    "matchedTableUsd": 24.397429999999982,
-    "matchedEventUsd": 24.397429999999982,
+    "events": 340,
+    "matched": 337,
+    "matchedTableUsd": 24.84582779999998,
+    "matchedEventUsd": 24.84582779999998,
     "unseen": {
       "compact": {
         "inputTokens": 11593,

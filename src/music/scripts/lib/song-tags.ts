@@ -42,7 +42,11 @@ export type TagSource = SongBilling &
     credits?: { lyrics?: CreditedName[]; music?: CreditedName[] };
     /** The sung column's stanzas, each a line of verse as authored. */
     stanzas?: ReadonlyArray<readonly string[]>;
+    explicit?: true;
   };
+
+/** What opens an explicit song's title tag, standing in for the badge a store shows beside it. */
+const EXPLICIT_MARK = '🅴 ';
 
 /**
  * What a file is tagged with — the writer's whole input, so its hash is the
@@ -122,12 +126,21 @@ function lyricsText(stanzas: TagSource['stanzas']): string | undefined {
 }
 
 export function buildTags(source: TagSource, script: Script): SongTags {
-  const { title, artists, release, date, sungLanguage, credits, stanzas, url } =
-    source;
+  const {
+    title,
+    artists,
+    release,
+    date,
+    sungLanguage,
+    credits,
+    stanzas,
+    url,
+    explicit,
+  } = source;
   const lyrics = lyricsText(stanzas);
 
   return {
-    title: spelledText(title, script),
+    title: `${explicit ? EXPLICIT_MARK : ''}${spelledText(title, script)}`,
     artist: billedArtists(artists, script),
     ...(release && {
       album: spelledText(release.title, script),
