@@ -1,8 +1,8 @@
-import type { Sized } from '@/kernel/shared/typings';
+import type { Ranged, Sized } from '@/kernel/shared/typings';
 
 import { STORY_SPAN } from '@/clip/shared/film';
 import { INK_PALETTE, penAt, STAGE } from '@/clip/shared/ink';
-import { PREROLL } from '@/clip/shared/score';
+import { FILM_END, PREROLL } from '@/clip/shared/score';
 import { SCREEN } from '@/clip/shared/tape';
 import { frame } from '@/clip/shared/timeline';
 
@@ -14,20 +14,20 @@ import { storyCaptions } from './story-captions';
 import { STORY_FRAME, STORY_SCREEN, storyTv } from './story-tv';
 
 /**
- * One way of putting the clip on a canvas: the frame it is drawn in, how to
- * paint it at a song time, in that frame's own units, and the song time a
- * viewer's first play starts from.
+ * One way of putting the clip on a canvas: the frame it is drawn in, the song
+ * times it runs between, and how to paint it at a song time, in that frame's
+ * own units.
  */
 export type Cut = {
   frame: Sized;
-  opens: number;
+  span: Ranged;
   paint: (ctx: CanvasRenderingContext2D, t: number) => void;
 };
 
 /** The film: the stage, edge to edge. */
 const FILM_CUT: Cut = {
   frame: STAGE,
-  opens: -PREROLL,
+  span: { from: -PREROLL, to: FILM_END },
   paint: (ctx, t) => {
     ctx.beginPath();
     ctx.rect(0, 0, STAGE.width, STAGE.height);
@@ -48,7 +48,7 @@ const INTO_SCREEN = STORY_SCREEN.width / SCREEN.width;
  */
 const STORY_CUT: Cut = {
   frame: STORY_FRAME,
-  opens: STORY_SPAN.from,
+  span: STORY_SPAN,
   paint: (ctx, t) => {
     const pen = penAt(ctx, t);
     storyTv(pen);

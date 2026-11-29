@@ -395,6 +395,18 @@ Then, verbatim:
 
 The lead's reading: the story's page player, published as an artifact with the song beside it, opening at the story's first frame; the video itself stays unencoded until he has seen it.
 
+Over the published story artifact, verbatim:
+
+> хм, пока "сторисовый" артефакт намного длиннее сториза (60 секунд) кажется, нет?
+
+The lead's reading: the story's player ran on to the film's end, its scrub bar spanning the whole film; it now plays the story's span alone, which is 29 s, inside a story's 60.
+
+Over a close crop of the cover's plate, a dashed red line drawn along the hill's slope above it, verbatim, his typo kept:
+
+> "ненормативную лексику" -- процентов на 15 меньше,и наклонить по склону холима
+
+The lead's reading: the plate is drawn at 0.85 and tilted to the hill's slope, about 12° up to the right.
+
 The lead's readings on the third verdict: the film is accepted as it stands. Items 1 and 2 are questions — proposals go out and wait for his pick. Items 3 and 4 are work to do now. The story cut is the 16:9 picture as a TV set in a 9:16 frame, the sung words under it — the words he had removed from the film come back for the story alone, because a story plays muted first. The cover is one of his four scenes, recomposed for a square rather than cropped from the frame: a draft of each goes to him to pick from.
 
 ## Typed into a child's session

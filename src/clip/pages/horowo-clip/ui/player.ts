@@ -1,6 +1,8 @@
+import type { Ranged } from '@/kernel/shared/typings';
+
 import { type ClipFilmHook, FILM_HOOK } from '@/clip/shared/film';
 import { INK_PALETTE } from '@/clip/shared/ink';
-import { FILM_END, filmTime, PREROLL, SONG_SECONDS } from '@/clip/shared/score';
+import { filmTime, SONG_SECONDS } from '@/clip/shared/score';
 
 import { fitFrame, type PlayerMode, type StageFit } from '../lib/stage-fit';
 import { base64, wav } from '../lib/wav';
@@ -85,7 +87,7 @@ export function mountPlayer(
     };
   }
 
-  return play(canvas, ctx, paint, resize, audio, cut.opens);
+  return play(canvas, ctx, paint, resize, audio, cut.span);
 }
 
 /** The scrub bar and, while paused, a play mark, drawn over the stage in CSS pixels. */
@@ -124,10 +126,11 @@ function settle(task: Promise<void>): void {
 }
 
 /**
- * Plays the film from song time `opens` and draws the clip at its song time
- * on every animation frame: the song's own clock leads while it plays, and
+ * Plays the clip over `span`, in song time, and draws it at its song time on
+ * every animation frame: the song's own clock leads while it plays, and
  * outside it — the pre-roll before its first note, the post-roll after its
- * end — a clock of the player's own runs, the pre-roll's sound with it.
+ * end — a clock of the player's own runs, the pre-roll's sound with it. A
+ * span closing inside the song cuts the song off there.
  */
 function play(
   canvas: HTMLCanvasElement,
@@ -135,7 +138,7 @@ function play(
   paint: (t: number) => void,
   resize: () => void,
   url: string,
-  opens: number,
+  { from: opens, to: closes }: Ranged,
 ): () => void {
   const audio = new Audio(url);
   audio.preload = 'auto';
@@ -170,33 +173,35 @@ function play(
     running ? heldAt + (performance.now() - runningSince) / 1000 : heldAt;
 
   const now = (): number => {
+    const songEnd = () => Math.min(length(), closes);
     if (!outside) {
-      if (!audio.ended) return audio.currentTime;
+      if (!audio.ended && audio.currentTime < closes) return audio.currentTime;
       outside = true;
-      hold(length(), true);
+      audio.pause();
+      hold(songEnd(), true);
     }
     const t = own();
     // Held inside the song before a first play, it waits for the play: the
     // song's clock takes over only once the own clock runs into it, and the
     // song knows its length — a seek before that lands at its start.
     const seekable = audio.readyState >= HTMLMediaElement.HAVE_METADATA;
-    if (running && seekable && t >= 0 && t < length()) {
+    if (running && seekable && t >= 0 && t < songEnd()) {
       // The pre-roll's sound runs out on its own at the first note.
       outside = false;
       audio.currentTime = t;
       settle(audio.play());
       return t;
     }
-    if (t < FILM_END) return t;
-    hold(FILM_END, false);
-    return FILM_END;
+    if (t < closes) return t;
+    hold(closes, false);
+    return closes;
   };
   const paused = () => (outside ? !running : audio.paused);
 
   const seek = (to: number) => {
-    const t = Math.min(FILM_END, Math.max(-PREROLL, to));
+    const t = Math.min(closes, Math.max(opens, to));
     const playing = !paused();
-    outside = t < 0 || t >= length();
+    outside = t < 0 || t >= Math.min(length(), closes);
     if (outside) {
       audio.pause();
       hold(t, playing);
@@ -214,13 +219,12 @@ function play(
     }
     const t = own();
     // Played again from its last frame, the film starts over.
-    hold(!running && t >= FILM_END ? opens : t, !running);
+    hold(!running && t >= closes ? opens : t, !running);
   };
   const onPointer = (event: PointerEvent) => {
     if (event.clientY >= globalThis.innerHeight - SCRUB_REACH) {
       seek(
-        (event.clientX / globalThis.innerWidth) * (FILM_END + PREROLL) -
-          PREROLL,
+        opens + (event.clientX / globalThis.innerWidth) * (closes - opens),
       );
       return;
     }
@@ -236,7 +240,7 @@ function play(
   const tick = () => {
     const t = now();
     paint(t);
-    chrome(canvas, ctx, (t + PREROLL) / (FILM_END + PREROLL), paused());
+    chrome(canvas, ctx, (t - opens) / (closes - opens), paused());
     request = requestAnimationFrame(tick);
   };
   request = requestAnimationFrame(tick);

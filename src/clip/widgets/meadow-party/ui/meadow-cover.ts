@@ -46,9 +46,10 @@ const CLOUDS = [
   { x: 480, y: 95, scale: 0.6, drift: 0, seed: 4 },
 ] as const;
 
-// The explicit-content plate, small on the grass left of the bunnies: where
-// its middle is and its tilt, its lines' cap heights, and the space between.
-const PLATE = { x: 165, y: 700, rot: -4 } as const;
+// The explicit-content plate, small on the grass left of the bunnies and
+// tilted up its hill's slope: where its middle is, its tilt and size, its
+// lines' cap heights, and the space between.
+const PLATE = { x: 165, y: 700, rot: -12, scale: 0.85 } as const;
 const PLATE_SMALL = 10;
 const PLATE_BIG = 14;
 const PLATE_GAP = 5;
