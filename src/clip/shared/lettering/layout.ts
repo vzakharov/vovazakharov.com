@@ -128,6 +128,10 @@ function layOutFresh(text: string, set: TextSet): TextLayout {
 const LAYOUTS = new Map<string, TextLayout>();
 const LAYOUT_CACHE_SIZE = 256;
 
+/** How wide `text` is set, in stage units: its widest line. */
+export const widthOf = (text: string, set: TextSet): number =>
+  layOut(text, set).width;
+
 /** `text` laid out as strokes. Lower case is set in capitals; a character with no glyph throws. */
 export function layOut(text: string, set: TextSet): TextLayout {
   const key = JSON.stringify([text, set]);

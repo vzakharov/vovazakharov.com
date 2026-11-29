@@ -11,6 +11,10 @@
  *   pnpm film:clip --no-build            # film the export already in sites/vova/out
  *   pnpm film:clip --from 28 --to 42.3   # that stretch alone, its sound with it
  *   pnpm film:clip --out tmp/clip/v1.mp4 # elsewhere than tmp/clip/horowo-<from>-<to>.mp4
+ *   pnpm film:clip --story               # the story's vertical cut, over its span
+ *
+ * The story is filmed at 1080×1920 from `STORY_SPAN` unless `--from`/`--to`
+ * say otherwise, its sound faded in and out at the cuts.
  */
 
 import { spawn, spawnSync } from 'node:child_process';
@@ -22,7 +26,12 @@ import { z } from 'zod';
 
 import { PAGE_ROUTES } from '@/kernel/shared/config/index.node-safe';
 
-import { FILM_HOOK, FILM_QUERY } from '@/clip/shared/film';
+import {
+  FILM_HOOK,
+  FILM_QUERY,
+  STORY_QUERY,
+  STORY_SPAN,
+} from '@/clip/shared/film';
 import { FILM_END, PREROLL } from '@/clip/shared/score';
 
 import { CLIP_TMP, songFile } from './lib/song-file';
@@ -34,16 +43,32 @@ import { launch, openTab, type Tab } from '@/scene/scripts/lib/cdp';
 import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 
 const FPS = 30;
-const SIZE = { width: 1920, height: 1080 } as const;
+const STORY = given('story');
+const SIZE = STORY
+  ? { width: 1080, height: 1920 }
+  : { width: 1920, height: 1080 };
 // Song time, so the film opens at -PREROLL, on the warning.
-const FROM = Math.max(-PREROLL, Number(flag('from') ?? -PREROLL));
-const TO = Math.min(FILM_END, Number(flag('to') ?? FILM_END));
+const FROM = Math.max(
+  -PREROLL,
+  Number(flag('from') ?? (STORY ? STORY_SPAN.from : -PREROLL)),
+);
+const TO = Math.min(
+  FILM_END,
+  Number(flag('to') ?? (STORY ? STORY_SPAN.to : FILM_END)),
+);
+// The story's fades at its cuts, in seconds: in short of a click, out over
+// the chant's tail.
+const FADE_IN = 0.02;
+const FADE_OUT = 0.3;
 /** Where the pre-roll's rendered sound is written for ffmpeg to mix. */
 const IDENT_WAV = path.join(CLIP_TMP, 'ident.wav');
 const OUT = path.resolve(
   REPO_ROOT,
   flag('out') ??
-    path.join(CLIP_TMP, `horowo-${String(FROM)}-${String(TO)}.mp4`),
+    path.join(
+      CLIP_TMP,
+      `horowo-${STORY ? 'story-' : ''}${String(FROM)}-${String(TO)}.mp4`,
+    ),
 );
 const VOVA_EXPORT = path.join(REPO_ROOT, 'sites/vova/out');
 /** How long the page gets to install its hook once it has loaded. */
@@ -86,6 +111,12 @@ const SOUND = [
     '[2:a][song]amix=inputs=2:duration=longest:normalize=0',
     `atrim=start=${String(FROM + PREROLL)}:end=${String(TO + PREROLL)}`,
     'asetpts=PTS-STARTPTS',
+    ...(STORY
+      ? [
+          `afade=t=in:d=${String(FADE_IN)}`,
+          `afade=t=out:st=${String(TO - FROM - FADE_OUT)}:d=${String(FADE_OUT)}`,
+        ]
+      : []),
     'apad[sound]',
   ].join(','),
 ].join(';');
@@ -165,7 +196,7 @@ async function film(
       mobile: false,
     });
     await tab.send('Page.navigate', {
-      url: `${origin}${PAGE_ROUTES.horowoClip}?${FILM_QUERY}`,
+      url: `${origin}${PAGE_ROUTES.horowoClip}?${FILM_QUERY}${STORY ? `&${STORY_QUERY}` : ''}`,
     });
     await hooked(tab, Date.now() + HOOK_TIMEOUT_MS);
     await tab.evaluate(`${hook}.ready()`, z.literal(true), {

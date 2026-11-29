@@ -1,10 +1,10 @@
 import { type ClipFilmHook, FILM_HOOK } from '@/clip/shared/film';
-import { INK_PALETTE, penAt, STAGE } from '@/clip/shared/ink';
+import { INK_PALETTE } from '@/clip/shared/ink';
 import { FILM_END, filmTime, PREROLL, SONG_SECONDS } from '@/clip/shared/score';
-import { frame, type Shot } from '@/clip/shared/timeline';
 
-import { fitStage, type PlayerMode, type StageFit } from '../lib/stage-fit';
+import { fitFrame, type PlayerMode, type StageFit } from '../lib/stage-fit';
 import { base64, wav } from '../lib/wav';
+import type { Cut } from './cuts';
 import { type Hush, identSound, renderedIdent } from './ident-sound';
 import { PLACEHOLDER_PALETTE } from './palette-placeholder';
 
@@ -13,19 +13,19 @@ const SCRUB_HEIGHT = 4;
 const SCRUB_REACH = 28;
 
 /**
- * Plays `shots` on `canvas`, which covers the viewport, against the song at
- * `audio`: the stage letterboxed in it at the device's pixel density, drawing
- * code in stage units. Returns what stops it.
+ * Plays `cut` on `canvas`, which covers the viewport, against the song at
+ * `audio`: the cut's frame letterboxed in it at the device's pixel density,
+ * drawing code in the frame's units. Returns what stops it.
  */
 export function mountPlayer(
   canvas: HTMLCanvasElement,
   mode: PlayerMode,
-  shots: readonly Shot[],
+  cut: Cut,
   audio: string,
 ): () => void {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('No 2D context for the clip');
-  let fit: StageFit = fitStage(1, 1);
+  let fit: StageFit = fitFrame(cut.frame, 1, 1);
   let ratio = 1;
 
   const paint = (t: number) => {
@@ -42,11 +42,7 @@ export function mountPlayer(
       fit.corner.x * ratio,
       fit.corner.y * ratio,
     );
-    ctx.beginPath();
-    ctx.rect(0, 0, STAGE.width, STAGE.height);
-    ctx.clip();
-    const pen = penAt(ctx, t);
-    frame(pen, shots);
+    cut.paint(ctx, t);
     ctx.restore();
   };
 
@@ -54,7 +50,7 @@ export function mountPlayer(
     ratio = globalThis.devicePixelRatio || 1;
     canvas.width = Math.round(globalThis.innerWidth * ratio);
     canvas.height = Math.round(globalThis.innerHeight * ratio);
-    fit = fitStage(globalThis.innerWidth, globalThis.innerHeight);
+    fit = fitFrame(cut.frame, globalThis.innerWidth, globalThis.innerHeight);
   };
   resize();
 

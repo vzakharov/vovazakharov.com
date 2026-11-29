@@ -21,3 +21,13 @@ export type ClipFilmHook = {
 
 /** `?t=` on the page: a still at that time, with no sound. */
 export const STILL_QUERY = 't';
+
+/** `?story` on the page: the vertical cut for a story, in any mode. */
+export const STORY_QUERY = 'story';
+
+/**
+ * The story's stretch of the song, in song time: from the chorus's «не» —
+ * past the «шо» before it, which runs into it — to the chant closing «Не
+ * сдохнуть бы, как хорошо», short of the next one.
+ */
+export const STORY_SPAN = { from: 43.66, to: 73 } as const;

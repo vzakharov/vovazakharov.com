@@ -7,6 +7,7 @@ import {
   lyricBreak,
   meadowBurst,
   meadowParty,
+  syllableSuns,
 } from '@/clip/widgets/meadow-party';
 import { spoonBunny } from '@/clip/widgets/spoon-bunny';
 import { wardInsert } from '@/clip/widgets/ward';
@@ -116,3 +117,10 @@ export const CHORUS_SHOTS: readonly Shot[] = [
   { from: BURST, to: rotated[0]?.from ?? closing, draw: meadowBurst },
   ...rotated,
 ];
+
+/** The story's break, over the film's: a sun a syllable up to the same burst. */
+export const STORY_BREAK: Shot = {
+  from: opening,
+  to: BURST,
+  draw: syllableSuns,
+};

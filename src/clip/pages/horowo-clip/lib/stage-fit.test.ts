@@ -1,25 +1,27 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { fitStage, readMode } from './stage-fit';
+import { fitFrame, readMode, readsStory } from './stage-fit';
 
-describe('fitStage', () => {
-  it('fills a 16:9 viewport exactly', () => {
-    assert.deepEqual(fitStage(1920, 1080), {
+const STAGE = { width: 1280, height: 720 };
+
+describe('fitFrame', () => {
+  it('fills a viewport of its own shape exactly', () => {
+    assert.deepEqual(fitFrame(STAGE, 1920, 1080), {
       corner: { x: 0, y: 0 },
       scale: 1.5,
     });
   });
 
   it('letterboxes a tall viewport top and bottom', () => {
-    assert.deepEqual(fitStage(640, 1000), {
+    assert.deepEqual(fitFrame(STAGE, 640, 1000), {
       corner: { x: 0, y: (1000 - 360) / 2 },
       scale: 0.5,
     });
   });
 
   it('pillarboxes a wide viewport left and right', () => {
-    assert.deepEqual(fitStage(3000, 720), {
+    assert.deepEqual(fitFrame(STAGE, 3000, 720), {
       corner: { x: (3000 - 1280) / 2, y: 0 },
       scale: 1,
     });
@@ -41,5 +43,16 @@ describe('readMode', () => {
 
   it('waits on the film script at ?film, whatever else is asked', () => {
     assert.deepEqual(readMode('?film&t=3'), { kind: 'film' });
+  });
+});
+
+describe('readsStory', () => {
+  it('asks for the story beside any mode', () => {
+    assert.equal(readsStory('?film&story'), true);
+    assert.equal(readsStory('?t=50&story'), true);
+  });
+
+  it('is the film by default', () => {
+    assert.equal(readsStory('?t=50'), false);
   });
 });
