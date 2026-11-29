@@ -5,7 +5,7 @@ language: ru
 project: ['Дамы и господа']
 repo: 'mne-nravitsa'
 seconds: 254
-mp3Bytes: 10214903
+mp3Bytes: 10214891
 explicit: false
 album: five-romances
 track: 3

@@ -5,7 +5,7 @@ language: ru
 project: ['Грёбаный бал']
 repo: 'unnoticed'
 seconds: 172
-mp3Bytes: 6877539
+mp3Bytes: 6877535
 explicit: false
 album: null
 credits:

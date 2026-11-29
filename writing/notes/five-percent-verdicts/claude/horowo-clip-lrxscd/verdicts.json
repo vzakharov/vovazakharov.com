@@ -1,0 +1,11 @@
+{
+  "pr": 295,
+  "verdicts": [
+    {
+      "comment": 4730314971,
+      "about": "Derive the story's end from its last flash, moving STORY_SPAN onto the clip page",
+      "verdict": 1,
+      "why": "The operator took it whole alongside the polish questions («и его тоже»): STORY_SPAN now sits beside STORY_FLASHES, its end computed from the last flash."
+    }
+  ]
+}

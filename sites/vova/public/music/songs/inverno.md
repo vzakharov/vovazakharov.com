@@ -6,7 +6,7 @@ language: instrumental
 project: ['Полуживые', 'GENERATED']
 repo: 'vagabond_album'
 seconds: 383
-mp3Bytes: 15420469
+mp3Bytes: 15420467
 explicit: false
 album: vagabond
 track: 3

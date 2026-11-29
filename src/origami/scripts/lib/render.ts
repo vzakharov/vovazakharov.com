@@ -7,7 +7,6 @@
 import { build } from 'esbuild';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
 
@@ -15,6 +14,7 @@ import type { Shown } from '@/origami/entities/design';
 
 import type { Framing, RenderInput } from './render-page.ts';
 
+import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { launch, openTab } from '@/scene/scripts/lib/cdp';
 
@@ -107,14 +107,17 @@ export async function render(
     };
 
     await tab.send('Page.navigate', { url: pathToFileURL(html).href });
-    const ready = async (deadline: number): Promise<void> => {
-      healthy();
-      if (await tab.evaluate('globalThis.ready === true', z.boolean())) return;
-      if (Date.now() > deadline) throw new Error('render page never got ready');
-      await sleep(POLL_MS);
-      return ready(deadline);
-    };
-    await ready(Date.now() + READY_TIMEOUT_MS);
+    await poll(
+      async () => {
+        healthy();
+        return tab.evaluate('globalThis.ready === true', z.boolean());
+      },
+      {
+        timeoutMs: READY_TIMEOUT_MS,
+        everyMs: POLL_MS,
+        missing: 'render page never got ready',
+      },
+    );
 
     const { colors, display } = design;
     const shoot = async ([shot, ...rest]: readonly Shot[]): Promise<void> => {

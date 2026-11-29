@@ -7,7 +7,7 @@ repo: 'lebed'
 album: stronger-than-love
 track: 5
 seconds: 292
-mp3Bytes: 11692261
+mp3Bytes: 11692249
 explicit: false
 credits:
   lyrics: ['Михаил Танич']

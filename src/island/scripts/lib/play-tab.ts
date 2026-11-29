@@ -23,6 +23,7 @@ import {
 import { OUR_WORLD } from '@/island/entities/terrain';
 
 import { flag, given } from '@/kernel/scripts/lib/argv';
+import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { type Browser, openTab, type Tab } from '@/scene/scripts/lib/cdp';
 import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
@@ -79,17 +80,17 @@ export const call = (
 ): string =>
   `${hook}.${method}(${args.map((arg) => JSON.stringify(arg)).join(', ')})`;
 
-/** Polls `expression` until it is true, failing with `missing` past the deadline. */
+/** Polls `expression` until it is true, failing with `missing` past `HOOK_TIMEOUT_MS`. */
 async function until(
   tab: Tab,
   expression: string,
   missing: string,
-  deadline: number,
 ): Promise<void> {
-  if (await tab.evaluate(`Boolean(${expression})`, z.boolean())) return;
-  if (Date.now() > deadline) throw new Error(missing);
-  await sleep(POLL_MS);
-  return until(tab, expression, missing, deadline);
+  await poll(async () => tab.evaluate(`Boolean(${expression})`, z.boolean()), {
+    timeoutMs: HOOK_TIMEOUT_MS,
+    everyMs: POLL_MS,
+    missing,
+  });
 }
 
 /** Awaits the promise `source` returns in the page, failing past the deadline. */
@@ -156,13 +157,11 @@ export async function openPlay(
     tab,
     `document.readyState === 'complete'`,
     `${page} never finished loading`,
-    Date.now() + HOOK_TIMEOUT_MS,
   );
   await until(
     tab,
     `typeof ${hook}?.ready === 'function'`,
     `${page} exposes no ${hook} ${String(HOOK_TIMEOUT_MS / 1000)} s after loading — the page installs no play hook (IslandPlayHook, @/island/shared/play)`,
-    Date.now() + HOOK_TIMEOUT_MS,
   );
   await settle(tab, call('ready'), 'ready()');
   return tab;

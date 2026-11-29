@@ -5,7 +5,7 @@ language: ru
 project: ['Грёбаный бал']
 repo: 'pozdno'
 seconds: 248
-mp3Bytes: 9917359
+mp3Bytes: 9917353
 explicit: false
 album: stronger-than-love
 track: 4

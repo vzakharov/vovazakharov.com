@@ -5,7 +5,7 @@ language: ru
 project: ['Дамы и господа']
 repo: 'pled'
 seconds: 248
-mp3Bytes: 9973917
+mp3Bytes: 9973905
 explicit: false
 album: five-romances
 track: 2

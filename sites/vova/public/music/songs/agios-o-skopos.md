@@ -7,7 +7,7 @@ language: ru
 project: ['Полуживые', 'GENERATED']
 repo: 'triswiatoje'
 seconds: 286
-mp3Bytes: 11540892
+mp3Bytes: 11540890
 explicit: false
 album: vagabond
 track: 9

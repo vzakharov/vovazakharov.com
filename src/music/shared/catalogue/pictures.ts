@@ -27,12 +27,14 @@ import { catalogueSongs } from './songs.ts';
 /**
  * The songs with a cover of their own, by slug, at `songPicture`'s path: a
  * 600px square cut from the artwork the track carries on SoundCloud or Apple
- * Music — the album covers' size, so a single sits in the same grid as they do.
+ * Music, or `horowo`'s, drawn by `pnpm draw:cover` — the album covers' size, so
+ * a single sits in the same grid as they do.
  */
 const SONG_COVERS: ReadonlySet<string> = new Set([
   'chikh-pykh',
   'empty-mirrors',
   'ghost-of-yesterday',
+  'horowo',
   'love',
   'mithqal',
   'my-hope',

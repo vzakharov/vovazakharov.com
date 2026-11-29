@@ -7,7 +7,7 @@ repo: 'ghostly-blues'
 album: null
 lossy: true
 seconds: 177
-mp3Bytes: 3946652
+mp3Bytes: 3946646
 explicit: false
 credits:
   music: ['Андрей Мокрушин']

@@ -8,7 +8,7 @@ album: nostalgia
 track: 2
 lossy: true
 seconds: 243
-mp3Bytes: 6631894
+mp3Bytes: 6631888
 explicit: false
 credits:
   lyrics: ['Arseny Tarkovsky']

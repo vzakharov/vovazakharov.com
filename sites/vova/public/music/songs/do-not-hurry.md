@@ -5,7 +5,7 @@ language: ru
 project: ['Полуживые']
 repo: 'Ne-toropi'
 seconds: 273
-mp3Bytes: 11062849
+mp3Bytes: 11062837
 explicit: false
 album: who-is-happy-in-russia
 track: 8

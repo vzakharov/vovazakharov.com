@@ -5,7 +5,7 @@ language: ru
 project: ['Дамы и господа']
 repo: 'komnata'
 seconds: 190
-mp3Bytes: 7654314
+mp3Bytes: 7654300
 explicit: false
 album: five-romances
 track: 4

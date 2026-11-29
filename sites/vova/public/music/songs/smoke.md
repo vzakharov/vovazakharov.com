@@ -6,7 +6,7 @@ project: ['за/обложкой']
 repo: 'dym'
 album: null
 seconds: 188
-mp3Bytes: 7520572
+mp3Bytes: 7520564
 explicit: false
 credits:
   lyrics: ['Vova Zakharov', 'Zoltan Zakharov']

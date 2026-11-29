@@ -4,9 +4,9 @@
  *
  * Per repository, one commit: each song's master and MP3 copy, tagged from
  * the catalogue and checked to decode to the same audio, under every name a
- * page saves it as, at the repository's root; a FLAC master's MP4 rewrap,
- * which the player streams on lossless; and the README's mentions of the old
- * names renamed. Then each document's `mp3Bytes` states the tagged size —
+ * page saves it as, each tagged in its name's spelling, at the repository's
+ * root; a FLAC master's MP4 rewrap, which the player streams on lossless; and
+ * the README's mentions of the old names renamed. Then each document's `mp3Bytes` states the tagged size —
  * every URL is derived, so nothing else in it moves.
  *
  * `tag-renders.json` beside the songs records, per song, a hash of what its
@@ -57,10 +57,14 @@ import {
   parseServed,
   type Served,
   sourceOf,
-  streamFile,
+  streamName,
 } from './song-tag-paths.ts';
 import { renameMentions, rewriteMp3Bytes } from './song-tag-rewrites.ts';
-import { type SongTagJob, songTagJobs } from './song-tag-source.ts';
+import {
+  type MasterFile,
+  type SongTagJob,
+  songTagJobs,
+} from './song-tag-source.ts';
 
 const README = 'README.md';
 
@@ -87,6 +91,28 @@ function repointDocument(job: SongTagJob, mp3Bytes: number): void {
     document,
     rewriteMp3Bytes(fs.readFileSync(document, 'utf8'), mp3Bytes),
   );
+}
+
+function copyAt(tagged: readonly Buffer[], index: number): Buffer {
+  const bytes = tagged[index];
+
+  if (bytes === undefined) throw new Error(`No tagged copy ${index}`);
+
+  return bytes;
+}
+
+/**
+ * Which copy of the FLAC master the stream is rewrapped from: the one saved
+ * under the stream's own name, so a change to another spelling's tags leaves
+ * the stream as it was.
+ */
+function streamed({ copies }: MasterFile, stream: string): number {
+  const name = `${stream.slice(0, stream.lastIndexOf('.'))}.flac`;
+  const index = copies.findIndex(({ names }) => names.includes(name));
+
+  if (index === -1) throw new Error(`No FLAC is saved as ${name}`);
+
+  return index;
 }
 
 function byRepository(
@@ -146,7 +172,7 @@ function tagRepository(
   const renames = new Map<string, string>();
 
   for (const job of jobs) {
-    const stream = streamFile(job);
+    const stream = streamName(job);
     const recorded = manifest[job.slug]?.paths ?? [];
 
     for (const file of job.files) {
@@ -157,10 +183,12 @@ function tagRepository(
         ...(read.get(job.slug) ?? []),
         servedPath(source, source.path),
       ]);
-      renames.set(path.posix.basename(source.path), file.names[0]);
-      if (file.extension === 'mp3') mp3Bytes.set(job.slug, tagged.length);
+      renames.set(path.posix.basename(source.path), file.copies[0].names[0]);
+      if (file.extension === 'mp3') {
+        mp3Bytes.set(job.slug, copyAt(tagged, 0).length);
+      }
       if (stream !== undefined && file.extension === 'flac') {
-        stageStream(repo, job, stream, tagged);
+        stageStream(repo, job, stream, copyAt(tagged, streamed(file, stream)));
       }
     }
   }

@@ -6,7 +6,7 @@ project: ['Грёбаный бал']
 repo: 'bezm'
 album: null
 seconds: 227
-mp3Bytes: 9090225
+mp3Bytes: 9090227
 explicit: false
 credits:
   lyrics: ['Мария Коськова', 'Vova Zakharov']

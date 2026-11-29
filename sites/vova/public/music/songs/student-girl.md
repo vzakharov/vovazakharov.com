@@ -7,7 +7,7 @@ repo: 'studentka'
 album: stronger-than-love
 track: 3
 seconds: 253
-mp3Bytes: 10107404
+mp3Bytes: 10107402
 explicit: false
 credits:
   lyrics: ['Сергей Баканов']

@@ -7,7 +7,7 @@ repo: rak
 album: stronger-than-love
 track: 7
 seconds: 219
-mp3Bytes: 8753537
+mp3Bytes: 8753533
 credits:
   lyrics: ['My Chemical Romance', 'Vova Zakharov']
   music: ['My Chemical Romance']

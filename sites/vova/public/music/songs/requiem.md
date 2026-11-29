@@ -5,7 +5,7 @@ language: ru
 project: ['Дамы и господа', 'Полуживые']
 repo: 'requiem'
 seconds: 308
-mp3Bytes: 12379263
+mp3Bytes: 12379249
 explicit: false
 album: five-romances
 track: 7
