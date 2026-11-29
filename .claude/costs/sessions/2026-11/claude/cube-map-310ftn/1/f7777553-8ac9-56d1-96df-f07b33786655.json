@@ -1,0 +1,162 @@
+{
+  "total": {
+    "inputTokens": 2235,
+    "cacheWrite5mTokens": 475,
+    "cacheWrite1hTokens": 366046,
+    "cacheReadTokens": 21464344,
+    "outputTokens": 78603,
+    "thinkingTokens": 23040,
+    "responses": 100,
+    "costUsd": 8.804611799999998
+  },
+  "estimate": {
+    "at": "2026-11-29T18:53:52.376Z",
+    "subjectLine": "feat: the cube's map, seen rooms remembered, M to show, click to pan",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "what counts as seen and how a portal hides as a door are rules of the world that need a designer's call"
+      },
+      {
+        "hours": 6.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "BigInt floors, IndexedDB memory, a per-frame canvas and a pannable overlay wired into the walk loop without breaking pointer lock"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "the map has to be walked in a real browser across floors, portals and reloads"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-11-29T18:50:55.201Z",
+    "contextTokens": 97734,
+    "spend": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 41661,
+      "cacheReadTokens": 144937,
+      "outputTokens": 713,
+      "thinkingTokens": 78,
+      "responses": 2,
+      "costUsd": 0.37655140000000004
+    }
+  },
+  "sessionId": "f7777553-8ac9-56d1-96df-f07b33786655",
+  "branch": "claude/cube-map-310ftn",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "давай сделаем карту в углу, где сейчас идёшь. вначале закрытая, открывается, когда увидишь соответствующий кусок. Люки на карте не видно, должен находить сам. П…",
+  "prs": [
+    297
+  ],
+  "url": "https://claude.ai/code/session_01DaohkEeK8b6EbmRuPmHZ4p",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-11-29T18:50:44.314Z",
+  "lastResponseAt": "2026-11-29T19:09:21.669Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 198,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 366046,
+    "cacheReadTokens": 21163751,
+    "outputTokens": 71885,
+    "thinkingTokens": 23040,
+    "responses": 99,
+    "costUsd": 8.599610199999999
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 2235,
+      "cacheWrite5mTokens": 475,
+      "cacheWrite1hTokens": 366046,
+      "cacheReadTokens": 21464344,
+      "outputTokens": 78603,
+      "thinkingTokens": 23040,
+      "responses": 100,
+      "costUsd": 8.804611799999998
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-11-29T19:05:29.958Z",
+      "trigger": "auto",
+      "compactedFrom": 303991,
+      "summaryChars": 13475,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-11-29T19:09:21.669Z",
+        "contextTokens": 176664,
+        "spend": {
+          "inputTokens": 33,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 116968,
+          "cacheReadTokens": 2670185,
+          "outputTokens": 6474,
+          "thinkingTokens": 2510,
+          "responses": 17,
+          "costUsd": 1.599393
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": 0.20500159999999998
+    }
+  ],
+  "telemetry": {
+    "events": 100,
+    "matched": 99,
+    "matchedTableUsd": 8.599610199999999,
+    "matchedEventUsd": 8.599610199999999,
+    "unseen": {
+      "compact": {
+        "inputTokens": 2037,
+        "cacheWrite5mTokens": 475,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 300593,
+        "outputTokens": 6718,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.20500159999999998
+      }
+    }
+  },
+  "operatorWords": {
+    "chat": 238,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 123,
+    ".ts": 675,
+    ".scss": 117,
+    ".tsx": 211,
+    ".json": 10
+  }
+}
