@@ -5,7 +5,7 @@ language: ru
 project: ['Грёбаный бал']
 repo: 'talk'
 seconds: 282
-mp3Bytes: 11299735
+mp3Bytes: 11299723
 explicit: false
 album: for-none-and-for-all
 track: 7

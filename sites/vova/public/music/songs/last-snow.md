@@ -5,7 +5,7 @@ language: ru
 project: ['Грёбаный бал']
 repo: 'lastsnow'
 seconds: 278
-mp3Bytes: 11123455
+mp3Bytes: 11123449
 explicit: false
 album: stronger-than-love
 track: 9
