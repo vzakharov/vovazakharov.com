@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 16917,
-    "cacheWrite5mTokens": 404012,
-    "cacheWrite1hTokens": 1207366,
-    "cacheReadTokens": 135703005,
-    "outputTokens": 419014,
-    "thinkingTokens": 133367,
-    "responses": 651,
-    "costUsd": 47.26753699999998
+    "inputTokens": 19013,
+    "cacheWrite5mTokens": 404278,
+    "cacheWrite1hTokens": 1301253,
+    "cacheReadTokens": 138284226,
+    "outputTokens": 428572,
+    "thinkingTokens": 133886,
+    "responses": 661,
+    "costUsd": 48.735751199999996
   },
   "estimate": {
     "at": "2026-11-29T04:28:15.567Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01DaohkEM1aKnZYzmYKYoyJu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-11-29T04:15:02.966Z",
-  "lastResponseAt": "2026-11-29T06:40:05.331Z",
+  "lastResponseAt": "2026-11-29T06:42:02.157Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1055,
+    "inputTokens": 1077,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1207366,
-    "cacheReadTokens": 113953447,
-    "outputTokens": 321917,
-    "thinkingTokens": 109618,
-    "responses": 540,
-    "costUsd": 38.892177399999994
+    "cacheWrite1hTokens": 1301253,
+    "cacheReadTokens": 116231934,
+    "outputTokens": 324973,
+    "thinkingTokens": 110137,
+    "responses": 549,
+    "costUsd": 40.160178800000004
   },
   "subagents": {
     "inputTokens": 202,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 16917,
-      "cacheWrite5mTokens": 404012,
-      "cacheWrite1hTokens": 1207366,
-      "cacheReadTokens": 135703005,
-      "outputTokens": 419014,
-      "thinkingTokens": 133367,
-      "responses": 651,
-      "costUsd": 47.26753699999998
+      "inputTokens": 19013,
+      "cacheWrite5mTokens": 404278,
+      "cacheWrite1hTokens": 1301253,
+      "cacheReadTokens": 138284226,
+      "outputTokens": 428572,
+      "thinkingTokens": 133886,
+      "responses": 661,
+      "costUsd": 48.735751199999996
     }
   },
   "warnings": [],
@@ -218,26 +218,55 @@
           "Read": 3
         },
         "estimatedTokens": 3911,
-        "estimatedUsd": 0.0781094
+        "estimatedUsd": 0.08358479999999999
       },
-      "billedUsd": 0.4212642
+      "billedUsd": 0.2133708
+    },
+    {
+      "at": "2026-11-29T06:41:47.559Z",
+      "trigger": "auto",
+      "compactedFrom": 304081,
+      "summaryChars": 11289,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-11-29T06:42:02.157Z",
+        "contextTokens": 145435,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 71595,
+          "cacheReadTokens": 59712,
+          "outputTokens": 245,
+          "thinkingTokens": 82,
+          "responses": 1,
+          "costUsd": 0.5896104000000001
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": 0.4081062
     }
   ],
   "telemetry": {
-    "events": 650,
-    "matched": 645,
-    "matchedTableUsd": 46.017014599999975,
-    "matchedEventUsd": 46.01701459999998,
+    "events": 661,
+    "matched": 655,
+    "matchedTableUsd": 47.366389199999986,
+    "matchedEventUsd": 47.36638919999999,
     "unseen": {
       "compact": {
-        "inputTokens": 15660,
-        "cacheWrite5mTokens": 2959,
+        "inputTokens": 17734,
+        "cacheWrite5mTokens": 3225,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 1498971,
-        "outputTokens": 39596,
+        "cacheReadTokens": 1801705,
+        "outputTokens": 46098,
         "thinkingTokens": 0,
-        "responses": 5,
-        "costUsd": 1.1691491999999999
+        "responses": 6,
+        "costUsd": 1.369362
       }
     }
   },
@@ -249,9 +278,9 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1654,
-    ".json": 308,
+    ".md": 23,
     ".ts": 19997,
+    ".json": 8,
     ".tsx": 56,
     ".vtt": 212,
     ".scss": 12
