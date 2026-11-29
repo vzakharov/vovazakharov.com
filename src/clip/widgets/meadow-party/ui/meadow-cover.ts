@@ -53,6 +53,14 @@ const PLATE_SMALL = 10;
 const PLATE_BIG = 14;
 const PLATE_GAP = 5;
 
+const box = (left: number, top: number, right: number, bottom: number) =>
+  polygon([
+    [left, top],
+    [right, top],
+    [right, bottom],
+    [left, bottom],
+  ]);
+
 /**
  * «ВНИМАНИЕ / НЕНОРМАТИВНАЯ / ЛЕКСИКА» on an ink plate, the middle word on a
  * bone band, all in the clip's marker hand: a warning label as the meadow
@@ -65,13 +73,6 @@ function explicitPlate(pen: Pen): void {
   const bandTop = 2 * PLATE_GAP + PLATE_SMALL;
   const bandBottom = bandTop + 2 * PLATE_GAP + PLATE_BIG;
   const height = bandBottom + 2 * PLATE_GAP + PLATE_SMALL;
-  const box = (left: number, top: number, right: number, bottom: number) =>
-    polygon([
-      [left, top],
-      [right, top],
-      [right, bottom],
-      [left, bottom],
-    ]);
   const hand = { jitter: 0.15, weight: 0.14, seed: 70 } as const;
   at(pen, PLATE, () => {
     at(pen, { x: -width / 2, y: -height / 2 }, () => {
