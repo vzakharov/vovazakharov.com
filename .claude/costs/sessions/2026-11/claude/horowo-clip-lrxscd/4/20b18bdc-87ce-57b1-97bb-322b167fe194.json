@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 178,
-    "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 237644,
-    "cacheReadTokens": 19456823,
-    "outputTokens": 61105,
-    "thinkingTokens": 24314,
-    "responses": 89,
-    "costUsd": 7.015328599999998
+    "inputTokens": 4720,
+    "cacheWrite5mTokens": 449,
+    "cacheWrite1hTokens": 326862,
+    "cacheReadTokens": 21676961,
+    "outputTokens": 73074,
+    "thinkingTokens": 27877,
+    "responses": 99,
+    "costUsd": 8.432893199999999
   },
   "estimate": {
     "at": "2026-11-29T04:28:15.567Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01DaohkEM1aKnZYzmYKYoyJu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-11-29T04:15:02.966Z",
-  "lastResponseAt": "2026-11-29T04:31:37.261Z",
+  "lastResponseAt": "2026-11-29T04:40:36.423Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 178,
+    "inputTokens": 195,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 237644,
-    "cacheReadTokens": 19456823,
-    "outputTokens": 61105,
-    "thinkingTokens": 24314,
-    "responses": 89,
-    "costUsd": 7.015328599999998
+    "cacheWrite1hTokens": 326862,
+    "cacheReadTokens": 21376824,
+    "outputTokens": 67029,
+    "thinkingTokens": 27877,
+    "responses": 98,
+    "costUsd": 8.231620799999998
   },
   "subagents": {
     "inputTokens": 0,
@@ -85,27 +85,68 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 178,
-      "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 237644,
-      "cacheReadTokens": 19456823,
-      "outputTokens": 61105,
-      "thinkingTokens": 24314,
-      "responses": 89,
-      "costUsd": 7.015328599999998
+      "inputTokens": 4720,
+      "cacheWrite5mTokens": 449,
+      "cacheWrite1hTokens": 326862,
+      "cacheReadTokens": 21676961,
+      "outputTokens": 73074,
+      "thinkingTokens": 27877,
+      "responses": 99,
+      "costUsd": 8.432893199999999
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-11-29T04:40:17.306Z",
+      "trigger": "auto",
+      "compactedFrom": 306198,
+      "summaryChars": 14944,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "docs/remove-before-merging/horowo-clip-lrxscd/steering.md",
+        "endedAt": "2026-11-29T04:40:33.897Z",
+        "contextTokens": 137368,
+        "spend": {
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 75717,
+          "cacheReadTokens": 170080,
+          "outputTokens": 477,
+          "thinkingTokens": 114,
+          "responses": 2,
+          "costUsd": 0.649308
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": 0.20127240000000002
+    }
+  ],
   "telemetry": {
-    "events": 88,
-    "matched": 88,
-    "matchedTableUsd": 6.930005199999998,
-    "matchedEventUsd": 6.930005199999999,
-    "unseen": {}
+    "events": 98,
+    "matched": 97,
+    "matchedTableUsd": 8.190771599999998,
+    "matchedEventUsd": 8.1907716,
+    "unseen": {
+      "compact": {
+        "inputTokens": 4525,
+        "cacheWrite5mTokens": 449,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 300137,
+        "outputTokens": 6045,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.20127240000000002
+      }
+    }
   },
   "operatorWords": {
-    "chat": 111,
+    "chat": 183,
     "review": 0,
     "threads": 0
   },

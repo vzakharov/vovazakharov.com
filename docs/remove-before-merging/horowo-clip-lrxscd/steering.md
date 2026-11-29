@@ -304,7 +304,19 @@ Later in the same turn, verbatim, over four stills of the film — the snow glob
 
 > варианты для обложки, как вижу я (не именно те картинки что я прикрепил; сюжеты/сцены имею в виду)
 
-The lead's readings: the film is accepted as it stands. Items 1 and 2 are questions — proposals go out and wait for his pick. Items 3 and 4 are work to do now. The story cut is the 16:9 picture as a TV set in a 9:16 frame, the sung words under it — the words he had removed from the film come back for the story alone, because a story plays muted first. The cover is one of his four scenes, recomposed for a square rather than cropped from the frame: a draft of each goes to him to pick from.
+His next message, verbatim, after the lead proposed the chorus for the story, the snow globe as its cover lean, and the video on the song's page as the same cut re-encoded for the site:
+
+> > Видео на странице песни. Это тот же монтаж, пережатый под сайт
+>
+> а если совать прямо хтмл, это более или менее загрузно будет для машины (особенно на телефонах)?
+>
+> 1 - ок, давай припев. только начало прямо с "не", и давай "переснимем" первую часть, уберём больничный крест, уберём слова, и просто на каждое слово (точне даже на кажды слог) -- солнышко на чёрном, увеличивающегося размера, потом стандартный припев
+>
+> 2 так ты как сам думаешь?
+
+The lead's readings: the story is the chorus from the «не» of «шо-шо не сдохнуть бы» (song 43.68), 30 seconds. Its break is reshot for the story alone: the pharmacy cross and the stacked words go, and each syllable of «не сдох-нуть бы от счас-тья» lights one sun on black, larger each time; the standard chorus follows from the burst. The film keeps its break. The story's captions under the TV still run, the break's syllables included. Item 2 asks for the lead's own pick among his four scenes.
+
+The lead's readings on the third verdict: the film is accepted as it stands. Items 1 and 2 are questions — proposals go out and wait for his pick. Items 3 and 4 are work to do now. The story cut is the 16:9 picture as a TV set in a 9:16 frame, the sung words under it — the words he had removed from the film come back for the story alone, because a story plays muted first. The cover is one of his four scenes, recomposed for a square rather than cropped from the frame: a draft of each goes to him to pick from.
 
 ## Typed into a child's session
 
