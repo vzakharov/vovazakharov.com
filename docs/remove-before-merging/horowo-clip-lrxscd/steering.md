@@ -286,6 +286,22 @@ The lead's readings, built by the lead alone with no children:
 9. (8) The last chant's «ШО» is at 77.46 s on the vocal stem, a kick after its «РО», where the face landed. The face now lands on «ШО» and holds half a bar; half a bar of him falling asleep follows, then the meadow's dancers, the bridge's first look away moved from beat 6 to beat 3.5.
 10. (9) The «ХОРО» he hears is inside the staring head's last step nearer, before the bunny with the globe; the master's vocal band is buried under the held chord there, so it is placed by his ear: the spoon bunny's face flashes for 0.15 s at 114.4 s.
 
+## The third verdict
+
+On the third cut, on 2026-11-29, to a new lead session on the same account, verbatim:
+
+> всё норм, всё супер, осталось:
+> 1- выбрать 30-секундный кусок для вертикального видео в сториз (жду предложений),
+> 2- сделать артворк для сингла (и мп3), предложи идеи
+> 3- в мп3 поправить баг: "русская" мп3 скачивается с английскими тегами
+> 4- выложить видео на страницу песни
+
+And mid-turn, verbatim, his typo kept:
+
+> (в сторизе предлагаю "телевизорный" вормат, а снизу подписи слов, т.к. сториз часто смотрят без звука изначально
+
+The lead's readings: the film is accepted as it stands. Items 1 and 2 are questions — proposals go out and wait for his pick. Items 3 and 4 are work to do now. The story cut is the 16:9 picture as a TV set in a 9:16 frame, the sung words under it — the words he had removed from the film come back for the story alone, because a story plays muted first.
+
 ## Typed into a child's session
 
 The operator also writes to the children directly; each such message is kept here as the child reported it.
