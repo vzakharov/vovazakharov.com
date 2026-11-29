@@ -1,4 +1,4 @@
-import { beatSeconds, sectionAt, VERSE_CALLS } from '@/clip/shared/score';
+import { beatSeconds, sectionAt, sectionNamed,VERSE_CALLS } from '@/clip/shared/score';
 import type { Drawing, Shot } from '@/clip/shared/timeline';
 import {
   BEDROOM_CUES,
@@ -13,8 +13,6 @@ import {
 import { channel } from '@/clip/widgets/channels';
 import { horosho } from '@/clip/widgets/meadow-party';
 import { spoonBunny } from '@/clip/widgets/spoon-bunny';
-
-import { sectionNamed } from './stand-in';
 
 // The bunny on the channels comes nearer the glass call by call.
 const NEARNESS = { first: 0.3, last: 0.5 };

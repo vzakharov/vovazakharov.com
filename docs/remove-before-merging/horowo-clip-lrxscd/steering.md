@@ -417,6 +417,22 @@ Then, replying to the lead's "делаю вспышки через ffmpeg сам
 
 The lead's reading: the footage goes; the flashes are drawn from the commit's still of the biscuit, on the page's own canvas, so the player and the artifact show them as the filmed story does, and filming splices nothing.
 
+Then, verbatim:
+
+> а кавер-арт весь покажешь?
+
+The lead's reading: the whole cover goes to him as an image, not a crop.
+
+Over the story artifact, verbatim:
+
+> сториз начинается не с "не", а с "сдохнуть" (точнее с последних звуков "е" из "не"), чуть-чуть буквально влево подвинуть
+
+Then, over the artifact's frame on the fourth flash — the biscuit torn, its red bled out — verbatim:
+
+> вот на этом закончить, "хорошоо", чтобы "не" от "не сдохнуть бы как хорошо" уже не попало
+
+The lead's reading: the story opens on the chorus's first downbeat, in the gap after «шо»'s «ш», so «не» is heard whole; it closes after the fourth flash's «хорошо» rings out, before the «не» of the chant after it, and the fifth flash goes with that chant.
+
 The lead's readings on the third verdict: the film is accepted as it stands. Items 1 and 2 are questions — proposals go out and wait for his pick. Items 3 and 4 are work to do now. The story cut is the 16:9 picture as a TV set in a 9:16 frame, the sung words under it — the words he had removed from the film come back for the story alone, because a story plays muted first. The cover is one of his four scenes, recomposed for a square rather than cropped from the frame: a draft of each goes to him to pick from.
 
 ## Typed into a child's session

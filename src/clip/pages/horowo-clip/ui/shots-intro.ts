@@ -1,8 +1,6 @@
-import { LYRIC_LINES } from '@/clip/shared/score';
+import { LYRIC_LINES, sectionNamed } from '@/clip/shared/score';
 import type { Shot } from '@/clip/shared/timeline';
 import { closeUp } from '@/clip/widgets/close-up';
-
-import { sectionNamed } from './stand-in';
 
 const intro = sectionNamed('intro');
 const { to: bandEntry } = intro;

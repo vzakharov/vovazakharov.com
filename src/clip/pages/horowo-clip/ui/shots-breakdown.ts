@@ -1,5 +1,5 @@
 import { INK_PALETTE, STAGE } from '@/clip/shared/ink';
-import { beatSeconds, FILM_END, KICKS } from '@/clip/shared/score';
+import { beatSeconds, FILM_END, KICKS, sectionNamed } from '@/clip/shared/score';
 import type { Drawing, Shot } from '@/clip/shared/timeline';
 import {
   offTheWall,
@@ -21,8 +21,6 @@ import { gigClose, gigWide, rocketEars } from '@/clip/widgets/gig';
 import { meadowParty } from '@/clip/widgets/meadow-party';
 import { spoonBunny, spoonBunnyReveal } from '@/clip/widgets/spoon-bunny';
 import { wardHole, wardInsert } from '@/clip/widgets/ward';
-
-import { sectionNamed } from './stand-in';
 
 /**
  * Everything the clip has shown, for the breakdown to tear through a picture

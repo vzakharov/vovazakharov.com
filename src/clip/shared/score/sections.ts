@@ -111,6 +111,13 @@ export const SECTIONS: readonly Section[] = MARKED.map(
   },
 );
 
+/** The section called `name` on the song's map. */
+export function sectionNamed(name: string): Section {
+  const found = SECTIONS.find((section) => section.name === name);
+  if (!found) throw new Error(`No section is named «${name}»`);
+  return found;
+}
+
 /** The section playing at `t`: the first before the song, the last after it. */
 export function sectionAt(
   t: number,

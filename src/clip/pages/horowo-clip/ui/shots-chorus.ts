@@ -1,4 +1,4 @@
-import { KICKS, pulse } from '@/clip/shared/score';
+import { KICKS, pulse, sectionNamed } from '@/clip/shared/score';
 import type { Drawing, Shot } from '@/clip/shared/timeline';
 import { aerobics } from '@/clip/widgets/channels';
 import { gigInsert, rocketEars } from '@/clip/widgets/gig';
@@ -11,8 +11,6 @@ import {
 } from '@/clip/widgets/meadow-party';
 import { spoonBunny } from '@/clip/widgets/spoon-bunny';
 import { gougedThrough, wardInsert } from '@/clip/widgets/ward';
-
-import { sectionNamed } from './stand-in';
 
 /** A storyline's picture `along` the chorus, 0 to 1, so each return can be further on. */
 type Storyline = (along: number) => Drawing;

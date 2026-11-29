@@ -1,13 +1,6 @@
 import type { Ranged } from '@/kernel/shared/typings';
 
-import { beatSeconds, type Section, SECTIONS } from '@/clip/shared/score';
-
-/** The section called `name` on the song's map. */
-export function sectionNamed(name: string): Section {
-  const found = SECTIONS.find((section) => section.name === name);
-  if (!found) throw new Error(`No section is named «${name}»`);
-  return found;
-}
+import { beatSeconds, type Section } from '@/clip/shared/score';
 
 /**
  * The span from beat `from` to beat `to` of `section`, counted from its

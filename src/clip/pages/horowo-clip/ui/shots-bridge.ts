@@ -1,6 +1,6 @@
 import type { Ranged } from '@/kernel/shared/typings';
 
-import { beatSeconds } from '@/clip/shared/score';
+import { beatSeconds, sectionNamed } from '@/clip/shared/score';
 import { type Drawing, halfDream, type Shot } from '@/clip/shared/timeline';
 import { reverseAngle } from '@/clip/widgets/bedroom';
 import { channel } from '@/clip/widgets/channels';
@@ -8,8 +8,6 @@ import { rocketEars } from '@/clip/widgets/gig';
 import { meadowParty } from '@/clip/widgets/meadow-party';
 import { spoonBunny } from '@/clip/widgets/spoon-bunny';
 import { wardInsert, wardSinking } from '@/clip/widgets/ward';
-
-import { sectionNamed } from './stand-in';
 
 /**
  * What he half-dreams on the edge of sleep, in the order the bridge cuts to

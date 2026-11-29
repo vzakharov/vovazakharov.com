@@ -86,13 +86,12 @@ function biscuit(pen: Pen, still: HTMLImageElement, look: Look, seed: number): v
   ctx.restore();
 }
 
-/** Runs `draw` turned `angle` radians about the frame's middle, mirrored if asked. */
-function turned(pen: Pen, angle: number, mirrored: boolean, draw: () => void): void {
+/** Runs `draw` turned `angle` radians about the frame's middle. */
+function turned(pen: Pen, angle: number, draw: () => void): void {
   const { ctx } = pen;
   ctx.save();
   ctx.translate(STORY_FRAME.width / 2, STORY_FRAME.height / 2);
   ctx.rotate(angle);
-  if (mirrored) ctx.scale(-1, 1);
   ctx.translate(-STORY_FRAME.width / 2, -STORY_FRAME.height / 2);
   draw();
   ctx.restore();
@@ -118,7 +117,7 @@ const TREATMENTS = {
     biscuit(pen, still, { split: 14, tear: 90 }, reseed(31, step));
   },
   turning: (pen: Pen, still: HTMLImageElement, step: number) => {
-    turned(pen, (Math.PI / 2) * (step / (STEPS - 1)), false, () => {
+    turned(pen, (Math.PI / 2) * (step / (STEPS - 1)), () => {
       biscuit(pen, still, { split: 4, tear: 0 }, 0);
     });
   },
@@ -128,11 +127,6 @@ const TREATMENTS = {
   },
   bleeding: (pen: Pen, still: HTMLImageElement, step: number) => {
     biscuit(pen, still, { split: 24, tear: 120, cool: 0.5 }, reseed(53, step));
-  },
-  mirrored: (pen: Pen, still: HTMLImageElement, step: number) => {
-    turned(pen, -0.25 + 0.05 * step, true, () => {
-      biscuit(pen, still, { split: 6, tear: 30 }, reseed(59, step));
-    });
   },
 } as const;
 
@@ -146,7 +140,6 @@ const STORY_FLASHES: readonly Flash[] = [
   { from: 65.34, treatment: 'turning' },
   { from: 67.65, treatment: 'burning' },
   { from: 69.44, treatment: 'bleeding' },
-  { from: 71.51, treatment: 'mirrored' },
 ];
 
 const stepAt = (t: number, from: number): number =>
