@@ -5,7 +5,7 @@
  * each read what they need without the environment read coming along.
  */
 
-import type { WithLocale } from '@/kernel/shared/i18n';
+import type { LocalizedUrl } from '@/kernel/shared/i18n';
 import type {
   Billed,
   Named,
@@ -13,7 +13,6 @@ import type {
   Sized,
   WithLink,
   WithPath,
-  WithUrl,
 } from '@/kernel/shared/typings';
 
 import { PIXELS } from './og-canvas';
@@ -65,8 +64,7 @@ type SiteConfig = Billed &
   // `locale` is the language of every page that names none — `<html lang>`,
   // `og:locale`, an unlocalized collection's chrome and feed. A localized
   // page's own locale wins over it.
-  WithLocale &
-  WithUrl & {
+  LocalizedUrl & {
     /**
      * Leads the name a downloaded document is saved under, standing in for the
      * `url` it cannot spell — a filename is not a URL, so a resolvable host

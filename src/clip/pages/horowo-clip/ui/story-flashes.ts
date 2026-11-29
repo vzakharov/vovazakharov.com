@@ -1,3 +1,5 @@
+import type { Ramped } from '@/kernel/shared/typings';
+
 import { FILM_FPS } from '@/clip/shared/film';
 import { type Pen, reseed, rng } from '@/clip/shared/ink';
 
@@ -146,7 +148,7 @@ const TREATMENTS = {
 } as const;
 
 /** A flash of the ident: from a song time, what is done to the still. */
-type Flash = { from: number; treatment: keyof typeof TREATMENTS };
+type Flash = Ramped & { treatment: keyof typeof TREATMENTS };
 
 // The story's flashes, each over its whole frame for `STEPS`: on the kicks
 // between the chant's «Хорошо»s, so the chant is not cut into.

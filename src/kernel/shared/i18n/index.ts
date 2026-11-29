@@ -10,6 +10,7 @@ export {
   LOCALES,
   localeTailAddresses,
   type Localizable,
+  type LocalizedUrl,
   type WithLocale,
   type WithOptionalLocale,
 } from './locales';

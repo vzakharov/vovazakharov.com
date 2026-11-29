@@ -1,15 +1,13 @@
-import type { Ranged, WithText } from '@/kernel/shared/typings';
-
 import { STORY_SPAN } from '@/clip/shared/film';
 import type { Pen } from '@/clip/shared/ink';
 import { widthOf, writePlain } from '@/clip/shared/lettering';
-import { LYRIC_LINES, sectionNamed } from '@/clip/shared/score';
+import { LYRIC_LINES, sectionNamed, type Word } from '@/clip/shared/score';
 
 import { STORY_PALETTE } from './palette-story';
 import { STORY_FRAME } from './story-tv';
 
 /** One sung word as the captions set it, or a syllable of one, set flush against the next. */
-type Caption = Ranged & WithText & { runsOn?: true };
+type Caption = Word & { runsOn?: true };
 
 // Where the words sit under the set, in the story's frame: the first row's
 // top, how wide a row may run, and the lettering's size.

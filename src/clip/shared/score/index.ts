@@ -14,3 +14,4 @@ export {
 } from './sections';
 export { FILM_END, filmTime, PREROLL, SONG_SECONDS } from './song';
 export { through, within } from './span';
+export type { Word } from './words';

@@ -6,7 +6,7 @@
  * someone reading along sings.
  */
 
-import type { WithLocale } from '@/kernel/shared/i18n';
+import type { LocalizedUrl, WithLocale } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 import type { Script } from '@/kernel/shared/lib/script-preference';
 import type { Titled, WithLanguage, WithUrl } from '@/kernel/shared/typings';
@@ -32,9 +32,8 @@ type TagRelease = WithSpelledTitle & {
 
 /** A song's catalogue facts as one locale's page resolves them, not yet spelled. */
 export type TagSource = SongBilling &
-  /** The canonical song page. */
-  WithUrl &
-  WithLocale & {
+  /** The canonical song page, and the locale it is in. */
+  LocalizedUrl & {
     release?: TagRelease;
     date: Date;
     /** The language sung first, as the frontmatter names it. */

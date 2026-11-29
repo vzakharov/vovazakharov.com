@@ -5,6 +5,7 @@ import {
   type WithLocale,
 } from '@/kernel/shared/i18n';
 import type { Script } from '@/kernel/shared/lib/script-preference';
+import type { Named } from '@/kernel/shared/typings';
 
 import { songFileName, songFileNames } from './file-name.ts';
 import { songUrl } from './song-files.ts';
@@ -23,10 +24,7 @@ function ownLocale({ frontmatter }: SongDocument): Locale {
 }
 
 /** A name a page saves the song's file under, and the page and spelling that bill it so. */
-export type SavedName = WithLocale & {
-  name: string;
-  script: Script;
-};
+type SavedName = WithLocale & Named & { script: Script };
 
 /**
  * Every name a page saves the song's file under, each once, its own name in
