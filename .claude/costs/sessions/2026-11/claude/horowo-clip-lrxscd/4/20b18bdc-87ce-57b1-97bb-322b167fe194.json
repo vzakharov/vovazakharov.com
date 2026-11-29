@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 174,
+    "inputTokens": 180,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 235339,
-    "cacheReadTokens": 19166886,
-    "outputTokens": 60661,
-    "thinkingTokens": 24239,
-    "responses": 88,
-    "costUsd": 6.930005199999998
+    "cacheWrite1hTokens": 238341,
+    "cacheReadTokens": 19749065,
+    "outputTokens": 61203,
+    "thinkingTokens": 24354,
+    "responses": 90,
+    "costUsd": 7.081320999999998
   },
   "estimate": {
     "at": "2026-11-29T04:28:15.567Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01DaohkEM1aKnZYzmYKYoyJu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-11-29T04:15:02.966Z",
-  "lastResponseAt": "2026-11-29T04:31:19.401Z",
+  "lastResponseAt": "2026-11-29T04:31:45.623Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 174,
+    "inputTokens": 180,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 235339,
-    "cacheReadTokens": 19166886,
-    "outputTokens": 60661,
-    "thinkingTokens": 24239,
-    "responses": 88,
-    "costUsd": 6.930005199999998
+    "cacheWrite1hTokens": 238341,
+    "cacheReadTokens": 19749065,
+    "outputTokens": 61203,
+    "thinkingTokens": 24354,
+    "responses": 90,
+    "costUsd": 7.081320999999998
   },
   "subagents": {
     "inputTokens": 0,
@@ -85,23 +85,23 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 174,
+      "inputTokens": 180,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 235339,
-      "cacheReadTokens": 19166886,
-      "outputTokens": 60661,
-      "thinkingTokens": 24239,
-      "responses": 88,
-      "costUsd": 6.930005199999998
+      "cacheWrite1hTokens": 238341,
+      "cacheReadTokens": 19749065,
+      "outputTokens": 61203,
+      "thinkingTokens": 24354,
+      "responses": 90,
+      "costUsd": 7.081320999999998
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 88,
-    "matched": 88,
-    "matchedTableUsd": 6.930005199999998,
-    "matchedEventUsd": 6.930005199999999,
+    "events": 90,
+    "matched": 90,
+    "matchedTableUsd": 7.081320999999998,
+    "matchedEventUsd": 7.081320999999999,
     "unseen": {}
   },
   "operatorWords": {
