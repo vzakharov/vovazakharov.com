@@ -324,6 +324,22 @@ His answer to the lead's snow-globe pick, verbatim, over a frame of the meadow �
 
 The lead's reading: the cover is the meadow, recomposed square: the bunnies and the sun above the letter blocks rather than beside them, the clutter thinned, and a seventh block «!» ending ХОРОШО on the cover alone; the clip's blocks stay as they are.
 
+Then, over two stills of the story — the first two suns, «не» and «сдохнуть» lit under the set — verbatim:
+
+> 1- "сдохнуть" заменить на "лопнуть", и по слогам "лоп-нуть" подстветку добавлять
+> 2- ", сука," заменить на "всё же". на "экране", соответственно, заменить моменты где видно "сука" на какие-то другие нарезки
+> 3- после припева слова не подписывать
+>
+> видео не кодируй пока не просмотрю
+
+And over the cover's draft — the sun top left, three bunnies standing over the ХОРОШО! blocks in a straight row — verbatim:
+
+> 1- мне нравилась раскладка кубиков полугругом
+> 2- зайчиков чуть правее, чтобы солнце на них "смотрело"
+> 3- маленькими буквами где есть свободное место попробовать подписать "грёбаный бал"
+
+The lead's readings: the story's captions say «лопнуть», lit «лоп», then «нуть», and «Как всё же хорошо»; the song itself is not touched. Every ward-wall slot of the story that shows «СУКА» cuts to another of the chorus's storylines instead. Nothing is captioned past the chorus, the chant included. The story's video waits for his look: stills go to him, nothing is encoded. On the cover the blocks arc as the clip's meadow lays them, the bunnies move right into the sun's gaze, and «грёбаный бал» goes small into free space.
+
 The lead's readings on the third verdict: the film is accepted as it stands. Items 1 and 2 are questions — proposals go out and wait for his pick. Items 3 and 4 are work to do now. The story cut is the 16:9 picture as a TV set in a 9:16 frame, the sung words under it — the words he had removed from the film come back for the story alone, because a story plays muted first. The cover is one of his four scenes, recomposed for a square rather than cropped from the frame: a draft of each goes to him to pick from.
 
 ## Typed into a child's session
