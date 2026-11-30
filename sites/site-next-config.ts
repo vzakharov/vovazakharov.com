@@ -1,6 +1,5 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
-import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
 import type { SiteId } from '@/kernel/shared/config';
@@ -17,14 +16,6 @@ export function siteNextConfig(site: SiteId, siteDir: string): NextConfig {
     '../../src/kernel/shared/i18n/request.ts',
   );
 
-  // The commit this build is of, which a page names so a report says which
-  // build it came from. Read once per build; a build outside a git checkout
-  // fails here rather than naming a wrong commit.
-  const commit = execFileSync('git', ['rev-parse', '--short=8', 'HEAD'], {
-    cwd: siteDir,
-    encoding: 'utf8',
-  }).trim();
-
   return withNextIntl({
     output: 'export',
     basePath: '',
@@ -35,7 +26,6 @@ export function siteNextConfig(site: SiteId, siteDir: string): NextConfig {
     // `src/kernel/shared/config` refuses to load without it.
     env: {
       NEXT_PUBLIC_SITE: site,
-      NEXT_PUBLIC_COMMIT: commit,
     },
     // A site whose route groups each carry their own root layout has no layout
     // above them all for `not-found.tsx` to render in; `global-not-found.tsx`

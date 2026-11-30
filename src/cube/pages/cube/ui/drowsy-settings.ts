@@ -76,7 +76,7 @@ export function drowsiness(): Drowsiness {
 const CONSOLE_NAME = 'cube';
 
 /** Puts `knobs` on the page as `cube` until disposed. */
-export function installConsole(knobs: DrowsyConsole): CanDispose {
+export function installConsole(knobs: object): CanDispose {
   Reflect.set(globalThis, CONSOLE_NAME, knobs);
   return {
     dispose: () => {

@@ -82,7 +82,11 @@ const cleared = (view: GPUTextureView): GPURenderPassColorAttachment => ({
 
 export function createDrowsyEye(device: GPUDevice): DrowsyEye {
   const { settings, console: knobs } = drowsiness();
-  const installed = installConsole(knobs);
+  const installed = installConsole({
+    ...knobs,
+    /** The commit the page was built from, telling a tab open since an older deploy apart. */
+    build: () => process.env.NEXT_PUBLIC_COMMIT ?? 'dev',
+  });
   const shader = device.createShaderModule({
     code: assemble([DROWSY_RESOLVE, COVER]),
   });
