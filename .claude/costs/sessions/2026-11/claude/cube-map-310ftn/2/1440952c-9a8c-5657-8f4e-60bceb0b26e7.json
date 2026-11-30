@@ -1,0 +1,115 @@
+{
+  "total": {
+    "inputTokens": 14,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 62442,
+    "cacheReadTokens": 586889,
+    "outputTokens": 2611,
+    "thinkingTokens": 544,
+    "responses": 6,
+    "costUsd": 0.6691898000000002
+  },
+  "estimate": {
+    "at": "2026-11-30T02:09:15.792Z",
+    "subjectLine": "feat: finish the cube's map after the memory-cap and portal answers",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "whatever the two pending answers add to the map store or portal density is small game-feel code, plus the polish passes and PR refresh"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "the map has to be walked in a real browser across floors, portals, held doors and reloads, which headless capture cannot do"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-11-30T02:09:10.421Z",
+    "contextTokens": 113127,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 55713,
+      "cacheReadTokens": 364747,
+      "outputTokens": 1263,
+      "thinkingTokens": 54,
+      "responses": 4,
+      "costUsd": 0.5439534000000001
+    }
+  },
+  "sessionId": "1440952c-9a8c-5657-8f4e-60bceb0b26e7",
+  "branch": "claude/cube-map-310ftn",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take claude/cube-map-310ftn — карта сделана и на превью, ждём ответа про потолок памяти и плотность порталов",
+  "prs": [
+    297
+  ],
+  "url": "https://claude.ai/code/session_01DaohkEGxjtZqhyv3SfubC5",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-11-30T02:08:49.619Z",
+  "lastResponseAt": "2026-11-30T02:09:22.554Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 14,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 62442,
+    "cacheReadTokens": 586889,
+    "outputTokens": 2611,
+    "thinkingTokens": 544,
+    "responses": 6,
+    "costUsd": 0.6691898000000002
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 14,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 62442,
+      "cacheReadTokens": 586889,
+      "outputTokens": 2611,
+      "thinkingTokens": 544,
+      "responses": 6,
+      "costUsd": 0.6691898000000002
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 6,
+    "matched": 6,
+    "matchedTableUsd": 0.6691898000000002,
+    "matchedEventUsd": 0.6691898,
+    "unseen": {}
+  },
+  "operatorWords": {
+    "chat": 32,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 248,
+    ".ts": 884,
+    ".scss": 118,
+    ".tsx": 210,
+    ".json": 10
+  }
+}
