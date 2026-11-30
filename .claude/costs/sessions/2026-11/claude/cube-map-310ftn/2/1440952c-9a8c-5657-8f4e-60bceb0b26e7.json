@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1652,
+    "inputTokens": 1666,
     "cacheWrite5mTokens": 2264,
-    "cacheWrite1hTokens": 186641,
-    "cacheReadTokens": 13008841,
-    "outputTokens": 47499,
-    "thinkingTokens": 24117,
-    "responses": 72,
-    "costUsd": 5.0695962
+    "cacheWrite1hTokens": 194167,
+    "cacheReadTokens": 14983175,
+    "outputTokens": 50989,
+    "thinkingTokens": 25239,
+    "responses": 80,
+    "costUsd": 5.594527
   },
   "estimate": {
     "at": "2026-11-30T02:31:55.122Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01DaohkEGxjtZqhyv3SfubC5",
   "operator": "vzakharov",
   "firstResponseAt": "2026-11-30T02:08:49.619Z",
-  "lastResponseAt": "2026-11-30T02:40:10.766Z",
+  "lastResponseAt": "2026-11-30T02:41:29.672Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 134,
+    "inputTokens": 148,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 186641,
-    "cacheReadTokens": 12502996,
-    "outputTokens": 47386,
-    "thinkingTokens": 24117,
-    "responses": 69,
-    "costUsd": 4.9419832
+    "cacheWrite1hTokens": 194167,
+    "cacheReadTokens": 14477330,
+    "outputTokens": 50876,
+    "thinkingTokens": 25239,
+    "responses": 77,
+    "costUsd": 5.466914
   },
   "subagents": {
     "inputTokens": 0,
@@ -85,23 +85,23 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 1652,
+      "inputTokens": 1666,
       "cacheWrite5mTokens": 2264,
-      "cacheWrite1hTokens": 186641,
-      "cacheReadTokens": 13008841,
-      "outputTokens": 47499,
-      "thinkingTokens": 24117,
-      "responses": 72,
-      "costUsd": 5.0695962
+      "cacheWrite1hTokens": 194167,
+      "cacheReadTokens": 14983175,
+      "outputTokens": 50989,
+      "thinkingTokens": 25239,
+      "responses": 80,
+      "costUsd": 5.594527
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 72,
-    "matched": 69,
-    "matchedTableUsd": 4.9419832,
-    "matchedEventUsd": 4.941983199999999,
+    "events": 80,
+    "matched": 77,
+    "matchedTableUsd": 5.466914,
+    "matchedEventUsd": 5.466914,
     "unseen": {
       "prompt_suggestion": {
         "inputTokens": 1518,
@@ -116,7 +116,7 @@
     }
   },
   "operatorWords": {
-    "chat": 183,
+    "chat": 198,
     "review": 0,
     "threads": 0
   },
@@ -126,7 +126,7 @@
     ".md": 248,
     ".ts": 1020,
     ".scss": 118,
-    ".tsx": 210,
+    ".tsx": 233,
     ".json": 10
   }
 }
