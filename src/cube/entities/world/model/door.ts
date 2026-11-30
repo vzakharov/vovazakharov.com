@@ -94,8 +94,14 @@ export function doorLook(wall: DoorWall): {
 /** `DOOR.frame` in room sides. */
 const JAMB_WIDE = DOOR.frame * METRE;
 
-/** The leaf's width, in room sides: the cut less its frame on both jambs. */
-const LEAF_WIDE = DOORWAY_CUT.to - DOORWAY_CUT.from - 2 * JAMB_WIDE;
+/** The doorway between its jambs, along its wall from the north or west end, in room sides. */
+export const DOORWAY_CLEAR = {
+  from: DOORWAY_CUT.from + JAMB_WIDE,
+  to: DOORWAY_CUT.to - JAMB_WIDE,
+};
+
+/** The leaf's width, in room sides: the doorway between its jambs. */
+const LEAF_WIDE = DOORWAY_CLEAR.to - DOORWAY_CLEAR.from;
 
 /**
  * Where the leaf of `ajar` stands, in its wall's frame: its hinge `along`
@@ -118,8 +124,8 @@ function swing(ajar: Ajar): {
   run: readonly [number, number];
 } {
   const atFrom = doorLook(ajar).hinge === 'from';
-  const { from, to } = DOORWAY_CUT;
-  const hinge = atFrom ? from + JAMB_WIDE : to - JAMB_WIDE;
+  const { from, to } = DOORWAY_CLEAR;
+  const hinge = atFrom ? from : to;
   return {
     hinge,
     run: [

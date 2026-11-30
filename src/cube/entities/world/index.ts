@@ -9,6 +9,7 @@ export {
   type Ajar,
   doorFrame,
   doorLeaf,
+  DOORWAY_CLEAR,
   DOORWAY_DEEP,
   type Facing,
   leafLine,

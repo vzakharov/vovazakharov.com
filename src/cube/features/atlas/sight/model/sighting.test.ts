@@ -95,7 +95,14 @@ describe('what one look takes in of a floor', () => {
 
   it('sees through a door held open, inside its doorway alone', () => {
     const walls = plan([], ['0/0/e']);
-    const door = { n: 3, x: 0n, y: 0n, isEast: true };
+    const door = {
+      n: 3,
+      x: 0n,
+      y: 0n,
+      isEast: true,
+      toward: 1 as const,
+      angle: Math.PI / 2,
+    };
     const middle = eye(0n, 0n, EAST, DOORWAY_CUT.middle);
     const through = names(sighted(walls, middle, RAY, door));
     assert.deepEqual(through.rooms, ['0/0', '1/0']);
