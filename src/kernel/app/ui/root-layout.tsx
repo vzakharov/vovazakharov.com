@@ -12,6 +12,8 @@ import {
   type FeedLink,
 } from '@/kernel/shared/seo/index.server-only';
 
+import { BuildStamp } from './build-stamp';
+
 /**
  * What every route without metadata of its own — `/` — publishes, advertising
  * `feeds`. Reaches Next only through `app/layout.tsx`'s re-export, as each
@@ -62,7 +64,10 @@ export function RootLayout({
           data-exclude-hash="true"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <BuildStamp />
+      </body>
     </html>
   );
 }
