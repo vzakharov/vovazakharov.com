@@ -1,35 +1,29 @@
 {
   "total": {
-    "inputTokens": 1661,
-    "cacheWrite5mTokens": 2264,
-    "cacheWrite1hTokens": 192869,
-    "cacheReadTokens": 14236394,
-    "outputTokens": 50422,
-    "thinkingTokens": 25239,
-    "responses": 77,
-    "costUsd": 5.4234268000000005
+    "inputTokens": 8683,
+    "cacheWrite5mTokens": 5999,
+    "cacheWrite1hTokens": 238126,
+    "cacheReadTokens": 28812774,
+    "outputTokens": 80148,
+    "thinkingTokens": 30680,
+    "responses": 131,
+    "costUsd": 9.351953800000002
   },
   "estimate": {
-    "at": "2026-11-30T02:31:55.122Z",
-    "subjectLine": "feat: cube map follow-ups and a console line naming each page's build",
+    "at": "2026-11-30T05:02:31.553Z",
+    "subjectLine": "fix: the cube map's held-door sight, and cube.build() naming the build",
     "parts": [
       {
-        "hours": 1.0,
+        "hours": 1.5,
         "grade": "senior",
         "role": "gameplay-programmer",
-        "comment": "the map's follow-ups, the polish passes and the PR refresh are small game-feel code on a branch already built"
-      },
-      {
-        "hours": 1.0,
-        "grade": "middle",
-        "role": "qa",
-        "comment": "the map has to be walked in a real browser across floors, portals, held doors and reloads, which headless capture cannot do"
+        "comment": "telling a stale tab from a real bug, then modelling a doorway's frame depth and open leaf for line-of-sight rays, takes someone who knows the movement and door code"
       },
       {
         "hours": 0.5,
         "grade": "middle",
         "role": "developer",
-        "comment": "a build-time constant routed to every site and logged once on load is routine plumbing"
+        "comment": "exposing a build-time commit on the page's console object is routine plumbing"
       }
     ],
     "comment": null
@@ -60,18 +54,18 @@
   "url": "https://claude.ai/code/session_01DaohkEGxjtZqhyv3SfubC5",
   "operator": "vzakharov",
   "firstResponseAt": "2026-11-30T02:08:49.619Z",
-  "lastResponseAt": "2026-11-30T02:41:06.335Z",
+  "lastResponseAt": "2026-11-30T05:02:38.674Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 143,
+    "inputTokens": 227,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 192869,
-    "cacheReadTokens": 13730549,
-    "outputTokens": 50309,
-    "thinkingTokens": 25239,
-    "responses": 74,
-    "costUsd": 5.2958138
+    "cacheWrite1hTokens": 238126,
+    "cacheReadTokens": 25582971,
+    "outputTokens": 73521,
+    "thinkingTokens": 30680,
+    "responses": 118,
+    "costUsd": 8.492930200000002
   },
   "subagents": {
     "inputTokens": 0,
@@ -85,38 +79,48 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 1661,
-      "cacheWrite5mTokens": 2264,
-      "cacheWrite1hTokens": 192869,
-      "cacheReadTokens": 14236394,
-      "outputTokens": 50422,
-      "thinkingTokens": 25239,
-      "responses": 77,
-      "costUsd": 5.4234268000000005
+      "inputTokens": 8683,
+      "cacheWrite5mTokens": 5999,
+      "cacheWrite1hTokens": 238126,
+      "cacheReadTokens": 28812774,
+      "outputTokens": 80148,
+      "thinkingTokens": 30680,
+      "responses": 131,
+      "costUsd": 9.351953800000002
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 76,
-    "matched": 73,
-    "matchedTableUsd": 5.2332498,
-    "matchedEventUsd": 5.2332498,
+    "events": 131,
+    "matched": 118,
+    "matchedTableUsd": 8.492930200000002,
+    "matchedEventUsd": 8.492930200000002,
     "unseen": {
       "prompt_suggestion": {
-        "inputTokens": 1518,
-        "cacheWrite5mTokens": 2264,
+        "inputTokens": 6072,
+        "cacheWrite5mTokens": 5568,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 505845,
-        "outputTokens": 113,
+        "cacheReadTokens": 2939674,
+        "outputTokens": 253,
         "thinkingTokens": 0,
-        "responses": 3,
-        "costUsd": 0.127613
+        "responses": 12,
+        "costUsd": 0.6618268000000002
+      },
+      "compact": {
+        "inputTokens": 2384,
+        "cacheWrite5mTokens": 431,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 290129,
+        "outputTokens": 6374,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.1971968
       }
     }
   },
   "operatorWords": {
-    "chat": 198,
+    "chat": 250,
     "review": 0,
     "threads": 0
   },
@@ -124,7 +128,7 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 248,
-    ".ts": 1020,
+    ".ts": 1030,
     ".scss": 118,
     ".tsx": 210,
     ".json": 10
