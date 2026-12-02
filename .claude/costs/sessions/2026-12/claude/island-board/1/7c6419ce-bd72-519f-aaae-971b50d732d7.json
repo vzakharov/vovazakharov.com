@@ -1,0 +1,86 @@
+{
+  "total": {
+    "inputTokens": 31,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 90214,
+    "cacheReadTokens": 1818453,
+    "outputTokens": 4944,
+    "thinkingTokens": 472,
+    "responses": 14,
+    "costUsd": 0.5922032999999999
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-02T20:03:48.480Z",
+    "contextTokens": 154275,
+    "spend": {
+      "inputTokens": 29,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 89839,
+      "cacheReadTokens": 1664555,
+      "outputTokens": 4681,
+      "thinkingTokens": 472,
+      "responses": 13,
+      "costUsd": 0.5726794999999999
+    }
+  },
+  "sessionId": "7c6419ce-bd72-519f-aaae-971b50d732d7",
+  "branch": "claude/island-board",
+  "cwd": "/home/user/vovazakharov.com/src/island-board/app/config",
+  "openingPrompt": "You are a member of a team; this message is your whole brief, written by the lead session (`session_01WLCYzx9AHgVwSKJhKGdUch`). Write English in your session an…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzzFLf4BcBczVqozUz7",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-02T20:03:02.853Z",
+  "lastResponseAt": "2026-12-02T20:03:48.480Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 31,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 90214,
+    "cacheReadTokens": 1818453,
+    "outputTokens": 4944,
+    "thinkingTokens": 472,
+    "responses": 14,
+    "costUsd": 0.5922032999999999
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-sonnet-5-5/standard": {
+      "inputTokens": 31,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 90214,
+      "cacheReadTokens": 1818453,
+      "outputTokens": 4944,
+      "thinkingTokens": 472,
+      "responses": 14,
+      "costUsd": 0.5922032999999999
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 294,
+    ".ts": 369
+  }
+}
