@@ -57,7 +57,44 @@ Asked once, in the first reply; each default is what the run acts on.
 5. The cube's beach as an actual place on the planet. Default: later — this run
    makes it the same code, not the same place.
 
-Answers: none yet.
+Answers, verbatim, each under the line of the lead's first reply it quotes:
+
+> > Скорость. Оптимизации three.js рассчитаны на сцены из тысяч объектов.
+>
+> а когда будут тысячи деревьев?
+>
+> > Готовые вещи three.js (материалы, тени, пост-обработка) остров не использует
+>
+> ну а если они появятся? уж материалы и тени точно появятся
+>
+> > Можно ли на острове рендерить ниже полного размера и досчитывать по соседним
+> > кадрам, как «сонный глаз»?
+>
+> можно на пробу, да, но без "сонного". вроде в "сонном" мы специально какую-то
+> фишку (которую использовали в horizon zero dawn) отключали, т.к. там
+> "сонность" ложилась в тему.
+>
+> > Остров уходит с three.js, в конце three.js удаляется, и вместе с ним
+> > пропадает запасной WebGL2.
+>
+> запасной webgl2 меня не беспокоит, а вот необходимость (не) изобретать
+> велосипед -- ¯\\\_(ツ)\_/¯ . Но не хочу чтобы ты прочитал мои слова как "Нет,
+> ни за что, оставляем three.js"
+>
+> по остальным вопросам не возражаю
+
+What the lead takes from it:
+
+- Questions 2, 4 and 5 stand at their defaults.
+- Question 3: the temporal rung is a trial, and it is the resolve with its
+  drowsiness at 0 — history held to the fresh neighbourhood, as a temporal
+  antialiaser holds it (`drowsy-resolve.wgsl` already takes that as a parameter)
+  — never the trailing the cube's eye has.
+- Question 1 is not a yes yet. Shadows and materials are coming, and the
+  operator does not want wheels reinvented. three.js is removed only when `real`
+  has both at least as good as three.js would have given; until then it stays
+  beside the new renderer, and the layer seam leaves room for a sun-depth pass
+  from the start.
 
 ## What was found
 
