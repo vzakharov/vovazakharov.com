@@ -1,7 +1,8 @@
 /// <reference types="@webgpu/types" />
 
+import type { Vec3 } from '@/gpu/shared/view';
+
 import { shortTurn } from '@/cube/shared/lib/turn';
-import type { Vec3 } from '@/cube/shared/lib/vec';
 
 import type { OutdoorFrame } from '../../../stage';
 import { RINGS, SEAS, SPOKES } from '../../../surface';

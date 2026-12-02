@@ -1,9 +1,10 @@
+import type { Vec3 } from '@/gpu/shared/view';
+
 import {
   CEILING_HEIGHT,
   SLAB_THICK,
   WALL_HALF,
 } from '@/cube/shared/lib/room-shape';
-import type { Vec3 } from '@/cube/shared/lib/vec';
 
 import { doorLeaf } from './door';
 import { doorwayWall, EXIT, type Sides } from './doorway';

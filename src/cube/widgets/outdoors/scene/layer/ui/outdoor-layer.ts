@@ -2,7 +2,7 @@
 
 import type { CanDispose, Labeled } from '@/kernel/shared/typings';
 
-import type { Wgsl } from '@/cube/shared/shader';
+import type { Wgsl } from '@/gpu/shared/shader';
 
 import type { OutdoorFrame } from '../../../stage';
 
