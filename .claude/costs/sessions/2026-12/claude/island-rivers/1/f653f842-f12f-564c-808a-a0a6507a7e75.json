@@ -1,0 +1,89 @@
+{
+  "total": {
+    "inputTokens": 31,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 132928,
+    "cacheReadTokens": 2526671,
+    "outputTokens": 24488,
+    "thinkingTokens": 9231,
+    "responses": 17,
+    "costUsd": 3.6119501999999994
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-02T23:40:49.850Z",
+    "contextTokens": 116224,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 47071,
+      "cacheReadTokens": 65340,
+      "outputTokens": 593,
+      "thinkingTokens": 68,
+      "responses": 1,
+      "costUsd": 0.78994
+    }
+  },
+  "sessionId": "f653f842-f12f-564c-808a-a0a6507a7e75",
+  "branch": "claude/island-rivers",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a member of a team; this message is your whole brief, written by the lead session (`session_01WLCYzx9AHgVwSKJhKGdUch`). Write English. You have been rou…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCZ111UWP7u4hHozNxAKA",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-02T23:40:41.949Z",
+  "lastResponseAt": "2026-12-02T23:45:41.062Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 31,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 132928,
+    "cacheReadTokens": 2526671,
+    "outputTokens": 24488,
+    "thinkingTokens": 9231,
+    "responses": 17,
+    "costUsd": 3.6119501999999994
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-fable-5-2/standard": {
+      "inputTokens": 31,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 132928,
+      "cacheReadTokens": 2526671,
+      "outputTokens": 24488,
+      "thinkingTokens": 9231,
+      "responses": 17,
+      "costUsd": 3.6119501999999994
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 9,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 1489,
+    ".json": 1,
+    ".yaml": -266,
+    ".ts": 2225,
+    ".wgsl": 911
+  }
+}

@@ -13,6 +13,20 @@ export {
   valueNoise3,
 } from './height';
 export {
+  buildDrainage,
+  cellAt,
+  cellCentre,
+  cellCount,
+  type Drainage,
+  lakeCells,
+  type Rain,
+  type Reach,
+  reaches,
+  RIVER_CUT,
+  type RiverCut,
+  SEA,
+} from './rivers';
+export {
   cubeDetailCut,
   type Filled,
   frustumOf,
