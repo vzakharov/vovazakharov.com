@@ -1,10 +1,13 @@
 /// <reference types="@webgpu/types" />
 
+<<<<<<< HEAD:src/cube/widgets/outdoors/scene/ui/sea-layer.ts
 import type { OutdoorFrame } from '@/nature/shared/outdoors';
 import { createWaveField, RINGS, SEAS, SPOKES } from '@/nature/shared/sea';
+=======
+import type { Vec3 } from '@/gpu/shared/view';
+>>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e:src/cube/widgets/outdoors/scene/layer/ui/sea-layer.ts
 
 import { shortTurn } from '@/cube/shared/lib/turn';
-import type { Vec3 } from '@/cube/shared/lib/vec';
 
 import { OUTDOOR_SHADERS } from '../lib/outdoor-shaders';
 import type { LayerMaker } from './outdoor-layer';

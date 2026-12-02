@@ -23,13 +23,6 @@ struct Uniforms {
 
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
 
-/// One triangle that covers the screen.
-@vertex
-fn lensVertex(@builtin(vertex_index) index: u32) -> @builtin(position) vec4f {
-  let corner = vec2f(f32((index << 1u) & 2u), f32(index & 2u));
-  return vec4f(corner * 2.0 - 1.0, 0.0, 1.0);
-}
-
 /// \`colour\` at \`uv\`, darkened towards the corners as far as the drowsy eye
 /// says: what hides the blur a turn brings in at the frame's edge.
 fn vignetted(colour: vec3f, uv: vec2f) -> vec3f {

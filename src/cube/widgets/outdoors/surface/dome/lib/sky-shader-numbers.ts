@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { FAR_METRES } from '@/nature/shared/outdoors';
+=======
+import { f32, wgsl } from '@/gpu/shared/shader';
+>>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e
 
 import { f32, wgsl } from '@/cube/shared/shader';
 

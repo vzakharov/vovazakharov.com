@@ -1,6 +1,13 @@
+<<<<<<< HEAD:src/nature/shared/air/sky-fit.ts
 import type { Rgb } from '../lib/rgb';
 import type { Vec3 } from '../lib/vec3';
 import { type SkyParts, skyParts } from './sky-light';
+=======
+import type { Vec3 } from '@/gpu/shared/view';
+
+import { type SkyParts, skyParts } from '@/cube/shared/cube-boundary';
+import type { Rgb } from '@/cube/shared/lib/colour';
+>>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e:src/cube/widgets/outdoors/stage/lib/sky-fit.ts
 
 /**
  * The clear sky as a closed form the shader evaluates. The sun does not move

@@ -1,5 +1,11 @@
+<<<<<<< HEAD:src/nature/shared/air/sky-light.ts
 import type { Rgb } from '../lib/rgb';
 import { dot3, type Vec3 } from '../lib/vec3';
+=======
+import { dot3, type Vec3 } from '@/gpu/shared/view';
+
+import type { Rgb } from '../lib/colour';
+>>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e:src/cube/shared/cube-boundary/sky-light.ts
 import {
   ATMOSPHERE,
   groundGlow,

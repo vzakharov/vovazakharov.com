@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+<<<<<<< HEAD
 import { SUN, SUN_DIR } from '@/nature/shared/air/sun';
 
 import type { Vec3 } from '../lib/vec';
+=======
+import type { Vec3 } from '@/gpu/shared/view';
+
+>>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e
 import { CUBE_METRES, DOORWAY, ROOM_DOORWAY } from './frame';
 import { toShell } from './turn';
 

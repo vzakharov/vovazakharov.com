@@ -1,0 +1,142 @@
+{
+  "total": {
+    "inputTokens": 126,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 310362,
+    "cacheReadTokens": 10261610,
+    "outputTokens": 49752,
+    "thinkingTokens": 15001,
+    "responses": 63,
+    "costUsd": 2.7653809999999988
+  },
+  "estimate": {
+    "at": "2026-12-02T22:55:39.335Z",
+    "subjectLine": "content: island board rebuilt, condensed, new frames",
+    "parts": [
+      {
+        "hours": 2.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "board build, zone condensing and republish are routine tooling work"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "editor",
+        "comment": "captions for condensed and new frames need judgement"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-02T20:03:48.480Z",
+    "contextTokens": 154275,
+    "spend": {
+      "inputTokens": 29,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 89839,
+      "cacheReadTokens": 1664555,
+      "outputTokens": 4681,
+      "thinkingTokens": 472,
+      "responses": 13,
+      "costUsd": 0.5726794999999999
+    }
+  },
+  "sessionId": "7c6419ce-bd72-519f-aaae-971b50d732d7",
+  "branch": "claude/island-board",
+  "cwd": "/home/user/vovazakharov.com/src/island-board/app/config/island",
+  "openingPrompt": "You are a member of a team; this message is your whole brief, written by the lead session (`session_01WLCYzx9AHgVwSKJhKGdUch`). Write English in your session an…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzzFLf4BcBczVqozUz7",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-02T20:03:02.853Z",
+  "lastResponseAt": "2026-12-02T23:20:32.705Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": 2.8045825999999985,
+  "ownTurns": {
+    "inputTokens": 126,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 310362,
+    "cacheReadTokens": 10261610,
+    "outputTokens": 49752,
+    "thinkingTokens": 15001,
+    "responses": 63,
+    "costUsd": 2.7653809999999988
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-sonnet-5-5/standard": {
+      "inputTokens": 126,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 310362,
+      "cacheReadTokens": 10261610,
+      "outputTokens": 49752,
+      "thinkingTokens": 15001,
+      "responses": 63,
+      "costUsd": 2.7653809999999988
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-02T20:11:37.165Z",
+      "trigger": "auto",
+      "compactedFrom": 248541,
+      "summaryChars": 15136,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-02T20:12:39.313Z",
+        "contextTokens": 181752,
+        "spend": {
+          "inputTokens": 22,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 114501,
+          "cacheReadTokens": 1518528,
+          "outputTokens": 6356,
+          "thinkingTokens": 992,
+          "responses": 11,
+          "costUsd": 0.6734608
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 645,
+        "estimatedUsd": 0.0029025
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 47,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".ts": 2345,
+    ".md": 1719,
+    ".py": 406,
+    ".sh": 46,
+    ".json": 1,
+    ".prettierignore": 3,
+    ".yaml": -266,
+    ".wgsl": 911
+  }
+}

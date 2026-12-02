@@ -1,4 +1,9 @@
 import { f32, vecf, wgsl } from '@/gpu/shared/shader';
+<<<<<<< HEAD:src/nature/shared/sky/clouds-numbers.ts
+=======
+
+import { ATMOSPHERE } from '@/cube/shared/cube-boundary';
+>>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e:src/cube/widgets/outdoors/stage/lib/clouds-numbers.ts
 
 import { ATMOSPHERE } from '../air/atmosphere';
 import { CLOUD_TILE, CLOUDS } from './cloud-field';

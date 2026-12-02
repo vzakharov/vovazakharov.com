@@ -1,7 +1,20 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+<<<<<<< HEAD:src/nature/shared/sky/sky.test.ts
 import { assemble } from '@/gpu/shared/shader';
+=======
+import type { Vec3 } from '@/gpu/shared/view';
+
+import {
+  clearSky,
+  hemisphereFill,
+  skyOf,
+  skyParts,
+  SUN_DIR,
+} from '@/cube/shared/cube-boundary';
+import type { Rgb } from '@/cube/shared/lib/colour';
+>>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e:src/cube/widgets/outdoors/stage/lib/sky.test.ts
 
 import { fitSky, fittedParts } from '../air/sky-fit';
 import { fitGlance, glanceAt } from '../air/sky-glance';

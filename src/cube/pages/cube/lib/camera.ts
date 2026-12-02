@@ -1,18 +1,22 @@
+<<<<<<< HEAD
 import type { Seen } from '@/nature/shared/lib/seen';
 
 import { CUBE_METRES, yawToRoom } from '@/cube/shared/cube-boundary';
 import { toCube, toWorld } from '@/cube/entities/island';
+=======
+>>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e
 import {
-  cross,
-  dot,
-  type Gazing,
-  type Outside,
-  unit as normalized,
+  lookAlong,
+  multiply,
+  perspective,
+  type Seen,
   type Vec3,
-} from '@/cube/entities/world';
-import { FAR_METRES } from '@/cube/widgets/outdoors';
+} from '@/gpu/shared/view';
 
-import { multiply } from './matrix';
+import { CUBE_METRES, yawToRoom } from '@/cube/shared/cube-boundary';
+import { toCube, toWorld } from '@/cube/entities/island';
+import type { Gazing, Outside } from '@/cube/entities/world';
+import { FAR_METRES } from '@/cube/widgets/outdoors';
 
 /** Vertical field of view, in radians. */
 const FOV_Y = (70 * Math.PI) / 180;
@@ -30,77 +34,14 @@ export function forward({ yaw, elevation: pitch }: Gazing): Vec3 {
   return [flat * Math.cos(yaw), Math.sin(pitch), flat * Math.sin(yaw)];
 }
 
-/** `a` scaled by `s` plus `b` scaled by `t`. */
-const blend = (a: Vec3, s: number, b: Vec3, t: number): Vec3 => [
-  a[0] * s + b[0] * t,
-  a[1] * s + b[1] * t,
-  a[2] * s + b[2] * t,
-];
-
-/**
- * A right-handed view from `eye` along `ahead`, y up, the head then tipped
- * `roll` radians clockwise about its gaze.
- */
-function lookAlong(eye: Vec3, ahead: Vec3, roll: number): Float32Array {
-  const back = normalized([-ahead[0], -ahead[1], -ahead[2]]);
-  const level = normalized(cross([0, 1, 0], back));
-  const upright = cross(back, level);
-  const right = blend(level, Math.cos(roll), upright, -Math.sin(roll));
-  const up = blend(upright, Math.cos(roll), level, Math.sin(roll));
-  return Float32Array.of(
-    right[0],
-    up[0],
-    back[0],
-    0,
-    right[1],
-    up[1],
-    back[1],
-    0,
-    right[2],
-    up[2],
-    back[2],
-    0,
-    -dot(right, eye),
-    -dot(up, eye),
-    -dot(back, eye),
-    1,
-  );
-}
-
-/**
- * A perspective onto WebGPU's clip depth reversed, near at 1 and far at 0: a
- * float depth buffer then keeps its precision where a floor's slab meets the
- * tops of the walls beneath it, rooms away.
- */
-function perspective(aspect: number, near: number, far: number): Float32Array {
-  const f = 1 / Math.tan(FOV_Y / 2);
-  const range = far - near;
-  return Float32Array.of(
-    f / aspect,
-    0,
-    0,
-    0,
-    0,
-    f,
-    0,
-    0,
-    0,
-    0,
-    near / range,
-    -1,
-    0,
-    0,
-    (near * far) / range,
-    0,
-  );
-}
-
 /**
  * The view-projection of an eye at `eye` in the frame the mesh was built in,
  * looking where `gaze` looks, onto a screen `aspect` wide per unit of height;
  * `unit` is a whole person's room side in that frame times the eye's scale.
  * `roll` is radians the head is tipped clockwise about its gaze, and `far`
- * the far plane in the frame's units, where sight alone is too near.
+ * the far plane in the frame's units, where sight alone is too near. Depth is
+ * reversed, which keeps its precision where a floor's slab meets the tops of
+ * the walls beneath it, rooms away.
  */
 export const viewProjection = (
   gaze: Gazing,
@@ -110,7 +51,7 @@ export const viewProjection = (
   { roll = 0, far = FAR * unit } = {},
 ): Float32Array =>
   multiply(
-    perspective(aspect, NEAR * unit, far),
+    perspective(FOV_Y, aspect, NEAR * unit, far),
     lookAlong(eye, forward(gaze), roll),
   );
 

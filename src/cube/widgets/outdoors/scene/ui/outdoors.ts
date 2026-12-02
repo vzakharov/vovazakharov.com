@@ -2,12 +2,16 @@
 
 import type { CanDispose } from '@/kernel/shared/typings';
 
+<<<<<<< HEAD:src/cube/widgets/outdoors/scene/ui/outdoors.ts
 import {
   OUTDOOR_FRAME_FLOATS,
   packOutdoorFrame,
 } from '@/nature/shared/outdoors';
 
 import { compiled } from '@/cube/shared/shader';
+=======
+import { compiled } from '@/gpu/shared/shader';
+>>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e:src/cube/widgets/outdoors/scene/layer/ui/outdoors.ts
 
 import { CUBE_STATE_FLOATS, packCubeState } from '../../stage';
 import { outdoorSource } from '../lib/outdoor-shaders';

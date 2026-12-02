@@ -1,15 +1,19 @@
+<<<<<<< HEAD
 import type { Seen } from '@/nature/shared/lib/seen';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import type { Vec3 } from '@/cube/shared/lib/vec';
+=======
+import { multiply, type Seen, type Vec3 } from '@/gpu/shared/view';
+
+import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
+>>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e
 import {
   type Beyond,
   DOORWAY_DEEP,
   type Facing,
   type InRoom,
 } from '@/cube/entities/world';
-
-import { multiply } from './matrix';
 
 /** Corners of the two triangles a doorway's opening is drawn as. */
 const DOORWAY_VERTICES = 6;

@@ -1,7 +1,12 @@
 import { vecf, wgsl } from '@/gpu/shared/shader/wgsl';
+import type { Vec3 } from '@/gpu/shared/view';
 
+<<<<<<< HEAD:src/nature/shared/air/sun.ts
 import type { Rgb } from '../lib/rgb';
 import type { Vec3 } from '../lib/vec3';
+=======
+import type { Rgb } from '../lib/colour';
+>>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e:src/cube/shared/cube-boundary/sun.ts
 import { lightUnder } from './sky-light';
 
 const DEGREES = Math.PI / 180;

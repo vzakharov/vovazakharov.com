@@ -2,7 +2,7 @@
 
 import type { Sized } from '@/kernel/shared/typings';
 
-import type { Grouped } from '@/cube/shared/shader';
+import type { Grouped } from '@/gpu/shared/shader';
 
 import { OUTDOOR_SHADERS } from '../lib/outdoor-shaders';
 import type { LayerMaker } from './outdoor-layer';

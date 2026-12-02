@@ -1,12 +1,21 @@
 import { f32, vecf, wgsl } from '@/gpu/shared/shader';
 
+<<<<<<< HEAD:src/nature/shared/air/clear-sky-fit.ts
 import type { Rgb } from '../lib/rgb';
+=======
+>>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e:src/cube/widgets/outdoors/stage/lib/clear-sky-fit.ts
 import {
   ATMOSPHERE,
   extinctionAt,
   perChannel,
   sunTransmittance,
+<<<<<<< HEAD:src/nature/shared/air/clear-sky-fit.ts
 } from './atmosphere';
+=======
+} from '@/cube/shared/cube-boundary';
+import type { Rgb } from '@/cube/shared/lib/colour';
+
+>>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e:src/cube/widgets/outdoors/stage/lib/clear-sky-fit.ts
 import { FIT_TERMS, fitSky } from './sky-fit';
 import { fitGlance, GLANCE_SUNWARD } from './sky-glance';
 import { EYE_RADIUS } from './sky-light';
