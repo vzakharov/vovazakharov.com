@@ -57,10 +57,10 @@ below read that instead.
 
 ## Step 2 — Read what earlier revives learned
 
-`<dir>/revive.md`, `<dir>` being the branch's working folder that
-`scripts/working-dir.sh` prints, when the branch has one, and the side files its
-own lines say the work at hand needs. It opens with one line per session it was
-written from:
+`<dir>/revive.md` when the branch has one — `<dir>` being the branch's working
+folder, as `scripts/working-dir.sh` prints it — and the side files its own lines
+say the work at hand needs. It opens with one line per session it was written
+from:
 
 ```text
 Covers: <session-id> through <timestamp>

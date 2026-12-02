@@ -46,8 +46,9 @@ record" holds the three rules this file keeps.
   `.claude/hooks/gh-shim.sh` points at `.claude/skills/override-gh/SKILL.md`,
   which states the unproxied path's risk and its tell itself, and
   `.claude/rules/multi-repo.md`, `.claude/rules/cloud-permissions.md` and
-  `scripts/pr-comment.sh` say where the source's `web-remote.md` lives, and the
-  cloud-permissions rule has no step adding to its worked example.
+  `scripts/pr-comment.sh` say where the source's `web-remote.md` lives; the
+  cloud-permissions rule drops the source's step adding the entry to that doc's
+  worked example.
 - **A branch's working files live in a directory of its own**,
   `docs/remove-before-merging/<branch>/` as `scripts/working-dir.sh` prints it,
   where the source writes them flat into `docs/remove-before-merging/`:
