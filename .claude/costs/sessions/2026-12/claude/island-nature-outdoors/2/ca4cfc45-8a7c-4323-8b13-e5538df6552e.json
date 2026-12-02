@@ -1,0 +1,105 @@
+{
+  "total": {
+    "inputTokens": 28,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 81923,
+    "cacheReadTokens": 1753351,
+    "outputTokens": 10851,
+    "thinkingTokens": 1614,
+    "responses": 15,
+    "costUsd": 2.0957021999999994
+  },
+  "estimate": {
+    "at": "2026-12-02T22:57:33.008Z",
+    "subjectLine": "refactor: move the sand and the water's look down into nature",
+    "parts": [
+      {
+        "hours": 9.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "sand and water shaders re-homed behind ground and shore slots, each step shot against the reference, plus the report on planet assumptions"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "the remaining slot signatures shaped for a planet renderer as second consumer"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-02T22:55:56.274Z",
+    "contextTokens": 111075,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 40585,
+      "cacheReadTokens": 274863,
+      "outputTokens": 931,
+      "thinkingTokens": 146,
+      "responses": 3,
+      "costUsd": 0.7416206
+    }
+  },
+  "sessionId": "ca4cfc45-8a7c-4323-8b13-e5538df6552e",
+  "branch": "claude/island-nature-outdoors",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzzo3PhgtskHu2t8cTJ",
+  "operator": null,
+  "firstResponseAt": "2026-12-02T22:55:40.376Z",
+  "lastResponseAt": "2026-12-02T22:57:42.069Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 28,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 81923,
+    "cacheReadTokens": 1753351,
+    "outputTokens": 10851,
+    "thinkingTokens": 1614,
+    "responses": 15,
+    "costUsd": 2.0957021999999994
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-fable-5-2/standard": {
+      "inputTokens": 28,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 81923,
+      "cacheReadTokens": 1753351,
+      "outputTokens": 10851,
+      "thinkingTokens": 1614,
+      "responses": 15,
+      "costUsd": 2.0957021999999994
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 8,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 407,
+    ".ts": 151,
+    ".wgsl": 14
+  }
+}
