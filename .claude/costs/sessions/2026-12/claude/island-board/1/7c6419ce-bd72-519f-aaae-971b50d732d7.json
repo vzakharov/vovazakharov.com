@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 52,
+    "inputTokens": 82,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 138042,
-    "cacheReadTokens": 3813213,
-    "outputTokens": 14212,
-    "thinkingTokens": 1313,
-    "responses": 25,
-    "costUsd": 1.0757132999999999
+    "cacheWrite1hTokens": 277008,
+    "cacheReadTokens": 6126243,
+    "outputTokens": 41802,
+    "thinkingTokens": 13530,
+    "responses": 40,
+    "costUsd": 2.1388402999999996
   },
   "estimate": null,
   "orientation": {
@@ -28,24 +28,24 @@
   },
   "sessionId": "7c6419ce-bd72-519f-aaae-971b50d732d7",
   "branch": "claude/island-board",
-  "cwd": "/home/user/vovazakharov.com/tmp/board/island",
+  "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "You are a member of a team; this message is your whole brief, written by the lead session (`session_01WLCYzx9AHgVwSKJhKGdUch`). Write English in your session an…",
   "prs": [],
   "url": "https://claude.ai/code/session_01WLCYzzFLf4BcBczVqozUz7",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-02T20:03:02.853Z",
-  "lastResponseAt": "2026-12-02T20:07:43.702Z",
+  "lastResponseAt": "2026-12-02T20:12:39.313Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 52,
+    "inputTokens": 82,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 138042,
-    "cacheReadTokens": 3813213,
-    "outputTokens": 14212,
-    "thinkingTokens": 1313,
-    "responses": 25,
-    "costUsd": 1.0757132999999999
+    "cacheWrite1hTokens": 277008,
+    "cacheReadTokens": 6126243,
+    "outputTokens": 41802,
+    "thinkingTokens": 13530,
+    "responses": 40,
+    "costUsd": 2.1388402999999996
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,21 +59,51 @@
   },
   "byRate": {
     "claude-sonnet-5-5/standard": {
-      "inputTokens": 52,
+      "inputTokens": 82,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 138042,
-      "cacheReadTokens": 3813213,
-      "outputTokens": 14212,
-      "thinkingTokens": 1313,
-      "responses": 25,
-      "costUsd": 1.0757132999999999
+      "cacheWrite1hTokens": 277008,
+      "cacheReadTokens": 6126243,
+      "outputTokens": 41802,
+      "thinkingTokens": 13530,
+      "responses": 40,
+      "costUsd": 2.1388402999999996
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-02T20:11:37.165Z",
+      "trigger": "auto",
+      "compactedFrom": 248541,
+      "summaryChars": 15136,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-02T20:12:39.313Z",
+        "contextTokens": 181752,
+        "spend": {
+          "inputTokens": 22,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 114501,
+          "cacheReadTokens": 1518528,
+          "outputTokens": 6356,
+          "thinkingTokens": 992,
+          "responses": 11,
+          "costUsd": 0.6734608
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 25,
+    "chat": 42,
     "review": 0,
     "threads": 0
   },
@@ -81,6 +111,7 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 294,
+    ".yaml": -369,
     ".ts": 369
   }
 }
