@@ -23,6 +23,7 @@ import {
   zonalTemperature,
 } from './circulation';
 import { type ClimateGrid, rowLatitude, columnLongitude } from './climate-grid';
+import { descentOf } from './descent';
 
 /**
  * The channels each cell holds, in order: the air's temperature reduced to sea
@@ -63,6 +64,9 @@ const ICE_MELTS = 0;
 const ICE_SHEET = [-9, -15] as const;
 /** The share of supersaturation that falls in one step, the rest the next. */
 const CONDENSED = 0.3;
+/** Sinking air cuts the rain by up to this share, reached at descent `1 / SINKING_GAIN`. */
+const SINKING_DRIES = 0.9;
+const SINKING_GAIN = 3;
 
 /** Each per-step rate's value per reference step. */
 const RATES = {
@@ -98,13 +102,10 @@ function upwindOf(geo: Geography, itcz: Float32Array): Upwind {
     const across = Math.max(0.1, Math.cos((lat * Math.PI) / 180));
     for (let j = 0; j < columns; j += 1) {
       const n = i * columns + j;
-      const [east, north] = windAt(
-        lat,
-        itcz[j] ?? 0,
-        geo.eastness[n] ?? 0,
-      );
+      const [east, north] = windAt(lat, itcz[j] ?? 0, geo.eastness[n] ?? 0);
       const r = Math.min(rows - 1, Math.max(0, i + north));
-      const c = j - Math.max(-columns / 4, Math.min(columns / 4, east / across));
+      const c =
+        j - Math.max(-columns / 4, Math.min(columns / 4, east / across));
       const i0 = Math.min(rows - 2, Math.floor(r));
       const s = r - i0;
       const j0 = Math.floor(c);
@@ -119,10 +120,7 @@ function upwindOf(geo: Geography, itcz: Float32Array): Upwind {
         ],
         4 * n,
       );
-      weights.set(
-        [(1 - s) * (1 - t), (1 - s) * t, s * (1 - t), s * t],
-        4 * n,
-      );
+      weights.set([(1 - s) * (1 - t), (1 - s) * t, s * (1 - t), s * t], 4 * n);
     }
   }
   return { cells, weights };
@@ -149,8 +147,16 @@ function neighbours(field: Float32Array, grid: ClimateGrid, n: number) {
   );
 }
 
+/** What the first solve leaves the second: where ice lies and air sinks. */
+type Feedback = { ice: Float32Array; descent: Float32Array };
+
 /** What each cell's air is drawn toward in one season, at sea level. */
-function targets(geo: Geography, itcz: Float32Array, season: number, ice: Float32Array) {
+function targets(
+  geo: Geography,
+  itcz: Float32Array,
+  season: number,
+  { ice, descent }: Feedback,
+) {
   const { rows, columns } = geo;
   const air = new Float32Array(rows * columns);
   const moisture = new Float32Array(rows * columns);
@@ -162,7 +168,9 @@ function targets(geo: Geography, itcz: Float32Array, season: number, ice: Float3
     const landAir = zonalTemperature(lat) + summer * landSwing(lat);
     for (let j = 0; j < columns; j += 1) {
       const n = i * columns + j;
-      rate[n] = beltRainRate(lat, itcz[j] ?? 0);
+      rate[n] =
+        beltRainRate(lat, itcz[j] ?? 0) *
+        (1 - SINKING_DRIES * clamp01(SINKING_GAIN * (descent[n] ?? 0)));
       const cooled = landAir - (summer > 0 ? ICE_COOLING * (ice[n] ?? 0) : 0);
       if (geo.land[n] === 1) {
         air[n] = cooled;
@@ -187,13 +195,13 @@ function solveSeason(
   geo: Geography,
   season: number,
   itcz: Float32Array,
-  ice: Float32Array,
+  feedback: Feedback,
   scale: number,
   steps: number,
 ) {
   const size = geo.rows * geo.columns;
   const upwind = upwindOf(geo, itcz);
-  const goal = targets(geo, itcz, season, ice);
+  const goal = targets(geo, itcz, season, feedback);
   const per = (rate: number) => 1 - (1 - rate) ** scale;
   const step = {
     seaAir: per(RATES.seaAir),
@@ -231,8 +239,10 @@ function solveSeason(
       }
       const up = rise[n] ?? 0;
       const lifted =
-        per((goal.rate[n] ?? 0) * (1 - 0.85 * m)) + Math.max(0, up) / UPSLOPE_METRES;
-      const rate = Math.min(0.9, lifted) * Math.exp(Math.min(0, up) / DOWNSLOPE_METRES);
+        per((goal.rate[n] ?? 0) * (1 - 0.85 * m)) +
+        Math.max(0, up) / UPSLOPE_METRES;
+      const rate =
+        Math.min(0.9, lifted) * Math.exp(Math.min(0, up) / DOWNSLOPE_METRES);
       const surface = t - LAPSE * (geo.height[n] ?? 0);
       const excess = Math.max(0, q - 0.95 * saturation(surface));
       const falls = rate * (q - excess) + CONDENSED * excess;
@@ -265,7 +275,8 @@ function iceOf(geo: Geography, june: Float32Array, december: Float32Array) {
 /**
  * World `ground`'s climate table on cells `cellDegrees` across: deterministic,
  * a pure function of the ground. Solved twice, the second time with the air
- * over the first solve's ice cooled by it, so ice holds where it formed.
+ * over the first solve's ice cooled by it, so ice holds where it formed, and
+ * with the rain cut where the first solve's monsoons make the air sink.
  */
 export function buildClimate(
   ground: ClimateGround,
@@ -294,12 +305,29 @@ export function buildClimate(
   const [itczJune, itczDecember] = convergenceByColumn(grid, land);
   const scale = (KM_PER_DEGREE * (180 / rows)) / REFERENCE_KM;
   const steps = Math.round(TRAVEL_KM / (scale * REFERENCE_KM));
-  let ice = new Float32Array(rows * columns);
-  let june = solveSeason(geo, 1, itczJune, ice, scale, steps);
-  let december = solveSeason(geo, -1, itczDecember, ice, scale, steps);
-  ice = iceOf(geo, june.air, december.air);
-  june = solveSeason(geo, 1, itczJune, ice, scale, steps);
-  december = solveSeason(geo, -1, itczDecember, ice, scale, steps);
+  const none = new Float32Array(rows * columns);
+  const first = { ice: none, descent: none };
+  let june = solveSeason(geo, 1, itczJune, first, scale, steps);
+  let december = solveSeason(geo, -1, itczDecember, first, scale, steps);
+  const ice = iceOf(geo, june.air, december.air);
+  const juneDescent = descentOf(grid, june.rain);
+  const decemberDescent = descentOf(grid, december.rain);
+  june = solveSeason(
+    geo,
+    1,
+    itczJune,
+    { ice, descent: juneDescent },
+    scale,
+    steps,
+  );
+  december = solveSeason(
+    geo,
+    -1,
+    itczDecember,
+    { ice, descent: decemberDescent },
+    scale,
+    steps,
+  );
   const values = new Float32Array(rows * columns * CLIMATE_CHANNELS.length);
   for (let n = 0; n < rows * columns; n += 1) {
     values.set(

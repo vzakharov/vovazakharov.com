@@ -43,7 +43,10 @@ export function positiveMean(mean: number, swing: number): number {
   if (swing <= 0 || mean >= swing) return Math.max(0, mean);
   if (mean <= -swing) return 0;
   const x = mean / swing;
-  return (mean * (Math.PI / 2 + Math.asin(x)) + swing * Math.sqrt(1 - x * x)) / Math.PI;
+  return (
+    (mean * (Math.PI / 2 + Math.asin(x)) + swing * Math.sqrt(1 - x * x)) /
+    Math.PI
+  );
 }
 
 /**
@@ -51,7 +54,11 @@ export function positiveMean(mean: number, swing: number): number {
  * `height` metres above the sea (the sea's surface when negative), on the
  * world `table` holds.
  */
-export function climateAt(table: ClimateTable, p: Vec3, height: number): Climate {
+export function climateAt(
+  table: ClimateTable,
+  p: Vec3,
+  height: number,
+): Climate {
   const { lat, lon } = unitToLatLon(p);
   const [r, c] = cellOf(table, (lat * 180) / Math.PI, (lon * 180) / Math.PI);
   const read = (channel: number) =>
@@ -75,7 +82,8 @@ export function climateAt(table: ClimateTable, p: Vec3, height: number): Climate
     rain,
     snowLine: Math.max(
       0,
-      (warm - SNOW_LINE_WARMTH) / LAPSE + DRY_SNOW_LIFT * ramp(aridity, 0.5, 0.1),
+      (warm - SNOW_LINE_WARMTH) / LAPSE +
+        DRY_SNOW_LIFT * ramp(aridity, 0.5, 0.1),
     ),
     treeLine: Math.max(0, (warm - TREE_LINE_WARMTH) / LAPSE),
     biomes: biomeWeights({

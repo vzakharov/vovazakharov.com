@@ -114,7 +114,7 @@ export function windAt(lat: number, itcz: number, eastness: number): Wind {
 export function beltRainRate(lat: number, itcz: number): number {
   const y = beltLatitude(lat, itcz);
   const a = Math.abs(y);
-  const lifting = 0.025 + 0.02 * bump(y, 0, 7) + 0.015 * bump(a, 52, 12);
+  const lifting = 0.025 + 0.02 * bump(y, 0, 10) + 0.015 * bump(a, 52, 12);
   return lifting * (1 - 0.8 * bump(a, 26, 9));
 }
 
