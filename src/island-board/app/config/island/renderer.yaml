@@ -2,7 +2,7 @@ items:
   - id: z-renderer
     type: zone
     updated: [2026-12-02T20:15:00.000Z, agent:lead]
-    box: [8960, 4620, 2900, 1540, green]
+    box: [8960, 4620, 2900, 2140, green]
     text: 'One renderer — 2026-12-02'
   - id: img-renderer-cube-wake-sea
     type: image
@@ -63,12 +63,12 @@ items:
   - id: img-renderer-air-dome-300km-sun-p09
     type: image
     updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [9960, 5450, 440]
+    box: [9000, 6100, 440]
     src: images/renderer-air-dome-300km-sun-p09.webp
     text: 'The same model from 300 km, sun at 9°. The frame shows the atmosphere as a hazy blue-violet disc on black, bright rim on the sun side. There is no ground in it, so it checks the air alone.'
   - id: img-renderer-first-tile-10km
     type: image
     updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [10440, 5450, 440]
+    box: [9480, 6100, 440]
     src: images/renderer-first-tile-10km.webp
     text: "The new renderer's first picture: the inlet from 10 km, drawn by raw WebGPU in the look `real`. The land is lit and green by height, with a sand-coloured fringe at the waterline; the sea is a flat dark-blue stand-in and there is no sky yet. Everything the run decorates lands on this."
