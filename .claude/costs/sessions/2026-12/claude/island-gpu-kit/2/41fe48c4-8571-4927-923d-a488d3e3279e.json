@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 95,
+    "inputTokens": 134,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 117179,
-    "cacheReadTokens": 7194174,
-    "outputTokens": 19029,
-    "thinkingTokens": 3084,
-    "responses": 49,
-    "costUsd": 2.7572267999999993
+    "cacheWrite1hTokens": 151915,
+    "cacheReadTokens": 10746088,
+    "outputTokens": 27533,
+    "thinkingTokens": 4460,
+    "responses": 67,
+    "costUsd": 3.9157336000000003
   },
   "estimate": {
     "at": "2026-12-02T22:56:45.056Z",
@@ -46,18 +46,18 @@
   "url": "https://claude.ai/code/session_01WLCYzxre8n9X1ndG7AzorK",
   "operator": null,
   "firstResponseAt": "2026-12-02T22:55:33.918Z",
-  "lastResponseAt": "2026-12-02T23:31:33.598Z",
+  "lastResponseAt": "2026-12-02T23:37:28.563Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 95,
+    "inputTokens": 134,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 117179,
-    "cacheReadTokens": 7194174,
-    "outputTokens": 19029,
-    "thinkingTokens": 3084,
-    "responses": 49,
-    "costUsd": 2.7572267999999993
+    "cacheWrite1hTokens": 151915,
+    "cacheReadTokens": 10746088,
+    "outputTokens": 27533,
+    "thinkingTokens": 4460,
+    "responses": 67,
+    "costUsd": 3.9157336000000003
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,14 +71,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 95,
+      "inputTokens": 134,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 117179,
-      "cacheReadTokens": 7194174,
-      "outputTokens": 19029,
-      "thinkingTokens": 3084,
-      "responses": 49,
-      "costUsd": 2.7572267999999993
+      "cacheWrite1hTokens": 151915,
+      "cacheReadTokens": 10746088,
+      "outputTokens": 27533,
+      "thinkingTokens": 4460,
+      "responses": 67,
+      "costUsd": 3.9157336000000003
     }
   },
   "warnings": [],
@@ -92,7 +92,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".ts": 325,
+    ".ts": 324,
     ".md": 824,
     ".py": 406,
     ".sh": 46,
