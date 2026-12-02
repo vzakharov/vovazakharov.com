@@ -118,6 +118,20 @@ What the lead takes from it: the three.js question is settled as the plan has
 it. The remarks are remarks; the board keeper is an order. § "What gets
 prettier" below is the answer.
 
+2026-12-02, with the board published:
+
+> let's have a new session update from muthur, then merge into main, and all
+> existing subsessions rebase onto it -- it has a new "revive" skill which I
+> think might be needed because we'll run out of the 5-hour limit soon. Also
+> switching to English to save on tokens
+
+What the lead takes from it: a session of its own runs `/update-muthur claimed`
+and, on these words, lands its PR on `main` — the one merge to `main` this run
+has leave for, and it carries no island work. When it reports merged, the lead
+merges `origin/main` into its branch and tells every child to do the same on its
+own (a merge, never a rebase of pushed history). The lead answers in English
+from here on.
+
 ## What gets prettier
 
 In the order it reaches the page; each line is one package on the new renderer
