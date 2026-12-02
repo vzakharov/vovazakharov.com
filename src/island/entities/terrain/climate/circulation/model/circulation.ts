@@ -142,9 +142,10 @@ export function beltRainRate(lat: number, itcz: number): number {
 
 /**
  * How much the subtropical highs' sinking air bears on `lat`, 0 to 1, with
- * `eastness` as `currentAnomaly` reads it: whole round 25° a basin's east
- * side and the land behind it, which holds the deserts there through the year,
- * and weaker on a basin's west side, where the high's flank brings sea air.
+ * `summer` `+1` in its hemisphere's summer and `eastness` as `currentAnomaly`
+ * reads it: whole round 25° on a basin's east side and the land behind it,
+ * which holds the deserts there through the year; weaker in summer, and on a
+ * basin's west side, where the high's flank brings sea air.
  */
 export const subsidence = (
   lat: number,

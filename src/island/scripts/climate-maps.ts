@@ -174,7 +174,6 @@ function globes(
 
 const dim = ([r, g, b]: Colour): Colour => [0.45 * r, 0.45 * g, 0.45 * b];
 
-/** Draws world `world`'s maps and globes. */
 async function drawWorld(world: string) {
   let start = performance.now();
   const { field, seed } = await openSphereWorld(world);

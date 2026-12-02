@@ -60,7 +60,6 @@ export function basinEastness(grid: Gridded, land: Uint8Array): Float32Array {
   return out;
 }
 
-/** Row `i`'s eastness, as `basinEastness` gives it. */
 function rowEastness(grid: Gridded, land: Uint8Array, i: number): Float32Array {
   const { columns } = grid;
   const cellKm =

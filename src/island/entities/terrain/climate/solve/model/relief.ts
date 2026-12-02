@@ -57,7 +57,6 @@ function alongColumns(
   return out;
 }
 
-/** `height` (metres per cell) averaged over `RANGE_KM`. */
 export function reliefOf(grid: Gridded, height: Float32Array): Float32Array {
   const { rows, columns } = grid;
   const rowKm = (KM_PER_DEGREE * 180) / rows;
