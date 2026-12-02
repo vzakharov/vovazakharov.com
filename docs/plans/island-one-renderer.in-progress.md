@@ -201,6 +201,20 @@ lead's own picture of the run is
 - **`claude/island-gpu-kit`** (612327b5) and **`claude/island-air-tables`**
   (6ae1449e) resumed from the steps listed above.
 
+2026-12-02, 23:05Z, on the board, passed on by the board keeper:
+
+> it's a good idea to make both 'before' and 'after' shots for all pics we're
+> going to put on the board
+
+What the lead takes from it: a standing rule. Every frame sent to the board
+travels as a pair from one camera pose — the three.js look (or the cube before a
+move) and the new one — and a member's report gives the command that reproduces
+the pose. The first case, also the operator's: a three.js twin, in `plain` and
+`fine`, of the renderer's first-tile frame (the inlet from 10 km), shot from a
+tree without the renderer's changes; the lead's tree shoots it into
+`docs/remove-before-merging/frames/baseline/`. The keeper lays that zone's four
+newest frames as a 2×2.
+
 ## What gets prettier
 
 In the order it reaches the page; each line is one package on the new renderer
@@ -353,6 +367,14 @@ is the lead's: read it, never edit it.
   commit, what is built, what is left, what you need changed outside your files,
   and the paths of the frames that show it. Frames worth showing are committed
   as JPEGs under `docs/remove-before-merging/frames/<your package>/`.
+- **A frame for the board is a pair**: the same camera pose before and after —
+  the three.js look beside `real`, or the cube before a move beside the cube
+  after it — named `<shot>-before.jpg` and `<shot>-after.jpg`, with the command
+  that reproduces the pose in your report. The first pair's pose, for any later
+  frame of the inlet from above: world 1,
+  `--shot <name>:19.968265,4.750977,10000,0,0` (the inlet's beach, 10 km up,
+  facing north, level, clock unset); its three.js side is
+  `docs/remove-before-merging/frames/baseline/first-tile-10km-{plain,fine}.jpg`.
 - **Merged is not wired**: your work ends plugged in where your brief says, on
   the page, reachable by a person.
 
