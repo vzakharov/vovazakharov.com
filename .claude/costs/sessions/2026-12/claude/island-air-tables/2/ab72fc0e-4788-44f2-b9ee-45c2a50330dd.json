@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 60,
+    "inputTokens": 68,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 149996,
-    "cacheReadTokens": 4145340,
-    "outputTokens": 20131,
-    "thinkingTokens": 4296,
-    "responses": 29,
-    "costUsd": 4.034723999999999
+    "cacheWrite1hTokens": 237544,
+    "cacheReadTokens": 4731181,
+    "outputTokens": 22475,
+    "thinkingTokens": 4939,
+    "responses": 33,
+    "costUsd": 5.646484199999998
   },
   "estimate": {
     "at": "2026-12-02T22:56:04.386Z",
@@ -46,18 +46,18 @@
   "url": "https://claude.ai/code/session_01WLCYzyf6PejuFueosEusUb",
   "operator": null,
   "firstResponseAt": "2026-12-02T22:53:46.895Z",
-  "lastResponseAt": "2026-12-02T22:58:31.925Z",
+  "lastResponseAt": "2026-12-02T23:01:36.277Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 60,
+    "inputTokens": 68,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 149996,
-    "cacheReadTokens": 4145340,
-    "outputTokens": 20131,
-    "thinkingTokens": 4296,
-    "responses": 29,
-    "costUsd": 4.034723999999999
+    "cacheWrite1hTokens": 237544,
+    "cacheReadTokens": 4731181,
+    "outputTokens": 22475,
+    "thinkingTokens": 4939,
+    "responses": 33,
+    "costUsd": 5.646484199999998
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,20 +71,50 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 60,
+      "inputTokens": 68,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 149996,
-      "cacheReadTokens": 4145340,
-      "outputTokens": 20131,
-      "thinkingTokens": 4296,
-      "responses": 29,
-      "costUsd": 4.034723999999999
+      "cacheWrite1hTokens": 237544,
+      "cacheReadTokens": 4731181,
+      "outputTokens": 22475,
+      "thinkingTokens": 4939,
+      "responses": 33,
+      "costUsd": 5.646484199999998
     }
   },
   "warnings": [
     "1 responses were written with the usage their stream started with — no `stop_reason`, as a subagent's transcript writes each one — and no event to correct it, so their output tokens are a floor"
   ],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-02T22:59:33.881Z",
+      "trigger": "auto",
+      "compactedFrom": 223238,
+      "summaryChars": 11425,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 6,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 86844,
+          "cacheReadTokens": 369085,
+          "outputTokens": 1800,
+          "thinkingTokens": 532,
+          "responses": 3,
+          "costUsd": 1.5353690000000002
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
     "chat": 15,
@@ -94,12 +124,12 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".ts": 1966,
+    ".ts": 1976,
     ".md": 751,
     ".py": 406,
     ".sh": 46,
     ".json": 1,
     ".prettierignore": 3,
-    ".wgsl": 906
+    ".wgsl": 911
   }
 }
