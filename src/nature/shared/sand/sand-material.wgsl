@@ -64,7 +64,7 @@ struct SandPoint {
   /// Metres of ground under a pixel: across the view and along the wind.
   px: f32,
   alongWind: f32,
-  /// 1 in sun, 0 in the cube's shadow.
+  /// 1 in sun, 0 in shadow.
   sun: f32,
 }
 

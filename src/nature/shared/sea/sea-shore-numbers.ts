@@ -2,7 +2,7 @@ import { f32, wgsl } from '@/gpu/shared/shader';
 
 /**
  * Metres from the island's crest between which the swell's ordered train,
- * which `waterLevel` draws, gives way to the open sea's own random swell.
+ * which the world's `seaLevel` draws, gives way to the open sea's own random swell.
  */
 export const TRAIN_ENDS = [140, 260] as const;
 
