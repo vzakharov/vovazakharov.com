@@ -2,7 +2,7 @@ items:
   - id: z-renderer
     type: zone
     updated: [2026-12-02T20:15:00.000Z, agent:lead]
-    box: [8960, 4620, 2900, 2300, green]
+    box: [8960, 4620, 2900, 2900, green]
     text: 'One renderer — 2026-12-02'
   - id: img-renderer-cube-wake-sea
     type: image
@@ -69,9 +69,21 @@ items:
   - id: img-renderer-first-tile-10km
     type: image
     updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [9480, 6100, 440]
+    box: [9960, 6750, 440]
     src: images/renderer-first-tile-10km.webp
-    text: "The new renderer's first picture: the inlet from 10 km, drawn by raw WebGPU in the look `real`. The land is lit and green by height, with a sand-coloured fringe at the waterline; the sea is a flat dark-blue stand-in and there is no sky yet. Everything the run decorates lands on this."
+    text: "After: the new renderer's first picture, the inlet from 10 km, drawn by raw WebGPU in the look `real`. The land is lit and green by height, with a sand-coloured fringe at the waterline; the sea is a flat dark-blue stand-in and there is no sky yet. Everything the run decorates lands on this."
+  - id: img-renderer-first-tile-10km-three-plain
+    type: image
+    updated: [2026-12-02T23:30:00.000Z, agent:board]
+    box: [9000, 6750, 440]
+    src: images/renderer-first-tile-10km-three-plain.webp
+    text: 'Before, three.js `plain` (the default look), same pose: the inlet from 10 km facing north. The frame shows a blue sea with lighter shallows along the shore and no sky or clouds; the land is green shaded relief with no forest and no haze. It already has a shaded sea, which `real` has not.'
+  - id: img-renderer-first-tile-10km-three-fine
+    type: image
+    updated: [2026-12-02T23:30:00.000Z, agent:board]
+    box: [9480, 6750, 440]
+    src: images/renderer-first-tile-10km-three-fine.webp
+    text: 'Before, three.js `fine` (the best it gives), same pose. The frame shows the same inlet with turquoise shallows, dark forest against paler meadow patches, haze toward the horizon and white clouds casting no visible shadow. Forest, meadow, haze and clouds are what `real` does not have yet.'
   - id: img-renderer-air-ridges-2m-sun-p02
     type: image
     updated: [2026-12-02T23:10:00.000Z, agent:board]
@@ -87,5 +99,5 @@ items:
   - id: renderer-air-tables-merged
     type: sticky
     updated: [2026-12-02T23:10:00.000Z, agent:board]
-    box: [9960, 6550, 680, yellow]
+    box: [9480, 6100, 440, yellow]
     text: "Air tables are merged; nothing on the island draws with them yet — that is the next wave. Against the cube's sky at a 9° sun they are within 2.6 %."
