@@ -13,8 +13,12 @@ const SIDE_REACH_KM = 1500;
 const GYRE_WIDTH_KM = 3000;
 /** The half-width in longitude of the land that pulls a convergence, degrees. */
 const MONSOON_WINDOW = 20;
-/** The tropical band whose land pulls the convergence, degrees from the equator. */
-const MONSOON_BAND = 30;
+/**
+ * The band whose land pulls the convergence, degrees from the equator: the
+ * heat lows sit over the subtropics' land, so a continent behind a tropical
+ * coast pulls the rain across it, as Asia's does over India.
+ */
+const MONSOON_BAND = [10, 40] as const;
 
 /**
  * Each cell's run along its row to the nearest cell of the other kind (land
@@ -82,7 +86,7 @@ export function basinEastness(
 /**
  * The convergence's latitude per column in each season, degrees: index 0 the
  * northern summer, 1 the southern, `columns` each, from the share of land in
- * the summer hemisphere's tropical band within `MONSOON_WINDOW` of the column.
+ * the summer hemisphere's `MONSOON_BAND` within `MONSOON_WINDOW` of the column.
  */
 export function convergenceByColumn(
   grid: ClimateGrid,
@@ -95,7 +99,7 @@ export function convergenceByColumn(
     let cells = 0;
     for (let i = 0; i < rows; i += 1) {
       const lat = rowLatitude(grid, i) * season;
-      if (lat <= 0 || lat > MONSOON_BAND) continue;
+      if (lat <= MONSOON_BAND[0] || lat > MONSOON_BAND[1]) continue;
       cells += 1;
       for (let j = 0; j < columns; j += 1)
         perColumn[j] = (perColumn[j] ?? 0) + (land[i * columns + j] ?? 0);

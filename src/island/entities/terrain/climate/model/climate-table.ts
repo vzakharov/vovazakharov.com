@@ -8,27 +8,29 @@
  * ground and cooling make it drop, and carries the rest on, so land far
  * downwind of any sea, or behind high ground, is dry.
  */
-import { latLonToUnit, type Vec3 } from '@/island/shared/globe';
 import { clamp01 } from '@/scene/shared/lib/ease';
+
+import { latLonToUnit, type Vec3 } from '@/island/shared/globe';
 
 import { basinEastness, convergenceByColumn } from './basins';
 import {
   beltRainRate,
   currentAnomaly,
-  LAPSE,
   landSwing,
+  LAPSE,
   saturation,
   seaSwing,
   windAt,
   zonalTemperature,
 } from './circulation';
-import { type ClimateGrid, rowLatitude, columnLongitude } from './climate-grid';
+import { type ClimateGrid, columnLongitude, rowLatitude } from './climate-grid';
 import { descentOf } from './descent';
 
 /**
  * The channels each cell holds, in order: the air's temperature reduced to sea
- * level, °C, at the June and the December solstice, and the rain falling at
- * that season's rate, millimetres a year.
+ * level, °C, at the June and the December solstice, and the rain over the half
+ * year centred on each, millimetres a year: the mean of the solstice's rate and
+ * the equinoxes', so a belt crossing a place between the solstices rains there.
  */
 export const CLIMATE_CHANNELS = [
   'airJune',
@@ -94,7 +96,7 @@ type Geography = ClimateGrid & {
 type Upwind = { cells: Int32Array; weights: Float32Array };
 
 function upwindOf(geo: Geography, itcz: Float32Array): Upwind {
-  const { rows, columns } = geo;
+  const { rows, columns, eastness } = geo;
   const cells = new Int32Array(rows * columns * 4);
   const weights = new Float32Array(rows * columns * 4);
   for (let i = 0; i < rows; i += 1) {
@@ -102,7 +104,7 @@ function upwindOf(geo: Geography, itcz: Float32Array): Upwind {
     const across = Math.max(0.1, Math.cos((lat * Math.PI) / 180));
     for (let j = 0; j < columns; j += 1) {
       const n = i * columns + j;
-      const [east, north] = windAt(lat, itcz[j] ?? 0, geo.eastness[n] ?? 0);
+      const [east, north] = windAt(lat, itcz[j] ?? 0, eastness[n] ?? 0);
       const r = Math.min(rows - 1, Math.max(0, i + north));
       const c =
         j - Math.max(-columns / 4, Math.min(columns / 4, east / across));
@@ -157,7 +159,7 @@ function targets(
   season: number,
   { ice, descent }: Feedback,
 ) {
-  const { rows, columns } = geo;
+  const { rows, columns, land, eastness } = geo;
   const air = new Float32Array(rows * columns);
   const moisture = new Float32Array(rows * columns);
   const marine = new Float32Array(rows * columns);
@@ -172,11 +174,11 @@ function targets(
         beltRainRate(lat, itcz[j] ?? 0) *
         (1 - SINKING_DRIES * clamp01(SINKING_GAIN * (descent[n] ?? 0)));
       const cooled = landAir - (summer > 0 ? ICE_COOLING * (ice[n] ?? 0) : 0);
-      if (geo.land[n] === 1) {
+      if (land[n] === 1) {
         air[n] = cooled;
         continue;
       }
-      const anomaly = currentAnomaly(lat, geo.eastness[n] ?? 0);
+      const anomaly = currentAnomaly(lat, eastness[n] ?? 0);
       const sea = Math.min(
         30,
         zonalTemperature(lat) + anomaly + summer * seaSwing(lat),
@@ -305,6 +307,10 @@ export function buildClimate(
   const [itczJune, itczDecember] = convergenceByColumn(grid, land);
   const scale = (KM_PER_DEGREE * (180 / rows)) / REFERENCE_KM;
   const steps = Math.round(TRAVEL_KM / (scale * REFERENCE_KM));
+  const itczEquinox = Float32Array.from(
+    itczJune,
+    (north, j) => 0.5 * (north + (itczDecember[j] ?? 0)),
+  );
   const none = new Float32Array(rows * columns);
   const first = { ice: none, descent: none };
   let june = solveSeason(geo, 1, itczJune, first, scale, steps);
@@ -328,14 +334,23 @@ export function buildClimate(
     scale,
     steps,
   );
+  const equinox = solveSeason(
+    geo,
+    0,
+    itczEquinox,
+    { ice, descent: none },
+    scale,
+    steps,
+  );
   const values = new Float32Array(rows * columns * CLIMATE_CHANNELS.length);
   for (let n = 0; n < rows * columns; n += 1) {
+    const between = equinox.rain[n] ?? 0;
     values.set(
       [
         june.air[n] ?? 0,
         december.air[n] ?? 0,
-        june.rain[n] ?? 0,
-        december.rain[n] ?? 0,
+        0.5 * ((june.rain[n] ?? 0) + between),
+        0.5 * ((december.rain[n] ?? 0) + between),
       ],
       n * CLIMATE_CHANNELS.length,
     );

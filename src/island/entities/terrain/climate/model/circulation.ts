@@ -55,14 +55,31 @@ export const currentAnomaly = (lat: number, eastness: number): number => {
  * that longitude) heats up, which is the monsoon.
  */
 export const convergenceLatitude = (season: number, landShare: number) =>
-  season * (5 + 25 * clamp01(landShare));
+  season * (5 + 30 * clamp01(landShare));
+
+/**
+ * The furthest the rain belt follows the convergence from the equator,
+ * degrees: past it the air meeting over hot land is too dry to rain, so the
+ * monsoon's rain lies equatorward of its wind's turn, as over the Sahara.
+ */
+const RAIN_REACH = 15;
+
+/** How far the belts at `lat` follow the convergence: whole at the equator, half at a pole. */
+const follows = (lat: number) => 1 - (0.5 * Math.abs(lat)) / 90;
 
 /**
  * The latitude the wind belts read at `lat` when the tropics' convergence is
- * at `itcz`: the belts follow it, less toward the poles.
+ * at `itcz`: the belts follow it, less toward the poles, and read 0 at the
+ * convergence itself.
  */
 export const beltLatitude = (lat: number, itcz: number): number =>
-  lat - itcz * (1 - (0.5 * Math.abs(lat)) / 90);
+  lat - (itcz * follows(lat)) / follows(itcz);
+
+/**
+ * How far past the convergence the monsoon's westerly reaches before the
+ * trades take over, degrees: the turn is a trough some degrees wide, not a line.
+ */
+const MONSOON_OVERSHOOT = 5;
 
 /** The surface wind, east and north, at most about 1. */
 export type Wind = readonly [east: number, north: number];
@@ -85,9 +102,11 @@ export function windAt(lat: number, itcz: number, eastness: number): Wind {
   if (a < 30) {
     const s = Math.sin((Math.PI * a) / 30);
     const across =
-      itcz === 0 || Math.abs(lat) >= Math.abs(itcz)
-        ? 0
-        : clamp01((lat * Math.sign(itcz)) / 4);
+      clamp01((lat * Math.sign(itcz)) / 4) *
+      clamp01(
+        (Math.abs(itcz) + MONSOON_OVERSHOOT - Math.abs(lat)) /
+          MONSOON_OVERSHOOT,
+      );
     east = -s + across * 1.8 * s;
     north = -side * 0.5 * Math.sqrt(s);
   } else if (a < 60) {
@@ -112,7 +131,10 @@ export function windAt(lat: number, itcz: number, eastness: number): Wind {
  * sinking air dries the horse latitudes.
  */
 export function beltRainRate(lat: number, itcz: number): number {
-  const y = beltLatitude(lat, itcz);
+  const y = beltLatitude(
+    lat,
+    Math.max(-RAIN_REACH, Math.min(RAIN_REACH, itcz)),
+  );
   const a = Math.abs(y);
   const lifting = 0.025 + 0.02 * bump(y, 0, 10) + 0.015 * bump(a, 52, 12);
   return lifting * (1 - 0.8 * bump(a, 26, 9));
