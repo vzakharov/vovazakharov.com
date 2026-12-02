@@ -18,7 +18,7 @@ import {
 } from 'three/tsl';
 import { type Node, Vector3 } from 'three/webgpu';
 
-import type { Look } from '@/island/shared/play';
+import type { ThreeLook } from '@/island/shared/play';
 
 import { ripplePhaseOf, SAND_RIPPLE } from '../lib/land-octaves';
 import {
@@ -134,7 +134,7 @@ export function landSurface(height: F, stops: V): LandSurface {
   };
   const wind = vec3(...SAND_RIPPLE.wind);
   /** A look past the plain one: the bands over the octaves coarser than `reach`, and their small relief. */
-  const dressed = (look: Look, reach: number): LandDress => {
+  const dressed = (look: ThreeLook, reach: number): LandDress => {
     const told = octaves.map((octave, i) => (i < reach ? octave : ABSENT));
     const at = (i: number) => told[i] ?? QUIET;
     const bands = landBands(ground, told, look);

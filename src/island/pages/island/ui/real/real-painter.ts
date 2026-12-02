@@ -1,0 +1,77 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
+import {
+  type FrameCounts,
+  type Staged,
+  startStage,
+} from '@/island/shared/frame';
+import { unit } from '@/island/shared/globe';
+
+import { lampsAt } from '../../lib/lamps';
+import type { Painter, PainterParams } from '../painter';
+import { tileStore } from '../tile-store';
+import { landTiles } from './land-tiles';
+import { realLayers } from './layers';
+
+/** Device pixels a CSS pixel at most: a laptop's full density. */
+const MAX_PIXEL_RATIO = 2;
+
+/**
+ * Tiles taken in a frame of free flight: each is two buffers made and
+ * written, and a view settling brings dozens at once.
+ */
+const TILES_A_FRAME = 8;
+
+export type RealPainter = Painter & {
+  /** What the last frame cost the GPU's queue; none before the first. */
+  readonly counts: () => Readonly<FrameCounts> | undefined;
+};
+
+/**
+ * The island drawn in WebGPU itself on `canvas`, with no three.js under it:
+ * a stage of layers, the land's tiles among them.
+ */
+export function realPainter(
+  canvas: HTMLCanvasElement,
+  { play, onError }: PainterParams,
+): RealPainter {
+  const land = landTiles();
+  let staged: Staged | null = null;
+  let disposed = false;
+  let counts: Readonly<FrameCounts> | undefined;
+  return {
+    ready: startStage(canvas, realLayers(land.layer), { onError }).then(
+      (made) => {
+        if (disposed) made.dispose();
+        else staged = made;
+      },
+    ),
+    tiles: tileStore(land.surfaces),
+    tilesAFrame: TILES_A_FRAME,
+    resize: (width, height, ratio) => {
+      const pixels = Math.min(ratio, MAX_PIXEL_RATIO);
+      staged?.resize(width * pixels, height * pixels);
+    },
+    paint: ({ pose, height, heavens, stepped }) => {
+      if (staged === null) return;
+      const zenith = unit(pose.position);
+      counts = staged.render({
+        eye: pose.position,
+        zenith,
+        height,
+        ...pick(pose, 'forward', 'up', 'fov'),
+        ...heavens,
+        ...lampsAt(heavens, zenith, height),
+        seconds: play ? stepped : Date.now() / 1000,
+        viewport: pick(canvas, 'width', 'height'),
+      });
+    },
+    backend: () => 'webgpu',
+    counts: () => counts,
+    dispose: () => {
+      disposed = true;
+      staged?.dispose();
+      staged = null;
+    },
+  };
+}

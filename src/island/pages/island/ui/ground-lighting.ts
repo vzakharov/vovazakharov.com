@@ -32,10 +32,22 @@ import {
 import type { CanDispose } from '@/kernel/shared/typings';
 
 import { dot, R, type Vec3 } from '@/island/shared/globe';
-import { isFine, type Look } from '@/island/shared/play';
+import { isFine, type ThreeLook } from '@/island/shared/play';
 
 import { lightThrough, tintOf } from '../lib/air';
 import { daylight, type Heavens, SUN_ELEVATION } from '../lib/day';
+import {
+  GROUND_FILL_COLOUR,
+  LAND_IRRADIANCE,
+  MOON_COLOUR,
+  MOON_SHARE,
+  NIGHT_SKY_COLOUR,
+  NIGHT_SKY_INTENSITY,
+  SEA_IRRADIANCE,
+  SKY_COLOUR,
+  SKY_INTENSITY,
+  SUN_COLOUR,
+} from '../lib/lamps';
 import { GROUND_STOPS, SEA_COLOUR } from '../lib/land-colour';
 import { eyeKeeps, intensityFor } from '../lib/sun';
 import type { Dropped } from '../lib/without';
@@ -43,31 +55,8 @@ import { landSurface } from './land-surface';
 import { type SeaFrame, seaSurface } from './sea-surface';
 import { type Aired, type Backed, skyNodes } from './sky-nodes';
 import type { Clouded } from './swift-clouds';
+import { STAND_IN_PUSH } from './tile-store';
 
-const SUN_COLOUR = 0xff_f2_dc;
-/** Moonlight, cool against the sun's warm white. */
-const MOON_COLOUR = 0xb4_c4_e8;
-/**
- * The full moon's share of what the opening's sun lays on level ground, each
- * material's alike, so the waterline keeps its match by night.
- */
-const MOON_SHARE = 0.1;
-
-/** What the sun lays on level land: the land's exposure, bright and unclipped on its greens. */
-const LAND_IRRADIANCE = 2.7;
-/** What the sun lays on the level sea, which keeps its colour at that. */
-const SEA_IRRADIANCE = 1.58;
-
-/** The sky's fill on level ground by day, which both materials take alike. */
-const SKY_INTENSITY = 0.9;
-/**
- * The sky's fill by night, in a moonlit blue: with the moon, level ground at
- * midnight keeps about a quarter of its day light — dim, cool and readable,
- * never black.
- */
-const NIGHT_SKY_INTENSITY = 0.35;
-const SKY_COLOUR = 0xc4_dc_ff;
-const NIGHT_SKY_COLOUR = 0x60_70_a0;
 /**
  * How much brighter level land is lit than the level sea. The sea's colour is
  * raised by it at the waterline, where it meets the land's, so the two lit
@@ -102,13 +91,6 @@ const depthNode = (push = 0) =>
     cameraNear,
     cameraFar,
   );
-
-/**
- * How much farther a stand-in's depth is drawn than it lies, as a share of the
- * view depth: enough that the finer tiles it is cut around win where the two
- * overlap, little enough that it still hides ground beyond it.
- */
-const STAND_IN_PUSH = 0.03;
 
 /** The ground's colour per fragment, `GROUND_STOPS` blended by its interpolated height. */
 function groundColourNode(height: Node<'float'>) {
@@ -184,7 +166,7 @@ export type GroundLighting = CanDispose &
      * Returns the background the look draws behind everything, none for plain.
      */
     readonly dress: (
-      look: Look,
+      look: ThreeLook,
       rippled: boolean,
     ) => Backed['background'] | null;
     /** Hands the rippled sea its frame. */
@@ -212,7 +194,11 @@ export function groundLighting(dropped: Dropped): GroundLighting {
   const seaSun = sun(SEA_IRRADIANCE);
   const landMoon = moon(LAND_IRRADIANCE);
   const seaMoon = moon(SEA_IRRADIANCE);
-  const sky = new HemisphereLight(SKY_COLOUR, 0x40_34_2a, SKY_INTENSITY);
+  const sky = new HemisphereLight(
+    SKY_COLOUR,
+    GROUND_FILL_COLOUR,
+    SKY_INTENSITY,
+  );
   const dayColour = new Color(SKY_COLOUR);
   const nightColour = new Color(NIGHT_SKY_COLOUR);
   const sunColour = new Color(SUN_COLOUR);
@@ -281,7 +267,7 @@ export function groundLighting(dropped: Dropped): GroundLighting {
   };
 
   let fine = false;
-  const dress = (look: Look, rippled: boolean) => {
+  const dress = (look: ThreeLook, rippled: boolean) => {
     fine = isFine(look);
     wearing = look === 'plain' ? null : wear(air[look]());
     const seen = wearing?.seen ?? null;

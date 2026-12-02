@@ -1,4 +1,4 @@
-import { type InLook, LOOKS } from '@/island/shared/play';
+import { type InLook, LOOKS, THREE_LOOKS } from '@/island/shared/play';
 
 import { FRAME_WINDOW } from '../lib/pace';
 import { type Without, WITHOUTS } from '../lib/without';
@@ -18,10 +18,13 @@ type Run = InLook & { readonly cost: Without | undefined };
 /** A run's frames: their mean and the longest of them, ms. */
 type Timed = { readonly meanMs: number; readonly worstMs: number };
 
-/** Each look whole, then each full look without each cost alone. */
-const RUNS: readonly Run[] = [
-  ...LOOKS.map((look) => ({ look, cost: undefined })),
-  ...LOOKS.filter((look) => look !== 'plain').flatMap((look) =>
+/** Each look `scene` offers whole, then each full look of three.js's without each cost alone. */
+const runsOn = (scene: IslandScene): readonly Run[] => [
+  ...LOOKS.filter((look) => scene.offers(look)).map((look) => ({
+    look,
+    cost: undefined,
+  })),
+  ...THREE_LOOKS.filter((look) => look !== 'plain').flatMap((look) =>
     WITHOUTS.map((cost) => ({ look, cost })),
   ),
 ];
@@ -104,7 +107,7 @@ export async function measure(
   );
   let readings: ReadonlyArray<Run & Timed>;
   try {
-    readings = await readAll(scene, onStep, RUNS, []);
+    readings = await readAll(scene, onStep, runsOn(scene), []);
   } finally {
     watch.abort();
     scene.setLook(look);

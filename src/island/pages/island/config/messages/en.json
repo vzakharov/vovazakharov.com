@@ -34,7 +34,12 @@
   },
   "looks": {
     "label": "Look",
-    "names": { "plain": "Plain", "swift": "Swift", "fine": "Fine" }
+    "names": {
+      "plain": "Plain",
+      "swift": "Swift",
+      "fine": "Fine",
+      "real": "Real"
+    }
   },
   "diagnostics": {
     "label": "Diagnostics",

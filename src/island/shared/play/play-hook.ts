@@ -1,22 +1,30 @@
 import type { Readying } from '@/kernel/shared/typings';
 
 /**
- * The island's looks, in the order B steps through them: plain, the default,
- * for a machine short of the others' frame budget; swift, the fine look drawn
- * cheaper; fine, everything at full cost.
+ * The looks three.js draws: plain, the default, for a machine short of the
+ * others' frame budget; swift, the fine look drawn cheaper; fine, everything
+ * at full cost.
  */
-export const LOOKS = ['plain', 'swift', 'fine'] as const;
+export const THREE_LOOKS = ['plain', 'swift', 'fine'] as const;
+export type ThreeLook = (typeof THREE_LOOKS)[number];
+
+/**
+ * The island's looks, in the order B steps through them: three.js's, then
+ * real, the island drawn in WebGPU with no three.js under it, offered only
+ * where the browser has WebGPU.
+ */
+export const LOOKS = [...THREE_LOOKS, 'real'] as const;
 export type Look = (typeof LOOKS)[number];
 
 /** What is drawn in one of the looks, and told which. */
 export type InLook = { readonly look: Look };
 
-/** The look after `look` in `LOOKS`, the first after the last. */
-export const nextLook = (look: Look): Look =>
-  LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length] ?? 'plain';
+/** The look after `look` among `offered`, the first after the last. */
+export const nextLook = (look: Look, offered: readonly Look[] = LOOKS): Look =>
+  offered[(offered.indexOf(look) + 1) % offered.length] ?? 'plain';
 
 /** Whether `look` draws the sky, clouds, haze, trees and the sea's surface. */
-export const isFine = (look: Look): boolean => look !== 'plain';
+export const isFine = (look: ThreeLook): boolean => look !== 'plain';
 
 /**
  * What `/island?play` hands a script on `window[PLAY_HOOK]`, and only when the

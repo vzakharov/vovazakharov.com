@@ -1,0 +1,239 @@
+{
+  "total": {
+    "inputTokens": 173,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 893485,
+    "cacheReadTokens": 14948080,
+    "outputTokens": 133054,
+    "thinkingTokens": 63919,
+    "responses": 87,
+    "costUsd": 22.608920000000005
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-02T19:43:19.601Z",
+    "contextTokens": 130202,
+    "spend": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 49262,
+      "cacheReadTokens": 176205,
+      "outputTokens": 920,
+      "thinkingTokens": 363,
+      "responses": 2,
+      "costUsd": 0.8602650000000001
+    }
+  },
+  "sessionId": "b806ffad-d6cb-5d20-bc6e-7782524b95d0",
+  "branch": "claude/island-real-renderer",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a member of a team; this message is your whole brief, written by the lead session (`session_01WLCYzx9AHgVwSKJhKGdUch`). Write English. You have been rou…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzyBC6X23XW5L3Ne5hb",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-02T19:43:13.585Z",
+  "lastResponseAt": "2026-12-02T20:21:19.015Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 173,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 893485,
+    "cacheReadTokens": 14948080,
+    "outputTokens": 133054,
+    "thinkingTokens": 63919,
+    "responses": 87,
+    "costUsd": 22.608920000000005
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-fable-5-2/standard": {
+      "inputTokens": 173,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 893485,
+      "cacheReadTokens": 14948080,
+      "outputTokens": 133054,
+      "thinkingTokens": 63919,
+      "responses": 87,
+      "costUsd": 22.608920000000005
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-02T19:46:58.924Z",
+      "trigger": "auto",
+      "compactedFrom": 230267,
+      "summaryChars": 21401,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 15,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 150185,
+          "cacheReadTokens": 1358420,
+          "outputTokens": 12346,
+          "thinkingTokens": 10065,
+          "responses": 8,
+          "costUsd": 3.1686039999999998
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 11233,
+        "estimatedUsd": 0.1932076
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-02T19:51:16.145Z",
+      "trigger": "auto",
+      "compactedFrom": 223168,
+      "summaryChars": 30483,
+      "reorientation": {
+        "endedBy": "oriented",
+        "endedOn": null,
+        "endedAt": "2026-12-02T19:51:17.463Z",
+        "contextTokens": 141873,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 3
+        },
+        "estimatedTokens": 14349,
+        "estimatedUsd": 0.2384938
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-02T19:56:19.455Z",
+      "trigger": "auto",
+      "compactedFrom": 223170,
+      "summaryChars": 27851,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/island/shared/frame/layer.ts",
+        "endedAt": "2026-12-02T19:57:44.068Z",
+        "contextTokens": 193995,
+        "spend": {
+          "inputTokens": 12,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 108800,
+          "cacheReadTokens": 866429,
+          "outputTokens": 7880,
+          "thinkingTokens": 6086,
+          "responses": 6,
+          "costUsd": 2.2293818
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 12908,
+        "estimatedUsd": 0.2478336
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-02T20:02:46.911Z",
+      "trigger": "auto",
+      "compactedFrom": 224978,
+      "summaryChars": 29371,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/island/pages/island/ui/painter.ts",
+        "endedAt": "2026-12-02T20:04:19.675Z",
+        "contextTokens": 169842,
+        "spend": {
+          "inputTokens": 6,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 83256,
+          "cacheReadTokens": 354388,
+          "outputTokens": 3151,
+          "thinkingTokens": 1657,
+          "responses": 3,
+          "costUsd": 1.5290616
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 15872,
+        "estimatedUsd": 0.285696
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-02T20:10:43.318Z",
+      "trigger": "auto",
+      "compactedFrom": 232426,
+      "summaryChars": 26944,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-02T20:20:34.408Z",
+        "contextTokens": 209586,
+        "spend": {
+          "inputTokens": 45,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 123633,
+          "cacheReadTokens": 3611464,
+          "outputTokens": 17131,
+          "thinkingTokens": 4602,
+          "responses": 22,
+          "costUsd": 3.3860208000000007
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 3,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 193
+  }
+}

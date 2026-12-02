@@ -3,7 +3,7 @@ import type { Group, MeshLambertNodeMaterial } from 'three/webgpu';
 import type { CanDispose } from '@/kernel/shared/typings';
 
 import { type CubeCell, unit, type Vec3 } from '@/island/shared/globe';
-import type { Look } from '@/island/shared/play';
+import type { ThreeLook } from '@/island/shared/play';
 
 import type { Dropped } from '../lib/without';
 import { floorIn } from '../model/forest-floor';
@@ -24,7 +24,7 @@ import { type Rolled, rolledOf } from './tree-rolled';
 import { SMALL, treeStands } from './tree-stands';
 
 /** A look that draws trees. */
-type TreeLook = Exclude<Look, 'plain'>;
+type TreeLook = Exclude<ThreeLook, 'plain'>;
 
 /** What a look spends on trees. */
 type Spent = {
@@ -69,7 +69,7 @@ export type TreeView = CanDispose & {
   /** The ground to stand trees on; every tree of another is let go. Null until a world's field is in hand. */
   readonly setGround: (ground: TreeGround | null) => void;
   /** How the trees draw: not at all in the plain look, with fewer triangles in the swift one. */
-  readonly drawAs: (look: Look) => void;
+  readonly drawAs: (look: ThreeLook) => void;
   /**
    * Places the trees for an eye at `position` (world metres), `height` metres
    * over the ground, with the wind as it blows at `seconds`: rolls a few of
