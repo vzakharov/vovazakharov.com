@@ -4,7 +4,7 @@ import { cross, unit, type Vec3 } from '@/island/shared/globe';
 export const NEAR = 0.5;
 
 /** Which way a camera faces, in the world. */
-export type Facing = {
+type Facing = {
   /** Unit vector the camera looks along. */
   readonly forward: Vec3;
   /** Unit vector screen-up points along, square to `forward`. */

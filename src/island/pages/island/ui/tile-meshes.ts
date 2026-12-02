@@ -17,12 +17,11 @@ import {
 } from '../model/cover-attribute';
 import { indicesOutside } from '../model/piece-indices';
 import { HEIGHT_ATTRIBUTE, type StandInMaterials } from './ground-lighting';
-import type { TileSurfaces } from './tile-store';
+import type { Built, TileSurfaces } from './tile-store';
 
 /** A surface's mesh, what it was built from, whose arrays it shares, and its material as a stand-in. */
-type Surface = {
+type Surface = Built & {
   readonly whole: Mesh;
-  readonly built: TileMesh<CubeCell>;
   readonly standIn: Material;
 };
 

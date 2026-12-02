@@ -7,20 +7,23 @@ import {
 
 import { HOUR_SECONDS } from '@/nature/shared/swell';
 
+import type { Heavens } from '@/island/shared/frame';
 import { unit, type Vec3 } from '@/island/shared/globe';
 import { isFine, type ThreeLook } from '@/island/shared/play';
 import { MAX_HEIGHT } from '@/island/features/eye';
 
-import type { Heavens } from '../lib/day';
 import { skyColour } from '../lib/sky-colour';
 import type { GroundLighting } from './ground-lighting';
 
-export type SceneLook = {
+export type ThreeLooked = {
   /**
    * Draws in `look`, plain being the default; before the renderer is up,
    * only remembers which.
    */
   readonly setLook: (look: ThreeLook) => void;
+};
+
+export type SceneLook = ThreeLooked & {
   /** The renderer is up: dresses the scene in the current look, and draws. */
   readonly start: () => void;
   /**

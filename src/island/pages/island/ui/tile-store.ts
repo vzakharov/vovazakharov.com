@@ -7,6 +7,7 @@ import {
   CUBE_MIN_LEVEL,
   cubeTileId,
   type TileKeyed,
+  type TileMesh,
 } from '@/island/entities/terrain';
 
 import { type FilledTile, orderId } from '../lib/tile-protocol';
@@ -31,14 +32,19 @@ export type HeldTiles = CanDispose & {
   readonly clear: () => void;
 };
 
+/** A tile's surface, all of it. */
+type Whole<S> = { readonly whole: S };
+
+/** The mesh a surface was made from, whose indices its cuts are taken from. */
+export type Built = { readonly built: TileMesh<CubeCell> };
+
 /**
  * One piece as a renderer shows it: a tile whole, or with `cut` the same tile
  * less the finer tiles drawn over it, `offset` metres from the eye to its
  * centre — the subtraction is float64, so only the small remainder reaches
  * the GPU.
  */
-export type ShownPiece<S, P> = {
-  readonly whole: S;
+type ShownPiece<S, P> = Whole<S> & {
   readonly cut: P | null;
   readonly offset: Vec3;
 };
@@ -82,8 +88,8 @@ export type TileStore = HeldTiles & {
 
 /** `centre` is the tile's world position, float64. */
 type Held<S, P> = TileKeyed<CubeCell> &
-  Readonly<Centred<Vec3>> & {
-    readonly whole: S;
+  Readonly<Centred<Vec3>> &
+  Whole<S> & {
     /** The tile less `cut`, the last such piece drawn. */
     partial: { readonly cut: string; readonly part: P } | null;
     lastDrawn: number;

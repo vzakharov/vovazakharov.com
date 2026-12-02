@@ -1,8 +1,8 @@
-import type { Lamps } from '@/island/shared/frame';
+import type { Lamps, Sunlit } from '@/island/shared/frame';
 import { dot, type Vec3 } from '@/island/shared/globe';
 
 import { lightThrough, tintOf } from './air';
-import { daylight, SUN_ELEVATION, type Sunlit } from './day';
+import { daylight, SUN_ELEVATION } from './day';
 import { linearOf, type Rgb } from './land-colour';
 import { eyeKeeps, intensityFor } from './sun';
 

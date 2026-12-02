@@ -1,15 +1,33 @@
 {
   "total": {
-    "inputTokens": 173,
+    "inputTokens": 50410,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 893485,
-    "cacheReadTokens": 14948080,
-    "outputTokens": 133054,
-    "thinkingTokens": 63919,
-    "responses": 87,
-    "costUsd": 22.608920000000005
+    "cacheWrite1hTokens": 1018132,
+    "cacheReadTokens": 19243703,
+    "outputTokens": 146904,
+    "thinkingTokens": 65928,
+    "responses": 113,
+    "costUsd": 26.418292600000008
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-02T22:55:43.039Z",
+    "subjectLine": "feat: the island drawn in raw WebGPU as a fourth look, real",
+    "parts": [
+      {
+        "hours": 30.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "a second renderer from nothing: reverse-Z stage, layer seam, tile uploads, WGSL pipelines and the frame conventions later layers build on"
+      },
+      {
+        "hours": 10.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "the land's colour bands and noise ported from TSL to WGSL have to match the plain look by eye at five heights"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -34,18 +52,18 @@
   "url": "https://claude.ai/code/session_01WLCYzyBC6X23XW5L3Ne5hb",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-02T19:43:13.585Z",
-  "lastResponseAt": "2026-12-02T20:21:19.015Z",
+  "lastResponseAt": "2026-12-02T22:59:34.587Z",
   "pricesAsOf": "2026-11-03",
-  "claudeCodeTotalUsd": null,
+  "claudeCodeTotalUsd": 26.4616616,
   "ownTurns": {
-    "inputTokens": 173,
+    "inputTokens": 50410,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 893485,
-    "cacheReadTokens": 14948080,
-    "outputTokens": 133054,
-    "thinkingTokens": 63919,
-    "responses": 87,
-    "costUsd": 22.608920000000005
+    "cacheWrite1hTokens": 1018132,
+    "cacheReadTokens": 19243703,
+    "outputTokens": 146904,
+    "thinkingTokens": 65928,
+    "responses": 113,
+    "costUsd": 26.418292600000008
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,14 +77,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 173,
+      "inputTokens": 50410,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 893485,
-      "cacheReadTokens": 14948080,
-      "outputTokens": 133054,
-      "thinkingTokens": 63919,
-      "responses": 87,
-      "costUsd": 22.608920000000005
+      "cacheWrite1hTokens": 1018132,
+      "cacheReadTokens": 19243703,
+      "outputTokens": 146904,
+      "thinkingTokens": 65928,
+      "responses": 113,
+      "costUsd": 26.418292600000008
     }
   },
   "warnings": [],
@@ -223,17 +241,54 @@
         "estimatedUsd": 0.0
       },
       "billedUsd": null
+    },
+    {
+      "at": "2026-12-02T20:39:45.077Z",
+      "trigger": "auto",
+      "compactedFrom": 224162,
+      "summaryChars": 18058,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 50222,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 116907,
+          "cacheReadTokens": 2549939,
+          "outputTokens": 11662,
+          "thinkingTokens": 1760,
+          "responses": 18,
+          "costUsd": 3.2487558
+        }
+      },
+      "rereads": {
+        "calls": 4,
+        "byTool": {
+          "Read": 3,
+          "Bash": 1
+        },
+        "estimatedTokens": 10622,
+        "estimatedUsd": 0.1720764
+      },
+      "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 3,
+    "chat": 32,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 193
+    ".md": 193,
+    ".json": 5,
+    ".ts": 1747,
+    ".tsx": 0,
+    ".scss": 7,
+    ".wgsl": 204
   }
 }

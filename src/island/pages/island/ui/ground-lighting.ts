@@ -31,11 +31,12 @@ import {
 
 import type { CanDispose } from '@/kernel/shared/typings';
 
+import type { Heavens } from '@/island/shared/frame';
 import { dot, R, type Vec3 } from '@/island/shared/globe';
 import { isFine, type ThreeLook } from '@/island/shared/play';
 
 import { lightThrough, tintOf } from '../lib/air';
-import { daylight, type Heavens, SUN_ELEVATION } from '../lib/day';
+import { daylight, SUN_ELEVATION } from '../lib/day';
 import {
   GROUND_FILL_COLOUR,
   LAND_IRRADIANCE,

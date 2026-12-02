@@ -1,12 +1,11 @@
 import { assemble } from '@/gpu/shared/shader';
 
 import type { LayerMaker, Stage } from '@/island/shared/frame';
-import type { CubeCell } from '@/island/shared/globe';
-import { cubeTileId, type TileMesh } from '@/island/entities/terrain';
+import { cubeTileId } from '@/island/entities/terrain';
 
 import { LAND_VERTEX, packTile } from '../../lib/pack-tile';
 import { indicesOutside } from '../../model/piece-indices';
-import { STAND_IN_PUSH, type TileSurfaces } from '../tile-store';
+import { type Built, STAND_IN_PUSH, type TileSurfaces } from '../tile-store';
 import { LAND_LAYER } from './land-layer.shader.generated';
 
 /** Floats a piece carries to the GPU each frame: its offset and its depth's scale. */
@@ -20,14 +19,12 @@ type Indexed = {
   readonly format: GPUIndexFormat;
 };
 
-/** A tile's land on the GPU, and the mesh its cuts are indexed from. */
-type LandSurface = Indexed & {
-  readonly vertices: GPUBuffer;
-  readonly built: TileMesh<CubeCell>;
-};
+type Vertexed = { readonly vertices: GPUBuffer };
 
-type Shown = {
-  readonly vertices: GPUBuffer;
+/** A tile's land on the GPU, and the mesh its cuts are indexed from. */
+type LandSurface = Indexed & Vertexed & Built;
+
+type Shown = Vertexed & {
   readonly drawn: Indexed;
   readonly piece: readonly [number, number, number, number];
 };

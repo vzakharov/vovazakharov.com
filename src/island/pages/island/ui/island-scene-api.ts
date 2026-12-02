@@ -1,14 +1,13 @@
-import type { CanDispose } from '@/kernel/shared/typings';
-
 import type { Look } from '@/island/shared/play';
 
 import type { Pace } from '../lib/pace';
 import type { Pose } from '../lib/place-hash';
 import type { Where } from '../lib/where-line';
 import type { Without } from '../lib/without';
+import type { Started } from './painter';
 
 /** A scene with `LOOKS`. */
-export type LookSwitch = {
+type LookSwitch = {
   /** Draws in `look`, plain being the default; a look the browser cannot draw is not taken. */
   readonly setLook: (look: Look) => void;
   /** Steps to the look after the current one: what the page's look button does. */
@@ -20,12 +19,10 @@ export type LookTold = {
   onLook: (look: Look) => void;
 };
 
-export type IslandScene = CanDispose &
-  LookSwitch & {
+export type IslandScene = LookSwitch &
+  Started & {
     /** Whether this browser can draw `look`. */
     readonly offers: (look: Look) => boolean;
-    /** Resolves once the first frame is drawn. */
-    readonly ready: Promise<void>;
     /** Steps the eye `dt` seconds by the player's input (none under play) and draws; returns the metres it moved. */
     readonly frame: (dt: number) => number;
     /** Puts the eye `m` metres up; resolves once every tile it then selects is drawn. */
@@ -38,8 +35,6 @@ export type IslandScene = CanDispose &
     readonly turnTo: (heading: number) => Promise<void>;
     /** Raises the view `look` radians above its height's pitch, resolving as `setHeight` does. */
     readonly lookTo: (look: number) => Promise<void>;
-    /** `'webgpu'` or `'webgl2'`, once ready. */
-    readonly backend: () => string;
     /** Ms the worker took to build the current world's field; throws until it lands. */
     readonly buildMs: () => number;
     /**

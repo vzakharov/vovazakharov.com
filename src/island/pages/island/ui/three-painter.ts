@@ -9,7 +9,7 @@ import { groundLighting } from './ground-lighting';
 import { rollLattice } from './lattice-value';
 import { oceanGlobe } from './ocean-globe';
 import type { Painter, PainterParams } from './painter';
-import { sceneLook } from './scene-look';
+import { sceneLook, type ThreeLooked } from './scene-look';
 import { tileMeshes } from './tile-meshes';
 import { tileStore } from './tile-store';
 import { treeView } from './tree-view';
@@ -20,10 +20,8 @@ const FAR = 4 * (R + MAX_HEIGHT);
 /** Device pixels a CSS pixel at most: past it a frame costs more than it shows. */
 const MAX_PIXEL_RATIO = 2;
 
-export type ThreePainter = Required<Painter> & {
-  /** Draws in `look`, and lays the trees out for it. */
-  readonly setLook: (look: ThreeLook) => void;
-};
+/** `setLook` draws in the look, and lays the trees out for it. */
+export type ThreePainter = Required<Painter> & ThreeLooked;
 
 /**
  * The island as three.js draws it on `canvas`, opening in `look`: three's
