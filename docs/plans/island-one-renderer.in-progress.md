@@ -151,10 +151,14 @@ the message.
 Where each stopped (20:22Z), and what it does first on resuming, after merging
 `origin/main`:
 
-- **`claude/island-gpu-kit`** — 28a07577 was its last reported head (HDR and
-  depth targets, `cover`, mips, bloom, pass timer, camera math in
-  `@/gpu/shared/{frame,bloom,view}`; not yet frame-diffed against the cube). No
-  pause report. Next: the lens stage, then the temporal resolve.
+- **`claude/island-gpu-kit`** — 55e5aa07, WIP; typecheck and eslint pass, the
+  other gates and the frame diff against `tmp/kit-before` have not run. In
+  `gpu`: HDR and depth targets, `cover`, mips, bloom, pass timer, camera math
+  (`@/gpu/shared/{frame,bloom,view}`), and the temporal resolve as
+  `createTemporalResolve<D>(device, { unitMetres, skyMetres, consoleName })` in
+  `src/gpu/shared/temporal`, no longer reading the cube's `SIGHT`. Next: the
+  history weight as a parameter of that API, the cube passing its own; gates;
+  re-shoot and diff.
 - **`claude/island-nature-outdoors`** — no pause report; was mid-way through the
   sea-state move, fixing imports. Read the branch for its head.
 - **`claude/island-real-renderer`** — 9f701b02, WIP, type-checks; `type-overlap`
