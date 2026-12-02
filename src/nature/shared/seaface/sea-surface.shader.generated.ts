@@ -1,13 +1,17 @@
-// The sea's own bindings (group 1), its mesh, and the surface read from the
-// wave maps: where a still point is carried to, and the slope statistics
-// under a pixel.
+// Generated from sea-surface.wgsl by `pnpm shaders:codegen`. Edit the
+// source, not here — the vet run regenerates this file and fails when it had to.
 
-import package::nature::shared::outdoors::outdoor_frame::frame;
-import package::nature::shared::outdoors::outdoor_stage::clipOf;
-import package::cube::widgets::outdoors::surface::sea::shore::lib::sea_shore::{offshore, level, calm};
-import super::sea_surface_numbers::{SEA_HUB, SEA_GROWTH, WAVE_TILE};
-import package::nature::shared::sea::sea_tables::{CASCADES, SIDES, SPOKES};
+import { wgsl } from '@/gpu/shared/shader/wgsl';
 
+import { OUTDOOR_FRAME } from '../outdoors/outdoor-frame';
+import { OUTDOOR_STAGE } from '../outdoors/outdoor-stage.shader.generated';
+import { SEA_TABLES } from '../sea/sea-tables';
+import { SEA_SHORE } from './sea-shore.shader.generated';
+import { SEA_SURFACE_NUMBERS } from './sea-surface-numbers';
+
+export const SEA_SURFACE = wgsl(
+  'nature/shared/seaface/sea-surface',
+  /* wgsl */ `
 /// How far apart the slow surface is read for its own slope, metres.
 const SWELL_STEP = 0.4;
 
@@ -23,8 +27,8 @@ struct SeaGrid {
 @group(1) @binding(3) var slopeMap: texture_2d_array<f32>;
 @group(1) @binding(4) var momentMap: texture_2d_array<f32>;
 
-/// How far the wind's waves carry the still surface's point `still`, for a
-/// mesh whose cells are `cell` metres wide there: waves a cell cannot draw
+/// How far the wind's waves carry the still surface's point \`still\`, for a
+/// mesh whose cells are \`cell\` metres wide there: waves a cell cannot draw
 /// are left out.
 fn carried(still: vec2f, cell: f32) -> vec3f {
   let quiet = calm(still);
@@ -97,8 +101,8 @@ struct Waves {
   squeeze: f32,
 }
 
-/// The wind's waves about `still`, filtered over the pixel's footprint
-/// `across` and `down` the screen, each cascade let through by `quiet`.
+/// The wind's waves about \`still\`, filtered over the pixel's footprint
+/// \`across\` and \`down\` the screen, each cascade let through by \`quiet\`.
 fn wavesAt(still: vec2f, across: vec2f, down: vec2f, quiet: vec4f) -> Waves {
   var waves: Waves;
   for (var i = 0u; i < CASCADES; i++) {
@@ -124,3 +128,10 @@ fn wavesAt(still: vec2f, across: vec2f, down: vec2f, quiet: vec4f) -> Waves {
   }
   return waves;
 }
+`,
+  OUTDOOR_FRAME,
+  OUTDOOR_STAGE,
+  SEA_SHORE,
+  SEA_SURFACE_NUMBERS,
+  SEA_TABLES,
+);

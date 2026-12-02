@@ -5,7 +5,7 @@
 import package::nature::shared::swell::swell_course::SWELL_RUNS;
 import package::gpu::shared::shader::hash::{valueNoise, fbm, cellWalls};
 import super::sea_foam_numbers::SWELL_PERIOD;
-import package::cube::widgets::outdoors::surface::sea::shore::lib::sea_shore::Shore;
+import super::sea_shore::Shore;
 
 /// Seconds over which the foam a breaker leaves behind thins to 1/e.
 const TRAIL_LASTS = 2.2;

@@ -1,32 +1,34 @@
-// The sea at the shore, for the sea's own shader: `level(xz)`, the slow
-// surface the wind's waves ride; `calm(xz)`, how much of each cascade the
-// place lets through; and `shoreAt(xz)`, everything about the surf and the
-// swash at a point that foam and the bed's light are drawn from.
+// Generated from sea-shore.wgsl by `pnpm shaders:codegen`. Edit the
+// source, not here — the vet run regenerates this file and fails when it had to.
 
-import package::cube::entities::island::height::model::island_height::islandHeight;
-import package::nature::shared::outdoors::outdoor_frame::frame;
-import package::cube::entities::island::sea::model::shore_cusps::cuspAt;
-import package::nature::shared::swell::swell_train::{turnsAt, crestOf};
-import package::nature::shared::swell::swell_course::{SWELL_RUNS, SWELL_PACE};
-import package::cube::entities::island::shore::level::model::water_level::{waterLevel, shoreRise};
-import package::nature::shared::shore::shore_level::{shoreFacing, shoreDepth, sheltered, shoreDelay, brokenAt, sheetDepth, swellLevel};
-import package::nature::shared::sea::sea_shore_numbers::{OFFSHORE_FROM, OFFSHORE_TO, SWELL_DIES_FROM, SWELL_DIES_TO};
+import { wgsl } from '@/gpu/shared/shader/wgsl';
 
+import { OUTDOOR_FRAME } from '../outdoors/outdoor-frame';
+import { SEA_SHORE_NUMBERS } from '../sea/sea-shore-numbers';
+import { SHORE_LEVEL } from '../shore/shore-level.shader.generated';
+import { SWELL_COURSE } from '../swell/swell-course';
+import { SWELL_TRAIN } from '../swell/swell-train.shader.generated';
+import { GROUND } from '../world/ground.shader.generated';
+import { SHORE_WATER } from '../world/shore-water.shader.generated';
+
+export const SEA_SHORE = wgsl(
+  'nature/shared/seaface/sea-shore',
+  /* wgsl */ `
 /// 0 by the island, 1 out where the open sea's own swell has taken over.
 fn offshore(xz: vec2f) -> f32 {
   return smoothstep(OFFSHORE_FROM, OFFSHORE_TO, length(xz));
 }
 
-/// The slow surface the wind's waves ride at `xz`, metres over the still sea.
+/// The slow surface the wind's waves ride at \`xz\`, metres over the still sea.
 fn level(xz: vec2f) -> f32 {
   let off = offshore(xz);
   if (off >= 1.0) {
     return 0.0;
   }
-  return (1.0 - off) * waterLevel(xz, frame.clock.x);
+  return (1.0 - off) * seaLevel(xz, frame.clock.x);
 }
 
-/// How much of each cascade water `depth` metres deep lets through, `off`
+/// How much of each cascade water \`depth\` metres deep lets through, \`off\`
 /// of the way offshore.
 fn calmOver(off: f32, depth: f32) -> vec4f {
   return
@@ -38,13 +40,13 @@ fn calmOver(off: f32, depth: f32) -> vec4f {
     );
 }
 
-/// `calmOver` at `xz` by the still sea's depth there.
+/// \`calmOver\` at \`xz\` by the still sea's depth there.
 fn calm(xz: vec2f) -> vec4f {
   let off = offshore(xz);
   if (off >= 1.0) {
     return vec4f(1.0);
   }
-  return calmOver(off, -islandHeight(xz));
+  return calmOver(off, -groundHeight(xz));
 }
 
 /// The surf and the swash at one point, now.
@@ -66,16 +68,16 @@ struct Shore {
   sheet: vec2f,
 }
 
-/// Everything about the surf and the swash at `xz`, now.
+/// Everything about the surf and the swash at \`xz\`, now.
 fn shoreAt(xz: vec2f) -> Shore {
   var shore: Shore;
   let t = frame.clock.x;
-  shore.bed = islandHeight(xz);
-  let rise = shoreRise(xz);
+  shore.bed = groundHeight(xz);
+  let rise = groundRise(xz);
   let facing = shoreFacing(dot(rise, SWELL_RUNS), length(rise), shore.bed);
   let depth = shoreDepth(shore.bed);
   shore.shelter = sheltered(facing);
-  let tongue = cuspAt(xz);
+  let tongue = shoreCusp(xz);
   shore.tau = t - dot(xz, SWELL_RUNS) * SWELL_PACE - shoreDelay(depth);
   let turns = turnsAt(shore.tau);
   let n = floor(turns);
@@ -91,3 +93,12 @@ fn shoreAt(xz: vec2f) -> Shore {
     swellLevel(dot(xz, SWELL_RUNS), shore.bed, shore.shelter, tongue, t);
   return shore;
 }
+`,
+  GROUND,
+  OUTDOOR_FRAME,
+  SWELL_TRAIN,
+  SWELL_COURSE,
+  SHORE_WATER,
+  SHORE_LEVEL,
+  SEA_SHORE_NUMBERS,
+);

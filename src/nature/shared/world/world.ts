@@ -1,6 +1,8 @@
 import { assemble, type Wgsl, wgsl } from '@/gpu/shared/shader';
 
+import { GROUND } from './ground.shader.generated';
 import { GROUND_WETNESS } from './ground-wetness.shader.generated';
+import { SHORE_WATER } from './shore-water.shader.generated';
 import { SUN_SHADOW } from './sun-shadow.shader.generated';
 
 /**
@@ -10,7 +12,12 @@ import { SUN_SHADOW } from './sun-shadow.shader.generated';
  * `worldSource`, with the consumer's module of the same functions in its
  * place.
  */
-const WORLD_SLOTS: ReadonlySet<Wgsl> = new Set([GROUND_WETNESS, SUN_SHADOW]);
+const WORLD_SLOTS: ReadonlySet<Wgsl> = new Set([
+  GROUND,
+  GROUND_WETNESS,
+  SHORE_WATER,
+  SUN_SHADOW,
+]);
 
 /**
  * A consumer's module for `slot`: `listing` declares every function the slot

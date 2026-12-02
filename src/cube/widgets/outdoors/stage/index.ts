@@ -5,4 +5,4 @@ export {
   type CubeFrame,
   packCubeState,
 } from './lib/cube-state';
-export { SCENE_TARGETS } from './lib/scene-targets.shader.generated';
+export { SCENE_OUTPUT } from './lib/scene-output.shader.generated';

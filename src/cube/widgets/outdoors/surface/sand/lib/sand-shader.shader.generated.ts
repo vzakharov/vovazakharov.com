@@ -14,7 +14,7 @@ import { WATER_BODY, WATER_LIGHT } from '@/nature/shared/water';
 
 import { ISLAND_HEIGHT } from '@/cube/entities/island';
 
-import { CUBE_SHADOW, SCENE_TARGETS } from '../../../stage';
+import { CUBE_SHADOW, SCENE_OUTPUT } from '../../../stage';
 import { SAND_MESH_NUMBERS } from './sand-mesh-numbers';
 
 export const SAND_SHADER = wgsl(
@@ -102,7 +102,7 @@ fn fragmentMain(in: SandVertex) -> Scene {
   ISLAND_HEIGHT,
   OUTDOOR_FRAME,
   OUTDOOR_STAGE,
-  SCENE_TARGETS,
+  SCENE_OUTPUT,
   WATER_BODY,
   WATER_LIGHT,
   SAND_MATERIAL,

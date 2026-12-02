@@ -11,7 +11,7 @@ import {
 } from '@/nature/shared/outdoors';
 import { WATER_BODY } from '@/nature/shared/water';
 
-import { SCENE_TARGETS } from '../../../stage';
+import { SCENE_OUTPUT } from '../../../stage';
 import { SKY_SHADER_NUMBERS } from './sky-shader-numbers';
 
 export const SKY_SHADER = wgsl(
@@ -44,7 +44,7 @@ fn fragmentMain(@builtin(position) position: vec4f) -> Scene {
 `,
   OUTDOOR_FRAME,
   OUTDOOR_STAGE,
-  SCENE_TARGETS,
+  SCENE_OUTPUT,
   STAGE_NUMBERS,
   WATER_BODY,
   CLEAR_SKY,

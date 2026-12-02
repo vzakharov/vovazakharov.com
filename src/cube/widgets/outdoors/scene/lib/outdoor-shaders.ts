@@ -1,8 +1,11 @@
 import { AERIAL, DAYLIGHT } from '@/nature/shared/air';
 import { OUTDOOR_STAGE } from '@/nature/shared/outdoors';
+import { SEA } from '@/nature/shared/seaface';
 import { SKY, SKY_CLOUD_SHADER } from '@/nature/shared/sky';
 import {
+  GROUND,
   GROUND_WETNESS,
+  SHORE_WATER,
   SUN_SHADOW,
   supplies,
   worldSource,
@@ -11,12 +14,13 @@ import {
 import type { Wgsl } from '@/cube/shared/shader';
 import {
   ISLAND_HEIGHT,
+  SHORE_CUSPS,
   SHORE_WETNESS,
   WATER_LEVEL,
 } from '@/cube/entities/island';
 
 import { CUBE_SHADOW } from '../../stage';
-import { SAND_SHADER, SEA, SHELL_SHADER, SKY_SHADER } from '../../surface';
+import { SAND_SHADER, SHELL_SHADER, SKY_SHADER } from '../../surface';
 
 /**
  * Every outdoor shader by name, as the roots it is assembled from: a layer
@@ -46,6 +50,20 @@ const HEAD = 'diagnostic(off, derivative_uniformity);';
 /** What nature's outdoors leaves to its world, as the cube's island has it. */
 const CUBE_WORLD = [
   supplies(
+    GROUND,
+    /* wgsl */ `
+fn groundHeight(xz: vec2f) -> f32 {
+  return islandHeight(xz);
+}
+
+fn groundRise(xz: vec2f) -> vec2f {
+  return shoreRise(xz);
+}
+`,
+    ISLAND_HEIGHT,
+    WATER_LEVEL,
+  ),
+  supplies(
     GROUND_WETNESS,
     /* wgsl */ `
 fn groundWetness(xz: vec2f, t: f32) -> vec2f {
@@ -53,6 +71,20 @@ fn groundWetness(xz: vec2f, t: f32) -> vec2f {
 }
 `,
     SHORE_WETNESS,
+  ),
+  supplies(
+    SHORE_WATER,
+    /* wgsl */ `
+fn seaLevel(xz: vec2f, t: f32) -> f32 {
+  return waterLevel(xz, t);
+}
+
+fn shoreCusp(xz: vec2f) -> f32 {
+  return cuspAt(xz);
+}
+`,
+    WATER_LEVEL,
+    SHORE_CUSPS,
   ),
   supplies(
     SUN_SHADOW,

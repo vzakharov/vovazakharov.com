@@ -1,6 +1,6 @@
-import { RINGS, TILE } from '@/nature/shared/sea';
+import { f32, wgsl } from '@/gpu/shared/shader';
 
-import { f32, wgsl } from '@/cube/shared/shader';
+import { RINGS, TILE } from '@/nature/shared/sea';
 
 /** Metres: the radius at which the mesh's rings stop growing by a fixed step. */
 const HUB = 0.5;

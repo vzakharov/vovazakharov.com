@@ -4,7 +4,7 @@
 
 import package::nature::shared::outdoors::outdoor_stage::{clipOf, metresTo};
 import package::nature::shared::outdoors::outdoor_frame::frame;
-import package::cube::widgets::outdoors::stage::lib::scene_targets::{Scene, lit};
+import package::cube::widgets::outdoors::stage::lib::scene_output::{Scene, lit};
 import package::cube::widgets::outdoors::stage::lib::cube_state::cubeState;
 import package::cube::entities::island::land::model::place::CUBE_METRES;
 import package::cube::entities::island::land::model::ladder::{LADDER_FOOT, LADDER_UP, LADDER_ACROSS, LADDER_OUT, LADDER_RUNGS, LADDER_SIZE};

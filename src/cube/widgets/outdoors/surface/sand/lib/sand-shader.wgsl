@@ -8,7 +8,7 @@ import package::cube::widgets::outdoors::stage::lib::cube_shadow::cubeShadow;
 import package::cube::entities::island::height::model::island_height::islandHeight;
 import package::nature::shared::outdoors::outdoor_frame::frame;
 import package::nature::shared::outdoors::outdoor_stage::clipOf;
-import package::cube::widgets::outdoors::stage::lib::scene_targets::{Scene, lit};
+import package::cube::widgets::outdoors::stage::lib::scene_output::{Scene, lit};
 import package::nature::shared::water::water_body::{throughWater, underStill};
 import package::nature::shared::water::water_light::kept;
 import package::nature::shared::sand::sand_material::{SWASH_TOP, SandPoint, sandWetness, sandLight};

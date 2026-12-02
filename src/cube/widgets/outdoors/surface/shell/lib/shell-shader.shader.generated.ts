@@ -8,7 +8,7 @@ import { OUTDOOR_FRAME, OUTDOOR_STAGE } from '@/nature/shared/outdoors';
 
 import { LADDER_WGSL, WORLD } from '@/cube/entities/island';
 
-import { CUBE_SHADOW, CUBE_STATE, SCENE_TARGETS } from '../../../stage';
+import { CUBE_SHADOW, CUBE_STATE, SCENE_OUTPUT } from '../../../stage';
 import { SHELL_MATERIAL } from './shell-material.shader.generated';
 import { SHELL_SALT } from './shell-salt';
 import { SHELL_SHADER_NUMBERS } from './shell-shader-numbers';
@@ -212,7 +212,7 @@ fn fragmentMain(s: ShellSeen) -> Scene {
 `,
   OUTDOOR_STAGE,
   OUTDOOR_FRAME,
-  SCENE_TARGETS,
+  SCENE_OUTPUT,
   CUBE_STATE,
   WORLD,
   LADDER_WGSL,

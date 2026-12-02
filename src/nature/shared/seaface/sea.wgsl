@@ -1,28 +1,27 @@
-// Generated from sea.wgsl by `pnpm shaders:codegen`. Edit the
-// source, not here — the vet run regenerates this file and fails when it had to.
+// The sea's fragment: one pixel of water, lit. It writes the scene pass's
+// three targets — light with metres from the eye in its alpha, the two
+// mirror targets empty, since the sea reflects the sky map itself — and its
+// own depth, so the swash's thin sheet lies over the sand's mesh.
 
-import { HASH, wgsl } from '@/gpu/shared/shader';
+import package::nature::shared::air::aerial::aerial;
+import package::nature::shared::world::sun_shadow::sunShadow;
+import package::nature::shared::world::ground::groundHeight;
+import package::nature::shared::outdoors::outdoor_frame::frame;
+import package::nature::shared::sky::sky::skyRadiance;
+import package::nature::shared::outdoors::stage_numbers::SKY_METRES;
+import package::nature::shared::air::sun::{SUN_LIGHT, SKY_FILL, HORIZON_FILL};
+import package::nature::shared::sand::sand_colour::sandBed;
+import package::gpu::shared::shader::hash::fbm;
+import super::sea_foam::{lace, foamThickness, bubbles};
+import super::sea_light::{mirrored, glitter, upwelling};
+import super::sea_numbers::UNSEEN_SPREAD;
+import super::sea_shore::{Shore, offshore, calm, calmOver, shoreAt};
+import super::sea_surface::{SeaVarying, waveSampler, slopeMap, wavesAt};
+import super::sea_surface_numbers::WAVE_TILE;
+import package::nature::shared::sea::sea_tables::{CASCADES, SIDES};
+import package::nature::shared::water::water_body::sunEntering;
+import package::nature::shared::water::water_light::{DROWNED, fresnel, kept};
 
-import { AERIAL, SUN } from '@/nature/shared/air';
-import { OUTDOOR_FRAME, STAGE_NUMBERS } from '@/nature/shared/outdoors';
-import { SAND_COLOUR } from '@/nature/shared/sand';
-import { SEA_TABLES } from '@/nature/shared/sea';
-import { SKY } from '@/nature/shared/sky';
-import { WATER_BODY, WATER_LIGHT } from '@/nature/shared/water';
-
-import { ISLAND_HEIGHT } from '@/cube/entities/island';
-
-import { CUBE_SHADOW } from '../../../../stage';
-import { SEA_FOAM } from '../../foam';
-import { SEA_SHORE } from '../../shore';
-import { SEA_LIGHT } from './sea-light.shader.generated';
-import { SEA_NUMBERS } from './sea-numbers';
-import { SEA_SURFACE } from './sea-surface.shader.generated';
-import { SEA_SURFACE_NUMBERS } from './sea-surface-numbers';
-
-export const SEA = wgsl(
-  'cube/widgets/outdoors/surface/sea/face/lib/sea',
-  /* wgsl */ `
 /// Water deeper than this, metres, shows none of its bed.
 const BED_SHOWS = 24.0;
 /// The cosine of the sun's rays to the vertical once they are in the water.
@@ -50,18 +49,18 @@ struct SeaOut {
   @builtin(frag_depth) depth: f32,
 }
 
-/// Where a ray entering water \`column\` metres deep at \`start\` meets the bed.
+/// Where a ray entering water `column` metres deep at `start` meets the bed.
 fn bedUnder(start: vec3f, ray: vec3f, column: f32) -> vec3f {
   let sinks = max(-ray.y, 0.2);
   var reach = column / sinks;
   for (var i = 0; i < 3; i++) {
     let at = start + ray * reach;
-    reach = max(reach + (at.y - islandHeight(at.xz)) / sinks, 0.0);
+    reach = max(reach + (at.y - groundHeight(at.xz)) / sinks, 0.0);
   }
   return start + ray * reach;
 }
 
-/// How the ripples over \`xz\` gather the sun on a bed \`over\` metres under
+/// How the ripples over `xz` gather the sun on a bed `over` metres under
 /// them, about 1: a crest is a lens, and the deeper the bed the wider the
 /// ripples whose light comes to a line on it, until they all blur together.
 fn gathered(xz: vec2f, over: f32) -> f32 {
@@ -108,7 +107,7 @@ fn seaFragment(in: SeaVarying, @builtin(front_facing) above: bool) -> SeaOut {
   waves.slope += in.swell;
   waves.spread += vec3f(UNSEEN_SPREAD, UNSEEN_SPREAD, 0.0);
   let normal = normalize(vec3f(-waves.slope.x, 1.0, -waves.slope.y));
-  let sunlit = cubeShadow(in.world);
+  let sunlit = sunShadow(in.world);
   let seen = mirrored(waves, toEye);
 
   let falling = sunEntering() * sunlit + SKY_FILL;
@@ -122,7 +121,7 @@ fn seaFragment(in: SeaVarying, @builtin(front_facing) above: bool) -> SeaOut {
     let gather = gathered(bed.xz, over);
     let lit =
       sandBed(bed.xz, over) * (sunEntering()
-        * cubeShadow(bed)
+        * sunShadow(bed)
         * kept(over / SUN_SINKS)
         * gather + SKY_FILL * kept(over) * mix(1.0, gather, 0.3));
     let shows = smoothstep(BED_SHOWS, 0.5 * BED_SHOWS, column);
@@ -192,23 +191,3 @@ fn seaFragment(in: SeaVarying, @builtin(front_facing) above: bool) -> SeaOut {
   out.depth = mix(in.clip.z, in.lifted.x / in.lifted.y, ashore);
   return out;
 }
-`,
-  AERIAL,
-  CUBE_SHADOW,
-  ISLAND_HEIGHT,
-  OUTDOOR_FRAME,
-  SKY,
-  STAGE_NUMBERS,
-  SUN,
-  SAND_COLOUR,
-  HASH,
-  SEA_FOAM,
-  SEA_LIGHT,
-  SEA_NUMBERS,
-  SEA_SHORE,
-  SEA_SURFACE,
-  SEA_SURFACE_NUMBERS,
-  SEA_TABLES,
-  WATER_BODY,
-  WATER_LIGHT,
-);

@@ -1,10 +1,10 @@
-// Generated from scene-targets.wgsl by `pnpm shaders:codegen`. Edit the
+// Generated from scene-output.wgsl by `pnpm shaders:codegen`. Edit the
 // source, not here — the vet run regenerates this file and fails when it had to.
 
 import { wgsl } from '@/gpu/shared/shader';
 
-export const SCENE_TARGETS = wgsl(
-  'cube/widgets/outdoors/stage/lib/scene-targets',
+export const SCENE_OUTPUT = wgsl(
+  'cube/widgets/outdoors/stage/lib/scene-output',
   /* wgsl */ `
 /// The scene pass's three targets.
 struct Scene {

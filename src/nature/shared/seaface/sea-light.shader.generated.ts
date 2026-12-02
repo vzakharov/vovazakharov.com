@@ -1,17 +1,17 @@
 // Generated from sea-light.wgsl by `pnpm shaders:codegen`. Edit the
 // source, not here — the vet run regenerates this file and fails when it had to.
 
-import { wgsl } from '@/gpu/shared/shader';
+import { wgsl } from '@/gpu/shared/shader/wgsl';
 
-import { SUN } from '@/nature/shared/air';
-import { OUTDOOR_FRAME } from '@/nature/shared/outdoors';
-import { SKY } from '@/nature/shared/sky';
-import { WATER_LIGHT, WATER_OPTICS } from '@/nature/shared/water';
-
+import { SUN } from '../air/sun';
+import { OUTDOOR_FRAME } from '../outdoors/outdoor-frame';
+import { SKY } from '../sky/sky.shader.generated';
+import { WATER_LIGHT } from '../water/water-light.shader.generated';
+import { WATER_OPTICS } from '../water/water-optics';
 import { SEA_SURFACE } from './sea-surface.shader.generated';
 
 export const SEA_LIGHT = wgsl(
-  'cube/widgets/outdoors/surface/sea/face/lib/sea-light',
+  'nature/shared/seaface/sea-light',
   /* wgsl */ `
 /// The least cosine between a facet's normal and the eye's line it is lit at.
 const TURNED = 0.02;

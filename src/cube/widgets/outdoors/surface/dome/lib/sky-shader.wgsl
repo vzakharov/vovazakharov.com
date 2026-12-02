@@ -11,7 +11,7 @@
 
 import package::nature::shared::outdoors::outdoor_frame::frame;
 import package::nature::shared::outdoors::outdoor_stage::rayThrough;
-import package::cube::widgets::outdoors::stage::lib::scene_targets::{Scene, lit};
+import package::cube::widgets::outdoors::stage::lib::scene_output::{Scene, lit};
 import package::nature::shared::outdoors::stage_numbers::SKY_METRES;
 import package::nature::shared::water::water_body::drownedBody;
 import package::nature::shared::air::clear_sky::airThrough;

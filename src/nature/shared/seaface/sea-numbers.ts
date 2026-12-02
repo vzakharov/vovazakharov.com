@@ -1,6 +1,6 @@
-import { UNSEEN_SPREAD } from '@/nature/shared/sea';
+import { f32, wgsl } from '@/gpu/shared/shader';
 
-import { f32, wgsl } from '@/cube/shared/shader';
+import { UNSEEN_SPREAD } from '@/nature/shared/sea';
 
 /** `UNSEEN_SPREAD` as the WGSL constant of that name. */
 export const SEA_NUMBERS = wgsl(
