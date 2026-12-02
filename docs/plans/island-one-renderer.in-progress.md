@@ -148,8 +148,13 @@ A `send_message` at priority `next` did not stop a session in a long turn: the
 operator paused each by hand. To stop a child, `interrupt_session` first, then
 the message.
 
-Where each stopped (20:22Z), and what it does first on resuming, after merging
-`origin/main`:
+The sync landed on `main` as fd5a1233 at 20:37Z; the lead merged it (395b2350)
+and told every child to merge `origin/main` and resume. It brings `/revive`: a
+session whose cache went cold is rebuilt, in the same container, by the operator
+typing `/clear` then `/revive` there. `claude/island-nature-outdoors` had never
+been pushed when it paused: its pushes need the operator's word in its session.
+
+Where each stopped (20:22Z), which is where each resumed from:
 
 - **`claude/island-gpu-kit`** — 55e5aa07, WIP; typecheck and eslint pass, the
   other gates and the frame diff against `tmp/kit-before` have not run. In
