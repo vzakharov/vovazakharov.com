@@ -194,10 +194,23 @@ lead's own picture of the run is
   bf6bf66a and 7d90e37f) shot six frames pixel-identical to the reference. Step
   2 (sea state and wave field in `src/nature/shared/sea`, 55fe6846) is WIP with
   green gates and no frames yet. Next: step 2's frames, sand, the water's look.
-- **`claude/island-climate`** — 55171da8, the monsoon fix committed. Next:
-  redraw Earth's maps, tests, gates.
-- **`claude/island-real-renderer`** — never cleared, so it runs on its first
-  session's context; 815b784d is its last push.
+- **`claude/island-climate`** — 609f17e6: the rain belt and monsoon fixes, and
+  ten before/after map pairs under `docs/remove-before-merging/frames/climate/`.
+  The lead looked at Earth's biome and rain maps at 23:20Z and they do not pass
+  yet: hill rain speckles every desert and forest, and the subtropical deserts
+  (Australia, the Sahara) are half green. Told to make both fixes — hill rain
+  smoothed to the scale of ranges, the deserts dried directly — re-shoot the
+  after set, then gates and report.
+- **`claude/island-real-renderer`** — cleared and revived under its old session
+  id, so `/revive` saw no predecessor; the lead committed its brief and their
+  whole exchange as
+  `docs/remove-before-merging/island-one-renderer-k590dv/brief-real-renderer.md`
+  and told it to dump its own transcript by id. At 23:15Z it was on the land
+  colour in WGSL (a shader compile error).
+- **`claude/island-gpu-kit`** — at 23:07Z waiting on its re-shoot of the cube
+  against `tmp/kit-before`; then `scalarWgsl` moves out of the shader barrel
+  (the `node:vm` import the air tables reported), gates, `/dry`, `/tend-prose`,
+  report.
 - **`claude/island-gpu-kit`** (612327b5) and **`claude/island-air-tables`**
   (6ae1449e) resumed from the steps listed above.
 
