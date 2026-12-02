@@ -199,13 +199,15 @@ unless it says otherwise.
 
 ## The team
 
-| Package                                 | Model | Session / agent                    | Branch                          | State     |
-| --------------------------------------- | ----- | ---------------------------------- | ------------------------------- | --------- |
-| WebGPU browser pick                     | Opus  | subagent in the lead's tree        | —                               | in flight |
-| Frame kit: `pages/cube` → `gpu`         | Opus  | `session_01WLCYzxre8n9X1ndG7AzorK` | `claude/island-gpu-kit`         | in flight |
-| Outdoors: `widgets/outdoors` → `nature` | Fable | `session_01WLCYzzo3PhgtskHu2t8cTJ` | `claude/island-nature-outdoors` | in flight |
-| Raw-WebGPU renderer, look `real`        | Fable | `session_01WLCYzyBC6X23XW5L3Ne5hb` | `claude/island-real-renderer`   | in flight |
-| Air as GPU lookup tables                | Fable | `session_01WLCYzyf6PejuFueosEusUb` | `claude/island-air-tables`      | in flight |
+| Package                                 | Model  | Session / agent                    | Branch                          | State     |
+| --------------------------------------- | ------ | ---------------------------------- | ------------------------------- | --------- |
+| WebGPU browser pick                     | Opus   | subagent in the lead's tree        | —                               | merged    |
+| Frame kit: `pages/cube` → `gpu`         | Opus   | `session_01WLCYzxre8n9X1ndG7AzorK` | `claude/island-gpu-kit`         | in flight |
+| Outdoors: `widgets/outdoors` → `nature` | Fable  | `session_01WLCYzzo3PhgtskHu2t8cTJ` | `claude/island-nature-outdoors` | in flight |
+| Raw-WebGPU renderer, look `real`        | Fable  | `session_01WLCYzyBC6X23XW5L3Ne5hb` | `claude/island-real-renderer`   | in flight |
+| Air as GPU lookup tables                | Fable  | `session_01WLCYzyf6PejuFueosEusUb` | `claude/island-air-tables`      | in flight |
+| Climate belts as a pure model           | Opus   | `session_01WLCYzyMuGtHLdewk2L953X` | `claude/island-climate`         | in flight |
+| The island board, kept for the run      | Sonnet | `session_01WLCYzzFLf4BcBczVqozUz7` | `claude/island-board`           | standing  |
 
 Each child's brief is its session's first message. The briefs' lasting
 decisions: the two extractions are pure moves judged on before/after cube frames
@@ -255,10 +257,9 @@ is the lead's: read it, never edit it.
   shoots the island (the inlet's beach is `19.968,4.751`). Frames render on a
   software rasterizer: a frame takes one to several minutes, and two shoots at
   once starve each other. If a WebGPU launch fails with "Instance dropped" or "A
-  valid external Instance reference no longer exists", the script picked a
-  Chromium build that cannot present: merge the lead's branch for the fix, or
-  `export PUPPETEER_EXECUTABLE_PATH=/opt/pw-browsers/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell`.
-  Open your frames with `Read` and judge them yourself before reporting.
+  valid external Instance reference no longer exists", your branch predates the
+  browser pick: merge the lead's branch. Open your frames with `Read` and judge
+  them yourself before reporting.
 - **Report once, when your brief's ending step is reached** (or you are blocked
   for good): one `send_message` to the lead's session with your branch, its head
   commit, what is built, what is left, what you need changed outside your files,
@@ -269,9 +270,12 @@ is the lead's: read it, never edit it.
 
 ## Built, in flight, left
 
-- **Built**: nothing yet.
-- **In flight**: the browser pick; baseline frames of the cube's beach and the
-  island's beach on WebGPU for the board.
+- **Built**: the browser pick — a WebGPU launch probes the installed Chromiums
+  for one whose device survives a canvas present.
+- **In flight**: baseline frames of the cube's beach and the island's shore on
+  WebGPU for the board; the climate model (temperature, moisture, snow line,
+  biome weights, judged on Earth); the board keeper, which takes "add this" from
+  the lead, publishes the board's Artifact and relays the operator's comments.
 - **Left, wave 1**: the frame kit moved from `src/cube/pages/cube` into `gpu`;
   outdoors moved from `src/cube/widgets/outdoors` into `nature`; the island's
   raw-WebGPU renderer drawing land tiles as look `real`.
