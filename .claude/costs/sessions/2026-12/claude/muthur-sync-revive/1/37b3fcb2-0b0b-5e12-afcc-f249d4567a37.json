@@ -1,0 +1,83 @@
+{
+  "total": {
+    "inputTokens": 38,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 85637,
+    "cacheReadTokens": 2330660,
+    "outputTokens": 9265,
+    "thinkingTokens": 2041,
+    "responses": 18,
+    "costUsd": 1.3366800000000003
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-02T20:12:18.433Z",
+    "contextTokens": 126910,
+    "spend": {
+      "inputTokens": 12,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 59608,
+      "cacheReadTokens": 407082,
+      "outputTokens": 1237,
+      "thinkingTokens": 132,
+      "responses": 4,
+      "costUsd": 0.5830684
+    }
+  },
+  "sessionId": "37b3fcb2-0b0b-5e12-afcc-f249d4567a37",
+  "branch": "claude/muthur-sync-revive",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Run the `update-muthur` skill with the argument `claimed` (that is, `/update-muthur claimed`): sync this repo's agent infrastructure from vzakharov/muthur. The …",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzyZjRkVPXxZLdt5R6E",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-02T20:12:03.615Z",
+  "lastResponseAt": "2026-12-02T20:14:50.657Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 38,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 85637,
+    "cacheReadTokens": 2330660,
+    "outputTokens": 9265,
+    "thinkingTokens": 2041,
+    "responses": 18,
+    "costUsd": 1.3366800000000003
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 38,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 85637,
+      "cacheReadTokens": 2330660,
+      "outputTokens": 9265,
+      "thinkingTokens": 2041,
+      "responses": 18,
+      "costUsd": 1.3366800000000003
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
