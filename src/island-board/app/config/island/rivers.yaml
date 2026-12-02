@@ -1,0 +1,11 @@
+items:
+  - id: z-rivers
+    type: zone
+    updated: [2026-12-02T23:50:00.000Z, agent:board]
+    box: [8023, 3606, 800, 420, blue]
+    text: 'Rivers — 2026-12-02'
+  - id: rivers-started
+    type: sticky
+    updated: [2026-12-02T23:50:00.000Z, agent:board]
+    box: [8063, 3690, 680, yellow]
+    text: "Started on the operator's word: a pure model that generates rivers procedurally and deterministically across worlds, world 1 included (branch `claude/island-rivers`). No frames yet; the first map goes here when it is pushed."
