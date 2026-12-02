@@ -109,7 +109,9 @@ record" holds the three rules this file keeps.
   every path `.gitattributes` marks `linguist-generated`
   (`.claude/artifacts/src/review-board/scripts/generated.ts`, called from
   `collect.ts`); once the source carries it, the next sync takes the source's
-  version and this sentence goes.
+  version and this sentence goes. The pinned-base file,
+  `docs/remove-before-merging/review-base`, stays flat for the focus file's
+  reason.
 - **`.claude/hooks/file-tools-nudge.py`** — cites `vzakharov/muthur#118`, so it
   does not resolve to this repo's own #118.
 - **`.claude/voice/operators/vzakharov.md`** — the same operator's entry, kept
