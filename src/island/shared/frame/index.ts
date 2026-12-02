@@ -12,5 +12,6 @@ export type {
   Stage,
   Sunlit,
 } from './layer';
+export { pipelinesBy } from './layer';
 export { type Lens, NEAR } from './projection';
 export { type Staged, startStage } from './stage';

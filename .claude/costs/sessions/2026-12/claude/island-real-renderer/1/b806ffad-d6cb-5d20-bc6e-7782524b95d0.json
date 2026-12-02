@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 50505,
+    "inputTokens": 50552,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1270163,
-    "cacheReadTokens": 28390585,
-    "outputTokens": 188534,
-    "thinkingTokens": 77562,
-    "responses": 164,
-    "costUsd": 33.94612500000001
+    "cacheWrite1hTokens": 1329140,
+    "cacheReadTokens": 32399989,
+    "outputTokens": 209965,
+    "thinkingTokens": 83760,
+    "responses": 187,
+    "costUsd": 36.54925380000001
   },
   "estimate": {
     "at": "2026-12-02T22:55:43.039Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01WLCYzyBC6X23XW5L3Ne5hb",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-02T19:43:13.585Z",
-  "lastResponseAt": "2026-12-02T23:25:46.979Z",
+  "lastResponseAt": "2026-12-02T23:39:13.183Z",
   "pricesAsOf": "2026-11-03",
-  "claudeCodeTotalUsd": 26.4616616,
+  "claudeCodeTotalUsd": 38.127605800000005,
   "ownTurns": {
-    "inputTokens": 50505,
+    "inputTokens": 50552,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1270163,
-    "cacheReadTokens": 28390585,
-    "outputTokens": 188534,
-    "thinkingTokens": 77562,
-    "responses": 164,
-    "costUsd": 33.94612500000001
+    "cacheWrite1hTokens": 1329140,
+    "cacheReadTokens": 32399989,
+    "outputTokens": 209965,
+    "thinkingTokens": 83760,
+    "responses": 187,
+    "costUsd": 36.54925380000001
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 50505,
+      "inputTokens": 50552,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1270163,
-      "cacheReadTokens": 28390585,
-      "outputTokens": 188534,
-      "thinkingTokens": 77562,
-      "responses": 164,
-      "costUsd": 33.94612500000001
+      "cacheWrite1hTokens": 1329140,
+      "cacheReadTokens": 32399989,
+      "outputTokens": 209965,
+      "thinkingTokens": 83760,
+      "responses": 187,
+      "costUsd": 36.54925380000001
     }
   },
   "warnings": [],
@@ -311,33 +311,36 @@
       "compactedFrom": 224617,
       "summaryChars": 16463,
       "reorientation": {
-        "endedBy": null,
-        "endedOn": null,
-        "endedAt": null,
-        "contextTokens": null,
+        "endedBy": "Edit",
+        "endedOn": "src/island/pages/island/ui/tile-store.ts",
+        "endedAt": "2026-12-02T23:27:52.977Z",
+        "contextTokens": 171658,
         "spend": {
-          "inputTokens": 6,
+          "inputTokens": 20,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 65852,
-          "cacheReadTokens": 335384,
-          "outputTokens": 921,
-          "thinkingTokens": 44,
-          "responses": 3,
-          "costUsd": 1.1575967999999999
+          "cacheWrite1hTokens": 96945,
+          "cacheReadTokens": 1396903,
+          "outputTokens": 7209,
+          "thinkingTokens": 4441,
+          "responses": 10,
+          "costUsd": 2.1190206000000003
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "calls": 3,
+        "byTool": {
+          "Read": 2,
+          "Bash": 1
+        },
+        "estimatedTokens": 8279,
+        "estimatedUsd": 0.1655112
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 32,
+    "chat": 49,
     "review": 0,
     "threads": 0
   },
@@ -345,10 +348,10 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 193,
-    ".ts": 1742,
+    ".ts": 2621,
     ".json": 5,
     ".tsx": 0,
     ".scss": 7,
-    ".wgsl": 204
+    ".wgsl": 923
   }
 }

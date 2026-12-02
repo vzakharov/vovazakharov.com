@@ -1,7 +1,14 @@
 import type { CanDispose, WithOnError } from '@/kernel/shared/typings';
 
 import { FRAME_BLOCK_BYTES, packFrame } from './frame-block';
-import type { FrameCounts, FrameView, Layer, LayerMaker, Stage } from './layer';
+import type {
+  FrameCounts,
+  FrameView,
+  Layer,
+  LayerMaker,
+  PassShape,
+  Stage,
+} from './layer';
 import { presenter } from './present';
 
 /**
@@ -12,6 +19,12 @@ const HDR_FORMAT: GPUTextureFormat = 'rgba16float';
 const DEPTH_FORMAT: GPUTextureFormat = 'depth32float';
 /** Samples a pixel of the targets, resolved before the frame is presented. */
 const SAMPLES = 4;
+
+const SCENE: PassShape = {
+  format: HDR_FORMAT,
+  depthFormat: DEPTH_FORMAT,
+  samples: SAMPLES,
+};
 
 /** A stage with its layers on it, drawing frames onto its canvas. */
 export type Staged = CanDispose & {
@@ -30,6 +43,17 @@ type Targets = {
     readonly resolved: GPUTextureView;
     readonly depth: GPUTextureView;
   };
+};
+
+/**
+ * One pass of a frame as the stage runs it: the view it draws given the
+ * eye's, and the pass opened on its own targets. A pass from another view —
+ * the sun's, for the depth shadows are read from — is one more of these.
+ */
+type PassRun = {
+  readonly shape: PassShape;
+  readonly viewOf: (eye: FrameView) => FrameView;
+  readonly open: (encoder: GPUCommandEncoder) => GPURenderPassEncoder;
 };
 
 /**
@@ -73,25 +97,8 @@ export async function startStage(
       },
     ],
   });
-  const frameBuffer = device.createBuffer({
-    label: 'frame',
-    size: FRAME_BLOCK_BYTES,
-    usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
-  });
-  const frameGroup = device.createBindGroup({
-    label: 'frame',
-    layout: frameLayout,
-    entries: [{ binding: 0, resource: { buffer: frameBuffer } }],
-  });
   const counts: FrameCounts = { draws: 0, uploads: 0, uploadBytes: 0 };
-  const stage: Stage = {
-    device,
-    format: HDR_FORMAT,
-    depthFormat: DEPTH_FORMAT,
-    samples: SAMPLES,
-    frameLayout,
-    counts,
-  };
+  const stage: Stage = { device, scene: SCENE, frameLayout, counts };
   const layers = makers.flatMap((make): Layer[] => {
     const layer = make(stage);
     return layer === null ? [] : [layer];
@@ -145,21 +152,13 @@ export async function startStage(
     return targets;
   };
 
-  return {
-    resize: (width, height) => {
-      canvas.width = Math.max(1, Math.round(width));
-      canvas.height = Math.max(1, Math.round(height));
-    },
-    render: (view) => {
-      counts.draws = 0;
-      counts.uploads = 1;
-      counts.uploadBytes = FRAME_BLOCK_BYTES;
-      device.queue.writeBuffer(frameBuffer, 0, packFrame(view));
-      for (const layer of layers) layer.prepare?.(view);
+  const scene: PassRun = {
+    shape: SCENE,
+    viewOf: (eye) => eye,
+    open: (encoder) => {
       const { views } = targetsFor(canvas.width, canvas.height);
-      const encoder = device.createCommandEncoder({ label: 'frame' });
-      const pass = encoder.beginRenderPass({
-        label: 'layers',
+      return encoder.beginRenderPass({
+        label: 'scene',
         colorAttachments: [
           {
             view: views.colour,
@@ -176,12 +175,47 @@ export async function startStage(
           depthStoreOp: 'discard',
         },
       });
-      pass.setBindGroup(0, frameGroup);
-      for (const layer of layers) layer.draw(pass, view);
-      pass.end();
+    },
+  };
+  /** The frame's passes in the order they run, each with a frame block of its own. */
+  const runs = [scene].map((run) => {
+    const buffer = device.createBuffer({
+      label: 'frame',
+      size: FRAME_BLOCK_BYTES,
+      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+    });
+    const group = device.createBindGroup({
+      label: 'frame',
+      layout: frameLayout,
+      entries: [{ binding: 0, resource: { buffer } }],
+    });
+    return { ...run, buffer, group };
+  });
+
+  return {
+    resize: (width, height) => {
+      canvas.width = Math.max(1, Math.round(width));
+      canvas.height = Math.max(1, Math.round(height));
+    },
+    render: (view) => {
+      counts.draws = 0;
+      counts.uploads = 0;
+      counts.uploadBytes = 0;
+      for (const layer of layers) layer.prepare?.(view);
+      const encoder = device.createCommandEncoder({ label: 'frame' });
+      for (const { shape, viewOf, open, buffer, group } of runs) {
+        const seen = viewOf(view);
+        device.queue.writeBuffer(buffer, 0, packFrame(seen));
+        counts.uploads += 1;
+        counts.uploadBytes += FRAME_BLOCK_BYTES;
+        const pass = open(encoder);
+        pass.setBindGroup(0, group);
+        for (const layer of layers) layer.draw(pass, seen, shape);
+        pass.end();
+      }
       presents.present(
         encoder,
-        views.resolved,
+        targetsFor(canvas.width, canvas.height).views.resolved,
         context.getCurrentTexture().createView(),
       );
       device.queue.submit([encoder.finish()]);
@@ -192,7 +226,7 @@ export async function startStage(
       for (const layer of layers) layer.dispose();
       presents.dispose();
       dropTargets();
-      frameBuffer.destroy();
+      for (const { buffer } of runs) buffer.destroy();
       device.destroy();
     },
   };

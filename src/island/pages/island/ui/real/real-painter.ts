@@ -13,6 +13,7 @@ import type { Painter, PainterParams } from '../painter';
 import { tileStore } from '../tile-store';
 import { landTiles } from './land-tiles';
 import { realLayers } from './layers';
+import { lodgedTiles } from './tile-tenants';
 
 /** Device pixels a CSS pixel at most: a laptop's full density. */
 const MAX_PIXEL_RATIO = 2;
@@ -38,17 +39,18 @@ export function realPainter(
 ): RealPainter {
   let shift = latticeShift(world);
   const land = landTiles(() => shift);
+  const tiles = lodgedTiles(land.surfaces);
   let staged: Staged | null = null;
   let disposed = false;
   let counts: Readonly<FrameCounts> | undefined;
   return {
-    ready: startStage(canvas, realLayers(land.layer), { onError }).then(
+    ready: startStage(canvas, realLayers(land.layer, tiles), { onError }).then(
       (made) => {
         if (disposed) made.dispose();
         else staged = made;
       },
     ),
-    tiles: tileStore(land.surfaces),
+    tiles: tileStore(tiles.surfaces),
     tilesAFrame: TILES_A_FRAME,
     resize: (width, height, ratio) => {
       const pixels = Math.min(ratio, MAX_PIXEL_RATIO);

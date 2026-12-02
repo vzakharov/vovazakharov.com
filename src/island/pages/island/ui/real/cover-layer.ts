@@ -16,10 +16,10 @@ type CoverLayerParams = {
 /**
  * A layer drawing one screen-covering triangle with `shader`, fed one uniform
  * block of its own each frame: what a surface found per pixel — a flat sky, a
- * sphere met by the pixel's ray — is drawn with.
+ * sphere met by the pixel's ray — is drawn with, in the scene's pass alone.
  */
 export function coverLayer(
-  { device, format, depthFormat, samples, frameLayout, counts }: Stage,
+  { device, scene, frameLayout, counts }: Stage,
   { label, shader, entry, depth, block }: CoverLayerParams,
 ): Layer {
   const compiled = device.createShaderModule({
@@ -36,6 +36,7 @@ export function coverLayer(
       },
     ],
   });
+  const { format, depthFormat, samples } = scene;
   const pipeline = device.createRenderPipeline({
     label,
     layout: device.createPipelineLayout({
@@ -45,7 +46,7 @@ export function coverLayer(
     fragment: {
       module: compiled,
       entryPoint: `${entry}Fragment`,
-      targets: [{ format }],
+      targets: format === null ? [] : [{ format }],
     },
     depthStencil: {
       format: depthFormat,
@@ -75,8 +76,8 @@ export function coverLayer(
       counts.uploads += 1;
       counts.uploadBytes += data.byteLength;
     },
-    draw: (pass) => {
-      if (group === null) return;
+    draw: (pass, _view, into) => {
+      if (group === null || into !== scene) return;
       pass.setPipeline(pipeline);
       pass.setBindGroup(1, group);
       pass.draw(3);

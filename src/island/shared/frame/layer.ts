@@ -62,36 +62,74 @@ export type FrameCounts = {
 };
 
 /**
- * What a layer builds its pipelines against: the device, the formats and
- * sample count of the target every layer draws into, and the frame block,
- * bound as group 0 of every pipeline (`FRAME_BLOCK` declares it in WGSL).
- * Groups from 1 up are the layer's own.
+ * The targets of one pass of a frame, which a pipeline drawing in that pass
+ * is built against. A stage keeps one object a pass for its lifetime, so a
+ * layer tells passes apart, and keys its pipelines, by identity.
  */
-export type Stage = {
-  readonly device: GPUDevice;
-  /** The HDR colour target's format: linear radiance, alpha unused. */
-  readonly format: GPUTextureFormat;
+export type PassShape = {
+  /**
+   * The colour target's format — linear radiance, alpha unused; none in a
+   * pass that keeps depth alone, whose pipelines have no fragment stage.
+   */
+  readonly format: GPUTextureFormat | null;
   /** The depth target's format: reverse-Z, 1 at the near plane, 0 at infinity. */
   readonly depthFormat: GPUTextureFormat;
   readonly samples: number;
+};
+
+/**
+ * What a layer builds its pipelines against: the device, the frame's passes,
+ * and the frame block, bound as group 0 of every pipeline (`FRAME_BLOCK`
+ * declares it in WGSL). Groups from 1 up are the layer's own.
+ */
+export type Stage = {
+  readonly device: GPUDevice;
+  /** The pass the eye sees: every layer into one HDR target and its depth. */
+  readonly scene: PassShape;
   readonly frameLayout: GPUBindGroupLayout;
   readonly counts: FrameCounts;
 };
 
 /**
  * One thing the frame is made of — the land, the sea, the sky — owning its
- * pipelines and buffers. Each frame the stage calls `prepare` on every layer,
- * where a layer writes its buffers (counting each write in `stage.counts`),
- * then opens the one pass on the shared HDR and depth targets, binds the
- * frame block as group 0 and calls `draw` on each layer in order. A layer
- * that writes depth writes the reverse-Z depth of what it draws
+ * pipelines and buffers. Each frame the stage calls `prepare` on every layer
+ * with the eye's view, where a layer writes its buffers (counting each write
+ * in `stage.counts`); then, for each pass of the frame, it opens the pass on
+ * its targets, binds as group 0 a frame block of that pass's own and calls
+ * `draw` on each layer in order, with the pass's shape and the view its block
+ * was packed from. Only the lens differs between a frame's views — `forward`,
+ * `up`, `fov` and so the block's `viewProjection` and screen axes: `eye` is
+ * the same in all of them, so what a layer placed about the eye in `prepare`
+ * holds for every pass. A layer returns at once from a pass it has nothing
+ * in. One that writes depth writes the reverse-Z depth of what it draws
  * (`near / view depth`), tests it `greater`, and leaves the pass's group 0
  * bound.
  */
 export type Layer = CanDispose & {
   readonly prepare?: (view: FrameView) => void;
-  readonly draw: (pass: GPURenderPassEncoder, view: FrameView) => void;
+  readonly draw: (
+    pass: GPURenderPassEncoder,
+    view: FrameView,
+    into: PassShape,
+  ) => void;
 };
+
+/**
+ * The pipeline a layer draws with in each pass, built by `make` the first
+ * time the pass is met.
+ */
+export function pipelinesBy(
+  make: (shape: PassShape) => GPURenderPipeline,
+): (shape: PassShape) => GPURenderPipeline {
+  const made = new Map<PassShape, GPURenderPipeline>();
+  return (shape) => {
+    const known = made.get(shape);
+    if (known !== undefined) return known;
+    const pipeline = make(shape);
+    made.set(shape, pipeline);
+    return pipeline;
+  };
+}
 
 /** Builds a layer on `stage`; none when the layer has nothing to draw yet. */
 export type LayerMaker = (stage: Stage) => Layer | null;

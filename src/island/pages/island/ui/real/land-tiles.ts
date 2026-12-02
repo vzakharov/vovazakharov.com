@@ -1,6 +1,10 @@
 import { assemble } from '@/gpu/shared/shader';
 
-import type { LayerMaker, Stage } from '@/island/shared/frame';
+import {
+  type LayerMaker,
+  pipelinesBy,
+  type Stage,
+} from '@/island/shared/frame';
 import type { Vec3 } from '@/island/shared/globe';
 import { cubeTileId } from '@/island/entities/terrain';
 
@@ -130,7 +134,7 @@ export function landTiles(shift: () => Vec3): {
 
   const layer: LayerMaker = (made) => {
     stage = made;
-    const { device, counts, frameLayout, format, depthFormat, samples } = made;
+    const { device, counts, frameLayout } = made;
     const compiled = device.createShaderModule({
       label: 'land',
       code: assemble([LAND_LAYER]),
@@ -156,64 +160,72 @@ export function landTiles(shift: () => Vec3): {
       layout: landLayout,
       entries: [{ binding: 0, resource: { buffer: blockBuffer } }],
     });
-    const pipeline = device.createRenderPipeline({
-      label: 'land',
-      layout: device.createPipelineLayout({
-        bindGroupLayouts: [frameLayout, landLayout],
+    // A pass that keeps depth alone draws the same vertices with no fragment.
+    const pipelineIn = pipelinesBy(({ format, depthFormat, samples }) =>
+      device.createRenderPipeline({
+        label: 'land',
+        layout: device.createPipelineLayout({
+          bindGroupLayouts: [frameLayout, landLayout],
+        }),
+        vertex: {
+          module: compiled,
+          entryPoint: 'landVertex',
+          buffers: [
+            {
+              arrayStride: LAND_VERTEX.bytes,
+              attributes: [
+                {
+                  shaderLocation: 0,
+                  offset: LAND_VERTEX.position,
+                  format: 'float32x3',
+                },
+                {
+                  shaderLocation: 1,
+                  offset: LAND_VERTEX.level,
+                  format: 'float32',
+                },
+                {
+                  shaderLocation: 2,
+                  offset: LAND_VERTEX.normal,
+                  format: 'snorm16x4',
+                },
+                {
+                  shaderLocation: 3,
+                  offset: LAND_VERTEX.cover,
+                  format: 'unorm8x4',
+                },
+              ],
+            },
+            {
+              arrayStride: PIECE_FLOATS * Float32Array.BYTES_PER_ELEMENT,
+              stepMode: 'instance',
+              attributes: [
+                { shaderLocation: 4, offset: 0, format: 'float32x4' },
+              ],
+            },
+          ],
+        },
+        fragment:
+          format === null
+            ? undefined
+            : {
+                module: compiled,
+                entryPoint: 'landFragment',
+                targets: [{ format }],
+              },
+        primitive: {
+          topology: 'triangle-list',
+          frontFace: 'ccw',
+          cullMode: 'back',
+        },
+        depthStencil: {
+          format: depthFormat,
+          depthWriteEnabled: true,
+          depthCompare: 'greater',
+        },
+        multisample: { count: samples },
       }),
-      vertex: {
-        module: compiled,
-        entryPoint: 'landVertex',
-        buffers: [
-          {
-            arrayStride: LAND_VERTEX.bytes,
-            attributes: [
-              {
-                shaderLocation: 0,
-                offset: LAND_VERTEX.position,
-                format: 'float32x3',
-              },
-              {
-                shaderLocation: 1,
-                offset: LAND_VERTEX.level,
-                format: 'float32',
-              },
-              {
-                shaderLocation: 2,
-                offset: LAND_VERTEX.normal,
-                format: 'snorm16x4',
-              },
-              {
-                shaderLocation: 3,
-                offset: LAND_VERTEX.cover,
-                format: 'unorm8x4',
-              },
-            ],
-          },
-          {
-            arrayStride: PIECE_FLOATS * Float32Array.BYTES_PER_ELEMENT,
-            stepMode: 'instance',
-            attributes: [{ shaderLocation: 4, offset: 0, format: 'float32x4' }],
-          },
-        ],
-      },
-      fragment: {
-        module: compiled,
-        entryPoint: 'landFragment',
-        targets: [{ format }],
-      },
-      primitive: {
-        topology: 'triangle-list',
-        frontFace: 'ccw',
-        cullMode: 'back',
-      },
-      depthStencil: {
-        format: depthFormat,
-        depthWriteEnabled: true,
-        depthCompare: 'greater',
-      },
-      multisample: { count: samples },
-    });
+    );
 
     let room = PIECES_AT_FIRST;
     let data = new Float32Array(room * PIECE_FLOATS);
@@ -249,9 +261,9 @@ export function landTiles(shift: () => Vec3): {
         counts.uploads += 1;
         counts.uploadBytes += floats * Float32Array.BYTES_PER_ELEMENT;
       },
-      draw: (pass) => {
+      draw: (pass, _view, into) => {
         if (shown.length === 0) return;
-        pass.setPipeline(pipeline);
+        pass.setPipeline(pipelineIn(into));
         pass.setBindGroup(1, landGroup);
         pass.setVertexBuffer(1, pieces);
         for (const [index, { vertices, drawn }] of shown.entries()) {

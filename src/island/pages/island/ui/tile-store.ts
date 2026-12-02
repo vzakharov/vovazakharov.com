@@ -39,15 +39,16 @@ type Whole<S> = { readonly whole: S };
 export type Built = { readonly built: TileMesh<CubeCell> };
 
 /**
- * One piece as a renderer shows it: a tile whole, or with `cut` the same tile
- * less the finer tiles drawn over it, `offset` metres from the eye to its
- * centre — the subtraction is float64, so only the small remainder reaches
- * the GPU.
+ * Metres from the eye to a tile's centre — the subtraction is float64, so
+ * only the small remainder reaches the GPU.
  */
-type ShownPiece<S, P> = Whole<S> & {
-  readonly cut: P | null;
-  readonly offset: Vec3;
-};
+export type Placed = { readonly offset: Vec3 };
+
+/**
+ * One piece as a renderer shows it: a tile whole, or with `cut` the same tile
+ * less the finer tiles drawn over it.
+ */
+type ShownPiece<S, P> = Whole<S> & Placed & { readonly cut: P | null };
 
 /**
  * What a renderer makes of a tile: `make` its surface, `cut` a part of it
