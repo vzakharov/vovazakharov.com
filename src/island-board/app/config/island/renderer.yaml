@@ -1,0 +1,50 @@
+items:
+  - id: z-renderer
+    type: zone
+    updated: [2026-12-02T20:15:00.000Z, agent:lead]
+    box: [8960, 4620, 2900, 800, green]
+    text: 'One renderer — 2026-12-02'
+  - id: img-renderer-cube-wake-sea
+    type: image
+    updated: [2026-12-02T20:15:00.000Z, agent:lead]
+    box: [9000, 4700, 440]
+    src: images/renderer-cube-wake-sea.webp
+    text: "The cube's opening beach. Raw WebGPU: HDR frame, FFT sea with water optics, fitted atmosphere, sand with grains. The reference for the island at 2 m."
+  - id: img-renderer-island-shore-2m
+    type: image
+    updated: [2026-12-02T20:15:00.000Z, agent:lead]
+    box: [9480, 4700, 440]
+    src: images/renderer-island-shore-2m.webp
+    text: "The island's dune shore at 2 m, fine look, three.js on WebGPU, sea to the horizon. The first container frame with the rippled sea drawn: every earlier one was WebGL2, where it is not."
+  - id: img-renderer-island-shore-25m
+    type: image
+    updated: [2026-12-02T20:15:00.000Z, agent:lead]
+    box: [9960, 4700, 440]
+    src: images/renderer-island-shore-25m.webp
+    text: 'The same shore from 25 m, facing the sea: flat sand, one blown-out sun, a clean waterline.'
+  - id: img-renderer-island-forest-2m
+    type: image
+    updated: [2026-12-02T20:15:00.000Z, agent:lead]
+    box: [10440, 4700, 440]
+    src: images/renderer-island-forest-2m.webp
+    text: "The island at 2 m in the forest at the inlet's head: faceted crowns, ground as blurred noise, 8-bit frame with no tone curve."
+  - id: renderer-decision
+    type: sticky
+    updated: [2026-12-02T20:15:00.000Z, agent:lead]
+    box: [9000, 5130, 680, yellow]
+    text: 'Decision: the island moves onto the cube''s renderer as a fourth look, "real", built beside three.js. Frame pipeline goes to gpu, outdoors to nature. three.js leaves only once "real" has shadows and materials.'
+  - id: renderer-gap
+    type: sticky
+    updated: [2026-12-02T20:15:00.000Z, agent:lead]
+    box: [9720, 5130, 680, yellow]
+    text: 'Why the gap: the cube draws an HDR frame with bloom and a filmic lens, an FFT sea, lookup air and quarter-size clouds. The island computes 64 plane waves, analytic air and a full-size cloud march per pixel into 8 bits. M2 Pro, dunes, facing the sea: plain 13 ms, swift 159 ms, fine 203 ms.'
+  - id: renderer-wave-1
+    type: sticky
+    updated: [2026-12-02T20:15:00.000Z, agent:lead]
+    box: [10440, 5130, 680, yellow]
+    text: 'Wave 1, four sessions: frame kit into gpu; outdoors into nature; raw-WebGPU renderer drawing land; air as GPU lookup tables for any sun and height.'
+  - id: renderer-headless
+    type: sticky
+    updated: [2026-12-02T20:15:00.000Z, agent:lead]
+    box: [11160, 5130, 680, yellow]
+    text: 'Headless WebGPU: Chromium 158 destroys the device at the first canvas present; 151 works. Scripts now probe for a build that can present.'
