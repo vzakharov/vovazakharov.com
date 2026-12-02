@@ -47,10 +47,7 @@ type Resolving = {
   skyMetres: number;
   /** The global the settings' console is put on the page as. */
   consoleName: string;
-  /**
-   * How far the history lags the fresh view until the console changes it:
-   * 0 holds it to the fresh view, 1 lets it lag and smear.
-   */
+  /** The drowsiness the resolve starts at, 0 to 1, which the console may change. */
   drowsiness: number;
 };
 

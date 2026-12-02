@@ -52,7 +52,7 @@ export type DrowsyConsole = Settled & {
 
 export type Drowsiness = Settled & { console: DrowsyConsole };
 
-/** Every setting, held to the schema or thrown on with its words. */
+/** `candidate` parsed; a bad value throws with the schema's words. */
 const settled = (candidate: Record<keyof DrowsySettings, unknown>) => {
   const result = settingsSchema.safeParse(candidate);
   if (!result.success) throw new Error(z.prettifyError(result.error));
