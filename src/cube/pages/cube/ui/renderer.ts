@@ -166,6 +166,7 @@ export async function createRenderer(
     unitMetres: ROOM_METRES,
     skyMetres: SKY_METRES,
     consoleName: 'cube',
+    drowsiness: 1,
   });
   const textures = createBoardTextures(device, layouts.board, sampler);
 

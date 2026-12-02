@@ -1,4 +1,1 @@
-export {
-  createTemporalResolve,
-  type TemporalResolve,
-} from './temporal-resolve';
+export { createTemporalResolve } from './temporal-resolve';

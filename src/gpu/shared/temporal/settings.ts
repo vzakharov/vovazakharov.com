@@ -7,25 +7,28 @@ import { SHARES } from './phases';
 /** The most the slowdown repeats a frame: past it a GPU risks a reset. */
 const SLOWEST = 16;
 
-const settingsSchema = z.object({
+/** The settings every resolve starts the same. */
+const defaultedSchema = z.object({
   /** Whether the low pass draws: off, the frame is drawn whole each time. */
   drowsy: z.boolean(),
   /** One pixel in share×share is drawn fresh each frame. */
   share: z.literal(SHARES),
-  /** 0 holds the history to the fresh view, 1 lets it lag and smear. */
-  drowsiness: z.number().min(0).max(1),
   /** How far the frame's corners darken while the low pass draws. */
   vignette: z.number().min(0).max(1),
   /** How many times over the GPU draws each frame, to stand in for a slower one. */
   slowdown: z.number().min(1).max(SLOWEST),
 });
 
+const settingsSchema = defaultedSchema.extend({
+  /** 0 holds the history to the fresh view, 1 lets it lag and smear. */
+  drowsiness: z.number().min(0).max(1),
+});
+
 type DrowsySettings = z.infer<typeof settingsSchema>;
 
-const DEFAULTS: DrowsySettings = {
+const DEFAULTS: z.infer<typeof defaultedSchema> = {
   drowsy: true,
   share: 3,
-  drowsiness: 1,
   vignette: 0.35,
   slowdown: 1,
 };
@@ -49,15 +52,23 @@ export type DrowsyConsole = Settled & {
 
 export type Drowsiness = Settled & { console: DrowsyConsole };
 
-/** Settings at their defaults, held for the life of what made them. */
-export function drowsiness(): Drowsiness {
-  let current = DEFAULTS;
+/** Every setting, held to the schema or thrown on with its words. */
+const settled = (candidate: Record<keyof DrowsySettings, unknown>) => {
+  const result = settingsSchema.safeParse(candidate);
+  if (!result.success) throw new Error(z.prettifyError(result.error));
+  return result.data;
+};
+
+/**
+ * Settings at their defaults and drowsiness at `start`, held for the life of
+ * what made them.
+ */
+export function drowsiness(start: number): Drowsiness {
+  let current = settled({ ...DEFAULTS, drowsiness: start });
   const setter =
     (key: keyof DrowsySettings) =>
     (value: unknown): DrowsySettings => {
-      const result = settingsSchema.safeParse({ ...current, [key]: value });
-      if (!result.success) throw new Error(z.prettifyError(result.error));
-      current = result.data;
+      current = settled({ ...current, [key]: value });
       return current;
     };
   return {

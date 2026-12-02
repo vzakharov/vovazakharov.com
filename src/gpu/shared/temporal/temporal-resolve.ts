@@ -47,6 +47,11 @@ type Resolving = {
   skyMetres: number;
   /** The global the settings' console is put on the page as. */
   consoleName: string;
+  /**
+   * How far the history lags the fresh view until the console changes it:
+   * 0 holds it to the fresh view, 1 lets it lag and smear.
+   */
+  drowsiness: number;
 };
 
 /**
@@ -97,9 +102,9 @@ const cleared = (view: GPUTextureView): GPURenderPassColorAttachment => ({
 
 export function createTemporalResolve<D extends string>(
   device: GPUDevice,
-  { unitMetres, skyMetres, consoleName }: Resolving,
+  { unitMetres, skyMetres, consoleName, drowsiness: start }: Resolving,
 ): TemporalResolve<D> {
-  const { settings, console: knobs } = drowsiness();
+  const { settings, console: knobs } = drowsiness(start);
   const installed = installConsole(knobs, consoleName);
   const shader = device.createShaderModule({
     code: assemble([TEMPORAL_RESOLVE, COVER]),
