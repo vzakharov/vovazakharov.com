@@ -1,0 +1,117 @@
+{
+  "total": {
+    "inputTokens": 52,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 113381,
+    "cacheReadTokens": 3920775,
+    "outputTokens": 18794,
+    "thinkingTokens": 4589,
+    "responses": 27,
+    "costUsd": 3.3504270000000003
+  },
+  "estimate": {
+    "at": "2026-12-02T22:59:22.393Z",
+    "subjectLine": "feat: move the island onto the cube's renderer and decorate it there",
+    "parts": [
+      {
+        "hours": 194.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "a planet renderer ported from three.js TSL to raw WebGPU and WGSL, with the frame pipeline and outdoor shading shared with the cube"
+      },
+      {
+        "hours": 60.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "land, trees, clouds and shore rebuilt in WGSL and judged frame by frame against the cube's beach"
+      },
+      {
+        "hours": 4.0,
+        "grade": "staff",
+        "role": "architect",
+        "comment": "the seams between the shared layers still have to hold as each package lands on them"
+      },
+      {
+        "hours": 18.0,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "several waves of parallel sessions still to merge, track on the board and re-brief"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-02T22:56:27.833Z",
+    "contextTokens": 123102,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 43368,
+      "cacheReadTokens": 281853,
+      "outputTokens": 1008,
+      "thinkingTokens": 95,
+      "responses": 3,
+      "costUsd": 0.7906266000000001
+    }
+  },
+  "sessionId": "a31dafe7-02d8-4c4b-9c7f-c50caa86b796",
+  "branch": "claude/island-one-renderer-k590dv",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzx9AHgVwSKJhKGdUch",
+  "operator": null,
+  "firstResponseAt": "2026-12-02T22:56:15.893Z",
+  "lastResponseAt": "2026-12-02T22:59:46.731Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 52,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 113381,
+    "cacheReadTokens": 3920775,
+    "outputTokens": 18794,
+    "thinkingTokens": 4589,
+    "responses": 27,
+    "costUsd": 3.3504270000000003
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-fable-5-2/standard": {
+      "inputTokens": 52,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 113381,
+      "cacheReadTokens": 3920775,
+      "outputTokens": 18794,
+      "thinkingTokens": 4589,
+      "responses": 27,
+      "costUsd": 3.3504270000000003
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 27,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 776,
+    ".yaml": 50,
+    ".ts": 369
+  }
+}
