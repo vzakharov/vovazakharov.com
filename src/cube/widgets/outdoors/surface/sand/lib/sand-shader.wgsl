@@ -5,16 +5,16 @@
 
 import package::nature::shared::air::aerial::aerial;
 import package::cube::widgets::outdoors::stage::lib::cube_shadow::cubeShadow;
-import package::cube::entities::island::land::model::island_height::islandHeight;
+import package::cube::entities::island::height::model::island_height::islandHeight;
 import package::nature::shared::outdoors::outdoor_frame::frame;
 import package::nature::shared::outdoors::outdoor_stage::clipOf;
 import package::cube::widgets::outdoors::stage::lib::scene_targets::{Scene, lit};
 import package::nature::shared::water::water_body::{throughWater, underStill};
 import package::nature::shared::water::water_light::kept;
-import package::cube::widgets::outdoors::surface::sand::material::lib::sand_material::{SWASH_TOP, SandPoint, sandWetness, sandLight};
+import package::nature::shared::sand::sand_material::{SWASH_TOP, SandPoint, sandWetness, sandLight};
 import super::sand_mesh_numbers::{SAND_SPOKES, SAND_SPOKE_TURN, SAND_INNER, SAND_GROWTH, SAND_GROWTH_LOG};
-import package::cube::widgets::outdoors::surface::beach::lib::sand_relief::{RIPPLE_LENGTH, sandHummocks, sandRipples};
-import package::cube::widgets::outdoors::surface::beach::lib::sand_relief_numbers::SAND_WIND;
+import package::nature::shared::sand::sand_relief::{RIPPLE_LENGTH, sandHummocks, sandRipples};
+import package::nature::shared::sand::sand_relief_numbers::SAND_WIND;
 
 /// Metres under still water below which the sea always covers the sand from
 /// an eye over the still sea.

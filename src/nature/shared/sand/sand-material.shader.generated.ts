@@ -1,36 +1,32 @@
 // Generated from sand-material.wgsl by `pnpm shaders:codegen`. Edit the
 // source, not here — the vet run regenerates this file and fails when it had to.
 
-import { wgsl } from '@/gpu/shared/shader';
+import { wgsl } from '@/gpu/shared/shader/wgsl';
 
-import { SUN } from '@/nature/shared/air';
-import { SKY } from '@/nature/shared/sky';
-
-import { SHORE_WETNESS } from '@/cube/entities/island';
-
-import {
-  SAND_COLOUR,
-  SAND_RELIEF,
-  SAND_RELIEF_NUMBERS,
-  SAND_SALT,
-} from '../../../beach';
+import { SUN } from '../air/sun';
+import { SKY } from '../sky/sky.shader.generated';
+import { GROUND_WETNESS } from '../world/ground-wetness.shader.generated';
+import { SAND_COLOUR } from './sand-colour.shader.generated';
 import { SAND_GRAIN } from './sand-grain.shader.generated';
+import { SAND_RELIEF } from './sand-relief.shader.generated';
+import { SAND_RELIEF_NUMBERS } from './sand-relief-numbers';
+import { SAND_SALT } from './sand-salt';
 
 export const SAND_MATERIAL = wgsl(
-  'cube/widgets/outdoors/surface/sand/material/lib/sand-material',
+  'nature/shared/sand/sand-material',
   /* wgsl */ `
 /// Metres over still water above which the sea is never asked: always dry.
 const SWASH_TOP = 1.1;
 
 /// How wet the sand is at \`xz\`, \`h\` metres over still water, at \`t\` seconds
 /// into the hour: x how damp (1 soaked), y how much of a film of water still
-/// stands on it (1 a mirror). The sea says where its sheets have lately lain;
+/// stands on it (1 a mirror). The world says where its sea has lately lain;
 /// the sand by the still waterline is damp whatever the waves do.
 fn sandWetness(xz: vec2f, h: f32, t: f32) -> vec2f {
   if (h > SWASH_TOP) {
     return vec2f(0.0);
   }
-  let shore = shoreWetness(xz, t);
+  let shore = groundWetness(xz, t);
   return vec2f(max(shore.x, 1.0 - smoothstep(0.02, 0.2, h)), shore.y);
 }
 
@@ -202,7 +198,7 @@ fn sandLight(point: SandPoint, sun: vec3f) -> vec3f {
   return light;
 }
 `,
-  SHORE_WETNESS,
+  GROUND_WETNESS,
   SKY,
   SUN,
   SAND_COLOUR,

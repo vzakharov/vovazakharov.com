@@ -1,10 +1,19 @@
 import { AERIAL, DAYLIGHT } from '@/nature/shared/air';
 import { OUTDOOR_STAGE } from '@/nature/shared/outdoors';
 import { SKY, SKY_CLOUD_SHADER } from '@/nature/shared/sky';
-import { SUN_SHADOW, supplies, worldSource } from '@/nature/shared/world';
+import {
+  GROUND_WETNESS,
+  SUN_SHADOW,
+  supplies,
+  worldSource,
+} from '@/nature/shared/world';
 
 import type { Wgsl } from '@/cube/shared/shader';
-import { ISLAND_HEIGHT, WATER_LEVEL } from '@/cube/entities/island';
+import {
+  ISLAND_HEIGHT,
+  SHORE_WETNESS,
+  WATER_LEVEL,
+} from '@/cube/entities/island';
 
 import { CUBE_SHADOW } from '../../stage';
 import { SAND_SHADER, SEA, SHELL_SHADER, SKY_SHADER } from '../../surface';
@@ -36,6 +45,15 @@ const HEAD = 'diagnostic(off, derivative_uniformity);';
 
 /** What nature's outdoors leaves to its world, as the cube's island has it. */
 const CUBE_WORLD = [
+  supplies(
+    GROUND_WETNESS,
+    /* wgsl */ `
+fn groundWetness(xz: vec2f, t: f32) -> vec2f {
+  return shoreWetness(xz, t);
+}
+`,
+    SHORE_WETNESS,
+  ),
   supplies(
     SUN_SHADOW,
     /* wgsl */ `

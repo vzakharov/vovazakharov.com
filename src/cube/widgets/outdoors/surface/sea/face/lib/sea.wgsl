@@ -5,12 +5,12 @@
 
 import package::nature::shared::air::aerial::aerial;
 import package::cube::widgets::outdoors::stage::lib::cube_shadow::cubeShadow;
-import package::cube::entities::island::land::model::island_height::islandHeight;
+import package::cube::entities::island::height::model::island_height::islandHeight;
 import package::nature::shared::outdoors::outdoor_frame::frame;
 import package::nature::shared::sky::sky::skyRadiance;
 import package::nature::shared::outdoors::stage_numbers::SKY_METRES;
 import package::nature::shared::air::sun::{SUN_LIGHT, SKY_FILL, HORIZON_FILL};
-import package::cube::widgets::outdoors::surface::beach::lib::sand_colour::sandBed;
+import package::nature::shared::sand::sand_colour::sandBed;
 import package::gpu::shared::shader::hash::fbm;
 import package::cube::widgets::outdoors::surface::sea::foam::lib::sea_foam::{lace, foamThickness, bubbles};
 import super::sea_light::{mirrored, glitter, upwelling};

@@ -5,6 +5,7 @@ import { HASH, wgsl } from '@/gpu/shared/shader';
 
 import { AERIAL, SUN } from '@/nature/shared/air';
 import { OUTDOOR_FRAME, STAGE_NUMBERS } from '@/nature/shared/outdoors';
+import { SAND_COLOUR } from '@/nature/shared/sand';
 import { SEA_TABLES } from '@/nature/shared/sea';
 import { SKY } from '@/nature/shared/sky';
 import { WATER_BODY, WATER_LIGHT } from '@/nature/shared/water';
@@ -12,7 +13,6 @@ import { WATER_BODY, WATER_LIGHT } from '@/nature/shared/water';
 import { ISLAND_HEIGHT } from '@/cube/entities/island';
 
 import { CUBE_SHADOW } from '../../../../stage';
-import { SAND_COLOUR } from '../../../beach';
 import { SEA_FOAM } from '../../foam';
 import { SEA_SHORE } from '../../shore';
 import { SEA_LIGHT } from './sea-light.shader.generated';

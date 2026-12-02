@@ -3,11 +3,14 @@
 // drawn at the size it has and fades to its average once a pixel covers
 // several, so the beach holds one brightness from 20 cm to the far shore.
 
-import package::cube::entities::island::land::model::island_ease::sq;
 import package::gpu::shared::shader::hash::{cellHash, unitOf, mix32};
-import package::cube::widgets::outdoors::surface::beach::lib::sand_relief::noised;
-import package::cube::widgets::outdoors::surface::beach::lib::sand_relief_numbers::SAND_PI;
-import package::cube::widgets::outdoors::surface::beach::lib::sand_salt::SAND_SALT;
+import super::sand_relief::noised;
+import super::sand_relief_numbers::SAND_PI;
+import super::sand_salt::SAND_SALT;
+
+fn squared(v: f32) -> f32 {
+  return v * v;
+}
 
 /// A grain's width, metres: coarse beach sand.
 const GRAIN_WIDTH = 0.0011;
@@ -125,8 +128,8 @@ struct Litter {
 fn sandStrewn(xz: vec2f, h: f32) -> vec2f {
   // 0.44 metres over the sea is where the last high water left its line.
   let line = 0.44 + 0.12 * (noised(xz / 7.0, SAND_SALT + 0x83u).x - 0.5);
-  let wrack = exp(-sq((h - line) / 0.035));
-  let older = 0.35 * exp(-sq((h - line - 0.33) / 0.03));
+  let wrack = exp(-squared((h - line) / 0.035));
+  let older = 0.35 * exp(-squared((h - line - 0.33) / 0.03));
   let shore = 0.12 * (1.0 - smoothstep(0.5, 1.1, h));
   return
     clamp(vec2f(wrack + older, wrack + older + shore), vec2f(0.0), vec2f(1.0));
@@ -159,7 +162,9 @@ fn weedStrand(to: vec2f, lot: f32) -> Strand {
   let v =
     dot(to, side) - curl * (u * u - reach * reach * 0.3) - kink * u * u * u;
   let wide =
-    (0.0005 + 0.0007 * fract(lot * 23.7)) * (0.2 + 0.8 * (1.0 - sq(u / reach)));
+    (0.0005 + 0.0007 * fract(lot * 23.7)) * (0.2 + 0.8 * (1.0 - squared(
+      u / reach,
+    )));
   return Strand(length(vec2f(dot(to, along) - u, v)), u / reach, v, side, wide);
 }
 
@@ -250,7 +255,7 @@ fn sandLitter(xz: vec2f, h: f32, px: f32, sun: vec3f) -> Litter {
           * min(1.0, 2.8 * body.wide / edge)
           * near;
       // Bleached straw to nearly black, and no one strand a single tone.
-      let bleached = sq(fract(strand.w * 67.1));
+      let bleached = squared(fract(strand.w * 67.1));
       let tone =
         mix(
           vec3f(0.07, 0.05, 0.03),

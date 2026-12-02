@@ -2,27 +2,27 @@
 // it — `sandLight` — and how wet it is from where the sea has lately been —
 // `sandWetness`.
 
-import package::cube::entities::island::shore::wetness::model::shore_wetness::shoreWetness;
+import package::nature::shared::world::ground_wetness::groundWetness;
 import package::nature::shared::sky::sky::skyRadiance;
 import package::nature::shared::air::sun::{SUN_LIGHT, SKY_FILL};
-import package::cube::widgets::outdoors::surface::beach::lib::sand_colour::{DRY_SAND, sandAlbedo, sandWetted};
+import super::sand_colour::{DRY_SAND, sandAlbedo, sandWetted};
 import super::sand_grain::{sandGrains, sandLitter, sandGlint};
-import package::cube::widgets::outdoors::surface::beach::lib::sand_relief::{RIPPLE_LENGTH, RIPPLE_HEIGHT, fbmd, sandHummocks, sandDryness, rippleSwathe, sandRipples};
-import package::cube::widgets::outdoors::surface::beach::lib::sand_relief_numbers::{SAND_WIND, SAND_PI};
-import package::cube::widgets::outdoors::surface::beach::lib::sand_salt::SAND_SALT;
+import super::sand_relief::{RIPPLE_LENGTH, RIPPLE_HEIGHT, fbmd, sandHummocks, sandDryness, rippleSwathe, sandRipples};
+import super::sand_relief_numbers::{SAND_WIND, SAND_PI};
+import super::sand_salt::SAND_SALT;
 
 /// Metres over still water above which the sea is never asked: always dry.
 const SWASH_TOP = 1.1;
 
 /// How wet the sand is at `xz`, `h` metres over still water, at `t` seconds
 /// into the hour: x how damp (1 soaked), y how much of a film of water still
-/// stands on it (1 a mirror). The sea says where its sheets have lately lain;
+/// stands on it (1 a mirror). The world says where its sea has lately lain;
 /// the sand by the still waterline is damp whatever the waves do.
 fn sandWetness(xz: vec2f, h: f32, t: f32) -> vec2f {
   if (h > SWASH_TOP) {
     return vec2f(0.0);
   }
-  let shore = shoreWetness(xz, t);
+  let shore = groundWetness(xz, t);
   return vec2f(max(shore.x, 1.0 - smoothstep(0.02, 0.2, h)), shore.y);
 }
 

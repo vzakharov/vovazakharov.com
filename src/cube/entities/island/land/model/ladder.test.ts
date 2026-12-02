@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { DOORWAY } from '@/cube/shared/cube-boundary';
 
-import { islandHeight } from './island-height';
+import { islandHeight } from '../../height';
 import { DOOR_LADDER, LADDER_UP } from './ladder';
 import { CUBE_AT, CUBE_BOX } from './place';
 

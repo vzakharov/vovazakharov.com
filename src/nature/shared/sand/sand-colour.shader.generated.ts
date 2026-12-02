@@ -1,13 +1,13 @@
 // Generated from sand-colour.wgsl by `pnpm shaders:codegen`. Edit the
 // source, not here — the vet run regenerates this file and fails when it had to.
 
-import { wgsl } from '@/gpu/shared/shader';
+import { wgsl } from '@/gpu/shared/shader/wgsl';
 
 import { SAND_RELIEF } from './sand-relief.shader.generated';
 import { SAND_SALT } from './sand-salt';
 
 export const SAND_COLOUR = wgsl(
-  'cube/widgets/outdoors/surface/beach/lib/sand-colour',
+  'nature/shared/sand/sand-colour',
   /* wgsl */ `
 /// Dry sand's albedo, linear: pale quartz with a little shell in it.
 const DRY_SAND = vec3f(0.6, 0.47, 0.31);

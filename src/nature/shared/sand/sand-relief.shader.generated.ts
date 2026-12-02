@@ -1,13 +1,14 @@
 // Generated from sand-relief.wgsl by `pnpm shaders:codegen`. Edit the
 // source, not here — the vet run regenerates this file and fails when it had to.
 
-import { HASH, wgsl } from '@/gpu/shared/shader';
+import { HASH } from '@/gpu/shared/shader/hash.shader.generated';
+import { wgsl } from '@/gpu/shared/shader/wgsl';
 
 import { SAND_RELIEF_NUMBERS } from './sand-relief-numbers';
 import { SAND_SALT } from './sand-salt';
 
 export const SAND_RELIEF = wgsl(
-  'cube/widgets/outdoors/surface/beach/lib/sand-relief',
+  'nature/shared/sand/sand-relief',
   /* wgsl */ `
 /// The ripples' crest to crest, metres.
 const RIPPLE_LENGTH = 0.085;

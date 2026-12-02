@@ -3,7 +3,7 @@
 // place lets through; and `shoreAt(xz)`, everything about the surf and the
 // swash at a point that foam and the bed's light are drawn from.
 
-import package::cube::entities::island::land::model::island_height::islandHeight;
+import package::cube::entities::island::height::model::island_height::islandHeight;
 import package::nature::shared::outdoors::outdoor_frame::frame;
 import package::cube::entities::island::sea::model::shore_cusps::cuspAt;
 import package::nature::shared::swell::swell_train::{turnsAt, crestOf};

@@ -5,17 +5,20 @@ import { wgsl } from '@/gpu/shared/shader';
 
 import { AERIAL } from '@/nature/shared/air';
 import { OUTDOOR_FRAME, OUTDOOR_STAGE } from '@/nature/shared/outdoors';
+import {
+  SAND_MATERIAL,
+  SAND_RELIEF,
+  SAND_RELIEF_NUMBERS,
+} from '@/nature/shared/sand';
 import { WATER_BODY, WATER_LIGHT } from '@/nature/shared/water';
 
 import { ISLAND_HEIGHT } from '@/cube/entities/island';
 
-import { CUBE_SHADOW, SCENE_TARGETS } from '../../../../stage';
-import { SAND_RELIEF, SAND_RELIEF_NUMBERS } from '../../../beach';
-import { SAND_MATERIAL } from '../../material';
+import { CUBE_SHADOW, SCENE_TARGETS } from '../../../stage';
 import { SAND_MESH_NUMBERS } from './sand-mesh-numbers';
 
 export const SAND_SHADER = wgsl(
-  'cube/widgets/outdoors/surface/sand/mesh/lib/sand-shader',
+  'cube/widgets/outdoors/surface/sand/lib/sand-shader',
   /* wgsl */ `
 /// Metres under still water below which the sea always covers the sand from
 /// an eye over the still sea.
