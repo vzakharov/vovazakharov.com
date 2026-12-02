@@ -1,4 +1,5 @@
-import { assemble, type Wgsl } from '@/cube/shared/shader';
+import { assemble, type Wgsl } from '@/gpu/shared/shader';
+
 import { ISLAND_HEIGHT, WATER_LEVEL } from '@/cube/entities/island';
 
 import {

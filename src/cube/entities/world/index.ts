@@ -108,10 +108,10 @@ export { type DoorWall, isSameWall } from './model/wall-frame';
 export { mazeWalls, type Walls } from './model/walls';
 export { isOutside, type Outside, type Whereabouts } from './model/whereabouts';
 export { WALL_HALF } from '@/cube/shared/lib/room-shape';
-export type { Vec3 } from '@/cube/shared/lib/vec';
+export type { Vec3 } from '@/gpu/shared/view';
 export {
   cross3 as cross,
   dot3 as dot,
   scaled as times,
   unit3 as unit,
-} from '@/cube/shared/lib/vec';
+} from '@/gpu/shared/view';

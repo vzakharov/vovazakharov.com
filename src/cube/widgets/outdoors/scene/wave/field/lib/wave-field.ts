@@ -1,4 +1,4 @@
-import { assemble } from '@/cube/shared/shader';
+import { assemble } from '@/gpu/shared/shader';
 
 import { WAVE_EVOLVE } from './wave-evolve.shader.generated';
 import { WAVE_HALVE } from './wave-halve.shader.generated';

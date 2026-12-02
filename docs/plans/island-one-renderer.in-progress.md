@@ -118,6 +118,61 @@ What the lead takes from it: the three.js question is settled as the plan has
 it. The remarks are remarks; the board keeper is an order. § "What gets
 prettier" below is the answer.
 
+2026-12-02, with the board published:
+
+> let's have a new session update from muthur, then merge into main, and all
+> existing subsessions rebase onto it -- it has a new "revive" skill which I
+> think might be needed because we'll run out of the 5-hour limit soon. Also
+> switching to English to save on tokens
+
+What the lead takes from it: a session of its own runs `/update-muthur claimed`
+and, on these words, lands its PR on `main` — the one merge to `main` this run
+has leave for, and it carries no island work. When it reports merged, the lead
+merges `origin/main` into its branch and tells every child to do the same on its
+own (a merge, never a rebase of pushed history). The lead answers in English
+from here on.
+
+And a minute later:
+
+> ask the sessions to pause while we're at it. the muthur session can go with
+> opus
+
+What followed — the sync, the pause, the limit, the revivals, and where each
+session stood at every check-in since — is the run log,
+`docs/remove-before-merging/island-one-renderer-k590dv/run-log.md`, which the
+lead appends to. Two lessons from it bind the lead: a `send_message` does not
+stop a session in a long turn, so `interrupt_session` comes first; and a session
+the operator paused by hand resumes only on the operator's word in that session.
+
+2026-12-02, 23:05Z, on the board, passed on by the board keeper:
+
+> it's a good idea to make both 'before' and 'after' shots for all pics we're
+> going to put on the board
+
+What the lead takes from it: a standing rule. Every frame sent to the board
+travels as a pair from one camera pose — the three.js look (or the cube before a
+move) and the new one — and a member's report gives the command that reproduces
+the pose. The first case, also the operator's: a three.js twin, in `plain` and
+`fine`, of the renderer's first-tile frame (the inlet from 10 km), shot from a
+tree without the renderer's changes; the lead's tree shoots it into
+`docs/remove-before-merging/frames/baseline/`. The keeper lays that zone's four
+newest frames as a 2×2.
+
+2026-12-02, 23:38Z and 23:41Z, to the lead:
+
+> I wonder if we would succeed doing something rivers-wise in the remaining 23
+> minutes before the weekly limit resets
+
+> to be clear, I don't mean matching the rivers with Earth's actual ones, just
+> some model to procedurally & deterministically generate them across worlds
+> (including world #1)
+
+What the lead takes from it: a ninth item for § "What gets prettier", started at
+once as a pure model judged on maps, the way the climate was cut, because the
+renderer it would be drawn by is mid-build. The session pushes a first crude map
+before anything else. Carving valleys into the land and drawing the water are
+the package after it.
+
 ## What gets prettier
 
 In the order it reaches the page; each line is one package on the new renderer
@@ -147,6 +202,9 @@ unless it says otherwise.
    span of latitude gives. The model is pure and starts now, beside wave 1.
 8. **The lead's own**: one wind field that moves swell, clouds and crowns alike;
    grass and rock detail within 30 m of the eye.
+9. **Rivers.** A drainage network rolled from each world's seed: rivers that run
+   downhill to the sea or into lakes, tributaries, width by discharge. First as
+   a model on maps; then valleys carved into the land and water in them.
 
 ## What was found
 
@@ -199,13 +257,17 @@ unless it says otherwise.
 
 ## The team
 
-| Package                                 | Model | Session / agent                    | Branch                          | State     |
-| --------------------------------------- | ----- | ---------------------------------- | ------------------------------- | --------- |
-| WebGPU browser pick                     | Opus  | subagent in the lead's tree        | —                               | in flight |
-| Frame kit: `pages/cube` → `gpu`         | Opus  | `session_01WLCYzxre8n9X1ndG7AzorK` | `claude/island-gpu-kit`         | in flight |
-| Outdoors: `widgets/outdoors` → `nature` | Fable | `session_01WLCYzzo3PhgtskHu2t8cTJ` | `claude/island-nature-outdoors` | in flight |
-| Raw-WebGPU renderer, look `real`        | Fable | `session_01WLCYzyBC6X23XW5L3Ne5hb` | `claude/island-real-renderer`   | in flight |
-| Air as GPU lookup tables                | Fable | `session_01WLCYzyf6PejuFueosEusUb` | `claude/island-air-tables`      | in flight |
+| Package                                 | Model  | Session / agent                    | Branch                          | State     |
+| --------------------------------------- | ------ | ---------------------------------- | ------------------------------- | --------- |
+| WebGPU browser pick                     | Opus   | subagent in the lead's tree        | —                               | merged    |
+| Frame kit: `pages/cube` → `gpu`         | Opus   | `session_01WLCYzxre8n9X1ndG7AzorK` | `claude/island-gpu-kit`         | merged    |
+| Rivers as a pure model                  | Fable  | `session_01WLCZ111UWP7u4hHozNxAKA` | `claude/island-rivers`          | in flight |
+| Trees in `real`                         | Fable  | `session_01WLCYzxMpXsEPqwfD9YEGGg` | `claude/island-trees`           | in flight |
+| Outdoors: `widgets/outdoors` → `nature` | Fable  | `session_01WLCYzzo3PhgtskHu2t8cTJ` | `claude/island-nature-outdoors` | in flight |
+| Raw-WebGPU renderer, look `real`        | Fable  | `session_01WLCYzyBC6X23XW5L3Ne5hb` | `claude/island-real-renderer`   | in flight |
+| Air as GPU lookup tables                | Fable  | `session_01WLCYzyf6PejuFueosEusUb` | `claude/island-air-tables`      | merged    |
+| Climate belts as a pure model           | Opus   | `session_01WLCYzyMuGtHLdewk2L953X` | `claude/island-climate`         | in flight |
+| The island board, kept for the run      | Sonnet | `session_01WLCYzzFLf4BcBczVqozUz7` | `claude/island-board`           | standing  |
 
 Each child's brief is its session's first message. The briefs' lasting
 decisions: the two extractions are pure moves judged on before/after cube frames
@@ -214,6 +276,11 @@ until the kit lands and draws flat placeholders for sea and sky; the air tables
 follow Hillaire 2020, keep the cube's radiance convention, and are checked
 against the cube's fitted sky at a 9° sun; the air unit will fail `check:masd`
 as insignificant until wave 2 consumes it.
+
+The board is published at https://claude.ai/artifact/QFpMrJiGMFhjx8PQUHy834 by
+the board keeper, which alone edits `src/island-board/**` on
+`claude/island-board` for the run; the lead sends it "add this" and merges its
+branch.
 
 ## For every team member
 
@@ -255,23 +322,55 @@ is the lead's: read it, never edit it.
   shoots the island (the inlet's beach is `19.968,4.751`). Frames render on a
   software rasterizer: a frame takes one to several minutes, and two shoots at
   once starve each other. If a WebGPU launch fails with "Instance dropped" or "A
-  valid external Instance reference no longer exists", the script picked a
-  Chromium build that cannot present: merge the lead's branch for the fix, or
-  `export PUPPETEER_EXECUTABLE_PATH=/opt/pw-browsers/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell`.
-  Open your frames with `Read` and judge them yourself before reporting.
+  valid external Instance reference no longer exists", your branch predates the
+  browser pick: merge the lead's branch. Open your frames with `Read` and judge
+  them yourself before reporting.
 - **Report once, when your brief's ending step is reached** (or you are blocked
   for good): one `send_message` to the lead's session with your branch, its head
   commit, what is built, what is left, what you need changed outside your files,
   and the paths of the frames that show it. Frames worth showing are committed
   as JPEGs under `docs/remove-before-merging/frames/<your package>/`.
+- **A frame for the board is a pair**: the same camera pose before and after —
+  the three.js look beside `real`, or the cube before a move beside the cube
+  after it — named `<shot>-before.jpg` and `<shot>-after.jpg`, with the command
+  that reproduces the pose in your report. The first pair's pose, for any later
+  frame of the inlet from above: world 1,
+  `--shot <name>:19.968265,4.750977,10000,0,0` (the inlet's beach, 10 km up,
+  facing north, level, clock unset); its three.js side is
+  `docs/remove-before-merging/frames/baseline/first-tile-10km-{plain,fine}.jpg`.
 - **Merged is not wired**: your work ends plugged in where your brief says, on
   the page, reachable by a person.
 
 ## Built, in flight, left
 
-- **Built**: nothing yet.
-- **In flight**: the browser pick; baseline frames of the cube's beach and the
-  island's beach on WebGPU for the board.
+- **Built**: the browser pick — a WebGPU launch probes the installed Chromiums
+  for one whose device survives a canvas present.
+- **Built**: the air as lookup tables, `@/nature/shared/air` — merged at
+  ca7d8175; nothing draws with it yet. `createAirTables(device, ground)`,
+  `refresh(encoder, view)` each frame, the tables as the whole of bind group 2
+  (`AIR_GROUP`), and in WGSL `airSky`, `airReach`, `airSunlight`, `airSkylight`,
+  `airKept`. The adoption steps and what others owe it are in
+  `docs/remove-before-merging/island-one-renderer-k590dv/report-air-tables.md`.
+- **Built**: the frame kit, `@/gpu/shared/{shader,view,frame,bloom,temporal}` —
+  merged from 57658778; the cube imports it back and eighteen of its frames are
+  pixel-identical. `createTemporalResolve(device, { …, drowsiness })`: the cube
+  passes 1, the island 0.
+- **Built, not merged**: `real` on `claude/island-real-renderer` (c9b3f892) —
+  the land in the plain look's full colour, a layer drawing into any pass, and
+  the tile-tenant seam (`ui/real/tile-tenants.ts`: a layer lodges `make`, `free`
+  and `show` on a tile's lifetime). Published to preview slot 2,
+  https://preview2.vovazakharov.com/island, at the operator's ask (23:44Z:
+  "let's put out a preview in slot 2, if there's anything tangible to preview");
+  the lead republishes after each push that changes what a look shows. Next
+  there: the lead branch merged in and presenting moved onto the kit.
+- **In flight**: trees in `real` (`claude/island-trees`, from the renderer's
+  c9b3f892): instanced through the tenant seam first, then a branching skeleton
+  with leaf clusters, GPU-baked impostors, a canopy with depth.
+- **In flight**: rivers as a pure model (`claude/island-rivers`), judged on maps
+  of both worlds, the height seam designed and not built; the climate model
+  (`claude/island-climate`), its hill-rain speckle and dry subtropics being
+  fixed; the outdoors move (`claude/island-nature-outdoors`), sand done, the
+  water's look left; the board keeper.
 - **Left, wave 1**: the frame kit moved from `src/cube/pages/cube` into `gpu`;
   outdoors moved from `src/cube/widgets/outdoors` into `nature`; the island's
   raw-WebGPU renderer drawing land tiles as look `real`.

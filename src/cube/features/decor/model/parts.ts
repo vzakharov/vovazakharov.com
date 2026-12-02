@@ -1,4 +1,5 @@
-import { dot3 } from '@/cube/shared/lib/vec';
+import { dot3 } from '@/gpu/shared/view';
+
 import { minus, type Quad, type Vec3 } from '@/cube/entities/world';
 
 import { type Bounds, boundsOf } from './clear';

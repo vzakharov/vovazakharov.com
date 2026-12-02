@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Vec3 } from '../lib/vec';
+import type { Vec3 } from '@/gpu/shared/view';
+
 import { CUBE_METRES, DOORWAY, ROOM_DOORWAY } from './frame';
 import { SUN, SUN_DIR } from './sun';
 import { toShell } from './turn';
