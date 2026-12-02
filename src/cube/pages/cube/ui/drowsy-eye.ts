@@ -92,7 +92,7 @@ export function createDrowsyEye(device: GPUDevice): DrowsyEye {
   });
   const pipeline = device.createRenderPipeline({
     layout: 'auto',
-    vertex: { module: shader, entryPoint: 'vertexMain' },
+    vertex: { module: shader, entryPoint: 'coverVertex' },
     fragment: {
       module: shader,
       entryPoint: 'resolveMain',

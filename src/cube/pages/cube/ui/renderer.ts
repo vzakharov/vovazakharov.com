@@ -6,7 +6,7 @@ import type { CanDispose } from '@/kernel/shared/typings';
 
 import { createBloom } from '@/gpu/shared/bloom';
 import {
-  beginRepeat,
+  cover,
   createDepthTarget,
   createPassTimer,
   encodeRepeats,
@@ -318,31 +318,18 @@ export async function createRenderer(
           { binding: 4, resource: sampler },
         ],
       });
+      const screen = context.getCurrentTexture().createView();
       encodeRepeats(repeats, (repeat) => {
-        const framed = beginRepeat(
+        cover(
           encoder,
-          {
-            colorAttachments: [
-              {
-                view: context.getCurrentTexture().createView(),
-                loadOp: 'clear',
-                storeOp: 'store',
-              },
-            ],
-            ...(stamps === null
-              ? {}
-              : { timestampWrites: stamps.stamp('lens', true) }),
-          },
-          repeat,
-          full,
-        );
-        framed.setPipeline(
           throughFloor ? programOf(lens).lens : outside.made().lens,
+          [wholeUniforms.group, lensGroup],
+          screen,
+          {
+            stamp: stamps?.stamp('lens', true),
+            scissored: { repeat, ...full },
+          },
         );
-        framed.setBindGroup(0, wholeUniforms.group);
-        framed.setBindGroup(1, lensGroup);
-        framed.draw(3);
-        framed.end();
       });
       stamps?.copy(encoder, low === null ? ['resolve'] : []);
       device.queue.submit([encoder.finish()]);

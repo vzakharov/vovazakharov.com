@@ -12,14 +12,14 @@ type Covering = {
 };
 
 /**
- * Records one pass of `pipeline`, reading `group`, over the whole of `into`:
- * three vertices, which `COVER`'s `vertexMain` turns into one triangle over
- * the screen.
+ * Records one pass of `pipeline`, reading `groups` as groups 0 onwards, over
+ * the whole of `into`: three vertices, which `COVER`'s `coverVertex` turns
+ * into one triangle over the screen.
  */
 export function cover(
   encoder: GPUCommandEncoder,
   pipeline: GPURenderPipeline,
-  group: GPUBindGroup,
+  groups: readonly GPUBindGroup[],
   into: GPUTextureView,
   { keeps = false, stamp, scissored }: Covering = {},
 ): void {
@@ -35,7 +35,9 @@ export function cover(
     scissored ?? { width: 1, height: 1 },
   );
   pass.setPipeline(pipeline);
-  pass.setBindGroup(0, group);
+  for (const [index, group] of groups.entries()) {
+    pass.setBindGroup(index, group);
+  }
   pass.draw(3);
   pass.end();
 }

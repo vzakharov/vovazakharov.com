@@ -113,7 +113,7 @@ export function createPrograms(
   const lensOf = async (shader: GPUShaderModule): Promise<GPURenderPipeline> =>
     device.createRenderPipelineAsync({
       layout: lensLayout,
-      vertex: { module: shader, entryPoint: 'lensVertex' },
+      vertex: { module: shader, entryPoint: 'coverVertex' },
       fragment: {
         module: shader,
         entryPoint: 'lensFragment',

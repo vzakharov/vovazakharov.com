@@ -30,7 +30,7 @@ export function createHalver(
   const shader = device.createShaderModule({ code: HALVE_SHADER });
   const halve = device.createRenderPipeline({
     layout: 'auto',
-    vertex: { module: shader, entryPoint: 'vertexMain' },
+    vertex: { module: shader, entryPoint: 'coverVertex' },
     fragment: {
       module: shader,
       entryPoint: 'halveMain',
@@ -61,7 +61,7 @@ export function createHalver(
       levels,
       fill: (encoder, repeat = UNREPEATED) => {
         for (const { into, read, width, height } of halving) {
-          cover(encoder, halve, read, into, {
+          cover(encoder, halve, [read], into, {
             scissored: { repeat, width, height },
           });
         }

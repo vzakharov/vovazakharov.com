@@ -108,18 +108,18 @@ export function createBloom(device: GPUDevice): Bloom {
       const [first, ...rest] = levels;
       if (first === undefined) throw new Error('The bloom has no levels');
       const scissored = (level: Level) => ({ repeat, ...level });
-      cover(encoder, bright, from.read, first.view, {
+      cover(encoder, bright, [from.read], first.view, {
         scissored: scissored(first),
       });
       let above = first;
       for (const level of rest) {
-        cover(encoder, down, above.read, level.view, {
+        cover(encoder, down, [above.read], level.view, {
           scissored: scissored(level),
         });
         above = level;
       }
       for (const level of levels.toReversed().slice(1)) {
-        cover(encoder, up, above.read, level.view, {
+        cover(encoder, up, [above.read], level.view, {
           keeps: true,
           scissored: scissored(level),
         });

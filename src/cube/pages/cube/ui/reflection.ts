@@ -73,7 +73,7 @@ const covering = (
   const shader = device.createShaderModule({ code });
   return device.createRenderPipeline({
     layout: 'auto',
-    vertex: { module: shader, entryPoint: 'vertexMain' },
+    vertex: { module: shader, entryPoint: 'coverVertex' },
     fragment: {
       module: shader,
       entryPoint: entry,
@@ -180,7 +180,7 @@ export function createReflection(device: GPUDevice): Reflection {
       data.set([width, height, focal, chain.levels.length - 1], 36);
       device.queue.writeBuffer(view, 0, data);
       chain.fill(encoder, repeat);
-      cover(encoder, reflect, reflecting, lit, {
+      cover(encoder, reflect, [reflecting], lit, {
         stamp,
         scissored: { repeat, width, height },
       });
