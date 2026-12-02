@@ -1,4 +1,12 @@
 export {
+  BIOMES,
+  type Biome,
+  buildClimate,
+  type Climate,
+  climateAt,
+  type ClimateTable,
+} from './climate';
+export {
   sampleSphereField,
   type SignedDistances,
   type SphereField,
