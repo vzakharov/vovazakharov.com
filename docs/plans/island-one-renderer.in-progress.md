@@ -132,6 +132,17 @@ merges `origin/main` into its branch and tells every child to do the same on its
 own (a merge, never a rebase of pushed history). The lead answers in English
 from here on.
 
+And a minute later:
+
+> ask the sessions to pause while we're at it. the muthur session can go with
+> opus
+
+The sync runs in `session_01WLCYzyZjRkVPXxZLdt5R6E` (Opus, off `main`, lock
+`muthur-sync-lock-f7dff8e2b049`) and reports to the lead when its PR opens and
+when it merges. Every child was told at 20:10Z to push its nearest passing
+state, report its head and its next step, and end its turn; none resumes until
+the lead says `main` has the sync.
+
 ## What gets prettier
 
 In the order it reaches the page; each line is one package on the new renderer
