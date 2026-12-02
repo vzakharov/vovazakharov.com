@@ -7,6 +7,13 @@
  */
 import type { Gridded } from '@/scene/shared/lib/plane';
 
+/** A degree of latitude along the ground, km. */
+export const KM_PER_DEGREE = 111.2;
+
+/** Column `j` brought onto the grid, longitude wrapping. */
+export const wrappedColumn = ({ columns }: Gridded, j: number): number =>
+  ((j % columns) + columns) % columns;
+
 /** Row `i`'s latitude, degrees. */
 export const rowLatitude = ({ rows }: Gridded, i: number): number =>
   90 - ((i + 0.5) * 180) / rows;
@@ -21,19 +28,20 @@ export const columnLongitude = ({ columns }: Gridded, j: number): number =>
  * and last, columns wrapping.
  */
 export function sampleCells(
-  { rows, columns }: Gridded,
+  grid: Gridded,
   values: Float32Array,
   stride: number,
   channel: number,
   r: number,
   c: number,
 ): number {
+  const { rows, columns } = grid;
   const held = Math.min(rows - 1, Math.max(0, r));
   const i = Math.min(rows - 2, Math.floor(held));
   const s = held - i;
   const j = Math.floor(c);
   const t = c - j;
-  const j0 = ((j % columns) + columns) % columns;
+  const j0 = wrappedColumn(grid, j);
   const j1 = (j0 + 1) % columns;
   const at = (row: number, column: number) =>
     values[(row * columns + column) * stride + channel] ?? Number.NaN;

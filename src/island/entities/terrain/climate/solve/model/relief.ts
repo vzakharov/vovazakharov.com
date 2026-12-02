@@ -5,9 +5,7 @@
  */
 import type { Gridded } from '@/scene/shared/lib/plane';
 
-import { rowLatitude } from '../../circulation';
-
-const KM_PER_DEGREE = 111.2;
+import { KM_PER_DEGREE, rowLatitude, wrappedColumn } from '../../circulation';
 /** The half-width of the ground the air feels at once, km. */
 const RANGE_KM = 250;
 /** Box passes: three make the box's average a near-Gaussian one. */
@@ -15,22 +13,23 @@ const PASSES = 3;
 
 /** One box pass along each row, `reach(i)` cells either side, wrapping. */
 function alongRows(
-  { rows, columns }: Gridded,
+  grid: Gridded,
   field: Float32Array,
   reach: (i: number) => number,
 ): Float32Array {
+  const { rows, columns } = grid;
   const out = new Float32Array(field.length);
   for (let i = 0; i < rows; i += 1) {
     const r = reach(i);
     const row = i * columns;
     let sum = 0;
     for (let k = -r; k <= r; k += 1)
-      sum += field[row + (((k % columns) + columns) % columns)] ?? 0;
+      sum += field[row + wrappedColumn(grid, k)] ?? 0;
     for (let j = 0; j < columns; j += 1) {
       out[row + j] = sum / (2 * r + 1);
       sum +=
         (field[row + ((j + r + 1) % columns)] ?? 0) -
-        (field[row + ((((j - r) % columns) + columns) % columns)] ?? 0);
+        (field[row + wrappedColumn(grid, j - r)] ?? 0);
     }
   }
   return out;

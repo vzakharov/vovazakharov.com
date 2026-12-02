@@ -17,6 +17,7 @@ import {
   beltRainRate,
   columnLongitude,
   currentAnomaly,
+  KM_PER_DEGREE,
   landSwing,
   LAPSE,
   rowLatitude,
@@ -24,6 +25,7 @@ import {
   seaSwing,
   subsidence,
   windAt,
+  wrappedColumn,
   zonalTemperature,
 } from '../../circulation';
 import { basinEastness, convergenceByColumn } from './basins';
@@ -49,9 +51,8 @@ export type ClimateTable = Gridded & { values: Float32Array };
 /** Metres above the sea over a direction, negative offshore. */
 export type ClimateGround = (p: Vec3) => number;
 
-const KM_PER_DEGREE = 111.2;
 /** The rates below are per this many km of the air's travel. */
-const REFERENCE_KM = 111.2;
+const REFERENCE_KM = KM_PER_DEGREE;
 /** The air's travel the solve covers, at full wind, km. */
 const TRAVEL_KM = 13_000;
 /**
@@ -121,13 +122,14 @@ function upwindOf(geo: Geography, itcz: Float32Array): Upwind {
       const s = r - i0;
       const j0 = Math.floor(c);
       const t = c - j0;
-      const wrap = (k: number) => ((k % columns) + columns) % columns;
+      const w0 = wrappedColumn(geo, j0);
+      const w1 = wrappedColumn(geo, j0 + 1);
       cells.set(
         [
-          i0 * columns + wrap(j0),
-          i0 * columns + wrap(j0 + 1),
-          (i0 + 1) * columns + wrap(j0),
-          (i0 + 1) * columns + wrap(j0 + 1),
+          i0 * columns + w0,
+          i0 * columns + w1,
+          (i0 + 1) * columns + w0,
+          (i0 + 1) * columns + w1,
         ],
         4 * n,
       );

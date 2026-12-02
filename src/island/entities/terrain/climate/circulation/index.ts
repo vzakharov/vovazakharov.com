@@ -13,6 +13,8 @@ export {
 export {
   columnLongitude,
   fractionalCell,
+  KM_PER_DEGREE,
   rowLatitude,
   sampleCells,
+  wrappedColumn,
 } from './model/climate-grid';

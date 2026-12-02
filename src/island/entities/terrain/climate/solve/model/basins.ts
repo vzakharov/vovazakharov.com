@@ -5,9 +5,12 @@
  */
 import type { Gridded } from '@/scene/shared/lib/plane';
 
-import { convergenceLatitude, rowLatitude } from '../../circulation';
-
-const KM_PER_DEGREE = 111.2;
+import {
+  convergenceLatitude,
+  KM_PER_DEGREE,
+  rowLatitude,
+  wrappedColumn,
+} from '../../circulation';
 /** How far a basin's side reaches into it, and inland from it, km. */
 const SIDE_REACH_KM = 1500;
 /** A sea this wide along its latitude, km, carries a full gyre. */
@@ -80,7 +83,7 @@ function rowEastness(grid: Gridded, land: Uint8Array, i: number): Float32Array {
     const w = west[j] ?? Infinity;
     const e = east[j] ?? Infinity;
     if (!Number.isFinite(w)) continue;
-    const westSea = (((j - w) % columns) + columns) % columns;
+    const westSea = wrappedColumn(grid, j - w);
     const eastSea = (j + e) % columns;
     const side = sea(westSea) * fade(w - 1) + sea(eastSea) * fade(e - 1);
     out[j] = Math.max(-1, Math.min(1, side));
