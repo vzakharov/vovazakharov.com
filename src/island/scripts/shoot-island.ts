@@ -11,8 +11,8 @@
  * The backend is WebGL2 by default, where the fine look draws everything but
  * the rippled sea. `--backend webgpu` draws on SwiftShader's Vulkan in a
  * container without a GPU, in the first installed Chromium whose WebGPU device
- * survives a canvas (`launch` in `cdp.ts` probes for it); a
- * `PUPPETEER_EXECUTABLE_PATH` is taken as given, working or not.
+ * survives a canvas (`launch` in `cdp.ts` probes for it), trying
+ * `PUPPETEER_EXECUTABLE_PATH` first and saying on stderr when it passes it over.
  *
  * Options: `--world N` (default 0, Earth), `--out <dir>` (default
  * tmp/island-shots), `--size WxH` (default 1600x1000, scale 1), `--look

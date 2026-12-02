@@ -62,25 +62,55 @@ export const WEBGPU_PROBE = `Promise.race([
   )),
 ])`;
 
-/** A candidate that failed the probe, and what it said. */
-export type Tried = {
+/** A candidate browser, as far as it got to say which it is. */
+export type Candidate = {
   readonly binary: string;
   /** `Browser.getVersion`'s product, absent when the browser never answered. */
   readonly version?: string;
-  readonly failure: string;
 };
 
-/** The error a run with no surviving candidate stops on. */
-export function noneSurvived(tried: readonly Tried[]): string {
-  const lines = tried.map(
-    ({ binary, version, failure }) =>
-      `  ${binary} (${version ?? 'version unknown'}): ${failure}`,
-  );
+/** A candidate that failed the probe, and what it said. */
+export type Tried = Candidate & { readonly failure: string };
+
+function named({ binary, version }: Candidate): string {
+  return `${binary} (${version ?? 'version unknown'})`;
+}
+
+/**
+ * The error a run with no surviving candidate stops on. It names
+ * `PUPPETEER_EXECUTABLE_PATH` as the way out only when `given` is unset: a set
+ * one was tried first and is among the failures.
+ */
+export function noneSurvived(
+  tried: readonly Tried[],
+  given: string | undefined,
+): string {
+  const lines = tried.map((one) => `  ${named(one)}: ${one.failure}`);
   return [
     'No installed Chromium keeps a WebGPU device alive through a canvas present.',
     ...(lines.length === 0 ? ['  (no candidate found on disk)'] : lines),
-    'Point PUPPETEER_EXECUTABLE_PATH at a build that works to use it directly.',
+    ...(given === undefined
+      ? ['Point PUPPETEER_EXECUTABLE_PATH at a build that works to use it.']
+      : []),
   ].join('\n');
+}
+
+/**
+ * The line a run prints when the browser `PUPPETEER_EXECUTABLE_PATH` gives
+ * failed the probe and `winner` is drawn with instead; `undefined` when the
+ * given one won or none was given.
+ */
+export function passedOver(
+  given: string | undefined,
+  tried: readonly Tried[],
+  winner: Candidate,
+): string | undefined {
+  const failed = tried.find(({ binary }) => binary === given);
+  if (failed === undefined || winner.binary === given) return undefined;
+  return (
+    `PUPPETEER_EXECUTABLE_PATH=${named(failed)} cannot draw WebGPU ` +
+    `(${failed.failure}); using ${named(winner)} instead.`
+  );
 }
 
 /** What a verdict holds for: the same candidates, launched with the same flags. */
@@ -92,24 +122,32 @@ export function verdictKey(
 }
 
 const VERDICTS = path.join(REPO_ROOT, 'tmp', 'webgpu-chromium.json');
-const Verdicts = z.record(z.string(), z.string());
+const Verdict = z.object({
+  winner: z.string(),
+  /** `passedOver`'s line, repeated on every launch the verdict serves. */
+  notice: z.string().optional(),
+});
+type Verdict = z.infer<typeof Verdict>;
+const Verdicts = z.record(z.string(), Verdict);
 
-function readVerdicts(): Record<string, string> {
+function readVerdicts(): Record<string, Verdict> {
   if (!fs.existsSync(VERDICTS)) return {};
   return Verdicts.parse(JSON.parse(fs.readFileSync(VERDICTS, 'utf8')));
 }
 
-/** The winner remembered for `key`, while it is still on disk. */
-export function rememberedWinner(key: string): string | undefined {
-  const winner = readVerdicts()[key];
-  return winner !== undefined && fs.existsSync(winner) ? winner : undefined;
+/** The verdict remembered for `key`, while its winner is still on disk. */
+export function rememberedVerdict(key: string): Verdict | undefined {
+  const verdict = readVerdicts()[key];
+  return verdict !== undefined && fs.existsSync(verdict.winner)
+    ? verdict
+    : undefined;
 }
 
-export function rememberWinner(key: string, winner: string): void {
+export function rememberVerdict(key: string, verdict: Verdict): void {
   fs.mkdirSync(path.dirname(VERDICTS), { recursive: true });
   fs.writeFileSync(
     VERDICTS,
-    `${JSON.stringify({ ...readVerdicts(), [key]: winner }, undefined, 2)}\n`,
+    `${JSON.stringify({ ...readVerdicts(), [key]: verdict }, undefined, 2)}\n`,
   );
 }
 

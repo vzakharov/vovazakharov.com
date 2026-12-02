@@ -81,16 +81,13 @@ export function findScreenshotChromium(): string {
 
 /**
  * Every browser on disk a script may fall back through, `findChromium()`'s
- * answer first: the full builds newest first, then the headless shells newest
- * first. `PUPPETEER_EXECUTABLE_PATH`, when set, is the only one — an explicit
- * choice is never second-guessed.
+ * answer first: `PUPPETEER_EXECUTABLE_PATH` when set, the full builds newest
+ * first, then the headless shells newest first. The variable leads rather than
+ * excludes because the cloud image sets it in every session, to whichever
+ * build it ships, which no one there chose and none can change.
  */
 export function chromiumCandidates(): string[] {
-  const chosen = process.env['PUPPETEER_EXECUTABLE_PATH'];
-
-  if (chosen !== undefined) return [chosen];
-
-  return [...fullBrowsers(), ...headlessShells()].filter((candidate) =>
-    fs.existsSync(candidate),
+  return [...new Set([...fullBrowsers(), ...headlessShells()])].filter(
+    (candidate) => fs.existsSync(candidate),
   );
 }

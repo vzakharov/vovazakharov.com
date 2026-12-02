@@ -13,8 +13,9 @@ import { z } from 'zod';
 
 import {
   noneSurvived,
-  rememberedWinner,
-  rememberWinner,
+  passedOver,
+  rememberedVerdict,
+  rememberVerdict,
   serveBlank,
   SURVIVED,
   type Tried,
@@ -191,29 +192,37 @@ export const WEBGPU_FLAGS: readonly string[] = [
 /**
  * Starts Chromium with WebGL on the software rasterizer, which is what a
  * container without a GPU can draw a canvas game with, plus any `flags`. With
- * `WEBGPU_FLAGS` among them, and no `PUPPETEER_EXECUTABLE_PATH` to take as
- * given, the browser is the first candidate whose WebGPU device survives
- * presenting to a canvas, the verdict cached under `tmp/`.
+ * `WEBGPU_FLAGS` among them the browser is the first of `chromiumCandidates()`
+ * whose WebGPU device survives presenting to a canvas, a passed-over
+ * `PUPPETEER_EXECUTABLE_PATH` named on stderr and the verdict cached under
+ * `tmp/`.
  */
 export async function launch(flags: readonly string[] = []): Promise<Browser> {
-  const probing =
-    process.env['PUPPETEER_EXECUTABLE_PATH'] === undefined &&
-    WEBGPU_FLAGS.every((flag) => flags.includes(flag));
-  return probing ? launchWebGpu(flags) : start(findChromium(), flags);
+  return WEBGPU_FLAGS.every((flag) => flags.includes(flag))
+    ? launchWebGpu(flags)
+    : start(findChromium(), flags);
 }
 
 async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
+  const given = process.env['PUPPETEER_EXECUTABLE_PATH'];
   const candidates = chromiumCandidates();
   const key = verdictKey(candidates, flags);
-  const remembered = rememberedWinner(key);
-  if (remembered !== undefined) return start(remembered, flags);
+  const remembered = rememberedVerdict(key);
+  if (remembered !== undefined) {
+    if (remembered.notice !== undefined) {
+      process.stderr.write(`${remembered.notice}\n`);
+    }
+    return start(remembered.winner, flags);
+  }
 
   const page = await serveBlank();
   const tried: Tried[] = [];
   try {
     const found = await firstSurviving(candidates, flags, page.origin, tried);
-    if (found === undefined) throw new Error(noneSurvived(tried));
-    rememberWinner(key, found.binary);
+    if (found === undefined) throw new Error(noneSurvived(tried, given));
+    const notice = passedOver(given, tried, found);
+    if (notice !== undefined) process.stderr.write(`${notice}\n`);
+    rememberVerdict(key, { winner: found.binary, notice });
     return found.browser;
   } finally {
     page.close();
@@ -229,18 +238,19 @@ async function firstSurviving(
   flags: readonly string[],
   origin: string,
   tried: Tried[],
-): Promise<{ binary: string; browser: Browser } | undefined> {
+): Promise<{ binary: string; version: string; browser: Browser } | undefined> {
   const [binary, ...rest] = candidates;
   if (binary === undefined) return undefined;
   let browser: Browser | undefined;
   let version: string | undefined;
   try {
     browser = await start(binary, flags);
-    ({ product: version } = z
+    const { product } = z
       .object({ product: z.string() })
-      .parse(await browser.send('Browser.getVersion')));
+      .parse(await browser.send('Browser.getVersion'));
+    version = product;
     const failure = await probe(browser, origin);
-    if (failure === undefined) return { binary, browser };
+    if (failure === undefined) return { binary, version: product, browser };
     tried.push({ binary, version, failure });
   } catch (error) {
     tried.push({
