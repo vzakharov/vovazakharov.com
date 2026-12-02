@@ -9,10 +9,10 @@
  *   pnpm shoot:island --no-build --look plain --set beauty
  *
  * The backend is WebGL2 by default, where the fine look draws everything but
- * the rippled sea. `--backend webgpu` asks for SwiftShader's Vulkan, whose
- * device a container without a GPU loses at the first tile upload (`Instance
- * dropped`, then `createBuffer failed`), so the move never settles: it is for
- * a machine with a GPU.
+ * the rippled sea. `--backend webgpu` draws on SwiftShader's Vulkan in a
+ * container without a GPU, in the first installed Chromium whose WebGPU device
+ * survives a canvas (`launch` in `cdp.ts` probes for it); a
+ * `PUPPETEER_EXECUTABLE_PATH` is taken as given, working or not.
  *
  * Options: `--world N` (default 0, Earth), `--out <dir>` (default
  * tmp/island-shots), `--size WxH` (default 1600x1000, scale 1), `--look
