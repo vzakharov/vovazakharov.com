@@ -58,9 +58,9 @@ below read that instead.
 ## Step 2 — Read what earlier revives learned
 
 `<dir>/revive.md`, `<dir>` being the branch's working folder that
-`scripts/working-dir.sh` prints, when the branch has one, and the side
-files its own lines say the work at hand needs. It opens with one line per
-session it was written from:
+`scripts/working-dir.sh` prints, when the branch has one, and the side files its
+own lines say the work at hand needs. It opens with one line per session it was
+written from:
 
 ```text
 Covers: <session-id> through <timestamp>
@@ -110,10 +110,10 @@ superseded.
 
 ## Step 5 — Write `revive.md`
 
-`<dir>/revive.md`, one file for the branch's whole history.
-Each revive folds what lies past the `Covers:` marks into the sections already
-there, editing only the parts that change; it rewrites the file whole only where
-the structure changes — a split into side files, a fold back.
+`<dir>/revive.md`, one file for the branch's whole history. Each revive folds
+what lies past the `Covers:` marks into the sections already there, editing only
+the parts that change; it rewrites the file whole only where the structure
+changes — a split into side files, a fold back.
 
 - **The `Covers:` lines first**: every one the old file carried, then the
   predecessor's, through the timestamp of the last entry in its dump.
@@ -122,11 +122,10 @@ the structure changes — a split into side files, a fold back.
   reading added, never a second set beside them.
 - **At most about 400 lines.** Past that, a self-contained side story — a dead
   end explored at length, a sub-thread finished and closed — moves to
-  `<dir>/revive-<slug>.md`, and the main file keeps one
-  line per side file saying when to read it. What every reader needs stays in
-  the main file: the standing constraints, the open thread of the conversation,
-  State and Next step. A later revive may fold a side file back or split
-  further.
+  `<dir>/revive-<slug>.md`, and the main file keeps one line per side file
+  saying when to read it. What every reader needs stays in the main file: the
+  standing constraints, the open thread of the conversation, State and Next
+  step. A later revive may fold a side file back or split further.
 
 Commit and push. `/finalize` sweeps the directory with the rest.
 
