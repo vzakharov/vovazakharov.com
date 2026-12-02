@@ -118,6 +118,67 @@ What the lead takes from it: the three.js question is settled as the plan has
 it. The remarks are remarks; the board keeper is an order. § "What gets
 prettier" below is the answer.
 
+2026-12-02, with the board published:
+
+> let's have a new session update from muthur, then merge into main, and all
+> existing subsessions rebase onto it -- it has a new "revive" skill which I
+> think might be needed because we'll run out of the 5-hour limit soon. Also
+> switching to English to save on tokens
+
+What the lead takes from it: a session of its own runs `/update-muthur claimed`
+and, on these words, lands its PR on `main` — the one merge to `main` this run
+has leave for, and it carries no island work. When it reports merged, the lead
+merges `origin/main` into its branch and tells every child to do the same on its
+own (a merge, never a rebase of pushed history). The lead answers in English
+from here on.
+
+And a minute later:
+
+> ask the sessions to pause while we're at it. the muthur session can go with
+> opus
+
+The sync runs in `session_01WLCYzyZjRkVPXxZLdt5R6E` (Opus, off `main`, lock
+`muthur-sync-lock-f7dff8e2b049`) and reports to the lead when its PR opens and
+when it merges. Every child was told at 20:10Z to push its nearest passing
+state, report its head and its next step, and end its turn; none resumes until
+the lead says `main` has the sync. The sync's PR is
+vzakharov/vovazakharov.com#298.
+
+A `send_message` at priority `next` did not stop a session in a long turn: the
+operator paused each by hand. To stop a child, `interrupt_session` first, then
+the message.
+
+Where each stopped (20:22Z), and what it does first on resuming, after merging
+`origin/main`:
+
+- **`claude/island-gpu-kit`** — 55e5aa07, WIP; typecheck and eslint pass, the
+  other gates and the frame diff against `tmp/kit-before` have not run. In
+  `gpu`: HDR and depth targets, `cover`, mips, bloom, pass timer, camera math
+  (`@/gpu/shared/{frame,bloom,view}`), and the temporal resolve as
+  `createTemporalResolve<D>(device, { unitMetres, skyMetres, consoleName })` in
+  `src/gpu/shared/temporal`, no longer reading the cube's `SIGHT`. Next: the
+  history weight as a parameter of that API, the cube passing its own; gates;
+  re-shoot and diff.
+- **`claude/island-nature-outdoors`** — no pause report; was mid-way through the
+  sea-state move, fixing imports. Read the branch for its head.
+- **`claude/island-real-renderer`** — 9f701b02, WIP, type-checks; `type-overlap`
+  and `knip` not green. First tiles are on screen in `real`
+  (`docs/remove-before-merging/frames/real-renderer/first-tile-10km.jpg`: lit
+  land by height stops, flat sea, no sky). Next: the shared base types, then the
+  plain look's full land colour in WGSL; both seam additions (several passes per
+  layer, per-tile buffers) received and not built. It needs the kit's API above
+  forwarded to it.
+- **`claude/island-air-tables`** — ddffacca, clean, type-checks; 55 frames under
+  `docs/remove-before-merging/frames/air-tables/`. Next: `/dry`, `/tend-prose`,
+  the final report with its agreement against the cube's sky.
+- **`claude/island-climate`** — 24af2974, WIP, type-checks; model, map script
+  and first Earth maps, which came out too dry. Next: widen the tropical rain
+  belt, sinking air west of heavy tropical rain, redraw, tests, gates.
+- **`claude/island-board`** — idle and pushed. Next: merge the lead's branch
+  (baseline cards at c8f7da56), add the air dome and the first-tile frame,
+  publish.
+- **Trees** have not started; their trigger (first tile on screen) has fired.
+
 ## What gets prettier
 
 In the order it reaches the page; each line is one package on the new renderer
@@ -199,13 +260,15 @@ unless it says otherwise.
 
 ## The team
 
-| Package                                 | Model | Session / agent                    | Branch                          | State     |
-| --------------------------------------- | ----- | ---------------------------------- | ------------------------------- | --------- |
-| WebGPU browser pick                     | Opus  | subagent in the lead's tree        | —                               | in flight |
-| Frame kit: `pages/cube` → `gpu`         | Opus  | `session_01WLCYzxre8n9X1ndG7AzorK` | `claude/island-gpu-kit`         | in flight |
-| Outdoors: `widgets/outdoors` → `nature` | Fable | `session_01WLCYzzo3PhgtskHu2t8cTJ` | `claude/island-nature-outdoors` | in flight |
-| Raw-WebGPU renderer, look `real`        | Fable | `session_01WLCYzyBC6X23XW5L3Ne5hb` | `claude/island-real-renderer`   | in flight |
-| Air as GPU lookup tables                | Fable | `session_01WLCYzyf6PejuFueosEusUb` | `claude/island-air-tables`      | in flight |
+| Package                                 | Model  | Session / agent                    | Branch                          | State     |
+| --------------------------------------- | ------ | ---------------------------------- | ------------------------------- | --------- |
+| WebGPU browser pick                     | Opus   | subagent in the lead's tree        | —                               | merged    |
+| Frame kit: `pages/cube` → `gpu`         | Opus   | `session_01WLCYzxre8n9X1ndG7AzorK` | `claude/island-gpu-kit`         | in flight |
+| Outdoors: `widgets/outdoors` → `nature` | Fable  | `session_01WLCYzzo3PhgtskHu2t8cTJ` | `claude/island-nature-outdoors` | in flight |
+| Raw-WebGPU renderer, look `real`        | Fable  | `session_01WLCYzyBC6X23XW5L3Ne5hb` | `claude/island-real-renderer`   | in flight |
+| Air as GPU lookup tables                | Fable  | `session_01WLCYzyf6PejuFueosEusUb` | `claude/island-air-tables`      | in flight |
+| Climate belts as a pure model           | Opus   | `session_01WLCYzyMuGtHLdewk2L953X` | `claude/island-climate`         | in flight |
+| The island board, kept for the run      | Sonnet | `session_01WLCYzzFLf4BcBczVqozUz7` | `claude/island-board`           | standing  |
 
 Each child's brief is its session's first message. The briefs' lasting
 decisions: the two extractions are pure moves judged on before/after cube frames
@@ -214,6 +277,11 @@ until the kit lands and draws flat placeholders for sea and sky; the air tables
 follow Hillaire 2020, keep the cube's radiance convention, and are checked
 against the cube's fitted sky at a 9° sun; the air unit will fail `check:masd`
 as insignificant until wave 2 consumes it.
+
+The board is published at https://claude.ai/artifact/QFpMrJiGMFhjx8PQUHy834 by
+the board keeper, which alone edits `src/island-board/**` on
+`claude/island-board` for the run; the lead sends it "add this" and merges its
+branch.
 
 ## For every team member
 
@@ -255,10 +323,9 @@ is the lead's: read it, never edit it.
   shoots the island (the inlet's beach is `19.968,4.751`). Frames render on a
   software rasterizer: a frame takes one to several minutes, and two shoots at
   once starve each other. If a WebGPU launch fails with "Instance dropped" or "A
-  valid external Instance reference no longer exists", the script picked a
-  Chromium build that cannot present: merge the lead's branch for the fix, or
-  `export PUPPETEER_EXECUTABLE_PATH=/opt/pw-browsers/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell`.
-  Open your frames with `Read` and judge them yourself before reporting.
+  valid external Instance reference no longer exists", your branch predates the
+  browser pick: merge the lead's branch. Open your frames with `Read` and judge
+  them yourself before reporting.
 - **Report once, when your brief's ending step is reached** (or you are blocked
   for good): one `send_message` to the lead's session with your branch, its head
   commit, what is built, what is left, what you need changed outside your files,
@@ -269,9 +336,12 @@ is the lead's: read it, never edit it.
 
 ## Built, in flight, left
 
-- **Built**: nothing yet.
-- **In flight**: the browser pick; baseline frames of the cube's beach and the
-  island's beach on WebGPU for the board.
+- **Built**: the browser pick — a WebGPU launch probes the installed Chromiums
+  for one whose device survives a canvas present.
+- **In flight**: baseline frames of the cube's beach and the island's shore on
+  WebGPU for the board; the climate model (temperature, moisture, snow line,
+  biome weights, judged on Earth); the board keeper, which takes "add this" from
+  the lead, publishes the board's Artifact and relays the operator's comments.
 - **Left, wave 1**: the frame kit moved from `src/cube/pages/cube` into `gpu`;
   outdoors moved from `src/cube/widgets/outdoors` into `nature`; the island's
   raw-WebGPU renderer drawing land tiles as look `real`.
