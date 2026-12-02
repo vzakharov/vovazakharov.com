@@ -1,0 +1,105 @@
+{
+  "total": {
+    "inputTokens": 41,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 61280,
+    "cacheReadTokens": 2107874,
+    "outputTokens": 6631,
+    "thinkingTokens": 873,
+    "responses": 19,
+    "costUsd": 1.0445988000000002
+  },
+  "estimate": {
+    "at": "2026-12-02T22:56:10.507Z",
+    "subjectLine": "feat: a climate model for every island world, with Earth's maps",
+    "parts": [
+      {
+        "hours": 8.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "making monsoon descent, the rain belt and rain shadows land Arabia, India, the Congo and the Atacama right takes climatological judgement"
+      },
+      {
+        "hours": 3.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "the unit tests, map redraws and the gate run are routine engineering"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "Write",
+    "endedOn": "docs/remove-before-merging/island-climate/revive.md",
+    "endedAt": "2026-12-02T22:56:27.718Z",
+    "contextTokens": 123983,
+    "spend": {
+      "inputTokens": 36,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 57881,
+      "cacheReadTokens": 1734741,
+      "outputTokens": 3776,
+      "thinkingTokens": 839,
+      "responses": 16,
+      "costUsd": 0.8856602000000001
+    }
+  },
+  "sessionId": "7a3e33d0-8eff-4207-a03c-86ad15e88640",
+  "branch": "claude/island-climate",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzyMuGtHLdewk2L953X",
+  "operator": null,
+  "firstResponseAt": "2026-12-02T22:55:05.747Z",
+  "lastResponseAt": "2026-12-02T22:56:38.788Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 41,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 61280,
+    "cacheReadTokens": 2107874,
+    "outputTokens": 6631,
+    "thinkingTokens": 873,
+    "responses": 19,
+    "costUsd": 1.0445988000000002
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 41,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 61280,
+      "cacheReadTokens": 2107874,
+      "outputTokens": 6631,
+      "thinkingTokens": 873,
+      "responses": 19,
+      "costUsd": 1.0445988000000002
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 6,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 430,
+    ".json": 1,
+    ".ts": 1495
+  }
+}
