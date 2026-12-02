@@ -1,11 +1,18 @@
 items:
   - id: z-rivers
     type: zone
-    updated: [2026-12-02T23:50:00.000Z, agent:board]
-    box: [8023, 3606, 800, 420, blue]
+    updated: [2026-12-03T00:00:00.000Z, agent:board]
+    box: [8023, 3606, 1500, 700, blue]
     text: 'Rivers — 2026-12-02'
-  - id: rivers-started
-    type: sticky
-    updated: [2026-12-02T23:50:00.000Z, agent:board]
-    box: [8063, 3690, 680, yellow]
-    text: "Started on the operator's word: a pure model that generates rivers procedurally and deterministically across worlds, world 1 included (branch `claude/island-rivers`). No frames yet; the first map goes here when it is pushed."
+  - id: img-rivers-world-1-before
+    type: image
+    updated: [2026-12-03T00:00:00.000Z, agent:board]
+    box: [8063, 3690, 460]
+    src: images/rivers-world-1-before.webp
+    text: 'Before: world 1 framed on its land, no rivers. The frame shows a sage-green island of ragged peninsulas and islets on pale blue sea, with tan relief in the middle and two long arms pointing north.'
+  - id: img-rivers-world-1-after
+    type: image
+    updated: [2026-12-03T00:00:00.000Z, agent:board]
+    box: [8543, 3690, 460]
+    src: images/rivers-world-1-after.webp
+    text: 'After: the first drainage network, on 10 km cells. It is crude: rivers follow the grid in straight diagonals across the flats, there are no meanders, widths come in three steps, and lakes are a few light-blue specks in the north. The frame shows dark blue lines running from the tan highlands to the coast, thickest in the middle.'
