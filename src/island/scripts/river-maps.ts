@@ -5,11 +5,14 @@
  * the lakes filled (`world-<N>-after.png`); prints what the network costs and
  * holds.
  *
- * Usage: pnpm rivers:island [<world…>] [--width 1440] [--level 8]
- *        [--least 300] [--lake 40] [--out docs/remove-before-merging/frames/rivers]
- *   Worlds default to 1 and 0. `--level` is the drainage grid's: `2^level`
+ * Usage: pnpm rivers:island [<world…>] [--width 1440] [--level 9]
+ *        [--least <m³/s>] [--lake 120] [--out docs/remove-before-merging/frames/rivers]
+ *   Worlds default to 1 and 0. A world whose land is a small part of it is
+ *   drawn framed on that land. `--level` is the drainage grid's: `2^level`
  *   cells along a cube face's edge. `--least` is the discharge a river is
- *   drawn from, m³/s; `--lake` the depth a depression is a lake from, metres.
+ *   drawn from, by default what a metre of rain a year gathers over a square
+ *   `RIVER_SPACING` pixels across; `--lake` the depth a depression is a lake
+ *   from, metres.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -27,12 +30,15 @@ import {
   cellAt,
   cellCentre,
   cellCount,
+  course,
+  deltaArms,
   detailedCoast,
   heightAtSphere,
-  lakeCells,
+  lakes,
   openSphereWorld,
   reaches,
   sampleSphereField,
+  worldBends,
 } from '@/island/entities/terrain';
 
 import { encodeIndexedPng } from './lib/indexed-png';
@@ -43,9 +49,9 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     width: { type: 'string', default: '1440' },
-    level: { type: 'string', default: '8' },
-    least: { type: 'string', default: '300' },
-    lake: { type: 'string', default: '40' },
+    level: { type: 'string', default: '9' },
+    least: { type: 'string' },
+    lake: { type: 'string', default: '120' },
     out: {
       type: 'string',
       default: 'docs/remove-before-merging/frames/rivers',
@@ -56,7 +62,7 @@ const options = z
   .object({
     width: z.coerce.number().int().min(64).multipleOf(2),
     level: z.coerce.number().int().min(2).max(11),
-    least: z.coerce.number().positive(),
+    least: z.coerce.number().positive().optional(),
     lake: z.coerce.number().positive(),
     out: z.string().min(1),
   })
@@ -66,6 +72,10 @@ const worlds = z
   .parse(positionals.length > 0 ? positionals : ['1', '0']);
 
 type Colour = readonly [number, number, number];
+
+/** How many pixels apart the least rivers drawn run, about. */
+const RIVER_SPACING = 9;
+const SECONDS_A_YEAR = 31_557_600;
 
 const width = options.width;
 const height = width / 2;
@@ -221,22 +231,25 @@ for (const world of worlds) {
     (p) => heightAtSphere(coast, seed, p, cellMetres),
     options.level,
   );
-  const cut = { least: options.least, lakeDepth: options.lake };
-  const rivers = reaches(drainage, cut);
-  const lake = lakeCells(drainage, options.lake);
   say(
     `  drainage at level ${options.level} (${cellCount(options.level)} cells of ${(cellMetres / 1000).toFixed(0)} km, ${drainage.order.length} of land) in ${(performance.now() - start).toFixed(0)} ms`,
   );
-  const ends = (into: string) => rivers.filter((r) => r.into === into).length;
-  const largest = rivers.reduce((most, r) => Math.max(most, r.discharge), 0);
-  say(
-    `  ${rivers.length} reaches: ${ends('sea')} into the sea, ${ends('lake')} into a lake, ${ends('river')} into a river; the largest carries ${largest.toFixed(0)} m³/s; ${lake.reduce((n, l) => n + l, 0)} lake cells`,
-  );
-
   view = framed(
     Array.from(drainage.order, (cell) => cellCentre(options.level, cell)),
   );
   const pixelMetres = (view.span * R) / width;
+  const least =
+    options.least ?? (RIVER_SPACING * pixelMetres) ** 2 / SECONDS_A_YEAR;
+  const rivers = reaches(drainage, { least, lakeDepth: options.lake });
+  const drowned = lakes(drainage, options.lake);
+  const lake = new Uint8Array(cellCount(options.level));
+  for (const { cells } of drowned) for (const cell of cells) lake[cell] = 1;
+  const ends = (into: string) => rivers.filter((r) => r.into === into).length;
+  const largest = rivers.reduce((most, r) => Math.max(most, r.discharge), 0);
+  say(
+    `  ${rivers.length} reaches: ${ends('sea')} into the sea, ${ends('lake')} into a lake, ${ends('river')} into a river; the largest carries ${largest.toFixed(0)} m³/s, the least drawn ${least.toFixed(0)}; ${drowned.length} lakes`,
+  );
+
   const ground = new Float32Array(width * height);
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
@@ -259,19 +272,22 @@ for (const world of worlds) {
       if (lake[cellAt(options.level, direction(x, y))]) after[n] = LAKE_INK;
     }
   }
-  for (const { cells } of rivers) {
-    for (let k = 0; k + 1 < cells.length; k += 1) {
-      const from = cells[k] ?? 0;
-      const [x0, y0] = pixelOf(cellCentre(options.level, from));
-      const [x, y1] = pixelOf(cellCentre(options.level, cells[k + 1] ?? 0));
-      if (Math.abs(x - x0) > width / 2) continue;
-      const x1 = x;
-      const carried = drainage.discharge[from] ?? 0;
-      const radius = 0.4 + 0.22 * Math.log2(carried / options.least);
-      const span = Math.ceil(Math.hypot(x1 - x0, y1 - y0)) + 1;
-      for (let s = 0; s <= span; s += 1) {
-        const t = s / span;
-        stamp(after, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, radius);
+  const bends = worldBends(world);
+  for (const reach of rivers) {
+    const radius = 0.4 + 0.2 * Math.log2(reach.discharge / least);
+    for (const line of [
+      course(options.level, reach, bends),
+      ...deltaArms(options.level, reach, bends, least),
+    ]) {
+      for (let k = 0; k + 1 < line.length; k += 1) {
+        const [x0, y0] = pixelOf(line[k] ?? [1, 0, 0]);
+        const [x1, y1] = pixelOf(line[k + 1] ?? [1, 0, 0]);
+        if (Math.abs(x1 - x0) > width / 2) continue;
+        const span = Math.ceil(Math.hypot(x1 - x0, y1 - y0)) + 1;
+        for (let s = 0; s <= span; s += 1) {
+          const t = s / span;
+          stamp(after, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, radius);
+        }
       }
     }
   }

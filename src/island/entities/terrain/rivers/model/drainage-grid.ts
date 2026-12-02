@@ -8,6 +8,7 @@ import {
   sphereToFace,
   sub,
   sum,
+  unit,
   type Vec3,
 } from '@/island/shared/globe';
 
@@ -68,6 +69,17 @@ function steps(level: number, cell: number): readonly [Vec3, Vec3, Vec3] {
       ? sub(centre, faceToSphere(face, u - du, v - dv))
       : sub(faceToSphere(face, u + du, v + dv), centre);
   return [centre, along(h, 0), along(0, h)];
+}
+
+/** The direction `du` and `dv` of a cell's step off `cell`'s centre along `u` and `v`. */
+export function cellPoint(
+  level: number,
+  cell: number,
+  du: number,
+  dv: number,
+): Vec3 {
+  const [centre, eu, ev] = steps(level, cell);
+  return unit(sum(centre, sum(scaled(eu, du), scaled(ev, dv))));
 }
 
 /** `cell`'s area on the ground, square metres. */

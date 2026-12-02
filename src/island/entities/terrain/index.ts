@@ -13,18 +13,24 @@ export {
   valueNoise3,
 } from './height';
 export {
+  type Bends,
   buildDrainage,
   cellAt,
   cellCentre,
   cellCount,
+  course,
+  deltaArms,
   type Drainage,
-  lakeCells,
+  type Lake,
+  lakes,
   type Rain,
   type Reach,
   reaches,
   RIVER_CUT,
   type RiverCut,
+  riverWidth,
   SEA,
+  worldBends,
 } from './rivers';
 export {
   cubeDetailCut,
