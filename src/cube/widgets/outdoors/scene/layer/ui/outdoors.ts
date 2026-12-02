@@ -87,7 +87,7 @@ export async function createOutdoors(
   const kit: OutdoorKit = {
     device,
     layout,
-    frame,
+    group,
     shader: async (label, roots) =>
       compiled(device, `The outdoor ${label} shader`, outdoorSource(roots)),
     pipeline: async ({

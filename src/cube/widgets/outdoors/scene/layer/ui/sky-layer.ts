@@ -21,7 +21,7 @@ type SkyTarget = Sized & Grouped & { sky: GPUTexture };
  */
 const skyLayerAt =
   (scale: number): LayerMaker =>
-  async ({ device, layout, frame, shader, pipeline }) => {
+  async ({ device, layout, group, shader, pipeline }) => {
     const cloudModule = await shader('sky clouds', OUTDOOR_SHADERS.skyClouds);
     const marched = await device.createRenderPipelineAsync({
       label: 'sky clouds',
@@ -33,11 +33,6 @@ const skyLayerAt =
         targets: [{ format: CLOUD_FORMAT }],
       },
     });
-    const frameGroup = device.createBindGroup({
-      layout,
-      entries: [{ binding: 0, resource: { buffer: frame } }],
-    });
-
     const cloudLayout = device.createBindGroupLayout({
       label: 'sky backdrop clouds',
       entries: [
@@ -98,7 +93,7 @@ const skyLayerAt =
           ],
         });
         pass.setPipeline(marched);
-        pass.setBindGroup(0, frameGroup);
+        pass.setBindGroup(0, group);
         pass.draw(3);
         pass.end();
       },

@@ -60,8 +60,8 @@ export type OutdoorKit = {
   device: GPUDevice;
   /** Group 0 of every scene-pass pipeline: the `OutdoorFrame` and `CubeState` blocks. */
   layout: GPUBindGroupLayout;
-  /** The `OutdoorFrame` block's buffer, for a group of a layer's own pass. */
-  frame: GPUBuffer;
+  /** Group 0 itself, for a layer's own pass. */
+  group: GPUBindGroup;
   /**
    * `roots` and what they need, assembled and compiled; rejects with the
    * compiler's words where it does not compile.
