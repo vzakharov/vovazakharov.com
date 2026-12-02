@@ -1,0 +1,135 @@
+{
+  "total": {
+    "inputTokens": 114,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 300527,
+    "cacheReadTokens": 9721360,
+    "outputTokens": 83353,
+    "thinkingTokens": 47464,
+    "responses": 57,
+    "costUsd": 6.016003999999997
+  },
+  "estimate": {
+    "at": "2026-12-02T22:56:05.478Z",
+    "subjectLine": "feat: a climate model for every island world, with Earth's maps",
+    "parts": [
+      {
+        "hours": 12.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "the circulation, moisture solver and first rain recalibration against Earth's belts need someone who knows both climatology and procedural look"
+      },
+      {
+        "hours": 3.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "the map script and the table's solver plumbing are routine engineering"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-02T20:02:44.329Z",
+    "contextTokens": 134698,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 69389,
+      "cacheReadTokens": 516131,
+      "outputTokens": 1119,
+      "thinkingTokens": 48,
+      "responses": 5,
+      "costUsd": 0.6807582
+    }
+  },
+  "sessionId": "85f0bff5-347c-5498-8369-29048763da1e",
+  "branch": "claude/island-climate",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a member of a team; this message is your whole brief, written by the lead session (`session_01WLCYzx9AHgVwSKJhKGdUch`). Write English. You have been rou…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzyMuGtHLdewk2L953X",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-02T20:02:26.157Z",
+  "lastResponseAt": "2026-12-02T20:21:55.233Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 114,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 300527,
+    "cacheReadTokens": 9721360,
+    "outputTokens": 83353,
+    "thinkingTokens": 47464,
+    "responses": 57,
+    "costUsd": 6.016003999999997
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 114,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 300527,
+      "cacheReadTokens": 9721360,
+      "outputTokens": 83353,
+      "thinkingTokens": 47464,
+      "responses": 57,
+      "costUsd": 6.016003999999997
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-02T20:13:26.252Z",
+      "trigger": "auto",
+      "compactedFrom": 229047,
+      "summaryChars": 22735,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "package.json",
+        "endedAt": "2026-12-02T20:13:35.856Z",
+        "contextTokens": 144880,
+        "spend": {
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 68469,
+          "cacheReadTokens": 198106,
+          "outputTokens": 316,
+          "thinkingTokens": 91,
+          "responses": 2,
+          "costUsd": 0.5937092
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 53,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 294,
+    ".json": 1,
+    ".ts": 1495
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "total": {
+    "inputTokens": 280,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 406147,
+    "cacheReadTokens": 23997606,
+    "outputTokens": 88754,
+    "thinkingTokens": 33024,
+    "responses": 142,
+    "costUsd": 9.824897200000004
+  },
+  "estimate": {
+    "at": "2026-12-02T22:56:10.507Z",
+    "subjectLine": "feat: a climate model for every island world, with Earth's maps",
+    "parts": [
+      {
+        "hours": 8.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "making monsoon descent, the rain belt and rain shadows land Arabia, India, the Congo and the Atacama right takes climatological judgement"
+      },
+      {
+        "hours": 3.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "the unit tests, map redraws and the gate run are routine engineering"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "Write",
+    "endedOn": "docs/remove-before-merging/island-climate/revive.md",
+    "endedAt": "2026-12-02T22:56:27.718Z",
+    "contextTokens": 123983,
+    "spend": {
+      "inputTokens": 36,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 57881,
+      "cacheReadTokens": 1734741,
+      "outputTokens": 3776,
+      "thinkingTokens": 839,
+      "responses": 16,
+      "costUsd": 0.8856602000000001
+    }
+  },
+  "sessionId": "7a3e33d0-8eff-4207-a03c-86ad15e88640",
+  "branch": "claude/island-climate",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzyMuGtHLdewk2L953X",
+  "operator": null,
+  "firstResponseAt": "2026-12-02T22:55:05.747Z",
+  "lastResponseAt": "2026-12-02T23:47:03.509Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 280,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 406147,
+    "cacheReadTokens": 23997606,
+    "outputTokens": 88754,
+    "thinkingTokens": 33024,
+    "responses": 142,
+    "costUsd": 9.824897200000004
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 280,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 406147,
+      "cacheReadTokens": 23997606,
+      "outputTokens": 88754,
+      "thinkingTokens": 33024,
+      "responses": 142,
+      "costUsd": 9.824897200000004
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-02T23:17:47.769Z",
+      "trigger": "auto",
+      "compactedFrom": 225151,
+      "summaryChars": 12489,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/island/entities/terrain/climate/model/relief.test.ts",
+        "endedAt": "2026-12-02T23:27:33.761Z",
+        "contextTokens": 176880,
+        "spend": {
+          "inputTokens": 50,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 105251,
+          "cacheReadTokens": 3964842,
+          "outputTokens": 17739,
+          "thinkingTokens": 11294,
+          "responses": 26,
+          "costUsd": 1.9899564000000003
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 1065,
+        "estimatedUsd": 0.015762
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-02T23:44:11.569Z",
+      "trigger": "auto",
+      "compactedFrom": 223937,
+      "summaryChars": 11063,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/entities/terrain/climate/circulation/model/climate-grid.ts",
+        "endedAt": "2026-12-02T23:44:28.498Z",
+        "contextTokens": 150920,
+        "spend": {
+          "inputTokens": 8,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 78620,
+          "cacheReadTokens": 474687,
+          "outputTokens": 1531,
+          "thinkingTokens": 627,
+          "responses": 4,
+          "costUsd": 0.7545494
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 7,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 430,
+    ".json": 1,
+    ".ts": 1887
+  }
+}
