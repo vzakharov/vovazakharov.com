@@ -8,55 +8,66 @@ import {
   type Repeat,
   repeatsOf,
   SCENE_FORMAT,
-} from '@/gpu/shared/frame';
-import { assemble } from '@/gpu/shared/shader';
-import { inverse, type Seen } from '@/gpu/shared/view';
-
-import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
-
-import { jitterOf, lowSizeOf, type Share, shifted } from './drowsy-phases';
-import { DROWSY_RESOLVE } from './drowsy-resolve.shader.generated';
-import { drowsiness, installConsole } from './drowsy-settings';
+} from '../frame';
+import { assemble } from '../shader';
+import { inverse, type Seen } from '../view';
+import {
+  type InBlock,
+  jitterOf,
+  lowSizeOf,
+  type Share,
+  shifted,
+} from './phases';
+import { drowsiness, installConsole } from './settings';
+import { TEMPORAL_RESOLVE } from './temporal-resolve.shader.generated';
 
 /** What each pixel's trust in its history is kept as. */
 const TRUST_FORMAT: GPUTextureFormat = 'r16float';
 
-/** Floats of `drowsy-resolve.wgsl`'s `Resolve`: two matrices, three vectors. */
+/** Floats of `temporal-resolve.wgsl`'s `Resolve`: two matrices, three vectors. */
 const RESOLVE_FLOATS = 16 + 16 + 4 + 4 + 4;
 
 /**
- * What a low pass draws: the whole frame, or the outside alone, the rooms
- * then drawn whole over its resolve.
+ * A size, the share of full pixels per low pixel each way, and `drawing`,
+ * what the low pass draws, as the caller names it.
  */
-export type Drowsing = 'all' | 'outside';
-
-/** A size, the share of full pixels per low pixel each way, what is drawn. */
-type Portioned = Sized & { share: Share; drowsing: Drowsing };
+type Portioned<D extends string> = Sized & { share: Share; drawing: D };
 
 /** A frame's low pass: its size, and the view it draws through. */
-type LowPass = Portioned & {
+type LowPass<D extends string> = Portioned<D> & {
   /** A view-projection of the full frame as the low pass draws through it. */
   shift: (viewProjection: Float32Array) => Float32Array;
 };
 
+/** What a scene's frames measure that the resolve reads them by. */
+type Resolving = {
+  /** How many metres one unit of the frame's space is. */
+  unitMetres: number;
+  /** The metres the scene writes the sky at, which no surface is beyond. */
+  skyMetres: number;
+  /** The global the settings' console is put on the page as. */
+  consoleName: string;
+};
+
 /**
- * The drowsy eye, set from the browser's console as `cube` for as long as
- * it lives: off, every frame is drawn whole and no history is held.
+ * The full frame rebuilt from a low pass that draws one pixel in share×share
+ * and from the frames before, set from the browser's console as long as it
+ * lives: off, every frame is drawn whole and no history is held. `D` names
+ * what a low pass draws; a change of it starts the history afresh.
  */
-export type DrowsyEye = CanDispose & {
+export type TemporalResolve<D extends string> = CanDispose & {
   /** How each stage of the next frame is encoded under the slowdown. */
   repeats: () => readonly Repeat[];
   /**
-   * How far the lens darkens the frame `lowPass` started: 0 where the eye is
-   * awake for it.
+   * How far the lens darkens the frame `lowPass` started: 0 where it is
+   * drawn whole.
    */
   vignette: () => number;
   /**
-   * Starts a `full` frame: its low pass, drawing as `drowsing` says, or null
-   * where the eye is awake and the frame is drawn whole: set so, or with no
-   * `drowsing` asked, the frame showing no outside.
+   * Starts a `full` frame: its low pass, drawing `drawing`, or null where the
+   * frame is drawn whole: set so, or with no `drawing` asked.
    */
-  lowPass: (full: Sized, drowsing: Drowsing | null) => LowPass | null;
+  lowPass: (full: Sized, drawing: D | null) => LowPass<D> | null;
   /**
    * Records the resolve of `lit`, the frame's low pass, into the history,
    * the frame seen whole as `seen`, and gives back the full frame it makes.
@@ -71,7 +82,7 @@ export type DrowsyEye = CanDispose & {
 };
 
 /** Two frames of light and trust, one read while the other is written. */
-type History = Portioned &
+type History<D extends string> = Portioned<D> &
   CanDispose & {
     light: readonly [GPUTextureView, GPUTextureView];
     trust: readonly [GPUTextureView, GPUTextureView];
@@ -84,11 +95,14 @@ const cleared = (view: GPUTextureView): GPURenderPassColorAttachment => ({
   storeOp: 'store',
 });
 
-export function createDrowsyEye(device: GPUDevice): DrowsyEye {
+export function createTemporalResolve<D extends string>(
+  device: GPUDevice,
+  { unitMetres, skyMetres, consoleName }: Resolving,
+): TemporalResolve<D> {
   const { settings, console: knobs } = drowsiness();
-  const installed = installConsole(knobs);
+  const installed = installConsole(knobs, consoleName);
   const shader = device.createShaderModule({
-    code: assemble([DROWSY_RESOLVE, COVER]),
+    code: assemble([TEMPORAL_RESOLVE, COVER]),
   });
   const pipeline = device.createRenderPipeline({
     layout: 'auto',
@@ -108,18 +122,18 @@ export function createDrowsyEye(device: GPUDevice): DrowsyEye {
     usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
   });
 
-  let history: History | null = null;
+  let history: History<D> | null = null;
   /** Which of the history's two frames holds the last one. */
   let last: 0 | 1 = 0;
   /** The view-projection the last frame was resolved through; null for none. */
   let previous: Float32Array | null = null;
   let frame = 0;
   /** The pixel of each block the frame under way draws fresh. */
-  let jitter = { x: 0, y: 0 };
+  let jitter: InBlock = [0, 0];
   /** The bind groups reading `lit` and each of the history's frames. */
   let reading: {
     lit: GPUTextureView;
-    of: History;
+    of: History<D>;
     groups: readonly [GPUBindGroup, GPUBindGroup];
   } | null = null;
 
@@ -133,15 +147,15 @@ export function createDrowsyEye(device: GPUDevice): DrowsyEye {
   const historyOf = (
     { width, height }: Sized,
     share: Share,
-    drowsing: Drowsing,
-  ): History => {
-    // A history of the whole frame shows rooms where one of the outside does
-    // not, so a change of what is drawn starts afresh.
+    drawing: D,
+  ): History<D> => {
+    // A history of one thing drawn shows what another does not, so a change
+    // of what is drawn starts afresh.
     if (
       history?.width === width &&
       history.height === height &&
       history.share === share &&
-      history.drowsing === drowsing
+      history.drawing === drawing
     ) {
       return history;
     }
@@ -169,7 +183,7 @@ export function createDrowsyEye(device: GPUDevice): DrowsyEye {
       width,
       height,
       share,
-      drowsing,
+      drawing,
       dispose: () => {
         for (const texture of textures) texture.destroy();
       },
@@ -181,7 +195,7 @@ export function createDrowsyEye(device: GPUDevice): DrowsyEye {
 
   const groupsOf = (
     lit: GPUTextureView,
-    of: History,
+    of: History<D>,
   ): readonly [GPUBindGroup, GPUBindGroup] => {
     if (reading?.lit === lit && reading.of === of) return reading.groups;
     const group = (index: 0 | 1): GPUBindGroup =>
@@ -201,15 +215,15 @@ export function createDrowsyEye(device: GPUDevice): DrowsyEye {
 
   return {
     repeats: () => repeatsOf(settings().slowdown),
-    // The history is held exactly while the eye is drowsy.
+    // The history is held exactly while a low pass draws.
     vignette: () => (history === null ? 0 : settings().vignette),
-    lowPass: (full, drowsing) => {
+    lowPass: (full, drawing) => {
       const { drowsy, share } = settings();
-      if (!drowsy || drowsing === null) {
+      if (!drowsy || drawing === null) {
         drop();
         return null;
       }
-      historyOf(full, share, drowsing);
+      historyOf(full, share, drawing);
       jitter = jitterOf(share, frame);
       frame += 1;
       const low = lowSizeOf(full, share);
@@ -217,22 +231,22 @@ export function createDrowsyEye(device: GPUDevice): DrowsyEye {
       return {
         ...low,
         share,
-        drowsing,
+        drawing,
         shift: (viewProjection) =>
           shifted(viewProjection, at, full, low, share),
       };
     },
     resolve: (encoder, lit, { viewProjection, eye }, stamp) => {
       if (history === null) {
-        throw new Error('The drowsy eye resolves a frame it did not start');
+        throw new Error('The resolve is asked for a frame it did not start');
       }
       const { width, height, share, light, trust } = history;
       const data = new Float32Array(RESOLVE_FLOATS);
       data.set(inverse(viewProjection), 0);
       data.set(previous ?? viewProjection, 16);
-      data.set([...eye, ROOM_METRES], 32);
+      data.set([...eye, unitMetres], 32);
       data.set([width, height, share, settings().drowsiness], 36);
-      data.set([jitter.x, jitter.y, previous === null ? 0 : 1], 40);
+      data.set([...jitter, previous === null ? 0 : 1, skyMetres], 40);
       device.queue.writeBuffer(uniforms, 0, data);
       const next = last === 0 ? 1 : 0;
       const group = groupsOf(lit, history)[last];

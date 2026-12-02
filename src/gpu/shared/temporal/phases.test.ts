@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { jitterOf, lowSizeOf, SHARES, shifted } from './drowsy-phases';
+import { jitterOf, lowSizeOf, SHARES, shifted } from './phases';
 
 describe('jitterOf', () => {
   for (const share of SHARES) {
@@ -10,7 +10,7 @@ describe('jitterOf', () => {
       for (const start of [0, 5, 17]) {
         const seen = new Set<string>();
         for (let frame = start; frame < start + cycle; frame += 1) {
-          const { x, y } = jitterOf(share, frame);
+          const [x, y] = jitterOf(share, frame);
           assert.ok(x >= 0 && x < share && y >= 0 && y < share);
           seen.add(`${String(x)},${String(y)}`);
         }
@@ -20,8 +20,8 @@ describe('jitterOf', () => {
   }
 
   it('steps across the diagonal at share 2', () => {
-    assert.deepEqual(jitterOf(2, 0), { x: 0, y: 0 });
-    assert.deepEqual(jitterOf(2, 1), { x: 1, y: 1 });
+    assert.deepEqual(jitterOf(2, 0), [0, 0]);
+    assert.deepEqual(jitterOf(2, 1), [1, 1]);
   });
 });
 
@@ -62,6 +62,7 @@ describe('shifted', () => {
       const low = lowSizeOf(full, share);
       for (let frame = 0; frame < share * share; frame += 1) {
         const jitter = jitterOf(share, frame);
+        const [jx, jy] = jitter;
         const moved = shifted(viewProjection, jitter, full, low, share);
         for (const point of [
           [0.3, -0.7, 1.1],
@@ -75,8 +76,8 @@ describe('shifted', () => {
           );
           const [lx, ly] = pixelOf(moved, point, low.width, low.height);
           // Full pixel `share·i + jitter + 0.5` is low pixel `i + 0.5`.
-          assert.ok(Math.abs((fx - jitter.x - 0.5) / share + 0.5 - lx) < 1e-4);
-          assert.ok(Math.abs((fy - jitter.y - 0.5) / share + 0.5 - ly) < 1e-4);
+          assert.ok(Math.abs((fx - jx - 0.5) / share + 0.5 - lx) < 1e-4);
+          assert.ok(Math.abs((fy - jy - 0.5) / share + 0.5 - ly) < 1e-4);
         }
       }
     });

@@ -1,14 +1,15 @@
-// Generated from drowsy-resolve.wgsl by `pnpm shaders:codegen`. Edit the
-// source, not here — the vet run regenerates this file and fails when it had to.
+// The temporal resolve: the full frame rebuilt from a low pass that drew
+// one pixel of each share×share block, at the block's `jitter`, and from the
+// frame before. A pixel the low pass drew takes its fresh light; every other
+// one takes the last frame's, found where the point it shows stood on the
+// last screen. How far that history may lag, smear and stray from the fresh
+// view is the drowsiness: 0 holds it to the fresh neighbourhood, as a
+// temporal antialiaser would, 1 lets it trail the turn. A second target keeps
+// each pixel's trust in its history: zero until it has had a fresh sample of
+// its own since it came into view.
 
-import { wgsl } from '@/gpu/shared/shader';
+import package::gpu::shared::view::sight_line::sightThrough;
 
-import { REFLECTION_NUMBERS } from './reflection-numbers';
-import { SIGHT_LINE } from './sight-line.shader.generated';
-
-export const DROWSY_RESOLVE = wgsl(
-  'cube/pages/cube/ui/drowsy-resolve',
-  /* wgsl */ `
 struct Resolve {
   /// From this frame's clip space back to the frame the mesh is in.
   inverse: mat4x4f,
@@ -18,8 +19,9 @@ struct Resolve {
   eye: vec4f,
   /// The full frame in pixels, the share, the drowsiness.
   size: vec4f,
-  /// The pixel each block's fresh sample is, and whether the history holds
-  /// the frame before (1) or nothing (0).
+  /// The pixel each block's fresh sample is, whether the history holds the
+  /// frame before (1) or nothing (0), and the metres the sky is written at,
+  /// which no surface is beyond.
   jitter: vec4f,
 }
 
@@ -30,12 +32,12 @@ struct Resolve {
 @group(0) @binding(4) var linearSampler: sampler;
 
 struct Resolved {
-  /// The light, and in \`a\` the metres to what it shows, as the scene keeps it.
+  /// The light, and in `a` the metres to what it shows, as the scene keeps it.
   @location(0) light: vec4f,
   @location(1) trust: vec4f,
 }
 
-/// Where \`p\` stood on the last frame's screen, 0 to 1 from the top left; z is
+/// Where `p` stood on the last frame's screen, 0 to 1 from the top left; z is
 /// 0 for a point that was behind the eye.
 fn before(p: vec3f) -> vec3f {
   let clip = resolve.previous * vec4f(p, 1.0);
@@ -50,6 +52,7 @@ fn before(p: vec3f) -> vec3f {
 fn resolveMain(@builtin(position) at: vec4f) -> Resolved {
   let share = i32(resolve.size.z);
   let drowsy = resolve.size.w;
+  let far = resolve.jitter.w;
   let jitter = vec2i(resolve.jitter.xy);
   let p = vec2i(at.xy);
   let lowSize = vec2i(textureDimensions(low));
@@ -73,7 +76,7 @@ fn resolveMain(@builtin(position) at: vec4f) -> Resolved {
   }
 
   let here = (at.xy) / resolve.size.xy;
-  let metres = select(SIGHT, near.a, near.a < SIGHT);
+  let metres = select(far, near.a, near.a < far);
   let sight = sightThrough(resolve.inverse, resolve.eye.xyz, here);
   let shown = resolve.eye.xyz + sight * (metres / resolve.eye.w);
   let was = before(shown);
@@ -106,7 +109,7 @@ fn resolveMain(@builtin(position) at: vec4f) -> Resolved {
   // they tear, drawn fresh alone they shake. A still sky blends both every
   // frame, so the jitter averages out and the drift lags a few frames; a
   // turning eye lets it trail like the rest.
-  let sky = near.a >= SIGHT;
+  let sky = near.a >= far;
   let turning = smoothstep(0.0005, 0.004, length(motion));
   let still = select(0.0, 1.0 - turning, sky);
   var trust =
@@ -141,7 +144,3 @@ fn resolveMain(@builtin(position) at: vec4f) -> Resolved {
       vec4f(select(trust, 1.0, fresh), 0.0, 0.0, 1.0),
     );
 }
-`,
-  REFLECTION_NUMBERS,
-  SIGHT_LINE,
-);

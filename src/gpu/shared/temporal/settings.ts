@@ -2,19 +2,19 @@ import { z } from 'zod';
 
 import type { CanDispose } from '@/kernel/shared/typings';
 
-import { SHARES } from './drowsy-phases';
+import { SHARES } from './phases';
 
 /** The most the slowdown repeats a frame: past it a GPU risks a reset. */
 const SLOWEST = 16;
 
 const settingsSchema = z.object({
-  /** Whether the drowsy eye draws: off, the frame is drawn whole each time. */
+  /** Whether the low pass draws: off, the frame is drawn whole each time. */
   drowsy: z.boolean(),
   /** One pixel in share×share is drawn fresh each frame. */
   share: z.literal(SHARES),
   /** 0 holds the history to the fresh view, 1 lets it lag and smear. */
   drowsiness: z.number().min(0).max(1),
-  /** How far the frame's corners darken while the eye is drowsy. */
+  /** How far the frame's corners darken while the low pass draws. */
   vignette: z.number().min(0).max(1),
   /** How many times over the GPU draws each frame, to stand in for a slower one. */
   slowdown: z.number().min(1).max(SLOWEST),
@@ -73,15 +73,13 @@ export function drowsiness(): Drowsiness {
   };
 }
 
-const CONSOLE_NAME = 'cube';
-
-/** Puts `knobs` on the page as `cube` until disposed. */
-export function installConsole(knobs: DrowsyConsole): CanDispose {
-  Reflect.set(globalThis, CONSOLE_NAME, knobs);
+/** Puts `knobs` on the page as the global `name` until disposed. */
+export function installConsole(knobs: DrowsyConsole, name: string): CanDispose {
+  Reflect.set(globalThis, name, knobs);
   return {
     dispose: () => {
-      if (Reflect.get(globalThis, CONSOLE_NAME) === knobs) {
-        Reflect.deleteProperty(globalThis, CONSOLE_NAME);
+      if (Reflect.get(globalThis, name) === knobs) {
+        Reflect.deleteProperty(globalThis, name);
       }
     },
   };

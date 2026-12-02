@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 
-import { drowsiness, installConsole } from './drowsy-settings';
+import { drowsiness, installConsole } from './settings';
 
 describe('drowsiness', () => {
   it('starts drowsy, at a ninth of the pixels and full drowsiness', () => {
@@ -41,7 +41,7 @@ describe('installConsole', () => {
 
   it('puts the knobs on the page until disposed', () => {
     const { console: knobs } = drowsiness();
-    const installed = installConsole(knobs);
+    const installed = installConsole(knobs, 'cube');
     assert.equal(Reflect.get(globalThis, 'cube'), knobs);
     installed.dispose();
     assert.equal(Reflect.has(globalThis, 'cube'), false);

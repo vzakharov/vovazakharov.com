@@ -13,18 +13,20 @@ import {
   type Timed,
   timedOf,
 } from '@/gpu/shared/frame';
+import { createTemporalResolve } from '@/gpu/shared/temporal';
 import { inverse, type Seen } from '@/gpu/shared/view';
 
 import { SUN_DIR } from '@/cube/shared/cube-boundary';
 import type { SeenAt } from '@/cube/shared/lib/clock';
+import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Laddered } from '@/cube/entities/island';
+import { SKY_METRES } from '@/cube/widgets/outdoors';
 
 import type { Scenery } from '../lib/mesh';
 import type { OutsideLens } from '../lib/outside-lens';
 import { createUniforms, uniformsOf } from '../lib/uniforms';
 import { type Boards, createBoardTextures } from './board-textures';
 import { type Drawn, drawnOf as drawnOn, drawRuns } from './drawn';
-import { createDrowsyEye, type Drowsing } from './drowsy-eye';
 import { FRAME_STAGES, type FrameStage } from './frame-stages';
 import { outsideOnce } from './outside';
 import { createPortalPass, type PortalPass, type Through } from './portal-pass';
@@ -58,6 +60,13 @@ type Shot = SeenAt &
   };
 
 /** What draws frames until it is disposed, timing them where the GPU can. */
+
+/**
+ * What a low pass draws: the whole frame, or the outside alone, the rooms
+ * then drawn whole over its resolve.
+ */
+type Drowsing = 'all' | 'outside';
+
 export type Drawing = CanDispose & Timed<FrameStage>;
 
 export type Renderer = Drawing &
@@ -153,7 +162,11 @@ export async function createRenderer(
   const sharpDepth = createDepthTarget(device);
   const underlay = createUnderlay(device);
   const portal = createPortalPass(device, layouts.uniform, programOf);
-  const drowsy = createDrowsyEye(device);
+  const drowsy = createTemporalResolve<Drowsing>(device, {
+    unitMetres: ROOM_METRES,
+    skyMetres: SKY_METRES,
+    consoleName: 'cube',
+  });
   const textures = createBoardTextures(device, layouts.board, sampler);
 
   /** The rooms, what moves in them and the boards, seen through `group`. */
@@ -276,7 +289,7 @@ export async function createRenderer(
               ...pick(wholeUniforms, 'group'),
             });
       // The outside alone in the low pass, the rooms drawn whole over it.
-      const split = low?.drowsing === 'outside';
+      const split = low?.drawing === 'outside';
       const shot = { reflection, depth, clear, size: drawn };
       encodeRepeats(repeats, (repeat) => {
         const stamp = stamps?.stamp('scene', true);

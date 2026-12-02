@@ -1,10 +1,10 @@
 // Generated from sight-line.wgsl by `pnpm shaders:codegen`. Edit the
 // source, not here — the vet run regenerates this file and fails when it had to.
 
-import { wgsl } from '@/gpu/shared/shader';
+import { wgsl } from '../shader/wgsl';
 
 export const SIGHT_LINE = wgsl(
-  'cube/pages/cube/ui/sight-line',
+  'gpu/shared/view/sight-line',
   /* wgsl */ `
 /// The way from \`eye\` through \`uv\` on the screen, unit length; \`inverse\` takes
 /// clip space back to the frame the mesh is in.
