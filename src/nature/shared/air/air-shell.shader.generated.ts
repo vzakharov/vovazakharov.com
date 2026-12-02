@@ -50,9 +50,14 @@ fn shellCrossings(ground: f32, height: f32, cosine: f32, shell: f32) -> vec2f {
   return vec2f(near, select(gap / near, 0.0, near == 0.0));
 }
 
+/// The metres from \`height\` to its horizon.
+fn toHorizon(ground: f32, height: f32) -> f32 {
+  return sqrt(height * (2.0 * ground + height));
+}
+
 /// The angle from straight up to the horizon, seen from \`height\`.
 fn horizonAngle(ground: f32, height: f32) -> f32 {
-  return 0.5 * AIR_PI + atan2(sqrt(height * (2.0 * ground + height)), ground);
+  return 0.5 * AIR_PI + atan2(toHorizon(ground, height), ground);
 }
 
 /// Whether a ray leaving \`height\` at \`cosine\` to up runs into the ground.

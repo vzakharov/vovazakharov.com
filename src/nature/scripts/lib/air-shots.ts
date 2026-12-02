@@ -6,6 +6,8 @@
 
 import type { WithFile } from '@/kernel/shared/typings';
 
+import { AIR } from '@/nature/shared/air';
+
 import type { Lit, Shot } from './air-page';
 
 /** The cube's planet, so its sky and these tables describe one air. */
@@ -43,7 +45,7 @@ const radians = (degrees: number): number => (degrees * Math.PI) / 180;
 const NO_RIDGES = [0, 0, 0, 0] as const;
 const RIDGES = [1000, 10_000, 50_000, 200_000] as const;
 /** The air's top, metres: an eye above it looks down at the planet. */
-const AIR_TOP = 100_000;
+const AIR_TOP = AIR.top;
 
 /** How far below level the horizon lies from `height`, radians. */
 const dip = (height: number): number => Math.acos(GROUND / (GROUND + height));

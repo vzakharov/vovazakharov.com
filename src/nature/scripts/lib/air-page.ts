@@ -69,8 +69,10 @@ context.configure({ device, format: screen, alphaMode: 'opaque' });
 const shotLayout = device.createBindGroupLayout({
   entries: [{ binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: {} }],
 });
+/** The bytes of the `Shot` struct in `air-shot.wgsl`. */
+const SHOT_BYTES = 48;
 const shotBuffer = device.createBuffer({
-  size: 48,
+  size: SHOT_BYTES,
   usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
 });
 const shotGroup = device.createBindGroup({
@@ -126,7 +128,7 @@ function draw(
     planet?.tables.dispose();
     planet = planetOf(shot.ground);
   }
-  const data = new ArrayBuffer(48);
+  const data = new ArrayBuffer(SHOT_BYTES);
   new Float32Array(data).set([...shot.size, 0, shot.exposure]);
   new Uint32Array(data)[2] = KINDS[shot.kind];
   new Float32Array(data).set([...shot.lens, 0, 0, ...shot.ridges], 4);

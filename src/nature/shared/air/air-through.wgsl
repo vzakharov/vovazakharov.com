@@ -4,11 +4,11 @@
 // in the table, so the planet's shadow keeps a hard edge.
 
 import super::air_medium::AIR_TOP;
-import super::air_shell::{amongTexels, meetsGround, shellCrossings};
+import super::air_shell::{amongTexels, meetsGround, shellCrossings, toHorizon};
 
 /// The height and cosine to up a unit place in the table stands for.
 fn throughRay(ground: f32, unit: vec2f) -> vec2f {
-  let reach = sqrt(AIR_TOP * (2.0 * ground + AIR_TOP));
+  let reach = toHorizon(ground, AIR_TOP);
   let level = reach * unit.y;
   let height = level * level / (sqrt(level * level + ground * ground) + ground);
   let least = AIR_TOP - height;
@@ -45,8 +45,8 @@ fn airThrough(
     tilt = ((ground + height) * cosine + entry.x) / (ground + AIR_TOP);
     begin = AIR_TOP;
   }
-  let reach = sqrt(AIR_TOP * (2.0 * ground + AIR_TOP));
-  let level = sqrt(begin * (2.0 * ground + begin));
+  let reach = toHorizon(ground, AIR_TOP);
+  let level = toHorizon(ground, begin);
   let least = AIR_TOP - begin;
   let far = shellCrossings(ground, begin, tilt, AIR_TOP).y;
   let size = vec2f(textureDimensions(table));
