@@ -1,15 +1,27 @@
 {
   "total": {
-    "inputTokens": 20,
+    "inputTokens": 27,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 49342,
-    "cacheReadTokens": 808281,
-    "outputTokens": 2817,
+    "cacheWrite1hTokens": 52248,
+    "cacheReadTokens": 1156048,
+    "outputTokens": 3779,
     "thinkingTokens": 204,
-    "responses": 8,
-    "costUsd": 0.3064061
+    "responses": 11,
+    "costUsd": 0.3624408
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-02T22:55:41.663Z",
+    "subjectLine": "docs: revive of the island board session",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "reading a transcript and writing the summary file"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "Write",
     "endedOn": "docs/remove-before-merging/island-board/revive.md",
@@ -34,18 +46,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzFLf4BcBczVqozUz7",
   "operator": null,
   "firstResponseAt": "2026-12-02T22:54:56.443Z",
-  "lastResponseAt": "2026-12-02T22:55:21.219Z",
+  "lastResponseAt": "2026-12-02T22:55:52.407Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 20,
+    "inputTokens": 27,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 49342,
-    "cacheReadTokens": 808281,
-    "outputTokens": 2817,
+    "cacheWrite1hTokens": 52248,
+    "cacheReadTokens": 1156048,
+    "outputTokens": 3779,
     "thinkingTokens": 204,
-    "responses": 8,
-    "costUsd": 0.3064061
+    "responses": 11,
+    "costUsd": 0.3624408
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,14 +71,14 @@
   },
   "byRate": {
     "claude-sonnet-5-5/standard": {
-      "inputTokens": 20,
+      "inputTokens": 27,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 49342,
-      "cacheReadTokens": 808281,
-      "outputTokens": 2817,
+      "cacheWrite1hTokens": 52248,
+      "cacheReadTokens": 1156048,
+      "outputTokens": 3779,
       "thinkingTokens": 204,
-      "responses": 8,
-      "costUsd": 0.3064061
+      "responses": 11,
+      "costUsd": 0.3624408
     }
   },
   "warnings": [],
@@ -81,7 +93,7 @@
   "threadPosts": {},
   "branchLines": {
     ".ts": 489,
-    ".md": 636,
+    ".md": 824,
     ".py": 406,
     ".sh": 46,
     ".json": 0,
