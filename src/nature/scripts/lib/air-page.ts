@@ -8,9 +8,16 @@
  * once they exist.
  */
 
+import type { WithHeight } from '@/kernel/shared/typings';
+
 import { assemble } from '@/gpu/shared/shader';
 
-import { AIR_GROUP, type AirView, createAirTables } from '@/nature/shared/air';
+import {
+  AIR_GROUP,
+  type AirTables,
+  type AirView,
+  createAirTables,
+} from '@/nature/shared/air';
 
 import { AIR_SHOT } from './air-shot.shader.generated';
 
@@ -29,17 +36,17 @@ export type Lit = {
 };
 
 /** One frame: where the eye and the sun are, and the lens. */
-export type Shot = Lit & {
-  readonly kind: keyof typeof KINDS;
-  /** The eye's height above the ground, metres. */
-  readonly height: number;
-  /** The frame's size, pixels. */
-  readonly size: readonly [number, number];
-  /** The lens's own two angles, radians; `air-shot.wgsl` says which. */
-  readonly lens: readonly [number, number];
-  /** The ridges' distances, metres. */
-  readonly ridges: readonly [number, number, number, number];
-};
+export type Shot = Lit &
+  // The eye's height above the ground, metres.
+  Readonly<WithHeight> & {
+    readonly kind: keyof typeof KINDS;
+    /** The frame's size, pixels. */
+    readonly size: readonly [number, number];
+    /** The lens's own two angles, radians; `air-shot.wgsl` says which. */
+    readonly lens: readonly [number, number];
+    /** The ridges' distances, metres. */
+    readonly ridges: readonly [number, number, number, number];
+  };
 
 const PROBE_FORMAT = 'rgba32float';
 
@@ -75,7 +82,7 @@ const shader = device.createShaderModule({ code: assemble([AIR_SHOT]) });
 /** A planet's tables and the pipelines that read them, one planet at a time. */
 type Planet = ReturnType<typeof planetOf>;
 function planetOf(ground: number) {
-  const tables = createAirTables(device, ground);
+  const tables: AirTables = createAirTables(device, ground);
   // The air's group is the pipeline's last; the empty one fills the gap below it.
   const empty = device.createBindGroupLayout({ entries: [] });
   const layout = device.createPipelineLayout({

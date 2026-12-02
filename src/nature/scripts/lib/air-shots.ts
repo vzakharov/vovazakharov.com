@@ -4,6 +4,8 @@
  * ridges at four distances under each sun.
  */
 
+import type { WithFile } from '@/kernel/shared/typings';
+
 import type { Lit, Shot } from './air-page';
 
 /** The cube's planet, so its sky and these tables describe one air. */
@@ -12,7 +14,7 @@ export const GROUND = 6_360_000;
  * The sun's irradiance above the air in the film's units: a white matte face
  * square to it there shows the cube's sun peak, 8.
  */
-export const LIGHT = 8 * Math.PI;
+const LIGHT = 8 * Math.PI;
 /** The cube's daylight exposure, which every gain below multiplies. */
 const EXPOSURE = 0.3;
 
@@ -64,7 +66,7 @@ function panoramaHalf(height: number): number {
   return Math.min(radians(30), Math.max(air * 2.5, radians(0.4)));
 }
 
-export type Framed = { readonly file: string; readonly shot: Shot };
+export type Framed = Readonly<WithFile> & { readonly shot: Shot };
 
 export const FRAMES: readonly Framed[] = SUNS.flatMap((sun) => {
   const inside = {

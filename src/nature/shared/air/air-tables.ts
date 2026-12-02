@@ -1,6 +1,6 @@
 /// <reference types="@webgpu/types" />
 
-import type { CanDispose } from '@/kernel/shared/typings';
+import type { CanDispose, WithHeight } from '@/kernel/shared/typings';
 
 import { assemble, type Wgsl } from '@/gpu/shared/shader';
 
@@ -13,14 +13,15 @@ import { AIR_THROUGH_BAKE } from './air-through-bake.shader.generated';
 
 type Triple = readonly [number, number, number];
 
-/** What the air is lit and seen by in one frame, in the scene's own frame. */
-export type AirView = {
+/**
+ * What the air is lit and seen by in one frame, in the scene's own frame;
+ * `height` is the eye's above the ground, metres.
+ */
+export type AirView = Readonly<WithHeight> & {
   /** Toward the sun, unit. */
   readonly sun: Triple;
   /** Straight up at the eye, unit. */
   readonly up: Triple;
-  /** The eye's height above the ground, metres. */
-  readonly height: number;
   /** The sun's irradiance above the air on a face square to it, scene units. */
   readonly light: Triple;
 };
