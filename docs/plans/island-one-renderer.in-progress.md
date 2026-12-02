@@ -141,7 +141,39 @@ The sync runs in `session_01WLCYzyZjRkVPXxZLdt5R6E` (Opus, off `main`, lock
 `muthur-sync-lock-f7dff8e2b049`) and reports to the lead when its PR opens and
 when it merges. Every child was told at 20:10Z to push its nearest passing
 state, report its head and its next step, and end its turn; none resumes until
-the lead says `main` has the sync.
+the lead says `main` has the sync. The sync's PR is
+vzakharov/vovazakharov.com#298.
+
+A `send_message` at priority `next` did not stop a session in a long turn: the
+operator paused each by hand. To stop a child, `interrupt_session` first, then
+the message.
+
+Where each stopped (20:22Z), and what it does first on resuming, after merging
+`origin/main`:
+
+- **`claude/island-gpu-kit`** — 28a07577 was its last reported head (HDR and
+  depth targets, `cover`, mips, bloom, pass timer, camera math in
+  `@/gpu/shared/{frame,bloom,view}`; not yet frame-diffed against the cube). No
+  pause report. Next: the lens stage, then the temporal resolve.
+- **`claude/island-nature-outdoors`** — no pause report; was mid-way through the
+  sea-state move, fixing imports. Read the branch for its head.
+- **`claude/island-real-renderer`** — 9f701b02, WIP, type-checks; `type-overlap`
+  and `knip` not green. First tiles are on screen in `real`
+  (`docs/remove-before-merging/frames/real-renderer/first-tile-10km.jpg`: lit
+  land by height stops, flat sea, no sky). Next: the shared base types, then the
+  plain look's full land colour in WGSL; both seam additions (several passes per
+  layer, per-tile buffers) received and not built. It needs the kit's API above
+  forwarded to it.
+- **`claude/island-air-tables`** — ddffacca, clean, type-checks; 55 frames under
+  `docs/remove-before-merging/frames/air-tables/`. Next: `/dry`, `/tend-prose`,
+  the final report with its agreement against the cube's sky.
+- **`claude/island-climate`** — 24af2974, WIP, type-checks; model, map script
+  and first Earth maps, which came out too dry. Next: widen the tropical rain
+  belt, sinking air west of heavy tropical rain, redraw, tests, gates.
+- **`claude/island-board`** — idle and pushed. Next: merge the lead's branch
+  (baseline cards at c8f7da56), add the air dome and the first-tile frame,
+  publish.
+- **Trees** have not started; their trigger (first tile on screen) has fired.
 
 ## What gets prettier
 
