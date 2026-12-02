@@ -370,7 +370,11 @@ is the lead's: read it, never edit it.
 - **A frame for the board is a pair**: the same camera pose before and after —
   the three.js look beside `real`, or the cube before a move beside the cube
   after it — named `<shot>-before.jpg` and `<shot>-after.jpg`, with the command
-  that reproduces the pose in your report.
+  that reproduces the pose in your report. The first pair's pose, for any later
+  frame of the inlet from above: world 1,
+  `--shot <name>:19.968265,4.750977,10000,0,0` (the inlet's beach, 10 km up,
+  facing north, level, clock unset); its three.js side is
+  `docs/remove-before-merging/frames/baseline/first-tile-10km-{plain,fine}.jpg`.
 - **Merged is not wired**: your work ends plugged in where your brief says, on
   the page, reachable by a person.
 
