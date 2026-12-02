@@ -30,7 +30,7 @@ from lib.billed import events_at
 from lib.branch_lines import branch_lines
 from lib.prices import parse_prices
 from lib.pricing import is_unwritten_tail, summarise_transcript
-from lib.transcript import TranscriptSources, subagents_of
+from lib.transcript import sources_of
 from lib.estimate_model import latest
 from lib.ledger_branch import copies, path_for
 from lib.rows import (
@@ -80,10 +80,7 @@ def main() -> int:
     events = events_at(args.events or telemetry_path(session_id))
     prices = parse_prices((COSTS / "prices.json").read_text(encoding="utf-8"))
     cost = summarise_transcript(
-        TranscriptSources(
-            main=transcript.read_text(encoding="utf-8"),
-            subagents=subagents_of(transcript),
-        ),
+        sources_of(transcript, session_id),
         prices,
         session_id,
         at_stop=args.at_stop,
