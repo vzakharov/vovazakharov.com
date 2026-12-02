@@ -1,10 +1,10 @@
 // Generated from halve-pass.wgsl by `pnpm shaders:codegen`. Edit the
 // source, not here — the vet run regenerates this file and fails when it had to.
 
-import { wgsl } from '@/gpu/shared/shader';
+import { wgsl } from '../shader/wgsl';
 
 export const HALVE_PASS = wgsl(
-  'cube/pages/cube/ui/halve-pass',
+  'gpu/shared/frame/halve-pass',
   /* wgsl */ `
 @group(0) @binding(0) var above: texture_2d<f32>;
 @group(0) @binding(1) var aboveSampler: sampler;

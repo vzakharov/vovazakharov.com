@@ -2,13 +2,13 @@
 
 import type { CanDispose, Sized } from '@/kernel/shared/typings';
 
+import { COVER, DEPTH_FORMAT } from '@/gpu/shared/frame';
 import { assemble } from '@/gpu/shared/shader';
 import { inverse, type Seen } from '@/gpu/shared/view';
 
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 
-import { COVER } from './cover.shader.generated';
-import { DEPTH_FORMAT, SCENE_TARGETS } from './programs';
+import { SCENE_TARGETS } from './programs';
 import { UNDERLAY } from './underlay.shader.generated';
 
 /** Floats of `underlay.wgsl`'s `Underlay`: two matrices, two vectors. */

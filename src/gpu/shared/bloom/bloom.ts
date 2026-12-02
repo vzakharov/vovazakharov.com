@@ -2,53 +2,10 @@
 
 import type { CanDispose, Sized } from '@/kernel/shared/typings';
 
-import { assemble } from '@/gpu/shared/shader';
-
+import { cover, type Repeat, SCENE_FORMAT, UNREPEATED } from '../frame';
+import { assemble } from '../shader';
 import { BLOOM_LEVELS } from './bloom-numbers';
 import { BLOOM_PASS } from './bloom-pass.shader.generated';
-import {
-  beginRepeat,
-  type Repeat,
-  type Scissored,
-  UNREPEATED,
-} from './slowdown';
-
-/** What the scene is drawn into: light past white, and room in `a` for depth. */
-export const SCENE_FORMAT: GPUTextureFormat = 'rgba16float';
-
-type Covering = {
-  /** Leaves what `into` holds for the pass to add to, rather than clearing. */
-  keeps?: boolean;
-  /** Where the GPU stamps the pass's start or end. */
-  stamp?: GPURenderPassTimestampWrites;
-  /** Which of its stage's encodings the pass is, `into` being that size. */
-  scissored?: Scissored;
-};
-
-/** Records one pass of `pipeline`, reading `group`, over the whole of `into`. */
-export function cover(
-  encoder: GPUCommandEncoder,
-  pipeline: GPURenderPipeline,
-  group: GPUBindGroup,
-  into: GPUTextureView,
-  { keeps = false, stamp, scissored }: Covering = {},
-): void {
-  const pass = beginRepeat(
-    encoder,
-    {
-      colorAttachments: [
-        { view: into, loadOp: keeps ? 'load' : 'clear', storeOp: 'store' },
-      ],
-      ...(stamp === undefined ? {} : { timestampWrites: stamp }),
-    },
-    scissored?.repeat ?? UNREPEATED,
-    scissored ?? { width: 1, height: 1 },
-  );
-  pass.setPipeline(pipeline);
-  pass.setBindGroup(0, group);
-  pass.draw(3);
-  pass.end();
-}
 
 type Level = Sized & {
   texture: GPUTexture;

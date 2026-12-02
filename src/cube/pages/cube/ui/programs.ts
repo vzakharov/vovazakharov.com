@@ -1,14 +1,11 @@
 /// <reference types="@webgpu/types" />
 
+import { DEPTH_FORMAT, SCENE_FORMAT } from '@/gpu/shared/frame';
 import { compiled } from '@/gpu/shared/shader';
 
 import { outsideLensSource } from '../lib/outside-lens';
 import { VERTEX_LAYOUT } from '../lib/vertex';
-import { SCENE_FORMAT } from './bloom';
 import { MIRROR_FORMATS } from './reflection';
-
-/** Float depth, cleared to 0 and kept where greater: `viewProjection` reverses it. */
-export const DEPTH_FORMAT: GPUTextureFormat = 'depth32float';
 
 /**
  * A floor's pipelines: its rooms' faces and the boards hung in them, drawn

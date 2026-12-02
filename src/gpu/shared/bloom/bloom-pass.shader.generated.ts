@@ -1,12 +1,11 @@
 // Generated from bloom-pass.wgsl by `pnpm shaders:codegen`. Edit the
 // source, not here — the vet run regenerates this file and fails when it had to.
 
-import { wgsl } from '@/gpu/shared/shader';
-
+import { wgsl } from '../shader/wgsl';
 import { BLOOM_NUMBERS } from './bloom-numbers';
 
 export const BLOOM_PASS = wgsl(
-  'cube/pages/cube/ui/bloom-pass',
+  'gpu/shared/bloom/bloom-pass',
   /* wgsl */ `
 @group(0) @binding(0) var source: texture_2d<f32>;
 @group(0) @binding(1) var sourceSampler: sampler;

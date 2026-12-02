@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { repeatsOf, stampOf, UNREPEATED } from './slowdown';
+import { repeatsOf, stampOf, UNREPEATED } from './repeat';
 
 describe('repeatsOf', () => {
   it('encodes a frame once with no slowdown', () => {

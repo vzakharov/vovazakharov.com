@@ -4,6 +4,12 @@ import { pick } from '@/kernel/shared/lib/collections';
 import { asError } from '@/kernel/shared/lib/error-class';
 import type { CanDispose } from '@/kernel/shared/typings';
 
+import { createBloom } from '@/gpu/shared/bloom';
+import {
+  beginRepeat,
+  createDepthTarget,
+  encodeRepeats,
+} from '@/gpu/shared/frame';
 import { inverse, type Seen } from '@/gpu/shared/view';
 
 import { SUN_DIR } from '@/cube/shared/cube-boundary';
@@ -13,7 +19,6 @@ import type { Laddered } from '@/cube/entities/island';
 import type { Scenery } from '../lib/mesh';
 import type { OutsideLens } from '../lib/outside-lens';
 import { createUniforms, uniformsOf } from '../lib/uniforms';
-import { createBloom } from './bloom';
 import { type Boards, createBoardTextures } from './board-textures';
 import { type Drawn, drawnOf as drawnOn, drawRuns } from './drawn';
 import { createDrowsyEye, type Drowsing } from './drowsy-eye';
@@ -22,8 +27,7 @@ import { createPassTimer, type Timed, timedOf } from './pass-timer';
 import { createPortalPass, type PortalPass, type Through } from './portal-pass';
 import { createPrograms, type Preparing, type SourceOf } from './programs';
 import { createReflection } from './reflection';
-import { beginScene, type Cleared, createDepthTarget } from './scene-pass';
-import { beginRepeat, encodeRepeats } from './slowdown';
+import { beginScene, type Cleared } from './scene-pass';
 import { createUnderlay } from './underlay';
 
 /** What one frame is seen from and when, and what shows where nothing is. */

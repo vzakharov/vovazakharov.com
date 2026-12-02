@@ -2,17 +2,21 @@
 
 import type { CanDispose, Sized } from '@/kernel/shared/typings';
 
+import {
+  beginRepeat,
+  COVER,
+  type Repeat,
+  repeatsOf,
+  SCENE_FORMAT,
+} from '@/gpu/shared/frame';
 import { assemble } from '@/gpu/shared/shader';
 import { inverse, type Seen } from '@/gpu/shared/view';
 
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 
-import { SCENE_FORMAT } from './bloom';
-import { COVER } from './cover.shader.generated';
 import { jitterOf, lowSizeOf, type Share, shifted } from './drowsy-phases';
 import { DROWSY_RESOLVE } from './drowsy-resolve.shader.generated';
 import { drowsiness, installConsole } from './drowsy-settings';
-import { beginRepeat, type Repeat, repeatsOf } from './slowdown';
 
 /** What each pixel's trust in its history is kept as. */
 const TRUST_FORMAT: GPUTextureFormat = 'r16float';

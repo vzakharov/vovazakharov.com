@@ -1,10 +1,10 @@
 // Generated from cover.wgsl by `pnpm shaders:codegen`. Edit the
 // source, not here — the vet run regenerates this file and fails when it had to.
 
-import { wgsl } from '@/gpu/shared/shader';
+import { wgsl } from '../shader/wgsl';
 
 export const COVER = wgsl(
-  'cube/pages/cube/ui/cover',
+  'gpu/shared/frame/cover',
   /* wgsl */ `
 @vertex
 fn vertexMain(@builtin(vertex_index) index: u32) -> @builtin(position) vec4f {

@@ -2,18 +2,23 @@
 
 import type { CanDispose, Sized } from '@/kernel/shared/typings';
 
+import {
+  cover,
+  createHalver,
+  type MipChain,
+  type Repeat,
+  SCENE_FORMAT,
+  UNREPEATED,
+} from '@/gpu/shared/frame';
 import { inverse, type Seen } from '@/gpu/shared/view';
 
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 
-import { cover, SCENE_FORMAT } from './bloom';
-import { createHalver, type MipChain } from './mips';
 import {
   BLUR_LEVELS,
   REFLECTION_SHADER,
   VIEW_FLOATS,
 } from './reflection-shader';
-import { type Repeat, UNREPEATED } from './slowdown';
 
 /**
  * The formats the scene pass writes after its light, in the order of the

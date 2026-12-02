@@ -2,6 +2,11 @@
 
 import type { CanDispose } from '@/kernel/shared/typings';
 
+import {
+  createDepthTarget,
+  DEPTH_FORMAT,
+  UNREPEATED,
+} from '@/gpu/shared/frame';
 import { assemble, type Grouped } from '@/gpu/shared/shader';
 import type { Seen } from '@/gpu/shared/view';
 
@@ -10,10 +15,9 @@ import { DOORWAY_VERTICES } from '../lib/portal-frame';
 import { createUniforms } from '../lib/uniforms';
 import { type Drawn, drawnOf, drawRuns } from './drawn';
 import { PORTAL_PASS } from './portal-pass.shader.generated';
-import { DEPTH_FORMAT, type Programs, SCENE_TARGETS } from './programs';
+import { type Programs, SCENE_TARGETS } from './programs';
 import { createReflection } from './reflection';
-import { beginScene, createDepthTarget, type Shot } from './scene-pass';
-import { UNREPEATED } from './slowdown';
+import { beginScene, type Shot } from './scene-pass';
 
 /** Floats of a vertex of the doorway's opening: its place. */
 const CORNER_FLOATS = 3;

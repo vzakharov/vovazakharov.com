@@ -1,8 +1,13 @@
 /// <reference types="@webgpu/types" />
 
-import { cover } from './bloom';
-import { HALVE_SHADER } from './reflection-shader';
-import { type Repeat, UNREPEATED } from './slowdown';
+import { assemble } from '../shader';
+import { cover } from './cover';
+import { COVER } from './cover.shader.generated';
+import { HALVE_PASS } from './halve-pass.shader.generated';
+import { type Repeat, UNREPEATED } from './repeat';
+
+/** The level above, halved, for the chain's next level. */
+const HALVE_SHADER = assemble([HALVE_PASS, COVER]);
 
 /** A texture's mip levels, each viewed alone, the first the one drawn into. */
 export type MipChain = {
