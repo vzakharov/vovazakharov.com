@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-import { assemble } from '@/cube/shared/shader';
+import { assemble } from '@/gpu/shared/shader';
 
 import { ISLAND_HEIGHT, islandHeight } from './island-height';
 import { ISLAND } from './island-height-numbers';

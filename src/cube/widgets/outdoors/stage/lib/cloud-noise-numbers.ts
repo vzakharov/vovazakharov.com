@@ -1,6 +1,6 @@
-import { pathHash, roll, rollWith } from '@/dice/shared/roll';
+import { f32, vecf, wgsl } from '@/gpu/shared/shader';
 
-import { f32, vecf, wgsl } from '@/cube/shared/shader';
+import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import {
   CLOUD_LANE,

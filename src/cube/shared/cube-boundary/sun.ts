@@ -1,7 +1,7 @@
 import { vecf, wgsl } from '@/gpu/shared/shader/wgsl';
+import type { Vec3 } from '@/gpu/shared/view';
 
 import type { Rgb } from '../lib/colour';
-import type { Vec3 } from '../lib/vec';
 import { lightUnder } from './sky-light';
 
 const DEGREES = Math.PI / 180;

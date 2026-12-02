@@ -1,6 +1,6 @@
 import type { Sized, Timed } from '@/kernel/shared/typings';
 
-import type { Seen } from './vec';
+import type { Seen } from '@/gpu/shared/view';
 
 /**
  * An instant as everything timed in the cube reads it: which hour since the

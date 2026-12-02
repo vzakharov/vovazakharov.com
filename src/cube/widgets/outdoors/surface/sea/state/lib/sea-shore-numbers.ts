@@ -1,4 +1,4 @@
-import { f32, wgsl } from '@/cube/shared/shader';
+import { f32, wgsl } from '@/gpu/shared/shader';
 
 /**
  * Metres from the island's crest between which the swell's ordered train,

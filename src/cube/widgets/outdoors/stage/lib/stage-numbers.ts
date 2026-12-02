@@ -1,4 +1,4 @@
-import { f32, wgsl } from '@/cube/shared/shader';
+import { f32, wgsl } from '@/gpu/shared/shader';
 
 /** How far off the eye's far plane is whenever a frame shows the outside. */
 export const FAR_METRES = 20_000;

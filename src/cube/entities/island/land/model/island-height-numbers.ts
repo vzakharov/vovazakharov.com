@@ -1,6 +1,6 @@
-import { pathHash, roll, rollWith } from '@/dice/shared/roll';
+import { f32, wgsl } from '@/gpu/shared/shader';
 
-import { f32, wgsl } from '@/cube/shared/shader';
+import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 /** The world the island's rolls are drawn from: the same island for everyone. */
 const ISLAND_WORLD = '0';

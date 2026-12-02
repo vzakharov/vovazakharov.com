@@ -1,5 +1,6 @@
+import { f32, vecf, wgsl } from '@/gpu/shared/shader';
+
 import { ATMOSPHERE } from '@/cube/shared/cube-boundary';
-import { f32, vecf, wgsl } from '@/cube/shared/shader';
 
 import { CLOUD_TILE, CLOUDS } from './cloud-field';
 

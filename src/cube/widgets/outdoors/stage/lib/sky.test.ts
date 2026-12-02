@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { Vec3 } from '@/gpu/shared/view';
+
 import {
   clearSky,
   hemisphereFill,
@@ -9,7 +11,6 @@ import {
   SUN_DIR,
 } from '@/cube/shared/cube-boundary';
 import type { Rgb } from '@/cube/shared/lib/colour';
-import type { Vec3 } from '@/cube/shared/lib/vec';
 
 import {
   CLOUD_LANE,

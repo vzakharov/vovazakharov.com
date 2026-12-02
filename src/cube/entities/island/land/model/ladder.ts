@@ -1,6 +1,7 @@
+import { f32, vecf, wgsl } from '@/gpu/shared/shader';
+import { moved, scaled, type Vec3 } from '@/gpu/shared/view';
+
 import { DOORWAY } from '@/cube/shared/cube-boundary';
-import { moved, scaled, type Vec3 } from '@/cube/shared/lib/vec';
-import { f32, vecf, wgsl } from '@/cube/shared/shader';
 
 import { islandHeight } from './island-height';
 import { CUBE_AT, CUBE_BOX } from './place';

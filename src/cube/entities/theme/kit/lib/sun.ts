@@ -1,3 +1,5 @@
+import { HASH, vec3f, type Wgsl, wgsl } from '@/gpu/shared/shader';
+
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import {
@@ -15,7 +17,6 @@ import type { Rgb } from '@/cube/shared/lib/colour';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import { SHRUB } from '@/cube/shared/lib/shrub';
 import { SUN_DISC } from '@/cube/shared/lib/sun-disc';
-import { HASH, vec3f, type Wgsl, wgsl } from '@/cube/shared/shader';
 
 import { CORE } from './core';
 import { GRADE } from './grade.shader.generated';

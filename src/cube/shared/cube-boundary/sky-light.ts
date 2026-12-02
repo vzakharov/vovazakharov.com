@@ -1,5 +1,6 @@
+import { dot3, type Vec3 } from '@/gpu/shared/view';
+
 import type { Rgb } from '../lib/colour';
-import { dot3, type Vec3 } from '../lib/vec';
 import {
   ATMOSPHERE,
   groundGlow,
