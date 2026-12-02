@@ -217,6 +217,11 @@ follow Hillaire 2020, keep the cube's radiance convention, and are checked
 against the cube's fitted sky at a 9° sun; the air unit will fail `check:masd`
 as insignificant until wave 2 consumes it.
 
+The board is published at https://claude.ai/artifact/QFpMrJiGMFhjx8PQUHy834 by
+the board keeper, which alone edits `src/island-board/**` on
+`claude/island-board` for the run; the lead sends it "add this" and merges its
+branch.
+
 ## For every team member
 
 You are one of several sessions building this in parallel; the lead session
