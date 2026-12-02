@@ -45,16 +45,24 @@ record" holds the three rules this file keeps.
 - **`docs/adopting/` is declined, so nothing here cites it**:
   `.claude/hooks/gh-shim.sh` points at `.claude/skills/override-gh/SKILL.md`,
   which states the unproxied path's risk and its tell itself, and
-  `.claude/rules/multi-repo.md` and `scripts/pr-comment.sh` say where the
-  source's `web-remote.md` lives.
+  `.claude/rules/multi-repo.md`, `.claude/rules/cloud-permissions.md` and
+  `scripts/pr-comment.sh` say where the source's `web-remote.md` lives; the
+  cloud-permissions rule drops the source's step adding the entry to that doc's
+  worked example, and its `paths:` drop `.claude/settings.local.json`, which
+  this repo does not carry and `check-rule-paths` refuses.
+- **`.claude/costs/test_pricing.py` is held to the 400-line limit here**, so its
+  `WhatEachCompactionCost` class lives in `.claude/costs/test_compactions.py`; a
+  source change to that class lands there.
 - **A branch's working files live in a directory of its own**,
   `docs/remove-before-merging/<branch>/` as `scripts/working-dir.sh` prints it,
   where the source writes them flat into `docs/remove-before-merging/`:
   `.claude/skills/relay/SKILL.md`, `.claude/skills/squash-message/SKILL.md`,
   `.claude/skills/squash-message/working-file.md`,
   `.claude/skills/branch-rename/SKILL.md`, `.claude/skills/plan/elephant.md`,
-  `.claude/skills/tend-prose/SKILL.md` and `scripts/check-squash-message.sh`. A
-  source edit to that path is ported with the script's spelling.
+  `.claude/skills/tend-prose/SKILL.md`, `.claude/skills/revive/SKILL.md` (its
+  dumps and `revive.md`) and `scripts/check-squash-message.sh`. A source edit to
+  that path is ported with the script's spelling. The review board's focus and
+  base files are the exception, flat as § "Re-expressed paths" says.
 - **No skill here ships to adopters**, so `.claude/skills/task/SKILL.md` gives
   its bare mentions the routing as their reason, and
   `.claude/skills/tend-prose/SKILL.md` sends a procedure to a skill rather than
@@ -106,7 +114,9 @@ record" holds the three rules this file keeps.
   every path `.gitattributes` marks `linguist-generated`
   (`.claude/artifacts/src/review-board/scripts/generated.ts`, called from
   `collect.ts`); once the source carries it, the next sync takes the source's
-  version and this sentence goes.
+  version and this sentence goes. The pinned-base file,
+  `docs/remove-before-merging/review-base`, stays flat for the focus file's
+  reason.
 - **`.claude/hooks/file-tools-nudge.py`** — cites `vzakharov/muthur#118`, so it
   does not resolve to this repo's own #118.
 - **`.claude/voice/operators/vzakharov.md`** — the same operator's entry, kept
@@ -188,11 +198,12 @@ record" holds the three rules this file keeps.
   where that code is edited, and the code itself is taken. A new one is declined
   here by name, as these are: `scripts/test_authorship.py`,
   `scripts/test_checkpoint_review.py`, `scripts/test_claude_md_size.py`,
-  `scripts/test_export_awaiting.py`, `scripts/test_export_render.py`,
-  `scripts/test_extract_session_images.py`, `scripts/test_file_tools_nudge.py`,
-  `scripts/test_finalize_bash_gate.py`, `scripts/test_find_repo.py`,
-  `scripts/test_floor.py`, `scripts/test_go_delegation.py`,
-  `scripts/test_markdown_tables.py`, `scripts/test_markdown_wrap.py`,
-  `scripts/test_multi_repo_hooks.py`, `scripts/test_muthur_sync.py`,
-  `scripts/test_relay_last_reply.py`, `scripts/test_session_qa.py`,
-  `scripts/test_staged.py`, `scripts/test_sticky_comment_nudge.py`.
+  `scripts/test_dispatch.py`, `scripts/test_export_awaiting.py`,
+  `scripts/test_export_render.py`, `scripts/test_extract_session_images.py`,
+  `scripts/test_file_tools_nudge.py`, `scripts/test_finalize_bash_gate.py`,
+  `scripts/test_find_repo.py`, `scripts/test_floor.py`,
+  `scripts/test_go_delegation.py`, `scripts/test_markdown_tables.py`,
+  `scripts/test_markdown_wrap.py`, `scripts/test_multi_repo_hooks.py`,
+  `scripts/test_muthur_sync.py`, `scripts/test_relay_last_reply.py`,
+  `scripts/test_session_qa.py`, `scripts/test_staged.py`,
+  `scripts/test_sticky_comment_nudge.py`.
