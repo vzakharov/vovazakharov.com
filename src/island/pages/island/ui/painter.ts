@@ -1,6 +1,6 @@
 import type { CanDispose, WithOnError } from '@/kernel/shared/typings';
 
-import type { Heavens } from '@/island/shared/frame';
+import type { FrameCounts, Heavens } from '@/island/shared/frame';
 import type { Elevated } from '@/island/shared/globe';
 import type { poseOf } from '@/island/features/eye';
 
@@ -39,7 +39,7 @@ export type Started = CanDispose & {
  * of one renderer. A painter owns its canvas's context for good, so the scene
  * gives each a canvas of its own.
  */
-export type Painter = Started & {
+export type Paints = Started & {
   /** The tiles in hand, as this painter draws them; the scene's view fills and disposes it. */
   readonly tiles: TileStore;
   /**
@@ -57,4 +57,10 @@ export type Painter = Started & {
   readonly setGround?: (ground: TreeGround | null) => void;
   /** Every tile the eye selects is in hand and about to be drawn for a waiting placement; for a painter that acts on it. */
   readonly settled?: () => void;
+};
+
+/** A painter, which may count what its frames cost. */
+export type Painter = Paints & {
+  /** What the last frame cost the GPU's queue, none before the first. */
+  readonly counts?: () => Readonly<FrameCounts> | undefined;
 };

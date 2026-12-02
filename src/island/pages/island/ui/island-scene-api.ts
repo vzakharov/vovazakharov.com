@@ -1,3 +1,4 @@
+import type { FrameCounts } from '@/island/shared/frame';
 import type { Look } from '@/island/shared/play';
 
 import type { Pace } from '../lib/pace';
@@ -48,6 +49,8 @@ export type IslandScene = LookSwitch &
     readonly where: () => Where;
     /** The drawn frames' pace; none before the first frame, nor under play. */
     readonly pace: () => Pace | undefined;
+    /** What the last frame cost the GPU's queue, where the look on screen counts it. */
+    readonly counts: () => Readonly<FrameCounts> | undefined;
     /** Whether every tile the view now selects is drawn; false until ready. */
     readonly whole: () => boolean;
     /** The look on screen. */

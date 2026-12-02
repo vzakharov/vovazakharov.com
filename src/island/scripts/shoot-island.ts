@@ -9,14 +9,15 @@
  *   pnpm shoot:island --no-build --look plain --set beauty
  *
  * The backend is WebGL2 by default, where the fine look draws everything but
- * the rippled sea. `--backend webgpu` asks for SwiftShader's Vulkan, whose
- * device a container without a GPU loses at the first tile upload (`Instance
- * dropped`, then `createBuffer failed`), so the move never settles: it is for
- * a machine with a GPU.
+ * the rippled sea. `--backend webgpu` asks for SwiftShader's Vulkan, which the
+ * real look needs and draws on in a container without a GPU; three.js's looks
+ * lose its device there at the first tile upload (`Instance dropped`, then
+ * `createBuffer failed`), so their move never settles: for them it is for a
+ * machine with a GPU.
  *
  * Options: `--world N` (default 0, Earth), `--out <dir>` (default
  * tmp/island-shots), `--size WxH` (default 1600x1000, scale 1), `--look
- * plain|swift|fine` (default fine), `--backend webgl2|webgpu` (default webgl2; the
+ * plain|swift|fine|real` (default fine), `--backend webgl2|webgpu` (default webgl2; the
  * run fails when the page draws on the other), `--set <name>` (known: see
  * `SHOT_SETS`), and any number of `--shot
  * name:lat,lon,height[,headingDeg[,lookDeg[,hours]]]`. Units: lat, lon, heading
@@ -26,7 +27,9 @@
  * are unset when omitted, keeping the clock. A shot keeps no heading, look or
  * hour from the one before: each sets its own (north, 0, and the last hour).
  *
- * Writes `<out>/<name>.jpg` (quality 85) and prints one line per shot. Under
+ * Writes `<out>/<name>.jpg` (quality 85) and prints one line per shot: its
+ * last frame's JS time and, in the real look, what that frame cost the GPU's
+ * queue. Under
  * software raster a move takes tens of seconds, so run nothing beside it.
  */
 
@@ -34,6 +37,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 
+import type { FrameCounts } from '@/island/shared/frame';
 import { LOOKS } from '@/island/shared/play';
 
 import {
@@ -67,6 +71,14 @@ const FRAMES_PER_SHOT = 2;
 /** How long a move gets to bring its tiles in under the software rasterizer. */
 const SETTLE_MS = 600_000;
 const BACKENDS = ['webgl2', 'webgpu'] as const;
+
+const GPU_COUNTS = z
+  .object({
+    draws: z.number(),
+    uploads: z.number(),
+    uploadBytes: z.number(),
+  })
+  .nullable() satisfies z.ZodType<FrameCounts | null>;
 
 const oneOf = <Value extends string>(
   name: string,
@@ -154,8 +166,13 @@ async function main(): Promise<void> {
             z.array(z.number()),
           );
           const last = times.at(-1);
+          const counts = await tab.evaluate(call('gpuCounts'), GPU_COUNTS);
+          const queued =
+            counts === null
+              ? ''
+              : `  ${String(counts.draws)} draws, ${String(counts.uploads)} writes of ${String(counts.uploadBytes)} B`;
           process.stdout.write(
-            `${name}  ${drawn}  ${last === undefined ? 'n/a' : last.toFixed(0)} ms  ${path.relative(REPO_ROOT, file)}\n`,
+            `${name}  ${drawn}  ${last === undefined ? 'n/a' : last.toFixed(0)} ms${queued}  ${path.relative(REPO_ROOT, file)}\n`,
           );
         });
       },
