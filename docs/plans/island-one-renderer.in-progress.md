@@ -214,6 +214,23 @@ lead's own picture of the run is
 - **`claude/island-gpu-kit`** (612327b5) and **`claude/island-air-tables`**
   (6ae1449e) resumed from the steps listed above.
 
+At the 23:30Z check-in:
+
+- **`claude/island-real-renderer`** — 29877bee: the land in `real` takes the
+  plain look's full colour in WGSL. Both seam additions (several passes per
+  layer, per-tile buffers) are written and type-check in its container, not yet
+  pushed; it shoots to confirm nothing moved, then reports. Trees start on that
+  report, branched from its head.
+- **`claude/island-nature-outdoors`** — 8b9d52a4: the sand is in `nature`. Left:
+  the water's look, frames, report.
+- **`claude/island-gpu-kit`** — still c0874d3b, waiting on its re-shoot of the
+  cube since 23:07Z; the lead asked it to look at the shoot.
+- **`claude/island-climate`** — on the two fixes (hill rain, deserts).
+- **`claude/island-board`** — 7e5e9076, version 7: the first-tile frame as
+  three.js before / `real` after, and, on the operator's comment, the beauty
+  zones as a 2×2 with rows inside. Merged into the lead branch at da5ec560
+  (version 6); version 7 is to merge.
+
 2026-12-02, 23:05Z, on the board, passed on by the board keeper:
 
 > it's a good idea to make both 'before' and 'after' shots for all pics we're

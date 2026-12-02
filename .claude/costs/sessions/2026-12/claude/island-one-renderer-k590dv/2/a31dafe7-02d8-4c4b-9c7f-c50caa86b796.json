@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 179,
+    "inputTokens": 192,
     "cacheWrite5mTokens": 127101,
-    "cacheWrite1hTokens": 292080,
-    "cacheReadTokens": 15179241,
-    "outputTokens": 56135,
-    "thinkingTokens": 12746,
-    "responses": 92,
-    "costUsd": 9.933998500000005
+    "cacheWrite1hTokens": 310585,
+    "cacheReadTokens": 16477807,
+    "outputTokens": 59961,
+    "thinkingTokens": 13919,
+    "responses": 99,
+    "costUsd": 10.642935700000004
   },
   "estimate": {
     "at": "2026-12-02T22:59:22.393Z",
@@ -64,18 +64,18 @@
   "url": "https://claude.ai/code/session_01WLCYzx9AHgVwSKJhKGdUch",
   "operator": null,
   "firstResponseAt": "2026-12-02T22:56:15.893Z",
-  "lastResponseAt": "2026-12-02T23:18:16.166Z",
+  "lastResponseAt": "2026-12-02T23:31:16.797Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 149,
+    "inputTokens": 162,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 292080,
-    "cacheReadTokens": 13612999,
-    "outputTokens": 50038,
-    "thinkingTokens": 11395,
-    "responses": 77,
-    "costUsd": 9.398591800000002
+    "cacheWrite1hTokens": 310585,
+    "cacheReadTokens": 14911565,
+    "outputTokens": 53864,
+    "thinkingTokens": 12568,
+    "responses": 84,
+    "costUsd": 10.107529000000001
   },
   "subagents": {
     "inputTokens": 30,
@@ -89,14 +89,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 149,
+      "inputTokens": 162,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 292080,
-      "cacheReadTokens": 13612999,
-      "outputTokens": 50038,
-      "thinkingTokens": 11395,
-      "responses": 77,
-      "costUsd": 9.398591800000002
+      "cacheWrite1hTokens": 310585,
+      "cacheReadTokens": 14911565,
+      "outputTokens": 53864,
+      "thinkingTokens": 12568,
+      "responses": 84,
+      "costUsd": 10.107529000000001
     },
     "claude-sonnet-5-5/standard": {
       "inputTokens": 30,
@@ -150,7 +150,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1460,
+    ".md": 1472,
     ".json": 1,
     ".yaml": -266,
     ".ts": 2225,
