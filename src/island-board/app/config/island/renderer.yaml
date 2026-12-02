@@ -2,7 +2,7 @@ items:
   - id: z-renderer
     type: zone
     updated: [2026-12-02T20:15:00.000Z, agent:lead]
-    box: [5063, 3606, 2900, 2900, green]
+    box: [5063, 3606, 2900, 3300, green]
     text: 'One renderer — 2026-12-02'
   - id: img-renderer-cube-wake-sea
     type: image
@@ -101,3 +101,25 @@ items:
     updated: [2026-12-02T23:10:00.000Z, agent:board]
     box: [5583, 5086, 440, yellow]
     text: "Air tables are merged; nothing on the island draws with them yet — that is the next wave. Against the cube's sky at a 9° sun they are within 2.6 %."
+  - id: img-renderer-gpu-kit-wake-sea-before
+    type: image
+    updated: [2026-12-02T23:45:00.000Z, agent:board]
+    box: [5103, 6250, 440]
+    src: images/renderer-gpu-kit-wake-sea-before.webp
+    text: "Before: the cube's sea at the wake, shot with the frame pipeline still inside the cube. The frame shows a sand beach in the foreground, wet sand with reflections, a low breaking wave and a sky of cirrus and small cumulus."
+  - id: img-renderer-gpu-kit-wake-sea-after
+    type: image
+    updated: [2026-12-02T23:45:00.000Z, agent:board]
+    box: [5583, 6250, 440]
+    src: images/renderer-gpu-kit-wake-sea-after.webp
+    text: 'After: the same shot with the pipeline moved into the shared `gpu` layer. It looks the same because it is the same: the two files are byte-identical.'
+  - id: renderer-gpu-kit-merged
+    type: sticky
+    updated: [2026-12-02T23:45:00.000Z, agent:board]
+    box: [6063, 6250, 680, yellow]
+    text: "The frame kit is merged and nothing moved. The cube's frame pipeline went into the shared `gpu` layer, and all 6 outdoor and 12 indoor frames match a reference shot at the old code pixel for pixel. Three more pairs (wake-cube, ladder-foot, doorway-out) are in `docs/remove-before-merging/frames/gpu-kit/` on the branch."
+  - id: renderer-rivers-started
+    type: sticky
+    updated: [2026-12-02T23:45:00.000Z, agent:board]
+    box: [6063, 6600, 680, yellow]
+    text: "Rivers started, on the operator's word: a pure model that generates rivers procedurally and deterministically across worlds, world 1 included (branch `claude/island-rivers`). No frames yet; the first map goes here when it is pushed."
