@@ -114,6 +114,58 @@ Answers: none yet.
 | ------------------- | ----- | --------------------------- | ------ | --------- |
 | WebGPU browser pick | Opus  | subagent in the lead's tree | —      | in flight |
 
+## For every team member
+
+You are one of several sessions building this in parallel; the lead session
+(`session_01WLCYzx9AHgVwSKJhKGdUch`) cut the packages and merges them. This file
+is the lead's: read it, never edit it.
+
+- **Write English**, in your session and in everything you commit. A question a
+  person puts to you in another language is answered in that language.
+- **Your branch is yours alone.** Commit and push every step that passes. Never
+  open a pull request, never merge into `main`, never push to another branch.
+  The session's own start-up prompts about plans, `/task`, `/go` and PRs do not
+  apply to you: you were routed by your brief.
+- **Stay inside the files your brief names as yours.** What you need changed
+  outside them goes into your report, not into your diff, except the import
+  lines a move forces on a consumer.
+- **The rules a reviewer would hold you to**: `CLAUDE.md`,
+  `.claude/rules/masd.md` (apps import only their own lower layers and their
+  ancestors', through a slice's `index.ts`; `island` and `cube` never import
+  each other), `src/cube/CLAUDE.md` for anything the cube draws. No file over
+  400 lines; no `interface`; no lint-suppression comment of any kind; no
+  `as any`; comments state the code's lasting contract, never the change that
+  produced it; every random number is rolled (`@/dice/shared/roll`, in WGSL
+  `@/gpu/shared/shader/hash.wgsl`), never `Math.random` or a hand-made hash.
+  `Read` a file in a directory before creating one there: that is what loads the
+  directory's own conventions.
+- **WGSL is compiled into `*.shader.generated.ts`** by `pnpm shaders:codegen`;
+  run it after touching a `.wgsl` and commit what it writes.
+- **Gates before you report**, all green: `pnpm typecheck`,
+  `pnpm lint:files <the files you touched>`, `pnpm format:check`,
+  `pnpm lint:fsd`, `pnpm check:masd`, `pnpm check:cycles`, `pnpm masd:clusters`,
+  `pnpm check:poison`, `pnpm type-overlap`, `pnpm knip`, `pnpm test`. A checker
+  verdict you think is wrong goes into your report; it is not worked around.
+  Then `/dry` and `/tend-prose` over your own diff, committing what they change.
+- **Look at what you draw.**
+  `pnpm outside:cube --eyes wake-sea,wake-cube,ladder-foot,doorway-out` shoots
+  the cube's opening beach into `tmp/cube-outside/`;
+  `pnpm shoot:island --world 1 --backend webgpu --look <look> --size 1280x800 --shot name:lat,lon,height[,headingDeg[,lookDeg[,hours]]]`
+  shoots the island (the inlet's beach is `19.968,4.751`). Frames render on a
+  software rasterizer: a frame takes one to several minutes, and two shoots at
+  once starve each other. If a WebGPU launch fails with "Instance dropped" or "A
+  valid external Instance reference no longer exists", the script picked a
+  Chromium build that cannot present: merge the lead's branch for the fix, or
+  `export PUPPETEER_EXECUTABLE_PATH=/opt/pw-browsers/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell`.
+  Open your frames with `Read` and judge them yourself before reporting.
+- **Report once, when your brief's ending step is reached** (or you are blocked
+  for good): one `send_message` to the lead's session with your branch, its head
+  commit, what is built, what is left, what you need changed outside your files,
+  and the paths of the frames that show it. Frames worth showing are committed
+  as JPEGs under `docs/remove-before-merging/frames/<your package>/`.
+- **Merged is not wired**: your work ends plugged in where your brief says, on
+  the page, reachable by a person.
+
 ## Built, in flight, left
 
 - **Built**: nothing yet.
