@@ -1,8 +1,10 @@
 import { assemble } from '@/gpu/shared/shader';
 
 import type { LayerMaker, Stage } from '@/island/shared/frame';
+import type { Vec3 } from '@/island/shared/globe';
 import { cubeTileId } from '@/island/entities/terrain';
 
+import { anchorOf, LAND_OCTAVES } from '../../lib/land-octaves';
 import { LAND_VERTEX, packTile } from '../../lib/pack-tile';
 import { indicesOutside } from '../../model/piece-indices';
 import { type Built, STAND_IN_PUSH, type TileSurfaces } from '../tile-store';
@@ -12,6 +14,9 @@ import { LAND_LAYER } from './land-layer.shader.generated';
 const PIECE_FLOATS = 4;
 /** Pieces the piece buffer opens with room for; it doubles when a frame draws more. */
 const PIECES_AT_FIRST = 256;
+
+/** The land's own block, as `LandBlock` lays it out: the world's shift, then an anchor an octave. */
+const LAND_BLOCK_FLOATS = 4 * (1 + LAND_OCTAVES.length);
 
 type Indexed = {
   readonly indices: GPUBuffer;
@@ -33,9 +38,10 @@ type Shown = Vertexed & {
  * The land's tiles on the GPU and the layer that draws them: `surfaces` for
  * the scene's tile store, usable once `layer` has been built on a stage. A
  * tile wholly under the sea makes no surface, the sea being a layer of its
- * own.
+ * own. `shift` is the whole cells the world shifts the land's noise by, read
+ * each frame.
  */
-export function landTiles(): {
+export function landTiles(shift: () => Vec3): {
   readonly surfaces: TileSurfaces<LandSurface | null, Indexed | null>;
   readonly layer: LayerMaker;
 } {
@@ -129,10 +135,31 @@ export function landTiles(): {
       label: 'land',
       code: assemble([LAND_LAYER]),
     });
+    const landLayout = device.createBindGroupLayout({
+      label: 'land',
+      entries: [
+        {
+          binding: 0,
+          visibility: GPUShaderStage.FRAGMENT,
+          buffer: { type: 'uniform' },
+        },
+      ],
+    });
+    const block = new Float32Array(LAND_BLOCK_FLOATS);
+    const blockBuffer = device.createBuffer({
+      label: 'land block',
+      size: block.byteLength,
+      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+    });
+    const landGroup = device.createBindGroup({
+      label: 'land',
+      layout: landLayout,
+      entries: [{ binding: 0, resource: { buffer: blockBuffer } }],
+    });
     const pipeline = device.createRenderPipeline({
       label: 'land',
       layout: device.createPipelineLayout({
-        bindGroupLayouts: [frameLayout],
+        bindGroupLayouts: [frameLayout, landLayout],
       }),
       vertex: {
         module: compiled,
@@ -199,8 +226,15 @@ export function landTiles(): {
     let pieces = piecesBuffer();
 
     return {
-      prepare: () => {
+      prepare: ({ eye }) => {
         if (shown.length === 0) return;
+        block.set(shift(), 0);
+        for (const [index, octave] of LAND_OCTAVES.entries()) {
+          block.set(anchorOf(eye, octave), 4 * (1 + index));
+        }
+        device.queue.writeBuffer(blockBuffer, 0, block);
+        counts.uploads += 1;
+        counts.uploadBytes += block.byteLength;
         if (shown.length > room) {
           while (shown.length > room) room *= 2;
           data = new Float32Array(room * PIECE_FLOATS);
@@ -218,6 +252,7 @@ export function landTiles(): {
       draw: (pass) => {
         if (shown.length === 0) return;
         pass.setPipeline(pipeline);
+        pass.setBindGroup(1, landGroup);
         pass.setVertexBuffer(1, pieces);
         for (const [index, { vertices, drawn }] of shown.entries()) {
           pass.setVertexBuffer(0, vertices);
@@ -228,6 +263,7 @@ export function landTiles(): {
       },
       dispose: () => {
         pieces.destroy();
+        blockBuffer.destroy();
         stage = null;
       },
     };

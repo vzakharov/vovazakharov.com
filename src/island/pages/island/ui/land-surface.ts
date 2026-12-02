@@ -20,7 +20,7 @@ import { type Node, Vector3 } from 'three/webgpu';
 
 import type { ThreeLook } from '@/island/shared/play';
 
-import { ripplePhaseOf, SAND_RIPPLE } from '../lib/land-octaves';
+import { PLAIN_OCTAVES, ripplePhaseOf, SAND_RIPPLE } from '../lib/land-octaves';
 import {
   COVER_ATTRIBUTE,
   ROCKY_ATTRIBUTE,
@@ -56,9 +56,6 @@ export type LandSurface = Following & {
 const FAR_RELIEF = 3;
 const FAR_FROM = 40_000;
 const FAR_TO = 1_500_000;
-
-/** The plain look reads the octaves coarser than this one. */
-const PLAIN_OCTAVES = FIELD;
 
 /** The swift look reads the octaves coarser than this one: a hand's breadth and a grain tell only underfoot. */
 const SWIFT_OCTAVES = HAND;

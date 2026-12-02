@@ -1,9 +1,19 @@
-// The land: every tile piece the eye selects, coloured by height and lit by
-// the frame's lamps.
+// The land: every tile piece the eye selects, in the country's colours on the
+// mesh's own shape, lit by the frame's lamps.
 
-import package::island::shared::frame::frame_block::{frame};
+import package::island::shared::frame::frame_block::{frame, PLANET_RADIUS};
 import package::island::shared::frame::lamps::{matteUnderLamps};
-import super::land_constants::{GROUND_STOPS, GROUND_STOP_COUNT, LAND_IRRADIANCE};
+import super::land_bands::{landBands};
+import super::land_constants::{GROUND_STOPS, GROUND_STOP_COUNT, LAND_IRRADIANCE, LAND_OCTAVES_PLAIN};
+import super::land_ground::{LandGround};
+import super::land_noise::{tellLand};
+
+/// How far a mesh's lean is drawn out from afar, so relief a pixel averages
+/// over still reads by its light: none within `FAR_FROM`, all of it past
+/// `FAR_TO`, metres.
+const FAR_RELIEF = 3.0;
+const FAR_FROM = 40000.0;
+const FAR_TO = 1500000.0;
 
 struct LandVertex {
   /// Metres about the tile's centre.
@@ -57,10 +67,37 @@ fn groundColour(level: f32) -> vec3f {
 
 @fragment
 fn landFragment(in: LandVarying) -> @location(0) vec4f {
+  let footprint = max(length(dpdx(in.about)), length(dpdy(in.about)));
+  tellLand(in.about, footprint, LAND_OCTAVES_PLAIN);
   let normal = normalize(in.normal);
-  return
-    vec4f(
-      matteUnderLamps(groundColour(in.level), normal, LAND_IRRADIANCE),
-      1.0,
+  let zenith =
+    normalize(frame.zenith.xyz * (PLANET_RADIUS + frame.zenith.w) + in.about);
+  let away = length(in.about);
+  let lean = normal - zenith * dot(normal, zenith);
+  // The mesh's normal, its lean drawn out with distance.
+  let shape =
+    normalize(normal + lean * smoothstep(FAR_FROM, FAR_TO, away) * FAR_RELIEF);
+  var ground: LandGround;
+  ground.level = in.level;
+  ground.stops = groundColour(in.level);
+  ground.steep = clamp(1.0 - dot(normal, zenith), 0.0, 1.0);
+  ground.cover = in.cover.x;
+  ground.sand = in.cover.y;
+  ground.rocky = in.cover.z;
+  ground.poleward = lean.y * sign(zenith.y);
+  ground.away = away;
+  ground.footprint = footprint;
+  let bands = landBands(ground);
+  // A dune's slip face narrower than a pixel draws as a pen stroke, so from
+  // afar bare sand leans toward level and a dune field is soft light and
+  // shade.
+  let lit =
+    normalize(
+      mix(
+        shape,
+        zenith,
+        bands.rippled * smoothstep(0.3, 4.0, footprint) * 0.75,
+      ),
     );
+  return vec4f(matteUnderLamps(bands.colour, lit, LAND_IRRADIANCE), 1.0);
 }

@@ -5,11 +5,21 @@ import { wgsl } from '@/gpu/shared/shader';
 
 import { FRAME_BLOCK, LAMPS } from '@/island/shared/frame';
 
+import { LAND_BANDS } from './land-bands.shader.generated';
 import { LAND_CONSTANTS } from './land-constants';
+import { LAND_GROUND } from './land-ground.shader.generated';
+import { LAND_NOISE } from './land-noise.shader.generated';
 
 export const LAND_LAYER = wgsl(
   'island/pages/island/ui/real/land-layer',
   /* wgsl */ `
+/// How far a mesh's lean is drawn out from afar, so relief a pixel averages
+/// over still reads by its light: none within \`FAR_FROM\`, all of it past
+/// \`FAR_TO\`, metres.
+const FAR_RELIEF = 3.0;
+const FAR_FROM = 40000.0;
+const FAR_TO = 1500000.0;
+
 struct LandVertex {
   /// Metres about the tile's centre.
   @location(0) position: vec3f,
@@ -62,15 +72,45 @@ fn groundColour(level: f32) -> vec3f {
 
 @fragment
 fn landFragment(in: LandVarying) -> @location(0) vec4f {
+  let footprint = max(length(dpdx(in.about)), length(dpdy(in.about)));
+  tellLand(in.about, footprint, LAND_OCTAVES_PLAIN);
   let normal = normalize(in.normal);
-  return
-    vec4f(
-      matteUnderLamps(groundColour(in.level), normal, LAND_IRRADIANCE),
-      1.0,
+  let zenith =
+    normalize(frame.zenith.xyz * (PLANET_RADIUS + frame.zenith.w) + in.about);
+  let away = length(in.about);
+  let lean = normal - zenith * dot(normal, zenith);
+  // The mesh's normal, its lean drawn out with distance.
+  let shape =
+    normalize(normal + lean * smoothstep(FAR_FROM, FAR_TO, away) * FAR_RELIEF);
+  var ground: LandGround;
+  ground.level = in.level;
+  ground.stops = groundColour(in.level);
+  ground.steep = clamp(1.0 - dot(normal, zenith), 0.0, 1.0);
+  ground.cover = in.cover.x;
+  ground.sand = in.cover.y;
+  ground.rocky = in.cover.z;
+  ground.poleward = lean.y * sign(zenith.y);
+  ground.away = away;
+  ground.footprint = footprint;
+  let bands = landBands(ground);
+  // A dune's slip face narrower than a pixel draws as a pen stroke, so from
+  // afar bare sand leans toward level and a dune field is soft light and
+  // shade.
+  let lit =
+    normalize(
+      mix(
+        shape,
+        zenith,
+        bands.rippled * smoothstep(0.3, 4.0, footprint) * 0.75,
+      ),
     );
+  return vec4f(matteUnderLamps(bands.colour, lit, LAND_IRRADIANCE), 1.0);
 }
 `,
   FRAME_BLOCK,
   LAMPS,
+  LAND_BANDS,
   LAND_CONSTANTS,
+  LAND_GROUND,
+  LAND_NOISE,
 );

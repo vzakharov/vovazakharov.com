@@ -5,9 +5,10 @@ import {
   type Staged,
   startStage,
 } from '@/island/shared/frame';
-import { unit } from '@/island/shared/globe';
+import { R, unit } from '@/island/shared/globe';
 
 import { lampsAt } from '../../lib/lamps';
+import { latticeShift } from '../../lib/lattice-shift';
 import type { Painter, PainterParams } from '../painter';
 import { tileStore } from '../tile-store';
 import { landTiles } from './land-tiles';
@@ -33,9 +34,10 @@ export type RealPainter = Painter & {
  */
 export function realPainter(
   canvas: HTMLCanvasElement,
-  { play, onError }: PainterParams,
+  { play, world, onError }: PainterParams,
 ): RealPainter {
-  const land = landTiles();
+  let shift = latticeShift(world);
+  const land = landTiles(() => shift);
   let staged: Staged | null = null;
   let disposed = false;
   let counts: Readonly<FrameCounts> | undefined;
@@ -58,13 +60,17 @@ export function realPainter(
       counts = staged.render({
         eye: pose.position,
         zenith,
-        height,
+        // Over the sea, where the shot's `height` is over the eye's floor.
+        height: Math.hypot(...pose.position) - R,
         ...pick(pose, 'forward', 'up', 'fov'),
         ...heavens,
         ...lampsAt(heavens, zenith, height),
         seconds: play ? stepped : Date.now() / 1000,
         viewport: pick(canvas, 'width', 'height'),
       });
+    },
+    setWorld: (next) => {
+      shift = latticeShift(next);
     },
     backend: () => 'webgpu',
     counts: () => counts,
