@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 120,
-    "cacheWrite5mTokens": 114196,
-    "cacheWrite1hTokens": 140350,
-    "cacheReadTokens": 9207047,
-    "outputTokens": 29243,
-    "thinkingTokens": 5922,
-    "responses": 61,
-    "costUsd": 4.120529400000001
+    "inputTokens": 149,
+    "cacheWrite5mTokens": 117592,
+    "cacheWrite1hTokens": 247478,
+    "cacheReadTokens": 11376023,
+    "outputTokens": 37305,
+    "thinkingTokens": 8301,
+    "responses": 76,
+    "costUsd": 5.589684600000002
   },
   "estimate": {
     "at": "2026-12-02T20:17:53.901Z",
@@ -46,7 +46,7 @@
   },
   "sessionId": "37b3fcb2-0b0b-5e12-afcc-f249d4567a37",
   "branch": "claude/muthur-sync-revive",
-  "cwd": "/home/user/vovazakharov.com",
+  "cwd": "/home/user/vovazakharov.com/.claude/costs",
   "openingPrompt": "Run the `update-muthur` skill with the argument `claimed` (that is, `/update-muthur claimed`): sync this repo's agent infrastructure from vzakharov/muthur. The …",
   "prs": [
     298
@@ -54,46 +54,76 @@
   "url": "https://claude.ai/code/session_01WLCYzyZjRkVPXxZLdt5R6E",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-02T20:12:03.615Z",
-  "lastResponseAt": "2026-12-02T20:19:19.100Z",
+  "lastResponseAt": "2026-12-02T20:29:19.878Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 105,
+    "inputTokens": 132,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 140350,
-    "cacheReadTokens": 8461781,
-    "outputTokens": 25616,
-    "thinkingTokens": 4517,
-    "responses": 53,
-    "costUsd": 3.327896200000001
+    "cacheWrite1hTokens": 247478,
+    "cacheReadTokens": 10516561,
+    "outputTokens": 32206,
+    "thinkingTokens": 6267,
+    "responses": 67,
+    "costUsd": 4.727784200000002
   },
   "subagents": {
-    "inputTokens": 15,
-    "cacheWrite5mTokens": 114196,
+    "inputTokens": 17,
+    "cacheWrite5mTokens": 117592,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 745266,
-    "outputTokens": 3627,
-    "thinkingTokens": 1405,
-    "responses": 8,
-    "costUsd": 0.7926331999999999
+    "cacheReadTokens": 859462,
+    "outputTokens": 5099,
+    "thinkingTokens": 2034,
+    "responses": 9,
+    "costUsd": 0.8619003999999999
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 120,
-      "cacheWrite5mTokens": 114196,
-      "cacheWrite1hTokens": 140350,
-      "cacheReadTokens": 9207047,
-      "outputTokens": 29243,
-      "thinkingTokens": 5922,
-      "responses": 61,
-      "costUsd": 4.120529400000001
+      "inputTokens": 149,
+      "cacheWrite5mTokens": 117592,
+      "cacheWrite1hTokens": 247478,
+      "cacheReadTokens": 11376023,
+      "outputTokens": 37305,
+      "thinkingTokens": 8301,
+      "responses": 76,
+      "costUsd": 5.589684600000002
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-02T20:27:18.260Z",
+      "trigger": "auto",
+      "compactedFrom": 223606,
+      "summaryChars": 12552,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "scripts/line-limit-allowlist.json",
+        "endedAt": "2026-12-02T20:29:05.866Z",
+        "contextTokens": 152933,
+        "spend": {
+          "inputTokens": 19,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 85853,
+          "cacheReadTokens": 1170110,
+          "outputTokens": 4328,
+          "thinkingTokens": 1643,
+          "responses": 9,
+          "costUsd": 1.007482
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 0,
+    "chat": 10,
     "review": 0,
     "threads": 0
   },
@@ -101,7 +131,7 @@
   "threadPosts": {},
   "branchLines": {
     ".ts": 120,
-    ".md": 267,
+    ".md": 268,
     ".py": 388,
     ".sh": 46,
     ".json": 0,

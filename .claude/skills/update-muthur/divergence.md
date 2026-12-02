@@ -48,7 +48,11 @@ record" holds the three rules this file keeps.
   `.claude/rules/multi-repo.md`, `.claude/rules/cloud-permissions.md` and
   `scripts/pr-comment.sh` say where the source's `web-remote.md` lives; the
   cloud-permissions rule drops the source's step adding the entry to that doc's
-  worked example.
+  worked example, and its `paths:` drop `.claude/settings.local.json`, which
+  this repo does not carry and `check-rule-paths` refuses.
+- **`.claude/costs/test_pricing.py` is held to the 400-line limit here**, so its
+  `WhatEachCompactionCost` class lives in `.claude/costs/test_compactions.py`; a
+  source change to that class lands there.
 - **A branch's working files live in a directory of its own**,
   `docs/remove-before-merging/<branch>/` as `scripts/working-dir.sh` prints it,
   where the source writes them flat into `docs/remove-before-merging/`:

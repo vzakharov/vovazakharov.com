@@ -10,6 +10,7 @@ paths:
   - .claude/costs/prices.json
   - .claude/costs/session_cost.py
   - .claude/costs/test_pricing.py
+  - .claude/costs/test_compactions.py
 ---
 
 # Reading a transcript

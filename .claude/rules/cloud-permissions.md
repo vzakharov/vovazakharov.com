@@ -2,7 +2,6 @@
 description: A permission added to the project's settings files does not reliably reach a cloud session; the environment setup script is the route there
 paths:
   - .claude/settings.json
-  - .claude/settings.local.json
 ---
 
 # Approving an action for cloud sessions
