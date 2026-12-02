@@ -2,7 +2,7 @@
 
 import type { CanDispose } from '@/kernel/shared/typings';
 
-import { compiled } from '@/cube/shared/shader';
+import { compiled } from '@/gpu/shared/shader';
 
 import { OUTDOOR_FRAME_FLOATS, packOutdoorFrame } from '../../../stage';
 import { outdoorSource } from '../lib/outdoor-shaders';

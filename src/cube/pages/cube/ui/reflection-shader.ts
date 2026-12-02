@@ -1,4 +1,4 @@
-import { assemble } from '@/cube/shared/shader';
+import { assemble } from '@/gpu/shared/shader';
 
 import { COVER } from './cover.shader.generated';
 import { HALVE_PASS } from './halve-pass.shader.generated';

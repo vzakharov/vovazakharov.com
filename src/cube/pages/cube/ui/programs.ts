@@ -1,6 +1,6 @@
 /// <reference types="@webgpu/types" />
 
-import { compiled } from '@/cube/shared/shader';
+import { compiled } from '@/gpu/shared/shader';
 
 import { outsideLensSource } from '../lib/outside-lens';
 import { VERTEX_LAYOUT } from '../lib/vertex';

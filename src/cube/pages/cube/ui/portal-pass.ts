@@ -2,8 +2,9 @@
 
 import type { CanDispose } from '@/kernel/shared/typings';
 
+import { assemble, type Grouped } from '@/gpu/shared/shader';
+
 import type { Seen } from '@/cube/shared/lib/vec';
-import { assemble, type Grouped } from '@/cube/shared/shader';
 
 import type { Scenery } from '../lib/mesh';
 import { DOORWAY_VERTICES } from '../lib/portal-frame';

@@ -2,7 +2,7 @@
 
 import type { CanDispose, Sized } from '@/kernel/shared/typings';
 
-import { assemble } from '@/cube/shared/shader';
+import { assemble } from '@/gpu/shared/shader';
 
 import { BLOOM_LEVELS } from './bloom-numbers';
 import { BLOOM_PASS } from './bloom-pass.shader.generated';

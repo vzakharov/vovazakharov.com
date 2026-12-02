@@ -1,4 +1,5 @@
-import type { Wgsl } from '@/cube/shared/shader';
+import type { Wgsl } from '@/gpu/shared/shader';
+
 import { floorSource, themeOf } from '@/cube/entities/theme';
 
 import { FLOOR_LENS } from './floor-lens.shader.generated';

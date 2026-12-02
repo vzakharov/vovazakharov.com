@@ -1,4 +1,4 @@
-import { wgsl } from '@/cube/shared/shader';
+import { wgsl } from '@/gpu/shared/shader';
 
 /** How many times the frame is halved: the last is what a lamp's halo is as wide as. */
 export const BLOOM_LEVELS = 5;
