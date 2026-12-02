@@ -148,8 +148,13 @@ A `send_message` at priority `next` did not stop a session in a long turn: the
 operator paused each by hand. To stop a child, `interrupt_session` first, then
 the message.
 
-Where each stopped (20:22Z), and what it does first on resuming, after merging
-`origin/main`:
+The sync landed on `main` as fd5a1233 at 20:37Z; the lead merged it (395b2350)
+and told every child to merge `origin/main` and resume. It brings `/revive`: a
+session whose cache went cold is rebuilt, in the same container, by the operator
+typing `/clear` then `/revive` there. `claude/island-nature-outdoors` had never
+been pushed when it paused: its pushes need the operator's word in its session.
+
+Where each stopped (20:22Z), which is where each resumed from:
 
 - **`claude/island-gpu-kit`** — 55e5aa07, WIP; typecheck and eslint pass, the
   other gates and the frame diff against `tmp/kit-before` have not run. In
@@ -178,6 +183,23 @@ Where each stopped (20:22Z), and what it does first on resuming, after merging
   (baseline cards at c8f7da56), add the air dome and the first-tile frame,
   publish.
 - **Trees** have not started; their trigger (first tile on screen) has fired.
+
+The account's limit stopped every session at 21:10Z. The operator revived each
+with `/clear` and `/revive` around 22:55Z and gave each its word to go on; the
+lead's own picture of the run is
+`docs/remove-before-merging/island-one-renderer-k590dv/revive.md`. Since then:
+
+- **`claude/island-nature-outdoors`** — on GitHub, b9ae9bf8, `main` merged in.
+  Step 1 (air, sky, clouds in `src/nature/shared/{air,sky,outdoors,world}`,
+  bf6bf66a and 7d90e37f) shot six frames pixel-identical to the reference. Step
+  2 (sea state and wave field in `src/nature/shared/sea`, 55fe6846) is WIP with
+  green gates and no frames yet. Next: step 2's frames, sand, the water's look.
+- **`claude/island-climate`** — 55171da8, the monsoon fix committed. Next:
+  redraw Earth's maps, tests, gates.
+- **`claude/island-real-renderer`** — never cleared, so it runs on its first
+  session's context; 815b784d is its last push.
+- **`claude/island-gpu-kit`** (612327b5) and **`claude/island-air-tables`**
+  (6ae1449e) resumed from the steps listed above.
 
 ## What gets prettier
 
@@ -266,7 +288,7 @@ unless it says otherwise.
 | Frame kit: `pages/cube` → `gpu`         | Opus   | `session_01WLCYzxre8n9X1ndG7AzorK` | `claude/island-gpu-kit`         | in flight |
 | Outdoors: `widgets/outdoors` → `nature` | Fable  | `session_01WLCYzzo3PhgtskHu2t8cTJ` | `claude/island-nature-outdoors` | in flight |
 | Raw-WebGPU renderer, look `real`        | Fable  | `session_01WLCYzyBC6X23XW5L3Ne5hb` | `claude/island-real-renderer`   | in flight |
-| Air as GPU lookup tables                | Fable  | `session_01WLCYzyf6PejuFueosEusUb` | `claude/island-air-tables`      | in flight |
+| Air as GPU lookup tables                | Fable  | `session_01WLCYzyf6PejuFueosEusUb` | `claude/island-air-tables`      | merged    |
 | Climate belts as a pure model           | Opus   | `session_01WLCYzyMuGtHLdewk2L953X` | `claude/island-climate`         | in flight |
 | The island board, kept for the run      | Sonnet | `session_01WLCYzzFLf4BcBczVqozUz7` | `claude/island-board`           | standing  |
 
@@ -338,6 +360,19 @@ is the lead's: read it, never edit it.
 
 - **Built**: the browser pick — a WebGPU launch probes the installed Chromiums
   for one whose device survives a canvas present.
+- **Built**: the air as lookup tables, `@/nature/shared/air` — merged at
+  ca7d8175 from 09c02e09, gates green on the merge; nothing draws with it yet.
+  `createAirTables(device, ground)`, `refresh(encoder, view)` each frame, the
+  tables as the whole of bind group 2 (`AIR_GROUP`), and in WGSL `airSky`,
+  `airReach`, `airSunlight`, `airSkylight`, `airKept`. Within 2.6 % of the
+  cube's sky at a 9° sun; at −3° the cube's own coarse multiple-scattering table
+  is the difference. Its session's full report, with the adoption steps, is
+  `docs/remove-before-merging/island-one-renderer-k590dv/report-air-tables.md`.
+  Owed by others: the cube's fitted air moves into the same slice on
+  `claude/island-nature-outdoors`, so that branch's `index.ts` there is a union
+  when it meets this one; `@/gpu/shared/shader`'s barrel pulls `node:vm` into
+  browser bundles (the kit's to split); island's `Elevated` and kernel's
+  `WithHeight` declare the same member (the renderer's to fold).
 - **In flight**: baseline frames of the cube's beach and the island's shore on
   WebGPU for the board; the climate model (temperature, moisture, snow line,
   biome weights, judged on Earth); the board keeper, which takes "add this" from
