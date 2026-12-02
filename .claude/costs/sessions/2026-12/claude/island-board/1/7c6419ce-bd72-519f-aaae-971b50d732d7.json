@@ -9,7 +9,25 @@
     "responses": 56,
     "costUsd": 2.5833166999999984
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-02T22:55:39.335Z",
+    "subjectLine": "content: island board rebuilt, condensed, new frames",
+    "parts": [
+      {
+        "hours": 2.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "board build, zone condensing and republish are routine tooling work"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "editor",
+        "comment": "captions for condensed and new frames need judgement"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "end_turn",
     "endedOn": null,
