@@ -110,9 +110,21 @@ Answers: none yet.
 
 ## The team
 
-| Package             | Model | Session / agent             | Branch | State     |
-| ------------------- | ----- | --------------------------- | ------ | --------- |
-| WebGPU browser pick | Opus  | subagent in the lead's tree | —      | in flight |
+| Package                                 | Model | Session / agent                    | Branch                          | State     |
+| --------------------------------------- | ----- | ---------------------------------- | ------------------------------- | --------- |
+| WebGPU browser pick                     | Opus  | subagent in the lead's tree        | —                               | in flight |
+| Frame kit: `pages/cube` → `gpu`         | Opus  | `session_01WLCYzxre8n9X1ndG7AzorK` | `claude/island-gpu-kit`         | in flight |
+| Outdoors: `widgets/outdoors` → `nature` | Fable | `session_01WLCYzzo3PhgtskHu2t8cTJ` | `claude/island-nature-outdoors` | in flight |
+| Raw-WebGPU renderer, look `real`        | Fable | `session_01WLCYzyBC6X23XW5L3Ne5hb` | `claude/island-real-renderer`   | in flight |
+| Air as GPU lookup tables                | Fable | `session_01WLCYzyf6PejuFueosEusUb` | `claude/island-air-tables`      | in flight |
+
+Each child's brief is its session's first message. The briefs' lasting
+decisions: the two extractions are pure moves judged on before/after cube frames
+against a measured noise floor; the renderer presents through a minimal blit
+until the kit lands and draws flat placeholders for sea and sky; the air tables
+follow Hillaire 2020, keep the cube's radiance convention, and are checked
+against the cube's fitted sky at a 9° sun; the air unit will fail `check:masd`
+as insignificant until wave 2 consumes it.
 
 ## For every team member
 
