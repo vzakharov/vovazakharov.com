@@ -1,6 +1,7 @@
 import type { Vec2 } from '@/scene/shared/lib/vec2';
 
 import { f32, vecf, wgsl } from '@/gpu/shared/shader';
+import type { Vec3 } from '@/gpu/shared/view';
 
 import {
   type Box,
@@ -11,7 +12,6 @@ import {
   toShell,
 } from '@/cube/shared/cube-boundary';
 import { ROOM_HEIGHT } from '@/cube/shared/lib/room-shape';
-import type { Vec3 } from '@/cube/shared/lib/vec';
 
 import { islandHeight } from './island-height';
 

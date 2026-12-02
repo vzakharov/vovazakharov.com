@@ -2,10 +2,10 @@
 
 import type { CanDispose, Sized } from '@/kernel/shared/typings';
 
-import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
-import type { Seen } from '@/cube/shared/lib/vec';
+import { inverse, type Seen } from '@/gpu/shared/view';
 
-import { inverse } from '../lib/matrix';
+import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
+
 import { cover, SCENE_FORMAT } from './bloom';
 import { createHalver, type MipChain } from './mips';
 import {

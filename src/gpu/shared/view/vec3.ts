@@ -1,4 +1,4 @@
-/** A point or direction in space: x east, y up, z south. */
+/** A point or direction in space, in whatever frame its user names. */
 export type Vec3 = readonly [number, number, number];
 
 /** Something seen from a point: `eye`, in the frame the thing names. */

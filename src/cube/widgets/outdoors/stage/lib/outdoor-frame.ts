@@ -1,7 +1,7 @@
 import { wgsl } from '@/gpu/shared/shader';
+import type { Vec3 } from '@/gpu/shared/view';
 
 import type { SeenOnScreen } from '@/cube/shared/lib/clock';
-import type { Vec3 } from '@/cube/shared/lib/vec';
 import type { Laddered } from '@/cube/entities/island';
 
 /**

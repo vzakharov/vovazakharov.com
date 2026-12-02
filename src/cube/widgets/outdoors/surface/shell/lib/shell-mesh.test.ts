@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { assemble } from '@/gpu/shared/shader';
+import { moved, scaled } from '@/gpu/shared/view';
 
-import { moved, scaled } from '@/cube/shared/lib/vec';
 import { CUBE_BOX, DOOR_LADDER, DOORWAY_BOX } from '@/cube/entities/island';
 
 import { SHELL_KINDS, SHELL_VERTEX_FLOATS, shellVertices } from './shell-mesh';

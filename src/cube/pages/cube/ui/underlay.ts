@@ -3,11 +3,10 @@
 import type { CanDispose, Sized } from '@/kernel/shared/typings';
 
 import { assemble } from '@/gpu/shared/shader';
+import { inverse, type Seen } from '@/gpu/shared/view';
 
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
-import type { Seen } from '@/cube/shared/lib/vec';
 
-import { inverse } from '../lib/matrix';
 import { COVER } from './cover.shader.generated';
 import { DEPTH_FORMAT, SCENE_TARGETS } from './programs';
 import { UNDERLAY } from './underlay.shader.generated';

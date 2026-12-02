@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { viewProjection } from './camera';
 import { inverse, multiply } from './matrix';
+import { lookAlong, perspective } from './projection';
 
 describe('inverse', () => {
   it('undoes a camera’s view-projection', () => {
-    const matrix = viewProjection(
-      { yaw: 0.7, elevation: -0.2 },
-      [0.4, 0.3, 0.6],
-      16 / 9,
-      1,
+    const matrix = multiply(
+      perspective(1.2, 16 / 9, 0.004, 24),
+      lookAlong([0.4, 0.3, 0.6], [0.75, -0.2, 0.63]),
     );
     const identity = multiply(matrix, inverse(matrix));
     for (const [index, value] of identity.entries()) {
