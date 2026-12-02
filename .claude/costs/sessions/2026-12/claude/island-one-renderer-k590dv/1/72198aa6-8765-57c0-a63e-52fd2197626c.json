@@ -10,32 +10,26 @@
     "costUsd": 26.474623000000005
   },
   "estimate": {
-    "at": "2026-12-02T19:36:42.869Z",
-    "subjectLine": "feat: move the island onto the cube's renderer and decorate it there",
+    "at": "2026-12-02T22:59:19.902Z",
+    "subjectLine": "feat: plan the island's move onto the cube's renderer and brief the team",
     "parts": [
       {
-        "hours": 200.0,
-        "grade": "senior",
-        "role": "graphics-programmer",
-        "comment": "a planet renderer ported from three.js TSL to raw WebGPU and WGSL, with the frame pipeline and outdoor shading shared with the cube"
-      },
-      {
-        "hours": 60.0,
-        "grade": "senior",
-        "role": "technical-artist",
-        "comment": "the island's land, trees, clouds and shore rebuilt in WGSL and judged frame by frame against the cube's beach"
-      },
-      {
-        "hours": 16.0,
+        "hours": 12.0,
         "grade": "staff",
         "role": "architect",
-        "comment": "the cut of shared rendering into the gpu and nature apps that two sibling apps must both stand on"
+        "comment": "cutting shared rendering into the gpu and nature apps so two sibling apps stand on it is a call a senior would escalate"
       },
       {
-        "hours": 24.0,
+        "hours": 6.0,
         "grade": "senior",
         "role": "producer",
-        "comment": "a team of parallel sessions briefed, merged and tracked on a board over several waves"
+        "comment": "six parallel sessions briefed, paused and resumed around a sync to main, with a board keeper set up"
+      },
+      {
+        "hours": 6.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "telling two frame pipelines apart by measurement and getting headless WebGPU to present needs someone who knows both stacks"
       }
     ],
     "comment": null
