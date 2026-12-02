@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 101,
+    "inputTokens": 110,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 294090,
-    "cacheReadTokens": 8260482,
-    "outputTokens": 81802,
-    "thinkingTokens": 47315,
-    "responses": 50,
-    "costUsd": 5.641260399999998
+    "cacheWrite1hTokens": 298644,
+    "cacheReadTokens": 9299970,
+    "outputTokens": 83130,
+    "thinkingTokens": 47464,
+    "responses": 55,
+    "costUsd": 5.9121859999999975
   },
   "estimate": {
     "at": "2026-12-02T20:06:55.632Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01WLCYzyMuGtHLdewk2L953X",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-02T20:02:26.157Z",
-  "lastResponseAt": "2026-12-02T20:20:50.509Z",
+  "lastResponseAt": "2026-12-02T20:21:42.206Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 101,
+    "inputTokens": 110,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 294090,
-    "cacheReadTokens": 8260482,
-    "outputTokens": 81802,
-    "thinkingTokens": 47315,
-    "responses": 50,
-    "costUsd": 5.641260399999998
+    "cacheWrite1hTokens": 298644,
+    "cacheReadTokens": 9299970,
+    "outputTokens": 83130,
+    "thinkingTokens": 47464,
+    "responses": 55,
+    "costUsd": 5.9121859999999975
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 101,
+      "inputTokens": 110,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 294090,
-      "cacheReadTokens": 8260482,
-      "outputTokens": 81802,
-      "thinkingTokens": 47315,
-      "responses": 50,
-      "costUsd": 5.641260399999998
+      "cacheWrite1hTokens": 298644,
+      "cacheReadTokens": 9299970,
+      "outputTokens": 83130,
+      "thinkingTokens": 47464,
+      "responses": 55,
+      "costUsd": 5.9121859999999975
     }
   },
   "warnings": [],
@@ -129,6 +129,7 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 294,
-    ".ts": 369
+    ".json": 1,
+    ".ts": 1495
   }
 }
