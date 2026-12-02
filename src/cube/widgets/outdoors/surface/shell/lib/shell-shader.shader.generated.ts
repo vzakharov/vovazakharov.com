@@ -3,15 +3,12 @@
 
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
-import { SUN } from '@/cube/shared/cube-boundary';
+import { AERIAL, SUN } from '@/nature/shared/air';
+import { OUTDOOR_FRAME, OUTDOOR_STAGE } from '@/nature/shared/outdoors';
+
 import { LADDER_WGSL, WORLD } from '@/cube/entities/island';
 
-import {
-  AERIAL,
-  CUBE_SHADOW,
-  OUTDOOR_FRAME,
-  OUTDOOR_STAGE,
-} from '../../../stage';
+import { CUBE_SHADOW, CUBE_STATE, SCENE_TARGETS } from '../../../stage';
 import { SHELL_MATERIAL } from './shell-material.shader.generated';
 import { SHELL_SALT } from './shell-salt';
 import { SHELL_SHADER_NUMBERS } from './shell-shader-numbers';
@@ -42,7 +39,7 @@ struct ShellSeen {
 @vertex
 fn vertexMain(v: ShellVertex) -> ShellSeen {
   // A ladder that is gone is drawn nowhere: its triangles close to a point.
-  let gone = v.kind > SHELL_STILE_FROM && frame.state.x < 0.5;
+  let gone = v.kind > SHELL_STILE_FROM && cubeState.ladder.x < 0.5;
   let clip = select(clipOf(v.at), vec4f(0.0), gone);
   return ShellSeen(clip, v.at, v.facing, v.on, v.kind);
 }
@@ -215,6 +212,8 @@ fn fragmentMain(s: ShellSeen) -> Scene {
 `,
   OUTDOOR_STAGE,
   OUTDOOR_FRAME,
+  SCENE_TARGETS,
+  CUBE_STATE,
   WORLD,
   LADDER_WGSL,
   CUBE_SHADOW,

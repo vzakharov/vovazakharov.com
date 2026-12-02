@@ -3,14 +3,15 @@
 
 import { wgsl } from '@/gpu/shared/shader';
 
+import { CLEAR_SKY, SUN_GLOW } from '@/nature/shared/air';
 import {
-  CLEAR_SKY,
   OUTDOOR_FRAME,
   OUTDOOR_STAGE,
   STAGE_NUMBERS,
-  SUN_GLOW,
-  WATER_BODY,
-} from '../../../stage';
+} from '@/nature/shared/outdoors';
+import { WATER_BODY } from '@/nature/shared/water';
+
+import { SCENE_TARGETS } from '../../../stage';
 import { SKY_SHADER_NUMBERS } from './sky-shader-numbers';
 
 export const SKY_SHADER = wgsl(
@@ -43,6 +44,7 @@ fn fragmentMain(@builtin(position) position: vec4f) -> Scene {
 `,
   OUTDOOR_FRAME,
   OUTDOOR_STAGE,
+  SCENE_TARGETS,
   STAGE_NUMBERS,
   WATER_BODY,
   CLEAR_SKY,

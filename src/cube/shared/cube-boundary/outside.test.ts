@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { SUN, SUN_DIR } from '@/nature/shared/air/sun';
+
 import type { Vec3 } from '../lib/vec';
 import { CUBE_METRES, DOORWAY, ROOM_DOORWAY } from './frame';
-import { SUN, SUN_DIR } from './sun';
 import { toShell } from './turn';
 
 const close = (a: number, b: number, within = 1e-9): void => {
@@ -31,6 +32,9 @@ describe('the room frame', () => {
 });
 
 describe('the sun', () => {
+  // The bearing is the line from the pill's plate on floor 1's west wall back
+  // through the doorway's middle, so the doorway's light crosses the floor on
+  // that diagonal; at this height it ends on the plate.
   it('stands 9° up, 31° north of east', () => {
     close(Math.hypot(...SUN_DIR), 1);
     close(Math.asin(SUN_DIR[1]), (9 * Math.PI) / 180);

@@ -3,9 +3,9 @@
 // scene's units throughout, where `SUN_LIGHT` is what a white matte face
 // square to the sun shows — π times less than the sun's irradiance.
 
-import package::cube::widgets::outdoors::stage::lib::outdoor_frame::frame;
-import package::cube::widgets::outdoors::stage::lib::sky::skyRadiance;
-import package::cube::shared::cube_boundary::sun::SUN_LIGHT;
+import package::nature::shared::outdoors::outdoor_frame::frame;
+import package::nature::shared::sky::sky::skyRadiance;
+import package::nature::shared::air::sun::SUN_LIGHT;
 import super::sea_surface::Waves;
 import package::nature::shared::water::water_light::fresnel;
 import package::nature::shared::water::water_optics::{ABSORB, BACKSCATTER};

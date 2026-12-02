@@ -1,4 +1,5 @@
-import type { Seen } from '@/cube/shared/lib/vec';
+import type { Seen } from '@/nature/shared/lib/seen';
+
 import {
   type Ajar,
   beyondOf,

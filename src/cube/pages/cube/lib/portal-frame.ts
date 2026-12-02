@@ -1,5 +1,7 @@
+import type { Seen } from '@/nature/shared/lib/seen';
+
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
-import type { Seen, Vec3 } from '@/cube/shared/lib/vec';
+import type { Vec3 } from '@/cube/shared/lib/vec';
 import {
   type Beyond,
   DOORWAY_DEEP,

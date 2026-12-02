@@ -1,5 +1,6 @@
+import type { WithEye } from '@/nature/shared/lib/seen';
+
 import type { Box } from '@/cube/shared/cube-boundary';
-import type { WithEye } from '@/cube/shared/lib/vec';
 import type { Gazing } from '@/cube/entities/world';
 
 /**

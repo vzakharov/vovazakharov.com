@@ -2,9 +2,14 @@
 
 import type { CanDispose } from '@/kernel/shared/typings';
 
+import {
+  OUTDOOR_FRAME_FLOATS,
+  packOutdoorFrame,
+} from '@/nature/shared/outdoors';
+
 import { compiled } from '@/cube/shared/shader';
 
-import { OUTDOOR_FRAME_FLOATS, packOutdoorFrame } from '../../../stage';
+import { CUBE_STATE_FLOATS, packCubeState } from '../../../stage';
 import { outdoorSource } from '../lib/outdoor-shaders';
 import {
   type LayerMaker,
@@ -59,18 +64,24 @@ export async function createOutdoors(
     size: OUTDOOR_FRAME_FLOATS * 4,
     usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
   });
+  const state = device.createBuffer({
+    size: CUBE_STATE_FLOATS * 4,
+    usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+  });
+  const blocks = [frame, state];
   const layout = device.createBindGroupLayout({
-    entries: [
-      {
-        binding: 0,
-        visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT,
-        buffer: {},
-      },
-    ],
+    entries: blocks.map((_, binding) => ({
+      binding,
+      visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT,
+      buffer: {},
+    })),
   });
   const group = device.createBindGroup({
     layout,
-    entries: [{ binding: 0, resource: { buffer: frame } }],
+    entries: blocks.map((buffer, binding) => ({
+      binding,
+      resource: { buffer },
+    })),
   });
 
   const kit: OutdoorKit = {
@@ -117,6 +128,7 @@ export async function createOutdoors(
   return {
     prepare: (encoder, seen, detail) => {
       device.queue.writeBuffer(frame, 0, packOutdoorFrame(seen));
+      device.queue.writeBuffer(state, 0, packCubeState(seen));
       for (const layer of layers.values()) {
         layer.prepare?.(encoder, seen, detail);
       }
@@ -130,6 +142,7 @@ export async function createOutdoors(
     dispose: () => {
       for (const layer of layers.values()) layer.dispose();
       frame.destroy();
+      state.destroy();
     },
   };
 }

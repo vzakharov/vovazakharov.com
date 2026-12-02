@@ -2,13 +2,15 @@
 // in its black-and-grey material and the ladder in weathered wood, both under
 // the sun, the sky and the cube's own shadow.
 
-import package::cube::widgets::outdoors::stage::lib::outdoor_stage::{Scene, lit, clipOf, metresTo};
-import package::cube::widgets::outdoors::stage::lib::outdoor_frame::frame;
+import package::nature::shared::outdoors::outdoor_stage::{clipOf, metresTo};
+import package::nature::shared::outdoors::outdoor_frame::frame;
+import package::cube::widgets::outdoors::stage::lib::scene_targets::{Scene, lit};
+import package::cube::widgets::outdoors::stage::lib::cube_state::cubeState;
 import package::cube::entities::island::land::model::place::CUBE_METRES;
 import package::cube::entities::island::land::model::ladder::{LADDER_FOOT, LADDER_UP, LADDER_ACROSS, LADDER_OUT, LADDER_RUNGS, LADDER_SIZE};
 import package::cube::widgets::outdoors::stage::lib::cube_shadow::cubeShadow;
-import package::cube::widgets::outdoors::stage::lib::aerial::aerial;
-import package::cube::shared::cube_boundary::sun::{SUN_DIR, SUN_LIGHT, SKY_FILL};
+import package::nature::shared::air::aerial::aerial;
+import package::nature::shared::air::sun::{SUN_DIR, SUN_LIGHT, SKY_FILL};
 import package::gpu::shared::shader::hash::{valueNoise, fbm, worley};
 import super::shell_material::{TURN, SAND_LIGHT, cooled, Band, bandAt, Face, shellFace};
 import super::shell_salt::SHELL_SALT;
@@ -37,7 +39,7 @@ struct ShellSeen {
 @vertex
 fn vertexMain(v: ShellVertex) -> ShellSeen {
   // A ladder that is gone is drawn nowhere: its triangles close to a point.
-  let gone = v.kind > SHELL_STILE_FROM && frame.state.x < 0.5;
+  let gone = v.kind > SHELL_STILE_FROM && cubeState.ladder.x < 0.5;
   let clip = select(clipOf(v.at), vec4f(0.0), gone);
   return ShellSeen(clip, v.at, v.facing, v.on, v.kind);
 }

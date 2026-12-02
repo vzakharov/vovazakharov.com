@@ -1,5 +1,6 @@
+import type { Seen } from '@/nature/shared/lib/seen';
+
 import { CUBE_METRES, yawToRoom } from '@/cube/shared/cube-boundary';
-import type { Seen } from '@/cube/shared/lib/vec';
 import { toCube, toWorld } from '@/cube/entities/island';
 import {
   cross,

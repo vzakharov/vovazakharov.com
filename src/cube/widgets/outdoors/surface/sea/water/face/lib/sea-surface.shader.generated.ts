@@ -3,7 +3,8 @@
 
 import { wgsl } from '@/gpu/shared/shader';
 
-import { OUTDOOR_FRAME, OUTDOOR_STAGE } from '../../../../../stage';
+import { OUTDOOR_FRAME, OUTDOOR_STAGE } from '@/nature/shared/outdoors';
+
 import { SEA_TABLES } from '../../../state';
 import { SEA_SHORE } from '../../shore';
 import { SEA_SURFACE_NUMBERS } from './sea-surface-numbers';

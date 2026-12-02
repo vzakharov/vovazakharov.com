@@ -3,13 +3,13 @@
 // mirror targets empty, since the sea reflects the sky map itself — and its
 // own depth, so the swash's thin sheet lies over the sand's mesh.
 
-import package::cube::widgets::outdoors::stage::lib::aerial::aerial;
+import package::nature::shared::air::aerial::aerial;
 import package::cube::widgets::outdoors::stage::lib::cube_shadow::cubeShadow;
 import package::cube::entities::island::land::model::island_height::islandHeight;
-import package::cube::widgets::outdoors::stage::lib::outdoor_frame::frame;
-import package::cube::widgets::outdoors::stage::lib::sky::skyRadiance;
-import package::cube::widgets::outdoors::stage::lib::stage_numbers::SKY_METRES;
-import package::cube::shared::cube_boundary::sun::{SUN_LIGHT, SKY_FILL, HORIZON_FILL};
+import package::nature::shared::outdoors::outdoor_frame::frame;
+import package::nature::shared::sky::sky::skyRadiance;
+import package::nature::shared::outdoors::stage_numbers::SKY_METRES;
+import package::nature::shared::air::sun::{SUN_LIGHT, SKY_FILL, HORIZON_FILL};
 import package::cube::widgets::outdoors::surface::beach::lib::sand_colour::sandBed;
 import package::gpu::shared::shader::hash::fbm;
 import package::cube::widgets::outdoors::surface::sea::water::foam::lib::sea_foam::{lace, foamThickness, bubbles};
@@ -19,7 +19,7 @@ import package::cube::widgets::outdoors::surface::sea::water::shore::lib::sea_sh
 import super::sea_surface::{SeaVarying, waveSampler, slopeMap, wavesAt};
 import super::sea_surface_numbers::WAVE_TILE;
 import package::cube::widgets::outdoors::surface::sea::state::lib::sea_tables::{CASCADES, SIDES};
-import package::cube::widgets::outdoors::stage::lib::water_body::sunEntering;
+import package::nature::shared::water::water_body::sunEntering;
 import package::nature::shared::water::water_light::{DROWNED, fresnel, kept};
 
 /// Water deeper than this, metres, shows none of its bed.

@@ -1,4 +1,5 @@
-import type { WithEye } from '@/cube/shared/lib/vec';
+import type { WithEye } from '@/nature/shared/lib/seen';
+
 import { cross, type Pose, type Vec3 } from '@/cube/entities/world';
 
 /** An eye in its room's frame, and its gaze's own axes there. */

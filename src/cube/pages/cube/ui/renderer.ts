@@ -4,9 +4,9 @@ import { pick } from '@/kernel/shared/lib/collections';
 import { asError } from '@/kernel/shared/lib/error-class';
 import type { CanDispose } from '@/kernel/shared/typings';
 
+import type { Seen, SeenAt } from '@/nature/shared/lib/seen';
+
 import { SUN_DIR } from '@/cube/shared/cube-boundary';
-import type { SeenAt } from '@/cube/shared/lib/clock';
-import type { Seen } from '@/cube/shared/lib/vec';
 import type { Laddered } from '@/cube/entities/island';
 
 import { inverse } from '../lib/matrix';

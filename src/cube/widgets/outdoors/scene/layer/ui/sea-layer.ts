@@ -1,9 +1,10 @@
 /// <reference types="@webgpu/types" />
 
+import type { OutdoorFrame } from '@/nature/shared/outdoors';
+
 import { shortTurn } from '@/cube/shared/lib/turn';
 import type { Vec3 } from '@/cube/shared/lib/vec';
 
-import type { OutdoorFrame } from '../../../stage';
 import { RINGS, SEAS, SPOKES } from '../../../surface';
 import { createWaveField } from '../../wave';
 import { OUTDOOR_SHADERS } from '../lib/outdoor-shaders';

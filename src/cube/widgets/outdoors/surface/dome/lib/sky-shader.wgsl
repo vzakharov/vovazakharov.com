@@ -9,13 +9,14 @@
 // is the water's body, seen through the air between the eye and the still
 // sea.
 
-import package::cube::widgets::outdoors::stage::lib::outdoor_frame::frame;
-import package::cube::widgets::outdoors::stage::lib::outdoor_stage::{Scene, lit, rayThrough};
-import package::cube::widgets::outdoors::stage::lib::stage_numbers::SKY_METRES;
-import package::cube::widgets::outdoors::stage::lib::water_body::drownedBody;
-import package::cube::widgets::outdoors::stage::lib::clear_sky::airThrough;
+import package::nature::shared::outdoors::outdoor_frame::frame;
+import package::nature::shared::outdoors::outdoor_stage::rayThrough;
+import package::cube::widgets::outdoors::stage::lib::scene_targets::{Scene, lit};
+import package::nature::shared::outdoors::stage_numbers::SKY_METRES;
+import package::nature::shared::water::water_body::drownedBody;
+import package::nature::shared::air::clear_sky::airThrough;
 import super::sky_shader_numbers::FAR_METRES;
-import package::cube::widgets::outdoors::stage::lib::sun_glow::sunDisc;
+import package::nature::shared::air::sun_glow::sunDisc;
 
 @group(1) @binding(0) var skyTarget: texture_2d<f32>;
 @group(1) @binding(1) var skySampler: sampler;

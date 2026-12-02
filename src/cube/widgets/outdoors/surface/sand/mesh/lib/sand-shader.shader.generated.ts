@@ -3,17 +3,13 @@
 
 import { wgsl } from '@/gpu/shared/shader';
 
-import { WATER_LIGHT } from '@/nature/shared/water';
+import { AERIAL } from '@/nature/shared/air';
+import { OUTDOOR_FRAME, OUTDOOR_STAGE } from '@/nature/shared/outdoors';
+import { WATER_BODY, WATER_LIGHT } from '@/nature/shared/water';
 
 import { ISLAND_HEIGHT } from '@/cube/entities/island';
 
-import {
-  AERIAL,
-  CUBE_SHADOW,
-  OUTDOOR_FRAME,
-  OUTDOOR_STAGE,
-  WATER_BODY,
-} from '../../../../stage';
+import { CUBE_SHADOW, SCENE_TARGETS } from '../../../../stage';
 import { SAND_RELIEF, SAND_RELIEF_NUMBERS } from '../../../beach';
 import { SAND_MATERIAL } from '../../material';
 import { SAND_MESH_NUMBERS } from './sand-mesh-numbers';
@@ -103,6 +99,7 @@ fn fragmentMain(in: SandVertex) -> Scene {
   ISLAND_HEIGHT,
   OUTDOOR_FRAME,
   OUTDOOR_STAGE,
+  SCENE_TARGETS,
   WATER_BODY,
   WATER_LIGHT,
   SAND_MATERIAL,

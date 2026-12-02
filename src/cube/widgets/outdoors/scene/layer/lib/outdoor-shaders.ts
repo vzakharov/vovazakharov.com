@@ -1,20 +1,13 @@
-import { assemble, type Wgsl } from '@/cube/shared/shader';
+import { AERIAL, DAYLIGHT } from '@/nature/shared/air';
+import { OUTDOOR_STAGE } from '@/nature/shared/outdoors';
+import { SKY, SKY_CLOUD_SHADER } from '@/nature/shared/sky';
+import { SUN_SHADOW, supplies, worldSource } from '@/nature/shared/world';
+
+import type { Wgsl } from '@/cube/shared/shader';
 import { ISLAND_HEIGHT, WATER_LEVEL } from '@/cube/entities/island';
 
-import {
-  AERIAL,
-  CUBE_SHADOW,
-  DAYLIGHT,
-  OUTDOOR_STAGE,
-  SKY,
-} from '../../../stage';
-import {
-  SAND_SHADER,
-  SEA,
-  SHELL_SHADER,
-  SKY_CLOUD_SHADER,
-  SKY_SHADER,
-} from '../../../surface';
+import { CUBE_SHADOW } from '../../../stage';
+import { SAND_SHADER, SEA, SHELL_SHADER, SKY_SHADER } from '../../../surface';
 
 /**
  * Every outdoor shader by name, as the roots it is assembled from: a layer
@@ -41,6 +34,19 @@ export const OUTDOOR_SHADERS = {
 /** The line every outdoor shader opens with: its materials branch freely. */
 const HEAD = 'diagnostic(off, derivative_uniformity);';
 
+/** What nature's outdoors leaves to its world, as the cube's island has it. */
+const CUBE_WORLD = [
+  supplies(
+    SUN_SHADOW,
+    /* wgsl */ `
+fn sunShadow(p: vec3f) -> f32 {
+  return cubeShadow(p);
+}
+`,
+    CUBE_SHADOW,
+  ),
+];
+
 /** `roots` and what they need, as one outdoor shader's whole source. */
 export const outdoorSource = (roots: readonly Wgsl[]): string =>
-  `${HEAD}\n${assemble(roots)}`;
+  `${HEAD}\n${worldSource(roots, CUBE_WORLD)}`;

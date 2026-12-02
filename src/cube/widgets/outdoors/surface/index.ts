@@ -1,4 +1,4 @@
-export { SKY_CLOUD_SHADER, SKY_SHADER } from './dome';
+export { SKY_SHADER } from './dome';
 export { SAND_SHADER, sandIndices } from './sand';
 export {
   amplitudesOf,

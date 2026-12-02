@@ -2,8 +2,9 @@
 
 import type { CanDispose, Sized } from '@/kernel/shared/typings';
 
+import type { Seen } from '@/nature/shared/lib/seen';
+
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
-import type { Seen } from '@/cube/shared/lib/vec';
 import { assemble } from '@/cube/shared/shader';
 
 import { inverse } from '../lib/matrix';

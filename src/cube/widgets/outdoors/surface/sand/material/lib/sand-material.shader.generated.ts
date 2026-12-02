@@ -3,10 +3,11 @@
 
 import { wgsl } from '@/gpu/shared/shader';
 
-import { SUN } from '@/cube/shared/cube-boundary';
+import { SUN } from '@/nature/shared/air';
+import { SKY } from '@/nature/shared/sky';
+
 import { SHORE_WETNESS } from '@/cube/entities/island';
 
-import { SKY } from '../../../../stage';
 import {
   SAND_COLOUR,
   SAND_RELIEF,

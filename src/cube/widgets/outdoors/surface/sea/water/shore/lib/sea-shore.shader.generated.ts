@@ -3,6 +3,7 @@
 
 import { wgsl } from '@/gpu/shared/shader';
 
+import { OUTDOOR_FRAME } from '@/nature/shared/outdoors';
 import { SHORE_LEVEL } from '@/nature/shared/shore';
 import { SWELL_COURSE, SWELL_TRAIN } from '@/nature/shared/swell';
 
@@ -12,7 +13,6 @@ import {
   WATER_LEVEL,
 } from '@/cube/entities/island';
 
-import { OUTDOOR_FRAME } from '../../../../../stage';
 import { SEA_SHORE_NUMBERS } from '../../../state';
 
 export const SEA_SHORE = wgsl(

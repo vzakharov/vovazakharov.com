@@ -3,11 +3,11 @@
 
 import { wgsl } from '@/gpu/shared/shader';
 
+import { SUN } from '@/nature/shared/air';
+import { OUTDOOR_FRAME } from '@/nature/shared/outdoors';
+import { SKY } from '@/nature/shared/sky';
 import { WATER_LIGHT, WATER_OPTICS } from '@/nature/shared/water';
 
-import { SUN } from '@/cube/shared/cube-boundary';
-
-import { OUTDOOR_FRAME, SKY } from '../../../../../stage';
 import { SEA_SURFACE } from './sea-surface.shader.generated';
 
 export const SEA_LIGHT = wgsl(

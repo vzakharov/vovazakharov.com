@@ -3,12 +3,13 @@
 // under the still sea sees the bed through the water, whose body takes it over
 // with distance, lit by what the water over it lets down.
 
-import package::cube::widgets::outdoors::stage::lib::aerial::aerial;
+import package::nature::shared::air::aerial::aerial;
 import package::cube::widgets::outdoors::stage::lib::cube_shadow::cubeShadow;
 import package::cube::entities::island::land::model::island_height::islandHeight;
-import package::cube::widgets::outdoors::stage::lib::outdoor_frame::frame;
-import package::cube::widgets::outdoors::stage::lib::outdoor_stage::{Scene, clipOf, lit};
-import package::cube::widgets::outdoors::stage::lib::water_body::{throughWater, underStill};
+import package::nature::shared::outdoors::outdoor_frame::frame;
+import package::nature::shared::outdoors::outdoor_stage::clipOf;
+import package::cube::widgets::outdoors::stage::lib::scene_targets::{Scene, lit};
+import package::nature::shared::water::water_body::{throughWater, underStill};
 import package::nature::shared::water::water_light::kept;
 import package::cube::widgets::outdoors::surface::sand::material::lib::sand_material::{SWASH_TOP, SandPoint, sandWetness, sandLight};
 import super::sand_mesh_numbers::{SAND_SPOKES, SAND_SPOKE_TURN, SAND_INNER, SAND_GROWTH, SAND_GROWTH_LOG};

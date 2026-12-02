@@ -3,19 +3,14 @@
 
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
-import { WATER_LIGHT } from '@/nature/shared/water';
+import { AERIAL, SUN } from '@/nature/shared/air';
+import { OUTDOOR_FRAME, STAGE_NUMBERS } from '@/nature/shared/outdoors';
+import { SKY } from '@/nature/shared/sky';
+import { WATER_BODY, WATER_LIGHT } from '@/nature/shared/water';
 
-import { SUN } from '@/cube/shared/cube-boundary';
 import { ISLAND_HEIGHT } from '@/cube/entities/island';
 
-import {
-  AERIAL,
-  CUBE_SHADOW,
-  OUTDOOR_FRAME,
-  SKY,
-  STAGE_NUMBERS,
-  WATER_BODY,
-} from '../../../../../stage';
+import { CUBE_SHADOW } from '../../../../../stage';
 import { SAND_COLOUR } from '../../../../beach';
 import { SEA_TABLES } from '../../../state';
 import { SEA_FOAM } from '../../foam';

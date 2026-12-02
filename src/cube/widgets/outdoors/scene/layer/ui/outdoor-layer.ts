@@ -4,7 +4,7 @@ import type { CanDispose, Labeled } from '@/kernel/shared/typings';
 
 import type { Wgsl } from '@/cube/shared/shader';
 
-import type { OutdoorFrame } from '../../../stage';
+import type { CubeFrame } from '../../../stage';
 
 /**
  * The outdoor layers in the order the scene pass draws them; the rooms and
@@ -22,7 +22,7 @@ export type LayerName = (typeof LAYERS)[number];
  */
 export type Prepare = (
   encoder: GPUCommandEncoder,
-  frame: OutdoorFrame,
+  frame: CubeFrame,
   detail: number,
 ) => void;
 
@@ -58,7 +58,7 @@ type ScenePipeline = Labeled & {
 /** What every layer is made from. */
 export type OutdoorKit = {
   device: GPUDevice;
-  /** Group 0 of every scene-pass pipeline: the `OutdoorFrame` block alone. */
+  /** Group 0 of every scene-pass pipeline: the `OutdoorFrame` and `CubeState` blocks. */
   layout: GPUBindGroupLayout;
   /** The `OutdoorFrame` block's buffer, for a group of a layer's own pass. */
   frame: GPUBuffer;
