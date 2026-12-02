@@ -184,6 +184,23 @@ Where each stopped (20:22Z), which is where each resumed from:
   publish.
 - **Trees** have not started; their trigger (first tile on screen) has fired.
 
+The account's limit stopped every session at 21:10Z. The operator revived each
+with `/clear` and `/revive` around 22:55Z and gave each its word to go on; the
+lead's own picture of the run is
+`docs/remove-before-merging/island-one-renderer-k590dv/revive.md`. Since then:
+
+- **`claude/island-nature-outdoors`** — on GitHub, b9ae9bf8, `main` merged in.
+  Step 1 (air, sky, clouds in `src/nature/shared/{air,sky,outdoors,world}`,
+  bf6bf66a and 7d90e37f) shot six frames pixel-identical to the reference. Step
+  2 (sea state and wave field in `src/nature/shared/sea`, 55fe6846) is WIP with
+  green gates and no frames yet. Next: step 2's frames, sand, the water's look.
+- **`claude/island-climate`** — 55171da8, the monsoon fix committed. Next:
+  redraw Earth's maps, tests, gates.
+- **`claude/island-real-renderer`** — never cleared, so it runs on its first
+  session's context; 815b784d is its last push.
+- **`claude/island-gpu-kit`** (612327b5) and **`claude/island-air-tables`**
+  (6ae1449e) resumed from the steps listed above.
+
 ## What gets prettier
 
 In the order it reaches the page; each line is one package on the new renderer
