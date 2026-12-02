@@ -31,7 +31,9 @@ function plainSurfaces() {
     free: (whole) => {
       freed.push(whole);
     },
-    freeCut: () => {},
+    freeCut: (part) => {
+      freed.push(part);
+    },
     show: (pieces) => {
       shown.push(pieces.map(({ whole, cut }) => cut ?? whole));
     },
