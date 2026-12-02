@@ -10,14 +10,14 @@
     "costUsd": 12.384096
   },
   "estimate": {
-    "at": "2026-12-02T19:46:27.964Z",
+    "at": "2026-12-02T22:56:42.368Z",
     "subjectLine": "refactor: move the cube's frame kit into the gpu app",
     "parts": [
       {
-        "hours": 14.0,
+        "hours": 11.0,
         "grade": "senior",
         "role": "graphics-programmer",
-        "comment": "Splitting a working WebGPU frame pipeline along a plumbing/scene line without changing a pixel takes someone who knows render targets, temporal resolves and WGSL linking, plus frame-diff discipline"
+        "comment": "Moving six pieces of a working WebGPU frame pipeline into a shared app without changing a pixel takes someone who knows render targets, temporal resolves and WGSL linking"
       }
     ],
     "comment": null
