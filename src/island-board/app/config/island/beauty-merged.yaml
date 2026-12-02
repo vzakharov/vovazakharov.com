@@ -1,93 +1,93 @@
 items:
   - id: z-beauty-coast
     type: zone
-    updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [2320, 3700, 2300, 1080, green]
-    text: '2. The coast and the mountains'
+    updated: ['2026-12-02T20:40:00.000Z', 'agent:board']
+    box: [1410, 3700, 1390, 2500, green]
+    text: 2. The coast and the mountains
   - id: beauty-row-d
     type: text
-    updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [2360, 3780, 240, body]
-    text: 'The coast from 4.4 km and the shore from 560 m'
+    updated: ['2026-12-02T20:40:00.000Z', 'agent:board']
+    box: [1450, 3770, 620, body]
+    text: The coast from 4.4 km and the shore from 560 m
   - id: img-beauty-62-ground-2-coast-4400m
     type: image
-    updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [2620, 3770, 300]
+    updated: ['2026-12-02T20:40:00.000Z', 'agent:board']
+    box: [1450, 3840, 300]
     src: images/beauty-ground-2-merged-coast-4400m.webp
     text: 'Merge 2. Lead: "best frame of the run so far".'
   - id: img-beauty-83-coast-1-coast-4400m
     type: image
-    updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [2940, 3770, 300]
+    updated: ['2026-12-02T20:40:00.000Z', 'agent:board']
+    box: [1770, 3840, 300]
     src: images/beauty-coast-1-merged-coast-4400m.webp
     text: 'Coast 1. Failure: 13 seeded octaves, still one ruler-straight shore.'
   - id: img-beauty-130-merge-7-coast-4400m
     type: image
-    updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [3260, 3770, 300]
+    updated: ['2026-12-02T20:40:00.000Z', 'agent:board']
+    box: [2140, 3840, 300]
     src: images/beauty-merge-7-coast-4400m.webp
     text: 'Merge 7 (merge 5 had the first headland, cove and island). WIN for the coast, failure for low clouds (lead): a grey slab on the horizon.'
   - id: img-beauty-84-coast-1-shore-560m
     type: image
-    updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [3580, 3770, 300]
+    updated: ['2026-12-02T20:40:00.000Z', 'agent:board']
+    box: [2460, 3840, 300]
     src: images/beauty-coast-1-merged-shore-560m.webp
     text: 'Coast 1, 560 m. Failure: the waterline a straight edge to the horizon. (Relief 2 before it had flattened the dune belt to a thin band; sent back.)'
   - id: img-beauty-129-merge-7-coast-560m
     type: image
-    updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [3900, 3770, 300]
+    updated: ['2026-12-02T20:40:00.000Z', 'agent:board']
+    box: [1450, 4998, 300]
     src: images/beauty-merge-7-coast-560m.webp
     text: 'Merge 7. WIN (lead): headlands, coves, skerries, shoals; grey bars in the sky.'
   - id: img-beauty-merge-10-empty-sky-coast-560m
     type: image
-    updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [4220, 3770, 300]
+    updated: ['2026-12-02T20:40:00.000Z', 'agent:board']
+    box: [1770, 4998, 300]
     src: images/beauty-merge-10-empty-sky-coast-560m.webp
     text: 'Merge 10. Failure (lead): with the clumped heaps merged, no cloud from the coast at 560 m. The field went back one step: merge 10 shipped the earlier field under the new march.'
   - id: beauty-row-h
     type: text
-    updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [2360, 4110, 240, body]
-    text: 'The dunes from 300 m down to 2 m, and a range from 3 km'
+    updated: ['2026-12-02T20:40:00.000Z', 'agent:board']
+    box: [2140, 3770, 620, body]
+    text: The dunes from 300 m down to 2 m, and a range from 3 km
   - id: img-beauty-93-merge-4-dunes-2m
     type: image
-    updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [2620, 4100, 300]
+    updated: ['2026-12-02T20:40:00.000Z', 'agent:board']
+    box: [2140, 4210, 300]
     src: images/beauty-merge-4-dunes-2m.webp
     text: 'Merge 4, 2 m. Failure (lead): wind ripples drawn as a zebra. (Relief 2 at 300 m was a thin strip with dashes, no dune reading as a dune; merge 5 had gentler ripples.)'
   - id: img-beauty-126-merge-7-dunes-300m
     type: image
-    updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [2940, 4100, 300]
+    updated: ['2026-12-02T20:40:00.000Z', 'agent:board']
+    box: [2460, 4210, 300]
     src: images/beauty-merge-7-dunes-300m.webp
     text: 'Merge 7, 300 m. WIN (lead): a real dune belt; the forest ends on a ruler line.'
   - id: img-beauty-128-merge-7-dunes-2m
     type: image
-    updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [3260, 4100, 300]
+    updated: ['2026-12-02T20:40:00.000Z', 'agent:board']
+    box: [1450, 5389, 300]
     src: images/beauty-merge-7-dunes-2m.webp
     text: 'Merge 7, 2 m. WIN (lead): fine even ripples, sparse marram tufts.'
   - id: img-beauty-124-merge-7-alpine-3000m
     type: image
-    updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [3580, 4100, 300]
+    updated: ['2026-12-02T20:40:00.000Z', 'agent:board']
+    box: [1770, 5389, 300]
     src: images/beauty-merge-7-alpine-3000m.webp
     text: 'Merge 7, 3 km. WIN (lead): "the best frame of the run": rock faces, snow on crests. Merge 4 was the first range, with snow by height and slope; merge 2''s snow line was a smooth contour.'
   - id: beauty-row-g
     type: text
-    updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [2360, 4440, 240, body]
-    text: 'The same range from 300 m'
+    updated: ['2026-12-02T20:40:00.000Z', 'agent:board']
+    box: [1450, 4928, 620, body]
+    text: The same range from 300 m
   - id: img-beauty-58-ground-2-alpine-300m
     type: image
-    updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [2620, 4430, 300]
+    updated: ['2026-12-02T20:40:00.000Z', 'agent:board']
+    box: [1450, 5780, 300]
     src: images/beauty-ground-2-merged-alpine-300m.webp
     text: 'Merge 2. Failure (lead): one white sheet, no rock on the steep faces.'
   - id: img-beauty-merge-9-alpine-300m
     type: image
-    updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [2940, 4430, 300]
+    updated: ['2026-12-02T20:40:00.000Z', 'agent:board']
+    box: [1770, 5780, 300]
     src: images/beauty-merge-9-alpine-300m.webp
     text: "Merge 9 (lead): snow crisp and laid by hollows and aspect, after merge 7's snow like a cow's hide that ignored the relief. Contour stripes on the grass slope remain."
