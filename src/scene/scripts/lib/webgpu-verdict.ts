@@ -15,10 +15,13 @@ export const SURVIVED = 'ok';
 
 /** How long the probe waits on the GPU before it calls the browser hung. */
 const PROBE_TIMEOUT_MS = 30_000;
+/** Frames presented, and how long the device then has to be lost. */
+const PROBE_FRAMES = 10;
+const PROBE_LINGER_MS = 1000;
 
 /**
  * Presents one cleared frame to a WebGPU canvas and resolves to `SURVIVED`, or
- * to why not. A build can hand out an adapter and a device and still lose the
+ * to why not — a throw included, so it never rejects.A build can hand out an adapter and a device and still lose the
  * device the moment a canvas is configured and presented to, so nothing short
  * of a present tells a working build from a broken one.
  */
@@ -36,20 +39,23 @@ export const WEBGPU_PROBE = `Promise.race([
     document.body.append(canvas);
     const context = canvas.getContext('webgpu');
     context.configure({ device, format: navigator.gpu.getPreferredCanvasFormat() });
-    const encoder = device.createCommandEncoder();
-    encoder.beginRenderPass({
-      colorAttachments: [{
-        view: context.getCurrentTexture().createView(),
-        loadOp: 'clear',
-        clearValue: [0, 1, 0, 1],
-        storeOp: 'store',
-      }],
-    }).end();
-    device.queue.submit([encoder.finish()]);
-    await device.queue.onSubmittedWorkDone();
-    await new Promise((resolve) => setTimeout(resolve, 150));
+    for (let frame = 0; frame < ${PROBE_FRAMES} && !lost; frame++) {
+      const encoder = device.createCommandEncoder();
+      encoder.beginRenderPass({
+        colorAttachments: [{
+          view: context.getCurrentTexture().createView(),
+          loadOp: 'clear',
+          clearValue: [0, 1, 0, 1],
+          storeOp: 'store',
+        }],
+      }).end();
+      device.queue.submit([encoder.finish()]);
+      await device.queue.onSubmittedWorkDone();
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+    await new Promise((resolve) => setTimeout(resolve, ${PROBE_LINGER_MS}));
     return lost ?? ${JSON.stringify(SURVIVED)};
-  })(),
+  })().catch((error) => String(error)),
   new Promise((resolve) => setTimeout(
     () => resolve('no answer from the GPU in ${PROBE_TIMEOUT_MS / 1000} s'),
     ${PROBE_TIMEOUT_MS},

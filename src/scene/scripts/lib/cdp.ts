@@ -191,13 +191,15 @@ export const WEBGPU_FLAGS: readonly string[] = [
 /**
  * Starts Chromium with WebGL on the software rasterizer, which is what a
  * container without a GPU can draw a canvas game with, plus any `flags`. With
- * `WEBGPU_FLAGS` among them the browser is the first candidate whose WebGPU
- * device survives presenting to a canvas, the verdict cached under `tmp/`.
+ * `WEBGPU_FLAGS` among them, and no `PUPPETEER_EXECUTABLE_PATH` to take as
+ * given, the browser is the first candidate whose WebGPU device survives
+ * presenting to a canvas, the verdict cached under `tmp/`.
  */
 export async function launch(flags: readonly string[] = []): Promise<Browser> {
-  return WEBGPU_FLAGS.every((flag) => flags.includes(flag))
-    ? launchWebGpu(flags)
-    : start(findChromium(), flags);
+  const probing =
+    process.env['PUPPETEER_EXECUTABLE_PATH'] === undefined &&
+    WEBGPU_FLAGS.every((flag) => flags.includes(flag));
+  return probing ? launchWebGpu(flags) : start(findChromium(), flags);
 }
 
 async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
