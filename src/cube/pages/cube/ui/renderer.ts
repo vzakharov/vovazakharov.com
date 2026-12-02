@@ -8,7 +8,10 @@ import { createBloom } from '@/gpu/shared/bloom';
 import {
   beginRepeat,
   createDepthTarget,
+  createPassTimer,
   encodeRepeats,
+  type Timed,
+  timedOf,
 } from '@/gpu/shared/frame';
 import { inverse, type Seen } from '@/gpu/shared/view';
 
@@ -22,8 +25,8 @@ import { createUniforms, uniformsOf } from '../lib/uniforms';
 import { type Boards, createBoardTextures } from './board-textures';
 import { type Drawn, drawnOf as drawnOn, drawRuns } from './drawn';
 import { createDrowsyEye, type Drowsing } from './drowsy-eye';
+import { FRAME_STAGES, type FrameStage } from './frame-stages';
 import { outsideOnce } from './outside';
-import { createPassTimer, type Timed, timedOf } from './pass-timer';
 import { createPortalPass, type PortalPass, type Through } from './portal-pass';
 import { createPrograms, type Preparing, type SourceOf } from './programs';
 import { createReflection } from './reflection';
@@ -55,7 +58,7 @@ type Shot = SeenAt &
   };
 
 /** What draws frames until it is disposed, timing them where the GPU can. */
-export type Drawing = CanDispose & Timed;
+export type Drawing = CanDispose & Timed<FrameStage>;
 
 export type Renderer = Drawing &
   Preparing & {
@@ -114,7 +117,7 @@ export async function createRenderer(
   watchLoss(device, onLost).catch((error: unknown) => {
     onLost(asError(error));
   });
-  const timer = timed ? createPassTimer(device, onLost) : null;
+  const timer = timed ? createPassTimer(device, FRAME_STAGES, onLost) : null;
   const context = canvas.getContext('webgpu');
   if (context === null) return null;
   const format = navigator.gpu.getPreferredCanvasFormat();
@@ -276,7 +279,7 @@ export async function createRenderer(
       const split = low?.drowsing === 'outside';
       const shot = { reflection, depth, clear, size: drawn };
       encodeRepeats(repeats, (repeat) => {
-        const stamp = stamps?.scene;
+        const stamp = stamps?.stamp('scene', true);
         const pass = beginScene(encoder, { ...shot, stamp }, repeat);
         layers?.behind(pass);
         if (!split) drawRooms(pass, sceneGroup);
@@ -287,13 +290,13 @@ export async function createRenderer(
         pass.end();
       });
       const lit = encodeRepeats(repeats, (repeat) =>
-        reflection.run(encoder, seen, stamps?.mirrors, repeat),
+        reflection.run(encoder, seen, stamps?.stamp('mirrors'), repeat),
       );
       const whole = { viewProjection, eye };
       const resolved =
         low === null
           ? lit
-          : drowsy.resolve(encoder, lit, whole, stamps?.resolve);
+          : drowsy.resolve(encoder, lit, whole, stamps?.stamp('resolve'));
       const sharpShot = { reflection: sharp, depth: sharpDepth, size: full };
       const sceneView = split
         ? encodeRepeats(repeats, (repeat) => {
@@ -326,7 +329,9 @@ export async function createRenderer(
                 storeOp: 'store',
               },
             ],
-            ...(stamps === null ? {} : { timestampWrites: stamps.lens }),
+            ...(stamps === null
+              ? {}
+              : { timestampWrites: stamps.stamp('lens', true) }),
           },
           repeat,
           full,
@@ -339,7 +344,7 @@ export async function createRenderer(
         framed.draw(3);
         framed.end();
       });
-      stamps?.copy(encoder, low !== null);
+      stamps?.copy(encoder, low === null ? ['resolve'] : []);
       device.queue.submit([encoder.finish()]);
       stamps?.read();
     },

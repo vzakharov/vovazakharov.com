@@ -1,1 +1,1 @@
-export { type Bloom, createBloom } from './bloom';
+export { createBloom } from './bloom';
