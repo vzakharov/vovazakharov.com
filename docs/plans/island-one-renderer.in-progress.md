@@ -288,7 +288,7 @@ unless it says otherwise.
 | Frame kit: `pages/cube` → `gpu`         | Opus   | `session_01WLCYzxre8n9X1ndG7AzorK` | `claude/island-gpu-kit`         | in flight |
 | Outdoors: `widgets/outdoors` → `nature` | Fable  | `session_01WLCYzzo3PhgtskHu2t8cTJ` | `claude/island-nature-outdoors` | in flight |
 | Raw-WebGPU renderer, look `real`        | Fable  | `session_01WLCYzyBC6X23XW5L3Ne5hb` | `claude/island-real-renderer`   | in flight |
-| Air as GPU lookup tables                | Fable  | `session_01WLCYzyf6PejuFueosEusUb` | `claude/island-air-tables`      | in flight |
+| Air as GPU lookup tables                | Fable  | `session_01WLCYzyf6PejuFueosEusUb` | `claude/island-air-tables`      | merged    |
 | Climate belts as a pure model           | Opus   | `session_01WLCYzyMuGtHLdewk2L953X` | `claude/island-climate`         | in flight |
 | The island board, kept for the run      | Sonnet | `session_01WLCYzzFLf4BcBczVqozUz7` | `claude/island-board`           | standing  |
 
@@ -360,6 +360,19 @@ is the lead's: read it, never edit it.
 
 - **Built**: the browser pick — a WebGPU launch probes the installed Chromiums
   for one whose device survives a canvas present.
+- **Built**: the air as lookup tables, `@/nature/shared/air` — merged at
+  ca7d8175 from 09c02e09, gates green on the merge; nothing draws with it yet.
+  `createAirTables(device, ground)`, `refresh(encoder, view)` each frame, the
+  tables as the whole of bind group 2 (`AIR_GROUP`), and in WGSL `airSky`,
+  `airReach`, `airSunlight`, `airSkylight`, `airKept`. Within 2.6 % of the
+  cube's sky at a 9° sun; at −3° the cube's own coarse multiple-scattering table
+  is the difference. Its session's full report, with the adoption steps, is
+  `docs/remove-before-merging/island-one-renderer-k590dv/report-air-tables.md`.
+  Owed by others: the cube's fitted air moves into the same slice on
+  `claude/island-nature-outdoors`, so that branch's `index.ts` there is a union
+  when it meets this one; `@/gpu/shared/shader`'s barrel pulls `node:vm` into
+  browser bundles (the kit's to split); island's `Elevated` and kernel's
+  `WithHeight` declare the same member (the renderer's to fold).
 - **In flight**: baseline frames of the cube's beach and the island's shore on
   WebGPU for the board; the climate model (temperature, moisture, snow line,
   biome weights, judged on Earth); the board keeper, which takes "add this" from
