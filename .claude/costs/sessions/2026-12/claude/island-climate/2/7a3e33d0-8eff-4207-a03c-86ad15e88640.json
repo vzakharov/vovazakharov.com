@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 117,
+    "inputTokens": 250,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 147504,
-    "cacheReadTokens": 9126610,
-    "outputTokens": 38992,
-    "thinkingTokens": 14471,
-    "responses": 58,
-    "costUsd": 3.7856620000000007
+    "cacheWrite1hTokens": 308197,
+    "cacheReadTokens": 21724033,
+    "outputTokens": 80025,
+    "thinkingTokens": 31648,
+    "responses": 127,
+    "costUsd": 8.4118826
   },
   "estimate": {
     "at": "2026-12-02T22:56:10.507Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01WLCYzyMuGtHLdewk2L953X",
   "operator": null,
   "firstResponseAt": "2026-12-02T22:55:05.747Z",
-  "lastResponseAt": "2026-12-02T23:10:38.280Z",
+  "lastResponseAt": "2026-12-02T23:43:26.307Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 117,
+    "inputTokens": 250,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 147504,
-    "cacheReadTokens": 9126610,
-    "outputTokens": 38992,
-    "thinkingTokens": 14471,
-    "responses": 58,
-    "costUsd": 3.7856620000000007
+    "cacheWrite1hTokens": 308197,
+    "cacheReadTokens": 21724033,
+    "outputTokens": 80025,
+    "thinkingTokens": 31648,
+    "responses": 127,
+    "costUsd": 8.4118826
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,18 +77,50 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 117,
+      "inputTokens": 250,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 147504,
-      "cacheReadTokens": 9126610,
-      "outputTokens": 38992,
-      "thinkingTokens": 14471,
-      "responses": 58,
-      "costUsd": 3.7856620000000007
+      "cacheWrite1hTokens": 308197,
+      "cacheReadTokens": 21724033,
+      "outputTokens": 80025,
+      "thinkingTokens": 31648,
+      "responses": 127,
+      "costUsd": 8.4118826
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-02T23:17:47.769Z",
+      "trigger": "auto",
+      "compactedFrom": 225151,
+      "summaryChars": 12489,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/island/entities/terrain/climate/model/relief.test.ts",
+        "endedAt": "2026-12-02T23:27:33.761Z",
+        "contextTokens": 176880,
+        "spend": {
+          "inputTokens": 50,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 105251,
+          "cacheReadTokens": 3964842,
+          "outputTokens": 17739,
+          "thinkingTokens": 11294,
+          "responses": 26,
+          "costUsd": 1.9899564000000003
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 1065,
+        "estimatedUsd": 0.015549000000000002
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
     "chat": 7,

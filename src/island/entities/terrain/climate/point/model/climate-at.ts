@@ -4,13 +4,13 @@
  * arithmetic only past the table's four reads, which a shader makes as one
  * bilinear texture fetch.
  */
-import { unitToLatLon, type Vec3 } from '@/island/shared/globe';
 import { ramp } from '@/scene/shared/lib/ease';
 
+import { unitToLatLon, type Vec3 } from '@/island/shared/globe';
+
+import { fractionalCell, LAPSE, sampleCells } from '../../circulation';
+import { CLIMATE_CHANNELS, type ClimateTable } from '../../solve';
 import { type BiomeWeights, biomeWeights } from './biomes';
-import { LAPSE } from './circulation';
-import { cellOf, sampleCells } from './climate-grid';
-import { CLIMATE_CHANNELS, type ClimateTable } from './climate-table';
 
 /** Millimetres of water a year the warmth evaporates, per °C of its positive mean. */
 const EVAPORATION_MM = 60;
@@ -26,7 +26,7 @@ export type Climate = {
   /** The year's mean air, °C. */
   temperature: number;
   /** Half the year's swing about it, °C. */
-  swing: number;
+  yearSwing: number;
   /** Rain and snow, millimetres a year. */
   rain: number;
   /** Heights above the sea, metres, where snow lies all summer and where trees stop. */
@@ -39,7 +39,7 @@ export type Climate = {
  * The year's mean of `max(0, T)` for a temperature swinging sinusoidally by
  * `swing` about `mean`: the warmth that evaporates water and grows things.
  */
-export function positiveMean(mean: number, swing: number): number {
+function positiveMean(mean: number, swing: number): number {
   if (swing <= 0 || mean >= swing) return Math.max(0, mean);
   if (mean <= -swing) return 0;
   const x = mean / swing;
@@ -60,7 +60,11 @@ export function climateAt(
   height: number,
 ): Climate {
   const { lat, lon } = unitToLatLon(p);
-  const [r, c] = cellOf(table, (lat * 180) / Math.PI, (lon * 180) / Math.PI);
+  const [r, c] = fractionalCell(
+    table,
+    (lat * 180) / Math.PI,
+    (lon * 180) / Math.PI,
+  );
   const read = (channel: number) =>
     sampleCells(table, table.values, CLIMATE_CHANNELS.length, channel, r, c);
   const june = read(0);
@@ -78,7 +82,7 @@ export function climateAt(
     rain / Math.max(1, EVAPORATION_MM * positiveMean(temperature, swing));
   return {
     temperature,
-    swing,
+    yearSwing: swing,
     rain,
     snowLine: Math.max(
       0,

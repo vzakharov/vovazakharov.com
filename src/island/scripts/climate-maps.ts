@@ -17,8 +17,8 @@ import { z } from 'zod';
 
 import { latLonToUnit, type Vec3 } from '@/island/shared/globe';
 import {
-  BIOMES,
   type Biome,
+  BIOMES,
   buildClimate,
   type Climate,
   climateAt,
@@ -48,7 +48,10 @@ const { values, positionals } = parseArgs({
     width: { type: 'string', default: '1440' },
     cell: { type: 'string', default: '0.5' },
     globe: { type: 'string', default: '640' },
-    out: { type: 'string', default: 'docs/remove-before-merging/frames/climate' },
+    out: {
+      type: 'string',
+      default: 'docs/remove-before-merging/frames/climate',
+    },
   },
 });
 const options = z
@@ -171,7 +174,8 @@ function globes(
 
 const dim = ([r, g, b]: Colour): Colour => [0.45 * r, 0.45 * g, 0.45 * b];
 
-for (const world of worlds) {
+/** Draws world `world`'s maps and globes. */
+async function drawWorld(world: string) {
   let start = performance.now();
   const { field, seed } = await openSphereWorld(world);
   const coast = detailedCoast((p) => sampleSphereField(field, p), seed);
@@ -206,7 +210,10 @@ for (const world of worlds) {
     return land(n) ? c : dim(c);
   };
   const rain = (n: number) => {
-    const c = alongRamp(RAIN_STOPS, Math.log1p(climate(n).rain / 50) / Math.log1p(4000 / 50));
+    const c = alongRamp(
+      RAIN_STOPS,
+      Math.log1p(climate(n).rain / 50) / Math.log1p(4000 / 50),
+    );
     return land(n) ? c : dim(c);
   };
   const snowLine = (n: number) => {
@@ -222,14 +229,13 @@ for (const world of worlds) {
       BIOMES.map((b) => BIOME_COLOURS[b]),
       BIOMES.map((b) => c.biomes[b]),
     );
-    const snowShare = Math.min(1, Math.max(0, ((ground[n] ?? 0) - c.snowLine + 150) / 300));
+    const snowShare = Math.min(
+      1,
+      Math.max(0, ((ground[n] ?? 0) - c.snowLine + 150) / 300),
+    );
     return mixed([ground_, SNOW], [1 - snowShare, snowShare]);
   };
   const name = `world-${world}`;
-  await write(`${name}-temperature.png`, flatMap(temperature));
-  await write(`${name}-rain.png`, flatMap(rain));
-  await write(`${name}-snow-line.png`, flatMap(snowLine));
-  await write(`${name}-biomes.png`, flatMap(biomes));
   const centres =
     world === OUR_WORLD
       ? [
@@ -237,21 +243,39 @@ for (const world of worlds) {
           { lat: 35 * DEGREE, lon: 90 * DEGREE },
         ]
       : [landMiddle(land)];
-  await write(`${name}-globes.png`, globes(centres, biomes));
+  await Promise.all([
+    write(`${name}-temperature.png`, flatMap(temperature)),
+    write(`${name}-rain.png`, flatMap(rain)),
+    write(`${name}-snow-line.png`, flatMap(snowLine)),
+    write(`${name}-biomes.png`, flatMap(biomes)),
+    write(`${name}-globes.png`, globes(centres, biomes)),
+  ]);
 }
+
+/** `worlds` one at a time: each holds its pixels' climates in memory. */
+async function drawAll([world, ...rest]: readonly string[]): Promise<void> {
+  if (world === undefined) return;
+  await drawWorld(world);
+  await drawAll(rest);
+}
+
+await drawAll(worlds);
 
 /** The direction of the land's mean point, as latitude and longitude. */
 function landMiddle(land: (n: number) => boolean) {
-  let x = 0;
-  let y = 0;
-  let z = 0;
+  let east = 0;
+  let up = 0;
+  let south = 0;
   for (let n = 0; n < width * height; n += 1) {
     if (!land(n)) continue;
     const [a, b, c] = direction(n);
     const weight = Math.sqrt(1 - b * b);
-    x += a * weight;
-    y += b * weight;
-    z += c * weight;
+    east += a * weight;
+    up += b * weight;
+    south += c * weight;
   }
-  return { lat: Math.atan2(y, Math.hypot(x, z)), lon: Math.atan2(-z, x) };
+  return {
+    lat: Math.atan2(up, Math.hypot(east, south)),
+    lon: Math.atan2(-south, east),
+  };
 }

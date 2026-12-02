@@ -12,7 +12,7 @@ const DEGREE = Math.PI / 180;
 export const LAPSE = 0.0065;
 
 /** A bell of height 1 at `centre`, falling to 1/e at `width` from it. */
-export const bump = (x: number, centre: number, width: number): number =>
+const bump = (x: number, centre: number, width: number): number =>
   Math.exp(-(((x - centre) / width) ** 2));
 
 const sinAbs = (lat: number) => Math.abs(Math.sin(lat * DEGREE));
@@ -72,7 +72,7 @@ const follows = (lat: number) => 1 - (0.5 * Math.abs(lat)) / 90;
  * at `itcz`: the belts follow it, less toward the poles, and read 0 at the
  * convergence itself.
  */
-export const beltLatitude = (lat: number, itcz: number): number =>
+const beltLatitude = (lat: number, itcz: number): number =>
   lat - (itcz * follows(lat)) / follows(itcz);
 
 /**
@@ -139,6 +139,21 @@ export function beltRainRate(lat: number, itcz: number): number {
   const lifting = 0.025 + 0.02 * bump(y, 0, 10) + 0.015 * bump(a, 52, 12);
   return lifting * (1 - 0.8 * bump(a, 26, 9));
 }
+
+/**
+ * How much the subtropical highs' sinking air bears on `lat`, 0 to 1, with
+ * `eastness` as `currentAnomaly` reads it: whole round 25° a basin's east
+ * side and the land behind it, which holds the deserts there through the year,
+ * and weaker on a basin's west side, where the high's flank brings sea air.
+ */
+export const subsidence = (
+  lat: number,
+  summer: number,
+  eastness: number,
+): number =>
+  (1 - 0.3 * Math.max(0, summer)) *
+  bump(Math.abs(lat), 25, 6) *
+  (1 - 0.7 * clamp01(-eastness));
 
 /**
  * The most water air at `temperature` °C holds, as a share of what it holds at

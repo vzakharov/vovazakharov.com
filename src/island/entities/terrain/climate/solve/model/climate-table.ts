@@ -9,22 +9,26 @@
  * downwind of any sea, or behind high ground, is dry.
  */
 import { clamp01 } from '@/scene/shared/lib/ease';
+import type { Gridded } from '@/scene/shared/lib/plane';
 
 import { latLonToUnit, type Vec3 } from '@/island/shared/globe';
 
-import { basinEastness, convergenceByColumn } from './basins';
 import {
   beltRainRate,
+  columnLongitude,
   currentAnomaly,
   landSwing,
   LAPSE,
+  rowLatitude,
   saturation,
   seaSwing,
+  subsidence,
   windAt,
   zonalTemperature,
-} from './circulation';
-import { type ClimateGrid, columnLongitude, rowLatitude } from './climate-grid';
+} from '../../circulation';
+import { basinEastness, convergenceByColumn } from './basins';
 import { descentOf } from './descent';
+import { reliefOf } from './relief';
 
 /**
  * The channels each cell holds, in order: the air's temperature reduced to sea
@@ -40,7 +44,7 @@ export const CLIMATE_CHANNELS = [
 ] as const;
 
 /** A world's solved climate: `CLIMATE_CHANNELS.length` values per cell. */
-export type ClimateTable = ClimateGrid & { values: Float32Array };
+export type ClimateTable = Gridded & { values: Float32Array };
 
 /** Metres above the sea over a direction, negative offshore. */
 export type ClimateGround = (p: Vec3) => number;
@@ -69,6 +73,8 @@ const CONDENSED = 0.3;
 /** Sinking air cuts the rain by up to this share, reached at descent `1 / SINKING_GAIN`. */
 const SINKING_DRIES = 0.9;
 const SINKING_GAIN = 3;
+/** The subtropical highs cut the rain by up to this share. */
+const SUBSIDENCE_DRIES = 0.95;
 
 /** Each per-step rate's value per reference step. */
 const RATES = {
@@ -78,17 +84,20 @@ const RATES = {
   marine: 0.5,
   marineInland: 0.25,
   mixing: 0.15,
+  subsided: 0.2,
 } as const;
 /** The share of rain on land that the ground gives back to the air. */
-const RECYCLED = 0.4;
+const RECYCLED = 0.75;
 /** Rising this many metres over a step would rain out all the air holds. */
 const UPSLOPE_METRES = 2500;
 /** Falling this many metres over a step cuts the rain to 1/e. */
 const DOWNSLOPE_METRES = 700;
 
-type Geography = ClimateGrid & {
+type Geography = Gridded & {
   land: Uint8Array;
   height: Float32Array;
+  /** `height` as the air feels it: ranges, not single hills. */
+  relief: Float32Array;
   eastness: Float32Array;
 };
 
@@ -135,7 +144,7 @@ const carried = (field: Float32Array, { cells, weights }: Upwind, n: number) =>
   (weights[4 * n + 3] ?? 0) * (field[cells[4 * n + 3] ?? 0] ?? 0);
 
 /** The mean of a cell's four neighbours, rows held at the poles. */
-function neighbours(field: Float32Array, grid: ClimateGrid, n: number) {
+function neighbours(field: Float32Array, grid: Gridded, n: number) {
   const { rows, columns } = grid;
   const i = Math.floor(n / columns);
   const j = n - i * columns;
@@ -164,15 +173,18 @@ function targets(
   const moisture = new Float32Array(rows * columns);
   const marine = new Float32Array(rows * columns);
   const rate = new Float32Array(rows * columns);
+  const subsided = new Float32Array(rows * columns);
   for (let i = 0; i < rows; i += 1) {
     const lat = rowLatitude(geo, i);
     const summer = season * Math.sign(lat);
     const landAir = zonalTemperature(lat) + summer * landSwing(lat);
     for (let j = 0; j < columns; j += 1) {
       const n = i * columns + j;
+      subsided[n] = subsidence(lat, summer, eastness[n] ?? 0);
       rate[n] =
         beltRainRate(lat, itcz[j] ?? 0) *
-        (1 - SINKING_DRIES * clamp01(SINKING_GAIN * (descent[n] ?? 0)));
+        (1 - SINKING_DRIES * clamp01(SINKING_GAIN * (descent[n] ?? 0))) *
+        (1 - SUBSIDENCE_DRIES * (subsided[n] ?? 0));
       const cooled = landAir - (summer > 0 ? ICE_COOLING * (ice[n] ?? 0) : 0);
       if (land[n] === 1) {
         air[n] = cooled;
@@ -189,7 +201,7 @@ function targets(
       marine[n] = frozen ? 0 : clamp01(-anomaly / 4);
     }
   }
-  return { air, moisture, marine, rate };
+  return { air, moisture, marine, rate, subsided };
 }
 
 /** One season's sea-level air and rain, carried `steps` steps. */
@@ -213,9 +225,12 @@ function solveSeason(
     marineInland: per(RATES.marineInland),
     mixing: per(RATES.mixing),
   };
+  const drying = Float32Array.from(goal.subsided, (s) =>
+    per(RATES.subsided * s),
+  );
   const rise = new Float32Array(size);
   for (let n = 0; n < size; n += 1)
-    rise[n] = (geo.height[n] ?? 0) - carried(geo.height, upwind, n);
+    rise[n] = (geo.relief[n] ?? 0) - carried(geo.relief, upwind, n);
   let air = Float32Array.from(goal.air);
   let moisture = Float32Array.from(goal.moisture);
   let marine = Float32Array.from(goal.marine);
@@ -234,8 +249,10 @@ function solveSeason(
       let m = mixed(marine, n);
       const goalAir = goal.air[n] ?? 0;
       t += (goalAir - t) * (onLand ? step.landAir : step.seaAir);
-      if (onLand) m *= 1 - step.marineInland;
-      else {
+      if (onLand) {
+        m *= 1 - step.marineInland;
+        q *= 1 - (drying[n] ?? 0);
+      } else {
         q += ((goal.moisture[n] ?? 0) - q) * step.seaMoisture;
         m += ((goal.marine[n] ?? 0) - m) * step.marine;
       }
@@ -245,7 +262,7 @@ function solveSeason(
         Math.max(0, up) / UPSLOPE_METRES;
       const rate =
         Math.min(0.9, lifted) * Math.exp(Math.min(0, up) / DOWNSLOPE_METRES);
-      const surface = t - LAPSE * (geo.height[n] ?? 0);
+      const surface = t - LAPSE * (geo.relief[n] ?? 0);
       const excess = Math.max(0, q - 0.95 * saturation(surface));
       const falls = rate * (q - excess) + CONDENSED * excess;
       q -= onLand ? falls * (1 - RECYCLED) : falls;
@@ -285,7 +302,7 @@ export function buildClimate(
   cellDegrees = 1,
 ): ClimateTable {
   const rows = Math.round(180 / cellDegrees);
-  const grid: ClimateGrid = { rows, columns: 2 * rows };
+  const grid: Gridded = { rows, columns: 2 * rows };
   const { columns } = grid;
   const land = new Uint8Array(rows * columns);
   const height = new Float32Array(rows * columns);
@@ -302,6 +319,7 @@ export function buildClimate(
     ...grid,
     land,
     height,
+    relief: reliefOf(grid, height),
     eastness: basinEastness(grid, land),
   };
   const [itczJune, itczDecember] = convergenceByColumn(grid, land);

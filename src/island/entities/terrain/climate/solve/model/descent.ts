@@ -6,8 +6,9 @@
  * a belt raining evenly round the world heats no side more than another.
  */
 import { clamp01 } from '@/scene/shared/lib/ease';
+import type { Gridded } from '@/scene/shared/lib/plane';
 
-import { type ClimateGrid, rowLatitude } from './climate-grid';
+import { rowLatitude } from '../../circulation';
 
 /** Rain counts as heat only within this far of the equator, degrees. */
 const TROPICS = 30;
@@ -24,7 +25,7 @@ const REACH = [8, 15] as const;
  * Each cell's descent, 0 to 1, from one season's `rain` (mm a year per cell):
  * the mean heat over the box `POLEWARD` equatorward and `WEST` east of it.
  */
-export function descentOf(grid: ClimateGrid, rain: Float32Array): Float32Array {
+export function descentOf(grid: Gridded, rain: Float32Array): Float32Array {
   const { rows, columns } = grid;
   const width = columns + 1;
   // A summed-area table of the heat, one spare row and column of zeros.

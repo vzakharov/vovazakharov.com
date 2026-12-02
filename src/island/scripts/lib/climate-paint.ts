@@ -16,16 +16,26 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(
   (k) => (k + 0.5) / 16,
 );
 
-const PALETTE = Array.from({ length: LEVELS[0] * LEVELS[1] * LEVELS[2] }, (_, k) => {
-  const r = k % LEVELS[0];
-  const g = Math.floor(k / LEVELS[0]) % LEVELS[1];
-  const b = Math.floor(k / (LEVELS[0] * LEVELS[1]));
-  return [
-    Math.round((255 * r) / (LEVELS[0] - 1)),
-    Math.round((255 * g) / (LEVELS[1] - 1)),
-    Math.round((255 * b) / (LEVELS[2] - 1)),
-  ] as const;
-});
+const PALETTE = Array.from(
+  { length: LEVELS[0] * LEVELS[1] * LEVELS[2] },
+  (_, k) => {
+    const r = k % LEVELS[0];
+    const g = Math.floor(k / LEVELS[0]) % LEVELS[1];
+    const b = Math.floor(k / (LEVELS[0] * LEVELS[1]));
+    return [
+      Math.round((255 * r) / (LEVELS[0] - 1)),
+      Math.round((255 * g) / (LEVELS[1] - 1)),
+      Math.round((255 * b) / (LEVELS[2] - 1)),
+    ] as const;
+  },
+);
+
+/** `value` (0 to 1, held) as one of `levels` steps, rounded at `threshold`. */
+function quantized(value: number, levels: number, threshold: number): number {
+  const steps = levels - 1;
+  const v = Math.min(1, Math.max(0, value)) * steps;
+  return Math.min(steps, Math.floor(v + threshold));
+}
 
 /**
  * `image` quantized to a fixed 252-colour palette with ordered dithering, so
@@ -37,13 +47,10 @@ export function dithered({ width, height, rgb }: RgbImage): IndexedImage {
     for (let x = 0; x < width; x += 1) {
       const n = y * width + x;
       const threshold = BAYER[(y % 4) * 4 + (x % 4)] ?? 0.5;
-      const level = (channel: 0 | 1 | 2) => {
-        const steps = LEVELS[channel] - 1;
-        const v = Math.min(1, Math.max(0, rgb[3 * n + channel] ?? 0)) * steps;
-        return Math.min(steps, Math.floor(v + threshold));
-      };
-      pixels[n] =
-        level(0) + LEVELS[0] * (level(1) + LEVELS[1] * level(2));
+      const [r, g, b] = ([0, 1, 2] as const).map((channel) =>
+        quantized(rgb[3 * n + channel] ?? 0, LEVELS[channel], threshold),
+      );
+      pixels[n] = (r ?? 0) + LEVELS[0] * ((g ?? 0) + LEVELS[1] * (b ?? 0));
     }
   }
   return { width, height, pixels, palette: PALETTE };

@@ -1,20 +1,18 @@
+/**
+ * The climate's equal-angle grid over the sphere: `rows` bands of latitude
+ * from north to south and `columns` of longitude east from Greenwich, cell
+ * `(i, j)` at `i · columns + j`, its centre at latitude `90 − (i + ½)·180/rows`
+ * and east longitude `(j + ½)·360/columns`, in degrees. A texture's layout as
+ * it stands.
+ */
 import type { Gridded } from '@/scene/shared/lib/plane';
 
-/**
- * An equal-angle grid over the sphere: `rows` bands of latitude from north to
- * south and `columns` of longitude east from Greenwich, cell `(i, j)` at
- * `i · columns + j`, its centre at latitude `90 − (i + ½)·180/rows` and east
- * longitude `(j + ½)·360/columns`, in degrees. A texture's layout as it
- * stands.
- */
-export type ClimateGrid = Gridded;
-
 /** Row `i`'s latitude, degrees. */
-export const rowLatitude = ({ rows }: ClimateGrid, i: number): number =>
+export const rowLatitude = ({ rows }: Gridded, i: number): number =>
   90 - ((i + 0.5) * 180) / rows;
 
 /** Column `j`'s east longitude, degrees. */
-export const columnLongitude = ({ columns }: ClimateGrid, j: number): number =>
+export const columnLongitude = ({ columns }: Gridded, j: number): number =>
   ((j + 0.5) * 360) / columns;
 
 /**
@@ -23,7 +21,7 @@ export const columnLongitude = ({ columns }: ClimateGrid, j: number): number =>
  * and last, columns wrapping.
  */
 export function sampleCells(
-  { rows, columns }: ClimateGrid,
+  { rows, columns }: Gridded,
   values: Float32Array,
   stride: number,
   channel: number,
@@ -45,8 +43,8 @@ export function sampleCells(
 }
 
 /** The fractional row and column of latitude `lat` and east longitude `lon`, degrees. */
-export const cellOf = (
-  { rows, columns }: ClimateGrid,
+export const fractionalCell = (
+  { rows, columns }: Gridded,
   lat: number,
   lon: number,
 ): readonly [row: number, column: number] => [
