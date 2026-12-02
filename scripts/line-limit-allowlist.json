@@ -2,7 +2,7 @@
   ".claude/costs/lib/orientation.py": 420,
   ".claude/costs/report.py": 420,
   ".claude/costs/test_estimate.py": 526,
-  ".claude/costs/test_pricing.py": 656,
+  ".claude/costs/test_pricing.py": 585,
   ".claude/rules/content.md": 426,
   ".claude/skills/update-muthur/SKILL.md": 410,
   "CLAUDE.md": 434,

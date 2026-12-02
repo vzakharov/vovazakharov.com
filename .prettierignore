@@ -66,6 +66,9 @@ docs/pr
 # formatted there to that repo's style and Prettier pin, which differ from ours.
 .claude/artifacts
 
+# Conversations dumped verbatim by `/revive`, which formatting would alter.
+docs/remove-before-merging/**/revive
+
 # Lock files
 pnpm-lock.yaml
 package-lock.json
