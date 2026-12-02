@@ -96,6 +96,58 @@ What the lead takes from it:
   beside the new renderer, and the layer seam leaves room for a sun-depth pass
   from the start.
 
+## Steering, verbatim
+
+2026-12-02, after the first wave started:
+
+> про three.js итп -- ок; а, technology aside, какие планы именно по
+> "украшательству" на это заход? что станет лучше, чем в прошлый раз?
+>
+> от себя, без определённого порядка и НЕ в смысле "вот это делай": 1- деревья
+> пока реально уродливые и на деревья не похожи, для "фотореалистичной" игры
+> это, конечно, не дело (такие деревья как есть возможно как раз бы в "low-fi"
+> вариант, который по умолчанию); но не знаю насколько хочется именно это
+> украшать первым делом. 2- трипофобные облака -- добавить и правдоподобности, и
+> разнообразия (и, возможно, даже настоящих дождей?) 3- возможно, увидеть
+> климатические пояса, хотя наверное в масштабе мира №1 там их негде поместить
+> (зато можно в масштабе мира №0 -- земли) 4- что-то другое, что сам предложишь
+>
+> а ещё, какая-то сессия должна вести борду
+
+What the lead takes from it: the three.js question is settled as the plan has
+it. The remarks are remarks; the board keeper is an order. § "What gets
+prettier" below is the answer.
+
+## What gets prettier
+
+In the order it reaches the page; each line is one package on the new renderer
+unless it says otherwise.
+
+1. **Light.** An HDR frame through the cube's lens and bloom, and air from the
+   tables: glare off sand and water, a sunset that reddens, twilight, a blue
+   limb from orbit, far ridges fading into haze.
+2. **Sea.** The cube's FFT sea on the planet, which ends the 256 m repeat and
+   the moire the operator named, with depth colour over shallows, foam at the
+   shore and glitter seen from orbit.
+3. **Shore.** The cube's sand, its wet edge and its swash: the island's beach at
+   2 m is the cube's opening scene.
+4. **Shadows.** Relief from the height field, a near cascade for trees, and
+   cloud shadows drifting over land and sea.
+5. **Trees.** New ones for `real`: a rolled branching skeleton with leaf
+   clusters near the eye, impostors the GPU bakes at run time further out, and a
+   canopy with depth of its own from 300 m up. The low-poly trees stay in
+   `plain`, as the operator suggested.
+6. **Clouds.** The cube's quarter-size march, generalised: kinds by weather
+   (cumulus fields, stratus decks, cirrus, towers with anvils), erosion at
+   several scales so no regular pits show, fronts and spirals from orbit. Rain
+   as shafts under the towers seen from afar; rain at the eye is a stretch.
+7. **Climate.** Land coloured and wooded by belt — ice, tundra, taiga,
+   temperate, steppe, desert, savanna, rainforest — from latitude, height and
+   moisture, so that world #0 reads as Earth from orbit; world #1 gets what its
+   span of latitude gives. The model is pure and starts now, beside wave 1.
+8. **The lead's own**: one wind field that moves swell, clouds and crowns alike;
+   grass and rock detail within 30 m of the eye.
+
 ## What was found
 
 - `/island` is three.js throughout: `three/webgpu` with a WebGL2 fallback, some
