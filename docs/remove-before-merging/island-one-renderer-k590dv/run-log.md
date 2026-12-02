@@ -95,3 +95,13 @@ At the 23:30Z check-in:
   three.js before / `real` after, and, on the operator's comment, the beauty
   zones as a 2×2 with rows inside. Merged into the lead branch at da5ec560
   (version 6); version 7 is to merge.
+
+At the 23:55Z check-in:
+
+- **`claude/island-gpu-kit`** — merged at d74c0ec9 from 57658778, archived.
+- **`claude/island-real-renderer`** — c9b3f892: layers draw into any pass, and the tile-tenant seam is in. Published to preview slot 2 at the operator's ask. Next: merge the lead branch, present through the kit, and serve the world's ground through `TileLodge` (the trees session's ask, carried on its branch as one commit meanwhile).
+- **`claude/island-trees`** — started 23:46Z from the renderer's c9b3f892, `session_01WLCYzxMpXsEPqwfD9YEGGg`. On step 1, instanced trees through the seam.
+- **`claude/island-climate`** — 30263c9c, reported: hill rain smoothed to ranges, subtropics dried, Earth's map passes the lead's list. Merged into the lead branch at 0a42b1df. One more pass asked: East China and north India come out as desert, the Brazilian interior and the Great Plains too dry.
+- **`claude/island-rivers`** — c380cc68: a first drainage map of world 1 on 10 km cells. Straight diagonals across flats, stepped widths, speck lakes; the session has the list. The operator, in that session, of the cruder first frame: "lol that's something worth pinning on the board" — asked for it to be committed.
+- **`claude/island-board`** — version 9, merged at a55e450d. Sent: the rivers pair, the climate pairs, and a rewording of the first-tile card after the operator asked whether the `real` frame is the final look ("currently both 'before' versions look better") — it is the scaffold, and the card must say so.
+- **The plan** lost its run log to this file, to come back under the 400-line cap.
