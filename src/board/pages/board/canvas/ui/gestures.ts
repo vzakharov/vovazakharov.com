@@ -6,14 +6,14 @@
  * link's alone.
  */
 import { pick } from '@/kernel/shared/lib/collections';
+import type { WithId } from '@/kernel/shared/typings';
 
 import type { Centred, Distant, Point, Zoomed } from '@/scene/shared/lib/plane';
 
 import type { Item } from '@/board/entities/item';
 
 import { toWorld, zoomAt } from '../../camera/index.ts';
-import { itemIdAt, onLink } from '../lib/dom.ts';
-import { membersOf } from '../lib/members.ts';
+import { itemIdAt, membersOf, onLink } from '../lib/dom.ts';
 import type { Board, WithCamera } from '../model/board.ts';
 import { addSticky, pickLineEnd, startEditing } from './actions.ts';
 import { find, nodeOf, placed, rectOf, select } from './view.ts';
@@ -40,7 +40,8 @@ type Drag =
       node: HTMLElement;
     };
 
-type Carried = { id: string; node: HTMLElement; origin: Point };
+/** A carried item's node, and where it stood when the drag began. */
+type Carried = WithId & { node: HTMLElement; grabbedAt: Point };
 
 type Pinch = Distant & WithCamera & Centred;
 
@@ -62,9 +63,9 @@ function dragged(board: Board, drag: Drag, point: Point): void {
     if (Math.hypot(dx, dy) > 3) drag.moved = true;
     drag.node.style.left = `${drag.origin.x + dx / zoom}px`;
     drag.node.style.top = `${drag.origin.y + dy / zoom}px`;
-    for (const { node, origin } of drag.carried) {
-      node.style.left = `${origin.x + dx / zoom}px`;
-      node.style.top = `${origin.y + dy / zoom}px`;
+    for (const { node, grabbedAt } of drag.carried) {
+      node.style.left = `${grabbedAt.x + dx / zoom}px`;
+      node.style.top = `${grabbedAt.y + dy / zoom}px`;
     }
   } else {
     drag.node.style.width = `${Math.max(80, drag.w + dx / zoom)}px`;
@@ -86,7 +87,7 @@ function carriedBy(board: Board, item: Item): Carried[] {
     const node = nodeOf(board, id);
     return node === null
       ? []
-      : [{ id, node, origin: { x: node.offsetLeft, y: node.offsetTop } }];
+      : [{ id, node, grabbedAt: { x: node.offsetLeft, y: node.offsetTop } }];
   });
 }
 
