@@ -68,10 +68,10 @@ items:
     text: 'The same model from 300 km, sun at 9°. The frame shows the atmosphere as a hazy blue-violet disc on black, bright rim on the sun side. There is no ground in it, so it checks the air alone.'
   - id: img-renderer-first-tile-10km
     type: image
-    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
     box: [6063, 5736, 440]
-    src: images/renderer-first-tile-10km.webp
-    text: "The new renderer's scaffold, not its final look: the inlet from 10 km, drawn by raw WebGPU in the look `real`. The land is coloured by height only, with a sand-coloured fringe at the waterline; the sea is a flat dark-blue stand-in, and there is no sky, haze, forest or cloud yet. The two three.js frames on the left win this pair until the sea and air land on `real`."
+    src: images/renderer-real-first-tile-after.webp
+    text: 'After, `real` with the air on it: the same inlet from 10 km. The land is lit and hazed by the air tables under a clear sky and fades blue toward the top. The sea is still a flat dark-navy stand-in with no shallows, and trees, clouds and a living sea are not in this frame. Before is on the left: `plain`, then `fine`.'
   - id: img-renderer-first-tile-10km-three-plain
     type: image
     updated: [2026-12-02T23:30:00.000Z, agent:board]
