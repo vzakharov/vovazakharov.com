@@ -132,12 +132,20 @@ describe('a confluence', () => {
     ),
   ];
 
-  it('cuts every reach meeting there along one mitre', () => {
+  it('runs the largest arrival on into the leaving reach along one line', () => {
     const mitre = across(4);
     assert.deepEqual(across(1), mitre);
-    assert.deepEqual(across(3), mitre);
     // Square to the way halfway between the largest arrival and the leaving.
     assert.ok(Math.abs((mitre[1] ?? 0) + (mitre[2] ?? 0)) < 1e-6);
+  });
+
+  it('keeps the inner bank of the turn short of its centre', () => {
+    const inner = Math.min(
+      ...[0, 2].map((slot) =>
+        Math.abs(met.vertices[(12 + slot) * RIBBON_FLOATS + 9] ?? 0),
+      ),
+    );
+    assert.ok(inner < 100 * Math.SQRT1_2);
   });
 });
 

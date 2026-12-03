@@ -1,13 +1,4 @@
-import {
-  cross,
-  dot,
-  length,
-  R,
-  sub,
-  sum,
-  unit,
-  type Vec3,
-} from '@/island/shared/globe';
+import { cross, dot, length, R, sub, type Vec3 } from '@/island/shared/globe';
 import {
   channelDepth,
   type RiverNetwork,
@@ -31,6 +22,9 @@ const ACROSS = 3;
 /** A bank on the inside of a bend reaches at most this share of the bend's radius. */
 const INSIDE_BEND = 0.9;
 
+/** No station: a course's end. */
+const NONE = -1;
+
 /** The radius of the circle through `a`, `b` and `c`, in their units; infinite on a line. */
 function bendRadius(a: Vec3, b: Vec3, c: Vec3): number {
   const ab = length(sub(b, a));
@@ -44,12 +38,11 @@ function bendRadius(a: Vec3, b: Vec3, c: Vec3): number {
  * Every river of a network as a ribbon of water at its water's height, out to
  * its shores (`shoreOf`), where the carved banks climb out of it, so the land
  * draws the shoreline: three vertices a station, all at the station itself,
- * which the shader moves apart, and four triangles a segment. A bank on the
- * inside of a bend tighter than the river is wide is drawn short of the bend's
- * centre, so a ribbon never folds over itself; at a confluence every reach
- * meeting there — the ones arriving and the one leaving — ends along one
- * mitre, halfway between the largest arrival's way and the leaving one, so no
- * reach twists across its last segment. `RIBBON_FLOATS` a vertex, and 32-bit
+ * which the shader moves apart, and four triangles a segment. The course runs
+ * on through a confluence, the largest river arriving there into the one
+ * leaving it, so the two meet along one line across. A bank on the inside of a
+ * bend tighter than the river is wide is drawn short of the bend's centre, so
+ * a ribbon never folds over itself. `RIBBON_FLOATS` a vertex, and 32-bit
  * indices.
  */
 export function riverRibbons({ stations, segments }: RiverNetwork) {
@@ -63,57 +56,67 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
   const opens = (k: number) =>
     joined[k] === 1 && (k === 0 || joined[k - 1] !== 1);
   const closes = (k: number) => k > 0 && joined[k - 1] === 1 && joined[k] !== 1;
-  /** The way the river leaves each reach's first station, by its place. */
-  const leaving = new Map<string, Vec3>();
-  for (let k = 0; k < count; k += 1)
-    if (opens(k)) leaving.set(keyOf(k), unit(sub(place(k + 1), place(k))));
-  /** The way the largest river arrives at each such place, and its flow. */
-  const arriving = new Map<string, { way: Vec3; flow: number }>();
+  // The course runs on through a confluence: a reach's last station leads to
+  // the station after the leaving reach's first, which shares its place, and
+  // that first station is led to from the largest arrival's next-to-last.
+  const next = Int32Array.from({ length: count }, (_, k) =>
+    joined[k] === 1 ? k + 1 : NONE,
+  );
+  const previous = Int32Array.from({ length: count }, (_, k) =>
+    k > 0 && joined[k - 1] === 1 ? k - 1 : NONE,
+  );
+  const heads = new Map<string, number>();
+  for (let k = 0; k < count; k += 1) if (opens(k)) heads.set(keyOf(k), k);
+  const largest = new Map<string, number>();
   for (let k = 0; k < count; k += 1) {
-    const key = keyOf(k);
-    const flow = at(k, 4);
-    if (!closes(k) || !leaving.has(key)) continue;
-    if ((arriving.get(key)?.flow ?? -1) >= flow) continue;
-    arriving.set(key, { way: unit(sub(place(k), place(k - 1))), flow });
+    const head = heads.get(keyOf(k));
+    if (!closes(k) || head === undefined) continue;
+    next[k] = head + 1;
+    const known = largest.get(keyOf(k));
+    if (known === undefined || at(known, 4) < at(k, 4)) {
+      largest.set(keyOf(k), k);
+      previous[head] = k - 1;
+    }
   }
-  /**
-   * The way along a confluence, by its place: halfway between the largest
-   * river's arrival and the river's leaving, so the reaches meeting there are
-   * cut along one mitre.
-   */
-  const mitres = new Map<string, Vec3>();
-  for (const [key, out] of leaving)
-    mitres.set(key, sum(out, arriving.get(key)?.way ?? out));
+  /** The station `metres` or more along the course from `k`, by `step`; the last there is short of it. */
+  const along = (k: number, step: Int32Array, metres: number) => {
+    let reached = k;
+    let gone = 0;
+    while (gone < metres && (step[reached] ?? NONE) !== NONE) {
+      const further = step[reached] ?? NONE;
+      gone += R * length(sub(place(further), place(reached)));
+      reached = further;
+    }
+    return reached;
+  };
 
   const vertices = new Float32Array(count * ACROSS * RIBBON_FLOATS);
   const indices: number[] = [];
   let down = 0;
   for (let k = 0; k < count; k += 1) {
-    const before = k > 0 && joined[k - 1] === 1 ? k - 1 : k;
-    const after = joined[k] === 1 ? k + 1 : k;
-    if (before === after) continue;
+    const before = previous[k] ?? NONE;
+    const after = next[k] ?? NONE;
+    if (before === NONE && after === NONE) continue;
     const p = place(k);
-    if (before === k) down = 0;
-    else down += R * length(sub(p, place(before)));
-    const mitre =
-      before === k || after === k ? mitres.get(keyOf(k)) : undefined;
-    const along =
-      mitre ??
-      (after === k ? sub(p, place(before)) : sub(place(after), place(before)));
-    const sideways = cross(p, along);
+    if (opens(k)) down = 0;
+    else down += R * length(sub(p, place(k - 1)));
+    const way =
+      after === NONE
+        ? sub(p, place(before))
+        : sub(place(after), before === NONE ? p : place(before));
+    const sideways = cross(p, way);
     const across = sideways.map((x) => x / (length(sideways) || 1));
     const water = at(k, 3);
     const flow = at(k, 4);
     const shore = shoreOf(flow);
-    const radius =
-      before !== k && after !== k
-        ? R * bendRadius(place(before), p, place(after))
-        : Infinity;
-    // Which side the bend's centre lies on: toward the mean of its neighbours.
-    const inward = dot(
-      sideways,
-      sub(sub(place(before), p), sub(p, place(after))),
-    );
+    // The bend over a stretch of the course as long as the river is wide
+    // either side, so a bank on its inside never reaches past its centre
+    // however closely the stations lie.
+    const back = place(along(k, previous, shore));
+    const ahead = place(along(k, next, shore));
+    const radius = R * bendRadius(back, p, ahead);
+    // Which side the bend's centre lies on: toward the mean of the two ends.
+    const inward = dot(sideways, sub(sub(back, p), sub(p, ahead)));
     const high = p.map((x) => Math.fround(x * (R + water)));
     const low = p.map((x, axis) => x * (R + water) - (high[axis] ?? 0));
     for (const [slot, side] of [-1, 0, 1].entries()) {
