@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 205,
+    "inputTokens": 227,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 339239,
-    "cacheReadTokens": 20195530,
-    "outputTokens": 86738,
-    "thinkingTokens": 28200,
-    "responses": 107,
-    "costUsd": 12.938089999999997
+    "cacheWrite1hTokens": 353156,
+    "cacheReadTokens": 22737325,
+    "outputTokens": 93121,
+    "thinkingTokens": 29406,
+    "responses": 118,
+    "costUsd": 13.924616999999994
   },
   "estimate": {
     "at": "2026-12-03T08:27:00.332Z",
@@ -58,18 +58,18 @@
   "url": "https://claude.ai/code/session_01WLCYzx9AHgVwSKJhKGdUch",
   "operator": null,
   "firstResponseAt": "2026-12-03T08:00:01.963Z",
-  "lastResponseAt": "2026-12-03T08:43:24.040Z",
+  "lastResponseAt": "2026-12-03T08:45:12.136Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 205,
+    "inputTokens": 227,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 339239,
-    "cacheReadTokens": 20195530,
-    "outputTokens": 86738,
-    "thinkingTokens": 28200,
-    "responses": 107,
-    "costUsd": 12.938089999999997
+    "cacheWrite1hTokens": 353156,
+    "cacheReadTokens": 22737325,
+    "outputTokens": 93121,
+    "thinkingTokens": 29406,
+    "responses": 118,
+    "costUsd": 13.924616999999994
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +83,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 205,
+      "inputTokens": 227,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 339239,
-      "cacheReadTokens": 20195530,
-      "outputTokens": 86738,
-      "thinkingTokens": 28200,
-      "responses": 107,
-      "costUsd": 12.938089999999997
+      "cacheWrite1hTokens": 353156,
+      "cacheReadTokens": 22737325,
+      "outputTokens": 93121,
+      "thinkingTokens": 29406,
+      "responses": 118,
+      "costUsd": 13.924616999999994
     }
   },
   "warnings": [],
@@ -134,10 +134,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 3440,
+    ".md": 3567,
     ".json": 8,
-    ".ts": 10322,
-    ".wgsl": 2208,
+    ".ts": 11321,
+    ".wgsl": 2627,
     ".tsx": 6,
     ".yaml": -149,
     ".scss": 7
