@@ -16,6 +16,7 @@ Session `session_01WLCZ111UWP7u4hHozNxAKA`, branch `claude/island-rivers`, final
 ## Left
 
 - **Water height against fine ground**: the ribbon sits at the network's water level, the fine ground under it is not cut to match (`network.ts` `water()`, `carve.ts` `carved()`).
+- **A wide river near its mouth shows both at once**, in the operator's frame at 12:41Z on 2026-12-03, `frames/rivers/mouth-operator.webp`, world 1, `https://preview2.vovazakharov.com/island#1@11.02598,-0.63811,133.4,96.8,-0.4,0.000`: a flat navy slab hundreds of metres wide, standing over the valley floor with crowns poking through it, cutting the banks in straight lines and ending above the beach. The operator's words: "loving it generally, all but rivers". This is the first thing to fix in the package.
 - **A flat colour**: no shore blend, no light on the water, and trees are not cleared from the channel (`rivers.wgsl` `riverFragment`).
 - **Lakes are not drawn.**
 - **Rivers ending inland, and kinks at junctions** (`course.ts`).
