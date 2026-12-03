@@ -1,0 +1,80 @@
+// Generated from tree-surface.wgsl by `pnpm shaders:codegen`. Edit the
+// source, not here — the vet run regenerates this file and fails when it had to.
+
+import { HASH, wgsl } from '@/gpu/shared/shader';
+
+import { TREE_CONSTANTS } from './tree-constants';
+
+export const TREE_SURFACE = wgsl(
+  'island/pages/island/ui/real/trees/tree-surface',
+  /* wgsl */ `
+struct TreeSurface {
+  albedo: vec3f,
+  /// The share of the point that is leaf or bark: 1 on bark, and over a card
+  /// 1 on a leaf falling to 0 between leaves.
+  cover: f32,
+}
+
+/// What multiplies a kind's leaf colour for one tree: cool to warm green by
+/// \`tint\`, darker to lighter by \`shade\`, both 0…1.
+fn treeTint(tint: f32, shade: f32) -> vec3f {
+  return
+    (0.78 + 0.44 * shade) * vec3f(
+      0.82 + 0.4 * tint,
+      0.95 + 0.1 * tint,
+      1.12 - 0.36 * tint,
+    );
+}
+
+/// The surface of \`material\` at \`uv\` of its card or tube; \`own\` is the
+/// card's own number and \`tint\` the tree's (\`treeTint\`).
+fn treeSurface(material: f32, uv: vec2f, own: f32, tint: vec3f) -> TreeSurface {
+  var surface: TreeSurface;
+  if (material == TREE_BARK) {
+    let furrow = valueNoise(vec2f(uv.x * 9.0, uv.y * 70.0), 0x62u);
+    surface.albedo = TREE_BARK_COLOUR * (0.7 + 0.6 * furrow);
+    surface.cover = 1.0;
+    return surface;
+  }
+  if (material == TREE_LEAVES) {
+    // Leaves scattered over the card, one to a cell, none at its rim.
+    let leaf = worley(uv * 3.4 + own * vec2f(37.0, 91.0), 0x51u);
+    surface.albedo = TREE_BROADLEAF_COLOUR * tint * (0.72 + 0.56 * leaf.y);
+    surface.cover =
+      (1.0 - smoothstep(0.3, 0.46, leaf.x)) * (1.0 - smoothstep(
+        0.4,
+        0.5,
+        length(uv - 0.5),
+      ));
+    return surface;
+  }
+  if (material == TREE_FROND) {
+    // Leaflets raked back from the midrib, which runs along v = 0.
+    let leaflet = abs(fract(uv.x * 30.0 - uv.y * 2.2) - 0.5);
+    surface.albedo =
+      TREE_BROADLEAF_COLOUR * tint * vec3f(1.3, 1.12, 0.8) * (0.8 + 0.4 * uv.y);
+    surface.cover =
+      max(
+        (1.0 - smoothstep(0.28, 0.4, leaflet)) * (1.0 - smoothstep(
+          0.86,
+          1.0,
+          uv.y,
+        )),
+        1.0 - smoothstep(0.03, 0.06, uv.y),
+      );
+    return surface;
+  }
+  // A spray of needles: dense along the bough at v = 0.5, ragged to its edges
+  // and its tip.
+  let edge = 1.0 - abs(2.0 * uv.y - 1.0);
+  let dense = smoothstep(0.0, 0.7, edge) * smoothstep(0.0, 0.12, 1.0 - uv.x);
+  let tuft =
+    valueNoise(uv * vec2f(26.0, 15.0) + own * vec2f(57.0, 13.0), 0x77u);
+  surface.albedo = TREE_CONIFER_COLOUR * tint * (0.75 + 0.5 * tuft);
+  surface.cover = smoothstep(0.0, 0.25, tuft + 1.15 * dense - 0.9);
+  return surface;
+}
+`,
+  HASH,
+  TREE_CONSTANTS,
+);
