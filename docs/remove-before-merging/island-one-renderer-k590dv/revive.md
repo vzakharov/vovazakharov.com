@@ -1,5 +1,6 @@
 Covers: 72198aa6-8765-57c0-a63e-52fd2197626c through 2026-12-03T00:28:00.969Z
 Covers: a31dafe7-02d8-4c4b-9c7f-c50caa86b796 through 2026-12-02T23:57:31.738Z
+Covers: 9b376862-8697-48c7-904c-c30cdb66b6a2 through 2026-12-03T12:45:36.710Z
 
 The lead session of a `/carte-blanche` run. The plan file, `docs/plans/island-one-renderer.paused.md` (`….in-progress.md` while a lead held it, the name every child's notes use), is the lead's own memory and holds the task verbatim, the operator's answers verbatim, the decisions with what each beat, the roster with session ids, and the rules every team member works under; `run-log.md` beside this file holds where each session stood at every check-in. Read both first; this file carries only what they do not.
 
@@ -13,6 +14,7 @@ The transcript file of `72198aa6` holds the whole chain: the first lead (19:19Z�
 - A session the operator paused by hand does not resume on the lead's word; a resume, a push or a commit there is asked of the operator as a fenced line to type into that session.
 - To stop a child: `interrupt_session` first, then the message. A `send_message` alone waits in a queue the child reads only between turns.
 - A session is archived when its final report is merged ("why isn't air tables archived yet?").
+- **Models, from 2026-12-03 12:50Z**: the lead runs on Opus ("I don't think that's work for Fable from here on"), and so does every child — "child subsessions should also go to Opus (the board keeper can go to Sonnet high)". So `create_session` takes `model: "opus"`, and the board keeper `model: "sonnet"`, `effort: "high"`.
 
 ## The conversation
 
@@ -30,6 +32,8 @@ Verbatim in `revive/`: `2026-12-02T19-22-72198aa6-{1,2}.md` and `2026-12-02T22-5
 10. **2026-12-03 08:00Z, to the session writing this file** — "так, ну мы не успели уложиться до недельного сброса, так что теперь только "начало недели" и размахнуться уже не можем. Давай доводить что есть до какого-то минимально презентабельного состояния и оставлять остальное на следующий "конец недели", на этом или другом акке (только так чтобы потом можно было подобрать одним промптом, без описания всей подноготоной)". The lead read it as "stop where we stand" and sent every session a wind-down order at 08:03Z (the later messages call it "my 08:05Z order").
 11. **08:05Z** — "also, I'm not necessarily saying "wrap up where we are," I'm saying bring this to a "minimum presentable product" that shows some meaningful advance compared to before this entire run". The orders to the renderer, the sea and rivers were replaced; § "Decisions" has the cut.
 12. **08:06Z** — "will we be able to see rivers rendered in some form, or are we too far away from that?" Not far in a painted form, far as carved valleys with water; the rivers session was asked for its own size of the first before building.
+13. **08:25Z–11:50Z** — the re-scope to new things to see, the sea brought back, clouds asked about, the run paused on PR #299: §§ "Decisions" and "State" below. Verbatim in `revive/2026-12-03T08-00-9b376862-{1,2}.md`.
+14. **12:41Z–12:45Z** — three frames of rivers on slot 2 ("loving it generally, all but rivers"); the lead's reading, from code and not from a shot: a flat one-colour strip at a level the fine ground was never cut to, ending above the beach at the mouth, a tributary overshooting into the main river at a confluence. Then the order in § "Next step". Verbatim in `revive/2026-12-03T08-00-9b376862-{2,3}.md`.
 
 ## Intent
 
@@ -97,4 +101,4 @@ Checked at 2026-12-03T08:08Z. A fallback check-in is armed for 09:38Z (`trig_01H
 
 **The operator reopened the run at 12:50Z on 2026-12-03**, after three frames of rivers on the preview (a mouth, the same river upstream, a confluence; all in `report-rivers.md` § "Left" with their links): "loving it generally, all but rivers", then "let's clear then revive this session with an Opus (I don't think that's work for Fable from here on), and try to fix this and give it a presentable look. Maybe also add clouds to real." So the next lead runs on Opus and its order is: rivers first, to a presentable look (the water seated in the fine ground instead of a slab over it, the confluence wedge and the mouth meeting the sea fixed, water that reads as water, the channel clear of trees), then clouds in `real` if the budget allows ("maybe"). The budget is still rationed: narrow sessions, no fan-out. The lead's earlier guesses, unmeasured: about four hours for each.
 
-A lead resuming it renames the plan back to `island-one-renderer.in-progress.md` (every child session is archived and merged, so there is nothing to collect) and takes the plan's "Left, first" list from the top: clouds, unless the operator names something else.
+A lead resuming it renames the plan back to `island-one-renderer.in-progress.md` (every child session is archived and merged, so there is nothing to collect) and works the order above — rivers, then clouds — before the plan's "Left, first" list. Every child goes on Opus (§ "Standing constraints").

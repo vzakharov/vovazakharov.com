@@ -1,0 +1,91 @@
+{
+  "total": {
+    "inputTokens": 23,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 68256,
+    "cacheReadTokens": 1377947,
+    "outputTokens": 6185,
+    "thinkingTokens": 2270,
+    "responses": 12,
+    "costUsd": 0.9454294
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "Edit",
+    "endedOn": "docs/remove-before-merging/island-one-renderer-k590dv/revive.md",
+    "endedAt": "2026-12-03T12:48:06.546Z",
+    "contextTokens": 130116,
+    "spend": {
+      "inputTokens": 15,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 62690,
+      "cacheReadTokens": 853704,
+      "outputTokens": 2714,
+      "thinkingTokens": 1141,
+      "responses": 8,
+      "costUsd": 0.7266008
+    }
+  },
+  "sessionId": "3eee42f4-28a5-4f8c-a607-c8a2ea76e351",
+  "branch": "claude/island-one-renderer-k590dv",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzx9AHgVwSKJhKGdUch",
+  "operator": null,
+  "firstResponseAt": "2026-12-03T12:47:22.163Z",
+  "lastResponseAt": "2026-12-03T12:48:26.623Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 23,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 68256,
+    "cacheReadTokens": 1377947,
+    "outputTokens": 6185,
+    "thinkingTokens": 2270,
+    "responses": 12,
+    "costUsd": 0.9454294
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 23,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 68256,
+      "cacheReadTokens": 1377947,
+      "outputTokens": 6185,
+      "thinkingTokens": 2270,
+      "responses": 12,
+      "costUsd": 0.9454294
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 25,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 4500,
+    ".json": 8,
+    ".ts": 14143,
+    ".wgsl": 3266,
+    ".tsx": 6,
+    ".yaml": 162,
+    ".scss": 7
+  }
+}
