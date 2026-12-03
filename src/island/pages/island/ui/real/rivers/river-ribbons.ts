@@ -58,18 +58,19 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
   for (const segment of segments) joined[segment] = 1;
   const at = (k: number, axis: number) => stations[k * STATION + axis] ?? 0;
   const place = (k: number): Vec3 => [at(k, 0), at(k, 1), at(k, 2)];
+  /** Stations at one place — the reaches meeting at a confluence — share it. */
+  const keyOf = (k: number) => place(k).join(',');
   const opens = (k: number) =>
     joined[k] === 1 && (k === 0 || joined[k - 1] !== 1);
   const closes = (k: number) => k > 0 && joined[k - 1] === 1 && joined[k] !== 1;
   /** The way the river leaves each reach's first station, by its place. */
   const leaving = new Map<string, Vec3>();
   for (let k = 0; k < count; k += 1)
-    if (opens(k))
-      leaving.set(place(k).join(','), unit(sub(place(k + 1), place(k))));
+    if (opens(k)) leaving.set(keyOf(k), unit(sub(place(k + 1), place(k))));
   /** The way the largest river arrives at each such place, and its flow. */
   const arriving = new Map<string, { way: Vec3; flow: number }>();
   for (let k = 0; k < count; k += 1) {
-    const key = place(k).join(',');
+    const key = keyOf(k);
     const flow = at(k, 4);
     if (!closes(k) || !leaving.has(key)) continue;
     if ((arriving.get(key)?.flow ?? -1) >= flow) continue;
@@ -95,7 +96,7 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
     if (before === k) down = 0;
     else down += R * length(sub(p, place(before)));
     const mitre =
-      before === k || after === k ? mitres.get(p.join(',')) : undefined;
+      before === k || after === k ? mitres.get(keyOf(k)) : undefined;
     const along =
       mitre ??
       (after === k ? sub(p, place(before)) : sub(place(after), place(before)));
