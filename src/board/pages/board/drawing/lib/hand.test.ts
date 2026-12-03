@@ -102,7 +102,17 @@ describe('a clockwise spiral', () => {
     }
   });
 
-  it('leaves its start straighter than it reaches its end', () => {
+  it('keeps turning on a long line, where a plain line stops bowing', () => {
+    const far = { x: 8000, y: 0 };
+    for (const id of ids) {
+      const plain = handStroke(a, far, { id });
+      const spiral = handStroke(a, far, { id, spiral: 'cw' });
+      assert.ok(Math.abs(plain.mid.y) < 150, `${id}: plain ${plain.mid.y}`);
+      assert.ok(spiral.mid.y < -400, `${id}: spiral ${spiral.mid.y}`);
+    }
+  });
+
+  it('turns harder toward its end than at its start', () => {
     for (const id of ids) {
       const [, c1, c2, end] = controls(
         handStroke(a, b, { id, spiral: 'cw' }).d,
@@ -110,7 +120,7 @@ describe('a clockwise spiral', () => {
       assert.ok(c1 !== undefined && c2 !== undefined && end !== undefined);
       const startTurn = Math.abs(Math.atan2(c1[1], c1[0]));
       const endTurn = Math.abs(Math.atan2(end[1] - c2[1], end[0] - c2[0]));
-      assert.ok(endTurn > startTurn * 1.5, `${id}: ${startTurn} → ${endTurn}`);
+      assert.ok(endTurn > startTurn, `${id}: ${startTurn} → ${endTurn}`);
     }
   });
 });

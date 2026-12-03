@@ -17,6 +17,7 @@ items:
     ends: [map, z-star]
     text: done → in hand → next → the north star
     weight: 2.5
+    spiral: cw
   - id: map
     type: image
     updated: [2026-11-06T22:30:00.000Z, agent:lead]
