@@ -11,7 +11,22 @@ import os from 'node:os';
 import path from 'node:path';
 import { z } from 'zod';
 
-import { findChromium } from '@/kernel/scripts/lib/chromium';
+import {
+  noneSurvived,
+  passedOver,
+  rememberedVerdict,
+  rememberVerdict,
+  serveBlank,
+  SURVIVED,
+  type Tried,
+  verdictKey,
+  WEBGPU_PROBE,
+} from './webgpu-verdict';
+
+import {
+  chromiumCandidates,
+  findChromium,
+} from '@/kernel/scripts/lib/chromium';
 
 /** A reply to a command when it carries an `id`, an event when a `method`. */
 const Message = z.object({
@@ -176,12 +191,109 @@ export const WEBGPU_FLAGS: readonly string[] = [
 
 /**
  * Starts Chromium with WebGL on the software rasterizer, which is what a
- * container without a GPU can draw a canvas game with, plus any `flags`.
+ * container without a GPU can draw a canvas game with, plus any `flags`. With
+ * `WEBGPU_FLAGS` among them the browser is the first of `chromiumCandidates()`
+ * whose WebGPU device survives presenting to a canvas, a passed-over
+ * `PUPPETEER_EXECUTABLE_PATH` named on stderr and the verdict cached under
+ * `tmp/`.
  */
 export async function launch(flags: readonly string[] = []): Promise<Browser> {
+  return WEBGPU_FLAGS.every((flag) => flags.includes(flag))
+    ? launchWebGpu(flags)
+    : start(findChromium(), flags);
+}
+
+async function launchWebGpu(flags: readonly string[]): Promise<Browser> {
+  const given = process.env['PUPPETEER_EXECUTABLE_PATH'];
+  const candidates = chromiumCandidates();
+  const key = verdictKey(candidates, flags);
+  const remembered = rememberedVerdict(key);
+  if (remembered !== undefined) {
+    if (remembered.notice !== undefined) {
+      process.stderr.write(`${remembered.notice}\n`);
+    }
+    return start(remembered.winner, flags);
+  }
+
+  const page = await serveBlank();
+  const tried: Tried[] = [];
+  try {
+    const found = await firstSurviving(candidates, flags, page.origin, tried);
+    if (found === undefined) throw new Error(noneSurvived(tried, given));
+    const notice = passedOver(given, tried, found);
+    if (notice !== undefined) process.stderr.write(`${notice}\n`);
+    rememberVerdict(key, { winner: found.binary, notice });
+    return found.browser;
+  } finally {
+    page.close();
+  }
+}
+
+/**
+ * Launches each candidate in turn and keeps the first that passes the probe,
+ * closing every other and adding it to `tried` with what it failed with.
+ */
+async function firstSurviving(
+  candidates: readonly string[],
+  flags: readonly string[],
+  origin: string,
+  tried: Tried[],
+): Promise<{ binary: string; version: string; browser: Browser } | undefined> {
+  const [binary, ...rest] = candidates;
+  if (binary === undefined) return undefined;
+  let browser: Browser | undefined;
+  let version: string | undefined;
+  try {
+    browser = await start(binary, flags);
+    const { product } = z
+      .object({ product: z.string() })
+      .parse(await browser.send('Browser.getVersion'));
+    version = product;
+    const failure = await probe(browser, origin);
+    if (failure === undefined) return { binary, version: product, browser };
+    tried.push({ binary, version, failure });
+  } catch (error) {
+    tried.push({
+      binary,
+      version,
+      failure: error instanceof Error ? error.message : String(error),
+    });
+  }
+  await browser?.close();
+  return firstSurviving(rest, flags, origin, tried);
+}
+
+/** Why `browser` fails `WEBGPU_PROBE`, or `undefined` when it passes. */
+async function probe(
+  browser: Browser,
+  origin: string,
+): Promise<string | undefined> {
+  const errors: string[] = [];
+  const tab = await openTab(browser, (message) => {
+    errors.push(message);
+  });
+  const loaded = new Promise((resolve) => {
+    tab.on('Page.loadEventFired', resolve);
+  });
+  await tab.send('Page.navigate', { url: origin });
+  await loaded;
+  const said = await tab.evaluate(WEBGPU_PROBE, z.string(), {
+    awaitPromise: true,
+  });
+  await browser.send('Target.disposeBrowserContext', {
+    browserContextId: tab.contextId,
+  });
+  if (said === SURVIVED && errors.length === 0) return undefined;
+  return [said, ...errors].filter((line) => line !== SURVIVED).join('; ');
+}
+
+async function start(
+  binary: string,
+  flags: readonly string[],
+): Promise<Browser> {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cdp-'));
   const chrome = spawn(
-    findChromium(),
+    binary,
     [
       '--headless=new',
       '--no-sandbox',

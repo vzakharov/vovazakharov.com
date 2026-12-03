@@ -1,2 +1,2 @@
-export { OUTDOOR_SHADERS, outdoorSource } from './layer';
-export { createOutdoors, type Outdoors } from './layer';
+export { OUTDOOR_SHADERS, outdoorSource } from './lib/outdoor-shaders';
+export { createOutdoors, type Outdoors } from './ui/outdoors';

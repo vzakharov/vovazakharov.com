@@ -1,8 +1,31 @@
 export {
+  type Biome,
+  BIOMES,
+  buildClimate,
+  type Climate,
+  climateAt,
+} from './climate';
+export {
   sampleSphereField,
   type SignedDistances,
   type SphereField,
 } from './coast-field';
+export {
+  buildDrainage,
+  cellAt,
+  cellCentre,
+  cellCount,
+  course,
+  deltaArms,
+  lakes,
+  NOWHERE,
+  type Reach,
+  reaches,
+  riverWidth,
+  runoff,
+  SECONDS_A_YEAR,
+  worldBends,
+} from './drainage';
 export {
   type CoastDistance,
   detailedCoast,

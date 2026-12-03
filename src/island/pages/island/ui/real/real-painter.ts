@@ -25,11 +25,6 @@ const MAX_PIXEL_RATIO = 2;
  */
 const TILES_A_FRAME = 8;
 
-export type RealPainter = Painter & {
-  /** What the last frame cost the GPU's queue; none before the first. */
-  readonly counts: () => Readonly<FrameCounts> | undefined;
-};
-
 /**
  * The island drawn in WebGPU itself on `canvas`, with no three.js under it:
  * a stage of layers, the land's tiles among them.
@@ -37,7 +32,7 @@ export type RealPainter = Painter & {
 export function realPainter(
   canvas: HTMLCanvasElement,
   { play, world, onError }: PainterParams,
-): RealPainter {
+): Painter {
   let shift = latticeShift(world);
   const land = landTiles(() => shift);
   let ground: TreeGround | null = null;

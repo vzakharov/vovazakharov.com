@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from 'react';
 
+import { type PassTimes, type Timed, timesLine } from '@/gpu/shared/frame';
+
 import classes from './cube.module.scss';
-import { type PassTimes, type Timed, timesLine } from './pass-timer';
+import { FRAME_STAGES, type FrameStage } from './frame-stages';
 
 /** The key that shows and hides the meter, by physical position. */
 const TOGGLE = 'KeyF';
@@ -12,12 +14,16 @@ const TOGGLE = 'KeyF';
 const WINDOW = 500;
 
 /** Frames a second, the mean milliseconds between them, and the GPU's stages. */
-type Reading = { fps: number; interval: number; gpu: PassTimes | null };
+type Reading = {
+  fps: number;
+  interval: number;
+  gpu: PassTimes<FrameStage> | null;
+};
 
 /** One reading as the meter shows it, a line for the GPU's stages under it. */
 const readingLines = ({ fps, interval, gpu }: Reading): string => {
   const frame = `${fps.toFixed(0)} fps · ${interval.toFixed(1)} ms`;
-  return gpu === null ? frame : `${frame}\n${timesLine(gpu)}`;
+  return gpu === null ? frame : `${frame}\n${timesLine(FRAME_STAGES, gpu)}`;
 };
 
 /**
@@ -27,7 +33,7 @@ const readingLines = ({ fps, interval, gpu }: Reading): string => {
  * counts animation frames, which the cube draws one of each, and runs, the
  * GPU's timer with it, only while shown.
  */
-export function FrameRate({ passTimes, timing }: Timed) {
+export function FrameRate({ passTimes, timing }: Timed<FrameStage>) {
   const [shown, setShown] = useState(false);
   const [reading, setReading] = useState<Reading | null>(null);
 

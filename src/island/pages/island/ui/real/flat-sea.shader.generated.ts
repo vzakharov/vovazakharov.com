@@ -8,6 +8,13 @@ import { COVER, FRAME_BLOCK, LAMPS } from '@/island/shared/frame';
 export const FLAT_SEA = wgsl(
   'island/pages/island/ui/real/flat-sea',
   /* wgsl */ `
+/// The widest a land tile's cell draws, pixels. The land is flat triangles
+/// under a round planet, each sagging below the sphere by its width squared
+/// over eight radii — two kilometres for a whole face's cell — and the sea
+/// keeps its depth that far behind itself, so the land wins where it sags:
+/// centimetres at a walker's horizon, under two pixels of ray from orbit.
+const WIDEST_CELL = 48.0;
+
 struct FlatSea {
   /// The sea's colour, linear, and in w what the sun lays on the level sea.
   colour: vec4f,
@@ -56,7 +63,10 @@ fn flatSeaFragment(in: FlatSeaVarying) -> FlatSeaLit {
   var out: FlatSeaLit;
   out.colour =
     vec4f(matteUnderLamps(flatSea.colour.rgb, normal, flatSea.colour.w), 1.0);
-  out.depth = FRAME_NEAR * ahead / reach;
+  let cell =
+    WIDEST_CELL * reach * 2.0 * length(frame.upward.xyz) * frame.viewport.w;
+  let sag = cell * cell / (8.0 * PLANET_RADIUS);
+  out.depth = FRAME_NEAR * ahead / (reach + sag);
   return out;
 }
 `,

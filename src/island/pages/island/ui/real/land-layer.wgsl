@@ -65,8 +65,16 @@ fn groundColour(level: f32) -> vec3f {
   return colour;
 }
 
+/// The share of a pixel `level` metres above the sea leaves above the
+/// waterline. Ground under the sea lies level with it, where the sea's layer
+/// is what draws, so the land covers none of it.
+fn ashore(level: f32) -> f32 {
+  return clamp(0.5 + level / max(fwidth(level), 1e-6), 0.0, 1.0);
+}
+
 @fragment
 fn landFragment(in: LandVarying) -> @location(0) vec4f {
+  let shore = ashore(in.level);
   let footprint = max(length(dpdx(in.about)), length(dpdy(in.about)));
   tellLand(in.about, footprint, LAND_OCTAVES_PLAIN);
   let normal = normalize(in.normal);
@@ -99,5 +107,5 @@ fn landFragment(in: LandVarying) -> @location(0) vec4f {
         bands.rippled * smoothstep(0.3, 4.0, footprint) * 0.75,
       ),
     );
-  return vec4f(matteUnderLamps(bands.colour, lit, LAND_IRRADIANCE), 1.0);
+  return vec4f(matteUnderLamps(bands.colour, lit, LAND_IRRADIANCE), shore);
 }

@@ -27,6 +27,7 @@ export function installPlayHook(scene: IslandScene): () => void {
     },
     frameMs: () => [...times],
     backend: () => scene.backend(),
+    gpuCounts: () => scene.counts() ?? null,
     buildMs: () => scene.buildMs(),
   };
   Object.assign(globalThis, { [PLAY_HOOK]: hook });

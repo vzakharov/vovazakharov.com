@@ -1,9 +1,10 @@
 import type { Named } from '@/kernel/shared/typings';
 
+import { assemble, vec3f, type Wgsl, wgsl } from '@/gpu/shared/shader';
+
 import type { Sound } from '@/cube/shared/lib/acoustics';
 import type { Rgb } from '@/cube/shared/lib/colour';
 import type { Furnishing } from '@/cube/shared/lib/thing';
-import { assemble, vec3f, type Wgsl, wgsl } from '@/cube/shared/shader';
 
 import { CORE } from '../lib/core';
 import { STUFF } from '../lib/stuff.shader.generated';

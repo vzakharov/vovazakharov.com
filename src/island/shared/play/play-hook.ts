@@ -1,5 +1,7 @@
 import type { Readying } from '@/kernel/shared/typings';
 
+import type { FrameCounts } from '../frame';
+
 /**
  * The looks three.js draws: plain, the default, for a machine short of the
  * others' frame budget; swift, the fine look drawn cheaper; fine, everything
@@ -51,6 +53,8 @@ export type IslandPlayHook = Readying & {
   frameMs: () => number[];
   /** The renderer's backend, `'webgpu'` or `'webgl2'`, once `ready` resolves. */
   backend: () => string;
+  /** What the last frame cost the GPU's queue; null in a look that does not count it. */
+  gpuCounts: () => Readonly<FrameCounts> | null;
   /** Ms the tile worker took to build the world's field, once `ready` resolves. */
   buildMs: () => number;
 };

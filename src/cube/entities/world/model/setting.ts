@@ -1,5 +1,6 @@
+import type { Vec3 } from '@/gpu/shared/view';
+
 import type { Sides, Walled } from '@/cube/shared/lib/sides';
-import type { Vec3 } from '@/cube/shared/lib/vec';
 
 import { type Doored, doorSides } from './doorway';
 import type { Placed } from './frame';

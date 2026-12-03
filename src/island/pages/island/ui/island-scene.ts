@@ -386,6 +386,7 @@ export function mountIslandScene(
       if (shown !== 'real') mounted.three?.setLook(shown);
     },
     backend: () => mounted.painter.backend(),
+    counts: () => mounted.painter.counts?.(),
     buildMs: () => {
       if (built?.of !== generation) throw new Error('field not built');
       return built.ms;
