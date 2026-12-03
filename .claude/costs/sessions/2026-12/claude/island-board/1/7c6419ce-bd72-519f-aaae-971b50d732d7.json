@@ -10,20 +10,20 @@
     "costUsd": 5.883887599999999
   },
   "estimate": {
-    "at": "2026-12-02T22:55:39.335Z",
-    "subjectLine": "content: island board rebuilt, condensed, new frames",
+    "at": "2026-12-03T08:01:07.542Z",
+    "subjectLine": "content: island board kept through sixteen versions",
     "parts": [
+      {
+        "hours": 3.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "sixteen publishes, zone layout and DB-vs-file position fixes, local rendering checks are routine tooling work"
+      },
       {
         "hours": 2.0,
         "grade": "middle",
-        "role": "developer",
-        "comment": "board build, zone condensing and republish are routine tooling work"
-      },
-      {
-        "hours": 1.0,
-        "grade": "middle",
         "role": "editor",
-        "comment": "captions for condensed and new frames need judgement"
+        "comment": "captions for dozens of before/after frames, each frame looked at, need judgement of what is still wrong"
       }
     ],
     "comment": null
