@@ -143,7 +143,7 @@ fn deckWater(
           0.55 * fine.g + 0.45 * fine.a,
           smoothstep(0.1, 0.45, up),
         );
-      heap = rise(heap, 0.75 * fray * (1.0 - 0.4 * heap));
+      heap = rise(heap, 0.55 * fray * (1.0 - 0.5 * heap));
     }
     // Filtered from far, the heaps thin as well as shrink: they are thickened
     // back, so a field of them stays white from orbit.
