@@ -46,7 +46,7 @@ const bankRun = (depth: number) => Math.max(LEAST_BANK, BANK_RUN * depth);
  * How far from a river's middle its banks reach where it carries `flow` m³/s,
  * metres: past its bed's edge, to where its shelf begins.
  */
-export const shoreOf = (flow: number): number =>
+const shoreOf = (flow: number): number =>
   riverWidth(flow) / 2 + bankRun(channelDepth(flow));
 
 /**
@@ -180,9 +180,9 @@ export function carved(
 }
 
 /**
- * How wide the river is whose water direction `p` (any length but zero) lies
- * under — out to its shore (`shoreOf`), past its bed — metres, or 0 where it
- * lies under none; and the height a lake's water stands at there, or `null`
+ * How wide the river is whose water direction `p` (any length but zero) may
+ * lie under — out over its shelf (`floodOf`), past its bed — metres, or 0
+ * where it lies under none; and the height a lake's water stands at there, or `null`
  * outside every lake. A lake is as coarse as the network's cells.
  */
 export function waterAt(
@@ -197,7 +197,7 @@ export function waterAt(
     p[1] * scale,
     p[2] * scale,
     (distance, _water, flow) => {
-      if (flow > 0 && distance <= shoreOf(flow))
+      if (flow > 0 && distance <= floodOf(flow))
         river = Math.max(river, riverWidth(flow));
     },
   );
