@@ -42,20 +42,16 @@ const LEAST_DIP = 0.3;
 /** How far a bank climbs before it reaches the water of a channel `depth` metres deep, metres. */
 const bankRun = (depth: number) => Math.max(LEAST_BANK, BANK_RUN * depth);
 
-/**
- * How far from a river's middle its banks reach where it carries `flow` m³/s,
- * metres: past its bed's edge, to where its shelf begins.
- */
-const shoreOf = (flow: number): number =>
-  riverWidth(flow) / 2 + bankRun(channelDepth(flow));
+/** How far past its bed's edge a channel `depth` metres deep has its shelf's outer edge, metres. */
+const shelfRun = (depth: number) => (1 + SHELF_RUN) * bankRun(depth);
 
 /**
  * How far from a river's middle its water can reach where it carries `flow`
- * m³/s, metres: to its shelf's outer edge, past which its carved ground
+ * m³/s, metres: over its bank and its shelf, past which its carved ground
  * stands over its water wherever the ground does.
  */
 export const floodOf = (flow: number): number =>
-  shoreOf(flow) + SHELF_RUN * bankRun(channelDepth(flow));
+  riverWidth(flow) / 2 + shelfRun(channelDepth(flow));
 
 const smoothstep = (from: number, to: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
@@ -145,7 +141,7 @@ export function carved(
       finest > 0 ? smoothstep(finest, 2 * finest, 2 * (half + least)) : 1;
     const off = distance - half;
     const run = bankRun(depth);
-    const shelf = run + SHELF_RUN * run;
+    const shelf = shelfRun(depth);
     // The channel out to its shelf's edge is cut whole wherever the river
     // flows at all, so its water is never under the ground; the valley's sides
     // fade in from its head.
