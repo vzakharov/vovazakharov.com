@@ -26,6 +26,7 @@ export {
   type RiverNetwork,
   riverWidth,
   SECONDS_A_YEAR,
+  STATION,
   worldBends,
 } from './drainage';
 export {

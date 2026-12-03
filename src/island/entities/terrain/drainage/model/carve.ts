@@ -10,8 +10,15 @@ import {
   valleyDepth,
 } from './network';
 
-/** A valley's rim lies as far from the banks as this slope takes to climb the depth its river cuts. */
+/**
+ * A valley's sides are no steeper than this where the network's reach lets
+ * them run out: its rim lies as far from the banks as that takes, for the
+ * depth its river cuts or the depth the ground there stands over the water,
+ * whichever is more.
+ */
 const SIDE_SLOPE = 0.2;
+/** A smoothstep's steepest slope over its mean. */
+const STEEPEST = 1.5;
 /** The share of a channel's depth its banks stand over the bed's edge; the rest the bed dips to its middle. */
 const BANK_SHARE = 0.6;
 /** A bank climbs over this many times its height, and over `LEAST_BANK` metres at least. */
@@ -101,15 +108,20 @@ export function carved(
     if (flow <= 0) return;
     const half = riverWidth(flow) / 2;
     const depth = channelDepth(flow);
-    const rim = Math.min(
+    const least = Math.min(
       reach - half,
       (valleyDepth(flow) + depth) / SIDE_SLOPE,
     );
     const shown =
-      finest > 0 ? smoothstep(finest, 2 * finest, 2 * (half + rim)) : 1;
+      finest > 0 ? smoothstep(finest, 2 * finest, 2 * (half + least)) : 1;
     const strength = shown * smoothstep(0, full, flow);
     if (strength <= 0) return;
     const off = distance - half;
+    // The ease is steepest halfway, at STEEPEST times its mean slope.
+    const rim = Math.min(
+      reach - half,
+      Math.max(least, (STEEPEST * (ground - water)) / SIDE_SLOPE),
+    );
     const banks =
       off > 0
         ? water -

@@ -2,6 +2,7 @@ import type { CanDispose, WithOnError } from '@/kernel/shared/typings';
 
 import type { FrameCounts, Heavens } from '@/island/shared/frame';
 import type { Elevated } from '@/island/shared/globe';
+import type { RiverNetwork } from '@/island/entities/terrain';
 import type { poseOf } from '@/island/features/eye';
 
 import type { InWorld } from '../lib/place-hash';
@@ -59,8 +60,10 @@ export type Paints = Started & {
   readonly settled?: () => void;
 };
 
-/** A painter, which may count what its frames cost. */
+/** A painter, which may count what its frames cost and draw the world's rivers. */
 export type Painter = Paints & {
   /** What the last frame cost the GPU's queue, none before the first. */
   readonly counts?: () => Readonly<FrameCounts> | undefined;
+  /** The world's rivers, none while they are on the way; for a painter that draws them. */
+  readonly setRivers?: (rivers: RiverNetwork | null) => void;
 };

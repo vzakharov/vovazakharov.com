@@ -14,5 +14,5 @@ export {
   cellEdge,
   cellGrounds,
 } from './model/drainage-grid';
-export { type RiverNetwork, riverNetwork } from './model/network';
+export { type RiverNetwork, riverNetwork, STATION } from './model/network';
 export { lakes, type Reach, reaches } from './model/reaches';

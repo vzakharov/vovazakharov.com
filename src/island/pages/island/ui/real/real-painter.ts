@@ -6,6 +6,7 @@ import {
   startStage,
 } from '@/island/shared/frame';
 import { R, unit } from '@/island/shared/globe';
+import type { RiverNetwork } from '@/island/entities/terrain';
 
 import { lampsAt } from '../../lib/lamps';
 import { latticeShift } from '../../lib/lattice-shift';
@@ -36,9 +37,11 @@ export function realPainter(
   let shift = latticeShift(world);
   const land = landTiles(() => shift);
   let ground: TreeGround | null = null;
+  let rivers: RiverNetwork | null = null;
   let stills = 0;
   const tiles = lodgedTiles(land.surfaces, {
     ground: () => ground,
+    rivers: () => rivers,
     stills: () => stills,
   });
   let staged: Staged | null = null;
@@ -77,6 +80,9 @@ export function realPainter(
     },
     setGround: (next) => {
       ground = next;
+    },
+    setRivers: (next) => {
+      rivers = next;
     },
     settled: () => {
       stills += 1;

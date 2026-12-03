@@ -1,6 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Layer, Stage } from '@/island/shared/frame';
+import type { RiverNetwork } from '@/island/entities/terrain';
 
 import type { FilledTile } from '../../lib/tile-protocol';
 import type { TreeGround } from '../../model/tree-placing';
@@ -32,6 +33,8 @@ export type TileTenant<T> = {
 export type LayersWorld = {
   /** The ground the world's cover stands on; none while its field is on the way. */
   readonly ground: () => TreeGround | null;
+  /** The world's rivers; none while they are on the way. */
+  readonly rivers: () => RiverNetwork | null;
   /**
    * Stills asked for so far: a layer seeing it rise holds everything in reach
    * of the eye in its next frame, however long that takes.
@@ -88,7 +91,11 @@ function lodgerOf<T>({ make, free, show }: TileTenant<T>): Lodger {
 }
 
 /** A world with no cover and no still asked for. */
-const NO_WORLD: LayersWorld = { ground: () => null, stills: () => 0 };
+const NO_WORLD: LayersWorld = {
+  ground: () => null,
+  rivers: () => null,
+  stills: () => 0,
+};
 
 type Lodged<S> = {
   readonly own: S;

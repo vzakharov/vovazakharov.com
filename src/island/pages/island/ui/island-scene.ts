@@ -2,7 +2,7 @@ import type { WithOnError } from '@/kernel/shared/typings';
 
 import { length, sub } from '@/island/shared/globe';
 import { type Look, LOOKS, nextLook, THREE_LOOKS } from '@/island/shared/play';
-import type { CoastDistance } from '@/island/entities/terrain';
+import type { CoastDistance, RiverNetwork } from '@/island/entities/terrain';
 import {
   bindEyeControls,
   type Eye,
@@ -118,6 +118,7 @@ export function mountIslandScene(
   let coast: CoastDistance | undefined;
   /** What the world's cover stands on, once the field arrives. */
   let cover: TreeGround | null = null;
+  let network: RiverNetwork | null = null;
   /** The current world's tile pool. */
   let pool: TilePool;
   /** Tiles arrived and not yet handed to the painter, the oldest first. */
@@ -172,7 +173,9 @@ export function mountIslandScene(
         coast = coastOf(field, seed);
         groundAt = groundOf(coast, seed, rivers);
         cover = treeGround(coast, seed, rivers, on);
+        network = rivers;
         mounted.painter.setGround?.(cover);
+        mounted.painter.setRivers?.(rivers);
         mounted.view.reselect();
         landed.resolve();
       },
@@ -229,8 +232,9 @@ export function mountIslandScene(
     const params = { world, play, dropped, redraw: render, onError: fail };
     const three =
       look === 'real' ? null : threePainter(canvas, { ...params, look });
-    const painter = three ?? realPainter(canvas, params);
+    const painter: Painter = three ?? realPainter(canvas, params);
     painter.setGround?.(cover);
+    painter.setRivers?.(network);
     const made: Mounted = {
       canvas,
       painter,
@@ -400,7 +404,9 @@ export function mountIslandScene(
       // The old coast would refine the selection where the new one has none.
       coast = undefined;
       cover = null;
+      network = null;
       mounted.painter.setGround?.(null);
+      mounted.painter.setRivers?.(null);
       mounted.painter.setWorld?.(next);
       pool = startPool(next);
     },
