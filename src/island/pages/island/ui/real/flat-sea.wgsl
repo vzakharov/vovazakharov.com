@@ -2,8 +2,15 @@
 // matte under the frame's lamps.
 
 import package::island::shared::frame::cover::{coverClip};
-import package::island::shared::frame::frame_block::{FRAME_NEAR, frame};
+import package::island::shared::frame::frame_block::{FRAME_NEAR, frame, PLANET_RADIUS};
 import package::island::shared::frame::lamps::{matteUnderLamps};
+
+/// The widest a land tile's cell draws, pixels. The land is flat triangles
+/// under a round planet, each sagging below the sphere by its width squared
+/// over eight radii — two kilometres for a whole face's cell — and the sea
+/// keeps its depth that far behind itself, so the land wins where it sags:
+/// centimetres at a walker's horizon, under two pixels of ray from orbit.
+const WIDEST_CELL = 48.0;
 
 struct FlatSea {
   /// The sea's colour, linear, and in w what the sun lays on the level sea.
@@ -53,6 +60,9 @@ fn flatSeaFragment(in: FlatSeaVarying) -> FlatSeaLit {
   var out: FlatSeaLit;
   out.colour =
     vec4f(matteUnderLamps(flatSea.colour.rgb, normal, flatSea.colour.w), 1.0);
-  out.depth = FRAME_NEAR * ahead / reach;
+  let cell =
+    WIDEST_CELL * reach * 2.0 * length(frame.upward.xyz) * frame.viewport.w;
+  let sag = cell * cell / (8.0 * PLANET_RADIUS);
+  out.depth = FRAME_NEAR * ahead / (reach + sag);
   return out;
 }

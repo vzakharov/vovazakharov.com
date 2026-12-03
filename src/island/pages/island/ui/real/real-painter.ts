@@ -9,6 +9,7 @@ import { R, unit } from '@/island/shared/globe';
 
 import { lampsAt } from '../../lib/lamps';
 import { latticeShift } from '../../lib/lattice-shift';
+import type { TreeGround } from '../../model/tree-placing';
 import type { Painter, PainterParams } from '../painter';
 import { tileStore } from '../tile-store';
 import { landTiles } from './land-tiles';
@@ -34,7 +35,12 @@ export function realPainter(
 ): Painter {
   let shift = latticeShift(world);
   const land = landTiles(() => shift);
-  const tiles = lodgedTiles(land.surfaces);
+  let ground: TreeGround | null = null;
+  let stills = 0;
+  const tiles = lodgedTiles(land.surfaces, {
+    ground: () => ground,
+    stills: () => stills,
+  });
   let staged: Staged | null = null;
   let disposed = false;
   let counts: Readonly<FrameCounts> | undefined;
@@ -68,6 +74,12 @@ export function realPainter(
     },
     setWorld: (next) => {
       shift = latticeShift(next);
+    },
+    setGround: (next) => {
+      ground = next;
+    },
+    settled: () => {
+      stills += 1;
     },
     backend: () => 'webgpu',
     counts: () => counts,

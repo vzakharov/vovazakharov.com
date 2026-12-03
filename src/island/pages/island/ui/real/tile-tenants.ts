@@ -3,6 +3,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { Layer, Stage } from '@/island/shared/frame';
 
 import type { FilledTile } from '../../lib/tile-protocol';
+import type { TreeGround } from '../../model/tree-placing';
 import type { Placed, TileSurfaces } from '../tile-store';
 
 /** A tenant's holding for one tile, placed for a frame. */
@@ -34,7 +35,17 @@ export type TileTenant<T> = {
  */
 export type TileLodge = {
   readonly lodge: <T>(tenant: TileTenant<T>) => void;
+  /** The ground the world's cover stands on; none while its field is on the way. */
+  readonly ground: () => TreeGround | null;
+  /**
+   * Stills asked for so far: a layer seeing it rise holds everything in reach
+   * of the eye in its next frame, however long that takes.
+   */
+  readonly stills: () => number;
 };
+
+/** What a painter tells its layers of the world besides its tiles. */
+export type LayersWorld = Pick<TileLodge, 'ground' | 'stills'>;
 
 /**
  * Builds one of the real look's layers on `stage`; `tiles` is where a layer
@@ -86,9 +97,11 @@ type Lodged<S> = {
  */
 export function lodgedTiles<S, P>(
   surfaces: TileSurfaces<S, P>,
+  world: LayersWorld = { ground: () => null, stills: () => 0 },
 ): TileLodge & { readonly surfaces: TileSurfaces<Lodged<S>, P> } {
   const lodgers: Lodger[] = [];
   return {
+    ...world,
     lodge: (tenant) => {
       lodgers.push(lodgerOf(tenant));
     },
