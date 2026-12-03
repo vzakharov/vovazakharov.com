@@ -1,0 +1,114 @@
+{
+  "total": {
+    "inputTokens": 27,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 105437,
+    "cacheReadTokens": 1596236,
+    "outputTokens": 10718,
+    "thinkingTokens": 1072,
+    "responses": 13,
+    "costUsd": 2.4351752
+  },
+  "estimate": {
+    "at": "2026-12-03T08:01:53.783Z",
+    "subjectLine": "feat: the island's trees from near look to impostors and canopy",
+    "parts": [
+      {
+        "hours": 10.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "GPU-baked impostors, LOD cross-fades and canopy shells against a 60 fps budget are rendering work nobody junior ships unsupervised"
+      },
+      {
+        "hours": 7.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "leaf and bark surfaces lit to read as volumes, and a canopy that breaks at its edges, sit between art and shader"
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "environment-artist",
+        "comment": "three kinds must read as different trees at every height, judged on frames"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-03T08:00:26.580Z",
+    "contextTokens": 110148,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 43376,
+      "cacheReadTokens": 387657,
+      "outputTokens": 1493,
+      "thinkingTokens": 328,
+      "responses": 4,
+      "costUsd": 0.8313314
+    }
+  },
+  "sessionId": "6c5f5abd-fe78-4308-8a79-84c6a017c740",
+  "branch": "claude/island-trees",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzxMpXsEPqwfD9YEGGg",
+  "operator": null,
+  "firstResponseAt": "2026-12-03T08:00:10.010Z",
+  "lastResponseAt": "2026-12-03T08:02:03.680Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 27,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 105437,
+    "cacheReadTokens": 1596236,
+    "outputTokens": 10718,
+    "thinkingTokens": 1072,
+    "responses": 13,
+    "costUsd": 2.4351752
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-fable-5-2/standard": {
+      "inputTokens": 27,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 105437,
+      "cacheReadTokens": 1596236,
+      "outputTokens": 10718,
+      "thinkingTokens": 1072,
+      "responses": 13,
+      "costUsd": 2.4351752
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 10,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 320,
+    ".ts": 4657,
+    ".json": 5,
+    ".tsx": 0,
+    ".scss": 7,
+    ".wgsl": 1196
+  }
+}
