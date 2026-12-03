@@ -1,6 +1,9 @@
-import { type Drainage, NOWHERE } from './drainage';
+import { type Drainage, NOWHERE, SECONDS_A_YEAR } from './drainage';
+import { cellArea } from './drainage-grid';
 
 const REACH_ENDS = ['sea', 'lake', 'river'] as const;
+/** What open water loses to the air, metres a year. */
+const LAKE_LOSS = 1;
 
 /**
  * A river between two joinings: its cells downstream, the last being the cell
@@ -26,14 +29,18 @@ type RiverCut = {
  * is a whole filled depression — every cell the filling raised, draining
  * through one another to the cell they spill to, its outlet, the first one
  * downstream standing on its own ground — kept where it stands at least
- * `lakeDepth` over its ground somewhere.
+ * `lakeDepth` over its ground somewhere and the water running through it
+ * outdoes what its face loses to the air: a hollow in a desert stays dry.
  */
 function lakeOutlets(
-  { ground, surface, receiver, order }: Drainage,
+  { ground, surface, receiver, discharge, order }: Drainage,
   lakeDepth: number,
 ): Int32Array {
+  const level = Math.round(Math.log2(ground.length / 6) / 2);
   const outletOf = new Int32Array(ground.length).fill(NOWHERE);
   const deepest = new Map<number, number>();
+  /** Per outlet, the water its lake passes on less what its face loses, m³/s. */
+  const spare = new Map<number, number>();
   for (const cell of order) {
     const depth = (surface[cell] ?? 0) - (ground[cell] ?? 0);
     if (depth <= 0) continue;
@@ -42,10 +49,17 @@ function lakeOutlets(
     const outlet = above === NOWHERE ? to : above;
     outletOf[cell] = outlet;
     deepest.set(outlet, Math.max(deepest.get(outlet) ?? 0, depth));
+    spare.set(
+      outlet,
+      (spare.get(outlet) ?? 0) +
+        (to === outlet ? (discharge[cell] ?? 0) : 0) -
+        (LAKE_LOSS * cellArea(level, cell)) / SECONDS_A_YEAR,
+    );
   }
   for (const cell of order) {
     const outlet = outletOf[cell] ?? NOWHERE;
-    if (outlet !== NOWHERE && (deepest.get(outlet) ?? 0) < lakeDepth)
+    if (outlet === NOWHERE) continue;
+    if ((deepest.get(outlet) ?? 0) < lakeDepth || (spare.get(outlet) ?? 0) < 0)
       outletOf[cell] = NOWHERE;
   }
   return outletOf;

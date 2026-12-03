@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { arc, type Vec3 } from '@/island/shared/globe';
 
 import { course, deltaArms, worldBends } from './course';
-import { buildDrainage, NOWHERE, SECONDS_A_YEAR } from './drainage';
+import { buildDrainage, NOWHERE, runoff, SECONDS_A_YEAR } from './drainage';
 import { cellArea, cellCount, neighbours } from './drainage-grid';
 import { lakes, reaches } from './reaches';
 
@@ -61,6 +61,28 @@ describe("a world's drainage", () => {
     for (const cell of lake.cells) {
       assert.ok((drainage.surface[cell] ?? 0) >= lake.shore);
       assert.ok((drainage.surface[cell] ?? 0) < lake.shore + 1);
+    }
+  });
+
+  it('a bowl too dry to outdo the air over it holds no lake', () => {
+    const dry = buildDrainage(bowl, LEVEL, () => 20);
+    assert.equal(lakes(dry, cut.lakeDepth).length, 0);
+  });
+
+  it('cold wet ground sheds most of its rain and a hot desert nearly none', () => {
+    assert.ok(runoff(1500, 2) > 0.85 * 1500);
+    assert.ok(runoff(100, 28) < 0.01 * 100);
+    assert.ok(runoff(2500, 26) > runoff(1200, 26));
+  });
+
+  it('wandering moves the paths across a lake and keeps every cell falling', () => {
+    const wandered = buildDrainage(bowl, LEVEL, undefined, (cell) =>
+      cell % 2 === 0 ? 0.9 : -0.9,
+    );
+    assert.notDeepEqual(wandered.receiver, drainage.receiver);
+    for (const cell of wandered.order) {
+      const to = wandered.receiver[cell] ?? NOWHERE;
+      assert.ok((wandered.surface[cell] ?? 0) > (wandered.surface[to] ?? 0));
     }
   });
 
