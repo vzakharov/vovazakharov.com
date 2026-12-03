@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 481,
+    "inputTokens": 528,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 712511,
-    "cacheReadTokens": 48932874,
-    "outputTokens": 169881,
-    "thinkingTokens": 47961,
-    "responses": 253,
-    "costUsd": 27.985838799999982
+    "cacheWrite1hTokens": 829897,
+    "cacheReadTokens": 53069376,
+    "outputTokens": 193178,
+    "thinkingTokens": 53213,
+    "responses": 277,
+    "costUsd": 31.623571199999994
   },
   "estimate": {
     "at": "2026-12-03T09:37:59.916Z",
@@ -54,22 +54,24 @@
   "branch": "claude/island-one-renderer-k590dv",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/clear",
-  "prs": [],
+  "prs": [
+    299
+  ],
   "url": "https://claude.ai/code/session_01WLCYzx9AHgVwSKJhKGdUch",
   "operator": null,
   "firstResponseAt": "2026-12-03T08:00:01.963Z",
-  "lastResponseAt": "2026-12-03T11:28:34.932Z",
+  "lastResponseAt": "2026-12-03T11:45:12.410Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 481,
+    "inputTokens": 528,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 712511,
-    "cacheReadTokens": 48932874,
-    "outputTokens": 169881,
-    "thinkingTokens": 47961,
-    "responses": 253,
-    "costUsd": 27.985838799999982
+    "cacheWrite1hTokens": 829897,
+    "cacheReadTokens": 53069376,
+    "outputTokens": 193178,
+    "thinkingTokens": 53213,
+    "responses": 277,
+    "costUsd": 31.623571199999994
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +85,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 481,
+      "inputTokens": 528,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 712511,
-      "cacheReadTokens": 48932874,
-      "outputTokens": 169881,
-      "thinkingTokens": 47961,
-      "responses": 253,
-      "costUsd": 27.985838799999982
+      "cacheWrite1hTokens": 829897,
+      "cacheReadTokens": 53069376,
+      "outputTokens": 193178,
+      "thinkingTokens": 53213,
+      "responses": 277,
+      "costUsd": 31.623571199999994
     }
   },
   "warnings": [],
@@ -180,7 +182,36 @@
           "Bash": 1
         },
         "estimatedTokens": 164,
-        "estimatedUsd": 0.0037392000000000002
+        "estimatedUsd": 0.0040016
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-03T11:41:50.022Z",
+      "trigger": "auto",
+      "compactedFrom": 260151,
+      "summaryChars": 20195,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "docs/remove-before-merging/island-one-renderer-k590dv/revive.md",
+        "endedAt": "2026-12-03T11:41:52.567Z",
+        "contextTokens": 122787,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
@@ -194,10 +225,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 4261,
+    ".md": 4496,
     ".json": 8,
-    ".ts": 13379,
-    ".wgsl": 2851,
+    ".ts": 14143,
+    ".wgsl": 3266,
     ".tsx": 6,
     ".yaml": 175,
     ".scss": 7
