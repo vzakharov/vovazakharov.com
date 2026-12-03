@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { membersOf } from './members.ts';
+import { membersOf } from './dom.ts';
 
 const at = (
   id: string,
