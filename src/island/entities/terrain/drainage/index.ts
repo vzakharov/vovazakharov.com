@@ -21,3 +21,4 @@ export {
   STATION,
 } from './model/network';
 export { lakes, type Reach, reaches } from './model/reaches';
+export { settled } from './model/settle';

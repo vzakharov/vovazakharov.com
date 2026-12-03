@@ -1,0 +1,91 @@
+{
+  "total": {
+    "inputTokens": 94,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 132453,
+    "cacheReadTokens": 7353348,
+    "outputTokens": 32133,
+    "thinkingTokens": 12200,
+    "responses": 47,
+    "costUsd": 3.1733295999999998
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-03T15:05:39.933Z",
+    "contextTokens": 112311,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 46377,
+      "cacheReadTokens": 281196,
+      "outputTokens": 747,
+      "thinkingTokens": 77,
+      "responses": 3,
+      "costUsd": 0.4422192
+    }
+  },
+  "sessionId": "0751a567-2903-55d8-bc15-84a2c6e74569",
+  "branch": "claude/island-river-water-2",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": null,
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzxqMVkujy5urqVGTgP",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-03T15:05:24.546Z",
+  "lastResponseAt": "2026-12-03T15:14:15.861Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 94,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 132453,
+    "cacheReadTokens": 7353348,
+    "outputTokens": 32133,
+    "thinkingTokens": 12200,
+    "responses": 47,
+    "costUsd": 3.1733295999999998
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 94,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 132453,
+      "cacheReadTokens": 7353348,
+      "outputTokens": 32133,
+      "thinkingTokens": 12200,
+      "responses": 47,
+      "costUsd": 3.1733295999999998
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 5380,
+    ".json": 8,
+    ".ts": 14514,
+    ".wgsl": 3364,
+    ".tsx": 6,
+    ".yaml": 162,
+    ".scss": 7
+  }
+}
