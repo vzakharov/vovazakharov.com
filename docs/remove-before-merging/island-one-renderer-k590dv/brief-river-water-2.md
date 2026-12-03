@@ -12,7 +12,7 @@ first, in this order: the plan's § "For every team member"
 **First, and above everything below** — the operator: "most importantly, the
 river is still above the sea level", at world 1,
 `11.02390,-0.63671,26.7,88.4,-0.4` (just off the beach at the mouth, 27 m up,
-looking inland). In that frame the river is a rippled sheet hanging in the sky
+looking inland; `frames/river-water/above-sea-operator.webp`). In that frame the river is a rippled sheet hanging in the sky
 behind the beach, tens of metres over the coastal plain, its lower edge level
 with the far hills; the land under it is dry grass. Shoot that pose first and
 find why the water stands there — the station heights near the mouth against
@@ -41,8 +41,15 @@ river, and a shore where water thins onto the bank.
   that does not repeat at the scales seen — the sea's FFT slope maps advected
   along the flow, or a rolled noise — and their amplitude falls with the
   pixel's footprint, so they never alias into rings. Which source is yours.
-- **Banks follow a smooth course**: the stations are refined into a curve
-  before the ribbon is built, so no corner shows at 100 m.
+- **Banks are fractal, the way the sea's shore is** — the operator: "we need
+  the same fractal approach to banks as we do for sea shore". The sea has no
+  drawn coastline: its level surface meets the fine fractal ground, and the
+  shore is wherever the ground crosses the level. A river's bank is made the
+  same way: the water is a level surface wider than the channel, and the
+  ground's own detail, cut by the carve, decides where the water ends by depth,
+  so the edge wanders at every scale. The ribbon's geometric edge is never what
+  the eye sees as the bank. The stations are still refined into a curve, so the
+  channel underneath bends smoothly.
 - **A shore**: the water's edge fades with its depth and the bank darkens
   where it is wet, so no hard line remains; the outer corner at a wide
   confluence goes with it.
