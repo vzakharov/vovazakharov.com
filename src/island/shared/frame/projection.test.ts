@@ -15,8 +15,9 @@ function clip(matrix: Float32Array, [x, y, z]: Vec3) {
   return { x: row(0), y: row(1), z: row(2), w: row(3) };
 }
 
-const close = (actual: number, expected: number) =>
+function close(actual: number, expected: number) {
   assert.ok(Math.abs(actual - expected) < 1e-5, `${actual} is not ${expected}`);
+}
 
 describe('cameraAxes', () => {
   it('squares screen-up to the facing and puts right on its right', () => {
