@@ -4,6 +4,7 @@ import type { FrameCounts, Heavens } from '@/island/shared/frame';
 import type { Elevated } from '@/island/shared/globe';
 import type { poseOf } from '@/island/features/eye';
 
+import type { BeltTable } from '../lib/climate-belts';
 import type { InWorld } from '../lib/place-hash';
 import type { Dropped } from '../lib/without';
 import type { TreeGround } from '../model/tree-placing';
@@ -39,7 +40,7 @@ export type Started = CanDispose & {
  * of one renderer. A painter owns its canvas's context for good, so the scene
  * gives each a canvas of its own.
  */
-export type Paints = Started & {
+export type PaintsTiles = Started & {
   /** The tiles in hand, as this painter draws them; the scene's view fills and disposes it. */
   readonly tiles: TileStore;
   /**
@@ -57,6 +58,12 @@ export type Paints = Started & {
   readonly setGround?: (ground: TreeGround | null) => void;
   /** Every tile the eye selects is in hand and about to be drawn for a waiting placement; for a painter that acts on it. */
   readonly settled?: () => void;
+};
+
+/** A painter, which may colour its land by the world's climate. */
+type Paints = PaintsTiles & {
+  /** The world's climate belts, none while they are being solved; for a painter that colours the land by them. */
+  readonly setBelts?: (belts: BeltTable | null) => void;
 };
 
 /** A painter, which may count what its frames cost. */

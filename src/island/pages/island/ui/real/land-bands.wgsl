@@ -11,6 +11,9 @@ import super::land_upland::{alpineOf, moorOf, rockOf, snowOf};
 /// How steep ground reads as higher when a band is told, metres for a wall.
 const STEEP_LIFT = 600.0;
 
+/// A dry belt's upland against its lowland: the same bare ground, stonier.
+const DRY_MOOR = 0.85;
+
 /// How dark the sea keeps a rough shore's rock at the waterline, and the
 /// height it has dried by, metres.
 const WET_ROCK = 0.5;
@@ -34,9 +37,9 @@ fn bandedGround(told: LandGround) -> LandGround {
   ground.border = Ragged(borders.sum * inland, borders.lost * inland);
   // Low ground stays lowland however it leans: a dune's lee is no upland.
   ground.banded =
-    ground.level + ground.steep
+    ground.zone + ground.steep
       * STEEP_LIFT
-      * smoothstep(120.0, 420.0, ground.level);
+      * smoothstep(120.0, 420.0, ground.zone);
   return ground;
 }
 
@@ -48,7 +51,13 @@ fn landBands(told: LandGround) -> LandBands {
   let mountain =
     edgeBy(ground.banded, MOUNTAIN_FROM, MOUNTAIN_TO, ground.border);
 
+  let belt = ground.belt;
   let wooded = woodedOf(ground);
+  // The temperate meadow by its share, the other belts' ground by theirs.
+  let low =
+    lowlandOf(ground) * belt.temperate + belt.ground * mottledBy(
+      LandParts(0.07, 0.06, 0.05, 0.0, 0.0, 0.0, 0.05, 0.05, 0.0, 0.0),
+    );
   let stone = rockOf(ground, upland, mountain);
   let snow = snowOf(ground);
   let beach = beachOf(ground, ground.sand * (1.0 - wooded.a * 0.85));
@@ -57,7 +66,7 @@ fn landBands(told: LandGround) -> LandBands {
     mix(
       mix(
         mix(
-          mix(lowlandOf(ground), moorOf(ground).rgb, upland),
+          mix(low, mix(moorOf(ground).rgb, low * DRY_MOOR, belt.dry), upland),
           alpineOf(ground).rgb,
           mountain,
         ),

@@ -8,7 +8,7 @@ import { MAX_HEIGHT } from '@/island/features/eye';
 import { groundLighting } from './ground-lighting';
 import { rollLattice } from './lattice-value';
 import { oceanGlobe } from './ocean-globe';
-import type { PainterParams, Paints } from './painter';
+import type { PainterParams, PaintsTiles } from './painter';
 import { sceneLook, type ThreeLooked } from './scene-look';
 import { tileMeshes } from './tile-meshes';
 import { tileStore } from './tile-store';
@@ -21,7 +21,7 @@ const FAR = 4 * (R + MAX_HEIGHT);
 const MAX_PIXEL_RATIO = 2;
 
 /** `setLook` draws in the look, and lays the trees out for it. */
-export type ThreePainter = Required<Paints> & ThreeLooked;
+export type ThreePainter = Required<PaintsTiles> & ThreeLooked;
 
 /**
  * The island as three.js draws it on `canvas`, opening in `look`: three's

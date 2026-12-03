@@ -1,5 +1,8 @@
+import type { WithOnError } from '@/kernel/shared/typings';
+
 import type { FrameCounts } from '@/island/shared/frame';
 import type { Look } from '@/island/shared/play';
+import type { HintShowing } from '@/island/features/eye';
 
 import type { Pace } from '../lib/pace';
 import type { Pose } from '../lib/place-hash';
@@ -15,7 +18,7 @@ type LookSwitch = {
   readonly stepLook: () => void;
 };
 
-export type LookTold = {
+type LookTold = {
   /** Told each look as it is chosen, by a key, the page's button or play. */
   onLook: (look: Look) => void;
 };
@@ -59,4 +62,17 @@ export type IslandScene = LookSwitch &
     readonly without: () => ReadonlySet<Without>;
     /** Leaves `costs` out of the full looks from the next frame, and puts back every other. */
     readonly setWithout: (costs: ReadonlySet<Without>) => void;
+  };
+
+export type MountIslandSceneParams = WithOnError &
+  LookTold & {
+    /** The world number the scene opens on. */
+    world: string;
+    /** Where the eye opens, when not at the world's opening. */
+    pose: Pose | undefined;
+    play: boolean;
+    /** The costs the full looks leave out from the start: `?without=`'s. */
+    without: ReadonlySet<Without>;
+    /** Told each time a look hint is shown or goes; never under play. */
+    onLookHint: (showing: HintShowing | undefined) => void;
   };
