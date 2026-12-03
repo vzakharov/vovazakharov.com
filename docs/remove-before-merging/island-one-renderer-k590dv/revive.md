@@ -9,7 +9,7 @@ The transcript file of `72198aa6` holds the whole chain: the first lead (19:19Z�
 
 - The plan's § "The operator's standing rules" and § "For every team member", as written there.
 - The lead answers in English: "Also switching to English to save on tokens" (2026-12-02), said again on 2026-12-03 after a Russian message: "ah yes, and let's switch to English to save on tokens". Whether it outlives the run was asked once and not answered; the operator's voice entry is unchanged.
-- **The budget is rationed, not small** (2026-12-03 08:10Z): "it's not that it's "small", technically it's bigger than it was -- but as the week has just started, we need to ration to not run out of it prematurely (no need to relay this to everyone, that's just for your context)".
+- **The budget is rationed, not small** (2026-12-03 08:04Z): "it's not that it's "small", technically it's bigger than it was -- but as the week has just started, we need to ration to not run out of it prematurely (no need to relay this to everyone, that's just for your context)".
 - A session the operator paused by hand does not resume on the lead's word; a resume, a push or a commit there is asked of the operator as a fenced line to type into that session.
 - To stop a child: `interrupt_session` first, then the message. A `send_message` alone waits in a queue the child reads only between turns.
 - A session is archived when its final report is merged ("why isn't air tables archived yet?").
@@ -27,13 +27,13 @@ Verbatim in `revive/`: `2026-12-02T19-22-72198aa6-{1,2}.md` and `2026-12-02T22-5
 7. **23:41Z** — "what was "air tables" about btw? it didn't seem to have generated a single pic. same goes for "outdoors into nature"". **No reply to this is on record**: the next prompt arrived before one was written. The short answer: both are plumbing under the picture — the tables are the sky and haze `real` will draw with (their frames, a hazy ridge and the limb from 300 km, are on the board), and the outdoors move is the cube's sea, sand and clouds made importable by the island, proven by frames that did not change.
 8. **23:43Z** — "let's put out a preview in slot 2, if there's anything tangible to preview". Published from the renderer's branch: https://preview2.vovazakharov.com/island, `real` on key 4.
 9. **23:47Z** — "this (to the right) is not the final look, is it? because currently both "before" versions look better". It is the scaffold; the card says so. The lead's forecast: `real` wins a pair first when the sea and air land on it.
-10. **2026-12-03 08:00Z, to the session writing this file** — "так, ну мы не успели уложиться до недельного сброса, так что теперь только "начало недели" и размахнуться уже не можем. Давай доводить что есть до какого-то минимально презентабельного состояния и оставлять остальное на следующий "конец недели", на этом или другом акке (только так чтобы потом можно было подобрать одним промптом, без описания всей подноготоной)". The lead read it as "stop where we stand" and sent every session a wind-down order at 08:05Z.
-11. **08:20Z** — "also, I'm not necessarily saying "wrap up where we are," I'm saying bring this to a "minimum presentable product" that shows some meaningful advance compared to before this entire run". The orders to the renderer, the sea and rivers were replaced; § "Decisions" has the cut.
-12. **08:25Z** — "will we be able to see rivers rendered in some form, or are we too far away from that?" Not far in a painted form, far as carved valleys with water; the rivers session was asked for its own size of the first before building.
+10. **2026-12-03 08:00Z, to the session writing this file** — "так, ну мы не успели уложиться до недельного сброса, так что теперь только "начало недели" и размахнуться уже не можем. Давай доводить что есть до какого-то минимально презентабельного состояния и оставлять остальное на следующий "конец недели", на этом или другом акке (только так чтобы потом можно было подобрать одним промптом, без описания всей подноготоной)". The lead read it as "stop where we stand" and sent every session a wind-down order at 08:03Z (the later messages call it "my 08:05Z order").
+11. **08:05Z** — "also, I'm not necessarily saying "wrap up where we are," I'm saying bring this to a "minimum presentable product" that shows some meaningful advance compared to before this entire run". The orders to the renderer, the sea and rivers were replaced; § "Decisions" has the cut.
+12. **08:06Z** — "will we be able to see rivers rendered in some form, or are we too far away from that?" Not far in a painted form, far as carved valleys with water; the rivers session was asked for its own size of the first before building.
 
 ## Intent
 
-One renderer for the island and the cube, the island made prettier and faster on it, and what can be shared between the two apps shared. As of 08:20Z on 2026-12-03 the run is brought to a minimum presentable product on a rationed budget — `real` showing a real advance over the three.js looks — and the rest is left for a later run that one prompt can start, possibly on another account, so nothing the next lead needs may live only in a session. Ruled out by the operator: stopping where the run stood.
+One renderer for the island and the cube, the island made prettier and faster on it, and what can be shared between the two apps shared. As of 08:05Z on 2026-12-03 the run is brought to a minimum presentable product on a rationed budget — `real` showing a real advance over the three.js looks — and the rest is left for a later run that one prompt can start, possibly on another account, so nothing the next lead needs may live only in a session. Ruled out by the operator: stopping where the run stood.
 
 ## Decisions
 
@@ -55,13 +55,12 @@ In the plan's § "Decisions". Taken since and not there:
 
 ## State
 
-Checked at 2026-12-03T08:30Z.
+Checked at 2026-12-03T08:08Z. A fallback check-in is armed for 09:38Z (`trig_01HJpPbwmZXoBEgPzqK2nsLA`).
 
 - **Lead branch** `claude/island-one-renderer-k590dv`, pushed at 94001c24: board version 16 (6cb5ba80), the renderer's 1afd0a5f (73e3bef6; the one conflict was a comment in `src/island/scripts/shoot-island.ts`) and trees' f29eca39. **Red there, all from trees' unfinished step and sent to that session**: `format:check` (`tree-blocks.test.ts`), `knip` (three unused exports), `type-overlap` (four groups), `lint:files` on `ui/real/tile-tenants.ts` lines 48 and 100 (trees' ground patch). No PR.
 - **Merged and archived**: frame kit, air tables, outdoors, the muthur sync.
 - **Building the product**: the renderer (`session_01WLCYzyBC6X23XW5L3Ne5hb`: the kit's frame, the air tables, the seam the sea needs), the sea (`session_01WLCYzwPpKGuwKZKb3bVgQE`, from the lead branch), rivers (`session_01WLCZ111UWP7u4hHozNxAKA`: its size for rivers from the air awaited before it builds).
 - **Closing**: trees (`session_01WLCYzxMpXsEPqwfD9YEGGg`: the four red gates, then its report), climate (`session_01WLCYzyMuGtHLdewk2L953X`: pass 3 within an hour). The board keeper (`session_01WLCYzzFLf4BcBczVqozUz7`) is idle until the closing batch.
-- **No scheduled check-in is armed.**
 - **Preview slot 2** holds the renderer's c9b3f892; it is republished from the lead branch when a look changes there.
 - **Estimates**: `a31dafe7`'s is cut to what was built under it; this session carries the wind-down.
 
