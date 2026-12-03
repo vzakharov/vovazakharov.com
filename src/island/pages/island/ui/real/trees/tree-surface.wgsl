@@ -29,10 +29,10 @@ fn treeSurface(material: f32, uv: vec2f, own: f32, tint: vec3f) -> TreeSurface {
   if (material == TREE_BARK) {
     // Furrows down the trunk, and lichen's grey over the brown between them.
     let furrow = valueNoise(vec2f(uv.x * 14.0, uv.y * 90.0), 0x62u);
-    let patch = valueNoise(vec2f(uv.x * 3.0, uv.y * 11.0), 0x63u);
+    let lichen = valueNoise(vec2f(uv.x * 3.0, uv.y * 11.0), 0x63u);
     let brown = TREE_BARK_COLOUR * (0.45 + 0.75 * furrow);
     surface.albedo =
-      mix(brown, vec3f(dot(brown, vec3f(0.6))), 0.35 + 0.4 * patch);
+      mix(brown, vec3f(dot(brown, vec3f(0.6))), 0.35 + 0.4 * lichen);
     surface.cover = 1.0;
     return surface;
   }
