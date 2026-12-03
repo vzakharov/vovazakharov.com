@@ -2,63 +2,63 @@ items:
   - id: z-real
     type: zone
     updated: [2026-12-03T09:30:00.000Z, agent:board]
-    box: [5063, 6990, 2900, 1500, green]
+    box: [5063, 8490, 2900, 1500, green]
     text: '`real` with the air on it — 2026-12-03 (before: `plain`, three.js; after: `real`; the inlet on world 1, 1280x800)'
   - id: img-renderer-real-orbit-before
     type: image
     updated: [2026-12-03T09:30:00.000Z, agent:board]
-    box: [5103, 7070, 420]
+    box: [5103, 8570, 420]
     src: images/renderer-real-orbit-before.webp
     text: 'Before, `plain`: 20,000 km up. The frame shows a dark-blue disc lit evenly from the left, the island a small olive patch in the middle, a near-black sky and no air round the edge.'
   - id: img-renderer-real-orbit-after
     type: image
     updated: [2026-12-03T09:30:00.000Z, agent:board]
-    box: [5543, 7070, 420]
+    box: [5543, 8570, 420]
     src: images/renderer-real-orbit-after.webp
     text: 'After, `real`: the sun now lights one half. The frame shows a pale-blue globe with a bright left limb and a dark terminator across the right, a thin glow round the edge, and the island a faint grey-green patch at the terminator. The air washes the island out here; it is harder to read than before.'
   - id: img-renderer-real-km1000-before
     type: image
     updated: [2026-12-03T09:30:00.000Z, agent:board]
-    box: [6003, 7070, 420]
+    box: [6003, 8570, 420]
     src: images/renderer-real-km1000-before.webp
     text: 'Before, `plain`: 1,000 km up. The frame shows dark-green forest patches and brown upland on the island, two long arms and an inlet, a thin bright line along the coast, on a deep-navy sea.'
   - id: img-renderer-real-km1000-after
     type: image
     updated: [2026-12-03T09:30:00.000Z, agent:board]
-    box: [6443, 7070, 420]
+    box: [6443, 8570, 420]
     src: images/renderer-real-km1000-after.webp
     text: 'After, `real`: the same land seen through blue haze, the coast line gone and the sea a flat mid-blue that fades into the air at the top. Shape and colour bands match the before; the air adds depth, and the sea is still the flat stand-in.'
   - id: img-renderer-real-m100-before
     type: image
     updated: [2026-12-03T09:30:00.000Z, agent:board]
-    box: [6903, 7070, 420]
+    box: [6903, 8570, 420]
     src: images/renderer-real-m100-before.webp
     text: 'Before, `plain`: 100 m over the inlet. The frame shows turquoise water with pale surf along a sand edge, green hills and a flat pale-blue sky with no gradient.'
   - id: img-renderer-real-m100-after
     type: image
     updated: [2026-12-03T09:30:00.000Z, agent:board]
-    box: [7343, 7070, 420]
+    box: [7343, 8570, 420]
     src: images/renderer-real-m100-after.webp
     text: 'After, `real`: the sky grades from blue overhead to grey at the horizon, and far ridges turn pale with haze. The water is a flat dark navy, darker and plainer than before: the sky and haze are the air tables at work, the water is the stand-in.'
   - id: img-renderer-real-m2-before
     type: image
     updated: [2026-12-03T09:30:00.000Z, agent:board]
-    box: [5103, 7790, 420]
+    box: [5103, 9290, 420]
     src: images/renderer-real-m2-before.webp
     text: 'Before, `plain`: 2 m on the ground. The frame shows a smooth olive-green field with a low horizon and a flat pale-blue sky.'
   - id: img-renderer-real-m2-after
     type: image
     updated: [2026-12-03T09:30:00.000Z, agent:board]
-    box: [5543, 7790, 420]
+    box: [5543, 9290, 420]
     src: images/renderer-real-m2-after.webp
     text: 'After, `real`: the same field in a darker green under a sky that greys toward the horizon. The ground is still featureless: no grass, trees or relief detail at this range.'
   - id: real-rescoped
     type: sticky
     updated: [2026-12-03T09:30:00.000Z, agent:board]
-    box: [6003, 7790, 960, yellow]
+    box: [6003, 9290, 960, yellow]
     text: 'The run was re-scoped on 2026-12-03 to a minimum product of new things to see in `real`: the land coloured by climate belt, rivers seen from the air, detailed trees near the eye. All three are being built now, and their pairs will come in the closing batch. Out of this run, for the next one: the sea on the planet, clouds, sand near the eye, shadows, river valleys with water, three.js removed.'
   - id: real-km10-note
     type: sticky
     updated: [2026-12-03T09:30:00.000Z, agent:board]
-    box: [6003, 8170, 960, yellow]
+    box: [6003, 9670, 960, yellow]
     text: 'The 10 km pair of this set shows the same view as the first-tile pair in One renderer above (the two frames differ by under 1 %), so it is shown once, there.'
