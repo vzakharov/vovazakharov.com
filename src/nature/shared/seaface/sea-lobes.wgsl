@@ -12,6 +12,10 @@ const TURNED = 0.02;
 const DISC_SPREAD = 6e-6;
 /// The facets that stand for a pixel's waves in what it mirrors.
 const FACETS = 3;
+/// Water deeper than this, metres, shows none of its bed.
+const BED_SHOWS = 24.0;
+/// The cosine of the sun's rays to the vertical once they are in the water.
+const SUN_SINKS = 0.67;
 
 /// What the waves under one pixel amount to.
 struct Waves {

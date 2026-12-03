@@ -10,7 +10,8 @@ import { SEA_IRRADIANCE } from '../../../lib/lamps';
 import { linearOf } from '../../../lib/land-colour';
 import { skyColour } from '../../../lib/sky-colour';
 import type { RealLayerMaker } from '../tile-tenants';
-import { PLANET_SEA } from './planet-sea.shader.generated';
+import { SHEET_BUFFERS, tileSea } from './tile-sea';
+import { TILE_SEA } from './tile-sea.shader.generated';
 
 /** The block's floats before its anchors: sky, eye, east, north. */
 const ANCHORS_AT = 16;
@@ -43,16 +44,14 @@ function packSea(block: Float32Array, view: FrameView): void {
  * The field's passes are encoded and submitted here, ahead of the frame's own
  * encoder, which `prepare` is not handed.
  */
-export const planetSeaLayer: RealLayerMaker = ({
-  device,
-  scene,
-  frameLayout,
-  counts,
-}) => {
+export const planetSeaLayer: RealLayerMaker = (stage, tiles) => {
+  const { device, scene, frameLayout, counts } = stage;
+  const sheets = tileSea(stage);
+  tiles.lodge(sheets.tenant);
   const field = createWaveField(device, SEAS);
   const compiled = device.createShaderModule({
     label: 'sea',
-    code: assemble([PLANET_SEA]),
+    code: assemble([TILE_SEA]),
   });
   const ownLayout = device.createBindGroupLayout({
     label: 'sea',
@@ -71,22 +70,38 @@ export const planetSeaLayer: RealLayerMaker = ({
     ],
   });
   const { format, depthFormat, samples } = scene;
+  const layout = device.createPipelineLayout({
+    bindGroupLayouts: [frameLayout, ownLayout],
+  });
+  const targets = format === null ? [] : [{ format }];
+  const depthStencil: GPUDepthStencilState = {
+    format: depthFormat,
+    depthWriteEnabled: true,
+    depthCompare: 'greater',
+  };
   const sphere = device.createRenderPipeline({
     label: 'sea sphere',
-    layout: device.createPipelineLayout({
-      bindGroupLayouts: [frameLayout, ownLayout],
-    }),
+    layout,
     vertex: { module: compiled, entryPoint: 'seaSphereVertex' },
-    fragment: {
+    fragment: { module: compiled, entryPoint: 'seaSphereFragment', targets },
+    depthStencil,
+    multisample: { count: samples },
+  });
+  const sheet = device.createRenderPipeline({
+    label: 'sea sheets',
+    layout,
+    vertex: {
       module: compiled,
-      entryPoint: 'seaSphereFragment',
-      targets: format === null ? [] : [{ format }],
+      entryPoint: 'tileSeaVertex',
+      buffers: SHEET_BUFFERS,
     },
-    depthStencil: {
-      format: depthFormat,
-      depthWriteEnabled: true,
-      depthCompare: 'greater',
+    fragment: { module: compiled, entryPoint: 'tileSeaFragment', targets },
+    primitive: {
+      topology: 'triangle-list',
+      frontFace: 'ccw',
+      cullMode: 'back',
     },
+    depthStencil,
     multisample: { count: samples },
   });
   const block = new Float32Array(BLOCK_FLOATS);
@@ -126,6 +141,7 @@ export const planetSeaLayer: RealLayerMaker = ({
       device.queue.writeBuffer(blockBuffer, 0, block);
       counts.uploads += 1;
       counts.uploadBytes += block.byteLength;
+      sheets.prepare();
     },
     draw: (pass, _view, shape) => {
       if (shape !== scene) return;
@@ -133,9 +149,12 @@ export const planetSeaLayer: RealLayerMaker = ({
       pass.setBindGroup(1, group);
       pass.draw(3);
       counts.draws += 1;
+      pass.setPipeline(sheet);
+      sheets.draw(pass, shape);
     },
     dispose: () => {
       field.dispose();
+      sheets.dispose();
       blockBuffer.destroy();
     },
   };

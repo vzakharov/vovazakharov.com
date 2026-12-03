@@ -27,10 +27,6 @@ import { SEA_SURFACE_NUMBERS } from './sea-surface-numbers';
 export const SEA = wgsl(
   'nature/shared/seaface/sea',
   /* wgsl */ `
-/// Water deeper than this, metres, shows none of its bed.
-const BED_SHOWS = 24.0;
-/// The cosine of the sun's rays to the vertical once they are in the water.
-const SUN_SINKS = 0.67;
 /// How strongly a ripple's curve brightens the bed under it.
 const CAUSTIC = 4.0;
 /// The depth, metres, over which the bed's light pattern fades by 1/e.

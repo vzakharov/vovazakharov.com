@@ -18,7 +18,8 @@ const PLANE_LEAST = 0.02;
 /// What each axis's laying has of a surface facing `normal`; they sum to 1.
 fn planeShares(normal: vec3f) -> vec3f {
   let facing = pow(abs(normal), vec3f(PLANE_SHARPNESS));
-  let kept = max(facing / (facing.x + facing.y + facing.z) - PLANE_LEAST, vec3f(0.0));
+  let kept =
+    max(facing / (facing.x + facing.y + facing.z) - PLANE_LEAST, vec3f(0.0));
   return kept / (kept.x + kept.y + kept.z);
 }
 
@@ -50,8 +51,11 @@ fn wavesOn(
     let toBeside = vec2f(beside[u], beside[v]);
     let toBefore = vec2f(before[u], before[v]);
     for (var i = 0u; i < CASCADES; i++) {
-      let at = (vec2f(sea.anchor[i][u], sea.anchor[i][v])
-        + vec2f(place[u], place[v])) / SIDES[i];
+      let at =
+        (vec2f(sea.anchor[i][u], sea.anchor[i][v]) + vec2f(
+          place[u],
+          place[v],
+        )) / SIDES[i];
       let dx = vec2f(across[u], across[v]) / SIDES[i];
       let dy = vec2f(down[u], down[v]) / SIDES[i];
       let slope = textureSampleGrad(slopeMap, waveSampler, at, i, dx, dy);

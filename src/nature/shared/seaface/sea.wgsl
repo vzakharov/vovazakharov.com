@@ -15,7 +15,7 @@ import package::gpu::shared::shader::hash::fbm;
 import super::sea_foam::{lace, foamThickness, bubbles};
 import super::sea_lace::{FOAM, frothed};
 import super::sea_light::{mirrored, glitter};
-import super::sea_lobes::upwelling;
+import super::sea_lobes::{BED_SHOWS, SUN_SINKS, upwelling};
 import super::sea_numbers::UNSEEN_SPREAD;
 import super::sea_shore::{Shore, offshore, calm, calmOver, shoreAt};
 import super::sea_surface::{SeaVarying, waveSampler, slopeMap, wavesAt};
@@ -24,10 +24,6 @@ import package::nature::shared::sea::sea_tables::{CASCADES, SIDES};
 import package::nature::shared::water::water_body::sunEntering;
 import package::nature::shared::water::water_light::{DROWNED, fresnel, kept};
 
-/// Water deeper than this, metres, shows none of its bed.
-const BED_SHOWS = 24.0;
-/// The cosine of the sun's rays to the vertical once they are in the water.
-const SUN_SINKS = 0.67;
 /// How strongly a ripple's curve brightens the bed under it.
 const CAUSTIC = 4.0;
 /// The depth, metres, over which the bed's light pattern fades by 1/e.
