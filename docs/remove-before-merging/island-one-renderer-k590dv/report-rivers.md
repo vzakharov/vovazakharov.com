@@ -1,0 +1,25 @@
+# Rivers: final report
+
+Session `session_01WLCZ111UWP7u4hHozNxAKA`, branch `claude/island-rivers`, final head e7e3eb1b, merged into the lead branch at 5174093a. Frames: `docs/remove-before-merging/frames/rivers/`.
+
+## What stands
+
+- **Rivers are drawn in `real`**, as ribbons draped on the ground: `src/island/pages/island/ui/real/rivers/` (`river-ribbons.ts`, `rivers.wgsl`, `rivers-layer.ts`, a test) behind `ui/real/slots/rivers.ts`. One static vertex buffer per world, built from `network.stations`; one indexed draw after the trees, no depth write, clip z pushed by 3%. A ribbon is never thinner than 1.5 px and fades in between 250 m and 600 m from the eye, so a river is not a hard stripe under the feet.
+- **The valley carve stays** (`src/island/entities/terrain/drainage/model/carve.ts`). The first cut was a 255 m canyon; the rim is now widened by the real depth of the cut at a 0.2 side slope.
+- **The seam**: `layers.ts`, `tile-tenants.ts` (`LayersWorld.rivers`, `NO_WORLD`), and the painter's `setLand`, which hands the ground the cover stands on and the rivers in one call (the lead folded `setRivers` into it at the merge, to keep `island-scene.ts` at 399 lines).
+- **Cost**: one draw and one 48-byte write a frame; about 13.2 MB of vertices and 3.6 MB of indices per world; the network takes about 1.9 s to build in the worker.
+
+## Which frames to trust
+
+`valley-1500` and `valley-10km` (world 1) are the strong pair. `basin-100km` is a weak pose. On Earth from orbit (`earth-orbit`, `earth-1000km`) the rivers do not read: at 1.5 px they are below what the eye picks out.
+
+## Left
+
+- **Water height against fine ground**: the ribbon sits at the network's water level, the fine ground under it is not cut to match (`network.ts` `water()`, `carve.ts` `carved()`).
+- **A flat colour**: no shore blend, no light on the water, and trees are not cleared from the channel (`rivers.wgsl` `riverFragment`).
+- **Lakes are not drawn.**
+- **Rivers ending inland, and kinks at junctions** (`course.ts`).
+- **Visibility from orbit** (`RIVER_LEAST_PIXELS`).
+- **The worker**: about 2 s before the first tile; tile bounds assume uncarved ground.
+- **The vertex buffer could be half its size.**
+- `/dry` and `/tend-prose` were not run on this branch.

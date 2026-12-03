@@ -131,4 +131,5 @@ At 08:35Z on 2026-12-03, after the weekly limit reset and the operator's re-scop
   - **Rivers**: c1779e1b, ribbons written and unshot; shooting its pairs.
   - **Sea**: restarted in `session_01WLCYzzhyJM8Mad4Jxhw1GA` on the operator's word, four hours.
   - **Board**: version 19, the operator's spiral layout, merged; the keeper is on a further layout ask from the operator.
+- **At 10:20Z** — rivers (e7e3eb1b), trees' final head (b1e27e18), the renderer's savanna row (264d62d4) and the board's two gate fixes (6b797b11) are on the lead branch; the three building sessions are closed with a report each. The rivers' merge put the 405-line `island-scene.ts` back at 399 by handing a painter the ground and the rivers in one `setLand`. The sea has a first frame in `real` (d68d0d45).
 - **`claude/island-sea`** — started 00:29Z, `session_01WLCYzwPpKGuwKZKb3bVgQE`, from the renderer's 1afd0a5f without waiting for its merge: the renderer was deep in a tile seam, and the lead branch merges into its branch with one conflict (`src/island/scripts/shoot-island.ts`), which the sea session resolves first and yields on when the renderer's own merge lands.

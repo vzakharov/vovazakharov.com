@@ -40,7 +40,7 @@ One renderer for the island and the cube, the island made prettier and faster on
 In the plan's § "Decisions". Taken since and not there:
 
 - **The product is new things to see, in `real`** (08:25Z, the operator on the lead's "beating the old looks": "not necessarily "beating", and real vs old is more of an underhood mechanics, I'd rather see some new stuff visible (climate, rivers, detailed trees -- any combination of that that fits the lower budget) than make the same exact environment as before look "better""): the land coloured by climate belt (the renderer session, its last step), rivers seen from the air as a layer of their own (the rivers session, sized by it first), and detailed trees near the eye — a rolled skeleton with leaf clusters, about three hours (the trees session). All three stand in the light the renderer landed at 33859fc1 (the kit's HDR frame, lens and bloom; sky, sunlight and haze from the air tables). Beaten twice: closing every package at its step in hand, and the lead's first cut, the cube's light and sea at the inlet judged against `fine`.
-- **Out of the product, for the next run**: the sea on the planet (its session interrupted at 08:26Z and told to push what it has with a brief at `docs/remove-before-merging/island-sea/brief.md`), clouds, the cube's sand near the eye, shadows, tree impostors and the canopy from 300 m, the river carve and water proper, the temporal rung, three.js removed.
+- **Out of the product, for the next run**: clouds, the cube's sand near the eye, shadows, tree impostors and the canopy from 300 m, the river carve and water proper, the temporal rung, three.js removed.
 - **The sea is back in the product, narrow** (09:37Z, the operator on the flat blue stand-in: "well I didn't mean abandon this completely. is it too much work to have it done in a way comparable if not to the cube than at least to something along those lines?"). A new session, `session_01WLCYzzhyJM8Mad4Jxhw1GA`, picks up `claude/island-sea` with its own brief in its opening prompt and the older one on the branch: wave normals from the cube's FFT field, the sky's mirror and the sun's glitter from the air tables, the bed showing through the shallows, foam at the shore, the cube unchanged by a pixel; no displaced geometry; four hours, hard. Beaten: leaving the sea whole for the next run.
 - **The renderer session closed** (09:28Z): `report-real-renderer.md`. One bounded step after it, the savanna row of `BELTS` retuned to green-gold grass that keeps its woods, because the inlet is savanna and the tree meshes there ignore the belt.
 - **The climate session closed**: pass 3 merged from 6b4641dc, its notes in `report-climate.md`, archived.
@@ -56,6 +56,17 @@ In the plan's § "Decisions". Taken since and not there:
 - The plan file is at exactly 400 lines, the cap: a line added there is a line moved to the run log.
 
 ## State
+
+Checked at 2026-12-03T10:20Z; the bullets under "Earlier" are how it got here.
+
+- **In `real` on the lead branch**: the land by climate belt, trees with leaves and needles, rivers as ribbons, the valley carve. Each has its report beside this file with its own "Left" list: `report-real-renderer.md`, `report-trees.md`, `report-rivers.md`, `report-climate.md`, `report-air-tables.md`.
+- **Closed, merged, archived**: the renderer (264d62d4 and its reshoot), trees (b1e27e18), rivers (e7e3eb1b), climate, frame kit, air tables, outdoors.
+- **Still building**: the sea, `session_01WLCYzzhyJM8Mad4Jxhw1GA` on `claude/island-sea`, started 09:37Z with four hours. Its first frame (d68d0d45, `frames/sea/interim-inlet-100-first.jpg` on its branch) is water lit by the air with glitter, turquoise shallows and a foam line, and one defect, a black rectangle from a pixel overflowing into the bloom. Not merged yet.
+- **The board keeper** (`session_01WLCYzzFLf4BcBczVqozUz7`, `claude/island-board`) is merged at 6b797b11; version 20 is live, with one batch owed to it when the sea's pairs exist, the closing one.
+- **A painter takes the world's land in one call**, `setLand(ground, rivers)`, since the rivers' merge.
+- **Preview slot 2** is republished from the lead branch after each merge that changes a look.
+
+### Earlier
 
 Checked at 2026-12-03T08:08Z. A fallback check-in is armed for 09:38Z (`trig_01HJpPbwmZXoBEgPzqK2nsLA`).
 
@@ -82,4 +93,4 @@ Checked at 2026-12-03T08:08Z. A fallback check-in is armed for 09:38Z (`trig_01H
 
 ## Next step
 
-Answer the rivers session's sizing. Take each report as it arrives: merge the head, gates, push, archive the session, and copy its "what is left" lines into the handover. When the product's pairs are in and `real` wins them: the closing batch to the board keeper, preview slot 2 republished from the lead branch, the plan's "Built, in flight, left" rewritten as the handover and the file renamed `island-one-renderer.paused.md`, a draft PR opened so the run has one address, and the resume prompt given to the operator.
+Take the sea's report when it arrives: merge the head, every gate, push, save it as `report-sea.md`, archive the session. Then the closing batch to the board keeper, preview slot 2 republished from the lead branch, the plan's "Built, in flight, left" rewritten as the handover and the file renamed `island-one-renderer.paused.md`, a draft PR opened so the run has one address, and the resume prompt given to the operator.

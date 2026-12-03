@@ -15,6 +15,8 @@ From `session_01WLCYzyBC6X23XW5L3Ne5hb`, branch `claude/island-real-renderer`, h
 
 World 1's inlet stands at 20°N and its climate is savanna, share 1.00, so with the belts it is no longer the plain look's green meadow. The lead's decision at 09:35Z: keep the opening where it is and retune the savanna row of `BELTS` (`src/island/pages/island/lib/climate-belts.ts`) to a green-gold grass that keeps most of its forest, since the tree meshes there ignore the belt.
 
+Done at 264d62d4: the savanna row is ground `0x7c8c38`, `keeps` 0.8, `dry` 0.15, canopy and `closes` as before. `belts-inlet-30-after.jpg` shows green-gold grass under the leafy trees. One thing it leaves: from 10 km (`belts-standing-after.jpg`) the inlet reads as grassland with dark patches and no drawn canopy, because the expected forest times 0.8 stays under the far cover's threshold, so the same place is wooded near and bare from afar.
+
 ## Left, for a new session
 
 1. **A hairline at tile edges shows from orbit** — vertical lines through the Sahara and central Africa in `belts-world0-orbit-after.jpg`. Ruled out: the far relief's normals (`FAR_RELIEF` at 0 keeps the lines) and the belts, which are per direction. Not tried: the coarser stand-in piece showing through at an edge; the skirt and edge-row geometry.
