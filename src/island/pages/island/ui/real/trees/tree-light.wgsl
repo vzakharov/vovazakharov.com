@@ -1,10 +1,12 @@
 // A tree's surface in the planet's air, in the air tables' units.
 
 import package::nature::shared::air::air_light::{air, airSkylight, airSunlight};
-import package::nature::shared::air::clear_sky::{PI};
 import package::island::shared::frame::air_lit::{MOON_IN_AIR, throughAir};
 import package::island::shared::frame::frame_block::{frame};
 import super::tree_constants::{TREE_BARK};
+
+/// A matte surface returns its albedo over this of what lands on it.
+const TREE_PI = 3.141592653589793;
 
 /// What a lamp toward `lamp` lays on foliage facing `normal` that `open` of
 /// the sky reaches: light wraps round a crown, since leaves face every way,
@@ -41,7 +43,7 @@ fn treeLit(
   if (material == TREE_BARK) {
     let sun = sunlight * max(dot(normal, air.sun), 0.0);
     let moon = moonlight * max(dot(normal, frame.moon.xyz), 0.0);
-    return throughAir(albedo / PI * ((sun + moon) * open + fill), about);
+    return throughAir(albedo / TREE_PI * ((sun + moon) * open + fill), about);
   }
   let sun = sunlight * onFoliage(normal, air.sun, open);
   let moon = moonlight * onFoliage(normal, frame.moon.xyz, open);
@@ -49,5 +51,5 @@ fn treeLit(
   let against = max(dot(normalize(about), air.sun), 0.0);
   let through =
     sunlight * pow(against, 3.0) * open * 0.55 * vec3f(1.0, 1.0, 0.35);
-  return throughAir(albedo / PI * (sun + moon + through + fill), about);
+  return throughAir(albedo / TREE_PI * (sun + moon + through + fill), about);
 }
