@@ -1,0 +1,200 @@
+{
+  "total": {
+    "inputTokens": 139,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 516874,
+    "cacheReadTokens": 12502802,
+    "outputTokens": 88133,
+    "thinkingTokens": 36137,
+    "responses": 74,
+    "costUsd": 14.296976400000002
+  },
+  "estimate": {
+    "at": "2026-12-03T08:01:51.254Z",
+    "subjectLine": "feat: instanced trees in the island's real look, first skeletons",
+    "parts": [
+      {
+        "hours": 6.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "a new instanced layer on a raw-WebGPU seam, with block holding and upload budgets, is rendering work nobody junior ships unsupervised"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "procedural skeletons and leaf cards per kind sit between art and shader"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-02T23:47:18.700Z",
+    "contextTokens": 124497,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 48616,
+      "cacheReadTokens": 64059,
+      "outputTokens": 837,
+      "thinkingTokens": 407,
+      "responses": 1,
+      "costUsd": 0.8241638
+    }
+  },
+  "sessionId": "f22028d0-05b9-57b0-8b17-caae8a888f04",
+  "branch": "claude/island-trees",
+  "cwd": "/home/user/vovazakharov.com/src",
+  "openingPrompt": "You are a member of a team; this message is your whole brief, written by the lead session (`session_01WLCYzx9AHgVwSKJhKGdUch`). Write English. You have been rou…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzxMpXsEPqwfD9YEGGg",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-02T23:47:13.167Z",
+  "lastResponseAt": "2026-12-03T00:28:07.230Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 139,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 516874,
+    "cacheReadTokens": 12502802,
+    "outputTokens": 88133,
+    "thinkingTokens": 36137,
+    "responses": 74,
+    "costUsd": 14.296976400000002
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-fable-5-2/standard": {
+      "inputTokens": 139,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 516874,
+      "cacheReadTokens": 12502802,
+      "outputTokens": 88133,
+      "thinkingTokens": 36137,
+      "responses": 74,
+      "costUsd": 14.296976400000002
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-02T23:51:15.121Z",
+      "trigger": "auto",
+      "compactedFrom": 227090,
+      "summaryChars": 19287,
+      "reorientation": {
+        "endedBy": "oriented",
+        "endedOn": null,
+        "endedAt": "2026-12-02T23:51:17.643Z",
+        "contextTokens": 132118,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 9,
+        "byTool": {
+          "Read": 9
+        },
+        "estimatedTokens": 34096,
+        "estimatedUsd": 0.6520304
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-03T00:00:19.690Z",
+      "trigger": "auto",
+      "compactedFrom": 226137,
+      "summaryChars": 20535,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/island/pages/island/ui/real/trees/trees-layer.ts",
+        "endedAt": "2026-12-03T00:00:29.127Z",
+        "contextTokens": 146041,
+        "spend": {
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 73570,
+          "cacheReadTokens": 200063,
+          "outputTokens": 795,
+          "thinkingTokens": 216,
+          "responses": 2,
+          "costUsd": 1.2489645999999999
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 11994,
+        "estimatedUsd": 0.2854572
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-03T00:28:04.562Z",
+      "trigger": "auto",
+      "compactedFrom": 225354,
+      "summaryChars": 17691,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 56145,
+          "cacheReadTokens": 70712,
+          "outputTokens": 208,
+          "thinkingTokens": 62,
+          "responses": 1,
+          "costUsd": 0.9207984
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 193,
+    ".ts": 4657,
+    ".json": 5,
+    ".tsx": 0,
+    ".scss": 7,
+    ".wgsl": 1196
+  }
+}

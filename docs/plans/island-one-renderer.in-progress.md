@@ -263,9 +263,10 @@ unless it says otherwise.
 | Frame kit: `pages/cube` → `gpu`         | Opus   | `session_01WLCYzxre8n9X1ndG7AzorK` | `claude/island-gpu-kit`         | merged    |
 | Rivers as a pure model                  | Fable  | `session_01WLCZ111UWP7u4hHozNxAKA` | `claude/island-rivers`          | in flight |
 | Trees in `real`                         | Fable  | `session_01WLCYzxMpXsEPqwfD9YEGGg` | `claude/island-trees`           | in flight |
-| Outdoors: `widgets/outdoors` → `nature` | Fable  | `session_01WLCYzzo3PhgtskHu2t8cTJ` | `claude/island-nature-outdoors` | in flight |
+| Outdoors: `widgets/outdoors` → `nature` | Fable  | `session_01WLCYzzo3PhgtskHu2t8cTJ` | `claude/island-nature-outdoors` | merged    |
 | Raw-WebGPU renderer, look `real`        | Fable  | `session_01WLCYzyBC6X23XW5L3Ne5hb` | `claude/island-real-renderer`   | in flight |
 | Air as GPU lookup tables                | Fable  | `session_01WLCYzyf6PejuFueosEusUb` | `claude/island-air-tables`      | merged    |
+| The sea on the planet, in `real`        | Fable  | `session_01WLCYzwPpKGuwKZKb3bVgQE` | `claude/island-sea`             | in flight |
 | Climate belts as a pure model           | Opus   | `session_01WLCYzyMuGtHLdewk2L953X` | `claude/island-climate`         | in flight |
 | The island board, kept for the run      | Sonnet | `session_01WLCYzzFLf4BcBczVqozUz7` | `claude/island-board`           | standing  |
 
@@ -361,26 +362,28 @@ is the lead's: read it, never edit it.
   and `show` on a tile's lifetime). Published to preview slot 2,
   https://preview2.vovazakharov.com/island, at the operator's ask (23:44Z:
   "let's put out a preview in slot 2, if there's anything tangible to preview");
-  the lead republishes after each push that changes what a look shows. Next
-  there: the lead branch merged in and presenting moved onto the kit.
+  the lead republishes after each push that changes what a look shows. Its order
+  from 00:22Z: the lead branch merged in, trees' ground patch taken, presenting
+  through the kit, the air tables on the stage with the sky from `airSky`, and a
+  named call site in the land fragment for the sea's veil.
 - **In flight**: trees in `real` (`claude/island-trees`, from the renderer's
-  c9b3f892): instanced through the tenant seam first, then a branching skeleton
-  with leaf clusters, GPU-baked impostors, a canopy with depth.
-- **Built**: the climate (merged from 30263c9c) and the drainage network,
-  `src/island/entities/terrain/drainage` (merged from a1f43fcc): a priority
-  flood from the coast on a cube-sphere grid, discharge, reaches, lakes, rolled
-  courses, deltas; world 1 at 10 km cells takes 21–28 s on one thread.
-- **In flight**: rivers, package 2 (`claude/island-rivers`): rain and
-  evaporation from the climate, flats, the build in a worker in about a second,
-  then valleys carved into the land's height in every look, water not yet drawn;
-  the climate's pass over East Asia, Brazil and the Great Plains; the outdoors
-  move (`claude/island-nature-outdoors`), merging the lead branch with the
-  water's look moved; the board keeper.
-- **Left, wave 1**: the outdoors move merged; `real` merged and presenting
-  through the kit.
-- **Left, wave 2** (parallel, on the new renderer): sea on the planet; air
-  tables and sky; land materials with the cube's sand near the eye; trees;
-  clouds; exposure, bloom and the temporal rung with a frame-time pass.
+  c9b3f892): instanced trees stand at 8b1839a9, held per block of sixteen
+  placing cells around the eye; next a branching skeleton with leaf clusters,
+  GPU-baked impostors, a canopy with depth. It lands after the renderer.
+- **Built**: the climate (merged from 30263c9c); the drainage network,
+  `src/island/entities/terrain/drainage` (merged from b2a6b14b): a wandering
+  priority flood from the coast, runoff from the climate's rain, reaches, lakes,
+  rolled courses, deltas, 16–30 s on one thread; the cube's outdoors as
+  `@/nature/shared/*` (merged from ef9a04c8, six cube eyes pixel-identical).
+- **In flight**: rivers, package 2 (`claude/island-rivers`): the build in a
+  worker in about a second, then valleys carved into the land's height in every
+  look, water not yet drawn; the climate's pass over East Asia, Brazil and the
+  Great Plains; the board keeper.
+- **Left, wave 1**: `real` merged and presenting through the kit.
+- **Wave 2** (parallel, on the new renderer): the sea on the planet, started
+  00:29Z from the renderer's 1afd0a5f; air tables and sky, the renderer's; left:
+  the cube's sand near the eye, clouds, the temporal rung with a frame-time
+  pass.
 - **Left, wave 3**: the board's open items (straight coasts, forest from 300 m,
   meadow clearings, snow and alpine stripes, inside a cloud, the sea's 256 m
   repeat, swell heading from wind), then three.js removed.

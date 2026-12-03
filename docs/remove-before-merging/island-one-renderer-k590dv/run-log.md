@@ -105,3 +105,23 @@ At the 23:55Z check-in:
 - **`claude/island-rivers`** — c380cc68: a first drainage map of world 1 on 10 km cells. Straight diagonals across flats, stepped widths, speck lakes; the session has the list. The operator, in that session, of the cruder first frame: "lol that's something worth pinning on the board" — asked for it to be committed.
 - **`claude/island-board`** — version 9, merged at a55e450d. Sent: the rivers pair, the climate pairs, and a rewording of the first-tile card after the operator asked whether the `real` frame is the final look ("currently both 'before' versions look better") — it is the scaffold, and the card must say so.
 - **The plan** lost its run log to this file, to come back under the 400-line cap.
+
+At the 00:21Z check-in:
+
+- **`claude/island-nature-outdoors`** — ef9a04c8, final report: a pure move, six cube eyes with no pixel differing. Merged at b5417381, gates green (2565 tests), archived. What it says breaks on a planet: `seaface` writes the cube's three targets and reads its wave maps at group 1; the shore is `length(xz)` from an origin; the sea is one flat plane with one swell course.
+- **`claude/island-rivers`** — b2a6b14b, merged at d377c9fe: runoff from the climate's rain, a flood that wanders across flats, continuous widths, lakes that need inflow. Earth reads as Earth (Amazon, Congo, Nile, Mississippi basins; a dry Sahara, Arabia and Australia); world 1 has long trunks, and its central lakes are still a broken cluster. It stays on package 2: the build in a worker, then the carve.
+- **`claude/island-trees`** — 8b1839a9: instanced trees stand in `real`. It cannot land before the renderer, whose two files its ground patch touches.
+- **`claude/island-real-renderer`** — still 1afd0a5f, without the lead branch. Sent its order: merge the lead branch first, take trees' patch, present through the kit, air tables on the stage, a call site in the land fragment for the sea's underwater veil; asked whether `prepare` gains the frame's encoder.
+- **`claude/island-climate`** — no push since its merge of the lead branch at 23:51Z; still on the extra pass.
+- **`claude/island-board`** — version 15, merged at e15aeb63.
+
+At 08:35Z on 2026-12-03, after the weekly limit reset and the operator's re-scope (in `revive.md`); the sea's start at 00:29Z is the line below:
+
+- **Every building session was cleared and revived overnight or this morning**, and each revive's summary stopped before the lead's orders of 08:07Z–08:29Z. The orders were sent again, whole and self-contained, at 08:33Z–08:36Z; a message to a session that may be revived says everything it needs.
+- **`claude/island-real-renderer`** — c520ae30, merged at c01a6b47: the air on the stage (33859fc1), six pairs of `plain` against `real` under `frames/real-renderer/`, a projection test. The lead read `km10-after` and `m100-after`: lit, hazed land under a clear sky, the sea a flat navy stand-in. Ordered, in this order: the operator's bug (whole tiles in the sea's colour inside the land, intermittent), the land coloured by climate belt, `island-scene.ts` under 400 lines. Told not to merge the lead branch until it type-checks.
+- **`claude/island-trees`** — 35cb0b0a, idle: tree shade and a far canopy shell on top of f29eca39, without the renderer's air. Ordered: the repair push first (the air's light in place of `LAMPS`, its four red gates), then skeleton trees with leaf clusters near the eye, about three hours.
+- **`claude/island-rivers`** — 07a56236, interrupted in a turn on the valley cut. Ordered: park that work, then answer with a form and a size for rivers seen from the air before building them.
+- **`claude/island-sea`** — d0e5a361, stopped with its brief on its branch, archived. Not merged.
+- **`claude/island-climate`** — 6b4641dc, pass 3, merged at c57aebae, archived; `report-climate.md`.
+- **Lead branch** — c01a6b47. Red: `typecheck` (trees' `LAMPS`), trees' four gates, `island-scene.ts` at 431 lines. Slot 2 holds the renderer's 33859fc1.
+- **`claude/island-sea`** — started 00:29Z, `session_01WLCYzwPpKGuwKZKb3bVgQE`, from the renderer's 1afd0a5f without waiting for its merge: the renderer was deep in a tile seam, and the lead branch merges into its branch with one conflict (`src/island/scripts/shoot-island.ts`), which the sea session resolves first and yields on when the renderer's own merge lands.

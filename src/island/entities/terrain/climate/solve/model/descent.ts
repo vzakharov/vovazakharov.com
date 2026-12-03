@@ -14,8 +14,11 @@ import { rowLatitude } from '../../circulation';
 const TROPICS = 30;
 /** Rain this far above its latitude's mean, mm a year, heats fully. */
 const FULL_HEAT_MM = 2000;
-/** The descent sits this far west of its heat, degrees of longitude. */
-const WEST = 25;
+/**
+ * The descent sits this far west of its heat, degrees of longitude: India's
+ * monsoon sinks over Arabia and the eastern Sahara, not over the Ganges beside it.
+ */
+const WEST = 60;
 /** The descent sits this far poleward of its heat, degrees of latitude. */
 const POLEWARD = 10;
 /** The half-sizes of the heat a cell feels, degrees of latitude and longitude. */

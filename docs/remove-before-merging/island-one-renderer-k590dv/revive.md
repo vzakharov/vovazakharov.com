@@ -1,71 +1,83 @@
-Covers: 72198aa6-8765-57c0-a63e-52fd2197626c through 2026-12-02T20:39:21.625Z
+Covers: 72198aa6-8765-57c0-a63e-52fd2197626c through 2026-12-03T00:28:00.969Z
+Covers: a31dafe7-02d8-4c4b-9c7f-c50caa86b796 through 2026-12-02T23:57:31.738Z
 
-The lead session of a `/carte-blanche` run. The plan file, `docs/plans/island-one-renderer.in-progress.md`, is the lead's own memory and holds the task verbatim, the operator's answers verbatim, the decisions with what each beat, the roster with session ids, and the rules every team member works under. Read it whole first; this file carries only what it does not.
+The lead session of a `/carte-blanche` run. The plan file, `docs/plans/island-one-renderer.in-progress.md`, is the lead's own memory and holds the task verbatim, the operator's answers verbatim, the decisions with what each beat, the roster with session ids, and the rules every team member works under; `run-log.md` beside this file holds where each session stood at every check-in. Read both first; this file carries only what they do not.
+
+The transcript file of `72198aa6` holds the whole chain: the first lead (19:19Z–21:10Z), the reviver `a31dafe7` (22:56Z–23:57Z), whose turns the harness copied into it after a container restart, and the same lead continued under the old id (00:00Z–00:29Z).
 
 ## Standing constraints
 
 - The plan's § "The operator's standing rules" and § "For every team member", as written there.
-- "Also switching to English to save on tokens" — the lead answers in English for this run. Whether it is this run only was asked and not answered; treated as this run only, so the operator's voice entry is unchanged.
-- "the muthur session can go with opus" — applied; that session is archived.
-- A session the operator paused by hand does not resume on the lead's word: each one held, and its permission classifier refused commits and pushes, until the operator typed the word in that session. A resume, a push or a commit there is asked of the operator as a fenced line to type into that session.
+- The lead answers in English: "Also switching to English to save on tokens" (2026-12-02), said again on 2026-12-03 after a Russian message: "ah yes, and let's switch to English to save on tokens". Whether it outlives the run was asked once and not answered; the operator's voice entry is unchanged.
+- **The budget is rationed, not small** (2026-12-03 08:04Z): "it's not that it's "small", technically it's bigger than it was -- but as the week has just started, we need to ration to not run out of it prematurely (no need to relay this to everyone, that's just for your context)".
+- A session the operator paused by hand does not resume on the lead's word; a resume, a push or a commit there is asked of the operator as a fenced line to type into that session.
 - To stop a child: `interrupt_session` first, then the message. A `send_message` alone waits in a queue the child reads only between turns.
+- A session is archived when its final report is merged ("why isn't air tables archived yet?").
 
 ## The conversation
 
-All of it is in `revive/2026-12-02T19-22-72198aa6-{1,2}.md`, verbatim. In order:
+Verbatim in `revive/`: `2026-12-02T19-22-72198aa6-{1,2}.md` and `2026-12-02T22-56-a31dafe7.md`. In order, with what each reply settled:
 
-1. **19:22Z** — `/carte-blanche так, ну давай дальше украшать наш остров …` (the task; verbatim in the plan). Two questions inside it: why the cube's opening scene looks more real than the island, and what three.js buys against the "clean" approach; the outcome wanted is "и украсить, и оптимизировать, и свести воедино то, что сводится". **Reply:** the techniques differ (the island is three.js TSL computing everything per pixel into 8-bit sRGB; the cube is raw WebGPU with HDR, FFT sea, fitted air), so the island moves onto the cube's pipeline as a fourth look `real` beside the old ones. Four sessions started. Five questions asked once with defaults, plus an offer to pull muthur's changes in.
-2. **19:50Z** — "а когда будут тысячи деревьев?" / "ну а если они появятся? уж материалы и тени точно появятся" / "можно на пробу, да, но без "сонного"…" / "запасной webgl2 меня не беспокоит, а вот необходимость (не) изобретать велосипед -- ¯\\\_(ツ)\_/¯ . Но не хочу чтобы ты прочитал мои слова как "Нет, ни за что, оставляем three.js"" / "по остальным вопросам не возражаю". **Reply:** trees are instanced either way; materials are fifty lines; shadows are the one real wheel, so removing three.js is no longer settled — it stays beside `real` until `real` has shadows and materials at least as good. The temporal rung is tried with drowsiness at 0. The lead also withdrew its own "no control over passes" as overstated.
-3. **20:00Z** — "technology aside, какие планы именно по "украшательству" на это заход? что станет лучше, чем в прошлый раз?" with four remarks "НЕ в смысле "вот это делай"" (ugly trees, trypophobic clouds and maybe rain, climate belts on world #0, the lead's own ideas), and "а ещё, какая-то сессия должна вести борду". **Reply:** the eight-item list now in the plan's § "What gets prettier"; the climate session and the board keeper started; board published.
-4. **20:10Z** — "let's have a new session update from muthur, then merge into main, and all existing subsessions rebase onto it -- it has a new "revive" skill which I think might be needed because we'll run out of the 5-hour limit soon. Also switching to English to save on tokens"
-5. **20:10Z** — "ask the sessions to pause while we're at it. the muthur session can go with opus". **Reply:** all six asked to pause; the sync started on Opus; merge rather than rebase, since the branches are pushed. Asked whether English is for this run only.
-6. **20:20Z** — "no one listening to the lead smh. Asked them to pause individually. Still feeling like we won't make it lol". **Reply:** the pause message sat in a queue; interrupt first from now on. Then, as reports came in: each session's stopping point, the sync merged to `main` as fd5a1233 at 20:37Z, every child told to merge `main` and resume, and — since the hand-typed pauses outranked that — the line for the operator to type in each session. Last reply, 20:39Z: the board carries the run's cards.
-
-After that the session recorded only the 21:10Z scheduled check-in, which met "You've hit your 5-hour limit · resets 10:50pm (UTC)" three times and did nothing.
+1. **19:22Z–20:39Z, first lead** — the task, the batch of questions and their answers, the decoration list, the muthur sync to `main`, the pause nobody heard. All of it is in the plan's §§ "The operator's standing rules", "The batch of questions", "Steering, verbatim".
+2. **22:56Z** — "I revived the subsessions, see if they're aware of what they're in the middle of". All six were; the table is in the run log.
+3. **23:00Z** — "this one got a bit confused I think, make sure it has all info it might need" (the renderer session). It had been cleared under its own session id, so `/revive` saw no predecessor; the lead committed its brief and their exchange as `brief-real-renderer.md`.
+4. **23:05Z, on the board** — before and after for every board picture; a standing rule in the plan.
+5. **23:35Z** — "frame kit seems alive" (it was; the lead's nudge was unneeded) and "why isn't air tables archived yet?" (no reason; archived).
+6. **23:37Z, 23:40Z** — rivers, as a procedural deterministic model across worlds; started at once. Verbatim in the plan.
+7. **23:41Z** — "what was "air tables" about btw? it didn't seem to have generated a single pic. same goes for "outdoors into nature"". **No reply to this is on record**: the next prompt arrived before one was written. The short answer: both are plumbing under the picture — the tables are the sky and haze `real` will draw with (their frames, a hazy ridge and the limb from 300 km, are on the board), and the outdoors move is the cube's sea, sand and clouds made importable by the island, proven by frames that did not change.
+8. **23:43Z** — "let's put out a preview in slot 2, if there's anything tangible to preview". Published from the renderer's branch: https://preview2.vovazakharov.com/island, `real` on key 4.
+9. **23:47Z** — "this (to the right) is not the final look, is it? because currently both "before" versions look better". It is the scaffold; the card says so. The lead's forecast: `real` wins a pair first when the sea and air land on it.
+10. **2026-12-03 08:00Z, to the session writing this file** — "так, ну мы не успели уложиться до недельного сброса, так что теперь только "начало недели" и размахнуться уже не можем. Давай доводить что есть до какого-то минимально презентабельного состояния и оставлять остальное на следующий "конец недели", на этом или другом акке (только так чтобы потом можно было подобрать одним промптом, без описания всей подноготоной)". The lead read it as "stop where we stand" and sent every session a wind-down order at 08:03Z (the later messages call it "my 08:05Z order").
+11. **08:05Z** — "also, I'm not necessarily saying "wrap up where we are," I'm saying bring this to a "minimum presentable product" that shows some meaningful advance compared to before this entire run". The orders to the renderer, the sea and rivers were replaced; § "Decisions" has the cut.
+12. **08:06Z** — "will we be able to see rivers rendered in some form, or are we too far away from that?" Not far in a painted form, far as carved valleys with water; the rivers session was asked for its own size of the first before building.
 
 ## Intent
 
-One renderer for the island and the cube, the island made prettier and faster on it, and what can be shared between the two apps shared. Ruled out: decorating the three.js looks further; treating the operator's four decoration remarks as orders; reading his doubt about reinventing wheels as "keep three.js at all costs".
+One renderer for the island and the cube, the island made prettier and faster on it, and what can be shared between the two apps shared. As of 08:05Z on 2026-12-03 the run is brought to a minimum presentable product on a rationed budget — `real` showing a real advance over the three.js looks — and the rest is left for a later run that one prompt can start, possibly on another account, so nothing the next lead needs may live only in a session. Ruled out by the operator: stopping where the run stood.
 
 ## Decisions
 
-In the plan's § "Decisions" and § "The batch of questions". Not in the plan:
+In the plan's § "Decisions". Taken since and not there:
 
-- **Trees wait for the renderer's per-tile-buffer seam**, and the renderer session was asked to say in one line when it exists. No trees session has been started; the lead also held off adding a Fable session close to the limit.
-- **The board keeper is the only editor of `src/island-board/**`\*\*; the lead sends "add this" and merges its branch.
-- **`pnpm board refile` rewrites four unrelated `beauty-*.yaml` files** — existing drift; the keeper was told to leave them out and say which layout the board's docs mean to keep. No answer recorded.
+- **The product is new things to see, in `real`** (08:25Z, the operator on the lead's "beating the old looks": "not necessarily "beating", and real vs old is more of an underhood mechanics, I'd rather see some new stuff visible (climate, rivers, detailed trees -- any combination of that that fits the lower budget) than make the same exact environment as before look "better""): the land coloured by climate belt (the renderer session, its last step), rivers seen from the air as a layer of their own (the rivers session, sized by it first), and detailed trees near the eye — a rolled skeleton with leaf clusters, about three hours (the trees session). All three stand in the light the renderer landed at 33859fc1 (the kit's HDR frame, lens and bloom; sky, sunlight and haze from the air tables). Beaten twice: closing every package at its step in hand, and the lead's first cut, the cube's light and sea at the inlet judged against `fine`.
+- **Out of the product, for the next run**: the sea on the planet (its session interrupted at 08:26Z and told to push what it has with a brief at `docs/remove-before-merging/island-sea/brief.md`), clouds, the cube's sand near the eye, shadows, tree impostors and the canopy from 300 m, the river carve and water proper, the temporal rung, three.js removed.
+- **The climate session closed**: pass 3 merged from 6b4641dc, its notes in `report-climate.md`, archived.
+- **The lead merged the renderer's and trees' branches into its own**, so the three building sessions start from one base; they talk to each other directly about the seam and merge each other's pushes.
+- **The board keeper publishes once more**, a closing version, on the lead's one message.
+- `pnpm board refile` rewrites four unrelated `beauty-*.yaml` files — existing drift; the keeper was told to leave them out. No answer recorded on which layout the board's docs mean to keep.
 
 ## Errors and dead ends
 
-- The first launch of the sync session was refused over its opening line and went through reworded.
-- The container's `PUPPETEER_EXECUTABLE_PATH` names Chromium 158, which loses its WebGPU device at the first canvas present; the probe now covers a browser the environment names too (5d08aeed).
-- The shoot set's "inlet beach" point stands in a forest; the dune shore was shot for the baseline instead.
-- The lead's pause went unheard and the operator paused each session himself: "no one listening to the lead smh".
+- The container's `PUPPETEER_EXECUTABLE_PATH` names Chromium 158, which loses its WebGPU device at the first canvas present; the probe covers it (5d08aeed).
+- The shoot set's "inlet beach" point stands in a forest; the standing pose is in the plan.
+- The 5-hour limit cut the lead off twice (21:10Z, 00:29Z), the second time mid-step with two edits uncommitted; they are committed as 65d2684d.
+- The plan file is at exactly 400 lines, the cap: a line added there is a line moved to the run log.
 
 ## State
 
-Checked at 2026-12-02T22:58Z.
+Checked at 2026-12-03T08:08Z. A fallback check-in is armed for 09:38Z (`trig_01HJpPbwmZXoBEgPzqK2nsLA`).
 
-- **Lead branch** `claude/island-one-renderer-k590dv`, head c9308633 before this file's commit, level with origin, `main` (fd5a1233) merged in. No PR. Plan: `docs/plans/island-one-renderer.in-progress.md`.
-- **No scheduled check-in is armed**: the 21:10Z one fired into the limit and is spent.
-- **The team**, each revived by the operator around 22:55Z, heads as on origin:
-  - `claude/island-gpu-kit` — 612327b5. Revived; `main` merged. Was holding for the operator's "go on". Left: the history weight as a parameter of the temporal resolve, gates, re-shoot and diff against `tmp/kit-before`, report.
-  - `claude/island-nature-outdoors` — b9ae9bf8, on GitHub for the first time, step 2 (sea state and wave field) merged in from its local `nature-work`. Step 1's six frames were pixel-identical to the reference; step 2's frames not shot when it revived. Left: step 2's frames, sand, the water's look, report.
-  - `claude/island-real-renderer` — 815b784d on origin. Not cleared: `/revive` found no earlier session and it went on with its own context, fixing the shared base types `type-overlap` asks for, then the land colour in WGSL. It has the frame kit's API from the lead's 20:38Z message.
-  - `claude/island-air-tables` — 6ae1449e. Revived; `main` merged. Was holding for the operator's "continue". Left: `/dry`, `/tend-prose`, gates re-run after the merge, final report.
-  - `claude/island-climate` — 55171da8, the monsoon fix that had been sitting half-edited in the container, now committed. Left: redraw Earth's maps, tests, gates, report.
-  - `claude/island-board` — 0d5db697. Revived, idle, nothing owed to the operator; the board is published as version 3 with the "One renderer" zone. Not checked by anyone: the published page in a browser, and whether its comment watch is registered.
-- **Nothing is merged into the lead branch from any child yet.**
-- **Estimate**: the earlier session's figure covered the whole run; split in this session — see `.claude/costs/sessions/2026-12/claude/island-one-renderer-k590dv/`.
+- **Lead branch** `claude/island-one-renderer-k590dv`, pushed at 94001c24: board version 16 (6cb5ba80), the renderer's 1afd0a5f (73e3bef6; the one conflict was a comment in `src/island/scripts/shoot-island.ts`) and trees' f29eca39. **Red there, all from trees' unfinished step and sent to that session**: `format:check` (`tree-blocks.test.ts`), `knip` (three unused exports), `type-overlap` (four groups), `lint:files` on `ui/real/tile-tenants.ts` lines 48 and 100 (trees' ground patch). No PR.
+- **Merged and archived**: frame kit, air tables, outdoors, the muthur sync.
+- **Since 08:08Z**: the climate's pass 3 and the renderer's 33859fc1 are merged (c57aebae, pushed). With trees that head does not type-check — `ui/real/trees/tree-light` imports the `LAMPS` the renderer removed — and `island-scene.ts` is 431 lines; trees and the renderer each have theirs. Preview slot 2 holds the renderer's 33859fc1.
+- **At 08:50Z** the lead branch is 708d508d: the renderer's c520ae30 and trees' repair 864c8369 merged, `climate-table.ts` split by the lead (its constants in `solve-rates.ts`), every fast gate green; `island-scene.ts` at 431 lines is the one red left, the renderer's. Trees' relit shaders have not been drawn on a GPU, so slot 2 is not republished from the lead branch until a frame of them exists.
+- **Rivers were sized and told to go** (08:47Z): ribbons along the network's reaches in a layer under `ui/real/rivers/` — one static buffer, one draw, faded out below about 300 m, lakes only if the first frame shows them right — in 3–4 hours. Its valley carve is already in its head (b47aaecd: every look's land height reads the network; the build is in the builder worker, about 1.8 s for world 1) and was never seen in a frame, so its first shoot is a pair of the carve; if that is not clean it comes out of the head as a patch.
+- **Building the product**: the renderer (`session_01WLCYzyBC6X23XW5L3Ne5hb`: the land by climate belt, the scene file's split, pairs from orbit), trees (`session_01WLCYzxMpXsEPqwfD9YEGGg`: first the light and the red gates, pushed on their own; then the skeleton trees), rivers (`session_01WLCZ111UWP7u4hHozNxAKA`: its size for rivers from the air awaited before it builds).
+- **The sea is stopped and archived** (08:28Z): `claude/island-sea` @ d0e5a361, not merged and not to be merged as is. Its `docs/remove-before-merging/island-sea/brief.md` holds the brief and the handover: a triplanar FFT sea on the sphere and a per-tile sheet showing the bed under `ui/real/sea/`, never seen in a frame, based on the lead's 94001c24, with the cube's pixel check for its `nature` edits owed.
+- **Reported by the operator on slot 2** (08:27Z): "ocean tiles intermittently show through/instead of land ones" in `real` — whole tiles in the stand-in sea's colour inside the land. With the renderer, ahead of the belts.
+- **Swift's clouds look broken on slot 2** (the operator, 08:40Z, from a beach: torn, smeared sheets; "no need to fix at this point"). Unconfirmed and not compared with `main`. No cloud file changed in the run; the scene's frame loop around the three.js looks did (`island-scene.ts`, `three-painter.ts`, `scene-look.ts`), and swift's clouds are the one part that carries pixels over from the last frame by the eye's motion (`swift-clouds.ts`). **Withdrawn by the operator at 08:45Z**: "compared with main, can't see any difference for a (new) spot, perhaps was just a weird spot the first time". Nothing owed.
+- **The controls list** names `real` and key 4 (d50e1579); the digits already picked it.
+- The board keeper (`session_01WLCYzzFLf4BcBczVqozUz7`) is idle until the closing batch.
+- **Preview slot 2** holds the renderer's c9b3f892; it is republished from the lead branch when a look changes there.
+- **Estimates**: `a31dafe7`'s is cut to what was built under it; this session carries the wind-down.
 
 ## Pointers
 
-- Transcript: session id `72198aa6-8765-57c0-a63e-52fd2197626c`, in this container; the web session is https://claude.ai/code/session_01WLCYzx9AHgVwSKJhKGdUch.
-- Board: https://claude.ai/artifact/QFpMrJiGMFhjx8PQUHy834, kept by `session_01WLCYzzFLf4BcBczVqozUz7`.
-- Each child's brief is the first message of its session (ids in the plan's § "The team"); each child's own `revive.md` is under `docs/remove-before-merging/island-<package>/` on its branch.
-- A child's latest words: `list_events` on its session with `kinds: ["assistant","result"]` — the result is too large to read raw, so reduce it to the text blocks.
-- Baseline frames: `docs/remove-before-merging/frames/`.
+- Web session: https://claude.ai/code/session_01WLCYzx9AHgVwSKJhKGdUch.
+- Board: https://claude.ai/artifact/QFpMrJiGMFhjx8PQUHy834.
+- A child's latest words: `list_events` on its session with `kinds: ["assistant","result"]`, reduced to its text blocks.
+- Baseline frames: `docs/remove-before-merging/frames/`. Reports already in: `report-air-tables.md` beside this file.
 
 ## Next step
 
-The operator's latest: "I revived the subsessions, see if they're aware of what they're in the middle of" — answer that from each session's own report. Then the lead's standing work: take each child's report as it arrives, merge finished branches into the lead branch (frame kit before the renderer adopts it), keep the plan's stopping points current, start the trees package once the renderer reports its per-tile-buffer seam, and send new frames to the board keeper.
+Answer the rivers session's sizing. Take each report as it arrives: merge the head, gates, push, archive the session, and copy its "what is left" lines into the handover. When the product's pairs are in and `real` wins them: the closing batch to the board keeper, preview slot 2 republished from the lead branch, the plan's "Built, in flight, left" rewritten as the handover and the file renamed `island-one-renderer.paused.md`, a draft PR opened so the run has one address, and the resume prompt given to the operator.

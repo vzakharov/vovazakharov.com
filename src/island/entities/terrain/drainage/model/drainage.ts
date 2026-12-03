@@ -2,8 +2,22 @@ import type { Vec3 } from '@/island/shared/globe';
 
 import { cellArea, cellCentre, cellCount, neighbours } from './drainage-grid';
 
-/** The rain over direction `p`, whose ground stands at `height` metres: millimetres a year. */
-type Rain = (p: Vec3, height: number) => number;
+/**
+ * The water that runs off the ground at direction `p`, standing at `height`
+ * metres: millimetres a year.
+ */
+type Runoff = (p: Vec3, height: number) => number;
+
+/**
+ * The share of a year's `rain` (millimetres) the ground sheds where the
+ * year's mean air is `temperature` °C, the rest evaporating — Turc and
+ * Pike's curve: nearly all of it in the cold and the wet, nearly none in a
+ * hot desert.
+ */
+export function runoff(rain: number, temperature: number): number {
+  const thirst = Math.max(50, 60 * temperature);
+  return rain - rain / Math.hypot(1, rain / thirst);
+}
 
 /** The cell a cell of the sea drains to, and the lake a cell outside every lake is in. */
 export const NOWHERE = -1;
@@ -28,10 +42,15 @@ export type Drainage = {
   readonly order: Int32Array;
 };
 
-/** How much higher than its receiver a cell of filled ground stands at least, metres. */
+/**
+ * How much higher than its receiver a cell of filled ground stands, metres,
+ * about: `wander` scales it per cell between `1 ∓ WANDER`, so water crosses
+ * flat ground by a wandering path rather than along the grid.
+ */
 const FALL = 0.01;
+const WANDER = 0.8;
 export const SECONDS_A_YEAR = 31_557_600;
-const UNIFORM_RAIN: Rain = () => 1000;
+const UNIFORM: Runoff = () => 1000;
 
 /** A binary min-heap of cells by key, ties to the lower cell. */
 function cellHeap(keys: Float32Array) {
@@ -81,11 +100,13 @@ function cellHeap(keys: Float32Array) {
  * The drainage of the world whose ground stands at `heightAt(p)` metres over
  * direction `p`, sea where that is not above zero: a priority flood inwards
  * from the sea, each cell draining to the one the flood reached it from.
+ * `wander` is a value on `[−1, 1)` per cell, the world's own.
  */
 export function buildDrainage(
   heightAt: (p: Vec3) => number,
   level: number,
-  rain: Rain = UNIFORM_RAIN,
+  rain: Runoff = UNIFORM,
+  wander: (cell: number) => number = () => 0,
 ): Drainage {
   const cells = cellCount(level);
   const ground = new Float32Array(cells);
@@ -118,7 +139,12 @@ export function buildDrainage(
       const next = ring[k] ?? 0;
       if (reached[next] === 1) continue;
       reached[next] = 1;
-      surface[next] = Math.max(ground[next] ?? 0, (surface[cell] ?? 0) + FALL);
+      const standing = ground[next] ?? 0;
+      const floor = surface[cell] ?? 0;
+      surface[next] =
+        standing > floor + 2 * FALL
+          ? standing
+          : Math.max(standing, floor + FALL * (1 + WANDER * wander(next)));
       receiver[next] = cell;
       order[ordered] = next;
       ordered += 1;
