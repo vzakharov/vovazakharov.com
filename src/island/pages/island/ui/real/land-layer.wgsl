@@ -1,12 +1,14 @@
 // The land: every tile piece the eye selects, in the country's colours on the
-// mesh's own shape, lit by the frame's lamps.
+// mesh's own shape, lit and veiled by the planet's air.
 
 import package::island::shared::frame::frame_block::{frame, PLANET_RADIUS};
-import package::island::shared::frame::lamps::{matteUnderLamps};
+import package::island::shared::frame::air_lit::{matteInAir, throughAir};
 import super::land_bands::{landBands};
-import super::land_constants::{GROUND_STOPS, GROUND_STOP_COUNT, LAND_IRRADIANCE, LAND_OCTAVES_PLAIN};
+import super::land_belt::{beltOver, zoneOf};
+import super::land_constants::{GROUND_STOPS, GROUND_STOP_COUNT, LAND_OCTAVES_PLAIN};
 import super::land_ground::{LandGround};
 import super::land_noise::{tellLand};
+import super::slots::underwater::{underwater};
 
 /// How far a mesh's lean is drawn out from afar, so relief a pixel averages
 /// over still reads by its light: none within `FAR_FROM`, all of it past
@@ -87,6 +89,8 @@ fn landFragment(in: LandVarying) -> @location(0) vec4f {
     normalize(normal + lean * smoothstep(FAR_FROM, FAR_TO, away) * FAR_RELIEF);
   var ground: LandGround;
   ground.level = in.level;
+  ground.belt = beltOver(zenith);
+  ground.zone = zoneOf(ground.belt, in.level);
   ground.stops = groundColour(in.level);
   ground.steep = clamp(1.0 - dot(normal, zenith), 0.0, 1.0);
   ground.cover = in.cover.x;
@@ -107,5 +111,11 @@ fn landFragment(in: LandVarying) -> @location(0) vec4f {
         bands.rippled * smoothstep(0.3, 4.0, footprint) * 0.75,
       ),
     );
-  return vec4f(matteUnderLamps(bands.colour, lit, LAND_IRRADIANCE), shore);
+  let seen =
+    underwater(
+      matteInAir(bands.colour, lit, zenith, in.level),
+      max(-in.level, 0.0),
+      in.about,
+    );
+  return vec4f(throughAir(seen, in.about), shore);
 }

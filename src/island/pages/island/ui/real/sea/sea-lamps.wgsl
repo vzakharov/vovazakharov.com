@@ -1,29 +1,32 @@
-// What lights the planet's sea, in the frame's radiance: the one module the
-// sea asks for its sun, its moon and its sky, so whatever answers — the
-// frame's lamps and the sky's one colour here — is changed in one place.
+// What lights the planet's sea, in the air tables' units: the one module the
+// sea asks for its sun, its moon and its sky.
 
+import package::island::shared::frame::air_lit::{MOON_IN_AIR};
 import package::island::shared::frame::frame_block::{frame};
-import super::sea_block::{sea};
+import package::island::shared::frame::lamps::{PI};
+import package::nature::shared::air::air_light::{air, airSky, airSkylight, airSunlight};
 
-const PI = 3.141592653589793;
-
-/// What a white matte face square to the sun shows.
-fn seaSunLight() -> vec3f {
-  return frame.sunLamp.rgb * sea.sky.w / PI;
+/// What a white matte face square to the sun shows at the sea's level, where
+/// the sun stands at `lift` to up.
+fn seaSunLight(lift: f32) -> vec3f {
+  return airSunlight(0.0, lift) / PI;
 }
 
 /// What a white matte face square to the moon shows.
 fn seaMoonLight() -> vec3f {
-  return frame.moonLamp.rgb * sea.sky.w / PI;
+  return frame.moonLamp.rgb * MOON_IN_AIR / PI;
 }
 
-/// What a white matte face under the open sky shows of the sky alone.
-fn seaSkyFill() -> vec3f {
-  return frame.skyLamp.rgb / PI;
+/// What a white matte face under the open sky shows of the sky alone, at the
+/// sea's level where the sun stands at `lift` to up.
+fn seaSkyFill(lift: f32) -> vec3f {
+  return airSkylight(0.0, lift) / PI;
 }
 
-/// The sky's radiance along `way`, blurred over a lobe `deviation` of slope
-/// wide.
-fn seaSky(way: vec3f, deviation: f32) -> vec3f {
-  return sea.sky.rgb;
+/// The sky's radiance along `way` as water mirrors it, `fill` being the
+/// sky's fill there. The air's sky table is the sky about the eye, which is
+/// the sky over the water while the eye is low; an eye well up the air sees
+/// water far off under another sky, known there only by its fill.
+fn seaSky(way: vec3f, fill: vec3f) -> vec3f {
+  return mix(airSky(way), fill, smoothstep(2e3, 2e4, air.height));
 }

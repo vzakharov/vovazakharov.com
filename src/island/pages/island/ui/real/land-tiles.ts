@@ -8,6 +8,11 @@ import {
 import type { Vec3 } from '@/island/shared/globe';
 import { cubeTileId } from '@/island/entities/terrain';
 
+import {
+  BELT_LAYERS,
+  type BeltTable,
+  TEMPERATE,
+} from '../../lib/climate-belts';
 import { anchorOf, LAND_OCTAVES } from '../../lib/land-octaves';
 import { LAND_VERTEX, packTile } from '../../lib/pack-tile';
 import { indicesOutside } from '../../model/piece-indices';
@@ -43,14 +48,19 @@ type Shown = Vertexed & {
  * the scene's tile store, usable once `layer` has been built on a stage. A
  * tile wholly under the sea makes no surface, the sea being a layer of its
  * own. `shift` is the whole cells the world shifts the land's noise by, read
- * each frame.
+ * each frame. The land is all temperate until `setBelts` gives it a world's
+ * belts, and again once it gives none.
  */
 export function landTiles(shift: () => Vec3): {
   readonly surfaces: TileSurfaces<LandSurface | null, Indexed | null>;
   readonly layer: LayerMaker;
+  readonly setBelts: (belts: BeltTable | null) => void;
 } {
   let stage: Stage | null = null;
   let shown: Shown[] = [];
+  let belts = TEMPERATE;
+  /** Whether the GPU holds `belts`. */
+  let belted = false;
 
   const onStage = (): Stage => {
     if (stage === null) throw new Error('land tiles: no stage yet');
@@ -134,7 +144,7 @@ export function landTiles(shift: () => Vec3): {
 
   const layer: LayerMaker = (made) => {
     stage = made;
-    const { device, counts, frameLayout } = made;
+    const { device, counts, frameLayout, airLayout } = made;
     const compiled = device.createShaderModule({
       label: 'land',
       code: assemble([LAND_LAYER]),
@@ -147,6 +157,15 @@ export function landTiles(shift: () => Vec3): {
           visibility: GPUShaderStage.FRAGMENT,
           buffer: { type: 'uniform' },
         },
+        {
+          binding: 1,
+          visibility: GPUShaderStage.FRAGMENT,
+          // Read cell by cell: 32-bit floats filter on no device by default.
+          texture: {
+            sampleType: 'unfilterable-float',
+            viewDimension: '2d-array',
+          },
+        },
       ],
     });
     const block = new Float32Array(LAND_BLOCK_FLOATS);
@@ -155,17 +174,48 @@ export function landTiles(shift: () => Vec3): {
       size: block.byteLength,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
-    const landGroup = device.createBindGroup({
-      label: 'land',
-      layout: landLayout,
-      entries: [{ binding: 0, resource: { buffer: blockBuffer } }],
-    });
+    let beltTexture: GPUTexture | null = null;
+    let landGroup: GPUBindGroup | null = null;
+    /** The land's group over `belts`, made again when they change. */
+    const grouped = (): GPUBindGroup => {
+      if (landGroup !== null && belted) return landGroup;
+      beltTexture?.destroy();
+      const { rows, columns, texels } = belts;
+      const size = [columns, rows, BELT_LAYERS];
+      beltTexture = device.createTexture({
+        label: 'belts',
+        size,
+        format: 'rgba32float',
+        usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
+      });
+      device.queue.writeTexture(
+        { texture: beltTexture },
+        texels,
+        { bytesPerRow: columns * 16, rowsPerImage: rows },
+        size,
+      );
+      counts.uploads += 1;
+      counts.uploadBytes += texels.byteLength;
+      belted = true;
+      landGroup = device.createBindGroup({
+        label: 'land',
+        layout: landLayout,
+        entries: [
+          { binding: 0, resource: { buffer: blockBuffer } },
+          {
+            binding: 1,
+            resource: beltTexture.createView({ dimension: '2d-array' }),
+          },
+        ],
+      });
+      return landGroup;
+    };
     // A pass that keeps depth alone draws the same vertices with no fragment.
     const pipelineIn = pipelinesBy(({ format, depthFormat, samples }) =>
       device.createRenderPipeline({
         label: 'land',
         layout: device.createPipelineLayout({
-          bindGroupLayouts: [frameLayout, landLayout],
+          bindGroupLayouts: [frameLayout, landLayout, airLayout],
         }),
         vertex: {
           module: compiled,
@@ -273,7 +323,7 @@ export function landTiles(shift: () => Vec3): {
       draw: (pass, _view, into) => {
         if (shown.length === 0) return;
         pass.setPipeline(pipelineIn(into));
-        pass.setBindGroup(1, landGroup);
+        pass.setBindGroup(1, grouped());
         pass.setVertexBuffer(1, pieces);
         for (const [index, { vertices, drawn }] of shown.entries()) {
           pass.setVertexBuffer(0, vertices);
@@ -285,10 +335,19 @@ export function landTiles(shift: () => Vec3): {
       dispose: () => {
         pieces.destroy();
         blockBuffer.destroy();
+        beltTexture?.destroy();
+        belted = false;
         stage = null;
       },
     };
   };
 
-  return { surfaces, layer };
+  return {
+    surfaces,
+    layer,
+    setBelts: (next) => {
+      belts = next ?? TEMPERATE;
+      belted = false;
+    },
+  };
 }

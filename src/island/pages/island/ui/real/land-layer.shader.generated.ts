@@ -3,12 +3,14 @@
 
 import { wgsl } from '@/gpu/shared/shader';
 
-import { FRAME_BLOCK, LAMPS } from '@/island/shared/frame';
+import { AIR_LIT, FRAME_BLOCK } from '@/island/shared/frame';
 
 import { LAND_BANDS } from './land-bands.shader.generated';
+import { LAND_BELT } from './land-belt.shader.generated';
 import { LAND_CONSTANTS } from './land-constants';
 import { LAND_GROUND } from './land-ground.shader.generated';
 import { LAND_NOISE } from './land-noise.shader.generated';
+import { UNDERWATER } from './slots/underwater.shader.generated';
 
 export const LAND_LAYER = wgsl(
   'island/pages/island/ui/real/land-layer',
@@ -92,6 +94,8 @@ fn landFragment(in: LandVarying) -> @location(0) vec4f {
     normalize(normal + lean * smoothstep(FAR_FROM, FAR_TO, away) * FAR_RELIEF);
   var ground: LandGround;
   ground.level = in.level;
+  ground.belt = beltOver(zenith);
+  ground.zone = zoneOf(ground.belt, in.level);
   ground.stops = groundColour(in.level);
   ground.steep = clamp(1.0 - dot(normal, zenith), 0.0, 1.0);
   ground.cover = in.cover.x;
@@ -112,13 +116,21 @@ fn landFragment(in: LandVarying) -> @location(0) vec4f {
         bands.rippled * smoothstep(0.3, 4.0, footprint) * 0.75,
       ),
     );
-  return vec4f(matteUnderLamps(bands.colour, lit, LAND_IRRADIANCE), shore);
+  let seen =
+    underwater(
+      matteInAir(bands.colour, lit, zenith, in.level),
+      max(-in.level, 0.0),
+      in.about,
+    );
+  return vec4f(throughAir(seen, in.about), shore);
 }
 `,
   FRAME_BLOCK,
-  LAMPS,
+  AIR_LIT,
   LAND_BANDS,
+  LAND_BELT,
   LAND_CONSTANTS,
   LAND_GROUND,
   LAND_NOISE,
+  UNDERWATER,
 );

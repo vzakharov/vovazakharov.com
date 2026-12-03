@@ -1,5 +1,3 @@
-import type { WithOnError } from '@/kernel/shared/typings';
-
 import { length, sub } from '@/island/shared/globe';
 import { type Look, LOOKS, nextLook, THREE_LOOKS } from '@/island/shared/play';
 import type { CoastDistance } from '@/island/entities/terrain';
@@ -8,7 +6,6 @@ import {
   type Eye,
   eyeAt,
   headingOf,
-  type HintShowing,
   latchHint,
   lookHint,
   NO_HINT,
@@ -34,48 +31,17 @@ import { type Pace, paced } from '../lib/pace';
 import type { Pose } from '../lib/place-hash';
 import { startTilePool, type TilePool } from '../lib/tile-pool';
 import type { FilledTile } from '../lib/tile-protocol';
-import type { Dropped, Without } from '../lib/without';
+import type { Dropped } from '../lib/without';
 import { coastOf, groundOf, SEA_LEVEL, treeGround } from '../lib/world-ground';
 import type { TreeGround } from '../model/tree-placing';
-import type { IslandScene, LookTold } from './island-scene-api';
+import type { IslandScene, MountIslandSceneParams } from './island-scene-api';
 import { bindLookKeys } from './look-key';
-import type { Painter } from './painter';
-import { realPainter } from './real/real-painter';
-import { type ThreePainter, threePainter } from './three-painter';
-import { type TileView, tileView } from './tile-view';
+import { type Mounted, mountPainter, unmount } from './mounted-painter';
+import { tileView } from './tile-view';
 import { bindTimeKeys } from './time-keys';
+import { worldBelts } from './world-belts';
 
 const DEGREE = Math.PI / 180;
-
-type MountIslandSceneParams = WithOnError &
-  LookTold & {
-    /** The world number the scene opens on. */
-    world: string;
-    /** Where the eye opens, when not at the world's opening. */
-    pose: Pose | undefined;
-    play: boolean;
-    /** The costs the full looks leave out from the start: `?without=`'s. */
-    without: ReadonlySet<Without>;
-    /** Told each time a look hint is shown or goes; never under play. */
-    onLookHint: (showing: HintShowing | undefined) => void;
-  };
-
-const unmount = ({ canvas, painter, view }: Mounted) => {
-  view.dispose();
-  painter.dispose();
-  canvas.remove();
-};
-
-/** One painter on its canvas, and the view of the tiles it holds. */
-type Mounted = {
-  readonly canvas: HTMLCanvasElement;
-  readonly painter: Painter;
-  /** The painter, when it is three.js's. */
-  readonly three: ThreePainter | null;
-  readonly view: TileView;
-  /** Whether the painter is ready to take tiles and draw. */
-  up: boolean;
-};
 
 /**
  * The island's scene in `host`: the eye, the clock, the world's tile pool and
@@ -128,6 +94,7 @@ export function mountIslandScene(
   let mounted: Mounted;
   let failure: Error | null = null;
   let disposed = false;
+  const live = () => !disposed;
   /** Seconds the frames have stepped: the look hint's clock, and under play the sea's. */
   let stepped = 0;
 
@@ -137,6 +104,10 @@ export function mountIslandScene(
     for (const waiter of waiting.splice(0)) waiter.reject(error);
     onError(error);
   };
+  const belts = worldBelts(() => {
+    render();
+    settle();
+  }, fail);
 
   let built: { of: number; ms: number } | null = null;
   /** Counts the pools started, so a disposed one's late reply is told apart. */
@@ -204,11 +175,18 @@ export function mountIslandScene(
     });
   }
 
+  /** Whether all the eye selects is in hand: its tiles, and the belts a painter colours them by. */
+  const whole = () =>
+    eye !== null &&
+    mounted.up &&
+    mounted.view.complete(eye, aspect) &&
+    belts.given(mounted.painter);
+
   /** Draws and lets every placing of the eye go whose tiles are all in hand. */
   function settle(): void {
     if (waiting.length === 0 || eye === null || !mounted.up) return;
     takeIn(Infinity);
-    if (!mounted.view.complete(eye, aspect)) return;
+    if (!whole()) return;
     mounted.painter.settled?.();
     render();
     for (const waiter of waiting.splice(0)) waiter.resolve();
@@ -222,29 +200,18 @@ export function mountIslandScene(
 
   /** A painter for `look` on a fresh canvas, taking tiles and drawing once it is ready. */
   const mount = (look: Look): Mounted => {
-    const canvas = host.ownerDocument.createElement('canvas');
-    // The keys are read off `host`, and reach it from whichever canvas has the focus.
-    canvas.tabIndex = 0;
-    host.append(canvas);
     const params = { world, play, dropped, redraw: render, onError: fail };
-    const three =
-      look === 'real' ? null : threePainter(canvas, { ...params, look });
-    const painter = three ?? realPainter(canvas, params);
-    painter.setGround?.(cover);
-    const made: Mounted = {
-      canvas,
-      painter,
-      three,
-      up: false,
-      view: tileView({
-        held: painter.tiles,
+    const made = mountPainter(host, look, params, (held) =>
+      tileView({
+        held,
         ground: () => ({ coast, groundAt }),
         want: (first, rest, at) => {
           pool.want(first, rest, at);
         },
       }),
-    };
-    painter.ready.then(() => {
+    );
+    made.painter.setGround?.(cover);
+    made.painter.ready.then(() => {
       if (disposed || mounted !== made) return;
       made.up = true;
       resize();
@@ -255,6 +222,7 @@ export function mountIslandScene(
   };
   mounted = mount(shown);
   pool = startPool(world);
+  belts.give(pool, mounted.painter);
 
   const setLook = (look: Look) => {
     if (!offered.includes(look)) return;
@@ -268,6 +236,7 @@ export function mountIslandScene(
     const focused = host.contains(host.ownerDocument.activeElement);
     unmount(mounted);
     mounted = mount(look);
+    belts.give(pool, mounted.painter);
     if (focused) mounted.canvas.focus();
   };
   const lookKeys = play
@@ -307,7 +276,6 @@ export function mountIslandScene(
     loop = requestAnimationFrame(tick);
   };
 
-  const live = () => !disposed;
   const ready = (async () => {
     await Promise.all([landed.promise, mounted.painter.ready]);
     if (!live()) return;
@@ -376,8 +344,7 @@ export function mountIslandScene(
       setLook(nextLook(shown, offered));
     },
     offers: (look) => offered.includes(look),
-    whole: () =>
-      eye !== null && mounted.up && mounted.view.complete(eye, aspect),
+    whole,
     look: () => shown,
     without: () => dropping,
     setWithout: (costs) => {
@@ -403,6 +370,7 @@ export function mountIslandScene(
       mounted.painter.setGround?.(null);
       mounted.painter.setWorld?.(next);
       pool = startPool(next);
+      belts.give(pool, mounted.painter);
     },
     placeAt,
     where: () => {

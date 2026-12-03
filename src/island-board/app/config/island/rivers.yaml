@@ -2,35 +2,35 @@ items:
   - id: z-rivers
     type: zone
     updated: [2026-12-03T00:15:00.000Z, agent:board]
-    box: [8023, 3606, 2560, 660, blue]
+    box: [8023, 3956, 2560, 660, blue]
     text: 'Rivers — 2026-12-02'
   - id: img-rivers-world-1-before
     type: image
     updated: [2026-12-03T00:15:00.000Z, agent:board]
-    box: [8063, 3690, 460]
+    box: [8063, 4040, 460]
     src: images/rivers-world-1-before.webp
     text: 'Before: world 1 framed on its land, no rivers. The frame shows a sage-green island of ragged peninsulas and islets on pale blue sea, with tan relief in the middle and two long arms pointing north.'
   - id: img-rivers-world-1-after
     type: image
     updated: [2026-12-03T00:30:00.000Z, agent:board]
-    box: [8543, 3690, 460]
+    box: [8543, 4040, 460]
     src: images/rivers-world-1-after.webp
     text: "After: the drainage again, now fed by the climate's rain minus evaporation. Rivers wander across the flats instead of running in straight diagonals, widen continuously, and a lake needs enough inflow to exist. The trunks are long and read as rivers; the lakes in the middle are still a broken cluster, not lakes. A map of the model only: nothing is carved into the land or drawn as water in any look yet. The frame shows winding dark-blue rivers from the highlands to the coast, a dense patch of light-blue lake specks at the centre."
   - id: img-rivers-world-0-before
     type: image
     updated: [2026-12-03T00:15:00.000Z, agent:board]
-    box: [9063, 3690, 460]
+    box: [9063, 4040, 460]
     src: images/rivers-world-0-before.webp
     text: 'Before: Earth with relief and coast but no rivers. The frame shows a sage-green world map with tan mountain ranges on pale blue sea.'
   - id: img-rivers-world-0-after
     type: image
     updated: [2026-12-03T00:30:00.000Z, agent:board]
-    box: [9543, 3690, 460]
+    box: [9543, 4040, 460]
     src: images/rivers-world-0-after.webp
     text: "After: Earth's drainage, fed by the climate's rain minus evaporation. The big basins are where they should be (Amazon, Congo, Nile, Mississippi, the Siberian rivers) and the Sahara, Arabia and inner Australia stay dry. The Ganges, Yangtze and Yellow River are missing, because the climate still paints East and South Asia too dry, and no river ends inland yet. A map of the model only: nothing is carved into the land or drawn as water in any look. The frame shows winding dark-blue rivers over North America, Siberia and the Amazon, Congo and Nile basins, a few light-blue lakes, and none in the Sahara, Arabia, inner Australia or Antarctica."
   - id: img-rivers-world-1-first-crude
     type: image
     updated: [2026-12-03T00:20:00.000Z, agent:board]
-    box: [10063, 3690, 460]
+    box: [10063, 4040, 460]
     src: images/rivers-world-1-first-crude.webp
     text: 'The very first attempt, the operator''s own screenshot: world 1 on 39 km cells, rivers as blue blobs. His verdict: "lol that''s something worth pinning on the board". The frame shows thick dark-blue slabs and blocks filling the middle of the island and its two northern arms, more blob than river.'

@@ -50,10 +50,8 @@ fn tileSeaFragment(in: TileSeaVarying) -> @location(0) vec4f {
     discard;
   }
   let normal = normalize(frame.zenith.xyz * sea.eye.x + in.about);
-  return vec4f(
-    seaLight(in.about, normal, across, down, max(-in.bed, 0.0)),
-    1.0,
-  );
+  return
+    vec4f(seaLight(in.about, normal, across, down, max(-in.bed, 0.0)), 1.0);
 }
 `,
   FRAME_BLOCK,

@@ -56,7 +56,7 @@ fn moorOf(ground: LandGround) -> vec4f {
     mix(
       mix(LAND_TUSSOCK, LAND_HEATH, heathered),
       LAND_TURF,
-      max(sward * 0.55, (1.0 - smoothstep(320.0, 620.0, ground.level)) * 0.7),
+      max(sward * 0.55, (1.0 - smoothstep(320.0, 620.0, ground.zone)) * 0.7),
     );
   // Between the clumps the eye sees down to shaded heath and soil.
   let colour =
@@ -140,7 +140,10 @@ fn rockOf(ground: LandGround, upland: f32, mountain: f32) -> vec4f {
 /// height alone, so a range keeps its white spine from orbit.
 fn snowOf(ground: LandGround) -> f32 {
   let near = 1.0 - smoothstep(SLIDES_TO, LIES_FROM, ground.away);
-  let over = ground.level - SNOW_LINE + ground.poleward * near * ASPECT_LIFT;
+  let over =
+    ground.level
+      - SNOW_LINE * ground.belt.snowLine
+      + ground.poleward * near * ASPECT_LIFT;
   // The short octaves are the small relief's own, taken backwards: its
   // hollows keep the snow its ribs shed, and the edge between is a step wide.
   let lying =

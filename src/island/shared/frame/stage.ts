@@ -1,4 +1,11 @@
+import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose, WithOnError } from '@/kernel/shared/typings';
+
+import { DEPTH_FORMAT, SCENE_FORMAT } from '@/gpu/shared/frame';
+
+import { AIR_GROUP, createAirTables } from '@/nature/shared/air';
+
+import { R } from '@/island/shared/globe';
 
 import { FRAME_BLOCK_BYTES, packFrame } from './frame-block';
 import type {
@@ -9,19 +16,19 @@ import type {
   PassShape,
   Stage,
 } from './layer';
-import { presenter } from './present';
+import { frameLens } from './lens';
 
 /**
- * The frame's colour target: linear radiance in the units `Lamps` states,
- * 1 being the screen's white at the presenter's exposure.
+ * The sun's irradiance above the air on a face square to it, which every
+ * radiance in the scene's target is scaled by: a white matte face there shows
+ * 8, and the lens exposes for that.
  */
-const HDR_FORMAT: GPUTextureFormat = 'rgba16float';
-const DEPTH_FORMAT: GPUTextureFormat = 'depth32float';
+const SUNLIGHT = 8 * Math.PI;
 /** Samples a pixel of the targets, resolved before the frame is presented. */
 const SAMPLES = 4;
 
 const SCENE: PassShape = {
-  format: HDR_FORMAT,
+  format: SCENE_FORMAT,
   depthFormat: DEPTH_FORMAT,
   samples: SAMPLES,
 };
@@ -59,8 +66,8 @@ type PassRun = {
 /**
  * A WebGPU device on `canvas` and each of `makers`' layers built on it, drawn
  * in that order into one multisampled HDR target with a reverse-Z float
- * depth, then presented. Rejects where the browser has no adapter to give;
- * a device lost later, or an error no scope caught, goes to `onError`.
+ * depth, under the planet's air, then shown through the lens. Rejects where
+ * the browser has no adapter to give; a device lost later, or an error no scope caught, goes to `onError`.
  */
 export async function startStage(
   canvas: HTMLCanvasElement,
@@ -98,12 +105,19 @@ export async function startStage(
     ],
   });
   const counts: FrameCounts = { draws: 0, uploads: 0, uploadBytes: 0 };
-  const stage: Stage = { device, scene: SCENE, frameLayout, counts };
+  const air = createAirTables(device, R);
+  const stage: Stage = {
+    device,
+    scene: SCENE,
+    frameLayout,
+    airLayout: air.layout,
+    counts,
+  };
   const layers = makers.flatMap((make): Layer[] => {
     const layer = make(stage);
     return layer === null ? [] : [layer];
   });
-  const presents = presenter(device, screenFormat);
+  const lens = frameLens(device, screenFormat);
 
   let targets: Targets | null = null;
   const dropTargets = () => {
@@ -121,14 +135,14 @@ export async function startStage(
     const colour = device.createTexture({
       label: 'hdr',
       size,
-      format: HDR_FORMAT,
+      format: SCENE_FORMAT,
       sampleCount: SAMPLES,
       usage: GPUTextureUsage.RENDER_ATTACHMENT,
     });
     const resolved = device.createTexture({
       label: 'hdr resolved',
       size,
-      format: HDR_FORMAT,
+      format: SCENE_FORMAT,
       usage:
         GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
     });
@@ -201,8 +215,14 @@ export async function startStage(
       counts.draws = 0;
       counts.uploads = 0;
       counts.uploadBytes = 0;
-      for (const layer of layers) layer.prepare?.(view);
       const encoder = device.createCommandEncoder({ label: 'frame' });
+      air.refresh(encoder, {
+        ...pick(view, 'sun'),
+        up: view.zenith,
+        height: Math.max(view.height, 0),
+        light: [SUNLIGHT, SUNLIGHT, SUNLIGHT],
+      });
+      for (const layer of layers) layer.prepare?.(view, encoder);
       for (const { shape, viewOf, open, buffer, group } of runs) {
         const seen = viewOf(view);
         device.queue.writeBuffer(buffer, 0, packFrame(seen));
@@ -210,12 +230,14 @@ export async function startStage(
         counts.uploadBytes += FRAME_BLOCK_BYTES;
         const pass = open(encoder);
         pass.setBindGroup(0, group);
+        pass.setBindGroup(AIR_GROUP, air.group);
         for (const layer of layers) layer.draw(pass, seen, shape);
         pass.end();
       }
-      presents.present(
+      lens.show(
         encoder,
         targetsFor(canvas.width, canvas.height).views.resolved,
+        canvas,
         context.getCurrentTexture().createView(),
       );
       device.queue.submit([encoder.finish()]);
@@ -224,7 +246,8 @@ export async function startStage(
     dispose: () => {
       disposed = true;
       for (const layer of layers) layer.dispose();
-      presents.dispose();
+      lens.dispose();
+      air.dispose();
       dropTargets();
       for (const { buffer } of runs) buffer.destroy();
       device.destroy();

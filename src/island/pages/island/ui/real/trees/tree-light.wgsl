@@ -1,8 +1,12 @@
-// A tree's surface under the frame's lamps.
+// A tree's surface in the planet's air, in the air tables' units.
 
+import package::nature::shared::air::air_light::{air, airSkylight, airSunlight};
+import package::island::shared::frame::air_lit::{MOON_IN_AIR, throughAir};
 import package::island::shared::frame::frame_block::{frame};
-import package::island::shared::frame::lamps::{PI};
-import super::tree_constants::{TREE_BARK, TREE_IRRADIANCE};
+import super::tree_constants::{TREE_BARK};
+
+/// A matte surface returns its albedo over this of what lands on it.
+const TREE_PI = 3.141592653589793;
 
 /// What a lamp toward `lamp` lays on foliage facing `normal` that `open` of
 /// the sky reaches: light wraps round a crown, since leaves face every way,
@@ -14,11 +18,11 @@ fn onFoliage(normal: vec3f, lamp: vec3f, open: f32) -> f32 {
   return wrapped * mix(open * open, 1.0, smoothstep(-0.3, 0.7, facing));
 }
 
-/// The radiance of a tree's surface: `albedo` of `material` facing `normal`
-/// at `about` metres from the eye, `open` being the share of the sky that
-/// reaches it — least in the heart of the crown and at the trunk's foot.
-/// Leaves pass on some of the sun behind them, so a crown's rim glows against
-/// the light.
+/// The radiance the eye has of a tree's surface: `albedo` of `material`
+/// facing `normal` at `about` metres from the eye, `open` being the share of
+/// the sky that reaches it — least in the heart of the crown and at the
+/// trunk's foot. Leaves pass on some of the sun behind them, so a crown's rim
+/// glows against the light.
 fn treeLit(
   albedo: vec3f,
   material: f32,
@@ -26,22 +30,26 @@ fn treeLit(
   open: f32,
   about: vec3f,
 ) -> vec3f {
+  let zenith = frame.zenith.xyz;
+  let level = max(frame.zenith.w + dot(about, zenith), 0.0);
+  let lift = dot(zenith, air.sun);
+  let sunlight = airSunlight(level, lift);
+  let moonlight = frame.moonLamp.rgb * MOON_IN_AIR;
+  // A face leaning from level sees less of the sky and more of the ground.
   let fill =
-    mix(
-      frame.groundLamp.rgb,
-      frame.skyLamp.rgb,
-      0.5 + 0.5 * dot(normal, frame.zenith.xyz),
-    ) * open;
+    airSkylight(level, lift)
+      * mix(0.35, 1.0, 0.5 + 0.5 * dot(normal, zenith))
+      * open;
   if (material == TREE_BARK) {
-    let sun = frame.sunLamp.rgb * max(dot(normal, frame.sun.xyz), 0.0);
-    let moon = frame.moonLamp.rgb * max(dot(normal, frame.moon.xyz), 0.0);
-    return albedo / PI * ((sun + moon) * TREE_IRRADIANCE * open + fill);
+    let sun = sunlight * max(dot(normal, air.sun), 0.0);
+    let moon = moonlight * max(dot(normal, frame.moon.xyz), 0.0);
+    return throughAir(albedo / TREE_PI * ((sun + moon) * open + fill), about);
   }
-  let sun = frame.sunLamp.rgb * onFoliage(normal, frame.sun.xyz, open);
-  let moon = frame.moonLamp.rgb * onFoliage(normal, frame.moon.xyz, open);
+  let sun = sunlight * onFoliage(normal, air.sun, open);
+  let moon = moonlight * onFoliage(normal, frame.moon.xyz, open);
   // Through the leaves: the sun behind the crown, seen from its shaded side.
-  let against = max(dot(normalize(about), frame.sun.xyz), 0.0);
+  let against = max(dot(normalize(about), air.sun), 0.0);
   let through =
-    frame.sunLamp.rgb * pow(against, 3.0) * open * 0.55 * vec3f(1.0, 1.0, 0.35);
-  return albedo / PI * ((sun + moon + through) * TREE_IRRADIANCE + fill);
+    sunlight * pow(against, 3.0) * open * 0.55 * vec3f(1.0, 1.0, 0.35);
+  return throughAir(albedo / TREE_PI * (sun + moon + through + fill), about);
 }

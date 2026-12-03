@@ -2,16 +2,17 @@ import { assemble } from '@/gpu/shared/shader';
 
 import { type Layer, pipelinesBy, type Stage } from '@/island/shared/frame';
 
-import { TREE_SHAPES } from '../../../model/tree-blocks';
+import type { InstanceRange } from '../../../model/tree-blocks';
 import { TREE_VERTEX_FLOATS, treeMesh } from '../../../model/tree-mesh';
-import { treeSkeleton } from '../../../model/tree-skeleton';
 import type { LayersWorld } from '../tile-tenants';
 import {
   heldBlocks,
   INSTANCE_BYTES,
   type ShownBlock,
 } from './tree-blocks-held';
+import { SHAPE_SKELETONS } from './tree-constants';
 import { TREE_NEAR } from './tree-near.shader.generated';
+import { TREE_SHADE } from './tree-shade.shader.generated';
 
 const FLOAT = Float32Array.BYTES_PER_ELEMENT;
 
@@ -22,22 +23,30 @@ const four = (shaderLocation: number, offset: number): GPUVertexAttribute => ({
   format: 'float32x4',
 });
 
-/** Where one shape's mesh lies in the buffers every shape shares. */
-type ShapeMesh = {
-  readonly firstIndex: number;
-  readonly count: number;
-  readonly baseVertex: number;
+/** A block's instances as a vertex buffer, an instance a step. */
+const INSTANCES: GPUVertexBufferLayout = {
+  arrayStride: INSTANCE_BYTES,
+  stepMode: 'instance',
+  attributes: [four(4, 0), four(5, 4), four(6, 8), four(7, 12)],
 };
+
+/** Vertices `shadeVertex` draws an instance: two patches of two triangles. */
+const SHADE_VERTICES = 12;
+
+/**
+ * Where one shape's mesh lies in the buffers every shape shares: its indices'
+ * range, counted from `baseVertex`.
+ */
+type ShapeMesh = InstanceRange & { readonly baseVertex: number };
 
 /**
  * The trees of the real look: every shape's mesh built once, and each block of
- * trees about the eye drawn as one instanced draw a shape.
+ * trees about the eye drawn as one instanced draw a shape, over the shade its
+ * trees lay on the ground.
  */
 export function treesLayerOn(stage: Stage, world: LayersWorld): Layer {
-  const { device, counts, frameLayout } = stage;
-  const meshes = TREE_SHAPES.map(({ form, variant }) =>
-    treeMesh(treeSkeleton(form, variant)),
-  );
+  const { device, counts, frameLayout, airLayout } = stage;
+  const meshes = SHAPE_SKELETONS.map((skeleton) => treeMesh(skeleton));
   const vertexData = new Float32Array(
     meshes.reduce((sum, { vertices }) => sum + vertices.length, 0),
   );
@@ -53,13 +62,14 @@ export function treesLayerOn(stage: Stage, world: LayersWorld): Layer {
   for (const { vertices, indices } of meshes) {
     vertexData.set(vertices, vertexAt);
     indexData.set(indices, indexAt);
+    const { length } = indices;
     shapes.push({
-      firstIndex: indexAt,
-      count: indices.length,
+      first: indexAt,
+      length,
       baseVertex: vertexAt / TREE_VERTEX_FLOATS,
     });
     vertexAt += vertices.length;
-    indexAt += indices.length;
+    indexAt += length;
   }
   const vertexBuffer = device.createBuffer({
     label: 'tree meshes',
@@ -106,7 +116,7 @@ export function treesLayerOn(stage: Stage, world: LayersWorld): Layer {
     device.createRenderPipeline({
       label: 'trees',
       layout: device.createPipelineLayout({
-        bindGroupLayouts: [frameLayout, blocksLayout],
+        bindGroupLayouts: [frameLayout, blocksLayout, airLayout],
       }),
       vertex: {
         module: compiled,
@@ -121,11 +131,7 @@ export function treesLayerOn(stage: Stage, world: LayersWorld): Layer {
               four(3, 8),
             ],
           },
-          {
-            arrayStride: INSTANCE_BYTES,
-            stepMode: 'instance',
-            attributes: [four(4, 0), four(5, 4), four(6, 8), four(7, 12)],
-          },
+          INSTANCES,
         ],
       },
       fragment:
@@ -150,6 +156,47 @@ export function treesLayerOn(stage: Stage, world: LayersWorld): Layer {
     }),
   );
 
+  const shadeCompiled = device.createShaderModule({
+    label: 'tree shade',
+    code: assemble([TREE_SHADE]),
+  });
+  // Shade takes light from what is drawn already and leaves depth alone, so
+  // it is drawn before the trees and only where there is colour to darken.
+  const shadeIn = pipelinesBy(({ format, depthFormat, samples }) => {
+    if (format === null) throw new Error('tree shade: a pass with no colour');
+    return device.createRenderPipeline({
+      label: 'tree shade',
+      layout: device.createPipelineLayout({
+        bindGroupLayouts: [frameLayout, blocksLayout],
+      }),
+      vertex: {
+        module: shadeCompiled,
+        entryPoint: 'shadeVertex',
+        buffers: [INSTANCES],
+      },
+      fragment: {
+        module: shadeCompiled,
+        entryPoint: 'shadeFragment',
+        targets: [
+          {
+            format,
+            blend: {
+              color: { srcFactor: 'zero', dstFactor: 'one-minus-src-alpha' },
+              alpha: { srcFactor: 'zero', dstFactor: 'one' },
+            },
+          },
+        ],
+      },
+      primitive: { topology: 'triangle-list', cullMode: 'none' },
+      depthStencil: {
+        format: depthFormat,
+        depthWriteEnabled: false,
+        depthCompare: 'greater',
+      },
+      multisample: { count: samples },
+    });
+  });
+
   let shown: ShownBlock[] = [];
 
   return {
@@ -158,20 +205,29 @@ export function treesLayerOn(stage: Stage, world: LayersWorld): Layer {
     },
     draw: (pass, _view, into) => {
       if (shown.length === 0) return;
-      pass.setPipeline(pipelineIn(into));
       pass.setBindGroup(1, blocksGroup);
+      let draws = 0;
+      if (into.format !== null) {
+        pass.setPipeline(shadeIn(into));
+        for (const { buffer, ranges } of shown) {
+          const trees = ranges.reduce((sum, { length }) => sum + length, 0);
+          pass.setVertexBuffer(0, buffer);
+          pass.draw(SHADE_VERTICES, trees);
+          draws += 1;
+        }
+      }
+      pass.setPipeline(pipelineIn(into));
       pass.setVertexBuffer(0, vertexBuffer);
       pass.setIndexBuffer(indexBuffer, 'uint16');
-      let draws = 0;
       for (const { buffer, ranges } of shown) {
         pass.setVertexBuffer(1, buffer);
-        for (const [shape, { first, count }] of ranges.entries()) {
+        for (const [shape, { first, length }] of ranges.entries()) {
           const mesh = shapes[shape];
-          if (count === 0 || mesh === undefined) continue;
+          if (length === 0 || mesh === undefined) continue;
           pass.drawIndexed(
-            mesh.count,
-            count,
-            mesh.firstIndex,
+            mesh.length,
+            length,
+            mesh.first,
             mesh.baseVertex,
             first,
           );

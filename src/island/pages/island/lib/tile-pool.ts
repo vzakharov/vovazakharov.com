@@ -3,6 +3,8 @@ import type { CanDispose } from '@/kernel/shared/typings';
 import type { Vec3 } from '@/island/shared/globe';
 
 import { nearestFirst } from '../model/tile-cover';
+import type { BeltTable } from './climate-belts';
+import type { ClimateReply } from './climate-worker';
 import {
   type FilledTile,
   orderId,
@@ -76,6 +78,11 @@ export type TilePool = CanDispose & {
   ) => void;
   /** Whether the variant `orderId` names is asked of a worker and not yet back. */
   readonly pending: (id: string) => boolean;
+  /**
+   * The world's climate belts, solved on the first call in a worker of their
+   * own once the field is built, so no tile waits behind them.
+   */
+  readonly belts: () => Promise<BeltTable>;
 };
 
 type Slot = { readonly worker: Worker; busy: number };
@@ -163,8 +170,35 @@ export function startTilePool(
   const [builder] = slots;
   if (builder !== undefined) send(builder, { kind: 'build', world });
 
+  let climate: Worker | null = null;
+  let belts: Promise<BeltTable> | null = null;
+  const solveBelts = async (): Promise<BeltTable> => {
+    const { field: copy, seed } = await field.promise;
+    const worker = new Worker(new URL('climate-worker.ts', import.meta.url), {
+      type: 'module',
+    });
+    climate = worker;
+    const solved = Promise.withResolvers<BeltTable>();
+    worker.addEventListener('message', (event: MessageEvent<ClimateReply>) => {
+      const message = event.data;
+      if (message.kind === 'belts') solved.resolve(message.belts);
+      else solved.reject(new Error(`climate worker: ${message.message}`));
+    });
+    worker.addEventListener('error', (event) => {
+      solved.reject(new Error(`climate worker: ${event.message}`));
+    });
+    worker.postMessage({ field: copy, seed } satisfies WorldField, []);
+    try {
+      return await solved.promise;
+    } finally {
+      worker.terminate();
+      climate = null;
+    }
+  };
+
   return {
     field: field.promise,
+    belts: async () => (belts ??= solveBelts()),
     want: (first, rest, eye) => {
       from = eye;
       const queued = (orders: readonly TileOrder[]) =>
@@ -178,6 +212,7 @@ export function startTilePool(
     pending: (id) => inFlight.has(id),
     dispose: () => {
       for (const { worker } of slots) worker.terminate();
+      climate?.terminate();
     },
   };
 }

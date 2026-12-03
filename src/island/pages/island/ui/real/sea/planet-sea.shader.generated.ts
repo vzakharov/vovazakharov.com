@@ -6,8 +6,9 @@ import { wgsl } from '@/gpu/shared/shader';
 import { SEA_LACE, SEA_LOBES, SEA_NUMBERS } from '@/nature/shared/seaface';
 import { WATER_LIGHT } from '@/nature/shared/water';
 
-import { COVER, FRAME_BLOCK } from '@/island/shared/frame';
+import { AIR_LIT, FRAME_BLOCK, RAY } from '@/island/shared/frame';
 
+import { LAND_CONSTANTS } from '../land-constants';
 import { PLANET_WAVES } from './planet-waves.shader.generated';
 import { SEA_BLOCK } from './sea-block.shader.generated';
 import { SEA_LAMPS } from './sea-lamps.shader.generated';
@@ -21,8 +22,6 @@ export const PLANET_SEA = wgsl(
 /// sphere keeps its depth that far behind itself, so the land wins where it
 /// sags: centimetres at a walker's horizon, under two pixels of ray from orbit.
 const WIDEST_CELL = 48.0;
-/// The samples of a pixel the scene's pass keeps.
-const SAMPLES = 4.0;
 /// Water's index of refraction.
 const WATER_INDEX = 1.333;
 /// The depth, metres, under which the wind's waves are stilled by the bed.
@@ -65,7 +64,8 @@ fn foamOn(
     }
     let u = (axis + 1u) % 3u;
     let v = (axis + 2u) % 3u;
-    let plan = vec2f(sea.anchor[0][u], sea.anchor[0][v]) + vec2f(place[u], place[v]);
+    let plan =
+      vec2f(sea.anchor[0][u], sea.anchor[0][v]) + vec2f(place[u], place[v]);
     foam +=
       share * vec4f(frothed(white, plan, thick), laceAt(plan, thick, pixel));
   }
@@ -74,26 +74,30 @@ fn foamOn(
 
 /// What a bed under \`column\` metres of water sends back up to the surface
 /// along a ray \`through\` metres long in the water, of the light \`sun\`, \`moon\`
-/// and sky send into a sea facing \`normal\`, mixed into the open water's own
-/// \`under\` by how much of the bed still shows.
+/// and the sky's \`fill\` send into a sea facing \`normal\`, mixed into the open
+/// water's own \`under\` by how much of the bed still shows.
 fn overBed(
   under: vec3f,
   column: f32,
   through: f32,
   sun: vec3f,
   moon: vec3f,
+  fill: vec3f,
   normal: vec3f,
 ) -> vec3f {
   let lit =
-    SEA_BED * ((entering(sun, normal, frame.sun.xyz)
-      + entering(moon, normal, frame.moon.xyz)) * kept(column / SUN_SINKS)
-      + seaSkyFill() * kept(column));
+    SEA_BED * ((entering(sun, normal, frame.sun.xyz) + entering(
+      moon,
+      normal,
+      frame.moon.xyz,
+    )) * kept(column / SUN_SINKS) + fill * kept(column));
   let shows = smoothstep(BED_SHOWS, 0.5 * BED_SHOWS, column);
-  return mix(
-    under,
-    lit * kept(through) + under * (vec3f(1.0) - kept(1.5 * through)),
-    shows,
-  );
+  return
+    mix(
+      under,
+      lit * kept(through) + under * (vec3f(1.0) - kept(1.5 * through)),
+      shows,
+    );
 }
 
 /// The light the sea at \`place\`, metres about the eye, sends the eye from a
@@ -120,14 +124,15 @@ fn seaLight(
   waves.spread += vec3f(UNSEEN_SPREAD, UNSEEN_SPREAD, 0.0);
   let eyeward = toEye * lobes;
 
-  let deviation = sqrt(waves.spread.x + waves.spread.y);
+  let lift = dot(normal, frame.sun.xyz);
+  let fill = seaSkyFill(lift);
   let facets = facetsOf(waves, eyeward);
   var sky = vec3f(0.0);
   var share = 0.0;
   var shown = 0.0;
   for (var i = 0; i < FACETS; i++) {
     let facet = facets[i];
-    sky += facet.mirrors * seaSky(lobes * facet.bounce, deviation);
+    sky += facet.mirrors * seaSky(lobes * facet.bounce, fill);
     share += facet.mirrors;
     shown += facet.area;
   }
@@ -137,66 +142,52 @@ fn seaLight(
 
   let sunUp = risen(normal, frame.sun.xyz);
   let moonUp = risen(normal, frame.moon.xyz);
-  let sun = seaSunLight() * sunUp;
+  let sun = seaSunLight(lift) * sunUp;
   let moon = seaMoonLight() * moonUp;
   let falling =
     entering(sun, normal, frame.sun.xyz)
       + entering(moon, normal, frame.moon.xyz)
-      + seaSkyFill();
+      + fill;
   let glitter =
-    sun * glint(waves, eyeward, frame.sun.xyz * lobes, shown)
-      + moon * glint(waves, eyeward, frame.moon.xyz * lobes, shown);
+    sun * glint(waves, eyeward, frame.sun.xyz * lobes, shown) + moon * glint(
+      waves,
+      eyeward,
+      frame.moon.xyz * lobes,
+      shown,
+    );
   var under = upwelling(falling);
   if (column < BED_SHOWS) {
     // The ray's cosine to the vertical once the surface has bent it.
     let glancing = 1.0 - eyeward.y * eyeward.y;
     let sinks = sqrt(1.0 - glancing / (WATER_INDEX * WATER_INDEX));
-    under = overBed(under, column, column / sinks, sun, moon, normal);
+    under = overBed(under, column, column / sinks, sun, moon, fill, normal);
   }
   let water = sky + (1.0 - share) * under + glitter;
 
-  let rippled =
-    lobes * normalize(vec3f(-waves.slope.x, 1.0, -waves.slope.y));
+  let rippled = lobes * normalize(vec3f(-waves.slope.x, 1.0, -waves.slope.y));
   let white =
     FOAM * (sun * (0.3 + 0.7 * max(dot(rippled, frame.sun.xyz), 0.0))
       + moon * (0.3 + 0.7 * max(dot(rippled, frame.moon.xyz), 0.0))
-      + seaSkyFill());
+      + fill);
   let pixel = sqrt(length(across) * length(down));
   // The surf: each swell's wash runs up the last of the water and thins out.
   let wash = 0.5 + 0.5 * sin(6.2832 * (frame.clock.x / 7.0 + column));
   let surf = smoothstep(0.7, 0.05, column) * mix(0.45, 1.0, wash);
   let thick = max(whitecaps(waves.squeeze), surf);
   let foam = foamOn(place, normal, white, thick, pixel);
-  return mix(water, foam.rgb, foam.w);
-}
-
-struct SeaSphereVarying {
-  @builtin(position) clip: vec4f,
-  /// The way the pixel looks, one metre ahead of the eye.
-  @location(0) ray: vec3f,
+  return throughAir(mix(water, foam.rgb, foam.w), place);
 }
 
 struct SeaSphereLit {
   @location(0) colour: vec4f,
   @builtin(frag_depth) depth: f32,
-  @builtin(sample_mask) covered: u32,
-}
-
-@vertex
-fn seaSphereVertex(@builtin(vertex_index) index: u32) -> SeaSphereVarying {
-  var out: SeaSphereVarying;
-  out.clip = coverClip(index);
-  out.ray =
-    frame.forward.xyz
-      + out.clip.x * frame.right.xyz
-      + out.clip.y * frame.upward.xyz;
-  return out;
 }
 
 @fragment
-fn seaSphereFragment(in: SeaSphereVarying) -> SeaSphereLit {
-  let ahead = length(in.ray);
-  let way = in.ray / ahead;
+fn seaSphereFragment(@builtin(position) at: vec4f) -> SeaSphereLit {
+  let ray = rayThrough(at.xy);
+  let ahead = length(ray);
+  let way = ray / ahead;
   // The near root of the ray against the sphere, in the form that keeps its
   // precision when the eye is two metres over a planet.
   let along = sea.eye.x * dot(way, frame.zenith.xyz);
@@ -205,26 +196,24 @@ fn seaSphereFragment(in: SeaSphereVarying) -> SeaSphereLit {
   let place = way * reach;
   let across = dpdx(place);
   let down = dpdy(place);
-  // The horizon crosses a pixel as a line: the pixel keeps the samples on
-  // the sea's side of it.
-  let over = clamp(0.5 + inside / max(fwidth(inside), 1e-20), 0.0, 1.0);
-  let samples = u32(round(over * SAMPLES));
-  if (along >= 0.0 || samples == 0u) {
+  if (along >= 0.0 || inside < 0.0) {
     discard;
   }
   let normal = normalize(frame.zenith.xyz * sea.eye.x + place);
   var out: SeaSphereLit;
   out.colour = vec4f(seaLight(place, normal, across, down, BED_SHOWS), 1.0);
-  out.covered = (1u << samples) - 1u;
-  let cell =
-    WIDEST_CELL * reach * 2.0 * length(frame.upward.xyz) * frame.viewport.w;
+  let cell = WIDEST_CELL * reach * pixelSpan();
   let sag = cell * cell / (8.0 * PLANET_RADIUS);
-  out.depth = FRAME_NEAR * ahead / (reach + sag);
+  // A stand-in tile draws behind itself by a share of its depth, and the
+  // sphere stands behind that too: a low shore seen aslant lies nearer the
+  // sea along the ray than that share.
+  out.depth = FRAME_NEAR * ahead / ((reach + sag) * (1.0 + STAND_IN_PUSH));
   return out;
 }
 `,
-  COVER,
+  AIR_LIT,
   FRAME_BLOCK,
+  RAY,
   SEA_LACE,
   SEA_LOBES,
   SEA_NUMBERS,
@@ -232,4 +221,5 @@ fn seaSphereFragment(in: SeaSphereVarying) -> SeaSphereLit {
   PLANET_WAVES,
   SEA_BLOCK,
   SEA_LAMPS,
+  LAND_CONSTANTS,
 );

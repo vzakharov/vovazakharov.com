@@ -1,23 +1,29 @@
 {
   "total": {
-    "inputTokens": 133,
+    "inputTokens": 145,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 218446,
-    "cacheReadTokens": 10705197,
-    "outputTokens": 33381,
+    "cacheWrite1hTokens": 226800,
+    "cacheReadTokens": 11528637,
+    "outputTokens": 35720,
     "thinkingTokens": 9058,
-    "responses": 65,
-    "costUsd": 2.2783797
+    "responses": 71,
+    "costUsd": 2.4175537
   },
   "estimate": {
-    "at": "2026-12-02T22:55:41.663Z",
-    "subjectLine": "docs: revive of the island board session",
+    "at": "2026-12-03T08:01:11.177Z",
+    "subjectLine": "content: revive the island board and lay out Versions 4-6",
     "parts": [
+      {
+        "hours": 1.5,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "the reviver also re-laid zones and published three versions"
+      },
       {
         "hours": 0.5,
         "grade": "middle",
-        "role": "developer",
-        "comment": "reading a transcript and writing the summary file"
+        "role": "editor",
+        "comment": "captions for the three.js before frames"
       }
     ],
     "comment": null
@@ -46,18 +52,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzFLf4BcBczVqozUz7",
   "operator": null,
   "firstResponseAt": "2026-12-02T22:54:56.443Z",
-  "lastResponseAt": "2026-12-02T23:17:12.711Z",
+  "lastResponseAt": "2026-12-02T23:17:46.751Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 133,
+    "inputTokens": 145,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 218446,
-    "cacheReadTokens": 10705197,
-    "outputTokens": 33381,
+    "cacheWrite1hTokens": 226800,
+    "cacheReadTokens": 11528637,
+    "outputTokens": 35720,
     "thinkingTokens": 9058,
-    "responses": 65,
-    "costUsd": 2.2783797
+    "responses": 71,
+    "costUsd": 2.4175537
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,14 +77,14 @@
   },
   "byRate": {
     "claude-sonnet-5-5/standard": {
-      "inputTokens": 133,
+      "inputTokens": 145,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 218446,
-      "cacheReadTokens": 10705197,
-      "outputTokens": 33381,
+      "cacheWrite1hTokens": 226800,
+      "cacheReadTokens": 11528637,
+      "outputTokens": 35720,
       "thinkingTokens": 9058,
-      "responses": 65,
-      "costUsd": 2.2783797
+      "responses": 71,
+      "costUsd": 2.4175537
     }
   },
   "warnings": [],
@@ -128,7 +134,7 @@
     ".sh": 46,
     ".json": 1,
     ".prettierignore": 3,
-    ".yaml": -278,
+    ".yaml": -266,
     ".wgsl": 911
   }
 }
