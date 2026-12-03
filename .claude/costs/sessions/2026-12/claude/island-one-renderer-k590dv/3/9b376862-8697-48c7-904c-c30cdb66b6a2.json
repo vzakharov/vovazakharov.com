@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 525,
+    "inputTokens": 532,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 826783,
-    "cacheReadTokens": 52745524,
-    "outputTokens": 191382,
-    "thinkingTokens": 52426,
-    "responses": 275,
-    "costUsd": 31.43711279999999
+    "cacheWrite1hTokens": 833681,
+    "cacheReadTokens": 53400804,
+    "outputTokens": 193658,
+    "thinkingTokens": 53250,
+    "responses": 279,
+    "costUsd": 31.769632799999993
   },
   "estimate": {
     "at": "2026-12-03T09:37:59.916Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01WLCYzx9AHgVwSKJhKGdUch",
   "operator": null,
   "firstResponseAt": "2026-12-03T08:00:01.963Z",
-  "lastResponseAt": "2026-12-03T11:44:38.554Z",
+  "lastResponseAt": "2026-12-03T11:45:23.792Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 525,
+    "inputTokens": 532,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 826783,
-    "cacheReadTokens": 52745524,
-    "outputTokens": 191382,
-    "thinkingTokens": 52426,
-    "responses": 275,
-    "costUsd": 31.43711279999999
+    "cacheWrite1hTokens": 833681,
+    "cacheReadTokens": 53400804,
+    "outputTokens": 193658,
+    "thinkingTokens": 53250,
+    "responses": 279,
+    "costUsd": 31.769632799999993
   },
   "subagents": {
     "inputTokens": 0,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 525,
+      "inputTokens": 532,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 826783,
-      "cacheReadTokens": 52745524,
-      "outputTokens": 191382,
-      "thinkingTokens": 52426,
-      "responses": 275,
-      "costUsd": 31.43711279999999
+      "cacheWrite1hTokens": 833681,
+      "cacheReadTokens": 53400804,
+      "outputTokens": 193658,
+      "thinkingTokens": 53250,
+      "responses": 279,
+      "costUsd": 31.769632799999993
     }
   },
   "warnings": [],
@@ -225,7 +225,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 4464,
+    ".md": 4496,
     ".json": 8,
     ".ts": 14143,
     ".wgsl": 3266,
