@@ -32,6 +32,9 @@ export const LAND_OCTAVES: readonly LandOctave[] = CELLS.map((cell, i) => {
   return { cell, rows: turnAbout(axis, 0.7 + i * 1.1) };
 });
 
+/** The plain look reads the octaves coarser than this one, the first of the fields'. */
+export const PLAIN_OCTAVES = 4;
+
 /**
  * The wind's ripples on dry sand: the way the wind blows, a unit vector in the
  * planet's axes, and a ripple's length, metres.

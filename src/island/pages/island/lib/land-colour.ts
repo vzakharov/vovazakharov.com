@@ -16,6 +16,9 @@ const linear = (c: number) =>
 /** An sRGB colour as the renderer reads colours. */
 const toLinear = ([r, g, b]: Rgb): Rgb => [linear(r), linear(g), linear(b)];
 
+/** The sRGB colour `hex` in linear RGB. */
+export const linearOf = (hex: number): Rgb => toLinear(channels(hex));
+
 /** The top of the shore's sand, metres above the sea. */
 export const SHORE_TOP = 20;
 

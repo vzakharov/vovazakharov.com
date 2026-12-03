@@ -5,31 +5,25 @@ import {
   type WebGPURenderer,
 } from 'three/webgpu';
 
-import type { CanDispose } from '@/kernel/shared/typings';
-
 import { HOUR_SECONDS } from '@/nature/shared/swell';
 
+import type { Heavens } from '@/island/shared/frame';
 import { unit, type Vec3 } from '@/island/shared/globe';
-import { isFine, type Look, nextLook } from '@/island/shared/play';
+import { isFine, type ThreeLook } from '@/island/shared/play';
 import { MAX_HEIGHT } from '@/island/features/eye';
 
-import type { Heavens } from '../lib/day';
 import { skyColour } from '../lib/sky-colour';
 import type { GroundLighting } from './ground-lighting';
-import { bindLookKeys } from './look-key';
 
-/** A scene with `LOOKS`, which lets go of its listeners on `dispose`. */
-export type LookSwitch = CanDispose & {
+export type ThreeLooked = {
   /**
    * Draws in `look`, plain being the default; before the renderer is up,
    * only remembers which.
    */
-  readonly setLook: (look: Look) => void;
-  /** Steps to the look after the current one: what the page's look button does. */
-  readonly stepLook: () => void;
+  readonly setLook: (look: ThreeLook) => void;
 };
 
-export type SceneLook = LookSwitch & {
+export type SceneLook = ThreeLooked & {
   /** The renderer is up: dresses the scene in the current look, and draws. */
   readonly start: () => void;
   /**
@@ -46,12 +40,7 @@ export type SceneLook = LookSwitch & {
   ) => void;
 };
 
-export type LookTold = {
-  /** Told each look as it is chosen, by a key, the page's button or play. */
-  onLook: (look: Look) => void;
-};
-
-type SceneLookParams = LookTold & {
+type SceneLookParams = {
   scene: Scene;
   renderer: WebGPURenderer;
   camera: PerspectiveCamera;
@@ -59,12 +48,12 @@ type SceneLookParams = LookTold & {
   /** Whether the renderer runs on WebGPU, which the rippled sea needs; read once started. */
   webgpu: () => boolean;
   render: () => void;
-  /** Where the look keys are bound; none under play, where only `setLook` chooses. */
-  keys: HTMLElement | null;
+  /** The look the scene opens in. */
+  look: ThreeLook;
 };
 
 /**
- * The island's looks: by default the plain one — flat colours under the
+ * The looks three.js draws: by default the plain one — flat colours under the
  * lamps, a sky of one colour by height and daylight — which a machine short of
  * the others' frame budget still flies smoothly; the fine one — sky, clouds,
  * haze and the sea as a surface; and the swift one, the fine one drawn
@@ -77,12 +66,11 @@ export function sceneLook({
   lighting,
   webgpu,
   render,
-  keys,
-  onLook,
+  look: first,
 }: SceneLookParams): SceneLook {
   const plainSky = new Color(skyColour(MAX_HEIGHT, 1));
   scene.background = plainSky;
-  let look: Look = 'plain';
+  let look = first;
   const fine = () => isFine(look);
   /** Whether the renderer is up, so the backend a look's sea needs is known. */
   let started = false;
@@ -93,19 +81,11 @@ export function sceneLook({
     scene.backgroundNode = background;
     render();
   };
-  const setLook = (next: Look) => {
-    look = next;
-    onLook(look);
-    dress();
-  };
-  const stepLook = () => {
-    setLook(nextLook(look));
-  };
-  const lookKeys =
-    keys === null ? null : bindLookKeys(keys, () => look, setLook);
   return {
-    setLook,
-    stepLook,
+    setLook: (next) => {
+      look = next;
+      dress();
+    },
     start: () => {
       started = true;
       dress();
@@ -121,9 +101,6 @@ export function sceneLook({
           time: stepped ?? seconds % HOUR_SECONDS,
         });
       else plainSky.setHex(skyColour(height, day));
-    },
-    dispose: () => {
-      lookKeys?.dispose();
     },
   };
 }
