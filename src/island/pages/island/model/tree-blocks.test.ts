@@ -42,11 +42,17 @@ function stand(height: number, tier = 0) {
   throw new Error('no tree about P');
 }
 
+/** The forms the trees of level ground `height` up are drawn in. */
+const forms = (height: number) =>
+  new Set(stand(height).cells.flat().map(formOf));
+
 describe('tree blocks', () => {
   it('the blocks about a point hold every placing cell about it, once', () => {
     for (let tier = 0; tier < TREE_TIERS; tier++) {
       const blocks = blocksAround(P, tier);
-      const held = blocks.flatMap((block) => cellsOf(block).map(cellKey));
+      const held = blocks.flatMap((block) =>
+        cellsOf(block).map((cell) => cellKey(cell)),
+      );
       assert.equal(new Set(held).size, held.length);
       for (const cell of cellsAround(P, tier)) {
         assert.ok(held.includes(cellKey(cell)));
@@ -60,7 +66,7 @@ describe('tree blocks', () => {
     assert.ok(block);
     const centre = blockCentre(block);
     assert.ok(Math.abs(Math.hypot(...centre) - R) < 1e-3);
-    const about = blocksAround(unit(centre), 1).map(cellKey);
+    const about = blocksAround(unit(centre), 1).map((cell) => cellKey(cell));
     assert.ok(about.includes(cellKey(block)));
   });
 
@@ -102,8 +108,6 @@ describe('tree blocks', () => {
   });
 
   it('palms stand on the low shore alone', () => {
-    const forms = (height: number) =>
-      new Set(stand(height).cells.flat().map(formOf));
     assert.ok(forms(1).has('palm'));
     assert.ok(!forms(60).has('palm'));
   });

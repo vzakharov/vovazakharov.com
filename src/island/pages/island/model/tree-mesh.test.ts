@@ -41,7 +41,7 @@ describe('tree meshes', () => {
       let foot = Infinity;
       for (let at = 0; at < mesh.vertices.length; at += TREE_VERTEX_FLOATS) {
         const vertex = mesh.vertices.subarray(at, at + TREE_VERTEX_FLOATS);
-        assert.ok(vertex.every(Number.isFinite));
+        assert.ok(vertex.every((value) => Number.isFinite(value)));
         const [x = 0, y = 0, z = 0, nx = 0, ny = 0, nz = 0] = vertex;
         top = Math.max(top, y);
         foot = Math.min(foot, y);
