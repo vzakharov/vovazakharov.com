@@ -82,12 +82,12 @@ fn deckWater(
   var water = 0.0;
   if (inCumulus) {
     let shape = 0.5 * body.r + 0.3 * swell.b + 0.2 * body.g;
-    // A cloud is broad at its flat base and narrows to its crown: the cover
-    // it needs rises with height.
-    // Even the fullest cover leaves gaps between the heaps.
-    let cover =
-      0.55 * weather.cumulus * mix(1.0, 0.45, up) * smoothstep(0.0, 0.06, up);
-    var heap = rise(shape, 1.0 - cover);
+    // The shape the noise must reach to hold cloud: lower under a fuller
+    // cover, though even the fullest leaves gaps between the heaps, and
+    // higher toward the crown, so a cloud is broad at its flat base.
+    let least =
+      mix(0.72, 0.42, weather.cumulus) + 0.14 * up + 0.3 * (1.0 - smoothstep(0.0, 0.06, up));
+    var heap = rise(shape, least);
     if (frayed && heap > 0.0) {
       let fine =
         noiseOn(CLOUDS_FINE, about, vec3f(1.0), footprint, DETAIL_TEXELS, true);
@@ -102,7 +102,7 @@ fn deckWater(
     let sheet = 0.65 * swell.r + 0.35 * body.b;
     let thick =
       smoothstep(0.0, 0.35, flatUp) * (1.0 - smoothstep(0.55, 1.0, flatUp));
-    water = max(water, 0.55 * rise(sheet * thick, 1.0 - 0.6 * weather.stratus));
+    water = max(water, 0.55 * thick * rise(sheet, mix(0.62, 0.32, weather.stratus)));
   }
   return water;
 }
