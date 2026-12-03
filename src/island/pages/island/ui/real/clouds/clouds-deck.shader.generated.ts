@@ -19,6 +19,9 @@ struct Weather {
   stratus: f32,
   cirrus: f32,
   tops: f32,
+  /// How far the deck's noise is pushed aside here, metres, so the tiles it
+  /// repeats in never line up into a lattice seen from far.
+  warp: vec3f,
 }
 
 /// The volume \`map\`, \`texels\` a side, at the point \`about\` the eye on the
@@ -55,12 +58,17 @@ fn weatherAt(about: vec3f) -> Weather {
   let kind = noiseOn(CLOUDS_KIND, about, vec3f(1.0), 1e5, SHAPE_TEXELS, false);
   let cover = smoothstep(0.32, 0.6, 0.7 * wide.r + 0.3 * kind.g);
   let flat = smoothstep(0.55, 0.7, kind.b);
+  // Bent at two scales: the wide one moves whole fields, the narrow one
+  // breaks the rows within a field.
+  let bend = noiseOn(CLOUDS_KIND, about, vec3f(7.3), 2e4, SHAPE_TEXELS, false);
+  let kink = noiseOn(CLOUDS_KIND, about, vec3f(23.0), 5e3, SHAPE_TEXELS, false);
   return
     Weather(
       cover * (1.0 - 0.85 * flat),
       cover * flat,
       smoothstep(0.42, 0.68, wide.b),
       mix(CUMULUS_LOW, CUMULUS_HIGH, smoothstep(0.45, 0.9, wide.r)),
+      (bend.rgb - 0.5) * 50000.0 + (kink.gbr - 0.5) * 16000.0,
     );
 }
 
@@ -82,9 +90,23 @@ fn deckWater(
     return 0.0;
   }
   let body =
-    noiseOn(CLOUDS_BODY, about, vec3f(1.0), footprint, SHAPE_TEXELS, false);
+    noiseOn(
+      CLOUDS_BODY,
+      about + weather.warp,
+      vec3f(1.0),
+      footprint,
+      SHAPE_TEXELS,
+      false,
+    );
   let swell =
-    noiseOn(CLOUDS_SWELL, about, vec3f(1.0), footprint, SHAPE_TEXELS, false);
+    noiseOn(
+      CLOUDS_SWELL,
+      about + weather.warp,
+      vec3f(1.0),
+      footprint,
+      SHAPE_TEXELS,
+      false,
+    );
   var water = 0.0;
   if (inCumulus) {
     let shape = 0.45 * body.r + 0.25 * swell.b + 0.3 * body.g;
@@ -103,7 +125,14 @@ fn deckWater(
     var heap = rise(shape, least);
     if (frayed && heap > 0.0) {
       let fine =
-        noiseOn(CLOUDS_FINE, about, vec3f(1.0), footprint, DETAIL_TEXELS, true);
+        noiseOn(
+          CLOUDS_FINE,
+          about + weather.warp,
+          vec3f(1.0),
+          footprint,
+          DETAIL_TEXELS,
+          true,
+        );
       // Wisps under the base, knobs over the crown.
       let fray =
         mix(
@@ -113,7 +142,9 @@ fn deckWater(
         );
       heap = rise(heap, 0.55 * fray * (1.0 - 0.5 * heap));
     }
-    water = heap;
+    // Filtered from far, the heaps thin as well as shrink: they are thickened
+    // back, so a field of them stays white from orbit.
+    water = min(heap * (1.0 + 1.5 * far), 1.0);
   }
   if (inStratus) {
     // Flat, and frayed only from beneath: a stratus deck is a sheet.

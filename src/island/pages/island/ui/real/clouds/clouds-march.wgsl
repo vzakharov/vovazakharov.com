@@ -195,7 +195,7 @@ fn cirrusOn(dir: vec3f, cosine: f32) -> Clouded {
       false,
     );
   // A veil this thin is hardly seen from within a few kilometres of it.
-  let veil = mix(0.3, 1.0, smoothstep(1000.0, 6000.0, abs(h - CIRRUS_HEIGHT)));
+  let veil = mix(0.1, 1.0, smoothstep(1000.0, 6000.0, abs(h - CIRRUS_HEIGHT)));
   let thin =
     0.45
       * veil
