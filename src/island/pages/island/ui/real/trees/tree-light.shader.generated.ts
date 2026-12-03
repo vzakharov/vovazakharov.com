@@ -3,7 +3,7 @@
 
 import { wgsl } from '@/gpu/shared/shader';
 
-import { AIR_LIGHT, CLEAR_SKY } from '@/nature/shared/air';
+import { AIR_LIGHT } from '@/nature/shared/air';
 
 import { AIR_LIT, FRAME_BLOCK } from '@/island/shared/frame';
 
@@ -12,6 +12,9 @@ import { TREE_CONSTANTS } from './tree-constants';
 export const TREE_LIGHT = wgsl(
   'island/pages/island/ui/real/trees/tree-light',
   /* wgsl */ `
+/// A matte surface returns its albedo over this of what lands on it.
+const TREE_PI = 3.141592653589793;
+
 /// What a lamp toward \`lamp\` lays on foliage facing \`normal\` that \`open\` of
 /// the sky reaches: light wraps round a crown, since leaves face every way,
 /// and the side turned from the lamp stands in the crown's own shade, the
@@ -47,7 +50,7 @@ fn treeLit(
   if (material == TREE_BARK) {
     let sun = sunlight * max(dot(normal, air.sun), 0.0);
     let moon = moonlight * max(dot(normal, frame.moon.xyz), 0.0);
-    return throughAir(albedo / PI * ((sun + moon) * open + fill), about);
+    return throughAir(albedo / TREE_PI * ((sun + moon) * open + fill), about);
   }
   let sun = sunlight * onFoliage(normal, air.sun, open);
   let moon = moonlight * onFoliage(normal, frame.moon.xyz, open);
@@ -55,11 +58,10 @@ fn treeLit(
   let against = max(dot(normalize(about), air.sun), 0.0);
   let through =
     sunlight * pow(against, 3.0) * open * 0.55 * vec3f(1.0, 1.0, 0.35);
-  return throughAir(albedo / PI * (sun + moon + through + fill), about);
+  return throughAir(albedo / TREE_PI * (sun + moon + through + fill), about);
 }
 `,
   AIR_LIGHT,
-  CLEAR_SKY,
   AIR_LIT,
   FRAME_BLOCK,
   TREE_CONSTANTS,
