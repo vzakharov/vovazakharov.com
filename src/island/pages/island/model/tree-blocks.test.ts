@@ -83,9 +83,9 @@ describe('tree blocks', () => {
     assert.equal(data.length, trees.length * INSTANCE_FLOATS);
     assert.equal(ranges.length, TREE_SHAPES.length);
     let at = 0;
-    for (const [shape, { first, count }] of ranges.entries()) {
+    for (const [shape, { first, length }] of ranges.entries()) {
       assert.equal(first, at);
-      for (let n = first; n < first + count; n++) {
+      for (let n = first; n < first + length; n++) {
         assert.equal(data[n * INSTANCE_FLOATS + 13], shape);
         assert.equal(data[n * INSTANCE_FLOATS + 12], 5);
         // No further from the block's middle than the block is wide.
@@ -97,7 +97,7 @@ describe('tree blocks', () => {
           ) < 400,
         );
       }
-      at += count;
+      at += length;
     }
     assert.equal(at, trees.length);
   });

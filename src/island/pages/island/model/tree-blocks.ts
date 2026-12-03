@@ -25,7 +25,7 @@ export const THINS_FROM = 0.65;
 const GOLDEN = 0.618_033_988_75;
 
 /** The shapes a tree is drawn in. */
-export const TREE_FORMS = ['broadleaf', 'conifer', 'palm'] as const;
+const TREE_FORMS = ['broadleaf', 'conifer', 'palm'] as const;
 
 export type TreeForm = (typeof TREE_FORMS)[number];
 
@@ -90,7 +90,7 @@ export function blockCentre({ face, level, x, y }: CubeCell): Vec3 {
 }
 
 /** Trees of a form that differ in shape, each instance drawn as one of them. */
-export const FORM_VARIANTS = 3;
+const FORM_VARIANTS = 3;
 
 /** A form and a variant of it: what one mesh is. */
 export type TreeShape = { readonly form: TreeForm; readonly variant: number };
@@ -121,12 +121,16 @@ export function shapeOf(tree: Tree): number | null {
 export const INSTANCE_FLOATS = 16;
 
 /** Where one shape's instances lie in a block's buffer. */
-export type InstanceRange = { readonly first: number; readonly count: number };
+export type InstanceRange = {
+  readonly first: number;
+  readonly length: number;
+};
 
-export type PackedTrees = {
+/** Instances sorted by shape: one range per shape of `TREE_SHAPES`. */
+export type ByShape = { readonly ranges: readonly InstanceRange[] };
+
+export type PackedTrees = ByShape & {
   readonly data: Float32Array<ArrayBuffer>;
-  /** One range per shape of `TREE_SHAPES`. */
-  readonly ranges: readonly InstanceRange[];
 };
 
 /**
@@ -209,7 +213,7 @@ export function packTrees(
       );
       at += 1;
     }
-    return { first, count: at - first };
+    return { first, length: at - first };
   });
   return { data, ranges };
 }

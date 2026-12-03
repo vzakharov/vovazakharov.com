@@ -1,8 +1,8 @@
 import { assemble } from '@/gpu/shared/shader';
 
 import { type Layer, pipelinesBy, type Stage } from '@/island/shared/frame';
-import { type CubeCell, FACES, type Vec3 } from '@/island/shared/globe';
-import { cubeTileId } from '@/island/entities/terrain';
+import { type CubeCell, FACES } from '@/island/shared/globe';
+import { cubeTileId, type TileMesh } from '@/island/entities/terrain';
 
 import { LAND_VERTEX, packTile } from '../../../lib/pack-tile';
 import { indicesOutside } from '../../../model/piece-indices';
@@ -11,7 +11,7 @@ import {
   latticeTriangles,
   spotsUnder,
 } from '../../../model/tree-canopy';
-import { STAND_IN_PUSH } from '../../tile-store';
+import { type Placed, STAND_IN_PUSH } from '../../tile-store';
 import type { TileLodge } from '../tile-tenants';
 import { CANOPY } from './canopy.shader.generated';
 
@@ -31,25 +31,25 @@ const CUTS_KEPT = 6;
 /** Metres a tile of `level` is across, at most: a face spans a quarter of the planet's girth. */
 const tileSpan = (level: number) => 10_100_000 / 2 ** level;
 
-type Indexed = { readonly indices: GPUBuffer; readonly count: number };
+const WORD = Uint32Array.BYTES_PER_ELEMENT;
 
-/** A tile's forest on the GPU: the land's vertices again, and its lattice's triangles. */
+/** A tile's forest on the GPU; every index buffer here is of 32-bit words. */
 type Canopy = {
-  readonly grid: number;
-  readonly vertices: GPUBuffer;
+  readonly mesh: TileMesh<CubeCell>;
+  /** The land's vertices again, as `packTile` lays them. */
+  readonly land: GPUBuffer;
+  /** The mesh's triangles less its skirt, and the same on the GPU. */
   readonly lattice: Uint32Array;
-  readonly whole: Indexed;
+  readonly whole: GPUBuffer;
   /** The lattice less each set of finer tiles it stood in under, by the set's ids. */
-  readonly cuts: Map<string, Indexed>;
+  readonly cuts: Map<string, GPUBuffer>;
 };
 
 type Held = { readonly key: CubeCell; readonly canopy: Canopy | null };
 
-type Shown = {
-  readonly key: CubeCell;
+type Shown = Placed & {
   readonly canopy: Canopy;
-  readonly drawn: Indexed;
-  readonly offset: Vec3;
+  readonly drawn: GPUBuffer;
   readonly behind: number;
 };
 
@@ -60,7 +60,7 @@ type Shown = {
  * ground they cover, as the land is.
  */
 export function canopyLayerOn(stage: Stage, tiles: TileLodge): Layer {
-  const { device, counts, frameLayout } = stage;
+  const { device, counts, frameLayout, airLayout } = stage;
   let shown: Shown[] = [];
 
   const bufferOf = (
@@ -85,28 +85,20 @@ export function canopyLayerOn(stage: Stage, tiles: TileLodge): Layer {
     return buffer;
   };
 
-  const indexed = (label: string, data: Uint32Array): Indexed => ({
-    indices: bufferOf(label, GPUBufferUsage.INDEX, data),
-    count: data.length,
-  });
-
-  /** `canopy` less the tiles `except` inside `key`, kept for the next frame that asks. */
-  const cutOf = (
-    canopy: Canopy,
-    key: CubeCell,
-    except: readonly CubeCell[],
-  ) => {
-    const { cuts, lattice, grid } = canopy;
+  /** `canopy` less the tiles `except` inside it, kept for the next frame that asks. */
+  const cutOf = (canopy: Canopy, except: readonly CubeCell[]) => {
+    const { cuts, lattice, mesh } = canopy;
     const id = except.map((finer) => cubeTileId(finer)).join(' ');
     const known = cuts.get(id);
     if (known !== undefined) return known;
     if (cuts.size >= CUTS_KEPT) {
-      for (const { indices } of cuts.values()) indices.destroy();
+      for (const cut of cuts.values()) cut.destroy();
       cuts.clear();
     }
-    const cut = indexed(
-      `canopy ${cubeTileId(key)} cut`,
-      indicesOutside(lattice, grid, key, except),
+    const cut = bufferOf(
+      `canopy ${cubeTileId(mesh.key)} cut`,
+      GPUBufferUsage.INDEX,
+      indicesOutside(lattice, mesh.grid, mesh.key, except),
     );
     cuts.set(id, cut);
     return cut;
@@ -114,29 +106,32 @@ export function canopyLayerOn(stage: Stage, tiles: TileLodge): Layer {
 
   tiles.lodge<Held>({
     make: (tile) => {
-      const { key, land, cover } = tile;
+      const { key, land: mesh, cover } = tile;
       const wooded = cover?.some((share) => share > 0) ?? false;
       const packed = wooded ? packTile(tile) : null;
-      if (land === null || packed === null) return { key, canopy: null };
+      if (mesh === null || packed === null) return { key, canopy: null };
       const id = cubeTileId(key);
-      const { grid, indices } = land;
-      const lattice = latticeTriangles(indices, grid);
+      const lattice = latticeTriangles(mesh.indices, mesh.grid);
       return {
         key,
         canopy: {
-          grid,
-          vertices: bufferOf(`canopy ${id}`, GPUBufferUsage.VERTEX, packed),
+          mesh,
+          land: bufferOf(`canopy ${id}`, GPUBufferUsage.VERTEX, packed),
           lattice,
-          whole: indexed(`canopy ${id} indices`, lattice),
+          whole: bufferOf(
+            `canopy ${id} indices`,
+            GPUBufferUsage.INDEX,
+            lattice,
+          ),
           cuts: new Map(),
         },
       };
     },
     free: ({ canopy }) => {
       if (canopy === null) return;
-      canopy.vertices.destroy();
-      canopy.whole.indices.destroy();
-      for (const { indices } of canopy.cuts.values()) indices.destroy();
+      canopy.land.destroy();
+      canopy.whole.destroy();
+      for (const cut of canopy.cuts.values()) cut.destroy();
     },
     show: (pieces) => {
       const keys = pieces.map(({ held }) => held.key);
@@ -148,11 +143,11 @@ export function canopyLayerOn(stage: Stage, tiles: TileLodge): Layer {
           return [];
         }
         const drawn = standsIn
-          ? cutOf(canopy, key, finerWithin(key, keys))
+          ? cutOf(canopy, finerWithin(key, keys))
           : canopy.whole;
-        if (drawn.count === 0) return [];
+        if (drawn.size === 0) return [];
         const behind = standsIn ? 1 / (1 + STAND_IN_PUSH) : 1;
-        return [{ key, canopy, drawn, offset, behind }];
+        return [{ canopy, drawn, offset, behind }];
       });
     },
   });
@@ -161,12 +156,25 @@ export function canopyLayerOn(stage: Stage, tiles: TileLodge): Layer {
     label: 'canopy',
     code: assemble([CANOPY]),
   });
+  // The canopy binds nothing of its own, and the air's group comes after a
+  // layer's own.
+  const ownLayout = device.createBindGroupLayout({
+    label: 'canopy',
+    entries: [],
+  });
+  const ownGroup = device.createBindGroup({
+    label: 'canopy',
+    layout: ownLayout,
+    entries: [],
+  });
   // A crown's face lies under the shell, at a depth of its own, so a pass
   // that keeps depth alone still runs a fragment.
   const pipelineIn = pipelinesBy(({ format, depthFormat, samples }) =>
     device.createRenderPipeline({
       label: 'canopy',
-      layout: device.createPipelineLayout({ bindGroupLayouts: [frameLayout] }),
+      layout: device.createPipelineLayout({
+        bindGroupLayouts: [frameLayout, ownLayout, airLayout],
+      }),
       vertex: {
         module: compiled,
         entryPoint: 'canopyVertex',
@@ -248,17 +256,11 @@ export function canopyLayerOn(stage: Stage, tiles: TileLodge): Layer {
         pieces.destroy();
         pieces = piecesBuffer();
       }
-      for (const [index, { key, canopy, offset, behind }] of shown.entries()) {
-        const { origin, step } = spotsUnder(key, canopy.grid);
+      for (const [index, { canopy, offset, behind }] of shown.entries()) {
+        const { key, grid } = canopy.mesh;
+        const { origin, step } = spotsUnder(key, grid);
         data.set(
-          [
-            ...offset,
-            behind,
-            canopy.grid,
-            step,
-            ...origin,
-            FACES.indexOf(key.face),
-          ],
+          [...offset, behind, grid, step, ...origin, FACES.indexOf(key.face)],
           index * PIECE_FLOATS,
         );
       }
@@ -270,11 +272,12 @@ export function canopyLayerOn(stage: Stage, tiles: TileLodge): Layer {
     draw: (pass, _view, into) => {
       if (shown.length === 0) return;
       pass.setPipeline(pipelineIn(into));
+      pass.setBindGroup(1, ownGroup);
       pass.setVertexBuffer(1, pieces);
       for (const [index, { canopy, drawn }] of shown.entries()) {
-        pass.setVertexBuffer(0, canopy.vertices);
-        pass.setIndexBuffer(drawn.indices, 'uint32');
-        pass.drawIndexed(drawn.count, 1, 0, 0, index);
+        pass.setVertexBuffer(0, canopy.land);
+        pass.setIndexBuffer(drawn, 'uint32');
+        pass.drawIndexed(drawn.size / WORD, 1, 0, 0, index);
       }
       counts.draws += shown.length;
     },

@@ -6,8 +6,8 @@ import { treesLayerOn } from '../trees/trees-layer';
 export const treesLayer: RealLayerMaker = (stage, tiles) => {
   const layers = [treesLayerOn(stage, tiles), canopyLayerOn(stage, tiles)];
   return {
-    prepare: (view) => {
-      for (const { prepare } of layers) prepare?.(view);
+    prepare: (view, encoder) => {
+      for (const { prepare } of layers) prepare?.(view, encoder);
     },
     draw: (pass, view, into) => {
       for (const { draw } of layers) draw(pass, view, into);

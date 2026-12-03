@@ -2,6 +2,7 @@ import { assemble } from '@/gpu/shared/shader';
 
 import { type Layer, pipelinesBy, type Stage } from '@/island/shared/frame';
 
+import type { InstanceRange } from '../../../model/tree-blocks';
 import { TREE_VERTEX_FLOATS, treeMesh } from '../../../model/tree-mesh';
 import type { LayersWorld } from '../tile-tenants';
 import {
@@ -32,12 +33,11 @@ const INSTANCES: GPUVertexBufferLayout = {
 /** Vertices `shadeVertex` draws an instance: two patches of two triangles. */
 const SHADE_VERTICES = 12;
 
-/** Where one shape's mesh lies in the buffers every shape shares. */
-type ShapeMesh = {
-  readonly firstIndex: number;
-  readonly count: number;
-  readonly baseVertex: number;
-};
+/**
+ * Where one shape's mesh lies in the buffers every shape shares: its indices'
+ * range, counted from `baseVertex`.
+ */
+type ShapeMesh = InstanceRange & { readonly baseVertex: number };
 
 /**
  * The trees of the real look: every shape's mesh built once, and each block of
@@ -45,7 +45,7 @@ type ShapeMesh = {
  * trees lay on the ground.
  */
 export function treesLayerOn(stage: Stage, world: LayersWorld): Layer {
-  const { device, counts, frameLayout } = stage;
+  const { device, counts, frameLayout, airLayout } = stage;
   const meshes = SHAPE_SKELETONS.map((skeleton) => treeMesh(skeleton));
   const vertexData = new Float32Array(
     meshes.reduce((sum, { vertices }) => sum + vertices.length, 0),
@@ -62,13 +62,14 @@ export function treesLayerOn(stage: Stage, world: LayersWorld): Layer {
   for (const { vertices, indices } of meshes) {
     vertexData.set(vertices, vertexAt);
     indexData.set(indices, indexAt);
+    const { length } = indices;
     shapes.push({
-      firstIndex: indexAt,
-      count: indices.length,
+      first: indexAt,
+      length,
       baseVertex: vertexAt / TREE_VERTEX_FLOATS,
     });
     vertexAt += vertices.length;
-    indexAt += indices.length;
+    indexAt += length;
   }
   const vertexBuffer = device.createBuffer({
     label: 'tree meshes',
@@ -115,7 +116,7 @@ export function treesLayerOn(stage: Stage, world: LayersWorld): Layer {
     device.createRenderPipeline({
       label: 'trees',
       layout: device.createPipelineLayout({
-        bindGroupLayouts: [frameLayout, blocksLayout],
+        bindGroupLayouts: [frameLayout, blocksLayout, airLayout],
       }),
       vertex: {
         module: compiled,
@@ -209,7 +210,7 @@ export function treesLayerOn(stage: Stage, world: LayersWorld): Layer {
       if (into.format !== null) {
         pass.setPipeline(shadeIn(into));
         for (const { buffer, ranges } of shown) {
-          const trees = ranges.reduce((sum, { count }) => sum + count, 0);
+          const trees = ranges.reduce((sum, { length }) => sum + length, 0);
           pass.setVertexBuffer(0, buffer);
           pass.draw(SHADE_VERTICES, trees);
           draws += 1;
@@ -220,13 +221,13 @@ export function treesLayerOn(stage: Stage, world: LayersWorld): Layer {
       pass.setIndexBuffer(indexBuffer, 'uint16');
       for (const { buffer, ranges } of shown) {
         pass.setVertexBuffer(1, buffer);
-        for (const [shape, { first, count }] of ranges.entries()) {
+        for (const [shape, { first, length }] of ranges.entries()) {
           const mesh = shapes[shape];
-          if (count === 0 || mesh === undefined) continue;
+          if (length === 0 || mesh === undefined) continue;
           pass.drawIndexed(
-            mesh.count,
-            count,
-            mesh.firstIndex,
+            mesh.length,
+            length,
+            mesh.first,
             mesh.baseVertex,
             first,
           );

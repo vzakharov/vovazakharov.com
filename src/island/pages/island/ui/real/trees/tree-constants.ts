@@ -1,6 +1,5 @@
 import { f32, vecf, wgsl } from '@/gpu/shared/shader';
 
-import { LAND_IRRADIANCE } from '../../../lib/lamps';
 import { LAND_PALETTE } from '../../../lib/land-colour';
 import { coniferShare, stature, TREELINE } from '../../../model/forest-cover';
 import { THINS_FROM, TREE_SHAPES } from '../../../model/tree-blocks';
@@ -35,13 +34,12 @@ export const TREE_CONSTANTS = wgsl(
   /* wgsl */ `
 const TREE_BLOCK_SLOTS = ${String(BLOCK_SLOTS)};
 const TREE_THINS_FROM = ${f32(THINS_FROM)};
-const TREE_IRRADIANCE = ${f32(LAND_IRRADIANCE)};
 ${TREE_MATERIALS.map((material, index) => `const TREE_${material.toUpperCase()} = ${f32(index)};`).join('\n')}
 const TREE_BARK_COLOUR = ${vecf(BARK_ALBEDO)};
 const TREE_BROADLEAF_COLOUR = ${vecf(LAND_PALETTE.broadleaf)};
 const TREE_CONIFER_COLOUR = ${vecf(LAND_PALETTE.conifer)};
 const TREE_CROWNS = array<vec3f, ${String(SHAPE_SKELETONS.length)}>(
-${SHAPE_SKELETONS.map(({ crown: { centre, radii } }) => `  ${vecf([centre[1], radii[0], radii[1]])},`).join('\n')}
+${SHAPE_SKELETONS.map(({ crown: { middle, radii } }) => `  ${vecf([middle[1], radii[0], radii[1]])},`).join('\n')}
 );
 const TREE_GROWTH_STOPS = ${String(GROWTH_STOPS)};
 const TREE_GROWTH_STEP = ${f32(GROWTH_STEP)};

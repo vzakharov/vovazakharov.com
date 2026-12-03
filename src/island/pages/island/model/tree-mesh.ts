@@ -44,15 +44,15 @@ const smooth = (from: number, to: number, x: number) => {
 };
 
 /** Out of the crown at `p`: the way its ellipsoid faces there. */
-const outOf = ({ centre, radii }: Crown, p: Vec3): Vec3 => {
-  const [x, y, z] = sub(p, centre);
+const outOf = ({ middle, radii }: Crown, p: Vec3): Vec3 => {
+  const [x, y, z] = sub(p, middle);
   const out: Vec3 = [x / radii[0] ** 2, y / radii[1] ** 2, z / radii[2] ** 2];
   return length(out) < 1e-9 ? [0, 1, 0] : unit(out);
 };
 
 /** The share of the sky's light that reaches `p` in the crown: least at its heart and under it. */
-function lightIn({ centre, radii }: Crown, p: Vec3): number {
-  const [x, y, z] = sub(p, centre);
+function lightIn({ middle, radii }: Crown, p: Vec3): number {
+  const [x, y, z] = sub(p, middle);
   const deep = Math.hypot(x / radii[0], y / radii[1], z / radii[2]);
   return (
     (0.3 + 0.7 * smooth(0.2, 1, deep)) *
@@ -60,7 +60,7 @@ function lightIn({ centre, radii }: Crown, p: Vec3): number {
   );
 }
 
-type Sink = { readonly vertices: number[]; readonly indices: number[] };
+type Sink = { readonly vertices: number[]; readonly triangles: number[] };
 
 function sweepTube({ points, radii, sides }: Tube, crown: Crown, to: Sink) {
   const first = to.vertices.length / TREE_VERTEX_FLOATS;
@@ -101,7 +101,7 @@ function sweepTube({ points, radii, sides }: Tube, crown: Crown, to: Sink) {
   for (let k = 0; k + 1 < points.length; k++) {
     for (let s = 0; s < sides; s++) {
       const a = first + k * ring + s;
-      to.indices.push(a, a + ring, a + 1, a + 1, a + ring, a + ring + 1);
+      to.triangles.push(a, a + ring, a + 1, a + 1, a + ring, a + ring + 1);
     }
   }
 }
@@ -137,16 +137,16 @@ function layCard({ corners, uv, material, own }: Card, crown: Crown, to: Sink) {
       own,
     );
   }
-  to.indices.push(first, first + 1, first + 2, first, first + 2, first + 3);
+  to.triangles.push(first, first + 1, first + 2, first, first + 2, first + 3);
 }
 
 /** `skeleton` as triangles: its tubes swept, its cards laid, every vertex told its light. */
 export function treeMesh({ tubes, cards, crown }: TreeSkeleton): TreeMesh {
-  const sink: Sink = { vertices: [], indices: [] };
+  const sink: Sink = { vertices: [], triangles: [] };
   for (const tube of tubes) sweepTube(tube, crown, sink);
   for (const card of cards) layCard(card, crown, sink);
   return {
     vertices: new Float32Array(sink.vertices),
-    indices: new Uint16Array(sink.indices),
+    indices: new Uint16Array(sink.triangles),
   };
 }

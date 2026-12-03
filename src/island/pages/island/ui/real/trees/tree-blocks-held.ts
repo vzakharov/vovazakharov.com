@@ -4,6 +4,7 @@ import { type CubeCell, R, sub, unit, type Vec3 } from '@/island/shared/globe';
 import {
   blockCentre,
   blocksAround,
+  type ByShape,
   cellsOf,
   INSTANCE_FLOATS,
   type InstanceRange,
@@ -35,7 +36,8 @@ type Block = {
   readonly key: number;
   readonly cell: CubeCell;
   readonly tier: number;
-  readonly centre: Vec3;
+  /** What the block's instances are packed about. */
+  readonly origin: Vec3;
   readonly slot: number;
   readonly cells: readonly CubeCell[];
   /** What each cell rolled so far, in `cells`' order. */
@@ -47,9 +49,8 @@ type Block = {
 };
 
 /** A block drawn this frame: its instances, each shape's range in them, and how near its nearest tree may be. */
-export type ShownBlock = {
+export type ShownBlock = ByShape & {
   readonly buffer: GPUBuffer;
-  readonly ranges: readonly InstanceRange[];
   /** Metres from the eye to the block's centre, less its half-width. */
   readonly nearest: number;
 };
@@ -109,7 +110,7 @@ export function heldBlocks({ device, counts }: Stage, world: LayersWorld) {
       key,
       cell,
       tier: tierOf(cell),
-      centre: blockCentre(cell),
+      origin: blockCentre(cell),
       slot,
       cells: cellsOf(cell),
       rolled: [],
@@ -159,7 +160,7 @@ export function heldBlocks({ device, counts }: Stage, world: LayersWorld) {
         if (uploads <= 0) return;
         const { data, ranges } = packTrees(
           block.rolled,
-          block.centre,
+          block.origin,
           block.slot,
           ({ p, height }) => slopeAt(p, height, on.groundAt),
         );
@@ -213,9 +214,9 @@ export function heldBlocks({ device, counts }: Stage, world: LayersWorld) {
       for (const { listed } of tiers) {
         for (const block of listed) {
           block.seen = frame;
-          const { buffer, ranges, centre, tier, slot } = block;
+          const { buffer, ranges, origin, tier, slot } = block;
           if (buffer === null || ranges === null) continue;
-          const offset = sub(centre, eye);
+          const offset = sub(origin, eye);
           const half = tierCell(tier) * 2 * Math.SQRT2;
           // Wholly behind the eye.
           if (
