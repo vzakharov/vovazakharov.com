@@ -62,7 +62,8 @@ Checked at 2026-12-03T10:10Z; the bullets under "Earlier" are how it got here.
 - **In `real` on the lead branch**: the land by climate belt, trees with leaves and needles, rivers as ribbons, the valley carve. Each has its report beside this file with its own "Left" list: `report-real-renderer.md`, `report-trees.md`, `report-rivers.md`, `report-climate.md`, `report-air-tables.md`.
 - **Closed, merged, archived**: the renderer (264d62d4 and its reshoot), trees (b1e27e18), rivers (e7e3eb1b), climate, frame kit, air tables, outdoors.
 - **Still building**: the sea, `session_01WLCYzzhyJM8Mad4Jxhw1GA` on `claude/island-sea`, started 09:37Z with four hours. Its first frame (d68d0d45, `frames/sea/interim-inlet-100-first.jpg` on its branch) is water lit by the air with glitter, turquoise shallows and a foam line, and one defect, a black rectangle from a pixel overflowing into the bloom. Not merged yet.
-- **The board keeper** (`session_01WLCYzzFLf4BcBczVqozUz7`, `claude/island-board`) is merged at 6b797b11; version 20 is live, with one batch owed to it when the sea's pairs exist, the closing one.
+- **A black block under the sun in every `real` frame facing it** (found by the sea session at 10:32Z, present on the lead branch without the sea): one negative or non-finite pixel on the horizon at the sun's bearing, spread by the bloom's coarse levels. The shot: `inlet-100:19.968265,4.750977,100,270,-10`. The sea session has it, 40 minutes: the source if found, else a guard where the island's HDR frame enters the bloom.
+- **The board keeper** (`session_01WLCYzzFLf4BcBczVqozUz7`, `claude/island-board`) is merged at 73ee7b7c; version 21 is live (rivers, belts, trees), with one batch owed to it when the sea's pairs exist, the closing one.
 - **A painter takes the world's land in one call**, `setLand(ground, rivers)`, since the rivers' merge.
 - **Preview slot 2** is republished from the lead branch after each merge that changes a look.
 
