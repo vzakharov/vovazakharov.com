@@ -37,8 +37,8 @@ function packSea(block: Float32Array, view: FrameView): void {
 
 /**
  * The sea of the real look: the wind's wave field brought to the frame's
- * moment, the sea's sphere lit with it wherever the pixel's ray meets it, and
- * over each tile in hand a sheet that knows the bed under it.
+ * moment, over each tile in hand a sheet that knows the bed under it, and the
+ * sea's sphere behind them wherever nothing else has drawn.
  */
 export const planetSeaLayer: RealLayerMaker = (stage, tiles) => {
   const { device, scene, frameLayout, airLayout, counts } = stage;
@@ -80,7 +80,12 @@ export const planetSeaLayer: RealLayerMaker = (stage, tiles) => {
     layout,
     vertex: { module: compiled, entryPoint: 'coverVertex' },
     fragment: { module: compiled, entryPoint: 'seaSphereFragment', targets },
-    depthStencil,
+    // At the far plane, where it passes only what nothing has drawn on.
+    depthStencil: {
+      format: depthFormat,
+      depthWriteEnabled: false,
+      depthCompare: 'greater-equal',
+    },
     multisample: { count: samples },
   });
   const sheet = device.createRenderPipeline({
@@ -138,12 +143,12 @@ export const planetSeaLayer: RealLayerMaker = (stage, tiles) => {
     },
     draw: (pass, _view, shape) => {
       if (shape !== scene) return;
-      pass.setPipeline(sphere);
       pass.setBindGroup(1, group);
-      pass.draw(3);
-      counts.draws += 1;
       pass.setPipeline(sheet);
       sheets.draw(pass, shape);
+      pass.setPipeline(sphere);
+      pass.draw(3);
+      counts.draws += 1;
     },
     dispose: () => {
       field.dispose();

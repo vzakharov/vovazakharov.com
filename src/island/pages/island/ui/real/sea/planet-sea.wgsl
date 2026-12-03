@@ -4,8 +4,8 @@
 // sea wherever no mesh of it is laid.
 
 import package::island::shared::frame::air_lit::{throughAir};
-import package::island::shared::frame::frame_block::{FRAME_NEAR, frame, PLANET_RADIUS};
-import package::island::shared::frame::ray::{pixelSpan, rayThrough};
+import package::island::shared::frame::frame_block::{frame};
+import package::island::shared::frame::ray::{rayThrough};
 import package::nature::shared::seaface::sea_lace::{FOAM, whitecaps, laceAt, frothed};
 import package::nature::shared::seaface::sea_lobes::{BED_SHOWS, SUN_SINKS, FACETS, facetsOf, glint, upwelling};
 import package::nature::shared::seaface::sea_numbers::UNSEEN_SPREAD;
@@ -13,14 +13,7 @@ import package::nature::shared::water::water_light::{fresnel, kept};
 import super::planet_waves::{planeShares, wavesOn};
 import super::sea_block::{sea};
 import super::sea_lamps::{seaSunLight, seaMoonLight, seaSkyFill, seaSky};
-import super::super::land_constants::{STAND_IN_PUSH};
 
-/// The widest a land tile's cell draws, pixels. The land is flat triangles
-/// under a round planet, each sagging below the sphere by its width squared
-/// over eight radii — two kilometres for a whole face's cell — and the
-/// sphere keeps its depth that far behind itself, so the land wins where it
-/// sags: centimetres at a walker's horizon, under two pixels of ray from orbit.
-const WIDEST_CELL = 48.0;
 /// The least sine of the eye's line above the mean surface the lobes are
 /// asked about.
 const LOWEST_EYE = 0.004;
@@ -188,16 +181,12 @@ fn seaLight(
   return throughAir(lit, place);
 }
 
-struct SeaSphereLit {
-  @location(0) colour: vec4f,
-  @builtin(frag_depth) depth: f32,
-}
-
+/// The sphere behind everything: drawn at the far plane after the sheets and
+/// the land, it is the sea only where neither has drawn — past the tiles in
+/// hand, and in the sliver between their flat horizon and the round one.
 @fragment
-fn seaSphereFragment(@builtin(position) at: vec4f) -> SeaSphereLit {
-  let ray = rayThrough(at.xy);
-  let ahead = length(ray);
-  let way = ray / ahead;
+fn seaSphereFragment(@builtin(position) at: vec4f) -> @location(0) vec4f {
+  let way = normalize(rayThrough(at.xy));
   // The near root of the ray against the sphere, in the form that keeps its
   // precision when the eye is two metres over a planet.
   let along = sea.eye.x * dot(way, frame.zenith.xyz);
@@ -210,14 +199,5 @@ fn seaSphereFragment(@builtin(position) at: vec4f) -> SeaSphereLit {
     discard;
   }
   let normal = normalize(frame.zenith.xyz * sea.eye.x + place);
-  var out: SeaSphereLit;
-  out.colour = vec4f(seaLight(place, normal, across, down, BED_SHOWS), 1.0);
-  let cell = WIDEST_CELL * reach * pixelSpan();
-  let sag = cell * cell / (8.0 * PLANET_RADIUS);
-  // A stand-in tile draws behind itself by a share of its depth, and the
-  // sphere stands behind that too: a low shore seen aslant lies nearer the
-  // sea along the ray than that share.
-  out.depth = FRAME_NEAR * ahead / ((reach + sag) * (1.0 + STAND_IN_PUSH));
-  return out;
+  return vec4f(seaLight(place, normal, across, down, BED_SHOWS), 1.0);
 }
-

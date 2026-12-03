@@ -8,7 +8,6 @@ import { WATER_LIGHT } from '@/nature/shared/water';
 
 import { AIR_LIT, FRAME_BLOCK, RAY } from '@/island/shared/frame';
 
-import { LAND_CONSTANTS } from '../land-constants';
 import { PLANET_WAVES } from './planet-waves.shader.generated';
 import { SEA_BLOCK } from './sea-block.shader.generated';
 import { SEA_LAMPS } from './sea-lamps.shader.generated';
@@ -16,12 +15,6 @@ import { SEA_LAMPS } from './sea-lamps.shader.generated';
 export const PLANET_SEA = wgsl(
   'island/pages/island/ui/real/sea/planet-sea',
   /* wgsl */ `
-/// The widest a land tile's cell draws, pixels. The land is flat triangles
-/// under a round planet, each sagging below the sphere by its width squared
-/// over eight radii — two kilometres for a whole face's cell — and the
-/// sphere keeps its depth that far behind itself, so the land wins where it
-/// sags: centimetres at a walker's horizon, under two pixels of ray from orbit.
-const WIDEST_CELL = 48.0;
 /// The least sine of the eye's line above the mean surface the lobes are
 /// asked about.
 const LOWEST_EYE = 0.004;
@@ -189,16 +182,12 @@ fn seaLight(
   return throughAir(lit, place);
 }
 
-struct SeaSphereLit {
-  @location(0) colour: vec4f,
-  @builtin(frag_depth) depth: f32,
-}
-
+/// The sphere behind everything: drawn at the far plane after the sheets and
+/// the land, it is the sea only where neither has drawn — past the tiles in
+/// hand, and in the sliver between their flat horizon and the round one.
 @fragment
-fn seaSphereFragment(@builtin(position) at: vec4f) -> SeaSphereLit {
-  let ray = rayThrough(at.xy);
-  let ahead = length(ray);
-  let way = ray / ahead;
+fn seaSphereFragment(@builtin(position) at: vec4f) -> @location(0) vec4f {
+  let way = normalize(rayThrough(at.xy));
   // The near root of the ray against the sphere, in the form that keeps its
   // precision when the eye is two metres over a planet.
   let along = sea.eye.x * dot(way, frame.zenith.xyz);
@@ -211,15 +200,7 @@ fn seaSphereFragment(@builtin(position) at: vec4f) -> SeaSphereLit {
     discard;
   }
   let normal = normalize(frame.zenith.xyz * sea.eye.x + place);
-  var out: SeaSphereLit;
-  out.colour = vec4f(seaLight(place, normal, across, down, BED_SHOWS), 1.0);
-  let cell = WIDEST_CELL * reach * pixelSpan();
-  let sag = cell * cell / (8.0 * PLANET_RADIUS);
-  // A stand-in tile draws behind itself by a share of its depth, and the
-  // sphere stands behind that too: a low shore seen aslant lies nearer the
-  // sea along the ray than that share.
-  out.depth = FRAME_NEAR * ahead / ((reach + sag) * (1.0 + STAND_IN_PUSH));
-  return out;
+  return vec4f(seaLight(place, normal, across, down, BED_SHOWS), 1.0);
 }
 `,
   AIR_LIT,
@@ -232,5 +213,4 @@ fn seaSphereFragment(@builtin(position) at: vec4f) -> SeaSphereLit {
   PLANET_WAVES,
   SEA_BLOCK,
   SEA_LAMPS,
-  LAND_CONSTANTS,
 );
