@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 129,
+    "inputTokens": 267,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 156367,
-    "cacheReadTokens": 11312885,
-    "outputTokens": 48161,
-    "thinkingTokens": 18711,
-    "responses": 66,
-    "costUsd": 4.4772490000000005
+    "cacheWrite1hTokens": 400701,
+    "cacheReadTokens": 23433075,
+    "outputTokens": 79132,
+    "thinkingTokens": 31460,
+    "responses": 135,
+    "costUsd": 9.475931000000006
   },
   "estimate": {
     "at": "2026-12-03T15:18:36.909Z",
@@ -47,23 +47,23 @@
   "sessionId": "0751a567-2903-55d8-bc15-84a2c6e74569",
   "branch": "claude/island-river-water-2",
   "cwd": "/home/user/vovazakharov.com",
-  "openingPrompt": null,
+  "openingPrompt": "<task-notification> <task-type>queued-remote-notifications</task-type> <status>pending</status> <summary>1 unread notification (message from another Claude sess…",
   "prs": [],
   "url": "https://claude.ai/code/session_01WLCYzxqMVkujy5urqVGTgP",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-03T15:05:24.546Z",
-  "lastResponseAt": "2026-12-03T15:19:48.714Z",
+  "lastResponseAt": "2026-12-03T16:04:14.924Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 129,
+    "inputTokens": 267,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 156367,
-    "cacheReadTokens": 11312885,
-    "outputTokens": 48161,
-    "thinkingTokens": 18711,
-    "responses": 66,
-    "costUsd": 4.4772490000000005
+    "cacheWrite1hTokens": 400701,
+    "cacheReadTokens": 23433075,
+    "outputTokens": 79132,
+    "thinkingTokens": 31460,
+    "responses": 135,
+    "costUsd": 9.475931000000006
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,18 +77,79 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 129,
+      "inputTokens": 267,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 156367,
-      "cacheReadTokens": 11312885,
-      "outputTokens": 48161,
-      "thinkingTokens": 18711,
-      "responses": 66,
-      "costUsd": 4.4772490000000005
+      "cacheWrite1hTokens": 400701,
+      "cacheReadTokens": 23433075,
+      "outputTokens": 79132,
+      "thinkingTokens": 31460,
+      "responses": 135,
+      "costUsd": 9.475931000000006
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-03T15:21:02.779Z",
+      "trigger": "auto",
+      "compactedFrom": 224595,
+      "summaryChars": 17429,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/entities/terrain/drainage/model/carve.ts",
+        "endedAt": "2026-12-03T15:22:15.726Z",
+        "contextTokens": 154889,
+        "spend": {
+          "inputTokens": 10,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 79522,
+          "cacheReadTokens": 632392,
+          "outputTokens": 6288,
+          "thinkingTokens": 5452,
+          "responses": 5,
+          "costUsd": 0.8884544
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 3
+        },
+        "estimatedTokens": 14513,
+        "estimatedUsd": 0.2633726
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-03T16:03:36.513Z",
+      "trigger": "auto",
+      "compactedFrom": 224516,
+      "summaryChars": 12008,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "docs/remove-before-merging/island-one-renderer-k590dv/report-river-water-2.md",
+        "endedAt": "2026-12-03T16:03:51.384Z",
+        "contextTokens": 151753,
+        "spend": {
+          "inputTokens": 10,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 79545,
+          "cacheReadTokens": 643613,
+          "outputTokens": 1061,
+          "thinkingTokens": 305,
+          "responses": 5,
+          "costUsd": 0.7863426
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
     "chat": 0,
@@ -98,12 +159,12 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 5380,
+    ".md": 5387,
     ".json": 8,
-    ".ts": 14814,
-    ".wgsl": 3379,
+    ".ts": 14834,
+    ".wgsl": 3381,
     ".tsx": 6,
-    ".yaml": 162,
+    ".yaml": 226,
     ".scss": 7
   }
 }
