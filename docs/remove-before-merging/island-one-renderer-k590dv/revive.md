@@ -63,7 +63,7 @@ Checked at 2026-12-03T11:45Z, the run's pause; the bullets under "Earlier" are h
 - **Closed, merged, archived**: the renderer (264d62d4 and its reshoot), trees (b1e27e18), rivers (e7e3eb1b), the sea (5c3d12af), climate, frame kit, air tables, outdoors. Every gate is green on the lead branch with all of them.
 - **A black block under the sun in every `real` frame facing it** was found by the sea session and fixed at its source, an infinite texel in the air's baked reach table (`report-sea.md`).
 - **Clouds**: the operator asked at 11:05Z, "will we have clouds in real in this run?". The lead's answer: not as scoped; one more narrow session of about four hours would give a first deck on the sphere, drawn at half resolution for want of the temporal rung; "go" starts it. No answer when the run paused.
-- **The board keeper** (`session_01WLCYzzFLf4BcBczVqozUz7`, `claude/island-board`) is merged at 73ee7b7c; version 21 is live (rivers, belts, trees). The closing batch (the sea's pairs, the sun block's pair, the final sticky) was sent at 11:40Z.
+- **The board keeper** (`session_01WLCYzzFLf4BcBczVqozUz7`, `claude/island-board`) is closed, merged at 630bdb81 and archived; version 22 is live with the sea's pairs, the sun block's pair and the run-paused sticky. Its page has never been opened in a real browser by a session.
 - **A painter takes the world's land in one call**, `setLand(ground, rivers)`, since the rivers' merge.
 - **Preview slot 2** is republished from the lead branch after each merge that changes a look.
 
@@ -95,4 +95,4 @@ Checked at 2026-12-03T08:08Z. A fallback check-in is armed for 09:38Z (`trig_01H
 
 ## Next step
 
-The run is paused. A lead resuming it renames the plan back to `island-one-renderer.in-progress.md`, checks that the board keeper's closing version is merged and its session archived (`list_sessions` with `children: true` from the old lead, or the board branch's head against the lead branch), and takes the plan's "Left, first" list from the top: clouds, unless the operator names something else.
+The run is paused. A lead resuming it renames the plan back to `island-one-renderer.in-progress.md` (every child session is archived and merged, so there is nothing to collect) and takes the plan's "Left, first" list from the top: clouds, unless the operator names something else.
