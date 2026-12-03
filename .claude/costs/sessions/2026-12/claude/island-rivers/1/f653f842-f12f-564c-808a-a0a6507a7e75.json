@@ -10,14 +10,14 @@
     "costUsd": 13.610582799999996
   },
   "estimate": {
-    "at": "2026-12-02T23:45:53.351Z",
+    "at": "2026-12-03T08:02:06.480Z",
     "subjectLine": "feat: a drainage network per world, with its maps and tests",
     "parts": [
       {
-        "hours": 10.0,
+        "hours": 12.0,
         "grade": "senior",
         "role": "technical-artist",
-        "comment": "procedural hydrology on a cube sphere judged by eye on maps: flood routing, lakes, meanders and deltas need terrain-generation judgement"
+        "comment": "procedural hydrology on a cube sphere judged by eye on maps: flood routing, climate-fed runoff, lakes and closed basins need terrain-generation judgement"
       },
       {
         "hours": 3.0,
