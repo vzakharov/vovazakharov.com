@@ -1,0 +1,169 @@
+{
+  "total": {
+    "inputTokens": 158,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 466302,
+    "cacheReadTokens": 13438967,
+    "outputTokens": 82401,
+    "thinkingTokens": 25669,
+    "responses": 81,
+    "costUsd": 13.445929399999997
+  },
+  "estimate": {
+    "at": "2026-12-02T23:45:53.351Z",
+    "subjectLine": "feat: a drainage network per world, with its maps and tests",
+    "parts": [
+      {
+        "hours": 10.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "procedural hydrology on a cube sphere judged by eye on maps: flood routing, lakes, meanders and deltas need terrain-generation judgement"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "the seam by which a pure height function reads a precomputed network across tile levels without seams is a design call"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-02T23:40:49.850Z",
+    "contextTokens": 116224,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 47071,
+      "cacheReadTokens": 65340,
+      "outputTokens": 593,
+      "thinkingTokens": 68,
+      "responses": 1,
+      "costUsd": 0.78994
+    }
+  },
+  "sessionId": "f653f842-f12f-564c-808a-a0a6507a7e75",
+  "branch": "claude/island-rivers",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a member of a team; this message is your whole brief, written by the lead session (`session_01WLCYzx9AHgVwSKJhKGdUch`). Write English. You have been rou…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCZ111UWP7u4hHozNxAKA",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-02T23:40:41.949Z",
+  "lastResponseAt": "2026-12-03T00:18:16.503Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 158,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 466302,
+    "cacheReadTokens": 13438967,
+    "outputTokens": 82401,
+    "thinkingTokens": 25669,
+    "responses": 81,
+    "costUsd": 13.445929399999997
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-fable-5-2/standard": {
+      "inputTokens": 158,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 466302,
+      "cacheReadTokens": 13438967,
+      "outputTokens": 82401,
+      "thinkingTokens": 25669,
+      "responses": 81,
+      "costUsd": 13.445929399999997
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-02T23:50:11.006Z",
+      "trigger": "auto",
+      "compactedFrom": 226256,
+      "summaryChars": 17257,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/scripts/river-maps.ts",
+        "endedAt": "2026-12-03T00:04:03.682Z",
+        "contextTokens": 186796,
+        "spend": {
+          "inputTokens": 55,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 184348,
+          "cacheReadTokens": 4096982,
+          "outputTokens": 22407,
+          "thinkingTokens": 7318,
+          "responses": 27,
+          "costUsd": 4.665684400000002
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-03T00:12:24.608Z",
+      "trigger": "auto",
+      "compactedFrom": 226834,
+      "summaryChars": 15152,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 25,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 89550,
+          "cacheReadTokens": 1707664,
+          "outputTokens": 6570,
+          "thinkingTokens": 1636,
+          "responses": 12,
+          "costUsd": 2.0373327999999997
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 81,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 2033,
+    ".json": 3,
+    ".ts": 4923,
+    ".wgsl": 905,
+    ".tsx": 6,
+    ".yaml": -196
+  }
+}

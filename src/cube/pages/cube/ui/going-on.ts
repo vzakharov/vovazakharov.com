@@ -1,4 +1,5 @@
-import type { Clock } from '@/cube/shared/lib/clock';
+import type { Clock } from '@/nature/shared/lib/seen';
+
 import type { InRoomOf, Quad } from '@/cube/entities/world';
 import { happening, type RoomSound } from '@/cube/features/happenings';
 

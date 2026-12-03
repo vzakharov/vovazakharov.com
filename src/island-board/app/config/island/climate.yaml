@@ -1,0 +1,30 @@
+items:
+  - id: z-climate
+    type: zone
+    updated: [2026-12-03T00:30:00.000Z, agent:board]
+    box: [8023, 4386, 1500, 1260, blue]
+    text: 'Climate — 2026-12-02'
+  - id: img-climate-world-0-biomes-before
+    type: image
+    updated: [2026-12-03T00:30:00.000Z, agent:board]
+    box: [8063, 4470, 700]
+    src: images/climate-world-0-biomes-before.webp
+    text: "Before: Earth's biomes computed from nothing but the coastline, relief and latitude. The frame shows the world map nearly all one pale sand colour, with green only in thin streaks along mountain ranges and on a few coasts. No Sahara band stands out, because everything is already desert."
+  - id: img-climate-world-0-biomes-after
+    type: image
+    updated: [2026-12-03T00:30:00.000Z, agent:board]
+    box: [8783, 4470, 700]
+    src: images/climate-world-0-biomes-after.webp
+    text: "After: the same inputs after the first rain fix. The frame shows green forests in the north, a sand band from the Sahara through Arabia to Mongolia, the Amazon and Congo dark green, white ice on Greenland and Antarctica. Still wrong: East China and north India come out as desert, Brazil's interior and the Great Plains are too dry. One more pass is under way."
+  - id: img-climate-world-0-rain-before
+    type: image
+    updated: [2026-12-03T00:30:00.000Z, agent:board]
+    box: [8063, 5070, 700]
+    src: images/climate-world-0-rain-before.webp
+    text: 'Before: the rain map behind the biomes. The frame shows land lit blue-green only on windward coasts, speckled with small bright patches over every hill, and a brown dry belt that is nearly the whole of the land. There is no Sahara band, only a patchy one.'
+  - id: img-climate-world-0-rain-after
+    type: image
+    updated: [2026-12-03T00:30:00.000Z, agent:board]
+    box: [8783, 5070, 700]
+    src: images/climate-world-0-rain-after.webp
+    text: 'After: the same map with the hill speckle gone. The frame shows a wet blue-green belt across the tropics and the temperate west coasts, a brown Sahara-to-Tibet strip, and a dry Australian and southern-African interior. India and eastern China still read too dry.'
