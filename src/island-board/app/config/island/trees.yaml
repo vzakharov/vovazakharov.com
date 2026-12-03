@@ -1,0 +1,41 @@
+items:
+  - id: z-trees
+    type: zone
+    updated: [2026-12-03T09:40:00.000Z, agent:board]
+    box: [5063, 3086, 2800, 508, green]
+    text: 'Trees in `real` — 2026-12-03 (before: three.js `fine`; after: `real`; the inlet on world 1)'
+  - id: img-renderer-trees-inlet-2-before
+    type: image
+    updated: [2026-12-03T09:40:00.000Z, agent:board]
+    box: [5103, 3160, 420]
+    src: images/renderer-trees-inlet-2-before.webp
+    text: 'Before, `fine`: 2 m in the forest at the inlet. The frame shows trunks under faceted green crowns like cut paper, a boulder-like shrub in front and a brown, blurred ground.'
+  - id: img-renderer-trees-inlet-2-after
+    type: image
+    updated: [2026-12-03T09:40:00.000Z, agent:board]
+    box: [5543, 3160, 420]
+    src: images/renderer-trees-inlet-2-after.webp
+    text: 'After, `real`: the same pose. Branching limbs carry crowns of many small leaves, a fir has drooping fronds, and the shadows are soft. The ground is plainer than before: a smooth dark green with no brown earth and no shrubs.'
+  - id: img-renderer-trees-inlet-30-before
+    type: image
+    updated: [2026-12-03T09:40:00.000Z, agent:board]
+    box: [6003, 3160, 420]
+    src: images/renderer-trees-inlet-30-before.webp
+    text: 'Before, `fine`: 30 m up over the inlet. The frame shows crowns as big flat-shaded blobs and cones over a turquoise inlet and a pale-blue sky.'
+  - id: img-renderer-trees-inlet-30-after
+    type: image
+    updated: [2026-12-03T09:40:00.000Z, agent:board]
+    box: [6443, 3160, 420]
+    src: images/renderer-trees-inlet-30-after.webp
+    text: 'After, `real`: the same pose. The crowns read as leaves on branches under a deeper blue sky; the water is the flat dark-navy stand-in. Known fault: patches of the far canopy float over the water at the left.'
+  - id: img-renderer-trees-inlet-300-after
+    type: image
+    updated: [2026-12-03T09:40:00.000Z, agent:board]
+    box: [6903, 3160, 420]
+    src: images/renderer-trees-inlet-300-after.webp
+    text: '`real` from 300 m; there is no before frame for this pose, so it stands alone. The frame shows both shores of the inlet covered in thousands of small crowns, with haze toward the horizon over the same flat dark-navy sea.'
+  - id: renderer-trees-grown
+    type: sticky
+    updated: [2026-12-03T09:40:00.000Z, agent:board]
+    box: [7363, 3160, 460, yellow]
+    text: 'The trees in `real` are grown from a branching skeleton with leaf clusters and lit by the same air as the land. The trees session is replacing the two after frames (2 m and 30 m) with finer leaves; they are swapped in the closing batch.'

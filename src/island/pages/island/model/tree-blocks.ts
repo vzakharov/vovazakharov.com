@@ -10,6 +10,7 @@ import {
   cellKey,
   cellsAround,
   FINEST_LEVEL,
+  type Slope,
   tangentsAt,
   type Tree,
 } from './tree-placing';
@@ -24,7 +25,7 @@ export const THINS_FROM = 0.65;
 const GOLDEN = 0.618_033_988_75;
 
 /** The shapes a tree is drawn in. */
-export const TREE_FORMS = ['broadleaf', 'conifer', 'palm'] as const;
+const TREE_FORMS = ['broadleaf', 'conifer', 'palm'] as const;
 
 export type TreeForm = (typeof TREE_FORMS)[number];
 
@@ -89,7 +90,7 @@ export function blockCentre({ face, level, x, y }: CubeCell): Vec3 {
 }
 
 /** Trees of a form that differ in shape, each instance drawn as one of them. */
-export const FORM_VARIANTS = 3;
+const FORM_VARIANTS = 3;
 
 /** A form and a variant of it: what one mesh is. */
 export type TreeShape = { readonly form: TreeForm; readonly variant: number };
@@ -114,28 +115,50 @@ export function shapeOf(tree: Tree): number | null {
  * Floats an instance takes: its foot in metres about the block's centre and
  * the share of the thinning band it goes at; its leaning up, as long as the
  * tree is tall, and its girth; the cosine and sine of its spin, its tint and
- * its shade; the block's slot and the tree's shape, three floats to spare.
+ * its shade; the block's slot, the tree's shape, and the ground's normal under
+ * it as `octahedral` packs one.
  */
 export const INSTANCE_FLOATS = 16;
 
 /** Where one shape's instances lie in a block's buffer. */
-export type InstanceRange = { readonly first: number; readonly count: number };
+export type InstanceRange = {
+  readonly first: number;
+  readonly length: number;
+};
 
-export type PackedTrees = {
+/** Instances sorted by shape: one range per shape of `TREE_SHAPES`. */
+export type ByShape = { readonly ranges: readonly InstanceRange[] };
+
+export type PackedTrees = ByShape & {
   readonly data: Float32Array<ArrayBuffer>;
-  /** One range per shape of `TREE_SHAPES`. */
-  readonly ranges: readonly InstanceRange[];
 };
 
 /**
+ * A unit vector as two numbers in −1…1: its direction on the octahedron,
+ * unfolded onto a square. `groundNormal` of `tree-shade.wgsl` folds it back.
+ */
+export function octahedral([x, y, z]: Vec3): readonly [number, number] {
+  const sum = Math.abs(x) + Math.abs(y) + Math.abs(z);
+  const u = x / sum;
+  const v = y / sum;
+  if (z >= 0) return [u, v];
+  return [
+    (1 - Math.abs(v)) * (u < 0 ? -1 : 1),
+    (1 - Math.abs(u)) * (v < 0 ? -1 : 1),
+  ];
+}
+
+/**
  * A block's trees as instances about `centre`, each shape's together: `cells`
- * holds what `treesIn` rolled for each of the block's cells, and `slot` is
- * the block's place in the layer's table of offsets.
+ * holds what `treesIn` rolled for each of the block's cells, `slot` is the
+ * block's place in the layer's table of offsets, and `slopeOf` reads the
+ * ground's slope under a tree (`slopeAt`).
  */
 export function packTrees(
   cells: ReadonlyArray<readonly Tree[]>,
   centre: Vec3,
   slot: number,
+  slopeOf: (tree: Tree) => Slope,
 ): PackedTrees {
   const shaped = cells.flatMap((trees) =>
     trees.flatMap((tree, n) => {
@@ -160,6 +183,14 @@ export function packTrees(
         p[1] + east[1] * lean[0] + north[1] * lean[1],
         p[2] + east[2] * lean[0] + north[2] * lean[1],
       ]);
+      const [rises, climbs] = slopeOf(tree);
+      const ground = octahedral(
+        unit([
+          p[0] - east[0] * rises - north[0] * climbs,
+          p[1] - east[1] * rises - north[1] * climbs,
+          p[2] - east[2] * rises - north[2] * climbs,
+        ]),
+      );
       data.set(
         [
           p[0] * radius - centre[0],
@@ -176,12 +207,13 @@ export function packTrees(
           shade,
           slot,
           shape,
+          ...ground,
         ],
         at * INSTANCE_FLOATS,
       );
       at += 1;
     }
-    return { first, count: at - first };
+    return { first, length: at - first };
   });
   return { data, ranges };
 }

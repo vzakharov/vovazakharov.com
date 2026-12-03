@@ -28,13 +28,8 @@ export type TileTenant<T> = {
   readonly show: (pieces: ReadonlyArray<TenantPiece<T>>) => void;
 };
 
-/**
- * Where a layer takes up tenancy of the tiles. A layer lodges as it is built
- * on its stage, which is before the first tile arrives: a tile in hand
- * already holds nothing for a tenant lodged after it.
- */
-export type TileLodge = {
-  readonly lodge: <T>(tenant: TileTenant<T>) => void;
+/** What a painter tells its layers of the world besides its tiles. */
+export type LayersWorld = {
   /** The ground the world's cover stands on; none while its field is on the way. */
   readonly ground: () => TreeGround | null;
   /**
@@ -44,8 +39,14 @@ export type TileLodge = {
   readonly stills: () => number;
 };
 
-/** What a painter tells its layers of the world besides its tiles. */
-export type LayersWorld = Pick<TileLodge, 'ground' | 'stills'>;
+/**
+ * Where a layer takes up tenancy of the tiles. A layer lodges as it is built
+ * on its stage, which is before the first tile arrives: a tile in hand
+ * already holds nothing for a tenant lodged after it.
+ */
+export type TileLodge = LayersWorld & {
+  readonly lodge: <T>(tenant: TileTenant<T>) => void;
+};
 
 /**
  * Builds one of the real look's layers on `stage`; `tiles` is where a layer
@@ -86,6 +87,9 @@ function lodgerOf<T>({ make, free, show }: TileTenant<T>): Lodger {
   };
 }
 
+/** A world with no cover and no still asked for. */
+const NO_WORLD: LayersWorld = { ground: () => null, stills: () => 0 };
+
 type Lodged<S> = {
   readonly own: S;
   readonly lodgings: readonly Lodging[];
@@ -97,7 +101,7 @@ type Lodged<S> = {
  */
 export function lodgedTiles<S, P>(
   surfaces: TileSurfaces<S, P>,
-  world: LayersWorld = { ground: () => null, stills: () => 0 },
+  world: LayersWorld = NO_WORLD,
 ): TileLodge & { readonly surfaces: TileSurfaces<Lodged<S>, P> } {
   const lodgers: Lodger[] = [];
   return {
