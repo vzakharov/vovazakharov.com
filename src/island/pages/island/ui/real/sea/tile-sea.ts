@@ -95,7 +95,7 @@ export function tileSea({ device, counts, scene }: Stage) {
         .flatMap(({ held, offset, standsIn }) =>
           held === null ? [] : [{ held, offset, standsIn }],
         )
-        .sort((a, b) => Number(a.standsIn) - Number(b.standsIn));
+        .toSorted((a, b) => Number(a.standsIn) - Number(b.standsIn));
       if (wet.length > room) {
         while (wet.length > room) room *= 2;
         data = new Float32Array(room * PIECE_FLOATS);
