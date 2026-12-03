@@ -1,7 +1,7 @@
 Covers: 72198aa6-8765-57c0-a63e-52fd2197626c through 2026-12-03T00:28:00.969Z
 Covers: a31dafe7-02d8-4c4b-9c7f-c50caa86b796 through 2026-12-02T23:57:31.738Z
 
-The lead session of a `/carte-blanche` run. The plan file, `docs/plans/island-one-renderer.in-progress.md`, is the lead's own memory and holds the task verbatim, the operator's answers verbatim, the decisions with what each beat, the roster with session ids, and the rules every team member works under; `run-log.md` beside this file holds where each session stood at every check-in. Read both first; this file carries only what they do not.
+The lead session of a `/carte-blanche` run. The plan file, `docs/plans/island-one-renderer.paused.md` (`….in-progress.md` while a lead held it, the name every child's notes use), is the lead's own memory and holds the task verbatim, the operator's answers verbatim, the decisions with what each beat, the roster with session ids, and the rules every team member works under; `run-log.md` beside this file holds where each session stood at every check-in. Read both first; this file carries only what they do not.
 
 The transcript file of `72198aa6` holds the whole chain: the first lead (19:19Z–21:10Z), the reviver `a31dafe7` (22:56Z–23:57Z), whose turns the harness copied into it after a container restart, and the same lead continued under the old id (00:00Z–00:29Z).
 
@@ -57,13 +57,13 @@ In the plan's § "Decisions". Taken since and not there:
 
 ## State
 
-Checked at 2026-12-03T10:10Z; the bullets under "Earlier" are how it got here.
+Checked at 2026-12-03T11:45Z, the run's pause; the bullets under "Earlier" are how it got here. The plan's § "Built, in flight, left" is the handover and says what to read.
 
-- **In `real` on the lead branch**: the land by climate belt, trees with leaves and needles, rivers as ribbons, the valley carve. Each has its report beside this file with its own "Left" list: `report-real-renderer.md`, `report-trees.md`, `report-rivers.md`, `report-climate.md`, `report-air-tables.md`.
-- **Closed, merged, archived**: the renderer (264d62d4 and its reshoot), trees (b1e27e18), rivers (e7e3eb1b), climate, frame kit, air tables, outdoors.
-- **Still building**: the sea, `session_01WLCYzzhyJM8Mad4Jxhw1GA` on `claude/island-sea`, started 09:37Z with four hours. Its first frame (d68d0d45, `frames/sea/interim-inlet-100-first.jpg` on its branch) is water lit by the air with glitter, turquoise shallows and a foam line, and one defect, a black rectangle from a pixel overflowing into the bloom. Not merged yet.
-- **A black block under the sun in every `real` frame facing it** (found by the sea session at 10:32Z, present on the lead branch without the sea): one negative or non-finite pixel on the horizon at the sun's bearing, spread by the bloom's coarse levels. The shot: `inlet-100:19.968265,4.750977,100,270,-10`. The sea session has it, 40 minutes: the source if found, else a guard where the island's HDR frame enters the bloom.
-- **The board keeper** (`session_01WLCYzzFLf4BcBczVqozUz7`, `claude/island-board`) is merged at 73ee7b7c; version 21 is live (rivers, belts, trees), with one batch owed to it when the sea's pairs exist, the closing one.
+- **In `real` on the lead branch**: the land by climate belt, trees with leaves and needles, rivers as ribbons, the valley carve, the sea. Each has its report beside this file with its own "Left" list: `report-real-renderer.md`, `report-trees.md`, `report-rivers.md`, `report-sea.md`, `report-climate.md`, `report-air-tables.md`.
+- **Closed, merged, archived**: the renderer (264d62d4 and its reshoot), trees (b1e27e18), rivers (e7e3eb1b), the sea (5c3d12af), climate, frame kit, air tables, outdoors. Every gate is green on the lead branch with all of them.
+- **A black block under the sun in every `real` frame facing it** was found by the sea session and fixed at its source, an infinite texel in the air's baked reach table (`report-sea.md`).
+- **Clouds**: the operator asked at 11:05Z, "will we have clouds in real in this run?". The lead's answer: not as scoped; one more narrow session of about four hours would give a first deck on the sphere, drawn at half resolution for want of the temporal rung; "go" starts it. No answer when the run paused.
+- **The board keeper** (`session_01WLCYzzFLf4BcBczVqozUz7`, `claude/island-board`) is merged at 73ee7b7c; version 21 is live (rivers, belts, trees). The closing batch (the sea's pairs, the sun block's pair, the final sticky) was sent at 11:40Z.
 - **A painter takes the world's land in one call**, `setLand(ground, rivers)`, since the rivers' merge.
 - **Preview slot 2** is republished from the lead branch after each merge that changes a look.
 
@@ -94,4 +94,4 @@ Checked at 2026-12-03T08:08Z. A fallback check-in is armed for 09:38Z (`trig_01H
 
 ## Next step
 
-Take the sea's report when it arrives: merge the head, every gate, push, save it as `report-sea.md`, archive the session. Then the closing batch to the board keeper, preview slot 2 republished from the lead branch, the plan's "Built, in flight, left" rewritten as the handover and the file renamed `island-one-renderer.paused.md`, a draft PR opened so the run has one address, and the resume prompt given to the operator.
+The run is paused. A lead resuming it renames the plan back to `island-one-renderer.in-progress.md`, checks that the board keeper's closing version is merged and its session archived (`list_sessions` with `children: true` from the old lead, or the board branch's head against the lead branch), and takes the plan's "Left, first" list from the top: clouds, unless the operator names something else.

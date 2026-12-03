@@ -344,49 +344,44 @@ is the lead's: read it, never edit it.
 
 ## Built, in flight, left
 
-- **Built**: the browser pick — a WebGPU launch probes the installed Chromiums
-  for one whose device survives a canvas present.
-- **Built**: the air as lookup tables, `@/nature/shared/air` — merged at
-  ca7d8175; nothing draws with it yet. `createAirTables(device, ground)`,
-  `refresh(encoder, view)` each frame, the tables as the whole of bind group 2
-  (`AIR_GROUP`), and in WGSL `airSky`, `airReach`, `airSunlight`, `airSkylight`,
-  `airKept`. The adoption steps and what others owe it are in
-  `docs/remove-before-merging/island-one-renderer-k590dv/report-air-tables.md`.
-- **Built**: the frame kit, `@/gpu/shared/{shader,view,frame,bloom,temporal}` —
-  merged from 57658778; the cube imports it back and eighteen of its frames are
-  pixel-identical. `createTemporalResolve(device, { …, drowsiness })`: the cube
-  passes 1, the island 0.
-- **Built, not merged**: `real` on `claude/island-real-renderer` (c9b3f892) —
-  the land in the plain look's full colour, a layer drawing into any pass, and
-  the tile-tenant seam (`ui/real/tile-tenants.ts`: a layer lodges `make`, `free`
-  and `show` on a tile's lifetime). Published to preview slot 2,
-  https://preview2.vovazakharov.com/island, at the operator's ask (23:44Z:
-  "let's put out a preview in slot 2, if there's anything tangible to preview");
-  the lead republishes after each push that changes what a look shows. Its order
-  from 00:22Z: the lead branch merged in, trees' ground patch taken, presenting
-  through the kit, the air tables on the stage with the sky from `airSky`, and a
-  named call site in the land fragment for the sea's veil.
-- **In flight**: trees in `real` (`claude/island-trees`, from the renderer's
-  c9b3f892): instanced trees stand at 8b1839a9, held per block of sixteen
-  placing cells around the eye; next a branching skeleton with leaf clusters,
-  GPU-baked impostors, a canopy with depth. It lands after the renderer.
-- **Built**: the climate (merged from 30263c9c); the drainage network,
-  `src/island/entities/terrain/drainage` (merged from b2a6b14b): a wandering
-  priority flood from the coast, runoff from the climate's rain, reaches, lakes,
-  rolled courses, deltas, 16–30 s on one thread; the cube's outdoors as
-  `@/nature/shared/*` (merged from ef9a04c8, six cube eyes pixel-identical).
-- **In flight**: rivers, package 2 (`claude/island-rivers`): the build in a
-  worker in about a second, then valleys carved into the land's height in every
-  look, water not yet drawn; the climate's pass over East Asia, Brazil and the
-  Great Plains; the board keeper.
-- **Left, wave 1**: `real` merged and presenting through the kit.
-- **Wave 2** (parallel, on the new renderer): the sea on the planet, started
-  00:29Z from the renderer's 1afd0a5f; air tables and sky, the renderer's; left:
-  the cube's sand near the eye, clouds, the temporal rung with a frame-time
-  pass.
-- **Left, wave 3**: the board's open items (straight coasts, forest from 300 m,
-  meadow clearings, snow and alpine stripes, inside a cloud, the sea's 256 m
-  repeat, swell heading from wind), then three.js removed.
+The run is paused at 2026-12-03T12:00Z with everything on the lead branch,
+`claude/island-one-renderer-k590dv`, and every child session archived. **A
+session resuming it reads, in this order**: this section;
+`docs/remove-before-merging/island-one-renderer-k590dv/revive.md` (the
+operator's words, the decisions, the state); then the `report-*.md` beside it
+for the package it takes up, each ending in a "Left" list with file names.
+
+- **Built, and on the page as the fourth look, `real` (key 4)**: a raw-WebGPU
+  tile renderer with no three.js under it, on the frame kit
+  (`@/gpu/shared/{shader,view,frame,bloom,temporal}`, which the cube imports
+  back) and lit by the air as lookup tables (`@/nature/shared/air`). In it, each
+  with a report: the land coloured by climate belt (`report-real-renderer.md`,
+  `report-climate.md`); trees with leaves and needles and a far canopy
+  (`report-trees.md`); rivers as ribbons, in valleys carved into every look's
+  land (`report-rivers.md`); a sea with waves from the cube's FFT field, sky
+  mirror, sun glitter, the bed through the shallows and surf (`report-sea.md`).
+- **Built under it**: the cube's outdoors as `@/nature/shared/*`, the cube
+  pixel-identical; the climate model; the drainage network, built in a worker;
+  the browser pick for WebGPU shoots.
+- **How a package plugs in**: a `Layer` (`src/island/shared/frame/layer.ts`) in
+  a slot under `ui/real/slots/`, ordered in `ui/real/layers.ts`; per-tile
+  buffers through `TileLodge` (`ui/real/tile-tenants.ts`); the world's ground
+  and rivers through the painter's `setLand`, its belts through `setBelts`.
+- **Seen where**: https://preview2.vovazakharov.com/island (slot 2, republished
+  from the lead branch); the board,
+  https://claude.ai/artifact/QFpMrJiGMFhjx8PQUHy834, every card a before/after
+  pair; frames under `docs/remove-before-merging/frames/`.
+- **Left, first**: clouds (the slot `ui/real/slots/clouds.ts` is empty; the
+  cube's shaders are in `@/nature/shared/sky`, marched over a flat world);
+  shadows; frame time on an M2 Pro, never measured, and the temporal rung.
+- **Left, per package**: tree impostors and a far forest that matches the near
+  one; river water, shores, lakes and mouths; displaced waves; a ground recipe
+  for every belt, and trees thinned by belt. The reports name the files.
+- **Left, last**: the board's open items (straight coasts, meadow clearings,
+  snow and alpine stripes, swell heading from wind), `/dry` and `/tend-prose`
+  over the run's diff (no package ran them), then three.js removed.
+- **Not for `main` as it stands**: everything under
+  `docs/remove-before-merging/` goes before a merge.
 
 ## DRY notes
 
