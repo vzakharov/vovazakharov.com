@@ -10,32 +10,32 @@
     "costUsd": 17.3627547
   },
   "estimate": {
-    "at": "2026-12-02T22:59:22.393Z",
-    "subjectLine": "feat: move the island onto the cube's renderer and decorate it there",
+    "at": "2026-12-03T08:04:22.172Z",
+    "subjectLine": "feat: the cube's frame kit, outdoors and air shared; real look scaffold",
     "parts": [
       {
-        "hours": 194.0,
+        "hours": 120.0,
         "grade": "senior",
         "role": "graphics-programmer",
-        "comment": "a planet renderer ported from three.js TSL to raw WebGPU and WGSL, with the frame pipeline and outdoor shading shared with the cube"
+        "comment": "the frame pipeline and outdoor shading moved into shared layers pixel-identically, air as GPU lookup tables after Hillaire, and a raw-WebGPU tile renderer with its layer seams, each a specialist's weeks"
       },
       {
-        "hours": 60.0,
+        "hours": 54.0,
         "grade": "senior",
         "role": "technical-artist",
-        "comment": "land, trees, clouds and shore rebuilt in WGSL and judged frame by frame against the cube's beach"
+        "comment": "a climate model judged on Earth's maps and a drainage network rolled per world are procedural-content work, tuned by eye against real geography"
       },
       {
         "hours": 4.0,
         "grade": "staff",
         "role": "architect",
-        "comment": "the seams between the shared layers still have to hold as each package lands on them"
+        "comment": "the seams between gpu, nature and the two apps had to hold as each package landed on them"
       },
       {
-        "hours": 18.0,
+        "hours": 10.0,
         "grade": "senior",
         "role": "producer",
-        "comment": "several waves of parallel sessions still to merge, track on the board and re-brief"
+        "comment": "eight sessions merged in order, re-briefed after a limit cut and tracked on the board"
       }
     ],
     "comment": null
