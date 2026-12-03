@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 371,
+    "inputTokens": 377,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 530478,
-    "cacheReadTokens": 37075453,
-    "outputTokens": 130942,
+    "cacheWrite1hTokens": 533806,
+    "cacheReadTokens": 37779611,
+    "outputTokens": 131320,
     "thinkingTokens": 38183,
-    "responses": 194,
-    "costUsd": 21.143386599999985
+    "responses": 197,
+    "costUsd": 21.352634199999983
   },
   "estimate": {
     "at": "2026-12-03T09:37:59.916Z",
@@ -58,18 +58,18 @@
   "url": "https://claude.ai/code/session_01WLCYzx9AHgVwSKJhKGdUch",
   "operator": null,
   "firstResponseAt": "2026-12-03T08:00:01.963Z",
-  "lastResponseAt": "2026-12-03T09:39:29.074Z",
+  "lastResponseAt": "2026-12-03T09:45:51.617Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 371,
+    "inputTokens": 377,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 530478,
-    "cacheReadTokens": 37075453,
-    "outputTokens": 130942,
+    "cacheWrite1hTokens": 533806,
+    "cacheReadTokens": 37779611,
+    "outputTokens": 131320,
     "thinkingTokens": 38183,
-    "responses": 194,
-    "costUsd": 21.143386599999985
+    "responses": 197,
+    "costUsd": 21.352634199999983
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +83,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 371,
+      "inputTokens": 377,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 530478,
-      "cacheReadTokens": 37075453,
-      "outputTokens": 130942,
+      "cacheWrite1hTokens": 533806,
+      "cacheReadTokens": 37779611,
+      "outputTokens": 131320,
       "thinkingTokens": 38183,
-      "responses": 194,
-      "costUsd": 21.143386599999985
+      "responses": 197,
+      "costUsd": 21.352634199999983
     }
   },
   "warnings": [],
@@ -165,7 +165,7 @@
   "branchLines": {
     ".md": 3959,
     ".json": 8,
-    ".ts": 11944,
+    ".ts": 12057,
     ".wgsl": 2760,
     ".tsx": 6,
     ".yaml": 58,
