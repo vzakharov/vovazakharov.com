@@ -8,7 +8,7 @@ import { SEA_SHORE_NUMBERS } from '../sea/sea-shore-numbers';
 import { SHORE_LEVEL } from '../shore/shore-level.shader.generated';
 import { SWELL_COURSE } from '../swell/swell-course';
 import { SWELL_TRAIN } from '../swell/swell-train.shader.generated';
-import { GROUND } from '../world/ground.shader.generated';
+import { GROUND_SHAPE } from '../world/ground-shape.shader.generated';
 import { SHORE_WATER } from '../world/shore-water.shader.generated';
 
 export const SEA_SHORE = wgsl(
@@ -94,7 +94,7 @@ fn shoreAt(xz: vec2f) -> Shore {
   return shore;
 }
 `,
-  GROUND,
+  GROUND_SHAPE,
   OUTDOOR_FRAME,
   SWELL_TRAIN,
   SWELL_COURSE,

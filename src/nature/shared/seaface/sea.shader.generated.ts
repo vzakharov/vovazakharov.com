@@ -13,7 +13,7 @@ import { SEA_TABLES } from '../sea/sea-tables';
 import { SKY } from '../sky/sky.shader.generated';
 import { WATER_BODY } from '../water/water-body.shader.generated';
 import { WATER_LIGHT } from '../water/water-light.shader.generated';
-import { GROUND } from '../world/ground.shader.generated';
+import { GROUND_SHAPE } from '../world/ground-shape.shader.generated';
 import { SUN_SHADOW } from '../world/sun-shadow.shader.generated';
 import { SEA_FOAM } from './sea-foam.shader.generated';
 import { SEA_LIGHT } from './sea-light.shader.generated';
@@ -197,7 +197,7 @@ fn seaFragment(in: SeaVarying, @builtin(front_facing) above: bool) -> SeaOut {
 `,
   AERIAL,
   SUN_SHADOW,
-  GROUND,
+  GROUND_SHAPE,
   OUTDOOR_FRAME,
   SKY,
   STAGE_NUMBERS,

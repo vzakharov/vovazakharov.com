@@ -2,9 +2,6 @@
 
 import type { CanDispose, Sized } from '@/kernel/shared/typings';
 
-<<<<<<< HEAD
-import type { Seen } from '@/nature/shared/lib/seen';
-=======
 import {
   cover,
   createHalver,
@@ -14,7 +11,6 @@ import {
   UNREPEATED,
 } from '@/gpu/shared/frame';
 import { inverse, type Seen } from '@/gpu/shared/view';
->>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e
 
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 

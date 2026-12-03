@@ -5,7 +5,7 @@
 
 import package::nature::shared::air::aerial::aerial;
 import package::nature::shared::world::sun_shadow::sunShadow;
-import package::nature::shared::world::ground::groundHeight;
+import package::nature::shared::world::ground_shape::groundHeight;
 import package::nature::shared::outdoors::outdoor_frame::frame;
 import package::nature::shared::sky::sky::skyRadiance;
 import package::nature::shared::outdoors::stage_numbers::SKY_METRES;

@@ -3,7 +3,7 @@
 // place lets through; and `shoreAt(xz)`, everything about the surf and the
 // swash at a point that foam and the bed's light are drawn from.
 
-import package::nature::shared::world::ground::{groundHeight, groundRise};
+import package::nature::shared::world::ground_shape::{groundHeight, groundRise};
 import package::nature::shared::outdoors::outdoor_frame::frame;
 import package::nature::shared::swell::swell_train::{turnsAt, crestOf};
 import package::nature::shared::swell::swell_course::{SWELL_RUNS, SWELL_PACE};

@@ -1,13 +1,6 @@
-<<<<<<< HEAD:src/nature/shared/air/sky-glance.ts
-import type { Rgb } from '../lib/rgb';
-import { dot3, type Vec3 } from '../lib/vec3';
-=======
 import { dot3, type Vec3 } from '@/gpu/shared/view';
 
-import { clearSky } from '@/cube/shared/cube-boundary';
-import type { Rgb } from '@/cube/shared/lib/colour';
-
->>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e:src/cube/widgets/outdoors/stage/lib/sky-glance.ts
+import type { Rgb } from '../lib/rgb';
 import { fitRays, liftOf, solve, turnOf } from './sky-fit';
 import { clearSky } from './sky-light';
 

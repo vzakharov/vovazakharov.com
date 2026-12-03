@@ -1,15 +1,6 @@
 import type { Sized, Timed } from '@/kernel/shared/typings';
 
-import type { Vec3 } from './vec3';
-
-/** Something seen from a point: `eye`, in the frame the thing names. */
-export type WithEye = { eye: Vec3 };
-
-/** Where a scene is seen from, in the frame its `eye` is in. */
-export type Seen = WithEye & {
-  /** That frame to clip space, column-major. */
-  viewProjection: Float32Array;
-};
+import type { Seen } from '@/gpu/shared/view';
 
 /**
  * An instant as everything timed outdoors reads it: which hour since the

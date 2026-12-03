@@ -1,14 +1,7 @@
 import { wgsl } from '@/gpu/shared/shader';
-<<<<<<< HEAD:src/nature/shared/outdoors/outdoor-frame.ts
-
-import type { SeenOnScreen } from '../lib/seen';
-import type { Vec3 } from '../lib/vec3';
-=======
 import type { Vec3 } from '@/gpu/shared/view';
 
-import type { SeenOnScreen } from '@/cube/shared/lib/clock';
-import type { Laddered } from '@/cube/entities/island';
->>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e:src/cube/widgets/outdoors/stage/lib/outdoor-frame.ts
+import type { SeenOnScreen } from '../lib/seen';
 
 /**
  * The uniform block every outdoor pipeline reads as group 0, binding 0, field

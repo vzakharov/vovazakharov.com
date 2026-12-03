@@ -1,13 +1,7 @@
 import { f32, wgsl } from '@/gpu/shared/shader';
 
-<<<<<<< HEAD:src/nature/shared/sea/wave-field-numbers.ts
 import { HOUR_SECONDS, RADIANS_A_TURN } from '../swell';
 import { CASCADES, CHOP, TILE } from './cascade';
-=======
-import { HOUR_SECONDS, RADIANS_A_TURN } from '@/nature/shared/swell';
-
-import { CASCADES, CHOP, TILE } from '../../../../surface';
->>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e:src/cube/widgets/outdoors/scene/wave/field/lib/wave-field-numbers.ts
 
 /** Complex pairs a cascade's transform carries: two textures' worth. */
 export const FIELD_LAYERS = CASCADES.length * 2;

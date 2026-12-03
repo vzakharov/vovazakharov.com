@@ -1,6 +1,7 @@
+import { wgsl } from '@/gpu/shared/shader';
+
 import type { OutdoorFrame } from '@/nature/shared/outdoors';
 
-import { wgsl } from '@/cube/shared/shader';
 import type { Laddered } from '@/cube/entities/island';
 
 /** One frame of the outside as the cube shows it: the frame, and its ladder. */

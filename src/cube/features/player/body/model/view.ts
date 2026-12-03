@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-import type { WithEye } from '@/nature/shared/lib/seen';
-=======
 import type { WithEye } from '@/gpu/shared/view';
->>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e
 
 import { cross, type Pose, type Vec3 } from '@/cube/entities/world';
 

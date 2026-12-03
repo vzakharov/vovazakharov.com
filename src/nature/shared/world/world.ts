@@ -1,6 +1,6 @@
 import { assemble, type Wgsl, wgsl } from '@/gpu/shared/shader';
 
-import { GROUND } from './ground.shader.generated';
+import { GROUND_SHAPE } from './ground-shape.shader.generated';
 import { GROUND_WETNESS } from './ground-wetness.shader.generated';
 import { SHORE_WATER } from './shore-water.shader.generated';
 import { SUN_SHADOW } from './sun-shadow.shader.generated';
@@ -13,7 +13,7 @@ import { SUN_SHADOW } from './sun-shadow.shader.generated';
  * place.
  */
 const WORLD_SLOTS: ReadonlySet<Wgsl> = new Set([
-  GROUND,
+  GROUND_SHAPE,
   GROUND_WETNESS,
   SHORE_WATER,
   SUN_SHADOW,

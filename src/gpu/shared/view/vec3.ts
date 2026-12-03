@@ -1,6 +1,15 @@
 /** A point or direction in space, in whatever frame its user names. */
 export type Vec3 = readonly [number, number, number];
 
+/** Something seen from a point: `eye`, in the frame the thing names. */
+export type WithEye = { eye: Vec3 };
+
+/** Where a scene is seen from, in the frame its `eye` is in. */
+export type Seen = WithEye & {
+  /** That frame to clip space, column-major. */
+  viewProjection: Float32Array;
+};
+
 export const dot3 = (a: Vec3, b: Vec3): number =>
   a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 

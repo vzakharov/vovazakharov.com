@@ -1,9 +1,11 @@
+import type { Wgsl } from '@/gpu/shared/shader';
+
 import { AERIAL, DAYLIGHT } from '@/nature/shared/air';
 import { OUTDOOR_STAGE } from '@/nature/shared/outdoors';
 import { SEA } from '@/nature/shared/seaface';
 import { SKY, SKY_CLOUD_SHADER } from '@/nature/shared/sky';
 import {
-  GROUND,
+  GROUND_SHAPE,
   GROUND_WETNESS,
   SHORE_WATER,
   SUN_SHADOW,
@@ -11,7 +13,6 @@ import {
   worldSource,
 } from '@/nature/shared/world';
 
-import type { Wgsl } from '@/cube/shared/shader';
 import {
   ISLAND_HEIGHT,
   SHORE_CUSPS,
@@ -50,7 +51,7 @@ const HEAD = 'diagnostic(off, derivative_uniformity);';
 /** What nature's outdoors leaves to its world, as the cube's island has it. */
 const CUBE_WORLD = [
   supplies(
-    GROUND,
+    GROUND_SHAPE,
     /* wgsl */ `
 fn groundHeight(xz: vec2f) -> f32 {
   return islandHeight(xz);

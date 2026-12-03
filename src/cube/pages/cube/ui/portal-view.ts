@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-import type { Seen } from '@/nature/shared/lib/seen';
-=======
 import type { Seen } from '@/gpu/shared/view';
->>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e
 
 import {
   type Ajar,

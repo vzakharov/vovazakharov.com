@@ -1,10 +1,10 @@
-// Generated from ground.wgsl by `pnpm shaders:codegen`. Edit the
+// Generated from ground-shape.wgsl by `pnpm shaders:codegen`. Edit the
 // source, not here — the vet run regenerates this file and fails when it had to.
 
 import { wgsl } from '@/gpu/shared/shader/wgsl';
 
-export const GROUND = wgsl(
-  'nature/shared/world/ground',
+export const GROUND_SHAPE = wgsl(
+  'nature/shared/world/ground-shape',
   /* wgsl */ `
 /// The ground at \`xz\` in the world frame, metres over the still sea: negative
 /// is a bed under water.

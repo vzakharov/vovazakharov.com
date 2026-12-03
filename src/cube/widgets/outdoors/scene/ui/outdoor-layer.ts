@@ -2,11 +2,7 @@
 
 import type { CanDispose, Labeled } from '@/kernel/shared/typings';
 
-<<<<<<< HEAD:src/cube/widgets/outdoors/scene/ui/outdoor-layer.ts
-import type { Grouped, Wgsl } from '@/cube/shared/shader';
-=======
-import type { Wgsl } from '@/gpu/shared/shader';
->>>>>>> ac0b87e85c0efc76de07ce43248f0490204d708e:src/cube/widgets/outdoors/scene/layer/ui/outdoor-layer.ts
+import type { Grouped, Wgsl } from '@/gpu/shared/shader';
 
 import type { CubeFrame } from '../../stage';
 
