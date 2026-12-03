@@ -95,6 +95,7 @@ Not merged here, and read only from the lead's message: `prepare(view, encoder)`
 - **The shore pose** is `19.968265,4.7460,2,270,0`: the eye stands on the beach, the waterline runs away to the right. `4.7475` stands in the water, `4.7490` in forest.
 - **The sphere is a backdrop.** Every tile whose lowest point is at or under the sea carries a sheet, all-sea tiles too (`lib/tile-worker.ts`), so the sheets are the sea wherever tiles are in hand. The sphere writes no depth, draws at the far plane after the sheets and passes only where nothing has drawn. The sea is drawn after the land (`layers.ts`), so water the land hides is never lit.
 - The eye's line is held 0.004 above the mean surface before the lobes are asked (`LOWEST_EYE`); a sheet at the horizon sags under it otherwise.
+- **The black block under the sun was the air's, not the sea's**: `air-reach-bake.wgsl` stores glow over the share of the ray's stretch, and for rays just over the horizon toward the sun that passes 65504, so the rgba16float texel is an infinity. A lookup that blends two of them gives no number, per channel and red first; far land at the sun's bearing came out NaN, and the bloom's coarse levels spread it into a block. Found by marking scene pixels over 30000, under 0 and non-finite in the lens with the glow off. The bake now stores at most 65504 (`glowStored`), which leaves those texels' glow short of true; a store that does not divide by the share where the stretch runs to the air's top would be the full answer.
 
 ### Where I would start
 

@@ -3,6 +3,7 @@ import { cubeTileId } from '@/island/entities/terrain';
 
 import type { FilledTile } from '../../../lib/tile-protocol';
 import { STAND_IN_PUSH } from '../../tile-store';
+import type { GpuMesh } from '../land-tiles';
 import type { TileTenant } from '../tile-tenants';
 
 /** Floats a sheet's vertex carries: its place about the tile's centre, and the ground's height under it. */
@@ -11,14 +12,6 @@ const VERTEX_FLOATS = 4;
 const PIECE_FLOATS = 4;
 /** Pieces the piece buffer opens with room for; it doubles when a frame draws more. */
 const PIECES_AT_FIRST = 256;
-
-/** A tile's sheet of water on the GPU. */
-type Sheet = {
-  readonly vertices: GPUBuffer;
-  readonly indices: GPUBuffer;
-  readonly count: number;
-  readonly format: GPUIndexFormat;
-};
 
 /** A tile's sea as one vertex buffer; none for a tile with no water on it. */
 function packSheet({ sea, floor }: FilledTile): Float32Array | null {
@@ -41,7 +34,7 @@ function packSheet({ sea, floor }: FilledTile): Float32Array | null {
  * they hide.
  */
 export function tileSea({ device, counts, scene }: Stage) {
-  let shown: Sheet[] = [];
+  let shown: GpuMesh[] = [];
   let room = PIECES_AT_FIRST;
   let data = new Float32Array(room * PIECE_FLOATS);
   const piecesBuffer = () =>
@@ -73,7 +66,7 @@ export function tileSea({ device, counts, scene }: Stage) {
     return buffer;
   };
 
-  const tenant: TileTenant<Sheet | null> = {
+  const tenant: TileTenant<GpuMesh | null> = {
     make: (tile) => {
       const packed = packSheet(tile);
       if (packed === null || tile.sea === null) return null;
