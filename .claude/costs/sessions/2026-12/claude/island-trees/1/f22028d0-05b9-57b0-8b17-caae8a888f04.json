@@ -10,26 +10,20 @@
     "costUsd": 14.296976400000002
   },
   "estimate": {
-    "at": "2026-12-03T00:14:32.315Z",
-    "subjectLine": "feat: trees in the island's real look, from mesh to canopy",
+    "at": "2026-12-03T08:01:51.254Z",
+    "subjectLine": "feat: instanced trees in the island's real look, first skeletons",
     "parts": [
       {
-        "hours": 16.0,
+        "hours": 6.0,
         "grade": "senior",
         "role": "graphics-programmer",
-        "comment": "instancing, GPU-baked impostors and LOD rings in raw WebGPU against a 60 fps budget is rendering work nobody junior ships unsupervised"
+        "comment": "a new instanced layer on a raw-WebGPU seam, with block holding and upload budgets, is rendering work nobody junior ships unsupervised"
       },
       {
-        "hours": 10.0,
+        "hours": 3.0,
         "grade": "senior",
         "role": "technical-artist",
-        "comment": "procedural skeletons and leaf cards per kind, lit to read as volumes, sit between art and shader"
-      },
-      {
-        "hours": 4.0,
-        "grade": "senior",
-        "role": "environment-artist",
-        "comment": "three kinds must read as different trees at every height, judged on frames"
+        "comment": "procedural skeletons and leaf cards per kind sit between art and shader"
       }
     ],
     "comment": null

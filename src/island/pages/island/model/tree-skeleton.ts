@@ -16,7 +16,7 @@ import {
  */
 export const TREE_MATERIALS = ['bark', 'leaves', 'frond', 'needles'] as const;
 
-export type TreeMaterial = (typeof TREE_MATERIALS)[number];
+type TreeMaterial = (typeof TREE_MATERIALS)[number];
 
 /** A trunk or a limb: a tube swept along `points`, `radii[i]` thick at each. */
 export type Tube = {
@@ -39,7 +39,7 @@ export type Card = {
 };
 
 /** The ellipsoid a tree's foliage fills. */
-export type Crown = { readonly centre: Vec3; readonly radii: Vec3 };
+export type Crown = { readonly middle: Vec3; readonly radii: Vec3 };
 
 /**
  * A tree before it is a mesh, in its own space: a tree one unit tall standing
@@ -163,7 +163,7 @@ const last = (points: readonly Vec3[]): Vec3 => points.at(-1) ?? [0, 0, 0];
 
 /** A broadleaf: a trunk forking into rising limbs, each forking again, with a clump of leaves at every end and a shell of them round the crown. */
 function broadleaf(dice: Dice): TreeSkeleton {
-  const girth = dice.between(0.017, 0.022);
+  const girth = dice.between(0.013, 0.017);
   const top = dice.between(0.56, 0.64);
   const wander = aim(dice.between(0, 2 * Math.PI), 0);
   const trunk = sweep([0, 0, 0], UP, top, wander, 0.12, 5);
@@ -171,7 +171,7 @@ function broadleaf(dice: Dice): TreeSkeleton {
     k === 0 ? girth * 1.7 : girth * lerp(1.05, 0.6, k / 5),
   );
   const crown: Crown = {
-    centre: [0, dice.between(0.66, 0.7), 0],
+    middle: [0, dice.between(0.66, 0.7), 0],
     radii: [dice.between(0.27, 0.33), dice.between(0.27, 0.32), 0.3],
   };
   const tubes: Tube[] = [{ points: trunk, radii: trunkRadii, sides: 7 }];
@@ -231,9 +231,9 @@ function broadleaf(dice: Dice): TreeSkeleton {
     cards.push(
       ...clump(
         [
-          crown.centre[0] + Math.cos(turn) * ring * crown.radii[0] * reach,
-          crown.centre[1] + y * crown.radii[1] * reach,
-          crown.centre[2] + Math.sin(turn) * ring * crown.radii[2] * reach,
+          crown.middle[0] + Math.cos(turn) * ring * crown.radii[0] * reach,
+          crown.middle[1] + y * crown.radii[1] * reach,
+          crown.middle[2] + Math.sin(turn) * ring * crown.radii[2] * reach,
         ],
         3,
         leaf,
@@ -305,7 +305,7 @@ function conifer(dice: Dice): TreeSkeleton {
   return {
     tubes,
     cards,
-    crown: { centre: [0, 0.55, 0], radii: [wide, 0.45, wide] },
+    crown: { middle: [0, 0.55, 0], radii: [wide, 0.45, wide] },
   };
 }
 
@@ -368,7 +368,7 @@ function palm(dice: Dice): TreeSkeleton {
   return {
     tubes,
     cards,
-    crown: { centre: head, radii: [0.3, 0.2, 0.3] },
+    crown: { middle: head, radii: [0.3, 0.2, 0.3] },
   };
 }
 
