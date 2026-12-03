@@ -1,15 +1,33 @@
 {
   "total": {
-    "inputTokens": 23,
+    "inputTokens": 32,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 77728,
-    "cacheReadTokens": 1392935,
-    "outputTokens": 7447,
-    "thinkingTokens": 1076,
-    "responses": 12,
-    "costUsd": 1.0494430000000001
+    "cacheWrite1hTokens": 81182,
+    "cacheReadTokens": 1970533,
+    "outputTokens": 9731,
+    "thinkingTokens": 1474,
+    "responses": 16,
+    "costUsd": 1.2383106000000004
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-03T08:01:13.210Z",
+    "subjectLine": "feat: finish the climate's monsoon pass and report it",
+    "parts": [
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "judging the rendered map against Earth's belts and deciding what one more change can fix needs climatological judgement"
+      },
+      {
+        "hours": 2.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "gates, tests, frame conversion and the report are routine engineering"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "Write",
     "endedOn": "docs/remove-before-merging/island-climate/revive.md",
@@ -34,18 +52,18 @@
   "url": "https://claude.ai/code/session_01WLCYzyMuGtHLdewk2L953X",
   "operator": null,
   "firstResponseAt": "2026-12-03T07:59:50.783Z",
-  "lastResponseAt": "2026-12-03T08:01:07.672Z",
+  "lastResponseAt": "2026-12-03T08:02:13.351Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 23,
+    "inputTokens": 32,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 77728,
-    "cacheReadTokens": 1392935,
-    "outputTokens": 7447,
-    "thinkingTokens": 1076,
-    "responses": 12,
-    "costUsd": 1.0494430000000001
+    "cacheWrite1hTokens": 81182,
+    "cacheReadTokens": 1970533,
+    "outputTokens": 9731,
+    "thinkingTokens": 1474,
+    "responses": 16,
+    "costUsd": 1.2383106000000004
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 23,
+      "inputTokens": 32,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 77728,
-      "cacheReadTokens": 1392935,
-      "outputTokens": 7447,
-      "thinkingTokens": 1076,
-      "responses": 12,
-      "costUsd": 1.0494430000000001
+      "cacheWrite1hTokens": 81182,
+      "cacheReadTokens": 1970533,
+      "outputTokens": 9731,
+      "thinkingTokens": 1474,
+      "responses": 16,
+      "costUsd": 1.2383106000000004
     }
   },
   "warnings": [],
@@ -80,7 +98,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 2023,
+    ".md": 2283,
     ".json": 2,
     ".ts": 3945,
     ".wgsl": 905,

@@ -11,8 +11,14 @@ import {
   rowLatitude,
   wrappedColumn,
 } from '../../circulation';
-/** How far a basin's side reaches into it, and inland from it, km. */
+/** How far a basin's side reaches into it, km. */
 const SIDE_REACH_KM = 1500;
+/** How far a basin's side reaches inland, km. */
+const INLAND_REACH_KM = 3000;
+/** Each this many metres of ridge between a place and its coast fades that coast's side by e. */
+const BLOCKING_METRES = 300;
+/** A land cell's side is averaged with the land this many rows north and south of it. */
+const SIDE_SMOOTHING_ROWS = 4;
 /** A sea this wide along its latitude, km, carries a full gyre. */
 const GYRE_WIDTH_KM = 3000;
 /** The half-width in longitude of the land that pulls a convergence, degrees. */
@@ -23,6 +29,10 @@ const MONSOON_WINDOW = 20;
  * coast pulls the rain across it, as Asia's does over India.
  */
 const MONSOON_BAND = [10, 40] as const;
+/** How far inland a warm sea's summer air reaches, km. */
+const SEAWARD_REACH_KM = 1500;
+/** A sea with eastness above this faces a cold current, which feeds no monsoon. */
+const COLD_SIDE = 0.3;
 
 /**
  * Each cell's run along its row to the nearest cell of the other kind (land
@@ -52,21 +62,70 @@ function runs(land: Uint8Array, columns: number, row: number) {
  * sea is too narrow for a gyre. A land cell takes the sides of the seas
  * beside it, faded inland: a west coast faces a basin's east side.
  */
-export function basinEastness(grid: Gridded, land: Uint8Array): Float32Array {
+export function basinEastness(
+  grid: Gridded,
+  land: Uint8Array,
+  relief: Float32Array,
+): Float32Array {
   const { rows, columns } = grid;
   const out = new Float32Array(rows * columns);
   for (let i = 0; i < rows; i += 1)
-    out.set(rowEastness(grid, land, i), i * columns);
-  return out;
+    out.set(rowEastness(grid, land, relief, i), i * columns);
+  const reach = SIDE_SMOOTHING_ROWS;
+  const smoothed = Float32Array.from(out);
+  for (let i = 0; i < rows; i += 1)
+    for (let j = 0; j < columns; j += 1) {
+      if (land[i * columns + j] !== 1) continue;
+      let sum = 0;
+      let count = 0;
+      for (let k = Math.max(0, i - reach); k <= Math.min(rows - 1, i + reach); k += 1) {
+        if (land[k * columns + j] !== 1) continue;
+        sum += out[k * columns + j] ?? 0;
+        count += 1;
+      }
+      smoothed[i * columns + j] = sum / count;
+    }
+  return smoothed;
 }
 
-function rowEastness(grid: Gridded, land: Uint8Array, i: number): Float32Array {
+/**
+ * Each land cell's highest relief between it and the coast to its west, and
+ * to its east, along its row, m; 0 on the sea.
+ */
+function crests(
+  land: Uint8Array,
+  relief: Float32Array,
+  columns: number,
+  row: number,
+) {
+  const west = new Float64Array(columns);
+  const east = new Float64Array(columns);
+  const at = (j: number) =>
+    land[row * columns + j] === 1 ? (relief[row * columns + j] ?? 0) : 0;
+  for (let k = 0; k < 2 * columns; k += 1) {
+    const j = k % columns;
+    west[j] = Math.max(at(j) && (west[(j + columns - 1) % columns] ?? 0), at(j));
+    const back = columns - 1 - j;
+    east[back] = Math.max(at(back) && (east[(back + 1) % columns] ?? 0), at(back));
+  }
+  return { west, east };
+}
+
+function rowEastness(
+  grid: Gridded,
+  land: Uint8Array,
+  relief: Float32Array,
+  i: number,
+): Float32Array {
   const { columns } = grid;
   const cellKm =
     (KM_PER_DEGREE * 360 * Math.cos((rowLatitude(grid, i) * Math.PI) / 180)) /
     columns;
   const { west, east } = runs(land, columns, i);
+  const crest = crests(land, relief, columns, i);
   const fade = (cells: number) => Math.exp(-(cells * cellKm) / SIDE_REACH_KM);
+  const inland = (cells: number, over: number) =>
+    Math.exp(-(cells * cellKm) / INLAND_REACH_KM - over / BLOCKING_METRES);
   const sea = (j: number) => {
     const w = west[j] ?? Infinity;
     const e = east[j] ?? Infinity;
@@ -84,10 +143,63 @@ function rowEastness(grid: Gridded, land: Uint8Array, i: number): Float32Array {
     if (!Number.isFinite(w)) continue;
     const westSea = wrappedColumn(grid, j - w);
     const eastSea = (j + e) % columns;
-    const side = sea(westSea) * fade(w - 1) + sea(eastSea) * fade(e - 1);
+    const side =
+      sea(westSea) * inland(w - 1, crest.west[j] ?? 0) +
+      sea(eastSea) * inland(e - 1, crest.east[j] ?? 0);
     out[j] = Math.max(-1, Math.min(1, side));
   }
   return out;
+}
+
+/**
+ * Each land cell's nearness, 0 to 1, to a warm sea on its equatorward side:
+ * the first sea cell down its column toward the equator, faded over
+ * `SEAWARD_REACH_KM`, and 0 where that sea is a basin's cold east side. The
+ * summer's heat low draws that sea's air inland, as the Bay of Bengal's
+ * reaches the Ganges and the Gulf of Mexico's the Plains.
+ */
+export function warmSeaward(
+  grid: Gridded,
+  land: Uint8Array,
+  eastness: Float32Array,
+): Float32Array {
+  const { rows, columns } = grid;
+  const rowKm = (KM_PER_DEGREE * 180) / rows;
+  const out = new Float32Array(rows * columns);
+  for (let i = 0; i < rows; i += 1) {
+    const toward = rowLatitude(grid, i) > 0 ? 1 : -1;
+    for (let j = 0; j < columns; j += 1) {
+      if (land[i * columns + j] !== 1) continue;
+      const sea = firstSea(grid, land, i, j, toward);
+      if (sea === undefined) continue;
+      const n = sea * columns + j;
+      if ((eastness[n] ?? 0) > COLD_SIDE) continue;
+      out[i * columns + j] = Math.exp(
+        -(Math.abs(sea - i) * rowKm) / SEAWARD_REACH_KM,
+      );
+    }
+  }
+  return out;
+}
+
+/**
+ * The row of the first sea cell from `(i, j)` stepping `toward` (`+1` south,
+ * `−1` north), looking no further than `SEAWARD_REACH_KM` times three.
+ */
+function firstSea(
+  { rows, columns }: Gridded,
+  land: Uint8Array,
+  i: number,
+  j: number,
+  toward: number,
+): number | undefined {
+  const reach = Math.round((3 * SEAWARD_REACH_KM * rows) / (KM_PER_DEGREE * 180));
+  for (let step = 0; step <= reach; step += 1) {
+    const k = i + toward * step;
+    if (k < 0 || k >= rows) return undefined;
+    if (land[k * columns + j] !== 1) return k;
+  }
+  return undefined;
 }
 
 /**
