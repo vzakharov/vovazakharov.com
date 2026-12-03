@@ -1,8 +1,8 @@
 import { cross, dot, length, R, sub, type Vec3 } from '@/island/shared/globe';
 import {
   channelDepth,
+  floodOf,
   type RiverNetwork,
-  shoreOf,
   STATION,
 } from '@/island/entities/terrain';
 
@@ -35,9 +35,10 @@ function bendRadius(a: Vec3, b: Vec3, c: Vec3): number {
 }
 
 /**
- * Every river of a network as a ribbon of water at its water's height, out to
- * its shores (`shoreOf`), where the carved banks climb out of it, so the land
- * draws the shoreline: three vertices a station, all at the station itself,
+ * Every river of a network as a level ribbon of water at its water's height,
+ * out past its banks over the shelf beyond them (`floodOf`), so the carved
+ * ground's own relief draws the shoreline where it climbs out of the water, as
+ * it draws the sea's: three vertices a station, all at the station itself,
  * which the shader moves apart, and four triangles a segment. The course runs
  * on through a confluence, the largest river arriving there into the one
  * leaving it, so the two meet along one line across. A bank on the inside of a
@@ -108,7 +109,7 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
     const across = sideways.map((x) => x / (length(sideways) || 1));
     const water = at(k, 3);
     const flow = at(k, 4);
-    const shore = shoreOf(flow);
+    const shore = floodOf(flow);
     // The bend over a stretch of the course as long as the river is wide
     // either side, so a bank on its inside never reaches past its centre
     // however closely the stations lie.

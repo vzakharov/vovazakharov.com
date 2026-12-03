@@ -146,6 +146,77 @@ export function courseSteps(cells: number, rounds = 1): number[] {
   return steps;
 }
 
+/** A course turning more than this at a point, radians, is bent through it on a curve. */
+const TURN = 0.2;
+/** A segment is split into at most this many. */
+const MOST_PIECES = 4;
+
+/** The angle between `u` and `v`, radians; 0 when either is zero. */
+function angleOf(u: Vec3, v: Vec3): number {
+  const size = length(u) * length(v);
+  return size > 0
+    ? Math.atan2(length(cross(u, v)), u[0] * v[0] + u[1] * v[1] + u[2] * v[2])
+    : 0;
+}
+
+/**
+ * `points`, a course, with every segment that turns more than `TURN` at
+ * either end split along a Catmull–Rom curve through its neighbours, a piece
+ * per `TURN` of the larger turn, so its banks curve rather than corner; and
+ * `steps`, one per point, carried along linearly. The points of `points` are
+ * kept, each where it was.
+ */
+export function curved(
+  points: readonly Vec3[],
+  steps: readonly number[],
+): { points: Vec3[]; steps: number[] } {
+  const out: Vec3[] = [];
+  const outSteps: number[] = [];
+  const at = (k: number): Vec3 =>
+    points[Math.min(points.length - 1, Math.max(0, k))] ?? [0, 0, 1];
+  const turn = (k: number) =>
+    k <= 0 || k >= points.length - 1
+      ? 0
+      : angleOf(sub(at(k), at(k - 1)), sub(at(k + 1), at(k)));
+  for (let k = 0; k + 1 < points.length; k += 1) {
+    const [p0, p1, p2, p3] = [at(k - 1), at(k), at(k + 1), at(k + 2)];
+    const s1 = steps[k] ?? 0;
+    const s2 = steps[k + 1] ?? s1;
+    out.push(p1);
+    outSteps.push(s1);
+    const pieces = Math.min(
+      MOST_PIECES,
+      Math.ceil(Math.max(turn(k), turn(k + 1)) / TURN),
+    );
+    for (let piece = 1; piece < pieces; piece += 1) {
+      const t = piece / pieces;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const weights = [
+        -0.5 * t3 + t2 - 0.5 * t,
+        1.5 * t3 - 2.5 * t2 + 1,
+        -1.5 * t3 + 2 * t2 + 0.5 * t,
+        0.5 * t3 - 0.5 * t2,
+      ] as const;
+      out.push(
+        unit(
+          sum(
+            sum(scaled(p0, weights[0]), scaled(p1, weights[1])),
+            sum(scaled(p2, weights[2]), scaled(p3, weights[3])),
+          ),
+        ),
+      );
+      outSteps.push(s1 + (s2 - s1) * t);
+    }
+  }
+  const last = points.at(-1);
+  if (last !== undefined) {
+    out.push(last);
+    outSteps.push(steps.at(-1) ?? 0);
+  }
+  return { points: out, steps: outSteps };
+}
+
 /**
  * The arms `reach` splits into where it meets the sea, besides its own course:
  * none unless it carries `DELTA_FROM` times `least`, else two leaving its last

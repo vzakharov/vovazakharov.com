@@ -1,0 +1,172 @@
+{
+  "total": {
+    "inputTokens": 300,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 426538,
+    "cacheReadTokens": 26094620,
+    "outputTokens": 84810,
+    "thinkingTokens": 32646,
+    "responses": 151,
+    "costUsd": 10.328628000000005
+  },
+  "estimate": {
+    "at": "2026-12-03T15:18:36.909Z",
+    "subjectLine": "fix: rivers reach the sea at sea level, ripple without pattern, curve",
+    "parts": [
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "water level against fine ground, noise ripples with footprint fade and a shore fade are rendering work needing a water/terrain specialist"
+      },
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "curving the course and judging the banks, mouth and ripples by eye across four poses"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-03T15:05:39.933Z",
+    "contextTokens": 112311,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 46377,
+      "cacheReadTokens": 281196,
+      "outputTokens": 747,
+      "thinkingTokens": 77,
+      "responses": 3,
+      "costUsd": 0.4422192
+    }
+  },
+  "sessionId": "0751a567-2903-55d8-bc15-84a2c6e74569",
+  "branch": "claude/island-river-water-2",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "<task-notification> <task-type>queued-remote-notifications</task-type> <status>pending</status> <summary>1 unread notification (message from another Claude sess…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzxqMVkujy5urqVGTgP",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-03T15:05:24.546Z",
+  "lastResponseAt": "2026-12-03T16:26:12.781Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 300,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 426538,
+    "cacheReadTokens": 26094620,
+    "outputTokens": 84810,
+    "thinkingTokens": 32646,
+    "responses": 151,
+    "costUsd": 10.328628000000005
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 300,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 426538,
+      "cacheReadTokens": 26094620,
+      "outputTokens": 84810,
+      "thinkingTokens": 32646,
+      "responses": 151,
+      "costUsd": 10.328628000000005
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-03T15:21:02.779Z",
+      "trigger": "auto",
+      "compactedFrom": 224595,
+      "summaryChars": 17429,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/entities/terrain/drainage/model/carve.ts",
+        "endedAt": "2026-12-03T15:22:15.726Z",
+        "contextTokens": 154889,
+        "spend": {
+          "inputTokens": 10,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 79522,
+          "cacheReadTokens": 632392,
+          "outputTokens": 6288,
+          "thinkingTokens": 5452,
+          "responses": 5,
+          "costUsd": 0.8884544
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 3
+        },
+        "estimatedTokens": 14513,
+        "estimatedUsd": 0.2633726
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-03T16:03:36.513Z",
+      "trigger": "auto",
+      "compactedFrom": 224516,
+      "summaryChars": 12008,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "docs/remove-before-merging/island-one-renderer-k590dv/report-river-water-2.md",
+        "endedAt": "2026-12-03T16:03:51.384Z",
+        "contextTokens": 151753,
+        "spend": {
+          "inputTokens": 10,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 79545,
+          "cacheReadTokens": 643613,
+          "outputTokens": 1061,
+          "thinkingTokens": 305,
+          "responses": 5,
+          "costUsd": 0.7863426
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 3
+        },
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 5430,
+    ".json": 8,
+    ".ts": 14834,
+    ".wgsl": 3381,
+    ".tsx": 6,
+    ".yaml": 226,
+    ".scss": 7
+  }
+}
