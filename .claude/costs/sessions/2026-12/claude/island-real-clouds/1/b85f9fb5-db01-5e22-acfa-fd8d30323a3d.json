@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 351,
+    "inputTokens": 353,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 563296,
-    "cacheReadTokens": 30851150,
-    "outputTokens": 113481,
+    "cacheWrite1hTokens": 565010,
+    "cacheReadTokens": 31025229,
+    "outputTokens": 113494,
     "thinkingTokens": 49656,
-    "responses": 180,
-    "costUsd": 12.947622
+    "responses": 181,
+    "costUsd": 12.996417800000001
   },
   "estimate": {
     "at": "2026-12-03T13:03:07.289Z",
@@ -58,18 +58,18 @@
   "url": "https://claude.ai/code/session_01WLCYzwwRqtkDqsgcfCE49k",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-03T13:02:49.057Z",
-  "lastResponseAt": "2026-12-03T15:10:07.940Z",
+  "lastResponseAt": "2026-12-03T15:10:38.003Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 351,
+    "inputTokens": 353,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 563296,
-    "cacheReadTokens": 30851150,
-    "outputTokens": 113481,
+    "cacheWrite1hTokens": 565010,
+    "cacheReadTokens": 31025229,
+    "outputTokens": 113494,
     "thinkingTokens": 49656,
-    "responses": 180,
-    "costUsd": 12.947622
+    "responses": 181,
+    "costUsd": 12.996417800000001
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +83,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 351,
+      "inputTokens": 353,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 563296,
-      "cacheReadTokens": 30851150,
-      "outputTokens": 113481,
+      "cacheWrite1hTokens": 565010,
+      "cacheReadTokens": 31025229,
+      "outputTokens": 113494,
       "thinkingTokens": 49656,
-      "responses": 180,
-      "costUsd": 12.947622
+      "responses": 181,
+      "costUsd": 12.996417800000001
     }
   },
   "warnings": [],
@@ -185,7 +185,7 @@
           "Read": 1
         },
         "estimatedTokens": 2370,
-        "estimatedUsd": 0.024648
+        "estimatedUsd": 0.025122
       },
       "billedUsd": null
     }
