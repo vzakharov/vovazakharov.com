@@ -1,0 +1,109 @@
+{
+  "total": {
+    "inputTokens": 129,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 156367,
+    "cacheReadTokens": 11312885,
+    "outputTokens": 48161,
+    "thinkingTokens": 18711,
+    "responses": 66,
+    "costUsd": 4.4772490000000005
+  },
+  "estimate": {
+    "at": "2026-12-03T15:18:36.909Z",
+    "subjectLine": "fix: rivers reach the sea at sea level, ripple without pattern, curve",
+    "parts": [
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "water level against fine ground, noise ripples with footprint fade and a shore fade are rendering work needing a water/terrain specialist"
+      },
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "curving the course and judging the banks, mouth and ripples by eye across four poses"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-03T15:05:39.933Z",
+    "contextTokens": 112311,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 46377,
+      "cacheReadTokens": 281196,
+      "outputTokens": 747,
+      "thinkingTokens": 77,
+      "responses": 3,
+      "costUsd": 0.4422192
+    }
+  },
+  "sessionId": "0751a567-2903-55d8-bc15-84a2c6e74569",
+  "branch": "claude/island-river-water-2",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": null,
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzxqMVkujy5urqVGTgP",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-03T15:05:24.546Z",
+  "lastResponseAt": "2026-12-03T15:19:48.714Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 129,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 156367,
+    "cacheReadTokens": 11312885,
+    "outputTokens": 48161,
+    "thinkingTokens": 18711,
+    "responses": 66,
+    "costUsd": 4.4772490000000005
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 129,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 156367,
+      "cacheReadTokens": 11312885,
+      "outputTokens": 48161,
+      "thinkingTokens": 18711,
+      "responses": 66,
+      "costUsd": 4.4772490000000005
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 5380,
+    ".json": 8,
+    ".ts": 14814,
+    ".wgsl": 3379,
+    ".tsx": 6,
+    ".yaml": 162,
+    ".scss": 7
+  }
+}
