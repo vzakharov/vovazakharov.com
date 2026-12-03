@@ -27,20 +27,30 @@ fn treeTint(tint: f32, shade: f32) -> vec3f {
 fn treeSurface(material: f32, uv: vec2f, own: f32, tint: vec3f) -> TreeSurface {
   var surface: TreeSurface;
   if (material == TREE_BARK) {
-    let furrow = valueNoise(vec2f(uv.x * 9.0, uv.y * 70.0), 0x62u);
-    surface.albedo = TREE_BARK_COLOUR * (0.7 + 0.6 * furrow);
+    // Furrows down the trunk, and lichen's grey over the brown between them.
+    let furrow = valueNoise(vec2f(uv.x * 14.0, uv.y * 90.0), 0x62u);
+    let patch = valueNoise(vec2f(uv.x * 3.0, uv.y * 11.0), 0x63u);
+    let brown = TREE_BARK_COLOUR * (0.45 + 0.75 * furrow);
+    surface.albedo =
+      mix(brown, vec3f(dot(brown, vec3f(0.6))), 0.35 + 0.4 * patch);
     surface.cover = 1.0;
     return surface;
   }
   if (material == TREE_LEAVES) {
-    // Leaves scattered over the card, one to a cell, none at its rim.
-    let leaf = worley(uv * 3.4 + own * vec2f(37.0, 91.0), 0x51u);
-    surface.albedo = TREE_BROADLEAF_COLOUR * tint * (0.72 + 0.56 * leaf.y);
+    // Leaves scattered over the card, one to a cell and each its own green,
+    // lighter along its middle; none at the card's rim.
+    let leaf = worley(uv * 7.0 + own * vec2f(37.0, 91.0), 0x51u);
+    surface.albedo =
+      TREE_BROADLEAF_COLOUR
+        * tint
+        * (0.62 + 0.5 * leaf.y)
+        * (1.25 - 0.9 * leaf.x);
+    let ragged = valueNoise(uv * 5.0 + own * 17.0, 0x52u);
     surface.cover =
-      (1.0 - smoothstep(0.3, 0.46, leaf.x)) * (1.0 - smoothstep(
-        0.4,
+      (1.0 - smoothstep(0.3, 0.44, leaf.x)) * (1.0 - smoothstep(
+        0.3,
         0.5,
-        length(uv - 0.5),
+        length(uv - 0.5) + 0.16 * ragged,
       ));
     return surface;
   }

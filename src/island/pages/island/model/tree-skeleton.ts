@@ -163,7 +163,7 @@ const last = (points: readonly Vec3[]): Vec3 => points.at(-1) ?? [0, 0, 0];
 
 /** A broadleaf: a trunk forking into rising limbs, each forking again, with a clump of leaves at every end and a shell of them round the crown. */
 function broadleaf(dice: Dice): TreeSkeleton {
-  const girth = dice.between(0.017, 0.022);
+  const girth = dice.between(0.013, 0.017);
   const top = dice.between(0.56, 0.64);
   const wander = aim(dice.between(0, 2 * Math.PI), 0);
   const trunk = sweep([0, 0, 0], UP, top, wander, 0.12, 5);
