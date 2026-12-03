@@ -1,29 +1,29 @@
 {
   "total": {
-    "inputTokens": 323,
+    "inputTokens": 327,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 516902,
-    "cacheReadTokens": 27809646,
-    "outputTokens": 97140,
+    "cacheWrite1hTokens": 519237,
+    "cacheReadTokens": 28238056,
+    "outputTokens": 98248,
     "thinkingTokens": 26633,
-    "responses": 164,
-    "costUsd": 5.820618599999999
+    "responses": 166,
+    "costUsd": 5.883887599999999
   },
   "estimate": {
-    "at": "2026-12-02T22:55:39.335Z",
-    "subjectLine": "content: island board rebuilt, condensed, new frames",
+    "at": "2026-12-03T08:01:07.542Z",
+    "subjectLine": "content: island board kept through sixteen versions",
     "parts": [
+      {
+        "hours": 3.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "sixteen publishes, zone layout and DB-vs-file position fixes, local rendering checks are routine tooling work"
+      },
       {
         "hours": 2.0,
         "grade": "middle",
-        "role": "developer",
-        "comment": "board build, zone condensing and republish are routine tooling work"
-      },
-      {
-        "hours": 1.0,
-        "grade": "middle",
         "role": "editor",
-        "comment": "captions for condensed and new frames need judgement"
+        "comment": "captions for dozens of before/after frames, each frame looked at, need judgement of what is still wrong"
       }
     ],
     "comment": null
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzFLf4BcBczVqozUz7",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-02T20:03:02.853Z",
-  "lastResponseAt": "2026-12-03T00:23:25.216Z",
+  "lastResponseAt": "2026-12-03T00:23:46.032Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": 2.8045825999999985,
   "ownTurns": {
-    "inputTokens": 323,
+    "inputTokens": 327,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 516902,
-    "cacheReadTokens": 27809646,
-    "outputTokens": 97140,
+    "cacheWrite1hTokens": 519237,
+    "cacheReadTokens": 28238056,
+    "outputTokens": 98248,
     "thinkingTokens": 26633,
-    "responses": 164,
-    "costUsd": 5.820618599999999
+    "responses": 166,
+    "costUsd": 5.883887599999999
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-sonnet-5-5/standard": {
-      "inputTokens": 323,
+      "inputTokens": 327,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 516902,
-      "cacheReadTokens": 27809646,
-      "outputTokens": 97140,
+      "cacheWrite1hTokens": 519237,
+      "cacheReadTokens": 28238056,
+      "outputTokens": 98248,
       "thinkingTokens": 26633,
-      "responses": 164,
-      "costUsd": 5.820618599999999
+      "responses": 166,
+      "costUsd": 5.883887599999999
     }
   },
   "warnings": [],
@@ -167,6 +167,6 @@
     ".prettierignore": 3,
     ".wgsl": 961,
     ".tsx": 6,
-    ".yaml": -178
+    ".yaml": -149
   }
 }
