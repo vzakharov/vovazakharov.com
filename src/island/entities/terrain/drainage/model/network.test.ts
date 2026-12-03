@@ -13,7 +13,7 @@ import {
 } from '@/island/shared/globe';
 
 import { carved, waterAt } from './carve';
-import { course, courseSteps, riverWidth, worldBends } from './course';
+import { course, courseSteps, curved, riverWidth, worldBends } from './course';
 import { buildDrainage } from './drainage';
 import { cellCount, cellGrounds } from './drainage-grid';
 import {
@@ -91,6 +91,22 @@ describe('the rivers the land reads', () => {
       points += steps.length;
     }
     assert.ok(points > 50);
+  });
+
+  it('bends a course through its sharp turns, keeping its points and steps', () => {
+    const corner: Vec3[] = [
+      unit([1, 0, 0]),
+      unit([1, 0.001, 0]),
+      unit([1, 0.002, 0]),
+      unit([1, 0.002, 0.001]),
+    ];
+    const { points, steps } = curved(corner, [0, 1, 2, 3]);
+    assert.equal(points.length, steps.length);
+    assert.ok(points.length > corner.length);
+    for (const p of corner) assert.ok(points.includes(p));
+    assert.ok(steps.every((s, k) => k === 0 || s > (steps[k - 1] ?? 0)));
+    const straight = curved(corner.slice(0, 3), [0, 1, 2]);
+    assert.equal(straight.points.length, 3);
   });
 
   it('never raises the ground, and leaves it alone past its reach', () => {
