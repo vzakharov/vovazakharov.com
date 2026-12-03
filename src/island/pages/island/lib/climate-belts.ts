@@ -61,11 +61,11 @@ const BELTS: Record<Exclude<Biome, 'temperate'>, Belt> = {
     dry: 1,
   },
   savanna: {
-    ground: linearOf(0x8f_85_45),
+    ground: linearOf(0x7c_8c_38),
     canopy: [0.07, 0.12, 0.03],
-    keeps: 0.6,
+    keeps: 0.8,
     closes: 0,
-    dry: 0.3,
+    dry: 0.15,
   },
   rainforest: {
     ground: linearOf(0x3f_7a_22),
