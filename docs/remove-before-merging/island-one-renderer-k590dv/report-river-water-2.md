@@ -11,7 +11,7 @@ Session `session_01WLCYzxqMVkujy5urqVGTgP`, branch `claude/island-river-water-2`
 
 ## Which frames to trust
 
-FRAMES
+`beach` is the strongest: the sheet of water that stood over the coastal grass is gone, and the river comes down into an estuary at sea level that the sea fills. `upstream` shows the rings gone — the ripples read as broken water at every distance — and the near bank no longer a ruled line, though its wander is gentle; the forest now stands back from the water across the whole shelf, which reads as a wide lawn along the river. `mouth` shows the river in its channel through the beach at sea level; the colour step to the sea stands. `bank` (after only, 20 m) shows the ripples close up: no tiling, no rings. `confluence` is mixed: the main river's banks are a little more ragged, but the tributary now runs in a trench whose dark cut walls show — settling lowered its water to the fine ground, and the carve's banks climb steeply from it — and the outer bank's corner at the junction stands.
 
 ## Cost
 
@@ -37,6 +37,8 @@ World 1, as `lat,lon,height,heading,pitch`:
 ## Left
 
 - **The shelf's wander is modest.** The carve scales the ground's relief down toward the river, so over the shelf there is less of it to wander by; a wilder bank wants the relief kept whole over the shelf, which raises the bank's own height too.
+- **A tributary's trench at the confluence**: its cut walls show dark from 950 m; easing the bank where settling lowered the water well under the coarse ground would hide them.
+- **A wide lawn along the river**: trees keep off the whole shelf, five bank runs past the bed; letting them stand where the shelf's ground is over the water would bring the forest back to the waterline.
 - **No wet bank.** The ground beside the water is lit as dry land; darkening it wants the land shader, outside this brief.
 - **The mouth's colour step** stands as it did.
 - **Ponds past the flood.** Where the raw ground beyond `floodOf` lies under the river's water, nothing draws water there; not seen in the frames.
