@@ -8,7 +8,6 @@ import { AIR_GROUP } from '@/nature/shared/air';
 import {
   FRAME_BLOCK_BYTES,
   type FrameView,
-  into,
   type Layer,
   packFrame,
   type Stage,
@@ -23,6 +22,10 @@ import { CLOUDS_SHOW } from './clouds-show.shader.generated';
 const LIGHT_FORMAT = 'rgba16float';
 /** The march's other target, metres to the nearest cloud. */
 const FRONT_FORMAT = 'r32float';
+
+/** `value` taken into `[0, period)`. */
+const into = (value: number, period: number) =>
+  ((value % period) + period) % period;
 
 /** The weather stands still; the clouds in it drift with the wind. */
 const DRIFTING: ReadonlySet<(typeof ANCHORED)[number]> = new Set([

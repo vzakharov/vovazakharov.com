@@ -87,7 +87,7 @@ export const FRAME_BLOCK_BYTES =
   Float32Array.BYTES_PER_ELEMENT;
 
 /** `value` taken into `[0, period)`. */
-export const into = (value: number, period: number) =>
+const into = (value: number, period: number) =>
   ((value % period) + period) % period;
 
 /** `view` as the uniform buffer holds it. */
