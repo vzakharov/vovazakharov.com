@@ -17,6 +17,12 @@ fn rayThrough(pixel: vec2f) -> vec3f {
       + across.x * frame.right.xyz
       - across.y * frame.upward.xyz;
 }
+
+/// What one pixel's height takes in at the middle of the screen: radians, and
+/// so metres across at one metre ahead.
+fn pixelSpan() -> f32 {
+  return 2.0 * length(frame.upward.xyz) * frame.viewport.w;
+}
 `,
   FRAME_BLOCK,
 );

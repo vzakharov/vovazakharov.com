@@ -1,26 +1,26 @@
 {
   "total": {
-    "inputTokens": 93514,
+    "inputTokens": 93583,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1780233,
-    "cacheReadTokens": 47246008,
-    "outputTokens": 282595,
-    "thinkingTokens": 113080,
-    "responses": 272,
-    "costUsd": 49.98484160000003
+    "cacheWrite1hTokens": 1901614,
+    "cacheReadTokens": 53219551,
+    "outputTokens": 303636,
+    "thinkingTokens": 118979,
+    "responses": 308,
+    "costUsd": 53.963838200000026
   },
   "estimate": {
-    "at": "2026-12-02T22:55:43.039Z",
+    "at": "2026-12-03T08:30:18.672Z",
     "subjectLine": "feat: the island drawn in raw WebGPU as a fourth look, real",
     "parts": [
       {
-        "hours": 30.0,
+        "hours": 29.0,
         "grade": "senior",
         "role": "graphics-programmer",
         "comment": "a second renderer from nothing: reverse-Z stage, layer seam, tile uploads, WGSL pipelines and the frame conventions later layers build on"
       },
       {
-        "hours": 10.0,
+        "hours": 8.0,
         "grade": "senior",
         "role": "technical-artist",
         "comment": "the land's colour bands and noise ported from TSL to WGSL have to match the plain look by eye at five heights"
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01WLCYzyBC6X23XW5L3Ne5hb",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-02T19:43:13.585Z",
-  "lastResponseAt": "2026-12-03T08:16:34.967Z",
+  "lastResponseAt": "2026-12-03T08:29:06.112Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": 46.984312800000005,
   "ownTurns": {
-    "inputTokens": 93514,
+    "inputTokens": 93583,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1780233,
-    "cacheReadTokens": 47246008,
-    "outputTokens": 282595,
-    "thinkingTokens": 113080,
-    "responses": 272,
-    "costUsd": 49.98484160000003
+    "cacheWrite1hTokens": 1901614,
+    "cacheReadTokens": 53219551,
+    "outputTokens": 303636,
+    "thinkingTokens": 118979,
+    "responses": 308,
+    "costUsd": 53.963838200000026
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 93514,
+      "inputTokens": 93583,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1780233,
-      "cacheReadTokens": 47246008,
-      "outputTokens": 282595,
-      "thinkingTokens": 113080,
-      "responses": 272,
-      "costUsd": 49.98484160000003
+      "cacheWrite1hTokens": 1901614,
+      "cacheReadTokens": 53219551,
+      "outputTokens": 303636,
+      "thinkingTokens": 118979,
+      "responses": 308,
+      "costUsd": 53.963838200000026
     }
   },
   "warnings": [],
@@ -423,10 +423,43 @@
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 3084,
+        "estimatedUsd": 0.054278400000000004
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-03T08:24:01.545Z",
+      "trigger": "auto",
+      "compactedFrom": 223942,
+      "summaryChars": 14479,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/island/shared/frame/projection.test.ts",
+        "endedAt": "2026-12-03T08:24:16.306Z",
+        "contextTokens": 130534,
+        "spend": {
+          "inputTokens": 8,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 56967,
+          "cacheReadTokens": 442326,
+          "outputTokens": 971,
+          "thinkingTokens": 159,
+          "responses": 4,
+          "costUsd": 1.0388412
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 1185,
+        "estimatedUsd": 0.021567
       },
       "billedUsd": null
     }
@@ -440,10 +473,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 2285,
+    ".md": 2625,
     ".json": 8,
-    ".ts": 8293,
-    ".wgsl": 1902,
+    ".ts": 8442,
+    ".wgsl": 1935,
     ".tsx": 6,
     ".yaml": -178,
     ".scss": 7

@@ -99,8 +99,8 @@ export type Stage = {
  * pipelines and buffers. Each frame the stage calls `prepare` on every layer
  * with the eye's view and the frame's encoder, where a layer writes its
  * buffers (counting each write in `stage.counts`) and encodes any pass of its
- * own that the frame's passes read; then, for each pass of the frame, it opens the pass on
- * its targets, binds as group 0 a frame block of that pass's own and calls
+ * own that the frame's passes read; then, for each pass of the frame, it
+ * opens the pass on its targets, binds as group 0 a frame block of that pass's own and calls
  * `draw` on each layer in order, with the pass's shape and the view its block
  * was packed from. Only the lens differs between a frame's views — `forward`,
  * `up`, `fov` and so the block's `viewProjection` and screen axes: `eye` is

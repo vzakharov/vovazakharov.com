@@ -66,8 +66,8 @@ type PassRun = {
 /**
  * A WebGPU device on `canvas` and each of `makers`' layers built on it, drawn
  * in that order into one multisampled HDR target with a reverse-Z float
- * depth, under the planet's air, then shown through the lens. Rejects where the browser has no adapter to give;
- * a device lost later, or an error no scope caught, goes to `onError`.
+ * depth, under the planet's air, then shown through the lens. Rejects where
+ * the browser has no adapter to give; a device lost later, or an error no scope caught, goes to `onError`.
  */
 export async function startStage(
   canvas: HTMLCanvasElement,

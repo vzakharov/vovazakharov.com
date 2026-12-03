@@ -47,8 +47,7 @@ fn flatSeaFragment(@builtin(position) at: vec4f) -> FlatSeaLit {
   var out: FlatSeaLit;
   let lit = matteInAir(flatSea.colour.rgb, normal, normal, 0.0);
   out.colour = vec4f(throughAir(lit, way * reach), 1.0);
-  let cell =
-    WIDEST_CELL * reach * 2.0 * length(frame.upward.xyz) * frame.viewport.w;
+  let cell = WIDEST_CELL * reach * pixelSpan();
   let sag = cell * cell / (8.0 * PLANET_RADIUS);
   out.depth = FRAME_NEAR * ahead / (reach + sag);
   return out;
