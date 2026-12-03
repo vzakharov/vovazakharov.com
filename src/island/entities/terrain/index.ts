@@ -14,6 +14,7 @@ export {
   type Reach,
   reaches,
   riverWidth,
+  SECONDS_A_YEAR,
   worldBends,
 } from './drainage';
 export {

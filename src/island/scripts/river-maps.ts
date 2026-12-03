@@ -1,6 +1,6 @@
 /**
  * Draws worlds' rivers: per world, two equirectangular maps of the same size —
- * north up, Greenwich in the middle — the shaded relief alone
+ * north up — the shaded relief alone
  * (`world-<N>-before.png`) and with the rivers drawn over it by discharge and
  * the lakes filled (`world-<N>-after.png`); prints what the network costs and
  * holds.
@@ -42,6 +42,7 @@ import {
   reaches,
   riverWidth,
   sampleSphereField,
+  SECONDS_A_YEAR,
   worldBends,
 } from '@/island/entities/terrain';
 
@@ -79,7 +80,6 @@ type Colour = readonly [number, number, number];
 
 /** How many pixels apart the least rivers drawn run, about. */
 const RIVER_SPACING = 9;
-const SECONDS_A_YEAR = 31_557_600;
 
 const width = options.width;
 const height = width / 2;
@@ -130,10 +130,14 @@ const direction = (x: number, y: number): Vec3 =>
     lon: view.lon + view.span * ((x + 0.5) / width - 0.5),
   });
 
+/** How far east of longitude `from` longitude `lon` lies, the short way round. */
+const eastOf = (lon: number, from: number) =>
+  Math.atan2(Math.sin(lon - from), Math.cos(lon - from));
+
 /** The fractional pixel of direction `p`. */
 function pixelOf(p: Vec3): readonly [x: number, y: number] {
   const { lat, lon } = unitToLatLon(p);
-  const east = Math.atan2(Math.sin(lon - view.lon), Math.cos(lon - view.lon));
+  const east = eastOf(lon, view.lon);
   return [
     (east / view.span + 0.5) * width,
     (0.5 - (2 * (lat - view.lat)) / view.span) * height,
@@ -149,12 +153,7 @@ function framed(land: readonly Vec3[]): View {
   let north = 0;
   for (const p of land) {
     const { lat, lon } = unitToLatLon(p);
-    east = Math.max(
-      east,
-      Math.abs(
-        Math.atan2(Math.sin(lon - middle.lon), Math.cos(lon - middle.lon)),
-      ),
-    );
+    east = Math.max(east, Math.abs(eastOf(lon, middle.lon)));
     north = Math.max(north, Math.abs(lat - middle.lat));
   }
   const span = 2.3 * Math.max(east, 2 * north);

@@ -30,7 +30,7 @@ export type Drainage = {
 
 /** How much higher than its receiver a cell of filled ground stands at least, metres. */
 const FALL = 0.01;
-const SECONDS_A_YEAR = 31_557_600;
+export const SECONDS_A_YEAR = 31_557_600;
 const UNIFORM_RAIN: Rain = () => 1000;
 
 /** A binary min-heap of cells by key, ties to the lower cell. */

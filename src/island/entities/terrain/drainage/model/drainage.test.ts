@@ -4,13 +4,12 @@ import { describe, it } from 'node:test';
 import { arc, type Vec3 } from '@/island/shared/globe';
 
 import { course, deltaArms, worldBends } from './course';
-import { buildDrainage, NOWHERE } from './drainage';
+import { buildDrainage, NOWHERE, SECONDS_A_YEAR } from './drainage';
 import { cellArea, cellCount, neighbours } from './drainage-grid';
 import { lakes, reaches } from './reaches';
 
 const LEVEL = 5;
 const MIDDLE: Vec3 = [1, 0.3, 0.2];
-const SECONDS_A_YEAR = 31_557_600;
 
 /**
  * A round continent whose ground climbs from the coast to a ring of ridge and
