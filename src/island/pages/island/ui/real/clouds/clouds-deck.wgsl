@@ -49,7 +49,7 @@ fn weatherAt(about: vec3f) -> Weather {
     noiseOn(CLOUDS_WEATHER, about, vec3f(1.0), 1e5, SHAPE_TEXELS, false);
   let kind = noiseOn(CLOUDS_KIND, about, vec3f(1.0), 1e5, SHAPE_TEXELS, false);
   let cover = smoothstep(0.36, 0.66, 0.7 * wide.r + 0.3 * kind.g);
-  let flat = smoothstep(0.45, 0.62, kind.b);
+  let flat = smoothstep(0.55, 0.7, kind.b);
   return
     Weather(
       cover * (1.0 - 0.85 * flat),
@@ -84,8 +84,9 @@ fn deckWater(
     let shape = 0.5 * body.r + 0.3 * swell.b + 0.2 * body.g;
     // A cloud is broad at its flat base and narrows to its crown: the cover
     // it needs rises with height.
+    // Even the fullest cover leaves gaps between the heaps.
     let cover =
-      weather.cumulus * mix(1.0, 0.45, up) * smoothstep(0.0, 0.06, up);
+      0.55 * weather.cumulus * mix(1.0, 0.45, up) * smoothstep(0.0, 0.06, up);
     var heap = rise(shape, 1.0 - cover);
     if (frayed && heap > 0.0) {
       let fine =
@@ -101,7 +102,7 @@ fn deckWater(
     let sheet = 0.65 * swell.r + 0.35 * body.b;
     let thick =
       smoothstep(0.0, 0.35, flatUp) * (1.0 - smoothstep(0.55, 1.0, flatUp));
-    water = max(water, 0.55 * rise(sheet * thick, 1.0 - weather.stratus));
+    water = max(water, 0.55 * rise(sheet * thick, 1.0 - 0.6 * weather.stratus));
   }
   return water;
 }

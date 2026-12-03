@@ -84,15 +84,16 @@ fn deckLight(
   let sun = airSunlight(height, lift);
   let sky = airSkylight(height, lift);
   // Each order of scattering reaches deeper and spreads its light more evenly
-  // (Wrenninge's terms for what one march cannot follow).
+  // (Wrenninge's terms for what one march cannot follow); together they
+  // bring a thick cloud's crown near the white of a matte face.
   let orders =
     phases.x * exp(-depth)
-      + 0.5 * phases.y * exp(-0.5 * depth)
-      + 0.25 * phases.z * exp(-0.25 * depth);
+      + 0.8 * phases.y * exp(-0.35 * depth)
+      + 0.6 * phases.z * exp(-0.12 * depth);
   // Its crown sees the whole sky; its underside the sunlit ground.
   let below = sun * max(lift, 0.0) * 0.06 * (1.0 - shell);
   return
-    sun * orders / (4.0 * PI) + (sky * mix(0.3, 0.75, shell) + below) / PI;
+    sun * orders / (4.0 * PI) + (sky * mix(0.5, 0.8, shell) + below) / PI;
 }
 
 /// The deck along `dir` from `begin` to `end` metres, its steps shifted by
