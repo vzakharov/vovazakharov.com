@@ -23,8 +23,8 @@ colour port and the air.
 ## The climate belts: `fine` before, `real` after
 
 `belts-<shot>-before.jpg` is `fine` (three.js), `belts-<shot>-after.jpg` is
-`real` with the land coloured by climate belt, each still taken once the
-world's belts have landed.
+`real` with the land coloured by climate belt, each still taken once the world's
+belts have landed.
 
 ```bash
 for look in fine real; do
@@ -36,7 +36,7 @@ for look in fine real; do
 done
 ```
 
-`world0-orbit` and `world1-orbit` are the two worlds from 20 000 km,
-`standing` the inlet from 10 km. World 1's inlet lies at 20° north, which its
-climate makes savanna, so its land in `real` is dry grass where `fine` draws
-a temperate meadow.
+`world0-orbit` and `world1-orbit` are the two worlds from 20 000 km, `standing`
+the inlet from 10 km. World 1's inlet lies at 20° north, which its climate makes
+savanna, so its land in `real` is dry grass where `fine` draws a temperate
+meadow.
