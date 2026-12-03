@@ -49,7 +49,7 @@ Keep the island board a current visual record of the island run's frames for the
 ## 6. State
 
 - Branch `claude/island-board`, head 900590a6 (`feat(island-board): refreshed rivers, the trees pair and the nature move`, Version 16), pushed. No PR for the branch. Working tree held only this revive's files when written.
-- Plan: `docs/plans/island-one-renderer.in-progress.md` (held by the lead's session, not this one's).
+- Plan: `docs/plans/island-one-renderer.paused.md` (held by the lead's session, not this one's).
 - Estimates: 7c6419ce and 9e942928 were revised by this revive, this session's is its own (see Step 6 of the skill).
 - The tightest spot on the page: the longer Earth rivers caption ends about 50 units above its zone's bottom edge. The Climate zone was not re-checked after Version 13 and 15.
 - Unverified by anyone: the live page in a real browser; DB writes and per-viewer read rights beyond the operator.

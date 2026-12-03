@@ -8,7 +8,7 @@ You are a member of a team run by a lead session (`session_01WLCYzx9AHgVwSKJhKGd
 
 Read first, in this order, with `Read`:
 
-1. `docs/plans/island-one-renderer.in-progress.md` — the whole run; § "For every team member" binds you (English; your branch alone; gates; no PR; look at what you draw; a frame for the board is a before/after pair; report by `send_message` to the lead). § "The operator's standing rules" too: the target is an M2 Pro at 60 fps. (Read it on the lead branch after the merge below — the copy on your starting checkout is older.)
+1. `docs/plans/island-one-renderer.paused.md` — the whole run; § "For every team member" binds you (English; your branch alone; gates; no PR; look at what you draw; a frame for the board is a before/after pair; report by `send_message` to the lead). § "The operator's standing rules" too: the target is an M2 Pro at 60 fps. (Read it on the lead branch after the merge below — the copy on your starting checkout is older.)
 2. `src/cube/CLAUDE.md` and `.claude/rules/masd.md`.
 3. `src/nature/shared/{seaface,sea,swell,shore,water,world}` — the sea as the cube draws it — and its worked consumer, `CUBE_WORLD` in `src/cube/widgets/outdoors/scene/lib/outdoor-shaders.ts`: the four world slots (`SUN_SHADOW`, `GROUND_SHAPE`, `GROUND_WETNESS`, `SHORE_WATER`) supplied through `worldSource(roots, world)` / `supplies(slot, listing, ...needs)`.
 4. The renderer you draw in: `src/island/shared/frame/` (`Layer`, `Stage`, `PassShape`, the frame block), and `src/island/pages/island/ui/real/` — `layers.ts`, `tile-tenants.ts`, `stage.ts`, `slots/sea.ts`, `cover-layer.ts`, `flat-sea.wgsl`, the `land-*.wgsl`.

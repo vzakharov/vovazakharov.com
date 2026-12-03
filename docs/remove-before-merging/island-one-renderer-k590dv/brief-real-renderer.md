@@ -7,7 +7,7 @@ Verbatim from the lead's first session (`72198aa6-8765-57c0-a63e-52fd2197626c`),
 ```text
 You are a member of a team; this message is your whole brief, written by the lead session (`session_01WLCYzx9AHgVwSKJhKGdUch`). Write English. You have been routed: do not run `/task`, `/plan` or `/go`, write no plan file, open no pull request.
 
-First read, in this order: `docs/plans/island-one-renderer.in-progress.md` (the run's decisions, and § "For every team member", which binds you), `CLAUDE.md`, `.claude/rules/masd.md`.
+First read, in this order: `docs/plans/island-one-renderer.paused.md` (the run's decisions, and § "For every team member", which binds you), `CLAUDE.md`, `.claude/rules/masd.md`.
 
 ## Why
 

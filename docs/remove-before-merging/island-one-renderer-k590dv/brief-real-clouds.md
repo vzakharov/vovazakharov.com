@@ -2,7 +2,7 @@
 
 For the session on `claude/island-real-clouds`, branched from the lead's
 `claude/island-one-renderer-k590dv`. Read first, in this order: the plan's §
-"For every team member" (`docs/plans/island-one-renderer.in-progress.md`, the
+"For every team member" (`docs/plans/island-one-renderer.paused.md`, the
 rules you work under, and its § "What gets prettier" item 6), then
 `report-real-renderer.md`, `report-air-tables.md` and `report-sea.md` beside
 this file.

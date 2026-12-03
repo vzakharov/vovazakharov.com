@@ -5,7 +5,7 @@ Covers: f653f842-f12f-564c-808a-a0a6507a7e75 through 2026-12-03T00:28:41.111Z
 From the lead's brief (session `session_01WLCYzx9AHgVwSKJhKGdUch`), which binds this branch's session as a team member:
 
 - "You have been routed: do not run `/task`, `/plan` or `/go`, write no plan file, open no pull request. Your branch is `claude/island-rivers` […] create it and push to it only."
-- `docs/plans/island-one-renderer.in-progress.md` is the lead's file: read it (§ "For every team member" binds), never edit it.
+- `docs/plans/island-one-renderer.paused.md` is the lead's file: read it (§ "For every team member" binds), never edit it.
 - Mine: `src/island/entities/terrain/drainage/**`, `src/island/scripts/river-maps.ts` and its `package.json` entry (`rivers:island`), `docs/remove-before-merging/frames/rivers/**`. Package 2 widens this to `src/island/entities/terrain/**`, `src/island/pages/island/lib/{tile-worker,tile-protocol,tile-pool}.ts` and whatever starts the workers, "as little as the seam needs; say in your report every file outside `entities/terrain/drainage` you touched". "do not edit the tree files."
 - Every random number is rolled through `@/dice/shared/roll`, never `Math.random`.
 - "Drawing the water is not in this package".

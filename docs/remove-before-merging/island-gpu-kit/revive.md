@@ -6,7 +6,7 @@ Covers: dbf4172b-6d9f-567e-8bed-0682e9a5a224 through 2026-12-02T20:38:25.797Z
 
 This branch is one team member's package in the lead's `/carte-blanche` run;
 the lead is `session_01WLCYzx9AHgVwSKJhKGdUch`.
-`docs/plans/island-one-renderer.in-progress.md` § "For every team member" binds
+`docs/plans/island-one-renderer.paused.md` § "For every team member" binds
 it: never open a PR, never merge into `main`, never push to another branch; stay
 inside the brief's files; no lint suppression, no `interface`, no `as any`; the
 listed gates all green before reporting; report once to the lead with
@@ -80,7 +80,7 @@ the temporal resolve with drowsiness at 0 ("60 fps with no drowsy").
   by that merge; clean.
 - **Reference frames** (before the move) in `tmp/kit-before/` (`outside`,
   `outside2`, `scenes`) — gitignored, this container only.
-- **Plan** `docs/plans/island-one-renderer.in-progress.md` — the lead's, never
+- **Plan** `docs/plans/island-one-renderer.paused.md` — the lead's, never
   edited here.
 
 ## Pointers

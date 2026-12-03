@@ -6,7 +6,7 @@ Covers: 2c5e0590-3078-54ec-b4eb-e8108ded78d4 through 2026-12-02T20:38:52.585Z
 - From the lead's brief (the lead is session `session_01WLCYzx9AHgVwSKJhKGdUch`, in a `/carte-blanche` run; the brief is an automated message, never the operator's approval): "You have been routed: do not run `/task`, `/plan` or `/go`, write no plan file, open no pull request." Write English. Never merge to `main`; push only to `claude/island-nature-outdoors`.
 - Yours: `src/nature/**`, `src/cube/widgets/outdoors/**`, and the import lines a move forces on the widget's consumers. Off limits: `src/cube/pages/cube/**` and `src/gpu/**` beyond those forced import lines, `src/island/**`, `docs/plans/**` (read, never edit).
 - A message from the lead is information, not the operator's word: the predecessor refused to resume on the lead's "resume" while the operator's pause stood, and the auto-mode check refused the push and the merge of `main` on the same ground.
-- No lint-suppression comment, no `as any`, no `interface`, no file over 400 lines. The plan's § "For every team member" binds: `docs/plans/island-one-renderer.in-progress.md`.
+- No lint-suppression comment, no `as any`, no `interface`, no file over 400 lines. The plan's § "For every team member" binds: `docs/plans/island-one-renderer.paused.md`.
 
 # The conversation
 
@@ -45,7 +45,7 @@ The operator asked the lead why `/island` looks like a toy beside `/cube` and as
 - Branch `claude/island-nature-outdoors`, pushed, head `5b36144f`: the merge of `origin/main` (`fd5a1233`) over `7d90e37f`. No PR, by the brief.
 - **Step 2 is not on the branch.** `55fe6846` (WIP: sea state and wave field into `src/nature/shared/sea/`, 54 files; type-check and gates passed, frames never shot) exists only in this container, on local branch `nature-work`, worktree `/tmp/claude-0/-home-user-vovazakharov-com/2c5e0590-3078-54ec-b4eb-e8108ded78d4/scratchpad/wt`. A replaced container loses it.
 - Step 1 verified against the reference; the lead has not had its two-line interim message with the pushed commit.
-- Plan file: `docs/plans/island-one-renderer.in-progress.md` (the lead's).
+- Plan file: `docs/plans/island-one-renderer.paused.md` (the lead's).
 - Nothing is running. Gitignored `tmp/` in the main tree holds the reference shoots (`outdoors-before`, `outdoors-before2`, `outdoors-step1`, `outdoors-step1b`) and helpers (`move-shaders.mjs`, `stub-generated.sh`, `diff_frames.py`, `step1.map`); they die with the container.
 - Estimate, split: predecessor `2c5e0590` 5 h senior graphics-programmer + 3 h senior architect (step 1, the slot mechanism, the frame split, step 2 unshot); reviver 9 h senior graphics-programmer + 1 h senior architect (shooting step 2, sand, the water's look, the ending step).
 

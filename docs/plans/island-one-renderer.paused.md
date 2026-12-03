@@ -268,7 +268,7 @@ unless it says otherwise.
 | Air as GPU lookup tables                | Fable  | `session_01WLCYzyf6PejuFueosEusUb` | `claude/island-air-tables`      | merged    |
 | The sea on the planet, in `real`        | Fable  | `session_01WLCYzwPpKGuwKZKb3bVgQE` | `claude/island-sea`             | in flight |
 | Climate belts as a pure model           | Opus   | `session_01WLCYzyMuGtHLdewk2L953X` | `claude/island-climate`         | in flight |
-| The island board, kept for the run      | Sonnet | `session_01WLCYzwfFzxR58DaqNYATSk` | `claude/island-board`           | standing  |
+| The island board, kept for the run      | Sonnet | `session_01WLCYzwfFzxR58DaqNYATSk` | `claude/island-board`           | archived  |
 | Rivers as water, seated in the land     | Opus   | `session_01WLCYzw7Vo1TTER9UtswK4c` | `claude/island-river-water`     | merged    |
 | River water, second pass                | Opus   | `session_01WLCYzxqMVkujy5urqVGTgP` | `claude/island-river-water-2`   | merged    |
 | Clouds in `real`                        | Opus   | `session_01WLCYzwwRqtkDqsgcfCE49k` | `claude/island-real-clouds`     | merged    |
@@ -347,13 +347,13 @@ is the lead's: read it, never edit it.
 
 ## Built, in flight, left
 
-The run resumed at 2026-12-03T12:50Z on Opus, rivers as water and then clouds
-(`revive.md` § "Next step"), from the lead branch,
-`claude/island-one-renderer-k590dv`. **A session resuming it reads, in this
-order**: this section;
-`docs/remove-before-merging/island-one-renderer-k590dv/revive.md` (the
-operator's words, the decisions, the state); then the `report-*.md` beside it
-for the package it takes up, each ending in a "Left" list with file names.
+Paused 2026-12-03T16:50Z, by the operator: "useful but not usable", "keep it as
+the starter for the next run". The lead branch,
+`claude/island-one-renderer-k590dv`, is that starter. **The next run reads, in
+this order**: `docs/remove-before-merging/island-one-renderer-k590dv/verdict.md`
+(the operator's five points, frames and poses, which come before every list
+below); this section; `revive.md` beside it (their words, the decisions); then
+the `report-*.md` for the package it takes up.
 
 - **Built, and on the page as the fourth look, `real` (key 4)**: a raw-WebGPU
   tile renderer with no three.js under it, on the frame kit
@@ -361,9 +361,10 @@ for the package it takes up, each ending in a "Left" list with file names.
   back) and lit by the air as lookup tables (`@/nature/shared/air`). In it, each
   with a report: the land coloured by climate belt (`report-real-renderer.md`,
   `report-climate.md`); trees with leaves and needles and a far canopy
-  (`report-trees.md`); rivers as ribbons, in valleys carved into every look's
-  land (`report-rivers.md`); a sea with waves from the cube's FFT field, sky
-  mirror, sun glitter, the bed through the shallows and surf (`report-sea.md`).
+  (`report-trees.md`); rivers as water settled into carved valleys
+  (`report-rivers.md`, `report-river-water{,-2}.md`); a sea with FFT waves, sky
+  mirror, glitter, shallows and surf (`report-sea.md`); a cloud shell
+  (`report-real-clouds.md`).
 - **Built under it**: the cube's outdoors as `@/nature/shared/*`, the cube
   pixel-identical; the climate model; the drainage network, built in a worker;
   the browser pick for WebGPU shoots.
@@ -375,12 +376,12 @@ for the package it takes up, each ending in a "Left" list with file names.
   from the lead branch); the board,
   https://claude.ai/artifact/QFpMrJiGMFhjx8PQUHy834, every card a before/after
   pair; frames under `docs/remove-before-merging/frames/`.
-- **Left, first**: clouds (the slot `ui/real/slots/clouds.ts` is empty; the
-  cube's shaders are in `@/nature/shared/sky`, marched over a flat world);
-  shadows; frame time on an M2 Pro, never measured, and the temporal rung.
-- **Left, per package**: tree impostors and a far forest that matches the near
-  one; river water, shores, lakes and mouths; displaced waves; a ground recipe
-  for every belt, and trees thinned by belt. The reports name the files.
+- **Left, first**: `verdict.md`'s points (clouds that read as weather, rivers
+  that stay whole, fractal banks with no trench or sawtooth, water that moves as
+  waves, a night); shadows; frame time (10–23 fps on the operator's machine,
+  `verdict.md`'s frames) and the temporal rung.
+- **Left, per package**: tree impostors and a far forest like the near one;
+  lakes; displaced waves; a ground recipe and tree density per belt.
 - **Left, last**: the board's open items (straight coasts, meadow clearings,
   snow and alpine stripes, swell heading from wind), `/dry` and `/tend-prose`
   over the run's diff (no package ran them), then three.js removed.

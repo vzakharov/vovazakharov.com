@@ -2,7 +2,7 @@ Covers: bc9298d9-7e36-5e13-8f47-7c80c6333f06 through 2026-12-02T20:38:28.593Z
 
 # Revive: the air tables (`claude/island-air-tables`)
 
-This session is a **team member** of the island run, not a routed operator session. Its task came as a brief from the lead session `session_01WLCYzx9AHgVwSKJhKGdUch`, kept verbatim in `revive-brief.md` beside this file — read it whole before acting. The run's plan is `docs/plans/island-one-renderer.in-progress.md`, whose § "For every team member" binds this session.
+This session is a **team member** of the island run, not a routed operator session. Its task came as a brief from the lead session `session_01WLCYzx9AHgVwSKJhKGdUch`, kept verbatim in `revive-brief.md` beside this file — read it whole before acting. The run's plan is `docs/plans/island-one-renderer.paused.md`, whose § "For every team member" binds this session.
 
 ## 1. Standing constraints
 
@@ -68,7 +68,7 @@ Checked at revive time:
 
 - Branch `claude/island-air-tables`, head `fd079f10` ("Merge branch 'main' into claude/island-air-tables", by the operator), equal to the remote before this file's commit. No PR, by the brief.
 - The branch's own commits: `1c54f946` (tables, harness, 55 JPEGs and a README under `docs/remove-before-merging/frames/air-tables/`), `ddffacca` (gate fixes).
-- Plan file: `docs/plans/island-one-renderer.in-progress.md`, held by the lead.
+- Plan file: `docs/plans/island-one-renderer.paused.md`, held by the lead.
 - Gates were green at `ddffacca`; not re-run since the merge of `main`.
 - `/dry` and `/tend-prose`: not run. Final report to the lead: not sent. The interim report was sent.
 - Estimate: predecessor 38 h senior graphics-programmer + 6 h senior technical-artist; this session 2 h senior graphics-programmer for the passes, the gates and the report.

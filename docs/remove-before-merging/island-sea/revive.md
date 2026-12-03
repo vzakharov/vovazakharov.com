@@ -9,7 +9,7 @@ From the lead's brief (the predecessor's only message), verbatim:
 - "**the cube does not change by a pixel**. `pnpm outside:cube --eyes wake-sea,wake-cube,ladder-foot,doorway-out` before your first edit there and after your last, differing pixels counted; the outdoors move before you held 0.000 % across six eyes, and that is your bar."
 - "**Not yours**: `stage.ts`, `layer.ts`, `tile-tenants.ts`, `real-painter.ts`, the land shaders, the other slots. What you need changed there you ask the renderer session for by `send_message`, and name in your report to the lead; the one exception is an import line a move forces."
 - "A frame takes minutes on the software rasterizer; never two shoots at once."
-- `docs/plans/island-one-renderer.in-progress.md` § "For every team member" and § "The operator's standing rules" bind this session: English, this branch alone, gates, no PR, look at what you draw, a board frame is a before/after pair, report by `send_message` to the lead; the target is an M2 Pro at 60 fps.
+- `docs/plans/island-one-renderer.paused.md` § "For every team member" and § "The operator's standing rules" bind this session: English, this branch alone, gates, no PR, look at what you draw, a board frame is a before/after pair, report by `send_message` to the lead; the target is an M2 Pro at 60 fps.
 
 ## The conversation
 
@@ -33,7 +33,7 @@ None; no work was done.
 
 - Branch `claude/island-sea`, head 1afd0a5f at the revive, identical to `origin/claude/island-real-renderer`; not on the remote before the revive's own push. No PR, by the plan's rule.
 - The lead branch's head was e9300fe0 (00:22Z) and the renderer's 1afd0a5f at 08:05Z: neither had moved since the brief, so the whole team likely stopped on the same limit.
-- Plan: `docs/plans/island-one-renderer.in-progress.md`, held by the lead; the copy on this checkout predates the lead-branch merge.
+- Plan: `docs/plans/island-one-renderer.paused.md`, held by the lead; the copy on this checkout predates the lead-branch merge.
 - Estimate: the predecessor did no work, so the whole task is the reviving session's.
 
 ## Pointers

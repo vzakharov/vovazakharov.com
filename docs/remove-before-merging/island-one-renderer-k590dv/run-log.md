@@ -1,6 +1,6 @@
 # The run log: pauses, revivals and where each session stood
 
-Moved out of `docs/plans/island-one-renderer.in-progress.md` § "Steering, verbatim" to keep that file under the 400-line cap. The lead appends each check-in here; the plan keeps the operator's words and what the lead takes from them.
+Moved out of `docs/plans/island-one-renderer.paused.md` § "Steering, verbatim" to keep that file under the 400-line cap. The lead appends each check-in here; the plan keeps the operator's words and what the lead takes from them.
 
 The sync runs in `session_01WLCYzyZjRkVPXxZLdt5R6E` (Opus, off `main`, lock
 `muthur-sync-lock-f7dff8e2b049`) and reports to the lead when its PR opens and

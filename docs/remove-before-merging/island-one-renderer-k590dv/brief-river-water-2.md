@@ -3,7 +3,7 @@
 For the session on `claude/island-river-water-2`, branched from the lead's
 `claude/island-one-renderer-k590dv`, which has the first pass merged. Read
 first, in this order: the plan's § "For every team member"
-(`docs/plans/island-one-renderer.in-progress.md`, read-only for you),
+(`docs/plans/island-one-renderer.paused.md`, read-only for you),
 `brief-river-water.md` and `report-river-water.md` beside this file (its
 "Left" list is yours too).
 

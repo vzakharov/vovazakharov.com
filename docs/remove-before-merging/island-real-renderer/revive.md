@@ -1,6 +1,6 @@
 Covers: b806ffad-d6cb-5d20-bc6e-7782524b95d0 through 2026-12-03T08:29:06.126Z
 
-The real-renderer member of the `/carte-blanche` run led by `session_01WLCYzx9AHgVwSKJhKGdUch`. The brief and every message the lead sent before the first pause are verbatim in `docs/remove-before-merging/island-one-renderer-k590dv/brief-real-renderer.md`; the team's rules are `docs/plans/island-one-renderer.in-progress.md` § "For every team member". Read both first; this file carries only what they do not.
+The real-renderer member of the `/carte-blanche` run led by `session_01WLCYzx9AHgVwSKJhKGdUch`. The brief and every message the lead sent before the first pause are verbatim in `docs/remove-before-merging/island-one-renderer-k590dv/brief-real-renderer.md`; the team's rules are `docs/plans/island-one-renderer.paused.md` § "For every team member". Read both first; this file carries only what they do not.
 
 ## Standing constraints
 

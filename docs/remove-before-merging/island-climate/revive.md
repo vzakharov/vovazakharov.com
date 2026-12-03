@@ -3,7 +3,7 @@ Covers: 7a3e33d0-8eff-4207-a03c-86ad15e88640 through 2026-12-03T00:26:42.378Z
 
 ## Standing constraints
 
-This branch is one team member's package in a `/carte-blanche` run. `docs/plans/island-one-renderer.in-progress.md` § "For every team member" binds it: the plan file is the lead's (read, never edit); the branch is ours alone — commit and push every passing step, never open a PR, never merge into `main`, never push elsewhere; stay inside the brief's files; the full gate list before reporting, then `/dry` and `/tend-prose`; report once per pass to the lead (`session_01WLCYzx9AHgVwSKJhKGdUch`) via `send_message` with branch, head, built, left, outside needs and frame paths. Frames go as JPEG pairs under `docs/remove-before-merging/frames/climate/`: `<map>-before.jpg` stays the first (all-desert) run's, `<map>-after.jpg` is re-shot from `pnpm climate:island`'s PNGs with `convert <map>.png -quality 88 <map>-after.jpg`. No real-Earth reference data is fetched.
+This branch is one team member's package in a `/carte-blanche` run. `docs/plans/island-one-renderer.paused.md` § "For every team member" binds it: the plan file is the lead's (read, never edit); the branch is ours alone — commit and push every passing step, never open a PR, never merge into `main`, never push elsewhere; stay inside the brief's files; the full gate list before reporting, then `/dry` and `/tend-prose`; report once per pass to the lead (`session_01WLCYzx9AHgVwSKJhKGdUch`) via `send_message` with branch, head, built, left, outside needs and frame paths. Frames go as JPEG pairs under `docs/remove-before-merging/frames/climate/`: `<map>-before.jpg` stays the first (all-desert) run's, `<map>-after.jpg` is re-shot from `pnpm climate:island`'s PNGs with `convert <map>.png -quality 88 <map>-after.jpg`. No real-Earth reference data is fetched.
 
 ## The conversation
 
@@ -49,7 +49,7 @@ A climate that makes world #0 read as Earth from orbit by biome belt, and gives 
 
 - `src/island/entities/terrain/climate/` — `circulation/` (wind, belt), `solve/model/` (`climate-table`, `basins`, `descent`, `relief`), grid, biomes, `climate-at`.
 - `src/island/scripts/climate-maps.ts`, `src/island/scripts/lib/climate-paint.ts` — `pnpm climate:island [world] [--out dir]`.
-- `docs/plans/island-one-renderer.in-progress.md` — the lead's plan, item 7 and § "For every team member".
+- `docs/plans/island-one-renderer.paused.md` — the lead's plan, item 7 and § "For every team member".
 - Dumps: `revive/2026-12-02T20-02-85f0bff5.md`, `revive/2026-12-02T22-55-7a3e33d0.md` here.
 
 ## Next step
