@@ -1,3 +1,4 @@
+import { COVER } from '@/gpu/shared/frame';
 import { assemble, type Wgsl } from '@/gpu/shared/shader';
 
 import type { FrameView, Layer, Stage } from '@/island/shared/frame';
@@ -5,47 +6,54 @@ import type { FrameView, Layer, Stage } from '@/island/shared/frame';
 type CoverLayerParams = {
   readonly label: string;
   readonly shader: Wgsl;
-  /** The entry points' shared stem: `<stem>Vertex` and `<stem>Fragment`. */
+  /** The fragment stage's entry point, drawn over `COVER`'s `coverVertex`. */
   readonly entry: string;
   /** Whether the layer writes the depth of what it draws. */
   readonly depth: boolean;
-  /** The floats of the layer's uniform block at group 1, binding 0, this frame. */
-  readonly block: (view: FrameView) => Float32Array<ArrayBuffer>;
+  /**
+   * The floats of the layer's uniform block at group 1, binding 0, this
+   * frame; none for a shader that declares no group 1.
+   */
+  readonly block?: (view: FrameView) => Float32Array<ArrayBuffer>;
 };
 
 /**
- * A layer drawing one screen-covering triangle with `shader`, fed one uniform
- * block of its own each frame: what a surface found per pixel — a flat sky, a
- * sphere met by the pixel's ray — is drawn with, in the scene's pass alone.
+ * A layer drawing one screen-covering triangle with `shader`, under the air
+ * and fed a uniform block of its own each frame: what a surface found per
+ * pixel — the sky, a sphere met by the pixel's ray — is drawn with, in the
+ * scene's pass alone.
  */
 export function coverLayer(
-  { device, scene, frameLayout, counts }: Stage,
+  { device, scene, frameLayout, airLayout, counts }: Stage,
   { label, shader, entry, depth, block }: CoverLayerParams,
 ): Layer {
   const compiled = device.createShaderModule({
     label,
-    code: assemble([shader]),
+    code: assemble([COVER, shader]),
   });
   const ownLayout = device.createBindGroupLayout({
     label,
-    entries: [
-      {
-        binding: 0,
-        visibility: GPUShaderStage.FRAGMENT,
-        buffer: { type: 'uniform' },
-      },
-    ],
+    entries:
+      block === undefined
+        ? []
+        : [
+            {
+              binding: 0,
+              visibility: GPUShaderStage.FRAGMENT,
+              buffer: { type: 'uniform' },
+            },
+          ],
   });
   const { format, depthFormat, samples } = scene;
   const pipeline = device.createRenderPipeline({
     label,
     layout: device.createPipelineLayout({
-      bindGroupLayouts: [frameLayout, ownLayout],
+      bindGroupLayouts: [frameLayout, ownLayout, airLayout],
     }),
-    vertex: { module: compiled, entryPoint: `${entry}Vertex` },
+    vertex: { module: compiled, entryPoint: 'coverVertex' },
     fragment: {
       module: compiled,
-      entryPoint: `${entry}Fragment`,
+      entryPoint: entry,
       targets: format === null ? [] : [{ format }],
     },
     depthStencil: {
@@ -56,9 +64,13 @@ export function coverLayer(
     multisample: { count: samples },
   });
   let buffer: GPUBuffer | null = null;
-  let group: GPUBindGroup | null = null;
+  let group: GPUBindGroup | null =
+    block === undefined
+      ? device.createBindGroup({ label, layout: ownLayout, entries: [] })
+      : null;
   return {
     prepare: (view) => {
+      if (block === undefined) return;
       const data = block(view);
       if (buffer === null) {
         buffer = device.createBuffer({

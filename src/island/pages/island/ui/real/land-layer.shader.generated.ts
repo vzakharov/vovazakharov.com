@@ -3,12 +3,13 @@
 
 import { wgsl } from '@/gpu/shared/shader';
 
-import { FRAME_BLOCK, LAMPS } from '@/island/shared/frame';
+import { AIR_LIT, FRAME_BLOCK } from '@/island/shared/frame';
 
 import { LAND_BANDS } from './land-bands.shader.generated';
 import { LAND_CONSTANTS } from './land-constants';
 import { LAND_GROUND } from './land-ground.shader.generated';
 import { LAND_NOISE } from './land-noise.shader.generated';
+import { UNDERWATER } from './slots/underwater.shader.generated';
 
 export const LAND_LAYER = wgsl(
   'island/pages/island/ui/real/land-layer',
@@ -70,8 +71,16 @@ fn groundColour(level: f32) -> vec3f {
   return colour;
 }
 
+/// The share of a pixel \`level\` metres above the sea leaves above the
+/// waterline. Ground under the sea lies level with it, where the sea's layer
+/// is what draws, so the land covers none of it.
+fn ashore(level: f32) -> f32 {
+  return clamp(0.5 + level / max(fwidth(level), 1e-6), 0.0, 1.0);
+}
+
 @fragment
 fn landFragment(in: LandVarying) -> @location(0) vec4f {
+  let shore = ashore(in.level);
   let footprint = max(length(dpdx(in.about)), length(dpdy(in.about)));
   tellLand(in.about, footprint, LAND_OCTAVES_PLAIN);
   let normal = normalize(in.normal);
@@ -104,13 +113,20 @@ fn landFragment(in: LandVarying) -> @location(0) vec4f {
         bands.rippled * smoothstep(0.3, 4.0, footprint) * 0.75,
       ),
     );
-  return vec4f(matteUnderLamps(bands.colour, lit, LAND_IRRADIANCE), 1.0);
+  let seen =
+    underwater(
+      matteInAir(bands.colour, lit, zenith, in.level),
+      max(-in.level, 0.0),
+      in.about,
+    );
+  return vec4f(throughAir(seen, in.about), shore);
 }
 `,
   FRAME_BLOCK,
-  LAMPS,
+  AIR_LIT,
   LAND_BANDS,
   LAND_CONSTANTS,
   LAND_GROUND,
   LAND_NOISE,
+  UNDERWATER,
 );
