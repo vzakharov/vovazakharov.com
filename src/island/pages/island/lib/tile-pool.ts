@@ -4,7 +4,7 @@ import type { Vec3 } from '@/island/shared/globe';
 
 import { nearestFirst } from '../model/tile-cover';
 import type { BeltTable } from './climate-belts';
-import type { ClimateReply, ClimateRequest } from './climate-worker';
+import type { ClimateReply } from './climate-worker';
 import {
   type FilledTile,
   orderId,
@@ -12,6 +12,7 @@ import {
   type WorkerReply,
   type WorkerRequest,
   type WorldField,
+  type WorldTerrain,
 } from './tile-protocol';
 
 const MAX_WORKERS = 3;
@@ -192,7 +193,7 @@ export function startTilePool(
     worker.addEventListener('error', (event) => {
       solved.reject(new Error(`climate worker: ${event.message}`));
     });
-    worker.postMessage({ field: copy, seed } satisfies ClimateRequest, []);
+    worker.postMessage({ field: copy, seed } satisfies WorldTerrain, []);
     try {
       return await solved.promise;
     } finally {

@@ -5,14 +5,11 @@
 import { buildClimate, heightAtSphere } from '@/island/entities/terrain';
 
 import { bakeBelts, type BeltTable } from './climate-belts';
-import type { WorldField } from './tile-protocol';
+import type { WorldTerrain } from './tile-protocol';
 import { coastOf } from './world-ground';
 
 /** The ground the climate reads is drawn without bends shorter than this, metres. */
 const CLIMATE_CUT_METRES = 50_000;
-
-/** What the climate reads of a world: its rivers follow the climate's rain, not the other way. */
-export type ClimateRequest = Pick<WorldField, 'field' | 'seed'>;
 
 export type ClimateReply =
   | { readonly kind: 'belts'; readonly belts: BeltTable }
@@ -22,7 +19,7 @@ const reply = (message: ClimateReply, transfer: Transferable[] = []) => {
   postMessage(message, { transfer });
 };
 
-addEventListener('message', ({ data }: MessageEvent<ClimateRequest>) => {
+addEventListener('message', ({ data }: MessageEvent<WorldTerrain>) => {
   try {
     const coast = coastOf(data.field, data.seed);
     const belts = bakeBelts(

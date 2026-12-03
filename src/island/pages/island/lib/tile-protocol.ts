@@ -12,11 +12,11 @@ import {
 
 import type { Seeded } from '../model/forest-cover';
 
-/** A world as a worker builds it: its field, its terrain seed and its rivers, which the main thread's `landHeight` takes too. */
-export type WorldField = Seeded & {
-  readonly field: SphereField;
-  readonly rivers: RiverNetwork;
-};
+/** A world's terrain before its rivers: its field and its terrain seed, which is all the climate reads. */
+export type WorldTerrain = Seeded & { readonly field: SphereField };
+
+/** A world as a worker builds it: its terrain and its rivers, which the main thread's `landHeight` takes too. */
+export type WorldField = WorldTerrain & { readonly rivers: RiverNetwork };
 
 /**
  * A tile to fill, and the levels of the drawn tiles around it that its border
