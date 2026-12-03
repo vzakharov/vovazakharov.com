@@ -109,6 +109,9 @@ describe('forestCover', () => {
   });
 });
 
+/** No river anywhere. */
+const dry = () => false;
+
 describe('tileCover', () => {
   const key: CubeCell = { face: 'pz', level: 9, x: 200, y: 300 };
   /** Ground rolling from the sea up past the treeline across the tile. */
@@ -118,7 +121,6 @@ describe('tileCover', () => {
   );
   /** A coast 3 km off everywhere: no sand this high. */
   const { sand, rocky } = tileShore(() => 3000, tile);
-  const dry = () => false;
   const cover = tileCover(SEED, tile, sand, dry);
   const low = { ...tile, heights: tile.heights.map(() => 5) };
   const beach = tileCover(SEED, tile, tileShore(() => 100, low).sand, dry);

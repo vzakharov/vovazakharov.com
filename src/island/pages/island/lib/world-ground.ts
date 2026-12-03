@@ -1,7 +1,6 @@
 import { pathHash } from '@/dice/shared/roll';
 
 import type { Vec3 } from '@/island/shared/globe';
-
 import {
   type CoastDistance,
   detailedCoast,
