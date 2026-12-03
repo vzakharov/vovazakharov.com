@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 36,
+    "inputTokens": 64,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 82335,
-    "cacheReadTokens": 2263942,
-    "outputTokens": 10361,
-    "thinkingTokens": 1581,
-    "responses": 18,
-    "costUsd": 1.3188324000000005
+    "cacheWrite1hTokens": 108842,
+    "cacheReadTokens": 4463996,
+    "outputTokens": 17381,
+    "thinkingTokens": 3468,
+    "responses": 32,
+    "costUsd": 2.1114112000000005
   },
   "estimate": {
     "at": "2026-12-03T08:01:13.210Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01WLCYzyMuGtHLdewk2L953X",
   "operator": null,
   "firstResponseAt": "2026-12-03T07:59:50.783Z",
-  "lastResponseAt": "2026-12-03T08:02:25.974Z",
+  "lastResponseAt": "2026-12-03T08:09:07.139Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 36,
+    "inputTokens": 64,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 82335,
-    "cacheReadTokens": 2263942,
-    "outputTokens": 10361,
-    "thinkingTokens": 1581,
-    "responses": 18,
-    "costUsd": 1.3188324000000005
+    "cacheWrite1hTokens": 108842,
+    "cacheReadTokens": 4463996,
+    "outputTokens": 17381,
+    "thinkingTokens": 3468,
+    "responses": 32,
+    "costUsd": 2.1114112000000005
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 36,
+      "inputTokens": 64,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 82335,
-      "cacheReadTokens": 2263942,
-      "outputTokens": 10361,
-      "thinkingTokens": 1581,
-      "responses": 18,
-      "costUsd": 1.3188324000000005
+      "cacheWrite1hTokens": 108842,
+      "cacheReadTokens": 4463996,
+      "outputTokens": 17381,
+      "thinkingTokens": 3468,
+      "responses": 32,
+      "costUsd": 2.1114112000000005
     }
   },
   "warnings": [],
@@ -98,11 +98,11 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 2283,
-    ".json": 2,
-    ".ts": 4130,
-    ".wgsl": 905,
+    ".md": 2545,
+    ".json": 3,
+    ".ts": 5444,
+    ".wgsl": 961,
     ".tsx": 6,
-    ".yaml": -244
+    ".yaml": -178
   }
 }
