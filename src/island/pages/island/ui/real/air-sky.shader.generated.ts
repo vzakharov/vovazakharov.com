@@ -5,7 +5,7 @@ import { wgsl } from '@/gpu/shared/shader';
 
 import { AIR_LIGHT } from '@/nature/shared/air';
 
-import { FRAME_BLOCK, RAY } from '@/island/shared/frame';
+import { RAY } from '@/island/shared/frame';
 
 export const AIR_SKY = wgsl(
   'island/pages/island/ui/real/air-sky',
@@ -21,15 +21,13 @@ const DISC_LIGHT = 600.0;
 @fragment
 fn airSkyFragment(@builtin(position) at: vec4f) -> @location(0) vec4f {
   let way = normalize(rayThrough(at.xy));
-  // A pixel's width, radians.
-  let edge = 2.0 * length(frame.upward.xyz) * frame.viewport.w;
+  let edge = pixelSpan();
   let away = acos(clamp(dot(way, air.sun), -1.0, 1.0));
   let disc = 1.0 - smoothstep(SUN_RADIUS - edge, SUN_RADIUS + edge, away);
   let sun = DISC_LIGHT * disc * airKept(air.height, dot(way, air.up));
   return vec4f(airSky(way) + sun, 1.0);
 }
 `,
-  FRAME_BLOCK,
   RAY,
   AIR_LIGHT,
 );

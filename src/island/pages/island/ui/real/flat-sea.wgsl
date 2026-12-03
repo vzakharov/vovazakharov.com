@@ -3,7 +3,7 @@
 
 import package::island::shared::frame::air_lit::{matteInAir, throughAir};
 import package::island::shared::frame::frame_block::{FRAME_NEAR, frame, PLANET_RADIUS};
-import package::island::shared::frame::ray::{rayThrough};
+import package::island::shared::frame::ray::{pixelSpan, rayThrough};
 
 /// The widest a land tile's cell draws, pixels. The land is flat triangles
 /// under a round planet, each sagging below the sphere by its width squared
@@ -44,8 +44,7 @@ fn flatSeaFragment(@builtin(position) at: vec4f) -> FlatSeaLit {
   var out: FlatSeaLit;
   let lit = matteInAir(flatSea.colour.rgb, normal, normal, 0.0);
   out.colour = vec4f(throughAir(lit, way * reach), 1.0);
-  let cell =
-    WIDEST_CELL * reach * 2.0 * length(frame.upward.xyz) * frame.viewport.w;
+  let cell = WIDEST_CELL * reach * pixelSpan();
   let sag = cell * cell / (8.0 * PLANET_RADIUS);
   out.depth = FRAME_NEAR * ahead / (reach + sag);
   return out;

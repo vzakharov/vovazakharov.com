@@ -10,8 +10,9 @@ const ASPECT = 1.6;
 
 /** Clip coordinates of `point`, metres about the eye, under `matrix`. */
 function clip(matrix: Float32Array, [x, y, z]: Vec3) {
+  const cell = (index: number) => matrix[index] ?? Number.NaN;
   const row = (r: number) =>
-    matrix[r] * x + matrix[4 + r] * y + matrix[8 + r] * z + matrix[12 + r];
+    cell(r) * x + cell(4 + r) * y + cell(8 + r) * z + cell(12 + r);
   return { x: row(0), y: row(1), z: row(2), w: row(3) };
 }
 
