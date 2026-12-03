@@ -51,7 +51,7 @@ export function undergrowthIn(cell: CubeCell, ground: TreeGround): Tree[] {
     if (chance >= Math.max(TUFTS, BUSHES_UNDER)) continue;
     const p = spotIn(cell, slot, SPOTS, u, v);
     const height = ground.groundAt(p);
-    if (height <= 0 || height > TREELINE) continue;
+    if (height <= 0 || height > TREELINE || ground.wetAt(p)) continue;
     const sand = ground.sandAt(p, height);
     const tufts = height < WASHED ? 0 : TUFTS * between(0.2, 0.7, sand);
     const kind = chance < tufts ? 'tuft' : 'bush';

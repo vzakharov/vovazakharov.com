@@ -17,6 +17,7 @@ export {
   cellCount,
   cellEdge,
   cellGrounds,
+  channelDepth,
   course,
   deltaArms,
   lakes,
@@ -26,7 +27,9 @@ export {
   type RiverNetwork,
   riverWidth,
   SECONDS_A_YEAR,
+  shoreOf,
   STATION,
+  waterAt,
   worldBends,
 } from './drainage';
 export {

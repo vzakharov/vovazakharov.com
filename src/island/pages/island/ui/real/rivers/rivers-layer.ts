@@ -3,14 +3,13 @@ import { assemble } from '@/gpu/shared/shader';
 import { type Layer, pipelinesBy, type Stage } from '@/island/shared/frame';
 import type { RiverNetwork } from '@/island/entities/terrain';
 
-import { linearOf, SEA_COLOUR } from '../../../lib/land-colour';
 import { RIBBON_FLOATS, riverRibbons } from './river-ribbons';
 import { RIVERS } from './rivers.shader.generated';
 
 const FLOAT = Float32Array.BYTES_PER_ELEMENT;
 
 /** Floats of the layer's block, as `Rivers` reads them. */
-const BLOCK_FLOATS = 12;
+const BLOCK_FLOATS = 8;
 
 /**
  * The world's rivers seen from the air: every river of `rivers()` in one
@@ -64,6 +63,8 @@ export function riversLayerOn(
               { shaderLocation: 1, offset: 3 * FLOAT, format: 'float32x3' },
               { shaderLocation: 2, offset: 6 * FLOAT, format: 'float32x4' },
               { shaderLocation: 3, offset: 10 * FLOAT, format: 'float32' },
+              { shaderLocation: 4, offset: 11 * FLOAT, format: 'float32' },
+              { shaderLocation: 5, offset: 12 * FLOAT, format: 'float32' },
             ],
           },
         ],
@@ -130,7 +131,6 @@ export function riversLayerOn(
     drawn?.indices.destroy();
     drawn = null;
   };
-  const colour = linearOf(SEA_COLOUR);
   const data = new Float32Array(BLOCK_FLOATS);
 
   return {
@@ -142,10 +142,10 @@ export function riversLayerOn(
       }
       if (drawn === null || drawn.count === 0) return;
       const high = eye.map((x) => Math.fround(x));
-      data.set([...colour, 0, ...high, 0], 0);
+      data.set(high, 0);
       data.set(
         eye.map((x, axis) => x - (high[axis] ?? 0)),
-        8,
+        4,
       );
       device.queue.writeBuffer(block, 0, data);
       counts.uploads += 1;

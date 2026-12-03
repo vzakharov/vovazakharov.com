@@ -90,7 +90,7 @@ export function floorIn(
     if (chance >= LOGS) continue;
     const p = spotIn(cell, slot, SPOTS, u, v);
     const height = ground.groundAt(p);
-    if (height <= 0) continue;
+    if (height <= 0 || ground.wetAt(p)) continue;
     const log = plantOf({ p, height }, 'log', rolled.shape.at({ slot }));
     const { lean, cover } = lying(log);
     if (chance >= LOGS * smoothstep(...FLOOR_COVER, cover)) continue;

@@ -8,6 +8,7 @@ import {
   sampleSphereField,
   sandAtSphere,
   type SphereField,
+  waterAt,
 } from '@/island/entities/terrain';
 import type { GroundAt } from '@/island/features/eye';
 
@@ -39,5 +40,6 @@ export const treeGround = (
   seed,
   groundAt: groundOf(coast, seed, rivers),
   sandAt: (p, height) => sandAtSphere(coast, p, height),
+  wetAt: (p) => waterAt(rivers, p).river > 0,
   wordAt: pathHash(world),
 });
