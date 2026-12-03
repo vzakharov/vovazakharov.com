@@ -57,7 +57,7 @@ In the plan's § "Decisions". Taken since and not there:
 
 ## State
 
-Checked at 2026-12-03T10:20Z; the bullets under "Earlier" are how it got here.
+Checked at 2026-12-03T10:10Z; the bullets under "Earlier" are how it got here.
 
 - **In `real` on the lead branch**: the land by climate belt, trees with leaves and needles, rivers as ribbons, the valley carve. Each has its report beside this file with its own "Left" list: `report-real-renderer.md`, `report-trees.md`, `report-rivers.md`, `report-climate.md`, `report-air-tables.md`.
 - **Closed, merged, archived**: the renderer (264d62d4 and its reshoot), trees (b1e27e18), rivers (e7e3eb1b), climate, frame kit, air tables, outdoors.
