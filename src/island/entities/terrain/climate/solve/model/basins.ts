@@ -78,7 +78,11 @@ export function basinEastness(
       if (land[i * columns + j] !== 1) continue;
       let sum = 0;
       let count = 0;
-      for (let k = Math.max(0, i - reach); k <= Math.min(rows - 1, i + reach); k += 1) {
+      for (
+        let k = Math.max(0, i - reach);
+        k <= Math.min(rows - 1, i + reach);
+        k += 1
+      ) {
         if (land[k * columns + j] !== 1) continue;
         sum += out[k * columns + j] ?? 0;
         count += 1;
@@ -104,9 +108,15 @@ function crests(
     land[row * columns + j] === 1 ? (relief[row * columns + j] ?? 0) : 0;
   for (let k = 0; k < 2 * columns; k += 1) {
     const j = k % columns;
-    west[j] = Math.max(at(j) && (west[(j + columns - 1) % columns] ?? 0), at(j));
+    west[j] = Math.max(
+      at(j) && (west[(j + columns - 1) % columns] ?? 0),
+      at(j),
+    );
     const back = columns - 1 - j;
-    east[back] = Math.max(at(back) && (east[(back + 1) % columns] ?? 0), at(back));
+    east[back] = Math.max(
+      at(back) && (east[(back + 1) % columns] ?? 0),
+      at(back),
+    );
   }
   return { west, east };
 }
@@ -193,7 +203,9 @@ function firstSea(
   j: number,
   toward: number,
 ): number | undefined {
-  const reach = Math.round((3 * SEAWARD_REACH_KM * rows) / (KM_PER_DEGREE * 180));
+  const reach = Math.round(
+    (3 * SEAWARD_REACH_KM * rows) / (KM_PER_DEGREE * 180),
+  );
   for (let step = 0; step <= reach; step += 1) {
     const k = i + toward * step;
     if (k < 0 || k >= rows) return undefined;

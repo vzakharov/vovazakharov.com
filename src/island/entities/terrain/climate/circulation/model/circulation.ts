@@ -184,10 +184,7 @@ export const subsidence = (
   return (
     bump(Math.abs(lat), 25, 6) *
     (1 -
-      Math.min(
-        WEST_SIDE_RELIEF[1],
-        WEST_SIDE_RELIEF[0] * clamp01(-eastness),
-      )) *
+      Math.min(WEST_SIDE_RELIEF[1], WEST_SIDE_RELIEF[0] * clamp01(-eastness))) *
     (1 - clamp01(summer) * (0.3 + 0.7 * inflow))
   );
 };

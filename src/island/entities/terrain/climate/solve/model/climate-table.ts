@@ -121,11 +121,7 @@ const opening = (season: number, summer: number, eastness: number) =>
     ? Math.min(1, EQUINOX_OPENING[0] + EQUINOX_OPENING[1] * clamp01(-eastness))
     : summer;
 
-function upwindOf(
-  geo: Geography,
-  itcz: Float32Array,
-  season: number,
-): Upwind {
+function upwindOf(geo: Geography, itcz: Float32Array, season: number): Upwind {
   const { rows, columns, eastness, seaward } = geo;
   const cells = new Int32Array(rows * columns * 4);
   const weights = new Float32Array(rows * columns * 4);
