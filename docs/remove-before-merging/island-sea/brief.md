@@ -61,11 +61,10 @@ Report to the lead after step 1 (branch, head, the pair's paths, what you asked 
 
 ### State of the branch
 
-- Everything written is pushed. **None of it has been seen in a frame**: the first `real` shoot was stopped during its build. Treat every shader below as unverified; expect compile errors at pipeline creation to be the first thing a frame shows.
-- **The cube pixel check is owed.** `src/nature/shared/seaface` was edited (below). The baseline shot before any edit — eyes `wake-sea,wake-cube,ladder-foot,doorway-out` at commit eea4740b — lived in `tmp/cube-before/`, which is gitignored and dies with the container. A later session re-shoots the baseline from eea4740b (or from the lead branch, whose `nature` is untouched) and compares.
-- Gates run: `typecheck` green before the lead's c57aebae; `lint:files` green on the sea's files. Nothing else was run.
-- `ui/real/flat-sea.wgsl` and its generated file are deleted here; `slots/sea.ts` points at `ui/real/sea/sea-layer.ts`. The renderer was told.
-- The brief's 2 m pose faces forest, not water: at `19.968265,4.750977,2,0,0` `fine` shows tree trunks. From 100 m at the same place the inlet lies a few hundred metres to the west (the left of the frame). A shore pose has to be found by moving the longitude west; candidates `4.7490`, `4.7475`, `4.7460` were queued and never shot.
+- Everything written is pushed and seen in frames at 2 m, 100 m, 10 km and 1500 km; the pairs are under `docs/remove-before-merging/frames/sea/`. "The second run" below says what the frames showed and what changed for them.
+- The lead branch is merged at 0ed1486c. The ten gates and `lint:files` on the changed files are green.
+- `ui/real/flat-sea.wgsl` and its generated file are deleted here; `slots/sea.ts` points at `ui/real/sea/sea-layer.ts`.
+- The brief's 2 m pose faces forest, not water: at `19.968265,4.750977,2,0,0` `fine` shows tree trunks. From 100 m at the same place the inlet lies a few hundred metres to the west.
 - `fine` does settle under `--backend webgpu` on the software rasterizer here (two frames, 12–15 ms each once loaded); the build before a shoot takes about five minutes.
 
 ### What in `nature`'s sea assumes a flat plane and an origin
@@ -79,9 +78,9 @@ Report to the lead after step 1 (branch, head, the pair's paths, what you asked 
 ### What is built, in `ui/real/sea/`
 
 - `planet-waves.wgsl` — the wave maps laid **triplanar in the planet's axes**: a function of place alone, so no seam and no pole. Each cascade's phase comes from `eye mod tileSide` per axis, computed in float64 on the CPU (`sea-layer.ts`), plus the place about the eye. A plan gradient is carried into a local frame (east-ish, normal, north-ish) and its covariance with it. Where two layings meet, the sea is the mean of two seas; whether that shows is a frame's to say.
-- `planet-sea.wgsl` — `seaLight(place, normal, across, down, column)`: mirrored sky, sun and moon glitter, body, whitecaps, the bed through `column` metres of water, the wind's waves stilled as it shoals, a surf band on the last 0.7 m. Also the sphere found per pixel (`seaSphereFragment`), its horizon antialiased by `sample_mask`, its depth behind itself by the land tiles' sag.
+- `planet-sea.wgsl` — `seaLight(place, normal, across, down, column)`: mirrored sky, sun and moon glitter, body, whitecaps, the bed through `column` metres of water, the wind's waves stilled as it shoals, a surf band on the last 0.7 m. Also the sphere found per pixel (`seaSphereFragment`), a backdrop at the far plane.
 - `tile-sea.wgsl` and `tile-sea.ts` — a tenant lodged with `tiles.lodge`: every tile already carries a `sea` mesh at level 0 and `floor`, the ground's height under each of its vertices (`lib/tile-worker.ts`), so the sheet is drawn with the bed per vertex and needs nothing from the land. Whole tiles are drawn before stand-ins, which are pushed back by `STAND_IN_PUSH`. The sheet is drawn up to 0.5 m of ground above the water and the depth test makes the shoreline.
-- `sea-lamps.wgsl` — the one module that says what lights the sea, today the frame's lamps and one sky colour in the sea's block.
+- `sea-lamps.wgsl` — the one module that says what lights the sea: the air's tables, and the frame's moon.
 - **No displaced geometry**: the surface is flat with normals from the slope maps at every height. The `shift` maps are bound and unread.
 
 ### What the renderer's seam offers today (lead branch at c57aebae, renderer 33859fc1)
@@ -96,11 +95,13 @@ Not merged here, and read only from the lead's message: `prepare(view, encoder)`
 - **The sphere is a backdrop.** Every tile whose lowest point is at or under the sea carries a sheet, all-sea tiles too (`lib/tile-worker.ts`), so the sheets are the sea wherever tiles are in hand. The sphere writes no depth, draws at the far plane after the sheets and passes only where nothing has drawn. The sea is drawn after the land (`layers.ts`), so water the land hides is never lit.
 - The eye's line is held 0.004 above the mean surface before the lobes are asked (`LOWEST_EYE`); a sheet at the horizon sags under it otherwise.
 - **The black block under the sun was the air's, not the sea's**: `air-reach-bake.wgsl` stores glow over the share of the ray's stretch, and for rays just over the horizon toward the sun that passes 65504, so the rgba16float texel is an infinity. A lookup that blends two of them gives no number, per channel and red first; far land at the sun's bearing came out NaN, and the bloom's coarse levels spread it into a block. Found by marking scene pixels over 30000, under 0 and non-finite in the lens with the glow off. The bake now stores at most 65504 (`glowStored`), which leaves those texels' glow short of true; a store that does not divide by the share where the stretch runs to the air's top would be the full answer.
+- **The cube is unchanged, counted against a shoot that is not itself steady.** `pnpm outside:cube --eyes wake-sea,wake-cube,ladder-foot,doorway-out --out <abs dir>` on the lead's 1d2ddd2f (a worktree with its own `node_modules`; a symlinked one fails the build) and on abd3ae9e, compared pixel by pixel. Two shoots of one tree differ by 110 to 300 thousand pixels in a frame, each frame landing in one of a few states, so a tree is compared across several shoots: `wake-cube`, `ladder-foot` and `doorway-out` are 0 pixels between the baseline's first shoot and the head's second, `wake-sea` 0 between the baseline's second and the head's first and third.
+- **What the sea costs**, as the code counts it: one compute run of the wave field a frame, in the frame's encoder; one draw a shown sheet and one for the sphere; a sea pixel reads the wave maps eight times where one laying of the triplanar holds (four cascades, two maps each, up to three layings where axes blend), the sky table three times, the sun and sky light tables once each and the two reach tables once. At the inlet from 100 m: 1107 draws and 8 uploads of 20.7 kB for the whole frame, against 1015 and 6 with the flat sea. Frame time on an M2 Pro is not measured: this container draws on a software rasteriser.
 
-### Where I would start
+### What is left
 
-1. Merge the lead branch, run `pnpm shaders:codegen` and `pnpm typecheck`, and shoot `real` at 100 m: it shows at once whether the pipelines compile and whether the triplanar laying holds.
-2. Rewrite `sea-lamps.wgsl` on the air tables (bind group 2 into the sea's pipeline layout), wrap the result in `throughAir`, and move `field.run` into the encoder `prepare` is handed.
-3. Find the shore pose, then judge the shallows at 2 m: bed colour, surf band, the 0.5 m overlap with the land. Decide there whether `underwater()` in the land fragment replaces the sheet's own bed.
-4. Re-shoot the cube baseline and count pixels before touching `nature` again.
-5. Only then displaced geometry near the eye: a ring mesh about the eye dropped onto the sphere, displaced by `shift`, fading out by a few hundred metres and with height.
+1. **A river mouth has not been looked at.** No frame here shows one and the rivers' notes record no pose; where a river's own water meets the sheet is unjudged.
+2. **Frame time on an M2 Pro**, which only that machine can give.
+3. **The air's glow store** past the 65504 cap: the texels for rays just over the horizon toward the sun hold less than the true glow.
+4. Small pinkish specks at island edges in the shallows from 10 km, a pixel or two each; unexplained.
+5. Displaced geometry near the eye: a ring mesh about the eye dropped onto the sphere, displaced by `shift`, fading out by a few hundred metres and with height.
