@@ -1,0 +1,187 @@
+import {
+  type CubeCell,
+  faceToSphere,
+  R,
+  unit,
+  type Vec3,
+} from '@/island/shared/globe';
+
+import {
+  cellKey,
+  cellsAround,
+  FINEST_LEVEL,
+  tangentsAt,
+  type Tree,
+} from './tree-placing';
+
+/** Cube levels a block lies above its tier's placing cells: it is four of them across. */
+const BLOCK_ABOVE = 2;
+
+/** The share of a tier's reach from which its trees start to go, one by one. */
+export const THINS_FROM = 0.65;
+
+/** The golden ratio's fraction: its multiples spread evenly over 0…1. */
+const GOLDEN = 0.618_033_988_75;
+
+/** The shapes a tree is drawn in. */
+export const TREE_FORMS = ['broadleaf', 'conifer', 'palm'] as const;
+
+export type TreeForm = (typeof TREE_FORMS)[number];
+
+/** Metres above the sea under which a broadleaf may stand as a palm: none at it, most at the waterline. */
+const PALM_BELOW = 9;
+
+/**
+ * The form `tree` is drawn in; none for what is no tree. A palm is a broadleaf
+ * of the low shore, told by what the tree was already rolled, so the same tree
+ * is a palm on every visit.
+ */
+export function formOf({ kind, height, girth }: Tree): TreeForm | null {
+  if (kind === 'conifer') return 'conifer';
+  if (kind !== 'broadleaf') return null;
+  // `girth` is rolled over 0.8…1.25.
+  const rolled = (girth - 0.8) / 0.45;
+  return rolled < 1 - height / PALM_BELOW ? 'palm' : 'broadleaf';
+}
+
+/** The block of `tier` a placing cell of that tier lies in. */
+const blockOf = ({ face, level, x, y }: CubeCell): CubeCell => ({
+  face,
+  level: level - BLOCK_ABOVE,
+  x: x >> BLOCK_ABOVE,
+  y: y >> BLOCK_ABOVE,
+});
+
+/** The blocks of `tier` holding ground within its reach of the unit direction `p`. */
+export function blocksAround(p: Vec3, tier: number): CubeCell[] {
+  const found = new Map<number, CubeCell>();
+  for (const cell of cellsAround(p, tier)) {
+    const block = blockOf(cell);
+    found.set(cellKey(block), block);
+  }
+  return [...found.values()];
+}
+
+/** The tier a block's placing cells belong to. */
+export const tierOf = ({ level }: CubeCell) =>
+  FINEST_LEVEL - BLOCK_ABOVE - level;
+
+/** The placing cells a block is made of. */
+export function cellsOf({ face, level, x, y }: CubeCell): CubeCell[] {
+  const side = 2 ** BLOCK_ABOVE;
+  return Array.from({ length: side * side }, (_, n) => ({
+    face,
+    level: level + BLOCK_ABOVE,
+    x: x * side + (n % side),
+    y: y * side + Math.floor(n / side),
+  }));
+}
+
+/** A block's middle at the sea's level, metres from the planet's centre. */
+export function blockCentre({ face, level, x, y }: CubeCell): Vec3 {
+  const lines = 2 ** level;
+  const p = faceToSphere(
+    face,
+    (2 * (x + 0.5)) / lines - 1,
+    (2 * (y + 0.5)) / lines - 1,
+  );
+  return [p[0] * R, p[1] * R, p[2] * R];
+}
+
+/** Trees of a form that differ in shape, each instance drawn as one of them. */
+export const FORM_VARIANTS = 3;
+
+/** A form and a variant of it: what one mesh is. */
+export type TreeShape = { readonly form: TreeForm; readonly variant: number };
+
+/** Every shape, a form's variants together, in the order instances are packed. */
+export const TREE_SHAPES: readonly TreeShape[] = TREE_FORMS.flatMap((form) =>
+  Array.from({ length: FORM_VARIANTS }, (_, variant) => ({ form, variant })),
+);
+
+/** The index in `TREE_SHAPES` of the shape `tree` is drawn as; none for what is no tree. */
+export function shapeOf(tree: Tree): number | null {
+  const form = formOf(tree);
+  if (form === null) return null;
+  const variant = Math.min(
+    FORM_VARIANTS - 1,
+    Math.floor((tree.spin / (2 * Math.PI)) * FORM_VARIANTS),
+  );
+  return TREE_FORMS.indexOf(form) * FORM_VARIANTS + variant;
+}
+
+/**
+ * Floats an instance takes: its foot in metres about the block's centre and
+ * the share of the thinning band it goes at; its leaning up, as long as the
+ * tree is tall, and its girth; the cosine and sine of its spin, its tint and
+ * its shade; the block's slot and the tree's shape, three floats to spare.
+ */
+export const INSTANCE_FLOATS = 16;
+
+/** Where one shape's instances lie in a block's buffer. */
+export type InstanceRange = { readonly first: number; readonly count: number };
+
+export type PackedTrees = {
+  readonly data: Float32Array<ArrayBuffer>;
+  /** One range per shape of `TREE_SHAPES`. */
+  readonly ranges: readonly InstanceRange[];
+};
+
+/**
+ * A block's trees as instances about `centre`, each shape's together: `cells`
+ * holds what `treesIn` rolled for each of the block's cells, and `slot` is
+ * the block's place in the layer's table of offsets.
+ */
+export function packTrees(
+  cells: ReadonlyArray<readonly Tree[]>,
+  centre: Vec3,
+  slot: number,
+): PackedTrees {
+  const shaped = cells.flatMap((trees) =>
+    trees.flatMap((tree, n) => {
+      const shape = shapeOf(tree);
+      // A tree's own share of the thinning band, the same on every visit.
+      return shape === null
+        ? []
+        : [{ tree, shape, share: ((n + 1) * GOLDEN) % 1 }];
+    }),
+  );
+  const data = new Float32Array(shaped.length * INSTANCE_FLOATS);
+  let at = 0;
+  const ranges = TREE_SHAPES.map((_, index) => {
+    const first = at;
+    for (const { tree, shape, share } of shaped) {
+      if (shape !== index) continue;
+      const { p, height, tall, girth, lean, spin, tint, shade } = tree;
+      const radius = R + height;
+      const [east, north] = tangentsAt(p);
+      const up = unit([
+        p[0] + east[0] * lean[0] + north[0] * lean[1],
+        p[1] + east[1] * lean[0] + north[1] * lean[1],
+        p[2] + east[2] * lean[0] + north[2] * lean[1],
+      ]);
+      data.set(
+        [
+          p[0] * radius - centre[0],
+          p[1] * radius - centre[1],
+          p[2] * radius - centre[2],
+          share,
+          up[0] * tall,
+          up[1] * tall,
+          up[2] * tall,
+          girth,
+          Math.cos(spin),
+          Math.sin(spin),
+          tint,
+          shade,
+          slot,
+          shape,
+        ],
+        at * INSTANCE_FLOATS,
+      );
+      at += 1;
+    }
+    return { first, count: at - first };
+  });
+  return { data, ranges };
+}

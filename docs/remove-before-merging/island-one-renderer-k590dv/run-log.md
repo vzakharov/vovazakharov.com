@@ -114,4 +114,4 @@ At the 00:21Z check-in:
 - **`claude/island-real-renderer`** — still 1afd0a5f, without the lead branch. Sent its order: merge the lead branch first, take trees' patch, present through the kit, air tables on the stage, a call site in the land fragment for the sea's underwater veil; asked whether `prepare` gains the frame's encoder.
 - **`claude/island-climate`** — no push since its merge of the lead branch at 23:51Z; still on the extra pass.
 - **`claude/island-board`** — version 15, merged at e15aeb63.
-- **Not started**: the sea on the planet, waiting on the renderer's branch to contain the lead branch.
+- **`claude/island-sea`** — started 00:29Z, `session_01WLCYzwPpKGuwKZKb3bVgQE`, from the renderer's 1afd0a5f without waiting for its merge: the renderer was deep in a tile seam, and the lead branch merges into its branch with one conflict (`src/island/scripts/shoot-island.ts`), which the sea session resolves first and yields on when the renderer's own merge lands.
