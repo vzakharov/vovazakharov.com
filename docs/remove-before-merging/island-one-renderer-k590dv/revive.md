@@ -95,4 +95,6 @@ Checked at 2026-12-03T08:08Z. A fallback check-in is armed for 09:38Z (`trig_01H
 
 ## Next step
 
-The run is paused. A lead resuming it renames the plan back to `island-one-renderer.in-progress.md` (every child session is archived and merged, so there is nothing to collect) and takes the plan's "Left, first" list from the top: clouds, unless the operator names something else.
+**The operator reopened the run at 12:50Z on 2026-12-03**, after three frames of rivers on the preview (a mouth, the same river upstream, a confluence; all in `report-rivers.md` § "Left" with their links): "loving it generally, all but rivers", then "let's clear then revive this session with an Opus (I don't think that's work for Fable from here on), and try to fix this and give it a presentable look. Maybe also add clouds to real." So the next lead runs on Opus and its order is: rivers first, to a presentable look (the water seated in the fine ground instead of a slab over it, the confluence wedge and the mouth meeting the sea fixed, water that reads as water, the channel clear of trees), then clouds in `real` if the budget allows ("maybe"). The budget is still rationed: narrow sessions, no fan-out. The lead's earlier guesses, unmeasured: about four hours for each.
+
+A lead resuming it renames the plan back to `island-one-renderer.in-progress.md` (every child session is archived and merged, so there is nothing to collect) and takes the plan's "Left, first" list from the top: clouds, unless the operator names something else.
