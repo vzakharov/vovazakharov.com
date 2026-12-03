@@ -1,6 +1,6 @@
 import { cross, R, scaled, sub, sum, type Vec3 } from '@/island/shared/globe';
 
-import { shoreOf } from './carve';
+import { floodOf } from './carve';
 import { type RiverNetwork, STATION } from './network';
 
 /** A river's water stands at least this far under the ground at its course and its shores, metres. */
@@ -60,7 +60,7 @@ export function settled(
     const sideways = cross(p, sub(after, before));
     const size = Math.hypot(...sideways);
     if (size === 0) continue;
-    const reach = shoreOf(stations[k * STATION + 4] ?? 0) / R / size;
+    const reach = floodOf(stations[k * STATION + 4] ?? 0) / R / size;
     for (const side of [-1, 1])
       lowest[k] = Math.min(
         lowest[k] ?? 0,

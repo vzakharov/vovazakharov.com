@@ -1,4 +1,4 @@
-export { carved, shoreOf, waterAt } from './model/carve';
+export { carved, floodOf, waterAt } from './model/carve';
 export { course, deltaArms, riverWidth, worldBends } from './model/course';
 export {
   buildDrainage,

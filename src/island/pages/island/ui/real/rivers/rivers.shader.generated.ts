@@ -120,8 +120,10 @@ fn ripple(
     let step = 0.05;
     let here = valueNoise(at, salt);
     let lattice =
-      vec2f(valueNoise(at + vec2f(step, 0.0), salt), valueNoise(at + vec2f(0.0, step), salt)) -
-      here;
+      vec2f(
+        valueNoise(at + vec2f(step, 0.0), salt),
+        valueNoise(at + vec2f(0.0, step), salt),
+      ) - here;
     // The lattice's gradient back in the plan, metres over metres.
     let grad = height * transpose(turned) * lattice / (step * span);
     // The lobes' x lies across the river, their z up it.

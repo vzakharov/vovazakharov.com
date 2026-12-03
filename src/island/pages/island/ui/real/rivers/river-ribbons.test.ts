@@ -4,8 +4,8 @@ import { describe, it } from 'node:test';
 import { R, unit } from '@/island/shared/globe';
 import {
   channelDepth,
+  floodOf,
   type RiverNetwork,
-  shoreOf,
 } from '@/island/entities/terrain';
 
 import { RIBBON_FLOATS, riverRibbons } from './river-ribbons';
@@ -89,8 +89,8 @@ describe("a network's ribbons", () => {
     assert.deepEqual(middle.slice(6, 9), bank);
     // The river runs along y there, the planet's centre along x.
     assert.ok(Math.abs(bank[0] ?? 0) < 1e-2 && Math.abs(bank[1] ?? 0) < 0.3);
-    assert.equal(left[9], -Math.fround(shoreOf(400)));
-    assert.equal(right[9], Math.fround(shoreOf(400)));
+    assert.equal(left[9], -Math.fround(floodOf(400)));
+    assert.equal(right[9], Math.fround(floodOf(400)));
     assert.equal(middle[9], 0);
     assert.equal(middle[11], Math.fround(channelDepth(400)));
     assert.equal(left[11], 0);
@@ -169,6 +169,6 @@ describe('a ribbon at a bend tighter than it is wide', () => {
     const radius = Math.SQRT2 * 10;
     const reaches = [at(0), at(2)].toSorted((a, b) => a - b);
     assert.ok((reaches[0] ?? 0) < radius);
-    assert.equal(reaches[1], Math.fround(shoreOf(4000)));
+    assert.equal(reaches[1], Math.fround(floodOf(4000)));
   });
 });

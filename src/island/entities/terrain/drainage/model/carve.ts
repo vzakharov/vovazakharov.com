@@ -29,15 +29,33 @@ const SEABED = -60;
 /** A dry bed is cut into ground that stands above this, fading out to the sea's level, metres. */
 const BED_FROM = -10;
 
+/**
+ * Past its bank a river's shelf runs this many bank runs out, from under its
+ * water by `SHELF_DIP` of the channel's depth, and `LEAST_DIP` metres at
+ * least, up to its water's height: the ground's own relief over the shelf
+ * decides where along it the water ends, as it decides the sea's shore.
+ */
+const SHELF_RUN = 4;
+const SHELF_DIP = 0.3;
+const LEAST_DIP = 0.3;
+
 /** How far a bank climbs before it reaches the water of a channel `depth` metres deep, metres. */
 const bankRun = (depth: number) => Math.max(LEAST_BANK, BANK_RUN * depth);
 
 /**
- * How far from a river's middle its water reaches where it carries `flow`
- * m³/s, metres: past its bed's edge, to where its banks climb out of it.
+ * How far from a river's middle its banks reach where it carries `flow` m³/s,
+ * metres: past its bed's edge, to where its shelf begins.
  */
 export const shoreOf = (flow: number): number =>
   riverWidth(flow) / 2 + bankRun(channelDepth(flow));
+
+/**
+ * How far from a river's middle its water can reach where it carries `flow`
+ * m³/s, metres: to its shelf's outer edge, past which its carved ground
+ * stands over its water wherever the ground does.
+ */
+export const floodOf = (flow: number): number =>
+  shoreOf(flow) + SHELF_RUN * bankRun(channelDepth(flow));
 
 const smoothstep = (from: number, to: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
@@ -95,7 +113,8 @@ function nearby(
  * Each river within reach offers a height, and the lowest of them and the
  * ground stands. A river's bed is as wide as the river and dips to a
  * channel's depth under its water in the middle; banks climb from its edges
- * to the water's height, and from there the valley eases into the land: the
+ * onto a shelf a little under the water, which rises to the water's height
+ * over `SHELF_RUN` bank runs, and from there the valley eases into the land: the
  * ground's own relief over the banks, scaled from nothing beside them to the
  * whole of it at the valley's rim, so a valley's sides keep the hills they
  * were cut from and nothing shows where a valley ends. Where the ground
@@ -125,25 +144,27 @@ export function carved(
     const shown =
       finest > 0 ? smoothstep(finest, 2 * finest, 2 * (half + least)) : 1;
     const off = distance - half;
-    // The channel out to its shore is cut whole wherever the river flows at
-    // all, so its water is never under the ground; the valley's sides fade in
-    // from its head.
+    const run = bankRun(depth);
+    const shelf = run + SHELF_RUN * run;
+    // The channel out to its shelf's edge is cut whole wherever the river
+    // flows at all, so its water is never under the ground; the valley's sides
+    // fade in from its head.
     const strength =
       shown *
-      Math.max(
-        smoothstep(0, full, flow),
-        1 - smoothstep(0, bankRun(depth), off),
-      );
+      Math.max(smoothstep(0, full, flow), 1 - smoothstep(0, shelf, off));
     if (strength <= 0) return;
     // The ease is steepest halfway, at STEEPEST times its mean slope.
     const rim = Math.min(
       reach - half,
       Math.max(least, (STEEPEST * (ground - water)) / SIDE_SLOPE),
     );
+    const dip = Math.max(LEAST_DIP, SHELF_DIP * depth);
     const banks =
       off > 0
-        ? water - BANK_SHARE * depth * (1 - smoothstep(0, bankRun(depth), off))
-        : water - depth * (1 - (1 - BANK_SHARE) * (distance / half) ** 2);
+        ? water -
+          BANK_SHARE * depth * (1 - smoothstep(0, run, off)) -
+          dip * (1 - smoothstep(run, shelf, off))
+        : water - depth * (1 - (1 - BANK_SHARE) * (distance / half) ** 2) - dip;
     const valley =
       banks + Math.max(0, ground - banks) * smoothstep(0, rim, off);
     const bed =

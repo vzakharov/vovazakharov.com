@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 123,
+    "inputTokens": 160,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 154295,
-    "cacheReadTokens": 10655338,
-    "outputTokens": 46985,
-    "thinkingTokens": 18534,
-    "responses": 63,
-    "costUsd": 4.305619600000001
+    "cacheWrite1hTokens": 253854,
+    "cacheReadTokens": 13975548,
+    "outputTokens": 60801,
+    "thinkingTokens": 25938,
+    "responses": 83,
+    "costUsd": 6.042601600000002
   },
   "estimate": {
     "at": "2026-12-03T15:18:36.909Z",
@@ -47,23 +47,23 @@
   "sessionId": "0751a567-2903-55d8-bc15-84a2c6e74569",
   "branch": "claude/island-river-water-2",
   "cwd": "/home/user/vovazakharov.com",
-  "openingPrompt": null,
+  "openingPrompt": "<task-notification> <task-type>queued-remote-notifications</task-type> <status>pending</status> <summary>1 unread notification (message from another Claude sess…",
   "prs": [],
   "url": "https://claude.ai/code/session_01WLCYzxqMVkujy5urqVGTgP",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-03T15:05:24.546Z",
-  "lastResponseAt": "2026-12-03T15:18:40.197Z",
+  "lastResponseAt": "2026-12-03T15:26:28.663Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 123,
+    "inputTokens": 160,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 154295,
-    "cacheReadTokens": 10655338,
-    "outputTokens": 46985,
-    "thinkingTokens": 18534,
-    "responses": 63,
-    "costUsd": 4.305619600000001
+    "cacheWrite1hTokens": 253854,
+    "cacheReadTokens": 13975548,
+    "outputTokens": 60801,
+    "thinkingTokens": 25938,
+    "responses": 83,
+    "costUsd": 6.042601600000002
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,18 +77,50 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 123,
+      "inputTokens": 160,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 154295,
-      "cacheReadTokens": 10655338,
-      "outputTokens": 46985,
-      "thinkingTokens": 18534,
-      "responses": 63,
-      "costUsd": 4.305619600000001
+      "cacheWrite1hTokens": 253854,
+      "cacheReadTokens": 13975548,
+      "outputTokens": 60801,
+      "thinkingTokens": 25938,
+      "responses": 83,
+      "costUsd": 6.042601600000002
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-03T15:21:02.779Z",
+      "trigger": "auto",
+      "compactedFrom": 224595,
+      "summaryChars": 17429,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/entities/terrain/drainage/model/carve.ts",
+        "endedAt": "2026-12-03T15:22:15.726Z",
+        "contextTokens": 154889,
+        "spend": {
+          "inputTokens": 10,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 79522,
+          "cacheReadTokens": 632392,
+          "outputTokens": 6288,
+          "thinkingTokens": 5452,
+          "responses": 5,
+          "costUsd": 0.8884544
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 11935,
+        "estimatedUsd": 0.126511
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
     "chat": 0,
@@ -98,12 +130,12 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 5380,
+    ".md": 5387,
     ".json": 8,
-    ".ts": 14798,
+    ".ts": 14814,
     ".wgsl": 3379,
     ".tsx": 6,
-    ".yaml": 162,
+    ".yaml": 226,
     ".scss": 7
   }
 }
