@@ -11,7 +11,7 @@ import package::island::shared::frame::ray::{pixelSpan, rayThrough};
 import package::nature::shared::air::air_light::{air, airReach, airSkylight, airSunlight};
 import package::nature::shared::sky::cloud_phase::{cloudPhase, henyeyCloud};
 import super::clouds_deck::{DECK_EXTINCTION, deckWater, noiseOn, weatherAt};
-import super::clouds_numbers::{CLOUDS_BODY, CLOUDS_JITTER_SALT, CIRRUS_HEIGHT, DECK_FLOOR, DECK_ROOF, SHAPE_TEXELS};
+import super::clouds_numbers::{CLOUDS_SWELL, CLOUDS_JITTER_SALT, CIRRUS_HEIGHT, DECK_FLOOR, DECK_ROOF, SHAPE_TEXELS};
 
 /// No cloud is marched farther off than this, metres: past it the air hides
 /// them.
@@ -185,8 +185,9 @@ fn cirrusOn(dir: vec3f, cosine: f32) -> Clouded {
   }
   let footprint = t * pixelSpan();
   let streak =
-    noiseOn(CLOUDS_BODY, about, vec3f(1.0, 7.0, 7.0), footprint, SHAPE_TEXELS, false);
-  let thin = 0.5 * weather.cirrus * smoothstep(0.5, 0.78, 0.7 * streak.r + 0.3 * streak.a);
+    noiseOn(CLOUDS_SWELL, about, vec3f(1.0, 6.0, 6.0), footprint, SHAPE_TEXELS, false);
+  let thin =
+    0.45 * weather.cirrus * smoothstep(0.48, 0.72, 0.6 * streak.r + 0.4 * streak.b);
   if (thin <= 0.0) {
     return none;
   }

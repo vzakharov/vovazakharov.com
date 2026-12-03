@@ -86,7 +86,7 @@ fn deckWater(
     noiseOn(CLOUDS_SWELL, about, vec3f(1.0), footprint, SHAPE_TEXELS, false);
   var water = 0.0;
   if (inCumulus) {
-    let shape = 0.5 * body.r + 0.3 * swell.b + 0.2 * body.g;
+    let shape = 0.45 * body.r + 0.25 * swell.b + 0.3 * body.g;
     // The shape the noise must reach to hold cloud: lower under a fuller
     // cover, though even the fullest leaves gaps between the heaps, and
     // higher toward the crown, so a cloud is broad at its flat base.
@@ -98,7 +98,7 @@ fn deckWater(
         noiseOn(CLOUDS_FINE, about, vec3f(1.0), footprint, DETAIL_TEXELS, true);
       // Wisps under the base, knobs over the crown.
       let fray = mix(1.0 - fine.r, 0.55 * fine.g + 0.45 * fine.a, smoothstep(0.1, 0.45, up));
-      heap = rise(heap, 0.4 * fray * (1.0 - 0.5 * heap));
+      heap = rise(heap, 0.55 * fray * (1.0 - 0.5 * heap));
     }
     water = heap;
   }

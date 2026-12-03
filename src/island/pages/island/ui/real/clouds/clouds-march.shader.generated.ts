@@ -186,8 +186,9 @@ fn cirrusOn(dir: vec3f, cosine: f32) -> Clouded {
   }
   let footprint = t * pixelSpan();
   let streak =
-    noiseOn(CLOUDS_BODY, about, vec3f(1.0, 7.0, 7.0), footprint, SHAPE_TEXELS, false);
-  let thin = 0.5 * weather.cirrus * smoothstep(0.5, 0.78, 0.7 * streak.r + 0.3 * streak.a);
+    noiseOn(CLOUDS_SWELL, about, vec3f(1.0, 6.0, 6.0), footprint, SHAPE_TEXELS, false);
+  let thin =
+    0.45 * weather.cirrus * smoothstep(0.48, 0.72, 0.6 * streak.r + 0.4 * streak.b);
   if (thin <= 0.0) {
     return none;
   }
