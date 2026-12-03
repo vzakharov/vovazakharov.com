@@ -1,4 +1,4 @@
-Covers: b806ffad-d6cb-5d20-bc6e-7782524b95d0 through 2026-12-03T00:28:10.164Z
+Covers: b806ffad-d6cb-5d20-bc6e-7782524b95d0 through 2026-12-03T08:29:06.126Z
 
 The real-renderer member of the `/carte-blanche` run led by `session_01WLCYzx9AHgVwSKJhKGdUch`. The brief and every message the lead sent before the first pause are verbatim in `docs/remove-before-merging/island-one-renderer-k590dv/brief-real-renderer.md`; the team's rules are `docs/plans/island-one-renderer.in-progress.md` § "For every team member". Read both first; this file carries only what they do not.
 
@@ -27,11 +27,13 @@ The operator spoke here four times: "can you pause?", "commit and push the work 
 
 ## State
 
-Past this file's mark the same session went on; the branch's log is the record. At 33859fc1 `real` draws land, a stand-in sea and the clear sky under the air, through the kit's bloom.
+At 9b505361, pushed with every gate green, `real` draws land, a stand-in sea and the clear sky under the air, through the kit's bloom. The projection has its test, and `/dry` and `/tend-prose` have run over the branch's own work.
 
-- Open: a faint one-pixel line along one tile edge at orbit, absent in `plain`. Disproved: centroid varyings; a skirt face's own footprint. Untested: a coarser stand-in piece showing through, the edge row's normals under `FAR_RELIEF`.
-- Owed: the paired judging frames at orbit, 1,000 km, 10 km, 100 m, 2 m and the first-tile pose; tests for the pure functions; `/dry` and `/tend-prose`; the final report to the lead.
+- Open: a faint one-pixel line along one tile edge at orbit, absent in `plain`. Disproved: centroid varyings; a skirt face's own footprint, twice — the second time by flagging skirt vertices in `pack-tile.ts` and giving them a pixel-wide footprint, which left the line where it was and was reverted. Untested: a coarser stand-in piece showing through, the edge row's normals under `FAR_RELIEF`.
+- The judging shoot is half done, in `tmp/judge/`, uncommitted: all six `real` frames in `after/`, read and sane (terminator and limb from orbit, haze at 100 m, a rather plain lawn at 2 m); the `plain` half was still shooting into `before/` when the session ended, two frames in. Its command, the six poses on world 1 at 1280x800:
+  `--shot orbit:19.968,4.751,20000000 --shot km1000:19.968,4.751,1000000 --shot km10:19.968,4.751,10000 --shot m100:19.968,4.751,100 --shot m2:19.968,4.751,2 --shot first-tile:19.968265,4.750977,10000,0,0`, with `--backend webgpu --look real` for `after/` and `--no-build --look plain` for `before/`, `PUPPETEER_EXECUTABLE_PATH` set to the pre-installed headless shell.
+- Owed: the pairs committed; a test for the frame block if it has a pure function worth one; the final report to the lead.
 
 ## Next step
 
-Shoot the pairs, commit them under `docs/remove-before-merging/frames/real-renderer/` with their commands, then the final report as the brief's § "Report" lists it.
+Once `tmp/judge/before/` holds six frames, read the pairs, commit them under `docs/remove-before-merging/frames/real-renderer/` as `<shot>-before.jpg` and `<shot>-after.jpg` with their commands, then the final report as the brief's § "Report" lists it.
