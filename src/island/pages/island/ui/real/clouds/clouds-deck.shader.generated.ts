@@ -116,7 +116,10 @@ fn deckWater(
     // from far, the noise is filtered toward its mean, which would fall
     // under the threshold and leave nothing: the threshold falls with it, so
     // a field of heaps keeps its share of the sky from orbit.
-    let far = smoothstep(150.0, 2500.0, footprint);
+    // Only on the eye's own ray: the sun's march, which takes no detail, stays
+    // on the plain threshold, so a field seen from far is not shaded by the
+    // thickening.
+    let far = select(0.0, smoothstep(150.0, 2500.0, footprint), frayed);
     let least =
       mix(0.72, 0.42, weather.cumulus)
         + 0.14 * up
