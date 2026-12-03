@@ -269,6 +269,7 @@ unless it says otherwise.
 | The sea on the planet, in `real`        | Fable  | `session_01WLCYzwPpKGuwKZKb3bVgQE` | `claude/island-sea`             | in flight |
 | Climate belts as a pure model           | Opus   | `session_01WLCYzyMuGtHLdewk2L953X` | `claude/island-climate`         | in flight |
 | The island board, kept for the run      | Sonnet | `session_01WLCYzzFLf4BcBczVqozUz7` | `claude/island-board`           | standing  |
+| Rivers as water, seated in the land     | Opus   | (starting)                         | `claude/island-river-water`     | in flight |
 
 Each child's brief is its session's first message. The briefs' lasting
 decisions: the two extractions are pure moves judged on before/after cube frames
@@ -344,9 +345,10 @@ is the lead's: read it, never edit it.
 
 ## Built, in flight, left
 
-The run is paused at 2026-12-03T12:00Z with everything on the lead branch,
-`claude/island-one-renderer-k590dv`, and every child session archived. **A
-session resuming it reads, in this order**: this section;
+The run resumed at 2026-12-03T12:50Z on Opus, rivers as water and then clouds
+(`revive.md` § "Next step"), from the lead branch,
+`claude/island-one-renderer-k590dv`. **A session resuming it reads, in this
+order**: this section;
 `docs/remove-before-merging/island-one-renderer-k590dv/revive.md` (the
 operator's words, the decisions, the state); then the `report-*.md` beside it
 for the package it takes up, each ending in a "Left" list with file names.
