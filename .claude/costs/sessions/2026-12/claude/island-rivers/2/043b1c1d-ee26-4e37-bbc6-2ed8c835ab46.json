@@ -1,15 +1,33 @@
 {
   "total": {
-    "inputTokens": 23,
+    "inputTokens": 185,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 75385,
-    "cacheReadTokens": 1419630,
-    "outputTokens": 9786,
-    "thinkingTokens": 1483,
-    "responses": 12,
-    "costUsd": 1.88171
+    "cacheWrite1hTokens": 533066,
+    "cacheReadTokens": 16001358,
+    "outputTokens": 119068,
+    "thinkingTokens": 57422,
+    "responses": 96,
+    "costUsd": 16.4935276
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-03T08:02:12.810Z",
+    "subjectLine": "feat: valleys carved by the drainage network, built in a worker",
+    "parts": [
+      {
+        "hours": 10.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "carving the height function from a spatially indexed network inside tile workers, seamless across levels of detail and within a first-frame budget"
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "judging valley profiles on shot pairs at three heights and explaining the map's pole and face-edge artifacts takes an eye for terrain"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -34,18 +52,18 @@
   "url": "https://claude.ai/code/session_01WLCZ111UWP7u4hHozNxAKA",
   "operator": null,
   "firstResponseAt": "2026-12-03T08:00:05.628Z",
-  "lastResponseAt": "2026-12-03T08:01:58.338Z",
+  "lastResponseAt": "2026-12-03T08:38:56.411Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 23,
+    "inputTokens": 185,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 75385,
-    "cacheReadTokens": 1419630,
-    "outputTokens": 9786,
-    "thinkingTokens": 1483,
-    "responses": 12,
-    "costUsd": 1.88171
+    "cacheWrite1hTokens": 533066,
+    "cacheReadTokens": 16001358,
+    "outputTokens": 119068,
+    "thinkingTokens": 57422,
+    "responses": 96,
+    "costUsd": 16.4935276
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,28 +77,120 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 23,
+      "inputTokens": 185,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 75385,
-      "cacheReadTokens": 1419630,
-      "outputTokens": 9786,
-      "thinkingTokens": 1483,
-      "responses": 12,
-      "costUsd": 1.88171
+      "cacheWrite1hTokens": 533066,
+      "cacheReadTokens": 16001358,
+      "outputTokens": 119068,
+      "thinkingTokens": 57422,
+      "responses": 96,
+      "costUsd": 16.4935276
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-03T08:08:47.689Z",
+      "trigger": "auto",
+      "compactedFrom": 226472,
+      "summaryChars": 20873,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/entities/terrain/drainage/model/drainage-grid.ts",
+        "endedAt": "2026-12-03T08:12:46.285Z",
+        "contextTokens": 161426,
+        "spend": {
+          "inputTokens": 8,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 81160,
+          "cacheReadTokens": 508962,
+          "outputTokens": 3461,
+          "thinkingTokens": 1602,
+          "responses": 4,
+          "costUsd": 1.5388563999999998
+        }
+      },
+      "rereads": {
+        "calls": 10,
+        "byTool": {
+          "Read": 10
+        },
+        "estimatedTokens": 52435,
+        "estimatedUsd": 0.9889518
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-03T08:19:06.997Z",
+      "trigger": "auto",
+      "compactedFrom": 225234,
+      "summaryChars": 17285,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/island/entities/terrain/drainage/model/network.test.ts",
+        "endedAt": "2026-12-03T08:20:47.887Z",
+        "contextTokens": 153655,
+        "spend": {
+          "inputTokens": 17,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 78902,
+          "cacheReadTokens": 1198658,
+          "outputTokens": 6694,
+          "thinkingTokens": 1929,
+          "responses": 9,
+          "costUsd": 1.7700596
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 1631,
+        "estimatedUsd": 0.039796399999999996
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-03T08:34:24.961Z",
+      "trigger": "auto",
+      "compactedFrom": 226932,
+      "summaryChars": 16824,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 10,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 75123,
+          "cacheReadTokens": 640825,
+          "outputTokens": 1803,
+          "thinkingTokens": 334,
+          "responses": 5,
+          "costUsd": 1.4023330000000003
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 10,
+    "chat": 24,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 2274,
+    ".md": 2523,
     ".json": 3,
     ".ts": 5370,
     ".wgsl": 961,

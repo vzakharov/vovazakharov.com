@@ -1,4 +1,18 @@
+export { carved } from './model/carve';
 export { course, deltaArms, riverWidth, worldBends } from './model/course';
-export { buildDrainage, NOWHERE, SECONDS_A_YEAR, shed } from './model/drainage';
-export { cellAt, cellCentre, cellCount } from './model/drainage-grid';
+export {
+  buildDrainage,
+  type Drainage,
+  NOWHERE,
+  SECONDS_A_YEAR,
+  shed,
+} from './model/drainage';
+export {
+  cellAt,
+  cellCentre,
+  cellCount,
+  cellEdge,
+  cellGrounds,
+} from './model/drainage-grid';
+export { type RiverNetwork, riverNetwork } from './model/network';
 export { lakes, type Reach, reaches } from './model/reaches';

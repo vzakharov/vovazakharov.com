@@ -93,9 +93,16 @@ function rounded(points: readonly Vec3[]): Vec3[] {
 /**
  * `reach`'s course as directions, downstream: through each of its cells'
  * river points, so reaches meet where they join, and meandering between them
- * at the scale below the grid.
+ * at the scale below the grid. Its corners are cut `rounds` times, each
+ * doubling its points: once leaves bends a narrow river can take, and a wide
+ * one wants more.
  */
-export function course(level: number, { cells }: Reach, bends: Bends): Vec3[] {
+export function course(
+  level: number,
+  { cells }: Reach,
+  bends: Bends,
+  rounds = 1,
+): Vec3[] {
   const points: Vec3[] = [];
   for (let k = 0; k + 1 < cells.length; k += 1) {
     const from = cells[k] ?? 0;
@@ -110,7 +117,33 @@ export function course(level: number, { cells }: Reach, bends: Bends): Vec3[] {
   }
   const end = cells.at(-1);
   if (end !== undefined) points.push(riverPoint(level, end, bends));
-  return rounded(points);
+  let cut = points;
+  for (let round = 0; round < rounds; round += 1) cut = rounded(cut);
+  return cut;
+}
+
+/**
+ * Where along a reach of `cells` cells each point of its `course`, cut
+ * `rounds` times, lies: how many cells down from the reach's first, fractions
+ * between two.
+ */
+export function courseSteps(cells: number, rounds = 1): number[] {
+  const stretch = 2 ** HALVINGS;
+  let steps = Array.from(
+    { length: stretch * (cells - 1) + 1 },
+    (_, k) => k / stretch,
+  );
+  for (let round = 0; round < rounds && steps.length > 2; round += 1) {
+    const cut = [0];
+    for (let k = 0; k + 1 < steps.length; k += 1) {
+      const a = steps[k] ?? 0;
+      const b = steps[k + 1] ?? 0;
+      cut.push(0.75 * a + 0.25 * b, 0.25 * a + 0.75 * b);
+    }
+    cut.push(cells - 1);
+    steps = cut;
+  }
+  return steps;
 }
 
 /**

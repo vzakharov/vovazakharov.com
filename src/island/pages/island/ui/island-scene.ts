@@ -180,12 +180,12 @@ export function mountIslandScene(
       },
     );
     started.field.then(
-      ({ field, seed, buildMs }) => {
+      ({ field, seed, rivers, buildMs }) => {
         if (!current()) return;
         built = { of: mine, ms: buildMs };
         coast = coastOf(field, seed);
-        groundAt = groundOf(coast, seed);
-        trees.setGround(treeGround(coast, seed, on));
+        groundAt = groundOf(coast, seed, rivers);
+        trees.setGround(treeGround(coast, seed, rivers, on));
         view.reselect();
         landed.resolve();
       },

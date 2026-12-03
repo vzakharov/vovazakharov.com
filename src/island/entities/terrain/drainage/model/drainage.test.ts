@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { arc, type Vec3 } from '@/island/shared/globe';
+import { arc, R, type Vec3 } from '@/island/shared/globe';
 
 import { course, deltaArms, worldBends } from './course';
 import { buildDrainage, NOWHERE, SECONDS_A_YEAR, shed } from './drainage';
-import { cellArea, cellCount, neighbours } from './drainage-grid';
+import { cellArea, cellCount, cellGrounds, neighbours } from './drainage-grid';
 import { lakes, reaches } from './reaches';
 
 const LEVEL = 5;
@@ -22,7 +22,10 @@ function bowl(p: Vec3): number {
   return 50 + (1000 + notch) * (1 - Math.abs(d - 0.3) / 0.3);
 }
 
-const drainage = buildDrainage(bowl, LEVEL);
+/** The bowl's ground per cell, every cell read. */
+const GROUND = cellGrounds(LEVEL, bowl, () => 0);
+
+const drainage = buildDrainage(GROUND, LEVEL);
 const LEAST = 50;
 
 describe("a world's drainage", () => {
@@ -66,7 +69,7 @@ describe("a world's drainage", () => {
 
   it('a bowl the air empties before it fills holds a smaller lake that spills nowhere', () => {
     const [full] = lakes(drainage);
-    const thirsty = buildDrainage(bowl, LEVEL, {
+    const thirsty = buildDrainage(GROUND, LEVEL, {
       shed: () => ({ runoff: 300, loss: 3000 }),
     });
     const found = lakes(thirsty);
@@ -89,7 +92,7 @@ describe("a world's drainage", () => {
   });
 
   it('a bowl with hardly any water ends its rivers in a dry pan', () => {
-    const parched = buildDrainage(bowl, LEVEL, {
+    const parched = buildDrainage(GROUND, LEVEL, {
       shed: () => ({ runoff: 5, loss: 3000 }),
     });
     assert.equal(lakes(parched).length, 0);
@@ -105,7 +108,7 @@ describe("a world's drainage", () => {
   });
 
   it('wandering moves the paths across a lake and keeps every cell falling', () => {
-    const wandered = buildDrainage(bowl, LEVEL, {
+    const wandered = buildDrainage(GROUND, LEVEL, {
       wander: (cell) => (cell % 2 === 0 ? 0.9 : -0.9),
     });
     assert.notDeepEqual(wandered.receiver, drainage.receiver);
@@ -156,7 +159,7 @@ describe("a world's drainage", () => {
   });
 
   it('the same world gives the same network and the same courses', () => {
-    const again = buildDrainage(bowl, LEVEL);
+    const again = buildDrainage(GROUND, LEVEL);
     assert.deepEqual(again.receiver, drainage.receiver);
     assert.deepEqual(again.discharge, drainage.discharge);
     const reach = reaches(drainage, LEAST).find((r) => r.into === 'sea');
@@ -167,5 +170,22 @@ describe("a world's drainage", () => {
     assert.ok(drawn.length > reach.cells.length);
     assert.equal(deltaArms(LEVEL, reach, worldBends('1'), 1e-6).length, 2);
     assert.equal(deltaArms(LEVEL, reach, worldBends('1'), 1e9).length, 0);
+  });
+
+  it('the open sea goes unread, and no land with it', () => {
+    const level = 7;
+    let read = 0;
+    const grounds = cellGrounds(
+      level,
+      (p) => {
+        read += 1;
+        return bowl(p);
+      },
+      (p) => R * (0.6 - arc(p, MIDDLE)),
+    );
+    assert.ok(read < cellCount(level) / 4, `${read} cells read`);
+    for (const [cell, ground] of cellGrounds(level, bowl, () => 0).entries())
+      if (ground > 0) assert.equal(grounds[cell], ground);
+      else assert.ok((grounds[cell] ?? 0) <= 0);
   });
 });

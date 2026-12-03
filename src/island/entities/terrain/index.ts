@@ -15,15 +15,17 @@ export {
   cellAt,
   cellCentre,
   cellCount,
+  cellEdge,
+  cellGrounds,
   course,
   deltaArms,
   lakes,
   NOWHERE,
   type Reach,
   reaches,
+  type RiverNetwork,
   riverWidth,
   SECONDS_A_YEAR,
-  shed,
   worldBends,
 } from './drainage';
 export {
@@ -42,6 +44,7 @@ export {
   neighbourLevels,
   selectCubeTiles,
 } from './quadtree';
+export { landHeight, worldRivers } from './river';
 export {
   borderLoop,
   capGap,

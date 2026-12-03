@@ -116,15 +116,16 @@ function cellHeap(keys: Float32Array) {
 }
 
 /**
- * The drainage of the world whose ground stands at `heightAt(p)` metres over
- * direction `p`, sea where that is not above zero: a priority flood inwards
+ * The drainage of the world whose ground stands at `ground[cell]` metres at
+ * each cell of the grid at `level` (`cellGrounds` reads one), sea where that
+ * is not above zero: a priority flood inwards
  * from the sea, each cell draining to the one the flood reached it from. A
  * deep enough depression with water to spare is a lake; one whose water the
  * air takes before it fills is a closed basin, its floor draining to a lake
  * at its bottom, or to a dry pan where even a cell of water would not last.
  */
 export function buildDrainage(
-  heightAt: (p: Vec3) => number,
+  ground: Float32Array,
   level: number,
   {
     shed: shedAt = () => UNIFORM,
@@ -133,7 +134,8 @@ export function buildDrainage(
   }: Partial<Waters> = {},
 ): Drainage {
   const cells = cellCount(level);
-  const ground = new Float32Array(cells);
+  if (ground.length !== cells)
+    throw new RangeError(`${ground.length} grounds for ${cells} cells`);
   const surface = new Float32Array(cells);
   const receiver = new Int32Array(cells).fill(NOWHERE);
   const discharge = new Float32Array(cells);
@@ -141,19 +143,22 @@ export function buildDrainage(
   const reached = new Uint8Array(cells);
   const heap = cellHeap(surface);
   const ring = new Int32Array(8);
-  for (let cell = 0; cell < cells; cell += 1) {
-    ground[cell] = heightAt(cellCentre(level, cell));
-  }
   let land = 0;
   for (let cell = 0; cell < cells; cell += 1) {
-    if ((ground[cell] ?? 0) > 0) {
-      land += 1;
-      continue;
-    }
-    reached[cell] = 1;
+    if ((ground[cell] ?? 0) > 0) land += 1;
+    else reached[cell] = 1;
+  }
+  /** The sea cells the flood starts from: those in a land cell's ring. */
+  const offshore = new Uint8Array(cells);
+  for (let cell = 0; cell < cells; cell += 1) {
+    if (reached[cell] === 1) continue;
     const count = neighbours(level, cell, ring);
-    if (ring.subarray(0, count).some((next) => (ground[next] ?? 0) > 0))
-      heap.push(cell);
+    for (let k = 0; k < count; k += 1) {
+      const next = ring[k] ?? 0;
+      if (reached[next] !== 1 || offshore[next] === 1) continue;
+      offshore[next] = 1;
+      heap.push(next);
+    }
   }
   /** Floods on from the heap's cells over every cell not yet reached, appending to `into`; `popped` hears each cell as the flood passes it. */
   const flood = (
