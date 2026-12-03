@@ -1,5 +1,6 @@
 import { pathHash } from '@/dice/shared/roll';
 
+import type { Vec3 } from '@/island/shared/globe';
 import {
   type CoastDistance,
   detailedCoast,
@@ -8,6 +9,7 @@ import {
   sampleSphereField,
   sandAtSphere,
   type SphereField,
+  waterAt,
 } from '@/island/entities/terrain';
 import type { GroundAt } from '@/island/features/eye';
 
@@ -29,6 +31,12 @@ export const groundOf =
   (p) =>
     landHeight(rivers, coast, seed, p);
 
+/** Whether a unit direction lies under one of `rivers`' water, out to its shores. */
+export const wetOf =
+  (rivers: RiverNetwork) =>
+  (p: Vec3): boolean =>
+    waterAt(rivers, p).river > 0;
+
 /** The ground the trees of world number `world` stand on. */
 export const treeGround = (
   coast: CoastDistance,
@@ -39,5 +47,6 @@ export const treeGround = (
   seed,
   groundAt: groundOf(coast, seed, rivers),
   sandAt: (p, height) => sandAtSphere(coast, p, height),
+  wetAt: wetOf(rivers),
   wordAt: pathHash(world),
 });

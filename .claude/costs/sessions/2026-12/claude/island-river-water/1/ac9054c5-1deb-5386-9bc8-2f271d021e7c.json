@@ -1,0 +1,207 @@
+{
+  "total": {
+    "inputTokens": 365,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 548100,
+    "cacheReadTokens": 33041628,
+    "outputTokens": 103906,
+    "thinkingTokens": 33022,
+    "responses": 191,
+    "costUsd": 13.072705599999999
+  },
+  "estimate": {
+    "at": "2026-12-03T12:54:20.130Z",
+    "subjectLine": "feat: rivers in the real look drawn as water seated in their channels",
+    "parts": [
+      {
+        "hours": 6.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "a water shader on the sea's lighting, depth seating against carved ground, junction and bend geometry"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "judging the channel against carve, trees and the mouth in frames"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "qa",
+        "comment": "before/after frame pairs on a software rasterizer"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-03T12:52:15.314Z",
+    "contextTokens": 117026,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 49270,
+      "cacheReadTokens": 395218,
+      "outputTokens": 838,
+      "thinkingTokens": 21,
+      "responses": 4,
+      "costUsd": 0.48999560000000003
+    }
+  },
+  "sessionId": "ac9054c5-1deb-5386-9bc8-2f271d021e7c",
+  "branch": "claude/island-river-water",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a child session of the island `/carte-blanche` run; the lead is `session_01WLCYzx9AHgVwSKJhKGdUch`. Your branch is `claude/island-river-water`, started …",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzw7Vo1TTER9UtswK4c",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-03T12:52:04.937Z",
+  "lastResponseAt": "2026-12-03T14:08:20.528Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 365,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 548100,
+    "cacheReadTokens": 33041628,
+    "outputTokens": 103906,
+    "thinkingTokens": 33022,
+    "responses": 191,
+    "costUsd": 13.072705599999999
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 365,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 548100,
+      "cacheReadTokens": 33041628,
+      "outputTokens": 103906,
+      "thinkingTokens": 33022,
+      "responses": 191,
+      "costUsd": 13.072705599999999
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-03T12:58:28.542Z",
+      "trigger": "auto",
+      "compactedFrom": 225701,
+      "summaryChars": 15629,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/entities/terrain/drainage/index.ts",
+        "endedAt": "2026-12-03T12:58:31.157Z",
+        "contextTokens": 123488,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 7,
+        "byTool": {
+          "Read": 7
+        },
+        "estimatedTokens": 13968,
+        "estimatedUsd": 0.2420272
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-03T13:26:03.073Z",
+      "trigger": "auto",
+      "compactedFrom": 223943,
+      "summaryChars": 13103,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/pages/island/model/forest-cover.ts",
+        "endedAt": "2026-12-03T13:26:21.624Z",
+        "contextTokens": 143140,
+        "spend": {
+          "inputTokens": 10,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 71870,
+          "cacheReadTokens": 611141,
+          "outputTokens": 1298,
+          "thinkingTokens": 338,
+          "responses": 5,
+          "costUsd": 0.7231882000000001
+        }
+      },
+      "rereads": {
+        "calls": 5,
+        "byTool": {
+          "Read": 5
+        },
+        "estimatedTokens": 4386,
+        "estimatedUsd": 0.0513246
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-03T13:52:17.574Z",
+      "trigger": "auto",
+      "compactedFrom": 227416,
+      "summaryChars": 10438,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-03T13:55:43.457Z",
+        "contextTokens": 140384,
+        "spend": {
+          "inputTokens": 16,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 70692,
+          "cacheReadTokens": 876570,
+          "outputTokens": 1113,
+          "thinkingTokens": 11,
+          "responses": 7,
+          "costUsd": 0.7631739999999999
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 5245,
+    ".json": 8,
+    ".ts": 14514,
+    ".wgsl": 3364,
+    ".tsx": 6,
+    ".yaml": 162,
+    ".scss": 7
+  }
+}

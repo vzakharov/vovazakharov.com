@@ -1,4 +1,4 @@
-export { carved } from './model/carve';
+export { carved, shoreOf, waterAt } from './model/carve';
 export { course, deltaArms, riverWidth, worldBends } from './model/course';
 export {
   buildDrainage,
@@ -14,5 +14,10 @@ export {
   cellEdge,
   cellGrounds,
 } from './model/drainage-grid';
-export { type RiverNetwork, riverNetwork, STATION } from './model/network';
+export {
+  channelDepth,
+  type RiverNetwork,
+  riverNetwork,
+  STATION,
+} from './model/network';
 export { lakes, type Reach, reaches } from './model/reaches';

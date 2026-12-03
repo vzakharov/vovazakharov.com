@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { R, unit } from '@/island/shared/globe';
-import { type RiverNetwork, riverWidth } from '@/island/entities/terrain';
+import {
+  channelDepth,
+  type RiverNetwork,
+  shoreOf,
+} from '@/island/entities/terrain';
 
 import { RIBBON_FLOATS, riverRibbons } from './river-ribbons';
 
@@ -33,33 +37,138 @@ const vertex = (k: number) => [
   ...vertices.subarray(k * RIBBON_FLOATS, (k + 1) * RIBBON_FLOATS),
 ];
 
+/** The vertices of station `k`: a shore, the middle, the other shore. */
+const station = (k: number) => [
+  vertex(3 * k),
+  vertex(3 * k + 1),
+  vertex(3 * k + 2),
+];
+
+/** The indices of the segment from the station whose first vertex is `a`. */
+const segment = (a: number) => {
+  const b = a + 3;
+  return [
+    a,
+    a + 1,
+    b,
+    b,
+    a + 1,
+    b + 1,
+    a + 1,
+    a + 2,
+    b + 1,
+    b + 1,
+    a + 2,
+    b + 2,
+  ];
+};
+
 describe("a network's ribbons", () => {
-  it('draws two triangles a segment and none across two rivers', () => {
-    assert.equal(vertices.length, 5 * 2 * RIBBON_FLOATS);
+  it('draws four triangles a segment and none across two rivers', () => {
+    assert.equal(vertices.length, 5 * 3 * RIBBON_FLOATS);
     assert.deepEqual(
       [...indices],
-      [0, 1, 2, 2, 1, 3, 2, 3, 4, 4, 3, 5, 6, 7, 8, 8, 7, 9],
+      [...segment(0), ...segment(3), ...segment(9)],
     );
   });
 
   it("places a station at its water's height to under a millimetre", () => {
-    const placed = vertex(2);
+    const [, middle = []] = station(1);
     const [x] = unit([1, 0.001, 0]);
     assert.ok(
-      Math.abs((placed[0] ?? 0) + (placed[3] ?? 0) - x * (R + 200)) < 1e-3,
+      Math.abs((middle[0] ?? 0) + (middle[3] ?? 0) - x * (R + 200)) < 1e-3,
     );
-    assert.equal(placed[10], 200);
+    assert.equal(middle[10], 200);
   });
 
-  it("gives a station's two vertices opposite banks square to the river", () => {
-    const bank = vertex(2).slice(6, 9);
+  it('reaches out to the shores either side, deepest in the middle', () => {
+    const [left = [], middle = [], right = []] = station(1);
+    const bank = left.slice(6, 9);
     assert.ok(Math.abs(Math.hypot(...bank) - 1) < 1e-6);
-    assert.deepEqual(
-      vertex(3).slice(6, 9),
-      bank.map((x) => -x),
-    );
+    assert.deepEqual(right.slice(6, 9), bank);
+    assert.deepEqual(middle.slice(6, 9), bank);
     // The river runs along y there, the planet's centre along x.
     assert.ok(Math.abs(bank[0] ?? 0) < 1e-2 && Math.abs(bank[1] ?? 0) < 0.3);
-    assert.equal(vertex(2)[9], Math.fround(riverWidth(400) / 2));
+    assert.equal(left[9], -Math.fround(shoreOf(400)));
+    assert.equal(right[9], Math.fround(shoreOf(400)));
+    assert.equal(middle[9], 0);
+    assert.equal(middle[11], Math.fround(channelDepth(400)));
+    assert.equal(left[11], 0);
+  });
+
+  it('counts metres down its reach from the reach’s head', () => {
+    const [, first = []] = station(0);
+    const [, second = []] = station(1);
+    const [, other = []] = station(3);
+    assert.equal(first[12], 0);
+    assert.ok(Math.abs((second[12] ?? 0) - R * 0.001) < 0.5);
+    assert.equal(other[12], 0);
+  });
+});
+
+describe('a confluence', () => {
+  const step = 100 / R;
+  const meet = [1, 0, 0];
+  // A river arriving along y, a smaller one arriving along -z, and the river
+  // leaving along z, each its own reach.
+  const met = riverRibbons({
+    ...network,
+    stations: Float64Array.from(
+      [
+        [...unit([1, -step, 0]), 10, 4000],
+        [...meet, 10, 4000],
+        [...unit([1, 0, -step]), 10, 50],
+        [...meet, 10, 50],
+        [...meet, 10, 4100],
+        [...unit([1, 0, step]), 10, 4100],
+      ].flat(),
+    ),
+    segments: Int32Array.from([0, 2, 4]),
+  });
+  const across = (k: number) => [
+    ...met.vertices.subarray(
+      (3 * k + 1) * RIBBON_FLOATS + 6,
+      (3 * k + 1) * RIBBON_FLOATS + 9,
+    ),
+  ];
+
+  it('runs the largest arrival on into the leaving reach along one line', () => {
+    const mitre = across(4);
+    assert.deepEqual(across(1), mitre);
+    // Square to the way halfway between the largest arrival and the leaving.
+    assert.ok(Math.abs((mitre[1] ?? 0) + (mitre[2] ?? 0)) < 1e-6);
+  });
+
+  it('keeps the inner bank of the turn short of its centre', () => {
+    const inner = Math.min(
+      ...[0, 2].map((slot) =>
+        Math.abs(met.vertices[(12 + slot) * RIBBON_FLOATS + 9] ?? 0),
+      ),
+    );
+    assert.ok(inner < 100 * Math.SQRT1_2);
+  });
+});
+
+describe('a ribbon at a bend tighter than it is wide', () => {
+  const step = 20 / R;
+  const bent = riverRibbons({
+    ...network,
+    stations: Float64Array.from(
+      [
+        [...unit([1, -step, 0]), 10, 4000],
+        [...unit([1, 0, 0]), 10, 4000],
+        [...unit([1, 0, step]), 10, 4000],
+      ].flat(),
+    ),
+    segments: Int32Array.from([0, 1]),
+  });
+  const at = (k: number) =>
+    Math.abs(bent.vertices[(3 + k) * RIBBON_FLOATS + 9] ?? 0);
+
+  it('keeps its inner bank short of the bend’s centre and its outer one whole', () => {
+    const radius = Math.SQRT2 * 10;
+    const reaches = [at(0), at(2)].toSorted((a, b) => a - b);
+    assert.ok((reaches[0] ?? 0) < radius);
+    assert.equal(reaches[1], Math.fround(shoreOf(4000)));
   });
 });

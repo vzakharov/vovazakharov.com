@@ -24,7 +24,7 @@ import {
   type WorkerRequest,
   type WorldField,
 } from './tile-protocol';
-import { coastOf } from './world-ground';
+import { coastOf, wetOf } from './world-ground';
 
 /** The field this worker fills from, built on `build` or handed over on `adopt`. */
 const world = Promise.withResolvers<WorldField>();
@@ -79,7 +79,7 @@ function fill(
     cover:
       land === null || shore === null
         ? null
-        : tileCover(seed, land, shore.sand),
+        : tileCover(seed, land, shore.sand, wetOf(rivers)),
     sand: shore?.sand ?? null,
     rocky: shore?.rocky ?? null,
     floor: sea === null ? null : floor,

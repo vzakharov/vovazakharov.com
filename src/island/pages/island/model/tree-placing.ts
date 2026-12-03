@@ -83,6 +83,8 @@ type Grounded = Seeded & {
   readonly groundAt: (p: Vec3) => number;
   /** The share of sand in the ground over a unit direction `height` metres up (`sandAt`). */
   readonly sandAt: (p: Vec3, height: number) => number;
+  /** Whether a unit direction lies under a river's water, out to its shores. */
+  readonly wetAt: (p: Vec3) => boolean;
 };
 
 /** The ground the trees stand on and the world they are rolled from. */
@@ -231,6 +233,7 @@ export function treesIn(cell: CubeCell, ground: TreeGround): Tree[] {
     // Bare at any slope on any soil: the sand's and the slope's readings are spared.
     const easy = { p, height, upright: 1, sand: 0 };
     if (forestCover(ground.seed, easy) <= chance) continue;
+    if (ground.wetAt(p)) continue;
     const sand = ground.sandAt(p, height);
     if (forestCover(ground.seed, { ...easy, sand }) <= chance) continue;
     const upright = uprightAt(p, height, ground.groundAt);

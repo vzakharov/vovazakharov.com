@@ -21,6 +21,7 @@ const flat = (height: number, world = '7'): TreeGround => ({
   seed: 11,
   groundAt: () => height,
   sandAt: () => 0,
+  wetAt: () => false,
   wordAt: pathHash(world),
 });
 
@@ -62,6 +63,15 @@ describe('tree placing', () => {
   it('no tree stands on the sand, and fewer on sandy ground', () => {
     assert.equal(sandy(1), 0);
     assert.ok(sandy(0.5) > 0 && sandy(0.5) < sandy(0));
+  });
+
+  it('no tree stands in a river', () => {
+    const dry = stand(flat(200));
+    const ys = dry.map(({ p }) => p[1]).toSorted((a, b) => a - b);
+    const bank = ys[ys.length >> 1] ?? 0;
+    const river = stand({ ...flat(200), wetAt: (p: Vec3) => p[1] > bank });
+    assert.ok(river.length > 0 && river.length < dry.length);
+    assert.ok(river.every(({ p }) => p[1] <= bank));
   });
 
   it('no tree stands on a wall', () => {

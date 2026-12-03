@@ -29,6 +29,16 @@ const SEABED = -60;
 /** A dry bed is cut into ground that stands above this, fading out to the sea's level, metres. */
 const BED_FROM = -10;
 
+/** How far a bank climbs before it reaches the water of a channel `depth` metres deep, metres. */
+const bankRun = (depth: number) => Math.max(LEAST_BANK, BANK_RUN * depth);
+
+/**
+ * How far from a river's middle its water reaches where it carries `flow`
+ * m³/s, metres: past its bed's edge, to where its banks climb out of it.
+ */
+export const shoreOf = (flow: number): number =>
+  riverWidth(flow) / 2 + bankRun(channelDepth(flow));
+
 const smoothstep = (from: number, to: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
   return t * t * (3 - 2 * t);
@@ -91,7 +101,7 @@ function nearby(
  * were cut from and nothing shows where a valley ends. Where the ground
  * already lies under the banks the river only cuts its bed into it. A valley
  * narrower than `finest` is left out, and one up to twice that fades in; so
- * does a river from its head, as its flow grows. Continuous everywhere, tiles
+ * does a valley's side from the river's head, as its flow grows. Continuous everywhere, tiles
  * and levels of detail notwithstanding: it reads nothing but the place.
  */
 export function carved(
@@ -114,9 +124,17 @@ export function carved(
     );
     const shown =
       finest > 0 ? smoothstep(finest, 2 * finest, 2 * (half + least)) : 1;
-    const strength = shown * smoothstep(0, full, flow);
-    if (strength <= 0) return;
     const off = distance - half;
+    // The channel out to its shore is cut whole wherever the river flows at
+    // all, so its water is never under the ground; the valley's sides fade in
+    // from its head.
+    const strength =
+      shown *
+      Math.max(
+        smoothstep(0, full, flow),
+        1 - smoothstep(0, bankRun(depth), off),
+      );
+    if (strength <= 0) return;
     // The ease is steepest halfway, at STEEPEST times its mean slope.
     const rim = Math.min(
       reach - half,
@@ -124,10 +142,7 @@ export function carved(
     );
     const banks =
       off > 0
-        ? water -
-          BANK_SHARE *
-            depth *
-            (1 - smoothstep(0, Math.max(LEAST_BANK, BANK_RUN * depth), off))
+        ? water - BANK_SHARE * depth * (1 - smoothstep(0, bankRun(depth), off))
         : water - depth * (1 - (1 - BANK_SHARE) * (distance / half) ** 2);
     const valley =
       banks + Math.max(0, ground - banks) * smoothstep(0, rim, off);
@@ -144,10 +159,10 @@ export function carved(
 }
 
 /**
- * How wide the river is that direction `p` (any length but zero) lies in,
- * metres, or 0 where it lies in none; and the height a lake's water stands at
- * there, or `null` outside every lake. A lake is as coarse as the network's
- * cells.
+ * How wide the river is whose water direction `p` (any length but zero) lies
+ * under — out to its shore (`shoreOf`), past its bed — metres, or 0 where it
+ * lies under none; and the height a lake's water stands at there, or `null`
+ * outside every lake. A lake is as coarse as the network's cells.
  */
 export function waterAt(
   network: RiverNetwork,
@@ -161,8 +176,8 @@ export function waterAt(
     p[1] * scale,
     p[2] * scale,
     (distance, _water, flow) => {
-      const width = riverWidth(flow);
-      if (distance <= width / 2) river = Math.max(river, width);
+      if (flow > 0 && distance <= shoreOf(flow))
+        river = Math.max(river, riverWidth(flow));
     },
   );
   const slot = cellSlot(network.lakeCells, cellAt(network.gridLevel, p));
