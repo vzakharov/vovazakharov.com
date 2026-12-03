@@ -1,15 +1,33 @@
 {
   "total": {
-    "inputTokens": 21,
+    "inputTokens": 37,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 59698,
-    "cacheReadTokens": 1258169,
-    "outputTokens": 5578,
-    "thinkingTokens": 847,
-    "responses": 11,
-    "costUsd": 1.4300898000000002
+    "cacheWrite1hTokens": 82267,
+    "cacheReadTokens": 2409394,
+    "outputTokens": 9475,
+    "thinkingTokens": 1405,
+    "responses": 19,
+    "costUsd": 2.1774468000000002
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-03T08:30:21.459Z",
+    "subjectLine": "feat: the real look's judging pairs and the report to the lead",
+    "parts": [
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "reading six paired frames of two renderers for differences takes an eye for land, sea and air"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "a tile-edge hairline left open needs someone who knows the skirt and depth conventions"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -34,18 +52,18 @@
   "url": "https://claude.ai/code/session_01WLCYzyBC6X23XW5L3Ne5hb",
   "operator": null,
   "firstResponseAt": "2026-12-03T08:29:15.340Z",
-  "lastResponseAt": "2026-12-03T08:30:10.508Z",
+  "lastResponseAt": "2026-12-03T08:31:11.106Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 21,
+    "inputTokens": 37,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 59698,
-    "cacheReadTokens": 1258169,
-    "outputTokens": 5578,
-    "thinkingTokens": 847,
-    "responses": 11,
-    "costUsd": 1.4300898000000002
+    "cacheWrite1hTokens": 82267,
+    "cacheReadTokens": 2409394,
+    "outputTokens": 9475,
+    "thinkingTokens": 1405,
+    "responses": 19,
+    "costUsd": 2.1774468000000002
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,14 +77,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 21,
+      "inputTokens": 37,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 59698,
-      "cacheReadTokens": 1258169,
-      "outputTokens": 5578,
-      "thinkingTokens": 847,
-      "responses": 11,
-      "costUsd": 1.4300898000000002
+      "cacheWrite1hTokens": 82267,
+      "cacheReadTokens": 2409394,
+      "outputTokens": 9475,
+      "thinkingTokens": 1405,
+      "responses": 19,
+      "costUsd": 2.1774468000000002
     }
   },
   "warnings": [],
@@ -80,7 +98,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 2625,
+    ".md": 2687,
     ".json": 8,
     ".ts": 8442,
     ".wgsl": 1935,
