@@ -99,7 +99,7 @@ export function threePainter(
       looks.setLook(next);
     },
     setWorld: rollLattice,
-    setGround,
+    setLand: setGround,
     settled: rollWhole,
     dispose: () => {
       trees.dispose();

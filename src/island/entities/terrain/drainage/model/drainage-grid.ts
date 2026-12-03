@@ -84,6 +84,50 @@ export function cellArea(level: number, cell: number): number {
   return R * R * length(cross(eu, ev));
 }
 
+/** A cell's edge at `level`, metres, about: a quarter of the equator over the cells along a face. */
+export const cellEdge = (level: number): number =>
+  (Math.PI * R) / 2 / 2 ** level;
+
+/** How many levels up the blocks stand that `cellGrounds` rules out whole. */
+const BLOCK_LEVELS = 4;
+/** Where the open sea's ground is left unread, it stands here, metres. */
+const OPEN_SEA = -1;
+
+/**
+ * The ground at every cell's centre, metres, read through `heightAt` only
+ * where land may be: `inland` is the distance to the coast, metres, negative
+ * offshore, drawn without bends shorter than `finest`, and a block of cells
+ * whose centre lies further out to sea than the block reaches is all
+ * `OPEN_SEA`, as is a cell further out than its own edge. A world that is
+ * mostly sea costs what its land does.
+ */
+export function cellGrounds(
+  level: number,
+  heightAt: (p: Vec3) => number,
+  inland: (p: Vec3, finest: number) => number,
+): Float32Array {
+  const ground = new Float32Array(cellCount(level)).fill(OPEN_SEA);
+  const blockLevel = Math.max(0, level - BLOCK_LEVELS);
+  const span = 2 ** (level - blockLevel);
+  const side = 2 ** level;
+  const edge = cellEdge(level);
+  const blockEdge = cellEdge(blockLevel);
+  for (let block = 0; block < cellCount(blockLevel); block += 1) {
+    if (inland(cellCentre(blockLevel, block), blockEdge) < -2 * blockEdge)
+      continue;
+    const { face, x, y } = placed(blockLevel, block);
+    const first = FACES.indexOf(face) * side * side;
+    for (let cy = y * span; cy < (y + 1) * span; cy += 1) {
+      for (let cx = x * span; cx < (x + 1) * span; cx += 1) {
+        const cell = first + cy * side + cx;
+        const centre = cellCentre(level, cell);
+        if (inland(centre, edge) >= -edge) ground[cell] = heightAt(centre);
+      }
+    }
+  }
+  return ground;
+}
+
 const RING = [
   [-1, -1],
   [0, -1],
@@ -106,11 +150,19 @@ export function neighbours(
   cell: number,
   out: Int32Array,
 ): number {
-  const { x, y } = placed(level, cell);
   const side = 2 ** level;
+  const x = cell % side;
+  const y = Math.floor(cell / side) % side;
   if (x > 0 && y > 0 && x < side - 1 && y < side - 1) {
-    for (const [k, [dx, dy]] of RING.entries()) out[k] = cell + dy * side + dx;
-    return RING.length;
+    out[0] = cell - side - 1;
+    out[1] = cell - side;
+    out[2] = cell - side + 1;
+    out[3] = cell - 1;
+    out[4] = cell + 1;
+    out[5] = cell + side - 1;
+    out[6] = cell + side;
+    out[7] = cell + side + 1;
+    return 8;
   }
   const [centre, eu, ev] = steps(level, cell);
   let count = 0;

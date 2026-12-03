@@ -4,7 +4,7 @@ import type { Vec3 } from '@/island/shared/globe';
 
 import { nearestFirst } from '../model/tile-cover';
 import type { BeltTable } from './climate-belts';
-import type { ClimateReply } from './climate-worker';
+import type { ClimateReply, ClimateRequest } from './climate-worker';
 import {
   type FilledTile,
   orderId,
@@ -52,11 +52,16 @@ function deviceMemory(): number | undefined {
   return typeof memory === 'number' && memory > 0 ? memory : undefined;
 }
 
-/** What a worker other than the first is sent once the first has built the field: a structured-clone copy of it, the pool keeping its own. */
-export const adoptRequest = ({ field, seed }: WorldField): WorkerRequest => ({
+/** What a worker other than the first is sent once the first has built the world: a structured-clone copy of it, the pool keeping its own. */
+export const adoptRequest = ({
+  field,
+  seed,
+  rivers,
+}: WorldField): WorkerRequest => ({
   kind: 'adopt',
   field,
   seed,
+  rivers,
 });
 
 /** Fills a worker holds at once: enough to keep it busy, few enough that a newer, nearer tile is not stuck behind a backlog. */
@@ -141,15 +146,15 @@ export function startTilePool(
         return;
       }
       if (message.kind === 'built') {
-        const { field: copy, seed, buildMs } = message;
-        field.resolve({ field: copy, seed, buildMs });
+        const { field: copy, seed, rivers, buildMs } = message;
+        field.resolve({ field: copy, seed, rivers, buildMs });
         // Copied, not transferred: the page samples this field too. Each copy
         // is a structured clone on the main thread, so they wait until the
         // page has drawn the frame the field opens; fills sent to these
         // workers meanwhile wait in them for it.
         afterPaint(() => {
           for (const other of slots.slice(1))
-            send(other, adoptRequest({ field: copy, seed }));
+            send(other, adoptRequest({ field: copy, seed, rivers }));
         });
         return;
       }
@@ -187,7 +192,7 @@ export function startTilePool(
     worker.addEventListener('error', (event) => {
       solved.reject(new Error(`climate worker: ${event.message}`));
     });
-    worker.postMessage({ field: copy, seed } satisfies WorldField, []);
+    worker.postMessage({ field: copy, seed } satisfies ClimateRequest, []);
     try {
       return await solved.promise;
     } finally {

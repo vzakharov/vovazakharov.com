@@ -3,6 +3,7 @@ import {
   cubeTileId,
   type Filled,
   type NeighbourLevels,
+  type RiverNetwork,
   type SphereField,
   tileBuffers,
   type TileKeyed,
@@ -11,9 +12,10 @@ import {
 
 import type { Seeded } from '../model/forest-cover';
 
-/** A world as a worker builds it: its field and its terrain seed, which the main thread's `heightAtSphere` takes too. */
+/** A world as a worker builds it: its field, its terrain seed and its rivers, which the main thread's `landHeight` takes too. */
 export type WorldField = Seeded & {
   readonly field: SphereField;
+  readonly rivers: RiverNetwork;
 };
 
 /**
@@ -65,7 +67,7 @@ export type WorkerRequest =
       /** The world number, a decimal string: the worker builds the field from it (its pinned row, if any) and posts a copy back. */
       readonly world: string;
     }
-  /** A field another worker built, to fill from instead of building one. */
+  /** A field and rivers another worker built, to fill from instead of building them. */
   | (WorldField & { readonly kind: 'adopt' })
   | (TileOrder & {
       readonly kind: 'fill';
@@ -74,7 +76,7 @@ export type WorkerRequest =
     });
 
 export type WorkerReply =
-  /** A copy of the field built (1024 × 2048 doubles, 16 MB), and its seed. */
+  /** A copy of the field built (1024 × 2048 doubles, 16 MB), its seed, and a copy of its rivers (some 10 MB). */
   | (WorldField & { readonly kind: 'built'; readonly buildMs: number })
   | { readonly kind: 'tile'; readonly tile: FilledTile }
   /** The build or a fill threw; the worker fills nothing more of what failed. */
