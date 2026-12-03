@@ -1,0 +1,172 @@
+{
+  "total": {
+    "inputTokens": 149,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 425762,
+    "cacheReadTokens": 12458908,
+    "outputTokens": 86393,
+    "thinkingTokens": 38788,
+    "responses": 77,
+    "costUsd": 12.760885599999998
+  },
+  "estimate": {
+    "at": "2026-12-03T08:01:12.090Z",
+    "subjectLine": "feat: the cube's sea on the island's sphere in the look real",
+    "parts": [
+      {
+        "hours": 40.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "an FFT sea re-mapped onto a sphere with three LOD regimes and a glitter lobe is rendering work with no routine part"
+      },
+      {
+        "hours": 8.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "the shore's look — shallows, foam, wet sand — is judged by eye against the cube's"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-03T08:00:26.849Z",
+    "contextTokens": 116136,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 45452,
+      "cacheReadTokens": 497465,
+      "outputTokens": 2314,
+      "thinkingTokens": 518,
+      "responses": 5,
+      "costUsd": 0.919365
+    }
+  },
+  "sessionId": "25557f45-56d8-4004-9171-c5e6756170f9",
+  "branch": "claude/island-sea",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzwPpKGuwKZKb3bVgQE",
+  "operator": null,
+  "firstResponseAt": "2026-12-03T07:59:57.412Z",
+  "lastResponseAt": "2026-12-03T08:26:37.733Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 149,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 425762,
+    "cacheReadTokens": 12458908,
+    "outputTokens": 86393,
+    "thinkingTokens": 38788,
+    "responses": 77,
+    "costUsd": 12.760885599999998
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-fable-5-2/standard": {
+      "inputTokens": 149,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 425762,
+      "cacheReadTokens": 12458908,
+      "outputTokens": 86393,
+      "thinkingTokens": 38788,
+      "responses": 77,
+      "costUsd": 12.760885599999998
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-03T08:06:05.217Z",
+      "trigger": "auto",
+      "compactedFrom": 229406,
+      "summaryChars": 20277,
+      "reorientation": {
+        "endedBy": "oriented",
+        "endedOn": null,
+        "endedAt": "2026-12-03T08:09:00.523Z",
+        "contextTokens": 182917,
+        "spend": {
+          "inputTokens": 16,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 108717,
+          "cacheReadTokens": 1134849,
+          "outputTokens": 10473,
+          "thinkingTokens": 7645,
+          "responses": 8,
+          "costUsd": 2.3854898
+        }
+      },
+      "rereads": {
+        "calls": 13,
+        "byTool": {
+          "Read": 13
+        },
+        "estimatedTokens": 31091,
+        "estimatedUsd": 0.6294131999999999
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-03T08:15:24.981Z",
+      "trigger": "auto",
+      "compactedFrom": 224311,
+      "summaryChars": 17741,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/pages/island/ui/real/sea/planet-sea.wgsl",
+        "endedAt": "2026-12-03T08:17:47.461Z",
+        "contextTokens": 167433,
+        "spend": {
+          "inputTokens": 25,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 91540,
+          "cacheReadTokens": 1817317,
+          "outputTokens": 7628,
+          "thinkingTokens": 4201,
+          "responses": 13,
+          "costUsd": 2.1334234000000003
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 2735,
+        "estimatedUsd": 0.053796000000000004
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 10,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 3049,
+    ".json": 8,
+    ".ts": 10937,
+    ".wgsl": 2593,
+    ".tsx": 6,
+    ".yaml": -149,
+    ".scss": 7
+  }
+}
