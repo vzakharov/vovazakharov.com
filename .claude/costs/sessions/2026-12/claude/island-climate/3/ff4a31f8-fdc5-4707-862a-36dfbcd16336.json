@@ -1,0 +1,90 @@
+{
+  "total": {
+    "inputTokens": 23,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 77728,
+    "cacheReadTokens": 1392935,
+    "outputTokens": 7447,
+    "thinkingTokens": 1076,
+    "responses": 12,
+    "costUsd": 1.0494430000000001
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "Write",
+    "endedOn": "docs/remove-before-merging/island-climate/revive.md",
+    "endedAt": "2026-12-03T08:00:34.904Z",
+    "contextTokens": 139231,
+    "spend": {
+      "inputTokens": 19,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 73538,
+      "cacheReadTokens": 1115010,
+      "outputTokens": 3273,
+      "thinkingTokens": 837,
+      "responses": 10,
+      "costUsd": 0.876842
+    }
+  },
+  "sessionId": "ff4a31f8-fdc5-4707-862a-36dfbcd16336",
+  "branch": "claude/island-climate",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzyMuGtHLdewk2L953X",
+  "operator": null,
+  "firstResponseAt": "2026-12-03T07:59:50.783Z",
+  "lastResponseAt": "2026-12-03T08:01:07.672Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 23,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 77728,
+    "cacheReadTokens": 1392935,
+    "outputTokens": 7447,
+    "thinkingTokens": 1076,
+    "responses": 12,
+    "costUsd": 1.0494430000000001
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 23,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 77728,
+      "cacheReadTokens": 1392935,
+      "outputTokens": 7447,
+      "thinkingTokens": 1076,
+      "responses": 12,
+      "costUsd": 1.0494430000000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 10,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 2023,
+    ".json": 2,
+    ".ts": 3945,
+    ".wgsl": 905,
+    ".tsx": 6,
+    ".yaml": -244
+  }
+}
