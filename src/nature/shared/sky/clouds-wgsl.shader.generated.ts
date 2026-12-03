@@ -10,6 +10,7 @@ import { OUTDOOR_FRAME } from '../outdoors/outdoor-frame';
 import { CLOUD_BODY } from './cloud-body.shader.generated';
 import { CLOUD_NOISE } from './cloud-noise.shader.generated';
 import { CLOUD_NOISE_NUMBERS } from './cloud-noise-numbers';
+import { CLOUD_PHASE } from './cloud-phase.shader.generated';
 import { CLOUDS_NUMBERS } from './clouds-numbers';
 
 export const CLOUDS_WGSL = wgsl(
@@ -32,19 +33,6 @@ fn airBetween(away: f32, h: f32) -> vec3f {
 fn reachOf(y: f32, h: f32) -> f32 {
   let bend = (1.0 - y * y) / (2.0 * EARTH_RADIUS);
   return 2.0 * h / (y + sqrt(y * y + 4.0 * bend * h));
-}
-
-/// Henyey and Greenstein's phase function for asymmetry \`g\` at cosine \`c\`,
-/// against an even scatterer's.
-fn henyeyCloud(c: f32, g: f32) -> f32 {
-  return (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * c, 1.5);
-}
-
-/// How much brighter than an even scatterer a cloud's first scattering is
-/// along a ray at cosine \`c\` to the sun: the silver lining and the
-/// brightening of a cloud seen with the sun behind the eye.
-fn cloudPhase(c: f32) -> f32 {
-  return 0.65 * henyeyCloud(c, 0.6) + 0.35 * henyeyCloud(c, -0.3);
 }
 
 /// What a cloud sends toward the eye from a point \`h\` km up, per unit of its
@@ -308,6 +296,7 @@ fn skyAlong(dir: vec3f, jitter: f32) -> vec4f {
   SUN,
   CLEAR_SKY,
   CLOUD_BODY,
+  CLOUD_PHASE,
   CLOUD_NOISE,
   CLOUD_NOISE_NUMBERS,
   CLOUDS_NUMBERS,

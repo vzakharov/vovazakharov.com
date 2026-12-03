@@ -1,0 +1,107 @@
+// The deck: where which kind of cloud stands, and how much water a point of
+// it holds. Points are metres about the eye; heights metres over the sea.
+
+import super::clouds_block::{clouds, cloudSampler, shapeMap, detailMap};
+import super::clouds_numbers::{CLOUDS_PERIODS, CLOUDS_BODY, CLOUDS_SWELL, CLOUDS_FINE, CLOUDS_WEATHER, CLOUDS_KIND, SHAPE_TEXELS, DETAIL_TEXELS, STRATUS_BASE, STRATUS_TOP, CUMULUS_BASE, CUMULUS_LOW, CUMULUS_HIGH};
+
+/// What a metre of the densest cloud takes out of a beam.
+const DECK_EXTINCTION = 0.045;
+
+/// The weather over a point: each kind's cover, 0 to 1, and how high the
+/// cumulus there towers.
+struct Weather {
+  cumulus: f32,
+  stratus: f32,
+  cirrus: f32,
+  tops: f32,
+}
+
+/// The volume `map`, `texels` a side, at the point `about` the eye on the
+/// anchor `which`, stretched `stretch` times along each axis, filtered over
+/// `footprint` metres.
+fn noiseOn(
+  which: i32,
+  about: vec3f,
+  stretch: vec3f,
+  footprint: f32,
+  texels: f32,
+  detail: bool,
+) -> vec4f {
+  let period = CLOUDS_PERIODS[which];
+  let at = (clouds.anchor[which].xyz + about) / period * stretch;
+  let level = max(log2(footprint * texels / period), 0.0);
+  if (detail) {
+    return textureSampleLevel(detailMap, cloudSampler, at, level);
+  }
+  return textureSampleLevel(shapeMap, cloudSampler, at, level);
+}
+
+/// `value` taken from `[least, 1]` to `[0, 1]`, nothing under `least`.
+fn rise(value: f32, least: f32) -> f32 {
+  return clamp((value - least) / max(1.0 - least, 1e-3), 0.0, 1.0);
+}
+
+/// The weather over the point `about` the eye: wide patches of cloud and
+/// clear, and within them belts where the deck is a flat stratus and others
+/// where it heaps into cumulus.
+fn weatherAt(about: vec3f) -> Weather {
+  let wide =
+    noiseOn(CLOUDS_WEATHER, about, vec3f(1.0), 1e5, SHAPE_TEXELS, false);
+  let kind = noiseOn(CLOUDS_KIND, about, vec3f(1.0), 1e5, SHAPE_TEXELS, false);
+  let cover = smoothstep(0.36, 0.66, 0.7 * wide.r + 0.3 * kind.g);
+  let flat = smoothstep(0.45, 0.62, kind.b);
+  return
+    Weather(
+      cover * (1.0 - 0.85 * flat),
+      cover * flat,
+      smoothstep(0.42, 0.68, wide.b),
+      mix(CUMULUS_LOW, CUMULUS_HIGH, smoothstep(0.45, 0.9, wide.r)),
+    );
+}
+
+/// The water at the point `about` the eye and `height` over the sea, 0 to
+/// 1, under `weather`; `footprint` is the metres a texel of the frame spans
+/// there, which sets how fine a noise it can show; `frayed` adds the detail.
+fn deckWater(
+  about: vec3f,
+  height: f32,
+  weather: Weather,
+  footprint: f32,
+  frayed: bool,
+) -> f32 {
+  let up = (height - CUMULUS_BASE) / (weather.tops - CUMULUS_BASE);
+  let flatUp = (height - STRATUS_BASE) / (STRATUS_TOP - STRATUS_BASE);
+  let inCumulus = up > 0.0 && up < 1.0 && weather.cumulus > 0.01;
+  let inStratus = flatUp > 0.0 && flatUp < 1.0 && weather.stratus > 0.01;
+  if (!inCumulus && !inStratus) {
+    return 0.0;
+  }
+  let body = noiseOn(CLOUDS_BODY, about, vec3f(1.0), footprint, SHAPE_TEXELS, false);
+  let swell =
+    noiseOn(CLOUDS_SWELL, about, vec3f(1.0), footprint, SHAPE_TEXELS, false);
+  var water = 0.0;
+  if (inCumulus) {
+    let shape = 0.5 * body.r + 0.3 * swell.b + 0.2 * body.g;
+    // A cloud is broad at its flat base and narrows to its crown: the cover
+    // it needs rises with height.
+    let cover =
+      weather.cumulus * mix(1.0, 0.45, up) * smoothstep(0.0, 0.06, up);
+    var heap = rise(shape, 1.0 - cover);
+    if (frayed && heap > 0.0) {
+      let fine =
+        noiseOn(CLOUDS_FINE, about, vec3f(1.0), footprint, DETAIL_TEXELS, true);
+      // Wisps under the base, knobs over the crown.
+      let fray = mix(1.0 - fine.r, 0.55 * fine.g + 0.45 * fine.a, smoothstep(0.1, 0.45, up));
+      heap = rise(heap, 0.4 * fray * (1.0 - 0.5 * heap));
+    }
+    water = heap;
+  }
+  if (inStratus) {
+    // Flat, and frayed only from beneath: a stratus deck is a sheet.
+    let sheet = 0.65 * swell.r + 0.35 * body.b;
+    let thick =
+      smoothstep(0.0, 0.35, flatUp) * (1.0 - smoothstep(0.55, 1.0, flatUp));
+    water = max(water, 0.55 * rise(sheet * thick, 1.0 - weather.stratus));
+  }
+  return water;
+}

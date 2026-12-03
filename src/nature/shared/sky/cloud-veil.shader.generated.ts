@@ -9,6 +9,7 @@ import { OUTDOOR_FRAME } from '../outdoors/outdoor-frame';
 import { CLOUD_BODY } from './cloud-body.shader.generated';
 import { CLOUD_NOISE } from './cloud-noise.shader.generated';
 import { CLOUD_NOISE_NUMBERS } from './cloud-noise-numbers';
+import { CLOUD_PHASE } from './cloud-phase.shader.generated';
 import { CLOUD_VEIL_NUMBERS } from './cloud-veil-numbers';
 import { CLOUDS_WGSL } from './clouds-wgsl.shader.generated';
 
@@ -89,5 +90,6 @@ fn cloudVeil(dir: vec3f) -> vec4f {
   CLOUD_NOISE_NUMBERS,
   CLOUD_VEIL_NUMBERS,
   CLOUD_BODY,
+  CLOUD_PHASE,
   CLOUDS_WGSL,
 );

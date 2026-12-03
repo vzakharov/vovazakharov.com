@@ -9,6 +9,7 @@ import package::nature::shared::outdoors::outdoor_frame::frame;
 import package::nature::shared::air::sun::{SUN_DIR, SKY_FILL, HORIZON_FILL, GROUND_FILL};
 import package::nature::shared::air::clear_sky::{clearSky, sunThrough};
 import super::cloud_body::{relief, cloudSolid, cloudWater, towardSun};
+import super::cloud_phase::{henyeyCloud, cloudPhase};
 import super::cloud_noise::{EARTH_RADIUS, Cloud, inField, cloudIn, cloudNoise2};
 import super::cloud_noise_numbers::{CLOUD_SALT, CLOUD_BASE, CLOUD_CEILING, CLOUD_REACH, CLOUD_CELL, CLOUD_BOUND, WIND_AXIS, WIND_SIDE};
 import super::clouds_numbers::{CLOUD_EXTINCTION, SKIN, CIRRUS_HEIGHT, CIRRUS_REACH, CLOUD_TILE_KM, RAYLEIGH_SCATTER, RAYLEIGH_HEIGHT, MIE_EXTINCTION, MIE_HEIGHT};
@@ -31,19 +32,6 @@ fn airBetween(away: f32, h: f32) -> vec3f {
 fn reachOf(y: f32, h: f32) -> f32 {
   let bend = (1.0 - y * y) / (2.0 * EARTH_RADIUS);
   return 2.0 * h / (y + sqrt(y * y + 4.0 * bend * h));
-}
-
-/// Henyey and Greenstein's phase function for asymmetry `g` at cosine `c`,
-/// against an even scatterer's.
-fn henyeyCloud(c: f32, g: f32) -> f32 {
-  return (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * c, 1.5);
-}
-
-/// How much brighter than an even scatterer a cloud's first scattering is
-/// along a ray at cosine `c` to the sun: the silver lining and the
-/// brightening of a cloud seen with the sun behind the eye.
-fn cloudPhase(c: f32) -> f32 {
-  return 0.65 * henyeyCloud(c, 0.6) + 0.35 * henyeyCloud(c, -0.3);
 }
 
 /// What a cloud sends toward the eye from a point `h` km up, per unit of its

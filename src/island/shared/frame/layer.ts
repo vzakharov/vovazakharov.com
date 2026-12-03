@@ -91,6 +91,11 @@ export type Stage = {
   readonly scene: PassShape;
   readonly frameLayout: GPUBindGroupLayout;
   readonly airLayout: GPUBindGroupLayout;
+  /**
+   * The air's group itself, refreshed before any layer's `prepare`: for a pass
+   * a layer encodes there on targets of its own.
+   */
+  readonly airGroup: GPUBindGroup;
   readonly counts: FrameCounts;
 };
 

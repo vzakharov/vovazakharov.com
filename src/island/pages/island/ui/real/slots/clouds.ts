@@ -1,4 +1,6 @@
 import type { LayerMaker } from '@/island/shared/frame';
 
-/** The clouds: the slot the real look draws them in, empty until they are written. */
-export const cloudsLayer: LayerMaker = () => null;
+import { cloudsLayer as shellClouds } from '../clouds/clouds-layer';
+
+/** The clouds' slot in the real look, drawn last, over all the rest. */
+export const cloudsLayer: LayerMaker = shellClouds;
