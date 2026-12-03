@@ -22,6 +22,12 @@ export const PLANET_SEA = wgsl(
 /// sphere keeps its depth that far behind itself, so the land wins where it
 /// sags: centimetres at a walker's horizon, under two pixels of ray from orbit.
 const WIDEST_CELL = 48.0;
+/// The least sine of the eye's line above the mean surface the lobes are
+/// asked about.
+const LOWEST_EYE = 0.004;
+/// The most a pixel of sea shows, in the air's units: the sun's mirror in
+/// calm water, which is as far as the glitter goes.
+const SEA_BRIGHTEST = 1.2e4;
 /// Water's index of refraction.
 const WATER_INDEX = 1.333;
 /// The depth, metres, under which the wind's waves are stilled by the bed.
@@ -122,7 +128,11 @@ fn seaLight(
   waves.spread *= stirred * stirred;
   waves.squeeze *= stirred;
   waves.spread += vec3f(UNSEEN_SPREAD, UNSEEN_SPREAD, 0.0);
-  let eyeward = toEye * lobes;
+  // At the horizon the eye's line lies in the mean surface, or under it by
+  // a tile's sag, where a facet's seen area has no meaning: the eye is held
+  // a little above it.
+  let level = toEye * lobes;
+  let eyeward = normalize(vec3f(level.x, max(level.y, LOWEST_EYE), level.z));
 
   let lift = dot(normal, frame.sun.xyz);
   let fill = seaSkyFill(lift);
@@ -175,7 +185,8 @@ fn seaLight(
   let surf = smoothstep(0.7, 0.05, column) * mix(0.45, 1.0, wash);
   let thick = max(whitecaps(waves.squeeze), surf);
   let foam = foamOn(place, normal, white, thick, pixel);
-  return throughAir(mix(water, foam.rgb, foam.w), place);
+  let lit = clamp(mix(water, foam.rgb, foam.w), vec3f(0.0), vec3f(SEA_BRIGHTEST));
+  return throughAir(lit, place);
 }
 
 struct SeaSphereLit {

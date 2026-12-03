@@ -92,6 +92,10 @@ fn wavesOn(
         );
     }
   }
+  // Each map's variances are clamped apart from its covariance, so the three
+  // are held to what some spread of slopes could have.
+  let bound = sqrt(max(waves.spread.x * waves.spread.y, 0.0));
+  waves.spread.z = clamp(waves.spread.z, -bound, bound);
   return waves;
 }
 `,
