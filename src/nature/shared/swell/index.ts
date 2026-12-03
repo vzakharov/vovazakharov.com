@@ -11,4 +11,3 @@ export {
   WAVES,
 } from './swell';
 export { SWELL_COURSE } from './swell-course';
-export { SWELL_TRAIN } from './swell-train.shader.generated';
