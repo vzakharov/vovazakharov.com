@@ -1,0 +1,108 @@
+{
+  "total": {
+    "inputTokens": 25,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 80041,
+    "cacheReadTokens": 1560298,
+    "outputTokens": 10516,
+    "thinkingTokens": 1483,
+    "responses": 13,
+    "costUsd": 2.0135556
+  },
+  "estimate": {
+    "at": "2026-12-03T08:02:12.810Z",
+    "subjectLine": "feat: valleys carved by the drainage network, built in a worker",
+    "parts": [
+      {
+        "hours": 10.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "carving the height function from a spatially indexed network inside tile workers, seamless across levels of detail and within a first-frame budget"
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "judging valley profiles on shot pairs at three heights and explaining the map's pole and face-edge artifacts takes an eye for terrain"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-03T08:00:11.677Z",
+    "contextTokens": 107623,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 41481,
+      "cacheReadTokens": 65283,
+      "outputTokens": 424,
+      "thinkingTokens": 0,
+      "responses": 1,
+      "costUsd": 0.6937285999999999
+    }
+  },
+  "sessionId": "043b1c1d-ee26-4e37-bbc6-2ed8c835ab46",
+  "branch": "claude/island-rivers",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCZ111UWP7u4hHozNxAKA",
+  "operator": null,
+  "firstResponseAt": "2026-12-03T08:00:05.628Z",
+  "lastResponseAt": "2026-12-03T08:02:24.209Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 25,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 80041,
+    "cacheReadTokens": 1560298,
+    "outputTokens": 10516,
+    "thinkingTokens": 1483,
+    "responses": 13,
+    "costUsd": 2.0135556
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-fable-5-2/standard": {
+      "inputTokens": 25,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 80041,
+      "cacheReadTokens": 1560298,
+      "outputTokens": 10516,
+      "thinkingTokens": 1483,
+      "responses": 13,
+      "costUsd": 2.0135556
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 10,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 2512,
+    ".json": 3,
+    ".ts": 5370,
+    ".wgsl": 961,
+    ".tsx": 6,
+    ".yaml": -178
+  }
+}
