@@ -1,0 +1,91 @@
+{
+  "total": {
+    "inputTokens": 65,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 145862,
+    "cacheReadTokens": 5783867,
+    "outputTokens": 19512,
+    "thinkingTokens": 6439,
+    "responses": 34,
+    "costUsd": 1.3570847000000001
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "Edit",
+    "endedOn": "src/island-board/app/config/island/rivers.yaml",
+    "endedAt": "2026-12-03T15:07:05.609Z",
+    "contextTokens": 158189,
+    "spend": {
+      "inputTokens": 22,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 93065,
+      "cacheReadTokens": 1396238,
+      "outputTokens": 7778,
+      "thinkingTokens": 3926,
+      "responses": 11,
+      "costUsd": 0.5897078
+    }
+  },
+  "sessionId": "f1f3d483-3e94-5b1d-aaf9-ac8c5f949d14",
+  "branch": "claude/island-board",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are the board keeper of the island `/carte-blanche` run; the lead is `session_01WLCYzx9AHgVwSKJhKGdUch`. Your branch is `claude/island-board`, started from …",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzwfFzxR58DaqNYATSk",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-03T15:05:58.069Z",
+  "lastResponseAt": "2026-12-03T15:09:12.312Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 65,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 145862,
+    "cacheReadTokens": 5783867,
+    "outputTokens": 19512,
+    "thinkingTokens": 6439,
+    "responses": 34,
+    "costUsd": 1.3570847000000001
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-sonnet-5-5/standard": {
+      "inputTokens": 65,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 145862,
+      "cacheReadTokens": 5783867,
+      "outputTokens": 19512,
+      "thinkingTokens": 6439,
+      "responses": 34,
+      "costUsd": 1.3570847000000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 5380,
+    ".json": 8,
+    ".ts": 14514,
+    ".wgsl": 3364,
+    ".tsx": 6,
+    ".yaml": 226,
+    ".scss": 7
+  }
+}
