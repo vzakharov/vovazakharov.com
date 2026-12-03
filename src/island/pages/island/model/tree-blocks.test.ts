@@ -44,7 +44,7 @@ function stand(height: number, tier = 0) {
 
 /** The forms the trees of level ground `height` up are drawn in. */
 const forms = (height: number) =>
-  new Set(stand(height).cells.flat().map(formOf));
+  new Set(stand(height).cells.flat().map((tree) => formOf(tree)));
 
 describe('tree blocks', () => {
   it('the blocks about a point hold every placing cell about it, once', () => {
