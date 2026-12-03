@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 106,
+    "inputTokens": 118,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 349878,
-    "cacheReadTokens": 8826948,
-    "outputTokens": 62208,
-    "thinkingTokens": 20334,
-    "responses": 55,
-    "costUsd": 9.852605599999995
+    "cacheWrite1hTokens": 360133,
+    "cacheReadTokens": 10030580,
+    "outputTokens": 67447,
+    "thinkingTokens": 20811,
+    "responses": 61,
+    "costUsd": 10.467067999999996
   },
   "estimate": {
     "at": "2026-12-02T23:45:53.351Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01WLCZ111UWP7u4hHozNxAKA",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-02T23:40:41.949Z",
-  "lastResponseAt": "2026-12-03T00:04:12.945Z",
+  "lastResponseAt": "2026-12-03T00:07:43.949Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 106,
+    "inputTokens": 118,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 349878,
-    "cacheReadTokens": 8826948,
-    "outputTokens": 62208,
-    "thinkingTokens": 20334,
-    "responses": 55,
-    "costUsd": 9.852605599999995
+    "cacheWrite1hTokens": 360133,
+    "cacheReadTokens": 10030580,
+    "outputTokens": 67447,
+    "thinkingTokens": 20811,
+    "responses": 61,
+    "costUsd": 10.467067999999996
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 106,
+      "inputTokens": 118,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 349878,
-      "cacheReadTokens": 8826948,
-      "outputTokens": 62208,
-      "thinkingTokens": 20334,
-      "responses": 55,
-      "costUsd": 9.852605599999995
+      "cacheWrite1hTokens": 360133,
+      "cacheReadTokens": 10030580,
+      "outputTokens": 67447,
+      "thinkingTokens": 20811,
+      "responses": 61,
+      "costUsd": 10.467067999999996
     }
   },
   "warnings": [],
@@ -133,7 +133,7 @@
     ".md": 1489,
     ".json": 2,
     ".yaml": -266,
-    ".ts": 3204,
+    ".ts": 3203,
     ".wgsl": 911
   }
 }
