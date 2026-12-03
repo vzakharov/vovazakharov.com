@@ -1,5 +1,5 @@
 export { AIR_LIT } from './air-lit.shader.generated';
-export { FRAME_BLOCK, FRAME_BLOCK_BYTES, packFrame } from './frame-block';
+export { FRAME_BLOCK, FRAME_BLOCK_BYTES, into, packFrame } from './frame-block';
 export { LAMPS } from './lamps.shader.generated';
 export type {
   Eyed,
