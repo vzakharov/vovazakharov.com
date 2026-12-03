@@ -3,7 +3,7 @@ import { moved, scaled, type Vec3 } from '@/gpu/shared/view';
 
 import { DOORWAY } from '@/cube/shared/cube-boundary';
 
-import { islandHeight } from './island-height';
+import { islandHeight } from '../../height';
 import { CUBE_AT, CUBE_BOX } from './place';
 
 /**

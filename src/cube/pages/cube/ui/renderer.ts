@@ -16,8 +16,9 @@ import {
 import { createTemporalResolve } from '@/gpu/shared/temporal';
 import { inverse, type Seen } from '@/gpu/shared/view';
 
+import type { SeenAt } from '@/nature/shared/lib/seen';
+
 import { SUN_DIR } from '@/cube/shared/cube-boundary';
-import type { SeenAt } from '@/cube/shared/lib/clock';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Laddered } from '@/cube/entities/island';
 import { SKY_METRES } from '@/cube/widgets/outdoors';

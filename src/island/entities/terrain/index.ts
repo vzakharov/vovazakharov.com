@@ -11,6 +11,22 @@ export {
   type SphereField,
 } from './coast-field';
 export {
+  buildDrainage,
+  cellAt,
+  cellCentre,
+  cellCount,
+  course,
+  deltaArms,
+  lakes,
+  NOWHERE,
+  type Reach,
+  reaches,
+  riverWidth,
+  runoff,
+  SECONDS_A_YEAR,
+  worldBends,
+} from './drainage';
+export {
   type CoastDistance,
   detailedCoast,
   heightAtSphere,

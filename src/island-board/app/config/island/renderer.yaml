@@ -71,7 +71,7 @@ items:
     updated: [2026-12-02T20:40:00.000Z, agent:board]
     box: [6063, 5736, 440]
     src: images/renderer-first-tile-10km.webp
-    text: "After: the new renderer's first picture, the inlet from 10 km, drawn by raw WebGPU in the look `real`. The land is lit and green by height, with a sand-coloured fringe at the waterline; the sea is a flat dark-blue stand-in and there is no sky yet. Everything the run decorates lands on this."
+    text: "The new renderer's scaffold, not its final look: the inlet from 10 km, drawn by raw WebGPU in the look `real`. The land is coloured by height only, with a sand-coloured fringe at the waterline; the sea is a flat dark-blue stand-in, and there is no sky, haze, forest or cloud yet. The two three.js frames on the left win this pair until the sea and air land on `real`."
   - id: img-renderer-first-tile-10km-three-plain
     type: image
     updated: [2026-12-02T23:30:00.000Z, agent:board]
@@ -118,8 +118,8 @@ items:
     updated: [2026-12-02T23:45:00.000Z, agent:board]
     box: [6063, 6250, 680, yellow]
     text: "The frame kit is merged and nothing moved. The cube's frame pipeline went into the shared `gpu` layer, and all 6 outdoor and 12 indoor frames match a reference shot at the old code pixel for pixel. Three more pairs (wake-cube, ladder-foot, doorway-out) are in `docs/remove-before-merging/frames/gpu-kit/` on the branch."
-  - id: renderer-rivers-started
+  - id: renderer-preview-slot
     type: sticky
-    updated: [2026-12-02T23:45:00.000Z, agent:board]
-    box: [6063, 6600, 680, yellow]
-    text: "Rivers started, on the operator's word: a pure model that generates rivers procedurally and deterministically across worlds, world 1 included (branch `claude/island-rivers`). No frames yet; the first map goes here when it is pushed."
+    updated: [2026-12-03T00:00:00.000Z, agent:board]
+    box: [6063, 6520, 680, yellow]
+    text: "The renderer's branch is on preview slot 2, https://preview2.vovazakharov.com/island (key 4), once its build finishes."

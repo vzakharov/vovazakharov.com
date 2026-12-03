@@ -3,9 +3,10 @@
 
 import { HASH, wgsl } from '@/gpu/shared/shader';
 
-import { SUN } from '@/cube/shared/cube-boundary';
+import { SUN } from '@/nature/shared/air';
+import { OUTDOOR_FRAME } from '@/nature/shared/outdoors';
+import { SKY } from '@/nature/shared/sky';
 
-import { OUTDOOR_FRAME, SKY } from '../../../stage';
 import { SHELL_SALT } from './shell-salt';
 
 export const SHELL_MATERIAL = wgsl(
