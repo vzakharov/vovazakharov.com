@@ -28,6 +28,11 @@ items:
     box: [6543, 5186, 440]
     src: images/renderer-island-forest-2m.webp
     text: "The island at 2 m in the forest at the inlet's head: faceted crowns, ground as blurred noise, 8-bit frame with no tone curve."
+  - id: renderer-sea-in-progress
+    type: sticky
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [7063, 5186, 860, yellow]
+    text: 'Sea in `real`: in progress, first frame exists, pairs to follow.'
   - id: renderer-decision
     type: sticky
     updated: [2026-12-02T20:15:00.000Z, agent:lead]
