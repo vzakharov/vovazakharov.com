@@ -3,9 +3,9 @@ import { cross, R, scaled, sub, sum, type Vec3 } from '@/island/shared/globe';
 import { floodOf } from './carve';
 import { type RiverNetwork, STATION } from './network';
 
-/** A river's water stands at least this far under the ground at its course and its shores, metres. */
+/** A river's water stands at least this far under the ground at its course and its flood's edges (`floodOf`), metres. */
 const UNDER_GROUND = 0.5;
-/** Ground this far over a station's water is past any relief that could reach under it, metres: the station's shores go unsampled. */
+/** Ground this far over a station's water is past any relief that could reach under it, metres: the edges of its flood go unsampled. */
 const CLEAR = 8;
 /** A segment is sampled along its length where ground at either end comes within this of the water, metres. */
 const SEGMENT_CLEAR = 1;
@@ -17,7 +17,7 @@ const EASE = 0.02;
 /**
  * `network` with every station's water lowered onto the land it crosses: no
  * higher than `ground` — the fine ground's height over a direction, metres —
- * less `UNDER_GROUND`, at the station, at its two shores and along its
+ * less `UNDER_GROUND`, at the station, at its flood's two edges and along its
  * segments, nor than the station before it on its course, nor than any other
  * station at its place, where reaches meet; never under the sea's level; and a
  * lowering eased out upstream at `EASE`, so the water's surface never steps. A
