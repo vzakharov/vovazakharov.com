@@ -1,18 +1,36 @@
 items:
   - id: z-rivers
     type: zone
-    updated: [2026-12-03T00:00:00.000Z, agent:board]
-    box: [8023, 3606, 1500, 700, blue]
+    updated: [2026-12-03T00:15:00.000Z, agent:board]
+    box: [8023, 3606, 2560, 660, blue]
     text: 'Rivers — 2026-12-02'
   - id: img-rivers-world-1-before
     type: image
-    updated: [2026-12-03T00:00:00.000Z, agent:board]
+    updated: [2026-12-03T00:15:00.000Z, agent:board]
     box: [8063, 3690, 460]
     src: images/rivers-world-1-before.webp
     text: 'Before: world 1 framed on its land, no rivers. The frame shows a sage-green island of ragged peninsulas and islets on pale blue sea, with tan relief in the middle and two long arms pointing north.'
   - id: img-rivers-world-1-after
     type: image
-    updated: [2026-12-03T00:00:00.000Z, agent:board]
+    updated: [2026-12-03T00:15:00.000Z, agent:board]
     box: [8543, 3690, 460]
     src: images/rivers-world-1-after.webp
-    text: 'After: the first drainage network, on 10 km cells. It is crude: rivers follow the grid in straight diagonals across the flats, there are no meanders, widths come in three steps, and lakes are a few light-blue specks in the north. The frame shows dark blue lines running from the tan highlands to the coast, thickest in the middle.'
+    text: 'After: the first drainage network, 547 reaches, 190 of them reaching the sea, the largest carrying 37,893 m³/s. It is still crude: straight parallel runs where rivers cross flat ground, and line thickness is ink by discharge, not true width. The frame shows dark blue lines running from the tan highlands to the coast, thickest through the middle, with a few parallel stripes at the centre-right.'
+  - id: img-rivers-world-0-before
+    type: image
+    updated: [2026-12-03T00:15:00.000Z, agent:board]
+    box: [9063, 3690, 460]
+    src: images/rivers-world-0-before.webp
+    text: 'Before: Earth with relief and coast but no rivers. The frame shows a sage-green world map with tan mountain ranges on pale blue sea.'
+  - id: img-rivers-world-0-after
+    type: image
+    updated: [2026-12-03T00:15:00.000Z, agent:board]
+    box: [9543, 3690, 460]
+    src: images/rivers-world-0-after.webp
+    text: 'After: the same drainage on Earth, with rain still uniform. That puts rivers across the Sahara and on the ice sheets, and blue blobs of filled basins over India and south China. The frame shows dark blue lines on every continent, a large lake in West Antarctica, and a long river along the south coast of Antarctica. Rain from the climate model is next, then valleys carved into the land.'
+  - id: img-rivers-world-1-first-crude
+    type: image
+    updated: [2026-12-03T00:20:00.000Z, agent:board]
+    box: [10063, 3690, 460]
+    src: images/rivers-world-1-first-crude.webp
+    text: 'The very first attempt, the operator''s own screenshot: world 1 on 39 km cells, rivers as blue blobs. His verdict: "lol that''s something worth pinning on the board". The frame shows thick dark-blue slabs and blocks filling the middle of the island and its two northern arms, more blob than river.'

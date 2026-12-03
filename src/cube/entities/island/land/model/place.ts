@@ -13,7 +13,7 @@ import {
 } from '@/cube/shared/cube-boundary';
 import { ROOM_HEIGHT } from '@/cube/shared/lib/room-shape';
 
-import { islandHeight } from './island-height';
+import { islandHeight } from '../../height';
 
 /** How far the cube's underside hangs over the sand beneath its middle. */
 const HOVER = 1.1;

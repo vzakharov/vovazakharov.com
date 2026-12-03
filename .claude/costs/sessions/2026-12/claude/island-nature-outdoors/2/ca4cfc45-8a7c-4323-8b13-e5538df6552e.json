@@ -1,0 +1,87 @@
+{
+  "total": {
+    "inputTokens": 27,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 80613,
+    "cacheReadTokens": 1607455,
+    "outputTokens": 10214,
+    "thinkingTokens": 1571,
+    "responses": 14,
+    "costUsd": 2.0200749999999994
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-02T22:55:56.274Z",
+    "contextTokens": 111075,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 40585,
+      "cacheReadTokens": 274863,
+      "outputTokens": 931,
+      "thinkingTokens": 146,
+      "responses": 3,
+      "costUsd": 0.7416206
+    }
+  },
+  "sessionId": "ca4cfc45-8a7c-4323-8b13-e5538df6552e",
+  "branch": "claude/island-nature-outdoors",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzzo3PhgtskHu2t8cTJ",
+  "operator": null,
+  "firstResponseAt": "2026-12-02T22:55:40.376Z",
+  "lastResponseAt": "2026-12-02T22:57:22.333Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 27,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 80613,
+    "cacheReadTokens": 1607455,
+    "outputTokens": 10214,
+    "thinkingTokens": 1571,
+    "responses": 14,
+    "costUsd": 2.0200749999999994
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-fable-5-2/standard": {
+      "inputTokens": 27,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 80613,
+      "cacheReadTokens": 1607455,
+      "outputTokens": 10214,
+      "thinkingTokens": 1571,
+      "responses": 14,
+      "costUsd": 2.0200749999999994
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 8,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 193,
+    ".ts": 151,
+    ".wgsl": 14
+  }
+}

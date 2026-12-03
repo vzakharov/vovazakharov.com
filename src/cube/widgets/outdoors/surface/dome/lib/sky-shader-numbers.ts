@@ -1,6 +1,6 @@
 import { f32, wgsl } from '@/gpu/shared/shader';
 
-import { FAR_METRES } from '../../../stage';
+import { FAR_METRES } from '@/nature/shared/outdoors';
 
 /** `FAR_METRES`, the camera's far plane, as the WGSL constant of that name. */
 export const SKY_SHADER_NUMBERS = wgsl(

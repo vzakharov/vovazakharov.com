@@ -366,14 +366,18 @@ is the lead's: read it, never edit it.
 - **In flight**: trees in `real` (`claude/island-trees`, from the renderer's
   c9b3f892): instanced through the tenant seam first, then a branching skeleton
   with leaf clusters, GPU-baked impostors, a canopy with depth.
-- **In flight**: rivers as a pure model (`claude/island-rivers`), judged on maps
-  of both worlds, the height seam designed and not built; the climate model
-  (`claude/island-climate`), its hill-rain speckle and dry subtropics being
-  fixed; the outdoors move (`claude/island-nature-outdoors`), sand done, the
-  water's look left; the board keeper.
-- **Left, wave 1**: the frame kit moved from `src/cube/pages/cube` into `gpu`;
-  outdoors moved from `src/cube/widgets/outdoors` into `nature`; the island's
-  raw-WebGPU renderer drawing land tiles as look `real`.
+- **Built**: the climate (merged from 30263c9c) and the drainage network,
+  `src/island/entities/terrain/drainage` (merged from a1f43fcc): a priority
+  flood from the coast on a cube-sphere grid, discharge, reaches, lakes, rolled
+  courses, deltas; world 1 at 10 km cells takes 21–28 s on one thread.
+- **In flight**: rivers, package 2 (`claude/island-rivers`): rain and
+  evaporation from the climate, flats, the build in a worker in about a second,
+  then valleys carved into the land's height in every look, water not yet drawn;
+  the climate's pass over East Asia, Brazil and the Great Plains; the outdoors
+  move (`claude/island-nature-outdoors`), merging the lead branch with the
+  water's look moved; the board keeper.
+- **Left, wave 1**: the outdoors move merged; `real` merged and presenting
+  through the kit.
 - **Left, wave 2** (parallel, on the new renderer): sea on the planet; air
   tables and sky; land materials with the cube's sand near the eye; trees;
   clouds; exposure, bloom and the temporal rung with a frame-time pass.

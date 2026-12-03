@@ -1,9 +1,3 @@
-export {
-  ATMOSPHERE,
-  extinctionAt,
-  perChannel,
-  sunTransmittance,
-} from './atmosphere';
 export { beamPatches, crossesBeam, DOOR_INNER } from './beam';
 export {
   type Box,
@@ -15,15 +9,6 @@ export {
 } from './frame';
 export { SHELL_TURN } from './shell-turn.shader.generated';
 export {
-  clearSky,
-  EYE_RADIUS,
-  hemisphereFill,
-  skyOf,
-  type SkyParts,
-  skyParts,
-} from './sky-light';
-export { SUN, SUN_DIR, SUN_LIGHT, SUN_WHITE } from './sun';
-export {
   INTERIOR_TURN,
   QUARTER_TURNS,
   type Quarters,
@@ -34,3 +19,4 @@ export {
   yawToRoom,
   yawToShell,
 } from './turn';
+export { SUN, SUN_DIR, SUN_LIGHT } from '@/nature/shared/air/sun';
