@@ -18,9 +18,11 @@ export {
   course,
   deltaArms,
   lakes,
+  NOWHERE,
   type Reach,
   reaches,
   riverWidth,
+  runoff,
   SECONDS_A_YEAR,
   worldBends,
 } from './drainage';
