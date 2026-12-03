@@ -1,6 +1,5 @@
 import { f32, vecf, wgsl } from '@/gpu/shared/shader';
 
-import { LAND_IRRADIANCE } from '../../lib/lamps';
 import {
   BAND_HEIGHTS,
   GROUND_STOPS,
@@ -30,7 +29,6 @@ const constantOf = (material: string) =>
 export const LAND_CONSTANTS = wgsl(
   'island/pages/island/ui/real/land-constants',
   /* wgsl */ `
-const LAND_IRRADIANCE = ${f32(LAND_IRRADIANCE)};
 const GROUND_STOP_COUNT = ${String(GROUND_STOPS.length)};
 const GROUND_STOPS = array<vec4f, GROUND_STOP_COUNT>(
 ${GROUND_STOPS.map(([level, colour]) => `  ${vecf([...colour, level])},`).join('\n')}

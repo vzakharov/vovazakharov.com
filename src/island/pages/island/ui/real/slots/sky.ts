@@ -1,20 +1,13 @@
 import type { LayerMaker } from '@/island/shared/frame';
 
-import { linearOf } from '../../../lib/land-colour';
-import { skyColour } from '../../../lib/sky-colour';
+import { AIR_SKY } from '../air-sky.shader.generated';
 import { coverLayer } from '../cover-layer';
-import { FLAT_SKY } from '../flat-sky.shader.generated';
 
-/**
- * The sky's slot in the real look, drawn first: until a sky is written, one
- * colour by the eye's height and the daylight under it.
- */
+/** The sky's slot in the real look, drawn first: the clear air and the sun. */
 export const skyLayer: LayerMaker = (stage) =>
   coverLayer(stage, {
-    label: 'flat sky',
-    shader: FLAT_SKY,
-    entry: 'flatSky',
+    label: 'sky',
+    shader: AIR_SKY,
+    entry: 'airSkyFragment',
     depth: false,
-    block: ({ height, day }) =>
-      new Float32Array([...linearOf(skyColour(height, day)), 1]),
   });

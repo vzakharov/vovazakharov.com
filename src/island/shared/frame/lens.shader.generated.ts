@@ -1,0 +1,36 @@
+// Generated from lens.wgsl by `pnpm shaders:codegen`. Edit the
+// source, not here — the vet run regenerates this file and fails when it had to.
+
+import { wgsl } from '@/gpu/shared/shader/wgsl';
+
+export const LENS = wgsl(
+  'island/shared/frame/lens',
+  /* wgsl */ `
+@group(0) @binding(0) var lensScene: texture_2d<f32>;
+@group(0) @binding(1) var lensGlow: texture_2d<f32>;
+@group(0) @binding(2) var lensBilinear: sampler;
+
+/// What the scene's radiance is scaled by before the film: a white matte face
+/// square to the sun above the air prints just under white.
+const EXPOSURE = 0.3;
+
+/// The share of the bloom's spread the lens lets in.
+const GLOW = 0.03;
+
+/// The film's curve: scene light \`x\`, none of it negative, to the share of
+/// white it prints.
+fn lensFilm(x: vec3f) -> vec3f {
+  return (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
+}
+
+@fragment
+fn lensFragment(@builtin(position) at: vec4f) -> @location(0) vec4f {
+  let scene = textureLoad(lensScene, vec2i(at.xy), 0).rgb;
+  let uv = at.xy / vec2f(textureDimensions(lensScene));
+  let glow = textureSampleLevel(lensGlow, lensBilinear, uv, 0.0).rgb;
+  let light = max(scene + glow * GLOW, vec3f(0.0)) * EXPOSURE;
+  let printed = clamp(lensFilm(light), vec3f(0.0), vec3f(1.0));
+  return vec4f(pow(printed, vec3f(1.0 / 2.2)), 1.0);
+}
+`,
+);
