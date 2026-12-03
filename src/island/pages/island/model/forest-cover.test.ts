@@ -118,9 +118,10 @@ describe('tileCover', () => {
   );
   /** A coast 3 km off everywhere: no sand this high. */
   const { sand, rocky } = tileShore(() => 3000, tile);
-  const cover = tileCover(SEED, tile, sand);
+  const dry = () => false;
+  const cover = tileCover(SEED, tile, sand, dry);
   const low = { ...tile, heights: tile.heights.map(() => 5) };
-  const beach = tileCover(SEED, tile, tileShore(() => 100, low).sand);
+  const beach = tileCover(SEED, tile, tileShore(() => 100, low).sand, dry);
 
   it('holds one value per vertex of the mesh, skirt included', () => {
     assert.equal(cover.length, tile.heights.length);
@@ -140,6 +141,10 @@ describe('tileCover', () => {
   it('is bare where the tile is sand', () => {
     assert.ok(sand.every((value) => value === 0));
     assert.ok(beach.every((value) => value === 0));
+  });
+
+  it('is bare where a river runs', () => {
+    assert.ok(tileCover(SEED, tile, sand, () => true).every((v) => v === 0));
   });
 
   it('is rock only at the water of a stretch that is not calm', () => {

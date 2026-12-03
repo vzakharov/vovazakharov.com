@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 168,
+    "inputTokens": 225,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 287462,
-    "cacheReadTokens": 15390378,
-    "outputTokens": 56993,
-    "thinkingTokens": 18778,
-    "responses": 90,
-    "costUsd": 6.5183036
+    "cacheWrite1hTokens": 390673,
+    "cacheReadTokens": 20670891,
+    "outputTokens": 67106,
+    "thinkingTokens": 20950,
+    "responses": 119,
+    "costUsd": 8.602582199999999
   },
   "estimate": {
     "at": "2026-12-03T12:54:20.130Z",
@@ -58,18 +58,18 @@
   "url": "https://claude.ai/code/session_01WLCYzw7Vo1TTER9UtswK4c",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-03T12:52:04.937Z",
-  "lastResponseAt": "2026-12-03T13:04:38.392Z",
+  "lastResponseAt": "2026-12-03T13:27:15.734Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 168,
+    "inputTokens": 225,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 287462,
-    "cacheReadTokens": 15390378,
-    "outputTokens": 56993,
-    "thinkingTokens": 18778,
-    "responses": 90,
-    "costUsd": 6.5183036
+    "cacheWrite1hTokens": 390673,
+    "cacheReadTokens": 20670891,
+    "outputTokens": 67106,
+    "thinkingTokens": 20950,
+    "responses": 119,
+    "costUsd": 8.602582199999999
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +83,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 168,
+      "inputTokens": 225,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 287462,
-      "cacheReadTokens": 15390378,
-      "outputTokens": 56993,
-      "thinkingTokens": 18778,
-      "responses": 90,
-      "costUsd": 6.5183036
+      "cacheWrite1hTokens": 390673,
+      "cacheReadTokens": 20670891,
+      "outputTokens": 67106,
+      "thinkingTokens": 20950,
+      "responses": 119,
+      "costUsd": 8.602582199999999
     }
   },
   "warnings": [],
@@ -122,7 +122,38 @@
           "Read": 7
         },
         "estimatedTokens": 13968,
-        "estimatedUsd": 0.1917424
+        "estimatedUsd": 0.2420272
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-03T13:26:03.073Z",
+      "trigger": "auto",
+      "compactedFrom": 223943,
+      "summaryChars": 13103,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/pages/island/model/forest-cover.ts",
+        "endedAt": "2026-12-03T13:26:21.624Z",
+        "contextTokens": 143140,
+        "spend": {
+          "inputTokens": 10,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 71870,
+          "cacheReadTokens": 611141,
+          "outputTokens": 1298,
+          "thinkingTokens": 338,
+          "responses": 5,
+          "costUsd": 0.7231882000000001
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 787,
+        "estimatedUsd": 0.007083
       },
       "billedUsd": null
     }
@@ -138,8 +169,8 @@
   "branchLines": {
     ".md": 5199,
     ".json": 8,
-    ".ts": 14143,
-    ".wgsl": 3266,
+    ".ts": 14413,
+    ".wgsl": 3364,
     ".tsx": 6,
     ".yaml": 162,
     ".scss": 7

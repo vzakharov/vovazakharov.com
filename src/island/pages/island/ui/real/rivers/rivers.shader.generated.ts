@@ -26,8 +26,8 @@ const RIVER_BED = vec3f(0.24, 0.21, 0.15);
 const RIVER_FLOWS = 0.8;
 /// The water's height over the sea, metres, from which a mouth hands over to
 /// the sea, and by which it has.
-const RIVER_MOUTH_WHOLE = 1.5;
-const RIVER_MOUTH_GONE = 0.2;
+const RIVER_MOUTH_WHOLE = 0.6;
+const RIVER_MOUTH_GONE = 0.05;
 
 struct Rivers {
   /// The eye from the planet's centre, metres: the float nearest each
@@ -87,8 +87,7 @@ fn riverVertex(vertex: RiverVertex) -> RiverVarying {
   out.clip = frame.viewProjection * vec4f(out.about, 1.0);
   // The land far off is drawn coarser than its valleys are cut, and stands
   // over the water there: the ribbon is drawn a little nearer than it lies.
-  let far =
-    smoothstep(RIVER_COARSE_FROM, RIVER_COARSE_WHOLE, length(middle));
+  let far = smoothstep(RIVER_COARSE_FROM, RIVER_COARSE_WHOLE, length(middle));
   out.clip.z *= 1.0 + 0.03 * far;
   return out;
 }
@@ -126,14 +125,13 @@ fn riverFragment(in: RiverVarying) -> @location(0) vec4f {
   let beside = normalize(in.across - normal * dot(normal, in.across));
   let before = cross(normal, beside);
   let lobes = mat3x3f(beside, normal, before);
-  let pixel =
-    max(sqrt(length(dpdx(in.about)) * length(dpdy(in.about))), 1e-3);
+  let pixel = max(sqrt(length(dpdx(in.about)) * length(dpdy(in.about))), 1e-3);
   var waves: Waves;
   waves.spread = vec3f(UNSEEN_SPREAD, UNSEEN_SPREAD, 0.0);
-  ripple(&waves, in.plan, pixel, 4.7, 0.25, 0.05, 0.0);
-  ripple(&waves, in.plan, pixel, 2.3, -0.4, 0.06, 1.9);
-  ripple(&waves, in.plan, pixel, 1.1, 0.7, 0.07, 4.1);
-  ripple(&waves, in.plan, pixel, 0.45, -0.9, 0.08, 2.7);
+  ripple(&waves, in.plan, pixel, 4.7, 0.25, 0.12, 0.0);
+  ripple(&waves, in.plan, pixel, 2.3, -0.4, 0.13, 1.9);
+  ripple(&waves, in.plan, pixel, 1.1, 0.7, 0.14, 4.1);
+  ripple(&waves, in.plan, pixel, 0.45, -0.9, 0.15, 2.7);
   let lit =
     waterLight(in.about, normal, lobes, waves, max(in.column, 0.0), RIVER_BED);
   let water = clamp(lit.water, vec3f(0.0), vec3f(WATER_BRIGHTEST));
