@@ -1,0 +1,135 @@
+{
+  "total": {
+    "inputTokens": 68,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 237544,
+    "cacheReadTokens": 4731181,
+    "outputTokens": 22475,
+    "thinkingTokens": 4939,
+    "responses": 33,
+    "costUsd": 5.646484199999998
+  },
+  "estimate": {
+    "at": "2026-12-02T22:56:04.386Z",
+    "subjectLine": "feat: the air tables' quality passes, gates and adoption report",
+    "parts": [
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "the report states an API, costs and a disagreement with the cube's sky that two renderers act on unaided, so its author has to be the specialist"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-02T22:54:15.730Z",
+    "contextTokens": 111709,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 42028,
+      "cacheReadTokens": 276450,
+      "outputTokens": 1136,
+      "thinkingTokens": 296,
+      "responses": 3,
+      "costUsd": 0.773226
+    }
+  },
+  "sessionId": "ab72fc0e-4788-44f2-b9ee-45c2a50330dd",
+  "branch": "claude/island-air-tables",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzyf6PejuFueosEusUb",
+  "operator": null,
+  "firstResponseAt": "2026-12-02T22:53:46.895Z",
+  "lastResponseAt": "2026-12-02T23:01:36.277Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 68,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 237544,
+    "cacheReadTokens": 4731181,
+    "outputTokens": 22475,
+    "thinkingTokens": 4939,
+    "responses": 33,
+    "costUsd": 5.646484199999998
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-fable-5-2/standard": {
+      "inputTokens": 68,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 237544,
+      "cacheReadTokens": 4731181,
+      "outputTokens": 22475,
+      "thinkingTokens": 4939,
+      "responses": 33,
+      "costUsd": 5.646484199999998
+    }
+  },
+  "warnings": [
+    "1 responses were written with the usage their stream started with — no `stop_reason`, as a subagent's transcript writes each one — and no event to correct it, so their output tokens are a floor"
+  ],
+  "compactions": [
+    {
+      "at": "2026-12-02T22:59:33.881Z",
+      "trigger": "auto",
+      "compactedFrom": 223238,
+      "summaryChars": 11425,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 6,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 86844,
+          "cacheReadTokens": 369085,
+          "outputTokens": 1800,
+          "thinkingTokens": 532,
+          "responses": 3,
+          "costUsd": 1.5353690000000002
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 15,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".ts": 1976,
+    ".md": 751,
+    ".py": 406,
+    ".sh": 46,
+    ".json": 1,
+    ".prettierignore": 3,
+    ".wgsl": 911
+  }
+}

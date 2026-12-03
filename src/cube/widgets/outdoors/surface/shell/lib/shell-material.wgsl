@@ -5,9 +5,9 @@
 // satin that takes the sky as a soft sheen where the black mirrors it sharp.
 // Every motion is a whole number of turns in the hour.
 
-import package::cube::widgets::outdoors::stage::lib::outdoor_frame::frame;
-import package::cube::widgets::outdoors::stage::lib::sky::skyRadiance;
-import package::cube::shared::cube_boundary::sun::{SUN_LIGHT, SUN_DIR, SKY_FILL};
+import package::nature::shared::outdoors::outdoor_frame::frame;
+import package::nature::shared::sky::sky::skyRadiance;
+import package::nature::shared::air::sun::{SUN_LIGHT, SUN_DIR, SKY_FILL};
 import package::gpu::shared::shader::hash::{cellHash, unitOf, mix32};
 import super::shell_salt::SHELL_SALT;
 

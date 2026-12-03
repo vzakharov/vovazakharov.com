@@ -9,11 +9,13 @@
  *   pnpm shoot:island --no-build --look plain --set beauty
  *
  * The backend is WebGL2 by default, where the fine look draws everything but
- * the rippled sea. `--backend webgpu` asks for SwiftShader's Vulkan, which the
- * real look needs and draws on in a container without a GPU; three.js's looks
- * lose its device there at the first tile upload (`Instance dropped`, then
- * `createBuffer failed`), so their move never settles: for them it is for a
- * machine with a GPU.
+ * the rippled sea. `--backend webgpu` draws on SwiftShader's Vulkan in a
+ * container without a GPU, in the first installed Chromium whose WebGPU device
+ * survives a canvas (`launch` in `cdp.ts` probes for it), trying
+ * `PUPPETEER_EXECUTABLE_PATH` first and saying on stderr when it passes it over.
+ * The real look needs it; three.js's looks can lose the device there at the
+ * first tile upload (`Instance dropped`, then `createBuffer failed`), so their
+ * move never settles: for them it is for a machine with a GPU.
  *
  * Options: `--world N` (default 0, Earth), `--out <dir>` (default
  * tmp/island-shots), `--size WxH` (default 1600x1000, scale 1), `--look

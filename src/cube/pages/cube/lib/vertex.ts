@@ -1,6 +1,6 @@
 /// <reference types="@webgpu/types" />
 
-import { wgsl } from '@/cube/shared/shader';
+import { wgsl } from '@/gpu/shared/shader';
 
 import { LENS_STAGE } from './lens-stage.shader.generated';
 

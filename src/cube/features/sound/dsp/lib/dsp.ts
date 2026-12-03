@@ -1,6 +1,6 @@
 import type { Timed } from '@/kernel/shared/typings';
 
-import { hashOf, unitOf } from '@/cube/shared/shader';
+import { hashOf, unitOf } from '@/gpu/shared/shader';
 
 export const CYCLE = 2 * Math.PI;
 

@@ -2,9 +2,11 @@
 
 import type { CanDispose } from '@/kernel/shared/typings';
 
+import { DEPTH_FORMAT } from '@/gpu/shared/frame';
+
 import { createOutdoors, type Outdoors } from '@/cube/widgets/outdoors';
 
-import { DEPTH_FORMAT, type Lensed, SCENE_TARGETS } from './programs';
+import { type Lensed, SCENE_TARGETS } from './programs';
 
 /** The outside's layers, and the lens it is seen through. */
 type Outside = Lensed & { layers: Outdoors };
