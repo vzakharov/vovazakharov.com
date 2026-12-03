@@ -1,0 +1,42 @@
+items:
+  - id: z-clouds-real
+    type: zone
+    updated: [2026-12-03T15:50:00.000Z, agent:board]
+    box: [8023, 9150, 2960, 530, green]
+    text: 'Clouds in real — 2026-12-03 (before: three.js `fine`; after: `real`)'
+  - id: img-clouds-real-beach-before
+    type: image
+    updated: [2026-12-03T15:50:00.000Z, agent:board]
+    box: [8063, 9234, 450]
+    src: images/clouds-real-beach-before.webp
+    text: 'Before, `fine`: the beach at 2 m, looking at the sun. The frame shows a blue sky with a bright glare and a few thin grey-white wisps near the horizon.'
+  - id: img-clouds-real-beach-after
+    type: image
+    updated: [2026-12-03T15:50:00.000Z, agent:board]
+    box: [8533, 9234, 450]
+    src: images/clouds-real-beach-after.webp
+    text: 'After, `real`: the same pose, 19.968265,4.7460, 2 m, heading 270, pitch 25. This one reads well. Thin cirrus streaks overhead, and heaped and flat cloud off to the right, lit by the low sun. The sky is white-washed around the sun and fades to blue at the right edge.'
+  - id: img-clouds-real-ten-km-before
+    type: image
+    updated: [2026-12-03T15:50:00.000Z, agent:board]
+    box: [9023, 9234, 450]
+    src: images/clouds-real-ten-km-before.webp
+    text: 'Before, `fine`: 10 km up, looking down at forest hills. The frame shows four or five small soft white puffs over dark and light green land.'
+  - id: img-clouds-real-ten-km-after
+    type: image
+    updated: [2026-12-03T15:50:00.000Z, agent:board]
+    box: [9493, 9234, 450]
+    src: images/clouds-real-ten-km-after.webp
+    text: 'After, `real`: the same pose, 19.968265,4.750977, 10 km, heading 270, pitch -10. They read as clouds from above, but the contours are straight-edged and blurry. The frame shows large white cloud slabs with angular outlines, some cut off by a flat line, over green hills.'
+  - id: img-clouds-real-orbit-before
+    type: image
+    updated: [2026-12-03T15:50:00.000Z, agent:board]
+    box: [9983, 9234, 450]
+    src: images/clouds-real-orbit-before.webp
+    text: 'Before, `fine`: the island from orbit, 1,500 km. The frame shows a patchwork of green land, brown clearings and dark sea, with a white mass of clouds on the left whose insides are a network of thin crack-like lines.'
+  - id: img-clouds-real-orbit-after
+    type: image
+    updated: [2026-12-03T15:50:00.000Z, agent:board]
+    box: [10453, 9234, 450]
+    src: images/clouds-real-orbit-after.webp
+    text: 'After, `real`: the same pose, 19.968265,4.750977, 1,500 km, pitch -90. A field of cloud with clear gaps and no lattice, but the deck is grainy and its edges are hard, torn into speckle. The frame shows a thick white band across the middle and sea and land showing through around it.'
