@@ -271,7 +271,7 @@ unless it says otherwise.
 | The island board, kept for the run      | Sonnet | `session_01WLCYzwfFzxR58DaqNYATSk` | `claude/island-board`           | standing  |
 | Rivers as water, seated in the land     | Opus   | `session_01WLCYzw7Vo1TTER9UtswK4c` | `claude/island-river-water`     | merged    |
 | River water, second pass                | Opus   | `session_01WLCYzxqMVkujy5urqVGTgP` | `claude/island-river-water-2`   | in flight |
-| Clouds in `real`                        | Opus   | `session_01WLCYzwwRqtkDqsgcfCE49k` | `claude/island-real-clouds`     | in flight |
+| Clouds in `real`                        | Opus   | `session_01WLCYzwwRqtkDqsgcfCE49k` | `claude/island-real-clouds`     | merged    |
 
 Each child's brief is its session's first message. The briefs' lasting
 decisions: the two extractions are pure moves judged on before/after cube frames
