@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { arc, type Vec3 } from '@/island/shared/globe';
 
 import { course, deltaArms, worldBends } from './course';
-import { buildDrainage, NOWHERE, runoff, SECONDS_A_YEAR } from './drainage';
+import { buildDrainage, NOWHERE, SECONDS_A_YEAR, shed } from './drainage';
 import { cellArea, cellCount, neighbours } from './drainage-grid';
 import { lakes, reaches } from './reaches';
 
@@ -23,7 +23,7 @@ function bowl(p: Vec3): number {
 }
 
 const drainage = buildDrainage(bowl, LEVEL);
-const cut = { least: 50, lakeDepth: 100 };
+const LEAST = 50;
 
 describe("a world's drainage", () => {
   it('every cell has seven or eight cells around it, itself not among them', () => {
@@ -47,7 +47,7 @@ describe("a world's drainage", () => {
   });
 
   it('a flooded bowl is one lake with one outlet', () => {
-    const found = lakes(drainage, cut.lakeDepth);
+    const found = lakes(drainage);
     assert.equal(found.length, 1);
     const [lake] = found;
     assert.ok(lake && lake.cells.length > 5);
@@ -64,21 +64,50 @@ describe("a world's drainage", () => {
     }
   });
 
-  it('a bowl too dry to outdo the air over it holds no lake', () => {
-    const dry = buildDrainage(bowl, LEVEL, () => 20);
-    assert.equal(lakes(dry, cut.lakeDepth).length, 0);
+  it('a bowl the air empties before it fills holds a smaller lake that spills nowhere', () => {
+    const [full] = lakes(drainage);
+    const thirsty = buildDrainage(bowl, LEVEL, {
+      shed: () => ({ runoff: 300, loss: 3000 }),
+    });
+    const found = lakes(thirsty);
+    assert.equal(found.length, 1);
+    const [closed] = found;
+    assert.ok(closed && full && closed.cells.length < full.cells.length);
+    assert.equal(closed.outlet, NOWHERE);
+    assert.ok(closed.shore < full.shore);
+    const { receiver, surface, ground } = thirsty;
+    const under = new Set(closed.cells);
+    for (const cell of full.cells) {
+      const to = receiver[cell] ?? NOWHERE;
+      if (under.has(cell)) assert.equal(to, NOWHERE);
+      else assert.ok((surface[cell] ?? 0) > (surface[to] ?? 0));
+    }
+    assert.ok(full.cells.every((cell) => receiver[cell] !== full.outlet));
+    assert.ok(
+      closed.cells.every((cell) => (ground[cell] ?? 0) <= closed.shore),
+    );
+  });
+
+  it('a bowl with hardly any water ends its rivers in a dry pan', () => {
+    const parched = buildDrainage(bowl, LEVEL, {
+      shed: () => ({ runoff: 5, loss: 3000 }),
+    });
+    assert.equal(lakes(parched).length, 0);
+    const ends = reaches(parched, 0.5).map((r) => r.into);
+    assert.ok(ends.includes('pan'));
   });
 
   it('cold wet ground sheds most of its rain and a hot desert nearly none', () => {
-    assert.ok(runoff(1500, 2) > 0.85 * 1500);
-    assert.ok(runoff(100, 28) < 0.01 * 100);
-    assert.ok(runoff(2500, 26) > runoff(1200, 26));
+    assert.ok(shed(1500, 2).runoff > 0.85 * 1500);
+    assert.ok(shed(100, 28).runoff < 0.01 * 100);
+    assert.ok(shed(2500, 26).runoff > shed(1200, 26).runoff);
+    assert.ok(shed(100, 28).loss > 10 * shed(1500, 2).loss);
   });
 
   it('wandering moves the paths across a lake and keeps every cell falling', () => {
-    const wandered = buildDrainage(bowl, LEVEL, undefined, (cell) =>
-      cell % 2 === 0 ? 0.9 : -0.9,
-    );
+    const wandered = buildDrainage(bowl, LEVEL, {
+      wander: (cell) => (cell % 2 === 0 ? 0.9 : -0.9),
+    });
     assert.notDeepEqual(wandered.receiver, drainage.receiver);
     for (const cell of wandered.order) {
       const to = wandered.receiver[cell] ?? NOWHERE;
@@ -110,12 +139,10 @@ describe("a world's drainage", () => {
   });
 
   it('every reach ends lower than it starts, in the sea, a lake or a river', () => {
-    const found = reaches(drainage, cut);
+    const found = reaches(drainage, LEAST);
     assert.ok(found.length > 3);
     const starts = new Set(found.map(({ cells }) => cells[0]));
-    const lake = new Set(
-      lakes(drainage, cut.lakeDepth).flatMap((l) => l.cells),
-    );
+    const lake = new Set(lakes(drainage).flatMap((l) => l.cells));
     for (const { cells, into } of found) {
       const first = cells[0] ?? NOWHERE;
       const last = cells.at(-1) ?? NOWHERE;
@@ -132,7 +159,7 @@ describe("a world's drainage", () => {
     const again = buildDrainage(bowl, LEVEL);
     assert.deepEqual(again.receiver, drainage.receiver);
     assert.deepEqual(again.discharge, drainage.discharge);
-    const reach = reaches(drainage, cut).find((r) => r.into === 'sea');
+    const reach = reaches(drainage, LEAST).find((r) => r.into === 'sea');
     assert.ok(reach);
     const drawn = course(LEVEL, reach, worldBends('1'));
     assert.deepEqual(course(LEVEL, reach, worldBends('1')), drawn);
