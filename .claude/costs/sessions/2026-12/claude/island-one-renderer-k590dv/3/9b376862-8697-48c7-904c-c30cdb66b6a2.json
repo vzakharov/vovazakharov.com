@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 504,
+    "inputTokens": 525,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 794910,
-    "cacheReadTokens": 51447441,
-    "outputTokens": 183328,
-    "thinkingTokens": 49391,
-    "responses": 266,
-    "costUsd": 30.345200199999987
+    "cacheWrite1hTokens": 826783,
+    "cacheReadTokens": 52745524,
+    "outputTokens": 191382,
+    "thinkingTokens": 52426,
+    "responses": 275,
+    "costUsd": 31.43711279999999
   },
   "estimate": {
     "at": "2026-12-03T09:37:59.916Z",
@@ -54,22 +54,24 @@
   "branch": "claude/island-one-renderer-k590dv",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/clear",
-  "prs": [],
+  "prs": [
+    299
+  ],
   "url": "https://claude.ai/code/session_01WLCYzx9AHgVwSKJhKGdUch",
   "operator": null,
   "firstResponseAt": "2026-12-03T08:00:01.963Z",
-  "lastResponseAt": "2026-12-03T11:42:25.901Z",
+  "lastResponseAt": "2026-12-03T11:44:38.554Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 504,
+    "inputTokens": 525,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 794910,
-    "cacheReadTokens": 51447441,
-    "outputTokens": 183328,
-    "thinkingTokens": 49391,
-    "responses": 266,
-    "costUsd": 30.345200199999987
+    "cacheWrite1hTokens": 826783,
+    "cacheReadTokens": 52745524,
+    "outputTokens": 191382,
+    "thinkingTokens": 52426,
+    "responses": 275,
+    "costUsd": 31.43711279999999
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +85,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 504,
+      "inputTokens": 525,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 794910,
-      "cacheReadTokens": 51447441,
-      "outputTokens": 183328,
-      "thinkingTokens": 49391,
-      "responses": 266,
-      "costUsd": 30.345200199999987
+      "cacheWrite1hTokens": 826783,
+      "cacheReadTokens": 52745524,
+      "outputTokens": 191382,
+      "thinkingTokens": 52426,
+      "responses": 275,
+      "costUsd": 31.43711279999999
     }
   },
   "warnings": [],
@@ -223,7 +225,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 4468,
+    ".md": 4464,
     ".json": 8,
     ".ts": 14143,
     ".wgsl": 3266,
