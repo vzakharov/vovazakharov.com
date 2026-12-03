@@ -6,6 +6,7 @@
 import package::island::shared::frame::air_lit::{throughAir};
 import package::island::shared::frame::frame_block::{frame};
 import package::island::shared::frame::ray::{pixelSpan};
+import package::gpu::shared::shader::hash::{valueNoise};
 import package::nature::shared::seaface::sea_lobes::Waves;
 import package::nature::shared::seaface::sea_numbers::UNSEEN_SPREAD;
 import super::super::sea::sea_water::{waterLight, WATER_BRIGHTEST};
@@ -26,6 +27,8 @@ const RIVER_FLOWS = 0.8;
 /// the sea, and by which it has.
 const RIVER_MOUTH_WHOLE = 0.6;
 const RIVER_MOUTH_GONE = 0.05;
+/// How deep the water is, metres, where it stops thinning toward its shore.
+const RIVER_THIN = 0.3;
 
 struct Rivers {
   /// The eye from the planet's centre, metres: the float nearest each
@@ -90,31 +93,41 @@ fn riverVertex(vertex: RiverVertex) -> RiverVarying {
   return out;
 }
 
-/// One train of ripples `span` metres long, its crests turned `turn`
-/// radians off square to the flow, `steep` its height over its length,
-/// `phase` where it starts, added to `waves` at `plan` — metres down the river
-/// and across it — in a pixel `pixel` metres wide: as slope where the pixel
-/// shows it, and as spread where it is too fine to.
+/// One octave of ripples: value noise on a lattice `span` metres across,
+/// turned `turn` radians off the flow and ridden down it at `speed` times
+/// the river's pace, `steep` its height over its span, `salt` its roll —
+/// added to `waves` at `plan`, metres down the river and across it, in a
+/// pixel `pixel` metres wide: as slope where the pixel shows it, and as
+/// spread where it is too fine to, so no octave aliases into rings. The
+/// lattice is hashed, so nothing repeats.
 fn ripple(
   waves: ptr<function, Waves>,
   plan: vec2f,
   pixel: f32,
   span: f32,
   turn: f32,
+  speed: f32,
   steep: f32,
-  phase: f32,
+  salt: u32,
 ) {
-  let wavenumber = 6.2831853 / span;
-  let k = wavenumber * vec2f(cos(turn), sin(turn));
-  let ridden = plan - vec2f(RIVER_FLOWS * frame.clock.x, 0.0);
-  let height = steep * span / 6.2831853;
-  let swing = height * cos(dot(k, ridden) + phase);
   let shown = smoothstep(2.0, 6.0, span / pixel);
-  // The lobes' x lies across the river, their z up it.
-  let slope = swing * vec2f(k.y, -k.x);
-  (*waves).slope += shown * slope;
-  let unseen = (1.0 - shown) * 0.5 * height * height;
-  (*waves).spread += unseen * vec3f(k.y * k.y, k.x * k.x, -k.x * k.y);
+  let height = steep * span;
+  if (shown > 0.0) {
+    let turned = mat2x2f(cos(turn), sin(turn), -sin(turn), cos(turn));
+    let ridden = plan - vec2f(speed * RIVER_FLOWS * frame.clock.x, 0.0);
+    let at = turned * ridden / span;
+    let step = 0.05;
+    let here = valueNoise(at, salt);
+    let lattice =
+      vec2f(valueNoise(at + vec2f(step, 0.0), salt), valueNoise(at + vec2f(0.0, step), salt)) -
+      here;
+    // The lattice's gradient back in the plan, metres over metres.
+    let grad = height * transpose(turned) * lattice / (step * span);
+    // The lobes' x lies across the river, their z up it.
+    (*waves).slope += shown * vec2f(grad.y, -grad.x);
+  }
+  let unseen = (1.0 - shown) * 0.5 * height * height / (span * span);
+  (*waves).spread += unseen * vec3f(1.0, 1.0, 0.0);
 }
 
 @fragment
@@ -126,13 +139,15 @@ fn riverFragment(in: RiverVarying) -> @location(0) vec4f {
   let pixel = max(sqrt(length(dpdx(in.about)) * length(dpdy(in.about))), 1e-3);
   var waves: Waves;
   waves.spread = vec3f(UNSEEN_SPREAD, UNSEEN_SPREAD, 0.0);
-  ripple(&waves, in.plan, pixel, 4.7, 0.25, 0.12, 0.0);
-  ripple(&waves, in.plan, pixel, 2.3, -0.4, 0.13, 1.9);
-  ripple(&waves, in.plan, pixel, 1.1, 0.7, 0.14, 4.1);
-  ripple(&waves, in.plan, pixel, 0.45, -0.9, 0.15, 2.7);
+  ripple(&waves, in.plan, pixel, 5.3, 0.3, 1.0, 0.1, 71u);
+  ripple(&waves, in.plan, pixel, 2.2, -1.1, 0.9, 0.11, 72u);
+  ripple(&waves, in.plan, pixel, 0.93, 2.0, 1.1, 0.12, 73u);
+  ripple(&waves, in.plan, pixel, 0.41, -2.6, 0.95, 0.12, 74u);
   let lit =
     waterLight(in.about, normal, lobes, waves, max(in.column, 0.0), RIVER_BED);
   let water = clamp(lit.water, vec3f(0.0), vec3f(WATER_BRIGHTEST));
   let mouth = smoothstep(RIVER_MOUTH_GONE, RIVER_MOUTH_WHOLE, in.level);
-  return vec4f(throughAir(water, in.about), in.cover * mouth);
+  // The water thins onto its banks rather than ending in a line.
+  let shore = smoothstep(0.0, RIVER_THIN, in.column);
+  return vec4f(throughAir(water, in.about), in.cover * mouth * shore);
 }

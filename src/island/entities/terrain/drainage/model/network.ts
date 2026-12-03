@@ -1,4 +1,4 @@
-import { course, courseSteps, riverWidth, worldBends } from './course';
+import { course, courseSteps, curved, riverWidth, worldBends } from './course';
 import type { Drainage } from './drainage';
 import { cellAt, cellCount, cellEdge, neighbours } from './drainage-grid';
 import { lakes, reaches } from './reaches';
@@ -106,8 +106,10 @@ export function riverNetwork(
     const { cells } = reach;
     const width = riverWidth(reach.discharge);
     const rounds = 1 + WIDE.filter((from) => width >= from).length;
-    const points = course(level, reach, bends, rounds);
-    const steps = courseSteps(cells.length, rounds);
+    const { points, steps } = curved(
+      course(level, reach, bends, rounds),
+      courseSteps(cells.length, rounds),
+    );
     const first = stations.length / STATION;
     for (const [k, p] of points.entries()) {
       const step = steps[k] ?? 0;
