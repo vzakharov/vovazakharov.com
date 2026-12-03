@@ -1,23 +1,23 @@
 {
   "total": {
-    "inputTokens": 158,
+    "inputTokens": 161,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 466302,
-    "cacheReadTokens": 13438967,
-    "outputTokens": 82401,
+    "cacheWrite1hTokens": 468241,
+    "cacheReadTokens": 13761194,
+    "outputTokens": 84130,
     "thinkingTokens": 25669,
-    "responses": 81,
-    "costUsd": 13.445929399999997
+    "responses": 83,
+    "costUsd": 13.610582799999996
   },
   "estimate": {
-    "at": "2026-12-02T23:45:53.351Z",
+    "at": "2026-12-03T08:02:06.480Z",
     "subjectLine": "feat: a drainage network per world, with its maps and tests",
     "parts": [
       {
-        "hours": 10.0,
+        "hours": 12.0,
         "grade": "senior",
         "role": "technical-artist",
-        "comment": "procedural hydrology on a cube sphere judged by eye on maps: flood routing, lakes, meanders and deltas need terrain-generation judgement"
+        "comment": "procedural hydrology on a cube sphere judged by eye on maps: flood routing, climate-fed runoff, lakes and closed basins need terrain-generation judgement"
       },
       {
         "hours": 3.0,
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01WLCZ111UWP7u4hHozNxAKA",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-02T23:40:41.949Z",
-  "lastResponseAt": "2026-12-03T00:18:16.503Z",
+  "lastResponseAt": "2026-12-03T00:18:42.495Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 158,
+    "inputTokens": 161,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 466302,
-    "cacheReadTokens": 13438967,
-    "outputTokens": 82401,
+    "cacheWrite1hTokens": 468241,
+    "cacheReadTokens": 13761194,
+    "outputTokens": 84130,
     "thinkingTokens": 25669,
-    "responses": 81,
-    "costUsd": 13.445929399999997
+    "responses": 83,
+    "costUsd": 13.610582799999996
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 158,
+      "inputTokens": 161,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 466302,
-      "cacheReadTokens": 13438967,
-      "outputTokens": 82401,
+      "cacheWrite1hTokens": 468241,
+      "cacheReadTokens": 13761194,
+      "outputTokens": 84130,
       "thinkingTokens": 25669,
-      "responses": 81,
-      "costUsd": 13.445929399999997
+      "responses": 83,
+      "costUsd": 13.610582799999996
     }
   },
   "warnings": [],
@@ -126,19 +126,19 @@
       "compactedFrom": 226834,
       "summaryChars": 15152,
       "reorientation": {
-        "endedBy": null,
+        "endedBy": "end_turn",
         "endedOn": null,
-        "endedAt": null,
-        "contextTokens": null,
+        "endedAt": "2026-12-03T00:18:42.495Z",
+        "contextTokens": 162649,
         "spend": {
-          "inputTokens": 25,
+          "inputTokens": 26,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 89550,
-          "cacheReadTokens": 1707664,
-          "outputTokens": 6570,
+          "cacheWrite1hTokens": 90361,
+          "cacheReadTokens": 1868372,
+          "outputTokens": 7684,
           "thinkingTokens": 1636,
-          "responses": 12,
-          "costUsd": 2.0373327999999997
+          "responses": 13,
+          "costUsd": 2.1270184
         }
       },
       "rereads": {
@@ -161,7 +161,7 @@
   "branchLines": {
     ".md": 2033,
     ".json": 3,
-    ".ts": 4923,
+    ".ts": 5032,
     ".wgsl": 905,
     ".tsx": 6,
     ".yaml": -196
