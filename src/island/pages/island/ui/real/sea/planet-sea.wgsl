@@ -178,7 +178,7 @@ fn seaLight(
   let thick = max(whitecaps(waves.squeeze), surf);
   let foam = foamOn(place, normal, white, thick, pixel);
   let lit = clamp(mix(water, foam.rgb, foam.w), vec3f(0.0), vec3f(SEA_BRIGHTEST));
-  return throughAir(lit, place);
+  return max(throughAir(lit, place), vec3f(0.0));
 }
 
 /// The sphere behind everything: drawn at the far plane after the sheets and

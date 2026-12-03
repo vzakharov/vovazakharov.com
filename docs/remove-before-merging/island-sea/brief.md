@@ -88,6 +88,14 @@ Report to the lead after step 1 (branch, head, the pair's paths, what you asked 
 
 Not merged here, and read only from the lead's message: `prepare(view, encoder)`, so the FFT passes can go into the frame's encoder; `underwater(colour, depth, about)` in `ui/real/slots/underwater.wgsl`, a call site in the land fragment for ground under water; `Stage.airLayout` at group 2 with the air tables; `matteInAir` and `throughAir` in `src/island/shared/frame/air-lit.wgsl`; an HDR frame. Three questions to the renderer went unanswered: the scene target's format and units, the functions for sky radiance along a way and the sun's transmittance, and whether aerial perspective is a later pass or each layer's own.
 
+### The second run, 2026-12-03 from 09:38Z
+
+- The shaders compiled at the first frame once two import paths were put right (`COVER`'s `coverVertex` with `rayThrough`; `super::super::land_constants`).
+- **Lit from the air** (`sea-lamps.wgsl`): the sun is `airSunlight(0, lift) / π`, the fill `airSkylight(0, lift) / π`, the mirrored sky `airSky(way)` fading to the fill between 2 and 20 km of eye height because the sky table is the sky about the eye; every pixel goes out through `throughAir`. The pipeline layout is frame, the sea's own group, `airLayout`. `field.run` is in the encoder `prepare` is handed.
+- **The shore pose** is `19.968265,4.7460,2,270,0`: the eye stands on the beach, the waterline runs away to the right. `4.7475` stands in the water, `4.7490` in forest.
+- **The sphere is a backdrop.** Every tile whose lowest point is at or under the sea carries a sheet, all-sea tiles too (`lib/tile-worker.ts`), so the sheets are the sea wherever tiles are in hand. The sphere writes no depth, draws at the far plane after the sheets and passes only where nothing has drawn. The sea is drawn after the land (`layers.ts`), so water the land hides is never lit.
+- The eye's line is held 0.004 above the mean surface before the lobes are asked (`LOWEST_EYE`); a sheet at the horizon sags under it otherwise.
+
 ### Where I would start
 
 1. Merge the lead branch, run `pnpm shaders:codegen` and `pnpm typecheck`, and shoot `real` at 100 m: it shows at once whether the pipelines compile and whether the triplanar laying holds.
