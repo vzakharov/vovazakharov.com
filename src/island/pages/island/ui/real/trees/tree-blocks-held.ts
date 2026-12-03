@@ -12,6 +12,7 @@ import {
 } from '../../../model/tree-blocks';
 import {
   cellKey,
+  slopeAt,
   tierCell,
   tierReach,
   type Tree,
@@ -160,6 +161,7 @@ export function heldBlocks({ device, counts }: Stage, world: LayersWorld) {
           block.rolled,
           block.centre,
           block.slot,
+          ({ p, height }) => slopeAt(p, height, on.groundAt),
         );
         block.ranges = ranges;
         block.rolled.length = 0;

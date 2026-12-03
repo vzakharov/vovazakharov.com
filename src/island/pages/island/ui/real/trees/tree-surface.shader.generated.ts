@@ -43,7 +43,7 @@ fn treeSurface(material: f32, uv: vec2f, own: f32, tint: vec3f) -> TreeSurface {
   if (material == TREE_LEAVES) {
     // Leaves scattered over the card, one to a cell and each its own green,
     // lighter along its middle; none at the card's rim.
-    let leaf = worley(uv * 7.0 + own * vec2f(37.0, 91.0), 0x51u);
+    let leaf = worley(uv * vec2f(12.0, 8.0) + own * vec2f(37.0, 91.0), 0x51u);
     surface.albedo =
       TREE_BROADLEAF_COLOUR
         * tint
