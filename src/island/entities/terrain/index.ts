@@ -11,6 +11,20 @@ export {
   type SphereField,
 } from './coast-field';
 export {
+  buildDrainage,
+  cellAt,
+  cellCentre,
+  cellCount,
+  course,
+  deltaArms,
+  lakes,
+  type Reach,
+  reaches,
+  riverWidth,
+  SECONDS_A_YEAR,
+  worldBends,
+} from './drainage';
+export {
   type CoastDistance,
   detailedCoast,
   heightAtSphere,
@@ -19,20 +33,6 @@ export {
   shoreAtSphere,
   valueNoise3,
 } from './height';
-export {
-  buildDrainage,
-  cellAt,
-  cellCentre,
-  cellCount,
-  type Drainage,
-  lakeCells,
-  type Rain,
-  type Reach,
-  reaches,
-  RIVER_CUT,
-  type RiverCut,
-  SEA,
-} from './rivers';
 export {
   cubeDetailCut,
   type Filled,

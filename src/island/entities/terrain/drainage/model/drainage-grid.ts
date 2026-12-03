@@ -1,5 +1,6 @@
 import {
   cross,
+  type CubeCell,
   FACES,
   faceToSphere,
   length,
@@ -8,6 +9,7 @@ import {
   sphereToFace,
   sub,
   sum,
+  unit,
   type Vec3,
 } from '@/island/shared/globe';
 
@@ -19,19 +21,12 @@ import {
  */
 export const cellCount = (level: number): number => 6 * 4 ** level;
 
-type Placed = {
-  readonly face: (typeof FACES)[number];
-  readonly x: number;
-  readonly y: number;
-  readonly side: number;
-};
-
-function placed(level: number, cell: number): Placed {
+function placed(level: number, cell: number): CubeCell {
   const side = 2 ** level;
   const within = cell % (side * side);
   const face = FACES[Math.floor(cell / (side * side))];
   if (!face) throw new RangeError(`no cell ${cell} at level ${level}`);
-  return { face, side, x: within % side, y: Math.floor(within / side) };
+  return { face, level, x: within % side, y: Math.floor(within / side) };
 }
 
 const coordinate = (index: number, side: number) =>
@@ -39,7 +34,8 @@ const coordinate = (index: number, side: number) =>
 
 /** The direction of `cell`'s centre. */
 export function cellCentre(level: number, cell: number): Vec3 {
-  const { face, x, y, side } = placed(level, cell);
+  const { face, x, y } = placed(level, cell);
+  const side = 2 ** level;
   return faceToSphere(face, coordinate(x, side), coordinate(y, side));
 }
 
@@ -58,7 +54,8 @@ export function cellAt(level: number, p: Vec3): number {
  * the cell before, which differs from it in the second order.
  */
 function steps(level: number, cell: number): readonly [Vec3, Vec3, Vec3] {
-  const { face, x, y, side } = placed(level, cell);
+  const { face, x, y } = placed(level, cell);
+  const side = 2 ** level;
   const u = coordinate(x, side);
   const v = coordinate(y, side);
   const centre = faceToSphere(face, u, v);
@@ -68,6 +65,17 @@ function steps(level: number, cell: number): readonly [Vec3, Vec3, Vec3] {
       ? sub(centre, faceToSphere(face, u - du, v - dv))
       : sub(faceToSphere(face, u + du, v + dv), centre);
   return [centre, along(h, 0), along(0, h)];
+}
+
+/** The direction `du` and `dv` of a cell's step off `cell`'s centre along `u` and `v`. */
+export function cellPoint(
+  level: number,
+  cell: number,
+  du: number,
+  dv: number,
+): Vec3 {
+  const [centre, eu, ev] = steps(level, cell);
+  return unit(sum(centre, sum(scaled(eu, du), scaled(ev, dv))));
 }
 
 /** `cell`'s area on the ground, square metres. */
@@ -98,7 +106,8 @@ export function neighbours(
   cell: number,
   out: Int32Array,
 ): number {
-  const { x, y, side } = placed(level, cell);
+  const { x, y } = placed(level, cell);
+  const side = 2 ** level;
   if (x > 0 && y > 0 && x < side - 1 && y < side - 1) {
     for (const [k, [dx, dy]] of RING.entries()) out[k] = cell + dy * side + dx;
     return RING.length;
