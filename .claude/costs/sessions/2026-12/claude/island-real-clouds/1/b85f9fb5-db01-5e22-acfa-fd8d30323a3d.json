@@ -1,0 +1,147 @@
+{
+  "total": {
+    "inputTokens": 134,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 282816,
+    "cacheReadTokens": 11711825,
+    "outputTokens": 67735,
+    "thinkingTokens": 34142,
+    "responses": 71,
+    "costUsd": 5.960129
+  },
+  "estimate": {
+    "at": "2026-12-03T13:03:07.289Z",
+    "subjectLine": "feat: clouds in the real look as a shell around the planet",
+    "parts": [
+      {
+        "hours": 10.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "a volumetric cloud march generalised from flat to spherical shell, lit from LUT air, at half resolution with depth-aware upsampling"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "cloud kinds and coverage that read as plausible without regular pits"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "before/after frame pairs at three poses and the cube's pixel check"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-03T13:03:04.438Z",
+    "contextTokens": 124852,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 51905,
+      "cacheReadTokens": 513463,
+      "outputTokens": 1182,
+      "thinkingTokens": 54,
+      "responses": 5,
+      "costUsd": 0.5416126
+    }
+  },
+  "sessionId": "b85f9fb5-db01-5e22-acfa-fd8d30323a3d",
+  "branch": "claude/island-real-clouds",
+  "cwd": "/home/user/vovazakharov.com/src/island/pages/island/ui/real/clouds",
+  "openingPrompt": "You are a child session of the island `/carte-blanche` run; the lead is `session_01WLCYzx9AHgVwSKJhKGdUch`. Your branch is `claude/island-real-clouds`, started …",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzwwRqtkDqsgcfCE49k",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-03T13:02:49.057Z",
+  "lastResponseAt": "2026-12-03T13:49:24.976Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 134,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 282816,
+    "cacheReadTokens": 11711825,
+    "outputTokens": 67735,
+    "thinkingTokens": 34142,
+    "responses": 71,
+    "costUsd": 5.960129
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 134,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 282816,
+      "cacheReadTokens": 11711825,
+      "outputTokens": 67735,
+      "thinkingTokens": 34142,
+      "responses": 71,
+      "costUsd": 5.960129
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-03T13:11:19.405Z",
+      "trigger": "auto",
+      "compactedFrom": 225547,
+      "summaryChars": 17301,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/pages/island/ui/real/clouds/clouds-numbers.ts",
+        "endedAt": "2026-12-03T13:11:44.127Z",
+        "contextTokens": 151089,
+        "spend": {
+          "inputTokens": 15,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 78363,
+          "cacheReadTokens": 1056990,
+          "outputTokens": 2343,
+          "thinkingTokens": 687,
+          "responses": 8,
+          "costUsd": 0.8852220000000001
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 3
+        },
+        "estimatedTokens": 5806,
+        "estimatedUsd": 0.08296799999999999
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 5266,
+    ".json": 8,
+    ".ts": 15169,
+    ".wgsl": 3759,
+    ".tsx": 6,
+    ".yaml": 162,
+    ".scss": 7
+  }
+}
