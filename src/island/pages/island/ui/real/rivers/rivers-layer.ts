@@ -12,14 +12,6 @@ const FLOAT = Float32Array.BYTES_PER_ELEMENT;
 /** Floats of the layer's block, as `Rivers` reads them. */
 const BLOCK_FLOATS = 12;
 
-/** A network's ribbons on the GPU. */
-type Drawn = {
-  readonly of: RiverNetwork;
-  readonly vertices: GPUBuffer;
-  readonly indices: GPUBuffer;
-  readonly count: number;
-};
-
 /**
  * The world's rivers seen from the air: every river of `rivers()` in one
  * buffer, made when the network first shows or changes, and drawn in one call
@@ -122,7 +114,17 @@ export function riversLayerOn(
     return buffer;
   };
 
-  let drawn: Drawn | null = null;
+  /** A network's ribbons on the GPU. */
+  const uploaded = (of: RiverNetwork) => {
+    const { vertices, indices } = riverRibbons(of);
+    return {
+      of,
+      vertices: bufferOf('rivers', GPUBufferUsage.VERTEX, vertices),
+      indices: bufferOf('river indices', GPUBufferUsage.INDEX, indices),
+      count: indices.length,
+    };
+  };
+  let drawn: ReturnType<typeof uploaded> | null = null;
   const free = () => {
     drawn?.vertices.destroy();
     drawn?.indices.destroy();
@@ -136,15 +138,7 @@ export function riversLayerOn(
       const network = rivers();
       if (network !== (drawn?.of ?? null)) {
         free();
-        if (network !== null) {
-          const { vertices, indices } = riverRibbons(network);
-          drawn = {
-            of: network,
-            vertices: bufferOf('rivers', GPUBufferUsage.VERTEX, vertices),
-            indices: bufferOf('river indices', GPUBufferUsage.INDEX, indices),
-            count: indices.length,
-          };
-        }
+        if (network !== null) drawn = uploaded(network);
       }
       if (drawn === null || drawn.count === 0) return;
       const high = eye.map((x) => Math.fround(x));

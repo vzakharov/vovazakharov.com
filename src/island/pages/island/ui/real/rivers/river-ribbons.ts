@@ -13,18 +13,13 @@ import {
  */
 export const RIBBON_FLOATS = 11;
 
-/** A world's rivers as triangles: `RIBBON_FLOATS` a vertex, and 32-bit indices. */
-type Ribbons = {
-  readonly vertices: Float32Array<ArrayBuffer>;
-  readonly indices: Uint32Array<ArrayBuffer>;
-};
-
 /**
  * Every river of a network as a flat ribbon at its water's height: two
  * vertices a station, one for each bank and both at the station itself, which
- * the shader moves apart, and two triangles a segment.
+ * the shader moves apart, and two triangles a segment. `RIBBON_FLOATS` a
+ * vertex, and 32-bit indices.
  */
-export function riverRibbons({ stations, segments }: RiverNetwork): Ribbons {
+export function riverRibbons({ stations, segments }: RiverNetwork) {
   const count = stations.length / STATION;
   const joined = new Uint8Array(count);
   for (const segment of segments) joined[segment] = 1;
