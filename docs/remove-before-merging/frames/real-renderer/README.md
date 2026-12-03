@@ -19,3 +19,24 @@ tables, which `plain` does not have, so the two differ there by design.
 
 `first-tile-10km.jpg` is the first frame `real` ever drew, before the land's
 colour port and the air.
+
+## The climate belts: `fine` before, `real` after
+
+`belts-<shot>-before.jpg` is `fine` (three.js), `belts-<shot>-after.jpg` is
+`real` with the land coloured by climate belt, each still taken once the
+world's belts have landed.
+
+```bash
+for look in fine real; do
+  pnpm shoot:island --world 0 --backend webgpu --look $look --size 1280x800 \
+    --out tmp/pairs/w0-$look --shot orbit:20,10,20000000
+  pnpm shoot:island --no-build --world 1 --backend webgpu --look $look \
+    --size 1280x800 --out tmp/pairs/w1-$look --shot orbit:20,10,20000000 \
+    --shot standing:19.968265,4.750977,10000,0,0
+done
+```
+
+`world0-orbit` and `world1-orbit` are the two worlds from 20 000 km,
+`standing` the inlet from 10 km. World 1's inlet lies at 20° north, which its
+climate makes savanna, so its land in `real` is dry grass where `fine` draws
+a temperate meadow.
