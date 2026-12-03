@@ -31,7 +31,7 @@ export const NOISE_SIZES = { shape: 64, detail: 32 } as const;
 export const PERIODS = {
   body: 14_000,
   swell: 41_000,
-  fine: 1_700,
+  fine: 1700,
   weather: 2_600_000,
   kind: 1_100_000,
 } as const;
@@ -48,9 +48,9 @@ export const WIND = [5.2, 0.8, 2.6] as const;
 
 /** Heights over the sea, metres: each kind's floor and roof, and the ice cloud's sheet. */
 export const DECK = {
-  stratus: { base: 800, top: 1_700 },
-  cumulus: { base: 1_500, low: 2_800, high: 6_000 },
-  cirrus: 9_000,
+  stratus: { base: 800, top: 1700 },
+  cumulus: { base: 1500, low: 2800, high: 6000 },
+  cirrus: 9000,
 } as const;
 
 /**
