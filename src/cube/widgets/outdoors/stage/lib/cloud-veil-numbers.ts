@@ -1,4 +1,4 @@
-import { f32, wgsl } from '@/cube/shared/shader';
+import { f32, wgsl } from '@/gpu/shared/shader';
 
 import { CLOUDS } from './cloud-field';
 

@@ -1,4 +1,4 @@
-import { f32, vecf, wgsl } from '@/cube/shared/shader';
+import { f32, vecf, wgsl } from '@/gpu/shared/shader';
 
 /** Where the wind blows to, a unit vector on the ground plane (x east, z south). */
 const WIND = [-Math.cos(2.44), -Math.sin(2.44)] as const;

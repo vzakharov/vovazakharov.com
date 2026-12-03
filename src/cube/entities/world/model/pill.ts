@@ -1,4 +1,4 @@
-import { cross3, scaled, unit3, type Vec3 } from '@/cube/shared/lib/vec';
+import { cross3, scaled, unit3, type Vec3 } from '@/gpu/shared/view';
 
 import { loft, type Ring } from './loft';
 import { plus, type Quad, UP } from './quad';

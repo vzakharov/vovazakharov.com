@@ -4,26 +4,35 @@ import { pick } from '@/kernel/shared/lib/collections';
 import { asError } from '@/kernel/shared/lib/error-class';
 import type { CanDispose } from '@/kernel/shared/typings';
 
+import { createBloom } from '@/gpu/shared/bloom';
+import {
+  cover,
+  createDepthTarget,
+  createPassTimer,
+  encodeRepeats,
+  type Timed,
+  timedOf,
+} from '@/gpu/shared/frame';
+import { createTemporalResolve } from '@/gpu/shared/temporal';
+import { inverse, type Seen } from '@/gpu/shared/view';
+
 import { SUN_DIR } from '@/cube/shared/cube-boundary';
 import type { SeenAt } from '@/cube/shared/lib/clock';
-import type { Seen } from '@/cube/shared/lib/vec';
+import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Laddered } from '@/cube/entities/island';
+import { SKY_METRES } from '@/cube/widgets/outdoors';
 
-import { inverse } from '../lib/matrix';
 import type { Scenery } from '../lib/mesh';
 import type { OutsideLens } from '../lib/outside-lens';
 import { createUniforms, uniformsOf } from '../lib/uniforms';
-import { createBloom } from './bloom';
 import { type Boards, createBoardTextures } from './board-textures';
 import { type Drawn, drawnOf as drawnOn, drawRuns } from './drawn';
-import { createDrowsyEye, type Drowsing } from './drowsy-eye';
+import { FRAME_STAGES, type FrameStage } from './frame-stages';
 import { outsideOnce } from './outside';
-import { createPassTimer, type Timed, timedOf } from './pass-timer';
 import { createPortalPass, type PortalPass, type Through } from './portal-pass';
 import { createPrograms, type Preparing, type SourceOf } from './programs';
 import { createReflection } from './reflection';
-import { beginScene, type Cleared, createDepthTarget } from './scene-pass';
-import { beginRepeat, encodeRepeats } from './slowdown';
+import { beginScene, type Cleared } from './scene-pass';
 import { createUnderlay } from './underlay';
 
 /** What one frame is seen from and when, and what shows where nothing is. */
@@ -51,7 +60,14 @@ type Shot = SeenAt &
   };
 
 /** What draws frames until it is disposed, timing them where the GPU can. */
-export type Drawing = CanDispose & Timed;
+
+/**
+ * What a low pass draws: the whole frame, or the outside alone, the rooms
+ * then drawn whole over its resolve.
+ */
+type Drowsing = 'all' | 'outside';
+
+export type Drawing = CanDispose & Timed<FrameStage>;
 
 export type Renderer = Drawing &
   Preparing & {
@@ -110,7 +126,7 @@ export async function createRenderer(
   watchLoss(device, onLost).catch((error: unknown) => {
     onLost(asError(error));
   });
-  const timer = timed ? createPassTimer(device, onLost) : null;
+  const timer = timed ? createPassTimer(device, FRAME_STAGES, onLost) : null;
   const context = canvas.getContext('webgpu');
   if (context === null) return null;
   const format = navigator.gpu.getPreferredCanvasFormat();
@@ -146,7 +162,12 @@ export async function createRenderer(
   const sharpDepth = createDepthTarget(device);
   const underlay = createUnderlay(device);
   const portal = createPortalPass(device, layouts.uniform, programOf);
-  const drowsy = createDrowsyEye(device);
+  const drowsy = createTemporalResolve<Drowsing>(device, {
+    unitMetres: ROOM_METRES,
+    skyMetres: SKY_METRES,
+    consoleName: 'cube',
+    drowsiness: 1,
+  });
   const textures = createBoardTextures(device, layouts.board, sampler);
 
   /** The rooms, what moves in them and the boards, seen through `group`. */
@@ -269,10 +290,10 @@ export async function createRenderer(
               ...pick(wholeUniforms, 'group'),
             });
       // The outside alone in the low pass, the rooms drawn whole over it.
-      const split = low?.drowsing === 'outside';
+      const split = low?.drawing === 'outside';
       const shot = { reflection, depth, clear, size: drawn };
       encodeRepeats(repeats, (repeat) => {
-        const stamp = stamps?.scene;
+        const stamp = stamps?.stamp('scene', true);
         const pass = beginScene(encoder, { ...shot, stamp }, repeat);
         layers?.behind(pass);
         if (!split) drawRooms(pass, sceneGroup);
@@ -283,13 +304,13 @@ export async function createRenderer(
         pass.end();
       });
       const lit = encodeRepeats(repeats, (repeat) =>
-        reflection.run(encoder, seen, stamps?.mirrors, repeat),
+        reflection.run(encoder, seen, stamps?.stamp('mirrors'), repeat),
       );
       const whole = { viewProjection, eye };
       const resolved =
         low === null
           ? lit
-          : drowsy.resolve(encoder, lit, whole, stamps?.resolve);
+          : drowsy.resolve(encoder, lit, whole, stamps?.stamp('resolve'));
       const sharpShot = { reflection: sharp, depth: sharpDepth, size: full };
       const sceneView = split
         ? encodeRepeats(repeats, (repeat) => {
@@ -311,31 +332,20 @@ export async function createRenderer(
           { binding: 4, resource: sampler },
         ],
       });
+      const screen = context.getCurrentTexture().createView();
       encodeRepeats(repeats, (repeat) => {
-        const framed = beginRepeat(
+        cover(
           encoder,
-          {
-            colorAttachments: [
-              {
-                view: context.getCurrentTexture().createView(),
-                loadOp: 'clear',
-                storeOp: 'store',
-              },
-            ],
-            ...(stamps === null ? {} : { timestampWrites: stamps.lens }),
-          },
-          repeat,
-          full,
-        );
-        framed.setPipeline(
           throughFloor ? programOf(lens).lens : outside.made().lens,
+          [wholeUniforms.group, lensGroup],
+          screen,
+          {
+            stamp: stamps?.stamp('lens', true),
+            scissored: { repeat, ...full },
+          },
         );
-        framed.setBindGroup(0, wholeUniforms.group);
-        framed.setBindGroup(1, lensGroup);
-        framed.draw(3);
-        framed.end();
       });
-      stamps?.copy(encoder, low !== null);
+      stamps?.copy(encoder, low === null ? ['resolve'] : []);
       device.queue.submit([encoder.finish()]);
       stamps?.read();
     },

@@ -1,3 +1,5 @@
+import { f32, vecf, wgsl } from '@/gpu/shared/shader';
+
 import {
   ATMOSPHERE,
   extinctionAt,
@@ -8,7 +10,6 @@ import {
   sunTransmittance,
 } from '@/cube/shared/cube-boundary';
 import type { Rgb } from '@/cube/shared/lib/colour';
-import { f32, vecf, wgsl } from '@/cube/shared/shader';
 
 import { FIT_TERMS, fitSky } from './sky-fit';
 import { fitGlance, GLANCE_SUNWARD } from './sky-glance';

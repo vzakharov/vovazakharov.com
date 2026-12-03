@@ -137,99 +137,12 @@ And a minute later:
 > ask the sessions to pause while we're at it. the muthur session can go with
 > opus
 
-The sync runs in `session_01WLCYzyZjRkVPXxZLdt5R6E` (Opus, off `main`, lock
-`muthur-sync-lock-f7dff8e2b049`) and reports to the lead when its PR opens and
-when it merges. Every child was told at 20:10Z to push its nearest passing
-state, report its head and its next step, and end its turn; none resumes until
-the lead says `main` has the sync. The sync's PR is
-vzakharov/vovazakharov.com#298.
-
-A `send_message` at priority `next` did not stop a session in a long turn: the
-operator paused each by hand. To stop a child, `interrupt_session` first, then
-the message.
-
-The sync landed on `main` as fd5a1233 at 20:37Z; the lead merged it (395b2350)
-and told every child to merge `origin/main` and resume. It brings `/revive`: a
-session whose cache went cold is rebuilt, in the same container, by the operator
-typing `/clear` then `/revive` there. `claude/island-nature-outdoors` had never
-been pushed when it paused: its pushes need the operator's word in its session.
-
-Where each stopped (20:22Z), which is where each resumed from:
-
-- **`claude/island-gpu-kit`** — 55e5aa07, WIP; typecheck and eslint pass, the
-  other gates and the frame diff against `tmp/kit-before` have not run. In
-  `gpu`: HDR and depth targets, `cover`, mips, bloom, pass timer, camera math
-  (`@/gpu/shared/{frame,bloom,view}`), and the temporal resolve as
-  `createTemporalResolve<D>(device, { unitMetres, skyMetres, consoleName })` in
-  `src/gpu/shared/temporal`, no longer reading the cube's `SIGHT`. Next: the
-  history weight as a parameter of that API, the cube passing its own; gates;
-  re-shoot and diff.
-- **`claude/island-nature-outdoors`** — no pause report; was mid-way through the
-  sea-state move, fixing imports. Read the branch for its head.
-- **`claude/island-real-renderer`** — 9f701b02, WIP, type-checks; `type-overlap`
-  and `knip` not green. First tiles are on screen in `real`
-  (`docs/remove-before-merging/frames/real-renderer/first-tile-10km.jpg`: lit
-  land by height stops, flat sea, no sky). Next: the shared base types, then the
-  plain look's full land colour in WGSL; both seam additions (several passes per
-  layer, per-tile buffers) received and not built. It needs the kit's API above
-  forwarded to it.
-- **`claude/island-air-tables`** — ddffacca, clean, type-checks; 55 frames under
-  `docs/remove-before-merging/frames/air-tables/`. Next: `/dry`, `/tend-prose`,
-  the final report with its agreement against the cube's sky.
-- **`claude/island-climate`** — 24af2974, WIP, type-checks; model, map script
-  and first Earth maps, which came out too dry. Next: widen the tropical rain
-  belt, sinking air west of heavy tropical rain, redraw, tests, gates.
-- **`claude/island-board`** — idle and pushed. Next: merge the lead's branch
-  (baseline cards at c8f7da56), add the air dome and the first-tile frame,
-  publish.
-- **Trees** have not started; their trigger (first tile on screen) has fired.
-
-The account's limit stopped every session at 21:10Z. The operator revived each
-with `/clear` and `/revive` around 22:55Z and gave each its word to go on; the
-lead's own picture of the run is
-`docs/remove-before-merging/island-one-renderer-k590dv/revive.md`. Since then:
-
-- **`claude/island-nature-outdoors`** — on GitHub, b9ae9bf8, `main` merged in.
-  Step 1 (air, sky, clouds in `src/nature/shared/{air,sky,outdoors,world}`,
-  bf6bf66a and 7d90e37f) shot six frames pixel-identical to the reference. Step
-  2 (sea state and wave field in `src/nature/shared/sea`, 55fe6846) is WIP with
-  green gates and no frames yet. Next: step 2's frames, sand, the water's look.
-- **`claude/island-climate`** — 609f17e6: the rain belt and monsoon fixes, and
-  ten before/after map pairs under `docs/remove-before-merging/frames/climate/`.
-  The lead looked at Earth's biome and rain maps at 23:20Z and they do not pass
-  yet: hill rain speckles every desert and forest, and the subtropical deserts
-  (Australia, the Sahara) are half green. Told to make both fixes — hill rain
-  smoothed to the scale of ranges, the deserts dried directly — re-shoot the
-  after set, then gates and report.
-- **`claude/island-real-renderer`** — cleared and revived under its old session
-  id, so `/revive` saw no predecessor; the lead committed its brief and their
-  whole exchange as
-  `docs/remove-before-merging/island-one-renderer-k590dv/brief-real-renderer.md`
-  and told it to dump its own transcript by id. At 23:15Z it was on the land
-  colour in WGSL (a shader compile error).
-- **`claude/island-gpu-kit`** — at 23:07Z waiting on its re-shoot of the cube
-  against `tmp/kit-before`; then `scalarWgsl` moves out of the shader barrel
-  (the `node:vm` import the air tables reported), gates, `/dry`, `/tend-prose`,
-  report.
-- **`claude/island-gpu-kit`** (612327b5) and **`claude/island-air-tables`**
-  (6ae1449e) resumed from the steps listed above.
-
-At the 23:30Z check-in:
-
-- **`claude/island-real-renderer`** — 29877bee: the land in `real` takes the
-  plain look's full colour in WGSL. Both seam additions (several passes per
-  layer, per-tile buffers) are written and type-check in its container, not yet
-  pushed; it shoots to confirm nothing moved, then reports. Trees start on that
-  report, branched from its head.
-- **`claude/island-nature-outdoors`** — 8b9d52a4: the sand is in `nature`. Left:
-  the water's look, frames, report.
-- **`claude/island-gpu-kit`** — still c0874d3b, waiting on its re-shoot of the
-  cube since 23:07Z; the lead asked it to look at the shoot.
-- **`claude/island-climate`** — on the two fixes (hill rain, deserts).
-- **`claude/island-board`** — 7e5e9076, version 7: the first-tile frame as
-  three.js before / `real` after, and, on the operator's comment, the beauty
-  zones as a 2×2 with rows inside. Merged into the lead branch at da5ec560
-  (version 6); version 7 is to merge.
+What followed — the sync, the pause, the limit, the revivals, and where each
+session stood at every check-in since — is the run log,
+`docs/remove-before-merging/island-one-renderer-k590dv/run-log.md`, which the
+lead appends to. Two lessons from it bind the lead: a `send_message` does not
+stop a session in a long turn, so `interrupt_session` comes first; and a session
+the operator paused by hand resumes only on the operator's word in that session.
 
 2026-12-02, 23:05Z, on the board, passed on by the board keeper:
 
@@ -244,6 +157,21 @@ the pose. The first case, also the operator's: a three.js twin, in `plain` and
 tree without the renderer's changes; the lead's tree shoots it into
 `docs/remove-before-merging/frames/baseline/`. The keeper lays that zone's four
 newest frames as a 2×2.
+
+2026-12-02, 23:38Z and 23:41Z, to the lead:
+
+> I wonder if we would succeed doing something rivers-wise in the remaining 23
+> minutes before the weekly limit resets
+
+> to be clear, I don't mean matching the rivers with Earth's actual ones, just
+> some model to procedurally & deterministically generate them across worlds
+> (including world #1)
+
+What the lead takes from it: a ninth item for § "What gets prettier", started at
+once as a pure model judged on maps, the way the climate was cut, because the
+renderer it would be drawn by is mid-build. The session pushes a first crude map
+before anything else. Carving valleys into the land and drawing the water are
+the package after it.
 
 ## What gets prettier
 
@@ -274,6 +202,9 @@ unless it says otherwise.
    span of latitude gives. The model is pure and starts now, beside wave 1.
 8. **The lead's own**: one wind field that moves swell, clouds and crowns alike;
    grass and rock detail within 30 m of the eye.
+9. **Rivers.** A drainage network rolled from each world's seed: rivers that run
+   downhill to the sea or into lakes, tributaries, width by discharge. First as
+   a model on maps; then valleys carved into the land and water in them.
 
 ## What was found
 
@@ -329,7 +260,9 @@ unless it says otherwise.
 | Package                                 | Model  | Session / agent                    | Branch                          | State     |
 | --------------------------------------- | ------ | ---------------------------------- | ------------------------------- | --------- |
 | WebGPU browser pick                     | Opus   | subagent in the lead's tree        | —                               | merged    |
-| Frame kit: `pages/cube` → `gpu`         | Opus   | `session_01WLCYzxre8n9X1ndG7AzorK` | `claude/island-gpu-kit`         | in flight |
+| Frame kit: `pages/cube` → `gpu`         | Opus   | `session_01WLCYzxre8n9X1ndG7AzorK` | `claude/island-gpu-kit`         | merged    |
+| Rivers as a pure model                  | Fable  | `session_01WLCZ111UWP7u4hHozNxAKA` | `claude/island-rivers`          | in flight |
+| Trees in `real`                         | Fable  | `session_01WLCYzxMpXsEPqwfD9YEGGg` | `claude/island-trees`           | in flight |
 | Outdoors: `widgets/outdoors` → `nature` | Fable  | `session_01WLCYzzo3PhgtskHu2t8cTJ` | `claude/island-nature-outdoors` | in flight |
 | Raw-WebGPU renderer, look `real`        | Fable  | `session_01WLCYzyBC6X23XW5L3Ne5hb` | `claude/island-real-renderer`   | in flight |
 | Air as GPU lookup tables                | Fable  | `session_01WLCYzyf6PejuFueosEusUb` | `claude/island-air-tables`      | merged    |
@@ -413,22 +346,31 @@ is the lead's: read it, never edit it.
 - **Built**: the browser pick — a WebGPU launch probes the installed Chromiums
   for one whose device survives a canvas present.
 - **Built**: the air as lookup tables, `@/nature/shared/air` — merged at
-  ca7d8175 from 09c02e09, gates green on the merge; nothing draws with it yet.
-  `createAirTables(device, ground)`, `refresh(encoder, view)` each frame, the
-  tables as the whole of bind group 2 (`AIR_GROUP`), and in WGSL `airSky`,
-  `airReach`, `airSunlight`, `airSkylight`, `airKept`. Within 2.6 % of the
-  cube's sky at a 9° sun; at −3° the cube's own coarse multiple-scattering table
-  is the difference. Its session's full report, with the adoption steps, is
+  ca7d8175; nothing draws with it yet. `createAirTables(device, ground)`,
+  `refresh(encoder, view)` each frame, the tables as the whole of bind group 2
+  (`AIR_GROUP`), and in WGSL `airSky`, `airReach`, `airSunlight`, `airSkylight`,
+  `airKept`. The adoption steps and what others owe it are in
   `docs/remove-before-merging/island-one-renderer-k590dv/report-air-tables.md`.
-  Owed by others: the cube's fitted air moves into the same slice on
-  `claude/island-nature-outdoors`, so that branch's `index.ts` there is a union
-  when it meets this one; `@/gpu/shared/shader`'s barrel pulls `node:vm` into
-  browser bundles (the kit's to split); island's `Elevated` and kernel's
-  `WithHeight` declare the same member (the renderer's to fold).
-- **In flight**: baseline frames of the cube's beach and the island's shore on
-  WebGPU for the board; the climate model (temperature, moisture, snow line,
-  biome weights, judged on Earth); the board keeper, which takes "add this" from
-  the lead, publishes the board's Artifact and relays the operator's comments.
+- **Built**: the frame kit, `@/gpu/shared/{shader,view,frame,bloom,temporal}` —
+  merged from 57658778; the cube imports it back and eighteen of its frames are
+  pixel-identical. `createTemporalResolve(device, { …, drowsiness })`: the cube
+  passes 1, the island 0.
+- **Built, not merged**: `real` on `claude/island-real-renderer` (c9b3f892) —
+  the land in the plain look's full colour, a layer drawing into any pass, and
+  the tile-tenant seam (`ui/real/tile-tenants.ts`: a layer lodges `make`, `free`
+  and `show` on a tile's lifetime). Published to preview slot 2,
+  https://preview2.vovazakharov.com/island, at the operator's ask (23:44Z:
+  "let's put out a preview in slot 2, if there's anything tangible to preview");
+  the lead republishes after each push that changes what a look shows. Next
+  there: the lead branch merged in and presenting moved onto the kit.
+- **In flight**: trees in `real` (`claude/island-trees`, from the renderer's
+  c9b3f892): instanced through the tenant seam first, then a branching skeleton
+  with leaf clusters, GPU-baked impostors, a canopy with depth.
+- **In flight**: rivers as a pure model (`claude/island-rivers`), judged on maps
+  of both worlds, the height seam designed and not built; the climate model
+  (`claude/island-climate`), its hill-rain speckle and dry subtropics being
+  fixed; the outdoors move (`claude/island-nature-outdoors`), sand done, the
+  water's look left; the board keeper.
 - **Left, wave 1**: the frame kit moved from `src/cube/pages/cube` into `gpu`;
   outdoors moved from `src/cube/widgets/outdoors` into `nature`; the island's
   raw-WebGPU renderer drawing land tiles as look `real`.

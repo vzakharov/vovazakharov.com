@@ -1,7 +1,7 @@
 import { f32, wgsl } from '@/gpu/shared/shader/wgsl';
+import type { Vec3 } from '@/gpu/shared/view';
 
 import { ROOM_METRES } from '../lib/room-shape';
-import type { Vec3 } from '../lib/vec';
 
 export type Quarters = 0 | 1 | 2 | 3;
 
