@@ -79,22 +79,27 @@ export type PassShape = {
 
 /**
  * What a layer builds its pipelines against: the device, the frame's passes,
- * and the frame block, bound as group 0 of every pipeline (`FRAME_BLOCK`
- * declares it in WGSL). Groups from 1 up are the layer's own.
+ * the frame block, bound as group 0 of every pipeline (`FRAME_BLOCK`
+ * declares it in WGSL), and the planet's air, bound as group `AIR_GROUP` of
+ * every pass for a pipeline that puts `airLayout` there (`AIR_LIGHT` declares
+ * it, and `air-lit.wgsl` lights a matte surface by it). Group 1 is the
+ * layer's own.
  */
 export type Stage = {
   readonly device: GPUDevice;
   /** The pass the eye sees: every layer into one HDR target and its depth. */
   readonly scene: PassShape;
   readonly frameLayout: GPUBindGroupLayout;
+  readonly airLayout: GPUBindGroupLayout;
   readonly counts: FrameCounts;
 };
 
 /**
  * One thing the frame is made of — the land, the sea, the sky — owning its
  * pipelines and buffers. Each frame the stage calls `prepare` on every layer
- * with the eye's view, where a layer writes its buffers (counting each write
- * in `stage.counts`); then, for each pass of the frame, it opens the pass on
+ * with the eye's view and the frame's encoder, where a layer writes its
+ * buffers (counting each write in `stage.counts`) and encodes any pass of its
+ * own that the frame's passes read; then, for each pass of the frame, it opens the pass on
  * its targets, binds as group 0 a frame block of that pass's own and calls
  * `draw` on each layer in order, with the pass's shape and the view its block
  * was packed from. Only the lens differs between a frame's views — `forward`,
@@ -103,10 +108,10 @@ export type Stage = {
  * holds for every pass. A layer returns at once from a pass it has nothing
  * in. One that writes depth writes the reverse-Z depth of what it draws
  * (`near / view depth`), tests it `greater`, and leaves the pass's group 0
- * bound.
+ * and the air's bound.
  */
 export type Layer = CanDispose & {
-  readonly prepare?: (view: FrameView) => void;
+  readonly prepare?: (view: FrameView, encoder: GPUCommandEncoder) => void;
   readonly draw: (
     pass: GPURenderPassEncoder,
     view: FrameView,
