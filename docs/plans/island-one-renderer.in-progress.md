@@ -268,9 +268,9 @@ unless it says otherwise.
 | Air as GPU lookup tables                | Fable  | `session_01WLCYzyf6PejuFueosEusUb` | `claude/island-air-tables`      | merged    |
 | The sea on the planet, in `real`        | Fable  | `session_01WLCYzwPpKGuwKZKb3bVgQE` | `claude/island-sea`             | in flight |
 | Climate belts as a pure model           | Opus   | `session_01WLCYzyMuGtHLdewk2L953X` | `claude/island-climate`         | in flight |
-| The island board, kept for the run      | Sonnet | `session_01WLCYzzFLf4BcBczVqozUz7` | `claude/island-board`           | standing  |
+| The island board, kept for the run      | Sonnet | `session_01WLCYzwfFzxR58DaqNYATSk` | `claude/island-board`           | standing  |
 | Rivers as water, seated in the land     | Opus   | `session_01WLCYzw7Vo1TTER9UtswK4c` | `claude/island-river-water`     | merged    |
-| River water, second pass                | Opus   | (starting)                         | `claude/island-river-water-2`   | in flight |
+| River water, second pass                | Opus   | `session_01WLCYzxqMVkujy5urqVGTgP` | `claude/island-river-water-2`   | in flight |
 | Clouds in `real`                        | Opus   | `session_01WLCYzwwRqtkDqsgcfCE49k` | `claude/island-real-clouds`     | in flight |
 
 Each child's brief is its session's first message. The briefs' lasting
