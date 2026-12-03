@@ -2,6 +2,7 @@ import type { CanDispose, WithOnError } from '@/kernel/shared/typings';
 
 import type { FrameCounts, Heavens } from '@/island/shared/frame';
 import type { Elevated } from '@/island/shared/globe';
+import type { RiverNetwork } from '@/island/entities/terrain';
 import type { poseOf } from '@/island/features/eye';
 
 import type { BeltTable } from '../lib/climate-belts';
@@ -9,6 +10,15 @@ import type { InWorld } from '../lib/place-hash';
 import type { Dropped } from '../lib/without';
 import type { TreeGround } from '../model/tree-placing';
 import type { TileStore } from './tile-store';
+
+/**
+ * What a world's field gives a painter: the ground its cover stands on and
+ * its rivers, each none while the field is on the way.
+ */
+export type Land = readonly [
+  ground: TreeGround | null,
+  rivers: RiverNetwork | null,
+];
 
 /** One frame to draw: where the eye is, and the sky over it. */
 type Shot = Elevated & {
@@ -54,8 +64,8 @@ export type PaintsTiles = Started & {
   readonly paint: (shot: Shot) => void;
   /** The world changed, for a painter that draws anything by its name. */
   readonly setWorld?: (world: string) => void;
-  /** The ground the world's cover stands on, none while its field is on the way; for a painter that draws cover. */
-  readonly setGround?: (ground: TreeGround | null) => void;
+  /** The world's land, for a painter that draws cover or rivers. */
+  readonly setLand?: (...land: Land) => void;
   /** Every tile the eye selects is in hand and about to be drawn for a waiting placement; for a painter that acts on it. */
   readonly settled?: () => void;
 };

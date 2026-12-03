@@ -56,7 +56,7 @@ items:
     type: sticky
     updated: [2026-12-03T09:30:00.000Z, agent:board]
     box: [6003, 9290, 960, yellow]
-    text: 'The run was re-scoped on 2026-12-03 to a minimum product of new things to see in `real`: the land coloured by climate belt, rivers seen from the air, detailed trees near the eye. All three are being built now, and their pairs will come in the closing batch. Out of this run, for the next one: the sea on the planet, clouds, sand near the eye, shadows, river valleys with water, three.js removed.'
+    text: 'The run was re-scoped on 2026-12-03 to a minimum product of new things to see in `real`: the land coloured by climate belt, rivers seen from the air, detailed trees near the eye. Their pairs are on the board: the belts below this zone, the rivers in Rivers, the trees in Trees. Out of this run, for the next one: the sea on the planet, clouds, sand near the eye, shadows, river valleys with water, three.js removed.'
   - id: real-km10-note
     type: sticky
     updated: [2026-12-03T09:30:00.000Z, agent:board]

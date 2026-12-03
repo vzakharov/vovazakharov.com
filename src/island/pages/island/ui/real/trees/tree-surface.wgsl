@@ -38,8 +38,12 @@ fn treeSurface(material: f32, uv: vec2f, own: f32, tint: vec3f) -> TreeSurface {
   }
   if (material == TREE_LEAVES) {
     // Leaves scattered over the card, one to a cell and each its own green,
-    // lighter along its middle; none at the card's rim.
-    let leaf = worley(uv * vec2f(12.0, 8.0) + own * vec2f(37.0, 91.0), 0x51u);
+    // lighter along its middle; none at the card's rim. Every card lays its
+    // leaves along a way of its own, twice as long as they are wide.
+    let way = vec2f(cos(own * 6.2832), sin(own * 6.2832));
+    let turned = vec2f(dot(uv - 0.5, way), dot(uv - 0.5, vec2f(-way.y, way.x)));
+    let leaf =
+      worley(turned * vec2f(11.0, 22.0) + own * vec2f(37.0, 91.0), 0x51u);
     surface.albedo =
       TREE_BROADLEAF_COLOUR
         * tint
@@ -70,13 +74,23 @@ fn treeSurface(material: f32, uv: vec2f, own: f32, tint: vec3f) -> TreeSurface {
       );
     return surface;
   }
-  // A spray of needles: dense along the bough at v = 0.5, ragged to its edges
-  // and its tip.
-  let edge = 1.0 - abs(2.0 * uv.y - 1.0);
-  let dense = smoothstep(0.0, 0.7, edge) * smoothstep(0.0, 0.12, 1.0 - uv.x);
+  // A bough of needles: the twig along v = 0.5, and needles raked forward
+  // from it on both sides, shorter toward the tip and ragged in length.
+  let across = abs(2.0 * uv.y - 1.0);
   let tuft =
     valueNoise(uv * vec2f(26.0, 15.0) + own * vec2f(57.0, 13.0), 0x77u);
-  surface.albedo = TREE_CONIFER_COLOUR * tint * (0.75 + 0.5 * tuft);
-  surface.cover = smoothstep(0.0, 0.25, tuft + 1.15 * dense - 0.9);
+  let needle = abs(fract(uv.x * 46.0 - across * 4.0 + own * 7.0) - 0.5);
+  let reach = (1.0 - 0.45 * uv.x) * (0.75 + 0.25 * tuft);
+  let needles =
+    (1.0 - smoothstep(0.3, 0.44, needle)) * (1.0 - smoothstep(
+      0.8 * reach,
+      reach,
+      across,
+    ));
+  // Needles lie over one another near the twig, which they hide.
+  let twig = 1.0 - smoothstep(0.35 * reach, 0.55 * reach, across);
+  surface.albedo =
+    TREE_CONIFER_COLOUR * tint * (0.6 + 0.3 * tuft + 0.5 * across);
+  surface.cover = max(needles, twig) * (1.0 - smoothstep(0.94, 1.0, uv.x));
   return surface;
 }

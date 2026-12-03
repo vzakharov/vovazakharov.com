@@ -1,18 +1,22 @@
 /**
  * Pointer gestures on the stage: pan by dragging the background or scrolling,
  * zoom with ctrl or a pinch, drag an item to move it or its corner to resize
- * it, double-click to add a sticky or edit a text. A press on a link in an
- * item's text is the link's alone.
+ * it, double-click to add a sticky or edit a text. A zone moves with what lies
+ * inside it, alone with alt held. A press on a link in an item's text is the
+ * link's alone.
  */
 import { pick } from '@/kernel/shared/lib/collections';
+import type { WithId } from '@/kernel/shared/typings';
 
 import type { Centred, Distant, Point, Zoomed } from '@/scene/shared/lib/plane';
 
+import type { Item } from '@/board/entities/item';
+
 import { toWorld, zoomAt } from '../../camera/index.ts';
-import { itemIdAt, onLink } from '../lib/dom.ts';
+import { itemIdAt, membersOf, onLink } from '../lib/dom.ts';
 import type { Board, WithCamera } from '../model/board.ts';
 import { addSticky, pickLineEnd, startEditing } from './actions.ts';
-import { find, nodeOf, select } from './view.ts';
+import { find, nodeOf, placed, rectOf, select } from './view.ts';
 import { applyCamera, screenPoint } from './viewport.ts';
 
 type Drag =
@@ -24,6 +28,8 @@ type Drag =
       origin: Point;
       node: HTMLElement;
       moved: boolean;
+      /** What a zone's move carries along; empty for any other item, or with alt held. */
+      carried: Carried[];
     }
   | {
       kind: 'resize';
@@ -33,6 +39,9 @@ type Drag =
       h: number;
       node: HTMLElement;
     };
+
+/** A carried item's node, and where it stood when the drag began. */
+type Carried = WithId & { node: HTMLElement; grabbedAt: Point };
 
 type Pinch = Distant & WithCamera & Centred;
 
@@ -54,11 +63,32 @@ function dragged(board: Board, drag: Drag, point: Point): void {
     if (Math.hypot(dx, dy) > 3) drag.moved = true;
     drag.node.style.left = `${drag.origin.x + dx / zoom}px`;
     drag.node.style.top = `${drag.origin.y + dy / zoom}px`;
+    for (const { node, grabbedAt } of drag.carried) {
+      node.style.left = `${grabbedAt.x + dx / zoom}px`;
+      node.style.top = `${grabbedAt.y + dy / zoom}px`;
+    }
   } else {
     drag.node.style.width = `${Math.max(80, drag.w + dx / zoom)}px`;
     if (drag.node.classList.contains('zone'))
       drag.node.style.height = `${Math.max(80, drag.h + dy / zoom)}px`;
   }
+}
+
+/** What a zone holds, as it is drawn now; nothing for any other item. */
+function carriedBy(board: Board, item: Item): Carried[] {
+  if (item.kind !== 'zone') return [];
+  const zone = rectOf(board, item.id);
+  if (zone === undefined) return [];
+  const rects = placed(board).flatMap(({ id }) => {
+    const rect = rectOf(board, id);
+    return rect === undefined ? [] : [{ id, rect }];
+  });
+  return membersOf({ ...pick(item, 'id'), rect: zone }, rects).flatMap((id) => {
+    const node = nodeOf(board, id);
+    return node === null
+      ? []
+      : [{ id, node, grabbedAt: { x: node.offsetLeft, y: node.offsetTop } }];
+  });
 }
 
 /** The item a finished move or resize leaves, written back. */
@@ -67,12 +97,17 @@ function dropped(board: Board, drag: Drag): void {
   const item = find(board, drag.id);
   if (item === undefined || item.kind === 'line') return;
   if (drag.kind === 'move') {
-    if (drag.moved)
-      board.store.write?.({
-        ...item,
-        x: drag.node.offsetLeft,
-        y: drag.node.offsetTop,
-      });
+    if (!drag.moved) return;
+    // Every position is read before the first write, which re-renders the nodes.
+    const writes = drag.carried.flatMap(({ id, node }) => {
+      const member = find(board, id);
+      return member === undefined || member.kind === 'line'
+        ? []
+        : [{ ...member, x: node.offsetLeft, y: node.offsetTop }];
+    });
+    const { offsetLeft: x, offsetTop: y } = drag.node;
+    for (const written of [{ ...item, x, y }, ...writes])
+      board.store.write?.(written);
     return;
   }
   board.store.write?.(
@@ -121,7 +156,15 @@ export function wireGestures(board: Board): void {
             h: node.offsetHeight,
             node,
           }
-        : { kind: 'move', id, start: point, origin: item, node, moved: false };
+        : {
+            kind: 'move',
+            id,
+            start: point,
+            origin: item,
+            node,
+            moved: false,
+            carried: event.altKey ? [] : carriedBy(board, item),
+          };
   }
 
   board.stage.addEventListener('pointerdown', (event) => {

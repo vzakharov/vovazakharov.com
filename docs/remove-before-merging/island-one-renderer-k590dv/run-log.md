@@ -125,4 +125,11 @@ At 08:35Z on 2026-12-03, after the weekly limit reset and the operator's re-scop
 - **`claude/island-climate`** — 6b4641dc, pass 3, merged at c57aebae, archived; `report-climate.md`.
 - **Lead branch** — c01a6b47. Red: `typecheck` (trees' `LAMPS`), trees' four gates, `island-scene.ts` at 431 lines. Slot 2 holds the renderer's 33859fc1.
 - **At 09:20Z** — the renderer's tile fix (debe66a3) and trees' shader fix (a8b94d33: the relit trees' WGSL declared `PI` twice and did not compile) are on the lead branch; every gate is green there but the 431 lines of `island-scene.ts`. The board keeper was sent a batch ahead of the closing one, on the operator's "why isn't the board keeper drawing anything?": the six `plain`/`real` pairs and the climate's pass 3.
+- **At 09:40Z** — the lead branch is green whole (every gate, 2595 tests) and on slot 2 at d9ec5aae with the tile fix, the trees and the belts.
+  - **Renderer**: closed at 880022e9 (`report-real-renderer.md`), then merged the lead branch (2e2b973c); on one bounded step, the savanna row.
+  - **Trees**: 2a978595 pushed (needles on the conifers, finer leaves), not yet merged; waiting on the frames of its fix for the far canopy's floating discs, which decide between the fix and switching the shell off.
+  - **Rivers**: c1779e1b, ribbons written and unshot; shooting its pairs.
+  - **Sea**: restarted in `session_01WLCYzzhyJM8Mad4Jxhw1GA` on the operator's word, four hours.
+  - **Board**: version 19, the operator's spiral layout, merged; the keeper is on a further layout ask from the operator.
+- **At 10:10Z** — rivers (e7e3eb1b), trees' final head (b1e27e18), the renderer's savanna row (264d62d4) and the board's two gate fixes (6b797b11) are on the lead branch; the three building sessions are closed with a report each. The rivers' merge put the 405-line `island-scene.ts` back at 399 by handing a painter the ground and the rivers in one `setLand`. The sea has a first frame in `real` (d68d0d45).
 - **`claude/island-sea`** — started 00:29Z, `session_01WLCYzwPpKGuwKZKb3bVgQE`, from the renderer's 1afd0a5f without waiting for its merge: the renderer was deep in a tile seam, and the lead branch merges into its branch with one conflict (`src/island/scripts/shoot-island.ts`), which the sea session resolves first and yields on when the renderer's own merge lands.

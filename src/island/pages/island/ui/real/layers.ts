@@ -1,6 +1,7 @@
 import type { LayerMaker } from '@/island/shared/frame';
 
 import { cloudsLayer } from './slots/clouds';
+import { riversLayer } from './slots/rivers';
 import { seaLayer } from './slots/sea';
 import { skyLayer } from './slots/sky';
 import { treesLayer } from './slots/trees';
@@ -25,6 +26,7 @@ export function realLayers(
     // After the land, which hides most of it before it is lit.
     slot(seaLayer),
     slot(treesLayer),
+    slot(riversLayer),
     slot(cloudsLayer),
   ];
 }

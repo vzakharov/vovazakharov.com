@@ -32,11 +32,12 @@ for look in fine real; do
     --out tmp/pairs/w0-$look --shot orbit:20,10,20000000
   pnpm shoot:island --no-build --world 1 --backend webgpu --look $look \
     --size 1280x800 --out tmp/pairs/w1-$look --shot orbit:20,10,20000000 \
-    --shot standing:19.968265,4.750977,10000,0,0
+    --shot standing:19.968265,4.750977,10000,0,0 \
+    --shot inlet-30:19.968265,4.750977,30,0,0
 done
 ```
 
 `world0-orbit` and `world1-orbit` are the two worlds from 20 000 km, `standing`
-the inlet from 10 km. World 1's inlet lies at 20° north, which its climate makes
-savanna, so its land in `real` is dry grass where `fine` draws a temperate
-meadow.
+the inlet from 10 km and `inlet-30` the same place from 30 m, among its trees.
+World 1's inlet lies at 20° north, which its climate makes savanna: green-gold
+grass in `real` where `fine` draws a temperate meadow.

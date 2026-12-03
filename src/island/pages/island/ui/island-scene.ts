@@ -33,10 +33,10 @@ import { startTilePool, type TilePool } from '../lib/tile-pool';
 import type { FilledTile } from '../lib/tile-protocol';
 import type { Dropped } from '../lib/without';
 import { coastOf, groundOf, SEA_LEVEL, treeGround } from '../lib/world-ground';
-import type { TreeGround } from '../model/tree-placing';
 import type { IslandScene, MountIslandSceneParams } from './island-scene-api';
 import { bindLookKeys } from './look-key';
 import { type Mounted, mountPainter, unmount } from './mounted-painter';
+import type { Land } from './painter';
 import { tileView } from './tile-view';
 import { bindTimeKeys } from './time-keys';
 import { worldBelts } from './world-belts';
@@ -82,8 +82,8 @@ export function mountIslandScene(
   let groundAt = SEA_LEVEL;
   /** The coast the selection refines along, once the field arrives. */
   let coast: CoastDistance | undefined;
-  /** What the world's cover stands on, once the field arrives. */
-  let cover: TreeGround | null = null;
+  /** What the painter draws on the world's land, once the field arrives. */
+  let land: Land = [null, null];
   /** The current world's tile pool. */
   let pool: TilePool;
   /** Tiles arrived and not yet handed to the painter, the oldest first. */
@@ -137,13 +137,13 @@ export function mountIslandScene(
       },
     );
     started.field.then(
-      ({ field, seed, buildMs }) => {
+      ({ field, seed, rivers, buildMs }) => {
         if (!current()) return;
         built = { of: mine, ms: buildMs };
         coast = coastOf(field, seed);
-        groundAt = groundOf(coast, seed);
-        cover = treeGround(coast, seed, on);
-        mounted.painter.setGround?.(cover);
+        groundAt = groundOf(coast, seed, rivers);
+        land = [treeGround(coast, seed, rivers, on), rivers];
+        mounted.painter.setLand?.(...land);
         mounted.view.reselect();
         landed.resolve();
       },
@@ -210,7 +210,7 @@ export function mountIslandScene(
         },
       }),
     );
-    made.painter.setGround?.(cover);
+    made.painter.setLand?.(...land);
     made.painter.ready.then(() => {
       if (disposed || mounted !== made) return;
       made.up = true;
@@ -366,8 +366,8 @@ export function mountIslandScene(
       intake.length = 0;
       // The old coast would refine the selection where the new one has none.
       coast = undefined;
-      cover = null;
-      mounted.painter.setGround?.(null);
+      land = [null, null];
+      mounted.painter.setLand?.(...land);
       mounted.painter.setWorld?.(next);
       pool = startPool(next);
       belts.give(pool, mounted.painter);

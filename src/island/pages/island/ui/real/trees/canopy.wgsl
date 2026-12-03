@@ -3,6 +3,7 @@
 // the crowns standing there, one to a spot of the trees' own lattice wherever
 // the forest's cover holds one. A crown is a solid with a top, a flank and a
 // gap to its neighbour, so the canopy has depth and breaks up at its edges.
+// The shell is looked down on: seen from under its height it draws nothing.
 
 import package::gpu::shared::shader::hash::{cellHash, mix32, unitOf, valueNoise};
 import package::island::shared::frame::frame_block::{frame};
@@ -25,10 +26,8 @@ const GROWS_IN = 45.0;
 const STOPS = 14;
 const HALVINGS = 4;
 
-/// Metres of the ray walked at most: under a shell seen from above, and
-/// before one seen from under its own height.
+/// Metres of the ray walked at most under the shell.
 const REACH_DOWN = 70.0;
-const REACH_UP = 170.0;
 
 struct CanopyVertex {
   @builtin(vertex_index) index: u32,
@@ -190,10 +189,14 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
   let turned = localX.x * localY.y - localX.y * localY.x;
   // A pixel wider than a crown shows the land's own canopy colour.
   let footprint = min(length(aboutX), length(aboutY));
-  let cover = 1.0 - smoothstep(2.0, 4.5, footprint);
+  // A crown here has no trunk, so one standing alone hangs in the air: only
+  // forest thick enough for crowns to touch is drawn.
+  let cover =
+    (1.0 - smoothstep(2.0, 4.5, footprint)) * smoothstep(0.35, 0.6, in.cover);
   var seen: CanopySeen;
   seen.depth = in.clip.z;
-  if (in.cover < 0.02 || cover <= 0.0 || abs(turned) < 1e-12) {
+  // A tile's triangle spanning the shore carries its forest out over the sea.
+  if (in.level < 0.5 || cover <= 0.0 || abs(turned) < 1e-12) {
     discard;
   }
   // The ground's own axes: a spot east and a spot north, metres.
@@ -217,21 +220,21 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
   stand.spot = vec2f(length(east), length(north));
   stand.away = length(in.about);
 
-  // Metres along the ray from the shell: on through the canopy to the ground
-  // under a shell seen from above, back toward the eye under one seen from
-  // below its own height.
-  var start = 0.0;
-  var end = min(CANOPY_TOP / max(-along.z, 1e-3), REACH_DOWN);
-  if (along.z > 0.0) {
-    start = -min(min(CANOPY_TOP / along.z, REACH_UP), stand.away - 1.0);
-    end = 0.0;
+  // A ray skimming the shell crosses many crowns between two stops, so only a
+  // shell looked down on holds crowns: one seen along its own plane, or from
+  // under its height, is the land's own colour.
+  let steep = smoothstep(0.08, 0.22, -along.z);
+  if (steep <= 0.0) {
+    discard;
   }
-  var before = start;
-  var at = start;
+  // Metres along the ray from the shell on through the canopy to the ground.
+  let end = min(CANOPY_TOP / -along.z, REACH_DOWN);
+  var before = 0.0;
+  var at = 0.0;
   var crown: CanopyCrown;
   crown.depth = -1.0;
   for (var stop = 0; stop < STOPS; stop++) {
-    at = mix(start, end, (f32(stop) + 0.5) / f32(STOPS));
+    at = end * (f32(stop) + 0.5) / f32(STOPS);
     crown = crownAt(stand, in.local + along.xy * at, CANOPY_TOP + along.z * at);
     if (crown.depth > 0.0) {
       break;
@@ -282,7 +285,7 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
         crown.open * (0.75 + 0.25 * clump),
         hit,
       ),
-      cover,
+      cover * steep,
     );
   // Depth falls as the view's own grows, the near plane over it.
   seen.depth =

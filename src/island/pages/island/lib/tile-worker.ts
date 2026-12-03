@@ -1,7 +1,7 @@
 /**
- * The tile worker: takes the world's field once — building it on `build` from
- * the world number alone (its pinned row, if it has one), or adopting another
- * worker's on `adopt` — then fills each tile it is sent and posts it back with
+ * The tile worker: takes the world's field and rivers once — building them on
+ * `build` from the world number alone (its pinned row, if it has one), or
+ * adopting another worker's on `adopt` — then fills each tile it is sent and posts it back with
  * its buffers transferred. A fill that arrives before the field waits for it;
  * fills still go back in the order they came.
  */
@@ -9,9 +9,10 @@ import type { Vec3 } from '@/island/shared/globe';
 import {
   cubeDetailCut,
   fillStitchedCubeTile,
-  heightAtSphere,
+  landHeight,
   openSphereWorld,
   TILE_GRID,
+  worldRivers,
 } from '@/island/entities/terrain';
 
 import { tileCover, tileShore } from '../model/forest-cover';
@@ -44,7 +45,7 @@ function gridRange(heights: Float32Array): readonly [number, number] {
 }
 
 function fill(
-  { field, seed }: WorldField,
+  { field, seed, rivers }: WorldField,
   { key, levels }: TileOrder,
   eye: Vec3,
 ): FilledTile {
@@ -55,7 +56,7 @@ function fill(
     key,
     (p, finest) => {
       coarsest = Math.max(coarsest, finest);
-      return heightAtSphere(distance, seed, p, finest);
+      return landHeight(rivers, distance, seed, p, finest);
     },
     levels,
     { finest: cubeDetailCut(eye, distance) },
@@ -99,22 +100,30 @@ addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
   if (request.kind === 'build') {
     const start = performance.now();
     const built = openSphereWorld(request.world).then(({ field, seed }) => {
-      // A copy, not a transfer: this worker keeps filling from its own.
+      // Built before any tile is filled, so no tile is ever drawn without
+      // its valleys and the ground never re-shapes under the eye.
+      const rivers = worldRivers(
+        request.world,
+        coastOf(field, seed),
+        seed,
+      ).network;
+      // Copies, not transfers: this worker keeps filling from its own.
       reply({
         kind: 'built',
         buildMs: performance.now() - start,
         field,
         seed,
+        rivers,
       });
-      return { field, seed };
+      return { field, seed, rivers };
     });
     built.catch(failed);
     world.resolve(built);
     return;
   }
   if (request.kind === 'adopt') {
-    const { field, seed } = request;
-    world.resolve({ field, seed });
+    const { field, seed, rivers } = request;
+    world.resolve({ field, seed, rivers });
     return;
   }
   world.promise
