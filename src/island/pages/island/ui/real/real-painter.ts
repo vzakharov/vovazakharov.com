@@ -78,6 +78,7 @@ export function realPainter(
     setGround: (next) => {
       ground = next;
     },
+    ...pick(land, 'setBelts'),
     settled: () => {
       stills += 1;
     },

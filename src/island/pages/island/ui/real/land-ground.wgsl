@@ -1,10 +1,15 @@
 // The ground a fragment is on, as the land's bands read it.
 
+import super::land_belt::{Belt};
 import super::land_noise::{Ragged};
 
 struct LandGround {
   /// Its height, metres above the sea.
   level: f32,
+  /// The climate belt it lies in.
+  belt: Belt,
+  /// The height its growth reads it as under that belt (`zoneOf`), metres.
+  zone: f32,
   /// Its colour by height alone, kept at the waterline, where the sea's meets
   /// it.
   stops: vec3f,

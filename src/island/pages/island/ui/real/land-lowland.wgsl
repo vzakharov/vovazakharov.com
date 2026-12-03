@@ -43,7 +43,7 @@ fn lowlandOf(ground: LandGround) -> vec3f {
     mix(
       mix(mix(LAND_MEADOW, LAND_HAY, dryness * 0.55), LAND_RUSH, hollow * 0.6),
       LAND_TURF,
-      smoothstep(120.0, 340.0, ground.level) * 0.6,
+      smoothstep(120.0, 340.0, ground.zone) * 0.6,
     ) * mottledBy(
       LandParts(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.08, 0.09, 0.09, 0.05),
     );
@@ -73,12 +73,26 @@ fn woodedOf(ground: LandGround) -> vec4f {
       LandParts(0.0, 1.0, 0.75, 0.5, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0),
     )
       * (1.0 - smoothstep(0.15, 0.8, ground.sand))
-      * (1.0 - smoothstep(THINNING_FROM, TREELINE, ground.level));
-  let forest =
+      * (1.0 - smoothstep(THINNING_FROM, TREELINE, ground.zone));
+  let stands =
     mix(
       ground.cover,
       expected,
       smoothstep(COVER_TO, EXPECTED_FROM, ground.away),
+    );
+  // The belt thins the country's forest or closes it between its stands,
+  // never past the tree line.
+  let belt = ground.belt;
+  // A beach parts a closed canopy only near the eye: from afar the sand a
+  // coarse tile reads is wider than any beach.
+  let near = 1.0 - smoothstep(COVER_TO, EXPECTED_FROM, ground.away);
+  let forest =
+    clamp(
+      stands * belt.keeps + belt.closes
+        * (1.0 - smoothstep(THINNING_FROM, TREELINE, ground.zone))
+        * (1.0 - smoothstep(0.15, 0.8, ground.sand) * near),
+      0.0,
+      1.0,
     );
   let fringe =
     raggedBy(LandParts(0.0, 0.0, 0.0, 0.3, 0.3, 0.2, 0.12, 0.0, 0.0, 0.0));
@@ -100,11 +114,11 @@ fn woodedOf(ground: LandGround) -> vec4f {
     );
   // A forest's conifers go from few to all as it climbs.
   let canopy =
-    mix(
+    (mix(
       LAND_BROADLEAF,
       LAND_CONIFER,
-      smoothstep(250.0, 520.0, ground.level) * 0.85 + 0.15,
-    )
+      smoothstep(250.0, 520.0, ground.zone) * 0.85 + 0.15,
+    ) * belt.temperate + belt.canopy)
       * mottledBy(
         LandParts(0.0, 0.08, 0.1, 0.12, 0.14, 0.15, 0.0, 0.0, 0.0, 0.0),
       )
