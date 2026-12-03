@@ -158,12 +158,15 @@ export function tangentsAt(p: Vec3): readonly [Vec3, Vec3] {
   return [east, cross(p, east)];
 }
 
-/** How the ground at `p` rises to the east and to the north (`tangentsAt`), metres a metre, from the heights `SLOPE_SPAN` away. */
+/** How ground rises to the east and to the north (`tangentsAt`), metres a metre. */
+export type Slope = readonly [number, number];
+
+/** The slope of the ground at `p`, from the heights `SLOPE_SPAN` away. */
 export function slopeAt(
   p: Vec3,
   height: number,
   groundAt: TreeGround['groundAt'],
-): readonly [number, number] {
+): Slope {
   const [east, north] = tangentsAt(p);
   const step = SLOPE_SPAN / R;
   const rise = (t: Vec3) =>

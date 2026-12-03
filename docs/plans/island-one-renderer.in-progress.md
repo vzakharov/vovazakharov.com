@@ -266,6 +266,7 @@ unless it says otherwise.
 | Outdoors: `widgets/outdoors` → `nature` | Fable  | `session_01WLCYzzo3PhgtskHu2t8cTJ` | `claude/island-nature-outdoors` | merged    |
 | Raw-WebGPU renderer, look `real`        | Fable  | `session_01WLCYzyBC6X23XW5L3Ne5hb` | `claude/island-real-renderer`   | in flight |
 | Air as GPU lookup tables                | Fable  | `session_01WLCYzyf6PejuFueosEusUb` | `claude/island-air-tables`      | merged    |
+| The sea on the planet, in `real`        | Fable  | `session_01WLCYzwPpKGuwKZKb3bVgQE` | `claude/island-sea`             | in flight |
 | Climate belts as a pure model           | Opus   | `session_01WLCYzyMuGtHLdewk2L953X` | `claude/island-climate`         | in flight |
 | The island board, kept for the run      | Sonnet | `session_01WLCYzzFLf4BcBczVqozUz7` | `claude/island-board`           | standing  |
 
@@ -379,9 +380,10 @@ is the lead's: read it, never edit it.
   look, water not yet drawn; the climate's pass over East Asia, Brazil and the
   Great Plains; the board keeper.
 - **Left, wave 1**: `real` merged and presenting through the kit.
-- **Left, wave 2** (parallel, on the new renderer): sea on the planet; air
-  tables and sky; land materials with the cube's sand near the eye; trees;
-  clouds; exposure, bloom and the temporal rung with a frame-time pass.
+- **Wave 2** (parallel, on the new renderer): the sea on the planet, started
+  00:29Z from the renderer's 1afd0a5f; air tables and sky, the renderer's; left:
+  the cube's sand near the eye, clouds, the temporal rung with a frame-time
+  pass.
 - **Left, wave 3**: the board's open items (straight coasts, forest from 300 m,
   meadow clearings, snow and alpine stripes, inside a cloud, the sea's 256 m
   repeat, swell heading from wind), then three.js removed.

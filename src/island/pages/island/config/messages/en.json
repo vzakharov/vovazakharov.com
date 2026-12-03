@@ -16,9 +16,9 @@
       { "keys": "T", "does": "run, pause time" },
       {
         "keys": "B",
-        "does": "look: plain, swift, fine (sky, clouds, a living sea; heavy)"
+        "does": "look: plain, swift, fine (sky, clouds, a living sea; heavy), real (needs WebGPU)"
       },
-      { "keys": "1 2 3", "does": "plain, swift, fine look" },
+      { "keys": "1 2 3 4", "does": "plain, swift, fine, real look" },
       { "keys": "I", "does": "diagnostics, and a link to this view" }
     ],
     "touch": [
@@ -28,7 +28,7 @@
       { "keys": "Two-finger drag", "does": "look up, down" },
       {
         "keys": "Button, bottom right",
-        "does": "look: plain, swift, fine (sky, clouds, a living sea; heavy)"
+        "does": "look: plain, swift, fine (sky, clouds, a living sea; heavy), real (needs WebGPU)"
       }
     ]
   },

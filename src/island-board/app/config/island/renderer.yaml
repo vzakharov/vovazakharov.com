@@ -123,3 +123,32 @@ items:
     updated: [2026-12-03T00:00:00.000Z, agent:board]
     box: [6063, 6520, 680, yellow]
     text: "The renderer's branch is on preview slot 2, https://preview2.vovazakharov.com/island (key 4), once its build finishes."
+  - id: img-renderer-trees-inlet-100-before
+    type: image
+    updated: [2026-12-03T00:30:00.000Z, agent:board]
+    box: [6663, 5736, 440]
+    src: images/renderer-trees-inlet-100-before.webp
+    text: "Before: `plain` at 100 m over the inlet. It has no trees because `plain` never draws three.js's trees. The frame shows a teal inlet running to the horizon between smooth green hills under a pale blue sky, with no tree anywhere."
+  - id: img-renderer-trees-inlet-100-after
+    type: image
+    updated: [2026-12-03T00:30:00.000Z, agent:board]
+    box: [7143, 5736, 440]
+    src: images/renderer-trees-inlet-100-after.webp
+    text: 'After: the same pose in `real`, with instanced trees standing. The pair shows that trees exist in `real` now, not that it looks better than before. The frame shows broadleaf trees and dark conifers over the green slope, dense on the near hillside and thinning with distance; the sea is still the flat dark-blue stand-in.'
+  - id: renderer-trees-steps
+    type: sticky
+    updated: [2026-12-03T00:30:00.000Z, agent:board]
+    box: [7623, 5736, 300, yellow]
+    text: 'Trees, step 1 of 4: instanced trees stand in `real`. Next: a branching skeleton with leaf clusters, baked impostors, a canopy with depth.'
+  - id: img-renderer-nature-outdoors-ladder-foot-before
+    type: image
+    updated: [2026-12-03T00:30:00.000Z, agent:board]
+    box: [6823, 6350, 440]
+    src: images/renderer-nature-outdoors-ladder-foot-before.webp
+    text: "Before: one of the cube's six outdoor eyes (the foot of the ladder), drawn from `src/cube/widgets/outdoors`. The frame shows a wooden ladder up a dark wall to a square opening, against blue sky with thin cirrus and a cloud at the bottom right."
+  - id: img-renderer-nature-outdoors-ladder-foot-after
+    type: image
+    updated: [2026-12-03T00:30:00.000Z, agent:board]
+    box: [7303, 6350, 440]
+    src: images/renderer-nature-outdoors-ladder-foot-after.webp
+    text: 'After: the same pose with the outdoors drawn from the shared `src/nature`. Moved, not changed: 0.000 % of pixels differ across six eyes.'

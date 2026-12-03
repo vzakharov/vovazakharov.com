@@ -28,9 +28,25 @@ import {
   wrappedColumn,
   zonalTemperature,
 } from '../../circulation';
-import { basinEastness, convergenceByColumn } from './basins';
+import { basinEastness, convergenceByColumn, warmSeaward } from './basins';
 import { descentOf } from './descent';
 import { reliefOf } from './relief';
+import {
+  CONDENSED,
+  DOWNSLOPE_METRES,
+  ICE_COOLING,
+  ICE_MELTS,
+  ICE_SHEET,
+  RAIN_MM,
+  RATES,
+  RECYCLED,
+  SEA_FREEZES,
+  SINKING_DRIES,
+  SINKING_GAIN,
+  SUBSIDENCE_DRIES,
+  TRAVEL_KM,
+  UPSLOPE_METRES,
+} from './solve-rates';
 
 /**
  * The channels each cell holds, in order: the air's temperature reduced to sea
@@ -51,48 +67,8 @@ export type ClimateTable = Gridded & { values: Float32Array };
 /** Metres above the sea over a direction, negative offshore. */
 export type ClimateGround = (p: Vec3) => number;
 
-/** The rates below are per this many km of the air's travel. */
+/** A reference step of the air's travel, km: what each of `RATES` is per. */
 const REFERENCE_KM = KM_PER_DEGREE;
-/** The air's travel the solve covers, at full wind, km. */
-const TRAVEL_KM = 13_000;
-/**
- * Rain per unit of moisture rained out per reference step, mm a year: the
- * water a column saturated at 25 °C holds (about 50 mm) carried at a mean
- * 5 m/s, spread over the step.
- */
-const RAIN_MM = 70_000;
-/** Ice cooling the summer air over it by reflecting the sun, °C. */
-const ICE_COOLING = 10;
-/** Sea water freezes at this, °C. */
-const SEA_FREEZES = -1.8;
-/** Melting ice holds the air above it at this through the summer, °C. */
-const ICE_MELTS = 0;
-/** Ice lies on land whose year's mean air falls from the first to the second, °C. */
-const ICE_SHEET = [-9, -15] as const;
-/** The share of supersaturation that falls in one step, the rest the next. */
-const CONDENSED = 0.3;
-/** Sinking air cuts the rain by up to this share, reached at descent `1 / SINKING_GAIN`. */
-const SINKING_DRIES = 0.9;
-const SINKING_GAIN = 3;
-/** The subtropical highs cut the rain by up to this share. */
-const SUBSIDENCE_DRIES = 0.95;
-
-/** Each per-step rate's value per reference step. */
-const RATES = {
-  seaAir: 0.5,
-  landAir: 0.1,
-  seaMoisture: 0.35,
-  marine: 0.5,
-  marineInland: 0.25,
-  mixing: 0.15,
-  subsided: 0.2,
-} as const;
-/** The share of rain on land that the ground gives back to the air. */
-const RECYCLED = 0.75;
-/** Rising this many metres over a step would rain out all the air holds. */
-const UPSLOPE_METRES = 2500;
-/** Falling this many metres over a step cuts the rain to 1/e. */
-const DOWNSLOPE_METRES = 700;
 
 type Geography = Gridded & {
   land: Uint8Array;
@@ -100,21 +76,43 @@ type Geography = Gridded & {
   /** `height` as the air feels it: ranges, not single hills. */
   relief: Float32Array;
   eastness: Float32Array;
+  /** Each land cell's nearness to a warm sea equatorward of it, as `warmSeaward` gives it. */
+  seaward: Float32Array;
 };
 
 /** Where each cell's air was one step ago: four cells and their weights. */
 type Upwind = { cells: Int32Array; weights: Float32Array };
 
-function upwindOf(geo: Geography, itcz: Float32Array): Upwind {
-  const { rows, columns, eastness } = geo;
+/** How far the equinox opens the high to the monsoon, and how much more a basin's west side does. */
+const EQUINOX_OPENING = [0.3, 4] as const;
+
+/**
+ * How far `season` opens the subtropical high to the monsoon at a place, 0
+ * to 1: its summer wholly, the equinox a little, and more on a basin's west
+ * side, where the warm current keeps the sea air coming in spring and autumn,
+ * as over East China.
+ */
+const opening = (season: number, summer: number, eastness: number) =>
+  season === 0
+    ? Math.min(1, EQUINOX_OPENING[0] + EQUINOX_OPENING[1] * clamp01(-eastness))
+    : summer;
+
+function upwindOf(geo: Geography, itcz: Float32Array, season: number): Upwind {
+  const { rows, columns, eastness, seaward } = geo;
   const cells = new Int32Array(rows * columns * 4);
   const weights = new Float32Array(rows * columns * 4);
   for (let i = 0; i < rows; i += 1) {
     const lat = rowLatitude(geo, i);
     const across = Math.max(0.1, Math.cos((lat * Math.PI) / 180));
+    const summer = Math.max(0, season * Math.sign(lat));
     for (let j = 0; j < columns; j += 1) {
       const n = i * columns + j;
-      const [east, north] = windAt(lat, itcz[j] ?? 0, eastness[n] ?? 0);
+      const [east, north] = windAt(
+        lat,
+        itcz[j] ?? 0,
+        eastness[n] ?? 0,
+        opening(season, summer, eastness[n] ?? 0) * (seaward[n] ?? 0),
+      );
       const r = Math.min(rows - 1, Math.max(0, i + north));
       const c =
         j - Math.max(-columns / 4, Math.min(columns / 4, east / across));
@@ -170,7 +168,7 @@ function targets(
   season: number,
   { ice, descent }: Feedback,
 ) {
-  const { rows, columns, land, eastness } = geo;
+  const { rows, columns, land, eastness, seaward } = geo;
   const air = new Float32Array(rows * columns);
   const moisture = new Float32Array(rows * columns);
   const marine = new Float32Array(rows * columns);
@@ -182,7 +180,12 @@ function targets(
     const landAir = zonalTemperature(lat) + summer * landSwing(lat);
     for (let j = 0; j < columns; j += 1) {
       const n = i * columns + j;
-      subsided[n] = subsidence(lat, summer, eastness[n] ?? 0);
+      subsided[n] = subsidence(
+        lat,
+        opening(season, summer, eastness[n] ?? 0),
+        eastness[n] ?? 0,
+        seaward[n] ?? 0,
+      );
       rate[n] =
         beltRainRate(lat, itcz[j] ?? 0) *
         (1 - SINKING_DRIES * clamp01(SINKING_GAIN * (descent[n] ?? 0))) *
@@ -216,7 +219,7 @@ function solveSeason(
   steps: number,
 ) {
   const size = geo.rows * geo.columns;
-  const upwind = upwindOf(geo, itcz);
+  const upwind = upwindOf(geo, itcz, season);
   const goal = targets(geo, itcz, season, feedback);
   const per = (rate: number) => 1 - (1 - rate) ** scale;
   const step = {
@@ -228,7 +231,7 @@ function solveSeason(
     mixing: per(RATES.mixing),
   };
   const drying = Float32Array.from(goal.subsided, (s) =>
-    per(RATES.subsided * s),
+    per(RATES.subsided * s ** 2),
   );
   const rise = new Float32Array(size);
   for (let n = 0; n < size; n += 1)
@@ -317,12 +320,15 @@ export function buildClimate(
       height[i * columns + j] = Math.max(0, h);
     }
   }
+  const relief = reliefOf(grid, height);
+  const eastness = basinEastness(grid, land, relief);
   const geo: Geography = {
     ...grid,
     land,
     height,
-    relief: reliefOf(grid, height),
-    eastness: basinEastness(grid, land),
+    relief,
+    eastness,
+    seaward: warmSeaward(grid, land, eastness),
   };
   const [itczJune, itczDecember] = convergenceByColumn(grid, land);
   const scale = (KM_PER_DEGREE * (180 / rows)) / REFERENCE_KM;
