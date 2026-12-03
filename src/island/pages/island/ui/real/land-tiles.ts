@@ -211,7 +211,13 @@ export function landTiles(shift: () => Vec3): {
             : {
                 module: compiled,
                 entryPoint: 'landFragment',
-                targets: [{ format }],
+                // Alpha is the shore's coverage alone, spent before the target.
+                targets: [
+                  {
+                    format,
+                    writeMask: GPUColorWrite.ALL & ~GPUColorWrite.ALPHA,
+                  },
+                ],
               },
         primitive: {
           topology: 'triangle-list',
@@ -223,7 +229,10 @@ export function landTiles(shift: () => Vec3): {
           depthWriteEnabled: true,
           depthCompare: 'greater',
         },
-        multisample: { count: samples },
+        multisample: {
+          count: samples,
+          alphaToCoverageEnabled: format !== null && samples > 1,
+        },
       }),
     );
 
