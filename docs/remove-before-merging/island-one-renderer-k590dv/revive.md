@@ -61,7 +61,10 @@ Checked at 2026-12-03T08:08Z. A fallback check-in is armed for 09:38Z (`trig_01H
 - **Merged and archived**: frame kit, air tables, outdoors, the muthur sync.
 - **Since 08:08Z**: the climate's pass 3 and the renderer's 33859fc1 are merged (c57aebae, pushed). With trees that head does not type-check — `ui/real/trees/tree-light` imports the `LAMPS` the renderer removed — and `island-scene.ts` is 431 lines; trees and the renderer each have theirs. Preview slot 2 holds the renderer's 33859fc1.
 - **Building the product**: the renderer (`session_01WLCYzyBC6X23XW5L3Ne5hb`: the land by climate belt, the scene file's split, pairs from orbit), trees (`session_01WLCYzxMpXsEPqwfD9YEGGg`: first the light and the red gates, pushed on their own; then the skeleton trees), rivers (`session_01WLCZ111UWP7u4hHozNxAKA`: its size for rivers from the air awaited before it builds).
-- **Closing**: the sea (`session_01WLCYzwPpKGuwKZKb3bVgQE`: its brief and what it has, then archived). The board keeper (`session_01WLCYzzFLf4BcBczVqozUz7`) is idle until the closing batch.
+- **The sea is stopped and archived** (08:28Z): `claude/island-sea` @ d0e5a361, not merged and not to be merged as is. Its `docs/remove-before-merging/island-sea/brief.md` holds the brief and the handover: a triplanar FFT sea on the sphere and a per-tile sheet showing the bed under `ui/real/sea/`, never seen in a frame, based on the lead's 94001c24, with the cube's pixel check for its `nature` edits owed.
+- **Reported by the operator on slot 2** (08:27Z): "ocean tiles intermittently show through/instead of land ones" in `real` — whole tiles in the stand-in sea's colour inside the land. With the renderer, ahead of the belts.
+- **The controls list** names `real` and key 4 (d50e1579); the digits already picked it.
+- The board keeper (`session_01WLCYzzFLf4BcBczVqozUz7`) is idle until the closing batch.
 - **Preview slot 2** holds the renderer's c9b3f892; it is republished from the lead branch when a look changes there.
 - **Estimates**: `a31dafe7`'s is cut to what was built under it; this session carries the wind-down.
 
