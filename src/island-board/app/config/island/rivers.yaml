@@ -2,7 +2,7 @@ items:
   - id: z-rivers
     type: zone
     updated: [2026-12-03T00:15:00.000Z, agent:board]
-    box: [8023, 3606, 2000, 700, blue]
+    box: [8023, 3606, 2560, 660, blue]
     text: 'Rivers — 2026-12-02'
   - id: img-rivers-world-1-before
     type: image
@@ -28,3 +28,9 @@ items:
     box: [9543, 3690, 460]
     src: images/rivers-world-0-after.webp
     text: 'After: the same drainage on Earth, with rain still uniform. That puts rivers across the Sahara and on the ice sheets, and blue blobs of filled basins over India and south China. The frame shows dark blue lines on every continent, a large lake in West Antarctica, and a long river along the south coast of Antarctica. Rain from the climate model is next, then valleys carved into the land.'
+  - id: img-rivers-world-1-first-crude
+    type: image
+    updated: [2026-12-03T00:20:00.000Z, agent:board]
+    box: [10063, 3690, 460]
+    src: images/rivers-world-1-first-crude.webp
+    text: 'The very first attempt, the operator''s own screenshot: world 1 on 39 km cells, rivers as blue blobs. His verdict: "lol that''s something worth pinning on the board". The frame shows thick dark-blue slabs and blocks filling the middle of the island and its two northern arms, more blob than river.'

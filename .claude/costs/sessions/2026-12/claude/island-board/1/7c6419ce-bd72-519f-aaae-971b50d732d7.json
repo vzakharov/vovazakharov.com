@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 246,
+    "inputTokens": 298,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 446872,
-    "cacheReadTokens": 21027530,
-    "outputTokens": 74263,
-    "thinkingTokens": 19845,
-    "responses": 124,
-    "costUsd": 4.633362999999999
+    "cacheWrite1hTokens": 485180,
+    "cacheReadTokens": 25287024,
+    "outputTokens": 87143,
+    "thinkingTokens": 22932,
+    "responses": 151,
+    "costUsd": 5.341448399999999
   },
   "estimate": {
     "at": "2026-12-02T22:55:39.335Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzFLf4BcBczVqozUz7",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-02T20:03:02.853Z",
-  "lastResponseAt": "2026-12-03T00:08:38.300Z",
+  "lastResponseAt": "2026-12-03T00:11:33.042Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": 2.8045825999999985,
   "ownTurns": {
-    "inputTokens": 246,
+    "inputTokens": 298,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 446872,
-    "cacheReadTokens": 21027530,
-    "outputTokens": 74263,
-    "thinkingTokens": 19845,
-    "responses": 124,
-    "costUsd": 4.633362999999999
+    "cacheWrite1hTokens": 485180,
+    "cacheReadTokens": 25287024,
+    "outputTokens": 87143,
+    "thinkingTokens": 22932,
+    "responses": 151,
+    "costUsd": 5.341448399999999
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-sonnet-5-5/standard": {
-      "inputTokens": 246,
+      "inputTokens": 298,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 446872,
-      "cacheReadTokens": 21027530,
-      "outputTokens": 74263,
-      "thinkingTokens": 19845,
-      "responses": 124,
-      "costUsd": 4.633362999999999
+      "cacheWrite1hTokens": 485180,
+      "cacheReadTokens": 25287024,
+      "outputTokens": 87143,
+      "thinkingTokens": 22932,
+      "responses": 151,
+      "costUsd": 5.341448399999999
     }
   },
   "warnings": [],
@@ -167,6 +167,6 @@
     ".prettierignore": 3,
     ".wgsl": 905,
     ".tsx": 6,
-    ".yaml": -196
+    ".yaml": -184
   }
 }
