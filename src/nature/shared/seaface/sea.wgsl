@@ -13,7 +13,9 @@ import package::nature::shared::air::sun::{SUN_LIGHT, SKY_FILL, HORIZON_FILL};
 import package::nature::shared::sand::sand_colour::sandBed;
 import package::gpu::shared::shader::hash::fbm;
 import super::sea_foam::{lace, foamThickness, bubbles};
-import super::sea_light::{mirrored, glitter, upwelling};
+import super::sea_lace::{FOAM, frothed};
+import super::sea_light::{mirrored, glitter};
+import super::sea_lobes::{BED_SHOWS, SUN_SINKS, upwelling};
 import super::sea_numbers::UNSEEN_SPREAD;
 import super::sea_shore::{Shore, offshore, calm, calmOver, shoreAt};
 import super::sea_surface::{SeaVarying, waveSampler, slopeMap, wavesAt};
@@ -22,18 +24,12 @@ import package::nature::shared::sea::sea_tables::{CASCADES, SIDES};
 import package::nature::shared::water::water_body::sunEntering;
 import package::nature::shared::water::water_light::{DROWNED, fresnel, kept};
 
-/// Water deeper than this, metres, shows none of its bed.
-const BED_SHOWS = 24.0;
-/// The cosine of the sun's rays to the vertical once they are in the water.
-const SUN_SINKS = 0.67;
 /// How strongly a ripple's curve brightens the bed under it.
 const CAUSTIC = 4.0;
 /// The depth, metres, over which the bed's light pattern fades by 1/e.
 const CAUSTIC_FADES = 3.0;
 /// The width a ray is blurred over on the bed, per metre of water above.
 const CAUSTIC_BLUR = 0.12;
-/// What foam returns of the light on it.
-const FOAM = 0.8;
 /// How much of the sky's light on foam is the horizon's: foam stands in
 /// lumps, whose flanks face the horizon and not the zenith.
 const FOAM_FLANKS = 0.4;
@@ -181,9 +177,7 @@ fn seaFragment(in: SeaVarying, @builtin(front_facing) above: bool) -> SeaOut {
       FOAM_FLANKS,
     ));
   let foam = lace(in.still, thick, shore, sqrt(length(across) * length(down)));
-  // Thin foam is a film the water shows through; churning foam is white.
-  let froth = 0.78 + 0.3 * fbm(in.still * 6.0, 41u, 3);
-  let colour = mix(water, white * froth * mix(0.8, 1.0, min(thick, 1.0)), foam);
+  let colour = mix(water, frothed(white, in.still, thick), foam);
 
   var out: SeaOut;
   out.light = vec4f(aerial(colour, -toEye, far), min(far, SKY_METRES));

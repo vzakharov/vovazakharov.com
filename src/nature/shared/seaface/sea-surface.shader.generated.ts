@@ -6,6 +6,7 @@ import { wgsl } from '@/gpu/shared/shader/wgsl';
 import { OUTDOOR_FRAME } from '../outdoors/outdoor-frame';
 import { OUTDOOR_STAGE } from '../outdoors/outdoor-stage.shader.generated';
 import { SEA_TABLES } from '../sea/sea-tables';
+import { SEA_LOBES } from './sea-lobes.shader.generated';
 import { SEA_SHORE } from './sea-shore.shader.generated';
 import { SEA_SURFACE_NUMBERS } from './sea-surface-numbers';
 
@@ -90,17 +91,6 @@ fn seaVertex(@builtin(vertex_index) index: u32) -> SeaVarying {
   return out;
 }
 
-/// What the waves under one pixel amount to.
-struct Waves {
-  /// The mean gradient of the surface's height, along x and z.
-  slope: vec2f,
-  /// The gradient's variance about that mean, along x and z, and their
-  /// covariance: the waves the pixel is too coarse to show.
-  spread: vec3f,
-  /// How much the surface is squeezed sideways (negative at a sharp crest).
-  squeeze: f32,
-}
-
 /// The wind's waves about \`still\`, filtered over the pixel's footprint
 /// \`across\` and \`down\` the screen, each cascade let through by \`quiet\`.
 fn wavesAt(still: vec2f, across: vec2f, down: vec2f, quiet: vec4f) -> Waves {
@@ -131,6 +121,7 @@ fn wavesAt(still: vec2f, across: vec2f, down: vec2f, quiet: vec4f) -> Waves {
 `,
   OUTDOOR_FRAME,
   OUTDOOR_STAGE,
+  SEA_LOBES,
   SEA_SHORE,
   SEA_SURFACE_NUMBERS,
   SEA_TABLES,

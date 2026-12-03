@@ -35,8 +35,11 @@ type Indexed = {
 
 type Vertexed = { readonly vertices: GPUBuffer };
 
+/** A mesh on the GPU: its vertices and the indices that draw them. */
+export type GpuMesh = Indexed & Vertexed;
+
 /** A tile's land on the GPU, and the mesh its cuts are indexed from. */
-type LandSurface = Indexed & Vertexed & Built;
+type LandSurface = GpuMesh & Built;
 
 type Shown = Vertexed & {
   readonly drawn: Indexed;

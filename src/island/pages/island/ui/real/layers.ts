@@ -22,8 +22,9 @@ export function realLayers(
       make(stage, tiles);
   return [
     slot(skyLayer),
-    slot(seaLayer),
     land,
+    // After the land, which hides most of it before it is lit.
+    slot(seaLayer),
     slot(treesLayer),
     slot(riversLayer),
     slot(cloudsLayer),
