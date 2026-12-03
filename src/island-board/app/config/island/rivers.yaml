@@ -2,8 +2,8 @@ items:
   - id: z-rivers
     type: zone
     updated: [2026-12-03T00:15:00.000Z, agent:board]
-    box: [8023, 3956, 2560, 660, blue]
-    text: 'Rivers — 2026-12-02'
+    box: [8023, 3956, 2960, 1664, blue]
+    text: 'Rivers — 2026-12-02; drawn in `real`, 2026-12-03 (before: three.js `fine`; after: `real`)'
   - id: img-rivers-world-1-before
     type: image
     updated: [2026-12-03T00:15:00.000Z, agent:board]
@@ -34,3 +34,56 @@ items:
     box: [10063, 4040, 460]
     src: images/rivers-world-1-first-crude.webp
     text: 'The very first attempt, the operator''s own screenshot: world 1 on 39 km cells, rivers as blue blobs. His verdict: "lol that''s something worth pinning on the board". The frame shows thick dark-blue slabs and blocks filling the middle of the island and its two northern arms, more blob than river.'
+  - id: img-rivers-valley-1500-before
+    type: image
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [8063, 4640, 440]
+    src: images/rivers-valley-1500-before.webp
+    text: 'Before, `fine`: 1,500 m over the valley, looking toward the coast. The frame shows dark-green forest with pale meadow and brown clearings among it, the sea a thin strip at the horizon, and no river.'
+  - id: img-rivers-valley-1500-after
+    type: image
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [8523, 4640, 440]
+    src: images/rivers-valley-1500-after.webp
+    text: 'After, `real`: the same pose. A flat dark-blue ribbon winds through the forest from the foreground to the coast. The forest is denser, with small crowns, and the clearings are faint under haze. The ribbon is one flat colour with hard edges.'
+  - id: img-rivers-valley-10km-before
+    type: image
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [9043, 4640, 440]
+    src: images/rivers-valley-10km-before.webp
+    text: 'Before, `fine`: 10 km up, the same valley at the coast. The frame shows forest running down to a pale beach and a turquoise shallow sea, with brown and green clearings in the foreground. No river.'
+  - id: img-rivers-valley-10km-after
+    type: image
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [9503, 4640, 440]
+    src: images/rivers-valley-10km-after.webp
+    text: 'After, `real`: the same pose. A thin dark-blue ribbon runs from the hills to the beach and crosses the sand to the sea. The sea is a flat dark navy without the turquoise shallows, and the land is softer and blurrier than before.'
+  - id: img-rivers-basin-10km-before
+    type: image
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [10023, 4640, 440]
+    src: images/rivers-basin-10km-before.webp
+    text: 'Before, `fine`: 10 km up over the basin and its coast. The frame shows white clouds over a blue sea with turquoise shallows, along a forested coast with pale clearings.'
+  - id: img-rivers-basin-10km-after
+    type: image
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [10483, 4640, 440]
+    src: images/rivers-basin-10km-after.webp
+    text: 'After, `real`: the same pose. No river can be picked out at this range. The sea is a flat deep blue with no shallows and no clouds, and a straight-edged wedge of sea cuts into the coast at the bottom left, which looks wrong.'
+  - id: img-rivers-carve-1500-before
+    type: image
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [8063, 5160, 380]
+    src: images/rivers-carve-1500-before.webp
+    text: 'Before: 1,500 m over the same coast, in the plain look. The frame shows brown dry patches among dark green, and a thin beach at the horizon.'
+  - id: img-rivers-carve-1500-after
+    type: image
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [8463, 5160, 380]
+    src: images/rivers-carve-1500-after.webp
+    text: 'After: the same pose with the valley cut into the land and no ribbon drawn on it. The brown patches turn soft green and the frame is blurrier; the cut itself barely shows, as a faint dark seam down the middle.'
+  - id: rivers-ribbons
+    type: sticky
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [8903, 5160, 700, yellow]
+    text: 'Rivers in `real` are ribbons laid on the ground from the drainage network, one draw per frame, in flat colour with no blend at the shore. Lakes are not drawn. On Earth from orbit the rivers do not read yet: they are thinner than the eye picks out.'

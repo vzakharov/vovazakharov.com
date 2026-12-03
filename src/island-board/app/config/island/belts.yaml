@@ -1,0 +1,59 @@
+items:
+  - id: z-belts
+    type: zone
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [5063, 10070, 2900, 1150, green]
+    text: 'Climate belts in `real` — 2026-12-03 (before: `real` without belts; after: with belts)'
+  - id: img-climate-belts-world0-orbit-before
+    type: image
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [5103, 10150, 440]
+    src: images/climate-belts-world0-orbit-before.webp
+    text: 'Before, `real` without belts: Earth from orbit. The frame shows white blotches over the continents and a hard-edged tan stripe down the lit side, with dark-green patches in the north.'
+  - id: img-climate-belts-world0-orbit-after
+    type: image
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [5563, 10150, 440]
+    src: images/climate-belts-world0-orbit-after.webp
+    text: 'After, with belts: the same pose. Africa reads as a tan Sahara over a green belt toward the Congo, Europe is green, and the night side falls off at the right. The white blotches and the stripe are gone.'
+  - id: img-climate-belts-world1-orbit-before
+    type: image
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [6103, 10150, 440]
+    src: images/climate-belts-world1-orbit-before.webp
+    text: 'Before, belts off: world 1 from orbit. The frame shows a small green land under white blotches, with a tan vertical stripe across the top, on a blue sea.'
+  - id: img-climate-belts-world1-orbit-after
+    type: image
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [6563, 10150, 440]
+    src: images/climate-belts-world1-orbit-after.webp
+    text: 'After, with belts: the same pose. The sea is clear and the land is a small green island with a tan patch at its north end, the night side across the right. The island is small enough that the belts barely read.'
+  - id: img-climate-belts-inlet-30-before
+    type: image
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [5103, 10700, 440]
+    src: images/climate-belts-inlet-30-before.webp
+    text: 'Before: 30 m over the inlet. The frame still shows the older look, faceted flat-shaded crowns over turquoise water, so this pair differs by more than the belts.'
+  - id: img-climate-belts-inlet-30-after
+    type: image
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [5563, 10700, 440]
+    src: images/climate-belts-inlet-30-after.webp
+    text: 'After, with belts: the crowns are leafy, a patch of gold-green grass shows on the far slope above the shore, and the inlet is a flat dark navy.'
+  - id: img-climate-belts-standing-before
+    type: image
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [6103, 10700, 440]
+    src: images/climate-belts-standing-before.webp
+    text: 'Before: the inlet from 10 km. The frame shows green land with lighter patches around a turquoise inlet, under white cloud patches.'
+  - id: img-climate-belts-standing-after
+    type: image
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [6563, 10700, 440]
+    src: images/climate-belts-standing-after.webp
+    text: 'After, with belts: the same pose. From this far the near slopes read as olive-gold grassland, darker green farther off, and the inlet is a flat dark navy. The far forest cover is not drawn at this range yet, so it reads as grassland.'
+  - id: belts-note
+    type: sticky
+    updated: [2026-12-03T11:00:00.000Z, agent:board]
+    box: [7063, 10150, 860, yellow]
+    text: 'Belts colour the land by climate: tan where it is dry, green where it is wet. They show from orbit; at 30 m the grass between the trees turns gold-green; from 10 km it reads as grassland, because the far forest cover is not drawn there yet.'
