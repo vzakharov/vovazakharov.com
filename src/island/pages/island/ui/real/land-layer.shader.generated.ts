@@ -6,6 +6,7 @@ import { wgsl } from '@/gpu/shared/shader';
 import { AIR_LIT, FRAME_BLOCK } from '@/island/shared/frame';
 
 import { LAND_BANDS } from './land-bands.shader.generated';
+import { LAND_BELT } from './land-belt.shader.generated';
 import { LAND_CONSTANTS } from './land-constants';
 import { LAND_GROUND } from './land-ground.shader.generated';
 import { LAND_NOISE } from './land-noise.shader.generated';
@@ -93,6 +94,8 @@ fn landFragment(in: LandVarying) -> @location(0) vec4f {
     normalize(normal + lean * smoothstep(FAR_FROM, FAR_TO, away) * FAR_RELIEF);
   var ground: LandGround;
   ground.level = in.level;
+  ground.belt = beltOver(zenith);
+  ground.zone = zoneOf(ground.belt, in.level);
   ground.stops = groundColour(in.level);
   ground.steep = clamp(1.0 - dot(normal, zenith), 0.0, 1.0);
   ground.cover = in.cover.x;
@@ -125,6 +128,7 @@ fn landFragment(in: LandVarying) -> @location(0) vec4f {
   FRAME_BLOCK,
   AIR_LIT,
   LAND_BANDS,
+  LAND_BELT,
   LAND_CONSTANTS,
   LAND_GROUND,
   LAND_NOISE,

@@ -5,6 +5,8 @@ import { wgsl } from '@/gpu/shared/shader';
 
 import { AIR_LIT, FRAME_BLOCK, RAY } from '@/island/shared/frame';
 
+import { LAND_CONSTANTS } from './land-constants';
+
 export const FLAT_SEA = wgsl(
   'island/pages/island/ui/real/flat-sea',
   /* wgsl */ `
@@ -49,11 +51,15 @@ fn flatSeaFragment(@builtin(position) at: vec4f) -> FlatSeaLit {
   out.colour = vec4f(throughAir(lit, way * reach), 1.0);
   let cell = WIDEST_CELL * reach * pixelSpan();
   let sag = cell * cell / (8.0 * PLANET_RADIUS);
-  out.depth = FRAME_NEAR * ahead / (reach + sag);
+  // A stand-in tile draws behind itself by a share of its depth, and the sea
+  // stands behind that too: a low shore seen aslant lies nearer the sea along
+  // the ray than that share.
+  out.depth = FRAME_NEAR * ahead / ((reach + sag) * (1.0 + STAND_IN_PUSH));
   return out;
 }
 `,
   AIR_LIT,
   FRAME_BLOCK,
   RAY,
+  LAND_CONSTANTS,
 );

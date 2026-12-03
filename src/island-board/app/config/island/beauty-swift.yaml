@@ -2,46 +2,46 @@ items:
   - id: z-beauty-swift
     type: zone
     updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [2320, 4920, 2240, 760, green]
+    box: [14360, 3320, 2240, 760, green]
     text: '4. Swift beside fine, the eighth merge: swift on the left of each pair, fine on the right'
   - id: img-beauty-merge-8-swift-coast-560m
     type: image
     updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [2360, 4990, 300]
+    box: [14400, 3390, 300]
     src: images/beauty-merge-8-swift-coast-560m.webp
     text: "Swift. FAIL. Swift at 560 m after a jump from 4400 m: the previous eye position's cloud history smeared over sea and land. Fine is clean. Sent to speed as a blocker."
   - id: img-beauty-merge-8-fine-coast-560m
     type: image
     updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [2680, 4990, 300]
+    box: [14720, 3390, 300]
     src: images/beauty-merge-8-fine-coast-560m.webp
     text: 'Fine, the same view.'
   - id: img-beauty-merge-8-swift-lowland-300m
     type: image
     updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [3120, 4990, 300]
+    box: [15160, 3390, 300]
     src: images/beauty-merge-8-swift-lowland-300m.webp
     text: "Swift. Swift matches fine over the lowland, and from 4400 m; only a comb along the horizon's cloud band. The forest still reads as a lawn with bushes in both."
   - id: img-beauty-merge-8-fine-lowland-300m
     type: image
     updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [3440, 4990, 300]
+    box: [15480, 3390, 300]
     src: images/beauty-merge-8-fine-lowland-300m.webp
     text: 'Fine, the same view.'
   - id: img-beauty-trees-3-canopy-swift
     type: image
     updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [3880, 4990, 300]
+    box: [15920, 3390, 300]
     src: images/beauty-trees-3-canopy-swift.webp
     text: 'Trees 3, closed canopy from 60 m, swift: every tree kept in about 40% of the triangles. Wrong in both looks (builder): faceted crowns; inside the forest, tan trunks and black crown undersides.'
   - id: img-beauty-trees-3-canopy-fine
     type: image
     updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [4200, 4990, 300]
+    box: [16240, 3390, 300]
     src: images/beauty-trees-3-canopy-fine.webp
     text: 'The same canopy, fine.'
   - id: beauty-operator-frame-time
     type: sticky
     updated: [2026-12-02T20:40:00.000Z, agent:board]
-    box: [2360, 5310, 760, yellow]
+    box: [14400, 3710, 760, yellow]
     text: 'Operator''s M2 Pro, WebGPU, one dune place 22 m up. Facing the sea: plain 13 ms, swift 159 ms, fine 203 ms. Facing inland: plain 13, swift 68, fine 79. His verdict: he hardly sees a difference in picture between fine and swift (a few more tree blobs and grass blades in fine), while swift''s saving shows in the milliseconds, "both are a lot" (translated). So swift does what it was asked to, and fine buys little picture for its cost. Lead''s reading: both full looks are far from a frame budget, and a view with the sea costs 90–125 ms more than one without; the rest of the run goes to finding where the time goes.'

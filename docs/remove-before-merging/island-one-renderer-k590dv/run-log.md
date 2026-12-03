@@ -114,4 +114,21 @@ At the 00:21Z check-in:
 - **`claude/island-real-renderer`** — still 1afd0a5f, without the lead branch. Sent its order: merge the lead branch first, take trees' patch, present through the kit, air tables on the stage, a call site in the land fragment for the sea's underwater veil; asked whether `prepare` gains the frame's encoder.
 - **`claude/island-climate`** — no push since its merge of the lead branch at 23:51Z; still on the extra pass.
 - **`claude/island-board`** — version 15, merged at e15aeb63.
+
+At 08:35Z on 2026-12-03, after the weekly limit reset and the operator's re-scope (in `revive.md`); the sea's start at 00:29Z is the line below:
+
+- **Every building session was cleared and revived overnight or this morning**, and each revive's summary stopped before the lead's orders of 08:07Z–08:29Z. The orders were sent again, whole and self-contained, at 08:33Z–08:36Z; a message to a session that may be revived says everything it needs.
+- **`claude/island-real-renderer`** — c520ae30, merged at c01a6b47: the air on the stage (33859fc1), six pairs of `plain` against `real` under `frames/real-renderer/`, a projection test. The lead read `km10-after` and `m100-after`: lit, hazed land under a clear sky, the sea a flat navy stand-in. Ordered, in this order: the operator's bug (whole tiles in the sea's colour inside the land, intermittent), the land coloured by climate belt, `island-scene.ts` under 400 lines. Told not to merge the lead branch until it type-checks.
+- **`claude/island-trees`** — 35cb0b0a, idle: tree shade and a far canopy shell on top of f29eca39, without the renderer's air. Ordered: the repair push first (the air's light in place of `LAMPS`, its four red gates), then skeleton trees with leaf clusters near the eye, about three hours.
+- **`claude/island-rivers`** — 07a56236, interrupted in a turn on the valley cut. Ordered: park that work, then answer with a form and a size for rivers seen from the air before building them.
+- **`claude/island-sea`** — d0e5a361, stopped with its brief on its branch, archived. Not merged.
+- **`claude/island-climate`** — 6b4641dc, pass 3, merged at c57aebae, archived; `report-climate.md`.
+- **Lead branch** — c01a6b47. Red: `typecheck` (trees' `LAMPS`), trees' four gates, `island-scene.ts` at 431 lines. Slot 2 holds the renderer's 33859fc1.
+- **At 09:20Z** — the renderer's tile fix (debe66a3) and trees' shader fix (a8b94d33: the relit trees' WGSL declared `PI` twice and did not compile) are on the lead branch; every gate is green there but the 431 lines of `island-scene.ts`. The board keeper was sent a batch ahead of the closing one, on the operator's "why isn't the board keeper drawing anything?": the six `plain`/`real` pairs and the climate's pass 3.
+- **At 09:40Z** — the lead branch is green whole (every gate, 2595 tests) and on slot 2 at d9ec5aae with the tile fix, the trees and the belts.
+  - **Renderer**: closed at 880022e9 (`report-real-renderer.md`), then merged the lead branch (2e2b973c); on one bounded step, the savanna row.
+  - **Trees**: 2a978595 pushed (needles on the conifers, finer leaves), not yet merged; waiting on the frames of its fix for the far canopy's floating discs, which decide between the fix and switching the shell off.
+  - **Rivers**: c1779e1b, ribbons written and unshot; shooting its pairs.
+  - **Sea**: restarted in `session_01WLCYzzhyJM8Mad4Jxhw1GA` on the operator's word, four hours.
+  - **Board**: version 19, the operator's spiral layout, merged; the keeper is on a further layout ask from the operator.
 - **`claude/island-sea`** — started 00:29Z, `session_01WLCYzwPpKGuwKZKb3bVgQE`, from the renderer's 1afd0a5f without waiting for its merge: the renderer was deep in a tile seam, and the lead branch merges into its branch with one conflict (`src/island/scripts/shoot-island.ts`), which the sea session resolves first and yields on when the renderer's own merge lands.

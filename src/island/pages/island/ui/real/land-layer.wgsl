@@ -4,6 +4,7 @@
 import package::island::shared::frame::frame_block::{frame, PLANET_RADIUS};
 import package::island::shared::frame::air_lit::{matteInAir, throughAir};
 import super::land_bands::{landBands};
+import super::land_belt::{beltOver, zoneOf};
 import super::land_constants::{GROUND_STOPS, GROUND_STOP_COUNT, LAND_OCTAVES_PLAIN};
 import super::land_ground::{LandGround};
 import super::land_noise::{tellLand};
@@ -88,6 +89,8 @@ fn landFragment(in: LandVarying) -> @location(0) vec4f {
     normalize(normal + lean * smoothstep(FAR_FROM, FAR_TO, away) * FAR_RELIEF);
   var ground: LandGround;
   ground.level = in.level;
+  ground.belt = beltOver(zenith);
+  ground.zone = zoneOf(ground.belt, in.level);
   ground.stops = groundColour(in.level);
   ground.steep = clamp(1.0 - dot(normal, zenith), 0.0, 1.0);
   ground.cover = in.cover.x;
