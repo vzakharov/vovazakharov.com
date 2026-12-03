@@ -1,0 +1,55 @@
+# Brief: river water, second pass
+
+For the session on `claude/island-river-water-2`, branched from the lead's
+`claude/island-one-renderer-k590dv`, which has the first pass merged. Read
+first, in this order: the plan's § "For every team member"
+(`docs/plans/island-one-renderer.in-progress.md`, read-only for you),
+`brief-river-water.md` and `report-river-water.md` beside this file (its
+"Left" list is yours too).
+
+## The goal
+
+The operator on the first pass, live on preview slot 2: "the river looks better
+but this is still pretty bad (fixed pattern + abrupt edges)", with
+`docs/remove-before-merging/frames/river-water/ripples-operator.png` — the
+upstream pose (`11.02853,-0.61172,106.8,73.5,4.3`, world 1), close in:
+
+- **Fixed pattern**: the four ripple trains are regular enough to read as a
+  printed texture, and beat into concentric rings further off.
+- **Abrupt edges**: the bank is a straight segment with a hard corner, and
+  water meets land as a clean line with no shore.
+
+Done means that pose, the confluence (`14.87863,-1.84931,947.8,291.5,2.9`)
+and the mouth (`11.02598,-0.63811,133.4,96.8,-0.4`) show water with no
+repeating pattern and no rings at any distance, banks that curve with the
+river, and a shore where water thins onto the bank.
+
+## What is decided
+
+- **Ripples are not periodic**: the surface's normals come from something
+  that does not repeat at the scales seen — the sea's FFT slope maps advected
+  along the flow, or a rolled noise — and their amplitude falls with the
+  pixel's footprint, so they never alias into rings. Which source is yours.
+- **Banks follow a smooth course**: the stations are refined into a curve
+  before the ribbon is built, so no corner shows at 100 m.
+- **A shore**: the water's edge fades with its depth and the bank darkens
+  where it is wet, so no hard line remains; the outer corner at a wide
+  confluence goes with it.
+- **Out**: lakes, orbit, the colour step between river and sea at the mouth
+  unless it falls out of the shore work.
+
+## Your files
+
+As in `brief-river-water.md`. Another session, `claude/island-real-clouds`,
+works on clouds and `src/nature/shared/sky`: stay out of those.
+
+## Budget and ending
+
+Two and a half hours, hard; the weekly budget is near its warning line. At two
+hours, land what is presentable. The ending step: before/after pairs of the
+three poses — before from the lead branch as you found it, after from yours,
+both `--look real` — plus a close shot near the bank at about 20 m, committed
+as JPEGs under `docs/remove-before-merging/frames/river-water-2/`; every gate
+green; `report-river-water-2.md` beside this file in the other reports' shape;
+one `send_message` to the lead, `session_01WLCYzx9AHgVwSKJhKGdUch`, with your
+branch and head.
