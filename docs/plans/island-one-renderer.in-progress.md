@@ -270,7 +270,7 @@ unless it says otherwise.
 | Climate belts as a pure model           | Opus   | `session_01WLCYzyMuGtHLdewk2L953X` | `claude/island-climate`         | in flight |
 | The island board, kept for the run      | Sonnet | `session_01WLCYzzFLf4BcBczVqozUz7` | `claude/island-board`           | standing  |
 | Rivers as water, seated in the land     | Opus   | `session_01WLCYzw7Vo1TTER9UtswK4c` | `claude/island-river-water`     | in flight |
-| Clouds in `real`                        | Opus   | (starting)                         | `claude/island-real-clouds`     | in flight |
+| Clouds in `real`                        | Opus   | `session_01WLCYzwwRqtkDqsgcfCE49k` | `claude/island-real-clouds`     | in flight |
 
 Each child's brief is its session's first message. The briefs' lasting
 decisions: the two extractions are pure moves judged on before/after cube frames
