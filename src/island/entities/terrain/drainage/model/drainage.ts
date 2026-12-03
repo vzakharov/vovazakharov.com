@@ -3,17 +3,17 @@ import type { Vec3 } from '@/island/shared/globe';
 import { cellArea, cellCentre, cellCount, neighbours } from './drainage-grid';
 
 /** The rain over direction `p`, whose ground stands at `height` metres: millimetres a year. */
-export type Rain = (p: Vec3, height: number) => number;
+type Rain = (p: Vec3, height: number) => number;
 
-/** The receiver of a cell of the sea. */
-export const SEA = -1;
+/** The cell a cell of the sea drains to, and the lake a cell outside every lake is in. */
+export const NOWHERE = -1;
 
 /**
- * Where a world's water runs, per cell of the drainage grid at `level`.
+ * Where a world's water runs, per cell of the drainage grid.
  *
  * `surface` is the ground with every depression filled to its outlet and
  * raised just enough beyond that each land cell stands strictly above its
- * `receiver`, the cell its water leaves to (`SEA` for the sea's own cells):
+ * `receiver`, the cell its water leaves to (`NOWHERE` for the sea's own cells):
  * following receivers from any land cell falls all the way to the sea.
  * `discharge` is the water leaving a land cell, cubic metres a second — its
  * own rain and everything upstream of it — and, for a cell of the sea, what
@@ -21,7 +21,6 @@ export const SEA = -1;
  * first.
  */
 export type Drainage = {
-  readonly level: number;
   readonly ground: Float32Array;
   readonly surface: Float32Array;
   readonly receiver: Int32Array;
@@ -91,7 +90,7 @@ export function buildDrainage(
   const cells = cellCount(level);
   const ground = new Float32Array(cells);
   const surface = new Float32Array(cells);
-  const receiver = new Int32Array(cells).fill(SEA);
+  const receiver = new Int32Array(cells).fill(NOWHERE);
   const discharge = new Float32Array(cells);
   const reached = new Uint8Array(cells);
   const heap = cellHeap(surface);
@@ -117,7 +116,7 @@ export function buildDrainage(
     const count = neighbours(level, cell, ring);
     for (let k = 0; k < count; k += 1) {
       const next = ring[k] ?? 0;
-      if (reached[next]) continue;
+      if (reached[next] === 1) continue;
       reached[next] = 1;
       surface[next] = Math.max(ground[next] ?? 0, (surface[cell] ?? 0) + FALL);
       receiver[next] = cell;
@@ -134,8 +133,8 @@ export function buildDrainage(
       (cellArea(level, cell) / SECONDS_A_YEAR);
     const leaving = (discharge[cell] ?? 0) + fallen;
     discharge[cell] = leaving;
-    const to = receiver[cell] ?? SEA;
+    const to = receiver[cell] ?? NOWHERE;
     discharge[to] = (discharge[to] ?? 0) + leaving;
   }
-  return { level, ground, surface, receiver, discharge, order: drained };
+  return { ground, surface, receiver, discharge, order: drained };
 }

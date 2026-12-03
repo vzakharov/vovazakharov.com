@@ -14,7 +14,7 @@ import { cellPoint } from './drainage-grid';
 import type { Reach } from './reaches';
 
 /** A value on `[−1, 1)` per cell and part, the same for the same world. */
-export type Bends = (cell: number, part: number) => number;
+type Bends = (cell: number, part: number) => number;
 
 const BENDS = roll.struct({
   rivers: roll.struct({

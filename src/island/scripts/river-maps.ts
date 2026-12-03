@@ -20,8 +20,10 @@ import { parseArgs } from 'node:util';
 import { z } from 'zod';
 
 import {
+  type LatLon,
   latLonToUnit,
   R,
+  sum,
   unitToLatLon,
   type Vec3,
 } from '@/island/shared/globe';
@@ -36,7 +38,9 @@ import {
   heightAtSphere,
   lakes,
   openSphereWorld,
+  type Reach,
   reaches,
+  riverWidth,
   sampleSphereField,
   worldBends,
 } from '@/island/entities/terrain';
@@ -108,11 +112,7 @@ const PALETTE: Colour[] = [
 ];
 
 /** The window a map shows: its middle and how much longitude it spans, radians. */
-type View = {
-  readonly lat: number;
-  readonly lon: number;
-  readonly span: number;
-};
+type View = LatLon & { readonly span: number };
 
 const WHOLE: View = { lat: 0, lon: 0, span: 2 * Math.PI };
 let view = WHOLE;
@@ -142,11 +142,9 @@ function pixelOf(p: Vec3): readonly [x: number, y: number] {
 
 /** The window holding all of `land`'s directions with a margin, the whole world when they span most of it. */
 function framed(land: readonly Vec3[]): View {
-  const [x, y, z] = land.reduce<Vec3>(
-    (m, p) => [m[0] + p[0], m[1] + p[1], m[2] + p[2]],
-    [0, 0, 0],
-  );
-  const middle = unitToLatLon([x, y, z]);
+  let total: Vec3 = [0, 0, 0];
+  for (const p of land) total = sum(total, p);
+  const middle = unitToLatLon(total);
   let east = 0;
   let north = 0;
   for (const p of land) {
@@ -219,7 +217,10 @@ function stamp(pixels: Uint8Array, cx: number, cy: number, radius: number) {
   }
 }
 
-for (const world of worlds) {
+const ending = (rivers: readonly Reach[], into: Reach['into']) =>
+  rivers.filter((r) => r.into === into).length;
+
+async function draw(world: string) {
   let start = performance.now();
   const { field, seed } = await openSphereWorld(world);
   const coast = detailedCoast((p) => sampleSphereField(field, p), seed);
@@ -244,10 +245,11 @@ for (const world of worlds) {
   const drowned = lakes(drainage, options.lake);
   const lake = new Uint8Array(cellCount(options.level));
   for (const { cells } of drowned) for (const cell of cells) lake[cell] = 1;
-  const ends = (into: string) => rivers.filter((r) => r.into === into).length;
-  const largest = rivers.reduce((most, r) => Math.max(most, r.discharge), 0);
+  const ends = (into: Reach['into']) => ending(rivers, into);
+  let largest = 0;
+  for (const r of rivers) largest = Math.max(largest, r.discharge);
   say(
-    `  ${rivers.length} reaches: ${ends('sea')} into the sea, ${ends('lake')} into a lake, ${ends('river')} into a river; the largest carries ${largest.toFixed(0)} m³/s, the least drawn ${least.toFixed(0)}; ${drowned.length} lakes`,
+    `  ${rivers.length} reaches: ${ends('sea')} into the sea, ${ends('lake')} into a lake, ${ends('river')} into a river; the largest carries ${largest.toFixed(0)} m³/s and is ${riverWidth(largest).toFixed(0)} m wide, the least drawn ${least.toFixed(0)}; ${drowned.length} lakes; ${(pixelMetres / 1000).toFixed(1)} km a pixel`,
   );
 
   const ground = new Float32Array(width * height);
@@ -262,14 +264,13 @@ for (const world of worlds) {
     }
   }
   const before = relief(ground, pixelMetres);
-  await write(`world-${world}-before.png`, before);
-
-  const after = before.slice();
+  const after = new Uint8Array(before);
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
       const n = y * width + x;
       if (after[n] === SEA_INK) continue;
-      if (lake[cellAt(options.level, direction(x, y))]) after[n] = LAKE_INK;
+      if (lake[cellAt(options.level, direction(x, y))] === 1)
+        after[n] = LAKE_INK;
     }
   }
   const bends = worldBends(world);
@@ -291,5 +292,8 @@ for (const world of worlds) {
       }
     }
   }
+  await write(`world-${world}-before.png`, before);
   await write(`world-${world}-after.png`, after);
 }
+
+await Promise.all(worlds.map(async (world) => draw(world)));
