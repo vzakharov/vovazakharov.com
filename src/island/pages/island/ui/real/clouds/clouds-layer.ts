@@ -1,3 +1,5 @@
+import type { CanDispose, Sized } from '@/kernel/shared/typings';
+
 import { COVER } from '@/gpu/shared/frame';
 import { assemble } from '@/gpu/shared/shader';
 
@@ -51,14 +53,12 @@ function packAnchors(block: Float32Array, { eye, seconds }: FrameView): void {
 }
 
 /** The march's two targets at half the frame's size, and the show's group over them. */
-type HalfFrame = {
-  readonly width: number;
-  readonly height: number;
-  readonly light: GPUTextureView;
-  readonly front: GPUTextureView;
-  readonly show: GPUBindGroup;
-  readonly dispose: () => void;
-};
+type HalfFrame = Readonly<Sized> &
+  CanDispose & {
+    readonly light: GPUTextureView;
+    readonly front: GPUTextureView;
+    readonly show: GPUBindGroup;
+  };
 
 /**
  * The clouds of the real look: a deck of cumulus and stratus between two

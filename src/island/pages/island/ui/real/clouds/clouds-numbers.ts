@@ -47,7 +47,7 @@ export const ANCHORED = ['body', 'swell', 'fine', 'weather', 'kind'] as const;
 export const WIND = [5.2, 0.8, 2.6] as const;
 
 /** Heights over the sea, metres: each kind's floor and roof, and the ice cloud's sheet. */
-export const DECK = {
+const DECK = {
   stratus: { base: 800, top: 1700 },
   cumulus: { base: 1500, low: 2800, high: 6000 },
   cirrus: 9000,

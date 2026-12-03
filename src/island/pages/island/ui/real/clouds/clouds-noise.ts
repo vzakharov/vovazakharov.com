@@ -1,3 +1,5 @@
+import type { CanDispose } from '@/kernel/shared/typings';
+
 import { assemble } from '@/gpu/shared/shader';
 
 import { CLOUDS_BAKE } from './clouds-bake.shader.generated';
@@ -7,10 +9,9 @@ import { NOISE_SIZES } from './clouds-numbers';
 const WORKGROUP = 4;
 
 /** The two noise volumes the deck is carved from. */
-export type CloudNoise = {
+export type CloudNoise = CanDispose & {
   readonly shape: GPUTextureView;
   readonly detail: GPUTextureView;
-  readonly dispose: () => void;
 };
 
 /**
