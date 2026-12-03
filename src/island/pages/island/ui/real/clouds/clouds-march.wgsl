@@ -186,8 +186,10 @@ fn cirrusOn(dir: vec3f, cosine: f32) -> Clouded {
   let footprint = t * pixelSpan();
   let streak =
     noiseOn(CLOUDS_SWELL, about, vec3f(1.0, 6.0, 6.0), footprint, SHAPE_TEXELS, false);
+  // A veil this thin is hardly seen from within a few kilometres of it.
+  let veil = mix(0.3, 1.0, smoothstep(1000.0, 6000.0, abs(h - CIRRUS_HEIGHT)));
   let thin =
-    0.45 * weather.cirrus * smoothstep(0.48, 0.72, 0.6 * streak.r + 0.4 * streak.b);
+    0.45 * veil * weather.cirrus * smoothstep(0.48, 0.72, 0.6 * streak.r + 0.4 * streak.b);
   if (thin <= 0.0) {
     return none;
   }

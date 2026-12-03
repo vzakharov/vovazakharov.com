@@ -53,7 +53,7 @@ fn weatherAt(about: vec3f) -> Weather {
   let wide =
     noiseOn(CLOUDS_WEATHER, about, vec3f(1.0), 1e5, SHAPE_TEXELS, false);
   let kind = noiseOn(CLOUDS_KIND, about, vec3f(1.0), 1e5, SHAPE_TEXELS, false);
-  let cover = smoothstep(0.36, 0.66, 0.7 * wide.r + 0.3 * kind.g);
+  let cover = smoothstep(0.32, 0.6, 0.7 * wide.r + 0.3 * kind.g);
   let flat = smoothstep(0.55, 0.7, kind.b);
   return
     Weather(
@@ -89,9 +89,14 @@ fn deckWater(
     let shape = 0.45 * body.r + 0.25 * swell.b + 0.3 * body.g;
     // The shape the noise must reach to hold cloud: lower under a fuller
     // cover, though even the fullest leaves gaps between the heaps, and
-    // higher toward the crown, so a cloud is broad at its flat base.
+    // higher toward the crown, so a cloud is broad at its flat base. Seen
+    // from far, the noise is filtered toward its mean, which would fall
+    // under the threshold and leave nothing: the threshold falls with it, so
+    // a field of heaps keeps its share of the sky from orbit.
+    let far = smoothstep(150.0, 2500.0, footprint);
     let least =
-      mix(0.72, 0.42, weather.cumulus) + 0.14 * up + 0.3 * (1.0 - smoothstep(0.0, 0.06, up));
+      mix(0.72, 0.42, weather.cumulus) + 0.14 * up + 0.3 * (1.0 - smoothstep(0.0, 0.06, up))
+        - 0.2 * far * weather.cumulus;
     var heap = rise(shape, least);
     if (frayed && heap > 0.0) {
       let fine =
