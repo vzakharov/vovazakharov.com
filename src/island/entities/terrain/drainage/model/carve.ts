@@ -101,7 +101,7 @@ function nearby(
  * were cut from and nothing shows where a valley ends. Where the ground
  * already lies under the banks the river only cuts its bed into it. A valley
  * narrower than `finest` is left out, and one up to twice that fades in; so
- * does a river from its head, as its flow grows. Continuous everywhere, tiles
+ * does a valley's side from the river's head, as its flow grows. Continuous everywhere, tiles
  * and levels of detail notwithstanding: it reads nothing but the place.
  */
 export function carved(
@@ -124,9 +124,17 @@ export function carved(
     );
     const shown =
       finest > 0 ? smoothstep(finest, 2 * finest, 2 * (half + least)) : 1;
-    const strength = shown * smoothstep(0, full, flow);
-    if (strength <= 0) return;
     const off = distance - half;
+    // The channel out to its shore is cut whole wherever the river flows at
+    // all, so its water is never under the ground; the valley's sides fade in
+    // from its head.
+    const strength =
+      shown *
+      Math.max(
+        smoothstep(0, full, flow),
+        1 - smoothstep(0, bankRun(depth), off),
+      );
+    if (strength <= 0) return;
     // The ease is steepest halfway, at STEEPEST times its mean slope.
     const rim = Math.min(
       reach - half,

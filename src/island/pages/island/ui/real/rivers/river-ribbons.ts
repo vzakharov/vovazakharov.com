@@ -1,4 +1,13 @@
-import { cross, dot, length, R, sub, type Vec3 } from '@/island/shared/globe';
+import {
+  cross,
+  dot,
+  length,
+  R,
+  sub,
+  sum,
+  unit,
+  type Vec3,
+} from '@/island/shared/globe';
 import {
   channelDepth,
   type RiverNetwork,
@@ -37,9 +46,10 @@ function bendRadius(a: Vec3, b: Vec3, c: Vec3): number {
  * draws the shoreline: three vertices a station, all at the station itself,
  * which the shader moves apart, and four triangles a segment. A bank on the
  * inside of a bend tighter than the river is wide is drawn short of the bend's
- * centre, so a ribbon never folds over itself; a reach ending where another
- * starts — a tributary at its confluence — ends square to that one's flow, so
- * its end lies along the river it joins. `RIBBON_FLOATS` a vertex, and 32-bit
+ * centre, so a ribbon never folds over itself; at a confluence every reach
+ * meeting there — the ones arriving and the one leaving — ends along one
+ * mitre, halfway between the largest arrival's way and the leaving one, so no
+ * reach twists across its last segment. `RIBBON_FLOATS` a vertex, and 32-bit
  * indices.
  */
 export function riverRibbons({ stations, segments }: RiverNetwork) {
@@ -50,10 +60,29 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
   const place = (k: number): Vec3 => [at(k, 0), at(k, 1), at(k, 2)];
   const opens = (k: number) =>
     joined[k] === 1 && (k === 0 || joined[k - 1] !== 1);
-  /** Each reach's first station, by its place, to the way its river leaves it. */
-  const heads = new Map<string, Vec3>();
+  const closes = (k: number) => k > 0 && joined[k - 1] === 1 && joined[k] !== 1;
+  /** The way the river leaves each reach's first station, by its place. */
+  const leaving = new Map<string, Vec3>();
   for (let k = 0; k < count; k += 1)
-    if (opens(k)) heads.set(place(k).join(','), sub(place(k + 1), place(k)));
+    if (opens(k))
+      leaving.set(place(k).join(','), unit(sub(place(k + 1), place(k))));
+  /** The way the largest river arrives at each such place, and its flow. */
+  const arriving = new Map<string, { way: Vec3; flow: number }>();
+  for (let k = 0; k < count; k += 1) {
+    const key = place(k).join(',');
+    const flow = at(k, 4);
+    if (!closes(k) || !leaving.has(key)) continue;
+    if ((arriving.get(key)?.flow ?? -1) >= flow) continue;
+    arriving.set(key, { way: unit(sub(place(k), place(k - 1))), flow });
+  }
+  /**
+   * The way along a confluence, by its place: halfway between the largest
+   * river's arrival and the river's leaving, so the reaches meeting there are
+   * cut along one mitre.
+   */
+  const mitres = new Map<string, Vec3>();
+  for (const [key, out] of leaving)
+    mitres.set(key, sum(out, arriving.get(key)?.way ?? out));
 
   const vertices = new Float32Array(count * ACROSS * RIBBON_FLOATS);
   const indices: number[] = [];
@@ -65,10 +94,11 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
     const p = place(k);
     if (before === k) down = 0;
     else down += R * length(sub(p, place(before)));
+    const mitre =
+      before === k || after === k ? mitres.get(p.join(',')) : undefined;
     const along =
-      after === k
-        ? (heads.get(p.join(',')) ?? sub(p, place(before)))
-        : sub(place(after), place(before));
+      mitre ??
+      (after === k ? sub(p, place(before)) : sub(place(after), place(before)));
     const sideways = cross(p, along);
     const across = sideways.map((x) => x / (length(sideways) || 1));
     const water = at(k, 3);

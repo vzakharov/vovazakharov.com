@@ -106,6 +106,41 @@ describe("a network's ribbons", () => {
   });
 });
 
+describe('a confluence', () => {
+  const step = 100 / R;
+  const meet = [1, 0, 0];
+  // A river arriving along y, a smaller one arriving along -z, and the river
+  // leaving along z, each its own reach.
+  const met = riverRibbons({
+    ...network,
+    stations: Float64Array.from(
+      [
+        [...unit([1, -step, 0]), 10, 4000],
+        [...meet, 10, 4000],
+        [...unit([1, 0, -step]), 10, 50],
+        [...meet, 10, 50],
+        [...meet, 10, 4100],
+        [...unit([1, 0, step]), 10, 4100],
+      ].flat(),
+    ),
+    segments: Int32Array.from([0, 2, 4]),
+  });
+  const across = (k: number) => [
+    ...met.vertices.subarray(
+      (3 * k + 1) * RIBBON_FLOATS + 6,
+      (3 * k + 1) * RIBBON_FLOATS + 9,
+    ),
+  ];
+
+  it('cuts every reach meeting there along one mitre', () => {
+    const mitre = across(4);
+    assert.deepEqual(across(1), mitre);
+    assert.deepEqual(across(3), mitre);
+    // Square to the way halfway between the largest arrival and the leaving.
+    assert.ok(Math.abs((mitre[1] ?? 0) + (mitre[2] ?? 0)) < 1e-6);
+  });
+});
+
 describe('a ribbon at a bend tighter than it is wide', () => {
   const step = 20 / R;
   const bent = riverRibbons({
