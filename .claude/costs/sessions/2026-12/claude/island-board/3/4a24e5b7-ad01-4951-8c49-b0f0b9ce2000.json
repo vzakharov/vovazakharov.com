@@ -1,0 +1,105 @@
+{
+  "total": {
+    "inputTokens": 27,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 67594,
+    "cacheReadTokens": 1603149,
+    "outputTokens": 9730,
+    "thinkingTokens": 3069,
+    "responses": 14,
+    "costUsd": 0.5280448999999999
+  },
+  "estimate": {
+    "at": "2026-12-03T08:01:16.085Z",
+    "subjectLine": "docs: revive the island board session a second time",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "reading two transcripts and folding them into the revive summary"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "Write",
+    "endedOn": "docs/remove-before-merging/island-board/revive.md",
+    "endedAt": "2026-12-03T08:00:41.003Z",
+    "contextTokens": 128050,
+    "spend": {
+      "inputTokens": 19,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 60971,
+      "cacheReadTokens": 1085311,
+      "outputTokens": 5132,
+      "thinkingTokens": 2992,
+      "responses": 10,
+      "costUsd": 0.4037731
+    }
+  },
+  "sessionId": "4a24e5b7-ad01-4951-8c49-b0f0b9ce2000",
+  "branch": "claude/island-board",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzzFLf4BcBczVqozUz7",
+  "operator": null,
+  "firstResponseAt": "2026-12-03T07:59:39.926Z",
+  "lastResponseAt": "2026-12-03T08:01:28.805Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 27,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 67594,
+    "cacheReadTokens": 1603149,
+    "outputTokens": 9730,
+    "thinkingTokens": 3069,
+    "responses": 14,
+    "costUsd": 0.5280448999999999
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-sonnet-5-5/standard": {
+      "inputTokens": 27,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 67594,
+      "cacheReadTokens": 1603149,
+      "outputTokens": 9730,
+      "thinkingTokens": 3069,
+      "responses": 14,
+      "costUsd": 0.5280448999999999
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 10,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".ts": 5265,
+    ".md": 2879,
+    ".py": 406,
+    ".sh": 46,
+    ".json": 3,
+    ".prettierignore": 3,
+    ".wgsl": 961,
+    ".tsx": 6,
+    ".yaml": -149
+  }
+}
