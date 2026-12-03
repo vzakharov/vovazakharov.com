@@ -81,7 +81,8 @@ fn deckWater(
   if (!inCumulus && !inStratus) {
     return 0.0;
   }
-  let body = noiseOn(CLOUDS_BODY, about, vec3f(1.0), footprint, SHAPE_TEXELS, false);
+  let body =
+    noiseOn(CLOUDS_BODY, about, vec3f(1.0), footprint, SHAPE_TEXELS, false);
   let swell =
     noiseOn(CLOUDS_SWELL, about, vec3f(1.0), footprint, SHAPE_TEXELS, false);
   var water = 0.0;
@@ -95,14 +96,21 @@ fn deckWater(
     // a field of heaps keeps its share of the sky from orbit.
     let far = smoothstep(150.0, 2500.0, footprint);
     let least =
-      mix(0.72, 0.42, weather.cumulus) + 0.14 * up + 0.3 * (1.0 - smoothstep(0.0, 0.06, up))
+      mix(0.72, 0.42, weather.cumulus)
+        + 0.14 * up
+        + 0.3 * (1.0 - smoothstep(0.0, 0.06, up))
         - 0.2 * far * weather.cumulus;
     var heap = rise(shape, least);
     if (frayed && heap > 0.0) {
       let fine =
         noiseOn(CLOUDS_FINE, about, vec3f(1.0), footprint, DETAIL_TEXELS, true);
       // Wisps under the base, knobs over the crown.
-      let fray = mix(1.0 - fine.r, 0.55 * fine.g + 0.45 * fine.a, smoothstep(0.1, 0.45, up));
+      let fray =
+        mix(
+          1.0 - fine.r,
+          0.55 * fine.g + 0.45 * fine.a,
+          smoothstep(0.1, 0.45, up),
+        );
       heap = rise(heap, 0.55 * fray * (1.0 - 0.5 * heap));
     }
     water = heap;
@@ -112,7 +120,8 @@ fn deckWater(
     let sheet = 0.65 * swell.r + 0.35 * body.b;
     let thick =
       smoothstep(0.0, 0.35, flatUp) * (1.0 - smoothstep(0.55, 1.0, flatUp));
-    water = max(water, 0.55 * thick * rise(sheet, mix(0.62, 0.32, weather.stratus)));
+    water =
+      max(water, 0.55 * thick * rise(sheet, mix(0.62, 0.32, weather.stratus)));
   }
   return water;
 }

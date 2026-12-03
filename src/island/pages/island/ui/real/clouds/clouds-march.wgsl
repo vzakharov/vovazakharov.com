@@ -92,8 +92,7 @@ fn deckLight(
       + 0.6 * phases.z * exp(-0.12 * depth);
   // Its crown sees the whole sky; its underside the sunlit ground.
   let below = sun * max(lift, 0.0) * 0.06 * (1.0 - shell);
-  return
-    sun * orders / (4.0 * PI) + (sky * mix(0.5, 0.8, shell) + below) / PI;
+  return sun * orders / (4.0 * PI) + (sky * mix(0.5, 0.8, shell) + below) / PI;
 }
 
 /// The deck along `dir` from `begin` to `end` metres, its steps shifted by
@@ -137,12 +136,14 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
       for (var j = 0; j < 4; j++) {
         let toward = about + air.sun * (reach + 0.5 * stride);
         let up = length(eye + toward) - PLANET_RADIUS;
-        depth += deckWater(toward, up, weather, footprint + reach, false) * stride;
+        depth +=
+          deckWater(toward, up, weather, footprint + reach, false) * stride;
         reach += stride;
         stride *= 2.5;
       }
       let sigma = water * DECK_EXTINCTION;
-      let shell = clamp((height - DECK_FLOOR) / (DECK_ROOF - DECK_FLOOR), 0.0, 1.0);
+      let shell =
+        clamp((height - DECK_FLOOR) / (DECK_ROOF - DECK_FLOOR), 0.0, 1.0);
       let lit =
         deckLight(height, lift, depth * DECK_EXTINCTION, phases, shell) * sigma;
       let kept = exp(-sigma * step);
@@ -185,11 +186,21 @@ fn cirrusOn(dir: vec3f, cosine: f32) -> Clouded {
   }
   let footprint = t * pixelSpan();
   let streak =
-    noiseOn(CLOUDS_SWELL, about, vec3f(1.0, 6.0, 6.0), footprint, SHAPE_TEXELS, false);
+    noiseOn(
+      CLOUDS_SWELL,
+      about,
+      vec3f(1.0, 6.0, 6.0),
+      footprint,
+      SHAPE_TEXELS,
+      false,
+    );
   // A veil this thin is hardly seen from within a few kilometres of it.
   let veil = mix(0.3, 1.0, smoothstep(1000.0, 6000.0, abs(h - CIRRUS_HEIGHT)));
   let thin =
-    0.45 * veil * weather.cirrus * smoothstep(0.48, 0.72, 0.6 * streak.r + 0.4 * streak.b);
+    0.45
+      * veil
+      * weather.cirrus
+      * smoothstep(0.48, 0.72, 0.6 * streak.r + 0.4 * streak.b);
   if (thin <= 0.0) {
     return none;
   }
@@ -210,7 +221,11 @@ fn over(near: Clouded, far: Clouded) -> Clouded {
     front = far.front;
   }
   return
-    Clouded(near.light + near.through * far.light, near.through * far.through, front);
+    Clouded(
+      near.light + near.through * far.light,
+      near.through * far.through,
+      front,
+    );
 }
 
 struct CloudTexel {
@@ -231,5 +246,9 @@ fn cloudsMarchFragment(@builtin(position) at: vec4f) -> CloudTexel {
   if (cirrus.front > 0.0 && (deck.front <= 0.0 || cirrus.front < deck.front)) {
     seen = over(cirrus, deck);
   }
-  return CloudTexel(vec4f(seen.light, seen.through), vec4f(seen.front, 0.0, 0.0, 0.0));
+  return
+    CloudTexel(
+      vec4f(seen.light, seen.through),
+      vec4f(seen.front, 0.0, 0.0, 0.0),
+    );
 }

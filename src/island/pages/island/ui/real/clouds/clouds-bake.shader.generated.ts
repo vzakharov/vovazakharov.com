@@ -30,7 +30,9 @@ fn latticeSlope(cell: vec3i, lattice: i32, salt: u32) -> vec3f {
         unitOf(word),
         unitOf(hashOf(word, 1u)),
         unitOf(hashOf(word, 2u)),
-      ) * 2.0 - 1.0 + vec3f(1e-4),
+      ) * 2.0
+        - 1.0
+        + vec3f(1e-4),
     );
 }
 
@@ -71,15 +73,15 @@ fn octaves(q: vec3f, first: u32, salt: u32, folded: bool) -> f32 {
   return sum;
 }
 
-@compute
-@workgroup_size(4, 4, 4)
+@compute @workgroup_size(4, 4, 4)
 fn bakeCloudNoise(@builtin(global_invocation_id) id: vec3u) {
   let size = cloudBake.size;
   if (any(id >= vec3u(size))) {
     return;
   }
   let q = (vec3f(id) + 0.5) / f32(size);
-  let salt = select(CLOUDS_SHAPE_SALT, CLOUDS_DETAIL_SALT, cloudBake.detail == 1u);
+  let salt =
+    select(CLOUDS_SHAPE_SALT, CLOUDS_DETAIL_SALT, cloudBake.detail == 1u);
   let noise =
     vec4f(
       0.5 + 0.5 * octaves(q, 4u, salt, false),
