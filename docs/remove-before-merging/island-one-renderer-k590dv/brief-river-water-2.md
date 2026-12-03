@@ -9,6 +9,17 @@ first, in this order: the plan's § "For every team member"
 
 ## The goal
 
+**First, and above everything below** — the operator: "most importantly, the
+river is still above the sea level", at world 1,
+`11.02390,-0.63671,26.7,88.4,-0.4` (just off the beach at the mouth, 27 m up,
+looking inland). In that frame the river is a rippled sheet hanging in the sky
+behind the beach, tens of metres over the coastal plain, its lower edge level
+with the far hills; the land under it is dry grass. Shoot that pose first and
+find why the water stands there — the station heights near the mouth against
+the fine ground, the carve, or the fade into the sea. Done means the river
+reaches the sea at sea level, in its channel through the beach, from that pose
+and from the mouth pose below.
+
 The operator on the first pass, live on preview slot 2: "the river looks better
 but this is still pretty bad (fixed pattern + abrupt edges)", with
 `docs/remove-before-merging/frames/river-water/ripples-operator.png` — the
