@@ -16,7 +16,9 @@ import { WATER_LIGHT } from '../water/water-light.shader.generated';
 import { GROUND_SHAPE } from '../world/ground-shape.shader.generated';
 import { SUN_SHADOW } from '../world/sun-shadow.shader.generated';
 import { SEA_FOAM } from './sea-foam.shader.generated';
+import { SEA_LACE } from './sea-lace.shader.generated';
 import { SEA_LIGHT } from './sea-light.shader.generated';
+import { SEA_LOBES } from './sea-lobes.shader.generated';
 import { SEA_NUMBERS } from './sea-numbers';
 import { SEA_SHORE } from './sea-shore.shader.generated';
 import { SEA_SURFACE } from './sea-surface.shader.generated';
@@ -35,8 +37,6 @@ const CAUSTIC = 4.0;
 const CAUSTIC_FADES = 3.0;
 /// The width a ray is blurred over on the bed, per metre of water above.
 const CAUSTIC_BLUR = 0.12;
-/// What foam returns of the light on it.
-const FOAM = 0.8;
 /// How much of the sky's light on foam is the horizon's: foam stands in
 /// lumps, whose flanks face the horizon and not the zenith.
 const FOAM_FLANKS = 0.4;
@@ -184,9 +184,7 @@ fn seaFragment(in: SeaVarying, @builtin(front_facing) above: bool) -> SeaOut {
       FOAM_FLANKS,
     ));
   let foam = lace(in.still, thick, shore, sqrt(length(across) * length(down)));
-  // Thin foam is a film the water shows through; churning foam is white.
-  let froth = 0.78 + 0.3 * fbm(in.still * 6.0, 41u, 3);
-  let colour = mix(water, white * froth * mix(0.8, 1.0, min(thick, 1.0)), foam);
+  let colour = mix(water, frothed(white, in.still, thick), foam);
 
   var out: SeaOut;
   out.light = vec4f(aerial(colour, -toEye, far), min(far, SKY_METRES));
@@ -205,7 +203,9 @@ fn seaFragment(in: SeaVarying, @builtin(front_facing) above: bool) -> SeaOut {
   SAND_COLOUR,
   HASH,
   SEA_FOAM,
+  SEA_LACE,
   SEA_LIGHT,
+  SEA_LOBES,
   SEA_NUMBERS,
   SEA_SHORE,
   SEA_SURFACE,

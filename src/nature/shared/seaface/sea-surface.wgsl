@@ -4,6 +4,7 @@
 
 import package::nature::shared::outdoors::outdoor_frame::frame;
 import package::nature::shared::outdoors::outdoor_stage::clipOf;
+import super::sea_lobes::Waves;
 import super::sea_shore::{offshore, level, calm};
 import super::sea_surface_numbers::{SEA_HUB, SEA_GROWTH, WAVE_TILE};
 import package::nature::shared::sea::sea_tables::{CASCADES, SIDES, SPOKES};
@@ -84,17 +85,6 @@ fn seaVertex(@builtin(vertex_index) index: u32) -> SeaVarying {
   let lift = (0.01 + 0.001 * far) / max(toEye.y / far, 0.05);
   out.lifted = clipOf(out.world + toEye / far * min(lift, 0.5 * far)).zw;
   return out;
-}
-
-/// What the waves under one pixel amount to.
-struct Waves {
-  /// The mean gradient of the surface's height, along x and z.
-  slope: vec2f,
-  /// The gradient's variance about that mean, along x and z, and their
-  /// covariance: the waves the pixel is too coarse to show.
-  spread: vec3f,
-  /// How much the surface is squeezed sideways (negative at a sharp crest).
-  squeeze: f32,
 }
 
 /// The wind's waves about `still`, filtered over the pixel's footprint

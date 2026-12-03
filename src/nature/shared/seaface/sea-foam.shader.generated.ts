@@ -6,6 +6,7 @@ import { wgsl } from '@/gpu/shared/shader/wgsl';
 
 import { SWELL_COURSE } from '../swell/swell-course';
 import { SEA_FOAM_NUMBERS } from './sea-foam-numbers';
+import { SEA_LACE } from './sea-lace.shader.generated';
 import { SEA_SHORE } from './sea-shore.shader.generated';
 
 export const SEA_FOAM = wgsl(
@@ -31,55 +32,6 @@ const SURF_FLOATS = 0.3;
 const ROLLER_WIDE = 1.2;
 /// A sheet thinner than this, metres, is its own white edge.
 const FOAM_EDGE = 0.025;
-
-/// How much of a pixel foam of thickness \`dense\` covers at \`p\` on the
-/// lace's own plan: whole at 1 and over, then breaking into patches joined
-/// by the threads that bubbles gather into along the walls between cells. A
-/// pixel \`blur\` of that plan wide shows the threads and patches narrower
-/// than itself as their mean, not as dots.
-fn laceAt(p: vec2f, dense: f32, blur: f32) -> f32 {
-  let warp =
-    vec2f(fbm(p * 0.9, 11u, 3), fbm(p * 0.9 + vec2f(7.7, 3.1), 14u, 3)) - 0.5;
-  let fold =
-    vec2f(
-      valueNoise(p * 3.7, 12u),
-      valueNoise(p * 3.7 + vec2f(2.3, 9.1), 13u),
-    ) - 0.5;
-  let at = p + 0.9 * warp + 0.22 * fold;
-  let patches =
-    mix(0.5, fbm(at * 0.7, 17u, 4), 1.0 - smoothstep(0.7, 2.8, blur));
-  let wide = 0.2 + 2.6 * blur;
-  let wider = 0.4 + 9.0 * blur;
-  // A thread drawn wider is drawn fainter, toward what the walls cover of
-  // the sea on the whole, so the foam a far pixel shows is the near one's.
-  // No wall runs whole round its cell: a thread swells, thins and breaks
-  // off along its length, and its edge is frayed.
-  let run = fbm(at * 1.9, 19u, 3);
-  let strand = wide * mix(0.3, 1.15, run);
-  let threads =
-    smoothstep(0.36, 0.6, run) * mix(
-      0.14,
-      1.0 - smoothstep(0.0, strand, cellWalls(at * 2.6, 21u)),
-      0.2 / wide,
-    );
-  let frayed =
-    (fbm(p * 13.0, 24u, 2) - 0.5) * clamp(1.0 - 13.0 * blur, 0.0, 1.0);
-  let fine =
-    mix(
-      0.29,
-      1.0 - smoothstep(0.0, wider, cellWalls(at * 9.0, 22u)),
-      0.4 / wider,
-    );
-  let body = 0.5 * patches + 0.36 * threads + 0.18 * fine + 0.07 * frayed;
-  let open = 1.0 - 1.15 * min(dense, 1.0);
-  let soft = 0.5 * min(blur, 1.0);
-  return
-    smoothstep(open - soft, open + 0.3 + soft, body) * smoothstep(
-      0.02,
-      0.1,
-      dense,
-    );
-}
 
 /// The lace at \`still\`, metres on the sea, in a pixel \`pixel\` metres
 /// wide. Out on the surf its plan is the sea's own; on the beach the water
@@ -138,7 +90,7 @@ fn surfReaches(shore: Shore) -> f32 {
 /// \`pixel\` metres wide shows a roller narrower than itself as its share
 /// of the pixel.
 fn foamThickness(still: vec2f, shore: Shore, squeeze: f32, pixel: f32) -> f32 {
-  var dense = smoothstep(0.6, 1.1, -squeeze);
+  var dense = whitecaps(squeeze);
   let afloat = surfReaches(shore);
   if (afloat > 0.0 && shore.broken > 0.0) {
     // The roller's back edge is ragged: each stretch of crest lets go of
@@ -185,5 +137,6 @@ fn bubbles(shore: Shore) -> f32 {
   SWELL_COURSE,
   HASH,
   SEA_FOAM_NUMBERS,
+  SEA_LACE,
   SEA_SHORE,
 );
