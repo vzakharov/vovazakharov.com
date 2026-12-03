@@ -1,0 +1,109 @@
+{
+  "total": {
+    "inputTokens": 37,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 145844,
+    "cacheReadTokens": 3546917,
+    "outputTokens": 28489,
+    "thinkingTokens": 12880,
+    "responses": 21,
+    "costUsd": 4.182743399999999
+  },
+  "estimate": {
+    "at": "2026-12-03T09:41:59.589Z",
+    "subjectLine": "feat: the real look's sea becomes water lit by the air",
+    "parts": [
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "wave field on a sphere, air-table lighting, shore depth, depth ordering with stand-in tiles and the cube's pixel parity"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "tuning the shallows, foam and glitter by frames from 2 m to orbit"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-03T09:38:28.328Z",
+    "contextTokens": 114028,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 48635,
+      "cacheReadTokens": 64059,
+      "outputTokens": 657,
+      "thinkingTokens": 256,
+      "responses": 1,
+      "costUsd": 0.8172678
+    }
+  },
+  "sessionId": "e30de2cc-4a1d-5a72-9a80-e275951c26b9",
+  "branch": "claude/island-sea",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a member of a team run by a lead session (`session_01WLCYzx9AHgVwSKJhKGdUch`), in a `/carte-blanche` run on `vzakharov/vovazakharov.com`. Your package: …",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzzhyJM8Mad4Jxhw1GA",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-03T09:38:23.233Z",
+  "lastResponseAt": "2026-12-03T09:52:07.958Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 37,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 145844,
+    "cacheReadTokens": 3546917,
+    "outputTokens": 28489,
+    "thinkingTokens": 12880,
+    "responses": 21,
+    "costUsd": 4.182743399999999
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-fable-5-2/standard": {
+      "inputTokens": 37,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 145844,
+      "cacheReadTokens": 3546917,
+      "outputTokens": 28489,
+      "thinkingTokens": 12880,
+      "responses": 21,
+      "costUsd": 4.182743399999999
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 4097,
+    ".json": 8,
+    ".ts": 12703,
+    ".wgsl": 3171,
+    ".tsx": 6,
+    ".yaml": 58,
+    ".scss": 7
+  }
+}
