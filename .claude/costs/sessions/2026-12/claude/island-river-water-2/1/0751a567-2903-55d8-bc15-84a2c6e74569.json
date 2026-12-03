@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 245,
+    "inputTokens": 271,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 314413,
-    "cacheReadTokens": 22025669,
-    "outputTokens": 75557,
-    "thinkingTokens": 31069,
-    "responses": 125,
-    "costUsd": 8.432557800000007
+    "cacheWrite1hTokens": 400903,
+    "cacheReadTokens": 23588566,
+    "outputTokens": 79368,
+    "thinkingTokens": 31460,
+    "responses": 136,
+    "costUsd": 9.513381200000007
   },
   "estimate": {
     "at": "2026-12-03T15:18:36.909Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01WLCYzxqMVkujy5urqVGTgP",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-03T15:05:24.546Z",
-  "lastResponseAt": "2026-12-03T16:02:49.782Z",
+  "lastResponseAt": "2026-12-03T16:04:23.386Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 245,
+    "inputTokens": 271,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 314413,
-    "cacheReadTokens": 22025669,
-    "outputTokens": 75557,
-    "thinkingTokens": 31069,
-    "responses": 125,
-    "costUsd": 8.432557800000007
+    "cacheWrite1hTokens": 400903,
+    "cacheReadTokens": 23588566,
+    "outputTokens": 79368,
+    "thinkingTokens": 31460,
+    "responses": 136,
+    "costUsd": 9.513381200000007
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 245,
+      "inputTokens": 271,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 314413,
-      "cacheReadTokens": 22025669,
-      "outputTokens": 75557,
-      "thinkingTokens": 31069,
-      "responses": 125,
-      "costUsd": 8.432557800000007
+      "cacheWrite1hTokens": 400903,
+      "cacheReadTokens": 23588566,
+      "outputTokens": 79368,
+      "thinkingTokens": 31460,
+      "responses": 136,
+      "costUsd": 9.513381200000007
     }
   },
   "warnings": [],
@@ -117,6 +117,35 @@
         },
         "estimatedTokens": 14513,
         "estimatedUsd": 0.2633726
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-03T16:03:36.513Z",
+      "trigger": "auto",
+      "compactedFrom": 224516,
+      "summaryChars": 12008,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "docs/remove-before-merging/island-one-renderer-k590dv/report-river-water-2.md",
+        "endedAt": "2026-12-03T16:03:51.384Z",
+        "contextTokens": 151753,
+        "spend": {
+          "inputTokens": 10,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 79545,
+          "cacheReadTokens": 643613,
+          "outputTokens": 1061,
+          "thinkingTokens": 305,
+          "responses": 5,
+          "costUsd": 0.7863426
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
