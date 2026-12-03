@@ -10,17 +10,17 @@
     "costUsd": 53.963838200000026
   },
   "estimate": {
-    "at": "2026-12-02T22:55:43.039Z",
+    "at": "2026-12-03T08:30:18.672Z",
     "subjectLine": "feat: the island drawn in raw WebGPU as a fourth look, real",
     "parts": [
       {
-        "hours": 30.0,
+        "hours": 29.0,
         "grade": "senior",
         "role": "graphics-programmer",
         "comment": "a second renderer from nothing: reverse-Z stage, layer seam, tile uploads, WGSL pipelines and the frame conventions later layers build on"
       },
       {
-        "hours": 10.0,
+        "hours": 8.0,
         "grade": "senior",
         "role": "technical-artist",
         "comment": "the land's colour bands and noise ported from TSL to WGSL have to match the plain look by eye at five heights"
