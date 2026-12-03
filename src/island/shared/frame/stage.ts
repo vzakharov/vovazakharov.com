@@ -111,6 +111,7 @@ export async function startStage(
     scene: SCENE,
     frameLayout,
     airLayout: air.layout,
+    airGroup: air.group,
     counts,
   };
   const layers = makers.flatMap((make): Layer[] => {

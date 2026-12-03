@@ -1,0 +1,210 @@
+{
+  "total": {
+    "inputTokens": 384,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 580439,
+    "cacheReadTokens": 33964587,
+    "outputTokens": 117596,
+    "thinkingTokens": 50349,
+    "responses": 197,
+    "costUsd": 13.789885399999998
+  },
+  "estimate": {
+    "at": "2026-12-03T13:03:07.289Z",
+    "subjectLine": "feat: clouds in the real look as a shell around the planet",
+    "parts": [
+      {
+        "hours": 10.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "a volumetric cloud march generalised from flat to spherical shell, lit from LUT air, at half resolution with depth-aware upsampling"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "cloud kinds and coverage that read as plausible without regular pits"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "before/after frame pairs at three poses and the cube's pixel check"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-03T13:03:04.438Z",
+    "contextTokens": 124852,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 51905,
+      "cacheReadTokens": 513463,
+      "outputTokens": 1182,
+      "thinkingTokens": 54,
+      "responses": 5,
+      "costUsd": 0.5416126
+    }
+  },
+  "sessionId": "b85f9fb5-db01-5e22-acfa-fd8d30323a3d",
+  "branch": "claude/island-real-clouds",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a child session of the island `/carte-blanche` run; the lead is `session_01WLCYzx9AHgVwSKJhKGdUch`. Your branch is `claude/island-real-clouds`, started …",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzwwRqtkDqsgcfCE49k",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-03T13:02:49.057Z",
+  "lastResponseAt": "2026-12-03T15:40:53.162Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 384,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 580439,
+    "cacheReadTokens": 33964587,
+    "outputTokens": 117596,
+    "thinkingTokens": 50349,
+    "responses": 197,
+    "costUsd": 13.789885399999998
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 384,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 580439,
+      "cacheReadTokens": 33964587,
+      "outputTokens": 117596,
+      "thinkingTokens": 50349,
+      "responses": 197,
+      "costUsd": 13.789885399999998
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-03T13:11:19.405Z",
+      "trigger": "auto",
+      "compactedFrom": 225547,
+      "summaryChars": 17301,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/pages/island/ui/real/clouds/clouds-numbers.ts",
+        "endedAt": "2026-12-03T13:11:44.127Z",
+        "contextTokens": 151089,
+        "spend": {
+          "inputTokens": 15,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 78363,
+          "cacheReadTokens": 1056990,
+          "outputTokens": 2343,
+          "thinkingTokens": 687,
+          "responses": 8,
+          "costUsd": 0.8852220000000001
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 3
+        },
+        "estimatedTokens": 5806,
+        "estimatedUsd": 0.10154719999999999
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-03T14:13:06.714Z",
+      "trigger": "auto",
+      "compactedFrom": 224149,
+      "summaryChars": 13774,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-03T14:49:03.103Z",
+        "contextTokens": 185262,
+        "spend": {
+          "inputTokens": 88,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 114295,
+          "cacheReadTokens": 6939546,
+          "outputTokens": 19115,
+          "thinkingTokens": 7286,
+          "responses": 45,
+          "costUsd": 2.6849212
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 2,
+          "Bash": 1
+        },
+        "estimatedTokens": 4109,
+        "estimatedUsd": 0.06160960000000001
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-03T15:07:21.836Z",
+      "trigger": "auto",
+      "compactedFrom": 226719,
+      "summaryChars": 11565,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "docs/remove-before-merging/island-one-renderer-k590dv/report-real-clouds.md",
+        "endedAt": "2026-12-03T15:07:58.366Z",
+        "contextTokens": 158323,
+        "spend": {
+          "inputTokens": 14,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 84618,
+          "cacheReadTokens": 977839,
+          "outputTokens": 2705,
+          "thinkingTokens": 414,
+          "responses": 7,
+          "costUsd": 0.9266677999999999
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 2370,
+        "estimatedUsd": 0.032706
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 5319,
+    ".json": 8,
+    ".ts": 15248,
+    ".wgsl": 3837,
+    ".tsx": 6,
+    ".yaml": 162,
+    ".scss": 7
+  }
+}
