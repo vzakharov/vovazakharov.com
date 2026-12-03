@@ -13,7 +13,7 @@ Session `session_01WLCYzw7Vo1TTER9UtswK4c`, branch `claude/island-river-water`, 
 
 ## Which frames to trust
 
-`valley-1500` and `upstream` are the strong pair: water in its channel, the shallows showing their bed, no crowns. `confluence` shows the tributary back and the junction without a spike; its main river's outer bank still turns a corner (see Left). `mouth` shows the river meeting the sea at sea level, but the river reads paler than the sea because the eye sees it at a grazing angle — a mirror of the pale horizon — and the sea steeply; the line where they meet is visible. The 10 km pose was not re-shot.
+`valley-1500` is the strongest: water in its channel, the shallows showing their silt bed at the shores, no crowns. `upstream` shows the water lying against its banks with the trees standing back, but its ripples read as regular rings near the eye — four sine trains beat into a visible pattern (see Left) — and the near bank is a straight green wall where the carve's bank meets the coarse tile. `confluence` shows the tributary back, cut into its valley and ending inside the main river; the main river's outer bank turns a sharp corner at the junction and a small flap of water shows there. `mouth` shows the river meeting the sea at sea level, but the river reads paler than the sea because the eye sees it at a grazing angle — a mirror of the pale horizon — and the sea steeply; the line where they meet is visible. The 10 km pose was not re-shot.
 
 ## Cost
 
@@ -40,6 +40,7 @@ World 1, as `lat,lon,height,heading,pitch`:
 ## Left
 
 - **The outer bank of a sharp turn is a corner.** The course turns at a station, so a river wider than its turn shows a mitred outer bank; rounding it wants the course itself bent (`course.ts`), not the ribbon.
+- **Regular ripples near the eye**: four sine trains of fixed direction beat into rings a viewer can see from a hundred metres; they want more trains of spread directions, or a scrolled noise normal.
 - **The mouth's colour step**: river and sea are lit alike, but seen at different angles they differ, and the hand-over is a fade over half a metre of height rather than a blend of the two surfaces.
 - **Water over a hollow**: a station's water is the filled surface less the valley's depth, and where the ground under it lies lower still (a station 47 m over its ground in the confluence pose's tributary) the ribbon stands in the air; not seen in the four frames.
 - **The 3% nudge past 1.5 km** is a depth fudge for coarse land; a ribbon there can show a little up the bank.
