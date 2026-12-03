@@ -10,14 +10,20 @@
     "costUsd": 2.4175537
   },
   "estimate": {
-    "at": "2026-12-02T22:55:41.663Z",
-    "subjectLine": "docs: revive of the island board session",
+    "at": "2026-12-03T08:01:11.177Z",
+    "subjectLine": "content: revive the island board and lay out Versions 4-6",
     "parts": [
+      {
+        "hours": 1.5,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "the reviver also re-laid zones and published three versions"
+      },
       {
         "hours": 0.5,
         "grade": "middle",
-        "role": "developer",
-        "comment": "reading a transcript and writing the summary file"
+        "role": "editor",
+        "comment": "captions for the three.js before frames"
       }
     ],
     "comment": null
