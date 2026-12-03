@@ -37,8 +37,8 @@ fn sphereCrossings(cosine: f32, over: f32) -> vec2f {
   return vec2f(min(q, other), max(q, other));
 }
 
-/// Where the ray down `dir` is inside the deck: from x to y metres, none
-/// where y is not past x.
+/// Where a ray at `cosine` to up is inside the deck: from x to y metres,
+/// none where y is not past x.
 fn deckSpan(cosine: f32) -> vec2f {
   let h = frame.zenith.w;
   let roof = sphereCrossings(cosine, DECK_ROOF);
@@ -95,8 +95,8 @@ fn deckLight(
   return sun * orders / (4.0 * PI) + (sky * mix(0.5, 0.8, shell) + below) / PI;
 }
 
-/// The deck along `dir` from `begin` to `end` metres, its steps shifted by
-/// `jitter` in [0, 1).
+/// The deck along `dir` over `span` metres, its steps shifted by `jitter`
+/// in [0, 1).
 fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
   var out = Clouded(vec3f(0.0), 1.0, 0.0);
   if (span.y <= span.x) {

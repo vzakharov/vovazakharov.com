@@ -111,14 +111,10 @@ fn deckWater(
   if (inCumulus) {
     let shape = 0.45 * body.r + 0.25 * swell.b + 0.3 * body.g;
     // The shape the noise must reach to hold cloud: lower under a fuller
-    // cover, though even the fullest leaves gaps between the heaps, and
-    // higher toward the crown, so a cloud is broad at its flat base. Seen
-    // from far, the noise is filtered toward its mean, which would fall
-    // under the threshold and leave nothing: the threshold falls with it, so
-    // a field of heaps keeps its share of the sky from orbit.
-    // Only on the eye's own ray: the sun's march, which takes no detail, stays
-    // on the plain threshold, so a field seen from far is not shaded by the
-    // thickening.
+    // cover, though even the fullest leaves gaps, and higher toward the
+    // crown, so a cloud is broad at its flat base. Filtered from far, the
+    // noise sinks toward its mean, so the eye's ray lowers the threshold with
+    // it; the sun's march keeps the plain one, or a far field shades itself.
     let far = select(0.0, smoothstep(150.0, 2500.0, footprint), frayed);
     let least =
       mix(0.72, 0.42, weather.cumulus)
