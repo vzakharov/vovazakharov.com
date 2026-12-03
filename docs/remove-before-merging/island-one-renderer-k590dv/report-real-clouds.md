@@ -1,6 +1,6 @@
 # Clouds in `real`: final report
 
-Session `session_01WLCYzwwRqtkDqsgcfCE49k`, branch `claude/island-real-clouds`, off the lead branch at 5176a22e, head HEAD_SHA. Frames: `docs/remove-before-merging/frames/real-clouds/`. Brief: `brief-real-clouds.md` beside this file.
+Session `session_01WLCYzwwRqtkDqsgcfCE49k`, branch `claude/island-real-clouds`, off the lead branch at 5176a22e; the head is the commit that adds this report. Frames: `docs/remove-before-merging/frames/real-clouds/`. Brief: `brief-real-clouds.md` beside this file.
 
 ## What stands
 
@@ -18,7 +18,7 @@ Which frames to trust: `beach-after.jpg` (cirrus overhead, heaped and flat cloud
 
 ## The cube
 
-CUBE_RESULT
+Zero differing pixels. `pnpm outside:cube --eyes wake-sea,wake-cube,ladder-foot,doorway-out`, shot three times on the base (5176a22e) and three on the head: every eye of the third head shoot equals all three base shoots pixel for pixel. The first two head shoots landed in the other state the run-to-run noise gives (90–300 thousand pixels a frame), and differ from the base by exactly what they differ from the third head shoot by.
 
 ## Cost a frame
 
