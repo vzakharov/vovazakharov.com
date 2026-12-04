@@ -13,6 +13,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { installConsole } from '@/cube/shared/lib/cube-console';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
+import { storedSwitch } from '@/cube/shared/lib/stored-switch';
 import { planted, type Pose } from '@/cube/entities/world';
 
 import { type Charting, sighted } from '../../sight';
@@ -25,6 +26,9 @@ import { openAtlas } from './store';
 
 /** The key that switches between the corner map and the whole floor. */
 const SWITCH = 'KeyM';
+
+/** Whether `cube.map()` last left the map on in this browser. */
+const SHOWING = storedSwitch('cube.map', { on: 'on', off: 'off' });
 
 /** The pixels a room's side takes in the corner, and on opening the whole floor. */
 const CORNER_SIDE = 18;
@@ -78,7 +82,7 @@ function fitted(canvas: HTMLCanvasElement): Size {
 
 /**
  * The map of the floor the eye is on, off until `cube.map()` in the
- * browser's console turns it on: then in a corner, `M` or a press opening the
+ * browser's console turns it on, which the browser remembers: then in a corner, `M` or a press opening the
  * whole floor over the walk and `M` closing it again. It takes in what the
  * eye sees every frame, shown or not.
  */
@@ -102,12 +106,15 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
   useKeyPress(SWITCH, switched);
 
   useEffect(() => {
-    // The console is the one thing that turns the map on or off.
-    let turned = false;
+    // The console is the one thing that turns the map on or off, and the
+    // browser keeps which it last was.
+    let turned = SHOWING.read() ?? false;
+    if (turned) act('on');
     const installed = installConsole({
       /** Turns the map on where it is off and off where on, saying which it now is. */
       map: () => {
         turned = !turned;
+        SHOWING.store(turned);
         act(turned ? 'on' : 'off');
         return turned;
       },

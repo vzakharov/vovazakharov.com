@@ -82,9 +82,9 @@ const aimAt = (pose: Pose, here: Holed | null, sign: Sign | null) =>
   aimOf(pose, { shelf: here?.shelf ?? null, sign, isDoor });
 
 /**
- * `open` hears a press on a sign in reach; `holding` whether an open offer
- * holds the body still. `setFloor` takes null out of doors; `setFree` whether
- * the body answers the controls, neither asleep nor in a scene.
+ * `open` hears a press on a sign in reach; `offering` whether one is open.
+ * `setFloor` takes null out of doors, where no floor is underfoot; `setFree`
+ * whether the body answers the controls, neither asleep nor in a scene.
  */
 export type Hooks = {
   setFloor: (n: number | null) => void;
@@ -96,7 +96,7 @@ export type Hooks = {
   setPill: (prompt: PillPrompt | null) => void;
   setFree: (free: boolean) => void;
   open: (offer: Signed) => void;
-  holding: () => boolean;
+  offering: () => boolean;
 };
 
 /**
@@ -118,7 +118,7 @@ export function walk(
     setPill,
     setFree,
     open,
-    holding,
+    offering,
   }: Hooks,
 ): Walk {
   const input = play ? null : bindInput(canvas, setFailure);
@@ -280,7 +280,7 @@ export function walk(
         : (pose, seconds, signOf) => {
             // An open offer holds the body still, its keys read and dropped.
             const read = input.read();
-            const controls = holding() ? STILL : read;
+            const controls = offering() ? STILL : read;
             if (out !== null) {
               const inside = outdoors(out, controls, seconds);
               if (inside === null) {

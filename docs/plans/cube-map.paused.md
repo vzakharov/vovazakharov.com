@@ -2,11 +2,11 @@
 
 A map in a corner of `/cube`: the floor the player is on, dark until seen, drawn
 from what the eye has actually had in sight. Off until `cube.map()` in the
-browser's console turns it on (a second call turns it off); then `M`, or a click
-or tap on it, opens the whole floor over the walk, centred on the player and
-following them until panned, and `M` returns it to the corner. Remembered per
-browser in IndexedDB; `cube.export()` and `cube.import(line)` carry it to
-another browser, merging.
+browser's console turns it on (a second call turns it off, and the browser keeps
+which it was across visits); then `M`, or a click or tap on it, opens the whole
+floor over the walk, centred on the player and following them until panned, and
+`M` returns it to the corner. Remembered per browser in IndexedDB;
+`cube.export()` and `cube.import(line)` carry it to another browser, merging.
 
 ## What the map shows
 
