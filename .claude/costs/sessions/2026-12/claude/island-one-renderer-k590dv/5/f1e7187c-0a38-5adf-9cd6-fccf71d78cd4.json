@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 89,
+    "inputTokens": 99,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 125153,
-    "cacheReadTokens": 7174646,
-    "outputTokens": 29783,
-    "thinkingTokens": 12369,
-    "responses": 45,
-    "costUsd": 3.0321692
+    "cacheWrite1hTokens": 132141,
+    "cacheReadTokens": 8161757,
+    "outputTokens": 31757,
+    "thinkingTokens": 13322,
+    "responses": 50,
+    "costUsd": 3.3250154
   },
   "estimate": {
     "at": "2026-12-04T05:13:26.126Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzwpeZQF4gEqGF2rcAK",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T05:03:32.507Z",
-  "lastResponseAt": "2026-12-04T05:15:10.000Z",
+  "lastResponseAt": "2026-12-04T05:16:34.560Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 89,
+    "inputTokens": 99,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 125153,
-    "cacheReadTokens": 7174646,
-    "outputTokens": 29783,
-    "thinkingTokens": 12369,
-    "responses": 45,
-    "costUsd": 3.0321692
+    "cacheWrite1hTokens": 132141,
+    "cacheReadTokens": 8161757,
+    "outputTokens": 31757,
+    "thinkingTokens": 13322,
+    "responses": 50,
+    "costUsd": 3.3250154
   },
   "subagents": {
     "inputTokens": 0,
@@ -79,21 +79,23 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 89,
+      "inputTokens": 99,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 125153,
-      "cacheReadTokens": 7174646,
-      "outputTokens": 29783,
-      "thinkingTokens": 12369,
-      "responses": 45,
-      "costUsd": 3.0321692
+      "cacheWrite1hTokens": 132141,
+      "cacheReadTokens": 8161757,
+      "outputTokens": 31757,
+      "thinkingTokens": 13322,
+      "responses": 50,
+      "costUsd": 3.3250154
     }
   },
-  "warnings": [],
+  "warnings": [
+    "1 responses were written with the usage their stream started with — no `stop_reason`, as a subagent's transcript writes each one — and no event to correct it, so their output tokens are a floor"
+  ],
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 261,
+    "chat": 307,
     "review": 0,
     "threads": 0
   },
