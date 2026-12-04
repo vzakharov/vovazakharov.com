@@ -1,5 +1,3 @@
-import type { Group } from 'three/webgpu';
-
 import {
   type CubeCell,
   dot,
@@ -25,8 +23,7 @@ import { type Eye, type GroundAt, poseOf } from '@/island/features/eye';
 import { type FilledTile, orderId, type TileOrder } from '../lib/tile-protocol';
 import type { Where } from '../lib/where-line';
 import { type CoverPiece, finestCover, standInsOf } from '../model/tile-cover';
-import type { StandInMaterials } from './ground-lighting';
-import { type DrawnPiece, type HeldTiles, tileMeshes } from './tile-meshes';
+import type { DrawnPiece, HeldTiles, TileStore } from './tile-store';
 
 /** Tiles whose relief the selection remembers, the least recently filled forgotten first. */
 const FILLED_KEPT = 8192;
@@ -85,7 +82,8 @@ type Ground = {
 };
 
 type TileViewParams = {
-  readonly materials: StandInMaterials;
+  /** Where the tiles in hand are kept, the view's to clear and dispose. */
+  readonly held: TileStore;
   readonly ground: () => Ground;
   /**
    * Asks for the missing tile variants, the stand-ins `first` before the
@@ -116,14 +114,10 @@ export type TileView = HeldTiles & {
 };
 
 /**
- * The tiles under `group`: which ones the eye selects, which are in hand, and
+ * The tiles of a view: which ones the eye selects, which are in hand, and
  * the last selection wholly in hand, drawn while a newer one loads.
  */
-export function tileView(
-  group: Group,
-  { materials, ground, want }: TileViewParams,
-): TileView {
-  const held = tileMeshes(group, materials);
+export function tileView({ held, ground, want }: TileViewParams): TileView {
   /**
    * What each tile was last filled with, by tile id, the most recent last: its
    * relief, for the selection. Kept past the tile's eviction, since a tile

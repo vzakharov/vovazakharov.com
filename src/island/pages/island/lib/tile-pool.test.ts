@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { sampleSphereField, type SphereField } from '@/island/entities/terrain';
+import {
+  type RiverNetwork,
+  sampleSphereField,
+  type SphereField,
+} from '@/island/entities/terrain';
 
 import { adoptRequest, poolSize } from './tile-pool';
 
@@ -54,6 +58,17 @@ describe('adoptRequest', () => {
     ),
     poles: Float64Array.of(-2500, 1500),
   };
+  const rivers: RiverNetwork = {
+    gridLevel: 3,
+    reach: 3000,
+    full: 30,
+    stations: Float64Array.of(1, 0, 0, 120, 40, 0, 1, 0, 80, 60),
+    cells: Int32Array.of(5),
+    starts: Int32Array.of(0, 1),
+    segments: Int32Array.of(0),
+    lakeCells: Int32Array.of(),
+    lakeShores: Float32Array.of(),
+  };
   const points: ReadonlyArray<readonly [number, number, number]> = [
     [1, 0, 0],
     [0, 0.6, 0.8],
@@ -62,10 +77,11 @@ describe('adoptRequest', () => {
   ];
 
   it('survives the clone postMessage makes, sampling as the field it copies', () => {
-    const request = structuredClone(adoptRequest({ field, seed: 7 }));
+    const request = structuredClone(adoptRequest({ field, seed: 7, rivers }));
     assert.equal(request.kind, 'adopt');
     assert.equal(request.seed, 7);
     assert.notEqual(request.field.distance.buffer, field.distance.buffer);
+    assert.deepEqual(request.rivers, rivers);
     for (const p of points)
       assert.equal(
         sampleSphereField(request.field, p),

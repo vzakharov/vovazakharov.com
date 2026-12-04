@@ -1,0 +1,165 @@
+// Generated from rivers.wgsl by `pnpm shaders:codegen`. Edit the
+// source, not here — the vet run regenerates this file and fails when it had to.
+
+import { HASH, wgsl } from '@/gpu/shared/shader';
+
+import { SEA_LOBES, SEA_NUMBERS } from '@/nature/shared/seaface';
+
+import { AIR_LIT, FRAME_BLOCK, RAY } from '@/island/shared/frame';
+
+import { SEA_WATER } from '../sea/sea-water.shader.generated';
+
+export const RIVERS = wgsl(
+  'island/pages/island/ui/real/rivers/rivers',
+  /* wgsl */ `
+/// The narrowest a ribbon draws, pixels: a narrower river keeps this width
+/// and covers its pixels by the share of it that is water.
+const RIVER_LEAST_PIXELS = 1.5;
+/// Metres from the eye past which the land is drawn coarser than its valleys
+/// are cut, and the ribbon is drawn nearer than it lies to stand over it, and
+/// where it is drawn nearest.
+const RIVER_COARSE_FROM = 1500.0;
+const RIVER_COARSE_WHOLE = 5000.0;
+/// What a river's bed of silt and stones returns of the light that reaches it.
+const RIVER_BED = vec3f(0.24, 0.21, 0.15);
+/// How fast the ripples ride down the river, metres a second.
+const RIVER_FLOWS = 0.8;
+/// The water's height over the sea, metres, from which a mouth hands over to
+/// the sea, and by which it has.
+const RIVER_MOUTH_WHOLE = 0.6;
+const RIVER_MOUTH_GONE = 0.05;
+/// How deep the water is, metres, where it stops thinning toward its shore.
+const RIVER_THIN = 0.3;
+
+struct Rivers {
+  /// The eye from the planet's centre, metres: the float nearest each
+  /// coordinate, and what that float leaves over.
+  eyeHigh: vec4f,
+  eyeLow: vec4f,
+}
+
+@group(1) @binding(0) var<uniform> rivers: Rivers;
+
+struct RiverVertex {
+  /// The station from the planet's centre, metres, split as the eye is.
+  @location(0) high: vec3f,
+  @location(1) low: vec3f,
+  /// The unit way across the river, and how far along it the vertex lies,
+  /// metres.
+  @location(2) bank: vec4f,
+  /// The height the water stands at, metres over the sea.
+  @location(3) level: f32,
+  /// How deep the water is over the bed, metres.
+  @location(4) column: f32,
+  /// How far down its reach the station lies, metres.
+  @location(5) down: f32,
+}
+
+struct RiverVarying {
+  @builtin(position) clip: vec4f,
+  /// Metres about the eye.
+  @location(0) about: vec3f,
+  @location(1) zenith: vec3f,
+  @location(2) across: vec3f,
+  @location(3) level: f32,
+  @location(4) column: f32,
+  /// Metres down the reach and across the river, the ripples' plan.
+  @location(5) plan: vec2f,
+  /// The share of the ribbon's width that is water.
+  @location(6) cover: f32,
+}
+
+@vertex
+fn riverVertex(vertex: RiverVertex) -> RiverVarying {
+  // The two differences are each small, so neither loses the metres a
+  // planet's radius would cost a float.
+  let middle =
+    (vertex.high - rivers.eyeHigh.xyz) + (vertex.low - rivers.eyeLow.xyz);
+  let reach = abs(vertex.bank.w);
+  let least = 0.5 * RIVER_LEAST_PIXELS * length(middle) * pixelSpan();
+  let half = max(reach, least);
+  var out: RiverVarying;
+  out.about = middle + vertex.bank.xyz * sign(vertex.bank.w) * half;
+  out.zenith = normalize(vertex.high);
+  out.across = vertex.bank.xyz;
+  out.level = vertex.level;
+  out.column = vertex.column;
+  out.plan = vec2f(vertex.down, vertex.bank.w);
+  out.cover = select(reach / half, 1.0, vertex.bank.w == 0.0);
+  out.clip = frame.viewProjection * vec4f(out.about, 1.0);
+  // The land far off is drawn coarser than its valleys are cut, and stands
+  // over the water there: the ribbon is drawn a little nearer than it lies.
+  let far = smoothstep(RIVER_COARSE_FROM, RIVER_COARSE_WHOLE, length(middle));
+  out.clip.z *= 1.0 + 0.03 * far;
+  return out;
+}
+
+/// One octave of ripples: value noise on a lattice \`span\` metres across,
+/// turned \`turn\` radians off the flow and ridden down it at \`speed\` times
+/// the river's pace, \`steep\` its height over its span, \`salt\` its roll —
+/// added to \`waves\` at \`plan\`, metres down the river and across it, in a
+/// pixel \`pixel\` metres wide: as slope where the pixel shows it, and as
+/// spread where it is too fine to, so no octave aliases into rings. The
+/// lattice is hashed, so nothing repeats.
+fn ripple(
+  waves: ptr<function, Waves>,
+  plan: vec2f,
+  pixel: f32,
+  span: f32,
+  turn: f32,
+  speed: f32,
+  steep: f32,
+  salt: u32,
+) {
+  let shown = smoothstep(2.0, 6.0, span / pixel);
+  let height = steep * span;
+  if (shown > 0.0) {
+    let turned = mat2x2f(cos(turn), sin(turn), -sin(turn), cos(turn));
+    let ridden = plan - vec2f(speed * RIVER_FLOWS * frame.clock.x, 0.0);
+    let at = turned * ridden / span;
+    let step = 0.05;
+    let here = valueNoise(at, salt);
+    let lattice =
+      vec2f(
+        valueNoise(at + vec2f(step, 0.0), salt),
+        valueNoise(at + vec2f(0.0, step), salt),
+      ) - here;
+    // The lattice's gradient back in the plan, metres over metres.
+    let grad = height * transpose(turned) * lattice / (step * span);
+    // The lobes' x lies across the river, their z up it.
+    (*waves).slope += shown * vec2f(grad.y, -grad.x);
+  }
+  let unseen = (1.0 - shown) * 0.5 * height * height / (span * span);
+  (*waves).spread += unseen * vec3f(1.0, 1.0, 0.0);
+}
+
+@fragment
+fn riverFragment(in: RiverVarying) -> @location(0) vec4f {
+  let normal = normalize(in.zenith);
+  let beside = normalize(in.across - normal * dot(normal, in.across));
+  let before = cross(normal, beside);
+  let lobes = mat3x3f(beside, normal, before);
+  let pixel = max(sqrt(length(dpdx(in.about)) * length(dpdy(in.about))), 1e-3);
+  var waves: Waves;
+  waves.spread = vec3f(UNSEEN_SPREAD, UNSEEN_SPREAD, 0.0);
+  ripple(&waves, in.plan, pixel, 5.3, 0.3, 1.0, 0.1, 71u);
+  ripple(&waves, in.plan, pixel, 2.2, -1.1, 0.9, 0.11, 72u);
+  ripple(&waves, in.plan, pixel, 0.93, 2.0, 1.1, 0.12, 73u);
+  ripple(&waves, in.plan, pixel, 0.41, -2.6, 0.95, 0.12, 74u);
+  let lit =
+    waterLight(in.about, normal, lobes, waves, max(in.column, 0.0), RIVER_BED);
+  let water = clamp(lit.water, vec3f(0.0), vec3f(WATER_BRIGHTEST));
+  let mouth = smoothstep(RIVER_MOUTH_GONE, RIVER_MOUTH_WHOLE, in.level);
+  // The water thins onto its banks rather than ending in a line.
+  let shore = smoothstep(0.0, RIVER_THIN, in.column);
+  return vec4f(throughAir(water, in.about), in.cover * mouth * shore);
+}
+`,
+  AIR_LIT,
+  FRAME_BLOCK,
+  RAY,
+  HASH,
+  SEA_LOBES,
+  SEA_NUMBERS,
+  SEA_WATER,
+);

@@ -1,0 +1,131 @@
+items:
+  - id: z-climate
+    type: zone
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [8023, 5736, 2640, 3330, blue]
+    text: "Climate, pass 3 — 2026-12-03 (columns: Earth before and after, then the island's own planet before and after)"
+  - id: img-climate-world-0-biomes-before
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [8063, 5820, 600]
+    src: images/climate-world-0-biomes-before.webp
+    text: 'Earth, biomes. Before: computed from the coastline, relief and latitude alone. The frame shows the land almost one pale sand colour, grey-brown toward the poles, with green only in thin streaks on mountain ranges and a few coasts.'
+  - id: img-climate-world-0-biomes-after
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [8683, 5820, 600]
+    src: images/climate-world-0-biomes-after.webp
+    text: "After, pass 3: green runs to the Yellow Sea, and Brazil's interior is green. A tan band crosses the Sahara, Arabia and Tibet, Australia is dry inside a green rim, and Greenland and Antarctica are white. Still wrong: the western Ganges and NW India are dry, the Caatinga corner of Brazil is rainforest, and the Plains are forest up to the Rockies with no steppe."
+  - id: img-climate-world-1-biomes-before
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [9303, 5820, 600]
+    src: images/climate-world-1-biomes-before.webp
+    text: "The island's own planet, biomes. Before: the frame shows the island as a pale sand-and-olive splash in the middle of an otherwise empty dark-navy world."
+  - id: img-climate-world-1-biomes-after
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [9923, 5820, 600]
+    src: images/climate-world-1-biomes-after.webp
+    text: 'After: the same splash, now mostly dark green with a tan patch at the root of the two northern arms. The island reads as forest country, not desert.'
+  - id: img-climate-world-0-rain-before
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [8063, 6380, 600]
+    src: images/climate-world-0-rain-before.webp
+    text: 'Earth, rain. Before: the frame shows most of the land pale tan, with bright green only on windward coasts and ranges and bands of olive and dark green over the ocean.'
+  - id: img-climate-world-0-rain-after
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [8683, 6380, 600]
+    src: images/climate-world-0-rain-after.webp
+    text: 'After, pass 3: the frame shows blue (wet) over the eastern US, the Amazon, the Congo, East China and Southeast Asia, brown over the Sahara, Arabia and the Tibet–Mongolia strip, and a dry Australian and south-African interior. The western Ganges still reads too dry.'
+  - id: img-climate-world-1-rain-before
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [9303, 6380, 600]
+    src: images/climate-world-1-rain-before.webp
+    text: "The island's planet, rain. Before: the frame shows broad horizontal bands, olive and brown, with a dark-teal belt along the equator and the island bright green in the middle."
+  - id: img-climate-world-1-rain-after
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [9923, 6380, 600]
+    src: images/climate-world-1-rain-after.webp
+    text: 'After: the bands are blue-green and narrower. A wet dark-blue equatorial belt, thin brown dry strips near 25° north and south, and the island blue where it is wettest, just south of the northern dry strip.'
+  - id: img-climate-world-0-temperature-before
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [8063, 6940, 600]
+    src: images/climate-world-0-temperature-before.webp
+    text: 'Earth, temperature. Before: the frame shows red-orange land through the tropics and temperate belt, cooling through yellow to white and blue toward the poles, with a pale band over the ocean near 60° south.'
+  - id: img-climate-world-0-temperature-after
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [8683, 6940, 600]
+    src: images/climate-world-0-temperature-after.webp
+    text: 'After: the same map with Antarctica a deeper blue and the pale band at 60° south gone. The land colours barely moved; this pass changed rain more than heat.'
+  - id: img-climate-world-1-temperature-before
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [9303, 6940, 600]
+    src: images/climate-world-1-temperature-before.webp
+    text: "The island's planet, temperature. Before: the frame shows a red equatorial band across the whole world cooling to green and blue toward the poles, with a thin pale stripe at about 60° on each side. The island is red."
+  - id: img-climate-world-1-temperature-after
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [9923, 6940, 600]
+    src: images/climate-world-1-temperature-after.webp
+    text: "After: the same bands without the stripes and deeper blue at the poles. The climate session's report says this map did not move in pass 3, so the difference is against the older before frame."
+  - id: img-climate-world-0-snow-line-before
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [8063, 7500, 600]
+    src: images/climate-world-0-snow-line-before.webp
+    text: 'Earth, snow line. Before: the frame shows land graded from green through tan to brown, with pale-blue tints where snow starts and Greenland and Antarctica light blue, over a grey-blue ocean.'
+  - id: img-climate-world-0-snow-line-after
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [8683, 7500, 600]
+    src: images/climate-world-0-snow-line-after.webp
+    text: 'After: snow is flat white and stops at a line on Greenland, Antarctica and the Arctic islands. Land is green across the temperate north, tan in the dry belts and brown on the Tibetan plateau; the high-latitude ocean is a flat grey.'
+  - id: img-climate-world-1-snow-line-before
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [9303, 7500, 600]
+    src: images/climate-world-1-snow-line-before.webp
+    text: "The island's planet, snow line. Before: the frame shows horizontal bands, dark blue-grey poles, green mid-latitude strips and a brown equator, with the island sand-yellow and orange in the north."
+  - id: img-climate-world-1-snow-line-after
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [9923, 7500, 600]
+    src: images/climate-world-1-snow-line-after.webp
+    text: 'After: flat grey ocean over the polar bands, the island a pale green-yellow with orange only in the northern arm. No snow on the island: it lies in the tropics.'
+  - id: img-climate-world-0-globes-before
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [8063, 8060, 600]
+    src: images/climate-world-0-globes-before.webp
+    text: 'Earth as a globe over Europe and Africa. Before: the frame shows the whole of Europe, Africa and Asia in one sand colour, grey toward the Arctic, with only a little green in patches of southern Africa.'
+  - id: img-climate-world-0-globes-after
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [8683, 8060, 600]
+    src: images/climate-world-0-globes-after.webp
+    text: 'After: green across Europe, the Congo and southern Africa, a pale Sahara and Arabia, a dry belt through Central Asia, white ice on Greenland and the Arctic. Colour steps in hard bands, with no blending between belts.'
+  - id: img-climate-world-1-globes-before
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [9303, 8060, 600]
+    src: images/climate-world-1-globes-before.webp
+    text: "The island's planet as two globes. Before: the frame shows the island sand-yellow with olive edges on a dark-navy sphere, and a sliver of its coast on the second sphere."
+  - id: img-climate-world-1-globes-after
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [9923, 8060, 600]
+    src: images/climate-world-1-globes-after.webp
+    text: 'After: the same two globes with the island dark green and tan only on the northern arms.'
+  - id: climate-left
+    type: sticky
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [8063, 8810, 1240, yellow]
+    text: 'Pass 3 left for the next run: the western Ganges and NW India too dry, the Caatinga too wet, no steppe on the Plains, Kazakhstan too wet, Arabia borderline. The land of `real` is not yet coloured by these belts: nothing in the renderer reads them.'

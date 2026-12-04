@@ -1,5 +1,6 @@
+import { vec3f, type Wgsl, wgsl } from '@/gpu/shared/shader';
+
 import type { Rgb } from '@/cube/shared/lib/colour';
-import { vec3f, type Wgsl, wgsl } from '@/cube/shared/shader';
 
 import { GRADE } from './grade.shader.generated';
 import { type Graded, hazed, lensListing } from './lens';

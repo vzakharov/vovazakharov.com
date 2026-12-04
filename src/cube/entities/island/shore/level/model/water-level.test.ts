@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { sheetDepth } from '@/nature/shared/shore';
 import { turnsAt } from '@/nature/shared/swell';
 
-import { islandHeight } from '../../../land';
+import { islandHeight } from '../../../height';
 import { waterLevel } from './water-level';
 
 /** A point on the south-west beach, `bed` metres over the still sea. */

@@ -3,6 +3,8 @@ import type { CanDispose } from '@/kernel/shared/typings';
 import type { Vec3 } from '@/island/shared/globe';
 
 import { nearestFirst } from '../model/tile-cover';
+import type { BeltTable } from './climate-belts';
+import type { ClimateReply } from './climate-worker';
 import {
   type FilledTile,
   orderId,
@@ -10,6 +12,7 @@ import {
   type WorkerReply,
   type WorkerRequest,
   type WorldField,
+  type WorldTerrain,
 } from './tile-protocol';
 
 const MAX_WORKERS = 3;
@@ -50,11 +53,16 @@ function deviceMemory(): number | undefined {
   return typeof memory === 'number' && memory > 0 ? memory : undefined;
 }
 
-/** What a worker other than the first is sent once the first has built the field: a structured-clone copy of it, the pool keeping its own. */
-export const adoptRequest = ({ field, seed }: WorldField): WorkerRequest => ({
+/** What a worker other than the first is sent once the first has built the world: a structured-clone copy of it, the pool keeping its own. */
+export const adoptRequest = ({
+  field,
+  seed,
+  rivers,
+}: WorldField): WorkerRequest => ({
   kind: 'adopt',
   field,
   seed,
+  rivers,
 });
 
 /** Fills a worker holds at once: enough to keep it busy, few enough that a newer, nearer tile is not stuck behind a backlog. */
@@ -76,6 +84,11 @@ export type TilePool = CanDispose & {
   ) => void;
   /** Whether the variant `orderId` names is asked of a worker and not yet back. */
   readonly pending: (id: string) => boolean;
+  /**
+   * The world's climate belts, solved on the first call in a worker of their
+   * own once the field is built, so no tile waits behind them.
+   */
+  readonly belts: () => Promise<BeltTable>;
 };
 
 type Slot = { readonly worker: Worker; busy: number };
@@ -134,15 +147,15 @@ export function startTilePool(
         return;
       }
       if (message.kind === 'built') {
-        const { field: copy, seed, buildMs } = message;
-        field.resolve({ field: copy, seed, buildMs });
+        const { field: copy, seed, rivers, buildMs } = message;
+        field.resolve({ field: copy, seed, rivers, buildMs });
         // Copied, not transferred: the page samples this field too. Each copy
         // is a structured clone on the main thread, so they wait until the
         // page has drawn the frame the field opens; fills sent to these
         // workers meanwhile wait in them for it.
         afterPaint(() => {
           for (const other of slots.slice(1))
-            send(other, adoptRequest({ field: copy, seed }));
+            send(other, adoptRequest({ field: copy, seed, rivers }));
         });
         return;
       }
@@ -163,8 +176,35 @@ export function startTilePool(
   const [builder] = slots;
   if (builder !== undefined) send(builder, { kind: 'build', world });
 
+  let climate: Worker | null = null;
+  let belts: Promise<BeltTable> | null = null;
+  const solveBelts = async (): Promise<BeltTable> => {
+    const { field: copy, seed } = await field.promise;
+    const worker = new Worker(new URL('climate-worker.ts', import.meta.url), {
+      type: 'module',
+    });
+    climate = worker;
+    const solved = Promise.withResolvers<BeltTable>();
+    worker.addEventListener('message', (event: MessageEvent<ClimateReply>) => {
+      const message = event.data;
+      if (message.kind === 'belts') solved.resolve(message.belts);
+      else solved.reject(new Error(`climate worker: ${message.message}`));
+    });
+    worker.addEventListener('error', (event) => {
+      solved.reject(new Error(`climate worker: ${event.message}`));
+    });
+    worker.postMessage({ field: copy, seed } satisfies WorldTerrain, []);
+    try {
+      return await solved.promise;
+    } finally {
+      worker.terminate();
+      climate = null;
+    }
+  };
+
   return {
     field: field.promise,
+    belts: async () => (belts ??= solveBelts()),
     want: (first, rest, eye) => {
       from = eye;
       const queued = (orders: readonly TileOrder[]) =>
@@ -178,6 +218,7 @@ export function startTilePool(
     pending: (id) => inFlight.has(id),
     dispose: () => {
       for (const { worker } of slots) worker.terminate();
+      climate?.terminate();
     },
   };
 }

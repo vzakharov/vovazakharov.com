@@ -238,7 +238,8 @@ export function tileShore(
 
 /**
  * Forest cover per vertex of a land tile, in the mesh's vertex order, skirt
- * included, from the tile's `sand` (`tileShore`). Patches of fewer than
+ * included, from the tile's `sand` (`tileShore`), and bare wherever `wetAt`
+ * finds a river's water. Patches of fewer than
  * `GONE_AT` of the tile's cells are averaged out: so on a grid of even cells
  * the patches are sampled at every other vertex and interpolated between, the
  * height, the slope and the sand still read at each.
@@ -247,6 +248,7 @@ export function tileCover(
   seed: number,
   mesh: TileMesh,
   sand: Float32Array,
+  wetAt: (p: Vec3) => boolean,
 ): Float32Array<ArrayBuffer> {
   const { grid, normals, heights } = mesh;
   const cells = grid - 1;
@@ -293,6 +295,8 @@ export function tileCover(
       const height = heights[v] ?? 0;
       if (!inTreeBand(height)) continue;
       directionOf(mesh, v, direction);
+      const [x = 0, y = 0, z = 0] = direction;
+      if (wetAt([x, y, z])) continue;
       const upright =
         (normals[v * 3] ?? 0) * (direction[0] ?? 0) +
         (normals[v * 3 + 1] ?? 0) * (direction[1] ?? 0) +

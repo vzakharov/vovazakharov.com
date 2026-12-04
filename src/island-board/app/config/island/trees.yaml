@@ -1,0 +1,41 @@
+items:
+  - id: z-trees
+    type: zone
+    updated: [2026-12-03T09:40:00.000Z, agent:board]
+    box: [5063, 4586, 2800, 508, green]
+    text: 'Trees in `real` — 2026-12-03 (before: three.js `fine`; after: `real`; the inlet on world 1)'
+  - id: img-renderer-trees-inlet-2-before
+    type: image
+    updated: [2026-12-03T09:40:00.000Z, agent:board]
+    box: [5103, 4660, 420]
+    src: images/renderer-trees-inlet-2-before.webp
+    text: 'Before, `fine`: 2 m in the forest at the inlet. The frame shows trunks under faceted green crowns like cut paper, a boulder-like shrub in front and a brown, blurred ground.'
+  - id: img-renderer-trees-inlet-2-after
+    type: image
+    updated: [2026-12-03T10:00:00.000Z, agent:board]
+    box: [5543, 4660, 420]
+    src: images/renderer-trees-inlet-2-after.webp
+    text: 'After, `real`: the same pose. Branching limbs carry crowns of small leaves, a conifer at the left has needle fronds, and the shadows are soft. The ground is plainer than before: a smooth dark green with no brown earth and no shrubs, and the near trunk on the right is bare and smooth.'
+  - id: img-renderer-trees-inlet-30-before
+    type: image
+    updated: [2026-12-03T09:40:00.000Z, agent:board]
+    box: [6003, 4660, 420]
+    src: images/renderer-trees-inlet-30-before.webp
+    text: 'Before, `fine`: 30 m up over the inlet. The frame shows crowns as big flat-shaded blobs and cones over a turquoise inlet and a pale-blue sky.'
+  - id: img-renderer-trees-inlet-30-after
+    type: image
+    updated: [2026-12-03T10:00:00.000Z, agent:board]
+    box: [6443, 4660, 420]
+    src: images/renderer-trees-inlet-30-after.webp
+    text: 'After, `real`: the same pose. The crowns read as clusters of small leaves with a few conifers among them, and the far shore holds to forest and meadow. The sky is a deeper blue, and the water is still the flat dark-navy stand-in.'
+  - id: img-renderer-trees-inlet-300-after
+    type: image
+    updated: [2026-12-03T10:00:00.000Z, agent:board]
+    box: [6903, 4660, 420]
+    src: images/renderer-trees-inlet-300-after.webp
+    text: '`real` from 300 m; there is no before frame for this pose, so it stands alone. The frame shows the inlet with a band of forest on its far shore and thousands of small round crowns on the near one, scattered conifers on the meadow, and haze toward the horizon over the same flat dark-navy sea.'
+  - id: renderer-trees-grown
+    type: sticky
+    updated: [2026-12-03T10:00:00.000Z, agent:board]
+    box: [7363, 4660, 460, yellow]
+    text: 'The trees in `real` are grown from a branching skeleton with finer leaf clusters and needles on conifers, and lit by the same air as the land. Still wrong: the ground between the trees is bare smooth green, and the sea is a flat stand-in.'

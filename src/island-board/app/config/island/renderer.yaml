@@ -1,0 +1,154 @@
+items:
+  - id: z-renderer
+    type: zone
+    updated: [2026-12-03T10:30:00.000Z, agent:lead]
+    box: [5063, 5106, 2900, 3300, green]
+    text: 'One renderer — 2026-12-02'
+  - id: img-renderer-cube-wake-sea
+    type: image
+    updated: [2026-12-02T20:15:00.000Z, agent:lead]
+    box: [5103, 5186, 440]
+    src: images/renderer-cube-wake-sea.webp
+    text: "The cube's opening beach. Raw WebGPU: HDR frame, FFT sea with water optics, fitted atmosphere, sand with grains. The reference for the island at 2 m."
+  - id: img-renderer-island-shore-2m
+    type: image
+    updated: [2026-12-02T20:15:00.000Z, agent:lead]
+    box: [5583, 5186, 440]
+    src: images/renderer-island-shore-2m.webp
+    text: "The island's dune shore at 2 m, fine look, three.js on WebGPU, sea to the horizon. The first container frame with the rippled sea drawn: every earlier one was WebGL2, where it is not."
+  - id: img-renderer-island-shore-25m
+    type: image
+    updated: [2026-12-02T20:15:00.000Z, agent:lead]
+    box: [6063, 5186, 440]
+    src: images/renderer-island-shore-25m.webp
+    text: 'The same shore from 25 m, facing the sea: flat sand, one blown-out sun, a clean waterline.'
+  - id: img-renderer-island-forest-2m
+    type: image
+    updated: [2026-12-02T20:15:00.000Z, agent:lead]
+    box: [6543, 5186, 440]
+    src: images/renderer-island-forest-2m.webp
+    text: "The island at 2 m in the forest at the inlet's head: faceted crowns, ground as blurred noise, 8-bit frame with no tone curve."
+  - id: renderer-decision
+    type: sticky
+    updated: [2026-12-02T20:15:00.000Z, agent:lead]
+    box: [5103, 5616, 680, yellow]
+    text: 'Decision: the island moves onto the cube''s renderer as a fourth look, "real", built beside three.js. Frame pipeline goes to gpu, outdoors to nature. three.js leaves only once "real" has shadows and materials.'
+  - id: renderer-gap
+    type: sticky
+    updated: [2026-12-02T20:15:00.000Z, agent:lead]
+    box: [5823, 5616, 680, yellow]
+    text: 'Why the gap: the cube draws an HDR frame with bloom and a filmic lens, an FFT sea, lookup air and quarter-size clouds. The island computes 64 plane waves, analytic air and a full-size cloud march per pixel into 8 bits. M2 Pro, dunes, facing the sea: plain 13 ms, swift 159 ms, fine 203 ms.'
+  - id: renderer-wave-1
+    type: sticky
+    updated: [2026-12-02T20:15:00.000Z, agent:lead]
+    box: [6543, 5616, 680, yellow]
+    text: 'Wave 1, four sessions: frame kit into gpu; outdoors into nature; raw-WebGPU renderer drawing land; air as GPU lookup tables for any sun and height.'
+  - id: renderer-headless
+    type: sticky
+    updated: [2026-12-02T20:15:00.000Z, agent:lead]
+    box: [7263, 5616, 680, yellow]
+    text: 'Headless WebGPU: Chromium 158 destroys the device at the first canvas present; 151 works. Scripts now probe for a build that can present.'
+  - id: img-renderer-air-dome-2m-sun-p09
+    type: image
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [5103, 5936, 440]
+    src: images/renderer-air-dome-2m-sun-p09.webp
+    text: "Air as lookup tables: a fisheye of the whole sky from 2 m, sun at 9°. The frame shows deep blue overhead, whitening to the horizon, with a warm blown-out glow on the right where the sun is. One model gives this, the sunset and the view from orbit; the numeric check against the cube's fitted sky is still owed."
+  - id: img-renderer-air-dome-2m-sun-m03
+    type: image
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [5583, 5936, 440]
+    src: images/renderer-air-dome-2m-sun-m03.webp
+    text: 'The same dome with the sun 3° below the horizon. The frame shows a violet sky, darkest overhead, with an orange-pink band round the rim, brightest on the sun side. Twilight reads as twilight.'
+  - id: img-renderer-air-dome-300km-sun-p09
+    type: image
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [5103, 6586, 440]
+    src: images/renderer-air-dome-300km-sun-p09.webp
+    text: 'The same model from 300 km, sun at 9°. The frame shows the atmosphere as a hazy blue-violet disc on black, bright rim on the sun side. There is no ground in it, so it checks the air alone.'
+  - id: img-renderer-first-tile-10km
+    type: image
+    updated: [2026-12-03T09:30:00.000Z, agent:board]
+    box: [6063, 7236, 440]
+    src: images/renderer-real-first-tile-after.webp
+    text: 'After, `real` with the air on it: the same inlet from 10 km. The land is lit and hazed by the air tables under a clear sky and fades blue toward the top. The sea is still a flat dark-navy stand-in with no shallows, and trees, clouds and a living sea are not in this frame. Before is on the left: `plain`, then `fine`.'
+  - id: img-renderer-first-tile-10km-three-plain
+    type: image
+    updated: [2026-12-02T23:30:00.000Z, agent:board]
+    box: [5103, 7236, 440]
+    src: images/renderer-first-tile-10km-three-plain.webp
+    text: 'Before, three.js `plain` (the default look), same pose: the inlet from 10 km facing north. The frame shows a blue sea with lighter shallows along the shore and no sky or clouds; the land is green shaded relief with no forest and no haze. It already has a shaded sea, which `real` has not.'
+  - id: img-renderer-first-tile-10km-three-fine
+    type: image
+    updated: [2026-12-02T23:30:00.000Z, agent:board]
+    box: [5583, 7236, 440]
+    src: images/renderer-first-tile-10km-three-fine.webp
+    text: 'Before, three.js `fine` (the best it gives), same pose. The frame shows the same inlet with turquoise shallows, dark forest against paler meadow patches, haze toward the horizon and white clouds casting no visible shadow. Forest, meadow, haze and clouds are what `real` does not have yet.'
+  - id: img-renderer-air-ridges-2m-sun-p02
+    type: image
+    updated: [2026-12-02T23:10:00.000Z, agent:board]
+    box: [6063, 5936, 920]
+    src: images/renderer-air-ridges-2m-sun-p02.webp
+    text: 'Haze from the same tables: one ridge at 1, 10, 50 and 200 km under a sun 2° up. It goes from a dark silhouette to a shape barely darker than the sky. The frame shows four panels over a warm grey-to-peach sky: the first ridge near black, the second brown-grey, the third a pale mauve, the fourth almost lost in the horizon glow.'
+  - id: img-renderer-air-panorama-300km-sun-p02
+    type: image
+    updated: [2026-12-02T23:10:00.000Z, agent:board]
+    box: [6063, 6586, 920]
+    src: images/renderer-air-panorama-300km-sun-p02.webp
+    text: 'The limb from 300 km at a low sun: a thin blue line over black space, a red edge where the terminator meets it. The frame shows a bright blue-white band along the limb, pink where it meets the lit disc, fading to violet on the dark flanks, with black above.'
+  - id: renderer-air-tables-merged
+    type: sticky
+    updated: [2026-12-02T23:10:00.000Z, agent:board]
+    box: [5583, 6586, 440, yellow]
+    text: "Air tables are merged; nothing on the island draws with them yet — that is the next wave. Against the cube's sky at a 9° sun they are within 2.6 %."
+  - id: img-renderer-gpu-kit-wake-sea-before
+    type: image
+    updated: [2026-12-02T23:45:00.000Z, agent:board]
+    box: [5103, 7750, 440]
+    src: images/renderer-gpu-kit-wake-sea-before.webp
+    text: "Before: the cube's sea at the wake, shot with the frame pipeline still inside the cube. The frame shows a sand beach in the foreground, wet sand with reflections, a low breaking wave and a sky of cirrus and small cumulus."
+  - id: img-renderer-gpu-kit-wake-sea-after
+    type: image
+    updated: [2026-12-02T23:45:00.000Z, agent:board]
+    box: [5583, 7750, 440]
+    src: images/renderer-gpu-kit-wake-sea-after.webp
+    text: 'After: the same shot with the pipeline moved into the shared `gpu` layer. It looks the same because it is the same: the two files are byte-identical.'
+  - id: renderer-gpu-kit-merged
+    type: sticky
+    updated: [2026-12-02T23:45:00.000Z, agent:board]
+    box: [6063, 7750, 680, yellow]
+    text: "The frame kit is merged and nothing moved. The cube's frame pipeline went into the shared `gpu` layer, and all 6 outdoor and 12 indoor frames match a reference shot at the old code pixel for pixel. Three more pairs (wake-cube, ladder-foot, doorway-out) are in `docs/remove-before-merging/frames/gpu-kit/` on the branch."
+  - id: renderer-preview-slot
+    type: sticky
+    updated: [2026-12-03T00:00:00.000Z, agent:board]
+    box: [6063, 8020, 680, yellow]
+    text: "The renderer's branch is on preview slot 2, https://preview2.vovazakharov.com/island (key 4), once its build finishes."
+  - id: img-renderer-trees-inlet-100-before
+    type: image
+    updated: [2026-12-03T00:30:00.000Z, agent:board]
+    box: [6663, 7236, 440]
+    src: images/renderer-trees-inlet-100-before.webp
+    text: "Before: `plain` at 100 m over the inlet. It has no trees because `plain` never draws three.js's trees. The frame shows a teal inlet running to the horizon between smooth green hills under a pale blue sky, with no tree anywhere."
+  - id: img-renderer-trees-inlet-100-after
+    type: image
+    updated: [2026-12-03T00:30:00.000Z, agent:board]
+    box: [7143, 7236, 440]
+    src: images/renderer-trees-inlet-100-after.webp
+    text: 'After: the same pose in `real`, with instanced trees standing. The pair shows that trees exist in `real` now, not that it looks better than before. The frame shows broadleaf trees and dark conifers over the green slope, dense on the near hillside and thinning with distance; the sea is still the flat dark-blue stand-in.'
+  - id: renderer-trees-steps
+    type: sticky
+    updated: [2026-12-03T00:30:00.000Z, agent:board]
+    box: [7623, 7236, 300, yellow]
+    text: 'Trees, step 1 of 4: instanced trees stand in `real`. Next: a branching skeleton with leaf clusters, baked impostors, a canopy with depth.'
+  - id: img-renderer-nature-outdoors-ladder-foot-before
+    type: image
+    updated: [2026-12-03T00:30:00.000Z, agent:board]
+    box: [6823, 7850, 440]
+    src: images/renderer-nature-outdoors-ladder-foot-before.webp
+    text: "Before: one of the cube's six outdoor eyes (the foot of the ladder), drawn from `src/cube/widgets/outdoors`. The frame shows a wooden ladder up a dark wall to a square opening, against blue sky with thin cirrus and a cloud at the bottom right."
+  - id: img-renderer-nature-outdoors-ladder-foot-after
+    type: image
+    updated: [2026-12-03T00:30:00.000Z, agent:board]
+    box: [7303, 7850, 440]
+    src: images/renderer-nature-outdoors-ladder-foot-after.webp
+    text: 'After: the same pose with the outdoors drawn from the shared `src/nature`. Moved, not changed: 0.000 % of pixels differ across six eyes.'

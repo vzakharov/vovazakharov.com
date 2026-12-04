@@ -1,5 +1,6 @@
+import { cross3, dot3, type Vec3 } from '@/gpu/shared/view';
+
 import type { Surface } from '@/cube/shared/lib/surface';
-import { cross3, dot3, type Vec3 } from '@/cube/shared/lib/vec';
 
 import { box, face, type Quad } from './quad';
 import { isRoom, type Room } from './room';

@@ -1,7 +1,8 @@
 import type { Sized } from '@/kernel/shared/typings';
 
+import { scaled as times, type Vec3 } from '@/gpu/shared/view';
+
 import { WALL_HALF } from '@/cube/shared/lib/room-shape';
-import { scaled as times, type Vec3 } from '@/cube/shared/lib/vec';
 
 import { type Doored, doorSides } from './doorway';
 import type { Placed } from './frame';

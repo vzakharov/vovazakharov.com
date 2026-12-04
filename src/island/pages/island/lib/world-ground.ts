@@ -1,12 +1,15 @@
 import { pathHash } from '@/dice/shared/roll';
 
+import type { Vec3 } from '@/island/shared/globe';
 import {
   type CoastDistance,
   detailedCoast,
-  heightAtSphere,
+  landHeight,
+  type RiverNetwork,
   sampleSphereField,
   sandAtSphere,
   type SphereField,
+  waterAt,
 } from '@/island/entities/terrain';
 import type { GroundAt } from '@/island/features/eye';
 
@@ -22,20 +25,28 @@ export const SEA_LEVEL: GroundAt = () => 0;
 export const coastOf = (field: SphereField, seed: number): CoastDistance =>
   detailedCoast((p) => sampleSphereField(field, p), seed);
 
-/** The ground the eye stands on: the world's relief with no detail cut. */
+/** The ground the eye stands on: the world's relief with no detail cut, its rivers' valleys in it. */
 export const groundOf =
-  (coast: CoastDistance, seed: number): GroundAt =>
+  (coast: CoastDistance, seed: number, rivers: RiverNetwork): GroundAt =>
   (p) =>
-    heightAtSphere(coast, seed, p);
+    landHeight(rivers, coast, seed, p);
+
+/** Whether a unit direction lies under one of `rivers`' water, out to its shores. */
+export const wetOf =
+  (rivers: RiverNetwork) =>
+  (p: Vec3): boolean =>
+    waterAt(rivers, p).river > 0;
 
 /** The ground the trees of world number `world` stand on. */
 export const treeGround = (
   coast: CoastDistance,
   seed: number,
+  rivers: RiverNetwork,
   world: string,
 ): TreeGround => ({
   seed,
-  groundAt: groundOf(coast, seed),
+  groundAt: groundOf(coast, seed, rivers),
   sandAt: (p, height) => sandAtSphere(coast, p, height),
+  wetAt: wetOf(rivers),
   wordAt: pathHash(world),
 });

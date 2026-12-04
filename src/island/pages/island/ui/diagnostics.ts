@@ -49,10 +49,10 @@ export type Panel = {
  */
 export function installDiagnostics(
   scene: IslandScene,
-  canvas: HTMLCanvasElement,
+  host: HTMLElement,
   onPanel: (panel: Panel | null) => void,
 ): () => void {
-  const view = canvas.ownerDocument.defaultView ?? globalThis;
+  const view = host.ownerDocument.defaultView ?? globalThis;
   let refresh: ReturnType<typeof setInterval> | undefined;
   let measured: Measured | null = null;
   /** Whether `?measure` asked for a measurement no frame has started yet. */
@@ -77,10 +77,13 @@ export function installDiagnostics(
     return toClipboard(shareLink(where.page, where.place));
   };
 
-  const heading = () => [
-    ...whereFields(scene.where()),
-    `backend ${scene.backend()}, canvas ${String(canvas.width)}×${String(canvas.height)} device px`,
-  ];
+  const heading = () => {
+    const { width = 0, height = 0 } = host.querySelector('canvas') ?? {};
+    return [
+      ...whereFields(scene.where()),
+      `backend ${scene.backend()}, canvas ${String(width)}×${String(height)} device px`,
+    ];
+  };
 
   const show = () => {
     const pace = scene.pace();
