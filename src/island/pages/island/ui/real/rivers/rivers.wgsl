@@ -9,6 +9,7 @@ import package::island::shared::frame::ray::{pixelSpan};
 import package::gpu::shared::shader::hash::{valueNoise};
 import package::nature::shared::seaface::sea_lobes::Waves;
 import package::nature::shared::seaface::sea_numbers::UNSEEN_SPREAD;
+import package::nature::shared::swell::swell_numbers::{SEA_GRAVITY, RADIANS_A_TURN};
 import super::super::sea::sea_water::{waterLight, WATER_BRIGHTEST};
 
 /// The narrowest a ribbon draws, pixels: a narrower river keeps this width
@@ -93,13 +94,29 @@ fn riverVertex(vertex: RiverVertex) -> RiverVarying {
   return out;
 }
 
+/// The lattice step a ripple's slope is read over, in lattice cells.
+const RIPPLE_STEP = 0.05;
+
+/// How much one roll of `valueNoise` at `at` changes over a `RIPPLE_STEP`
+/// along each of the lattice's axes.
+fn rippleSlope(at: vec2f, salt: u32) -> vec2f {
+  let here = valueNoise(at, salt);
+  return
+    vec2f(
+      valueNoise(at + vec2f(RIPPLE_STEP, 0.0), salt),
+      valueNoise(at + vec2f(0.0, RIPPLE_STEP), salt),
+    ) - here;
+}
+
 /// One octave of ripples: value noise on a lattice `span` metres across,
 /// turned `turn` radians off the flow and ridden down it at `speed` times
 /// the river's pace, `steep` its height over its span, `salt` its roll —
 /// added to `waves` at `plan`, metres down the river and across it, in a
 /// pixel `pixel` metres wide: as slope where the pixel shows it, and as
 /// spread where it is too fine to, so no octave aliases into rings. The
-/// lattice is hashed, so nothing repeats.
+/// lattice is hashed, so nothing repeats, and it turns into a new roll over
+/// a period of a water wave as long as the span, so the ripples rise and
+/// fall as they ride rather than slide as one sheet.
 fn ripple(
   waves: ptr<function, Waves>,
   plan: vec2f,
@@ -116,15 +133,19 @@ fn ripple(
     let turned = mat2x2f(cos(turn), sin(turn), -sin(turn), cos(turn));
     let ridden = plan - vec2f(speed * RIVER_FLOWS * frame.clock.x, 0.0);
     let at = turned * ridden / span;
-    let step = 0.05;
-    let here = valueNoise(at, salt);
+    // Rolls in turn, each one period after the last, the next blended in
+    // as the last goes; the blend keeps the slopes' spread whole halfway.
+    let period = sqrt(RADIANS_A_TURN * span / SEA_GRAVITY);
+    let age = frame.clock.x / period;
+    let roll = u32(floor(age));
+    let into = smoothstep(0.0, 1.0, fract(age));
     let lattice =
-      vec2f(
-        valueNoise(at + vec2f(step, 0.0), salt),
-        valueNoise(at + vec2f(0.0, step), salt),
-      ) - here;
+      (rippleSlope(at, salt + 977u * roll) * (1.0 - into) + rippleSlope(
+        at,
+        salt + 977u * (roll + 1u),
+      ) * into) / sqrt((1.0 - into) * (1.0 - into) + into * into);
     // The lattice's gradient back in the plan, metres over metres.
-    let grad = height * transpose(turned) * lattice / (step * span);
+    let grad = height * transpose(turned) * lattice / (RIPPLE_STEP * span);
     // The lobes' x lies across the river, their z up it.
     (*waves).slope += shown * vec2f(grad.y, -grad.x);
   }
