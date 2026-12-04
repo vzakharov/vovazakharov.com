@@ -10,15 +10,18 @@ Only what a line of sight reached is charted. Rays leave the eye each
 frame and stop at the first shut wall, and a held door lets them through
 between its jambs and past its leaf alone. Walls are drawn as the eye
 can tell them, so a portal is a door until opened, then blue, and a
-hole is never drawn. M
-switches between a corner map and the whole floor, which pans and zooms,
-opens centred on the player and follows them until moved, and leaves
-the walk free under it; its buttons, or , . /, zoom, and switch between
-following the player and staying put.
+hole is never drawn.
+
+M switches between a corner map and the whole floor, which pans and
+zooms, opens centred on the player and leaves the walk free under it.
+Its buttons, or , . /, zoom out, zoom in and switch between following
+the player and staying put. The page keeps the keys it binds and a
+trackpad's pinch from the browser, so `/` opens no quick find and a
+pinch zooms the map rather than the page.
 
 Seen rooms and walls are kept per browser in IndexedDB under the planted
 world's seed. `cube.export()` packs them into one line, which
-`cube.import()` merges into another browser's map, dropping nothing. A
+`cube.import()` merges into another browser's map, dropping nothing; a
 page cannot write the clipboard from a console call, so
 `copy(await cube.export())` is how the line gets there. `cube.build()`
 names the commit a page was built from, and `cube` takes knobs from
