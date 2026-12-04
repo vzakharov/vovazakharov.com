@@ -1,35 +1,35 @@
 {
   "total": {
-    "inputTokens": 347,
+    "inputTokens": 373,
     "cacheWrite5mTokens": 194693,
-    "cacheWrite1hTokens": 378611,
-    "cacheReadTokens": 34293702,
-    "outputTokens": 126770,
-    "thinkingTokens": 43525,
-    "responses": 179,
-    "costUsd": 13.397881400000005
+    "cacheWrite1hTokens": 400934,
+    "cacheReadTokens": 37007271,
+    "outputTokens": 133559,
+    "thinkingTokens": 44131,
+    "responses": 191,
+    "costUsd": 14.255063200000002
   },
   "estimate": {
-    "at": "2026-12-04T05:34:50.702Z",
-    "subjectLine": "feat: cube.map() turns the map on; cube.export()/import() carry it",
+    "at": "2026-12-04T07:06:39.792Z",
+    "subjectLine": "feat: cube.map() toggle, export/import, found portals, zoom/fit/centre",
     "parts": [
       {
-        "hours": 3.0,
+        "hours": 4.0,
         "grade": "senior",
         "role": "gameplay-programmer",
-        "comment": "IndexedDB merge into a live in-memory map, a console namespace two layers share, and reworking the map's controls so it follows the eye and leaves the walk free"
-      },
-      {
-        "hours": 0.5,
-        "grade": "senior",
-        "role": "game-designer",
-        "comment": "deciding what M, Esc and the pointer do once the map no longer holds the body"
+        "comment": "IndexedDB merge into a live map, a console namespace two layers share, portal records kept apart from walls, and a whole-map view that follows, zooms, fits and centres on queued presses"
       },
       {
         "hours": 0.75,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "deciding what M, the pointer and the new keys do once the map no longer holds the body, and when a portal counts as found"
+      },
+      {
+        "hours": 1.0,
         "grade": "middle",
         "role": "qa",
-        "comment": "two-browser round trip and walking with the map open, which headless cannot drive"
+        "comment": "two-browser round trip, walking with the map open and finding a portal by opening it, which headless cannot drive"
       }
     ],
     "comment": null
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAwHYF9PNphmT3VTXc",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T05:26:25.345Z",
-  "lastResponseAt": "2026-12-04T06:05:27.059Z",
+  "lastResponseAt": "2026-12-04T07:07:16.529Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 262,
+    "inputTokens": 288,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 378611,
-    "cacheReadTokens": 27520176,
-    "outputTokens": 99488,
-    "thinkingTokens": 29955,
-    "responses": 135,
-    "costUsd": 10.5237312
+    "cacheWrite1hTokens": 400934,
+    "cacheReadTokens": 30233745,
+    "outputTokens": 106277,
+    "thinkingTokens": 30561,
+    "responses": 147,
+    "costUsd": 11.380912999999998
   },
   "subagents": {
     "inputTokens": 85,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 347,
+      "inputTokens": 373,
       "cacheWrite5mTokens": 194693,
-      "cacheWrite1hTokens": 378611,
-      "cacheReadTokens": 34293702,
-      "outputTokens": 126770,
-      "thinkingTokens": 43525,
-      "responses": 179,
-      "costUsd": 13.397881400000005
+      "cacheWrite1hTokens": 400934,
+      "cacheReadTokens": 37007271,
+      "outputTokens": 133559,
+      "thinkingTokens": 44131,
+      "responses": 191,
+      "costUsd": 14.255063200000002
     }
   },
   "warnings": [],
@@ -124,7 +124,7 @@
           "Read": 2
         },
         "estimatedTokens": 2345,
-        "estimatedUsd": 0.0299028
+        "estimatedUsd": 0.0355308
       },
       "billedUsd": null
     }
@@ -138,10 +138,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 406,
-    ".json": 40,
-    ".ts": 1249,
-    ".scss": 119,
-    ".tsx": 242
+    ".md": 409,
+    ".json": 46,
+    ".ts": 1407,
+    ".scss": 135,
+    ".tsx": 288
   }
 }
