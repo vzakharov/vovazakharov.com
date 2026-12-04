@@ -2,7 +2,7 @@
 export type StoredSwitch = {
   /** The switch as last kept, or null where none was or storage is refused. */
   read: () => boolean | null;
-  /** Keeps `on` where storage allows; refused, it holds for this visit alone. */
+  /** Keeps `on` where storage allows. */
   store: (on: boolean) => void;
 };
 

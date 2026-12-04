@@ -51,7 +51,6 @@ export type AtlasCopy = {
   forgetful: string;
   /** The touch screen's button that switches between the corner and the whole floor. */
   toggle: string;
-  /** The whole floor's controls. */
   steer: Record<Steer, string>;
 };
 
@@ -98,15 +97,15 @@ function fitted(canvas: HTMLCanvasElement): Size {
 
 /**
  * The map of the floor the eye is on, off until `cube.map()` in the
- * browser's console turns it on, which the browser remembers: then in a corner, `M` or a press opening the
- * whole floor over the walk and `M` closing it again. It takes in what the
- * eye sees every frame, shown or not.
+ * browser's console turns it on, which the browser remembers: then in a
+ * corner, `M` or a press opening the whole floor over the walk and `M`
+ * closing it again. It takes in what the eye sees every frame, shown or not.
  */
 export function Atlas({ here, copy, touch }: AtlasProps) {
   const [{ on, whole }, act] = useReducer(shownAfter, HIDDEN);
   const [away, setAway] = useState(true);
   const [forgetful, setForgetful] = useState(false);
-  /** Whether the whole floor keeps the eye in its middle, which `centre` shows as pressed. */
+  /** The view's `follows`, as state, so `centre` shows it pressed. */
   const [following, setFollowing] = useState(true);
   const cornerRef = useRef<HTMLCanvasElement>(null);
   const wholeRef = useRef<HTMLCanvasElement>(null);

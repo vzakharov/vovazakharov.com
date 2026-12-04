@@ -13,11 +13,10 @@ const ZOOM_STEP = 1.5;
 export type Steered = { view: View; follows: boolean };
 
 /**
- * The whole floor's view this frame, on a canvas of `size`, from `was`, null
- * at opening, where `side` pixels a room is taken, and the eye at `eye`:
- * `centre` switches between following the eye and staying where it is, and
- * a zoom keeps the middle where it is, so a view following the eye goes on
- * following it.
+ * The whole floor's view this frame, from `was`, null at opening, where a
+ * room takes `side` pixels: `centre` switches between following the eye and
+ * staying put, and a zoom keeps the middle, so a following view goes on
+ * following.
  */
 export function steered(
   was: Steered | null,

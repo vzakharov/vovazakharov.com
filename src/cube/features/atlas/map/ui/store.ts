@@ -135,8 +135,8 @@ export function openAtlas(world: string): Atlas {
   };
 
   /**
-   * Takes `rooms`, `walls` and `portals` into floor `n`, yielding what it did
-   * not hold; a portal is a wall too.
+   * Takes a look into floor `n`, yielding the rows it did not hold; a portal
+   * is a wall too.
    */
   const known = (n: number, { rooms, walls, portals }: Found): Row[] => {
     const floor = floorOf(n);
