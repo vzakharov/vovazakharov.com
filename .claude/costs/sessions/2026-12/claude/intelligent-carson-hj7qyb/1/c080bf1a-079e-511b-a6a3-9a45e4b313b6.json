@@ -1,0 +1,107 @@
+{
+  "total": {
+    "inputTokens": 66,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 152632,
+    "cacheReadTokens": 5379208,
+    "outputTokens": 83822,
+    "thinkingTokens": 50912,
+    "responses": 36,
+    "costUsd": 3.9736016
+  },
+  "estimate": {
+    "at": "2026-12-04T17:09:52.402Z",
+    "subjectLine": "chore: 3D terrain artifact from a hand-drawn contour map",
+    "parts": [
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "digitizing a photographed contour sketch into a consistent heightfield needs ink extraction, region nesting and interpolation judgement"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "a believable WebGL landscape needs terrain shading, lighting, sky and water tuned together"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-04T17:09:36.448Z",
+    "contextTokens": 115327,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 40075,
+      "cacheReadTokens": 64355,
+      "outputTokens": 425,
+      "thinkingTokens": 85,
+      "responses": 1,
+      "costUsd": 0.34197900000000003
+    }
+  },
+  "sessionId": "c080bf1a-079e-511b-a6a3-9a45e4b313b6",
+  "branch": "claude/intelligent-carson-hj7qyb",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Можешь сделать из этого артефакт с 3D видом этих гор/холмов, относительно реалистичный?",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkFVdGRvJRbV8yZfbNu",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-04T17:09:00.194Z",
+  "lastResponseAt": "2026-12-04T17:23:44.901Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 66,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 152632,
+    "cacheReadTokens": 5379208,
+    "outputTokens": 83822,
+    "thinkingTokens": 50912,
+    "responses": 36,
+    "costUsd": 3.9736016
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 66,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 152632,
+      "cacheReadTokens": 5379208,
+      "outputTokens": 83822,
+      "thinkingTokens": 50912,
+      "responses": 36,
+      "costUsd": 3.9736016
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 36,
+    "matched": 36,
+    "matchedTableUsd": 3.9736016,
+    "matchedEventUsd": 3.9736016,
+    "unseen": {}
+  },
+  "operatorWords": {
+    "chat": 13,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
