@@ -9,7 +9,19 @@
     "responses": 70,
     "costUsd": 2.6863782999999994
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-04T05:31:03.265Z",
+    "subjectLine": "content: island board kept current with the clouds and river passes",
+    "parts": [
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "keeping a team's review board current means choosing which before/after pairs and verdicts a reviewer sees from each package as it lands"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "Edit",
     "endedOn": "src/island-board/app/config/island/rivers.yaml",
