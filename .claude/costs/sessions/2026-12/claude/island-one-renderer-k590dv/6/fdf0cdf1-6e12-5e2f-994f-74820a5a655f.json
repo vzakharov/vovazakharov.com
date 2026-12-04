@@ -1,0 +1,105 @@
+{
+  "total": {
+    "inputTokens": 18,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 53413,
+    "cacheReadTokens": 920189,
+    "outputTokens": 3096,
+    "thinkingTokens": 249,
+    "responses": 9,
+    "costUsd": 0.6733338000000001
+  },
+  "estimate": {
+    "at": "2026-12-04T20:37:54.192Z",
+    "subjectLine": "chore: attach the session to the island renderer branch",
+    "parts": [
+      {
+        "hours": 0.1,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "attaching a session to an existing branch is a routine git step"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-04T20:38:05.608Z",
+    "contextTokens": 108303,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 49092,
+      "cacheReadTokens": 480796,
+      "outputTokens": 1833,
+      "thinkingTokens": 179,
+      "responses": 5,
+      "costUsd": 0.5255952
+    }
+  },
+  "sessionId": "fdf0cdf1-6e12-5e2f-994f-74820a5a655f",
+  "branch": "claude/island-one-renderer-k590dv",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/from-branch claude/island-one-renderer-k590dv",
+  "prs": [
+    299
+  ],
+  "url": "https://claude.ai/code/session_016Z4TKoDBfec1KkPu7fn97p",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-04T20:37:36.939Z",
+  "lastResponseAt": "2026-12-04T20:38:21.176Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 18,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 53413,
+    "cacheReadTokens": 920189,
+    "outputTokens": 3096,
+    "thinkingTokens": 249,
+    "responses": 9,
+    "costUsd": 0.6733338000000001
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 18,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 53413,
+      "cacheReadTokens": 920189,
+      "outputTokens": 3096,
+      "thinkingTokens": 249,
+      "responses": 9,
+      "costUsd": 0.6733338000000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 52,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 1043,
+    ".json": 8,
+    ".ts": 15939,
+    ".wgsl": 3952,
+    ".tsx": 6,
+    ".yaml": 332,
+    ".scss": 7
+  }
+}
