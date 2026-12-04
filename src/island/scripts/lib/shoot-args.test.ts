@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { aimOf, parseShot, parseSize, shotSpecs } from './shoot-args';
+import {
+  aimOf,
+  parseBurst,
+  parseShot,
+  parseSize,
+  shotSpecs,
+} from './shoot-args';
 
 describe('shoot-args', () => {
   it('parses a shot with every optional value', () => {
@@ -41,6 +47,8 @@ describe('shoot-args', () => {
   it('parses a size and collects repeated shots', () => {
     assert.deepEqual(parseSize('1600x1000'), { width: 1600, height: 1000 });
     assert.throws(() => parseSize('1600'));
+    assert.deepEqual(parseBurst('4x250'), { count: 4, gapMs: 250 });
+    assert.throws(() => parseBurst('0x250'));
     assert.deepEqual(
       shotSpecs(['--shot', 'a:1,2,3', '--x', '--shot', 'b:1,2,3']),
       ['a:1,2,3', 'b:1,2,3'],

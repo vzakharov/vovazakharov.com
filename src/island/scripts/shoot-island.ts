@@ -19,7 +19,8 @@
  * tmp/island-shots), `--size WxH` (default 1600x1000, scale 1), `--look
  * plain|swift|fine|real` (default fine), `--backend webgl2|webgpu` (default webgl2; the
  * run fails when the page draws on the other), `--set <name>` (known: see
- * `SHOT_SETS`), and any number of `--shot
+ * `SHOT_SETS`), `--burst NxMS` (each shot `N` frames, `<name>-<k>.jpg`, the
+ * seeded clock stepped `MS` between them, for motion), and any number of `--shot
  * name:lat,lon,height[,headingDeg[,lookDeg[,hours]]]`. Units: lat, lon, heading
  * (clockwise from north) and look (degrees above the pitch the height gives)
  * are degrees, converted to the radians the hook takes; height is metres;
@@ -52,6 +53,7 @@ import {
 } from './lib/play-tab';
 import {
   aimOf,
+  parseBurst,
   parseShot,
   parseSize,
   SHOT_SETS,
@@ -126,6 +128,7 @@ async function main(): Promise<void> {
     flag('out') ?? path.join(REPO_ROOT, 'tmp/island-shots'),
   );
   const shots = requestedShots();
+  const burst = parseBurst(flag('burst') ?? '1x0');
   const screen: Screen = { name: 'shoot', ...size, ratio: 1, mobile: false };
 
   buildExport();
@@ -156,24 +159,32 @@ async function main(): Promise<void> {
           await settle(tab, turn, `${name} turnTo`, SETTLE_MS);
           const lookUp = call('lookTo', aim.look);
           await settle(tab, lookUp, `${name} lookTo`, SETTLE_MS);
-          const file = path.join(out, `${name}.jpg`);
-          await shoot(tab, FRAMES_PER_SHOT, file, undefined, {
-            format: 'jpeg',
-            quality: JPEG_QUALITY,
-          });
-          const times = await tab.evaluate(
-            call('frameMs'),
-            z.array(z.number()),
-          );
-          const last = times.at(-1);
-          const counts = await tab.evaluate(call('gpuCounts'), GPU_COUNTS);
-          const queued =
-            counts === null
-              ? ''
-              : `  ${String(counts.draws)} draws, ${String(counts.uploads)} writes of ${String(counts.uploadBytes)} B`;
-          process.stdout.write(
-            `${name}  ${drawn}  ${last === undefined ? 'n/a' : last.toFixed(0)} ms${queued}  ${path.relative(REPO_ROOT, file)}\n`,
-          );
+          for (let k = 0; k < burst.count; k += 1) {
+            const file = path.join(
+              out,
+              burst.count === 1 ? `${name}.jpg` : `${name}-${String(k)}.jpg`,
+            );
+            await shoot(
+              tab,
+              k === 0 ? FRAMES_PER_SHOT : 1,
+              file,
+              k === 0 ? undefined : burst.gapMs,
+              { format: 'jpeg', quality: JPEG_QUALITY },
+            );
+            const times = await tab.evaluate(
+              call('frameMs'),
+              z.array(z.number()),
+            );
+            const last = times.at(-1);
+            const counts = await tab.evaluate(call('gpuCounts'), GPU_COUNTS);
+            const queued =
+              counts === null
+                ? ''
+                : `  ${String(counts.draws)} draws, ${String(counts.uploads)} writes of ${String(counts.uploadBytes)} B`;
+            process.stdout.write(
+              `${name}  ${drawn}  ${last === undefined ? 'n/a' : last.toFixed(0)} ms${queued}  ${path.relative(REPO_ROOT, file)}\n`,
+            );
+          }
         });
       },
     );

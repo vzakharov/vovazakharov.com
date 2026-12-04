@@ -87,6 +87,16 @@ export function parseSize(text: string): { width: number; height: number } {
   return { width: Number(width), height: Number(height) };
 }
 
+/** Parses `NxMS`: `N` frames of each shot, the seeded clock `MS` apart. */
+export function parseBurst(text: string): { count: number; gapMs: number } {
+  const match = /^([1-9]\d*)x(\d+)$/.exec(text);
+  const [, count, gapMs] = match ?? [];
+  if (count === undefined || gapMs === undefined) {
+    throw new Error(`--burst ${text}: expected NxMS, like 4x250`);
+  }
+  return { count: Number(count), gapMs: Number(gapMs) };
+}
+
 /** The value of every `--shot` on `argv`. */
 export function shotSpecs(argv: readonly string[]): string[] {
   return argv.flatMap((arg, at) => {
