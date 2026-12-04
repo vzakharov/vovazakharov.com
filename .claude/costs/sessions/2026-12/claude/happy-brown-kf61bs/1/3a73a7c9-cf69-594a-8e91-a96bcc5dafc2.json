@@ -1,0 +1,95 @@
+{
+  "total": {
+    "inputTokens": 4,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 38581,
+    "cacheReadTokens": 167419,
+    "outputTokens": 2698,
+    "thinkingTokens": 1290,
+    "responses": 2,
+    "costUsd": 0.39610779999999995
+  },
+  "estimate": {
+    "at": "2026-12-04T07:37:44.511Z",
+    "subjectLine": "docs: answer whether a video downloader needs a server",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "judging YouTube's anti-bot defences against a static-export site takes someone who has kept a downloader working"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-04T07:37:53.627Z",
+    "contextTokens": 104219,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 36147,
+      "cacheReadTokens": 65636,
+      "outputTokens": 1697,
+      "thinkingTokens": 1270,
+      "responses": 1,
+      "costUsd": 0.3362512
+    }
+  },
+  "sessionId": "3a73a7c9-cf69-594a-8e91-a96bcc5dafc2",
+  "branch": "claude/happy-brown-kf61bs",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "got tired of all the scammy youtube/linkedin video downloaders, can we build one ourselves, or would it need a server?",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKET9yhVSafWZbBbucL",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-04T07:37:39.027Z",
+  "lastResponseAt": "2026-12-04T07:37:53.627Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 4,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 38581,
+    "cacheReadTokens": 167419,
+    "outputTokens": 2698,
+    "thinkingTokens": 1290,
+    "responses": 2,
+    "costUsd": 0.39610779999999995
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 38581,
+      "cacheReadTokens": 167419,
+      "outputTokens": 2698,
+      "thinkingTokens": 1290,
+      "responses": 2,
+      "costUsd": 0.39610779999999995
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 21,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
