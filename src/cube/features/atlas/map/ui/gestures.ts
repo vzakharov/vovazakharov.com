@@ -1,6 +1,6 @@
 import type { PointerEvent, WheelEvent } from 'react';
 
-import { panned, type View, zoomed } from '../model/view';
+import { panned, type Size, type View, zoomed } from '../model/view';
 
 /** How much one pixel of wheel travel zooms by, as a power of e. */
 const WHEEL_ZOOM = 0.0015;
@@ -23,7 +23,7 @@ const apart = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
 export function gestures(
   view: () => View | null,
   move: (next: View) => void,
-  size: () => { width: number; height: number },
+  size: () => Size,
 ) {
   const down = new Map<number, Point>();
   const at = (event: PointerEvent | WheelEvent): Point => {

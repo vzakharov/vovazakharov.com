@@ -62,8 +62,9 @@ type Row = z.infer<typeof recordSchema>;
 type Floor = { rooms: Map<string, Cell>; walls: Map<string, DoorWall> };
 
 const placeOf = ({ x, y }: Cell): string => `${String(x)}/${String(y)}`;
-const wallKey = (wall: DoorWall): string =>
-  `${placeOf(wall)}/${wall.isEast ? 'east' : 'south'}`;
+const sideOf = ({ isEast }: DoorWall): Row['what'] =>
+  isEast ? 'east' : 'south';
+const wallKey = (wall: DoorWall): string => `${placeOf(wall)}/${sideOf(wall)}`;
 
 /** Floor `n`'s rooms and walls among `rows`, whatever their world. */
 function sightingOf(n: number, rows: readonly Row[]): Sighting {
@@ -130,7 +131,7 @@ export function openAtlas(world: string): Atlas {
       const key = wallKey(wall);
       if (floor.walls.has(key)) continue;
       floor.walls.set(key, wall);
-      fresh.push(row(wall, wall.isEast ? 'east' : 'south'));
+      fresh.push(row(wall, sideOf(wall)));
     }
     return fresh;
   };

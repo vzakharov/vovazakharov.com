@@ -184,14 +184,15 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
     [],
   );
 
+  const showing = on && !away;
   return (
     <>
-      {touch && on && !away && (
+      {touch && showing && (
         <button type="button" className={classes['toggle']} onClick={switched}>
           {copy.toggle}
         </button>
       )}
-      {on && !away && !whole && (
+      {showing && !whole && (
         <div className={classes['corner']}>
           <canvas
             ref={cornerRef}
@@ -210,7 +211,7 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
           {forgetful && <p className={classes['note']}>{copy.forgetful}</p>}
         </div>
       )}
-      {on && whole && !away && (
+      {showing && whole && (
         <dialog open className={classes['whole']} aria-label={copy.whole}>
           <canvas ref={wholeRef} className={classes['canvas']} {...handlers} />
           <button type="button" className={classes['close']} onClick={close}>
