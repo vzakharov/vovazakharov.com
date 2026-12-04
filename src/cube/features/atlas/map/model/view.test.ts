@@ -4,10 +4,10 @@ import { describe, it } from 'node:test';
 import {
   centredOn,
   isShown,
+  type MapView,
   panned,
   ROOM_PIXELS,
   squareOf,
-  type View,
   zoomed,
 } from './view';
 
@@ -21,7 +21,7 @@ const close = (actual: number, expected: number): void => {
 };
 
 /** The room point under pixel `(px, py)`, as `[east, south]` from the anchor's corner. */
-const under = ({ at, side }: View, px: number, py: number) => [
+const under = ({ at, side }: MapView, px: number, py: number) => [
   at.u + (px - SIZE.width / 2) / side,
   at.v + (py - SIZE.height / 2) / side,
 ];

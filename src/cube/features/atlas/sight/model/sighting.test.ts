@@ -47,9 +47,9 @@ const names = ({ rooms, walls }: ReturnType<typeof sighted>) => ({
     .toSorted(),
 });
 
-const NARROW = { across: 0.2, far: 24 };
+const NARROW = { across: 0.2, reach: 24 };
 /** One line of sight. */
-const RAY = { across: 0, far: 24 };
+const RAY = { across: 0, reach: 24 };
 const EAST = 0;
 const WEST = Math.PI;
 
@@ -79,7 +79,7 @@ describe('what one look takes in of a floor', () => {
   it('reaches no further than its reach', () => {
     const walls = plan(['0/0/e', '1/0/e', '2/0/e']);
     const seen = names(
-      sighted(walls, eye(0n, 0n, EAST), { across: 0.2, far: 1.4 }, null),
+      sighted(walls, eye(0n, 0n, EAST), { across: 0.2, reach: 1.4 }, null),
     );
     assert.deepEqual(seen.rooms, ['0/0', '1/0']);
     assert.deepEqual(seen.walls, []);
@@ -87,7 +87,7 @@ describe('what one look takes in of a floor', () => {
 
   it('takes in a wide view’s walls on either hand', () => {
     const seen = names(
-      sighted(plan([]), eye(1n, 1n, EAST), { across: 2, far: 24 }, null),
+      sighted(plan([]), eye(1n, 1n, EAST), { across: 2, reach: 24 }, null),
     );
     assert.deepEqual(seen.rooms, ['1/1']);
     assert.deepEqual(seen.walls, ['1/0/s', '1/1/e', '1/1/s']);

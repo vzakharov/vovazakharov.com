@@ -1,9 +1,9 @@
 import { pick } from '@/kernel/shared/lib/collections';
+import type { Sized } from '@/kernel/shared/typings';
+
+import type { Placed, Square, WithSide } from '@/scene/shared/lib/plane';
 
 import type { Cell, InRoom } from '@/cube/entities/world';
-
-/** A canvas's size in pixels. */
-export type Size = { width: number; height: number };
 
 /**
  * What a map shows: the point at its middle, `at` in the frame of the room
@@ -11,10 +11,7 @@ export type Size = { width: number; height: number };
  * rooms across, so a room is placed by its BigInt distance from the anchor,
  * which stays small enough for a float wherever it matters: on screen.
  */
-export type View = { anchor: Cell; at: InRoom; side: number };
-
-/** A square on the canvas: its north-west corner and its side, in pixels. */
-export type Square = { left: number; top: number; side: number };
+export type MapView = Placed<InRoom> & WithSide & { anchor: Cell };
 
 /** The fewest and most pixels a room's side may take. */
 export const ROOM_PIXELS = { least: 4, most: 96 } as const;
@@ -26,7 +23,7 @@ const clampSide = (side: number): number =>
   Math.min(ROOM_PIXELS.most, Math.max(ROOM_PIXELS.least, side));
 
 /** A view of `side` pixels a room, its middle at `at` in `room`. */
-export const centredOn = (room: Cell, at: InRoom, side: number): View => ({
+export const centredOn = (room: Cell, at: InRoom, side: number): MapView => ({
   anchor: pick(room, 'x', 'y'),
   at: pick(at, 'u', 'v'),
   side: clampSide(side),
@@ -34,8 +31,8 @@ export const centredOn = (room: Cell, at: InRoom, side: number): View => ({
 
 /** Where `room` lies on a canvas of `size` showing `view`. */
 export function squareOf(
-  { anchor, at, side }: View,
-  { width, height }: Size,
+  { anchor, at, side }: MapView,
+  { width, height }: Sized,
   room: Cell,
 ): Square {
   return {
@@ -48,7 +45,7 @@ export function squareOf(
 /** Whether `square` touches a canvas of `size`. */
 export const isShown = (
   { left, top, side }: Square,
-  { width, height }: Size,
+  { width, height }: Sized,
 ): boolean => left + side > 0 && top + side > 0 && left < width && top < height;
 
 /** The whole rooms of `rooms` along one axis, and what is left of it. */
@@ -58,7 +55,7 @@ const split = (rooms: number): [whole: bigint, rest: number] => {
 };
 
 /** `view` with its middle moved `dx`, `dy` pixels, re-anchored once it drifts far. */
-export function panned(view: View, dx: number, dy: number): View {
+export function panned(view: MapView, dx: number, dy: number): MapView {
   const u = view.at.u - dx / view.side;
   const v = view.at.v - dy / view.side;
   if (Math.abs(u) < DRIFT && Math.abs(v) < DRIFT) {
@@ -78,12 +75,12 @@ export function panned(view: View, dx: number, dy: number): View {
  * `(px, py)` of a canvas of `size` staying where it is.
  */
 export function zoomed(
-  view: View,
+  view: MapView,
   by: number,
-  size: Size,
+  size: Sized,
   px: number,
   py: number,
-): View {
+): MapView {
   const side = clampSide(view.side * by);
   const dx = px - size.width / 2;
   const dy = py - size.height / 2;

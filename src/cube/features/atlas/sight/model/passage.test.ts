@@ -31,7 +31,7 @@ const crossing = (along: number, slope: number) => ({
   along,
   slope,
   run: 0.5,
-  pace: Math.hypot(1, slope),
+  secant: Math.hypot(1, slope),
 });
 
 describe('a line of sight at a door held open', () => {

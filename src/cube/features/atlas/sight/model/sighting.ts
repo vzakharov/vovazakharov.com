@@ -1,3 +1,5 @@
+import type { Reach, Wide } from '@/scene/shared/lib/plane';
+
 import {
   type Ajar,
   type Doors,
@@ -12,8 +14,8 @@ import {
 
 import { passage } from './passage';
 
-/** How the eye sees: `across`, its field of view in radians, and `far`, its reach in rooms. */
-export type Reach = { across: number; far: number };
+/** How the eye sees: `across`, its field of view in radians, and `reach`, in rooms. */
+export type Eyesight = Wide & Reach;
 
 /** What one look takes in of a floor's plan: the rooms crossed and the shut walls met. */
 export type Sighting = {
@@ -37,7 +39,7 @@ const WIDEST_STEP = 0.02;
 export function sighted(
   walls: Walls & Doors,
   { n, x, y, u, v, yaw }: Pose,
-  { across, far }: Reach,
+  { across, reach }: Eyesight,
   opened: Ajar | null,
 ): Sighting {
   const through = opened !== null && !isPortal(opened) ? opened : null;
@@ -66,7 +68,7 @@ export function sighted(
     let dy = 0;
     for (;;) {
       const crossesX = nextX < nextY;
-      if ((crossesX ? nextX : nextY) > far) return;
+      if ((crossesX ? nextX : nextY) > reach) return;
       const wall: DoorWall = crossesX
         ? {
             n,
@@ -95,13 +97,13 @@ export function sighted(
                       along: v + ey * nextX - dy,
                       slope: ey / ex,
                       run: nextX,
-                      pace: 1 / ex,
+                      secant: 1 / ex,
                     }
                   : {
                       along: u + ex * nextY - dx,
                       slope: ex / ey,
                       run: nextY,
-                      pace: 1 / ey,
+                      secant: 1 / ey,
                     },
               )
             : 'short';
@@ -121,7 +123,7 @@ export function sighted(
 
   const rays = Math.max(
     1,
-    Math.ceil(across / Math.min(WIDEST_STEP, 0.5 / far)),
+    Math.ceil(across / Math.min(WIDEST_STEP, 0.5 / reach)),
   );
   for (let i = 0; i <= rays; i++) cast(yaw - across / 2 + (across * i) / rays);
   return { rooms: [...rooms.values()], walls: [...met.values()] };

@@ -1,6 +1,8 @@
+import type { Sized } from '@/kernel/shared/typings';
+
 import type { Cell, InRoom } from '@/cube/entities/world';
 
-import { centredOn, type Size, type View, zoomed } from './view';
+import { centredOn, type MapView, zoomed } from './view';
 
 /** What the whole floor's own controls ask of its view. */
 export const STEERS = ['out', 'in', 'centre'] as const;
@@ -10,7 +12,7 @@ export type Steer = (typeof STEERS)[number];
 const ZOOM_STEP = 1.5;
 
 /** The whole floor's view, and whether it keeps the eye in its middle. */
-export type Steered = { view: View; follows: boolean };
+export type Steered = { view: MapView; followsEye: boolean };
 
 /**
  * The whole floor's view this frame, from `was`, null at opening, where a
@@ -22,19 +24,19 @@ export function steered(
   was: Steered | null,
   how: Steer | null,
   eye: Cell & InRoom,
-  size: Size,
+  size: Sized,
   side: number,
 ): Steered {
-  const following = was === null || was.follows;
-  const follows = how === 'centre' ? !following : following;
+  const following = was === null || was.followsEye;
+  const followsEye = how === 'centre' ? !following : following;
   const view =
-    follows || was === null
+    followsEye || was === null
       ? centredOn(eye, eye, was?.view.side ?? side)
       : was.view;
-  if (how !== 'in' && how !== 'out') return { view, follows };
+  if (how !== 'in' && how !== 'out') return { view, followsEye };
   const by = how === 'in' ? ZOOM_STEP : 1 / ZOOM_STEP;
   return {
     view: zoomed(view, by, size, size.width / 2, size.height / 2),
-    follows,
+    followsEye,
   };
 }

@@ -1,3 +1,5 @@
+import type { Sloped, WithAlong } from '@/scene/shared/lib/plane';
+
 import {
   type Ajar,
   DOORWAY_CLEAR,
@@ -8,15 +10,14 @@ import {
 /**
  * Where a line of sight crosses a wall's line, in the wall's frame: `along`
  * it from its north or west end, `slope` along per unit across, `run` the
- * line's length to the crossing, and `pace` its length per unit across, signed
- * as it goes east or south.
+ * line's length to the crossing, and `secant` its length per unit across,
+ * signed as it goes east or south.
  */
-export type Crossing = {
-  along: number;
-  slope: number;
-  run: number;
-  pace: number;
-};
+export type Crossing = WithAlong &
+  Sloped & {
+    run: number;
+    secant: number;
+  };
 
 /**
  * How a line of sight fares at the doorway of `door`, held open: `through` it
@@ -28,9 +29,9 @@ export type Crossing = {
  */
 export function passage(
   door: Ajar,
-  { along, slope, run, pace }: Crossing,
+  { along, slope, run, secant }: Crossing,
 ): 'through' | 'short' | 'past' {
-  const ahead = (across: number) => run + across * pace > 0;
+  const ahead = (across: number) => run + across * secant > 0;
   const { from, to } = DOORWAY_CLEAR;
   for (const across of [-DOORWAY_DEEP, 0, DOORWAY_DEEP]) {
     const at = along + slope * across;
@@ -45,7 +46,7 @@ export function passage(
     const share = (along - hinge) / towards;
     const across = share * edgeAcross;
     if (share >= 0 && share <= 1 && ahead(across)) {
-      return across * pace > 0 ? 'past' : 'short';
+      return across * secant > 0 ? 'past' : 'short';
     }
   }
   return 'through';

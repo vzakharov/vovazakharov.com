@@ -1,13 +1,15 @@
 import type { PointerEvent } from 'react';
 
-import { panned, type Size, type View, zoomed } from '../model/view';
+import type { Sized } from '@/kernel/shared/typings';
+
+import type { ClientPoint, Point } from '@/scene/shared/lib/plane';
+
+import { type MapView, panned, zoomed } from '../model/view';
 
 /** How much one pixel of wheel travel zooms by, as a power of e. */
 const WHEEL_ZOOM = 0.0015;
 /** The same for a trackpad's pinch, which Chrome sends as a Ctrl wheel of a few pixels a step. */
 const PINCH_ZOOM = 0.01;
-
-type Point = { x: number; y: number };
 
 const middleOf = (a: Point, b: Point): Point => ({
   x: (a.x + b.x) / 2,
@@ -16,10 +18,11 @@ const middleOf = (a: Point, b: Point): Point => ({
 
 const apart = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
 
-type OnScreen = { clientX: number; clientY: number };
-
 /** `event`'s point in the box of `element`. */
-const pointIn = (element: Element, { clientX, clientY }: OnScreen): Point => {
+const pointIn = (
+  element: Element,
+  { clientX, clientY }: ClientPoint,
+): Point => {
   const box = element.getBoundingClientRect();
   return { x: clientX - box.left, y: clientY - box.top };
 };
@@ -28,7 +31,7 @@ const pointIn = (element: Element, { clientX, clientY }: OnScreen): Point => {
  * Safari's pinch, which no DOM typing knows: its scale since it began and
  * where it is, null for an event carrying neither.
  */
-function pinchOf(event: Event): (OnScreen & { scale: number }) | null {
+function pinchOf(event: Event): (ClientPoint & { scale: number }) | null {
   if (!('scale' in event && 'clientX' in event && 'clientY' in event))
     return null;
   const { scale, clientX, clientY } = event;
@@ -48,9 +51,9 @@ function pinchOf(event: Event): (OnScreen & { scale: number }) | null {
  * passive and so cannot keep a pinch from zooming the page instead.
  */
 export function gestures(
-  view: () => View | null,
-  move: (next: View) => void,
-  size: () => Size,
+  view: () => MapView | null,
+  move: (next: MapView) => void,
+  size: () => Sized,
 ) {
   const down = new Map<number, Point>();
   const at = (event: PointerEvent): Point =>
@@ -58,7 +61,7 @@ export function gestures(
   const lifted = (event: PointerEvent): void => {
     down.delete(event.pointerId);
   };
-  const zoomAt = (element: HTMLElement, by: number, where: OnScreen) => {
+  const zoomAt = (element: HTMLElement, by: number, where: ClientPoint) => {
     const shown = view();
     if (shown === null) return;
     const { x, y } = pointIn(element, where);

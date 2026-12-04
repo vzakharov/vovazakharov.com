@@ -1,3 +1,5 @@
+import type { Sized } from '@/kernel/shared/typings';
+
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import {
   type DoorWall,
@@ -6,7 +8,7 @@ import {
   shutOf,
 } from '@/cube/entities/world';
 
-import { isShown, type Size, squareOf, type View } from '../model/view';
+import { isShown, type MapView, squareOf } from '../model/view';
 import { floorPlan } from './floor-plan';
 import type { Known } from './store';
 
@@ -87,8 +89,8 @@ function side(
  */
 export function paint(
   context: CanvasRenderingContext2D,
-  size: Size,
-  view: View,
+  size: Sized,
+  view: MapView,
   n: number,
   known: Known,
   me: Pose | null,
@@ -127,8 +129,8 @@ export function paint(
 /** The eye: a dot where it stands and a tick the way it looks. */
 function mark(
   context: CanvasRenderingContext2D,
-  size: Size,
-  view: View,
+  size: Sized,
+  view: MapView,
   { x, y, u, v, yaw }: Pose,
   palette: Palette,
 ): void {

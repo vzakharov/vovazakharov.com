@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 import { pick } from '@/kernel/shared/lib/collections';
+import type { Sized } from '@/kernel/shared/typings';
 
 import { installConsole } from '@/cube/shared/console';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
@@ -18,7 +19,7 @@ import { isPortal, planted, type Pose } from '@/cube/entities/world';
 
 import { type Charting, sighted } from '../../sight';
 import { type Steer, type Steered, steered, STEERS } from '../model/steer';
-import { centredOn, type Size, type View } from '../model/view';
+import { centredOn, type MapView } from '../model/view';
 import classes from './atlas.module.scss';
 import { floorPlan } from './floor-plan';
 import { gestures } from './gestures';
@@ -76,13 +77,13 @@ function shownAfter(
 }
 
 /** `canvas`'s box in CSS pixels, none while it is not drawn. */
-const sizeOf = (canvas: HTMLCanvasElement | null): Size => ({
+const sizeOf = (canvas: HTMLCanvasElement | null): Sized => ({
   width: canvas?.clientWidth ?? 0,
   height: canvas?.clientHeight ?? 0,
 });
 
 /** `canvas` sized to its box at the screen's density, and its size in CSS pixels. */
-function fitted(canvas: HTMLCanvasElement): Size {
+function fitted(canvas: HTMLCanvasElement): Sized {
   const ratio = globalThis.devicePixelRatio;
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -105,7 +106,7 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
   const [{ on, whole }, act] = useReducer(shownAfter, HIDDEN);
   const [away, setAway] = useState(true);
   const [forgetful, setForgetful] = useState(false);
-  /** The view's `follows`, as state, so `centre` shows it pressed. */
+  /** The view's `followsEye`, as state, so `centre` shows it pressed. */
   const [following, setFollowing] = useState(true);
   const cornerRef = useRef<HTMLCanvasElement>(null);
   const wholeRef = useRef<HTMLCanvasElement>(null);
@@ -169,7 +170,11 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
     const store = openAtlas(planted.seed);
     const installed = installConsole(pick(store, 'export', 'import'));
     const palettes = new WeakMap<HTMLCanvasElement, Palette>();
-    const draw = (canvas: HTMLCanvasElement | null, pose: Pose, view: View) => {
+    const draw = (
+      canvas: HTMLCanvasElement | null,
+      pose: Pose,
+      view: MapView,
+    ) => {
       const context = canvas?.getContext('2d');
       if (canvas === null || context === undefined || context === null) return;
       const palette = palettes.get(canvas) ?? paletteOf(canvas);
@@ -199,7 +204,7 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
         let shown = step(steeredRef.current, null);
         for (const how of asked) shown = step(shown, how);
         steeredRef.current = shown;
-        setFollowing(shown.follows);
+        setFollowing(shown.followsEye);
         draw(wholeCanvas, pose, shown.view);
       }
       frame = requestAnimationFrame(tick);
@@ -216,7 +221,7 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
       gestures(
         () => steeredRef.current?.view ?? null,
         (next) => {
-          steeredRef.current = { view: next, follows: false };
+          steeredRef.current = { view: next, followsEye: false };
         },
         () => sizeOf(wholeRef.current),
       ),
