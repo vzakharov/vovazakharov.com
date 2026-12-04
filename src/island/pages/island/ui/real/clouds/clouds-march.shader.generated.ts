@@ -6,7 +6,7 @@ import { HASH, wgsl } from '@/gpu/shared/shader';
 import { AIR_LIGHT } from '@/nature/shared/air';
 import { CLOUD_PHASE } from '@/nature/shared/sky';
 
-import { FRAME_BLOCK, LAMPS, RAY } from '@/island/shared/frame';
+import { AIR_LIT, FRAME_BLOCK, LAMPS, RAY } from '@/island/shared/frame';
 
 import { CLOUDS_DECK } from './clouds-deck.shader.generated';
 import { CLOUDS_NUMBERS } from './clouds-numbers';
@@ -14,6 +14,13 @@ import { CLOUDS_NUMBERS } from './clouds-numbers';
 export const CLOUDS_MARCH = wgsl(
   'island/pages/island/ui/real/clouds/clouds-march',
   /* wgsl */ `
+/// What lights a cloud by night, spread through it as the sky's light is: the
+/// night sky's fill and the moon, as high as it stands over the eye.
+fn cloudNight() -> vec3f {
+  let moon = max(dot(frame.moon.xyz, frame.zenith.xyz), 0.0);
+  return nightSkylight() + frame.moonLamp.rgb * LAMP_IN_AIR * moon;
+}
+
 /// No cloud is marched farther off than this, metres: past it the air hides
 /// them.
 const DECK_REACH = 320000.0;
@@ -83,7 +90,7 @@ fn deckLight(
   shell: f32,
 ) -> vec3f {
   let sun = airSunlight(height, lift);
-  let sky = airSkylight(height, lift);
+  let sky = airSkylight(height, lift) + cloudNight();
   // Each order of scattering reaches deeper and spreads its light more evenly
   // (Wrenninge's terms for what one march cannot follow); together they
   // bring a thick cloud's crown near the white of a matte face.
@@ -208,7 +215,7 @@ fn cirrusOn(dir: vec3f, cosine: f32) -> Clouded {
   let centre = frame.zenith.xyz * (PLANET_RADIUS + h) + about;
   let lift = dot(normalize(centre), air.sun);
   let sun = airSunlight(CIRRUS_HEIGHT, lift);
-  let sky = airSkylight(CIRRUS_HEIGHT, lift);
+  let sky = airSkylight(CIRRUS_HEIGHT, lift) + cloudNight();
   let phase = 0.6 * henyeyCloud(dot(dir, air.sun), 0.75) + 0.4;
   let reach = airReach(dir, t);
   let light = thin * (sun * phase / (4.0 * PI) * 1.6 + sky / PI * 0.5);
@@ -255,6 +262,7 @@ fn cloudsMarchFragment(@builtin(position) at: vec4f) -> CloudTexel {
 }
 `,
   HASH,
+  AIR_LIT,
   FRAME_BLOCK,
   LAMPS,
   RAY,

@@ -13,13 +13,15 @@ import { LENS } from './lens.shader.generated';
 export type FrameLens = CanDispose & {
   /**
    * Draws the single-sampled scene behind `scene`, `size` across, onto
-   * `screen`.
+   * `screen`, exposed for an eye under `day` of daylight, 1 by day and 0 by
+   * night.
    */
   readonly show: (
     encoder: GPUCommandEncoder,
     scene: GPUTextureView,
     size: Sized,
     screen: GPUTextureView,
+    day: number,
   ) => void;
 };
 
@@ -47,6 +49,11 @@ export function frameLens(
     magFilter: 'linear',
     minFilter: 'linear',
   });
+  const daylight = device.createBuffer({
+    label: 'lens day',
+    size: 16,
+    usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+  });
   /** The group over the views last shown, remade when either is. */
   let bound: {
     scene: GPUTextureView;
@@ -54,7 +61,8 @@ export function frameLens(
     group: GPUBindGroup;
   } | null = null;
   return {
-    show: (encoder, scene, { width, height }, screen) => {
+    show: (encoder, scene, { width, height }, screen, day) => {
+      device.queue.writeBuffer(daylight, 0, Float32Array.of(day, 0, 0, 0));
       const glow = bloom.run(encoder, scene, width, height);
       if (bound?.scene !== scene || bound.glow !== glow) {
         bound = {
@@ -67,6 +75,7 @@ export function frameLens(
               { binding: 0, resource: scene },
               { binding: 1, resource: glow },
               { binding: 2, resource: bilinear },
+              { binding: 3, resource: { buffer: daylight } },
             ],
           }),
         };
@@ -76,6 +85,7 @@ export function frameLens(
     dispose: () => {
       bound = null;
       bloom.dispose();
+      daylight.destroy();
     },
   };
 }

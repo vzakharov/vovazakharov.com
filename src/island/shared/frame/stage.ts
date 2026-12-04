@@ -240,6 +240,7 @@ export async function startStage(
         targetsFor(canvas.width, canvas.height).views.resolved,
         canvas,
         context.getCurrentTexture().createView(),
+        view.day,
       );
       device.queue.submit([encoder.finish()]);
       return counts;

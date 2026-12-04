@@ -5,10 +5,16 @@
 @group(0) @binding(0) var lensScene: texture_2d<f32>;
 @group(0) @binding(1) var lensGlow: texture_2d<f32>;
 @group(0) @binding(2) var lensBilinear: sampler;
+/// x: how much it is day under the eye, 1 by day, 0 by night.
+@group(0) @binding(3) var<uniform> lensDay: vec4f;
 
-/// What the scene's radiance is scaled by before the film: a white matte face
-/// square to the sun above the air prints just under white.
+/// What the scene's radiance is scaled by before the film by day: a white
+/// matte face square to the sun above the air prints just under white.
 const EXPOSURE = 0.3;
+/// How many times that the eye takes in by night, adapted to the dark, so the
+/// moon and the night sky's fill print dim, cool and readable rather than
+/// down in the film's toe.
+const NIGHT_GAIN = 6.0;
 
 /// The share of the bloom's spread the lens lets in.
 const GLOW = 0.03;
@@ -24,7 +30,8 @@ fn lensFragment(@builtin(position) at: vec4f) -> @location(0) vec4f {
   let scene = textureLoad(lensScene, vec2i(at.xy), 0).rgb;
   let uv = at.xy / vec2f(textureDimensions(lensScene));
   let glow = textureSampleLevel(lensGlow, lensBilinear, uv, 0.0).rgb;
-  let light = max(scene + glow * GLOW, vec3f(0.0)) * EXPOSURE;
+  let exposure = EXPOSURE * pow(NIGHT_GAIN, 1.0 - lensDay.x);
+  let light = max(scene + glow * GLOW, vec3f(0.0)) * exposure;
   let printed = clamp(lensFilm(light), vec3f(0.0), vec3f(1.0));
   return vec4f(pow(printed, vec3f(1.0 / 2.2)), 1.0);
 }
