@@ -1,15 +1,39 @@
 {
   "total": {
-    "inputTokens": 14,
-    "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 52786,
-    "cacheReadTokens": 737022,
-    "outputTokens": 2964,
-    "thinkingTokens": 517,
-    "responses": 7,
-    "costUsd": 0.6290284
+    "inputTokens": 73,
+    "cacheWrite5mTokens": 156744,
+    "cacheWrite1hTokens": 112593,
+    "cacheReadTokens": 4719141,
+    "outputTokens": 25700,
+    "thinkingTokens": 10102,
+    "responses": 36,
+    "costUsd": 3.1425842000000004
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-04T09:51:04.173Z",
+    "subjectLine": "feat: the whole map drops Fit, and / toggles following the player",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "removing a view mode and turning centre into a toggle touches the steer model, its tests and the key/button wiring of a live map"
+      },
+      {
+        "hours": 0.25,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "what centre-off means for a map that was following, and whether a drag still ends it"
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "checking the toggle and key on preview while walking"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "end_turn",
     "endedOn": null,
@@ -30,50 +54,52 @@
   "branch": "claude/cube-map-310ftn",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/from-branch claude/cube-map-310ftn",
-  "prs": [],
+  "prs": [
+    297
+  ],
   "url": "https://claude.ai/code/session_01MZoAK9zbwXdz6pBxymPyAK",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T09:49:27.163Z",
-  "lastResponseAt": "2026-12-04T09:50:10.385Z",
+  "lastResponseAt": "2026-12-04T09:55:23.151Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 14,
+    "inputTokens": 47,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 52786,
-    "cacheReadTokens": 737022,
-    "outputTokens": 2964,
-    "thinkingTokens": 517,
-    "responses": 7,
-    "costUsd": 0.6290284
+    "cacheWrite1hTokens": 112593,
+    "cacheReadTokens": 3066740,
+    "outputTokens": 14336,
+    "thinkingTokens": 2162,
+    "responses": 22,
+    "costUsd": 1.8010000000000004
   },
   "subagents": {
-    "inputTokens": 0,
-    "cacheWrite5mTokens": 0,
+    "inputTokens": 26,
+    "cacheWrite5mTokens": 156744,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 0,
-    "outputTokens": 0,
-    "thinkingTokens": 0,
-    "responses": 0,
-    "costUsd": 0.0
+    "cacheReadTokens": 1652401,
+    "outputTokens": 11364,
+    "thinkingTokens": 7940,
+    "responses": 14,
+    "costUsd": 1.3415842
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 14,
-      "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 52786,
-      "cacheReadTokens": 737022,
-      "outputTokens": 2964,
-      "thinkingTokens": 517,
-      "responses": 7,
-      "costUsd": 0.6290284
+      "inputTokens": 73,
+      "cacheWrite5mTokens": 156744,
+      "cacheWrite1hTokens": 112593,
+      "cacheReadTokens": 4719141,
+      "outputTokens": 25700,
+      "thinkingTokens": 10102,
+      "responses": 36,
+      "costUsd": 3.1425842000000004
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 20,
+    "chat": 59,
     "review": 0,
     "threads": 0
   },
@@ -81,9 +107,9 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 592,
-    ".json": 46,
-    ".ts": 1407,
-    ".scss": 135,
+    ".json": 45,
+    ".ts": 1342,
+    ".scss": 141,
     ".tsx": 288
   }
 }
