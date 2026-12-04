@@ -79,6 +79,7 @@ const placeOf = ({ x, y }: Cell): string => `${String(x)}/${String(y)}`;
 const sideOf = ({ isEast }: DoorWall): 'east' | 'south' =>
   isEast ? 'east' : 'south';
 const wallKey = (wall: DoorWall): string => `${placeOf(wall)}/${sideOf(wall)}`;
+const isPortalRow = (what: Row['what']): boolean => what.endsWith('-portal');
 
 /** Floor `n`'s rooms, walls and portals among `rows`, whatever their world. */
 function foundOf(n: number, rows: readonly Row[]): Found {
@@ -93,7 +94,7 @@ function foundOf(n: number, rows: readonly Row[]): Found {
       continue;
     }
     const wall = { ...room, isEast: what.startsWith('east') };
-    (what.endsWith('portal') ? portals : walls).push(wall);
+    (isPortalRow(what) ? portals : walls).push(wall);
   }
   return { rooms, walls, portals };
 }
@@ -236,7 +237,7 @@ export function openAtlas(world: string): Atlas {
       return {
         rooms: count((what) => what === 'room'),
         walls: count((what) => what === 'east' || what === 'south'),
-        portals: count((what) => what.endsWith('portal')),
+        portals: count(isPortalRow),
       };
     },
   };
