@@ -17,6 +17,7 @@ import { storedSwitch } from '@/cube/shared/lib/stored-switch';
 import { isPortal, planted, type Pose } from '@/cube/entities/world';
 
 import { type Charting, sighted } from '../../sight';
+import { type Steer, type Steered, steered, STEERS } from '../model/steer';
 import { centredOn, type Size, type View } from '../model/view';
 import classes from './atlas.module.scss';
 import { floorPlan } from './floor-plan';
@@ -34,6 +35,14 @@ const SHOWING = storedSwitch('cube.map', { on: 'on', off: 'off' });
 const CORNER_SIDE = 18;
 const WHOLE_SIDE = 28;
 
+/** The whole floor's controls' keys, by physical position, and what each types. */
+const STEER_KEYS: Record<Steer, { code: string; key: string }> = {
+  out: { code: 'Comma', key: ',' },
+  in: { code: 'Period', key: '.' },
+  fit: { code: 'Slash', key: '/' },
+  centre: { code: 'KeyC', key: 'C' },
+};
+
 export type AtlasCopy = {
   /** The corner map's name, which a press opens the whole floor from. */
   corner: string;
@@ -43,6 +52,8 @@ export type AtlasCopy = {
   forgetful: string;
   /** The touch screen's button that switches between the corner and the whole floor. */
   toggle: string;
+  /** The whole floor's controls. */
+  steer: Record<Steer, string>;
 };
 
 type AtlasProps = Charting & {
@@ -65,6 +76,12 @@ function shownAfter(
   if (press === 'switch') return { on, whole: !whole };
   return { on, whole: press === 'open' };
 }
+
+/** `canvas`'s box in CSS pixels, none while it is not drawn. */
+const sizeOf = (canvas: HTMLCanvasElement | null): Size => ({
+  width: canvas?.clientWidth ?? 0,
+  height: canvas?.clientHeight ?? 0,
+});
 
 /** `canvas` sized to its box at the screen's density, and its size in CSS pixels. */
 function fitted(canvas: HTMLCanvasElement): Size {
@@ -93,9 +110,9 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
   const cornerRef = useRef<HTMLCanvasElement>(null);
   const wholeRef = useRef<HTMLCanvasElement>(null);
   /** The whole floor's view, null while it is shut. */
-  const viewRef = useRef<View | null>(null);
-  /** Whether the whole floor keeps the eye in its middle: until a gesture moves it. */
-  const followRef = useRef(true);
+  const steeredRef = useRef<Steered | null>(null);
+  /** What the whole floor's controls asked since the last frame, in order. */
+  const steerRef = useRef<Steer[]>([]);
 
   const switched = useCallback(() => {
     act('switch');
@@ -104,6 +121,21 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
     act('close');
   }, []);
   useKeyPress(SWITCH, switched);
+  const steers = useMemo((): Record<Steer, () => void> => {
+    const to = (how: Steer) => () => {
+      steerRef.current.push(how);
+    };
+    return {
+      out: to('out'),
+      in: to('in'),
+      fit: to('fit'),
+      centre: to('centre'),
+    };
+  }, []);
+  useKeyPress(STEER_KEYS.out.code, steers.out);
+  useKeyPress(STEER_KEYS.in.code, steers.in);
+  useKeyPress(STEER_KEYS.fit.code, steers.fit);
+  useKeyPress(STEER_KEYS.centre.code, steers.centre);
 
   useEffect(() => {
     // The console is the one thing that turns the map on or off, and the
@@ -132,8 +164,7 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
   // Each opening of the whole floor starts at the eye.
   useEffect(() => {
     if (whole) return;
-    viewRef.current = null;
-    followRef.current = true;
+    steeredRef.current = null;
   }, [whole]);
 
   useEffect(() => {
@@ -158,14 +189,20 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
         store.remember(pose.n, sighted(floorPlan, pose, now, opened));
         if (opened !== null && isPortal(opened)) store.discover(opened);
         draw(cornerRef.current, pose, centredOn(pose, pose, CORNER_SIDE));
-        const wholeCanvas = wholeRef.current;
-        if (wholeCanvas !== null) {
-          const side = viewRef.current?.side ?? WHOLE_SIDE;
-          if (followRef.current || viewRef.current === null) {
-            viewRef.current = centredOn(pose, pose, side);
-          }
-          draw(wholeCanvas, pose, viewRef.current);
-        }
+      }
+      // A press with no whole floor open to take it is dropped.
+      const asked = steerRef.current.splice(0);
+      const wholeCanvas = wholeRef.current;
+      if (now !== null && wholeCanvas !== null) {
+        const { pose } = now;
+        const size = sizeOf(wholeCanvas);
+        const { rooms } = store.floor(pose.n);
+        const step = (was: Steered | null, how: Steer | null) =>
+          steered(was, how, pose, rooms.values(), size, WHOLE_SIDE);
+        let shown = step(steeredRef.current, null);
+        for (const how of asked) shown = step(shown, how);
+        steeredRef.current = shown;
+        draw(wholeCanvas, pose, shown.view);
       }
       frame = requestAnimationFrame(tick);
     };
@@ -179,15 +216,11 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
   const handlers = useMemo(
     () =>
       gestures(
-        () => viewRef.current,
+        () => steeredRef.current?.view ?? null,
         (next) => {
-          viewRef.current = next;
-          followRef.current = false;
+          steeredRef.current = { view: next, follows: false };
         },
-        () => ({
-          width: wholeRef.current?.clientWidth ?? 0,
-          height: wholeRef.current?.clientHeight ?? 0,
-        }),
+        () => sizeOf(wholeRef.current),
       ),
     [],
   );
@@ -225,6 +258,19 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
           <button type="button" className={classes['close']} onClick={close}>
             {copy.close}
           </button>
+          <div className={classes['steers']}>
+            {STEERS.map((how) => (
+              <button
+                key={how}
+                type="button"
+                className={classes['steer']}
+                title={`${copy.steer[how]} (${STEER_KEYS[how].key})`}
+                onClick={steers[how]}
+              >
+                {copy.steer[how]}
+              </button>
+            ))}
+          </div>
           {forgetful && <p className={classes['note']}>{copy.forgetful}</p>}
         </dialog>
       )}

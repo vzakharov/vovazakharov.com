@@ -48,7 +48,13 @@
     "whole": "Every room seen on this floor",
     "close": "Close",
     "forgetful": "This browser keeps no map: it lasts until the page closes.",
-    "toggle": "Map"
+    "toggle": "Map",
+    "steer": {
+      "out": "Zoom out",
+      "in": "Zoom in",
+      "fit": "Fit",
+      "centre": "Centre"
+    }
   },
   "controls": {
     "walk": "Drag here to walk, further to run",

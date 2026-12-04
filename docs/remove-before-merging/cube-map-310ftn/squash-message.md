@@ -13,7 +13,8 @@ can tell them, so a portal is a door until opened, then blue, and a
 hole is never drawn. M
 switches between a corner map and the whole floor, which pans and zooms,
 opens centred on the player and follows them until moved, and leaves
-the walk free under it.
+the walk free under it; its buttons, or , . / C, zoom, fit every room
+seen, and centre on the player to follow again.
 
 Seen rooms and walls are kept per browser in IndexedDB under the planted
 world's seed. `cube.export()` packs them into one line, which

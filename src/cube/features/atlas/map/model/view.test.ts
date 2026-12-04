@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
   centredOn,
+  framing,
   isShown,
   panned,
   ROOM_PIXELS,
@@ -72,5 +73,31 @@ describe('a map view', () => {
     close(v ?? Number.NaN, before[1] ?? Number.NaN);
     assert.equal(zoomed(view, 100, SIZE, 0, 0).side, ROOM_PIXELS.most);
     assert.equal(zoomed(view, 0.01, SIZE, 0, 0).side, ROOM_PIXELS.least);
+  });
+});
+
+describe('a framed floor', () => {
+  const deep = 1n << 64n;
+
+  it('shows every room, centred, the tighter axis filling the canvas', () => {
+    const rooms = [
+      { x: deep, y: deep },
+      { x: deep + 3n, y: deep + 1n },
+      { x: deep + 1n, y: deep - 1n },
+    ];
+    const framed = framing(rooms, SIZE);
+    assert.ok(framed !== null);
+    // 4 rooms across, 3 down: the height binds, at 100 / 3 less the margin.
+    close(framed.side, (100 / 3) * 0.9);
+    const west = squareOf(framed, SIZE, { x: deep, y: deep - 1n });
+    const east = squareOf(framed, SIZE, { x: deep + 3n, y: deep + 1n });
+    close(west.left + east.left + framed.side, SIZE.width);
+    close(west.top + east.top + framed.side, SIZE.height);
+    for (const room of rooms)
+      assert.ok(isShown(squareOf(framed, SIZE, room), SIZE));
+  });
+
+  it('frames nothing where nothing is seen', () => {
+    assert.equal(framing([], SIZE), null);
   });
 });
