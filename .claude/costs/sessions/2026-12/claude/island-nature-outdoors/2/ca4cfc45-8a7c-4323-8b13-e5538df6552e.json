@@ -10,20 +10,14 @@
     "costUsd": 11.7109144
   },
   "estimate": {
-    "at": "2026-12-02T22:57:33.008Z",
-    "subjectLine": "refactor: move the sand and the water's look down into nature",
+    "at": "2026-12-04T05:31:07.596Z",
+    "subjectLine": "docs: revive summary for the outdoors move",
     "parts": [
       {
-        "hours": 9.0,
-        "grade": "senior",
-        "role": "graphics-programmer",
-        "comment": "sand and water shaders re-homed behind ground and shore slots, each step shot against the reference, plus the report on planet assumptions"
-      },
-      {
-        "hours": 1.0,
-        "grade": "senior",
-        "role": "architect",
-        "comment": "the remaining slot signatures shaped for a planet renderer as second consumer"
+        "hours": 0.25,
+        "grade": "middle",
+        "role": "editor",
+        "comment": "a handover summary of a stopped session is a short condensing job with no design in it"
       }
     ],
     "comment": null
