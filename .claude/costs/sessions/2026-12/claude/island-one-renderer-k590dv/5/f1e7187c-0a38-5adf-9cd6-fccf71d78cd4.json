@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 33,
+    "inputTokens": 44,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 85937,
-    "cacheReadTokens": 2078836,
-    "outputTokens": 10740,
-    "thinkingTokens": 4495,
-    "responses": 16,
-    "costUsd": 1.3181952
+    "cacheWrite1hTokens": 100989,
+    "cacheReadTokens": 3010645,
+    "outputTokens": 16514,
+    "thinkingTokens": 7526,
+    "responses": 22,
+    "costUsd": 1.7404969999999997
   },
   "estimate": {
     "at": "2026-12-04T05:05:44.770Z",
@@ -42,22 +42,24 @@
   "branch": "claude/island-one-renderer-k590dv",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/from-branch claude/island-one-renderer-k590dv",
-  "prs": [],
+  "prs": [
+    299
+  ],
   "url": "https://claude.ai/code/session_01WLCYzwpeZQF4gEqGF2rcAK",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T05:03:32.507Z",
-  "lastResponseAt": "2026-12-04T05:05:46.885Z",
+  "lastResponseAt": "2026-12-04T05:08:15.762Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 33,
+    "inputTokens": 44,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 85937,
-    "cacheReadTokens": 2078836,
-    "outputTokens": 10740,
-    "thinkingTokens": 4495,
-    "responses": 16,
-    "costUsd": 1.3181952
+    "cacheWrite1hTokens": 100989,
+    "cacheReadTokens": 3010645,
+    "outputTokens": 16514,
+    "thinkingTokens": 7526,
+    "responses": 22,
+    "costUsd": 1.7404969999999997
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,21 +73,21 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 33,
+      "inputTokens": 44,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 85937,
-      "cacheReadTokens": 2078836,
-      "outputTokens": 10740,
-      "thinkingTokens": 4495,
-      "responses": 16,
-      "costUsd": 1.3181952
+      "cacheWrite1hTokens": 100989,
+      "cacheReadTokens": 3010645,
+      "outputTokens": 16514,
+      "thinkingTokens": 7526,
+      "responses": 22,
+      "costUsd": 1.7404969999999997
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 42,
+    "chat": 81,
     "review": 0,
     "threads": 0
   },

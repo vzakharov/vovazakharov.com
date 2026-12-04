@@ -131,6 +131,24 @@ branch and `outcome_branch` its own, and its brief ends by naming how it
 reports: one `send_message` to the lead's session with its branch, head, what is
 built, what is left, and what it needs changed outside its files.
 
+## Resuming a paused run
+
+A run the operator pauses so the branch can merge keeps what restarts it in
+`docs/<topic>/`, which `/finalize` does not sweep: `plan.md`, `verdict.md`
+(their last word on the run, with its frames), `revive.md` and `reports/`.
+`/carte-blanche resume <topic>` restarts the run from that alone:
+
+- **While the paused run's PR is still open, the lead attaches to its branch
+  first** (`@.claude/skills/from-branch/SKILL.md`); once it merged, the run goes
+  on from `main`.
+- **The plan's § "Built, in flight, left" is the reading order**, and the
+  verdict comes before every list in it.
+- **The plan stays at `docs/<topic>/plan.md` for the whole resumed run**, as the
+  lead's memory in place of `docs/plans/<slug>.in-progress.md`, so a merge
+  mid-run loses none of it.
+- **The one batch of questions is asked again**, only about what the verdict
+  leaves open.
+
 ## The context budget
 
 The session compacts on its own near 370k, so the relay notices are read as two
