@@ -39,8 +39,7 @@ const WHOLE_SIDE = 28;
 const STEER_KEYS: Record<Steer, { code: string; key: string }> = {
   out: { code: 'Comma', key: ',' },
   in: { code: 'Period', key: '.' },
-  fit: { code: 'Slash', key: '/' },
-  centre: { code: 'KeyC', key: 'C' },
+  centre: { code: 'Slash', key: '/' },
 };
 
 export type AtlasCopy = {
@@ -107,6 +106,8 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
   const [{ on, whole }, act] = useReducer(shownAfter, HIDDEN);
   const [away, setAway] = useState(true);
   const [forgetful, setForgetful] = useState(false);
+  /** Whether the whole floor keeps the eye in its middle, which `centre` shows as pressed. */
+  const [following, setFollowing] = useState(true);
   const cornerRef = useRef<HTMLCanvasElement>(null);
   const wholeRef = useRef<HTMLCanvasElement>(null);
   /** The whole floor's view, null while it is shut. */
@@ -128,13 +129,11 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
     return {
       out: to('out'),
       in: to('in'),
-      fit: to('fit'),
       centre: to('centre'),
     };
   }, []);
   useKeyPress(STEER_KEYS.out.code, steers.out);
   useKeyPress(STEER_KEYS.in.code, steers.in);
-  useKeyPress(STEER_KEYS.fit.code, steers.fit);
   useKeyPress(STEER_KEYS.centre.code, steers.centre);
 
   useEffect(() => {
@@ -196,12 +195,12 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
       if (now !== null && wholeCanvas !== null) {
         const { pose } = now;
         const size = sizeOf(wholeCanvas);
-        const { rooms } = store.floor(pose.n);
         const step = (was: Steered | null, how: Steer | null) =>
-          steered(was, how, pose, rooms.values(), size, WHOLE_SIDE);
+          steered(was, how, pose, size, WHOLE_SIDE);
         let shown = step(steeredRef.current, null);
         for (const how of asked) shown = step(shown, how);
         steeredRef.current = shown;
+        setFollowing(shown.follows);
         draw(wholeCanvas, pose, shown.view);
       }
       frame = requestAnimationFrame(tick);
@@ -265,6 +264,7 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
                 type="button"
                 className={classes['steer']}
                 title={`${copy.steer[how]} (${STEER_KEYS[how].key})`}
+                aria-pressed={how === 'centre' ? following : undefined}
                 onClick={steers[how]}
               >
                 {copy.steer[how]}

@@ -73,41 +73,6 @@ export function panned(view: View, dx: number, dy: number): View {
   };
 }
 
-/** The share of the canvas a framed floor fills, the rest left as a margin. */
-const FRAMED = 0.9;
-
-const least = (a: bigint, b: bigint): bigint => (a < b ? a : b);
-const most = (a: bigint, b: bigint): bigint => (a > b ? a : b);
-
-/**
- * The view fitting every room of `rooms` on a canvas of `size`, centred on
- * their bounds, or null for none; past the smallest room the bounds may
- * overflow it.
- */
-export function framing(rooms: Iterable<Cell>, size: Size): View | null {
-  const [first, ...rest] = rooms;
-  if (first === undefined) return null;
-  let west = first.x;
-  let east = first.x;
-  let north = first.y;
-  let south = first.y;
-  for (const { x, y } of rest) {
-    west = least(west, x);
-    east = most(east, x);
-    north = least(north, y);
-    south = most(south, y);
-  }
-  const across = Number(east - west) + 1;
-  const down = Number(south - north) + 1;
-  const [eastward, u] = split(across / 2);
-  const [southward, v] = split(down / 2);
-  return centredOn(
-    { x: west + eastward, y: north + southward },
-    { u, v },
-    Math.min(size.width / across, size.height / down) * FRAMED,
-  );
-}
-
 /**
  * `view` with its rooms `by` times as wide, the point under pixel
  * `(px, py)` of a canvas of `size` staying where it is.

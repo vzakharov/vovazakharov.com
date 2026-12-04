@@ -5,10 +5,10 @@ from what the eye has actually had in sight. Off until `cube.map()` in the
 browser's console turns it on (a second call turns it off, and the browser keeps
 which it was across visits); then `M`, or a click or tap on it, opens the whole
 floor over the walk, centred on the player and following them until panned, and
-`M` returns it to the corner. The whole floor's buttons, and `,` `.` `/` `C`,
-zoom out, zoom in, fit every room seen and centre on the player, following
-again. Remembered per browser in IndexedDB; `cube.export()` and
-`cube.import(line)` carry it to another browser, merging.
+`M` returns it to the corner. The whole floor's buttons, and `,` `.` `/`, zoom
+out, zoom in and switch between following the player and staying put. Remembered
+per browser in IndexedDB; `cube.export()` and `cube.import(line)` carry it to
+another browser, merging.
 
 ## What the map shows
 

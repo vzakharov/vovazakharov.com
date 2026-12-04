@@ -86,7 +86,7 @@
   @extend %button;
 }
 
-// The whole floor's zoom, fit and centre, bottom right.
+// The whole floor's zoom and centre, bottom right.
 .steers {
   position: fixed;
   right: 12px;
@@ -100,6 +100,12 @@
 
   position: static;
   min-width: 36px;
+
+  // A switch that is on: centre while the view follows the player.
+  &[aria-pressed='true'] {
+    background: rgb(255 255 255 / 85%);
+    color: rgb(0 0 0 / 85%);
+  }
 }
 
 // On a touch screen, which has no `M`, the map's own switch.
