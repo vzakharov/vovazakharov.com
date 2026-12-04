@@ -25,12 +25,12 @@ const MANY_STEPS = 20;
 fn bakeMany(@builtin(global_invocation_id) id: vec3u) {
   let size = textureDimensions(manyOut);
   let place = bySunPlace(vec2f(id.xy) / vec2f(size - 1u));
-  let sunLevel = sqrt(1.0 - place.y * place.y);
+  let sunLevel = sqrt(max(1.0 - place.y * place.y, 0.0));
   var second = vec3f(0.0);
   var share = vec3f(0.0);
   for (var i = 0; i < MANY_SPOKES; i++) {
     let cosine = 1.0 - 2.0 * (f32(i) + 0.5) / f32(MANY_SPOKES);
-    let level = sqrt(1.0 - cosine * cosine);
+    let level = sqrt(max(1.0 - cosine * cosine, 0.0));
     for (var j = 0; j < MANY_SPOKES; j++) {
       let turn = 2.0 * AIR_PI * (f32(j) + 0.5) / f32(MANY_SPOKES);
       let between = cosine * place.y + level * sunLevel * cos(turn);

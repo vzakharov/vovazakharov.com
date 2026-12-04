@@ -9,9 +9,11 @@ import { AIR_SHELL } from './air-shell.shader.generated';
 export const AIR_BY_SUN = wgsl(
   'nature/shared/air/air-by-sun',
   /* wgsl */ `
-/// The height and the sun's cosine to up a unit place in such a table stands for.
+/// The height and the sun's cosine to up a unit place in such a table stands
+/// for. The cosine is clamped because a driver free to fuse \`2x - 1\` lands
+/// the last column a hair past 1, and the bakes take its sine.
 fn bySunPlace(unit: vec2f) -> vec2f {
-  let turned = 2.0 * unit.x - 1.0;
+  let turned = clamp(2.0 * unit.x - 1.0, -1.0, 1.0);
   return vec2f(AIR_TOP * unit.y * unit.y, turned * abs(turned));
 }
 

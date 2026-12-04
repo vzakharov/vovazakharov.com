@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 430,
+    "inputTokens": 462,
     "cacheWrite5mTokens": 112129,
-    "cacheWrite1hTokens": 611803,
-    "cacheReadTokens": 42002617,
-    "outputTokens": 154542,
-    "thinkingTokens": 69167,
-    "responses": 208,
-    "costUsd": 17.696257399999997
+    "cacheWrite1hTokens": 632856,
+    "cacheReadTokens": 44642855,
+    "outputTokens": 160426,
+    "thinkingTokens": 71330,
+    "responses": 221,
+    "costUsd": 18.510536999999992
   },
   "estimate": {
     "at": "2026-12-04T20:42:26.675Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_016Z4TKoDBfec1KkPu7fn97p",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T20:37:36.939Z",
-  "lastResponseAt": "2026-12-04T21:31:21.814Z",
+  "lastResponseAt": "2026-12-04T21:37:35.813Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 410,
+    "inputTokens": 442,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 611803,
-    "cacheReadTokens": 41459812,
-    "outputTokens": 145173,
-    "thinkingTokens": 65649,
-    "responses": 201,
-    "costUsd": 16.091486399999994
+    "cacheWrite1hTokens": 632856,
+    "cacheReadTokens": 44100050,
+    "outputTokens": 151057,
+    "thinkingTokens": 67812,
+    "responses": 214,
+    "costUsd": 16.90576599999999
   },
   "subagents": {
     "inputTokens": 20,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 410,
+      "inputTokens": 442,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 611803,
-      "cacheReadTokens": 41459812,
-      "outputTokens": 145173,
-      "thinkingTokens": 65649,
-      "responses": 201,
-      "costUsd": 16.091486399999994
+      "cacheWrite1hTokens": 632856,
+      "cacheReadTokens": 44100050,
+      "outputTokens": 151057,
+      "thinkingTokens": 67812,
+      "responses": 214,
+      "costUsd": 16.90576599999999
     },
     "claude-fable-5-2/standard": {
       "inputTokens": 20,
@@ -179,7 +179,7 @@
   "branchLines": {
     ".md": 1043,
     ".json": 8,
-    ".ts": 16271,
+    ".ts": 16300,
     ".wgsl": 4069,
     ".tsx": 6,
     ".yaml": 332,

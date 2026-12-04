@@ -78,7 +78,8 @@ fn airSkyFragment(@builtin(position) at: vec4f) -> @location(0) vec4f {
   let moon =
     MOON_DISC * moonlight * discAlong(way, frame.moon.xyz, SUN_RADIUS, edge);
   let night = 1.0 - frame.sun.w;
-  let stars = STAR_LIGHT * night * normalize(moonlight) * starsAlong(way, edge);
+  let tint = moonlight / max(length(moonlight), 1e-6);
+  let stars = STAR_LIGHT * night * tint * starsAlong(way, edge);
   return vec4f(airSky(way) + nightSky(way) + (sun + moon + stars) * kept, 1.0);
 }
 `,

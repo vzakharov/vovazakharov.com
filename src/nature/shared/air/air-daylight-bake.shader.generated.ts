@@ -26,11 +26,11 @@ const DAYLIGHT_STEPS = 24;
 fn bakeDaylight(@builtin(global_invocation_id) id: vec3u) {
   let size = textureDimensions(daylightOut);
   let place = bySunPlace(vec2f(id.xy) / vec2f(size - 1u));
-  let sunLevel = sqrt(1.0 - place.y * place.y);
+  let sunLevel = sqrt(max(1.0 - place.y * place.y, 0.0));
   var sum = vec3f(0.0);
   for (var i = 0; i < DAYLIGHT_RINGS; i++) {
     let cosine = sqrt((f32(i) + 0.5) / f32(DAYLIGHT_RINGS));
-    let level = sqrt(1.0 - cosine * cosine);
+    let level = sqrt(max(1.0 - cosine * cosine, 0.0));
     let span = airSpan(air.ground, place.x, cosine, false);
     for (var j = 0; j < DAYLIGHT_SPOKES; j++) {
       let turn = AIR_PI * (f32(j) + 0.5) / f32(DAYLIGHT_SPOKES);
