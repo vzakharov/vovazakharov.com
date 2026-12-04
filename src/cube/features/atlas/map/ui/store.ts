@@ -10,17 +10,25 @@ import type { Sighting } from '../../sight';
 const DATABASE = 'cube-map';
 const SEEN = 'seen';
 
-/** What a floor's map holds: the rooms crossed and the shut walls met, by key. */
+/**
+ * What a floor's map holds: the rooms crossed and the shut walls met, by key,
+ * and the keys of the walls among them found to be portals, by opening one.
+ */
 export type Known = {
   rooms: ReadonlyMap<string, Cell>;
   walls: ReadonlyMap<string, DoorWall>;
+  portals: ReadonlySet<string>;
 };
+
+/** A look at a floor, and the portals it found. */
+type Found = Sighting & { portals: readonly DoorWall[] };
 
 /**
  * What a player has seen, kept in the browser's IndexedDB: one record a room
  * or a shut wall under `[world, n, x, y, what]`, so a floor reads back as one
  * key range and a re-planted world, its seed another, starts blank. What a
- * wall is — door or wall — is the maze's to say, so it is never kept. Sights
+ * wall is — door or wall — is the maze's to say, so it is never kept; that a
+ * portal was found is the player's, so it is, as a record of its own. Sights
  * are held in memory as they arrive and written behind; a browser that keeps
  * nothing leaves the map remembering for the page's life alone, which
  * `remembers` says.
@@ -30,6 +38,8 @@ export type Atlas = {
   floor: (n: number) => Known;
   /** Takes in a look at floor `n`. */
   remember: (n: number, sighting: Sighting) => void;
+  /** Takes in a door opened and found to be a portal. */
+  discover: (portal: DoorWall) => void;
   /** False once the browser has refused to keep the map, or never could. */
   remembers: () => boolean;
   /** Everything kept, every world's, packed into one line for `import`. */
@@ -41,11 +51,11 @@ export type Atlas = {
   import: (packed: string) => Promise<Imported>;
 };
 
-/** What an import held: its rooms and shut walls, every world's. */
-type Imported = { rooms: number; walls: number };
+/** What an import held: its rooms, shut walls and portals found, every world's. */
+type Imported = { rooms: number; walls: number; portals: number };
 
-/** A room, or the east or south wall of it. */
-const WHATS = ['room', 'east', 'south'] as const;
+/** A room, the east or south wall of it, or that wall found to be a portal. */
+const WHATS = ['room', 'east', 'south', 'east-portal', 'south-portal'] as const;
 
 const recordSchema = z.object({
   world: z.string(),
@@ -59,24 +69,33 @@ const recordSchema = z.object({
 const carriedSchema = z.object({ [SEEN]: z.array(recordSchema) });
 
 type Row = z.infer<typeof recordSchema>;
-type Floor = { rooms: Map<string, Cell>; walls: Map<string, DoorWall> };
+type Floor = {
+  rooms: Map<string, Cell>;
+  walls: Map<string, DoorWall>;
+  portals: Set<string>;
+};
 
 const placeOf = ({ x, y }: Cell): string => `${String(x)}/${String(y)}`;
-const sideOf = ({ isEast }: DoorWall): Row['what'] =>
+const sideOf = ({ isEast }: DoorWall): 'east' | 'south' =>
   isEast ? 'east' : 'south';
 const wallKey = (wall: DoorWall): string => `${placeOf(wall)}/${sideOf(wall)}`;
 
-/** Floor `n`'s rooms and walls among `rows`, whatever their world. */
-function sightingOf(n: number, rows: readonly Row[]): Sighting {
+/** Floor `n`'s rooms, walls and portals among `rows`, whatever their world. */
+function foundOf(n: number, rows: readonly Row[]): Found {
   const rooms: Room[] = [];
   const walls: DoorWall[] = [];
+  const portals: DoorWall[] = [];
   for (const { n: on, x, y, what } of rows) {
     if (on !== n) continue;
     const room = { n, x: BigInt(x), y: BigInt(y) };
-    if (what === 'room') rooms.push(room);
-    else walls.push({ ...room, isEast: what === 'east' });
+    if (what === 'room') {
+      rooms.push(room);
+      continue;
+    }
+    const wall = { ...room, isEast: what.startsWith('east') };
+    (what.endsWith('portal') ? portals : walls).push(wall);
   }
-  return { rooms, walls };
+  return { rooms, walls, portals };
 }
 
 /** The map of `world`, the planted seed it was seen under. */
@@ -105,13 +124,20 @@ export function openAtlas(world: string): Atlas {
     .catch(refused);
 
   const floorOf = (n: number): Floor => {
-    const known = floors.get(n) ?? { rooms: new Map(), walls: new Map() };
+    const known = floors.get(n) ?? {
+      rooms: new Map(),
+      walls: new Map(),
+      portals: new Set(),
+    };
     floors.set(n, known);
     return known;
   };
 
-  /** Takes `rooms` and `walls` into floor `n`, yielding what it did not hold. */
-  const known = (n: number, { rooms, walls }: Sighting): Row[] => {
+  /**
+   * Takes `rooms`, `walls` and `portals` into floor `n`, yielding what it did
+   * not hold; a portal is a wall too.
+   */
+  const known = (n: number, { rooms, walls, portals }: Found): Row[] => {
     const floor = floorOf(n);
     const fresh: Row[] = [];
     const row = ({ x, y }: Cell, what: Row['what']): Row => ({
@@ -127,11 +153,17 @@ export function openAtlas(world: string): Atlas {
       floor.rooms.set(key, room);
       fresh.push(row(room, 'room'));
     }
-    for (const wall of walls) {
+    for (const wall of [...walls, ...portals]) {
       const key = wallKey(wall);
       if (floor.walls.has(key)) continue;
       floor.walls.set(key, wall);
       fresh.push(row(wall, sideOf(wall)));
+    }
+    for (const portal of portals) {
+      const key = wallKey(portal);
+      if (floor.portals.has(key)) continue;
+      floor.portals.add(key);
+      fresh.push(row(portal, `${sideOf(portal)}-portal`));
     }
     return fresh;
   };
@@ -146,7 +178,7 @@ export function openAtlas(world: string): Atlas {
 
   const read = async (n: number): Promise<void> => {
     const range = IDBKeyRange.bound([world, n], [world, n + 1], false, true);
-    known(n, sightingOf(n, await keptRows(range)));
+    known(n, foundOf(n, await keptRows(range)));
   };
 
   /** The open database, or the refusal a console call reads. */
@@ -166,6 +198,11 @@ export function openAtlas(world: string): Atlas {
     await committed(store.transaction);
   };
 
+  const take = (n: number, found: Found): void => {
+    const fresh = known(n, found);
+    if (fresh.length > 0 && remembers) write(fresh).catch(refused);
+  };
+
   return {
     floor: (n) => {
       if (!asked.has(n)) {
@@ -175,8 +212,11 @@ export function openAtlas(world: string): Atlas {
       return floorOf(n);
     },
     remember: (n, sighting) => {
-      const fresh = known(n, sighting);
-      if (fresh.length > 0 && remembers) write(fresh).catch(refused);
+      take(n, { ...sighting, portals: [] });
+    },
+    discover: ({ n, x, y, isEast }) => {
+      // The wall alone: an open door hands over its leaf too, which moves.
+      take(n, { rooms: [], walls: [], portals: [{ n, x, y, isEast }] });
     },
     remembers: () => remembers,
     export: async () => {
@@ -188,11 +228,16 @@ export function openAtlas(world: string): Atlas {
       await kept();
       const here = carried.filter((row) => row.world === world);
       for (const n of new Set(here.map((row) => row.n))) {
-        known(n, sightingOf(n, here));
+        known(n, foundOf(n, here));
       }
       await write(carried);
-      const rooms = carried.filter(({ what }) => what === 'room').length;
-      return { rooms, walls: carried.length - rooms };
+      const count = (kind: (what: Row['what']) => boolean): number =>
+        carried.filter(({ what }) => kind(what)).length;
+      return {
+        rooms: count((what) => what === 'room'),
+        walls: count((what) => what === 'east' || what === 'south'),
+        portals: count((what) => what.endsWith('portal')),
+      };
     },
   };
 }

@@ -14,7 +14,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 import { installConsole } from '@/cube/shared/lib/cube-console';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
 import { storedSwitch } from '@/cube/shared/lib/stored-switch';
-import { planted, type Pose } from '@/cube/entities/world';
+import { isPortal, planted, type Pose } from '@/cube/entities/world';
 
 import { type Charting, sighted } from '../../sight';
 import { centredOn, type Size, type View } from '../model/view';
@@ -156,6 +156,7 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
       if (now !== null) {
         const { pose, opened } = now;
         store.remember(pose.n, sighted(floorPlan, pose, now, opened));
+        if (opened !== null && isPortal(opened)) store.discover(opened);
         draw(cornerRef.current, pose, centredOn(pose, pose, CORNER_SIDE));
         const wholeCanvas = wholeRef.current;
         if (wholeCanvas !== null) {

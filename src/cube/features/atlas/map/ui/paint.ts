@@ -11,7 +11,10 @@ import { floorPlan } from './floor-plan';
 import type { Known } from './store';
 
 /** The map's colours, as the stylesheet names them. */
-export type Palette = Record<'fog' | 'floor' | 'wall' | 'door' | 'me', string>;
+export type Palette = Record<
+  'fog' | 'floor' | 'wall' | 'door' | 'portal' | 'me',
+  string
+>;
 
 /** `element`'s palette, read off its `--atlas-<name>` properties. */
 export function paletteOf(element: Element): Palette {
@@ -23,6 +26,7 @@ export function paletteOf(element: Element): Palette {
     floor: read('floor'),
     wall: read('wall'),
     door: read('door'),
+    portal: read('portal'),
     me: read('me'),
   };
 }
@@ -41,14 +45,17 @@ function shutAt(wall: DoorWall): Shut | null {
 const EAST_ENDS = [1, 0, 1, 1] as const;
 const SOUTH_ENDS = [0, 1, 1, 1] as const;
 
-/** A wall along the square at `(left, top)`, the doorway where the cube cuts it. */
+/**
+ * A wall along the square at `(left, top)`, the doorway where the cube cuts
+ * it, in the portal's colour once one is found there.
+ */
 function side(
   context: CanvasRenderingContext2D,
   left: number,
   top: number,
   size: number,
   isEast: boolean,
-  kind: Shut,
+  kind: Shut | 'portal',
   palette: Palette,
 ): void {
   const [u0, v0, u1, v1] = isEast ? EAST_ENDS : SOUTH_ENDS;
@@ -70,7 +77,7 @@ function side(
   const { from, to } = DOORWAY_CUT;
   stroke(0, from, palette.wall);
   stroke(to, 1, palette.wall);
-  stroke(from, to, palette.door);
+  stroke(from, to, kind === 'portal' ? palette.portal : palette.door);
 }
 
 /**
@@ -99,7 +106,7 @@ export function paint(
   }
   context.lineWidth = Math.max(1, view.side / 10);
   context.lineCap = 'square';
-  for (const wall of known.walls.values()) {
+  for (const [key, wall] of known.walls) {
     const square = squareOf(view, size, wall);
     const kind = shutAt(wall);
     if (kind !== null && isShown(square, size)) {
@@ -109,7 +116,7 @@ export function paint(
         square.top,
         view.side,
         wall.isEast,
-        kind,
+        known.portals.has(key) ? 'portal' : kind,
         palette,
       );
     }

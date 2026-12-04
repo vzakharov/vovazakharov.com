@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 253,
+    "inputTokens": 287,
     "cacheWrite5mTokens": 194693,
-    "cacheWrite1hTokens": 207518,
-    "cacheReadTokens": 24153730,
-    "outputTokens": 87385,
-    "thinkingTokens": 31911,
-    "responses": 129,
-    "costUsd": 9.213066999999999
+    "cacheWrite1hTokens": 321681,
+    "cacheReadTokens": 28283329,
+    "outputTokens": 101760,
+    "thinkingTokens": 35339,
+    "responses": 147,
+    "costUsd": 11.239926800000001
   },
   "estimate": {
     "at": "2026-12-04T05:34:50.702Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAwHYF9PNphmT3VTXc",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T05:26:25.345Z",
-  "lastResponseAt": "2026-12-04T05:47:57.665Z",
+  "lastResponseAt": "2026-12-04T05:54:44.228Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 168,
+    "inputTokens": 202,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 207518,
-    "cacheReadTokens": 17380204,
-    "outputTokens": 60103,
-    "thinkingTokens": 18341,
-    "responses": 85,
-    "costUsd": 6.338916799999998
+    "cacheWrite1hTokens": 321681,
+    "cacheReadTokens": 21509803,
+    "outputTokens": 74478,
+    "thinkingTokens": 21769,
+    "responses": 103,
+    "costUsd": 8.365776599999997
   },
   "subagents": {
     "inputTokens": 85,
@@ -85,21 +85,51 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 253,
+      "inputTokens": 287,
       "cacheWrite5mTokens": 194693,
-      "cacheWrite1hTokens": 207518,
-      "cacheReadTokens": 24153730,
-      "outputTokens": 87385,
-      "thinkingTokens": 31911,
-      "responses": 129,
-      "costUsd": 9.213066999999999
+      "cacheWrite1hTokens": 321681,
+      "cacheReadTokens": 28283329,
+      "outputTokens": 101760,
+      "thinkingTokens": 35339,
+      "responses": 147,
+      "costUsd": 11.239926800000001
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-04T05:53:45.736Z",
+      "trigger": "auto",
+      "compactedFrom": 304880,
+      "summaryChars": 16561,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube/features/atlas/map/ui/atlas.tsx",
+        "endedAt": "2026-12-04T05:53:49.485Z",
+        "contextTokens": 153532,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 69293,
+          "cacheReadTokens": 71354,
+          "outputTokens": 163,
+          "thinkingTokens": 34,
+          "responses": 1,
+          "costUsd": 0.5718828
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 152,
+    "chat": 209,
     "review": 0,
     "threads": 0
   },
@@ -107,9 +137,9 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 403,
+    ".json": 40,
     ".ts": 1197,
     ".scss": 118,
-    ".tsx": 241,
-    ".json": 10
+    ".tsx": 241
   }
 }
