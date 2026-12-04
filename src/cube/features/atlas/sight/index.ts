@@ -1,2 +1,2 @@
-export type { Charting, Here } from './model/here';
-export { type Reach, sighted, type Sighting } from './model/sighting';
+export type { Charting } from './model/here';
+export { sighted, type Sighting } from './model/sighting';

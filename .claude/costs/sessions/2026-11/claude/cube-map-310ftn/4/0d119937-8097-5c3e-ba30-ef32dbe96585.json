@@ -1,35 +1,35 @@
 {
   "total": {
-    "inputTokens": 149,
-    "cacheWrite5mTokens": 180255,
-    "cacheWrite1hTokens": 151190,
-    "cacheReadTokens": 12250402,
-    "outputTokens": 55844,
-    "thinkingTokens": 19887,
-    "responses": 76,
-    "costUsd": 5.678351400000002
+    "inputTokens": 196,
+    "cacheWrite5mTokens": 307768,
+    "cacheWrite1hTokens": 181078,
+    "cacheReadTokens": 16448633,
+    "outputTokens": 66892,
+    "thinkingTokens": 22280,
+    "responses": 101,
+    "costUsd": 7.615814600000002
   },
   "estimate": {
-    "at": "2026-12-04T09:51:04.173Z",
-    "subjectLine": "feat: the whole map drops Fit, and / toggles following the player",
+    "at": "2026-12-04T10:03:15.156Z",
+    "subjectLine": "feat: the whole map drops Fit, / toggles centre, pinch zooms the map",
     "parts": [
       {
-        "hours": 1.0,
+        "hours": 2.0,
         "grade": "senior",
         "role": "gameplay-programmer",
-        "comment": "removing a view mode and turning centre into a toggle touches the steer model, its tests and the key/button wiring of a live map"
+        "comment": "a view mode removed, centre made a switch, and the map's keys and trackpad pinch taken from the browser across Chrome's Ctrl-wheel and Safari's gesture events"
       },
       {
         "hours": 0.25,
         "grade": "senior",
         "role": "game-designer",
-        "comment": "what centre-off means for a map that was following, and whether a drag still ends it"
+        "comment": "what centre-off means for a map that was following, and whether a zoom still ends it"
       },
       {
-        "hours": 0.5,
+        "hours": 0.75,
         "grade": "middle",
         "role": "qa",
-        "comment": "checking the toggle and key on preview while walking"
+        "comment": "the toggle, the keys and the pinch checked across browsers, headless and on preview"
       }
     ],
     "comment": null
@@ -60,39 +60,39 @@
   "url": "https://claude.ai/code/session_01MZoAK9zbwXdz6pBxymPyAK",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T09:49:27.163Z",
-  "lastResponseAt": "2026-12-04T10:03:07.811Z",
+  "lastResponseAt": "2026-12-04T10:12:50.361Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 97,
+    "inputTokens": 121,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 151190,
-    "cacheReadTokens": 8225866,
-    "outputTokens": 32701,
-    "thinkingTokens": 7764,
-    "responses": 48,
-    "costUsd": 3.5091012000000004
+    "cacheWrite1hTokens": 181078,
+    "cacheReadTokens": 11151371,
+    "outputTokens": 40103,
+    "thinkingTokens": 9741,
+    "responses": 61,
+    "costUsd": 4.4814422
   },
   "subagents": {
-    "inputTokens": 52,
-    "cacheWrite5mTokens": 180255,
+    "inputTokens": 75,
+    "cacheWrite5mTokens": 307768,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 4024536,
-    "outputTokens": 23143,
-    "thinkingTokens": 12123,
-    "responses": 28,
-    "costUsd": 2.1692502
+    "cacheReadTokens": 5297262,
+    "outputTokens": 26789,
+    "thinkingTokens": 12539,
+    "responses": 40,
+    "costUsd": 3.1343724000000006
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 149,
-      "cacheWrite5mTokens": 180255,
-      "cacheWrite1hTokens": 151190,
-      "cacheReadTokens": 12250402,
-      "outputTokens": 55844,
-      "thinkingTokens": 19887,
-      "responses": 76,
-      "costUsd": 5.678351400000002
+      "inputTokens": 196,
+      "cacheWrite5mTokens": 307768,
+      "cacheWrite1hTokens": 181078,
+      "cacheReadTokens": 16448633,
+      "outputTokens": 66892,
+      "thinkingTokens": 22280,
+      "responses": 101,
+      "costUsd": 7.615814600000002
     }
   },
   "warnings": [],
@@ -108,8 +108,8 @@
   "branchLines": {
     ".md": 592,
     ".json": 49,
-    ".ts": 1344,
+    ".ts": 1398,
     ".scss": 141,
-    ".tsx": 287
+    ".tsx": 299
   }
 }
