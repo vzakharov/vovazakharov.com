@@ -2,7 +2,7 @@ Covers: 72198aa6-8765-57c0-a63e-52fd2197626c through 2026-12-03T00:28:00.969Z
 Covers: a31dafe7-02d8-4c4b-9c7f-c50caa86b796 through 2026-12-02T23:57:31.738Z
 Covers: 9b376862-8697-48c7-904c-c30cdb66b6a2 through 2026-12-03T12:45:36.710Z
 
-The lead session of a `/carte-blanche` run. The plan file, `docs/island/plan.md` (`….in-progress.md` while a lead held it, the name every child's notes use), is the lead's own memory and holds the task verbatim, the operator's answers verbatim, the decisions with what each beat, the roster with session ids, and the rules every team member works under; `docs/remove-before-merging/island-one-renderer-k590dv/run-log.md` holds where each session stood at every check-in. Read both first; this file carries only what they do not.
+The lead session of a `/carte-blanche` run. The plan file, `docs/island/plan.md` (`docs/plans/island-one-renderer.in-progress.md` while a lead held it, the name every child's notes use), is the lead's own memory and holds the task verbatim, the operator's answers verbatim, the decisions with what each beat, the roster with session ids, and the rules every team member works under; `docs/remove-before-merging/island-one-renderer-k590dv/run-log.md` holds where each session stood at every check-in. Read both first; this file carries only what they do not.
 
 The transcript file of `72198aa6` holds the whole chain: the first lead (19:19Z–21:10Z), the reviver `a31dafe7` (22:56Z–23:57Z), whose turns the harness copied into it after a container restart, and the same lead continued under the old id (00:00Z–00:29Z).
 
@@ -18,7 +18,7 @@ The transcript file of `72198aa6` holds the whole chain: the first lead (19:19Z�
 
 ## The conversation
 
-Verbatim in `revive/`: `2026-12-02T19-22-72198aa6-{1,2}.md` and `2026-12-02T22-56-a31dafe7.md`. In order, with what each reply settled:
+Verbatim in `docs/remove-before-merging/island-one-renderer-k590dv/revive/` (`revive/` below): `2026-12-02T19-22-72198aa6-{1,2}.md` and `2026-12-02T22-56-a31dafe7.md`. In order, with what each reply settled:
 
 1. **19:22Z–20:39Z, first lead** — the task, the batch of questions and their answers, the decoration list, the muthur sync to `main`, the pause nobody heard. All of it is in the plan's §§ "The operator's standing rules", "The batch of questions", "Steering, verbatim".
 2. **22:56Z** — "I revived the subsessions, see if they're aware of what they're in the middle of". All six were; the table is in the run log.
@@ -95,10 +95,10 @@ Checked at 2026-12-03T08:08Z. A fallback check-in is armed for 09:38Z (`trig_01H
 - The run's draft PR, its single address: https://github.com/vzakharov/vovazakharov.com/pull/299. Its squash proposal is `docs/remove-before-merging/island-one-renderer-k590dv/squash-message.md`.
 - Board: https://claude.ai/artifact/QFpMrJiGMFhjx8PQUHy834.
 - A child's latest words: `list_events` on its session with `kinds: ["assistant","result"]`, reduced to its text blocks.
-- Baseline frames: `docs/remove-before-merging/frames/`. Reports already in: `reports/air-tables.md`.
+- Baseline frames: `docs/island/frames/baseline/`. Reports already in: `reports/air-tables.md`.
 
 ## Next step
 
 **The operator reopened the run at 12:50Z on 2026-12-03**, after three frames of rivers on the preview (a mouth, the same river upstream, a confluence; all in `reports/rivers.md` § "Left" with their links): "loving it generally, all but rivers", then "let's clear then revive this session with an Opus (I don't think that's work for Fable from here on), and try to fix this and give it a presentable look. Maybe also add clouds to real." So the next lead runs on Opus and its order is: rivers first, to a presentable look (the water seated in the fine ground instead of a slab over it, the confluence wedge and the mouth meeting the sea fixed, water that reads as water, the channel clear of trees), then clouds in `real` if the budget allows ("maybe"). The budget is still rationed: narrow sessions, no fan-out. The lead's earlier guesses, unmeasured: about four hours for each.
 
-A lead resuming it renames the plan back to `island-one-renderer.paused.md` (every child session is archived and merged, so there is nothing to collect) and works the order above — rivers, then clouds — before the plan's "Left, first" list. Every child goes on Opus (§ "Standing constraints").
+That order ran — rivers in two passes, then clouds, their reports under `reports/` — and the run paused on `verdict.md`. The plan's § "Built, in flight, left" says how it restarts.

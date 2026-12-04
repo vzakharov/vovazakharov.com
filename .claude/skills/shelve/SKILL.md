@@ -13,9 +13,7 @@ description: >-
 
 `/finalize` sweeps `docs/plans/` and `docs/remove-before-merging/` before every
 merge, so paused work that has to outlive its branch's merge moves to
-`docs/<topic>/` first. The shelf carries no mode: taking it back is a `/go` of
-the shelved plan, and the operator's guidance at take time decides anything
-else, a `/carte-blanche` lead included.
+`docs/<topic>/` first.
 
 ## `/shelve <topic>`
 

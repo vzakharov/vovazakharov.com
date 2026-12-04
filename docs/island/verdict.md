@@ -1,7 +1,7 @@
 # The operator's verdict, 2026-12-03 16:45Z
 
 The run stopped here at the operator's word: "okay, let's wrap it up. the work
-is useful but not usable". Their four points, verbatim, each with the frame it
+is useful but not usable". Their five points, verbatim, each with the frame it
 came with under `docs/island/frames/verdict/` and its
 pose (world 1, from preview slot 2, built from 80285672):
 
