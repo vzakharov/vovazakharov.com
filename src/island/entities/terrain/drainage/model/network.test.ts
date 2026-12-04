@@ -162,11 +162,22 @@ describe('the rivers the land reads', () => {
       if (flow < network.full) continue;
       full += 1;
       const floor = waterOf(k) - channelDepth(flow);
-      const lowest = lowestAcross(k, (p) =>
+      const { height, way, metres } = lowestAcross(k, (p) =>
         carved(network, p, waterOf(k) + 500),
-      ).height;
-      assert.ok(lowest <= floor + 0.05, `${lowest} over ${floor}`);
-      assert.ok(waterAt(network, station(k)).river >= riverWidth(flow) - 1e-6);
+      );
+      assert.ok(height <= floor + 0.05, `${height} over ${floor}`);
+      // A lowest far under this floor is another river's valley, which the
+      // scan out to the flood can reach into.
+      if (height < floor - channelDepth(flow)) continue;
+      // Off the station the flow is read between it and a neighbour.
+      const least = Math.min(
+        flow,
+        joined.has(k) ? flowOf(k + 1) : flow,
+        joined.has(k - 1) ? flowOf(k - 1) : flow,
+      );
+      const channel = unit(sum(station(k), scaled(way, metres / R)));
+      const river = waterAt(network, channel).river;
+      assert.ok(river >= riverWidth(least) - 1e-6, `${river} at ${metres} m`);
     }
     assert.ok(full > 10);
   });

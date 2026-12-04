@@ -337,7 +337,8 @@ export function carved(
 
 /**
  * How wide the river is whose water direction `p` (any length but zero) may
- * lie under — out over its shelf (`floodOf`), past its bed — metres, or 0
+ * lie under — out over its shelf (`shoreOf` from its meandering channel,
+ * which is what `nearby` measures from), past its bed — metres, or 0
  * where it lies under none; and the height a lake's water stands at there, or `null`
  * outside every lake. A lake is as coarse as the network's cells.
  */
@@ -353,7 +354,7 @@ export function waterAt(
     p[1] * scale,
     p[2] * scale,
     (distance, _water, flow) => {
-      if (flow > 0 && distance <= floodOf(flow))
+      if (flow > 0 && distance <= shoreOf(flow))
         river = Math.max(river, riverWidth(flow));
     },
   );
