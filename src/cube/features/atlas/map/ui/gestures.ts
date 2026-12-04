@@ -1,9 +1,11 @@
-import type { PointerEvent, WheelEvent } from 'react';
+import type { PointerEvent } from 'react';
 
 import { panned, type Size, type View, zoomed } from '../model/view';
 
 /** How much one pixel of wheel travel zooms by, as a power of e. */
 const WHEEL_ZOOM = 0.0015;
+/** The same for a trackpad's pinch, which Chrome sends as a Ctrl wheel of a few pixels a step. */
+const PINCH_ZOOM = 0.01;
 
 type Point = { x: number; y: number };
 
@@ -14,11 +16,36 @@ const middleOf = (a: Point, b: Point): Point => ({
 
 const apart = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
 
+type OnScreen = { clientX: number; clientY: number };
+
+/** `event`'s point in the box of `element`. */
+const pointIn = (element: Element, { clientX, clientY }: OnScreen): Point => {
+  const box = element.getBoundingClientRect();
+  return { x: clientX - box.left, y: clientY - box.top };
+};
+
 /**
- * The pointer handlers that pan and zoom the view `view` reads and `move`
- * writes, on an element filling the canvas whose size `size` gives: one
- * pointer drags, two pinch about their middle, the wheel zooms about the
- * pointer.
+ * Safari's pinch, which no DOM typing knows: its scale since it began and
+ * where it is, null for an event carrying neither.
+ */
+function pinchOf(event: Event): (OnScreen & { scale: number }) | null {
+  if (!('scale' in event && 'clientX' in event && 'clientY' in event))
+    return null;
+  const { scale, clientX, clientY } = event;
+  return typeof scale === 'number' &&
+    typeof clientX === 'number' &&
+    typeof clientY === 'number'
+    ? { scale, clientX, clientY }
+    : null;
+}
+
+/**
+ * What pans and zooms the view `view` reads and `move` writes, on an element
+ * filling the canvas whose size `size` gives: one pointer drags, two pinch
+ * about their middle, the wheel and a trackpad's pinch zoom about the
+ * pointer. `pointer` goes on the element as React handlers; `bind` adds the
+ * wheel and Safari's gestures natively, since React's wheel listener is
+ * passive and so cannot keep a pinch from zooming the page instead.
  */
 export function gestures(
   view: () => View | null,
@@ -26,42 +53,69 @@ export function gestures(
   size: () => Size,
 ) {
   const down = new Map<number, Point>();
-  const at = (event: PointerEvent | WheelEvent): Point => {
-    const box = event.currentTarget.getBoundingClientRect();
-    return { x: event.clientX - box.left, y: event.clientY - box.top };
-  };
+  const at = (event: PointerEvent): Point =>
+    pointIn(event.currentTarget, event);
   const lifted = (event: PointerEvent): void => {
     down.delete(event.pointerId);
   };
+  const zoomAt = (element: HTMLElement, by: number, where: OnScreen) => {
+    const shown = view();
+    if (shown === null) return;
+    const { x, y } = pointIn(element, where);
+    move(zoomed(shown, by, size(), x, y));
+  };
   return {
-    onPointerDown: (event: PointerEvent) => {
-      event.currentTarget.setPointerCapture(event.pointerId);
-      down.set(event.pointerId, at(event));
+    pointer: {
+      onPointerDown: (event: PointerEvent) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        down.set(event.pointerId, at(event));
+      },
+      onPointerMove: (event: PointerEvent) => {
+        const was = down.get(event.pointerId);
+        const shown = view();
+        if (was === undefined || shown === null) return;
+        const now = at(event);
+        const other = [...down].find(([id]) => id !== event.pointerId)?.[1];
+        down.set(event.pointerId, now);
+        if (other === undefined) {
+          move(panned(shown, now.x - was.x, now.y - was.y));
+          return;
+        }
+        const before = middleOf(was, other);
+        const after = middleOf(now, other);
+        const by = apart(now, other) / Math.max(1, apart(was, other));
+        const pinched = zoomed(shown, by, size(), after.x, after.y);
+        move(panned(pinched, after.x - before.x, after.y - before.y));
+      },
+      onPointerUp: lifted,
+      onPointerCancel: lifted,
     },
-    onPointerMove: (event: PointerEvent) => {
-      const was = down.get(event.pointerId);
-      const shown = view();
-      if (was === undefined || shown === null) return;
-      const now = at(event);
-      const other = [...down].find(([id]) => id !== event.pointerId)?.[1];
-      down.set(event.pointerId, now);
-      if (other === undefined) {
-        move(panned(shown, now.x - was.x, now.y - was.y));
-        return;
-      }
-      const before = middleOf(was, other);
-      const after = middleOf(now, other);
-      const by = apart(now, other) / Math.max(1, apart(was, other));
-      const pinched = zoomed(shown, by, size(), after.x, after.y);
-      move(panned(pinched, after.x - before.x, after.y - before.y));
-    },
-    onPointerUp: lifted,
-    onPointerCancel: lifted,
-    onWheel: (event: WheelEvent) => {
-      const shown = view();
-      if (shown === null) return;
-      const { x, y } = at(event);
-      move(zoomed(shown, Math.exp(-event.deltaY * WHEEL_ZOOM), size(), x, y));
+    /** Takes the wheel and Safari's pinch on `element` for the map, until the returned call. */
+    bind: (element: HTMLElement): (() => void) => {
+      const wheel = (event: WheelEvent) => {
+        event.preventDefault();
+        const rate = event.ctrlKey ? PINCH_ZOOM : WHEEL_ZOOM;
+        zoomAt(element, Math.exp(-event.deltaY * rate), event);
+      };
+      let pinch = 1;
+      const gesture = (event: Event) => {
+        event.preventDefault();
+        const pinched = pinchOf(event);
+        if (event.type === 'gesturestart' || pinched === null) {
+          pinch = 1;
+          return;
+        }
+        zoomAt(element, pinched.scale / pinch, pinched);
+        pinch = pinched.scale;
+      };
+      element.addEventListener('wheel', wheel, { passive: false });
+      element.addEventListener('gesturestart', gesture);
+      element.addEventListener('gesturechange', gesture);
+      return () => {
+        element.removeEventListener('wheel', wheel);
+        element.removeEventListener('gesturestart', gesture);
+        element.removeEventListener('gesturechange', gesture);
+      };
     },
   };
 }

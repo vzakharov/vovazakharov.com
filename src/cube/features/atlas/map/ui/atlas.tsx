@@ -224,6 +224,14 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
   );
 
   const showing = on && !away;
+
+  // The whole floor's canvas mounts with it, and takes the wheel and pinch while it lives.
+  useEffect(() => {
+    const canvas = wholeRef.current;
+    if (!showing || !whole || canvas === null) return;
+    return handlers.bind(canvas);
+  }, [handlers, showing, whole]);
+
   return (
     <>
       {touch && showing && (
@@ -252,7 +260,11 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
       )}
       {showing && whole && (
         <dialog open className={classes['whole']} aria-label={copy.whole}>
-          <canvas ref={wholeRef} className={classes['canvas']} {...handlers} />
+          <canvas
+            ref={wholeRef}
+            className={classes['canvas']}
+            {...handlers.pointer}
+          />
           <button type="button" className={classes['close']} onClick={close}>
             {copy.close}
           </button>
