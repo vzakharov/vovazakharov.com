@@ -1,16 +1,16 @@
 {
   "total": {
-    "inputTokens": 324,
-    "cacheWrite5mTokens": 411271,
-    "cacheWrite1hTokens": 185083,
-    "cacheReadTokens": 28979453,
-    "outputTokens": 115185,
-    "thinkingTokens": 43771,
-    "responses": 168,
-    "costUsd": 11.637905599999993
+    "inputTokens": 343,
+    "cacheWrite5mTokens": 413366,
+    "cacheWrite1hTokens": 200143,
+    "cacheReadTokens": 31535039,
+    "outputTokens": 120230,
+    "thinkingTokens": 44220,
+    "responses": 178,
+    "costUsd": 12.380953799999995
   },
   "estimate": {
-    "at": "2026-12-04T10:03:15.156Z",
+    "at": "2026-12-04T10:25:44.938Z",
     "subjectLine": "feat: the whole map drops Fit, / toggles centre, pinch zooms the map",
     "parts": [
       {
@@ -18,6 +18,12 @@
         "grade": "senior",
         "role": "gameplay-programmer",
         "comment": "a view mode removed, centre made a switch, and the map's keys and trackpad pinch taken from the browser across Chrome's Ctrl-wheel and Safari's gesture events"
+      },
+      {
+        "hours": 2.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "bringing a large branch through the repo's type-overlap, knip and FSD gates means homing shared geometry bases across four apps and renaming keys without changing behaviour"
       },
       {
         "hours": 0.25,
@@ -60,39 +66,39 @@
   "url": "https://claude.ai/code/session_01MZoAK9zbwXdz6pBxymPyAK",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T09:49:27.163Z",
-  "lastResponseAt": "2026-12-04T10:24:23.252Z",
+  "lastResponseAt": "2026-12-04T10:34:35.206Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 127,
+    "inputTokens": 142,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 185083,
-    "cacheReadTokens": 11650806,
-    "outputTokens": 40274,
-    "thinkingTokens": 9809,
-    "responses": 63,
-    "costUsd": 4.6168132
+    "cacheWrite1hTokens": 200143,
+    "cacheReadTokens": 13742827,
+    "outputTokens": 42643,
+    "thinkingTokens": 10171,
+    "responses": 71,
+    "costUsd": 5.203137400000001
   },
   "subagents": {
-    "inputTokens": 197,
-    "cacheWrite5mTokens": 411271,
+    "inputTokens": 201,
+    "cacheWrite5mTokens": 413366,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 17328647,
-    "outputTokens": 74911,
-    "thinkingTokens": 33962,
-    "responses": 105,
-    "costUsd": 7.021092400000006
+    "cacheReadTokens": 17792212,
+    "outputTokens": 77587,
+    "thinkingTokens": 34049,
+    "responses": 107,
+    "costUsd": 7.177816400000006
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 324,
-      "cacheWrite5mTokens": 411271,
-      "cacheWrite1hTokens": 185083,
-      "cacheReadTokens": 28979453,
-      "outputTokens": 115185,
-      "thinkingTokens": 43771,
-      "responses": 168,
-      "costUsd": 11.637905599999993
+      "inputTokens": 343,
+      "cacheWrite5mTokens": 413366,
+      "cacheWrite1hTokens": 200143,
+      "cacheReadTokens": 31535039,
+      "outputTokens": 120230,
+      "thinkingTokens": 44220,
+      "responses": 178,
+      "costUsd": 12.380953799999995
     }
   },
   "warnings": [],
@@ -108,8 +114,8 @@
   "branchLines": {
     ".md": 592,
     ".json": 49,
-    ".ts": 1400,
+    ".ts": 1430,
     ".scss": 141,
-    ".tsx": 299
+    ".tsx": 304
   }
 }
