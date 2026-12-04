@@ -1,17 +1,17 @@
 {
   "total": {
-    "inputTokens": 61,
+    "inputTokens": 80,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 109348,
-    "cacheReadTokens": 4558018,
-    "outputTokens": 21118,
-    "thinkingTokens": 9292,
-    "responses": 31,
-    "costUsd": 2.2089915999999996
+    "cacheWrite1hTokens": 121635,
+    "cacheReadTokens": 6215038,
+    "outputTokens": 27830,
+    "thinkingTokens": 12076,
+    "responses": 40,
+    "costUsd": 2.7730075999999997
   },
   "estimate": {
-    "at": "2026-12-04T05:08:50.702Z",
-    "subjectLine": "docs: island run kept past the merge and restartable on one prompt",
+    "at": "2026-12-04T05:13:26.126Z",
+    "subjectLine": "feat: shelve paused work past a merge and restart it on one prompt",
     "parts": [
       {
         "hours": 0.75,
@@ -20,10 +20,10 @@
         "comment": "moving a resume set out of swept trees needs every cross-reference re-pointed and the swept ones routed to a fixed commit, without rewriting the reports"
       },
       {
-        "hours": 0.5,
+        "hours": 1.0,
         "grade": "senior",
         "role": "prompter",
-        "comment": "a resume mode in an orchestration skill must fit its plan lifecycle, the PR branch and the question batch without contradicting the loop"
+        "comment": "a new loop skill has to fit the plan lifecycle, /go, /from-branch and /finalize's sweeps without assuming a mode, and say where the shelf ends"
       }
     ],
     "comment": null
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzwpeZQF4gEqGF2rcAK",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T05:03:32.507Z",
-  "lastResponseAt": "2026-12-04T05:09:58.890Z",
+  "lastResponseAt": "2026-12-04T05:13:34.880Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 61,
+    "inputTokens": 80,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 109348,
-    "cacheReadTokens": 4558018,
-    "outputTokens": 21118,
-    "thinkingTokens": 9292,
-    "responses": 31,
-    "costUsd": 2.2089915999999996
+    "cacheWrite1hTokens": 121635,
+    "cacheReadTokens": 6215038,
+    "outputTokens": 27830,
+    "thinkingTokens": 12076,
+    "responses": 40,
+    "costUsd": 2.7730075999999997
   },
   "subagents": {
     "inputTokens": 0,
@@ -79,28 +79,28 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 61,
+      "inputTokens": 80,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 109348,
-      "cacheReadTokens": 4558018,
-      "outputTokens": 21118,
-      "thinkingTokens": 9292,
-      "responses": 31,
-      "costUsd": 2.2089915999999996
+      "cacheWrite1hTokens": 121635,
+      "cacheReadTokens": 6215038,
+      "outputTokens": 27830,
+      "thinkingTokens": 12076,
+      "responses": 40,
+      "costUsd": 2.7730075999999997
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 106,
+    "chat": 241,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 5548,
+    ".md": 5602,
     ".json": 8,
     ".ts": 15939,
     ".wgsl": 3952,
