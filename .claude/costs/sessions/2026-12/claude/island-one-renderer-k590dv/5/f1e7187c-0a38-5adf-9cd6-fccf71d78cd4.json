@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 55,
+    "inputTokens": 78,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 106397,
-    "cacheReadTokens": 4032856,
-    "outputTokens": 19852,
-    "thinkingTokens": 9118,
-    "responses": 28,
-    "costUsd": 2.0550071999999995
+    "cacheWrite1hTokens": 120621,
+    "cacheReadTokens": 6026426,
+    "outputTokens": 27254,
+    "thinkingTokens": 12029,
+    "responses": 39,
+    "costUsd": 2.7156451999999995
   },
   "estimate": {
     "at": "2026-12-04T05:08:50.702Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzwpeZQF4gEqGF2rcAK",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T05:03:32.507Z",
-  "lastResponseAt": "2026-12-04T05:09:35.298Z",
+  "lastResponseAt": "2026-12-04T05:13:19.538Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 55,
+    "inputTokens": 78,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 106397,
-    "cacheReadTokens": 4032856,
-    "outputTokens": 19852,
-    "thinkingTokens": 9118,
-    "responses": 28,
-    "costUsd": 2.0550071999999995
+    "cacheWrite1hTokens": 120621,
+    "cacheReadTokens": 6026426,
+    "outputTokens": 27254,
+    "thinkingTokens": 12029,
+    "responses": 39,
+    "costUsd": 2.7156451999999995
   },
   "subagents": {
     "inputTokens": 0,
@@ -79,28 +79,28 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 55,
+      "inputTokens": 78,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 106397,
-      "cacheReadTokens": 4032856,
-      "outputTokens": 19852,
-      "thinkingTokens": 9118,
-      "responses": 28,
-      "costUsd": 2.0550071999999995
+      "cacheWrite1hTokens": 120621,
+      "cacheReadTokens": 6026426,
+      "outputTokens": 27254,
+      "thinkingTokens": 12029,
+      "responses": 39,
+      "costUsd": 2.7156451999999995
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 106,
+    "chat": 241,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 5566,
+    ".md": 5548,
     ".json": 8,
     ".ts": 15939,
     ".wgsl": 3952,
