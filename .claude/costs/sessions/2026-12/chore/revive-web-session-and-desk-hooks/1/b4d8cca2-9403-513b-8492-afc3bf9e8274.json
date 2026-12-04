@@ -1,0 +1,101 @@
+{
+  "total": {
+    "inputTokens": 46,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 87329,
+    "cacheReadTokens": 2584879,
+    "outputTokens": 8173,
+    "thinkingTokens": 1133,
+    "responses": 20,
+    "costUsd": 1.3792518000000002
+  },
+  "estimate": {
+    "at": "2026-12-04T05:09:40.472Z",
+    "subjectLine": "chore: /revive takes a web session id, desk hooks run from the anchor",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "porting two upstream changes into locally re-expressed files takes judgement about which hunks collide with this repo's own divergences"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-04T05:09:38.515Z",
+    "contextTokens": 131353,
+    "spend": {
+      "inputTokens": 18,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 65677,
+      "cacheReadTokens": 777244,
+      "outputTokens": 2245,
+      "thinkingTokens": 648,
+      "responses": 7,
+      "costUsd": 0.7258368000000001
+    }
+  },
+  "sessionId": "b4d8cca2-9403-513b-8492-afc3bf9e8274",
+  "branch": "chore/revive-web-session-and-desk-hooks",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Run the update-muthur skill with the argument \"claimed\": the muthur sync lock muthur-sync-lock-3d5fa634e51f is already claimed for this session (update-muthur c…",
+  "prs": [
+    300
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzwyNRg91vzEb8fTVcf",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-04T05:09:10.846Z",
+  "lastResponseAt": "2026-12-04T05:10:35.947Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 46,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 87329,
+    "cacheReadTokens": 2584879,
+    "outputTokens": 8173,
+    "thinkingTokens": 1133,
+    "responses": 20,
+    "costUsd": 1.3792518000000002
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 46,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 87329,
+      "cacheReadTokens": 2584879,
+      "outputTokens": 8173,
+      "thinkingTokens": 1133,
+      "responses": 20,
+      "costUsd": 1.3792518000000002
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".sh": 6,
+    ".json": 0,
+    ".staged": 166
+  }
+}
