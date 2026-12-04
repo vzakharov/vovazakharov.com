@@ -12,7 +12,7 @@ import {
   type Vec3,
 } from '@/island/shared/globe';
 
-import { carved, floodOf, waterAt } from './carve';
+import { carved, floodOf, shoreOf, waterAt } from './carve';
 import { course, courseSteps, curved, riverWidth, worldBends } from './course';
 import { buildDrainage } from './drainage';
 import { cellCount, cellGrounds } from './drainage-grid';
@@ -50,6 +50,31 @@ const station = (k: number): Vec3 => [
 ];
 const waterOf = (k: number) => network.stations[k * STATION + 3] ?? 0;
 const flowOf = (k: number) => network.stations[k * STATION + 4] ?? 0;
+
+/** Stations a segment leaves, toward the next. */
+const joined = new Set(network.segments);
+
+/**
+ * The lowest `shape` gives across station `k`'s course, out to its flood
+ * either side, every two metres — wherever its channel meanders to — and
+ * the way across and how far along it, metres, that lowest lies.
+ */
+function lowestAcross(
+  k: number,
+  shape: (p: Vec3) => number,
+): { height: number; way: Vec3; metres: number } {
+  const p = station(k);
+  const ahead = joined.has(k) ? station(k + 1) : p;
+  const behind = joined.has(k - 1) ? station(k - 1) : p;
+  const way = unit(cross(p, sum(ahead, scaled(behind, -1))));
+  const flood = floodOf(flowOf(k));
+  let lowest = { height: Infinity, way, metres: 0 };
+  for (let metres = -flood; metres <= flood; metres += 2) {
+    const height = shape(unit(sum(p, scaled(way, metres / R))));
+    if (height < lowest.height) lowest = { height, way, metres };
+  }
+  return lowest;
+}
 
 /** The same rivers, every segment listed for every place. */
 const unindexed: RiverNetwork = (() => {
@@ -137,7 +162,10 @@ describe('the rivers the land reads', () => {
       if (flow < network.full) continue;
       full += 1;
       const floor = waterOf(k) - channelDepth(flow);
-      assert.ok(carved(network, station(k), waterOf(k) + 500) <= floor + 1e-6);
+      const lowest = lowestAcross(k, (p) =>
+        carved(network, p, waterOf(k) + 500),
+      ).height;
+      assert.ok(lowest <= floor + 0.05, `${lowest} over ${floor}`);
       assert.ok(waterAt(network, station(k)).river >= riverWidth(flow) - 1e-6);
     }
     assert.ok(full > 10);
@@ -149,7 +177,7 @@ describe('the rivers the land reads', () => {
     );
     assert.ok(k !== undefined);
     const low = waterOf(k) - 40;
-    const shaped = carved(network, station(k), low);
+    const shaped = lowestAcross(k, (p) => carved(network, p, low)).height;
     assert.ok(shaped < low);
     assert.ok(shaped >= low - channelDepth(flowOf(k)) - 1e-6);
   });
@@ -162,11 +190,12 @@ describe('the rivers the land reads', () => {
       if (flow <= 0) continue;
       const shaped = carved(network, p, cone(p), 1e7);
       assert.ok(shaped < waterOf(k), `${shaped} over ${waterOf(k)}`);
-      const north = northAt(p);
-      const flood = floodOf(flow);
-      // Six floods out is past the widest core, and inside the reach.
-      if (6 * flood > 2500) continue;
-      const beside = unit(sum(p, scaled(north, (6 * flood + 1) / R)));
+      // Six shores out from the channel, wherever it meanders, is past the
+      // widest core, and inside the reach.
+      const { way, metres } = lowestAcross(k, (at) => carved(network, at, 1e4));
+      const out = metres + 6 * shoreOf(flow) + 1;
+      if (out > 2500) continue;
+      const beside = unit(sum(p, scaled(way, out / R)));
       const fine = carved(network, beside, cone(beside));
       const coarse = carved(network, beside, cone(beside), 1e7);
       if (fine < cone(beside) && coarse === cone(beside)) kept += 1;

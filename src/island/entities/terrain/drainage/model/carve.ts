@@ -1,8 +1,11 @@
+import { smoothstep } from '@/scene/shared/lib/ease';
+
 import { R, type Vec3 } from '@/island/shared/globe';
 
 import { valueNoise3 } from '../../height';
 import { riverWidth } from './course';
 import { cellAt } from './drainage-grid';
+import { meandered, meanderMost } from './meander';
 import {
   cellSlot,
   channelDepth,
@@ -53,10 +56,9 @@ const WANDER_WAVES = [90, 41, 19, 8.7, 4, 1.8] as const;
 const WANDER_ROUGH = 0.6;
 /** The noise layer the banks wander by: any constant, the same in every world. */
 const WANDER_SALT = 0x5e_a4_17;
-/** The wander's swing at its largest, for a unit amplitude. */
-const WANDER_SWING = WANDER_WAVES.reduce(
-  (swing, _, k) => swing + WANDER_ROUGH ** k,
-  0,
+/** The wander's typical swing for a unit amplitude: its octaves' root sum of squares. */
+const WANDER_SWING = Math.hypot(
+  ...WANDER_WAVES.map((_, k) => WANDER_ROUGH ** k),
 );
 
 /** How far a bank climbs before it reaches the water of a channel `depth` metres deep, metres. */
@@ -66,27 +68,31 @@ const bankRun = (depth: number) => Math.max(LEAST_BANK, BANK_RUN * depth);
 const shelfRun = (depth: number) => (1 + SHELF_RUN) * bankRun(depth);
 
 /**
- * How far from a river's middle its water can reach where it carries `flow`
- * m³/s, metres: over its bank and its shelf, however far out its bank wanders,
- * past which its carved ground stands over its water wherever the ground does.
+ * How far from its meandering middle a river's water can reach where it
+ * carries `flow` m³/s, metres: over its bank and its shelf, however far out
+ * its bank wanders.
  */
-export const floodOf = (flow: number): number =>
+export const shoreOf = (flow: number): number =>
   riverWidth(flow) / 2 + (1 + WANDER) * shelfRun(channelDepth(flow));
 
-const smoothstep = (from: number, to: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
-  return t * t * (3 - 2 * t);
-};
+/**
+ * How far from a river's course its water can reach, metres: its shore
+ * however far its channel meanders, past which its carved ground stands over
+ * its water wherever the ground does.
+ */
+export const floodOf = (flow: number): number =>
+  shoreOf(flow) + meanderMost(riverWidth(flow));
 
 /**
  * How far the banks wander at unit direction `(x, y, z)`, in `[-1, 1]` of
  * their swing: the octaves of `WANDER_WAVES` that relief `finest` metres
- * short keeps, as the ground's own detail cut keeps them.
+ * short draws without zigzag, which wants a wave over four of its vertices,
+ * themselves half `finest` apart.
  */
 function wanderAt(x: number, y: number, z: number, finest: number): number {
   let sum = 0;
   for (const [k, wave] of WANDER_WAVES.entries()) {
-    const kept = finest > 0 ? smoothstep(finest, 2 * finest, wave) : 1;
+    const kept = finest > 0 ? smoothstep(2 * finest, 4 * finest, wave) : 1;
     if (kept <= 0) break;
     const at = R / wave;
     sum +=
@@ -94,13 +100,13 @@ function wanderAt(x: number, y: number, z: number, finest: number): number {
       WANDER_ROUGH ** k *
       valueNoise3(WANDER_SALT + k, x * at, y * at, z * at);
   }
-  return sum / WANDER_SWING;
+  return Math.min(1, Math.max(-1, sum / WANDER_SWING));
 }
 
 /**
  * Calls `each` with every segment of `network` within its reach of the unit
- * direction `(x, y, z)`: the distance to it, metres, and the water and the
- * flow at its nearest point.
+ * direction `(x, y, z)`: the distance to its meandering middle (`meandered`),
+ * metres, and the water and the flow at its nearest point.
  */
 function nearby(
   network: RiverNetwork,
@@ -126,15 +132,26 @@ function nearby(
       ((x - ax) * sx + (y - ay) * sy + (z - az) * sz) /
       (sx * sx + sy * sy + sz * sz);
     const t = Math.min(1, Math.max(0, along));
-    const distance =
-      R * Math.hypot(x - ax - t * sx, y - ay - t * sy, z - az - t * sz);
+    const nearest = [ax + t * sx, ay + t * sy, az + t * sz] as const;
+    const off = [x - nearest[0], y - nearest[1], z - nearest[2]] as const;
+    const distance = R * Math.hypot(...off);
     if (distance >= reach) continue;
     const water = stations[a + 3] ?? 0;
-    const flow = stations[a + 4] ?? 0;
+    const flowA = stations[a + 4] ?? 0;
+    const flow = flowA + ((stations[b + 4] ?? 0) - flowA) * t;
     each(
-      distance,
+      flow > 0
+        ? meandered(
+            nearest,
+            [sx, sy, sz],
+            off,
+            distance,
+            riverWidth(flow),
+            floodOf(flow),
+          )
+        : distance,
       water + ((stations[b + 3] ?? 0) - water) * t,
-      flow + ((stations[b + 4] ?? 0) - flow) * t,
+      flow,
     );
   }
 }
@@ -186,10 +203,9 @@ export function carved(
     const dip = Math.max(LEAST_DIP, SHELF_DIP * depth);
     // Relief `finest` short is drawn by vertices half that apart, which can
     // all miss a narrower channel: a core `finest` either side of the
-    // middle, up to `CORE_MOST` floods, stays under the water, so coarse land
+    // middle, up to `CORE_MOST` shores, stays under the water, so coarse land
     // still holds a river its ribbon draws.
-    const flood = floodOf(flow);
-    const across = Math.min(finest, CORE_MOST * flood);
+    const across = Math.min(finest, CORE_MOST * shoreOf(flow));
     const core =
       across > 0 && distance < CORE_EASE * across
         ? water -
