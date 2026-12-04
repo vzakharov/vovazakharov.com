@@ -24,8 +24,16 @@ fn vertexMain(@builtin(vertex_index) index: u32) -> Varying {
   return out;
 }
 
+/// \`colour\` with every component that is not a finite number taken as 0, as
+/// its bits tell, which a compiler free to assume finite floats cannot fold
+/// away: one such texel would otherwise spread over the whole frame.
+fn finite(colour: vec3f) -> vec3f {
+  let exponent = (bitcast<vec3u>(colour) >> vec3u(23u)) & vec3u(0xffu);
+  return select(colour, vec3f(0.0), exponent == vec3u(0xffu));
+}
+
 fn at(uv: vec2f) -> vec3f {
-  return textureSampleLevel(source, sourceSampler, uv, 0.0).rgb;
+  return finite(textureSampleLevel(source, sourceSampler, uv, 0.0).rgb);
 }
 
 /// The source around \`uv\`, \`reach\` texels wide: its middle and four corners.
