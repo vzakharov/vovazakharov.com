@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { answer, committed, openKept } from '@/scene/shared/lib/indexed-db';
 
-import { pack, unpack } from '@/cube/shared/lib/packed';
+import { pack, unpack } from '@/cube/shared/console';
 import type { Cell, DoorWall, Room } from '@/cube/entities/world';
 
 import type { Sighting } from '../../sight';

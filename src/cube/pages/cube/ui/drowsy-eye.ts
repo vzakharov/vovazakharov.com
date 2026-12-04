@@ -2,7 +2,7 @@
 
 import type { CanDispose, Sized } from '@/kernel/shared/typings';
 
-import { installConsole } from '@/cube/shared/lib/cube-console';
+import { installConsole } from '@/cube/shared/console';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Seen } from '@/cube/shared/lib/vec';
 import { assemble } from '@/cube/shared/shader';

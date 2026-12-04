@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 
-import { installConsole } from './cube-console';
+import { installConsole } from './install';
 
 const cube = (): unknown => Reflect.get(globalThis, 'cube');
 const build = () => 'abc';

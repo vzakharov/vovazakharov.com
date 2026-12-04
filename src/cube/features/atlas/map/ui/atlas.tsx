@@ -11,7 +11,7 @@ import {
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { installConsole } from '@/cube/shared/lib/cube-console';
+import { installConsole } from '@/cube/shared/console';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
 import { storedSwitch } from '@/cube/shared/lib/stored-switch';
 import { isPortal, planted, type Pose } from '@/cube/entities/world';
