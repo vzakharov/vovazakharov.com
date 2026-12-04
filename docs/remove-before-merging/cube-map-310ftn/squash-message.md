@@ -3,21 +3,24 @@ Proposed squash body:
 ```
 The cube's floors grow to 2^65 rooms across, and a player hours deep had
 nothing to tell them where they had been. The cube now keeps a map of
-what each player's eye has seen, in a corner of the screen.
+what each player's eye has seen, off until `cube.map()` in the browser's
+console turns it on; the browser remembers that it is on.
 
-The map is hidden until M and shows the current floor north up, dark
-until a room has been in sight. Walls are drawn as the eye can tell
-them: a passage or gap is open, a door is a door, and a portal is a door
-too, since the map reads walls through the same door test the body
-does. Holes are never drawn; they stay for the player to find. A click
-or tap on the corner map opens the whole floor in an overlay that pans
-and zooms and holds the body still while open.
+Only what a line of sight reached is charted. Rays leave the eye each
+frame and stop at the first shut wall, and a held door lets them through
+between its jambs and past its leaf alone. Walls are drawn as the eye
+can tell them, so a portal is a door and a hole is never drawn. M
+switches between a corner map and the whole floor, which pans and zooms,
+opens centred on the player and follows them until moved, and leaves
+the walk free under it.
 
-Seen rooms are the near rooms of the mesh the scene builds on entering a
-room, so the map adds no sight walk of its own. They are remembered per
-browser in IndexedDB under the planted world's seed, a floor loading in
-one key-range read; where IndexedDB will not open, the map keeps the
-session's rooms and says it is not remembering.
+Seen rooms and walls are kept per browser in IndexedDB under the planted
+world's seed. `cube.export()` packs them into one line, which
+`cube.import()` merges into another browser's map, dropping nothing. A
+page cannot write the clipboard from a console call, so
+`copy(await cube.export())` is how the line gets there. `cube.build()`
+names the commit a page was built from, and `cube` takes knobs from
+several parts of the game, each removing only its own.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
