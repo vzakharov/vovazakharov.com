@@ -20,7 +20,9 @@ floor over the walk, centred on the player and following them until panned, and
   nothing through, its doorway showing another floor.
 - **Walls by what the eye can tell:** wall, door, nothing (passage or gap). A
   portal is a door — `shutOf` reads `isDoor`, which answers a portal as a door,
-  and never `isPortal`. Floor 1's `EXIT` is a door.
+  and never `isPortal` — until the player opens it: a portal found that way is
+  kept as a record of its own and drawn in blue (the operator's ask). Floor 1's
+  `EXIT` is a door.
 - **No holes.** Only walls are charted.
 - **The player** as a dot with a heading tick; north up in both views.
 

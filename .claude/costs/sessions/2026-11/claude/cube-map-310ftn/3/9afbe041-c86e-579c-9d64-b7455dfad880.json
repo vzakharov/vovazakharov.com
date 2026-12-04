@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 287,
+    "inputTokens": 295,
     "cacheWrite5mTokens": 194693,
-    "cacheWrite1hTokens": 321681,
-    "cacheReadTokens": 28283329,
-    "outputTokens": 101760,
-    "thinkingTokens": 35339,
-    "responses": 147,
-    "costUsd": 11.239926800000001
+    "cacheWrite1hTokens": 324395,
+    "cacheReadTokens": 28922992,
+    "outputTokens": 103093,
+    "thinkingTokens": 35372,
+    "responses": 151,
+    "costUsd": 11.4162634
   },
   "estimate": {
     "at": "2026-12-04T05:34:50.702Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAwHYF9PNphmT3VTXc",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T05:26:25.345Z",
-  "lastResponseAt": "2026-12-04T05:54:44.228Z",
+  "lastResponseAt": "2026-12-04T05:55:05.131Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 202,
+    "inputTokens": 210,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 321681,
-    "cacheReadTokens": 21509803,
-    "outputTokens": 74478,
-    "thinkingTokens": 21769,
-    "responses": 103,
-    "costUsd": 8.365776599999997
+    "cacheWrite1hTokens": 324395,
+    "cacheReadTokens": 22149466,
+    "outputTokens": 75811,
+    "thinkingTokens": 21802,
+    "responses": 107,
+    "costUsd": 8.542113199999996
   },
   "subagents": {
     "inputTokens": 85,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 287,
+      "inputTokens": 295,
       "cacheWrite5mTokens": 194693,
-      "cacheWrite1hTokens": 321681,
-      "cacheReadTokens": 28283329,
-      "outputTokens": 101760,
-      "thinkingTokens": 35339,
-      "responses": 147,
-      "costUsd": 11.239926800000001
+      "cacheWrite1hTokens": 324395,
+      "cacheReadTokens": 28922992,
+      "outputTokens": 103093,
+      "thinkingTokens": 35372,
+      "responses": 151,
+      "costUsd": 11.4162634
     }
   },
   "warnings": [],
@@ -138,8 +138,8 @@
   "branchLines": {
     ".md": 403,
     ".json": 40,
-    ".ts": 1197,
-    ".scss": 118,
-    ".tsx": 241
+    ".ts": 1249,
+    ".scss": 119,
+    ".tsx": 242
   }
 }

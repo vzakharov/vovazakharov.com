@@ -9,7 +9,8 @@ console turns it on; the browser remembers that it is on.
 Only what a line of sight reached is charted. Rays leave the eye each
 frame and stop at the first shut wall, and a held door lets them through
 between its jambs and past its leaf alone. Walls are drawn as the eye
-can tell them, so a portal is a door and a hole is never drawn. M
+can tell them, so a portal is a door until opened, then blue, and a
+hole is never drawn. M
 switches between a corner map and the whole floor, which pans and zooms,
 opens centred on the player and follows them until moved, and leaves
 the walk free under it.
