@@ -8,7 +8,7 @@
     ]
   },
   {
-    "path": ".claude/staged/.claude/skills/revive/SKILL.md.staged",
+    "path": ".claude/skills/revive/SKILL.md",
     "why": "Новый вход `/revive`: id веб-сессии читается с сервера через `list_events`, так что холодную сессию можно поднять из любого контейнера без relay-сводки.",
     "lines": [[53, 58]]
   }
