@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 466,
+    "inputTokens": 480,
     "cacheWrite5mTokens": 112129,
-    "cacheWrite1hTokens": 636420,
-    "cacheReadTokens": 45073198,
-    "outputTokens": 162706,
-    "thinkingTokens": 71423,
-    "responses": 223,
-    "costUsd": 18.67073359999999
+    "cacheWrite1hTokens": 650952,
+    "cacheReadTokens": 46625559,
+    "outputTokens": 164817,
+    "thinkingTokens": 71953,
+    "responses": 230,
+    "costUsd": 19.139737799999992
   },
   "estimate": {
     "at": "2026-12-04T20:42:26.675Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_016Z4TKoDBfec1KkPu7fn97p",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T20:37:36.939Z",
-  "lastResponseAt": "2026-12-04T21:38:01.508Z",
+  "lastResponseAt": "2026-12-04T21:46:14.006Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 446,
+    "inputTokens": 460,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 636420,
-    "cacheReadTokens": 44530393,
-    "outputTokens": 153337,
-    "thinkingTokens": 67905,
-    "responses": 216,
-    "costUsd": 17.065962599999988
+    "cacheWrite1hTokens": 650952,
+    "cacheReadTokens": 46082754,
+    "outputTokens": 155448,
+    "thinkingTokens": 68435,
+    "responses": 223,
+    "costUsd": 17.53496679999999
   },
   "subagents": {
     "inputTokens": 20,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 446,
+      "inputTokens": 460,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 636420,
-      "cacheReadTokens": 44530393,
-      "outputTokens": 153337,
-      "thinkingTokens": 67905,
-      "responses": 216,
-      "costUsd": 17.065962599999988
+      "cacheWrite1hTokens": 650952,
+      "cacheReadTokens": 46082754,
+      "outputTokens": 155448,
+      "thinkingTokens": 68435,
+      "responses": 223,
+      "costUsd": 17.53496679999999
     },
     "claude-fable-5-2/standard": {
       "inputTokens": 20,
@@ -179,8 +179,8 @@
   "branchLines": {
     ".md": 1043,
     ".json": 8,
-    ".ts": 16303,
-    ".wgsl": 4072,
+    ".ts": 16314,
+    ".wgsl": 4083,
     ".tsx": 6,
     ".yaml": 332,
     ".scss": 7
