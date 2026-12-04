@@ -1,12 +1,14 @@
 ---
 description: >-
-  Put paused work on the shelf so the branch can merge and the work restarts
-  later from one prompt, or take it back off. `/shelve <topic>` moves the paused
-  plan, and what restarting needs of the working files, into `docs/<topic>/`,
-  which `/finalize` does not sweep; `/shelve take <topic> [guidance]` puts the
-  plan back under `docs/plans/` and continues it through `/go`. Use when the
-  operator says "shelve", "put this on the shelf", "keep this past the merge",
-  "we'll come back to this", or names a shelf to pick back up.
+  Both ends of paused work that outlives its branch's merge: shelving it, and
+  taking it back up. `/shelve <topic>` moves the paused plan, and what
+  restarting needs of the working files, into `docs/<topic>/`, which `/finalize`
+  does not sweep. `/shelve take <topic> [guidance]` restarts it: the plan goes
+  back under `docs/plans/` and continues through `/go`. Shelve when the operator
+  says "shelve", "put this on the shelf", "keep this past the merge", "we'll
+  come back to this". Take when they ask to resume, unshelve, pick back up or
+  get back to work that has a `docs/<topic>/plan.md` — "take island off the
+  shelf", "back to the island", "resume the island work" — in any words.
 ---
 
 `/finalize` sweeps `docs/plans/` and `docs/remove-before-merging/` before every
