@@ -385,8 +385,8 @@ the `reports/*.md` for the package it takes up.
   snow and alpine stripes, swell heading from wind), `/dry` and `/tend-prose`
   over the run's diff (no package ran them), then three.js removed.
 - **Swept by the merge**: a `docs/remove-before-merging/` path named here is
-  `git show f9208fbf:<path>` (`refs/pull/299/head` keeps it). The run resumes
-  on `/carte-blanche resume island`.
+  `git show f9208fbf:<path>` (`refs/pull/299/head` keeps it). To resume, copy
+  this file to `docs/plans/island-one-renderer.paused.md`.
 
 ## DRY notes
 
