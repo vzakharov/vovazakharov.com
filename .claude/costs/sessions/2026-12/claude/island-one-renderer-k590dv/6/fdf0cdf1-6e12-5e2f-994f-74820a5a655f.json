@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 458,
+    "inputTokens": 470,
     "cacheWrite5mTokens": 112129,
-    "cacheWrite1hTokens": 629005,
-    "cacheReadTokens": 44219662,
-    "outputTokens": 158388,
-    "thinkingTokens": 71238,
-    "responses": 219,
-    "costUsd": 18.354314399999993
+    "cacheWrite1hTokens": 637294,
+    "cacheReadTokens": 45509799,
+    "outputTokens": 162999,
+    "thinkingTokens": 71423,
+    "responses": 225,
+    "costUsd": 18.770921799999993
   },
   "estimate": {
     "at": "2026-12-04T20:42:26.675Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_016Z4TKoDBfec1KkPu7fn97p",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T20:37:36.939Z",
-  "lastResponseAt": "2026-12-04T21:35:01.911Z",
+  "lastResponseAt": "2026-12-04T21:38:13.976Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 438,
+    "inputTokens": 450,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 629005,
-    "cacheReadTokens": 43676857,
-    "outputTokens": 149019,
-    "thinkingTokens": 67720,
-    "responses": 212,
-    "costUsd": 16.74954339999999
+    "cacheWrite1hTokens": 637294,
+    "cacheReadTokens": 44966994,
+    "outputTokens": 153630,
+    "thinkingTokens": 67905,
+    "responses": 218,
+    "costUsd": 17.16615079999999
   },
   "subagents": {
     "inputTokens": 20,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 438,
+      "inputTokens": 450,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 629005,
-      "cacheReadTokens": 43676857,
-      "outputTokens": 149019,
-      "thinkingTokens": 67720,
-      "responses": 212,
-      "costUsd": 16.74954339999999
+      "cacheWrite1hTokens": 637294,
+      "cacheReadTokens": 44966994,
+      "outputTokens": 153630,
+      "thinkingTokens": 67905,
+      "responses": 218,
+      "costUsd": 17.16615079999999
     },
     "claude-fable-5-2/standard": {
       "inputTokens": 20,
@@ -179,8 +179,8 @@
   "branchLines": {
     ".md": 1043,
     ".json": 8,
-    ".ts": 16300,
-    ".wgsl": 4069,
+    ".ts": 16314,
+    ".wgsl": 4083,
     ".tsx": 6,
     ".yaml": 332,
     ".scss": 7
