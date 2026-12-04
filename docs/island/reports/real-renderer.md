@@ -1,6 +1,6 @@
 # The `real` renderer: closing report
 
-From `session_01WLCYzyBC6X23XW5L3Ne5hb`, branch `claude/island-real-renderer`, head 880022e9 at 09:28Z on 2026-12-03 (the belts in 5eb5b5e8, their pairs in 1d1b5642). The session's brief and its exchange with the lead are in `brief-real-renderer.md` beside this file.
+From `session_01WLCYzyBC6X23XW5L3Ne5hb`, branch `claude/island-real-renderer`, head 880022e9 at 09:28Z on 2026-12-03 (the belts in 5eb5b5e8, their pairs in 1d1b5642). The session's brief and its exchange with the lead are in `docs/remove-before-merging/island-one-renderer-k590dv/brief-real-renderer.md`.
 
 ## What stands
 

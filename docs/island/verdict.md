@@ -2,7 +2,7 @@
 
 The run stopped here at the operator's word: "okay, let's wrap it up. the work
 is useful but not usable". Their four points, verbatim, each with the frame it
-came with under `docs/remove-before-merging/frames/operator-verdict/` and its
+came with under `docs/island/frames/verdict/` and its
 pose (world 1, from preview slot 2, built from 80285672):
 
 1. "the clouds are just patterns, nothing near lifelike. Idk if there was an
@@ -31,7 +31,7 @@ pose (world 1, from preview slot 2, built from 80285672):
    one sheet instead of moving as waves.
 
 The operator, closing: "let's wrap it up but keep it as the starter for the
-next run". The lead branch is that starter: the next run begins from it and
+next run". The run's code, merged, is that starter: the next run begins from it and
 from this file.
 
 ## What the next session settles first
@@ -43,14 +43,14 @@ These are readings of the frames, not yet checked against the code:
   ground only at a few sample points, so between them the ground can stand over
   the water and hide the ribbon. A coarse tile whose land is not carved would
   do the same. Shoot that pose with the settling off to tell the two apart.
-- **The straight bank** is what `report-river-water-2.md` § "Left" already
+- **The straight bank** is what `reports/river-water-2.md` § "Left" already
   admits: the carve scales the relief down toward the river, so the shelf has
   nothing to wander by. A level surface meeting the ground (the sea's way) only
   wanders where the ground keeps its full relief.
 - **The sawtooth walls** fit the carve cutting the channel at the stations'
   spacing, with the bank's slope never smoothed between them. The bare walls
   are what settling leaves when it sinks the water well below the coarse
-  ground: the "trench" in `report-river-water-2.md` § "Left".
+  ground: the "trench" in `reports/river-water-2.md` § "Left".
 - **The still water, or water moving as one sheet,** fits the ripples fading
   with the pixel's footprint too early, and their octaves all scrolling at a
   single speed, so they slide rather than evolve.

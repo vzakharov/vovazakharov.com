@@ -155,7 +155,7 @@ move) and the new one — and a member's report gives the command that reproduce
 the pose. The first case, also the operator's: a three.js twin, in `plain` and
 `fine`, of the renderer's first-tile frame (the inlet from 10 km), shot from a
 tree without the renderer's changes; the lead's tree shoots it into
-`docs/remove-before-merging/frames/baseline/`. The keeper lays that zone's four
+`docs/island/frames/baseline/`. The keeper lays that zone's four
 newest frames as a 2×2.
 
 2026-12-02, 23:38Z and 23:41Z, to the lead:
@@ -341,30 +341,29 @@ is the lead's: read it, never edit it.
   frame of the inlet from above: world 1,
   `--shot <name>:19.968265,4.750977,10000,0,0` (the inlet's beach, 10 km up,
   facing north, level, clock unset); its three.js side is
-  `docs/remove-before-merging/frames/baseline/first-tile-10km-{plain,fine}.jpg`.
+  `docs/island/frames/baseline/first-tile-10km-{plain,fine}.jpg`.
 - **Merged is not wired**: your work ends plugged in where your brief says, on
   the page, reachable by a person.
 
 ## Built, in flight, left
 
 Paused 2026-12-03T16:50Z, by the operator: "useful but not usable", "keep it as
-the starter for the next run". The lead branch,
-`claude/island-one-renderer-k590dv`, is that starter. **The next run reads, in
-this order**: `docs/remove-before-merging/island-one-renderer-k590dv/verdict.md`
-(the operator's five points, frames and poses, which come before every list
-below); this section; `revive.md` beside it (their words, the decisions); then
-the `report-*.md` for the package it takes up.
+the starter for the next run". The run's code lands on `main` as that starter,
+and this directory with it. **The next run reads, in this order**:
+`verdict.md` (the operator's five points, frames and poses, which come before
+every list below); this section; `revive.md` (their words, the decisions); then
+the `reports/*.md` for the package it takes up.
 
 - **Built, and on the page as the fourth look, `real` (key 4)**: a raw-WebGPU
   tile renderer with no three.js under it, on the frame kit
   (`@/gpu/shared/{shader,view,frame,bloom,temporal}`, which the cube imports
   back) and lit by the air as lookup tables (`@/nature/shared/air`). In it, each
-  with a report: the land coloured by climate belt (`report-real-renderer.md`,
-  `report-climate.md`); trees with leaves and needles and a far canopy
-  (`report-trees.md`); rivers as water settled into carved valleys
-  (`report-rivers.md`, `report-river-water{,-2}.md`); a sea with FFT waves, sky
-  mirror, glitter, shallows and surf (`report-sea.md`); a cloud shell
-  (`report-real-clouds.md`).
+  with a report: the land coloured by climate belt (`reports/real-renderer.md`,
+  `reports/climate.md`); trees with leaves and needles and a far canopy
+  (`reports/trees.md`); rivers as water settled into carved valleys
+  (`reports/rivers.md`, `reports/river-water{,-2}.md`); a sea with FFT waves, sky
+  mirror, glitter, shallows and surf (`reports/sea.md`); a cloud shell
+  (`reports/real-clouds.md`).
 - **Built under it**: the cube's outdoors as `@/nature/shared/*`, the cube
   pixel-identical; the climate model; the drainage network, built in a worker;
   the browser pick for WebGPU shoots.
@@ -375,7 +374,7 @@ the `report-*.md` for the package it takes up.
 - **Seen where**: https://preview2.vovazakharov.com/island (slot 2, republished
   from the lead branch); the board,
   https://claude.ai/artifact/QFpMrJiGMFhjx8PQUHy834, every card a before/after
-  pair; frames under `docs/remove-before-merging/frames/`.
+  pair.
 - **Left, first**: `verdict.md`'s points (clouds that read as weather, rivers
   that stay whole, fractal banks with no trench or sawtooth, water that moves as
   waves, a night); shadows; frame time (10–23 fps on the operator's machine,
@@ -385,8 +384,9 @@ the `report-*.md` for the package it takes up.
 - **Left, last**: the board's open items (straight coasts, meadow clearings,
   snow and alpine stripes, swell heading from wind), `/dry` and `/tend-prose`
   over the run's diff (no package ran them), then three.js removed.
-- **Not for `main` as it stands**: everything under
-  `docs/remove-before-merging/` goes before a merge.
+- **Swept by the merge**: a `docs/remove-before-merging/` path named here is
+  `git show f9208fbf:<path>` (`refs/pull/299/head` keeps it). To resume, copy
+  this file to `docs/plans/island-one-renderer.paused.md`.
 
 ## DRY notes
 

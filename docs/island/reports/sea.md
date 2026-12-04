@@ -49,5 +49,5 @@ Before is `--look fine`, after `--look real`, world 1:
 - **The air's glow store past the cap.**
 - **A few pinkish specks**, a pixel or two, at island edges in the shallows from 10 km; unexplained.
 - **Displaced geometry.**
-- **Canopy patches over the water along the shore** show in `inlet-100m-after.jpg`; they are the trees' far canopy (`report-trees.md`).
+- **Canopy patches over the water along the shore** show in `inlet-100m-after.jpg`; they are the trees' far canopy (`trees.md`).
 - `/dry` and `/tend-prose` were not run on this branch.

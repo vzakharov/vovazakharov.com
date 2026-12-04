@@ -1,6 +1,6 @@
 # Clouds in `real`: final report
 
-Session `session_01WLCYzwwRqtkDqsgcfCE49k`, branch `claude/island-real-clouds`, off the lead branch at 5176a22e; the head is the commit that adds this report. Frames: `docs/remove-before-merging/frames/real-clouds/`. Brief: `brief-real-clouds.md` beside this file.
+Session `session_01WLCYzwwRqtkDqsgcfCE49k`, branch `claude/island-real-clouds`, off the lead branch at 5176a22e; the head is the commit that adds this report. Frames: `docs/remove-before-merging/frames/real-clouds/`. Brief: `docs/remove-before-merging/island-one-renderer-k590dv/brief-real-clouds.md`.
 
 ## What stands
 

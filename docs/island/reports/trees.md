@@ -18,6 +18,6 @@ Session `session_01WLCYzxMpXsEPqwfD9YEGGg`, branch `claude/island-trees`, final 
 - **The canopy has no trunks**, and its ray is coarse (14 stops over 70 m).
 - **Conifers are thin, and their needles alias.**
 - **Colour was not checked in linear HDR.**
-- **Tree meshes ignore the climate belt**: `Belt.keeps` should thin them (also in `report-real-renderer.md`).
+- **Tree meshes ignore the climate belt**: `Belt.keeps` should thin them (also in `real-renderer.md`).
 - **Gaps in the seam**: the tenant's key and `except`; private land vertex buffers; no height over the ground in `FrameView`; the depth-only pass cannot alpha-test leaf cards; the `TREE_GROWTH` table.
 - `/dry` and `/tend-prose` were not run on this branch.
