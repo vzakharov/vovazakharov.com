@@ -99,11 +99,14 @@ fn riverVertex(vertex: RiverVertex) -> RiverVarying {
 const RIPPLE_STEP = 0.05;
 /// A ripple's own pace across the water, as a share of a free water wave's
 /// as long as its span.
-const RIPPLE_PACE = 0.3;
-/// How many spans a ripple's crest runs along.
-const RIPPLE_CREST = 3.0;
+const RIPPLE_PACE = 0.6;
 /// Periods of its wave each roll of a ripple's lattice lasts.
 const RIPPLE_ROLL = 3.5;
+/// How far a ripple's lattice is bent, in spans, and over how many spans the
+/// bend turns: so its crests never line up with one another, which far off
+/// would rule the water with lines.
+const RIPPLE_WARP = 0.3;
+const RIPPLE_WARP_WAVE = 4.0;
 
 /// How much one roll of \`valueNoise\` at \`at\` changes over a \`RIPPLE_STEP\`
 /// along each of the lattice's axes.
@@ -117,7 +120,8 @@ fn rippleSlope(at: vec2f, salt: u32) -> vec2f {
 }
 
 /// One octave of ripples: value noise on a lattice \`span\` metres across and
-/// \`RIPPLE_CREST\` spans along its crests, turned \`turn\` radians off the flow,
+/// \`crest\` spans along its crests, bent so the crests wander, turned \`turn\`
+/// radians off the flow,
 /// ridden down it at \`speed\` times the river's pace and running across the
 /// water along the lattice's x at a share of a water wave's own pace, \`steep\`
 /// its height over its span, \`salt\` its roll — added to \`waves\` at \`plan\`,
@@ -135,17 +139,22 @@ fn ripple(
   turn: f32,
   speed: f32,
   steep: f32,
+  crest: f32,
   salt: u32,
 ) {
-  let shown = smoothstep(2.0, 6.0, span / pixel);
+  let shown = smoothstep(4.0, 10.0, span / pixel);
   let height = steep * span;
   if (shown > 0.0) {
     let turned = mat2x2f(cos(turn), sin(turn), -sin(turn), cos(turn));
     let ridden = plan - vec2f(speed * RIVER_FLOWS * frame.clock.x, 0.0);
     let period = sqrt(RADIANS_A_TURN * span / SEA_GRAVITY);
     let run = RIPPLE_PACE * span / period * frame.clock.x;
-    let cell = span * vec2f(1.0, RIPPLE_CREST);
-    let at = (turned * ridden - vec2f(run, 0.0)) / cell;
+    let cell = span * vec2f(1.0, crest);
+    let moving = turned * ridden - vec2f(run, 0.0);
+    let slow = moving / (RIPPLE_WARP_WAVE * span);
+    let bend =
+      vec2f(valueNoise(slow, salt + 31u), valueNoise(slow, salt + 37u));
+    let at = (moving + RIPPLE_WARP * span * (2.0 * bend - 1.0)) / cell;
     // Rolls in turn, the next blended in as the last goes; the blend keeps
     // the slopes' spread whole halfway.
     let age = frame.clock.x / (RIPPLE_ROLL * period);
@@ -174,10 +183,10 @@ fn riverFragment(in: RiverVarying) -> @location(0) vec4f {
   let pixel = max(sqrt(length(dpdx(in.about)) * length(dpdy(in.about))), 1e-3);
   var waves: Waves;
   waves.spread = vec3f(UNSEEN_SPREAD, UNSEEN_SPREAD, 0.0);
-  ripple(&waves, in.plan, pixel, 5.3, 0.3, 1.0, 0.1, 71u);
-  ripple(&waves, in.plan, pixel, 2.2, -1.1, 0.9, 0.11, 72u);
-  ripple(&waves, in.plan, pixel, 0.93, 2.0, 1.1, 0.12, 73u);
-  ripple(&waves, in.plan, pixel, 0.41, -2.6, 0.95, 0.12, 74u);
+  ripple(&waves, in.plan, pixel, 5.3, 0.35, 1.0, 0.1, 3.0, 71u);
+  ripple(&waves, in.plan, pixel, 2.2, -0.9, 0.9, 0.11, 3.0, 72u);
+  ripple(&waves, in.plan, pixel, 0.93, 1.5, 1.1, 0.12, 2.0, 73u);
+  ripple(&waves, in.plan, pixel, 0.41, -2.2, 0.95, 0.12, 2.0, 74u);
   let lit =
     waterLight(in.about, normal, lobes, waves, max(in.column, 0.0), RIVER_BED);
   let water = clamp(lit.water, vec3f(0.0), vec3f(WATER_BRIGHTEST));
