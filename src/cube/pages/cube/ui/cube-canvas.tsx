@@ -166,7 +166,7 @@ export function CubeCanvas({
               offeringRef.current = true;
               setOffer(signed);
             },
-            holding: () => offeringRef.current,
+            offering: () => offeringRef.current,
           },
         );
       })
