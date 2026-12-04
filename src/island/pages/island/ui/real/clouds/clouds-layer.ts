@@ -17,6 +17,7 @@ import { CLOUDS_MARCH } from './clouds-march.shader.generated';
 import { bakeCloudNoise } from './clouds-noise';
 import { ANCHORED, PERIODS, WIND } from './clouds-numbers';
 import { CLOUDS_SHOW } from './clouds-show.shader.generated';
+import { cloudWeather } from './clouds-weather';
 
 /** The march's target, light and what it lets through. */
 const LIGHT_FORMAT = 'rgba16float';
@@ -27,20 +28,23 @@ const FRONT_FORMAT = 'r32float';
 const into = (value: number, period: number) =>
   ((value % period) + period) % period;
 
-/** The weather stands still; the clouds in it drift with the wind. */
+/** The bends stand still; the clouds they bend drift with the wind. */
 const DRIFTING: ReadonlySet<(typeof ANCHORED)[number]> = new Set([
   'body',
   'swell',
   'fine',
 ]);
 
-/** The block's anchors for `view`: where the eye lies on each period. */
+/**
+ * The block for `view`: where the eye lies on each period, then the eye
+ * itself drifted against the wind.
+ */
 function packAnchors(block: Float32Array, { eye, seconds }: FrameView): void {
+  const [x, y, z] = eye;
+  const [windX, windY, windZ] = WIND;
   for (const [index, name] of ANCHORED.entries()) {
     const drift = DRIFTING.has(name) ? seconds : 0;
     const period = PERIODS[name];
-    const [x, y, z] = eye;
-    const [windX, windY, windZ] = WIND;
     block.set(
       [
         into(x - windX * drift, period),
@@ -50,6 +54,10 @@ function packAnchors(block: Float32Array, { eye, seconds }: FrameView): void {
       4 * index,
     );
   }
+  block.set(
+    [x - windX * seconds, y - windY * seconds, z - windZ * seconds],
+    4 * ANCHORED.length,
+  );
 }
 
 /** The march's two targets at half the frame's size, and the show's group over them. */
@@ -69,6 +77,7 @@ type HalfFrame = Readonly<Sized> &
 export function cloudsLayer(stage: Stage): Layer {
   const { device, scene, frameLayout, airLayout, airGroup, counts } = stage;
   const noise = bakeCloudNoise(device);
+  const weather = cloudWeather(device);
   const fragment = GPUShaderStage.FRAGMENT;
   const marchLayout = device.createBindGroupLayout({
     label: 'clouds march',
@@ -79,6 +88,11 @@ export function cloudsLayer(stage: Stage): Layer {
         binding,
         visibility: fragment,
         texture: { viewDimension: '3d' as const },
+      })),
+      ...[4, 5].map((binding) => ({
+        binding,
+        visibility: fragment,
+        texture: { viewDimension: 'cube' as const },
       })),
     ],
   });
@@ -98,7 +112,7 @@ export function cloudsLayer(stage: Stage): Layer {
       targets: [{ format: LIGHT_FORMAT }, { format: FRONT_FORMAT }],
     },
   });
-  const anchors = new Float32Array(4 * ANCHORED.length);
+  const anchors = new Float32Array(4 * (ANCHORED.length + 1));
   const anchorBuffer = device.createBuffer({
     label: 'clouds block',
     size: anchors.byteLength,
@@ -122,6 +136,7 @@ export function cloudsLayer(stage: Stage): Layer {
       },
       { binding: 2, resource: noise.shape },
       { binding: 3, resource: noise.detail },
+      ...weather.views.map((resource, k) => ({ binding: 4 + k, resource })),
     ],
   });
   // The march's own frame block: the eye's, at the half size it draws at.
@@ -233,6 +248,7 @@ export function cloudsLayer(stage: Stage): Layer {
       const width = Math.max(1, Math.ceil(view.viewport.width / 2));
       const height = Math.max(1, Math.ceil(view.viewport.height / 2));
       const targets = halfFor(width, height);
+      weather.update(encoder, view.seconds);
       const frame = packFrame({ ...view, viewport: { width, height } });
       device.queue.writeBuffer(halfBlock, 0, frame);
       packAnchors(anchors, view);
@@ -273,6 +289,7 @@ export function cloudsLayer(stage: Stage): Layer {
     },
     dispose: () => {
       noise.dispose();
+      weather.dispose();
       half?.dispose();
       anchorBuffer.destroy();
       halfBlock.destroy();

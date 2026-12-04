@@ -26,18 +26,17 @@ export const NOISE_SIZES = { shape: 64, detail: 32 } as const;
  * Metres each sampling of the noise repeats over, along each of the planet's
  * axes: the cloud bodies, a wider swell sampled from the same volume at a
  * span no whole number of bodies fits, so neither repeat shows, the detail
- * that frays them, and the weather that says where which kind stands.
+ * that frays them, and the wide noise that bends them all.
  */
 export const PERIODS = {
   body: 14_000,
   swell: 41_000,
   fine: 1700,
-  weather: 2_600_000,
   kind: 1_100_000,
 } as const;
 
 /** The order of `PERIODS` in the block's anchors. */
-export const ANCHORED = ['body', 'swell', 'fine', 'weather', 'kind'] as const;
+export const ANCHORED = ['body', 'swell', 'fine', 'kind'] as const;
 
 /**
  * The wind that carries the deck, metres a second along the planet's own
@@ -46,16 +45,15 @@ export const ANCHORED = ['body', 'swell', 'fine', 'weather', 'kind'] as const;
  */
 export const WIND = [5.2, 0.8, 2.6] as const;
 
-/** Heights over the sea, metres: each kind's floor and roof, and the ice cloud's sheet. */
-const DECK = {
-  stratus: { base: 800, top: 1700 },
-  cumulus: { base: 1500, low: 2800, high: 6000 },
-  cirrus: 9000,
-} as const;
+/**
+ * Heights over the sea, metres: the lowest base and the highest top the
+ * weather gives any low or deep cloud, and the ice cloud's sheet.
+ */
+const DECK = { floor: 600, roof: 11_000, cirrus: 10_000 } as const;
 
 /**
  * The deck's numbers as `clouds-deck.wgsl` holds them: the salts, the
- * periods in the order of the block's anchors, and the kinds' heights.
+ * periods in the order of the block's anchors, and the deck's heights.
  */
 export const CLOUDS_NUMBERS = wgsl(
   'island/pages/island/ui/real/clouds/clouds-numbers',
@@ -68,14 +66,9 @@ ${ANCHORED.map((name, index) => `const CLOUDS_${name.toUpperCase()} = ${String(i
 const CLOUDS_ANCHORS = ${String(ANCHORED.length)};
 const SHAPE_TEXELS = ${f32(NOISE_SIZES.shape)};
 const DETAIL_TEXELS = ${f32(NOISE_SIZES.detail)};
-const STRATUS_BASE = ${f32(DECK.stratus.base)};
-const STRATUS_TOP = ${f32(DECK.stratus.top)};
-const CUMULUS_BASE = ${f32(DECK.cumulus.base)};
-const CUMULUS_LOW = ${f32(DECK.cumulus.low)};
-const CUMULUS_HIGH = ${f32(DECK.cumulus.high)};
 const CIRRUS_HEIGHT = ${f32(DECK.cirrus)};
-/// The deck's floor and roof: the lowest kind's base, the highest one's top.
-const DECK_FLOOR = ${f32(Math.min(DECK.stratus.base, DECK.cumulus.base))};
-const DECK_ROOF = ${f32(Math.max(DECK.stratus.top, DECK.cumulus.high))};
+/// The deck's floor and roof: the lowest base, the highest top.
+const DECK_FLOOR = ${f32(DECK.floor)};
+const DECK_ROOF = ${f32(DECK.roof)};
 `,
 );

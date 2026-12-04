@@ -9,6 +9,7 @@ import { CLOUD_PHASE } from '@/nature/shared/sky';
 import { AIR_LIT, FRAME_BLOCK, LAMPS, RAY } from '@/island/shared/frame';
 
 import { CLOUDS_DECK } from './clouds-deck.shader.generated';
+import { CLOUDS_HEAPS } from './clouds-heaps.shader.generated';
 import { CLOUDS_NUMBERS } from './clouds-numbers';
 
 export const CLOUDS_MARCH = wgsl(
@@ -81,7 +82,7 @@ struct Clouded {
 /// point \`height\` over the sea, \`lift\` its sun's cosine to up there, with
 /// \`depth\` the optical depth between it and the sun, \`phases\` the phase of
 /// each order of scattering along the eye's ray, and \`shell\` its height
-/// within the deck, 0 to 1.
+/// within its cloud's layer, 0 to 1.
 fn deckLight(
   height: f32,
   lift: f32,
@@ -125,19 +126,23 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
     }
     let step = max(pace, (t - span.x) * 0.02);
     let about = dir * t;
-    let weather = weatherAt(about);
-    if (weather.cumulus + weather.stratus < 0.01) {
-      t += 2.0 * step;
-      continue;
-    }
     let centre = eye + about;
     let radius = length(centre);
+    let weather = weatherAt(about, centre / radius);
     let height = radius - PLANET_RADIUS;
+    // Outside the layer the weather gives this column, nothing to read.
+    if (height <= weather.base || height >= weather.ceil) {
+      t += step;
+      continue;
+    }
     let footprint = t * texel;
-    let water = deckWater(about, height, weather, footprint, true);
+    let heaps =
+      heapsAt(driftedWay(about), weather.amount, weather.flat, footprint);
+    let water = deckWater(about, height, weather, heaps, footprint, true);
     if (water > 0.0) {
       let lift = dot(centre / radius, air.sun);
-      // The cloud between the point and the sun, in strides that lengthen.
+      // The cloud between the point and the sun, in strides that lengthen,
+      // through the heap the point is in.
       var depth = 0.0;
       var reach = 0.0;
       var stride = 90.0;
@@ -145,13 +150,17 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
         let toward = about + air.sun * (reach + 0.5 * stride);
         let up = length(eye + toward) - PLANET_RADIUS;
         depth +=
-          deckWater(toward, up, weather, footprint + reach, false) * stride;
+          deckWater(toward, up, weather, heaps, footprint + reach, false)
+            * stride;
         reach += stride;
         stride *= 2.5;
       }
       let sigma = water * DECK_EXTINCTION;
-      let shell =
-        clamp((height - DECK_FLOOR) / (DECK_ROOF - DECK_FLOOR), 0.0, 1.0);
+      let shell = clamp(
+        (height - weather.base) / (weather.ceil - weather.base),
+        0.0,
+        1.0,
+      );
       let lit =
         deckLight(height, lift, depth * DECK_EXTINCTION, phases, shell) * sigma;
       let kept = exp(-sigma * step);
@@ -188,8 +197,9 @@ fn cirrusOn(dir: vec3f, cosine: f32) -> Clouded {
     return none;
   }
   let about = dir * t;
-  let weather = weatherAt(about);
-  if (weather.cirrus <= 0.0) {
+  let centre = frame.zenith.xyz * (PLANET_RADIUS + h) + about;
+  let weather = weatherAt(about, normalize(centre));
+  if (weather.ice <= 0.0) {
     return none;
   }
   let footprint = t * pixelSpan();
@@ -207,12 +217,11 @@ fn cirrusOn(dir: vec3f, cosine: f32) -> Clouded {
   let thin =
     0.45
       * veil
-      * weather.cirrus
+      * weather.ice
       * smoothstep(0.48, 0.72, 0.6 * streak.r + 0.4 * streak.b);
   if (thin <= 0.0) {
     return none;
   }
-  let centre = frame.zenith.xyz * (PLANET_RADIUS + h) + about;
   let lift = dot(normalize(centre), air.sun);
   let sun = airSunlight(CIRRUS_HEIGHT, lift);
   let sky = airSkylight(CIRRUS_HEIGHT, lift) + cloudNight();
@@ -269,5 +278,6 @@ fn cloudsMarchFragment(@builtin(position) at: vec4f) -> CloudTexel {
   AIR_LIGHT,
   CLOUD_PHASE,
   CLOUDS_DECK,
+  CLOUDS_HEAPS,
   CLOUDS_NUMBERS,
 );
