@@ -51,7 +51,7 @@ const LEAST_DIP = 0.3;
  * before's swing), so its water's edge has bays and points at every scale.
  */
 const WANDER = 0.45;
-const WANDER_WAVES = [90, 41, 19, 8.7, 4, 1.8] as const;
+const WANDER_WAVES = [210, 90, 41, 19, 8.7, 4, 1.8] as const;
 const WANDER_ROUGH = 0.6;
 /** The noise layer the banks wander by: any constant, the same in every world. */
 const WANDER_SALT = 0x5e_a4_17;
