@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 87,
+    "inputTokens": 97,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 124694,
-    "cacheReadTokens": 6981385,
-    "outputTokens": 29501,
-    "thinkingTokens": 12369,
-    "responses": 44,
-    "costUsd": 2.984197
+    "cacheWrite1hTokens": 131755,
+    "cacheReadTokens": 7961153,
+    "outputTokens": 31595,
+    "thinkingTokens": 13322,
+    "responses": 49,
+    "costUsd": 3.2785585999999998
   },
   "estimate": {
     "at": "2026-12-04T05:13:26.126Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzwpeZQF4gEqGF2rcAK",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T05:03:32.507Z",
-  "lastResponseAt": "2026-12-04T05:15:01.897Z",
+  "lastResponseAt": "2026-12-04T05:16:27.035Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 87,
+    "inputTokens": 97,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 124694,
-    "cacheReadTokens": 6981385,
-    "outputTokens": 29501,
-    "thinkingTokens": 12369,
-    "responses": 44,
-    "costUsd": 2.984197
+    "cacheWrite1hTokens": 131755,
+    "cacheReadTokens": 7961153,
+    "outputTokens": 31595,
+    "thinkingTokens": 13322,
+    "responses": 49,
+    "costUsd": 3.2785585999999998
   },
   "subagents": {
     "inputTokens": 0,
@@ -79,21 +79,23 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 87,
+      "inputTokens": 97,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 124694,
-      "cacheReadTokens": 6981385,
-      "outputTokens": 29501,
-      "thinkingTokens": 12369,
-      "responses": 44,
-      "costUsd": 2.984197
+      "cacheWrite1hTokens": 131755,
+      "cacheReadTokens": 7961153,
+      "outputTokens": 31595,
+      "thinkingTokens": 13322,
+      "responses": 49,
+      "costUsd": 3.2785585999999998
     }
   },
-  "warnings": [],
+  "warnings": [
+    "1 responses were written with the usage their stream started with — no `stop_reason`, as a subagent's transcript writes each one — and no event to correct it, so their output tokens are a floor"
+  ],
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 261,
+    "chat": 307,
     "review": 0,
     "threads": 0
   },
@@ -101,7 +103,7 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 5602,
-    ".staged": 54,
+    ".staged": 56,
     ".json": 8,
     ".ts": 15939,
     ".wgsl": 3952,
