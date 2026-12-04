@@ -1,0 +1,141 @@
+@use '../../../../../../styles/unseen';
+
+// The map's colours, read by its painter off whichever canvas it draws.
+.canvas {
+  --atlas-fog: rgb(0 0 0 / 55%);
+  --atlas-floor: rgb(235 228 210 / 85%);
+  --atlas-wall: rgb(40 36 30 / 95%);
+  --atlas-door: rgb(196 120 52 / 95%);
+  --atlas-portal: rgb(52 118 214 / 95%);
+  --atlas-me: rgb(214 48 48);
+
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+// The corner map, bottom right, out of the way of the floor's line and the
+// hint: a press on it opens the floor.
+.corner {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  width: 168px;
+  height: 168px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 4px;
+}
+
+// The whole corner as the one thing a press on it does.
+.press {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+// The corner's name, for a screen reader alone.
+.unseen {
+  @include unseen.text;
+}
+
+// The whole floor, over everything, taking every pointer for its pan: a
+// dialog with the browser's own box taken off it.
+.whole {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+%button {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  padding: 6px 14px;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 4px;
+  background: rgb(0 0 0 / 45%);
+  color: rgb(255 255 255 / 92%);
+  font:
+    600 14px / 1.4 system-ui,
+    sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.close {
+  @extend %button;
+}
+
+// The whole floor's zoom and centre.
+.steers {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 6px;
+}
+
+.steer {
+  @extend %button;
+
+  position: static;
+  min-width: 36px;
+
+  // A switch that is on: centre while the view follows the player.
+  &[aria-pressed='true'] {
+    background: rgb(255 255 255 / 85%);
+    color: rgb(0 0 0 / 85%);
+  }
+}
+
+// On a touch screen, which has no `M`, the map's own switch.
+.toggle {
+  @extend %button;
+
+  top: 44px;
+}
+
+// Said where the browser keeps no map past the page.
+.note {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: 0;
+  padding: 2px 6px;
+  background: rgb(0 0 0 / 55%);
+  color: rgb(255 255 255 / 85%);
+  font:
+    11px / 1.3 system-ui,
+    sans-serif;
+  text-align: left;
+
+  .whole & {
+    position: fixed;
+    right: auto;
+    bottom: 12px;
+    left: 12px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+}

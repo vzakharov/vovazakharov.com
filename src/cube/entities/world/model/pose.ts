@@ -1,4 +1,4 @@
-import type { Scaling } from '@/scene/shared/lib/plane';
+import type { Placed, Scaling } from '@/scene/shared/lib/plane';
 
 import type { Room } from './room';
 
@@ -6,8 +6,7 @@ import type { Room } from './room';
 export type InRoom = { u: number; v: number };
 
 /** A thing mounted in a room: its foot, in the room's frame, and the way it faces. */
-export type WallMounted = {
-  at: InRoom;
+export type WallMounted = Placed<InRoom> & {
   /** The unit direction it faces, into the room. */
   facing: InRoom;
 };

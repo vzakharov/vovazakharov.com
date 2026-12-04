@@ -4,10 +4,12 @@ export {
   encodeAddress,
   type Hatched,
 } from './model/address';
+export { type Shut, shutOf } from './model/chart';
 export {
   type Ajar,
   doorFrame,
   doorLeaf,
+  DOORWAY_CLEAR,
   DOORWAY_DEEP,
   type Facing,
   leafLine,
@@ -50,6 +52,7 @@ export {
   carried,
   farSideOf,
   isBeyond,
+  isPortal,
   pastDoorway,
   roomBeyond,
   wayThrough,
@@ -73,6 +76,7 @@ export {
   UP,
 } from './model/quad';
 export {
+  type Cell,
   type Floored,
   type InRoomOf,
   isRoom,

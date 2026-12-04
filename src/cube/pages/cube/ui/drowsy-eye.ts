@@ -2,6 +2,7 @@
 
 import type { CanDispose, Sized } from '@/kernel/shared/typings';
 
+import { installConsole } from '@/cube/shared/console';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Seen } from '@/cube/shared/lib/vec';
 import { assemble } from '@/cube/shared/shader';
@@ -11,7 +12,7 @@ import { SCENE_FORMAT } from './bloom';
 import { COVER } from './cover.shader.generated';
 import { jitterOf, lowSizeOf, type Share, shifted } from './drowsy-phases';
 import { DROWSY_RESOLVE } from './drowsy-resolve.shader.generated';
-import { drowsiness, installConsole } from './drowsy-settings';
+import { drowsiness } from './drowsy-settings';
 import { beginRepeat, type Repeat, repeatsOf } from './slowdown';
 
 /** What each pixel's trust in its history is kept as. */
@@ -36,8 +37,8 @@ type LowPass = Portioned & {
 };
 
 /**
- * The drowsy eye, set from the browser's console as `cube` for as long as
- * it lives: off, every frame is drawn whole and no history is held.
+ * The drowsy eye, set from the browser's console through `cube` for as long
+ * as it lives: off, every frame is drawn whole and no history is held.
  */
 export type DrowsyEye = CanDispose & {
   /** How each stage of the next frame is encoded under the slowdown. */
@@ -82,7 +83,11 @@ const cleared = (view: GPUTextureView): GPURenderPassColorAttachment => ({
 
 export function createDrowsyEye(device: GPUDevice): DrowsyEye {
   const { settings, console: knobs } = drowsiness();
-  const installed = installConsole(knobs);
+  const installed = installConsole({
+    ...knobs,
+    /** The commit the page was built from, telling a tab open since an older deploy apart. */
+    build: () => process.env.NEXT_PUBLIC_COMMIT ?? 'dev',
+  });
   const shader = device.createShaderModule({
     code: assemble([DROWSY_RESOLVE, COVER]),
   });

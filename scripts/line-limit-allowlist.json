@@ -34,7 +34,7 @@
   "src/mushrooms/scripts/lib/play-insects.ts": 419,
   "src/mushrooms/scripts/lib/play-walk.ts": 430,
   "src/mushrooms/shared/world/ground.ts": 442,
-  "src/mushrooms/shared/world/pan.ts": 409,
+  "src/mushrooms/shared/world/pan.ts": 408,
   "src/mushrooms/shared/world/stride.ts": 442,
   "src/mushrooms/shared/world/walk.ts": 452,
   "src/mushrooms/widgets/map/view/ui/map-view.ts": 445,

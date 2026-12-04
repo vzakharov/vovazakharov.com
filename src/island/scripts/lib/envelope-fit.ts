@@ -1,3 +1,5 @@
+import type { Sloped } from '@/scene/shared/lib/plane';
+
 import { harmonicSlot } from '@/island/entities/terrain';
 
 /**
@@ -43,9 +45,8 @@ export function logWeights(degree: number): Float64Array {
   return weights;
 }
 
-export type EnvelopeFit = {
+export type EnvelopeFit = Sloped & {
   knee: number;
-  slope: number;
   /** `A(l) ≈ amplitude·(knee² + l²)^(−slope/2)`. */
   amplitude: number;
   /** The weighted rms of `ln A` about the fit. */

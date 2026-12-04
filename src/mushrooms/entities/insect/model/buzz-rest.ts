@@ -10,7 +10,7 @@
  * leg off from where it last drew the insect.
  */
 
-import type { Point } from '@/scene/shared/lib/plane';
+import type { Point, WithAlong } from '@/scene/shared/lib/plane';
 
 import {
   type Phased,
@@ -114,7 +114,7 @@ export function rubbing(stay: Sitting, now: number, { phase }: Phased): number {
 }
 
 /** How far a hop has the fly along its cap, signed, and how far up off it, in its size. */
-export type Hop = { along: number; rise: number };
+export type Hop = WithAlong & { rise: number };
 
 /** A jump's rise and fall `t` ms into it, 0 outside it. */
 const leap = (t: number) =>
