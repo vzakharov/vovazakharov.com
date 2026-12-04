@@ -1,5 +1,6 @@
 import { R, type Vec3 } from '@/island/shared/globe';
 
+import { valueNoise3 } from '../../height';
 import { riverWidth } from './course';
 import { cellAt } from './drainage-grid';
 import {
@@ -24,6 +25,9 @@ const BANK_SHARE = 0.6;
 /** A bank climbs over this many times its height, and over `LEAST_BANK` metres at least. */
 const BANK_RUN = 3;
 const LEAST_BANK = 3;
+/** A river's core under a coarse cut eases back into the land between one and this many cuts from its middle. */
+const CORE_EASE = 1.5;
+const CORE_MOST = 4;
 /** Ground this far under the sea is past any river's shaping, metres. */
 const SEABED = -60;
 /** A dry bed is cut into ground that stands above this, fading out to the sea's level, metres. */
@@ -39,6 +43,22 @@ const SHELF_RUN = 4;
 const SHELF_DIP = 0.3;
 const LEAST_DIP = 0.3;
 
+/**
+ * A bank wanders in and out by up to this share of its shelf's run, by noise
+ * over `WANDER_WAVES` (metres, longest first, each `WANDER_ROUGH` of the one
+ * before's swing), so its water's edge has bays and points at every scale.
+ */
+const WANDER = 0.45;
+const WANDER_WAVES = [90, 41, 19, 8.7, 4, 1.8] as const;
+const WANDER_ROUGH = 0.6;
+/** The noise layer the banks wander by: any constant, the same in every world. */
+const WANDER_SALT = 0x5e_a4_17;
+/** The wander's swing at its largest, for a unit amplitude. */
+const WANDER_SWING = WANDER_WAVES.reduce(
+  (swing, _, k) => swing + WANDER_ROUGH ** k,
+  0,
+);
+
 /** How far a bank climbs before it reaches the water of a channel `depth` metres deep, metres. */
 const bankRun = (depth: number) => Math.max(LEAST_BANK, BANK_RUN * depth);
 
@@ -47,16 +67,35 @@ const shelfRun = (depth: number) => (1 + SHELF_RUN) * bankRun(depth);
 
 /**
  * How far from a river's middle its water can reach where it carries `flow`
- * m³/s, metres: over its bank and its shelf, past which its carved ground
- * stands over its water wherever the ground does.
+ * m³/s, metres: over its bank and its shelf, however far out its bank wanders,
+ * past which its carved ground stands over its water wherever the ground does.
  */
 export const floodOf = (flow: number): number =>
-  riverWidth(flow) / 2 + shelfRun(channelDepth(flow));
+  riverWidth(flow) / 2 + (1 + WANDER) * shelfRun(channelDepth(flow));
 
 const smoothstep = (from: number, to: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
   return t * t * (3 - 2 * t);
 };
+
+/**
+ * How far the banks wander at unit direction `(x, y, z)`, in `[-1, 1]` of
+ * their swing: the octaves of `WANDER_WAVES` that relief `finest` metres
+ * short keeps, as the ground's own detail cut keeps them.
+ */
+function wanderAt(x: number, y: number, z: number, finest: number): number {
+  let sum = 0;
+  for (const [k, wave] of WANDER_WAVES.entries()) {
+    const kept = finest > 0 ? smoothstep(finest, 2 * finest, wave) : 1;
+    if (kept <= 0) break;
+    const at = R / wave;
+    sum +=
+      kept *
+      WANDER_ROUGH ** k *
+      valueNoise3(WANDER_SALT + k, x * at, y * at, z * at);
+  }
+  return sum / WANDER_SWING;
+}
 
 /**
  * Calls `each` with every segment of `network` within its reach of the unit
@@ -113,11 +152,12 @@ function nearby(
  * over `SHELF_RUN` bank runs, and from there the valley eases into the land: the
  * ground's own relief over the banks, scaled from nothing beside them to the
  * whole of it at the valley's rim, so a valley's sides keep the hills they
- * were cut from and nothing shows where a valley ends. Where the ground
- * already lies under the banks the river only cuts its bed into it. A valley
- * narrower than `finest` is left out, and one up to twice that fades in; so
- * does a valley's side from the river's head, as its flow grows. Continuous everywhere, tiles
- * and levels of detail notwithstanding: it reads nothing but the place.
+ * were cut from and nothing shows where a valley ends. Banks and shelf wander
+ * in and out by `wanderAt`, so the water's edge is ragged at every scale the
+ * ground is drawn at. Where the ground already lies under the banks the river
+ * only cuts its bed into it. A valley narrower than `finest` is left out, and
+ * one up to twice that fades in. Continuous everywhere, tiles and levels of
+ * detail notwithstanding: it reads nothing but the place.
  */
 export function carved(
   network: RiverNetwork,
@@ -127,8 +167,10 @@ export function carved(
 ): number {
   if (ground < SEABED) return ground;
   const scale = 1 / Math.hypot(p[0], p[1], p[2]);
-  const { reach, full } = network;
+  const [x, y, z] = [p[0] * scale, p[1] * scale, p[2] * scale];
+  const { reach } = network;
   let lowest = ground;
+  let wander: number | null = null;
   const offer = (distance: number, water: number, flow: number) => {
     if (flow <= 0) return;
     const half = riverWidth(flow) / 2;
@@ -137,24 +179,43 @@ export function carved(
       reach - half,
       (valleyDepth(flow) + depth) / SIDE_SLOPE,
     );
-    const shown =
+    const strength =
       finest > 0 ? smoothstep(finest, 2 * finest, 2 * (half + least)) : 1;
-    const off = distance - half;
     const run = bankRun(depth);
     const shelf = shelfRun(depth);
-    // The channel out to its shelf's edge is cut whole wherever the river
-    // flows at all, so its water is never under the ground; the valley's sides
-    // fade in from its head.
-    const strength =
-      shown *
-      Math.max(smoothstep(0, full, flow), 1 - smoothstep(0, shelf, off));
-    if (strength <= 0) return;
+    const dip = Math.max(LEAST_DIP, SHELF_DIP * depth);
+    // Relief `finest` short is drawn by vertices half that apart, which can
+    // all miss a narrower channel: a core `finest` either side of the
+    // middle, up to `CORE_MOST` floods, stays under the water, so coarse land
+    // still holds a river its ribbon draws.
+    const flood = floodOf(flow);
+    const across = Math.min(finest, CORE_MOST * flood);
+    const core =
+      across > 0 && distance < CORE_EASE * across
+        ? water -
+          dip +
+          Math.max(0, ground - water + dip) *
+            smoothstep(across, CORE_EASE * across, distance)
+        : ground;
+    if (strength <= 0) {
+      if (core < lowest) lowest = core;
+      return;
+    }
+    // The bed keeps its line; from the bed's edge out the bank wanders.
+    const plain = distance - half;
+    wander ??= wanderAt(x, y, z, finest);
+    const off =
+      plain > 0
+        ? Math.max(
+            0,
+            plain + WANDER * shelf * wander * smoothstep(0, run, plain),
+          )
+        : plain;
     // The ease is steepest halfway, at STEEPEST times its mean slope.
     const rim = Math.min(
       reach - half,
       Math.max(least, (STEEPEST * (ground - water)) / SIDE_SLOPE),
     );
-    const dip = Math.max(LEAST_DIP, SHELF_DIP * depth);
     const banks =
       off > 0
         ? water -
@@ -168,10 +229,13 @@ export function carved(
       depth *
         (1 - smoothstep(0.7 * half, half + Math.max(1, 0.2 * half), distance)) *
         smoothstep(BED_FROM, 0, ground);
-    const offered = ground - strength * (ground - Math.min(valley, bed));
+    const offered = Math.min(
+      core,
+      ground - strength * (ground - Math.min(valley, bed)),
+    );
     if (offered < lowest) lowest = offered;
   };
-  nearby(network, p[0] * scale, p[1] * scale, p[2] * scale, offer);
+  nearby(network, x, y, z, offer);
   return lowest;
 }
 

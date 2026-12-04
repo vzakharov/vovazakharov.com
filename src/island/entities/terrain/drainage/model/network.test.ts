@@ -12,7 +12,7 @@ import {
   type Vec3,
 } from '@/island/shared/globe';
 
-import { carved, waterAt } from './carve';
+import { carved, floodOf, waterAt } from './carve';
 import { course, courseSteps, curved, riverWidth, worldBends } from './course';
 import { buildDrainage } from './drainage';
 import { cellCount, cellGrounds } from './drainage-grid';
@@ -154,9 +154,24 @@ describe('the rivers the land reads', () => {
     assert.ok(shaped >= low - channelDepth(flowOf(k)) - 1e-6);
   });
 
-  it('leaves out a valley narrower than the relief drawn', () => {
-    for (const p of places.slice(0, 200))
-      assert.equal(carved(network, p, cone(p), 1e7), cone(p));
+  it('leaves out a valley narrower than the relief drawn, all but its core', () => {
+    let kept = 0;
+    for (let k = 0; k < count; k += 1) {
+      const p = station(k);
+      const flow = flowOf(k);
+      if (flow <= 0) continue;
+      const shaped = carved(network, p, cone(p), 1e7);
+      assert.ok(shaped < waterOf(k), `${shaped} over ${waterOf(k)}`);
+      const north = northAt(p);
+      const flood = floodOf(flow);
+      // Six floods out is past the widest core, and inside the reach.
+      if (6 * flood > 2500) continue;
+      const beside = unit(sum(p, scaled(north, (6 * flood + 1) / R)));
+      const fine = carved(network, beside, cone(beside));
+      const coarse = carved(network, beside, cone(beside), 1e7);
+      if (fine < cone(beside) && coarse === cone(beside)) kept += 1;
+    }
+    assert.ok(kept > 5, `${kept} valleys left out beside their cores`);
   });
 
   it('answers no water away from every river and lake', () => {
