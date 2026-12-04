@@ -2,9 +2,13 @@ import { z } from 'zod';
 
 import { answer, committed, openKept } from '@/scene/shared/lib/indexed-db';
 
+import { pack, unpack } from '@/cube/shared/lib/packed';
 import type { Cell, DoorWall, Room } from '@/cube/entities/world';
 
 import type { Sighting } from '../../sight';
+
+const DATABASE = 'cube-map';
+const SEEN = 'seen';
 
 /** What a floor's map holds: the rooms crossed and the shut walls met, by key. */
 export type Known = {
@@ -28,10 +32,17 @@ export type Atlas = {
   remember: (n: number, sighting: Sighting) => void;
   /** False once the browser has refused to keep the map, or never could. */
   remembers: () => boolean;
+  /** Everything kept, every world's, packed into one line for `import`. */
+  export: () => Promise<string>;
+  /**
+   * Takes in what `export` packed in another browser, beside what this one
+   * keeps, which it never drops; the map shows it at once.
+   */
+  import: (packed: string) => Promise<Imported>;
 };
 
-const DATABASE = 'cube-map';
-const SEEN = 'seen';
+/** What an import held: its rooms and shut walls, every world's. */
+type Imported = { rooms: number; walls: number };
 
 /** A room, or the east or south wall of it. */
 const WHATS = ['room', 'east', 'south'] as const;
@@ -44,12 +55,28 @@ const recordSchema = z.object({
   what: z.enum(WHATS),
 });
 
+/** What `export` packs: every store of the database, by name. */
+const carriedSchema = z.object({ [SEEN]: z.array(recordSchema) });
+
 type Row = z.infer<typeof recordSchema>;
 type Floor = { rooms: Map<string, Cell>; walls: Map<string, DoorWall> };
 
 const placeOf = ({ x, y }: Cell): string => `${String(x)}/${String(y)}`;
 const wallKey = (wall: DoorWall): string =>
   `${placeOf(wall)}/${wall.isEast ? 'east' : 'south'}`;
+
+/** Floor `n`'s rooms and walls among `rows`, whatever their world. */
+function sightingOf(n: number, rows: readonly Row[]): Sighting {
+  const rooms: Room[] = [];
+  const walls: DoorWall[] = [];
+  for (const { n: on, x, y, what } of rows) {
+    if (on !== n) continue;
+    const room = { n, x: BigInt(x), y: BigInt(y) };
+    if (what === 'room') rooms.push(room);
+    else walls.push({ ...room, isEast: what === 'east' });
+  }
+  return { rooms, walls };
+}
 
 /** The map of `world`, the planted seed it was seen under. */
 export function openAtlas(world: string): Atlas {
@@ -108,20 +135,26 @@ export function openAtlas(world: string): Atlas {
     return fresh;
   };
 
-  const read = async (n: number): Promise<void> => {
+  /** The rows `range` holds, every one where it is left out. */
+  const keptRows = async (range?: IDBKeyRange): Promise<Row[]> => {
     const opened = await database;
-    if (opened === undefined) return;
-    const range = IDBKeyRange.bound([world, n], [world, n + 1], false, true);
+    if (opened === undefined) return [];
     const store = opened.transaction(SEEN, 'readonly').objectStore(SEEN);
-    const rows = z.array(recordSchema).parse(await answer(store.getAll(range)));
-    const rooms: Room[] = [];
-    const walls: DoorWall[] = [];
-    for (const { x, y, what } of rows) {
-      const room = { n, x: BigInt(x), y: BigInt(y) };
-      if (what === 'room') rooms.push(room);
-      else walls.push({ ...room, isEast: what === 'east' });
+    return z.array(recordSchema).parse(await answer(store.getAll(range)));
+  };
+
+  const read = async (n: number): Promise<void> => {
+    const range = IDBKeyRange.bound([world, n], [world, n + 1], false, true);
+    known(n, sightingOf(n, await keptRows(range)));
+  };
+
+  /** The open database, or the refusal a console call reads. */
+  const kept = async (): Promise<IDBDatabase> => {
+    const opened = await database;
+    if (opened === undefined) {
+      throw new Error('This browser keeps no map, so there is none to carry');
     }
-    known(n, { rooms, walls });
+    return opened;
   };
 
   const write = async (rows: readonly Row[]): Promise<void> => {
@@ -145,5 +178,20 @@ export function openAtlas(world: string): Atlas {
       if (fresh.length > 0 && remembers) write(fresh).catch(refused);
     },
     remembers: () => remembers,
+    export: async () => {
+      await kept();
+      return pack({ [SEEN]: await keptRows() });
+    },
+    import: async (packed) => {
+      const carried = carriedSchema.parse(await unpack(packed))[SEEN];
+      await kept();
+      const here = carried.filter((row) => row.world === world);
+      for (const n of new Set(here.map((row) => row.n))) {
+        known(n, sightingOf(n, here));
+      }
+      await write(carried);
+      const rooms = carried.filter(({ what }) => what === 'room').length;
+      return { rooms, walls: carried.length - rooms };
+    },
   };
 }

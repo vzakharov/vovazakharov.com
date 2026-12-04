@@ -84,9 +84,8 @@ export function CubeCanvas({
   const [toldControls, setToldControls] = useState(false);
   /** Whether the body answers the controls: awake, and no scene playing. */
   const [free, setFree] = useState(false);
-  /** Whether an offer is open, and the whole map, read by every frame. */
+  /** Whether an offer is open, read by every frame. */
   const offeringRef = useRef(false);
-  const mappingRef = useRef(false);
   const [offer, setOffer] = useState<Signed | null>(null);
   /**
    * The rooms bought on this page, each where its sign hung: held for the
@@ -105,12 +104,6 @@ export function CubeCanvas({
     sceneRef.current?.timing(on);
   }, []);
   const here = useCallback(() => sceneRef.current?.here() ?? null, []);
-  // The whole map takes the pointer, so the mouse can pan it.
-  const onMapOpen = useCallback((open: boolean) => {
-    mappingRef.current = open;
-    if (open && document.pointerLockElement !== null)
-      document.exitPointerLock();
-  }, []);
   // Thrown while rendering, so the route's error boundary shows it.
   if (failure !== null) throw failure;
 
@@ -173,7 +166,7 @@ export function CubeCanvas({
               offeringRef.current = true;
               setOffer(signed);
             },
-            holding: () => offeringRef.current || mappingRef.current,
+            holding: () => offeringRef.current,
           },
         );
       })
@@ -234,7 +227,7 @@ export function CubeCanvas({
         </p>
       )}
       <FrameRate {...{ passTimes, timing }} />
-      <Atlas {...{ here, touch }} copy={hints.atlas} onOpen={onMapOpen} />
+      <Atlas {...{ here, touch }} copy={hints.atlas} />
       <p className={classes['hint']} aria-live="polite">
         {pill === 'ask'
           ? fillSlots(hints.pill.ask, {

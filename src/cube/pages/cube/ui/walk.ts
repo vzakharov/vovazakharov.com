@@ -83,7 +83,7 @@ const aimAt = (pose: Pose, here: Holed | null, sign: Sign | null) =>
 
 /**
  * `open` hears a press on a sign in reach; `holding` whether an overlay —
- * the offer, the map — holds the body still. `setFloor` takes null out of
+ * the offer — holds the body still. `setFloor` takes null out of
  * doors; `setFree` whether the body answers the controls, neither asleep nor
  * in a scene.
  */

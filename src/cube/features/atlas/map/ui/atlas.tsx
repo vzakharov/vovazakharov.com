@@ -9,6 +9,9 @@ import {
   useState,
 } from 'react';
 
+import { pick } from '@/kernel/shared/lib/collections';
+
+import { installConsole } from '@/cube/shared/lib/cube-console';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
 import { planted, type Pose } from '@/cube/entities/world';
 
@@ -20,9 +23,8 @@ import { gestures } from './gestures';
 import { paint, type Palette, paletteOf } from './paint';
 import { openAtlas } from './store';
 
-/** The key that shows and hides the map, and closes the whole floor. */
-const TOGGLE = 'KeyM';
-const CLOSE = 'Escape';
+/** The key that switches between the corner map and the whole floor. */
+const SWITCH = 'KeyM';
 
 /** The pixels a room's side takes in the corner, and on opening the whole floor. */
 const CORNER_SIDE = 18;
@@ -35,7 +37,7 @@ export type AtlasCopy = {
   close: string;
   /** Shown where the browser keeps no map past the page. */
   forgetful: string;
-  /** The touch screen's button that shows and hides the map. */
+  /** The touch screen's button that switches between the corner and the whole floor. */
   toggle: string;
 };
 
@@ -43,22 +45,21 @@ type AtlasProps = Charting & {
   copy: AtlasCopy;
   /** Whether to offer a button for the key a touch screen lacks. */
   touch: boolean;
-  /** Hears the whole floor open and close, which holds the body still. */
-  onOpen: (open: boolean) => void;
 };
 
-/** Whether the corner map is up, and whether the whole floor is open over it. */
-type Shown = { shown: boolean; open: boolean };
-const HIDDEN: Shown = { shown: false, open: false };
+/** Whether the map is on, and whether it shows the whole floor or the corner. */
+type Shown = { on: boolean; whole: boolean };
+const HIDDEN: Shown = { on: false, whole: false };
 
-/** `M` closes the whole floor where it is open, and toggles the corner where not. */
+/** Every press but `on` acts on a map that is on, and on nothing else. */
 function shownAfter(
-  { shown, open }: Shown,
-  press: 'toggle' | 'open' | 'close',
+  { on, whole }: Shown,
+  press: 'on' | 'off' | 'switch' | 'open' | 'close',
 ): Shown {
-  if (press === 'open') return { shown, open: true };
-  if (press === 'close' || open) return { shown, open: false };
-  return { shown: !shown, open: false };
+  if (press === 'on') return { on: true, whole };
+  if (press === 'off' || !on) return HIDDEN;
+  if (press === 'switch') return { on, whole: !whole };
+  return { on, whole: press === 'open' };
 }
 
 /** `canvas` sized to its box at the screen's density, and its size in CSS pixels. */
@@ -76,40 +77,61 @@ function fitted(canvas: HTMLCanvasElement): Size {
 }
 
 /**
- * The map of the floor the eye is on, in a corner once `M` is pressed and
- * gone on the next, the whole floor opening from it on a press. It takes in
- * what the eye sees every frame, shown or not.
+ * The map of the floor the eye is on, off until `cube.map()` in the
+ * browser's console turns it on: then in a corner, `M` or a press opening the
+ * whole floor over the walk and `M` closing it again. It takes in what the
+ * eye sees every frame, shown or not.
  */
-export function Atlas({ here, copy, touch, onOpen }: AtlasProps) {
-  const [{ shown, open }, act] = useReducer(shownAfter, HIDDEN);
+export function Atlas({ here, copy, touch }: AtlasProps) {
+  const [{ on, whole }, act] = useReducer(shownAfter, HIDDEN);
   const [away, setAway] = useState(true);
   const [forgetful, setForgetful] = useState(false);
   const cornerRef = useRef<HTMLCanvasElement>(null);
   const wholeRef = useRef<HTMLCanvasElement>(null);
-  /** The whole floor's view, set on opening it and moved by the gestures. */
+  /** The whole floor's view, null while it is shut. */
   const viewRef = useRef<View | null>(null);
+  /** Whether the whole floor keeps the eye in its middle: until a gesture moves it. */
+  const followRef = useRef(true);
 
-  const toggle = useCallback(() => {
-    act('toggle');
+  const switched = useCallback(() => {
+    act('switch');
   }, []);
   const close = useCallback(() => {
     act('close');
   }, []);
-  useKeyPress(TOGGLE, toggle);
-  useKeyPress(CLOSE, close);
+  useKeyPress(SWITCH, switched);
+
+  useEffect(() => {
+    // The console is the one thing that turns the map on or off.
+    let turned = false;
+    const installed = installConsole({
+      /** Turns the map on where it is off and off where on, saying which it now is. */
+      map: () => {
+        turned = !turned;
+        act(turned ? 'on' : 'off');
+        return turned;
+      },
+    });
+    return () => {
+      installed.dispose();
+    };
+  }, []);
 
   // Out of doors there is no floor to show, so the whole floor shuts.
   useEffect(() => {
     if (away) act('close');
   }, [away]);
 
+  // Each opening of the whole floor starts at the eye.
   useEffect(() => {
-    onOpen(open);
-    if (!open) viewRef.current = null;
-  }, [open, onOpen]);
+    if (whole) return;
+    viewRef.current = null;
+    followRef.current = true;
+  }, [whole]);
 
   useEffect(() => {
     const store = openAtlas(planted.seed);
+    const installed = installConsole(pick(store, 'export', 'import'));
     const palettes = new WeakMap<HTMLCanvasElement, Palette>();
     const draw = (canvas: HTMLCanvasElement | null, pose: Pose, view: View) => {
       const context = canvas?.getContext('2d');
@@ -128,14 +150,21 @@ export function Atlas({ here, copy, touch, onOpen }: AtlasProps) {
         const { pose, opened } = now;
         store.remember(pose.n, sighted(floorPlan, pose, now, opened));
         draw(cornerRef.current, pose, centredOn(pose, pose, CORNER_SIDE));
-        viewRef.current ??= centredOn(pose, pose, WHOLE_SIDE);
-        draw(wholeRef.current, pose, viewRef.current);
+        const wholeCanvas = wholeRef.current;
+        if (wholeCanvas !== null) {
+          const side = viewRef.current?.side ?? WHOLE_SIDE;
+          if (followRef.current || viewRef.current === null) {
+            viewRef.current = centredOn(pose, pose, side);
+          }
+          draw(wholeCanvas, pose, viewRef.current);
+        }
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
+      installed.dispose();
     };
   }, [here]);
 
@@ -145,6 +174,7 @@ export function Atlas({ here, copy, touch, onOpen }: AtlasProps) {
         () => viewRef.current,
         (next) => {
           viewRef.current = next;
+          followRef.current = false;
         },
         () => ({
           width: wholeRef.current?.clientWidth ?? 0,
@@ -156,12 +186,12 @@ export function Atlas({ here, copy, touch, onOpen }: AtlasProps) {
 
   return (
     <>
-      {touch && !away && (
-        <button type="button" className={classes['toggle']} onClick={toggle}>
+      {touch && on && !away && (
+        <button type="button" className={classes['toggle']} onClick={switched}>
           {copy.toggle}
         </button>
       )}
-      {shown && !away && !open && (
+      {on && !away && !whole && (
         <div className={classes['corner']}>
           <canvas
             ref={cornerRef}
@@ -180,7 +210,7 @@ export function Atlas({ here, copy, touch, onOpen }: AtlasProps) {
           {forgetful && <p className={classes['note']}>{copy.forgetful}</p>}
         </div>
       )}
-      {open && !away && (
+      {on && whole && !away && (
         <dialog open className={classes['whole']} aria-label={copy.whole}>
           <canvas ref={wholeRef} className={classes['canvas']} {...handlers} />
           <button type="button" className={classes['close']} onClick={close}>
