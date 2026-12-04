@@ -1,15 +1,27 @@
 {
   "total": {
-    "inputTokens": 129,
+    "inputTokens": 133,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 275619,
-    "cacheReadTokens": 11351802,
-    "outputTokens": 39881,
+    "cacheWrite1hTokens": 276405,
+    "cacheReadTokens": 11735823,
+    "outputTokens": 40691,
     "thinkingTokens": 14534,
-    "responses": 68,
-    "costUsd": 2.6367241999999993
+    "responses": 70,
+    "costUsd": 2.6863782999999994
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-04T05:31:03.265Z",
+    "subjectLine": "content: island board kept current with the clouds and river passes",
+    "parts": [
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "keeping a team's review board current means choosing which before/after pairs and verdicts a reviewer sees from each package as it lands"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "Edit",
     "endedOn": "src/island-board/app/config/island/rivers.yaml",
@@ -34,18 +46,18 @@
   "url": "https://claude.ai/code/session_01WLCYzwfFzxR58DaqNYATSk",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-03T15:05:58.069Z",
-  "lastResponseAt": "2026-12-03T16:31:48.034Z",
+  "lastResponseAt": "2026-12-03T16:32:02.260Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 129,
+    "inputTokens": 133,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 275619,
-    "cacheReadTokens": 11351802,
-    "outputTokens": 39881,
+    "cacheWrite1hTokens": 276405,
+    "cacheReadTokens": 11735823,
+    "outputTokens": 40691,
     "thinkingTokens": 14534,
-    "responses": 68,
-    "costUsd": 2.6367241999999993
+    "responses": 70,
+    "costUsd": 2.6863782999999994
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,14 +71,14 @@
   },
   "byRate": {
     "claude-sonnet-5-5/standard": {
-      "inputTokens": 129,
+      "inputTokens": 133,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 275619,
-      "cacheReadTokens": 11351802,
-      "outputTokens": 39881,
+      "cacheWrite1hTokens": 276405,
+      "cacheReadTokens": 11735823,
+      "outputTokens": 40691,
       "thinkingTokens": 14534,
-      "responses": 68,
-      "costUsd": 2.6367241999999993
+      "responses": 70,
+      "costUsd": 2.6863782999999994
     }
   },
   "warnings": [],
@@ -115,7 +127,7 @@
     ".ts": 15939,
     ".wgsl": 3952,
     ".tsx": 6,
-    ".yaml": 268,
+    ".yaml": 332,
     ".scss": 7
   }
 }
