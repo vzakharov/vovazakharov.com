@@ -100,7 +100,7 @@ export const DOORWAY_CLEAR = {
   to: DOORWAY_CUT.to - JAMB_WIDE,
 };
 
-/** The leaf's width, in room sides: the doorway between its jambs. */
+/** The leaf's width, in room sides. */
 const LEAF_WIDE = DOORWAY_CLEAR.to - DOORWAY_CLEAR.from;
 
 /**

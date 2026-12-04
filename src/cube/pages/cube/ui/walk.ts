@@ -82,10 +82,9 @@ const aimAt = (pose: Pose, here: Holed | null, sign: Sign | null) =>
   aimOf(pose, { shelf: here?.shelf ?? null, sign, isDoor });
 
 /**
- * `open` hears a press on a sign in reach; `holding` whether an overlay —
- * the offer — holds the body still. `setFloor` takes null out of
- * doors; `setFree` whether the body answers the controls, neither asleep nor
- * in a scene.
+ * `open` hears a press on a sign in reach; `holding` whether an open offer
+ * holds the body still. `setFloor` takes null out of doors; `setFree` whether
+ * the body answers the controls, neither asleep nor in a scene.
  */
 export type Hooks = {
   setFloor: (n: number | null) => void;
@@ -279,7 +278,7 @@ export function walk(
       input === null
         ? script.onFrame
         : (pose, seconds, signOf) => {
-            // An open overlay holds the body still, its keys read and dropped.
+            // An open offer holds the body still, its keys read and dropped.
             const read = input.read();
             const controls = holding() ? STILL : read;
             if (out !== null) {
