@@ -2,7 +2,10 @@
   {
     "path": ".claude/hooks/dispatch.sh",
     "why": "Любой worktree под `tmp/` якоря теперь запускает хуки якоря, а не своей ветки. Ставка на то, что под `tmp/` лежат только одолженные столы, — ветка, чьи хуки нужно гонять из такого worktree, их больше не получит.",
-    "lines": [[19, 22], [42, 42]]
+    "lines": [
+      [19, 22],
+      [42, 42]
+    ]
   },
   {
     "path": ".claude/staged/.claude/skills/revive/SKILL.md.staged",
