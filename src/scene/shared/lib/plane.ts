@@ -6,6 +6,39 @@ export type Ordinate = { y: number };
 
 export type Point = Abscissa & Ordinate;
 
+/** Where a thing stands, in whatever space `P` names. */
+export type Placed<P> = { at: P };
+
+/** Where a pointer is in the browser's viewport, in CSS pixels, as the DOM reports it. */
+export type ClientPoint = { clientX: number; clientY: number };
+
+/** Where a thing's top edge stands, in its module's units. */
+export type Topped = { top: number };
+
+/** Where a thing's left edge stands, in its module's units. */
+export type Lefted = { left: number };
+
+/** Where a box's top-left corner stands. */
+export type Cornered = Topped & Lefted;
+
+/** How long a square's side is, in its module's units. */
+export type WithSide = { side: number };
+
+/** A square: where its top-left corner stands, and its side. */
+export type Square = Cornered & WithSide;
+
+/** How wide a thing is, in its module's units. */
+export type Wide = { across: number };
+
+/** How far a thing reaches, in its module's units. */
+export type Reach = { reach: number };
+
+/** Where a thing stands along a line, signed, in its module's units. */
+export type WithAlong = { along: number };
+
+/** How steeply a thing rises or falls, per unit it runs. */
+export type Sloped = { slope: number };
+
 /** Where a thing's middle is, on the plane unless `P` names another space. */
 export type Centred<P = Point> = { centre: P };
 

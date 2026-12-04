@@ -7,6 +7,8 @@
  * of the braking maths.
  */
 
+import type { Placed } from '@/scene/shared/lib/plane';
+
 /** Which way along an axis: -1 back, 1 on. */
 export type Direction = -1 | 1;
 
@@ -18,9 +20,6 @@ export type Paced = { pace: number };
 
 /** A drive's `cruise`, reached from rest in `ease` seconds. */
 export type Eased = Cruised & { ease: number };
-
-/** Where on its axis a drive stands. */
-type Placed<P> = { at: P };
 
 /** Where a drive stands, and its pace. */
 export type Cruising<P> = Placed<P> & Paced;

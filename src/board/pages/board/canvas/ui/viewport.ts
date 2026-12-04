@@ -1,4 +1,4 @@
-import type { Point } from '@/scene/shared/lib/plane';
+import type { ClientPoint, Point } from '@/scene/shared/lib/plane';
 
 import { fitTo, toWorld, union, zoomAt } from '../../camera/index.ts';
 import type { Board } from '../model/board.ts';
@@ -12,9 +12,7 @@ export function applyCamera(board: Board, pan = false): void {
   else lift.rest();
 }
 
-type ScreenPointEvent = { clientX: number; clientY: number };
-
-export function screenPoint(board: Board, event: ScreenPointEvent): Point {
+export function screenPoint(board: Board, event: ClientPoint): Point {
   const box = board.stage.getBoundingClientRect();
   return { x: event.clientX - box.left, y: event.clientY - box.top };
 }

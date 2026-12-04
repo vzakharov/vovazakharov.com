@@ -15,7 +15,7 @@
 
 import type { WithWidth } from '@/kernel/shared/typings';
 
-import type { Abscissa } from '@/scene/shared/lib/plane';
+import type { Abscissa, Lefted } from '@/scene/shared/lib/plane';
 
 import {
   type Course,
@@ -24,7 +24,6 @@ import {
   type Direction,
   type Paced,
 } from '../lib/cruise';
-import type { Lefted } from '../lib/geometry';
 import {
   blended,
   type Flinging,

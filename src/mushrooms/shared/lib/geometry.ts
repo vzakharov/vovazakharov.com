@@ -2,24 +2,14 @@ import type { Point } from '@/scene/shared/lib/plane';
 
 export type Radiused = { r: number };
 export type Circle = Point & Radiused;
-/** Where a thing's top edge stands, in its module's units. */
-export type Topped = { top: number };
-/** Where a thing's left edge stands, in its module's units. */
-export type Lefted = { left: number };
-
-export type Wide = { across: number };
 /** How tall a thing stands, in its module's units. */
 export type Tall = { tall: number };
 /** How far a thing leans from upright, in its module's units. */
 export type Leaning = { lean: number };
-/** How far a thing reaches, in its module's units. */
-export type Reach = { reach: number };
 
 export type WithMiddle = { middle: Point };
 /** The way a thing faces, `ahead`, as a unit vector. */
 export type Facing = { ahead: Point };
-/** Where a box's top-left corner stands. */
-export type Cornered = Topped & Lefted;
 /** How big a thing stands on screen, in its points' units: the unit its shape is drawn in. */
 export type Scaled = { size: number };
 
