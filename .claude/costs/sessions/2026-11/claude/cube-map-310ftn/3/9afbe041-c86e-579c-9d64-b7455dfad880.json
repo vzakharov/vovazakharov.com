@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 223,
+    "inputTokens": 260,
     "cacheWrite5mTokens": 194693,
-    "cacheWrite1hTokens": 183283,
-    "cacheReadTokens": 20473703,
-    "outputTokens": 81579,
-    "thinkingTokens": 31013,
-    "responses": 115,
-    "costUsd": 8.166941599999998
+    "cacheWrite1hTokens": 213104,
+    "cacheReadTokens": 25262869,
+    "outputTokens": 88712,
+    "thinkingTokens": 31991,
+    "responses": 133,
+    "costUsd": 9.506150799999999
   },
   "estimate": {
     "at": "2026-12-04T05:34:50.702Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAwHYF9PNphmT3VTXc",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T05:26:25.345Z",
-  "lastResponseAt": "2026-12-04T05:46:44.096Z",
+  "lastResponseAt": "2026-12-04T05:48:29.670Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 138,
+    "inputTokens": 175,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 183283,
-    "cacheReadTokens": 13700177,
-    "outputTokens": 54297,
-    "thinkingTokens": 17443,
-    "responses": 71,
-    "costUsd": 5.2927914
+    "cacheWrite1hTokens": 213104,
+    "cacheReadTokens": 18489343,
+    "outputTokens": 61430,
+    "thinkingTokens": 18421,
+    "responses": 89,
+    "costUsd": 6.632000599999998
   },
   "subagents": {
     "inputTokens": 85,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 223,
+      "inputTokens": 260,
       "cacheWrite5mTokens": 194693,
-      "cacheWrite1hTokens": 183283,
-      "cacheReadTokens": 20473703,
-      "outputTokens": 81579,
-      "thinkingTokens": 31013,
-      "responses": 115,
-      "costUsd": 8.166941599999998
+      "cacheWrite1hTokens": 213104,
+      "cacheReadTokens": 25262869,
+      "outputTokens": 88712,
+      "thinkingTokens": 31991,
+      "responses": 133,
+      "costUsd": 9.506150799999999
     }
   },
   "warnings": [],
@@ -106,10 +106,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 400,
+    ".md": 403,
+    ".json": 40,
     ".ts": 1197,
     ".scss": 118,
-    ".tsx": 241,
-    ".json": 10
+    ".tsx": 241
   }
 }
