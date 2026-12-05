@@ -160,7 +160,7 @@ fn heapsAt(
   let clusterShown =
     mix(0.15, 1.0, smoothstep(0.6, 1.0, cover)) * smoothstep(0.1, 0.4, cover);
   // Heaps crowd into the clusters and thin out between them, and the wide
-  // lumps of the weather gather the clusters into fields and empty lanes.
+  // lumps of the weather gather the clusters into fields and thinner lanes.
   let centre = way * PLANET_RADIUS;
   // Heaps line up in streets along the wind, thinning between them, the
   // more so as the sky fills: the crests of a noise drawn out along the wind.
@@ -188,7 +188,7 @@ fn heapsAt(
       smoothstep(1.0, 3.0, blurred),
     );
   let lanes = 1.0 - between * thinned;
-  let lumped = (0.05 + 1.7 * smoothstep(0.4, 0.6, lump)) * lanes;
+  let lumped = (0.3 + 1.45 * smoothstep(0.4, 0.6, lump)) * lanes;
   let most = clamp(1.6 * cover * lumped, 0.0, 1.0);
   let crowdMean = clamp(cover * (0.5 + 0.4 * cover) * lumped, 0.0, 1.0);
   let share = HEAP_SHARE * crowdMean + CLUSTER_SHARE * clusterShown;

@@ -208,12 +208,12 @@ fn regimeAt(spot: vec3f) -> Regime {
   let polar = smoothstep(60.0 * DEGREE, 74.0 * DEGREE, absLat);
 
   // The clear belts' sky, which every other regime is laid over in turn.
-  var sky = Row(vec4f(0.15 * n2 - 0.65, 0.9, 0.0, 1.0), vec2f(1000.0, 2600.0));
+  var sky = Row(vec4f(0.2 * n2 - 0.45, 0.9, 0.0, 1.0), vec2f(1000.0, 2600.0));
   // Mid-latitude fair weather: fields of cumulus in patches.
   sky = lay(
     sky,
     Row(
-      vec4f(0.35 * n1 + 0.25 * n2 + 0.1 * n3 - 0.15, 0.9, 0.0, 1.0),
+      vec4f(0.35 * n1 + 0.25 * n2 + 0.1 * n3 + 0.05, 0.9, 0.0, 1.0),
       vec2f(1100.0, 3200.0),
     ),
     track,
@@ -221,7 +221,7 @@ fn regimeAt(spot: vec3f) -> Regime {
   // Trade cumulus, clumped into flowers and arcs.
   sky = lay(
     sky,
-    Row(vec4f(0.3 * n2 + 0.22 * n3 - 0.3, 0.8, 0.0, 1.0), vec2f(650.0, 2100.0)),
+    Row(vec4f(0.3 * n2 + 0.22 * n3 - 0.05, 0.8, 0.0, 1.0), vec2f(650.0, 2100.0)),
     bell(absLat, 15.0, 8.0),
   );
   // Stratocumulus decks in the subtropics and over the polar seas.
