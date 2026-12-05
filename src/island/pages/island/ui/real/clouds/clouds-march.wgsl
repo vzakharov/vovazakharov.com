@@ -144,7 +144,10 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
   // Each pixel starts a fine step's share in, never a stride's, or a heap by
   // the deck's edge is missed by some pixels and not their neighbours; past
   // the start every pixel steps alike, so no grain is left at a pixel's size.
-  var t = span.x + (DECK_FINE + 0.004 * span.x) * jitter;
+  // A fine step grows with the distance but never past the pace, or from far
+  // off it outreaches the deck's depth and most pixels start past every cloud.
+  let fine = min(DECK_FINE + 0.004 * span.x, pace);
+  var t = span.x + fine * jitter;
   var weighted = 0.0;
   // On first meeting cloud the ray steps back half its last step and goes on
   // at half its steps a while, so where it meets a heap's face is found
@@ -175,7 +178,7 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
       let edge =
         crossingPast(cosine, select(weather.base, top, height >= top), t);
       let most = t + 2.0 * stride;
-      let inside = (DECK_FINE + 0.004 * edge) * max(jitter, 0.05);
+      let inside = min(DECK_FINE + 0.004 * edge, pace) * max(jitter, 0.05);
       t = select(most, edge + inside, edge < most);
       continue;
     }
