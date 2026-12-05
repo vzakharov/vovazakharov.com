@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 355,
+    "inputTokens": 366,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 872018,
-    "cacheReadTokens": 34649015,
-    "outputTokens": 163712,
-    "thinkingTokens": 73012,
-    "responses": 186,
-    "costUsd": 27.433410999999996
+    "cacheWrite1hTokens": 888225,
+    "cacheReadTokens": 35711381,
+    "outputTokens": 168340,
+    "thinkingTokens": 74579,
+    "responses": 192,
+    "costUsd": 28.090404199999995
   },
   "estimate": null,
   "orientation": {
@@ -36,18 +36,18 @@
   "url": "https://claude.ai/code/session_016Z4TKq7fM6FhCGH33FzxeX",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T21:08:48.988Z",
-  "lastResponseAt": "2026-12-05T08:17:12.692Z",
+  "lastResponseAt": "2026-12-05T08:18:27.460Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": 13.130415499999996,
   "ownTurns": {
-    "inputTokens": 355,
+    "inputTokens": 366,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 872018,
-    "cacheReadTokens": 34649015,
-    "outputTokens": 163712,
-    "thinkingTokens": 73012,
-    "responses": 186,
-    "costUsd": 27.433410999999996
+    "cacheWrite1hTokens": 888225,
+    "cacheReadTokens": 35711381,
+    "outputTokens": 168340,
+    "thinkingTokens": 74579,
+    "responses": 192,
+    "costUsd": 28.090404199999995
   },
   "subagents": {
     "inputTokens": 0,
@@ -61,14 +61,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 355,
+      "inputTokens": 366,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 872018,
-      "cacheReadTokens": 34649015,
-      "outputTokens": 163712,
-      "thinkingTokens": 73012,
-      "responses": 186,
-      "costUsd": 27.433410999999996
+      "cacheWrite1hTokens": 888225,
+      "cacheReadTokens": 35711381,
+      "outputTokens": 168340,
+      "thinkingTokens": 74579,
+      "responses": 192,
+      "costUsd": 28.090404199999995
     }
   },
   "warnings": [],
@@ -197,7 +197,7 @@
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 333,
+    "chat": 337,
     "review": 0,
     "threads": 0
   },
