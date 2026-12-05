@@ -29,6 +29,10 @@ const DECK_REACH = 320000.0;
 const DECK_STEPS = 128;
 /// The shortest step through a heap, metres, near the eye.
 const DECK_FINE = 40.0;
+/// How far toward the sun a cloud's point is read for the cloud between it
+/// and the sun, metres: each step a heap's knob, a heap, and the field
+/// beyond, so no one length of shadow repeats down a heap's side.
+const DECK_LIGHT_STEPS = array<f32, 4>(40.0, 110.0, 300.0, 800.0);
 
 /// Where a ray from the eye at \`cosine\` to up crosses the sphere \`over\`
 /// metres above the sea: x the near crossing, y the far, metres; y under x
@@ -97,10 +101,16 @@ fn deckLight(
   // Each order of scattering reaches deeper and spreads its light more evenly
   // (Wrenninge's terms for what one march cannot follow); together they
   // bring a thick cloud's crown near the white of a matte face.
+  // Light scattered on through the cloud fills its knobs' own shadows, so
+  // no side keeps less than a quarter of what it would have unshadowed.
+  let unshadowed = phases.x + 0.8 * phases.y + 0.6 * phases.z;
   let orders =
-    phases.x * exp(-depth)
-      + 0.8 * phases.y * exp(-0.35 * depth)
-      + 0.6 * phases.z * exp(-0.12 * depth);
+    max(
+      phases.x * exp(-depth)
+        + 0.8 * phases.y * exp(-0.35 * depth)
+        + 0.6 * phases.z * exp(-0.12 * depth),
+      0.25 * unshadowed,
+    );
   // Its crown sees the whole sky; its underside the sunlit ground.
   let below = sun * max(lift, 0.0) * 0.06 * (1.0 - shell);
   return sun * orders / (4.0 * PI) + (sky * mix(0.5, 0.8, shell) + below) / PI;
@@ -142,7 +152,7 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
     let footprint = t * texel;
     // Lumps a heap wide push each heap's outline aside, so none stays a ball.
     let lumps =
-      noiseOn(CLOUDS_BODY, about, vec3f(1.0), footprint, SHAPE_TEXELS, false);
+      noiseOn(CLOUDS_BODY, about, vec3f(5.0), footprint, SHAPE_TEXELS, false);
     let heaps =
       heapsAt(
         driftedWay(about),
@@ -168,19 +178,23 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
     let water = deckWater(about, height, weather, heaps, footprint, true);
     if (water > 0.0) {
       let lift = dot(centre / radius, air.sun);
-      // The cloud between the point and the sun, in strides that lengthen,
-      // through the heap the point is in.
+      // The cloud between the point and the sun, read at lengths that grow,
+      // each shifted along its stretch by the pixel's own sequence, so the
+      // knobs' shadows never draw as hatching down-sun; the farther two
+      // weigh half, the light scattered round them standing for the rest.
       var depth = 0.0;
       var reach = 0.0;
-      var stride = 90.0;
       for (var j = 0; j < 4; j++) {
-        let toward = about + air.sun * (reach + 0.5 * stride);
+        let ahead = DECK_LIGHT_STEPS[j];
+        let shift = fract(jitter * 7.0 + f32(i + j) * 0.618034);
+        let toward = about + air.sun * mix(reach, ahead, shift);
         let up = length(eye + toward) - PLANET_RADIUS;
+        let weight = select(1.0, 0.5, j >= 2);
         depth +=
           deckWater(toward, up, weather, heaps, footprint + reach, false)
-            * stride;
-        reach += stride;
-        stride *= 2.5;
+            * (ahead - reach)
+            * weight;
+        reach = ahead;
       }
       let sigma = water * DECK_EXTINCTION;
       let shell = clamp(

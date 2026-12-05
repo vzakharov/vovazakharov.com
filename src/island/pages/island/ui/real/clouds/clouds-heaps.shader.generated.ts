@@ -17,18 +17,24 @@ const HEAP_SPAN = 2600.0;
 const SMALL_SPAN = 1100.0;
 /// A heap's height over its width's half, at the most.
 const HEAP_ASPECT = 0.7;
-/// How far, metres, the billows push a heap's outline aside at the most.
-const HEAP_BEND = 650.0;
+/// How far, metres, a heap's outline is pushed aside at the most: about a
+/// quarter of a large heap's reach, so it dents a heap rather than moving it.
+const HEAP_BEND = 400.0;
 
 /// Each scatter's balls: the least and the most a ball reaches, in cells, and
 /// how tall the least and the most of them stand over their reach. Most are
 /// near the least, and only the widest stand as tall as they are wide.
-const CLUSTER_SIZES = vec4f(0.35, 0.5, 0.4, 1.0);
+const CLUSTER_SIZES = vec4f(0.3, 0.45, 0.25, 0.5);
 const HEAP_SIZES = vec4f(0.25, 0.5, 0.5, 1.3);
-const SMALL_SIZES = vec4f(0.3, 0.5, 0.3, 0.7);
+const SMALL_SIZES = vec4f(0.3, 0.5, 0.6, 1.0);
+/// How round each scatter's domes are, as the power their section is raised
+/// to: under a ball's half, so a rim leans rather than standing as a wall,
+/// and fullest for the small heaps, which would otherwise draw as lenses.
+const HEAP_ROUND = 0.7;
+const SMALL_ROUND = 0.35;
 /// The share of the sky the clusters' and the large heaps' balls cut when
 /// every one stands: the mean volume of a ball, a cell holding one.
-const CLUSTER_SHARE = 0.278;
+const CLUSTER_SHARE = 0.189;
 const HEAP_SHARE = 0.18;
 
 /// The heaps over one point, and how they read from where they are seen.
@@ -48,14 +54,23 @@ struct Heaps {
 }
 
 /// One scatter's balls the sphere through \`at\` cuts, \`at\` on it in lattice
-/// cells, each ball there only where its own number is under \`cover\`, sized
-/// by \`sizes\` as \`HEAP_SIZES\` is: x the tallest one's rise, cells; y how far,
-/// in cells, \`at\` may move before it reaches any ball whose number is under
-/// \`bound\`, 0 inside one; z how deep inside the deepest it is, 1 at a centre.
+/// cells, sized by \`sizes\` as \`HEAP_SIZES\` is and domed as \`round\` says: x
+/// the tallest rise of a ball whose own number is under \`stands\`, cells; y
+/// how far, in cells, \`at\` may move before it reaches any ball whose number
+/// is under \`bound\`, 0 inside one; z how deep inside the deepest ball under
+/// \`cover\` it is, 1 at a centre.
 /// A ball reaches half a cell at most, so it lies in the two cells nearest
 /// along each axis, and any other is as far as \`at\` is from that block's
 /// walls, less half a cell.
-fn scatter(at: vec3f, cover: f32, bound: f32, sizes: vec4f, salt: u32) -> vec3f {
+fn scatter(
+  at: vec3f,
+  cover: f32,
+  stands: f32,
+  bound: f32,
+  sizes: vec4f,
+  round: f32,
+  salt: u32,
+) -> vec3f {
   let cell = vec3i(floor(at));
   let side = vec3i(fract(at) >= vec3f(0.5)) - vec3i(1);
   let corner = vec3f(cell + side);
@@ -63,14 +78,15 @@ fn scatter(at: vec3f, cover: f32, bound: f32, sizes: vec4f, salt: u32) -> vec3f 
   var rise = 0.0;
   var within = 0.0;
   var clear = min(walls.x, min(walls.y, walls.z)) - 0.5;
-  if (bound <= 0.0) {
+  let widest = max(bound, max(cover, stands));
+  if (widest <= 0.0) {
     return vec3f(0.0, clear, 0.0);
   }
   for (var k = 0u; k < 8u; k++) {
     let other = cell + side + vec3i(vec3u(k, k >> 1u, k >> 2u) & vec3u(1u));
     let word = pointHash(other, salt);
     let own = unitOf(mix32(word ^ 0x68e31da4u));
-    if (own >= bound) {
+    if (own >= widest) {
       continue;
     }
     let second = mix32(word);
@@ -80,16 +96,17 @@ fn scatter(at: vec3f, cover: f32, bound: f32, sizes: vec4f, salt: u32) -> vec3f 
     let size = unitOf(mix32(word ^ 0x3c1b5e27u));
     let reach = mix(sizes.x, sizes.y, size * size);
     let away = length(point - at);
-    clear = min(clear, away - reach);
-    if (own >= cover) {
-      continue;
+    if (own < bound) {
+      clear = min(clear, away - reach);
     }
-    let tall = mix(sizes.z, sizes.w, size);
     let inside = max(1.0 - (away * away) / (reach * reach), 0.0);
-    // Rounder than a ball's own section, so its rim leans rather than
-    // standing as a wall.
-    rise = max(rise, tall * reach * pow(inside, 0.7));
-    within = max(within, inside);
+    if (own < cover) {
+      within = max(within, inside);
+    }
+    if (own < stands) {
+      let tall = mix(sizes.z, sizes.w, size);
+      rise = max(rise, tall * reach * pow(inside, round));
+    }
   }
   return vec3f(rise, max(clear, 0.0), within);
 }
@@ -111,21 +128,31 @@ fn heapsAt(
   // between the heaps; a front's ragged edge, where its amount falls away,
   // breaks back into heaps.
   let lift = clamp(2.0 * flat * smoothstep(-0.2, 0.3, amount), 0.0, 1.0);
-  // The clusters show as heaps of their own only where the sky is near full.
-  let clusterShown = smoothstep(0.6, 1.0, cover);
+  // Every cluster gathers heaps about it; some stand as a congestus of their
+  // own in any sky with heaps in it, and all of them where it is near full.
+  let clusterShown =
+    mix(0.15, 1.0, smoothstep(0.6, 1.0, cover)) * smoothstep(0.1, 0.4, cover);
   // Heaps crowd into the clusters and thin out between them, and the wide
-  // lumps of the weather gather the clusters into fields and bare lanes.
-  let lumped = 0.3 + 1.4 * lump;
+  // lumps of the weather gather the clusters into fields and empty lanes.
+  let lumped = 0.05 + 1.7 * smoothstep(0.4, 0.6, lump);
   let most = clamp(1.6 * cover * lumped, 0.0, 1.0);
   let crowdMean = clamp(cover * (0.5 + 0.4 * cover) * lumped, 0.0, 1.0);
-  let share = HEAP_SHARE * crowdMean + CLUSTER_SHARE * cover * clusterShown;
+  let share = HEAP_SHARE * crowdMean + CLUSTER_SHARE * clusterShown;
   let told = 1.0 - smoothstep(HEAP_SPAN / 6.0, HEAP_SPAN / 2.0, footprint);
   if (told <= 0.0) {
     return Heaps(0.0, lift, share, 0.0, 0.0);
   }
   let centre = way * PLANET_RADIUS;
   let clusters =
-    scatter(centre / CLUSTER_SPAN, cover, cover, CLUSTER_SIZES, 0x2f6b91c5u);
+    scatter(
+      centre / CLUSTER_SPAN,
+      cover,
+      clusterShown,
+      clusterShown,
+      CLUSTER_SIZES,
+      HEAP_ROUND,
+      0x2f6b91c5u,
+    );
   let crowd =
     clamp(
       cover * mix(0.5, 1.6, smoothstep(0.0, 0.6, clusters.z)) * lumped,
@@ -133,13 +160,22 @@ fn heapsAt(
       1.0,
     );
   let bent = centre + bend;
-  let heaps = scatter(bent / HEAP_SPAN, crowd, most, HEAP_SIZES, 0x91d4a3e7u);
+  let heaps =
+    scatter(bent / HEAP_SPAN, crowd, crowd, most, HEAP_SIZES, HEAP_ROUND, 0x91d4a3e7u);
   // The small heaps stand mostly between the clusters, where the large are
   // few, rather than roughening the large ones' rims.
   let spare =
     clamp(cover * mix(0.9, 0.4, smoothstep(0.0, 0.6, clusters.z)) * lumped, 0.0, 1.0);
   let small =
-    scatter(bent / SMALL_SPAN, spare, most, SMALL_SIZES, 0x5e0c27b3u);
+    scatter(
+      bent / SMALL_SPAN,
+      spare,
+      spare,
+      most,
+      SMALL_SIZES,
+      SMALL_ROUND,
+      0x5e0c27b3u,
+    );
   // The crowd changes along a ray, so the clear stretch is measured to every
   // ball the most it can be lets stand.
   var clear = min(heaps.y * HEAP_SPAN, small.y * SMALL_SPAN);
@@ -156,7 +192,7 @@ fn heapsAt(
     HEAP_ASPECT
       * max(
         max(heaps.x * HEAP_SPAN, small.x * smallTold * SMALL_SPAN),
-        clusters.x * clusterShown * CLUSTER_SPAN,
+        clusters.x * CLUSTER_SPAN,
       );
   return Heaps(rise, lift, share, told, clear);
 }

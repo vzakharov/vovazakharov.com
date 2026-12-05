@@ -31,7 +31,7 @@ fn shadeColumn(at: vec2f, reach: f32, offset: vec2f) -> vec4f {
   // most of a heap.
   let middle = low + way * (weather.base + 0.5 * depth);
   let lumps =
-    noiseOn(CLOUDS_BODY, middle, vec3f(1.0), footprint, SHAPE_TEXELS, false);
+    noiseOn(CLOUDS_BODY, middle, vec3f(5.0), footprint, SHAPE_TEXELS, false);
   let heaps =
     heapsAt(
       driftedWay(middle),

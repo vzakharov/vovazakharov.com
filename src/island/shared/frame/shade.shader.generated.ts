@@ -21,7 +21,8 @@ const SHADE_LOWEST = 0.12;
 /// north of the eye on the map's square \`layer\`, reaching \`reach\` from its
 /// centre, the eye standing \`offset\` from that centre: the column the sun
 /// reaches a point \`level\` metres over the sea through, \`toward\` being how far
-/// the sun's way runs across for each metre it climbs. 0 outside the square.
+/// the sun's way runs across for each metre it climbs, read over a few texels
+/// so a heap's ragged rim casts a soft edge. 0 outside the square.
 fn shadeDepth(
   along: vec2f,
   level: f32,
@@ -35,8 +36,20 @@ fn shadeDepth(
     textureSampleLevel(frameShade, frameShadeFilter, at, layer, 0.0);
   let lit = at + toward * max(over.g - level, 0.0) / (2.0 * reach);
   let edge = max(abs(lit.x - 0.5), abs(lit.y - 0.5)) * 2.0;
-  let depth =
-    textureSampleLevel(frameShade, frameShadeFilter, lit, layer, 0.0).r;
+  let texel = 0.75 / SHADE_TEXELS;
+  var depth = 0.0;
+  for (var k = 0; k < 4; k++) {
+    let corner = vec2f(f32(k & 1), f32(k >> 1u)) * 2.0 - 1.0;
+    depth +=
+      0.25
+        * textureSampleLevel(
+          frameShade,
+          frameShadeFilter,
+          lit + corner * texel,
+          layer,
+          0.0,
+        ).r;
+  }
   return vec2f(depth, 1.0 - smoothstep(0.8, 1.0, edge));
 }
 

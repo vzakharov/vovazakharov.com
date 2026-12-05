@@ -3,7 +3,7 @@
 
 import super::clouds_block::{clouds, cloudSampler, shapeMap, detailMap, amountsMap, layersMap};
 import super::clouds_heaps::Heaps;
-import super::clouds_numbers::{CLOUDS_PERIODS, CLOUDS_BODY, CLOUDS_FINE, CLOUDS_KIND, SHAPE_TEXELS, DETAIL_TEXELS};
+import super::clouds_numbers::{CLOUDS_PERIODS, CLOUDS_FINE, CLOUDS_KIND, SHAPE_TEXELS, DETAIL_TEXELS};
 
 /// What a metre of the densest cloud takes out of a beam.
 const DECK_EXTINCTION = 0.03;
@@ -116,29 +116,35 @@ fn deckWater(
       * (1.0 - smoothstep(0.7 * crown - 0.05, crown, level));
   if (heaps.told > 0.0) {
     let at = about + weather.warp;
-    let shape =
-      noiseOn(CLOUDS_BODY, at, vec3f(2.0), footprint, SHAPE_TEXELS, false);
-    var knobs = 0.65 * shape.g + 0.35 * shape.a;
+    // Knobs some hundreds of metres across, from the detail's volume, so a
+    // heap goes lumpy rather than leaning whole.
+    let lumps =
+      noiseOn(CLOUDS_FINE, at, vec3f(1.0), footprint, DETAIL_TEXELS, true);
+    var knobs = 0.65 * lumps.g + 0.35 * lumps.a;
     if (frayed) {
       let fine =
-        noiseOn(CLOUDS_FINE, at, vec3f(1.0), footprint, DETAIL_TEXELS, true);
+        noiseOn(CLOUDS_FINE, at, vec3f(3.0), footprint, DETAIL_TEXELS, true);
       // The finest billows only where a pixel is small enough to hold them,
       // or they break the outline into grain.
-      knobs = mix(knobs, fine.g, 0.45 * (1.0 - smoothstep(12.0, 40.0, footprint)));
+      knobs = mix(knobs, fine.g, 0.4 * (1.0 - smoothstep(12.0, 40.0, footprint)));
     }
     // The heap's surface over the point, metres over the base: its own dome
     // or the sheet between heaps, raised where the weather flattens the tops
-    // in proportion to itself, so a dome keeps its shape as it grows, until
-    // it meets the layer's ceiling and goes flat there.
+    // in proportion to itself, so a dome keeps its shape as it grows, and
+    // bowed under the layer's ceiling rather than cut flat by it.
     let low = max(heaps.rise, sheet * min(depth, 700.0));
-    let surface = min(low * (1.0 + 3.0 * weather.flat), max(low, 0.95 * depth));
+    let ceiling = 0.95 * depth;
+    // Held under ten, where tanh is one, as some drivers overflow past it.
+    let surface =
+      ceiling * tanh(min(low * (1.0 + 3.0 * weather.flat) / ceiling, 10.0));
     // Knobs push it out and creases cut it in, as deep as a small heap
     // keeps its shape: little at the base, which stays flat, and most at the
     // crown, which goes to cauliflower.
-    let reach = weather.fine * min(HEAP_BILLOWS, 0.5 * surface + 60.0);
+    let reach = weather.fine * min(HEAP_BILLOWS, 0.35 * surface + 40.0);
     let crowning = 0.3 + 0.7 * clamp(above / max(surface, 1.0), 0.0, 1.0);
-    // The noise keeps near its middle, so its swing is widened to the reach.
-    let swing = clamp(5.0 * (knobs - 0.5), -1.0, 1.0);
+    // The noise keeps near its middle, so its swing is widened toward the
+    // reach — not so far that the clamp cuts its knobs into terraces.
+    let swing = clamp(2.0 * (knobs - 0.5), -1.0, 1.0);
     let rough = swing * reach * crowning * smoothstep(0.0, 150.0, above);
     let inside = surface + rough - above;
     let near =
