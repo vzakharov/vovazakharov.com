@@ -1,29 +1,25 @@
-Proposed squash title/body:
-
-```
-feat(vova): portals lead to a family's floor; shut ones hang a plaque (#301)
-```
+Proposed squash body:
 
 ```
 Cube portals were one-way roles: a hub led down to a spoke that changed
 every minute, a spoke always led back up to its hub. Now a family, the
-old hub with its spokes, is a list of floors with one active floor a
-minute, and every member on every floor leads to the family's portal
-there.
+old hub (its head) with its spokes, has one active floor a minute, and
+every member on every floor leads to the family's portal there.
 
 The active floor is rolled per family per minute: the head's floor
 weighs as much as all the others together, the rest share by the
-jump-by-7 law, so a family points up as often as down, as today's hub
-and spokes did between them. A portal standing on that floor is shut:
-its door stays closed, and a plain wooden plaque hangs from the lintel
-on both faces, scrawled in the floor's script, "Closed for maintenance
-/ Back in 3:42". Arriving always comes out of a shut portal, so a trip
-is one-way until the floor moves on.
+jump-by-7 law. Exact odds over the live network show that weight alone
+keeps today's long-run spread across floors; any other piles players
+onto floor 66 or floor 6.
 
-The countdown is exact, since the active floor is a pure function of
-the clock: it is the first later minute whose roll lands elsewhere,
-re-lettered each second while in view, and "Back shortly" only past a
-sixty-minute scan the odds never reach.
+A portal standing on its family's active floor is shut for
+maintenance: its door does not open, and a wooden plaque hangs by two
+cords from the doorway's head on both faces, scrawled in the portal's
+own hand, "CLOSED FOR MAINTENANCE / BACK IN 3:42". The countdown is
+exact, the active floor being a pure function of the clock, re-lettered
+each second, and "BACK SHORTLY" only past an hour's scan. Arrival is
+always through a shut portal, so the door held open behind the body
+swings shut and a trip is one-way until the minute turns.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
