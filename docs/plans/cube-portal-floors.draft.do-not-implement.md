@@ -136,39 +136,23 @@ https://claude.ai/artifact/9Uh9mbjWoKmocp1wEFxpZV. Today's law reproduces the
 board's magnets (floor 6 7.3%, 66 4.1%, 13 3.2%, 7 3.0%), which is what makes
 the rest worth reading.
 
-- **2a keeps today's spread.** In the long run 66 holds 4.3%, 6 3.1%, 13 2.6%;
-  after five jumps the mean floor is 22.5 against today's 20.9. The cost is shut
-  doors: half of floor 6's, all of them heads, and 27–29% between floors 20
-  and 40.
-- **2b and 2c sink everyone.** With the head's floor never active (2b), or every
-  floor alike (2c), 66 alone holds 22% or 19% in the long run, and floors 61–66
+- **The law above keeps today's spread.** In the long run 66 holds 4.3%, 6 3.1%,
+  13 2.6%; after five jumps the mean floor is 22.5 against today's 20.9. The
+  cost is shut doors: half of floor 6's, all of them heads, and 27–29% between
+  floors 20 and 40.
+- **The ruled-out laws sink everyone.** With the head's floor never active, or
+  every floor alike, 66 alone holds 22% or 19% in the long run, and floors 61–66
   most of the rest: the deep floors outnumber the head's in every family, so
   nothing pulls a player back up.
 - **The head's weight has one balance point.** Half the rest sinks the long run
   to 66 (10.7%); twice or three times piles it on floor 6 (11.6%, 17.3%) and
   shuts two to three in four of its portals. Equal is where the two pulls
-  cancel, and it is 2a.
+  cancel.
 
-## Open questions
+## Ruled out
 
-Each has its recommendation in force above; the odds bear both out.
-
-1. **Who belongs to a family?**
-   - a. Today's hub and its spokes, the network solver kept as the grouping.
-     _(recommended)_
-   - b. A fresh grouping. Deep floors hold exponentially more portals than
-     shallow ones, so any grouping that covers them has many members per deep
-     floor, which is (a) rebuilt; no numbers for it, as there is no such network
-     to count.
-2. **How is the active floor drawn?**
-   - a. The head's floor weighs as all the others together; the rest by the jump
-     law from the head. _(recommended — the only law of the three that keeps
-     today's long-run spread)_
-   - b. The jump law alone: the head's floor is never active, so heads never
-     shut and the long run piles onto 61–66.
-   - c. Every family floor alike: the jump-by-7 law stops shaping where a family
-     leads, and the long run piles onto 61–66 as in (b).
-
-Settled: a shut portal's door stays shut, the plaque hanging in front of the
-leaf; the plaque reads "Closed for maintenance / Back in 3:42", in the floor's
-script. The alternative — the door opening onto bare wall — was ruled out.
+A fresh family grouping: deep floors hold exponentially more portals, so any
+grouping covering them has many members per deep floor, which is today's network
+rebuilt. The jump law alone (the head's floor never active) and every family
+floor alike: both pile the long run onto floors 61–66, as § "The odds" shows. A
+shut door opening onto bare wall: the door stays shut instead.
