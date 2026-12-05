@@ -45,7 +45,7 @@ items:
     updated: [2026-12-05T09:30:00.000Z, agent:board]
     box: [18940, 13581, 560]
     src: images/since-weave-orbit-before.webp
-    text: 'Before, at ba0955a1. Pose "orbit", pose to follow from the lead. The curve of the planet over a field of small white clouds, with a bay of blue sea at the lower left.'
+    text: 'Before, at ba0955a1. Pose "weave-orbit", 133 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot weave-orbit:8.02614,-5.23094,133462.9,172.3,37.9`. The curve of the planet over a field of small white clouds, with a bay of blue sea at the lower left.'
   - id: img-since-weave-orbit-stretch
     type: image
     updated: [2026-12-05T09:30:00.000Z, agent:board]
@@ -57,7 +57,7 @@ items:
     updated: [2026-12-05T09:30:00.000Z, agent:board]
     box: [18940, 14221, 560]
     src: images/since-weave-rings-before.webp
-    text: 'Before, at ba0955a1. Pose "rings", pose to follow from the lead. Lower over the cloud field: puffs grow larger toward the eye, a river winding between them.'
+    text: 'Before, at ba0955a1. Pose "weave-rings", 33 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot weave-rings:11.83559,0.00000,33468.0,18.5,29.0`. Lower over the cloud field: puffs grow larger toward the eye, a river winding between them.'
   - id: img-since-weave-rings-stretch
     type: image
     updated: [2026-12-05T09:30:00.000Z, agent:board]
