@@ -100,25 +100,27 @@ struct Clouded {
 
 /// The light a cloud sends toward the eye per unit of its extinction, at a
 /// point \`height\` over the sea, \`lift\` its sun's cosine to up there, with
-/// \`depth\` the optical depth between it and the sun, \`phases\` the phase of
-/// each order of scattering along the eye's ray, and \`shell\` its height
-/// within its cloud's layer, 0 to 1.
+/// \`depth\` the optical depth between it and the sun, \`first\` the phase of its
+/// first scattering along the eye's ray, and \`shell\` its height within its
+/// cloud's layer, 0 to 1.
 fn deckLight(
   height: f32,
   lift: f32,
   depth: f32,
-  phases: vec3f,
+  first: f32,
   shell: f32,
 ) -> vec3f {
   let sun = airSunlight(height, lift);
   let sky = airSkylight(height, lift) + cloudNight();
-  // Each order of scattering reaches deeper and spreads its light more evenly
-  // (Wrenninge's terms for what one march cannot follow); together they
-  // bring a thick cloud's crown near the white of a matte face. Into the
+  // The first scattering keeps the droplets' forward peak, the silver lining;
+  // the light scattered again and again inside the cloud has forgotten its
+  // way and comes out evenly, and there is more of it than of the first, so
+  // a sunlit flank seen side-on stands near the white of a matte face rather
+  // than at half of it, where the sky's fill would set its hue. Into the
   // cloud, the beam falls off at its full depth until what the droplets
   // scatter on forward, falling off at a quarter of it, outlasts it: a
   // shallow shadow keeps its whole contrast, a deep one bottoms out softly.
-  let unshadowed = phases.x + 0.8 * phases.y + 0.6 * phases.z;
+  let unshadowed = first + 1.8 + 1.4;
   let orders = unshadowed * max(exp(-depth), 0.7 * exp(-0.25 * depth));
   // Its crown sees the whole sky, its flanks less of it toward the base, its
   // underside the sunlit ground.
@@ -139,7 +141,6 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
   let cosine = dot(dir, frame.zenith.xyz);
   let c = dot(dir, air.sun);
   let first = cloudPhase(c);
-  let phases = vec3f(first, mix(1.0, first, 0.5), mix(1.0, first, 0.25));
   let pace = max((span.y - span.x) / 56.0, 40.0);
   // Each pixel starts a fine step's share in, never a stride's, or a heap by
   // the deck's edge is missed by some pixels and not their neighbours; past
@@ -253,7 +254,7 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
           1.0,
         );
       let lit =
-        deckLight(height, lift, depth * DECK_EXTINCTION, phases, shell) * sigma;
+        deckLight(height, lift, depth * DECK_EXTINCTION, first, shell) * sigma;
       let kept = exp(-sigma * step);
       // What the step scatters, integrated over its own thinning.
       out.light += out.through * (lit - lit * kept) / sigma;

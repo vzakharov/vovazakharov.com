@@ -3,7 +3,7 @@ import type { CanDispose, WithOnError } from '@/kernel/shared/typings';
 
 import { DEPTH_FORMAT, SCENE_FORMAT } from '@/gpu/shared/frame';
 
-import { AIR_GROUP, createAirTables } from '@/nature/shared/air';
+import { AIR_GROUP, createAirTables, daylightWhite } from '@/nature/shared/air';
 
 import { R } from '@/island/shared/globe';
 
@@ -17,7 +17,7 @@ import type {
   Stage,
 } from './layer';
 import { frameLens } from './lens';
-import { SHADE_MAP, SHADE_FORMAT } from './shade-map';
+import { SHADE_FORMAT,SHADE_MAP } from './shade-map';
 
 /**
  * The sun's irradiance above the air on a face square to it, which every
@@ -25,6 +25,13 @@ import { SHADE_MAP, SHADE_FORMAT } from './shade-map';
  * 8, and the lens exposes for that.
  */
 const SUNLIGHT = 8 * Math.PI;
+/** `SUNLIGHT` in each channel, white-balanced as `daylightWhite` says. */
+const [WHITE_R, WHITE_G, WHITE_B] = daylightWhite();
+const SUN_ABOVE = [
+  SUNLIGHT * WHITE_R,
+  SUNLIGHT * WHITE_G,
+  SUNLIGHT * WHITE_B,
+] as const;
 /** Samples a pixel of the targets, resolved before the frame is presented. */
 const SAMPLES = 4;
 
@@ -260,7 +267,7 @@ export async function startStage(
         ...pick(view, 'sun'),
         up: view.zenith,
         height: Math.max(view.height, 0),
-        light: [SUNLIGHT, SUNLIGHT, SUNLIGHT],
+        light: SUN_ABOVE,
       });
       for (const layer of layers) layer.prepare?.(view, encoder);
       for (const { shape, viewOf, open, buffer, group } of runs) {

@@ -172,6 +172,18 @@ export const sunTransmittance = (r: number, mu: number): Rgb => {
   return sampleTable(transmittanceTable(), ...transmittanceUv(r, mu));
 };
 
+/**
+ * What each channel of the sun's light above the air is scaled by so that the
+ * sun straight overhead reaches the sea's level white: the white point a
+ * camera balanced for daylight holds, its red left as it was.
+ */
+export const daylightWhite = once((): Rgb => {
+  const depth = opticalDepthToTop(RG, 1);
+  const kept = perChannel((c) => Math.exp(-depth[c]));
+  const most = Math.max(...kept);
+  return perChannel((c) => most / kept[c]);
+});
+
 /** The step of a march from radius `r` along cosine `mu`, `t` km out. */
 const along = (r: number, mu: number, t: number): number =>
   Math.sqrt(Math.max(0, t * t + 2 * r * mu * t + r * r));
