@@ -75,7 +75,7 @@ items:
     updated: [2026-12-05T08:15:00.000Z, agent:board]
     box: [19540, 7941, 560]
     src: images/since-tint-head-after.webp
-    text: 'NO CHANGE: the grey strip is still there after a80e458c. The lead has shelved it. A different heap of cloud stands on the horizon; the river is the same.'
+    text: 'NO CHANGE: the grey strip is still there after a80e458c. The lead has shelved it. The tall box-shaped heap on the horizon is the congestus from the cloud work between the two shots (7e7dd5e7 onward), not the river: the before frame is many commits older, the pooling touches only the river ribbons, and the clock is unset in both. A fix for that heap (c433e1c8) is being shot.'
   - id: since-tint-note
     type: sticky
     updated: [2026-12-05T08:15:00.000Z, agent:board]
