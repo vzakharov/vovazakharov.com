@@ -1,0 +1,65 @@
+items:
+  - id: z-rivers-water
+    type: zone
+    updated: [2026-12-03T15:10:00.000Z, agent:board]
+    box: [8023, 1500, 2960, 2080, blue]
+    text: 'River water — 2026-12-03 (before: the flat ribbon; after: the river lit as the sea is, in its channel)'
+  - id: img-rivers-water-mouth-before
+    type: image
+    updated: [2026-12-03T15:10:00.000Z, agent:board]
+    box: [8063, 1584, 700]
+    src: images/rivers-water-mouth-before.webp
+    text: 'Before: the river at its mouth, 133 m up, facing east. The frame shows a flat dark-navy slab between a forested bank and a far meadow bank, with crowns poking through it and a straight edge where it meets the sea, which is a different blue.'
+  - id: img-rivers-water-mouth-after
+    type: image
+    updated: [2026-12-03T15:10:00.000Z, agent:board]
+    box: [8783, 1584, 700]
+    src: images/rivers-water-mouth-after.webp
+    text: 'After: the same pose, `real`, https://preview2.vovazakharov.com/island#1@11.02598,-0.63811,133.4,96.8,-0.4,0.000. The river is lit like the sea, banks follow the land, and no crowns stand in the channel. The frame shows a pale grey-blue river narrowing toward the horizon and reaching the sea at the right edge. It reads paler than the navy sea, and the line where they meet is still visible.'
+  - id: img-rivers-water-upstream-before
+    type: image
+    updated: [2026-12-03T15:10:00.000Z, agent:board]
+    box: [9523, 1584, 700]
+    src: images/rivers-water-upstream-before.webp
+    text: 'Before: the same river three kilometres upstream, 107 m up. The frame shows a flat dark-navy slab, its near end dissolving into the forest canopy, with small crowns floating on it.'
+  - id: img-rivers-water-upstream-after
+    type: image
+    updated: [2026-12-03T15:10:00.000Z, agent:board]
+    box: [10243, 1584, 700]
+    src: images/rivers-water-upstream-after.webp
+    text: 'After: the same pose, https://preview2.vovazakharov.com/island#1@11.02853,-0.61172,106.8,73.5,4.3,0.000. The water lies against its banks and the trees stand back from the channel, but the ripples are regular rows that bend into rings near the eye, and the near bank is a straight green wall.'
+  - id: img-rivers-water-confluence-before
+    type: image
+    updated: [2026-12-03T15:10:00.000Z, agent:board]
+    box: [8063, 2224, 700]
+    src: images/rivers-water-confluence-before.webp
+    text: 'Before: a confluence from 948 m up, in haze. The frame shows a flat navy main river and a narrow tributary from the south, the main river running on past the join as a pointed spike.'
+  - id: img-rivers-water-confluence-after
+    type: image
+    updated: [2026-12-03T15:10:00.000Z, agent:board]
+    box: [8783, 2224, 700]
+    src: images/rivers-water-confluence-after.webp
+    text: 'After: the same pose, https://preview2.vovazakharov.com/island#1@14.87863,-1.84931,947.8,291.5,2.9,0.000. The tributary is cut into its valley and ends inside the main river, and the water glitters with the sun. The frame shows a silver-white main river and a teal tributary. The outer bank still turns a sharp corner at the junction, with a small flap of water beside it.'
+  - id: img-rivers-water-valley-before
+    type: image
+    updated: [2026-12-03T15:10:00.000Z, agent:board]
+    box: [9523, 2224, 700]
+    src: images/rivers-water-valley-1500-before.webp
+    text: 'Before: the valley at 1,500 m, looking toward the coast. The frame shows one dark-blue ribbon of flat colour winding through a green plain, with hard edges.'
+  - id: img-rivers-water-valley-after
+    type: image
+    updated: [2026-12-03T15:10:00.000Z, agent:board]
+    box: [10243, 2224, 700]
+    src: images/rivers-water-valley-1500-after.webp
+    text: 'After: the same pose (world 1, -2.3006,-2.7891, 1,500 m, heading 290). The strongest of the four. The frame shows a blue-teal river with tan silt showing through the shallows at both shores, a glint of sun far down the course, and no crowns in the water.'
+  - id: img-rivers-water-ripples-operator
+    type: image
+    updated: [2026-12-03T15:10:00.000Z, agent:board]
+    box: [8063, 2864, 560]
+    src: images/rivers-water-ripples-operator.webp
+    text: 'The operator, on the upstream pose close in: "the river looks better but this is still pretty bad (fixed pattern + abrupt edges)". The frame shows water covered in regular rows of ripples that bend into arcs toward the top, and a green bank on the right cut in a straight line with a hard corner.'
+  - id: rivers-water-second-pass
+    type: sticky
+    updated: [2026-12-03T15:10:00.000Z, agent:board]
+    box: [8663, 2864, 900, yellow]
+    text: "The second pass is in, in the zone above this one: the river now reaches the sea at sea level, and the ripples no longer repeat. Still open there: the wide lawn along the bank, and the tributary's trench at the confluence."

@@ -1,71 +1,71 @@
 items:
   - id: z-since-later
     type: zone
-    updated: [2026-12-05T07:55:00.000Z, agent:board]
-    box: [12400, 9000, 1240, 3900, green]
+    updated: [2026-12-05T08:02:27.511Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [11585, 7317, 1240, 3900, green]
     text: 'Clouds and haze, later on 12-05 — wins and fails'
   - id: img-since-later-lowup-before
     type: image
-    updated: [2026-12-05T07:55:00.000Z, agent:board]
-    box: [12440, 9080, 560]
+    updated: [2026-12-05T08:02:27.554Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [11623, 7397, 560]
     src: images/since-later-lowup-before.webp
     text: 'Before. Pose "low-up" again, with the cloud base drawn as a field of dashes. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot low-up:6.54648,-5.24129,400,197.1,35`. The frame shows: A big heap with a dark underside of pepper and dashes, and a pale ghost ring of dots to its left.'
   - id: img-since-later-lowup-after
     type: image
-    updated: [2026-12-05T07:55:00.000Z, agent:board]
-    box: [13040, 9080, 560]
+    updated: [2026-12-05T08:02:27.589Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [12223, 7397, 560]
     src: images/since-later-lowup-after.webp
     text: 'WIN. After acfab25b, the same pose: clouds are no longer stepped over at a low entry angle. The lobe is whole and its base is one clean line, with no pepper and no dashes. The frame shows: One soft grey-white lobe under a tall crown, a smaller one at the left edge.'
   - id: img-since-later-rings-before
     type: image
-    updated: [2026-12-05T07:55:00.000Z, agent:board]
-    box: [12440, 9720, 560]
+    updated: [2026-12-05T08:02:27.622Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [11623, 8037, 560]
     src: images/since-later-rings-before.webp
     text: 'Before. Pose "rings", 33 km up over a river. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot rings:11.83559,0.00000,33468.0,18.5,29.0`. The operator saw rings in the haze here (his own frame is at the foot of this zone). The frame shows: A blue-green plain full of white cloud puffs under a dark rim of sky.'
   - id: img-since-later-rings-after
     type: image
-    updated: [2026-12-05T07:55:00.000Z, agent:board]
-    box: [13040, 9720, 560]
+    updated: [2026-12-05T08:02:27.656Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [12223, 8037, 560]
     src: images/since-later-rings-after.webp
-    text: 'WIN, per the lead: the 33 km rings are gone at the same pose. In this headless still I cannot tell the two apart, the clouds being the same puffs; the rings showed on the operator''s screen, and his screen is the witness that settles it.'
+    text: "WIN, per the lead: the 33 km rings are gone at the same pose. In this headless still I cannot tell the two apart, the clouds being the same puffs; the rings showed on the operator's screen, and his screen is the witness that settles it."
   - id: img-since-later-strafe-before
     type: image
-    updated: [2026-12-05T07:55:00.000Z, agent:board]
-    box: [12440, 10360, 560]
+    updated: [2026-12-05T08:02:27.690Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [11623, 8677, 560]
     src: images/since-later-strafe-before.webp
     text: 'Before. Pose "strafe", at 562 m, looking along a river toward the horizon. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot strafe:12.00847,0.07859,562.0,18.5,23.5`. The frame shows: A bend of river, grey-brown cloud heaps on the horizon and a cloud of specks above them.'
   - id: img-since-later-strafe-after
     type: image
-    updated: [2026-12-05T07:55:00.000Z, agent:board]
-    box: [13040, 10360, 560]
+    updated: [2026-12-05T08:02:27.723Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [12223, 8677, 560]
     src: images/since-later-strafe-after.webp
     text: 'FAIL: horizon specks and a comma-shaped wisp remain. The same pose, with the wisp in the middle of the horizon a little smaller, and the specks above the heaps mostly still there.'
   - id: img-since-later-veil-before
     type: image
-    updated: [2026-12-05T07:55:00.000Z, agent:board]
-    box: [12440, 11000, 560]
+    updated: [2026-12-05T08:02:27.756Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [11623, 9317, 560]
     src: images/since-later-veil-before.webp
     text: 'Before. Pose "veil-a", under a tall cloud. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot veil-a:12.01418,0.06117,562.0,18.5,23.5`. The frame shows: Three grey heaps on the horizon, and a pale curtain hanging below the right one down to the river.'
   - id: img-since-later-veil-after
     type: image
-    updated: [2026-12-05T07:55:00.000Z, agent:board]
-    box: [13040, 11000, 560]
+    updated: [2026-12-05T08:02:27.789Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [12223, 9317, 560]
     src: images/since-later-veil-after.webp
     text: 'FAIL: the pale curtain under the tall cloud remains. The same pose and, as far as the eye can tell, the same curtain.'
   - id: img-since-later-rings-operator
     type: image
-    updated: [2026-12-05T07:55:00.000Z, agent:board]
-    box: [12440, 11640, 560]
+    updated: [2026-12-05T08:02:27.823Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [11623, 9957, 560]
     src: images/since-later-rings-operator.webp
     text: 'The operator''s own screenshot of the rings, from his Mac at the "rings" pose: faint concentric ripples in the haze, a river and a tributary. The frame also shows the "ardia is controlling Ardia" bar of his screen-sharing tool.'
   - id: img-since-later-noon-high
     type: image
-    updated: [2026-12-05T07:55:00.000Z, agent:board]
-    box: [13040, 11640, 560]
+    updated: [2026-12-05T08:02:27.858Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [12223, 9957, 560]
     src: images/since-later-noon-high.webp
-    text: 'WIN, with no before: a headless frame at the high-sun hour, drawn on the fixed daylight table (cc7b5e09, the NaN on Metal). The faulted frame is the operator''s screen and is not committed, so there is nothing to put beside it. The frame shows: A turquoise river winding over a green plain under cirrus; pose not recorded.'
+    text: "WIN, with no before: a headless frame at the high-sun hour, drawn on the fixed daylight table (cc7b5e09, the NaN on Metal). The faulted frame is the operator's screen and is not committed, so there is nothing to put beside it. The frame shows: A turquoise river winding over a green plain under cirrus; pose not recorded."
   - id: since-later-note
     type: sticky
-    updated: [2026-12-05T07:55:00.000Z, agent:board]
-    box: [12440, 12330, 1160, yellow]
-    text: 'Two wins, two fails, from the lead''s branch at bc00c187. The valley-band pair (rivers/valley-band-before and -after) is the one already in the rivers zone: pose still not recorded. Still to come from the lead: cloud colour at veil-a, up20 and low-up, and confluences pooled (a80e458c) at confluence-8km and confluence-466m.'
+    updated: [2026-12-05T08:02:27.894Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [11623, 10647, 1160, yellow]
+    text: "Two wins, two fails, from the lead's branch at bc00c187. The valley-band pair (rivers/valley-band-before and -after) is the one already in the rivers zone: pose still not recorded. Still to come from the lead: cloud colour at veil-a, up20 and low-up, and confluences pooled (a80e458c) at confluence-8km and confluence-466m."
