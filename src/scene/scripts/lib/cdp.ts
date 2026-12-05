@@ -165,14 +165,21 @@ async function endpoint(chrome: ChildProcess): Promise<string> {
 
 /**
  * Chromium's switches for WebGPU on SwiftShader's Vulkan, which is the adapter
- * a container without a GPU has; `launch(WEBGPU_FLAGS)` passes them.
+ * a container without a GPU has; `launch(WEBGPU_FLAGS)` passes them. ANGLE
+ * runs on that same Vulkan: from Chrome 158 a WebGPU canvas finds no shared
+ * image to present into with ANGLE on SwiftShader's GL, and its device drops
+ * at the first shader.
  */
 export const WEBGPU_FLAGS: readonly string[] = [
   '--enable-unsafe-webgpu',
   '--enable-features=Vulkan',
   '--use-vulkan=swiftshader',
   '--use-webgpu-adapter=swiftshader',
+  '--use-angle=vulkan',
 ];
+
+/** The ANGLE backend `launch` picks when its `flags` name none. */
+const SOFTWARE_ANGLE = '--use-angle=swiftshader';
 
 /**
  * Starts Chromium with WebGL on the software rasterizer, which is what a
@@ -180,13 +187,16 @@ export const WEBGPU_FLAGS: readonly string[] = [
  */
 export async function launch(flags: readonly string[] = []): Promise<Browser> {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cdp-'));
+  const angle = flags.some((flag) => flag.startsWith('--use-angle='))
+    ? []
+    : [SOFTWARE_ANGLE];
   const chrome = spawn(
     findChromium(),
     [
       '--headless=new',
       '--no-sandbox',
       '--remote-debugging-port=0',
-      '--use-angle=swiftshader',
+      ...angle,
       '--enable-unsafe-swiftshader',
       '--hide-scrollbars',
       `--user-data-dir=${profile}`,

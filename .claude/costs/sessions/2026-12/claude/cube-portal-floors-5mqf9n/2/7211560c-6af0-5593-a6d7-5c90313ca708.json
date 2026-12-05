@@ -1,0 +1,107 @@
+{
+  "total": {
+    "inputTokens": 150,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 150609,
+    "cacheReadTokens": 12128889,
+    "outputTokens": 28290,
+    "thinkingTokens": 5771,
+    "responses": 74,
+    "costUsd": 4.1970498
+  },
+  "estimate": {
+    "at": "2026-12-05T16:02:07.640Z",
+    "subjectLine": "chore: get cube screenshots working again and publish a preview",
+    "parts": [
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "a WebGPU crash under a software renderer is diagnosed by someone who knows browser GPU backends"
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "reading the shut-portal frames against what the plan promised"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-05T15:57:40.494Z",
+    "contextTokens": 124307,
+    "spend": {
+      "inputTokens": 14,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 60223,
+      "cacheReadTokens": 617705,
+      "outputTokens": 1569,
+      "thinkingTokens": 273,
+      "responses": 6,
+      "costUsd": 0.636761
+    }
+  },
+  "sessionId": "7211560c-6af0-5593-a6d7-5c90313ca708",
+  "branch": "claude/cube-portal-floors-5mqf9n",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take claude/cube-portal-floors-5mqf9n — PR открыт, план выполнен, нужна проверка в живой сцене",
+  "prs": [
+    301
+  ],
+  "url": "https://claude.ai/code/session_01MZoAKAFD2XRvn2dLXh8V38",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-05T15:57:01.320Z",
+  "lastResponseAt": "2026-12-05T17:35:21.041Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 150,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 150609,
+    "cacheReadTokens": 12128889,
+    "outputTokens": 28290,
+    "thinkingTokens": 5771,
+    "responses": 74,
+    "costUsd": 4.1970498
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 150,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 150609,
+      "cacheReadTokens": 12128889,
+      "outputTokens": 28290,
+      "thinkingTokens": 5771,
+      "responses": 74,
+      "costUsd": 4.1970498
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 84,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 298,
+    ".json": 26,
+    ".ts": 734
+  }
+}

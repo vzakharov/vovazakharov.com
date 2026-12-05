@@ -5,7 +5,7 @@ import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import type { Facing } from './door';
 import { maze, type RolledMaze } from './maze';
 import { planted } from './planted';
-import { portalAt, portalTarget } from './portals';
+import { portalAt, portalTarget, shutUntil } from './portals';
 import type { InRoom, Pose } from './pose';
 import type { Room } from './room';
 import type { DoorWall } from './wall-frame';
@@ -21,8 +21,8 @@ export const isPortal = (wall: DoorWall, rolled = plantedRolled): boolean =>
 
 /**
  * Where the portal door `door` of `rolled` leads at `epochMs`, null where it
- * is no portal: the far portal's wall, come out of the way it was gone into,
- * east or south for east or south.
+ * is no portal or a shut one: the far portal's wall, come out of the way it
+ * was gone into, east or south for east or south.
  */
 export function farSideOf(
   door: Facing,
@@ -32,8 +32,29 @@ export function farSideOf(
   const portal = portalAt(rolled, door);
   if (portal === null) return null;
   const { toward } = door;
-  const { wall } = portalTarget(rolled, portal, toward, epochMs).portal;
-  return { ...wall, toward };
+  const target = portalTarget(rolled, portal, toward, epochMs);
+  return target === null ? null : { ...target.portal.wall, toward };
+}
+
+/**
+ * A shut portal's spell of maintenance: `until` the moment it leads anywhere
+ * again, null where that lies past every period worth counting down.
+ */
+export type Maintenance = { until: number | null };
+
+/**
+ * `wall`'s maintenance at `epochMs` in `rolled`: null where it holds no
+ * portal or an open one.
+ */
+export function maintenanceOf(
+  wall: DoorWall,
+  epochMs: number,
+  rolled: RolledMaze = plantedRolled,
+): Maintenance | null {
+  const portal = portalAt(rolled, wall);
+  if (portal === null) return null;
+  const until = shutUntil(rolled, portal, epochMs);
+  return until === epochMs ? null : { until };
 }
 
 /**

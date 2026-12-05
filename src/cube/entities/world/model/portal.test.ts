@@ -17,6 +17,7 @@ import {
   farSideOf,
   isBeyond,
   isPortal,
+  maintenanceOf,
   pastDoorway,
   roomBeyond,
   wayThrough,
@@ -41,11 +42,14 @@ const close = (actual: number, expected: number): void => {
 
 describe('the planted world\u2019s first portal', () => {
   const rolled = maze(planted.seed);
-  const hub: Facing = { ...firstPortal(rolled).wall, toward: 1 };
-  const farAt = (ms: number) => farSideOf(hub, ms);
+  const head: Facing = { ...firstPortal(rolled).wall, toward: 1 };
+  const farAt = (ms: number) => farSideOf(head, ms);
+  const minutes = Array.from({ length: 30 }, (_, minute) => minute * MINUTE);
+  const open = minutes.find((ms) => farAt(ms) !== null) ?? 0;
+  const shut = minutes.find((ms) => farAt(ms) === null) ?? 0;
 
   it('stands in a plain wall of the maze, which opens as a door, as its far end does', () => {
-    const ends = [hub, farAt(0)];
+    const ends = [head, farAt(open)];
     for (const end of ends) {
       assert.ok(end !== null);
       const { n, x, y, isEast } = end;
@@ -56,21 +60,31 @@ describe('the planted world\u2019s first portal', () => {
   });
 
   it('leads to another floor, the same way all through a minute', () => {
-    const there = farAt(0);
+    const there = farAt(open);
     assert.ok(there !== null);
-    assert.notEqual(there.n, hub.n);
-    assert.deepEqual(there, farAt(MINUTE - 1));
+    assert.notEqual(there.n, head.n);
+    assert.deepEqual(there, farAt(open + MINUTE - 1));
   });
 
-  it('leads back from where it led, whatever the minute', () => {
-    const there = farAt(MINUTE);
+  it('comes out of a portal shut for that minute', () => {
+    const there = farAt(open);
     assert.ok(there !== null);
-    const back = farSideOf({ ...there, toward: -1 }, 5 * MINUTE);
-    assert.deepEqual(back, { ...hub, toward: -1 });
+    assert.equal(farSideOf({ ...there, toward: -1 }, open), null);
+    assert.ok(maintenanceOf(there, open) !== null);
+  });
+
+  it('is shut some minutes, under maintenance until the next it leads anywhere', () => {
+    assert.equal(maintenanceOf(head, open), null);
+    const until = maintenanceOf(head, shut + 1234)?.until;
+    assert.ok(until !== undefined && until !== null);
+    assert.ok(until > shut && until % MINUTE === 0);
+    assert.notEqual(farAt(until), null);
+    assert.equal(farAt(until - 1), null);
   });
 
   it('is no portal on a floor above the first with any', () => {
     assert.equal(farSideOf({ ...EAST, n: 5 }, 0), null);
+    assert.equal(maintenanceOf({ ...EAST, n: 5 }, 0), null);
   });
 });
 

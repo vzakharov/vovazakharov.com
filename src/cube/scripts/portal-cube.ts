@@ -1,9 +1,11 @@
 /**
  * Shoots a portal door of `/cube` at eye level, on the dev server: shut,
  * open on the rooms it leads to, open a minute on, when it leads elsewhere,
- * and from the far side, just through it and looking back. The door is the
- * floor's portal 0. Chromium runs WebGPU
- * on SwiftShader, so the frames say what the scene draws, not how fast.
+ * and from the far side, just through it and looking back; then a portal of
+ * the floor shut for maintenance, in the first minute that shuts one, its
+ * plaque from both sides and a second on. The door is the floor's first portal open at the minute shot. Chromium
+ * runs WebGPU on SwiftShader, so the frames say what the scene draws, not how
+ * fast.
  *
  *   pnpm portal:cube                 # frames to tmp/cube/portal/
  *   pnpm portal:cube --out <dir>     # frames there instead
@@ -19,6 +21,7 @@ import {
   type Facing,
   farSideOf,
   isSameWall,
+  maintenanceOf,
   maze,
   planted,
   portalsOf,
@@ -69,13 +72,34 @@ const LEAF_OPEN = Math.PI / 2;
 
 const named = (what: string) => path.join(FRAMES, `${what}.png`);
 
-/** The first portal of floor `n` whose way through leads off it at `AT`. */
-function portalOn(n: number): Facing {
-  const [first] = portalsOf(maze(planted.seed), n);
-  if (first === undefined) {
-    throw new Error(`Floor ${String(n)} has no portal`);
+/** Floor `n`'s portals, each faced from its west or north side. */
+const portalWays = (n: number): Facing[] =>
+  portalsOf(maze(planted.seed), n).map(
+    ({ wall }): Facing => ({ ...wall, toward: 1 }),
+  );
+
+/** The first portal of floor `n` that is open at `AT`. */
+function openOn(n: number): Facing {
+  const found = portalWays(n).find((way) => maintenanceOf(way, AT) === null);
+  if (found === undefined) {
+    throw new Error(`Floor ${String(n)} has no portal open at ${String(AT)}`);
   }
-  return { ...first.wall, toward: 1 };
+  return found;
+}
+
+/**
+ * The first portal of floor `n` shut in the first minute from `AT` that
+ * shuts one, with the start of that minute.
+ */
+function shutOn(n: number): { way: Facing; at: number } {
+  for (let minute = 0; minute <= SEARCH; minute += 1) {
+    const at = AT + minute * MINUTE;
+    const way = portalWays(n).find((it) => maintenanceOf(it, at) !== null);
+    if (way !== undefined) return { way, at };
+  }
+  throw new Error(
+    `Floor ${String(n)} has no portal shut all through the search`,
+  );
 }
 
 /**
@@ -107,7 +131,7 @@ function nextTurn(way: Facing, far: Facing): number {
 }
 
 await withCubePage(async ({ shoot, setClock }) => {
-  const way = portalOn(FLOOR);
+  const way = openOn(FLOOR);
   const far = farSideOf(way, AT);
   if (far === null) throw new Error('The portal found leads nowhere');
   const at = before(way, BACK);
@@ -149,4 +173,15 @@ await withCubePage(async ({ shoot, setClock }) => {
     { ...past, yaw: past.yaw + Math.PI + LEAF_TURN },
     behind,
   );
+  const { way: shut, at: shutAt } = shutOn(FLOOR);
+  const facingShut = before(shut, BACK);
+  await setClock(shutAt);
+  await shoot(named('plaque'), facingShut);
+  await shoot(named('plaque-far-face'), {
+    ...before(shut, 1 - BACK),
+    ...roomBeyond(shut),
+    yaw: facingShut.yaw + Math.PI,
+  });
+  await setClock(shutAt + 1000);
+  await shoot(named('plaque-a-second-on'), facingShut);
 });

@@ -2,14 +2,15 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { wallsOf } from './doorways.test-kit';
-import { maze } from './maze';
-import { hubCount, hubOf, portalCount, PORTALS } from './portal-counts';
+import { maze, type RolledMaze } from './maze';
+import { headCount, membersOf, portalCount, PORTALS } from './portal-counts';
 import {
   type Portal,
   portalAt,
   portalNumbered,
   portalsOf,
   portalTarget,
+  shutUntil,
 } from './portals';
 import { isRoom } from './room';
 
@@ -40,9 +41,8 @@ describe('the portals of a floor', () => {
         }
         const byNumber = (a: Portal, b: Portal) => Number(a.number - b.number);
         assert.deepEqual(found.toSorted(byNumber), listed);
-        for (const [index, { number, isHub }] of listed.entries()) {
+        for (const [index, { number }] of listed.entries()) {
           assert.equal(number, BigInt(index));
-          assert.equal(isHub, number < hubCount(n));
         }
       });
     }
@@ -75,104 +75,144 @@ describe('the portals of a floor', () => {
   it('the same in a world rolled afresh', () => {
     const [a, b] = [maze('42'), maze('42')];
     assert.deepEqual(portalsOf(a, 9), portalsOf(b, 9));
-    const hub = portalNumbered(a, 20, 5n);
+    const portal = portalNumbered(a, 20, 5n);
     for (let epoch = 0; epoch < 50; epoch += 1) {
       assert.deepEqual(
-        portalTarget(a, hub, 1, during(epoch)),
-        portalTarget(b, hub, 1, during(epoch)),
+        portalTarget(a, portal, 1, during(epoch)),
+        portalTarget(b, portal, 1, during(epoch)),
       );
     }
   });
 });
 
+/** Head `number` of floor `n` and its members on floors down to `deepest`. */
+function familyDownTo(
+  rolled: RolledMaze,
+  n: number,
+  number: bigint,
+  deepest: number,
+): Portal[] {
+  const members = Array.from(
+    { length: deepest - n },
+    (_, i) => n + 1 + i,
+  ).flatMap((m) => {
+    const { first: start, step, count } = membersOf({ n, number }, m);
+    return Array.from({ length: Number(count) }, (_, i) =>
+      portalNumbered(rolled, m, headCount(m) + start + BigInt(i) * step),
+    );
+  });
+  return [portalNumbered(rolled, n, number), ...members];
+}
+
+/** The floor `portal` leads to at `ms`, null while it is shut. */
+const floorAt = (rolled: RolledMaze, portal: Portal, ms: number) =>
+  portalTarget(rolled, portal, 1, ms)?.portal.wall.n ?? null;
+
 describe('where a portal leads', () => {
   for (const seed of SEEDS) {
-    it(`seed ${seed}: a spoke leads up to its hub, at any time`, () => {
+    it(`seed ${seed}: a family leads to one portal a minute, and its floor’s are shut`, () => {
       const rolled = maze(seed);
-      for (let n = first + 1; n <= 9; n += 1) {
-        for (const spoke of portalsOf(rolled, n).filter((p) => !p.isHub)) {
-          const { portal: hub } = portalTarget(rolled, spoke, 1, 0);
-          assert.ok(hub.isHub && hub.wall.n < n);
-          const { n: m, number } = hubOf(n, spoke.number - hubCount(n));
-          assert.deepEqual(hub, portalNumbered(rolled, m, number));
-          assert.deepEqual(
-            portalTarget(rolled, spoke, 1, during(977)).portal,
-            hub,
-          );
-        }
-      }
-    });
-
-    it(`seed ${seed}: a hub leads down to a spoke of its own`, () => {
-      const rolled = maze(seed);
-      for (let n: number = first; n <= 8; n += 1) {
-        for (const hub of portalsOf(rolled, n).filter((p) => p.isHub)) {
-          for (let epoch = 0; epoch < 40; epoch += 1) {
-            const { portal: spoke } = portalTarget(
-              rolled,
-              hub,
-              1,
-              during(epoch),
-            );
-            assert.ok(!spoke.isHub && spoke.wall.n > n);
-            assert.ok(spoke.number < portalCount(spoke.wall.n));
-            assert.deepEqual(portalTarget(rolled, spoke, 1, 0).portal, hub);
+      for (let n: number = first; n <= 7; n += 1) {
+        for (let number = 0n; number < headCount(n); number += 1n) {
+          const family = familyDownTo(rolled, n, number, 10);
+          for (let epoch = 0; epoch < 12; epoch += 1) {
+            const ms = during(epoch);
+            const targets = family.map((p) => portalTarget(rolled, p, 1, ms));
+            const open = targets.filter((target) => target !== null);
+            const far = open[0]?.portal;
+            assert.ok(far !== undefined, `family ${n}/${number}`);
+            for (const target of open) assert.deepEqual(target.portal, far);
+            assert.equal(portalTarget(rolled, far, 1, ms), null);
+            for (const [i, portal] of family.entries()) {
+              const isShut = targets[i] === null;
+              assert.equal(isShut, portal.wall.n === far.wall.n);
+            }
           }
         }
       }
     });
   }
 
-  it('a hub holds its target for a minute, every hub turning on the same tick', () => {
+  it('a family holds its floor for a minute, every family turning on the same tick', () => {
     const rolled = maze('1');
-    const hubs = [0n, 1n, 2n, 3n].map((k) => portalNumbered(rolled, 12, k));
-    const at = (ms: number) =>
-      hubs.map((hub) => portalTarget(rolled, hub, 1, ms).portal);
+    const heads = [0n, 1n, 2n, 3n].map((k) => portalNumbered(rolled, 12, k));
+    const at = (ms: number) => heads.map((head) => floorAt(rolled, head, ms));
     assert.deepEqual(at(7 * periodMs), at(8 * periodMs - 1));
     const turned = Array.from({ length: 20 }, (_, i) => i).filter((epoch) => {
       const [before, after] = [at(during(epoch)), at(during(epoch + 1))];
-      return before.some((p, i) => p.wall.n !== after[i]?.wall.n);
+      return before.some((floor, i) => floor !== after[i]);
     });
     assert.ok(turned.length > 10, `turned in ${turned.length} of 20 minutes`);
   });
 
-  it('a floor-20 hub drops 7 floors most often, 14 a quarter as often, 1 almost never', () => {
+  it('a floor-20 family is home half the minutes, and drops 7 floors most often otherwise', () => {
     const rolled = maze('8675309');
-    // Hub 0 has a spoke on every floor below, so it rolls the law unlimited.
-    const hub = portalNumbered(rolled, 20, 0n);
+    // Head 0 has a member on every floor below, so it rolls the law unlimited.
+    const head = portalNumbered(rolled, 20, 0n);
     const drops = new Map<number, number>();
     const epochs = 4000;
+    let home = 0;
     for (let epoch = 0; epoch < epochs; epoch += 1) {
-      const drop =
-        portalTarget(rolled, hub, 1, during(epoch)).portal.wall.n - 20;
-      drops.set(drop, (drops.get(drop) ?? 0) + 1);
+      const floor = floorAt(rolled, head, during(epoch));
+      if (floor === null) home += 1;
+      else drops.set(floor - 20, (drops.get(floor - 20) ?? 0) + 1);
     }
-    const share = (drop: number) => (drops.get(drop) ?? 0) / epochs;
+    assert.ok(Math.abs(home / epochs - 0.5) < 0.03, `home: ${home / epochs}`);
+    const share = (drop: number) => (drops.get(drop) ?? 0) / (epochs - home);
     // The model's law over the 46 floors below 20.
-    assert.ok(Math.abs(share(7) - 0.2893) < 0.025, `seven: ${share(7)}`);
-    assert.ok(Math.abs(share(6) - 0.1286) < 0.02, `six: ${share(6)}`);
-    assert.ok(Math.abs(share(14) - 0.0733) < 0.015, `fourteen: ${share(14)}`);
-    assert.ok(share(1) < 0.01, `one: ${share(1)}`);
+    assert.ok(Math.abs(share(7) - 0.2893) < 0.035, `seven: ${share(7)}`);
+    assert.ok(Math.abs(share(6) - 0.1286) < 0.03, `six: ${share(6)}`);
+    assert.ok(Math.abs(share(14) - 0.0733) < 0.02, `fourteen: ${share(14)}`);
+    assert.ok(share(1) < 0.015, `one: ${share(1)}`);
   });
 
-  it('steps into the room beyond the far wall, and back into the one left', () => {
+  it('steps into the room beyond the far wall, a shut portal’s', () => {
     const rolled = maze('42');
-    for (const hub of portalsOf(rolled, 8).filter((p) => p.isHub)) {
+    for (const portal of portalsOf(rolled, 8)) {
       for (const toward of [1, -1] as const) {
         const ms = during(3);
-        const { portal: far, room } = portalTarget(rolled, hub, toward, ms);
+        const target = portalTarget(rolled, portal, toward, ms);
+        if (target === null) continue;
+        const { portal: far, room } = target;
         assert.ok(isRoom(room.n, room.x, room.y));
         assert.equal(room.n, far.wall.n);
-        const back = portalTarget(rolled, far, toward === 1 ? -1 : 1, ms);
-        assert.deepEqual(back.portal, hub);
-        const { isEast, ...near } = hub.wall;
+        const { isEast, ...wall } = far.wall;
         const beyond = isEast
-          ? { ...near, x: near.x + 1n }
-          : { ...near, y: near.y + 1n };
-        assert.deepEqual(back.room, toward === 1 ? near : beyond);
+          ? { ...wall, x: wall.x + 1n }
+          : { ...wall, y: wall.y + 1n };
+        assert.deepEqual(room, toward === 1 ? beyond : wall);
+        assert.equal(
+          portalTarget(rolled, far, toward === 1 ? -1 : 1, ms),
+          null,
+        );
       }
     }
   });
+});
+
+describe('when a shut portal opens', () => {
+  for (const seed of SEEDS) {
+    it(`seed ${seed}: at the first minute its family turns from its floor`, () => {
+      const rolled = maze(seed);
+      for (const portal of [...portalsOf(rolled, 7), ...portalsOf(rolled, 8)]) {
+        for (let epoch = 0; epoch < 6; epoch += 1) {
+          const ms = during(epoch);
+          const until = shutUntil(rolled, portal, ms);
+          assert.ok(until !== null);
+          if (floorAt(rolled, portal, ms) !== null) {
+            assert.equal(until, ms);
+            continue;
+          }
+          assert.equal(until % periodMs, 0);
+          assert.ok(until > ms);
+          for (let t = ms; t < until; t += periodMs) {
+            assert.equal(floorAt(rolled, portal, t), null);
+          }
+          assert.notEqual(floorAt(rolled, portal, until), null);
+        }
+      }
+    });
+  }
 });
 
 describe('a deep floor’s portals', () => {
@@ -187,8 +227,8 @@ describe('a deep floor’s portals', () => {
         last - 1,
         (count * BigInt(i)) / 101n,
       );
-      const { portal: far } = portalTarget(rolled, portal, 1, during(i));
-      assert.equal(far.isHub, !portal.isHub);
+      const far = portalTarget(rolled, portal, 1, during(i))?.portal;
+      assert.notEqual(far?.wall.n, last - 1);
     }
     const ms = (performance.now() - start) / probes;
     assert.ok(ms < 20, `${ms} ms a portal and its target`);

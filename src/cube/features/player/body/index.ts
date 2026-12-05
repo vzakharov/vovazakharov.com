@@ -7,6 +7,7 @@ export {
   doorwayAt,
   isCarried,
   type OpenDoor,
+  stillHeld,
   swingingOf,
   type Ways,
 } from './model/door';

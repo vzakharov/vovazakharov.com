@@ -27,6 +27,7 @@ import {
   spanOf,
   standingAt,
   step,
+  stillHeld,
   stridesIn,
   taking,
   WALK_STRIDE,
@@ -231,7 +232,7 @@ function restocked(player: Player, here: Holed | null): Player {
 }
 
 /**
- * `player` after `dt` seconds of `input` among `walls`, `here` being its
+ * `was` after `dt` seconds of `input` among `walls`, `here` being its
  * room's hole and shelf (null where it has none, or none known yet) and
  * `sign` its room's sign (null where it has none).
  *
@@ -247,21 +248,23 @@ function restocked(player: Player, here: Holed | null): Player {
  * `arrivedOn` has it, keeping its gaze.
  *
  * A standing body using the hand on a closed door opens it, and it swings
- * away from the body and shuts once it is out of reach; while open, its wall
- * stands only either side of the doorway, and its leaf where it has swung to.
- * A step through a door that `walls.beyond` leads elsewhere ends through the
- * door it leads to, that door open behind the body in its place.
+ * away from the body and shuts once it is out of reach, or once its wall
+ * stops being a door; while open, its wall stands only either side of the
+ * doorway, and its leaf where it has swung to. A step through a door that
+ * `walls.beyond` leads elsewhere ends through the door it leads to, that door
+ * open behind the body in its place.
  */
 export function play(
-  player: Player,
+  was: Player,
   input: Input,
   dt: number,
   walls: Ways,
   here: Holed | null,
   sign: WallMounted | null = null,
 ): Player {
-  const { pose, act, door } = player;
   const { isDoor, beyond } = walls;
+  const player = { ...was, door: stillHeld(was.door, isDoor) };
+  const { pose, act, door } = player;
   const aim = input.use
     ? aimOf(pose, { shelf: here?.shelf ?? null, sign, isDoor })
     : null;
