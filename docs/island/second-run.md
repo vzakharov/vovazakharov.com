@@ -34,6 +34,10 @@ Each answers a point of `verdict.md`, from its frames:
   (251c445f, 697f4e75, acfab25b); far clouds without speckle (2403fbf6); lit
   white (fd56957e); forest without rows (5b0badad).
 
+What a later change must keep, from the closing set: low-up's cloud solid and
+white with no lobe, rings with no rings, valley with no rows, veil-b,
+confluence-8km's three waters meeting clean, haze700's near heap.
+
 ## Left, with what each one's tests showed
 
 **Globe** (`globe:8.02614,-5.23094,15000000,0,0`; `8000000` for 8 000 km):
@@ -52,7 +56,8 @@ Each answers a point of `verdict.md`, from its frames:
   lengths toward the sun, which the rings' centre points at. Its pitch keeps
   some 14 px from the disc's centre to its limb, where anything on the sphere
   would foreshorten, and a 1280-wide globe at 4758266b showed none. So the first
-  probe comes before both: the same pose at 1280 and at 2000 wide. A pitch the
+  probe comes before both: the same pose at 8 000 km, 1280 and 2000 wide
+  (`closing/globe.jpg` is from 15 000 km and settles nothing). A pitch the
   same in pixels at both puts it in screen space (the half-resolution march and
   its upsampling); one that scales with the width keeps the stride lattice and
   the light march as suspects. The 725 km wallpaper foreshortens with the
@@ -72,7 +77,8 @@ off, width 1000) and heaps all of one size.
 **Clouds near**:
 
 - **The box cloud**: a vertical wall under a flat top, upright slivers, and an
-  L at low-up's left (`river-pool.jpg`, `low-up-white.jpg`; river
+  L at low-up's left (`closing/river.jpg` best: the wall at x≈690, the top
+  ruled across at y≈235; `river-pool.jpg`, `low-up-white.jpg`; river
   `-1.18493,6.13635,1063.1,76.4,17.2`, low-up `6.54648,-5.24129,400,197.1,35`).
   Not the congestus heap's shoulder: swelling it from rim to centre (c433e1c8,
   reverted) drew the same frames (`*-shoulder.jpg`). Next suspect, the fill
@@ -97,6 +103,11 @@ off, width 1000) and heaps all of one size.
   halves toward each. First try: floor the open-sky step near 0.4 of the
   smallest ball's reach (about 130 m), or skip the small scatter's bound where
   it has no spare.
+- **The high thin layer in ranks**: dashes in straight, evenly spaced rows
+  converging on one vanishing point (`closing/haze700.jpg`'s upper half, milder
+  in `closing/low-up.jpg`), a printed pattern rather than cirrus. Untested;
+  first look at whatever lays that layer out on a lattice, likely the 725 km
+  wallpaper seen from below.
 - up20's sun-side slabs and the thin-edge term; grain in the bodies, which
   shows on white.
 
@@ -108,7 +119,10 @@ off, width 1000) and heaps all of one size.
   it, and a shard (`debug-banks-torn.jpg`, after every tile settled); while
   tiles load, slabs and see-through ground along the river within a km or two
   (`operator/operator-loading-{1,2}.jpg`).
-- The grey strip; the hard elbow (`along()`'s log); the lake's staircase; the
+- **The grey strip**: the flood shelf beyond the banks drawn over ground that
+  did not sink under it, a translucent band twice the water's width with trees
+  showing through (`closing/river.jpg`, x≈400–480).
+- The hard elbow (`along()`'s log); the lake's staircase; the
   466 m confluence's pooled, translucent seam and the flat navy foreground
   (`operator/operator-confluence-466m.webp`); canyons as a river property.
 
