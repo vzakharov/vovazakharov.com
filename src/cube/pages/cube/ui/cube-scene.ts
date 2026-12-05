@@ -154,6 +154,8 @@ export function mountCube(
   } | null = null;
   /** The pill taken as the mesh last uploaded draws it. */
   let uploadedTaken = '';
+  /** The plaques the renderer holds, by their key; null for a new mesh's. */
+  let uploadedPlaques: string | null = null;
   let building: { key: string; done: Promise<void> } | null = null;
   let frame = 0;
   let last = performance.now();
@@ -191,7 +193,7 @@ export function mountCube(
     ]);
     if (disposed || renderer === null) return;
     renderer.upload(scenery);
-    renderer.uploadBoards(mesh.boards);
+    uploadedPlaques = null;
     uploadedTaken = off;
     built = { key, pose: target, mesh, lenses: new Set(floors) };
   };
@@ -225,12 +227,16 @@ export function mountCube(
     const { lenses, mesh } = built;
     const instant = now();
     const clock = clockAt(instant);
+    const plaques = mesh.plaques(instant);
+    if (plaques.key !== uploadedPlaques) {
+      renderer.uploadBoards([...mesh.boards, ...plaques.boards]);
+      uploadedPlaques = plaques.key;
+    }
     const { quads, heard } = goingOn(mesh, clock);
     onHeard(heard, outdoor?.outside ?? pose);
     const leaf = mesh.leaf(door);
-    const shown = [...moving, ...leaf, ...staged, ...quads].filter(({ room }) =>
-      lenses.has(room.n),
-    );
+    const inRooms = [...moving, ...leaf, ...staged, ...quads, ...plaques.cords];
+    const shown = inRooms.filter(({ room }) => lenses.has(room.n));
     if (shown.length > 0 || movingDrawn) {
       renderer.uploadMoving(mesh.stood(shown));
       movingDrawn = shown.length > 0;

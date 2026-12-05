@@ -6,6 +6,6 @@ export {
   type Polyline,
   smooth,
 } from './polyline';
-export { LATIN, type Script, scriptOf } from './script';
 export { scrawled } from './scrawl';
+export { LATIN, type Script, scriptOf } from './script';
 export { measure, strokes } from './strokes';

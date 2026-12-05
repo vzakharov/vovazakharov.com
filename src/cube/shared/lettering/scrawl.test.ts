@@ -50,6 +50,6 @@ describe('scrawled', () => {
       const [px = x, py = y] = shaken[i] ?? [];
       return Math.hypot(x - px, y - py);
     });
-    assert.ok(Math.max(...steps) < 0.03, `${String(Math.max(...steps))}`);
+    assert.ok(Math.max(...steps) < 0.03, String(Math.max(...steps)));
   });
 });
