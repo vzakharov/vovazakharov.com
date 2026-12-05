@@ -14,13 +14,14 @@ import {
 import { type Memo, memo } from './memo';
 import {
   hasPortals,
-  hubCount,
-  hubOf,
+  type Head,
+  headCount,
+  headOf,
   jumpWeight,
+  membersOf,
   type Numbered,
   portalCount,
   PORTALS,
-  spokesOf,
 } from './portal-counts';
 import type { InRoomOf } from './room';
 import { type DoorWall, isInnerWall, isSameWall } from './wall-frame';
@@ -120,10 +121,10 @@ export function sitePermutation(rolled: RolledMaze, n: number): Permutation {
 
 /**
  * A door that leads to another floor: its wall, and its number among its
- * floor's portals. A hub leads down, to a spoke of its own that changes every
- * `PORTALS.periodMs`; a spoke leads up, always to its one hub.
+ * floor's portals. Each belongs to one family, which leads to one of its
+ * floors at a time.
  */
-export type Portal = Numbered & { wall: DoorWall; isHub: boolean };
+export type Portal = Numbered & { wall: DoorWall };
 
 /**
  * The wall `partition`'s portal takes: uniform among its walls but the native
@@ -147,7 +148,7 @@ function sited(rolled: RolledMaze, site: Partition, number: bigint): Portal {
   const { n } = site;
   const { across, x, y } = wallOf(site, portalOffset(rolled, site));
   const wall = { n, x, y, isEast: across === 'east' };
-  return { wall, number, isHub: number < hubCount(n) };
+  return { wall, number };
 }
 
 /** Portal `number` of floor `n`, for a number under `portalCount(n)`. */
@@ -200,64 +201,124 @@ export function portalsOf(rolled: RolledMaze, n: number): Portal[] {
   );
 }
 
+/** The head of `portal`'s family: itself, or a member's head. */
+function headFor({ wall: { n }, number }: Portal): Head {
+  const heads = headCount(n);
+  return number < heads ? { n, number } : headOf(n, number - heads);
+}
+
 /**
- * The floor hub `number` of floor `n` leads to, from its `draw`: the law of a
- * jump rolled over the floors below where it has a spoke.
+ * A family by its head, and its floors weighted for their turns as the active
+ * one: each floor below holding a member by `jumpWeight` of its depth under
+ * the head, and the head's own as much as all of those together — so half
+ * the minutes it leads up to its head, half down among its members.
  */
-function floorBelow(n: number, number: bigint, draw: bigint): number {
-  const reached = Array.from({ length: PORTALS.last - n }, (_, i) => n + 1 + i)
-    .filter((m) => spokesOf({ n, number }, m).count > 0n)
-    .map((m) => ({ m, weight: jumpWeight(m - n) }));
-  const total = reached.reduce((sum, { weight }) => sum + weight, 0n);
-  if (total === 0n) throw new Error(`Hub ${n}/${number} reaches no floor`);
-  let rest = drawBelow(draw, total);
-  for (const { m, weight } of reached) {
-    if (rest < weight) return m;
-    rest -= weight;
+type Family = {
+  head: Head;
+  floors: ReadonlyArray<{ m: number; weight: bigint }>;
+  total: bigint;
+};
+
+function familyAt(head: Head): Family {
+  const below = Array.from(
+    { length: PORTALS.last - head.n },
+    (_, i) => head.n + 1 + i,
+  )
+    .filter((m) => membersOf(head, m).count > 0n)
+    .map((m) => ({ m, weight: jumpWeight(m - head.n) }));
+  const rest = below.reduce((sum, { weight }) => sum + weight, 0n);
+  if (rest === 0n)
+    throw new Error(`Head ${head.n}/${head.number} has no member`);
+  return {
+    head,
+    floors: [{ m: head.n, weight: rest }, ...below],
+    total: 2n * rest,
+  };
+}
+
+/**
+ * The floor `family` leads to during `epoch`, and the number there of the
+ * portal it leads to: the head, or a member rolled among the floor's.
+ */
+function activeOf(
+  rolled: RolledMaze,
+  { head, floors, total }: Family,
+  epoch: number,
+): Numbered & { floor: number } {
+  const { n, number } = head;
+  const draws = rolled.portal.family.at({ n, head: number, epoch });
+  let rest = drawBelow(draws.floor, total);
+  for (const { m, weight } of floors) {
+    if (rest >= weight) {
+      rest -= weight;
+      continue;
+    }
+    if (m === n) return { floor: m, number };
+    const { first, step, count } = membersOf(head, m);
+    const member = first + drawBelow(draws.member, count) * step;
+    return { floor: m, number: headCount(m) + member };
   }
-  throw new Error(`Hub ${n}/${number} drew past its floors`);
+  throw new Error(`Head ${n}/${number} drew past its floors`);
 }
 
-function hubTarget(rolled: RolledMaze, hub: Portal, epochMs: number): Portal {
-  const { number, wall } = hub;
-  const { n } = wall;
-  const epoch = Math.floor(epochMs / PORTALS.periodMs);
-  const draws = rolled.portal.hub.at({ n, hub: number, epoch });
-  const floor = floorBelow(n, number, draws.floor);
-  const { first, step, count } = spokesOf({ n, number }, floor);
-  const spoke = first + drawBelow(draws.spoke, count) * step;
-  return portalNumbered(rolled, floor, hubCount(floor) + spoke);
-}
+const epochOf = (epochMs: number): number =>
+  Math.floor(epochMs / PORTALS.periodMs);
 
-function spokeTarget(rolled: RolledMaze, { wall, number }: Portal): Portal {
-  const hub = hubOf(wall.n, number - hubCount(wall.n));
-  return portalNumbered(rolled, hub.n, hub.number);
+/** The head `portal`'s family hangs from, whose wall rolls the family's paint. */
+export function familyOf(rolled: RolledMaze, portal: Portal): Portal {
+  const { n, number } = headFor(portal);
+  return number === portal.number && n === portal.wall.n
+    ? portal
+    : portalNumbered(rolled, n, number);
 }
-
-/** The hub `portal`'s family hangs from: itself, or a spoke's one hub. */
-export const familyOf = (rolled: RolledMaze, portal: Portal): Portal =>
-  portal.isHub ? portal : spokeTarget(rolled, portal);
 
 /** The far end of a crossing: the portal come out of, and the room stood in. */
 export type PortalTarget = InRoomOf & { portal: Portal };
 
 /**
  * Where `portal` leads at `epochMs`, for one crossing it `toward` its east or
- * south room (1) or its west or north one (−1): the far portal, and the room
- * beyond it on the same side, so turning round in that room and crossing back
- * comes out in the room first left — while the hub still leads here.
+ * south room (1) or its west or north one (−1): the portal its family leads
+ * to, and the room beyond it on the same side. Null while `portal` is shut:
+ * while its family leads to the floor it stands on.
  */
 export function portalTarget(
   rolled: RolledMaze,
   portal: Portal,
   toward: 1 | -1,
   epochMs: number,
-): PortalTarget {
-  const far = portal.isHub
-    ? hubTarget(rolled, portal, epochMs)
-    : spokeTarget(rolled, portal);
+): PortalTarget | null {
+  const active = activeOf(rolled, familyAt(headFor(portal)), epochOf(epochMs));
+  if (active.floor === portal.wall.n) return null;
+  const far = portalNumbered(rolled, active.floor, active.number);
   const { n, x, y, isEast } = far.wall;
   const step = toward === 1 ? 1n : 0n;
   const room = isEast ? { n, x: x + step, y } : { n, x, y: y + step };
   return { portal: far, room };
+}
+
+/**
+ * How many periods on `shutUntil` still looks: a floor holds its family's
+ * turn at odds of one half at most, so a portal shut this long is shut at
+ * odds under 2⁻⁶⁰.
+ */
+const SHUT_SCAN = 60;
+
+/**
+ * The first moment from `epochMs` on at which `portal` leads anywhere:
+ * `epochMs` itself for an open one, the start of the first period its family
+ * turns from its floor for a shut one, and null for one still shut
+ * `SHUT_SCAN` periods on.
+ */
+export function shutUntil(
+  rolled: RolledMaze,
+  portal: Portal,
+  epochMs: number,
+): number | null {
+  const family = familyAt(headFor(portal));
+  const now = epochOf(epochMs);
+  for (let epoch = now; epoch <= now + SHUT_SCAN; epoch += 1) {
+    if (activeOf(rolled, family, epoch).floor === portal.wall.n) continue;
+    return epoch === now ? epochMs : epoch * PORTALS.periodMs;
+  }
+  return null;
 }

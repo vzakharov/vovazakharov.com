@@ -73,7 +73,7 @@ const paintAt = (index: number): number => LEAF_PAINTS[index] ?? LEAF_PAINTS[0];
  * east (`to`), its handle by the other. A portal's two doors are one leaf
  * seen from its two sides, whichever pair the minute makes of them: each
  * hangs at the left of one walking east or south through it, in the paint
- * its hub's wall rolls, since every pairing is a hub and one of its spokes.
+ * its family's head's wall rolls, since every pairing is of one family.
  */
 export function doorLook(wall: DoorWall): {
   paint: number;

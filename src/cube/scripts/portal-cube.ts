@@ -2,8 +2,8 @@
  * Shoots a portal door of `/cube` at eye level, on the dev server: shut,
  * open on the rooms it leads to, open a minute on, when it leads elsewhere,
  * and from the far side, just through it and looking back. The door is the
- * floor's portal 0. Chromium runs WebGPU
- * on SwiftShader, so the frames say what the scene draws, not how fast.
+ * floor's first portal open at the minute shot. Chromium runs WebGPU on
+ * SwiftShader, so the frames say what the scene draws, not how fast.
  *
  *   pnpm portal:cube                 # frames to tmp/cube/portal/
  *   pnpm portal:cube --out <dir>     # frames there instead
@@ -71,11 +71,13 @@ const named = (what: string) => path.join(FRAMES, `${what}.png`);
 
 /** The first portal of floor `n` whose way through leads off it at `AT`. */
 function portalOn(n: number): Facing {
-  const [first] = portalsOf(maze(planted.seed), n);
-  if (first === undefined) {
-    throw new Error(`Floor ${String(n)} has no portal`);
+  const found = portalsOf(maze(planted.seed), n)
+    .map(({ wall }): Facing => ({ ...wall, toward: 1 }))
+    .find((way) => farSideOf(way, AT) !== null);
+  if (found === undefined) {
+    throw new Error(`Floor ${String(n)} has no portal open at ${String(AT)}`);
   }
-  return { ...first.wall, toward: 1 };
+  return found;
 }
 
 /**
