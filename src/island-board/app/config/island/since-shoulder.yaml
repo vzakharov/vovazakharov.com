@@ -1,23 +1,23 @@
 items:
   - id: z-since-shoulder
     type: zone
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [18900, 7221, 1240, 1060, pink]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [18180, 6741, 1240, 1060, pink]
     text: 'Box cloud shoulder, 12-05 — a fail'
   - id: img-since-shoulder-river-before
     type: image
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [18940, 7301, 560]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [18220, 6821, 560]
     src: images/since-shoulder-river-before.webp
     text: 'Before. Pose "river", the river-pool frame. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot river:-1.18493,6.13635,1063.1,76.4,17.2`. The frame shows: A thin river running away between green plains, and on the horizon a heap with a sheer wall and a flat top, like a box.'
   - id: img-since-shoulder-river-after
     type: image
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [19540, 7301, 560]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [18820, 6821, 560]
     src: images/since-shoulder-river-after.webp
     text: "FAIL: the heap's shoulder now swells from rim to centre (c433e1c8; frame at 4431353b), but the box cloud's wall and flat top are unchanged. The same pose and, to the eye, the same box."
   - id: since-shoulder-note
     type: sticky
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [18940, 7941, 1160, yellow]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [18220, 7461, 1160, yellow]
     text: 'The shoulder change (c433e1c8) also left the box at low-up and the curtain at veil-a as they were. It is reverted, and the lead has shelved both.'

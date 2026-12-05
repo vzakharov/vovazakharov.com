@@ -1,23 +1,23 @@
 items:
   - id: z-since-noon
     type: zone
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [17508, 8100, 1240, 1100, green]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [16860, 7201, 1240, 1100, green]
     text: 'The black noon — 12-03'
   - id: img-since-noon-faulted
     type: image
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [17548, 8180, 560]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [16900, 7281, 560]
     src: images/since-noon-faulted.webp
     text: 'Before the clamp: the faulting frame, black but for a few dark steps at the bottom right. Pose not recorded in the repo; the lead was asked.'
   - id: img-since-noon-fixed
     type: image
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [18148, 8180, 560]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [17500, 7281, 560]
     src: images/since-noon-fixed.webp
     text: 'After the clamp (cc7b5e09): the same pose. The frame shows a turquoise river between two green banks under cirrus. Of four shots at the fixed build (fixed-0 to fixed-3) this is the first.'
   - id: since-noon-note
     type: sticky
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [17548, 8820, 1160, yellow]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [16900, 7921, 1160, yellow]
     text: "The operator's verdict read the black frame as a night with no moon, and a night was built (84623f46: the moon, a night dome with stars, and a lens that opens up to six times in the dark). The black he saw was a NaN at noon on Metal. The headless frame at the same pose, drawn on SwiftShader, was never black, so the board's frames cannot show a driver-dependent fault; the operator's screenshots are the only witness."

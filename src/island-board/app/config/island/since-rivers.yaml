@@ -1,7 +1,7 @@
 items:
   - id: z-since-rivers
     type: zone
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
     box: [14220, 4661, 1240, 2510, blue]
     text: 'Rivers since the verdict — 12-03 to 12-05'
   - id: since-verdict
@@ -29,7 +29,7 @@ items:
     text: 'After, the same pose at a7562e35. The trench is gone, the banks bend with the river and the glitter breaks into waves. The strongest pair of the stretch. The frame shows a silver-white river between two green banks with trees.'
   - id: since-rivers-open
     type: sticky
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
     box: [14260, 6921, 1160, yellow]
     text: 'What worked: valleys cut whole (8dd22f44), banks that wander on two waves (8dd22f44, af154e92), meanders at the scale of the width (e5a3e3dc), trees stand back from the shore and not from the flood (1dbfbd2f), ripples that cross four ways and ride the flow (3415eedd, cafe82b4, 14a097d5), bloom that reads a non-finite texel as black (f1ffc127). Open: none of these frames shows the shore-clearing fix of 1dbfbd2f or a river from orbit; both are unchecked on the board.'
   - id: img-since-fragments-before

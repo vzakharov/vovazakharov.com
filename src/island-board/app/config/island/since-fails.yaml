@@ -1,16 +1,16 @@
 items:
   - id: z-since-fails
     type: zone
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [17508, 4993, 1240, 1000, pink]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [14220, 7251, 1240, 1000, pink]
     text: 'Fails and open items — 12-05'
   - id: since-fail-0
     type: sticky
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [17548, 5073, 1160, pink]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [14260, 7331, 1160, pink]
     text: "Tried and dropped on 12-05: a per-step jitter on the cloud march drew hatching across the frame (a step-back refine replaced it); two fixes for the canopy streaks, one with no effect and one that erased the forest's texture; splitting the flat factor off the sheet and a denser heap floor, both pixel-identical — the empty sky at up5 comes from the weather's cloud amount."
   - id: since-fail-3
     type: sticky
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [17548, 5473, 1160, yellow]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [14260, 7731, 1160, yellow]
     text: 'Open, from the operator live on preview2 at 7e7dd5e7 on 12-05 (screenshots not on the branch): the giant cloud at low-up reads as stacked flat slabs and the up5 heaps as mushroom domes; from orbit the clouds are dots with no shadow, and the globe weaves (its own zone); a white band lies along the horizon from about 700 m, circular from about 2,700 m (`--shot haze700:10.15142,-0.35535,695.1,359.9,19.9`); the trees look patterned from 700 m.'

@@ -1,47 +1,47 @@
 items:
   - id: z-since-tint
     type: zone
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [18900, 4661, 1240, 2460, green]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [16860, 4661, 1240, 2460, green]
     text: 'Cloud colour and confluences, 12-05 — three wins'
   - id: img-since-tint-veil-before
     type: image
-    updated: [2026-12-05T08:15:00.000Z, agent:board]
-    box: [18940, 4741, 560]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [16900, 4741, 560]
     src: images/since-tint-veil-before.webp
     text: 'Before. Pose "veil-a", sunlight not yet white-balanced. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot veil-a:12.01418,0.06117,562.0,18.5,23.5`. The frame shows: Three tan-grey heaps on the horizon over a river bend, and a pale curtain under the right one.'
   - id: img-since-tint-veil-after
     type: image
-    updated: [2026-12-05T08:15:00.000Z, agent:board]
-    box: [19540, 4741, 560]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [17500, 4741, 560]
     src: images/since-tint-veil-after.webp
     text: 'WIN: clouds white, not tan (fd56957e, sunlight white-balanced, multiple scatter flat; frame at 4957684b). The crown goes from 0.61, 0.61, 0.66 to 0.73, 0.73, 0.76. The curtain under the tall cloud is still there, plainer now.'
   - id: img-since-tint-conf8km-before
     type: image
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [18940, 5381, 560]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [16900, 5381, 560]
     src: images/since-tint-conf8km-before.webp
     text: 'Before. Pose "confluence-8km", 8 km up, looking down on a confluence. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot confluence-8km:12.11979,0.11697,8094.6,356.5,4.3`. The frame shows: A dark-blue river winding under puffs of cloud, its branches ending in dark caps.'
   - id: img-since-tint-conf8km-after
     type: image
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [19540, 5381, 560]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [17500, 5381, 560]
     src: images/since-tint-conf8km-after.webp
     text: 'WIN: the dark end caps are gone (a80e458c, a pooled course runs through; frame at 64effae7). The same river and clouds, with the branches running on into the main stream.'
   - id: img-since-tint-conf466-before
     type: image
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [18940, 6021, 560]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [16900, 6021, 560]
     src: images/since-tint-conf466-before.webp
     text: 'Before. Pose "confluence-466m", low over a widening of the river. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot confluence-466m:12.15963,0.15742,466.0,4.4,4.3`. The frame shows: A broad pool with a teal, stepped shallow band along the right bank.'
   - id: img-since-tint-conf466-after
     type: image
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [19540, 6021, 560]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [17500, 6021, 560]
     src: images/since-tint-conf466-after.webp
     text: 'WIN: the stepped boxes are mostly gone, one faint edge left. The pool is one deep blue up to the bank.'
   - id: since-tint-note
     type: sticky
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [18940, 6661, 1160, yellow]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [16900, 6661, 1160, yellow]
     text: "From the lead's branch at c433e1c8. Colour at 4957684b, code fd56957e; confluences at 64effae7, code a80e458c. Shelved: the grey slabs beside the sun at up20, and the grey strip at river-head."

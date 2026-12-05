@@ -1,35 +1,35 @@
 items:
   - id: z-since-later
     type: zone
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [11585, 7317, 1240, 1700, green]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [15540, 7141, 1240, 1700, green]
     text: 'Clouds, later on 12-05 — a win and a fail'
   - id: img-since-later-lowup-before
     type: image
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [11625, 7397, 560]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [15580, 7221, 560]
     src: images/since-later-lowup-before.webp
     text: 'Before. Pose "low-up" again, with the cloud base drawn as a field of dashes. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot low-up:6.54648,-5.24129,400,197.1,35`. The frame shows: A big heap with a dark underside of pepper and dashes, and a pale ghost ring of dots to its left.'
   - id: img-since-later-lowup-after
     type: image
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [12225, 7397, 560]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [16180, 7221, 560]
     src: images/since-later-lowup-after.webp
     text: 'WIN. After acfab25b, the same pose: clouds are no longer stepped over at a low entry angle. The lobe is whole and its base is one clean line, with no pepper and no dashes. The frame shows: One soft grey-white lobe under a tall crown, a smaller one at the left edge.'
   - id: img-since-later-strafe-before
     type: image
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [11625, 8037, 560]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [15580, 7861, 560]
     src: images/since-later-strafe-before.webp
     text: 'Before. Pose "strafe", at 562 m, looking along a river toward the horizon. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot strafe:12.00847,0.07859,562.0,18.5,23.5`. The frame shows: A bend of river, grey-brown cloud heaps on the horizon and a cloud of specks above them.'
   - id: img-since-later-strafe-after
     type: image
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [12225, 8037, 560]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [16180, 7861, 560]
     src: images/since-later-strafe-after.webp
     text: 'FAIL: horizon specks and a comma-shaped wisp remain. The same pose, with the wisp in the middle of the horizon a little smaller, and the specks above the heaps mostly still there.'
   - id: since-later-note
     type: sticky
-    updated: [2026-12-05T09:45:00.000Z, agent:board]
-    box: [11625, 8677, 1160, yellow]
+    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    box: [15580, 8501, 1160, yellow]
     text: "From the lead's branch at bc00c187. The rings win does not show in a headless still, and the veil fail is the shoulder zone's, so neither is here."
