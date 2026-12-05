@@ -9,7 +9,7 @@ items:
     updated: [2026-12-05T06:15:00.000Z, agent:board]
     box: [13800, -1820, 560]
     src: images/since-noon-black-before.webp
-    text: 'Faulted, the operator''s screenshot of 80285672 on his Mac, filed in the verdict as "the night is missing moonlight": `pnpm shoot:island --world 1 --look real --backend webgpu --shot noon:6.50770,-5.23946,57.2,230.3,11.4`, at sun time 12:32. It was noon. The frame shows black land and a black sky, blue lumps of cloud and a lattice of stars.'
+    text: 'Faulted, the operator''s screenshot of 80285672 on his Mac, filed in the verdict as "the night is missing moonlight": `pnpm shoot:island --world 1 --look real --backend webgpu --shot night:6.50770,-5.23946,57.2,230.3,11.4,20.23`, at sun time 12:32. It was noon. The frame shows black land and a black sky, blue lumps of cloud and a lattice of stars.'
   - id: img-since-noon-black-after
     type: image
     updated: [2026-12-05T06:15:00.000Z, agent:board]
@@ -33,13 +33,13 @@ items:
     updated: [2026-12-05T06:15:00.000Z, agent:board]
     box: [13800, -540, 560]
     src: images/since-ripple-a.webp
-    text: 'Not a fix pair: two instants of one pose (a burst, `pnpm shoot:island ... --burst 2x...`), to show the water moves. First instant. Pose not recorded. The frame shows a river with sun glitter between wooded banks.'
+    text: 'Not a fix pair: two instants of one pose (two shots a second apart), to show the water moves. First instant: `pnpm shoot:island --world 1 --look real --backend webgpu --shot ripple:8.86800,-5.90742,29.9,260.1,10.5,0.5`. The frame shows a river with sun glitter between wooded banks.'
   - id: img-since-ripple-b
     type: image
     updated: [2026-12-05T06:15:00.000Z, agent:board]
     box: [14400, -540, 560]
     src: images/since-ripple-b.webp
-    text: 'The second instant. The glitter has moved and its patches have changed shape, so the ripples ride the flow and evolve (3415eedd, cafe82b4, 14a097d5) instead of sliding as one sheet. Hard to see in stills.'
+    text: 'The second instant, one second later (hours 0.5002778, same pose). The glitter has moved and its patches have changed shape, so the ripples ride the flow and evolve (3415eedd, cafe82b4, 14a097d5) instead of sliding as one sheet. Hard to see in stills.'
   - id: since-noon-note
     type: sticky
     updated: [2026-12-05T06:15:00.000Z, agent:board]

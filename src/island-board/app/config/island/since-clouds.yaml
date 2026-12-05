@@ -9,7 +9,7 @@ items:
     updated: [2026-12-05T06:25:00.000Z, agent:board]
     box: [15160, -1820, 560]
     src: images/since-clouds-low-up-before.webp
-    text: 'Before. Pose "low-up", looking up at the biggest cloud. Pose not recorded in the repo; the lead was asked. The frame shows: A tall knobbed crown over two long flat slabs, green plain and a river below.'
+    text: 'Before. Pose "low-up", looking up at the biggest cloud. `pnpm shoot:island --world 1 --look real --backend webgpu --shot low-up:6.54648,-5.24129,400,197.1,35`. The frame shows: A tall knobbed crown over two long flat slabs, green plain and a river below.'
   - id: img-since-clouds-low-up-after
     type: image
     updated: [2026-12-05T06:25:00.000Z, agent:board]
@@ -21,7 +21,7 @@ items:
     updated: [2026-12-05T06:25:00.000Z, agent:board]
     box: [15160, -1180, 560]
     src: images/since-clouds-valley-before.webp
-    text: 'Before. Pose "valley", a heap from near over a river valley. Pose not recorded in the repo; the lead was asked. The frame shows: One large white heap in the middle of the plain, smaller ones left, a river at its foot.'
+    text: 'Before. Pose "valley", a heap from near over a river valley. `pnpm shoot:island --world 1 --look real --backend webgpu --shot valley:6.54648,-5.24129,1791.9,197.1,24.1`. The frame shows: One large white heap in the middle of the plain, smaller ones left, a river at its foot.'
   - id: img-since-clouds-valley-after
     type: image
     updated: [2026-12-05T06:25:00.000Z, agent:board]
@@ -33,7 +33,7 @@ items:
     updated: [2026-12-05T06:25:00.000Z, agent:board]
     box: [15160, -540, 560]
     src: images/since-clouds-up5-before.webp
-    text: 'Before. Pose "up5", at the sea looking toward the far coast. Pose not recorded in the repo; the lead was asked. The frame shows: A turquoise sea, clear sky, a few small cloud domes over the far coast.'
+    text: 'Before. Pose "up5", at the sea looking toward the far coast. `pnpm shoot:island --world 1 --look real --backend webgpu --shot up5:19.968265,4.7460,2,0,5`. The frame shows: A turquoise sea, clear sky, a few small cloud domes over the far coast.'
   - id: img-since-clouds-up5-after
     type: image
     updated: [2026-12-05T06:25:00.000Z, agent:board]
@@ -45,7 +45,7 @@ items:
     updated: [2026-12-05T06:25:00.000Z, agent:board]
     box: [15160, 100, 560]
     src: images/since-clouds-up20-before.webp
-    text: 'Before. Pose "up20", on a shore toward the sun. Pose not recorded in the repo; the lead was asked. The frame shows: A rocky point with a pine, glitter on the water, a small cloud at the top.'
+    text: 'Before. Pose "up20", on a shore toward the sun. `pnpm shoot:island --world 1 --look real --backend webgpu --shot up20:19.968265,4.7460,2,270,20`. The frame shows: A rocky point with a pine, glitter on the water, a small cloud at the top.'
   - id: img-since-clouds-up20-after
     type: image
     updated: [2026-12-05T06:25:00.000Z, agent:board]
@@ -57,7 +57,7 @@ items:
     updated: [2026-12-05T06:25:00.000Z, agent:board]
     box: [15160, 740, 560]
     src: images/since-clouds-orbit-before.webp
-    text: 'Before. Pose "orbit", from orbit over a patch of dark-blue sea. Pose not recorded in the repo; the lead was asked. The frame shows: A curved horizon and a ruled lattice of white specks over the sea.'
+    text: 'Before. Pose "orbit", from orbit over a patch of dark-blue sea. `pnpm shoot:island --world 1 --look real --backend webgpu --shot orbit:8.02614,-5.23094,133462.9,172.3,37.9`. The frame shows: A curved horizon and a ruled lattice of white specks over the sea.'
   - id: img-since-clouds-orbit-after
     type: image
     updated: [2026-12-05T06:25:00.000Z, agent:board]
@@ -68,4 +68,4 @@ items:
     type: sticky
     updated: [2026-12-05T06:25:00.000Z, agent:board]
     box: [15160, 1400, 1160, yellow]
-    text: 'What the clouds did: separate cumulus heaps under a baked weather map (594e6e45), shadows cast by the heaps (7b36bf9d), knobby crowns with a light march past them (956db0c5), then a centred outline ramp so heaps keep their size from every distance, congestus towers, wind streets and grey undersides (7e7dd5e7). Pale foliage streaks low over the horizon at up5 are gone, and the regular speck grid from orbit is gone. The pose names are the lead''s.'
+    text: 'What the clouds did: separate cumulus heaps under a baked weather map (594e6e45), shadows cast by the heaps (7b36bf9d), knobby crowns with a light march past them (956db0c5), then a centred outline ramp so heaps keep their size from every distance, congestus towers, wind streets and grey undersides (7e7dd5e7). Pale foliage streaks low over the horizon at up5 are gone, and the regular speck grid from orbit is gone. The pose names are the lead''s; up5 and up20 are also shot at hours 12 in some sets.'

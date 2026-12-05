@@ -38,7 +38,7 @@ items:
     type: sticky
     updated: [2026-12-05T06:25:00.000Z, agent:board]
     box: [16520, 160, 1160, yellow]
-    text: 'Open: a white band lies along the horizon from about 700 m up, and from about 2,700 m it looks circular (the operator, live, 12-05). Deepening the haze layer changed nothing; under investigation.'
+    text: 'Open: a white band lies along the horizon from about 700 m up, and from about 2,700 m it looks circular (the operator, live, 12-05). Deepening the haze layer changed nothing; under investigation. Poses: `--shot haze700:10.15142,-0.35535,695.1,359.9,19.9` and the same at 2667.5 m for the circular look; the operator''s river frame is `-1.18493,6.13635,1063.1,76.4,17.2`.'
   - id: since-fail-6
     type: sticky
     updated: [2026-12-05T06:25:00.000Z, agent:board]
