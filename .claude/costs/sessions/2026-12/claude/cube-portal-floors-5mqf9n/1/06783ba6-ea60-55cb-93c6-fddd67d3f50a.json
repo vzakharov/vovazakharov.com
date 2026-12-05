@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 36,
+    "inputTokens": 54,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 105512,
-    "cacheReadTokens": 2209279,
-    "outputTokens": 11921,
-    "thinkingTokens": 4890,
-    "responses": 17,
-    "costUsd": 1.5245157999999999
+    "cacheWrite1hTokens": 123414,
+    "cacheReadTokens": 3752823,
+    "outputTokens": 15983,
+    "thinkingTokens": 5230,
+    "responses": 26,
+    "costUsd": 2.0577525999999997
   },
   "estimate": {
     "at": "2026-12-05T08:55:46.274Z",
@@ -60,22 +60,24 @@
   "branch": "claude/cube-portal-floors-5mqf9n",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "let's change the way portals work in cube: 1- instead of having one \"hub\" and multiple \"spikes\", we have a list of floors (so \"hub\" becomes just another floor) …",
-  "prs": [],
+  "prs": [
+    301
+  ],
   "url": "https://claude.ai/code/session_01MZoAKDyf1LDtGneTHGEHzu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-05T08:54:20.113Z",
-  "lastResponseAt": "2026-12-05T08:56:27.450Z",
+  "lastResponseAt": "2026-12-05T08:57:10.058Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 36,
+    "inputTokens": 54,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 105512,
-    "cacheReadTokens": 2209279,
-    "outputTokens": 11921,
-    "thinkingTokens": 4890,
-    "responses": 17,
-    "costUsd": 1.5245157999999999
+    "cacheWrite1hTokens": 123414,
+    "cacheReadTokens": 3752823,
+    "outputTokens": 15983,
+    "thinkingTokens": 5230,
+    "responses": 26,
+    "costUsd": 2.0577525999999997
   },
   "subagents": {
     "inputTokens": 0,
@@ -89,14 +91,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 36,
+      "inputTokens": 54,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 105512,
-      "cacheReadTokens": 2209279,
-      "outputTokens": 11921,
-      "thinkingTokens": 4890,
-      "responses": 17,
-      "costUsd": 1.5245157999999999
+      "cacheWrite1hTokens": 123414,
+      "cacheReadTokens": 3752823,
+      "outputTokens": 15983,
+      "thinkingTokens": 5230,
+      "responses": 26,
+      "costUsd": 2.0577525999999997
     }
   },
   "warnings": [],
@@ -109,5 +111,7 @@
   },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": {}
+  "branchLines": {
+    ".md": 153
+  }
 }
