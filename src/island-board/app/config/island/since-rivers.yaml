@@ -1,0 +1,64 @@
+items:
+  - id: z-since-rivers
+    type: zone
+    updated: [2026-12-05T06:10:00.000Z, agent:board]
+    box: [12400, -1900, 1240, 3150, blue]
+    text: 'Rivers since the verdict — 12-03 to 12-05'
+  - id: since-verdict
+    type: sticky
+    updated: [2026-12-05T06:10:00.000Z, agent:board]
+    box: [12440, -1820, 1160, yellow]
+    text: 'The operator stopped the run on 2026-12-03 at 16:45Z: "the work is useful but not usable", and kept it as the starter for the next run. Five points: the clouds are patterns, rivers come and go, the bank is a ruled line over still water, the night is black, the river runs dead straight in a trench with a sawtooth top. This zone and the three beside it are what was done about them, wins and fails both. Every pair is one camera pose; `pnpm shoot:island --world 1 --look real --backend webgpu --shot name:lat,lon,height,heading,look` reproduces it, and the same numbers open it on a preview slot as `/island#1@lat,lon,height,heading,look,t`.'
+  - id: img-since-fragments-before
+    type: image
+    updated: [2026-12-05T06:10:00.000Z, agent:board]
+    box: [12440, -1560, 560]
+    src: images/since-fragments-before.webp
+    text: 'Before, the operator''s own screenshot of 80285672, `real`: world 1, `pnpm shoot:island --world 1 --look real --backend webgpu --shot fragments:6.54648,-5.24129,1791.9,197.1,24.1`. His verdict: "rivers come and go". The frame shows a green plain under haze with two or three short bars of blue ribbon and land between them.'
+  - id: img-since-fragments-after
+    type: image
+    updated: [2026-12-05T06:10:00.000Z, agent:board]
+    box: [13040, -1560, 560]
+    src: images/since-fragments-after.webp
+    text: 'After, the same pose at a7562e35. Valleys are cut whole, so the river is one unbroken, winding ribbon from the foreground to the horizon. It reads as a river. The frame shows a pale-blue channel with a sandy edge winding across hills.'
+  - id: img-since-straight-before
+    type: image
+    updated: [2026-12-05T06:10:00.000Z, agent:board]
+    box: [12440, -920, 560]
+    src: images/since-straight-before.webp
+    text: 'Before, the operator''s screenshot of 80285672: `--shot straight:6.50770,-5.23946,57.2,230.3,11.4`. His verdict: "the bank is completely straight, with no fractality we talked about, and the water surface is completely still". The frame shows the right bank as a ruled line with a corner, and flat blue water.'
+  - id: img-since-straight-after
+    type: image
+    updated: [2026-12-05T06:10:00.000Z, agent:board]
+    box: [13040, -920, 560]
+    src: images/since-straight-after.webp
+    text: 'After, the same pose at a7562e35. The banks wander (a fractal wander on two scales, at the scale of the river''s own width) and the ripples cross four ways and ride the flow. The bank still reads as bare lawn, because the trees stand back from the whole flood; the fix that moves them to the shore (1dbfbd2f) landed after this frame. The frame shows a ragged green bank on both sides and rippled turquoise water.'
+  - id: img-since-sawtooth-before
+    type: image
+    updated: [2026-12-05T06:10:00.000Z, agent:board]
+    box: [12440, -280, 560]
+    src: images/since-sawtooth-before.webp
+    text: 'Before, 80285672 shot headless: `--shot sawtooth:8.86800,-5.90742,29.9,260.1,10.5`. The operator: "the river runs dead straight ... the surface moves as a whole but not as waves". The frame shows a straight river in a trench with bare walls, near-black on one side and tan on the other, with a sawtooth along the top edge.'
+  - id: img-since-sawtooth-after
+    type: image
+    updated: [2026-12-05T06:10:00.000Z, agent:board]
+    box: [13040, -280, 560]
+    src: images/since-sawtooth-after.webp
+    text: 'After, the same pose at a7562e35. The trench is gone, the banks bend with the river and the glitter breaks into waves. The strongest pair of the stretch. The frame shows a silver-white river between two green banks with trees.'
+  - id: img-since-band-before
+    type: image
+    updated: [2026-12-05T06:10:00.000Z, agent:board]
+    box: [12440, 360, 560]
+    src: images/since-band-before.webp
+    text: 'Before: a river seen from afar, from the valley, with a heap of cloud over it. Pose not recorded in the repo; the lead was asked. The frame shows a wide pale slab of river with a sharp bare edge beside the cloud.'
+  - id: img-since-band-after
+    type: image
+    updated: [2026-12-05T06:10:00.000Z, agent:board]
+    box: [13040, 360, 560]
+    src: images/since-band-after.webp
+    text: 'After: the same pose. The river keeps to its own channel from afar (1f023286), and coarse land no longer stands bare pink walls beside it while tiles load (7c2e771a, from the operator''s report on the live preview). The frame shows a narrower blue-teal river between green banks.'
+  - id: since-rivers-open
+    type: sticky
+    updated: [2026-12-05T06:10:00.000Z, agent:board]
+    box: [12440, 1000, 1160, yellow]
+    text: 'What worked: valleys cut whole (8dd22f44), banks that wander on two waves (8dd22f44, af154e92), meanders at the scale of the width (e5a3e3dc), trees stand back from the shore and not from the flood (1dbfbd2f), ripples that cross four ways and ride the flow (3415eedd, cafe82b4, 14a097d5), bloom that reads a non-finite texel as black (f1ffc127). Open: none of these frames shows the shore-clearing fix of 1dbfbd2f or a river from orbit; both are unchecked on the board.'

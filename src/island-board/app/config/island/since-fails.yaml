@@ -1,0 +1,46 @@
+items:
+  - id: z-since-fails
+    type: zone
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [16480, -1900, 1240, 2730, pink]
+    text: 'Fails and open items — 12-05'
+  - id: since-fail-note
+    type: sticky
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [16520, -1820, 1160, gray]
+    text: 'The operator''s own screenshots behind the open items were taken on preview2.vovazakharov.com at 7e7dd5e7 on 12-05 and are not on the branch. The first three items are tries that did not stay.'
+  - id: since-fail-0
+    type: sticky
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [16520, -1490, 1160, pink]
+    text: 'Tried and replaced: a per-step jitter on the cloud march drew hatching across the frame. A step-back refine took its place.'
+  - id: since-fail-1
+    type: sticky
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [16520, -1160, 1160, pink]
+    text: 'Tried and reverted: two fixes for the canopy streaks, one on the crowns'' curvature and one on a geometric-mean footprint. One had no effect, the other erased the forest''s texture.'
+  - id: since-fail-2
+    type: sticky
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [16520, -830, 1160, pink]
+    text: 'Tried and reverted: splitting the flat factor off the sheet, and a denser heap floor between fields. Both gave pixel-identical frames at the poses they targeted. The empty sky at up5 and up20 comes from the weather''s cloud amount, not the heap scatter.'
+  - id: since-fail-3
+    type: sticky
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [16520, -500, 1160, yellow]
+    text: 'Open: the giant cloud at low-up reads as stacked flat slabs, the "doubled" cloud from below that the operator complained of before; at up5 the few heaps are mushroom domes floating over smaller ones. Frames: the clouds zone, first and third rows.'
+  - id: since-fail-4
+    type: sticky
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [16520, -170, 1160, yellow]
+    text: 'Open: from orbit the clouds are still dots and cast no shadow on land. From space the globe is speckled with diagonal stripes over the ocean (the operator, live, 12-05).'
+  - id: since-fail-5
+    type: sticky
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [16520, 160, 1160, yellow]
+    text: 'Open: a white band lies along the horizon from about 700 m up, and from about 2,700 m it looks circular (the operator, live, 12-05). Deepening the haze layer changed nothing; under investigation.'
+  - id: since-fail-6
+    type: sticky
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [16520, 490, 1160, yellow]
+    text: 'Open: the trees look patterned from 700 m (the operator, live, 12-05).'

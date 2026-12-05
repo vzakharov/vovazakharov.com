@@ -1,0 +1,71 @@
+items:
+  - id: z-since-clouds
+    type: zone
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [15120, -1900, 1240, 3700, green]
+    text: 'Clouds since the verdict — 956db0c5 to 7e7dd5e7'
+  - id: img-since-clouds-low-up-before
+    type: image
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [15160, -1820, 560]
+    src: images/since-clouds-low-up-before.webp
+    text: 'Before. Pose "low-up", looking up at the biggest cloud. Pose not recorded in the repo; the lead was asked. The frame shows: A tall knobbed crown over two long flat slabs, green plain and a river below.'
+  - id: img-since-clouds-low-up-after
+    type: image
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [15760, -1820, 560]
+    src: images/since-clouds-low-up-after.webp
+    text: 'After, the same pose. A rounder crown over the same slabs, which sit heavier. Better crown, same stack: it still reads as flat slabs, the "doubled" cloud from below the operator complained of.'
+  - id: img-since-clouds-valley-before
+    type: image
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [15160, -1180, 560]
+    src: images/since-clouds-valley-before.webp
+    text: 'Before. Pose "valley", a heap from near over a river valley. Pose not recorded in the repo; the lead was asked. The frame shows: One large white heap in the middle of the plain, smaller ones left, a river at its foot.'
+  - id: img-since-clouds-valley-after
+    type: image
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [15760, -1180, 560]
+    src: images/since-clouds-valley-after.webp
+    text: 'After, the same pose. A similar heap with finer lumps and greyer shade in the folds.'
+  - id: img-since-clouds-up5-before
+    type: image
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [15160, -540, 560]
+    src: images/since-clouds-up5-before.webp
+    text: 'Before. Pose "up5", at the sea looking toward the far coast. Pose not recorded in the repo; the lead was asked. The frame shows: A turquoise sea, clear sky, a few small cloud domes over the far coast.'
+  - id: img-since-clouds-up5-after
+    type: image
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [15760, -540, 560]
+    src: images/since-clouds-up5-after.webp
+    text: 'After, the same pose. The same few clouds, the middle dome a little taller. Open: only a few heaps in an empty sky (the weather''s cloud amount, not the scatter), and the domes are mushroom-shaped, floating over smaller ones.'
+  - id: img-since-clouds-up20-before
+    type: image
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [15160, 100, 560]
+    src: images/since-clouds-up20-before.webp
+    text: 'Before. Pose "up20", on a shore toward the sun. Pose not recorded in the repo; the lead was asked. The frame shows: A rocky point with a pine, glitter on the water, a small cloud at the top.'
+  - id: img-since-clouds-up20-after
+    type: image
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [15760, 100, 560]
+    src: images/since-clouds-up20-after.webp
+    text: 'After, the same pose. Practically identical, which is what was wanted here: the sky has few clouds and nothing broke.'
+  - id: img-since-clouds-orbit-before
+    type: image
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [15160, 740, 560]
+    src: images/since-clouds-orbit-before.webp
+    text: 'Before. Pose "orbit", from orbit over a patch of dark-blue sea. Pose not recorded in the repo; the lead was asked. The frame shows: A curved horizon and a ruled lattice of white specks over the sea.'
+  - id: img-since-clouds-orbit-after
+    type: image
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [15760, 740, 560]
+    src: images/since-clouds-orbit-after.webp
+    text: 'After, the same pose. The lattice is gone: an irregular mottle of dots and wide pale patches near the horizon. Open: from here the clouds are still dots and cast no shadow on land.'
+  - id: since-clouds-open
+    type: sticky
+    updated: [2026-12-05T06:25:00.000Z, agent:board]
+    box: [15160, 1400, 1160, yellow]
+    text: 'What the clouds did: separate cumulus heaps under a baked weather map (594e6e45), shadows cast by the heaps (7b36bf9d), knobby crowns with a light march past them (956db0c5), then a centred outline ramp so heaps keep their size from every distance, congestus towers, wind streets and grey undersides (7e7dd5e7). Pale foliage streaks low over the horizon at up5 are gone, and the regular speck grid from orbit is gone. The pose names are the lead''s.'
