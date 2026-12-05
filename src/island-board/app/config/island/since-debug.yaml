@@ -1,0 +1,29 @@
+items:
+  - id: z-since-debug
+    type: zone
+    updated: [2026-12-05T09:30:00.000Z, agent:board]
+    box: [18900, 15621, 1240, 1380, yellow]
+    text: Debug finds, 12-05 — shelved
+  - id: img-since-debug-strafe
+    type: image
+    updated: [2026-12-05T09:30:00.000Z, agent:board]
+    box: [18940, 15701, 560]
+    src: images/since-debug-strafe.webp
+    text: 'The march''s debug colours, from a build off ba0955a1 (frame at d2b9669e): red where a ray ran out of steps, blue where it ran out after 64 or more steps outside the layer. Pose "strafe", pose to follow. The whole sky is red and none of it blue: every ray from under the deck runs out of steps inside the layer, so the specks in the sky are a step budget too short, not a loop.'
+  - id: img-since-debug-banks-torn
+    type: image
+    updated: [2026-12-05T09:30:00.000Z, agent:board]
+    box: [19540, 15701, 560]
+    src: images/since-debug-banks-torn.webp
+    text: The operator's 64 m pose, pose to follow, with every tile loaded and at rest. A river runs off between dark forest, and its far banks stand torn, as a row of cut blocks along the horizon.
+  - id: img-since-debug-globe8k
+    type: image
+    updated: [2026-12-05T09:30:00.000Z, agent:board]
+    box: [18940, 16341, 560]
+    src: images/since-debug-globe8k.webp
+    text: The globe pose at 8,000 km (`--shot globe:8.02614,-5.23094,8000000,0,0`) with the march's jitter pinned at 0.5. The weave is unchanged, so no per-pixel hash draws it.
+  - id: since-debug-note
+    type: sticky
+    updated: [2026-12-05T09:30:00.000Z, agent:board]
+    box: [19540, 16341, 560, yellow]
+    text: "All three are findings, not fixes, and the lead has shelved them: the sky's step budget, the torn banks, and the weave."
