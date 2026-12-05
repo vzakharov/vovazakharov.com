@@ -52,6 +52,20 @@ fn sphereCrossings(cosine: f32, over: f32) -> vec2f {
   return vec2f(min(q, other), max(q, other));
 }
 
+/// Metres along a ray from the eye at \`cosine\` to up to where it next crosses
+/// the sphere \`over\` metres above the sea past \`t\`: unbounded where it crosses
+/// no more.
+fn crossingPast(cosine: f32, over: f32, t: f32) -> f32 {
+  let crossings = sphereCrossings(cosine, over);
+  if (crossings.y <= crossings.x) {
+    return 1e30;
+  }
+  if (crossings.x > t) {
+    return crossings.x;
+  }
+  return select(1e30, crossings.y, crossings.y > t);
+}
+
 /// Where a ray at \`cosine\` to up is inside the deck: from x to y metres,
 /// none where y is not past x.
 fn deckSpan(cosine: f32) -> vec2f {
@@ -122,6 +136,7 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
   let h = frame.zenith.w;
   let eye = frame.zenith.xyz * (PLANET_RADIUS + h);
   let texel = pixelSpan();
+  let cosine = dot(dir, frame.zenith.xyz);
   let c = dot(dir, air.sun);
   let first = cloudPhase(c);
   let phases = vec3f(first, mix(1.0, first, 0.5), mix(1.0, first, 0.25));
@@ -148,12 +163,20 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
     let footprint = t * texel;
     let weather = weatherAt(about, centre / radius, footprint);
     let height = radius - PLANET_RADIUS;
-    // Outside the layer the weather gives this column, nothing to read.
-    if (
-      height <= weather.base
-        || height >= heapsTop(weather.base, weather.ceil, weather.amount)
-    ) {
-      t += stride;
+    // Outside the layer the weather gives this column, nothing to read: the
+    // ray goes on to where it meets the layer's top or base, a fine step's
+    // share in as at its start, so where a pixel enters the heaps follows its
+    // own way rather than a lattice of strides, which would ring the point
+    // under an eye high over the deck; no more than two strides at once, past
+    // which the column may have changed. It lands a twentieth of that share in
+    // at the least, past where a float's height can still read as outside.
+    let top = heapsTop(weather.base, weather.ceil, weather.amount);
+    if (height <= weather.base || height >= top) {
+      let edge =
+        crossingPast(cosine, select(weather.base, top, height >= top), t);
+      let most = t + 2.0 * stride;
+      let inside = (DECK_FINE + 0.004 * edge) * max(jitter, 0.05);
+      t = select(most, edge + inside, edge < most);
       continue;
     }
     // Lumps a heap wide push each heap's outline aside, so none stays a ball.
