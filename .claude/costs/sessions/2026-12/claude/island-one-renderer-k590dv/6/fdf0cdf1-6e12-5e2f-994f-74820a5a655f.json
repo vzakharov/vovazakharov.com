@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 2068,
+    "inputTokens": 2096,
     "cacheWrite5mTokens": 112129,
-    "cacheWrite1hTokens": 2707922,
-    "cacheReadTokens": 216728284,
-    "outputTokens": 718438,
-    "thinkingTokens": 344672,
-    "responses": 1009,
-    "costUsd": 80.69481480000006
+    "cacheWrite1hTokens": 2728047,
+    "cacheReadTokens": 219085920,
+    "outputTokens": 726810,
+    "thinkingTokens": 350674,
+    "responses": 1023,
+    "costUsd": 81.49489400000004
   },
   "estimate": {
     "at": "2026-12-04T20:42:26.675Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_016Z4TKoDBfec1KkPu7fn97p",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T20:37:36.939Z",
-  "lastResponseAt": "2026-12-05T07:13:29.635Z",
+  "lastResponseAt": "2026-12-05T07:15:23.681Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 2048,
+    "inputTokens": 2076,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2707922,
-    "cacheReadTokens": 216185479,
-    "outputTokens": 709069,
-    "thinkingTokens": 341154,
-    "responses": 1002,
-    "costUsd": 79.09004380000006
+    "cacheWrite1hTokens": 2728047,
+    "cacheReadTokens": 218543115,
+    "outputTokens": 717441,
+    "thinkingTokens": 347156,
+    "responses": 1016,
+    "costUsd": 79.89012300000005
   },
   "subagents": {
     "inputTokens": 20,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 2048,
+      "inputTokens": 2076,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 2707922,
-      "cacheReadTokens": 216185479,
-      "outputTokens": 709069,
-      "thinkingTokens": 341154,
-      "responses": 1002,
-      "costUsd": 79.09004380000006
+      "cacheWrite1hTokens": 2728047,
+      "cacheReadTokens": 218543115,
+      "outputTokens": 717441,
+      "thinkingTokens": 347156,
+      "responses": 1016,
+      "costUsd": 79.89012300000005
     },
     "claude-fable-5-2/standard": {
       "inputTokens": 20,
