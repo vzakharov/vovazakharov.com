@@ -139,6 +139,26 @@ describe('a confluence', () => {
     assert.ok(Math.abs((mitre[1] ?? 0) + (mitre[2] ?? 0)) < 1e-6);
   });
 
+  it('ends a lesser arrival inside the joined river rather than over it', () => {
+    assert.ok(floodOf(4100) > 100);
+    const drawn = new Set(met.indices);
+    for (const slot of [0, 1, 2]) {
+      assert.ok(!drawn.has(3 * 3 + slot));
+    }
+  });
+
+  it('eases the leaving river from the largest arrival’s width', () => {
+    const reachOf = (k: number) =>
+      Math.abs(met.vertices[3 * k * RIBBON_FLOATS + 9] ?? 0);
+    assert.equal(reachOf(4), Math.fround(floodOf(4000)));
+    // A width downstream it is between the arrival's and its own.
+    const [least, most] = [floodOf(4000), floodOf(4100)].toSorted(
+      (a, b) => a - b,
+    );
+    assert.ok(reachOf(5) > Math.fround(least ?? 0));
+    assert.ok(reachOf(5) < Math.fround(most ?? 0));
+  });
+
   it('keeps the inner bank of the turn short of its centre', () => {
     const inner = Math.min(
       ...[0, 2].map((slot) =>

@@ -25,6 +25,9 @@ const ACROSS = 3;
 /** A bank on the inside of a bend reaches at most this share of the bend's radius. */
 const INSIDE_BEND = 0.9;
 
+/** Widths of the river leaving a confluence over which it widens to its own. */
+const EASE_WIDTHS = 3;
+
 /** No station: a course's end. */
 const NONE = -1;
 
@@ -44,7 +47,9 @@ function bendRadius(a: Vec3, b: Vec3, c: Vec3): number {
  * it draws the sea's: three vertices a station, all at the station itself,
  * which the shader moves apart, and four triangles a segment. The course runs
  * on through a confluence, the largest river arriving there into the one
- * leaving it, so the two meet along one line across. A bank on the inside of a
+ * leaving it, so the two meet along one line across, and the one leaving widens
+ * from the arrival's width over a few of its own; a lesser arrival ends just
+ * inside the joined river's flood, as deep as it is. A bank on the inside of a
  * bend tighter than the river is wide is drawn short of the bend's centre, so
  * a ribbon never folds over itself. `RIBBON_FLOATS` a vertex, and 32-bit
  * indices.
@@ -73,13 +78,47 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
   for (let k = 0; k < count; k += 1) if (opens(k)) heads.set(keyOf(k), k);
   const largest = new Map<string, number>();
   for (let k = 0; k < count; k += 1) {
+    if (!closes(k) || !heads.has(keyOf(k))) continue;
+    const known = largest.get(keyOf(k));
+    if (known === undefined || at(known, 4) < at(k, 4)) largest.set(keyOf(k), k);
+  }
+  /** The flow a station's ribbon is drawn for: below a confluence, eased up from the largest arrival's over a few widths, so the river widens rather than stepping. */
+  const drawn = Float64Array.from({ length: count }, (_, k) => at(k, 4));
+  /** Stations of a lesser arrival lying inside the river it joins, where the joined ribbon already draws water as deep as its own. */
+  const merged = new Uint8Array(count);
+  for (let k = 0; k < count; k += 1) {
     const head = heads.get(keyOf(k));
     if (!closes(k) || head === undefined) continue;
-    next[k] = head + 1;
-    const known = largest.get(keyOf(k));
-    if (known === undefined || at(known, 4) < at(k, 4)) {
-      largest.set(keyOf(k), k);
+    const into = floodOf(at(head, 4));
+    if (largest.get(keyOf(k)) === k) {
+      next[k] = head + 1;
       previous[head] = k - 1;
+      const arriving = at(k, 4);
+      const easing = EASE_WIDTHS * into;
+      for (let j = head, gone = 0; gone < easing; ) {
+        const share = gone / easing;
+        drawn[j] = arriving + (at(j, 4) - arriving) * share * share * (3 - 2 * share);
+        const further = next[j] ?? NONE;
+        if (further === NONE) break;
+        gone += R * length(sub(place(further), place(j)));
+        j = further;
+      }
+      continue;
+    }
+    // A lesser arrival ends at its outermost station inside the joined river's
+    // flood, so its ribbon reaches into the joined one without lying over it.
+    let end = k;
+    while (
+      previous[end] !== NONE &&
+      R * length(sub(place(previous[end] ?? end), place(k))) < into
+    ) {
+      end = previous[end] ?? end;
+    }
+    merged[end] = 1;
+    next[end] = NONE;
+    for (let j = end + 1; j <= k; j += 1) {
+      previous[j] = NONE;
+      next[j] = NONE;
     }
   }
   /** The station `metres` or more along the course from `k`, by `step`; the last there is short of it. */
@@ -104,21 +143,18 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
     const p = place(k);
     if (opens(k)) down = 0;
     else down += R * length(sub(p, place(k - 1)));
-    const way =
-      after === NONE
-        ? sub(p, place(before))
-        : sub(place(after), before === NONE ? p : place(before));
-    const sideways = cross(p, way);
-    const across = sideways.map((x) => x / (length(sideways) || 1));
     const water = at(k, 3);
-    const flow = at(k, 4);
+    const flow = drawn[k] ?? 0;
     const shore = floodOf(flow);
     // The bend over a stretch of the course as long as the river is wide
     // either side, so a bank on its inside never reaches past its centre
-    // however closely the stations lie.
+    // however closely the stations lie, and a sharp turn of course is
+    // rounded over that stretch rather than mitred at one station.
     const back = place(along(k, previous, shore));
     const ahead = place(along(k, next, shore));
     const radius = R * bendRadius(back, p, ahead);
+    const sideways = cross(p, sub(ahead, back));
+    const across = sideways.map((x) => x / (length(sideways) || 1));
     const depth = channelDepth(flow);
     const channel = Math.min(riverWidth(flow) / 2 / shore, 1);
     // Which side the bend's centre lies on: toward the mean of the two ends.
@@ -135,7 +171,7 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
           ...across,
           side * reach,
           water,
-          side === 0 ? depth : 0,
+          side === 0 || merged[k] === 1 ? depth : 0,
           down,
           depth,
           channel,
@@ -143,7 +179,7 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
         (ACROSS * k + slot) * RIBBON_FLOATS,
       );
     }
-    if (joined[k] === 1) {
+    if (joined[k] === 1 && after === k + 1) {
       const a = ACROSS * k;
       const b = a + ACROSS;
       indices.push(
