@@ -42,9 +42,7 @@ struct Weather {
 
 /// The volume \`map\`, \`texels\` a side, at the point \`about\` the eye on the
 /// anchor \`which\`, stretched \`stretch\` times along each axis — whole times,
-/// or the anchor's wrap would show — filtered over \`footprint\` metres. The
-/// filter counts the stretch, or a far texel would read the volume as many
-/// times finer as it is stretched, and the noise alias into a weave.
+/// or the anchor's wrap would show — filtered over \`footprint\` metres.
 fn noiseOn(
   which: i32,
   about: vec3f,
@@ -55,8 +53,7 @@ fn noiseOn(
 ) -> vec4f {
   let period = CLOUDS_PERIODS[which];
   let at = (clouds.anchor[which].xyz + about) / period * stretch;
-  let most = max(stretch.x, max(stretch.y, stretch.z));
-  let level = max(log2(footprint * texels * most / period), 0.0);
+  let level = max(log2(footprint * texels / period), 0.0);
   if (detail) {
     return textureSampleLevel(detailMap, cloudSampler, at, level);
   }
