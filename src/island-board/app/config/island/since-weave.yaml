@@ -1,0 +1,29 @@
+items:
+  - id: z-since-weave
+    type: zone
+    updated: [2026-12-05T08:45:00.000Z, agent:board]
+    box: [18900, 11581, 1240, 1380, yellow]
+    text: 'Globe weave, 12-05 — reproduced, no fix yet'
+  - id: img-since-weave-operator
+    type: image
+    updated: [2026-12-05T08:45:00.000Z, agent:board]
+    box: [18940, 11661, 560]
+    src: images/since-weave-operator.webp
+    text: 'The operator''s own frame, live on the preview at build 73ece842 (filed at d21c0374). Diagonal ropes cover the whole disc, ocean, land and ice alike.'
+  - id: img-since-weave-8000km
+    type: image
+    updated: [2026-12-05T08:45:00.000Z, agent:board]
+    box: [19540, 11661, 560]
+    src: images/since-weave-8000km.webp
+    text: 'Headless, at the operator''s width, 8,000 km up (frame at 1a03d262). `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe:8.02614,-5.23094,8000000,0,0`. The same ropes over the same disc, so the weave comes from the cloud march, not from the operator''s GPU.'
+  - id: img-since-weave-15000km
+    type: image
+    updated: [2026-12-05T08:45:00.000Z, agent:board]
+    box: [18940, 12301, 560]
+    src: images/since-weave-15000km.webp
+    text: 'The same pose at 15,000 km: `--shot globe:8.02614,-5.23094,15000000,0,0`. The ropes are gone; the clouds read as soft blotches with blocky edges.'
+  - id: since-weave-note
+    type: sticky
+    updated: [2026-12-05T08:45:00.000Z, agent:board]
+    box: [19540, 12301, 560, yellow]
+    text: 'A repro, not a fix: there is no after frame yet. When the fix lands, its 8,000 km frame goes beside the headless one here.'
