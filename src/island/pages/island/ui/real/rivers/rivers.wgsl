@@ -53,6 +53,9 @@ struct RiverVertex {
   @location(4) column: f32,
   /// How far down its reach the station lies, metres.
   @location(5) down: f32,
+  /// How deep the station's middle is, metres, and the share of the
+  /// ribbon's reach its channel's half-width takes.
+  @location(6) station: vec2f,
 }
 
 struct RiverVarying {
@@ -67,6 +70,7 @@ struct RiverVarying {
   @location(5) plan: vec2f,
   /// The share of the ribbon's width that is water.
   @location(6) cover: f32,
+  @location(7) station: vec2f,
 }
 
 @vertex
@@ -84,6 +88,7 @@ fn riverVertex(vertex: RiverVertex) -> RiverVarying {
   out.across = vertex.bank.xyz;
   out.level = vertex.level;
   out.column = vertex.column;
+  out.station = vertex.station;
   out.plan = vec2f(vertex.down, vertex.bank.w);
   out.cover = select(reach / half, 1.0, vertex.bank.w == 0.0);
   out.clip = frame.viewProjection * vec4f(out.about, 1.0);
@@ -186,11 +191,23 @@ fn riverFragment(in: RiverVarying) -> @location(0) vec4f {
   ripple(&waves, in.plan, pixel, 2.2, -0.9, 0.9, 0.11, 3.0, 72u);
   ripple(&waves, in.plan, pixel, 0.93, 1.5, 1.1, 0.12, 2.0, 73u);
   ripple(&waves, in.plan, pixel, 0.41, -2.2, 0.95, 0.12, 2.0, 74u);
+  // Far off, the land is too coarse to draw the channel within the ribbon's
+  // reach, so the ribbon keeps to the channel itself — how far across it a
+  // point lies read off the depth, which falls straight from the middle to
+  // the reach's edge — and holds the channel's water deep, its shallows
+  // narrower than a pixel there.
+  let far = smoothstep(RIVER_COARSE_FROM, RIVER_COARSE_WHOLE, length(in.about));
+  let outward = 1.0 - in.column / max(in.station.x, 1e-3);
+  let blur = max(fwidth(outward), 1e-4);
+  let inner = max(outward - blur, 0.0);
+  let outer = min(outward + blur, 1.0);
+  let channel = clamp((in.station.y - inner) / max(outer - inner, 1e-4), 0.0, 1.0);
+  let column = mix(in.column, in.station.x, far);
   let lit =
-    waterLight(in.about, normal, lobes, waves, max(in.column, 0.0), RIVER_BED);
+    waterLight(in.about, normal, lobes, waves, max(column, 0.0), RIVER_BED);
   let water = clamp(lit.water, vec3f(0.0), vec3f(WATER_BRIGHTEST));
   let mouth = smoothstep(RIVER_MOUTH_GONE, RIVER_MOUTH_WHOLE, in.level);
   // The water thins onto its banks rather than ending in a line.
-  let shore = smoothstep(0.0, RIVER_THIN, in.column);
+  let shore = smoothstep(0.0, RIVER_THIN, column) * mix(1.0, channel, far);
   return vec4f(throughAir(water, in.about), in.cover * mouth * shore);
 }

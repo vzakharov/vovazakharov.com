@@ -65,6 +65,7 @@ export function riversLayerOn(
               { shaderLocation: 3, offset: 10 * FLOAT, format: 'float32' },
               { shaderLocation: 4, offset: 11 * FLOAT, format: 'float32' },
               { shaderLocation: 5, offset: 12 * FLOAT, format: 'float32' },
+              { shaderLocation: 6, offset: 13 * FLOAT, format: 'float32x2' },
             ],
           },
         ],

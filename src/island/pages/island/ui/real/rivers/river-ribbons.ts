@@ -3,6 +3,7 @@ import {
   channelDepth,
   floodOf,
   type RiverNetwork,
+  riverWidth,
   STATION,
 } from '@/island/entities/terrain';
 
@@ -11,10 +12,12 @@ import {
  * place from the planet's centre in metres, as the float nearest each
  * coordinate and what that float leaves over; the unit way across the river
  * and how far along it the vertex lies, metres, the middle at 0; the height
- * the water stands at; how deep it is over the bed there, metres; and how far
- * down its reach the station lies, metres.
+ * the water stands at; how deep it is over the bed there, metres; how far
+ * down its reach the station lies, metres; and the station's own: how deep
+ * its middle is, and the share of the ribbon's reach its channel's half-width
+ * takes, the rest being the shelf and the meanders' swing.
  */
-export const RIBBON_FLOATS = 13;
+export const RIBBON_FLOATS = 15;
 
 /** Vertices a station holds: a shore, the middle, the other shore. */
 const ACROSS = 3;
@@ -116,6 +119,8 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
     const back = place(along(k, previous, shore));
     const ahead = place(along(k, next, shore));
     const radius = R * bendRadius(back, p, ahead);
+    const depth = channelDepth(flow);
+    const channel = Math.min(riverWidth(flow) / 2 / shore, 1);
     // Which side the bend's centre lies on: toward the mean of the two ends.
     const inward = dot(sideways, sub(sub(back, p), sub(p, ahead)));
     const high = p.map((x) => Math.fround(x * (R + water)));
@@ -130,8 +135,10 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
           ...across,
           side * reach,
           water,
-          side === 0 ? channelDepth(flow) : 0,
+          side === 0 ? depth : 0,
           down,
+          depth,
+          channel,
         ],
         (ACROSS * k + slot) * RIBBON_FLOATS,
       );
