@@ -27,6 +27,8 @@ export type Board = WithCamera &
     readonly picker: HTMLInputElement;
     /** The items built into the page, which every store overlays. */
     readonly baked: readonly Item[];
+    /** Every selected item; `selected` is the newest of them. */
+    picked: ReadonlySet<string>;
     lineTool: boolean;
     /** The first end of a line being drawn. */
     lineFrom: string | undefined;

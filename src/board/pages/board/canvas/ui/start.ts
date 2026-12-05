@@ -43,6 +43,7 @@ function boardOnPage(): Board {
     baked,
     camera: { x: 0, y: 0, zoom: 1 },
     selected: undefined,
+    picked: new Set(),
     lineTool: false,
     lineFrom: undefined,
     editing: undefined,

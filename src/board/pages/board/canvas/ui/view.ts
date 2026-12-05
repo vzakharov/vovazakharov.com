@@ -34,14 +34,31 @@ export function rectOf(board: Board, id: string): Rect | undefined {
   };
 }
 
-/** Selection marks and the colour picker, which follow `selected`. */
-export function select(board: Board, id: string | undefined): void {
-  board.selected = id;
-  markSelection(board.stage, id, board.lineFrom);
-  const target = find(board, id);
+/** Selection marks, and the colour picker, shown while a sticky or a zone is among the picked. */
+export function markPicked(board: Board): void {
+  markSelection(board.stage, board.picked, board.lineFrom);
   board.colors.hidden =
     board.store.write === undefined ||
-    (target?.kind !== 'sticky' && target?.kind !== 'zone');
+    ![...board.picked].some((id) => {
+      const kind = find(board, id)?.kind;
+      return kind === 'sticky' || kind === 'zone';
+    });
+}
+
+/** `id` alone selected, or nothing. */
+export function select(board: Board, id: string | undefined): void {
+  board.selected = id;
+  board.picked = new Set(id === undefined ? [] : [id]);
+  markPicked(board);
+}
+
+/** `id` added to the selection, or taken out of it. */
+export function toggle(board: Board, id: string): void {
+  const picked = new Set(board.picked);
+  if (!picked.delete(id)) picked.add(id);
+  board.picked = picked;
+  board.selected = picked.has(id) ? id : [...picked].at(-1);
+  markPicked(board);
 }
 
 async function resolveNames(
@@ -80,5 +97,5 @@ export function drawLines(board: Board): void {
     visible(board).filter((item): item is LineItem => item.kind === 'line'),
     (id) => rectOf(board, id),
   );
-  select(board, board.selected);
+  markPicked(board);
 }

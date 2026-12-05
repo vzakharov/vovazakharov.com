@@ -1,9 +1,10 @@
 /**
  * Pointer gestures on the stage: pan by dragging the background or scrolling,
  * zoom with ctrl or a pinch, drag an item to move it or its corner to resize
- * it, double-click to add a sticky or edit a text. A zone moves with what lies
- * inside it, alone with alt held. A press on a link in an item's text is the
- * link's alone.
+ * it, double-click to add a sticky or edit a text. Shift-, cmd- or ctrl-click
+ * adds an item to the selection or takes it out, and dragging any picked item
+ * moves them all. A zone moves with what lies inside it, alone with alt held. A
+ * press on a link in an item's text is the link's alone.
  */
 import { pick } from '@/kernel/shared/lib/collections';
 import type { WithId } from '@/kernel/shared/typings';
@@ -16,7 +17,7 @@ import { toWorld, zoomAt } from '../../camera/index.ts';
 import { itemIdAt, membersOf, onLink } from '../lib/dom.ts';
 import type { Board, WithCamera } from '../model/board.ts';
 import { addSticky, pickLineEnd, startEditing } from './actions.ts';
-import { find, nodeOf, placed, rectOf, select } from './view.ts';
+import { find, nodeOf, placed, rectOf, select, toggle } from './view.ts';
 import { applyCamera, screenPoint } from './viewport.ts';
 
 /**
@@ -28,13 +29,13 @@ type Drag =
   | { kind: 'pan'; start: Point; camera: Zoomed }
   | {
       kind: 'move';
+      /** The item under the pointer. */
       id: string;
       start: Point;
-      origin: Point;
-      /** How far the item has gone, in world units. */
+      /** How far the items have gone, in world units. */
       offset: Point;
       moved: boolean;
-      /** What a zone's move carries along; empty for any other item, or with alt held. */
+      /** Every picked item, and what each zone among them holds unless alt is held. */
       carried: Carried[];
     }
   | {
@@ -48,7 +49,7 @@ type Drag =
       zone: boolean;
     };
 
-/** A carried item, and where it stood when the drag began. */
+/** A moving item, and where it stood when the drag began. */
 type Carried = WithId & { grabbedAt: Point };
 
 const placeNode = (board: Board, id: string, at: Point): void => {
@@ -82,7 +83,6 @@ function dragged(board: Board, drag: Drag, point: Point): void {
   } else if (drag.kind === 'move') {
     if (Math.hypot(dx, dy) > 3) drag.moved = true;
     drag.offset = { x: dx / zoom, y: dy / zoom };
-    placeNode(board, drag.id, shifted(drag.origin, drag.offset));
     for (const { id, grabbedAt } of drag.carried)
       placeNode(board, id, shifted(grabbedAt, drag.offset));
   } else {
@@ -98,7 +98,7 @@ function dragged(board: Board, drag: Drag, point: Point): void {
 }
 
 /** What a zone holds, as it is drawn now; nothing for any other item. */
-function carriedBy(board: Board, item: Item): Carried[] {
+function heldBy(board: Board, item: Item): string[] {
   if (item.kind !== 'zone') return [];
   const zone = rectOf(board, item.id);
   if (zone === undefined) return [];
@@ -106,34 +106,46 @@ function carriedBy(board: Board, item: Item): Carried[] {
     const rect = rectOf(board, id);
     return rect === undefined ? [] : [{ id, rect }];
   });
-  return membersOf({ ...pick(item, 'id'), rect: zone }, rects).flatMap((id) => {
-    const member = find(board, id);
-    return member === undefined || member.kind === 'line'
+  return membersOf({ ...pick(item, 'id'), rect: zone }, rects);
+}
+
+/** The picked items, each once, and with `withHeld` what each zone among them holds. */
+function carriedOf(board: Board, withHeld: boolean): Carried[] {
+  const ids = new Set(board.picked);
+  if (withHeld)
+    for (const id of board.picked) {
+      const item = find(board, id);
+      if (item !== undefined)
+        for (const held of heldBy(board, item)) ids.add(held);
+    }
+  return [...ids].flatMap((id) => {
+    const item = find(board, id);
+    return item === undefined || item.kind === 'line'
       ? []
-      : [{ id, grabbedAt: pick(member, 'x', 'y') }];
+      : [{ id, grabbedAt: pick(item, 'x', 'y') }];
   });
 }
 
-/** The item a finished move or resize leaves, written back. */
+/** The items a finished move or resize leaves, written back. */
 function dropped(board: Board, drag: Drag): void {
   if (drag.kind === 'pan') return;
-  const item = find(board, drag.id);
-  if (item === undefined || item.kind === 'line') return;
   if (drag.kind === 'move') {
-    if (!drag.moved) return;
+    // A plain click on one of several picked items picks it alone.
+    if (!drag.moved) {
+      if (board.picked.size > 1) select(board, drag.id);
+      return;
+    }
     const writes = drag.carried.flatMap(({ id, grabbedAt }) => {
-      const member = find(board, id);
-      return member === undefined || member.kind === 'line'
+      const item = find(board, id);
+      return item === undefined || item.kind === 'line'
         ? []
-        : [{ ...member, ...shifted(grabbedAt, drag.offset) }];
+        : [{ ...item, ...shifted(grabbedAt, drag.offset) }];
     });
-    for (const written of [
-      { ...item, ...shifted(drag.origin, drag.offset) },
-      ...writes,
-    ])
-      board.store.write?.(written);
+    for (const written of writes) board.store.write?.(written);
     return;
   }
+  const item = find(board, drag.id);
+  if (item === undefined || item.kind === 'line') return;
   board.store.write?.(
     item.kind === 'zone'
       ? { ...item, ...drag.size }
@@ -158,7 +170,11 @@ export function wireGestures(board: Board): void {
   }
 
   function startItemDrag(event: PointerEvent, id: string, point: Point): void {
-    select(board, id);
+    if (event.shiftKey || event.metaKey || event.ctrlKey) {
+      toggle(board, id);
+      return;
+    }
+    if (!board.picked.has(id)) select(board, id);
     const item = find(board, id);
     const node = nodeOf(board, id);
     if (
@@ -185,10 +201,9 @@ export function wireGestures(board: Board): void {
             kind: 'move',
             id,
             start: point,
-            origin: pick(item, 'x', 'y'),
             offset: { x: 0, y: 0 },
             moved: false,
-            carried: event.altKey ? [] : carriedBy(board, item),
+            carried: carriedOf(board, !event.altKey),
           };
   }
 
