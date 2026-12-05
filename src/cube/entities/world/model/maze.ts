@@ -44,8 +44,8 @@ const Maze = roll.struct({
       roll.struct({ high: roll.wide(), low: roll.wide() }),
     ),
     wall: roll.over(blockKey, roll.over(edgeKey, roll.wide())),
-    // Where the family headed by head `head` of floor `n` leads during
-    // period `epoch`: its active floor, and the member arrived at there.
+    // Where the family of head `head` of floor `n` leads during period
+    // `epoch`: its active floor, and the member arrived at there.
     family: roll.over(
       roll.key({ n: roll.int, head: roll.big, epoch: roll.int }),
       roll.struct({ floor: roll.wide(), member: roll.wide() }),

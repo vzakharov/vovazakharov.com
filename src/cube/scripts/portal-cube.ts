@@ -4,8 +4,8 @@
  * and from the far side, just through it and looking back; then the floor's
  * first portal shut for maintenance, its plaque from both sides and a second
  * on. The door is the floor's first portal open at the minute shot. Chromium
- * runs WebGPU on
- * SwiftShader, so the frames say what the scene draws, not how fast.
+ * runs WebGPU on SwiftShader, so the frames say what the scene draws, not how
+ * fast.
  *
  *   pnpm portal:cube                 # frames to tmp/cube/portal/
  *   pnpm portal:cube --out <dir>     # frames there instead

@@ -211,7 +211,8 @@ function headFor({ wall: { n }, number }: Portal): Head {
  * A family by its head, and its floors weighted for their turns as the active
  * one: each floor below holding a member by `jumpWeight` of its depth under
  * the head, and the head's own as much as all of those together — so half
- * the minutes it leads up to its head, half down among its members.
+ * the minutes it leads up to its head, half down among its members. #301
+ * has the odds against other weights.
  */
 type Family = {
   head: Head;

@@ -30,12 +30,10 @@ const SLANT = 0.1;
 const eased = (t: number): number => t * t * (3 - 2 * t);
 
 /**
- * `lines` as hand `hand` scrawls them: leaning as the hand does, and every
- * point moved by a shake that varies smoothly over the line, so neighbouring
- * points move together and a stroke wavers rather than frays. The shake is
- * fixed in place: the same hand scrawls the same letter at the same spot the
- * same way, so re-lettering a line with one character changed leaves the
- * others as they were.
+ * `lines` as hand `hand` scrawls them: leaning, and shaken smoothly enough
+ * that a stroke wavers rather than frays. The shake is fixed in place, so
+ * re-lettering a line with one character changed leaves the others as they
+ * were.
  */
 export function scrawled(lines: readonly Polyline[], hand: number): Polyline[] {
   const { slant, shake } = rolled.hand.at({ hand });

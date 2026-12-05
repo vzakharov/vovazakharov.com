@@ -57,7 +57,6 @@ const looks = rollWith(Looks, pathHash(planted.seed));
  */
 export type Plaque = Facing & { tilt: number; hand: number };
 
-/** The plaque on the face of `wall` that faces into the room `toward` it. */
 export function plaqueOf(wall: Facing): Plaque {
   const { n, x, y, isEast, toward } = wall;
   const { hand, tilt: tilts } = looks.plaque
