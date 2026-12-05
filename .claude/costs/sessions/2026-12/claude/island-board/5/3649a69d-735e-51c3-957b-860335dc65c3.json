@@ -1,0 +1,91 @@
+{
+  "total": {
+    "inputTokens": 89,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 162553,
+    "cacheReadTokens": 7434723,
+    "outputTokens": 33209,
+    "thinkingTokens": 12222,
+    "responses": 45,
+    "costUsd": 1.7259523
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-05T05:55:21.464Z",
+    "contextTokens": 105319,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 40168,
+      "cacheReadTokens": 64109,
+      "outputTokens": 463,
+      "thinkingTokens": 31,
+      "responses": 1,
+      "costUsd": 0.1717169
+    }
+  },
+  "sessionId": "3649a69d-735e-51c3-957b-860335dc65c3",
+  "branch": "claude/island-board",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are the island board keeper for the island run, briefed by the lead session (session_016Z4TKoDBfec1KkPu7fn97p, branch claude/island-one-renderer-k590dv, PR …",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKpH7b4PQV7uzetP5Hc",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-05T05:55:14.090Z",
+  "lastResponseAt": "2026-12-05T06:00:31.598Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 89,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 162553,
+    "cacheReadTokens": 7434723,
+    "outputTokens": 33209,
+    "thinkingTokens": 12222,
+    "responses": 45,
+    "costUsd": 1.7259523
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-sonnet-5-5/standard": {
+      "inputTokens": 89,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 162553,
+      "cacheReadTokens": 7434723,
+      "outputTokens": 33209,
+      "thinkingTokens": 12222,
+      "responses": 45,
+      "costUsd": 1.7259523
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 5485,
+    ".json": 8,
+    ".ts": 15939,
+    ".wgsl": 3952,
+    ".tsx": 6,
+    ".yaml": 560,
+    ".scss": 7
+  }
+}
