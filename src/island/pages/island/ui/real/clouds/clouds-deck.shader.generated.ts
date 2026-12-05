@@ -71,11 +71,32 @@ fn weatherAt(about: vec3f, way: vec3f, footprint: f32) -> Weather {
   // Bent at two scales: the wide one moves whole fields, the narrow one
   // breaks the rows within a field.
   let bend =
-    noiseOn(CLOUDS_KIND, about, vec3f(7.0), max(2e4, held), SHAPE_TEXELS, false);
+    noiseOn(
+      CLOUDS_KIND,
+      about,
+      vec3f(7.0),
+      max(2e4, held),
+      SHAPE_TEXELS,
+      false,
+    );
   let kink =
-    noiseOn(CLOUDS_KIND, about, vec3f(23.0), max(5e3, held), SHAPE_TEXELS, false);
+    noiseOn(
+      CLOUDS_KIND,
+      about,
+      vec3f(23.0),
+      max(5e3, held),
+      SHAPE_TEXELS,
+      false,
+    );
   let lumps =
-    noiseOn(CLOUDS_KIND, about, vec3f(10.0), max(1e4, held), SHAPE_TEXELS, false);
+    noiseOn(
+      CLOUDS_KIND,
+      about,
+      vec3f(10.0),
+      max(1e4, held),
+      SHAPE_TEXELS,
+      false,
+    );
   // Lumps some fifty kilometres across go to their middle once a texel spans
   // a good share of one, where the filtered noise would no longer swing.
   let lump =
@@ -94,15 +115,33 @@ fn weatherAt(about: vec3f, way: vec3f, footprint: f32) -> Weather {
     );
 }
 
+/// The integral of \`smoothstep(0, 1, x)\` from 0 to \`x\`.
+fn smoothArea(x: f32) -> f32 {
+  let c = clamp(x, 0.0, 1.0);
+  return c * c * c * (1.0 - 0.5 * c) + max(x - 1.0, 0.0);
+}
+
+/// \`smoothstep(0, width, x)\`'s mean over \`x\` from \`a\` to \`b\`.
+fn rampMean(a: f32, b: f32, width: f32) -> f32 {
+  let span = abs(b - a);
+  if (span < 0.01 * width) {
+    return smoothstep(0.0, width, 0.5 * (a + b));
+  }
+  return width * abs(smoothArea(b / width) - smoothArea(a / width)) / span;
+}
+
 /// How much of a cloud stands at the point \`about\` the eye and \`height\` over
 /// the sea under \`weather\` and \`heaps\`, as a share of its full water: each
 /// heap cut flat at its base and domed as high as it rises, its surface
-/// pushed out into knobs and cut into creases by the billows. \`footprint\` is
-/// the metres a texel of the frame spans there; \`frayed\` adds the finest
-/// billows.
+/// pushed out into knobs and cut into creases by the billows. \`rise\` is the
+/// height a march's step from the point climbs, over which the base's fade is
+/// taken whole, so how much of the base a step holds never turns on where in
+/// it the step began. \`footprint\` is the metres a texel of the frame spans
+/// there; \`frayed\` adds the finest billows.
 fn deckWater(
   about: vec3f,
   height: f32,
+  rise: f32,
   weather: Weather,
   heaps: Heaps,
   footprint: f32,
@@ -141,10 +180,12 @@ fn deckWater(
     let lumps = noiseOn(CLOUDS_FINE, at, vec3f(1.0), blur, DETAIL_TEXELS, true);
     var knobs = 0.65 * lumps.g + 0.35 * lumps.a;
     if (frayed) {
-      let fine = noiseOn(CLOUDS_FINE, at, vec3f(3.0), blur, DETAIL_TEXELS, true);
+      let fine =
+        noiseOn(CLOUDS_FINE, at, vec3f(3.0), blur, DETAIL_TEXELS, true);
       // The finest billows only where three pixels still hold one, or they
       // break the outline into grain.
-      knobs = mix(knobs, fine.g, 0.4 * (1.0 - smoothstep(8.0, 23.0, footprint)));
+      knobs =
+        mix(knobs, fine.g, 0.4 * (1.0 - smoothstep(8.0, 23.0, footprint)));
     }
     // The heap's surface over the point, metres over the base: its own dome
     // or the sheet between heaps, raised where the weather flattens the tops
@@ -158,7 +199,8 @@ fn deckWater(
     // Knobs push it out and creases cut it in, as deep as a small heap
     // keeps its shape: little at the base, which stays flat, and most at the
     // crown, which goes to cauliflower.
-    let reach = weather.fine * min(HEAP_BILLOWS, 0.35 * max(surface, 0.0) + 40.0);
+    let reach =
+      weather.fine * min(HEAP_BILLOWS, 0.35 * max(surface, 0.0) + 40.0);
     let crowning = 0.3 + 0.7 * clamp(above / max(surface, 1.0), 0.0, 1.0);
     // The noise keeps near its middle, so its swing is widened toward the
     // reach — not so far that the clamp cuts its knobs into terraces.
@@ -173,7 +215,7 @@ fn deckWater(
     // its flat base as a blade.
     let near =
       smoothstep(-0.5 * ramp, 0.5 * ramp, inside)
-        * smoothstep(0.0, 120.0, above)
+        * rampMean(above, above + rise, 120.0)
         * smoothstep(60.0, 250.0, surface);
     water = mix(water, near, heaps.told);
   }

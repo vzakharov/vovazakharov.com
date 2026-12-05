@@ -167,18 +167,23 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
     let weather = weatherAt(about, centre / radius, footprint);
     let height = radius - PLANET_RADIUS;
     // Outside the layer the weather gives this column, nothing to read: the
-    // ray goes on to where it meets the layer's top or base, so where a pixel
-    // enters the heaps follows its own way, as its neighbours' does, rather
-    // than a lattice of strides, which would ring the point under an eye high
-    // over the deck, or a shift of its own, which would pepper a heap's base;
-    // no more than two strides at once, past which the column may have
-    // changed. It lands past where a float's height can still read outside.
+    // ray goes on to where it meets the layer's top or base, a fine step's
+    // share in as at its start, rather than by a lattice of strides, which
+    // would ring the point under an eye high over the deck; no more than two
+    // strides at once, past which the column may have changed. It lands past
+    // where a float's height can still read outside, a few metres of height
+    // however low the ray climbs, or a ray just past the base would read as
+    // under it again and be sent to the layer's far side, over the heaps.
     let top = heapsTop(weather.base, weather.ceil, weather.amount);
     if (height <= weather.base || height >= top) {
       let edge =
         crossingPast(cosine, select(weather.base, top, height >= top), t);
       let most = t + 2.0 * stride;
-      t = select(most, edge + max(2.0, 2e-7 * edge), edge < most);
+      let landing = normalize(eye + dir * min(edge, most));
+      let climb = max(abs(dot(dir, landing)), 0.02);
+      let past = 2.0 / climb + min(DECK_FINE + 0.004 * edge, pace) * jitter;
+      t = select(most, edge + past, edge < most);
+      last = 0.0;
       continue;
     }
     // Lumps a heap wide push each heap's outline aside, so none stays a ball.
@@ -206,8 +211,11 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
       step *= 0.5;
       finer -= 1;
     }
-    let water = deckWater(about, height, weather, heaps, footprint, true);
-    if (water > 0.0 && !met) {
+    // The heights the step spans, over which the base fades in.
+    let rise = step * dot(dir, centre / radius);
+    let water = deckWater(about, height, rise, weather, heaps, footprint, true);
+    // A trace of water, as at a base, is no heap's face to find finely.
+    if (water > 0.02 && !met) {
       met = true;
       finer = 4;
       t -= 0.5 * last;
@@ -226,16 +234,24 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
         let toward = about + air.sun * mix(reach, ahead, shift);
         let up = length(eye + toward) - PLANET_RADIUS;
         depth +=
-          deckWater(toward, up, weather, heaps, footprint + reach, false)
-            * (ahead - reach);
+          deckWater(
+            toward,
+            up,
+            0.0,
+            weather,
+            heaps,
+            footprint + reach,
+            false,
+          ) * (ahead - reach);
         reach = ahead;
       }
       let sigma = water * DECK_EXTINCTION;
-      let shell = clamp(
-        (height - weather.base) / (weather.ceil - weather.base),
-        0.0,
-        1.0,
-      );
+      let shell =
+        clamp(
+          (height - weather.base) / (weather.ceil - weather.base),
+          0.0,
+          1.0,
+        );
       let lit =
         deckLight(height, lift, depth * DECK_EXTINCTION, phases, shell) * sigma;
       let kept = exp(-sigma * step);

@@ -19,7 +19,9 @@ fn shadeColumn(at: vec2f, reach: f32, offset: vec2f) -> vec4f {
   let h = frame.zenith.w;
   let eye = frame.zenith.xyz * (PLANET_RADIUS + h);
   let way =
-    normalize(eye + frame.shadeEast.xyz * along.x + frame.shadeNorth.xyz * along.y);
+    normalize(
+      eye + frame.shadeEast.xyz * along.x + frame.shadeNorth.xyz * along.y,
+    );
   // A texel holds only what is two of it wide, so the heaps are read as if
   // a texel were twice its width: a heap narrower than that stands in the
   // mean rather than as a speck the texel's centre happens on.
@@ -50,7 +52,15 @@ fn shadeColumn(at: vec2f, reach: f32, offset: vec2f) -> vec4f {
   for (var i = 0; i < SHADE_STEPS; i++) {
     let height = weather.base + (f32(i) + 0.5) * rung;
     let water =
-      deckWater(low + way * height, height, weather, heaps, footprint, false);
+      deckWater(
+        low + way * height,
+        height,
+        0.0,
+        weather,
+        heaps,
+        footprint,
+        false,
+      );
     sum += water;
     weighted += water * height;
   }
@@ -60,7 +70,12 @@ fn shadeColumn(at: vec2f, reach: f32, offset: vec2f) -> vec4f {
 
 @fragment
 fn cloudsShadeNearFragment(@builtin(position) at: vec4f) -> @location(0) vec4f {
-  return shadeColumn(at.xy, SHADE_NEAR, vec2f(frame.shadeEast.w, frame.shadeNorth.w));
+  return
+    shadeColumn(
+      at.xy,
+      SHADE_NEAR,
+      vec2f(frame.shadeEast.w, frame.shadeNorth.w),
+    );
 }
 
 @fragment
