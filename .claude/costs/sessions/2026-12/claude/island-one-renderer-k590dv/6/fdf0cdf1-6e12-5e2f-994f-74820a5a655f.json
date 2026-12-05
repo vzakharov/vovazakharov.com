@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 2734,
+    "inputTokens": 2740,
     "cacheWrite5mTokens": 112129,
-    "cacheWrite1hTokens": 3398590,
-    "cacheReadTokens": 286731941,
-    "outputTokens": 870671,
-    "thinkingTokens": 409159,
-    "responses": 1329,
-    "costUsd": 103.26821420000003
+    "cacheWrite1hTokens": 3402262,
+    "cacheReadTokens": 287162875,
+    "outputTokens": 871028,
+    "thinkingTokens": 409190,
+    "responses": 1332,
+    "costUsd": 103.39094100000003
   },
   "estimate": {
     "at": "2026-12-04T20:42:26.675Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_016Z4TKoDBfec1KkPu7fn97p",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T20:37:36.939Z",
-  "lastResponseAt": "2026-12-05T09:25:58.372Z",
+  "lastResponseAt": "2026-12-05T09:35:25.307Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 2714,
+    "inputTokens": 2720,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 3398590,
-    "cacheReadTokens": 286189136,
-    "outputTokens": 861302,
-    "thinkingTokens": 405641,
-    "responses": 1322,
-    "costUsd": 101.66344320000003
+    "cacheWrite1hTokens": 3402262,
+    "cacheReadTokens": 286620070,
+    "outputTokens": 861659,
+    "thinkingTokens": 405672,
+    "responses": 1325,
+    "costUsd": 101.78617000000003
   },
   "subagents": {
     "inputTokens": 20,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 2714,
+      "inputTokens": 2720,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 3398590,
-      "cacheReadTokens": 286189136,
-      "outputTokens": 861302,
-      "thinkingTokens": 405641,
-      "responses": 1322,
-      "costUsd": 101.66344320000003
+      "cacheWrite1hTokens": 3402262,
+      "cacheReadTokens": 286620070,
+      "outputTokens": 861659,
+      "thinkingTokens": 405672,
+      "responses": 1325,
+      "costUsd": 101.78617000000003
     },
     "claude-fable-5-2/standard": {
       "inputTokens": 20,
