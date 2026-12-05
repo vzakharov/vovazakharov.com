@@ -56,7 +56,8 @@ function bendRadius(a: Vec3, b: Vec3, c: Vec3): number {
  * leaving it, so the two meet along one line across, and the one leaving widens
  * from the arrival's width over a few of its own; a lesser arrival settles to
  * the joined river's water and depth over as many of that river's widths, and
- * ends just inside its flood, just under it. A bank on the inside of a
+ * ends just inside its flood, just under it, where the course through is as
+ * deep at its shores as in its middle. A bank on the inside of a
  * bend tighter than the river is wide is drawn short of the bend's centre, so
  * a ribbon never folds over itself. `RIBBON_FLOATS` a vertex, and 32-bit
  * indices.
@@ -96,6 +97,22 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
   const settled = new Float64Array(count);
   const settledWater = new Float64Array(count);
   const settledDepth = new Float64Array(count);
+  /**
+   * How far a station of the course through a confluence pools, 0 to 1: its
+   * water as deep at its shores as in its middle, so the lesser arrival ends
+   * in water as deep as its own and the land alone draws the shore there.
+   */
+  const pooled = new Float64Array(count);
+  const pool = (from: number, step: Int32Array, metres: number) => {
+    for (let j = from, gone = 0; gone < metres; ) {
+      const share = 1 - gone / metres;
+      pooled[j] = Math.max(pooled[j] ?? 0, share * share * (3 - 2 * share));
+      const further = step[j] ?? NONE;
+      if (further === NONE) break;
+      gone += R * length(sub(place(further), place(j)));
+      j = further;
+    }
+  };
   for (let k = 0; k < count; k += 1) {
     const head = heads.get(keyOf(k));
     if (!closes(k) || head === undefined) continue;
@@ -103,6 +120,8 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
     if (largest.get(keyOf(k)) === k) {
       next[k] = head + 1;
       previous[head] = k - 1;
+      pool(k, previous, EASE_WIDTHS * into);
+      pool(head, next, EASE_WIDTHS * into);
       const arriving = at(k, 4);
       const easing = EASE_WIDTHS * into;
       for (let j = head, gone = 0; gone < easing; ) {
@@ -169,6 +188,7 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
     if (opens(k)) down = 0;
     else down += R * length(sub(p, place(k - 1)));
     const settle = settled[k] ?? 0;
+    const deepShores = Math.max(settle, pooled[k] ?? 0);
     const water = at(k, 3) + ((settledWater[k] ?? 0) - at(k, 3)) * settle;
     const flow = drawn[k] ?? 0;
     const shore = floodOf(flow);
@@ -198,7 +218,7 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
           ...across,
           side * reach,
           water,
-          side === 0 ? depth : depth * settle,
+          side === 0 ? depth : depth * deepShores,
           down,
           depth,
           channel,

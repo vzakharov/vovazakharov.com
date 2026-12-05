@@ -72,6 +72,8 @@ struct RiverVarying {
   /// The share of the ribbon's width that is water.
   @location(6) cover: f32,
   @location(7) station: vec2f,
+  /// How far from the middle to the reach's edge, 0 to 1.
+  @location(8) outward: f32,
 }
 
 @vertex
@@ -92,6 +94,7 @@ fn riverVertex(vertex: RiverVertex) -> RiverVarying {
   out.station = vertex.station;
   out.plan = vec2f(vertex.down, vertex.bank.w);
   out.cover = select(reach / half, 1.0, vertex.bank.w == 0.0);
+  out.outward = select(1.0, 0.0, vertex.bank.w == 0.0);
   out.clip = frame.viewProjection * vec4f(out.about, 1.0);
   // The land far off is drawn coarser than its valleys are cut, and stands
   // over the water there: the ribbon is drawn a little nearer than it lies.
@@ -193,15 +196,12 @@ fn riverFragment(in: RiverVarying) -> @location(0) vec4f {
   ripple(&waves, in.plan, pixel, 0.93, 1.5, 1.1, 0.12, 2.0, 73u);
   ripple(&waves, in.plan, pixel, 0.41, -2.2, 0.95, 0.12, 2.0, 74u);
   // Far off, the land is too coarse to draw the channel within the ribbon's
-  // reach, so the ribbon keeps to the channel itself — how far across it a
-  // point lies read off the depth, which falls straight from the middle to
-  // the reach's edge — and holds the channel's water deep, its shallows
-  // narrower than a pixel there.
+  // reach, so the ribbon keeps to the channel itself and holds the channel's
+  // water deep, its shallows narrower than a pixel there.
   let far = smoothstep(RIVER_COARSE_FROM, RIVER_COARSE_WHOLE, length(in.about));
-  let outward = 1.0 - in.column / max(in.station.x, 1e-3);
-  let blur = max(fwidth(outward), 1e-4);
-  let inner = max(outward - blur, 0.0);
-  let outer = min(outward + blur, 1.0);
+  let blur = max(fwidth(in.outward), 1e-4);
+  let inner = max(in.outward - blur, 0.0);
+  let outer = min(in.outward + blur, 1.0);
   let channel = clamp((in.station.y - inner) / max(outer - inner, 1e-4), 0.0, 1.0);
   let column = mix(in.column, in.station.x, far);
   let lit =

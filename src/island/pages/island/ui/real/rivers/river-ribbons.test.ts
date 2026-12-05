@@ -178,6 +178,19 @@ describe('a confluence', () => {
     assert.ok(slot(2, 0, 11) < slot(3, 0, 11));
   });
 
+  const depthAt = (k: number, side: number) =>
+    met.vertices[(3 * k + side) * RIBBON_FLOATS + 11] ?? 0;
+
+  it('pools the course through, deep shore to shore at the meeting', () => {
+    for (const k of [1, 4]) {
+      assert.equal(depthAt(k, 0), depthAt(k, 1));
+      assert.equal(depthAt(k, 2), depthAt(k, 1));
+    }
+    // A width down the leaving reach, less pooled, though still some.
+    assert.ok(floodOf(4100) > 100);
+    assert.ok(depthAt(5, 0) > 0 && depthAt(5, 0) < depthAt(5, 1));
+  });
+
   it('eases the leaving river from the largest arrival’s width', () => {
     const reachOf = (k: number) =>
       Math.abs(met.vertices[3 * k * RIBBON_FLOATS + 9] ?? 0);
