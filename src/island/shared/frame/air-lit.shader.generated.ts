@@ -7,6 +7,7 @@ import { AIR_LIGHT } from '@/nature/shared/air/air-light.shader.generated';
 
 import { FRAME_BLOCK } from './frame-block';
 import { LAMPS } from './lamps.shader.generated';
+import { SHADE } from './shade.shader.generated';
 
 export const AIR_LIT = wgsl(
   'island/shared/frame/air-lit',
@@ -32,17 +33,22 @@ fn nightSky(way: vec3f) -> vec3f {
   return nightSkylight() / PI * horizon * moon;
 }
 
-/// The radiance a matte surface of \`albedo\` facing \`normal\` returns, \`level\`
-/// metres above the sea where up is \`zenith\`.
+/// The radiance a matte surface of \`albedo\` facing \`normal\` returns, \`about\`
+/// the eye and \`level\` metres above the sea where up is \`zenith\`, in the
+/// clouds' shade.
 fn matteInAir(
   albedo: vec3f,
   normal: vec3f,
   zenith: vec3f,
+  about: vec3f,
   level: f32,
 ) -> vec3f {
   let height = max(level, 0.0);
   let lift = dot(zenith, air.sun);
-  let sun = airSunlight(height, lift) * max(dot(normal, air.sun), 0.0);
+  let sun =
+    airSunlight(height, lift)
+      * max(dot(normal, air.sun), 0.0)
+      * sunThrough(about, height);
   // A face leaning from level sees less of the sky and more of the ground.
   let fill =
     (airSkylight(height, lift) + nightSkylight()) * mix(
@@ -66,4 +72,5 @@ fn throughAir(colour: vec3f, about: vec3f) -> vec3f {
   AIR_LIGHT,
   FRAME_BLOCK,
   LAMPS,
+  SHADE,
 );

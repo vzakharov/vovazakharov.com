@@ -3,6 +3,7 @@
 import package::nature::shared::air::air_light::{air, airSkylight, airSunlight};
 import package::island::shared::frame::air_lit::{LAMP_IN_AIR, nightSkylight, throughAir};
 import package::island::shared::frame::frame_block::{frame};
+import package::island::shared::frame::shade::{sunThrough};
 import super::tree_constants::{TREE_BARK};
 
 /// A matte surface returns its albedo over this of what lands on it.
@@ -33,7 +34,7 @@ fn treeLit(
   let zenith = frame.zenith.xyz;
   let level = max(frame.zenith.w + dot(about, zenith), 0.0);
   let lift = dot(zenith, air.sun);
-  let sunlight = airSunlight(level, lift);
+  let sunlight = airSunlight(level, lift) * sunThrough(about, level);
   let moonlight = frame.moonLamp.rgb * LAMP_IN_AIR;
   // A face leaning from level sees less of the sky and more of the ground.
   let fill =

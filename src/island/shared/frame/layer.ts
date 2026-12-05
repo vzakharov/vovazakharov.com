@@ -89,7 +89,21 @@ export type Stage = {
   readonly device: GPUDevice;
   /** The pass the eye sees: every layer into one HDR target and its depth. */
   readonly scene: PassShape;
+  /**
+   * Group 0: the frame block, and the cloud shade map `shade.wgsl` reads
+   * (`frameGroup` binds both over a block of the layer's own).
+   */
   readonly frameLayout: GPUBindGroupLayout;
+  readonly frameGroup: (block: GPUBuffer, label: string) => GPUBindGroup;
+  /** Group 0 for the pass that bakes the shade map: the block alone. */
+  readonly blockLayout: GPUBindGroupLayout;
+  /**
+   * The shade map's two squares, near and far, each a target the layer that
+   * owns the clouds bakes in its `prepare`, `SHADE_FORMAT` texels: in r the
+   * optical depth of the cloud straight over each column, in g the height
+   * it stands at, metres. Until it does, nothing shades anything.
+   */
+  readonly shadeTargets: readonly GPUTextureView[];
   readonly airLayout: GPUBindGroupLayout;
   /**
    * The air's group itself, refreshed before any layer's `prepare`: for a pass

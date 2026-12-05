@@ -11,9 +11,9 @@ import package::island::shared::frame::lamps::PI;
 import package::island::shared::frame::ray::{pixelSpan, rayThrough};
 import package::nature::shared::air::air_light::{air, airReach, airSkylight, airSunlight};
 import package::nature::shared::sky::cloud_phase::{cloudPhase, henyeyCloud};
-import super::clouds_deck::{DECK_EXTINCTION, deckWater, noiseOn, weatherAt};
-import super::clouds_heaps::{driftedWay, heapsAt};
-import super::clouds_numbers::{CLOUDS_SWELL, CLOUDS_JITTER_SALT, CIRRUS_HEIGHT, DECK_FLOOR, DECK_ROOF, SHAPE_TEXELS};
+import super::clouds_deck::{DECK_EXTINCTION, HEAP_BILLOWS, deckWater, noiseOn, weatherAt};
+import super::clouds_heaps::{HEAP_BEND, driftedWay, heapsAt};
+import super::clouds_numbers::{CLOUDS_BODY, CLOUDS_SWELL, CLOUDS_JITTER_SALT, CIRRUS_HEIGHT, DECK_FLOOR, DECK_ROOF, SHAPE_TEXELS};
 
 /// What lights a cloud by night, spread through it as the sky's light is: the
 /// night sky's fill and the moon, as high as it stands over the eye.
@@ -26,7 +26,9 @@ fn cloudNight() -> vec3f {
 /// them.
 const DECK_REACH = 320000.0;
 /// The most samples a ray takes of the deck.
-const DECK_STEPS = 72;
+const DECK_STEPS = 128;
+/// The shortest step through a heap, metres, near the eye.
+const DECK_FINE = 40.0;
 
 /// Where a ray from the eye at `cosine` to up crosses the sphere `over`
 /// metres above the sea: x the near crossing, y the far, metres; y under x
@@ -118,13 +120,15 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
   let first = cloudPhase(c);
   let phases = vec3f(first, mix(1.0, first, 0.5), mix(1.0, first, 0.25));
   let pace = max((span.y - span.x) / 56.0, 40.0);
-  var t = span.x + pace * jitter;
+  // Each pixel starts a fine step's share in, never a stride's, or a heap by
+  // the deck's edge is missed by some pixels and not their neighbours.
+  var t = span.x + (DECK_FINE + 0.004 * span.x) * jitter;
   var weighted = 0.0;
   for (var i = 0; i < DECK_STEPS; i++) {
     if (t >= span.y || out.through < 0.01) {
       break;
     }
-    let step = max(pace, (t - span.x) * 0.02);
+    let stride = max(pace, (t - span.x) * 0.02);
     let about = dir * t;
     let centre = eye + about;
     let radius = length(centre);
@@ -132,12 +136,35 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
     let height = radius - PLANET_RADIUS;
     // Outside the layer the weather gives this column, nothing to read.
     if (height <= weather.base || height >= weather.ceil) {
-      t += step;
+      t += stride;
       continue;
     }
     let footprint = t * texel;
+    // Lumps a heap wide push each heap's outline aside, so none stays a ball.
+    let lumps =
+      noiseOn(CLOUDS_BODY, about, vec3f(1.0), footprint, SHAPE_TEXELS, false);
     let heaps =
-      heapsAt(driftedWay(about), weather.amount, weather.flat, footprint);
+      heapsAt(
+        driftedWay(about),
+        (lumps.rgb - 0.5) * (2.0 * HEAP_BEND),
+        weather.amount,
+        weather.flat,
+        weather.lump,
+        footprint,
+      );
+    // Over open sky the ray strides toward the nearest heap's billows; in a
+    // heap, finely enough to draw its outline. The bend moves the heaps as
+    // the ray moves, by as much as it goes at the most, so the ray goes half
+    // the clear stretch.
+    var step = stride;
+    if (heaps.told > 0.0) {
+      let clear = 0.5 * (heaps.clear - weather.fine * HEAP_BILLOWS);
+      step = clamp(clear, min(DECK_FINE + 0.004 * t, stride), stride);
+    }
+    // Each step a little longer or shorter, by a sequence each pixel starts
+    // at its own place in, so neighbouring rays never land on the same
+    // shells of a heap and draw them as rings.
+    step *= 0.85 + 0.3 * fract(jitter + f32(i) * 0.618034);
     let water = deckWater(about, height, weather, heaps, footprint, true);
     if (water > 0.0) {
       let lift = dot(centre / radius, air.sun);

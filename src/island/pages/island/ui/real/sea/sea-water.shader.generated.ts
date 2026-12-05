@@ -6,7 +6,7 @@ import { wgsl } from '@/gpu/shared/shader';
 import { SEA_LOBES } from '@/nature/shared/seaface';
 import { WATER_LIGHT } from '@/nature/shared/water';
 
-import { FRAME_BLOCK } from '@/island/shared/frame';
+import { FRAME_BLOCK, SHADE } from '@/island/shared/frame';
 
 import { SEA_LAMPS } from './sea-lamps.shader.generated';
 
@@ -109,7 +109,11 @@ fn waterLight(
   sky /= shown;
   share /= shown;
 
-  let sun = seaSunLight(lift) * risen(normal, frame.sun.xyz);
+  let height = max(frame.zenith.w + dot(place, frame.zenith.xyz), 0.0);
+  let sun =
+    seaSunLight(lift)
+      * risen(normal, frame.sun.xyz)
+      * sunThrough(place, height);
   let moon = seaMoonLight() * risen(normal, frame.moon.xyz);
   let falling =
     entering(sun, normal, frame.sun.xyz)
@@ -134,6 +138,7 @@ fn waterLight(
 }
 `,
   FRAME_BLOCK,
+  SHADE,
   SEA_LOBES,
   WATER_LIGHT,
   SEA_LAMPS,

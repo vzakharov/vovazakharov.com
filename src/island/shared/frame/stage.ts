@@ -17,6 +17,7 @@ import type {
   Stage,
 } from './layer';
 import { frameLens } from './lens';
+import { SHADE_MAP, SHADE_FORMAT } from './shade-map';
 
 /**
  * The sun's irradiance above the air on a face square to it, which every
@@ -94,22 +95,65 @@ export async function startStage(
   const screenFormat = navigator.gpu.getPreferredCanvasFormat();
   context.configure({ device, format: screenFormat, alphaMode: 'opaque' });
 
+  const block = {
+    binding: 0,
+    visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT,
+    buffer: { type: 'uniform' },
+  } as const;
+  const blockLayout = device.createBindGroupLayout({
+    label: 'frame block',
+    entries: [block],
+  });
   const frameLayout = device.createBindGroupLayout({
     label: 'frame',
     entries: [
+      block,
       {
-        binding: 0,
-        visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT,
-        buffer: { type: 'uniform' },
+        binding: 1,
+        visibility: GPUShaderStage.FRAGMENT,
+        texture: { viewDimension: '2d-array' },
       },
+      { binding: 2, visibility: GPUShaderStage.FRAGMENT, sampler: {} },
     ],
+  });
+  // A new texture is all zeros: no cloud over anything until a layer bakes
+  // the map.
+  const shade = device.createTexture({
+    label: 'cloud shade',
+    size: [SHADE_MAP.texels, SHADE_MAP.texels, 2],
+    format: SHADE_FORMAT,
+    usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+  });
+  const shadeView = shade.createView({ dimension: '2d-array' });
+  const shadeFilter = device.createSampler({
+    magFilter: 'linear',
+    minFilter: 'linear',
   });
   const counts: FrameCounts = { draws: 0, uploads: 0, uploadBytes: 0 };
   const air = createAirTables(device, R);
+  const frameGroup = (buffer: GPUBuffer, label: string) =>
+    device.createBindGroup({
+      label,
+      layout: frameLayout,
+      entries: [
+        { binding: 0, resource: { buffer } },
+        { binding: 1, resource: shadeView },
+        { binding: 2, resource: shadeFilter },
+      ],
+    });
   const stage: Stage = {
     device,
     scene: SCENE,
     frameLayout,
+    blockLayout,
+    frameGroup,
+    shadeTargets: [0, 1].map((layer) =>
+      shade.createView({
+        dimension: '2d',
+        baseArrayLayer: layer,
+        arrayLayerCount: 1,
+      }),
+    ),
     airLayout: air.layout,
     airGroup: air.group,
     counts,
@@ -199,12 +243,7 @@ export async function startStage(
       size: FRAME_BLOCK_BYTES,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
-    const group = device.createBindGroup({
-      label: 'frame',
-      layout: frameLayout,
-      entries: [{ binding: 0, resource: { buffer } }],
-    });
-    return { ...run, buffer, group };
+    return { ...run, buffer, group: frameGroup(buffer, 'frame') };
   });
 
   return {
@@ -250,6 +289,7 @@ export async function startStage(
       for (const layer of layers) layer.dispose();
       lens.dispose();
       air.dispose();
+      shade.destroy();
       dropTargets();
       for (const { buffer } of runs) buffer.destroy();
       device.destroy();

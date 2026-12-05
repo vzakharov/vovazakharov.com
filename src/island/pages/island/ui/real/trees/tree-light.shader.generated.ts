@@ -5,7 +5,7 @@ import { wgsl } from '@/gpu/shared/shader';
 
 import { AIR_LIGHT } from '@/nature/shared/air';
 
-import { AIR_LIT, FRAME_BLOCK } from '@/island/shared/frame';
+import { AIR_LIT, FRAME_BLOCK, SHADE } from '@/island/shared/frame';
 
 import { TREE_CONSTANTS } from './tree-constants';
 
@@ -40,7 +40,7 @@ fn treeLit(
   let zenith = frame.zenith.xyz;
   let level = max(frame.zenith.w + dot(about, zenith), 0.0);
   let lift = dot(zenith, air.sun);
-  let sunlight = airSunlight(level, lift);
+  let sunlight = airSunlight(level, lift) * sunThrough(about, level);
   let moonlight = frame.moonLamp.rgb * LAMP_IN_AIR;
   // A face leaning from level sees less of the sky and more of the ground.
   let fill =
@@ -64,5 +64,6 @@ fn treeLit(
   AIR_LIGHT,
   AIR_LIT,
   FRAME_BLOCK,
+  SHADE,
   TREE_CONSTANTS,
 );

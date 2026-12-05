@@ -113,7 +113,7 @@ fn landFragment(in: LandVarying) -> @location(0) vec4f {
     );
   let seen =
     underwater(
-      matteInAir(bands.colour, lit, zenith, in.level),
+      matteInAir(bands.colour, lit, zenith, in.about, in.level),
       max(-in.level, 0.0),
       in.about,
     );

@@ -7,10 +7,13 @@ import super::clouds_numbers::{CLOUDS_PERIODS, CLOUDS_BODY, CLOUDS_FINE, CLOUDS_
 
 /// What a metre of the densest cloud takes out of a beam.
 const DECK_EXTINCTION = 0.03;
+/// How far, metres, the billows push a heap's surface out at the most.
+const HEAP_BILLOWS = 400.0;
 
 /// The weather over a point, as `clouds-weather.wgsl` bakes it.
 struct Weather {
-  /// How many heaps stand, and how wide: none under -0.7, all over 0.3.
+  /// How many heaps stand: none under -0.7, all over 0.3, and over 0 a
+  /// sheet spreading between them.
   amount: f32,
   /// How far the billows move a heap's outline.
   fine: f32,
@@ -23,6 +26,9 @@ struct Weather {
   ceil: f32,
   /// The ice cloud overhead, 0 to 1.
   ice: f32,
+  /// How much the weather gathers its heaps here, 0 to 1, in lumps some
+  /// fifty kilometres across.
+  lump: f32,
   /// How far the deck's noise is pushed aside here, metres, so the tiles it
   /// repeats in never line up into a lattice seen from far.
   warp: vec3f,
@@ -48,11 +54,6 @@ fn noiseOn(
   return textureSampleLevel(shapeMap, cloudSampler, at, level);
 }
 
-/// `value` taken from `[least, 1]` to `[0, 1]`, nothing under `least`.
-fn rise(value: f32, least: f32) -> f32 {
-  return clamp((value - least) / max(1.0 - least, 1e-3), 0.0, 1.0);
-}
-
 /// The weather over the point `about` the eye, `way` its unit direction from
 /// the planet's centre.
 fn weatherAt(about: vec3f, way: vec3f) -> Weather {
@@ -62,6 +63,7 @@ fn weatherAt(about: vec3f, way: vec3f) -> Weather {
   // breaks the rows within a field.
   let bend = noiseOn(CLOUDS_KIND, about, vec3f(7.0), 2e4, SHAPE_TEXELS, false);
   let kink = noiseOn(CLOUDS_KIND, about, vec3f(23.0), 5e3, SHAPE_TEXELS, false);
+  let lumps = noiseOn(CLOUDS_KIND, about, vec3f(10.0), 1e4, SHAPE_TEXELS, false);
   return
     Weather(
       amounts.x,
@@ -71,15 +73,17 @@ fn weatherAt(about: vec3f, way: vec3f) -> Weather {
       layers.x,
       layers.y,
       layers.z,
+      smoothstep(0.3, 0.7, lumps.b),
       (bend.rgb - 0.5) * 50000.0 + (kink.gbr - 0.5) * 16000.0,
     );
 }
 
 /// How much of a cloud stands at the point `about` the eye and `height` over
 /// the sea under `weather` and `heaps`, as a share of its full water: each
-/// heap flat at its base and domed as high as it rises, its outline billowed
-/// by the noise. `footprint` is the metres a texel of the
-/// frame spans there; `frayed` adds the detail that wisps a heap's edge.
+/// heap cut flat at its base and domed as high as it rises, its surface
+/// pushed out into knobs and cut into creases by the billows. `footprint` is
+/// the metres a texel of the frame spans there; `frayed` adds the finest
+/// billows.
 fn deckWater(
   about: vec3f,
   height: f32,
@@ -88,38 +92,59 @@ fn deckWater(
   footprint: f32,
   frayed: bool,
 ) -> f32 {
-  let level = (height - weather.base) / (weather.ceil - weather.base);
-  if (level <= 0.0 || level >= 1.0) {
+  let depth = weather.ceil - weather.base;
+  let above = height - weather.base;
+  if (above <= 0.0 || above >= depth) {
     return 0.0;
   }
-  let at = about + weather.warp;
-  // From far, the heaps' mean, as high as it is whole.
-  var cover = heaps.mean;
-  var crown = 0.65 * heaps.mean + 0.35;
-  if (heaps.told > 0.0) {
-    let body = noiseOn(CLOUDS_BODY, at, vec3f(2.0), footprint, SHAPE_TEXELS, false);
-    // The billows an eye under a heap tells, its towers and their knobs.
-    let billows = weather.fine * (0.6 * body.b + 0.4 * body.r - 0.5);
-    // A heap is domed as it rises, and whole a little way in from its rim.
-    let dome = clamp(heaps.rise + heaps.lift - 0.05 + 0.4 * billows, 0.0, 1.0);
-    cover = mix(cover, smoothstep(0.0, 0.15, dome), heaps.told);
-    crown = mix(crown, dome, heaps.told);
-  }
-  if (cover <= 0.0) {
-    return 0.0;
-  }
-  if (frayed) {
-    let fine =
-      noiseOn(CLOUDS_FINE, at, vec3f(1.0), footprint, DETAIL_TEXELS, true);
-    // Wisps under the base, knobs over the crown, both only at the edge.
-    let fray = mix(1.0 - fine.r, 0.55 * fine.g + 0.45 * fine.a, level);
-    cover = rise(cover, 0.35 * fray * (1.0 - cover));
-  }
-  // Flat below; up to its crown, or one level.
-  let top = mix(crown, 1.0, 0.8 * weather.flat);
-  return
-    weather.dense
-      * cover
+  let level = above / depth;
+  // How whole the sheet the weather lays between the heaps is.
+  let sheet = smoothstep(0.1, 0.45, heaps.lift);
+  // From far, the heaps' mean, flat below and as high as it is whole.
+  let open = exp(-heaps.share);
+  let mean = 1.0 - open * (1.0 - sheet);
+  let crown = mix(0.65 * mean + 0.35, 1.0, 0.8 * weather.flat);
+  // As much water as hides the share of the sky the heaps do, spread over
+  // the mean's height: a ray straight down passes `open` of its light, as it
+  // would between the heaps, and a slanting one less, as heaps hide one
+  // another.
+  let thick = max(depth * (0.85 * crown - 0.06), 1.0);
+  let heaped = min(heaps.share / (DECK_EXTINCTION * thick), 1.0);
+  var water =
+    mix(heaped, 1.0, sheet)
       * smoothstep(0.0, 0.12, level)
-      * (1.0 - smoothstep(0.7 * top - 0.05, top, level));
+      * (1.0 - smoothstep(0.7 * crown - 0.05, crown, level));
+  if (heaps.told > 0.0) {
+    let at = about + weather.warp;
+    let shape =
+      noiseOn(CLOUDS_BODY, at, vec3f(2.0), footprint, SHAPE_TEXELS, false);
+    var knobs = 0.65 * shape.g + 0.35 * shape.a;
+    if (frayed) {
+      let fine =
+        noiseOn(CLOUDS_FINE, at, vec3f(1.0), footprint, DETAIL_TEXELS, true);
+      // The finest billows only where a pixel is small enough to hold them,
+      // or they break the outline into grain.
+      knobs = mix(knobs, fine.g, 0.45 * (1.0 - smoothstep(12.0, 40.0, footprint)));
+    }
+    // The heap's surface over the point, metres over the base: its own dome
+    // or the sheet between heaps, raised where the weather flattens the tops
+    // in proportion to itself, so a dome keeps its shape as it grows, until
+    // it meets the layer's ceiling and goes flat there.
+    let low = max(heaps.rise, sheet * min(depth, 700.0));
+    let surface = min(low * (1.0 + 3.0 * weather.flat), max(low, 0.95 * depth));
+    // Knobs push it out and creases cut it in, as deep as a small heap
+    // keeps its shape: little at the base, which stays flat, and most at the
+    // crown, which goes to cauliflower.
+    let reach = weather.fine * min(HEAP_BILLOWS, 0.5 * surface + 60.0);
+    let crowning = 0.3 + 0.7 * clamp(above / max(surface, 1.0), 0.0, 1.0);
+    // The noise keeps near its middle, so its swing is widened to the reach.
+    let swing = clamp(5.0 * (knobs - 0.5), -1.0, 1.0);
+    let rough = swing * reach * crowning * smoothstep(0.0, 150.0, above);
+    let inside = surface + rough - above;
+    let near =
+      smoothstep(0.0, max(100.0, 2.0 * footprint), inside)
+        * smoothstep(0.0, 120.0, above);
+    water = mix(water, near, heaps.told);
+  }
+  return weather.dense * water;
 }

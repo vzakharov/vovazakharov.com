@@ -6,6 +6,7 @@ import { R } from '@/island/shared/globe';
 
 import type { FrameView } from './layer';
 import { cameraAxes, NEAR, viewProjection } from './projection';
+import { shadePlacement } from './shade-map';
 
 /**
  * The uniform block every layer's pipelines read as group 0, binding 0, field
@@ -77,6 +78,24 @@ const FIELDS = [
     floats: 4,
     doc: 'Seconds into the hour.',
   },
+  {
+    name: 'shadeEast',
+    type: 'vec4f',
+    floats: 4,
+    doc: "The cloud shade map's east; w is the eye's metres east of its near square's centre.",
+  },
+  {
+    name: 'shadeNorth',
+    type: 'vec4f',
+    floats: 4,
+    doc: "The map's north; w is the eye's metres north of its near square's centre.",
+  },
+  {
+    name: 'shadeFar',
+    type: 'vec4f',
+    floats: 4,
+    doc: "The eye's metres east and north of the far square's centre.",
+  },
 ] as const;
 
 type FieldName = (typeof FIELDS)[number]['name'];
@@ -99,6 +118,7 @@ export function packFrame(view: FrameView): Float32Array<ArrayBuffer> {
   const axes = cameraAxes(forward, up);
   const tall = Math.tan(fov / 2);
   const wide = tall * aspect;
+  const shade = shadePlacement(view);
   const values: Record<FieldName, ArrayLike<number>> = {
     viewProjection: viewProjection(axes, fov, aspect),
     right: [...axes.right.map((x) => x * wide), 0],
@@ -113,6 +133,9 @@ export function packFrame(view: FrameView): Float32Array<ArrayBuffer> {
     groundLamp: [...lamps.ground, 0],
     viewport: [width, height, 1 / width, 1 / height],
     clock: [into(seconds, HOUR_SECONDS), 0, 0, 0],
+    shadeEast: [...shade.east, shade.near[0]],
+    shadeNorth: [...shade.north, shade.near[1]],
+    shadeFar: [...shade.far, 0, 0],
   };
   const data = new Float32Array(FRAME_BLOCK_BYTES / 4);
   let offset = 0;

@@ -4,6 +4,7 @@
 // their own waves and bed.
 
 import package::island::shared::frame::frame_block::{frame};
+import package::island::shared::frame::shade::{sunThrough};
 import package::nature::shared::seaface::sea_lobes::{BED_SHOWS, SUN_SINKS, FACETS, facetsOf, glint, upwelling, Waves};
 import package::nature::shared::water::water_light::{fresnel, kept};
 import super::sea_lamps::{seaSunLight, seaMoonLight, seaSkyFill, seaSky};
@@ -104,7 +105,11 @@ fn waterLight(
   sky /= shown;
   share /= shown;
 
-  let sun = seaSunLight(lift) * risen(normal, frame.sun.xyz);
+  let height = max(frame.zenith.w + dot(place, frame.zenith.xyz), 0.0);
+  let sun =
+    seaSunLight(lift)
+      * risen(normal, frame.sun.xyz)
+      * sunThrough(place, height);
   let moon = seaMoonLight() * risen(normal, frame.moon.xyz);
   let falling =
     entering(sun, normal, frame.sun.xyz)

@@ -10,6 +10,7 @@ import {
   type FrameView,
   type Layer,
   packFrame,
+  SHADE_FORMAT,
   type Stage,
 } from '@/island/shared/frame';
 
@@ -17,6 +18,7 @@ import { CLOUDS_MARCH } from './clouds-march.shader.generated';
 import { bakeCloudNoise } from './clouds-noise';
 import { ANCHORED, PERIODS, WIND } from './clouds-numbers';
 import { CLOUDS_SHOW } from './clouds-show.shader.generated';
+import { CLOUDS_SHADE } from './clouds-shade.shader.generated';
 import { cloudWeather } from './clouds-weather';
 
 /** The march's target, light and what it lets through. */
@@ -76,6 +78,7 @@ type HalfFrame = Readonly<Sized> &
  */
 export function cloudsLayer(stage: Stage): Layer {
   const { device, scene, frameLayout, airLayout, airGroup, counts } = stage;
+  const { blockLayout, frameGroup, shadeTargets } = stage;
   const noise = bakeCloudNoise(device);
   const weather = cloudWeather(device);
   const fragment = GPUShaderStage.FRAGMENT;
@@ -145,11 +148,35 @@ export function cloudsLayer(stage: Stage): Layer {
     size: FRAME_BLOCK_BYTES,
     usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
   });
-  const halfGroup = device.createBindGroup({
-    label: 'clouds frame',
-    layout: frameLayout,
+  const halfGroup = frameGroup(halfBlock, 'clouds frame');
+
+  // The shade map, baked from the same block: where it lies depends on the
+  // eye alone, not on the size of the frame.
+  const blockGroup = device.createBindGroup({
+    label: 'clouds shade',
+    layout: blockLayout,
     entries: [{ binding: 0, resource: { buffer: halfBlock } }],
   });
+  const shadeModule = device.createShaderModule({
+    label: 'clouds shade',
+    code: assemble([COVER, CLOUDS_SHADE]),
+  });
+  const shadeLayout = device.createPipelineLayout({
+    bindGroupLayouts: [blockLayout, marchLayout],
+  });
+  const bakes = ['Near', 'Far'].map((square, layer) => ({
+    target: shadeTargets[layer],
+    pipeline: device.createRenderPipeline({
+      label: `clouds shade ${square}`,
+      layout: shadeLayout,
+      vertex: { module: shadeModule, entryPoint: 'coverVertex' },
+      fragment: {
+        module: shadeModule,
+        entryPoint: `cloudsShade${square}Fragment`,
+        targets: [{ format: SHADE_FORMAT }],
+      },
+    }),
+  }));
 
   const showLayout = device.createBindGroupLayout({
     label: 'clouds show',
@@ -255,6 +282,21 @@ export function cloudsLayer(stage: Stage): Layer {
       device.queue.writeBuffer(anchorBuffer, 0, anchors);
       counts.uploads += 2;
       counts.uploadBytes += frame.byteLength + anchors.byteLength;
+      for (const { target, pipeline } of bakes) {
+        if (target === undefined) continue;
+        const bake = encoder.beginRenderPass({
+          label: 'clouds shade',
+          colorAttachments: [
+            { view: target, loadOp: 'clear', storeOp: 'store' },
+          ],
+        });
+        bake.setPipeline(pipeline);
+        bake.setBindGroup(0, blockGroup);
+        bake.setBindGroup(1, marchGroup);
+        bake.draw(3);
+        bake.end();
+        counts.draws += 1;
+      }
       const pass = encoder.beginRenderPass({
         label: 'clouds march',
         colorAttachments: [

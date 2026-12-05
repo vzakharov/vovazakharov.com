@@ -1,0 +1,70 @@
+import { f32, wgsl } from '@/gpu/shared/shader';
+
+import {
+  cross,
+  dot,
+  latLonToUnit,
+  northAt,
+  unitToLatLon,
+  type Vec3,
+} from '@/island/shared/globe';
+
+import type { Eyed } from './layer';
+
+/**
+ * The cloud shade's map: texels a side of each of its two squares, and how
+ * far each reaches from its centre, metres — the near one to draw a heap's
+ * shadow, the far one the mean of a field's out to where the eye sees from
+ * high up.
+ */
+export const SHADE_MAP = { texels: 1024, near: 40_000, far: 600_000 } as const;
+
+/**
+ * The map lies on the plane square to a place this many radians of latitude
+ * and longitude to a side near the eye, so its axes hold still as the eye
+ * moves and turn only as it passes into the next.
+ */
+const ANCHOR_STEP = (0.05 * Math.PI) / 180;
+
+/** The map's texture: one layer a square, each column's cloud. */
+export const SHADE_FORMAT = 'rg16float';
+
+/**
+ * Where the map lies for the eye `eye` under `zenith`: its east and north
+ * axes, and where the eye stands from each square's centre, metres along
+ * them. Each centre is a whole number of texels along both axes, so a shadow
+ * holds its texels as the eye moves rather than crawling across them.
+ */
+export function shadePlacement({
+  eye,
+  zenith,
+}: Eyed & { readonly zenith: Vec3 }): {
+  readonly east: Vec3;
+  readonly north: Vec3;
+  readonly near: readonly [number, number];
+  readonly far: readonly [number, number];
+} {
+  const { lat, lon } = unitToLatLon(zenith);
+  const snap = (angle: number) =>
+    Math.round(angle / ANCHOR_STEP) * ANCHOR_STEP;
+  const anchor = latLonToUnit({ lat: snap(lat), lon: snap(lon) });
+  const north = northAt(anchor);
+  const east = cross(north, anchor);
+  const from = (reach: number): readonly [number, number] => {
+    const texel = (2 * reach) / SHADE_MAP.texels;
+    const off = (metres: number) =>
+      metres - Math.round(metres / texel) * texel;
+    return [off(dot(eye, east)), off(dot(eye, north))];
+  };
+  return { east, north, near: from(SHADE_MAP.near), far: from(SHADE_MAP.far) };
+}
+
+/** The map's numbers as `shade.wgsl` reads them, and the layer that bakes it. */
+export const SHADE_NUMBERS = wgsl(
+  'island/shared/frame/shade-map',
+  /* wgsl */ `
+const SHADE_TEXELS = ${f32(SHADE_MAP.texels)};
+const SHADE_NEAR = ${f32(SHADE_MAP.near)};
+const SHADE_FAR = ${f32(SHADE_MAP.far)};
+`,
+);
