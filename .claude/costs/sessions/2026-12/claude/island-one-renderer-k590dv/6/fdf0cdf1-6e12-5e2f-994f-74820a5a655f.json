@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 2728,
+    "inputTokens": 2748,
     "cacheWrite5mTokens": 112129,
-    "cacheWrite1hTokens": 3394771,
-    "cacheReadTokens": 286315624,
-    "outputTokens": 869959,
-    "thinkingTokens": 409014,
-    "responses": 1326,
-    "costUsd": 103.14013480000003
+    "cacheWrite1hTokens": 3408461,
+    "cacheReadTokens": 287604139,
+    "outputTokens": 872049,
+    "thinkingTokens": 409360,
+    "responses": 1335,
+    "costUsd": 103.54923780000001
   },
   "estimate": {
     "at": "2026-12-04T20:42:26.675Z",
@@ -52,7 +52,7 @@
   },
   "sessionId": "fdf0cdf1-6e12-5e2f-994f-74820a5a655f",
   "branch": "claude/island-one-renderer-k590dv",
-  "cwd": "/home/user/vovazakharov.com",
+  "cwd": "/home/user/vovazakharov.com/tmp/shots/closing",
   "openingPrompt": "/from-branch claude/island-one-renderer-k590dv",
   "prs": [
     299
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_016Z4TKoDBfec1KkPu7fn97p",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T20:37:36.939Z",
-  "lastResponseAt": "2026-12-05T09:25:21.186Z",
+  "lastResponseAt": "2026-12-05T10:01:53.636Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 2708,
+    "inputTokens": 2728,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 3394771,
-    "cacheReadTokens": 285772819,
-    "outputTokens": 860590,
-    "thinkingTokens": 405496,
-    "responses": 1319,
-    "costUsd": 101.53536380000003
+    "cacheWrite1hTokens": 3408461,
+    "cacheReadTokens": 287061334,
+    "outputTokens": 862680,
+    "thinkingTokens": 405842,
+    "responses": 1328,
+    "costUsd": 101.94446680000001
   },
   "subagents": {
     "inputTokens": 20,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 2708,
+      "inputTokens": 2728,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 3394771,
-      "cacheReadTokens": 285772819,
-      "outputTokens": 860590,
-      "thinkingTokens": 405496,
-      "responses": 1319,
-      "costUsd": 101.53536380000003
+      "cacheWrite1hTokens": 3408461,
+      "cacheReadTokens": 287061334,
+      "outputTokens": 862680,
+      "thinkingTokens": 405842,
+      "responses": 1328,
+      "costUsd": 101.94446680000001
     },
     "claude-fable-5-2/standard": {
       "inputTokens": 20,
@@ -553,7 +553,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1161,
+    ".md": 1168,
     ".json": 8,
     ".ts": 17877,
     ".wgsl": 5107,
