@@ -49,7 +49,14 @@ Each answers a point of `verdict.md`, from its frames:
   725 km field rounder and more even); the streets (fully faded at these
   footprints); the weather cube (512 a face, too coarse). Unprobed: the stride
   lattice through the layer where no heap is told, and the light march's fixed
-  lengths toward the sun, which the rings' centre points at.
+  lengths toward the sun, which the rings' centre points at. Its pitch keeps
+  some 14 px from the disc's centre to its limb, where anything on the sphere
+  would foreshorten, and a 1280-wide globe at 4758266b showed none. So the first
+  probe comes before both: the same pose at 1280 and at 2000 wide. A pitch the
+  same in pixels at both puts it in screen space (the half-resolution march and
+  its upsampling); one that scales with the width keeps the stride lattice and
+  the light march as suspects. The 725 km wallpaper foreshortens with the
+  ground, so it is world-anchored and a separate defect.
 - **Meridian seams**: hairlines straight down the disc (x≈890 and 1100 at
   8 000 km), likely a cube-face edge of the weather map or a far lookup
   filtered on one side only.
