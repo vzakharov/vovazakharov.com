@@ -1,8 +1,8 @@
 items:
   - id: z-since-shoulder
     type: zone
-    updated: [2026-12-05T08:30:00.000Z, agent:board]
-    box: [18900, 9141, 1240, 1700, pink]
+    updated: [2026-12-05T08:35:00.000Z, agent:board]
+    box: [18900, 9141, 1240, 2340, pink]
     text: 'Box cloud shoulder, 12-05 — a fail'
   - id: img-since-shoulder-river-before
     type: image
@@ -28,8 +28,20 @@ items:
     box: [19540, 9861, 560]
     src: images/since-shoulder-lowup-after.webp
     text: 'FAIL: the same pose after c433e1c8. The heap and the square-cornered cloud at the left edge look as they did.'
+  - id: img-since-shoulder-veil-before
+    type: image
+    updated: [2026-12-05T08:35:00.000Z, agent:board]
+    box: [18940, 10501, 560]
+    src: images/since-shoulder-veil-before.webp
+    text: 'Before. Pose "veil-a", the veil-a-white frame. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot veil-a:12.01418,0.06117,562.0,18.5,23.5`. The frame shows: A winding river under three clouds, and below the right-hand one a pale curtain hanging down to the ground.'
+  - id: img-since-shoulder-veil-after
+    type: image
+    updated: [2026-12-05T08:35:00.000Z, agent:board]
+    box: [19540, 10501, 560]
+    src: images/since-shoulder-veil-after.webp
+    text: 'FAIL: the same pose after c433e1c8 (frame at 49455471). The curtain under the right-hand cloud hangs exactly as before.'
   - id: since-shoulder-note
     type: sticky
-    updated: [2026-12-05T08:30:00.000Z, agent:board]
-    box: [18940, 10501, 1160, yellow]
-    text: 'The box cloud''s wall and flat top have a cause elsewhere than the shoulder; the lead has shelved them.'
+    updated: [2026-12-05T08:35:00.000Z, agent:board]
+    box: [18940, 11141, 1160, yellow]
+    text: 'Neither the box cloud''s wall and flat top nor the curtain at veil-a come from the shoulder: c433e1c8 is reverted, and the lead has shelved both.'
