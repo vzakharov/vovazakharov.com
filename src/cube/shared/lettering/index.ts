@@ -7,4 +7,5 @@ export {
   smooth,
 } from './polyline';
 export { LATIN, type Script, scriptOf } from './script';
+export { scrawled } from './scrawl';
 export { measure, strokes } from './strokes';
