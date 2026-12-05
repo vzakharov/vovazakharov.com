@@ -1,15 +1,33 @@
 {
   "total": {
-    "inputTokens": 100,
+    "inputTokens": 139,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 172859,
-    "cacheReadTokens": 8818955,
-    "outputTokens": 36346,
-    "thinkingTokens": 12735,
-    "responses": 51,
-    "costUsd": 1.9369915
+    "cacheWrite1hTokens": 279240,
+    "cacheReadTokens": 11926767,
+    "outputTokens": 51420,
+    "thinkingTokens": 17337,
+    "responses": 69,
+    "costUsd": 2.8241147
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-05T06:08:13.264Z",
+    "subjectLine": "content: island board — since-verdict zones, fails, layout and rebuild",
+    "parts": [
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "curating ~40 frames into before/after pairs with poses and commands, and laying out four zones"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "reconciling the lead's poses and the operator's layout asks, publishing the board"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -34,18 +52,18 @@
   "url": "https://claude.ai/code/session_016Z4TKpH7b4PQV7uzetP5Hc",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-05T05:55:14.090Z",
-  "lastResponseAt": "2026-12-05T06:04:25.880Z",
+  "lastResponseAt": "2026-12-05T06:08:19.797Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 100,
+    "inputTokens": 139,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 172859,
-    "cacheReadTokens": 8818955,
-    "outputTokens": 36346,
-    "thinkingTokens": 12735,
-    "responses": 51,
-    "costUsd": 1.9369915
+    "cacheWrite1hTokens": 279240,
+    "cacheReadTokens": 11926767,
+    "outputTokens": 51420,
+    "thinkingTokens": 17337,
+    "responses": 69,
+    "costUsd": 2.8241147
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,21 +77,51 @@
   },
   "byRate": {
     "claude-sonnet-5-5/standard": {
-      "inputTokens": 100,
+      "inputTokens": 139,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 172859,
-      "cacheReadTokens": 8818955,
-      "outputTokens": 36346,
-      "thinkingTokens": 12735,
-      "responses": 51,
-      "costUsd": 1.9369915
+      "cacheWrite1hTokens": 279240,
+      "cacheReadTokens": 11926767,
+      "outputTokens": 51420,
+      "thinkingTokens": 17337,
+      "responses": 69,
+      "costUsd": 2.8241147
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-05T06:06:53.887Z",
+      "trigger": "auto",
+      "compactedFrom": 275378,
+      "summaryChars": 9539,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-05T06:08:19.797Z",
+        "contextTokens": 144913,
+        "spend": {
+          "inputTokens": 23,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 80690,
+          "cacheReadTokens": 1449742,
+          "outputTokens": 6953,
+          "thinkingTokens": 3664,
+          "responses": 11,
+          "costUsd": 0.5373102
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 2,
+    "chat": 9,
     "review": 0,
     "threads": 0
   },
