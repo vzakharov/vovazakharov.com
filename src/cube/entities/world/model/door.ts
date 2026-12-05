@@ -28,6 +28,12 @@ export type Ajar = DoorWall & Leaf;
 /** A wall seen from one of its rooms, `toward` the other. */
 export type Facing = DoorWall & Toward;
 
+/** `facing`'s wall seen from its other room. */
+export const fromOtherSide = ({ toward, ...wall }: Facing): Facing => ({
+  ...wall,
+  toward: toward === 1 ? -1 : 1,
+});
+
 const WHITE = 0xe6_e4_da;
 const CHROME = 0xb8_bc_c0;
 const STEEL = 0x8a_8a_84;

@@ -4,7 +4,7 @@ import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { METRE } from '@/cube/shared/lib/room-shape';
 import { scaled as times, type Vec3 } from '@/cube/shared/lib/vec';
 
-import { DOORWAY_DEEP, DOORWAY_HEAD, type Facing } from './door';
+import { DOORWAY_DEEP, DOORWAY_HEAD, type Facing, fromOtherSide } from './door';
 import { wallsAround } from './doorway';
 import { walledRooms } from './geometry';
 import type { RolledMaze } from './maze';
@@ -76,7 +76,7 @@ export const plaquesSeen = (rolled: RolledMaze, view: View): Plaque[] =>
   walledRooms(view).flatMap((room) =>
     wallsAround(room)
       .filter((wall) => portalAt(rolled, wall) !== null)
-      .map((wall) => plaqueOf({ ...wall, toward: wall.toward === 1 ? -1 : 1 })),
+      .map((wall) => plaqueOf(fromOtherSide(wall))),
   );
 
 /**

@@ -12,6 +12,7 @@ export {
   DOORWAY_CLEAR,
   DOORWAY_DEEP,
   type Facing,
+  fromOtherSide,
   leafLine,
 } from './model/door';
 export {

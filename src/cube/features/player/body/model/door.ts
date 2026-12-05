@@ -5,6 +5,7 @@ import {
   type Doors,
   type DoorWall,
   type Facing,
+  fromOtherSide,
   type InRoom,
   isSameWall,
   type Pose,
@@ -159,11 +160,10 @@ export function carriedThrough(
   beyond: Ways['beyond'],
 ): { pose: Pose; door: OpenDoor } | null {
   if (door === null || beyond === undefined) return null;
-  const back: Facing = { ...door, toward: door.toward === 1 ? -1 : 1 };
+  const back = fromOtherSide(door);
   const gone = [door, back].find(
     (way) =>
-      isIn(to, roomBeyond(way)) &&
-      isIn(from, roomBeyond({ ...way, toward: way.toward === 1 ? -1 : 1 })),
+      isIn(to, roomBeyond(way)) && isIn(from, roomBeyond(fromOtherSide(way))),
   );
   const far = gone === undefined ? null : beyond(gone);
   if (gone === undefined || far === null) return null;
