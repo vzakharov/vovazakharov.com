@@ -347,12 +347,12 @@ is the lead's: read it, never edit it.
 
 ## Built, in flight, left
 
-Paused 2026-12-03T16:50Z, by the operator: "useful but not usable", "keep it as
-the starter for the next run". The run's code lands on `main` as that starter,
-and this directory with it. **The next run reads, in this order**:
-`verdict.md` (the operator's five points, frames and poses, which come before
-every list below); this section; `revive.md` (their words, the decisions); then
-the `reports/*.md` for the package it takes up.
+Paused 2026-12-03 ("useful but not usable", "keep it as the starter for the
+next run"), taken up again and shelved 2026-12-05 ("finish what's finishable and
+then shelve"). **The next run reads, in this order**: `verdict.md` (the
+operator's five points, frames and poses); `second-run.md` (what was built
+against them and what is left, each with what its tests showed); this section;
+`revive.md` (their words, the decisions); the `reports/*.md` it takes up.
 
 - **Built, and on the page as the fourth look, `real` (key 4)**: a raw-WebGPU
   tile renderer with no three.js under it, on the frame kit
@@ -373,18 +373,17 @@ the `reports/*.md` for the package it takes up.
   and rivers through the painter's `setLand`, its belts through `setBelts`.
 - **Seen where**: https://preview2.vovazakharov.com/island (slot 2, republished
   from the lead branch); the board,
-  https://claude.ai/artifact/QFpMrJiGMFhjx8PQUHy834, every card a before/after
-  pair.
-- **Left, first**: `verdict.md`'s points (clouds that read as weather, rivers
-  that stay whole, fractal banks with no trench or sawtooth, water that moves as
-  waves, a night); shadows; frame time (10–23 fps on the operator's machine,
-  `verdict.md`'s frames) and the temporal rung.
+  https://claude.ai/artifact/UNouoUqJVnpKeGgqNx3BrX (`claude/island-board`),
+  every card a before/after pair.
+- **Left, first**: `second-run.md`'s list; shadows; frame time (10–23 fps on
+  the operator's machine, 7–8 under the cloud deck, where every ray runs out of
+  steps) and the temporal rung.
 - **Left, per package**: tree impostors and a far forest like the near one;
   lakes; displaced waves; a ground recipe and tree density per belt.
 - **Left, last**: the board's open items (straight coasts, meadow clearings,
   snow and alpine stripes, swell heading from wind), `/dry` and `/tend-prose`
   over the run's diff (no package ran them), then three.js removed.
-- **Shelved**: a swept path named here is `git show f9208fbf:<path>`. Restart
+- **Shelved**: a swept path named here is `git show e28c95e0:<path>`. Restart
   with `/shelve take island`; the commit completing this plan removes
   `docs/island/`, and a pause before a merge runs `/shelve island` first.
 
