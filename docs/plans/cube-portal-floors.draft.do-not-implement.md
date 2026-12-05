@@ -51,7 +51,8 @@ draws, renamed to `portal.family`, keyed `{ n, head, epoch }`):
   share the rest by `jumpWeight(m − head floor)`, as a hub's drop does today. So
   half the minutes a family points up to its head and half down into it —
   today's flow, a spoke always rising and a hub always falling, carried over as
-  odds.
+  odds. § "The odds" shows this is the weight that keeps today's long-run
+  spread.
 - On the active floor, the member arrived at is rolled among the family's
   portals there (today's `spokesOf` + `drawBelow`); on the head's floor it is
   the head.
@@ -126,28 +127,48 @@ same either way.
 - **`shutUntil` and `portalTarget` share one `activeOf`**; the countdown is that
   function stepped forward, not a second law.
 
+## The odds
+
+Worked out exactly over every portal of the live network — the families
+`spokesOf` and `hubOf` define, under each law — for a player who starts on floor
+6 and opens portals at random, a shut one counting as no crossing:
+https://claude.ai/artifact/9Uh9mbjWoKmocp1wEFxpZV. Today's law reproduces the
+board's magnets (floor 6 7.3%, 66 4.1%, 13 3.2%, 7 3.0%), which is what makes
+the rest worth reading.
+
+- **2a keeps today's spread.** In the long run 66 holds 4.3%, 6 3.1%, 13 2.6%;
+  after five jumps the mean floor is 22.5 against today's 20.9. The cost is shut
+  doors: half of floor 6's, all of them heads, and 27–29% between floors 20
+  and 40.
+- **2b and 2c sink everyone.** With the head's floor never active (2b), or every
+  floor alike (2c), 66 alone holds 22% or 19% in the long run, and floors 61–66
+  most of the rest: the deep floors outnumber the head's in every family, so
+  nothing pulls a player back up.
+- **The head's weight has one balance point.** Half the rest sinks the long run
+  to 66 (10.7%); twice or three times piles it on floor 6 (11.6%, 17.3%) and
+  shuts two to three in four of its portals. Equal is where the two pulls
+  cancel, and it is 2a.
+
 ## Open questions
 
-Each has its recommendation in force above.
+Each has its recommendation in force above; the odds bear both out.
 
 1. **Who belongs to a family?**
    - a. Today's hub and its spokes, the network solver kept as the grouping.
      _(recommended)_
-   - b. A fresh grouping — say one portal per floor per family — which the
-     exponentially growing portal counts make impossible without many members
-     per deep floor anyway, so it lands back at (a) with more work.
+   - b. A fresh grouping. Deep floors hold exponentially more portals than
+     shallow ones, so any grouping that covers them has many members per deep
+     floor, which is (a) rebuilt; no numbers for it, as there is no such network
+     to count.
 2. **How is the active floor drawn?**
    - a. The head's floor weighs as all the others together; the rest by the jump
-     law from the head. _(recommended — keeps today's up/down flow as odds)_
-   - b. The jump law alone, the head's floor weighing nothing special — most
-     minutes point down, and the head floor's single portal is rarely shut.
-   - c. Uniform over the family's floors — the jump-by-7 law stops shaping where
-     a family leads.
-3. **What does a shut portal do?**
-   - a. Its door stays shut and does not open; the plaque hangs in front of the
-     leaf. _(recommended)_
-   - b. The door opens onto bare wall behind it, the plaque hanging in the empty
-     doorway.
-4. **Plaque wording.** "Closed for maintenance / Back in 3:42", in the floor's
-   script as every board is. _(recommended)_ Any line you would rather see
-   scrawled there replaces it word for word.
+     law from the head. _(recommended — the only law of the three that keeps
+     today's long-run spread)_
+   - b. The jump law alone: the head's floor is never active, so heads never
+     shut and the long run piles onto 61–66.
+   - c. Every family floor alike: the jump-by-7 law stops shaping where a family
+     leads, and the long run piles onto 61–66 as in (b).
+
+Settled: a shut portal's door stays shut, the plaque hanging in front of the
+leaf; the plaque reads "Closed for maintenance / Back in 3:42", in the floor's
+script. The alternative — the door opening onto bare wall — was ruled out.
