@@ -202,7 +202,8 @@ fn riverFragment(in: RiverVarying) -> @location(0) vec4f {
   let blur = max(fwidth(in.outward), 1e-4);
   let inner = max(in.outward - blur, 0.0);
   let outer = min(in.outward + blur, 1.0);
-  let channel = clamp((in.station.y - inner) / max(outer - inner, 1e-4), 0.0, 1.0);
+  let channel =
+    clamp((in.station.y - inner) / max(outer - inner, 1e-4), 0.0, 1.0);
   let column = mix(in.column, in.station.x, far);
   let lit =
     waterLight(in.about, normal, lobes, waves, max(column, 0.0), RIVER_BED);
