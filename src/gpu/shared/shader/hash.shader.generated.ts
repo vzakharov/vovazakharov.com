@@ -42,8 +42,12 @@ fn pointHash(point: vec3i, salt: u32) -> u32 {
 
 /// Smooth noise in [0, 1), one lattice cell per unit of \`p\`.
 fn valueNoise(p: vec2f, salt: u32) -> f32 {
-  let cell = vec2i(floor(p));
-  let f = fract(p);
+  return valueNoiseIn(vec2i(floor(p)), fract(p), salt);
+}
+
+/// \`valueNoise\` at the point \`f\` across lattice cell \`cell\`, for a caller
+/// that counts whole cells in integers where a float would lose the fraction.
+fn valueNoiseIn(cell: vec2i, f: vec2f, salt: u32) -> f32 {
   let u = f * f * (3.0 - 2.0 * f);
   let a = unitOf(cellHash(cell, salt));
   let b = unitOf(cellHash(cell + vec2i(1, 0), salt));

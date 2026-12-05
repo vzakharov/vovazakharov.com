@@ -5,7 +5,7 @@
 // gap to its neighbour, so the canopy has depth and breaks up at its edges.
 // The shell is looked down on: seen from under its height it draws nothing.
 
-import package::gpu::shared::shader::hash::{cellHash, mix32, unitOf, valueNoise};
+import package::gpu::shared::shader::hash::{cellHash, mix32, unitOf, valueNoise, valueNoiseIn};
 import package::island::shared::frame::frame_block::{frame};
 import super::tree_constants::{TREE_BROADLEAF_COLOUR, TREE_CONIFER_COLOUR, TREE_GROWTH, TREE_GROWTH_STEP, TREE_GROWTH_STOPS, TREE_LEAVES};
 import super::tree_light::{treeLit};
@@ -104,6 +104,21 @@ struct CanopyCrown {
   word: u32,
 }
 
+/// Smooth noise in [0, 1), a lattice cell `1 << shift` spots wide, at the
+/// point `local` spots from the spot `origin`: the whole spots are counted in
+/// integers, so its grain holds however far the tile lies from its face's
+/// corner.
+fn spotNoise(origin: vec2i, local: vec2f, shift: u32, salt: u32) -> f32 {
+  let whole = origin + vec2i(floor(local));
+  let inner = whole & vec2i((1 << shift) - 1);
+  return
+    valueNoiseIn(
+      whole >> vec2u(shift),
+      (vec2f(inner) + fract(local)) / f32(1u << shift),
+      salt,
+    );
+}
+
 /// The share of conifers and the stature of trees `level` metres above the sea.
 fn growthAt(level: f32) -> vec2f {
   let at = clamp(level / TREE_GROWTH_STEP, 0.0, f32(TREE_GROWTH_STOPS - 1));
@@ -122,7 +137,9 @@ fn crownAt(stand: CanopyStand, local: vec2f, height: f32) -> CanopyCrown {
   for (var n = 0; n < 4; n++) {
     let spot = base + vec2i(n & 1, n >> 1);
     let word = cellHash(stand.origin.xy + spot, 0x7ee5u + u32(stand.origin.z));
-    if (unitOf(word) >= stand.cover) {
+    // Some spots stand empty however full the forest, so ground shows dark
+    // between the crowns.
+    if (unitOf(word) >= 0.85 * stand.cover) {
       continue;
     }
     let placed = mix32(word ^ 0x9e3779b9u);
@@ -141,7 +158,9 @@ fn crownAt(stand: CanopyStand, local: vec2f, height: f32) -> CanopyCrown {
     if (grown <= 0.0) {
       continue;
     }
-    let size = unitOf(sized);
+    // Many small crowns and few big ones.
+    let size = unitOf(sized) * unitOf(sized);
+    let widest = 0.6 * min(stand.spot.x, stand.spot.y);
     let off = (local - middle) * stand.spot;
     let out = length(off);
     var crown: CanopyCrown;
@@ -149,7 +168,7 @@ fn crownAt(stand: CanopyStand, local: vec2f, height: f32) -> CanopyCrown {
     crown.conifer = unitOf(kind) < stand.growth.x;
     if (crown.conifer) {
       let top = (12.0 + 10.0 * size) * stand.growth.y * grown;
-      let wide = (2.3 + 1.3 * size) * grown;
+      let wide = min(2.3 + 1.3 * size, widest) * grown;
       let foot = 0.15 * top;
       let up = (height - foot) / (top - foot);
       let taper = max(1.0 - up, 1e-3);
@@ -158,7 +177,7 @@ fn crownAt(stand: CanopyStand, local: vec2f, height: f32) -> CanopyCrown {
       crown.open = 0.3 + 0.7 * clamp(up, 0.0, 1.0);
     } else {
       let top = (10.0 + 7.0 * size) * stand.growth.y * grown;
-      let wide = (3.6 + 2.4 * size) * grown;
+      let wide = min(2.8 + 4.2 * size, widest) * grown;
       let heart = 0.62 * top;
       let half = 0.38 * top;
       let up = (height - heart) / half;
@@ -219,6 +238,17 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
   stand.growth = growthAt(in.level);
   stand.spot = vec2f(length(east), length(north));
   stand.away = length(in.about);
+  // The lattice read bent by half a spot over some four, so its rows and
+  // columns do not rule the forest; neighbours stay neighbours, so the four
+  // spots about a point still hold its crowns.
+  let local =
+    in.local
+      + 0.9
+        * (vec2f(
+          spotNoise(in.origin.xy, in.local, 2u, 0x5a17u),
+          spotNoise(in.origin.xy, in.local, 2u, 0x5a18u),
+        )
+          - 0.5);
 
   // A ray skimming the shell crosses many crowns between two stops, so only a
   // shell looked down on holds crowns: one seen along its own plane, or from
@@ -238,7 +268,7 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
   crown.depth = -1.0;
   for (var stop = 0; stop < STOPS; stop++) {
     at = end * (f32(stop) + 0.5) / f32(STOPS);
-    crown = crownAt(stand, in.local + along.xy * at, CANOPY_TOP + along.z * at);
+    crown = crownAt(stand, local + along.xy * at, CANOPY_TOP + along.z * at);
     if (crown.depth > 0.0) {
       break;
     }
@@ -252,7 +282,7 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
     let nearer =
       crownAt(
         stand,
-        in.local + along.xy * between,
+        local + along.xy * between,
         CANOPY_TOP + along.z * between,
       );
     if (nearer.depth > 0.0) {
@@ -264,7 +294,7 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
   }
 
   let hit = in.about + ray * at;
-  let spots = in.local + along.xy * at;
+  let spots = local + along.xy * at;
   // Leaves in clumps over the crown's face, each its own green.
   let clump = valueNoise(spots * 5.0, 0x3c1du);
   let fine = valueNoise(spots * 17.0, 0x3c1eu);
@@ -275,10 +305,13 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
         + zenith * crown.lean.z,
     );
   let tinted = mix32(crown.word ^ 0x1b873593u);
+  // Stands of darker and lighter trees some sixteen spots across.
+  let stood = 0.8 + 0.4 * spotNoise(in.origin.xy, spots, 4u, 0x5a19u);
   let albedo =
     select(TREE_BROADLEAF_COLOUR, TREE_CONIFER_COLOUR, crown.conifer)
       * treeTint(unitOf(tinted), unitOf(mix32(tinted)))
-      * (0.7 + 0.35 * clump + 0.25 * fine);
+      * (0.7 + 0.35 * clump + 0.25 * fine)
+      * stood;
   seen.colour =
     vec4f(
       treeLit(

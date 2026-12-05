@@ -61,15 +61,25 @@ fn noiseOn(
 }
 
 /// The weather over the point \`about\` the eye, \`way\` its unit direction from
-/// the planet's centre.
-fn weatherAt(about: vec3f, way: vec3f) -> Weather {
+/// the planet's centre, a texel of the frame spanning \`footprint\` metres
+/// there: nothing finer than two of them is read, so no tiling noise beats
+/// against the pixels seen from far.
+fn weatherAt(about: vec3f, way: vec3f, footprint: f32) -> Weather {
   let amounts = textureSampleLevel(amountsMap, cloudSampler, way, 0.0);
   let layers = textureSampleLevel(layersMap, cloudSampler, way, 0.0);
+  let held = 2.0 * footprint;
   // Bent at two scales: the wide one moves whole fields, the narrow one
   // breaks the rows within a field.
-  let bend = noiseOn(CLOUDS_KIND, about, vec3f(7.0), 2e4, SHAPE_TEXELS, false);
-  let kink = noiseOn(CLOUDS_KIND, about, vec3f(23.0), 5e3, SHAPE_TEXELS, false);
-  let lumps = noiseOn(CLOUDS_KIND, about, vec3f(10.0), 1e4, SHAPE_TEXELS, false);
+  let bend =
+    noiseOn(CLOUDS_KIND, about, vec3f(7.0), max(2e4, held), SHAPE_TEXELS, false);
+  let kink =
+    noiseOn(CLOUDS_KIND, about, vec3f(23.0), max(5e3, held), SHAPE_TEXELS, false);
+  let lumps =
+    noiseOn(CLOUDS_KIND, about, vec3f(10.0), max(1e4, held), SHAPE_TEXELS, false);
+  // Lumps some fifty kilometres across go to their middle once a texel spans
+  // a good share of one, where the filtered noise would no longer swing.
+  let lump =
+    mix(smoothstep(0.3, 0.7, lumps.b), 0.5, smoothstep(5e3, 2e4, footprint));
   return
     Weather(
       amounts.x,
@@ -79,7 +89,7 @@ fn weatherAt(about: vec3f, way: vec3f) -> Weather {
       layers.x,
       layers.y,
       layers.z,
-      smoothstep(0.3, 0.7, lumps.b),
+      lump,
       (bend.rgb - 0.5) * 50000.0 + (kink.gbr - 0.5) * 16000.0,
     );
 }
@@ -115,12 +125,13 @@ fn deckWater(
   // the mean's height: a ray straight down passes \`open\` of its light, as it
   // would between the heaps, and a slanting one less, as heaps hide one
   // another.
-  let thick = max(depth * (0.85 * crown - 0.06), 1.0);
+  // Faded in over its lowest and highest 30%, so seen edge-on it has no face.
+  let thick = max(0.7 * depth * crown, 1.0);
   let heaped = min(heaps.share / (DECK_EXTINCTION * thick), 1.0);
   var water =
     mix(heaped, 1.0, sheet)
-      * smoothstep(0.0, 0.12, level)
-      * (1.0 - smoothstep(0.7 * crown - 0.05, crown, level));
+      * smoothstep(0.0, 0.3 * crown, level)
+      * (1.0 - smoothstep(0.7 * crown, crown, level));
   if (heaps.told > 0.0) {
     let at = about + weather.warp;
     // Knobs some hundreds of metres across, from the detail's volume, so a
@@ -154,13 +165,16 @@ fn deckWater(
     let swing = clamp(2.0 * (knobs - 0.5), -1.0, 1.0);
     let rough = swing * reach * crowning * smoothstep(0.0, 150.0, above);
     // The outline drawn over two pixels, as much given outside it as taken
-    // inside, so a heap keeps its size from every distance — never so wide
-    // that a heap goes all to its edge.
+    // inside, so a heap keeps its size from every distance; a heap under two
+    // pixels goes soft rather than drawing as a speck some pixels hit.
     let inside = surface + rough - above;
-    let ramp = max(100.0, min(2.0 * footprint, 0.25 * max(surface, 0.0)));
+    let ramp = max(100.0, 2.0 * footprint);
+    // A rim thinner than a few hundred metres goes wispy rather than drawing
+    // its flat base as a blade.
     let near =
       smoothstep(-0.5 * ramp, 0.5 * ramp, inside)
-        * smoothstep(0.0, 120.0, above);
+        * smoothstep(0.0, 120.0, above)
+        * smoothstep(60.0, 250.0, surface);
     water = mix(water, near, heaps.told);
   }
   return weather.dense * water;

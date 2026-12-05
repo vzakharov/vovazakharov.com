@@ -145,7 +145,8 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
     let about = dir * t;
     let centre = eye + about;
     let radius = length(centre);
-    let weather = weatherAt(about, centre / radius);
+    let footprint = t * texel;
+    let weather = weatherAt(about, centre / radius, footprint);
     let height = radius - PLANET_RADIUS;
     // Outside the layer the weather gives this column, nothing to read.
     if (
@@ -155,7 +156,6 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
       t += stride;
       continue;
     }
-    let footprint = t * texel;
     // Lumps a heap wide push each heap's outline aside, so none stays a ball.
     let lumps =
       noiseOn(CLOUDS_BODY, about, vec3f(5.0), footprint, SHAPE_TEXELS, false);
@@ -249,11 +249,11 @@ fn cirrusOn(dir: vec3f, cosine: f32) -> Clouded {
   }
   let about = dir * t;
   let centre = frame.zenith.xyz * (PLANET_RADIUS + h) + about;
-  let weather = weatherAt(about, normalize(centre));
+  let footprint = t * pixelSpan();
+  let weather = weatherAt(about, normalize(centre), footprint);
   if (weather.ice <= 0.0) {
     return none;
   }
-  let footprint = t * pixelSpan();
   let streak =
     noiseOn(
       CLOUDS_SWELL,

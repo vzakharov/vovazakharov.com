@@ -33,9 +33,9 @@ const SMALL_SIZES = vec4f(0.3, 0.5, 0.6, 1.0);
 /// and fullest for the small heaps, which would otherwise draw as lenses.
 const HEAP_ROUND = 0.7;
 const SMALL_ROUND = 0.35;
-/// Metres a heap rises for each of its own that a congestus under it rises:
-/// its towers stand on the congestus's shoulders.
-const HEAP_TOWER = 600.0;
+/// The share of a congestus's rise a heap standing in it adds to its own: the
+/// congestus has no surface of its own, only taller heaps.
+const HEAP_SHOULDER = 0.5;
 /// Metres over its base a congestus may lift the layer's ceiling to.
 const CONGESTUS_DEPTH = 4500.0;
 /// Metres a street of heaps runs along the wind and lies from the next across
@@ -253,13 +253,16 @@ fn heapsAt(
   // large ones' outlines; what they leave is too little to stand in the mean.
   let smallTold =
     1.0 - smoothstep(SMALL_SPAN / 4.0, 0.8 * SMALL_SPAN, footprint);
+  // Each heap in a congestus stands on its shoulders by its own size, so the
+  // tops differ heap by heap and the outline stays the heaps' union.
   let towers =
-    HEAP_ASPECT * heaps.x * HEAP_SPAN * (1.0 + congestus / HEAP_TOWER);
+    HEAP_ASPECT * heaps.x * HEAP_SPAN
+      + HEAP_SHOULDER * congestus * smoothstep(0.0, 0.15, heaps.x);
   let lobes = mix(towers, HEAP_ASPECT * small.x * SMALL_SPAN, smallTold);
-  let rise = max(max(towers, lobes), 0.5 * congestusRise);
-  // A congestus lifts the ceiling clear of its towers, so they round off
-  // under it rather than spreading flat.
-  let roof = select(0.0, min(1.6 * rise, CONGESTUS_DEPTH), congestus > 0.0);
+  let rise = max(towers, lobes);
+  // The ceiling lifts clear of a tall heap, so it rounds off under it rather
+  // than spreading flat; under the layer's own depth it changes nothing.
+  let roof = min(1.6 * rise, CONGESTUS_DEPTH);
   return Heaps(rise, lift, share, told, clear, roof);
 }
 

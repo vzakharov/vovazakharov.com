@@ -29,7 +29,7 @@ fn shadeColumn(at: vec2f, reach: f32, offset: vec2f) -> vec4f {
   // mean rather than as a speck the texel's centre happens on.
   let footprint = 4.0 * reach / SHADE_TEXELS;
   let low = way * PLANET_RADIUS - eye;
-  let weather = weatherAt(low, way);
+  let weather = weatherAt(low, way, footprint);
   let depth = weather.ceil - weather.base;
   if (weather.dense <= 0.0 || depth <= 0.0) {
     return vec4f(0.0, weather.base, 0.0, 0.0);
