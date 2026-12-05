@@ -147,6 +147,37 @@ describe('a confluence', () => {
     }
   });
 
+  it('settles a lesser arrival to just under the joined water, deep shore to shore', () => {
+    // The lesser arrival 900 and 400 m out, the latter inside the joined
+    // river's flood.
+    const settledIn = riverRibbons({
+      ...network,
+      stations: Float64Array.from(
+        [
+          [...unit([1, -step, 0]), 10, 4000],
+          [...meet, 10, 4000],
+          [...unit([1, 0, -9 * step]), 10, 50],
+          [...unit([1, 0, -4 * step]), 10, 50],
+          [...meet, 10, 50],
+          [...meet, 10, 4100],
+          [...unit([1, 0, step]), 10, 4100],
+        ].flat(),
+      ),
+      segments: Int32Array.from([0, 2, 3, 5]),
+    });
+    const slot = (k: number, side: number, float: number) =>
+      settledIn.vertices[(3 * k + side) * RIBBON_FLOATS + float] ?? 0;
+    assert.ok(floodOf(4100) > 400 && floodOf(4100) < 900);
+    // Its end most of the way under the joined water, and deep to its shores.
+    const end = slot(3, 1, 10);
+    assert.ok(end < 10 - 0.25 && end > 10 - 0.5);
+    assert.ok(slot(3, 0, 11) > 0.5 * slot(3, 1, 11));
+    assert.ok(slot(3, 1, 11) > Math.fround(channelDepth(50)));
+    // Farther out, less settled.
+    assert.ok(slot(2, 1, 10) > end && slot(2, 1, 10) < 10);
+    assert.ok(slot(2, 0, 11) < slot(3, 0, 11));
+  });
+
   it('eases the leaving river from the largest arrival’s width', () => {
     const reachOf = (k: number) =>
       Math.abs(met.vertices[3 * k * RIBBON_FLOATS + 9] ?? 0);

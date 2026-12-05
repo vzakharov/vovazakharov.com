@@ -25,8 +25,14 @@ const ACROSS = 3;
 /** A bank on the inside of a bend reaches at most this share of the bend's radius. */
 const INSIDE_BEND = 0.9;
 
-/** Widths of the river leaving a confluence over which it widens to its own. */
+/**
+ * Widths of the river leaving a confluence over which it widens to its own,
+ * and of the river joined over which a lesser arrival settles into it.
+ */
 const EASE_WIDTHS = 3;
+
+/** Metres a lesser arrival's end lies under the river it joins, so that one draws over it. */
+const SINK = 0.5;
 
 /** No station: a course's end. */
 const NONE = -1;
@@ -48,8 +54,9 @@ function bendRadius(a: Vec3, b: Vec3, c: Vec3): number {
  * which the shader moves apart, and four triangles a segment. The course runs
  * on through a confluence, the largest river arriving there into the one
  * leaving it, so the two meet along one line across, and the one leaving widens
- * from the arrival's width over a few of its own; a lesser arrival ends just
- * inside the joined river's flood, as deep as it is. A bank on the inside of a
+ * from the arrival's width over a few of its own; a lesser arrival settles to
+ * the joined river's water and depth over as many of that river's widths, and
+ * ends just inside its flood, just under it. A bank on the inside of a
  * bend tighter than the river is wide is drawn short of the bend's centre, so
  * a ribbon never folds over itself. `RIBBON_FLOATS` a vertex, and 32-bit
  * indices.
@@ -80,12 +87,15 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
   for (let k = 0; k < count; k += 1) {
     if (!closes(k) || !heads.has(keyOf(k))) continue;
     const known = largest.get(keyOf(k));
-    if (known === undefined || at(known, 4) < at(k, 4)) largest.set(keyOf(k), k);
+    if (known === undefined || at(known, 4) < at(k, 4))
+      largest.set(keyOf(k), k);
   }
   /** The flow a station's ribbon is drawn for: below a confluence, eased up from the largest arrival's over a few widths, so the river widens rather than stepping. */
   const drawn = Float64Array.from({ length: count }, (_, k) => at(k, 4));
-  /** Stations of a lesser arrival lying inside the river it joins, where the joined ribbon already draws water as deep as its own. */
-  const merged = new Uint8Array(count);
+  /** How far a lesser arrival's station has settled into the river it joins, 0 to 1, and that river's water just under it and its middle's depth, which it settles to. */
+  const settled = new Float64Array(count);
+  const settledWater = new Float64Array(count);
+  const settledDepth = new Float64Array(count);
   for (let k = 0; k < count; k += 1) {
     const head = heads.get(keyOf(k));
     if (!closes(k) || head === undefined) continue;
@@ -97,7 +107,8 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
       const easing = EASE_WIDTHS * into;
       for (let j = head, gone = 0; gone < easing; ) {
         const share = gone / easing;
-        drawn[j] = arriving + (at(j, 4) - arriving) * share * share * (3 - 2 * share);
+        drawn[j] =
+          arriving + (at(j, 4) - arriving) * share * share * (3 - 2 * share);
         const further = next[j] ?? NONE;
         if (further === NONE) break;
         gone += R * length(sub(place(further), place(j)));
@@ -105,8 +116,23 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
       }
       continue;
     }
-    // A lesser arrival ends at its outermost station inside the joined river's
-    // flood, so its ribbon reaches into the joined one without lying over it.
+    // A lesser arrival's water and depth settle to the joined river's over a
+    // few of its widths, so the two waters meet without a seam, and it ends at
+    // its outermost station inside the joined river's flood, just under it.
+    const settling = EASE_WIDTHS * into;
+    for (let j = k, gone = 0; gone < settling; ) {
+      const share = 1 - gone / settling;
+      const settle = share * share * (3 - 2 * share);
+      if (settle > (settled[j] ?? 0)) {
+        settled[j] = settle;
+        settledWater[j] = at(head, 3) - SINK;
+        settledDepth[j] = channelDepth(at(head, 4));
+      }
+      const back = previous[j] ?? NONE;
+      if (back === NONE) break;
+      gone += R * length(sub(place(j), place(back)));
+      j = back;
+    }
     let end = k;
     while (
       previous[end] !== NONE &&
@@ -114,7 +140,6 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
     ) {
       end = previous[end] ?? end;
     }
-    merged[end] = 1;
     next[end] = NONE;
     for (let j = end + 1; j <= k; j += 1) {
       previous[j] = NONE;
@@ -143,7 +168,8 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
     const p = place(k);
     if (opens(k)) down = 0;
     else down += R * length(sub(p, place(k - 1)));
-    const water = at(k, 3);
+    const settle = settled[k] ?? 0;
+    const water = at(k, 3) + ((settledWater[k] ?? 0) - at(k, 3)) * settle;
     const flow = drawn[k] ?? 0;
     const shore = floodOf(flow);
     // The bend over a stretch of the course as long as the river is wide
@@ -155,7 +181,8 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
     const radius = R * bendRadius(back, p, ahead);
     const sideways = cross(p, sub(ahead, back));
     const across = sideways.map((x) => x / (length(sideways) || 1));
-    const depth = channelDepth(flow);
+    const own = channelDepth(flow);
+    const depth = own + ((settledDepth[k] ?? 0) - own) * settle;
     const channel = Math.min(riverWidth(flow) / 2 / shore, 1);
     // Which side the bend's centre lies on: toward the mean of the two ends.
     const inward = dot(sideways, sub(sub(back, p), sub(p, ahead)));
@@ -171,7 +198,7 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
           ...across,
           side * reach,
           water,
-          side === 0 || merged[k] === 1 ? depth : 0,
+          side === 0 ? depth : depth * settle,
           down,
           depth,
           channel,
