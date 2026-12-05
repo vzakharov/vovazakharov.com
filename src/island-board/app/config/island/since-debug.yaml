@@ -12,7 +12,7 @@ items:
     text: "The march's debug colours, from a diagnostic build off ba0955a1 (see d2b9669e; no flag makes them): red where a ray ran out of steps, blue where it ran out after 64 or more steps outside the layer. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot debug-strafe:12.00847,0.07859,562.0,18.5,23.5`. The whole sky is red and none of it blue: every ray from under the deck runs out of steps inside the layer, so the specks in the sky are a step budget too short, not a loop."
   - id: img-since-debug-banks-torn
     type: image
-    updated: [2026-12-05T09:38:03.937Z, agent:board]
+    updated: [2026-12-05T10:02:35.000Z, agent:board]
     box: [18820, 7961, 560]
     src: images/since-debug-banks-torn.webp
-    text: "The operator's 64 m pose, shot after every tile settled. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot debug-banks-torn:9.51761,7.78774,64.5,33.0,7.8`. A river runs off between dark forest, and its far banks stand torn, as a row of cut blocks along the horizon. Any build shows the tear; the red sky is only the diagnostic build this frame was shot on."
+    text: "The operator's 64 m pose, at 0bba89c4 (frame at e28c95e0). `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot banks-torn:9.51761,7.78774,64.5,33.0,7.8`. A river runs off through pine forest into the far ridge, and where it meets the ridge the bank is cut away in a sheer-walled, square notch."
