@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 307,
+    "inputTokens": 311,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 760905,
-    "cacheReadTokens": 30393125,
-    "outputTokens": 149107,
+    "cacheWrite1hTokens": 763417,
+    "cacheReadTokens": 30894174,
+    "outputTokens": 150163,
     "thinkingTokens": 67767,
-    "responses": 161,
-    "costUsd": 24.219840999999995
+    "responses": 163,
+    "costUsd": 24.402514799999995
   },
   "estimate": null,
   "orientation": {
@@ -36,18 +36,18 @@
   "url": "https://claude.ai/code/session_016Z4TKq7fM6FhCGH33FzxeX",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T21:08:48.988Z",
-  "lastResponseAt": "2026-12-05T07:34:13.711Z",
+  "lastResponseAt": "2026-12-05T07:35:43.498Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": 13.130415499999996,
   "ownTurns": {
-    "inputTokens": 307,
+    "inputTokens": 311,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 760905,
-    "cacheReadTokens": 30393125,
-    "outputTokens": 149107,
+    "cacheWrite1hTokens": 763417,
+    "cacheReadTokens": 30894174,
+    "outputTokens": 150163,
     "thinkingTokens": 67767,
-    "responses": 161,
-    "costUsd": 24.219840999999995
+    "responses": 163,
+    "costUsd": 24.402514799999995
   },
   "subagents": {
     "inputTokens": 0,
@@ -61,14 +61,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 307,
+      "inputTokens": 311,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 760905,
-      "cacheReadTokens": 30393125,
-      "outputTokens": 149107,
+      "cacheWrite1hTokens": 763417,
+      "cacheReadTokens": 30894174,
+      "outputTokens": 150163,
       "thinkingTokens": 67767,
-      "responses": 161,
-      "costUsd": 24.219840999999995
+      "responses": 163,
+      "costUsd": 24.402514799999995
     }
   },
   "warnings": [],
@@ -161,14 +161,14 @@
           "Bash": 1
         },
         "estimatedTokens": 387,
-        "estimatedUsd": 0.0090558
+        "estimatedUsd": 0.009210600000000001
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 293,
+    "chat": 305,
     "review": 0,
     "threads": 0
   },
