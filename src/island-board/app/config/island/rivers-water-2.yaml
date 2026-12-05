@@ -1,65 +1,65 @@
 items:
   - id: z-rivers-water-2
     type: zone
-    updated: [2026-12-03T17:00:00.000Z, agent:board]
-    box: [8023, -40, 1880, 1520, blue]
+    updated: [2026-12-05T08:41:11.033Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [8764, -798, 1880, 1520, blue]
     text: 'River water, second pass — 2026-12-03 (before: the first pass; after: the second)'
   - id: img-rivers-water-2-beach-before
     type: image
-    updated: [2026-12-03T17:00:00.000Z, agent:board]
-    box: [8063, 44, 420]
+    updated: [2026-12-05T08:41:11.555Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [8804, -714, 420]
     src: images/rivers-water-2-beach-before.webp
     text: 'Before: the river at its beach, 26.7 m up, facing east. The frame shows a grey-blue sheet of water standing in the air over the coastal grass, its far edge a straight line above the horizon of the sea. The river hangs above sea level.'
   - id: img-rivers-water-2-beach-after
     type: image
-    updated: [2026-12-03T17:00:00.000Z, agent:board]
-    box: [8493, 44, 420]
+    updated: [2026-12-05T08:41:11.594Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [9234, -714, 420]
     src: images/rivers-water-2-beach-after.webp
     text: 'After: the same pose, https://preview2.vovazakharov.com/island#1@11.02390,-0.63671,26.7,88.4,-0.4,0.000. The strongest of the second pass. The river no longer hangs above sea level: it comes down into an estuary at sea level, and the sea fills it. The frame shows a bay of pale blue water between two green banks, running into the dark navy sea.'
   - id: img-rivers-water-2-mouth-before
     type: image
-    updated: [2026-12-03T17:00:00.000Z, agent:board]
-    box: [8963, 44, 420]
+    updated: [2026-12-05T08:41:11.634Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [9704, -714, 420]
     src: images/rivers-water-2-mouth-before.webp
     text: 'Before: the mouth from 133 m, facing east. The frame shows a grey-blue river with straight banks running between a forested bank and a far meadow bank, and meeting the sea along a long straight edge.'
   - id: img-rivers-water-2-mouth-after
     type: image
-    updated: [2026-12-03T17:00:00.000Z, agent:board]
-    box: [9393, 44, 420]
+    updated: [2026-12-05T08:41:11.673Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [10134, -714, 420]
     src: images/rivers-water-2-mouth-after.webp
     text: 'After: the same pose, https://preview2.vovazakharov.com/island#1@11.02598,-0.63811,133.4,96.8,-0.4,0.000. The river lies in its channel through the beach at sea level, with turquoise shallows fanning out into the sea. The colour step between the river and the navy sea is still there. The frame shows a wide pale river reaching a sandy point on the left.'
   - id: img-rivers-water-2-upstream-before
     type: image
-    updated: [2026-12-03T17:00:00.000Z, agent:board]
-    box: [8063, 510, 420]
+    updated: [2026-12-05T08:41:11.712Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [8804, -248, 420]
     src: images/rivers-water-2-upstream-before.webp
     text: 'Before: three kilometres upstream, 107 m up. The frame shows rows of ripples that bend into rings near the eye, and a near bank cut in a ruled straight line beside a wall of dense forest.'
   - id: img-rivers-water-2-upstream-after
     type: image
-    updated: [2026-12-03T17:00:00.000Z, agent:board]
-    box: [8493, 510, 420]
+    updated: [2026-12-05T08:41:11.750Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [9234, -248, 420]
     src: images/rivers-water-2-upstream-after.webp
     text: 'After: the same pose, https://preview2.vovazakharov.com/island#1@11.02853,-0.61172,106.8,73.5,4.3,0.000. The ripples have no fixed pattern and no rings, at any distance, and the near bank is no longer a ruled line, though its wander is gentle. Open: the forest now stands back from the river across a wide lawn of bare grass. The frame shows broken blue-teal water against a smooth green bank with trees only far from the edge.'
   - id: img-rivers-water-2-confluence-before
     type: image
-    updated: [2026-12-03T17:00:00.000Z, agent:board]
-    box: [8963, 510, 420]
+    updated: [2026-12-05T08:41:11.788Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [9704, -248, 420]
     src: images/rivers-water-2-confluence-before.webp
     text: 'Before: the confluence from 948 m, in haze. The frame shows a silver main river, a narrow teal tributary from the south, and a pointed corner where the main river turns.'
   - id: img-rivers-water-2-confluence-after
     type: image
-    updated: [2026-12-03T17:00:00.000Z, agent:board]
-    box: [9393, 510, 420]
+    updated: [2026-12-05T08:41:11.827Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [10134, -248, 420]
     src: images/rivers-water-2-confluence-after.webp
     text: "After: the same pose, https://preview2.vovazakharov.com/island#1@14.87863,-1.84931,947.8,291.5,2.9,0.000. Mixed. The main river's banks are a little more ragged, but the tributary now runs in a trench with dark steep walls, and the sharp corner and a small flap of water at the junction are still there. The frame shows the same rivers, with the tributary between dark seams."
   - id: img-rivers-water-2-bank-after
     type: image
-    updated: [2026-12-03T17:00:00.000Z, agent:board]
-    box: [8063, 1010, 420]
+    updated: [2026-12-05T08:41:11.867Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [8804, 252, 420]
     src: images/rivers-water-2-bank-after.webp
     text: 'After only: the upstream river from 20 m, https://preview2.vovazakharov.com/island#1@11.02853,-0.61172,20,115,-12,0.000. The ripples close up: no tiling and no rings, only broken light and dark patches of blue-teal water, with a flat green bank along the top edge.'
   - id: rivers-water-2-open
     type: sticky
-    updated: [2026-12-03T17:00:00.000Z, agent:board]
-    box: [8493, 1010, 900, yellow]
+    updated: [2026-12-05T08:41:11.916Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [9234, 252, 900, yellow]
     text: "Open after the second pass: the wide lawn along the bank, where trees keep off the whole shelf of the river; the tributary's trench at the confluence, whose dark walls show from 950 m, and the corner and flap at the junction; the colour step between the river and the sea at the mouth; the bank lit as dry land, with no wet edge."

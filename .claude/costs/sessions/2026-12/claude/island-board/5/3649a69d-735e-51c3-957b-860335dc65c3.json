@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 429,
+    "inputTokens": 448,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 885635,
-    "cacheReadTokens": 40782770,
-    "outputTokens": 166520,
-    "thinkingTokens": 61793,
-    "responses": 220,
-    "costUsd": 13.734218700000005
+    "cacheWrite1hTokens": 909831,
+    "cacheReadTokens": 42571488,
+    "outputTokens": 171033,
+    "thinkingTokens": 63409,
+    "responses": 230,
+    "costUsd": 14.375866300000006
   },
   "estimate": {
     "at": "2026-12-05T06:08:13.264Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_016Z4TKpH7b4PQV7uzetP5Hc",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-05T05:55:14.090Z",
-  "lastResponseAt": "2026-12-05T08:39:32.568Z",
+  "lastResponseAt": "2026-12-05T08:43:00.270Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": 3.0433652999999996,
   "ownTurns": {
-    "inputTokens": 429,
+    "inputTokens": 448,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 885635,
-    "cacheReadTokens": 40782770,
-    "outputTokens": 166520,
-    "thinkingTokens": 61793,
-    "responses": 220,
-    "costUsd": 13.734218700000005
+    "cacheWrite1hTokens": 909831,
+    "cacheReadTokens": 42571488,
+    "outputTokens": 171033,
+    "thinkingTokens": 63409,
+    "responses": 230,
+    "costUsd": 14.375866300000006
   },
   "subagents": {
     "inputTokens": 0,
@@ -87,14 +87,14 @@
       "costUsd": 4.839531299999998
     },
     "claude-opus-5-5/standard": {
-      "inputTokens": 184,
+      "inputTokens": 203,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 498850,
-      "cacheReadTokens": 18004657,
-      "outputTokens": 65111,
-      "thinkingTokens": 17864,
-      "responses": 97,
-      "costUsd": 8.894687400000002
+      "cacheWrite1hTokens": 523046,
+      "cacheReadTokens": 19793375,
+      "outputTokens": 69624,
+      "thinkingTokens": 19480,
+      "responses": 107,
+      "costUsd": 9.536335000000003
     }
   },
   "warnings": [],
@@ -183,8 +183,10 @@
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
         "estimatedTokens": 0,
         "estimatedUsd": 0.0
       },
@@ -193,7 +195,7 @@
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 230,
+    "chat": 238,
     "review": 0,
     "threads": 0
   },
@@ -205,7 +207,7 @@
     ".ts": 16005,
     ".wgsl": 3952,
     ".tsx": 6,
-    ".yaml": 768,
+    ".yaml": 797,
     ".scss": 7
   }
 }

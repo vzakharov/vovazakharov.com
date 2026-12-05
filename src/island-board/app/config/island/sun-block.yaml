@@ -1,18 +1,18 @@
 items:
   - id: z-sun-block
     type: zone
-    updated: [2026-12-03T12:00:00.000Z, agent:board]
-    box: [983, 5106, 960, 640, pink]
+    updated: [2026-12-05T08:41:56.208Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [666, 5797, 960, 640, pink]
     text: A bug fixed in `real` — 2026-12-03
   - id: img-sea-sun-block-before
     type: image
-    updated: [2026-12-03T12:00:00.000Z, agent:board]
-    box: [1023, 5186, 380]
+    updated: [2026-12-05T08:41:58.214Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [706, 5877, 380]
     src: images/sea-sun-block-before.webp
     text: "Before: the inlet from 100 m facing the sun. The frame shows a black rectangle at the horizon with blue and cyan bands either side of it, over a flat navy sea. Every `real` frame facing the sun had the block: an infinite value in the air's baked table, spread by the bloom."
   - id: img-sea-sun-block-after
     type: image
-    updated: [2026-12-03T12:00:00.000Z, agent:board]
-    box: [1423, 5186, 380]
+    updated: [2026-12-05T08:41:58.251Z, u_NQQRBzxF9T09kDbiMQsrfg]
+    box: [1106, 5877, 380]
     src: images/sea-sun-block-after.webp
     text: "After: the same pose, fixed at the source. The black block is gone and the sea shows the sun's glitter path."
