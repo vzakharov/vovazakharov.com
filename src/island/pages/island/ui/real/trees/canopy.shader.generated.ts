@@ -223,8 +223,11 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
 
   // A ray skimming the shell crosses many crowns between two stops, so only a
   // shell looked down on holds crowns: one seen along its own plane, or from
-  // under its height, is the land's own colour.
-  let steep = smoothstep(0.08, 0.22, -along.z);
+  // under its height, is the land's own colour. A shell standing over the
+  // eye is looked down on only where its ground faces the eye steeply: on a
+  // crest's flat the walk would run on past the ground into the air.
+  let over = smoothstep(-10.0, 10.0, dot(in.about, zenith));
+  let steep = smoothstep(mix(0.08, 0.3, over), mix(0.22, 0.45, over), -along.z);
   if (steep <= 0.0) {
     discard;
   }

@@ -11,7 +11,7 @@ import package::island::shared::frame::ray::rayThrough;
 @group(1) @binding(2) var cloudFilter: sampler;
 
 /// Clouds that let more than this through are not drawn.
-const CLEAR_THROUGH = 0.997;
+const CLEAR_THROUGH = 0.9999;
 
 struct ShownCloud {
   /// The clouds' light, and in a what they let through of what is behind.

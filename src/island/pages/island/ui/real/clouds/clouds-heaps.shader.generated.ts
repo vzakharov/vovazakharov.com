@@ -6,6 +6,7 @@ import { HASH, wgsl } from '@/gpu/shared/shader';
 import { FRAME_BLOCK } from '@/island/shared/frame';
 
 import { CLOUDS_BLOCK } from './clouds-block.shader.generated';
+import { CLOUDS_NUMBERS } from './clouds-numbers';
 
 export const CLOUDS_HEAPS = wgsl(
   'island/pages/island/ui/real/clouds/clouds-heaps',
@@ -24,7 +25,7 @@ const HEAP_BEND = 400.0;
 /// Each scatter's balls: the least and the most a ball reaches, in cells, and
 /// how tall the least and the most of them stand over their reach. Most are
 /// near the least, and only the widest stand as tall as they are wide.
-const CLUSTER_SIZES = vec4f(0.3, 0.45, 0.25, 0.5);
+const CLUSTER_SIZES = vec4f(0.15, 0.3, 0.8, 1.2);
 const HEAP_SIZES = vec4f(0.25, 0.5, 0.5, 1.3);
 const SMALL_SIZES = vec4f(0.3, 0.5, 0.6, 1.0);
 /// How round each scatter's domes are, as the power their section is raised
@@ -32,15 +33,25 @@ const SMALL_SIZES = vec4f(0.3, 0.5, 0.6, 1.0);
 /// and fullest for the small heaps, which would otherwise draw as lenses.
 const HEAP_ROUND = 0.7;
 const SMALL_ROUND = 0.35;
+/// Metres a heap rises for each of its own that a congestus under it rises:
+/// its towers stand on the congestus's shoulders.
+const HEAP_TOWER = 600.0;
+/// Metres over its base a congestus may lift the layer's ceiling to.
+const CONGESTUS_DEPTH = 4500.0;
+/// Metres a street of heaps runs along the wind and lies from the next across
+/// it, on the mean.
+const STREET_LENGTH = 60000.0;
+const STREET_SPACING = 8000.0;
 /// The share of the sky the clusters' and the large heaps' balls cut when
 /// every one stands: the mean volume of a ball, a cell holding one.
-const CLUSTER_SHARE = 0.189;
+const CLUSTER_SHARE = 0.039;
 const HEAP_SHARE = 0.18;
 
 /// The heaps over one point, and how they read from where they are seen.
 struct Heaps {
   /// How high the tallest heap stands over its base at the point, metres:
-  /// 0 between heaps.
+  /// below 0 off every heap, by as far as the nearest one's dome would fall
+  /// on, so its outline is where this crosses 0.
   rise: f32,
   /// What the weather lays between the heaps, as much as a heap's rise.
   lift: f32,
@@ -51,14 +62,25 @@ struct Heaps {
   told: f32,
   /// Metres a ray may go from the point before it reaches any heap.
   clear: f32,
+  /// Metres over the base a congestus lifts the layer's ceiling to over the
+  /// point: 0 where none stands.
+  roof: f32,
+}
+
+/// The highest a heap may stand over a layer from \`base\` to \`ceil\` under the
+/// weather's \`amount\`: no higher than its ceiling where no congestus can.
+fn heapsTop(base: f32, ceil: f32, amount: f32) -> f32 {
+  return select(ceil, max(ceil, base + CONGESTUS_DEPTH), amount > -0.6);
 }
 
 /// One scatter's balls the sphere through \`at\` cuts, \`at\` on it in lattice
 /// cells, sized by \`sizes\` as \`HEAP_SIZES\` is and domed as \`round\` says: x
-/// the tallest rise of a ball whose own number is under \`stands\`, cells; y
+/// the tallest rise of a ball whose own number is under \`stands\`, cells,
+/// falling on below 0 past its outline, as far as the block's walls let it; y
 /// how far, in cells, \`at\` may move before it reaches any ball whose number
 /// is under \`bound\`, 0 inside one; z how deep inside the deepest ball under
-/// \`cover\` it is, 1 at a centre.
+/// \`cover\` it is, 1 at a centre; w how far it is from the nearest ball under
+/// \`stands\`, over that ball's reach.
 /// A ball reaches half a cell at most, so it lies in the two cells nearest
 /// along each axis, and any other is as far as \`at\` is from that block's
 /// walls, less half a cell.
@@ -70,17 +92,20 @@ fn scatter(
   sizes: vec4f,
   round: f32,
   salt: u32,
-) -> vec3f {
+) -> vec4f {
   let cell = vec3i(floor(at));
   let side = vec3i(fract(at) >= vec3f(0.5)) - vec3i(1);
   let corner = vec3f(cell + side);
   let walls = min(at - corner, corner + 2.0 - at);
-  var rise = 0.0;
+  var rise = -1.0;
   var within = 0.0;
   var clear = min(walls.x, min(walls.y, walls.z)) - 0.5;
+  // No ball reaches over half a cell, so one past two of its reaches is as
+  // far as any the block's walls leave out.
+  var nearest = 2.0;
   let widest = max(bound, max(cover, stands));
   if (widest <= 0.0) {
-    return vec3f(0.0, clear, 0.0);
+    return vec4f(0.0, clear, 0.0, nearest);
   }
   for (var k = 0u; k < 8u; k++) {
     let other = cell + side + vec3i(vec3u(k, k >> 1u, k >> 2u) & vec3u(1u));
@@ -99,16 +124,19 @@ fn scatter(
     if (own < bound) {
       clear = min(clear, away - reach);
     }
-    let inside = max(1.0 - (away * away) / (reach * reach), 0.0);
+    let section = 1.0 - (away * away) / (reach * reach);
+    let inside = max(section, 0.0);
     if (own < cover) {
       within = max(within, inside);
     }
     if (own < stands) {
+      nearest = min(nearest, away / reach);
       let tall = mix(sizes.z, sizes.w, size);
-      rise = max(rise, tall * reach * pow(inside, round));
+      rise =
+        max(rise, tall * reach * select(pow(inside, round), section, section < 0.0));
     }
   }
-  return vec3f(rise, max(clear, 0.0), within);
+  return vec4f(rise, max(clear, 0.0), within, nearest);
 }
 
 /// The heaps over the unit direction \`way\` from the planet's centre, drifted
@@ -134,18 +162,46 @@ fn heapsAt(
     mix(0.15, 1.0, smoothstep(0.6, 1.0, cover)) * smoothstep(0.1, 0.4, cover);
   // Heaps crowd into the clusters and thin out between them, and the wide
   // lumps of the weather gather the clusters into fields and empty lanes.
-  let lumped = 0.05 + 1.7 * smoothstep(0.4, 0.6, lump);
+  let centre = way * PLANET_RADIUS;
+  // Heaps line up in streets along the wind, thinning between them, the
+  // more so as the sky fills: the crests of a noise drawn out along the wind.
+  let along = normalize(CLOUDS_WIND);
+  let across = normalize(cross(along, vec3f(0.0, 1.0, 0.0)));
+  let blurred = max(log2(footprint * SHAPE_TEXELS / STREET_SPACING), 0.0);
+  let street =
+    textureSampleLevel(
+      shapeMap,
+      cloudSampler,
+      vec3f(
+        dot(centre, along) / STREET_LENGTH,
+        dot(centre, across) / STREET_SPACING,
+        dot(centre, cross(along, across)) / STREET_SPACING,
+      ),
+      blurred,
+    ).g;
+  let between = mix(0.5, 0.9, smoothstep(0.3, 0.7, cover));
+  // Where a texel of the noise is wider than a street, its mean: the noise's
+  // filtered value keeps to its middle, which would thin nothing.
+  let thinned =
+    mix(
+      smoothstep(0.2, 0.6, abs(2.0 * street - 1.0)),
+      0.55,
+      smoothstep(1.0, 3.0, blurred),
+    );
+  let lanes = 1.0 - between * thinned;
+  let lumped = (0.05 + 1.7 * smoothstep(0.4, 0.6, lump)) * lanes;
   let most = clamp(1.6 * cover * lumped, 0.0, 1.0);
   let crowdMean = clamp(cover * (0.5 + 0.4 * cover) * lumped, 0.0, 1.0);
   let share = HEAP_SHARE * crowdMean + CLUSTER_SHARE * clusterShown;
   let told = 1.0 - smoothstep(HEAP_SPAN / 6.0, HEAP_SPAN / 2.0, footprint);
   if (told <= 0.0) {
-    return Heaps(0.0, lift, share, 0.0, 0.0);
+    return Heaps(0.0, lift, share, 0.0, 0.0, 0.0);
   }
-  let centre = way * PLANET_RADIUS;
+  // The clusters bent as the heaps are, so no congestus stands as a disc.
+  let bent = centre + bend;
   let clusters =
     scatter(
-      centre / CLUSTER_SPAN,
+      bent / CLUSTER_SPAN,
       cover,
       clusterShown,
       clusterShown,
@@ -153,25 +209,34 @@ fn heapsAt(
       HEAP_ROUND,
       0x2f6b91c5u,
     );
+  // A congestus is a pile of towers on a shared base: the large heaps crowd
+  // whole inside one, each standing taller as it does.
+  let congestusRise = HEAP_ASPECT * clusters.x * CLUSTER_SPAN;
+  let congestus = max(congestusRise, 0.0);
   let crowd =
-    clamp(
-      cover * mix(0.5, 1.6, smoothstep(0.0, 0.6, clusters.z)) * lumped,
-      0.0,
+    mix(
+      clamp(
+        cover * mix(0.5, 1.6, smoothstep(0.0, 0.6, clusters.z)) * lumped,
+        0.0,
+        1.0,
+      ),
       1.0,
+      smoothstep(0.0, 300.0, congestus),
     );
-  let bent = centre + bend;
   let heaps =
     scatter(bent / HEAP_SPAN, crowd, crowd, most, HEAP_SIZES, HEAP_ROUND, 0x91d4a3e7u);
-  // The small heaps stand mostly between the clusters, where the large are
-  // few, rather than roughening the large ones' rims.
-  let spare =
-    clamp(cover * mix(0.9, 0.4, smoothstep(0.0, 0.6, clusters.z)) * lumped, 0.0, 1.0);
+  // The small heaps crowd in a ring about each large one's rim, welded on as
+  // its lobes, so a heap's outline is a clover rather than a disc however far
+  // it is seen from; a quarter of them stand loose.
+  let rim =
+    smoothstep(0.6, 1.0, heaps.w) * (1.0 - smoothstep(1.0, 1.4, heaps.w));
+  let spare = clamp(cover * lumped * (0.25 + 2.5 * rim), 0.0, 1.0);
   let small =
     scatter(
       bent / SMALL_SPAN,
       spare,
       spare,
-      most,
+      clamp(2.75 * cover * lumped, 0.0, 1.0),
       SMALL_SIZES,
       SMALL_ROUND,
       0x5e0c27b3u,
@@ -184,17 +249,18 @@ fn heapsAt(
   }
   // Where the weather fills between the heaps, no stretch is known clear.
   clear = select(clear, 0.0, lift > 0.1);
-  // The small heaps go before the large are under a pixel; what they leave
-  // is too little to stand in the mean.
+  // The small heaps go once they are a few pixels wide, as lobes on the
+  // large ones' outlines; what they leave is too little to stand in the mean.
   let smallTold =
-    1.0 - smoothstep(SMALL_SPAN / 6.0, SMALL_SPAN / 2.0, footprint);
-  let rise =
-    HEAP_ASPECT
-      * max(
-        max(heaps.x * HEAP_SPAN, small.x * smallTold * SMALL_SPAN),
-        clusters.x * CLUSTER_SPAN,
-      );
-  return Heaps(rise, lift, share, told, clear);
+    1.0 - smoothstep(SMALL_SPAN / 4.0, 0.8 * SMALL_SPAN, footprint);
+  let towers =
+    HEAP_ASPECT * heaps.x * HEAP_SPAN * (1.0 + congestus / HEAP_TOWER);
+  let lobes = mix(towers, HEAP_ASPECT * small.x * SMALL_SPAN, smallTold);
+  let rise = max(max(towers, lobes), 0.5 * congestusRise);
+  // A congestus lifts the ceiling clear of its towers, so they round off
+  // under it rather than spreading flat.
+  let roof = select(0.0, min(1.6 * rise, CONGESTUS_DEPTH), congestus > 0.0);
+  return Heaps(rise, lift, share, told, clear, roof);
 }
 
 /// The point \`about\` the eye, drifted with the wind, as a unit direction
@@ -206,4 +272,5 @@ fn driftedWay(about: vec3f) -> vec3f {
   HASH,
   FRAME_BLOCK,
   CLOUDS_BLOCK,
+  CLOUDS_NUMBERS,
 );

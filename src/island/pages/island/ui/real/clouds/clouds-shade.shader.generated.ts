@@ -24,7 +24,10 @@ fn shadeColumn(at: vec2f, reach: f32, offset: vec2f) -> vec4f {
   let eye = frame.zenith.xyz * (PLANET_RADIUS + h);
   let way =
     normalize(eye + frame.shadeEast.xyz * along.x + frame.shadeNorth.xyz * along.y);
-  let footprint = 2.0 * reach / SHADE_TEXELS;
+  // A texel holds only what is two of it wide, so the heaps are read as if
+  // a texel were twice its width: a heap narrower than that stands in the
+  // mean rather than as a speck the texel's centre happens on.
+  let footprint = 4.0 * reach / SHADE_TEXELS;
   let low = way * PLANET_RADIUS - eye;
   let weather = weatherAt(low, way);
   let depth = weather.ceil - weather.base;
@@ -45,7 +48,7 @@ fn shadeColumn(at: vec2f, reach: f32, offset: vec2f) -> vec4f {
       weather.lump,
       footprint,
     );
-  let rung = depth / f32(SHADE_STEPS);
+  let rung = max(depth, heaps.roof) / f32(SHADE_STEPS);
   var sum = 0.0;
   var weighted = 0.0;
   for (var i = 0; i < SHADE_STEPS; i++) {

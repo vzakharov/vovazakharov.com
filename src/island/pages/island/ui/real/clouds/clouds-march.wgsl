@@ -12,7 +12,7 @@ import package::island::shared::frame::ray::{pixelSpan, rayThrough};
 import package::nature::shared::air::air_light::{air, airReach, airSkylight, airSunlight};
 import package::nature::shared::sky::cloud_phase::{cloudPhase, henyeyCloud};
 import super::clouds_deck::{DECK_EXTINCTION, HEAP_BILLOWS, deckWater, noiseOn, weatherAt};
-import super::clouds_heaps::{HEAP_BEND, driftedWay, heapsAt};
+import super::clouds_heaps::{HEAP_BEND, driftedWay, heapsAt, heapsTop};
 import super::clouds_numbers::{CLOUDS_BODY, CLOUDS_SWELL, CLOUDS_JITTER_SALT, CIRRUS_HEIGHT, DECK_FLOOR, DECK_ROOF, SHAPE_TEXELS};
 
 /// What lights a cloud by night, spread through it as the sky's light is: the
@@ -100,20 +100,16 @@ fn deckLight(
   let sky = airSkylight(height, lift) + cloudNight();
   // Each order of scattering reaches deeper and spreads its light more evenly
   // (Wrenninge's terms for what one march cannot follow); together they
-  // bring a thick cloud's crown near the white of a matte face.
-  // Light scattered on through the cloud fills its knobs' own shadows, so
-  // no side keeps less than a quarter of what it would have unshadowed.
+  // bring a thick cloud's crown near the white of a matte face. Into the
+  // cloud, the beam falls off at its full depth until what the droplets
+  // scatter on forward, falling off at a quarter of it, outlasts it: a
+  // shallow shadow keeps its whole contrast, a deep one bottoms out softly.
   let unshadowed = phases.x + 0.8 * phases.y + 0.6 * phases.z;
-  let orders =
-    max(
-      phases.x * exp(-depth)
-        + 0.8 * phases.y * exp(-0.35 * depth)
-        + 0.6 * phases.z * exp(-0.12 * depth),
-      0.25 * unshadowed,
-    );
-  // Its crown sees the whole sky; its underside the sunlit ground.
+  let orders = unshadowed * max(exp(-depth), 0.7 * exp(-0.25 * depth));
+  // Its crown sees the whole sky, its flanks less of it toward the base, its
+  // underside the sunlit ground.
   let below = sun * max(lift, 0.0) * 0.06 * (1.0 - shell);
-  return sun * orders / (4.0 * PI) + (sky * mix(0.5, 0.8, shell) + below) / PI;
+  return sun * orders / (4.0 * PI) + (sky * (0.35 + 0.65 * shell) + below) / PI;
 }
 
 /// The deck along `dir` over `span` metres, its steps shifted by `jitter`
@@ -131,9 +127,16 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
   let phases = vec3f(first, mix(1.0, first, 0.5), mix(1.0, first, 0.25));
   let pace = max((span.y - span.x) / 56.0, 40.0);
   // Each pixel starts a fine step's share in, never a stride's, or a heap by
-  // the deck's edge is missed by some pixels and not their neighbours.
+  // the deck's edge is missed by some pixels and not their neighbours; past
+  // the start every pixel steps alike, so no grain is left at a pixel's size.
   var t = span.x + (DECK_FINE + 0.004 * span.x) * jitter;
   var weighted = 0.0;
+  // On first meeting cloud the ray steps back half its last step and goes on
+  // at half its steps a while, so where it meets a heap's face is found
+  // finely, and alike for neighbouring pixels.
+  var last = 0.0;
+  var met = false;
+  var finer = 0;
   for (var i = 0; i < DECK_STEPS; i++) {
     if (t >= span.y || out.through < 0.01) {
       break;
@@ -145,7 +148,10 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
     let weather = weatherAt(about, centre / radius);
     let height = radius - PLANET_RADIUS;
     // Outside the layer the weather gives this column, nothing to read.
-    if (height <= weather.base || height >= weather.ceil) {
+    if (
+      height <= weather.base
+        || height >= heapsTop(weather.base, weather.ceil, weather.amount)
+    ) {
       t += stride;
       continue;
     }
@@ -171,17 +177,22 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
       let clear = 0.5 * (heaps.clear - weather.fine * HEAP_BILLOWS);
       step = clamp(clear, min(DECK_FINE + 0.004 * t, stride), stride);
     }
-    // Each step a little longer or shorter, by a sequence each pixel starts
-    // at its own place in, so neighbouring rays never land on the same
-    // shells of a heap and draw them as rings.
-    step *= 0.85 + 0.3 * fract(jitter + f32(i) * 0.618034);
+    if (finer > 0) {
+      step *= 0.5;
+      finer -= 1;
+    }
     let water = deckWater(about, height, weather, heaps, footprint, true);
+    if (water > 0.0 && !met) {
+      met = true;
+      finer = 4;
+      t -= 0.5 * last;
+      continue;
+    }
     if (water > 0.0) {
       let lift = dot(centre / radius, air.sun);
       // The cloud between the point and the sun, read at lengths that grow,
       // each shifted along its stretch by the pixel's own sequence, so the
-      // knobs' shadows never draw as hatching down-sun; the farther two
-      // weigh half, the light scattered round them standing for the rest.
+      // knobs' shadows never draw as hatching down-sun.
       var depth = 0.0;
       var reach = 0.0;
       for (var j = 0; j < 4; j++) {
@@ -189,11 +200,9 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
         let shift = fract(jitter * 7.0 + f32(i + j) * 0.618034);
         let toward = about + air.sun * mix(reach, ahead, shift);
         let up = length(eye + toward) - PLANET_RADIUS;
-        let weight = select(1.0, 0.5, j >= 2);
         depth +=
           deckWater(toward, up, weather, heaps, footprint + reach, false)
-            * (ahead - reach)
-            * weight;
+            * (ahead - reach);
         reach = ahead;
       }
       let sigma = water * DECK_EXTINCTION;
@@ -213,6 +222,7 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
       }
       out.through *= kept;
     }
+    last = step;
     t += step;
   }
   if (out.through < 0.01) {

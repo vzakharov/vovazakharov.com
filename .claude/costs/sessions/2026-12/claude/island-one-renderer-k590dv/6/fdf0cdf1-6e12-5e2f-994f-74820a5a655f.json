@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1312,
+    "inputTokens": 1474,
     "cacheWrite5mTokens": 112129,
-    "cacheWrite1hTokens": 1776196,
-    "cacheReadTokens": 135280630,
-    "outputTokens": 484882,
-    "thinkingTokens": 232749,
-    "responses": 636,
-    "costUsd": 52.277331999999966
+    "cacheWrite1hTokens": 1983982,
+    "cacheReadTokens": 152899315,
+    "outputTokens": 553208,
+    "thinkingTokens": 271356,
+    "responses": 716,
+    "costUsd": 58.83052499999997
   },
   "estimate": {
     "at": "2026-12-04T20:42:26.675Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_016Z4TKoDBfec1KkPu7fn97p",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T20:37:36.939Z",
-  "lastResponseAt": "2026-12-05T02:20:27.076Z",
+  "lastResponseAt": "2026-12-05T03:55:44.031Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1292,
+    "inputTokens": 1454,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1776196,
-    "cacheReadTokens": 134737825,
-    "outputTokens": 475513,
-    "thinkingTokens": 229231,
-    "responses": 629,
-    "costUsd": 50.67256099999997
+    "cacheWrite1hTokens": 1983982,
+    "cacheReadTokens": 152356510,
+    "outputTokens": 543839,
+    "thinkingTokens": 267838,
+    "responses": 709,
+    "costUsd": 57.22575399999998
   },
   "subagents": {
     "inputTokens": 20,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 1292,
+      "inputTokens": 1454,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1776196,
-      "cacheReadTokens": 134737825,
-      "outputTokens": 475513,
-      "thinkingTokens": 229231,
-      "responses": 629,
-      "costUsd": 50.67256099999997
+      "cacheWrite1hTokens": 1983982,
+      "cacheReadTokens": 152356510,
+      "outputTokens": 543839,
+      "thinkingTokens": 267838,
+      "responses": 709,
+      "costUsd": 57.22575399999998
     },
     "claude-fable-5-2/standard": {
       "inputTokens": 20,
@@ -306,19 +306,53 @@
         "endedAt": null,
         "contextTokens": null,
         "spend": {
-          "inputTokens": 34,
+          "inputTokens": 178,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 107266,
-          "cacheReadTokens": 2452597,
-          "outputTokens": 16787,
-          "thinkingTokens": 12416,
-          "responses": 17,
-          "costUsd": 1.6845234000000002
+          "cacheWrite1hTokens": 238153,
+          "cacheReadTokens": 18957111,
+          "outputTokens": 80969,
+          "thinkingTokens": 49231,
+          "responses": 88,
+          "costUsd": 7.316738199999998
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
+        "calls": 2,
+        "byTool": {
+          "Bash": 1,
+          "Read": 1
+        },
+        "estimatedTokens": 2069,
+        "estimatedUsd": 0.0285314
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-05T03:45:07.395Z",
+      "trigger": "auto",
+      "compactedFrom": 303782,
+      "summaryChars": 15050,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/pages/island/ui/real/clouds/clouds-deck.wgsl",
+        "endedAt": "2026-12-05T03:55:33.931Z",
+        "contextTokens": 140404,
+        "spend": {
+          "inputTokens": 14,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 72038,
+          "cacheReadTokens": 837185,
+          "outputTokens": 2456,
+          "thinkingTokens": 1568,
+          "responses": 7,
+          "costUsd": 0.792917
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
         "estimatedTokens": 0,
         "estimatedUsd": 0.0
       },
@@ -327,7 +361,7 @@
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 760,
+    "chat": 768,
     "review": 0,
     "threads": 0
   },
@@ -336,8 +370,8 @@
   "branchLines": {
     ".md": 1043,
     ".json": 8,
-    ".ts": 17392,
-    ".wgsl": 4796,
+    ".ts": 17461,
+    ".wgsl": 4865,
     ".tsx": 6,
     ".yaml": 332,
     ".scss": 7
