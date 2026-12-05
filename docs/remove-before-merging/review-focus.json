@@ -1,0 +1,26 @@
+[
+  {
+    "path": "src/cube/entities/world/model/portals.ts",
+    "why": "The floor law: each minute a family rolls one active floor, the head's weighing as much as all the member floors together. That weight is what keeps today's long-run spread (the PR body has the odds), and a portal standing on the active floor is shut — every arrival included.",
+    "lines": [[210, 263], [279, 325]]
+  },
+  {
+    "path": "src/cube/features/player/body/model/door.ts",
+    "why": "Because the arrival portal is always shut, the door held open behind an arriving body swings shut the moment its wall stops being a door. Without it, stepping back would walk through the wall into the neighbouring room on the same floor.",
+    "lines": [[114, 127]]
+  },
+  {
+    "path": "src/cube/pages/cube/ui/walk.ts",
+    "why": "A shut portal stops being a door only for the walk, and only at the frame's instant; the mesh and the atlas still read it as a door, so its frame and leaf keep being drawn.",
+    "lines": [[196, 209]]
+  },
+  {
+    "path": "src/cube/pages/cube/ui/plaque-board.ts",
+    "why": "One second's plaques are worked out at a time, and the scene re-uploads the boards only when the set of board ids changes — a new texture per portal per second while its countdown runs.",
+    "lines": [[36, 103]]
+  },
+  {
+    "path": "src/cube/shared/lettering/scrawl.ts",
+    "why": "The scrawl's shake is fixed in place on a lattice keyed by hand, so a countdown re-lettered each second keeps the unchanged characters where they were instead of jittering."
+  }
+]
