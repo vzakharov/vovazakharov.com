@@ -19,6 +19,7 @@ import {
   leafAngle,
   OPEN_ANGLE,
   type OpenDoor,
+  stillHeld,
   swung,
   type Ways,
 } from './door';
@@ -131,6 +132,30 @@ describe('swung', () => {
   });
 });
 
+describe('stillHeld', () => {
+  const held = { ...opened, openFor: 2 };
+
+  it('keeps a door held while its wall is a door', () => {
+    assert.equal(stillHeld(held, doored.isDoor), held);
+    assert.equal(stillHeld(null, doored.isDoor), null);
+  });
+
+  it('begins to shut a door whose wall has stopped being one', () => {
+    assert.deepEqual(
+      stillHeld(held, () => false),
+      { ...held, shutAt: 2 },
+    );
+  });
+
+  it('leaves a door already shutting as it was', () => {
+    const shutting = { ...held, shutAt: 1 };
+    assert.equal(
+      stillHeld(shutting, () => false),
+      shutting,
+    );
+  });
+});
+
 describe('closedWalls with a door ajar', () => {
   it('keeps the wall either side of the doorway, and the leaf', () => {
     const ajar = { ...DOOR, toward: 1 as const, angle: OPEN_ANGLE };
@@ -215,5 +240,15 @@ describe('play with a portal door', () => {
     const { n, x, y } = back.pose;
     assert.deepEqual({ n, x, y }, { n: 3, x: 1n, y: 2n });
     assert.ok(back.door !== null && isSameWall(back.door, DOOR));
+  });
+
+  it('cannot walk back through a far door shut for maintenance', () => {
+    const shut: Ways = { ...portal, isDoor: (wall) => isSameWall(wall, DOOR) };
+    const through = played(open, ahead, 0.5, shut);
+    assert.equal(through.pose.n, 8);
+    assert.notEqual(through.door?.shutAt ?? null, null);
+    const back = played(through, { ...ahead, walk: -1 }, 0.6, shut);
+    const { n, x, y } = back.pose;
+    assert.deepEqual({ n, x, y }, { n: 8, x: 4n, y: 7n });
   });
 });

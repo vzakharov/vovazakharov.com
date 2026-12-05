@@ -111,6 +111,21 @@ export function swung(door: OpenDoor, pose: Pose, dt: number): OpenDoor | null {
 }
 
 /**
+ * `door` as the body still holds it among walls whose doors `isDoor` says:
+ * begun to shut where its wall has stopped being a door — a portal shut for
+ * maintenance — so it is no way through.
+ */
+export function stillHeld(
+  door: OpenDoor | null,
+  isDoor: Doors['isDoor'] | undefined,
+): OpenDoor | null {
+  if (door?.shutAt !== null || isDoor === undefined || isDoor(door)) {
+    return door;
+  }
+  return { ...door, shutAt: door.openFor };
+}
+
+/**
  * The body's door after a frame of `dt` seconds that left it at `pose`: the
  * one it had, swung on, unless the frame's press `opened` another, or the
  * same one again once it had begun to shut.
