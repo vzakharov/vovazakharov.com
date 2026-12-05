@@ -1,15 +1,33 @@
 {
   "total": {
-    "inputTokens": 133,
+    "inputTokens": 192,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 276547,
-    "cacheReadTokens": 11497862,
-    "outputTokens": 49754,
-    "thinkingTokens": 17277,
-    "responses": 66,
-    "costUsd": 2.7537802
+    "cacheWrite1hTokens": 330584,
+    "cacheReadTokens": 16607258,
+    "outputTokens": 80078,
+    "thinkingTokens": 35264,
+    "responses": 96,
+    "costUsd": 3.7842257999999993
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-05T06:08:13.264Z",
+    "subjectLine": "content: island board — since-verdict zones, fails, layout and rebuild",
+    "parts": [
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "curating ~40 frames into before/after pairs with poses and commands, and laying out four zones"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "reconciling the lead's poses and the operator's layout asks, publishing the board"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -34,18 +52,18 @@
   "url": "https://claude.ai/code/session_016Z4TKpH7b4PQV7uzetP5Hc",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-05T05:55:14.090Z",
-  "lastResponseAt": "2026-12-05T06:07:53.906Z",
+  "lastResponseAt": "2026-12-05T07:51:28.144Z",
   "pricesAsOf": "2026-11-03",
-  "claudeCodeTotalUsd": null,
+  "claudeCodeTotalUsd": 3.0433652999999996,
   "ownTurns": {
-    "inputTokens": 133,
+    "inputTokens": 192,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 276547,
-    "cacheReadTokens": 11497862,
-    "outputTokens": 49754,
-    "thinkingTokens": 17277,
-    "responses": 66,
-    "costUsd": 2.7537802
+    "cacheWrite1hTokens": 330584,
+    "cacheReadTokens": 16607258,
+    "outputTokens": 80078,
+    "thinkingTokens": 35264,
+    "responses": 96,
+    "costUsd": 3.7842257999999993
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,14 +77,14 @@
   },
   "byRate": {
     "claude-sonnet-5-5/standard": {
-      "inputTokens": 133,
+      "inputTokens": 192,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 276547,
-      "cacheReadTokens": 11497862,
-      "outputTokens": 49754,
-      "thinkingTokens": 17277,
-      "responses": 66,
-      "costUsd": 2.7537802
+      "cacheWrite1hTokens": 330584,
+      "cacheReadTokens": 16607258,
+      "outputTokens": 80078,
+      "thinkingTokens": 35264,
+      "responses": 96,
+      "costUsd": 3.7842257999999993
     }
   },
   "warnings": [],
@@ -77,33 +95,35 @@
       "compactedFrom": 275378,
       "summaryChars": 9539,
       "reorientation": {
-        "endedBy": null,
+        "endedBy": "end_turn",
         "endedOn": null,
-        "endedAt": null,
-        "contextTokens": null,
+        "endedAt": "2026-12-05T06:08:19.797Z",
+        "contextTokens": 144913,
         "spend": {
-          "inputTokens": 19,
+          "inputTokens": 23,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 78945,
-          "cacheReadTokens": 1164800,
-          "outputTokens": 5758,
-          "thinkingTokens": 3604,
-          "responses": 9,
-          "costUsd": 0.48987800000000004
+          "cacheWrite1hTokens": 80690,
+          "cacheReadTokens": 1449742,
+          "outputTokens": 6953,
+          "thinkingTokens": 3664,
+          "responses": 11,
+          "costUsd": 0.5373102
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 813,
+        "estimatedUsd": 0.005203200000000001
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 9,
+    "chat": 40,
     "review": 0,
     "threads": 0
   },
