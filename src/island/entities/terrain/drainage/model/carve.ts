@@ -27,9 +27,13 @@ const BANK_SHARE = 0.6;
 /** A bank climbs over this many times its height, and over `LEAST_BANK` metres at least. */
 const BANK_RUN = 3;
 const LEAST_BANK = 3;
-/** A river's core under a coarse cut eases back into the land between one and this many cuts from its middle. */
-const CORE_EASE = 1.5;
-const CORE_MOST = 4;
+/**
+ * A river's core under a coarse cut eases back into the land between one and
+ * this many cuts from its middle: over a few of the cut's vertices, or its
+ * sides stand as bare walls the finer land loses.
+ */
+const CORE_EASE = 3;
+const CORE_MOST = 2;
 /** Ground this far under the sea is past any river's shaping, metres. */
 const SEABED = -60;
 /** A dry bed is cut into ground that stands above this, fading out to the sea's level, metres. */
