@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 97,
+    "inputTokens": 103,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 118508,
-    "cacheReadTokens": 7283388,
-    "outputTokens": 14777,
-    "thinkingTokens": 3456,
-    "responses": 49,
-    "costUsd": 2.7006696
+    "cacheWrite1hTokens": 119935,
+    "cacheReadTokens": 7639203,
+    "outputTokens": 15271,
+    "thinkingTokens": 3492,
+    "responses": 51,
+    "costUsd": 2.7931526
   },
   "estimate": {
     "at": "2026-12-05T16:02:07.640Z",
@@ -48,22 +48,24 @@
   "branch": "claude/cube-portal-floors-5mqf9n",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/relay take claude/cube-portal-floors-5mqf9n — PR открыт, план выполнен, нужна проверка в живой сцене",
-  "prs": [],
+  "prs": [
+    301
+  ],
   "url": "https://claude.ai/code/session_01MZoAKAFD2XRvn2dLXh8V38",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-05T15:57:01.320Z",
-  "lastResponseAt": "2026-12-05T16:17:04.920Z",
+  "lastResponseAt": "2026-12-05T16:17:48.247Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 97,
+    "inputTokens": 103,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 118508,
-    "cacheReadTokens": 7283388,
-    "outputTokens": 14777,
-    "thinkingTokens": 3456,
-    "responses": 49,
-    "costUsd": 2.7006696
+    "cacheWrite1hTokens": 119935,
+    "cacheReadTokens": 7639203,
+    "outputTokens": 15271,
+    "thinkingTokens": 3492,
+    "responses": 51,
+    "costUsd": 2.7931526
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 97,
+      "inputTokens": 103,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 118508,
-      "cacheReadTokens": 7283388,
-      "outputTokens": 14777,
-      "thinkingTokens": 3456,
-      "responses": 49,
-      "costUsd": 2.7006696
+      "cacheWrite1hTokens": 119935,
+      "cacheReadTokens": 7639203,
+      "outputTokens": 15271,
+      "thinkingTokens": 3492,
+      "responses": 51,
+      "costUsd": 2.7931526
     }
   },
   "warnings": [],
@@ -100,6 +102,6 @@
   "branchLines": {
     ".md": 298,
     ".json": 26,
-    ".ts": 707
+    ".ts": 724
   }
 }
