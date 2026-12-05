@@ -64,12 +64,16 @@ floor, and a new `shutUntil(door, epochMs)` gives the moment it reopens:
 
 - **The door stays shut and does not open**: no view is built through it, the
   walk treats it as a wall, the atlas still counts it discovered.
+- **The door held open behind an arriving body swings shut**: its wall stops
+  being a door, so the body cannot step back into the room behind it on the same
+  floor. A portal shutting while held does the same.
 - **The plaque hangs on both faces**, since a portal is gone through from either
-  side — a board in the `hint.ts` / `mount.ts` sense, hung by two cords from the
-  lintel over the leaf rather than screwed to a wall: plank-coloured, slightly
-  askew by a rolled tilt, its lettering in the floor's script through
-  `cube/shared/lettering`, inked with a rolled wobble on the stroke polylines so
-  it reads as scrawled rather than set.
+  side — hung by two cords from the doorway's head, placed in the wall's own
+  frame (`wallFrame`, as the door frame is) rather than by a `mount.ts` mount:
+  plank-coloured, slightly askew by a rolled tilt, its lettering in the floor's
+  script, scrawled by `scrawled(lines, hand)` in `cube/shared/lettering` — a
+  rolled lean and a smooth shake fixed in place — so it reads as written by hand
+  rather than set.
 - **The text**: two lines, "Closed for maintenance" / "Back in 3:42", the second
   re-lettered once a second while the plaque is in view.
 
@@ -96,12 +100,13 @@ same either way.
    target in one epoch; the target's own floor is shut; the head's floor is
    drawn about half the epochs over many; `shutUntil` is the first epoch with a
    different floor.
-2. **Plaque** (`entities/world/model/`): `plaquesOf(wall)` beside `hintsBeside`,
-   a board shape and a lintel mount in `mount.ts`, the cords as two thin facets;
-   collected where `hintsSeen` is, for every shut portal in view.
+2. **Plaque** (`entities/world/model/plaque.ts`): `plaqueOf(face)`,
+   `plaquesSeen(view)` for every portal face in view, `plaqueQuads` for the
+   plank and its two cords.
 3. **Scene** (`pages/cube/ui/`): `portal-view.ts` builds nothing through a shut
-   portal; `walk.ts` stops at it; a plaque canvas in `board-canvas.ts`'s manner
-   with the wobble, re-lettered each second while visible.
+   portal; `walk.ts` finds no door in it; `play` shuts a held door whose wall
+   stopped being one; `plaque-board.ts` letters the plank with `letteredBoard`
+   in the portal's hand, one second's plaques at a time.
 4. **Script and atlas**: `scripts/portal-cube.ts` and `hint-cube.ts` follow the
    renames; the atlas changes nothing but names.
 5. `/preview` both faces of a shut portal, an arrival through one, and a
@@ -114,10 +119,11 @@ same either way.
   grouping would be a second answer to "who belongs together".
 - **The active-floor roll reuses `jumpWeight` and `drawBelow`**, the way
   `floorBelow` does today; `floorBelow` becomes it rather than living beside it.
-- **The plaque is a board**: `boardFacets`, `letteredBoard` and the lettering
-  are reused; only the mount (hung from a lintel) and the wobble are new. The
-  wobble goes into `cube/shared/lettering` as an option on `paintStrokes`, not
-  into the plaque, since any future hand-lettered board wants it.
+- **The plaque is a board**: `letteredBoard`, the lettering and the boards'
+  texture cache are reused; only the hanging and the scrawl are new. The scrawl
+  goes into `cube/shared/lettering` as a transform of stroke polylines, which
+  `letteredBoard`'s `write` takes a hand for, since any future hand-lettered
+  board wants it.
 - **`shutUntil` and `portalTarget` share one `activeOf`**; the countdown is that
   function stepped forward, not a second law.
 

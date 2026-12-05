@@ -1,8 +1,10 @@
 /**
  * Shoots a portal door of `/cube` at eye level, on the dev server: shut,
  * open on the rooms it leads to, open a minute on, when it leads elsewhere,
- * and from the far side, just through it and looking back. The door is the
- * floor's first portal open at the minute shot. Chromium runs WebGPU on
+ * and from the far side, just through it and looking back; then the floor's
+ * first portal shut for maintenance, its plaque from both sides and a second
+ * on. The door is the floor's first portal open at the minute shot. Chromium
+ * runs WebGPU on
  * SwiftShader, so the frames say what the scene draws, not how fast.
  *
  *   pnpm portal:cube                 # frames to tmp/cube/portal/
@@ -19,6 +21,7 @@ import {
   type Facing,
   farSideOf,
   isSameWall,
+  maintenanceOf,
   maze,
   planted,
   portalsOf,
@@ -69,13 +72,16 @@ const LEAF_OPEN = Math.PI / 2;
 
 const named = (what: string) => path.join(FRAMES, `${what}.png`);
 
-/** The first portal of floor `n` whose way through leads off it at `AT`. */
-function portalOn(n: number): Facing {
+/** The first portal of floor `n` that is `open` at `AT`, or else shut. */
+function portalOn(n: number, open: boolean): Facing {
   const found = portalsOf(maze(planted.seed), n)
     .map(({ wall }): Facing => ({ ...wall, toward: 1 }))
-    .find((way) => farSideOf(way, AT) !== null);
+    .find((way) => (maintenanceOf(way, AT) === null) === open);
   if (found === undefined) {
-    throw new Error(`Floor ${String(n)} has no portal open at ${String(AT)}`);
+    const state = open ? 'open' : 'shut';
+    throw new Error(
+      `Floor ${String(n)} has no portal ${state} at ${String(AT)}`,
+    );
   }
   return found;
 }
@@ -109,7 +115,7 @@ function nextTurn(way: Facing, far: Facing): number {
 }
 
 await withCubePage(async ({ shoot, setClock }) => {
-  const way = portalOn(FLOOR);
+  const way = portalOn(FLOOR, true);
   const far = farSideOf(way, AT);
   if (far === null) throw new Error('The portal found leads nowhere');
   const at = before(way, BACK);
@@ -151,4 +157,14 @@ await withCubePage(async ({ shoot, setClock }) => {
     { ...past, yaw: past.yaw + Math.PI + LEAF_TURN },
     behind,
   );
+  const shut = portalOn(FLOOR, false);
+  const facingShut = before(shut, BACK);
+  await shoot(named('plaque'), facingShut);
+  await shoot(named('plaque-far-face'), {
+    ...before(shut, 1 - BACK),
+    ...roomBeyond(shut),
+    yaw: facingShut.yaw + Math.PI,
+  });
+  await setClock(AT + 1000);
+  await shoot(named('plaque-a-second-on'), facingShut);
 });
