@@ -1,77 +1,36 @@
 items:
   - id: z-since-weave
     type: zone
-    updated: [2026-12-05T09:30:00.000Z, agent:board]
-    box: [18900, 11581, 1240, 3940, pink]
-    text: "Globe weave, 12-05 — a fail: the noise's blur level counting its stretch (486d05bf, reverted in 0bba89c4)"
+    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    box: [18900, 8381, 1240, 2000, pink]
+    text: 'Globe weave, 12-05 — a fail, shelved: blurring the noise for its stretch (486d05bf, reverted) left the ropes and evened the 725 km field'
   - id: img-since-weave-8000km
     type: image
-    updated: [2026-12-05T09:30:00.000Z, agent:board]
-    box: [18940, 11661, 560]
+    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    box: [18940, 8461, 560]
     src: images/since-weave-8000km.webp
     text: "Before. Headless at the operator's width, 8,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe:8.02614,-5.23094,8000000,0,0`. Diagonal ropes cover the whole disc, ocean, land and ice alike, as on the operator's screen."
   - id: img-since-weave-globe8k-stretch
     type: image
-    updated: [2026-12-05T09:30:00.000Z, agent:board]
-    box: [19540, 11661, 560]
+    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    box: [19540, 8461, 560]
     src: images/since-weave-globe8k-stretch.webp
     text: 'FAIL: the same pose at 486d05bf (frame at e9c5bbe3). The ropes are as they were.'
-  - id: img-since-weave-15000km
-    type: image
-    updated: [2026-12-05T09:30:00.000Z, agent:board]
-    box: [18940, 12301, 560]
-    src: images/since-weave-15000km.webp
-    text: 'Before. The same pose at 15,000 km: `--shot globe:8.02614,-5.23094,15000000,0,0`. No ropes; the clouds are soft blotches with blocky edges.'
-  - id: img-since-weave-globe15k-stretch
-    type: image
-    updated: [2026-12-05T09:30:00.000Z, agent:board]
-    box: [19540, 12301, 560]
-    src: images/since-weave-globe15k-stretch.webp
-    text: 'No change: the same pose at 486d05bf. Still no ropes, and the blotches look the same.'
   - id: img-since-weave-wallpaper-before
     type: image
-    updated: [2026-12-05T09:30:00.000Z, agent:board]
-    box: [18940, 12941, 560]
+    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    box: [18940, 9101, 560]
     src: images/since-weave-wallpaper-before.webp
     text: 'Before, at ba0955a1. Pose "wallpaper", 725 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot wallpaper:11.97849,8.60400,724811.6,17.1,14.9`. Dark and pale patches with ragged edges tile the ground like a wallpaper print, with two white heaps on top.'
   - id: img-since-weave-wallpaper-stretch
     type: image
-    updated: [2026-12-05T09:30:00.000Z, agent:board]
-    box: [19540, 12941, 560]
+    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    box: [19540, 9101, 560]
     src: images/since-weave-wallpaper-stretch.webp
     text: 'FAIL, worse: the same pose at 486d05bf. The patches round off into a more even repeat, so the print reads more regular than before.'
-  - id: img-since-weave-orbit-before
-    type: image
-    updated: [2026-12-05T09:30:00.000Z, agent:board]
-    box: [18940, 13581, 560]
-    src: images/since-weave-orbit-before.webp
-    text: 'Before, at ba0955a1. Pose "weave-orbit", 133 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot weave-orbit:8.02614,-5.23094,133462.9,172.3,37.9`. The curve of the planet over a field of small white clouds, with a bay of blue sea at the lower left.'
-  - id: img-since-weave-orbit-stretch
-    type: image
-    updated: [2026-12-05T09:30:00.000Z, agent:board]
-    box: [19540, 13581, 560]
-    src: images/since-weave-orbit-stretch.webp
-    text: 'No change: the same pose at 486d05bf. The cloud field looks the same.'
-  - id: img-since-weave-rings-before
-    type: image
-    updated: [2026-12-05T09:30:00.000Z, agent:board]
-    box: [18940, 14221, 560]
-    src: images/since-weave-rings-before.webp
-    text: 'Before, at ba0955a1. Pose "weave-rings", 33 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot weave-rings:11.83559,0.00000,33468.0,18.5,29.0`. Lower over the cloud field: puffs grow larger toward the eye, a river winding between them.'
-  - id: img-since-weave-rings-stretch
-    type: image
-    updated: [2026-12-05T09:30:00.000Z, agent:board]
-    box: [19540, 14221, 560]
-    src: images/since-weave-rings-stretch.webp
-    text: 'No change: the same pose at 486d05bf. The puffs look the same.'
   - id: img-since-weave-operator
     type: image
-    updated: [2026-12-05T09:30:00.000Z, agent:board]
-    box: [18940, 14861, 560]
+    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    box: [18940, 9741, 560]
     src: images/since-weave-operator.webp
-    text: "The operator's own frame, live on the preview at build 73ece842 (filed at d21c0374). The weave this zone chases."
-  - id: since-weave-note
-    type: sticky
-    updated: [2026-12-05T09:30:00.000Z, agent:board]
-    box: [19540, 14861, 560, yellow]
-    text: "The weave is shelved. Headless reproduces it, so the cause is in the cloud march, not the operator's GPU; blurring the noise for its stretch left it standing and made the 725 km field worse."
+    text: "The operator's own frame, live on the preview at build 73ece842 (filed at d21c0374): the weave this zone chases. At orbit, 33 km and 15,000 km the stretch fix changed nothing either."

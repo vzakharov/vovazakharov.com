@@ -1,9 +1,9 @@
 items:
   - id: z-since-tint
     type: zone
-    updated: [2026-12-05T08:15:00.000Z, agent:board]
-    box: [18900, 4661, 1240, 4380, green]
-    text: 'Cloud colour and confluences, 12-05 — five wins, one no change'
+    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    box: [18900, 4661, 1240, 2460, green]
+    text: 'Cloud colour and confluences, 12-05 — three wins'
   - id: img-since-tint-veil-before
     type: image
     updated: [2026-12-05T08:15:00.000Z, agent:board]
@@ -16,68 +16,32 @@ items:
     box: [19540, 4741, 560]
     src: images/since-tint-veil-after.webp
     text: 'WIN: clouds white, not tan (fd56957e, sunlight white-balanced, multiple scatter flat; frame at 4957684b). The crown goes from 0.61, 0.61, 0.66 to 0.73, 0.73, 0.76. The curtain under the tall cloud is still there, plainer now.'
-  - id: img-since-tint-lowup-before
-    type: image
-    updated: [2026-12-05T08:15:00.000Z, agent:board]
-    box: [18940, 5381, 560]
-    src: images/since-tint-lowup-before.webp
-    text: 'Before. Pose "low-up". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot low-up:6.54648,-5.24129,400,197.1,35`. The frame shows: A big heap under a tall crown, its underside a warm grey.'
-  - id: img-since-tint-lowup-after
-    type: image
-    updated: [2026-12-05T08:15:00.000Z, agent:board]
-    box: [19540, 5381, 560]
-    src: images/since-tint-lowup-after.webp
-    text: 'WIN: the same heap, white through, its underside a cool grey rather than a warm one.'
-  - id: img-since-tint-up20-before
-    type: image
-    updated: [2026-12-05T08:15:00.000Z, agent:board]
-    box: [18940, 6021, 560]
-    src: images/since-tint-up20-before.webp
-    text: 'Before. Pose "up20", from a bank looking toward the sun. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot up20:19.968265,4.7460,2,270,20`. The frame shows: A dark bank with a pine, a bright sea and a ring of glare, with greyish puffs above.'
-  - id: img-since-tint-up20-after
-    type: image
-    updated: [2026-12-05T08:15:00.000Z, agent:board]
-    box: [19540, 6021, 560]
-    src: images/since-tint-up20-after.webp
-    text: 'WIN, with a shelf: the puffs are whiter, but the clouds beside the sun still read as flat grey slabs. The lead has shelved the slabs.'
   - id: img-since-tint-conf8km-before
     type: image
-    updated: [2026-12-05T08:15:00.000Z, agent:board]
-    box: [18940, 6661, 560]
+    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    box: [18940, 5381, 560]
     src: images/since-tint-conf8km-before.webp
     text: 'Before. Pose "confluence-8km", 8 km up, looking down on a confluence. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot confluence-8km:12.11979,0.11697,8094.6,356.5,4.3`. The frame shows: A dark-blue river winding under puffs of cloud, its branches ending in dark caps.'
   - id: img-since-tint-conf8km-after
     type: image
-    updated: [2026-12-05T08:15:00.000Z, agent:board]
-    box: [19540, 6661, 560]
+    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    box: [19540, 5381, 560]
     src: images/since-tint-conf8km-after.webp
     text: 'WIN: the dark end caps are gone (a80e458c, a pooled course runs through; frame at 64effae7). The same river and clouds, with the branches running on into the main stream.'
   - id: img-since-tint-conf466-before
     type: image
-    updated: [2026-12-05T08:15:00.000Z, agent:board]
-    box: [18940, 7301, 560]
+    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    box: [18940, 6021, 560]
     src: images/since-tint-conf466-before.webp
     text: 'Before. Pose "confluence-466m", low over a widening of the river. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot confluence-466m:12.15963,0.15742,466.0,4.4,4.3`. The frame shows: A broad pool with a teal, stepped shallow band along the right bank.'
   - id: img-since-tint-conf466-after
     type: image
-    updated: [2026-12-05T08:15:00.000Z, agent:board]
-    box: [19540, 7301, 560]
+    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    box: [19540, 6021, 560]
     src: images/since-tint-conf466-after.webp
     text: 'WIN: the stepped boxes are mostly gone, one faint edge left. The pool is one deep blue up to the bank.'
-  - id: img-since-tint-head-before
-    type: image
-    updated: [2026-12-05T08:15:00.000Z, agent:board]
-    box: [18940, 7941, 560]
-    src: images/since-tint-head-before.webp
-    text: 'Before. Pose "river-head", looking down a straight river from its head. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot river-head:-1.18493,6.13635,1063.1,76.4,17.2`. The frame shows: A thin river running straight away from the camera between green plains, with a grey strip along it.'
-  - id: img-since-tint-head-after
-    type: image
-    updated: [2026-12-05T08:15:00.000Z, agent:board]
-    box: [19540, 7941, 560]
-    src: images/since-tint-head-after.webp
-    text: 'NO CHANGE: the grey strip is still there after a80e458c. The lead has shelved it. The tall box-shaped heap on the horizon is the congestus from the cloud work between the two shots (7e7dd5e7 onward), not the river: the before frame is many commits older, the pooling touches only the river ribbons, and the clock is unset in both. A fix for that heap (c433e1c8) is being shot.'
   - id: since-tint-note
     type: sticky
-    updated: [2026-12-05T08:15:00.000Z, agent:board]
-    box: [18940, 8581, 1160, yellow]
-    text: 'From the lead''s branch at c433e1c8. Colour at 4957684b, code fd56957e; confluences at 64effae7, code a80e458c. Shelved: the grey slabs beside the sun at up20, and the grey strip at river-head.'
+    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    box: [18940, 6661, 1160, yellow]
+    text: "From the lead's branch at c433e1c8. Colour at 4957684b, code fd56957e; confluences at 64effae7, code a80e458c. Shelved: the grey slabs beside the sun at up20, and the grey strip at river-head."

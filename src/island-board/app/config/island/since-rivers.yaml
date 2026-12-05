@@ -1,8 +1,8 @@
 items:
   - id: z-since-rivers
     type: zone
-    updated: [2026-12-05T08:02:24.894Z, u_NQQRBzxF9T09kDbiMQsrfg]
-    box: [14220, 4661, 1240, 3150, blue]
+    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    box: [14220, 4661, 1240, 2510, blue]
     text: 'Rivers since the verdict — 12-03 to 12-05'
   - id: since-verdict
     type: sticky
@@ -27,16 +27,10 @@ items:
     box: [14860, 6281, 560]
     src: images/since-sawtooth-after.webp
     text: 'After, the same pose at a7562e35. The trench is gone, the banks bend with the river and the glitter breaks into waves. The strongest pair of the stretch. The frame shows a silver-white river between two green banks with trees.'
-  - id: img-since-band-after
-    type: image
-    updated: [2026-12-05T08:02:25.229Z, u_NQQRBzxF9T09kDbiMQsrfg]
-    box: [14860, 6922, 560]
-    src: images/since-band-after.webp
-    text: "After: the same pose. The river keeps to its own channel from afar (1f023286), and coarse land no longer stands bare pink walls beside it while tiles load (7c2e771a, from the operator's report on the live preview). The frame shows a narrower blue-teal river between green banks."
   - id: since-rivers-open
     type: sticky
-    updated: [2026-12-05T08:02:25.262Z, u_NQQRBzxF9T09kDbiMQsrfg]
-    box: [14260, 7561, 1160, yellow]
+    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    box: [14260, 6921, 1160, yellow]
     text: 'What worked: valleys cut whole (8dd22f44), banks that wander on two waves (8dd22f44, af154e92), meanders at the scale of the width (e5a3e3dc), trees stand back from the shore and not from the flood (1dbfbd2f), ripples that cross four ways and ride the flow (3415eedd, cafe82b4, 14a097d5), bloom that reads a non-finite texel as black (f1ffc127). Open: none of these frames shows the shore-clearing fix of 1dbfbd2f or a river from orbit; both are unchecked on the board.'
   - id: img-since-fragments-before
     type: image
@@ -56,9 +50,3 @@ items:
     box: [14260, 6281, 560]
     src: images/since-sawtooth-before.webp
     text: 'Before, 80285672 shot headless: `--shot sawtooth:8.86800,-5.90742,29.9,260.1,10.5`. The operator: "the river runs dead straight ... the surface moves as a whole but not as waves". The frame shows a straight river in a trench with bare walls, near-black on one side and tan on the other, with a sawtooth along the top edge.'
-  - id: img-since-band-before
-    type: image
-    updated: [2026-12-05T08:02:25.194Z, u_NQQRBzxF9T09kDbiMQsrfg]
-    box: [14260, 6922, 560]
-    src: images/since-band-before.webp
-    text: 'Before: a river seen from afar, from the valley, with a heap of cloud over it. Pose not recorded in the repo; the lead was asked. The frame shows a wide pale slab of river with a sharp bare edge beside the cloud.'

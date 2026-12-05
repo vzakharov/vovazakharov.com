@@ -1,46 +1,16 @@
 items:
   - id: z-since-fails
     type: zone
-    updated: [2026-12-05T08:02:07.345Z, u_NQQRBzxF9T09kDbiMQsrfg]
-    box: [17508, 4993, 1240, 2730, pink]
+    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    box: [17508, 4993, 1240, 1000, pink]
     text: 'Fails and open items — 12-05'
-  - id: since-fail-note
-    type: sticky
-    updated: [2026-12-05T08:02:07.384Z, u_NQQRBzxF9T09kDbiMQsrfg]
-    box: [17548, 5073, 1160, gray]
-    text: "The operator's own screenshots behind the open items were taken on preview2.vovazakharov.com at 7e7dd5e7 on 12-05 and are not on the branch. The first three items are tries that did not stay."
   - id: since-fail-0
     type: sticky
-    updated: [2026-12-05T08:02:07.421Z, u_NQQRBzxF9T09kDbiMQsrfg]
-    box: [17548, 5403, 1160, pink]
-    text: 'Tried and replaced: a per-step jitter on the cloud march drew hatching across the frame. A step-back refine took its place.'
-  - id: since-fail-1
-    type: sticky
-    updated: [2026-12-05T08:02:07.457Z, u_NQQRBzxF9T09kDbiMQsrfg]
-    box: [17548, 5733, 1160, pink]
-    text: "Tried and reverted: two fixes for the canopy streaks, one on the crowns' curvature and one on a geometric-mean footprint. One had no effect, the other erased the forest's texture."
-  - id: since-fail-2
-    type: sticky
-    updated: [2026-12-05T08:02:07.492Z, u_NQQRBzxF9T09kDbiMQsrfg]
-    box: [17548, 6063, 1160, pink]
-    text: "Tried and reverted: splitting the flat factor off the sheet, and a denser heap floor between fields. Both gave pixel-identical frames at the poses they targeted. The empty sky at up5 and up20 comes from the weather's cloud amount, not the heap scatter."
+    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    box: [17548, 5073, 1160, pink]
+    text: "Tried and dropped on 12-05: a per-step jitter on the cloud march drew hatching across the frame (a step-back refine replaced it); two fixes for the canopy streaks, one with no effect and one that erased the forest's texture; splitting the flat factor off the sheet and a denser heap floor, both pixel-identical — the empty sky at up5 comes from the weather's cloud amount."
   - id: since-fail-3
     type: sticky
-    updated: [2026-12-05T08:02:07.528Z, u_NQQRBzxF9T09kDbiMQsrfg]
-    box: [17548, 6393, 1160, yellow]
-    text: 'Open: the giant cloud at low-up reads as stacked flat slabs, the "doubled" cloud from below that the operator complained of before; at up5 the few heaps are mushroom domes floating over smaller ones. Frames: the clouds zone, first and third rows.'
-  - id: since-fail-4
-    type: sticky
-    updated: [2026-12-05T08:02:07.566Z, u_NQQRBzxF9T09kDbiMQsrfg]
-    box: [17548, 6723, 1160, yellow]
-    text: 'Open: from orbit the clouds are still dots and cast no shadow on land. From space the globe is speckled with diagonal stripes over the ocean (the operator, live, 12-05); reproduced headless in the globe weave zone.'
-  - id: since-fail-5
-    type: sticky
-    updated: [2026-12-05T08:02:07.602Z, u_NQQRBzxF9T09kDbiMQsrfg]
-    box: [17548, 7053, 1160, yellow]
-    text: "Open: a white band lies along the horizon from about 700 m up, and from about 2,700 m it looks circular (the operator, live, 12-05). Deepening the haze layer changed nothing; under investigation. Poses: `--shot haze700:10.15142,-0.35535,695.1,359.9,19.9` and the same at 2667.5 m for the circular look; the operator's river frame is `-1.18493,6.13635,1063.1,76.4,17.2`."
-  - id: since-fail-6
-    type: sticky
-    updated: [2026-12-05T08:02:07.638Z, u_NQQRBzxF9T09kDbiMQsrfg]
-    box: [17548, 7383, 1160, yellow]
-    text: 'Open: the trees look patterned from 700 m (the operator, live, 12-05).'
+    updated: [2026-12-05T09:45:00.000Z, agent:board]
+    box: [17548, 5473, 1160, yellow]
+    text: 'Open, from the operator live on preview2 at 7e7dd5e7 on 12-05 (screenshots not on the branch): the giant cloud at low-up reads as stacked flat slabs and the up5 heaps as mushroom domes; from orbit the clouds are dots with no shadow, and the globe weaves (its own zone); a white band lies along the horizon from about 700 m, circular from about 2,700 m (`--shot haze700:10.15142,-0.35535,695.1,359.9,19.9`); the trees look patterned from 700 m.'
