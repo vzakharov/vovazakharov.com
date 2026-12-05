@@ -1,7 +1,7 @@
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
-import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
+import { METRE } from '@/cube/shared/lib/room-shape';
 import { scaled as times, type Vec3 } from '@/cube/shared/lib/vec';
 
 import { DOORWAY_DEEP, DOORWAY_HEAD, type Facing } from './door';
@@ -29,9 +29,6 @@ const PLAQUE = {
   /** The furthest a plank hangs askew, in radians. */
   askew: 0.12,
 } as const;
-
-/** One metre, in room sides. */
-const METRE = 1 / ROOM_METRES;
 
 const CORD = 0x8a_7a_5a;
 

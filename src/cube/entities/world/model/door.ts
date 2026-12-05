@@ -3,7 +3,7 @@ import type { Angled } from '@/kernel/shared/typings';
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
-import { ROOM_METRES, WALL_HALF } from '@/cube/shared/lib/room-shape';
+import { METRE, WALL_HALF } from '@/cube/shared/lib/room-shape';
 import type { Surface } from '@/cube/shared/lib/surface';
 import { scaled as times, type Vec3 } from '@/cube/shared/lib/vec';
 
@@ -27,9 +27,6 @@ export type Ajar = DoorWall & Leaf;
 
 /** A wall seen from one of its rooms, `toward` the other. */
 export type Facing = DoorWall & Toward;
-
-/** One metre, in room sides. */
-const METRE = 1 / ROOM_METRES;
 
 const WHITE = 0xe6_e4_da;
 const CHROME = 0xb8_bc_c0;
