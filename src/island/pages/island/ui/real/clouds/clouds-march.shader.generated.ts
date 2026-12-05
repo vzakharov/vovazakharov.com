@@ -167,19 +167,18 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
     let weather = weatherAt(about, centre / radius, footprint);
     let height = radius - PLANET_RADIUS;
     // Outside the layer the weather gives this column, nothing to read: the
-    // ray goes on to where it meets the layer's top or base, a fine step's
-    // share in as at its start, so where a pixel enters the heaps follows its
-    // own way rather than a lattice of strides, which would ring the point
-    // under an eye high over the deck; no more than two strides at once, past
-    // which the column may have changed. It lands a twentieth of that share in
-    // at the least, past where a float's height can still read as outside.
+    // ray goes on to where it meets the layer's top or base, so where a pixel
+    // enters the heaps follows its own way, as its neighbours' does, rather
+    // than a lattice of strides, which would ring the point under an eye high
+    // over the deck, or a shift of its own, which would pepper a heap's base;
+    // no more than two strides at once, past which the column may have
+    // changed. It lands past where a float's height can still read outside.
     let top = heapsTop(weather.base, weather.ceil, weather.amount);
     if (height <= weather.base || height >= top) {
       let edge =
         crossingPast(cosine, select(weather.base, top, height >= top), t);
       let most = t + 2.0 * stride;
-      let inside = min(DECK_FINE + 0.004 * edge, pace) * max(jitter, 0.05);
-      t = select(most, edge + inside, edge < most);
+      t = select(most, edge + max(2.0, 2e-7 * edge), edge < most);
       continue;
     }
     // Lumps a heap wide push each heap's outline aside, so none stays a ball.
