@@ -2,52 +2,52 @@ items:
   - id: z-star
     type: zone
     updated: [2026-11-15T20:00:00.000Z, agent:lead]
-    box: [11600, 5000, 1060, 820, green]
+    box: [14560, 9300, 1060, 820, green]
     text: The north star — in no order
   - id: star-1
     type: sticky
     updated: [2026-11-15T20:00:00.000Z, agent:lead]
-    box: [11652, 5083, 288, green]
+    box: [14612, 9383, 288, green]
     text: The whole island from orbit, real enough to pass for a satellite photo, clouds drifting over it
   - id: star-2
     type: sticky
     updated: [2026-11-15T20:00:00.000Z, agent:lead]
-    box: [11987, 5084, 288, green]
+    box: [14947, 9384, 288, green]
     text: The dive through the cloud layer, and the shift from spirit to bird
   - id: star-3
     type: sticky
     updated: [2026-11-15T20:00:00.000Z, agent:lead]
-    box: [12322, 5083, 288, green]
+    box: [15282, 9383, 288, green]
     text: 'The land taking shape on the way down: a coast that fractals, hills, rivers, lakes, forests, then single trees, rocks and grass'
   - id: star-4
     type: sticky
     updated: [2026-11-15T20:00:00.000Z, agent:lead]
-    box: [11683, 5327, 290, green]
+    box: [14643, 9627, 290, green]
     text: A sea that is a sea at every height, from glitter seen from orbit to waves at the shore
   - id: star-5
     type: sticky
     updated: [2026-11-15T20:00:00.000Z, agent:lead]
-    box: [12018, 5327, 290, green]
+    box: [14978, 9627, 290, green]
     text: 'Three bodies, each read from how it moves: spirit (no bob, fast), bird (glides down, flaps to climb), walker. Go far by climbing'
   - id: star-6
     type: sticky
     updated: [2026-11-15T20:00:00.000Z, agent:lead]
-    box: [12353, 5328, 289, green]
+    box: [15313, 9628, 289, green]
     text: A phone in a child's hands as much as a laptop
   - id: star-7
     type: sticky
     updated: [2026-11-15T20:00:00.000Z, agent:lead]
-    box: [11653, 5572, 289, green]
+    box: [14613, 9872, 289, green]
     text: 'Your own map: a drawing loaded in the browser becomes a world the same way'
   - id: star-8
     type: sticky
     updated: [2026-11-15T20:00:00.000Z, agent:lead]
-    box: [11989, 5571, 292, green]
+    box: [14949, 9871, 292, green]
     text: 'Beyond: towns at the drawn cities, borders, people, animals'
   - id: star-9
     type: sticky
     updated: [2026-11-15T20:00:00.000Z, agent:lead]
-    box: [12330, 5578, 290, green]
+    box: [15290, 9878, 290, green]
     text: 'Infinite worlds: <url>#<seed> makes a whole world, the same for everyone down to a pebble on the beach. Ours is one exact world among them, and maybe the one every other world starts from. Under discussion.'
   - id: l-worlds
     type: line

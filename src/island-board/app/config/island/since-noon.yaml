@@ -2,46 +2,46 @@ items:
   - id: z-since-noon
     type: zone
     updated: [2026-12-05T06:15:00.000Z, agent:board]
-    box: [13760, -1900, 1240, 2230, green]
+    box: [13760, 5000, 1240, 2230, green]
     text: 'The black noon and the ripples — 12-03'
   - id: img-since-noon-black-before
     type: image
     updated: [2026-12-05T06:15:00.000Z, agent:board]
-    box: [13800, -1820, 560]
+    box: [13800, 5080, 560]
     src: images/since-noon-black-before.webp
     text: 'Faulted, the operator''s screenshot of 80285672 on his Mac, filed in the verdict as "the night is missing moonlight": `pnpm shoot:island --world 1 --look real --backend webgpu --shot night:6.50770,-5.23946,57.2,230.3,11.4,20.23`, at sun time 12:32. It was noon. The frame shows black land and a black sky, blue lumps of cloud and a lattice of stars.'
   - id: img-since-noon-black-after
     type: image
     updated: [2026-12-05T06:15:00.000Z, agent:board]
-    box: [14400, -1820, 560]
+    box: [14400, 5080, 560]
     src: images/since-noon-black-after.webp
     text: 'Not a fix: the same pose and the same code, shot headless on SwiftShader, which draws it fine. That is the clue: the fault lives in the operator''s Metal driver. The cause (cc7b5e09): the daylight table''s high-sun column took the square root of a cosine a hair past 1, a NaN, and everything lit by the table went black between about 10:40 and 13:20 sun time; the cosine is now clamped. The frame shows green land, a turquoise river and trees under a pale sky. The real night was also unlit, and was lit separately (84623f46); no frame of it is on the board yet.'
   - id: img-since-noon-faulted
     type: image
     updated: [2026-12-05T06:15:00.000Z, agent:board]
-    box: [13800, -1180, 560]
+    box: [13800, 5720, 560]
     src: images/since-noon-faulted.webp
     text: 'Before the clamp: the faulting frame, black but for a few dark steps at the bottom right. Pose not recorded in the repo; the lead was asked.'
   - id: img-since-noon-fixed
     type: image
     updated: [2026-12-05T06:15:00.000Z, agent:board]
-    box: [14400, -1180, 560]
+    box: [14400, 5720, 560]
     src: images/since-noon-fixed.webp
     text: 'After the clamp (cc7b5e09): the same pose. The frame shows a turquoise river between two green banks under cirrus. Of four shots at the fixed build (fixed-0 to fixed-3) this is the first.'
   - id: img-since-ripple-a
     type: image
     updated: [2026-12-05T06:15:00.000Z, agent:board]
-    box: [13800, -540, 560]
+    box: [13800, 6360, 560]
     src: images/since-ripple-a.webp
     text: 'Not a fix pair: two instants of one pose (two shots a second apart), to show the water moves. First instant: `pnpm shoot:island --world 1 --look real --backend webgpu --shot ripple:8.86800,-5.90742,29.9,260.1,10.5,0.5`. The frame shows a river with sun glitter between wooded banks.'
   - id: img-since-ripple-b
     type: image
     updated: [2026-12-05T06:15:00.000Z, agent:board]
-    box: [14400, -540, 560]
+    box: [14400, 6360, 560]
     src: images/since-ripple-b.webp
     text: 'The second instant, one second later (hours 0.5002778, same pose). The glitter has moved and its patches have changed shape, so the ripples ride the flow and evolve (3415eedd, cafe82b4, 14a097d5) instead of sliding as one sheet. Hard to see in stills.'
   - id: since-noon-note
     type: sticky
     updated: [2026-12-05T06:15:00.000Z, agent:board]
-    box: [13800, 100, 1160, yellow]
+    box: [13800, 7000, 1160, yellow]
     text: 'The operator''s verdict read the black frame as a night with no moon, and a night was built (84623f46: the moon, a night dome with stars, and a lens that opens up to six times in the dark). The black he saw was a NaN at noon on Metal. The headless frame at the same pose, drawn on SwiftShader, was never black, so the board's frames cannot show a driver-dependent fault; the operator's screenshots are the only witness.'
