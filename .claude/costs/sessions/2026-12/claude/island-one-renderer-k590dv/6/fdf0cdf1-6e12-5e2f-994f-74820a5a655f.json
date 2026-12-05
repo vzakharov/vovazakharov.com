@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 2740,
+    "inputTokens": 2768,
     "cacheWrite5mTokens": 112129,
-    "cacheWrite1hTokens": 3402262,
-    "cacheReadTokens": 287162875,
-    "outputTokens": 871028,
-    "thinkingTokens": 409190,
-    "responses": 1332,
-    "costUsd": 103.39094100000003
+    "cacheWrite1hTokens": 3426621,
+    "cacheReadTokens": 289200714,
+    "outputTokens": 878190,
+    "thinkingTokens": 411250,
+    "responses": 1345,
+    "costUsd": 104.13673280000003
   },
   "estimate": {
     "at": "2026-12-04T20:42:26.675Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_016Z4TKoDBfec1KkPu7fn97p",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-04T20:37:36.939Z",
-  "lastResponseAt": "2026-12-05T09:35:25.307Z",
+  "lastResponseAt": "2026-12-05T10:03:14.184Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 2720,
+    "inputTokens": 2748,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 3402262,
-    "cacheReadTokens": 286620070,
-    "outputTokens": 861659,
-    "thinkingTokens": 405672,
-    "responses": 1325,
-    "costUsd": 101.78617000000003
+    "cacheWrite1hTokens": 3426621,
+    "cacheReadTokens": 288657909,
+    "outputTokens": 868821,
+    "thinkingTokens": 407732,
+    "responses": 1338,
+    "costUsd": 102.53196180000003
   },
   "subagents": {
     "inputTokens": 20,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 2720,
+      "inputTokens": 2748,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 3402262,
-      "cacheReadTokens": 286620070,
-      "outputTokens": 861659,
-      "thinkingTokens": 405672,
-      "responses": 1325,
-      "costUsd": 101.78617000000003
+      "cacheWrite1hTokens": 3426621,
+      "cacheReadTokens": 288657909,
+      "outputTokens": 868821,
+      "thinkingTokens": 407732,
+      "responses": 1338,
+      "costUsd": 102.53196180000003
     },
     "claude-fable-5-2/standard": {
       "inputTokens": 20,
@@ -536,10 +536,12 @@
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 2115,
+        "estimatedUsd": 0.019881
       },
       "billedUsd": null
     }
@@ -553,7 +555,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1168,
+    ".md": 1167,
     ".json": 8,
     ".ts": 17877,
     ".wgsl": 5107,
