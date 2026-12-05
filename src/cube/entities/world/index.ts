@@ -46,6 +46,7 @@ export {
 export { PILL_RADIUS, pillQuads } from './model/pill';
 export { plant } from './model/plant';
 export { planted } from './model/planted';
+export { type Plaque, plaqueQuads, plaquesSeen } from './model/plaque';
 export {
   type Beyond,
   beyondOf,

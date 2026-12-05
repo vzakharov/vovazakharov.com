@@ -138,6 +138,9 @@ function swing(ajar: Ajar): {
 /** How far a door's frame reaches either side of its wall's line, in room sides. */
 export const DOORWAY_DEEP = WALL_HALF + DOOR.proud * METRE;
 
+/** How high over the slab a doorway's head starts, in room sides. */
+export const DOORWAY_HEAD = DOORWAY_CUT.height - JAMB_WIDE;
+
 /**
  * The frame lining `wall`'s doorway, each quad in the frame of the room it
  * faces into: a white jamb either side and a head, standing proud of both
@@ -154,7 +157,7 @@ export function doorFrame(wall: DoorWall): Quad[] {
       'wood',
       WHITE,
     );
-  const head = height - JAMB_WIDE;
+  const head = DOORWAY_HEAD;
   return own([
     ...block(from, from + JAMB_WIDE, 0, head),
     ...block(to - JAMB_WIDE, to, 0, head),
