@@ -187,7 +187,7 @@ export function portalAt(rolled: RolledMaze, wall: DoorWall): Portal | null {
   return found && isSameWall(found.wall, wall) ? found : null;
 }
 
-/** The most portals `portalsOf` lists, which floor 12's 4369 still fit under. */
+/** The most portals `portalsOf` lists, which floor 12's 5825 still fit under. */
 const LISTED_MOST = 2n ** 13n;
 
 /** Every portal of floor `n` by number, for a floor shallow enough to list. */
