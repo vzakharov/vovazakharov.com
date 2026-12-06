@@ -186,8 +186,9 @@ const pastWall = (far: Facing, quads: readonly Quad[]): Quad[] =>
 
 /**
  * The mesh for an eye at `pose`, seeing through the door `opened` as its
- * opener alone does; given `through`, a portal's far side, only what lies
- * past that wall, and `pose` must be in the room past it. Its floor's holes
+ * opener alone does, into the room behind it unless it leads `elsewhere`;
+ * given `through`, a portal's far side, only what lies past that wall, and
+ * `pose` must be in the room past it. Its floor's holes
  * are resolved first, since they decide which rooms of the floor below it
  * sees, and only then those rooms' own; which rooms sell is read off the
  * same answers. What it awaits is resolved once per room, so a pill taken
@@ -199,8 +200,9 @@ export async function build(
   bought: Holdings,
   opened: Ajar | null,
   through: Facing | null = null,
+  elsewhere = false,
 ): Promise<Mesh> {
-  const whole = sight(pose, FAR, withOpen(walls, opened));
+  const whole = sight(pose, FAR, withOpen(walls, elsewhere ? null : opened));
   const seen = through === null ? whole : sightBeyond(through, whole);
   const kept = (quads: readonly Quad[]): readonly Quad[] =>
     through === null ? quads : pastWall(through, quads);

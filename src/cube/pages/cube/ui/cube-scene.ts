@@ -6,6 +6,7 @@ import { themeOf } from '@/cube/entities/theme';
 import {
   type Ajar,
   eyeInFrame,
+  farSideOf,
   type InRoomOf,
   type Outside,
   type Pose,
@@ -142,9 +143,15 @@ export function mountCube(
   const timing = heldTiming(() => renderer);
   /** Counts purchases, so a mesh built before one is rebuilt. */
   let generation = 0;
-  /** What a mesh is built for: the eye's room and the door open, as of `generation`. */
+  /** Whether the door open shows another floor this instant, not the room behind it. */
+  const leadsAway = (): boolean =>
+    door !== null && farSideOf(door, now()) !== null;
+  /**
+   * What a mesh is built for: the eye's room, the door open and whether it
+   * leads elsewhere, as of `generation`.
+   */
   const meshKey = (target: Pose): string =>
-    `${roomKey(target)}#${String(generation)}#${door === null ? '' : `${roomKey(door)}${String(door.isEast)}`}`;
+    `${roomKey(target)}#${String(generation)}#${door === null ? '' : `${roomKey(door)}${String(door.isEast)}${leadsAway() ? '>' : ''}`}`;
   /** The mesh drawn, and `lenses`, the floors whose shaders it prepared. */
   let built: {
     key: string;
@@ -180,7 +187,7 @@ export function mountCube(
     key: string,
     opened: Ajar | null,
   ): Promise<void> => {
-    const mesh = await build(target, copy, bought(), opened);
+    const mesh = await build(target, copy, bought(), opened, null, leadsAway());
     const off = takenKey();
     const scenery = mesh.faces(taken);
     const floors = [
