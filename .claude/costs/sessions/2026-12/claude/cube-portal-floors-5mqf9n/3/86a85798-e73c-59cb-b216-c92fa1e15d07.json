@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 284,
+    "inputTokens": 351,
     "cacheWrite5mTokens": 160745,
-    "cacheWrite1hTokens": 371693,
-    "cacheReadTokens": 24816866,
-    "outputTokens": 88050,
-    "thinkingTokens": 30572,
-    "responses": 143,
-    "costUsd": 10.502778200000007
+    "cacheWrite1hTokens": 418691,
+    "cacheReadTokens": 32063299,
+    "outputTokens": 105316,
+    "thinkingTokens": 37654,
+    "responses": 176,
+    "costUsd": 12.673636800000004
   },
   "estimate": {
     "at": "2026-12-06T10:42:16.258Z",
@@ -72,18 +72,18 @@
   "url": "https://claude.ai/code/session_01MZoAKDwz3gc4MoYjSHsMnD",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-06T10:09:12.972Z",
-  "lastResponseAt": "2026-12-06T10:42:22.680Z",
+  "lastResponseAt": "2026-12-06T10:52:41.488Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 242,
+    "inputTokens": 309,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 371693,
-    "cacheReadTokens": 22335636,
-    "outputTokens": 69674,
-    "thinkingTokens": 19722,
-    "responses": 122,
-    "costUsd": 8.835119200000005
+    "cacheWrite1hTokens": 418691,
+    "cacheReadTokens": 29582069,
+    "outputTokens": 86940,
+    "thinkingTokens": 26804,
+    "responses": 155,
+    "costUsd": 11.005977800000002
   },
   "subagents": {
     "inputTokens": 42,
@@ -97,14 +97,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 284,
+      "inputTokens": 351,
       "cacheWrite5mTokens": 160745,
-      "cacheWrite1hTokens": 371693,
-      "cacheReadTokens": 24816866,
-      "outputTokens": 88050,
-      "thinkingTokens": 30572,
-      "responses": 143,
-      "costUsd": 10.502778200000007
+      "cacheWrite1hTokens": 418691,
+      "cacheReadTokens": 32063299,
+      "outputTokens": 105316,
+      "thinkingTokens": 37654,
+      "responses": 176,
+      "costUsd": 12.673636800000004
     }
   },
   "warnings": [],
@@ -143,7 +143,7 @@
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 810,
+    "chat": 920,
     "review": 0,
     "threads": 0
   },
