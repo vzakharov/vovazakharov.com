@@ -192,15 +192,14 @@ branch and run the dev server themselves. The ask is
 `/preview live [<site>] [1|2]`, or any wording that names a host — «на превью»,
 «на второе превью», «выложи на превью», "on preview" — and, on an unmerged
 branch, a plain «задеплой» or "deploy" (`.claude/rules/deployment.md` says when
-it means production instead), and "let's go with <option>" picking among options
-weighed in the session, which asks for the option built and published both; a
-bare `/preview` or «посмотри, как выглядит» is the screenshot pass above. With
-no site named, publish the one the branch changes, and ask only when it changes
-several. Offer it, without publishing, when the change is one that setup cannot
-show: a phone layout, a browser or machine they do not develop on, or behaviour
-that only a real host has. **Once a session has published a branch, it
-republishes after each visible change it pushes, unasked** — the operator
-looking at the preview is looking at that branch, in the same slot.
+it means production instead); a bare `/preview` or «посмотри, как выглядит» is
+the screenshot pass above. With no site named, publish the one the branch
+changes, and ask only when it changes several. Offer it, without publishing,
+when the change is one that setup cannot show: a phone layout, a browser or
+machine they do not develop on, or behaviour that only a real host has. **Once a
+session has published a branch, it republishes after each visible change it
+pushes, unasked** — the operator looking at the preview is looking at that
+branch, in the same slot.
 
 **With no slot named, the slot is the one this branch already holds, else the
 one published to longest ago** — the other is likelier to be in someone's hands
