@@ -14,10 +14,10 @@ export const PORTALS = {
   /** The last floor: all of its are members, having no floor below. */
   last: DEEPEST_FLOOR,
   /**
-   * One portal per this many rooms: ~15.5 rooms a door, one door in 46 a
-   * portal. Floor 6 keeps a single portal at any value from 683 up.
+   * One portal per this many rooms: ~15.5 rooms a door, one door in 31 a
+   * portal. Floor 6 holds two at any value from 410 to 682.
    */
-  roomsPerPortal: 720n,
+  roomsPerPortal: 480n,
   /** How long a family leads to one floor, every family turning on the same tick. */
   periodMs: 60_000,
   /** Jumps peak at every multiple of this many floors, up and down alike. */

@@ -58,7 +58,7 @@ describe('the portals of a floor', () => {
     );
     assert.deepEqual(portalsOf(rolled, 5), []);
     assert.throws(() => portalsOf(rolled, 30), RangeError);
-    assert.throws(() => portalNumbered(rolled, 6, 1n), RangeError);
+    assert.throws(() => portalNumbered(rolled, 6, 2n), RangeError);
   });
 
   it('a deep portal is found again from its wall', () => {

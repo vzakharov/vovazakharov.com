@@ -28,10 +28,10 @@ describe('a floor’s portal counts', () => {
     }
   });
 
-  it('one portal per 720 rooms, the first floor’s one included', () => {
+  it('one portal per 480 rooms, the first floor’s two included', () => {
     assert.deepEqual(
       floors(first, 10).map((n) => portalCount(n)),
-      [1n, 6n, 23n, 91n, 364n],
+      [2n, 9n, 34n, 137n, 546n],
     );
   });
 
@@ -46,10 +46,10 @@ describe('a floor’s portal counts', () => {
   });
 
   // The figures of the model's `network(f, { P: 7, land: 0, minHub: true })`.
-  it('holds the model’s heads: one on floor 7, then 4, 19, 96', () => {
+  it('holds the model’s heads: one on floor 7, then 5, 29, 144', () => {
     assert.deepEqual(
       floors(7, 10).map((n) => headCount(n)),
-      [1n, 4n, 19n, 96n],
+      [1n, 5n, 29n, 144n],
     );
   });
 
