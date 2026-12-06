@@ -110,7 +110,7 @@ const floorAt = (rolled: RolledMaze, portal: Portal, ms: number) =>
 
 describe('where a portal leads', () => {
   for (const seed of SEEDS) {
-    it(`seed ${seed}: a family leads to one portal a minute, and its floor’s are shut`, () => {
+    it(`seed ${seed}: a family leads to one portal a minute, which alone is shut`, () => {
       const rolled = maze(seed);
       for (let n: number = first; n <= 7; n += 1) {
         for (let number = 0n; number < headCount(n); number += 1n) {
@@ -125,13 +125,32 @@ describe('where a portal leads', () => {
             assert.equal(portalTarget(rolled, far, 1, ms), null);
             for (const [i, portal] of family.entries()) {
               const isShut = targets[i] === null;
-              assert.equal(isShut, portal.wall.n === far.wall.n);
+              const isFar =
+                portal.wall.n === far.wall.n && portal.number === far.number;
+              assert.equal(isShut, isFar);
             }
           }
         }
       }
     });
   }
+
+  it('leads a member to a sibling on its own floor, while the family is there', () => {
+    const rolled = maze('8675309');
+    const head = portalNumbered(rolled, 6, 0n);
+    const epoch = Array.from({ length: 400 }, (_, i) => i).find(
+      (i) => floorAt(rolled, head, during(i)) === 8,
+    );
+    assert.ok(epoch !== undefined, 'the family never stood on floor 8');
+    const ms = during(epoch);
+    const siblings = familyDownTo(rolled, 6, 0n, 8).filter(
+      ({ wall }) => wall.n === 8,
+    );
+    assert.ok(siblings.length > 1);
+    const led = siblings.map((p) => portalTarget(rolled, p, 1, ms)?.portal);
+    assert.equal(led.filter((far) => far === undefined).length, 1);
+    for (const far of led) if (far !== undefined) assert.equal(far.wall.n, 8);
+  });
 
   it('a family holds its floor for a minute, every family turning on the same tick', () => {
     const rolled = maze('1');
@@ -192,7 +211,7 @@ describe('where a portal leads', () => {
 
 describe('when a shut portal opens', () => {
   for (const seed of SEEDS) {
-    it(`seed ${seed}: at the first minute its family turns from its floor`, () => {
+    it(`seed ${seed}: at the first minute its family turns from it`, () => {
       const rolled = maze(seed);
       for (const portal of [...portalsOf(rolled, 7), ...portalsOf(rolled, 8)]) {
         for (let epoch = 0; epoch < 6; epoch += 1) {
@@ -228,7 +247,7 @@ describe('a deep floor’s portals', () => {
         (count * BigInt(i)) / 101n,
       );
       const far = portalTarget(rolled, portal, 1, during(i))?.portal;
-      assert.notEqual(far?.wall.n, last - 1);
+      assert.notDeepEqual(far, portal);
     }
     const ms = (performance.now() - start) / probes;
     assert.ok(ms < 20, `${ms} ms a portal and its target`);

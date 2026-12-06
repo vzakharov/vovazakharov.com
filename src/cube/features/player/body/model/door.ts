@@ -174,6 +174,10 @@ export function carriedThrough(
 /** A body at its pose, and the door it opened, until that door has shut behind it. */
 export type HoldingDoor = Posed & { door: OpenDoor | null };
 
-/** Whether the frame that left `from` and made a body with `door` open at `pose` carried it through a portal. */
+/**
+ * Whether the frame that left `from` and made a body with `door` open at
+ * `pose` carried it through a portal to another floor: one to its own floor
+ * leaves it where a floor's address still holds.
+ */
 export const isCarried = (from: Pose, { pose, door }: HoldingDoor): boolean =>
   door !== null && pose.n !== from.n;

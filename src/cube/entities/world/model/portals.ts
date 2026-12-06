@@ -276,11 +276,17 @@ export function familyOf(rolled: RolledMaze, portal: Portal): Portal {
 /** The far end of a crossing: the portal come out of, and the room stood in. */
 export type PortalTarget = InRoomOf & { portal: Portal };
 
+/** Whether `active` is `portal` itself, which then leads nowhere but back. */
+const isItself = (
+  active: Numbered & { floor: number },
+  portal: Portal,
+): boolean => active.floor === portal.wall.n && active.number === portal.number;
+
 /**
  * Where `portal` leads at `epochMs`, for one crossing it `toward` its east or
  * south room (1) or its west or north one (−1): the portal its family leads
- * to, and the room beyond it on the same side. Null while `portal` is shut:
- * while its family leads to the floor it stands on.
+ * to, on its own floor as readily as any other, and the room beyond it on the
+ * same side. Null while `portal` is shut: while its family leads to it.
  */
 export function portalTarget(
   rolled: RolledMaze,
@@ -289,7 +295,7 @@ export function portalTarget(
   epochMs: number,
 ): PortalTarget | null {
   const active = activeOf(rolled, familyAt(headFor(portal)), epochOf(epochMs));
-  if (active.floor === portal.wall.n) return null;
+  if (isItself(active, portal)) return null;
   const far = portalNumbered(rolled, active.floor, active.number);
   const { n, x, y, isEast } = far.wall;
   const step = toward === 1 ? 1n : 0n;
@@ -298,17 +304,17 @@ export function portalTarget(
 }
 
 /**
- * How many periods on `shutUntil` still looks: a floor holds its family's
- * turn at odds of one half at most, so a portal shut this long is shut at
- * odds under 2⁻⁶⁰.
+ * How many periods on `shutUntil` still looks: a portal holds its family's
+ * turn at odds of one half at most, so one shut this long is shut at odds
+ * under 2⁻⁶⁰.
  */
 const SHUT_SCAN = 60;
 
 /**
  * The first moment from `epochMs` on at which `portal` leads anywhere:
  * `epochMs` itself for an open one, the start of the first period its family
- * turns from its floor for a shut one, and null for one still shut
- * `SHUT_SCAN` periods on.
+ * turns from it for a shut one, and null for one still shut `SHUT_SCAN`
+ * periods on.
  */
 export function shutUntil(
   rolled: RolledMaze,
@@ -318,7 +324,7 @@ export function shutUntil(
   const family = familyAt(headFor(portal));
   const now = epochOf(epochMs);
   for (let epoch = now; epoch <= now + SHUT_SCAN; epoch += 1) {
-    if (activeOf(rolled, family, epoch).floor === portal.wall.n) continue;
+    if (isItself(activeOf(rolled, family, epoch), portal)) continue;
     return epoch === now ? epochMs : epoch * PORTALS.periodMs;
   }
   return null;
