@@ -4,7 +4,7 @@ import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { METRE } from '@/cube/shared/lib/room-shape';
 import { scaled as times, type Vec3 } from '@/cube/shared/lib/vec';
 
-import { DOORWAY_DEEP, DOORWAY_HEAD, type Facing, fromOtherSide } from './door';
+import { DOORWAY_HEAD, type Facing, fromOtherSide, LEAF_HALF } from './door';
 import { wallsAround } from './doorway';
 import { walledRooms } from './geometry';
 import type { RolledMaze } from './maze';
@@ -24,8 +24,6 @@ const PLAQUE = {
   spread: 0.28,
   /** A cord's thickness. */
   cord: 0.005,
-  /** How far out from the frame's face the plank hangs. */
-  off: 0.008,
   /** The furthest a plank hangs askew, in radians. */
   askew: 0.12,
 } as const;
@@ -53,7 +51,9 @@ const looks = rollWith(Looks, pathHash(planted.seed));
 /**
  * One face of a shut portal's plaque, hung in the doorway of `wall` facing
  * into the room `toward` it: turned `tilt` radians off level, its scrawl in
- * the `hand` its portal rolled, one hand for both faces.
+ * the `hand` its portal rolled, one hand for both faces. It hangs inside the
+ * shut leaf's thickness, so only a door opened shows it: a closed portal looks
+ * like any door, and a shut one, opened, leads into the room behind it.
  */
 export type Plaque = Facing & { tilt: number; hand: number };
 
@@ -90,7 +90,8 @@ export function plaqueQuads(plaque: Plaque): { plank: Quad; cords: Quad[] } {
   // Rightward for a reader in the room, so (right, up) faces them.
   const right = run(isEast ? -toward : toward, 0, 0);
   const out = run(0, toward, 0);
-  const across = toward * (DOORWAY_DEEP + PLAQUE.off * METRE);
+  // Halfway into the shut leaf, so its two faces hang back to back inside it.
+  const across = (toward * LEAF_HALF) / 2;
   const head = at(DOORWAY_CUT.middle, across, DOORWAY_HEAD);
   const top = minus(head, times(UP, PLAQUE.drop * METRE));
   const [cos, sin] = [Math.cos(tilt), Math.sin(tilt)];

@@ -1,9 +1,7 @@
 import { clockAt } from '@/cube/shared/lib/clock';
 import {
-  type DoorWall,
   type Facing,
   farSideOf,
-  maintenanceOf,
   type Pose,
   type Quad,
   type Room,
@@ -194,13 +192,11 @@ export function walk(
   /** The instant a frame is drawn at: a script's stopped clock, or the time. */
   const now = (): number => (input === null ? script.now() : Date.now());
   /**
-   * The walls at the frame's instant: a portal shut for maintenance is no
-   * door, and an open one leads where it does.
+   * The walls at the frame's instant: an open portal leads where it does, and
+   * a shut one, a door all the same, into the room behind it.
    */
   const ways = {
     ...plantedWalls,
-    isDoor: (wall: DoorWall) =>
-      plantedWalls.isDoor(wall) && maintenanceOf(wall, now()) === null,
     beyond: (door: Facing) => farSideOf(door, now()),
   };
   const { isDoor } = ways;

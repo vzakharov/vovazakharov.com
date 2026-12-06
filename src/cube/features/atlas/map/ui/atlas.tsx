@@ -15,7 +15,7 @@ import type { Sized } from '@/kernel/shared/typings';
 import { installConsole } from '@/cube/shared/console';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
 import { storedSwitch } from '@/cube/shared/lib/stored-switch';
-import { isPortal, planted, type Pose } from '@/cube/entities/world';
+import { farSideOf, isPortal, planted, type Pose } from '@/cube/entities/world';
 
 import { type Charting, sighted } from '../../sight';
 import { type Steer, type Steered, steered, STEERS } from '../model/steer';
@@ -188,8 +188,13 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
       setAway(now === null);
       setForgetful(!store.remembers());
       if (now !== null) {
-        const { pose, opened } = now;
-        store.remember(pose.n, sighted(floorPlan, pose, now, opened));
+        const { pose, opened, epochMs } = now;
+        // An open portal's doorway shows another floor; a shut one's, the room behind.
+        const behind =
+          opened !== null && farSideOf(opened, epochMs) === null
+            ? opened
+            : null;
+        store.remember(pose.n, sighted(floorPlan, pose, now, behind));
         if (opened !== null && isPortal(opened)) store.discover(opened);
         draw(cornerRef.current, pose, centredOn(pose, pose, CORNER_SIDE));
       }

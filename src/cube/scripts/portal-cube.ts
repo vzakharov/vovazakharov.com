@@ -2,8 +2,10 @@
  * Shoots a portal door of `/cube` at eye level, on the dev server: shut,
  * open on the rooms it leads to, open a minute on, when it leads elsewhere,
  * and from the far side, just through it and looking back; then a portal of
- * the floor shut for maintenance, in the first minute that shuts one, its
- * plaque from both sides and a second on. The door is the floor's first portal open at the minute shot. Chromium
+ * the floor shut for maintenance, in the first minute that shuts one: closed,
+ * looking like any door, then opened on its plaque from both sides and a
+ * second on. The door is the floor's first portal open at the minute shot.
+ * Chromium
  * runs WebGPU on SwiftShader, so the frames say what the scene draws, not how
  * fast.
  *
@@ -175,13 +177,20 @@ await withCubePage(async ({ shoot, setClock }) => {
   );
   const { way: shut, at: shutAt } = shutOn(FLOOR);
   const facingShut = before(shut, BACK);
+  // The plaque hangs inside the shut leaf, so only a door opened shows it.
+  const openShut = { door: { ...shut, angle: LEAF_OPEN } };
   await setClock(shutAt);
-  await shoot(named('plaque'), facingShut);
-  await shoot(named('plaque-far-face'), {
-    ...before(shut, 1 - BACK),
-    ...roomBeyond(shut),
-    yaw: facingShut.yaw + Math.PI,
-  });
+  await shoot(named('plaque-shut'), facingShut);
+  await shoot(named('plaque'), facingShut, openShut);
+  await shoot(
+    named('plaque-far-face'),
+    {
+      ...before(shut, 1 - BACK),
+      ...roomBeyond(shut),
+      yaw: facingShut.yaw + Math.PI,
+    },
+    { door: { ...shut, toward: -1, angle: LEAF_OPEN } },
+  );
   await setClock(shutAt + 1000);
-  await shoot(named('plaque-a-second-on'), facingShut);
+  await shoot(named('plaque-a-second-on'), facingShut, openShut);
 });

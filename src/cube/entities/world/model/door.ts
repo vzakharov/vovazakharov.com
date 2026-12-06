@@ -106,6 +106,9 @@ export const DOORWAY_CLEAR = {
 /** The leaf's width, in room sides. */
 const LEAF_WIDE = DOORWAY_CLEAR.to - DOORWAY_CLEAR.from;
 
+/** How far a shut leaf reaches either side of its wall's line, in room sides. */
+export const LEAF_HALF = (DOOR.thick / 2) * METRE;
+
 /**
  * Where the leaf of `ajar` stands, in its wall's frame: its hinge `along`
  * the wall, and its free edge `along` and `across` it.

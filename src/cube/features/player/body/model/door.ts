@@ -113,8 +113,8 @@ export function swung(door: OpenDoor, pose: Pose, dt: number): OpenDoor | null {
 
 /**
  * `door` as the body still holds it among walls whose doors `isDoor` says:
- * begun to shut where its wall has stopped being a door — a portal shut for
- * maintenance — so it is no way through.
+ * begun to shut where its wall has stopped being a door, so it is no way
+ * through.
  */
 export function stillHeld(
   door: OpenDoor | null,

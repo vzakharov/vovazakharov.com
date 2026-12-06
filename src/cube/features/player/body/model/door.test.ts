@@ -242,13 +242,17 @@ describe('play with a portal door', () => {
     assert.ok(back.door !== null && isSameWall(back.door, DOOR));
   });
 
-  it('cannot walk back through a far door shut for maintenance', () => {
-    const shut: Ways = { ...portal, isDoor: (wall) => isSameWall(wall, DOOR) };
-    const through = played(open, ahead, 0.5, shut);
+  it('walks back through a far door shut for maintenance into the room behind it', () => {
+    const shut: Ways = {
+      ...portal,
+      beyond: ({ toward, ...wall }) =>
+        isSameWall(wall, DOOR) ? { ...FAR, toward } : null,
+    };
+    const through = played(open, ahead, 0.3, shut);
     assert.equal(through.pose.n, 8);
-    assert.notEqual(through.door?.shutAt ?? null, null);
     const back = played(through, { ...ahead, walk: -1 }, 0.6, shut);
     const { n, x, y } = back.pose;
-    assert.deepEqual({ n, x, y }, { n: 8, x: 4n, y: 7n });
+    assert.deepEqual({ n, x, y }, { n: 8, x: 4n, y: 6n });
+    assert.ok(back.door !== null && isSameWall(back.door, FAR));
   });
 });
