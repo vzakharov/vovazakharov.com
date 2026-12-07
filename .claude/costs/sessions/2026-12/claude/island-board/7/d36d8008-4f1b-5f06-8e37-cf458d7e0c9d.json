@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 69,
+    "inputTokens": 96,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 315577,
-    "cacheReadTokens": 5425992,
-    "outputTokens": 18822,
-    "thinkingTokens": 4987,
-    "responses": 33,
-    "costUsd": 2.8403481
+    "cacheWrite1hTokens": 332582,
+    "cacheReadTokens": 8777528,
+    "outputTokens": 25149,
+    "thinkingTokens": 6710,
+    "responses": 47,
+    "costUsd": 3.7733433000000005
   },
   "estimate": {
     "at": "2026-12-07T14:53:13.403Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01MZoAKEjv2zhzUXV1EZrwA2",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T14:45:31.901Z",
-  "lastResponseAt": "2026-12-07T14:53:34.319Z",
+  "lastResponseAt": "2026-12-07T14:54:52.446Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 69,
+    "inputTokens": 96,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 315577,
-    "cacheReadTokens": 5425992,
-    "outputTokens": 18822,
-    "thinkingTokens": 4987,
-    "responses": 33,
-    "costUsd": 2.8403481
+    "cacheWrite1hTokens": 332582,
+    "cacheReadTokens": 8777528,
+    "outputTokens": 25149,
+    "thinkingTokens": 6710,
+    "responses": 47,
+    "costUsd": 3.7733433000000005
   },
   "subagents": {
     "inputTokens": 0,
@@ -87,21 +87,21 @@
       "costUsd": 1.1461823
     },
     "claude-opus-5-5/standard": {
-      "inputTokens": 14,
+      "inputTokens": 41,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 167394,
-      "cacheReadTokens": 1431689,
-      "outputTokens": 3431,
-      "thinkingTokens": 1433,
-      "responses": 7,
-      "costUsd": 1.6941658
+      "cacheWrite1hTokens": 184399,
+      "cacheReadTokens": 4783225,
+      "outputTokens": 9758,
+      "thinkingTokens": 3156,
+      "responses": 21,
+      "costUsd": 2.627161
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 65,
+    "chat": 75,
     "review": 0,
     "threads": 0
   },
@@ -113,7 +113,7 @@
     ".ts": 16005,
     ".wgsl": 3952,
     ".tsx": 6,
-    ".yaml": 687,
+    ".yaml": 716,
     ".scss": 7
   }
 }
