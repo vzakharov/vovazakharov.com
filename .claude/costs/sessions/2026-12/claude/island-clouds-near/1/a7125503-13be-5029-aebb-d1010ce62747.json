@@ -1,0 +1,115 @@
+{
+  "total": {
+    "inputTokens": 172,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 183268,
+    "cacheReadTokens": 15597406,
+    "outputTokens": 35886,
+    "thinkingTokens": 14251,
+    "responses": 82,
+    "costUsd": 5.304033200000001
+  },
+  "estimate": {
+    "at": "2026-12-07T15:07:31.015Z",
+    "subjectLine": "fix: the island's near clouds: walls, curtain, runaway steps, grain",
+    "parts": [
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "volumetric march bounds, scatter bounds and light march need someone who has debugged raymarchers before"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "judging cloud shape (taper, base, slabs) against what cumulus look like"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "qa",
+        "comment": "before/after pairs and regression poses on a software rasterizer"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-07T15:07:23.805Z",
+    "contextTokens": 122196,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 49817,
+      "cacheReadTokens": 483595,
+      "outputTokens": 1305,
+      "thinkingTokens": 73,
+      "responses": 5,
+      "costUsd": 0.5213949999999999
+    }
+  },
+  "sessionId": "a7125503-13be-5029-aebb-d1010ce62747",
+  "branch": "claude/island-clouds-near",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a team member of the island's third run, package `clouds-near`, working on branch `claude/island-clouds-near` (create it from the checked-out `claude/is…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKCbqJKuUQV2XE4RvEU",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-07T15:07:09.480Z",
+  "lastResponseAt": "2026-12-07T15:42:15.962Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 172,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 183268,
+    "cacheReadTokens": 15597406,
+    "outputTokens": 35886,
+    "thinkingTokens": 14251,
+    "responses": 82,
+    "costUsd": 5.304033200000001
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 172,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 183268,
+      "cacheReadTokens": 15597406,
+      "outputTokens": 35886,
+      "thinkingTokens": 14251,
+      "responses": 82,
+      "costUsd": 5.304033200000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 14,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 1492,
+    ".json": 8,
+    ".ts": 18004,
+    ".wgsl": 5183,
+    ".tsx": 6,
+    ".yaml": 332,
+    ".scss": 7
+  }
+}

@@ -72,14 +72,21 @@ fn heapsTop(base: f32, ceil: f32, amount: f32) -> f32 {
   return select(ceil, max(ceil, base + CONGESTUS_DEPTH), amount > -0.6);
 }
 
+/// How far over a ball's own number the field that lets it stand must be for
+/// it to stand whole: under that the ball is smaller, so where the field
+/// falls across a heap the heap shrinks toward its edge rather than being cut
+/// off there in a wall from its base to its top.
+const HEAP_GROWTH = 0.12;
+
 /// One scatter's balls the sphere through `at` cuts, `at` on it in lattice
-/// cells, sized by `sizes` as `HEAP_SIZES` is and domed as `round` says: x
-/// the tallest rise of a ball whose own number is under `stands`, cells,
-/// falling on below 0 past its outline, as far as the block's walls let it; y
-/// how far, in cells, `at` may move before it reaches any ball whose number
-/// is under `bound`, 0 inside one; z how deep inside the deepest ball under
-/// `cover` it is, 1 at a centre; w how far it is from the nearest ball under
-/// `stands`, over that ball's reach.
+/// cells, sized by `sizes` as `HEAP_SIZES` is and domed as `round` says. A
+/// ball stands by how far its own number is under `stands`, or under
+/// `ring.x` where a share `ring.y` of a ring stands at `at`: x the tallest
+/// rise of a standing ball, cells, falling on below 0 past its outline, as
+/// far as the block's walls let it; y how far, in cells, `at` may move before
+/// it reaches any ball whose number is under `bound`, 0 inside one; z how
+/// deep inside the deepest ball under `cover` it is, 1 at a centre; w how far
+/// it is from the nearest standing ball, over that ball's reach.
 /// A ball reaches half a cell at most, so it lies in the two cells nearest
 /// along each axis, and any other is as far as `at` is from that block's
 /// walls, less half a cell.
@@ -87,6 +94,7 @@ fn scatter(
   at: vec3f,
   cover: f32,
   stands: f32,
+  ring: vec2f,
   bound: f32,
   sizes: vec4f,
   round: f32,
@@ -102,7 +110,7 @@ fn scatter(
   // No ball reaches over half a cell, so one past two of its reaches is as
   // far as any the block's walls leave out.
   var nearest = 2.0;
-  let widest = max(bound, max(cover, stands));
+  let widest = max(max(bound, cover), max(stands, ring.x));
   if (widest <= 0.0) {
     return vec4f(0.0, clear, 0.0, nearest);
   }
@@ -127,13 +135,26 @@ fn scatter(
     if (own < cover) {
       within = max(within, inside);
     }
-    if (own < stands) {
-      nearest = min(nearest, away / reach);
+    // Its height grows with how far it stands and its reach with the root of
+    // that, so its dome keeps its shape as it grows.
+    let grown =
+      max(
+        smoothstep(0.0, HEAP_GROWTH, stands - own),
+        ring.y * smoothstep(0.0, HEAP_GROWTH, ring.x - own),
+      );
+    if (grown > 0.0) {
+      // The grown reach, squared.
+      let squared = reach * reach * grown;
+      nearest = min(nearest, away * inverseSqrt(squared));
+      let cut = 1.0 - (away * away) / squared;
       let tall = mix(sizes.z, sizes.w, size);
       rise =
         max(
           rise,
-          tall * reach * select(pow(inside, round), section, section < 0.0),
+          tall
+            * reach
+            * grown
+            * select(pow(max(cut, 0.0), round), cut, cut < 0.0),
         );
     }
   }
@@ -205,6 +226,7 @@ fn heapsAt(
       bent / CLUSTER_SPAN,
       cover,
       clusterShown,
+      vec2f(0.0),
       clusterShown,
       CLUSTER_SIZES,
       HEAP_ROUND,
@@ -229,6 +251,7 @@ fn heapsAt(
       bent / HEAP_SPAN,
       crowd,
       crowd,
+      vec2f(0.0),
       most,
       HEAP_SIZES,
       HEAP_ROUND,
@@ -236,16 +259,20 @@ fn heapsAt(
     );
   // The small heaps crowd in a ring about each large one's rim, welded on as
   // its lobes, so a heap's outline is a clover rather than a disc however far
-  // it is seen from; a quarter of them stand loose.
+  // it is seen from; a quarter of them stand loose. The ring is narrower than
+  // a small heap, so it sets how far a small heap grows, never whether it
+  // stands at all.
   let rim =
     smoothstep(0.6, 1.0, heaps.w) * (1.0 - smoothstep(1.0, 1.4, heaps.w));
-  let spare = clamp(cover * lumped * (0.25 + 2.5 * rim), 0.0, 1.0);
+  let loose = clamp(0.25 * cover * lumped, 0.0, 1.0);
+  let ringed = clamp(2.75 * cover * lumped, 0.0, 1.0);
   let small =
     scatter(
       bent / SMALL_SPAN,
-      spare,
-      spare,
-      clamp(2.75 * cover * lumped, 0.0, 1.0),
+      loose,
+      loose,
+      vec2f(ringed, rim),
+      ringed,
       SMALL_SIZES,
       SMALL_ROUND,
       0x5e0c27b3u,
