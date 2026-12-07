@@ -35,6 +35,10 @@ const viewOf = (near: readonly Room[]): View => ({
 const keysOf = (hints: readonly Hung[]): string[] =>
   hints.map(({ room }) => roomKey(room));
 
+/** The rooms `wall` stands between, as `hintsBeside` orders them. */
+const roomsBeside = (wall: DoorWall): Room[] =>
+  hintsBeside(wall).map(({ room }) => room);
+
 /** The board's extent along its wall, and how far off the wall's line, in its room's frame. */
 function along(hint: Hung, isEast: boolean) {
   const [facet] = hintFacets(hint, { origin: [0, 0, 0], roomSide: 1 });
@@ -102,7 +106,7 @@ describe('firstPortal', () => {
 
 describe('hintsSeen', () => {
   const portal = firstPortal(rolled);
-  const sides = hintsBeside(portal.wall).map(({ room }) => room);
+  const sides = roomsBeside(portal.wall);
 
   it('shows both boards of the first portal with both its rooms in view', () => {
     assert.deepEqual(
@@ -126,11 +130,9 @@ describe('hintsSeen', () => {
     ];
     assert.ok(others.length > 0);
     for (const { wall } of others) {
-      const rooms = hintsBeside(wall)
-        .map(({ room }) => room)
-        .filter(
-          (room) => !sides.some((side) => roomKey(side) === roomKey(room)),
-        );
+      const rooms = roomsBeside(wall).filter(
+        (room) => !sides.some((side) => roomKey(side) === roomKey(room)),
+      );
       assert.deepEqual(hintsSeen(rolled, viewOf(rooms)), []);
     }
   });
@@ -140,7 +142,7 @@ describe('the planted world’s first portal', () => {
   const world = maze(planted.seed);
   const { wall } = firstPortal(world);
 
-  const rooms = hintsBeside(wall).map(({ room }) => room);
+  const rooms = roomsBeside(wall);
 
   // A room with a door never sells, so no sale sign hangs over the hint.
   it('never sells a room beside it, whatever is bought around it', () => {
@@ -152,14 +154,13 @@ describe('the planted world’s first portal', () => {
           wallMount(walls, room),
         ]),
       );
-      assert.equal(
-        lotSign(walls, new Map(), room, () => false),
-        null,
-      );
-      assert.equal(
-        lotSign(walls, around, room, () => false),
-        null,
-      );
+      const holdings: readonly Holdings[] = [new Map(), around];
+      for (const bought of holdings) {
+        assert.equal(
+          lotSign(walls, bought, room, () => false),
+          null,
+        );
+      }
     }
   });
 
