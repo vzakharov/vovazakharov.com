@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 630,
+    "inputTokens": 638,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 919256,
-    "cacheReadTokens": 70071162,
-    "outputTokens": 191235,
-    "thinkingTokens": 64143,
-    "responses": 329,
-    "costUsd": 36.3767684
+    "cacheWrite1hTokens": 923135,
+    "cacheReadTokens": 71200308,
+    "outputTokens": 192154,
+    "thinkingTokens": 64297,
+    "responses": 333,
+    "costUsd": 36.7014856
   },
   "estimate": {
     "at": "2026-12-07T15:00:59.690Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAGwx8MqiL1Mn5Fnxq",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T14:37:58.017Z",
-  "lastResponseAt": "2026-12-07T22:30:57.579Z",
+  "lastResponseAt": "2026-12-07T22:39:26.891Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 630,
+    "inputTokens": 638,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 919256,
-    "cacheReadTokens": 70071162,
-    "outputTokens": 191235,
-    "thinkingTokens": 64143,
-    "responses": 329,
-    "costUsd": 36.3767684
+    "cacheWrite1hTokens": 923135,
+    "cacheReadTokens": 71200308,
+    "outputTokens": 192154,
+    "thinkingTokens": 64297,
+    "responses": 333,
+    "costUsd": 36.7014856
   },
   "subagents": {
     "inputTokens": 0,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 630,
+      "inputTokens": 638,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 919256,
-      "cacheReadTokens": 70071162,
-      "outputTokens": 191235,
-      "thinkingTokens": 64143,
-      "responses": 329,
-      "costUsd": 36.3767684
+      "cacheWrite1hTokens": 923135,
+      "cacheReadTokens": 71200308,
+      "outputTokens": 192154,
+      "thinkingTokens": 64297,
+      "responses": 333,
+      "costUsd": 36.7014856
     }
   },
   "warnings": [],
@@ -180,7 +180,7 @@
           "Bash": 1
         },
         "estimatedTokens": 464,
-        "estimatedUsd": 0.0137344
+        "estimatedUsd": 0.0141056
       },
       "billedUsd": null
     }
@@ -197,8 +197,8 @@
     ".md": 1821,
     ".patch": 52,
     ".json": 8,
-    ".ts": 18409,
-    ".wgsl": 5333,
+    ".ts": 18410,
+    ".wgsl": 5334,
     ".tsx": 6,
     ".yaml": 332,
     ".scss": 7
