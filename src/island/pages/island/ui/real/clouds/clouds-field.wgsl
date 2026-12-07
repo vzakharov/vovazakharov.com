@@ -30,9 +30,7 @@ struct Weather {
 
 /// The volume `map`, `texels` a side, at the point `about` the eye on the
 /// anchor `which`, stretched `stretch` times along each axis — whole times,
-/// or the anchor's wrap would show — filtered over `footprint` metres. A
-/// texel spans the period over its most-stretched axis, so the level follows
-/// that axis: a coarser one would let the tile beat against the pixels.
+/// or the anchor's wrap would show — filtered over `footprint` metres.
 fn noiseOn(
   which: i32,
   about: vec3f,
@@ -43,8 +41,7 @@ fn noiseOn(
 ) -> vec4f {
   let period = CLOUDS_PERIODS[which];
   let at = (clouds.anchor[which].xyz + about) / period * stretch;
-  let finest = max(stretch.x, max(stretch.y, stretch.z));
-  let level = max(log2(footprint * texels * finest / period), 0.0);
+  let level = max(log2(footprint * texels / period), 0.0);
   if (detail) {
     return textureSampleLevel(detailMap, cloudSampler, at, level);
   }
