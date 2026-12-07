@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 654,
+    "inputTokens": 672,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 581747,
-    "cacheReadTokens": 61809946,
-    "outputTokens": 137688,
-    "thinkingTokens": 56290,
-    "responses": 323,
-    "costUsd": 19.77234119999999
+    "cacheWrite1hTokens": 646821,
+    "cacheReadTokens": 63297012,
+    "outputTokens": 142425,
+    "thinkingTokens": 56531,
+    "responses": 332,
+    "costUsd": 20.68515839999999
   },
   "estimate": {
     "at": "2026-12-07T15:03:46.187Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01MZoAKCNVP2rjSFWfPbFdxx",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T15:03:33.383Z",
-  "lastResponseAt": "2026-12-07T20:16:59.314Z",
+  "lastResponseAt": "2026-12-07T20:34:11.894Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 654,
+    "inputTokens": 672,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 581747,
-    "cacheReadTokens": 61809946,
-    "outputTokens": 137688,
-    "thinkingTokens": 56290,
-    "responses": 323,
-    "costUsd": 19.77234119999999
+    "cacheWrite1hTokens": 646821,
+    "cacheReadTokens": 63297012,
+    "outputTokens": 142425,
+    "thinkingTokens": 56531,
+    "responses": 332,
+    "costUsd": 20.68515839999999
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 654,
+      "inputTokens": 672,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 581747,
-      "cacheReadTokens": 61809946,
-      "outputTokens": 137688,
-      "thinkingTokens": 56290,
-      "responses": 323,
-      "costUsd": 19.77234119999999
+      "cacheWrite1hTokens": 646821,
+      "cacheReadTokens": 63297012,
+      "outputTokens": 142425,
+      "thinkingTokens": 56531,
+      "responses": 332,
+      "costUsd": 20.68515839999999
     }
   },
   "warnings": [],
@@ -148,7 +148,36 @@
           "Bash": 1
         },
         "estimatedTokens": 8445,
-        "estimatedUsd": 0.1858266
+        "estimatedUsd": 0.19089360000000002
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-07T20:33:34.155Z",
+      "trigger": "auto",
+      "compactedFrom": 266628,
+      "summaryChars": 12919,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "docs/remove-before-merging/island-one-renderer-k590dv/reports/globe-light.md",
+        "endedAt": "2026-12-07T20:33:50.649Z",
+        "contextTokens": 129077,
+        "spend": {
+          "inputTokens": 6,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 59051,
+          "cacheReadTokens": 314855,
+          "outputTokens": 582,
+          "thinkingTokens": 128,
+          "responses": 3,
+          "costUsd": 0.5470430000000001
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
@@ -162,7 +191,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1573,
+    ".md": 1581,
     ".json": 8,
     ".ts": 18279,
     ".wgsl": 5263,
