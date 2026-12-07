@@ -10,20 +10,26 @@
     "costUsd": 19.278013900000015
   },
   "estimate": {
-    "at": "2026-12-05T06:08:13.264Z",
-    "subjectLine": "content: island board — since-verdict zones, fails, layout and rebuild",
+    "at": "2026-12-07T14:36:53.921Z",
+    "subjectLine": "content: island board — new zones, drag fix, multi-select and cuts",
     "parts": [
       {
         "hours": 3.0,
         "grade": "senior",
         "role": "technical-artist",
-        "comment": "curating ~40 frames into before/after pairs with poses and commands, and laying out four zones"
+        "comment": "curating ~60 frames from the lead into honest before/after pairs with poses and commands, then halving them, takes an eye for what a frame shows"
       },
       {
-        "hours": 1.0,
+        "hours": 2.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "the drag-position bug and multi-select are routine pointer-state work in an existing board component"
+      },
+      {
+        "hours": 1.5,
         "grade": "senior",
         "role": "producer",
-        "comment": "reconciling the lead's poses and the operator's layout asks, publishing the board"
+        "comment": "reconciling the lead's feeds with the operator's live layout, DB syncs and republishes without clobbering moves"
       }
     ],
     "comment": null
