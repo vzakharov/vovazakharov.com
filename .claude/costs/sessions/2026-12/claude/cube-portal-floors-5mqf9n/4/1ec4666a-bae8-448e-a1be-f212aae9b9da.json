@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 90,
+    "inputTokens": 133,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 158395,
-    "cacheReadTokens": 7505251,
-    "outputTokens": 35538,
-    "thinkingTokens": 11370,
-    "responses": 45,
-    "costUsd": 3.4793302
+    "cacheWrite1hTokens": 187727,
+    "cacheReadTokens": 12866858,
+    "outputTokens": 52738,
+    "thinkingTokens": 15321,
+    "responses": 68,
+    "costUsd": 5.1304796
   },
   "estimate": {
     "at": "2026-12-07T09:56:16.043Z",
@@ -54,22 +54,24 @@
   "branch": "claude/cube-portal-floors-5mqf9n",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/clear",
-  "prs": [],
+  "prs": [
+    301
+  ],
   "url": "https://claude.ai/code/session_01MZoAKDwz3gc4MoYjSHsMnD",
   "operator": null,
   "firstResponseAt": "2026-12-07T09:53:09.722Z",
-  "lastResponseAt": "2026-12-07T09:59:56.940Z",
+  "lastResponseAt": "2026-12-07T10:03:10.519Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 90,
+    "inputTokens": 133,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 158395,
-    "cacheReadTokens": 7505251,
-    "outputTokens": 35538,
-    "thinkingTokens": 11370,
-    "responses": 45,
-    "costUsd": 3.4793302
+    "cacheWrite1hTokens": 187727,
+    "cacheReadTokens": 12866858,
+    "outputTokens": 52738,
+    "thinkingTokens": 15321,
+    "responses": 68,
+    "costUsd": 5.1304796
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 90,
+      "inputTokens": 133,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 158395,
-      "cacheReadTokens": 7505251,
-      "outputTokens": 35538,
-      "thinkingTokens": 11370,
-      "responses": 45,
-      "costUsd": 3.4793302
+      "cacheWrite1hTokens": 187727,
+      "cacheReadTokens": 12866858,
+      "outputTokens": 52738,
+      "thinkingTokens": 15321,
+      "responses": 68,
+      "costUsd": 5.1304796
     }
   },
   "warnings": [],
@@ -105,8 +107,9 @@
   "threadPosts": {},
   "branchLines": {
     ".md": 483,
-    ".json": 26,
-    ".ts": 800,
-    ".tsx": 5
+    ".json": 27,
+    ".ts": 1065,
+    ".scss": 1,
+    ".tsx": 25
   }
 }

@@ -209,6 +209,7 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
             : null;
         store.remember(pose.n, sighted(floorPlan, pose, now, behind));
         store.walk(pose);
+        if (opened !== null) store.open(opened);
         if (opened !== null && isPortal(opened)) store.discover(opened);
         const corner = cornerRef.current;
         const size = sizeOf(corner);

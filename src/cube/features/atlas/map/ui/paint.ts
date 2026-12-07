@@ -14,9 +14,12 @@ import { isShown, type MapView, squareOf } from '../model/view';
 import { floorPlan } from './floor-plan';
 import type { Known } from './store';
 
-/** The map's colours, as the stylesheet names them: `floor` a room walked, `seen` one only seen. */
+/**
+ * The map's colours, as the stylesheet names them: `floor` a room walked,
+ * `seen` one only seen, `door` a door opened, `doorSeen` one only seen.
+ */
 export type Palette = Record<
-  'fog' | 'floor' | 'seen' | 'wall' | 'door' | 'portal' | 'me',
+  'fog' | 'floor' | 'seen' | 'wall' | 'door' | 'doorSeen' | 'portal' | 'me',
   string
 >;
 
@@ -31,6 +34,7 @@ export function paletteOf(element: Element): Palette {
     seen: read('seen'),
     wall: read('wall'),
     door: read('door'),
+    doorSeen: read('door-seen'),
     portal: read('portal'),
     me: read('me'),
   };
@@ -60,13 +64,26 @@ function shutAt(wall: DoorWall): Shut | null {
   return shut;
 }
 
+/** What the map knows of a wall: the maze's kind, or that its door was opened or found a portal. */
+type Charted = Shut | 'opened' | 'portal';
+
+/** The colour a doorway takes, by what is known of its door. */
+const DOORWAY_COLOURS: Record<
+  Exclude<Charted, 'wall'>,
+  (palette: Palette) => string
+> = {
+  door: ({ doorSeen }) => doorSeen,
+  opened: ({ door }) => door,
+  portal: ({ portal }) => portal,
+};
+
 /** A wall's two ends along the square of the room west or north of it. */
 const EAST_ENDS = [1, 0, 1, 1] as const;
 const SOUTH_ENDS = [0, 1, 1, 1] as const;
 
 /**
  * A wall along the square at `(left, top)`, the doorway where the cube cuts
- * it, in the portal's colour once one is found there.
+ * it: a door only seen, one opened, or a portal found by opening it.
  */
 function side(
   context: CanvasRenderingContext2D,
@@ -74,7 +91,7 @@ function side(
   top: number,
   size: number,
   isEast: boolean,
-  kind: Shut | 'portal',
+  kind: Charted,
   palette: Palette,
 ): void {
   const [u0, v0, u1, v1] = isEast ? EAST_ENDS : SOUTH_ENDS;
@@ -96,7 +113,7 @@ function side(
   const { from, to } = DOORWAY_CUT;
   stroke(0, from, palette.wall);
   stroke(to, 1, palette.wall);
-  stroke(from, to, kind === 'portal' ? palette.portal : palette.door);
+  stroke(from, to, DOORWAY_COLOURS[kind](palette));
 }
 
 /** The pixels a room's side takes below which rooms are drawn as dots. */
@@ -140,7 +157,7 @@ function dots(
 ): void {
   const across = roomsAcross(view.n);
   const floor = squareOf(view, size, { x: 0n, y: 0n });
-  context.strokeStyle = palette.wall;
+  context.strokeStyle = palette.seen;
   context.lineWidth = 1;
   context.strokeRect(
     floor.left,
@@ -148,6 +165,7 @@ function dots(
     Number(across) * view.side,
     Number(across) * view.side,
   );
+  // Whole pixels, so neighbouring rooms meet with no seam between them.
   const dot = (room: Cell, pixels: number) => {
     const { left, top } = squareOf(view, size, room);
     const half = (pixels - view.side) / 2;
@@ -160,7 +178,7 @@ function dots(
   };
   for (const [room, colour] of roomsOf(known, palette)) {
     context.fillStyle = colour;
-    dot(room, Math.max(1, view.side));
+    dot(room, Math.ceil(view.side));
   }
   context.fillStyle = palette.portal;
   for (const key of known.portals) {
@@ -196,11 +214,21 @@ function plan(
         square.top,
         view.side,
         wall.isEast,
-        known.portals.has(key) ? 'portal' : kind,
+        doorwayOf(key, kind, known),
         palette,
       );
     }
   }
+}
+
+/** What is known of the wall `key`, which the maze says is `kind`. */
+function doorwayOf(
+  key: string,
+  kind: Shut,
+  { opened, portals }: Known,
+): Charted {
+  if (portals.has(key)) return 'portal';
+  return opened.has(key) ? 'opened' : kind;
 }
 
 /** The eye: a dot where it stands and a tick the way it looks. */
