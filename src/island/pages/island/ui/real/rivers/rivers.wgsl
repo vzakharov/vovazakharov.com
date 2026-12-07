@@ -230,10 +230,11 @@ fn riverFragment(in: RiverVarying) -> RiverOut {
   // over their water: the channel is drawn a little nearer than it lies,
   // depth growing toward the eye. The shelf beyond it keeps its own depth,
   // so the land hides it wherever the ground stands over it, as near the eye.
-  // The lift runs toward the eye, so it rises by its share along the zenith.
+  // The lift runs toward the eye and rises by its share along the zenith, so
+  // the room under the deck allows a longer lift the more slant the view.
   let room = max(DECK_FLOOR - RIVER_UNDER_DECK - in.level, 0.0);
-  let upward = max(dot(-in.about / away, normal), 0.0);
-  let lift = min(0.03 * away, room * upward) * far * channel;
+  let upward = max(dot(-in.about / away, normal), 1e-3);
+  let lift = min(0.03 * away, room / upward) * far * channel;
   let deeper = RIVER_DEEPER * clamp(column, 0.0, RIVER_DEEPER_UP_TO);
   out.depth = min(in.clip.z * (away / max(away - lift, 1.0) + deeper), 1.0);
   return out;
