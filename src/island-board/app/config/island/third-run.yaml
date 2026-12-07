@@ -65,6 +65,18 @@ items:
     updated: [2026-12-07T15:10:00.000Z, agent:board]
     box: [17360, 10840, 1160, yellow]
     text: 'To fix: the diagonal weave over the globe from 8 000 km, the meridian seams, the field repeating from 725 km, the orbit lattice.'
+  - id: img-third-clouds-far-weave-mip-before
+    type: image
+    updated: [2026-12-07T16:20:17.000Z, agent:board]
+    box: [17360, 11020, 560]
+    src: images/third-clouds-far-weave-mip-before.webp
+    text: 'Before. Pose "globe8k", 8,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. The frame shows: a houndstooth weave over the whole disc, sea, land and ice alike, and two faint upright hairlines through the middle.'
+  - id: img-third-clouds-far-weave-mip-after
+    type: image
+    updated: [2026-12-07T16:20:17.000Z, agent:board]
+    box: [17960, 11020, 560]
+    src: images/third-clouds-far-weave-mip-after.webp
+    text: "FAIL: the stretched noise filtered by its stretched texel (reverted in a9f4a023a). The weave stays, only finer, and the hairlines with it. So the weave is not aliasing: it is the weather's 110 km lump tile repeating."
   - id: img-third-clouds-far-debug-reread
     type: image
     updated: [2026-12-07T16:09:48.000Z, agent:board]
@@ -85,9 +97,9 @@ items:
     text: "Diagnostic (f685bc842), the same pose with the weather's lump pinned to its middle. The weave is gone and the two faint upright hairlines stay, so the weave is the lump noise beating against the pixels and the hairlines are something else."
   - id: third-clouds-far-diag-note
     type: sticky
-    updated: [2026-12-07T16:09:48.000Z, agent:board]
+    updated: [2026-12-07T16:20:17.000Z, agent:board]
     box: [17960, 12300, 560, yellow]
-    text: 'No before is filed for "globe8k": the package kept it in tmp. Its base frame shows the weave and two meridian hairlines; the 12-05 card "since-weave-8000km" is the same pose. The top row waits for the fix pair.'
+    text: 'The three diagnostics are of pose "globe8k", whose base frame is the before at the top of this column; the 12-05 card "since-weave-8000km" is the same pose too.'
   - id: z-third-rivers
     type: zone
     updated: [2026-12-07T15:43:23.000Z, agent:board]
