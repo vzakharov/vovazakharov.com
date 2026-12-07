@@ -17,8 +17,8 @@ export const RIVERS = wgsl(
 /// and covers its pixels by the share of it that is water.
 const RIVER_LEAST_PIXELS = 1.5;
 /// Metres from the eye past which the land is drawn coarser than its valleys
-/// are cut, and the ribbon is drawn nearer than it lies to stand over it, and
-/// where it is drawn nearest.
+/// are cut, and the channel is drawn nearer than it lies to stand over it,
+/// and where it is drawn nearest.
 const RIVER_COARSE_FROM = 1500.0;
 const RIVER_COARSE_WHOLE = 5000.0;
 /// What a river's bed of silt and stones returns of the light that reaches it.
@@ -96,11 +96,12 @@ fn riverVertex(vertex: RiverVertex) -> RiverVarying {
   out.cover = select(reach / half, 1.0, vertex.bank.w == 0.0);
   out.outward = select(1.0, 0.0, vertex.bank.w == 0.0);
   out.clip = frame.viewProjection * vec4f(out.about, 1.0);
-  // The land far off is drawn coarser than its valleys are cut, and stands
-  // over the water there: the ribbon is drawn a little nearer than it lies.
-  let far = smoothstep(RIVER_COARSE_FROM, RIVER_COARSE_WHOLE, length(middle));
-  out.clip.z *= 1.0 + 0.03 * far;
   return out;
+}
+
+struct RiverOut {
+  @location(0) color: vec4f,
+  @builtin(frag_depth) depth: f32,
 }
 
 /// The lattice step a ripple's slope is read over, in lattice cells.
@@ -183,7 +184,7 @@ fn ripple(
 }
 
 @fragment
-fn riverFragment(in: RiverVarying) -> @location(0) vec4f {
+fn riverFragment(in: RiverVarying) -> RiverOut {
   let normal = normalize(in.zenith);
   let beside = normalize(in.across - normal * dot(normal, in.across));
   let before = cross(normal, beside);
@@ -211,7 +212,14 @@ fn riverFragment(in: RiverVarying) -> @location(0) vec4f {
   let mouth = smoothstep(RIVER_MOUTH_GONE, RIVER_MOUTH_WHOLE, in.level);
   // The water thins onto its banks rather than ending in a line.
   let shore = smoothstep(0.0, RIVER_THIN, column) * mix(1.0, channel, far);
-  return vec4f(throughAir(water, in.about), in.cover * mouth * shore);
+  var out: RiverOut;
+  out.color = vec4f(throughAir(water, in.about), in.cover * mouth * shore);
+  // The land far off is drawn coarser than its channels are cut, and stands
+  // over their water: the channel is drawn a little nearer than it lies,
+  // depth growing toward the eye. The shelf beyond it keeps its own depth,
+  // so the land hides it wherever the ground stands over it, as near the eye.
+  out.depth = min(in.clip.z * (1.0 + 0.03 * far * channel), 1.0);
+  return out;
 }
 `,
   AIR_LIT,

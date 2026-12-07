@@ -13,10 +13,50 @@ import super::shade::{sunThrough};
 const LAMP_IN_AIR = 9.0;
 
 /// The night sky's fill — the moonlit air, the stars and the airglow — on a
-/// face square to the zenith: the frame's sky lamp, which turns moonlit blue
-/// by night, as the sun's going leaves it.
+/// face square to the zenith over the eye: the frame's sky lamp, which turns
+/// moonlit blue by night, as the sun's going leaves it.
 fn nightSkylight() -> vec3f {
   return frame.skyLamp.rgb * (1.0 - frame.sun.w) * LAMP_IN_AIR;
+}
+
+/// How much it is day where the sun stands at `lift` to up: the curve the
+/// frame's daylight under the eye is.
+fn daylightAt(lift: f32) -> f32 {
+  return smoothstep(frame.twilight.x, frame.twilight.y, lift);
+}
+
+/// How many times dimmer the night's lamps are to an eye adapted to full day
+/// than to one adapted to full night. The moon lamp is a sixteenth of the
+/// sun's where a real full moon is about a 400 000th, and the lens's night
+/// gain is 6; the rest of the gap is the night-adapted eye the lamps are
+/// tuned for.
+const NIGHT_ADAPTS = 4000.0;
+
+/// What share of the night's lamps the eye sees where the sun stands at
+/// `lift` to up: all of them where it is at least as dark as over the eye,
+/// and less by `NIGHT_ADAPTS` for each whole day the eye stands in more.
+fn nightSeenAt(lift: f32) -> f32 {
+  return pow(NIGHT_ADAPTS, -max(frame.sun.w - daylightAt(lift), 0.0));
+}
+
+/// `nightSkylight` where the sun stands at `lift` to up, which over the eye
+/// is the same light: from high up, the night side of the planet takes its
+/// own night, as the eye adapted to its own light sees it.
+fn nightSkylightAt(lift: f32) -> vec3f {
+  let day = daylightAt(lift);
+  let lamp =
+    mix(frame.skyByNight.rgb, frame.skyByDay.rgb, day) * mix(
+      frame.skyByNight.w,
+      frame.skyByDay.w,
+      day,
+    );
+  return lamp * (1.0 - day) * nightSeenAt(lift) * LAMP_IN_AIR;
+}
+
+/// The moon's lamp on a face square to it where the sun stands at `lift` to
+/// up, as the eye adapted to its own light sees it.
+fn moonlightAt(lift: f32) -> vec3f {
+  return frame.moonLamp.rgb * nightSeenAt(lift) * LAMP_IN_AIR;
 }
 
 /// The night sky's radiance along `way`: the dome whose fill
@@ -47,13 +87,12 @@ fn matteInAir(
       * sunThrough(about, height);
   // A face leaning from level sees less of the sky and more of the ground.
   let fill =
-    (airSkylight(height, lift) + nightSkylight()) * mix(
+    (airSkylight(height, lift) + nightSkylightAt(lift)) * mix(
       0.35,
       1.0,
       0.5 + 0.5 * dot(normal, zenith),
     );
-  let moon =
-    frame.moonLamp.rgb * max(dot(normal, frame.moon.xyz), 0.0) * LAMP_IN_AIR;
+  let moon = moonlightAt(lift) * max(dot(normal, frame.moon.xyz), 0.0);
   return albedo / PI * (sun + fill + moon);
 }
 

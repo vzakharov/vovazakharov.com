@@ -21,7 +21,7 @@ struct Weather {
   /// The ice cloud overhead, 0 to 1.
   ice: f32,
   /// How much the weather gathers its heaps here, 0 to 1, in lumps some
-  /// fifty kilometres across.
+  /// sixty kilometres across.
   lump: f32,
   /// How far the deck's noise is pushed aside here, metres, so the tiles it
   /// repeats in never line up into a lattice seen from far.
@@ -76,19 +76,11 @@ fn weatherAt(about: vec3f, way: vec3f, footprint: f32) -> Weather {
       SHAPE_TEXELS,
       false,
     );
-  let lumps =
-    noiseOn(
-      CLOUDS_KIND,
-      about,
-      vec3f(10.0),
-      max(1e4, held),
-      SHAPE_TEXELS,
-      false,
-    );
-  // Lumps some fifty kilometres across go to their middle once a texel spans
-  // a good share of one, where the filtered noise would no longer swing.
+  // The lumps are baked into the map, which never repeats: drawn from a tile,
+  // they stood in a lattice over the globe. They go to their middle once a
+  // texel of the frame spans a texel of the map, which holds no coarser level.
   let lump =
-    mix(smoothstep(0.3, 0.7, lumps.b), 0.5, smoothstep(5e3, 2e4, footprint));
+    mix(smoothstep(0.3, 0.7, layers.w), 0.5, smoothstep(5e3, 2e4, footprint));
   return
     Weather(
       amounts.x,

@@ -29,8 +29,8 @@ const BANK_RUN = 3;
 const LEAST_BANK = 3;
 /**
  * A river's core under a coarse cut eases back into the land between one and
- * this many cuts from its middle: over a few of the cut's vertices, or its
- * sides stand as bare walls the finer land loses.
+ * this many of the cut's vertex spacings from its middle: over a few of its
+ * vertices, or its sides stand as bare walls the finer land loses.
  */
 const CORE_EASE = 3;
 const CORE_MOST = 2;
@@ -256,9 +256,9 @@ function nearby(
  * were cut from and nothing shows where a valley ends. Banks and shelf wander
  * in and out by `wanderAt`, so the water's edge is ragged at every scale the
  * ground is drawn at. Where the ground already lies under the banks the river
- * only cuts its bed into it. A valley narrower than `finest` is left out, and
- * one up to twice that fades in. Continuous everywhere, tiles and levels of
- * detail notwithstanding: it reads nothing but the place.
+ * only cuts its bed into it. A cut narrower where it is than `finest` is left
+ * out, and one up to twice that fades in. Continuous everywhere, tiles and
+ * levels of detail notwithstanding: it reads nothing but the place.
  */
 export function carved(
   network: RiverNetwork,
@@ -280,22 +280,35 @@ export function carved(
       reach - half,
       (valleyDepth(flow) + depth) / SIDE_SLOPE,
     );
+    // The ease is steepest halfway, at STEEPEST times its mean slope.
+    const rim = Math.min(
+      reach - half,
+      Math.max(least, (STEEPEST * (ground - water)) / SIDE_SLOPE),
+    );
+    // Judged by the cut's own width here, a cut through high ground is wide
+    // and every level that can draw it does, so levels of detail differ by
+    // relief, not by the cut; only a shallow valley fades out.
     const strength =
-      finest > 0 ? smoothstep(finest, 2 * finest, 2 * (half + least)) : 1;
+      finest > 0 ? smoothstep(finest, 2 * finest, 2 * (half + rim)) : 1;
     const run = bankRun(depth);
     const shelf = shelfRun(depth);
     const dip = Math.max(LEAST_DIP, SHELF_DIP * depth);
     // Relief `finest` short is drawn by vertices half that apart, which can
-    // all miss a narrower channel: a core `finest` either side of the
-    // middle, up to `CORE_MOST` shores, stays under the water, so coarse land
-    // still holds a river its ribbon draws.
-    const across = Math.min(finest, CORE_MOST * shoreOf(flow));
+    // all miss a narrower channel, though one always lies within their
+    // spacing of it: a core that wide either side of the middle, up to
+    // `CORE_MOST` shores, stays under the water, so coarse land still holds a
+    // river its ribbon draws. It lowers the ground no more than a valley's
+    // side falls over the core's ease, so a coarse level never stands a cut's
+    // depth under the land a finer one leaves.
+    const across = Math.min(finest / 2, CORE_MOST * shoreOf(flow));
     const core =
       across > 0 && distance < CORE_EASE * across
-        ? water -
-          dip +
-          Math.max(0, ground - water + dip) *
-            smoothstep(across, CORE_EASE * across, distance)
+        ? ground -
+          Math.min(
+            Math.max(0, ground - water + dip),
+            SIDE_SLOPE * CORE_EASE * across,
+          ) *
+            (1 - smoothstep(across, CORE_EASE * across, distance))
         : ground;
     if (strength <= 0) {
       if (core < lowest) lowest = core;
@@ -311,11 +324,6 @@ export function carved(
             plain + WANDER * shelf * wander * smoothstep(0, run, plain),
           )
         : plain;
-    // The ease is steepest halfway, at STEEPEST times its mean slope.
-    const rim = Math.min(
-      reach - half,
-      Math.max(least, (STEEPEST * (ground - water)) / SIDE_SLOPE),
-    );
     const banks =
       off > 0
         ? water -

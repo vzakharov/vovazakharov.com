@@ -39,9 +39,9 @@ export function heavensAt(opening: LatLon, hours: number): Heavens {
 }
 
 /** The sine of the sun's elevation where night is full. */
-const NIGHT_BELOW = -0.1;
+export const NIGHT_BELOW = -0.1;
 /** The sine of the sun's elevation where day is full: under the opening's. */
-const DAY_ABOVE = 0.2;
+export const DAY_ABOVE = 0.2;
 
 /**
  * How much it is day under `up` with the sun toward `sun`: 1 by day, 0 by

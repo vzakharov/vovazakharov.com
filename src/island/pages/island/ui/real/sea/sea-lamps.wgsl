@@ -1,8 +1,7 @@
 // What lights the planet's sea, in the air tables' units: the one module the
 // sea asks for its sun, its moon and its sky.
 
-import package::island::shared::frame::air_lit::{LAMP_IN_AIR, nightSky, nightSkylight};
-import package::island::shared::frame::frame_block::{frame};
+import package::island::shared::frame::air_lit::{moonlightAt, nightSky, nightSkylightAt};
 import package::island::shared::frame::lamps::{PI};
 import package::nature::shared::air::air_light::{air, airSky, airSkylight, airSunlight};
 
@@ -12,15 +11,16 @@ fn seaSunLight(lift: f32) -> vec3f {
   return airSunlight(0.0, lift) / PI;
 }
 
-/// What a white matte face square to the moon shows.
-fn seaMoonLight() -> vec3f {
-  return frame.moonLamp.rgb * LAMP_IN_AIR / PI;
+/// What a white matte face square to the moon shows, where the sun stands
+/// at `lift` to up.
+fn seaMoonLight(lift: f32) -> vec3f {
+  return moonlightAt(lift) / PI;
 }
 
 /// What a white matte face under the open sky shows of the sky alone, at the
 /// sea's level where the sun stands at `lift` to up.
 fn seaSkyFill(lift: f32) -> vec3f {
-  return (airSkylight(0.0, lift) + nightSkylight()) / PI;
+  return (airSkylight(0.0, lift) + nightSkylightAt(lift)) / PI;
 }
 
 /// The sky's radiance along `way` as water mirrors it, `fill` being the

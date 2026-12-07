@@ -32,8 +32,7 @@ fn shadeDepth(
   layer: i32,
 ) -> vec2f {
   let at = (along + offset) / (2.0 * reach) + 0.5;
-  let over =
-    textureSampleLevel(frameShade, frameShadeFilter, at, layer, 0.0);
+  let over = textureSampleLevel(frameShade, frameShadeFilter, at, layer, 0.0);
   let lit = at + toward * max(over.g - level, 0.0) / (2.0 * reach);
   let edge = max(abs(lit.x - 0.5), abs(lit.y - 0.5)) * 2.0;
   let texel = 0.75 / SHADE_TEXELS;
@@ -41,14 +40,13 @@ fn shadeDepth(
   for (var k = 0; k < 4; k++) {
     let corner = vec2f(f32(k & 1), f32(k >> 1u)) * 2.0 - 1.0;
     depth +=
-      0.25
-        * textureSampleLevel(
-          frameShade,
-          frameShadeFilter,
-          lit + corner * texel,
-          layer,
-          0.0,
-        ).r;
+      0.25 * textureSampleLevel(
+        frameShade,
+        frameShadeFilter,
+        lit + corner * texel,
+        layer,
+        0.0,
+      ).r;
   }
   return vec2f(depth, 1.0 - smoothstep(0.8, 1.0, edge));
 }
@@ -73,9 +71,9 @@ fn sunThrough(about: vec3f, level: f32) -> f32 {
   let north = frame.shadeNorth.xyz;
   let along = vec2f(dot(about, east), dot(about, north));
   let slant = max(up, SHADE_LOWEST);
-  let toward = vec2f(dot(frame.sun.xyz, east), dot(frame.sun.xyz, north)) / slant;
-  let far =
-    shadeDepth(along, level, toward, frame.shadeFar.xy, SHADE_FAR, 1);
+  let toward =
+    vec2f(dot(frame.sun.xyz, east), dot(frame.sun.xyz, north)) / slant;
+  let far = shadeDepth(along, level, toward, frame.shadeFar.xy, SHADE_FAR, 1);
   let near =
     shadeDepth(
       along,
