@@ -18,8 +18,8 @@ type Place = {
 };
 
 /**
- * A still of a place from `height` metres above the ground; an unset hour
- * keeps the clock.
+ * A still of a place from `height` metres above the ground; an unset hour is
+ * the opening's.
  */
 export type Spot = Still &
   Elevated &

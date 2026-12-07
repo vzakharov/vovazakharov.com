@@ -27,9 +27,9 @@
  * name:lat,lon,height[,headingDeg[,lookDeg[,hours]]]`. Units: lat, lon, heading
  * (clockwise from north) and look (degrees above the pitch the height gives)
  * are degrees, converted to the radians the hook takes; height is metres;
- * hours are the hook's `setTime` hours past the opening's sun (24 a day), and
- * are unset when omitted, keeping the clock. A shot keeps no heading, look or
- * hour from the one before: each sets its own (north, 0, and the last hour).
+ * hours are the hook's `setTime` hours past the opening's sun (24 a day). A
+ * shot keeps no heading, look or hour from the one before: each sets its own,
+ * north, 0 and the opening's hour when omitted, as a fresh page has them.
  *
  * Writes `<out>/<name>.jpg` (quality 85) and prints one line per shot: its
  * last frame's JS time and, in the real look, what that frame cost the GPU's
@@ -78,6 +78,8 @@ const FRAMES_PER_SHOT = 2;
 /** How long a move gets to bring its tiles in under the software rasterizer. */
 const SETTLE_MS = 600_000;
 const BACKENDS = ['webgl2', 'webgpu'] as const;
+/** The hour a fresh page opens at: `setTime` counts from the opening's sun. */
+const OPENING_HOURS = 0;
 
 const GPU_COUNTS = z
   .object({
@@ -157,9 +159,10 @@ async function main(): Promise<void> {
         await inTurn(shots, async (spot) => {
           const { name, latDeg, lonDeg, height, hours } = spot;
           const aim = aimOf(spot);
-          if (hours !== undefined) {
-            await tab.evaluate(call('setTime', hours), z.unknown());
-          }
+          await tab.evaluate(
+            call('setTime', hours ?? OPENING_HOURS),
+            z.unknown(),
+          );
           const place = call('moveTo', latDeg, lonDeg, height);
           const turn = call('turnTo', aim.heading);
           const lookUp = call('lookTo', aim.look);
