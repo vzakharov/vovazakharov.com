@@ -1,0 +1,139 @@
+{
+  "total": {
+    "inputTokens": 272,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 311307,
+    "cacheReadTokens": 24856974,
+    "outputTokens": 69977,
+    "thinkingTokens": 34521,
+    "responses": 137,
+    "costUsd": 8.862478800000003
+  },
+  "estimate": {
+    "at": "2026-12-07T15:03:46.187Z",
+    "subjectLine": "fix: light the globe from orbit in the island's real look",
+    "parts": [
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "night per point, moon glint exposure, twilight band width and far land albedo each need diagnosis in WGSL against physical references, with per-defect paint and before/after frames"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "judging land and sea colour from orbit against photographs of the Earth"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-07T15:03:43.197Z",
+    "contextTokens": 123590,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 49049,
+      "cacheReadTokens": 271425,
+      "outputTokens": 1004,
+      "thinkingTokens": 40,
+      "responses": 3,
+      "costUsd": 0.46678100000000006
+    }
+  },
+  "sessionId": "5f5543c2-72ce-5323-8e79-80fed8c99bd4",
+  "branch": "claude/island-globe-light",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a team member of the island's third run, package `globe-light`, working on branch `claude/island-globe-light` (create it from the checked-out `claude/is…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKCNVP2rjSFWfPbFdxx",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-07T15:03:33.383Z",
+  "lastResponseAt": "2026-12-07T16:18:33.178Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 272,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 311307,
+    "cacheReadTokens": 24856974,
+    "outputTokens": 69977,
+    "thinkingTokens": 34521,
+    "responses": 137,
+    "costUsd": 8.862478800000003
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 272,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 311307,
+      "cacheReadTokens": 24856974,
+      "outputTokens": 69977,
+      "thinkingTokens": 34521,
+      "responses": 137,
+      "costUsd": 8.862478800000003
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-07T15:25:55.958Z",
+      "trigger": "auto",
+      "compactedFrom": 264695,
+      "summaryChars": 15242,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/shared/frame/air-lit.wgsl",
+        "endedAt": "2026-12-07T15:26:20.498Z",
+        "contextTokens": 137893,
+        "spend": {
+          "inputTokens": 19,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 67460,
+          "cacheReadTokens": 1081763,
+          "outputTokens": 1892,
+          "thinkingTokens": 591,
+          "responses": 9,
+          "costUsd": 0.7939485999999999
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 1492,
+    ".json": 8,
+    ".ts": 18028,
+    ".wgsl": 5190,
+    ".tsx": 6,
+    ".yaml": 332,
+    ".scss": 7
+  }
+}
