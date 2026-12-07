@@ -158,6 +158,18 @@ items:
     box: [19280, 11020, 560]
     src: images/third-rivers-banks-after.webp
     text: 'After, the same pose (fix d484047a0, frame 516c7cc93). Fixed: a tile and its parent cut the banks alike, so the notch is gone and the far ridge runs unbroken. The river now ends at the foot of that ridge with no valley through it.'
+  - id: img-third-rivers-grey-strip-before
+    type: image
+    updated: [2026-12-07T16:55:03.000Z, agent:board]
+    box: [18680, 11660, 560]
+    src: images/third-rivers-grey-strip-before.webp
+    text: 'Before. Pose "valley-1500", 1.5 km over a river valley looking downstream. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot valley-1500:-2.3006,-2.7891,1500,290`. The frame shows: a grey shelf along the left bank, ragged and speckled at its edge, and a teal one along the right.'
+  - id: img-third-rivers-grey-strip-after
+    type: image
+    updated: [2026-12-07T16:55:03.000Z, agent:board]
+    box: [19280, 11660, 560]
+    src: images/third-rivers-grey-strip-after.webp
+    text: "After, the same pose (fix b3be01d64, frame db68cebf1). Fixed: the channel's depth bias lives in the fragment and grows with distance, so both shelves are gone. A thin speckled sliver remains along the near left bank, and the right bank is a treeless band of grass."
   - id: z-third-light
     type: zone
     updated: [2026-12-07T15:43:23.000Z, agent:board]
