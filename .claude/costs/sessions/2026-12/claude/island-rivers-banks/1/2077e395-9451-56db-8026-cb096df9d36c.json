@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 669,
+    "inputTokens": 682,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 746336,
-    "cacheReadTokens": 63468682,
-    "outputTokens": 163978,
-    "thinkingTokens": 61318,
-    "responses": 336,
-    "costUsd": 21.9466604
+    "cacheWrite1hTokens": 752350,
+    "cacheReadTokens": 65130732,
+    "outputTokens": 166838,
+    "thinkingTokens": 61935,
+    "responses": 343,
+    "costUsd": 22.3844344
   },
   "estimate": {
     "at": "2026-12-07T15:03:46.783Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAHKmGzbQW9oK4eTQR",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T15:03:26.589Z",
-  "lastResponseAt": "2026-12-07T19:15:23.340Z",
+  "lastResponseAt": "2026-12-07T19:22:54.263Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 669,
+    "inputTokens": 682,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 746336,
-    "cacheReadTokens": 63468682,
-    "outputTokens": 163978,
-    "thinkingTokens": 61318,
-    "responses": 336,
-    "costUsd": 21.9466604
+    "cacheWrite1hTokens": 752350,
+    "cacheReadTokens": 65130732,
+    "outputTokens": 166838,
+    "thinkingTokens": 61935,
+    "responses": 343,
+    "costUsd": 22.3844344
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 669,
+      "inputTokens": 682,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 746336,
-      "cacheReadTokens": 63468682,
-      "outputTokens": 163978,
-      "thinkingTokens": 61318,
-      "responses": 336,
-      "costUsd": 21.9466604
+      "cacheWrite1hTokens": 752350,
+      "cacheReadTokens": 65130732,
+      "outputTokens": 166838,
+      "thinkingTokens": 61935,
+      "responses": 343,
+      "costUsd": 22.3844344
     }
   },
   "warnings": [],
@@ -180,7 +180,7 @@
           "Bash": 1
         },
         "estimatedTokens": 347,
-        "estimatedUsd": 0.0032618
+        "estimatedUsd": 0.0037476000000000002
       },
       "billedUsd": null
     }
