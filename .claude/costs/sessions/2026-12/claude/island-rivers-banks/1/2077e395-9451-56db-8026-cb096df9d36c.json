@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 876,
+    "inputTokens": 888,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 955477,
-    "cacheReadTokens": 84943254,
-    "outputTokens": 214341,
-    "thinkingTokens": 79411,
-    "responses": 440,
-    "costUsd": 28.922790799999994
+    "cacheWrite1hTokens": 1034279,
+    "cacheReadTokens": 86297160,
+    "outputTokens": 218926,
+    "thinkingTokens": 81771,
+    "responses": 446,
+    "costUsd": 29.915735999999995
   },
   "estimate": {
     "at": "2026-12-07T15:03:46.783Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAHKmGzbQW9oK4eTQR",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T15:03:26.589Z",
-  "lastResponseAt": "2026-12-07T20:18:49.077Z",
+  "lastResponseAt": "2026-12-07T20:23:52.100Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 876,
+    "inputTokens": 888,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 955477,
-    "cacheReadTokens": 84943254,
-    "outputTokens": 214341,
-    "thinkingTokens": 79411,
-    "responses": 440,
-    "costUsd": 28.922790799999994
+    "cacheWrite1hTokens": 1034279,
+    "cacheReadTokens": 86297160,
+    "outputTokens": 218926,
+    "thinkingTokens": 81771,
+    "responses": 446,
+    "costUsd": 29.915735999999995
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 876,
+      "inputTokens": 888,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 955477,
-      "cacheReadTokens": 84943254,
-      "outputTokens": 214341,
-      "thinkingTokens": 79411,
-      "responses": 440,
-      "costUsd": 28.922790799999994
+      "cacheWrite1hTokens": 1034279,
+      "cacheReadTokens": 86297160,
+      "outputTokens": 218926,
+      "thinkingTokens": 81771,
+      "responses": 446,
+      "costUsd": 29.915735999999995
     }
   },
   "warnings": [],
@@ -194,6 +194,35 @@
         "endedOn": "src/island/pages/island/ui/real/rivers/river-ribbons.ts",
         "endedAt": "2026-12-07T19:32:43.741Z",
         "contextTokens": 125273,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-07T20:23:49.552Z",
+      "trigger": "auto",
+      "compactedFrom": 265176,
+      "summaryChars": 14872,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-07T20:23:52.100Z",
+        "contextTokens": 135612,
         "spend": {
           "inputTokens": 0,
           "cacheWrite5mTokens": 0,
