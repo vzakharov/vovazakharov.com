@@ -1,4 +1,14 @@
-import { cross, dot, length, R, sub, type Vec3 } from '@/island/shared/globe';
+import {
+  cross,
+  dot,
+  length,
+  R,
+  scaled,
+  sub,
+  sum,
+  unit,
+  type Vec3,
+} from '@/island/shared/globe';
 import {
   channelDepth,
   floodOf,
@@ -165,16 +175,26 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
       next[j] = NONE;
     }
   }
-  /** The station `metres` or more along the course from `k`, by `step`; the last there is short of it. */
-  const along = (k: number, step: Int32Array, metres: number) => {
+  /**
+   * The point `metres` along the course from `k`, by `step`, between the two
+   * stations it falls between, so it slides as `k` does rather than leaping a
+   * whole segment; the course's end where it is shorter.
+   */
+  const along = (k: number, step: Int32Array, metres: number): Vec3 => {
     let reached = k;
     let gone = 0;
-    while (gone < metres && (step[reached] ?? NONE) !== NONE) {
+    for (;;) {
       const further = step[reached] ?? NONE;
-      gone += R * length(sub(place(further), place(reached)));
+      if (further === NONE) return place(reached);
+      const from = place(reached);
+      const leg = R * length(sub(place(further), from));
+      if (gone + leg >= metres) {
+        const share = leg > 0 ? (metres - gone) / leg : 0;
+        return unit(sum(from, scaled(sub(place(further), from), share)));
+      }
+      gone += leg;
       reached = further;
     }
-    return reached;
   };
 
   const vertices = new Float32Array(count * ACROSS * RIBBON_FLOATS);
@@ -197,8 +217,8 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
     // either side, so a bank on its inside never reaches past its centre
     // however closely the stations lie, and a sharp turn of course is
     // rounded over that stretch rather than mitred at one station.
-    const back = place(along(k, previous, shore));
-    const ahead = place(along(k, next, shore));
+    const back = along(k, previous, shore);
+    const ahead = along(k, next, shore);
     const radius = R * bendRadius(back, p, ahead);
     const sideways = cross(p, sub(ahead, back));
     const across = sideways.map((x) => x / (length(sideways) || 1));

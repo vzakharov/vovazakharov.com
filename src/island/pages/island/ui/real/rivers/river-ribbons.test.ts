@@ -225,6 +225,46 @@ describe('a confluence', () => {
   });
 });
 
+describe('a ribbon whose course runs close-set into a long leg', () => {
+  const step = 20 / R;
+  // Thirty stations 20 m apart along z, longer than the ribbon's reach, then
+  // one a kilometre off along y.
+  const close = 30;
+  const run = riverRibbons({
+    ...network,
+    stations: Float64Array.from(
+      [
+        ...Array.from({ length: close }, (_, n) => [
+          ...unit([1, 0, n * step]),
+          10,
+          400,
+        ]),
+        [...unit([1, 50 * step, (close - 1) * step]), 10, 400],
+      ].flat(),
+    ),
+    segments: Int32Array.from({ length: close }, (_, k) => k),
+  });
+  const across = (k: number) => [
+    ...run.vertices.subarray(
+      (3 * k + 1) * RIBBON_FLOATS + 6,
+      (3 * k + 1) * RIBBON_FLOATS + 9,
+    ),
+  ];
+
+  it('turns its way across by little from one station to the next', () => {
+    assert.ok(floodOf(400) < 20 * (close - 1));
+    for (let k = 0; k + 1 < close; k += 1) {
+      const turn = Math.acos(
+        Math.min(
+          1,
+          across(k).reduce((sum, x, i) => sum + x * (across(k + 1)[i] ?? 0), 0),
+        ),
+      );
+      assert.ok(turn < Math.PI / 6, `station ${k}: ${turn}`);
+    }
+  });
+});
+
 describe('a ribbon at a bend tighter than it is wide', () => {
   const step = 20 / R;
   const bent = riverRibbons({
