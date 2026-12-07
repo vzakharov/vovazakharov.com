@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 451,
+    "inputTokens": 475,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 541949,
-    "cacheReadTokens": 42710896,
-    "outputTokens": 119870,
-    "thinkingTokens": 45391,
-    "responses": 227,
-    "costUsd": 15.276975200000006
+    "cacheWrite1hTokens": 562953,
+    "cacheReadTokens": 45759614,
+    "outputTokens": 124482,
+    "thinkingTokens": 46916,
+    "responses": 240,
+    "costUsd": 16.147086800000007
   },
   "estimate": {
     "at": "2026-12-07T15:03:46.783Z",
@@ -46,24 +46,24 @@
   },
   "sessionId": "2077e395-9451-56db-8026-cb096df9d36c",
   "branch": "claude/island-rivers-banks",
-  "cwd": "/home/user/vovazakharov.com",
+  "cwd": "/home/user/vovazakharov.com/tmp/base-wt",
   "openingPrompt": "You are a team member of the island's third run, package `rivers-3`, working on branch `claude/island-rivers-banks` (create it from the checked-out `claude/isla…",
   "prs": [],
   "url": "https://claude.ai/code/session_01MZoAKAHKmGzbQW9oK4eTQR",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T15:03:26.589Z",
-  "lastResponseAt": "2026-12-07T17:54:56.860Z",
+  "lastResponseAt": "2026-12-07T18:13:56.251Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 451,
+    "inputTokens": 475,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 541949,
-    "cacheReadTokens": 42710896,
-    "outputTokens": 119870,
-    "thinkingTokens": 45391,
-    "responses": 227,
-    "costUsd": 15.276975200000006
+    "cacheWrite1hTokens": 562953,
+    "cacheReadTokens": 45759614,
+    "outputTokens": 124482,
+    "thinkingTokens": 46916,
+    "responses": 240,
+    "costUsd": 16.147086800000007
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 451,
+      "inputTokens": 475,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 541949,
-      "cacheReadTokens": 42710896,
-      "outputTokens": 119870,
-      "thinkingTokens": 45391,
-      "responses": 227,
-      "costUsd": 15.276975200000006
+      "cacheWrite1hTokens": 562953,
+      "cacheReadTokens": 45759614,
+      "outputTokens": 124482,
+      "thinkingTokens": 46916,
+      "responses": 240,
+      "costUsd": 16.147086800000007
     }
   },
   "warnings": [],
@@ -148,7 +148,7 @@
           "Bash": 1
         },
         "estimatedTokens": 5223,
-        "estimatedUsd": 0.0915718
+        "estimatedUsd": 0.10515160000000001
       },
       "billedUsd": null
     }
