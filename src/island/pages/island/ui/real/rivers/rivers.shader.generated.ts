@@ -38,6 +38,10 @@ const RIVER_THIN = 0.3;
 /// lies pale across the deep.
 const RIVER_DEEPER = 1e-5;
 const RIVER_DEEPER_UP_TO = 2.0;
+/// The most metres a far channel is drawn nearer than it lies: as much as
+/// coarse land can stand over it, and short of the clouds over it, so from
+/// orbit the rivers stay under the cloud deck.
+const RIVER_LIFT_MOST = 300.0;
 
 struct Rivers {
   /// The eye from the planet's centre, metres: the float nearest each
@@ -206,7 +210,8 @@ fn riverFragment(in: RiverVarying) -> RiverOut {
   // Far off, the land is too coarse to draw the channel within the ribbon's
   // reach, so the ribbon keeps to the channel itself and holds the channel's
   // water deep, its shallows narrower than a pixel there.
-  let far = smoothstep(RIVER_COARSE_FROM, RIVER_COARSE_WHOLE, length(in.about));
+  let away = length(in.about);
+  let far = smoothstep(RIVER_COARSE_FROM, RIVER_COARSE_WHOLE, away);
   let blur = max(fwidth(in.outward), 1e-4);
   let inner = max(in.outward - blur, 0.0);
   let outer = min(in.outward + blur, 1.0);
@@ -225,8 +230,10 @@ fn riverFragment(in: RiverVarying) -> RiverOut {
   // over their water: the channel is drawn a little nearer than it lies,
   // depth growing toward the eye. The shelf beyond it keeps its own depth,
   // so the land hides it wherever the ground stands over it, as near the eye.
+  let lift = min(0.03 * away, RIVER_LIFT_MOST) * far * channel;
   let deeper = RIVER_DEEPER * clamp(column, 0.0, RIVER_DEEPER_UP_TO);
-  out.depth = min(in.clip.z * (1.0 + 0.03 * far * channel + deeper), 1.0);
+  out.depth =
+    min(in.clip.z * (away / max(away - lift, 1.0) + deeper), 1.0);
   return out;
 }
 `,
