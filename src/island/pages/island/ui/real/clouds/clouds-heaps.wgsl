@@ -27,6 +27,8 @@ const HEAP_BEND = 400.0;
 const CLUSTER_SIZES = vec4f(0.15, 0.3, 0.8, 1.2);
 const HEAP_SIZES = vec4f(0.25, 0.5, 0.5, 1.3);
 const SMALL_SIZES = vec4f(0.3, 0.5, 0.6, 1.0);
+/// Metres the least of the heaps reaches, standing whole.
+const HEAP_LEAST_REACH = SMALL_SIZES.x * SMALL_SPAN;
 /// How round each scatter's domes are, as the power their section is raised
 /// to: under a ball's half, so a rim leans rather than standing as a wall,
 /// and fullest for the small heaps, which would otherwise draw as lenses.
@@ -72,22 +74,49 @@ fn heapsTop(base: f32, ceil: f32, amount: f32) -> f32 {
   return select(ceil, max(ceil, base + CONGESTUS_DEPTH), amount > -0.6);
 }
 
+/// Metres a heap's outline is drawn over, a texel of the frame spanning
+/// `footprint` metres there.
+fn heapOutline(footprint: f32) -> f32 {
+  return max(100.0, 2.0 * footprint);
+}
+
+/// How far over a ball's own number the field that lets it stand must be for
+/// it to stand whole: under that the ball is smaller, so where the field
+/// falls across a heap the heap shrinks toward its edge rather than being cut
+/// off there in a wall from its base to its top.
+const HEAP_GROWTH = 0.12;
+
+/// How far a ball numbered `own` has grown under a field `stands`: across a
+/// band centred on the threshold, so the field's mean cover is what it would
+/// be with every ball whole or gone, and narrowed toward an empty field so
+/// that none grows where nothing stands.
+fn grownBy(stands: f32, own: f32) -> f32 {
+  let band = clamp(stands, 1e-4, 0.5 * HEAP_GROWTH);
+  return smoothstep(-band, band, stands - own);
+}
+
 /// One scatter's balls the sphere through `at` cuts, `at` on it in lattice
-/// cells, sized by `sizes` as `HEAP_SIZES` is and domed as `round` says: x
-/// the tallest rise of a ball whose own number is under `stands`, cells,
-/// falling on below 0 past its outline, as far as the block's walls let it; y
-/// how far, in cells, `at` may move before it reaches any ball whose number
-/// is under `bound`, 0 inside one; z how deep inside the deepest ball under
-/// `cover` it is, 1 at a centre; w how far it is from the nearest ball under
-/// `stands`, over that ball's reach.
+/// cells, sized by `sizes` as `HEAP_SIZES` is and domed as `round` says. A
+/// ball stands by how far its own number is under `stands`, or under
+/// `ring.x` where a share `ring.y` of a ring stands at `at`: x the tallest
+/// rise of a standing ball, cells, falling on below 0 past its outline, as
+/// far as the block's walls let it; y how far, in cells, `at` may move before
+/// it reaches any ball whose number is under `bound`, 0 inside one; z how
+/// deep inside the deepest ball under `cover` it is, 1 at a centre; w how far
+/// it is from the nearest standing ball, over that ball's reach.
 /// A ball reaches half a cell at most, so it lies in the two cells nearest
 /// along each axis, and any other is as far as `at` is from that block's
 /// walls, less half a cell.
+/// The point stands `over.x` cells over the base, and the cloud a ball raises
+/// stands at most `over.y` times the ball's tallest rise and `over.z` more: a
+/// point higher than that over a ball is as clear of it as it is high.
 fn scatter(
   at: vec3f,
   cover: f32,
   stands: f32,
+  ring: vec2f,
   bound: f32,
+  over: vec3f,
   sizes: vec4f,
   round: f32,
   salt: u32,
@@ -98,12 +127,18 @@ fn scatter(
   let walls = min(at - corner, corner + 2.0 - at);
   var rise = -1.0;
   var within = 0.0;
-  var clear = min(walls.x, min(walls.y, walls.z)) - 0.5;
+  var clear =
+    max(
+      min(walls.x, min(walls.y, walls.z)) - 0.5,
+      over.x - over.y * sizes.w * sizes.y - over.z,
+    );
   // No ball reaches over half a cell, so one past two of its reaches is as
   // far as any the block's walls leave out.
   var nearest = 2.0;
-  let widest = max(bound, max(cover, stands));
-  if (widest <= 0.0) {
+  // Past its threshold a ball still grows, by half of `HEAP_GROWTH`.
+  let growth = 0.5 * HEAP_GROWTH;
+  let widest = max(max(bound, cover), max(stands, ring.x)) + growth;
+  if (widest <= growth) {
     return vec4f(0.0, clear, 0.0, nearest);
   }
   for (var k = 0u; k < 8u; k++) {
@@ -119,21 +154,31 @@ fn scatter(
     let size = unitOf(mix32(word ^ 0x3c1b5e27u));
     let reach = mix(sizes.x, sizes.y, size * size);
     let away = length(point - at);
-    if (own < bound) {
-      clear = min(clear, away - reach);
+    let tall = mix(sizes.z, sizes.w, size);
+    if (own < bound + growth) {
+      clear =
+        min(clear, max(away - reach, over.x - over.y * tall * reach - over.z));
     }
     let section = 1.0 - (away * away) / (reach * reach);
     let inside = max(section, 0.0);
     if (own < cover) {
       within = max(within, inside);
     }
-    if (own < stands) {
-      nearest = min(nearest, away / reach);
-      let tall = mix(sizes.z, sizes.w, size);
+    // Its height grows with how far it stands and its reach with the root of
+    // that, so its dome keeps its shape as it grows.
+    let grown = max(grownBy(stands, own), ring.y * grownBy(ring.x, own));
+    if (grown > 0.0) {
+      // The grown reach, squared.
+      let squared = reach * reach * grown;
+      nearest = min(nearest, away * inverseSqrt(squared));
+      let cut = 1.0 - (away * away) / squared;
       rise =
         max(
           rise,
-          tall * reach * select(pow(inside, round), section, section < 0.0),
+          tall
+            * reach
+            * grown
+            * select(pow(max(cut, 0.0), round), cut, cut < 0.0),
         );
     }
   }
@@ -143,7 +188,8 @@ fn scatter(
 /// The heaps over the unit direction `way` from the planet's centre, drifted
 /// with the wind, their outlines pushed `bend` metres aside, under the
 /// weather's `amount`, `flat`ness and `lump`, a texel of the frame spanning
-/// `footprint` metres there.
+/// `footprint` metres there; `clear` is measured from `above` metres over
+/// the base.
 fn heapsAt(
   way: vec3f,
   bend: vec3f,
@@ -151,6 +197,7 @@ fn heapsAt(
   flat: f32,
   lump: f32,
   footprint: f32,
+  above: f32,
 ) -> Heaps {
   let cover = smoothstep(-0.7, 0.3, amount);
   // Where the weather flattens the tops and is near full, cloud spreads
@@ -198,6 +245,13 @@ fn heapsAt(
   if (told <= 0.0) {
     return Heaps(0.0, lift, share, 0.0, 0.0, 0.0);
   }
+  // How high the cloud may stand over a heap: its dome raised by the weather
+  // flattening the tops, and its outline drawn past that.
+  let raised = HEAP_ASPECT * (1.0 + 3.0 * flat);
+  let outline = 0.5 * heapOutline(footprint);
+  // A congestus has no surface of its own: over it stand its tallest heaps,
+  // each on its shoulders.
+  let tallest = raised * HEAP_SPAN * HEAP_SIZES.y * HEAP_SIZES.w;
   // The clusters bent as the heaps are, so no congestus stands as a disc.
   let bent = centre + bend;
   let clusters =
@@ -205,7 +259,13 @@ fn heapsAt(
       bent / CLUSTER_SPAN,
       cover,
       clusterShown,
+      vec2f(0.0),
       clusterShown,
+      vec3f(
+        above / CLUSTER_SPAN,
+        raised * HEAP_SHOULDER,
+        (tallest + outline) / CLUSTER_SPAN,
+      ),
       CLUSTER_SIZES,
       HEAP_ROUND,
       0x2f6b91c5u,
@@ -229,23 +289,30 @@ fn heapsAt(
       bent / HEAP_SPAN,
       crowd,
       crowd,
+      vec2f(0.0),
       most,
+      vec3f(above, raised * HEAP_SPAN, outline) / HEAP_SPAN,
       HEAP_SIZES,
       HEAP_ROUND,
       0x91d4a3e7u,
     );
   // The small heaps crowd in a ring about each large one's rim, welded on as
   // its lobes, so a heap's outline is a clover rather than a disc however far
-  // it is seen from; a quarter of them stand loose.
+  // it is seen from; a quarter of them stand loose. The ring is narrower than
+  // a small heap, so it sets how far a small heap grows, never whether it
+  // stands at all.
   let rim =
     smoothstep(0.6, 1.0, heaps.w) * (1.0 - smoothstep(1.0, 1.4, heaps.w));
-  let spare = clamp(cover * lumped * (0.25 + 2.5 * rim), 0.0, 1.0);
+  let loose = clamp(0.25 * cover * lumped, 0.0, 1.0);
+  let ringed = clamp(2.75 * cover * lumped, 0.0, 1.0);
   let small =
     scatter(
       bent / SMALL_SPAN,
-      spare,
-      spare,
-      clamp(2.75 * cover * lumped, 0.0, 1.0),
+      loose,
+      loose,
+      vec2f(ringed, rim),
+      ringed,
+      vec3f(above, raised * SMALL_SPAN, outline) / SMALL_SPAN,
       SMALL_SIZES,
       SMALL_ROUND,
       0x5e0c27b3u,

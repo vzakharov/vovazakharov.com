@@ -98,15 +98,20 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
         weather.flat,
         weather.lump,
         footprint,
+        height - weather.base,
       );
-    // Over open sky the ray strides toward the nearest heap's billows; in a
-    // heap, finely enough to draw its outline. The bend moves the heaps as
-    // the ray moves, by as much as it goes at the most, so the ray goes half
-    // the clear stretch.
+    // Over open sky the ray strides toward the nearest heap's billows, beside
+    // it or over it; in a heap, finely enough to draw its outline. The bend
+    // moves the heaps as the ray moves, by as much as it goes at the most, so
+    // the ray goes half the clear stretch. Off every heap's dome it goes a
+    // third of the least heap's reach at the least, which may enter a heap's
+    // edge, where the step back finds it, but never passes over a heap.
     var step = stride;
     if (heaps.told > 0.0) {
       let clear = 0.5 * (heaps.clear - weather.fine * HEAP_BILLOWS);
-      step = clamp(clear, min(DECK_FINE + 0.004 * t, stride), stride);
+      let offDome = select(0.0, HEAP_LEAST_REACH / 3.0, heaps.rise < 0.0);
+      let least = max(DECK_FINE + 0.004 * t, offDome);
+      step = clamp(clear, min(least, stride), stride);
     }
     if (finer > 0) {
       step *= 0.5;
