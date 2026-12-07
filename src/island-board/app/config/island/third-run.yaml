@@ -11,8 +11,8 @@ items:
     text: 'What the third run fixes is the "Left" list of docs/island/second-run.md, one package per column. Every picture is a before/after pair from one pose, before on the left, with the `pnpm shoot:island` pose under it. A failed attempt stays on the board, labelled FAIL.'
   - id: z-third-clouds-near
     type: zone
-    updated: [2026-12-07T21:20:13.000Z, agent:board]
-    box: [16000, 10760, 1240, 12420, blue]
+    updated: [2026-12-07T22:08:40.000Z, agent:board]
+    box: [16000, 10760, 1240, 14980, blue]
     text: 'Clouds near the eye, 12-07'
   - id: third-clouds-near-todo
     type: sticky
@@ -132,7 +132,7 @@ items:
     updated: [2026-12-07T18:46:18.000Z, agent:board]
     box: [16640, 16780, 560]
     src: images/third-clouds-near-fix-haze700-after.webp
-    text: 'After, the same pose and change. Fixed: the far heaps along the horizon come back full where the march used to run out. Open, in both frames: a flat tongue juts sideways from the big heap''s foot, and its bottom is cut straight.'
+    text: 'After, the same pose and change. Fixed: the far heaps along the horizon come back full where the march used to run out. Open, in both frames: a flat tongue juts sideways from the big heap''s foot, and its bottom is cut straight — the heap''s base plate (see the stem test below).'
   - id: img-third-clouds-near-curtain-before
     type: image
     updated: [2026-12-07T19:45:05.000Z, agent:board]
@@ -235,6 +235,54 @@ items:
     box: [16640, 22540, 560]
     src: images/third-clouds-near-debug-slabs-exit-high.webp
     text: 'Diagnostic, the same paint at pose "sunward-high": the same, blue past 800 m almost everywhere.'
+  - id: img-third-clouds-near-night-terminator-before
+    type: image
+    updated: [2026-12-07T22:08:40.000Z, agent:board]
+    box: [16040, 23180, 560]
+    src: images/third-clouds-near-night-terminator-before.webp
+    text: 'Before, at 4c6d03453''s parent: a cloud took the night fill and the moon at the eye''s own night, for the whole frame. Pose "globe-h12", from orbit at noon. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot globe-h12:8.02614,-5.23094,15000000,0,0,12`. The frame shows: the globe with the terminator on the right; the ice ribbons just on the day side of it carry a faint night fill.'
+  - id: img-third-clouds-near-night-terminator-after
+    type: image
+    updated: [2026-12-07T22:08:40.000Z, agent:board]
+    box: [16640, 23180, 560]
+    src: images/third-clouds-near-night-terminator-after.webp
+    text: 'After, the same pose (4c6d03453, frames 9d9e015cc): a cloud takes the night light where it stands, as the sea and the trees do. Fixed, faintly: the ribbons by the terminator lose the eye''s night fill — 0.14% of the frame, at most 22 levels, all along the terminator.'
+  - id: img-third-clouds-near-night-day-eye-before
+    type: image
+    updated: [2026-12-07T22:08:40.000Z, agent:board]
+    box: [16040, 23820, 560]
+    src: images/third-clouds-near-night-day-eye-before.webp
+    text: 'Regression check, before. Pose "globe-h18", the same orbit at 18:00. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot globe-h18:8.02614,-5.23094,15000000,0,0,18`. The frame shows: the globe lit pale blue all over, the moon a dot at the left.'
+  - id: img-third-clouds-near-night-day-eye-after
+    type: image
+    updated: [2026-12-07T22:08:40.000Z, agent:board]
+    box: [16640, 23820, 560]
+    src: images/third-clouds-near-night-day-eye-after.webp
+    text: 'After, the same pose and change. No regression: 5 pixels differ.'
+  - id: img-third-clouds-near-night-dusk-before
+    type: image
+    updated: [2026-12-07T22:08:40.000Z, agent:board]
+    box: [16040, 24460, 560]
+    src: images/third-clouds-near-night-dusk-before.webp
+    text: 'Regression check on the ground, before. Pose "dusk", the sunward-low spot at 19:00. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot dusk:12.00847,0.07859,562.0,270,15,19`. The frame shows: green hills under heaps along the horizon.'
+  - id: img-third-clouds-near-night-dusk-after
+    type: image
+    updated: [2026-12-07T22:08:40.000Z, agent:board]
+    box: [16640, 24460, 560]
+    src: images/third-clouds-near-night-dusk-after.webp
+    text: 'After, the same pose and change. No regression: identical to the bit.'
+  - id: img-third-clouds-near-debug-stem-veil-a
+    type: image
+    updated: [2026-12-07T22:08:40.000Z, agent:board]
+    box: [16040, 25100, 560]
+    src: images/third-clouds-near-debug-stem-veil-a.webp
+    text: 'Diagnostic, pose "veil-a" (e013094a5): magenta is opacity gained in a heap''s lowest 150 m, green the rest. There is no stem: every heap stands on a magenta plate as wide as its body or wider, and the horizon runs through it. The curtain is that plate''s fade-in, seen edge-on from base height.'
+  - id: img-third-clouds-near-debug-stem-haze700
+    type: image
+    updated: [2026-12-07T22:08:40.000Z, agent:board]
+    box: [16640, 25100, 560]
+    src: images/third-clouds-near-debug-stem-haze700.webp
+    text: 'Diagnostic, the same paint at pose "haze700": the same plates under every heap. The flat tongue at the big left heap''s foot on the haze700 cards is this plate.'
   - id: z-third-clouds-far
     type: zone
     updated: [2026-12-07T21:36:00.000Z, agent:board]
