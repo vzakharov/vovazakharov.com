@@ -135,8 +135,8 @@ items:
     text: 'After, the same pose and change. Fixed: the far heaps along the horizon come back full where the march used to run out. Open, in both frames: a flat tongue juts sideways from the big heap''s foot, and its bottom is cut straight.'
   - id: z-third-clouds-far
     type: zone
-    updated: [2026-12-07T18:30:45.000Z, agent:board]
-    box: [17320, 10760, 1240, 4120, blue]
+    updated: [2026-12-07T19:23:40.000Z, agent:board]
+    box: [17320, 10760, 1240, 4760, blue]
     text: 'Clouds from far (globe and orbit), 12-07'
   - id: third-clouds-far-todo
     type: sticky
@@ -214,10 +214,22 @@ items:
     box: [17960, 14220, 560]
     src: images/third-clouds-far-debug-nofar.webp
     text: 'Diagnostic, after (77cff6b5d): the far square of the cloud shade map switched off. A failed hypothesis, the first of three on the hairlines: they stay where they were, column for column, so that square''s edge is not their cause. The frame with the deck emptied, above, has none, so they belong to the deck itself.'
+  - id: img-third-clouds-far-hairlines-before-2
+    type: image
+    updated: [2026-12-07T19:23:40.000Z, agent:board]
+    box: [17360, 14860, 560]
+    src: images/third-clouds-far-fix-weave-after.webp
+    text: 'Before: the weave fix''s after once more, pixel for pixel (35dc98ed5). Pose "globe8k", 8,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. The frame shows: the two faint meridian hairlines down the disc.'
+  - id: img-third-clouds-far-debug-nearer
+    type: image
+    updated: [2026-12-07T19:23:40.000Z, agent:board]
+    box: [17960, 14860, 560]
+    src: images/third-clouds-far-debug-nearer.webp
+    text: 'Diagnostic, after (751ae4b22): the clouds'' depth written 10% nearer. The hairlines go, column for column, and nothing else changes. So the clouds draw no hairline: something along those two meridians writes a depth nearer than the clouds'' front and cuts them away. The terrain''s tile columns lie on meridians there.'
   - id: z-third-rivers
     type: zone
-    updated: [2026-12-07T19:22:41.000Z, agent:board]
-    box: [18640, 10760, 1240, 4120, blue]
+    updated: [2026-12-07T19:23:40.000Z, agent:board]
+    box: [18640, 10760, 1240, 4760, blue]
     text: 'Rivers, 12-07'
   - id: third-rivers-todo
     type: sticky
@@ -296,6 +308,18 @@ items:
     box: [19280, 14220, 560]
     src: images/third-rivers-elbow-end-after.webp
     text: 'After, the same pose and change. Fixed: the straight cut is gone and the water reaches the bank. Open: at the right, a pale streak and a pale wedge from the same lake facets, both plainer than in the before.'
+  - id: img-third-rivers-loading-before
+    type: image
+    updated: [2026-12-07T19:23:40.000Z, agent:board]
+    box: [18680, 14860, 560]
+    src: images/third-rivers-loading-before.webp
+    text: 'Before, at 4fb76d4b5, on a diagnostic build (not committed) that holds back every fine tile whose x + y is odd, so fine tiles and stand-ins lie side by side as in flight. Pose "river". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot river:-1.18493,6.13635,1063.1,76.4,17.2`. The frame shows: pink upright slabs along both banks, dark purple patches on the left one, a flat blue-grey slab.'
+  - id: img-third-rivers-loading-after
+    type: image
+    updated: [2026-12-07T19:23:40.000Z, agent:board]
+    box: [19280, 14860, 560]
+    src: images/third-rivers-loading-after.webp
+    text: 'After, at 6190a2e30 on the same diagnostic build (frames at 0f9df1920). Fixed by b3be01d64 and d484047a0: the slabs and patches are gone. Open: one stand-in square still shows the ribbon''s full flood width as a pale band, at the bottom of the frame.'
   - id: z-third-light
     type: zone
     updated: [2026-12-07T18:13:07.000Z, agent:board]
