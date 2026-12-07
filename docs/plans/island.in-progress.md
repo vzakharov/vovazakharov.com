@@ -278,10 +278,10 @@ beforehand, so the two cloud sessions share that one file only.
 | `clouds-far`  | Opus  | `session_01MZoAKAbCJJ8987Hp15cKoj` | `claude/island-clouds-far`   | in flight  |
 | `globe-light` | Opus  | `session_01MZoAKCNVP2rjSFWfPbFdxx` | `claude/island-globe-light`  | follow-ups |
 
-On the lead at 58e51168: `rivers-3`'s torn banks, grey strip and confluence
-seam; `globe-light`'s night fill per place and moon oval; `clouds-near`'s box
-cloud. Closed unchanged: the pink rim (real twilight's width) and the pale land
-(the cloud veil, now `clouds-far`'s). Every other item of the briefs is open.
+On the lead at 0b0f8fec: `rivers-3`'s torn banks, grey strip and confluence
+seam; `globe-light`'s night fill and moon oval; `clouds-near`'s box cloud;
+`clouds-far`'s weave and wallpaper. Closed unchanged: the pink rim (twilight's
+real width); pale land and blocky limb (the clouds', now `clouds-far`'s).
 
 The first runs' team: `git show 751df0b1:docs/island/plan.md`, § "The team". The
 keeper alone edits `src/island-board/**`; each package sends it its own pairs.
