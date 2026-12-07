@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 770,
+    "inputTokens": 787,
     "cacheWrite5mTokens": 351478,
-    "cacheWrite1hTokens": 883925,
-    "cacheReadTokens": 75687444,
-    "outputTokens": 227828,
-    "thinkingTokens": 79935,
-    "responses": 397,
-    "costUsd": 28.525918800000003
+    "cacheWrite1hTokens": 891362,
+    "cacheReadTokens": 78195143,
+    "outputTokens": 231468,
+    "thinkingTokens": 80788,
+    "responses": 406,
+    "costUsd": 29.15982260000001
   },
   "estimate": {
     "at": "2026-12-06T11:22:17.903Z",
@@ -78,18 +78,18 @@
   "url": "https://claude.ai/code/session_01MZoAKDwz3gc4MoYjSHsMnD",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-06T10:09:12.972Z",
-  "lastResponseAt": "2026-12-07T14:03:34.240Z",
+  "lastResponseAt": "2026-12-07T14:07:47.306Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": 21.364793199999994,
   "ownTurns": {
-    "inputTokens": 647,
+    "inputTokens": 664,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 883925,
-    "cacheReadTokens": 67193119,
-    "outputTokens": 185961,
-    "thinkingTokens": 56777,
-    "responses": 334,
-    "costUsd": 24.231831800000005
+    "cacheWrite1hTokens": 891362,
+    "cacheReadTokens": 69700818,
+    "outputTokens": 189601,
+    "thinkingTokens": 57630,
+    "responses": 343,
+    "costUsd": 24.865735600000008
   },
   "subagents": {
     "inputTokens": 123,
@@ -103,14 +103,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 770,
+      "inputTokens": 787,
       "cacheWrite5mTokens": 351478,
-      "cacheWrite1hTokens": 883925,
-      "cacheReadTokens": 75687444,
-      "outputTokens": 227828,
-      "thinkingTokens": 79935,
-      "responses": 397,
-      "costUsd": 28.525918800000003
+      "cacheWrite1hTokens": 891362,
+      "cacheReadTokens": 78195143,
+      "outputTokens": 231468,
+      "thinkingTokens": 80788,
+      "responses": 406,
+      "costUsd": 29.15982260000001
     }
   },
   "warnings": [],
@@ -205,14 +205,14 @@
           "Bash": 1
         },
         "estimatedTokens": 802,
-        "estimatedUsd": 0.019248
+        "estimatedUsd": 0.0206916
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 1321,
+    "chat": 1354,
     "review": 0,
     "threads": 0
   },
