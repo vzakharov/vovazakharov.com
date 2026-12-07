@@ -78,6 +78,8 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
   for (const segment of segments) joined[segment] = 1;
   const at = (k: number, axis: number) => stations[k * STATION + axis] ?? 0;
   const place = (k: number): Vec3 => [at(k, 0), at(k, 1), at(k, 2)];
+  /** Metres between stations `j` and `k`, in a straight line. */
+  const apart = (j: number, k: number) => R * length(sub(place(k), place(j)));
   /** Stations at one place — the reaches meeting at a confluence — share it. */
   const keyOf = (k: number) => place(k).join(',');
   const opens = (k: number) =>
@@ -119,7 +121,7 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
       pooled[j] = Math.max(pooled[j] ?? 0, share * share * (3 - 2 * share));
       const further = step[j] ?? NONE;
       if (further === NONE) break;
-      gone += R * length(sub(place(further), place(j)));
+      gone += apart(j, further);
       j = further;
     }
   };
@@ -140,7 +142,7 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
           arriving + (at(j, 4) - arriving) * share * share * (3 - 2 * share);
         const further = next[j] ?? NONE;
         if (further === NONE) break;
-        gone += R * length(sub(place(further), place(j)));
+        gone += apart(j, further);
         j = further;
       }
       continue;
@@ -159,14 +161,11 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
       }
       const back = previous[j] ?? NONE;
       if (back === NONE) break;
-      gone += R * length(sub(place(j), place(back)));
+      gone += apart(back, j);
       j = back;
     }
     let end = k;
-    while (
-      previous[end] !== NONE &&
-      R * length(sub(place(previous[end] ?? end), place(k))) < into
-    ) {
+    while (previous[end] !== NONE && apart(previous[end] ?? end, k) < into) {
       end = previous[end] ?? end;
     }
     next[end] = NONE;
@@ -187,7 +186,7 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
       const further = step[reached] ?? NONE;
       if (further === NONE) return place(reached);
       const from = place(reached);
-      const leg = R * length(sub(place(further), from));
+      const leg = apart(reached, further);
       if (gone + leg >= metres) {
         const share = leg > 0 ? (metres - gone) / leg : 0;
         return unit(sum(from, scaled(sub(place(further), from), share)));
@@ -207,7 +206,7 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
     if (before === NONE && after === NONE) continue;
     const p = place(k);
     if (opens(k)) down = 0;
-    else down += R * length(sub(p, place(k - 1)));
+    else down += apart(k - 1, k);
     const settle = settled[k] ?? 0;
     const deepShores = Math.max(settle, pooled[k] ?? 0);
     const water = at(k, 3) + ((settledWater[k] ?? 0) - at(k, 3)) * settle;

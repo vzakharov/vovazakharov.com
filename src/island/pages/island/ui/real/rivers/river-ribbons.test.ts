@@ -37,6 +37,17 @@ const vertex = (k: number) => [
   ...vertices.subarray(k * RIBBON_FLOATS, (k + 1) * RIBBON_FLOATS),
 ];
 
+/** The unit way across the river at station `k` of `ribbons`, off its middle vertex. */
+const acrossOf = (
+  { vertices: drawn }: { vertices: Float32Array },
+  k: number,
+) => [
+  ...drawn.subarray(
+    (3 * k + 1) * RIBBON_FLOATS + 6,
+    (3 * k + 1) * RIBBON_FLOATS + 9,
+  ),
+];
+
 /** The vertices of station `k`: a shore, the middle, the other shore. */
 const station = (k: number) => [
   vertex(3 * k),
@@ -137,12 +148,7 @@ describe('a confluence', () => {
     ),
     segments: Int32Array.from([0, 2, 4]),
   });
-  const across = (k: number) => [
-    ...met.vertices.subarray(
-      (3 * k + 1) * RIBBON_FLOATS + 6,
-      (3 * k + 1) * RIBBON_FLOATS + 9,
-    ),
-  ];
+  const across = (k: number) => acrossOf(met, k);
 
   it('runs the largest arrival on into the leaving reach along one line', () => {
     const mitre = across(4);
@@ -244,12 +250,7 @@ describe('a ribbon whose course runs close-set into a long leg', () => {
     ),
     segments: Int32Array.from({ length: close }, (_, k) => k),
   });
-  const across = (k: number) => [
-    ...run.vertices.subarray(
-      (3 * k + 1) * RIBBON_FLOATS + 6,
-      (3 * k + 1) * RIBBON_FLOATS + 9,
-    ),
-  ];
+  const across = (k: number) => acrossOf(run, k);
 
   it('turns its way across by little from one station to the next', () => {
     assert.ok(floodOf(400) < 20 * (close - 1));
