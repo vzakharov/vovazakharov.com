@@ -11,8 +11,8 @@ items:
     text: 'What the third run fixes is the "Left" list of docs/island/second-run.md, one package per column. Every picture is a before/after pair from one pose, before on the left, with the `pnpm shoot:island` pose under it. A failed attempt stays on the board, labelled FAIL.'
   - id: z-third-clouds-near
     type: zone
-    updated: [2026-12-07T16:54:12.000Z, agent:board]
-    box: [16000, 10760, 1240, 4100, blue]
+    updated: [2026-12-07T17:39:57.000Z, agent:board]
+    box: [16000, 10760, 1240, 5380, blue]
     text: 'Clouds near the eye, 12-07'
   - id: third-clouds-near-todo
     type: sticky
@@ -91,6 +91,24 @@ items:
     box: [16640, 14220, 560]
     src: images/third-clouds-near-low-up-centred.webp
     text: "Recheck at de5217823, pose \"low-up\"; its before is the low-up after above. No L: the far-left heap is round. The dome at the big cloud's left end is gone again, back to a soft rounded bulge."
+  - id: img-third-clouds-near-debug-steps-strafe-before
+    type: image
+    updated: [2026-12-07T17:39:57.000Z, agent:board]
+    box: [16040, 14860, 560]
+    src: images/third-clouds-near-debug-steps-strafe-before.webp
+    text: 'Diagnostic, before 4c2cc539e. Pose "strafe", 560 m over the river bend. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot strafe:12.00847,0.07859,562.0,18.5,23.5`. Green to yellow: how many of its 128 steps a ray took; red: a ray that ran out. Nearly every ray up into open sky runs out; the heaps themselves finish.'
+  - id: img-third-clouds-near-debug-steps-strafe-over
+    type: image
+    updated: [2026-12-07T17:39:57.000Z, agent:board]
+    box: [16640, 14860, 560]
+    src: images/third-clouds-near-debug-steps-strafe-over.webp
+    text: "Diagnostic, after 4c2cc539e (paints d9d7edff9), the same pose: the clear stretch counts height over a heap as well as the gap beside it. A partial fix: the steep rays at the top finish, the slanting ones below, through the heaps' own band, still run out. A second change follows."
+  - id: img-third-clouds-near-debug-steps-why-strafe
+    type: image
+    updated: [2026-12-07T17:39:57.000Z, agent:board]
+    box: [16040, 15500, 560]
+    src: images/third-clouds-near-debug-steps-why-strafe.webp
+    text: 'Diagnostic, before 4c2cc539e: why the rays run out. Yellow: steps spent over 1.6 km above the base; green: steps held to the floor by a small clear stretch; blue: by `lift`. Yellow above, green through the heaps’ band, and no blue at all.'
   - id: z-third-clouds-far
     type: zone
     updated: [2026-12-07T15:43:23.000Z, agent:board]
