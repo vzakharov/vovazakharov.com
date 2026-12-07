@@ -400,8 +400,8 @@ items:
     text: 'After, the same pose (5403d0aa0). Fixed: the lift is capped at 300 m, so the rivers sit under the cloud deck and the web is gone. Open, in both: the two meridian hairlines, from a separate cause.'
   - id: z-third-light
     type: zone
-    updated: [2026-12-07T20:16:34.000Z, agent:board]
-    box: [19960, 10760, 1240, 5400, blue]
+    updated: [2026-12-07T20:34:17.000Z, agent:board]
+    box: [19960, 10760, 1240, 6040, blue]
     text: "The planet's light from orbit, 12-07"
   - id: third-light-todo
     type: sticky
@@ -504,6 +504,18 @@ items:
     box: [20600, 15500, 560]
     src: images/third-light-dome-night-after.webp
     text: 'After, the same pose and change: the same to the eye, as intended (the glow keeps 99.6% at 30 m). Open, in both: the sky is brighter than the land, so the night still reads as an overcast day.'
+  - id: img-third-light-debug-skirts-globe8k
+    type: image
+    updated: [2026-12-07T20:34:17.000Z, agent:board]
+    box: [20000, 16140, 560]
+    src: images/third-light-debug-skirts-globe8k.webp
+    text: 'Diagnostic, before: the light branch''s head (6cacbc07b), which carries neither the weave fix nor the rivers'' lift cap, so the weave and the river web show. Pose "globe8k", 8,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. Tests whether the terrain tiles'' skirts draw the cloud hairlines.'
+  - id: img-third-light-debug-noskirt-globe8k
+    type: image
+    updated: [2026-12-07T20:34:17.000Z, agent:board]
+    box: [20600, 16140, 560]
+    src: images/third-light-debug-noskirt-globe8k.webp
+    text: 'Diagnostic, after: the same pose with every tile''s skirt dropped (not committed). The frame is the same (mean difference 0.03), so the skirts do not cause the hairlines.'
   - id: z-third-reference
     type: zone
     updated: [2026-12-07T15:43:23.000Z, agent:board]
