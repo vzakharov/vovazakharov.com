@@ -39,7 +39,7 @@ const vertex = (k: number) => [
 
 /** The unit way across the river at station `k`, off its middle vertex. */
 const acrossOf = (
-  { vertices: drawn }: { vertices: Float32Array },
+  { vertices: drawn }: ReturnType<typeof riverRibbons>,
   k: number,
 ) => [
   ...drawn.subarray(
