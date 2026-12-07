@@ -1,0 +1,109 @@
+{
+  "total": {
+    "inputTokens": 55,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 103881,
+    "cacheReadTokens": 3834032,
+    "outputTokens": 13704,
+    "thinkingTokens": 7431,
+    "responses": 27,
+    "costUsd": 1.8721544000000008
+  },
+  "estimate": {
+    "at": "2026-12-07T15:08:13.761Z",
+    "subjectLine": "fix: the globe's cloud weave, seams, wallpaper and cirrus ranks from far",
+    "parts": [
+      {
+        "hours": 16.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "float precision in a sphere march and the filtering of tiled noise from orbit is specialist rendering debugging, probe by probe on a software rasterizer"
+      },
+      {
+        "hours": 6.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "the weather map's lumps and the cirrus streaks need a look judged against real clouds, not only a cured artefact"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-07T15:07:27.355Z",
+    "contextTokens": 122915,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 51180,
+      "cacheReadTokens": 384781,
+      "outputTokens": 1159,
+      "thinkingTokens": 76,
+      "responses": 4,
+      "costUsd": 0.5096082000000001
+    }
+  },
+  "sessionId": "8ff2a375-760c-59c3-a39d-74ce2b69be04",
+  "branch": "claude/island-clouds-far",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a team member of the island's third run, package `clouds-far`, working on branch `claude/island-clouds-far` (create it from the checked-out `claude/isla…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKAbCJJ8987Hp15cKoj",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-07T15:07:14.114Z",
+  "lastResponseAt": "2026-12-07T15:09:45.240Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 55,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 103881,
+    "cacheReadTokens": 3834032,
+    "outputTokens": 13704,
+    "thinkingTokens": 7431,
+    "responses": 27,
+    "costUsd": 1.8721544000000008
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 55,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 103881,
+      "cacheReadTokens": 3834032,
+      "outputTokens": 13704,
+      "thinkingTokens": 7431,
+      "responses": 27,
+      "costUsd": 1.8721544000000008
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 1492,
+    ".json": 8,
+    ".ts": 18004,
+    ".wgsl": 5183,
+    ".tsx": 6,
+    ".yaml": 332,
+    ".scss": 7
+  }
+}
