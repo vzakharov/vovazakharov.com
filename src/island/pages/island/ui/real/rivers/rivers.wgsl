@@ -11,6 +11,7 @@ import package::nature::shared::seaface::sea_lobes::Waves;
 import package::nature::shared::seaface::sea_numbers::UNSEEN_SPREAD;
 import package::nature::shared::swell::swell_numbers::{SEA_GRAVITY, RADIANS_A_TURN};
 import super::super::sea::sea_water::{waterLight, WATER_BRIGHTEST};
+import super::super::clouds::clouds_numbers::DECK_FLOOR;
 
 /// The narrowest a ribbon draws, pixels: a narrower river keeps this width
 /// and covers its pixels by the share of it that is water.
@@ -37,6 +38,10 @@ const RIVER_THIN = 0.3;
 /// lies pale across the deep.
 const RIVER_DEEPER = 1e-5;
 const RIVER_DEEPER_UP_TO = 2.0;
+/// Metres under the cloud deck's floor that a far channel drawn nearer than
+/// it lies still rises to at most, so from orbit no river stands over a cloud;
+/// where coarse land stands higher than that, the river under it hides.
+const RIVER_UNDER_DECK = 50.0;
 
 struct Rivers {
   /// The eye from the planet's centre, metres: the float nearest each
@@ -205,7 +210,8 @@ fn riverFragment(in: RiverVarying) -> RiverOut {
   // Far off, the land is too coarse to draw the channel within the ribbon's
   // reach, so the ribbon keeps to the channel itself and holds the channel's
   // water deep, its shallows narrower than a pixel there.
-  let far = smoothstep(RIVER_COARSE_FROM, RIVER_COARSE_WHOLE, length(in.about));
+  let away = length(in.about);
+  let far = smoothstep(RIVER_COARSE_FROM, RIVER_COARSE_WHOLE, away);
   let blur = max(fwidth(in.outward), 1e-4);
   let inner = max(in.outward - blur, 0.0);
   let outer = min(in.outward + blur, 1.0);
@@ -224,7 +230,12 @@ fn riverFragment(in: RiverVarying) -> RiverOut {
   // over their water: the channel is drawn a little nearer than it lies,
   // depth growing toward the eye. The shelf beyond it keeps its own depth,
   // so the land hides it wherever the ground stands over it, as near the eye.
+  // The lift runs toward the eye, so it rises by its share along the zenith.
+  let room = max(DECK_FLOOR - RIVER_UNDER_DECK - in.level, 0.0);
+  let upward = max(dot(-in.about / away, normal), 0.0);
+  let lift = min(0.03 * away, room * upward) * far * channel;
   let deeper = RIVER_DEEPER * clamp(column, 0.0, RIVER_DEEPER_UP_TO);
-  out.depth = min(in.clip.z * (1.0 + 0.03 * far * channel + deeper), 1.0);
+  out.depth =
+    min(in.clip.z * (away / max(away - lift, 1.0) + deeper), 1.0);
   return out;
 }
