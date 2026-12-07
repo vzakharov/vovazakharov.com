@@ -78,6 +78,15 @@ fn heapsTop(base: f32, ceil: f32, amount: f32) -> f32 {
 /// off there in a wall from its base to its top.
 const HEAP_GROWTH = 0.12;
 
+/// How far a ball numbered `own` has grown under a field `stands`: across a
+/// band centred on the threshold, so the field's mean cover is what it would
+/// be with every ball whole or gone, and narrowed toward an empty field so
+/// that none grows where nothing stands.
+fn grownBy(stands: f32, own: f32) -> f32 {
+  let band = clamp(stands, 1e-4, 0.5 * HEAP_GROWTH);
+  return smoothstep(-band, band, stands - own);
+}
+
 /// One scatter's balls the sphere through `at` cuts, `at` on it in lattice
 /// cells, sized by `sizes` as `HEAP_SIZES` is and domed as `round` says. A
 /// ball stands by how far its own number is under `stands`, or under
@@ -110,8 +119,10 @@ fn scatter(
   // No ball reaches over half a cell, so one past two of its reaches is as
   // far as any the block's walls leave out.
   var nearest = 2.0;
-  let widest = max(max(bound, cover), max(stands, ring.x));
-  if (widest <= 0.0) {
+  // Past its threshold a ball still grows, by half of `HEAP_GROWTH`.
+  let growth = 0.5 * HEAP_GROWTH;
+  let widest = max(max(bound, cover), max(stands, ring.x)) + growth;
+  if (widest <= growth) {
     return vec4f(0.0, clear, 0.0, nearest);
   }
   for (var k = 0u; k < 8u; k++) {
@@ -127,7 +138,7 @@ fn scatter(
     let size = unitOf(mix32(word ^ 0x3c1b5e27u));
     let reach = mix(sizes.x, sizes.y, size * size);
     let away = length(point - at);
-    if (own < bound) {
+    if (own < bound + growth) {
       clear = min(clear, away - reach);
     }
     let section = 1.0 - (away * away) / (reach * reach);
@@ -137,11 +148,7 @@ fn scatter(
     }
     // Its height grows with how far it stands and its reach with the root of
     // that, so its dome keeps its shape as it grows.
-    let grown =
-      max(
-        smoothstep(0.0, HEAP_GROWTH, stands - own),
-        ring.y * smoothstep(0.0, HEAP_GROWTH, ring.x - own),
-      );
+    let grown = max(grownBy(stands, own), ring.y * grownBy(ring.x, own));
     if (grown > 0.0) {
       // The grown reach, squared.
       let squared = reach * reach * grown;
