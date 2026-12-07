@@ -20,7 +20,10 @@
  * plain|swift|fine|real` (default fine), `--backend webgl2|webgpu` (default webgl2; the
  * run fails when the page draws on the other), `--set <name>` (known: see
  * `SHOT_SETS`), `--burst NxMS` (each shot `N` frames, `<name>-<k>.jpg`, the
- * seeded clock stepped `MS` between them, for motion), and any number of `--shot
+ * seeded clock stepped `MS` between them, for motion), `--unsettled MS` (every
+ * shot but the first is taken `MS` of wall time after its moves, its tiles not
+ * waited for: a shot after a settled one nearby shows the land while it
+ * loads), and any number of `--shot
  * name:lat,lon,height[,headingDeg[,lookDeg[,hours]]]`. Units: lat, lon, heading
  * (clockwise from north) and look (degrees above the pitch the height gives)
  * are degrees, converted to the radians the hook takes; height is metres;
@@ -36,6 +39,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 
 import type { FrameCounts } from '@/island/shared/frame';
@@ -56,6 +60,7 @@ import {
   parseBurst,
   parseShot,
   parseSize,
+  parseUnsettled,
   SHOT_SETS,
   shotSpecs,
   type Spot,
@@ -129,6 +134,7 @@ async function main(): Promise<void> {
   );
   const shots = requestedShots();
   const burst = parseBurst(flag('burst') ?? '1x0');
+  const unsettled = parseUnsettled(flag('unsettled'));
   const screen: Screen = { name: 'shoot', ...size, ratio: 1, mobile: false };
 
   buildExport();
@@ -147,6 +153,7 @@ async function main(): Promise<void> {
           );
         }
         await tab.evaluate(call('setLook', look), z.unknown());
+        let taken = 0;
         await inTurn(shots, async (spot) => {
           const { name, latDeg, lonDeg, height, hours } = spot;
           const aim = aimOf(spot);
@@ -154,11 +161,22 @@ async function main(): Promise<void> {
             await tab.evaluate(call('setTime', hours), z.unknown());
           }
           const place = call('moveTo', latDeg, lonDeg, height);
-          await settle(tab, place, `${name} moveTo`, SETTLE_MS);
           const turn = call('turnTo', aim.heading);
-          await settle(tab, turn, `${name} turnTo`, SETTLE_MS);
           const lookUp = call('lookTo', aim.look);
-          await settle(tab, lookUp, `${name} lookTo`, SETTLE_MS);
+          if (unsettled !== undefined && taken > 0) {
+            // The moves resolve once their tiles are drawn; a failing one
+            // rejects in the page, whose errors the run reports.
+            await tab.evaluate(
+              `(${place}, ${turn}, ${lookUp}, true)`,
+              z.boolean(),
+            );
+            await sleep(unsettled);
+          } else {
+            await settle(tab, place, `${name} moveTo`, SETTLE_MS);
+            await settle(tab, turn, `${name} turnTo`, SETTLE_MS);
+            await settle(tab, lookUp, `${name} lookTo`, SETTLE_MS);
+          }
+          taken += 1;
           for (let k = 0; k < burst.count; k += 1) {
             const file = path.join(
               out,
