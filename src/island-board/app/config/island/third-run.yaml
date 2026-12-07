@@ -11,8 +11,8 @@ items:
     text: 'What the third run fixes is the "Left" list of docs/island/second-run.md, one package per column. Every picture is a before/after pair from one pose, before on the left, with the `pnpm shoot:island` pose under it. A failed attempt stays on the board, labelled FAIL.'
   - id: z-third-clouds-near
     type: zone
-    updated: [2026-12-07T18:46:18.000Z, agent:board]
-    box: [16000, 10760, 1240, 6660, blue]
+    updated: [2026-12-07T19:45:05.000Z, agent:board]
+    box: [16000, 10760, 1240, 9220, blue]
     text: 'Clouds near the eye, 12-07'
   - id: third-clouds-near-todo
     type: sticky
@@ -133,6 +133,48 @@ items:
     box: [16640, 16780, 560]
     src: images/third-clouds-near-fix-haze700-after.webp
     text: 'After, the same pose and change. Fixed: the far heaps along the horizon come back full where the march used to run out. Open, in both frames: a flat tongue juts sideways from the big heap''s foot, and its bottom is cut straight.'
+  - id: img-third-clouds-near-curtain-before
+    type: image
+    updated: [2026-12-07T19:45:05.000Z, agent:board]
+    box: [16040, 17420, 560]
+    src: images/third-clouds-near-curtain-before.webp
+    text: 'Before, the curtain at veil-a. Pose "veil-a", 560 m over the river bend. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot veil-a:12.01418,0.06117,562.0,18.5,23.5`. The frame shows: the big near cloud on the right hangs a see-through apron below its body, down past the river, with a straight-cut bottom edge.'
+  - id: img-third-clouds-near-curtain-tapered
+    type: image
+    updated: [2026-12-07T19:45:05.000Z, agent:board]
+    box: [16640, 17420, 560]
+    src: images/third-clouds-near-curtain-tapered.webp
+    text: 'FAIL: the same pose with the cloud''s lowest 100 m tapered (frames at ff4035720, reverted in f36a2290f). The frame barely changes: the apron and its straight edge stay.'
+  - id: img-third-clouds-near-curtain-veil-b-before
+    type: image
+    updated: [2026-12-07T19:45:05.000Z, agent:board]
+    box: [16040, 18060, 560]
+    src: images/third-clouds-near-curtain-veil-b-before.webp
+    text: 'Before, pose "veil-b", 1.4 km up over the same bend. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot veil-b:12.01418,0.06117,1416,18.5,23.5`. The frame shows: rounded heaps over the plain and river, a few flat low puffs.'
+  - id: img-third-clouds-near-curtain-veil-b-tapered
+    type: image
+    updated: [2026-12-07T19:45:05.000Z, agent:board]
+    box: [16640, 18060, 560]
+    src: images/third-clouds-near-curtain-veil-b-tapered.webp
+    text: 'FAIL: the same pose and taper. Only the flat low puffs thin a little; the heaps are as before.'
+  - id: img-third-clouds-near-debug-curtain-base-band
+    type: image
+    updated: [2026-12-07T19:45:05.000Z, agent:board]
+    box: [16040, 18700, 560]
+    src: images/third-clouds-near-debug-curtain-base-band.webp
+    text: 'Diagnostic, pose "veil-a", not committed. Red: opacity gained within 150 m of the cloud base. The whole apron is red, and so is the lower half of the near cloud, so the apron is the bottom of the cloud itself.'
+  - id: img-third-clouds-near-debug-curtain-told
+    type: image
+    updated: [2026-12-07T19:45:05.000Z, agent:board]
+    box: [16640, 18700, 560]
+    src: images/third-clouds-near-debug-curtain-told.webp
+    text: 'Diagnostic, the same pose. Red: the far blend; blue: the weather sheet; green: the heap. The apron is all green, so it is the heap, not either of the other two.'
+  - id: img-third-clouds-near-debug-curtain-opacity
+    type: image
+    updated: [2026-12-07T19:45:05.000Z, agent:board]
+    box: [16040, 19340, 560]
+    src: images/third-clouds-near-debug-curtain-opacity.webp
+    text: 'Diagnostic, the same pose. Red: opacity; green: how high above the base it builds. The cloud is solid down to about 60 px above its bottom, and the band below that is thin.'
   - id: z-third-clouds-far
     type: zone
     updated: [2026-12-07T19:23:40.000Z, agent:board]
