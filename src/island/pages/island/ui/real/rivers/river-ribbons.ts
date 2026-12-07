@@ -1,4 +1,14 @@
-import { cross, dot, length, R, sub, type Vec3 } from '@/island/shared/globe';
+import {
+  cross,
+  dot,
+  length,
+  R,
+  scaled,
+  sub,
+  sum,
+  unit,
+  type Vec3,
+} from '@/island/shared/globe';
 import {
   channelDepth,
   floodOf,
@@ -68,6 +78,8 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
   for (const segment of segments) joined[segment] = 1;
   const at = (k: number, axis: number) => stations[k * STATION + axis] ?? 0;
   const place = (k: number): Vec3 => [at(k, 0), at(k, 1), at(k, 2)];
+  /** Metres between stations `j` and `k`, in a straight line. */
+  const apart = (j: number, k: number) => R * length(sub(place(k), place(j)));
   /** Stations at one place — the reaches meeting at a confluence — share it. */
   const keyOf = (k: number) => place(k).join(',');
   const opens = (k: number) =>
@@ -109,7 +121,7 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
       pooled[j] = Math.max(pooled[j] ?? 0, share * share * (3 - 2 * share));
       const further = step[j] ?? NONE;
       if (further === NONE) break;
-      gone += R * length(sub(place(further), place(j)));
+      gone += apart(j, further);
       j = further;
     }
   };
@@ -130,7 +142,7 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
           arriving + (at(j, 4) - arriving) * share * share * (3 - 2 * share);
         const further = next[j] ?? NONE;
         if (further === NONE) break;
-        gone += R * length(sub(place(further), place(j)));
+        gone += apart(j, further);
         j = further;
       }
       continue;
@@ -149,14 +161,11 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
       }
       const back = previous[j] ?? NONE;
       if (back === NONE) break;
-      gone += R * length(sub(place(j), place(back)));
+      gone += apart(back, j);
       j = back;
     }
     let end = k;
-    while (
-      previous[end] !== NONE &&
-      R * length(sub(place(previous[end] ?? end), place(k))) < into
-    ) {
+    while (previous[end] !== NONE && apart(previous[end] ?? end, k) < into) {
       end = previous[end] ?? end;
     }
     next[end] = NONE;
@@ -165,16 +174,26 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
       next[j] = NONE;
     }
   }
-  /** The station `metres` or more along the course from `k`, by `step`; the last there is short of it. */
-  const along = (k: number, step: Int32Array, metres: number) => {
+  /**
+   * The point `metres` along the course from `k`, by `step`, between the two
+   * stations it falls between, so it slides as `k` does rather than leaping a
+   * whole segment; the course's end where it is shorter.
+   */
+  const along = (k: number, step: Int32Array, metres: number): Vec3 => {
     let reached = k;
     let gone = 0;
-    while (gone < metres && (step[reached] ?? NONE) !== NONE) {
+    for (;;) {
       const further = step[reached] ?? NONE;
-      gone += R * length(sub(place(further), place(reached)));
+      if (further === NONE) return place(reached);
+      const from = place(reached);
+      const leg = apart(reached, further);
+      if (gone + leg >= metres) {
+        const share = leg > 0 ? (metres - gone) / leg : 0;
+        return unit(sum(from, scaled(sub(place(further), from), share)));
+      }
+      gone += leg;
       reached = further;
     }
-    return reached;
   };
 
   const vertices = new Float32Array(count * ACROSS * RIBBON_FLOATS);
@@ -187,7 +206,7 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
     if (before === NONE && after === NONE) continue;
     const p = place(k);
     if (opens(k)) down = 0;
-    else down += R * length(sub(p, place(k - 1)));
+    else down += apart(k - 1, k);
     const settle = settled[k] ?? 0;
     const deepShores = Math.max(settle, pooled[k] ?? 0);
     const water = at(k, 3) + ((settledWater[k] ?? 0) - at(k, 3)) * settle;
@@ -197,8 +216,8 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
     // either side, so a bank on its inside never reaches past its centre
     // however closely the stations lie, and a sharp turn of course is
     // rounded over that stretch rather than mitred at one station.
-    const back = place(along(k, previous, shore));
-    const ahead = place(along(k, next, shore));
+    const back = along(k, previous, shore);
+    const ahead = along(k, next, shore);
     const radius = R * bendRadius(back, p, ahead);
     const sideways = cross(p, sub(ahead, back));
     const across = sideways.map((x) => x / (length(sideways) || 1));

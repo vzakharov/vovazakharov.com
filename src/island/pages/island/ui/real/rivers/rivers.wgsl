@@ -30,6 +30,13 @@ const RIVER_MOUTH_WHOLE = 0.6;
 const RIVER_MOUTH_GONE = 0.05;
 /// How deep the water is, metres, where it stops thinning toward its shore.
 const RIVER_THIN = 0.3;
+/// How much nearer than it lies water is drawn for each metre of its depth,
+/// as a share of its distance, up to how deep: where a river's ribbon lies
+/// over itself, as a course winding within its own flood does, the deeper
+/// water is drawn rather than whichever was drawn first, so no shallow shore
+/// lies pale across the deep.
+const RIVER_DEEPER = 1e-5;
+const RIVER_DEEPER_UP_TO = 2.0;
 
 struct Rivers {
   /// The eye from the planet's centre, metres: the float nearest each
@@ -217,6 +224,7 @@ fn riverFragment(in: RiverVarying) -> RiverOut {
   // over their water: the channel is drawn a little nearer than it lies,
   // depth growing toward the eye. The shelf beyond it keeps its own depth,
   // so the land hides it wherever the ground stands over it, as near the eye.
-  out.depth = min(in.clip.z * (1.0 + 0.03 * far * channel), 1.0);
+  let deeper = RIVER_DEEPER * clamp(column, 0.0, RIVER_DEEPER_UP_TO);
+  out.depth = min(in.clip.z * (1.0 + 0.03 * far * channel + deeper), 1.0);
   return out;
 }
