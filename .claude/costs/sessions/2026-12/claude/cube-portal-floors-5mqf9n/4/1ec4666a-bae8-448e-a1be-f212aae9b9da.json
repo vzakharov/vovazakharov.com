@@ -1,17 +1,17 @@
 {
   "total": {
-    "inputTokens": 133,
+    "inputTokens": 160,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 187727,
-    "cacheReadTokens": 12866858,
-    "outputTokens": 52738,
-    "thinkingTokens": 15321,
-    "responses": 68,
-    "costUsd": 5.1304796
+    "cacheWrite1hTokens": 212681,
+    "cacheReadTokens": 16461839,
+    "outputTokens": 61471,
+    "thinkingTokens": 17558,
+    "responses": 82,
+    "costUsd": 6.2238758
   },
   "estimate": {
-    "at": "2026-12-07T09:56:16.043Z",
-    "subjectLine": "feat: whole-floor zoom, corner zoom keys, rooms walked vs only seen",
+    "at": "2026-12-07T10:04:55.613Z",
+    "subjectLine": "feat: whole-floor zoom, corner zoom keys, walked rooms and opened doors",
     "parts": [
       {
         "hours": 3.5,
@@ -20,10 +20,16 @@
         "comment": "map zoom across 60+ orders of magnitude needs float-safe views, a dot mode and a toggle back; the corner's keys share the same model"
       },
       {
-        "hours": 2.0,
+        "hours": 3.0,
         "grade": "senior",
         "role": "gameplay-programmer",
-        "comment": "telling walked rooms from seen ones adds a kept record kind to the IndexedDB atlas, its export and import, and the painter"
+        "comment": "telling walked rooms and opened doors from seen ones adds kept record kinds to the IndexedDB atlas, its export and import, and the painter"
+      },
+      {
+        "hours": 0.75,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "briefing a subsession on the portal-pointing figures and merging its branch back takes scoping a game feature for someone without the context"
       },
       {
         "hours": 0.25,
@@ -60,18 +66,18 @@
   "url": "https://claude.ai/code/session_01MZoAKDwz3gc4MoYjSHsMnD",
   "operator": null,
   "firstResponseAt": "2026-12-07T09:53:09.722Z",
-  "lastResponseAt": "2026-12-07T10:03:10.519Z",
+  "lastResponseAt": "2026-12-07T10:08:57.568Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 133,
+    "inputTokens": 160,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 187727,
-    "cacheReadTokens": 12866858,
-    "outputTokens": 52738,
-    "thinkingTokens": 15321,
-    "responses": 68,
-    "costUsd": 5.1304796
+    "cacheWrite1hTokens": 212681,
+    "cacheReadTokens": 16461839,
+    "outputTokens": 61471,
+    "thinkingTokens": 17558,
+    "responses": 82,
+    "costUsd": 6.2238758
   },
   "subagents": {
     "inputTokens": 0,
@@ -85,21 +91,21 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 133,
+      "inputTokens": 160,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 187727,
-      "cacheReadTokens": 12866858,
-      "outputTokens": 52738,
-      "thinkingTokens": 15321,
-      "responses": 68,
-      "costUsd": 5.1304796
+      "cacheWrite1hTokens": 212681,
+      "cacheReadTokens": 16461839,
+      "outputTokens": 61471,
+      "thinkingTokens": 17558,
+      "responses": 82,
+      "costUsd": 6.2238758
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 139,
+    "chat": 324,
     "review": 0,
     "threads": 0
   },
@@ -108,8 +114,8 @@
   "branchLines": {
     ".md": 483,
     ".json": 27,
-    ".ts": 1065,
-    ".scss": 1,
-    ".tsx": 25
+    ".ts": 1126,
+    ".scss": 2,
+    ".tsx": 26
   }
 }
