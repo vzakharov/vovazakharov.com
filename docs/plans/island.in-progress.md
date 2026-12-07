@@ -270,18 +270,21 @@ The wave works `docs/island/second-run.md` § "Left", a brief a package under
 first. The lead split `clouds-march.wgsl` into span, field, cirrus and lit
 beforehand, so the two cloud sessions share that one file only.
 
-| Package       | Model | Session                            | Branch                       | State     |
-| ------------- | ----- | ---------------------------------- | ---------------------------- | --------- |
-| The board     | Opus  | `session_01MZoAKEjv2zhzUXV1EZrwA2` | `claude/island-board`        | in flight |
-| `rivers-3`    | Opus  | `session_01MZoAKAHKmGzbQW9oK4eTQR` | `claude/island-rivers-banks` | in flight |
-| `clouds-near` | Opus  | `session_01MZoAKCbqJKuUQV2XE4RvEU` | `claude/island-clouds-near`  | in flight |
-| `clouds-far`  | Opus  | `session_01MZoAKAbCJJ8987Hp15cKoj` | `claude/island-clouds-far`   | in flight |
-| `globe-light` | Opus  | `session_01MZoAKCNVP2rjSFWfPbFdxx` | `claude/island-globe-light`  | in flight |
+| Package       | Model | Session                            | Branch                       | State      |
+| ------------- | ----- | ---------------------------------- | ---------------------------- | ---------- |
+| The board     | Opus  | `session_01MZoAKEjv2zhzUXV1EZrwA2` | `claude/island-board`        | in flight  |
+| `rivers-3`    | Opus  | `session_01MZoAKAHKmGzbQW9oK4eTQR` | `claude/island-rivers-banks` | in flight  |
+| `clouds-near` | Opus  | `session_01MZoAKCbqJKuUQV2XE4RvEU` | `claude/island-clouds-near`  | in flight  |
+| `clouds-far`  | Opus  | `session_01MZoAKAbCJJ8987Hp15cKoj` | `claude/island-clouds-far`   | in flight  |
+| `globe-light` | Opus  | `session_01MZoAKCNVP2rjSFWfPbFdxx` | `claude/island-globe-light`  | follow-ups |
 
-The first two runs' team and its briefs' decisions:
-`git show 751df0b1:docs/island/plan.md`, § "The team". The board keeper alone
-edits `src/island-board/**`; each package sends it its pairs itself, and the
-lead merges its branch.
+On the lead at 58e51168: `rivers-3`'s torn banks, grey strip and confluence
+seam; `globe-light`'s night fill per place and moon oval; `clouds-near`'s box
+cloud. Closed unchanged: the pink rim (real twilight's width) and the pale land
+(the cloud veil, now `clouds-far`'s). Every other item of the briefs is open.
+
+The first runs' team: `git show 751df0b1:docs/island/plan.md`, § "The team". The
+keeper alone edits `src/island-board/**`; each package sends it its own pairs.
 
 ## For every team member
 

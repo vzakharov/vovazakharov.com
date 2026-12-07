@@ -178,7 +178,8 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
   };
 
   const vertices = new Float32Array(count * ACROSS * RIBBON_FLOATS);
-  const indices: number[] = [];
+  /** Stations opening a segment of the ribbon. */
+  const opening: number[] = [];
   let down = 0;
   for (let k = 0; k < count; k += 1) {
     const before = previous[k] ?? NONE;
@@ -226,24 +227,19 @@ export function riverRibbons({ stations, segments }: RiverNetwork) {
         (ACROSS * k + slot) * RIBBON_FLOATS,
       );
     }
-    if (joined[k] === 1 && after === k + 1) {
-      const a = ACROSS * k;
-      const b = a + ACROSS;
-      indices.push(
-        a,
-        a + 1,
-        b,
-        b,
-        a + 1,
-        b + 1,
-        a + 1,
-        a + 2,
-        b + 1,
-        b + 1,
-        a + 2,
-        b + 2,
-      );
-    }
+    if (joined[k] === 1 && after === k + 1) opening.push(k);
   }
-  return { vertices, indices: Uint32Array.from(indices) };
+  // The greatest river's segments come first, so the water it lays down is
+  // in place before a lesser arrival, just under it, reaches it.
+  opening.sort((j, k) => (drawn[k] ?? 0) - (drawn[j] ?? 0));
+  const indices = new Uint32Array(opening.length * 12);
+  for (const [n, k] of opening.entries()) {
+    const a = ACROSS * k;
+    const b = a + ACROSS;
+    indices.set(
+      [a, a + 1, b, b, a + 1, b + 1, a + 1, a + 2, b + 1, b + 1, a + 2, b + 2],
+      n * 12,
+    );
+  }
+  return { vertices, indices };
 }

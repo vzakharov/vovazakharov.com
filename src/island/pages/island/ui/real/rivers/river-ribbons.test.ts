@@ -64,12 +64,24 @@ const segment = (a: number) => {
 };
 
 describe("a network's ribbons", () => {
+  /** Each segment's twelve indices, in the order they are drawn. */
+  const drawnSegments = Array.from({ length: indices.length / 12 }, (_, n) => [
+    ...indices.subarray(n * 12, (n + 1) * 12),
+  ]);
+
   it('draws four triangles a segment and none across two rivers', () => {
     assert.equal(vertices.length, 5 * 3 * RIBBON_FLOATS);
     assert.deepEqual(
-      [...indices],
-      [...segment(0), ...segment(3), ...segment(9)],
+      drawnSegments.toSorted((a, b) => (a[0] ?? 0) - (b[0] ?? 0)),
+      [segment(0), segment(3), segment(9)],
     );
+  });
+
+  it('draws the greater river first', () => {
+    const flows = drawnSegments.map(
+      ([a = 0]) => stations[(a / 3) * 5 + 4] ?? 0,
+    );
+    assert.deepEqual(flows, [400, 100, 0]);
   });
 
   it("places a station at its water's height to under a millimetre", () => {
