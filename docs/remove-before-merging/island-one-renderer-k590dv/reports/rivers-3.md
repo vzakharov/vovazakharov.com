@@ -1,0 +1,106 @@
+# rivers-3 — the third run's rivers
+
+Branch `claude/island-rivers-banks`. Frames are under
+`docs/remove-before-merging/frames/rivers-3/`. Poses are world 1, given as
+`lat,lon,height[,heading,look]`.
+
+| #   | Defect                         | Verdict    | Fix                   | Pair                       |
+| --- | ------------------------------ | ---------- | --------------------- | -------------------------- |
+| 1   | Banks torn into strips at rest | fixed      | d484047a0             | `banks-*` (516c7cc93)      |
+| 2   | Slabs while tiles load         | fixed      | d484047a0 / b3be01d64 | `loading-*` (0f9df1920)    |
+| 3   | Grey strip from a kilometre up | fixed      | b3be01d64             | `grey-strip-*` (db68cebf1) |
+| 4   | Seam at a confluence           | fixed      | bf697f593, 23ad3d00e  | `confluence-*` (316c71993) |
+| 5   | Hard elbow                     | fixed      | 3b6b07125             | `elbow-*` (6190a2e30)      |
+| 6   | Lake's staircase               | written up | —                     | —                          |
+
+## 1. Banks torn into strips
+
+Each level of detail cut a river's banks to its own resolution. Where two
+levels met, the bank stepped, and at rest the steps read as strips. d484047a0
+cuts the banks alike at every level, so neighbouring tiles agree. Pose
+`banks-torn:9.51761,7.78774,64.5,33.0,7.8`.
+
+## 2. Slabs while tiles load
+
+The slabs are a mixed state: fine tiles beside stand-ins. A uniformly coarse
+view never shows them, which is why holding back every tile finer than level
+9 drew a clean frame. A diagnostic build, never committed, holds back the
+tiles at level ≥ 10 whose x + y is odd. At pose
+`river:-1.18493,6.13635,1063.1,76.4,17.2` base 4fb76d4b5 then shows the
+operator's frame: pink upright slabs, dark purple patches, a flat blue-grey
+slab. Head shows none of them. The cure is d484047a0 (a stand-in's banks
+stand where a fine tile's do) together with b3be01d64. I did not bisect
+between the two. One residual: a stand-in square along the river shows the
+ribbon's full flood width as a pale band while the tile is in flight.
+
+## 3. Grey strip
+
+The ribbon's depth bias lifted the whole flood, including its shallow edges,
+over the coarse land, and from a kilometre up those edges read as a grey
+strip. b3be01d64 lifts only the channel, and only far off. Its cost is that
+the fragment writes `frag_depth`, which turns off early depth testing for the
+ribbons. Pose `valley-1500:-2.3006,-2.7891,1500,290`.
+
+## 4. Seam at a confluence
+
+Two ribbons overlapping at a confluence blended twice. The wedge between
+them read as a seam. bf697f593 has ribbons write depth and draws segments by
+flow, greatest first; a lesser arrival lies `SINK` under the river it joins,
+so a covered pixel blends once. Pose
+`confluence-466m:12.15963,0.15742,466.0,4.4,4.3`. A small tip and sliver
+remain where the arrival stands over the joined water before it settles.
+
+## 5. Hard elbow
+
+The brief guessed that `along()` stopped short at a course's end. Paint and
+a scan across world 1 point elsewhere. `along()` walked whole stations, so
+each arm overshot by up to a full segment, and courses have legs over a
+kilometre long. Between neighbouring stations an arm jumped from 620 to
+1721 m, and `across` turned 150° and more in one segment. The ribbon folded
+into a pale, stair-edged wedge, or cut straight across the water.
+3b6b07125 lets the arm's end slide within the segment it reaches. The
+sharpest turn of `across` between neighbours falls from 170° to 87°, and
+turns over 90° go from 14 to 0. A test with close-set stations running into
+a long leg fails on the old code with a 60° jump. Poses
+`e2:4.35332,17.00961,300,0,-35` and `e3:19.59181,7.59674,300,0,-35`.
+
+What remains:
+
+- **Pale facets where a ribbon crosses wide still water.** Ribbons of
+  different heights overlap there.
+- **One true cusp in a course** (16.20838,16.32481): the drainage course
+  itself doubles back 172° over a 4 m step. Its raw path turns 180° between
+  two cells' river points, and one pass of corner cutting leaves 179°. It is
+  the only reach in the world turning over 120° after curving, and its
+  ribbon now turns 87°.
+
+## 6. Lake's staircase — written up
+
+The real look draws no lake at all. No layer under `pages/` reads
+`lakeCells` or `waterAt(…).lake`. Shot from 60 km and 8 km over world 1's
+second-largest lake (207 cells at 7.64984,2.47607), the frame shows dry
+land. The staircase exists only in the data and in `river-maps`: a lake is
+the set of whole 9.8 km drainage cells it drowns.
+
+Drawing lakes is a new water layer, not a fix. The brief's direction stands:
+
+- Level water at the lake's shore height wherever the fine ground lies under
+  it.
+- Inside the lake's cells and a one-cell ring around them, so the fine
+  ground, not the cells, draws the shoreline.
+- The same shading as the sea.
+
+World 1 has 24 lakes over 3617 cells. The largest covers 2292 cells, about
+200,000 km², so the layer wants the sea's own approach (a flat shell masked
+by ground height) rather than per-lake meshes. It also takes the ribbons'
+pale facets over wide water: a ribbon inside a lake would lie under the
+lake's level.
+
+## Regressions
+
+Shot on the final head:
+
+- the poses in `tmp/rivers3/poses.txt`;
+- `river` and `bank-straight` once more with `--look plain`.
+
+RESULTS_PENDING
