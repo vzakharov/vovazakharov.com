@@ -1,0 +1,51 @@
+items:
+  - id: third-run-title
+    type: text
+    updated: [2026-12-07T09:00:00.000Z, agent:board]
+    box: [19500, 4300, 5280, h1]
+    text: 'Third run, 2026-12-07: four packages, each from its Opus session'
+  - id: third-run-note
+    type: sticky
+    updated: [2026-12-07T09:00:00.000Z, agent:board]
+    box: [19500, 4520, 5280, yellow]
+    text: 'What the third run fixes is the "Left" list of docs/island/second-run.md, one package per column. Every picture is a before/after pair from one pose, before on the left, with the `pnpm shoot:island` pose under it. A failed attempt stays on the board, labelled FAIL.'
+  - id: z-third-clouds-near
+    type: zone
+    updated: [2026-12-07T09:00:00.000Z, agent:board]
+    box: [19500, 4900, 1240, 1120, blue]
+    text: 'Clouds near the eye, 12-07'
+  - id: third-clouds-near-todo
+    type: sticky
+    updated: [2026-12-07T09:00:00.000Z, agent:board]
+    box: [19540, 4980, 1160, yellow]
+    text: 'To fix: the box cloud (vertical wall under a flat top), the curtain at veil-a, specks and 7–8 fps from under the deck, the high thin layer in ranks.'
+  - id: z-third-clouds-far
+    type: zone
+    updated: [2026-12-07T09:00:00.000Z, agent:board]
+    box: [20820, 4900, 1240, 1120, blue]
+    text: 'Clouds from far (globe and orbit), 12-07'
+  - id: third-clouds-far-todo
+    type: sticky
+    updated: [2026-12-07T09:00:00.000Z, agent:board]
+    box: [20860, 4980, 1160, yellow]
+    text: 'To fix: the diagonal weave over the globe from 8 000 km, the meridian seams, the field repeating from 725 km, the orbit lattice.'
+  - id: z-third-rivers
+    type: zone
+    updated: [2026-12-07T09:00:00.000Z, agent:board]
+    box: [22140, 4900, 1240, 1120, blue]
+    text: 'Rivers, 12-07'
+  - id: third-rivers-todo
+    type: sticky
+    updated: [2026-12-07T09:00:00.000Z, agent:board]
+    box: [22180, 4980, 1160, yellow]
+    text: 'To fix: the torn banks (a notched far ridge at rest; slabs and see-through ground while tiles load), the grey flood strip, the hard elbow, the lake staircase, the 466 m confluence seam.'
+  - id: z-third-light
+    type: zone
+    updated: [2026-12-07T09:00:00.000Z, agent:board]
+    box: [23460, 4900, 1240, 1120, blue]
+    text: "The planet's light from orbit, 12-07"
+  - id: third-light-todo
+    type: sticky
+    updated: [2026-12-07T09:00:00.000Z, agent:board]
+    box: [23500, 4980, 1160, yellow]
+    text: 'To fix: the cover, sticker patches, the glint oval, the night sheen, the pink rim, pale land.'
