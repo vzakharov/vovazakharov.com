@@ -105,12 +105,13 @@ the world itself: mannequins that point toward a nearby portal door.
   branch `claude/cube-figure-points-portal` (head 812723c8, fully merged here).
   Idle; not archived.
 - **Plan:** `docs/plans/cube-portal-floors.completed.md`.
-- **Red test, left on purpose:** `src/cube/entities/world/model/hint.test.ts`
-  "leaves each room beside it a plain wall other than the portal’s" — awaiting
-  the operator's (1) accept and rewrite the test, or (2) keep the sign off the
-  hint's wall.
-- **Not run:** `./scripts/vet.sh` (the subsession ran it before ±5: only the hint
-  test and the `Maintenance` export failed, the latter fixed in 9d97becb).
+- **Hint test settled after the park:** the operator ruled "rooms with doors
+  shouldn't be purchasable at all", so `lotSign` sells no room with a door, a
+  portal's included, and the hint test now asserts no sign or landing poster
+  in the rooms beside the first portal. He also declined the IndexedDB-fallback
+  and furniture questions ("no need to change anything"), and called
+  mannequins whose random pose looks like pointing "a feature not a bug".
+- **Not run:** `./scripts/vet.sh` on the final head.
 - **Estimate (this session):** 3.5 h senior gameplay-programmer — map zoom
   across 60+ orders of magnitude needs float-safe views, a dot mode and a toggle
   back; 3 h senior gameplay-programmer — walked rooms and opened doors as kept
@@ -145,13 +146,10 @@ https://claude.ai/artifact/SsjHz67CT1J3mtMTAZoUA9
 
 ## Next step
 
-Wait for the operator. Pending from him: (1) the hint test — accept and rewrite,
-or keep the sign off the hint's wall; (2) approval of the IndexedDB-refused
-fallback in `portals-near.ts` (re-search on every load, as the atlas store
-does); (3) whether to fix mannequins standing inside furniture. Republish
-preview slot 1 after any visible change pushed. Before landing, PR #301's title
-and body need this session's and relay-3's work (`/squash-message update-only`
-within `/finalize` when asked).
+Wait for the operator; nothing is pending from him. Republish preview slot 1
+after any visible change pushed. Before landing, PR #301's title and body need
+this session's and relay-3's work (`/squash-message update-only` within
+`/finalize` when asked).
 
 ## Last agent turn
 
