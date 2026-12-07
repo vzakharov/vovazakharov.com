@@ -270,8 +270,8 @@ items:
     text: 'Diagnostic, after (751ae4b22): the clouds'' depth written 10% nearer. The hairlines go, column for column, and nothing else changes. So the clouds draw no hairline: something along those two meridians writes a depth nearer than the clouds'' front and cuts them away. The terrain''s tile columns lie on meridians there.'
   - id: z-third-rivers
     type: zone
-    updated: [2026-12-07T19:23:40.000Z, agent:board]
-    box: [18640, 10760, 1240, 4760, blue]
+    updated: [2026-12-07T20:15:19.000Z, agent:board]
+    box: [18640, 10760, 1240, 6040, blue]
     text: 'Rivers, 12-07'
   - id: third-rivers-todo
     type: sticky
@@ -362,6 +362,30 @@ items:
     box: [19280, 14860, 560]
     src: images/third-rivers-loading-after.webp
     text: 'After, at 6190a2e30 on the same diagnostic build (frames at 0f9df1920). Fixed by b3be01d64 and d484047a0: the slabs and patches are gone. Open: one stand-in square still shows the ribbon''s full flood width as a pale band, at the bottom of the frame.'
+  - id: img-third-rivers-overlap-e2-before
+    type: image
+    updated: [2026-12-07T20:15:19.000Z, agent:board]
+    box: [18680, 15500, 560]
+    src: images/third-rivers-overlap-e2-before.webp
+    text: 'Before: a wide river winding inside its own flood, 300 m up, looking 35° down. Pose "e2". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot e2:4.35332,17.00961,300,0,-35`. The frame shows: at the left, dark-blue and pale triangles laid over the deep water, where the segment drawn first took each pixel.'
+  - id: img-third-rivers-overlap-e2-after
+    type: image
+    updated: [2026-12-07T20:15:19.000Z, agent:board]
+    box: [19280, 15500, 560]
+    src: images/third-rivers-overlap-e2-after.webp
+    text: 'After, the same pose (b3ad43078, frames at 96709f156). Improved: where the ribbon overlaps itself the deeper water wins, and the sharp triangles are gone. Open: a softer pale wedge at the left, bounded by straight lines across the river.'
+  - id: img-third-rivers-overlap-e3-before
+    type: image
+    updated: [2026-12-07T20:15:19.000Z, agent:board]
+    box: [18680, 16140, 560]
+    src: images/third-rivers-overlap-e3-before.webp
+    text: 'Before, pose "e3". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot e3:19.59181,7.59674,300,0,-35`. The frame shows: a pink-grey stair-stepped strip down the right edge, and a pale wedge in the lower right.'
+  - id: img-third-rivers-overlap-e3-after
+    type: image
+    updated: [2026-12-07T20:15:19.000Z, agent:board]
+    box: [19280, 16140, 560]
+    src: images/third-rivers-overlap-e3-after.webp
+    text: 'After, the same pose and change. Improved: the pink-grey strip is gone. Open: the pale wedge in the lower right stays, and a paler band now runs down the right side, both cut by straight lines across the river.'
   - id: z-third-light
     type: zone
     updated: [2026-12-07T19:24:34.000Z, agent:board]
