@@ -1,7 +1,7 @@
 // A tree's surface in the planet's air, in the air tables' units.
 
 import package::nature::shared::air::air_light::{air, airSkylight, airSunlight};
-import package::island::shared::frame::air_lit::{LAMP_IN_AIR, nightSkylight, throughAir};
+import package::island::shared::frame::air_lit::{moonlightAt, nightSkylightAt, throughAir};
 import package::island::shared::frame::frame_block::{frame};
 import package::island::shared::frame::shade::{sunThrough};
 import super::tree_constants::{TREE_BARK};
@@ -35,10 +35,10 @@ fn treeLit(
   let level = max(frame.zenith.w + dot(about, zenith), 0.0);
   let lift = dot(zenith, air.sun);
   let sunlight = airSunlight(level, lift) * sunThrough(about, level);
-  let moonlight = frame.moonLamp.rgb * LAMP_IN_AIR;
+  let moonlight = moonlightAt(lift);
   // A face leaning from level sees less of the sky and more of the ground.
   let fill =
-    (airSkylight(level, lift) + nightSkylight())
+    (airSkylight(level, lift) + nightSkylightAt(lift))
       * mix(0.35, 1.0, 0.5 + 0.5 * dot(normal, zenith))
       * open;
   if (material == TREE_BARK) {

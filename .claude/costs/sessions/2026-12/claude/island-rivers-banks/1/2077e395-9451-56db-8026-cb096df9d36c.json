@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 440,
+    "inputTokens": 816,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 532898,
-    "cacheReadTokens": 41400039,
-    "outputTokens": 117848,
-    "thinkingTokens": 45131,
-    "responses": 221,
-    "costUsd": 14.901911800000006
+    "cacheWrite1hTokens": 922405,
+    "cacheReadTokens": 77452006,
+    "outputTokens": 201071,
+    "thinkingTokens": 74510,
+    "responses": 408,
+    "costUsd": 26.894325199999997
   },
   "estimate": {
     "at": "2026-12-07T15:03:46.783Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAHKmGzbQW9oK4eTQR",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T15:03:26.589Z",
-  "lastResponseAt": "2026-12-07T17:45:14.045Z",
+  "lastResponseAt": "2026-12-07T20:07:58.056Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 440,
+    "inputTokens": 816,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 532898,
-    "cacheReadTokens": 41400039,
-    "outputTokens": 117848,
-    "thinkingTokens": 45131,
-    "responses": 221,
-    "costUsd": 14.901911800000006
+    "cacheWrite1hTokens": 922405,
+    "cacheReadTokens": 77452006,
+    "outputTokens": 201071,
+    "thinkingTokens": 74510,
+    "responses": 408,
+    "costUsd": 26.894325199999997
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 440,
+      "inputTokens": 816,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 532898,
-      "cacheReadTokens": 41400039,
-      "outputTokens": 117848,
-      "thinkingTokens": 45131,
-      "responses": 221,
-      "costUsd": 14.901911800000006
+      "cacheWrite1hTokens": 922405,
+      "cacheReadTokens": 77452006,
+      "outputTokens": 201071,
+      "thinkingTokens": 74510,
+      "responses": 408,
+      "costUsd": 26.894325199999997
     }
   },
   "warnings": [],
@@ -148,7 +148,68 @@
           "Bash": 1
         },
         "estimatedTokens": 5223,
-        "estimatedUsd": 0.0853042
+        "estimatedUsd": 0.1166422
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-07T18:24:45.521Z",
+      "trigger": "auto",
+      "compactedFrom": 263865,
+      "summaryChars": 14580,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-07T18:25:08.658Z",
+        "contextTokens": 133009,
+        "spend": {
+          "inputTokens": 18,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 63157,
+          "cacheReadTokens": 959238,
+          "outputTokens": 1828,
+          "thinkingTokens": 578,
+          "responses": 8,
+          "costUsd": 0.7337356
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 1,
+          "Bash": 1
+        },
+        "estimatedTokens": 347,
+        "estimatedUsd": 0.0047886000000000005
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-07T19:32:36.135Z",
+      "trigger": "auto",
+      "compactedFrom": 265431,
+      "summaryChars": 13584,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/pages/island/ui/real/rivers/river-ribbons.ts",
+        "endedAt": "2026-12-07T19:32:43.741Z",
+        "contextTokens": 125273,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
@@ -162,10 +223,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1492,
+    ".md": 1679,
     ".json": 8,
-    ".ts": 18228,
-    ".wgsl": 5225,
+    ".ts": 18378,
+    ".wgsl": 5303,
     ".tsx": 6,
     ".yaml": 332,
     ".scss": 7
