@@ -59,20 +59,28 @@ Branch `claude/island-globe-light`, head `fc90fd5ff`. All frames are world 1,
 - **The white bloom left of centre** is the sun's glint: it stands in the
   no-cloud frame too, softened there by nothing but the sea's roughness.
 
+## Follow-ups after the lead's merge
+
+- **The trees take the night per place**: `nightSkylightAt` and `moonlightAt`,
+  f8e48b8a0. Pairs `trees-night-*`, `trees-dusk-*`: ground frames identical, as
+  they should be, since over the eye the two lights are the same.
+- **The night dome fades with the gas over the eye**, 5cee3b0ff. Pairs
+  `dome-globe-h6-*`, `dome-night-*`: the sky around the globe at h6 goes from
+  mean 168 to 15 (black space); the ground night moves by under 0.3 of mean.
+- **The cloud hairlines are not the terrain's skirts.** With every tile's skirt
+  dropped, globe8k at 2000x1308 is the same frame (mean diff 0.03, no column
+  differs): `debug-skirts-globe8k.jpg` / `debug-noskirt-globe8k.jpg`, pose
+  `--size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. The depth that
+  beats the deck, per clouds-far, stands 5 to ~800 km in front of it. The
+  terrain is rivers-3's this run, so it goes no further here.
+
 ## Left
 
-- **The trees** (`trees/tree-light.wgsl`) still take the eye's `nightSkylight()`
-  and the moon lamp at full strength. Not mine: they need `nightSkylightAt` and
-  `moonlightAt` from `air-lit.wgsl`.
 - **The clouds' night light** (`cloudNight`): clouds-near switches it to
-  `nightSkylightAt` once these commits reach the lead's branch.
-- **The night sky's dome above the air** shows from 15 000 km at h6/h12. A fade
-  is drafted (`tmp/gl/patches/all-airlit.diff`, not committed). It needs its own
-  pair.
+  `nightSkylightAt`.
 - **Not tested:**
   - the dark square in the oval (`tile-sea` against `planet-sea` under the moon),
     now invisible from a day-adapted eye;
   - the thin line of air at the dark limb.
-- **Trap in `shoot-island.ts`:** the clock is set only when a shot names hours,
-  so a pose without hours inherits the previous shot's clock in the same run.
-  Shoot baselines in a fresh run.
+- **The shoot clock trap** (a shot without hours inheriting the last one's
+  clock) is fixed by the lead in e0e50a9e.
