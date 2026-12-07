@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 96,
+    "inputTokens": 109,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 332582,
-    "cacheReadTokens": 8777528,
-    "outputTokens": 25149,
-    "thinkingTokens": 6710,
-    "responses": 47,
-    "costUsd": 3.7733433000000005
+    "cacheWrite1hTokens": 341973,
+    "cacheReadTokens": 10558072,
+    "outputTokens": 29882,
+    "thinkingTokens": 9286,
+    "responses": 54,
+    "costUsd": 4.2992921
   },
   "estimate": {
     "at": "2026-12-07T14:53:13.403Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01MZoAKEjv2zhzUXV1EZrwA2",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T14:45:31.901Z",
-  "lastResponseAt": "2026-12-07T14:54:52.446Z",
+  "lastResponseAt": "2026-12-07T15:10:24.031Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 96,
+    "inputTokens": 109,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 332582,
-    "cacheReadTokens": 8777528,
-    "outputTokens": 25149,
-    "thinkingTokens": 6710,
-    "responses": 47,
-    "costUsd": 3.7733433000000005
+    "cacheWrite1hTokens": 341973,
+    "cacheReadTokens": 10558072,
+    "outputTokens": 29882,
+    "thinkingTokens": 9286,
+    "responses": 54,
+    "costUsd": 4.2992921
   },
   "subagents": {
     "inputTokens": 0,
@@ -87,21 +87,21 @@
       "costUsd": 1.1461823
     },
     "claude-opus-5-5/standard": {
-      "inputTokens": 41,
+      "inputTokens": 54,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 184399,
-      "cacheReadTokens": 4783225,
-      "outputTokens": 9758,
-      "thinkingTokens": 3156,
-      "responses": 21,
-      "costUsd": 2.627161
+      "cacheWrite1hTokens": 193790,
+      "cacheReadTokens": 6563769,
+      "outputTokens": 14491,
+      "thinkingTokens": 5732,
+      "responses": 28,
+      "costUsd": 3.1531098000000006
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 75,
+    "chat": 84,
     "review": 0,
     "threads": 0
   },
