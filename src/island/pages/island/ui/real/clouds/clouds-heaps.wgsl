@@ -27,6 +27,8 @@ const HEAP_BEND = 400.0;
 const CLUSTER_SIZES = vec4f(0.15, 0.3, 0.8, 1.2);
 const HEAP_SIZES = vec4f(0.25, 0.5, 0.5, 1.3);
 const SMALL_SIZES = vec4f(0.3, 0.5, 0.6, 1.0);
+/// Metres the least of the heaps reaches, standing whole.
+const HEAP_LEAST_REACH = SMALL_SIZES.x * SMALL_SPAN;
 /// How round each scatter's domes are, as the power their section is raised
 /// to: under a ball's half, so a rim leans rather than standing as a wall,
 /// and fullest for the small heaps, which would otherwise draw as lenses.
