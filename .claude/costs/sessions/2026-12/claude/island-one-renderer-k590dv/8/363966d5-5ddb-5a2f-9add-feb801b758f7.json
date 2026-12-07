@@ -1,0 +1,93 @@
+{
+  "total": {
+    "inputTokens": 15,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 92980,
+    "cacheReadTokens": 856914,
+    "outputTokens": 4412,
+    "thinkingTokens": 1842,
+    "responses": 8,
+    "costUsd": 1.8356628000000001
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-07T14:38:19.273Z",
+    "contextTokens": 114248,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 51684,
+      "cacheReadTokens": 379056,
+      "outputTokens": 1470,
+      "thinkingTokens": 134,
+      "responses": 4,
+      "costUsd": 0.9616192000000001
+    }
+  },
+  "sessionId": "363966d5-5ddb-5a2f-9add-feb801b758f7",
+  "branch": "claude/island-one-renderer-k590dv",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/from-branch claude/island-one-renderer-k590dv /shelve take island Ideally open subagents/subsessions (which one the choice is yours) under Opus, but give them …",
+  "prs": [
+    299
+  ],
+  "url": "https://claude.ai/code/session_01MZoAKAGwx8MqiL1Mn5Fnxq",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-07T14:37:58.017Z",
+  "lastResponseAt": "2026-12-07T14:38:43.247Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 15,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 92980,
+    "cacheReadTokens": 856914,
+    "outputTokens": 4412,
+    "thinkingTokens": 1842,
+    "responses": 8,
+    "costUsd": 1.8356628000000001
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-fable-5-2/standard": {
+      "inputTokens": 15,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 92980,
+      "cacheReadTokens": 856914,
+      "outputTokens": 4412,
+      "thinkingTokens": 1842,
+      "responses": 8,
+      "costUsd": 1.8356628000000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 82,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 1181,
+    ".json": 8,
+    ".ts": 17877,
+    ".wgsl": 5107,
+    ".tsx": 6,
+    ".yaml": 332,
+    ".scss": 7
+  }
+}
