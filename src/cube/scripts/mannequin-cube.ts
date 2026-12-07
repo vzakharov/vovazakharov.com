@@ -30,6 +30,7 @@ import {
   mannequinFeet,
   playing,
   POINTS_WITHIN,
+  POSE_HELD,
 } from '@/cube/features/happenings';
 import { EYE_HEIGHT } from '@/cube/features/player';
 
@@ -54,9 +55,8 @@ const SEARCH = 7 * 24 * 3600;
 /** How often in that span the search looks, in seconds: shorter than any mannequin stays. */
 const STEP = 120;
 
-/** How far into its stay the mannequin is first shot, and how long its pose holds, in seconds. */
+/** How far into its stay the mannequin is first shot, in seconds. */
 const SETTLED = 20;
-const POSE_HELD = 60;
 
 /** How far from the mannequin's stand the eye stands, in room sides. */
 const AWAY = 0.4;

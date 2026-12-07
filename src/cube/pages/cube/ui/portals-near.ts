@@ -28,9 +28,14 @@ const rowSchema = z.object({
 type Row = z.infer<typeof rowSchema>;
 type KeptWall = NonNullable<Row['wall']>;
 
-const keptWall = ({ x, y, isEast }: DoorWall): KeptWall => ({
+/** A room's or a wall's place on its floor, as kept. */
+const keptPlace = ({ x, y }: Room) => ({
   x: String(x),
   y: String(y),
+});
+
+const keptWall = ({ isEast, ...place }: DoorWall): KeptWall => ({
+  ...keptPlace(place),
   isEast,
 });
 
@@ -80,7 +85,10 @@ export function openPortalsNear(
     keeps = false;
   };
 
-  const rowKey = ({ n, x, y }: Room) => [world, reach, n, String(x), String(y)];
+  const rowKey = (room: Room) => {
+    const { x, y } = keptPlace(room);
+    return [world, reach, room.n, x, y];
+  };
 
   const recall = async (room: Room): Promise<unknown> => {
     const opened = await kept();
@@ -93,13 +101,12 @@ export function openPortalsNear(
     const opened = await kept();
     if (opened === undefined) return;
     const store = opened.transaction(NEAR, 'readwrite').objectStore(NEAR);
-    const { n, x, y } = room;
+    const { n } = room;
     const row: Row = {
       world,
       reach,
       n,
-      x: String(x),
-      y: String(y),
+      ...keptPlace(room),
       wall: wall === null ? null : keptWall(wall),
     };
     store.put(row);

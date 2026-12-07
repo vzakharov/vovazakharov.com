@@ -67,10 +67,7 @@ const sine = (a: Vec3, b: Vec3): number => {
 
 describe('the mannequin', () => {
   it('is not there while the search for a portal has not answered', () => {
-    assert.equal(
-      playedAt('mannequin', setting, N, 30, 0, UNKNOWN),
-      NOTHING,
-    );
+    assert.equal(playedAt('mannequin', setting, N, 30, 0, UNKNOWN), NOTHING);
   });
 
   it('strikes its own poses with no portal near', () => {

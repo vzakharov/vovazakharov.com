@@ -3,6 +3,8 @@
  * door within reach of it, or null, in the order sent. A seed's maze is
  * rolled once, so its portals' memo carries from one room to the next.
  */
+import { asError } from '@/kernel/shared/lib/error-class';
+
 import { maze, portalNear, type RolledMaze } from '@/cube/entities/world';
 
 import type { NearAnswer, NearAsked } from './portals-near-protocol';
@@ -21,7 +23,6 @@ addEventListener('message', (event: MessageEvent<NearAsked>) => {
     reply({ room, wall: portalNear(rolled, room, reach) });
   } catch (error) {
     // A throw in a worker reaches no listener of the page's, so it is posted.
-    const failed = error instanceof Error ? error.message : String(error);
-    reply({ room, failed });
+    reply({ room, failed: asError(error).message });
   }
 });

@@ -169,7 +169,7 @@ const DUMMY: Dress = {
 };
 
 /** How long a mannequin holds a pose, in seconds. */
-const POSE_HELD = 60;
+export const POSE_HELD = 60;
 
 /** How many rooms each way from its own a mannequin points at a portal within. */
 export const POINTS_WITHIN = 2;
