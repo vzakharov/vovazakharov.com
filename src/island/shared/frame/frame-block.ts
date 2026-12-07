@@ -61,6 +61,24 @@ const FIELDS = [
     doc: "The sky's fill on a surface facing the zenith.",
   },
   {
+    name: 'skyByDay',
+    type: 'vec4f',
+    floats: 4,
+    doc: "The sky's fill in full day: its colour, and in w its strength.",
+  },
+  {
+    name: 'skyByNight',
+    type: 'vec4f',
+    floats: 4,
+    doc: "The sky's fill in full night, likewise.",
+  },
+  {
+    name: 'twilight',
+    type: 'vec4f',
+    floats: 4,
+    doc: "The sines of the sun's elevation where night ends (x) and day is full (y).",
+  },
+  {
     name: 'groundLamp',
     type: 'vec4f',
     floats: 4,
@@ -111,8 +129,19 @@ const into = (value: number, period: number) =>
 
 /** `view` as the uniform buffer holds it. */
 export function packFrame(view: FrameView): Float32Array<ArrayBuffer> {
-  const { viewport, forward, up, fov, zenith, sun, moon, day, lamps, seconds } =
-    view;
+  const {
+    viewport,
+    forward,
+    up,
+    fov,
+    zenith,
+    sun,
+    moon,
+    day,
+    lamps,
+    skyFill,
+    seconds,
+  } = view;
   const { width, height } = viewport;
   const aspect = width / Math.max(1, height);
   const axes = cameraAxes(forward, up);
@@ -130,6 +159,9 @@ export function packFrame(view: FrameView): Float32Array<ArrayBuffer> {
     sunLamp: [...lamps.sun, 0],
     moonLamp: [...lamps.moon, 0],
     skyLamp: [...lamps.sky, 0],
+    skyByDay: [...skyFill.day.colour, skyFill.day.strength],
+    skyByNight: [...skyFill.night.colour, skyFill.night.strength],
+    twilight: [skyFill.below, skyFill.above, 0, 0],
     groundLamp: [...lamps.ground, 0],
     viewport: [width, height, 1 / width, 1 / height],
     clock: [into(seconds, HOUR_SECONDS), 0, 0, 0],

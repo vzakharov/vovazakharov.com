@@ -20,6 +20,22 @@ export type Lamps = {
   readonly ground: Radiance;
 };
 
+/** A colour, linear, and the strength it is laid at. */
+type Fill = { readonly colour: Radiance; readonly strength: number };
+
+/**
+ * How the sky's fill turns from night to day with the sun, so a shader takes
+ * it at the place it lights rather than at the eye: daylight eases from 0 to
+ * 1 as the sine of the sun's elevation climbs from `below` to `above`, and
+ * the fill's colour and strength go from `night`'s to `day`'s with it.
+ */
+export type SkyFill = {
+  readonly below: number;
+  readonly above: number;
+  readonly day: Fill;
+  readonly night: Fill;
+};
+
 /** A unit vector toward the sun. */
 export type Sunlit = { readonly sun: Vec3 };
 
@@ -46,6 +62,7 @@ export type FrameView = Eyed &
     /** Unit vector from the planet's centre through the eye. */
     readonly zenith: Vec3;
     readonly lamps: Lamps;
+    readonly skyFill: SkyFill;
     /** How much it is day under the eye: 1 by day, 0 by night. */
     readonly day: number;
     /** The target's size, device pixels. */

@@ -24,7 +24,7 @@ fn seaMoonLight() -> vec3f {
 /// What a white matte face under the open sky shows of the sky alone, at the
 /// sea's level where the sun stands at \`lift\` to up.
 fn seaSkyFill(lift: f32) -> vec3f {
-  return (airSkylight(0.0, lift) + nightSkylight()) / PI;
+  return (airSkylight(0.0, lift) + nightSkylightAt(lift)) / PI;
 }
 
 /// The sky's radiance along \`way\` as water mirrors it, \`fill\` being the

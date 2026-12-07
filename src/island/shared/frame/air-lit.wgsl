@@ -13,10 +13,30 @@ import super::shade::{sunThrough};
 const LAMP_IN_AIR = 9.0;
 
 /// The night sky's fill — the moonlit air, the stars and the airglow — on a
-/// face square to the zenith: the frame's sky lamp, which turns moonlit blue
-/// by night, as the sun's going leaves it.
+/// face square to the zenith over the eye: the frame's sky lamp, which turns
+/// moonlit blue by night, as the sun's going leaves it.
 fn nightSkylight() -> vec3f {
   return frame.skyLamp.rgb * (1.0 - frame.sun.w) * LAMP_IN_AIR;
+}
+
+/// How much it is day where the sun stands at `lift` to up: the curve the
+/// frame's daylight under the eye is.
+fn daylightAt(lift: f32) -> f32 {
+  return smoothstep(frame.twilight.x, frame.twilight.y, lift);
+}
+
+/// `nightSkylight` where the sun stands at `lift` to up, which over the eye
+/// is the same light: from high up, the night side of the planet takes its
+/// own night whatever the eye's.
+fn nightSkylightAt(lift: f32) -> vec3f {
+  let day = daylightAt(lift);
+  let lamp =
+    mix(frame.skyByNight.rgb, frame.skyByDay.rgb, day) * mix(
+      frame.skyByNight.w,
+      frame.skyByDay.w,
+      day,
+    );
+  return lamp * (1.0 - day) * LAMP_IN_AIR;
 }
 
 /// The night sky's radiance along `way`: the dome whose fill
@@ -47,7 +67,7 @@ fn matteInAir(
       * sunThrough(about, height);
   // A face leaning from level sees less of the sky and more of the ground.
   let fill =
-    (airSkylight(height, lift) + nightSkylight()) * mix(
+    (airSkylight(height, lift) + nightSkylightAt(lift)) * mix(
       0.35,
       1.0,
       0.5 + 0.5 * dot(normal, zenith),
