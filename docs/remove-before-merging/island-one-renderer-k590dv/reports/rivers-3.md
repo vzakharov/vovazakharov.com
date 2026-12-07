@@ -124,10 +124,13 @@ name the cause; what they pin down:
   camera-relative `piece.xyz`, about 0.06 m apart at 725 km — too little to
   matter against a cloud front hundreds of metres off.
 
-Next suspect, untested: alpha-to-coverage. The land's alpha is its shore
-coverage, so a sample on the border either tile leaves uncovered keeps the
-cleared depth 0, and the cloud passes `greater` there. The paint the lead
-proposed, |rasterized − recomputed depth| per sample, is the next build.
+- **It is not alpha-to-coverage.** With the land's
+  `alphaToCoverageEnabled` off and MSAA on, the line stays at full strength
+  (403 darkened rows against 379 on the reference frame).
+
+Left open: per-sample depth at the border, which the |rasterized −
+recomputed depth| paint would test. Not pursued: a one-pixel line seen only
+from 700 km and more.
 
 ## Regressions
 
