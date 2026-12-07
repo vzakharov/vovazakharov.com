@@ -11,8 +11,8 @@ items:
     text: 'What the third run fixes is the "Left" list of docs/island/second-run.md, one package per column. Every picture is a before/after pair from one pose, before on the left, with the `pnpm shoot:island` pose under it. A failed attempt stays on the board, labelled FAIL.'
   - id: z-third-clouds-near
     type: zone
-    updated: [2026-12-07T15:43:23.000Z, agent:board]
-    box: [16000, 10760, 1240, 2200, blue]
+    updated: [2026-12-07T16:54:12.000Z, agent:board]
+    box: [16000, 10760, 1240, 4100, blue]
     text: 'Clouds near the eye, 12-07'
   - id: third-clouds-near-todo
     type: sticky
@@ -55,6 +55,42 @@ items:
     box: [16640, 12300, 560]
     src: images/third-clouds-near-debug-cut-low-up.webp
     text: "Diagnostic, pose \"low-up\", on the heaps before the fix, same colours. The L is yellow; red streaks the big cloud's base and its right flank, and the far row of low heaps is speckled red and yellow."
+  - id: img-third-clouds-near-veil-a-shrunk
+    type: image
+    updated: [2026-12-07T16:54:12.000Z, agent:board]
+    box: [16040, 12940, 560]
+    src: images/third-clouds-near-veil-a-shrunk.webp
+    text: 'Before, at 7ae48a6e8, the wall fix, which grew heaps only below their threshold. Pose "veil-a", 560 m over the river bend. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot veil-a:12.01418,0.06117,562.0,18.5,23.5`. The frame shows: a thin sky, the middle heap a small upright tuft, the left one a low streak.'
+  - id: img-third-clouds-near-veil-a-centred
+    type: image
+    updated: [2026-12-07T16:54:12.000Z, agent:board]
+    box: [16640, 12940, 560]
+    src: images/third-clouds-near-veil-a-centred.webp
+    text: "After, the same pose (de5217823, frames f21e697d4). Fixed: the growth band is centred on each heap's threshold, and the heaps are back at the closing set's cover: a round middle heap, a fuller left one. At the right a pale curtain hangs from the big cloud's base to the ground: the veil-a curtain, still there."
+  - id: img-third-clouds-near-up5-shrunk
+    type: image
+    updated: [2026-12-07T16:54:12.000Z, agent:board]
+    box: [16040, 13580, 560]
+    src: images/third-clouds-near-up5-shrunk.webp
+    text: 'Before, at 7ae48a6e8. Pose "up5", at the sea looking toward the far coast. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot up5:19.968265,4.7460,2,0,5`. The frame shows: a sparse beach sky, a few small separate puffs.'
+  - id: img-third-clouds-near-up5-centred
+    type: image
+    updated: [2026-12-07T16:54:12.000Z, agent:board]
+    box: [16640, 13580, 560]
+    src: images/third-clouds-near-up5-centred.webp
+    text: 'After, the same pose (de5217823). Fixed: the cover is back, with twice the puffs and several larger heaps along the coast.'
+  - id: img-third-clouds-near-river-centred
+    type: image
+    updated: [2026-12-07T16:54:12.000Z, agent:board]
+    box: [16040, 14220, 560]
+    src: images/third-clouds-near-river-centred.webp
+    text: 'Recheck at de5217823, pose "river"; its before is the river after above. No box and no slivers, but a dark speckled heap now stands where the box stood, rounded on top with near-upright sides.'
+  - id: img-third-clouds-near-low-up-centred
+    type: image
+    updated: [2026-12-07T16:54:12.000Z, agent:board]
+    box: [16640, 14220, 560]
+    src: images/third-clouds-near-low-up-centred.webp
+    text: "Recheck at de5217823, pose \"low-up\"; its before is the low-up after above. No L: the far-left heap is round. The dome at the big cloud's left end is gone again, back to a soft rounded bulge."
   - id: z-third-clouds-far
     type: zone
     updated: [2026-12-07T15:43:23.000Z, agent:board]
