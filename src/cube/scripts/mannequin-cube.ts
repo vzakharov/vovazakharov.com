@@ -15,12 +15,14 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import {
   doorwayMiddle,
+  type InRoomOf,
   maze,
   mazeDoored,
   planted,
   portalNear,
   portalsOf,
   type Pose,
+  type Posed,
   type Room,
   settingOf,
   traits,
@@ -72,7 +74,7 @@ const walls = mazeDoored(rolled);
 const roomTraits = traits(planted.seed);
 
 /** A mannequin found: its room, when it came, and where it stands. */
-type Found = { room: Room; since: number; feet: Vec3 };
+type Found = InRoomOf & { came: number; feet: Vec3 };
 
 /** The first of `rooms` a mannequin stands in during the search. */
 function firstWith(rooms: Iterable<Room>): Found {
@@ -83,7 +85,7 @@ function firstWith(rooms: Iterable<Room>): Found {
       if (plan?.kind === 'mannequin') {
         return {
           room,
-          since: plan.sinceEpoch,
+          came: plan.sinceEpoch,
           feet: mannequinFeet(plan.chance),
         };
       }
@@ -174,39 +176,39 @@ process.stdout.write(
 const SOUTH: Vec3 = [0.5, 0, 2];
 
 /** A frame: its name, the instant, in seconds since the epoch, and the eye. */
-type Shot = { what: string; at: number; pose: Pose };
+type Shot = Posed & { what: string; instant: number };
 
 const SHOTS: readonly Shot[] = [
   {
     what: 'pointing-side',
-    at: pointing.since + SETTLED,
+    instant: pointing.came + SETTLED,
     pose: sideOn(pointing.room, pointing.feet, doorway),
   },
   {
     what: 'pointing-behind',
-    at: pointing.since + SETTLED,
+    instant: pointing.came + SETTLED,
     pose: behind(pointing.room, pointing.feet, doorway),
   },
   {
     what: 'pointing-a-minute-on',
-    at: pointing.since + SETTLED + POSE_HELD,
+    instant: pointing.came + SETTLED + POSE_HELD,
     pose: sideOn(pointing.room, pointing.feet, doorway),
   },
   {
     what: 'posing',
-    at: posing.since + SETTLED,
+    instant: posing.came + SETTLED,
     pose: sideOn(posing.room, posing.feet, SOUTH),
   },
   {
     what: 'posing-a-minute-on',
-    at: posing.since + SETTLED + POSE_HELD,
+    instant: posing.came + SETTLED + POSE_HELD,
     pose: sideOn(posing.room, posing.feet, SOUTH),
   },
 ];
 
 await withCubePage(async ({ shoot, setClock }) =>
-  inTurn(SHOTS, async ({ what, at, pose }) => {
-    await setClock(at * 1000);
+  inTurn(SHOTS, async ({ what, instant, pose }) => {
+    await setClock(instant * 1000);
     await shoot(path.join(FRAMES, `${what}.png`), pose);
     // A room new to the page waits on the worker's answer to show its mannequin.
     await sleep(ANSWER_MS);

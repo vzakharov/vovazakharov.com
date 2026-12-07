@@ -31,13 +31,9 @@ const corners = (quads: readonly Quad[]): Vec3[] =>
   quads.flatMap(({ corners: four }) => [...four]);
 
 const middleOf = (points: readonly Vec3[]): Vec3 => {
-  const sum: Vec3 = [0, 0, 0];
-  for (const point of points) for (const i of [0, 1, 2]) sum[i] += point[i];
-  return [
-    sum[0] / points.length,
-    sum[1] / points.length,
-    sum[2] / points.length,
-  ];
+  let [x, y, z] = [0, 0, 0];
+  for (const [px, py, pz] of points) [x, y, z] = [x + px, y + py, z + pz];
+  return [x / points.length, y / points.length, z / points.length];
 };
 
 /**
