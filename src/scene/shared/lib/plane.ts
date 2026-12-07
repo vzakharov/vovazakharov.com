@@ -6,6 +6,9 @@ export type Ordinate = { y: number };
 
 export type Point = Abscissa & Ordinate;
 
+/** How far a thing leans off true in its plane: a plaque on its cords, a stem at a station along it. */
+export type WithTilt = { tilt: number };
+
 /** Where a thing stands, in whatever space `P` names. */
 export type Placed<P> = { at: P };
 

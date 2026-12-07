@@ -66,9 +66,6 @@ export type Rated = { explicit: boolean };
 /** A turn, in radians: a door's leaf off its wall, a mottle on its plane. */
 export type Angled = { angle: number };
 
-/** How far a thing leans off true: a plaque on its cords, a stem at a station along it. */
-export type WithTilt = { tilt: number };
-
 /** What a thing is looked up or cached by: a second's plaques, a cell's name. */
 export type WithKey = { key: string };
 

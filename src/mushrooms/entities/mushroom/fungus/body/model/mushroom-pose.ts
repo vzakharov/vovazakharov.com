@@ -4,9 +4,9 @@
  * layout keeps inside the screen is what gets painted.
  */
 
-import type { Turned, WithTilt } from '@/kernel/shared/typings';
+import type { Turned } from '@/kernel/shared/typings';
 
-import type { Point } from '@/scene/shared/lib/plane';
+import type { Point, WithTilt } from '@/scene/shared/lib/plane';
 
 import type { Bent, Leaning } from '@/mushrooms/shared/lib/geometry';
 

@@ -1,4 +1,4 @@
-import type { WithTilt } from '@/kernel/shared/typings';
+import type { WithTilt } from '@/scene/shared/lib/plane';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
