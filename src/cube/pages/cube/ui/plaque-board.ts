@@ -1,3 +1,5 @@
+import type { WithKey } from '@/kernel/shared/typings';
+
 import { hsl } from '@/cube/shared/lib/colour';
 import {
   type Facet,
@@ -38,7 +40,7 @@ function drawPlaque(n: number, hand: number, when: string): OffscreenCanvas {
  * whenever the boards do, so a frame re-uploads them only then. `cords` are in
  * their rooms' own frames, as a frame's moving quads are.
  */
-export type Plaques = { key: string; boards: Boards[]; cords: Quad[] };
+export type Plaques = WithKey & { boards: Boards[]; cords: Quad[] };
 
 const SECOND = 1000;
 

@@ -1,3 +1,5 @@
+import type { WithTilt } from '@/kernel/shared/typings';
+
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
@@ -55,7 +57,7 @@ const looks = rollWith(Looks, pathHash(planted.seed));
  * shut leaf's thickness, so only a door opened shows it: a closed portal looks
  * like any door, and a shut one, opened, leads into the room behind it.
  */
-export type Plaque = Facing & { tilt: number; hand: number };
+export type Plaque = Facing & WithTilt & { hand: number };
 
 export function plaqueOf(wall: Facing): Plaque {
   const { n, x, y, isEast, toward } = wall;

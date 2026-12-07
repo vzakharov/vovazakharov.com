@@ -56,7 +56,8 @@ import {
   writeCheat,
 } from '../lib/start';
 import type { Selling } from './cube-mesh';
-import { type CubeScene, mountCube } from './cube-scene';
+import { mountCube } from './cube-scene';
+import type { CubeScene } from './cube-scene-contract';
 import { hear } from './hearing';
 import { type PillPrompt, pillPromptOf } from './pill-prompt';
 import { QUALITY_KEY } from './quality';

@@ -1,3 +1,4 @@
+import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { Ajar, Posed } from '@/cube/entities/world';
 
 import type { Eyesight } from './sighting';
@@ -7,7 +8,7 @@ import type { Eyesight } from './sighting';
  * holds open, and the instant on the shared clock, which says where a portal
  * among them leads.
  */
-type Here = Posed & Eyesight & { opened: Ajar | null; epochMs: number };
+type Here = Posed & Eyesight & AtEpoch & { opened: Ajar | null };
 
 /** What the scene tells a map each frame: where the eye is, null out of doors. */
 export type Charting = { here: () => Here | null };

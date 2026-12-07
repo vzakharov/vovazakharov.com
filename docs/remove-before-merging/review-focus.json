@@ -2,7 +2,10 @@
   {
     "path": "src/cube/entities/world/model/portals.ts",
     "why": "The floor law: each minute a family rolls one active floor, the head's weighing as much as all the member floors together. That weight is what keeps today's long-run spread (the PR body has the odds), and a portal standing on the active floor is shut — every arrival included.",
-    "lines": [[210, 263], [279, 325]]
+    "lines": [
+      [210, 263],
+      [279, 325]
+    ]
   },
   {
     "path": "src/cube/features/player/body/model/door.ts",

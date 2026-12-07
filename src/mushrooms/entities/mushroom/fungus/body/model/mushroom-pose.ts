@@ -4,7 +4,7 @@
  * layout keeps inside the screen is what gets painted.
  */
 
-import type { Turned } from '@/kernel/shared/typings';
+import type { Turned, WithTilt } from '@/kernel/shared/typings';
 
 import type { Point } from '@/scene/shared/lib/plane';
 
@@ -39,7 +39,7 @@ const CAP_FOLLOW = {
 type Posed = OfSpecies & Stemmed & Tilted;
 
 /** A point on the stem's centreline and its tilt there, `t` from foot to top. */
-export type StemStation = Point & { tilt: number };
+export type StemStation = Point & WithTilt;
 
 /**
  * Turns `point` about the origin by `angle`, a positive angle moving whatever
