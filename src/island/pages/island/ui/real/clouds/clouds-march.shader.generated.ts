@@ -6,25 +6,19 @@ import { HASH, wgsl } from '@/gpu/shared/shader';
 import { AIR_LIGHT } from '@/nature/shared/air';
 import { CLOUD_PHASE } from '@/nature/shared/sky';
 
-import { AIR_LIT, FRAME_BLOCK, LAMPS, RAY } from '@/island/shared/frame';
+import { FRAME_BLOCK, RAY } from '@/island/shared/frame';
 
+import { CLOUDS_CIRRUS } from './clouds-cirrus.shader.generated';
 import { CLOUDS_DECK } from './clouds-deck.shader.generated';
+import { CLOUDS_FIELD } from './clouds-field.shader.generated';
 import { CLOUDS_HEAPS } from './clouds-heaps.shader.generated';
+import { CLOUDS_LIT } from './clouds-lit.shader.generated';
 import { CLOUDS_NUMBERS } from './clouds-numbers';
+import { CLOUDS_SPAN } from './clouds-span.shader.generated';
 
 export const CLOUDS_MARCH = wgsl(
   'island/pages/island/ui/real/clouds/clouds-march',
   /* wgsl */ `
-/// What lights a cloud by night, spread through it as the sky's light is: the
-/// night sky's fill and the moon, as high as it stands over the eye.
-fn cloudNight() -> vec3f {
-  let moon = max(dot(frame.moon.xyz, frame.zenith.xyz), 0.0);
-  return nightSkylight() + frame.moonLamp.rgb * LAMP_IN_AIR * moon;
-}
-
-/// No cloud is marched farther off than this, metres: past it the air hides
-/// them.
-const DECK_REACH = 320000.0;
 /// The most samples a ray takes of the deck.
 const DECK_STEPS = 128;
 /// The shortest step through a heap, metres, near the eye.
@@ -33,100 +27,6 @@ const DECK_FINE = 40.0;
 /// and the sun, metres: each step a heap's knob, a heap, and the field
 /// beyond, so no one length of shadow repeats down a heap's side.
 const DECK_LIGHT_STEPS = array<f32, 4>(40.0, 110.0, 300.0, 800.0);
-
-/// Where a ray from the eye at \`cosine\` to up crosses the sphere \`over\`
-/// metres above the sea: x the near crossing, y the far, metres; y under x
-/// where it misses.
-fn sphereCrossings(cosine: f32, over: f32) -> vec2f {
-  let h = frame.zenith.w;
-  let b = (PLANET_RADIUS + h) * cosine;
-  // The eye's radius squared less the sphere's, in factors a float32 keeps.
-  let c = (h - over) * (2.0 * PLANET_RADIUS + h + over);
-  let d = b * b - c;
-  if (d < 0.0) {
-    return vec2f(1.0, -1.0);
-  }
-  // The root that does not cancel, then the other from their product.
-  let q = -b - select(-sqrt(d), sqrt(d), b >= 0.0);
-  let other = c / q;
-  return vec2f(min(q, other), max(q, other));
-}
-
-/// Metres along a ray from the eye at \`cosine\` to up to where it next crosses
-/// the sphere \`over\` metres above the sea past \`t\`: unbounded where it crosses
-/// no more.
-fn crossingPast(cosine: f32, over: f32, t: f32) -> f32 {
-  let crossings = sphereCrossings(cosine, over);
-  if (crossings.y <= crossings.x) {
-    return 1e30;
-  }
-  if (crossings.x > t) {
-    return crossings.x;
-  }
-  return select(1e30, crossings.y, crossings.y > t);
-}
-
-/// Where a ray at \`cosine\` to up is inside the deck: from x to y metres,
-/// none where y is not past x.
-fn deckSpan(cosine: f32) -> vec2f {
-  let h = frame.zenith.w;
-  let roof = sphereCrossings(cosine, DECK_ROOF);
-  let floor = sphereCrossings(cosine, DECK_FLOOR);
-  let ground = sphereCrossings(cosine, 0.0);
-  let floorAhead = floor.y > floor.x && floor.x > 0.0;
-  var span = vec2f(0.0, roof.y);
-  if (h > DECK_ROOF) {
-    span = vec2f(roof.x, select(roof.y, floor.x, floorAhead));
-  } else if (h >= DECK_FLOOR) {
-    span.y = select(roof.y, min(roof.y, floor.x), floorAhead);
-  } else {
-    if (ground.y > ground.x && ground.x > 0.0) {
-      return vec2f(0.0);
-    }
-    span.x = floor.y;
-  }
-  span.x = max(span.x, 0.0);
-  span.y = min(span.y, span.x + DECK_REACH);
-  return span;
-}
-
-/// What the clouds along a ray amount to: the light they send the eye, what
-/// they let through, and where the nearest of them is, metres.
-struct Clouded {
-  light: vec3f,
-  through: f32,
-  front: f32,
-}
-
-/// The light a cloud sends toward the eye per unit of its extinction, at a
-/// point \`height\` over the sea, \`lift\` its sun's cosine to up there, with
-/// \`depth\` the optical depth between it and the sun, \`first\` the phase of its
-/// first scattering along the eye's ray, and \`shell\` its height within its
-/// cloud's layer, 0 to 1.
-fn deckLight(
-  height: f32,
-  lift: f32,
-  depth: f32,
-  first: f32,
-  shell: f32,
-) -> vec3f {
-  let sun = airSunlight(height, lift);
-  let sky = airSkylight(height, lift) + cloudNight();
-  // The first scattering keeps the droplets' forward peak, the silver lining;
-  // the light scattered again and again inside the cloud has forgotten its
-  // way and comes out evenly, and there is more of it than of the first, so
-  // a sunlit flank seen side-on stands near the white of a matte face rather
-  // than at half of it, where the sky's fill would set its hue. Into the
-  // cloud, the beam falls off at its full depth until what the droplets
-  // scatter on forward, falling off at a quarter of it, outlasts it: a
-  // shallow shadow keeps its whole contrast, a deep one bottoms out softly.
-  let unshadowed = first + 1.8 + 1.4;
-  let orders = unshadowed * max(exp(-depth), 0.7 * exp(-0.25 * depth));
-  // Its crown sees the whole sky, its flanks less of it toward the base, its
-  // underside the sunlit ground.
-  let below = sun * max(lift, 0.0) * 0.06 * (1.0 - shell);
-  return sun * orders / (4.0 * PI) + (sky * (0.35 + 0.65 * shell) + below) / PI;
-}
 
 /// The deck along \`dir\` over \`span\` metres, its steps shifted by \`jitter\`
 /// in [0, 1).
@@ -277,67 +177,6 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
   return out;
 }
 
-/// The ice cloud's sheet where \`dir\` crosses it: streaks drawn out along one
-/// of the planet's axes, in the patches the weather leaves them.
-fn cirrusOn(dir: vec3f, cosine: f32) -> Clouded {
-  let none = Clouded(vec3f(0.0), 1.0, 0.0);
-  let h = frame.zenith.w;
-  let sheet = sphereCrossings(cosine, CIRRUS_HEIGHT);
-  let ground = sphereCrossings(cosine, 0.0);
-  let t = select(sheet.y, sheet.x, h > CIRRUS_HEIGHT);
-  let blocked = ground.y > ground.x && ground.x > 0.0 && ground.x < t;
-  if (sheet.y <= sheet.x || t <= 0.0 || t > DECK_REACH || blocked) {
-    return none;
-  }
-  let about = dir * t;
-  let centre = frame.zenith.xyz * (PLANET_RADIUS + h) + about;
-  let footprint = t * pixelSpan();
-  let weather = weatherAt(about, normalize(centre), footprint);
-  if (weather.ice <= 0.0) {
-    return none;
-  }
-  let streak =
-    noiseOn(
-      CLOUDS_SWELL,
-      about,
-      vec3f(1.0, 6.0, 6.0),
-      footprint,
-      SHAPE_TEXELS,
-      false,
-    );
-  // A veil this thin is hardly seen from within a few kilometres of it.
-  let veil = mix(0.1, 1.0, smoothstep(1000.0, 6000.0, abs(h - CIRRUS_HEIGHT)));
-  let thin =
-    0.45
-      * veil
-      * weather.ice
-      * smoothstep(0.48, 0.72, 0.6 * streak.r + 0.4 * streak.b);
-  if (thin <= 0.0) {
-    return none;
-  }
-  let lift = dot(normalize(centre), air.sun);
-  let sun = airSunlight(CIRRUS_HEIGHT, lift);
-  let sky = airSkylight(CIRRUS_HEIGHT, lift) + cloudNight();
-  let phase = 0.6 * henyeyCloud(dot(dir, air.sun), 0.75) + 0.4;
-  let reach = airReach(dir, t);
-  let light = thin * (sun * phase / (4.0 * PI) * 1.6 + sky / PI * 0.5);
-  return Clouded(light * reach.kept + reach.glow * thin, 1.0 - thin, t);
-}
-
-/// \`near\` laid over \`far\`.
-fn over(near: Clouded, far: Clouded) -> Clouded {
-  var front = near.front;
-  if (front <= 0.0) {
-    front = far.front;
-  }
-  return
-    Clouded(
-      near.light + near.through * far.light,
-      near.through * far.through,
-      front,
-    );
-}
-
 struct CloudTexel {
   /// The light the clouds send the eye, and in a what they let through.
   @location(0) light: vec4f,
@@ -364,13 +203,15 @@ fn cloudsMarchFragment(@builtin(position) at: vec4f) -> CloudTexel {
 }
 `,
   HASH,
-  AIR_LIT,
   FRAME_BLOCK,
-  LAMPS,
   RAY,
   AIR_LIGHT,
   CLOUD_PHASE,
+  CLOUDS_CIRRUS,
   CLOUDS_DECK,
+  CLOUDS_FIELD,
   CLOUDS_HEAPS,
+  CLOUDS_LIT,
   CLOUDS_NUMBERS,
+  CLOUDS_SPAN,
 );

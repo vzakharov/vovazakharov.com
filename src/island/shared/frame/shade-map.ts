@@ -45,15 +45,13 @@ export function shadePlacement({
   readonly far: readonly [number, number];
 } {
   const { lat, lon } = unitToLatLon(zenith);
-  const snap = (angle: number) =>
-    Math.round(angle / ANCHOR_STEP) * ANCHOR_STEP;
+  const snap = (angle: number) => Math.round(angle / ANCHOR_STEP) * ANCHOR_STEP;
   const anchor = latLonToUnit({ lat: snap(lat), lon: snap(lon) });
   const north = northAt(anchor);
   const east = cross(north, anchor);
   const from = (reach: number): readonly [number, number] => {
     const texel = (2 * reach) / SHADE_MAP.texels;
-    const off = (metres: number) =>
-      metres - Math.round(metres / texel) * texel;
+    const off = (metres: number) => metres - Math.round(metres / texel) * texel;
     return [off(dot(eye, east)), off(dot(eye, north))];
   };
   return { east, north, near: from(SHADE_MAP.near), far: from(SHADE_MAP.far) };

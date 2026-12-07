@@ -17,7 +17,7 @@ import type {
   Stage,
 } from './layer';
 import { frameLens } from './lens';
-import { SHADE_FORMAT,SHADE_MAP } from './shade-map';
+import { SHADE_FORMAT, SHADE_MAP } from './shade-map';
 
 /**
  * The sun's irradiance above the air on a face square to it, which every

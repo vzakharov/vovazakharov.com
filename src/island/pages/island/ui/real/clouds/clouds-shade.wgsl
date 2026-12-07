@@ -4,7 +4,8 @@
 
 import package::island::shared::frame::frame_block::{frame, PLANET_RADIUS};
 import package::island::shared::frame::shade_map::{SHADE_TEXELS, SHADE_NEAR, SHADE_FAR};
-import super::clouds_deck::{DECK_EXTINCTION, deckWater, noiseOn, weatherAt};
+import super::clouds_deck::{DECK_EXTINCTION, deckWater};
+import super::clouds_field::{noiseOn, weatherAt};
 import super::clouds_heaps::{HEAP_BEND, driftedWay, heapsAt};
 import super::clouds_numbers::{CLOUDS_BODY, SHAPE_TEXELS};
 

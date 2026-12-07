@@ -270,13 +270,13 @@ The wave works `docs/island/second-run.md` § "Left", a brief a package under
 first. The lead split `clouds-march.wgsl` into span, field, cirrus and lit
 beforehand, so the two cloud sessions share that one file only.
 
-| Package       | Model  | Session                            | Branch                       | State     |
-| ------------- | ------ | ---------------------------------- | ---------------------------- | --------- |
-| The board     | Sonnet | `session_01MZoAKEjv2zhzUXV1EZrwA2` | `claude/island-board`        | in flight |
-| `rivers-3`    | Opus   | SESSION_RIVERS                     | `claude/island-rivers-banks` | in flight |
-| `clouds-near` | Opus   | SESSION_NEAR                       | `claude/island-clouds-near`  | in flight |
-| `clouds-far`  | Opus   | SESSION_FAR                        | `claude/island-clouds-far`   | in flight |
-| `globe-light` | Opus   | SESSION_GLOBE                      | `claude/island-globe-light`  | in flight |
+| Package       | Model | Session                            | Branch                       | State     |
+| ------------- | ----- | ---------------------------------- | ---------------------------- | --------- |
+| The board     | Opus  | `session_01MZoAKEjv2zhzUXV1EZrwA2` | `claude/island-board`        | in flight |
+| `rivers-3`    | Opus  | `session_01MZoAKAHKmGzbQW9oK4eTQR` | `claude/island-rivers-banks` | in flight |
+| `clouds-near` | Opus  | `session_01MZoAKCbqJKuUQV2XE4RvEU` | `claude/island-clouds-near`  | in flight |
+| `clouds-far`  | Opus  | `session_01MZoAKAbCJJ8987Hp15cKoj` | `claude/island-clouds-far`   | in flight |
+| `globe-light` | Opus  | `session_01MZoAKCNVP2rjSFWfPbFdxx` | `claude/island-globe-light`  | in flight |
 
 The first two runs' team and its briefs' decisions:
 `git show 751df0b1:docs/island/plan.md`, § "The team". The board keeper alone
@@ -370,7 +370,7 @@ words, the decisions); the `reports/*.md` it takes up.
   and rivers through the painter's `setLand`, its belts through `setBelts`.
 - **Seen where**: https://preview2.vovazakharov.com/island (slot 2, republished
   from the lead branch); the board,
-  https://claude.ai/artifact/UNouoUqJVnpKeGgqNx3BrX (`claude/island-board`),
+  https://claude.ai/artifact/QFnoVaZYPjYcdmodK7icdA (`claude/island-board`),
   every card a before/after pair.
 - **Left, first**: `second-run.md`'s list; shadows; frame time (10–23 fps on the
   operator's machine, 7–8 under the cloud deck, where every ray runs out of

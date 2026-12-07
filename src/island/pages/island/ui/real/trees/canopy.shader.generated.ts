@@ -243,13 +243,10 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
   // columns do not rule the forest; neighbours stay neighbours, so the four
   // spots about a point still hold its crowns.
   let local =
-    in.local
-      + 0.9
-        * (vec2f(
-          spotNoise(in.origin.xy, in.local, 2u, 0x5a17u),
-          spotNoise(in.origin.xy, in.local, 2u, 0x5a18u),
-        )
-          - 0.5);
+    in.local + 0.9 * (vec2f(
+      spotNoise(in.origin.xy, in.local, 2u, 0x5a17u),
+      spotNoise(in.origin.xy, in.local, 2u, 0x5a18u),
+    ) - 0.5);
 
   // A ray skimming the shell crosses many crowns between two stops, so only a
   // shell looked down on holds crowns: one seen along its own plane, or from
