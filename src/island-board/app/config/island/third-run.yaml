@@ -321,8 +321,8 @@ items:
     text: 'Diagnostic, the same paint at pose "strafe": the same. The near clouds'' white specks and grain are rays that ran out of steps, not jitter. The fix''s pair is being shot.'
   - id: z-third-clouds-far
     type: zone
-    updated: [2026-12-07T23:13:53.000Z, agent:board]
-    box: [17320, 10760, 1240, 10520, blue]
+    updated: [2026-12-07T23:46:52.000Z, agent:board]
+    box: [17320, 10760, 1240, 11160, blue]
     text: 'Clouds from far (globe and orbit), 12-07'
   - id: third-clouds-far-todo
     type: sticky
@@ -520,6 +520,18 @@ items:
     box: [17960, 20620, 560]
     src: images/third-clouds-far-debug-lumpbands-wallpaper.webp
     text: 'Diagnostic, the lump in bands at pose "wallpaper". The straight teal/violet seam is the depth cut, not the shade map: it shows with the cloud''s own front and is gone with a nearer one.'
+  - id: img-third-clouds-far-debug-deckpaint-wallpaper
+    type: image
+    updated: [2026-12-07T23:46:52.000Z, agent:board]
+    box: [17360, 21260, 560]
+    src: images/third-clouds-far-debug-deckpaint-wallpaper.webp
+    text: 'Diagnostic, pose "wallpaper" (35292d499). Red: the far deck''s sheet; green: the cirrus; blue: the heaps'' cover from `amount`. Blue nearly everywhere, no green; the two purple spots, sheet over cover, sit where the two white sticker ovals sit in the wallpaper frames. The 725 km stickers are the sheet''s patches.'
+  - id: img-third-clouds-far-debug-deckpaint-globe8k
+    type: image
+    updated: [2026-12-07T23:46:52.000Z, agent:board]
+    box: [17960, 21260, 560]
+    src: images/third-clouds-far-debug-deckpaint-globe8k.webp
+    text: 'Diagnostic, the same paint at pose "globe8k", 8,000 km up: the sheet shows only as purple patches at the white sticker shapes, near the poles and one strip at the top right.'
   - id: z-third-rivers
     type: zone
     updated: [2026-12-07T23:46:08.000Z, agent:board]
