@@ -14,7 +14,7 @@ The transcript file of `72198aa6` holds the whole chain: the first lead (19:19Z�
 - A session the operator paused by hand does not resume on the lead's word; a resume, a push or a commit there is asked of the operator as a fenced line to type into that session.
 - To stop a child: `interrupt_session` first, then the message. A `send_message` alone waits in a queue the child reads only between turns.
 - A session is archived when its final report is merged ("why isn't air tables archived yet?").
-- **Models, from 2026-12-03 12:50Z**: the lead runs on Opus ("I don't think that's work for Fable from here on"), and so does every child — "child subsessions should also go to Opus (the board keeper can go to Sonnet high)". So `create_session` takes `model: "opus"`, and the board keeper `model: "sonnet"`, `effort: "high"`.
+- **Models, from 2026-12-03 12:50Z**: the lead runs on Opus ("I don't think that's work for Fable from here on"), and so does every child — "child subsessions should also go to Opus (the board keeper can go to Sonnet high)". So `create_session` takes `model: "opus"`, and the board keeper `model: "sonnet"`, `effort: "high"`; from 2026-12-07 the keeper runs on Opus as well, at the operator's word to the keeper itself.
 
 ## The conversation
 
