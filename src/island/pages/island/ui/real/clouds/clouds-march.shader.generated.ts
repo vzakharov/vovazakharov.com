@@ -134,15 +134,12 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
       // each shifted along its stretch by the pixel's own sequence, so the
       // knobs' shadows never draw as hatching down-sun. Past a knob's length
       // the heaps are read where the light is, so a beam leaves a heap
-      // through its sunward side and not only over its dome; there each
-      // stretch is read at its middle, as a heap's shade is smooth and a
-      // shifted read lands in a gap for one pixel and not its neighbour.
+      // through its sunward side and not only over its dome.
       var depth = 0.0;
       var reach = 0.0;
       for (var j = 0; j < 4; j++) {
         let ahead = DECK_LIGHT_STEPS[j];
-        let shift =
-          select(fract(jitter * 7.0 + f32(i + j) * 0.618034), 0.5, j >= 2);
+        let shift = fract(jitter * 7.0 + f32(i + j) * 0.618034);
         let toward = about + air.sun * mix(reach, ahead, shift);
         let up = length(eye + toward) - PLANET_RADIUS;
         var there = heaps;
