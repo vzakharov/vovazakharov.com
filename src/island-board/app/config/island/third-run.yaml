@@ -11,8 +11,8 @@ items:
     text: 'What the third run fixes is the "Left" list of docs/island/second-run.md, one package per column. Every picture is a before/after pair from one pose, before on the left, with the `pnpm shoot:island` pose under it. A failed attempt stays on the board, labelled FAIL.'
   - id: z-third-clouds-near
     type: zone
-    updated: [2026-12-07T22:19:52.000Z, agent:board]
-    box: [16000, 10760, 1240, 16260, blue]
+    updated: [2026-12-07T23:31:18.000Z, agent:board]
+    box: [16000, 10760, 1240, 16900, blue]
     text: 'Clouds near the eye, 12-07'
   - id: third-clouds-near-todo
     type: sticky
@@ -294,7 +294,7 @@ items:
     updated: [2026-12-07T22:19:52.000Z, agent:board]
     box: [16640, 25740, 560]
     src: images/third-clouds-near-debug-grain-nojitter-high.webp
-    text: 'Diagnostic, the same pose (6ca3de302): the march''s jitter pinned to 0.5 for every pixel. The grain goes, and the step lattice comes back: the near heap is combed into vertical striations, and the heap left of centre breaks in two. Cause of the grain: unfiltered per-pixel white jitter. Its fix lies outside clouds-near''s lines.'
+    text: 'Diagnostic, the same pose (6ca3de302): the march''s jitter pinned to 0.5 for every pixel. The grain goes, and the step lattice comes back: the near heap is combed into vertical striations, and the heap left of centre breaks in two. Read at the time as the grain''s cause, unfiltered per-pixel white jitter; 43e6d0bba below finds rays that ran out of steps instead.'
   - id: img-third-clouds-near-grain-jitter-strafe
     type: image
     updated: [2026-12-07T22:19:52.000Z, agent:board]
@@ -306,7 +306,19 @@ items:
     updated: [2026-12-07T22:19:52.000Z, agent:board]
     box: [16640, 26380, 560]
     src: images/third-clouds-near-debug-grain-nojitter-strafe.webp
-    text: 'Diagnostic, jitter pinned at pose "strafe". The specks go, so the jitter made them. The lattice comes back as thin dark bands cut across the left and middle heaps.'
+    text: 'Diagnostic, jitter pinned at pose "strafe". The specks go, but the lattice comes back as thin dark bands cut across the left and middle heaps. The specks'' cause is step-starved rays (43e6d0bba, below); the jitter only scatters them.'
+  - id: img-third-clouds-near-debug-holes-sunward-low
+    type: image
+    updated: [2026-12-07T23:31:18.000Z, agent:board]
+    box: [16040, 27020, 560]
+    src: images/third-clouds-near-debug-holes-sunward-low.webp
+    text: 'Diagnostic, pose "sunward-low" (43e6d0bba). Red: opacity; green: the ray met cloud; blue: the ray spent all 128 steps short of its span''s end. The heaps are yellow, opaque and met; the band of sky around them is blue; their rims and the speckled patches inside them are white, all three at once: rays that met cloud and ran out of steps.'
+  - id: img-third-clouds-near-debug-holes-strafe
+    type: image
+    updated: [2026-12-07T23:31:18.000Z, agent:board]
+    box: [16640, 27020, 560]
+    src: images/third-clouds-near-debug-holes-strafe.webp
+    text: 'Diagnostic, the same paint at pose "strafe": the same. The near clouds'' white specks and grain are rays that ran out of steps, not jitter. The fix''s pair is being shot.'
   - id: z-third-clouds-far
     type: zone
     updated: [2026-12-07T23:13:53.000Z, agent:board]
