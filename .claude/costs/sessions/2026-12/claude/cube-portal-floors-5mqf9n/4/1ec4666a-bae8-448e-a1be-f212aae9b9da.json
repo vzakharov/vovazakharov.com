@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 202,
+    "inputTokens": 217,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 232971,
-    "cacheReadTokens": 22271383,
-    "outputTokens": 66515,
-    "thinkingTokens": 18187,
-    "responses": 103,
-    "costUsd": 7.6491526
+    "cacheWrite1hTokens": 245386,
+    "cacheReadTokens": 24637927,
+    "outputTokens": 72888,
+    "thinkingTokens": 18736,
+    "responses": 111,
+    "costUsd": 8.349301399999998
   },
   "estimate": {
     "at": "2026-12-07T10:04:55.613Z",
@@ -66,18 +66,18 @@
   "url": "https://claude.ai/code/session_01MZoAKDwz3gc4MoYjSHsMnD",
   "operator": null,
   "firstResponseAt": "2026-12-07T09:53:09.722Z",
-  "lastResponseAt": "2026-12-07T11:50:20.417Z",
+  "lastResponseAt": "2026-12-07T12:46:22.172Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 202,
+    "inputTokens": 217,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 232971,
-    "cacheReadTokens": 22271383,
-    "outputTokens": 66515,
-    "thinkingTokens": 18187,
-    "responses": 103,
-    "costUsd": 7.6491526
+    "cacheWrite1hTokens": 245386,
+    "cacheReadTokens": 24637927,
+    "outputTokens": 72888,
+    "thinkingTokens": 18736,
+    "responses": 111,
+    "costUsd": 8.349301399999998
   },
   "subagents": {
     "inputTokens": 0,
@@ -91,14 +91,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 202,
+      "inputTokens": 217,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 232971,
-      "cacheReadTokens": 22271383,
-      "outputTokens": 66515,
-      "thinkingTokens": 18187,
-      "responses": 103,
-      "costUsd": 7.6491526
+      "cacheWrite1hTokens": 245386,
+      "cacheReadTokens": 24637927,
+      "outputTokens": 72888,
+      "thinkingTokens": 18736,
+      "responses": 111,
+      "costUsd": 8.349301399999998
     }
   },
   "warnings": [],
@@ -112,7 +112,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 483,
+    ".md": 647,
     ".json": 28,
     ".ts": 1856,
     ".scss": 2,
