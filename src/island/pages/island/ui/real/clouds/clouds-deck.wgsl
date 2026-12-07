@@ -2,7 +2,7 @@
 // eye; heights metres over the sea.
 
 import super::clouds_field::{Weather, noiseOn};
-import super::clouds_heaps::Heaps;
+import super::clouds_heaps::{Heaps, heapOutline};
 import super::clouds_numbers::{CLOUDS_FINE, DETAIL_TEXELS};
 
 /// What a metre of the densest cloud takes out of a beam.
@@ -106,7 +106,7 @@ fn deckWater(
     // inside, so a heap keeps its size from every distance; a heap under two
     // pixels goes soft rather than drawing as a speck some pixels hit.
     let inside = surface + rough - above;
-    let ramp = max(100.0, 2.0 * footprint);
+    let ramp = heapOutline(footprint);
     // A rim thinner than a few hundred metres goes wispy rather than drawing
     // its flat base as a blade.
     let near =

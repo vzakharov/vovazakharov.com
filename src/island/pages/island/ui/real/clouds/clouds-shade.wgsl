@@ -46,6 +46,7 @@ fn shadeColumn(at: vec2f, reach: f32, offset: vec2f) -> vec4f {
       weather.flat,
       weather.lump,
       footprint,
+      0.5 * depth,
     );
   let rung = max(depth, heaps.roof) / f32(SHADE_STEPS);
   var sum = 0.0;

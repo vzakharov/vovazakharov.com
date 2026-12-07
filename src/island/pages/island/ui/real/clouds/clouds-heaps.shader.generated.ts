@@ -28,6 +28,8 @@ const HEAP_BEND = 400.0;
 const CLUSTER_SIZES = vec4f(0.15, 0.3, 0.8, 1.2);
 const HEAP_SIZES = vec4f(0.25, 0.5, 0.5, 1.3);
 const SMALL_SIZES = vec4f(0.3, 0.5, 0.6, 1.0);
+/// Metres the least of the heaps reaches, standing whole.
+const HEAP_LEAST_REACH = SMALL_SIZES.x * SMALL_SPAN;
 /// How round each scatter's domes are, as the power their section is raised
 /// to: under a ball's half, so a rim leans rather than standing as a wall,
 /// and fullest for the small heaps, which would otherwise draw as lenses.
@@ -73,6 +75,12 @@ fn heapsTop(base: f32, ceil: f32, amount: f32) -> f32 {
   return select(ceil, max(ceil, base + CONGESTUS_DEPTH), amount > -0.6);
 }
 
+/// Metres a heap's outline is drawn over, a texel of the frame spanning
+/// \`footprint\` metres there.
+fn heapOutline(footprint: f32) -> f32 {
+  return max(100.0, 2.0 * footprint);
+}
+
 /// How far over a ball's own number the field that lets it stand must be for
 /// it to stand whole: under that the ball is smaller, so where the field
 /// falls across a heap the heap shrinks toward its edge rather than being cut
@@ -100,12 +108,16 @@ fn grownBy(stands: f32, own: f32) -> f32 {
 /// A ball reaches half a cell at most, so it lies in the two cells nearest
 /// along each axis, and any other is as far as \`at\` is from that block's
 /// walls, less half a cell.
+/// The point stands \`over.x\` cells over the base, and the cloud a ball raises
+/// stands at most \`over.y\` times the ball's tallest rise and \`over.z\` more: a
+/// point higher than that over a ball is as clear of it as it is high.
 fn scatter(
   at: vec3f,
   cover: f32,
   stands: f32,
   ring: vec2f,
   bound: f32,
+  over: vec3f,
   sizes: vec4f,
   round: f32,
   salt: u32,
@@ -116,7 +128,11 @@ fn scatter(
   let walls = min(at - corner, corner + 2.0 - at);
   var rise = -1.0;
   var within = 0.0;
-  var clear = min(walls.x, min(walls.y, walls.z)) - 0.5;
+  var clear =
+    max(
+      min(walls.x, min(walls.y, walls.z)) - 0.5,
+      over.x - over.y * sizes.w * sizes.y - over.z,
+    );
   // No ball reaches over half a cell, so one past two of its reaches is as
   // far as any the block's walls leave out.
   var nearest = 2.0;
@@ -139,8 +155,10 @@ fn scatter(
     let size = unitOf(mix32(word ^ 0x3c1b5e27u));
     let reach = mix(sizes.x, sizes.y, size * size);
     let away = length(point - at);
+    let tall = mix(sizes.z, sizes.w, size);
     if (own < bound + growth) {
-      clear = min(clear, away - reach);
+      clear =
+        min(clear, max(away - reach, over.x - over.y * tall * reach - over.z));
     }
     let section = 1.0 - (away * away) / (reach * reach);
     let inside = max(section, 0.0);
@@ -155,7 +173,6 @@ fn scatter(
       let squared = reach * reach * grown;
       nearest = min(nearest, away * inverseSqrt(squared));
       let cut = 1.0 - (away * away) / squared;
-      let tall = mix(sizes.z, sizes.w, size);
       rise =
         max(
           rise,
@@ -172,7 +189,8 @@ fn scatter(
 /// The heaps over the unit direction \`way\` from the planet's centre, drifted
 /// with the wind, their outlines pushed \`bend\` metres aside, under the
 /// weather's \`amount\`, \`flat\`ness and \`lump\`, a texel of the frame spanning
-/// \`footprint\` metres there.
+/// \`footprint\` metres there; \`clear\` is measured from \`above\` metres over
+/// the base.
 fn heapsAt(
   way: vec3f,
   bend: vec3f,
@@ -180,6 +198,7 @@ fn heapsAt(
   flat: f32,
   lump: f32,
   footprint: f32,
+  above: f32,
 ) -> Heaps {
   let cover = smoothstep(-0.7, 0.3, amount);
   // Where the weather flattens the tops and is near full, cloud spreads
@@ -227,6 +246,13 @@ fn heapsAt(
   if (told <= 0.0) {
     return Heaps(0.0, lift, share, 0.0, 0.0, 0.0);
   }
+  // How high the cloud may stand over a heap: its dome raised by the weather
+  // flattening the tops, and its outline drawn past that.
+  let raised = HEAP_ASPECT * (1.0 + 3.0 * flat);
+  let outline = 0.5 * heapOutline(footprint);
+  // A congestus has no surface of its own: over it stand its tallest heaps,
+  // each on its shoulders.
+  let tallest = raised * HEAP_SPAN * HEAP_SIZES.y * HEAP_SIZES.w;
   // The clusters bent as the heaps are, so no congestus stands as a disc.
   let bent = centre + bend;
   let clusters =
@@ -236,6 +262,11 @@ fn heapsAt(
       clusterShown,
       vec2f(0.0),
       clusterShown,
+      vec3f(
+        above / CLUSTER_SPAN,
+        raised * HEAP_SHOULDER,
+        (tallest + outline) / CLUSTER_SPAN,
+      ),
       CLUSTER_SIZES,
       HEAP_ROUND,
       0x2f6b91c5u,
@@ -261,6 +292,7 @@ fn heapsAt(
       crowd,
       vec2f(0.0),
       most,
+      vec3f(above, raised * HEAP_SPAN, outline) / HEAP_SPAN,
       HEAP_SIZES,
       HEAP_ROUND,
       0x91d4a3e7u,
@@ -281,6 +313,7 @@ fn heapsAt(
       loose,
       vec2f(ringed, rim),
       ringed,
+      vec3f(above, raised * SMALL_SPAN, outline) / SMALL_SPAN,
       SMALL_SIZES,
       SMALL_ROUND,
       0x5e0c27b3u,
