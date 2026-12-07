@@ -11,8 +11,8 @@ items:
     text: 'What the third run fixes is the "Left" list of docs/island/second-run.md, one package per column. Every picture is a before/after pair from one pose, before on the left, with the `pnpm shoot:island` pose under it. A failed attempt stays on the board, labelled FAIL.'
   - id: z-third-clouds-near
     type: zone
-    updated: [2026-12-07T19:45:05.000Z, agent:board]
-    box: [16000, 10760, 1240, 9220, blue]
+    updated: [2026-12-07T21:20:13.000Z, agent:board]
+    box: [16000, 10760, 1240, 12420, blue]
     text: 'Clouds near the eye, 12-07'
   - id: third-clouds-near-todo
     type: sticky
@@ -175,6 +175,66 @@ items:
     box: [16040, 19340, 560]
     src: images/third-clouds-near-debug-curtain-opacity.webp
     text: 'Diagnostic, the same pose. Red: opacity; green: how high above the base it builds. The cloud is solid down to about 60 px above its bottom, and the band below that is thin.'
+  - id: img-third-clouds-near-slabs-sunward-low-before
+    type: image
+    updated: [2026-12-07T21:20:13.000Z, agent:board]
+    box: [16040, 19980, 560]
+    src: images/third-clouds-near-slabs-sunward-low-before.webp
+    text: 'Before, looking into the sun, low. Pose "sunward-low", 560 m up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot sunward-low:12.00847,0.07859,562.0,270,15`. The frame shows: the backlit centre heap as a lit box with white blotches, the side heaps flat and pale.'
+  - id: img-third-clouds-near-slabs-sunward-low-after
+    type: image
+    updated: [2026-12-07T21:20:13.000Z, agent:board]
+    box: [16640, 19980, 560]
+    src: images/third-clouds-near-slabs-sunward-low-after.webp
+    text: 'After, the same pose (7c275c66a, frames at e67966b80). Fixed: the light march reads the heaps where its far samples stand, so a sunward flank is no longer as dark as the core; the side heaps get shaded flanks with lit rims. Open: the white blotches in the centre heap, and its outline is still a box, flat on top with upright ends.'
+  - id: img-third-clouds-near-slabs-sunward-high-before
+    type: image
+    updated: [2026-12-07T21:20:13.000Z, agent:board]
+    box: [16040, 20620, 560]
+    src: images/third-clouds-near-slabs-sunward-high-before.webp
+    text: 'Before, looking into the sun, high. Pose "sunward-high", 1.4 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot sunward-high:12.01418,0.06117,1416,270,8`. The frame shows: far heaps lit evenly white, and an upright seam down the near heap at the lower left.'
+  - id: img-third-clouds-near-slabs-sunward-high-after
+    type: image
+    updated: [2026-12-07T21:20:13.000Z, agent:board]
+    box: [16640, 20620, 560]
+    src: images/third-clouds-near-slabs-sunward-high-after.webp
+    text: 'After, the same pose and change. Fixed in part: the far heaps get shaded undersides. Open: the near heap''s seam is unchanged, so lighting is not its cause.'
+  - id: img-third-clouds-near-slabs-strafe-before
+    type: image
+    updated: [2026-12-07T21:20:13.000Z, agent:board]
+    box: [16040, 21260, 560]
+    src: images/third-clouds-near-slabs-strafe-before.webp
+    text: 'Before, pose "strafe", down-sun. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot strafe:12.00847,0.07859,562.0,18.5,23.5`. The frame shows: the heaps along the horizon an even grey-white, with no shaded sides.'
+  - id: img-third-clouds-near-slabs-strafe-after
+    type: image
+    updated: [2026-12-07T21:20:13.000Z, agent:board]
+    box: [16640, 21260, 560]
+    src: images/third-clouds-near-slabs-strafe-after.webp
+    text: 'After, the same pose and change. Fixed: the heaps get shade on their sides and read rounder. Regression: a few new specks on the lit heaps, along the left heaps'' feet. Reading the far light samples at mid-stretch (11fffe4aa, reverted) changed nothing, so jitter is not their cause.'
+  - id: img-third-clouds-near-slabs-low-up-after
+    type: image
+    updated: [2026-12-07T21:20:13.000Z, agent:board]
+    box: [16040, 21900, 560]
+    src: images/third-clouds-near-slabs-low-up-after.webp
+    text: 'Regression check, after only, the same change. Pose "low-up". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot low-up:6.54648,-5.24129,400,197.1,35`. No regression. The big cloud''s flat, straight-cut base is as before.'
+  - id: img-third-clouds-near-slabs-veil-b-after
+    type: image
+    updated: [2026-12-07T21:20:13.000Z, agent:board]
+    box: [16640, 21900, 560]
+    src: images/third-clouds-near-slabs-veil-b-after.webp
+    text: 'Regression check, after only, the same change. Pose "veil-b". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot veil-b:12.01418,0.06117,1416,18.5,23.5`. No regression; the heaps are smoother than before.'
+  - id: img-third-clouds-near-debug-slabs-exit-low
+    type: image
+    updated: [2026-12-07T21:20:13.000Z, agent:board]
+    box: [16040, 22540, 560]
+    src: images/third-clouds-near-debug-slabs-exit-low.webp
+    text: 'Diagnostic, before the fix, pose "sunward-low", not committed: the light step at which the sun ray leaves cloud. Blue, past 800 m, almost everywhere, so nearly every point of a heap lay in shade.'
+  - id: img-third-clouds-near-debug-slabs-exit-high
+    type: image
+    updated: [2026-12-07T21:20:13.000Z, agent:board]
+    box: [16640, 22540, 560]
+    src: images/third-clouds-near-debug-slabs-exit-high.webp
+    text: 'Diagnostic, the same paint at pose "sunward-high": the same, blue past 800 m almost everywhere.'
   - id: z-third-clouds-far
     type: zone
     updated: [2026-12-07T19:23:40.000Z, agent:board]
