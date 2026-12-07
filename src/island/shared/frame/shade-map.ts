@@ -26,6 +26,9 @@ export const SHADE_MAP = { texels: 1024, near: 40_000, far: 600_000 } as const;
  */
 const ANCHOR_STEP = (0.05 * Math.PI) / 180;
 
+const anchored = (angle: number) =>
+  Math.round(angle / ANCHOR_STEP) * ANCHOR_STEP;
+
 /** The map's texture: one layer a square, each column's cloud. */
 export const SHADE_FORMAT = 'rg16float';
 
@@ -45,8 +48,7 @@ export function shadePlacement({
   readonly far: readonly [number, number];
 } {
   const { lat, lon } = unitToLatLon(zenith);
-  const snap = (angle: number) => Math.round(angle / ANCHOR_STEP) * ANCHOR_STEP;
-  const anchor = latLonToUnit({ lat: snap(lat), lon: snap(lon) });
+  const anchor = latLonToUnit({ lat: anchored(lat), lon: anchored(lon) });
   const north = northAt(anchor);
   const east = cross(north, anchor);
   const from = (reach: number): readonly [number, number] => {

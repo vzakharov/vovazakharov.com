@@ -238,7 +238,9 @@ fn heapsAt(
       smoothstep(1.0, 3.0, blurred),
     );
   let lanes = 1.0 - between * thinned;
-  let lumped = (0.3 + 1.45 * smoothstep(0.4, 0.6, lump)) * lanes;
+  // The lumps' low quarter leaves the sky clear of heaps and their top fills
+  // it, with a wide ramp between, so fields keep soft rims and open lanes.
+  let lumped = 1.75 * smoothstep(0.2, 0.8, lump) * lanes;
   let most = clamp(1.6 * cover * lumped, 0.0, 1.0);
   let crowdMean = clamp(cover * (0.5 + 0.4 * cover) * lumped, 0.0, 1.0);
   let share = HEAP_SHARE * crowdMean + CLUSTER_SHARE * clusterShown;

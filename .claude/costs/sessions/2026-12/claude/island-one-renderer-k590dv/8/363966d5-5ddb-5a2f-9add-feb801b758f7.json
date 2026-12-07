@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 663,
+    "inputTokens": 725,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1001205,
-    "cacheReadTokens": 74599813,
-    "outputTokens": 198620,
-    "thinkingTokens": 67221,
-    "responses": 346,
-    "costUsd": 38.889346599999996
+    "cacheWrite1hTokens": 1067519,
+    "cacheReadTokens": 79797712,
+    "outputTokens": 215596,
+    "thinkingTokens": 72656,
+    "responses": 378,
+    "costUsd": 41.6694864
   },
   "estimate": {
     "at": "2026-12-07T15:00:59.690Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAGwx8MqiL1Mn5Fnxq",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T14:37:58.017Z",
-  "lastResponseAt": "2026-12-07T23:03:06.858Z",
+  "lastResponseAt": "2026-12-07T23:53:35.450Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 663,
+    "inputTokens": 725,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1001205,
-    "cacheReadTokens": 74599813,
-    "outputTokens": 198620,
-    "thinkingTokens": 67221,
-    "responses": 346,
-    "costUsd": 38.889346599999996
+    "cacheWrite1hTokens": 1067519,
+    "cacheReadTokens": 79797712,
+    "outputTokens": 215596,
+    "thinkingTokens": 72656,
+    "responses": 378,
+    "costUsd": 41.6694864
   },
   "subagents": {
     "inputTokens": 0,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 663,
+      "inputTokens": 725,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1001205,
-      "cacheReadTokens": 74599813,
-      "outputTokens": 198620,
-      "thinkingTokens": 67221,
-      "responses": 346,
-      "costUsd": 38.889346599999996
+      "cacheWrite1hTokens": 1067519,
+      "cacheReadTokens": 79797712,
+      "outputTokens": 215596,
+      "thinkingTokens": 72656,
+      "responses": 378,
+      "costUsd": 41.6694864
     }
   },
   "warnings": [],
@@ -223,11 +223,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1821,
-    ".patch": 52,
+    ".md": 2025,
     ".json": 8,
-    ".ts": 18410,
-    ".wgsl": 5334,
+    ".ts": 18663,
+    ".wgsl": 5384,
     ".tsx": 6,
     ".yaml": 332,
     ".scss": 7
