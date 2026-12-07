@@ -1,4 +1,11 @@
-import { course, courseSteps, curved, riverWidth, worldBends } from './course';
+import {
+  course,
+  courseSteps,
+  curved,
+  type Ground,
+  riverWidth,
+  worldBends,
+} from './course';
 import type { Drainage } from './drainage';
 import { cellAt, cellCount, cellEdge, neighbours } from './drainage-grid';
 import { lakes, reaches } from './reaches';
@@ -58,13 +65,15 @@ const smooth = (t: number) => {
  * The rivers of `drainage`, at grid `level`, that carry `least` cubic metres
  * a second or more, bent as world `world` bends them. A river's water stands
  * a valley's depth under the filled ground of the cells it crosses, and at
- * sea level in the sea.
+ * sea level in the sea. Its courses keep to the low ground of `ground` where
+ * that is given (`course`).
  */
 export function riverNetwork(
   drainage: Drainage,
   level: number,
   world: string,
   least: number,
+  ground?: Ground,
 ): RiverNetwork {
   const { surface, discharge } = drainage;
   const bends = worldBends(world);
@@ -107,7 +116,7 @@ export function riverNetwork(
     const width = riverWidth(reach.discharge);
     const rounds = 1 + WIDE.filter((from) => width >= from).length;
     const { points, steps } = curved(
-      course(level, reach, bends, rounds),
+      course(level, reach, bends, rounds, ground),
       courseSteps(cells.length, rounds),
     );
     const first = stations.length / STATION;

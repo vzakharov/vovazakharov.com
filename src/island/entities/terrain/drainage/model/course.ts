@@ -3,6 +3,7 @@ import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 import {
   cross,
   length,
+  R,
   scaled,
   sub,
   sum,
@@ -42,33 +43,123 @@ const DELTA_FROM = 30;
 /** How far apart a delta's outer arms end, in cell steps. */
 const DELTA_SPREAD = 0.45;
 
-/** Where a river passes through `cell`: one point per cell, whichever reach asks. */
-const riverPoint = (level: number, cell: number, bends: Bends): Vec3 =>
-  cellPoint(level, cell, SHIFT * bends(cell, 0), SHIFT * bends(cell, 1));
+/** The fine ground's height over a direction, metres: what a course is drawn down onto. */
+export type Ground = (p: Vec3) => number;
+
+/**
+ * A point of a course drawn onto the ground moves at most this far toward the
+ * lowest ground near it, metres, and a swung point at most `LOW_SWING` of its
+ * stretch's length: the grid's cells are kilometres across, so a course
+ * through their river points crosses spurs the fine ground raises hundreds of
+ * metres over its water, and a valley carved through each is a canyon.
+ */
+const LOW_REACH = 1200;
+const LOW_SWING = 0.3;
+/**
+ * A move is taken only where the ground is lower by more than this many
+ * metres a metre moved, so a course keeps its line across flat ground.
+ */
+const LOW_PULL = 0.03;
+/** How many times the search around a point halves its step. */
+const LOW_STEPS = 4;
+
+/**
+ * `p` moved toward the lowest of `ground` along each of `axes` (unit, at
+ * `p`), within `reach` (on the unit sphere): a pattern search from half that,
+ * halving `LOW_STEPS` times, each move paying `LOW_PULL` for its distance.
+ */
+function lowest(
+  ground: Ground,
+  p: Vec3,
+  axes: readonly Vec3[],
+  reach: number,
+): Vec3 {
+  const cost = (q: Vec3) => ground(q) + LOW_PULL * R * length(sub(q, p));
+  let best = p;
+  let least = cost(p);
+  let step = reach / 2;
+  const moves = grid(axes.length);
+  for (let k = 0; k < LOW_STEPS; k += 1, step /= 2) {
+    const from = best;
+    for (const offsets of moves) {
+      let q = from;
+      for (const [a, axis] of axes.entries())
+        q = sum(q, scaled(axis, step * (offsets[a] ?? 0)));
+      const at = cost(q);
+      if (at < least) {
+        least = at;
+        best = q;
+      }
+    }
+  }
+  return unit(best);
+}
+
+/** Every offset in `{−1, 0, 1}` along each of `count` axes, but none at all. */
+function grid(count: number): number[][] {
+  let all: number[][] = [[]];
+  for (let k = 0; k < count; k += 1)
+    all = all.flatMap((rest) => [-1, 0, 1].map((o) => [...rest, o]));
+  return all.filter((offsets) => offsets.some(Boolean));
+}
+
+/** Two unit axes across the sphere at unit `p`. */
+function across(p: Vec3): [Vec3, Vec3] {
+  const east = unit(cross(Math.abs(p[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0], p));
+  return [east, cross(p, east)];
+}
+
+/**
+ * Where a river passes through `cell`: one point per cell, whichever reach
+ * asks, moved onto the low ground near it where `ground` is given.
+ */
+function riverPoint(
+  level: number,
+  cell: number,
+  bends: Bends,
+  ground?: Ground,
+): Vec3 {
+  const p = cellPoint(
+    level,
+    cell,
+    SHIFT * bends(cell, 0),
+    SHIFT * bends(cell, 1),
+  );
+  return ground === undefined ? p : lowest(ground, p, across(p), LOW_REACH / R);
+}
 
 /**
  * The stretch from `a` to `b` with its middle swung aside and each half swung
  * again, `halvings` deep, `b` left out: `part` numbers the stretch's swings, so
- * the same stretch bends the same way whoever draws it.
+ * the same stretch bends the same way whoever draws it. Each middle is moved
+ * aside onto the low ground near it where `ground` is given.
  */
 function swung(
   a: Vec3,
   b: Vec3,
   bend: (part: number) => number,
   halvings: number,
+  ground?: Ground,
   part = 1,
 ): Vec3[] {
   if (halvings === 0) return [a];
   const along = sub(b, a);
   const middle = sum(a, scaled(along, 0.5));
-  const aside = scaled(
-    unit(cross(middle, along)),
-    SWING * length(along) * bend(part),
-  );
-  const m = unit(sum(middle, aside));
+  const side = unit(cross(middle, along));
+  const aside = scaled(side, SWING * length(along) * bend(part));
+  const swing = unit(sum(middle, aside));
+  const m =
+    ground === undefined
+      ? swing
+      : lowest(
+          ground,
+          swing,
+          [side],
+          Math.min(LOW_REACH / R, LOW_SWING * length(along)),
+        );
   return [
-    ...swung(a, m, bend, halvings - 1, 2 * part),
-    ...swung(m, b, bend, halvings - 1, 2 * part + 1),
+    ...swung(a, m, bend, halvings - 1, ground, 2 * part),
+    ...swung(m, b, bend, halvings - 1, ground, 2 * part + 1),
   ];
 }
 
@@ -93,30 +184,30 @@ function rounded(points: readonly Vec3[]): Vec3[] {
 /**
  * `reach`'s course as directions, downstream: through each of its cells'
  * river points, so reaches meet where they join, and meandering between them
- * at the scale below the grid. Its corners are cut `rounds` times, each
- * doubling its points: once leaves bends a narrow river can take, and a wide
- * one wants more.
+ * at the scale below the grid, along the low ground of `ground` where it is
+ * given. Its corners are cut `rounds` times, each doubling its points: once
+ * leaves bends a narrow river can take, and a wide one wants more.
  */
 export function course(
   level: number,
   { cells }: Reach,
   bends: Bends,
   rounds = 1,
+  ground?: Ground,
 ): Vec3[] {
   const points: Vec3[] = [];
+  let from = cells[0] ?? 0;
+  let a = riverPoint(level, from, bends, ground);
   for (let k = 0; k + 1 < cells.length; k += 1) {
-    const from = cells[k] ?? 0;
+    const to = cells[k + 1] ?? 0;
+    const b = riverPoint(level, to, bends, ground);
+    const bent = from;
     points.push(
-      ...swung(
-        riverPoint(level, from, bends),
-        riverPoint(level, cells[k + 1] ?? 0, bends),
-        (part) => bends(from, 1 + part),
-        HALVINGS,
-      ),
+      ...swung(a, b, (part) => bends(bent, 1 + part), HALVINGS, ground),
     );
+    [from, a] = [to, b];
   }
-  const end = cells.at(-1);
-  if (end !== undefined) points.push(riverPoint(level, end, bends));
+  if (cells.length > 0) points.push(a);
   let cut = points;
   for (let round = 0; round < rounds; round += 1) cut = rounded(cut);
   return cut;
