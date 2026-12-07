@@ -111,8 +111,8 @@ items:
     text: 'Diagnostic, before 4c2cc539e: why the rays run out. Yellow: steps spent over 1.6 km above the base; green: steps held to the floor by a small clear stretch; blue: by `lift`. Yellow above, green through the heaps’ band, and no blue at all.'
   - id: z-third-clouds-far
     type: zone
-    updated: [2026-12-07T18:17:32.000Z, agent:board]
-    box: [17320, 10760, 1240, 3480, blue]
+    updated: [2026-12-07T18:30:45.000Z, agent:board]
+    box: [17320, 10760, 1240, 4120, blue]
     text: 'Clouds from far (globe and orbit), 12-07'
   - id: third-clouds-far-todo
     type: sticky
@@ -178,6 +178,18 @@ items:
     box: [17960, 13580, 560]
     src: images/third-clouds-far-fix-wallpaper-after.webp
     text: 'After, the same pose and change. Fixed: the cloud fields no longer repeat. Open: they are now large smooth blobs, like a camouflage print, and the straight seam between the teal and the violet ground at the top runs on as before.'
+  - id: img-third-clouds-far-hairlines-before
+    type: image
+    updated: [2026-12-07T18:30:45.000Z, agent:board]
+    box: [17360, 14220, 560]
+    src: images/third-clouds-far-fix-weave-after.webp
+    text: 'Before: the weave fix''s after, two rows up, pixel for pixel (35dc98ed5). Pose "globe8k", 8,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. The frame shows: two faint vertical hairlines down the disc, along meridians, left of and through the land.'
+  - id: img-third-clouds-far-debug-nofar
+    type: image
+    updated: [2026-12-07T18:30:45.000Z, agent:board]
+    box: [17960, 14220, 560]
+    src: images/third-clouds-far-debug-nofar.webp
+    text: 'Diagnostic, after (77cff6b5d): the far square of the cloud shade map switched off. A failed hypothesis, the first of three on the hairlines: they stay where they were, column for column, so that square''s edge is not their cause. The frame with the deck emptied, above, has none, so they belong to the deck itself.'
   - id: z-third-rivers
     type: zone
     updated: [2026-12-07T17:29:02.000Z, agent:board]
