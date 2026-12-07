@@ -237,8 +237,8 @@ items:
     text: 'Diagnostic, the same paint at pose "sunward-high": the same, blue past 800 m almost everywhere.'
   - id: z-third-clouds-far
     type: zone
-    updated: [2026-12-07T19:23:40.000Z, agent:board]
-    box: [17320, 10760, 1240, 4760, blue]
+    updated: [2026-12-07T21:36:00.000Z, agent:board]
+    box: [17320, 10760, 1240, 6040, blue]
     text: 'Clouds from far (globe and orbit), 12-07'
   - id: third-clouds-far-todo
     type: sticky
@@ -328,6 +328,30 @@ items:
     box: [17960, 14860, 560]
     src: images/third-clouds-far-debug-nearer.webp
     text: 'Diagnostic, after (751ae4b22): the clouds'' depth written 10% nearer. The hairlines go, column for column, and nothing else changes. So the clouds draw no hairline: something along those two meridians writes a depth nearer than the clouds'' front and cuts them away. The terrain''s tile columns lie on meridians there.'
+  - id: img-third-clouds-far-camo-wallpaper-before
+    type: image
+    updated: [2026-12-07T21:36:00.000Z, agent:board]
+    box: [17360, 15500, 560]
+    src: images/third-clouds-far-camo-wallpaper-before.webp
+    text: 'Before, pose "wallpaper", 725 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot wallpaper:11.97849,8.60400,724811.6,17.1,14.9`. The frame shows: far cloud fields as a flat two-tone camouflage, evenly filled patches with hard rims.'
+  - id: img-third-clouds-far-camo-wallpaper-after
+    type: image
+    updated: [2026-12-07T21:36:00.000Z, agent:board]
+    box: [17960, 15500, 560]
+    src: images/third-clouds-far-camo-wallpaper-after.webp
+    text: 'After, the same pose (96af4c9b1). Fixed: the weather''s lump is two octaves, frayed and shaped by one soft ramp instead of two hard thresholds, so density varies within a patch and the rims fade. Open, in both: the straight seam down the frame where the ground turns from teal to violet.'
+  - id: img-third-clouds-far-camo-orbit-before
+    type: image
+    updated: [2026-12-07T21:36:00.000Z, agent:board]
+    box: [17360, 16140, 560]
+    src: images/third-clouds-far-camo-orbit-before.webp
+    text: 'Before, low orbit, 133 km up. Pose "orbit". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot orbit:8.02614,-5.23094,133462.9,172.3,37.9`. The frame shows: small heaps gathered into pale fields toward the horizon, with clearer sky between.'
+  - id: img-third-clouds-far-camo-orbit-after
+    type: image
+    updated: [2026-12-07T21:36:00.000Z, agent:board]
+    box: [17960, 16140, 560]
+    src: images/third-clouds-far-camo-orbit-after.webp
+    text: 'FAIL, a regression: the same pose and change. The heaps no longer gather into fields; they spread evenly over sea and land, denser than before, and the clear gaps are gone.'
   - id: z-third-rivers
     type: zone
     updated: [2026-12-07T21:23:49.000Z, agent:board]
