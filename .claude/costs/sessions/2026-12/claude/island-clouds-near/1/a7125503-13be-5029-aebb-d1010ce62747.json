@@ -1,0 +1,147 @@
+{
+  "total": {
+    "inputTokens": 243,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 286587,
+    "cacheReadTokens": 21128510,
+    "outputTokens": 48539,
+    "thinkingTokens": 18069,
+    "responses": 116,
+    "costUsd": 7.490150000000002
+  },
+  "estimate": {
+    "at": "2026-12-07T15:07:31.015Z",
+    "subjectLine": "fix: the island's near clouds: walls, curtain, runaway steps, grain",
+    "parts": [
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "volumetric march bounds, scatter bounds and light march need someone who has debugged raymarchers before"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "judging cloud shape (taper, base, slabs) against what cumulus look like"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "qa",
+        "comment": "before/after pairs and regression poses on a software rasterizer"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-07T15:07:23.805Z",
+    "contextTokens": 122196,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 49817,
+      "cacheReadTokens": 483595,
+      "outputTokens": 1305,
+      "thinkingTokens": 73,
+      "responses": 5,
+      "costUsd": 0.5213949999999999
+    }
+  },
+  "sessionId": "a7125503-13be-5029-aebb-d1010ce62747",
+  "branch": "claude/island-clouds-near",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a team member of the island's third run, package `clouds-near`, working on branch `claude/island-clouds-near` (create it from the checked-out `claude/is…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKCbqJKuUQV2XE4RvEU",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-07T15:07:09.480Z",
+  "lastResponseAt": "2026-12-07T16:44:18.975Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 243,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 286587,
+    "cacheReadTokens": 21128510,
+    "outputTokens": 48539,
+    "thinkingTokens": 18069,
+    "responses": 116,
+    "costUsd": 7.490150000000002
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 243,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 286587,
+      "cacheReadTokens": 21128510,
+      "outputTokens": 48539,
+      "thinkingTokens": 18069,
+      "responses": 116,
+      "costUsd": 7.490150000000002
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-07T16:14:12.771Z",
+      "trigger": "auto",
+      "compactedFrom": 265868,
+      "summaryChars": 18640,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/pages/island/ui/real/clouds/clouds-heaps.wgsl",
+        "endedAt": "2026-12-07T16:14:31.208Z",
+        "contextTokens": 125824,
+        "spend": {
+          "inputTokens": 10,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 61804,
+          "cacheReadTokens": 537033,
+          "outputTokens": 1127,
+          "thinkingTokens": 429,
+          "responses": 5,
+          "costUsd": 0.6244186
+        }
+      },
+      "rereads": {
+        "calls": 4,
+        "byTool": {
+          "Read": 4
+        },
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 14,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 1492,
+    ".json": 8,
+    ".ts": 18038,
+    ".wgsl": 5217,
+    ".tsx": 6,
+    ".yaml": 332,
+    ".scss": 7
+  }
+}
