@@ -91,9 +91,12 @@ export function riversLayerOn(
       },
       // A ribbon is seen from either side of its winding.
       primitive: { topology: 'triangle-list', cullMode: 'none' },
+      // Water keeps its depth, so a pixel two ribbons cover is blended once:
+      // by the greater river, which `riverRibbons` draws first, the lesser
+      // arrival lying just under it.
       depthStencil: {
         format: depthFormat,
-        depthWriteEnabled: false,
+        depthWriteEnabled: true,
         depthCompare: 'greater',
       },
       multisample: { count: samples },
@@ -153,7 +156,8 @@ export function riversLayerOn(
       counts.uploadBytes += data.byteLength;
     },
     draw: (pass, _view, into) => {
-      // A ribbon keeps no depth, so a pass of depth alone has nothing of it.
+      // A ribbon's depth comes from its fragment, which a pass of depth alone
+      // does not run.
       if (drawn === null || drawn.count === 0 || into.format === null) return;
       pass.setPipeline(pipelineIn(into));
       pass.setBindGroup(1, ownGroup);
