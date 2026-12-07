@@ -172,7 +172,7 @@ const DUMMY: Dress = {
 export const POSE_HELD = 60;
 
 /** How many rooms each way from its own a mannequin points at a portal within. */
-export const POINTS_WITHIN = 2;
+export const POINTS_WITHIN = 5;
 
 /** Where a mannequin's stand is, in its room's frame, by its act's `chance`. */
 export function mannequinFeet(chance: Run['chance']): Vec3 {
