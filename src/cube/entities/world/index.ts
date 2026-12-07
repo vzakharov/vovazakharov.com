@@ -55,7 +55,6 @@ export {
   farSideOf,
   isBeyond,
   isPortal,
-  type Maintenance,
   maintenanceOf,
   pastDoorway,
   roomBeyond,
