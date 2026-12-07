@@ -388,8 +388,8 @@ items:
     text: 'After, the same pose and change. Improved: the pink-grey strip is gone. Open: the pale wedge in the lower right stays, and a paler band now runs down the right side, both cut by straight lines across the river.'
   - id: z-third-light
     type: zone
-    updated: [2026-12-07T19:24:34.000Z, agent:board]
-    box: [19960, 10760, 1240, 4120, blue]
+    updated: [2026-12-07T20:16:34.000Z, agent:board]
+    box: [19960, 10760, 1240, 5400, blue]
     text: "The planet's light from orbit, 12-07"
   - id: third-light-todo
     type: sticky
@@ -468,6 +468,30 @@ items:
     box: [20600, 14220, 560]
     src: images/third-light-trees-dusk-after.webp
     text: 'After, the same pose and change: pixel for pixel the same, as it must be. The trees stand within 9 km of the eye, where the place''s daylight is the eye''s, so the change gives one definition of the night rather than a new look.'
+  - id: img-third-light-dome-globe-h6-before
+    type: image
+    updated: [2026-12-07T20:16:34.000Z, agent:board]
+    box: [20000, 14860, 560]
+    src: images/third-light-dome-globe-h6-before.webp
+    text: 'Before, from orbit at 6 o''clock. Pose "globe-h6", 15,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot globe-h6:8.02614,-5.23094,15000000,0,0,6`. The frame shows: space behind the globe filled with a pale-blue sky, the sun a small dot in it.'
+  - id: img-third-light-dome-globe-h6-after
+    type: image
+    updated: [2026-12-07T20:16:34.000Z, agent:board]
+    box: [20600, 14860, 560]
+    src: images/third-light-dome-globe-h6-after.webp
+    text: 'After, the same pose (5cee3b0ff). Fixed: the night sky''s glow now thins with the air above the eye, so space is black with stars and the sun a bright glow. A faint red rim shows on the globe''s left edge.'
+  - id: img-third-light-dome-night-before
+    type: image
+    updated: [2026-12-07T20:16:34.000Z, agent:board]
+    box: [20000, 15500, 560]
+    src: images/third-light-dome-night-before.webp
+    text: 'Before, on the ground at 4 a.m., to check the change spares it. Pose "night", 30 m up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot night:6.54648,-5.24129,30,90,5,4`. The frame shows: a pale lavender sky with dark clouds over a green plain, a river and trees.'
+  - id: img-third-light-dome-night-after
+    type: image
+    updated: [2026-12-07T20:16:34.000Z, agent:board]
+    box: [20600, 15500, 560]
+    src: images/third-light-dome-night-after.webp
+    text: 'After, the same pose and change: the same to the eye, as intended (the glow keeps 99.6% at 30 m). Open, in both: the sky is brighter than the land, so the night still reads as an overcast day.'
   - id: z-third-reference
     type: zone
     updated: [2026-12-07T15:43:23.000Z, agent:board]
