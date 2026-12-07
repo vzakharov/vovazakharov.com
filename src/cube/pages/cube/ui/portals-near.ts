@@ -4,7 +4,13 @@ import { asError } from '@/kernel/shared/lib/error-class';
 
 import { answer, committed, openKept } from '@/scene/shared/lib/indexed-db';
 
-import { type DoorWall, type Room, roomKey } from '@/cube/entities/world';
+import {
+  type DoorWall,
+  maze,
+  portalLaw,
+  type Room,
+  roomKey,
+} from '@/cube/entities/world';
 import type { PortalsNear } from '@/cube/features/happenings';
 
 import type { NearAnswer, NearAsked } from './portals-near-protocol';
@@ -53,8 +59,9 @@ type NearSearch = { near: PortalsNear; dispose: () => void };
 /**
  * The portal door within `reach` of each room `near` is asked about: from
  * memory, else from the browser's IndexedDB under `[world, reach, n, x, y]`,
- * else searched for in a worker and kept — so one browser searches around a
- * room once, and a re-planted world, its seed another, starts blank. A room
+ * `world` kept as the seed and its `portalLaw` together, else searched for in
+ * a worker and kept — so one browser searches around a room once, and a
+ * re-planted world or a changed law starts blank. A room
  * is unknown until its answer is in. A browser that keeps nothing searches
  * again on each page load; `onError` hears a search that failed.
  */
@@ -63,6 +70,7 @@ export function openPortalsNear(
   reach: number,
   onError: (error: Error) => void,
 ): NearSearch {
+  const lawful = `${world} ${portalLaw(maze(world))}`;
   const known = new Map<string, DoorWall | null>();
   const asked = new Set<string>();
   let worker: Worker | null = null;
@@ -87,7 +95,7 @@ export function openPortalsNear(
 
   const rowKey = (room: Room) => {
     const { x, y } = keptPlace(room);
-    return [world, reach, room.n, x, y];
+    return [lawful, reach, room.n, x, y];
   };
 
   const recall = async (room: Room): Promise<unknown> => {
@@ -103,7 +111,7 @@ export function openPortalsNear(
     const store = opened.transaction(NEAR, 'readwrite').objectStore(NEAR);
     const { n } = room;
     const row: Row = {
-      world,
+      world: lawful,
       reach,
       n,
       ...keptPlace(room),

@@ -201,6 +201,22 @@ export function portalsOf(rolled: RolledMaze, n: number): Portal[] {
   );
 }
 
+/** How many of the shallowest floors with portals `portalLaw` reads, each listed in milliseconds. */
+const LAW_FLOORS = 2;
+
+/**
+ * Where the law stands `rolled`'s portals, as text: the walls of its
+ * shallowest floors' portals, which any change to that law moves. An answer
+ * about a portal's place kept across page loads keys on it.
+ */
+export const portalLaw = (rolled: RolledMaze): string =>
+  Array.from({ length: LAW_FLOORS }, (_, at) => PORTALS.first + at)
+    .flatMap((n) => portalsOf(rolled, n))
+    .map(
+      ({ wall: { n, x, y, isEast } }) => `${n}/${x}/${y}${isEast ? 'E' : 'S'}`,
+    )
+    .join(',');
+
 /** The head of `portal`'s family: itself, or a member's head. */
 function headFor({ wall: { n }, number }: Portal): Head {
   const heads = headCount(n);

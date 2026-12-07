@@ -7,6 +7,7 @@ import { headCount, membersOf, portalCount, PORTALS } from './portal-counts';
 import {
   type Portal,
   portalAt,
+  portalLaw,
   portalNumbered,
   portalsOf,
   portalTarget,
@@ -232,6 +233,24 @@ describe('when a shut portal opens', () => {
       }
     });
   }
+});
+
+describe('portalLaw', () => {
+  it('names every portal wall of the first two floors with portals', () => {
+    const rolled = maze('8675309');
+    const named = portalLaw(rolled).split(',');
+    const walls = [first, first + 1].flatMap((n) => portalsOf(rolled, n));
+    assert.equal(named.length, walls.length);
+    for (const { wall } of walls) {
+      const side = wall.isEast ? 'E' : 'S';
+      assert.ok(named.includes(`${wall.n}/${wall.x}/${wall.y}${side}`));
+    }
+  });
+
+  it('differs between worlds whose portals stand apart', () => {
+    const [one, other] = SEEDS.map((seed) => portalLaw(maze(seed)));
+    assert.notEqual(one, other);
+  });
 });
 
 describe('a deep floor’s portals', () => {
