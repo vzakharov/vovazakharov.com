@@ -114,7 +114,7 @@ fn waterLight(
     seaSunLight(lift)
       * risen(normal, frame.sun.xyz)
       * sunThrough(place, height);
-  let moon = seaMoonLight() * risen(normal, frame.moon.xyz);
+  let moon = seaMoonLight(lift) * risen(normal, frame.moon.xyz);
   let falling =
     entering(sun, normal, frame.sun.xyz)
       + entering(moon, normal, frame.moon.xyz)

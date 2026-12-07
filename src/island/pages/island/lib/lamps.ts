@@ -1,8 +1,8 @@
-import type { Lamps, Sunlit } from '@/island/shared/frame';
+import type { Lamps, SkyFill, Sunlit } from '@/island/shared/frame';
 import { dot, type Vec3 } from '@/island/shared/globe';
 
 import { lightThrough, tintOf } from './air';
-import { daylight, SUN_ELEVATION } from './day';
+import { DAY_ABOVE, daylight, NIGHT_BELOW, SUN_ELEVATION } from './day';
 import { linearOf, type Rgb } from './land-colour';
 import { eyeKeeps, intensityFor } from './sun';
 
@@ -36,6 +36,28 @@ export const GROUND_FILL_COLOUR = 0x40_34_2a;
 const dimmed = ([r, g, b]: Rgb, by: number): Rgb => [r * by, g * by, b * by];
 
 /**
+ * The sky's fill between night and day, which the frame block hands the
+ * shaders so they take it wherever they light, and `lampsAt` takes at the eye.
+ */
+const SKY_FILL: SkyFill = {
+  below: NIGHT_BELOW,
+  above: DAY_ABOVE,
+  day: { colour: linearOf(SKY_COLOUR), strength: SKY_INTENSITY },
+  night: { colour: linearOf(NIGHT_SKY_COLOUR), strength: NIGHT_SKY_INTENSITY },
+};
+
+/** `SKY_FILL` where it is `day` of daylight. */
+function skyFillAt(day: number): Rgb {
+  const { night, day: full } = SKY_FILL;
+  const [nr, ng, nb] = night.colour;
+  const [dr, dg, db] = full.colour;
+  return dimmed(
+    [nr + (dr - nr) * day, ng + (dg - ng) * day, nb + (db - nb) * day],
+    night.strength + (full.strength - night.strength) * day,
+  );
+}
+
+/**
  * The lamps over an eye `height` metres up under `up`, and the daylight
  * there: the sun in its colour after the air it crossed to the eye — warm
  * when low, out once set — and dimmed as the eye adapts to it climbing; the
@@ -47,26 +69,22 @@ export function lampsAt(
   { sun }: Sunlit,
   up: Vec3,
   height: number,
-): { lamps: Lamps; day: number } {
+): { lamps: Lamps; day: number; skyFill: SkyFill } {
   const sine = dot(sun, up);
   const [r, g, b] = tintOf(lightThrough(sine, height));
   const [sr, sg, sb] = linearOf(SUN_COLOUR);
   const strength =
     eyeKeeps(sine, SUN_ELEVATION) * intensityFor(1, SUN_ELEVATION);
   const day = daylight(sun, up);
-  const [nr, ng, nb] = linearOf(NIGHT_SKY_COLOUR);
-  const [dr, dg, db] = linearOf(SKY_COLOUR);
   const fill =
     NIGHT_SKY_INTENSITY + (SKY_INTENSITY - NIGHT_SKY_INTENSITY) * day;
   return {
     day,
+    skyFill: SKY_FILL,
     lamps: {
       sun: dimmed([r * sr, g * sg, b * sb], strength),
       moon: dimmed(linearOf(MOON_COLOUR), MOON_SHARE),
-      sky: dimmed(
-        [nr + (dr - nr) * day, ng + (dg - ng) * day, nb + (db - nb) * day],
-        fill,
-      ),
+      sky: skyFillAt(day),
       ground: dimmed(linearOf(GROUND_FILL_COLOUR), fill),
     },
   };

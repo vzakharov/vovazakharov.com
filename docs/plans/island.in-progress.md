@@ -274,8 +274,8 @@ beforehand, so the two cloud sessions share that one file only.
 | ------------- | ----- | ---------------------------------- | ---------------------------- | --------- |
 | The board     | Opus  | `session_01MZoAKEjv2zhzUXV1EZrwA2` | `claude/island-board`        | in flight |
 | `rivers-3`    | Opus  | `session_01MZoAKAHKmGzbQW9oK4eTQR` | `claude/island-rivers-banks` | in flight |
-| `clouds-near` | Opus  | SESSION_NEAR                       | `claude/island-clouds-near`  | in flight |
-| `clouds-far`  | Opus  | SESSION_FAR                        | `claude/island-clouds-far`   | in flight |
+| `clouds-near` | Opus  | `session_01MZoAKCbqJKuUQV2XE4RvEU` | `claude/island-clouds-near`  | in flight |
+| `clouds-far`  | Opus  | `session_01MZoAKAbCJJ8987Hp15cKoj` | `claude/island-clouds-far`   | in flight |
 | `globe-light` | Opus  | `session_01MZoAKCNVP2rjSFWfPbFdxx` | `claude/island-globe-light`  | in flight |
 
 The first two runs' team and its briefs' decisions:
