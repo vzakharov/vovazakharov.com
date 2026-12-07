@@ -5,9 +5,10 @@ import {
   centredOn,
   isShown,
   type MapView,
+  MOST_PIXELS,
   panned,
-  ROOM_PIXELS,
   squareOf,
+  wholeFloor,
   zoomed,
 } from './view';
 
@@ -28,7 +29,8 @@ const under = ({ at, side }: MapView, px: number, py: number) => [
 
 describe('a map view', () => {
   const deep = 1n << 64n;
-  const view = centredOn({ x: deep, y: deep }, { u: 0.25, v: 0.5 }, 20);
+  const n = 66;
+  const view = centredOn({ n, x: deep, y: deep }, { u: 0.25, v: 0.5 }, 20);
 
   it('puts the point it centres on in the middle, rooms by their distance', () => {
     const here = squareOf(view, SIZE, { x: deep, y: deep });
@@ -70,7 +72,37 @@ describe('a map view', () => {
     const [u, v] = under(after, ...at);
     close(u ?? Number.NaN, before[0] ?? Number.NaN);
     close(v ?? Number.NaN, before[1] ?? Number.NaN);
-    assert.equal(zoomed(view, 100, SIZE, 0, 0).side, ROOM_PIXELS.most);
-    assert.equal(zoomed(view, 0.01, SIZE, 0, 0).side, ROOM_PIXELS.least);
+    assert.equal(zoomed(view, 100, SIZE, 0, 0).side, MOST_PIXELS);
+  });
+
+  it('zooms out no further than the whole floor in the frame', () => {
+    const out = zoomed(view, 1e-30, SIZE, 0, 0);
+    assert.equal(out.side, SIZE.height / 2 ** 65);
+    assert.equal(zoomed(out, 1e-30, SIZE, 0, 0).side, out.side);
+  });
+});
+
+describe('a whole floor', () => {
+  it('fills the frame square, its middle in the middle', () => {
+    const whole = wholeFloor(3, SIZE);
+    assert.equal(whole.side, 25);
+    assert.deepEqual(squareOf(whole, SIZE, { x: 0n, y: 0n }), {
+      left: 50,
+      top: 0,
+      side: 25,
+    });
+    assert.equal(squareOf(whole, SIZE, { x: 3n, y: 3n }).left + 25, 150);
+  });
+
+  it('shows a one-room floor no bigger than the most a room takes', () => {
+    const whole = wholeFloor(1, SIZE);
+    assert.equal(whole.side, MOST_PIXELS);
+    close(squareOf(whole, SIZE, { x: 0n, y: 0n }).left, 100 - MOST_PIXELS / 2);
+  });
+
+  it('places the deepest floor’s far corner on screen', () => {
+    const whole = wholeFloor(66, SIZE);
+    const far = squareOf(whole, SIZE, { x: (1n << 65n) - 1n, y: 0n });
+    close(far.left + far.side, 150);
   });
 });

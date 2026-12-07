@@ -125,7 +125,7 @@ describe('where a portal leads', () => {
             assert.equal(portalTarget(rolled, far, 1, ms), null);
             for (const [i, portal] of family.entries()) {
               const isShut = targets[i] === null;
-              const isFar =
+              const isFar: boolean =
                 portal.wall.n === far.wall.n && portal.number === far.number;
               assert.equal(isShut, isFar);
             }

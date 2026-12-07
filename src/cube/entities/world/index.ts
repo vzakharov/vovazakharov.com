@@ -86,6 +86,7 @@ export {
   isRoom,
   type Room,
   roomKey,
+  roomsAcross,
 } from './model/room';
 export {
   opens,

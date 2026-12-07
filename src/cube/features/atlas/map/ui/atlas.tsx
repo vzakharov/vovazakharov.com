@@ -18,8 +18,14 @@ import { storedSwitch } from '@/cube/shared/lib/stored-switch';
 import { farSideOf, isPortal, planted, type Pose } from '@/cube/entities/world';
 
 import { type Charting, sighted } from '../../sight';
-import { type Steer, type Steered, steered, STEERS } from '../model/steer';
-import { centredOn, type MapView } from '../model/view';
+import {
+  type Steer,
+  type Steered,
+  steered,
+  STEERS,
+  zoomedSide,
+} from '../model/steer';
+import { centredOn, type MapView, sideWithin } from '../model/view';
 import classes from './atlas.module.scss';
 import { floorPlan } from './floor-plan';
 import { gestures } from './gestures';
@@ -38,6 +44,7 @@ const WHOLE_SIDE = 28;
 
 /** The whole floor's controls' keys, by physical position, and what each types. */
 const STEER_KEYS: Record<Steer, { code: string; key: string }> = {
+  whole: { code: 'Semicolon', key: ';' },
   out: { code: 'Comma', key: ',' },
   in: { code: 'Period', key: '.' },
   centre: { code: 'Slash', key: '/' },
@@ -127,11 +134,13 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
       steerRef.current.push(how);
     };
     return {
+      whole: to('whole'),
       out: to('out'),
       in: to('in'),
       centre: to('centre'),
     };
   }, []);
+  useKeyPress(STEER_KEYS.whole.code, steers.whole);
   useKeyPress(STEER_KEYS.out.code, steers.out);
   useKeyPress(STEER_KEYS.in.code, steers.in);
   useKeyPress(STEER_KEYS.centre.code, steers.centre);
@@ -180,13 +189,17 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
       const palette = palettes.get(canvas) ?? paletteOf(canvas);
       palettes.set(canvas, palette);
       const size = fitted(canvas);
-      paint(context, size, view, pose.n, store.floor(pose.n), pose, palette);
+      paint(context, size, view, store.floor(view.n), pose, palette);
     };
     let frame = 0;
+    /** The corner's room side, which its zoom keys change for the page's life. */
+    let cornerSide = CORNER_SIDE;
     const tick = () => {
       const now = here();
       setAway(now === null);
       setForgetful(!store.remembers());
+      const asked = steerRef.current.splice(0);
+      const wholeCanvas = wholeRef.current;
       if (now !== null) {
         const { pose, opened, epochMs } = now;
         // An open portal's doorway shows another floor; a shut one's, the room behind.
@@ -195,12 +208,19 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
             ? opened
             : null;
         store.remember(pose.n, sighted(floorPlan, pose, now, behind));
+        store.walk(pose);
         if (opened !== null && isPortal(opened)) store.discover(opened);
-        draw(cornerRef.current, pose, centredOn(pose, pose, CORNER_SIDE));
+        const corner = cornerRef.current;
+        const size = sizeOf(corner);
+        // The corner zooms by the keys the whole floor would take, while it is shut.
+        for (const how of wholeCanvas === null ? asked : []) {
+          if (how === 'in' || how === 'out') {
+            cornerSide = zoomedSide(cornerSide, how, pose.n, size);
+          }
+        }
+        const side = sideWithin(cornerSide, pose.n, size);
+        draw(corner, pose, centredOn(pose, pose, side));
       }
-      // A press with no whole floor open to take it is dropped.
-      const asked = steerRef.current.splice(0);
-      const wholeCanvas = wholeRef.current;
       if (now !== null && wholeCanvas !== null) {
         const { pose } = now;
         const size = sizeOf(wholeCanvas);
@@ -226,7 +246,7 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
       gestures(
         () => steeredRef.current?.view ?? null,
         (next) => {
-          steeredRef.current = { view: next, followsEye: false };
+          steeredRef.current = { view: next, followsEye: false, back: null };
         },
         () => sizeOf(wholeRef.current),
       ),

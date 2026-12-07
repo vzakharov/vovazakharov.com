@@ -2,8 +2,10 @@ import type { Sized } from '@/kernel/shared/typings';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import {
+  type Cell,
   type DoorWall,
   type Pose,
+  roomsAcross,
   type Shut,
   shutOf,
 } from '@/cube/entities/world';
@@ -12,9 +14,9 @@ import { isShown, type MapView, squareOf } from '../model/view';
 import { floorPlan } from './floor-plan';
 import type { Known } from './store';
 
-/** The map's colours, as the stylesheet names them. */
+/** The map's colours, as the stylesheet names them: `floor` a room walked, `seen` one only seen. */
 export type Palette = Record<
-  'fog' | 'floor' | 'wall' | 'door' | 'portal' | 'me',
+  'fog' | 'floor' | 'seen' | 'wall' | 'door' | 'portal' | 'me',
   string
 >;
 
@@ -26,11 +28,26 @@ export function paletteOf(element: Element): Palette {
   return {
     fog: read('fog'),
     floor: read('floor'),
+    seen: read('seen'),
     wall: read('wall'),
     door: read('door'),
     portal: read('portal'),
     me: read('me'),
   };
+}
+
+/** Each room of `known` with the colour it takes, the rooms walked last. */
+function* roomsOf(
+  { rooms, walked }: Known,
+  palette: Palette,
+): Generator<[Cell, string]> {
+  for (const [key, room] of rooms) {
+    if (!walked.has(key)) yield [room, palette.seen];
+  }
+  for (const key of walked) {
+    const room = rooms.get(key);
+    if (room !== undefined) yield [room, palette.floor];
+  }
 }
 
 const shuts = new WeakMap<DoorWall, Shut | null>();
@@ -82,16 +99,19 @@ function side(
   stroke(from, to, kind === 'portal' ? palette.portal : palette.door);
 }
 
+/** The pixels a room's side takes below which rooms are drawn as dots. */
+const DOTS_BELOW = 3;
+/** A found portal's dot, in pixels a side. */
+const PORTAL_DOT = 3;
+
 /**
- * Floor `n` as `view` shows it on a canvas of `size`: the fog, the rooms and
- * walls `known` holds drawn over it, and the eye at `me` where it is on that
- * floor.
+ * The floor `view` shows, on a canvas of `size`: the fog, the rooms and walls
+ * `known` holds drawn over it, and the eye at `me` where it is on that floor.
  */
 export function paint(
   context: CanvasRenderingContext2D,
   size: Sized,
   view: MapView,
-  n: number,
   known: Known,
   me: Pose | null,
   palette: Palette,
@@ -99,10 +119,68 @@ export function paint(
   context.fillStyle = palette.fog;
   context.clearRect(0, 0, size.width, size.height);
   context.fillRect(0, 0, size.width, size.height);
-  context.fillStyle = palette.floor;
-  for (const room of known.rooms.values()) {
+  if (view.side < DOTS_BELOW) {
+    dots(context, size, view, known, palette);
+  } else {
+    plan(context, size, view, known, palette);
+  }
+  if (me?.n === view.n) mark(context, size, view, me, palette);
+}
+
+/**
+ * The rooms of `known` as dots of at least a pixel and its portals as bigger
+ * ones, with no wall drawn, inside the outline of floor `view.n`.
+ */
+function dots(
+  context: CanvasRenderingContext2D,
+  size: Sized,
+  view: MapView,
+  known: Known,
+  palette: Palette,
+): void {
+  const across = roomsAcross(view.n);
+  const floor = squareOf(view, size, { x: 0n, y: 0n });
+  context.strokeStyle = palette.wall;
+  context.lineWidth = 1;
+  context.strokeRect(
+    floor.left,
+    floor.top,
+    Number(across) * view.side,
+    Number(across) * view.side,
+  );
+  const dot = (room: Cell, pixels: number) => {
+    const { left, top } = squareOf(view, size, room);
+    const half = (pixels - view.side) / 2;
+    context.fillRect(
+      Math.floor(left - half),
+      Math.floor(top - half),
+      pixels,
+      pixels,
+    );
+  };
+  for (const [room, colour] of roomsOf(known, palette)) {
+    context.fillStyle = colour;
+    dot(room, Math.max(1, view.side));
+  }
+  context.fillStyle = palette.portal;
+  for (const key of known.portals) {
+    const wall = known.walls.get(key);
+    if (wall !== undefined) dot(wall, PORTAL_DOT);
+  }
+}
+
+/** The rooms of `known` as squares, and the walls and doors it met along them. */
+function plan(
+  context: CanvasRenderingContext2D,
+  size: Sized,
+  view: MapView,
+  known: Known,
+  palette: Palette,
+): void {
+  for (const [room, colour] of roomsOf(known, palette)) {
     const square = squareOf(view, size, room);
     if (isShown(square, size)) {
+      context.fillStyle = colour;
       context.fillRect(square.left, square.top, view.side, view.side);
     }
   }
@@ -123,7 +201,6 @@ export function paint(
       );
     }
   }
-  if (me?.n === n) mark(context, size, view, me, palette);
 }
 
 /** The eye: a dot where it stands and a tick the way it looks. */

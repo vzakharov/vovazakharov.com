@@ -50,6 +50,7 @@
     "forgetful": "This browser keeps no map: it lasts until the page closes.",
     "toggle": "Map",
     "steer": {
+      "whole": "Whole floor",
       "out": "Zoom out",
       "in": "Zoom in",
       "centre": "Centre"
