@@ -246,6 +246,18 @@ items:
     box: [20600, 11660, 560]
     src: images/third-light-globe-moon-after.webp
     text: "After, the same pose (b3c92afa4, code 53e5ea6b). Fixed: the night's lamps are seen with the eye's own adaptation, so the moon's oval is gone. Adapted to the day side, the eye sees the night side as black, and its edge is lost against space once more."
+  - id: img-third-light-globe-noclouds-before
+    type: image
+    updated: [2026-12-07T17:56:11.000Z, agent:board]
+    box: [20000, 12300, 560]
+    src: images/third-light-globe-noclouds-before.webp
+    text: 'Diagnostic, before: the branch head (d192ce646). Pose "globe", 15,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot globe:8.02614,-5.23094,15000000,0,0`. The frame shows: a pale veil over the whole disc, the land washed out under it, white patches at both poles.'
+  - id: img-third-light-globe-noclouds-after
+    type: image
+    updated: [2026-12-07T17:56:11.000Z, agent:board]
+    box: [20600, 12300, 560]
+    src: images/third-light-globe-noclouds-after.webp
+    text: 'Diagnostic, after: the same pose with the cloud layer left out (not committed). The land reads clearly and the sea is deep blue, so the pale veil is the clouds''. The polar patches and the faint seam down the disc go with them; the glint oval on the sea stays.'
   - id: z-third-reference
     type: zone
     updated: [2026-12-07T15:43:23.000Z, agent:board]
