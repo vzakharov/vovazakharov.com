@@ -82,10 +82,14 @@ fn weatherAt(about: vec3f, way: vec3f, footprint: f32) -> Weather {
       false,
     );
   // The lumps are baked into the map, which never repeats: drawn from a tile,
-  // they stood in a lattice over the globe. They go to their middle once a
-  // texel of the frame spans a texel of the map, which holds no coarser level.
+  // they stood in a lattice over the globe. Their rims are frayed by the
+  // bends' billows, which tile, but too slightly to show it, and ramp over a
+  // good share of the noise, so a lump thins toward its rim rather than ending
+  // at a cut. They go to their middle once a texel of the frame spans a texel
+  // of the map, which holds no coarser level.
+  let frayed = layers.w + 0.3 * (0.6 * bend.a + 0.4 * kink.a - 0.5);
   let lump =
-    mix(smoothstep(0.3, 0.7, layers.w), 0.5, smoothstep(5e3, 2e4, footprint));
+    mix(smoothstep(0.2, 0.8, frayed), 0.5, smoothstep(5e3, 2e4, footprint));
   return
     Weather(
       amounts.x,

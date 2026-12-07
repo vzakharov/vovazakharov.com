@@ -1,0 +1,110 @@
+{
+  "total": {
+    "inputTokens": 73,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 117888,
+    "cacheReadTokens": 5177308,
+    "outputTokens": 14114,
+    "thinkingTokens": 6078,
+    "responses": 36,
+    "costUsd": 2.2611376000000005
+  },
+  "estimate": {
+    "at": "2026-12-07T20:37:02.486Z",
+    "subjectLine": "fix: far clouds read as clouds - camouflage, specks, stickers, limb",
+    "parts": [
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "Probe-driven fixes in a far cloud march: lump ramps, the near field's boundary, sticker patches and the show pass's half-size limb, each needing painted diagnostics to find its cause."
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "Judging cloud fields from orbit against real ones: whether rims fray and density varies within a patch takes an eye for the look, not a metric."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-07T20:36:58.067Z",
+    "contextTokens": 119100,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 43365,
+      "cacheReadTokens": 278872,
+      "outputTokens": 695,
+      "thinkingTokens": 40,
+      "responses": 3,
+      "costUsd": 0.4166184
+    }
+  },
+  "sessionId": "8a8814eb-3ae3-562a-bbd8-86b09d4d2c5e",
+  "branch": "claude/island-clouds-far",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Take over the parked clouds-far session of the island's third run: run the relay skill's take on this branch (`relay take claude/island-clouds-far`, per `.claud…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKDdhTK6s7k3w6nd4HU",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-07T20:36:42.013Z",
+  "lastResponseAt": "2026-12-07T21:35:06.950Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 73,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 117888,
+    "cacheReadTokens": 5177308,
+    "outputTokens": 14114,
+    "thinkingTokens": 6078,
+    "responses": 36,
+    "costUsd": 2.2611376000000005
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 73,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 117888,
+      "cacheReadTokens": 5177308,
+      "outputTokens": 14114,
+      "thinkingTokens": 6078,
+      "responses": 36,
+      "costUsd": 2.2611376000000005
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 1821,
+    ".patch": 52,
+    ".json": 8,
+    ".ts": 18382,
+    ".wgsl": 5307,
+    ".tsx": 6,
+    ".yaml": 332,
+    ".scss": 7
+  }
+}
