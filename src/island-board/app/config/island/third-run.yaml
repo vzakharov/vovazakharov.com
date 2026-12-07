@@ -330,8 +330,8 @@ items:
     text: 'Diagnostic, after (751ae4b22): the clouds'' depth written 10% nearer. The hairlines go, column for column, and nothing else changes. So the clouds draw no hairline: something along those two meridians writes a depth nearer than the clouds'' front and cuts them away. The terrain''s tile columns lie on meridians there.'
   - id: z-third-rivers
     type: zone
-    updated: [2026-12-07T20:30:34.000Z, agent:board]
-    box: [18640, 10760, 1240, 6680, blue]
+    updated: [2026-12-07T21:23:49.000Z, agent:board]
+    box: [18640, 10760, 1240, 9240, blue]
     text: 'Rivers, 12-07'
   - id: third-rivers-todo
     type: sticky
@@ -454,10 +454,52 @@ items:
     text: 'Before, from orbit at the operator''s width. Pose "globe8k", 8,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. The frame shows: a crisp dark web of river lines across the island, drawn over the clouds, because a far channel was lifted toward the eye by 3% of its distance (240 km here).'
   - id: img-third-rivers-clouds-globe8k-after
     type: image
-    updated: [2026-12-07T20:30:34.000Z, agent:board]
+    updated: [2026-12-07T21:23:49.000Z, agent:board]
     box: [19280, 16780, 560]
     src: images/third-rivers-clouds-globe8k-after.webp
-    text: 'After, the same pose (5403d0aa0). Fixed: the lift is capped at 300 m, so the rivers sit under the cloud deck and the web is gone. Open, in both: the two meridian hairlines, from a separate cause.'
+    text: 'After, the same pose (5403d0aa0). Fixed: the lift is capped at 300 m, so the rivers sit under the cloud deck and the web is gone. Open, in both: the two meridian hairlines, from a separate cause. Superseded by 591db87fc, in the rows below: the web was holes in the cloud veil, not rivers drawn over it.'
+  - id: img-third-rivers-deck-globe15k-h6-before
+    type: image
+    updated: [2026-12-07T21:23:49.000Z, agent:board]
+    box: [18680, 17420, 560]
+    src: images/third-rivers-deck-globe15k-h6-before.webp
+    text: 'Before, from orbit at 6 o''clock. Pose "globe15k-h6", 15,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot globe15k-h6:8.02614,-5.23094,15000000,0,0,6`. The frame shows: a fine web of dark lines over the island. They are holes in the cloud veil: rivers lifted hundreds of km toward the eye won the depth test, so every cloud along them was dropped.'
+  - id: img-third-rivers-deck-globe15k-h6-after
+    type: image
+    updated: [2026-12-07T21:23:49.000Z, agent:board]
+    box: [19280, 17420, 560]
+    src: images/third-rivers-deck-globe15k-h6-after.webp
+    text: 'After, the same pose (591db87fc, frames at 7a062f79e). Fixed: the lift is held under the cloud deck''s floor, so the veil is whole and the web is gone. The rivers'' own water is about 1% opaque at this range, so the land reads with no rivers at all. Three small white spots on the land, faint before, now show plainer.'
+  - id: img-third-rivers-deck-orbit-before
+    type: image
+    updated: [2026-12-07T21:23:49.000Z, agent:board]
+    box: [18680, 18060, 560]
+    src: images/third-rivers-deck-orbit-before.webp
+    text: 'Before, low orbit, 133 km up. Pose "orbit". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot orbit:8.02614,-5.23094,133462.9,172.3,37.9`. The frame shows: scattered small white clouds over sea and land, a faint crosshatch on the water.'
+  - id: img-third-rivers-deck-orbit-after
+    type: image
+    updated: [2026-12-07T21:23:49.000Z, agent:board]
+    box: [19280, 18060, 560]
+    src: images/third-rivers-deck-orbit-after.webp
+    text: 'After, the same pose and change: the same frame, all but about 50 pixels, so the change spares the low orbit.'
+  - id: img-third-rivers-deck-globe8k-before
+    type: image
+    updated: [2026-12-07T21:23:49.000Z, agent:board]
+    box: [18680, 18700, 560]
+    src: images/third-rivers-clouds-globe8k-before.webp
+    text: 'Before: the 5403d0aa0 before, two rows up. Pose "globe8k", 8,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. The frame shows: the dark web over the island.'
+  - id: img-third-rivers-deck-globe8k-after
+    type: image
+    updated: [2026-12-07T21:23:49.000Z, agent:board]
+    box: [19280, 18700, 560]
+    src: images/third-rivers-deck-globe8k-after.webp
+    text: 'After, the same pose and change. Fixed: the web is gone. Pixel for pixel the same as the 5403d0aa0 after, so at this height the two caps agree. Open: the two meridian hairlines.'
+  - id: img-third-rivers-deck-globe15k-h6-red-probe
+    type: image
+    updated: [2026-12-07T21:23:49.000Z, agent:board]
+    box: [18680, 19340, 560]
+    src: images/third-rivers-deck-globe15k-h6-red-probe.webp
+    text: 'Diagnostic, pose "globe15k-h6", not committed: the river ribbon painted red. It covers the island, so under the new cap the rivers still pass the depth test over the land and are drawn, only nearly clear. Whether far rivers should show from orbit is a look choice, left with the lead.'
   - id: z-third-light
     type: zone
     updated: [2026-12-07T20:34:17.000Z, agent:board]
