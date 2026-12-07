@@ -28,7 +28,7 @@ fn rampMean(a: f32, b: f32, width: f32) -> f32 {
 
 /// How much of a cloud stands at the point `about` the eye and `height` over
 /// the sea under `weather` and `heaps`, as a share of its full water: each
-/// heap cut flat at its base and domed as high as it rises, its surface
+/// heap drawn in toward a flat base and domed as high as it rises, its surface
 /// pushed out into knobs and cut into creases by the billows. `rise` is the
 /// height a march's step from the point climbs, over which the base's fade is
 /// taken whole, so how much of the base a step holds never turns on where in
@@ -101,17 +101,22 @@ fn deckWater(
     // The noise keeps near its middle, so its swing is widened toward the
     // reach — not so far that the clamp cuts its knobs into terraces.
     let swing = clamp(2.0 * (knobs - 0.5), -1.0, 1.0);
-    let rough = swing * reach * crowning * smoothstep(0.0, 150.0, above);
+    let rough =
+      swing * reach * crowning * mix(0.3, 1.0, smoothstep(0.0, 150.0, above));
+    // The base tapers: over its lowest hundred metres a heap draws in by half
+    // again as much as it falls, so a ray through the low rim meets less cloud
+    // because there is less of it there, and the knobs fray the flat bottom.
+    let under = 1.5 * max(100.0 - above, 0.0);
     // The outline drawn over two pixels, as much given outside it as taken
     // inside, so a heap keeps its size from every distance; a heap under two
     // pixels goes soft rather than drawing as a speck some pixels hit.
-    let inside = surface + rough - above;
+    let inside = surface + rough - above - under;
     let ramp = heapOutline(footprint);
     // A rim thinner than a few hundred metres goes wispy rather than drawing
-    // its flat base as a blade.
+    // its flat base as a blade; the base's own fade only hides the cut.
     let near =
       smoothstep(-0.5 * ramp, 0.5 * ramp, inside)
-        * rampMean(above, above + rise, 120.0)
+        * rampMean(above, above + rise, 30.0)
         * smoothstep(60.0, 250.0, surface);
     water = mix(water, near, heaps.told);
   }
