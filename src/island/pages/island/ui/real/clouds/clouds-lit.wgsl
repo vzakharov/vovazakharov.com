@@ -1,16 +1,18 @@
 // What a ray's clouds amount to, and the light a point of the deck sends the
 // eye: the sun's through the cloud between, the sky's, the night's.
 
-import package::island::shared::frame::air_lit::{LAMP_IN_AIR, nightSkylight};
+import package::island::shared::frame::air_lit::{moonlightAt, nightSkylightAt};
 import package::island::shared::frame::frame_block::frame;
 import package::island::shared::frame::lamps::PI;
 import package::nature::shared::air::air_light::{airSkylight, airSunlight};
 
-/// What lights a cloud by night, spread through it as the sky's light is: the
-/// night sky's fill and the moon, as high as it stands over the eye.
-fn cloudNight() -> vec3f {
+/// What lights a cloud by night where the sun stands at `lift` to up, spread
+/// through it as the sky's light is: the night sky's fill and the moon, as
+/// high as it stands over the eye, both as the eye adapted to its own light
+/// sees them, so a cloud on the day side holds none of the night's.
+fn cloudNight(lift: f32) -> vec3f {
   let moon = max(dot(frame.moon.xyz, frame.zenith.xyz), 0.0);
-  return nightSkylight() + frame.moonLamp.rgb * LAMP_IN_AIR * moon;
+  return nightSkylightAt(lift) + moonlightAt(lift) * moon;
 }
 
 /// What the clouds along a ray amount to: the light they send the eye, what
@@ -34,7 +36,7 @@ fn deckLight(
   shell: f32,
 ) -> vec3f {
   let sun = airSunlight(height, lift);
-  let sky = airSkylight(height, lift) + cloudNight();
+  let sky = airSkylight(height, lift) + cloudNight(lift);
   // The first scattering keeps the droplets' forward peak, the silver lining;
   // the light scattered again and again inside the cloud has forgotten its
   // way and comes out evenly, and there is more of it than of the first, so
