@@ -11,8 +11,8 @@ items:
     text: 'What the third run fixes is the "Left" list of docs/island/second-run.md, one package per column. Every picture is a before/after pair from one pose, before on the left, with the `pnpm shoot:island` pose under it. A failed attempt stays on the board, labelled FAIL.'
   - id: z-third-clouds-near
     type: zone
-    updated: [2026-12-07T22:08:40.000Z, agent:board]
-    box: [16000, 10760, 1240, 14980, blue]
+    updated: [2026-12-07T22:19:52.000Z, agent:board]
+    box: [16000, 10760, 1240, 16260, blue]
     text: 'Clouds near the eye, 12-07'
   - id: third-clouds-near-todo
     type: sticky
@@ -283,6 +283,30 @@ items:
     box: [16640, 25100, 560]
     src: images/third-clouds-near-debug-stem-haze700.webp
     text: 'Diagnostic, the same paint at pose "haze700": the same plates under every heap. The flat tongue at the big left heap''s foot on the haze700 cards is this plate.'
+  - id: img-third-clouds-near-grain-jitter-high
+    type: image
+    updated: [2026-12-07T22:19:52.000Z, agent:board]
+    box: [16040, 25740, 560]
+    src: images/third-clouds-near-slabs-sunward-high-after.webp
+    text: 'With jitter: the slabs-sunward-high after frame again, pose "sunward-high", 1416 m up. The near heap''s body is grainy.'
+  - id: img-third-clouds-near-debug-grain-nojitter-high
+    type: image
+    updated: [2026-12-07T22:19:52.000Z, agent:board]
+    box: [16640, 25740, 560]
+    src: images/third-clouds-near-debug-grain-nojitter-high.webp
+    text: 'Diagnostic, the same pose (6ca3de302): the march''s jitter pinned to 0.5 for every pixel. The grain goes, and the step lattice comes back: the near heap is combed into vertical striations, and the heap left of centre breaks in two. Cause of the grain: unfiltered per-pixel white jitter. Its fix lies outside clouds-near''s lines.'
+  - id: img-third-clouds-near-grain-jitter-strafe
+    type: image
+    updated: [2026-12-07T22:19:52.000Z, agent:board]
+    box: [16040, 26380, 560]
+    src: images/third-clouds-near-slabs-strafe-after.webp
+    text: 'With jitter: the slabs-strafe after frame again, pose "strafe", 562 m over the river bend. White specks on the lit heaps, along the left heaps'' feet.'
+  - id: img-third-clouds-near-debug-grain-nojitter-strafe
+    type: image
+    updated: [2026-12-07T22:19:52.000Z, agent:board]
+    box: [16640, 26380, 560]
+    src: images/third-clouds-near-debug-grain-nojitter-strafe.webp
+    text: 'Diagnostic, jitter pinned at pose "strafe". The specks go, so the jitter made them. The lattice comes back as thin dark bands cut across the left and middle heaps.'
   - id: z-third-clouds-far
     type: zone
     updated: [2026-12-07T21:36:00.000Z, agent:board]
