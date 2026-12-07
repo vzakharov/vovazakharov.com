@@ -37,7 +37,7 @@ const vertex = (k: number) => [
   ...vertices.subarray(k * RIBBON_FLOATS, (k + 1) * RIBBON_FLOATS),
 ];
 
-/** The unit way across the river at station `k` of `ribbons`, off its middle vertex. */
+/** The unit way across the river at station `k`, off its middle vertex. */
 const acrossOf = (
   { vertices: drawn }: { vertices: Float32Array },
   k: number,
