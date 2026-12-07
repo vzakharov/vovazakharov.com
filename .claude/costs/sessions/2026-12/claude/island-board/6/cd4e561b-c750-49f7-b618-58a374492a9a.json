@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 42,
+    "inputTokens": 51,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 79745,
-    "cacheReadTokens": 2454799,
-    "outputTokens": 11258,
-    "thinkingTokens": 1615,
-    "responses": 20,
-    "costUsd": 1.3542478
+    "cacheWrite1hTokens": 81773,
+    "cacheReadTokens": 3037912,
+    "outputTokens": 12620,
+    "thinkingTokens": 1804,
+    "responses": 24,
+    "costUsd": 1.5143704
   },
   "estimate": {
     "at": "2026-12-07T14:36:57.300Z",
@@ -46,18 +46,18 @@
   "url": "https://claude.ai/code/session_016Z4TKpH7b4PQV7uzetP5Hc",
   "operator": null,
   "firstResponseAt": "2026-12-07T14:36:08.006Z",
-  "lastResponseAt": "2026-12-07T14:38:06.364Z",
+  "lastResponseAt": "2026-12-07T14:38:35.813Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 42,
+    "inputTokens": 51,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 79745,
-    "cacheReadTokens": 2454799,
-    "outputTokens": 11258,
-    "thinkingTokens": 1615,
-    "responses": 20,
-    "costUsd": 1.3542478
+    "cacheWrite1hTokens": 81773,
+    "cacheReadTokens": 3037912,
+    "outputTokens": 12620,
+    "thinkingTokens": 1804,
+    "responses": 24,
+    "costUsd": 1.5143704
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,14 +71,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 42,
+      "inputTokens": 51,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 79745,
-      "cacheReadTokens": 2454799,
-      "outputTokens": 11258,
-      "thinkingTokens": 1615,
-      "responses": 20,
-      "costUsd": 1.3542478
+      "cacheWrite1hTokens": 81773,
+      "cacheReadTokens": 3037912,
+      "outputTokens": 12620,
+      "thinkingTokens": 1804,
+      "responses": 24,
+      "costUsd": 1.5143704
     }
   },
   "warnings": [],
@@ -92,7 +92,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 5482,
+    ".md": 6143,
     ".json": 8,
     ".ts": 16005,
     ".wgsl": 3952,
