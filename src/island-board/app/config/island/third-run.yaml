@@ -138,8 +138,8 @@ items:
     text: 'The three diagnostics are of pose "globe8k", whose base frame is the before at the top of this column; the 12-05 card "since-weave-8000km" is the same pose too.'
   - id: z-third-rivers
     type: zone
-    updated: [2026-12-07T15:43:23.000Z, agent:board]
-    box: [18640, 10760, 1240, 2200, blue]
+    updated: [2026-12-07T17:29:02.000Z, agent:board]
+    box: [18640, 10760, 1240, 2840, blue]
     text: 'Rivers, 12-07'
   - id: third-rivers-todo
     type: sticky
@@ -170,6 +170,30 @@ items:
     box: [19280, 11660, 560]
     src: images/third-rivers-grey-strip-after.webp
     text: "After, the same pose (fix b3be01d64, frame db68cebf1). Fixed: the channel's depth bias lives in the fragment and grows with distance, so both shelves are gone. A thin speckled sliver remains along the near left bank, and the right bank is a treeless band of grass."
+  - id: img-third-rivers-confluence-before
+    type: image
+    updated: [2026-12-07T17:29:02.000Z, agent:board]
+    box: [18680, 12300, 560]
+    src: images/third-rivers-confluence-before.webp
+    text: 'Before. Pose "confluence-466m", 466 m over a broad river where a tributary joins. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot confluence-466m:12.15963,0.15742,466.0,4.4,4.3`. The frame shows: a paler wedge on the water at the junction, edged by a straight seam.'
+  - id: img-third-rivers-confluence-after
+    type: image
+    updated: [2026-12-07T17:29:02.000Z, agent:board]
+    box: [19280, 12300, 560]
+    src: images/third-rivers-confluence-after.webp
+    text: 'After, the same pose (fix bf697f593, frames 316c71993). Fixed, with a residue: ribbons write depth and the greater river draws first, so the tributary blends once and the wedge is gone. A faint straight sliver still crosses the water below the junction.'
+  - id: img-third-rivers-confluence-paint-before
+    type: image
+    updated: [2026-12-07T17:29:02.000Z, agent:board]
+    box: [18680, 12940, 560]
+    src: images/third-rivers-confluence-paint-before.webp
+    text: 'Diagnostic, before, the same pose: every river painted flat red at 35%, so a pixel blended twice shows darker. A large bright triangle at the junction and a long thin spike running left from it.'
+  - id: img-third-rivers-confluence-paint-after
+    type: image
+    updated: [2026-12-07T17:29:02.000Z, agent:board]
+    box: [19280, 12940, 560]
+    src: images/third-rivers-confluence-paint-after.webp
+    text: 'Diagnostic, after. The triangle is gone; a small patch at the junction tip and a fainter spike remain. The darker rim along the left bank is in both frames.'
   - id: z-third-light
     type: zone
     updated: [2026-12-07T15:43:23.000Z, agent:board]
