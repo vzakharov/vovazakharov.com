@@ -49,6 +49,18 @@ items:
     updated: [2026-12-07T15:10:00.000Z, agent:board]
     box: [17360, 12040, 1160, yellow]
     text: 'To fix: the cover, sticker patches, the glint oval, the night sheen, the pink rim, pale land.'
+  - id: img-third-light-globe-before
+    type: image
+    updated: [2026-12-07T15:28:39.000Z, agent:board]
+    box: [17360, 12220, 560]
+    src: images/third-light-globe-before.webp
+    text: 'Before. Pose "globe", 15,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot globe:8.02614,-5.23094,15000000,0,0`. The frame shows: the night side flat black, its edge lost against space but for a pale sheen at the right limb.'
+  - id: img-third-light-globe-after
+    type: image
+    updated: [2026-12-07T15:28:39.000Z, agent:board]
+    box: [17960, 12220, 560]
+    src: images/third-light-globe-after.webp
+    text: "After, the same pose (ab2e0f20, code de60062d). Fixed: the night side takes a night fill of its own rather than the eye's, so it reads as a dark ball with darker land on it, its rim visible. The pale sheen at the right limb is still there."
   - id: z-third-reference
     type: zone
     updated: [2026-12-07T15:10:00.000Z, agent:board]
