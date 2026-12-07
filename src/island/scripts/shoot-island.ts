@@ -177,7 +177,8 @@ async function main(): Promise<void> {
             await settle(tab, lookUp, `${name} lookTo`, SETTLE_MS);
           }
           taken += 1;
-          for (let k = 0; k < burst.count; k += 1) {
+          const frames = Array.from({ length: burst.count }, (_, k) => k);
+          await inTurn(frames, async (k) => {
             const file = path.join(
               out,
               burst.count === 1 ? `${name}.jpg` : `${name}-${String(k)}.jpg`,
@@ -202,7 +203,7 @@ async function main(): Promise<void> {
             process.stdout.write(
               `${name}  ${drawn}  ${last === undefined ? 'n/a' : last.toFixed(0)} ms${queued}  ${path.relative(REPO_ROOT, file)}\n`,
             );
-          }
+          });
         });
       },
     );
