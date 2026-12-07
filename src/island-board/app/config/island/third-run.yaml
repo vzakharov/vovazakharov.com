@@ -426,8 +426,8 @@ items:
     text: 'FAIL, a regression: the same pose and change. The heaps no longer gather into fields; they spread evenly over sea and land, denser than before, and the clear gaps are gone.'
   - id: z-third-rivers
     type: zone
-    updated: [2026-12-07T21:23:49.000Z, agent:board]
-    box: [18640, 10760, 1240, 9240, blue]
+    updated: [2026-12-07T22:31:31.000Z, agent:board]
+    box: [18640, 10760, 1240, 11160, blue]
     text: 'Rivers, 12-07'
   - id: third-rivers-todo
     type: sticky
@@ -596,6 +596,42 @@ items:
     box: [18680, 19340, 560]
     src: images/third-rivers-deck-globe15k-h6-red-probe.webp
     text: 'Diagnostic, pose "globe15k-h6", not committed: the river ribbon painted red. It covers the island, so under the new cap the rivers still pass the depth test over the land and are drawn, only nearly clear. Whether far rivers should show from orbit is a look choice, left with the lead.'
+  - id: img-third-rivers-lift-slant300-before
+    type: image
+    updated: [2026-12-07T22:31:31.000Z, agent:board]
+    box: [18680, 19980, 560]
+    src: images/third-rivers-lift-slant300-before.webp
+    text: 'Before, at 81c0da4a8''s parent: a far river''s lift was the room under the deck times the ray''s rise, the wrong way round. Pose "slant300", 300 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot slant300:8.02614,-5.23094,300000,0,0`. The frame shows: teal land flecked with small white clouds, blue water at the top and a small lake.'
+  - id: img-third-rivers-lift-slant300-after
+    type: image
+    updated: [2026-12-07T22:31:31.000Z, agent:board]
+    box: [19280, 19980, 560]
+    src: images/third-rivers-lift-slant300-after.webp
+    text: 'After, the same pose (81c0da4a8): the lift is the room under the deck divided by the ray''s rise. Fixed in the algebra; no visible change, at most 5 levels.'
+  - id: img-third-rivers-lift-globe15k-h6-before
+    type: image
+    updated: [2026-12-07T22:31:31.000Z, agent:board]
+    box: [18680, 20620, 560]
+    src: images/third-rivers-lift-globe15k-h6-before.webp
+    text: 'Before, the same change. Pose "globe15k-h6". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe15k-h6:8.02614,-5.23094,15000000,0,0,6`. The frame shows: the globe from 15,000 km at 06:00, the sun at the left.'
+  - id: img-third-rivers-lift-globe15k-h6-after
+    type: image
+    updated: [2026-12-07T22:31:31.000Z, agent:board]
+    box: [19280, 20620, 560]
+    src: images/third-rivers-lift-globe15k-h6-after.webp
+    text: 'After, the same pose and change. No visible change.'
+  - id: img-third-rivers-lift-orbit-before
+    type: image
+    updated: [2026-12-07T22:31:31.000Z, agent:board]
+    box: [18680, 21260, 560]
+    src: images/third-rivers-lift-orbit-before.webp
+    text: 'Before, the same change. Pose "orbit", 133 km straight down (not the board''s tilted orbit). `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot orbit:8.02614,-5.23094,133463,0,0`. The frame shows: teal land under small white clouds, a blue lake.'
+  - id: img-third-rivers-lift-orbit-after
+    type: image
+    updated: [2026-12-07T22:31:31.000Z, agent:board]
+    box: [19280, 21260, 560]
+    src: images/third-rivers-lift-orbit-after.webp
+    text: 'After, the same pose and change. No visible change.'
   - id: z-third-light
     type: zone
     updated: [2026-12-07T20:34:17.000Z, agent:board]
