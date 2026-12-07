@@ -11,8 +11,8 @@ items:
     text: 'What the third run fixes is the "Left" list of docs/island/second-run.md, one package per column. Every picture is a before/after pair from one pose, before on the left, with the `pnpm shoot:island` pose under it. A failed attempt stays on the board, labelled FAIL.'
   - id: z-third-clouds-near
     type: zone
-    updated: [2026-12-07T17:39:57.000Z, agent:board]
-    box: [16000, 10760, 1240, 5380, blue]
+    updated: [2026-12-07T18:46:18.000Z, agent:board]
+    box: [16000, 10760, 1240, 6660, blue]
     text: 'Clouds near the eye, 12-07'
   - id: third-clouds-near-todo
     type: sticky
@@ -109,6 +109,30 @@ items:
     box: [16040, 15500, 560]
     src: images/third-clouds-near-debug-steps-why-strafe.webp
     text: 'Diagnostic, before 4c2cc539e: why the rays run out. Yellow: steps spent over 1.6 km above the base; green: steps held to the floor by a small clear stretch; blue: by `lift`. Yellow above, green through the heaps’ band, and no blue at all.'
+  - id: img-third-clouds-near-fix-strafe-before
+    type: image
+    updated: [2026-12-07T18:46:18.000Z, agent:board]
+    box: [16040, 16140, 560]
+    src: images/third-clouds-near-fix-strafe-before.webp
+    text: 'Before, at the deck of 3a31927e8. Pose "strafe", 560 m over the river bend. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot strafe:12.00847,0.07859,562.0,18.5,23.5`. The frame shows: heaps along the horizon, those on the left eaten away into ragged stubs with a spray of specks over them.'
+  - id: img-third-clouds-near-fix-strafe-after
+    type: image
+    updated: [2026-12-07T18:46:18.000Z, agent:board]
+    box: [16640, 16140, 560]
+    src: images/third-clouds-near-fix-strafe-after.webp
+    text: 'After, the same pose (f527ae598; frames at 3e245a9ef). Fixed: the march no longer runs out of steps, so the specks are gone and the heaps stand whole. Open: whole, they close into one wall along the horizon, every heap on the same flat base.'
+  - id: img-third-clouds-near-fix-haze700-before
+    type: image
+    updated: [2026-12-07T18:46:18.000Z, agent:board]
+    box: [16040, 16780, 560]
+    src: images/third-clouds-near-fix-haze700-before.webp
+    text: 'Before, at the deck of 3a31927e8. Pose "haze700", 700 m over the hills. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot haze700:10.15142,-0.35535,695.1,359.9,19.9`. The frame shows: a big heap at the left and a few small, thin ones far off along the horizon.'
+  - id: img-third-clouds-near-fix-haze700-after
+    type: image
+    updated: [2026-12-07T18:46:18.000Z, agent:board]
+    box: [16640, 16780, 560]
+    src: images/third-clouds-near-fix-haze700-after.webp
+    text: 'After, the same pose and change. Fixed: the far heaps along the horizon come back full where the march used to run out. Open, in both frames: a flat tongue juts sideways from the big heap''s foot, and its bottom is cut straight.'
   - id: z-third-clouds-far
     type: zone
     updated: [2026-12-07T18:30:45.000Z, agent:board]
