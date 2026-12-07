@@ -188,7 +188,7 @@ describe('lotSign, no wall to hang on', () => {
   });
 
   it('sells no room with a door, whatever is bought, but keeps one bought', () => {
-    // (2, 1) of the plus opens west only, and its far side, east, holds a door.
+    // (2, 1) of the plus opens west only, and holds a door east.
     const doored = wallsOpen(
       ['3/0/1', '3/1/1'],
       ['3/1/0', '3/1/1'],
