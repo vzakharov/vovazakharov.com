@@ -26,6 +26,10 @@ const TURN = 6.283185307179586;
 /// belts' meanders, the patches a regime holds, the clusters within them, and
 /// their ragged edges.
 const MAP_WAVES = vec4f(2.5, 5.3, 11.0, 41.0);
+/// Waves round the unit sphere of the lumps the weather gathers its heaps
+/// in: some sixty kilometres a wave, three texels of the map, so the map
+/// still holds their shape.
+const LUMP_WAVES = 100.0;
 /// Cyclones round each hemisphere's storm track, and the lives each lives in
 /// one turn of the field.
 const STORMS_ROUND = 7.0;
@@ -341,8 +345,9 @@ fn bakeWeather(@builtin(global_invocation_id) id: vec3u) {
   let s = weatherBake.drift.y;
   let spot = vec3f(c * way.x - s * way.z, way.y, s * way.x + c * way.z);
   let regime = regimeAt(spot);
+  let lump = 0.5 + 0.5 * noise3(spot * LUMP_WAVES + 5.1, 65u);
   textureStore(amounts, id.xy, id.z, regime.row.cover);
-  textureStore(layers, id.xy, id.z, vec4f(regime.row.layer, regime.ice, 0.0));
+  textureStore(layers, id.xy, id.z, vec4f(regime.row.layer, regime.ice, lump));
 }
 `,
   HASH,
