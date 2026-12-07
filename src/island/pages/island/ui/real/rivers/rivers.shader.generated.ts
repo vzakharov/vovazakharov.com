@@ -78,7 +78,11 @@ fn overStandIn(about: vec3f) -> bool {
   for (var tile = 0u; tile < standIns && !held; tile++) {
     held = standInHolds(tile, about);
   }
-  for (var tile = standIns; tile < standIns + rivers.standIns.y && held; tile++) {
+  for (
+    var tile = standIns;
+    tile < standIns + rivers.standIns.y && held;
+    tile++
+  ) {
     held = !standInHolds(tile, about);
   }
   return held;
