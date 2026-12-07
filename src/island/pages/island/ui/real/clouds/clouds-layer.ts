@@ -17,8 +17,8 @@ import {
 import { CLOUDS_MARCH } from './clouds-march.shader.generated';
 import { bakeCloudNoise } from './clouds-noise';
 import { ANCHORED, PERIODS, WIND } from './clouds-numbers';
-import { CLOUDS_SHOW } from './clouds-show.shader.generated';
 import { CLOUDS_SHADE } from './clouds-shade.shader.generated';
+import { CLOUDS_SHOW } from './clouds-show.shader.generated';
 import { cloudWeather } from './clouds-weather';
 
 /** The march's target, light and what it lets through. */

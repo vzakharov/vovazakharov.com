@@ -4,6 +4,7 @@ import { assemble } from '@/gpu/shared/shader';
 
 import { R } from '@/island/shared/globe';
 
+import { STORM_LIVES } from '../../../lib/clouds';
 import { CLOUDS_WEATHER } from './clouds-weather.shader.generated';
 
 /** Texels a side of each face of the weather map: some 20 km a texel. */
@@ -17,8 +18,6 @@ const MAPS = ['amounts', 'layers'] as const;
 const DRIFT = 10;
 /** The field's own day, seconds, after which its drift comes round. */
 const TURN = (2 * Math.PI * R) / DRIFT;
-/** A cyclone's lives in one turn of the field. */
-const STORM_LIVES = 8;
 /** Seconds of the clock the map may lag by: its drift then is a texel's thirtieth. */
 const STALE = 60;
 
