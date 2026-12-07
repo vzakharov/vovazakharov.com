@@ -322,8 +322,8 @@ items:
     text: 'After, at 6190a2e30 on the same diagnostic build (frames at 0f9df1920). Fixed by b3be01d64 and d484047a0: the slabs and patches are gone. Open: one stand-in square still shows the ribbon''s full flood width as a pale band, at the bottom of the frame.'
   - id: z-third-light
     type: zone
-    updated: [2026-12-07T18:13:07.000Z, agent:board]
-    box: [19960, 10760, 1240, 2840, blue]
+    updated: [2026-12-07T19:24:34.000Z, agent:board]
+    box: [19960, 10760, 1240, 4120, blue]
     text: "The planet's light from orbit, 12-07"
   - id: third-light-todo
     type: sticky
@@ -378,6 +378,30 @@ items:
     box: [20600, 12940, 560]
     src: images/third-light-globe2000-noclouds-after.webp
     text: 'Diagnostic, after: the same pose with the cloud layer left out (not committed). The limb is a smooth gradient, so the stairs are the steps of the cloud layer, drawn at half size.'
+  - id: img-third-light-trees-night-before
+    type: image
+    updated: [2026-12-07T19:24:34.000Z, agent:board]
+    box: [20000, 13580, 560]
+    src: images/third-light-trees-night-before.webp
+    text: 'Before. Pose "night", 30 m over the forest at 4 a.m. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot night:6.54648,-5.24129,30,90,5,4`. The frame shows: green trees and grass under a pale lavender sky, the clouds dark against it, their bases stepped, a brown band along the horizon.'
+  - id: img-third-light-trees-night-after
+    type: image
+    updated: [2026-12-07T19:24:34.000Z, agent:board]
+    box: [20600, 13580, 560]
+    src: images/third-light-trees-night-after.webp
+    text: 'After, the same pose (f8e48b8a0). Fixed, with no visible change by design: the trees take the same night as the ground under them, so the frame comes out pixel for pixel the same. Open, in both: the sky is brighter than the land, so the scene reads as an overcast day rather than night.'
+  - id: img-third-light-trees-dusk-before
+    type: image
+    updated: [2026-12-07T19:24:34.000Z, agent:board]
+    box: [20000, 14220, 560]
+    src: images/third-light-trees-dusk-before.webp
+    text: 'Before. Pose "dusk", 30 m over the forest, facing the sunset. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot dusk:6.54648,-5.24129,30,270,5,1.55`. The frame shows: the forest lit gold against a low sun, a big cloud overhead with straight inner walls like a box.'
+  - id: img-third-light-trees-dusk-after
+    type: image
+    updated: [2026-12-07T19:24:34.000Z, agent:board]
+    box: [20600, 14220, 560]
+    src: images/third-light-trees-dusk-after.webp
+    text: 'After, the same pose and change: pixel for pixel the same, as it must be. The trees stand within 9 km of the eye, where the place''s daylight is the eye''s, so the change gives one definition of the night rather than a new look.'
   - id: z-third-reference
     type: zone
     updated: [2026-12-07T15:43:23.000Z, agent:board]
