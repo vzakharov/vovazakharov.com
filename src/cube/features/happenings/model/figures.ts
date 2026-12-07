@@ -32,7 +32,7 @@ import {
   tilted,
   yawTo,
 } from '../lib/solid';
-import { type Act, NOTHING, shown } from './staging';
+import { type Act, NOTHING, type Run, shown } from './staging';
 
 /**
  * An arm: swung forward from hanging and spread out from the body, radians;
@@ -174,6 +174,12 @@ const POSE_HELD = 60;
 /** How many rooms each way from its own a mannequin points at a portal within. */
 export const POINTS_WITHIN = 2;
 
+/** Where a mannequin's stand is, in its room's frame, by its act's `chance`. */
+export function mannequinFeet(chance: Run['chance']): Vec3 {
+  const reach = reachOf(GROWN);
+  return [lerp(reach, 1 - reach, chance('u')), 0.004, inLane(chance('v'))];
+}
+
 /**
  * A shop mannequin on its stand, in a pose of its own for each minute it is
  * there: nobody sees it move. With a portal door within `POINTS_WITHIN` rooms
@@ -189,12 +195,7 @@ export const mannequin: Act = ({ setting, age, chance, portalNear }) => {
     armSwing: 2.6 * chance('raise', 2 * pose + index),
     splayed: 1.2 * chance('spread', 2 * pose + index),
   });
-  const reach = reachOf(GROWN);
-  const feet: Vec3 = [
-    lerp(reach, 1 - reach, chance('u')),
-    0.004,
-    inLane(chance('v')),
-  ];
+  const feet = mannequinFeet(chance);
   const door = portal === null ? null : doorwayMiddle(setting.room, portal);
   return shown([
     face(
