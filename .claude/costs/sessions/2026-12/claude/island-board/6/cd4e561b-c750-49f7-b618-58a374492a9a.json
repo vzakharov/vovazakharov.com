@@ -1,0 +1,103 @@
+{
+  "total": {
+    "inputTokens": 42,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 79745,
+    "cacheReadTokens": 2454799,
+    "outputTokens": 11258,
+    "thinkingTokens": 1615,
+    "responses": 20,
+    "costUsd": 1.3542478
+  },
+  "estimate": {
+    "at": "2026-12-07T14:36:57.300Z",
+    "subjectLine": "docs: island board — revive summary and park for an account switch",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "folding a 19-prompt session into the branch's handoff file needs judgement of what the next keeper must not lose"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "Write",
+    "endedOn": "docs/remove-before-merging/island-board/revive.md",
+    "endedAt": "2026-12-07T14:36:58.392Z",
+    "contextTokens": 133221,
+    "spend": {
+      "inputTokens": 25,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 67060,
+      "cacheReadTokens": 1341204,
+      "outputTokens": 3728,
+      "thinkingTokens": 1316,
+      "responses": 12,
+      "costUsd": 0.8793808
+    }
+  },
+  "sessionId": "cd4e561b-c750-49f7-b618-58a374492a9a",
+  "branch": "claude/island-board",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKpH7b4PQV7uzetP5Hc",
+  "operator": null,
+  "firstResponseAt": "2026-12-07T14:36:08.006Z",
+  "lastResponseAt": "2026-12-07T14:38:06.364Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 42,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 79745,
+    "cacheReadTokens": 2454799,
+    "outputTokens": 11258,
+    "thinkingTokens": 1615,
+    "responses": 20,
+    "costUsd": 1.3542478
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 42,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 79745,
+      "cacheReadTokens": 2454799,
+      "outputTokens": 11258,
+      "thinkingTokens": 1615,
+      "responses": 20,
+      "costUsd": 1.3542478
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 25,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 5482,
+    ".json": 8,
+    ".ts": 16005,
+    ".wgsl": 3952,
+    ".tsx": 6,
+    ".yaml": 636,
+    ".scss": 7
+  }
+}
