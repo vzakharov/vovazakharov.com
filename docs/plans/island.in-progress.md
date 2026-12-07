@@ -280,9 +280,9 @@ beforehand, so the two cloud sessions share that one file only.
 
 On the lead: `rivers-3`'s banks, grey strip, seam, elbow, self-overlap (pale
 wedges left) and far lift held under the deck; `globe-light`'s night fill, moon
-oval, dome fade; `clouds-near`'s box cloud, specks, sun-side slabs;
-`clouds-far`'s weave. Open: hairlines on a tile border (`rivers-3`), the
-curtain.
+oval, dome fade; `clouds-near`'s box cloud, specks, slabs, night light;
+`clouds-far`'s weave, frayed far fields with lanes. Open: hairlines on a tile
+border (`rivers-3`), far specks and stickers (`clouds-far`), the curtain.
 
 The first runs' team: `git show 751df0b1:docs/island/plan.md`, § "The team". The
 keeper alone edits `src/island-board/**`; each package sends it its own pairs.
