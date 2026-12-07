@@ -216,8 +216,8 @@ items:
     text: 'Diagnostic, after (77cff6b5d): the far square of the cloud shade map switched off. A failed hypothesis, the first of three on the hairlines: they stay where they were, column for column, so that square''s edge is not their cause. The frame with the deck emptied, above, has none, so they belong to the deck itself.'
   - id: z-third-rivers
     type: zone
-    updated: [2026-12-07T17:29:02.000Z, agent:board]
-    box: [18640, 10760, 1240, 2840, blue]
+    updated: [2026-12-07T19:22:41.000Z, agent:board]
+    box: [18640, 10760, 1240, 4120, blue]
     text: 'Rivers, 12-07'
   - id: third-rivers-todo
     type: sticky
@@ -272,6 +272,30 @@ items:
     box: [19280, 12940, 560]
     src: images/third-rivers-confluence-paint-after.webp
     text: 'Diagnostic, after. The triangle is gone; a small patch at the junction tip and a fainter spike remain. The darker rim along the left bank is in both frames.'
+  - id: img-third-rivers-elbow-before
+    type: image
+    updated: [2026-12-07T19:22:41.000Z, agent:board]
+    box: [18680, 13580, 560]
+    src: images/third-rivers-elbow-before.webp
+    text: 'Before. Pose "e2", 300 m up looking down on a river elbow. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot e2:4.35332,17.00961,300,0,-35`. The frame shows: a pale wedge with a stair-stepped edge on the water, where the ribbon folds at the bend.'
+  - id: img-third-rivers-elbow-after
+    type: image
+    updated: [2026-12-07T19:22:41.000Z, agent:board]
+    box: [19280, 13580, 560]
+    src: images/third-rivers-elbow-after.webp
+    text: 'After, the same pose (3b6b07125; frames at 6190a2e30). Fixed: a bend''s arms slide within a segment instead of leaping a whole one, so the ribbon no longer folds and the wedge is gone. Open: at the top left, where the ribbon crosses wide still water (the lakes, defect 6), a fan of pale facets shows plainer than before.'
+  - id: img-third-rivers-elbow-end-before
+    type: image
+    updated: [2026-12-07T19:22:41.000Z, agent:board]
+    box: [18680, 14220, 560]
+    src: images/third-rivers-elbow-end-before.webp
+    text: 'Before. Pose "e3", 300 m up over a wide river. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot e3:19.59181,7.59674,300,0,-35`. The frame shows: a straight pale cut running diagonally across the water along the left bank.'
+  - id: img-third-rivers-elbow-end-after
+    type: image
+    updated: [2026-12-07T19:22:41.000Z, agent:board]
+    box: [19280, 14220, 560]
+    src: images/third-rivers-elbow-end-after.webp
+    text: 'After, the same pose and change. Fixed: the straight cut is gone and the water reaches the bank. Open: at the right, a pale streak and a pale wedge from the same lake facets, both plainer than in the before.'
   - id: z-third-light
     type: zone
     updated: [2026-12-07T18:13:07.000Z, agent:board]
