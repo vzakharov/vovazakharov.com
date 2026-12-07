@@ -1,29 +1,29 @@
 {
   "total": {
-    "inputTokens": 66,
+    "inputTokens": 90,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 100790,
-    "cacheReadTokens": 4482496,
-    "outputTokens": 12065,
-    "thinkingTokens": 5298,
-    "responses": 32,
-    "costUsd": 1.9443832000000008
+    "cacheWrite1hTokens": 128106,
+    "cacheReadTokens": 6898452,
+    "outputTokens": 21397,
+    "thinkingTokens": 6451,
+    "responses": 45,
+    "costUsd": 2.832838400000001
   },
   "estimate": {
-    "at": "2026-12-07T20:37:02.486Z",
-    "subjectLine": "fix: far clouds read as clouds - camouflage, specks, stickers, limb",
+    "at": "2026-12-07T21:35:48.651Z",
+    "subjectLine": "fix: far cloud fields fray and vary instead of cutting two-tone",
     "parts": [
       {
-        "hours": 5.0,
+        "hours": 1.5,
         "grade": "senior",
         "role": "graphics-programmer",
-        "comment": "Probe-driven fixes in a far cloud march: lump ramps, the near field's boundary, sticker patches and the show pass's half-size limb, each needing painted diagnostics to find its cause."
+        "comment": "Wiring a two-octave baked lump through the field and heaps thresholds, then a false-colour probe of the far deck's inputs, needs someone who reads the march's far path fluently."
       },
       {
-        "hours": 4.0,
+        "hours": 0.5,
         "grade": "senior",
         "role": "technical-artist",
-        "comment": "Judging cloud fields from orbit against real ones: whether rims fray and density varies within a patch takes an eye for the look, not a metric."
+        "comment": "Judging the camouflage pair, whether rims fray and density varies and what the orbit view lost, is a look call."
       }
     ],
     "comment": null
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01MZoAKDdhTK6s7k3w6nd4HU",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T20:36:42.013Z",
-  "lastResponseAt": "2026-12-07T20:39:41.630Z",
+  "lastResponseAt": "2026-12-07T21:36:51.739Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 66,
+    "inputTokens": 90,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 100790,
-    "cacheReadTokens": 4482496,
-    "outputTokens": 12065,
-    "thinkingTokens": 5298,
-    "responses": 32,
-    "costUsd": 1.9443832000000008
+    "cacheWrite1hTokens": 128106,
+    "cacheReadTokens": 6898452,
+    "outputTokens": 21397,
+    "thinkingTokens": 6451,
+    "responses": 45,
+    "costUsd": 2.832838400000001
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 66,
+      "inputTokens": 90,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 100790,
-      "cacheReadTokens": 4482496,
-      "outputTokens": 12065,
-      "thinkingTokens": 5298,
-      "responses": 32,
-      "costUsd": 1.9443832000000008
+      "cacheWrite1hTokens": 128106,
+      "cacheReadTokens": 6898452,
+      "outputTokens": 21397,
+      "thinkingTokens": 6451,
+      "responses": 45,
+      "costUsd": 2.832838400000001
     }
   },
   "warnings": [],
@@ -98,11 +98,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1821,
-    ".patch": 52,
+    ".md": 1896,
     ".json": 8,
-    ".ts": 18382,
-    ".wgsl": 5307,
+    ".ts": 18406,
+    ".wgsl": 5331,
     ".tsx": 6,
     ".yaml": 332,
     ".scss": 7
