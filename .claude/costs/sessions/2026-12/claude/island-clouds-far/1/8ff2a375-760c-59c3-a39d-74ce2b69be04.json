@@ -1,29 +1,29 @@
 {
   "total": {
-    "inputTokens": 573,
+    "inputTokens": 598,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 567967,
-    "cacheReadTokens": 52770267,
-    "outputTokens": 138268,
-    "thinkingTokens": 65610,
-    "responses": 281,
-    "costUsd": 17.8654414
+    "cacheWrite1hTokens": 642215,
+    "cacheReadTokens": 55120728,
+    "outputTokens": 146904,
+    "thinkingTokens": 66256,
+    "responses": 292,
+    "costUsd": 19.1023376
   },
   "estimate": {
-    "at": "2026-12-07T15:08:13.761Z",
-    "subjectLine": "fix: the globe's cloud weave, seams, wallpaper and cirrus ranks from far",
+    "at": "2026-12-07T20:31:18.168Z",
+    "subjectLine": "fix: the globe's cloud weave and wallpaper, and the hairlines traced",
     "parts": [
       {
-        "hours": 16.0,
+        "hours": 11.0,
         "grade": "senior",
         "role": "graphics-programmer",
-        "comment": "float precision in a sphere march and the filtering of tiled noise from orbit is specialist rendering debugging, probe by probe on a software rasterizer"
+        "comment": "Probe-by-probe debugging of a far cloud march on a software rasterizer: noise filtering against a tiled lump field, then tracing meridian hairlines through shade map, weather map and depth test to scene geometry."
       },
       {
-        "hours": 6.0,
+        "hours": 2.0,
         "grade": "senior",
         "role": "technical-artist",
-        "comment": "the weather map's lumps and the cirrus streaks need a look judged against real clouds, not only a cured artefact"
+        "comment": "Moving the weather's lumps into the baked map and judging the result against the look of real cloud fields from orbit."
       }
     ],
     "comment": null
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAbCJJ8987Hp15cKoj",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T15:07:14.114Z",
-  "lastResponseAt": "2026-12-07T19:35:59.479Z",
+  "lastResponseAt": "2026-12-07T20:33:26.146Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 573,
+    "inputTokens": 598,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 567967,
-    "cacheReadTokens": 52770267,
-    "outputTokens": 138268,
-    "thinkingTokens": 65610,
-    "responses": 281,
-    "costUsd": 17.8654414
+    "cacheWrite1hTokens": 642215,
+    "cacheReadTokens": 55120728,
+    "outputTokens": 146904,
+    "thinkingTokens": 66256,
+    "responses": 292,
+    "costUsd": 19.1023376
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 573,
+      "inputTokens": 598,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 567967,
-      "cacheReadTokens": 52770267,
-      "outputTokens": 138268,
-      "thinkingTokens": 65610,
-      "responses": 281,
-      "costUsd": 17.8654414
+      "cacheWrite1hTokens": 642215,
+      "cacheReadTokens": 55120728,
+      "outputTokens": 146904,
+      "thinkingTokens": 66256,
+      "responses": 292,
+      "costUsd": 19.1023376
     }
   },
   "warnings": [],
@@ -149,7 +149,36 @@
           "Bash": 1
         },
         "estimatedTokens": 6312,
-        "estimatedUsd": 0.1206298
+        "estimatedUsd": 0.130729
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-07T20:33:11.369Z",
+      "trigger": "auto",
+      "compactedFrom": 268559,
+      "summaryChars": 14512,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-07T20:33:26.146Z",
+        "contextTokens": 127700,
+        "spend": {
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 58058,
+          "cacheReadTokens": 187264,
+          "outputTokens": 563,
+          "thinkingTokens": 42,
+          "responses": 2,
+          "costUsd": 0.5131928
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
@@ -163,7 +192,8 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1573,
+    ".md": 1707,
+    ".patch": 52,
     ".json": 8,
     ".ts": 18309,
     ".wgsl": 5295,
