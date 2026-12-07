@@ -3,23 +3,26 @@ import { assemble } from '@/gpu/shared/shader';
 import { type Layer, pipelinesBy, type Stage } from '@/island/shared/frame';
 import type { RiverNetwork } from '@/island/entities/terrain';
 
+import type { TileLodge } from '../tile-tenants';
 import { RIBBON_FLOATS, riverRibbons } from './river-ribbons';
+import { type ShownTile, standInCover } from './river-stand-ins';
 import { RIVERS } from './rivers.shader.generated';
 
 const FLOAT = Float32Array.BYTES_PER_ELEMENT;
 
-/** Floats of the layer's block, as `Rivers` reads them. */
-const BLOCK_FLOATS = 8;
+/** Words of the layer's block, as `Rivers` reads them. */
+const BLOCK_WORDS = 12;
 
 /**
  * The world's rivers seen from the air: every river of `rivers()` in one
  * buffer, made when the network first shows or changes, and drawn in one call
  * over the land, tested against its depth and writing none. Each frame writes
- * the layer's block alone.
+ * the layer's block and the stand-ins `lodge` shows it.
  */
 export function riversLayerOn(
   stage: Stage,
   rivers: () => RiverNetwork | null,
+  lodge: TileLodge['lodge'],
 ): Layer {
   const { device, counts, frameLayout, airLayout } = stage;
   const compiled = device.createShaderModule({
@@ -34,18 +37,47 @@ export function riversLayerOn(
         visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT,
         buffer: { type: 'uniform' },
       },
+      {
+        binding: 1,
+        visibility: GPUShaderStage.FRAGMENT,
+        buffer: { type: 'read-only-storage' },
+      },
     ],
   });
   const block = device.createBuffer({
     label: 'rivers',
-    size: BLOCK_FLOATS * FLOAT,
+    size: BLOCK_WORDS * FLOAT,
     usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
   });
-  const ownGroup = device.createBindGroup({
-    label: 'rivers',
-    layout: ownLayout,
-    entries: [{ binding: 0, resource: { buffer: block } }],
+  let shown: readonly ShownTile[] = [];
+  lodge<ShownTile['key']>({
+    make: ({ key }) => key,
+    show: (pieces) => {
+      shown = pieces.map(({ held, standsIn }) => ({ key: held, standsIn }));
+    },
   });
+  let planes: GPUBuffer | null = null;
+  let ownGroup: GPUBindGroup | null = null;
+  /** The stand-ins' buffer, grown to hold `bytes` and bound with the block. */
+  const planesFor = (bytes: number): GPUBuffer => {
+    if (planes !== null && planes.size >= bytes) return planes;
+    planes?.destroy();
+    const made = device.createBuffer({
+      label: 'river stand-ins',
+      size: Math.max(bytes, 256),
+      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+    });
+    planes = made;
+    ownGroup = device.createBindGroup({
+      label: 'rivers',
+      layout: ownLayout,
+      entries: [
+        { binding: 0, resource: { buffer: block } },
+        { binding: 1, resource: { buffer: made } },
+      ],
+    });
+    return made;
+  };
   const pipelineIn = pipelinesBy(({ format, depthFormat, samples }) =>
     device.createRenderPipeline({
       label: 'rivers',
@@ -135,7 +167,9 @@ export function riversLayerOn(
     drawn?.indices.destroy();
     drawn = null;
   };
-  const data = new Float32Array(BLOCK_FLOATS);
+  const data = new ArrayBuffer(BLOCK_WORDS * FLOAT);
+  const floats = new Float32Array(data);
+  const words = new Uint32Array(data);
 
   return {
     prepare: ({ eye }) => {
@@ -146,19 +180,33 @@ export function riversLayerOn(
       }
       if (drawn === null || drawn.count === 0) return;
       const high = eye.map((x) => Math.fround(x));
-      data.set(high, 0);
-      data.set(
+      floats.set(high, 0);
+      floats.set(
         eye.map((x, axis) => x - (high[axis] ?? 0)),
         4,
       );
+      const cover = standInCover(shown, eye);
+      words.set([cover.standIns, cover.holes], 8);
       device.queue.writeBuffer(block, 0, data);
-      counts.uploads += 1;
-      counts.uploadBytes += data.byteLength;
+      device.queue.writeBuffer(
+        planesFor(cover.planes.byteLength),
+        0,
+        cover.planes,
+      );
+      counts.uploads += 2;
+      counts.uploadBytes += data.byteLength + cover.planes.byteLength;
     },
     draw: (pass, _view, into) => {
       // A ribbon's depth comes from its fragment, which a pass of depth alone
       // does not run.
-      if (drawn === null || drawn.count === 0 || into.format === null) return;
+      if (
+        drawn === null ||
+        drawn.count === 0 ||
+        ownGroup === null ||
+        into.format === null
+      ) {
+        return;
+      }
       pass.setPipeline(pipelineIn(into));
       pass.setBindGroup(1, ownGroup);
       pass.setVertexBuffer(0, drawn.vertices);
@@ -169,6 +217,7 @@ export function riversLayerOn(
     dispose: () => {
       free();
       block.destroy();
+      planes?.destroy();
     },
   };
 }

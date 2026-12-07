@@ -30,8 +30,17 @@ tiles at level ≥ 10 whose x + y is odd. At pose
 operator's frame: pink upright slabs, dark purple patches, a flat blue-grey
 slab. Head shows none of them. The cure is d484047a0 (a stand-in's banks
 stand where a fine tile's do) together with b3be01d64. I did not bisect
-between the two. One residual: a stand-in square along the river shows the
-ribbon's full flood width as a pale band while the tile is in flight.
+between the two.
+
+The residual, a flat grey rectangle of the ribbon's full flood width on a
+stand-in square, came from `STAND_IN_PUSH`: the stand-in's land draws 3 %
+behind where it lies, and the ribbon over it did not, so its shelf stood in
+front of the banks. 784cc26e1 hands the rivers layer the frame's stand-ins
+(their side planes, holes for the finer tiles drawn over them) and pushes the
+water back by the same share over them. Pair `flood-rect-*`, same pose with
+the half-held build; pixels change only inside the two rectangles. Cost: one
+storage buffer, rewritten each frame, and a loop per ribbon fragment over the
+stand-ins in view, empty once the view settles.
 
 ## 3. Grey strip
 
@@ -95,6 +104,30 @@ World 1 has 24 lakes over 3617 cells. The largest covers 2292 cells, about
 by ground height) rather than per-lake meshes. It also takes the ribbons'
 pale facets over wide water: a ribbon inside a lake would lie under the
 lake's level.
+
+## Hairlines over clouds — written up
+
+From 700 km up a one-pixel line crosses the clouds (`globe8k`, x≈1098 from
+y 466 to 767; faint at `wallpaper`). Two builds, the lead's time box, did not
+name the cause; what they pin down:
+
+- **It needs clouds over land.** The sky, land and clouds alone draw it; land
+  and sky alone do not. With the cloud show pass's `depthCompare` set to
+  `always` it is gone, so it is the depth test that lets the sky through.
+- **It runs along a border between two land tiles.** A height − level paint
+  puts the border exactly under it, with the ground flat across it (no skirt,
+  no stand-in). The cloud front itself is smooth there.
+- **It lives in the samples.** With MSAA off (`SAMPLES = 1`) the globe8k line
+  is gone: darkened rows at its column fall from 394 to 157, other columns
+  stay (209→211, 178→171), and the crop shows no line.
+- **The tiles do not share an origin**: each carries its own float32
+  camera-relative `piece.xyz`, about 0.06 m apart at 725 km — too little to
+  matter against a cloud front hundreds of metres off.
+
+Next suspect, untested: alpha-to-coverage. The land's alpha is its shore
+coverage, so a sample on the border either tile leaves uncovered keeps the
+cleared depth 0, and the cloud passes `greater` there. The paint the lead
+proposed, |rasterized − recomputed depth| per sample, is the next build.
 
 ## Regressions
 
