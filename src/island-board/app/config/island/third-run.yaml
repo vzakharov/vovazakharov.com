@@ -75,6 +75,18 @@ items:
     updated: [2026-12-07T15:43:23.000Z, agent:board]
     box: [18680, 10840, 1160, yellow]
     text: 'To fix: the torn banks (a notched far ridge at rest; slabs and see-through ground while tiles load), the grey flood strip, the hard elbow, the lake staircase, the 466 m confluence seam.'
+  - id: img-third-rivers-banks-before
+    type: image
+    updated: [2026-12-07T16:01:23.000Z, agent:board]
+    box: [18680, 11020, 560]
+    src: images/third-rivers-banks-before.webp
+    text: 'Before. Pose "banks-torn", 65 m over a forested slope looking upriver. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot banks-torn:9.51761,7.78774,64.5,33.0,7.8`. The frame shows: the river running into a boxy notch through the far ridge, its walls bare and sheer, with sky in the gap.'
+  - id: img-third-rivers-banks-after
+    type: image
+    updated: [2026-12-07T16:01:23.000Z, agent:board]
+    box: [19280, 11020, 560]
+    src: images/third-rivers-banks-after.webp
+    text: 'After, the same pose (fix d484047a0, frame 516c7cc93). Fixed: a tile and its parent cut the banks alike, so the notch is gone and the far ridge runs unbroken. The river now ends at the foot of that ridge with no valley through it.'
   - id: z-third-light
     type: zone
     updated: [2026-12-07T15:43:23.000Z, agent:board]
