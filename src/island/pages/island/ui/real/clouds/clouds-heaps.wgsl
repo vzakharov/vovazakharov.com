@@ -115,8 +115,7 @@ fn scatter(
     }
     let second = mix32(word);
     let point =
-      vec3f(other)
-        + vec3f(unitOf(word), unitOf(second), unitOf(mix32(second)));
+      vec3f(other) + vec3f(unitOf(word), unitOf(second), unitOf(mix32(second)));
     let size = unitOf(mix32(word ^ 0x3c1b5e27u));
     let reach = mix(sizes.x, sizes.y, size * size);
     let away = length(point - at);
@@ -132,7 +131,10 @@ fn scatter(
       nearest = min(nearest, away / reach);
       let tall = mix(sizes.z, sizes.w, size);
       rise =
-        max(rise, tall * reach * select(pow(inside, round), section, section < 0.0));
+        max(
+          rise,
+          tall * reach * select(pow(inside, round), section, section < 0.0),
+        );
     }
   }
   return vec4f(rise, max(clear, 0.0), within, nearest);
@@ -223,7 +225,15 @@ fn heapsAt(
       smoothstep(0.0, 300.0, congestus),
     );
   let heaps =
-    scatter(bent / HEAP_SPAN, crowd, crowd, most, HEAP_SIZES, HEAP_ROUND, 0x91d4a3e7u);
+    scatter(
+      bent / HEAP_SPAN,
+      crowd,
+      crowd,
+      most,
+      HEAP_SIZES,
+      HEAP_ROUND,
+      0x91d4a3e7u,
+    );
   // The small heaps crowd in a ring about each large one's rim, welded on as
   // its lobes, so a heap's outline is a clover rather than a disc however far
   // it is seen from; a quarter of them stand loose.
@@ -255,8 +265,9 @@ fn heapsAt(
   // Each heap in a congestus stands on its shoulders by its own size, so the
   // tops differ heap by heap and the outline stays the heaps' union.
   let towers =
-    HEAP_ASPECT * heaps.x * HEAP_SPAN
-      + HEAP_SHOULDER * congestus * smoothstep(0.0, 0.15, heaps.x);
+    HEAP_ASPECT * heaps.x * HEAP_SPAN + HEAP_SHOULDER
+      * congestus
+      * smoothstep(0.0, 0.15, heaps.x);
   let lobes = mix(towers, HEAP_ASPECT * small.x * SMALL_SPAN, smallTold);
   let rise = max(towers, lobes);
   // The ceiling lifts clear of a tall heap, so it rounds off under it rather

@@ -69,7 +69,10 @@ struct Row {
 /// \`over\` laid on \`under\` by \`share\`.
 fn lay(under: Row, over: Row, share: f32) -> Row {
   return
-    Row(mix(under.cover, over.cover, share), mix(under.layer, over.layer, share));
+    Row(
+      mix(under.cover, over.cover, share),
+      mix(under.layer, over.layer, share),
+    );
 }
 
 /// A cyclone's reach, radians of the sphere, where its front's tail has
@@ -99,8 +102,12 @@ fn frontAt(turn: f32, wide: f32) -> f32 {
   let across = sin(turn);
   let warm = 1.0 - smoothstep(0.0, wide * WARM_FEATHER, across);
   let behind = 1.0 - smoothstep(0.0, wide * COLD_EDGE, -across);
-  return select(behind, warm * warm, across > 0.0)
-    * smoothstep(-0.1, 0.3, cos(turn));
+  return
+    select(behind, warm * warm, across > 0.0) * smoothstep(
+      -0.1,
+      0.3,
+      cos(turn),
+    );
 }
 
 /// What the cyclones over a place amount to: the front and the comma's head,
@@ -136,8 +143,8 @@ fn stormsOver(spot: vec3f, warp: vec2f) -> Storm {
     let lived = seedOf(id, 99u, 7u) * STORM_LIVES + weatherBake.storms;
     let life = fract(lived);
     let epoch = u32(floor(lived)) % u32(STORM_LIVES);
-    let lon = (cell + 0.5 + 0.5 * (seedOf(id, epoch, 13u) - 0.5) - turned)
-      * width;
+    let lon =
+      (cell + 0.5 + 0.5 * (seedOf(id, epoch, 13u) - 0.5) - turned) * width;
     let lat = (seedOf(id, epoch, 29u) * 14.0 + 42.0) * DEGREE;
     let across = cos(lat);
     let up = sin(lat) * hemisphere;
@@ -149,37 +156,36 @@ fn stormsOver(spot: vec3f, warp: vec2f) -> Storm {
     let y = dot(off, north) * hemisphere + warp.y;
     let reach = (0.5 * seedOf(id, epoch, 41u) + 0.8) * REACH;
     let r = sqrt(x * x + y * y) / reach;
-    let grown = smoothstep(0.0, 0.2, life)
-      * (1.0 - smoothstep(0.7, 1.0, life))
-      * smoothstep(0.2, 0.5, dot(spot, centre));
+    let grown =
+      smoothstep(0.0, 0.2, life)
+        * (1.0 - smoothstep(0.7, 1.0, life))
+        * smoothstep(0.2, 0.5, dot(spot, centre));
     let wound = 1.2 * life + 1.0;
     let turn = atan2(y, x) + wound * log(max(r, 0.15) / (0.8 * r + 1.0)) - TAIL;
     let wide = mix(1.15, 0.2, smoothstep(0.15, 1.6, r));
-    let within = exp(-r * r / (2.4 * 2.4))
-      * (1.0 - smoothstep(3.2, 4.2, r))
-      * grown;
+    let within =
+      exp(-r * r / (2.4 * 2.4)) * (1.0 - smoothstep(3.2, 4.2, r)) * grown;
     let banded = frontAt(turn, wide);
     out.front = max(out.front, within * banded);
-    out.cold = max(
-      out.cold,
-      smoothstep(0.1, 0.6, -sin(turn))
-        * exp(-r * r / (1.8 * 1.8))
-        * smoothstep(0.3, 0.7, r)
-        * grown
-        * (1.0 - banded),
-    );
+    out.cold =
+      max(
+        out.cold,
+        smoothstep(0.1, 0.6, -sin(turn))
+          * exp(-r * r / (1.8 * 1.8))
+          * smoothstep(0.3, 0.7, r)
+          * grown
+          * (1.0 - banded),
+      );
     let shielded = within * bandAt(turn, wide, 2.5, 0.5);
     if (shielded > 0.001) {
       out.shield = max(out.shield, shielded);
       // Where two shields meet, each grain counts by its own: no seam.
       let weight = shielded * shielded;
       weighed += weight;
-      out.grain += noise3(
-        vec3f(3.5 * cos(turn), 3.5 * sin(turn), 0.7 * r + f32(id)),
-        53u,
-      )
-        * smoothstep(0.25, 0.7, r)
-        * weight;
+      out.grain +=
+        noise3(vec3f(3.5 * cos(turn), 3.5 * sin(turn), 0.7 * r + f32(id)), 53u)
+          * smoothstep(0.25, 0.7, r)
+          * weight;
     }
   }
   out.grain /= max(weighed, 1e-6);
@@ -208,29 +214,38 @@ fn regimeAt(spot: vec3f) -> Regime {
   // The clear belts' sky, which every other regime is laid over in turn.
   var sky = Row(vec4f(0.2 * n2 - 0.45, 0.9, 0.0, 1.0), vec2f(1000.0, 2600.0));
   // Mid-latitude fair weather: fields of cumulus in patches.
-  sky = lay(
-    sky,
-    Row(
-      vec4f(0.35 * n1 + 0.25 * n2 + 0.1 * n3 + 0.05, 0.9, 0.0, 1.0),
-      vec2f(1100.0, 3200.0),
-    ),
-    track,
-  );
+  sky =
+    lay(
+      sky,
+      Row(
+        vec4f(0.35 * n1 + 0.25 * n2 + 0.1 * n3 + 0.05, 0.9, 0.0, 1.0),
+        vec2f(1100.0, 3200.0),
+      ),
+      track,
+    );
   // Trade cumulus, clumped into flowers and arcs.
-  sky = lay(
-    sky,
-    Row(vec4f(0.3 * n2 + 0.22 * n3 - 0.05, 0.8, 0.0, 1.0), vec2f(650.0, 2100.0)),
-    bell(absLat, 15.0, 8.0),
-  );
+  sky =
+    lay(
+      sky,
+      Row(
+        vec4f(0.3 * n2 + 0.22 * n3 - 0.05, 0.8, 0.0, 1.0),
+        vec2f(650.0, 2100.0),
+      ),
+      bell(absLat, 15.0, 8.0),
+    );
   // Stratocumulus decks in the subtropics and over the polar seas.
-  sky = lay(
-    sky,
-    Row(vec4f(0.15 * n3 + 0.1 * n2 + 0.15, 0.75, 0.3, 1.5), vec2f(700.0, 1600.0)),
-    max(
-      bell(absLat, 30.0, 11.0) * smoothstep(0.05, 0.3, n1),
-      polar * smoothstep(-0.35, 0.15, n1 + 0.5 * n2),
-    ),
-  );
+  sky =
+    lay(
+      sky,
+      Row(
+        vec4f(0.15 * n3 + 0.1 * n2 + 0.15, 0.75, 0.3, 1.5),
+        vec2f(700.0, 1600.0),
+      ),
+      max(
+        bell(absLat, 30.0, 11.0) * smoothstep(0.05, 0.3, n1),
+        polar * smoothstep(-0.35, 0.15, n1 + 0.5 * n2),
+      ),
+    );
 
   var ice = 0.6 * track * smoothstep(0.0, 0.5, 0.6 * n1 - 0.5 * n0 + 0.1);
   if (track > 0.03) {
@@ -240,42 +255,48 @@ fn regimeAt(spot: vec3f) -> Regime {
     let front = storm.front * tracked;
     // The cold air behind a front breaks into cumulus, with clear air
     // between its fields.
-    sky = lay(
-      sky,
-      Row(vec4f(0.2 * n3 - 0.2, 0.9, 0.0, 1.0), vec2f(800.0, 2600.0)),
-      storm.cold * tracked * smoothstep(-0.25, 0.2, n3),
-    );
+    sky =
+      lay(
+        sky,
+        Row(vec4f(0.2 * n3 - 0.2, 0.9, 0.0, 1.0), vec2f(800.0, 2600.0)),
+        storm.cold * tracked * smoothstep(-0.25, 0.2, n3),
+      );
     // The band comes in out of clear air along its streaks, so its edge is
     // ragged; a weak front, and a front's tail, breaks into cumulus; it thins
     // to a veil toward its feathered side. Whole before the band's cloud
     // begins, so nothing of the sky under it shows in its edge.
-    sky = lay(
-      sky,
-      Row(
-        vec4f(
-          mix(-0.45, 0.5, smoothstep(0.03, 0.5, front))
-            + 0.45 * storm.grain
-            + 0.2 * n3
-            + 0.1 * n2,
-          mix(0.9, 0.3, smoothstep(0.2, 0.7, front)),
-          0.6,
-          front * front * (0.9 * storm.grain + 1.5),
+    sky =
+      lay(
+        sky,
+        Row(
+          vec4f(
+            mix(-0.45, 0.5, smoothstep(0.03, 0.5, front))
+              + 0.45 * storm.grain
+              + 0.2 * n3
+              + 0.1 * n2,
+            mix(0.9, 0.3, smoothstep(0.2, 0.7, front)),
+            0.6,
+            front * front * (0.9 * storm.grain + 1.5),
+          ),
+          vec2f(900.0, 6000.0 * front + 2500.0),
         ),
-        vec2f(900.0, 6000.0 * front + 2500.0),
-      ),
-      smoothstep(0.0, 0.04, front),
-    );
+        smoothstep(0.0, 0.04, front),
+      );
     ice = max(ice, storm.shield * tracked * (0.5 * storm.grain + 0.6));
   }
 
   // Deep convection in clusters along the ITCZ, each under its anvil.
   let convecting = 0.7 * n2 + 0.3 * n3 + 0.15 * n1;
   let deep = itcz * smoothstep(-0.05, 0.3, convecting);
-  sky = lay(
-    sky,
-    Row(vec4f(0.5 * deep - 0.1, 0.55, 0.0, max(deep, 1.0)), vec2f(700.0, HIGHEST_TOP - 500.0)),
-    deep,
-  );
+  sky =
+    lay(
+      sky,
+      Row(
+        vec4f(0.5 * deep - 0.1, 0.55, 0.0, max(deep, 1.0)),
+        vec2f(700.0, HIGHEST_TOP - 500.0),
+      ),
+      deep,
+    );
   ice = max(ice, 0.9 * itcz * smoothstep(-0.25, 0.15, convecting));
   return Regime(sky, ice);
 }
@@ -286,12 +307,24 @@ fn cubeWay(face: u32, at: vec2u, size: u32) -> vec3f {
   let uv = (vec2f(at) + 0.5) / f32(size) * 2.0 - 1.0;
   var way: vec3f;
   switch face {
-    case 0u: { way = vec3f(1.0, -uv.y, -uv.x); }
-    case 1u: { way = vec3f(-1.0, -uv.y, uv.x); }
-    case 2u: { way = vec3f(uv.x, 1.0, uv.y); }
-    case 3u: { way = vec3f(uv.x, -1.0, -uv.y); }
-    case 4u: { way = vec3f(uv.x, -uv.y, 1.0); }
-    default: { way = vec3f(-uv.x, -uv.y, -1.0); }
+    case 0u: {
+      way = vec3f(1.0, -uv.y, -uv.x);
+    }
+    case 1u: {
+      way = vec3f(-1.0, -uv.y, uv.x);
+    }
+    case 2u: {
+      way = vec3f(uv.x, 1.0, uv.y);
+    }
+    case 3u: {
+      way = vec3f(uv.x, -1.0, -uv.y);
+    }
+    case 4u: {
+      way = vec3f(uv.x, -uv.y, 1.0);
+    }
+    default: {
+      way = vec3f(-uv.x, -uv.y, -1.0);
+    }
   }
   return normalize(way);
 }
