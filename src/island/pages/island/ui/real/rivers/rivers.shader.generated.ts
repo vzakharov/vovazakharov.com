@@ -236,8 +236,7 @@ fn riverFragment(in: RiverVarying) -> RiverOut {
   let upward = max(dot(-in.about / away, normal), 0.0);
   let lift = min(0.03 * away, room * upward) * far * channel;
   let deeper = RIVER_DEEPER * clamp(column, 0.0, RIVER_DEEPER_UP_TO);
-  out.depth =
-    min(in.clip.z * (away / max(away - lift, 1.0) + deeper), 1.0);
+  out.depth = min(in.clip.z * (away / max(away - lift, 1.0) + deeper), 1.0);
   return out;
 }
 `,
