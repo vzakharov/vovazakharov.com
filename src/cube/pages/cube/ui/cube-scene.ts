@@ -9,6 +9,7 @@ import {
   farSideOf,
   type InRoomOf,
   type Outside,
+  planted,
   type Pose,
   type Posed,
   type Quad,
@@ -16,6 +17,7 @@ import {
   type Whereabouts,
 } from '@/cube/entities/world';
 import type { Charting } from '@/cube/features/atlas';
+import { POINTS_WITHIN } from '@/cube/features/happenings';
 
 import {
   acrossOf,
@@ -36,6 +38,7 @@ import { build, type Building, type Mesh, type SignOf } from './cube-mesh';
 import { goingOn, type Heard } from './going-on';
 import { heldTiming } from './pass-timer';
 import { createPortalView } from './portal-view';
+import { openPortalsNear } from './portals-near';
 import { type Hinting, keyedQuality } from './quality';
 import { createRenderer, type Drawing, type Renderer } from './renderer';
 
@@ -180,6 +183,8 @@ export function mountCube(
     renderer: () => (disposed ? null : renderer),
   });
 
+  const portalsNear = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
+
   const takenKey = (): string => (taken === null ? '' : roomKey(taken.room));
 
   const upload = async (
@@ -239,7 +244,7 @@ export function mountCube(
       renderer.uploadBoards([...mesh.boards, ...plaques.boards]);
       uploadedPlaques = plaques.key;
     }
-    const { quads, heard } = goingOn(mesh, clock);
+    const { quads, heard } = goingOn(mesh, clock, portalsNear.near);
     onHeard(heard, outdoor?.outside ?? pose);
     const leaf = mesh.leaf(door);
     const inRooms = [...moving, ...leaf, ...staged, ...quads, ...plaques.cords];
@@ -402,6 +407,7 @@ export function mountCube(
       disposed = true;
       cancelAnimationFrame(frame);
       quality.dispose();
+      portalsNear.dispose();
       renderer?.dispose();
     },
   };

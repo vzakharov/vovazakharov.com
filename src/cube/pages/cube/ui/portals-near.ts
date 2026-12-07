@@ -1,0 +1,163 @@
+import { z } from 'zod';
+
+import { asError } from '@/kernel/shared/lib/error-class';
+
+import { answer, committed, openKept } from '@/scene/shared/lib/indexed-db';
+
+import { type DoorWall, type Room, roomKey } from '@/cube/entities/world';
+import type { PortalsNear } from '@/cube/features/happenings';
+
+import type { NearAnswer, NearAsked } from './portals-near-protocol';
+
+const DATABASE = 'cube-portals-near';
+const NEAR = 'near';
+
+const bigintSchema = z.string().regex(/^-?\d+$/u);
+
+const rowSchema = z.object({
+  world: z.string(),
+  reach: z.number().int(),
+  n: z.number().int(),
+  x: bigintSchema,
+  y: bigintSchema,
+  wall: z
+    .object({ x: bigintSchema, y: bigintSchema, isEast: z.boolean() })
+    .nullable(),
+});
+
+type Row = z.infer<typeof rowSchema>;
+type KeptWall = NonNullable<Row['wall']>;
+
+const keptWall = ({ x, y, isEast }: DoorWall): KeptWall => ({
+  x: String(x),
+  y: String(y),
+  isEast,
+});
+
+/** `wall` as kept, back on `room`'s floor. */
+const wallIn = ({ n }: Room, { x, y, isEast }: KeptWall): DoorWall => ({
+  n,
+  x: BigInt(x),
+  y: BigInt(y),
+  isEast,
+});
+
+/** The search for portals near rooms, and its end. */
+type NearSearch = { near: PortalsNear; dispose: () => void };
+
+/**
+ * The portal door within `reach` of each room `near` is asked about: from
+ * memory, else from the browser's IndexedDB under `[world, reach, n, x, y]`,
+ * else searched for in a worker and kept — so one browser searches around a
+ * room once, and a re-planted world, its seed another, starts blank. A room
+ * is unknown until its answer is in. A browser that keeps nothing searches
+ * again on each page load; `onError` hears a search that failed.
+ */
+export function openPortalsNear(
+  world: string,
+  reach: number,
+  onError: (error: Error) => void,
+): NearSearch {
+  const known = new Map<string, DoorWall | null>();
+  const asked = new Set<string>();
+  let worker: Worker | null = null;
+  let keeps = true;
+  const database = openKept(DATABASE, (opened) => {
+    opened.createObjectStore(NEAR, {
+      keyPath: ['world', 'reach', 'n', 'x', 'y'],
+    });
+  }).then((opened) => {
+    // A newer build asking to upgrade gets the database rather than waiting.
+    opened?.addEventListener('versionchange', () => {
+      opened.close();
+    });
+    return opened;
+  });
+  /** The database while the browser keeps one; the answers stay the same without. */
+  const kept = async (): Promise<IDBDatabase | undefined> =>
+    keeps ? database : undefined;
+  const refused = (): void => {
+    keeps = false;
+  };
+
+  const rowKey = ({ n, x, y }: Room) => [world, reach, n, String(x), String(y)];
+
+  const recall = async (room: Room): Promise<unknown> => {
+    const opened = await kept();
+    if (opened === undefined) return undefined;
+    const store = opened.transaction(NEAR, 'readonly').objectStore(NEAR);
+    return answer<unknown>(store.get(rowKey(room)));
+  };
+
+  const keep = async (room: Room, wall: DoorWall | null): Promise<void> => {
+    const opened = await kept();
+    if (opened === undefined) return;
+    const store = opened.transaction(NEAR, 'readwrite').objectStore(NEAR);
+    const { n, x, y } = room;
+    const row: Row = {
+      world,
+      reach,
+      n,
+      x: String(x),
+      y: String(y),
+      wall: wall === null ? null : keptWall(wall),
+    };
+    store.put(row);
+    await committed(store.transaction);
+  };
+
+  const spawned = (): Worker => {
+    const started = new Worker(
+      new URL('portals-near-worker.ts', import.meta.url),
+      { type: 'module' },
+    );
+    started.addEventListener('message', (event: MessageEvent<NearAnswer>) => {
+      const found = event.data;
+      if ('failed' in found) {
+        onError(new Error(`portal search: ${found.failed}`));
+        return;
+      }
+      known.set(roomKey(found.room), found.wall);
+      keep(found.room, found.wall).catch(refused);
+    });
+    started.addEventListener('error', (event) => {
+      onError(new Error(`portal search: ${event.message}`));
+    });
+    return started;
+  };
+
+  const search = (room: Room): void => {
+    worker ??= spawned();
+    const asking: NearAsked = { room, seed: world, reach };
+    worker.postMessage(asking, []);
+  };
+
+  const recalled = async (room: Room): Promise<void> => {
+    // A browser refusing the read leaves the search to answer, as it would
+    // for a room never searched.
+    const raw = await recall(room).catch(refused);
+    if (raw === undefined) {
+      search(room);
+      return;
+    }
+    const { wall } = rowSchema.parse(raw);
+    known.set(roomKey(room), wall === null ? null : wallIn(room, wall));
+  };
+
+  return {
+    near: (room) => {
+      const key = roomKey(room);
+      if (known.has(key)) return known.get(key);
+      if (!asked.has(key)) {
+        asked.add(key);
+        recalled(room).catch((error: unknown) => {
+          onError(asError(error));
+        });
+      }
+      return known.get(key);
+    },
+    dispose: () => {
+      worker?.terminate();
+    },
+  };
+}

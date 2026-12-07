@@ -7,7 +7,7 @@ import { type HappeningKind, type Pace, PACES } from './kinds';
 import { balloon, chairs } from './lingering';
 import { ball, cat, paper } from './passing';
 import { playing } from './schedule';
-import { type Act, type Happening, NOTHING } from './staging';
+import { type Act, type Happening, NOTHING, type PortalsNear } from './staging';
 import { hand, shadow } from './traces';
 import { footsteps, knock, phone } from './unseen';
 
@@ -43,13 +43,14 @@ export const secondsAt = ({ hour, seconds }: Clock): number =>
  * What goes on by itself in `setting`'s room on floor `n` at `clock`: the
  * quads of that instant in the room's frame and the sounds it is making. A
  * function of the room and the instant alone — never of who is there or
- * where they look — so everyone in a place at a moment gets one answer;
- * nearly always it is `NOTHING` itself.
+ * where they look — so everyone in a place at a moment gets one answer, once
+ * `portalNear` has answered for it; nearly always it is `NOTHING` itself.
  */
 export function happening(
   setting: Setting,
   n: number,
   clock: Clock,
+  portalNear: PortalsNear,
 ): Happening {
   const now = secondsAt(clock);
   const played = PACE_NAMES.flatMap((pace) => {
@@ -64,6 +65,7 @@ export function happening(
         lastsFor,
         age: now - sinceEpoch,
         chance,
+        portalNear,
       }),
     ].filter((act) => act !== NOTHING);
   });

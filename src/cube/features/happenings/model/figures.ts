@@ -1,11 +1,14 @@
 import { lerp } from '@/scene/shared/lib/ease';
 
 import {
+  doorwayMiddle,
   face,
+  minus,
   plus,
   type Quad,
   type Room,
   times,
+  unit,
   UP,
   type Vec3,
 } from '@/cube/entities/world';
@@ -20,11 +23,22 @@ import {
   sideAt,
   SIDES,
 } from '../lib/side';
-import { bar, block, forward, heading, type Made, tilted } from '../lib/solid';
-import { type Act, shown } from './staging';
+import {
+  bar,
+  block,
+  forward,
+  heading,
+  type Made,
+  tilted,
+  yawTo,
+} from '../lib/solid';
+import { type Act, NOTHING, shown } from './staging';
 
-/** An arm: swung forward from hanging and spread out from the body, radians. */
-type Arm = { armSwing: number; splayed: number };
+/**
+ * An arm: swung forward from hanging and spread out from the body, radians;
+ * or held straight out at a point of the room's frame.
+ */
+type Arm = { armSwing: number; splayed: number } | { toward: Vec3 };
 
 /** How a figure holds itself. */
 type Stance = {
@@ -85,13 +99,16 @@ export function figureAt(
     right,
     clothes,
   );
-  const held = arms.flatMap(({ armSwing: swung, splayed }, index) => {
+  const held = arms.flatMap((arm, index) => {
     const out = times(right, index === 0 ? -1 : 1);
-    const along = tilted(tilted(down, ahead, swung), out, splayed);
     const shoulder = plus(
       plus(neck, times(spine, -0.04 * tall)),
       times(out, 0.19 * tall),
     );
+    const along =
+      'toward' in arm
+        ? unit(minus(arm.toward, shoulder))
+        : tilted(tilted(down, ahead, arm.armSwing), out, arm.splayed);
     return bar(
       room,
       [shoulder, plus(shoulder, times(along, 0.36 * tall))],
@@ -154,11 +171,19 @@ const DUMMY: Dress = {
 /** How long a mannequin holds a pose, in seconds. */
 const POSE_HELD = 60;
 
+/** How many rooms each way from its own a mannequin points at a portal within. */
+export const POINTS_WITHIN = 2;
+
 /**
  * A shop mannequin on its stand, in a pose of its own for each minute it is
- * there: nobody sees it move.
+ * there: nobody sees it move. With a portal door within `POINTS_WITHIN` rooms
+ * every pose turns to the door and points the right arm straight at it,
+ * through whatever stands between. It is not there until the search for the
+ * portal has answered.
  */
-export const mannequin: Act = ({ setting, age, chance }) => {
+export const mannequin: Act = ({ setting, age, chance, portalNear }) => {
+  const portal = portalNear(setting.room);
+  if (portal === undefined) return NOTHING;
   const pose = Math.floor(age / POSE_HELD);
   const arm = (index: number): Arm => ({
     armSwing: 2.6 * chance('raise', 2 * pose + index),
@@ -170,6 +195,7 @@ export const mannequin: Act = ({ setting, age, chance }) => {
     0.004,
     inLane(chance('v')),
   ];
+  const door = portal === null ? null : doorwayMiddle(setting.room, portal);
   return shown([
     face(
       [feet[0] - 0.04, 0.004, feet[2] - 0.04],
@@ -181,11 +207,11 @@ export const mannequin: Act = ({ setting, age, chance }) => {
     ...figureAt(
       setting.room,
       feet,
-      2 * Math.PI * chance('yaw'),
+      door === null ? 2 * Math.PI * chance('yaw') : yawTo(feet, door),
       GROWN,
       {
-        arms: [arm(0), arm(1)],
-        headTurn: 2.4 * (chance('head', pose) - 0.5),
+        arms: [arm(0), door === null ? arm(1) : { toward: door }],
+        headTurn: door === null ? 2.4 * (chance('head', pose) - 0.5) : 0,
         bowed: 0.3 * (chance('lean', pose) - 0.5),
       },
       DUMMY,

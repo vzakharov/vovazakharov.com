@@ -33,16 +33,19 @@ describe('doorwayMiddle', () => {
   });
 });
 
+/** How far a point of a room's frame lies from the room's middle, across the floor. */
+const far = ([east, , south]: readonly number[]): number =>
+  Math.hypot((east ?? 0) - 0.5, (south ?? 0) - 0.5);
+
 describe('portalNear', () => {
   const portals = portalsOf(rolled, N);
 
   it('finds the portal of a room’s own wall, or one nearer', () => {
     for (const { wall } of portals.slice(0, 20)) {
-      const room = { n: N, x: wall.x, y: wall.y };
+      const { x, y } = wall;
+      const room = { n: N, x, y };
       const near = portalNear(rolled, room, REACH);
       assert.ok(near !== null);
-      const far = ([east, , south]: readonly number[]) =>
-        Math.hypot((east ?? 0) - 0.5, (south ?? 0) - 0.5);
       assert.ok(
         far(doorwayMiddle(room, near)) <= far(doorwayMiddle(room, wall)),
       );

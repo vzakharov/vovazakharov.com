@@ -13,11 +13,7 @@ export function doorwayMiddle(room: Room, wall: DoorWall): Vec3 {
     0,
     DOORWAY_CUT.height / 2,
   );
-  return [
-    east + Number(wall.x - room.x),
-    up,
-    south + Number(wall.y - room.y),
-  ];
+  return [east + Number(wall.x - room.x), up, south + Number(wall.y - room.y)];
 }
 
 /**
