@@ -49,3 +49,32 @@ items:
     updated: [2026-12-07T09:00:00.000Z, agent:board]
     box: [23500, 4980, 1160, yellow]
     text: 'To fix: the cover, sticker patches, the glint oval, the night sheen, the pink rim, pale land.'
+  - id: z-third-reference
+    type: zone
+    updated: [2026-12-07T15:00:00.000Z, agent:board]
+    box: [24780, 4900, 1240, 1320, gray]
+    text: 'Where the run starts: four poses at 0bba89c4'
+  - id: img-third-reference-globe
+    type: image
+    updated: [2026-12-07T15:00:00.000Z, agent:board]
+    box: [24820, 4980, 560]
+    src: images/third-reference-globe.webp
+    text: 'Pose "globe", 15,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot globe:8.02614,-5.23094,15000000,0,0`. A blotchy blue disc with white sticker patches, pale land and a pink rim; the weave shows from 8,000 km, not from here.'
+  - id: img-third-reference-low-up
+    type: image
+    updated: [2026-12-07T15:00:00.000Z, agent:board]
+    box: [25420, 4980, 560]
+    src: images/third-reference-low-up.webp
+    text: 'Pose "low-up", 400 m up looking at the biggest cloud. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot low-up:6.54648,-5.24129,400,197.1,35`. A white knobbed crown over a long flat slab; the thin high layer above it runs in rows.'
+  - id: img-third-reference-up5
+    type: image
+    updated: [2026-12-07T15:00:00.000Z, agent:board]
+    box: [24820, 5600, 560]
+    src: images/third-reference-up5.webp
+    text: 'Pose "up5", at the sea looking toward the far coast. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot up5:19.968265,4.7460,2,0,5`. Turquoise sea and separate grey-bottomed heaps, all of much the same size.'
+  - id: img-third-reference-river
+    type: image
+    updated: [2026-12-07T15:00:00.000Z, agent:board]
+    box: [25420, 5600, 560]
+    src: images/third-reference-river.webp
+    text: 'Pose "river", 1 km over the river. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot river:-1.18493,6.13635,1063.1,76.4,17.2`. The box cloud: a sheer wall under a flat top, with upright slivers beside it; the grey strip runs along the river below.'
