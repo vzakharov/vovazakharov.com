@@ -33,7 +33,7 @@ const FINEST_DRAINAGE = 10;
 /** A river is carved from the water the land's mean runoff gathers over this many cells, and from `LEAST_RIVER` m³/s at least. */
 const RIVER_CELLS = 30;
 const LEAST_RIVER = 10;
-/** A river's course keeps to, and its water settles onto, the ground drawn without bends shorter than this, metres. */
+/** A river's water settles onto the ground drawn without bends shorter than this, metres. */
 const SETTLE_CUT = 60;
 
 /** The finest drainage grid whose land stays within `LAND_CELLS`. */
@@ -108,10 +108,11 @@ export function worldRivers(
     LEAST_RIVER,
     (RIVER_CELLS * edge ** 2 * meanRunoff(drainage, edge)) / SECONDS_A_YEAR,
   );
-  const fine = (p: Vec3) => heightAtSphere(coast, seed, p, SETTLE_CUT);
   return {
     drainage,
-    network: settled(riverNetwork(drainage, level, world, least, fine), fine),
+    network: settled(riverNetwork(drainage, level, world, least), (p) =>
+      heightAtSphere(coast, seed, p, SETTLE_CUT),
+    ),
   };
 }
 
