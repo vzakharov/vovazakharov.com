@@ -24,6 +24,7 @@ import {
   pastDoorway,
   placed,
   planted,
+  plaquesSeen,
   type Pose,
   priceOf,
   type Quad,
@@ -52,6 +53,7 @@ import { pack, type RoomLook, type Scenery } from '../lib/mesh';
 import { roomLooks } from '../lib/room-look';
 import type { Boards } from './board-textures';
 import { hintBoards } from './hint-board';
+import { type Plaques, plaquesAt } from './plaque-board';
 import { drawPoster, POSTER } from './poster-board';
 import { drawBoard } from './sign-board';
 
@@ -66,14 +68,16 @@ export type SignOf = (room: Room) => Sign | null;
 /**
  * One room's view: its faces, the pill taken left off its shelf, its boards,
  * `stood`, a frame's moving quads where the view has their rooms, `leaf`, the
- * leaf of the door it was built open as a frame's `door` swings it, and the
- * settings of the rooms whose happenings it shows.
+ * leaf of the door it was built open as a frame's `door` swings it,
+ * `plaques`, those hanging at an instant, and the settings of the rooms whose
+ * happenings it shows.
  */
 export type Mesh = {
   faces: (taken: InRoomOf | null) => Scenery;
   stood: (moving: readonly Quad[]) => Scenery;
   leaf: (door: Ajar | null) => Quad[];
   boards: readonly Boards[];
+  plaques: (epochMs: number) => Plaques;
   signOf: SignOf;
   settings: readonly Setting[];
 };
@@ -182,8 +186,9 @@ const pastWall = (far: Facing, quads: readonly Quad[]): Quad[] =>
 
 /**
  * The mesh for an eye at `pose`, seeing through the door `opened` as its
- * opener alone does; given `through`, a portal's far side, only what lies
- * past that wall, and `pose` must be in the room past it. Its floor's holes
+ * opener alone does, into the room behind it unless it leads `elsewhere`;
+ * given `through`, a portal's far side, only what lies past that wall, and
+ * `pose` must be in the room past it. Its floor's holes
  * are resolved first, since they decide which rooms of the floor below it
  * sees, and only then those rooms' own; which rooms sell is read off the
  * same answers. What it awaits is resolved once per room, so a pill taken
@@ -195,8 +200,9 @@ export async function build(
   bought: Holdings,
   opened: Ajar | null,
   through: Facing | null = null,
+  elsewhere = false,
 ): Promise<Mesh> {
-  const whole = sight(pose, FAR, withOpen(walls, opened));
+  const whole = sight(pose, FAR, withOpen(walls, elsewhere ? null : opened));
   const seen = through === null ? whole : sightBeyond(through, whole);
   const kept = (quads: readonly Quad[]): readonly Quad[] =>
     through === null ? quads : pastWall(through, quads);
@@ -216,6 +222,7 @@ export async function build(
     signPost(sign, room, placed(pose, room)),
   );
   const lookOf = roomLooks(pose, walls, rolledTraits);
+  const paper = (facets: readonly Facet[]) => asPaper(facets, lookOf);
   const settings = [...full.near, ...full.below].map((room) =>
     settingOf(walls, rolledTraits, room, holeOf(room)),
   );
@@ -248,8 +255,9 @@ export async function build(
     boards: [
       ...signBoards(pose, signed, copy, lookOf),
       ...posterBoards(pose, landingsSeen(walls, full, holeOf), lookOf),
-      ...hintBoards(rolled, pose, full, (facets) => asPaper(facets, lookOf)),
+      ...hintBoards(rolled, pose, full, paper),
     ],
+    plaques: plaquesAt(rolled, pose, plaquesSeen(rolled, full), paper),
     // A frame whose door is another, or none, sees this one's leaf shut.
     leaf: (door) =>
       opened === null

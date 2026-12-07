@@ -17,6 +17,7 @@
     "pill:cube": "scripts/in-site.sh vova tsx src/cube/scripts/pill-cube.ts",
     "door:cube": "scripts/in-site.sh vova tsx src/cube/scripts/door-cube.ts",
     "portal:cube": "scripts/in-site.sh vova tsx src/cube/scripts/portal-cube.ts",
+    "mannequin:cube": "scripts/in-site.sh vova tsx src/cube/scripts/mannequin-cube.ts",
     "grip:cube": "scripts/in-site.sh vova tsx src/cube/scripts/grip-cube.ts",
     "shaders:cube": "tsx src/cube/scripts/shaders-cube.ts",
     "outside:cube": "scripts/in-site.sh vova tsx src/cube/scripts/outside-cube.ts",

@@ -5,6 +5,7 @@ import {
   type Doors,
   type DoorWall,
   type Facing,
+  fromOtherSide,
   type InRoom,
   isSameWall,
   type Pose,
@@ -111,6 +112,21 @@ export function swung(door: OpenDoor, pose: Pose, dt: number): OpenDoor | null {
 }
 
 /**
+ * `door` as the body still holds it among walls whose doors `isDoor` says:
+ * begun to shut where its wall has stopped being a door, so it is no way
+ * through.
+ */
+export function stillHeld(
+  door: OpenDoor | null,
+  isDoor: Doors['isDoor'] | undefined,
+): OpenDoor | null {
+  if (door?.shutAt !== null || isDoor === undefined || isDoor(door)) {
+    return door;
+  }
+  return { ...door, shutAt: door.openFor };
+}
+
+/**
  * The body's door after a frame of `dt` seconds that left it at `pose`: the
  * one it had, swung on, unless the frame's press `opened` another, or the
  * same one again once it had begun to shut.
@@ -144,11 +160,10 @@ export function carriedThrough(
   beyond: Ways['beyond'],
 ): { pose: Pose; door: OpenDoor } | null {
   if (door === null || beyond === undefined) return null;
-  const back: Facing = { ...door, toward: door.toward === 1 ? -1 : 1 };
+  const back = fromOtherSide(door);
   const gone = [door, back].find(
     (way) =>
-      isIn(to, roomBeyond(way)) &&
-      isIn(from, roomBeyond({ ...way, toward: way.toward === 1 ? -1 : 1 })),
+      isIn(to, roomBeyond(way)) && isIn(from, roomBeyond(fromOtherSide(way))),
   );
   const far = gone === undefined ? null : beyond(gone);
   if (gone === undefined || far === null) return null;
@@ -159,6 +174,10 @@ export function carriedThrough(
 /** A body at its pose, and the door it opened, until that door has shut behind it. */
 export type HoldingDoor = Posed & { door: OpenDoor | null };
 
-/** Whether the frame that left `from` and made a body with `door` open at `pose` carried it through a portal. */
+/**
+ * Whether the frame that left `from` and made a body with `door` open at
+ * `pose` carried it through a portal to another floor: one to its own floor
+ * leaves it where a floor's address still holds.
+ */
 export const isCarried = (from: Pose, { pose, door }: HoldingDoor): boolean =>
   door !== null && pose.n !== from.n;

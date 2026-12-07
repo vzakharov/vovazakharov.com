@@ -16,3 +16,6 @@ export const WALL_HALF = 0.012;
 
 /** The side of a room, in metres, to a visitor of its own floor's size. */
 export const ROOM_METRES = 5;
+
+/** One metre, in room sides. */
+export const METRE = 1 / ROOM_METRES;

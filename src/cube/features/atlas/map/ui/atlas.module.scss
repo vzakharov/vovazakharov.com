@@ -4,8 +4,10 @@
 .canvas {
   --atlas-fog: rgb(0 0 0 / 55%);
   --atlas-floor: rgb(235 228 210 / 85%);
+  --atlas-seen: rgb(150 144 128 / 85%);
   --atlas-wall: rgb(40 36 30 / 95%);
   --atlas-door: rgb(196 120 52 / 95%);
+  --atlas-door-seen: rgb(140 70 25 / 95%);
   --atlas-portal: rgb(52 118 214 / 95%);
   --atlas-me: rgb(214 48 48);
 

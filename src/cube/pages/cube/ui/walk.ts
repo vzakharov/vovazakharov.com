@@ -56,7 +56,8 @@ import {
   writeCheat,
 } from '../lib/start';
 import type { Selling } from './cube-mesh';
-import { type CubeScene, mountCube } from './cube-scene';
+import { mountCube } from './cube-scene';
+import type { CubeScene } from './cube-scene-contract';
 import { hear } from './hearing';
 import { type PillPrompt, pillPromptOf } from './pill-prompt';
 import { QUALITY_KEY } from './quality';
@@ -74,12 +75,6 @@ export type Walk = CubeScene & { answer: (said: Said) => void };
 /** From this floor down, the run's key is told `RUN_TOLD_FOR` s a visit. */
 const RUN_TOLD_FROM = 3;
 const RUN_TOLD_FOR = 6;
-
-const { isDoor } = plantedWalls;
-
-/** What the hand of a body at `pose` answers, among `here`'s shelf, `sign` and the doors. */
-const aimAt = (pose: Pose, here: Holed | null, sign: Sign | null) =>
-  aimOf(pose, { shelf: here?.shelf ?? null, sign, isDoor });
 
 /**
  * `open` hears a press on a sign in reach; `offering` whether one is open.
@@ -197,11 +192,18 @@ export function walk(
   const script = scripted({ reach, unreach, offer });
   /** The instant a frame is drawn at: a script's stopped clock, or the time. */
   const now = (): number => (input === null ? script.now() : Date.now());
-  /** The walls, a portal door leading where it does at the frame's instant. */
+  /**
+   * The walls at the frame's instant: an open portal leads where it does, and
+   * a shut one, a door all the same, into the room behind it.
+   */
   const ways = {
     ...plantedWalls,
     beyond: (door: Facing) => farSideOf(door, now()),
   };
+  const { isDoor } = ways;
+  /** What the hand of a body at `pose` answers, among `here`'s shelf, `sign` and the doors. */
+  const aimAt = (pose: Pose, here: Holed | null, sign: Sign | null) =>
+    aimOf(pose, { shelf: here?.shelf ?? null, sign, isDoor });
   /**
    * One frame of `abroad` out of doors, `dt` seconds on: the player once a
    * scene has put the body inside the cube, null while it is still out. A

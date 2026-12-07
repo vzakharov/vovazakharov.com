@@ -187,27 +187,22 @@ describe('lotSign, no wall to hang on', () => {
     assert.deepEqual(sign, { ...on(0.5, 0.2, 0, 1, true), kind: 'buy-more' });
   });
 
-  it('hangs it past a door to the next plain wall, and on the door’s wall only with none', () => {
-    // (2, 1) of the plus opens west only; its far side, east, holds a door,
-    // which keeps it on sale as a wall would.
+  it('sells no room with a door, whatever is bought, but keeps one bought', () => {
+    // (2, 1) of the plus opens west only, and holds a door east.
     const doored = wallsOpen(
       ['3/0/1', '3/1/1'],
       ['3/1/0', '3/1/1'],
       ['3/2/1E'],
     );
-    assert.deepEqual(lotSign(doored, new Map(), room(3, 2, 1), noEnds), {
-      ...on(0.5, 1, 0, -1),
-      kind: 'for-sale',
-    });
-    const allDoors = wallsOpen(
-      ['3/0/1', '3/1/1'],
-      ['3/1/0', '3/1/1'],
-      ['3/2/1E', '3/2/1', '3/2/0'],
+    assert.equal(lotSign(doored, new Map(), room(3, 2, 1), asked), null);
+    assert.equal(lotSign(doored, owned(middle), room(3, 2, 1), asked), null);
+    assert.deepEqual(
+      lotSign(doored, owned(room(3, 2, 1)), room(3, 2, 1), asked),
+      {
+        ...on(0, 0.5, 1, 0),
+        kind: 'yours',
+      },
     );
-    assert.deepEqual(lotSign(allDoors, new Map(), room(3, 2, 1), noEnds), {
-      ...on(1, 0.5, -1, 0),
-      kind: 'for-sale',
-    });
   });
 
   it('keeps it on the wall when the far side is a closed wall', () => {

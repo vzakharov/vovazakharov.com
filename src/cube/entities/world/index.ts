@@ -12,6 +12,7 @@ export {
   DOORWAY_CLEAR,
   DOORWAY_DEEP,
   type Facing,
+  fromOtherSide,
   leafLine,
 } from './model/door';
 export {
@@ -46,6 +47,7 @@ export {
 export { PILL_RADIUS, pillQuads } from './model/pill';
 export { plant } from './model/plant';
 export { planted } from './model/planted';
+export { type Plaque, plaqueQuads, plaquesSeen } from './model/plaque';
 export {
   type Beyond,
   beyondOf,
@@ -53,11 +55,13 @@ export {
   farSideOf,
   isBeyond,
   isPortal,
+  maintenanceOf,
   pastDoorway,
   roomBeyond,
   wayThrough,
 } from './model/portal';
-export { portalsOf } from './model/portals';
+export { doorwayMiddle, portalNear } from './model/portal-near';
+export { portalLaw, portalsOf } from './model/portals';
 export type {
   Gazing,
   InRoom,
@@ -82,6 +86,7 @@ export {
   isRoom,
   type Room,
   roomKey,
+  roomsAcross,
 } from './model/room';
 export {
   opens,

@@ -6,7 +6,7 @@
 
 import type { Turned } from '@/kernel/shared/typings';
 
-import type { Point } from '@/scene/shared/lib/plane';
+import type { Point, WithTilt } from '@/scene/shared/lib/plane';
 
 import type { Bent, Leaning } from '@/mushrooms/shared/lib/geometry';
 
@@ -39,7 +39,7 @@ const CAP_FOLLOW = {
 type Posed = OfSpecies & Stemmed & Tilted;
 
 /** A point on the stem's centreline and its tilt there, `t` from foot to top. */
-export type StemStation = Point & { tilt: number };
+export type StemStation = Point & WithTilt;
 
 /**
  * Turns `point` about the origin by `angle`, a positive angle moving whatever

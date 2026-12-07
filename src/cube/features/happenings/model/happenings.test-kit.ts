@@ -7,7 +7,10 @@ import { type Quad, type Setting, WALL_HALF } from '@/cube/entities/world';
 import { ACTS } from './happening';
 import { HAPPENING_KINDS, type HappeningKind, lastsOf } from './kinds';
 import { chancesOf } from './schedule';
-import type { Happening } from './staging';
+import type { Happening, PortalsNear } from './staging';
+
+/** A search for portals that found none near any room. */
+export const NONE_NEAR: PortalsNear = () => null;
 
 /** A room with a wall, a doorway and a closed corner: every kind fits it. */
 export const MIXED: Sides = [true, true, false, false];
@@ -81,6 +84,7 @@ export function playedAt(
   n: number,
   seconds: number,
   beat = 0,
+  portalNear: PortalsNear = NONE_NEAR,
 ): Happening {
   const { chance, lastsFor } = runOf(kind, setting, n, beat);
   return ACTS[kind]({
@@ -90,6 +94,7 @@ export function playedAt(
     lastsFor,
     age: seconds < 0 ? lastsFor + seconds : seconds,
     chance,
+    portalNear,
   });
 }
 

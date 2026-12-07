@@ -8,7 +8,7 @@
 
 import { keptIn } from '@/kernel/shared/cache';
 import { pick } from '@/kernel/shared/lib/collections';
-import type { WithId } from '@/kernel/shared/typings';
+import type { WithId, WithKey } from '@/kernel/shared/typings';
 
 import type { Point, Zoomed } from '@/scene/shared/lib/plane';
 
@@ -198,7 +198,7 @@ function cellAloft(lattice: Lattice, column: number, row: number): Aloft {
 }
 
 /** A cell's id, and its key as a perch (`perchName`). */
-type CellName = WithId & { key: string };
+type CellName = WithId & WithKey;
 
 /** The names of a cell, by column, then row. */
 type Names = Map<number, Map<number, CellName>>;

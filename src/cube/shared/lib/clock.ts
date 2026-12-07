@@ -11,6 +11,9 @@ import type { Seen } from './vec';
  */
 export type Clock = Timed & { hour: number };
 
+/** The shared clock's instant, in ms since the epoch: its minute picks where a portal leads. */
+export type AtEpoch = { epochMs: number };
+
 /** A scene seen from somewhere at an instant. */
 export type SeenAt = Clock & Seen;
 
