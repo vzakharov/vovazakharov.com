@@ -61,6 +61,7 @@ export {
   roomBeyond,
   wayThrough,
 } from './model/portal';
+export { doorwayMiddle, portalNear } from './model/portal-near';
 export { portalsOf } from './model/portals';
 export type {
   Gazing,
