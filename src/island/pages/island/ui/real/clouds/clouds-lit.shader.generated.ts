@@ -12,8 +12,7 @@ export const CLOUDS_LIT = wgsl(
   /* wgsl */ `
 /// What lights a cloud by night where the sun stands at \`lift\` to up, spread
 /// through it as the sky's light is: the night sky's fill and the moon, as
-/// high as it stands over the eye, both as the eye adapted to its own light
-/// sees them, so a cloud on the day side holds none of the night's.
+/// high as it stands over the eye, each as dim as the cloud's own day makes it.
 fn cloudNight(lift: f32) -> vec3f {
   let moon = max(dot(frame.moon.xyz, frame.zenith.xyz), 0.0);
   return nightSkylightAt(lift) + moonlightAt(lift) * moon;
