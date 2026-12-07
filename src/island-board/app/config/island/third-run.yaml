@@ -309,8 +309,8 @@ items:
     text: 'Diagnostic, jitter pinned at pose "strafe". The specks go, so the jitter made them. The lattice comes back as thin dark bands cut across the left and middle heaps.'
   - id: z-third-clouds-far
     type: zone
-    updated: [2026-12-07T21:36:00.000Z, agent:board]
-    box: [17320, 10760, 1240, 6040, blue]
+    updated: [2026-12-07T23:13:53.000Z, agent:board]
+    box: [17320, 10760, 1240, 10520, blue]
     text: 'Clouds from far (globe and orbit), 12-07'
   - id: third-clouds-far-todo
     type: sticky
@@ -411,7 +411,7 @@ items:
     updated: [2026-12-07T21:36:00.000Z, agent:board]
     box: [17960, 15500, 560]
     src: images/third-clouds-far-camo-wallpaper-after.webp
-    text: 'After, the same pose (96af4c9b1). Fixed: the weather''s lump is two octaves, frayed and shaped by one soft ramp instead of two hard thresholds, so density varies within a patch and the rims fade. Open, in both: the straight seam down the frame where the ground turns from teal to violet.'
+    text: 'After, the same pose (96af4c9b1). Fixed: the weather''s lump is two octaves, frayed and shaped by one soft ramp instead of two hard thresholds, so density varies within a patch and the rims fade. Open, in both: the straight seam down the frame where the ground turns from teal to violet — the depth cut, per 5b48f1490 below.'
   - id: img-third-clouds-far-camo-orbit-before
     type: image
     updated: [2026-12-07T21:36:00.000Z, agent:board]
@@ -423,7 +423,91 @@ items:
     updated: [2026-12-07T21:36:00.000Z, agent:board]
     box: [17960, 16140, 560]
     src: images/third-clouds-far-camo-orbit-after.webp
-    text: 'FAIL, a regression: the same pose and change. The heaps no longer gather into fields; they spread evenly over sea and land, denser than before, and the clear gaps are gone.'
+    text: 'FAIL, a regression: the same pose and change. The heaps no longer gather into fields; they spread evenly over sea and land, denser than before, and the clear gaps are gone. Fixed by 832ac92f6, the lanes pair below.'
+  - id: img-third-clouds-far-lanes-orbit-before
+    type: image
+    updated: [2026-12-07T23:13:53.000Z, agent:board]
+    box: [17360, 16780, 560]
+    src: images/third-clouds-far-lanes-orbit-before.webp
+    text: 'Before, at 832ac92f6''s parent: heaps read the lump linearly, with a 0.3 floor. Pose "orbit". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot orbit:8.02614,-5.23094,133462.9,172.3,37.9`. The frame shows: heaps spread evenly to the horizon, no lanes.'
+  - id: img-third-clouds-far-lanes-orbit-after
+    type: image
+    updated: [2026-12-07T23:13:53.000Z, agent:board]
+    box: [17960, 16780, 560]
+    src: images/third-clouds-far-lanes-orbit-after.webp
+    text: 'After, the same pose (832ac92f6): heaps read the lump through 1.75 × smoothstep(0.2, 0.8). Fixed: clear lanes open between the fields again, and separate far fields show towards the horizon.'
+  - id: img-third-clouds-far-lanes-wallpaper-before
+    type: image
+    updated: [2026-12-07T23:13:53.000Z, agent:board]
+    box: [17360, 17420, 560]
+    src: images/third-clouds-far-lanes-wallpaper-before.webp
+    text: 'Before, the same change. Pose "wallpaper", 725 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot wallpaper:11.97849,8.60400,724811.6,17.1,14.9`. The frame shows: a pale haze of cloud over most of the frame, with specks.'
+  - id: img-third-clouds-far-lanes-wallpaper-after
+    type: image
+    updated: [2026-12-07T23:13:53.000Z, agent:board]
+    box: [17960, 17420, 560]
+    src: images/third-clouds-far-lanes-wallpaper-after.webp
+    text: 'After, the same pose and change. Fixed: clear sky opens between the cloud fields. Open: the specks remain, and so does the straight teal/violet seam down the frame.'
+  - id: img-third-clouds-far-lanes-strafe-before
+    type: image
+    updated: [2026-12-07T23:13:53.000Z, agent:board]
+    box: [17360, 18060, 560]
+    src: images/third-clouds-far-lanes-strafe-before.webp
+    text: 'Regression check, before. Pose "strafe". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot strafe:12.00847,0.07859,562.0,18.5,23.5`. The frame shows: heaps along the horizon over the river bend.'
+  - id: img-third-clouds-far-lanes-strafe-after
+    type: image
+    updated: [2026-12-07T23:13:53.000Z, agent:board]
+    box: [17960, 18060, 560]
+    src: images/third-clouds-far-lanes-strafe-after.webp
+    text: 'After, the same pose and change. No regression: heap sizes unchanged, one more heap left of centre.'
+  - id: img-third-clouds-far-lanes-veil-a-before
+    type: image
+    updated: [2026-12-07T23:13:53.000Z, agent:board]
+    box: [17360, 18700, 560]
+    src: images/third-clouds-far-lanes-veil-a-before.webp
+    text: 'Regression check, before. Pose "veil-a". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot veil-a:12.01418,0.06117,562.0,18.5,23.5`. The frame shows: three heaps on the horizon, a faint ghost over the river at the right.'
+  - id: img-third-clouds-far-lanes-veil-a-after
+    type: image
+    updated: [2026-12-07T23:13:53.000Z, agent:board]
+    box: [17960, 18700, 560]
+    src: images/third-clouds-far-lanes-veil-a-after.webp
+    text: 'After, the same pose and change. Heap sizes unchanged; a near heap now stands at the right edge, hanging the veil-a curtain below it.'
+  - id: img-third-clouds-far-lanes-haze700-before
+    type: image
+    updated: [2026-12-07T23:13:53.000Z, agent:board]
+    box: [17360, 19340, 560]
+    src: images/third-clouds-far-lanes-haze700-before.webp
+    text: 'Regression check, before. Pose "haze700". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot haze700:10.15142,-0.35535,695.1,359.9,19.9`. The frame shows: the big heap at the left, small ones along the horizon.'
+  - id: img-third-clouds-far-lanes-haze700-after
+    type: image
+    updated: [2026-12-07T23:13:53.000Z, agent:board]
+    box: [17960, 19340, 560]
+    src: images/third-clouds-far-lanes-haze700-after.webp
+    text: 'After, the same pose and change. No regression.'
+  - id: img-third-clouds-far-debug-lumppaint-orbit
+    type: image
+    updated: [2026-12-07T23:13:53.000Z, agent:board]
+    box: [17360, 19980, 560]
+    src: images/third-clouds-far-debug-lumppaint-orbit.webp
+    text: 'Diagnostic, pose "orbit" (5b48f1490): the lump as the heaps read it, painted ×3, white high, dark low. The far stretch reads a lump under 0.25, the near field 0.5–0.75.'
+  - id: img-third-clouds-far-debug-lumpbands-orbit
+    type: image
+    updated: [2026-12-07T23:13:53.000Z, agent:board]
+    box: [17960, 19980, 560]
+    src: images/third-clouds-far-debug-lumpbands-orbit.webp
+    text: 'Diagnostic, the same pose: the lump in bands, with the told and lump-fade terms.'
+  - id: img-third-clouds-far-debug-lumppaint-wallpaper
+    type: image
+    updated: [2026-12-07T23:13:53.000Z, agent:board]
+    box: [17360, 20620, 560]
+    src: images/third-clouds-far-debug-lumppaint-wallpaper.webp
+    text: 'Diagnostic, the lump painted at pose "wallpaper".'
+  - id: img-third-clouds-far-debug-lumpbands-wallpaper
+    type: image
+    updated: [2026-12-07T23:13:53.000Z, agent:board]
+    box: [17960, 20620, 560]
+    src: images/third-clouds-far-debug-lumpbands-wallpaper.webp
+    text: 'Diagnostic, the lump in bands at pose "wallpaper". The straight teal/violet seam is the depth cut, not the shade map: it shows with the cloud''s own front and is gone with a nearer one.'
   - id: z-third-rivers
     type: zone
     updated: [2026-12-07T22:31:31.000Z, agent:board]
