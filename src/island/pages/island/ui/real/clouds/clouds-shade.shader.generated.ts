@@ -6,6 +6,7 @@ import { wgsl } from '@/gpu/shared/shader';
 import { FRAME_BLOCK, SHADE_NUMBERS } from '@/island/shared/frame';
 
 import { CLOUDS_DECK } from './clouds-deck.shader.generated';
+import { CLOUDS_FIELD } from './clouds-field.shader.generated';
 import { CLOUDS_HEAPS } from './clouds-heaps.shader.generated';
 import { CLOUDS_NUMBERS } from './clouds-numbers';
 
@@ -90,6 +91,7 @@ fn cloudsShadeFarFragment(@builtin(position) at: vec4f) -> @location(0) vec4f {
   FRAME_BLOCK,
   SHADE_NUMBERS,
   CLOUDS_DECK,
+  CLOUDS_FIELD,
   CLOUDS_HEAPS,
   CLOUDS_NUMBERS,
 );
