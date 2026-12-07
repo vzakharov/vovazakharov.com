@@ -155,8 +155,8 @@ move) and the new one — and a member's report gives the command that reproduce
 the pose. The first case, also the operator's: a three.js twin, in `plain` and
 `fine`, of the renderer's first-tile frame (the inlet from 10 km), shot from a
 tree without the renderer's changes; the lead's tree shoots it into
-`docs/island/frames/baseline/`. The keeper lays that zone's four
-newest frames as a 2×2.
+`docs/island/frames/baseline/`. The keeper lays that zone's four newest frames
+as a 2×2.
 
 2026-12-02, 23:38Z and 23:41Z, to the lead:
 
@@ -255,41 +255,38 @@ unless it says otherwise.
 - **Headless WebGPU picks its browser by probing** for a build whose device
   survives a canvas present, instead of taking the newest.
 
-## The team
+## The third run
 
-| Package                                 | Model  | Session / agent                    | Branch                          | State     |
-| --------------------------------------- | ------ | ---------------------------------- | ------------------------------- | --------- |
-| WebGPU browser pick                     | Opus   | subagent in the lead's tree        | —                               | merged    |
-| Frame kit: `pages/cube` → `gpu`         | Opus   | `session_01WLCYzxre8n9X1ndG7AzorK` | `claude/island-gpu-kit`         | merged    |
-| Rivers as a pure model                  | Fable  | `session_01WLCZ111UWP7u4hHozNxAKA` | `claude/island-rivers`          | in flight |
-| Trees in `real`                         | Fable  | `session_01WLCYzxMpXsEPqwfD9YEGGg` | `claude/island-trees`           | in flight |
-| Outdoors: `widgets/outdoors` → `nature` | Fable  | `session_01WLCYzzo3PhgtskHu2t8cTJ` | `claude/island-nature-outdoors` | merged    |
-| Raw-WebGPU renderer, look `real`        | Fable  | `session_01WLCYzyBC6X23XW5L3Ne5hb` | `claude/island-real-renderer`   | in flight |
-| Air as GPU lookup tables                | Fable  | `session_01WLCYzyf6PejuFueosEusUb` | `claude/island-air-tables`      | merged    |
-| The sea on the planet, in `real`        | Fable  | `session_01WLCYzwPpKGuwKZKb3bVgQE` | `claude/island-sea`             | in flight |
-| Climate belts as a pure model           | Opus   | `session_01WLCYzyMuGtHLdewk2L953X` | `claude/island-climate`         | in flight |
-| The island board, kept for the run      | Sonnet | `session_01WLCYzwfFzxR58DaqNYATSk` | `claude/island-board`           | archived  |
-| Rivers as water, seated in the land     | Opus   | `session_01WLCYzw7Vo1TTER9UtswK4c` | `claude/island-river-water`     | merged    |
-| River water, second pass                | Opus   | `session_01WLCYzxqMVkujy5urqVGTgP` | `claude/island-river-water-2`   | merged    |
-| Clouds in `real`                        | Opus   | `session_01WLCYzwwRqtkDqsgcfCE49k` | `claude/island-real-clouds`     | merged    |
+Taken off the shelf 2026-12-07 ("/shelve take island"). The order, verbatim:
+"Ideally open subagents/subsessions (which one the choice is yours) under Opus,
+but give them detailed instructions on in which ways to handle the
+still-existing glitches and misrenderings. Also start a board keeping
+subsession". Then: "let's use English to save tokens"; "don't do too much stuff
+in parallel if using Fable subagents, we'll run out of 5-hour quota too soon,
+limit to 3 or so (for Opus, 5-7 is fine)".
 
-Each child's brief is its session's first message. The briefs' lasting
-decisions: the two extractions are pure moves judged on before/after cube frames
-against a measured noise floor; the renderer presents through a minimal blit
-until the kit lands and draws flat placeholders for sea and sky; the air tables
-follow Hillaire 2020, keep the cube's radiance convention, and are checked
-against the cube's fitted sky at a 9° sun; the air unit will fail `check:masd`
-as insignificant until wave 2 consumes it.
+The wave works `docs/island/second-run.md` § "Left", a brief a package under
+`docs/remove-before-merging/island-one-renderer-k590dv/briefs/`, `common.md`
+first. The lead split `clouds-march.wgsl` into span, field, cirrus and lit
+beforehand, so the two cloud sessions share that one file only.
 
-The board is published at https://claude.ai/artifact/QFpMrJiGMFhjx8PQUHy834 by
-the board keeper, which alone edits `src/island-board/**` on
-`claude/island-board` for the run; the lead sends it "add this" and merges its
-branch.
+| Package       | Model  | Session                            | Branch                       | State     |
+| ------------- | ------ | ---------------------------------- | ---------------------------- | --------- |
+| The board     | Sonnet | `session_01MZoAKEjv2zhzUXV1EZrwA2` | `claude/island-board`        | in flight |
+| `rivers-3`    | Opus   | SESSION_RIVERS                     | `claude/island-rivers-banks` | in flight |
+| `clouds-near` | Opus   | SESSION_NEAR                       | `claude/island-clouds-near`  | in flight |
+| `clouds-far`  | Opus   | SESSION_FAR                        | `claude/island-clouds-far`   | in flight |
+| `globe-light` | Opus   | SESSION_GLOBE                      | `claude/island-globe-light`  | in flight |
+
+The first two runs' team and its briefs' decisions:
+`git show 751df0b1:docs/island/plan.md`, § "The team". The board keeper alone
+edits `src/island-board/**`; each package sends it its pairs itself, and the
+lead merges its branch.
 
 ## For every team member
 
 You are one of several sessions building this in parallel; the lead session
-(`session_01WLCYzx9AHgVwSKJhKGdUch`) cut the packages and merges them. This file
+(`session_01MZoAKAGwx8MqiL1Mn5Fnxq`) cut the packages and merges them. This file
 is the lead's: read it, never edit it.
 
 - **Write English**, in your session and in everything you commit. A question a
@@ -329,8 +326,8 @@ is the lead's: read it, never edit it.
   valid external Instance reference no longer exists", your branch predates the
   browser pick: merge the lead's branch. Open your frames with `Read` and judge
   them yourself before reporting.
-- **Report once, when your brief's ending step is reached** (or you are blocked
-  for good): one `send_message` to the lead's session with your branch, its head
+- **Report when your brief says to, and when it ends** (or you are blocked for
+  good): one `send_message` to the lead's session with your branch, its head
   commit, what is built, what is left, what you need changed outside your files,
   and the paths of the frames that show it. Frames worth showing are committed
   as JPEGs under `docs/remove-before-merging/frames/<your package>/`.
@@ -347,12 +344,12 @@ is the lead's: read it, never edit it.
 
 ## Built, in flight, left
 
-Paused 2026-12-03 ("useful but not usable", "keep it as the starter for the
-next run"), taken up again and shelved 2026-12-05 ("finish what's finishable and
-then shelve"). **The next run reads, in this order**: `verdict.md` (the
-operator's five points, frames and poses); `second-run.md` (what was built
-against them and what is left, each with what its tests showed); this section;
-`revive.md` (their words, the decisions); the `reports/*.md` it takes up.
+Paused 2026-12-03 ("useful but not usable", "keep it as the starter for the next
+run"), taken up again and shelved 2026-12-05 ("finish what's finishable and then
+shelve"). **The next run reads, in this order**: `verdict.md` (the operator's
+five points, frames and poses); `second-run.md` (what was built against them and
+what is left, each with what its tests showed); this section; `revive.md` (their
+words, the decisions); the `reports/*.md` it takes up.
 
 - **Built, and on the page as the fourth look, `real` (key 4)**: a raw-WebGPU
   tile renderer with no three.js under it, on the frame kit
@@ -361,8 +358,8 @@ against them and what is left, each with what its tests showed); this section;
   with a report: the land coloured by climate belt (`reports/real-renderer.md`,
   `reports/climate.md`); trees with leaves and needles and a far canopy
   (`reports/trees.md`); rivers as water settled into carved valleys
-  (`reports/rivers.md`, `reports/river-water{,-2}.md`); a sea with FFT waves, sky
-  mirror, glitter, shallows and surf (`reports/sea.md`); a cloud shell
+  (`reports/rivers.md`, `reports/river-water{,-2}.md`); a sea with FFT waves,
+  sky mirror, glitter, shallows and surf (`reports/sea.md`); a cloud shell
   (`reports/real-clouds.md`).
 - **Built under it**: the cube's outdoors as `@/nature/shared/*`, the cube
   pixel-identical; the climate model; the drainage network, built in a worker;
@@ -375,8 +372,8 @@ against them and what is left, each with what its tests showed); this section;
   from the lead branch); the board,
   https://claude.ai/artifact/UNouoUqJVnpKeGgqNx3BrX (`claude/island-board`),
   every card a before/after pair.
-- **Left, first**: `second-run.md`'s list; shadows; frame time (10–23 fps on
-  the operator's machine, 7–8 under the cloud deck, where every ray runs out of
+- **Left, first**: `second-run.md`'s list; shadows; frame time (10–23 fps on the
+  operator's machine, 7–8 under the cloud deck, where every ray runs out of
   steps) and the temporal rung.
 - **Left, per package**: tree impostors and a far forest like the near one;
   lakes; displaced waves; a ground recipe and tree density per belt.
