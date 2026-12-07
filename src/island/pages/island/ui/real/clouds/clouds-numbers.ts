@@ -68,7 +68,7 @@ const SHAPE_TEXELS = ${f32(NOISE_SIZES.shape)};
 const DETAIL_TEXELS = ${f32(NOISE_SIZES.detail)};
 const CIRRUS_HEIGHT = ${f32(DECK.cirrus)};
 /// The wind that carries the deck, metres a second along the planet's axes.
-const CLOUDS_WIND = vec3f(${WIND.map(f32).join(', ')});
+const CLOUDS_WIND = vec3f(${WIND.map((speed) => f32(speed)).join(', ')});
 /// The deck's floor and roof: the lowest base, the highest top.
 const DECK_FLOOR = ${f32(DECK.floor)};
 const DECK_ROOF = ${f32(DECK.roof)};
