@@ -50,7 +50,7 @@ fn cirrusOn(dir: vec3f, cosine: f32) -> Clouded {
   }
   let lift = dot(normalize(centre), air.sun);
   let sun = airSunlight(CIRRUS_HEIGHT, lift);
-  let sky = airSkylight(CIRRUS_HEIGHT, lift) + cloudNight();
+  let sky = airSkylight(CIRRUS_HEIGHT, lift) + cloudNight(lift);
   let phase = 0.6 * henyeyCloud(dot(dir, air.sun), 0.75) + 0.4;
   let reach = airReach(dir, t);
   let light = thin * (sun * phase / (4.0 * PI) * 1.6 + sky / PI * 0.5);
