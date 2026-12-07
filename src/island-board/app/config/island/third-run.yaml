@@ -522,8 +522,8 @@ items:
     text: 'Diagnostic, the lump in bands at pose "wallpaper". The straight teal/violet seam is the depth cut, not the shade map: it shows with the cloud''s own front and is gone with a nearer one.'
   - id: z-third-rivers
     type: zone
-    updated: [2026-12-07T22:31:31.000Z, agent:board]
-    box: [18640, 10760, 1240, 11160, blue]
+    updated: [2026-12-07T23:46:08.000Z, agent:board]
+    box: [18640, 10760, 1240, 11800, blue]
     text: 'Rivers, 12-07'
   - id: third-rivers-todo
     type: sticky
@@ -613,7 +613,7 @@ items:
     updated: [2026-12-07T19:23:40.000Z, agent:board]
     box: [19280, 14860, 560]
     src: images/third-rivers-loading-after.webp
-    text: 'After, at 6190a2e30 on the same diagnostic build (frames at 0f9df1920). Fixed by b3be01d64 and d484047a0: the slabs and patches are gone. Open: one stand-in square still shows the ribbon''s full flood width as a pale band, at the bottom of the frame.'
+    text: 'After, at 6190a2e30 on the same diagnostic build (frames at 0f9df1920). Fixed by b3be01d64 and d484047a0: the slabs and patches are gone. Open: one stand-in square still shows the ribbon''s full flood width as a pale band, at the bottom of the frame. Fixed by 784cc26e1, the flood-rect pair below.'
   - id: img-third-rivers-overlap-e2-before
     type: image
     updated: [2026-12-07T20:15:19.000Z, agent:board]
@@ -728,6 +728,18 @@ items:
     box: [19280, 21260, 560]
     src: images/third-rivers-lift-orbit-after.webp
     text: 'After, the same pose and change. No visible change.'
+  - id: img-third-rivers-flood-rect-before
+    type: image
+    updated: [2026-12-07T23:46:08.000Z, agent:board]
+    box: [18680, 21900, 560]
+    src: images/third-rivers-flood-rect-before.webp
+    text: 'Before, at 784cc26e1''s parent, on the same held-back diagnostic build as the loading pair. Pose "river". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot river:-1.18493,6.13635,1063.1,76.4,17.2`. The frame shows: the river as a thin line through the stand-in squares, a flat grey rectangle of its full flood width at the bottom, and a small one partway up.'
+  - id: img-third-rivers-flood-rect-after
+    type: image
+    updated: [2026-12-07T23:46:08.000Z, agent:board]
+    box: [19280, 21900, 560]
+    src: images/third-rivers-flood-rect-after.webp
+    text: 'After, the same pose (784cc26e1): river water over a stand-in is pushed back as its land is. Fixed: both grey rectangles are gone and the river runs on unbroken through the stand-ins. Only pixels inside the two rectangles change.'
   - id: z-third-light
     type: zone
     updated: [2026-12-07T20:34:17.000Z, agent:board]
