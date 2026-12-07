@@ -238,7 +238,7 @@ fn heapsAt(
       smoothstep(1.0, 3.0, blurred),
     );
   let lanes = 1.0 - between * thinned;
-  let lumped = (0.3 + 1.45 * smoothstep(0.4, 0.6, lump)) * lanes;
+  let lumped = (0.3 + 1.45 * lump) * lanes;
   let most = clamp(1.6 * cover * lumped, 0.0, 1.0);
   let crowdMean = clamp(cover * (0.5 + 0.4 * cover) * lumped, 0.0, 1.0);
   let share = HEAP_SHARE * crowdMean + CLUSTER_SHARE * clusterShown;
