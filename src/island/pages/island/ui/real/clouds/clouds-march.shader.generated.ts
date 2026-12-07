@@ -90,10 +90,11 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
     // Lumps a heap wide push each heap's outline aside, so none stays a ball.
     let lumps =
       noiseOn(CLOUDS_BODY, about, vec3f(5.0), footprint, SHAPE_TEXELS, false);
+    let bend = (lumps.rgb - 0.5) * (2.0 * HEAP_BEND);
     let heaps =
       heapsAt(
         driftedWay(about),
-        (lumps.rgb - 0.5) * (2.0 * HEAP_BEND),
+        bend,
         weather.amount,
         weather.flat,
         weather.lump,
@@ -131,7 +132,9 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
       let lift = dot(centre / radius, air.sun);
       // The cloud between the point and the sun, read at lengths that grow,
       // each shifted along its stretch by the pixel's own sequence, so the
-      // knobs' shadows never draw as hatching down-sun.
+      // knobs' shadows never draw as hatching down-sun. Past a knob's length
+      // the heaps are read where the light is, so a beam leaves a heap
+      // through its sunward side and not only over its dome.
       var depth = 0.0;
       var reach = 0.0;
       for (var j = 0; j < 4; j++) {
@@ -139,13 +142,26 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
         let shift = fract(jitter * 7.0 + f32(i + j) * 0.618034);
         let toward = about + air.sun * mix(reach, ahead, shift);
         let up = length(eye + toward) - PLANET_RADIUS;
+        var there = heaps;
+        if (j >= 2) {
+          there =
+            heapsAt(
+              driftedWay(toward),
+              bend,
+              weather.amount,
+              weather.flat,
+              weather.lump,
+              footprint + reach,
+              up - weather.base,
+            );
+        }
         depth +=
           deckWater(
             toward,
             up,
             0.0,
             weather,
-            heaps,
+            there,
             footprint + reach,
             false,
           ) * (ahead - reach);
