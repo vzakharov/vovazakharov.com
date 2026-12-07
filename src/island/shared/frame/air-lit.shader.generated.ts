@@ -4,6 +4,7 @@
 import { wgsl } from '@/gpu/shared/shader/wgsl';
 
 import { AIR_LIGHT } from '@/nature/shared/air/air-light.shader.generated';
+import { AIR_MEDIUM } from '@/nature/shared/air/air-medium';
 
 import { FRAME_BLOCK } from './frame-block';
 import { LAMPS } from './lamps.shader.generated';
@@ -64,13 +65,16 @@ fn moonlightAt(lift: f32) -> vec3f {
 }
 
 /// The night sky's radiance along \`way\`: the dome whose fill
-/// \`nightSkylight\` is, paler toward the horizon and about the moon.
+/// \`nightSkylight\` is, paler toward the horizon and about the moon. The dome
+/// is the air's own glow, so it thins with the gas left over the eye and is
+/// gone above the air, where space is black.
 fn nightSky(way: vec3f) -> vec3f {
   let up = max(dot(way, frame.zenith.xyz), 0.0);
   let horizon = 1.0 + 0.6 * (1.0 - smoothstep(0.0, 0.4, up));
   let risen = smoothstep(-0.05, 0.1, dot(frame.moon.xyz, frame.zenith.xyz));
   let moon = 1.0 + 2.0 * risen * pow(max(dot(way, frame.moon.xyz), 0.0), 8.0);
-  return nightSkylight() / PI * horizon * moon;
+  let over = exp(-max(frame.zenith.w, 0.0) / GAS_HEIGHT);
+  return nightSkylight() / PI * horizon * moon * over;
 }
 
 /// The radiance a matte surface of \`albedo\` facing \`normal\` returns, \`about\`
@@ -109,6 +113,7 @@ fn throughAir(colour: vec3f, about: vec3f) -> vec3f {
 }
 `,
   AIR_LIGHT,
+  AIR_MEDIUM,
   FRAME_BLOCK,
   LAMPS,
   SHADE,
