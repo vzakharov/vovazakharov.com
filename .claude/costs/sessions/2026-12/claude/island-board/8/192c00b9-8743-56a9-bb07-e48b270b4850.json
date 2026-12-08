@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 29,
+    "inputTokens": 64,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 53720,
-    "cacheReadTokens": 1500510,
-    "outputTokens": 3665,
-    "thinkingTokens": 321,
-    "responses": 14,
-    "costUsd": 0.8032780000000002
+    "cacheWrite1hTokens": 115898,
+    "cacheReadTokens": 3882466,
+    "outputTokens": 13199,
+    "thinkingTokens": 1511,
+    "responses": 31,
+    "costUsd": 1.9679132000000004
   },
   "estimate": {
     "at": "2026-12-08T04:02:10.742Z",
@@ -46,18 +46,18 @@
   "url": "https://claude.ai/code/session_01MZoAKACp9iVNFdYznKArs8",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-08T04:01:36.671Z",
-  "lastResponseAt": "2026-12-08T04:02:31.100Z",
+  "lastResponseAt": "2026-12-08T04:18:35.716Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 29,
+    "inputTokens": 64,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 53720,
-    "cacheReadTokens": 1500510,
-    "outputTokens": 3665,
-    "thinkingTokens": 321,
-    "responses": 14,
-    "costUsd": 0.8032780000000002
+    "cacheWrite1hTokens": 115898,
+    "cacheReadTokens": 3882466,
+    "outputTokens": 13199,
+    "thinkingTokens": 1511,
+    "responses": 31,
+    "costUsd": 1.9679132000000004
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,14 +71,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 29,
+      "inputTokens": 64,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 53720,
-      "cacheReadTokens": 1500510,
-      "outputTokens": 3665,
-      "thinkingTokens": 321,
-      "responses": 14,
-      "costUsd": 0.8032780000000002
+      "cacheWrite1hTokens": 115898,
+      "cacheReadTokens": 3882466,
+      "outputTokens": 13199,
+      "thinkingTokens": 1511,
+      "responses": 31,
+      "costUsd": 1.9679132000000004
     }
   },
   "warnings": [],
@@ -97,7 +97,7 @@
     ".ts": 16005,
     ".wgsl": 3952,
     ".tsx": 6,
-    ".yaml": 1777,
+    ".yaml": 1867,
     ".scss": 7
   }
 }
