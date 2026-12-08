@@ -1,0 +1,141 @@
+{
+  "total": {
+    "inputTokens": 274,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 309242,
+    "cacheReadTokens": 24665954,
+    "outputTokens": 90055,
+    "thinkingTokens": 29312,
+    "responses": 135,
+    "costUsd": 9.209322800000004
+  },
+  "estimate": {
+    "at": "2026-12-08T08:37:27.526Z",
+    "subjectLine": "feat: island clouds marched one ray in a block, the rest carried over",
+    "parts": [
+      {
+        "hours": 7.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "Temporal reprojection for a volumetric march with two targets and float64 eyes, and the clamp that erased sub-block heaps found by paint and fixed"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "qa",
+        "comment": "Still frame series at shares 2 and 4 against whole frames at three poses, read by numbers and by eye"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-08T05:23:04.344Z",
+    "contextTokens": 139008,
+    "spend": {
+      "inputTokens": 12,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 63948,
+      "cacheReadTokens": 510553,
+      "outputTokens": 1609,
+      "thinkingTokens": 152,
+      "responses": 5,
+      "costUsd": 0.6459226
+    }
+  },
+  "sessionId": "1c4161c8-578b-5bbf-8bcc-e35fbde47bea",
+  "branch": "claude/island-clouds-temporal",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a package session of the island's third run: package `clouds-temporal`. The lead is session_01MZoAKAGwx8MqiL1Mn5Fnxq, and the work is the `real` look of…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKCJ9giVhcYupKaFtyh",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-08T05:22:47.460Z",
+  "lastResponseAt": "2026-12-08T09:00:50.168Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 274,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 309242,
+    "cacheReadTokens": 24665954,
+    "outputTokens": 90055,
+    "thinkingTokens": 29312,
+    "responses": 135,
+    "costUsd": 9.209322800000004
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 274,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 309242,
+      "cacheReadTokens": 24665954,
+      "outputTokens": 90055,
+      "thinkingTokens": 29312,
+      "responses": 135,
+      "costUsd": 9.209322800000004
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-08T07:03:56.565Z",
+      "trigger": "auto",
+      "compactedFrom": 264389,
+      "summaryChars": 16163,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-08T07:04:12.039Z",
+        "contextTokens": 120367,
+        "spend": {
+          "inputTokens": 8,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 50548,
+          "cacheReadTokens": 417679,
+          "outputTokens": 900,
+          "thinkingTokens": 179,
+          "responses": 4,
+          "costUsd": 0.5059518000000001
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 497,
+        "estimatedUsd": 0.008647799999999999
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 2539,
+    ".json": 8,
+    ".ts": 20118,
+    ".wgsl": 5604,
+    ".tsx": 6,
+    ".yaml": 332,
+    ".scss": 7
+  }
+}
