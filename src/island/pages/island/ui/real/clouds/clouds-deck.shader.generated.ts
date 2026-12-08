@@ -61,15 +61,16 @@ fn deckWater(
   let open = exp(-heaps.share);
   let mean = 1.0 - open * (1.0 - sheet);
   let crown = mix(0.65 * mean + 0.35, 1.0, 0.8 * weather.flat);
-  // As much water as hides the share of the sky the heaps do, spread over
-  // the mean's height: a ray straight down passes \`open\` of its light, as it
-  // would between the heaps, and a slanting one less, as heaps hide one
-  // another.
+  // As much water as hides the share of the sky the heaps and the sheet do,
+  // spread over the mean's height: a ray straight down passes \`1 - mean\` of
+  // its light, as it would between them, and a slanting one less, as heaps
+  // hide one another; a part sheet is a veil, and only a whole one the full
+  // deck.
   // Faded in over its lowest and highest 30%, so seen edge-on it has no face.
   let thick = max(0.7 * depth * crown, 1.0);
-  let heaped = min(heaps.share / (DECK_EXTINCTION * thick), 1.0);
+  let whole = DECK_EXTINCTION * thick;
   var water =
-    mix(heaped, 1.0, sheet)
+    -log(max(1.0 - mean, exp(-whole))) / whole
       * smoothstep(0.0, 0.3 * crown, level)
       * (1.0 - smoothstep(0.7 * crown, crown, level));
   if (heaps.told > 0.0) {
