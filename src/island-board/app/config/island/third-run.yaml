@@ -298,10 +298,10 @@ items:
     text: 'Sea swell, 12-08'
   - id: img-third-story-sea-swell-glitter
     type: image
-    updated: [2026-12-08T13:22:35.010Z, agent:board]
+    updated: [2026-12-08T13:47:18.000Z, agent:board]
     box: [25418, 11087, 1160]
-    src: images/third-story-sea-swell-glitter.webp
-    text: 'Fixed (c55b0c5b7), pose "op-sea", the glitter zoomed twofold: the swell that ran in ploughed rows across the sea now breaks up. One 3.2 km swell tile was repeated edge to edge; it is now read in 1.6 km triangular patches, each at its own offset, blended so the waves keep their height. Still open: the swell''s own narrow spectrum looks regular. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot op-sea:-10.68671,-17.31646,5503,258.7,20.1`'
+    src: images/third-story-sea-swell-glitter-v2.webp
+    text: 'Fixed (c55b0c5b7, tuned in e6562b444), pose "op-sea", the glitter zoomed twofold: the swell that ran in ploughed rows across the sea is irregular chop. One 3.2 km swell tile was repeated edge to edge; it is now read in 1.6 km triangular patches, each at its own offset, blended so the waves keep their height. The rows that still showed came from the swell''s too-narrow spectrum, whose peak is now widened (narrowness 40→12, sharpness 8→3.3); the beach still shows one swell from one direction. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot op-sea:-10.68671,-17.31646,5503,258.7,20.1`'
   - id: img-third-story-sea-swell-tiles
     type: image
     updated: [2026-12-08T13:22:35.055Z, agent:board]
