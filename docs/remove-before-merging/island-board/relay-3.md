@@ -42,10 +42,11 @@ The operator wants the board readable at a glance: one card per story, only fixe
 ## 6. State
 
 - Branch `claude/island-board`, head af7e0ecb9 before this file's commit, pushed, clean. No PR.
-- Board version 52, 489 items, 282 images. Layout and next free rows: relay-2.md § 6.
+- Board version 53, 492 items, 284 images. Layout and next free rows: relay-2.md § 6.
 - trees-whole (`session_01MZoAKBrz74fGQfYo6mKsVr`, `claude/island-trees-whole`), a package that fed after the park, has the zone right of the reference zone: `[22600,10760,1240,4100]`, six cards (islet fix ed556758c; far crowns fix 60bf27e4c; crown-gate diagnostic; hovering crowns fix f8cf03358; sideways-stray diagnostic; bald-coast fix e6b121bf0, three crops side by side). Next row y 14820.
-- clouds-walker (`session_01MZoAKBMxMZ1tk1eA4sNDCF`, `claude/island-clouds-walker`) needs a zone of its own on its first feed: the next free column is x 23920.
-- Open offers, all waiting on the operator: archive the previous keeper; the b7d1f52e0 trailer amend (relay-2.md § 5); tell the light session the night reads as an overcast day.
+- clouds-walker (`session_01MZoAKBMxMZ1tk1eA4sNDCF`, `claude/island-clouds-walker`) needs a zone of its own on its first feed: the next free column is x 25240.
+- night (`session_01MZoAKCMikMADSTYg19tjWu`, `claude/island-night`), also new after the park, has `[23920,10760,1240,1500]`: two cards, op-dusk and midnight (fix bc6fe46ef, frames 43316af00); next row y 12220.
+- Open offers, both waiting on the operator: archive the previous keeper; the b7d1f52e0 trailer amend (relay-2.md § 5). The offer to tell the light session the night reads as an overcast day is moot: the night package fixed it.
 
 ### Watches
 

@@ -257,3 +257,20 @@ items:
     box: [22640, 14420, 1160]
     src: images/third-story-trees-whole-bend.webp
     text: 'Fixed (e6b121bf0), pose "beach0", three crops: crowns hovering; the first cure (a fixed 20 m bound) with the far coast top left stripped bald; the crowns'' search bounded by how far the ground bends, which gives the coast its forest back and keeps the islet clear of hanging crowns. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot beach0:17.98970,21.52376,90.5,77.8,14.9`'
+  - id: z-third-night
+    type: zone
+    updated: [2026-12-08T08:16:38.000Z, agent:board]
+    box: [23920, 10760, 1240, 1500, blue]
+    text: 'Night, 12-08'
+  - id: img-third-story-night-op-dusk
+    type: image
+    updated: [2026-12-08T08:16:38.000Z, agent:board]
+    box: [23960, 11020, 1160]
+    src: images/third-story-night-op-dusk.webp
+    text: 'Fixed (bc6fe46ef), pose "op-dusk", hour 0.438: the night that read as an overcast day is night again: a navy starry sky, a warm glow under the low moon, and the moon''s glitter a path rather than a floodlight. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot op-dusk:17.98970,21.52376,90.5,77.8,14.9,0.438`'
+  - id: img-third-story-night-midnight
+    type: image
+    updated: [2026-12-08T08:16:38.000Z, agent:board]
+    box: [23960, 11620, 1160]
+    src: images/third-story-night-midnight.webp
+    text: 'Fixed (bc6fe46ef), pose "midnight", hour 6: midnight drawn as a pale blue day becomes dark navy, the land dim but with form. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot midnight:17.98970,21.52376,90.5,77.8,14.9,6`'
