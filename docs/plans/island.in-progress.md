@@ -282,7 +282,7 @@ beforehand, so the two cloud sessions share that one file only.
 
 On the lead: `globe-light`, `clouds-near`, `rivers-3`, `clouds-far`'s veils and
 far heaps, `trees-whole`, `night`. `clouds-walker` failed. Shoot clouds with
-`--clock`. Open: dots in flight, swell tile, trees' time. Parked: veil mottle.
+`--clock`. Open: orbit lattice, blocky still clouds, trees' time. Parked: veils.
 
 The first runs' team: `git show 751df0b1:docs/island/plan.md`, § "The team". The
 keeper alone edits `src/island-board/**`; each package sends it its own pairs.
