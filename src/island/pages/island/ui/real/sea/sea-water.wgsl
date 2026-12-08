@@ -120,13 +120,9 @@ fn waterLight(
       + entering(moon, normal, frame.moon.xyz)
       + fill;
   let glitter =
-    sun * glint(waves, eyeward, frame.sun.xyz * lobes, shown)
-      + moon * MOON_GLITTER * glint(
-      waves,
-      eyeward,
-      frame.moon.xyz * lobes,
-      shown,
-    );
+    sun * glint(waves, eyeward, frame.sun.xyz * lobes, shown) + moon
+      * MOON_GLITTER
+      * glint(waves, eyeward, frame.moon.xyz * lobes, shown);
   var under = upwelling(falling);
   if (column < BED_SHOWS) {
     // The ray's cosine to the vertical once the surface has bent it.
