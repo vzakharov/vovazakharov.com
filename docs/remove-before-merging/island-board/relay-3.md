@@ -46,7 +46,7 @@ The operator wants the board readable at a glance: one card per story, only fixe
 
 - Branch `claude/island-board`, head fe588cf87 before this file's commit, pushed, clean. No PR.
 - No artifact watch is registered (`ArtifactComments` `watch` lists none; a publish reports it was stopped earlier in this session), so comments sent to Claude from the board reach nobody until a keeper watches it again.
-- Board version 58, 495 items, 286 images. Layout and next free rows: relay-2.md § 6.
+- Board version 59, 498 items, 288 images. A Keepers zone `[16000,9300,2440,1025,orange]` above the third run pins the operator's two favourite frames (the lead's ask, 12-08); the night and sea-swell zones sit where the operator dragged them on the live board. Layout and next free rows: relay-2.md § 6.
 - trees-whole (`session_01MZoAKBrz74fGQfYo6mKsVr`, `claude/island-trees-whole`), a package that fed after the park, has the zone right of the reference zone: `[22600,10760,1240,4100]`, six cards (islet fix ed556758c; far crowns fix 60bf27e4c; crown-gate diagnostic; hovering crowns fix f8cf03358; sideways-stray diagnostic; bald-coast fix e6b121bf0, three crops side by side). Next row y 14820.
 - sea-swell (`session_01MZoAKBpM6ozJVmspbvPJ1c`, `claude/island-sea-swell`) has `[25240,10760,1240,1500]`: two cards, the glitter rows fix (c55b0c5b7) and the tile-edge diagnostic; next row y 12220.
 - clouds-walker (`session_01MZoAKBMxMZ1tk1eA4sNDCF`, `claude/island-clouds-walker`) needs a zone of its own on its first feed: the next free column is x 26560.
