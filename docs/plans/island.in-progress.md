@@ -270,19 +270,19 @@ The wave works `docs/island/second-run.md` § "Left", a brief a package under
 first. The lead split `clouds-march.wgsl` into span, field, cirrus and lit
 beforehand, so the two cloud sessions share that one file only.
 
-| Package       | Model | Session                            | Branch                       | State     |
-| ------------- | ----- | ---------------------------------- | ---------------------------- | --------- |
-| The board     | Opus  | `session_01MZoAKEjv2zhzUXV1EZrwA2` | `claude/island-board`        | in flight |
-| `rivers-3`    | Opus  | `session_01MZoAKAHKmGzbQW9oK4eTQR` | `claude/island-rivers-banks` | in flight |
-| `clouds-near` | Opus  | `session_01MZoAKCbqJKuUQV2XE4RvEU` | `claude/island-clouds-near`  | in flight |
-| `clouds-far`  | Opus  | `session_01MZoAKAtLC6TbtN4Xsset5a` | `claude/island-clouds-far`   | in flight |
-| `globe-light` | Opus  | `session_01MZoAKCNVP2rjSFWfPbFdxx` | `claude/island-globe-light`  | done      |
+| Package         | Model | Session                            | Branch                        | State     |
+| --------------- | ----- | ---------------------------------- | ----------------------------- | --------- |
+| The board       | Opus  | `session_01MZoAKEjv2zhzUXV1EZrwA2` | `claude/island-board`         | in flight |
+| `rivers-3`      | Opus  | `session_01MZoAKAHKmGzbQW9oK4eTQR` | `claude/island-rivers-banks`  | in flight |
+| `clouds-near`   | Opus  | `session_01MZoAKCbqJKuUQV2XE4RvEU` | `claude/island-clouds-near`   | done      |
+| `clouds-far`    | Opus  | `session_01MZoAKAtLC6TbtN4Xsset5a` | `claude/island-clouds-far`    | in flight |
+| `globe-light`   | Opus  | `session_01MZoAKCNVP2rjSFWfPbFdxx` | `claude/island-globe-light`   | done      |
+| `clouds-walker` | Opus  | `session_01MZoAKBMxMZ1tk1eA4sNDCF` | `claude/island-clouds-walker` | in flight |
 
-On the lead: `rivers-3`'s banks, grey strip, seam, elbow, self-overlap, far lift
-under the deck, stand-in push; `globe-light`'s night fill, moon oval, dome fade;
-`clouds-near`'s box cloud, slabs, night light; `clouds-far`'s weave, frayed far
-fields with lanes. Open: lakes (`rivers-3`), step-starved rays (`clouds-near`),
-far specks and the sheet's ovals (`clouds-far`); parked: border hairlines.
+On the lead: all of `globe-light` and `clouds-near`; `rivers-3` but its lakes;
+`clouds-far`'s weave, lanes, far specks. Open: lakes (`rivers-3`), the sheet's
+ovals (`clouds-far`), step-starved rays (`clouds-walker`, from `clouds-near`'s
+report § 6); unsolved: the curtain under near heaps; parked: border hairlines.
 
 The first runs' team: `git show 751df0b1:docs/island/plan.md`, § "The team". The
 keeper alone edits `src/island-board/**`; each package sends it its own pairs.

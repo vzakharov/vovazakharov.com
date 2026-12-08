@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 851,
+    "inputTokens": 857,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1232810,
-    "cacheReadTokens": 95874311,
-    "outputTokens": 244490,
-    "thinkingTokens": 82935,
-    "responses": 445,
-    "costUsd": 48.686230199999976
+    "cacheWrite1hTokens": 1238581,
+    "cacheReadTokens": 96268325,
+    "outputTokens": 247483,
+    "thinkingTokens": 83234,
+    "responses": 448,
+    "costUsd": 48.97713699999997
   },
   "estimate": {
     "at": "2026-12-07T15:00:59.690Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAGwx8MqiL1Mn5Fnxq",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T14:37:58.017Z",
-  "lastResponseAt": "2026-12-08T01:28:46.750Z",
+  "lastResponseAt": "2026-12-08T01:29:19.164Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 851,
+    "inputTokens": 857,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1232810,
-    "cacheReadTokens": 95874311,
-    "outputTokens": 244490,
-    "thinkingTokens": 82935,
-    "responses": 445,
-    "costUsd": 48.686230199999976
+    "cacheWrite1hTokens": 1238581,
+    "cacheReadTokens": 96268325,
+    "outputTokens": 247483,
+    "thinkingTokens": 83234,
+    "responses": 448,
+    "costUsd": 48.97713699999997
   },
   "subagents": {
     "inputTokens": 0,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 851,
+      "inputTokens": 857,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1232810,
-      "cacheReadTokens": 95874311,
-      "outputTokens": 244490,
-      "thinkingTokens": 82935,
-      "responses": 445,
-      "costUsd": 48.686230199999976
+      "cacheWrite1hTokens": 1238581,
+      "cacheReadTokens": 96268325,
+      "outputTokens": 247483,
+      "thinkingTokens": 83234,
+      "responses": 448,
+      "costUsd": 48.97713699999997
     }
   },
   "warnings": [],
@@ -221,19 +221,19 @@
       "compactedFrom": 306524,
       "summaryChars": 25909,
       "reorientation": {
-        "endedBy": null,
-        "endedOn": null,
-        "endedAt": null,
-        "contextTokens": null,
+        "endedBy": "Edit",
+        "endedOn": "docs/plans/island.in-progress.md",
+        "endedAt": "2026-12-08T01:29:19.164Z",
+        "contextTokens": 135369,
         "spend": {
-          "inputTokens": 4,
+          "inputTokens": 8,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 63547,
-          "cacheReadTokens": 186690,
-          "outputTokens": 834,
-          "thinkingTokens": 129,
-          "responses": 2,
-          "costUsd": 1.087482
+          "cacheWrite1hTokens": 68065,
+          "cacheReadTokens": 446590,
+          "outputTokens": 2492,
+          "thinkingTokens": 348,
+          "responses": 4,
+          "costUsd": 1.278102
         }
       },
       "rereads": {
@@ -254,7 +254,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 2114,
+    ".md": 2160,
     ".json": 8,
     ".ts": 18667,
     ".wgsl": 5384,
