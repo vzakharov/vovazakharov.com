@@ -23,8 +23,8 @@ const GROWTH_STEP = (TREELINE * 1.25) / (GROWTH_STOPS - 1);
 
 /**
  * What the trees' shaders read of the values TypeScript holds: the slots of
- * the table of blocks, where a tier's thinning starts and the nearest tier's
- * reach (the canopy's crowns stand where that tier's trees go), what the sun
+ * the table of blocks, the nearest tier's reach and where a tree of a tier is
+ * gone (`treeGoneAt`, which the canopy's crowns share), what the sun
  * lays on level ground, each material's index as `TREE_<MATERIAL>`, the
  * colours the land draws a canopy in, each shape's crown as the height of its
  * middle, its half-width and its half-height in the tree's unit space, and by
@@ -37,6 +37,12 @@ export const TREE_CONSTANTS = wgsl(
 const TREE_BLOCK_SLOTS = ${String(BLOCK_SLOTS)};
 const TREE_THINS_FROM = ${f32(THINS_FROM)};
 const TREE_NEAREST_REACH = ${f32(tierReach(0))};
+/// Metres from the eye at which a tree of a tier reaching \`reach\` is gone,
+/// \`share\` being its own draw over the band the tier thins over. The canopy
+/// stands its crowns past the same distance, so the two hand over without a gap.
+fn treeGoneAt(reach: f32, share: f32) -> f32 {
+  return reach * (TREE_THINS_FROM + (1.0 - TREE_THINS_FROM) * share);
+}
 ${TREE_MATERIALS.map((material, index) => `const TREE_${material.toUpperCase()} = ${f32(index)};`).join('\n')}
 const TREE_BARK_COLOUR = ${vecf(BARK_ALBEDO)};
 const TREE_BROADLEAF_COLOUR = ${vecf(LAND_PALETTE.broadleaf)};

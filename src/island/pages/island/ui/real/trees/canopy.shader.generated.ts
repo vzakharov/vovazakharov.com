@@ -156,11 +156,7 @@ fn crownAt(stand: CanopyStand, local: vec2f, height: f32) -> CanopyCrown {
     // shifts that point by under half a spot, the same for the whole crown.
     let away =
       length(stand.corner + stand.east * middle.x + stand.north * middle.y);
-    let goneAt =
-      TREE_NEAREST_REACH * (TREE_THINS_FROM + (1.0 - TREE_THINS_FROM) * unitOf(
-        kind ^ 0x2545f491u,
-      ));
-    if (away < goneAt) {
+    if (away < treeGoneAt(TREE_NEAREST_REACH, unitOf(kind ^ 0x2545f491u))) {
       continue;
     }
     // Many small crowns and few big ones.
