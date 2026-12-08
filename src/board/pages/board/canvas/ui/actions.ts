@@ -7,7 +7,7 @@ import { errorCode } from '../api/runtime.ts';
 import { byId, newId } from '../lib/dom.ts';
 import type { Board } from '../model/board.ts';
 import { showStatus } from './status.ts';
-import { find, nodeOf, render, select, visible } from './view.ts';
+import { find, markPicked, nodeOf, render, select, visible } from './view.ts';
 import { viewCentre } from './viewport.ts';
 
 type StickyColor = (typeof STICKY_COLORS)[number];
@@ -146,10 +146,17 @@ export function remove(board: Board, id: string): void {
   select(board, undefined);
 }
 
+/** `remove` replaces `picked` rather than changing it, so the set iterated here stays whole. */
+export function removePicked(board: Board): void {
+  for (const id of board.picked) remove(board, id);
+}
+
 export function recolor(board: Board, color: StickyColor): void {
-  const item = find(board, board.selected);
-  if (item?.kind === 'sticky' || item?.kind === 'zone')
-    board.store.write?.({ ...item, color });
+  for (const id of board.picked) {
+    const item = find(board, id);
+    if (item?.kind === 'sticky' || item?.kind === 'zone')
+      board.store.write?.({ ...item, color });
+  }
 }
 
 export function setLineTool(board: Board, on: boolean): void {
@@ -170,5 +177,5 @@ export function pickLineEnd(board: Board, id: string): void {
     );
     setLineTool(board, false);
   }
-  select(board, board.selected);
+  markPicked(board);
 }

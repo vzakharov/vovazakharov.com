@@ -1,6 +1,1 @@
-items:
-  - id: run-paused
-    type: sticky
-    updated: [2026-12-03T12:00:00.000Z, agent:board]
-    box: [4840, -2650, 1400, yellow]
-    text: "Run paused 2026-12-03. New in `real` since the run began: land coloured by climate belt, trees with leaves and needles, rivers as ribbons in carved valleys, a sea with waves, glitter, shallows and surf. Live: preview2.vovazakharov.com/island, key 4. Left for the next run: clouds, shadows, tree impostors and far forest, river water and lakes, displaced waves, frame time on an M2 Pro, three.js removed. Each package's own list: `docs/remove-before-merging/island-one-renderer-k590dv/report-*.md`."
+items: []

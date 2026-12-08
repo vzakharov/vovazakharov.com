@@ -25,14 +25,14 @@ export const EDITABLE_FIELD = {
  */
 export function markSelection(
   root: Element,
-  selected: string | undefined,
+  picked: ReadonlySet<string>,
   lineFrom: string | undefined,
 ): void {
   for (const node of root.querySelectorAll<HTMLElement | SVGElement>(
     '[data-id]',
   )) {
     const id = node.dataset['id'];
-    node.classList.toggle('selected', id === selected);
+    node.classList.toggle('selected', id !== undefined && picked.has(id));
     node.classList.toggle('line-from', id === lineFrom);
   }
 }
