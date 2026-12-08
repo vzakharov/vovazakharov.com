@@ -167,12 +167,12 @@ fn cloudsResolveFragment(@builtin(position) at: vec4f) -> CarriedTexel {
       if (pastFrontThen > 0.0) {
         carried = max(pastFrontThen - dot(sight, carry.moved.xyz), FRAME_NEAR);
       }
-      // Half pixels apart the point would have stood at the front the last
-      // frame saw there instead: a turn moves every distance alike, so only
-      // the eye's own move with a front in doubt sets them apart. Where they
-      // agree the last frame is a true march of this point, which no fresh
-      // pixel around it may overrule, since a heap narrower than a block
-      // slips between them.
+      // How many of the half frame's pixels apart the point would have stood
+      // at the front the last frame saw there instead: a turn moves every
+      // distance alike, so only the eye's own move with a front in doubt sets
+      // them apart. Where they agree the last frame is a true march of this
+      // point, which no fresh pixel around it may overrule, since a heap
+      // narrower than a block slips between them.
       // The nearest fresh front around is in doubt alike: a heap growing over
       // the sky leaves a block's fresh pixel and the last frame both clear
       // where the heap now stands.

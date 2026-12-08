@@ -14,8 +14,9 @@ export type CloudShare = (typeof CLOUD_SHARES)[number];
 const shareSchema = z.coerce.number().pipe(z.literal(CLOUD_SHARES));
 
 /**
- * The share the live page marches at unless its URL asks for another: a quarter
- * of the rays a frame, the rest carried over; `?clouds=1` marches them whole.
+ * The share the live page marches at unless its URL asks for another: a
+ * sixteenth of the rays a frame, the rest carried over; `?clouds=1` marches
+ * them whole.
  */
 const LIVE_SHARE: CloudShare = 4;
 

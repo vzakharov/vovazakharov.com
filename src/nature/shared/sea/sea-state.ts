@@ -12,9 +12,8 @@ const SWELL_HEADING = -Math.PI / 4;
 /**
  * The swell out at sea, from a storm far away: one heading, but a peak as
  * wide as a young sea's in frequency, and at its peak falling to half
- * strength some 27° off its heading. A
- * narrower one is near a single sine, which from the air shows as ruled
- * parallel ripples.
+ * strength some 27° off its heading. A narrower one is near a single sine,
+ * which from the air shows as ruled parallel ripples.
  */
 const OPEN_SWELL: Sea = {
   peakOmega: (RADIANS_A_TURN * WAVES) / HOUR_SECONDS,

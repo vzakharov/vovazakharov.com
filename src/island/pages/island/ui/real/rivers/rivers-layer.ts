@@ -18,8 +18,8 @@ const BLOCK_WORDS = 12;
  * The world's rivers and lakes seen from the air: every river of `rivers()`
  * in one buffer and every lake in another, made when the network first shows
  * or changes, and drawn in a call each over the land, tested against its
- * depth. Each frame writes
- * the layer's block and the stand-ins `lodge` shows it.
+ * depth. Each frame writes the layer's block and the stand-ins `lodge` shows
+ * it.
  */
 export function riversLayerOn(
   stage: Stage,

@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { cloudsShare, shareInForce, startingShare } from './clouds-share';
 
 describe('startingShare', () => {
-  it('marches whole under play and a quarter on the live page', () => {
+  it('marches whole under play and a sixteenth on the live page', () => {
     assert.equal(startingShare('?play'), 1);
     assert.equal(startingShare(''), 4);
   });

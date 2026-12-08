@@ -39,9 +39,8 @@ fn cirrusOn(dir: vec3f, cosine: f32) -> Clouded {
   let blur = footprint * CIRRUS_STRETCH.y;
   // Squeezed, a read's tile repeats every few kilometres across the streaks,
   // so its dashes stand in a grid; the weather's warp slides each read along
-  // its own streaks, by as much as several of its dashes and differently
-  // across them, so no two rows of dashes line up. Along the streaks, the
-  // slide never bends them.
+  // its own streaks, by several of its dashes and differently across them, so
+  // no two rows of dashes line up and the streaks stay straight.
   let turned = deckTurned(about);
   let slide = vec3f(dot(weather.warp, vec3f(1.0, 1.0, 0.0)), 0.0, 0.0);
   let across = vec3f(dot(weather.warp, vec3f(0.0, -1.0, 1.0)), 0.0, 0.0);
@@ -54,8 +53,7 @@ fn cirrusOn(dir: vec3f, cosine: f32) -> Clouded {
       SHAPE_TEXELS,
       false,
     );
-  // One lattice lays its tiles in rows seen from far; the same swell read
-  // again along turned axes shares none of its repeats, so the sum has none.
+  // The same swell along `CLOUDS_CROSS_TURN`'s axes, so the sum lays no rows.
   let crossed =
     noiseAt(
       CLOUDS_CROSSED,

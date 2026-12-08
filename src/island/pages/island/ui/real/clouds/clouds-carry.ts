@@ -68,7 +68,6 @@ const VIEW_PROJECTION = frameFieldAt('viewProjection');
 /** Targets made at one size, and what disposes them. */
 type Allotted = Sized & CanDispose;
 
-/** A pair of targets at one size. */
 type Pair = Allotted & CloudTargets;
 
 /** The clouds' half frame kept two deep, one read while the other is written. */

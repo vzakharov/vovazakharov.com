@@ -29,12 +29,11 @@
  * look's clouds march one pixel in N×N a frame and carry the rest, which
  * play otherwise leaves whole: `?clouds=N` on the page), `--trees
  * all|near|far|none` (which of the real look's trees are drawn: `?trees=` on
- * the page), `--pan DEG` (each
- * burst frame after the first turns the heading `DEG` degrees further, for a
- * turn's frames), `--fly M` (each burst frame after the first moves the eye
- * `M` metres further along the heading, at the shot's height, for a flight's
- * frames; a turned or flown frame is the one its move drew, the clock left
- * where it stood), and any number of `--shot
+ * the page), `--pan DEG` (each burst frame after the first turns the heading
+ * `DEG` degrees further, for a turn's frames), `--fly M` (each burst frame
+ * after the first moves the eye `M` metres further along the heading, at the
+ * shot's height, for a flight's frames; a turned or flown frame is the one its
+ * move drew, the clock left where it stood), and any number of `--shot
  * name:lat,lon,height[,headingDeg[,lookDeg[,hours]]]`. Units: lat, lon, heading
  * (clockwise from north) and look (degrees above the pitch the height gives)
  * are degrees, converted to the radians the hook takes; height is metres;
@@ -44,8 +43,8 @@
  *
  * Writes `<out>/<name>.jpg` (quality 85) and prints one line per shot: its
  * last frame's JS time and, in the real look, what that frame cost the GPU's
- * queue. Under
- * software raster a move takes tens of seconds, so run nothing beside it.
+ * queue. Under software raster a move takes tens of seconds, so run nothing
+ * beside it.
  */
 
 import fs from 'node:fs';
