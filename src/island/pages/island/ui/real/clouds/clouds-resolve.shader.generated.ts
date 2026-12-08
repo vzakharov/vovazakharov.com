@@ -75,8 +75,7 @@ fn cloudsResolveFragment(@builtin(position) at: vec4f) -> CarriedTexel {
 
   // The fresh pixels filtered up: each low texel's centre is its block's
   // fresh pixel.
-  let lowPlace =
-    (vec2f(pixel - phase) / f32(share) + 0.5) / vec2f(lowSize);
+  let lowPlace = (vec2f(pixel - phase) / f32(share) + 0.5) / vec2f(lowSize);
   var light = textureSampleLevel(freshLight, carryFilter, lowPlace, 0.0);
   var front = freshFrontHere;
 
@@ -105,13 +104,11 @@ fn cloudsResolveFragment(@builtin(position) at: vec4f) -> CarriedTexel {
       // The last frame's front from this frame's eye.
       var carried = 0.0;
       if (pastFrontThen > 0.0) {
-        carried =
-          max(pastFrontThen - dot(sight, carry.moved.xyz), FRAME_NEAR);
+        carried = max(pastFrontThen - dot(sight, carry.moved.xyz), FRAME_NEAR);
       }
       let ranged = rangedFront(carried);
       let agrees =
-        ranged >= nearest * (1.0 - FRONT_SLACK) - FRONT_MARGIN
-          && ranged <= farthest * (1.0 + FRONT_SLACK) + FRONT_MARGIN;
+        ranged >= nearest * (1.0 - FRONT_SLACK) - FRONT_MARGIN && ranged <= farthest * (1.0 + FRONT_SLACK) + FRONT_MARGIN;
       if (agrees || held == 0.0) {
         let past = textureSampleLevel(pastLight, carryFilter, was, 0.0);
         light = mix(past, clamp(past, least, most), held);

@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1585,
+    "inputTokens": 1622,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2255889,
-    "cacheReadTokens": 177755171,
-    "outputTokens": 462370,
-    "thinkingTokens": 166680,
-    "responses": 833,
-    "costUsd": 90.15273819999999
+    "cacheWrite1hTokens": 2282203,
+    "cacheReadTokens": 182079342,
+    "outputTokens": 469374,
+    "thinkingTokens": 167520,
+    "responses": 852,
+    "costUsd": 91.71905239999998
   },
   "estimate": {
     "at": "2026-12-07T15:00:59.690Z",
@@ -46,7 +46,7 @@
   },
   "sessionId": "363966d5-5ddb-5a2f-9add-feb801b758f7",
   "branch": "claude/island-one-renderer-k590dv",
-  "cwd": "/home/user/vovazakharov.com/tmp/lead/night",
+  "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/from-branch claude/island-one-renderer-k590dv /shelve take island Ideally open subagents/subsessions (which one the choice is yours) under Opus, but give them …",
   "prs": [
     299
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAGwx8MqiL1Mn5Fnxq",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T14:37:58.017Z",
-  "lastResponseAt": "2026-12-08T08:09:55.063Z",
+  "lastResponseAt": "2026-12-08T09:02:52.599Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": 57.48444219999994,
   "ownTurns": {
-    "inputTokens": 1585,
+    "inputTokens": 1622,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2255889,
-    "cacheReadTokens": 177755171,
-    "outputTokens": 462370,
-    "thinkingTokens": 166680,
-    "responses": 833,
-    "costUsd": 90.15273819999999
+    "cacheWrite1hTokens": 2282203,
+    "cacheReadTokens": 182079342,
+    "outputTokens": 469374,
+    "thinkingTokens": 167520,
+    "responses": 852,
+    "costUsd": 91.71905239999998
   },
   "subagents": {
     "inputTokens": 0,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 1585,
+      "inputTokens": 1622,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 2255889,
-      "cacheReadTokens": 177755171,
-      "outputTokens": 462370,
-      "thinkingTokens": 166680,
-      "responses": 833,
-      "costUsd": 90.15273819999999
+      "cacheWrite1hTokens": 2282203,
+      "cacheReadTokens": 182079342,
+      "outputTokens": 469374,
+      "thinkingTokens": 167520,
+      "responses": 852,
+      "costUsd": 91.71905239999998
     }
   },
   "warnings": [],
@@ -367,7 +367,7 @@
           "Bash": 1
         },
         "estimatedTokens": 686,
-        "estimatedUsd": 0.0131712
+        "estimatedUsd": 0.015778
       },
       "billedUsd": null
     }
@@ -381,10 +381,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 2452,
+    ".md": 2539,
     ".json": 8,
-    ".ts": 19561,
-    ".wgsl": 5545,
+    ".ts": 20244,
+    ".wgsl": 5667,
     ".tsx": 6,
     ".yaml": 332,
     ".scss": 7
