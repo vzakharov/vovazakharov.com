@@ -351,8 +351,10 @@ export function carved(
  * How wide the river is whose water direction `p` (any length but zero) may
  * lie under — out over its shelf (`shoreOf` from its meandering channel,
  * which is what `nearby` measures from), past its bed — metres, or 0
- * where it lies under none; and the height a lake's water stands at there, or `null`
- * outside every lake. A lake is as coarse as the network's cells.
+ * where it lies under none; and the height a lake's water stands at there, or
+ * `null` where no lake reaches. A lake reaches its own cells and its rim, as
+ * coarse as the network's cells, so its water covers only the ground there
+ * that lies under that height.
  */
 export function waterAt(
   network: RiverNetwork,
@@ -370,6 +372,9 @@ export function waterAt(
         river = Math.max(river, riverWidth(flow));
     },
   );
-  const slot = cellSlot(network.lakeCells, cellAt(network.gridLevel, p));
-  return { river, lake: slot < 0 ? null : (network.lakeShores[slot] ?? null) };
+  const cell = cellAt(network.gridLevel, p);
+  const slot = cellSlot(network.lakeCells, cell);
+  if (slot >= 0) return { river, lake: network.lakeShores[slot] ?? null };
+  const rim = cellSlot(network.rimCells, cell);
+  return { river, lake: rim < 0 ? null : (network.rimShores[rim] ?? null) };
 }

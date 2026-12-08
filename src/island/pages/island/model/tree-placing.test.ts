@@ -74,6 +74,20 @@ describe('tree placing', () => {
     assert.ok(river.every(({ p }) => p[1] <= bank));
   });
 
+  it('no tree stands where its ground lies under a lake', () => {
+    const level = 200;
+    const ys = stand(flat(level)).map(({ p }) => p[1]);
+    const middle = ys.toSorted((a, b) => a - b)[ys.length >> 1] ?? 0;
+    const shore: TreeGround = {
+      ...flat(0),
+      groundAt: (p: Vec3) => level + (p[1] - middle) * R * 0.05,
+      wetAt: (_p: Vec3, height: number) => height < level,
+    };
+    const trees = stand(shore);
+    assert.ok(trees.length > 0 && trees.length < ys.length);
+    assert.ok(trees.every(({ height }) => height >= level));
+  });
+
   it('no tree stands on a wall', () => {
     const wall: TreeGround = {
       ...flat(0),

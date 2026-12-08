@@ -31,11 +31,13 @@ export const groundOf =
   (p) =>
     landHeight(rivers, coast, seed, p);
 
-/** Whether a unit direction lies under one of `rivers`' water, out to its shores. */
+/** Whether ground `height` metres up a unit direction lies under one of `rivers`' water: a river's out to its shores, a lake's under its level. */
 export const wetOf =
   (rivers: RiverNetwork) =>
-  (p: Vec3): boolean =>
-    waterAt(rivers, p).river > 0;
+  (p: Vec3, height: number): boolean => {
+    const { river, lake } = waterAt(rivers, p);
+    return river > 0 || (lake !== null && height < lake);
+  };
 
 /** The ground the trees of world number `world` stand on. */
 export const treeGround = (
