@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1691,
+    "inputTokens": 1725,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1739885,
-    "cacheReadTokens": 166625387,
-    "outputTokens": 410252,
-    "thinkingTokens": 152203,
-    "responses": 841,
-    "costUsd": 55.4559613999999
+    "cacheWrite1hTokens": 1830728,
+    "cacheReadTokens": 169164514,
+    "outputTokens": 415065,
+    "thinkingTokens": 152845,
+    "responses": 858,
+    "costUsd": 56.7869267999999
   },
   "estimate": {
     "at": "2026-12-07T15:03:46.783Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAHKmGzbQW9oK4eTQR",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T15:03:26.589Z",
-  "lastResponseAt": "2026-12-08T00:28:49.770Z",
+  "lastResponseAt": "2026-12-08T00:30:53.947Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1691,
+    "inputTokens": 1725,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1739885,
-    "cacheReadTokens": 166625387,
-    "outputTokens": 410252,
-    "thinkingTokens": 152203,
-    "responses": 841,
-    "costUsd": 55.4559613999999
+    "cacheWrite1hTokens": 1830728,
+    "cacheReadTokens": 169164514,
+    "outputTokens": 415065,
+    "thinkingTokens": 152845,
+    "responses": 858,
+    "costUsd": 56.7869267999999
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 1691,
+      "inputTokens": 1725,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1739885,
-      "cacheReadTokens": 166625387,
-      "outputTokens": 410252,
-      "thinkingTokens": 152203,
-      "responses": 841,
-      "costUsd": 55.4559613999999
+      "cacheWrite1hTokens": 1830728,
+      "cacheReadTokens": 169164514,
+      "outputTokens": 415065,
+      "thinkingTokens": 152845,
+      "responses": 858,
+      "costUsd": 56.7869267999999
     }
   },
   "warnings": [],
@@ -336,7 +336,36 @@
           "Bash": 1
         },
         "estimatedTokens": 18128,
-        "estimatedUsd": 0.38313159999999996
+        "estimatedUsd": 0.3867572
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-08T00:29:55.412Z",
+      "trigger": "auto",
+      "compactedFrom": 264634,
+      "summaryChars": 15313,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "docs/remove-before-merging/island-one-renderer-k590dv/reports/rivers-3.md",
+        "endedAt": "2026-12-08T00:30:09.822Z",
+        "contextTokens": 146057,
+        "spend": {
+          "inputTokens": 12,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 72741,
+          "cacheReadTokens": 762239,
+          "outputTokens": 928,
+          "thinkingTokens": 81,
+          "responses": 6,
+          "costUsd": 0.7529837999999999
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
@@ -350,7 +379,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 2054,
+    ".md": 2066,
     ".json": 8,
     ".ts": 19023,
     ".wgsl": 5440,
