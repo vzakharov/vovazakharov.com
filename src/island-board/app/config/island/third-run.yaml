@@ -417,8 +417,8 @@ items:
     text: 'FAIL, the same pose and change: the base sharpens only slightly and stays flat.'
   - id: z-third-clouds-far
     type: zone
-    updated: [2026-12-08T01:37:16.000Z, agent:board]
-    box: [17320, 10760, 1240, 15640, blue]
+    updated: [2026-12-08T02:24:22.000Z, agent:board]
+    box: [17320, 10760, 1240, 17560, blue]
     text: 'Clouds from far (globe and orbit), 12-07'
   - id: third-clouds-far-todo
     type: sticky
@@ -712,6 +712,42 @@ items:
     box: [17960, 25740, 560]
     src: images/third-clouds-far-stickers-deck-above-after.webp
     text: 'After, the same pose and change: unchanged pixel for pixel.'
+  - id: img-third-clouds-far-woven-toldpaint
+    type: image
+    updated: [2026-12-08T02:24:22.000Z, agent:board]
+    box: [17360, 26380, 560]
+    src: images/third-clouds-far-woven-debug-toldpaint-orbit.webp
+    text: 'Diagnostic, pose "orbit" (f01501302), for the woven patch: faint streaks toward the horizon between the heaps, a few pixels apart. Red is where heaps are still told apart (told 1); grey and yellow the band below it. The patch sits where told starts to fall.'
+  - id: img-third-clouds-far-woven-noclouds
+    type: image
+    updated: [2026-12-08T02:24:22.000Z, agent:board]
+    box: [17960, 26380, 560]
+    src: images/third-clouds-far-woven-debug-noclouds-orbit.webp
+    text: 'Diagnostic, pose "orbit": the cloud march lets everything through, sea and cloud shadows kept. The patch is gone, so the cloud march draws it.'
+  - id: img-third-clouds-far-woven-nosmall
+    type: image
+    updated: [2026-12-08T02:24:22.000Z, agent:board]
+    box: [17360, 27020, 560]
+    src: images/third-clouds-far-woven-debug-nosmall-orbit.webp
+    text: 'FAIL, not kept, pose "orbit": the small heaps removed. The patch stays.'
+  - id: img-third-clouds-far-woven-stepfull
+    type: image
+    updated: [2026-12-08T02:24:22.000Z, agent:board]
+    box: [17960, 27020, 560]
+    src: images/third-clouds-far-woven-debug-stepfull-orbit.webp
+    text: 'FAIL, not kept, pose "orbit" (d73c545a9): the march skips clear stretches only where told is 1, and takes the plain stride elsewhere. The patch stays.'
+  - id: img-third-clouds-far-woven-hardtold
+    type: image
+    updated: [2026-12-08T02:24:22.000Z, agent:board]
+    box: [17360, 27660, 560]
+    src: images/third-clouds-far-woven-debug-hardtold-orbit.webp
+    text: 'FAIL, not kept, pose "orbit": the told blend in the deck''s water made a hard switch at 0.5. The patch stays. Two causes are left, neither painted yet: rays running out of their 128 steps (clouds-near found 9–17% do in the heaps'' band), and the lumps noise''s 110 km tile repeating.'
+  - id: img-third-clouds-far-woven-tests
+    type: image
+    updated: [2026-12-08T02:24:22.000Z, agent:board]
+    box: [17960, 27660, 560]
+    src: images/third-clouds-far-woven-debug-woven-tests-orbit.webp
+    text: 'Diagnostic, pose "orbit", a crop of the patch: as it is, then with the march confined, then with the hard switch. The streaks are the same in all three.'
   - id: z-third-rivers
     type: zone
     updated: [2026-12-07T23:46:08.000Z, agent:board]
