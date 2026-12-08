@@ -1,0 +1,109 @@
+{
+  "total": {
+    "inputTokens": 103,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 112189,
+    "cacheReadTokens": 7008285,
+    "outputTokens": 16129,
+    "thinkingTokens": 6915,
+    "responses": 47,
+    "costUsd": 2.6221609999999997
+  },
+  "estimate": {
+    "at": "2026-12-08T09:07:19.643Z",
+    "subjectLine": "fix: far heaps sink into the horizon haze; cirrus mip and dapple",
+    "parts": [
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "Telling backlight, coarse-step opacity and missing air-light apart in a WebGPU cloud march takes someone fluent in volumetric rendering."
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "Each cure is a look call on before/after frames at the horizon, by day and night."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-08T09:08:50.987Z",
+    "contextTokens": 158074,
+    "spend": {
+      "inputTokens": 49,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 88357,
+      "cacheReadTokens": 2982635,
+      "outputTokens": 8956,
+      "thinkingTokens": 4138,
+      "responses": 23,
+      "costUsd": 1.4826990000000002
+    }
+  },
+  "sessionId": "1e00bd13-1ae3-5c03-a280-2bf2ed9d3e3f",
+  "branch": "claude/island-clouds-far",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Take over the parked work on the branch `claude/island-clouds-far` by running the relay skill's take step for that branch (the skill named `relay`, argument `ta…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKBpH8p3KAsjQJsCiCh",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-08T09:07:02.504Z",
+  "lastResponseAt": "2026-12-08T09:31:33.331Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 103,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 112189,
+    "cacheReadTokens": 7008285,
+    "outputTokens": 16129,
+    "thinkingTokens": 6915,
+    "responses": 47,
+    "costUsd": 2.6221609999999997
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 103,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 112189,
+      "cacheReadTokens": 7008285,
+      "outputTokens": 16129,
+      "thinkingTokens": 6915,
+      "responses": 47,
+      "costUsd": 2.6221609999999997
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 2685,
+    ".json": 8,
+    ".ts": 20246,
+    ".wgsl": 5669,
+    ".tsx": 6,
+    ".yaml": 332,
+    ".scss": 7
+  }
+}
