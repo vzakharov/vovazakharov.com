@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 105,
-    "cacheWrite5mTokens": 149646,
-    "cacheWrite1hTokens": 101922,
-    "cacheReadTokens": 6726857,
-    "outputTokens": 27949,
-    "thinkingTokens": 15012,
-    "responses": 53,
-    "costUsd": 3.4683774000000005
+    "inputTokens": 216,
+    "cacheWrite5mTokens": 149790,
+    "cacheWrite1hTokens": 278194,
+    "cacheReadTokens": 17706846,
+    "outputTokens": 54266,
+    "thinkingTokens": 20811,
+    "responses": 108,
+    "costUsd": 7.6020552
   },
   "estimate": {
     "at": "2026-12-08T18:12:46.310Z",
@@ -46,7 +46,7 @@
   },
   "sessionId": "c82cc969-f448-5538-bd97-952283ff3b29",
   "branch": "claude/island-one-renderer-k590dv",
-  "cwd": "/home/user/vovazakharov.com",
+  "cwd": "/home/user/vovazakharov.com/tmp/merge-wt",
   "openingPrompt": "/finalize claude/island-one-renderer-k590dv",
   "prs": [
     299
@@ -54,43 +54,73 @@
   "url": "https://claude.ai/code/session_01WLCYzwktqYdDbTVPKS2gqg",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-08T18:12:02.360Z",
-  "lastResponseAt": "2026-12-08T18:15:58.857Z",
+  "lastResponseAt": "2026-12-08T18:22:21.939Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 50,
+    "inputTokens": 159,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 101922,
-    "cacheReadTokens": 3203900,
-    "outputTokens": 9322,
-    "thinkingTokens": 4055,
-    "responses": 24,
-    "costUsd": 1.642796
+    "cacheWrite1hTokens": 278194,
+    "cacheReadTokens": 14034243,
+    "outputTokens": 34495,
+    "thinkingTokens": 9854,
+    "responses": 78,
+    "costUsd": 5.722936600000001
   },
   "subagents": {
-    "inputTokens": 55,
-    "cacheWrite5mTokens": 149646,
+    "inputTokens": 57,
+    "cacheWrite5mTokens": 149790,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 3522957,
-    "outputTokens": 18627,
+    "cacheReadTokens": 3672603,
+    "outputTokens": 19771,
     "thinkingTokens": 10957,
-    "responses": 29,
-    "costUsd": 1.8255814000000006
+    "responses": 30,
+    "costUsd": 1.8791186000000006
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 105,
-      "cacheWrite5mTokens": 149646,
-      "cacheWrite1hTokens": 101922,
-      "cacheReadTokens": 6726857,
-      "outputTokens": 27949,
-      "thinkingTokens": 15012,
-      "responses": 53,
-      "costUsd": 3.4683774000000005
+      "inputTokens": 216,
+      "cacheWrite5mTokens": 149790,
+      "cacheWrite1hTokens": 278194,
+      "cacheReadTokens": 17706846,
+      "outputTokens": 54266,
+      "thinkingTokens": 20811,
+      "responses": 108,
+      "costUsd": 7.6020552
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-08T18:21:33.866Z",
+      "trigger": "auto",
+      "compactedFrom": 255556,
+      "summaryChars": 13366,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-08T18:22:21.939Z",
+        "contextTokens": 153811,
+        "spend": {
+          "inputTokens": 18,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 87603,
+          "cacheReadTokens": 1081237,
+          "outputTokens": 2524,
+          "thinkingTokens": 877,
+          "responses": 8,
+          "costUsd": 0.9676234
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
     "chat": 21,
@@ -100,7 +130,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 4167,
+    ".md": 4168,
     ".json": 38,
     ".ts": 20968,
     ".wgsl": 5890,
