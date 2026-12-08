@@ -94,6 +94,11 @@ fn cloudsResolveFragment(@builtin(position) at: vec4f) -> CarriedTexel {
     let was = vec2f(ndc.x * 0.5 + 0.5, 0.5 - ndc.y * 0.5);
     if (all(was >= vec2f(0.0)) && all(was <= vec2f(1.0))) {
       let pastSize = vec2i(textureDimensions(pastFront));
+      // Half pixels the point moved on screen: still, the last frame is
+      // a true march of this very pixel, which no fresh pixel around it
+      // may overrule, since a heap narrower than a block slips between them.
+      let drift = length(was * vec2f(pastSize) - at.xy);
+      let held = smoothstep(0.25, 1.0, drift);
       let pastTexel =
         clamp(vec2i(was * vec2f(pastSize)), vec2i(0), pastSize - 1);
       let pastFrontThen = textureLoad(pastFront, pastTexel, 0).r;
@@ -107,13 +112,9 @@ fn cloudsResolveFragment(@builtin(position) at: vec4f) -> CarriedTexel {
       let agrees =
         ranged >= nearest * (1.0 - FRONT_SLACK) - FRONT_MARGIN
           && ranged <= farthest * (1.0 + FRONT_SLACK) + FRONT_MARGIN;
-      if (agrees) {
-        light =
-          clamp(
-            textureSampleLevel(pastLight, carryFilter, was, 0.0),
-            least,
-            most,
-          );
+      if (agrees || held == 0.0) {
+        let past = textureSampleLevel(pastLight, carryFilter, was, 0.0);
+        light = mix(past, clamp(past, least, most), held);
         front = carried;
       }
     }
