@@ -15,6 +15,10 @@ const LOWEST_EYE = 0.004;
 /// The most a pixel of water shows, in the air's units: the sun's mirror in
 /// calm water, which is as far as the glitter goes.
 const WATER_BRIGHTEST = 1.2e4;
+/// What share of the moon's lamp its glitter takes: the lamp lights the land
+/// far over the moon's real share, and the water mirrors the moon's disc,
+/// which is dim against that lamp, so a full share floodlights the sea.
+const MOON_GLITTER = 0.15;
 /// Water's index of refraction.
 const WATER_INDEX = 1.333;
 
@@ -116,7 +120,8 @@ fn waterLight(
       + entering(moon, normal, frame.moon.xyz)
       + fill;
   let glitter =
-    sun * glint(waves, eyeward, frame.sun.xyz * lobes, shown) + moon * glint(
+    sun * glint(waves, eyeward, frame.sun.xyz * lobes, shown)
+      + moon * MOON_GLITTER * glint(
       waves,
       eyeward,
       frame.moon.xyz * lobes,

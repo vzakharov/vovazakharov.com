@@ -14,7 +14,7 @@ const EXPOSURE = 0.3;
 /// How many times that the eye takes in by night, adapted to the dark, so the
 /// moon and the night sky's fill print dim, cool and readable rather than
 /// down in the film's toe.
-const NIGHT_GAIN = 6.0;
+const NIGHT_GAIN = 3.0;
 
 /// The share of the bloom's spread the lens lets in.
 const GLOW = 0.03;
