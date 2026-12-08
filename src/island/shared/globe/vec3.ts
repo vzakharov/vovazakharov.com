@@ -1,5 +1,8 @@
 export type Vec3 = readonly [number, number, number];
 
+/** What lies within `radius` of `centre`, in whatever measure its owner names. */
+export type Round = { readonly centre: Vec3; readonly radius: number };
+
 export const sum = (a: Vec3, b: Vec3): Vec3 => [
   a[0] + b[0],
   a[1] + b[1],

@@ -1,0 +1,135 @@
+{
+  "total": {
+    "inputTokens": 287,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 323453,
+    "cacheReadTokens": 26248099,
+    "outputTokens": 71591,
+    "thinkingTokens": 21298,
+    "responses": 149,
+    "costUsd": 9.2702118
+  },
+  "estimate": {
+    "at": "2026-12-08T11:21:43.464Z",
+    "subjectLine": "perf(island): measure and cut what the trees cost a frame",
+    "parts": [
+      {
+        "hours": 7.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "telling geometry cost from a per-pixel walk on a GPU one cannot touch, then cutting it without changing a still, is profiling judgement"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-08T11:19:19.637Z",
+    "contextTokens": 122097,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 42104,
+      "cacheReadTokens": 377957,
+      "outputTokens": 1358,
+      "thinkingTokens": 176,
+      "responses": 4,
+      "costUsd": 0.4396154
+    }
+  },
+  "sessionId": "e3785c4c-4133-57ce-8da8-0beed1243776",
+  "branch": "claude/island-trees-speed",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a child session of the island's third run; the lead is session_01MZoAKAGwx8MqiL1Mn5Fnxq on branch claude/island-one-renderer-k590dv (PR 299 of vzakharov…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKB2Q7UxTdvKxA8nUzW",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-08T11:19:05.176Z",
+  "lastResponseAt": "2026-12-08T14:33:41.842Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 287,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 323453,
+    "cacheReadTokens": 26248099,
+    "outputTokens": 71591,
+    "thinkingTokens": 21298,
+    "responses": 149,
+    "costUsd": 9.2702118
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 287,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 323453,
+      "cacheReadTokens": 26248099,
+      "outputTokens": 71591,
+      "thinkingTokens": 21298,
+      "responses": 149,
+      "costUsd": 9.2702118
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-08T12:57:16.319Z",
+      "trigger": "auto",
+      "compactedFrom": 265702,
+      "summaryChars": 17307,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/pages/island/model/tree-blocks.ts",
+        "endedAt": "2026-12-08T12:57:23.040Z",
+        "contextTokens": 129447,
+        "spend": {
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 58688,
+          "cacheReadTokens": 178427,
+          "outputTokens": 463,
+          "thinkingTokens": 184,
+          "responses": 2,
+          "costUsd": 0.5144654
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 355,
+        "estimatedUsd": 0.004331
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 2768,
+    ".json": 8,
+    ".ts": 20867,
+    ".wgsl": 5870,
+    ".tsx": 6,
+    ".yaml": 332,
+    ".scss": 7
+  }
+}
