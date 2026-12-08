@@ -163,9 +163,23 @@ fn cloudsResolveFragment(@builtin(position) at: vec4f) -> CarriedTexel {
       // agree the last frame is a true march of this point, which no fresh
       // pixel around it may overrule, since a heap narrower than a block
       // slips between them.
+      // The nearest fresh front around is in doubt alike: a heap growing over
+      // the sky leaves a block's fresh pixel and the last frame both clear
+      // where the heap now stands.
       let other = placeThen(sight, carried);
-      let doubt = length((other.xy - was) * vec2f(pastSize));
-      let held = select(1.0, smoothstep(0.25, 1.0, doubt), other.z > 0.0);
+      let near = placeThen(sight, select(0.0, nearest, nearest < CLEAR_FRONT));
+      let pixels = vec2f(pastSize);
+      let doubt =
+        max(
+          length((other.xy - was) * pixels),
+          length((near.xy - was) * pixels),
+        );
+      let held =
+        select(
+          1.0,
+          smoothstep(0.25, 1.0, doubt),
+          other.z > 0.0 && near.z > 0.0,
+        );
       let ranged = rangedFront(carried);
       let agrees =
         ranged >= nearest * (1.0 - FRONT_SLACK) - FRONT_MARGIN && ranged <= farthest * (1.0 + FRONT_SLACK) + FRONT_MARGIN;
