@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 395,
+    "inputTokens": 399,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 368234,
-    "cacheReadTokens": 36332676,
-    "outputTokens": 95593,
+    "cacheWrite1hTokens": 368480,
+    "cacheReadTokens": 36575912,
+    "outputTokens": 95668,
     "thinkingTokens": 39580,
-    "responses": 196,
-    "costUsd": 12.125847199999997
+    "responses": 197,
+    "costUsd": 12.177978399999997
   },
   "estimate": {
     "at": "2026-12-08T05:27:56.556Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01MZoAKCMikMADSTYg19tjWu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-08T05:27:42.862Z",
-  "lastResponseAt": "2026-12-08T10:36:11.624Z",
+  "lastResponseAt": "2026-12-08T10:36:19.416Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 395,
+    "inputTokens": 399,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 368234,
-    "cacheReadTokens": 36332676,
-    "outputTokens": 95593,
+    "cacheWrite1hTokens": 368480,
+    "cacheReadTokens": 36575912,
+    "outputTokens": 95668,
     "thinkingTokens": 39580,
-    "responses": 196,
-    "costUsd": 12.125847199999997
+    "responses": 197,
+    "costUsd": 12.177978399999997
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 395,
+      "inputTokens": 399,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 368234,
-      "cacheReadTokens": 36332676,
-      "outputTokens": 95593,
+      "cacheWrite1hTokens": 368480,
+      "cacheReadTokens": 36575912,
+      "outputTokens": 95668,
       "thinkingTokens": 39580,
-      "responses": 196,
-      "costUsd": 12.125847199999997
+      "responses": 197,
+      "costUsd": 12.177978399999997
     }
   },
   "warnings": [],
@@ -117,7 +117,7 @@
           "Bash": 1
         },
         "estimatedTokens": 4818,
-        "estimatedUsd": 0.08630320000000001
+        "estimatedUsd": 0.08726680000000002
       },
       "billedUsd": null
     }
