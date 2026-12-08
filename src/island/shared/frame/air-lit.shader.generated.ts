@@ -33,7 +33,7 @@ fn daylightAt(lift: f32) -> f32 {
 /// How many times dimmer the night's lamps are to an eye adapted to full day
 /// than to one adapted to full night. The moon lamp is a sixteenth of the
 /// sun's where a real full moon is about a 400 000th, and the lens's night
-/// gain is 3; the rest of the gap is the night-adapted eye the lamps are
+/// gain is 3.5; the rest of the gap is the night-adapted eye the lamps are
 /// tuned for.
 const NIGHT_ADAPTS = 4000.0;
 
@@ -68,11 +68,11 @@ fn moonlightAt(lift: f32) -> vec3f {
 /// \`nightSkylight\` would have the night sky shows: the fill is the
 /// night-adapted eye's generous ambient, which a dome that bright would print
 /// as a pale day.
-const NIGHT_DOME = 0.25;
+const NIGHT_DOME = 0.17;
 
 /// What of the moon's lamp the air about it scatters toward the eye: the
-/// moon's halo, warm where its light and the eye's line both cross the thick
-/// air low down.
+/// moon's halo, brightest and warm along the horizon, where its light and the
+/// eye's line both cross the thick air low down.
 const MOON_HALO = 0.06;
 
 /// The night sky's radiance along \`way\`: a dim dome under the fill
@@ -93,6 +93,7 @@ fn nightSky(way: vec3f) -> vec3f {
       * risen
       * (1.0 - frame.sun.w)
       * pow(max(dot(way, frame.moon.xyz), 0.0), 4.0)
+      * (0.5 + 1.5 * (1.0 - smoothstep(0.0, 0.3, up)))
       * warm;
   let over = exp(-max(frame.zenith.w, 0.0) / GAS_HEIGHT);
   return (dome + halo) * over;

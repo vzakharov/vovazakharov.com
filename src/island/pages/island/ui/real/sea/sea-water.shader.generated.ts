@@ -22,7 +22,7 @@ const WATER_BRIGHTEST = 1.2e4;
 /// What share of the moon's lamp its glitter takes: the lamp lights the land
 /// far over the moon's real share, and the water mirrors the moon's disc,
 /// which is dim against that lamp, so a full share floodlights the sea.
-const MOON_GLITTER = 0.15;
+const MOON_GLITTER = 0.06;
 /// Water's index of refraction.
 const WATER_INDEX = 1.333;
 
