@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { installGlobal } from '@/kernel/shared/lib/console';
+import { installGlobal } from '@/kernel/shared/console';
 import type { CanDispose } from '@/kernel/shared/typings';
 
 import { SHARES } from '@/gpu/shared/temporal';

@@ -1,6 +1,6 @@
 /// <reference types="@webgpu/types" />
 
-import { installGlobal } from '@/kernel/shared/lib/console';
+import { installGlobal } from '@/kernel/shared/console';
 import type { CanDispose, Sized } from '@/kernel/shared/typings';
 
 import {

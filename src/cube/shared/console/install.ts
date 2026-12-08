@@ -1,4 +1,4 @@
-import { installGlobal } from '@/kernel/shared/lib/console';
+import { installGlobal } from '@/kernel/shared/console';
 import type { CanDispose } from '@/kernel/shared/typings';
 
 /** The global every part of the game puts its console knobs on. */
