@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { startingShare } from './clouds-share';
+import { cloudsShare, shareInForce, startingShare } from './clouds-share';
 
 describe('startingShare', () => {
   it('marches whole under play and on the live page', () => {
@@ -17,5 +17,15 @@ describe('startingShare', () => {
   it('refuses a share it cannot march at', () => {
     assert.throws(() => startingShare('?clouds=5'));
     assert.throws(() => startingShare('?clouds=two'));
+  });
+});
+
+describe('shareInForce', () => {
+  it('reads the share off the console while one is up', () => {
+    assert.equal(shareInForce(globalThis), null);
+    const share = cloudsShare('?clouds=2');
+    assert.equal(shareInForce(globalThis), 2);
+    share.dispose();
+    assert.equal(shareInForce(globalThis), null);
   });
 });

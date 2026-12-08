@@ -5,7 +5,7 @@
  * `aimOf`.
  */
 
-import type { Elevated } from '@/island/shared/globe';
+import { type Elevated, R } from '@/island/shared/globe';
 
 import { afternoonAt, type Still } from './shot-sets';
 
@@ -38,6 +38,31 @@ export const aimOf = ({
   heading: headingDeg * RADIANS_PER_DEGREE,
   look: lookDeg * RADIANS_PER_DEGREE,
 });
+
+/**
+ * The latitude and longitude in degrees `metres` along the great circle from
+ * `spot` toward its heading.
+ */
+export function flown(
+  spot: Spot,
+  metres: number,
+): { lat: number; lon: number } {
+  const lat = spot.latDeg * RADIANS_PER_DEGREE;
+  const lon = spot.lonDeg * RADIANS_PER_DEGREE;
+  const { heading } = aimOf(spot);
+  const arc = metres / R;
+  const lat2 = Math.asin(
+    Math.sin(lat) * Math.cos(arc) +
+      Math.cos(lat) * Math.sin(arc) * Math.cos(heading),
+  );
+  const lon2 =
+    lon +
+    Math.atan2(
+      Math.sin(heading) * Math.sin(arc) * Math.cos(lat),
+      Math.cos(arc) - Math.sin(lat) * Math.sin(lat2),
+    );
+  return { lat: lat2 / RADIANS_PER_DEGREE, lon: lon2 / RADIANS_PER_DEGREE };
+}
 
 function numbers(text: string, spec: string): number[] {
   return text.split(',').map((part) => {

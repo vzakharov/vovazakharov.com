@@ -29,7 +29,9 @@
  * look's clouds march one pixel in N×N a frame and carry the rest, which
  * play otherwise leaves whole: `?clouds=N` on the page), `--pan DEG` (each
  * burst frame after the first turns the heading `DEG` degrees further, for a
- * turn's frames), and any number of `--shot
+ * turn's frames), `--fly M` (each burst frame after the first moves the eye
+ * `M` metres further along the heading, at the shot's height, for a flight's
+ * frames), and any number of `--shot
  * name:lat,lon,height[,headingDeg[,lookDeg[,hours]]]`. Units: lat, lon, heading
  * (clockwise from north) and look (degrees above the pitch the height gives)
  * are degrees, converted to the radians the hook takes; height is metres;
@@ -63,6 +65,7 @@ import {
 } from './lib/play-tab';
 import {
   aimOf,
+  flown,
   parseBurst,
   parseShot,
   parseSize,
@@ -150,6 +153,7 @@ async function main(): Promise<void> {
     flag('clouds-share'),
   );
   const pan = z.coerce.number().pipe(z.number()).optional().parse(flag('pan'));
+  const fly = z.coerce.number().pipe(z.number()).optional().parse(flag('fly'));
   const params = new URLSearchParams(
     cloudsShare === undefined ? {} : { clouds: String(cloudsShare) },
   );
@@ -218,6 +222,15 @@ async function main(): Promise<void> {
                 tab,
                 call('turnTo', heading),
                 `${name} pan ${String(k)}`,
+                SETTLE_MS,
+              );
+            }
+            if (fly !== undefined && k > 0) {
+              const { lat, lon } = flown(spot, k * fly);
+              await settle(
+                tab,
+                call('moveTo', lat, lon, height),
+                `${name} fly ${String(k)}`,
                 SETTLE_MS,
               );
             }
