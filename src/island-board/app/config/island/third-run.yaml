@@ -417,8 +417,8 @@ items:
     text: 'FAIL, the same pose and change: the base sharpens only slightly and stays flat.'
   - id: z-third-clouds-far
     type: zone
-    updated: [2026-12-08T00:44:06.000Z, agent:board]
-    box: [17320, 10760, 1240, 13080, blue]
+    updated: [2026-12-08T01:37:16.000Z, agent:board]
+    box: [17320, 10760, 1240, 15640, blue]
     text: 'Clouds from far (globe and orbit), 12-07'
   - id: third-clouds-far-todo
     type: sticky
@@ -664,6 +664,54 @@ items:
     box: [17960, 23180, 560]
     src: images/third-clouds-far-specks-early-orbit-after.webp
     text: 'FAIL, the first try at the hand-over, not kept: a milky veil lies over the middle distance and washes out the heaps there.'
+  - id: img-third-clouds-far-stickers-wallpaper-before
+    type: image
+    updated: [2026-12-08T01:37:16.000Z, agent:board]
+    box: [17360, 23820, 560]
+    src: images/third-clouds-far-stickers-wallpaper-before.webp
+    text: 'Before, at e52bf1d6a''s parent. Pose "wallpaper", 725 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot wallpaper:11.97849,8.60400,724811.6,17.1,14.9`. The frame shows: hard-edged white ovals in clear sky at the fringes of the cloud fields, like stickers.'
+  - id: img-third-clouds-far-stickers-wallpaper-after
+    type: image
+    updated: [2026-12-08T01:37:16.000Z, agent:board]
+    box: [17960, 23820, 560]
+    src: images/third-clouds-far-stickers-wallpaper-after.webp
+    text: 'After, the same pose (e52bf1d6a). Fixed: the ovals turn into soft veils the ground shows through. A thin patch of the far deck''s sheet now lets light through in proportion to how much of it there is; before, a few percent of it was already opaque.'
+  - id: img-third-clouds-far-stickers-globe8k-before
+    type: image
+    updated: [2026-12-08T01:37:16.000Z, agent:board]
+    box: [17360, 24460, 560]
+    src: images/third-clouds-far-stickers-globe8k-before.webp
+    text: 'Before, the same change. Pose "globe8k", 8,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. The frame shows: solid white blots on the disc, the big one up top and smaller ones at the left limb.'
+  - id: img-third-clouds-far-stickers-globe8k-after
+    type: image
+    updated: [2026-12-08T01:37:16.000Z, agent:board]
+    box: [17960, 24460, 560]
+    src: images/third-clouds-far-stickers-globe8k-after.webp
+    text: 'After, the same pose and change: the blots soften at their edges and go thin where the sheet is thin; 1.3% of pixels moved.'
+  - id: img-third-clouds-far-stickers-deck-under-before
+    type: image
+    updated: [2026-12-08T01:37:16.000Z, agent:board]
+    box: [17360, 25100, 560]
+    src: images/third-clouds-far-stickers-deck-under-before.webp
+    text: 'Before, the same change. Pose "deck-under", 50 m up under a full deck. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot deck-under:32.018,-11.737,50,0,30`. The frame shows: a grey overcast over open sea.'
+  - id: img-third-clouds-far-stickers-deck-under-after
+    type: image
+    updated: [2026-12-08T01:37:16.000Z, agent:board]
+    box: [17960, 25100, 560]
+    src: images/third-clouds-far-stickers-deck-under-after.webp
+    text: 'After, the same pose and change: unchanged pixel for pixel. A whole sheet still gets full water.'
+  - id: img-third-clouds-far-stickers-deck-above-before
+    type: image
+    updated: [2026-12-08T01:37:16.000Z, agent:board]
+    box: [17360, 25740, 560]
+    src: images/third-clouds-far-stickers-deck-above-before.webp
+    text: 'Before, the same change. Pose "deck-above", 6 km up over the same deck. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot deck-above:32.018,-11.737,6000,0,10`. The frame shows: an unbroken white cloud top to the horizon.'
+  - id: img-third-clouds-far-stickers-deck-above-after
+    type: image
+    updated: [2026-12-08T01:37:16.000Z, agent:board]
+    box: [17960, 25740, 560]
+    src: images/third-clouds-far-stickers-deck-above-after.webp
+    text: 'After, the same pose and change: unchanged pixel for pixel.'
   - id: z-third-rivers
     type: zone
     updated: [2026-12-07T23:46:08.000Z, agent:board]
