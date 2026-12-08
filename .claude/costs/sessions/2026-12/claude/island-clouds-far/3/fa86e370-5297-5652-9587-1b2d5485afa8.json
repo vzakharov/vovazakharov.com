@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 912,
+    "inputTokens": 919,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 915227,
-    "cacheReadTokens": 83259401,
-    "outputTokens": 197800,
-    "thinkingTokens": 69378,
-    "responses": 446,
-    "costUsd": 27.933344199999976
+    "cacheWrite1hTokens": 923973,
+    "cacheReadTokens": 84114638,
+    "outputTokens": 199568,
+    "thinkingTokens": 69851,
+    "responses": 450,
+    "costUsd": 28.20974759999997
   },
   "estimate": {
     "at": "2026-12-07T21:48:04.721Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAtLC6TbtN4Xsset5a",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T21:47:43.073Z",
-  "lastResponseAt": "2026-12-08T06:45:22.356Z",
+  "lastResponseAt": "2026-12-08T06:55:36.373Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": 11.4115966,
   "ownTurns": {
-    "inputTokens": 912,
+    "inputTokens": 919,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 915227,
-    "cacheReadTokens": 83259401,
-    "outputTokens": 197800,
-    "thinkingTokens": 69378,
-    "responses": 446,
-    "costUsd": 27.933344199999976
+    "cacheWrite1hTokens": 923973,
+    "cacheReadTokens": 84114638,
+    "outputTokens": 199568,
+    "thinkingTokens": 69851,
+    "responses": 450,
+    "costUsd": 28.20974759999997
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 912,
+      "inputTokens": 919,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 915227,
-      "cacheReadTokens": 83259401,
-      "outputTokens": 197800,
-      "thinkingTokens": 69378,
-      "responses": 446,
-      "costUsd": 27.933344199999976
+      "cacheWrite1hTokens": 923973,
+      "cacheReadTokens": 84114638,
+      "outputTokens": 199568,
+      "thinkingTokens": 69851,
+      "responses": 450,
+      "costUsd": 28.20974759999997
     }
   },
   "warnings": [],
@@ -210,7 +210,7 @@
           "Read": 2
         },
         "estimatedTokens": 5360,
-        "estimatedUsd": 0.081472
+        "estimatedUsd": 0.08576
       },
       "billedUsd": null
     }
