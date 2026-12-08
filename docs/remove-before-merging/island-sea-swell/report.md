@@ -15,8 +15,14 @@ Branch `claude/island-sea-swell`, final. Frames are under
 2. **The swell itself was near a single sine.** With JONSWAP sharpness 8 and
    cos^2s narrowness 40, even an untiled sea reads from the air as ruled
    parallel ripples. The candidate a98096d62 widens it to sharpness 3.3 and
-   narrowness 12 in `src/nature/shared/sea/sea-state.ts`. Both looks share
-   that file. The pairs are `wide-*`.
+   narrowness 12 in `src/nature/shared/sea/sea-state.ts`. The pairs are
+   `wide-*`. The island's fine look does not read `SEAS`, so its pairs are
+   byte-identical. The file's other reader is the cube's outdoors
+   (`src/cube/widgets/outdoors/scene/ui/sea-layer.ts`, and `sea-height.ts`,
+   whose `seaHeightAt` only its own test calls). Seen from the beach at eye
+   level (`cube-outside-*`, the `wake-sea` eye, same clock), the cube's sea
+   looks the same: 1,349 of 1,024,000 pixels move by more than 3 levels, all
+   in the far band. Its tests pass.
 
 ## Open levers, not pulled
 
