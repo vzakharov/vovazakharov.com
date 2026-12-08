@@ -7,19 +7,12 @@
 
 import package::gpu::shared::shader::hash::{cellHash, mix32, unitOf, valueNoise, valueNoiseIn};
 import package::island::shared::frame::frame_block::{frame};
-import super::tree_constants::{TREE_BROADLEAF_COLOUR, TREE_CONIFER_COLOUR, TREE_GROWTH, TREE_GROWTH_STEP, TREE_GROWTH_STOPS, TREE_LEAVES};
+import super::tree_constants::{TREE_BROADLEAF_COLOUR, TREE_CONIFER_COLOUR, TREE_GROWTH, TREE_GROWTH_STEP, TREE_GROWTH_STOPS, TREE_LEAVES, TREE_NEAREST_REACH, TREE_THINS_FROM};
 import super::tree_light::{treeLit};
 import super::tree_surface::{treeTint};
 
 /// Metres the shell lies over the ground: no crown stands taller.
 const CANOPY_TOP = 23.0;
-
-/// Metres from the eye at which the first crowns stand, and the stretch over
-/// which the rest follow: where the nearest trees drawn one by one thin out.
-const GROWS_FROM = 170.0;
-const GROWS_OVER = 110.0;
-/// Metres a crown takes to grow whole once it stands.
-const GROWS_IN = 45.0;
 
 /// Stops the ray makes through the canopy, and the halvings that then close
 /// in on the crown's face.
@@ -86,8 +79,11 @@ struct CanopyStand {
   growth: vec2f,
   /// Metres a spot is long, east and north.
   spot: vec2f,
-  /// Metres from the eye.
-  away: f32,
+  /// The shell's point over the tile's south-west spot in metres about the
+  /// eye, and the metres a spot east and a spot north move it.
+  corner: vec3f,
+  east: vec3f,
+  north: vec3f,
 }
 
 /// The nearest crown to a point of the canopy.
@@ -147,15 +143,16 @@ fn crownAt(stand: CanopyStand, local: vec2f, height: f32) -> CanopyCrown {
     let kind = mix32(sized);
     let middle =
       vec2f(spot) + 0.25 + 0.5 * vec2f(unitOf(placed), unitOf(mix32(placed)));
-    let grown =
-      smoothstep(
-        0.0,
-        1.0,
-        (stand.away
-          - GROWS_FROM
-          - GROWS_OVER * unitOf(kind ^ 0x2545f491u)) / GROWS_IN,
-      );
-    if (grown <= 0.0) {
+    // A crown stands whole where a tree of the nearest tier would go, read at
+    // its own middle, so every pixel of it agrees: the bend of the lattice
+    // shifts that point by under half a spot, the same for the whole crown.
+    let away =
+      length(stand.corner + stand.east * middle.x + stand.north * middle.y);
+    let goneAt =
+      TREE_NEAREST_REACH
+        * (TREE_THINS_FROM
+          + (1.0 - TREE_THINS_FROM) * unitOf(kind ^ 0x2545f491u));
+    if (away < goneAt) {
       continue;
     }
     // Many small crowns and few big ones.
@@ -167,8 +164,8 @@ fn crownAt(stand: CanopyStand, local: vec2f, height: f32) -> CanopyCrown {
     crown.word = word;
     crown.conifer = unitOf(kind) < stand.growth.x;
     if (crown.conifer) {
-      let top = (12.0 + 10.0 * size) * stand.growth.y * grown;
-      let wide = min(2.3 + 1.3 * size, widest) * grown;
+      let top = (12.0 + 10.0 * size) * stand.growth.y;
+      let wide = min(2.3 + 1.3 * size, widest);
       let foot = 0.15 * top;
       let up = (height - foot) / (top - foot);
       let taper = max(1.0 - up, 1e-3);
@@ -176,8 +173,8 @@ fn crownAt(stand: CanopyStand, local: vec2f, height: f32) -> CanopyCrown {
       crown.lean = vec3f(off / max(out, 1e-3), 0.4);
       crown.open = 0.3 + 0.7 * clamp(up, 0.0, 1.0);
     } else {
-      let top = (10.0 + 7.0 * size) * stand.growth.y * grown;
-      let wide = min(2.8 + 4.2 * size, widest) * grown;
+      let top = (10.0 + 7.0 * size) * stand.growth.y;
+      let wide = min(2.8 + 4.2 * size, widest);
       let heart = 0.62 * top;
       let half = 0.38 * top;
       let up = (height - heart) / half;
@@ -237,7 +234,9 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
   stand.cover = in.cover;
   stand.growth = growthAt(in.level);
   stand.spot = vec2f(length(east), length(north));
-  stand.away = length(in.about);
+  stand.corner = in.about - east * in.local.x - north * in.local.y;
+  stand.east = east;
+  stand.north = north;
   // The lattice read bent by half a spot over some four, so its rows and
   // columns do not rule the forest; neighbours stay neighbours, so the four
   // spots about a point still hold its crowns.

@@ -3,6 +3,7 @@ import { f32, vecf, wgsl } from '@/gpu/shared/shader';
 import { LAND_PALETTE } from '../../../lib/land-colour';
 import { coniferShare, stature, TREELINE } from '../../../model/forest-cover';
 import { THINS_FROM, TREE_SHAPES } from '../../../model/tree-blocks';
+import { tierReach } from '../../../model/tree-placing';
 import { TREE_MATERIALS, treeSkeleton } from '../../../model/tree-skeleton';
 
 /** Blocks the layer holds at once, each with a slot in the table of offsets. */
@@ -22,18 +23,20 @@ const GROWTH_STEP = (TREELINE * 1.25) / (GROWTH_STOPS - 1);
 
 /**
  * What the trees' shaders read of the values TypeScript holds: the slots of
- * the table of blocks, where a tier's thinning starts, what the sun lays on
- * level ground, each material's index as `TREE_<MATERIAL>`, the colours the
- * land draws a canopy in, each shape's crown as the height of its middle, its
- * half-width and its half-height in the tree's unit space, and by height above
- * the sea the share of conifers and how tall a tree grows (`coniferShare`,
- * `stature`).
+ * the table of blocks, where a tier's thinning starts and the nearest tier's
+ * reach (the canopy's crowns stand where that tier's trees go), what the sun
+ * lays on level ground, each material's index as `TREE_<MATERIAL>`, the
+ * colours the land draws a canopy in, each shape's crown as the height of its
+ * middle, its half-width and its half-height in the tree's unit space, and by
+ * height above the sea the share of conifers and how tall a tree grows
+ * (`coniferShare`, `stature`).
  */
 export const TREE_CONSTANTS = wgsl(
   'island/pages/island/ui/real/trees/tree-constants',
   /* wgsl */ `
 const TREE_BLOCK_SLOTS = ${String(BLOCK_SLOTS)};
 const TREE_THINS_FROM = ${f32(THINS_FROM)};
+const TREE_NEAREST_REACH = ${f32(tierReach(0))};
 ${TREE_MATERIALS.map((material, index) => `const TREE_${material.toUpperCase()} = ${f32(index)};`).join('\n')}
 const TREE_BARK_COLOUR = ${vecf(BARK_ALBEDO)};
 const TREE_BROADLEAF_COLOUR = ${vecf(LAND_PALETTE.broadleaf)};
