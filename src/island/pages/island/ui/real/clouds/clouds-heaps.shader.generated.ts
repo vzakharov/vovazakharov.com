@@ -249,11 +249,9 @@ fn heapsAt(
   // The lumps' low quarter leaves the sky clear of heaps and their top fills
   // it, with a wide ramp between, so fields keep soft rims and open lanes.
   let lumped = 1.75 * smoothstep(0.2, 0.8, lump) * lanes;
-  // Under a full field, cover and lump both pin at their tops, and their
-  // product would crowd every cell of a wide patch alike, a carpet: past a
-  // knee the crowd bends toward a ceiling, so the clusters still fill and the
-  // heaps between them stay apart. Below it nothing changes, so a lane or a
-  // thin sky crowds as before.
+  // Under a full field cover and lump both pin at their tops, crowding a wide
+  // patch alike, a carpet; past a knee the crowd bends toward a ceiling, so
+  // the heaps between the clusters stay apart, and a thin sky is left as is.
   let crowded = softTop(cover * lumped, 0.6, 1.2);
   let most = clamp(1.6 * crowded, 0.0, 1.0);
   let crowdMean = clamp(crowded * (0.5 + 0.4 * cover), 0.0, 1.0);
