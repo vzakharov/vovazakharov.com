@@ -417,8 +417,8 @@ items:
     text: 'FAIL, the same pose and change: the base sharpens only slightly and stays flat.'
   - id: z-third-clouds-far
     type: zone
-    updated: [2026-12-08T02:36:20.000Z, agent:board]
-    box: [17320, 10760, 1240, 18200, blue]
+    updated: [2026-12-08T02:49:08.000Z, agent:board]
+    box: [17320, 10760, 1240, 18840, blue]
     text: 'Clouds from far (globe and orbit), 12-07'
   - id: third-clouds-far-todo
     type: sticky
@@ -760,6 +760,18 @@ items:
     box: [17960, 28300, 560]
     src: images/third-clouds-far-debug-carpetpaint-wallpaper.webp
     text: 'Diagnostic, the same paint at pose "wallpaper", 725 km up: the pale clamped stretches are separate islands between violet and red, so the fields here still have gaps.'
+  - id: img-third-clouds-far-debug-amountpaint-globe8k
+    type: image
+    updated: [2026-12-08T02:49:08.000Z, agent:board]
+    box: [17360, 28940, 560]
+    src: images/third-clouds-far-debug-amountpaint-globe8k.webp
+    text: 'Diagnostic, pose "globe8k", 8,000 km up (52e83101a), for the globe''s two-tone. Red is the heaps'' cover, green four times the share of sky the far heaps hide, blue the sheet. The share mottles red against yellow in blocks the size of the weather map''s texels, while the cover holds steady.'
+  - id: img-third-clouds-far-debug-amountpaint-globe15k
+    type: image
+    updated: [2026-12-08T02:49:08.000Z, agent:board]
+    box: [17960, 28940, 560]
+    src: images/third-clouds-far-debug-amountpaint-globe15k.webp
+    text: 'Diagnostic, the same paint at pose "globe15k", 15,000 km up: the share is even, since the lump has settled to its middle this far out. So the two-tone comes from the lump read through its ramps at half a map texel, not from the amount. No fix yet.'
   - id: z-third-rivers
     type: zone
     updated: [2026-12-07T23:46:08.000Z, agent:board]
