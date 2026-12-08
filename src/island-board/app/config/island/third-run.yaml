@@ -218,8 +218,8 @@ items:
     text: 'Pose "river", 1 km over the river. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot river:-1.18493,6.13635,1063.1,76.4,17.2`. The box cloud: a sheer wall under a flat top, with upright slivers beside it; the grey strip runs along the river below.'
   - id: z-third-trees-whole
     type: zone
-    updated: [2026-12-08T06:21:01.000Z, agent:board]
-    box: [22600, 10760, 1240, 900, blue]
+    updated: [2026-12-08T06:52:25.000Z, agent:board]
+    box: [22600, 10760, 1240, 2300, blue]
     text: 'Trees, whole or gone, 12-08'
   - id: img-third-story-trees-whole-islet
     type: image
@@ -227,3 +227,15 @@ items:
     box: [22640, 11020, 1160]
     src: images/third-story-trees-whole-islet.webp
     text: 'Fixed (ed556758c), pose "beach25", the islet some 300 m off: before, after, and the pixels that changed. Trees near their vanishing distance were drawn shrunk toward their foot; now each stands at full size or is gone. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot beach25:17.98975,21.52400,90.5,77.8,14.9`'
+  - id: img-third-story-trees-whole-crowns
+    type: image
+    updated: [2026-12-08T06:52:25.000Z, agent:board]
+    box: [22640, 11620, 1160]
+    src: images/third-story-trees-whole-crowns.webp
+    text: 'Fixed (60bf27e4c), pose "beach50": the far crowns on the near island are no longer drawn shrunk; each is whole or absent. Whole, they show plainer the sheet of crowns hovering over the sea, the next defect. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot beach50:17.98980,21.52424,90.5,77.8,14.9`'
+  - id: img-third-story-trees-whole-gates
+    type: image
+    updated: [2026-12-08T06:52:25.000Z, agent:board]
+    box: [22640, 12220, 1160]
+    src: images/third-story-trees-whole-gates.webp
+    text: 'Diagnostic, pose "beach0": red is the cover gate half-passing, green the ray''s walk ending above its ground, blue the shore. The hovering crowns are green, not red: rays too shallow to reach the ground, not a thin forest.'
