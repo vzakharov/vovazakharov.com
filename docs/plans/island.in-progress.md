@@ -281,9 +281,8 @@ beforehand, so the two cloud sessions share that one file only.
 
 On the lead: all of `globe-light` and `clouds-near`; `rivers-3` but its lakes;
 `clouds-far`'s weave, lanes, far specks, sheet ovals. Open: lakes (`rivers-3`),
-orbit's grid patch and carpet (`clouds-far`), step-starved rays
-(`clouds-walker`, `clouds-near`'s report § 6); unsolved: the near curtain;
-parked: border hairlines.
+orbit's grid patch and carpet (`clouds-far`), starved rays (`clouds-walker`,
+`clouds-near`'s report § 6); unsolved: near curtain; parked: border hairlines.
 
 The first runs' team: `git show 751df0b1:docs/island/plan.md`, § "The team". The
 keeper alone edits `src/island-board/**`; each package sends it its own pairs.
