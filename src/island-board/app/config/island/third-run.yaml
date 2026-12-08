@@ -417,8 +417,8 @@ items:
     text: 'FAIL, the same pose and change: the base sharpens only slightly and stays flat.'
   - id: z-third-clouds-far
     type: zone
-    updated: [2026-12-08T02:24:22.000Z, agent:board]
-    box: [17320, 10760, 1240, 17560, blue]
+    updated: [2026-12-08T02:36:20.000Z, agent:board]
+    box: [17320, 10760, 1240, 18200, blue]
     text: 'Clouds from far (globe and orbit), 12-07'
   - id: third-clouds-far-todo
     type: sticky
@@ -748,6 +748,18 @@ items:
     box: [17960, 27660, 560]
     src: images/third-clouds-far-woven-debug-woven-tests-orbit.webp
     text: 'Diagnostic, pose "orbit", a crop of the patch: as it is, then with the march confined, then with the hard switch. The streaks are the same in all three.'
+  - id: img-third-clouds-far-debug-carpetpaint-orbit
+    type: image
+    updated: [2026-12-08T02:36:20.000Z, agent:board]
+    box: [17360, 28300, 560]
+    src: images/third-clouds-far-debug-carpetpaint-orbit.webp
+    text: 'Diagnostic, pose "orbit" (89f56c3fe), for the carpet: heaps standing evenly over orbit''s near half. Red is the weather''s lump, green where the heaps'' crowd clamps at full, blue the cover; pale is all three at full. The near half is one pale stretch: the lump sits pinned at its top across a crest about 170 km wide, so the crowd clamps and every heap gets the same share. No fix yet.'
+  - id: img-third-clouds-far-debug-carpetpaint-wallpaper
+    type: image
+    updated: [2026-12-08T02:36:20.000Z, agent:board]
+    box: [17960, 28300, 560]
+    src: images/third-clouds-far-debug-carpetpaint-wallpaper.webp
+    text: 'Diagnostic, the same paint at pose "wallpaper", 725 km up: the pale clamped stretches are separate islands between violet and red, so the fields here still have gaps.'
   - id: z-third-rivers
     type: zone
     updated: [2026-12-07T23:46:08.000Z, agent:board]
