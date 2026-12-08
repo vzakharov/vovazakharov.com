@@ -13,7 +13,9 @@ export {
   cellCount,
   cellEdge,
   cellGrounds,
+  cellPoint,
 } from './model/drainage-grid';
+export { lakeShown, lakeWaterAt } from './model/lake-water';
 export {
   channelDepth,
   type RiverNetwork,

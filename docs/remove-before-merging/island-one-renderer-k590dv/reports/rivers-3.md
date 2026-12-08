@@ -4,15 +4,17 @@ Branch `claude/island-rivers-banks`. Frames are under
 `docs/remove-before-merging/frames/rivers-3/`. Poses are world 1, given as
 `lat,lon,height[,heading,look]`.
 
-| #   | Defect                         | Verdict    | Fix                   | Pair                       |
-| --- | ------------------------------ | ---------- | --------------------- | -------------------------- |
-| 1   | Banks torn into strips at rest | fixed      | d484047a0             | `banks-*` (516c7cc93)      |
-| 2   | Slabs while tiles load         | fixed      | d484047a0 / b3be01d64 | `loading-*` (0f9df1920)    |
-| 3   | Grey strip from a kilometre up | fixed      | b3be01d64             | `grey-strip-*` (db68cebf1) |
-| 4   | Seam at a confluence           | fixed      | bf697f593, 23ad3d00e  | `confluence-*` (316c71993) |
-| 5   | Hard elbow                     | fixed      | 3b6b07125             | `elbow-*` (6190a2e30)      |
-| 6   | Lake's staircase               | written up | —                     | —                          |
-| 2'  | Flood-width rectangle          | fixed      | 784cc26e1             | `flood-rect-*`             |
+| #   | Defect                         | Verdict | Fix                   | Pair                       |
+| --- | ------------------------------ | ------- | --------------------- | -------------------------- |
+| 1   | Banks torn into strips at rest | fixed   | d484047a0             | `banks-*` (516c7cc93)      |
+| 2   | Slabs while tiles load         | fixed   | d484047a0 / b3be01d64 | `loading-*` (0f9df1920)    |
+| 3   | Grey strip from a kilometre up | fixed   | b3be01d64             | `grey-strip-*` (db68cebf1) |
+| 4   | Seam at a confluence           | fixed   | bf697f593, 23ad3d00e  | `confluence-*` (316c71993) |
+| 5   | Hard elbow                     | fixed   | 3b6b07125             | `elbow-*` (6190a2e30)      |
+| 6   | Lakes not drawn                | fixed   | 68e358d2b             | `lake-*`                   |
+| 2'  | Flood-width rectangle          | fixed   | 784cc26e1             | `flood-rect-*`             |
+| 6'  | Trees in a lake                | fixed   | cc6bd0871, 070b6ea71  | `trees-*` (138ee4c18)      |
+| 6'' | Cloud bitten by lakes at orbit | finding | —                     | `lake-orbit-cloud-crop`    |
 
 ## 1. Banks torn into strips
 
@@ -98,27 +100,73 @@ What remains:
   the only reach in the world turning over 120° after curving, and its
   ribbon now turns 87°.
 
-## 6. Lake's staircase — written up
+## 6. Lakes
 
-The real look draws no lake at all. No layer under `pages/` reads
-`lakeCells` or `waterAt(…).lake`. Shot from 60 km and 8 km over world 1's
-second-largest lake (207 cells at 7.64984,2.47607), the frame shows dry
-land. The staircase exists only in the data and in `river-maps`: a lake is
-the set of whole 9.8 km drainage cells it drowns.
+The real look drew no lake: no layer under `pages/` read `lakeCells`, so
+world 1's 24 lakes (3617 cells) were dry land. 68e358d2b draws them in the
+rivers layer, lakes first, then ribbons, both against the land's depth:
 
-Drawing lakes is a new water layer, not a fix. The brief's direction stands:
+- **Where.** A sheet of 4×4 quads at the shore's height over every lake cell
+  and every rim cell — a cell beside a lake whose ground stands strictly
+  over the shore (`rimCells`). The outlet's ground equals the shore exactly,
+  so strict `>` leaves it out with every other ring cell at or under the
+  shore; those drain away and draw no water.
+- **How much.** Each vertex blends its four nearest cell centres: a lake
+  cell shows 1 with column shore − its ground, a rim cell shows 0 with
+  column 0, a dry cell −1. Alpha fades 1 → 0 across the rim, times
+  `smoothstep(0, RIVER_THIN, column)`, so the land's depth test draws the
+  shoreline where the fine ground climbs out and the water thins out before
+  the rim cell ends.
+- **Shading.** The sea's `waterLight`, calm (spread only), over the column.
 
-- Level water at the lake's shore height wherever the fine ground lies under
-  it.
-- Inside the lake's cells and a one-cell ring around them, so the fine
-  ground, not the cells, draws the shoreline.
-- The same shading as the sea.
+What leaks: about half the fine-ground samples inside kept rim cells lie
+under the shore, most by over 20 m (lake 3: 1195 of 2048, 1018 of them
+deeper). There the sheet stands over ground lower than the lake, faded by
+the rim's alpha. No lake sample lies in the sea (0 of 57k); world 1 has no
+coastal lake cell. No lake is perched at cell level; the highest stands at
+854 m (24.300,-0.659).
 
-World 1 has 24 lakes over 3617 cells. The largest covers 2292 cells, about
-200,000 km², so the layer wants the sea's own approach (a flat shell masked
-by ground height) rather than per-lake meshes. It also takes the ribbons'
-pale facets over wide water: a ribbon inside a lake would lie under the
-lake's level.
+Pairs `lake-*`, real look, before 19278d82e: `lake-300`
+(7.64984,2.47607,300,0,-20), `lake-5k` (same, 5000,0,-40), `lake-high`
+(24.300,-0.659,3000,0,-30), `lake-orbit` (8,6,1500000). The water lies level
+and the fine ground draws its shore along the slopes' contours. None of the
+four frames shows a faded sheet over a slope past a rim's crest, so the
+water is not cut where the ground rises back over the shore. What they show
+instead:
+
+- **Trees stood in the water** (`lake-300`'s shoreline; the speckle past
+  `lake-5k`'s shore). cc6bd0871 and 070b6ea71 keep a tree off ground under a
+  lake's level wherever the sheet shows at least half: `lakeWaterAt` reads
+  the level and the same four-centre blend `lakeSheets` draws, and the
+  forest's cover, undergrowth and floor ask the same `wetAt(p, height)`.
+  `lake-300` draws 873 trees → 312; `lake-5k` loses its speckle (2605
+  pixels change, nothing else). The bare band past `lake-300`'s shore is the
+  forest's own edge: a same-head before/after diff leaves it untouched.
+- **A cloud's edge looks bitten** at `lake-orbit` (`lake-orbit-cloud-crop`,
+  before over after): dark water blocks show through its thin lower-left
+  edge. Not a depth fault: a paint (sheets solid green under `DECK_FLOOR`,
+  red over) has all but two sheets green, and their green fades with the
+  cloud's brightness over them (green excess 62, 50, 38, 27 as the no-lake
+  frame's luminance runs <110, 110–140, 140–170, >170), so the clouds draw
+  over the lakes. Thin cloud lets dark, sharp-cornered water through where
+  it lets pale land through unnoticed; the cure, if wanted, is the sheets'
+  orbit look, not the composite.
+- **The orbit look — dark blocks with cell outlines — is the rim fade at cell
+  size**: one sheet per ~9.8 km drainage cell, fading across a whole rim
+  cell, so from orbit each lake is its cells' squares with soft edges.
+- **In the fine look's own water colour a lake would most likely go as
+  dark**: the real sheet is the real sea's `waterLight` over a column of
+  tens of metres, and the fine sea's `seaColour` darkens with depth over its
+  bed the same way. Untested: the fine look draws no lake, and settling it
+  takes a lake sheet in that look.
+
+Cost: the stand-ins' loop now runs per lake fragment too. It is bounded by
+the stand-ins and holes in view, which the frustum already culls: at most
+168 at `lake-300` (151–242 across the other poses, 32 at `slant300`), it
+exits at the first plane that holds, and it is empty once the view settles.
+If a real GPU ever shows the loading frame suffering, the cure is a
+water-reach cull: hand over only the stand-ins whose tile holds lake, rim or
+river cells.
 
 ## Far rivers over clouds
 
@@ -165,4 +213,15 @@ Shot on the final head:
 - the poses in `tmp/rivers3/poses.txt`;
 - `river` and `bank-straight` once more with `--look plain`.
 
-RESULTS_PENDING
+Real look, at 2f7a9c9d0, all eleven frames read by eye: nothing new. Banks
+hold at rest (`banks-torn`, `bank-straight`, `bank-sawtooth`), both
+confluences draw one water, `river` and `valley-1500` keep their course,
+`fragments` and `slant300` show no river or lake over a cloud, and
+`lake-high` is pixel-identical to its `lake-high-after`. `e2` keeps the soft
+pale wedges § 5 leaves open, no worse. The plain look draws no water;
+`river` and `bank-straight` show the carved course alone, and nothing on
+this branch reaches that look.
+
+Gates green at the same head: typecheck, lint:files, format:check,
+lint:fsd, check:masd, check:cycles, masd:clusters, check:poison,
+type-overlap, knip, test.

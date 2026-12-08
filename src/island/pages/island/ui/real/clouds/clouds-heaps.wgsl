@@ -7,7 +7,7 @@
 
 import package::gpu::shared::shader::hash::{mix32, pointHash, unitOf};
 import package::island::shared::frame::frame_block::PLANET_RADIUS;
-import super::clouds_block::{clouds, cloudSampler, shapeMap};
+import super::clouds_block::{clouds, cloudSampler, shapeMap, deckTurned};
 import super::clouds_numbers::{CLOUDS_WIND, SHAPE_TEXELS};
 
 /// Metres between the points of the three scatters: the clusters, the large
@@ -348,5 +348,5 @@ fn heapsAt(
 /// The point `about` the eye, drifted with the wind, as a unit direction
 /// from the planet's centre.
 fn driftedWay(about: vec3f) -> vec3f {
-  return normalize(clouds.drifted.xyz + about);
+  return normalize(clouds.drifted.xyz + deckTurned(about));
 }

@@ -31,6 +31,9 @@ const network: RiverNetwork = {
   segments,
   lakeCells: new Int32Array(),
   lakeShores: new Float32Array(),
+  lakeGrounds: new Float32Array(),
+  rimCells: new Int32Array(),
+  rimShores: new Float32Array(),
 };
 const { vertices, indices } = riverRibbons(network);
 const vertex = (k: number) => [

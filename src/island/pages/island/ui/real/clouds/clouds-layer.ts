@@ -7,16 +7,15 @@ import { AIR_GROUP } from '@/nature/shared/air';
 
 import {
   FRAME_BLOCK_BYTES,
-  type FrameView,
   type Layer,
   packFrame,
   SHADE_FORMAT,
   type Stage,
 } from '@/island/shared/frame';
 
+import { ANCHOR_FLOATS, packAnchors } from './clouds-anchors';
 import { CLOUDS_MARCH } from './clouds-march.shader.generated';
 import { bakeCloudNoise } from './clouds-noise';
-import { ANCHORED, PERIODS, WIND } from './clouds-numbers';
 import { CLOUDS_SHADE } from './clouds-shade.shader.generated';
 import { CLOUDS_SHOW } from './clouds-show.shader.generated';
 import { cloudWeather } from './clouds-weather';
@@ -25,42 +24,6 @@ import { cloudWeather } from './clouds-weather';
 const LIGHT_FORMAT = 'rgba16float';
 /** The march's other target, metres to the nearest cloud. */
 const FRONT_FORMAT = 'r32float';
-
-/** `value` taken into `[0, period)`. */
-const into = (value: number, period: number) =>
-  ((value % period) + period) % period;
-
-/** The bends stand still; the clouds they bend drift with the wind. */
-const DRIFTING: ReadonlySet<(typeof ANCHORED)[number]> = new Set([
-  'body',
-  'swell',
-  'fine',
-]);
-
-/**
- * The block for `view`: where the eye lies on each period, then the eye
- * itself drifted against the wind.
- */
-function packAnchors(block: Float32Array, { eye, seconds }: FrameView): void {
-  const [x, y, z] = eye;
-  const [windX, windY, windZ] = WIND;
-  for (const [index, name] of ANCHORED.entries()) {
-    const drift = DRIFTING.has(name) ? seconds : 0;
-    const period = PERIODS[name];
-    block.set(
-      [
-        into(x - windX * drift, period),
-        into(y - windY * drift, period),
-        into(z - windZ * drift, period),
-      ],
-      4 * index,
-    );
-  }
-  block.set(
-    [x - windX * seconds, y - windY * seconds, z - windZ * seconds],
-    4 * ANCHORED.length,
-  );
-}
 
 /** The march's two targets at half the frame's size, and the show's group over them. */
 type HalfFrame = Readonly<Sized> &
@@ -115,7 +78,7 @@ export function cloudsLayer(stage: Stage): Layer {
       targets: [{ format: LIGHT_FORMAT }, { format: FRONT_FORMAT }],
     },
   });
-  const anchors = new Float32Array(4 * (ANCHORED.length + 1));
+  const anchors = new Float32Array(ANCHOR_FLOATS);
   const anchorBuffer = device.createBuffer({
     label: 'clouds block',
     size: anchors.byteLength,

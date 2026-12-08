@@ -45,7 +45,9 @@ fn noiseOn(
   detail: bool,
 ) -> vec4f {
   let period = CLOUDS_PERIODS[which];
-  let at = (clouds.anchor[which].xyz + about) / period * stretch;
+  let anchor = clouds.anchor[which];
+  let spot = select(about, deckTurned(about), anchor.w > 0.5);
+  let at = (anchor.xyz + spot) / period * stretch;
   let level = max(log2(footprint * texels / period), 0.0);
   if (detail) {
     return textureSampleLevel(detailMap, cloudSampler, at, level);

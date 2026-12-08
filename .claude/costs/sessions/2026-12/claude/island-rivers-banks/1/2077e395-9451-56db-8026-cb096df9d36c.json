@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1520,
+    "inputTokens": 2079,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1603188,
-    "cacheReadTokens": 148416830,
-    "outputTokens": 354679,
-    "thinkingTokens": 130444,
-    "responses": 752,
-    "costUsd": 49.608529999999924
+    "cacheWrite1hTokens": 2251103,
+    "cacheReadTokens": 204022632,
+    "outputTokens": 508803,
+    "thinkingTokens": 186655,
+    "responses": 1041,
+    "costUsd": 68.99772639999989
   },
   "estimate": {
     "at": "2026-12-07T15:03:46.783Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAHKmGzbQW9oK4eTQR",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T15:03:26.589Z",
-  "lastResponseAt": "2026-12-07T23:57:23.430Z",
+  "lastResponseAt": "2026-12-08T04:30:37.029Z",
   "pricesAsOf": "2026-11-03",
-  "claudeCodeTotalUsd": null,
+  "claudeCodeTotalUsd": 64.8328647999999,
   "ownTurns": {
-    "inputTokens": 1520,
+    "inputTokens": 2079,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1603188,
-    "cacheReadTokens": 148416830,
-    "outputTokens": 354679,
-    "thinkingTokens": 130444,
-    "responses": 752,
-    "costUsd": 49.608529999999924
+    "cacheWrite1hTokens": 2251103,
+    "cacheReadTokens": 204022632,
+    "outputTokens": 508803,
+    "thinkingTokens": 186655,
+    "responses": 1041,
+    "costUsd": 68.99772639999989
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 1520,
+      "inputTokens": 2079,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1603188,
-      "cacheReadTokens": 148416830,
-      "outputTokens": 354679,
-      "thinkingTokens": 130444,
-      "responses": 752,
-      "costUsd": 49.608529999999924
+      "cacheWrite1hTokens": 2251103,
+      "cacheReadTokens": 204022632,
+      "outputTokens": 508803,
+      "thinkingTokens": 186655,
+      "responses": 1041,
+      "costUsd": 68.99772639999989
     }
   },
   "warnings": [],
@@ -314,26 +314,123 @@
       "compactedFrom": 265758,
       "summaryChars": 13481,
       "reorientation": {
-        "endedBy": null,
-        "endedOn": null,
-        "endedAt": null,
-        "contextTokens": null,
+        "endedBy": "Edit",
+        "endedOn": "src/island/entities/terrain/drainage/model/network.ts",
+        "endedAt": "2026-12-08T00:00:14.368Z",
+        "contextTokens": 182408,
         "spend": {
-          "inputTokens": 2,
+          "inputTokens": 44,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 55997,
-          "cacheReadTokens": 69303,
-          "outputTokens": 459,
-          "thinkingTokens": 97,
-          "responses": 1,
-          "costUsd": 0.4710246
+          "cacheWrite1hTokens": 112540,
+          "cacheReadTokens": 3293246,
+          "outputTokens": 15869,
+          "thinkingTokens": 11029,
+          "responses": 23,
+          "costUsd": 1.8765252000000001
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "calls": 7,
+        "byTool": {
+          "Read": 6,
+          "Bash": 1
+        },
+        "estimatedTokens": 18128,
+        "estimatedUsd": 0.3867572
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-08T00:29:55.412Z",
+      "trigger": "auto",
+      "compactedFrom": 264634,
+      "summaryChars": 15313,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "docs/remove-before-merging/island-one-renderer-k590dv/reports/rivers-3.md",
+        "endedAt": "2026-12-08T00:30:09.822Z",
+        "contextTokens": 146057,
+        "spend": {
+          "inputTokens": 12,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 72741,
+          "cacheReadTokens": 762239,
+          "outputTokens": 928,
+          "thinkingTokens": 81,
+          "responses": 6,
+          "costUsd": 0.7529837999999999
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 351,
+        "estimatedUsd": 0.006318
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-08T01:49:39.164Z",
+      "trigger": "auto",
+      "compactedFrom": 263935,
+      "summaryChars": 10406,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-08T01:49:58.648Z",
+        "contextTokens": 141300,
+        "spend": {
+          "inputTokens": 6,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 75932,
+          "cacheReadTokens": 330852,
+          "outputTokens": 2077,
+          "thinkingTokens": 206,
+          "responses": 3,
+          "costUsd": 0.7151904
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Bash": 1,
+          "Read": 2
+        },
+        "estimatedTokens": 5136,
+        "estimatedUsd": 0.0828326
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-08T02:55:27.239Z",
+      "trigger": "auto",
+      "compactedFrom": 264505,
+      "summaryChars": 14662,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "docs/remove-before-merging/island-one-renderer-k590dv/reports/rivers-3.md",
+        "endedAt": "2026-12-08T03:13:36.299Z",
+        "contextTokens": 153295,
+        "spend": {
+          "inputTokens": 40,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 81620,
+          "cacheReadTokens": 2593829,
+          "outputTokens": 7435,
+          "thinkingTokens": 2995,
+          "responses": 19,
+          "costUsd": 1.3205858000000001
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 353,
+        "estimatedUsd": 0.0043066
       },
       "billedUsd": null
     }
@@ -347,11 +444,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1858,
-    ".patch": 52,
+    ".md": 2249,
     ".json": 8,
-    ".ts": 18650,
-    ".wgsl": 5373,
+    ".ts": 19145,
+    ".wgsl": 5442,
     ".tsx": 6,
     ".yaml": 332,
     ".scss": 7

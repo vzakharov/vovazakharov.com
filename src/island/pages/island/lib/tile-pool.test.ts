@@ -68,6 +68,9 @@ describe('adoptRequest', () => {
     segments: Int32Array.of(0),
     lakeCells: Int32Array.of(),
     lakeShores: Float32Array.of(),
+    lakeGrounds: Float32Array.of(),
+    rimCells: Int32Array.of(),
+    rimShores: Float32Array.of(),
   };
   const points: ReadonlyArray<readonly [number, number, number]> = [
     [1, 0, 0],

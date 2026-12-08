@@ -4,6 +4,7 @@ import type { Vec3 } from '@/island/shared/globe';
 import {
   type CoastDistance,
   detailedCoast,
+  lakeWaterAt,
   landHeight,
   type RiverNetwork,
   sampleSphereField,
@@ -31,11 +32,21 @@ export const groundOf =
   (p) =>
     landHeight(rivers, coast, seed, p);
 
-/** Whether a unit direction lies under one of `rivers`' water, out to its shores. */
+/** Water a place reads as under: a lake's where at least this share of it shows. */
+const SHOWN = 0.5;
+
+/**
+ * Whether ground `height` metres up a unit direction lies under one of
+ * `rivers`' water: a river's out to its shores; a lake's where the ground lies
+ * under its level and the lake sheets draw the water there mostly opaque.
+ */
 export const wetOf =
   (rivers: RiverNetwork) =>
-  (p: Vec3): boolean =>
-    waterAt(rivers, p).river > 0;
+  (p: Vec3, height: number): boolean => {
+    if (waterAt(rivers, p).river > 0) return true;
+    const lake = lakeWaterAt(rivers, p);
+    return lake !== null && height < lake.level && lake.shows >= SHOWN;
+  };
 
 /** The ground the trees of world number `world` stand on. */
 export const treeGround = (

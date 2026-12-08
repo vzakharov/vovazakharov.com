@@ -97,11 +97,15 @@ export function parseBurst(text: string): { count: number; gapMs: number } {
   return { count: Number(count), gapMs: Number(gapMs) };
 }
 
-/** Parses `--unsettled`'s milliseconds, unset when the flag is. */
-export function parseUnsettled(text: string | undefined): number | undefined {
+/** Parses the whole number `--<name>` carries, in `unit`s, unset when the flag is. */
+export function parseWhole(
+  name: string,
+  unit: string,
+  text: string | undefined,
+): number | undefined {
   if (text === undefined) return undefined;
   if (!/^\d+$/.test(text)) {
-    throw new Error(`--unsettled ${text}: expected milliseconds, like 20000`);
+    throw new Error(`--${name} ${text}: expected ${unit}, like 20000`);
   }
   return Number(text);
 }
