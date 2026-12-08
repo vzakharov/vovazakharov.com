@@ -9,7 +9,19 @@
     "responses": 241,
     "costUsd": 33.524990599999995
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-08T18:27:06.190Z",
+    "subjectLine": "docs: graphics consulting for the island's third rendering run",
+    "parts": [
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "A read-only reviewer judging the island's rendered frames — clouds, night light, rivers, trees — against the operator's asks and advising the lead on shader and LOD fixes needs a senior rendering eye, about a working day of review across the run."
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "end_turn",
     "endedOn": null,
