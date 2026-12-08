@@ -17,6 +17,9 @@ import { CLOUDS_SPAN } from './clouds-span.shader.generated';
 export const CLOUDS_CIRRUS = wgsl(
   'island/pages/island/ui/real/clouds/clouds-cirrus',
   /* wgsl */ `
+/// How many times over the swell is read along each axis: drawn out along x.
+const CIRRUS_STRETCH = vec3f(1.0, 6.0, 6.0);
+
 /// The ice cloud's sheet where \`dir\` crosses it: streaks drawn out along one
 /// of the planet's axes, broken by a second swell crossing them, in the
 /// patches the weather leaves them.
@@ -37,12 +40,23 @@ fn cirrusOn(dir: vec3f, cosine: f32) -> Clouded {
   if (weather.ice <= 0.0) {
     return none;
   }
+  // The level is picked for the squeezed axes, whose texels are the finest,
+  // or the swell is read finer than a pixel and aliases into a lattice.
+  let blur = footprint * CIRRUS_STRETCH.y;
+  // Squeezed, a read's tile repeats every few kilometres across the streaks,
+  // so its dashes stand in a grid; the weather's warp slides each read along
+  // its own streaks, by as much as several of its dashes and differently
+  // across them, so no two rows of dashes line up. Along the streaks, the
+  // slide never bends them.
+  let turned = deckTurned(about);
+  let slide = vec3f(dot(weather.warp, vec3f(1.0, 1.0, 0.0)), 0.0, 0.0);
+  let across = vec3f(dot(weather.warp, vec3f(0.0, -1.0, 1.0)), 0.0, 0.0);
   let streak =
-    noiseOn(
+    noiseAt(
       CLOUDS_SWELL,
-      about,
-      vec3f(1.0, 6.0, 6.0),
-      footprint,
+      turned + slide,
+      CIRRUS_STRETCH,
+      blur,
       SHAPE_TEXELS,
       false,
     );
@@ -51,9 +65,9 @@ fn cirrusOn(dir: vec3f, cosine: f32) -> Clouded {
   let crossed =
     noiseAt(
       CLOUDS_CROSSED,
-      CLOUDS_CROSS_TURN * deckTurned(about),
-      vec3f(1.0, 6.0, 6.0),
-      footprint,
+      CLOUDS_CROSS_TURN * turned + across,
+      CIRRUS_STRETCH,
+      blur,
       SHAPE_TEXELS,
       false,
     );
