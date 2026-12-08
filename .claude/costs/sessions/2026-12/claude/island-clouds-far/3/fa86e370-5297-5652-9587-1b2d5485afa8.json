@@ -1,29 +1,29 @@
 {
   "total": {
-    "inputTokens": 954,
+    "inputTokens": 971,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 946448,
-    "cacheReadTokens": 87571217,
-    "outputTokens": 203612,
-    "thinkingTokens": 70299,
-    "responses": 465,
-    "costUsd": 29.161883399999976
+    "cacheWrite1hTokens": 959989,
+    "cacheReadTokens": 89563092,
+    "outputTokens": 209758,
+    "thinkingTokens": 70760,
+    "responses": 473,
+    "costUsd": 29.79157439999998
   },
   "estimate": {
-    "at": "2026-12-07T21:48:04.721Z",
-    "subjectLine": "fix: far clouds' orbit lanes, specks, stickers and globe two-tone",
+    "at": "2026-12-08T08:42:42.420Z",
+    "subjectLine": "fix: far clouds' lanes, specks, stickers and the ice cloud's rows",
     "parts": [
       {
         "hours": 4.0,
         "grade": "senior",
         "role": "graphics-programmer",
-        "comment": "Painting the far march's inputs and changing how heaps hand over to the deck needs someone who reads the far path of a WebGPU cloud march fluently."
+        "comment": "Reading the far march, the cirrus read and the anchors' wrap, and building a turned second noise read with its own CPU anchor, needs someone fluent in WebGPU cloud rendering."
       },
       {
         "hours": 3.5,
         "grade": "senior",
         "role": "technical-artist",
-        "comment": "Judging each before/after pair from orbit and 725 km, lanes, specks and stickers, is a look call."
+        "comment": "Each cure was judged on before/after frames at orbit, 120 km and the operator's own view, a look call per pair."
       }
     ],
     "comment": null
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAtLC6TbtN4Xsset5a",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T21:47:43.073Z",
-  "lastResponseAt": "2026-12-08T07:47:00.644Z",
+  "lastResponseAt": "2026-12-08T08:42:43.457Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": 11.4115966,
   "ownTurns": {
-    "inputTokens": 954,
+    "inputTokens": 971,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 946448,
-    "cacheReadTokens": 87571217,
-    "outputTokens": 203612,
-    "thinkingTokens": 70299,
-    "responses": 465,
-    "costUsd": 29.161883399999976
+    "cacheWrite1hTokens": 959989,
+    "cacheReadTokens": 89563092,
+    "outputTokens": 209758,
+    "thinkingTokens": 70760,
+    "responses": 473,
+    "costUsd": 29.79157439999998
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 954,
+      "inputTokens": 971,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 946448,
-      "cacheReadTokens": 87571217,
-      "outputTokens": 203612,
-      "thinkingTokens": 70299,
-      "responses": 465,
-      "costUsd": 29.161883399999976
+      "cacheWrite1hTokens": 959989,
+      "cacheReadTokens": 89563092,
+      "outputTokens": 209758,
+      "thinkingTokens": 70760,
+      "responses": 473,
+      "costUsd": 29.79157439999998
     }
   },
   "warnings": [],
@@ -211,7 +211,7 @@
           "Bash": 1
         },
         "estimatedTokens": 5715,
-        "estimatedUsd": 0.104964
+        "estimatedUsd": 0.11410800000000001
       },
       "billedUsd": null
     }
@@ -227,8 +227,8 @@
   "branchLines": {
     ".md": 2413,
     ".json": 8,
-    ".ts": 19244,
-    ".wgsl": 5462,
+    ".ts": 19333,
+    ".wgsl": 5488,
     ".tsx": 6,
     ".yaml": 332,
     ".scss": 7

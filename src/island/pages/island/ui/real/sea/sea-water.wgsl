@@ -3,6 +3,7 @@
 // bed that shows through the shallows. The sea and the rivers each bring
 // their own waves and bed.
 
+import package::island::shared::frame::air_lit::{nightPaled};
 import package::island::shared::frame::frame_block::{frame};
 import package::island::shared::frame::shade::{sunThrough};
 import package::nature::shared::seaface::sea_lobes::{BED_SHOWS, SUN_SINKS, FACETS, facetsOf, glint, upwelling, Waves};
@@ -133,5 +134,6 @@ fn waterLight(
     under =
       overBed(under, bed, column, column / sinks, sun, moon, fill, normal);
   }
-  return WaterLit(sky + (1.0 - share) * under + glitter, sun, moon, fill);
+  let body = (1.0 - share) * nightPaled(under);
+  return WaterLit(sky + body + glitter, sun, moon, fill);
 }
