@@ -264,10 +264,10 @@ items:
     text: 'Night, 12-08'
   - id: img-third-story-night-op-dusk
     type: image
-    updated: [2026-12-08T08:16:38.000Z, agent:board]
+    updated: [2026-12-08T09:25:20.000Z, agent:board]
     box: [23960, 11020, 1160]
-    src: images/third-story-night-op-dusk.webp
-    text: 'Fixed (bc6fe46ef), pose "op-dusk", hour 0.438: the night that read as an overcast day is night again: a navy starry sky, a warm glow under the low moon, and the moon''s glitter a path rather than a floodlight. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot op-dusk:17.98970,21.52376,90.5,77.8,14.9,0.438`'
+    src: images/third-story-night-op-dusk-v2.webp
+    text: 'Fixed (bc6fe46ef, then 84f329f5d and b223826bf), pose "op-dusk", hour 0.438: the night that read as an overcast day is night again: a navy starry sky, a warm glow under the low moon, and the moon''s glitter a faint sheen rather than a white column. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot op-dusk:17.98970,21.52376,90.5,77.8,14.9,0.438`'
   - id: img-third-story-night-midnight
     type: image
     updated: [2026-12-08T09:03:25.000Z, agent:board]
