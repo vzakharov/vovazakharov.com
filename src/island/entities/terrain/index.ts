@@ -23,6 +23,8 @@ export {
   deltaArms,
   floodOf,
   lakes,
+  lakeShown,
+  lakeWaterAt,
   NOWHERE,
   type Reach,
   reaches,
