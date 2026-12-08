@@ -1,0 +1,107 @@
+{
+  "total": {
+    "inputTokens": 557,
+    "cacheWrite5mTokens": 993,
+    "cacheWrite1hTokens": 127693,
+    "cacheReadTokens": 3462729,
+    "outputTokens": 12853,
+    "thinkingTokens": 5390,
+    "responses": 24,
+    "costUsd": 1.9813218
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-08T05:15:16.309Z",
+    "contextTokens": 120287,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 51107,
+      "cacheReadTokens": 405501,
+      "outputTokens": 1021,
+      "thinkingTokens": 201,
+      "responses": 4,
+      "costUsd": 0.5104162
+    }
+  },
+  "sessionId": "e68f81fd-62ff-42b6-a3c9-252af6ee0eac",
+  "branch": "claude/cube-payments-gx5cag",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkEczG22X9RzMqMdaD8",
+  "operator": null,
+  "firstResponseAt": "2026-12-08T05:14:53.741Z",
+  "lastResponseAt": "2026-12-08T05:29:40.884Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 51,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 127693,
+    "cacheReadTokens": 3338899,
+    "outputTokens": 12849,
+    "thinkingTokens": 5390,
+    "responses": 23,
+    "costUsd": 1.9465078
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 557,
+      "cacheWrite5mTokens": 993,
+      "cacheWrite1hTokens": 127693,
+      "cacheReadTokens": 3462729,
+      "outputTokens": 12853,
+      "thinkingTokens": 5390,
+      "responses": 24,
+      "costUsd": 1.9813218
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 23,
+    "matched": 22,
+    "matchedTableUsd": 1.8867396,
+    "matchedEventUsd": 1.8867396,
+    "unseen": {
+      "prompt_suggestion": {
+        "inputTokens": 506,
+        "cacheWrite5mTokens": 993,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 123830,
+        "outputTokens": 4,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.034814
+      }
+    }
+  },
+  "operatorWords": {
+    "chat": 60,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 945,
+    ".json": 22,
+    ".yaml": 27,
+    ".ts": 651,
+    ".tsx": 311,
+    ".scss": 59
+  }
+}

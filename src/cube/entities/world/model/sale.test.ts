@@ -20,10 +20,10 @@ import {
 } from './sale';
 
 describe('priceOf', () => {
-  it('prices floor 2 at 10M кубики and every floor at the same rate per m³, to three figures', () => {
+  it('prices floor 2 at 10M кубики and every floor at the same rate per m³, to the whole кубик', () => {
     assert.deepEqual(
       [2, 3, 4, 5, 6, 7, 8].map(priceOf),
-      [10_000_000, 1_250_000, 156_000, 19_500, 2440, 305, 38],
+      [10_000_000, 1_250_000, 156_250, 19_531, 2441, 305, 38],
     );
     const perCube = (n: number) => priceOf(n) / (5 / 2 ** (n - 1)) ** 3;
     for (const n of [5, 8]) {

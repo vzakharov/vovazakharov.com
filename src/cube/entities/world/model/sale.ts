@@ -38,21 +38,13 @@ const FLOOR_TWO_PRICE = 10_000_000;
 /** No room sells for less, however small: floor 9's and every one below. */
 const LOWEST_PRICE = 5;
 
-/** Digits a price keeps: a game's prices read as round numbers. */
-const PRICE_DIGITS = 3;
-
 /**
- * A room of floor `n`'s price, in whole кубики to three significant figures.
- * Every floor's room is an eighth of the volume of the floor above's, so down
- * to the lowest price this is one price per cubic metre, rounding aside.
+ * A room of floor `n`'s price, in whole кубики. Every floor's room is an
+ * eighth of the volume of the floor above's, so down to the lowest price this
+ * is one price per cubic metre, rounding to the whole кубик aside.
  */
 export const priceOf = (n: number): number =>
-  Math.max(
-    Math.round(
-      Number((FLOOR_TWO_PRICE / 8 ** (n - 2)).toPrecision(PRICE_DIGITS)),
-    ),
-    LOWEST_PRICE,
-  );
+  Math.max(Math.round(FLOOR_TWO_PRICE / 8 ** (n - 2)), LOWEST_PRICE);
 
 /**
  * `room`'s sign, given the rooms the viewer `bought` and `isEnd`, which says
