@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 147,
+    "inputTokens": 153,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 163562,
-    "cacheReadTokens": 12460959,
-    "outputTokens": 32053,
+    "cacheWrite1hTokens": 164171,
+    "cacheReadTokens": 12918761,
+    "outputTokens": 32507,
     "thinkingTokens": 13651,
-    "responses": 73,
-    "costUsd": 4.4423358
+    "responses": 75,
+    "costUsd": 4.5478722000000005
   },
   "estimate": {
     "at": "2026-12-08T05:27:56.556Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01MZoAKCMikMADSTYg19tjWu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-08T05:27:42.862Z",
-  "lastResponseAt": "2026-12-08T06:45:40.926Z",
+  "lastResponseAt": "2026-12-08T06:45:54.930Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 147,
+    "inputTokens": 153,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 163562,
-    "cacheReadTokens": 12460959,
-    "outputTokens": 32053,
+    "cacheWrite1hTokens": 164171,
+    "cacheReadTokens": 12918761,
+    "outputTokens": 32507,
     "thinkingTokens": 13651,
-    "responses": 73,
-    "costUsd": 4.4423358
+    "responses": 75,
+    "costUsd": 4.5478722000000005
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 147,
+      "inputTokens": 153,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 163562,
-      "cacheReadTokens": 12460959,
-      "outputTokens": 32053,
+      "cacheWrite1hTokens": 164171,
+      "cacheReadTokens": 12918761,
+      "outputTokens": 32507,
       "thinkingTokens": 13651,
-      "responses": 73,
-      "costUsd": 4.4423358
+      "responses": 75,
+      "costUsd": 4.5478722000000005
     }
   },
   "warnings": [],
@@ -100,8 +100,8 @@
   "branchLines": {
     ".md": 2413,
     ".json": 8,
-    ".ts": 19269,
-    ".wgsl": 5487,
+    ".ts": 19270,
+    ".wgsl": 5488,
     ".tsx": 6,
     ".yaml": 332,
     ".scss": 7
