@@ -27,7 +27,9 @@
  * seconds before the first shot: the live page runs on the date's, some
  * 1.8e9, which no float32 holds to the second), `--clouds-share N` (the real
  * look's clouds march one pixel in N×N a frame and carry the rest, which
- * play otherwise leaves whole: `?clouds=N` on the page), `--pan DEG` (each
+ * play otherwise leaves whole: `?clouds=N` on the page), `--trees
+ * all|near|far|none` (which of the real look's trees are drawn: `?trees=` on
+ * the page), `--pan DEG` (each
  * burst frame after the first turns the heading `DEG` degrees further, for a
  * turn's frames), `--fly M` (each burst frame after the first moves the eye
  * `M` metres further along the heading, at the shot's height, for a flight's
@@ -157,6 +159,9 @@ async function main(): Promise<void> {
   const params = new URLSearchParams(
     cloudsShare === undefined ? {} : { clouds: String(cloudsShare) },
   );
+  // The page parses it, and fails the shot on a value it cannot draw.
+  const trees = flag('trees');
+  if (trees !== undefined) params.set('trees', trees);
   const screen: Screen = { name: 'shoot', ...size, ratio: 1, mobile: false };
 
   buildExport();
