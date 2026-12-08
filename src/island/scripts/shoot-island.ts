@@ -23,7 +23,9 @@
  * seeded clock stepped `MS` between them, for motion), `--unsettled MS` (every
  * shot but the first is taken `MS` of wall time after its moves, its tiles not
  * waited for: a shot after a settled one nearby shows the land while it
- * loads), and any number of `--shot
+ * loads), `--clock S` (the seeded clock, which starts at 0, stepped `S`
+ * seconds before the first shot: the live page runs on the date's, some
+ * 1.8e9, which no float32 holds to the second), and any number of `--shot
  * name:lat,lon,height[,headingDeg[,lookDeg[,hours]]]`. Units: lat, lon, heading
  * (clockwise from north) and look (degrees above the pitch the height gives)
  * are degrees, converted to the radians the hook takes; height is metres;
@@ -60,7 +62,7 @@ import {
   parseBurst,
   parseShot,
   parseSize,
-  parseUnsettled,
+  parseWhole,
   SHOT_SETS,
   shotSpecs,
   type Spot,
@@ -136,7 +138,8 @@ async function main(): Promise<void> {
   );
   const shots = requestedShots();
   const burst = parseBurst(flag('burst') ?? '1x0');
-  const unsettled = parseUnsettled(flag('unsettled'));
+  const unsettled = parseWhole('unsettled', 'milliseconds', flag('unsettled'));
+  const clock = parseWhole('clock', 'seconds', flag('clock'));
   const screen: Screen = { name: 'shoot', ...size, ratio: 1, mobile: false };
 
   buildExport();
@@ -155,6 +158,9 @@ async function main(): Promise<void> {
           );
         }
         await tab.evaluate(call('setLook', look), z.unknown());
+        if (clock !== undefined) {
+          await tab.evaluate(call('step', 1000 * clock), z.unknown());
+        }
         let taken = 0;
         await inTurn(shots, async (spot) => {
           const { name, latDeg, lonDeg, height, hours } = spot;

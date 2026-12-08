@@ -280,9 +280,9 @@ beforehand, so the two cloud sessions share that one file only.
 | `clouds-walker` | Opus  | `session_01MZoAKBMxMZ1tk1eA4sNDCF` | `claude/island-clouds-walker` | in flight |
 
 On the lead: `globe-light`, `clouds-near`, `rivers-3`'s lakes, `clouds-far`'s
-veils. A real GPU shows what the shoot does not: judge by the operator's views.
-Open: far lattice (`frames/lead/`, his rows of dots), carpet (`clouds-far`);
-starved rays (`clouds-walker`); black sheets (guard df006c401, unconfirmed).
+veils. The live page runs on the date's clock: shoot clouds with `--clock` too
+(its rows of one cloud were the drift unwrapped; black sheets fixed, df006c401).
+Open: far lattice (`frames/lead/`), carpet (`clouds-far`); rays (walker).
 
 The first runs' team: `git show 751df0b1:docs/island/plan.md`, § "The team". The
 keeper alone edits `src/island-board/**`; each package sends it its own pairs.

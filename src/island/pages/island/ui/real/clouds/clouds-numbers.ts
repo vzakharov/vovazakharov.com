@@ -39,9 +39,10 @@ export const PERIODS = {
 export const ANCHORED = ['body', 'swell', 'fine', 'kind'] as const;
 
 /**
- * The wind that carries the deck, metres a second along the planet's own
- * axes: a slow drift under a weather that stands still, so clouds form and
- * fade at its edges as they go.
+ * The wind over the deck, metres a second along the planet's own axes: its
+ * speed is what carries the deck east about the pole, slower than the
+ * weather turns, so clouds form and fade at the weather's edges as they go,
+ * and its direction lines the heaps up in streets.
  */
 export const WIND = [5.2, 0.8, 2.6] as const;
 
@@ -67,7 +68,7 @@ const CLOUDS_ANCHORS = ${String(ANCHORED.length)};
 const SHAPE_TEXELS = ${f32(NOISE_SIZES.shape)};
 const DETAIL_TEXELS = ${f32(NOISE_SIZES.detail)};
 const CIRRUS_HEIGHT = ${f32(DECK.cirrus)};
-/// The wind that carries the deck, metres a second along the planet's axes.
+/// The wind over the deck, metres a second along the planet's axes.
 const CLOUDS_WIND = vec3f(${WIND.map((speed) => f32(speed)).join(', ')});
 /// The deck's floor and roof: the lowest base, the highest top.
 const DECK_FLOOR = ${f32(DECK.floor)};

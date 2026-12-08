@@ -349,7 +349,7 @@ fn heapsAt(
 /// The point \`about\` the eye, drifted with the wind, as a unit direction
 /// from the planet's centre.
 fn driftedWay(about: vec3f) -> vec3f {
-  return normalize(clouds.drifted.xyz + about);
+  return normalize(clouds.drifted.xyz + deckTurned(about));
 }
 `,
   HASH,
