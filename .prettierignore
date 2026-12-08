@@ -66,6 +66,11 @@ docs/pr
 # formatted there to that repo's style and Prettier pin, which differ from ours.
 .claude/artifacts
 
+# Diff explainers — `explainer-diffs.py` (vzakharov/pl-hub) finds the hunks it
+# rendered by their place beside its markers, which a reformat moves, so its
+# next run would insert every hunk a second time.
+*.artifact.html
+
 # Lock files
 pnpm-lock.yaml
 package-lock.json
