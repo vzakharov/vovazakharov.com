@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1827,
+    "inputTokens": 1961,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1930006,
-    "cacheReadTokens": 180480733,
-    "outputTokens": 438537,
-    "thinkingTokens": 160930,
-    "responses": 912,
-    "costUsd": 60.3142425999999
+    "cacheWrite1hTokens": 2127820,
+    "cacheReadTokens": 194689641,
+    "outputTokens": 488664,
+    "thinkingTokens": 179886,
+    "responses": 983,
+    "costUsd": 65.74161219999989
   },
   "estimate": {
     "at": "2026-12-07T15:03:46.783Z",
@@ -46,24 +46,24 @@
   },
   "sessionId": "2077e395-9451-56db-8026-cb096df9d36c",
   "branch": "claude/island-rivers-banks",
-  "cwd": "/home/user/vovazakharov.com",
+  "cwd": "/home/user/vovazakharov.com/tmp/rivers3",
   "openingPrompt": "You are a team member of the island's third run, package `rivers-3`, working on branch `claude/island-rivers-banks` (create it from the checked-out `claude/isla…",
   "prs": [],
   "url": "https://claude.ai/code/session_01MZoAKAHKmGzbQW9oK4eTQR",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T15:03:26.589Z",
-  "lastResponseAt": "2026-12-08T01:46:27.194Z",
+  "lastResponseAt": "2026-12-08T02:53:57.641Z",
   "pricesAsOf": "2026-11-03",
-  "claudeCodeTotalUsd": 61.4014211999999,
+  "claudeCodeTotalUsd": 64.8328647999999,
   "ownTurns": {
-    "inputTokens": 1827,
+    "inputTokens": 1961,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1930006,
-    "cacheReadTokens": 180480733,
-    "outputTokens": 438537,
-    "thinkingTokens": 160930,
-    "responses": 912,
-    "costUsd": 60.3142425999999
+    "cacheWrite1hTokens": 2127820,
+    "cacheReadTokens": 194689641,
+    "outputTokens": 488664,
+    "thinkingTokens": 179886,
+    "responses": 983,
+    "costUsd": 65.74161219999989
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 1827,
+      "inputTokens": 1961,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1930006,
-      "cacheReadTokens": 180480733,
-      "outputTokens": 438537,
-      "thinkingTokens": 160930,
-      "responses": 912,
-      "costUsd": 60.3142425999999
+      "cacheWrite1hTokens": 2127820,
+      "cacheReadTokens": 194689641,
+      "outputTokens": 488664,
+      "thinkingTokens": 179886,
+      "responses": 983,
+      "costUsd": 65.74161219999989
     }
   },
   "warnings": [],
@@ -367,7 +367,39 @@
           "Bash": 1
         },
         "estimatedTokens": 351,
-        "estimatedUsd": 0.0060372
+        "estimatedUsd": 0.006318
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-08T01:49:39.164Z",
+      "trigger": "auto",
+      "compactedFrom": 263935,
+      "summaryChars": 10406,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-08T01:49:58.648Z",
+        "contextTokens": 141300,
+        "spend": {
+          "inputTokens": 6,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 75932,
+          "cacheReadTokens": 330852,
+          "outputTokens": 2077,
+          "thinkingTokens": 206,
+          "responses": 3,
+          "costUsd": 0.7151904
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Bash": 1,
+          "Read": 2
+        },
+        "estimatedTokens": 5136,
+        "estimatedUsd": 0.0818054
       },
       "billedUsd": null
     }
@@ -381,10 +413,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 2114,
+    ".md": 2187,
     ".json": 8,
-    ".ts": 19023,
-    ".wgsl": 5440,
+    ".ts": 19145,
+    ".wgsl": 5442,
     ".tsx": 6,
     ".yaml": 332,
     ".scss": 7
