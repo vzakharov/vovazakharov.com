@@ -21,6 +21,10 @@ const HALVINGS = 4;
 
 /// Metres of the ray walked at most under the shell.
 const REACH_DOWN = 70.0;
+/// Metres the walk strays sideways from where it enters the shell at most: a
+/// crown stands on the ground the shell's triangle lays out, which holds only
+/// near it, and past a crest or a shore a crown found farther hangs in the air.
+const STRAYS_AT_MOST = 20.0;
 
 struct CanopyVertex {
   @builtin(vertex_index) index: u32,
@@ -202,6 +206,8 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
   let aboutY = dpdy(in.about);
   let localX = dpdx(in.local);
   let localY = dpdy(in.local);
+  let levelX = dpdx(in.level);
+  let levelY = dpdy(in.level);
   let turned = localX.x * localY.y - localX.y * localY.x;
   // A pixel wider than a crown shows the land's own canopy colour.
   let footprint = min(length(aboutX), length(aboutY));
@@ -257,7 +263,9 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
     discard;
   }
   // Metres along the ray from the shell on through the canopy to the ground.
-  let end = min(CANOPY_TOP / -along.z, REACH_DOWN);
+  let sideways = length(east * along.x + north * along.y);
+  let end =
+    min(min(CANOPY_TOP / -along.z, REACH_DOWN), STRAYS_AT_MOST / sideways);
   var before = 0.0;
   var at = 0.0;
   var crown: CanopyCrown;
@@ -289,6 +297,15 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
     }
   }
 
+  // The ground under the crown, read off the triangle's own slope: a crown
+  // the walk found past a shore stands over the sea.
+  let levelThere =
+    in.level
+      + (along.x * (levelX * localY.y - levelY * localX.y)
+        + along.y * (levelY * localX.x - levelX * localY.x)) * at / turned;
+  if (levelThere < 0.5) {
+    discard;
+  }
   let hit = in.about + ray * at;
   let spots = local + along.xy * at;
   // Leaves in clumps over the crown's face, each its own green.
