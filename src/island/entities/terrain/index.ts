@@ -17,6 +17,7 @@ export {
   cellCount,
   cellEdge,
   cellGrounds,
+  cellPoint,
   channelDepth,
   course,
   deltaArms,

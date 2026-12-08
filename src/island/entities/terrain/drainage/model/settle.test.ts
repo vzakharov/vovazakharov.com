@@ -27,6 +27,9 @@ function reachOf(waters: readonly number[], step = 500): RiverNetwork {
     segments: Int32Array.from(waters.slice(1), (_, k) => k),
     lakeCells: new Int32Array(),
     lakeShores: new Float32Array(),
+    lakeGrounds: new Float32Array(),
+    rimCells: new Int32Array(),
+    rimShores: new Float32Array(),
   };
 }
 

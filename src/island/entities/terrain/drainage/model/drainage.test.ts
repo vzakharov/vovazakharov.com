@@ -6,6 +6,7 @@ import { arc, R, type Vec3 } from '@/island/shared/globe';
 import { course, deltaArms, worldBends } from './course';
 import { buildDrainage, NOWHERE, SECONDS_A_YEAR, shed } from './drainage';
 import { cellArea, cellCount, cellGrounds, neighbours } from './drainage-grid';
+import { riverNetwork } from './network';
 import { lakes, reaches } from './reaches';
 
 const LEVEL = 5;
@@ -187,5 +188,35 @@ describe("a world's drainage", () => {
     for (const [cell, ground] of cellGrounds(level, bowl, () => 0).entries())
       if (ground > 0) assert.equal(grounds[cell], ground);
       else assert.ok((grounds[cell] ?? 0) <= 0);
+  });
+
+  it('rims a lake with the cells around it that stand over its shore', () => {
+    const [lake] = lakes(drainage);
+    assert.ok(lake);
+    const { lakeCells, lakeGrounds, rimCells, rimShores } = riverNetwork(
+      drainage,
+      LEVEL,
+      '7',
+      LEAST,
+    );
+    assert.deepEqual(
+      [...lakeGrounds],
+      Array.from(lakeCells, (cell) => drainage.ground[cell]),
+    );
+    const under = new Set(lakeCells);
+    const rims = new Set(rimCells);
+    assert.ok(rims.size > 5);
+    for (const [slot, cell] of rimCells.entries()) {
+      assert.ok(!under.has(cell));
+      assert.ok((drainage.ground[cell] ?? 0) > (rimShores[slot] ?? 0));
+    }
+    assert.ok(!rims.has(lake.outlet));
+    const ring = new Int32Array(8);
+    for (const cell of lakeCells) {
+      for (const next of ring.subarray(0, neighbours(LEVEL, cell, ring))) {
+        const below = (drainage.ground[next] ?? 0) <= lake.shore;
+        assert.ok(under.has(next) || rims.has(next) || below);
+      }
+    }
   });
 });
