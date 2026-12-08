@@ -141,7 +141,15 @@ fn cloudsResolveFragment(@builtin(position) at: vec4f) -> CarriedTexel {
   // fresh pixel.
   let lowPlace = (vec2f(pixel - phase) / f32(share) + 0.5) / vec2f(lowSize);
   var light = textureSampleLevel(freshLight, carryFilter, lowPlace, 0.0);
-  var front = freshFrontHere;
+  // A clear front where that light shows a cloud would drop the pixel: the
+  // show draws none without a front. The nearest around stands in for it.
+  let standIn =
+    select(
+      select(0.0, nearest, nearest < CLEAR_FRONT),
+      freshFrontHere,
+      freshFrontHere > 0.0,
+    );
+  var front = standIn;
 
   // Where the point this pixel shows stood on the last screen, taken at its
   // block's fresh front.
@@ -190,7 +198,7 @@ fn cloudsResolveFragment(@builtin(position) at: vec4f) -> CarriedTexel {
         // range: a heap's edge growing across a block keeps the last frame's
         // sky everywhere in it but at the one fresh pixel, a dot of cloud.
         light = mix(pastAt(was), light, held);
-        front = select(freshFrontHere, carried, held < 0.5);
+        front = select(standIn, carried, held < 0.5);
       }
     }
   }
