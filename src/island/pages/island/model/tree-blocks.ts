@@ -149,10 +149,12 @@ export type PackedTrees = TreeSpan & {
 
 /**
  * Tree heights about its foot within which a tree's mesh and the shade it
- * lays stay: its crown leans under one, and a low sun throws the shade under
- * three past the crown (`tree-shade.wgsl`).
+ * lays stay. The crown leans under one. The shadow's patch in
+ * `tree-shade.wgsl`, thrown at most three heights off a crown under one
+ * height high and wide, girth up to 1.25, and spread 1.3 past that, ends
+ * under 7.5.
  */
-export const DRAWN_HEIGHTS = 4;
+export const DRAWN_HEIGHTS = 8;
 
 /**
  * The share of the thinning band under which a tree of a tier reaching
