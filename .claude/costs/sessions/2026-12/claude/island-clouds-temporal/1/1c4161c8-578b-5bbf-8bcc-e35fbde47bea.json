@@ -1,0 +1,109 @@
+{
+  "total": {
+    "inputTokens": 119,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 181365,
+    "cacheReadTokens": 11878306,
+    "outputTokens": 58896,
+    "thinkingTokens": 22045,
+    "responses": 61,
+    "costUsd": 5.004977200000001
+  },
+  "estimate": {
+    "at": "2026-12-08T05:32:24.778Z",
+    "subjectLine": "feat: island clouds marched one ray in a block, the rest carried over",
+    "parts": [
+      {
+        "hours": 10.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "a temporal reprojection for a volumetric march with two targets and float64 eyes is specialist rendering work, and has to be proven trail-free frame by frame"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "qa",
+        "comment": "still and panned frame series at three shares against whole frames, read by eye and by numbers"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-08T05:23:04.344Z",
+    "contextTokens": 139008,
+    "spend": {
+      "inputTokens": 12,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 63948,
+      "cacheReadTokens": 510553,
+      "outputTokens": 1609,
+      "thinkingTokens": 152,
+      "responses": 5,
+      "costUsd": 0.6459226
+    }
+  },
+  "sessionId": "1c4161c8-578b-5bbf-8bcc-e35fbde47bea",
+  "branch": "claude/island-clouds-temporal",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a package session of the island's third run: package `clouds-temporal`. The lead is session_01MZoAKAGwx8MqiL1Mn5Fnxq, and the work is the `real` look of…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKCJ9giVhcYupKaFtyh",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-08T05:22:47.460Z",
+  "lastResponseAt": "2026-12-08T05:33:33.633Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 119,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 181365,
+    "cacheReadTokens": 11878306,
+    "outputTokens": 58896,
+    "thinkingTokens": 22045,
+    "responses": 61,
+    "costUsd": 5.004977200000001
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 119,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 181365,
+      "cacheReadTokens": 11878306,
+      "outputTokens": 58896,
+      "thinkingTokens": 22045,
+      "responses": 61,
+      "costUsd": 5.004977200000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 2413,
+    ".json": 8,
+    ".ts": 19926,
+    ".wgsl": 5585,
+    ".tsx": 6,
+    ".yaml": 332,
+    ".scss": 7
+  }
+}

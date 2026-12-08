@@ -4,9 +4,9 @@ import { describe, it } from 'node:test';
 import { startingShare } from './clouds-share';
 
 describe('startingShare', () => {
-  it('marches whole under play and at the live share elsewhere', () => {
+  it('marches whole under play and on the live page', () => {
     assert.equal(startingShare('?play'), 1);
-    assert.equal(startingShare(''), 2);
+    assert.equal(startingShare(''), 1);
   });
 
   it('takes the URL share over either', () => {

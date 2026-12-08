@@ -13,8 +13,11 @@ export type CloudShare = (typeof CLOUD_SHARES)[number];
 
 const shareSchema = z.coerce.number().pipe(z.literal(CLOUD_SHARES));
 
-/** The share the live page marches at unless its URL asks for another. */
-const LIVE_SHARE: CloudShare = 2;
+/**
+ * The share the live page marches at unless its URL asks for another: whole,
+ * while carrying the clouds over is on trial against it.
+ */
+const LIVE_SHARE: CloudShare = 1;
 
 /** The query parameter that sets the share: `/island?clouds=4`. */
 const SHARE_QUERY = 'clouds';
