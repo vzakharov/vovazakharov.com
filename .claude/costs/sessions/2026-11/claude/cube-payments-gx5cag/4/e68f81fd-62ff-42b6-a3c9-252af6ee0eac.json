@@ -1,0 +1,96 @@
+{
+  "total": {
+    "inputTokens": 16,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 57958,
+    "cacheReadTokens": 766317,
+    "outputTokens": 3170,
+    "thinkingTokens": 1166,
+    "responses": 7,
+    "costUsd": 0.6803914
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-08T05:15:16.309Z",
+    "contextTokens": 120287,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 51107,
+      "cacheReadTokens": 405501,
+      "outputTokens": 1021,
+      "thinkingTokens": 201,
+      "responses": 4,
+      "costUsd": 0.5104162
+    }
+  },
+  "sessionId": "e68f81fd-62ff-42b6-a3c9-252af6ee0eac",
+  "branch": "claude/cube-payments-gx5cag",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkEczG22X9RzMqMdaD8",
+  "operator": null,
+  "firstResponseAt": "2026-12-08T05:14:53.741Z",
+  "lastResponseAt": "2026-12-08T05:15:29.875Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 16,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 57958,
+    "cacheReadTokens": 766317,
+    "outputTokens": 3170,
+    "thinkingTokens": 1166,
+    "responses": 7,
+    "costUsd": 0.6803914
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 16,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 57958,
+      "cacheReadTokens": 766317,
+      "outputTokens": 3170,
+      "thinkingTokens": 1166,
+      "responses": 7,
+      "costUsd": 0.6803914
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 7,
+    "matched": 7,
+    "matchedTableUsd": 0.6803914,
+    "matchedEventUsd": 0.6803914,
+    "unseen": {}
+  },
+  "operatorWords": {
+    "chat": 19,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 945,
+    ".json": 22,
+    ".yaml": 27,
+    ".ts": 651,
+    ".tsx": 311,
+    ".scss": 59
+  }
+}
