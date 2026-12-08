@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 949,
+    "inputTokens": 989,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 907480,
-    "cacheReadTokens": 89122931,
-    "outputTokens": 233708,
-    "thinkingTokens": 93115,
-    "responses": 484,
-    "costUsd": 29.762382200000015
+    "cacheWrite1hTokens": 941327,
+    "cacheReadTokens": 93708618,
+    "outputTokens": 245689,
+    "thinkingTokens": 96357,
+    "responses": 505,
+    "costUsd": 31.190075600000014
   },
   "estimate": {
     "at": "2026-12-07T15:07:31.015Z",
@@ -52,24 +52,24 @@
   },
   "sessionId": "a7125503-13be-5029-aebb-d1010ce62747",
   "branch": "claude/island-clouds-near",
-  "cwd": "/home/user/vovazakharov.com/tmp/island-shots",
+  "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "You are a team member of the island's third run, package `clouds-near`, working on branch `claude/island-clouds-near` (create it from the checked-out `claude/is…",
   "prs": [],
   "url": "https://claude.ai/code/session_01MZoAKCbqJKuUQV2XE4RvEU",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T15:07:09.480Z",
-  "lastResponseAt": "2026-12-08T00:11:28.552Z",
+  "lastResponseAt": "2026-12-08T00:14:57.414Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 949,
+    "inputTokens": 989,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 907480,
-    "cacheReadTokens": 89122931,
-    "outputTokens": 233708,
-    "thinkingTokens": 93115,
-    "responses": 484,
-    "costUsd": 29.762382200000015
+    "cacheWrite1hTokens": 941327,
+    "cacheReadTokens": 93708618,
+    "outputTokens": 245689,
+    "thinkingTokens": 96357,
+    "responses": 505,
+    "costUsd": 31.190075600000014
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +83,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 949,
+      "inputTokens": 989,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 907480,
-      "cacheReadTokens": 89122931,
-      "outputTokens": 233708,
-      "thinkingTokens": 93115,
-      "responses": 484,
-      "costUsd": 29.762382200000015
+      "cacheWrite1hTokens": 941327,
+      "cacheReadTokens": 93708618,
+      "outputTokens": 245689,
+      "thinkingTokens": 96357,
+      "responses": 505,
+      "costUsd": 31.190075600000014
     }
   },
   "warnings": [],
