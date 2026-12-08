@@ -1,0 +1,101 @@
+items:
+  - id: z-families
+    type: zone
+    updated: [2026-12-07T15:01:00.000Z, agent:cube]
+    box: [12450, 3880, 2230, 920, blue]
+    icon: 👪
+    text: 'Built: portal families, the maintenance minute, pointing mannequins'
+  - id: f-family
+    type: sticky
+    updated: [2026-12-07T15:01:01.000Z, agent:cube]
+    box: [12478, 3990, 380, green]
+    icon: 👪
+    text: 'Built 5–7 Dec (#301): ensembles, Vova’s word. The hub and spoke roles are gone: a family is a head, the old hub, and its members, the old spokes. Each minute it rolls one active floor, the head’s weighing as much as all the members’ together, the rest by the jump-by-7 law; every member leads to the family’s chosen portal there, siblings on that floor included'
+    fresh: true
+  - id: f-weight
+    type: sticky
+    updated: [2026-12-07T15:01:02.000Z, agent:cube]
+    box: [12478, 4310, 380, purple]
+    icon: ⚖️
+    text: 'Why the head weighs as much as the rest: it is the one weight that keeps the long-run spread of players the old network had. The others tried piled players onto floor 66 or floor 6'
+    fresh: true
+  - id: f-density
+    type: sticky
+    updated: [2026-12-07T15:01:03.000Z, agent:cube]
+    box: [12478, 4520, 380, yellow]
+    icon: 📏
+    text: 'One portal per 480 rooms, picked over 960, 720, 640 and 410: Vova liked them close. Anything from 410 to 682 keeps two on floor 6'
+    fresh: true
+  - id: f-surprise
+    type: sticky
+    updated: [2026-12-07T15:01:04.000Z, agent:cube]
+    box: [12888, 3990, 380, yellow]
+    icon: 🎁
+    text: 'A portal looks like any door, on the map too, until it is opened. Open, it leads to another floor, or along its own floor to a sibling'
+    fresh: true
+  - id: f-shut
+    type: sticky
+    updated: [2026-12-07T15:01:05.000Z, agent:cube]
+    box: [12888, 4170, 380, green]
+    icon: 🚧
+    text: 'The chosen portal is shut for maintenance. It opens as a plain door onto the room behind it, a wooden plaque hanging in the doorway on both faces, scrawled in the portal’s own hand: CLOSED FOR MAINTENANCE, BACK IN m:ss, counting down to the minute it leads away again'
+    fresh: true
+  - id: f-glyphs
+    type: sticky
+    updated: [2026-12-07T15:01:06.000Z, agent:cube]
+    box: [12888, 4440, 380, yellow]
+    icon: 🔤
+    text: 'From floor 9 down the plaque is in the floor’s own script, so floor 12 reads «BΠCK IN 1:00»: not a typo, A is the first letter to go there'
+    fresh: true
+  - id: f-oneway
+    type: sticky
+    updated: [2026-12-07T15:01:07.000Z, agent:cube]
+    box: [13298, 3990, 380, green]
+    icon: 🔒
+    text: 'You arrive through the chosen portal, so it is always shut behind you: the door held open behind your body swings shut, and the trip is one-way until the countdown runs out. The lock p-go-lock asked for, and it needs no memory of when you crossed, which the timetable worked around'
+    fresh: true
+  - id: f-sale
+    type: sticky
+    updated: [2026-12-07T15:01:08.000Z, agent:cube]
+    box: [13298, 4270, 380, green]
+    icon: 🏷️
+    text: 'Vova: rooms with doors “shouldn’t be purchasable at all”. A room with a door on any side, a portal’s included, never goes on sale; one already bought stays its buyer’s. So no sale sign hangs over a portal’s hint board'
+    fresh: true
+  - id: f-mannequin
+    type: sticky
+    updated: [2026-12-07T15:01:09.000Z, agent:cube]
+    box: [13708, 3990, 380, green]
+    icon: 🫵
+    text: 'Happenings point to portals, mannequins first. One with a portal door within five rooms either way turns and points at it as the crow flies, whatever the road; with none it strikes a new random pose each minute. Vova asked for two rooms, then chose five: about a quarter of the mannequins on floors 7 and down point'
+    fresh: true
+  - id: f-search
+    type: sticky
+    updated: [2026-12-07T15:01:10.000Z, agent:cube]
+    box: [13708, 4290, 380, purple]
+    icon: ⚙️
+    text: 'The search costs ~3.5 ms a room, so it runs in a worker and the mannequin is shown only once it answers. Answers are kept in IndexedDB, keyed by where the portal law stands portals, so a changed law starts blank'
+    fresh: true
+  - id: f-as-is
+    type: sticky
+    updated: [2026-12-07T15:01:11.000Z, agent:cube]
+    box: [13708, 4520, 380, gray]
+    icon: 🤷
+    text: 'Left as they are, at Vova’s word: a mannequin may stand inside furniture, and one whose random pose happens to look like pointing is “a feature not a bug”'
+    fresh: true
+  - id: f-shrug
+    type: image
+    updated: [2026-12-07T15:01:12.000Z, agent:cube]
+    box: [14118, 3990, 520]
+    src: images/families-shrug-floor-10.webp
+    text: 'Where it started, Vova’s frame: floor 10, a mannequin with its back to you, arms out and down. Shrugging is what one with no portal near still does'
+    fresh: true
+  - id: l-families-net
+    type: line
+    updated: [2026-12-07T15:01:13.000Z, agent:cube]
+    ends: [f-family, p-go-net]
+    text: replaces its roles
+  - id: l-families-lock
+    type: line
+    updated: [2026-12-07T15:01:14.000Z, agent:cube]
+    ends: [f-oneway, p-go-lock]
+    text: one answer, built

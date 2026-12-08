@@ -1,0 +1,56 @@
+items:
+  - id: z-map
+    type: zone
+    updated: [2026-12-07T15:00:00.000Z, agent:cube]
+    box: [10450, 5320, 1680, 720, blue]
+    icon: 🗺️
+    text: 'Built: the map of what your eye has seen'
+  - id: map-why
+    type: sticky
+    updated: [2026-12-07T15:00:01.000Z, agent:cube]
+    box: [10478, 5430, 380, green]
+    icon: 🗺️
+    text: 'Built 4 Dec (#297): a map of what your own eye has seen. A floor grows to 2^65 rooms across, and hours deep nothing told you where you had been. Off until cube.map() in the browser’s console, which the browser then remembers'
+    fresh: true
+  - id: map-sight
+    type: sticky
+    updated: [2026-12-07T15:00:02.000Z, agent:cube]
+    box: [10478, 5690, 380, purple]
+    icon: 👁️
+    text: 'Only what a line of sight reached is charted: rays leave the eye each frame and stop at the first shut wall, and a held door lets them through between its jambs and past its leaf alone. A wall is drawn as the eye can tell it, so a portal is a door until opened, then blue, and a hole is never drawn'
+    fresh: true
+  - id: map-keys
+    type: sticky
+    updated: [2026-12-07T15:00:03.000Z, agent:cube]
+    box: [10888, 5430, 380, yellow]
+    icon: ⌨️
+    text: 'M switches between a corner map and the whole floor, which pans and zooms, opens centred on you and leaves the walk free under it. , and . zoom; / toggles following you. The page keeps the keys it binds and a trackpad’s pinch from the browser, so / opens no quick find and a pinch zooms the map'
+    fresh: true
+  - id: map-carry
+    type: sticky
+    updated: [2026-12-07T15:00:04.000Z, agent:cube]
+    box: [10888, 5730, 380, purple]
+    icon: 🧳
+    text: 'Kept per browser in IndexedDB, under the world’s seed. cube.export() packs the map into one line and cube.import() merges it into another browser’s, dropping nothing; copy(await cube.export()) puts the line on the clipboard'
+    fresh: true
+  - id: map-zoom
+    type: sticky
+    updated: [2026-12-07T15:00:05.000Z, agent:cube]
+    box: [11298, 5430, 380, green]
+    icon: 🔭
+    text: 'Built 7 Dec (#301): the map zooms from 96 px a room out to a whole floor. A press is 1.5×, so floor 34 whole is ~48 presses out and the deepest ~100: hence Whole floor on ;, a toggle there and back. Vova: a “zoom whole cube” button, “even if just for laughs”'
+    fresh: true
+  - id: map-dots
+    type: sticky
+    updated: [2026-12-07T15:00:06.000Z, agent:cube]
+    box: [11298, 5720, 380, yellow]
+    icon: ⚫
+    text: 'Below 3 px a room the map draws dots: each room at least a pixel, found portals 3 px in blue, the floor’s outline, no walls. , and . zoom the corner map too'
+    fresh: true
+  - id: map-walked
+    type: sticky
+    updated: [2026-12-07T15:00:07.000Z, agent:cube]
+    box: [11708, 5430, 380, green]
+    icon: 👣
+    text: 'Rooms walked apart from rooms only seen, doors opened apart from doors only seen, the seen ones darker. A map kept before this has neither record, so all of it reads as seen'
+    fresh: true
