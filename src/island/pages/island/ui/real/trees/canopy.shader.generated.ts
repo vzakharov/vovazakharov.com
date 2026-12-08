@@ -22,10 +22,10 @@ const HALVINGS = 4;
 
 /// Metres of the ray walked at most under the shell.
 const REACH_DOWN = 70.0;
-/// Metres the walk strays sideways from where it enters the shell at most: a
-/// crown stands on the ground the shell's triangle lays out, which holds only
-/// near it, and past a crest or a shore a crown found farther hangs in the air.
-const STRAYS_AT_MOST = 20.0;
+/// Metres the ground may fall away under the walk at most. A crown stands on
+/// the plane the shell's triangle lays out, and the ground bends off it as the
+/// land's normals turn: past a crest a crown farther on hangs in the air.
+const SAGS_AT_MOST = 1.5;
 
 struct CanopyVertex {
   @builtin(vertex_index) index: u32,
@@ -52,6 +52,8 @@ struct CanopyVarying {
   @location(1) local: vec2f,
   @location(2) level: f32,
   @location(3) cover: f32,
+  /// The land's own normal.
+  @location(5) normal: vec3f,
   /// The spot at the tile's south-west corner, and the tile's face.
   @location(4) @interpolate(flat) origin: vec3i,
 }
@@ -71,6 +73,7 @@ fn canopyVertex(vertex: CanopyVertex) -> CanopyVarying {
     ) * vertex.lattice.y;
   out.level = vertex.level;
   out.cover = vertex.cover.x;
+  out.normal = vertex.normal.xyz;
   out.origin = vec3i(vec2i(vertex.lattice.zw), i32(vertex.face.x));
   return out;
 }
@@ -209,6 +212,8 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
   let localY = dpdy(in.local);
   let levelX = dpdx(in.level);
   let levelY = dpdy(in.level);
+  let normalX = dpdx(in.normal);
+  let normalY = dpdy(in.normal);
   let turned = localX.x * localY.y - localX.y * localY.x;
   // A pixel wider than a crown shows the land's own canopy colour.
   let footprint = min(length(aboutX), length(aboutY));
@@ -263,10 +268,23 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
   if (steep <= 0.0) {
     discard;
   }
-  // Metres along the ray from the shell on through the canopy to the ground.
+  // How the land's level and normal change a metre along the ray: a spot east
+  // and a spot north mapped back through the pixel's own steps.
+  let levelOn =
+    (along.x * (levelX * localY.y - levelY * localX.y) + along.y * (levelY * localX.x - levelX * localY.x)) / turned;
+  let normalOn =
+    (along.x * (normalX * localY.y - normalY * localX.y) + along.y * (normalY * localX.x - normalX * localY.x)) / turned;
+  // The ground falls away from the plane by half the normal's turn times the
+  // metres strayed sideways, over the walk: the walk stops before that passes
+  // \`SAGS_AT_MOST\`.
   let sideways = length(east * along.x + north * along.y);
+  let bends = max(length(normalOn) * sideways, 1e-9);
+  // Metres along the ray from the shell on through the canopy to the ground.
   let end =
-    min(min(CANOPY_TOP / -along.z, REACH_DOWN), STRAYS_AT_MOST / sideways);
+    min(
+      min(CANOPY_TOP / -along.z, REACH_DOWN),
+      sqrt(2.0 * SAGS_AT_MOST / bends),
+    );
   var before = 0.0;
   var at = 0.0;
   var crown: CanopyCrown;
@@ -300,11 +318,7 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
 
   // The ground under the crown, read off the triangle's own slope: a crown
   // the walk found past a shore stands over the sea.
-  let levelThere =
-    in.level + (along.x * (levelX * localY.y - levelY * localX.y) + along.y * (levelY * localX.x - levelX * localY.x))
-      * at
-      / turned;
-  if (levelThere < 0.5) {
+  if (in.level + levelOn * at < 0.5) {
     discard;
   }
   let hit = in.about + ray * at;
