@@ -44,10 +44,22 @@ fn noiseOn(
   texels: f32,
   detail: bool,
 ) -> vec4f {
+  let spot = select(about, deckTurned(about), clouds.anchor[which].w > 0.5);
+  return noiseAt(which, spot, stretch, footprint, texels, detail);
+}
+
+/// \`noiseOn\` at \`spot\`, the point about the eye already in the frame the
+/// anchor \`which\` lies in.
+fn noiseAt(
+  which: i32,
+  spot: vec3f,
+  stretch: vec3f,
+  footprint: f32,
+  texels: f32,
+  detail: bool,
+) -> vec4f {
   let period = CLOUDS_PERIODS[which];
-  let anchor = clouds.anchor[which];
-  let spot = select(about, deckTurned(about), anchor.w > 0.5);
-  let at = (anchor.xyz + spot) / period * stretch;
+  let at = (clouds.anchor[which].xyz + spot) / period * stretch;
   let level = max(log2(footprint * texels / period), 0.0);
   if (detail) {
     return textureSampleLevel(detailMap, cloudSampler, at, level);
