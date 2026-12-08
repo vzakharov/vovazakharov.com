@@ -11,6 +11,10 @@ Branch `claude/island-clouds-far`. Frames are under
 | 3   | Stickers (the sheet)    | fixed      | e52bf1d6a | `stickers-*`                            |
 | 4   | Orbit's woven patch     | written up | —         | `debug-{toldpaint,stepfull,hardtold}-*` |
 | 5   | Carpet (full crowd)     | failed     | —         | `debug-carpet-*`, `debug-crowdpaint-*`  |
+| 6   | Cirrus lattice          | fixed      | e50c3ac52 | `lattice-*`                             |
+| 7   | Far heaps dark at dusk  | fixed      | f5136aa25 | `farheaps-*`                            |
+| 8   | Carpet: soft knee       | eased      | 3a3690fea | `knee-*`                                |
+| 9   | Cirrus all one dapple   | not seen   | —         | —                                       |
 
 ## 4. Orbit's woven patch
 
@@ -68,6 +72,54 @@ with a far middle of 0.46, and
 The mean held only by spreading crowd into the lanes: at `wallpaper` the dark
 gaps between fields wash to haze, orbit's middle distance is salted evenly,
 and at `haze700` the grey veil on the left comes back as a solid dome
-(`debug-carpet-*`, before above, after below). The cure still open is a soft
-knee on `cover · lumped` itself, which keeps zero crowd at zero and bends only
-the top; it waits behind the lattice.
+(`debug-carpet-*`, before above, after below). § 8 bends the top instead.
+
+## 6, 9. The cirrus
+
+Poses `op-far:10,0,121976.8,312,24` (shot at `--clock 1796706900`),
+`h076:-1.18493,6.13635,60000,76.4,-35`,
+`oblique120:-1.18493,6.13635,120000,76.4,40`.
+
+**6. The lattice.** From far the veil stood in a grid of dashes, from two
+causes. The swell's mip was picked from the stretched axis, so the squeezed
+axes read finer than a pixel; the level now follows the squeezed axes
+(`blur = footprint · 6`). And a squeezed read repeats every few kilometres
+across its streaks, so its dashes stood in rows; the weather's warp now slides
+each of the two reads along its own streaks, differently across them, so no two
+rows line up. Same reads, no new ones.
+
+**9. One dapple everywhere.** Tried with no extra read: the coverage threshold
+swung ±0.1 by the warp's wide bend, so the ice would thicken and thin over tens
+of kilometres. Under 1% of pixels moved by more than 8 levels at op-far and
+oblique120, and h076 only by noise. Reverted. Making the ice vary visibly needs
+a read of its own, at a period the weather map does not carry yet.
+
+## 7. Far heaps dark at dusk
+
+Poses `beach:17.98970,21.52376,90.5,77.8,14.9` at hours 18 (day) and 0.438
+(op-dusk), and the default. Far heaps on the horizon stood dark and reddish
+against a pale sky. The sky behind them holds the night's dome as well as the
+air's sunlit glow, and from dusk on the dome is most of the horizon's light;
+the air between the eye and a cloud returned only the glow
+(`debug-farheaps-glow-sky-reach`). `cloudAir` in `clouds-lit.wgsl` adds the
+dome's share by the air's depth, for the deck and the cirrus alike.
+
+| beach, far heaps | Before     | After       | Sky behind  |
+| ---------------- | ---------- | ----------- | ----------- |
+| default hour     | (37,36,42) | (76,81,119) | (88,87,119) |
+
+At op-dusk they fade into the horizon; by day nothing changes. The land's own
+air has the same gap; the night package is closed, so it stays.
+
+## 8. Carpet: a soft knee
+
+Pose `orbit`, with `wallpaper` and `haze700:10.15142,-0.35535,695.1,359.9,19.9`.
+`softTop` in `clouds-heaps.wgsl` bends `cover · lumped` past 0.6 toward a
+ceiling of 1.2 rather than clipping it, so zero crowd stays zero. Orbit's near
+half goes from 24.2% to 19.9% heap pixels; haze700's grey veil becomes a clean
+heap; wallpaper does not change.
+
+**The open lever**: the carpet is eased, not gone. The next step is the ceiling
+toward 1.0 or the knee toward 0.45; past that, a carpet wants structure at the
+mesoscale (fields with gaps of tens of kilometres), which is a package of its
+own.

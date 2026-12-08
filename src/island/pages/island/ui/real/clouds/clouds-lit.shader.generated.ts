@@ -10,11 +10,10 @@ import { AIR_LIT, FRAME_BLOCK, LAMPS } from '@/island/shared/frame';
 export const CLOUDS_LIT = wgsl(
   'island/pages/island/ui/real/clouds/clouds-lit',
   /* wgsl */ `
-/// The air between the eye and a cloud \`metres\` along \`dir\`. The sky behind
-/// the cloud holds the night's dome as well as the air's sunlit glow, and from
-/// dusk on the dome is most of the horizon's light: the air before the cloud
-/// returns the share of it its own depth holds, so a far cloud fades into the
-/// sky behind it rather than darkening and reddening against it.
+/// The air between the eye and a cloud \`metres\` along \`dir\`. Its glow holds
+/// the night's dome as well as the sunlit air's, the dome being most of the
+/// horizon's light from dusk on, so a far cloud fades into the sky behind it
+/// rather than darkening against it.
 fn cloudAir(dir: vec3f, metres: f32) -> AirReach {
   let reach = airReach(dir, metres);
   return AirReach(reach.glow + nightSky(dir) * (1.0 - reach.kept), reach.kept);

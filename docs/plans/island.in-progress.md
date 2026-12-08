@@ -275,14 +275,14 @@ beforehand, so the two cloud sessions share that one file only.
 | The board         | Opus  | `session_01MZoAKACp9iVNFdYznKArs8` | `claude/island-board`           | in flight |
 | `rivers-3`        | Opus  | `session_01MZoAKAHKmGzbQW9oK4eTQR` | `claude/island-rivers-banks`    | merged    |
 | `trees-speed`     | Opus  | `session_01MZoAKB2Q7UxTdvKxA8nUzW` | `claude/island-trees-speed`     | in flight |
-| `clouds-far`      | Opus  | `session_01MZoAKBpH8p3KAsjQJsCiCh` | `claude/island-clouds-far`      | in flight |
+| `clouds-far`      | Opus  | `session_01MZoAKBpH8p3KAsjQJsCiCh` | `claude/island-clouds-far`      | merged    |
 | `night`           | Opus  | `session_01MZoAKCMikMADSTYg19tjWu` | `claude/island-night`           | merged    |
-| `sea-swell`       | Opus  | `session_01MZoAKBpM6ozJVmspbvPJ1c` | `claude/island-sea-swell`       | in flight |
+| `sea-swell`       | Opus  | `session_01MZoAKBpM6ozJVmspbvPJ1c` | `claude/island-sea-swell`       | merged    |
 | `clouds-temporal` | Opus  | `session_01MZoAKCJ9giVhcYupKaFtyh` | `claude/island-clouds-temporal` | in flight |
 
 On the lead: `globe-light`, `clouds-near`, `rivers-3`, `clouds-far`'s veils and
 far heaps, `trees-whole`, `night`. `clouds-walker` failed. Shoot clouds with
-`--clock`. Open: dots in flight, swell tile, trees' time. Parked: veil mottle.
+`--clock`. Open: orbit lattice, blocky still clouds, trees' time. Parked: veils.
 
 The first runs' team: `git show 751df0b1:docs/island/plan.md`, § "The team". The
 keeper alone edits `src/island-board/**`; each package sends it its own pairs.
