@@ -277,7 +277,7 @@ beforehand, so the two cloud sessions share that one file only.
 | `trees-speed`     | Opus  | `session_01MZoAKB2Q7UxTdvKxA8nUzW` | `claude/island-trees-speed`     | in flight |
 | `clouds-far`      | Opus  | `session_01MZoAKBpH8p3KAsjQJsCiCh` | `claude/island-clouds-far`      | in flight |
 | `night`           | Opus  | `session_01MZoAKCMikMADSTYg19tjWu` | `claude/island-night`           | merged    |
-| `sea-swell`       | Opus  | `session_01MZoAKBpM6ozJVmspbvPJ1c` | `claude/island-sea-swell`       | in flight |
+| `sea-swell`       | Opus  | `session_01MZoAKBpM6ozJVmspbvPJ1c` | `claude/island-sea-swell`       | merged    |
 | `clouds-temporal` | Opus  | `session_01MZoAKCJ9giVhcYupKaFtyh` | `claude/island-clouds-temporal` | in flight |
 
 On the lead: `globe-light`, `clouds-near`, `rivers-3`, `clouds-far`'s veils and
