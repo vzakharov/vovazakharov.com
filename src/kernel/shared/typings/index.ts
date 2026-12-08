@@ -66,6 +66,9 @@ export type Rated = { explicit: boolean };
 /** A turn, in radians: a door's leaf off its wall, a mottle on its plane. */
 export type Angled = { angle: number };
 
+/** What a thing is looked up or cached by: a second's plaques, a cell's name. */
+export type WithKey = { key: string };
+
 /** How far a thing is turned, in radians: a mushroom drawn off upright, the far side of a portal about the vertical. */
 export type Turned = { turn: number };
 

@@ -1,5 +1,12 @@
 import type { Loud, RoomCue } from '@/cube/shared/lib/acoustics';
-import type { Floored, Quad, Setting, Vec3 } from '@/cube/entities/world';
+import type {
+  DoorWall,
+  Floored,
+  Quad,
+  Room,
+  Setting,
+  Vec3,
+} from '@/cube/entities/world';
 
 /** A thing that began at a second since the epoch. */
 type Begun = { sinceEpoch: number };
@@ -62,13 +69,20 @@ export type Run = Begun & {
 };
 
 /**
+ * The portal door within `POINTS_WITHIN` rooms of `room`, null where there is
+ * none, and undefined while the search for it has not answered.
+ */
+export type PortalsNear = (room: Room) => DoorWall | null | undefined;
+
+/**
  * One act as it stands at an instant: its run, the room it plays in, on floor
- * `n`, and how many seconds into the run the instant is.
+ * `n`, how many seconds into the run the instant is, and the portals near.
  */
 export type Staging = Run &
   Floored & {
     setting: Setting;
     age: number;
+    portalNear: PortalsNear;
   };
 
 /** An act: what it shows and sounds like at the instant staged. */

@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 import type { Seen } from '@/gpu/shared/view';
 
+=======
+import type { AtEpoch } from '@/cube/shared/lib/clock';
+import type { Seen } from '@/cube/shared/lib/vec';
+>>>>>>> origin/main
 import {
   type Ajar,
   beyondOf,
@@ -27,18 +32,17 @@ type Showing = Building & {
 };
 
 /** One frame's door and the eye that may see through it, at the frame's instant. */
-type Glance = Seen & {
-  /** The shared clock, in ms since the epoch: its minute picks where a hub leads. */
-  epochMs: number;
-  /** The door the body holds open, if any. */
-  door: Ajar | null;
-  /** The door's leaf as the frame draws it. */
-  leaf: readonly Quad[];
-  /** The eye, and the mesh drawn with the pose it was built for. */
-  at: Pose;
-  frame: Pose;
-  mesh: Mesh;
-};
+type Glance = Seen &
+  AtEpoch & {
+    /** The door the body holds open, if any. */
+    door: Ajar | null;
+    /** The door's leaf as the frame draws it. */
+    leaf: readonly Quad[];
+    /** The eye, and the mesh drawn with the pose it was built for. */
+    at: Pose;
+    frame: Pose;
+    mesh: Mesh;
+  };
 
 export type PortalView = {
   /**

@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+
+import { useKeyPress } from '@/cube/shared/lib/key-press';
 
 import { type PassTimes, type Timed, timesLine } from '@/gpu/shared/frame';
 
@@ -37,17 +39,11 @@ export function FrameRate({ passTimes, timing }: Timed<FrameStage>) {
   const [shown, setShown] = useState(false);
   const [reading, setReading] = useState<Reading | null>(null);
 
-  useEffect(() => {
-    const toggle = ({ code, repeat, ctrlKey, metaKey }: KeyboardEvent) => {
-      if (code !== TOGGLE || repeat || ctrlKey || metaKey) return;
-      setShown((was) => !was);
-      setReading(null);
-    };
-    globalThis.addEventListener('keydown', toggle);
-    return () => {
-      globalThis.removeEventListener('keydown', toggle);
-    };
+  const toggle = useCallback(() => {
+    setShown((was) => !was);
+    setReading(null);
   }, []);
+  useKeyPress(TOGGLE, toggle);
 
   useEffect(() => {
     if (!shown) return;

@@ -3,6 +3,8 @@
  * by its number. The database never deletes a store in an upgrade.
  */
 
+import { answer, committed, openKept } from '@/scene/shared/lib/indexed-db';
+
 import type { Kept } from '../model/kept-record';
 
 /**
@@ -23,50 +25,18 @@ export type Store = {
 
 const DATABASE = 'mushrooms';
 const MEADOWS = 'meadows';
-/** Past this with no answer (a blocked open, a browser that never answers), the meadow opens unkept. */
-const ANSWER_MS = 2000;
 
 /**
- * The store, or `undefined` when the browser keeps nothing: `indexedDB`
- * absent or throwing (an opaque-origin sandbox), the open failing, or no
- * answer within `ANSWER_MS`. That is the "no storage, no keeping" case, so
- * the game opens a fresh meadow rather than failing.
+ * The store, or `undefined` when the browser keeps nothing (`openKept` says
+ * when), so the game opens a fresh meadow rather than failing.
  */
 export async function openStore(): Promise<Store | undefined> {
-  let request: IDBOpenDBRequest;
-  try {
-    request = globalThis.indexedDB.open(DATABASE, 1);
-  } catch {
-    return undefined;
-  }
-  request.addEventListener('upgradeneeded', () => {
-    const database = request.result;
-    if (!database.objectStoreNames.contains(MEADOWS)) {
-      database.createObjectStore(MEADOWS);
+  const database = await openKept(DATABASE, (opened) => {
+    if (!opened.objectStoreNames.contains(MEADOWS)) {
+      opened.createObjectStore(MEADOWS);
     }
   });
-  let unkept = false;
-  const opened = new Promise<IDBDatabase | undefined>((resolve) => {
-    request.addEventListener('success', () => {
-      // An open that answers after the meadow opened unkept is let go.
-      if (unkept) request.result.close();
-      else resolve(request.result);
-    });
-    request.addEventListener('error', () => {
-      resolve(undefined);
-    });
-  });
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<undefined>((resolve) => {
-    timer = setTimeout(() => {
-      resolve(undefined);
-    }, ANSWER_MS);
-  });
-  const database = await Promise.race([opened, late]);
-  clearTimeout(timer);
-  if (database !== undefined) return storeOver(database);
-  unkept = true;
-  return undefined;
+  return database === undefined ? undefined : storeOver(database);
 }
 
 function storeOver(database: IDBDatabase): Store {
@@ -96,29 +66,4 @@ function storeOver(database: IDBDatabase): Store {
       await committed(store.transaction);
     },
   };
-}
-
-async function answer<Result>(request: IDBRequest<Result>): Promise<Result> {
-  return new Promise((resolve, reject) => {
-    request.addEventListener('success', () => {
-      resolve(request.result);
-    });
-    request.addEventListener('error', () => {
-      reject(request.error ?? new Error('IndexedDB request failed'));
-    });
-  });
-}
-
-/** Settles once the write is committed, or rejects when the browser refuses it. */
-async function committed(transaction: IDBTransaction): Promise<void> {
-  return new Promise((resolve, reject) => {
-    transaction.addEventListener('complete', () => {
-      resolve();
-    });
-    const refused = () => {
-      reject(transaction.error ?? new Error('IndexedDB write aborted'));
-    };
-    transaction.addEventListener('error', refused);
-    transaction.addEventListener('abort', refused);
-  });
 }

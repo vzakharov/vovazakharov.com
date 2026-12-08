@@ -10,6 +10,7 @@ import {
   type SignKind,
   type SignMount,
 } from '@/cube/entities/world';
+import { Atlas, type AtlasCopy } from '@/cube/features/atlas';
 import type { Said } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
@@ -46,6 +47,8 @@ type CubeCanvasProps = {
   tapped: (typeof COPY)['tapped'];
   /** What each part of a touch screen does, shown a while on one. */
   controls: (typeof COPY)['controls'];
+  /** The map's names and lines. */
+  atlas: AtlasCopy;
 };
 
 /** The canvas the cube draws into, filling the viewport. */
@@ -60,6 +63,7 @@ export function CubeCanvas({
   offer: offerCopy,
   tapped,
   controls,
+  atlas: atlasCopy,
 }: CubeCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [failure, setFailure] = useState<Error | null>(null);
@@ -99,6 +103,7 @@ export function CubeCanvas({
   const timing = useCallback((on: boolean) => {
     sceneRef.current?.timing(on);
   }, []);
+  const here = useCallback(() => sceneRef.current?.here() ?? null, []);
   // Thrown while rendering, so the route's error boundary shows it.
   if (failure !== null) throw failure;
 
@@ -188,8 +193,15 @@ export function CubeCanvas({
         pill: { ...pillCopy, ...tapped.pill },
         door: { ...doorCopy, ...tapped.door },
         offer: { ...offerCopy, ...tapped.offer },
+        atlas: { ...atlasCopy, ...tapped.atlas },
       }
-    : { ways, pill: pillCopy, door: doorCopy, offer: offerCopy };
+    : {
+        ways,
+        pill: pillCopy,
+        door: doorCopy,
+        offer: offerCopy,
+        atlas: atlasCopy,
+      };
   /** The line for what a press does where no pill is in question. */
   const pressHint =
     inReach === 'yours'
@@ -215,6 +227,7 @@ export function CubeCanvas({
         </p>
       )}
       <FrameRate {...{ passTimes, timing }} />
+      <Atlas {...{ here, touch }} copy={hints.atlas} />
       <p className={classes['hint']} aria-live="polite">
         {pill === 'ask'
           ? fillSlots(hints.pill.ask, {

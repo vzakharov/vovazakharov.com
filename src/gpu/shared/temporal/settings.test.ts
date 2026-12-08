@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
-import { afterEach, describe, it } from 'node:test';
+import { describe, it } from 'node:test';
 
+<<<<<<< HEAD:src/gpu/shared/temporal/settings.test.ts
 import { drowsiness, installConsole } from './settings';
+=======
+import { drowsiness } from './drowsy-settings';
+>>>>>>> origin/main:src/cube/pages/cube/ui/drowsy-settings.test.ts
 
 describe('drowsiness', () => {
   it('starts drowsy, at a ninth of the pixels and the drowsiness given', () => {
@@ -37,6 +41,7 @@ describe('drowsiness', () => {
     assert.equal(settings().share, 3);
   });
 });
+<<<<<<< HEAD:src/gpu/shared/temporal/settings.test.ts
 
 describe('installConsole', () => {
   afterEach(() => {
@@ -51,3 +56,5 @@ describe('installConsole', () => {
     assert.equal(Reflect.has(globalThis, 'cube'), false);
   });
 });
+=======
+>>>>>>> origin/main:src/cube/pages/cube/ui/drowsy-settings.test.ts

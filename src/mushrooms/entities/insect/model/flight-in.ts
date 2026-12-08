@@ -9,9 +9,9 @@
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Point } from '@/scene/shared/lib/plane';
+import type { Lefted, Point } from '@/scene/shared/lib/plane';
 
-import { distanceBetween, type Lefted } from '@/mushrooms/shared/lib/geometry';
+import { distanceBetween } from '@/mushrooms/shared/lib/geometry';
 
 import type { Place } from './flight-frame';
 import {

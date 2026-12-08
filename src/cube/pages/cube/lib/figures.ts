@@ -74,6 +74,17 @@ export function formatPrice(price: number): string {
 }
 
 /**
+ * The wait from `ms` until `until`, both in milliseconds since the epoch, as
+ * a clock counting down whole seconds spells it: `m:ss`, a second shown until
+ * it has fully passed.
+ */
+export function formatWait(until: number, ms: number): string {
+  const seconds = Math.max(0, Math.ceil((until - ms) / THOUSAND));
+  const minutes = Math.floor(seconds / 60);
+  return `${String(minutes)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+/**
  * A length in metres, without its unit: three significant figures, in
  * scientific form under a millimetre.
  */

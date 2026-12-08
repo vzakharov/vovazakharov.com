@@ -6,13 +6,16 @@ import { WALL_HALF } from '@/cube/shared/lib/room-shape';
 
 import { mazeDoored } from './doorway';
 import { firstPortal, hintFacets, hintsBeside, hintsSeen } from './hint';
+import { holesOf } from './hole';
+import { isLanding } from './landing';
 import { maze } from './maze';
-import { type Hung, sidesOf } from './mount';
+import { type Hung, wallMount } from './mount';
 import { planted } from './planted';
 import { hasPortals, portalCount, PORTALS } from './portal-counts';
 import { portalAt, portalsOf } from './portals';
 import { type Room, roomKey } from './room';
-import type { View } from './rooms';
+import { parent, stepped, STEPS, type View } from './rooms';
+import { type Holdings, lotSign } from './sale';
 import type { DoorWall } from './wall-frame';
 
 const rolled = maze('8675309');
@@ -31,6 +34,10 @@ const viewOf = (near: readonly Room[]): View => ({
 /** The rooms `hints` hang in, by `roomKey`. */
 const keysOf = (hints: readonly Hung[]): string[] =>
   hints.map(({ room }) => roomKey(room));
+
+/** The rooms `wall` stands between, as `hintsBeside` orders them. */
+const roomsBeside = (wall: DoorWall): Room[] =>
+  hintsBeside(wall).map(({ room }) => room);
 
 /** The board's extent along its wall, and how far off the wall's line, in its room's frame. */
 function along(hint: Hung, isEast: boolean) {
@@ -99,7 +106,7 @@ describe('firstPortal', () => {
 
 describe('hintsSeen', () => {
   const portal = firstPortal(rolled);
-  const sides = hintsBeside(portal.wall).map(({ room }) => room);
+  const sides = roomsBeside(portal.wall);
 
   it('shows both boards of the first portal with both its rooms in view', () => {
     assert.deepEqual(
@@ -123,11 +130,9 @@ describe('hintsSeen', () => {
     ];
     assert.ok(others.length > 0);
     for (const { wall } of others) {
-      const rooms = hintsBeside(wall)
-        .map(({ room }) => room)
-        .filter(
-          (room) => !sides.some((side) => roomKey(side) === roomKey(room)),
-        );
+      const rooms = roomsBeside(wall).filter(
+        (room) => !sides.some((side) => roomKey(side) === roomKey(room)),
+      );
       assert.deepEqual(hintsSeen(rolled, viewOf(rooms)), []);
     }
   });
@@ -137,17 +142,37 @@ describe('the planted world’s first portal', () => {
   const world = maze(planted.seed);
   const { wall } = firstPortal(world);
 
-  // Where a portal's wall counts as a door, a room's sale sign or poster takes
-  // a plain wall before it, so with one to spare neither hangs over the hint.
-  it('leaves each room beside it a plain wall other than the portal’s', () => {
+  const rooms = roomsBeside(wall);
+
+  // A room with a door never sells, so no sale sign hangs over the hint.
+  it('never sells a room beside it, whatever is bought around it', () => {
     const walls = mazeDoored(world);
-    for (const [at, { room }] of hintsBeside(wall).entries()) {
-      // `STEPS` runs east, south, west, north.
-      const own = (wall.isEast ? 0 : 1) + 2 * at;
-      const spare = sidesOf(walls, room).filter(
-        (side, index) => index !== own && side.is === 'wall',
+    for (const room of rooms) {
+      const around: Holdings = new Map(
+        STEPS.map((step) => [
+          roomKey(stepped(room, step)),
+          wallMount(walls, room),
+        ]),
       );
-      assert.ok(spare.length > 0);
+      const holdings: readonly Holdings[] = [new Map(), around];
+      for (const bought of holdings) {
+        assert.equal(
+          lotSign(walls, bought, room, () => false),
+          null,
+        );
+      }
     }
+  });
+
+  // A landing room's poster takes its first wall, which may be the hint's.
+  it('drops no body into a room beside it, so no poster hangs there', async () => {
+    const holeOf = await holesOf(
+      planted,
+      rooms.map((room) => parent(room)),
+    );
+    assert.deepEqual(
+      rooms.filter((room) => isLanding(room, holeOf)),
+      [],
+    );
   });
 });

@@ -133,7 +133,7 @@ describe('a portal’s leaf', () => {
     }
   });
 
-  it('is one paint on a hub and each of its spokes', () => {
+  it('is one paint at both ends of a crossing', () => {
     for (const { near, far } of pairs) {
       assert.equal(doorLook(far).paint, doorLook(near).paint);
     }

@@ -6,6 +6,8 @@ import {
   roomKey,
 } from '@/cube/entities/world';
 
+import { FAR } from './camera';
+
 /** An eye in the middle of `room`, looking level and east: a frame to build a mesh in. */
 export const poseIn = (room: Room): Pose => ({
   ...room,
@@ -32,11 +34,16 @@ export const inEyeRoom = (pose: Pose): Pose =>
 
 /**
  * Whether a mesh built in the frame of `built` can stand in for `eye`'s own
- * until that is built: on its floor, or the room over or under it, as a fall
- * leaves it. A body a door carried to another floor is neither.
+ * until that is built: on its floor within the mesh's reach, or the room over
+ * or under it, as a fall leaves it. A body a portal carried elsewhere is
+ * neither, however near the floor.
  */
 export function standsIn(built: Room, eye: Room): boolean {
-  if (built.n === eye.n) return true;
+  if (built.n === eye.n) {
+    const reach = BigInt(FAR);
+    const within = (d: bigint) => d <= reach && d >= -reach;
+    return within(eye.x - built.x) && within(eye.y - built.y);
+  }
   const [over, under] = built.n < eye.n ? [built, eye] : [eye, built];
   return under.n - over.n === 1 && roomKey(parent(under)) === roomKey(over);
 }
