@@ -136,7 +136,7 @@ export async function addImage(board: Board, file: Blob): Promise<void> {
   }
 }
 
-export function remove(board: Board, id: string): void {
+function remove(board: Board, id: string): void {
   const item = find(board, id);
   if (item === undefined) return;
   board.store.write?.({ ...item, deleted: true });

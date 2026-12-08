@@ -270,15 +270,15 @@ The wave works `docs/island/second-run.md` § "Left", a brief a package under
 first. The lead split `clouds-march.wgsl` into span, field, cirrus and lit
 beforehand, so the two cloud sessions share that one file only.
 
-| Package           | Model | Session                            | Branch                          | State     |
-| ----------------- | ----- | ---------------------------------- | ------------------------------- | --------- |
-| The board         | Opus  | `session_01MZoAKACp9iVNFdYznKArs8` | `claude/island-board`           | in flight |
-| `rivers-3`        | Opus  | `session_01MZoAKAHKmGzbQW9oK4eTQR` | `claude/island-rivers-banks`    | merged    |
-| `trees-speed`     | Opus  | `session_01MZoAKB2Q7UxTdvKxA8nUzW` | `claude/island-trees-speed`     | merged    |
-| `clouds-far`      | Opus  | `session_01MZoAKBpH8p3KAsjQJsCiCh` | `claude/island-clouds-far`      | merged    |
-| `night`           | Opus  | `session_01MZoAKCMikMADSTYg19tjWu` | `claude/island-night`           | merged    |
-| `sea-swell`       | Opus  | `session_01MZoAKBpM6ozJVmspbvPJ1c` | `claude/island-sea-swell`       | merged    |
-| `clouds-temporal` | Opus  | `session_01MZoAKCJ9giVhcYupKaFtyh` | `claude/island-clouds-temporal` | in flight |
+| Package           | Model | Session                            | Branch                          | State  |
+| ----------------- | ----- | ---------------------------------- | ------------------------------- | ------ |
+| The board         | Opus  | `session_01MZoAKACp9iVNFdYznKArs8` | `claude/island-board`           | merged |
+| `rivers-3`        | Opus  | `session_01MZoAKAHKmGzbQW9oK4eTQR` | `claude/island-rivers-banks`    | merged |
+| `trees-speed`     | Opus  | `session_01MZoAKB2Q7UxTdvKxA8nUzW` | `claude/island-trees-speed`     | merged |
+| `clouds-far`      | Opus  | `session_01MZoAKBpH8p3KAsjQJsCiCh` | `claude/island-clouds-far`      | merged |
+| `night`           | Opus  | `session_01MZoAKCMikMADSTYg19tjWu` | `claude/island-night`           | merged |
+| `sea-swell`       | Opus  | `session_01MZoAKBpM6ozJVmspbvPJ1c` | `claude/island-sea-swell`       | merged |
+| `clouds-temporal` | Opus  | `session_01MZoAKCJ9giVhcYupKaFtyh` | `claude/island-clouds-temporal` | merged |
 
 On the lead: `globe-light`, `clouds-near`, `rivers-3`, `clouds-far`'s veils and
 far heaps, `trees-whole`, `night`. `clouds-walker` failed. Shoot clouds with

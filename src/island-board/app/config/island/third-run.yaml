@@ -290,7 +290,7 @@ items:
     updated: [2026-12-08T14:32:00.000Z, agent:board]
     box: [26740, 11020, 1160]
     src: images/third-story-clouds-temporal-lattice.webp
-    text: 'FAIL (babe1849b), the operator''s pose (b), flying at 29 km a frame: left, the clouds drawn whole; right, the frame the move actually drew, a quarter of the pixels fresh each frame. A ruled lattice over the cloud, 17% of pixels off. At 230 m a frame and at his pose (a) it is clean, about 4% off and only a touch softer. Frame 7 of an 8-frame burst.'
+    text: "FAIL (babe1849b), the operator's pose (b), flying at 29 km a frame: left, the clouds drawn whole; right, the frame the move actually drew, a quarter of the pixels fresh each frame. A ruled lattice over the cloud, 17% of pixels off. At 230 m a frame and at his pose (a) it is clean, about 4% off and only a touch softer. Frame 7 of an 8-frame burst."
   - id: img-third-story-clouds-temporal-gate
     type: image
     updated: [2026-12-08T15:00:10.000Z, agent:board]
