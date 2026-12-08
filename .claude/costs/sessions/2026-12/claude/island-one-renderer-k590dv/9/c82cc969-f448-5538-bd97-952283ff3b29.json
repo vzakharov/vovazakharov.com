@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 216,
+    "inputTokens": 240,
     "cacheWrite5mTokens": 149790,
-    "cacheWrite1hTokens": 278194,
-    "cacheReadTokens": 17706846,
-    "outputTokens": 54266,
-    "thinkingTokens": 20811,
-    "responses": 108,
-    "costUsd": 7.6020552
+    "cacheWrite1hTokens": 285626,
+    "cacheReadTokens": 19609707,
+    "outputTokens": 57225,
+    "thinkingTokens": 21225,
+    "responses": 120,
+    "costUsd": 8.1013594
   },
   "estimate": {
     "at": "2026-12-08T18:12:46.310Z",
@@ -46,7 +46,7 @@
   },
   "sessionId": "c82cc969-f448-5538-bd97-952283ff3b29",
   "branch": "claude/island-one-renderer-k590dv",
-  "cwd": "/home/user/vovazakharov.com/tmp/merge-wt",
+  "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/finalize claude/island-one-renderer-k590dv",
   "prs": [
     299
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzwktqYdDbTVPKS2gqg",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-08T18:12:02.360Z",
-  "lastResponseAt": "2026-12-08T18:22:21.939Z",
+  "lastResponseAt": "2026-12-08T18:27:25.202Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 159,
+    "inputTokens": 183,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 278194,
-    "cacheReadTokens": 14034243,
-    "outputTokens": 34495,
-    "thinkingTokens": 9854,
-    "responses": 78,
-    "costUsd": 5.722936600000001
+    "cacheWrite1hTokens": 285626,
+    "cacheReadTokens": 15937104,
+    "outputTokens": 37454,
+    "thinkingTokens": 10268,
+    "responses": 90,
+    "costUsd": 6.222240800000001
   },
   "subagents": {
     "inputTokens": 57,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 216,
+      "inputTokens": 240,
       "cacheWrite5mTokens": 149790,
-      "cacheWrite1hTokens": 278194,
-      "cacheReadTokens": 17706846,
-      "outputTokens": 54266,
-      "thinkingTokens": 20811,
-      "responses": 108,
-      "costUsd": 7.6020552
+      "cacheWrite1hTokens": 285626,
+      "cacheReadTokens": 19609707,
+      "outputTokens": 57225,
+      "thinkingTokens": 21225,
+      "responses": 120,
+      "costUsd": 8.1013594
     }
   },
   "warnings": [],
@@ -132,7 +132,7 @@
   "branchLines": {
     ".md": 4168,
     ".json": 38,
-    ".ts": 20968,
+    ".ts": 21007,
     ".wgsl": 5890,
     ".tsx": 6,
     ".yaml": 980,
