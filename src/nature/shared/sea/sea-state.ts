@@ -9,13 +9,19 @@ import { type Sea, slopeVariance, windSea } from './spectrum';
  */
 const SWELL_HEADING = -Math.PI / 4;
 
-/** The swell out at sea, a narrow peak from a storm far away. */
+/**
+ * The swell out at sea, from a storm far away: one heading, but a peak as
+ * wide as a young sea's in frequency, and at its peak falling to half
+ * strength some 27° off its heading. A
+ * narrower one is near a single sine, which from the air shows as ruled
+ * parallel ripples.
+ */
 const OPEN_SWELL: Sea = {
   peakOmega: (RADIANS_A_TURN * WAVES) / HOUR_SECONDS,
   significant: 0.5,
-  sharpness: 8,
+  sharpness: 3.3,
   towards: SWELL_HEADING,
-  narrowness: 40,
+  narrowness: 12,
   tailBend: 0,
 };
 
