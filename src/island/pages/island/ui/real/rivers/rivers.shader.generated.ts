@@ -88,6 +88,13 @@ fn overStandIn(about: vec3f) -> bool {
   return held;
 }
 
+/// What the depth of water at \`about\` is scaled by: over a stand-in the water
+/// is pushed back as its land is, so the land's banks hide the water's edge
+/// there as a fine tile's do.
+fn standInBehind(about: vec3f) -> f32 {
+  return select(1.0, 1.0 / (1.0 + STAND_IN_PUSH), overStandIn(about));
+}
+
 struct RiverVertex {
   /// The station from the planet's centre, metres, split as the eye is.
   @location(0) high: vec3f,
@@ -272,9 +279,7 @@ fn riverFragment(in: RiverVarying) -> RiverOut {
   let upward = max(dot(-in.about / away, normal), 1e-3);
   let lift = min(0.03 * away, room / upward) * far * channel;
   let deeper = RIVER_DEEPER * clamp(column, 0.0, RIVER_DEEPER_UP_TO);
-  // Over a stand-in the water is pushed back as its land is, so the land's
-  // banks hide the shelf there as a fine tile's do.
-  let behind = select(1.0, 1.0 / (1.0 + STAND_IN_PUSH), overStandIn(in.about));
+  let behind = standInBehind(in.about);
   out.depth =
     min(in.clip.z * (away / max(away - lift, 1.0) + deeper) * behind, 1.0);
   return out;
@@ -329,9 +334,7 @@ fn lakeFragment(in: LakeVarying) -> RiverOut {
   let shore = smoothstep(0.0, RIVER_THIN, in.column);
   var out: RiverOut;
   out.color = vec4f(throughAir(water, in.about), in.shows * shore);
-  // Over a stand-in the water is pushed back as its land is, as a river's is.
-  let behind = select(1.0, 1.0 / (1.0 + STAND_IN_PUSH), overStandIn(in.about));
-  out.depth = min(in.clip.z * behind, 1.0);
+  out.depth = min(in.clip.z * standInBehind(in.about), 1.0);
   return out;
 }
 `,

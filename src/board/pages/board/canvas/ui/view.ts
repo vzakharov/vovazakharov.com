@@ -20,6 +20,15 @@ export const placed = (board: Board): PlacedItem[] =>
 export const find = (board: Board, id: string | undefined): Item | undefined =>
   board.store.items().find((item) => item.id === id);
 
+/** The item `id` names, unless it is a line. */
+export const findPlaced = (
+  board: Board,
+  id: string,
+): PlacedItem | undefined => {
+  const item = find(board, id);
+  return item?.kind === 'line' ? undefined : item;
+};
+
 export const nodeOf = (board: Board, id: string): HTMLElement | null =>
   board.world.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`);
 

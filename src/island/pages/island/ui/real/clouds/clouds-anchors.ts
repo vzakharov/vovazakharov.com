@@ -1,7 +1,7 @@
 import type { Timed } from '@/kernel/shared/typings';
 
 import type { Eyed } from '@/island/shared/frame';
-import { R } from '@/island/shared/globe';
+import { dot, R, type Vec3 } from '@/island/shared/globe';
 
 import { ANCHORED, CROSS_TURN, PERIODS, WIND } from './clouds-numbers';
 
@@ -18,10 +18,7 @@ const DRIFTING: ReadonlySet<(typeof ANCHORED)[number]> = new Set([
 ]);
 
 /** `point` in the crossed swell's frame. */
-const crossed = (point: readonly number[]) =>
-  CROSS_TURN.map((row) =>
-    row.reduce((sum, along, at) => sum + along * (point[at] ?? 0), 0),
-  );
+const crossed = (point: Vec3) => CROSS_TURN.map((row) => dot(row, point));
 
 /**
  * Seconds the wind takes to carry the deck once round the planet, east about
@@ -45,7 +42,7 @@ export function packAnchors(
   const angle = (2 * Math.PI * into(seconds, DECK_TURN)) / DECK_TURN;
   const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
   const [x, y, z] = eye;
-  const turned = [cos * x - sin * z, y, sin * x + cos * z];
+  const turned: Vec3 = [cos * x - sin * z, y, sin * x + cos * z];
   for (const [index, name] of ANCHORED.entries()) {
     const drifts = DRIFTING.has(name);
     const period = PERIODS[name];

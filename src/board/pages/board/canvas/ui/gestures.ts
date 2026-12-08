@@ -17,7 +17,15 @@ import { toWorld, zoomAt } from '../../camera/index.ts';
 import { itemIdAt, membersOf, onLink } from '../lib/dom.ts';
 import type { Board, WithCamera } from '../model/board.ts';
 import { addSticky, pickLineEnd, startEditing } from './actions.ts';
-import { find, nodeOf, placed, rectOf, select, toggle } from './view.ts';
+import {
+  find,
+  findPlaced,
+  nodeOf,
+  placed,
+  rectOf,
+  select,
+  toggle,
+} from './view.ts';
 import { applyCamera, screenPoint } from './viewport.ts';
 
 /**
@@ -119,10 +127,8 @@ function carriedOf(board: Board, withHeld: boolean): Carried[] {
         for (const held of heldBy(board, item)) ids.add(held);
     }
   return [...ids].flatMap((id) => {
-    const item = find(board, id);
-    return item === undefined || item.kind === 'line'
-      ? []
-      : [{ id, grabbedAt: pick(item, 'x', 'y') }];
+    const item = findPlaced(board, id);
+    return item === undefined ? [] : [{ id, grabbedAt: pick(item, 'x', 'y') }];
   });
 }
 
@@ -136,16 +142,16 @@ function dropped(board: Board, drag: Drag): void {
       return;
     }
     const writes = drag.carried.flatMap(({ id, grabbedAt }) => {
-      const item = find(board, id);
-      return item === undefined || item.kind === 'line'
+      const item = findPlaced(board, id);
+      return item === undefined
         ? []
         : [{ ...item, ...shifted(grabbedAt, drag.offset) }];
     });
     for (const written of writes) board.store.write?.(written);
     return;
   }
-  const item = find(board, drag.id);
-  if (item === undefined || item.kind === 'line') return;
+  const item = findPlaced(board, drag.id);
+  if (item === undefined) return;
   board.store.write?.(
     item.kind === 'zone'
       ? { ...item, ...drag.size }
@@ -175,14 +181,9 @@ export function wireGestures(board: Board): void {
       return;
     }
     if (!board.picked.has(id)) select(board, id);
-    const item = find(board, id);
+    const item = findPlaced(board, id);
     const node = nodeOf(board, id);
-    if (
-      board.store.write === undefined ||
-      item === undefined ||
-      item.kind === 'line' ||
-      node === null
-    )
+    if (board.store.write === undefined || item === undefined || node === null)
       return;
     board.stage.setPointerCapture(event.pointerId);
     drag =

@@ -11,6 +11,7 @@ import {
   type Stage,
   type Sunlit,
 } from '@/island/shared/frame';
+import { dot, length, sub } from '@/island/shared/globe';
 
 import { lowBlock } from './clouds-low';
 import { CLOUDS_RESOLVE } from './clouds-resolve.shader.generated';
@@ -55,9 +56,8 @@ const EYE_STEP_METRES = 50;
 function jumped(then: Moment, now: Moment): boolean {
   const step = now.seconds - then.seconds;
   if (step < 0 || step > LONGEST_STEP) return true;
-  const sun = now.sun.reduce((sum, v, k) => sum + v * (then.sun[k] ?? 0), 0);
-  if (sun < SUN_STEADY) return true;
-  const moved = Math.hypot(...now.eye.map((v, k) => v - (then.eye[k] ?? 0)));
+  if (dot(now.sun, then.sun) < SUN_STEADY) return true;
+  const moved = length(sub(now.eye, then.eye));
   return moved > Math.max(EYE_STEP * now.height, EYE_STEP_METRES);
 }
 
@@ -254,7 +254,7 @@ export function cloudsCarry({
         march(targets, lowBlock(half, phase, size, share));
         const data = new Float32Array(CARRY_FLOATS);
         data.set(from.viewProjection, 0);
-        data.set([...view.eye.map((v, k) => v - (from.eye[k] ?? 0)), 0], 16);
+        data.set(sub(view.eye, from.eye), 16);
         data.set([...phase, share, 0], 20);
         device.queue.writeBuffer(uniforms, 0, data);
         counts.uploads += 1;
