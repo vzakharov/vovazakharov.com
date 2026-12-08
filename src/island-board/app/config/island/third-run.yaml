@@ -270,7 +270,7 @@ items:
     text: 'Fixed (bc6fe46ef), pose "op-dusk", hour 0.438: the night that read as an overcast day is night again: a navy starry sky, a warm glow under the low moon, and the moon''s glitter a path rather than a floodlight. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot op-dusk:17.98970,21.52376,90.5,77.8,14.9,0.438`'
   - id: img-third-story-night-midnight
     type: image
-    updated: [2026-12-08T08:16:38.000Z, agent:board]
+    updated: [2026-12-08T09:03:25.000Z, agent:board]
     box: [23960, 11620, 1160]
-    src: images/third-story-night-midnight.webp
-    text: 'Fixed (bc6fe46ef), pose "midnight", hour 6: midnight drawn as a pale blue day becomes dark navy, the land dim but with form. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot midnight:17.98970,21.52376,90.5,77.8,14.9,6`'
+    src: images/third-story-night-midnight-v2.webp
+    text: 'Fixed (bc6fe46ef, then 84f329f5d), pose "midnight", hour 6: midnight drawn as a pale blue day becomes dark navy, the land dim but with form; the night fill on surfaces is then halved, so sand and slopes sit a third darker. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot midnight:17.98970,21.52376,90.5,77.8,14.9,6`'
