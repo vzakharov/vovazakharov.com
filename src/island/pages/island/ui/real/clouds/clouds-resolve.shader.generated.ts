@@ -41,20 +41,6 @@ fn rangedFront(front: f32) -> f32 {
   return select(CLEAR_FRONT, front, front > 0.0);
 }
 
-/// \`past\` drawn toward the middle of the fresh range until it fits in it,
-/// all four channels together: clamped one by one, a heap's light could keep
-/// its cover and lose its glow, and turn dark.
-fn fittedTo(past: vec4f, least: vec4f, most: vec4f) -> vec4f {
-  let middle = 0.5 * (least + most);
-  let reach = max(0.5 * (most - least), vec4f(1.0e-4));
-  let out = abs(past - middle) / reach;
-  return
-    middle + (past - middle) / max(
-      max(max(out.r, out.g), max(out.b, out.a)),
-      1.0,
-    );
-}
-
 /// The last frame's light at \`place\`, filtered Catmull-Rom from five bilinear
 /// taps: a pixel carried over many frames is resampled every one of them, and
 /// a bilinear filter would blur it a little more each time.
@@ -138,16 +124,11 @@ fn cloudsResolveFragment(@builtin(position) at: vec4f) -> CarriedTexel {
       );
   }
 
-  var least = vec4f(1.0e9);
-  var most = vec4f(-1.0e9);
   var nearest = CLEAR_FRONT;
   var farthest = 0.0;
   for (var j = -1; j <= 1; j++) {
     for (var i = -1; i <= 1; i++) {
       let around = clamp(block + vec2i(i, j), vec2i(0), lowSize - 1);
-      let light = textureLoad(freshLight, around, 0);
-      least = min(least, light);
-      most = max(most, light);
       let front = rangedFront(textureLoad(freshFront, around, 0).r);
       nearest = min(nearest, front);
       farthest = max(farthest, front);
@@ -189,9 +170,11 @@ fn cloudsResolveFragment(@builtin(position) at: vec4f) -> CarriedTexel {
       let agrees =
         ranged >= nearest * (1.0 - FRONT_SLACK) - FRONT_MARGIN && ranged <= farthest * (1.0 + FRONT_SLACK) + FRONT_MARGIN;
       if (agrees || held == 0.0) {
-        let past = pastAt(was);
-        light = mix(past, fittedTo(past, least, most), held);
-        front = carried;
+        // In doubt the fresh pixels stand in, never the past held to their
+        // range: a heap's edge growing across a block keeps the last frame's
+        // sky everywhere in it but at the one fresh pixel, a dot of cloud.
+        light = mix(pastAt(was), light, held);
+        front = select(freshFrontHere, carried, held < 0.5);
       }
     }
   }
