@@ -1,7 +1,8 @@
 // The rivers: each a ribbon of water at its water's height, out to the shores
 // where the carved banks climb out of it, so the land's own depth draws the
 // shoreline. Lit as the sea is lit, the river's ripples running down its flow
-// in place of the wind's waves.
+// in place of the wind's waves. The lakes: level sheets of water at their
+// shores' height, lit the same way, calm.
 
 import package::island::shared::frame::air_lit::{throughAir};
 import package::island::shared::frame::frame_block::{frame};
@@ -276,5 +277,60 @@ fn riverFragment(in: RiverVarying) -> RiverOut {
   let behind = select(1.0, 1.0 / (1.0 + STAND_IN_PUSH), overStandIn(in.about));
   out.depth =
     min(in.clip.z * (away / max(away - lift, 1.0) + deeper) * behind, 1.0);
+  return out;
+}
+
+struct LakeVertex {
+  /// The vertex from the planet's centre, metres, split as the eye is.
+  @location(0) high: vec3f,
+  @location(1) low: vec3f,
+  /// The height the water stands at, metres over the sea.
+  @location(2) level: f32,
+  /// How deep the water is over the ground, metres.
+  @location(3) column: f32,
+  /// How much of the water shows, 0 to 1.
+  @location(4) shows: f32,
+}
+
+struct LakeVarying {
+  @builtin(position) clip: vec4f,
+  /// Metres about the eye.
+  @location(0) about: vec3f,
+  @location(1) zenith: vec3f,
+  @location(2) column: f32,
+  @location(3) shows: f32,
+}
+
+@vertex
+fn lakeVertex(vertex: LakeVertex) -> LakeVarying {
+  var out: LakeVarying;
+  out.about =
+    (vertex.high - rivers.eyeHigh.xyz) + (vertex.low - rivers.eyeLow.xyz);
+  out.zenith = normalize(vertex.high);
+  out.column = vertex.column;
+  out.shows = vertex.shows;
+  out.clip = frame.viewProjection * vec4f(out.about, 1.0);
+  return out;
+}
+
+@fragment
+fn lakeFragment(in: LakeVarying) -> RiverOut {
+  let normal = normalize(in.zenith);
+  let pole =
+    select(vec3f(0.0, 0.0, 1.0), vec3f(1.0, 0.0, 0.0), abs(normal.z) > 0.9);
+  let beside = normalize(cross(pole, normal));
+  let lobes = mat3x3f(beside, normal, cross(normal, beside));
+  // Calm water: its ripples too fine to draw, held as their spread alone.
+  var waves: Waves;
+  waves.spread = vec3f(UNSEEN_SPREAD + 0.02, UNSEEN_SPREAD + 0.02, 0.0);
+  let lit =
+    waterLight(in.about, normal, lobes, waves, max(in.column, 0.0), RIVER_BED);
+  let water = clamp(lit.water, vec3f(0.0), vec3f(WATER_BRIGHTEST));
+  let shore = smoothstep(0.0, RIVER_THIN, in.column);
+  var out: RiverOut;
+  out.color = vec4f(throughAir(water, in.about), in.shows * shore);
+  // Over a stand-in the water is pushed back as its land is, as a river's is.
+  let behind = select(1.0, 1.0 / (1.0 + STAND_IN_PUSH), overStandIn(in.about));
+  out.depth = min(in.clip.z * behind, 1.0);
   return out;
 }

@@ -19,7 +19,11 @@ export const STATION = 5;
  * `segments[starts[k] … starts[k + 1])`, `k` being where the point's cell at
  * `gridLevel` stands in the sorted `cells`, and a point whose cell is not there
  * has none. `lakeCells`, sorted, are the cells under a lake, `lakeShores`
- * the height each one's water stands at.
+ * the height each one's water stands at and `lakeGrounds` the ground under
+ * it. `rimCells`, sorted, are the cells around a lake whose ground stands
+ * over its shore, so its water may reach into them before the ground
+ * climbs out of it, `rimShores` that shore: a cell around a lake whose ground
+ * lies at or under the shore, its outlet among them, drains away from it.
  */
 export type RiverNetwork = {
   readonly gridLevel: number;
@@ -31,6 +35,9 @@ export type RiverNetwork = {
   readonly segments: Int32Array;
   readonly lakeCells: Int32Array;
   readonly lakeShores: Float32Array;
+  readonly lakeGrounds: Float32Array;
+  readonly rimCells: Int32Array;
+  readonly rimShores: Float32Array;
 };
 
 /** How far a river's bed lies under its water where it carries `flow` m³/s, metres. */
@@ -66,7 +73,7 @@ export function riverNetwork(
   world: string,
   least: number,
 ): RiverNetwork {
-  const { surface, discharge } = drainage;
+  const { surface, discharge, ground } = drainage;
   const bends = worldBends(world);
   const full = FULL * least;
   const flowing = (cell: number) => {
@@ -152,6 +159,7 @@ export function riverNetwork(
       under.map((cell) => ({ cell, shore })),
     )
     .toSorted((a, b) => a.cell - b.cell);
+  const rims = lakeRims(drainage, level, drowned);
   return {
     gridLevel: level,
     reach: Math.min(REACH_METRES, REACH_EDGES * cellEdge(level)),
@@ -162,7 +170,33 @@ export function riverNetwork(
     segments: Int32Array.from(segments),
     lakeCells: Int32Array.from(drowned, ({ cell }) => cell),
     lakeShores: Float32Array.from(drowned, ({ shore }) => shore),
+    lakeGrounds: Float32Array.from(drowned, ({ cell }) => ground[cell] ?? 0),
+    rimCells: Int32Array.from(rims, ([cell]) => cell),
+    rimShores: Float32Array.from(rims, ([, shore]) => shore),
   };
+}
+
+/**
+ * The cells around `drowned` whose ground stands over the shore of a
+ * lake beside them, sorted, each with the highest such shore.
+ */
+function lakeRims(
+  { ground }: Drainage,
+  level: number,
+  drowned: ReadonlyArray<{ readonly cell: number; readonly shore: number }>,
+): Array<readonly [number, number]> {
+  const under = new Set(drowned.map(({ cell }) => cell));
+  const rims = new Map<number, number>();
+  const ring = new Int32Array(8);
+  for (const { cell, shore } of drowned) {
+    const count = neighbours(level, cell, ring);
+    for (let n = 0; n < count; n += 1) {
+      const next = ring[n] ?? 0;
+      if (under.has(next) || (ground[next] ?? 0) <= shore) continue;
+      rims.set(next, Math.max(rims.get(next) ?? shore, shore));
+    }
+  }
+  return [...rims].toSorted(([a], [b]) => a - b);
 }
 
 /** Where `cell` stands in the sorted `cells`, or −1. */

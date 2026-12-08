@@ -13,6 +13,7 @@ export {
   cellCount,
   cellEdge,
   cellGrounds,
+  cellPoint,
 } from './model/drainage-grid';
 export {
   channelDepth,
