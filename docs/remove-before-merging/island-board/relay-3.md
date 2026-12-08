@@ -74,37 +74,6 @@ The agent's last turn before the relay, verbatim, appended by
 unneeded but harmless; the reply proper is usually its last paragraphs.
 
 ```text
-Right, the whole third run is the avalanche, not just today's feeds. Counting what's there before I cut.
-
-Rebuilding the third run as 28 one-picture stories (before and after side by side in one card), down from 182 cards.
-
-Pairs built; publishing the cut board.
-
-Publishing the cut board now. The old frames stay in the artifact's storage, but the page no longer shows them.
-
-Now updating relay-2.md's layout notes, then committing.
-
-I cut the third run from 182 cards to 27, which is 85%. That's version 48 of the board, pushed as af7e0ecb9.
-
-- **What a card is now:** each card tells one story, with the before and after frames joined into a single image. That halves the card count before anything is even dropped.
-- **What stayed:** 25 story cards and 2 reference frames.
-  - clouds-near 7, clouds-far 8, rivers 6, light 4.
-  - The 25 stories are the fixes, the funny or characteristic fails (the loaf-sliced heaps, the camouflage print that ate the gaps, the carpet that grew into a dome) and the diagnostics that found a cause.
-- **What went:** routine fails and pose-by-pose repeats. Every dropped frame is still in git history.
-- **Each zone is now about a screen tall,** so the whole run should fit when you zoom out.
-
-The retired frames are still stored inside the artifact, but the page no longer shows them. Deleting them would mean opening every one of the ~180 files first, and since nobody sees them it's not worth the trouble.
-
-Future feeds go on the board under the same rule: one or two story cards per feed at most.
-```
-
-## Last agent turn
-
-The agent's last turn before the relay, verbatim, appended by
-`scripts/relay-last-reply.py`. It includes the turn's interim messages, usually
-unneeded but harmless; the reply proper is usually its last paragraphs.
-
-```text
 Filing the sea-swell feed: a new zone at x 25240 with two cards, the glitter fix and the tile-edge diagnostic.
 
 Building and checking the board are done; next I publish it.
