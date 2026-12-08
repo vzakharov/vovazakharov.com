@@ -213,4 +213,15 @@ Shot on the final head:
 - the poses in `tmp/rivers3/poses.txt`;
 - `river` and `bank-straight` once more with `--look plain`.
 
-RESULTS_PENDING
+Real look, at 2f7a9c9d0, all eleven frames read by eye: nothing new. Banks
+hold at rest (`banks-torn`, `bank-straight`, `bank-sawtooth`), both
+confluences draw one water, `river` and `valley-1500` keep their course,
+`fragments` and `slant300` show no river or lake over a cloud, and
+`lake-high` is pixel-identical to its `lake-high-after`. `e2` keeps the soft
+pale wedges § 5 leaves open, no worse. The plain look draws no water;
+`river` and `bank-straight` show the carved course alone, and nothing on
+this branch reaches that look.
+
+Gates green at the same head: typecheck, lint:files, format:check,
+lint:fsd, check:masd, check:cycles, masd:clusters, check:poison,
+type-overlap, knip, test.
