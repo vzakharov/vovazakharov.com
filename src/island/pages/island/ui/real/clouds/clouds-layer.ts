@@ -1,5 +1,3 @@
-import type { CanDispose, Sized } from '@/kernel/shared/typings';
-
 import { COVER } from '@/gpu/shared/frame';
 import { assemble } from '@/gpu/shared/shader';
 
@@ -14,30 +12,26 @@ import {
 } from '@/island/shared/frame';
 
 import { ANCHOR_FLOATS, packAnchors } from './clouds-anchors';
+import {
+  cloudsCarry,
+  FRONT_FORMAT,
+  LIGHT_FORMAT,
+  type Marcher,
+} from './clouds-carry';
 import { CLOUDS_MARCH } from './clouds-march.shader.generated';
 import { bakeCloudNoise } from './clouds-noise';
 import { CLOUDS_SHADE } from './clouds-shade.shader.generated';
+import { cloudsShare } from './clouds-share';
 import { CLOUDS_SHOW } from './clouds-show.shader.generated';
 import { cloudWeather } from './clouds-weather';
-
-/** The march's target, light and what it lets through. */
-const LIGHT_FORMAT = 'rgba16float';
-/** The march's other target, metres to the nearest cloud. */
-const FRONT_FORMAT = 'r32float';
-
-/** The march's two targets at half the frame's size, and the show's group over them. */
-type HalfFrame = Readonly<Sized> &
-  CanDispose & {
-    readonly light: GPUTextureView;
-    readonly front: GPUTextureView;
-    readonly show: GPUBindGroup;
-  };
 
 /**
  * The clouds of the real look: a deck of cumulus and stratus between two
  * spheres around the planet and an ice cloud's sheet over it, marched at half
- * the frame's size before the scene, then laid over it at the depth of the
- * nearest cloud, so the land in front of them hides them at full size.
+ * the frame's size before the scene — whole, or one pixel of each block a
+ * frame with the rest carried over (`clouds-carry.ts`) — then laid over it at
+ * the depth of the nearest cloud, so the land in front of them hides them at
+ * full size.
  */
 export function cloudsLayer(stage: Stage): Layer {
   const { device, scene, frameLayout, airLayout, airGroup, counts } = stage;
@@ -112,6 +106,13 @@ export function cloudsLayer(stage: Stage): Layer {
     usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
   });
   const halfGroup = frameGroup(halfBlock, 'clouds frame');
+  // The low pass's block: the half frame's, aimed at one pixel of each block.
+  const lowBuffer = device.createBuffer({
+    label: 'clouds low frame',
+    size: FRAME_BLOCK_BYTES,
+    usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+  });
+  const lowGroup = frameGroup(lowBuffer, 'clouds low frame');
 
   // The shade map, baked from the same block: where it lies depends on the
   // eye alone, not on the size of the frame.
@@ -193,30 +194,14 @@ export function cloudsLayer(stage: Stage): Layer {
     minFilter: 'linear',
   });
 
-  let half: HalfFrame | null = null;
-  const halfFor = (width: number, height: number): HalfFrame => {
-    if (half !== null && half.width === width && half.height === height) {
-      return half;
-    }
-    half?.dispose();
-    const target = (label: string, texelFormat: GPUTextureFormat) =>
-      device.createTexture({
-        label,
-        size: [width, height],
-        format: texelFormat,
-        usage:
-          GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
-      });
-    const lightTexture = target('clouds light', LIGHT_FORMAT);
-    const frontTexture = target('clouds front', FRONT_FORMAT);
-    const light = lightTexture.createView();
-    const front = frontTexture.createView();
-    half = {
-      width,
-      height,
-      light,
-      front,
-      show: device.createBindGroup({
+  const share = cloudsShare(globalThis.location.search);
+  const carry = cloudsCarry({
+    device,
+    counts,
+    halfGroup,
+    frameLayout,
+    showOf: ({ light, front }) =>
+      device.createBindGroup({
         label: 'clouds show',
         layout: showLayout,
         entries: [
@@ -225,19 +210,45 @@ export function cloudsLayer(stage: Stage): Layer {
           { binding: 2, resource: filter },
         ],
       }),
-      dispose: () => {
-        lightTexture.destroy();
-        frontTexture.destroy();
-      },
+  });
+  const marchingOn =
+    (encoder: GPUCommandEncoder): Marcher =>
+    (into, low) => {
+      if (low !== null) {
+        device.queue.writeBuffer(lowBuffer, 0, low);
+        counts.uploads += 1;
+        counts.uploadBytes += low.byteLength;
+      }
+      const pass = encoder.beginRenderPass({
+        label: 'clouds march',
+        colorAttachments: [
+          {
+            view: into.light,
+            clearValue: [0, 0, 0, 1],
+            loadOp: 'clear',
+            storeOp: 'store',
+          },
+          {
+            view: into.front,
+            clearValue: [0, 0, 0, 0],
+            loadOp: 'clear',
+            storeOp: 'store',
+          },
+        ],
+      });
+      pass.setPipeline(march);
+      pass.setBindGroup(0, low === null ? halfGroup : lowGroup);
+      pass.setBindGroup(1, marchGroup);
+      pass.setBindGroup(AIR_GROUP, airGroup);
+      pass.draw(3);
+      pass.end();
+      counts.draws += 1;
     };
-    return half;
-  };
 
   return {
     prepare: (view, encoder) => {
       const width = Math.max(1, Math.ceil(view.viewport.width / 2));
       const height = Math.max(1, Math.ceil(view.viewport.height / 2));
-      const targets = halfFor(width, height);
       weather.update(encoder, view.seconds);
       const frame = packFrame({ ...view, viewport: { width, height } });
       device.queue.writeBuffer(halfBlock, 0, frame);
@@ -260,44 +271,29 @@ export function cloudsLayer(stage: Stage): Layer {
         bake.end();
         counts.draws += 1;
       }
-      const pass = encoder.beginRenderPass({
-        label: 'clouds march',
-        colorAttachments: [
-          {
-            view: targets.light,
-            clearValue: [0, 0, 0, 1],
-            loadOp: 'clear',
-            storeOp: 'store',
-          },
-          {
-            view: targets.front,
-            clearValue: [0, 0, 0, 0],
-            loadOp: 'clear',
-            storeOp: 'store',
-          },
-        ],
-      });
-      pass.setPipeline(march);
-      pass.setBindGroup(0, halfGroup);
-      pass.setBindGroup(1, marchGroup);
-      pass.setBindGroup(AIR_GROUP, airGroup);
-      pass.draw(3);
-      pass.end();
-      counts.draws += 1;
+      carry.frame(
+        encoder,
+        view,
+        { half: frame, size: { width, height }, share: share.share() },
+        marchingOn(encoder),
+      );
     },
     draw: (pass, _view, shape) => {
-      if (shape !== scene || half === null) return;
+      const shown = carry.shown();
+      if (shape !== scene || shown === null) return;
       pass.setPipeline(show);
-      pass.setBindGroup(1, half.show);
+      pass.setBindGroup(1, shown);
       pass.draw(3);
       counts.draws += 1;
     },
     dispose: () => {
       noise.dispose();
       weather.dispose();
-      half?.dispose();
+      carry.dispose();
+      share.dispose();
       anchorBuffer.destroy();
       halfBlock.destroy();
+      lowBuffer.destroy();
     },
   };
 }

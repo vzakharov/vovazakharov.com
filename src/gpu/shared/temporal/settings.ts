@@ -85,7 +85,7 @@ export function drowsiness(start: number): Drowsiness {
 }
 
 /** Puts `knobs` on the page as the global `name` until disposed. */
-export function installConsole(knobs: DrowsyConsole, name: string): CanDispose {
+export function installConsole(knobs: object, name: string): CanDispose {
   Reflect.set(globalThis, name, knobs);
   return {
     dispose: () => {

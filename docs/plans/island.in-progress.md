@@ -277,12 +277,12 @@ beforehand, so the two cloud sessions share that one file only.
 | `trees-whole`     | Opus  | `session_01MZoAKBrz74fGQfYo6mKsVr` | `claude/island-trees-whole`     | in flight |
 | `clouds-far`      | Opus  | `session_01MZoAKAtLC6TbtN4Xsset5a` | `claude/island-clouds-far`      | in flight |
 | `night`           | Opus  | `session_01MZoAKCMikMADSTYg19tjWu` | `claude/island-night`           | in flight |
-| `clouds-walker`   | Opus  | `session_01MZoAKBMxMZ1tk1eA4sNDCF` | `claude/island-clouds-walker`   | in flight |
+| `clouds-walker`   | Opus  | `session_01MZoAKBMxMZ1tk1eA4sNDCF` | `claude/island-clouds-walker`   | failed    |
 | `clouds-temporal` | Opus  | `session_01MZoAKCJ9giVhcYupKaFtyh` | `claude/island-clouds-temporal` | in flight |
 
 On the lead: `globe-light`, `clouds-near`, `rivers-3`'s lakes, `clouds-far`'s
 veils. The page runs on the date's clock: shoot clouds with `--clock` too. Open:
-cirrus tile, carpet (far); 9 fps at `10,0,121977,312,24` (walker, temporal).
+cirrus mips, carpet (far); 9 fps at `10,0,121977,312,24` (temporal's to cure).
 
 The first runs' team: `git show 751df0b1:docs/island/plan.md`, § "The team". The
 keeper alone edits `src/island-board/**`; each package sends it its own pairs.

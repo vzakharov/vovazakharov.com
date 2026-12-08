@@ -1,0 +1,145 @@
+{
+  "total": {
+    "inputTokens": 207,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 248139,
+    "cacheReadTokens": 19590274,
+    "outputTokens": 62480,
+    "thinkingTokens": 23978,
+    "responses": 103,
+    "costUsd": 7.153594799999998
+  },
+  "estimate": {
+    "at": "2026-12-08T05:29:20.097Z",
+    "subjectLine": "fix: real-look trees and crowns whole or absent, crowns on trunks",
+    "parts": [
+      {
+        "hours": 10.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "whole-or-gone placement, a crown's distance read at its own middle, and a hand-over tied across two shaders need someone fluent in WGSL instancing and ray-marched shells"
+      },
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "the trunkless crowns over islets and water are a look call: which gate, which stand-in under the crown reads right from a low eye"
+      },
+      {
+        "hours": 3.0,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "three-frame walks at three poses on a software rasterizer, compared tree by tree in pixels"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-08T05:27:49.104Z",
+    "contextTokens": 106941,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 37774,
+      "cacheReadTokens": 64024,
+      "outputTokens": 568,
+      "thinkingTokens": 143,
+      "responses": 1,
+      "costUsd": 0.3263648
+    }
+  },
+  "sessionId": "0382839c-de33-513a-a4bb-a6b21ea372e3",
+  "branch": "claude/island-trees-whole",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a package session of the island's third run: package `trees-whole`. The lead is session_01MZoAKAGwx8MqiL1Mn5Fnxq, and the work is the `real` look of `/i…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKBrz74fGQfYo6mKsVr",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-08T05:27:44.618Z",
+  "lastResponseAt": "2026-12-08T08:22:50.545Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 207,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 248139,
+    "cacheReadTokens": 19590274,
+    "outputTokens": 62480,
+    "thinkingTokens": 23978,
+    "responses": 103,
+    "costUsd": 7.153594799999998
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 207,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 248139,
+      "cacheReadTokens": 19590274,
+      "outputTokens": 62480,
+      "thinkingTokens": 23978,
+      "responses": 103,
+      "costUsd": 7.153594799999998
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-08T08:22:46.505Z",
+      "trigger": "auto",
+      "compactedFrom": 265969,
+      "summaryChars": 13484,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 50990,
+          "cacheReadTokens": 177995,
+          "outputTokens": 786,
+          "thinkingTokens": 120,
+          "responses": 2,
+          "costUsd": 0.45925499999999997
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 2452,
+    ".json": 8,
+    ".ts": 19445,
+    ".wgsl": 5492,
+    ".tsx": 6,
+    ".yaml": 332,
+    ".scss": 7
+  }
+}

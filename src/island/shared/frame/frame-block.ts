@@ -123,6 +123,16 @@ export const FRAME_BLOCK_BYTES =
   FIELDS.reduce((sum, { floats }) => sum + floats, 0) *
   Float32Array.BYTES_PER_ELEMENT;
 
+/** The float in the packed block where field `name` starts. */
+export const frameFieldAt = (name: FieldName): number => {
+  let offset = 0;
+  for (const field of FIELDS) {
+    if (field.name === name) return offset;
+    offset += field.floats;
+  }
+  throw new Error(`The frame block has no field ${name}`);
+};
+
 /** `value` taken into `[0, period)`. */
 const into = (value: number, period: number) =>
   ((value % period) + period) % period;

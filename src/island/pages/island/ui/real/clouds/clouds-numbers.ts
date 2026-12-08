@@ -25,6 +25,14 @@ const SALTS = rollWith(
 export const NOISE_SIZES = { shape: 64, detail: 32 } as const;
 
 /**
+ * The farthest the baked shape volume's r, g and b stand from their middle
+ * together, at any texel of any level the bake fills: the bound on how far a
+ * read of it bends anything. `clouds-numbers.test.ts` re-bakes the volume to
+ * hold it to the bake.
+ */
+export const SHAPE_SPREAD = 0.4116;
+
+/**
  * Metres each sampling of the noise repeats over, along each of the planet's
  * axes: the cloud bodies, a wider swell sampled from the same volume at a
  * span no whole number of bodies fits, so neither repeat shows, the detail
@@ -91,6 +99,8 @@ const CLOUDS_ANCHORS = ${String(ANCHORED.length)};
 const CLOUDS_CROSS_TURN = mat3x3f(${[0, 1, 2].flatMap((column) => CROSS_TURN.map((row) => f32(row[column] ?? 0))).join(', ')});
 const SHAPE_TEXELS = ${f32(NOISE_SIZES.shape)};
 const DETAIL_TEXELS = ${f32(NOISE_SIZES.detail)};
+/// The farthest any read of the shape volume's r, g and b stands from 0.5.
+const SHAPE_SPREAD = ${f32(SHAPE_SPREAD)};
 const CIRRUS_HEIGHT = ${f32(DECK.cirrus)};
 /// The wind over the deck, metres a second along the planet's axes.
 const CLOUDS_WIND = vec3f(${WIND.map((speed) => f32(speed)).join(', ')});
