@@ -281,12 +281,25 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
       min(CANOPY_TOP / -along.z, REACH_DOWN),
       sqrt(2.0 * SAGS_AT_MOST / bends),
     );
+  // A crown about a stop has its middle on the shell no further from the eye
+  // than the stop, the climb back to the shell, and two spots each way: a stop
+  // nearer than that to where the first crowns stand holds none, so it is
+  // passed over as a miss without reading the four spots.
+  let eyeAway = length(in.about);
+  let crownsFrom =
+    treeGoneAt(TREE_NEAREST_REACH, 0.0)
+      - CANOPY_TOP
+      - 2.0 * (stand.spot.x + stand.spot.y);
   var before = 0.0;
   var at = 0.0;
   var crown: CanopyCrown;
   crown.depth = -1.0;
   for (var stop = 0; stop < STOPS; stop++) {
     at = end * (f32(stop) + 0.5) / f32(STOPS);
+    if (eyeAway + at < crownsFrom) {
+      before = at;
+      continue;
+    }
     crown = crownAt(stand, local + along.xy * at, CANOPY_TOP + along.z * at);
     if (crown.depth > 0.0) {
       break;
