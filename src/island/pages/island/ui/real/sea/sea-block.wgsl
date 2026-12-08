@@ -13,6 +13,9 @@ struct SeaBlock {
   /// Where the eye lies on each cascade's tile along each of the planet's
   /// axes: its place modulo the cascade's side, metres.
   anchor: array<vec4f, CASCADES>,
+  /// Where the eye lies, in xy, on the swell's patch lattice along each of
+  /// the planet's axes: its skewed place modulo the lattice's repeat.
+  patchAnchor: array<vec4f, 3>,
 }
 
 @group(1) @binding(0) var<uniform> sea: SeaBlock;
