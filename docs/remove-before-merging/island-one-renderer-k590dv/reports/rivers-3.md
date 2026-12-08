@@ -13,6 +13,8 @@ Branch `claude/island-rivers-banks`. Frames are under
 | 5   | Hard elbow                     | fixed   | 3b6b07125             | `elbow-*` (6190a2e30)      |
 | 6   | Lakes not drawn                | fixed   | 68e358d2b             | `lake-*`                   |
 | 2'  | Flood-width rectangle          | fixed   | 784cc26e1             | `flood-rect-*`             |
+| 6'  | Trees in a lake                | fixed   | cc6bd0871, 070b6ea71  | `trees-*` (138ee4c18)      |
+| 6'' | Cloud bitten by lakes at orbit | finding | —                     | `lake-orbit-cloud-crop`    |
 
 ## 1. Banks torn into strips
 
@@ -132,12 +134,31 @@ four frames shows a faded sheet over a slope past a rim's crest, so the
 water is not cut where the ground rises back over the shore. What they show
 instead:
 
-- **Trees stand in the water.** Tree placement knows nothing of lakes, so
-  the forest on ground under the shore pokes through it (`lake-300`'s
-  shoreline; the speckle past `lake-5k`'s shore).
-- **A cloud's edge is bitten** at `lake-orbit` (`lake-orbit-cloud-crop`,
+- **Trees stood in the water** (`lake-300`'s shoreline; the speckle past
+  `lake-5k`'s shore). cc6bd0871 and 070b6ea71 keep a tree off ground under a
+  lake's level wherever the sheet shows at least half: `lakeWaterAt` reads
+  the level and the same four-centre blend `lakeSheets` draws, and the
+  forest's cover, undergrowth and floor ask the same `wetAt(p, height)`.
+  `lake-300` draws 873 trees → 312; `lake-5k` loses its speckle (2605
+  pixels change, nothing else). The bare band past `lake-300`'s shore is the
+  forest's own edge: a same-head before/after diff leaves it untouched.
+- **A cloud's edge looks bitten** at `lake-orbit` (`lake-orbit-cloud-crop`,
   before over after): dark water blocks show through its thin lower-left
-  edge, about a thousand pixels in all.
+  edge. Not a depth fault: a paint (sheets solid green under `DECK_FLOOR`,
+  red over) has all but two sheets green, and their green fades with the
+  cloud's brightness over them (green excess 62, 50, 38, 27 as the no-lake
+  frame's luminance runs <110, 110–140, 140–170, >170), so the clouds draw
+  over the lakes. Thin cloud lets dark, sharp-cornered water through where
+  it lets pale land through unnoticed; the cure, if wanted, is the sheets'
+  orbit look, not the composite.
+- **The orbit look — dark blocks with cell outlines — is the rim fade at cell
+  size**: one sheet per ~9.8 km drainage cell, fading across a whole rim
+  cell, so from orbit each lake is its cells' squares with soft edges.
+- **In the fine look's own water colour a lake would most likely go as
+  dark**: the real sheet is the real sea's `waterLight` over a column of
+  tens of metres, and the fine sea's `seaColour` darkens with depth over its
+  bed the same way. Untested: the fine look draws no lake, and settling it
+  takes a lake sheet in that look.
 
 Cost: the stand-ins' loop now runs per lake fragment too. It is bounded by
 the stand-ins and holes in view, which the frustum already culls: at most
