@@ -1,15 +1,27 @@
 import type { FrameView, Stage } from '@/island/shared/frame';
-import { type CubeCell, R, sub, unit, type Vec3 } from '@/island/shared/globe';
+import {
+  type CubeCell,
+  dot,
+  R,
+  sub,
+  sum,
+  unit,
+  type Vec3,
+} from '@/island/shared/globe';
+import { frustumOf } from '@/island/entities/terrain';
 
 import {
   blockCentre,
   blocksAround,
   type ByShape,
   cellsOf,
+  DRAWN_HEIGHTS,
+  goneShareAt,
   INSTANCE_FLOATS,
-  type InstanceRange,
   packTrees,
+  standingIn,
   tierOf,
+  type TreeSpan,
 } from '../../../model/tree-blocks';
 import {
   cellKey,
@@ -44,16 +56,24 @@ type Block = {
   readonly rolled: Tree[][];
   /** The instances once every cell is rolled; none of a block with no tree. */
   buffer: GPUBuffer | null;
-  ranges: readonly InstanceRange[] | null;
+  packed: TreeSpan | null;
   seen: number;
 };
 
-/** A block drawn this frame: its instances, each shape's range in them, and how near its nearest tree may be. */
+/**
+ * A block drawn this frame: its instances, each shape's range in them cut to
+ * the trees that may still stand, and how many instances it holds in all.
+ */
 export type ShownBlock = ByShape & {
   readonly buffer: GPUBuffer;
-  /** Metres from the eye to the block's centre, less its half-width. */
-  readonly nearest: number;
+  readonly trees: number;
 };
+
+/**
+ * Metres a tree's foot may lie nearer than the block's ball says, the
+ * shaders placing it in float32.
+ */
+const FOOT_SLACK = 1;
 
 /**
  * The trees about the eye as blocks of instances on the GPU. Trees are placed
@@ -115,7 +135,7 @@ export function heldBlocks({ device, counts }: Stage, world: LayersWorld) {
       cells: cellsOf(cell),
       rolled: [],
       buffer: null,
-      ranges: null,
+      packed: null,
       seen: frame,
     };
     blocks.set(key, block);
@@ -150,7 +170,7 @@ export function heldBlocks({ device, counts }: Stage, world: LayersWorld) {
     let uploads = whole ? Infinity : UPLOADS_A_FRAME;
     for (const { listed } of tiers) {
       for (const block of listed) {
-        if (block.ranges !== null) continue;
+        if (block.packed !== null) continue;
         while (block.rolled.length < block.cells.length) {
           if (performance.now() >= until) return;
           const cell = block.cells[block.rolled.length];
@@ -158,13 +178,13 @@ export function heldBlocks({ device, counts }: Stage, world: LayersWorld) {
           block.rolled.push(treesIn(cell, on));
         }
         if (uploads <= 0) return;
-        const { data, ranges } = packTrees(
+        const { data, ...packed } = packTrees(
           block.rolled,
           block.origin,
           block.slot,
           ({ p, height }) => slopeAt(p, height, on.groundAt),
         );
-        block.ranges = ranges;
+        block.packed = packed;
         block.rolled.length = 0;
         if (data.length === 0) continue;
         block.buffer = device.createBuffer({
@@ -197,7 +217,13 @@ export function heldBlocks({ device, counts }: Stage, world: LayersWorld) {
      * Brings the blocks about the eye of `view` up to date and writes the
      * table; returns the ones to draw.
      */
-    prepare: ({ eye, forward }: FrameView): ShownBlock[] => {
+    prepare: ({
+      eye,
+      forward,
+      up: screenUp,
+      fov,
+      viewport,
+    }: FrameView): ShownBlock[] => {
       frame += 1;
       const now = world.ground();
       if (now !== ground) {
@@ -207,31 +233,40 @@ export function heldBlocks({ device, counts }: Stage, world: LayersWorld) {
       if (ground === null) return [];
       const still = world.stills() !== stills;
       stills = world.stills();
-      const up = unit(eye);
-      list(eye, Math.hypot(...eye) - R - ground.groundAt(up));
+      const overhead = unit(eye);
+      list(eye, Math.hypot(...eye) - R - ground.groundAt(overhead));
       roll(ground, still);
+      const { sides } = frustumOf(
+        forward,
+        screenUp,
+        fov,
+        viewport.width / viewport.height,
+      );
       const shown: ShownBlock[] = [];
       for (const { listed } of tiers) {
         for (const block of listed) {
           block.seen = frame;
-          const { buffer, ranges, origin, tier, slot } = block;
-          if (buffer === null || ranges === null) continue;
+          const { buffer, packed, origin, tier, slot } = block;
+          if (buffer === null || packed === null) continue;
+          const { ranges, shares, bound } = packed;
+          const reach = tierReach(tier);
           const offset = sub(origin, eye);
-          const half = tierCell(tier) * 2 * Math.SQRT2;
-          // Wholly behind the eye.
+          const middle = sum(offset, bound.centre);
+          const nearest = Math.hypot(...middle) - bound.radius - FOOT_SLACK;
+          // Every tree of it is gone, or all it draws is out of view.
+          const drawn = bound.radius + DRAWN_HEIGHTS * bound.tallest;
           if (
-            offset[0] * forward[0] +
-              offset[1] * forward[1] +
-              offset[2] * forward[2] <
-            -half - 40
+            nearest > reach ||
+            sides.some((side) => dot(side, middle) < -drawn)
           ) {
             continue;
           }
-          table.set([...offset, tierReach(tier)], slot * 4);
+          table.set([...offset, reach], slot * 4);
+          const least = goneShareAt(nearest, reach);
           shown.push({
             buffer,
-            ranges,
-            nearest: Math.hypot(...offset) - half,
+            ranges: ranges.map((range) => standingIn(shares, range, least)),
+            trees: shares.length,
           });
         }
       }
