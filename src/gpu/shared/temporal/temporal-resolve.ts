@@ -1,8 +1,8 @@
 /// <reference types="@webgpu/types" />
 
+import { installGlobal } from '@/kernel/shared/lib/console';
 import type { CanDispose, Sized } from '@/kernel/shared/typings';
 
-<<<<<<< HEAD:src/gpu/shared/temporal/temporal-resolve.ts
 import {
   beginRepeat,
   COVER,
@@ -19,22 +19,8 @@ import {
   type Share,
   shifted,
 } from './phases';
-import { drowsiness, installConsole } from './settings';
+import { drowsiness } from './settings';
 import { TEMPORAL_RESOLVE } from './temporal-resolve.shader.generated';
-=======
-import { installConsole } from '@/cube/shared/console';
-import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
-import type { Seen } from '@/cube/shared/lib/vec';
-import { assemble } from '@/cube/shared/shader';
-
-import { inverse } from '../lib/matrix';
-import { SCENE_FORMAT } from './bloom';
-import { COVER } from './cover.shader.generated';
-import { jitterOf, lowSizeOf, type Share, shifted } from './drowsy-phases';
-import { DROWSY_RESOLVE } from './drowsy-resolve.shader.generated';
-import { drowsiness } from './drowsy-settings';
-import { beginRepeat, type Repeat, repeatsOf } from './slowdown';
->>>>>>> origin/main:src/cube/pages/cube/ui/drowsy-eye.ts
 
 /** What each pixel's trust in its history is kept as. */
 const TRUST_FORMAT: GPUTextureFormat = 'r16float';
@@ -60,22 +46,17 @@ type Resolving = {
   unitMetres: number;
   /** The metres the scene writes the sky at, which no surface is beyond. */
   skyMetres: number;
-  /** The global the settings' console is put on the page as. */
+  /** The global the settings' knobs are put on, beside any others there. */
   consoleName: string;
   /** The drowsiness the resolve starts at, 0 to 1, which the console may change. */
   drowsiness: number;
 };
 
 /**
-<<<<<<< HEAD:src/gpu/shared/temporal/temporal-resolve.ts
  * The full frame rebuilt from a low pass that draws one pixel in share×share
  * and from the frames before, set from the browser's console as long as it
  * lives: off, every frame is drawn whole and no history is held. `D` names
  * what a low pass draws; a change of it starts the history afresh.
-=======
- * The drowsy eye, set from the browser's console through `cube` for as long
- * as it lives: off, every frame is drawn whole and no history is held.
->>>>>>> origin/main:src/cube/pages/cube/ui/drowsy-eye.ts
  */
 export type TemporalResolve<D extends string> = CanDispose & {
   /** How each stage of the next frame is encoded under the slowdown. */
@@ -117,22 +98,12 @@ const cleared = (view: GPUTextureView): GPURenderPassColorAttachment => ({
   storeOp: 'store',
 });
 
-<<<<<<< HEAD:src/gpu/shared/temporal/temporal-resolve.ts
 export function createTemporalResolve<D extends string>(
   device: GPUDevice,
   { unitMetres, skyMetres, consoleName, drowsiness: start }: Resolving,
 ): TemporalResolve<D> {
   const { settings, console: knobs } = drowsiness(start);
-  const installed = installConsole(knobs, consoleName);
-=======
-export function createDrowsyEye(device: GPUDevice): DrowsyEye {
-  const { settings, console: knobs } = drowsiness();
-  const installed = installConsole({
-    ...knobs,
-    /** The commit the page was built from, telling a tab open since an older deploy apart. */
-    build: () => process.env.NEXT_PUBLIC_COMMIT ?? 'dev',
-  });
->>>>>>> origin/main:src/cube/pages/cube/ui/drowsy-eye.ts
+  const installed = installGlobal(consoleName, knobs);
   const shader = device.createShaderModule({
     code: assemble([TEMPORAL_RESOLVE, COVER]),
   });

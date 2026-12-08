@@ -1,10 +1,11 @@
 import type { WithTilt } from '@/scene/shared/lib/plane';
 
+import { scaled as times, type Vec3 } from '@/gpu/shared/view';
+
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { METRE } from '@/cube/shared/lib/room-shape';
-import { scaled as times, type Vec3 } from '@/cube/shared/lib/vec';
 
 import { DOORWAY_HEAD, type Facing, fromOtherSide, LEAF_HALF } from './door';
 import { wallsAround } from './doorway';

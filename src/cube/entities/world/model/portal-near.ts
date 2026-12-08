@@ -1,5 +1,6 @@
+import type { Vec3 } from '@/gpu/shared/view';
+
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
-import type { Vec3 } from '@/cube/shared/lib/vec';
 
 import type { RolledMaze } from './maze';
 import { portalAt } from './portals';

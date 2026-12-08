@@ -1,8 +1,9 @@
 import { z } from 'zod';
 
+import { installGlobal } from '@/kernel/shared/lib/console';
 import type { CanDispose } from '@/kernel/shared/typings';
 
-import { installConsole, SHARES } from '@/gpu/shared/temporal';
+import { SHARES } from '@/gpu/shared/temporal';
 
 import { PLAY_QUERY } from '@/island/shared/play';
 
@@ -68,17 +69,14 @@ export type CloudsShare = CanDispose & { readonly share: () => CloudShare };
  */
 export function cloudsShare(search: string): CloudsShare {
   let share = startingShare(search);
-  const installed = installConsole(
-    {
-      setShare: (asked: unknown): CloudShare => {
-        share = shareOf(asked);
-        return share;
-      },
-      get share() {
-        return share;
-      },
+  const installed = installGlobal(CONSOLE_NAME, {
+    setShare: (asked: unknown): CloudShare => {
+      share = shareOf(asked);
+      return share;
     },
-    CONSOLE_NAME,
-  );
+    get share() {
+      return share;
+    },
+  });
   return { ...installed, share: () => share };
 }

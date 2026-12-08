@@ -18,6 +18,7 @@ import { inverse, type Seen } from '@/gpu/shared/view';
 
 import type { SeenAt } from '@/nature/shared/lib/seen';
 
+import { CONSOLE_NAME, installConsole } from '@/cube/shared/console';
 import { SUN_DIR } from '@/cube/shared/cube-boundary';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Laddered } from '@/cube/entities/island';
@@ -166,8 +167,12 @@ export async function createRenderer(
   const drowsy = createTemporalResolve<Drowsing>(device, {
     unitMetres: ROOM_METRES,
     skyMetres: SKY_METRES,
-    consoleName: 'cube',
+    consoleName: CONSOLE_NAME,
     drowsiness: 1,
+  });
+  const commit = installConsole({
+    /** The commit the page was built from, telling a tab open since an older deploy apart. */
+    build: () => process.env.NEXT_PUBLIC_COMMIT ?? 'dev',
   });
   const textures = createBoardTextures(device, layouts.board, sampler);
 
@@ -364,6 +369,7 @@ export async function createRenderer(
       underlay.dispose();
       portal.dispose();
       drowsy.dispose();
+      commit.dispose();
       bloom.dispose();
       wholeUniforms.buffer.destroy();
       lowUniforms.buffer.destroy();

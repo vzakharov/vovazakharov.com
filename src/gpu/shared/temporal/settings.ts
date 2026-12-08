@@ -1,12 +1,6 @@
 import { z } from 'zod';
 
-<<<<<<< HEAD:src/gpu/shared/temporal/settings.ts
-import type { CanDispose } from '@/kernel/shared/typings';
-
 import { SHARES } from './phases';
-=======
-import { SHARES } from './drowsy-phases';
->>>>>>> origin/main:src/cube/pages/cube/ui/drowsy-settings.ts
 
 /** The most the slowdown repeats a frame: past it a GPU risks a reset. */
 const SLOWEST = 16;
@@ -87,18 +81,3 @@ export function drowsiness(start: number): Drowsiness {
     },
   };
 }
-<<<<<<< HEAD:src/gpu/shared/temporal/settings.ts
-
-/** Puts `knobs` on the page as the global `name` until disposed. */
-export function installConsole(knobs: object, name: string): CanDispose {
-  Reflect.set(globalThis, name, knobs);
-  return {
-    dispose: () => {
-      if (Reflect.get(globalThis, name) === knobs) {
-        Reflect.deleteProperty(globalThis, name);
-      }
-    },
-  };
-}
-=======
->>>>>>> origin/main:src/cube/pages/cube/ui/drowsy-settings.ts

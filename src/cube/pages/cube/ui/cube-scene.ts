@@ -31,15 +31,9 @@ import { floorsIn } from '../lib/mesh';
 import { OUTSIDE_LENS, type OutsideLens } from '../lib/outside-lens';
 import { between } from '../lib/palette';
 import { shaderOf } from '../lib/shader';
-<<<<<<< HEAD
-import { build, type Building, type Mesh, type SignOf } from './cube-mesh';
-import { goingOn, type Heard } from './going-on';
-=======
 import { build, type Mesh, type SignOf } from './cube-mesh';
 import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
 import { goingOn } from './going-on';
-import { heldTiming } from './pass-timer';
->>>>>>> origin/main
 import { createPortalView } from './portal-view';
 import { openPortalsNear } from './portals-near';
 import { keyedQuality } from './quality';
