@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1337,
+    "inputTokens": 1640,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1351291,
-    "cacheReadTokens": 129310614,
-    "outputTokens": 304877,
-    "thinkingTokens": 113031,
-    "responses": 658,
-    "costUsd": 42.77533879999997
+    "cacheWrite1hTokens": 1714878,
+    "cacheReadTokens": 160173155,
+    "outputTokens": 398750,
+    "thinkingTokens": 149270,
+    "responses": 815,
+    "costUsd": 53.73521499999991
   },
   "estimate": {
     "at": "2026-12-07T15:03:46.783Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01MZoAKAHKmGzbQW9oK4eTQR",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T15:03:26.589Z",
-  "lastResponseAt": "2026-12-07T23:07:48.953Z",
+  "lastResponseAt": "2026-12-08T00:12:15.007Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1337,
+    "inputTokens": 1640,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1351291,
-    "cacheReadTokens": 129310614,
-    "outputTokens": 304877,
-    "thinkingTokens": 113031,
-    "responses": 658,
-    "costUsd": 42.77533879999997
+    "cacheWrite1hTokens": 1714878,
+    "cacheReadTokens": 160173155,
+    "outputTokens": 398750,
+    "thinkingTokens": 149270,
+    "responses": 815,
+    "costUsd": 53.73521499999991
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 1337,
+      "inputTokens": 1640,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1351291,
-      "cacheReadTokens": 129310614,
-      "outputTokens": 304877,
-      "thinkingTokens": 113031,
-      "responses": 658,
-      "costUsd": 42.77533879999997
+      "cacheWrite1hTokens": 1714878,
+      "cacheReadTokens": 160173155,
+      "outputTokens": 398750,
+      "thinkingTokens": 149270,
+      "responses": 815,
+      "costUsd": 53.73521499999991
     }
   },
   "warnings": [],
@@ -273,7 +273,70 @@
           "Bash": 1
         },
         "estimatedTokens": 2826,
-        "estimatedUsd": 0.0510272
+        "estimatedUsd": 0.051592400000000004
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-07T23:14:09.894Z",
+      "trigger": "auto",
+      "compactedFrom": 265920,
+      "summaryChars": 12618,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/island/pages/island/ui/real/rivers/river-stand-ins.ts",
+        "endedAt": "2026-12-07T23:21:43.836Z",
+        "contextTokens": 196967,
+        "spend": {
+          "inputTokens": 70,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 126463,
+          "cacheReadTokens": 5791345,
+          "outputTokens": 17248,
+          "thinkingTokens": 10306,
+          "responses": 35,
+          "costUsd": 2.5152129999999997
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 396,
+        "estimatedUsd": 0.0082368
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-07T23:57:20.586Z",
+      "trigger": "auto",
+      "compactedFrom": 265758,
+      "summaryChars": 13481,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/island/entities/terrain/drainage/model/network.ts",
+        "endedAt": "2026-12-08T00:00:14.368Z",
+        "contextTokens": 182408,
+        "spend": {
+          "inputTokens": 44,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 112540,
+          "cacheReadTokens": 3293246,
+          "outputTokens": 15869,
+          "thinkingTokens": 11029,
+          "responses": 23,
+          "costUsd": 1.8765252000000001
+        }
+      },
+      "rereads": {
+        "calls": 7,
+        "byTool": {
+          "Read": 6,
+          "Bash": 1
+        },
+        "estimatedTokens": 18128,
+        "estimatedUsd": 0.288866
       },
       "billedUsd": null
     }
@@ -287,11 +350,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1821,
-    ".patch": 52,
+    ".md": 2054,
     ".json": 8,
-    ".ts": 18410,
-    ".wgsl": 5334,
+    ".ts": 18667,
+    ".wgsl": 5384,
     ".tsx": 6,
     ".yaml": 332,
     ".scss": 7
