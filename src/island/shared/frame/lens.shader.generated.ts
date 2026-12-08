@@ -20,8 +20,28 @@ const EXPOSURE = 0.3;
 /// down in the film's toe.
 const NIGHT_GAIN = 3.5;
 
+/// The share of its colour dim light keeps to the eye by full night: the eye
+/// loses colour before it loses form.
+const NIGHT_CHROMA = 0.35;
+/// The hue the night's colourless light takes, moonlit blue.
+const NIGHT_TINT = vec3f(0.8, 0.95, 1.3);
+/// The exposed light over which the eye sees colour whatever the hour: the
+/// moon's disc and the stars.
+const CONES = vec2f(0.2, 1.0);
+/// Rec. 709 luminance weights.
+const LUMA = vec3f(0.2126, 0.7152, 0.0722);
+
 /// The share of the bloom's spread the lens lets in.
 const GLOW = 0.03;
+
+/// Exposed \`light\` as an eye under \`day\` of daylight sees it: by night, dim
+/// light pales toward \`NIGHT_TINT\`.
+fn nightSeen(light: vec3f, day: f32) -> vec3f {
+  let y = dot(light, LUMA);
+  let kept = mix(NIGHT_CHROMA, 1.0, max(day, smoothstep(CONES.x, CONES.y, y)));
+  let pale = y * NIGHT_TINT / dot(NIGHT_TINT, LUMA);
+  return mix(pale, light, kept);
+}
 
 /// The film's curve: scene light \`x\`, none of it negative, to the share of
 /// white it prints.
@@ -35,7 +55,11 @@ fn lensFragment(@builtin(position) at: vec4f) -> @location(0) vec4f {
   let uv = at.xy / vec2f(textureDimensions(lensScene));
   let glow = textureSampleLevel(lensGlow, lensBilinear, uv, 0.0).rgb;
   let exposure = EXPOSURE * pow(NIGHT_GAIN, 1.0 - lensDay.x);
-  let light = max(scene + glow * GLOW, vec3f(0.0)) * exposure;
+  var light = max(scene + glow * GLOW, vec3f(0.0)) * exposure;
+  // By full day the light passes untouched, bit for bit.
+  if (lensDay.x < 1.0) {
+    light = nightSeen(light, lensDay.x);
+  }
   let printed = clamp(lensFilm(light), vec3f(0.0), vec3f(1.0));
   return vec4f(pow(printed, vec3f(1.0 / 2.2)), 1.0);
 }
