@@ -10,14 +10,14 @@ items:
     updated: [2026-12-07T15:01:01.000Z, agent:cube]
     box: [12478, 3990, 380, green]
     icon: 👪
-    text: 'Built 5–7 Dec (#301): ensembles, Vova’s word. The hub and spoke roles are gone: a family is a head, the old hub, and its members, the old spokes. Each minute it rolls one active floor, the head’s weighing as much as all the members’ together, the rest by the jump-by-7 law; every member leads to the family’s chosen portal there, siblings on that floor included'
+    text: 'Built 5–7 Dec (#301): a family is a head, the old hub, and its members, the old spokes. Each minute it rolls one active floor, the head’s weighing as much as all the members’ together, the rest by the jump-by-7 law; every member leads to the family’s chosen portal there, siblings on that floor included'
     fresh: true
   - id: f-weight
     type: sticky
     updated: [2026-12-07T15:01:02.000Z, agent:cube]
     box: [12478, 4310, 380, purple]
     icon: ⚖️
-    text: 'Why the head weighs as much as the rest: it is the one weight that keeps the long-run spread of players the old network had. The others tried piled players onto floor 66 or floor 6'
+    text: 'Why the head weighs as much as the rest: it is the one weight that keeps the long-run spread of players the old network had. Every other weight tried piles players onto floor 66 or floor 6'
     fresh: true
   - id: f-density
     type: sticky
@@ -52,7 +52,7 @@ items:
     updated: [2026-12-07T15:01:07.000Z, agent:cube]
     box: [13298, 3990, 380, green]
     icon: 🔒
-    text: 'You arrive through the chosen portal, so it is always shut behind you: the door held open behind your body swings shut, and the trip is one-way until the countdown runs out. The lock p-go-lock asked for, and it needs no memory of when you crossed, which the timetable worked around'
+    text: 'You arrive through the chosen portal, so it is always shut behind you: the door held open behind your body swings shut, and the trip is one-way until the countdown runs out. The lock Vova asked for on 15 Nov, and it needs no memory of when you crossed, which the timetable worked around'
     fresh: true
   - id: f-sale
     type: sticky
