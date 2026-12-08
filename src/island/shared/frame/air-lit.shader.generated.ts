@@ -46,8 +46,9 @@ fn nightSeenAt(lift: f32) -> f32 {
 
 /// What share of the sky lamp the night's fill lays on a face: the lens's
 /// night gain lifts the film's toe to about twice what the fine look's lamps
-/// lay, which lit the land, the shallows and the trees as by a pale day.
-const NIGHT_FILL = 0.5;
+/// lay, and the real ground's brighter albedo prints that half again over the
+/// fine look's moonlit land, which a fuller share lit as by a pale day.
+const NIGHT_FILL = 0.3;
 
 /// The night's fill on a face where the sun stands at \`lift\` to up: from high
 /// up, the night side of the planet takes its own night, as the eye adapted
@@ -67,6 +68,29 @@ fn nightSkylightAt(lift: f32) -> vec3f {
 /// up, as the eye adapted to its own light sees it.
 fn moonlightAt(lift: f32) -> vec3f {
   return frame.moonLamp.rgb * nightSeenAt(lift) * LAMP_IN_AIR;
+}
+
+/// The share of its colour a surface keeps to the eye by full night: the eye
+/// loses colour before it loses form, so moonlit ground prints a blue-grey
+/// rather than its day's green and sand.
+const NIGHT_CHROMA = 0.35;
+/// The hue a surface's colourless night light takes, moonlit blue.
+const NIGHT_TINT = vec3f(0.8, 0.95, 1.3);
+/// Rec. 709 luminance weights.
+const LUMA = vec3f(0.2126, 0.7152, 0.0722);
+
+/// \`colour\`, a surface's radiance, as the eye under the frame's daylight sees
+/// it: paled toward \`NIGHT_TINT\` as the day goes, and by full day untouched.
+/// What the sky holds — its own glow, the moon's disc, the stars — keeps its
+/// colour, so this goes on surfaces only.
+fn nightPaled(colour: vec3f) -> vec3f {
+  let day = frame.sun.w;
+  if (day >= 1.0) {
+    return colour;
+  }
+  let y = dot(colour, LUMA);
+  let pale = y * NIGHT_TINT / dot(NIGHT_TINT, LUMA);
+  return mix(pale, colour, mix(NIGHT_CHROMA, 1.0, day));
 }
 
 /// What share of the radiance a dome lighting the ground with
@@ -128,7 +152,7 @@ fn matteInAir(
       0.5 + 0.5 * dot(normal, zenith),
     );
   let moon = moonlightAt(lift) * max(dot(normal, frame.moon.xyz), 0.0);
-  return albedo / PI * (sun + fill + moon);
+  return nightPaled(albedo / PI * (sun + fill + moon));
 }
 
 /// \`colour\`, the radiance leaving a point \`about\` the eye in metres, as the

@@ -7,7 +7,7 @@ import { installConsole, SHARES } from '@/gpu/shared/temporal';
 import { PLAY_QUERY } from '@/island/shared/play';
 
 /** The shares the clouds may march at: 1 marches the half frame whole. */
-export const CLOUD_SHARES = [1, ...SHARES] as const;
+const CLOUD_SHARES = [1, ...SHARES] as const;
 
 export type CloudShare = (typeof CLOUD_SHARES)[number];
 
@@ -48,6 +48,16 @@ export function startingShare(search: string): CloudShare {
   return params.has(PLAY_QUERY) ? 1 : LIVE_SHARE;
 }
 
+/**
+ * The share the clouds march at on the page whose global scope is `scope`,
+ * read off their console; none while no clouds layer has one up.
+ */
+export function shareInForce(scope: object): CloudShare | null {
+  const installed: unknown = Reflect.get(scope, CONSOLE_NAME);
+  if (typeof installed !== 'object' || installed === null) return null;
+  return shareOf(Reflect.get(installed, 'share'));
+}
+
 /** The share the next frame marches at. */
 export type CloudsShare = CanDispose & { readonly share: () => CloudShare };
 
@@ -63,7 +73,9 @@ export function cloudsShare(search: string): CloudsShare {
         share = shareOf(asked);
         return share;
       },
-      share: () => share,
+      get share() {
+        return share;
+      },
     },
     CONSOLE_NAME,
   );

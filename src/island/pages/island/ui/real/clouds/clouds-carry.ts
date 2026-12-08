@@ -22,7 +22,7 @@ export const LIGHT_FORMAT = 'rgba16float';
 export const FRONT_FORMAT = 'r32float';
 
 /** What the march draws into: its light and its front. */
-export type CloudTargets = {
+type CloudTargets = {
   readonly light: GPUTextureView;
   readonly front: GPUTextureView;
 };
@@ -52,7 +52,7 @@ const EYE_STEP_METRES = 50;
  * Whether `now` is a jump from `then`, which no history carries over: the
  * clock stepped back or far on, the hour set, the eye put somewhere new.
  */
-export function jumped(then: Moment, now: Moment): boolean {
+function jumped(then: Moment, now: Moment): boolean {
   const step = now.seconds - then.seconds;
   if (step < 0 || step > LONGEST_STEP) return true;
   const sun = now.sun.reduce((sum, v, k) => sum + v * (then.sun[k] ?? 0), 0);

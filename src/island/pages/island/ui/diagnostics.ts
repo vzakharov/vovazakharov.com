@@ -3,6 +3,8 @@ import { formatPlace } from '../lib/place-hash';
 import { shareLink, whereFields } from '../lib/where-line';
 import type { IslandScene } from './island-scene-api';
 import { measure, MEASURE_QUERY } from './measure';
+import { shareInForce } from './real/clouds/clouds-share';
+import { treesShown } from './real/trees/trees-shown';
 
 /** Toggles the diagnostics panel, by `KeyboardEvent.code`: `I`, for info, on every layout. */
 export const DIAGNOSTICS_KEY = 'KeyI';
@@ -92,8 +94,16 @@ export function installDiagnostics(
       measureOnLoad = false;
       start();
     }
+    const share = shareInForce(view);
     onPanel({
-      rows: [...whereFields(scene.where()), ...paceFields(pace)],
+      rows: [
+        ...whereFields(scene.where()),
+        ...paceFields(pace),
+        share === null
+          ? 'clouds share none (not marched)'
+          : `clouds share ${String(share)}`,
+        `trees ${treesShown(view.location.search)}`,
+      ],
       copyLink,
       measured,
       measure: start,
