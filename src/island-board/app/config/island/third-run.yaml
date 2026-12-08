@@ -393,8 +393,8 @@ items:
     text: 'After, the same pose and change. No change, 0.04% of the frame.'
   - id: z-third-clouds-far
     type: zone
-    updated: [2026-12-07T23:46:52.000Z, agent:board]
-    box: [17320, 10760, 1240, 11160, blue]
+    updated: [2026-12-08T00:44:06.000Z, agent:board]
+    box: [17320, 10760, 1240, 13080, blue]
     text: 'Clouds from far (globe and orbit), 12-07'
   - id: third-clouds-far-todo
     type: sticky
@@ -531,7 +531,7 @@ items:
     updated: [2026-12-07T23:13:53.000Z, agent:board]
     box: [17960, 17420, 560]
     src: images/third-clouds-far-lanes-wallpaper-after.webp
-    text: 'After, the same pose and change. Fixed: clear sky opens between the cloud fields. Open: the specks remain, and so does the straight teal/violet seam down the frame.'
+    text: 'After, the same pose and change. Fixed: clear sky opens between the cloud fields. Open: the specks remain (fixed by bbe69e500, below), and so does the straight teal/violet seam down the frame.'
   - id: img-third-clouds-far-lanes-strafe-before
     type: image
     updated: [2026-12-07T23:13:53.000Z, agent:board]
@@ -604,6 +604,42 @@ items:
     box: [17960, 21260, 560]
     src: images/third-clouds-far-debug-deckpaint-globe8k.webp
     text: 'Diagnostic, the same paint at pose "globe8k", 8,000 km up: the sheet shows only as purple patches at the white sticker shapes, near the poles and one strip at the top right.'
+  - id: img-third-clouds-far-specks-wallpaper-before
+    type: image
+    updated: [2026-12-08T00:44:06.000Z, agent:board]
+    box: [17360, 21900, 560]
+    src: images/third-clouds-far-specks-wallpaper-before.webp
+    text: 'Before, at bbe69e500''s parent. Pose "wallpaper", 725 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot wallpaper:11.97849,8.60400,724811.6,17.1,14.9`. The frame shows: cloud fields with clear lanes, the lower ones salted with white specks.'
+  - id: img-third-clouds-far-specks-wallpaper-after
+    type: image
+    updated: [2026-12-08T00:44:06.000Z, agent:board]
+    box: [17960, 21900, 560]
+    src: images/third-clouds-far-specks-wallpaper-after.webp
+    text: 'After, the same pose (bbe69e500): far heaps hand over to the deck before they shrink to specks. Fixed: the specks are gone and the fields read as soft cloud; the lanes stay.'
+  - id: img-third-clouds-far-specks-orbit-before
+    type: image
+    updated: [2026-12-08T00:44:06.000Z, agent:board]
+    box: [17360, 22540, 560]
+    src: images/third-clouds-far-specks-orbit-before.webp
+    text: 'Before, the same change. Pose "orbit". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot orbit:8.02614,-5.23094,133462.9,172.3,37.9`. The frame shows: heaps to the horizon, the far fields a fine speckle.'
+  - id: img-third-clouds-far-specks-orbit-after
+    type: image
+    updated: [2026-12-08T00:44:06.000Z, agent:board]
+    box: [17960, 22540, 560]
+    src: images/third-clouds-far-specks-orbit-after.webp
+    text: 'After, the same pose and change. Fixed: towards the horizon the speckle gives way to soft deck patches; the near heaps are unchanged.'
+  - id: img-third-clouds-far-specks-early-orbit-before
+    type: image
+    updated: [2026-12-08T00:44:06.000Z, agent:board]
+    box: [17360, 23180, 560]
+    src: images/third-clouds-far-specks-orbit-before.webp
+    text: 'Before, the same frame as above, for the first try. Pose "orbit".'
+  - id: img-third-clouds-far-specks-early-orbit-after
+    type: image
+    updated: [2026-12-08T00:44:06.000Z, agent:board]
+    box: [17960, 23180, 560]
+    src: images/third-clouds-far-specks-early-orbit-after.webp
+    text: 'FAIL, the first try at the hand-over, not kept: a milky veil lies over the middle distance and washes out the heaps there.'
   - id: z-third-rivers
     type: zone
     updated: [2026-12-07T23:46:08.000Z, agent:board]
