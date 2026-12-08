@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { useKeyPress } from '@/cube/shared/lib/key-press';
-
 import { type PassTimes, type Timed, timesLine } from '@/gpu/shared/frame';
+
+import { useKeyPress } from '@/cube/shared/lib/key-press';
 
 import classes from './cube.module.scss';
 import { FRAME_STAGES, type FrameStage } from './frame-stages';
