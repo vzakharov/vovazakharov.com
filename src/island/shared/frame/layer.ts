@@ -46,19 +46,21 @@ export type Heavens = Sunlit & { readonly moon: Vec3 };
 export type Eyed = { readonly eye: Vec3 };
 
 /**
+ * Where and when a frame is seen: the eye, its height over the sea's level,
+ * and the frame's clock — the wall's, or under play the stepped one.
+ */
+export type Situated = Eyed & Elevated & Readonly<Timed>;
+
+/**
  * One frame as every layer is told it, in world metres on the planet's axes.
  * The camera sits at the origin of what the GPU sees: `eye` is where that
  * origin lies from the planet's centre, in float64, and a layer subtracts it
  * on the CPU from whatever it places, so only the small remainder is ever a
  * float32.
  */
-export type FrameView = Eyed &
+export type FrameView = Situated &
   Lens &
-  Heavens &
-  // The eye's height over the sea's level.
-  Elevated &
-  // The frame's clock: the wall's, or under play the stepped one.
-  Readonly<Timed> & {
+  Heavens & {
     /** Unit vector from the planet's centre through the eye. */
     readonly zenith: Vec3;
     readonly lamps: Lamps;
