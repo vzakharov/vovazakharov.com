@@ -7,7 +7,7 @@
 
 import package::gpu::shared::shader::hash::{cellHash, mix32, unitOf, valueNoise, valueNoiseIn};
 import package::island::shared::frame::frame_block::{frame};
-import super::tree_constants::{TREE_BROADLEAF_COLOUR, TREE_CONIFER_COLOUR, TREE_GROWTH, TREE_GROWTH_STEP, TREE_GROWTH_STOPS, TREE_LEAVES, TREE_NEAREST_REACH, TREE_THINS_FROM};
+import super::tree_constants::{TREE_BROADLEAF_COLOUR, TREE_CONIFER_COLOUR, TREE_GROWTH, TREE_GROWTH_STEP, TREE_GROWTH_STOPS, TREE_LEAVES, TREE_NEAREST_REACH, treeGoneAt};
 import super::tree_light::{treeLit};
 import super::tree_surface::{treeTint};
 
@@ -155,11 +155,7 @@ fn crownAt(stand: CanopyStand, local: vec2f, height: f32) -> CanopyCrown {
     // shifts that point by under half a spot, the same for the whole crown.
     let away =
       length(stand.corner + stand.east * middle.x + stand.north * middle.y);
-    let goneAt =
-      TREE_NEAREST_REACH * (TREE_THINS_FROM + (1.0 - TREE_THINS_FROM) * unitOf(
-        kind ^ 0x2545f491u,
-      ));
-    if (away < goneAt) {
+    if (away < treeGoneAt(TREE_NEAREST_REACH, unitOf(kind ^ 0x2545f491u))) {
       continue;
     }
     // Many small crowns and few big ones.

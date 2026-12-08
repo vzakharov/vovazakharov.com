@@ -60,9 +60,7 @@ fn placeTree(instance: TreeInstance) -> TreePlaced {
   placed.across = across * wide;
   placed.up = instance.up.xyz;
   placed.side = cross(across, axis) * wide;
-  let goneAt =
-    block.w * (TREE_THINS_FROM + (1.0 - TREE_THINS_FROM) * instance.foot.w);
-  placed.shown = step(placed.away, goneAt);
+  placed.shown = step(placed.away, treeGoneAt(block.w, instance.foot.w));
   return placed;
 }
 

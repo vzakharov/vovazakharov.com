@@ -14,6 +14,7 @@ export type {
   Lamps,
   Layer,
   LayerMaker,
+  Situated,
   SkyFill,
   Stage,
   Sunlit,

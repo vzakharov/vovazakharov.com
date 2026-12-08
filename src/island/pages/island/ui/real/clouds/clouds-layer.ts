@@ -196,10 +196,8 @@ export function cloudsLayer(stage: Stage): Layer {
 
   const share = cloudsShare(globalThis.location.search);
   const carry = cloudsCarry({
-    device,
-    counts,
+    stage,
     halfGroup,
-    frameLayout,
     showOf: ({ light, front }) =>
       device.createBindGroup({
         label: 'clouds show',
