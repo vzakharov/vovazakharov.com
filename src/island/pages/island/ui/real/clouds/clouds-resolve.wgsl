@@ -51,7 +51,11 @@ fn fittedTo(past: vec4f, least: vec4f, most: vec4f) -> vec4f {
   let middle = 0.5 * (least + most);
   let reach = max(0.5 * (most - least), vec4f(1.0e-4));
   let out = abs(past - middle) / reach;
-  return middle + (past - middle) / max(max(max(out.r, out.g), max(out.b, out.a)), 1.0);
+  return
+    middle + (past - middle) / max(
+      max(max(out.r, out.g), max(out.b, out.a)),
+      1.0,
+    );
 }
 
 /// The last frame's light at `place`, filtered Catmull-Rom from five bilinear
@@ -71,19 +75,34 @@ fn pastAt(place: vec2f) -> vec4f {
   let before = (centre - 1.0) / size;
   let between = (centre + w2 / w12) / size;
   let after = (centre + 2.0) / size;
-  let weights =
-    vec4f(w12.x * w0.y, w0.x * w12.y, w12.x * w12.y, w3.x * w12.y);
+  let weights = vec4f(w12.x * w0.y, w0.x * w12.y, w12.x * w12.y, w3.x * w12.y);
   let lastWeight = w12.x * w3.y;
   let sum =
-    textureSampleLevel(pastLight, carryFilter, vec2f(between.x, before.y), 0.0)
-      * weights.x
-      + textureSampleLevel(pastLight, carryFilter, vec2f(before.x, between.y), 0.0)
-        * weights.y
+    textureSampleLevel(
+      pastLight,
+      carryFilter,
+      vec2f(between.x, before.y),
+      0.0,
+    ) * weights.x
+      + textureSampleLevel(
+        pastLight,
+        carryFilter,
+        vec2f(before.x, between.y),
+        0.0,
+      ) * weights.y
       + textureSampleLevel(pastLight, carryFilter, between, 0.0) * weights.z
-      + textureSampleLevel(pastLight, carryFilter, vec2f(after.x, between.y), 0.0)
-        * weights.w
-      + textureSampleLevel(pastLight, carryFilter, vec2f(between.x, after.y), 0.0)
-        * lastWeight;
+      + textureSampleLevel(
+        pastLight,
+        carryFilter,
+        vec2f(after.x, between.y),
+        0.0,
+      ) * weights.w
+      + textureSampleLevel(
+        pastLight,
+        carryFilter,
+        vec2f(between.x, after.y),
+        0.0,
+      ) * lastWeight;
   // Only the four corners' small lobes are left out, so the weights sum to
   // 0.97 at least.
   let total = weights.x + weights.y + weights.z + weights.w + lastWeight;
@@ -124,8 +143,7 @@ fn cloudsResolveFragment(@builtin(position) at: vec4f) -> CarriedTexel {
 
   // The fresh pixels filtered up: each low texel's centre is its block's
   // fresh pixel.
-  let lowPlace =
-    (vec2f(pixel - phase) / f32(share) + 0.5) / vec2f(lowSize);
+  let lowPlace = (vec2f(pixel - phase) / f32(share) + 0.5) / vec2f(lowSize);
   var light = textureSampleLevel(freshLight, carryFilter, lowPlace, 0.0);
   var front = freshFrontHere;
 
@@ -154,13 +172,11 @@ fn cloudsResolveFragment(@builtin(position) at: vec4f) -> CarriedTexel {
       // The last frame's front from this frame's eye.
       var carried = 0.0;
       if (pastFrontThen > 0.0) {
-        carried =
-          max(pastFrontThen - dot(sight, carry.moved.xyz), FRAME_NEAR);
+        carried = max(pastFrontThen - dot(sight, carry.moved.xyz), FRAME_NEAR);
       }
       let ranged = rangedFront(carried);
       let agrees =
-        ranged >= nearest * (1.0 - FRONT_SLACK) - FRONT_MARGIN
-          && ranged <= farthest * (1.0 + FRONT_SLACK) + FRONT_MARGIN;
+        ranged >= nearest * (1.0 - FRONT_SLACK) - FRONT_MARGIN && ranged <= farthest * (1.0 + FRONT_SLACK) + FRONT_MARGIN;
       if (agrees || held == 0.0) {
         let past = pastAt(was);
         light = mix(past, fittedTo(past, least, most), held);

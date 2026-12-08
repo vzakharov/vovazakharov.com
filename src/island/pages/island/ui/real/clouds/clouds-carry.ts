@@ -1,17 +1,16 @@
-import type { CanDispose, Sized, Timed } from '@/kernel/shared/typings';
+import type { CanDispose, Sized } from '@/kernel/shared/typings';
 
 import { COVER } from '@/gpu/shared/frame';
 import { assemble } from '@/gpu/shared/shader';
 import { jitterOf, lowSizeOf, type Share } from '@/gpu/shared/temporal';
 
 import {
-  type Eyed,
-  type FrameCounts,
   frameFieldAt,
   type FrameView,
+  type Situated,
+  type Stage,
   type Sunlit,
 } from '@/island/shared/frame';
-import type { Elevated } from '@/island/shared/globe';
 
 import { lowBlock } from './clouds-low';
 import { CLOUDS_RESOLVE } from './clouds-resolve.shader.generated';
@@ -38,7 +37,7 @@ export type Marcher = (
 ) => void;
 
 /** What of a frame says whether the last one's history still holds. */
-type Moment = Eyed & Readonly<Timed> & Sunlit & Elevated;
+type Moment = Situated & Sunlit;
 
 /** Seconds of clock between two frames past which the sky has jumped. */
 const LONGEST_STEP = 0.5;
@@ -66,15 +65,17 @@ export function jumped(then: Moment, now: Moment): boolean {
 const CARRY_FLOATS = 16 + 4 + 4;
 const VIEW_PROJECTION = frameFieldAt('viewProjection');
 
-/** A pair of targets at one size, and what disposes them. */
-type Pair = Sized & CanDispose & CloudTargets;
+/** Targets made at one size, and what disposes them. */
+type Allotted = Sized & CanDispose;
+
+/** A pair of targets at one size. */
+type Pair = Allotted & CloudTargets;
 
 /** The clouds' half frame kept two deep, one read while the other is written. */
-type History = Sized &
-  CanDispose & {
-    readonly slots: readonly [CloudTargets, CloudTargets];
-    readonly shows: readonly [GPUBindGroup, GPUBindGroup];
-  };
+type History = Allotted & {
+  readonly slots: readonly [CloudTargets, CloudTargets];
+  readonly shows: readonly [GPUBindGroup, GPUBindGroup];
+};
 
 /** The last frame the history holds, as the next one reprojects from it. */
 type Last = Moment & { readonly viewProjection: Float32Array };
@@ -100,20 +101,16 @@ export type CloudsCarry = CanDispose & {
 };
 
 type Carrying = {
-  readonly device: GPUDevice;
-  readonly counts: FrameCounts;
+  readonly stage: Stage;
   /** The group 0 the resolve reads the half frame's block by. */
   readonly halfGroup: GPUBindGroup;
-  readonly frameLayout: GPUBindGroupLayout;
   /** The show's group over a half frame's targets. */
   readonly showOf: (targets: CloudTargets) => GPUBindGroup;
 };
 
 export function cloudsCarry({
-  device,
-  counts,
+  stage: { device, counts, frameLayout },
   halfGroup,
-  frameLayout,
   showOf,
 }: Carrying): CloudsCarry {
   const fragment = GPUShaderStage.FRAGMENT;
