@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 335,
+    "inputTokens": 369,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 333336,
-    "cacheReadTokens": 29340877,
-    "outputTokens": 82335,
-    "thinkingTokens": 36324,
-    "responses": 165,
-    "costUsd": 10.182903399999999
+    "cacheWrite1hTokens": 352689,
+    "cacheReadTokens": 33275059,
+    "outputTokens": 91367,
+    "thinkingTokens": 38775,
+    "responses": 183,
+    "costUsd": 11.305339799999999
   },
   "estimate": {
     "at": "2026-12-08T05:27:56.556Z",
@@ -46,24 +46,24 @@
   },
   "sessionId": "d0fddc25-ab8b-5c48-9c43-30fc30f80591",
   "branch": "claude/island-night",
-  "cwd": "/home/user/vovazakharov.com/tmp/night",
+  "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "You are a package session of the island's third run: package `night`. The lead is session_01MZoAKAGwx8MqiL1Mn5Fnxq, and the work is the `real` look of `/island`…",
   "prs": [],
   "url": "https://claude.ai/code/session_01MZoAKCMikMADSTYg19tjWu",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-08T05:27:42.862Z",
-  "lastResponseAt": "2026-12-08T10:06:09.076Z",
+  "lastResponseAt": "2026-12-08T10:11:32.386Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 335,
+    "inputTokens": 369,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 333336,
-    "cacheReadTokens": 29340877,
-    "outputTokens": 82335,
-    "thinkingTokens": 36324,
-    "responses": 165,
-    "costUsd": 10.182903399999999
+    "cacheWrite1hTokens": 352689,
+    "cacheReadTokens": 33275059,
+    "outputTokens": 91367,
+    "thinkingTokens": 38775,
+    "responses": 183,
+    "costUsd": 11.305339799999999
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 335,
+      "inputTokens": 369,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 333336,
-      "cacheReadTokens": 29340877,
-      "outputTokens": 82335,
-      "thinkingTokens": 36324,
-      "responses": 165,
-      "costUsd": 10.182903399999999
+      "cacheWrite1hTokens": 352689,
+      "cacheReadTokens": 33275059,
+      "outputTokens": 91367,
+      "thinkingTokens": 38775,
+      "responses": 183,
+      "costUsd": 11.305339799999999
     }
   },
   "warnings": [],
@@ -117,7 +117,7 @@
           "Bash": 1
         },
         "estimatedTokens": 4818,
-        "estimatedUsd": 0.056431600000000005
+        "estimatedUsd": 0.07377639999999999
       },
       "billedUsd": null
     }
@@ -133,8 +133,8 @@
   "branchLines": {
     ".md": 2452,
     ".json": 8,
-    ".ts": 19588,
-    ".wgsl": 5572,
+    ".ts": 19589,
+    ".wgsl": 5573,
     ".tsx": 6,
     ".yaml": 332,
     ".scss": 7
