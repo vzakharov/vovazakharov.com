@@ -92,7 +92,7 @@ fn nightSky(way: vec3f) -> vec3f {
       * MOON_HALO
       * risen
       * (1.0 - frame.sun.w)
-      * pow(max(dot(way, frame.moon.xyz), 0.0), 4.0)
+      * pow(max(dot(way, frame.moon.xyz), 0.0), 8.0)
       * (0.5 + 1.5 * (1.0 - smoothstep(0.0, 0.3, up)))
       * warm;
   let over = exp(-max(frame.zenith.w, 0.0) / GAS_HEIGHT);
