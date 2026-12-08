@@ -280,9 +280,10 @@ beforehand, so the two cloud sessions share that one file only.
 | `clouds-walker` | Opus  | `session_01MZoAKBMxMZ1tk1eA4sNDCF` | `claude/island-clouds-walker` | in flight |
 
 On the lead: all of `globe-light` and `clouds-near`; `rivers-3` but its lakes;
-`clouds-far`'s weave, lanes, far specks. Open: lakes (`rivers-3`), the sheet's
-ovals (`clouds-far`), step-starved rays (`clouds-walker`, from `clouds-near`'s
-report § 6); unsolved: the curtain under near heaps; parked: border hairlines.
+`clouds-far`'s weave, lanes, far specks, sheet ovals. Open: lakes (`rivers-3`),
+orbit's grid patch and carpet (`clouds-far`), step-starved rays
+(`clouds-walker`, `clouds-near`'s report § 6); unsolved: the near curtain;
+parked: border hairlines.
 
 The first runs' team: `git show 751df0b1:docs/island/plan.md`, § "The team". The
 keeper alone edits `src/island-board/**`; each package sends it its own pairs.
