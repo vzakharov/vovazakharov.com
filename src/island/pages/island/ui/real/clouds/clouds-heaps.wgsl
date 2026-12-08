@@ -48,6 +48,14 @@ const STREET_SPACING = 8000.0;
 const CLUSTER_SHARE = 0.039;
 const HEAP_SHARE = 0.18;
 
+/// `x` as it is up to `knee`, and past it bending toward `top`, which it
+/// nears but never reaches; its slope is 1 at the knee, so no crease shows.
+fn softTop(x: f32, knee: f32, top: f32) -> f32 {
+  let over = max(x - knee, 0.0);
+  let room = top - knee;
+  return min(x, knee) + room * over / (room + over);
+}
+
 /// The heaps over one point, and how they read from where they are seen.
 struct Heaps {
   /// How high the tallest heap stands over its base at the point, metres:
@@ -240,8 +248,14 @@ fn heapsAt(
   // The lumps' low quarter leaves the sky clear of heaps and their top fills
   // it, with a wide ramp between, so fields keep soft rims and open lanes.
   let lumped = 1.75 * smoothstep(0.2, 0.8, lump) * lanes;
-  let most = clamp(1.6 * cover * lumped, 0.0, 1.0);
-  let crowdMean = clamp(cover * (0.5 + 0.4 * cover) * lumped, 0.0, 1.0);
+  // Under a full field, cover and lump both pin at their tops, and their
+  // product would crowd every cell of a wide patch alike, a carpet: past a
+  // knee the crowd bends toward a ceiling, so the clusters still fill and the
+  // heaps between them stay apart. Below it nothing changes, so a lane or a
+  // thin sky crowds as before.
+  let crowded = softTop(cover * lumped, 0.6, 1.2);
+  let most = clamp(1.6 * crowded, 0.0, 1.0);
+  let crowdMean = clamp(crowded * (0.5 + 0.4 * cover), 0.0, 1.0);
   let share = HEAP_SHARE * crowdMean + CLUSTER_SHARE * clusterShown;
   let told = 1.0 - smoothstep(HEAP_SPAN / 6.0, HEAP_SPAN / 3.0, footprint);
   if (told <= 0.0) {
@@ -279,7 +293,7 @@ fn heapsAt(
   let crowd =
     mix(
       clamp(
-        cover * mix(0.5, 1.6, smoothstep(0.0, 0.6, clusters.z)) * lumped,
+        crowded * mix(0.5, 1.6, smoothstep(0.0, 0.6, clusters.z)),
         0.0,
         1.0,
       ),
@@ -305,8 +319,8 @@ fn heapsAt(
   // stands at all.
   let rim =
     smoothstep(0.6, 1.0, heaps.w) * (1.0 - smoothstep(1.0, 1.4, heaps.w));
-  let loose = clamp(0.25 * cover * lumped, 0.0, 1.0);
-  let ringed = clamp(2.75 * cover * lumped, 0.0, 1.0);
+  let loose = clamp(0.25 * crowded, 0.0, 1.0);
+  let ringed = clamp(2.75 * crowded, 0.0, 1.0);
   let small =
     scatter(
       bent / SMALL_SPAN,
