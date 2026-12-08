@@ -42,8 +42,9 @@ The operator wants the board readable at a glance: one card per story, only fixe
 ## 6. State
 
 - Branch `claude/island-board`, head af7e0ecb9 before this file's commit, pushed, clean. No PR.
-- Board version 48, 482 items, 276 images. Layout and next free rows: relay-2.md § 6.
-- clouds-walker (`session_01MZoAKBMxMZ1tk1eA4sNDCF`, `claude/island-clouds-walker`) needs a zone of its own on its first feed; the next free column is x 21280, now the reference zone (holding `img-third-reference-globe` and `img-third-reference-river`), so the reference zone moves or the walker goes right of it.
+- Board version 49, 484 items, 277 images. Layout and next free rows: relay-2.md § 6.
+- trees-whole (`session_01MZoAKBrz74fGQfYo6mKsVr`, `claude/island-trees-whole`), a package that fed after the park, has the zone right of the reference zone: `[22600,10760,1240,900]`, one card (the islet fix, ed556758c, frames 8d4c0447c); next row y 11620.
+- clouds-walker (`session_01MZoAKBMxMZ1tk1eA4sNDCF`, `claude/island-clouds-walker`) needs a zone of its own on its first feed: the next free column is x 23920.
 - Open offers, all waiting on the operator: archive the previous keeper; the b7d1f52e0 trailer amend (relay-2.md § 5); tell the light session the night reads as an overcast day.
 
 ### Watches

@@ -216,3 +216,14 @@ items:
     box: [21920, 10840, 560]
     src: images/third-reference-river.webp
     text: 'Pose "river", 1 km over the river. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot river:-1.18493,6.13635,1063.1,76.4,17.2`. The box cloud: a sheer wall under a flat top, with upright slivers beside it; the grey strip runs along the river below.'
+  - id: z-third-trees-whole
+    type: zone
+    updated: [2026-12-08T06:21:01.000Z, agent:board]
+    box: [22600, 10760, 1240, 900, blue]
+    text: 'Trees, whole or gone, 12-08'
+  - id: img-third-story-trees-whole-islet
+    type: image
+    updated: [2026-12-08T06:21:01.000Z, agent:board]
+    box: [22640, 11020, 1160]
+    src: images/third-story-trees-whole-islet.webp
+    text: 'Fixed (ed556758c), pose "beach25", the islet some 300 m off: before, after, and the pixels that changed. Trees near their vanishing distance were drawn shrunk toward their foot; now each stands at full size or is gone. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot beach25:17.98975,21.52400,90.5,77.8,14.9`'
