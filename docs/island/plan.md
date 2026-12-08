@@ -265,14 +265,12 @@ subsession". Then: "let's use English to save tokens"; "don't do too much stuff
 in parallel if using Fable subagents, we'll run out of 5-hour quota too soon,
 limit to 3 or so (for Opus, 5-7 is fine)".
 
-The wave worked `docs/island/second-run.md` § "Left", a brief a package under
-`docs/remove-before-merging/island-one-renderer-k590dv/briefs/`, `common.md`
-first: rivers, trees whole and fast, the night, the clouds near, far and carried
-over between frames, the sea from the air, and a board keeper. Every package is
-merged and its session archived; `clouds-walker` failed. What each built and
-left is `docs/island/third-run.md`. Shelved again 2026-12-08, at the lead's own
-close: the operator asked "are we good for finalizing/shelving at some point?"
-and the lead carried on through `/polish` to here.
+The wave worked `docs/island/second-run.md` § "Left", each package with a brief
+under `docs/remove-before-merging/island-one-renderer-k590dv/briefs/`,
+`common.md` first. Every package is merged and its session archived;
+`clouds-walker` failed. What each built and left is `docs/island/third-run.md`.
+Shelved again 2026-12-08 at the lead's own close, on the operator's "are we good
+for finalizing/shelving at some point?".
 
 The teams: `git show c9f75bdf7:docs/plans/island.in-progress.md` § "The third
 run" for this run's sessions and branches, `git show 751df0b1:docs/island/plan.md`

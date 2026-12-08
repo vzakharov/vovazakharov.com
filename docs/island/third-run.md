@@ -2,9 +2,9 @@
 
 Taken off the shelf to work `second-run.md` § "Left" as packages, each an Opus
 session with a brief, and shelved again at the lead's own close. Its frames are
-under `docs/island/frames/third-run/`; a report's own frames are named in it
-under `docs/remove-before-merging/frames/<package>/`, read at c9f75bdf7 (`git
-show c9f75bdf7:<path>`). Poses are world 1, `lat,lon,height,heading,look[,hours]`,
+under `docs/island/frames/third-run/`; the frames a report names bare lie under
+`docs/remove-before-merging/frames/<package>/`, read at c9f75bdf7 (`git show
+c9f75bdf7:<path>`). Poses are world 1, `lat,lon,height,heading,look[,hours]`,
 unless they lead with another world's number.
 
 ## The operator's words, in order
