@@ -192,7 +192,7 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
     out.through = 0.0;
   }
   if (out.through < 1.0) {
-    let reach = airReach(dir, weighted / (1.0 - out.through));
+    let reach = cloudAir(dir, weighted / (1.0 - out.through));
     out.light = out.light * reach.kept + reach.glow * (1.0 - out.through);
   }
   return out;
