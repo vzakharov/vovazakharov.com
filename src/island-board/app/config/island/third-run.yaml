@@ -274,3 +274,20 @@ items:
     box: [23960, 11620, 1160]
     src: images/third-story-night-midnight-v4.webp
     text: 'Fixed (bc6fe46ef, tuned through 77cad8065), pose "midnight", hour 6: midnight drawn as a pale blue day becomes dark navy, the land dim but with form; then the night fill on surfaces is cut to three tenths of the sky lamp, and moonlit slopes and hills pale toward blue-grey, as colour fades from the eye at night. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot midnight:17.98970,21.52376,90.5,77.8,14.9,6`'
+  - id: z-third-sea-swell
+    type: zone
+    updated: [2026-12-08T12:43:22.000Z, agent:board]
+    box: [25240, 10760, 1240, 1500, blue]
+    text: 'Sea swell, 12-08'
+  - id: img-third-story-sea-swell-glitter
+    type: image
+    updated: [2026-12-08T12:43:22.000Z, agent:board]
+    box: [25280, 11020, 1160]
+    src: images/third-story-sea-swell-glitter.webp
+    text: 'Fixed (c55b0c5b7), pose "op-sea", the glitter zoomed twofold: the swell that ran in ploughed rows across the sea now breaks up. One 3.2 km swell tile was repeated edge to edge; it is now read in 1.6 km triangular patches, each at its own offset, blended so the waves keep their height. Still open: the swell''s own narrow spectrum looks regular. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot op-sea:-10.68671,-17.31646,5503,258.7,20.1`'
+  - id: img-third-story-sea-swell-tiles
+    type: image
+    updated: [2026-12-08T12:43:22.000Z, agent:board]
+    box: [25280, 11620, 1160]
+    src: images/third-story-sea-swell-tiles.webp
+    text: 'Diagnostic, pose "op-sea": red lines on the swell tile''s edges, with the swell zeroed on every other half tile. The ripple rows vanish there, so the rows were the tile repeating.'
