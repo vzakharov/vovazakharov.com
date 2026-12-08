@@ -274,6 +274,23 @@ items:
     box: [24135, 11652, 1160]
     src: images/third-story-night-midnight-v4.webp
     text: 'Fixed (bc6fe46ef, tuned through 77cad8065), pose "midnight", hour 6: midnight drawn as a pale blue day becomes dark navy, the land dim but with form; then the night fill on surfaces is cut to three tenths of the sky lamp, and moonlit slopes and hills pale toward blue-grey, as colour fades from the eye at night. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot midnight:17.98970,21.52376,90.5,77.8,14.9,6`'
+  - id: z-third-clouds-temporal
+    type: zone
+    updated: [2026-12-08T14:32:00.000Z, agent:board]
+    box: [26700, 10760, 1240, 1500, blue]
+    text: 'Clouds in motion, 12-08'
+  - id: img-third-story-clouds-temporal-lattice
+    type: image
+    updated: [2026-12-08T14:32:00.000Z, agent:board]
+    box: [26740, 11020, 1160]
+    src: images/third-story-clouds-temporal-lattice.webp
+    text: 'FAIL (babe1849b), the operator''s pose (b), flying at 29 km a frame: left, the clouds drawn whole; right, the frame the move actually drew, a quarter of the pixels fresh each frame. A ruled lattice over the cloud, 17% of pixels off. At 230 m a frame and at his pose (a) it is clean, about 4% off and only a touch softer. Frame 7 of an 8-frame burst.'
+  - id: img-third-story-clouds-temporal-gate
+    type: image
+    updated: [2026-12-08T14:32:00.000Z, agent:board]
+    box: [26740, 11620, 1160]
+    src: images/third-story-clouds-temporal-gate.webp
+    text: 'Diagnostic, pose (b): left, the move as drawn; right, a gate that forces fresh pixels everywhere. The lattice stays, so it comes from the fresh march itself, not from the pixels carried over between frames.'
   - id: z-third-pins
     type: zone
     updated: [2026-12-08T13:44:43.000Z, agent:board]
