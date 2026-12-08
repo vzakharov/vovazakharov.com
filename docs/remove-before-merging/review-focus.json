@@ -1,0 +1,18 @@
+[
+  {
+    "path": "src/board/entities/item/model/item.ts",
+    "why": "fresh joins every item's schema, so it travels through the YAML files, the db rows and the baked page alike: a stored format every board keeps from here on (#293)."
+  },
+  {
+    "path": ".claude/rules/boards.md",
+    "why": "The fresh mark is set by hand and comes off older cards in the same change; a mark left over sends Vova back to something already seen (#293)."
+  },
+  {
+    "path": "src/board/pages/board/canvas/lib/find.ts",
+    "why": "What a search matches: every word of the query, folding case, accents and curly quotes. The page takes over Ctrl/Cmd+F for it, since the browser's find cannot move the camera (#293)."
+  },
+  {
+    "path": "src/cube-board/app/config/cube/families.yaml",
+    "why": "The board's record of #301: what the families, the maintenance minute and the pointing mannequins decided, and Vova's rulings. Worth a read against what you remember ruling."
+  }
+]
