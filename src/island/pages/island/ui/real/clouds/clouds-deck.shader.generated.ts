@@ -70,7 +70,8 @@ fn deckWater(
   let thick = max(0.7 * depth * crown, 1.0);
   let whole = DECK_EXTINCTION * thick;
   var water =
-    -log(max(1.0 - mean, exp(-whole))) / whole
+    -log(max(1.0 - mean, exp(-whole)))
+      / whole
       * smoothstep(0.0, 0.3 * crown, level)
       * (1.0 - smoothstep(0.7 * crown, crown, level));
   if (heaps.told > 0.0) {
