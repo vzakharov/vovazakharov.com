@@ -417,8 +417,8 @@ items:
     text: 'FAIL, the same pose and change: the base sharpens only slightly and stays flat.'
   - id: z-third-clouds-far
     type: zone
-    updated: [2026-12-08T02:49:08.000Z, agent:board]
-    box: [17320, 10760, 1240, 18840, blue]
+    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    box: [17320, 10760, 1240, 23960, blue]
     text: 'Clouds from far (globe and orbit), 12-07'
   - id: third-clouds-far-todo
     type: sticky
@@ -741,7 +741,7 @@ items:
     updated: [2026-12-08T02:24:22.000Z, agent:board]
     box: [17360, 27660, 560]
     src: images/third-clouds-far-woven-debug-hardtold-orbit.webp
-    text: 'FAIL, not kept, pose "orbit": the told blend in the deck''s water made a hard switch at 0.5. The patch stays. Two causes are left, neither painted yet: rays running out of their 128 steps (clouds-near found 9–17% do in the heaps'' band), and the lumps noise''s 110 km tile repeating.'
+    text: 'FAIL, not kept, pose "orbit": the told blend in the deck''s water made a hard switch at 0.5. The patch stays. Rays running out of their 128 steps are ruled out too (clouds-walker: none in the patch does), and so is the lump (087e07ce4, below). The lumps noise''s 110 km tile repeating is still open.'
   - id: img-third-clouds-far-woven-tests
     type: image
     updated: [2026-12-08T02:24:22.000Z, agent:board]
@@ -772,6 +772,96 @@ items:
     box: [17960, 28940, 560]
     src: images/third-clouds-far-debug-amountpaint-globe15k.webp
     text: 'Diagnostic, the same paint at pose "globe15k", 15,000 km up: the share is even, since the lump has settled to its middle this far out. So the two-tone comes from the lump read through its ramps at half a map texel, not from the amount. No fix yet.'
+  - id: img-third-clouds-far-carpet-crowdpaint-before
+    type: image
+    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    box: [17360, 29580, 560]
+    src: images/third-clouds-far-debug-crowdpaint-before-orbit.webp
+    text: 'Before, the carpet attempt (087e07ce4, reverted): the lump''s ramp widened and the heaps'' crowd capped at 1.3 on a fast-then-slow curve. Diagnostic, pose "orbit". Red is the lump, green where the crowd beats the pixel''s jitter, blue where it reaches full. The near half is one pale sheet: 99.5% of it at full crowd, 78% of the frame.'
+  - id: img-third-clouds-far-carpet-crowdpaint-after
+    type: image
+    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    box: [17960, 29580, 560]
+    src: images/third-clouds-far-debug-crowdpaint-after-orbit.webp
+    text: 'FAIL, the same paint and change: full crowd falls to 66% of the near half and 49% of the frame, but the mean crowd holds (0.834 → 0.861) only because the crowd spreads into the lanes, shown green. The frames below show what that costs. Nothing in the shaders changed.'
+  - id: img-third-clouds-far-carpet-orbit-before
+    type: image
+    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    box: [17360, 30220, 560]
+    src: images/third-clouds-far-carpet-orbit-before.webp
+    text: 'Before, the carpet attempt. Pose "orbit". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot orbit:8.02614,-5.23094,133462.9,172.3,37.9`. The frame shows: heaps standing evenly over the near half.'
+  - id: img-third-clouds-far-carpet-orbit-after
+    type: image
+    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    box: [17960, 30220, 560]
+    src: images/third-clouds-far-carpet-orbit-after.webp
+    text: 'FAIL, the same pose and change: the near half thins, but the middle distance is salted evenly with heaps.'
+  - id: img-third-clouds-far-carpet-wallpaper-before
+    type: image
+    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    box: [17360, 30860, 560]
+    src: images/third-clouds-far-carpet-wallpaper-before.webp
+    text: 'Before, the same change. Pose "wallpaper", 725 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot wallpaper:11.97849,8.60400,724811.6,17.1,14.9`. The frame shows: cloud fields with dark gaps between them.'
+  - id: img-third-clouds-far-carpet-wallpaper-after
+    type: image
+    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    box: [17960, 30860, 560]
+    src: images/third-clouds-far-carpet-wallpaper-after.webp
+    text: 'FAIL, the same pose and change: the gaps between the fields wash to haze.'
+  - id: img-third-clouds-far-carpet-strafe-before
+    type: image
+    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    box: [17360, 31500, 560]
+    src: images/third-clouds-far-carpet-strafe-before.webp
+    text: 'Before, the same change. Pose "strafe". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot strafe:12.00847,0.07859,562.0,18.5,23.5`. The frame shows: a row of heaps along the horizon.'
+  - id: img-third-clouds-far-carpet-strafe-after
+    type: image
+    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    box: [17960, 31500, 560]
+    src: images/third-clouds-far-carpet-strafe-after.webp
+    text: 'FAIL, the same pose and change: some heaps on the horizon drop out.'
+  - id: img-third-clouds-far-carpet-veil-a-before
+    type: image
+    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    box: [17360, 32140, 560]
+    src: images/third-clouds-far-carpet-veil-a-before.webp
+    text: 'Before, the same change. Pose "veil-a". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot veil-a:12.01418,0.06117,562.0,18.5,23.5`. The frame shows: heaps over the river, one close on the right.'
+  - id: img-third-clouds-far-carpet-veil-a-after
+    type: image
+    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    box: [17960, 32140, 560]
+    src: images/third-clouds-far-carpet-veil-a-after.webp
+    text: 'FAIL, the same pose and change: fewer, rounder heaps, the close one gone.'
+  - id: img-third-clouds-far-carpet-haze700-before
+    type: image
+    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    box: [17360, 32780, 560]
+    src: images/third-clouds-far-carpet-haze700-before.webp
+    text: 'Before, the same change. Pose "haze700". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot haze700:10.15142,-0.35535,695.1,359.9,19.9`. The frame shows: a grey veil on the left, small heaps along the horizon.'
+  - id: img-third-clouds-far-carpet-haze700-after
+    type: image
+    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    box: [17960, 32780, 560]
+    src: images/third-clouds-far-carpet-haze700-after.webp
+    text: 'FAIL, the same pose and change: the grey veil on the left comes back as a solid dome.'
+  - id: img-third-clouds-far-carpet-globe8k-before
+    type: image
+    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    box: [17360, 33420, 560]
+    src: images/third-clouds-far-carpet-globe8k-before.webp
+    text: 'Before, the same change. Pose "globe8k". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. The frame shows: the globe mottled with cloud.'
+  - id: img-third-clouds-far-carpet-globe8k-after
+    type: image
+    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    box: [17960, 33420, 560]
+    src: images/third-clouds-far-carpet-globe8k-after.webp
+    text: 'FAIL, the same pose and change: the mottling softens and the cloud thins over the land.'
+  - id: img-third-clouds-far-carpet-woven
+    type: image
+    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    box: [17360, 34060, 560]
+    src: images/third-clouds-far-debug-carpet-woven-orbit.webp
+    text: 'Diagnostic, pose "orbit", a crop of the woven patch: before the carpet attempt on the left, after it on the right. Not one streak moves, so the woven streaks do not come from the lump. clouds-walker has ruled out rays running out of steps as well. Still open: a soft knee on the crowd itself, waiting behind the lattice.'
   - id: z-third-rivers
     type: zone
     updated: [2026-12-07T23:46:08.000Z, agent:board]
