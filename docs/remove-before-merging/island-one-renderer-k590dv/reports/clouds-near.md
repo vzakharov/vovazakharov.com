@@ -10,7 +10,7 @@ Branch `claude/island-clouds-near`, head 02775d532. Frames are under
 | 2   | Specks and runaway steps   | fixed, residual | 4c2cc539e, f527ae598 | `strafe-*`, `haze700-*` (3e245a9ef)     |
 | 3   | The curtain                | written up      | —                    | `curtain-*`, `debug-stem-*` (e013094a5) |
 | 4a  | up20's sun-side slabs      | fixed           | 7c275c66a            | `slabs-*` (e67966b80)                   |
-| 4b  | Grain, specks: step budget | cause found     | the walker, below    | `debug-holes-*`, `debug-spend-*`        |
+| 4b  | Grain, specks: step budget | cause found     | the walker, § 6      | `debug-holes-*`, `debug-spend-*`        |
 | 5   | Clouds' night light        | fixed           | 4c6d03453            | `night-*` (9d9e015cc)                   |
 
 ## 1. Box clouds
@@ -96,17 +96,11 @@ over the small lattice (1100 m) less 180 m of billows. So an air step is
 - A wider cap where a fine lattice stands no ball: in a heap field
   `ringed` = 2.75·cover·lumped reaches 1, so every small cell's ball counts as
   standing, though only those on a heap's rim ever rise.
+- A long step where the weather shuts every fine lattice (cover·lumped 0):
+  `scatter`'s early return still gives only the block-wall cap, and nothing
+  bounds how soon the gate opens along the ray.
 
-**The walker, for a fresh session.** A 3D DDA over the small lattice (1100 m)
-replaces the clear-stretch step in `marchDeck`'s air branch. A cell is known
-empty when its own hash stands no ball under the bound the weather gives
-there, its heap-lattice cell (2600 m) none within a rim's 1.4 reaches, and its
-cluster cell none whose congestus reaches it. The ray then crosses that cell
-to its far wall in one step, bend's margin taken off. In a non-empty cell it
-marches as now. `scatter` gains a per-cell "stands any" query beside its
-block query, which stays for the in-cloud steps. A 30 km graze crosses about
-27 small cells plus a few dozen steps in the cells holding heaps, against 160
-or more now.
+The fix is a walker (§ 6), for a session of its own.
 
 ## 5. Clouds' night light
 
@@ -117,6 +111,33 @@ night fill. 4c6d03453 takes the sun's lift at the cloud, through
 is faint (0.14% of the terminator frame). The ground dusk frame is identical
 to the bit.
 
+## 6. The walker — a brief for a fresh session
+
+Start after clouds-far's `heapsAt` edits land (`told`, `lumped`, `lift`).
+
+- **What it replaces:** the clear-stretch step in `marchDeck`'s air branch.
+  `scatter`'s block query stays, for steps in cloud and in cells holding a
+  heap.
+- **How it walks:** a 3D DDA over the small lattice (1100 m) in the drifted,
+  bent frame.
+- **When a cell is empty:** its own hash stands no ball under the bound there,
+  its heap-lattice cell (2600 m) stands none within a rim's 1.4 reaches, and
+  its cluster cell (9000 m) none whose congestus reaches it.
+- **Crossing an empty cell:** one step to the far wall, less the bend's
+  margin.
+- **The bound for small balls:** `loose` (0.25·cover·lumped) away from every
+  rim, and `ringed` only within a heap's rim (heaps.w < 1.4). Today every
+  small ball counts under `ringed`, which reaches 1 across a field. The rim
+  test needs a margin for heaps.w changing over the step.
+- **What a safe step must know about the weather:** cover·lumped is read at
+  one point. A step across a cell is safe only if the gate cannot open within
+  it. That needs the steepest rate of `amount` and `lump` (their noise's
+  frequency and amplitude) in metres per metre, so the step stops where the
+  gate could first cross a ball's threshold.
+- **`scatter`'s new query:** "stands any", per cell, beside the block query.
+- **Expected cost:** a 30 km graze crosses about 27 small cells, plus a few
+  dozen steps in cells holding heaps, against 160 or more now.
+
 ## What I need changed outside my files
 
-- **The walker (4b)**, for a session of its own.
+- **The walker (§ 6)**, for a session of its own.
