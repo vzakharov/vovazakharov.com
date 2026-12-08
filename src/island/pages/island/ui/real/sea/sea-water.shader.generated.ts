@@ -6,7 +6,7 @@ import { wgsl } from '@/gpu/shared/shader';
 import { SEA_LOBES } from '@/nature/shared/seaface';
 import { WATER_LIGHT } from '@/nature/shared/water';
 
-import { FRAME_BLOCK, SHADE } from '@/island/shared/frame';
+import { AIR_LIT, FRAME_BLOCK, SHADE } from '@/island/shared/frame';
 
 import { SEA_LAMPS } from './sea-lamps.shader.generated';
 
@@ -137,9 +137,11 @@ fn waterLight(
     under =
       overBed(under, bed, column, column / sinks, sun, moon, fill, normal);
   }
-  return WaterLit(sky + (1.0 - share) * under + glitter, sun, moon, fill);
+  let body = (1.0 - share) * nightPaled(under);
+  return WaterLit(sky + body + glitter, sun, moon, fill);
 }
 `,
+  AIR_LIT,
   FRAME_BLOCK,
   SHADE,
   SEA_LOBES,
