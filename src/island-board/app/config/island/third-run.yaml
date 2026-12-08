@@ -6,1126 +6,203 @@ items:
     text: 'Third run, 2026-12-07: four packages, each from its Opus session'
   - id: third-run-note
     type: sticky
-    updated: [2026-12-07T15:43:23.000Z, agent:board]
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
     box: [16000, 10560, 6520, yellow]
-    text: 'What the third run fixes is the "Left" list of docs/island/second-run.md, one package per column. Every picture is a before/after pair from one pose, before on the left, with the `pnpm shoot:island` pose under it. A failed attempt stays on the board, labelled FAIL.'
+    text: 'What the third run fixes is the "Left" list of docs/island/second-run.md, one package per column. Each card is one story, before on the left and after on the right: the fixes, the characteristic failures (FAIL) and the diagnostics that found a cause. Every frame and its `pnpm shoot:island` pose is in the history of this file.'
   - id: z-third-clouds-near
     type: zone
-    updated: [2026-12-08T01:24:54.000Z, agent:board]
-    box: [16000, 10760, 1240, 22020, blue]
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [16000, 10760, 1240, 4500, blue]
     text: 'Clouds near the eye, 12-07'
+  - id: img-third-story-clouds-near-box
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [16040, 11020, 1160]
+    src: images/third-story-clouds-near-box.webp
+    text: 'Fixed (7ae48a6e8), pose "river": the box cloud, a sheer wall under a flat top with upright slivers beside it, is gone. Heaps that only just cleared their threshold were drawn as cut-off blocks.'
+  - id: img-third-story-clouds-near-specks
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [16040, 11620, 1160]
+    src: images/third-story-clouds-near-specks.webp
+    text: 'Fixed (f527ae598), pose "strafe": rays no longer run out of their 128 steps, so the white specks go and the heaps stand whole. Open: whole, they close into one wall along the horizon.'
+  - id: img-third-story-clouds-near-budget-fail
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [16040, 12220, 1160]
+    src: images/third-story-clouds-near-budget-fail.webp
+    text: 'FAIL (3a28654b5), pose "strafe": every step floored at the distance left over the steps left. The specks go, and every heap is sliced into horizontal bands like a loaf.'
+  - id: img-third-story-clouds-near-light
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [16040, 12820, 1160]
+    src: images/third-story-clouds-near-light.webp
+    text: 'Fixed (7c275c66a), pose "sunward-low", into the sun: the light march reads far samples, so a sunward flank is no longer as dark as the core and the heaps get lit rims.'
+  - id: img-third-story-clouds-near-jitter
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [16040, 13420, 1160]
+    src: images/third-story-clouds-near-jitter.webp
+    text: 'Diagnostic, pose "sunward-high": the heap as drawn, grainy, and with the march''s jitter pinned. The grain goes and the heap is combed into vertical striations, the step lattice the jitter was hiding.'
+  - id: img-third-story-clouds-near-plates
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [16040, 14020, 1160]
+    src: images/third-story-clouds-near-plates.webp
+    text: 'Diagnostic (e013094a5), poses "veil-a" and "haze700": magenta is opacity in a heap''s lowest 150 m. No heap has a stem; each stands on a plate as wide as itself, which is the flat tongue and the curtain.'
+  - id: img-third-story-clouds-near-fade-fail
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [16040, 14620, 1160]
+    src: images/third-story-clouds-near-fade-fail.webp
+    text: 'FAIL (cf76f7b83), pose "veil-a": the base fade cut from 120 m to 25 m to remove the curtain. The curtain gets denser and reaches down over the river.'
   - id: third-clouds-near-todo
     type: sticky
     updated: [2026-12-07T15:10:00.000Z, agent:board]
     box: [16040, 10840, 1160, yellow]
     text: 'To fix: the box cloud (vertical wall under a flat top), the curtain at veil-a, specks and 7–8 fps from under the deck, the high thin layer in ranks.'
-  - id: img-third-clouds-near-river-before
-    type: image
-    updated: [2026-12-07T15:43:23.000Z, agent:board]
-    box: [16040, 11020, 560]
-    src: images/third-clouds-near-river-before.webp
-    text: 'Before. Pose "river", 1 km over the river. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot river:-1.18493,6.13635,1063.1,76.4,17.2`. The frame shows: the box cloud mid-frame, a sheer right wall under a flat top, with two upright slivers to its right.'
-  - id: img-third-clouds-near-river-after
-    type: image
-    updated: [2026-12-07T15:43:23.000Z, agent:board]
-    box: [16640, 11020, 560]
-    src: images/third-clouds-near-river-after.webp
-    text: 'After, the same pose (7ae48a6e8). Fixed: the box and both slivers are gone, and the heap that drew them stands as a few small rounded puffs far off. The near heaps either side are unchanged, so this sky holds less cloud than before.'
-  - id: img-third-clouds-near-low-up-before
-    type: image
-    updated: [2026-12-07T15:43:23.000Z, agent:board]
-    box: [16040, 11660, 560]
-    src: images/third-clouds-near-low-up-before.webp
-    text: 'Before. Pose "low-up", 400 m up looking at the biggest cloud. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot low-up:6.54648,-5.24129,400,197.1,35`. The frame shows: at the far left an L, a small block cut off in a straight upright edge; the big cloud is a knobbed crown over a long flat slab.'
-  - id: img-third-clouds-near-low-up-after
-    type: image
-    updated: [2026-12-07T15:43:23.000Z, agent:board]
-    box: [16640, 11660, 560]
-    src: images/third-clouds-near-low-up-after.webp
-    text: "After, the same pose (7ae48a6e8). Fixed: the L is a round heap. The big cloud's crown and slab are as they were, but its left end now rises in a round dome where the slab ran flat."
-  - id: img-third-clouds-near-debug-cut-river
-    type: image
-    updated: [2026-12-07T15:43:23.000Z, agent:board]
-    box: [16040, 12300, 560]
-    src: images/third-clouds-near-debug-cut-river.webp
-    text: 'Diagnostic, pose "river", on the heaps before the fix. Red: a heap within a hair of the threshold that lets it exist. Yellow: a small heap that exists only for the ring around a large one. The box and both slivers are red, the puffs beside them yellow; nothing is blue (the fill between heaps) or green (the congestus edge), which rules those two out.'
-  - id: img-third-clouds-near-debug-cut-low-up
-    type: image
-    updated: [2026-12-07T15:43:23.000Z, agent:board]
-    box: [16640, 12300, 560]
-    src: images/third-clouds-near-debug-cut-low-up.webp
-    text: "Diagnostic, pose \"low-up\", on the heaps before the fix, same colours. The L is yellow; red streaks the big cloud's base and its right flank, and the far row of low heaps is speckled red and yellow."
-  - id: img-third-clouds-near-veil-a-shrunk
-    type: image
-    updated: [2026-12-07T16:54:12.000Z, agent:board]
-    box: [16040, 12940, 560]
-    src: images/third-clouds-near-veil-a-shrunk.webp
-    text: 'Before, at 7ae48a6e8, the wall fix, which grew heaps only below their threshold. Pose "veil-a", 560 m over the river bend. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot veil-a:12.01418,0.06117,562.0,18.5,23.5`. The frame shows: a thin sky, the middle heap a small upright tuft, the left one a low streak.'
-  - id: img-third-clouds-near-veil-a-centred
-    type: image
-    updated: [2026-12-07T16:54:12.000Z, agent:board]
-    box: [16640, 12940, 560]
-    src: images/third-clouds-near-veil-a-centred.webp
-    text: "After, the same pose (de5217823, frames f21e697d4). Fixed: the growth band is centred on each heap's threshold, and the heaps are back at the closing set's cover: a round middle heap, a fuller left one. At the right a pale curtain hangs from the big cloud's base to the ground: the veil-a curtain, still there."
-  - id: img-third-clouds-near-up5-shrunk
-    type: image
-    updated: [2026-12-07T16:54:12.000Z, agent:board]
-    box: [16040, 13580, 560]
-    src: images/third-clouds-near-up5-shrunk.webp
-    text: 'Before, at 7ae48a6e8. Pose "up5", at the sea looking toward the far coast. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot up5:19.968265,4.7460,2,0,5`. The frame shows: a sparse beach sky, a few small separate puffs.'
-  - id: img-third-clouds-near-up5-centred
-    type: image
-    updated: [2026-12-07T16:54:12.000Z, agent:board]
-    box: [16640, 13580, 560]
-    src: images/third-clouds-near-up5-centred.webp
-    text: 'After, the same pose (de5217823). Fixed: the cover is back, with twice the puffs and several larger heaps along the coast.'
-  - id: img-third-clouds-near-river-centred
-    type: image
-    updated: [2026-12-07T16:54:12.000Z, agent:board]
-    box: [16040, 14220, 560]
-    src: images/third-clouds-near-river-centred.webp
-    text: 'Recheck at de5217823, pose "river"; its before is the river after above. No box and no slivers, but a dark speckled heap now stands where the box stood, rounded on top with near-upright sides.'
-  - id: img-third-clouds-near-low-up-centred
-    type: image
-    updated: [2026-12-07T16:54:12.000Z, agent:board]
-    box: [16640, 14220, 560]
-    src: images/third-clouds-near-low-up-centred.webp
-    text: "Recheck at de5217823, pose \"low-up\"; its before is the low-up after above. No L: the far-left heap is round. The dome at the big cloud's left end is gone again, back to a soft rounded bulge."
-  - id: img-third-clouds-near-debug-steps-strafe-before
-    type: image
-    updated: [2026-12-07T17:39:57.000Z, agent:board]
-    box: [16040, 14860, 560]
-    src: images/third-clouds-near-debug-steps-strafe-before.webp
-    text: 'Diagnostic, before 4c2cc539e. Pose "strafe", 560 m over the river bend. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot strafe:12.00847,0.07859,562.0,18.5,23.5`. Green to yellow: how many of its 128 steps a ray took; red: a ray that ran out. Nearly every ray up into open sky runs out; the heaps themselves finish.'
-  - id: img-third-clouds-near-debug-steps-strafe-over
-    type: image
-    updated: [2026-12-07T17:39:57.000Z, agent:board]
-    box: [16640, 14860, 560]
-    src: images/third-clouds-near-debug-steps-strafe-over.webp
-    text: "Diagnostic, after 4c2cc539e (paints d9d7edff9), the same pose: the clear stretch counts height over a heap as well as the gap beside it. A partial fix: the steep rays at the top finish, the slanting ones below, through the heaps' own band, still run out. A second change follows."
-  - id: img-third-clouds-near-debug-steps-why-strafe
-    type: image
-    updated: [2026-12-07T17:39:57.000Z, agent:board]
-    box: [16040, 15500, 560]
-    src: images/third-clouds-near-debug-steps-why-strafe.webp
-    text: 'Diagnostic, before 4c2cc539e: why the rays run out. Yellow: steps spent over 1.6 km above the base; green: steps held to the floor by a small clear stretch; blue: by `lift`. Yellow above, green through the heaps’ band, and no blue at all.'
-  - id: img-third-clouds-near-fix-strafe-before
-    type: image
-    updated: [2026-12-07T18:46:18.000Z, agent:board]
-    box: [16040, 16140, 560]
-    src: images/third-clouds-near-fix-strafe-before.webp
-    text: 'Before, at the deck of 3a31927e8. Pose "strafe", 560 m over the river bend. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot strafe:12.00847,0.07859,562.0,18.5,23.5`. The frame shows: heaps along the horizon, those on the left eaten away into ragged stubs with a spray of specks over them.'
-  - id: img-third-clouds-near-fix-strafe-after
-    type: image
-    updated: [2026-12-07T18:46:18.000Z, agent:board]
-    box: [16640, 16140, 560]
-    src: images/third-clouds-near-fix-strafe-after.webp
-    text: 'After, the same pose (f527ae598; frames at 3e245a9ef). Fixed: the march no longer runs out of steps, so the specks are gone and the heaps stand whole. Open: whole, they close into one wall along the horizon, every heap on the same flat base.'
-  - id: img-third-clouds-near-fix-haze700-before
-    type: image
-    updated: [2026-12-07T18:46:18.000Z, agent:board]
-    box: [16040, 16780, 560]
-    src: images/third-clouds-near-fix-haze700-before.webp
-    text: 'Before, at the deck of 3a31927e8. Pose "haze700", 700 m over the hills. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot haze700:10.15142,-0.35535,695.1,359.9,19.9`. The frame shows: a big heap at the left and a few small, thin ones far off along the horizon.'
-  - id: img-third-clouds-near-fix-haze700-after
-    type: image
-    updated: [2026-12-07T18:46:18.000Z, agent:board]
-    box: [16640, 16780, 560]
-    src: images/third-clouds-near-fix-haze700-after.webp
-    text: 'After, the same pose and change. Fixed: the far heaps along the horizon come back full where the march used to run out. Open, in both frames: a flat tongue juts sideways from the big heap''s foot, and its bottom is cut straight — the heap''s base plate (see the stem test below).'
-  - id: img-third-clouds-near-curtain-before
-    type: image
-    updated: [2026-12-07T19:45:05.000Z, agent:board]
-    box: [16040, 17420, 560]
-    src: images/third-clouds-near-curtain-before.webp
-    text: 'Before, the curtain at veil-a. Pose "veil-a", 560 m over the river bend. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot veil-a:12.01418,0.06117,562.0,18.5,23.5`. The frame shows: the big near cloud on the right hangs a see-through apron below its body, down past the river, with a straight-cut bottom edge.'
-  - id: img-third-clouds-near-curtain-tapered
-    type: image
-    updated: [2026-12-07T19:45:05.000Z, agent:board]
-    box: [16640, 17420, 560]
-    src: images/third-clouds-near-curtain-tapered.webp
-    text: 'FAIL: the same pose with the cloud''s lowest 100 m tapered (frames at ff4035720, reverted in f36a2290f). The frame barely changes: the apron and its straight edge stay.'
-  - id: img-third-clouds-near-curtain-veil-b-before
-    type: image
-    updated: [2026-12-07T19:45:05.000Z, agent:board]
-    box: [16040, 18060, 560]
-    src: images/third-clouds-near-curtain-veil-b-before.webp
-    text: 'Before, pose "veil-b", 1.4 km up over the same bend. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot veil-b:12.01418,0.06117,1416,18.5,23.5`. The frame shows: rounded heaps over the plain and river, a few flat low puffs.'
-  - id: img-third-clouds-near-curtain-veil-b-tapered
-    type: image
-    updated: [2026-12-07T19:45:05.000Z, agent:board]
-    box: [16640, 18060, 560]
-    src: images/third-clouds-near-curtain-veil-b-tapered.webp
-    text: 'FAIL: the same pose and taper. Only the flat low puffs thin a little; the heaps are as before.'
-  - id: img-third-clouds-near-debug-curtain-base-band
-    type: image
-    updated: [2026-12-07T19:45:05.000Z, agent:board]
-    box: [16040, 18700, 560]
-    src: images/third-clouds-near-debug-curtain-base-band.webp
-    text: 'Diagnostic, pose "veil-a", not committed. Red: opacity gained within 150 m of the cloud base. The whole apron is red, and so is the lower half of the near cloud, so the apron is the bottom of the cloud itself.'
-  - id: img-third-clouds-near-debug-curtain-told
-    type: image
-    updated: [2026-12-07T19:45:05.000Z, agent:board]
-    box: [16640, 18700, 560]
-    src: images/third-clouds-near-debug-curtain-told.webp
-    text: 'Diagnostic, the same pose. Red: the far blend; blue: the weather sheet; green: the heap. The apron is all green, so it is the heap, not either of the other two.'
-  - id: img-third-clouds-near-debug-curtain-opacity
-    type: image
-    updated: [2026-12-07T19:45:05.000Z, agent:board]
-    box: [16040, 19340, 560]
-    src: images/third-clouds-near-debug-curtain-opacity.webp
-    text: 'Diagnostic, the same pose. Red: opacity; green: how high above the base it builds. The cloud is solid down to about 60 px above its bottom, and the band below that is thin.'
-  - id: img-third-clouds-near-slabs-sunward-low-before
-    type: image
-    updated: [2026-12-07T21:20:13.000Z, agent:board]
-    box: [16040, 19980, 560]
-    src: images/third-clouds-near-slabs-sunward-low-before.webp
-    text: 'Before, looking into the sun, low. Pose "sunward-low", 560 m up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot sunward-low:12.00847,0.07859,562.0,270,15`. The frame shows: the backlit centre heap as a lit box with white blotches, the side heaps flat and pale.'
-  - id: img-third-clouds-near-slabs-sunward-low-after
-    type: image
-    updated: [2026-12-07T21:20:13.000Z, agent:board]
-    box: [16640, 19980, 560]
-    src: images/third-clouds-near-slabs-sunward-low-after.webp
-    text: 'After, the same pose (7c275c66a, frames at e67966b80). Fixed: the light march reads the heaps where its far samples stand, so a sunward flank is no longer as dark as the core; the side heaps get shaded flanks with lit rims. Open: the white blotches in the centre heap, and its outline is still a box, flat on top with upright ends.'
-  - id: img-third-clouds-near-slabs-sunward-high-before
-    type: image
-    updated: [2026-12-07T21:20:13.000Z, agent:board]
-    box: [16040, 20620, 560]
-    src: images/third-clouds-near-slabs-sunward-high-before.webp
-    text: 'Before, looking into the sun, high. Pose "sunward-high", 1.4 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot sunward-high:12.01418,0.06117,1416,270,8`. The frame shows: far heaps lit evenly white, and an upright seam down the near heap at the lower left.'
-  - id: img-third-clouds-near-slabs-sunward-high-after
-    type: image
-    updated: [2026-12-07T21:20:13.000Z, agent:board]
-    box: [16640, 20620, 560]
-    src: images/third-clouds-near-slabs-sunward-high-after.webp
-    text: 'After, the same pose and change. Fixed in part: the far heaps get shaded undersides. Open: the near heap''s seam is unchanged, so lighting is not its cause.'
-  - id: img-third-clouds-near-slabs-strafe-before
-    type: image
-    updated: [2026-12-07T21:20:13.000Z, agent:board]
-    box: [16040, 21260, 560]
-    src: images/third-clouds-near-slabs-strafe-before.webp
-    text: 'Before, pose "strafe", down-sun. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot strafe:12.00847,0.07859,562.0,18.5,23.5`. The frame shows: the heaps along the horizon an even grey-white, with no shaded sides.'
-  - id: img-third-clouds-near-slabs-strafe-after
-    type: image
-    updated: [2026-12-07T21:20:13.000Z, agent:board]
-    box: [16640, 21260, 560]
-    src: images/third-clouds-near-slabs-strafe-after.webp
-    text: 'After, the same pose and change. Fixed: the heaps get shade on their sides and read rounder. Regression: a few new specks on the lit heaps, along the left heaps'' feet. Reading the far light samples at mid-stretch (11fffe4aa, reverted) changed nothing, so jitter is not their cause.'
-  - id: img-third-clouds-near-slabs-low-up-after
-    type: image
-    updated: [2026-12-07T21:20:13.000Z, agent:board]
-    box: [16040, 21900, 560]
-    src: images/third-clouds-near-slabs-low-up-after.webp
-    text: 'Regression check, after only, the same change. Pose "low-up". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot low-up:6.54648,-5.24129,400,197.1,35`. No regression. The big cloud''s flat, straight-cut base is as before.'
-  - id: img-third-clouds-near-slabs-veil-b-after
-    type: image
-    updated: [2026-12-07T21:20:13.000Z, agent:board]
-    box: [16640, 21900, 560]
-    src: images/third-clouds-near-slabs-veil-b-after.webp
-    text: 'Regression check, after only, the same change. Pose "veil-b". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot veil-b:12.01418,0.06117,1416,18.5,23.5`. No regression; the heaps are smoother than before.'
-  - id: img-third-clouds-near-debug-slabs-exit-low
-    type: image
-    updated: [2026-12-07T21:20:13.000Z, agent:board]
-    box: [16040, 22540, 560]
-    src: images/third-clouds-near-debug-slabs-exit-low.webp
-    text: 'Diagnostic, before the fix, pose "sunward-low", not committed: the light step at which the sun ray leaves cloud. Blue, past 800 m, almost everywhere, so nearly every point of a heap lay in shade.'
-  - id: img-third-clouds-near-debug-slabs-exit-high
-    type: image
-    updated: [2026-12-07T21:20:13.000Z, agent:board]
-    box: [16640, 22540, 560]
-    src: images/third-clouds-near-debug-slabs-exit-high.webp
-    text: 'Diagnostic, the same paint at pose "sunward-high": the same, blue past 800 m almost everywhere.'
-  - id: img-third-clouds-near-night-terminator-before
-    type: image
-    updated: [2026-12-07T22:08:40.000Z, agent:board]
-    box: [16040, 23180, 560]
-    src: images/third-clouds-near-night-terminator-before.webp
-    text: 'Before, at 4c6d03453''s parent: a cloud took the night fill and the moon at the eye''s own night, for the whole frame. Pose "globe-h12", from orbit at noon. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot globe-h12:8.02614,-5.23094,15000000,0,0,12`. The frame shows: the globe with the terminator on the right; the ice ribbons just on the day side of it carry a faint night fill.'
-  - id: img-third-clouds-near-night-terminator-after
-    type: image
-    updated: [2026-12-07T22:08:40.000Z, agent:board]
-    box: [16640, 23180, 560]
-    src: images/third-clouds-near-night-terminator-after.webp
-    text: 'After, the same pose (4c6d03453, frames 9d9e015cc): a cloud takes the night light where it stands, as the sea and the trees do. Fixed, faintly: the ribbons by the terminator lose the eye''s night fill — 0.14% of the frame, at most 22 levels, all along the terminator.'
-  - id: img-third-clouds-near-night-day-eye-before
-    type: image
-    updated: [2026-12-07T22:08:40.000Z, agent:board]
-    box: [16040, 23820, 560]
-    src: images/third-clouds-near-night-day-eye-before.webp
-    text: 'Regression check, before. Pose "globe-h18", the same orbit at 18:00. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot globe-h18:8.02614,-5.23094,15000000,0,0,18`. The frame shows: the globe lit pale blue all over, the moon a dot at the left.'
-  - id: img-third-clouds-near-night-day-eye-after
-    type: image
-    updated: [2026-12-07T22:08:40.000Z, agent:board]
-    box: [16640, 23820, 560]
-    src: images/third-clouds-near-night-day-eye-after.webp
-    text: 'After, the same pose and change. No regression: 5 pixels differ.'
-  - id: img-third-clouds-near-night-dusk-before
-    type: image
-    updated: [2026-12-07T22:08:40.000Z, agent:board]
-    box: [16040, 24460, 560]
-    src: images/third-clouds-near-night-dusk-before.webp
-    text: 'Regression check on the ground, before. Pose "dusk", the sunward-low spot at 19:00. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot dusk:12.00847,0.07859,562.0,270,15,19`. The frame shows: green hills under heaps along the horizon.'
-  - id: img-third-clouds-near-night-dusk-after
-    type: image
-    updated: [2026-12-07T22:08:40.000Z, agent:board]
-    box: [16640, 24460, 560]
-    src: images/third-clouds-near-night-dusk-after.webp
-    text: 'After, the same pose and change. No regression: identical to the bit.'
-  - id: img-third-clouds-near-debug-stem-veil-a
-    type: image
-    updated: [2026-12-07T22:08:40.000Z, agent:board]
-    box: [16040, 25100, 560]
-    src: images/third-clouds-near-debug-stem-veil-a.webp
-    text: 'Diagnostic, pose "veil-a" (e013094a5): magenta is opacity gained in a heap''s lowest 150 m, green the rest. There is no stem: every heap stands on a magenta plate as wide as its body or wider, and the horizon runs through it. The curtain is that plate''s fade-in, seen edge-on from base height.'
-  - id: img-third-clouds-near-debug-stem-haze700
-    type: image
-    updated: [2026-12-07T22:08:40.000Z, agent:board]
-    box: [16640, 25100, 560]
-    src: images/third-clouds-near-debug-stem-haze700.webp
-    text: 'Diagnostic, the same paint at pose "haze700": the same plates under every heap. The flat tongue at the big left heap''s foot on the haze700 cards is this plate.'
-  - id: img-third-clouds-near-grain-jitter-high
-    type: image
-    updated: [2026-12-07T22:19:52.000Z, agent:board]
-    box: [16040, 25740, 560]
-    src: images/third-clouds-near-slabs-sunward-high-after.webp
-    text: 'With jitter: the slabs-sunward-high after frame again, pose "sunward-high", 1416 m up. The near heap''s body is grainy.'
-  - id: img-third-clouds-near-debug-grain-nojitter-high
-    type: image
-    updated: [2026-12-07T22:19:52.000Z, agent:board]
-    box: [16640, 25740, 560]
-    src: images/third-clouds-near-debug-grain-nojitter-high.webp
-    text: 'Diagnostic, the same pose (6ca3de302): the march''s jitter pinned to 0.5 for every pixel. The grain goes, and the step lattice comes back: the near heap is combed into vertical striations, and the heap left of centre breaks in two. Read at the time as the grain''s cause, unfiltered per-pixel white jitter; 43e6d0bba below finds rays that ran out of steps instead.'
-  - id: img-third-clouds-near-grain-jitter-strafe
-    type: image
-    updated: [2026-12-07T22:19:52.000Z, agent:board]
-    box: [16040, 26380, 560]
-    src: images/third-clouds-near-slabs-strafe-after.webp
-    text: 'With jitter: the slabs-strafe after frame again, pose "strafe", 562 m over the river bend. White specks on the lit heaps, along the left heaps'' feet.'
-  - id: img-third-clouds-near-debug-grain-nojitter-strafe
-    type: image
-    updated: [2026-12-07T22:19:52.000Z, agent:board]
-    box: [16640, 26380, 560]
-    src: images/third-clouds-near-debug-grain-nojitter-strafe.webp
-    text: 'Diagnostic, jitter pinned at pose "strafe". The specks go, but the lattice comes back as thin dark bands cut across the left and middle heaps. The specks'' cause is step-starved rays (43e6d0bba, below); the jitter only scatters them.'
-  - id: img-third-clouds-near-debug-holes-sunward-low
-    type: image
-    updated: [2026-12-07T23:31:18.000Z, agent:board]
-    box: [16040, 27020, 560]
-    src: images/third-clouds-near-debug-holes-sunward-low.webp
-    text: 'Diagnostic, pose "sunward-low" (43e6d0bba). Red: opacity; green: the ray met cloud; blue: the ray spent all 128 steps short of its span''s end. The heaps are yellow, opaque and met; the band of sky around them is blue; their rims and the speckled patches inside them are white, all three at once: rays that met cloud and ran out of steps.'
-  - id: img-third-clouds-near-debug-holes-strafe
-    type: image
-    updated: [2026-12-07T23:31:18.000Z, agent:board]
-    box: [16640, 27020, 560]
-    src: images/third-clouds-near-debug-holes-strafe.webp
-    text: 'Diagnostic, the same paint at pose "strafe": the same. The near clouds'' white specks and grain are rays that ran out of steps, not jitter. The fix''s pair is being shot.'
-  - id: img-third-clouds-near-budget-strafe-before
-    type: image
-    updated: [2026-12-08T00:01:53.000Z, agent:board]
-    box: [16040, 27660, 560]
-    src: images/third-clouds-near-budget-strafe-before.webp
-    text: 'Before, at 3a28654b5''s parent. Pose "strafe". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot strafe:12.00847,0.07859,562.0,18.5,23.5`. The frame shows: full round heaps along the horizon over the river bend, specks at the left heaps'' feet.'
-  - id: img-third-clouds-near-budget-strafe-after
-    type: image
-    updated: [2026-12-08T00:01:53.000Z, agent:board]
-    box: [16640, 27660, 560]
-    src: images/third-clouds-near-budget-strafe-after.webp
-    text: 'FAIL, not kept: the same pose, each cloud-march step floored at the distance left over the steps left (3a28654b5). The specks go, but every heap is sliced into horizontal bands, and the small heaps between them break into scraps.'
-  - id: img-third-clouds-near-budget-sunward-low-before
-    type: image
-    updated: [2026-12-08T00:01:53.000Z, agent:board]
-    box: [16040, 28300, 560]
-    src: images/third-clouds-near-budget-sunward-low-before.webp
-    text: 'Before, the same change. Pose "sunward-low". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot sunward-low:12.00847,0.07859,562.0,270,15`. The frame shows: heaps along the horizon into the sun, the middle one speckled.'
-  - id: img-third-clouds-near-budget-sunward-low-after
-    type: image
-    updated: [2026-12-08T00:01:53.000Z, agent:board]
-    box: [16640, 28300, 560]
-    src: images/third-clouds-near-budget-sunward-low-after.webp
-    text: 'FAIL, the same pose and change: the far heaps all but vanish, leaving faint striped ghosts.'
-  - id: img-third-clouds-near-debug-depth-strafe
-    type: image
-    updated: [2026-12-08T00:38:41.000Z, agent:board]
-    box: [16040, 28940, 560]
-    src: images/third-clouds-near-debug-depth-strafe.webp
-    text: 'Diagnostic, pose "strafe" (7d32fc89c): the light''s shade by sample, red from the 40 m and 110 m samples, green from 300 m and 800 m. The heaps'' dark patch is red, so the near samples cast it.'
-  - id: img-third-clouds-near-debug-depth-sunward-low
-    type: image
-    updated: [2026-12-08T00:38:41.000Z, agent:board]
-    box: [16640, 28940, 560]
-    src: images/third-clouds-near-debug-depth-sunward-low.webp
-    text: 'Diagnostic, the same paint at pose "sunward-low": the far heaps show only faint flecks of both colours.'
-  - id: img-third-clouds-near-near-strafe-before
-    type: image
-    updated: [2026-12-08T00:38:41.000Z, agent:board]
-    box: [16040, 29580, 560]
-    src: images/third-clouds-near-near-strafe-before.webp
-    text: 'Before, at 9ae2523f4''s parent. Pose "strafe". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot strafe:12.00847,0.07859,562.0,18.5,23.5`. The frame shows: round heaps over the river bend, each with a darker patch on its body.'
-  - id: img-third-clouds-near-near-strafe-after
-    type: image
-    updated: [2026-12-08T00:38:41.000Z, agent:board]
-    box: [16640, 29580, 560]
-    src: images/third-clouds-near-near-strafe-after.webp
-    text: 'FAIL, not kept: the same pose, the heaps re-read at the 110 m light sample (9ae2523f4). No change, 0.16% of the frame. The dark patch is the heap''s own self-shadow.'
-  - id: img-third-clouds-near-near-sunward-low-before
-    type: image
-    updated: [2026-12-08T00:38:41.000Z, agent:board]
-    box: [16040, 30220, 560]
-    src: images/third-clouds-near-near-sunward-low-before.webp
-    text: 'Before, the same change. Pose "sunward-low". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot sunward-low:12.00847,0.07859,562.0,270,15`.'
-  - id: img-third-clouds-near-near-sunward-low-after
-    type: image
-    updated: [2026-12-08T00:38:41.000Z, agent:board]
-    box: [16640, 30220, 560]
-    src: images/third-clouds-near-near-sunward-low-after.webp
-    text: 'After, the same pose and change. No change.'
-  - id: img-third-clouds-near-near-low-up-before
-    type: image
-    updated: [2026-12-08T00:38:41.000Z, agent:board]
-    box: [16040, 30860, 560]
-    src: images/third-clouds-near-near-low-up-before.webp
-    text: 'Before, the same change. Pose "low-up". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot low-up:6.54648,-5.24129,400,197.1,35`. The frame shows: a big heap overhead with a flat, straight-cut base.'
-  - id: img-third-clouds-near-near-low-up-after
-    type: image
-    updated: [2026-12-08T00:38:41.000Z, agent:board]
-    box: [16640, 30860, 560]
-    src: images/third-clouds-near-near-low-up-after.webp
-    text: 'After, the same pose and change. No change, 0.04% of the frame.'
-  - id: img-third-clouds-near-fade-veil-a-before
-    type: image
-    updated: [2026-12-08T01:24:54.000Z, agent:board]
-    box: [16040, 31500, 560]
-    src: images/third-clouds-near-fade-veil-a-before.webp
-    text: 'Before, at cf76f7b83''s parent. Pose "veil-a". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot veil-a:12.01418,0.06117,562.0,18.5,23.5`. The frame shows: the big near cloud on the right with a see-through curtain under it, stopping short of the river.'
-  - id: img-third-clouds-near-fade-veil-a-after
-    type: image
-    updated: [2026-12-08T01:24:54.000Z, agent:board]
-    box: [16640, 31500, 560]
-    src: images/third-clouds-near-fade-veil-a-after.webp
-    text: 'FAIL, not kept: the same pose, the deck''s base-fade ramp cut from 120 m to 25 m (cf76f7b83). The curtain gets denser and now reaches down over the river.'
-  - id: img-third-clouds-near-fade-low-up-before
-    type: image
-    updated: [2026-12-08T01:24:54.000Z, agent:board]
-    box: [16040, 32140, 560]
-    src: images/third-clouds-near-fade-low-up-before.webp
-    text: 'Before, the same change. Pose "low-up". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot low-up:6.54648,-5.24129,400,197.1,35`. The frame shows: a big heap overhead with a flat, straight-cut base.'
-  - id: img-third-clouds-near-fade-low-up-after
-    type: image
-    updated: [2026-12-08T01:24:54.000Z, agent:board]
-    box: [16640, 32140, 560]
-    src: images/third-clouds-near-fade-low-up-after.webp
-    text: 'FAIL, the same pose and change: the base sharpens only slightly and stays flat.'
   - id: z-third-clouds-far
     type: zone
-    updated: [2026-12-08T04:49:30.000Z, agent:board]
-    box: [17320, 10760, 1240, 20120, blue]
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [17320, 10760, 1240, 5100, blue]
     text: 'Clouds from far (globe and orbit), 12-07'
+  - id: img-third-story-clouds-far-weave
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [17360, 11020, 1160]
+    src: images/third-story-clouds-far-weave.webp
+    text: 'Fixed (35dc98ed5), pose "globe8k": a houndstooth weave over the whole disc was the weather''s 110 km tile repeating. The weather now reads a baked map that never repeats.'
+  - id: img-third-story-clouds-far-polar
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [17360, 11620, 1160]
+    src: images/third-story-clouds-far-polar.webp
+    text: 'Diagnostic (b6d5e4353), pose "globe8k", the deck march off: the weave and both meridian hairlines go, and so do the white polar caps. They were cloud, not ice.'
+  - id: img-third-story-clouds-far-hairlines
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [17360, 12220, 1160]
+    src: images/third-story-clouds-far-hairlines.webp
+    text: 'Diagnostic (751ae4b22), pose "globe8k": with the clouds'' depth written 10% nearer, the two meridian hairlines go and nothing else changes. Something along those meridians writes a depth in front of the clouds.'
+  - id: img-third-story-clouds-far-camo-fail
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [17360, 12820, 1160]
+    src: images/third-story-clouds-far-camo-fail.webp
+    text: 'FAIL (96af4c9b1), pose "orbit": a softer weather lump fixed the camouflage print from 725 km, and here spread the heaps evenly over sea and land, with no gaps left.'
+  - id: img-third-story-clouds-far-lanes
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [17360, 13420, 1160]
+    src: images/third-story-clouds-far-lanes.webp
+    text: 'Fixed (832ac92f6), pose "orbit": heaps read the lump through a ramp, so clear lanes open between the fields again.'
+  - id: img-third-story-clouds-far-stickers
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [17360, 14020, 1160]
+    src: images/third-story-clouds-far-stickers.webp
+    text: 'Fixed (e52bf1d6a), pose "wallpaper", 725 km up: hard white ovals stuck on the ground turn into soft veils the land shows through.'
+  - id: img-third-story-clouds-far-carpet-fail
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [17360, 14620, 1160]
+    src: images/third-story-clouds-far-carpet-fail.webp
+    text: 'FAIL (087e07ce4), pose "haze700": the heaps'' crowd capped lower so orbit''s near half stops standing at full. The crowd moved into the lanes, and the grey veil here grows into a solid dome.'
+  - id: img-third-story-clouds-far-lattice
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [17360, 15220, 1160]
+    src: images/third-story-clouds-far-lattice.webp
+    text: 'Diagnostic (f831776b7), pose "h076", 60 km up looking down: as drawn, then cirrus off. The 60 km lattice goes with the cirrus, whose streak noise repeats every 6.8 km. Cure proposed, not built.'
   - id: third-clouds-far-todo
     type: sticky
     updated: [2026-12-07T15:10:00.000Z, agent:board]
     box: [17360, 10840, 1160, yellow]
     text: 'To fix: the diagonal weave over the globe from 8 000 km, the meridian seams, the field repeating from 725 km, the orbit lattice.'
-  - id: img-third-clouds-far-weave-mip-before
-    type: image
-    updated: [2026-12-07T16:20:17.000Z, agent:board]
-    box: [17360, 11020, 560]
-    src: images/third-clouds-far-weave-mip-before.webp
-    text: 'Before. Pose "globe8k", 8,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. The frame shows: a houndstooth weave over the whole disc, sea, land and ice alike, and two faint upright hairlines through the middle.'
-  - id: img-third-clouds-far-weave-mip-after
-    type: image
-    updated: [2026-12-07T16:20:17.000Z, agent:board]
-    box: [17960, 11020, 560]
-    src: images/third-clouds-far-weave-mip-after.webp
-    text: "FAIL: the stretched noise filtered by its stretched texel (reverted in a9f4a023a). The weave stays, only finer, and the hairlines with it. So the weave is not aliasing: it is the weather's 110 km lump tile repeating."
-  - id: img-third-clouds-far-debug-reread
-    type: image
-    updated: [2026-12-07T16:09:48.000Z, agent:board]
-    box: [17360, 11660, 560]
-    src: images/third-clouds-far-debug-reread.webp
-    text: 'Diagnostic (a956ad2b5). Pose "globe8k", 8,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. Red where the march re-reads a height it already passed: a sparse scatter of single texels, mostly past the night limb, none in the weave, which covers the whole disc. Rules out float re-reading.'
-  - id: img-third-clouds-far-debug-nodeck
-    type: image
-    updated: [2026-12-07T16:09:48.000Z, agent:board]
-    box: [17960, 11660, 560]
-    src: images/third-clouds-far-debug-nodeck.webp
-    text: 'Diagnostic (b6d5e4353), the same pose with the deck march off and cirrus kept. The weave and both meridian hairlines go, so the deck march draws them. So do the white polar patches: those are deck cloud, not ice.'
-  - id: img-third-clouds-far-debug-lumpmid
-    type: image
-    updated: [2026-12-07T16:09:48.000Z, agent:board]
-    box: [17360, 12300, 560]
-    src: images/third-clouds-far-debug-lumpmid.webp
-    text: "Diagnostic (f685bc842), the same pose with the weather's lump pinned to its middle. The weave is gone and the two faint upright hairlines stay, so the weave is the lump noise beating against the pixels and the hairlines are something else."
-  - id: third-clouds-far-diag-note
-    type: sticky
-    updated: [2026-12-07T16:20:17.000Z, agent:board]
-    box: [17960, 12300, 560, yellow]
-    text: 'The three diagnostics are of pose "globe8k", whose base frame is the before at the top of this column; the 12-05 card "since-weave-8000km" is the same pose too.'
-  - id: img-third-clouds-far-fix-weave-before
-    type: image
-    updated: [2026-12-07T18:17:32.000Z, agent:board]
-    box: [17360, 12940, 560]
-    src: images/third-clouds-far-fix-weave-before.webp
-    text: 'Before, on the lead''s merged base ebf57f08. Pose "globe8k", 8,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. The frame shows: a houndstooth weave of the same small lump, over sea and land alike.'
-  - id: img-third-clouds-far-fix-weave-after
-    type: image
-    updated: [2026-12-07T18:17:32.000Z, agent:board]
-    box: [17960, 12940, 560]
-    src: images/third-clouds-far-fix-weave-after.webp
-    text: 'After, the same pose (35dc98ed5; frame at 42270867e). Fixed: the weather reads its lumps from the baked map, which never repeats, rather than from a 110 km tile, so the weave becomes an irregular mottle. Open: the mottle is even, blobs of one size over the whole disc, with no larger weather in it.'
-  - id: img-third-clouds-far-fix-wallpaper-before
-    type: image
-    updated: [2026-12-07T18:17:32.000Z, agent:board]
-    box: [17360, 13580, 560]
-    src: images/third-clouds-far-fix-wallpaper-before.webp
-    text: 'Before, on ebf57f08. Pose "wallpaper", 725 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot wallpaper:11.97849,8.60400,724811.6,17.1,14.9`. The frame shows: ragged pale and dark patches repeating in diagonal rows, like a wallpaper print.'
-  - id: img-third-clouds-far-fix-wallpaper-after
-    type: image
-    updated: [2026-12-07T18:17:32.000Z, agent:board]
-    box: [17960, 13580, 560]
-    src: images/third-clouds-far-fix-wallpaper-after.webp
-    text: 'After, the same pose and change. Fixed: the cloud fields no longer repeat. Open: they are now large smooth blobs, like a camouflage print, and the straight seam between the teal and the violet ground at the top runs on as before.'
-  - id: img-third-clouds-far-hairlines-before
-    type: image
-    updated: [2026-12-07T18:30:45.000Z, agent:board]
-    box: [17360, 14220, 560]
-    src: images/third-clouds-far-fix-weave-after.webp
-    text: 'Before: the weave fix''s after, two rows up, pixel for pixel (35dc98ed5). Pose "globe8k", 8,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. The frame shows: two faint vertical hairlines down the disc, along meridians, left of and through the land.'
-  - id: img-third-clouds-far-debug-nofar
-    type: image
-    updated: [2026-12-07T18:30:45.000Z, agent:board]
-    box: [17960, 14220, 560]
-    src: images/third-clouds-far-debug-nofar.webp
-    text: 'Diagnostic, after (77cff6b5d): the far square of the cloud shade map switched off. A failed hypothesis, the first of three on the hairlines: they stay where they were, column for column, so that square''s edge is not their cause. The frame with the deck emptied, above, has none, so they belong to the deck itself.'
-  - id: img-third-clouds-far-hairlines-before-2
-    type: image
-    updated: [2026-12-07T19:23:40.000Z, agent:board]
-    box: [17360, 14860, 560]
-    src: images/third-clouds-far-fix-weave-after.webp
-    text: 'Before: the weave fix''s after once more, pixel for pixel (35dc98ed5). Pose "globe8k", 8,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. The frame shows: the two faint meridian hairlines down the disc.'
-  - id: img-third-clouds-far-debug-nearer
-    type: image
-    updated: [2026-12-07T19:23:40.000Z, agent:board]
-    box: [17960, 14860, 560]
-    src: images/third-clouds-far-debug-nearer.webp
-    text: 'Diagnostic, after (751ae4b22): the clouds'' depth written 10% nearer. The hairlines go, column for column, and nothing else changes. So the clouds draw no hairline: something along those two meridians writes a depth nearer than the clouds'' front and cuts them away. The terrain''s tile columns lie on meridians there.'
-  - id: img-third-clouds-far-camo-wallpaper-before
-    type: image
-    updated: [2026-12-07T21:36:00.000Z, agent:board]
-    box: [17360, 15500, 560]
-    src: images/third-clouds-far-camo-wallpaper-before.webp
-    text: 'Before, pose "wallpaper", 725 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot wallpaper:11.97849,8.60400,724811.6,17.1,14.9`. The frame shows: far cloud fields as a flat two-tone camouflage, evenly filled patches with hard rims.'
-  - id: img-third-clouds-far-camo-wallpaper-after
-    type: image
-    updated: [2026-12-07T21:36:00.000Z, agent:board]
-    box: [17960, 15500, 560]
-    src: images/third-clouds-far-camo-wallpaper-after.webp
-    text: 'After, the same pose (96af4c9b1). Fixed: the weather''s lump is two octaves, frayed and shaped by one soft ramp instead of two hard thresholds, so density varies within a patch and the rims fade. Open, in both: the straight seam down the frame where the ground turns from teal to violet — the depth cut, per 5b48f1490 below.'
-  - id: img-third-clouds-far-camo-orbit-before
-    type: image
-    updated: [2026-12-07T21:36:00.000Z, agent:board]
-    box: [17360, 16140, 560]
-    src: images/third-clouds-far-camo-orbit-before.webp
-    text: 'Before, low orbit, 133 km up. Pose "orbit". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot orbit:8.02614,-5.23094,133462.9,172.3,37.9`. The frame shows: small heaps gathered into pale fields toward the horizon, with clearer sky between.'
-  - id: img-third-clouds-far-camo-orbit-after
-    type: image
-    updated: [2026-12-07T21:36:00.000Z, agent:board]
-    box: [17960, 16140, 560]
-    src: images/third-clouds-far-camo-orbit-after.webp
-    text: 'FAIL, a regression: the same pose and change. The heaps no longer gather into fields; they spread evenly over sea and land, denser than before, and the clear gaps are gone. Fixed by 832ac92f6, the lanes pair below.'
-  - id: img-third-clouds-far-lanes-orbit-before
-    type: image
-    updated: [2026-12-07T23:13:53.000Z, agent:board]
-    box: [17360, 16780, 560]
-    src: images/third-clouds-far-lanes-orbit-before.webp
-    text: 'Before, at 832ac92f6''s parent: heaps read the lump linearly, with a 0.3 floor. Pose "orbit". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot orbit:8.02614,-5.23094,133462.9,172.3,37.9`. The frame shows: heaps spread evenly to the horizon, no lanes.'
-  - id: img-third-clouds-far-lanes-orbit-after
-    type: image
-    updated: [2026-12-07T23:13:53.000Z, agent:board]
-    box: [17960, 16780, 560]
-    src: images/third-clouds-far-lanes-orbit-after.webp
-    text: 'After, the same pose (832ac92f6): heaps read the lump through 1.75 × smoothstep(0.2, 0.8). Fixed: clear lanes open between the fields again, and separate far fields show towards the horizon.'
-  - id: img-third-clouds-far-lanes-wallpaper-before
-    type: image
-    updated: [2026-12-07T23:13:53.000Z, agent:board]
-    box: [17360, 17420, 560]
-    src: images/third-clouds-far-lanes-wallpaper-before.webp
-    text: 'Before, the same change. Pose "wallpaper", 725 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot wallpaper:11.97849,8.60400,724811.6,17.1,14.9`. The frame shows: a pale haze of cloud over most of the frame, with specks.'
-  - id: img-third-clouds-far-lanes-wallpaper-after
-    type: image
-    updated: [2026-12-07T23:13:53.000Z, agent:board]
-    box: [17960, 17420, 560]
-    src: images/third-clouds-far-lanes-wallpaper-after.webp
-    text: 'After, the same pose and change. Fixed: clear sky opens between the cloud fields. Open: the specks remain (fixed by bbe69e500, below), and so does the straight teal/violet seam down the frame.'
-  - id: img-third-clouds-far-lanes-strafe-before
-    type: image
-    updated: [2026-12-07T23:13:53.000Z, agent:board]
-    box: [17360, 18060, 560]
-    src: images/third-clouds-far-lanes-strafe-before.webp
-    text: 'Regression check, before. Pose "strafe". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot strafe:12.00847,0.07859,562.0,18.5,23.5`. The frame shows: heaps along the horizon over the river bend.'
-  - id: img-third-clouds-far-lanes-strafe-after
-    type: image
-    updated: [2026-12-07T23:13:53.000Z, agent:board]
-    box: [17960, 18060, 560]
-    src: images/third-clouds-far-lanes-strafe-after.webp
-    text: 'After, the same pose and change. No regression: heap sizes unchanged, one more heap left of centre.'
-  - id: img-third-clouds-far-lanes-veil-a-before
-    type: image
-    updated: [2026-12-07T23:13:53.000Z, agent:board]
-    box: [17360, 18700, 560]
-    src: images/third-clouds-far-lanes-veil-a-before.webp
-    text: 'Regression check, before. Pose "veil-a". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot veil-a:12.01418,0.06117,562.0,18.5,23.5`. The frame shows: three heaps on the horizon, a faint ghost over the river at the right.'
-  - id: img-third-clouds-far-lanes-veil-a-after
-    type: image
-    updated: [2026-12-07T23:13:53.000Z, agent:board]
-    box: [17960, 18700, 560]
-    src: images/third-clouds-far-lanes-veil-a-after.webp
-    text: 'After, the same pose and change. Heap sizes unchanged; a near heap now stands at the right edge, hanging the veil-a curtain below it.'
-  - id: img-third-clouds-far-lanes-haze700-before
-    type: image
-    updated: [2026-12-07T23:13:53.000Z, agent:board]
-    box: [17360, 19340, 560]
-    src: images/third-clouds-far-lanes-haze700-before.webp
-    text: 'Regression check, before. Pose "haze700". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot haze700:10.15142,-0.35535,695.1,359.9,19.9`. The frame shows: the big heap at the left, small ones along the horizon.'
-  - id: img-third-clouds-far-lanes-haze700-after
-    type: image
-    updated: [2026-12-07T23:13:53.000Z, agent:board]
-    box: [17960, 19340, 560]
-    src: images/third-clouds-far-lanes-haze700-after.webp
-    text: 'After, the same pose and change. No regression.'
-  - id: img-third-clouds-far-debug-lumppaint-orbit
-    type: image
-    updated: [2026-12-07T23:13:53.000Z, agent:board]
-    box: [17360, 19980, 560]
-    src: images/third-clouds-far-debug-lumppaint-orbit.webp
-    text: 'Diagnostic, pose "orbit" (5b48f1490): the lump as the heaps read it, painted ×3, white high, dark low. The far stretch reads a lump under 0.25, the near field 0.5–0.75.'
-  - id: img-third-clouds-far-debug-lumpbands-orbit
-    type: image
-    updated: [2026-12-07T23:13:53.000Z, agent:board]
-    box: [17960, 19980, 560]
-    src: images/third-clouds-far-debug-lumpbands-orbit.webp
-    text: 'Diagnostic, the same pose: the lump in bands, with the told and lump-fade terms.'
-  - id: img-third-clouds-far-debug-lumppaint-wallpaper
-    type: image
-    updated: [2026-12-07T23:13:53.000Z, agent:board]
-    box: [17360, 20620, 560]
-    src: images/third-clouds-far-debug-lumppaint-wallpaper.webp
-    text: 'Diagnostic, the lump painted at pose "wallpaper".'
-  - id: img-third-clouds-far-debug-lumpbands-wallpaper
-    type: image
-    updated: [2026-12-07T23:13:53.000Z, agent:board]
-    box: [17960, 20620, 560]
-    src: images/third-clouds-far-debug-lumpbands-wallpaper.webp
-    text: 'Diagnostic, the lump in bands at pose "wallpaper". The straight teal/violet seam is the depth cut, not the shade map: it shows with the cloud''s own front and is gone with a nearer one.'
-  - id: img-third-clouds-far-debug-deckpaint-wallpaper
-    type: image
-    updated: [2026-12-07T23:46:52.000Z, agent:board]
-    box: [17360, 21260, 560]
-    src: images/third-clouds-far-debug-deckpaint-wallpaper.webp
-    text: 'Diagnostic, pose "wallpaper" (35292d499). Red: the far deck''s sheet; green: the cirrus; blue: the heaps'' cover from `amount`. Blue nearly everywhere, no green; the two purple spots, sheet over cover, sit where the two white sticker ovals sit in the wallpaper frames. The 725 km stickers are the sheet''s patches.'
-  - id: img-third-clouds-far-debug-deckpaint-globe8k
-    type: image
-    updated: [2026-12-07T23:46:52.000Z, agent:board]
-    box: [17960, 21260, 560]
-    src: images/third-clouds-far-debug-deckpaint-globe8k.webp
-    text: 'Diagnostic, the same paint at pose "globe8k", 8,000 km up: the sheet shows only as purple patches at the white sticker shapes, near the poles and one strip at the top right.'
-  - id: img-third-clouds-far-specks-wallpaper-before
-    type: image
-    updated: [2026-12-08T00:44:06.000Z, agent:board]
-    box: [17360, 21900, 560]
-    src: images/third-clouds-far-specks-wallpaper-before.webp
-    text: 'Before, at bbe69e500''s parent. Pose "wallpaper", 725 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot wallpaper:11.97849,8.60400,724811.6,17.1,14.9`. The frame shows: cloud fields with clear lanes, the lower ones salted with white specks.'
-  - id: img-third-clouds-far-specks-wallpaper-after
-    type: image
-    updated: [2026-12-08T00:44:06.000Z, agent:board]
-    box: [17960, 21900, 560]
-    src: images/third-clouds-far-specks-wallpaper-after.webp
-    text: 'After, the same pose (bbe69e500): far heaps hand over to the deck before they shrink to specks. Fixed: the specks are gone and the fields read as soft cloud; the lanes stay.'
-  - id: img-third-clouds-far-specks-orbit-before
-    type: image
-    updated: [2026-12-08T00:44:06.000Z, agent:board]
-    box: [17360, 22540, 560]
-    src: images/third-clouds-far-specks-orbit-before.webp
-    text: 'Before, the same change. Pose "orbit". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot orbit:8.02614,-5.23094,133462.9,172.3,37.9`. The frame shows: heaps to the horizon, the far fields a fine speckle.'
-  - id: img-third-clouds-far-specks-orbit-after
-    type: image
-    updated: [2026-12-08T00:44:06.000Z, agent:board]
-    box: [17960, 22540, 560]
-    src: images/third-clouds-far-specks-orbit-after.webp
-    text: 'After, the same pose and change. Fixed: towards the horizon the speckle gives way to soft deck patches; the near heaps are unchanged.'
-  - id: img-third-clouds-far-specks-early-orbit-before
-    type: image
-    updated: [2026-12-08T00:44:06.000Z, agent:board]
-    box: [17360, 23180, 560]
-    src: images/third-clouds-far-specks-orbit-before.webp
-    text: 'Before, the same frame as above, for the first try. Pose "orbit".'
-  - id: img-third-clouds-far-specks-early-orbit-after
-    type: image
-    updated: [2026-12-08T00:44:06.000Z, agent:board]
-    box: [17960, 23180, 560]
-    src: images/third-clouds-far-specks-early-orbit-after.webp
-    text: 'FAIL, the first try at the hand-over, not kept: a milky veil lies over the middle distance and washes out the heaps there.'
-  - id: img-third-clouds-far-stickers-wallpaper-before
-    type: image
-    updated: [2026-12-08T01:37:16.000Z, agent:board]
-    box: [17360, 23820, 560]
-    src: images/third-clouds-far-stickers-wallpaper-before.webp
-    text: 'Before, at e52bf1d6a''s parent. Pose "wallpaper", 725 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot wallpaper:11.97849,8.60400,724811.6,17.1,14.9`. The frame shows: hard-edged white ovals in clear sky at the fringes of the cloud fields, like stickers.'
-  - id: img-third-clouds-far-stickers-wallpaper-after
-    type: image
-    updated: [2026-12-08T01:37:16.000Z, agent:board]
-    box: [17960, 23820, 560]
-    src: images/third-clouds-far-stickers-wallpaper-after.webp
-    text: 'After, the same pose (e52bf1d6a). Fixed: the ovals turn into soft veils the ground shows through. A thin patch of the far deck''s sheet now lets light through in proportion to how much of it there is; before, a few percent of it was already opaque.'
-  - id: img-third-clouds-far-stickers-globe8k-before
-    type: image
-    updated: [2026-12-08T01:37:16.000Z, agent:board]
-    box: [17360, 24460, 560]
-    src: images/third-clouds-far-stickers-globe8k-before.webp
-    text: 'Before, the same change. Pose "globe8k", 8,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. The frame shows: solid white blots on the disc, the big one up top and smaller ones at the left limb.'
-  - id: img-third-clouds-far-stickers-globe8k-after
-    type: image
-    updated: [2026-12-08T01:37:16.000Z, agent:board]
-    box: [17960, 24460, 560]
-    src: images/third-clouds-far-stickers-globe8k-after.webp
-    text: 'After, the same pose and change: the blots soften at their edges and go thin where the sheet is thin; 1.3% of pixels moved.'
-  - id: img-third-clouds-far-stickers-deck-under-before
-    type: image
-    updated: [2026-12-08T01:37:16.000Z, agent:board]
-    box: [17360, 25100, 560]
-    src: images/third-clouds-far-stickers-deck-under-before.webp
-    text: 'Before, the same change. Pose "deck-under", 50 m up under a full deck. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot deck-under:32.018,-11.737,50,0,30`. The frame shows: a grey overcast over open sea.'
-  - id: img-third-clouds-far-stickers-deck-under-after
-    type: image
-    updated: [2026-12-08T01:37:16.000Z, agent:board]
-    box: [17960, 25100, 560]
-    src: images/third-clouds-far-stickers-deck-under-after.webp
-    text: 'After, the same pose and change: unchanged pixel for pixel. A whole sheet still gets full water.'
-  - id: img-third-clouds-far-stickers-deck-above-before
-    type: image
-    updated: [2026-12-08T01:37:16.000Z, agent:board]
-    box: [17360, 25740, 560]
-    src: images/third-clouds-far-stickers-deck-above-before.webp
-    text: 'Before, the same change. Pose "deck-above", 6 km up over the same deck. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot deck-above:32.018,-11.737,6000,0,10`. The frame shows: an unbroken white cloud top to the horizon.'
-  - id: img-third-clouds-far-stickers-deck-above-after
-    type: image
-    updated: [2026-12-08T01:37:16.000Z, agent:board]
-    box: [17960, 25740, 560]
-    src: images/third-clouds-far-stickers-deck-above-after.webp
-    text: 'After, the same pose and change: unchanged pixel for pixel.'
-  - id: img-third-clouds-far-woven-toldpaint
-    type: image
-    updated: [2026-12-08T02:24:22.000Z, agent:board]
-    box: [17360, 26380, 560]
-    src: images/third-clouds-far-woven-debug-toldpaint-orbit.webp
-    text: 'Diagnostic, pose "orbit" (f01501302), for the woven patch: faint streaks toward the horizon between the heaps, a few pixels apart. Red is where heaps are still told apart (told 1); grey and yellow the band below it. The patch sits where told starts to fall.'
-  - id: img-third-clouds-far-woven-noclouds
-    type: image
-    updated: [2026-12-08T02:24:22.000Z, agent:board]
-    box: [17960, 26380, 560]
-    src: images/third-clouds-far-woven-debug-noclouds-orbit.webp
-    text: 'Diagnostic, pose "orbit": the cloud march lets everything through, sea and cloud shadows kept. The patch is gone, so the cloud march draws it.'
-  - id: img-third-clouds-far-woven-nosmall
-    type: image
-    updated: [2026-12-08T02:24:22.000Z, agent:board]
-    box: [17360, 27020, 560]
-    src: images/third-clouds-far-woven-debug-nosmall-orbit.webp
-    text: 'FAIL, not kept, pose "orbit": the small heaps removed. The patch stays.'
-  - id: img-third-clouds-far-woven-stepfull
-    type: image
-    updated: [2026-12-08T02:24:22.000Z, agent:board]
-    box: [17960, 27020, 560]
-    src: images/third-clouds-far-woven-debug-stepfull-orbit.webp
-    text: 'FAIL, not kept, pose "orbit" (d73c545a9): the march skips clear stretches only where told is 1, and takes the plain stride elsewhere. The patch stays.'
-  - id: img-third-clouds-far-woven-hardtold
-    type: image
-    updated: [2026-12-08T02:24:22.000Z, agent:board]
-    box: [17360, 27660, 560]
-    src: images/third-clouds-far-woven-debug-hardtold-orbit.webp
-    text: 'FAIL, not kept, pose "orbit": the told blend in the deck''s water made a hard switch at 0.5. The patch stays. Rays running out of their 128 steps are ruled out too (clouds-walker: none in the patch does), and so is the lump (087e07ce4, below). The lumps noise''s 110 km tile repeating is still open.'
-  - id: img-third-clouds-far-woven-tests
-    type: image
-    updated: [2026-12-08T02:24:22.000Z, agent:board]
-    box: [17960, 27660, 560]
-    src: images/third-clouds-far-woven-debug-woven-tests-orbit.webp
-    text: 'Diagnostic, pose "orbit", a crop of the patch: as it is, then with the march confined, then with the hard switch. The streaks are the same in all three.'
-  - id: img-third-clouds-far-debug-carpetpaint-orbit
-    type: image
-    updated: [2026-12-08T02:36:20.000Z, agent:board]
-    box: [17360, 28300, 560]
-    src: images/third-clouds-far-debug-carpetpaint-orbit.webp
-    text: 'Diagnostic, pose "orbit" (89f56c3fe), for the carpet: heaps standing evenly over orbit''s near half. Red is the weather''s lump, green where the heaps'' crowd clamps at full, blue the cover; pale is all three at full. The near half is one pale stretch: the lump sits pinned at its top across a crest about 170 km wide, so the crowd clamps and every heap gets the same share. No fix yet.'
-  - id: img-third-clouds-far-debug-carpetpaint-wallpaper
-    type: image
-    updated: [2026-12-08T02:36:20.000Z, agent:board]
-    box: [17960, 28300, 560]
-    src: images/third-clouds-far-debug-carpetpaint-wallpaper.webp
-    text: 'Diagnostic, the same paint at pose "wallpaper", 725 km up: the pale clamped stretches are separate islands between violet and red, so the fields here still have gaps.'
-  - id: img-third-clouds-far-debug-amountpaint-globe8k
-    type: image
-    updated: [2026-12-08T02:49:08.000Z, agent:board]
-    box: [17360, 28940, 560]
-    src: images/third-clouds-far-debug-amountpaint-globe8k.webp
-    text: 'Diagnostic, pose "globe8k", 8,000 km up (52e83101a), for the globe''s two-tone. Red is the heaps'' cover, green four times the share of sky the far heaps hide, blue the sheet. The share mottles red against yellow in blocks the size of the weather map''s texels, while the cover holds steady.'
-  - id: img-third-clouds-far-debug-amountpaint-globe15k
-    type: image
-    updated: [2026-12-08T02:49:08.000Z, agent:board]
-    box: [17960, 28940, 560]
-    src: images/third-clouds-far-debug-amountpaint-globe15k.webp
-    text: 'Diagnostic, the same paint at pose "globe15k", 15,000 km up: the share is even, since the lump has settled to its middle this far out. So the two-tone comes from the lump read through its ramps at half a map texel, not from the amount. No fix yet.'
-  - id: img-third-clouds-far-carpet
-    type: image
-    updated: [2026-12-08T05:02:00.000Z, agent:board]
-    box: [17360, 29580, 560]
-    src: images/third-clouds-far-carpet-haze700.webp
-    text: 'FAIL, reverted (087e07ce4), pose "haze700", before above, after below: the heaps'' crowd capped lower so orbit''s near half stops standing at full (78% → 49% of the frame). The crowd only moved into the lanes: the grey veil on the left comes back as a solid dome, and from 725 km the gaps between fields wash to haze. No woven streak moved, so the lump does not draw them.'
-  - id: img-third-clouds-far-lattice
-    type: image
-    updated: [2026-12-08T05:02:00.000Z, agent:board]
-    box: [17960, 29580, 560]
-    src: images/third-clouds-far-lattice-cirrus-h076.webp
-    text: 'Diagnostic, pose "h076", 60 km up looking down (f831776b7): as drawn on the left, cirrus off on the right. The 60 km lattice goes with the cirrus, whose streak noise repeats every 6.8 km. Of seven parts taken out one at a time, only this one removes it. Cure proposed, not built.'
   - id: z-third-rivers
     type: zone
-    updated: [2026-12-07T23:46:08.000Z, agent:board]
-    box: [18640, 10760, 1240, 11800, blue]
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [18640, 10760, 1240, 3900, blue]
     text: 'Rivers, 12-07'
+  - id: img-third-story-rivers-banks
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [18680, 11020, 1160]
+    src: images/third-story-rivers-banks.webp
+    text: 'Fixed (d484047a0), pose "banks-torn": a tile and its parent cut the banks alike, so the notch in the far ridge is gone. The river now ends at the foot of the ridge, with no valley through it.'
+  - id: img-third-story-rivers-web
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [18680, 11620, 1160]
+    src: images/third-story-rivers-web.webp
+    text: 'Fixed (5403d0aa0, then 591db87fc), pose "globe8k": rivers lifted for depth rose above the cloud deck and drew a dark web over the planet. The lift now stays under the deck.'
+  - id: img-third-story-rivers-grey-strip
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [18680, 12220, 1160]
+    src: images/third-story-rivers-grey-strip.webp
+    text: 'Fixed (b3be01d64), pose "valley-1500": the grey shelves along both banks go. The channel''s depth bias now grows with distance, per pixel.'
+  - id: img-third-story-rivers-confluence
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [18680, 12820, 1160]
+    src: images/third-story-rivers-confluence.webp
+    text: 'Fixed (bf697f593), pose "confluence-466m", each river painted 35% red: the big triangle where the tributary blended twice is gone, because the greater river now draws first.'
+  - id: img-third-story-rivers-elbow
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [18680, 13420, 1160]
+    src: images/third-story-rivers-elbow.webp
+    text: 'Fixed (3b6b07125), pose "e2": a bend''s arms slide within a segment instead of leaping a whole one, so the ribbon no longer folds into a stair-stepped wedge.'
+  - id: img-third-story-rivers-flood
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [18680, 14020, 1160]
+    src: images/third-story-rivers-flood.webp
+    text: 'Fixed (784cc26e1), pose "river", fine tiles held back as in flight: river water over a stand-in tile is pushed back like its land, so the grey rectangles go.'
   - id: third-rivers-todo
     type: sticky
     updated: [2026-12-07T15:43:23.000Z, agent:board]
     box: [18680, 10840, 1160, yellow]
     text: 'To fix: the torn banks (a notched far ridge at rest; slabs and see-through ground while tiles load), the grey flood strip, the hard elbow, the lake staircase, the 466 m confluence seam.'
-  - id: img-third-rivers-banks-before
-    type: image
-    updated: [2026-12-07T16:01:23.000Z, agent:board]
-    box: [18680, 11020, 560]
-    src: images/third-rivers-banks-before.webp
-    text: 'Before. Pose "banks-torn", 65 m over a forested slope looking upriver. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot banks-torn:9.51761,7.78774,64.5,33.0,7.8`. The frame shows: the river running into a boxy notch through the far ridge, its walls bare and sheer, with sky in the gap.'
-  - id: img-third-rivers-banks-after
-    type: image
-    updated: [2026-12-07T16:01:23.000Z, agent:board]
-    box: [19280, 11020, 560]
-    src: images/third-rivers-banks-after.webp
-    text: 'After, the same pose (fix d484047a0, frame 516c7cc93). Fixed: a tile and its parent cut the banks alike, so the notch is gone and the far ridge runs unbroken. The river now ends at the foot of that ridge with no valley through it.'
-  - id: img-third-rivers-grey-strip-before
-    type: image
-    updated: [2026-12-07T16:55:03.000Z, agent:board]
-    box: [18680, 11660, 560]
-    src: images/third-rivers-grey-strip-before.webp
-    text: 'Before. Pose "valley-1500", 1.5 km over a river valley looking downstream. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot valley-1500:-2.3006,-2.7891,1500,290`. The frame shows: a grey shelf along the left bank, ragged and speckled at its edge, and a teal one along the right.'
-  - id: img-third-rivers-grey-strip-after
-    type: image
-    updated: [2026-12-07T16:55:03.000Z, agent:board]
-    box: [19280, 11660, 560]
-    src: images/third-rivers-grey-strip-after.webp
-    text: "After, the same pose (fix b3be01d64, frame db68cebf1). Fixed: the channel's depth bias lives in the fragment and grows with distance, so both shelves are gone. A thin speckled sliver remains along the near left bank, and the right bank is a treeless band of grass."
-  - id: img-third-rivers-confluence-before
-    type: image
-    updated: [2026-12-07T17:29:02.000Z, agent:board]
-    box: [18680, 12300, 560]
-    src: images/third-rivers-confluence-before.webp
-    text: 'Before. Pose "confluence-466m", 466 m over a broad river where a tributary joins. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot confluence-466m:12.15963,0.15742,466.0,4.4,4.3`. The frame shows: a paler wedge on the water at the junction, edged by a straight seam.'
-  - id: img-third-rivers-confluence-after
-    type: image
-    updated: [2026-12-07T17:29:02.000Z, agent:board]
-    box: [19280, 12300, 560]
-    src: images/third-rivers-confluence-after.webp
-    text: 'After, the same pose (fix bf697f593, frames 316c71993). Fixed, with a residue: ribbons write depth and the greater river draws first, so the tributary blends once and the wedge is gone. A faint straight sliver still crosses the water below the junction.'
-  - id: img-third-rivers-confluence-paint-before
-    type: image
-    updated: [2026-12-07T17:29:02.000Z, agent:board]
-    box: [18680, 12940, 560]
-    src: images/third-rivers-confluence-paint-before.webp
-    text: 'Diagnostic, before, the same pose: every river painted flat red at 35%, so a pixel blended twice shows darker. A large bright triangle at the junction and a long thin spike running left from it.'
-  - id: img-third-rivers-confluence-paint-after
-    type: image
-    updated: [2026-12-07T17:29:02.000Z, agent:board]
-    box: [19280, 12940, 560]
-    src: images/third-rivers-confluence-paint-after.webp
-    text: 'Diagnostic, after. The triangle is gone; a small patch at the junction tip and a fainter spike remain. The darker rim along the left bank is in both frames.'
-  - id: img-third-rivers-elbow-before
-    type: image
-    updated: [2026-12-07T19:22:41.000Z, agent:board]
-    box: [18680, 13580, 560]
-    src: images/third-rivers-elbow-before.webp
-    text: 'Before. Pose "e2", 300 m up looking down on a river elbow. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot e2:4.35332,17.00961,300,0,-35`. The frame shows: a pale wedge with a stair-stepped edge on the water, where the ribbon folds at the bend.'
-  - id: img-third-rivers-elbow-after
-    type: image
-    updated: [2026-12-07T19:22:41.000Z, agent:board]
-    box: [19280, 13580, 560]
-    src: images/third-rivers-elbow-after.webp
-    text: 'After, the same pose (3b6b07125; frames at 6190a2e30). Fixed: a bend''s arms slide within a segment instead of leaping a whole one, so the ribbon no longer folds and the wedge is gone. Open: at the top left, where the ribbon crosses wide still water (the lakes, defect 6), a fan of pale facets shows plainer than before.'
-  - id: img-third-rivers-elbow-end-before
-    type: image
-    updated: [2026-12-07T19:22:41.000Z, agent:board]
-    box: [18680, 14220, 560]
-    src: images/third-rivers-elbow-end-before.webp
-    text: 'Before. Pose "e3", 300 m up over a wide river. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot e3:19.59181,7.59674,300,0,-35`. The frame shows: a straight pale cut running diagonally across the water along the left bank.'
-  - id: img-third-rivers-elbow-end-after
-    type: image
-    updated: [2026-12-07T19:22:41.000Z, agent:board]
-    box: [19280, 14220, 560]
-    src: images/third-rivers-elbow-end-after.webp
-    text: 'After, the same pose and change. Fixed: the straight cut is gone and the water reaches the bank. Open: at the right, a pale streak and a pale wedge from the same lake facets, both plainer than in the before.'
-  - id: img-third-rivers-loading-before
-    type: image
-    updated: [2026-12-07T19:23:40.000Z, agent:board]
-    box: [18680, 14860, 560]
-    src: images/third-rivers-loading-before.webp
-    text: 'Before, at 4fb76d4b5, on a diagnostic build (not committed) that holds back every fine tile whose x + y is odd, so fine tiles and stand-ins lie side by side as in flight. Pose "river". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot river:-1.18493,6.13635,1063.1,76.4,17.2`. The frame shows: pink upright slabs along both banks, dark purple patches on the left one, a flat blue-grey slab.'
-  - id: img-third-rivers-loading-after
-    type: image
-    updated: [2026-12-07T19:23:40.000Z, agent:board]
-    box: [19280, 14860, 560]
-    src: images/third-rivers-loading-after.webp
-    text: 'After, at 6190a2e30 on the same diagnostic build (frames at 0f9df1920). Fixed by b3be01d64 and d484047a0: the slabs and patches are gone. Open: one stand-in square still shows the ribbon''s full flood width as a pale band, at the bottom of the frame. Fixed by 784cc26e1, the flood-rect pair below.'
-  - id: img-third-rivers-overlap-e2-before
-    type: image
-    updated: [2026-12-07T20:15:19.000Z, agent:board]
-    box: [18680, 15500, 560]
-    src: images/third-rivers-overlap-e2-before.webp
-    text: 'Before: a wide river winding inside its own flood, 300 m up, looking 35° down. Pose "e2". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot e2:4.35332,17.00961,300,0,-35`. The frame shows: at the left, dark-blue and pale triangles laid over the deep water, where the segment drawn first took each pixel.'
-  - id: img-third-rivers-overlap-e2-after
-    type: image
-    updated: [2026-12-07T20:15:19.000Z, agent:board]
-    box: [19280, 15500, 560]
-    src: images/third-rivers-overlap-e2-after.webp
-    text: 'After, the same pose (b3ad43078, frames at 96709f156). Improved: where the ribbon overlaps itself the deeper water wins, and the sharp triangles are gone. Open: a softer pale wedge at the left, bounded by straight lines across the river.'
-  - id: img-third-rivers-overlap-e3-before
-    type: image
-    updated: [2026-12-07T20:15:19.000Z, agent:board]
-    box: [18680, 16140, 560]
-    src: images/third-rivers-overlap-e3-before.webp
-    text: 'Before, pose "e3". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot e3:19.59181,7.59674,300,0,-35`. The frame shows: a pink-grey stair-stepped strip down the right edge, and a pale wedge in the lower right.'
-  - id: img-third-rivers-overlap-e3-after
-    type: image
-    updated: [2026-12-07T20:15:19.000Z, agent:board]
-    box: [19280, 16140, 560]
-    src: images/third-rivers-overlap-e3-after.webp
-    text: 'After, the same pose and change. Improved: the pink-grey strip is gone. Open: the pale wedge in the lower right stays, and a paler band now runs down the right side, both cut by straight lines across the river.'
-  - id: img-third-rivers-clouds-globe8k-before
-    type: image
-    updated: [2026-12-07T20:30:34.000Z, agent:board]
-    box: [18680, 16780, 560]
-    src: images/third-rivers-clouds-globe8k-before.webp
-    text: 'Before, from orbit at the operator''s width. Pose "globe8k", 8,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. The frame shows: a crisp dark web of river lines across the island, drawn over the clouds, because a far channel was lifted toward the eye by 3% of its distance (240 km here).'
-  - id: img-third-rivers-clouds-globe8k-after
-    type: image
-    updated: [2026-12-07T21:23:49.000Z, agent:board]
-    box: [19280, 16780, 560]
-    src: images/third-rivers-clouds-globe8k-after.webp
-    text: 'After, the same pose (5403d0aa0). Fixed: the lift is capped at 300 m, so the rivers sit under the cloud deck and the web is gone. Open, in both: the two meridian hairlines, from a separate cause. Superseded by 591db87fc, in the rows below: the web was holes in the cloud veil, not rivers drawn over it.'
-  - id: img-third-rivers-deck-globe15k-h6-before
-    type: image
-    updated: [2026-12-07T21:23:49.000Z, agent:board]
-    box: [18680, 17420, 560]
-    src: images/third-rivers-deck-globe15k-h6-before.webp
-    text: 'Before, from orbit at 6 o''clock. Pose "globe15k-h6", 15,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot globe15k-h6:8.02614,-5.23094,15000000,0,0,6`. The frame shows: a fine web of dark lines over the island. They are holes in the cloud veil: rivers lifted hundreds of km toward the eye won the depth test, so every cloud along them was dropped.'
-  - id: img-third-rivers-deck-globe15k-h6-after
-    type: image
-    updated: [2026-12-07T21:23:49.000Z, agent:board]
-    box: [19280, 17420, 560]
-    src: images/third-rivers-deck-globe15k-h6-after.webp
-    text: 'After, the same pose (591db87fc, frames at 7a062f79e). Fixed: the lift is held under the cloud deck''s floor, so the veil is whole and the web is gone. The rivers'' own water is about 1% opaque at this range, so the land reads with no rivers at all. Three small white spots on the land, faint before, now show plainer.'
-  - id: img-third-rivers-deck-orbit-before
-    type: image
-    updated: [2026-12-07T21:23:49.000Z, agent:board]
-    box: [18680, 18060, 560]
-    src: images/third-rivers-deck-orbit-before.webp
-    text: 'Before, low orbit, 133 km up. Pose "orbit". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot orbit:8.02614,-5.23094,133462.9,172.3,37.9`. The frame shows: scattered small white clouds over sea and land, a faint crosshatch on the water.'
-  - id: img-third-rivers-deck-orbit-after
-    type: image
-    updated: [2026-12-07T21:23:49.000Z, agent:board]
-    box: [19280, 18060, 560]
-    src: images/third-rivers-deck-orbit-after.webp
-    text: 'After, the same pose and change: the same frame, all but about 50 pixels, so the change spares the low orbit.'
-  - id: img-third-rivers-deck-globe8k-before
-    type: image
-    updated: [2026-12-07T21:23:49.000Z, agent:board]
-    box: [18680, 18700, 560]
-    src: images/third-rivers-clouds-globe8k-before.webp
-    text: 'Before: the 5403d0aa0 before, two rows up. Pose "globe8k", 8,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. The frame shows: the dark web over the island.'
-  - id: img-third-rivers-deck-globe8k-after
-    type: image
-    updated: [2026-12-07T21:23:49.000Z, agent:board]
-    box: [19280, 18700, 560]
-    src: images/third-rivers-deck-globe8k-after.webp
-    text: 'After, the same pose and change. Fixed: the web is gone. Pixel for pixel the same as the 5403d0aa0 after, so at this height the two caps agree. Open: the two meridian hairlines.'
-  - id: img-third-rivers-deck-globe15k-h6-red-probe
-    type: image
-    updated: [2026-12-07T21:23:49.000Z, agent:board]
-    box: [18680, 19340, 560]
-    src: images/third-rivers-deck-globe15k-h6-red-probe.webp
-    text: 'Diagnostic, pose "globe15k-h6", not committed: the river ribbon painted red. It covers the island, so under the new cap the rivers still pass the depth test over the land and are drawn, only nearly clear. Whether far rivers should show from orbit is a look choice, left with the lead.'
-  - id: img-third-rivers-lift-slant300-before
-    type: image
-    updated: [2026-12-07T22:31:31.000Z, agent:board]
-    box: [18680, 19980, 560]
-    src: images/third-rivers-lift-slant300-before.webp
-    text: 'Before, at 81c0da4a8''s parent: a far river''s lift was the room under the deck times the ray''s rise, the wrong way round. Pose "slant300", 300 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot slant300:8.02614,-5.23094,300000,0,0`. The frame shows: teal land flecked with small white clouds, blue water at the top and a small lake.'
-  - id: img-third-rivers-lift-slant300-after
-    type: image
-    updated: [2026-12-07T22:31:31.000Z, agent:board]
-    box: [19280, 19980, 560]
-    src: images/third-rivers-lift-slant300-after.webp
-    text: 'After, the same pose (81c0da4a8): the lift is the room under the deck divided by the ray''s rise. Fixed in the algebra; no visible change, at most 5 levels.'
-  - id: img-third-rivers-lift-globe15k-h6-before
-    type: image
-    updated: [2026-12-07T22:31:31.000Z, agent:board]
-    box: [18680, 20620, 560]
-    src: images/third-rivers-lift-globe15k-h6-before.webp
-    text: 'Before, the same change. Pose "globe15k-h6". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe15k-h6:8.02614,-5.23094,15000000,0,0,6`. The frame shows: the globe from 15,000 km at 06:00, the sun at the left.'
-  - id: img-third-rivers-lift-globe15k-h6-after
-    type: image
-    updated: [2026-12-07T22:31:31.000Z, agent:board]
-    box: [19280, 20620, 560]
-    src: images/third-rivers-lift-globe15k-h6-after.webp
-    text: 'After, the same pose and change. No visible change.'
-  - id: img-third-rivers-lift-orbit-before
-    type: image
-    updated: [2026-12-07T22:31:31.000Z, agent:board]
-    box: [18680, 21260, 560]
-    src: images/third-rivers-lift-orbit-before.webp
-    text: 'Before, the same change. Pose "orbit", 133 km straight down (not the board''s tilted orbit). `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot orbit:8.02614,-5.23094,133463,0,0`. The frame shows: teal land under small white clouds, a blue lake.'
-  - id: img-third-rivers-lift-orbit-after
-    type: image
-    updated: [2026-12-07T22:31:31.000Z, agent:board]
-    box: [19280, 21260, 560]
-    src: images/third-rivers-lift-orbit-after.webp
-    text: 'After, the same pose and change. No visible change.'
-  - id: img-third-rivers-flood-rect-before
-    type: image
-    updated: [2026-12-07T23:46:08.000Z, agent:board]
-    box: [18680, 21900, 560]
-    src: images/third-rivers-flood-rect-before.webp
-    text: 'Before, at 784cc26e1''s parent, on the same held-back diagnostic build as the loading pair. Pose "river". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot river:-1.18493,6.13635,1063.1,76.4,17.2`. The frame shows: the river as a thin line through the stand-in squares, a flat grey rectangle of its full flood width at the bottom, and a small one partway up.'
-  - id: img-third-rivers-flood-rect-after
-    type: image
-    updated: [2026-12-07T23:46:08.000Z, agent:board]
-    box: [19280, 21900, 560]
-    src: images/third-rivers-flood-rect-after.webp
-    text: 'After, the same pose (784cc26e1): river water over a stand-in is pushed back as its land is. Fixed: both grey rectangles are gone and the river runs on unbroken through the stand-ins. Only pixels inside the two rectangles change.'
   - id: z-third-light
     type: zone
-    updated: [2026-12-07T20:34:17.000Z, agent:board]
-    box: [19960, 10760, 1240, 6040, blue]
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [19960, 10760, 1240, 2700, blue]
     text: "The planet's light from orbit, 12-07"
+  - id: img-third-story-light-night
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [20000, 11020, 1160]
+    src: images/third-story-light-night.webp
+    text: 'Fixed (de60062d), pose "globe": the night side gets a night fill of its own, so it reads as a dark ball with its rim visible instead of vanishing into space.'
+  - id: img-third-story-light-moon
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [20000, 11620, 1160]
+    src: images/third-story-light-moon.webp
+    text: 'Fixed (53e5ea6b), pose "globe": a moon-shaped oval of light on the night side is gone; the night''s lamps are seen with the eye''s own adaptation.'
+  - id: img-third-story-light-space
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [20000, 12220, 1160]
+    src: images/third-story-light-space.webp
+    text: 'Fixed (5cee3b0ff), pose "globe-h6": from orbit, space behind the globe was full of the night sky''s glow. The glow now thins with the air above the eye: black space, stars, a bright sun.'
+  - id: img-third-story-light-veil
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [20000, 12820, 1160]
+    src: images/third-story-light-veil.webp
+    text: 'Diagnostic, pose "globe": with the clouds left out the land reads clearly and the sea is deep blue, so the pale veil over the globe is the clouds'', not the light''s.'
   - id: third-light-todo
     type: sticky
     updated: [2026-12-07T15:43:23.000Z, agent:board]
     box: [20000, 10840, 1160, yellow]
     text: 'To fix: the cover, sticker patches, the glint oval, the night sheen, the pink rim, pale land.'
-  - id: img-third-light-globe-before
-    type: image
-    updated: [2026-12-07T15:43:23.000Z, agent:board]
-    box: [20000, 11020, 560]
-    src: images/third-light-globe-before.webp
-    text: 'Before. Pose "globe", 15,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot globe:8.02614,-5.23094,15000000,0,0`. The frame shows: the night side flat black, its edge lost against space but for a pale sheen at the right limb.'
-  - id: img-third-light-globe-after
-    type: image
-    updated: [2026-12-07T15:43:23.000Z, agent:board]
-    box: [20600, 11020, 560]
-    src: images/third-light-globe-after.webp
-    text: "After, the same pose (ab2e0f20, code de60062d). Fixed: the night side takes a night fill of its own rather than the eye's, so it reads as a dark ball with darker land on it, its rim visible. The pale sheen at the right limb is still there."
-  - id: img-third-light-globe-moon-before
-    type: image
-    updated: [2026-12-07T16:41:20.000Z, agent:board]
-    box: [20000, 11660, 560]
-    src: images/third-light-globe-moon-before.webp
-    text: 'Before: the frame above it on the right, pixel for pixel (code de60062d). Pose "globe", 15,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot globe:8.02614,-5.23094,15000000,0,0`. The frame shows: the night side a dark ball, and on its sea the grey-white oval of the moon at the right limb.'
-  - id: img-third-light-globe-moon-after
-    type: image
-    updated: [2026-12-07T16:41:20.000Z, agent:board]
-    box: [20600, 11660, 560]
-    src: images/third-light-globe-moon-after.webp
-    text: "After, the same pose (b3c92afa4, code 53e5ea6b). Fixed: the night's lamps are seen with the eye's own adaptation, so the moon's oval is gone. Adapted to the day side, the eye sees the night side as black, and its edge is lost against space once more."
-  - id: img-third-light-globe-noclouds-before
-    type: image
-    updated: [2026-12-07T17:56:11.000Z, agent:board]
-    box: [20000, 12300, 560]
-    src: images/third-light-globe-noclouds-before.webp
-    text: 'Diagnostic, before: the branch head (d192ce646). Pose "globe", 15,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot globe:8.02614,-5.23094,15000000,0,0`. The frame shows: a pale veil over the whole disc, the land washed out under it, white patches at both poles.'
-  - id: img-third-light-globe-noclouds-after
-    type: image
-    updated: [2026-12-07T17:56:11.000Z, agent:board]
-    box: [20600, 12300, 560]
-    src: images/third-light-globe-noclouds-after.webp
-    text: 'Diagnostic, after: the same pose with the cloud layer left out (not committed). The land reads clearly and the sea is deep blue, so the pale veil is the clouds''. The polar patches and the faint seam down the disc go with them; the glint oval on the sea stays.'
-  - id: img-third-light-globe2000-noclouds-before
-    type: image
-    updated: [2026-12-07T18:13:07.000Z, agent:board]
-    box: [20000, 12940, 560]
-    src: images/third-light-globe2000-noclouds-before.webp
-    text: 'Diagnostic, before: the branch head (fc90fd5ff), at 2000 px wide. Pose "globe", 15,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1250 --shot globe:8.02614,-5.23094,15000000,0,0`. The frame shows: the lit limb at the left broken into two-pixel stairs and blobs.'
-  - id: img-third-light-globe2000-noclouds-after
-    type: image
-    updated: [2026-12-07T18:13:07.000Z, agent:board]
-    box: [20600, 12940, 560]
-    src: images/third-light-globe2000-noclouds-after.webp
-    text: 'Diagnostic, after: the same pose with the cloud layer left out (not committed). The limb is a smooth gradient, so the stairs are the steps of the cloud layer, drawn at half size.'
-  - id: img-third-light-trees-night-before
-    type: image
-    updated: [2026-12-07T19:24:34.000Z, agent:board]
-    box: [20000, 13580, 560]
-    src: images/third-light-trees-night-before.webp
-    text: 'Before. Pose "night", 30 m over the forest at 4 a.m. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot night:6.54648,-5.24129,30,90,5,4`. The frame shows: green trees and grass under a pale lavender sky, the clouds dark against it, their bases stepped, a brown band along the horizon.'
-  - id: img-third-light-trees-night-after
-    type: image
-    updated: [2026-12-07T19:24:34.000Z, agent:board]
-    box: [20600, 13580, 560]
-    src: images/third-light-trees-night-after.webp
-    text: 'After, the same pose (f8e48b8a0). Fixed, with no visible change by design: the trees take the same night as the ground under them, so the frame comes out pixel for pixel the same. Open, in both: the sky is brighter than the land, so the scene reads as an overcast day rather than night.'
-  - id: img-third-light-trees-dusk-before
-    type: image
-    updated: [2026-12-07T19:24:34.000Z, agent:board]
-    box: [20000, 14220, 560]
-    src: images/third-light-trees-dusk-before.webp
-    text: 'Before. Pose "dusk", 30 m over the forest, facing the sunset. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot dusk:6.54648,-5.24129,30,270,5,1.55`. The frame shows: the forest lit gold against a low sun, a big cloud overhead with straight inner walls like a box.'
-  - id: img-third-light-trees-dusk-after
-    type: image
-    updated: [2026-12-07T19:24:34.000Z, agent:board]
-    box: [20600, 14220, 560]
-    src: images/third-light-trees-dusk-after.webp
-    text: 'After, the same pose and change: pixel for pixel the same, as it must be. The trees stand within 9 km of the eye, where the place''s daylight is the eye''s, so the change gives one definition of the night rather than a new look.'
-  - id: img-third-light-dome-globe-h6-before
-    type: image
-    updated: [2026-12-07T20:16:34.000Z, agent:board]
-    box: [20000, 14860, 560]
-    src: images/third-light-dome-globe-h6-before.webp
-    text: 'Before, from orbit at 6 o''clock. Pose "globe-h6", 15,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot globe-h6:8.02614,-5.23094,15000000,0,0,6`. The frame shows: space behind the globe filled with a pale-blue sky, the sun a small dot in it.'
-  - id: img-third-light-dome-globe-h6-after
-    type: image
-    updated: [2026-12-07T20:16:34.000Z, agent:board]
-    box: [20600, 14860, 560]
-    src: images/third-light-dome-globe-h6-after.webp
-    text: 'After, the same pose (5cee3b0ff). Fixed: the night sky''s glow now thins with the air above the eye, so space is black with stars and the sun a bright glow. A faint red rim shows on the globe''s left edge.'
-  - id: img-third-light-dome-night-before
-    type: image
-    updated: [2026-12-07T20:16:34.000Z, agent:board]
-    box: [20000, 15500, 560]
-    src: images/third-light-dome-night-before.webp
-    text: 'Before, on the ground at 4 a.m., to check the change spares it. Pose "night", 30 m up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot night:6.54648,-5.24129,30,90,5,4`. The frame shows: a pale lavender sky with dark clouds over a green plain, a river and trees.'
-  - id: img-third-light-dome-night-after
-    type: image
-    updated: [2026-12-07T20:16:34.000Z, agent:board]
-    box: [20600, 15500, 560]
-    src: images/third-light-dome-night-after.webp
-    text: 'After, the same pose and change: the same to the eye, as intended (the glow keeps 99.6% at 30 m). Open, in both: the sky is brighter than the land, so the night still reads as an overcast day.'
-  - id: img-third-light-debug-skirts-globe8k
-    type: image
-    updated: [2026-12-07T20:34:17.000Z, agent:board]
-    box: [20000, 16140, 560]
-    src: images/third-light-debug-skirts-globe8k.webp
-    text: 'Diagnostic, before: the light branch''s head (6cacbc07b), which carries neither the weave fix nor the rivers'' lift cap, so the weave and the river web show. Pose "globe8k", 8,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. Tests whether the terrain tiles'' skirts draw the cloud hairlines.'
-  - id: img-third-light-debug-noskirt-globe8k
-    type: image
-    updated: [2026-12-07T20:34:17.000Z, agent:board]
-    box: [20600, 16140, 560]
-    src: images/third-light-debug-noskirt-globe8k.webp
-    text: 'Diagnostic, after: the same pose with every tile''s skirt dropped (not committed). The frame is the same (mean difference 0.03), so the skirts do not cause the hairlines.'
   - id: z-third-reference
     type: zone
-    updated: [2026-12-07T15:43:23.000Z, agent:board]
-    box: [21280, 10760, 1240, 1320, gray]
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [21280, 10760, 1240, 700, gray]
     text: 'Where the run starts: four poses at 0bba89c4'
   - id: img-third-reference-globe
     type: image
@@ -1133,21 +210,9 @@ items:
     box: [21320, 10840, 560]
     src: images/third-reference-globe.webp
     text: 'Pose "globe", 15,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot globe:8.02614,-5.23094,15000000,0,0`. A blotchy blue disc with white sticker patches, pale land and a pink rim; the weave shows from 8,000 km, not from here.'
-  - id: img-third-reference-low-up
-    type: image
-    updated: [2026-12-07T15:43:23.000Z, agent:board]
-    box: [21920, 10840, 560]
-    src: images/third-reference-low-up.webp
-    text: 'Pose "low-up", 400 m up looking at the biggest cloud. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot low-up:6.54648,-5.24129,400,197.1,35`. A white knobbed crown over a long flat slab; the thin high layer above it runs in rows.'
-  - id: img-third-reference-up5
-    type: image
-    updated: [2026-12-07T15:43:23.000Z, agent:board]
-    box: [21320, 11460, 560]
-    src: images/third-reference-up5.webp
-    text: 'Pose "up5", at the sea looking toward the far coast. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot up5:19.968265,4.7460,2,0,5`. Turquoise sea and separate grey-bottomed heaps, all of much the same size.'
   - id: img-third-reference-river
     type: image
     updated: [2026-12-07T15:43:23.000Z, agent:board]
-    box: [21920, 11460, 560]
+    box: [21920, 10840, 560]
     src: images/third-reference-river.webp
     text: 'Pose "river", 1 km over the river. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot river:-1.18493,6.13635,1063.1,76.4,17.2`. The box cloud: a sheer wall under a flat top, with upright slivers beside it; the grey strip runs along the river below.'

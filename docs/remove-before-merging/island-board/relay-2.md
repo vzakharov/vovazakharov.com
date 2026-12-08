@@ -59,13 +59,13 @@ Keep the island board current with the third run's four packages, so the operato
 ## 6. State
 
 - Branch `claude/island-board`, head 9befc1407, pushed, clean. No PR.
-- Board: https://claude.ai/artifact/QFnoVaZYPjYcdmodK7icdA, version 44 (636 items, 423 images).
-- Layout file: `src/island-board/app/config/island/third-run.yaml`, webp frames beside it. Zone boxes `[x,y,w,h,color]`; image columns at zone x+40 and x+640; rows 640 apart. Next free rows:
-  - clouds-near `[16000,10760,1240,22020]`: next row y 32780.
-  - clouds-far `[17320,10760,1240,18840]`: next row y 29580.
-  - rivers `[18640,10760,1240,11800]`: next row y 22540.
-  - light `[19960,10760,1240,6040]`: unchanged since its zone was laid out.
-  - Grow the zone's h by 640 per row and bump its `updated` stamp.
+- Board: https://claude.ai/artifact/QFnoVaZYPjYcdmodK7icdA, version 48 (482 items, 276 images). The third run's retired frames are still stored in the artifact but unreferenced; a publish that names them as `null` is refused until each is read.
+- Layout file: `src/island-board/app/config/island/third-run.yaml`, webp frames beside it. Zone boxes `[x,y,w,h,color]`. Since board version 48, each card is one story: before and after joined side by side (`convert … +append`) into one `third-story-<zone>-<id>.webp`, w 1160 at zone x+40, rows 600 apart from y 11020. A zone with n cards is 260 + n·600 + 40 high. Next free rows:
+  - clouds-near (7 cards): y 15220.
+  - clouds-far (8 cards): y 15820.
+  - rivers (6 cards): y 14620.
+  - light (4 cards): y 13420.
+  - Grow the zone's h by 600 per card and bump its `updated` stamp. The scratchpad's `cut.py` built this layout; the frames it replaced are in git history.
 - Package sessions and branches:
   - clouds-near: `session_01MZoAKCbqJKuUQV2XE4RvEU`, `claude/island-clouds-near`.
   - clouds-far: `session_01MZoAKAtLC6TbtN4Xsset5a` (earlier `session_01MZoAKAbCJJ8987Hp15cKoj`, `session_01MZoAKDdhTK6s7k3w6nd4HU`), `claude/island-clouds-far`.
