@@ -33,7 +33,8 @@
  * burst frame after the first turns the heading `DEG` degrees further, for a
  * turn's frames), `--fly M` (each burst frame after the first moves the eye
  * `M` metres further along the heading, at the shot's height, for a flight's
- * frames), and any number of `--shot
+ * frames; a turned or flown frame is the one its move drew, the clock left
+ * where it stood), and any number of `--shot
  * name:lat,lon,height[,headingDeg[,lookDeg[,hours]]]`. Units: lat, lon, heading
  * (clockwise from north) and look (degrees above the pitch the height gives)
  * are degrees, converted to the radians the hook takes; height is metres;
@@ -239,9 +240,12 @@ async function main(): Promise<void> {
                 SETTLE_MS,
               );
             }
+            // A frame that moved is the one its move drew: one more at the same
+            // place would carry the last frame whole, which no flight does.
+            const moved = k > 0 && (pan !== undefined || fly !== undefined);
             await shoot(
               tab,
-              k === 0 ? FRAMES_PER_SHOT : 1,
+              k === 0 ? FRAMES_PER_SHOT : moved ? 0 : 1,
               file,
               k === 0 ? undefined : burst.gapMs,
               { format: 'jpeg', quality: JPEG_QUALITY },
