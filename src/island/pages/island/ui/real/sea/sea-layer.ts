@@ -8,12 +8,23 @@ import type { FrameView } from '@/island/shared/frame';
 import { cross, northAt, R } from '@/island/shared/globe';
 
 import type { RealLayerMaker } from '../tile-tenants';
+import { PATCH_REPEAT, skewed } from './swell-patches';
 import { SHEET_BUFFERS, tileSea } from './tile-sea';
 import { TILE_SEA } from './tile-sea.shader.generated';
 
 /** The block's floats before its anchors: eye, east, north. */
 const ANCHORS_AT = 12;
-const BLOCK_FLOATS = ANCHORS_AT + 4 * CASCADES.length;
+const PATCH_ANCHORS_AT = ANCHORS_AT + 4 * CASCADES.length;
+/**
+ * The plan of the laying square to each of the planet's axes: the two axes
+ * after it, in turn, as `planet-waves.wgsl` takes them.
+ */
+const PLANS = [
+  [1, 2],
+  [2, 0],
+  [0, 1],
+] as const;
+const BLOCK_FLOATS = PATCH_ANCHORS_AT + 4 * PLANS.length;
 
 /** `value` taken into `[0, period)`. */
 const into = (value: number, period: number) =>
@@ -31,6 +42,13 @@ function packSea(block: Float32Array, view: FrameView): void {
     block.set(
       eye.map((along) => into(along, tileSide)),
       ANCHORS_AT + 4 * index,
+    );
+  }
+  for (const [axis, [u, v]] of PLANS.entries()) {
+    const [x, y] = skewed(eye[u], eye[v]);
+    block.set(
+      [into(x, PATCH_REPEAT), into(y, PATCH_REPEAT)],
+      PATCH_ANCHORS_AT + 4 * axis,
     );
   }
 }

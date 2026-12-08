@@ -1,0 +1,109 @@
+{
+  "total": {
+    "inputTokens": 122,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 125837,
+    "cacheReadTokens": 9278184,
+    "outputTokens": 37925,
+    "thinkingTokens": 20331,
+    "responses": 60,
+    "costUsd": 3.6213208
+  },
+  "estimate": {
+    "at": "2026-12-08T11:20:09.242Z",
+    "subjectLine": "fix: break the real sea's swell tile repeat seen from the air",
+    "parts": [
+      {
+        "hours": 6.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "diagnosing a texture-tiling artefact in a cascaded FFT ocean and curing it with variance-correct quasi-periodic mixing needs filtering and shading judgement"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "briefing back to the lead and board with frame pairs"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-08T11:18:10.815Z",
+    "contextTokens": 106120,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 39492,
+      "cacheReadTokens": 65305,
+      "outputTokens": 570,
+      "thinkingTokens": 92,
+      "responses": 1,
+      "costUsd": 0.340405
+    }
+  },
+  "sessionId": "9b4b192d-ace1-5130-9496-32766a5c3c46",
+  "branch": "claude/island-sea-swell",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a child session of the island's third run; the lead is session_01MZoAKAGwx8MqiL1Mn5Fnxq on branch claude/island-one-renderer-k590dv (PR 299 of vzakharov…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKBpM6ozJVmspbvPJ1c",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-08T11:18:04.852Z",
+  "lastResponseAt": "2026-12-08T11:48:35.642Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 122,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 125837,
+    "cacheReadTokens": 9278184,
+    "outputTokens": 37925,
+    "thinkingTokens": 20331,
+    "responses": 60,
+    "costUsd": 3.6213208
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 122,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 125837,
+      "cacheReadTokens": 9278184,
+      "outputTokens": 37925,
+      "thinkingTokens": 20331,
+      "responses": 60,
+      "costUsd": 3.6213208
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 2768,
+    ".json": 8,
+    ".ts": 20526,
+    ".wgsl": 5781,
+    ".tsx": 6,
+    ".yaml": 332,
+    ".scss": 7
+  }
+}
