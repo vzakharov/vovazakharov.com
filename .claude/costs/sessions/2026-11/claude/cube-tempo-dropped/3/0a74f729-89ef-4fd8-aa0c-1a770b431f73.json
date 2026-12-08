@@ -1,0 +1,106 @@
+{
+  "total": {
+    "inputTokens": 16,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 53390,
+    "cacheReadTokens": 755599,
+    "outputTokens": 2801,
+    "thinkingTokens": 869,
+    "responses": 7,
+    "costUsd": 0.6343237999999999
+  },
+  "estimate": {
+    "at": "2026-12-08T05:14:27.708Z",
+    "subjectLine": "chore: check a finalized PR for work left to handle",
+    "parts": [
+      {
+        "hours": 0.25,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "reading a PR's state and plans to decide whether anything is owed is a routine triage step"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-08T05:14:33.184Z",
+    "contextTokens": 119264,
+    "spend": {
+      "inputTokens": 14,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 52916,
+      "cacheReadTokens": 636811,
+      "outputTokens": 2273,
+      "thinkingTokens": 833,
+      "responses": 6,
+      "costUsd": 0.5962061999999999
+    }
+  },
+  "sessionId": "0a74f729-89ef-4fd8-aa0c-1a770b431f73",
+  "branch": "claude/cube-tempo-dropped",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkFFTERDyZKnGvh7juo",
+  "operator": null,
+  "firstResponseAt": "2026-12-08T05:14:00.604Z",
+  "lastResponseAt": "2026-12-08T05:14:33.184Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 16,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 53390,
+    "cacheReadTokens": 755599,
+    "outputTokens": 2801,
+    "thinkingTokens": 869,
+    "responses": 7,
+    "costUsd": 0.6343237999999999
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 16,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 53390,
+      "cacheReadTokens": 755599,
+      "outputTokens": 2801,
+      "thinkingTokens": 869,
+      "responses": 7,
+      "costUsd": 0.6343237999999999
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 7,
+    "matched": 7,
+    "matchedTableUsd": 0.6343237999999999,
+    "matchedEventUsd": 0.6343238,
+    "unseen": {}
+  },
+  "operatorWords": {
+    "chat": 18,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 18,
+    ".scss": 102,
+    ".ts": 326,
+    ".yaml": 40
+  }
+}
