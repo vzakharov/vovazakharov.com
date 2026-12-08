@@ -274,8 +274,8 @@ beforehand, so the two cloud sessions share that one file only.
 | ----------------- | ----- | ---------------------------------- | ------------------------------- | --------- |
 | The board         | Opus  | `session_01MZoAKACp9iVNFdYznKArs8` | `claude/island-board`           | in flight |
 | `rivers-3`        | Opus  | `session_01MZoAKAHKmGzbQW9oK4eTQR` | `claude/island-rivers-banks`    | merged    |
-| `trees-whole`     | Opus  | `session_01MZoAKBrz74fGQfYo6mKsVr` | `claude/island-trees-whole`     | in flight |
-| `clouds-far`      | Opus  | `session_01MZoAKAtLC6TbtN4Xsset5a` | `claude/island-clouds-far`      | in flight |
+| `trees-whole`     | Opus  | `session_01MZoAKBrz74fGQfYo6mKsVr` | `claude/island-trees-whole`     | merged    |
+| `clouds-far`      | Opus  | `session_01MZoAKBpH8p3KAsjQJsCiCh` | `claude/island-clouds-far`      | in flight |
 | `night`           | Opus  | `session_01MZoAKCMikMADSTYg19tjWu` | `claude/island-night`           | in flight |
 | `clouds-walker`   | Opus  | `session_01MZoAKBMxMZ1tk1eA4sNDCF` | `claude/island-clouds-walker`   | failed    |
 | `clouds-temporal` | Opus  | `session_01MZoAKCJ9giVhcYupKaFtyh` | `claude/island-clouds-temporal` | in flight |
