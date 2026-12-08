@@ -243,7 +243,7 @@ fn heapsAt(
   let most = clamp(1.6 * cover * lumped, 0.0, 1.0);
   let crowdMean = clamp(cover * (0.5 + 0.4 * cover) * lumped, 0.0, 1.0);
   let share = HEAP_SHARE * crowdMean + CLUSTER_SHARE * clusterShown;
-  let told = 1.0 - smoothstep(HEAP_SPAN / 6.0, HEAP_SPAN / 2.0, footprint);
+  let told = 1.0 - smoothstep(HEAP_SPAN / 6.0, HEAP_SPAN / 3.0, footprint);
   if (told <= 0.0) {
     return Heaps(0.0, lift, share, 0.0, 0.0, 0.0);
   }
