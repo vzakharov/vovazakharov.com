@@ -1,7 +1,7 @@
 // Where an instance of a tree stands about the eye, and how much of it is
 // still drawn at its distance.
 
-import super::tree_constants::{TREE_BLOCK_SLOTS, TREE_THINS_FROM};
+import super::tree_constants::{TREE_BLOCK_SLOTS, treeGoneAt};
 
 /// The blocks drawn this frame, by slot: each one's centre in metres about
 /// the eye, and in w the reach of its tier.
@@ -55,9 +55,7 @@ fn placeTree(instance: TreeInstance) -> TreePlaced {
   placed.across = across * wide;
   placed.up = instance.up.xyz;
   placed.side = cross(across, axis) * wide;
-  let goneAt =
-    block.w * (TREE_THINS_FROM + (1.0 - TREE_THINS_FROM) * instance.foot.w);
-  placed.shown = step(placed.away, goneAt);
+  placed.shown = step(placed.away, treeGoneAt(block.w, instance.foot.w));
   return placed;
 }
 
