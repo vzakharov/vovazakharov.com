@@ -279,10 +279,10 @@ beforehand, so the two cloud sessions share that one file only.
 | `globe-light`   | Opus  | `session_01MZoAKCNVP2rjSFWfPbFdxx` | `claude/island-globe-light`   | done      |
 | `clouds-walker` | Opus  | `session_01MZoAKBMxMZ1tk1eA4sNDCF` | `claude/island-clouds-walker` | in flight |
 
-On the lead: `globe-light`, `clouds-near`, `rivers-3` with lakes; `clouds-far`'s
-weave, lanes, far specks, sheet ovals. Open: lakes' orbit bite (`rivers-3`),
-orbit's grid patch and carpet (`clouds-far`), starved rays (`clouds-walker`,
-`clouds-near`'s report § 6); unsolved: near curtain; parked: border hairlines.
+On the lead: `globe-light`, `clouds-near`, `rivers-3`'s lakes, `clouds-far`'s
+veils. A real GPU shows what the shoot does not: judge by the operator's views.
+Open: far lattice (`frames/lead/`, his rows of dots), carpet (`clouds-far`);
+starved rays (`clouds-walker`); black sheets (guard df006c401, unconfirmed).
 
 The first runs' team: `git show 751df0b1:docs/island/plan.md`, § "The team". The
 keeper alone edits `src/island-board/**`; each package sends it its own pairs.
