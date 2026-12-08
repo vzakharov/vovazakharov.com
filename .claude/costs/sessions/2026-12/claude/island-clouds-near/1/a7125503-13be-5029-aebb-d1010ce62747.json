@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1032,
+    "inputTokens": 1083,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 963316,
-    "cacheReadTokens": 99189949,
-    "outputTokens": 254921,
-    "thinkingTokens": 98199,
-    "responses": 527,
-    "costUsd": 32.64706580000002
+    "cacheWrite1hTokens": 1044821,
+    "cacheReadTokens": 103107700,
+    "outputTokens": 264255,
+    "thinkingTokens": 99349,
+    "responses": 553,
+    "costUsd": 34.26954000000002
   },
   "estimate": {
     "at": "2026-12-07T15:07:31.015Z",
@@ -52,24 +52,24 @@
   },
   "sessionId": "a7125503-13be-5029-aebb-d1010ce62747",
   "branch": "claude/island-clouds-near",
-  "cwd": "/home/user/vovazakharov.com/tmp/island-shots",
+  "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "You are a team member of the island's third run, package `clouds-near`, working on branch `claude/island-clouds-near` (create it from the checked-out `claude/is…",
   "prs": [],
   "url": "https://claude.ai/code/session_01MZoAKCbqJKuUQV2XE4RvEU",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-07T15:07:09.480Z",
-  "lastResponseAt": "2026-12-08T00:38:10.607Z",
+  "lastResponseAt": "2026-12-08T01:24:52.624Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1032,
+    "inputTokens": 1083,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 963316,
-    "cacheReadTokens": 99189949,
-    "outputTokens": 254921,
-    "thinkingTokens": 98199,
-    "responses": 527,
-    "costUsd": 32.64706580000002
+    "cacheWrite1hTokens": 1044821,
+    "cacheReadTokens": 103107700,
+    "outputTokens": 264255,
+    "thinkingTokens": 99349,
+    "responses": 553,
+    "costUsd": 34.26954000000002
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +83,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 1032,
+      "inputTokens": 1083,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 963316,
-      "cacheReadTokens": 99189949,
-      "outputTokens": 254921,
-      "thinkingTokens": 98199,
-      "responses": 527,
-      "costUsd": 32.64706580000002
+      "cacheWrite1hTokens": 1044821,
+      "cacheReadTokens": 103107700,
+      "outputTokens": 264255,
+      "thinkingTokens": 99349,
+      "responses": 553,
+      "costUsd": 34.26954000000002
     }
   },
   "warnings": [],
@@ -218,6 +218,37 @@
         "estimatedUsd": 0.0
       },
       "billedUsd": null
+    },
+    {
+      "at": "2026-12-08T00:39:29.269Z",
+      "trigger": "auto",
+      "compactedFrom": 264275,
+      "summaryChars": 11478,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-08T00:39:42.291Z",
+        "contextTokens": 125611,
+        "spend": {
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 56145,
+          "cacheReadTokens": 183425,
+          "outputTokens": 815,
+          "thinkingTokens": 259,
+          "responses": 2,
+          "costUsd": 0.502161
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 351,
+        "estimatedUsd": 0.0040014000000000004
+      },
+      "billedUsd": null
     }
   ],
   "telemetry": null,
@@ -229,10 +260,10 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 2040,
+    ".md": 2102,
     ".json": 8,
-    ".ts": 18421,
-    ".wgsl": 5345,
+    ".ts": 18667,
+    ".wgsl": 5384,
     ".tsx": 6,
     ".yaml": 332,
     ".scss": 7
