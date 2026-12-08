@@ -25,7 +25,11 @@
  * waited for: a shot after a settled one nearby shows the land while it
  * loads), `--clock S` (the seeded clock, which starts at 0, stepped `S`
  * seconds before the first shot: the live page runs on the date's, some
- * 1.8e9, which no float32 holds to the second), and any number of `--shot
+ * 1.8e9, which no float32 holds to the second), `--clouds-share N` (the real
+ * look's clouds march one pixel in N×N a frame and carry the rest, which
+ * play otherwise leaves whole: `?clouds=N` on the page), `--pan DEG` (each
+ * burst frame after the first turns the heading `DEG` degrees further, for a
+ * turn's frames), and any number of `--shot
  * name:lat,lon,height[,headingDeg[,lookDeg[,hours]]]`. Units: lat, lon, heading
  * (clockwise from north) and look (degrees above the pitch the height gives)
  * are degrees, converted to the radians the hook takes; height is metres;
@@ -140,6 +144,15 @@ async function main(): Promise<void> {
   const burst = parseBurst(flag('burst') ?? '1x0');
   const unsettled = parseWhole('unsettled', 'milliseconds', flag('unsettled'));
   const clock = parseWhole('clock', 'seconds', flag('clock'));
+  const cloudsShare = parseWhole(
+    'clouds-share',
+    'a share',
+    flag('clouds-share'),
+  );
+  const pan = z.coerce.number().pipe(z.number()).optional().parse(flag('pan'));
+  const params = new URLSearchParams(
+    cloudsShare === undefined ? {} : { clouds: String(cloudsShare) },
+  );
   const screen: Screen = { name: 'shoot', ...size, ratio: 1, mobile: false };
 
   buildExport();
@@ -150,7 +163,14 @@ async function main(): Promise<void> {
     await withPrintOrigin(
       { serve: 'export', dir: VOVA_EXPORT },
       async (origin) => {
-        const tab = await openPlay(browser, origin, screen, errors, world);
+        const tab = await openPlay(
+          browser,
+          origin,
+          screen,
+          errors,
+          world,
+          params,
+        );
         const drawn = await tab.evaluate(call('backend'), z.string());
         if (drawn !== backend) {
           throw new Error(
@@ -192,6 +212,15 @@ async function main(): Promise<void> {
               out,
               burst.count === 1 ? `${name}.jpg` : `${name}-${String(k)}.jpg`,
             );
+            if (pan !== undefined && k > 0) {
+              const heading = aim.heading + (k * pan * Math.PI) / 180;
+              await settle(
+                tab,
+                call('turnTo', heading),
+                `${name} pan ${String(k)}`,
+                SETTLE_MS,
+              );
+            }
             await shoot(
               tab,
               k === 0 ? FRAMES_PER_SHOT : 1,

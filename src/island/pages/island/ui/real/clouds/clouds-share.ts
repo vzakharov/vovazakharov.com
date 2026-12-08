@@ -1,0 +1,68 @@
+import { z } from 'zod';
+
+import type { CanDispose } from '@/kernel/shared/typings';
+
+import { installConsole, SHARES } from '@/gpu/shared/temporal';
+
+import { PLAY_QUERY } from '@/island/shared/play';
+
+/** The shares the clouds may march at: 1 marches the half frame whole. */
+export const CLOUD_SHARES = [1, ...SHARES] as const;
+
+export type CloudShare = (typeof CLOUD_SHARES)[number];
+
+const shareSchema = z.coerce.number().pipe(z.literal(CLOUD_SHARES));
+
+/** The share the live page marches at unless its URL asks for another. */
+const LIVE_SHARE: CloudShare = 2;
+
+/** The query parameter that sets the share: `/island?clouds=4`. */
+const SHARE_QUERY = 'clouds';
+
+/** The global the share's console is put on the page as. */
+const CONSOLE_NAME = '__clouds';
+
+/** `asked` as a share; a bad value throws with the schema's words. */
+const shareOf = (asked: unknown): CloudShare => {
+  const result = shareSchema.safeParse(asked);
+  if (!result.success) {
+    throw new Error(
+      `clouds share ${String(asked)}: ${z.prettifyError(result.error)}`,
+    );
+  }
+  return result.data;
+};
+
+/**
+ * The share a page at `search` starts at: the URL's `?clouds=`; else whole
+ * under play, so every frame a shoot takes stays comparable with the ones
+ * before it, and `LIVE_SHARE` on the live page.
+ */
+export function startingShare(search: string): CloudShare {
+  const params = new URLSearchParams(search);
+  const asked = params.get(SHARE_QUERY);
+  if (asked !== null) return shareOf(asked);
+  return params.has(PLAY_QUERY) ? 1 : LIVE_SHARE;
+}
+
+/** The share the next frame marches at. */
+export type CloudsShare = CanDispose & { readonly share: () => CloudShare };
+
+/**
+ * The share, starting where the page's URL says and set from the browser's
+ * console as `__clouds.setShare(n)` for as long as it lives.
+ */
+export function cloudsShare(search: string): CloudsShare {
+  let share = startingShare(search);
+  const installed = installConsole(
+    {
+      setShare: (asked: unknown): CloudShare => {
+        share = shareOf(asked);
+        return share;
+      },
+      share: () => share,
+    },
+    CONSOLE_NAME,
+  );
+  return { ...installed, share: () => share };
+}
