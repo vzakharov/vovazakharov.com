@@ -1,29 +1,29 @@
 {
   "total": {
-    "inputTokens": 229,
+    "inputTokens": 248,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 276804,
-    "cacheReadTokens": 21145666,
-    "outputTokens": 79747,
-    "thinkingTokens": 27431,
-    "responses": 114,
-    "costUsd": 8.0394212
+    "cacheWrite1hTokens": 294540,
+    "cacheReadTokens": 22403556,
+    "outputTokens": 84613,
+    "thinkingTokens": 28123,
+    "responses": 122,
+    "costUsd": 8.530283200000003
   },
   "estimate": {
-    "at": "2026-12-08T05:32:24.778Z",
+    "at": "2026-12-08T08:37:27.526Z",
     "subjectLine": "feat: island clouds marched one ray in a block, the rest carried over",
     "parts": [
       {
-        "hours": 10.0,
+        "hours": 7.0,
         "grade": "senior",
         "role": "graphics-programmer",
-        "comment": "a temporal reprojection for a volumetric march with two targets and float64 eyes is specialist rendering work, and has to be proven trail-free frame by frame"
+        "comment": "Temporal reprojection for a volumetric march with two targets and float64 eyes, and the clamp that erased sub-block heaps found by paint and fixed"
       },
       {
-        "hours": 2.0,
+        "hours": 1.0,
         "grade": "senior",
         "role": "qa",
-        "comment": "still and panned frame series at three shares against whole frames, read by eye and by numbers"
+        "comment": "Still frame series at shares 2 and 4 against whole frames at three poses, read by numbers and by eye"
       }
     ],
     "comment": null
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_01MZoAKCJ9giVhcYupKaFtyh",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-08T05:22:47.460Z",
-  "lastResponseAt": "2026-12-08T07:42:12.666Z",
+  "lastResponseAt": "2026-12-08T08:38:07.673Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 229,
+    "inputTokens": 248,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 276804,
-    "cacheReadTokens": 21145666,
-    "outputTokens": 79747,
-    "thinkingTokens": 27431,
-    "responses": 114,
-    "costUsd": 8.0394212
+    "cacheWrite1hTokens": 294540,
+    "cacheReadTokens": 22403556,
+    "outputTokens": 84613,
+    "thinkingTokens": 28123,
+    "responses": 122,
+    "costUsd": 8.530283200000003
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 229,
+      "inputTokens": 248,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 276804,
-      "cacheReadTokens": 21145666,
-      "outputTokens": 79747,
-      "thinkingTokens": 27431,
-      "responses": 114,
-      "costUsd": 8.0394212
+      "cacheWrite1hTokens": 294540,
+      "cacheReadTokens": 22403556,
+      "outputTokens": 84613,
+      "thinkingTokens": 28123,
+      "responses": 122,
+      "costUsd": 8.530283200000003
     }
   },
   "warnings": [],
@@ -116,7 +116,7 @@
           "Bash": 1
         },
         "estimatedTokens": 497,
-        "estimatedUsd": 0.006560399999999999
+        "estimatedUsd": 0.0073556
       },
       "billedUsd": null
     }
@@ -130,7 +130,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 2452,
+    ".md": 2539,
     ".json": 8,
     ".ts": 20118,
     ".wgsl": 5604,
