@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 303,
+    "inputTokens": 305,
     "cacheWrite5mTokens": 149790,
-    "cacheWrite1hTokens": 314909,
-    "cacheReadTokens": 25090143,
-    "outputTokens": 66728,
+    "cacheWrite1hTokens": 316620,
+    "cacheReadTokens": 25282167,
+    "outputTokens": 66764,
     "thinkingTokens": 23295,
-    "responses": 151,
-    "costUsd": 9.622022600000003
+    "responses": 152,
+    "costUsd": 9.674843400000002
   },
   "estimate": {
     "at": "2026-12-08T18:12:46.310Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzwktqYdDbTVPKS2gqg",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-08T18:12:02.360Z",
-  "lastResponseAt": "2026-12-08T19:06:45.825Z",
+  "lastResponseAt": "2026-12-08T20:01:48.322Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 246,
+    "inputTokens": 248,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 314909,
-    "cacheReadTokens": 21417540,
-    "outputTokens": 46957,
+    "cacheWrite1hTokens": 316620,
+    "cacheReadTokens": 21609564,
+    "outputTokens": 46993,
     "thinkingTokens": 12338,
-    "responses": 121,
-    "costUsd": 7.742904
+    "responses": 122,
+    "costUsd": 7.7957248
   },
   "subagents": {
     "inputTokens": 57,
@@ -79,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 303,
+      "inputTokens": 305,
       "cacheWrite5mTokens": 149790,
-      "cacheWrite1hTokens": 314909,
-      "cacheReadTokens": 25090143,
-      "outputTokens": 66728,
+      "cacheWrite1hTokens": 316620,
+      "cacheReadTokens": 25282167,
+      "outputTokens": 66764,
       "thinkingTokens": 23295,
-      "responses": 151,
-      "costUsd": 9.622022600000003
+      "responses": 152,
+      "costUsd": 9.674843400000002
     }
   },
   "warnings": [],
@@ -118,7 +118,7 @@
           "Read": 1
         },
         "estimatedTokens": 2025,
-        "estimatedUsd": 0.01701
+        "estimatedUsd": 0.017415
       },
       "billedUsd": null
     }
