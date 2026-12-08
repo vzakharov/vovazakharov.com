@@ -7,9 +7,7 @@ import type { FilledTile } from '../../lib/tile-protocol';
 import type { TreeGround } from '../../model/tree-placing';
 import type { Placed, TileSurfaces } from '../tile-store';
 
-/** A tenant's holding for one tile, placed for a frame. */
-type TenantPiece<T> = Placed & {
-  readonly held: T;
+export type StandingIn = {
   /**
    * Whether finer tiles are drawn over part of this one, which then stands in
    * for the rest of its ground.
@@ -17,15 +15,18 @@ type TenantPiece<T> = Placed & {
   readonly standsIn: boolean;
 };
 
+/** A tenant's holding for one tile, placed for a frame. */
+type TenantPiece<T> = Placed & StandingIn & { readonly held: T };
+
 /**
  * What a layer other than the land keeps for each tile in hand — an instance
- * buffer of the trees on it, say: `make` runs as the tile arrives, `free` as
- * it is let go, and `show` each frame, before any layer's `prepare`, with
+ * buffer of the trees on it, say: `make` runs as the tile arrives, `free`, if
+ * the holding has anything to free, as it is let go, and `show` each frame, before any layer's `prepare`, with
  * exactly the tiles that frame draws.
  */
 export type TileTenant<T> = {
   readonly make: (tile: FilledTile) => T;
-  readonly free: (held: T) => void;
+  readonly free?: (held: T) => void;
   readonly show: (pieces: ReadonlyArray<TenantPiece<T>>) => void;
 };
 
@@ -76,7 +77,7 @@ function lodgerOf<T>({ make, free, show }: TileTenant<T>): Lodger {
       const held = make(tile);
       return {
         free: () => {
-          free(held);
+          free?.(held);
         },
         place: ({ offset }, standsIn) => {
           pieces.push({ held, offset, standsIn });

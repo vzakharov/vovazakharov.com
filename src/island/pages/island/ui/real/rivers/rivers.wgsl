@@ -12,6 +12,7 @@ import package::nature::shared::seaface::sea_numbers::UNSEEN_SPREAD;
 import package::nature::shared::swell::swell_numbers::{SEA_GRAVITY, RADIANS_A_TURN};
 import super::super::sea::sea_water::{waterLight, WATER_BRIGHTEST};
 import super::super::clouds::clouds_numbers::DECK_FLOOR;
+import super::super::land_constants::{STAND_IN_PUSH};
 
 /// The narrowest a ribbon draws, pixels: a narrower river keeps this width
 /// and covers its pixels by the share of it that is water.
@@ -48,9 +49,43 @@ struct Rivers {
   /// coordinate, and what that float leaves over.
   eyeHigh: vec4f,
   eyeLow: vec4f,
+  /// How many tiles of `standInPlanes` stand in for finer ground, and how
+  /// many after them are finer tiles drawn over part of one.
+  standIns: vec4u,
 }
 
 @group(1) @binding(0) var<uniform> rivers: Rivers;
+/// Each tile's four side planes, as `standInCover` lays them out.
+@group(1) @binding(1) var<storage, read> standInPlanes: array<vec4f>;
+
+/// Whether tile `tile` of `standInPlanes` holds the point `about` metres from
+/// the eye.
+fn standInHolds(tile: u32, about: vec3f) -> bool {
+  for (var side = 0u; side < 4u; side++) {
+    let plane = standInPlanes[4u * tile + side];
+    if (dot(plane.xyz, about) + plane.w < 0.0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/// Whether the land at `about` is a stand-in's, drawn behind where it lies.
+fn overStandIn(about: vec3f) -> bool {
+  let standIns = rivers.standIns.x;
+  var held = false;
+  for (var tile = 0u; tile < standIns && !held; tile++) {
+    held = standInHolds(tile, about);
+  }
+  for (
+    var tile = standIns;
+    tile < standIns + rivers.standIns.y && held;
+    tile++
+  ) {
+    held = !standInHolds(tile, about);
+  }
+  return held;
+}
 
 struct RiverVertex {
   /// The station from the planet's centre, metres, split as the eye is.
@@ -236,6 +271,10 @@ fn riverFragment(in: RiverVarying) -> RiverOut {
   let upward = max(dot(-in.about / away, normal), 1e-3);
   let lift = min(0.03 * away, room / upward) * far * channel;
   let deeper = RIVER_DEEPER * clamp(column, 0.0, RIVER_DEEPER_UP_TO);
-  out.depth = min(in.clip.z * (away / max(away - lift, 1.0) + deeper), 1.0);
+  // Over a stand-in the water is pushed back as its land is, so the land's
+  // banks hide the shelf there as a fine tile's do.
+  let behind = select(1.0, 1.0 / (1.0 + STAND_IN_PUSH), overStandIn(in.about));
+  out.depth =
+    min(in.clip.z * (away / max(away - lift, 1.0) + deeper) * behind, 1.0);
   return out;
 }
