@@ -2,6 +2,8 @@ import { f32, wgsl } from '@/gpu/shared/shader';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
+import type { Vec3 } from '@/island/shared/globe';
+
 const hash = pathHash('0');
 
 /** What the cloud noise's lattices are salted with, the shape's and the detail's. */
@@ -33,10 +35,30 @@ export const PERIODS = {
   swell: 41_000,
   fine: 1700,
   kind: 1_100_000,
+  crossed: 41_000,
 } as const;
 
 /** The order of `PERIODS` in the block's anchors. */
-export const ANCHORED = ['body', 'swell', 'fine', 'kind'] as const;
+export const ANCHORED = ['body', 'swell', 'fine', 'kind', 'crossed'] as const;
+
+/** Radians the crossed swell's frame is turned: about the x axis, then the y. */
+const CROSS_ANGLES = [(35 * Math.PI) / 180, (25 * Math.PI) / 180] as const;
+
+/**
+ * The turn into the crossed swell's frame, its rows the frame's axes along
+ * the planet's: the ice cloud reads the swell twice, once along the planet's
+ * axes and once along these, and two lattices turned off each other's axes
+ * sum to a pattern with no repeat, so it lays no rows.
+ */
+export const CROSS_TURN = ((): readonly [Vec3, Vec3, Vec3] => {
+  const [a, b] = CROSS_ANGLES;
+  const [ca, sa, cb, sb] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)];
+  return [
+    [cb, sb * sa, sb * ca],
+    [0, ca, -sa],
+    [-sb, cb * sa, cb * ca],
+  ];
+})();
 
 /**
  * The wind over the deck, metres a second along the planet's own axes: its
@@ -65,6 +87,8 @@ const CLOUDS_JITTER_SALT = ${String(Math.floor(SALTS.jitter))}u;
 const CLOUDS_PERIODS = array<f32, ${String(ANCHORED.length)}>(${ANCHORED.map((name) => f32(PERIODS[name])).join(', ')});
 ${ANCHORED.map((name, index) => `const CLOUDS_${name.toUpperCase()} = ${String(index)};`).join('\n')}
 const CLOUDS_ANCHORS = ${String(ANCHORED.length)};
+/// The turn into the crossed swell's frame: \`CLOUDS_CROSS_TURN * v\`.
+const CLOUDS_CROSS_TURN = mat3x3f(${[0, 1, 2].flatMap((column) => CROSS_TURN.map((row) => f32(row[column] ?? 0))).join(', ')});
 const SHAPE_TEXELS = ${f32(NOISE_SIZES.shape)};
 const DETAIL_TEXELS = ${f32(NOISE_SIZES.detail)};
 const CIRRUS_HEIGHT = ${f32(DECK.cirrus)};
