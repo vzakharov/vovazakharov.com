@@ -64,9 +64,13 @@ fn deckWater(
   // Faded in over its lowest and highest 30%, so seen edge-on it has no face.
   let thick = max(0.7 * depth * crown, 1.0);
   let whole = DECK_EXTINCTION * thick;
+  // The light let through is held over zero before its logarithm, and a deck
+  // that lets none through is full outright: a GPU rounds the smallest floats
+  // to zero, whose logarithm is no number.
+  let through = 1.0 - mean;
+  let veil = min(-log(max(through, 1e-30)) / whole, 1.0);
   var water =
-    -log(max(1.0 - mean, exp(-whole)))
-      / whole
+    select(veil, 1.0, through <= 1e-30)
       * smoothstep(0.0, 0.3 * crown, level)
       * (1.0 - smoothstep(0.7 * crown, crown, level));
   if (heaps.told > 0.0) {
