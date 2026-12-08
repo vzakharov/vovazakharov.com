@@ -42,8 +42,9 @@ fn nightSeenAt(lift: f32) -> f32 {
 
 /// What share of the sky lamp the night's fill lays on a face: the lens's
 /// night gain lifts the film's toe to about twice what the fine look's lamps
-/// lay, which lit the land, the shallows and the trees as by a pale day.
-const NIGHT_FILL = 0.5;
+/// lay, and the real ground's brighter albedo prints that half again over the
+/// fine look's moonlit land, which a fuller share lit as by a pale day.
+const NIGHT_FILL = 0.3;
 
 /// The night's fill on a face where the sun stands at `lift` to up: from high
 /// up, the night side of the planet takes its own night, as the eye adapted
