@@ -122,7 +122,22 @@ under the shore, most by over 20 m (lake 3: 1195 of 2048, 1018 of them
 deeper). There the sheet stands over ground lower than the lake, faded by
 the rim's alpha. No lake sample lies in the sea (0 of 57k); world 1 has no
 coastal lake cell. No lake is perched at cell level; the highest stands at
-854 m (24.300,-0.659). Pairs: PAIRS_PENDING.
+854 m (24.300,-0.659).
+
+Pairs `lake-*`, real look, before 19278d82e: `lake-300`
+(7.64984,2.47607,300,0,-20), `lake-5k` (same, 5000,0,-40), `lake-high`
+(24.300,-0.659,3000,0,-30), `lake-orbit` (8,6,1500000). The water lies level
+and the fine ground draws its shore along the slopes' contours. None of the
+four frames shows a faded sheet over a slope past a rim's crest, so the
+water is not cut where the ground rises back over the shore. What they show
+instead:
+
+- **Trees stand in the water.** Tree placement knows nothing of lakes, so
+  the forest on ground under the shore pokes through it (`lake-300`'s
+  shoreline; the speckle past `lake-5k`'s shore).
+- **A cloud's edge is bitten** at `lake-orbit` (`lake-orbit-cloud-crop`,
+  before over after): dark water blocks show through its thin lower-left
+  edge, about a thousand pixels in all.
 
 Cost: the stand-ins' loop now runs per lake fragment too. It is bounded by
 the stand-ins and holes in view, which the frustum already culls: at most
