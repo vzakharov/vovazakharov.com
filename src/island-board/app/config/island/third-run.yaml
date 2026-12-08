@@ -11,8 +11,8 @@ items:
     text: 'What the third run fixes is the "Left" list of docs/island/second-run.md, one package per column. Every picture is a before/after pair from one pose, before on the left, with the `pnpm shoot:island` pose under it. A failed attempt stays on the board, labelled FAIL.'
   - id: z-third-clouds-near
     type: zone
-    updated: [2026-12-08T00:38:41.000Z, agent:board]
-    box: [16000, 10760, 1240, 20740, blue]
+    updated: [2026-12-08T01:24:54.000Z, agent:board]
+    box: [16000, 10760, 1240, 22020, blue]
     text: 'Clouds near the eye, 12-07'
   - id: third-clouds-near-todo
     type: sticky
@@ -391,6 +391,30 @@ items:
     box: [16640, 30860, 560]
     src: images/third-clouds-near-near-low-up-after.webp
     text: 'After, the same pose and change. No change, 0.04% of the frame.'
+  - id: img-third-clouds-near-fade-veil-a-before
+    type: image
+    updated: [2026-12-08T01:24:54.000Z, agent:board]
+    box: [16040, 31500, 560]
+    src: images/third-clouds-near-fade-veil-a-before.webp
+    text: 'Before, at cf76f7b83''s parent. Pose "veil-a". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot veil-a:12.01418,0.06117,562.0,18.5,23.5`. The frame shows: the big near cloud on the right with a see-through curtain under it, stopping short of the river.'
+  - id: img-third-clouds-near-fade-veil-a-after
+    type: image
+    updated: [2026-12-08T01:24:54.000Z, agent:board]
+    box: [16640, 31500, 560]
+    src: images/third-clouds-near-fade-veil-a-after.webp
+    text: 'FAIL, not kept: the same pose, the deck''s base-fade ramp cut from 120 m to 25 m (cf76f7b83). The curtain gets denser and now reaches down over the river.'
+  - id: img-third-clouds-near-fade-low-up-before
+    type: image
+    updated: [2026-12-08T01:24:54.000Z, agent:board]
+    box: [16040, 32140, 560]
+    src: images/third-clouds-near-fade-low-up-before.webp
+    text: 'Before, the same change. Pose "low-up". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot low-up:6.54648,-5.24129,400,197.1,35`. The frame shows: a big heap overhead with a flat, straight-cut base.'
+  - id: img-third-clouds-near-fade-low-up-after
+    type: image
+    updated: [2026-12-08T01:24:54.000Z, agent:board]
+    box: [16640, 32140, 560]
+    src: images/third-clouds-near-fade-low-up-after.webp
+    text: 'FAIL, the same pose and change: the base sharpens only slightly and stays flat.'
   - id: z-third-clouds-far
     type: zone
     updated: [2026-12-08T00:44:06.000Z, agent:board]
