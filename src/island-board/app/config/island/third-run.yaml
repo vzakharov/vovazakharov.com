@@ -218,8 +218,8 @@ items:
     text: 'Pose "river", 1 km over the river. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot river:-1.18493,6.13635,1063.1,76.4,17.2`. The box cloud: a sheer wall under a flat top, with upright slivers beside it; the grey strip runs along the river below.'
   - id: z-third-trees-whole
     type: zone
-    updated: [2026-12-08T07:39:03.000Z, agent:board]
-    box: [22600, 10760, 1240, 3800, blue]
+    updated: [2026-12-08T08:02:53.000Z, agent:board]
+    box: [22600, 10760, 1240, 4100, blue]
     text: 'Trees, whole or gone, 12-08'
   - id: img-third-story-trees-whole-islet
     type: image
@@ -251,3 +251,9 @@ items:
     box: [22640, 13620, 1160]
     src: images/third-story-trees-whole-sideways.webp
     text: 'Diagnostic, pose "beach0", before the fix: red is how far the canopy''s ray strayed sideways before meeting a crown, full red at 40 m. Every hovering crown is full red: the crowns stood on a ground plane stretched far past where it holds, past the islet''s crest into the air and past the shore over the sea.'
+  - id: img-third-story-trees-whole-bend
+    type: image
+    updated: [2026-12-08T08:02:53.000Z, agent:board]
+    box: [22640, 14420, 1160]
+    src: images/third-story-trees-whole-bend.webp
+    text: 'Fixed (e6b121bf0), pose "beach0", three crops: crowns hovering; the first cure (a fixed 20 m bound) with the far coast top left stripped bald; the crowns'' search bounded by how far the ground bends, which gives the coast its forest back and keeps the islet clear of hanging crowns. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot beach0:17.98970,21.52376,90.5,77.8,14.9`'
