@@ -106,6 +106,22 @@ fn pastAt(place: vec2f) -> vec4f {
   return max(sum / total, vec4f(0.0));
 }
 
+/// Where a point \`front\` metres along \`sight\` stood on the last screen, in
+/// xy, and z 1 where it stood ahead of the last eye at all: a clear sky's 0
+/// taken at infinity, where only turning moves it.
+fn placeThen(sight: vec3f, front: f32) -> vec3f {
+  var point = vec4f(sight, 0.0);
+  if (front > 0.0) {
+    point = vec4f(sight * front + carry.moved.xyz, 1.0);
+  }
+  let clip = carry.previous * point;
+  if (clip.w <= 1.0e-6) {
+    return vec3f(0.0);
+  }
+  let ndc = clip.xy / clip.w;
+  return vec3f(ndc.x * 0.5 + 0.5, 0.5 - ndc.y * 0.5, 1.0);
+}
+
 @fragment
 fn cloudsResolveFragment(@builtin(position) at: vec4f) -> CarriedTexel {
   let share = i32(carry.phase.z);
@@ -144,25 +160,14 @@ fn cloudsResolveFragment(@builtin(position) at: vec4f) -> CarriedTexel {
   var light = textureSampleLevel(freshLight, carryFilter, lowPlace, 0.0);
   var front = freshFrontHere;
 
-  // Where the point this pixel shows stood on the last screen: a cloud at
-  // its block's fresh front, a clear sky at infinity, where only turning
-  // moves it.
+  // Where the point this pixel shows stood on the last screen, taken at its
+  // block's fresh front.
   let sight = normalize(rayThrough(at.xy));
-  var point = vec4f(sight, 0.0);
-  if (freshFrontHere > 0.0) {
-    point = vec4f(sight * freshFrontHere + carry.moved.xyz, 1.0);
-  }
-  let clip = carry.previous * point;
-  if (clip.w > 1.0e-6) {
-    let ndc = clip.xy / clip.w;
-    let was = vec2f(ndc.x * 0.5 + 0.5, 0.5 - ndc.y * 0.5);
+  let then = placeThen(sight, freshFrontHere);
+  if (then.z > 0.0) {
+    let was = then.xy;
     if (all(was >= vec2f(0.0)) && all(was <= vec2f(1.0))) {
       let pastSize = vec2i(textureDimensions(pastFront));
-      // Half pixels the point moved on screen: still, the last frame is
-      // a true march of this very pixel, which no fresh pixel around it
-      // may overrule, since a heap narrower than a block slips between them.
-      let drift = length(was * vec2f(pastSize) - at.xy);
-      let held = smoothstep(0.25, 1.0, drift);
       let pastTexel =
         clamp(vec2i(was * vec2f(pastSize)), vec2i(0), pastSize - 1);
       let pastFrontThen = textureLoad(pastFront, pastTexel, 0).r;
@@ -171,6 +176,15 @@ fn cloudsResolveFragment(@builtin(position) at: vec4f) -> CarriedTexel {
       if (pastFrontThen > 0.0) {
         carried = max(pastFrontThen - dot(sight, carry.moved.xyz), FRAME_NEAR);
       }
+      // Half pixels apart the point would have stood at the front the last
+      // frame saw there instead: a turn moves every distance alike, so only
+      // the eye's own move with a front in doubt sets them apart. Where they
+      // agree the last frame is a true march of this point, which no fresh
+      // pixel around it may overrule, since a heap narrower than a block
+      // slips between them.
+      let other = placeThen(sight, carried);
+      let doubt = length((other.xy - was) * vec2f(pastSize));
+      let held = select(1.0, smoothstep(0.25, 1.0, doubt), other.z > 0.0);
       let ranged = rangedFront(carried);
       let agrees =
         ranged >= nearest * (1.0 - FRONT_SLACK) - FRONT_MARGIN && ranged <= farthest * (1.0 + FRONT_SLACK) + FRONT_MARGIN;
