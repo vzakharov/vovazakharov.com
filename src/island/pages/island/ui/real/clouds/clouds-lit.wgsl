@@ -1,10 +1,20 @@
 // What a ray's clouds amount to, and the light a point of the deck sends the
 // eye: the sun's through the cloud between, the sky's, the night's.
 
-import package::island::shared::frame::air_lit::{moonlightAt, nightSkylightAt};
+import package::island::shared::frame::air_lit::{moonlightAt, nightSky, nightSkylightAt};
 import package::island::shared::frame::frame_block::frame;
 import package::island::shared::frame::lamps::PI;
-import package::nature::shared::air::air_light::{airSkylight, airSunlight};
+import package::nature::shared::air::air_light::{AirReach, airReach, airSkylight, airSunlight};
+
+/// The air between the eye and a cloud `metres` along `dir`. The sky behind
+/// the cloud holds the night's dome as well as the air's sunlit glow, and from
+/// dusk on the dome is most of the horizon's light: the air before the cloud
+/// returns the share of it its own depth holds, so a far cloud fades into the
+/// sky behind it rather than darkening and reddening against it.
+fn cloudAir(dir: vec3f, metres: f32) -> AirReach {
+  let reach = airReach(dir, metres);
+  return AirReach(reach.glow + nightSky(dir) * (1.0 - reach.kept), reach.kept);
+}
 
 /// What lights a cloud by night where the sun stands at `lift` to up, spread
 /// through it as the sky's light is: the night sky's fill and the moon, as

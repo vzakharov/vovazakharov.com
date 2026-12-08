@@ -3,11 +3,11 @@
 import package::island::shared::frame::frame_block::{frame, PLANET_RADIUS};
 import package::island::shared::frame::lamps::PI;
 import package::island::shared::frame::ray::pixelSpan;
-import package::nature::shared::air::air_light::{air, airReach, airSkylight, airSunlight};
+import package::nature::shared::air::air_light::{air, airSkylight, airSunlight};
 import package::nature::shared::sky::cloud_phase::henyeyCloud;
 import super::clouds_block::deckTurned;
 import super::clouds_field::{noiseAt, weatherAt};
-import super::clouds_lit::{Clouded, cloudNight};
+import super::clouds_lit::{Clouded, cloudAir, cloudNight};
 import super::clouds_numbers::{CLOUDS_CROSS_TURN, CLOUDS_CROSSED, CLOUDS_SWELL, CIRRUS_HEIGHT, SHAPE_TEXELS};
 import super::clouds_span::{DECK_REACH, sphereCrossings};
 
@@ -79,7 +79,7 @@ fn cirrusOn(dir: vec3f, cosine: f32) -> Clouded {
   let sun = airSunlight(CIRRUS_HEIGHT, lift);
   let sky = airSkylight(CIRRUS_HEIGHT, lift) + cloudNight(lift);
   let phase = 0.6 * henyeyCloud(dot(dir, air.sun), 0.75) + 0.4;
-  let reach = airReach(dir, t);
+  let reach = cloudAir(dir, t);
   let light = thin * (sun * phase / (4.0 * PI) * 1.6 + sky / PI * 0.5);
   return Clouded(light * reach.kept + reach.glow * thin, 1.0 - thin, t);
 }

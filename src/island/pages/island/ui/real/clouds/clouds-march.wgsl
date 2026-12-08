@@ -7,13 +7,13 @@
 import package::gpu::shared::shader::hash::{pointHash, unitOf};
 import package::island::shared::frame::frame_block::{frame, PLANET_RADIUS};
 import package::island::shared::frame::ray::{pixelSpan, rayThrough};
-import package::nature::shared::air::air_light::{air, airReach};
+import package::nature::shared::air::air_light::air;
 import package::nature::shared::sky::cloud_phase::cloudPhase;
 import super::clouds_cirrus::cirrusOn;
 import super::clouds_deck::{DECK_EXTINCTION, HEAP_BILLOWS, deckWater};
 import super::clouds_field::{noiseOn, weatherAt};
 import super::clouds_heaps::{HEAP_BEND, HEAP_LEAST_REACH, driftedWay, heapsAt, heapsTop};
-import super::clouds_lit::{Clouded, deckLight, over};
+import super::clouds_lit::{Clouded, cloudAir, deckLight, over};
 import super::clouds_numbers::{CLOUDS_BODY, CLOUDS_JITTER_SALT, SHAPE_TEXELS};
 import super::clouds_span::{crossingPast, deckSpan};
 
@@ -190,7 +190,7 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
     out.through = 0.0;
   }
   if (out.through < 1.0) {
-    let reach = airReach(dir, weighted / (1.0 - out.through));
+    let reach = cloudAir(dir, weighted / (1.0 - out.through));
     out.light = out.light * reach.kept + reach.glow * (1.0 - out.through);
   }
   return out;

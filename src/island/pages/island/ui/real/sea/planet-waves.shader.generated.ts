@@ -1,12 +1,13 @@
 // Generated from planet-waves.wgsl by `pnpm shaders:codegen`. Edit the
 // source, not here — the vet run regenerates this file and fails when it had to.
 
-import { wgsl } from '@/gpu/shared/shader';
+import { HASH, wgsl } from '@/gpu/shared/shader';
 
 import { SEA_TABLES } from '@/nature/shared/sea';
 import { SEA_LOBES } from '@/nature/shared/seaface';
 
 import { SEA_BLOCK } from './sea-block.shader.generated';
+import { SWELL_PATCHES } from './swell-patches';
 
 export const PLANET_WAVES = wgsl(
   'island/pages/island/ui/real/sea/planet-waves',
@@ -23,6 +24,71 @@ fn planeShares(normal: vec3f) -> vec3f {
   let kept =
     max(facing / (facing.x + facing.y + facing.z) - PLANE_LEAST, vec3f(0.0));
   return kept / (kept.x + kept.y + kept.z);
+}
+
+/// One read of a cascade's maps over a footprint: in \`slope\` the mean slopes
+/// along the plan's two axes, then the two parts of the squeeze; in \`spread\`
+/// the slopes' variances about that mean and their covariance.
+struct WaveRead {
+  slope: vec4f,
+  spread: vec3f,
+}
+
+/// Cascade \`cascade\` at \`at\` on its tile, over the footprint \`dx\`, \`dy\`.
+fn waveRead(at: vec2f, cascade: u32, dx: vec2f, dy: vec2f) -> WaveRead {
+  let slope = textureSampleGrad(slopeMap, waveSampler, at, cascade, dx, dy);
+  let moment =
+    textureSampleGrad(momentMap, waveSampler, at, cascade, dx, dy).xyz;
+  let spread =
+    max(
+      moment - vec3f(slope.x * slope.x, slope.y * slope.y, slope.x * slope.y),
+      vec3f(0.0, 0.0, -1.0),
+    );
+  return WaveRead(slope, spread);
+}
+
+/// A corner's weight below this is no weight: most of the sea reads one or
+/// two corners, not three.
+const PATCH_LEAST = 0.2;
+
+/// The swell's cascade at \`at\` on its tile, read in patches: \`corner\` is the
+/// point in the patch lattice's skewed frame. Each corner of the triangle
+/// round the point reads the tile at an offset of its own, and the three
+/// blend with weights whose squares sum to 1. The patches read independent
+/// stretches of one sea, so that blend has the sea's own variance: the mean
+/// slopes add by the weights and the spreads by the weights' squares, and the
+/// glitter keeps its width wherever a footprint falls.
+fn swellRead(corner: vec2f, at: vec2f, dx: vec2f, dy: vec2f) -> WaveRead {
+  let base = vec2i(floor(corner));
+  let f = fract(corner);
+  let rest = 1.0 - f.x - f.y;
+  var corners: array<vec2i, 3>;
+  var near: vec3f;
+  if (rest > 0.0) {
+    near = vec3f(rest, f.y, f.x);
+    corners = array(base, base + vec2i(0, 1), base + vec2i(1, 0));
+  } else {
+    near = vec3f(-rest, 1.0 - f.y, 1.0 - f.x);
+    corners = array(base + vec2i(1, 1), base + vec2i(1, 0), base + vec2i(0, 1));
+  }
+  // The nearest corner's barycentric weight is at least a third, so one
+  // weight always survives the cut.
+  let kept = max(near - PATCH_LEAST, vec3f(0.0));
+  let weights = kept / length(kept);
+  var swell = WaveRead(vec4f(0.0), vec3f(0.0));
+  for (var k = 0u; k < 3u; k++) {
+    let weight = weights[k];
+    if (weight <= 0.0) {
+      continue;
+    }
+    let wrapped = (corners[k] % PATCH_REPEAT + PATCH_REPEAT) % PATCH_REPEAT;
+    let word = cellHash(wrapped, PATCH_SALT);
+    let offset = vec2f(unitOf(word), unitOf(mix32(word)));
+    let stretch = waveRead(at + offset, 0u, dx, dy);
+    swell.slope += weight * stretch.slope;
+    swell.spread += weight * weight * stretch.spread;
+  }
+  return swell;
 }
 
 /// The wind's waves at \`place\`, metres about the eye, on a surface facing
@@ -48,29 +114,24 @@ fn wavesOn(
     // The laying's plan: the two axes after this one, in turn.
     let u = (axis + 1u) % 3u;
     let v = (axis + 2u) % 3u;
+    let plan = vec2f(place[u], place[v]);
     // A height that varies over the plan rises along the surface by its
     // gradient's level part: these take a plan gradient to the lobes' frame.
     let toBeside = vec2f(beside[u], beside[v]);
     let toBefore = vec2f(before[u], before[v]);
+    let corner = sea.patchAnchor[axis].xy + PATCH_SKEW * plan;
     for (var i = 0u; i < CASCADES; i++) {
-      let at =
-        (vec2f(sea.anchor[i][u], sea.anchor[i][v]) + vec2f(
-          place[u],
-          place[v],
-        )) / SIDES[i];
+      let at = (vec2f(sea.anchor[i][u], sea.anchor[i][v]) + plan) / SIDES[i];
       let dx = vec2f(across[u], across[v]) / SIDES[i];
       let dy = vec2f(down[u], down[v]) / SIDES[i];
-      let slope = textureSampleGrad(slopeMap, waveSampler, at, i, dx, dy);
-      let moment = textureSampleGrad(momentMap, waveSampler, at, i, dx, dy).xyz;
-      let spread =
-        max(
-          moment - vec3f(
-            slope.x * slope.x,
-            slope.y * slope.y,
-            slope.x * slope.y,
-          ),
-          vec3f(0.0, 0.0, -1.0),
-        );
+      var got: WaveRead;
+      if (i == 0u) {
+        got = swellRead(corner, at, dx, dy);
+      } else {
+        got = waveRead(at, i, dx, dy);
+      }
+      let slope = got.slope;
+      let spread = got.spread;
       let spreadBeside =
         vec2f(
           spread.x * toBeside.x + spread.z * toBeside.y,
@@ -99,7 +160,9 @@ fn wavesOn(
   return waves;
 }
 `,
+  HASH,
   SEA_TABLES,
   SEA_LOBES,
   SEA_BLOCK,
+  SWELL_PATCHES,
 );
