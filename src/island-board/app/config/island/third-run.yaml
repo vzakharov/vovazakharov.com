@@ -11,8 +11,8 @@ items:
     text: 'What the third run fixes is the "Left" list of docs/island/second-run.md, one package per column. Every picture is a before/after pair from one pose, before on the left, with the `pnpm shoot:island` pose under it. A failed attempt stays on the board, labelled FAIL.'
   - id: z-third-clouds-near
     type: zone
-    updated: [2026-12-08T00:01:53.000Z, agent:board]
-    box: [16000, 10760, 1240, 18180, blue]
+    updated: [2026-12-08T00:38:41.000Z, agent:board]
+    box: [16000, 10760, 1240, 20740, blue]
     text: 'Clouds near the eye, 12-07'
   - id: third-clouds-near-todo
     type: sticky
@@ -343,6 +343,54 @@ items:
     box: [16640, 28300, 560]
     src: images/third-clouds-near-budget-sunward-low-after.webp
     text: 'FAIL, the same pose and change: the far heaps all but vanish, leaving faint striped ghosts.'
+  - id: img-third-clouds-near-debug-depth-strafe
+    type: image
+    updated: [2026-12-08T00:38:41.000Z, agent:board]
+    box: [16040, 28940, 560]
+    src: images/third-clouds-near-debug-depth-strafe.webp
+    text: 'Diagnostic, pose "strafe" (7d32fc89c): the light''s shade by sample, red from the 40 m and 110 m samples, green from 300 m and 800 m. The heaps'' dark patch is red, so the near samples cast it.'
+  - id: img-third-clouds-near-debug-depth-sunward-low
+    type: image
+    updated: [2026-12-08T00:38:41.000Z, agent:board]
+    box: [16640, 28940, 560]
+    src: images/third-clouds-near-debug-depth-sunward-low.webp
+    text: 'Diagnostic, the same paint at pose "sunward-low": the far heaps show only faint flecks of both colours.'
+  - id: img-third-clouds-near-near-strafe-before
+    type: image
+    updated: [2026-12-08T00:38:41.000Z, agent:board]
+    box: [16040, 29580, 560]
+    src: images/third-clouds-near-near-strafe-before.webp
+    text: 'Before, at 9ae2523f4''s parent. Pose "strafe". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot strafe:12.00847,0.07859,562.0,18.5,23.5`. The frame shows: round heaps over the river bend, each with a darker patch on its body.'
+  - id: img-third-clouds-near-near-strafe-after
+    type: image
+    updated: [2026-12-08T00:38:41.000Z, agent:board]
+    box: [16640, 29580, 560]
+    src: images/third-clouds-near-near-strafe-after.webp
+    text: 'FAIL, not kept: the same pose, the heaps re-read at the 110 m light sample (9ae2523f4). No change, 0.16% of the frame. The dark patch is the heap''s own self-shadow.'
+  - id: img-third-clouds-near-near-sunward-low-before
+    type: image
+    updated: [2026-12-08T00:38:41.000Z, agent:board]
+    box: [16040, 30220, 560]
+    src: images/third-clouds-near-near-sunward-low-before.webp
+    text: 'Before, the same change. Pose "sunward-low". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot sunward-low:12.00847,0.07859,562.0,270,15`.'
+  - id: img-third-clouds-near-near-sunward-low-after
+    type: image
+    updated: [2026-12-08T00:38:41.000Z, agent:board]
+    box: [16640, 30220, 560]
+    src: images/third-clouds-near-near-sunward-low-after.webp
+    text: 'After, the same pose and change. No change.'
+  - id: img-third-clouds-near-near-low-up-before
+    type: image
+    updated: [2026-12-08T00:38:41.000Z, agent:board]
+    box: [16040, 30860, 560]
+    src: images/third-clouds-near-near-low-up-before.webp
+    text: 'Before, the same change. Pose "low-up". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot low-up:6.54648,-5.24129,400,197.1,35`. The frame shows: a big heap overhead with a flat, straight-cut base.'
+  - id: img-third-clouds-near-near-low-up-after
+    type: image
+    updated: [2026-12-08T00:38:41.000Z, agent:board]
+    box: [16640, 30860, 560]
+    src: images/third-clouds-near-near-low-up-after.webp
+    text: 'After, the same pose and change. No change, 0.04% of the frame.'
   - id: z-third-clouds-far
     type: zone
     updated: [2026-12-07T23:46:52.000Z, agent:board]
