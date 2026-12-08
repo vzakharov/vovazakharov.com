@@ -1,17 +1,17 @@
 # clouds-near — the third run's near clouds
 
-Branch `claude/island-clouds-near`, head 02775d532. Frames are under
+Branch `claude/island-clouds-near`, source head 02775d532. Frames are under
 `docs/remove-before-merging/frames/clouds-near/`. Poses are world 1, given as
 `lat,lon,height,heading,look[,hour]`.
 
-| #   | Defect                     | Verdict         | Fix                  | Pair                                    |
-| --- | -------------------------- | --------------- | -------------------- | --------------------------------------- |
-| 1   | Box clouds, slivers, the L | fixed           | 7ae48a6e8, de5217823 | `low-up-*`, `river-*`, `*-centred`      |
-| 2   | Specks and runaway steps   | fixed, residual | 4c2cc539e, f527ae598 | `strafe-*`, `haze700-*` (3e245a9ef)     |
-| 3   | The curtain                | written up      | —                    | `curtain-*`, `debug-stem-*` (e013094a5) |
-| 4a  | up20's sun-side slabs      | fixed           | 7c275c66a            | `slabs-*` (e67966b80)                   |
-| 4b  | Grain, specks: step budget | cause found     | the walker, § 6      | `debug-holes-*`, `debug-spend-*`        |
-| 5   | Clouds' night light        | fixed           | 4c6d03453            | `night-*` (9d9e015cc)                   |
+| #   | Defect                     | Verdict         | Fix                  | Pair                                  |
+| --- | -------------------------- | --------------- | -------------------- | ------------------------------------- |
+| 1   | Box clouds, slivers, the L | fixed           | 7ae48a6e8, de5217823 | `low-up-*`, `river-*`, `*-centred`    |
+| 2   | Specks and runaway steps   | fixed, residual | 4c2cc539e, f527ae598 | `strafe-*`, `haze700-*` (3e245a9ef)   |
+| 3   | The curtain                | written up      | — (fade failed)      | `curtain-*`, `debug-stem-*`, `fade-*` |
+| 4a  | up20's sun-side slabs      | fixed           | 7c275c66a            | `slabs-*` (e67966b80)                 |
+| 4b  | Grain, specks: step budget | cause found     | the walker, § 6      | `debug-holes-*`, `debug-spend-*`      |
+| 5   | Clouds' night light        | fixed           | 4c6d03453            | `night-*` (9d9e015cc)                 |
 
 ## 1. Box clouds
 
@@ -53,8 +53,9 @@ straight bottom. haze700's flat tongue at the big left heap's foot is the
 same plate. Narrowing the base horizontally (76a00e682, reverted in
 f36a2290f) changed 1.6% of the frame.
 
-Untested lever: shorten that fade to about 25 m, so seen edge-on the base
-draws as a line.
+Shortening that fade to 25 m (`fade-*`, cf76f7b83, not kept) made it worse:
+at veil-a the near heap's curtain grows denser and hangs to the river, and
+low-up's base sharpens only a little. The fade is not the lever.
 
 ## 4a. Sun-side slabs
 
@@ -70,6 +71,11 @@ changed nothing.
 
 The seam inside sunward-high's near heap is unchanged by the fix and survives
 pinned jitter, so it is structural, not lighting. It is still open.
+
+Strafe's dark patch is the heap's own shadow. The near-sample paint
+(`debug-depth-*`, 7d32fc89c) puts the darkening on the 40 m and 110 m light
+samples, and re-reading the heaps from the first sample (`near-*`, 9ae2523f4)
+changed nothing.
 
 ## 4b. Grain in the bodies — the step budget
 
@@ -141,3 +147,9 @@ Start after clouds-far's `heapsAt` edits land (`told`, `lumped`, `lift`).
 ## What I need changed outside my files
 
 - **The walker (§ 6)**, for a session of its own.
+
+## Cost
+
+Estimate: 22.1 senior-hours (14 graphics-programmer, 3 technical-artist,
+2 QA). `pnpm costs` fails on another session's estimate row (role
+`musician`), so the spend total is not here.
