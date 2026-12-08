@@ -40,9 +40,14 @@ fn nightSeenAt(lift: f32) -> f32 {
   return pow(NIGHT_ADAPTS, -max(frame.sun.w - daylightAt(lift), 0.0));
 }
 
-/// `nightSkylight` where the sun stands at `lift` to up, which over the eye
-/// is the same light: from high up, the night side of the planet takes its
-/// own night, as the eye adapted to its own light sees it.
+/// What share of the sky lamp the night's fill lays on a face: the lens's
+/// night gain lifts the film's toe to about twice what the fine look's lamps
+/// lay, which lit the land, the shallows and the trees as by a pale day.
+const NIGHT_FILL = 0.5;
+
+/// The night's fill on a face where the sun stands at `lift` to up: from high
+/// up, the night side of the planet takes its own night, as the eye adapted
+/// to its own light sees it.
 fn nightSkylightAt(lift: f32) -> vec3f {
   let day = daylightAt(lift);
   let lamp =
@@ -51,7 +56,7 @@ fn nightSkylightAt(lift: f32) -> vec3f {
       frame.skyByDay.w,
       day,
     );
-  return lamp * (1.0 - day) * nightSeenAt(lift) * LAMP_IN_AIR;
+  return lamp * (1.0 - day) * nightSeenAt(lift) * LAMP_IN_AIR * NIGHT_FILL;
 }
 
 /// The moon's lamp on a face square to it where the sun stands at `lift` to
