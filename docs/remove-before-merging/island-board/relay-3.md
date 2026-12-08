@@ -21,7 +21,10 @@ And the operator's, 12-08, already in relay-2.md § 1: "the new cards are overwh
 - Feeds came in from clouds-far (carpet FAIL 087e07ce4, lattice diagnostic f831776b7), filed as versions 45 and 46.
 - Operator: "the new cards are overwhelming in quantity, cut by at least 80%" → cut that day's 18 cards to 2 (version 47, e658b6cd8).
 - Operator, mid-turn: "we don't need a log of _every_ fail, we need just the interesting/funny/characteristic ones" → wrote it into relay-2.md § 1 as a convention.
-- Operator, with a screenshot: "I'm still seeing an avalanche of cards, and it's not the end of them, I just couldn't zoom out more" → cut the whole third run from 182 image cards to 27: 25 before|after stories joined side by side, plus 2 reference frames (version 48, af7e0ecb9). Reply (verbatim in Last agent turn).
+- Operator, with a screenshot: "I'm still seeing an avalanche of cards, and it's not the end of them, I just couldn't zoom out more" → cut the whole third run from 182 image cards to 27: 25 before|after stories joined side by side, plus 2 reference frames (version 48, af7e0ecb9).
+- Feeds since, each filed as one or two story cards: trees-whole (six cards), night (two cards, tuned twice by replacing the midnight and op-dusk cards' after halves), up to version 57. The session parked after a feed out of habit.
+- Operator: "wht have you stopped, we're going to have more stuff to put on the board?" → filing had never stopped; the keepalive was restarted and kept on while feeds flow, with no parking or `/relay take` line after each feed.
+- Feed from sea-swell (c55b0c5b7) → new zone at x 25240, two cards (version 58, fe588cf87) (verbatim in Last agent turn). Then the keepalive's last wake parked the session.
 
 ## 3. Intent
 
@@ -41,7 +44,8 @@ The operator wants the board readable at a glance: one card per story, only fixe
 
 ## 6. State
 
-- Branch `claude/island-board`, head af7e0ecb9 before this file's commit, pushed, clean. No PR.
+- Branch `claude/island-board`, head fe588cf87 before this file's commit, pushed, clean. No PR.
+- No artifact watch is registered (`ArtifactComments` `watch` lists none; a publish reports it was stopped earlier in this session), so comments sent to Claude from the board reach nobody until a keeper watches it again.
 - Board version 58, 495 items, 286 images. Layout and next free rows: relay-2.md § 6.
 - trees-whole (`session_01MZoAKBrz74fGQfYo6mKsVr`, `claude/island-trees-whole`), a package that fed after the park, has the zone right of the reference zone: `[22600,10760,1240,4100]`, six cards (islet fix ed556758c; far crowns fix 60bf27e4c; crown-gate diagnostic; hovering crowns fix f8cf03358; sideways-stray diagnostic; bald-coast fix e6b121bf0, three crops side by side). Next row y 14820.
 - sea-swell (`session_01MZoAKBpM6ozJVmspbvPJ1c`, `claude/island-sea-swell`) has `[25240,10760,1240,1500]`: two cards, the glitter rows fix (c55b0c5b7) and the tile-edge diagnostic; next row y 12220.
@@ -61,7 +65,7 @@ The operator wants the board readable at a glance: one card per story, only fixe
 
 ## 8. Next step
 
-Wait for the operator. Feeds that come in are filed per relay-2.md § 7, oldest first, as at most one or two story cards each.
+Wait for the operator, who said "we're going to have more stuff to put on the board": feeds that come in are filed per relay-2.md § 7, oldest first, as at most one or two story cards each, with the keepalive kept on while they flow.
 
 ## Last agent turn
 
@@ -92,4 +96,30 @@ I cut the third run from 182 cards to 27, which is 85%. That's version 48 of the
 The retired frames are still stored inside the artifact, but the page no longer shows them. Deleting them would mean opening every one of the ~180 files first, and since nobody sees them it's not worth the trouble.
 
 Future feeds go on the board under the same rule: one or two story cards per feed at most.
+```
+
+## Last agent turn
+
+The agent's last turn before the relay, verbatim, appended by
+`scripts/relay-last-reply.py`. It includes the turn's interim messages, usually
+unneeded but harmless; the reply proper is usually its last paragraphs.
+
+```text
+Filing the sea-swell feed: a new zone at x 25240 with two cards, the glitter fix and the tile-edge diagnostic.
+
+Building and checking the board are done; next I publish it.
+
+Now updating relay-3.md § 6 for the new zone, then committing.
+
+The sea-swell package's first feed is on the board as version 58 (commit fe588cf87, pushed). From the air the sea showed rows of ripples because one 3.2 km tile of swell was repeated edge to edge. The package now reads it in 1.6 km patches, each at its own offset, and the rows are gone.
+
+The feed came with eight pairs. Per your one-or-two-cards rule, two went up, in a new zone right of the night zone:
+- **The fix:** the sun's glitter on the water, zoomed in, before and after. The rows show most clearly there.
+- **The proof:** red lines drawn on the tile edges, with the swell turned off on every other half tile. The ripple rows disappear wherever it's off, so they came from the repeated tile.
+
+I left out the 300 m, 1,500 m, 30 km, beach and night pairs. They show the same fix from other places and add nothing new.
+
+Still open: the swell can look regular because it only uses a narrow range of wavelengths. The package offered to widen that range but left the decision to the lead, so the card notes it as open.
+
+Comments sent to Claude from the board don't reach me right now: watching the board was turned off earlier in this session. If you'd like that back on, say so.
 ```
