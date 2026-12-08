@@ -11,8 +11,8 @@ items:
     text: 'What the third run fixes is the "Left" list of docs/island/second-run.md, one package per column. Every picture is a before/after pair from one pose, before on the left, with the `pnpm shoot:island` pose under it. A failed attempt stays on the board, labelled FAIL.'
   - id: z-third-clouds-near
     type: zone
-    updated: [2026-12-07T23:31:18.000Z, agent:board]
-    box: [16000, 10760, 1240, 16900, blue]
+    updated: [2026-12-08T00:01:53.000Z, agent:board]
+    box: [16000, 10760, 1240, 18180, blue]
     text: 'Clouds near the eye, 12-07'
   - id: third-clouds-near-todo
     type: sticky
@@ -319,6 +319,30 @@ items:
     box: [16640, 27020, 560]
     src: images/third-clouds-near-debug-holes-strafe.webp
     text: 'Diagnostic, the same paint at pose "strafe": the same. The near clouds'' white specks and grain are rays that ran out of steps, not jitter. The fix''s pair is being shot.'
+  - id: img-third-clouds-near-budget-strafe-before
+    type: image
+    updated: [2026-12-08T00:01:53.000Z, agent:board]
+    box: [16040, 27660, 560]
+    src: images/third-clouds-near-budget-strafe-before.webp
+    text: 'Before, at 3a28654b5''s parent. Pose "strafe". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot strafe:12.00847,0.07859,562.0,18.5,23.5`. The frame shows: full round heaps along the horizon over the river bend, specks at the left heaps'' feet.'
+  - id: img-third-clouds-near-budget-strafe-after
+    type: image
+    updated: [2026-12-08T00:01:53.000Z, agent:board]
+    box: [16640, 27660, 560]
+    src: images/third-clouds-near-budget-strafe-after.webp
+    text: 'FAIL, not kept: the same pose, each cloud-march step floored at the distance left over the steps left (3a28654b5). The specks go, but every heap is sliced into horizontal bands, and the small heaps between them break into scraps.'
+  - id: img-third-clouds-near-budget-sunward-low-before
+    type: image
+    updated: [2026-12-08T00:01:53.000Z, agent:board]
+    box: [16040, 28300, 560]
+    src: images/third-clouds-near-budget-sunward-low-before.webp
+    text: 'Before, the same change. Pose "sunward-low". `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot sunward-low:12.00847,0.07859,562.0,270,15`. The frame shows: heaps along the horizon into the sun, the middle one speckled.'
+  - id: img-third-clouds-near-budget-sunward-low-after
+    type: image
+    updated: [2026-12-08T00:01:53.000Z, agent:board]
+    box: [16640, 28300, 560]
+    src: images/third-clouds-near-budget-sunward-low-after.webp
+    text: 'FAIL, the same pose and change: the far heaps all but vanish, leaving faint striped ghosts.'
   - id: z-third-clouds-far
     type: zone
     updated: [2026-12-07T23:46:52.000Z, agent:board]
