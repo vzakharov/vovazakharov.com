@@ -10,6 +10,7 @@ Branch `claude/island-clouds-far`. Frames are under
 | 2   | Specks at the far heaps | fixed      | bbe69e500 | `specks-*`                              |
 | 3   | Stickers (the sheet)    | fixed      | e52bf1d6a | `stickers-*`                            |
 | 4   | Orbit's woven patch     | written up | —         | `debug-{toldpaint,stepfull,hardtold}-*` |
+| 5   | Carpet (full crowd)     | failed     | —         | `debug-carpet-*`, `debug-crowdpaint-*`  |
 
 ## 4. Orbit's woven patch
 
@@ -39,3 +40,34 @@ Not painted: two causes that fit what is left.
 - **A noise tile repeating.** a9f4a023a found the globe's weave to be the
   lumps noise's tile repeating, 110 km a period. A paint of the lumps' bend
   over the patch settles it.
+
+clouds-walker has since ruled out the step budget: no ray in the rectangle
+runs out of steps. The carpet attempt (§ 5) changed the lump's ramp and
+`lumped`'s ceiling without moving a single streak (`debug-carpet-woven-orbit`),
+so the repeating read is not downstream of the lump either.
+
+## 5. Carpet: the heaps' crowd clipped at full
+
+Pose `orbit`. The crowd paint (`debug-crowdpaint-{before,after}-orbit`: at the
+first in-layer sample, R the lump, G 1 where `cover · lumped` beats the
+pixel's jitter, B 1 where it reaches 1) shows the near half at full crowd
+almost everywhere: the lump pinned by the field's ramp, then clipped again by
+`lumped`'s 1.75 ceiling.
+
+Tried and reverted: the field's lump ramped over `smoothstep(0.2, 1.0, …)`
+with a far middle of 0.46, and
+`lumped = 1.3 · g · (2 − g) · lanes`, `g = saturate((lump − 0.05) / 0.95)`.
+
+| Orbit paint           | Before | After |
+| --------------------- | ------ | ----- |
+| Full share, frame     | 0.78   | 0.49  |
+| Full share, near half | 0.995  | 0.66  |
+| Mean crowd, frame     | 0.834  | 0.861 |
+| Mean crowd, near half | 1.000  | 0.999 |
+
+The mean held only by spreading crowd into the lanes: at `wallpaper` the dark
+gaps between fields wash to haze, orbit's middle distance is salted evenly,
+and at `haze700` the grey veil on the left comes back as a solid dome
+(`debug-carpet-*`, before above, after below). The cure still open is a soft
+knee on `cover · lumped` itself, which keeps zero crowd at zero and bends only
+the top; it waits behind the lattice.
