@@ -1,0 +1,109 @@
+{
+  "total": {
+    "inputTokens": 187,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 186022,
+    "cacheReadTokens": 16999024,
+    "outputTokens": 38697,
+    "thinkingTokens": 15606,
+    "responses": 92,
+    "costUsd": 5.6626688000000005
+  },
+  "estimate": {
+    "at": "2026-12-08T05:27:56.556Z",
+    "subjectLine": "fix: the real look's night as dark as the fine look's",
+    "parts": [
+      {
+        "hours": 10.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "night exposure across lens, dome, sea glitter and stars needs a renderer's grasp of radiometry and tone mapping, measured on patches in two looks"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "judging the night's mood against the fine look — afterglow, silhouette, glitter path — is a look-dev call"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-08T05:27:51.967Z",
+    "contextTokens": 107712,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 43225,
+      "cacheReadTokens": 272803,
+      "outputTokens": 929,
+      "thinkingTokens": 132,
+      "responses": 3,
+      "costUsd": 0.4189646
+    }
+  },
+  "sessionId": "d0fddc25-ab8b-5c48-9c43-30fc30f80591",
+  "branch": "claude/island-night",
+  "cwd": "/home/user/vovazakharov.com/tmp/night",
+  "openingPrompt": "You are a package session of the island's third run: package `night`. The lead is session_01MZoAKAGwx8MqiL1Mn5Fnxq, and the work is the `real` look of `/island`…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKCMikMADSTYg19tjWu",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-08T05:27:42.862Z",
+  "lastResponseAt": "2026-12-08T08:05:47.028Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 187,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 186022,
+    "cacheReadTokens": 16999024,
+    "outputTokens": 38697,
+    "thinkingTokens": 15606,
+    "responses": 92,
+    "costUsd": 5.6626688000000005
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 187,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 186022,
+      "cacheReadTokens": 16999024,
+      "outputTokens": 38697,
+      "thinkingTokens": 15606,
+      "responses": 92,
+      "costUsd": 5.6626688000000005
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 2413,
+    ".json": 8,
+    ".ts": 19270,
+    ".wgsl": 5488,
+    ".tsx": 6,
+    ".yaml": 332,
+    ".scss": 7
+  }
+}

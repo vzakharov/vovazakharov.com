@@ -282,7 +282,7 @@ beforehand, so the two cloud sessions share that one file only.
 
 On the lead: `globe-light`, `clouds-near`, `rivers-3`'s lakes, `clouds-far`'s
 veils. The page runs on the date's clock: shoot clouds with `--clock` too. Open:
-cirrus tile, carpet (far); 9 fps at `10,0,121977,312,24` (temporal's to cure).
+cirrus mips, carpet (far); 9 fps at `10,0,121977,312,24` (temporal's to cure).
 
 The first runs' team: `git show 751df0b1:docs/island/plan.md`, § "The team". The
 keeper alone edits `src/island-board/**`; each package sends it its own pairs.

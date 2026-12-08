@@ -8,7 +8,8 @@ struct CloudsBlock {
   /// metres, so no float32 ever holds a place on the planet: `w` is 1 on an
   /// anchor the wind carries, which lies in the deck's frame and is read at
   /// `(anchor + deckTurned(about)) / period`, and 0 on one standing still,
-  /// read at `(anchor + about) / period` along the planet's own axes.
+  /// read at `(anchor + about) / period` along the planet's own axes. The
+  /// crossed swell's lies in the deck's frame turned by `CLOUDS_CROSS_TURN`.
   anchor: array<vec4f, CLOUDS_ANCHORS>,
   /// The eye in the deck's frame, metres from the planet's centre: the
   /// heaps' scatter is read there, whose cells span kilometres a float32
