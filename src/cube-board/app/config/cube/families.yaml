@@ -2,7 +2,7 @@ items:
   - id: z-families
     type: zone
     updated: [2026-12-07T15:01:00.000Z, agent:cube]
-    box: [12450, 3880, 2230, 920, blue]
+    box: [12450, 3880, 2230, 1340, blue]
     icon: 👪
     text: 'Built: portal families, the maintenance minute, pointing mannequins'
   - id: f-family
@@ -88,6 +88,20 @@ items:
     box: [14118, 3990, 520]
     src: images/families-shrug-floor-10.webp
     text: 'Where it started, Vova’s frame: floor 10, a mannequin with its back to you, arms out and down. Shrugging is what one with no portal near still does'
+    fresh: true
+  - id: f-points-side
+    type: image
+    updated: [2026-12-07T15:01:13.000Z, agent:cube]
+    box: [12478, 4770, 520]
+    src: images/families-mannequin-points-side.webp
+    text: 'Floor 12, side-on: a portal door five rooms off on each axis, at the edge of its reach, and the mannequin turned to it, arm out as the crow flies'
+    fresh: true
+  - id: f-points-behind
+    type: image
+    updated: [2026-12-07T15:01:14.000Z, agent:cube]
+    box: [13038, 4770, 520]
+    src: images/families-mannequin-points-behind.webp
+    text: 'The same mannequin from behind, looking where it points'
     fresh: true
   - id: l-families-net
     type: line
