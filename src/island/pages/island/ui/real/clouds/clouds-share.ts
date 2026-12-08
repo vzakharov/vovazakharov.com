@@ -7,7 +7,7 @@ import { installConsole, SHARES } from '@/gpu/shared/temporal';
 import { PLAY_QUERY } from '@/island/shared/play';
 
 /** The shares the clouds may march at: 1 marches the half frame whole. */
-export const CLOUD_SHARES = [1, ...SHARES] as const;
+const CLOUD_SHARES = [1, ...SHARES] as const;
 
 export type CloudShare = (typeof CLOUD_SHARES)[number];
 
