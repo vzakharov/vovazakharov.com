@@ -38,7 +38,13 @@ The orbit lattice is not the history. A diagnostic gate put every carried pixel 
 
 The operator sees heaps go pixelated while standing still at share 4. Placement ignores the clouds' own drift: `placeThen` reprojects by the eye's move alone. With the eye still, every carried pixel lands on itself, the doubt is 0, and history is taken everywhere, always. Each pixel is renewed once in 16 frames, in the 4×4 phase order. The deck drifts at about 5.9 m/s (`WIND`), about 1.6 m per cycle at 60 fps, which near a heap is about one half-frame pixel. So the pixels of one block show the heap at up to 16 frames' different ages, a staircase at its edges and in its texture.
 
-The fix is to carry the drift in `moved`. The deck turns about the pole by `da = 2π·Δt / DECK_TURN` a frame, so a point that stands at `p` now stood at `p + da·(−p.z, 0, p.x)` on the last frame. Near the eye that is the constant `da·(−eye.z, 0, eye.x)` added to the eye's move, in float64 on the CPU. It is not done: the bends stand still while the bodies drift, and the weather turns on its own, so how much it buys needs a still burst before and after.
+The fix is to carry the drift in `moved`. The deck turns about the pole by `da = 2π·Δt / DECK_TURN` a frame, so a point that stands at `p` now stood at `p + da·(−p.z, 0, p.x)` on the last frame. Near the eye that is the constant `da·(−eye.z, 0, eye.x)` added to the eye's move, in float64 on the CPU. It is written and typechecks, but it is not committed because it is unproven. The bends stand still while the bodies drift, and the weather turns on its own, so how much it buys needs a still burst before and after. That pair was not reached: the beach pose (17.98970,21.52376,90.5,77.8,14.9) renders at about 2.5 minutes a frame under the shoot tool, and a pair needs 33 frames, two full cycles, at share 4 before, at share 4 after, and whole. The code, in `frame()` before the uniform is written:
+
+```ts
+const turn = (2 * Math.PI * (view.seconds - from.seconds)) / DECK_TURN;
+const [x, , z] = view.eye;
+const drift = [-turn * z, 0, turn * x]; // added to the eye's move, per axis
+```
 
 ## 6. Next step: motion smear
 
