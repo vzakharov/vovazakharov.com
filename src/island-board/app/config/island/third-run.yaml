@@ -218,8 +218,8 @@ items:
     text: 'Pose "river", 1 km over the river. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot river:-1.18493,6.13635,1063.1,76.4,17.2`. The box cloud: a sheer wall under a flat top, with upright slivers beside it; the grey strip runs along the river below.'
   - id: z-third-trees-whole
     type: zone
-    updated: [2026-12-08T06:52:25.000Z, agent:board]
-    box: [22600, 10760, 1240, 2300, blue]
+    updated: [2026-12-08T07:39:03.000Z, agent:board]
+    box: [22600, 10760, 1240, 3800, blue]
     text: 'Trees, whole or gone, 12-08'
   - id: img-third-story-trees-whole-islet
     type: image
@@ -239,3 +239,15 @@ items:
     box: [22640, 12220, 1160]
     src: images/third-story-trees-whole-gates.webp
     text: 'Diagnostic, pose "beach0": red is the cover gate half-passing, green the ray''s walk ending above its ground, blue the shore. The hovering crowns are green, not red: rays too shallow to reach the ground, not a thin forest.'
+  - id: img-third-story-trees-whole-hover
+    type: image
+    updated: [2026-12-08T07:39:03.000Z, agent:board]
+    box: [22640, 13020, 1160]
+    src: images/third-story-trees-whole-hover.webp
+    text: 'Fixed (f8cf03358), pose "beach0": the sheet of crowns hanging over the near island and the sea past its shore is gone, and the islet keeps its trees on the crest instead of a lid of crowns. Open: from closer ("islet150") a few small crown fragments still hang over the islet. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot beach0:17.98970,21.52376,90.5,77.8,14.9`'
+  - id: img-third-story-trees-whole-sideways
+    type: image
+    updated: [2026-12-08T07:39:03.000Z, agent:board]
+    box: [22640, 13620, 1160]
+    src: images/third-story-trees-whole-sideways.webp
+    text: 'Diagnostic, pose "beach0", before the fix: red is how far the canopy''s ray strayed sideways before meeting a crown, full red at 40 m. Every hovering crown is full red: the crowns stood on a ground plane stretched far past where it holds, past the islet''s crest into the air and past the shore over the sea.'
