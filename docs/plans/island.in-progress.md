@@ -274,15 +274,15 @@ beforehand, so the two cloud sessions share that one file only.
 | ----------------- | ----- | ---------------------------------- | ------------------------------- | --------- |
 | The board         | Opus  | `session_01MZoAKACp9iVNFdYznKArs8` | `claude/island-board`           | in flight |
 | `rivers-3`        | Opus  | `session_01MZoAKAHKmGzbQW9oK4eTQR` | `claude/island-rivers-banks`    | merged    |
-| `trees-whole`     | Opus  | `session_01MZoAKBrz74fGQfYo6mKsVr` | `claude/island-trees-whole`     | merged    |
+| `trees-speed`     | Opus  | `session_01MZoAKB2Q7UxTdvKxA8nUzW` | `claude/island-trees-speed`     | in flight |
 | `clouds-far`      | Opus  | `session_01MZoAKBpH8p3KAsjQJsCiCh` | `claude/island-clouds-far`      | in flight |
 | `night`           | Opus  | `session_01MZoAKCMikMADSTYg19tjWu` | `claude/island-night`           | in flight |
-| `clouds-walker`   | Opus  | `session_01MZoAKBMxMZ1tk1eA4sNDCF` | `claude/island-clouds-walker`   | failed    |
+| `sea-swell`       | Opus  | `session_01MZoAKBpM6ozJVmspbvPJ1c` | `claude/island-sea-swell`       | in flight |
 | `clouds-temporal` | Opus  | `session_01MZoAKCJ9giVhcYupKaFtyh` | `claude/island-clouds-temporal` | in flight |
 
 On the lead: `globe-light`, `clouds-near`, `rivers-3`'s lakes, `clouds-far`'s
-veils. Shoot clouds with `--clock` too. Open: veil lattice over the sea at
-`10,0,121977,312,24` (far); `?clouds=4` dithers in flight at 2.7 km (temporal).
+veils, `trees-whole`. `clouds-walker` failed (its report). Shoot clouds with
+`--clock`. Open: dark far heaps (far); `?clouds=4` dots in flight (temporal).
 
 The first runs' team: `git show 751df0b1:docs/island/plan.md`, § "The team". The
 keeper alone edits `src/island-board/**`; each package sends it its own pairs.
