@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 222,
-    "cacheWrite5mTokens": 133712,
-    "cacheWrite1hTokens": 211792,
-    "cacheReadTokens": 19265263,
-    "outputTokens": 57687,
-    "thinkingTokens": 19324,
-    "responses": 111,
-    "costUsd": 7.370576600000001
+    "inputTokens": 259,
+    "cacheWrite5mTokens": 137519,
+    "cacheWrite1hTokens": 235581,
+    "cacheReadTokens": 23479797,
+    "outputTokens": 63825,
+    "thinkingTokens": 20644,
+    "responses": 128,
+    "costUsd": 8.545738400000001
   },
   "estimate": {
     "at": "2026-12-08T05:18:32.796Z",
@@ -54,43 +54,45 @@
   "branch": "claude/cube-board-portal-floors",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "I'm not sure we wrote the latest cube changes to the board? If not let's do now",
-  "prs": [],
+  "prs": [
+    302
+  ],
   "url": "https://claude.ai/code/session_01MZoAKDsiKUPki9kWukNLVm",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-08T05:06:06.568Z",
-  "lastResponseAt": "2026-12-08T05:21:53.560Z",
+  "lastResponseAt": "2026-12-08T05:23:22.102Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 182,
+    "inputTokens": 211,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 211792,
-    "cacheReadTokens": 17267316,
-    "outputTokens": 47703,
-    "thinkingTokens": 13812,
-    "responses": 91,
-    "costUsd": 6.102587200000002
+    "cacheWrite1hTokens": 235581,
+    "cacheReadTokens": 20939365,
+    "outputTokens": 52632,
+    "thinkingTokens": 15051,
+    "responses": 104,
+    "costUsd": 7.126005000000003
   },
   "subagents": {
-    "inputTokens": 40,
-    "cacheWrite5mTokens": 133712,
+    "inputTokens": 48,
+    "cacheWrite5mTokens": 137519,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 1997947,
-    "outputTokens": 9984,
-    "thinkingTokens": 5512,
-    "responses": 20,
-    "costUsd": 1.2679894000000003
+    "cacheReadTokens": 2540432,
+    "outputTokens": 11193,
+    "thinkingTokens": 5593,
+    "responses": 24,
+    "costUsd": 1.4197334000000004
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 222,
-      "cacheWrite5mTokens": 133712,
-      "cacheWrite1hTokens": 211792,
-      "cacheReadTokens": 19265263,
-      "outputTokens": 57687,
-      "thinkingTokens": 19324,
-      "responses": 111,
-      "costUsd": 7.370576600000001
+      "inputTokens": 259,
+      "cacheWrite5mTokens": 137519,
+      "cacheWrite1hTokens": 235581,
+      "cacheReadTokens": 23479797,
+      "outputTokens": 63825,
+      "thinkingTokens": 20644,
+      "responses": 128,
+      "costUsd": 8.545738400000001
     }
   },
   "warnings": [],
