@@ -4,6 +4,7 @@ import { shareLink, whereFields } from '../lib/where-line';
 import type { IslandScene } from './island-scene-api';
 import { measure, MEASURE_QUERY } from './measure';
 import { shareInForce } from './real/clouds/clouds-share';
+import { treesShown } from './real/trees/trees-shown';
 
 /** Toggles the diagnostics panel, by `KeyboardEvent.code`: `I`, for info, on every layout. */
 export const DIAGNOSTICS_KEY = 'KeyI';
@@ -101,6 +102,7 @@ export function installDiagnostics(
         share === null
           ? 'clouds share none (not marched)'
           : `clouds share ${String(share)}`,
+        `trees ${treesShown(view.location.search)}`,
       ],
       copyLink,
       measured,
