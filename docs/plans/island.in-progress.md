@@ -273,7 +273,7 @@ beforehand, so the two cloud sessions share that one file only.
 | Package         | Model | Session                            | Branch                        | State     |
 | --------------- | ----- | ---------------------------------- | ----------------------------- | --------- |
 | The board       | Opus  | `session_01MZoAKACp9iVNFdYznKArs8` | `claude/island-board`         | in flight |
-| `rivers-3`      | Opus  | `session_01MZoAKAHKmGzbQW9oK4eTQR` | `claude/island-rivers-banks`  | in flight |
+| `rivers-3`      | Opus  | `session_01MZoAKAHKmGzbQW9oK4eTQR` | `claude/island-rivers-banks`  | merged    |
 | `clouds-near`   | Opus  | `session_01MZoAKCbqJKuUQV2XE4RvEU` | `claude/island-clouds-near`   | done      |
 | `clouds-far`    | Opus  | `session_01MZoAKAtLC6TbtN4Xsset5a` | `claude/island-clouds-far`    | in flight |
 | `globe-light`   | Opus  | `session_01MZoAKCNVP2rjSFWfPbFdxx` | `claude/island-globe-light`   | done      |
@@ -282,7 +282,7 @@ beforehand, so the two cloud sessions share that one file only.
 On the lead: `globe-light`, `clouds-near`, `rivers-3`'s lakes, `clouds-far`'s
 veils. The live page runs on the date's clock: shoot clouds with `--clock` too
 (its rows of one cloud were the drift unwrapped; black sheets fixed, df006c401).
-Open: far lattice (`frames/lead/`), carpet (`clouds-far`); rays (walker).
+Open: far lattice (the cirrus's tile), carpet (`clouds-far`); rays (walker).
 
 The first runs' team: `git show 751df0b1:docs/island/plan.md`, § "The team". The
 keeper alone edits `src/island-board/**`; each package sends it its own pairs.
