@@ -21,6 +21,7 @@ Board conventions carried over from `revive.md` § 1:
 - Before on the left; each card carries its pose and its `pnpm shoot:island` command, except diagnostic cards, which give the pose name only.
 - A zone's cards move with it; arrows stay in place.
 - Don't commit `pnpm board refile` rewrites.
+- Operator, 12-08: a feed is at most one or two cards, never a pose-by-pose log. A fail goes on the board only when it is interesting, funny or characteristic; a routine one is skipped, with a one-line note in the report to the operator.
 
 Operator preferences: `.claude/voice/operators/vzakharov.md` (the hook prints it). Stop-words "load-bearing", "quietly".
 

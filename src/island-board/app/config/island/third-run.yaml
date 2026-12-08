@@ -418,7 +418,7 @@ items:
   - id: z-third-clouds-far
     type: zone
     updated: [2026-12-08T04:49:30.000Z, agent:board]
-    box: [17320, 10760, 1240, 25880, blue]
+    box: [17320, 10760, 1240, 20120, blue]
     text: 'Clouds from far (globe and orbit), 12-07'
   - id: third-clouds-far-todo
     type: sticky
@@ -772,114 +772,18 @@ items:
     box: [17960, 28940, 560]
     src: images/third-clouds-far-debug-amountpaint-globe15k.webp
     text: 'Diagnostic, the same paint at pose "globe15k", 15,000 km up: the share is even, since the lump has settled to its middle this far out. So the two-tone comes from the lump read through its ramps at half a map texel, not from the amount. No fix yet.'
-  - id: img-third-clouds-far-carpet-crowdpaint-before
+  - id: img-third-clouds-far-carpet
     type: image
-    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    updated: [2026-12-08T05:02:00.000Z, agent:board]
     box: [17360, 29580, 560]
-    src: images/third-clouds-far-debug-crowdpaint-before-orbit.webp
-    text: 'Before, the carpet attempt (087e07ce4, reverted): the lump''s ramp widened and the heaps'' crowd capped at 1.3 on a fast-then-slow curve. Diagnostic, pose "orbit". Red is the lump, green where the crowd beats the pixel''s jitter, blue where it reaches full. The near half is one pale sheet: 99.5% of it at full crowd, 78% of the frame.'
-  - id: img-third-clouds-far-carpet-crowdpaint-after
+    src: images/third-clouds-far-carpet-haze700.webp
+    text: 'FAIL, reverted (087e07ce4), pose "haze700", before above, after below: the heaps'' crowd capped lower so orbit''s near half stops standing at full (78% → 49% of the frame). The crowd only moved into the lanes: the grey veil on the left comes back as a solid dome, and from 725 km the gaps between fields wash to haze. No woven streak moved, so the lump does not draw them.'
+  - id: img-third-clouds-far-lattice
     type: image
-    updated: [2026-12-08T04:17:37.000Z, agent:board]
+    updated: [2026-12-08T05:02:00.000Z, agent:board]
     box: [17960, 29580, 560]
-    src: images/third-clouds-far-debug-crowdpaint-after-orbit.webp
-    text: 'FAIL, the same paint and change: full crowd falls to 66% of the near half and 49% of the frame, but the mean crowd holds (0.834 → 0.861) only because the crowd spreads into the lanes, shown green. The frames below show what that costs. Nothing in the shaders changed.'
-  - id: img-third-clouds-far-carpet-orbit-before
-    type: image
-    updated: [2026-12-08T04:17:37.000Z, agent:board]
-    box: [17360, 30220, 560]
-    src: images/third-clouds-far-carpet-orbit-before.webp
-    text: 'Before, the carpet attempt. Pose "orbit". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot orbit:8.02614,-5.23094,133462.9,172.3,37.9`. The frame shows: heaps standing evenly over the near half.'
-  - id: img-third-clouds-far-carpet-orbit-after
-    type: image
-    updated: [2026-12-08T04:17:37.000Z, agent:board]
-    box: [17960, 30220, 560]
-    src: images/third-clouds-far-carpet-orbit-after.webp
-    text: 'FAIL, the same pose and change: the near half thins, but the middle distance is salted evenly with heaps.'
-  - id: img-third-clouds-far-carpet-wallpaper-before
-    type: image
-    updated: [2026-12-08T04:17:37.000Z, agent:board]
-    box: [17360, 30860, 560]
-    src: images/third-clouds-far-carpet-wallpaper-before.webp
-    text: 'Before, the same change. Pose "wallpaper", 725 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot wallpaper:11.97849,8.60400,724811.6,17.1,14.9`. The frame shows: cloud fields with dark gaps between them.'
-  - id: img-third-clouds-far-carpet-wallpaper-after
-    type: image
-    updated: [2026-12-08T04:17:37.000Z, agent:board]
-    box: [17960, 30860, 560]
-    src: images/third-clouds-far-carpet-wallpaper-after.webp
-    text: 'FAIL, the same pose and change: the gaps between the fields wash to haze.'
-  - id: img-third-clouds-far-carpet-strafe-before
-    type: image
-    updated: [2026-12-08T04:17:37.000Z, agent:board]
-    box: [17360, 31500, 560]
-    src: images/third-clouds-far-carpet-strafe-before.webp
-    text: 'Before, the same change. Pose "strafe". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot strafe:12.00847,0.07859,562.0,18.5,23.5`. The frame shows: a row of heaps along the horizon.'
-  - id: img-third-clouds-far-carpet-strafe-after
-    type: image
-    updated: [2026-12-08T04:17:37.000Z, agent:board]
-    box: [17960, 31500, 560]
-    src: images/third-clouds-far-carpet-strafe-after.webp
-    text: 'FAIL, the same pose and change: some heaps on the horizon drop out.'
-  - id: img-third-clouds-far-carpet-veil-a-before
-    type: image
-    updated: [2026-12-08T04:17:37.000Z, agent:board]
-    box: [17360, 32140, 560]
-    src: images/third-clouds-far-carpet-veil-a-before.webp
-    text: 'Before, the same change. Pose "veil-a". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot veil-a:12.01418,0.06117,562.0,18.5,23.5`. The frame shows: heaps over the river, one close on the right.'
-  - id: img-third-clouds-far-carpet-veil-a-after
-    type: image
-    updated: [2026-12-08T04:17:37.000Z, agent:board]
-    box: [17960, 32140, 560]
-    src: images/third-clouds-far-carpet-veil-a-after.webp
-    text: 'FAIL, the same pose and change: fewer, rounder heaps, the close one gone.'
-  - id: img-third-clouds-far-carpet-haze700-before
-    type: image
-    updated: [2026-12-08T04:17:37.000Z, agent:board]
-    box: [17360, 32780, 560]
-    src: images/third-clouds-far-carpet-haze700-before.webp
-    text: 'Before, the same change. Pose "haze700". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot haze700:10.15142,-0.35535,695.1,359.9,19.9`. The frame shows: a grey veil on the left, small heaps along the horizon.'
-  - id: img-third-clouds-far-carpet-haze700-after
-    type: image
-    updated: [2026-12-08T04:17:37.000Z, agent:board]
-    box: [17960, 32780, 560]
-    src: images/third-clouds-far-carpet-haze700-after.webp
-    text: 'FAIL, the same pose and change: the grey veil on the left comes back as a solid dome.'
-  - id: img-third-clouds-far-carpet-globe8k-before
-    type: image
-    updated: [2026-12-08T04:17:37.000Z, agent:board]
-    box: [17360, 33420, 560]
-    src: images/third-clouds-far-carpet-globe8k-before.webp
-    text: 'Before, the same change. Pose "globe8k". `pnpm shoot:island --world 1 --backend webgpu --look real --size 2000x1308 --shot globe8k:8.02614,-5.23094,8000000,0,0`. The frame shows: the globe mottled with cloud.'
-  - id: img-third-clouds-far-carpet-globe8k-after
-    type: image
-    updated: [2026-12-08T04:17:37.000Z, agent:board]
-    box: [17960, 33420, 560]
-    src: images/third-clouds-far-carpet-globe8k-after.webp
-    text: 'FAIL, the same pose and change: the mottling softens and the cloud thins over the land.'
-  - id: img-third-clouds-far-carpet-woven
-    type: image
-    updated: [2026-12-08T04:17:37.000Z, agent:board]
-    box: [17360, 34060, 560]
-    src: images/third-clouds-far-debug-carpet-woven-orbit.webp
-    text: 'Diagnostic, pose "orbit", a crop of the woven patch: before the carpet attempt on the left, after it on the right. Not one streak moves, so the woven streaks do not come from the lump. clouds-walker has ruled out rays running out of steps as well. Still open: a soft knee on the crowd itself, waiting behind the lattice.'
-  - id: img-third-clouds-far-lattice-base
-    type: image
-    updated: [2026-12-08T04:49:30.000Z, agent:board]
-    box: [17360, 34700, 560]
-    src: images/third-clouds-far-debug-lattice-base-h076.webp
-    text: 'Diagnostic, pose "h076", 60 km up, looking almost straight down (f831776b7), a centre crop for the 60 km lattice: cloud blotches repeat on a regular grid over land and sea.'
-  - id: img-third-clouds-far-lattice-nocirrus
-    type: image
-    updated: [2026-12-08T04:49:30.000Z, agent:board]
-    box: [17960, 34700, 560]
-    src: images/third-clouds-far-debug-lattice-nocirrus-h076.webp
-    text: 'Diagnostic, the same crop with the cirrus taken out: the grid is gone. The cirrus streak noise tiles every 6.8 km across its two stretched axes, and its crest cut draws the same stars in every tile. Cure proposed to the lead, not built yet.'
-  - id: img-third-clouds-far-lattice-kills
-    type: image
-    updated: [2026-12-08T04:49:30.000Z, agent:board]
-    box: [17360, 35340, 560]
-    src: images/third-clouds-far-debug-lattice-kills-h076.webp
-    text: 'Diagnostic, pose "h076": seven crops, each with one part of the clouds taken out. Left to right and down: none, heaps, knobs, bend, lanes, cirrus, warp. Only the cirrus frame (third row, right) loses the grid.'
+    src: images/third-clouds-far-lattice-cirrus-h076.webp
+    text: 'Diagnostic, pose "h076", 60 km up looking down (f831776b7): as drawn on the left, cirrus off on the right. The 60 km lattice goes with the cirrus, whose streak noise repeats every 6.8 km. Of seven parts taken out one at a time, only this one removes it. Cure proposed, not built.'
   - id: z-third-rivers
     type: zone
     updated: [2026-12-07T23:46:08.000Z, agent:board]
