@@ -278,10 +278,11 @@ beforehand, so the two cloud sessions share that one file only.
 | `clouds-far`  | Opus  | `session_01MZoAKAtLC6TbtN4Xsset5a` | `claude/island-clouds-far`   | in flight |
 | `globe-light` | Opus  | `session_01MZoAKCNVP2rjSFWfPbFdxx` | `claude/island-globe-light`  | done      |
 
-On the lead: `rivers-3`'s banks, grey strip, seam, elbow and self-overlap (pale
-wedges left, wanting the land's depth); `globe-light`'s night fill, moon oval
-and dome fade; `clouds-near`'s box cloud and specks; `clouds-far`'s weave and
-wallpaper. Open: meridian hairlines (a scene pass, `rivers-3`), the curtain.
+On the lead: `rivers-3`'s banks, grey strip, seam, elbow, self-overlap, far lift
+under the deck, stand-in push; `globe-light`'s night fill, moon oval, dome fade;
+`clouds-near`'s box cloud, slabs, night light; `clouds-far`'s weave, frayed far
+fields with lanes. Open: lakes (`rivers-3`), step-starved rays (`clouds-near`),
+far specks and the sheet's ovals (`clouds-far`); parked: border hairlines.
 
 The first runs' team: `git show 751df0b1:docs/island/plan.md`, § "The team". The
 keeper alone edits `src/island-board/**`; each package sends it its own pairs.

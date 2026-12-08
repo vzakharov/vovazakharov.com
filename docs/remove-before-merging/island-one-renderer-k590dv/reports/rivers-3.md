@@ -12,6 +12,7 @@ Branch `claude/island-rivers-banks`. Frames are under
 | 4   | Seam at a confluence           | fixed      | bf697f593, 23ad3d00e  | `confluence-*` (316c71993) |
 | 5   | Hard elbow                     | fixed      | 3b6b07125             | `elbow-*` (6190a2e30)      |
 | 6   | Lake's staircase               | written up | —                     | —                          |
+| 2'  | Flood-width rectangle          | fixed      | 784cc26e1             | `flood-rect-*`             |
 
 ## 1. Banks torn into strips
 
@@ -30,8 +31,17 @@ tiles at level ≥ 10 whose x + y is odd. At pose
 operator's frame: pink upright slabs, dark purple patches, a flat blue-grey
 slab. Head shows none of them. The cure is d484047a0 (a stand-in's banks
 stand where a fine tile's do) together with b3be01d64. I did not bisect
-between the two. One residual: a stand-in square along the river shows the
-ribbon's full flood width as a pale band while the tile is in flight.
+between the two.
+
+The residual, a flat grey rectangle of the ribbon's full flood width on a
+stand-in square, came from `STAND_IN_PUSH`: the stand-in's land draws 3 %
+behind where it lies, and the ribbon over it did not, so its shelf stood in
+front of the banks. 784cc26e1 hands the rivers layer the frame's stand-ins
+(their side planes, holes for the finer tiles drawn over them) and pushes the
+water back by the same share over them. Pair `flood-rect-*`, same pose with
+the half-held build; pixels change only inside the two rectangles. Cost: one
+storage buffer, rewritten each frame, and a loop per ribbon fragment over the
+stand-ins in view, empty once the view settles.
 
 ## 3. Grey strip
 
@@ -66,8 +76,22 @@ a long leg fails on the old code with a 60° jump. Poses
 
 What remains:
 
-- **Pale facets where a ribbon crosses wide still water.** Ribbons of
-  different heights overlap there.
+- **Pale wedges where a course winds within its own flood.** The e2/e3
+  water is not a lake (`waterAt` gives `lake: null`): it is one river, flow
+  805 and 1424, whose course winds within 120 m, well inside its 690 m flood,
+  so the ribbon lies over itself at one water height and strict `greater`
+  kept whichever segment drew first. b3ad43078 draws deeper water nearer
+  (`RIVER_DEEPER`), which took away the dark triangles and e3's stair strip
+  (pair `overlap-e*`). Soft pale wedges remain, cut by straight lines where a
+  segment ends, because the depth profile they compare is made up — deep in
+  the middle, nothing at the reach.
+
+  The cure is the depth of the real ground under the water: the land's depth
+  read in the ribbon pass. Not started. Its cost: the scene pass splits after
+  the trees, its 4× colour (rgba16float, about 66 MB at 1080p) stored and
+  loaded again, and the 4× depth (about 33 MB) copied each frame for the
+  ribbons to read, all in `shared/frame`'s stage.
+
 - **One true cusp in a course** (16.20838,16.32481): the drainage course
   itself doubles back 172° over a 4 m step. Its raw path turns 180° between
   two cells' river points, and one pass of corner cutting leaves 179°. It is
@@ -95,6 +119,44 @@ World 1 has 24 lakes over 3617 cells. The largest covers 2292 cells, about
 by ground height) rather than per-lake meshes. It also takes the ribbons'
 pale facets over wide water: a ribbon inside a lake would lie under the
 lake's level.
+
+## Far rivers over clouds
+
+From orbit the channel's lift (§3) drew rivers in front of the clouds, which
+composite by the depth test alone. 5403d0aa0 and 591db87fc cap the lift so
+the water rises no higher than `RIVER_UNDER_DECK` under the deck's floor
+(`DECK_FLOOR`, 600 m); 81c0da4a8 measures that cap along the ray, where a
+lift L raises the water by L times the ray's share along the zenith, so the
+cap is room ÷ that share. Pairs `deck-*` and `lift-*`, poses `orbit`,
+`globe15k-h6`, `slant300`. Coarse land over river water at globe15k stands
+184 m at the median and 341 m at p90, under the 550 m the cap allows a river
+near the sea looking straight down; the last percent, up to 574 m, can hide.
+
+## Hairlines over clouds — written up
+
+From 700 km up a one-pixel line crosses the clouds (`globe8k`, x≈1098 from
+y 466 to 767; faint at `wallpaper`). Two builds, the lead's time box, did not
+name the cause; what they pin down:
+
+- **It needs clouds over land.** The sky, land and clouds alone draw it; land
+  and sky alone do not. With the cloud show pass's `depthCompare` set to
+  `always` it is gone, so it is the depth test that lets the sky through.
+- **It runs along a border between two land tiles.** A height − level paint
+  puts the border exactly under it, with the ground flat across it (no skirt,
+  no stand-in). The cloud front itself is smooth there.
+- **It lives in the samples.** With MSAA off (`SAMPLES = 1`) the globe8k line
+  is gone: darkened rows at its column fall from 394 to 157, other columns
+  stay (209→211, 178→171), and the crop shows no line.
+- **The tiles do not share an origin**: each carries its own float32
+  camera-relative `piece.xyz`, about 0.06 m apart at 725 km — too little to
+  matter against a cloud front hundreds of metres off.
+- **It is not alpha-to-coverage.** With the land's
+  `alphaToCoverageEnabled` off and MSAA on, the line stays at full strength
+  (403 darkened rows against 379 on the reference frame).
+
+Left open: per-sample depth at the border, which the |rasterized −
+recomputed depth| paint would test. Not pursued: a one-pixel line seen only
+from 700 km and more.
 
 ## Regressions
 
