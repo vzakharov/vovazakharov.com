@@ -265,27 +265,19 @@ subsession". Then: "let's use English to save tokens"; "don't do too much stuff
 in parallel if using Fable subagents, we'll run out of 5-hour quota too soon,
 limit to 3 or so (for Opus, 5-7 is fine)".
 
-The wave works `docs/island/second-run.md` § "Left", a brief a package under
+The wave worked `docs/island/second-run.md` § "Left", a brief a package under
 `docs/remove-before-merging/island-one-renderer-k590dv/briefs/`, `common.md`
-first. The lead split `clouds-march.wgsl` into span, field, cirrus and lit
-beforehand, so the two cloud sessions share that one file only.
+first: rivers, trees whole and fast, the night, the clouds near, far and carried
+over between frames, the sea from the air, and a board keeper. Every package is
+merged and its session archived; `clouds-walker` failed. What each built and
+left is `docs/island/third-run.md`. Shelved again 2026-12-08, at the lead's own
+close: the operator asked "are we good for finalizing/shelving at some point?"
+and the lead carried on through `/polish` to here.
 
-| Package           | Model | Session                            | Branch                          | State  |
-| ----------------- | ----- | ---------------------------------- | ------------------------------- | ------ |
-| The board         | Opus  | `session_01MZoAKACp9iVNFdYznKArs8` | `claude/island-board`           | merged |
-| `rivers-3`        | Opus  | `session_01MZoAKAHKmGzbQW9oK4eTQR` | `claude/island-rivers-banks`    | merged |
-| `trees-speed`     | Opus  | `session_01MZoAKB2Q7UxTdvKxA8nUzW` | `claude/island-trees-speed`     | merged |
-| `clouds-far`      | Opus  | `session_01MZoAKBpH8p3KAsjQJsCiCh` | `claude/island-clouds-far`      | merged |
-| `night`           | Opus  | `session_01MZoAKCMikMADSTYg19tjWu` | `claude/island-night`           | merged |
-| `sea-swell`       | Opus  | `session_01MZoAKBpM6ozJVmspbvPJ1c` | `claude/island-sea-swell`       | merged |
-| `clouds-temporal` | Opus  | `session_01MZoAKCJ9giVhcYupKaFtyh` | `claude/island-clouds-temporal` | merged |
-
-On the lead: `globe-light`, `clouds-near`, `rivers-3`, `clouds-far`'s veils and
-far heaps, `trees-whole`, `night`. `clouds-walker` failed. Shoot clouds with
-`--clock`. Open: orbit lattice, blocky still clouds, tree LOD. Parked: veils.
-
-The first runs' team: `git show 751df0b1:docs/island/plan.md`, § "The team". The
-keeper alone edits `src/island-board/**`; each package sends it its own pairs.
+The teams: `git show c9f75bdf7:docs/plans/island.in-progress.md` § "The third
+run" for this run's sessions and branches, `git show 751df0b1:docs/island/plan.md`
+§ "The team" for the first two. The keeper alone edits `src/island-board/**`;
+each package sends it its own pairs.
 
 ## For every team member
 
@@ -350,10 +342,11 @@ is the lead's: read it, never edit it.
 
 Paused 2026-12-03 ("useful but not usable", "keep it as the starter for the next
 run"), taken up again and shelved 2026-12-05 ("finish what's finishable and then
-shelve"). **The next run reads, in this order**: `verdict.md` (the operator's
-five points, frames and poses); `second-run.md` (what was built against them and
-what is left, each with what its tests showed); this section; `revive.md` (their
-words, the decisions); the `reports/*.md` it takes up.
+shelve"), and again 2026-12-07 to 12-08. **The next run reads, in this order**:
+`third-run.md` (the operator's words, what was built and what is left, each with
+what its tests showed); `second-run.md` § "Left", for what the third run did not
+reach; `verdict.md` (the first five points, frames and poses); this section;
+`revive.md` (their words, the decisions); the `reports/*.md` it takes up.
 
 - **Built, and on the page as the fourth look, `real` (key 4)**: a raw-WebGPU
   tile renderer with no three.js under it, on the frame kit
@@ -376,17 +369,17 @@ words, the decisions); the `reports/*.md` it takes up.
   from the lead branch); the board,
   https://claude.ai/artifact/QFnoVaZYPjYcdmodK7icdA (`claude/island-board`),
   every card a before/after pair.
-- **Left, first**: `second-run.md`'s list; shadows; frame time (10–23 fps on the
-  operator's machine, 7–8 under the cloud deck, where every ray runs out of
-  steps) and the temporal rung.
+- **Left, first**: `third-run.md`'s list; shadows; frame time on the operator's
+  machine, never measured since the clouds were carried over and the trees cut.
 - **Left, per package**: tree impostors and a far forest like the near one;
-  lakes; displaced waves; a ground recipe and tree density per belt.
+  displaced waves; a ground recipe and tree density per belt.
 - **Left, last**: the board's open items (straight coasts, meadow clearings,
-  snow and alpine stripes, swell heading from wind), `/dry` and `/tend-prose`
-  over the run's diff (no package ran them), then three.js removed.
-- **Shelved**: a swept path named here is `git show e28c95e0:<path>`. Restart
-  with `/shelve take island`; the commit completing this plan removes
-  `docs/island/`, and a pause before a merge runs `/shelve island` first.
+  snow and alpine stripes, swell heading from wind), then three.js removed.
+- **Shelved**: a path under `docs/remove-before-merging/` named on this shelf is
+  `git show c9f75bdf7:<path>`, or `git show 4715081a4^:<path>` where it names
+  the first run's (the run log). Restart with `/shelve take island`; the commit
+  completing this plan removes `docs/island/`, and a pause before a merge runs
+  `/shelve island` first.
 
 ## DRY notes
 
