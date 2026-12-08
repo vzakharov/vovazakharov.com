@@ -417,8 +417,8 @@ items:
     text: 'FAIL, the same pose and change: the base sharpens only slightly and stays flat.'
   - id: z-third-clouds-far
     type: zone
-    updated: [2026-12-08T04:17:37.000Z, agent:board]
-    box: [17320, 10760, 1240, 23960, blue]
+    updated: [2026-12-08T04:49:30.000Z, agent:board]
+    box: [17320, 10760, 1240, 25880, blue]
     text: 'Clouds from far (globe and orbit), 12-07'
   - id: third-clouds-far-todo
     type: sticky
@@ -862,6 +862,24 @@ items:
     box: [17360, 34060, 560]
     src: images/third-clouds-far-debug-carpet-woven-orbit.webp
     text: 'Diagnostic, pose "orbit", a crop of the woven patch: before the carpet attempt on the left, after it on the right. Not one streak moves, so the woven streaks do not come from the lump. clouds-walker has ruled out rays running out of steps as well. Still open: a soft knee on the crowd itself, waiting behind the lattice.'
+  - id: img-third-clouds-far-lattice-base
+    type: image
+    updated: [2026-12-08T04:49:30.000Z, agent:board]
+    box: [17360, 34700, 560]
+    src: images/third-clouds-far-debug-lattice-base-h076.webp
+    text: 'Diagnostic, pose "h076", 60 km up, looking almost straight down (f831776b7), a centre crop for the 60 km lattice: cloud blotches repeat on a regular grid over land and sea.'
+  - id: img-third-clouds-far-lattice-nocirrus
+    type: image
+    updated: [2026-12-08T04:49:30.000Z, agent:board]
+    box: [17960, 34700, 560]
+    src: images/third-clouds-far-debug-lattice-nocirrus-h076.webp
+    text: 'Diagnostic, the same crop with the cirrus taken out: the grid is gone. The cirrus streak noise tiles every 6.8 km across its two stretched axes, and its crest cut draws the same stars in every tile. Cure proposed to the lead, not built yet.'
+  - id: img-third-clouds-far-lattice-kills
+    type: image
+    updated: [2026-12-08T04:49:30.000Z, agent:board]
+    box: [17360, 35340, 560]
+    src: images/third-clouds-far-debug-lattice-kills-h076.webp
+    text: 'Diagnostic, pose "h076": seven crops, each with one part of the clouds taken out. Left to right and down: none, heaps, knobs, bend, lanes, cirrus, warp. Only the cirrus frame (third row, right) loses the grid.'
   - id: z-third-rivers
     type: zone
     updated: [2026-12-07T23:46:08.000Z, agent:board]
