@@ -279,8 +279,8 @@ beforehand, so the two cloud sessions share that one file only.
 | `globe-light`   | Opus  | `session_01MZoAKCNVP2rjSFWfPbFdxx` | `claude/island-globe-light`   | done      |
 | `clouds-walker` | Opus  | `session_01MZoAKBMxMZ1tk1eA4sNDCF` | `claude/island-clouds-walker` | in flight |
 
-On the lead: all of `globe-light` and `clouds-near`; `rivers-3` but its lakes;
-`clouds-far`'s weave, lanes, far specks, sheet ovals. Open: lakes (`rivers-3`),
+On the lead: `globe-light`, `clouds-near`, `rivers-3` with lakes; `clouds-far`'s
+weave, lanes, far specks, sheet ovals. Open: trees in lakes (`rivers-3`),
 orbit's grid patch and carpet (`clouds-far`), starved rays (`clouds-walker`,
 `clouds-near`'s report § 6); unsolved: near curtain; parked: border hairlines.
 
