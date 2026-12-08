@@ -300,9 +300,9 @@ fn canopySeen(in: CanopyVarying) -> CanopySeen {
   // The ground under the crown, read off the triangle's own slope: a crown
   // the walk found past a shore stands over the sea.
   let levelThere =
-    in.level
-      + (along.x * (levelX * localY.y - levelY * localX.y)
-        + along.y * (levelY * localX.x - levelX * localY.x)) * at / turned;
+    in.level + (along.x * (levelX * localY.y - levelY * localX.y) + along.y * (levelY * localX.x - levelX * localY.x))
+      * at
+      / turned;
   if (levelThere < 0.5) {
     discard;
   }
