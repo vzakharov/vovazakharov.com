@@ -57,12 +57,13 @@ fn placeTree(instance: TreeInstance) -> TreePlaced {
   placed.side = cross(across, axis) * wide;
   let goneAt =
     block.w * (TREE_THINS_FROM + (1.0 - TREE_THINS_FROM) * instance.foot.w);
-  placed.shown = 1.0 - smoothstep(goneAt * 0.9, goneAt, placed.away);
+  placed.shown = step(placed.away, goneAt);
   return placed;
 }
 
-/// A point of the tree's unit space in metres about the eye. A tree going
-/// sinks into its own foot, so none is ever cut off whole.
+/// A point of the tree's unit space in metres about the eye. A tree is drawn
+/// at its own size or folded into its foot, never between: the tier thins out
+/// tree by tree, each at a distance of its own.
 fn treePoint(placed: TreePlaced, unit: vec3f) -> vec3f {
   return
     placed.foot + (placed.across * unit.x
