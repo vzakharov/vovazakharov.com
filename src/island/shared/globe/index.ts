@@ -25,6 +25,7 @@ export {
   cross,
   dot,
   length,
+  type Round,
   scaled,
   sub,
   sum,

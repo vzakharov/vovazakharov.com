@@ -4,6 +4,7 @@ import {
   type FacePoint,
   faceToSphere,
   R,
+  type Round,
   type Vec3,
 } from '@/island/shared/globe';
 
@@ -53,11 +54,7 @@ export function tileHolds(key: CubeCell, { face, u, v }: FacePoint) {
  * arcs shorter than a quadrant, so its farthest point from the middle is among
  * them.
  */
-export type TileCap = {
-  readonly centre: Vec3;
-  readonly radius: number;
-  readonly border: readonly Vec3[];
-};
+export type TileCap = Round & { readonly border: readonly Vec3[] };
 
 export function tileCap(key: CubeCell): TileCap {
   const {

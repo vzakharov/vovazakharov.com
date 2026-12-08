@@ -10,10 +10,13 @@ import {
   blocksAround,
   cellsOf,
   formOf,
+  goneShareAt,
   INSTANCE_FLOATS,
   octahedral,
   packTrees,
   shapeOf,
+  standingIn,
+  THINS_FROM,
   tierOf,
   TREE_SHAPES,
 } from './tree-blocks';
@@ -101,6 +104,63 @@ describe('tree blocks', () => {
       at += length;
     }
     assert.equal(at, trees.length);
+  });
+
+  it('sorts each shape by the share it goes at, last to go first', () => {
+    const { block, cells } = stand(200);
+    const { data, ranges, shares } = packTrees(
+      cells,
+      blockCentre(block),
+      0,
+      () => [0, 0],
+    );
+    for (const { first, length } of ranges) {
+      for (let n = first; n < first + length; n++) {
+        assert.equal(shares[n], data[n * INSTANCE_FLOATS + 3]);
+        if (n > first) assert.ok((shares[n - 1] ?? 0) >= (shares[n] ?? 0));
+      }
+    }
+  });
+
+  it("a block's ball holds every foot, and its tallest tree", () => {
+    const { block, cells } = stand(200);
+    const { data, bound } = packTrees(cells, blockCentre(block), 0, () => [
+      0, 0,
+    ]);
+    for (let at = 0; at < data.length; at += INSTANCE_FLOATS) {
+      const off = [0, 1, 2].map(
+        (k) => (data[at + k] ?? 0) - (bound.centre[k] ?? 0),
+      );
+      // Packed as float32, within a millimetre of the ball's float64 feet.
+      assert.ok(Math.hypot(...off) <= bound.radius + 1e-3);
+      const tall = Math.hypot(
+        data[at + 4] ?? 0,
+        data[at + 5] ?? 0,
+        data[at + 6] ?? 0,
+      );
+      assert.ok(tall <= bound.tallest + 1e-3);
+    }
+  });
+
+  it('keeps the start of a range whose trees may still stand', () => {
+    const shares = new Float32Array([0.9, 0.9, 0.6, 0.3, 0.1, 0.8, 0.2]);
+    const range = { first: 0, length: 5 };
+    assert.deepEqual(standingIn(shares, range, -1), range);
+    assert.deepEqual(standingIn(shares, range, 0.5), { first: 0, length: 3 });
+    assert.deepEqual(standingIn(shares, range, 0.6), { first: 0, length: 3 });
+    assert.deepEqual(standingIn(shares, range, 2), { first: 0, length: 0 });
+    assert.deepEqual(standingIn(shares, { first: 5, length: 2 }, 0.5), {
+      first: 5,
+      length: 1,
+    });
+  });
+
+  it('a tree of the gone share stands exactly as far as the shaders keep it', () => {
+    const reach = 300;
+    for (const share of [0, 0.25, 0.5, 1]) {
+      const goneAt = reach * (THINS_FROM + (1 - THINS_FROM) * share);
+      assert.ok(Math.abs(goneShareAt(goneAt, reach) - share) < 1e-12);
+    }
   });
 
   it('a tree stands as tall as it was rolled, on its own ground', () => {

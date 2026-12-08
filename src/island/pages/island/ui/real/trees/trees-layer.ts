@@ -209,8 +209,7 @@ export function treesLayerOn(stage: Stage, world: LayersWorld): Layer {
       let draws = 0;
       if (into.format !== null) {
         pass.setPipeline(shadeIn(into));
-        for (const { buffer, ranges } of shown) {
-          const trees = ranges.reduce((sum, { length }) => sum + length, 0);
+        for (const { buffer, trees } of shown) {
           pass.setVertexBuffer(0, buffer);
           pass.draw(SHADE_VERTICES, trees);
           draws += 1;
