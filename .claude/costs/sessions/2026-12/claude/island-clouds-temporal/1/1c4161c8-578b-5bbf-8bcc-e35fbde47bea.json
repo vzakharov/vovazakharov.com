@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 130,
+    "inputTokens": 141,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 187385,
-    "cacheReadTokens": 13369185,
-    "outputTokens": 61337,
-    "thinkingTokens": 22557,
-    "responses": 67,
-    "costUsd": 5.400177000000001
+    "cacheWrite1hTokens": 191496,
+    "cacheReadTokens": 14892859,
+    "outputTokens": 63899,
+    "thinkingTokens": 23196,
+    "responses": 73,
+    "costUsd": 5.7890838
   },
   "estimate": {
     "at": "2026-12-08T05:32:24.778Z",
@@ -46,24 +46,24 @@
   },
   "sessionId": "1c4161c8-578b-5bbf-8bcc-e35fbde47bea",
   "branch": "claude/island-clouds-temporal",
-  "cwd": "/home/user/vovazakharov.com",
+  "cwd": "/home/user/vovazakharov.com/tmp/ct",
   "openingPrompt": "You are a package session of the island's third run: package `clouds-temporal`. The lead is session_01MZoAKAGwx8MqiL1Mn5Fnxq, and the work is the `real` look of…",
   "prs": [],
   "url": "https://claude.ai/code/session_01MZoAKCJ9giVhcYupKaFtyh",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-08T05:22:47.460Z",
-  "lastResponseAt": "2026-12-08T05:40:21.117Z",
+  "lastResponseAt": "2026-12-08T06:11:30.024Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 130,
+    "inputTokens": 141,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 187385,
-    "cacheReadTokens": 13369185,
-    "outputTokens": 61337,
-    "thinkingTokens": 22557,
-    "responses": 67,
-    "costUsd": 5.400177000000001
+    "cacheWrite1hTokens": 191496,
+    "cacheReadTokens": 14892859,
+    "outputTokens": 63899,
+    "thinkingTokens": 23196,
+    "responses": 73,
+    "costUsd": 5.7890838
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 130,
+      "inputTokens": 141,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 187385,
-      "cacheReadTokens": 13369185,
-      "outputTokens": 61337,
-      "thinkingTokens": 22557,
-      "responses": 67,
-      "costUsd": 5.400177000000001
+      "cacheWrite1hTokens": 191496,
+      "cacheReadTokens": 14892859,
+      "outputTokens": 63899,
+      "thinkingTokens": 23196,
+      "responses": 73,
+      "costUsd": 5.7890838
     }
   },
   "warnings": [],
