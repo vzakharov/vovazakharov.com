@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { R } from '@/island/shared/globe';
+import { R, type Vec3 } from '@/island/shared/globe';
 
 import { ANCHOR_FLOATS, DECK_TURN, packAnchors } from './clouds-anchors';
-import { ANCHORED, WIND } from './clouds-numbers';
+import { ANCHORED, CROSS_TURN, PERIODS, WIND } from './clouds-numbers';
 
 /** A date's clock, seconds: what the live page feeds the layer. */
 const DATE = 1_796_700_000;
@@ -33,8 +33,36 @@ describe('packAnchors', () => {
     const block = packed(0);
     assert.deepEqual(
       ANCHORED.map((_, at) => block[4 * at + 3]),
-      [1, 1, 1, 0],
+      [1, 1, 1, 0, 1],
     );
+  });
+
+  it('comes round after a period along each of the crossed frame’s axes', () => {
+    const at = 4 * ANCHORED.indexOf('crossed');
+    const lies = (from: Vec3) => {
+      const block = new Float32Array(ANCHOR_FLOATS);
+      packAnchors(block, { eye: from, seconds: 0 });
+      return [...block.subarray(at, at + 3)];
+    };
+    for (const axis of CROSS_TURN) {
+      const [x, y, z] = eye;
+      const moved = [
+        x + PERIODS.crossed * axis[0],
+        y + PERIODS.crossed * axis[1],
+        z + PERIODS.crossed * axis[2],
+      ] as const;
+      const apart = lies(moved).map((value, index) => {
+        const gap = Math.abs(value - (lies(eye)[index] ?? 0));
+        return Math.min(gap, PERIODS.crossed - gap);
+      });
+      assert.ok(Math.max(...apart) < 0.1, `${String(apart)} m`);
+    }
+  });
+
+  it('keeps the crossed anchor within its period at a date’s clock', () => {
+    const at = 4 * ANCHORED.indexOf('crossed');
+    const lies = [...packed(DATE).subarray(at, at + 3)];
+    assert.ok(lies.every((value) => value >= 0 && value < PERIODS.crossed));
   });
 
   it('comes round after a whole turn', () => {
