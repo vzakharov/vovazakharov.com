@@ -63,8 +63,8 @@ items:
     text: 'To fix: the box cloud (vertical wall under a flat top), the curtain at veil-a, specks and 7–8 fps from under the deck, the high thin layer in ranks.'
   - id: z-third-clouds-far
     type: zone
-    updated: [2026-12-08T05:18:16.000Z, agent:board]
-    box: [17320, 10760, 1240, 5100, blue]
+    updated: [2026-12-08T15:00:10.000Z, agent:board]
+    box: [17320, 10760, 1240, 5700, blue]
     text: 'Clouds from far (globe and orbit), 12-07'
   - id: img-third-story-clouds-far-weave
     type: image
@@ -104,10 +104,16 @@ items:
     text: 'Fixed (e52bf1d6a), pose "wallpaper", 725 km up: hard white ovals stuck on the ground turn into soft veils the land shows through.'
   - id: img-third-story-clouds-far-carpet-fail
     type: image
-    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    updated: [2026-12-08T15:00:10.000Z, agent:board]
     box: [17360, 14620, 1160]
     src: images/third-story-clouds-far-carpet-fail.webp
-    text: 'FAIL (087e07ce4), pose "haze700": the heaps'' crowd capped lower so orbit''s near half stops standing at full. The crowd moved into the lanes, and the grey veil here grows into a solid dome.'
+    text: 'FAIL (087e07ce4), pose "haze700": the heaps'' crowd capped lower so orbit''s near half stops standing at full. The crowd moved into the lanes, and the grey veil here grows into a solid dome. Fixed by 3a3690fea, the knee card below.'
+  - id: img-third-story-clouds-far-knee
+    type: image
+    updated: [2026-12-08T15:00:10.000Z, agent:board]
+    box: [17360, 15820, 1160]
+    src: images/third-story-clouds-far-knee.webp
+    text: 'Fixed (3a3690fea), pose "haze700": the grey veil that grew into a dome stands as one white heap. Under a full field, the heaps'' crowd bends toward a ceiling past a knee instead of pinning flat, so clusters still fill and the heaps between them stand apart, while lanes and thin skies below the knee crowd as before. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot haze700:10.15142,-0.35535,695.1,359.9,19.9`'
   - id: img-third-story-clouds-far-lattice
     type: image
     updated: [2026-12-08T05:18:16.000Z, agent:board]
@@ -287,10 +293,21 @@ items:
     text: 'FAIL (babe1849b), the operator''s pose (b), flying at 29 km a frame: left, the clouds drawn whole; right, the frame the move actually drew, a quarter of the pixels fresh each frame. A ruled lattice over the cloud, 17% of pixels off. At 230 m a frame and at his pose (a) it is clean, about 4% off and only a touch softer. Frame 7 of an 8-frame burst.'
   - id: img-third-story-clouds-temporal-gate
     type: image
-    updated: [2026-12-08T14:32:00.000Z, agent:board]
+    updated: [2026-12-08T15:00:10.000Z, agent:board]
     box: [26740, 11620, 1160]
     src: images/third-story-clouds-temporal-gate.webp
-    text: 'Diagnostic, pose (b): left, the move as drawn; right, a gate that forces fresh pixels everywhere. The lattice stays, so it comes from the fresh march itself, not from the pixels carried over between frames.'
+    text: 'Diagnostic, pose (b): left, the move as drawn; right, a gate that forces fresh pixels everywhere. The lattice stays, so it comes from the fresh march itself, not from the pixels carried over between frames. Open at the run''s close: the orbit lattice, and "clouds get pixelated when you just stand".'
+  - id: z-third-trees-speed
+    type: zone
+    updated: [2026-12-08T15:00:10.000Z, agent:board]
+    box: [28020, 10760, 1240, 900, blue]
+    text: 'Trees, faster, 12-08'
+  - id: img-third-story-trees-speed-forest
+    type: image
+    updated: [2026-12-08T15:00:10.000Z, agent:board]
+    box: [28060, 11020, 1160]
+    src: images/third-story-trees-speed-forest.webp
+    text: 'Faster, same picture, pose "forest0" (the hillside the operator pinned): blocks out of view or reach are skipped, only trees that can still stand are drawn, and canopy steps nearer than any crown are passed over. Draws 953 → 813 here, 954 → 791 over the canopy band at 250 m; no pixel moves by more than 4. Open: a low-triangle mesh for the far tiers. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot forest0:17.99836,21.53461,25,50,8`'
   - id: z-third-pins
     type: zone
     updated: [2026-12-08T13:44:43.000Z, agent:board]
