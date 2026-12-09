@@ -1,15 +1,33 @@
 {
   "total": {
-    "inputTokens": 18,
+    "inputTokens": 115,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 112583,
-    "cacheReadTokens": 720033,
-    "outputTokens": 3080,
-    "thinkingTokens": 1064,
-    "responses": 8,
-    "costUsd": 1.1063425999999998
+    "cacheWrite1hTokens": 164579,
+    "cacheReadTokens": 7248642,
+    "outputTokens": 21430,
+    "thinkingTokens": 4873,
+    "responses": 56,
+    "costUsd": 3.195420400000001
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-09T15:24:23.189Z",
+    "subjectLine": "chore: create the cube's Google OAuth client and draw its consent logo",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "console setup of a consent screen and web client is routine once the brief fixes every setting"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "designer",
+        "comment": "a small brand mark derived from an existing in-game look, one iteration"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -34,18 +52,18 @@
   "url": null,
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-09T15:15:55.469Z",
-  "lastResponseAt": "2026-12-09T15:17:04.368Z",
+  "lastResponseAt": "2026-12-09T15:24:33.035Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 18,
+    "inputTokens": 115,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 112583,
-    "cacheReadTokens": 720033,
-    "outputTokens": 3080,
-    "thinkingTokens": 1064,
-    "responses": 8,
-    "costUsd": 1.1063425999999998
+    "cacheWrite1hTokens": 164579,
+    "cacheReadTokens": 7248642,
+    "outputTokens": 21430,
+    "thinkingTokens": 4873,
+    "responses": 56,
+    "costUsd": 3.195420400000001
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 18,
+      "inputTokens": 115,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 112583,
-      "cacheReadTokens": 720033,
-      "outputTokens": 3080,
-      "thinkingTokens": 1064,
-      "responses": 8,
-      "costUsd": 1.1063425999999998
+      "cacheWrite1hTokens": 164579,
+      "cacheReadTokens": 7248642,
+      "outputTokens": 21430,
+      "thinkingTokens": 4873,
+      "responses": 56,
+      "costUsd": 3.195420400000001
     }
   },
   "warnings": [
@@ -75,7 +93,7 @@
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 56,
+    "chat": 82,
     "review": 0,
     "threads": 0
   },
@@ -84,7 +102,7 @@
   "branchLines": {
     ".prettierignore": 5,
     ".html": 217,
-    ".md": 1138,
+    ".md": 1145,
     ".json": 22,
     ".yaml": 27,
     ".ts": 643,
