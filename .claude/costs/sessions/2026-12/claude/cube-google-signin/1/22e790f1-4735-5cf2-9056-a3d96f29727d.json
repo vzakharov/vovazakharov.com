@@ -1,23 +1,29 @@
 {
   "total": {
-    "inputTokens": 60,
+    "inputTokens": 93,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 103076,
-    "cacheReadTokens": 3947231,
-    "outputTokens": 16066,
-    "thinkingTokens": 8087,
-    "responses": 30,
-    "costUsd": 1.9356142000000003
+    "cacheWrite1hTokens": 119247,
+    "cacheReadTokens": 6366390,
+    "outputTokens": 24577,
+    "thinkingTokens": 9860,
+    "responses": 46,
+    "costUsd": 2.7191659999999995
   },
   "estimate": {
-    "at": "2026-12-09T15:09:52.967Z",
-    "subjectLine": "docs: republish the cube-payments explainer under the new account",
+    "at": "2026-12-09T15:13:44.435Z",
+    "subjectLine": "docs: brief the cube's Google client setup, keep the explainer",
     "parts": [
       {
         "hours": 0.25,
         "grade": "junior",
         "role": "developer",
-        "comment": "republishing an already generated page under another account is a mechanical upload with one meta tag added"
+        "comment": "republishing a generated page and moving it out of the swept folder are mechanical"
+      },
+      {
+        "hours": 0.5,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "the client settings must fit an ID-token flow with no secret and every origin the cube is served from, and the Worker's host is a judgement against the design already chosen"
       }
     ],
     "comment": null
@@ -48,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-09T15:09:01.112Z",
-  "lastResponseAt": "2026-12-09T15:13:29.366Z",
+  "lastResponseAt": "2026-12-09T16:10:00.846Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 60,
+    "inputTokens": 93,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 103076,
-    "cacheReadTokens": 3947231,
-    "outputTokens": 16066,
-    "thinkingTokens": 8087,
-    "responses": 30,
-    "costUsd": 1.9356142000000003
+    "cacheWrite1hTokens": 119247,
+    "cacheReadTokens": 6366390,
+    "outputTokens": 24577,
+    "thinkingTokens": 9860,
+    "responses": 46,
+    "costUsd": 2.7191659999999995
   },
   "subagents": {
     "inputTokens": 0,
@@ -73,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 60,
+      "inputTokens": 93,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 103076,
-      "cacheReadTokens": 3947231,
-      "outputTokens": 16066,
-      "thinkingTokens": 8087,
-      "responses": 30,
-      "costUsd": 1.9356142000000003
+      "cacheWrite1hTokens": 119247,
+      "cacheReadTokens": 6366390,
+      "outputTokens": 24577,
+      "thinkingTokens": 9860,
+      "responses": 46,
+      "costUsd": 2.7191659999999995
     }
   },
   "warnings": [],
@@ -96,7 +102,7 @@
   "branchLines": {
     ".prettierignore": 5,
     ".html": 217,
-    ".md": 1101,
+    ".md": 1292,
     ".json": 22,
     ".yaml": 27,
     ".ts": 643,
