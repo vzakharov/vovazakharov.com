@@ -20,6 +20,10 @@ The account ID is how the cube knows it is you when you come back, and what it k
 
 The sign-in is checked, and whatever the cube keeps for you beyond your browser is stored, on [Cloudflare](https://www.cloudflare.com/privacypolicy/), which runs that part of the site.
 
+The cube keeps your ID, name and email address for as long as you have an account there. Ask me to delete it, as below, and they go with it.
+
+The cube’s use and transfer of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
+
 ## In your browser
 
 The site remembers your choice of light or dark theme in your browser’s local storage, and the cube keeps some of your account’s state there too. It stays on your device, and clearing the site’s data in your browser removes it.
