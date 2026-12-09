@@ -1,14 +1,12 @@
 export {
   boot,
   buy,
-  create,
   give,
   type Held,
   heldNow,
-  logIn,
   logOut,
   NOBODY,
+  signIn,
   subscribe,
 } from './model/account';
-export { type Identity, isPhrase } from './model/identity';
-export { loginLink, pastedPhrase } from './model/login-link';
+export { GOOGLE_CLIENT_ID, type Identity } from './model/identity';

@@ -1,67 +1,54 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { identityOf, isPhrase, newIdentity } from './identity';
-import { loginLink, pastedPhrase, phraseIn } from './login-link';
+import { GOOGLE_CLIENT_ID, identityOfCredential } from './identity';
 
-/** BIP-39's own first test vector: all zero entropy. */
-const VECTOR = `${'abandon '.repeat(11)}about`;
+const NOW = Date.UTC(2026, 11, 9);
 
-describe('identityOf', () => {
-  it('gives the same id for the same phrase, however it is typed', () => {
-    const { id } = identityOf(VECTOR);
-    assert.equal(identityOf(`  ${VECTOR.toUpperCase()}  `).id, id);
-    assert.match(id, /^[\w-]{43}$/);
+const base64url = (text: string): string =>
+  Buffer.from(text).toString('base64url');
+
+/** An unsigned token carrying `claims`, as the browser reads one. */
+const tokenOf = (claims: Record<string, unknown>): string =>
+  [
+    base64url(JSON.stringify({ alg: 'RS256' })),
+    base64url(JSON.stringify(claims)),
+    'signature',
+  ].join('.');
+
+const CLAIMS = {
+  iss: 'https://accounts.google.com',
+  aud: GOOGLE_CLIENT_ID,
+  sub: '110169484474386276334',
+  exp: NOW / 1000 + 3600,
+  name: 'Ада Лавлейс',
+  email: 'someone@example.com',
+};
+
+describe('identityOfCredential', () => {
+  it('reads the account id and name, the name decoded as UTF-8', () => {
+    const { sub: id, name } = CLAIMS;
+    assert.deepEqual(identityOfCredential(tokenOf(CLAIMS), NOW), { id, name });
   });
 
-  it('gives different phrases different ids', () => {
-    assert.notEqual(newIdentity().id, identityOf(VECTOR).id);
+  it('keeps no email', () => {
+    const identity = identityOfCredential(tokenOf(CLAIMS), NOW);
+    assert.equal(Object.values(identity).includes(CLAIMS.email), false);
   });
 
-  it('refuses a phrase with a word misspelt or missing', () => {
-    assert.throws(() => identityOf(VECTOR.replace('about', 'abouts')));
-    assert.throws(() => identityOf(VECTOR.replace(' about', '')));
-    assert.equal(isPhrase(VECTOR.replace('about', 'abandon')), false);
-  });
-
-  it('makes twelve-word phrases', () => {
-    const { phrase } = newIdentity();
-    assert.equal(phrase.split(' ').length, 12);
-    assert.ok(isPhrase(phrase));
-  });
-});
-
-describe('loginLink', () => {
-  it('carries the phrase in the fragment and back', () => {
-    const link = loginLink('https://example.com/cube', VECTOR);
-    const fragment = new URL(link).hash.slice(1);
-    assert.equal(link.split('#')[0], 'https://example.com/cube');
-    assert.equal(phraseIn(fragment), VECTOR);
-  });
-
-  it('reads no phrase in a walk’s address or an empty fragment', () => {
-    assert.equal(phraseIn('awake'), null);
-    assert.equal(phraseIn(''), null);
-    assert.equal(phraseIn('AbC-_09'), null);
-  });
-});
-
-describe('pastedPhrase', () => {
-  it('takes the phrase out of a pasted login link', () => {
-    const link = loginLink('https://example.com/cube', VECTOR);
-    assert.equal(pastedPhrase(link), VECTOR);
-  });
-
-  it('finds the link inside a key file’s text', () => {
-    const link = loginLink('https://example.com/cube', VECTOR);
-    assert.equal(pastedPhrase(`Keep this.\n\n${link}\n\nOr open it.`), VECTOR);
-  });
-
-  it('passes the words themselves, or anything else, through', () => {
-    assert.equal(pastedPhrase(VECTOR), VECTOR);
-    assert.equal(
-      pastedPhrase('https://example.com/cube#awake'),
-      'https://example.com/cube#awake',
+  it('refuses a token for another client or issuer', () => {
+    assert.throws(() =>
+      identityOfCredential(tokenOf({ ...CLAIMS, aud: 'other' }), NOW),
     );
+    assert.throws(() =>
+      identityOfCredential(tokenOf({ ...CLAIMS, iss: 'evil.com' }), NOW),
+    );
+  });
+
+  it('refuses an expired token and one that is no token', () => {
+    assert.throws(() =>
+      identityOfCredential(tokenOf({ ...CLAIMS, exp: NOW / 1000 }), NOW),
+    );
+    assert.throws(() => identityOfCredential('nonsense', NOW));
   });
 });

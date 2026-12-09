@@ -1,6 +1,7 @@
+import { IDENTITY, type Identity } from './identity';
 import { parsed, serialized, type Wallet } from './wallet';
 
-const PHRASE_KEY = 'cube.phrase';
+const IDENTITY_KEY = 'cube.identity';
 const walletKey = (id: string): string => `cube.wallet.${id}`;
 
 /**
@@ -20,14 +21,16 @@ export function storage(): Storage | null {
   }
 }
 
-/** The phrase this browser was asked to remember, if any. */
-export const rememberedPhrase = (store: Storage): string | null =>
-  store.getItem(PHRASE_KEY);
+/** Who this browser remembers as signed in, if anyone. */
+export function rememberedIdentity(store: Storage): Identity | null {
+  const text = store.getItem(IDENTITY_KEY);
+  return text === null ? null : IDENTITY.parse(JSON.parse(text));
+}
 
-/** Remembers `phrase` on this browser, or forgets it given null. */
-export function remember(store: Storage, phrase: string | null): void {
-  if (phrase === null) store.removeItem(PHRASE_KEY);
-  else store.setItem(PHRASE_KEY, phrase);
+/** Remembers `identity` on this browser, or forgets it given null. */
+export function remember(store: Storage, identity: Identity | null): void {
+  if (identity === null) store.removeItem(IDENTITY_KEY);
+  else store.setItem(IDENTITY_KEY, JSON.stringify(identity));
 }
 
 /** `id`'s wallet as this browser keeps it, or null where it keeps none. */

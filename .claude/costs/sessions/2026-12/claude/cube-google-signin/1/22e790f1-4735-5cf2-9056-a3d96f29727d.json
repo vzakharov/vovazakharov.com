@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 175,
+    "inputTokens": 234,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 181467,
-    "cacheReadTokens": 14611444,
-    "outputTokens": 40875,
-    "thinkingTokens": 13281,
-    "responses": 88,
-    "costUsd": 5.192224800000002
+    "cacheWrite1hTokens": 287905,
+    "cacheReadTokens": 20382027,
+    "outputTokens": 63310,
+    "thinkingTokens": 19125,
+    "responses": 119,
+    "costUsd": 7.646781400000004
   },
   "estimate": {
     "at": "2026-12-09T15:13:44.435Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-09T15:09:01.112Z",
-  "lastResponseAt": "2026-12-09T17:05:47.882Z",
+  "lastResponseAt": "2026-12-09T17:11:00.298Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": 3.252235599999999,
   "ownTurns": {
-    "inputTokens": 175,
+    "inputTokens": 234,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 181467,
-    "cacheReadTokens": 14611444,
-    "outputTokens": 40875,
-    "thinkingTokens": 13281,
-    "responses": 88,
-    "costUsd": 5.192224800000002
+    "cacheWrite1hTokens": 287905,
+    "cacheReadTokens": 20382027,
+    "outputTokens": 63310,
+    "thinkingTokens": 19125,
+    "responses": 119,
+    "costUsd": 7.646781400000004
   },
   "subagents": {
     "inputTokens": 0,
@@ -79,18 +79,50 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 175,
+      "inputTokens": 234,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 181467,
-      "cacheReadTokens": 14611444,
-      "outputTokens": 40875,
-      "thinkingTokens": 13281,
-      "responses": 88,
-      "costUsd": 5.192224800000002
+      "cacheWrite1hTokens": 287905,
+      "cacheReadTokens": 20382027,
+      "outputTokens": 63310,
+      "thinkingTokens": 19125,
+      "responses": 119,
+      "costUsd": 7.646781400000004
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-09T17:09:17.098Z",
+      "trigger": "auto",
+      "compactedFrom": 258867,
+      "summaryChars": 15958,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube/pages/cube/ui/google-sign-in.tsx",
+        "endedAt": "2026-12-09T17:09:22.547Z",
+        "contextTokens": 123766,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 45323,
+          "cacheReadTokens": 65546,
+          "outputTokens": 382,
+          "thinkingTokens": 165,
+          "responses": 1,
+          "costUsd": 0.3833412
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 9645,
+        "estimatedUsd": 0.100308
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
     "chat": 135,
@@ -105,7 +137,7 @@
     ".md": 1358,
     ".json": 22,
     ".yaml": 27,
-    ".ts": 590,
+    ".ts": 592,
     ".tsx": 311,
     ".scss": 59
   }

@@ -1,54 +1,52 @@
-import { ed25519 } from '@noble/curves/ed25519.js';
-import {
-  generateMnemonic,
-  mnemonicToSeedSync,
-  validateMnemonic,
-} from '@scure/bip39';
-import { wordlist } from '@scure/bip39/wordlists/english.js';
-
-/** A 12-word phrase: 128 bits, as BIP-39 counts them. */
-const PHRASE_BITS = 128;
-/** An Ed25519 secret key's length, in bytes, taken off the phrase's seed. */
-const SECRET_BYTES = 32;
+import { z } from 'zod';
 
 /**
- * Who a player is: `id`, the public key everyone may know them by, and
- * `phrase`, the secret that proves it, which never leaves their browser.
+ * The cube's Web client in Google Cloud project `vovazakharov-cube`. Public by
+ * design: Google's sign-in button needs it in the page, and the token it
+ * hands back names it as its audience.
  */
-export type Identity = { id: string; phrase: string };
+export const GOOGLE_CLIENT_ID =
+  '18246550828-o6nqegsrcase97uu6v1hmcb24ogim57n.apps.googleusercontent.com';
 
-const base64url = (bytes: Uint8Array): string =>
-  btoa(String.fromCodePoint(...bytes))
-    .replaceAll('+', '-')
-    .replaceAll('/', '_')
-    .replace(/=+$/, '');
-
-/** `phrase` with its words lower-cased and single-spaced, as BIP-39 reads it. */
-const tidied = (phrase: string): string =>
-  phrase.trim().toLowerCase().split(/\s+/).join(' ');
-
-/** Whether `phrase` is a phrase some identity was made from. */
-export const isPhrase = (phrase: string): boolean =>
-  validateMnemonic(tidied(phrase), wordlist);
+/** The issuers Google signs its ID tokens as. */
+const GOOGLE_ISSUERS = ['accounts.google.com', 'https://accounts.google.com'];
 
 /**
- * The identity `phrase` proves: its Ed25519 key is the first 32 bytes of the
- * phrase's BIP-39 seed, and the id that key's public half, base64url. The
- * same phrase gives the same id on any device. Throws on a phrase that is
- * none, so a typo never mints a stranger.
+ * Who a player is: `id`, their Google account's stable `sub`, and `name`, as
+ * Google gives it, shown on their badge.
  */
-export function identityOf(phrase: string): Identity {
-  const words = tidied(phrase);
-  if (!validateMnemonic(words, wordlist)) {
-    throw new Error('Not a phrase: a word is misspelt or missing');
-  }
-  const secret = mnemonicToSeedSync(words).slice(0, SECRET_BYTES);
-  return { id: base64url(ed25519.getPublicKey(secret)), phrase: words };
+export const IDENTITY = z.object({ id: z.string().min(1), name: z.string() });
+
+export type Identity = z.infer<typeof IDENTITY>;
+
+/** The claims of a Google ID token the cube reads; the rest are ignored. */
+const CLAIMS = z.object({
+  iss: z.enum(GOOGLE_ISSUERS),
+  aud: z.literal(GOOGLE_CLIENT_ID),
+  sub: z.string().min(1),
+  exp: z.number(),
+  name: z.string().optional(),
+});
+
+/** The text `segment` spells in base64url, decoded as UTF-8. */
+function base64urlText(segment: string): string {
+  const binary = atob(segment.replaceAll('-', '+').replaceAll('_', '/'));
+  return new TextDecoder().decode(
+    Uint8Array.from(binary, (char) => char.codePointAt(0) ?? 0),
+  );
 }
 
 /**
- * A new identity, from the browser's cryptographic randomness: a key is not
- * the world, so the cube's rolled dice have no say in it.
+ * The identity a Google ID token names, read at `ms` since the epoch. Throws
+ * on a token that is not one, is for another client or has expired. Its
+ * signature goes unchecked: nothing the browser holds can trust it, and
+ * whatever must is the Worker's to verify against Google's keys. The email the
+ * token carries is not kept.
  */
-export const newIdentity = (): Identity =>
-  identityOf(generateMnemonic(wordlist, PHRASE_BITS));
+export function identityOfCredential(credential: string, ms: number): Identity {
+  const payload = credential.split('.')[1];
+  if (payload === undefined) throw new Error('Not a Google ID token');
+  const claims = CLAIMS.parse(JSON.parse(base64urlText(payload)));
+  if (claims.exp * 1000 <= ms) throw new Error('The Google sign-in expired');
+  return { id: claims.sub, name: claims.name ?? '' };
+}

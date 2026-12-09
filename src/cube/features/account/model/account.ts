@@ -2,11 +2,10 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import type { SignMount } from '@/cube/entities/world';
 
-import { type Identity, identityOf, newIdentity } from './identity';
-import { phraseIn } from './login-link';
+import { type Identity, identityOfCredential } from './identity';
 import {
   remember,
-  rememberedPhrase,
+  rememberedIdentity,
   storage,
   storedWallet,
   storeWallet,
@@ -21,15 +20,15 @@ import {
 
 /**
  * Who is playing on this page, what they hold, and what this browser keeps:
- * where it keeps anything, it remembers whoever is logged in until they log
- * out, the key file being their way back anywhere else.
+ * where it keeps anything, it remembers whoever is signed in until they sign
+ * out. Until the Worker keeps wallets, a wallet lives in one browser only.
  */
 export type Held = {
   identity: Identity | null;
   wallet: Wallet;
   /** Whether this browser keeps anything; false, nothing outlives the page. */
   storable: boolean;
-  /** Кубики given before anyone logged in, credited on login. */
+  /** Кубики given before anyone signed in, credited on sign-in. */
   pending: number;
 };
 
@@ -47,6 +46,7 @@ export const NOBODY: Held = {
  */
 let held = NOBODY;
 let store: Storage | null = null;
+let booted = false;
 const listeners = new Set<() => void>();
 
 export const heldNow = (): Held => held;
@@ -63,7 +63,7 @@ function hold(next: Held): void {
   held = next;
   if (store !== null && next.identity !== null) {
     storeWallet(store, next.identity.id, next.wallet);
-    remember(store, next.identity.phrase);
+    remember(store, next.identity);
   }
   for (const listener of listeners) listener();
 }
@@ -81,34 +81,29 @@ function enter(identity: Identity): Identity {
 }
 
 /**
- * Starts the account, once the page runs: logs in from a login link's
- * fragment, stripping it from the address before anything reads the fragment
- * as a walk's, or else from the phrase this browser remembers.
+ * Starts the account, once the page runs, as whoever this browser remembers.
+ * Runs once a page however many parts call it, so the start menu and the
+ * cube may each boot it.
  */
 export function boot(): void {
+  if (booted) return;
+  booted = true;
   store = storage();
   held = { ...held, storable: store !== null };
-  const linked = phraseIn(globalThis.location.hash.slice(1));
-  if (linked !== null) {
-    const { pathname, search } = globalThis.location;
-    globalThis.history.replaceState(null, '', `${pathname}${search}`);
-    enter(identityOf(linked));
-    return;
-  }
-  const kept = store === null ? null : rememberedPhrase(store);
+  const kept = store === null ? null : rememberedIdentity(store);
   if (kept === null) hold(held);
-  else enter(identityOf(kept));
+  else enter(kept);
 }
 
-/** A new account, from the browser's cryptographic randomness. */
-export const create = (): Identity => enter(newIdentity());
-
-/** Logs in as `phrase`'s owner; throws on a phrase that is none. */
-export const logIn = (phrase: string): void => {
-  enter(identityOf(phrase));
+/**
+ * Signs in as the Google account `credential` names, the ID token Google's
+ * button hands back; throws on a token that is not one for the cube.
+ */
+export const signIn = (credential: string): void => {
+  enter(identityOfCredential(credential, Date.now()));
 };
 
-/** Logs out, and this browser forgets the phrase. */
+/** Signs out, and this browser forgets who was signed in. */
 export function logOut(): void {
   if (store !== null) remember(store, null);
   hold({ ...NOBODY, ...pick(held, 'storable') });

@@ -2,35 +2,17 @@
 
 import './mantine-sheets';
 
-import {
-  Button,
-  FileButton,
-  MantineProvider,
-  Modal,
-  Stack,
-  Text,
-} from '@mantine/core';
-import { type DragEvent, useState } from 'react';
+import { Button, MantineProvider, Modal, Stack, Text } from '@mantine/core';
 
 import { fillSlots } from '@/kernel/shared/i18n';
-import { cx } from '@/kernel/shared/lib/class-names';
 import type { WithOnClose } from '@/kernel/shared/typings';
 
-import {
-  create,
-  type Held,
-  type Identity,
-  isPhrase,
-  logIn,
-  logOut,
-  pastedPhrase,
-} from '@/cube/features/account';
+import { type Held, logOut } from '@/cube/features/account';
 
 import type COPY from '../config/messages/en.json';
 import { formatCubes } from '../lib/figures';
-import classes from './cube.module.scss';
 import { Cubes } from './cubes-mark';
-import { downloadKey, keyFileName } from './key-file';
+import { forgetGoogle, GoogleSignIn } from './google-sign-in';
 
 type WithCopy = { copy: (typeof COPY)['account'] };
 
@@ -44,82 +26,12 @@ type AccountDialogProps = WithOnClose &
   WithHeld &
   WithCubes & { opened: boolean };
 
-type LoggedInProps = WithCopy & WithHeld & WithCubes & { identity: Identity };
-
-/**
- * A new account, its key file downloading at once, or a login by the key
- * file, picked or dropped. The file's link logs in by itself when opened, so
- * nothing here takes it pasted.
- */
-function LogIn({ copy }: WithCopy) {
-  const [error, setError] = useState<string | null>(null);
-  /** Whether a file is dragged over the drop zone. */
-  const [over, setOver] = useState(false);
-  const open = (file: File | null | undefined) => {
-    if (!file) return;
-    file.text().then(
-      (text) => {
-        const phrase = pastedPhrase(text);
-        if (isPhrase(phrase)) logIn(phrase);
-        else setError(copy.wrongKey);
-      },
-      (error_: unknown) => {
-        setError(String(error_));
-      },
-    );
-  };
-  const drop = (event: DragEvent<HTMLButtonElement>) => {
-    event.preventDefault();
-    setOver(false);
-    open(event.dataTransfer.files[0]);
-  };
-  return (
-    <Stack gap="sm">
-      <Button
-        onClick={() => {
-          downloadKey(create(), copy);
-        }}
-      >
-        {copy.create}
-      </Button>
-      <FileButton onChange={open} accept="text/plain,.txt">
-        {(props) => (
-          <button
-            type="button"
-            className={cx(classes['keyDrop'], over && classes['keyDropOver'])}
-            onDragOver={(event) => {
-              event.preventDefault();
-              setOver(true);
-            }}
-            onDragLeave={() => {
-              setOver(false);
-            }}
-            onDrop={drop}
-            {...props}
-          >
-            {copy.openKey}
-            <span className={classes['keyDropHint']}>{copy.dropKey}</span>
-          </button>
-        )}
-      </FileButton>
-      {error !== null && (
-        <Text size="sm" c="red">
-          {error}
-        </Text>
-      )}
-    </Stack>
-  );
-}
-
-/** A logged-in account: what it holds, and the key file that keeps it. */
-function LoggedIn({ held, copy, cubes, identity }: LoggedInProps) {
+/** A signed-in account: what it holds, and the way out. */
+function SignedIn({ held, copy, cubes }: WithCopy & WithHeld & WithCubes) {
   return (
     <Stack gap="sm">
       <Text size="xl" fw={700}>
         <Cubes count={held.wallet.balance} label={cubes} />
-      </Text>
-      <Text size="sm">
-        {fillSlots(copy.kept, { file: keyFileName(identity) })}
       </Text>
       {!held.storable && (
         <Text size="sm" c="dimmed">
@@ -127,14 +39,12 @@ function LoggedIn({ held, copy, cubes, identity }: LoggedInProps) {
         </Text>
       )}
       <Button
-        variant="light"
+        variant="subtle"
         onClick={() => {
-          downloadKey(identity, copy);
+          forgetGoogle();
+          logOut();
         }}
       >
-        {copy.downloadAgain}
-      </Button>
-      <Button variant="subtle" onClick={logOut}>
         {copy.logOut}
       </Button>
     </Stack>
@@ -142,8 +52,8 @@ function LoggedIn({ held, copy, cubes, identity }: LoggedInProps) {
 }
 
 /**
- * The account dialog: logged out, a new account or a login; logged in, the
- * balance and the key file that proves it.
+ * The account dialog: signed out, why to sign in and Google's button; signed
+ * in, the balance.
  */
 export function AccountDialog({
   opened,
@@ -168,9 +78,12 @@ export function AccountDialog({
             </Text>
           )}
           {identity === null ? (
-            <LogIn {...{ copy }} />
+            <>
+              <Text size="sm">{copy.why}</Text>
+              <GoogleSignIn />
+            </>
           ) : (
-            <LoggedIn {...{ held, copy, cubes, identity }} />
+            <SignedIn {...{ held, copy, cubes }} />
           )}
         </Stack>
       </Modal>
