@@ -1,0 +1,94 @@
+{
+  "total": {
+    "inputTokens": 18,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 112583,
+    "cacheReadTokens": 720033,
+    "outputTokens": 3080,
+    "thinkingTokens": 1064,
+    "responses": 8,
+    "costUsd": 1.1063425999999998
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-09T15:16:11.940Z",
+    "contextTokens": 101785,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 100311,
+      "cacheReadTokens": 197337,
+      "outputTokens": 1293,
+      "thinkingTokens": 172,
+      "responses": 3,
+      "costUsd": 0.8678393999999999
+    }
+  },
+  "sessionId": "0317960e-d484-4f47-9316-c14e04c33ef2",
+  "branch": "claude/cube-google-signin",
+  "cwd": "/Users/vova/Documents/GitHub/vovazakharov.com",
+  "openingPrompt": "/from-branch claude/cube-google-signin (local session for local stuff; use Ardia CLI)",
+  "prs": [],
+  "url": null,
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-09T15:15:55.469Z",
+  "lastResponseAt": "2026-12-09T15:17:04.368Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 18,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 112583,
+    "cacheReadTokens": 720033,
+    "outputTokens": 3080,
+    "thinkingTokens": 1064,
+    "responses": 8,
+    "costUsd": 1.1063425999999998
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 18,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 112583,
+      "cacheReadTokens": 720033,
+      "outputTokens": 3080,
+      "thinkingTokens": 1064,
+      "responses": 8,
+      "costUsd": 1.1063425999999998
+    }
+  },
+  "warnings": [
+    "1 responses were written with the usage their stream started with — no `stop_reason`, as a subagent's transcript writes each one — and no event to correct it, so their output tokens are a floor"
+  ],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 56,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".prettierignore": 5,
+    ".html": 217,
+    ".md": 1138,
+    ".json": 22,
+    ".yaml": 27,
+    ".ts": 643,
+    ".tsx": 311,
+    ".scss": 59
+  }
+}
