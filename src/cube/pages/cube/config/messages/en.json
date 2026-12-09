@@ -101,7 +101,7 @@
     "about": "About",
     "aboutText": [
       "The Cube is a game you play in the browser: a cube of rooms, one world for everyone in it — what you see from a spot is what anyone standing there sees at that moment.",
-      "Signing in with Google gives you an account, which keeps the lasting changes you make to the game’s world. The game takes your Google account’s ID and nothing else — not even your name or email address.",
+      "Signing in with Google gives you an account, which keeps the lasting changes you make to the game’s world.",
       "It needs a browser that draws with WebGPU, such as a recent Chrome, Edge or Safari."
     ],
     "close": "Close",
