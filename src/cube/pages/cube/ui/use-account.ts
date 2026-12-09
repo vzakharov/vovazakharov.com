@@ -8,8 +8,7 @@ import {
   NOBODY,
   subscribe,
 } from '@/cube/features/account';
-
-import { installConsole } from './page-console';
+import { installConsole } from '@/cube/shared/console';
 
 /** What `cube.giveCubes()` gives when asked for no count. */
 const GIFT = 1000;
