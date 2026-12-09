@@ -32,10 +32,31 @@ The **client ID**, `<digits>-<hash>.apps.googleusercontent.com`. It is public �
   requires.
 - Client ID: `18246550828-o6nqegsrcase97uu6v1hmcb24ogim57n.apps.googleusercontent.com`
   (Web application `cube`, the five origins above, no redirect URIs).
-- Publishing status: **still Testing.** The console keeps "Publish app" disabled
-  ("complete your configuration on the Branding page") with only the privacy
-  policy link left empty, so publishing waits on a privacy page. Until then,
-  only test users listed under Audience can sign in.
+- Privacy policy: https://vovazakharov.com/legal/privacy, live on `main` since
+  #303, and set as the Branding page's privacy-policy link. It says the cube's
+  data sits on Cloudflare and partly in the browser's local storage; the page
+  this branch adds should change it if that stops being true.
+- Logo: the side of the island cube, face-on, its halving floor bands with
+  glowing seams, 120 px. Its source is not in the repo.
+- Publishing status: **In production** — any Google account can sign in.
+  Test users `vzakharov@gmail.com` and `dchest@gmail.com` stay listed.
+- Branding verification: **failed its first, automated pass** (2026-12-09).
+  Until it passes, the consent screen shows neither the logo nor the app name;
+  sign-in works regardless. Google listed five issues, all against the home
+  page URL `https://vovazakharov.com` and the app name `vovazakharov.com`:
+  1. The domain is not verified as Вова's — wants a Google Search Console
+     property for vovazakharov.com, then 24 hours before retrying.
+  2. The privacy policy "does not have sufficient content" — it should say
+     plainly what Google user data the app takes, what for, how long it is
+     kept and that it is used under Google's Limited Use rules.
+  3. The home page is "behind a login" and 4. "does not explain the purpose of
+     your app" — the site's home is Вова's CV page, which says nothing of the
+     cube.
+  4. The app name does not match the name on the home page.
+     The fix is a public page for the cube that names it as the app is named,
+     says what it is and links the privacy policy, set as the Branding home page,
+     plus the Search Console property, plus a fuller policy; then "I have fixed
+     the issues" on the Branding page.
 
 ## Optional, same sitting: Cloudflare
 

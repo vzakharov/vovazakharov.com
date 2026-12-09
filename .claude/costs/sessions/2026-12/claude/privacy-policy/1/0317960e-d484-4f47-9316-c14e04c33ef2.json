@@ -1,0 +1,120 @@
+{
+  "total": {
+    "inputTokens": 429,
+    "cacheWrite5mTokens": 153913,
+    "cacheWrite1hTokens": 345014,
+    "cacheReadTokens": 40660327,
+    "outputTokens": 91880,
+    "thinkingTokens": 25166,
+    "responses": 203,
+    "costUsd": 13.5010584
+  },
+  "estimate": {
+    "at": "2026-12-09T16:05:30.870Z",
+    "subjectLine": "chore: set up the cube's Google sign-in client, logo and privacy page",
+    "parts": [
+      {
+        "hours": 1.5,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "console setup of consent screen, client and test users, plus a static page shipped through a branch deploy"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "designer",
+        "comment": "a small brand mark from an existing in-game look, two variants compared"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "copywriter",
+        "comment": "a short privacy notice must state data handling accurately in plain words"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-09T15:16:11.940Z",
+    "contextTokens": 101785,
+    "spend": {
+      "inputTokens": 6,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 100311,
+      "cacheReadTokens": 197337,
+      "outputTokens": 1293,
+      "thinkingTokens": 172,
+      "responses": 3,
+      "costUsd": 0.8678393999999999
+    }
+  },
+  "sessionId": "0317960e-d484-4f47-9316-c14e04c33ef2",
+  "branch": "claude/privacy-policy",
+  "cwd": "/Users/vova/Documents/GitHub/vovazakharov.com",
+  "openingPrompt": "/from-branch claude/cube-google-signin (local session for local stuff; use Ardia CLI)",
+  "prs": [
+    303
+  ],
+  "url": null,
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-09T15:15:55.469Z",
+  "lastResponseAt": "2026-12-09T16:46:48.901Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 353,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 345014,
+    "cacheReadTokens": 36349320,
+    "outputTokens": 74219,
+    "thinkingTokens": 17678,
+    "responses": 168,
+    "costUsd": 11.515767999999998
+  },
+  "subagents": {
+    "inputTokens": 76,
+    "cacheWrite5mTokens": 153913,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 4311007,
+    "outputTokens": 17661,
+    "thinkingTokens": 7488,
+    "responses": 35,
+    "costUsd": 1.9852903999999998
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 429,
+      "cacheWrite5mTokens": 153913,
+      "cacheWrite1hTokens": 345014,
+      "cacheReadTokens": 40660327,
+      "outputTokens": 91880,
+      "thinkingTokens": 25166,
+      "responses": 203,
+      "costUsd": 13.5010584
+    }
+  },
+  "warnings": [
+    "1 responses were written with the usage their stream started with — no `stop_reason`, as a subagent's transcript writes each one — and no event to correct it, so their output tokens are a floor"
+  ],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 204,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".prettierignore": 5,
+    ".html": 217,
+    ".md": 1145,
+    ".json": 22,
+    ".yaml": 27,
+    ".ts": 643,
+    ".tsx": 311,
+    ".scss": 59
+  }
+}
