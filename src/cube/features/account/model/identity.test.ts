@@ -26,14 +26,9 @@ const CLAIMS = {
 };
 
 describe('identityOfCredential', () => {
-  it('reads the account id and name, the name decoded as UTF-8', () => {
-    const { sub: id, name } = CLAIMS;
-    assert.deepEqual(identityOfCredential(tokenOf(CLAIMS), NOW), { id, name });
-  });
-
-  it('keeps no email', () => {
-    const identity = identityOfCredential(tokenOf(CLAIMS), NOW);
-    assert.equal(Object.values(identity).includes(CLAIMS.email), false);
+  it('keeps the account id and nothing else, whatever else the token carries', () => {
+    const { sub: id } = CLAIMS;
+    assert.deepEqual(identityOfCredential(tokenOf(CLAIMS), NOW), { id });
   });
 
   it('refuses a token for another client or issuer', () => {

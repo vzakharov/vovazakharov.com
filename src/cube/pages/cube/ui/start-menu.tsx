@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 
+import { fillSlots } from '@/kernel/shared/i18n';
+
 import type COPY from '../config/messages/en.json';
 import { GoogleSignIn } from './google-sign-in';
 import classes from './start-menu.module.scss';
@@ -11,7 +13,10 @@ const PRIVACY_PATH = '/legal/privacy';
 
 const HOME_URL = 'https://vovazakharov.com';
 
-type StartMenuProps = {
+/** The span of years the credit claims, `2026` or `2026–2028`. */
+export type WithYears = { years: string };
+
+type StartMenuProps = WithYears & {
   menu: (typeof COPY)['menu'];
   /** The account's words, whose `why` says why to sign in. */
   account: (typeof COPY)['account'];
@@ -27,6 +32,7 @@ type StartMenuProps = {
 export function StartMenu({
   menu: copy,
   account: { why },
+  years,
   onStart,
 }: StartMenuProps) {
   const { identity } = useHeld();
@@ -69,7 +75,7 @@ export function StartMenu({
       </details>
       <footer className={classes['foot']}>
         <Link href={PRIVACY_PATH}>{copy.privacy}</Link>
-        <a href={HOME_URL}>{copy.credit}</a>
+        <a href={HOME_URL}>{fillSlots(copy.credit, { years })}</a>
       </footer>
     </main>
   );

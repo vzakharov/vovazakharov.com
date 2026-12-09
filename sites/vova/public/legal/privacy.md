@@ -14,13 +14,13 @@ I count visits with my own copy of [Umami](https://umami.is), hosted at stats.vo
 
 ## Signing in to the cube with Google
 
-When you sign in to the cube with Google, Google gives the site your account’s ID, your name and your email address — what the `openid`, `profile` and `email` scopes allow, and nothing else. It cannot read your mail, contacts, files or anything else in your Google account, and it never sees your password.
+When you sign in to the cube with Google, Google hands the page your account’s ID, your name and your email address — what the `openid`, `profile` and `email` scopes allow, and nothing else. The cube keeps the ID alone: the name and the email address are dropped in your browser, never stored or sent anywhere. The site cannot read your mail, contacts, files or anything else in your Google account, and it never sees your password.
 
-The account ID is how the cube knows it is you when you come back, and what it keeps your things under. Your name may be shown to other players in the cube. Your email address is shown to no one, and I would use it only to write to you about your account.
+The account ID is how the cube knows it is you when you come back, and what it keeps the changes you make to its world under. The cube’s account window shows it to you.
 
 The sign-in is checked, and whatever the cube keeps for you beyond your browser is stored, on [Cloudflare](https://www.cloudflare.com/privacypolicy/), which runs that part of the site.
 
-The cube keeps your ID, name and email address for as long as you have an account there. Ask me to delete it, as below, and they go with it.
+The cube keeps your account ID for as long as you have an account there. Ask me to delete the account, as below, and the ID goes with it.
 
 The cube’s use and transfer of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
 
@@ -38,7 +38,7 @@ Only the services named above, which the site needs to run. Nothing about you is
 
 ## Deleting it
 
-Write to me at [vzakharov@gmail.com](mailto:vzakharov@gmail.com) from the address on your Google account, and I will delete everything the cube keeps for it. You can also cut the site off from your Google account at any time, under [third-party connections](https://myaccount.google.com/connections).
+Write to me at [vzakharov@gmail.com](mailto:vzakharov@gmail.com) with the account ID the cube’s account window shows, and I will delete everything the cube keeps under it. You can also cut the site off from your Google account at any time, under [third-party connections](https://myaccount.google.com/connections).
 
 ## Changes
 

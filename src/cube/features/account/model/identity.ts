@@ -11,11 +11,8 @@ export const GOOGLE_CLIENT_ID =
 /** The issuers Google signs its ID tokens as. */
 const GOOGLE_ISSUERS = ['accounts.google.com', 'https://accounts.google.com'];
 
-/**
- * Who a player is: `id`, their Google account's stable `sub`, and `name`, as
- * Google gives it, shown on their badge.
- */
-export const IDENTITY = z.object({ id: z.string().min(1), name: z.string() });
+/** Who a player is: their Google account's stable `sub`, and nothing else of it. */
+export const IDENTITY = z.object({ id: z.string().min(1) });
 
 export type Identity = z.infer<typeof IDENTITY>;
 
@@ -25,7 +22,6 @@ const CLAIMS = z.object({
   aud: z.literal(GOOGLE_CLIENT_ID),
   sub: z.string().min(1),
   exp: z.number(),
-  name: z.string().optional(),
 });
 
 /** The text `segment` spells in base64url, decoded as UTF-8. */
@@ -40,13 +36,13 @@ function base64urlText(segment: string): string {
  * The identity a Google ID token names, read at `ms` since the epoch. Throws
  * on a token that is not one, is for another client or has expired. Its
  * signature goes unchecked: nothing the browser holds can trust it, and
- * whatever must is the Worker's to verify against Google's keys. The email the
- * token carries is not kept.
+ * whatever must is the Worker's to verify against Google's keys. The name and
+ * email the token carries are not read.
  */
 export function identityOfCredential(credential: string, ms: number): Identity {
   const payload = credential.split('.')[1];
   if (payload === undefined) throw new Error('Not a Google ID token');
   const claims = CLAIMS.parse(JSON.parse(base64urlText(payload)));
   if (claims.exp * 1000 <= ms) throw new Error('The Google sign-in expired');
-  return { id: claims.sub, name: claims.name ?? '' };
+  return { id: claims.sub };
 }
