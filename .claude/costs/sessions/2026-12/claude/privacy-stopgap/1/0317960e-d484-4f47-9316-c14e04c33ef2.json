@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 191,
+    "inputTokens": 227,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 218226,
-    "cacheReadTokens": 14221567,
-    "outputTokens": 39523,
-    "thinkingTokens": 9494,
-    "responses": 93,
-    "costUsd": 5.381345399999999
+    "cacheWrite1hTokens": 261641,
+    "cacheReadTokens": 18071665,
+    "outputTokens": 48739,
+    "thinkingTokens": 12045,
+    "responses": 109,
+    "costUsd": 6.683149
   },
   "estimate": {
     "at": "2026-12-09T16:05:30.870Z",
@@ -52,24 +52,24 @@
   },
   "sessionId": "0317960e-d484-4f47-9316-c14e04c33ef2",
   "branch": "claude/privacy-stopgap",
-  "cwd": "/Users/vova/Documents/GitHub/vovazakharov.com",
+  "cwd": "/Users/vova/Documents/GitHub/vovazakharov.com/tmp/privacy-wt",
   "openingPrompt": "/from-branch claude/cube-google-signin (local session for local stuff; use Ardia CLI)",
   "prs": [],
   "url": null,
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-09T15:15:55.469Z",
-  "lastResponseAt": "2026-12-09T16:05:48.260Z",
+  "lastResponseAt": "2026-12-09T16:13:24.363Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 191,
+    "inputTokens": 227,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 218226,
-    "cacheReadTokens": 14221567,
-    "outputTokens": 39523,
-    "thinkingTokens": 9494,
-    "responses": 93,
-    "costUsd": 5.381345399999999
+    "cacheWrite1hTokens": 261641,
+    "cacheReadTokens": 18071665,
+    "outputTokens": 48739,
+    "thinkingTokens": 12045,
+    "responses": 109,
+    "costUsd": 6.683149
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +83,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 191,
+      "inputTokens": 227,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 218226,
-      "cacheReadTokens": 14221567,
-      "outputTokens": 39523,
-      "thinkingTokens": 9494,
-      "responses": 93,
-      "costUsd": 5.381345399999999
+      "cacheWrite1hTokens": 261641,
+      "cacheReadTokens": 18071665,
+      "outputTokens": 48739,
+      "thinkingTokens": 12045,
+      "responses": 109,
+      "costUsd": 6.683149
     }
   },
   "warnings": [
@@ -99,7 +99,7 @@
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 155,
+    "chat": 172,
     "review": 0,
     "threads": 0
   },
