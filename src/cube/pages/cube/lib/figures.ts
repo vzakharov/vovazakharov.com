@@ -42,13 +42,15 @@ export function formatCubes(count: number): string {
   return COUNT.format(count);
 }
 
+const MS_PER_SECOND = 1000;
+
 /**
  * The wait from `ms` until `until`, both in milliseconds since the epoch, as
  * a clock counting down whole seconds spells it: `m:ss`, a second shown until
  * it has fully passed.
  */
 export function formatWait(until: number, ms: number): string {
-  const seconds = Math.max(0, Math.ceil((until - ms) / THOUSAND));
+  const seconds = Math.max(0, Math.ceil((until - ms) / MS_PER_SECOND));
   const minutes = Math.floor(seconds / 60);
   return `${String(minutes)}:${String(seconds % 60).padStart(2, '0')}`;
 }
