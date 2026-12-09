@@ -5,7 +5,7 @@ import './mantine-sheets';
 import { Button, MantineProvider, Modal, Stack, Text } from '@mantine/core';
 
 import { fillSlots } from '@/kernel/shared/i18n';
-import type { WithOnClose } from '@/kernel/shared/typings';
+import type { Openable } from '@/kernel/shared/typings';
 
 import { type Held, type Identity, logOut } from '@/cube/features/account';
 
@@ -14,32 +14,33 @@ import { formatCubes } from '../lib/figures';
 import { Cubes } from './cubes-mark';
 import { forgetGoogle, GoogleSignIn } from './google-sign-in';
 
-type WithCopy = { copy: (typeof COPY)['account'] };
+/** The account's words, as the badge, the dialog and the start menu say them. */
+export type AccountWorded = { account: (typeof COPY)['account'] };
 
-type WithHeld = { held: Held };
+type WithAccountCopy = { copy: (typeof COPY)['account'] };
+
+/** What the player holds, as the account feature tells it. */
+type WithAccount = { account: Held };
 
 /** The mark's spoken name. */
 type WithCubes = { cubes: string };
 
-type AccountDialogProps = WithOnClose &
-  WithCopy &
-  WithHeld &
-  WithCubes & { opened: boolean };
+type AccountDialogProps = Openable & WithAccountCopy & WithAccount & WithCubes;
 
 /**
  * A signed-in account: what it holds, the ID it is kept under — which a
  * request to delete it names — and the way out.
  */
 function SignedIn({
-  held,
+  account: held,
   copy,
   cubes,
   identity: { id },
-}: WithCopy & WithHeld & WithCubes & { identity: Identity }) {
+}: WithAccountCopy & WithAccount & WithCubes & { identity: Identity }) {
   return (
     <Stack gap="sm">
       <Text size="xl" fw={700}>
-        <Cubes count={held.wallet.balance} label={cubes} />
+        <Cubes sum={held.wallet.balance} label={cubes} />
       </Text>
       <Text size="xs" c="dimmed">
         {fillSlots(copy.id, { id })}
@@ -68,7 +69,7 @@ function SignedIn({
  */
 export function AccountDialog({
   opened,
-  held,
+  account: held,
   copy,
   cubes,
   onClose,
@@ -94,7 +95,7 @@ export function AccountDialog({
               <GoogleSignIn />
             </>
           ) : (
-            <SignedIn {...{ held, copy, cubes, identity }} />
+            <SignedIn account={held} {...{ copy, cubes, identity }} />
           )}
         </Stack>
       </Modal>

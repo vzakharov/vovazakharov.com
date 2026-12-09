@@ -1,3 +1,5 @@
+import type { Labeled } from '@/kernel/shared/typings';
+
 import { bounds } from '@/cube/shared/lettering';
 
 import { CUBES_MARK } from '../lib/cubes-mark';
@@ -21,16 +23,14 @@ const strokes = CUBES_MARK.lines.map((line) =>
   line.map(([x, y]) => `${String(x)},${String(-y)}`).join(' '),
 );
 
-/** The mark's spoken name, which a screen reader says in its place. */
-type WithLabel = { label: string };
-
-type CubesProps = WithLabel & { count: number };
+/** `label` is the mark's spoken name, which a screen reader says in its place. */
+type CubesProps = Labeled & { sum: number };
 
 /**
  * The кубики mark in text, a cap height tall, inked in the text's colour: the
  * strokes the sign boards letter, as an SVG.
  */
-function CubesMark({ label }: WithLabel) {
+function CubesMark({ label }: Labeled) {
   return (
     <>
       <svg className={classes['cubesMark']} {...{ viewBox }} aria-hidden>
@@ -51,12 +51,12 @@ function CubesMark({ label }: WithLabel) {
   );
 }
 
-/** `count` кубики as text: the mark, then the number. */
-export function Cubes({ count, label }: CubesProps) {
+/** `sum` кубики as text: the mark, then the number. */
+export function Cubes({ sum, label }: CubesProps) {
   return (
     <>
       <CubesMark {...{ label }} />
-      {formatCubes(count)}
+      {formatCubes(sum)}
     </>
   );
 }

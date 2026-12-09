@@ -152,7 +152,7 @@ export function samplesOf(
 /** How a sound sits in the mix. */
 export type Mix = Loud & {
   /** −1 left to 1 right. */
-  balance: number;
+  stereo: number;
   /** The share of it sent through the room's reverb, 0 to 1. */
   reverb: number;
 };
@@ -201,7 +201,7 @@ export function voicedOf(cue: SoundCue, scale: number): Voiced {
     return {
       loudness: clamp01(cue.loud) / (1 + (roomsAway / HALF_AWAY) ** 2),
       // A source at the ear is in neither one: it moves aside as it moves off.
-      balance: rightward * clamp01(roomsAway / 0.3),
+      stereo: rightward * clamp01(roomsAway / 0.3),
       reverb: clamp01(0.35 + 0.5 * roomsAway),
       playbackRate: 1,
     };
@@ -209,7 +209,7 @@ export function voicedOf(cue: SoundCue, scale: number): Voiced {
   const size = BODILY.has(cue.kind) ? Math.min(1, Math.max(0.25, scale)) : 1;
   return {
     loudness: GAINS[cue.kind] * Math.sqrt(size),
-    balance: 0,
+    stereo: 0,
     reverb: 0.3,
     playbackRate: size ** -0.35,
   };

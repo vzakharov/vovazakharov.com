@@ -42,7 +42,7 @@ function Purse({ balance, price, onBuy, copy }: PurseProps) {
       {balance !== null && (
         <Text>
           {fillSlots(copy.held, {
-            balance: <Cubes count={balance} label={copy.cubes} />,
+            balance: <Cubes sum={balance} label={copy.cubes} />,
           })}
         </Text>
       )}
@@ -86,7 +86,7 @@ export function SaleOffer({
           <Stack gap="sm">
             <Text size="xl" fw={700}>
               {fillSlots(yours ? copy.paid : copy.price, {
-                price: <Cubes count={priceOf(floor)} label={copy.cubes} />,
+                price: <Cubes sum={priceOf(floor)} label={copy.cubes} />,
               })}
             </Text>
             <Text c="dimmed">

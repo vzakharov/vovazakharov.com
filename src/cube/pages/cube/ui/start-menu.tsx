@@ -6,6 +6,7 @@ import { useRef } from 'react';
 import { fillSlots } from '@/kernel/shared/i18n';
 
 import type COPY from '../config/messages/en.json';
+import type { AccountWorded } from './account-dialog';
 import { GoogleSignIn } from './google-sign-in';
 import classes from './start-menu.module.scss';
 import { useHeld } from './use-account';
@@ -15,15 +16,14 @@ const PRIVACY_PATH = '/legal/privacy';
 const HOME_URL = 'https://vovazakharov.com';
 
 /** The span of years the credit claims, `2026` or `2026–2028`. */
-export type WithYears = { years: string };
+export type WithCopyrightYears = { copyrightYears: string };
 
-type StartMenuProps = WithYears & {
-  menu: (typeof COPY)['menu'];
-  /** The account's words, whose `why` says why to sign in. */
-  account: (typeof COPY)['account'];
-  /** Leaves the menu for the walk: from its waking, or, `awake`, past it. */
-  onStart: (awake: boolean) => void;
-};
+type StartMenuProps = WithCopyrightYears &
+  AccountWorded & {
+    menu: (typeof COPY)['menu'];
+    /** Leaves the menu for the walk: from its waking, or, `awake`, past it. */
+    onStart: (awake: boolean) => void;
+  };
 
 /**
  * The page's first screen, its every word in the static HTML so that a page
@@ -34,7 +34,7 @@ type StartMenuProps = WithYears & {
 export function StartMenu({
   menu: copy,
   account: { why },
-  years,
+  copyrightYears: years,
   onStart,
 }: StartMenuProps) {
   const { identity } = useHeld();

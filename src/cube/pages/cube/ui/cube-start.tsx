@@ -5,7 +5,7 @@ import { useState, useSyncExternalStore } from 'react';
 import type COPY from '../config/messages/en.json';
 import { startsItself, writeAwake } from '../lib/start';
 import { CubeCanvas } from './cube-canvas';
-import { StartMenu, type WithYears } from './start-menu';
+import { StartMenu, type WithCopyrightYears } from './start-menu';
 
 /** Calls `onChange` when the URL's fragment changes. */
 const onHashChange = (onChange: () => void): (() => void) => {
@@ -29,7 +29,7 @@ const menuFirst = (): boolean => false;
  * where the walk starts passes it by, at hydration or once its fragment
  * changes.
  */
-export function CubeStart(copy: typeof COPY & WithYears) {
+export function CubeStart(copy: typeof COPY & WithCopyrightYears) {
   const passedBy = useSyncExternalStore(onHashChange, urlStarts, menuFirst);
   const [chosen, setChosen] = useState(false);
   if (passedBy || chosen) return <CubeCanvas {...copy} />;

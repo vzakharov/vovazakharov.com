@@ -12,5 +12,5 @@ const YEARS =
     : String(FIRST_YEAR);
 
 export function CubePage() {
-  return <CubeStart {...COPY} years={YEARS} />;
+  return <CubeStart {...COPY} copyrightYears={YEARS} />;
 }

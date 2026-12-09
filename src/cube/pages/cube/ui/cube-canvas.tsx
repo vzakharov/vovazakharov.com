@@ -19,7 +19,7 @@ import type { Said } from '@/cube/features/player';
 import type COPY from '../config/messages/en.json';
 import { PLAY_QUERY } from '../lib/play';
 import { startOf } from '../lib/start';
-import { AccountDialog } from './account-dialog';
+import { AccountDialog, type AccountWorded } from './account-dialog';
 import classes from './cube.module.scss';
 import type { Selling } from './cube-mesh';
 import { Cubes } from './cubes-mark';
@@ -32,7 +32,7 @@ import { useTouchScreen } from './touch-screen';
 import { useAccount } from './use-account';
 import { type Walk, walk, type Way } from './walk';
 
-type CubeCanvasProps = {
+type CubeCanvasProps = AccountWorded & {
   /** The canvas's accessible name. */
   canvas: string;
   /** The one line shown where the browser has no WebGPU. */
@@ -49,8 +49,6 @@ type CubeCanvasProps = {
   door: (typeof COPY)['door'];
   /** A for-sale room's sign, hint and offer. */
   offer: Selling['copy'];
-  /** The account's badge and dialog. */
-  account: (typeof COPY)['account'];
   /** The hints a touch screen words as taps, in place of the keys'. */
   tapped: (typeof COPY)['tapped'];
   /** What each part of a touch screen does, shown a while on one. */
@@ -281,7 +279,7 @@ export function CubeCanvas({
           aria-label={accountCopy.balance}
           onClick={openAccount}
         >
-          <Cubes count={balance} label={offerCopy.cubes} />
+          <Cubes sum={balance} label={offerCopy.cubes} />
         </button>
       )}
       <SaleOffer
@@ -293,7 +291,7 @@ export function CubeCanvas({
       />
       <AccountDialog
         opened={accountOpen}
-        {...{ held }}
+        account={held}
         copy={accountCopy}
         {...pick(offerCopy, 'cubes')}
         onClose={closeAccount}

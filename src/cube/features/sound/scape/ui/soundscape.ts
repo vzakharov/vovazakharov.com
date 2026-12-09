@@ -198,7 +198,7 @@ export function createSoundscape(): Soundscape {
   function emit(
     samples: Float32Array,
     rate: number,
-    { loudness = 1, balance = 0, reverb = 0 }: Played,
+    { loudness = 1, stereo = 0, reverb = 0 }: Played,
     playbackRate = 1,
     into = 0,
   ): void {
@@ -208,7 +208,7 @@ export function createSoundscape(): Soundscape {
       buffer: bufferOf(context, [samples], rate),
       playbackRate,
     });
-    const placed = new StereoPannerNode(context, { pan: balance });
+    const placed = new StereoPannerNode(context, { pan: stereo });
     const dry = new GainNode(context, { gain: loudness });
     source.connect(placed).connect(dry).connect(master);
     const wet = new GainNode(context, { gain: loudness * reverb });
