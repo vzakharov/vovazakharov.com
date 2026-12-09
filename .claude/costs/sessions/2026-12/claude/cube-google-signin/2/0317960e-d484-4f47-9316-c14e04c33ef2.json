@@ -1,35 +1,35 @@
 {
   "total": {
-    "inputTokens": 477,
+    "inputTokens": 497,
     "cacheWrite5mTokens": 153913,
-    "cacheWrite1hTokens": 478529,
-    "cacheReadTokens": 47893287,
-    "outputTokens": 103432,
-    "thinkingTokens": 28434,
-    "responses": 226,
-    "costUsd": 16.247002399999996
+    "cacheWrite1hTokens": 495627,
+    "cacheReadTokens": 49426284,
+    "outputTokens": 110289,
+    "thinkingTokens": 29008,
+    "responses": 235,
+    "costUsd": 16.827605800000004
   },
   "estimate": {
-    "at": "2026-12-09T16:05:30.870Z",
-    "subjectLine": "chore: set up the cube's Google sign-in client, logo and privacy page",
+    "at": "2026-12-09T18:08:46.446Z",
+    "subjectLine": "chore: set up the cube's Google sign-in, logo, privacy policy and brief",
     "parts": [
       {
-        "hours": 1.5,
+        "hours": 2.5,
         "grade": "middle",
         "role": "developer",
-        "comment": "console setup of consent screen, client and test users, plus a static page shipped through a branch deploy"
+        "comment": "Google Auth Platform setup across branding, audience, client, publishing and Search Console, plus a new content collection routed on vova and taken through vet, review and merge"
       },
       {
         "hours": 1.0,
         "grade": "middle",
         "role": "designer",
-        "comment": "a small brand mark from an existing in-game look, two variants compared"
+        "comment": "a small brand mark drawn from an existing in-game look, with two variants rendered and compared"
       },
       {
         "hours": 1.0,
         "grade": "middle",
         "role": "copywriter",
-        "comment": "a short privacy notice must state data handling accurately in plain words"
+        "comment": "a privacy policy that must state data handling accurately in plain words, revised once after review"
       }
     ],
     "comment": null
@@ -60,18 +60,18 @@
   "url": null,
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-09T15:15:55.469Z",
-  "lastResponseAt": "2026-12-09T17:13:16.346Z",
+  "lastResponseAt": "2026-12-09T18:09:42.123Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 401,
+    "inputTokens": 421,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 478529,
-    "cacheReadTokens": 43582280,
-    "outputTokens": 85771,
-    "thinkingTokens": 20946,
-    "responses": 191,
-    "costUsd": 14.261711999999996
+    "cacheWrite1hTokens": 495627,
+    "cacheReadTokens": 45115277,
+    "outputTokens": 92628,
+    "thinkingTokens": 21520,
+    "responses": 200,
+    "costUsd": 14.842315399999997
   },
   "subagents": {
     "inputTokens": 76,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 477,
+      "inputTokens": 497,
       "cacheWrite5mTokens": 153913,
-      "cacheWrite1hTokens": 478529,
-      "cacheReadTokens": 47893287,
-      "outputTokens": 103432,
-      "thinkingTokens": 28434,
-      "responses": 226,
-      "costUsd": 16.247002399999996
+      "cacheWrite1hTokens": 495627,
+      "cacheReadTokens": 49426284,
+      "outputTokens": 110289,
+      "thinkingTokens": 29008,
+      "responses": 235,
+      "costUsd": 16.827605800000004
     }
   },
   "warnings": [
@@ -126,7 +126,7 @@
           "Bash": 1
         },
         "estimatedTokens": 494,
-        "estimatedUsd": 0.003952
+        "estimatedUsd": 0.0048412
       },
       "billedUsd": null
     }
@@ -142,11 +142,10 @@
   "branchLines": {
     ".prettierignore": 5,
     ".html": 217,
-    ".md": 1358,
-    ".json": 22,
-    ".yaml": 27,
-    ".ts": 643,
-    ".tsx": 311,
-    ".scss": 59
+    ".md": 1619,
+    ".ts": 529,
+    ".json": 29,
+    ".tsx": 506,
+    ".scss": 197
   }
 }
