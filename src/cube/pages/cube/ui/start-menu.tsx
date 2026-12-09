@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRef } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 
@@ -27,7 +28,8 @@ type StartMenuProps = WithYears & {
 /**
  * The page's first screen, its every word in the static HTML so that a page
  * with no WebGPU, and Google's check of the sign-in's home page, read it: the
- * About text included, which a `<details>` keeps closed rather than unmounted.
+ * About text included, in a `<dialog>` rendered closed rather than mounted on
+ * opening, which Esc or its Close button shuts.
  */
 export function StartMenu({
   menu: copy,
@@ -36,6 +38,7 @@ export function StartMenu({
   onStart,
 }: StartMenuProps) {
   const { identity } = useHeld();
+  const aboutRef = useRef<HTMLDialogElement>(null);
   return (
     <main className={classes['menu']}>
       <h1 className={classes['title']}>{copy.title}</h1>
@@ -67,12 +70,32 @@ export function StartMenu({
           <GoogleSignIn />
         </section>
       )}
-      <details className={classes['about']}>
-        <summary>{copy.about}</summary>
-        {copy.aboutText.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-      </details>
+      <button
+        type="button"
+        className={classes['aboutOpen']}
+        onClick={() => {
+          aboutRef.current?.showModal();
+        }}
+      >
+        {copy.about}
+      </button>
+      <dialog
+        ref={aboutRef}
+        className={classes['about']}
+        aria-label={copy.about}
+      >
+        <div className={classes['aboutBody']}>
+          <h2>{copy.about}</h2>
+          {copy.aboutText.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+          <form method="dialog">
+            <button type="submit" className={classes['item']}>
+              {copy.close}
+            </button>
+          </form>
+        </div>
+      </dialog>
       <footer className={classes['foot']}>
         <Link href={PRIVACY_PATH}>{copy.privacy}</Link>
         <a href={HOME_URL}>{fillSlots(copy.credit, { years })}</a>

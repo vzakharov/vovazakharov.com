@@ -93,19 +93,61 @@
   }
 }
 
-.about {
-  max-width: 36em;
+.aboutOpen {
+  padding: 4px 12px;
+  border: 0;
+  background: none;
   color: rgb(255 255 255 / 75%);
+  font: inherit;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
 
-  summary {
-    cursor: pointer;
+  &:hover,
+  &:focus-visible {
+    color: rgb(255 255 255 / 100%);
+  }
+}
+
+// The About window: the menu's own dark and light, over a dimmed menu.
+.about {
+  max-width: min(36em, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 8px;
+  background: rgb(10 14 22 / 100%);
+  color: rgb(255 255 255 / 85%);
+  font:
+    15px / 1.5 system-ui,
+    sans-serif;
+  box-shadow: 0 0 40px rgb(150 190 255 / 15%);
+
+  &::backdrop {
+    background: rgb(0 0 0 / 60%);
+  }
+}
+
+.aboutBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 28px 16px;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
     letter-spacing: 0.12em;
+    text-align: center;
     text-transform: uppercase;
   }
 
   p {
-    margin: 10px 0 0;
+    margin: 0;
     text-align: left;
+  }
+
+  form {
+    align-self: center;
   }
 }
 
