@@ -13,8 +13,9 @@ in place, and a terms page would be one more file in it.
 
 The policy states what the site keeps: Umami visit statistics, the
 Google account ID, name and email the cube's sign-in receives, the
-cube's data on Cloudflare, purchase records with payment details left
-to the provider, and deletion on request by email.
+cube's data on Cloudflare and in the browser's local storage, purchase
+records with payment details left to the provider, and deletion on
+request by email.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
