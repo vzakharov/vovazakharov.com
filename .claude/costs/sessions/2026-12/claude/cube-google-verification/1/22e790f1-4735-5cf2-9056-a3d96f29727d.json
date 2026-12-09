@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 772,
+    "inputTokens": 795,
     "cacheWrite5mTokens": 399563,
-    "cacheWrite1hTokens": 656697,
-    "cacheReadTokens": 69266619,
-    "outputTokens": 220461,
-    "thinkingTokens": 81133,
-    "responses": 388,
-    "costUsd": 25.517022800000003
+    "cacheWrite1hTokens": 675854,
+    "cacheReadTokens": 70845331,
+    "outputTokens": 223270,
+    "thinkingTokens": 81426,
+    "responses": 399,
+    "costUsd": 26.042293200000003
   },
   "estimate": {
     "at": "2026-12-09T17:15:40.848Z",
@@ -55,23 +55,24 @@
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/relay take claude/cube-payments-gx5cag — exact prices and the explainer are pushed; the Google sign-in question is open",
   "prs": [
-    291
+    291,
+    304
   ],
   "url": "https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-09T15:09:01.112Z",
-  "lastResponseAt": "2026-12-09T19:38:12.745Z",
+  "lastResponseAt": "2026-12-09T19:48:46.764Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": 15.968079000000007,
   "ownTurns": {
-    "inputTokens": 606,
+    "inputTokens": 629,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 656697,
-    "cacheReadTokens": 56241460,
-    "outputTokens": 160523,
-    "thinkingTokens": 49031,
-    "responses": 308,
-    "costUsd": 19.714752
+    "cacheWrite1hTokens": 675854,
+    "cacheReadTokens": 57820172,
+    "outputTokens": 163332,
+    "thinkingTokens": 49324,
+    "responses": 319,
+    "costUsd": 20.2400224
   },
   "subagents": {
     "inputTokens": 166,
@@ -85,14 +86,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 772,
+      "inputTokens": 795,
       "cacheWrite5mTokens": 399563,
-      "cacheWrite1hTokens": 656697,
-      "cacheReadTokens": 69266619,
-      "outputTokens": 220461,
-      "thinkingTokens": 81133,
-      "responses": 388,
-      "costUsd": 25.517022800000003
+      "cacheWrite1hTokens": 675854,
+      "cacheReadTokens": 70845331,
+      "outputTokens": 223270,
+      "thinkingTokens": 81426,
+      "responses": 399,
+      "costUsd": 26.042293200000003
     }
   },
   "warnings": [],
@@ -182,10 +183,12 @@
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 9487,
+        "estimatedUsd": 0.08348560000000001
       },
       "billedUsd": null
     }
