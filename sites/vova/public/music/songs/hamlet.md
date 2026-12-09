@@ -7,7 +7,7 @@ repo: 'hamlet'
 album: hamlet
 track: 1
 seconds: 244
-mp3Bytes: 9812086
+mp3Bytes: 9812066
 explicit: false
 credits:
   lyrics:

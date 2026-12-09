@@ -4,6 +4,8 @@
  * the i18n runtime into the browser bundle.
  */
 
+import type { WithUrl } from '@/kernel/shared/typings';
+
 import { isOneOf } from '../lib/collections.ts';
 
 export const LOCALES = ['en', 'ru'] as const;
@@ -21,6 +23,9 @@ export const isLocale = isOneOf(LOCALES);
 
 /** What language a page is being rendered in — its route's last segment, usually. */
 export type WithLocale = { locale: Locale };
+
+/** An address and the language what it serves is in. */
+export type LocalizedUrl = WithLocale & WithUrl;
 
 /** The same, on a thing that may be in no one language — a file carrying both. */
 export type WithOptionalLocale = Partial<WithLocale>;

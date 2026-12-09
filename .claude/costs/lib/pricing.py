@@ -37,6 +37,7 @@ from lib.transcript import (
     SYNTHETIC_MODEL,
     Response,
     TranscriptSources,
+    is_foreign,
     is_response_record,
     merged,
     parse_response,
@@ -109,6 +110,8 @@ def summarise_transcript(
         nonlocal claude_code_total_usd, last_own, matched_event_usd, matched_table_usd
         nonlocal unfinished, operator_words
         for where, line, record in json_lines(jsonl, label):
+            if not delegated and is_foreign(record, sources.session_id):
+                continue
             kind = kind_of(record)
             # The session's own identity, which only its own file describes.
             if not delegated:

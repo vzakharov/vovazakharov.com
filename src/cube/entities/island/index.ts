@@ -1,11 +1,9 @@
+export { ISLAND_HEIGHT, islandHeight } from './height';
 export {
   CUBE_AT,
   CUBE_BOX,
   DOOR_LADDER,
   DOORWAY_BOX,
-  ISLAND_EASE,
-  ISLAND_HEIGHT,
-  islandHeight,
   LADDER_ACROSS,
   LADDER_OUT,
   LADDER_UP,

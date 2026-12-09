@@ -11,7 +11,7 @@ video:
   src: /music/assets/hello.mp4
   offsetSeconds: -0.19
 seconds: 146
-mp3Bytes: 3887653
+mp3Bytes: 3887643
 explicit: false
 en:
   title:

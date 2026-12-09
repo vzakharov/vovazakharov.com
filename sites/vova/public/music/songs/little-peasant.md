@@ -5,7 +5,7 @@ language: ru
 project: ['Полуживые']
 repo: 'mu-icok-new'
 seconds: 190
-mp3Bytes: 7724863
+mp3Bytes: 7724841
 explicit: false
 album: who-is-happy-in-russia
 track: 6

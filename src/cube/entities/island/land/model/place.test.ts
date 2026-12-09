@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { f32 } from '@/gpu/shared/shader';
+import type { Vec3 } from '@/gpu/shared/view';
+
 import {
   CUBE_METRES,
   QUARTER_TURNS,
@@ -11,10 +14,8 @@ import {
   yawToShell,
 } from '@/cube/shared/cube-boundary';
 import { ROOM_HEIGHT } from '@/cube/shared/lib/room-shape';
-import type { Vec3 } from '@/cube/shared/lib/vec';
-import { f32 } from '@/cube/shared/shader';
 
-import { islandHeight } from './island-height';
+import { islandHeight } from '../../height';
 import {
   CUBE_AT,
   CUBE_BOX,

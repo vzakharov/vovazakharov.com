@@ -1,7 +1,8 @@
 import type { Vec2 } from '@/scene/shared/lib/vec2';
 
+import { cross3, moved, scaled, type Vec3 } from '@/gpu/shared/view';
+
 import { ROOM_METRES, WALL_HALF } from '@/cube/shared/lib/room-shape';
-import { cross3, moved, scaled, type Vec3 } from '@/cube/shared/lib/vec';
 import {
   CUBE_BOX,
   DOOR_LADDER,

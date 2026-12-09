@@ -50,13 +50,14 @@ export const priceOf = (n: number): number =>
  * `room`'s sign, given the rooms the viewer `bought` and `isEnd`, which says
  * whether a room is its floor's landing room — the one the floor above's hole
  * drops a body into — or its holed room. A bought room's sign reads as its own
- * where it hung. Otherwise a room on floor 2 and below is for sale when every
- * side of it but at most one is a closed wall or opens onto a bought room, the
- * floor's boundary and a door counting as wall, and it is neither end; it reads "buy
- * more" when it adjoins a bought room. With nothing bought those are dead
- * ends, and no room of any path from landing to hole can ever sell: its two
- * ends never do, so each room between keeps two openings on sale. `isEnd` is
- * asked only of a room the walls alone leave for sale.
+ * where it hung. Otherwise a room on floor 2 and below is for sale when no side
+ * of it holds a door, a portal's included, every side but at most one is a
+ * closed wall or opens onto a bought room, the floor's boundary counting as
+ * wall, and it is neither end; it reads "buy more" when it adjoins a bought
+ * room. With nothing bought those are dead ends, and no room of any path from
+ * landing to hole can ever sell: its two ends never do, so each room between
+ * keeps two openings on sale. `isEnd` is asked only of a room the walls alone
+ * leave for sale.
  */
 export function lotSign(
   walls: Doored,
@@ -74,7 +75,8 @@ export function lotSign(
         : side,
   );
   const openings = sides.filter((side) => side.is === 'open');
-  if (openings.length > 1 || isEnd(room)) return null;
+  const isDoored = sides.some((side) => side.is === 'door');
+  if (isDoored || openings.length > 1 || isEnd(room)) return null;
   return {
     ...farSide(sides, openings[0]),
     kind: sides.some((side) => side.is === 'bought') ? 'buy-more' : 'for-sale',

@@ -2,18 +2,23 @@
 
 import type { CanDispose, Sized } from '@/kernel/shared/typings';
 
-import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
-import type { Seen } from '@/cube/shared/lib/vec';
+import {
+  cover,
+  createHalver,
+  type MipChain,
+  type Repeat,
+  SCENE_FORMAT,
+  UNREPEATED,
+} from '@/gpu/shared/frame';
+import { inverse, type Seen } from '@/gpu/shared/view';
 
-import { inverse } from '../lib/matrix';
-import { cover, SCENE_FORMAT } from './bloom';
-import { createHalver, type MipChain } from './mips';
+import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
+
 import {
   BLUR_LEVELS,
   REFLECTION_SHADER,
   VIEW_FLOATS,
 } from './reflection-shader';
-import { type Repeat, UNREPEATED } from './slowdown';
 
 /**
  * The formats the scene pass writes after its light, in the order of the
@@ -68,7 +73,7 @@ const covering = (
   const shader = device.createShaderModule({ code });
   return device.createRenderPipeline({
     layout: 'auto',
-    vertex: { module: shader, entryPoint: 'vertexMain' },
+    vertex: { module: shader, entryPoint: 'coverVertex' },
     fragment: {
       module: shader,
       entryPoint: entry,
@@ -175,7 +180,7 @@ export function createReflection(device: GPUDevice): Reflection {
       data.set([width, height, focal, chain.levels.length - 1], 36);
       device.queue.writeBuffer(view, 0, data);
       chain.fill(encoder, repeat);
-      cover(encoder, reflect, reflecting, lit, {
+      cover(encoder, reflect, [reflecting], lit, {
         stamp,
         scissored: { repeat, width, height },
       });

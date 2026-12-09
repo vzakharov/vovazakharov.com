@@ -54,17 +54,29 @@ export type Ramped = { from: number };
 /** Where a ramp between two values ends: a halo's farthest reach, a ring's fill. */
 export type Aimed = { to: number };
 
+/** Both ends of a ramp or a stretch: a halo's reach, a shot's time on screen. */
+export type Ranged = Ramped & Aimed;
+
+/** How many samples a second a sound holds: a FLAC's stream, a rendered pre-roll. */
+export type SampleRated = { sampleRate: number };
+
 /** Whether a recording carries the explicit-content mark. */
 export type Rated = { explicit: boolean };
 
 /** A turn, in radians: a door's leaf off its wall, a mottle on its plane. */
 export type Angled = { angle: number };
 
+/** What a thing is looked up or cached by: a second's plaques, a cell's name. */
+export type WithKey = { key: string };
+
 /** How far a thing is turned, in radians: a mushroom drawn off upright, the far side of a portal about the vertical. */
 export type Turned = { turn: number };
 
 /** What a reproducible random draw starts from: the same seed, the same result. */
 export type Seeded = { seed: number };
+
+/** A box something is scattered across, the same way each time its seed is: a fall of pills, a wall of tallies. */
+export type Strewn = Sized & Partial<Seeded>;
 
 /** A place in a counted series — a meadow, a plate. */
 export type Numbered = { number: number };
@@ -74,6 +86,9 @@ export type Labeled = { label: string };
 
 /** An absolute address. */
 export type WithUrl = { url: string };
+
+/** The URL of a recording's audio file. */
+export type WithAudio = { audio: string };
 
 /** The code of the language a thing is in. */
 export type WithLanguage = { language: string };

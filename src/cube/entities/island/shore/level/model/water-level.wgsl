@@ -1,7 +1,7 @@
 // The island's water level, `waterLevel(xz, t)`: nature's shore level, fed
 // the island's own bed, which way its shore faces, and its cusps.
 
-import package::cube::entities::island::land::model::island_height::islandHeight;
+import package::cube::entities::island::height::model::island_height::islandHeight;
 import package::cube::entities::island::sea::model::shore_cusps::cuspAt;
 import package::nature::shared::shore::shore_level::{shoreFacing, sheltered, swellLevel};
 import package::nature::shared::swell::swell_course::SWELL_RUNS;

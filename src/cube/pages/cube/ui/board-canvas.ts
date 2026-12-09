@@ -4,6 +4,7 @@ import {
   paintStrokes,
   placedAt,
   type Polyline,
+  scrawled,
   scriptOf,
   strokes,
 } from '@/cube/shared/lettering';
@@ -30,13 +31,24 @@ type Lettered = {
     colour: Rgb,
     height: number,
   ) => void;
+<<<<<<< HEAD
   /** `text` inked the same way, in the floor's script, after `lead` if given. */
+=======
+  /**
+   * `text` inked the same way, in the floor's script; given a `hand`,
+   * scrawled in it.
+   */
+>>>>>>> origin/main
   write: (
     text: string,
     cap: number,
     colour: Rgb,
     height: number,
+<<<<<<< HEAD
     lead?: Glyph,
+=======
+    hand?: number,
+>>>>>>> origin/main
   ) => void;
 };
 
@@ -72,6 +84,7 @@ export function letteredBoard(
   return {
     canvas,
     ink,
+<<<<<<< HEAD
     write: (text, cap, colour, height, lead) => {
       const shift = lead?.advance ?? 0;
       ink(
@@ -81,6 +94,12 @@ export function letteredBoard(
         colour,
         height,
       );
+=======
+    write: (text, cap, colour, height, hand) => {
+      const lines = strokes(text, script);
+      const drawn = hand === undefined ? lines : scrawled(lines, hand);
+      ink(drawn, measure(text, script), cap, colour, height);
+>>>>>>> origin/main
     },
   };
 }

@@ -3,7 +3,7 @@ import { type Aim, aimOf } from '@/cube/features/player';
 
 import { type CubePlayHook, PLAY_HOOK, PLAY_INSTANT } from '../lib/play';
 import type { SignOf } from './cube-mesh';
-import type { CubeScene } from './cube-scene';
+import type { CubeScene } from './cube-scene-contract';
 import { drawn, type PillPrompt } from './pill-prompt';
 
 /** What a script's walk shows of the hand's reach, and opens on a press. */

@@ -1,3 +1,4 @@
+import type { Heavens } from '@/island/shared/frame';
 import {
   dot,
   type LatLon,
@@ -17,12 +18,6 @@ export const SUN_ELEVATION = 20;
 
 /** Hours in the game's day: one turn of the planet under the sun. */
 export const DAY_HOURS = 24;
-
-/** A unit vector toward the sun. */
-export type Sunlit = { readonly sun: Vec3 };
-
-/** The sun and the full moon opposite it, each a unit vector toward it. */
-export type Heavens = Sunlit & { readonly moon: Vec3 };
 
 /**
  * The sun and moon `hours` into a world that opens over `opening`. The sun
@@ -44,9 +39,9 @@ export function heavensAt(opening: LatLon, hours: number): Heavens {
 }
 
 /** The sine of the sun's elevation where night is full. */
-const NIGHT_BELOW = -0.1;
+export const NIGHT_BELOW = -0.1;
 /** The sine of the sun's elevation where day is full: under the opening's. */
-const DAY_ABOVE = 0.2;
+export const DAY_ABOVE = 0.2;
 
 /**
  * How much it is day under `up` with the sun toward `sun`: 1 by day, 0 by

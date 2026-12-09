@@ -5,7 +5,7 @@ language: en
 project: ['Полуживые', 'GENERATED']
 repo: 'rank'
 seconds: 220
-mp3Bytes: 8915782
+mp3Bytes: 8915778
 explicit: false
 album: father-river
 track: 5

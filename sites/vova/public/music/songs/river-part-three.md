@@ -5,7 +5,7 @@ language: ru
 project: ['Полуживые']
 repo: 'otter'
 seconds: 212
-mp3Bytes: 8586803
+mp3Bytes: 8586799
 explicit: false
 album: father-river
 track: 7

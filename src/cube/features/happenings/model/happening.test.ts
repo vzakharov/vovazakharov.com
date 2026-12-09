@@ -9,6 +9,7 @@ import {
   assertInRoom,
   BEGAN,
   MIXED,
+  NONE_NEAR,
   OPEN,
   settingOf,
   SHUT,
@@ -79,8 +80,8 @@ describe('happening', () => {
     for (let room = 0; room < 200; room += 1) {
       for (let tick = 0; tick < 200; tick += 1) {
         const ms = (BEGAN + tick * 7.3) * 1000;
-        const one = happening(settingOf(room), 12, clockAt(ms));
-        const other = happening(settingOf(room), 12, clockAt(ms));
+        const one = happening(settingOf(room), 12, clockAt(ms), NONE_NEAR);
+        const other = happening(settingOf(room), 12, clockAt(ms), NONE_NEAR);
         assert.deepEqual(one, other);
       }
     }
@@ -89,7 +90,7 @@ describe('happening', () => {
   it('answers the same whatever it was asked before', () => {
     const setting = settingOf(77);
     const asked = (seconds: number) =>
-      happening(setting, 5, clockAt((BEGAN + seconds) * 1000));
+      happening(setting, 5, clockAt((BEGAN + seconds) * 1000), NONE_NEAR);
     const forward = Array.from({ length: 300 }, (_, tick) => asked(tick * 11));
     const backward = Array.from({ length: 300 }, (_, tick) =>
       asked((299 - tick) * 11),
@@ -100,8 +101,13 @@ describe('happening', () => {
   it('counts the clock’s hour and seconds as one instant', () => {
     assert.equal(secondsAt({ hour: 2, seconds: 30.5 }), 7230.5);
     assert.deepEqual(
-      happening(settingOf(5), 3, { hour: 472_222, seconds: 3599.5 }),
-      happening(settingOf(5), 3, clockAt((472_222 * 3600 + 3599.5) * 1000)),
+      happening(settingOf(5), 3, { hour: 472_222, seconds: 3599.5 }, NONE_NEAR),
+      happening(
+        settingOf(5),
+        3,
+        clockAt((472_222 * 3600 + 3599.5) * 1000),
+        NONE_NEAR,
+      ),
     );
   });
 
@@ -109,7 +115,12 @@ describe('happening', () => {
     let nothing = 0;
     const asked = 20_000;
     for (let room = 0; room < asked; room += 1) {
-      const answer = happening(settingOf(room), 9, clockAt(BEGAN * 1000));
+      const answer = happening(
+        settingOf(room),
+        9,
+        clockAt(BEGAN * 1000),
+        NONE_NEAR,
+      );
       if (answer === NOTHING) nothing += 1;
       else assert.ok(answer.quads.length + answer.sounds.length > 0);
     }
@@ -126,6 +137,7 @@ describe('happening', () => {
           setting,
           1 + (room % 66),
           clockAt((BEGAN + tick * 97) * 1000),
+          NONE_NEAR,
         );
         assertInRoom(setting, quads, `room ${room}`);
         shown += quads.length;

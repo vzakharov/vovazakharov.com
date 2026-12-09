@@ -1,6 +1,7 @@
+import { f32, vecf, wgsl } from '@/gpu/shared/shader';
+import { cross3, dot3, moved, scaled, type Vec3 } from '@/gpu/shared/view';
+
 import { SUN_DIR } from '@/cube/shared/cube-boundary';
-import { cross3, dot3, moved, scaled, type Vec3 } from '@/cube/shared/lib/vec';
-import { f32, vecf, wgsl } from '@/cube/shared/shader';
 import { CUBE_BOX } from '@/cube/entities/island';
 
 /** How sharp a shadow's edge is where it starts, in metres. */

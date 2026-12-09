@@ -4,7 +4,8 @@
  * and leaves the fill's colour as it was on the whole.
  */
 
-import type { Topped } from '@/mushrooms/shared/lib/geometry';
+import type { Topped } from '@/scene/shared/lib/plane';
+
 import { mulberry32 } from '@/mushrooms/shared/lib/random';
 import type { GroundBand } from '@/mushrooms/shared/world';
 

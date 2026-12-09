@@ -6,7 +6,7 @@ project: ['Yoohie', 'за/обложкой']
 repo: 'chp'
 album: null
 seconds: 216
-mp3Bytes: 8696282
+mp3Bytes: 8696266
 explicit: false
 en:
   title:

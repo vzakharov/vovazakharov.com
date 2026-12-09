@@ -6,7 +6,7 @@ language: [en, el]
 project: ['GENERATED']
 repo: 'artemis'
 seconds: 258
-mp3Bytes: 10391092
+mp3Bytes: 10391098
 explicit: true
 album: pschpthy
 track: 10

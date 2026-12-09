@@ -1,13 +1,12 @@
+import { multiply, type Seen, type Vec3 } from '@/gpu/shared/view';
+
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
-import type { Seen, Vec3 } from '@/cube/shared/lib/vec';
 import {
   type Beyond,
   DOORWAY_DEEP,
   type Facing,
   type InRoom,
 } from '@/cube/entities/world';
-
-import { multiply } from './matrix';
 
 /** Corners of the two triangles a doorway's opening is drawn as. */
 const DOORWAY_VERTICES = 6;

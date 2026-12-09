@@ -5,7 +5,7 @@ language: ru
 project: ['Полуживые']
 repo: 'moroz'
 seconds: 375
-mp3Bytes: 15143124
+mp3Bytes: 15143108
 explicit: false
 album: who-is-happy-in-russia
 track: 5

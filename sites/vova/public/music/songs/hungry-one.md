@@ -5,7 +5,7 @@ language: ru
 project: ['Полуживые']
 repo: 'golodnaa'
 seconds: 324
-mp3Bytes: 13085173
+mp3Bytes: 13085159
 explicit: false
 album: who-is-happy-in-russia
 track: 4

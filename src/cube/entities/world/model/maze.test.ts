@@ -116,7 +116,7 @@ const stub = (omit: number, word: bigint): RolledMaze => ({
   portal: {
     mix: { at: () => ({ high: 0n, low: 0n }) },
     wall: { at: () => ({ at: () => 0n }) },
-    hub: { at: () => ({ floor: 0n, spoke: 0n }) },
+    family: { at: () => ({ floor: 0n, member: 0n }) },
   },
 });
 

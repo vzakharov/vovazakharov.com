@@ -16,51 +16,50 @@ import {
   type WithRepo,
 } from '@/music/shared/catalogue/index.node-safe';
 
-import type { MasterFile, SongTagJob } from './song-tag-source.ts';
+import {
+  fileNames,
+  type MasterFile,
+  type SongTagJob,
+} from './song-tag-source.ts';
 
 /** A file in a repository, as `tag-renders.json` records it. */
 export type Served = WithRepo & WithPath;
 
 export function jobHash({
   home,
-  tags,
   coverPath,
   files,
   stream,
 }: SongTagJob): string {
   return contentHash(
     JSON.stringify({
-      tags,
       cover:
         coverPath === undefined
           ? null
           : fs.readFileSync(coverPath).toString('base64'),
-      names: files.map(({ names }) => [home.directory, names]),
+      copies: files.map(({ copies }) =>
+        copies.map(({ names, tags }) => [home.directory, names, tags]),
+      ),
       stream: stream ?? null,
     }),
   );
 }
 
-/** `<repo>/<path>` for each name the file is derived under. */
-const derivedPaths = ({ home }: SongTagJob, { names }: MasterFile): string[] =>
-  names.map((name) => servedPath(home, name));
-
-/** The FLAC master a job's stream is rewrapped from, named as the stream. */
-export function streamFile(job: SongTagJob): MasterFile | undefined {
-  const master = job.files.find(({ extension }) => extension === 'flac');
-
-  return job.stream === undefined || master === undefined
-    ? undefined
-    : { ...master, extension: 'mp4', names: [job.stream] };
+/** The name the job's FLAC master is rewrapped under to stream, where it has one. */
+export function streamName(job: SongTagJob): string | undefined {
+  return job.files.some(({ extension }) => extension === 'flac')
+    ? job.stream
+    : undefined;
 }
 
 /** `<repo>/<path>` of every file the job derives, its stream included. */
 export function jobPaths(job: SongTagJob): string[] {
-  const stream = streamFile(job);
+  const stream = streamName(job);
 
-  return [job.files, stream === undefined ? [] : [stream]]
-    .flat()
-    .flatMap((file) => derivedPaths(job, file));
+  return [
+    ...job.files.flatMap((file) => fileNames(file)),
+    ...(stream === undefined ? [] : [stream]),
+  ].map((name) => servedPath(job.home, name));
 }
 
 export function parseServed(at: string): Served {
@@ -80,7 +79,7 @@ export function sourceOf(
   held: ReadonlySet<string>,
   recorded: readonly string[],
 ): Served {
-  const own = file.names.find((name) => held.has(name));
+  const own = fileNames(file).find((name) => held.has(name));
 
   if (own !== undefined) return { ...pick(job.home, 'repo'), path: own };
 

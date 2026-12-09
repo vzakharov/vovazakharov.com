@@ -4,12 +4,15 @@ export {
   encodeAddress,
   type Hatched,
 } from './model/address';
+export { type Shut, shutOf } from './model/chart';
 export {
   type Ajar,
   doorFrame,
   doorLeaf,
+  DOORWAY_CLEAR,
   DOORWAY_DEEP,
   type Facing,
+  fromOtherSide,
   leafLine,
 } from './model/door';
 export {
@@ -44,17 +47,21 @@ export {
 export { PILL_RADIUS, pillQuads } from './model/pill';
 export { plant } from './model/plant';
 export { planted } from './model/planted';
+export { type Plaque, plaqueQuads, plaquesSeen } from './model/plaque';
 export {
   type Beyond,
   beyondOf,
   carried,
   farSideOf,
   isBeyond,
+  isPortal,
+  maintenanceOf,
   pastDoorway,
   roomBeyond,
   wayThrough,
 } from './model/portal';
-export { portalsOf } from './model/portals';
+export { doorwayMiddle, portalNear } from './model/portal-near';
+export { portalLaw, portalsOf } from './model/portals';
 export type {
   Gazing,
   InRoom,
@@ -73,11 +80,13 @@ export {
   UP,
 } from './model/quad';
 export {
+  type Cell,
   type Floored,
   type InRoomOf,
   isRoom,
   type Room,
   roomKey,
+  roomsAcross,
 } from './model/room';
 export {
   opens,
@@ -108,10 +117,10 @@ export { type DoorWall, isSameWall } from './model/wall-frame';
 export { mazeWalls, type Walls } from './model/walls';
 export { isOutside, type Outside, type Whereabouts } from './model/whereabouts';
 export { WALL_HALF } from '@/cube/shared/lib/room-shape';
-export type { Vec3 } from '@/cube/shared/lib/vec';
+export type { Vec3 } from '@/gpu/shared/view';
 export {
   cross3 as cross,
   dot3 as dot,
   scaled as times,
   unit3 as unit,
-} from '@/cube/shared/lib/vec';
+} from '@/gpu/shared/view';

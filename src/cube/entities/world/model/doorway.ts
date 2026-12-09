@@ -76,11 +76,12 @@ export const EXIT: { wall: DoorWall; sides: Sides } = (() => {
 })();
 
 /**
- * `walls` with `door`'s wall open, for the eye of the one who opened it. A
- * portal stays shut to it: what shows through one is not the room behind it.
+ * `walls` with `door`'s wall open, for the eye of the one who opened it: a
+ * door that shows the room behind it, which a portal leading elsewhere does
+ * not.
  */
 export function withOpen(walls: Walls, door: DoorWall | null): Walls {
-  if (door === null || isPortal(door)) return walls;
+  if (door === null) return walls;
   const is = (n: number, x: bigint, y: bigint, isEast: boolean) =>
     isSameWall(door, { n, x, y, isEast });
   return {

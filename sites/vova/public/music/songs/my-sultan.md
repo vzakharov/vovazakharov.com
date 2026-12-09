@@ -5,7 +5,7 @@ language: ru
 project: ['Полуживые']
 repo: 'sultan'
 seconds: 232
-mp3Bytes: 9378501
+mp3Bytes: 9378509
 explicit: false
 album: father-river
 track: 3

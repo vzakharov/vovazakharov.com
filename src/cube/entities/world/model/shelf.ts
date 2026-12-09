@@ -1,5 +1,6 @@
+import { scaled, unit3, type Vec3 } from '@/gpu/shared/view';
+
 import { WALL_HALF } from '@/cube/shared/lib/room-shape';
-import { scaled, unit3, type Vec3 } from '@/cube/shared/lib/vec';
 
 import { eastKind, southKind } from './doorways';
 import { placed } from './frame';

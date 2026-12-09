@@ -8,7 +8,7 @@ album: nostalgia
 track: 1
 lossy: true
 seconds: 68
-mp3Bytes: 1713578
+mp3Bytes: 1713566
 explicit: false
 segue: true
 credits:

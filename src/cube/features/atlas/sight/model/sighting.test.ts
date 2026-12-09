@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
+import type { Doors, DoorWall, Pose, Walls } from '@/cube/entities/world';
+
+import { sighted } from './sighting';
+
+const has = (list: readonly string[], x: bigint, y: bigint, side: string) =>
+  list.includes(`${String(x)}/${String(y)}/${side}`);
+const inside = (x: bigint, y: bigint) => x >= 0n && y >= 0n && x < 4n && y < 4n;
+
+/** Floor 3, four rooms across, open only where `open` names a wall and doored where `doors` does. */
+function plan(
+  open: readonly string[],
+  doors: readonly string[] = [],
+): Walls & Doors {
+  return {
+    isOpenEast: (_, x, y) =>
+      inside(x, y) && inside(x + 1n, y) && has(open, x, y, 'e'),
+    isOpenSouth: (_, x, y) =>
+      inside(x, y) && inside(x, y + 1n) && has(open, x, y, 's'),
+    isDoor: ({ x, y, isEast }) => has(doors, x, y, isEast ? 'e' : 's'),
+  };
+}
+
+/** The eye in room `(x, y)` of floor 3, halfway across and `v` down it, looking `yaw`. */
+const eye = (x: bigint, y: bigint, yaw: number, v = 0.5): Pose => ({
+  n: 3,
+  x,
+  y,
+  u: 0.5,
+  v,
+  yaw,
+  elevation: 0,
+  eyeAbove: 1,
+  scale: 1,
+});
+
+const names = ({ rooms, walls }: ReturnType<typeof sighted>) => ({
+  rooms: rooms.map(({ x, y }) => `${String(x)}/${String(y)}`).toSorted(),
+  walls: walls
+    .map(
+      ({ x, y, isEast }: DoorWall) =>
+        `${String(x)}/${String(y)}/${isEast ? 'e' : 's'}`,
+    )
+    .toSorted(),
+});
+
+const NARROW = { across: 0.2, reach: 24 };
+/** One line of sight. */
+const RAY = { across: 0, reach: 24 };
+const EAST = 0;
+const WEST = Math.PI;
+
+describe('what one look takes in of a floor', () => {
+  it('sees through a way to the wall behind it, and not round the corner', () => {
+    // (0,0) opens east to (1,0), which opens south to (1,1).
+    const walls = plan(['0/0/e', '1/0/s']);
+    const seen = names(sighted(walls, eye(0n, 0n, EAST), NARROW, null));
+    assert.deepEqual(seen.rooms, ['0/0', '1/0']);
+    assert.deepEqual(seen.walls, ['1/0/e']);
+  });
+
+  it('sees the wall it faces, and nothing of the room behind its back', () => {
+    const walls = plan(['0/0/e']);
+    const seen = names(sighted(walls, eye(0n, 0n, WEST), NARROW, null));
+    assert.deepEqual(seen.rooms, ['0/0']);
+    assert.deepEqual(seen.walls, ['-1/0/e']);
+  });
+
+  it('stops at a door, which it sees', () => {
+    const walls = plan(['0/0/e'], ['0/0/e']);
+    const seen = names(sighted(walls, eye(0n, 0n, EAST), NARROW, null));
+    assert.deepEqual(seen.rooms, ['0/0']);
+    assert.deepEqual(seen.walls, ['0/0/e']);
+  });
+
+  it('reaches no further than its reach', () => {
+    const walls = plan(['0/0/e', '1/0/e', '2/0/e']);
+    const seen = names(
+      sighted(walls, eye(0n, 0n, EAST), { across: 0.2, reach: 1.4 }, null),
+    );
+    assert.deepEqual(seen.rooms, ['0/0', '1/0']);
+    assert.deepEqual(seen.walls, []);
+  });
+
+  it('takes in a wide view’s walls on either hand', () => {
+    const seen = names(
+      sighted(plan([]), eye(1n, 1n, EAST), { across: 2, reach: 24 }, null),
+    );
+    assert.deepEqual(seen.rooms, ['1/1']);
+    assert.deepEqual(seen.walls, ['1/0/s', '1/1/e', '1/1/s']);
+  });
+
+  it('sees through a door held open, inside its doorway alone', () => {
+    const walls = plan([], ['0/0/e']);
+    const door = {
+      n: 3,
+      x: 0n,
+      y: 0n,
+      isEast: true,
+      toward: 1 as const,
+      angle: Math.PI / 2,
+    };
+    const middle = eye(0n, 0n, EAST, DOORWAY_CUT.middle);
+    const through = names(sighted(walls, middle, RAY, door));
+    assert.deepEqual(through.rooms, ['0/0', '1/0']);
+    assert.deepEqual(through.walls, ['0/0/e', '1/0/e']);
+    const beside = names(sighted(walls, eye(0n, 0n, EAST, 0.02), RAY, door));
+    assert.deepEqual(beside.rooms, ['0/0']);
+    assert.deepEqual(beside.walls, ['0/0/e']);
+  });
+});

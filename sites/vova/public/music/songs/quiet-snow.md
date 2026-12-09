@@ -5,7 +5,7 @@ language: ru
 project: ['Дамы и господа']
 repo: 'sneg'
 seconds: 211
-mp3Bytes: 8494434
+mp3Bytes: 8494422
 explicit: false
 album: five-romances
 track: 6

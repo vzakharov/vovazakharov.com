@@ -5,7 +5,7 @@ language: en
 project: ['GENERATED']
 repo: 'fuckreligion'
 seconds: 140
-mp3Bytes: 5651840
+mp3Bytes: 5651846
 explicit: true
 album: divine-discontent
 track: 4

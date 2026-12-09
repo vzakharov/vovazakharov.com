@@ -6,7 +6,14 @@ import { hashOf, mix32, unitOf } from './hash32';
 
 describe('the hash twin', () => {
   it('uses the constants the WGSL does', () => {
-    for (const constant of ['0x7feb352du', '0x846ca68bu', '0x9e3779b9u']) {
+    for (const constant of [
+      '0x7feb352du',
+      '0x846ca68bu',
+      '0x9e3779b9u',
+      '0x9e3779b1u',
+      '0x85ebca77u',
+      '0xc2b2ae3du',
+    ]) {
       assert.ok(HASH.listing.includes(constant), constant);
     }
   });

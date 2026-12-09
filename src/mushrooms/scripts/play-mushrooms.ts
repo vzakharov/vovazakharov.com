@@ -58,6 +58,7 @@ import { playVeer } from './lib/play-veer.ts';
 import { playWalk } from './lib/play-walk.ts';
 
 import { flag, given } from '@/kernel/scripts/lib/argv';
+import { poll } from '@/kernel/scripts/lib/poll';
 import { withPrintOrigin } from '@/kernel/scripts/lib/print-origin';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { type Browser, launch, openTab } from '@/scene/scripts/lib/cdp';
@@ -141,18 +142,14 @@ async function open(
 
   let timeOrigin = 0;
   // `__left` marks a page told to go, so a game still up is not taken for the next one's.
-  const ready = async (deadline = Date.now() + 60_000): Promise<void> => {
+  const ready = async (): Promise<void> => {
     const up =
       'Boolean(!window.__left && window.__game?.scene?.scenes?.[0]?.layout)';
-    if (!(await evaluate(up, z.boolean()))) {
-      if (Date.now() > deadline) {
-        throw new Error(
-          `${screen.name}: no game on the page — is sites/vova/out a probe build?`,
-        );
-      }
-      await sleep(PAGE_POLL_MS);
-      return ready(deadline);
-    }
+    await poll(async () => evaluate(up, z.boolean()), {
+      timeoutMs: 60_000,
+      everyMs: PAGE_POLL_MS,
+      missing: `${screen.name}: no game on the page — is sites/vova/out a probe build?`,
+    });
     await evaluate(
       `${PROBE}; ${WATCH}; ${STEPPED_TWEENS}; window.__game.loop.sleep(); true`,
       z.boolean(),

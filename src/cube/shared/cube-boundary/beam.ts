@@ -1,5 +1,6 @@
+import { moved, scaled, type Vec3 } from '@/gpu/shared/view';
+
 import { CEILING_HEIGHT, ROOM_METRES, WALL_HALF } from '../lib/room-shape';
-import { moved, scaled, type Vec3 } from '../lib/vec';
 import { type Box, DOORWAY } from './frame';
 
 /**

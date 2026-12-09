@@ -1,6 +1,7 @@
 /// <reference types="@webgpu/types" />
 
-import type { SeenOnScreen } from '@/cube/shared/lib/clock';
+import type { SeenOnScreen } from '@/nature/shared/lib/seen';
+
 import type { Vignetted } from '@/cube/entities/theme';
 
 import type { OutsideLens } from './outside-lens';

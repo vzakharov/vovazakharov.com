@@ -43,10 +43,12 @@ function boardOnPage(): Board {
     baked,
     camera: { x: 0, y: 0, zoom: 1 },
     selected: undefined,
+    picked: new Set(),
     lineTool: false,
     lineFrom: undefined,
     editing: undefined,
     names: {},
+    finding: { query: '', match: 0, nextFresh: 0 },
     user: null,
     assets: null,
     store: createStore(

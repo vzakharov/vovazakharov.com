@@ -1,3 +1,4 @@
+import type { Lens } from '@/island/shared/frame';
 import { scaled, sum, unit, type Vec3 } from '@/island/shared/globe';
 
 import { type Eye, pointOf } from './eye';
@@ -5,15 +6,7 @@ import { pitchAt, pitchFor } from './look';
 import { tangent } from './turns';
 
 /** The camera an eye sees through, in world metres. */
-export type Pose = {
-  readonly position: Vec3;
-  /** Unit vector the camera looks along. */
-  readonly forward: Vec3;
-  /** Unit vector screen-up points along, square to `forward`. */
-  readonly up: Vec3;
-  /** Vertical field of view, radians. */
-  readonly fov: number;
-};
+export type Pose = Lens & { readonly position: Vec3 };
 
 /** The narrower of the two fields of view, on every screen and at every height. */
 const FOV = (50 * Math.PI) / 180;

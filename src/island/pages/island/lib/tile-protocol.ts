@@ -1,18 +1,22 @@
 import type { CubeCell, Vec3 } from '@/island/shared/globe';
 import {
   cubeTileId,
+  type Filled,
   type NeighbourLevels,
+  type RiverNetwork,
   type SphereField,
   tileBuffers,
   type TileKeyed,
   type TileMesh,
 } from '@/island/entities/terrain';
 
-/** A world as a worker builds it: its field and its terrain seed, which the main thread's `heightAtSphere` takes too. */
-export type WorldField = {
-  readonly field: SphereField;
-  readonly seed: number;
-};
+import type { Seeded } from '../model/forest-cover';
+
+/** A world's terrain before its rivers: its field and its terrain seed, which is all the climate reads. */
+export type WorldTerrain = Seeded & { readonly field: SphereField };
+
+/** A world as a worker builds it: its terrain and its rivers, which the main thread's `landHeight` takes too. */
+export type WorldField = WorldTerrain & { readonly rivers: RiverNetwork };
 
 /**
  * A tile to fill, and the levels of the drawn tiles around it that its border
@@ -42,8 +46,15 @@ export const orderId = ({ key, levels: { edges, corners } }: TileOrder) =>
  * hides it; one wholly above it has no sea.
  */
 export type FilledTile = TileOrder & {
+  /** The ground's lattice heights at their lowest and highest, the skirt's left out, and the cut they were drawn to. */
+  readonly filled: Filled;
   readonly land: TileMesh<CubeCell> | null;
   readonly sea: TileMesh<CubeCell> | null;
+  /** Forest cover under the land's vertices (`tileCover`); null with no land. */
+  readonly cover: Float32Array<ArrayBuffer> | null;
+  /** The shares of sand and of bare shore rock under the land's vertices (`tileShore`); null with no land. */
+  readonly sand: Float32Array<ArrayBuffer> | null;
+  readonly rocky: Float32Array<ArrayBuffer> | null;
   /** The ground's heights under the sea's vertices, which the sea is coloured by; null with no sea. */
   readonly floor: Float32Array<ArrayBuffer> | null;
   /** The worker's time filling it, ms. */
@@ -56,7 +67,7 @@ export type WorkerRequest =
       /** The world number, a decimal string: the worker builds the field from it (its pinned row, if any) and posts a copy back. */
       readonly world: string;
     }
-  /** A field another worker built, to fill from instead of building one. */
+  /** A field and rivers another worker built, to fill from instead of building them. */
   | (WorldField & { readonly kind: 'adopt' })
   | (TileOrder & {
       readonly kind: 'fill';
@@ -65,7 +76,7 @@ export type WorkerRequest =
     });
 
 export type WorkerReply =
-  /** A copy of the field built (1024 × 2048 doubles, 16 MB), and its seed. */
+  /** A copy of the field built (1024 × 2048 doubles, 16 MB), its seed, and a copy of its rivers (some 10 MB). */
   | (WorldField & { readonly kind: 'built'; readonly buildMs: number })
   | { readonly kind: 'tile'; readonly tile: FilledTile }
   /** The build or a fill threw; the worker fills nothing more of what failed. */
@@ -75,9 +86,15 @@ export type WorkerReply =
 export const filledBuffers = ({
   land,
   sea,
+  cover,
+  sand,
+  rocky,
   floor,
 }: FilledTile): ArrayBuffer[] => [
   ...(land === null ? [] : tileBuffers(land)),
+  ...(cover === null ? [] : [cover.buffer]),
+  ...(sand === null ? [] : [sand.buffer]),
+  ...(rocky === null ? [] : [rocky.buffer]),
   ...(sea === null ? [] : tileBuffers(sea)),
   ...(floor === null ? [] : [floor.buffer]),
 ];

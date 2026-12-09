@@ -3,7 +3,8 @@
 What to do once `@.claude/skills/plan/SKILL.md` § "Splitting work across
 sessions" has picked the elephant — that section holds the choice and the
 principle both shapes share. The plan is written here and kept by
-`@.claude/skills/go/SKILL.md`, which eats one bite per session and pauses.
+`@.claude/skills/go/SKILL.md`, which eats one bite at a time and pauses after
+each.
 
 ## The plan's shape
 
@@ -71,7 +72,7 @@ The session that claims the plan writes `## This bite` before building:
 - keeps its working files — squash draft, relay summaries — in its own
   `docs/remove-before-merging/<branch>/` (`scripts/working-dir.sh`), apart from
   the elephant's it inherits;
-- is one per session: the pause is for the operator's review, not for saving
+- is one per pause: the pause is for the operator's review, not for saving
   tokens, so a session that finishes its bite early stops there.
 
 What a pause does — at a bite's end or forced mid-bite by the budget — is `/go`

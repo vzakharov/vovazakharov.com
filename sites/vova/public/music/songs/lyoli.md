@@ -5,7 +5,7 @@ language: ru
 project: ['Полуживые', 'Downtemple']
 repo: 'rus-'
 seconds: 264
-mp3Bytes: 10702663
+mp3Bytes: 10702649
 explicit: false
 album: who-is-happy-in-russia
 track: 7

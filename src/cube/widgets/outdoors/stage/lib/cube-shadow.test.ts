@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { moved, type Vec3 } from '@/gpu/shared/view';
+
 import { SUN_DIR } from '@/cube/shared/cube-boundary';
-import { moved, type Vec3 } from '@/cube/shared/lib/vec';
 import {
   CUBE_BOX,
   DOOR_LADDER,

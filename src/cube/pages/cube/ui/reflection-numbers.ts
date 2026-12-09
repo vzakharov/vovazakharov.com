@@ -1,4 +1,5 @@
-import { wgsl } from '@/cube/shared/shader';
+import { wgsl } from '@/gpu/shared/shader';
+
 import { SKY_METRES } from '@/cube/widgets/outdoors';
 
 /**

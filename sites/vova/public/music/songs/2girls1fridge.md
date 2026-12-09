@@ -5,7 +5,7 @@ language: en
 project: ['GENERATED']
 repo: 'nsfl'
 seconds: 15
-mp3Bytes: 730717
+mp3Bytes: 730723
 explicit: true
 album: nsfl
 track: 8

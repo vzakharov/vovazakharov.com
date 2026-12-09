@@ -6,7 +6,7 @@ project: ['Дамы и господа', 'Полуживые']
 repo: 's74'
 album: null
 seconds: 237
-mp3Bytes: 9474697
+mp3Bytes: 9474681
 explicit: false
 credits:
   lyrics: ['William Shakespeare']

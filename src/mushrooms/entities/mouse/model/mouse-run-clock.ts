@@ -6,9 +6,9 @@
  * seconds.
  */
 
-import type { Point } from '@/scene/shared/lib/plane';
+import type { Point, Wide } from '@/scene/shared/lib/plane';
 
-import { distanceBetween, type Wide } from '@/mushrooms/shared/lib/geometry';
+import { distanceBetween } from '@/mushrooms/shared/lib/geometry';
 import { PEEK_DUCK, PEEK_RISE, smooth } from '@/mushrooms/shared/lib/motion';
 import type { Stood } from '@/mushrooms/shared/world';
 

@@ -6,7 +6,7 @@
 // and the walk's last stretch so neither shows a seam.
 
 import super::reflection_numbers::SIGHT;
-import super::sight_line::sightThrough;
+import package::gpu::shared::view::sight_line::sightThrough;
 
 struct View {
   viewProjection: mat4x4f,

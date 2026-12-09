@@ -25,9 +25,11 @@ export {
   cross,
   dot,
   length,
+  type Round,
   scaled,
   sub,
   sum,
+  turnAbout,
   unit,
   type Vec3,
 } from './vec3';

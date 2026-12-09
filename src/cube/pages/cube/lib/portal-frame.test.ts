@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { Vec3 } from '@/gpu/shared/view';
+
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
-import type { Vec3 } from '@/cube/shared/lib/vec';
 import { type Beyond, DOORWAY_DEEP } from '@/cube/entities/world';
 
 import { doorwayOpening, seenBeyond } from './portal-frame';

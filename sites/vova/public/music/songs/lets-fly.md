@@ -5,7 +5,7 @@ language: ru
 project: [за/обложкой, GENERATED]
 repo: letim
 seconds: 208
-mp3Bytes: 8497777
+mp3Bytes: 8497771
 album: ctfu
 track: 5
 en:

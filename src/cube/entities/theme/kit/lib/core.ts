@@ -1,7 +1,8 @@
+import { wgsl } from '@/gpu/shared/shader';
+
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { CEILING_HEIGHT, ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import { SURFACES } from '@/cube/shared/lib/surface';
-import { wgsl } from '@/cube/shared/shader';
 
 import { FLAGS_WGSL } from '../model/flags';
 

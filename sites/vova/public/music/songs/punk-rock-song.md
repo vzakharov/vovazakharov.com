@@ -5,7 +5,7 @@ language: en
 project: ['Yoohie']
 repo: 'prs'
 seconds: 218
-mp3Bytes: 8884496
+mp3Bytes: 8884502
 explicit: true
 album: ctfu
 track: 8

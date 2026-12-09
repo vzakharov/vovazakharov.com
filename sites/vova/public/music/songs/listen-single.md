@@ -11,7 +11,7 @@ video:
   src: /music/assets/listen-single.mp4
   offsetSeconds: 1.89
 seconds: 55
-mp3Bytes: 1638737
+mp3Bytes: 1638727
 explicit: false
 credits:
   lyrics:

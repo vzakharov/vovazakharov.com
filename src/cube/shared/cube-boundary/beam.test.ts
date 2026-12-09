@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { SUN_DIR } from '@/nature/shared/air/sun';
+
 import { CEILING_HEIGHT, ROOM_METRES } from '../lib/room-shape';
 import { beamPatches, crossesBeam } from './beam';
 import { type Box, DOORWAY } from './frame';
-import { SUN_DIR } from './sun';
 
 describe('beamPatches', () => {
   const patches = beamPatches(SUN_DIR);

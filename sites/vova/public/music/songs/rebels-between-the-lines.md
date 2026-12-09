@@ -5,7 +5,7 @@ language: en
 project: ['Yoohie']
 repo: 'rebels'
 seconds: 204
-mp3Bytes: 8248678
+mp3Bytes: 8248684
 explicit: true
 album: ignite
 track: 3

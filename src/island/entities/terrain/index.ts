@@ -1,15 +1,57 @@
 export {
+  type Biome,
+  BIOMES,
+  buildClimate,
+  type Climate,
+  climateAt,
+} from './climate';
+export {
   sampleSphereField,
   type SignedDistances,
   type SphereField,
 } from './coast-field';
-export { type CoastDistance, heightAtSphere } from './height';
+export {
+  buildDrainage,
+  cellAt,
+  cellCentre,
+  cellCount,
+  cellEdge,
+  cellGrounds,
+  cellPoint,
+  channelDepth,
+  course,
+  deltaArms,
+  floodOf,
+  lakes,
+  lakeShown,
+  lakeWaterAt,
+  NOWHERE,
+  type Reach,
+  reaches,
+  type RiverNetwork,
+  riverWidth,
+  SECONDS_A_YEAR,
+  STATION,
+  waterAt,
+  worldBends,
+} from './drainage';
+export {
+  type CoastDistance,
+  detailedCoast,
+  heightAtSphere,
+  noiseSalt,
+  sandAtSphere,
+  shoreAtSphere,
+  valueNoise3,
+} from './height';
 export {
   cubeDetailCut,
+  type Filled,
   frustumOf,
   neighbourLevels,
   selectCubeTiles,
 } from './quadtree';
+export { landHeight, worldRivers } from './river';
 export {
   borderLoop,
   capGap,

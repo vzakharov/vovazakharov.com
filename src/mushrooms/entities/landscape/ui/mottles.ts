@@ -10,12 +10,11 @@ import type * as Phaser from 'phaser';
 
 import type { Angled } from '@/kernel/shared/typings';
 
-import type { Point } from '@/scene/shared/lib/plane';
+import type { Point, Wide } from '@/scene/shared/lib/plane';
 
 import { mix } from '@/mushrooms/shared/lib/colour';
 import {
   distanceBetween,
-  type Wide,
   type WithMiddle,
 } from '@/mushrooms/shared/lib/geometry';
 import { smooth } from '@/mushrooms/shared/lib/motion';

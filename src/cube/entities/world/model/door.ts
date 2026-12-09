@@ -1,11 +1,12 @@
 import type { Angled } from '@/kernel/shared/typings';
 
+import { scaled as times, type Vec3 } from '@/gpu/shared/view';
+
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
-import { ROOM_METRES, WALL_HALF } from '@/cube/shared/lib/room-shape';
+import { METRE, WALL_HALF } from '@/cube/shared/lib/room-shape';
 import type { Surface } from '@/cube/shared/lib/surface';
-import { scaled as times, type Vec3 } from '@/cube/shared/lib/vec';
 
 import { maze } from './maze';
 import { planted } from './planted';
@@ -28,8 +29,11 @@ export type Ajar = DoorWall & Leaf;
 /** A wall seen from one of its rooms, `toward` the other. */
 export type Facing = DoorWall & Toward;
 
-/** One metre, in room sides. */
-const METRE = 1 / ROOM_METRES;
+/** `facing`'s wall seen from its other room. */
+export const fromOtherSide = ({ toward, ...wall }: Facing): Facing => ({
+  ...wall,
+  toward: toward === 1 ? -1 : 1,
+});
 
 const WHITE = 0xe6_e4_da;
 const CHROME = 0xb8_bc_c0;
@@ -73,7 +77,7 @@ const paintAt = (index: number): number => LEAF_PAINTS[index] ?? LEAF_PAINTS[0];
  * east (`to`), its handle by the other. A portal's two doors are one leaf
  * seen from its two sides, whichever pair the minute makes of them: each
  * hangs at the left of one walking east or south through it, in the paint
- * its hub's wall rolls, since every pairing is a hub and one of its spokes.
+ * its family's head's wall rolls, since every pairing is of one family.
  */
 export function doorLook(wall: DoorWall): {
   paint: number;
@@ -94,8 +98,17 @@ export function doorLook(wall: DoorWall): {
 /** `DOOR.frame` in room sides. */
 const JAMB_WIDE = DOOR.frame * METRE;
 
-/** The leaf's width, in room sides: the cut less its frame on both jambs. */
-const LEAF_WIDE = DOORWAY_CUT.to - DOORWAY_CUT.from - 2 * JAMB_WIDE;
+/** The doorway between its jambs, along its wall from the north or west end, in room sides. */
+export const DOORWAY_CLEAR = {
+  from: DOORWAY_CUT.from + JAMB_WIDE,
+  to: DOORWAY_CUT.to - JAMB_WIDE,
+};
+
+/** The leaf's width, in room sides. */
+const LEAF_WIDE = DOORWAY_CLEAR.to - DOORWAY_CLEAR.from;
+
+/** How far a shut leaf reaches either side of its wall's line, in room sides. */
+export const LEAF_HALF = (DOOR.thick / 2) * METRE;
 
 /**
  * Where the leaf of `ajar` stands, in its wall's frame: its hinge `along`
@@ -118,8 +131,8 @@ function swing(ajar: Ajar): {
   run: readonly [number, number];
 } {
   const atFrom = doorLook(ajar).hinge === 'from';
-  const { from, to } = DOORWAY_CUT;
-  const hinge = atFrom ? from + JAMB_WIDE : to - JAMB_WIDE;
+  const { from, to } = DOORWAY_CLEAR;
+  const hinge = atFrom ? from : to;
   return {
     hinge,
     run: [
@@ -131,6 +144,9 @@ function swing(ajar: Ajar): {
 
 /** How far a door's frame reaches either side of its wall's line, in room sides. */
 export const DOORWAY_DEEP = WALL_HALF + DOOR.proud * METRE;
+
+/** How high over the slab a doorway's head starts, in room sides. */
+export const DOORWAY_HEAD = DOORWAY_CUT.height - JAMB_WIDE;
 
 /**
  * The frame lining `wall`'s doorway, each quad in the frame of the room it
@@ -148,7 +164,7 @@ export function doorFrame(wall: DoorWall): Quad[] {
       'wood',
       WHITE,
     );
-  const head = height - JAMB_WIDE;
+  const head = DOORWAY_HEAD;
   return own([
     ...block(from, from + JAMB_WIDE, 0, head),
     ...block(to - JAMB_WIDE, to, 0, head),

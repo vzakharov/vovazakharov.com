@@ -23,6 +23,7 @@ import {
 import { OUR_WORLD } from '@/island/entities/terrain';
 
 import { flag, given } from '@/kernel/scripts/lib/argv';
+import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { type Browser, openTab, type Tab } from '@/scene/scripts/lib/cdp';
 import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
@@ -40,9 +41,9 @@ export function buildExport(): void {
   if (built.status !== 0) throw new Error('The vova build failed');
 }
 
-/** The world the run plays, from `--world <N>`: ours when not given. */
-export function worldArgument(): string {
-  const world = flag('world') ?? OUR_WORLD;
+/** The world the run plays, from `--world <N>`: `fallback` when not given. */
+export function worldArgument(fallback: string = OUR_WORLD): string {
+  const world = flag('world') ?? fallback;
   if (!isWorldNumber(world)) {
     throw new Error(`Not a world number: ${JSON.stringify(world)}`);
   }
@@ -53,9 +54,14 @@ export function worldArgument(): string {
 export const worldPrefix = (world: string): string =>
   world === OUR_WORLD ? '' : `world${world}-`;
 
-/** `/island?play`, on `world`'s hash unless it is ours, which needs none. */
-const playPath = (world: string) =>
-  `/island?${PLAY_QUERY}${world === OUR_WORLD ? '' : `#${world}`}`;
+/**
+ * `/island?play` with `params` after it, on `world`'s hash unless it is ours,
+ * which needs none.
+ */
+const playPath = (world: string, params: URLSearchParams) => {
+  const more = params.size === 0 ? '' : `&${params.toString()}`;
+  return `/island?${PLAY_QUERY}${more}${world === OUR_WORLD ? '' : `#${world}`}`;
+};
 
 const POLL_MS = 250;
 /** One frame of the page's seeded clock at 60 fps. */
@@ -73,20 +79,23 @@ export type Screen = Readonly<Named & Sized> & {
 export const hook = `window.${PLAY_HOOK}`;
 
 /** A hook method called with `args`, as page source. */
-export const call = (method: keyof IslandPlayHook, ...args: number[]): string =>
-  `${hook}.${method}(${args.map(String).join(', ')})`;
+export const call = (
+  method: keyof IslandPlayHook,
+  ...args: Array<number | string>
+): string =>
+  `${hook}.${method}(${args.map((arg) => JSON.stringify(arg)).join(', ')})`;
 
-/** Polls `expression` until it is true, failing with `missing` past the deadline. */
+/** Polls `expression` until it is true, failing with `missing` past `HOOK_TIMEOUT_MS`. */
 async function until(
   tab: Tab,
   expression: string,
   missing: string,
-  deadline: number,
 ): Promise<void> {
-  if (await tab.evaluate(`Boolean(${expression})`, z.boolean())) return;
-  if (Date.now() > deadline) throw new Error(missing);
-  await sleep(POLL_MS);
-  return until(tab, expression, missing, deadline);
+  await poll(async () => tab.evaluate(`Boolean(${expression})`, z.boolean()), {
+    timeoutMs: HOOK_TIMEOUT_MS,
+    everyMs: POLL_MS,
+    missing,
+  });
 }
 
 /** Awaits the promise `source` returns in the page, failing past the deadline. */
@@ -94,14 +103,13 @@ export async function settle(
   tab: Tab,
   source: string,
   label: string,
+  timeoutMs = SETTLE_TIMEOUT_MS,
 ): Promise<void> {
   const timer = new AbortController();
   const { signal } = timer;
   const late = async () => {
-    await sleep(SETTLE_TIMEOUT_MS, undefined, { signal });
-    throw new Error(
-      `${label} did not settle in ${String(SETTLE_TIMEOUT_MS / 1000)} s`,
-    );
+    await sleep(timeoutMs, undefined, { signal });
+    throw new Error(`${label} did not settle in ${String(timeoutMs / 1000)} s`);
   };
   const settled = async () => {
     try {
@@ -119,9 +127,9 @@ export async function settle(
 }
 
 /**
- * Opens `/island?play` on `screen` and world `world`, reporting page errors
- * to `errors`, and resolves once the hook's `ready()` has: the scene has drawn
- * its first frame.
+ * Opens `/island?play`, with `params` beside it, on `screen` and world
+ * `world`, reporting page errors to `errors`, and resolves once the hook's
+ * `ready()` has: the scene has drawn its first frame.
  */
 export async function openPlay(
   browser: Browser,
@@ -129,8 +137,9 @@ export async function openPlay(
   screen: Screen,
   errors: string[],
   world: string,
+  params = new URLSearchParams(),
 ): Promise<Tab> {
-  const page = playPath(world);
+  const page = playPath(world, params);
   const report = (message: string) => {
     errors.push(`${screen.name}: ${message}`);
   };
@@ -154,29 +163,36 @@ export async function openPlay(
     tab,
     `document.readyState === 'complete'`,
     `${page} never finished loading`,
-    Date.now() + HOOK_TIMEOUT_MS,
   );
   await until(
     tab,
     `typeof ${hook}?.ready === 'function'`,
     `${page} exposes no ${hook} ${String(HOOK_TIMEOUT_MS / 1000)} s after loading — the page installs no play hook (IslandPlayHook, @/island/shared/play)`,
-    Date.now() + HOOK_TIMEOUT_MS,
   );
   await settle(tab, call('ready'), 'ready()');
   return tab;
 }
 
+/** How a shot is encoded: lossless PNG, or JPEG at `quality` (1-100). */
+export type Capture =
+  | { readonly format: 'png' }
+  | { readonly format: 'jpeg'; readonly quality: number };
+
+const PNG: Capture = { format: 'png' };
+
 /**
- * Steps the seeded clock `frames` frames of `ms` each, then writes a PNG of the
- * screen to `file`. An animation frame passes before the last step: three's
- * lights update once per animation frame, so a render in the task that moved
- * the time would draw the shot lit by the sun of before.
+ * Steps the seeded clock `frames` frames of `ms` each, then writes the screen
+ * to `file`, a PNG unless `capture` says otherwise. An animation frame passes
+ * before the last step: three's lights update once per animation frame, so a
+ * render in the task that moved the time would draw the shot lit by the sun of
+ * before.
  */
 export async function shoot(
   tab: Tab,
   frames: number,
   file: string,
   ms = FRAME_MS,
+  capture: Capture = PNG,
 ): Promise<void> {
   const step = call('step', ms);
   await tab.evaluate(
@@ -186,6 +202,6 @@ export async function shoot(
   );
   const { data } = z
     .object({ data: z.string() })
-    .parse(await tab.send('Page.captureScreenshot', { format: 'png' }));
+    .parse(await tab.send('Page.captureScreenshot', capture));
   fs.writeFileSync(file, Buffer.from(data, 'base64'));
 }

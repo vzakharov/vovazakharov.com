@@ -1,7 +1,7 @@
 // How damp the island's sand is at a point and a moment: nature's wetness,
 // read where the island's own height and the swell's arrival time put it.
 
-import package::cube::entities::island::land::model::island_height::islandHeight;
+import package::cube::entities::island::height::model::island_height::islandHeight;
 import package::cube::entities::island::sea::model::shore_cusps::cuspAt;
 import package::nature::shared::shore::wetness::{drySince, dampAfter, filmAfter};
 import package::nature::shared::swell::swell_course::{SWELL_RUNS, SWELL_PACE};

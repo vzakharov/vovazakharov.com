@@ -3,12 +3,13 @@
 
 import { wgsl } from '@/gpu/shared/shader';
 
-import { SUN } from '@/cube/shared/cube-boundary';
+import { SUN } from '@/nature/shared/air';
+
 import { SUN_DISC } from '@/cube/shared/lib/sun-disc';
 import { LADDER_WGSL, WORLD } from '@/cube/entities/island';
 
 import { CUBE_SHADOW_NUMBERS } from './cube-shadow-numbers';
-import { OUTDOOR_FRAME } from './outdoor-frame';
+import { CUBE_STATE } from './cube-state';
 
 export const CUBE_SHADOW = wgsl(
   'cube/widgets/outdoors/stage/lib/cube-shadow',
@@ -83,15 +84,15 @@ fn ladderLight(p: vec3f) -> f32 {
 /// How much of the sun reaches \`p\` in the world frame: 1 in the sun, 0 in
 /// the shadow of the cube and its ladder. A point on the cube's own sunlit
 /// faces is in the sun; one on the ladder is not in the ladder's shadow.
-/// Once the frame says the ladder is gone the cube casts alone.
+/// Once the cube's state says the ladder is gone the cube casts alone.
 fn cubeShadow(p: vec3f) -> f32 {
-  return boxLight(p) * mix(1.0, ladderLight(p), frame.state.x);
+  return boxLight(p) * mix(1.0, ladderLight(p), cubeState.ladder.x);
 }
 `,
   SUN_DISC,
   CUBE_SHADOW_NUMBERS,
   WORLD,
   LADDER_WGSL,
-  OUTDOOR_FRAME,
+  CUBE_STATE,
   SUN,
 );

@@ -7,7 +7,7 @@ repo: 'winter-in-the-forest'
 album: nostalgia
 track: 7
 seconds: 320
-mp3Bytes: 12883174
+mp3Bytes: 12883170
 explicit: false
 credits:
   lyrics: ['Arseny Tarkovsky']

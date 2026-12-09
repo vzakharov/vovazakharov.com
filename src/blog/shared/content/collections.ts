@@ -15,6 +15,7 @@ import type { Routed } from '@/kernel/shared/typings';
 /** The ids are the source of truth; `CollectionId` and `COLLECTIONS` derive from them. */
 const COLLECTION_IDS = [
   'case-studies',
+  'legal',
   'bible',
   'music',
   'basilisk-cases',
@@ -48,6 +49,19 @@ export const COLLECTIONS = {
     /** A portfolio, revised in place rather than added to. */
     feed: false,
     bylined: true,
+  },
+  legal: {
+    base: 'legal',
+    label: 'Legal',
+    site: 'vova',
+    printable: false,
+    localized: false,
+    homeIndexed: false,
+    generatedCards: false,
+    /** Terms are revised in place, and a revision is nobody's news. */
+    feed: false,
+    /** The site's own terms rather than anyone's writing. */
+    bylined: false,
   },
   bible: {
     /** Rooted: the domain is named for the collection, so the route does not

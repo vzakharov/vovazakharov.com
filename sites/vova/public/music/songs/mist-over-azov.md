@@ -6,7 +6,7 @@ language: instrumental
 project: ['Полуживые', 'GENERATED']
 repo: 'wanderlust'
 seconds: 270
-mp3Bytes: 10900230
+mp3Bytes: 10900228
 explicit: false
 album: vagabond
 track: 2

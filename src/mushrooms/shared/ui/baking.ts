@@ -4,7 +4,9 @@
  * which device pixels each texture covers and how it is baked tile by tile.
  */
 
-import type { Circle, Cornered, Lefted, Wide } from '../lib/geometry';
+import type { Cornered, Lefted, Square, Wide } from '@/scene/shared/lib/plane';
+
+import type { Circle } from '../lib/geometry';
 
 /** Device pixels to a CSS pixel. */
 export type AtRatio = { ratio: number };
@@ -32,8 +34,7 @@ const FACE_MARGIN = 2;
  * face at rest lies texel for pixel, its side, even, and the button's middle
  * within it as a share of the side, which is where it turns and presses.
  */
-export type FaceFrame = Cornered & {
-  side: number;
+export type FaceFrame = Square & {
   origin: { x: number; y: number };
 };
 

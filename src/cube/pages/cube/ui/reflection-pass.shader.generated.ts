@@ -2,9 +2,9 @@
 // source, not here — the vet run regenerates this file and fails when it had to.
 
 import { wgsl } from '@/gpu/shared/shader';
+import { SIGHT_LINE } from '@/gpu/shared/view';
 
 import { REFLECTION_NUMBERS } from './reflection-numbers';
-import { SIGHT_LINE } from './sight-line.shader.generated';
 
 export const REFLECTION_PASS = wgsl(
   'cube/pages/cube/ui/reflection-pass',
