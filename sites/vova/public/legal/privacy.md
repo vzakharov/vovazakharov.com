@@ -6,7 +6,7 @@ author: vova
 
 # Privacy policy
 
-This is my personal site. Reading it needs no account, and the only thing it records about a visit is the statistics below. The cube — the shared 3D world at [/cube](/cube) — is where an account comes in, and most of this page is about it.
+This is my personal site. Reading it needs no account, and the only thing it records about a visit is the statistics below. [The cube](/cube), the shared 3D world on this site, is where an account comes in, and most of this page is about it.
 
 ## Visit statistics
 
@@ -18,7 +18,11 @@ When you sign in to the cube with Google, Google gives the site your account’s
 
 The account ID is how the cube knows it is you when you come back, and what it keeps your things under. Your name may be shown to other players in the cube. Your email address is shown to no one, and I would use it only to write to you about your account.
 
-The sign-in is checked, and what the cube keeps for you is stored, on [Cloudflare](https://www.cloudflare.com/privacypolicy/), which runs that part of the site.
+The sign-in is checked, and whatever the cube keeps for you beyond your browser is stored, on [Cloudflare](https://www.cloudflare.com/privacypolicy/), which runs that part of the site.
+
+## In your browser
+
+The site remembers your choice of light or dark theme in your browser’s local storage, and the cube keeps some of your account’s state there too. It stays on your device, and clearing the site’s data in your browser removes it.
 
 ## Payments
 
