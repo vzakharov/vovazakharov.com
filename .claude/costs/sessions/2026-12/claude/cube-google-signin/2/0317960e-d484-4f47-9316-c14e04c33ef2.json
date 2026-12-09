@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 445,
+    "inputTokens": 473,
     "cacheWrite5mTokens": 153913,
-    "cacheWrite1hTokens": 354814,
-    "cacheReadTokens": 43427704,
-    "outputTokens": 96578,
-    "thinkingTokens": 27082,
-    "responses": 211,
-    "costUsd": 14.2269578
+    "cacheWrite1hTokens": 476065,
+    "cacheReadTokens": 47574265,
+    "outputTokens": 103039,
+    "thinkingTokens": 28377,
+    "responses": 224,
+    "costUsd": 16.15561
   },
   "estimate": {
     "at": "2026-12-09T16:05:30.870Z",
@@ -60,18 +60,18 @@
   "url": null,
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-09T15:15:55.469Z",
-  "lastResponseAt": "2026-12-09T16:53:34.573Z",
+  "lastResponseAt": "2026-12-09T17:03:03.823Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 369,
+    "inputTokens": 397,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 354814,
-    "cacheReadTokens": 39116697,
-    "outputTokens": 78917,
-    "thinkingTokens": 19594,
-    "responses": 176,
-    "costUsd": 12.241667399999997
+    "cacheWrite1hTokens": 476065,
+    "cacheReadTokens": 43263258,
+    "outputTokens": 85378,
+    "thinkingTokens": 20889,
+    "responses": 189,
+    "costUsd": 14.170319599999996
   },
   "subagents": {
     "inputTokens": 76,
@@ -85,23 +85,53 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 445,
+      "inputTokens": 473,
       "cacheWrite5mTokens": 153913,
-      "cacheWrite1hTokens": 354814,
-      "cacheReadTokens": 43427704,
-      "outputTokens": 96578,
-      "thinkingTokens": 27082,
-      "responses": 211,
-      "costUsd": 14.2269578
+      "cacheWrite1hTokens": 476065,
+      "cacheReadTokens": 47574265,
+      "outputTokens": 103039,
+      "thinkingTokens": 28377,
+      "responses": 224,
+      "costUsd": 16.15561
     }
   },
   "warnings": [
     "1 responses were written with the usage their stream started with — no `stop_reason`, as a subagent's transcript writes each one — and no event to correct it, so their output tokens are a floor"
   ],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-09T17:02:47.567Z",
+      "trigger": "auto",
+      "compactedFrom": 367249,
+      "summaryChars": 15392,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-09T17:03:03.823Z",
+        "contextTokens": 157949,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 98537,
+          "cacheReadTokens": 50846,
+          "outputTokens": 264,
+          "thinkingTokens": 103,
+          "responses": 1,
+          "costUsd": 0.8037532
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 254,
+    "chat": 527,
     "review": 0,
     "threads": 0
   },
@@ -110,7 +140,7 @@
   "branchLines": {
     ".prettierignore": 5,
     ".html": 217,
-    ".md": 1320,
+    ".md": 1358,
     ".json": 22,
     ".yaml": 27,
     ".ts": 643,
