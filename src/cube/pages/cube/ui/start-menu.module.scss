@@ -1,3 +1,22 @@
+$font:
+  15px / 1.5 system-ui,
+  sans-serif;
+
+// A button that is its words alone, lit full under the pointer or focus.
+%bare-button {
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: rgb(255 255 255 / 100%);
+  }
+}
+
 // The start menu: a game's title screen over the whole viewport, its words
 // lit on the dark like the cube's hint. The title's and the foot's auto
 // margins share the free height, so the menu sits centred above a foot on
@@ -20,9 +39,7 @@
   );
   color: rgb(255 255 255 / 92%);
   text-align: center;
-  font:
-    15px / 1.5 system-ui,
-    sans-serif;
+  font: $font;
 }
 
 .title {
@@ -48,18 +65,14 @@
 
 // A menu item: bare words, a marker before the one under the pointer or focus.
 .item {
+  @extend %bare-button;
+
   position: relative;
   padding: 6px 28px;
-  border: 0;
-  background: none;
   color: inherit;
-  font: inherit;
   font-size: 24px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
-  cursor: pointer;
 
   &::before {
     content: '▸';
@@ -71,7 +84,6 @@
 
   &:hover,
   &:focus-visible {
-    color: rgb(255 255 255 / 100%);
     outline: none;
 
     &::before {
@@ -94,19 +106,10 @@
 }
 
 .aboutOpen {
-  padding: 4px 12px;
-  border: 0;
-  background: none;
-  color: rgb(255 255 255 / 75%);
-  font: inherit;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  cursor: pointer;
+  @extend %bare-button;
 
-  &:hover,
-  &:focus-visible {
-    color: rgb(255 255 255 / 100%);
-  }
+  padding: 4px 12px;
+  color: rgb(255 255 255 / 75%);
 }
 
 // The About window: the menu's own dark and light, over a dimmed menu.
@@ -117,9 +120,7 @@
   border-radius: 8px;
   background: rgb(10 14 22 / 100%);
   color: rgb(255 255 255 / 85%);
-  font:
-    15px / 1.5 system-ui,
-    sans-serif;
+  font: $font;
   box-shadow: 0 0 40px rgb(150 190 255 / 15%);
 
   &::backdrop {

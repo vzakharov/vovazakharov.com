@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRef } from 'react';
 
+import { AUTHOR_URL } from '@/kernel/shared/config';
 import { fillSlots } from '@/kernel/shared/i18n';
 
 import type COPY from '../config/messages/en.json';
@@ -12,8 +13,6 @@ import classes from './start-menu.module.scss';
 import { useHeld } from './use-account';
 
 const PRIVACY_PATH = '/legal/privacy';
-
-const HOME_URL = 'https://vovazakharov.com';
 
 /** The span of years the credit claims, `2026` or `2026–2028`. */
 export type WithCopyrightYears = { copyrightYears: string };
@@ -98,7 +97,7 @@ export function StartMenu({
       </dialog>
       <footer className={classes['foot']}>
         <Link href={PRIVACY_PATH}>{copy.privacy}</Link>
-        <a href={HOME_URL}>{fillSlots(copy.credit, { years })}</a>
+        <a href={AUTHOR_URL}>{fillSlots(copy.credit, { years })}</a>
       </footer>
     </main>
   );
