@@ -26,7 +26,7 @@ Anything you buy in the cube is paid for through a payment provider, named at ch
 
 ## Who else sees it
 
-Nobody. Nothing about you is sold, rented or shared, beyond the services named above, which the site needs to run.
+Only the services named above, which the site needs to run. Nothing about you is sold, rented or shared beyond them.
 
 ## Deleting it
 
