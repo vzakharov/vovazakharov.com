@@ -27,10 +27,9 @@ const pip = Array.from({ length: PIP_POINTS + 1 }, (_, at): Point => {
 
 /**
  * The mark of кубики, the cube's currency, as pen strokes in em units like a
- * letter's: an isometric cube one cap height tall, its outline and the three
- * edges meeting at its near corner, with one pip on its top face — a block and
- * a die at once, both of which кубик means. Every floor writes it the same,
- * whatever its script, and the page draws the same strokes as an SVG.
+ * letter's: an isometric cube with a pip on its top face, a block and a die at
+ * once, as кубик means both. Every floor's script writes it the same, and the
+ * page draws these strokes as an SVG.
  */
 export const CUBES_MARK: Glyph = {
   lines: [

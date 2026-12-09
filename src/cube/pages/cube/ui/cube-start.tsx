@@ -7,7 +7,6 @@ import { startsItself, writeAwake } from '../lib/start';
 import { CubeCanvas } from './cube-canvas';
 import { StartMenu, type WithCopyrightYears } from './start-menu';
 
-/** Calls `onChange` when the URL's fragment changes. */
 const onHashChange = (onChange: () => void): (() => void) => {
   globalThis.addEventListener('hashchange', onChange);
   return () => {

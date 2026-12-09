@@ -16,7 +16,10 @@ export const IDENTITY = z.object({ id: z.string().min(1) });
 
 export type Identity = z.infer<typeof IDENTITY>;
 
-/** The claims of a Google ID token the cube reads; the rest are ignored. */
+/**
+ * The claims of a Google ID token the cube reads. The name and email it also
+ * carries stay unread, as `/legal/privacy` promises.
+ */
 const CLAIMS = z.object({
   iss: z.enum(GOOGLE_ISSUERS),
   aud: z.literal(GOOGLE_CLIENT_ID),
@@ -36,8 +39,7 @@ function base64urlText(segment: string): string {
  * The identity a Google ID token names, read at `ms` since the epoch. Throws
  * on a token that is not one, is for another client or has expired. Its
  * signature goes unchecked: nothing the browser holds can trust it, and
- * whatever must is the Worker's to verify against Google's keys. The name and
- * email the token carries are not read.
+ * whatever must is the Worker's to verify against Google's keys.
  */
 export function identityOfCredential(credential: string, ms: number): Identity {
   const payload = credential.split('.')[1];

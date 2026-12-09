@@ -28,7 +28,7 @@ type StartMenuProps = WithCopyrightYears &
  * The page's first screen, its every word in the static HTML so that a page
  * with no WebGPU, and Google's check of the sign-in's home page, read it: the
  * About text included, in a `<dialog>` rendered closed rather than mounted on
- * opening, which Esc or its Close button shuts.
+ * opening.
  */
 export function StartMenu({
   menu: copy,

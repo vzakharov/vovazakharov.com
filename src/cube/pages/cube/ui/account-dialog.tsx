@@ -63,10 +63,6 @@ function SignedIn({
   );
 }
 
-/**
- * The account dialog: signed out, why to sign in and Google's button; signed
- * in, the balance.
- */
 export function AccountDialog({
   opened,
   account: held,

@@ -16,7 +16,6 @@ export function storage(): Storage | null {
     localStorage.removeItem(probe);
     return localStorage;
   } catch {
-    // Refused: the caller says so to the player rather than pretending.
     return null;
   }
 }
