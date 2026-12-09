@@ -4,18 +4,16 @@ import { bounds } from '@/cube/shared/lettering';
 
 import { CUBES_MARK } from '../lib/cubes-mark';
 import { formatCubes } from '../lib/figures';
+import { BOARD_NIB } from './board-canvas';
 import classes from './cube.module.scss';
 
-/** The pen's width, in em: the sign boards' nib. */
-const NIB = 0.15;
-
 const [left, bottom, right, top] = bounds(CUBES_MARK.lines);
-const pad = NIB / 2;
+const pad = BOARD_NIB / 2;
 const viewBox = [
   left - pad,
   -top - pad,
-  right - left + NIB,
-  top - bottom + NIB,
+  right - left + BOARD_NIB,
+  top - bottom + BOARD_NIB,
 ].join(' ');
 
 /** Each stroke as SVG points, y flipped: SVG's runs down. */
@@ -40,7 +38,7 @@ function CubesMark({ label }: Labeled) {
             {...{ points }}
             fill="none"
             stroke="currentColor"
-            strokeWidth={NIB}
+            strokeWidth={BOARD_NIB}
             strokeLinecap="round"
             strokeLinejoin="round"
           />

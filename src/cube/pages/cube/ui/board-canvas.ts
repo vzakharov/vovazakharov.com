@@ -15,7 +15,7 @@ const WIDTH = 512;
 const HEIGHT = 256;
 const BORDER = 14;
 /** The nib's width, as a share of the capitals' height. */
-const NIB = 0.15;
+export const BOARD_NIB = 0.15;
 
 /** A board being lettered: its canvas, and the two ways ink goes on it. */
 type Lettered = {
@@ -69,7 +69,7 @@ export function letteredBoard(
       leftPixel: (WIDTH - wide * fit) / 2,
       baseline: tall * height + fit / 2,
       pixelsPerUnit: fit,
-      nibPixels: fit * NIB,
+      nibPixels: fit * BOARD_NIB,
       inkColour: cssRgb(colour),
     });
   };

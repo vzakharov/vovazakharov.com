@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 531,
-    "cacheWrite5mTokens": 183307,
+    "inputTokens": 548,
+    "cacheWrite5mTokens": 199357,
     "cacheWrite1hTokens": 509830,
-    "cacheReadTokens": 46473904,
-    "outputTokens": 141819,
-    "thinkingTokens": 43879,
-    "responses": 269,
-    "costUsd": 17.1284598
+    "cacheReadTokens": 48011809,
+    "outputTokens": 150583,
+    "thinkingTokens": 50359,
+    "responses": 277,
+    "costUsd": 17.691638800000003
   },
   "estimate": {
     "at": "2026-12-09T17:15:40.848Z",
@@ -60,7 +60,7 @@
   "url": "https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-09T15:09:01.112Z",
-  "lastResponseAt": "2026-12-09T18:03:16.950Z",
+  "lastResponseAt": "2026-12-09T18:04:50.393Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": 15.968079000000007,
   "ownTurns": {
@@ -74,25 +74,25 @@
     "costUsd": 15.344472200000002
   },
   "subagents": {
-    "inputTokens": 47,
-    "cacheWrite5mTokens": 183307,
+    "inputTokens": 64,
+    "cacheWrite5mTokens": 199357,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 3164923,
-    "outputTokens": 11714,
-    "thinkingTokens": 5127,
-    "responses": 23,
-    "costUsd": 1.7839876
+    "cacheReadTokens": 4702828,
+    "outputTokens": 20478,
+    "thinkingTokens": 11607,
+    "responses": 31,
+    "costUsd": 2.3471666
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 531,
-      "cacheWrite5mTokens": 183307,
+      "inputTokens": 548,
+      "cacheWrite5mTokens": 199357,
       "cacheWrite1hTokens": 509830,
-      "cacheReadTokens": 46473904,
-      "outputTokens": 141819,
-      "thinkingTokens": 43879,
-      "responses": 269,
-      "costUsd": 17.1284598
+      "cacheReadTokens": 48011809,
+      "outputTokens": 150583,
+      "thinkingTokens": 50359,
+      "responses": 277,
+      "costUsd": 17.691638800000003
     }
   },
   "warnings": [],
@@ -175,7 +175,7 @@
     ".md": 1362,
     ".ts": 529,
     ".json": 29,
-    ".tsx": 506,
-    ".scss": 197
+    ".tsx": 503,
+    ".scss": 198
   }
 }
