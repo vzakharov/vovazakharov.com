@@ -6,7 +6,7 @@ import { wgsl } from '@/gpu/shared/shader';
 import { SHORE_LEVEL, WETNESS } from '@/nature/shared/shore';
 import { SWELL_COURSE } from '@/nature/shared/swell';
 
-import { ISLAND_HEIGHT } from '../../../land';
+import { ISLAND_HEIGHT } from '../../../height';
 import { SHORE_CUSPS } from '../../../sea';
 import { WATER_LEVEL } from '../../level';
 

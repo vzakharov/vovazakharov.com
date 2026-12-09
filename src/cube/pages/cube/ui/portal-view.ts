@@ -1,5 +1,6 @@
+import type { Seen } from '@/gpu/shared/view';
+
 import type { AtEpoch } from '@/cube/shared/lib/clock';
-import type { Seen } from '@/cube/shared/lib/vec';
 import {
   type Ajar,
   beyondOf,

@@ -1,14 +1,11 @@
 /// <reference types="@webgpu/types" />
 
-import { compiled } from '@/cube/shared/shader';
+import { DEPTH_FORMAT, SCENE_FORMAT } from '@/gpu/shared/frame';
+import { compiled } from '@/gpu/shared/shader';
 
 import { outsideLensSource } from '../lib/outside-lens';
 import { VERTEX_LAYOUT } from '../lib/vertex';
-import { SCENE_FORMAT } from './bloom';
 import { MIRROR_FORMATS } from './reflection';
-
-/** Float depth, cleared to 0 and kept where greater: `viewProjection` reverses it. */
-export const DEPTH_FORMAT: GPUTextureFormat = 'depth32float';
 
 /**
  * A floor's pipelines: its rooms' faces and the boards hung in them, drawn
@@ -116,7 +113,7 @@ export function createPrograms(
   const lensOf = async (shader: GPUShaderModule): Promise<GPURenderPipeline> =>
     device.createRenderPipelineAsync({
       layout: lensLayout,
-      vertex: { module: shader, entryPoint: 'lensVertex' },
+      vertex: { module: shader, entryPoint: 'coverVertex' },
       fragment: {
         module: shader,
         entryPoint: 'lensFragment',

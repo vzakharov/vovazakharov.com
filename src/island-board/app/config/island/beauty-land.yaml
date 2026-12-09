@@ -1,0 +1,95 @@
+items:
+  - id: z-beauty-land
+    type: zone
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [12000, 3320, 1900, 1400, green]
+    text: 3. Upland, forest and sky
+  - id: beauty-row-l
+    type: text
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [12040, 3400, 240, body]
+    text: The upland and the lowland forest from 300 m
+  - id: img-beauty-59-ground-2-upland-300m
+    type: image
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [12300, 3390, 300]
+    src: images/beauty-ground-2-merged-upland-300m.webp
+    text: 'Merge 2. Lead: the best ground so far up close; far hills are plastic. Sent back.'
+  - id: img-beauty-merge-9-upland-300m
+    type: image
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [12620, 3390, 300]
+    src: images/beauty-merge-9-upland-300m.webp
+    text: 'Merge 9 (lead): the moor without purple. The frame shows a forested plain running to grey hills. (Merge 7 was olive moor against teal hills: two countries at one horizon.)'
+  - id: img-beauty-109-merge-5-lowland-300m
+    type: image
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [12940, 3390, 300]
+    src: images/beauty-merge-5-lowland-300m.webp
+    text: 'Merge 5. WIN (lead): a closed canopy; flaws: turtle-shell crowns, a ring where trees end. Merge 7 lost it to a lawn with scattered bushes.'
+  - id: img-beauty-merge-9-lowland-300m
+    type: image
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [13260, 3390, 300]
+    src: images/beauty-merge-9-lowland-300m.webp
+    text: 'Merge 9 (lead): the forest from 300 m is still a lawn with bushes.'
+  - id: beauty-row-j
+    type: text
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [12040, 3730, 240, body]
+    text: Inside the forest at 2 m, and the sky from low down
+  - id: img-beauty-67-trees-2-forest-2m
+    type: image
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [12300, 3720, 300]
+    src: images/beauty-trees-2-merged-forest-2m.webp
+    text: 'Merge 2. Lead: "the best 2 m frame of the run"; bare earth underfoot.'
+  - id: img-beauty-111-merge-5-forest-2m
+    type: image
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [12620, 3720, 300]
+    src: images/beauty-merge-5-forest-2m.webp
+    text: 'Merge 5. Half (lead): undergrowth and moss; trunks like sausages, crowns a black slab.'
+  - id: img-beauty-04-before-sky-2m
+    type: image
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [12940, 3720, 300]
+    src: images/beauty-before-sky-2m.webp
+    text: 'Before, 2 m: a grey smear along the horizon over a flat sea.'
+  - id: img-beauty-march-3-fair-2m
+    type: image
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [13260, 3720, 300]
+    src: images/beauty-march-3-fair-2m.webp
+    text: 'Cloud march 3, merged (lead): shapes after a ray finds where its cloud begins. Thin streaks at the horizon remain. (The march before it drew bars from the ground.)'
+  - id: beauty-row-t
+    type: text
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [12040, 4060, 240, body]
+    text: Shade under lone trees, 12 m up at the treeline
+  - id: img-beauty-trees-shade-soft
+    type: image
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [12300, 4050, 300]
+    src: images/beauty-trees-shade-soft.webp
+    text: 'Shade with fall-off. Failure (builder): no shade shows at all, so the shade ships laid in and not drawn. The first try, from the instance colour, was a hard-edged dark hexagon under each conifer.'
+  - id: beauty-68-operator-coast
+    type: sticky
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [12040, 4380, 420, yellow]
+    text: 'Operator steering, new, relayed by the lead: "super-straight, ruler-drawn coastlines. They should bend and go fractal (but deterministically, through rolled) as you get closer." (translated from the Russian). A sixth member, coast, started on it at 15:45 UTC.'
+  - id: beauty-72-rolled-question
+    type: sticky
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [12490, 4380, 420, yellow]
+    text: 'Operator question, relayed by the lead: "Is all the randomness done through rolled?" (translated from the Russian). Answer, per the lead: the shader noise hashed the place alone, so every world drew the same ground grain and weather. Since bd725f6cd the ground lattice is shifted by cells rolled from the world; clouds follow at their next merge.'
+  - id: beauty-73-phone-question
+    type: sticky
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [12940, 4380, 420, yellow]
+    text: 'Operator question, relayed by the lead: "Can high quality be switched on somehow on a phone?" (translated from the Russian). Answer, per the lead: not yet. The look is on the B key alone; B now steps plain, swift, fine (d1bda3f4, merged), and an on-screen control for touch is with the speed member.'
+  - id: beauty-69-limit-cut
+    type: sticky
+    updated: [2026-12-02T20:40:00.000Z, agent:board]
+    box: [13390, 4380, 420, pink]
+    text: 'Failures. 11:48 UTC: the 5-hour limit cut all six sessions off mid-step; the operator woke them at 15:39. The still shooter could not draw on WebGPU here (the software device is lost at the first tile upload), so frames are shot on WebGL2, where the fine look draws everything but the rippled sea.'

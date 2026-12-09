@@ -1,4 +1,5 @@
-import type { Clock } from '@/cube/shared/lib/clock';
+import type { Clock } from '@/nature/shared/lib/seen';
+
 import type { Setting } from '@/cube/entities/world';
 
 import { figure, mannequin } from './figures';

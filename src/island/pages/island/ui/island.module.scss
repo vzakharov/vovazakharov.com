@@ -10,10 +10,17 @@
   touch-action: none;
   user-select: none;
 
-  // The canvas takes focus for the keyboard to steer it; it is the whole
+  // The scene takes focus for the keyboard to steer it; it is the whole
   // screen, so a ring round it would frame nothing.
   &:focus {
     outline: none;
+  }
+
+  // The painter's canvas, sized in device pixels by the scene.
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 }
 

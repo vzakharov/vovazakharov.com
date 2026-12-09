@@ -12,7 +12,7 @@ describe('look keys', () => {
   it('step with B from each look to the next', () => {
     assert.deepEqual(
       LOOKS.map((look) => lookAsked(STEP_KEY, look)),
-      ['swift', 'fine', 'plain'],
+      ['swift', 'fine', 'real', 'plain'],
     );
   });
 

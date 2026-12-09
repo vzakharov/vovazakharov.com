@@ -1,5 +1,7 @@
 import { asError } from '@/kernel/shared/lib/error-class';
 
+import { heldTiming } from '@/gpu/shared/frame';
+
 import { clockAt } from '@/cube/shared/lib/clock';
 import { type Laddered, toCube } from '@/cube/entities/island';
 import { themeOf } from '@/cube/entities/theme';
@@ -32,7 +34,6 @@ import { shaderOf } from '../lib/shader';
 import { build, type Mesh, type SignOf } from './cube-mesh';
 import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
 import { goingOn } from './going-on';
-import { heldTiming } from './pass-timer';
 import { createPortalView } from './portal-view';
 import { openPortalsNear } from './portals-near';
 import { keyedQuality } from './quality';

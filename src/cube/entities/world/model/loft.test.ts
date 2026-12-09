@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { cross3 as cross, dot3 as dot, type Vec3 } from '@/cube/shared/lib/vec';
+import { cross3 as cross, dot3 as dot, type Vec3 } from '@/gpu/shared/view';
 
 import { loft, type Ring } from './loft';
 import { minus } from './quad';

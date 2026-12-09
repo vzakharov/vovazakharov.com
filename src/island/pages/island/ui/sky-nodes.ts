@@ -19,6 +19,7 @@ import {
 } from 'three/tsl';
 import { type Node, Vector3 } from 'three/webgpu';
 
+import type { Heavens } from '@/island/shared/frame';
 import { R, type Vec3 } from '@/island/shared/globe';
 
 import {
@@ -35,7 +36,6 @@ import {
   SHADOW,
   SPACE_COLOUR,
 } from '../lib/air';
-import type { Heavens } from '../lib/day';
 import type { Dropped } from '../lib/without';
 import { type CloudNodes, cloudNodes } from './cloud-nodes';
 import { type Clouded, swiftClouds } from './swift-clouds';

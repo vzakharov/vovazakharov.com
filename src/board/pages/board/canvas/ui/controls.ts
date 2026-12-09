@@ -8,7 +8,7 @@ import {
   addText,
   addZone,
   recolor,
-  remove,
+  removePicked,
   setLineTool,
 } from './actions.ts';
 import { wireFind } from './find.ts';
@@ -42,7 +42,7 @@ function wireToolbar(board: Board): void {
     setLineTool(board, !board.lineTool);
   });
   onClick('tool-delete', () => {
-    if (board.selected !== undefined) remove(board, board.selected);
+    removePicked(board);
   });
   onClick('tool-image', () => {
     board.picker.click();
@@ -77,10 +77,9 @@ export function wireControls(board: Board): void {
     }
     if (
       (event.key === 'Delete' || event.key === 'Backspace') &&
-      board.selected !== undefined &&
       board.store.write !== undefined
     )
-      remove(board, board.selected);
+      removePicked(board);
     if (event.key === 'Escape') {
       setLineTool(board, false);
       select(board, undefined);

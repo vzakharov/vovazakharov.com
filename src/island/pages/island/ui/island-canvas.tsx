@@ -21,9 +21,9 @@ import { mountIslandScene } from './island-scene';
 import { LookButton } from './look-button';
 import { installPlayHook } from './play-hook';
 
-/** The canvas the island's scene draws into, filling the viewport. */
+/** The island's scene, filling the viewport: the element its painter's canvas sits in. */
 export function IslandCanvas({ label }: Labeled) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
   const [failure, setFailure] = useState<Error | null>(null);
   const [hint, setHint] = useState<HintShowing | undefined>();
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -34,7 +34,7 @@ export function IslandCanvas({ label }: Labeled) {
   if (failure !== null) throw failure;
 
   useEffect(() => {
-    const element = canvasRef.current;
+    const element = hostRef.current;
     if (element === null) return;
     const play = new URLSearchParams(globalThis.location.search).has(
       PLAY_QUERY,
@@ -72,11 +72,11 @@ export function IslandCanvas({ label }: Labeled) {
 
   return (
     <>
-      <canvas
-        ref={canvasRef}
+      <div
+        ref={hostRef}
         className={classes['island']}
+        role="application"
         aria-label={label}
-        tabIndex={0}
       />
       <output className={classes['lookHint']} aria-live="polite">
         {hint === undefined ? null : (

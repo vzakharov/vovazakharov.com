@@ -60,11 +60,11 @@ export const weightOf = ({ weight }: Weighted): number => weight ?? 1;
 
 /**
  * Where along the chord each control point sits, and its share of the line's
- * bow. A spiral bows the second far more than the first, so the curve leaves its
- * start nearly straight and tightens toward the end.
+ * bow. A spiral bows the second more than the first, so the curve leaves its
+ * start nearly level and tightens toward the end.
  */
 const PLAIN = { at: [0.3, 0.7], share: [1, 1] } as const;
-const SPIRAL = { at: [0.3, 0.78], share: [0.45, 1.15] } as const;
+const SPIRAL = { at: [0.3, 0.78], share: [1.2, 1.3] } as const;
 
 /**
  * A line from `a` to `b` as a hand would draw it: a cubic bowed to one side,
@@ -83,7 +83,9 @@ export function handStroke(a: Point, b: Point, line: Bent, pass = 0): Stroke {
   // Clockwise bulges left (y points down), so the line turns right.
   const side = spiral === 'cw' ? -1 : randomSide;
   const { at, share } = spiral === undefined ? PLAIN : SPIRAL;
-  const bow = Math.min(length * 0.16, 90) * side;
+  // A plain line's wobble stays a pencil's; a spiral's turn grows with its length.
+  const bow =
+    (spiral === undefined ? Math.min(length * 0.16, 90) : length * 0.16) * side;
   const slip = pass * 4 * weightOf(line);
   const bend1 =
     bow * share[0] * (0.7 + 0.5 * Math.abs(jitter(id, 'b1'))) + slip;

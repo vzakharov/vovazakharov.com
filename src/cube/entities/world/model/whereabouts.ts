@@ -1,4 +1,4 @@
-import type { WithEye } from '@/cube/shared/lib/vec';
+import type { WithEye } from '@/gpu/shared/view';
 
 import type { Gazing, Pose } from './pose';
 

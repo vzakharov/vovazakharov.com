@@ -5,7 +5,7 @@
  * `aimOf`.
  */
 
-import type { Elevated } from '@/island/shared/globe';
+import { type Elevated, R } from '@/island/shared/globe';
 
 import { afternoonAt, type Still } from './shot-sets';
 
@@ -18,8 +18,8 @@ type Place = {
 };
 
 /**
- * A still of a place from `height` metres above the ground; an unset hour
- * keeps the clock.
+ * A still of a place from `height` metres above the ground; an unset hour is
+ * the opening's.
  */
 export type Spot = Still &
   Elevated &
@@ -38,6 +38,31 @@ export const aimOf = ({
   heading: headingDeg * RADIANS_PER_DEGREE,
   look: lookDeg * RADIANS_PER_DEGREE,
 });
+
+/**
+ * The latitude and longitude in degrees `metres` along the great circle from
+ * `spot` toward its heading.
+ */
+export function flown(
+  spot: Spot,
+  metres: number,
+): { lat: number; lon: number } {
+  const lat = spot.latDeg * RADIANS_PER_DEGREE;
+  const lon = spot.lonDeg * RADIANS_PER_DEGREE;
+  const { heading } = aimOf(spot);
+  const arc = metres / R;
+  const lat2 = Math.asin(
+    Math.sin(lat) * Math.cos(arc) +
+      Math.cos(lat) * Math.sin(arc) * Math.cos(heading),
+  );
+  const lon2 =
+    lon +
+    Math.atan2(
+      Math.sin(heading) * Math.sin(arc) * Math.cos(lat),
+      Math.cos(arc) - Math.sin(lat) * Math.sin(lat2),
+    );
+  return { lat: lat2 / RADIANS_PER_DEGREE, lon: lon2 / RADIANS_PER_DEGREE };
+}
 
 function numbers(text: string, spec: string): number[] {
   return text.split(',').map((part) => {
@@ -85,6 +110,29 @@ export function parseSize(text: string): { width: number; height: number } {
     throw new Error(`--size ${text}: expected WxH, like 1600x1000`);
   }
   return { width: Number(width), height: Number(height) };
+}
+
+/** Parses `NxMS`: `N` frames of each shot, the seeded clock `MS` apart. */
+export function parseBurst(text: string): { count: number; gapMs: number } {
+  const match = /^([1-9]\d*)x(\d+)$/.exec(text);
+  const [, count, gapMs] = match ?? [];
+  if (count === undefined || gapMs === undefined) {
+    throw new Error(`--burst ${text}: expected NxMS, like 4x250`);
+  }
+  return { count: Number(count), gapMs: Number(gapMs) };
+}
+
+/** Parses the whole number `--<name>` carries, in `unit`s, unset when the flag is. */
+export function parseWhole(
+  name: string,
+  unit: string,
+  text: string | undefined,
+): number | undefined {
+  if (text === undefined) return undefined;
+  if (!/^\d+$/.test(text)) {
+    throw new Error(`--${name} ${text}: expected ${unit}, like 20000`);
+  }
+  return Number(text);
 }
 
 /** The value of every `--shot` on `argv`. */

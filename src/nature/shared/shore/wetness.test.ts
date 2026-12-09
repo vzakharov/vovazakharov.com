@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { assemble, scalarWgsl } from '@/gpu/shared/shader';
+import { assemble } from '@/gpu/shared/shader';
+import { scalarWgsl } from '@/gpu/shared/shader/index.test-only';
 
 import { turnsAt } from '../swell/swell';
 import { sheetDepth } from './shore-level';

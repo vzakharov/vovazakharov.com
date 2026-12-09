@@ -12,7 +12,7 @@ type LookButtonProps = InLook & {
 
 /**
  * The look by name, a tap stepping it as B does: how a touch screen, which has
- * no B, reaches the swift and fine looks. A sibling of the canvas, so a tap on
+ * no B, reaches the looks past plain. A sibling of the canvas, so a tap on
  * it never reaches the eye's gestures.
  */
 export function LookButton({ look, onStep }: LookButtonProps) {

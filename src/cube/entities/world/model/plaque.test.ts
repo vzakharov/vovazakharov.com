@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { dot3 } from '@/gpu/shared/view';
+
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
-import { dot3 } from '@/cube/shared/lib/vec';
 
 import { DOORWAY_HEAD, type Facing, LEAF_HALF } from './door';
 import { firstPortal } from './hint';

@@ -1,4 +1,4 @@
-import { wgsl } from '@/cube/shared/shader';
+import { wgsl } from '@/gpu/shared/shader';
 
 import { SHELL_KINDS, type ShellKind } from './shell-mesh';
 

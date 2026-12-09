@@ -1,0 +1,192 @@
+// The land's noise: lattices of value noise in space, one per octave, read at
+// a fragment's own place on the planet, and the ways a material is mixed from
+// them. `tellLand` reads the octaves once a fragment; everything else here
+// reads what it told.
+
+import super::land_constants::{LAND_CELLS, LAND_OCTAVE_COUNT, LAND_TURNS, LATTICE_WRAP};
+
+/// What the land's pipelines read as group 1, binding 0.
+struct LandBlock {
+  /// The whole cells the open world shifts every lattice by.
+  shift: vec4f,
+  /// Where the eye lies in each octave's lattice, cells within `LATTICE_WRAP`:
+  /// a fragment's place is this plus its turned offset from the eye.
+  anchors: array<vec4f, LAND_OCTAVE_COUNT>,
+}
+
+@group(1) @binding(0) var<uniform> land: LandBlock;
+
+/// One octave at a fragment, as an eye that far tells it.
+struct LandOctave {
+  /// The noise, -1 to 1, gone to 0 — its mean — as its wave nears a pixel's
+  /// width.
+  value: f32,
+  /// How much of the wave the eye tells apart, 1 near and 0 past a pixel.
+  told: f32,
+  /// The noise for drawing an edge through: gone to its mean while its wave
+  /// is still several pixels wide, since a threshold turns a wave nearer a
+  /// pixel into speckle.
+  edging: f32,
+  /// How much of the wave `edging` keeps, 1 near and 0 at a few pixels.
+  edged: f32,
+}
+
+/// A weight for each octave, coarsest first: country, region, district, hill,
+/// field, slope, patch, step, hand, grain.
+alias LandParts = array<f32, LAND_OCTAVE_COUNT>;
+
+/// A sum of octaves, and how much of it an eye this far no longer tells: what
+/// an edge drawn through it widens by.
+struct Ragged {
+  sum: f32,
+  lost: f32,
+}
+
+/// The octaves at the fragment `tellLand` was last called for; one it was not
+/// asked to read is quiet, all of it lost.
+var<private> landOctaves: array<LandOctave, LAND_OCTAVE_COUNT>;
+
+const OCTAVE_COUNTRY = 0;
+const OCTAVE_REGION = 1;
+const OCTAVE_DISTRICT = 2;
+const OCTAVE_HILL = 3;
+const OCTAVE_FIELD = 4;
+const OCTAVE_SLOPE = 5;
+const OCTAVE_PATCH = 6;
+const OCTAVE_STEP = 7;
+const OCTAVE_HAND = 8;
+const OCTAVE_GRAIN = 9;
+
+/// How far an octave's lattice is pushed about by the next coarser one's
+/// slope, cells: enough that no cell's square outline shows through a border
+/// drawn along the noise.
+const LATTICE_WARP = 0.22;
+
+fn latticeWrapped(cells: vec3f) -> vec3f {
+  return cells - floor(cells / LATTICE_WRAP) * LATTICE_WRAP;
+}
+
+/// A lattice point's value, 0 to 1, the open world's own.
+fn latticeValue(point: vec3f) -> f32 {
+  var folded = fract((point + land.shift.xyz) * 0.1031);
+  folded += dot(folded, folded.zyx + 31.32);
+  return fract((folded.x + folded.y) * folded.z);
+}
+
+/// Value noise over `at`, a cell a unit: its slope in `xyz` and the noise, -1
+/// to 1, in `w`. Cells repeat after `LATTICE_WRAP`, far past where a wave of
+/// them is still told apart.
+fn latticeNoise(at: vec3f) -> vec4f {
+  let cell = floor(at);
+  let within = at - cell;
+  let eased = within * within * (3.0 - 2.0 * within);
+  let easing = 6.0 * within * (1.0 - within);
+  let low = latticeWrapped(cell);
+  let high = latticeWrapped(cell + 1.0);
+  let a = latticeValue(low);
+  let b = latticeValue(vec3f(high.x, low.y, low.z));
+  let c = latticeValue(vec3f(low.x, high.y, low.z));
+  let d = latticeValue(vec3f(high.x, high.y, low.z));
+  let e = latticeValue(vec3f(low.x, low.y, high.z));
+  let f = latticeValue(vec3f(high.x, low.y, high.z));
+  let g = latticeValue(vec3f(low.x, high.y, high.z));
+  let h = latticeValue(high);
+  let kx = b - a;
+  let ky = c - a;
+  let kz = e - a;
+  let kxy = a - b - c + d;
+  let kyz = a - c - e + g;
+  let kzx = a - b - e + f;
+  let kxyz = b + c + e + h - a - d - f - g;
+  let x = eased.x;
+  let y = eased.y;
+  let z = eased.z;
+  let value =
+    a
+      + kx * x
+      + ky * y
+      + kz * z
+      + kxy * x * y
+      + kyz * y * z
+      + kzx * z * x
+      + kxyz * x * y * z;
+  let slope =
+    vec3f(
+      kx + kxy * y + kzx * z + kxyz * y * z,
+      ky + kyz * z + kxy * x + kxyz * z * x,
+      kz + kzx * x + kyz * y + kxyz * x * y,
+    ) * easing;
+  return vec4f(slope * 2.0, value * 2.0 - 1.0);
+}
+
+/// Reads the `reach` coarsest octaves at a fragment `about` metres from the
+/// eye whose pixel covers `footprint` metres of ground, each faded out before
+/// its wave is as narrow as a pixel, so far ground neither shimmers nor draws
+/// a moiré.
+fn tellLand(about: vec3f, footprint: f32, reach: i32) {
+  var coarser = vec3f(0.0);
+  for (var i = 0; i < LAND_OCTAVE_COUNT; i++) {
+    if (i >= reach) {
+      landOctaves[i] = LandOctave(0.0, 0.0, 0.0, 0.0);
+      continue;
+    }
+    let cell = LAND_CELLS[i];
+    let sample =
+      latticeNoise(
+        land.anchors[i].xyz
+          + about * LAND_TURNS[i] / cell
+          + coarser * LATTICE_WARP,
+      );
+    coarser = sample.xyz;
+    let told = 1.0 - smoothstep(cell / 8.0, cell / 2.5, footprint);
+    let edged = 1.0 - smoothstep(cell / 24.0, cell / 7.0, footprint);
+    landOctaves[i] = LandOctave(sample.w * told, told, sample.w * edged, edged);
+  }
+}
+
+/// `parts` summed for drawing an edge through.
+fn raggedBy(parts: LandParts) -> Ragged {
+  var ragged = Ragged(0.0, 0.0);
+  for (var i = 0; i < LAND_OCTAVE_COUNT; i++) {
+    ragged.sum += landOctaves[i].edging * parts[i];
+    ragged.lost += (1.0 - landOctaves[i].edged) * abs(parts[i]) * 0.5;
+  }
+  return ragged;
+}
+
+/// `parts` summed for a shape drawn through them near the eye — a clump, a
+/// stone — told to twice the distance `raggedBy` is, where an edge of it is
+/// still wider than a pixel.
+fn shapedBy(parts: LandParts) -> Ragged {
+  var shaped = Ragged(0.0, 0.0);
+  for (var i = 0; i < LAND_OCTAVE_COUNT; i++) {
+    shaped.sum += landOctaves[i].value * parts[i];
+    shaped.lost += (1.0 - landOctaves[i].told) * abs(parts[i]) * 0.5;
+  }
+  return shaped;
+}
+
+/// `x` plus `by`'s noise, 0 under `low` and 1 over `high`, the edge as wide
+/// again as what of `by` is lost.
+fn edgeBy(x: f32, low: f32, high: f32, by: Ragged) -> f32 {
+  return smoothstep(low - by.lost, high + by.lost, x + by.sum);
+}
+
+/// A noise's own patches: 0 where `parts` sum under `low`, 1 over `high`.
+fn patchesOf(low: f32, high: f32, parts: LandParts) -> f32 {
+  return edgeBy(0.0, low, high, raggedBy(parts));
+}
+
+/// A surface's brightness mottled by `parts`, about 1.
+fn mottledBy(parts: LandParts) -> f32 {
+  var sum = 1.0;
+  for (var i = 0; i < LAND_OCTAVE_COUNT; i++) {
+    sum += landOctaves[i].value * parts[i];
+  }
+  return sum;
+}
+
+/// One octave's noise as an eye this far tells it.
+fn octaveValue(octave: i32) -> f32 {
+  return landOctaves[octave].value;
+}

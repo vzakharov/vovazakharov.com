@@ -18,9 +18,9 @@ import {
 } from 'three/tsl';
 import { type Node, Vector3 } from 'three/webgpu';
 
-import type { Look } from '@/island/shared/play';
+import type { ThreeLook } from '@/island/shared/play';
 
-import { ripplePhaseOf, SAND_RIPPLE } from '../lib/land-octaves';
+import { PLAIN_OCTAVES, ripplePhaseOf, SAND_RIPPLE } from '../lib/land-octaves';
 import {
   COVER_ATTRIBUTE,
   ROCKY_ATTRIBUTE,
@@ -56,9 +56,6 @@ export type LandSurface = Following & {
 const FAR_RELIEF = 3;
 const FAR_FROM = 40_000;
 const FAR_TO = 1_500_000;
-
-/** The plain look reads the octaves coarser than this one. */
-const PLAIN_OCTAVES = FIELD;
 
 /** The swift look reads the octaves coarser than this one: a hand's breadth and a grain tell only underfoot. */
 const SWIFT_OCTAVES = HAND;
@@ -134,7 +131,7 @@ export function landSurface(height: F, stops: V): LandSurface {
   };
   const wind = vec3(...SAND_RIPPLE.wind);
   /** A look past the plain one: the bands over the octaves coarser than `reach`, and their small relief. */
-  const dressed = (look: Look, reach: number): LandDress => {
+  const dressed = (look: ThreeLook, reach: number): LandDress => {
     const told = octaves.map((octave, i) => (i < reach ? octave : ABSENT));
     const at = (i: number) => told[i] ?? QUIET;
     const bands = landBands(ground, told, look);

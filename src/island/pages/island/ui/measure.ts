@@ -1,4 +1,5 @@
-import { type InLook, LOOKS } from '@/island/shared/play';
+import type { FrameCounts } from '@/island/shared/frame';
+import { type InLook, LOOKS, THREE_LOOKS } from '@/island/shared/play';
 
 import { FRAME_WINDOW } from '../lib/pace';
 import { type Without, WITHOUTS } from '../lib/without';
@@ -16,12 +17,20 @@ const POLL_MS = 100;
 type Run = InLook & { readonly cost: Without | undefined };
 
 /** A run's frames: their mean and the longest of them, ms. */
-type Timed = { readonly meanMs: number; readonly worstMs: number };
+type Timed = {
+  readonly meanMs: number;
+  readonly worstMs: number;
+  /** What the run's last frame cost the GPU's queue, where the look counts it. */
+  readonly counts: Readonly<FrameCounts> | undefined;
+};
 
-/** Each look whole, then each full look without each cost alone. */
-const RUNS: readonly Run[] = [
-  ...LOOKS.map((look) => ({ look, cost: undefined })),
-  ...LOOKS.filter((look) => look !== 'plain').flatMap((look) =>
+/** Each look `scene` offers whole, then each full look of three.js's without each cost alone. */
+const runsOn = (scene: IslandScene): readonly Run[] => [
+  ...LOOKS.filter((look) => scene.offers(look)).map((look) => ({
+    look,
+    cost: undefined,
+  })),
+  ...THREE_LOOKS.filter((look) => look !== 'plain').flatMap((look) =>
     WITHOUTS.map((cost) => ({ look, cost })),
   ),
 ];
@@ -39,7 +48,11 @@ async function timed(scene: IslandScene): Promise<Timed> {
       }
       if (pace.drawn < until) return;
       clearInterval(poll);
-      resolve({ meanMs: pace.frameMs, worstMs: Math.max(...pace.recent) });
+      resolve({
+        meanMs: pace.frameMs,
+        worstMs: Math.max(...pace.recent),
+        counts: scene.counts(),
+      });
     }, POLL_MS);
   });
 }
@@ -80,7 +93,8 @@ const row = (cells: readonly string[]) =>
  * settled, then puts back the look and what was left out before; tells
  * `onStep` which reading it is on. Resolves with a table to paste: `heading`
  * (what reproduces the view), then per reading the mean and longest frame and
- * what leaving the cost out saved against its look whole. A run during which
+ * what leaving the cost out saved against its look whole, then what a frame
+ * cost the GPU's queue in each look that counts it. A run during which
  * the page was hidden, whose frames the browser throttles, says so on its
  * first line.
  */
@@ -104,7 +118,7 @@ export async function measure(
   );
   let readings: ReadonlyArray<Run & Timed>;
   try {
-    readings = await readAll(scene, onStep, RUNS, []);
+    readings = await readAll(scene, onStep, runsOn(scene), []);
   } finally {
     watch.abort();
     scene.setLook(look);
@@ -135,6 +149,13 @@ export async function measure(
           : ((whole.get(shown) ?? Number.NaN) - meanMs).toFixed(1),
         worstMs.toFixed(1),
       ]),
+    ),
+    ...readings.flatMap(({ look: shown, counts }) =>
+      counts === undefined
+        ? []
+        : [
+            `${shown} a frame: ${String(counts.draws)} draws, ${String(counts.uploads)} buffer writes of ${String(counts.uploadBytes)} bytes`,
+          ],
     ),
   ].join('\n');
 }

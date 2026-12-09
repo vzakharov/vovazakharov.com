@@ -10,7 +10,7 @@ import {
 } from '@/nature/shared/shore';
 import { DEEP_SPEED, SWELL_RUNS } from '@/nature/shared/swell';
 
-import { islandHeight } from '../../../land';
+import { islandHeight } from '../../../height';
 import { cuspAt } from '../../../sea';
 
 /**

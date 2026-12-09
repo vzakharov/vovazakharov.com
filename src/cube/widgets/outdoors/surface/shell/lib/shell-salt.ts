@@ -1,6 +1,6 @@
-import { pathHash, roll, rollWith } from '@/dice/shared/roll';
+import { wgsl } from '@/gpu/shared/shader';
 
-import { wgsl } from '@/cube/shared/shader';
+import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 const hash = pathHash('0');
 

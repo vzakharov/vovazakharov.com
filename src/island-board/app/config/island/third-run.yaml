@@ -1,0 +1,344 @@
+items:
+  - id: third-run-title
+    type: text
+    updated: [2026-12-07T15:43:23.000Z, agent:board]
+    box: [16000, 10400, 6520, h1]
+    text: 'Third run, 2026-12-07: four packages, each from its Opus session'
+  - id: third-run-note
+    type: sticky
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [16000, 10560, 6520, yellow]
+    text: 'What the third run fixes is the "Left" list of docs/island/second-run.md, one package per column. Each card is one story, before on the left and after on the right: the fixes, the characteristic failures (FAIL) and the diagnostics that found a cause. Every frame and its `pnpm shoot:island` pose is in the history of this file.'
+  - id: z-third-clouds-near
+    type: zone
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [16000, 10760, 1240, 4500, blue]
+    text: 'Clouds near the eye, 12-07'
+  - id: img-third-story-clouds-near-box
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [16040, 11020, 1160]
+    src: images/third-story-clouds-near-box.webp
+    text: 'Fixed (7ae48a6e8), pose "river": the box cloud, a sheer wall under a flat top with upright slivers beside it, is gone. Heaps that only just cleared their threshold were drawn as cut-off blocks.'
+  - id: img-third-story-clouds-near-specks
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [16040, 11620, 1160]
+    src: images/third-story-clouds-near-specks.webp
+    text: 'Fixed (f527ae598), pose "strafe": rays no longer run out of their 128 steps, so the white specks go and the heaps stand whole. Open: whole, they close into one wall along the horizon.'
+  - id: img-third-story-clouds-near-budget-fail
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [16040, 12220, 1160]
+    src: images/third-story-clouds-near-budget-fail.webp
+    text: 'FAIL (3a28654b5), pose "strafe": every step floored at the distance left over the steps left. The specks go, and every heap is sliced into horizontal bands like a loaf.'
+  - id: img-third-story-clouds-near-light
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [16040, 12820, 1160]
+    src: images/third-story-clouds-near-light.webp
+    text: 'Fixed (7c275c66a), pose "sunward-low", into the sun: the light march reads far samples, so a sunward flank is no longer as dark as the core and the heaps get lit rims.'
+  - id: img-third-story-clouds-near-jitter
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [16040, 13420, 1160]
+    src: images/third-story-clouds-near-jitter.webp
+    text: 'Diagnostic, pose "sunward-high": the heap as drawn, grainy, and with the march''s jitter pinned. The grain goes and the heap is combed into vertical striations, the step lattice the jitter was hiding.'
+  - id: img-third-story-clouds-near-plates
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [16040, 14020, 1160]
+    src: images/third-story-clouds-near-plates.webp
+    text: 'Diagnostic (e013094a5), poses "veil-a" and "haze700": magenta is opacity in a heap''s lowest 150 m. No heap has a stem; each stands on a plate as wide as itself, which is the flat tongue and the curtain.'
+  - id: img-third-story-clouds-near-fade-fail
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [16040, 14620, 1160]
+    src: images/third-story-clouds-near-fade-fail.webp
+    text: 'FAIL (cf76f7b83), pose "veil-a": the base fade cut from 120 m to 25 m to remove the curtain. The curtain gets denser and reaches down over the river.'
+  - id: third-clouds-near-todo
+    type: sticky
+    updated: [2026-12-07T15:10:00.000Z, agent:board]
+    box: [16040, 10840, 1160, yellow]
+    text: 'To fix: the box cloud (vertical wall under a flat top), the curtain at veil-a, specks and 7–8 fps from under the deck, the high thin layer in ranks.'
+  - id: z-third-clouds-far
+    type: zone
+    updated: [2026-12-08T15:00:10.000Z, agent:board]
+    box: [17320, 10760, 1240, 5700, blue]
+    text: 'Clouds from far (globe and orbit), 12-07'
+  - id: img-third-story-clouds-far-weave
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [17360, 11020, 1160]
+    src: images/third-story-clouds-far-weave.webp
+    text: 'Fixed (35dc98ed5), pose "globe8k": a houndstooth weave over the whole disc was the weather''s 110 km tile repeating. The weather now reads a baked map that never repeats.'
+  - id: img-third-story-clouds-far-polar
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [17360, 11620, 1160]
+    src: images/third-story-clouds-far-polar.webp
+    text: 'Diagnostic (b6d5e4353), pose "globe8k", the deck march off: the weave and both meridian hairlines go, and so do the white polar caps. They were cloud, not ice.'
+  - id: img-third-story-clouds-far-hairlines
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [17360, 12220, 1160]
+    src: images/third-story-clouds-far-hairlines.webp
+    text: 'Diagnostic (751ae4b22), pose "globe8k": with the clouds'' depth written 10% nearer, the two meridian hairlines go and nothing else changes. Something along those meridians writes a depth in front of the clouds.'
+  - id: img-third-story-clouds-far-camo-fail
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [17360, 12820, 1160]
+    src: images/third-story-clouds-far-camo-fail.webp
+    text: 'FAIL (96af4c9b1), pose "orbit": a softer weather lump fixed the camouflage print from 725 km, and here spread the heaps evenly over sea and land, with no gaps left.'
+  - id: img-third-story-clouds-far-lanes
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [17360, 13420, 1160]
+    src: images/third-story-clouds-far-lanes.webp
+    text: 'Fixed (832ac92f6), pose "orbit": heaps read the lump through a ramp, so clear lanes open between the fields again.'
+  - id: img-third-story-clouds-far-stickers
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [17360, 14020, 1160]
+    src: images/third-story-clouds-far-stickers.webp
+    text: 'Fixed (e52bf1d6a), pose "wallpaper", 725 km up: hard white ovals stuck on the ground turn into soft veils the land shows through.'
+  - id: img-third-story-clouds-far-carpet-fail
+    type: image
+    updated: [2026-12-08T15:00:10.000Z, agent:board]
+    box: [17360, 14620, 1160]
+    src: images/third-story-clouds-far-carpet-fail.webp
+    text: 'FAIL (087e07ce4), pose "haze700": the heaps'' crowd capped lower so orbit''s near half stops standing at full. The crowd moved into the lanes, and the grey veil here grows into a solid dome. Fixed by 3a3690fea, the knee card below.'
+  - id: img-third-story-clouds-far-knee
+    type: image
+    updated: [2026-12-08T15:00:10.000Z, agent:board]
+    box: [17360, 15820, 1160]
+    src: images/third-story-clouds-far-knee.webp
+    text: 'Fixed (3a3690fea), pose "haze700": the grey veil that grew into a dome stands as one white heap. Under a full field, the heaps'' crowd bends toward a ceiling past a knee instead of pinning flat, so clusters still fill and the heaps between them stand apart, while lanes and thin skies below the knee crowd as before. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot haze700:10.15142,-0.35535,695.1,359.9,19.9`'
+  - id: img-third-story-clouds-far-lattice
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [17360, 15220, 1160]
+    src: images/third-story-clouds-far-lattice.webp
+    text: 'Diagnostic (f831776b7), pose "h076", 60 km up looking down: as drawn, then cirrus off. The 60 km lattice goes with the cirrus, whose streak noise repeats every 6.8 km. Cure proposed, not built.'
+  - id: third-clouds-far-todo
+    type: sticky
+    updated: [2026-12-07T15:10:00.000Z, agent:board]
+    box: [17360, 10840, 1160, yellow]
+    text: 'To fix: the diagonal weave over the globe from 8 000 km, the meridian seams, the field repeating from 725 km, the orbit lattice.'
+  - id: z-third-rivers
+    type: zone
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [18640, 10760, 1240, 3900, blue]
+    text: 'Rivers, 12-07'
+  - id: img-third-story-rivers-banks
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [18680, 11020, 1160]
+    src: images/third-story-rivers-banks.webp
+    text: 'Fixed (d484047a0), pose "banks-torn": a tile and its parent cut the banks alike, so the notch in the far ridge is gone. The river now ends at the foot of the ridge, with no valley through it.'
+  - id: img-third-story-rivers-web
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [18680, 11620, 1160]
+    src: images/third-story-rivers-web.webp
+    text: 'Fixed (5403d0aa0, then 591db87fc), pose "globe8k": rivers lifted for depth rose above the cloud deck and drew a dark web over the planet. The lift now stays under the deck.'
+  - id: img-third-story-rivers-grey-strip
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [18680, 12220, 1160]
+    src: images/third-story-rivers-grey-strip.webp
+    text: 'Fixed (b3be01d64), pose "valley-1500": the grey shelves along both banks go. The channel''s depth bias now grows with distance, per pixel.'
+  - id: img-third-story-rivers-confluence
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [18680, 12820, 1160]
+    src: images/third-story-rivers-confluence.webp
+    text: 'Fixed (bf697f593), pose "confluence-466m", each river painted 35% red: the big triangle where the tributary blended twice is gone, because the greater river now draws first.'
+  - id: img-third-story-rivers-elbow
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [18680, 13420, 1160]
+    src: images/third-story-rivers-elbow.webp
+    text: 'Fixed (3b6b07125), pose "e2": a bend''s arms slide within a segment instead of leaping a whole one, so the ribbon no longer folds into a stair-stepped wedge.'
+  - id: img-third-story-rivers-flood
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [18680, 14020, 1160]
+    src: images/third-story-rivers-flood.webp
+    text: 'Fixed (784cc26e1), pose "river", fine tiles held back as in flight: river water over a stand-in tile is pushed back like its land, so the grey rectangles go.'
+  - id: third-rivers-todo
+    type: sticky
+    updated: [2026-12-07T15:43:23.000Z, agent:board]
+    box: [18680, 10840, 1160, yellow]
+    text: 'To fix: the torn banks (a notched far ridge at rest; slabs and see-through ground while tiles load), the grey flood strip, the hard elbow, the lake staircase, the 466 m confluence seam.'
+  - id: z-third-light
+    type: zone
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [19960, 10760, 1240, 2700, blue]
+    text: "The planet's light from orbit, 12-07"
+  - id: img-third-story-light-night
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [20000, 11020, 1160]
+    src: images/third-story-light-night.webp
+    text: 'Fixed (de60062d), pose "globe": the night side gets a night fill of its own, so it reads as a dark ball with its rim visible instead of vanishing into space.'
+  - id: img-third-story-light-moon
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [20000, 11620, 1160]
+    src: images/third-story-light-moon.webp
+    text: 'Fixed (53e5ea6b), pose "globe": a moon-shaped oval of light on the night side is gone; the night''s lamps are seen with the eye''s own adaptation.'
+  - id: img-third-story-light-space
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [20000, 12220, 1160]
+    src: images/third-story-light-space.webp
+    text: 'Fixed (5cee3b0ff), pose "globe-h6": from orbit, space behind the globe was full of the night sky''s glow. The glow now thins with the air above the eye: black space, stars, a bright sun.'
+  - id: img-third-story-light-veil
+    type: image
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [20000, 12820, 1160]
+    src: images/third-story-light-veil.webp
+    text: 'Diagnostic, pose "globe": with the clouds left out the land reads clearly and the sea is deep blue, so the pale veil over the globe is the clouds'', not the light''s.'
+  - id: third-light-todo
+    type: sticky
+    updated: [2026-12-07T15:43:23.000Z, agent:board]
+    box: [20000, 10840, 1160, yellow]
+    text: 'To fix: the cover, sticker patches, the glint oval, the night sheen, the pink rim, pale land.'
+  - id: z-third-reference
+    type: zone
+    updated: [2026-12-08T05:18:16.000Z, agent:board]
+    box: [21280, 10760, 1240, 700, gray]
+    text: 'Where the run starts: four poses at 0bba89c4'
+  - id: img-third-reference-globe
+    type: image
+    updated: [2026-12-07T15:43:23.000Z, agent:board]
+    box: [21320, 10840, 560]
+    src: images/third-reference-globe.webp
+    text: 'Pose "globe", 15,000 km up. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot globe:8.02614,-5.23094,15000000,0,0`. A blotchy blue disc with white sticker patches, pale land and a pink rim; the weave shows from 8,000 km, not from here.'
+  - id: img-third-reference-river
+    type: image
+    updated: [2026-12-07T15:43:23.000Z, agent:board]
+    box: [21920, 10840, 560]
+    src: images/third-reference-river.webp
+    text: 'Pose "river", 1 km over the river. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot river:-1.18493,6.13635,1063.1,76.4,17.2`. The box cloud: a sheer wall under a flat top, with upright slivers beside it; the grey strip runs along the river below.'
+  - id: z-third-trees-whole
+    type: zone
+    updated: [2026-12-08T08:02:53.000Z, agent:board]
+    box: [22600, 10760, 1240, 4100, blue]
+    text: 'Trees, whole or gone, 12-08'
+  - id: img-third-story-trees-whole-islet
+    type: image
+    updated: [2026-12-08T06:21:01.000Z, agent:board]
+    box: [22640, 11020, 1160]
+    src: images/third-story-trees-whole-islet.webp
+    text: 'Fixed (ed556758c), pose "beach25", the islet some 300 m off: before, after, and the pixels that changed. Trees near their vanishing distance were drawn shrunk toward their foot; now each stands at full size or is gone. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot beach25:17.98975,21.52400,90.5,77.8,14.9`'
+  - id: img-third-story-trees-whole-crowns
+    type: image
+    updated: [2026-12-08T06:52:25.000Z, agent:board]
+    box: [22640, 11620, 1160]
+    src: images/third-story-trees-whole-crowns.webp
+    text: 'Fixed (60bf27e4c), pose "beach50": the far crowns on the near island are no longer drawn shrunk; each is whole or absent. Whole, they show plainer the sheet of crowns hovering over the sea, the next defect. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot beach50:17.98980,21.52424,90.5,77.8,14.9`'
+  - id: img-third-story-trees-whole-gates
+    type: image
+    updated: [2026-12-08T06:52:25.000Z, agent:board]
+    box: [22640, 12220, 1160]
+    src: images/third-story-trees-whole-gates.webp
+    text: 'Diagnostic, pose "beach0": red is the cover gate half-passing, green the ray''s walk ending above its ground, blue the shore. The hovering crowns are green, not red: rays too shallow to reach the ground, not a thin forest.'
+  - id: img-third-story-trees-whole-hover
+    type: image
+    updated: [2026-12-08T07:39:03.000Z, agent:board]
+    box: [22640, 13020, 1160]
+    src: images/third-story-trees-whole-hover.webp
+    text: 'Fixed (f8cf03358), pose "beach0": the sheet of crowns hanging over the near island and the sea past its shore is gone, and the islet keeps its trees on the crest instead of a lid of crowns. Open: from closer ("islet150") a few small crown fragments still hang over the islet. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot beach0:17.98970,21.52376,90.5,77.8,14.9`'
+  - id: img-third-story-trees-whole-sideways
+    type: image
+    updated: [2026-12-08T07:39:03.000Z, agent:board]
+    box: [22640, 13620, 1160]
+    src: images/third-story-trees-whole-sideways.webp
+    text: 'Diagnostic, pose "beach0", before the fix: red is how far the canopy''s ray strayed sideways before meeting a crown, full red at 40 m. Every hovering crown is full red: the crowns stood on a ground plane stretched far past where it holds, past the islet''s crest into the air and past the shore over the sea.'
+  - id: img-third-story-trees-whole-bend
+    type: image
+    updated: [2026-12-08T08:02:53.000Z, agent:board]
+    box: [22640, 14420, 1160]
+    src: images/third-story-trees-whole-bend.webp
+    text: 'Fixed (e6b121bf0), pose "beach0", three crops: crowns hovering; the first cure (a fixed 20 m bound) with the far coast top left stripped bald; the crowns'' search bounded by how far the ground bends, which gives the coast its forest back and keeps the islet clear of hanging crowns. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot beach0:17.98970,21.52376,90.5,77.8,14.9`'
+  - id: z-third-night
+    type: zone
+    updated: [2026-12-08T13:22:38.781Z, agent:board]
+    box: [24095, 10792, 1240, 1500, blue]
+    text: 'Night, 12-08'
+  - id: img-third-story-night-op-dusk
+    type: image
+    updated: [2026-12-08T13:22:38.836Z, agent:board]
+    box: [24135, 11052, 1160]
+    src: images/third-story-night-op-dusk-v3.webp
+    text: 'Fixed (bc6fe46ef, tuned through 77cad8065), pose "op-dusk", hour 0.438: the night that read as an overcast day is night again: a navy starry sky, a warm glow under the low moon, and the moon''s glitter a faint sheen rather than a white column. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot op-dusk:17.98970,21.52376,90.5,77.8,14.9,0.438`'
+  - id: img-third-story-night-midnight
+    type: image
+    updated: [2026-12-08T13:22:38.875Z, agent:board]
+    box: [24135, 11652, 1160]
+    src: images/third-story-night-midnight-v4.webp
+    text: 'Fixed (bc6fe46ef, tuned through 77cad8065), pose "midnight", hour 6: midnight drawn as a pale blue day becomes dark navy, the land dim but with form; then the night fill on surfaces is cut to three tenths of the sky lamp, and moonlit slopes and hills pale toward blue-grey, as colour fades from the eye at night. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot midnight:17.98970,21.52376,90.5,77.8,14.9,6`'
+  - id: z-third-clouds-temporal
+    type: zone
+    updated: [2026-12-08T14:32:00.000Z, agent:board]
+    box: [26700, 10760, 1240, 1500, blue]
+    text: 'Clouds in motion, 12-08'
+  - id: img-third-story-clouds-temporal-lattice
+    type: image
+    updated: [2026-12-08T14:32:00.000Z, agent:board]
+    box: [26740, 11020, 1160]
+    src: images/third-story-clouds-temporal-lattice.webp
+    text: "FAIL (babe1849b), the operator's pose (b), flying at 29 km a frame: left, the clouds drawn whole; right, the frame the move actually drew, a sixteenth of the pixels fresh each frame. A ruled lattice over the cloud, 17% of pixels off. At 230 m a frame and at his pose (a) it is clean, about 4% off and only a touch softer. Frame 7 of an 8-frame burst."
+  - id: img-third-story-clouds-temporal-gate
+    type: image
+    updated: [2026-12-08T15:00:10.000Z, agent:board]
+    box: [26740, 11620, 1160]
+    src: images/third-story-clouds-temporal-gate.webp
+    text: 'Diagnostic, pose (b): left, the move as drawn; right, a gate that forces fresh pixels everywhere. The lattice stays, so it comes from the fresh march itself, not from the pixels carried over between frames. Open at the run''s close: the orbit lattice, and "clouds get pixelated when you just stand".'
+  - id: z-third-trees-speed
+    type: zone
+    updated: [2026-12-08T15:00:10.000Z, agent:board]
+    box: [28020, 10760, 1240, 900, blue]
+    text: 'Trees, faster, 12-08'
+  - id: img-third-story-trees-speed-forest
+    type: image
+    updated: [2026-12-08T15:00:10.000Z, agent:board]
+    box: [28060, 11020, 1160]
+    src: images/third-story-trees-speed-forest.webp
+    text: 'Faster, same picture, pose "forest0" (the hillside the operator pinned): blocks out of view or reach are skipped, only trees that can still stand are drawn, and canopy steps nearer than any crown are passed over. Draws 953 → 813 here, 954 → 791 over the canopy band at 250 m; no pixel moves by more than 4. Open: a low-triangle mesh for the far tiers. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot forest0:17.99836,21.53461,25,50,8`'
+  - id: z-third-pins
+    type: zone
+    updated: [2026-12-08T13:44:43.000Z, agent:board]
+    box: [16000, 9300, 2440, 1025, orange]
+    text: 'Keepers: "this one''s honestly beautiful, let the board pin that, along with the one with the small islands and the moon"'
+  - id: img-third-pin-hillside-dusk
+    type: image
+    updated: [2026-12-08T13:44:43.000Z, agent:board]
+    box: [16040, 9560, 1160]
+    src: images/third-pin-hillside-dusk.webp
+    text: 'Pinned by the operator: a forested hillside at dusk under one cloud, stars coming out. His own screenshot from the live preview; the pose was not recorded (debug panel closed).'
+  - id: img-third-pin-islets-moon
+    type: image
+    updated: [2026-12-08T13:44:43.000Z, agent:board]
+    box: [17240, 9560, 1160]
+    src: images/third-pin-islets-moon.webp
+    text: 'Pinned by the operator: the beach at dusk, three small islands, the moon and its glitter path (night fill at three tenths). `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot op-dusk:17.98970,21.52376,90.5,77.8,14.9,0.438`'
+  - id: z-third-sea-swell
+    type: zone
+    updated: [2026-12-08T13:22:34.957Z, agent:board]
+    box: [25378, 10827, 1240, 1500, blue]
+    text: 'Sea swell, 12-08'
+  - id: img-third-story-sea-swell-glitter
+    type: image
+    updated: [2026-12-08T13:47:18.000Z, agent:board]
+    box: [25418, 11087, 1160]
+    src: images/third-story-sea-swell-glitter-v2.webp
+    text: 'Fixed (c55b0c5b7, tuned in e6562b444), pose "op-sea", the glitter zoomed twofold: the swell that ran in ploughed rows across the sea is irregular chop. One 3.2 km swell tile was repeated edge to edge; it is now read in 1.6 km triangular patches, each at its own offset, blended so the waves keep their height. The rows that still showed came from the swell''s too-narrow spectrum, whose peak is now widened (narrowness 40→12, sharpness 8→3.3); the beach still shows one swell from one direction. `pnpm shoot:island --world 1 --backend webgpu --look real --size 1280x800 --shot op-sea:-10.68671,-17.31646,5503,258.7,20.1`'
+  - id: img-third-story-sea-swell-tiles
+    type: image
+    updated: [2026-12-08T13:22:35.055Z, agent:board]
+    box: [25418, 11687, 1160]
+    src: images/third-story-sea-swell-tiles.webp
+    text: 'Diagnostic, pose "op-sea": red lines on the swell tile''s edges, with the swell zeroed on every other half tile. The ripple rows vanish there, so the rows were the tile repeating.'

@@ -4,7 +4,7 @@
 // one another as one scene pass would have.
 
 import super::reflection_numbers::SIGHT;
-import super::sight_line::sightThrough;
+import package::gpu::shared::view::sight_line::sightThrough;
 
 struct Underlay {
   viewProjection: mat4x4f,

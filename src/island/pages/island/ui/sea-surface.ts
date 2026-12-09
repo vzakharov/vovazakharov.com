@@ -20,9 +20,8 @@ import { type Node, Vector2, Vector3 } from 'three/webgpu';
 
 import { assemble } from '@/gpu/shared/shader';
 
-import type { Vec3 } from '@/island/shared/globe';
+import type { Eyed, Sunlit } from '@/island/shared/frame';
 
-import type { Sunlit } from '../lib/day';
 import { GROUP_PERIOD, RIPPLE_BANDS, RIPPLE_PERIOD } from '../lib/ripple-table';
 import { SEA_DAMP } from '../lib/sea-damp.shader.generated';
 import { SEA_LIES } from '../lib/sea-lies.shader.generated';
@@ -32,12 +31,11 @@ import { SEA_SHADING } from '../lib/sea-shading.shader.generated';
 import { worldCell } from './lattice-value';
 
 /** What the sea is drawn under, this frame. */
-export type SeaFrame = Sunlit & {
-  /** The eye from the planet's centre, metres. */
-  readonly eye: Vec3;
-  /** The sea's clock, seconds into its hour. */
-  readonly time: number;
-};
+export type SeaFrame = Sunlit &
+  Eyed & {
+    /** The sea's clock, seconds into its hour. */
+    readonly time: number;
+  };
 
 /** The sky's radiance arriving from a unit world direction, in the scene's exposure, with or without its clouds. */
 type Radiance = (direction: Node<'vec3'>, cloudless?: boolean) => Node<'vec3'>;

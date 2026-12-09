@@ -15,6 +15,7 @@ const flat = (height: number, sand = 0): TreeGround => ({
   seed: 11,
   groundAt: () => height,
   sandAt: () => sand,
+  wetAt: () => false,
   wordAt: pathHash('7'),
 });
 

@@ -3,6 +3,8 @@ import { formatPlace } from '../lib/place-hash';
 import { shareLink, whereFields } from '../lib/where-line';
 import type { IslandScene } from './island-scene-api';
 import { measure, MEASURE_QUERY } from './measure';
+import { shareInForce } from './real/clouds/clouds-share';
+import { treesShown } from './real/trees/trees-shown';
 
 /** Toggles the diagnostics panel, by `KeyboardEvent.code`: `I`, for info, on every layout. */
 export const DIAGNOSTICS_KEY = 'KeyI';
@@ -49,10 +51,10 @@ export type Panel = {
  */
 export function installDiagnostics(
   scene: IslandScene,
-  canvas: HTMLCanvasElement,
+  host: HTMLElement,
   onPanel: (panel: Panel | null) => void,
 ): () => void {
-  const view = canvas.ownerDocument.defaultView ?? globalThis;
+  const view = host.ownerDocument.defaultView ?? globalThis;
   let refresh: ReturnType<typeof setInterval> | undefined;
   let measured: Measured | null = null;
   /** Whether `?measure` asked for a measurement no frame has started yet. */
@@ -77,10 +79,13 @@ export function installDiagnostics(
     return toClipboard(shareLink(where.page, where.place));
   };
 
-  const heading = () => [
-    ...whereFields(scene.where()),
-    `backend ${scene.backend()}, canvas ${String(canvas.width)}×${String(canvas.height)} device px`,
-  ];
+  const heading = () => {
+    const { width = 0, height = 0 } = host.querySelector('canvas') ?? {};
+    return [
+      ...whereFields(scene.where()),
+      `backend ${scene.backend()}, canvas ${String(width)}×${String(height)} device px`,
+    ];
+  };
 
   const show = () => {
     const pace = scene.pace();
@@ -89,8 +94,16 @@ export function installDiagnostics(
       measureOnLoad = false;
       start();
     }
+    const share = shareInForce(view);
     onPanel({
-      rows: [...whereFields(scene.where()), ...paceFields(pace)],
+      rows: [
+        ...whereFields(scene.where()),
+        ...paceFields(pace),
+        share === null
+          ? 'clouds share none (not marched)'
+          : `clouds share ${String(share)}`,
+        `trees ${treesShown(view.location.search)}`,
+      ],
       copyLink,
       measured,
       measure: start,

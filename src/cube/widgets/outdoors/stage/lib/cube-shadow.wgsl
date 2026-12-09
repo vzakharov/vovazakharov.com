@@ -1,12 +1,12 @@
 // How much of the sun reaches a point outdoors: the twin of `cubeShadow` in
-// cube-shadow.ts, the ladder read from the frame.
+// cube-shadow.ts, the ladder read from the cube's state.
 
 import package::cube::shared::lib::sun_disc::SUN_SPREAD;
 import super::cube_shadow_numbers::{SHADOW_CRISP, SHADOW_BEHIND, CUBE_OUTLINE};
 import package::cube::entities::island::land::model::place::{CUBE_MIN, CUBE_MAX};
 import package::cube::entities::island::land::model::ladder::{LADDER_FOOT, LADDER_OUT, LADDER_UP, LADDER_ACROSS, LADDER_SIZE, LADDER_RUNGS};
-import super::outdoor_frame::frame;
-import package::cube::shared::cube_boundary::sun::SUN_DIR;
+import super::cube_state::cubeState;
+import package::nature::shared::air::sun::SUN_DIR;
 
 /// How much of the sun the cube leaves `p`, the edge as wide as the sun's
 /// disc makes it at the distance the shadow has run.
@@ -78,7 +78,7 @@ fn ladderLight(p: vec3f) -> f32 {
 /// How much of the sun reaches `p` in the world frame: 1 in the sun, 0 in
 /// the shadow of the cube and its ladder. A point on the cube's own sunlit
 /// faces is in the sun; one on the ladder is not in the ladder's shadow.
-/// Once the frame says the ladder is gone the cube casts alone.
+/// Once the cube's state says the ladder is gone the cube casts alone.
 fn cubeShadow(p: vec3f) -> f32 {
-  return boxLight(p) * mix(1.0, ladderLight(p), frame.state.x);
+  return boxLight(p) * mix(1.0, ladderLight(p), cubeState.ladder.x);
 }

@@ -1,7 +1,7 @@
 import { mix, smoothstep } from 'three/tsl';
 import type { Node } from 'three/webgpu';
 
-import type { Look } from '@/island/shared/play';
+import type { ThreeLook } from '@/island/shared/play';
 
 import { BAND_HEIGHTS, LAND_PALETTE, SHORE_TOP } from '../lib/land-colour';
 import { beachOf } from './land-beach';
@@ -62,7 +62,7 @@ const STEEP_LIFT = 600;
 export function landBands(
   ground: Ground,
   octaves: readonly OctaveNoise[],
-  look: Look,
+  look: ThreeLook,
 ): Banded {
   const { level, stops, steep, sand, rocky } = ground;
   const m = mixerOf(octaves);

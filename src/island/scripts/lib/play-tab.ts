@@ -54,9 +54,14 @@ export function worldArgument(fallback: string = OUR_WORLD): string {
 export const worldPrefix = (world: string): string =>
   world === OUR_WORLD ? '' : `world${world}-`;
 
-/** `/island?play`, on `world`'s hash unless it is ours, which needs none. */
-const playPath = (world: string) =>
-  `/island?${PLAY_QUERY}${world === OUR_WORLD ? '' : `#${world}`}`;
+/**
+ * `/island?play` with `params` after it, on `world`'s hash unless it is ours,
+ * which needs none.
+ */
+const playPath = (world: string, params: URLSearchParams) => {
+  const more = params.size === 0 ? '' : `&${params.toString()}`;
+  return `/island?${PLAY_QUERY}${more}${world === OUR_WORLD ? '' : `#${world}`}`;
+};
 
 const POLL_MS = 250;
 /** One frame of the page's seeded clock at 60 fps. */
@@ -122,9 +127,9 @@ export async function settle(
 }
 
 /**
- * Opens `/island?play` on `screen` and world `world`, reporting page errors
- * to `errors`, and resolves once the hook's `ready()` has: the scene has drawn
- * its first frame.
+ * Opens `/island?play`, with `params` beside it, on `screen` and world
+ * `world`, reporting page errors to `errors`, and resolves once the hook's
+ * `ready()` has: the scene has drawn its first frame.
  */
 export async function openPlay(
   browser: Browser,
@@ -132,8 +137,9 @@ export async function openPlay(
   screen: Screen,
   errors: string[],
   world: string,
+  params = new URLSearchParams(),
 ): Promise<Tab> {
-  const page = playPath(world);
+  const page = playPath(world, params);
   const report = (message: string) => {
     errors.push(`${screen.name}: ${message}`);
   };

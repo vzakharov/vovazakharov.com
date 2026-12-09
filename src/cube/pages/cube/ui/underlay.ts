@@ -2,13 +2,13 @@
 
 import type { CanDispose, Sized } from '@/kernel/shared/typings';
 
-import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
-import type { Seen } from '@/cube/shared/lib/vec';
-import { assemble } from '@/cube/shared/shader';
+import { COVER, DEPTH_FORMAT } from '@/gpu/shared/frame';
+import { assemble } from '@/gpu/shared/shader';
+import { inverse, type Seen } from '@/gpu/shared/view';
 
-import { inverse } from '../lib/matrix';
-import { COVER } from './cover.shader.generated';
-import { DEPTH_FORMAT, SCENE_TARGETS } from './programs';
+import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
+
+import { SCENE_TARGETS } from './programs';
 import { UNDERLAY } from './underlay.shader.generated';
 
 /** Floats of `underlay.wgsl`'s `Underlay`: two matrices, two vectors. */
@@ -37,7 +37,7 @@ export function createUnderlay(device: GPUDevice): Underlay {
   });
   const pipeline = device.createRenderPipeline({
     layout: 'auto',
-    vertex: { module: shader, entryPoint: 'vertexMain' },
+    vertex: { module: shader, entryPoint: 'coverVertex' },
     fragment: {
       module: shader,
       entryPoint: 'underlayMain',

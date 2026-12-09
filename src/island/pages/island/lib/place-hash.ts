@@ -46,8 +46,11 @@ const POSE = z
 /** Where and how the eye stands, and at what hour, as a hash spells it. */
 export type Pose = z.output<typeof POSE>;
 
+/** The world a thing is of, by its name. */
+export type InWorld = { readonly world: string };
+
 /** What a hash opens: a world, and the pose in it when the hash names one. */
-export type Place = { readonly world: string; readonly pose?: Pose };
+export type Place = InWorld & { readonly pose?: Pose };
 
 /**
  * The place a URL hash (`location.hash`, `#` included or not) opens:

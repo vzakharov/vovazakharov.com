@@ -1,29 +1,50 @@
 /**
  * Pointer gestures on the stage: pan by dragging the background or scrolling,
  * zoom with ctrl or a pinch, drag an item to move it or its corner to resize
- * it, double-click to add a sticky or edit a text. A press on a link in an
- * item's text is the link's alone.
+ * it, double-click to add a sticky or edit a text. Shift-, cmd- or ctrl-click
+ * adds an item to the selection or takes it out, and dragging any picked item
+ * moves them all. A zone moves with what lies inside it, alone with alt held. A
+ * press on a link in an item's text is the link's alone.
  */
 import { pick } from '@/kernel/shared/lib/collections';
+import type { WithId } from '@/kernel/shared/typings';
 
 import type { Centred, Distant, Point, Zoomed } from '@/scene/shared/lib/plane';
 
+import type { Item } from '@/board/entities/item';
+
 import { toWorld, zoomAt } from '../../camera/index.ts';
-import { itemIdAt, onLink } from '../lib/dom.ts';
+import { itemIdAt, membersOf, onLink } from '../lib/dom.ts';
 import type { Board, WithCamera } from '../model/board.ts';
 import { addSticky, pickLineEnd, startEditing } from './actions.ts';
-import { find, nodeOf, select } from './view.ts';
+import {
+  find,
+  findPlaced,
+  nodeOf,
+  placed,
+  rectOf,
+  select,
+  toggle,
+} from './view.ts';
 import { applyCamera, screenPoint } from './viewport.ts';
 
+/**
+ * A drag holds ids and numbers, never nodes: a snapshot arriving mid-drag
+ * re-renders the world, and a detached node reads its offsets as 0, so the
+ * drop is computed from where the drag began plus how far it went.
+ */
 type Drag =
   | { kind: 'pan'; start: Point; camera: Zoomed }
   | {
       kind: 'move';
+      /** The item under the pointer. */
       id: string;
       start: Point;
-      origin: Point;
-      node: HTMLElement;
+      /** How far the items have gone, in world units. */
+      offset: Point;
       moved: boolean;
+      /** Every picked item, and what each zone among them holds unless alt is held. */
+      carried: Carried[];
     }
   | {
       kind: 'resize';
@@ -31,8 +52,25 @@ type Drag =
       start: Point;
       w: number;
       h: number;
-      node: HTMLElement;
+      /** The size the drag has reached. */
+      size: { w: number; h: number };
+      zone: boolean;
     };
+
+/** A moving item, and where it stood when the drag began. */
+type Carried = WithId & { grabbedAt: Point };
+
+const placeNode = (board: Board, id: string, at: Point): void => {
+  const node = nodeOf(board, id);
+  if (node === null) return;
+  node.style.left = `${at.x}px`;
+  node.style.top = `${at.y}px`;
+};
+
+const shifted = (at: Point, by: Point): Point => ({
+  x: Math.round(at.x + by.x),
+  y: Math.round(at.y + by.y),
+});
 
 type Pinch = Distant & WithCamera & Centred;
 
@@ -52,33 +90,72 @@ function dragged(board: Board, drag: Drag, point: Point): void {
     applyCamera(board, true);
   } else if (drag.kind === 'move') {
     if (Math.hypot(dx, dy) > 3) drag.moved = true;
-    drag.node.style.left = `${drag.origin.x + dx / zoom}px`;
-    drag.node.style.top = `${drag.origin.y + dy / zoom}px`;
+    drag.offset = { x: dx / zoom, y: dy / zoom };
+    for (const { id, grabbedAt } of drag.carried)
+      placeNode(board, id, shifted(grabbedAt, drag.offset));
   } else {
-    drag.node.style.width = `${Math.max(80, drag.w + dx / zoom)}px`;
-    if (drag.node.classList.contains('zone'))
-      drag.node.style.height = `${Math.max(80, drag.h + dy / zoom)}px`;
+    drag.size = {
+      w: Math.round(Math.max(80, drag.w + dx / zoom)),
+      h: Math.round(Math.max(80, drag.h + dy / zoom)),
+    };
+    const node = nodeOf(board, drag.id);
+    if (node === null) return;
+    node.style.width = `${drag.size.w}px`;
+    if (drag.zone) node.style.height = `${drag.size.h}px`;
   }
 }
 
-/** The item a finished move or resize leaves, written back. */
+/** What a zone holds, as it is drawn now; nothing for any other item. */
+function heldBy(board: Board, item: Item): string[] {
+  if (item.kind !== 'zone') return [];
+  const zone = rectOf(board, item.id);
+  if (zone === undefined) return [];
+  const rects = placed(board).flatMap(({ id }) => {
+    const rect = rectOf(board, id);
+    return rect === undefined ? [] : [{ id, rect }];
+  });
+  return membersOf({ ...pick(item, 'id'), rect: zone }, rects);
+}
+
+/** The picked items, each once, and with `withHeld` what each zone among them holds. */
+function carriedOf(board: Board, withHeld: boolean): Carried[] {
+  const ids = new Set(board.picked);
+  if (withHeld)
+    for (const id of board.picked) {
+      const item = find(board, id);
+      if (item !== undefined)
+        for (const held of heldBy(board, item)) ids.add(held);
+    }
+  return [...ids].flatMap((id) => {
+    const item = findPlaced(board, id);
+    return item === undefined ? [] : [{ id, grabbedAt: pick(item, 'x', 'y') }];
+  });
+}
+
+/** The items a finished move or resize leaves, written back. */
 function dropped(board: Board, drag: Drag): void {
   if (drag.kind === 'pan') return;
-  const item = find(board, drag.id);
-  if (item === undefined || item.kind === 'line') return;
   if (drag.kind === 'move') {
-    if (drag.moved)
-      board.store.write?.({
-        ...item,
-        x: drag.node.offsetLeft,
-        y: drag.node.offsetTop,
-      });
+    // A plain click on one of several picked items picks it alone.
+    if (!drag.moved) {
+      if (board.picked.size > 1) select(board, drag.id);
+      return;
+    }
+    const writes = drag.carried.flatMap(({ id, grabbedAt }) => {
+      const item = findPlaced(board, id);
+      return item === undefined
+        ? []
+        : [{ ...item, ...shifted(grabbedAt, drag.offset) }];
+    });
+    for (const written of writes) board.store.write?.(written);
     return;
   }
+  const item = findPlaced(board, drag.id);
+  if (item === undefined) return;
   board.store.write?.(
     item.kind === 'zone'
-      ? { ...item, w: drag.node.offsetWidth, h: drag.node.offsetHeight }
-      : { ...item, w: drag.node.offsetWidth },
+      ? { ...item, ...drag.size }
+      : { ...item, ...pick(drag.size, 'w') },
   );
 }
 
@@ -99,15 +176,14 @@ export function wireGestures(board: Board): void {
   }
 
   function startItemDrag(event: PointerEvent, id: string, point: Point): void {
-    select(board, id);
-    const item = find(board, id);
+    if (event.shiftKey || event.metaKey || event.ctrlKey) {
+      toggle(board, id);
+      return;
+    }
+    if (!board.picked.has(id)) select(board, id);
+    const item = findPlaced(board, id);
     const node = nodeOf(board, id);
-    if (
-      board.store.write === undefined ||
-      item === undefined ||
-      item.kind === 'line' ||
-      node === null
-    )
+    if (board.store.write === undefined || item === undefined || node === null)
       return;
     board.stage.setPointerCapture(event.pointerId);
     drag =
@@ -119,9 +195,17 @@ export function wireGestures(board: Board): void {
             start: point,
             w: node.offsetWidth,
             h: node.offsetHeight,
-            node,
+            size: { w: node.offsetWidth, h: node.offsetHeight },
+            zone: item.kind === 'zone',
           }
-        : { kind: 'move', id, start: point, origin: item, node, moved: false };
+        : {
+            kind: 'move',
+            id,
+            start: point,
+            offset: { x: 0, y: 0 },
+            moved: false,
+            carried: carriedOf(board, !event.altKey),
+          };
   }
 
   board.stage.addEventListener('pointerdown', (event) => {

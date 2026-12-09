@@ -28,12 +28,9 @@ function playwrightBuilds(
     );
 }
 
-/**
- * Chromium is preinstalled in the agent environment and on most dev machines,
- * so a render is pointed at it rather than left to download its own.
- */
-export function findChromium(): string {
-  const candidates = [
+/** Every full Chromium a render may take, in the order it prefers them. */
+function fullBrowsers(): string[] {
+  return [
     process.env['PUPPETEER_EXECUTABLE_PATH'],
     ...playwrightBuilds('chromium', [
       ['chrome-linux', 'chrome'],
@@ -44,7 +41,21 @@ export function findChromium(): string {
     '/usr/bin/google-chrome',
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   ].filter((candidate): candidate is string => candidate !== undefined);
+}
 
+function headlessShells(): string[] {
+  return playwrightBuilds('chromium_headless_shell', [
+    ['chrome-linux', 'headless_shell'],
+    ['chrome-headless-shell-linux64', 'chrome-headless-shell'],
+  ]);
+}
+
+/**
+ * Chromium is preinstalled in the agent environment and on most dev machines,
+ * so a render is pointed at it rather than left to download its own.
+ */
+export function findChromium(): string {
+  const candidates = fullBrowsers();
   const found = candidates.find((candidate) => fs.existsSync(candidate));
 
   if (found === undefined) {
@@ -63,10 +74,20 @@ export function findChromium(): string {
  * `--window-size` and crops the bottom of a card.
  */
 export function findScreenshotChromium(): string {
-  const shell = playwrightBuilds('chromium_headless_shell', [
-    ['chrome-linux', 'headless_shell'],
-    ['chrome-headless-shell-linux64', 'chrome-headless-shell'],
-  ]).find((candidate) => fs.existsSync(candidate));
+  const shell = headlessShells().find((candidate) => fs.existsSync(candidate));
 
   return shell ?? findChromium();
+}
+
+/**
+ * Every browser on disk a script may fall back through, `findChromium()`'s
+ * answer first: `PUPPETEER_EXECUTABLE_PATH` when set, the full builds newest
+ * first, then the headless shells newest first. The variable leads rather than
+ * excludes because the cloud image sets it in every session, to whichever
+ * build it ships, which no one there chose and none can change.
+ */
+export function chromiumCandidates(): string[] {
+  return [...new Set([...fullBrowsers(), ...headlessShells()])].filter(
+    (candidate) => fs.existsSync(candidate),
+  );
 }
