@@ -16,7 +16,7 @@ I count visits with my own copy of [Umami](https://umami.is), hosted at stats.vo
 
 When you sign in to the cube with Google, Google hands the page your account’s ID, your name and your email address — what the `openid`, `profile` and `email` scopes allow, and nothing else. The cube keeps the ID alone: the name and the email address are dropped in your browser, never stored or sent anywhere. The site cannot read your mail, contacts, files or anything else in your Google account, and it never sees your password.
 
-The account ID is how the cube knows it is you when you come back, and what it keeps your cubes and rooms under. The cube’s account window shows it to you. For now the cube keeps all of it in your browser, so it never leaves your device.
+The account ID is how the cube knows it is you when you come back, and what it keeps your cubes and rooms under. The cube’s account window shows it to you. The cube keeps all of it in your browser, so it never leaves your device.
 
 The sign-in button is Google’s own, loaded from Google whenever the cube’s start menu offers it, so Google learns that you opened the cube even if you never sign in. What Google does with that is under [its own privacy policy](https://policies.google.com/privacy).
 

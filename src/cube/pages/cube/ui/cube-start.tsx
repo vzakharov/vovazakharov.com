@@ -14,7 +14,6 @@ const onHashChange = (onChange: () => void): (() => void) => {
   };
 };
 
-/** Whether this page's URL already says where the walk starts. */
 const urlStarts = (): boolean =>
   startsItself(
     new URLSearchParams(globalThis.location.search),
