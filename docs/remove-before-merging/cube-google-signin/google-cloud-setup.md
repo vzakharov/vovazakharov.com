@@ -27,8 +27,15 @@ The **client ID**, `<digits>-<hash>.apps.googleusercontent.com`. It is public â€
 
 ## Result
 
-- Project:
-- Client ID:
+- Project: `vovazakharov-cube`, on vzakharov@gmail.com. Branding as above,
+  plus `vovazakharov.com` as its authorized domain, which the home-page link
+  requires.
+- Client ID: `18246550828-o6nqegsrcase97uu6v1hmcb24ogim57n.apps.googleusercontent.com`
+  (Web application `cube`, the five origins above, no redirect URIs).
+- Publishing status: **still Testing.** The console keeps "Publish app" disabled
+  ("complete your configuration on the Branding page") with only the privacy
+  policy link left empty, so publishing waits on a privacy page. Until then,
+  only test users listed under Audience can sign in.
 
 ## Optional, same sitting: Cloudflare
 
