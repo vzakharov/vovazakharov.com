@@ -31,6 +31,9 @@ export const COLLECTION_INTROS = introRegistry({
     description:
       'Long-form write-ups of work I have shipped, with the numbers behind them.',
   },
+  legal: {
+    description: 'What this site keeps about you, and on what terms.',
+  },
 });
 
 /** A collection with an index page of its own — the registry's keys, so the two cannot drift. */
