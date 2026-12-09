@@ -30,8 +30,8 @@ const CHALK = hsl(20, 0.25, 0.12);
 /** A plaque on floor `n` as a canvas to upload: `SAYS` over `when`, in `hand`. */
 function drawPlaque(n: number, hand: number, when: string): OffscreenCanvas {
   const { canvas, write } = letteredBoard(n, WOOD, GRAIN, PLANK_TALL);
-  write(SAYS, 40, CHALK, 0.36, hand);
-  write(when, 46, CHALK, 0.7, hand);
+  write(SAYS, 40, CHALK, 0.36, { hand });
+  write(when, 46, CHALK, 0.7, { hand });
   return canvas;
 }
 

@@ -12,11 +12,8 @@ import {
   type Signed,
   type SignKind,
 } from '@/cube/entities/world';
-<<<<<<< HEAD
 import { buy as buyRoom } from '@/cube/features/account';
-=======
 import { Atlas, type AtlasCopy } from '@/cube/features/atlas';
->>>>>>> origin/main
 import type { Said } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';

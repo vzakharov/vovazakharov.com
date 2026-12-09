@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-<<<<<<< HEAD:src/cube/pages/cube/ui/drowsy-settings.test.ts
-import { drowsiness } from './drowsy-settings';
-=======
 import { drowsiness } from './settings';
->>>>>>> origin/main:src/gpu/shared/temporal/settings.test.ts
 
 describe('drowsiness', () => {
   it('starts drowsy, at a ninth of the pixels and the drowsiness given', () => {

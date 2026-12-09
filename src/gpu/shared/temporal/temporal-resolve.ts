@@ -3,20 +3,6 @@
 import { installGlobal } from '@/kernel/shared/console';
 import type { CanDispose, Sized } from '@/kernel/shared/typings';
 
-<<<<<<< HEAD:src/cube/pages/cube/ui/drowsy-eye.ts
-import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
-import type { Seen } from '@/cube/shared/lib/vec';
-import { assemble } from '@/cube/shared/shader';
-
-import { inverse } from '../lib/matrix';
-import { SCENE_FORMAT } from './bloom';
-import { COVER } from './cover.shader.generated';
-import { jitterOf, lowSizeOf, type Share, shifted } from './drowsy-phases';
-import { DROWSY_RESOLVE } from './drowsy-resolve.shader.generated';
-import { drowsiness } from './drowsy-settings';
-import { installConsole } from './page-console';
-import { beginRepeat, type Repeat, repeatsOf } from './slowdown';
-=======
 import {
   beginRepeat,
   COVER,
@@ -35,7 +21,6 @@ import {
 } from './phases';
 import { drowsiness } from './settings';
 import { TEMPORAL_RESOLVE } from './temporal-resolve.shader.generated';
->>>>>>> origin/main:src/gpu/shared/temporal/temporal-resolve.ts
 
 /** What each pixel's trust in its history is kept as. */
 const TRUST_FORMAT: GPUTextureFormat = 'r16float';

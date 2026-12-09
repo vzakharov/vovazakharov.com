@@ -18,6 +18,6 @@ export function drawBoard(
   const { board, ink, price } = signOf(n, sold);
   const { canvas, write } = letteredBoard(n, board, ink);
   write(title.toUpperCase(), 60, ink, 0.36);
-  write(line, 50, price, 0.7, lead);
+  write(line, 50, price, 0.7, { lead });
   return canvas;
 }

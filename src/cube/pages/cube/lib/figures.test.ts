@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-<<<<<<< HEAD
-import { formatCubes, formatLength } from './figures';
-=======
-import { formatLength, formatPrice, formatWait } from './figures';
->>>>>>> origin/main
+import { formatCubes, formatLength, formatWait } from './figures';
 
 describe('formatCubes', () => {
   it('groups a count in thousands', () => {

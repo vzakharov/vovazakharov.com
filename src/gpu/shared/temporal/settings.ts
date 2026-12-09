@@ -1,10 +1,6 @@
 import { z } from 'zod';
 
-<<<<<<< HEAD:src/cube/pages/cube/ui/drowsy-settings.ts
-import { SHARES } from './drowsy-phases';
-=======
 import { SHARES } from './phases';
->>>>>>> origin/main:src/gpu/shared/temporal/settings.ts
 
 /** The most the slowdown repeats a frame: past it a GPU risks a reset. */
 const SLOWEST = 16;

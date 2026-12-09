@@ -31,24 +31,16 @@ type Lettered = {
     colour: Rgb,
     height: number,
   ) => void;
-<<<<<<< HEAD
-  /** `text` inked the same way, in the floor's script, after `lead` if given. */
-=======
   /**
-   * `text` inked the same way, in the floor's script; given a `hand`,
-   * scrawled in it.
+   * `text` inked the same way, in the floor's script: after `lead` if given,
+   * and scrawled in `hand` if given.
    */
->>>>>>> origin/main
   write: (
     text: string,
     cap: number,
     colour: Rgb,
     height: number,
-<<<<<<< HEAD
-    lead?: Glyph,
-=======
-    hand?: number,
->>>>>>> origin/main
+    how?: { lead?: Glyph; hand?: number },
   ) => void;
 };
 
@@ -84,22 +76,17 @@ export function letteredBoard(
   return {
     canvas,
     ink,
-<<<<<<< HEAD
-    write: (text, cap, colour, height, lead) => {
+    write: (text, cap, colour, height, { lead, hand } = {}) => {
       const shift = lead?.advance ?? 0;
+      const lines = placedAt(strokes(text, script), 1, shift);
+      const drawn = hand === undefined ? lines : scrawled(lines, hand);
       ink(
-        [...(lead?.lines ?? []), ...placedAt(strokes(text, script), 1, shift)],
+        [...(lead?.lines ?? []), ...drawn],
         shift + measure(text, script),
         cap,
         colour,
         height,
       );
-=======
-    write: (text, cap, colour, height, hand) => {
-      const lines = strokes(text, script);
-      const drawn = hand === undefined ? lines : scrawled(lines, hand);
-      ink(drawn, measure(text, script), cap, colour, height);
->>>>>>> origin/main
     },
   };
 }
