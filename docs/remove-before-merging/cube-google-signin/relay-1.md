@@ -65,12 +65,21 @@ expected to drive it there through Remote Control.
 
 - The old explainer artifact (2SWQ9U6AsDDXN73CdjTgW9) belongs to another
   account, so it can be neither republished nor watched from here.
+- The brief said Google publishes a basic-scope app without a privacy-policy
+  link. It does not: the console keeps "Publish app" disabled until Branding
+  has one.
 
 ## State
 
 - Branch `claude/cube-google-signin`, off `claude/cube-payments-gx5cag` at
-  ada95780, pushed, no PR. Its one commit adds
+  ada95780, pushed, no PR. The brief is
   `docs/remove-before-merging/cube-google-signin/google-cloud-setup.md`.
+- **The Console part is done**, by the operator's local session (9402aa3a,
+  merged in during this park): project `vovazakharov-cube`, client ID
+  `18246550828-o6nqegsrcase97uu6v1hmcb24ogim57n.apps.googleusercontent.com`,
+  five origins, no redirect URIs. The app is **still in Testing**: only test
+  users listed under Audience can sign in until a privacy-policy page exists
+  and its link is on the Branding page. Cloudflare: not recorded as done.
 - `claude/cube-payments-gx5cag` carries draft PR
   https://github.com/vzakharov/vovazakharov.com/pull/291, CONFLICTING with
   `main` (left for `/finalize`). Its PR body, squash proposal and QA checklist
@@ -103,13 +112,11 @@ https://claude.ai/artifact/HA3YHLCKizdQUTiYkEGfMg
 
 ## Next step
 
-Wait for the operator. He pulls `claude/cube-google-signin` on his Mac and
-starts Remote Control there. Once he says it is serving, attach with
-`list_computer_folders` then `request_computer_folder`, and walk the brief's
-Console steps on the Mac — unless his local session does them itself. With the
-client ID committed into the brief's Result section, write the Google sign-in
-code on this branch, replacing the key-file login, then fold the branch back
-into `claude/cube-payments-gx5cag` for PR 291.
+Wait for the operator. The client ID is in, so what is left is the Google
+sign-in code on this branch, replacing the key-file login, then folding the
+branch back into `claude/cube-payments-gx5cag` for PR 291. Raise with him, without
+deciding it for him: publishing the Google app needs a privacy-policy page on
+the site, since collecting the email is what that page is for.
 
 ## Last agent turn
 
