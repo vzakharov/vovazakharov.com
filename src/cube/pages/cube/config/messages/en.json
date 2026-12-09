@@ -92,5 +92,18 @@
     "unstorable": "This browser keeps nothing: sign in again when you come back.",
     "logOut": "Sign out",
     "close": "Close"
+  },
+  "menu": {
+    "title": "The Cube",
+    "play": "Play",
+    "continue": "Continue",
+    "about": "About",
+    "aboutText": [
+      "The Cube is a game you play in the browser: a cube of rooms on an island, each floor half the size of the one above, and one world for everyone in it — what you see from a spot is what anyone standing there sees at that moment.",
+      "Cubes buy rooms of your own. Signing in with Google gives you an account to keep your cubes and rooms under. The game takes your Google account’s ID, name and email address, and nothing else from it.",
+      "It needs a browser that draws with WebGPU, such as a recent Chrome, Edge or Safari."
+    ],
+    "privacy": "Privacy",
+    "credit": "© Vova Zakharov"
   }
 }

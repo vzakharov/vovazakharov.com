@@ -101,7 +101,6 @@ export function CubeCanvas({
     offeringRef.current = true;
     setAccountOpen(true);
   };
-  // Before the walk's effect, which reads the fragment this one may strip.
   const held = useAccount(openAccount);
   const {
     identity,

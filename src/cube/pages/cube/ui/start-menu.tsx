@@ -1,0 +1,76 @@
+'use client';
+
+import Link from 'next/link';
+
+import type COPY from '../config/messages/en.json';
+import { GoogleSignIn } from './google-sign-in';
+import classes from './start-menu.module.scss';
+import { useHeld } from './use-account';
+
+const PRIVACY_PATH = '/legal/privacy';
+
+const HOME_URL = 'https://vovazakharov.com';
+
+type StartMenuProps = {
+  menu: (typeof COPY)['menu'];
+  /** The account's words, whose `why` says why to sign in. */
+  account: (typeof COPY)['account'];
+  /** Leaves the menu for the walk: from its waking, or, `awake`, past it. */
+  onStart: (awake: boolean) => void;
+};
+
+/**
+ * The page's first screen, its every word in the static HTML so that a page
+ * with no WebGPU, and Google's check of the sign-in's home page, read it: the
+ * About text included, which a `<details>` keeps closed rather than unmounted.
+ */
+export function StartMenu({
+  menu: copy,
+  account: { why },
+  onStart,
+}: StartMenuProps) {
+  const { identity } = useHeld();
+  return (
+    <main className={classes['menu']}>
+      <h1 className={classes['title']}>{copy.title}</h1>
+      <nav className={classes['items']}>
+        {identity !== null && (
+          <button
+            type="button"
+            className={classes['item']}
+            onClick={() => {
+              onStart(true);
+            }}
+          >
+            {copy.continue}
+          </button>
+        )}
+        <button
+          type="button"
+          className={classes['item']}
+          onClick={() => {
+            onStart(false);
+          }}
+        >
+          {copy.play}
+        </button>
+      </nav>
+      {identity === null && (
+        <section className={classes['signIn']}>
+          <p>{why}</p>
+          <GoogleSignIn />
+        </section>
+      )}
+      <details className={classes['about']}>
+        <summary>{copy.about}</summary>
+        {copy.aboutText.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </details>
+      <footer className={classes['foot']}>
+        <Link href={PRIVACY_PATH}>{copy.privacy}</Link>
+        <a href={HOME_URL}>{copy.credit}</a>
+      </footer>
+    </main>
+  );
+}

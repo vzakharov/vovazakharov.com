@@ -1,6 +1,6 @@
 import COPY from '../config/messages/en.json';
-import { CubeCanvas } from './cube-canvas';
+import { CubeStart } from './cube-start';
 
 export function CubePage() {
-  return <CubeCanvas {...COPY} />;
+  return <CubeStart {...COPY} />;
 }

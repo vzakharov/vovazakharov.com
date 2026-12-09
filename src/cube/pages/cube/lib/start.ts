@@ -9,6 +9,7 @@ import {
 import { arrivedOn, EYE_HEIGHT } from '@/cube/features/player';
 
 import { type Follow, followAddress } from './fragment';
+import { PLAY_QUERY } from './play';
 
 /**
  * The query naming a floor the walk went to by its number rather than through
@@ -35,6 +36,16 @@ export type Start = Posed &
     resumable: boolean;
     ashore: 'asleep' | 'awake' | null;
   };
+
+/**
+ * Whether the URL already says where the walk starts — a script's `?play`, a
+ * cheat, or any fragment — so the start menu is passed by.
+ */
+export const startsItself = (
+  query: URLSearchParams,
+  fragment: string,
+): boolean =>
+  query.has(PLAY_QUERY) || query.has(CHEAT_QUERY) || fragment !== '';
 
 /**
  * Where the page starts. `?cheated_to=` wins over the fragment and starts on

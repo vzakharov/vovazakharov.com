@@ -1,0 +1,124 @@
+// The start menu: a game's title screen over the whole viewport, its words
+// lit on the dark like the cube's hint.
+.menu {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  background: radial-gradient(
+    ellipse at 50% 38%,
+    rgb(40 58 84 / 100%) 0%,
+    rgb(12 16 26 / 100%) 62%,
+    rgb(4 5 9 / 100%) 100%
+  );
+  color: rgb(255 255 255 / 92%);
+  text-align: center;
+  font:
+    15px / 1.5 system-ui,
+    sans-serif;
+}
+
+.title {
+  margin: 0 0 12px;
+  font-size: clamp(40px, 9vw, 88px);
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 24px rgb(150 190 255 / 45%),
+    0 2px 4px rgb(0 0 0 / 80%);
+
+  // The tracking trails the last letter; this sets the word back on centre.
+  margin-right: -0.3em;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+// A menu item: bare words, a marker before the one under the pointer or focus.
+.item {
+  position: relative;
+  padding: 6px 28px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+  cursor: pointer;
+
+  &::before {
+    content: '▸';
+    position: absolute;
+    left: 4px;
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: rgb(255 255 255 / 100%);
+    outline: none;
+
+    &::before {
+      opacity: 1;
+    }
+  }
+}
+
+.signIn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+
+  p {
+    margin: 0;
+    color: rgb(255 255 255 / 75%);
+  }
+}
+
+.about {
+  max-width: 36em;
+  color: rgb(255 255 255 / 75%);
+
+  summary {
+    cursor: pointer;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  p {
+    margin: 10px 0 0;
+    text-align: left;
+  }
+}
+
+// The quiet foot: the policy, and the way back to the site.
+.foot {
+  display: flex;
+  gap: 20px;
+  font-size: 12px;
+
+  a {
+    color: rgb(255 255 255 / 50%);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: rgb(255 255 255 / 85%);
+    }
+  }
+}

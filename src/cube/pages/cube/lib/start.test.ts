@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { encodeAddress, planted } from '@/cube/entities/world';
 
-import { startOf } from './start';
+import { startOf, startsItself } from './start';
 
 const NO_QUERY = new URLSearchParams();
 
@@ -43,5 +43,20 @@ describe('startOf', () => {
     assert.equal(start?.ashore, null);
     assert.equal(start.pose.n, 2);
     assert.equal(start.resumable, false);
+  });
+});
+
+describe('startsItself', () => {
+  it('leaves a bare /cube to the start menu', () => {
+    assert.equal(startsItself(NO_QUERY, ''), false);
+  });
+
+  it('passes the menu by for a script, a cheat or a fragment', () => {
+    assert.equal(startsItself(new URLSearchParams('play'), ''), true);
+    assert.equal(
+      startsItself(new URLSearchParams({ cheated_to: '3' }), ''),
+      true,
+    );
+    assert.equal(startsItself(NO_QUERY, 'awake'), true);
   });
 });
