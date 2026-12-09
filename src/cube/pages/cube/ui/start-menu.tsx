@@ -1,0 +1,75 @@
+'use client';
+
+import Link from 'next/link';
+import { useRef } from 'react';
+
+import { AUTHOR_URL } from '@/kernel/shared/config';
+import { fillSlots } from '@/kernel/shared/i18n';
+
+import type COPY from '../config/messages/en.json';
+import classes from './start-menu.module.scss';
+
+const PRIVACY_PATH = '/legal/privacy';
+
+/** The span of years the credit claims, `2026` or `2026–2028`. */
+export type WithCopyrightYears = { copyrightYears: string };
+
+type StartMenuProps = WithCopyrightYears & {
+  menu: (typeof COPY)['menu'];
+  /** Leaves the menu for the walk. */
+  onStart: () => void;
+};
+
+/**
+ * The page's first screen, its every word in the static HTML so that a page
+ * with no WebGPU, and Google's check of the sign-in's home page, read it: the
+ * About text included, in a `<dialog>` rendered closed rather than mounted on
+ * opening.
+ */
+export function StartMenu({
+  menu: copy,
+  copyrightYears: years,
+  onStart,
+}: StartMenuProps) {
+  const aboutRef = useRef<HTMLDialogElement>(null);
+  return (
+    <main className={classes['menu']}>
+      <h1 className={classes['title']}>{copy.title}</h1>
+      <nav className={classes['items']}>
+        <button type="button" className={classes['item']} onClick={onStart}>
+          {copy.play}
+        </button>
+      </nav>
+      <button
+        type="button"
+        className={classes['aboutOpen']}
+        onClick={() => {
+          aboutRef.current?.showModal();
+        }}
+      >
+        {copy.about}
+      </button>
+      <dialog
+        ref={aboutRef}
+        className={classes['about']}
+        aria-label={copy.about}
+      >
+        <div className={classes['aboutBody']}>
+          <h2>{copy.about}</h2>
+          {copy.aboutText.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+          <form method="dialog">
+            <button type="submit" className={classes['item']}>
+              {copy.close}
+            </button>
+          </form>
+        </div>
+      </dialog>
+      <footer className={classes['foot']}>
+        <Link href={PRIVACY_PATH}>{copy.privacy}</Link>
+        <a href={AUTHOR_URL}>{fillSlots(copy.credit, { years })}</a>
+      </footer>
+    </main>
+  );
+}
