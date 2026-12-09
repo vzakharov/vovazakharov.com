@@ -4,7 +4,7 @@ Proposed squash body:
 The cube's rooms were priced in dollars and bought with no account, so
 nothing about a purchase could outlive the page. This is the first step
 toward real ownership, taken entirely in the browser: an in-game
-currency, кубики, and an identity to hold it.
+currency, кубики, an account to hold it, and a front door to the game.
 
 Prices are whole кубики, one standing for a dollar, rounded to three
 significant figures, under a mark of their own: an isometric cube with
@@ -12,18 +12,19 @@ one pip, defined once as polylines that the sign boards ink with their
 lettering's nib and the dialogs draw as SVG. Sale signs shrink to 1 x
 0.5 m.
 
-The identity is a 12-word phrase whose Ed25519 public key is the id,
-so a server can later verify the same player without ever having held
-a secret. It is kept by any of four ways: shown once, remembered in
-this browser, saved to the password manager, or carried to another
-device as a #login= link that the page strips before reading its
-fragment as an address. cube.giveCubes() in the console creates or
-restores one and credits кубики; cube.account() opens it; a balance
-badge shows what is left.
+The account is a Google sign-in. The page checks the ID token's issuer,
+audience and expiry and keeps its subject alone as the account ID; the
+name and email in the token are never read. cube.giveCubes() in the
+console credits кубики, cube.account() opens the account, and a badge
+shows the balance. The balance and the rooms bought live in this
+browser's storage under that ID, so they are still a demo: the mint is
+open to anyone and worth nothing until a server keeps the ledger.
 
-The balance and the rooms bought live in this browser's storage, keyed
-by id, so they are still a demo: the mint is open to anyone and worth
-nothing until a server keeps the ledger.
+/cube now opens on a start menu, in the page's static HTML and indexed:
+Play, Continue for a signed-in player, the sign-in button, an About
+window, and a link to the site's privacy policy, which now says what
+the cube keeps and what Google sees. A ?play, the cheat or an address
+in the fragment skips the menu.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
