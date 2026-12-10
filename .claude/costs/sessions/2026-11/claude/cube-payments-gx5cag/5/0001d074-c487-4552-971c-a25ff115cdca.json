@@ -1,23 +1,29 @@
 {
   "total": {
-    "inputTokens": 49,
+    "inputTokens": 88,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 104487,
-    "cacheReadTokens": 3188757,
-    "outputTokens": 13223,
-    "thinkingTokens": 2654,
-    "responses": 24,
-    "costUsd": 1.7383034
+    "cacheWrite1hTokens": 132691,
+    "cacheReadTokens": 6990893,
+    "outputTokens": 21810,
+    "thinkingTokens": 5100,
+    "responses": 45,
+    "costUsd": 2.8962586
   },
   "estimate": {
-    "at": "2026-12-10T09:43:28.533Z",
-    "subjectLine": "feat: sync #291 with main after the #304 carve-out",
+    "at": "2026-12-10T09:48:43.842Z",
+    "subjectLine": "feat: sync #291 with main, and settle where purchases are kept",
     "parts": [
       {
         "hours": 1.5,
         "grade": "senior",
         "role": "developer",
         "comment": "five add/add and content conflicts between #304's trimmed menu and #291's sign-in version need judgement of which side each line takes"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "re-fitting the purchase store's design to Google identities weighs privacy in a public repo against what a static site can trust"
       }
     ],
     "comment": null
@@ -48,18 +54,18 @@
   "url": "https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa",
   "operator": null,
   "firstResponseAt": "2026-12-10T09:42:21.102Z",
-  "lastResponseAt": "2026-12-10T09:47:43.601Z",
+  "lastResponseAt": "2026-12-10T09:56:02.636Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 49,
+    "inputTokens": 88,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 104487,
-    "cacheReadTokens": 3188757,
-    "outputTokens": 13223,
-    "thinkingTokens": 2654,
-    "responses": 24,
-    "costUsd": 1.7383034
+    "cacheWrite1hTokens": 132691,
+    "cacheReadTokens": 6990893,
+    "outputTokens": 21810,
+    "thinkingTokens": 5100,
+    "responses": 45,
+    "costUsd": 2.8962586
   },
   "subagents": {
     "inputTokens": 0,
@@ -73,14 +79,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 49,
+      "inputTokens": 88,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 104487,
-      "cacheReadTokens": 3188757,
-      "outputTokens": 13223,
-      "thinkingTokens": 2654,
-      "responses": 24,
-      "costUsd": 1.7383034
+      "cacheWrite1hTokens": 132691,
+      "cacheReadTokens": 6990893,
+      "outputTokens": 21810,
+      "thinkingTokens": 5100,
+      "responses": 45,
+      "costUsd": 2.8962586
     }
   },
   "warnings": [],
@@ -96,10 +102,10 @@
   "branchLines": {
     ".prettierignore": 5,
     ".html": 217,
-    ".md": 836,
-    ".ts": 513,
-    ".json": 26,
-    ".tsx": 407,
-    ".scss": 43
+    ".md": 828,
+    ".ts": 506,
+    ".json": 16,
+    ".tsx": 370,
+    ".scss": 40
   }
 }
