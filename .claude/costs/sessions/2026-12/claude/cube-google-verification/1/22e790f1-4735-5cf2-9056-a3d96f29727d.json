@@ -10,26 +10,20 @@
     "costUsd": 26.564344400000007
   },
   "estimate": {
-    "at": "2026-12-09T17:15:40.848Z",
-    "subjectLine": "feat: sign in to the cube with Google, open /cube on a start menu",
+    "at": "2026-12-10T09:43:26.221Z",
+    "subjectLine": "feat: Google sign-in, start menu and the #304 verification carve-out",
     "parts": [
       {
-        "hours": 1.5,
+        "hours": 6.0,
         "grade": "senior",
         "role": "developer",
-        "comment": "Swapping a key-file account for Google ID tokens touches identity, storage and the dialog, with the token's claims checked at the boundary and the old crypto removed"
+        "comment": "Google Identity Services, an account model and a start menu, merged across a conflicting main, need someone who owns the cube's client code"
       },
       {
-        "hours": 1.0,
-        "grade": "senior",
-        "role": "game-designer",
-        "comment": "A title screen that must read as a game yet carry every word Google's checker wants in static HTML, with Play, Continue and About each deciding where the walk starts"
-      },
-      {
-        "hours": 0.5,
-        "grade": "senior",
-        "role": "architect",
-        "comment": "Merging main's rework into the branch and fitting the client ID, policy and DNS to Google's brand verification"
+        "hours": 1.5,
+        "grade": "middle",
+        "role": "copywriter",
+        "comment": "the About text and privacy policy must say exactly what the game stores"
       }
     ],
     "comment": null
