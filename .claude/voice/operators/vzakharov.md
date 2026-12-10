@@ -28,6 +28,11 @@ handoff to a new session runs only when he asks for it by name. Parking is not a
 handoff, so `/relay park` runs whenever the keepalive calls for it: «парковать
 можно, релеи и парковка -- разные вещи».
 
+A design discussion stays open for as long as he keeps it going: answer the
+point raised without summing up "the design" or closing on "should I write this
+up?" — «let's avoid jumping to conclusions». A long thread means the question
+matters to him, not that it needs a full stop.
+
 Stop-words, in anything written for me to read — chat, plans, boards, PRs —
 because each marks slop, text produced rather than meant: "load-bearing" (say
 what the thing holds up), "quietly" (say what happened and who did not notice).
