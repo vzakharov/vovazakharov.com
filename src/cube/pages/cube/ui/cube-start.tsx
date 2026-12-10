@@ -3,7 +3,11 @@
 import { useState, useSyncExternalStore } from 'react';
 
 import type COPY from '../config/messages/en.json';
+<<<<<<< HEAD
 import { startsItself, writeAwake } from '../lib/start';
+=======
+import { startsItself } from '../lib/start';
+>>>>>>> origin/main
 import { CubeCanvas } from './cube-canvas';
 import { StartMenu, type WithCopyrightYears } from './start-menu';
 
@@ -14,7 +18,10 @@ const onHashChange = (onChange: () => void): (() => void) => {
   };
 };
 
+<<<<<<< HEAD
 /** Whether this page's URL already says where the walk starts. */
+=======
+>>>>>>> origin/main
 const urlStarts = (): boolean =>
   startsItself(
     new URLSearchParams(globalThis.location.search),
@@ -35,8 +42,12 @@ export function CubeStart(copy: typeof COPY & WithCopyrightYears) {
   return (
     <StartMenu
       {...copy}
+<<<<<<< HEAD
       onStart={(awake) => {
         if (awake) writeAwake();
+=======
+      onStart={() => {
+>>>>>>> origin/main
         setChosen(true);
       }}
     />
