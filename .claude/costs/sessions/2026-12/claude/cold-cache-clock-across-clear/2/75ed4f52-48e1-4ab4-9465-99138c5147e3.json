@@ -1,0 +1,104 @@
+{
+  "total": {
+    "inputTokens": 21,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 66208,
+    "cacheReadTokens": 1214040,
+    "outputTokens": 7059,
+    "thinkingTokens": 1215,
+    "responses": 11,
+    "costUsd": 0.9137360000000001
+  },
+  "estimate": {
+    "at": "2026-12-10T17:50:22.066Z",
+    "subjectLine": "docs: revive the cold session and weigh repo-vs-database for the cube",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "judging whether repo-held state fits a payments design takes someone who has run both"
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "analyst",
+        "comment": "rebuilding a 20-turn thread across three branches is reading work"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "Write",
+    "endedOn": "docs/remove-before-merging/cold-cache-clock-across-clear/revive.md",
+    "endedAt": "2026-12-10T17:49:54.151Z",
+    "contextTokens": 123887,
+    "spend": {
+      "inputTokens": 15,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 61686,
+      "cacheReadTokens": 840527,
+      "outputTokens": 2610,
+      "thinkingTokens": 618,
+      "responses": 8,
+      "costUsd": 0.7138534000000001
+    }
+  },
+  "sessionId": "75ed4f52-48e1-4ab4-9465-99138c5147e3",
+  "branch": "claude/cold-cache-clock-across-clear",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa",
+  "operator": null,
+  "firstResponseAt": "2026-12-10T17:49:26.253Z",
+  "lastResponseAt": "2026-12-10T17:50:37.902Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 21,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 66208,
+    "cacheReadTokens": 1214040,
+    "outputTokens": 7059,
+    "thinkingTokens": 1215,
+    "responses": 11,
+    "costUsd": 0.9137360000000001
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 21,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 66208,
+      "cacheReadTokens": 1214040,
+      "outputTokens": 7059,
+      "thinkingTokens": 1215,
+      "responses": 11,
+      "costUsd": 0.9137360000000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 26,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 877,
+    ".py": 26
+  }
+}
