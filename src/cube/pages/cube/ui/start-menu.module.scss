@@ -1,0 +1,158 @@
+$font:
+  15px / 1.5 system-ui,
+  sans-serif;
+
+// A button that is its words alone, lit full under the pointer or focus.
+%bare-button {
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: rgb(255 255 255 / 100%);
+  }
+}
+
+// The start menu: a game's title screen over the whole viewport, its words
+// lit on the dark like the cube's hint. The title's and the foot's auto
+// margins share the free height, so the menu sits centred above a foot on
+// the bottom edge, and on a short screen both fall to nothing.
+.menu {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  background: radial-gradient(
+    ellipse at 50% 38%,
+    rgb(40 58 84 / 100%) 0%,
+    rgb(12 16 26 / 100%) 62%,
+    rgb(4 5 9 / 100%) 100%
+  );
+  color: rgb(255 255 255 / 92%);
+  text-align: center;
+  font: $font;
+}
+
+.title {
+  margin: auto 0 12px;
+  font-size: clamp(40px, 9vw, 88px);
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 24px rgb(150 190 255 / 45%),
+    0 2px 4px rgb(0 0 0 / 80%);
+
+  // The tracking trails the last letter; this sets the word back on centre.
+  margin-right: -0.3em;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+// A menu item: bare words, a marker before the one under the pointer or focus.
+.item {
+  @extend %bare-button;
+
+  position: relative;
+  padding: 6px 28px;
+  color: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+
+  &::before {
+    content: '▸';
+    position: absolute;
+    left: 4px;
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+
+    &::before {
+      opacity: 1;
+    }
+  }
+}
+
+.aboutOpen {
+  @extend %bare-button;
+
+  padding: 4px 12px;
+  color: rgb(255 255 255 / 75%);
+}
+
+// The About window: the menu's own dark and light, over a dimmed menu.
+.about {
+  max-width: min(36em, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 8px;
+  background: rgb(10 14 22 / 100%);
+  color: rgb(255 255 255 / 85%);
+  font: $font;
+  box-shadow: 0 0 40px rgb(150 190 255 / 15%);
+
+  &::backdrop {
+    background: rgb(0 0 0 / 60%);
+  }
+}
+
+.aboutBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 28px 16px;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: 0.12em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  p {
+    margin: 0;
+    text-align: left;
+  }
+
+  form {
+    align-self: center;
+  }
+}
+
+// The quiet foot: the policy, and the way back to the site.
+.foot {
+  display: flex;
+  margin-top: auto;
+  gap: 20px;
+  font-size: 12px;
+
+  a {
+    color: rgb(255 255 255 / 50%);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: rgb(255 255 255 / 85%);
+    }
+  }
+}

@@ -1,6 +1,16 @@
+import { BUILD_YEAR } from '@/kernel/shared/config/index.server-only';
+
 import COPY from '../config/messages/en.json';
-import { CubeCanvas } from './cube-canvas';
+import { CubeStart } from './cube-start';
+
+/** The year the cube opened, where its copyright starts. */
+const FIRST_YEAR = 2026;
+
+const YEARS =
+  BUILD_YEAR > FIRST_YEAR
+    ? `${String(FIRST_YEAR)}–${String(BUILD_YEAR)}`
+    : String(FIRST_YEAR);
 
 export function CubePage() {
-  return <CubeCanvas {...COPY} />;
+  return <CubeStart {...COPY} copyrightYears={YEARS} />;
 }

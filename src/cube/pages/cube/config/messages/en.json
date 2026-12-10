@@ -78,5 +78,18 @@
     "buy": "Buy",
     "demo": "A demo: nothing is charged, and the room is yours only until the page reloads.",
     "close": "Close"
+  },
+  "menu": {
+    "title": "The Cube",
+    "play": "Play",
+    "about": "About",
+    "aboutText": [
+      "The Cube is a game you play in the browser: a cube of rooms, one world for everyone in it — what you see from a spot is what anyone standing there sees at that moment.",
+      "Soon you will be able to sign in with Google, for an account that keeps the lasting changes you make to the game’s world.",
+      "It needs a browser that draws with WebGPU, such as a recent Chrome, Edge or Safari."
+    ],
+    "close": "Close",
+    "privacy": "Privacy policy",
+    "credit": "© Vova Zakharov, {years}"
   }
 }
