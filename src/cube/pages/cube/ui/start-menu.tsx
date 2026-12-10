@@ -7,34 +7,22 @@ import { AUTHOR_URL } from '@/kernel/shared/config';
 import { fillSlots } from '@/kernel/shared/i18n';
 
 import type COPY from '../config/messages/en.json';
-<<<<<<< HEAD
 import type { AccountWorded } from './account-dialog';
 import { GoogleSignIn } from './google-sign-in';
 import classes from './start-menu.module.scss';
 import { useHeld } from './use-account';
-=======
-import classes from './start-menu.module.scss';
->>>>>>> origin/main
 
 const PRIVACY_PATH = '/legal/privacy';
 
 /** The span of years the credit claims, `2026` or `2026–2028`. */
 export type WithCopyrightYears = { copyrightYears: string };
 
-<<<<<<< HEAD
 type StartMenuProps = WithCopyrightYears &
   AccountWorded & {
     menu: (typeof COPY)['menu'];
     /** Leaves the menu for the walk: from its waking, or, `awake`, past it. */
     onStart: (awake: boolean) => void;
   };
-=======
-type StartMenuProps = WithCopyrightYears & {
-  menu: (typeof COPY)['menu'];
-  /** Leaves the menu for the walk. */
-  onStart: () => void;
-};
->>>>>>> origin/main
 
 /**
  * The page's first screen, its every word in the static HTML so that a page
@@ -44,23 +32,16 @@ type StartMenuProps = WithCopyrightYears & {
  */
 export function StartMenu({
   menu: copy,
-<<<<<<< HEAD
   account: { why },
   copyrightYears: years,
   onStart,
 }: StartMenuProps) {
   const { identity } = useHeld();
-=======
-  copyrightYears: years,
-  onStart,
-}: StartMenuProps) {
->>>>>>> origin/main
   const aboutRef = useRef<HTMLDialogElement>(null);
   return (
     <main className={classes['menu']}>
       <h1 className={classes['title']}>{copy.title}</h1>
       <nav className={classes['items']}>
-<<<<<<< HEAD
         {identity !== null && (
           <button
             type="button"
@@ -88,12 +69,6 @@ export function StartMenu({
           <GoogleSignIn />
         </section>
       )}
-=======
-        <button type="button" className={classes['item']} onClick={onStart}>
-          {copy.play}
-        </button>
-      </nav>
->>>>>>> origin/main
       <button
         type="button"
         className={classes['aboutOpen']}

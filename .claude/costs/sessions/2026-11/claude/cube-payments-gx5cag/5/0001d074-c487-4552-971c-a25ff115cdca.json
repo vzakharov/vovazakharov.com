@@ -1,0 +1,105 @@
+{
+  "total": {
+    "inputTokens": 49,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 104487,
+    "cacheReadTokens": 3188757,
+    "outputTokens": 13223,
+    "thinkingTokens": 2654,
+    "responses": 24,
+    "costUsd": 1.7383034
+  },
+  "estimate": {
+    "at": "2026-12-10T09:43:28.533Z",
+    "subjectLine": "feat: sync #291 with main after the #304 carve-out",
+    "parts": [
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "five add/add and content conflicts between #304's trimmed menu and #291's sign-in version need judgement of which side each line takes"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-10T09:42:47.967Z",
+    "contextTokens": 121942,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 52624,
+      "cacheReadTokens": 473338,
+      "outputTokens": 1426,
+      "thinkingTokens": 198,
+      "responses": 5,
+      "costUsd": 0.5442196
+    }
+  },
+  "sessionId": "0001d074-c487-4552-971c-a25ff115cdca",
+  "branch": "claude/cube-payments-gx5cag",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [
+    291
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa",
+  "operator": null,
+  "firstResponseAt": "2026-12-10T09:42:21.102Z",
+  "lastResponseAt": "2026-12-10T09:47:43.601Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 49,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 104487,
+    "cacheReadTokens": 3188757,
+    "outputTokens": 13223,
+    "thinkingTokens": 2654,
+    "responses": 24,
+    "costUsd": 1.7383034
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 49,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 104487,
+      "cacheReadTokens": 3188757,
+      "outputTokens": 13223,
+      "thinkingTokens": 2654,
+      "responses": 24,
+      "costUsd": 1.7383034
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 43,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".prettierignore": 5,
+    ".html": 217,
+    ".md": 836,
+    ".ts": 513,
+    ".json": 26,
+    ".tsx": 407,
+    ".scss": 43
+  }
+}
