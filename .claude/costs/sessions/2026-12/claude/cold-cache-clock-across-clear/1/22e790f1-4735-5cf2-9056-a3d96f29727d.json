@@ -1,0 +1,200 @@
+{
+  "total": {
+    "inputTokens": 853,
+    "cacheWrite5mTokens": 399563,
+    "cacheWrite1hTokens": 731776,
+    "cacheReadTokens": 76503726,
+    "outputTokens": 241833,
+    "thinkingTokens": 89347,
+    "responses": 427,
+    "costUsd": 27.992840200000003
+  },
+  "estimate": {
+    "at": "2026-12-10T09:43:26.221Z",
+    "subjectLine": "feat: Google sign-in, start menu and the #304 verification carve-out",
+    "parts": [
+      {
+        "hours": 6.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Google Identity Services, an account model and a start menu, merged across a conflicting main, need someone who owns the cube's client code"
+      },
+      {
+        "hours": 1.5,
+        "grade": "middle",
+        "role": "copywriter",
+        "comment": "the About text and privacy policy must say exactly what the game stores"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-09T15:09:24.163Z",
+    "contextTokens": 120790,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 56422,
+      "cacheReadTokens": 394158,
+      "outputTokens": 1100,
+      "thinkingTokens": 53,
+      "responses": 4,
+      "costUsd": 0.5522395999999999
+    }
+  },
+  "sessionId": "22e790f1-4735-5cf2-9056-a3d96f29727d",
+  "branch": "claude/cold-cache-clock-across-clear",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/relay take claude/cube-payments-gx5cag — exact prices and the explainer are pushed; the Google sign-in question is open",
+  "prs": [
+    291,
+    304
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-09T15:09:01.112Z",
+  "lastResponseAt": "2026-12-10T12:56:01.639Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": 4.407418799999999,
+  "ownTurns": {
+    "inputTokens": 687,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 731776,
+    "cacheReadTokens": 63478567,
+    "outputTokens": 181895,
+    "thinkingTokens": 57245,
+    "responses": 347,
+    "costUsd": 22.1905694
+  },
+  "subagents": {
+    "inputTokens": 166,
+    "cacheWrite5mTokens": 399563,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 13025159,
+    "outputTokens": 59938,
+    "thinkingTokens": 32102,
+    "responses": 80,
+    "costUsd": 5.8022708
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 853,
+      "cacheWrite5mTokens": 399563,
+      "cacheWrite1hTokens": 731776,
+      "cacheReadTokens": 76503726,
+      "outputTokens": 241833,
+      "thinkingTokens": 89347,
+      "responses": 427,
+      "costUsd": 27.992840200000003
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-09T17:09:17.098Z",
+      "trigger": "auto",
+      "compactedFrom": 258867,
+      "summaryChars": 15958,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube/pages/cube/ui/google-sign-in.tsx",
+        "endedAt": "2026-12-09T17:09:22.547Z",
+        "contextTokens": 123766,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 45323,
+          "cacheReadTokens": 65546,
+          "outputTokens": 382,
+          "thinkingTokens": 165,
+          "responses": 1,
+          "costUsd": 0.3833412
+        }
+      },
+      "rereads": {
+        "calls": 7,
+        "byTool": {
+          "Read": 7
+        },
+        "estimatedTokens": 17284,
+        "estimatedUsd": 0.453759
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-09T17:46:17.341Z",
+      "trigger": "auto",
+      "compactedFrom": 258041,
+      "summaryChars": 21609,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-09T17:47:53.777Z",
+        "contextTokens": 133193,
+        "spend": {
+          "inputTokens": 29,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 67278,
+          "cacheReadTokens": 1745168,
+          "outputTokens": 5134,
+          "thinkingTokens": 1651,
+          "responses": 14,
+          "costUsd": 0.9900536
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Bash": 1,
+          "Read": 1
+        },
+        "estimatedTokens": 8249,
+        "estimatedUsd": 0.1703886
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-09T19:37:53.426Z",
+      "trigger": "auto",
+      "compactedFrom": 257411,
+      "summaryChars": 15622,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "sites/vova/public/legal/privacy.md",
+        "endedAt": "2026-12-09T19:38:07.042Z",
+        "contextTokens": 133372,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 52224,
+          "cacheReadTokens": 65546,
+          "outputTokens": 880,
+          "thinkingTokens": 705,
+          "responses": 1,
+          "costUsd": 0.4485092
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 2,
+          "Bash": 1
+        },
+        "estimatedTokens": 12997,
+        "estimatedUsd": 0.17926920000000002
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 770,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
