@@ -7,26 +7,15 @@
 - **Draft:** yes
 - **Merged:** _not merged_
 - **Created:** 2026-11-18T14:17:07Z
-- **Updated:** 2026-12-11T10:19:24Z
+- **Updated:** 2026-12-11T10:25:37Z
 - **Closed:** _not closed_
 - **Labels:** _none_
 
 ---
 
-## Awaiting an answer: 10
+## Awaiting an answer: none
 
-_Unresolved threads whose newest post is a human's, and human reviews and comments that are new since the last export or that no agent post has followed (no export committed on the branch yet). Resolved threads never count; an `(agent)` tail is a reply already given._
-
-- **T03** `src/cube/features/account/model/account.ts`:224 — unresolved — last: @vzakharov (human) 2026-12-11T10:05:49Z — "hm, sounds good, any catch?" → [↓](#t03)
-- **T04** `.github/workflows/deploy.yml`:167 — unresolved — last: @vzakharov (human) 2026-12-11T09:54:10Z — "yep sounds worth it" → [↓](#t04)
-- **T05** `src/cube-server/app/api/index.ts`:1 — unresolved — last: @vzakharov (human) 2026-12-11T09:38:36Z — "putting here but it relates to the entire cube-server/ app:…" → [↓](#t05)
-- **T06** `docs/remove-before-merging/cube-payments-gx5cag/squash-message.md`:9 — unresolved — last: @vzakharov (human) 2026-12-11T09:55:22Z — "cubles" → [↓](#t06)
-- **T07** `docs/remove-before-merging/cube-payments-gx5cag/squash-message.md`:26 — unresolved — last: @vzakharov (human) 2026-12-11T09:56:21Z — "yeah no we need to not forget to disable that:)" → [↓](#t07)
-- **T08** `eslint/masd-boundaries.ts`:129 — unresolved — last: @vzakharov (human) 2026-12-11T09:57:29Z — "here, too, isn't naming it "workers/" confusing?" → [↓](#t08)
-- **T09** `sites/vova/public/legal/privacy.md`:49 — unresolved — last: @vzakharov (human) 2026-12-11T09:58:46Z — "1- what's "anything else"? 2- why aren't the lines 80-char'd…" → [↓](#t09)
-- **T10** `src/cube-server/app/api/answer.ts`:47 — unresolved — last: @vzakharov (human) 2026-12-11T09:59:52Z — "why abbreviate account to acct, is it industry standard?" → [↓](#t10)
-- **T11** `src/cube-server/entities/account/model/account-object.ts`:56 — unresolved — last: @vzakharov (human) 2026-12-11T10:02:05Z — "what's your take on # vs typescript private?" → [↓](#t11)
-- **T12** `src/cube-server/entities/account/model/record.ts`:35 — unresolved — last: @vzakharov (human) 2026-12-11T10:03:16Z — "no time-independent (or whatever that's called) equality che…" → [↓](#t12)
+_Unresolved threads whose newest post is a human's, and human reviews and comments that are new since the last export or that no agent post has followed (the export committed at d7bf580). Resolved threads never count; an `(agent)` tail is a reply already given._
 
 ---
 
@@ -164,16 +153,16 @@ _1 resolved thread omitted; re-run with `--include-resolved` to export it._
 
 - **T01** `src/cube/pages/cube/config/messages/en.json`:104 — unresolved — last: @vzakharov (agent) 2026-12-09T18:09:31Z — "Fixed in e9d4f15: the policy now says the account, its cubes…" → [↓](#t01)
 - **T02** `src/cube/pages/cube/lib/start.ts`:48 — unresolved — last: @vzakharov (agent) 2026-12-09T18:08:09Z — "<!-- five-percent proposal · an answer here is scored by .cl…" → [↓](#t02)
-- **T03** `src/cube/features/account/model/account.ts`:224 — unresolved — last: @vzakharov (human) 2026-12-11T10:05:49Z — "hm, sounds good, any catch?" → [↓](#t03)
-- **T04** `.github/workflows/deploy.yml`:167 — unresolved — last: @vzakharov (human) 2026-12-11T09:54:10Z — "yep sounds worth it" → [↓](#t04)
-- **T05** `src/cube-server/app/api/index.ts`:1 — unresolved — last: @vzakharov (human) 2026-12-11T09:38:36Z — "putting here but it relates to the entire cube-server/ app:…" → [↓](#t05)
-- **T06** `docs/remove-before-merging/cube-payments-gx5cag/squash-message.md`:9 — unresolved — last: @vzakharov (human) 2026-12-11T09:55:22Z — "cubles" → [↓](#t06)
-- **T07** `docs/remove-before-merging/cube-payments-gx5cag/squash-message.md`:26 — unresolved — last: @vzakharov (human) 2026-12-11T09:56:21Z — "yeah no we need to not forget to disable that:)" → [↓](#t07)
-- **T08** `eslint/masd-boundaries.ts`:129 — unresolved — last: @vzakharov (human) 2026-12-11T09:57:29Z — "here, too, isn't naming it "workers/" confusing?" → [↓](#t08)
-- **T09** `sites/vova/public/legal/privacy.md`:49 — unresolved — last: @vzakharov (human) 2026-12-11T09:58:46Z — "1- what's "anything else"? 2- why aren't the lines 80-char'd…" → [↓](#t09)
-- **T10** `src/cube-server/app/api/answer.ts`:47 — unresolved — last: @vzakharov (human) 2026-12-11T09:59:52Z — "why abbreviate account to acct, is it industry standard?" → [↓](#t10)
-- **T11** `src/cube-server/entities/account/model/account-object.ts`:56 — unresolved — last: @vzakharov (human) 2026-12-11T10:02:05Z — "what's your take on # vs typescript private?" → [↓](#t11)
-- **T12** `src/cube-server/entities/account/model/record.ts`:35 — unresolved — last: @vzakharov (human) 2026-12-11T10:03:16Z — "no time-independent (or whatever that's called) equality che…" → [↓](#t12)
+- **T03** `src/cube/features/account/model/account.ts`:224 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:49Z — "A few, none of them blocking: 1. **It runs on the implicit f…" → [↓](#t03)
+- **T04** `.github/workflows/deploy.yml`:202 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:38Z — "Done in 70d20ed6a, keyed on the bundle rather than on a path…" → [↓](#t04)
+- **T05** `src/cube-server/app/api/index.ts`:1 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:37Z — "**Why a separate app:** it runs in a different place, Cloudf…" → [↓](#t05)
+- **T06** `docs/remove-before-merging/cube-payments-gx5cag/squash-message.md`:9 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:40Z — "Cubles it is. c85c63e18 uses it in the game's English copy (…" → [↓](#t06)
+- **T07** `docs/remove-before-merging/cube-payments-gx5cag/squash-message.md`:26 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:41Z — "It's in the plan now as a merge gate (04d0de423): the Polar…" → [↓](#t07)
+- **T08** `eslint/masd-boundaries.ts`:129 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:42Z — "Yes. Here `workers/` reads like the browser's Web Workers, a…" → [↓](#t08)
+- **T09** `sites/vova/public/legal/privacy.md`:49 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:43Z — "1. It meant any other question or request about your data, a…" → [↓](#t09)
+- **T10** `src/cube-server/app/api/answer.ts`:47 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:45Z — "No. `acct` isn't standard enough to earn the abbreviation. 0…" → [↓](#t10)
+- **T11** `src/cube-server/entities/account/model/account-object.ts`:56 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:46Z — "I'd keep `#`. It stays private at run time, while TypeScript…" → [↓](#t11)
+- **T12** `src/cube-server/entities/account/model/record.ts`:35 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:47Z — "Constant-time, yes, and it isn't needed here. This compares…" → [↓](#t12)
 
 <a id="t01"></a>
 
@@ -306,11 +295,24 @@ Cost: a small static callback page under `/cube` that hands the window's answer 
 
 hm, sounds good, any catch?
 
+**@vzakharov (agent)** — 2026-12-11T10:25:49Z
+
+A few, none of them blocking:
+
+1. **It runs on the implicit flow** (`response_type=id_token token`). Google still serves it to browser apps, but OAuth 2.1 drops it, so it may be deprecated someday. The fallback then is the code flow, with the Worker exchanging the code. That still works without storing anything.
+2. **Every host needs its own redirect URI** in `vovazakharov-cube`: production, both previews and localhost. And a static callback page under `/cube` has to check the `state` and the `nonce` before it hands the tokens to the opener.
+3. **The button becomes ours**, drawn to Google's branding rules, which verification reviewers do check.
+4. **Returning players don't gain much.** Today the Drive popup opens once per page session anyway, so the change saves a click, not a window.
+
+The upside is bigger than the proposal said, though. With our own request we choose the scopes, so it can ask for `openid drive.appdata` and nothing else. Google's token then carries only the account ID, with no name, email or picture. That's the limit you asked about earlier, when we decided "let's not overthink" because Google's button can't do it. Google's script would also stop loading for visitors who never sign in, and the policy would lose that paragraph.
+
+I'd do it, as its own step before the wallets bite. Should I?
+
 ---
 
 <a id="t04"></a>
 
-### `.github/workflows/deploy.yml`:167 — unresolved
+### `.github/workflows/deploy.yml`:202 — unresolved
 
 ```diff
 @@ -137,10 +137,35 @@ jobs:
@@ -344,6 +346,10 @@ Cost: the path list has to name everything the Worker's bundle reads, and a merg
 
 yep sounds worth it
 
+**@vzakharov (agent)** — 2026-12-11T10:25:38Z
+
+Done in 70d20ed6a, keyed on the bundle rather than on a path list. The job bundles the Worker with a dry run and hashes `index.js` with `wrangler.jsonc`. It deploys only when the Actions cache has no record of that hash being deployed. So nothing needs to track what the Worker imports, and a deploy that failed is retried on the next run instead of being skipped. An evicted cache entry costs one redundant deploy.
+
 ---
 
 <a id="t05"></a>
@@ -355,6 +361,14 @@ yep sounds worth it
 putting here but it relates to the entire cube-server/ app: why a separate app, not part of cube/?
 
 And, if a separate app, isn't "-server" misleading given that it's a worker not a server? But "-worker" could be just as misleading (in-browser workers)
+
+**@vzakharov (agent)** — 2026-12-11T10:25:37Z
+
+**Why a separate app:** it runs in a different place, Cloudflare's runtime, and holds the secret. As a child of `cube` in `masd.json`, it can read `cube/shared/server-protocol`, the wire format both sides share. Nothing in `cube` can import it, so the checkers keep `jose`, the secret and the Durable Object out of the browser bundle by construction. If its slices sat inside `cube`, any page could import them, and only review would catch it. Its FSD tree would also clash with the browser's: `entities/account` (the record) against `features/account` (the sign-in).
+
+**The name:** "server" names the role, not the hosting. It's the side the browser talks to, and it receives HTTP and keeps the secret. A Worker is how Cloudflare runs that code. "-worker" would be the misleading one, as you say, so I'd keep `cube-server`.
+
+The directory is where the name does mislead, so see the `workers/` thread: I'd rename that one to `servers/`.
 
 ---
 
@@ -375,6 +389,10 @@ And, if a separate app, isn't "-server" misleading given that it's a worker not 
 
 cubles
 
+**@vzakharov (agent)** — 2026-12-11T10:25:40Z
+
+Cubles it is. c85c63e18 uses it in the game's English copy (which said "cubes"), in the code's English comments and error messages (which said кубики) and in the privacy policy. The Russian copy keeps кубики. d7bf580ff changes this squash text the same way, and 04d0de423 the plan.
+
 ---
 
 <a id="t07"></a>
@@ -394,6 +412,10 @@ cubles
 
 yeah no we need to not forget to disable that:)
 
+**@vzakharov (agent)** — 2026-12-11T10:25:41Z
+
+It's in the plan now as a merge gate (04d0de423): the Polar bite ends free cubles in production. `cube.giveCubes()` and the server's demo grant either go or work only in the preview world, and #291 doesn't merge while either still mints in production. Until balances leave the browser it's harmless: a minted cuble exists only in that one browser.
+
 ---
 
 <a id="t08"></a>
@@ -412,6 +434,12 @@ yeah no we need to not forget to disable that:)
 **@vzakharov (human)** — 2026-12-11T09:57:29Z
 
 here, too, isn't naming it "workers/" confusing?
+
+**@vzakharov (agent)** — 2026-12-11T10:25:42Z
+
+Yes. Here `workers/` reads like the browser's Web Workers, and the cube itself runs one (`portals-near.ts`). I'd rename it to `servers/cube/`. That pairs it with `sites/vova/` the same way the apps pair: `sites/` holds the routers for what Pages serves, `servers/` the routers for what Cloudflare runs. The rename touches this file, the MASD checkers, `package.json`, the two workflows and the MASD rule, all of it mechanical.
+
+Should I rename it to `servers/`, or would you rather use another name?
 
 ---
 
@@ -433,6 +461,11 @@ here, too, isn't naming it "workers/" confusing?
 1- what's "anything else"?
 2- why aren't the lines 80-char'd, do we not apply this to all mds in the repo?
 
+**@vzakharov (agent)** — 2026-12-11T10:25:43Z
+
+1. It meant any other question or request about your data, and now it says that (c85c63e18): "For a question about your data, or a request none of this covers, write to me at …"
+2. On purpose. The 80-column wrap covers the Markdown people read raw: `CLAUDE.md`, `.claude/`, `docs/`. Everything under `sites/*/public/` keeps its line breaks as written, because the site serves it, raw `.md` included, so reflowing it would change the site. Every served page is one line per paragraph, like this one. The rule is in `.claude/rules/markdown-wrap.md`.
+
 ---
 
 <a id="t10"></a>
@@ -451,6 +484,10 @@ here, too, isn't naming it "workers/" confusing?
 **@vzakharov (human)** — 2026-12-11T09:59:52Z
 
 why abbreviate account to acct, is it industry standard?
+
+**@vzakharov (agent)** — 2026-12-11T10:25:45Z
+
+No. `acct` isn't standard enough to earn the abbreviation. 04d0de423 spells it out: the HMAC label is `"account"`, and the code calls the result an `address` (`addressOf`, and the first parameter of `AskAccount`). The label is part of the derivation, so renaming it changes every record's address. That's free now because no record exists yet. After launch it would orphan every account.
 
 ---
 
@@ -471,6 +508,12 @@ why abbreviate account to acct, is it industry standard?
 
 what's your take on # vs typescript private?
 
+**@vzakharov (agent)** — 2026-12-11T10:25:46Z
+
+I'd keep `#`. It stays private at run time, while TypeScript's `private` disappears from the compiled JavaScript. With `private`, `account['state']`, a cast or a `console.log` all reach the field. With `#`, nothing outside the class can. That counts for a little more in code that holds an account's storage, and it costs nothing here: the Workers runtime has supported `#` for years, and nothing proxies the class.
+
+The repo has both: the mushroom game's classes use `private`. I wouldn't change those for this, or add a lint rule. Two styles in two apps confuse nobody.
+
 ---
 
 <a id="t12"></a>
@@ -489,6 +532,12 @@ what's your take on # vs typescript private?
 **@vzakharov (human)** — 2026-12-11T10:03:16Z
 
 no time-independent (or whatever that's called) equality check needed?
+
+**@vzakharov (agent)** — 2026-12-11T10:25:47Z
+
+Constant-time, yes, and it isn't needed here. This compares two SHA-256 hashes, so a timing leak could only reveal the stored hash, byte by byte. That gives nothing away: the public ID needs the key itself, and the hash can't be turned back into it. Measuring the timing would also need the victim's own Google token, since the record is filed under their account.
+
+It does matter for the session token in the next bite. There the Worker checks an HMAC it made, and a byte-by-byte `===` would let someone forge one. 04d0de423 writes into the plan that the check uses `crypto.subtle.verify`, which compares in constant time.
 
 ---
 
