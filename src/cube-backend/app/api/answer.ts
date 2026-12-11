@@ -95,12 +95,32 @@ const ROUTES: Record<
 /**
  * The status answering a failure that is the caller's fault: a body that
  * does not parse, or a token Google does not vouch for. Null for the
- * Worker's own, which go on up to the runtime's log and its 500.
+ * Worker's own.
  */
 function callerStatusOf(error: unknown): number | null {
   if (error instanceof z.ZodError || error instanceof SyntaxError) return 400;
   if (error instanceof UnverifiedError) return 401;
   return null;
+}
+
+/**
+ * The Worker's own failure, logged as one object Cloudflare's log keeps as
+ * fields, and answered with a 500 the page can read: the runtime's own 500
+ * carries no CORS header, so the page would see only a failed fetch.
+ */
+function failed(
+  route: string,
+  error: unknown,
+  cors: Record<string, string>,
+): Response {
+  const { name, message, stack } =
+    error instanceof Error ? error : new Error(String(error));
+  // eslint-disable-next-line no-console -- a Worker's log is its console; until the cube's server logs through one structured logger (docs/plans/cube-payments, "Rest of the elephant")
+  console.error({ level: 'error', route, name, message, stack });
+  return Response.json(
+    { error: 'The cube’s server failed' },
+    { status: 500, headers: cors },
+  );
 }
 
 /** The Worker's answer to `request`, readable by the pages it serves. */
@@ -111,7 +131,8 @@ export async function answer(
   const cors = corsOf(request);
   if (request.method === 'OPTIONS')
     return new Response(null, { status: 204, headers: cors });
-  const route = ROUTES[new URL(request.url).pathname];
+  const { pathname } = new URL(request.url);
+  const route = ROUTES[pathname];
   if (route === undefined || request.method !== 'POST') {
     return Response.json(
       { error: 'Not found' },
@@ -125,7 +146,8 @@ export async function answer(
     return response;
   } catch (error) {
     const status = callerStatusOf(error);
-    if (status === null || !(error instanceof Error)) throw error;
+    if (status === null || !(error instanceof Error))
+      return failed(pathname, error, cors);
     return Response.json({ error: error.message }, { status, headers: cors });
   }
 }

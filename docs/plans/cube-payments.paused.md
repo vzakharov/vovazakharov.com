@@ -147,6 +147,11 @@ per session, each paused on for review. In order:
   preview world, since a free mint beside a paid one lets a script buy every
   room. #291 does not merge with either still minting in production.
 
+- **Structured logging** — one logger the Worker and its Durable Objects log
+  through, as JSON objects Cloudflare's Workers Logs keeps as fields, with the
+  request's route and ray ID on every line. It replaces `answer.ts`'s one
+  `console.error` and the `no-console` suppression over it.
+
 Later and unplanned: presence (one avatar online per Google account), and the
 edit-tolerant data in Drive.
 

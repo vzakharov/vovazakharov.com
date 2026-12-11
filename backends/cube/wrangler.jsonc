@@ -7,6 +7,8 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "send_metrics": false,
+  // Workers Logs: what the Worker logs is kept and searchable, not only tailed.
+  "observability": { "enabled": true },
   "durable_objects": {
     "bindings": [{ "name": "ACCOUNT", "class_name": "AccountObject" }],
   },

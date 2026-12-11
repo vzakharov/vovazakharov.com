@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
+import { z } from 'zod';
 
 import { base64url, REFUSAL, SESSION } from '@/cube/shared/backend-protocol';
 
 import {
+  DRIVE_DOWN_TOKEN,
   fakeGoogle,
   FOREIGN_TOKEN,
   GOOD_GOOGLE_ID,
@@ -22,6 +24,14 @@ import { answer } from './answer';
 const SECRET = 'a-secret-of-at-least-thirty-two-characters';
 const SITE = 'https://vovazakharov.com';
 const NOW = new Date(Date.UTC(2026, 11, 11));
+
+/** A logged failure's fields, its stack left out. */
+const LOGGED = z.object({
+  level: z.string(),
+  route: z.string(),
+  name: z.string(),
+  message: z.string(),
+});
 
 const keyOf = (fill: number): string =>
   base64url(new Uint8Array(32).fill(fill));
@@ -98,6 +108,32 @@ describe('answer', () => {
     assert.deepEqual(
       answers.map(({ status }) => status),
       [401, 401],
+    );
+  });
+
+  it('logs its own failure and answers a 500 the site can read', async () => {
+    const { call } = worker();
+    const lines: unknown[] = [];
+    const logged = mock.method(console, 'error', (line: unknown) => {
+      lines.push(line);
+    });
+    const response = await call('/session', {
+      token: DRIVE_DOWN_TOKEN,
+      key: keyOf(1),
+    });
+    logged.mock.restore();
+    assert.equal(response.status, 500);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), SITE);
+    assert.deepEqual(
+      lines.map((line) => LOGGED.parse(line)),
+      [
+        {
+          level: 'error',
+          route: '/session',
+          name: 'Error',
+          message: 'Google Drive answered 503',
+        },
+      ],
     );
   });
 
