@@ -8,16 +8,24 @@
   "workers_dev": true,
   "send_metrics": false,
   "durable_objects": {
-    "bindings": [{ "name": "ACCOUNT", "class_name": "Account" }],
+    "bindings": [{ "name": "ACCOUNT", "class_name": "AccountObject" }],
   },
   // A class's storage is born with its first migration and outlives every
-  // later deploy; a tag once deployed is never edited, only followed.
-  "migrations": [{ "tag": "accounts", "new_sqlite_classes": ["Account"] }],
+  // later deploy; a tag once deployed is never edited, only followed. Deleting
+  // a class deletes every object of it.
+  "migrations": [
+    { "tag": "accounts", "new_sqlite_classes": ["Account"] },
+    {
+      "tag": "account-table",
+      "new_sqlite_classes": ["AccountObject"],
+      "deleted_classes": ["Account"],
+    },
+  ],
   "env": {
     "preview": {
       "name": "cube-backend-preview",
       "durable_objects": {
-        "bindings": [{ "name": "ACCOUNT", "class_name": "Account" }],
+        "bindings": [{ "name": "ACCOUNT", "class_name": "AccountObject" }],
       },
     },
   },

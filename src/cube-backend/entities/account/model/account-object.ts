@@ -73,7 +73,7 @@ const WRITE = `INSERT INTO account (id, current, retired, banned)
  * One account's Durable Object, named by its A. Its SQL runs synchronously,
  * so reading the record and writing it back is never interleaved.
  */
-export class Account {
+export class AccountObject {
   readonly #state: DurableObjectState;
 
   constructor(state: DurableObjectState) {
@@ -96,7 +96,7 @@ export class Account {
   }
 }
 
-/** Asks the `Account` objects of `namespace`, each found by its A. */
+/** Asks the `AccountObject`s of `namespace`, each found by its A. */
 export const durableAccounts =
   (namespace: DurableObjectNamespace): AskAccount =>
   async (address, op) => {
