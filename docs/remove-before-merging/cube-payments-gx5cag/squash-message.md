@@ -3,10 +3,10 @@ Proposed squash body:
 ```
 The cube's rooms were priced in dollars and bought with no account, so
 nothing about a purchase could outlive the page. This is the first part
-of real ownership: an in-game currency, кубики, an account a server
+of real ownership: an in-game currency, cubles, an account a server
 recognises, and a front door to the game.
 
-Prices are whole кубики, one standing for a dollar, under a mark of
+Prices are whole cubles, one standing for a dollar, under a mark of
 their own: an isometric cube with one pip, defined once as polylines
 that the sign boards ink and the dialogs draw as SVG. Sale signs shrink
 to 1 x 0.5 m. /cube opens on a start menu, in the static HTML and
@@ -25,7 +25,8 @@ again. The privacy policy describes all of it.
 Balances and rooms still live in the browser under the public ID, and
 cube.giveCubes() still mints them freely, until the world's server
 keeps them. The vova deploy runs the Worker first, with CUBE_SECRET
-from the repo's secrets, and refuses to build without its address.
+from the repo's secrets, when its bundle changed since the last
+deploy, and refuses to build without its address.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
