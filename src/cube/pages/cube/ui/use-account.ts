@@ -40,7 +40,7 @@ export function useAccount(open: () => void): Held {
       giveCubes: (count: unknown = GIFT) => {
         const balance = give(count);
         openRef.current();
-        return balance ?? 'The cubes wait for you: sign in.';
+        return balance ?? 'The cubles wait for you: sign in.';
       },
       account: () => {
         openRef.current();

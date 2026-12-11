@@ -142,11 +142,10 @@ jobs:
   # CUBE_SECRET rides the deploy itself, so no version ever runs without it.
   #
   # A bundle already deployed is not deployed again, so a Cloudflare outage or
-  # a lapsed token holds vova back only when the Worker changed. The Actions
-  # cache remembers the hash of each bundle deployed, together with its
-  # config; an evicted entry costs one redundant deploy. The hash covers
-  # `index.js` alone of the bundle's output: its README carries a timestamp and
-  # its source map the output directory.
+  # a lapsed token holds vova back only when the Worker changed; an evicted
+  # cache entry costs one redundant deploy. The hash covers `index.js` alone of
+  # the bundle's output: its README carries a timestamp and its source map the
+  # output directory.
   deploy-cube-worker:
     runs-on: ubuntu-latest
     needs: gate
