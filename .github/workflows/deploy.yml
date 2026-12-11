@@ -141,11 +141,14 @@ jobs:
   # of it, so the page a deploy publishes never meets an older Worker.
   # CUBE_SECRET rides the deploy itself, so no version ever runs without it.
   #
-  # A bundle already deployed is not deployed again, so a Cloudflare outage or
-  # a lapsed token holds vova back only when the Worker changed; an evicted
-  # cache entry costs one redundant deploy. The hash covers `index.js` alone of
-  # the bundle's output: its README carries a timestamp and its source map the
-  # output directory.
+  # The bundle the last deploy left live is not deployed again, so a Cloudflare
+  # outage or a lapsed token holds vova back only when the Worker changed. Each
+  # deploy saves its bundle's hash under a key of its own, and the prefix
+  # lookup returns the newest, so a revert to an older bundle still deploys.
+  # Every run reads that newest entry, so eviction, which takes the least
+  # recently read, takes older ones first; with none left, the Worker deploys.
+  # The hash covers `index.js` alone of the bundle's output: its README carries
+  # a timestamp and its source map the output directory.
   deploy-cube-worker:
     runs-on: ubuntu-latest
     needs: gate
@@ -166,16 +169,27 @@ jobs:
           hash=$(cat workers/cube/wrangler.jsonc "$out/index.js" | sha256sum | cut -d' ' -f1)
           echo "hash=$hash" >> "$GITHUB_OUTPUT"
 
-      - name: Look the bundle up among those deployed
-        id: deployed
+      - name: Fetch the last deployed bundle's hash
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/cube-deployed
-          key: cube-worker-${{ steps.bundle.outputs.hash }}
-          lookup-only: true
+          key: cube-worker-live-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: cube-worker-live-
+
+      - name: Compare it with this bundle's
+        id: live
+        env:
+          HASH: ${{ steps.bundle.outputs.hash }}
+        run: |
+          kept="$RUNNER_TEMP/cube-deployed/hash"
+          if [ -f "$kept" ] && [ "$(cat "$kept")" = "$HASH" ]; then
+            echo "same=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "same=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Deploy the Worker
-        if: steps.deployed.outputs.cache-hit != 'true'
+        if: steps.live.outputs.same != 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -189,12 +203,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/cube-deployed"
           echo "$HASH" > "$RUNNER_TEMP/cube-deployed/hash"
 
-      - name: Remember the bundle as deployed
-        if: steps.deployed.outputs.cache-hit != 'true'
+      - name: Remember the bundle as the live one
+        if: steps.live.outputs.same != 'true'
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/cube-deployed
-          key: cube-worker-${{ steps.bundle.outputs.hash }}
+          key: cube-worker-live-${{ github.run_id }}-${{ github.run_attempt }}
 
   build-vova:
     runs-on: ubuntu-latest
