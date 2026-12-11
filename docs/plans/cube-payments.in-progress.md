@@ -17,7 +17,8 @@ and the elephant below implements it.
 - **Google sign-in** is the bot gate and what a ban attaches to. **Drive is
   required**: no Drive, no account.
 - **P** — 32 random bytes the browser makes at first sign-in and keeps in the
-  player's Drive app data folder (`drive.appdata`).
+  player's Drive app data folder (`drive.appdata`); `key` in the code, the "cube
+  key" to the player.
 - **Public ID = HMAC(S, "id" ‖ sub ‖ P)**, computed in the Worker and never
   stored beside `sub`.
 - **S** — one secret, kept forever: the GitHub Actions secret `CUBE_SECRET`,
@@ -59,6 +60,48 @@ Polar's terms dislike balances that change hands, and crypto-shredding gives the
 privacy more cheaply); a Worker-signed P under a monthly quota (the P hash stops
 alts with no quota to tune).
 
+## Eaten so far
+
+### Accounts on a Worker
+
+- **`workers/cube/`** is a router, as `sites/*/app/` is: `index.ts` re-exports
+  the handler and the `Account` Durable Object, beside `wrangler.jsonc` (a
+  `preview` environment of its own). `pnpm worker:cube` deploys it; vet runs it
+  with `--dry-run`. The checkers read `workers/*/` as a router.
+- **`src/cube-server/`**, a MASD child of `cube`:
+  - `shared/crypto` — `keyed(secret, label, ...parts)`, the labelled HMAC behind
+    the public ID, A and the session, and `digest` (SHA-256), over WebCrypto.
+  - `shared/google` — ID-token verification with `jose` against Google's JWKs.
+  - `entities/account` — the record `{ current, retired, banned }`, its pure
+    transitions, and one fetch-style Durable Object per account, reached by
+    `getByName(A)`. Nothing bans yet: the chargeback is the first caller.
+  - `app/api` — the fetch handler: `POST /session` `{ idToken, key }` →
+    `{ publicId, session }` or 403 `{ reason }`; `POST /forget` `{ idToken }`
+    → 204. The session is `{ publicId, exp }` sealed with HMAC(S, "session"),
+    good for 12 hours; nothing reads it yet. CORS admits vovazakharov.com, the
+    preview hosts and `localhost:3000`.
+- **`src/cube/shared/server-protocol/`** — the wire schemas, `GOOGLE_CLIENT_ID`
+  and `base64url`, read by both sides. Google's claims schema stays in the
+  browser's `identity.ts`; the Worker verifies with `jose`.
+- **The browser** (`cube/features/account`): Google's button gives a credential;
+  a second click, "Connect Google Drive", opens the `drive.appdata` popup, since
+  the button's callback is no user gesture. `drive.ts` reads or makes the key in
+  `cube.json` in the app folder; `server.ts` posts to the Worker at the
+  build-time `NEXT_PUBLIC_CUBE_SERVER` (`localhost:8787` when unset). The
+  account's ID is the public ID, kept under `cube.player`; the session is not
+  kept. The wallet stays in `localStorage` by public ID. The account dialog
+  walks the steps, offers "Delete my data" (Drive file, then `/forget`, then the
+  local wallet), and on `other`/`retired` offers to start over.
+- **Deploy**: `deploy.yml`'s `deploy-cube-worker` job, gated with vova and run
+  before its build, deploys the Worker with `CUBE_SECRET` through
+  `--secrets-file`; `preview.yml` deploys the `preview` environment with
+  `CUBE_PREVIEW_SECRET` for a vova preview. Both builds refuse to run without
+  the Worker's address (repo variables `CUBE_SERVER_URL`,
+  `CUBE_SERVER_PREVIEW_URL`). Wrangler comes through pnpm, so no setup script or
+  toolchain action changed.
+- **The privacy policy** describes the Drive key, the player ID, the account
+  record, Cloudflare, and deletion.
+
 ## Rest of the elephant
 
 An elephant, eaten inside #291: the whole server lands in that one PR, a bite
@@ -66,135 +109,53 @@ per session, each paused on for review. In order:
 
 - **Wallets in the world** — the world's Durable Object holds balances and
   rooms; buying is atomic there; demo кубики are granted by the server; a room
-  sold shows to every player at once, over a WebSocket.
+  sold shows to every player at once, over a WebSocket. The browser keeps the
+  session in memory and sends it; the wallet's model moves to
+  `cube/entities/wallet`; the policy's line that the wallet stays in the browser
+  goes.
 - **The public ledger** — the nightly snapshot from the world to the `ledger`
   branch; a scheduled site build that bakes it in; the deploy gate's rule for a
   run with no squash subject.
 - **Paying with Polar** — checkout carrying R, the webhook crediting the
-  balance, the R table, refunds and chargebacks, sandbox then production, the
-  privacy policy and terms.
+  balance, the R table, refunds and chargebacks (the first ban), sandbox then
+  production, the privacy policy and terms.
 
 Later and unplanned: presence (one avatar online per Google account), and the
 edit-tolerant data in Drive.
 
-## This bite — Accounts on a Worker
-
-### Where the code goes
-
-- **`workers/cube/`** — the deploy target, as `sites/vova/` is a site's:
-  `wrangler.jsonc`, `tsconfig.json`, and an `index.ts` that only re-exports the
-  Worker's handler and its Durable Object class.
-- **`src/cube-server/`** — a new MASD app, child of `cube` in `src/masd.json`:
-  - `shared/crypto` — `keyed(secret, label, ...parts)`, the labelled HMAC every
-    derivation uses, and SHA-256, both over WebCrypto.
-  - `shared/google` — ID-token verification with `jose` against Google's JWKs:
-    signature, `iss`, `aud`, `exp`.
-  - `entities/account` — the record's schema, its pure transitions (register,
-    admit, retire, ban) and the `Account` Durable Object around them, one per
-    account, addressed by `idFromName(A)`.
-  - `app/` — the fetch handler: routes, CORS, errors as JSON.
-- **`src/cube/shared/server-protocol/`** — the wire schemas (zod), the Worker's
-  address, and `GOOGLE_CLIENT_ID` with the claims schema moved out of
-  `features/account/model/identity.ts`, so the browser and the Worker read one
-  definition.
-- `eslint/masd-graph.ts` and the checkers learn that `workers/*/` is a router,
-  the way `sites/*/app/` is, so `check:masd` counts its imports.
-
-### The Worker's surface
-
-At `https://cube-server.<account>.workers.dev`; CORS admits vovazakharov.com,
-the preview hosts and `localhost:3000`.
-
-- **`POST /session`** `{ idToken, p }` → `{ publicId, session }`, or 403 with
-  `reason: 'other' | 'retired' | 'banned'`. It verifies the token, computes A,
-  and asks the account's object to admit SHA-256(P). The session is
-  `{ publicId, acct, exp }` plus HMAC(S, "session" ‖ that), good for 12 hours;
-  the wallets bite is its first reader.
-- **`POST /forget`** `{ idToken }` → 204: retires the current hash. The Google
-  token alone authorises it, so a player whose P is gone — the folder removed
-  through Google's own "Manage apps" — can still start over.
-
-### The browser
-
-- **`features/account/model/drive.ts`** — the Google Identity Services token
-  client for `drive.appdata` (the script the button already loads): find or
-  create `cube.json` in the app folder, read and write P, delete it.
-- **`account.ts`** — signing in becomes: credential → Drive token, on the
-  Play/sign-in click that the token client's popup needs → P (made and written
-  when the file is missing) → `POST /session`. The account's ID is the public
-  ID; the session stays in memory. The wallet stays in `localStorage`, keyed by
-  the public ID, until the wallets bite; demo wallets keyed by `sub` are left
-  behind.
-- **`account-dialog.tsx`** — the public ID, shortened; "Delete my data" behind a
-  confirmation; and, on `other` or `retired`, "This Google account's cube key is
-  gone from your Drive — start over?", which calls `/forget` and signs in again.
-- **Messages** in `src/cube/pages/cube/config/messages/`.
-
-### Privacy policy
-
-`sites/vova/public/legal/privacy.md` gains: the `drive.appdata` permission and
-what `cube.json` holds; the public ID and how it is made; the account record,
-what it holds and why it outlives deletion; pseudonymous until deletion,
-anonymous after; how to delete (the dialog, or Drive's "Manage apps"). The
-sentence that the wallet stays in the browser holds until the wallets bite.
-
-### Deploy
-
-`deploy.yml` gains a `worker` job, gated like the vova site and run before it:
-`wrangler secret put CUBE_SECRET`, then `wrangler deploy`. The vova site job
-needs it, so a page never ships ahead of the Worker it calls. `preview.yml`
-deploys a `preview` environment of the Worker beside the preview site.
-
-### Wrangler, wired in four places
-
-`wrangler`, `@cloudflare/workers-types` and `jose` join `package.json`;
-`scripts/vet.sh` type-checks `workers/cube/` and runs
-`wrangler deploy --dry-run`; `.claude/hooks/install-deps.sh` and CI's
-`setup-toolchain` follow; the environment setup script is the operator's to
-extend.
-
-### What the operator sets up
+## Before merge, the operator sets up
 
 1. A Cloudflare account (the Free plan carries SQLite Durable Objects) and an
    API token that may edit Workers; GitHub secrets `CLOUDFLARE_API_TOKEN` and
    `CLOUDFLARE_ACCOUNT_ID`.
-2. `CUBE_SECRET` — `openssl rand -base64 32` — as a GitHub secret, with an
-   offline copy.
-3. In Google Cloud project `vovazakharov-cube`: the Drive API enabled and
+2. `CUBE_SECRET` and `CUBE_PREVIEW_SECRET` — each `openssl rand -base64 32` — as
+   GitHub secrets, with an offline copy of the first.
+3. Repo variables `CUBE_SERVER_URL` and `CUBE_SERVER_PREVIEW_URL`, the two
+   Workers' `workers.dev` addresses once first deployed.
+4. In Google Cloud project `vovazakharov-cube`: the Drive API enabled and
    `drive.appdata` on the consent screen.
 
-### Tests
-
-- `entities/account` — register on an empty record; admit the current P; refuse
-  another, a retired one, and anything once banned; retire moves `current` to
-  `retired`.
-- `shared/crypto` — known vectors, and different labels giving different keys
-  for the same parts.
-- `shared/google` — tokens signed by a key the test makes, Google's JWKs mocked
-  at the HTTP boundary: a good token, the wrong `aud`, expired, a bad signature.
-- `app/` — `/session` and `/forget` end to end over an in-memory account object,
-  JWKs mocked the same way.
+Until then the vova deploy fails at the Worker job, and leaves the live site as
+it was.
 
 ## DRY notes
 
 - **The wire format has one home**, `cube/shared/server-protocol`, which the
   browser and the Worker both import; neither declares its own copy.
-- **Google's claims schema and client ID move** there from `identity.ts`, so the
-  browser's reading and the Worker's verification parse one schema.
 - **One labelled-HMAC helper** makes the public ID, A and the session; each
   derivation is a label, not a function.
 - **JWT verification is `jose`**, not hand-rolled RS256: nothing in the repo
   verifies a JWT today, and `jose` runs in Workers.
-- **The wallet's pure model stays where it is** for this bite: its one consumer
-  is still the browser. The wallets bite moves it to `cube/entities/wallet`,
-  when the world's Durable Object becomes its second.
+- **The wallet's pure model stays in the browser** until the world's Durable
+  Object becomes its second consumer.
 
 ## Risks
 
-- **The Drive token needs a popup** on each new page session: Google's browser
-  flow gives no refresh token, and a Worker holding one would keep the very link
-  this design avoids. After the first consent the popup closes on its own; if it
-  proves too jarring, that is a plan revision, not a workaround.
+- **The Drive token needs a popup, and a click of its own,** on each new page
+  session: Google's browser flow gives no refresh token, and a Worker holding
+  one would keep the very link this design avoids. After the first consent the
+  popup closes on its own; if it proves too jarring, that is a plan revision,
+  not a workaround.
 - **S is every account's key.** Its loss orphans all of them; the offline copy
   is the whole mitigation.
 
@@ -202,10 +163,5 @@ extend.
 
 Shape: an elephant inside #291, rather than separate PRs per piece. Account
 records: one Durable Object per account rather than one for everyone — each
-sign-in touches only its own, so nothing is shared to contend on.
-
-## Questions
-
-1. **The Worker's address.** a) The free `*.workers.dev` address Cloudflare
-   gives every Worker, no DNS change _(recommended)_. b) `cube.vovazakharov.com`
-   — needs the domain's DNS moved to Cloudflare.
+sign-in touches only its own, so nothing is shared to contend on. The Worker
+lives at its free `*.workers.dev` address, needing no DNS change.
