@@ -50,6 +50,24 @@
   white-space: pre-line;
 }
 
+// A touch screen's way to the menu, which a keyboard reaches by Escape: under
+// the floor, clear of the map's corner across from it.
+.menu {
+  position: fixed;
+  top: 44px;
+  left: 12px;
+  padding: 6px 14px;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 4px;
+  background: rgb(0 0 0 / 45%);
+  color: rgb(255 255 255 / 92%);
+  font:
+    600 14px / 1.4 system-ui,
+    sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
 // The cubles mark in a line of text, a cap height tall on its baseline.
 .cublesMark {
   display: inline-block;

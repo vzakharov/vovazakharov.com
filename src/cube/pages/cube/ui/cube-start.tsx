@@ -41,7 +41,7 @@ export function CubeStart(copy: typeof COPY & WithCopyrightYears) {
       <CubeCanvas
         {...copy}
         {...{ paused }}
-        onEscape={() => {
+        onMenu={() => {
           setPaused(true);
         }}
       />

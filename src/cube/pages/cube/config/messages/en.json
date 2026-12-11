@@ -41,7 +41,8 @@
     },
     "atlas": {
       "corner": "Map of this floor: tap to see all of it"
-    }
+    },
+    "menu": "Menu"
   },
   "atlas": {
     "corner": "Map of this floor: click to see all of it",

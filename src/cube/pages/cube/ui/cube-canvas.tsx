@@ -56,8 +56,11 @@ type CubeCanvasProps = AccountWorded & {
   atlas: AtlasCopy;
   /** Whether the menu is over the walk, which holds the body still. */
   paused: boolean;
-  /** Hears Escape pressed with the pointer free and no dialog open. */
-  onEscape: () => void;
+  /**
+   * Asks for the menu: Escape pressed with the pointer free and no dialog
+   * open, or, on a touch screen, which has no Escape, its menu button.
+   */
+  onMenu: () => void;
 };
 
 /** The canvas the cube draws into, filling the viewport. */
@@ -75,7 +78,7 @@ export function CubeCanvas({
   controls,
   atlas: atlasCopy,
   paused,
-  onEscape,
+  onMenu,
 }: CubeCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [failure, setFailure] = useState<Error | null>(null);
@@ -145,10 +148,10 @@ export function CubeCanvas({
   };
 
   const pausedRef = useRef(paused);
-  const onEscapeRef = useRef(onEscape);
+  const onMenuRef = useRef(onMenu);
   useEffect(() => {
     pausedRef.current = paused;
-    onEscapeRef.current = onEscape;
+    onMenuRef.current = onMenu;
   });
 
   // While the pointer is held, the browser takes Escape to free it, so the
@@ -158,7 +161,7 @@ export function CubeCanvas({
       if (event.key !== 'Escape' || event.repeat) return;
       if (document.pointerLockElement !== null) return;
       if (offeringRef.current || pausedRef.current) return;
-      onEscapeRef.current();
+      onMenuRef.current();
     };
     globalThis.addEventListener('keydown', escape);
     return () => {
@@ -276,6 +279,11 @@ export function CubeCanvas({
         <p className={classes['floor']} aria-live="polite">
           {fillSlots(floorLine, { floor })}
         </p>
+      )}
+      {touch && free && !paused && (
+        <button type="button" className={classes['menu']} onClick={onMenu}>
+          {tapped.menu}
+        </button>
       )}
       <FrameRate {...{ passTimes, timing }} />
       <Atlas {...{ here, touch }} copy={hints.atlas} />
