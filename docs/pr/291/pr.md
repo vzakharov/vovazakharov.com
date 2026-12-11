@@ -7,19 +7,18 @@
 - **Draft:** yes
 - **Merged:** _not merged_
 - **Created:** 2026-11-18T14:17:07Z
-- **Updated:** 2026-12-11T14:06:50Z
+- **Updated:** 2026-12-11T14:39:28Z
 - **Closed:** _not closed_
 - **Labels:** _none_
 
 ---
 
-## Awaiting an answer: 3
+## Awaiting an answer: 2
 
-_Unresolved threads whose newest post is a human's, and human reviews and comments that are new since the last export or that no agent post has followed (the export committed at a80f226). Resolved threads never count; an `(agent)` tail is a reply already given._
+_Unresolved threads whose newest post is a human's, and human reviews and comments that are new since the last export or that no agent post has followed (the export committed at 8e2ff48). Resolved threads never count; an `(agent)` tail is a reply already given._
 
-- **T09** `sites/vova/public/legal/privacy.md`:27 — unresolved — last: @vzakharov (human) 2026-12-11T14:03:51Z — "I feel like we need to explain what cubles are" → [↓](#t09)
-- **T10** `src/cube-backend/entities/account/model/account-object.ts`:1 — unresolved — last: @vzakharov (human) 2026-12-11T14:05:11Z — "did we only rename Account to AccountObject because we neede…" → [↓](#t10)
-- **R03** review by @vzakharov (human) — 2026-12-11T10:29:35Z → [↓](#r03)
+- **T11** `src/cube-backend/entities/account/model/migrations/meta/0000_snapshot.json`:1 — unresolved — last: @vzakharov (human) 2026-12-11T14:36:55Z — "let's make those linguist-generated" → [↓](#t11)
+- **T12** `src/cube-backend/entities/account/model/op.ts`:8 — unresolved — last: @vzakharov (human) 2026-12-11T14:37:47Z — "what's an "op"?" → [↓](#t12)
 
 ---
 
@@ -199,8 +198,10 @@ _7 resolved threads omitted; re-run with `--include-resolved` to export them._
 - **T06** `eslint/masd-boundaries.ts`:129 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:42Z — "Yes. Here `workers/` reads like the browser's Web Workers, a…" → [↓](#t06)
 - **T07** `sites/vova/public/legal/privacy.md`:49 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:43Z — "1. It meant any other question or request about your data, a…" → [↓](#t07)
 - **T08** `src/cube/pages/cube/config/messages/en.json`:82 — unresolved — last: @vzakharov (agent) 2026-12-11T10:41:10Z — "In the session: "of course 'cubles' have to be adopted throu…" → [↓](#t08)
-- **T09** `sites/vova/public/legal/privacy.md`:27 — unresolved — last: @vzakharov (human) 2026-12-11T14:03:51Z — "I feel like we need to explain what cubles are" → [↓](#t09)
-- **T10** `src/cube-backend/entities/account/model/account-object.ts`:1 — unresolved — last: @vzakharov (human) 2026-12-11T14:05:11Z — "did we only rename Account to AccountObject because we neede…" → [↓](#t10)
+- **T09** `sites/vova/public/legal/privacy.md`:27 — unresolved — last: @vzakharov (agent) 2026-12-11T14:10:39Z — "Done in 7f6576954: the payments paragraph now says what cubl…" → [↓](#t09)
+- **T10** `src/cube-backend/entities/account/model/durable-account.ts`:1 — unresolved — last: @vzakharov (agent) 2026-12-11T14:35:02Z — "Switched back: the class is `Account` again, on a single `ac…" → [↓](#t10)
+- **T11** `src/cube-backend/entities/account/model/migrations/meta/0000_snapshot.json`:1 — unresolved — last: @vzakharov (human) 2026-12-11T14:36:55Z — "let's make those linguist-generated" → [↓](#t11)
+- **T12** `src/cube-backend/entities/account/model/op.ts`:8 — unresolved — last: @vzakharov (human) 2026-12-11T14:37:47Z — "what's an "op"?" → [↓](#t12)
 
 <a id="t01"></a>
 
@@ -541,15 +542,58 @@ Done in 3af5a3946: `cube.giveCubles()`, `CUBLES_MARK`, `formatCubles`, the `Cubl
 
 I feel like we need to explain what cubles are
 
+**@vzakharov (agent)** — 2026-12-11T14:10:39Z
+
+Done in 7f6576954: the payments paragraph now says what cubles are — the cube's own money, which buys rooms in it and can be neither cashed out nor handed to another player.
+
 ---
 
 <a id="t10"></a>
 
-### `src/cube-backend/entities/account/model/account-object.ts`:1 — unresolved
+### `src/cube-backend/entities/account/model/durable-account.ts`:1 — unresolved
 
 **@vzakharov (human)** — 2026-12-11T14:05:11Z
 
 did we only rename Account to AccountObject because we needed to delete the previous ones?
+
+**@vzakharov (agent)** — 2026-12-11T14:10:40Z
+
+Yes, only for that. Cloudflare deletes a Durable Object class's objects only by deleting the class, and a deployed migration can't delete and re-create one name in a single step, so the wipe needed a second name.
+
+It can go back to `Account`: deleting the preview Worker (`wrangler delete cube-backend-preview`) drops its migration history along with its objects, and production has never been deployed, so the config shrinks back to one migration tag creating `Account`. Your current account goes with it and comes back identical on your next sign-in, since its address is derived from your Google ID and the key in your Drive. I'll do it once you say so.
+
+**@vzakharov (agent)** — 2026-12-11T14:35:02Z
+
+Switched back: the class is `Account` again, on a single `accounts` migration, in 560e40c2d. I deleted the preview Worker, which took every preview account and its migration history with it, and the preview republish created it fresh, so your account starts over on your next sign-in.
+
+---
+
+<a id="t11"></a>
+
+### `src/cube-backend/entities/account/model/migrations/meta/0000_snapshot.json`:1 — unresolved
+
+**@vzakharov (human)** — 2026-12-11T14:36:55Z
+
+let's make those linguist-generated
+
+---
+
+<a id="t12"></a>
+
+### `src/cube-backend/entities/account/model/op.ts`:8 — unresolved
+
+```diff
+@@ -0,0 +1,37 @@
+… 4 lines elided …
++import { type AccountRecord, admitting, retiring } from './record';
++
++/** What the Worker asks of one account's object. */
++export const ACCOUNT_OP = z.discriminatedUnion('op', [
+```
+
+**@vzakharov (human)** — 2026-12-11T14:37:47Z
+
+what's an "op"?
 
 ---
 
@@ -569,3 +613,4 @@ did we only rename Account to AccountObject because we needed to delete the prev
 - **2026-12-11T10:29:35Z** @vzakharov reviewed (COMMENTED): https://github.com/vzakharov/vovazakharov.com/pull/291#pullrequestreview-6297015783.
 - **2026-12-11T10:31:55Z** @vzakharov renamed from «feat(vova): кубики, a start menu, and cube accounts on a Worker» to «feat(vova): cubles, a start menu, and cube accounts on a Worker».
 - **2026-12-11T14:06:50Z** @vzakharov reviewed (COMMENTED): https://github.com/vzakharov/vovazakharov.com/pull/291#pullrequestreview-6299971264.
+- **2026-12-11T14:39:28Z** @vzakharov reviewed (COMMENTED): https://github.com/vzakharov/vovazakharov.com/pull/291#pullrequestreview-6300519126.
