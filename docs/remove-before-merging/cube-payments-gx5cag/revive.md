@@ -1,4 +1,5 @@
-Covers: 22e790f1-4735-5cf2-9056-a3d96f29727d through 2026-12-09T20:46:56.190Z
+Covers: 22e790f1-4735-5cf2-9056-a3d96f29727d through 2026-12-11T02:00:29.457Z
+Covers: 0001d074-c487-4552-971c-a25ff115cdca through 2026-12-10T10:58:45.791Z
 
 # Revive — cube payments (PR #291)
 
@@ -10,12 +11,19 @@ work continues there.
 
 ## Standing constraints
 
-None stated verbatim. Operating facts:
+- "can I please be the one to decide on that? :)" — the operator, not the
+  agent, decides what the agent may click through on their accounts (sign-ups,
+  captchas); account setup goes through the desk session, as Google Cloud did.
+- "nah, nah, no 'as its own PR'. cue elephant" — the server work stays inside
+  #291.
 
-- The ready-for-review API answers 404 from cloud sessions: the operator clicks
-  "Ready for review" by hand.
-- This cloud session cannot message the operator's Mac session ("the desk", on
-  Remote Control); anything for it goes via the operator.
+Operating facts:
+
+- The ready-for-review API route answers 404 from cloud sessions;
+  `gh pr ready` / `gh pr ready --undo` work.
+- The operator approved the card letting this session message sessions on
+  their computer ("the desk", Remote Control); earlier attempts never got
+  through.
 
 ## The conversation
 
@@ -71,20 +79,58 @@ None stated verbatim. Operating facts:
     lands, bring main into #291 and switch About and the policy back to the
     sign-in versions. Offered (unanswered): a one-line game description in the
     start menu's foot.
+16. (revive 0001d074) "let's merge main; then let's figure out how and where
+    we'll keep the roster of buyings" → main merged (resolution 09b5b7ff4,
+    duplicate URL check removed a03729db9; dump splitter fixed to cut by lines
+    too, 80ed77b40; vet green). Purchases: one Durable Object as the live
+    record, nightly snapshot to a public data branch; asked whether the public
+    copy shows random player IDs or Google IDs.
+17. Parts 3–7 of 22e790f1's dump (2026-12-09 → 12-10, not re-read here) hold
+    the long design talk that turned into the plan's account design — read them
+    only for a question the plan doesn't answer.
+18. Turns 51–54: no "characters" and no quota → signing dropped; alts stopped
+    by one record per Google account,
+    `A = HMAC(S, "acct" ‖ Google ID) → { SHA-256(P), banned? }`; a different P
+    is refused; "Delete my data" retires the hash; a ban survives deletion
+    (GDPR Art. 17(1)(c)/21, Recital 47); the HMAC'd key keeps raw Google IDs out
+    of storage.
+19. "let's plan this" → plan as draft PR #305 → "nah, no 'as its own PR'. cue
+    elephant" → plan moved into #291 as an elephant (bites: accounts on a
+    Worker → wallets in the world → public ledger → Polar); #305 closed;
+    workers.dev address; one Durable Object per account (operator deferred to
+    the agent). #291 un-finalized: attestation revoked, back to draft
+    (`gh pr ready --undo` works where the API 404s).
+20. Cloudflare sign-up: the operator decides what the agent may click through
+    ("can I please be the one to decide on that? :)") — it goes through the
+    desk session, which wasn't started yet; not needed until the Worker must
+    actually run.
+21. "yep let's go" → first bite built (a54b9cfc1 Worker core, e7c9c7124 deploy
+    wiring, 342883f70 browser sign-in via Worker + Drive), polished
+    (aeccfb0ae, bcc18833e, `/five-percent` review 6291128269), plan paused
+    (fe0eb8689). Reported setup list for the operator and four review items
+    (one-click sign-in popup — keep two clicks; deploy Worker only when its
+    files change — recommended; issuer list duplicated — leave; Worker deploy
+    steps duplicated across workflows — leave). Next bite: wallets in the world.
 
 ## Intent
 
-Get the Google OAuth app verified (needs a public home page that says what the
-app does and links a privacy policy), then land #291 — кубики, Google sign-in,
-start menu with Continue/sign-in — on top of it.
+Land #291 as an elephant: кубики, Google sign-in, start menu, then the cube's
+server in bites — accounts on a Cloudflare Worker (done), wallets in the world,
+the public ledger, paying with Polar.
 
 ## Decisions
 
 - Google Identity Services button, not a custom ID-only OAuth flow ("let's not
   overthink"); About makes no "not even your name or email" claim.
-- The cube keeps only the Google account ID, in browser storage; the account
-  window shows it so deletion requests can name it.
-- Cloudflare Worker + Durable Object for the future server, not Railway.
+- Identity: the browser makes a random key P, kept in a hidden Drive appdata
+  folder; the Worker's public ID is HMAC(S, "id" ‖ Google ID ‖ P), so deleting
+  P from Drive crypto-shreds the link. Two clicks (Google button, then "Connect
+  Google Drive") because GIS's callback isn't a user gesture for the popup.
+- Cloudflare Worker at a workers.dev address, one Durable Object per account,
+  not Railway. Secrets `CUBE_SECRET` (keep offline copy) and
+  `CUBE_PREVIEW_SECRET`; vars `CUBE_SERVER_URL`, `CUBE_SERVER_PREVIEW_URL`.
+- `workers/*/` counts as a router for the MASD checkers, like a site's `app/`.
+- One PR (#291), eaten a bite per session with a review pause after each.
 - About is a native `<dialog>`; no click-outside close (a11y lint).
 - /cube is indexable; not in the sitemap (question open).
 - The explainer stays in `docs/explainers/` past merge.
@@ -100,17 +146,17 @@ start menu with Continue/sign-in — on top of it.
 
 ## State
 
-- #304 merged as de76b3f1d on main (2026-12-09/10).
-- #291 (`claude/cube-payments-gx5cag`, head 37bed3319) is open, no longer
-  draft, `mergeable_state: dirty`. Merging main conflicts in
-  `sites/vova/public/legal/privacy.md`,
-  `src/cube/pages/cube/config/messages/en.json`, and add/add in
-  `src/cube/pages/cube/ui/{cube-start.tsx,start-menu.tsx,start-menu.module.scss}`.
-- Its attestation predates #304; any merge of main means re-running
-  `/finalize`.
-- Google console: Search Console TXT record in place (Verify was the operator's
-  to press); Branding home page still to set to https://vovazakharov.com/cube,
-  then "I have fixed the issues" (~24 h after domain verification).
+- #304 merged on main; main merged into #291 (vet green on 80ed77b40).
+- #291 head 7d5b13dc7, draft, `mergeable_state: clean`, attestation revoked.
+  Plan `docs/plans/cube-payments.paused.md`, first bite (accounts) eaten.
+- The operator posted a review on #291 at 2026-12-11T10:14 (id 6296346388, on
+  7d5b13dc7), after the predecessor went cold — unhandled.
+- Operator setup still owed before merge (every vova deploy stops at the Worker
+  step until then): Cloudflare account + `CLOUDFLARE_API_TOKEN`/
+  `CLOUDFLARE_ACCOUNT_ID`, the cube secrets and vars above, Drive API +
+  `drive.appdata` on the consent screen. Via the desk session.
+- Google console: Branding home page → https://vovazakharov.com/cube, then "I
+  have fixed the issues".
 
 ## Pointers
 
@@ -123,9 +169,7 @@ start menu with Continue/sign-in — on top of it.
 
 ## Next step
 
-The operator's latest: "#304 is on main, we can continue with #291. what are our
-next steps?" — the sync of main into #291 (`/sync-branch`), resolving the five
-conflicts toward #291's sign-in versions, was already asked for in turn 15.
-Then the open questions: the two offer buttons (turn 14), the sitemap, the
-review's optional finding (a URL with a position or a reload skips the start
-menu), and the start-menu description line.
+Handle the operator's review 6296346388 on #291 (`/handle code review`). Then
+the next bite, wallets in the world. Still unanswered from earlier: the two
+offer buttons (turn 14), the sitemap, a URL with a position skipping the start
+menu, the start-menu description line, and the four review items in turn 21.
