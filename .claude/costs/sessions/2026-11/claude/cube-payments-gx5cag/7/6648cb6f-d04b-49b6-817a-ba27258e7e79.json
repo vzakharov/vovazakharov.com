@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 18,
+    "inputTokens": 30,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 70046,
-    "cacheReadTokens": 969305,
-    "outputTokens": 6959,
-    "thinkingTokens": 1352,
-    "responses": 9,
-    "costUsd": 0.8934810000000001
+    "cacheWrite1hTokens": 79340,
+    "cacheReadTokens": 1643962,
+    "outputTokens": 8574,
+    "thinkingTokens": 1819,
+    "responses": 14,
+    "costUsd": 1.1351124000000001
   },
   "estimate": null,
   "orientation": {
@@ -30,22 +30,24 @@
   "branch": "claude/cube-payments-gx5cag",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/clear",
-  "prs": [],
+  "prs": [
+    291
+  ],
   "url": "https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa",
   "operator": null,
   "firstResponseAt": "2026-12-11T10:18:15.768Z",
-  "lastResponseAt": "2026-12-11T10:19:13.710Z",
+  "lastResponseAt": "2026-12-11T10:19:45.579Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 18,
+    "inputTokens": 30,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 70046,
-    "cacheReadTokens": 969305,
-    "outputTokens": 6959,
-    "thinkingTokens": 1352,
-    "responses": 9,
-    "costUsd": 0.8934810000000001
+    "cacheWrite1hTokens": 79340,
+    "cacheReadTokens": 1643962,
+    "outputTokens": 8574,
+    "thinkingTokens": 1819,
+    "responses": 14,
+    "costUsd": 1.1351124000000001
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,14 +61,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 18,
+      "inputTokens": 30,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 70046,
-      "cacheReadTokens": 969305,
-      "outputTokens": 6959,
-      "thinkingTokens": 1352,
-      "responses": 9,
-      "costUsd": 0.8934810000000001
+      "cacheWrite1hTokens": 79340,
+      "cacheReadTokens": 1643962,
+      "outputTokens": 8574,
+      "thinkingTokens": 1819,
+      "responses": 14,
+      "costUsd": 1.1351124000000001
     }
   },
   "warnings": [],
@@ -74,13 +76,26 @@
   "telemetry": null,
   "operatorWords": {
     "chat": 14,
-    "review": 0,
+    "review": 166,
     "threads": 0
   },
-  "reviewPosts": {},
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABdYGKYQ": 20,
+    "PRR_kwDOQXZBKM8AAAABdvr_zQ": 18,
+    "PRRC_kwDOQXZBKM8AAAABIzikeQ": 47,
+    "PRRC_kwDOQXZBKM8AAAABIzsmOA": 4,
+    "PRRC_kwDOQXZBKM8AAAABIztXBQ": 1,
+    "PRRC_kwDOQXZBKM8AAAABIzuBAw": 10,
+    "PRRC_kwDOQXZBKM8AAAABIzuv-g": 8,
+    "PRRC_kwDOQXZBKM8AAAABIzvjcg": 25,
+    "PRRC_kwDOQXZBKM8AAAABIzwPYw": 9,
+    "PRRC_kwDOQXZBKM8AAAABIzxoLg": 8,
+    "PRRC_kwDOQXZBKM8AAAABIzyYkg": 11,
+    "PRRC_kwDOQXZBKM8AAAABIz0BCQ": 5
+  },
   "threadPosts": {},
   "branchLines": {
-    ".md": 1930,
+    ".md": 3806,
     ".py": 34,
     ".yml": 47,
     ".prettierignore": 5,
