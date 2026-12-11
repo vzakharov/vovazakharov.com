@@ -24,7 +24,7 @@ The cube’s use and transfer of information received from Google APIs adheres t
 
 ## Your player ID
 
-The cube’s server mixes your Google account ID, your key and a secret only the server knows into your player ID. That ID is what the cube keeps your cubles and rooms under and what other players see. Nothing in it leads back to your Google account, and without your key nobody, me included, can make it again.
+The cube’s server mixes your Google account ID, your key and a secret only the server knows into your player ID. That ID is what the cube keeps your cubles and rooms under and what other players see. Cubles are the cube’s own money: they buy rooms in it, and they can be neither cashed out nor handed to another player. Nothing in it leads back to your Google account, and without your key nobody, me included, can make it again.
 
 To know which key is yours, the server keeps an account record. It is filed under a code made from your Google account ID and the same secret, and holds a fingerprint of your key, the fingerprints of keys you retired, and whether the account is banned. It holds no name, email address or Google account ID.
 
