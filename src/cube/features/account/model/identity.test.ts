@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { GOOGLE_CLIENT_ID, identityOfCredential } from './identity';
+import { GOOGLE_CLIENT_ID } from '@/cube/shared/server-protocol';
+
+import { identityOfCredential } from './identity';
 
 const NOW = Date.UTC(2026, 11, 9);
 

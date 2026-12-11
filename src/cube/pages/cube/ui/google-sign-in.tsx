@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 
-import { GOOGLE_CLIENT_ID, signIn } from '@/cube/features/account';
+import { GOOGLE_CLIENT_ID } from '@/cube/shared/server-protocol';
+import { signIn } from '@/cube/features/account';
 
 const GSI_SCRIPT = 'https://accounts.google.com/gsi/client';
 

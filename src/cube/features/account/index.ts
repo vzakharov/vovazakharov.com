@@ -9,4 +9,4 @@ export {
   signIn,
   subscribe,
 } from './model/account';
-export { GOOGLE_CLIENT_ID, type Identity } from './model/identity';
+export { type Identity } from './model/identity';

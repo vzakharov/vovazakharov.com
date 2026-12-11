@@ -1,12 +1,6 @@
 import { z } from 'zod';
 
-/**
- * The cube's Web client in Google Cloud project `vovazakharov-cube`. Public by
- * design: Google's sign-in button needs it in the page, and the token it
- * hands back names it as its audience.
- */
-export const GOOGLE_CLIENT_ID =
-  '18246550828-o6nqegsrcase97uu6v1hmcb24ogim57n.apps.googleusercontent.com';
+import { GOOGLE_CLIENT_ID } from '@/cube/shared/server-protocol';
 
 /** The issuers Google signs its ID tokens as. */
 const GOOGLE_ISSUERS = ['accounts.google.com', 'https://accounts.google.com'];

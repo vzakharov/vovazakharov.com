@@ -82,18 +82,10 @@ const policiesFor = (app: string) => {
       allow: { to: { element: { type: layer, captured: { appName: apps } } } },
     })),
     // The app layer sits above every other, so it may enter any.
-    {
-      from: { element: { type: 'app', captured: { appName: app } } },
-      allow: {
-        to: {
-          element: {
-            types: { anyOf: [...SLICED_LAYERS, 'shared'] },
-            captured: { appName: apps },
-            fileInternalPath: PUBLIC_API,
-          },
-        },
-      },
-    },
+    ...throughApi('app', app, {
+      types: { anyOf: [...SLICED_LAYERS, 'shared'] },
+      captured: { appName: apps },
+    }),
     {
       from: {
         element: {
