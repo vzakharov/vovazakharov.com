@@ -84,6 +84,9 @@ export type Numbered = { number: number };
 /** The short name a thing is shown or logged under. */
 export type Labeled = { label: string };
 
+/** What a control does when pressed. */
+export type Clickable = { onClick: () => void };
+
 /** An absolute address. */
 export type WithUrl = { url: string };
 

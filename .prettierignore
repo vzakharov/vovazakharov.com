@@ -62,6 +62,10 @@ sites/vova/public/music/tag-renders.json
 docs/issue
 docs/pr
 
+# The cube's account migrations — written by `pnpm db:cube:codegen`, whose
+# drizzle-kit reads its own snapshots back and never edits a migration again.
+src/cube-backend/entities/account/model/migrations
+
 # The artifact apps — a project of its own, vendored from vzakharov/muthur and
 # formatted there to that repo's style and Prettier pin, which differ from ours.
 .claude/artifacts

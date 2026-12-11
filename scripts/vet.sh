@@ -159,6 +159,7 @@ fi
 if [[ "$phase" != built && "$phase" != local ]]; then
   logged styles pnpm styles:codegen
   logged shaders pnpm shaders:codegen
+  logged migrations pnpm db:cube:codegen
 fi
 
 # Each array is one phase's fan-out. Nothing in one writes what another reads,

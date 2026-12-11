@@ -79,7 +79,10 @@ alts with no quota to tune).
     transitions, and one fetch-style Durable Object per account, reached by
     `getByName(A)`, keeping the record as one row of an `account` SQL table,
     which Cloudflare's Data Studio reads where it may not read the key-value
-    API's. Nothing bans yet: the chargeback is the first caller.
+    API's. The table is declared in Drizzle, its record schema derived from it
+    by `drizzle-zod`, and `pnpm db:cube:codegen` writes its migrations beside
+    it, which the object runs on waking. Nothing bans yet: the chargeback is the
+    first caller.
   - `app/api` — the fetch handler: `POST /session` `{ token, key }` →
     `{ publicId, session }` or 403 `{ reason }`; `POST /forget` `{ token }`
     → 204. The session is `{ publicId, exp }` sealed with HMAC(S, "session"),

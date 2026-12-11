@@ -1,18 +1,20 @@
+import { createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 
 import type { Refusal } from '@/cube/shared/backend-protocol';
+
+import { account } from './table';
 
 /**
  * One Google account's record, kept under A = HMAC(S, "account" ‖ googleId): the
  * SHA-256 of the cube key it holds, those of the keys "Delete my data"
  * retired, and whether it is banned. It outlives a deletion, being what
- * keeps a ban and refuses a second key.
+ * keeps a ban and refuses a second key. Its table row parses into it, the
+ * JSON Drizzle reads back being checked for the list of keys it must be.
  */
-const RECORD = z.object({
-  current: z.string().nullable(),
+export const RECORD = createSelectSchema(account, {
   retired: z.array(z.string()),
-  banned: z.boolean(),
-});
+}).omit({ id: true });
 
 export type AccountRecord = z.infer<typeof RECORD>;
 
@@ -21,36 +23,6 @@ export const EMPTY_RECORD: AccountRecord = {
   retired: [],
   banned: false,
 };
-
-/** The record as its table row holds it: the retired keys as JSON, the ban as 0 or 1. */
-export const RECORD_ROW = z.object({
-  current: z.string().nullable(),
-  retired: z.string(),
-  banned: z.number(),
-});
-
-export type RecordRow = z.infer<typeof RECORD_ROW>;
-
-export const recordOf = ({
-  current,
-  retired,
-  banned,
-}: RecordRow): AccountRecord =>
-  RECORD.parse({
-    current,
-    retired: JSON.parse(retired) as unknown,
-    banned: banned === 1,
-  });
-
-export const rowOf = ({
-  current,
-  retired,
-  banned,
-}: AccountRecord): RecordRow => ({
-  current,
-  retired: JSON.stringify(retired),
-  banned: banned ? 1 : 0,
-});
 
 /**
  * `record` once the key hashing to `hash` signs in, or why it may not: a

@@ -9,6 +9,8 @@
   "send_metrics": false,
   // Workers Logs: what the Worker logs is kept and searchable, not only tailed.
   "observability": { "enabled": true },
+  // The account table's migrations, which its object runs on waking.
+  "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": true }],
   "durable_objects": {
     "bindings": [{ "name": "ACCOUNT", "class_name": "AccountObject" }],
   },

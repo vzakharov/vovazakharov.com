@@ -1,16 +1,13 @@
-import classes from './google-button.module.scss';
+import type { Clickable, Labeled } from '@/kernel/shared/typings';
 
-type GoogleButtonProps = {
-  label: string;
-  /** Opens Google's window, so it runs within the click. */
-  onClick: () => void;
-};
+import classes from './google-button.module.scss';
 
 /**
  * The cube's own sign-in button, drawn to Google's branding rules: Google
- * hears nothing of the page until it is pressed.
+ * hears nothing of the page until it is pressed. `onClick` opens Google's
+ * window, so it runs within the click.
  */
-export function GoogleButton({ label, onClick }: GoogleButtonProps) {
+export function GoogleButton({ label, onClick }: Labeled & Clickable) {
   return (
     <button type="button" className={classes['button']} {...{ onClick }}>
       <svg className={classes['g']} viewBox="0 0 48 48" aria-hidden="true">
