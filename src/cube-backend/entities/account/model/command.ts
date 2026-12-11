@@ -4,7 +4,7 @@ import { BYTES_32, REFUSALS } from '@/cube/shared/backend-protocol';
 
 import { type AccountRecord, admitting, retiring } from './record';
 
-/** What the Worker tells one account's object to do: admit a key, or retire the current one. */
+/** What the Worker tells one account's object to do. */
 export const ACCOUNT_COMMAND = z.discriminatedUnion('command', [
   z.object({ command: z.literal('admit'), hash: BYTES_32 }),
   z.object({ command: z.literal('retire') }),

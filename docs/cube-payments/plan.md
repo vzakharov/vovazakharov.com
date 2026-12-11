@@ -27,7 +27,7 @@ and the elephant below implements it.
 - **The account record**, under A = HMAC(S, "account" ‖ G):
   `{ current: SHA-256(P), retired: SHA-256(P)[], banned }`. The first P offered
   is registered; later sign-ins must offer the P whose hash is `current`; a
-  retired P is refused. One account, one P: no alts, without a quota.
+  retired P is refused. One account, one P: no alts.
 - **"Delete my data"** retires the current hash and deletes the Drive file. The
   public ID becomes unlinkable to anyone, and what it owns stays under it,
   anonymous. The record outlives the deletion — the ban and the guard against
@@ -115,8 +115,7 @@ alts with no quota to tune).
   `drive.appdata`. Asked beside `openid`, the folder showed as a box Google
   leaves unticked, which a player clicking through misses; asked alone, it is
   one Allow. The Worker learns the account from the Drive token, so nothing else
-  is asked. Google's script is gone from the page, and Google hears nothing
-  until the button is pressed.
+  is asked. Google hears nothing until the button is pressed.
 - **The window comes back to `/cube/signed-in`**, a static page that hands the
   fragment to the cube over a `BroadcastChannel` and closes — not through
   `window.opener`, which an opener policy on Google's pages may cut. The cube
@@ -135,7 +134,7 @@ alts with no quota to tune).
   pointer is locked the browser takes the first Escape, so there it takes two. A
   touch screen gets a Menu button in its place.
 - **Account is a menu item**, its dialog holding the balance, sign-out and
-  "Delete my data"; no balance is drawn over the walk.
+  "Delete my data".
 - **Prices are in cubles**, with a mark of their own (an isometric cube with one
   pip).
 - **`.gitattributes`** marks drizzle-kit's `meta/*_snapshot.json` generated.
@@ -144,8 +143,8 @@ alts with no quota to tune).
 
 - **`cube-backend/shared/log`** — `logger(sink, context)` writes every line as
   one object `{ ...fields, ...context, level, event }`, which Workers Logs keeps
-  as fields. It is handed `console` as its sink, so nothing carries a
-  `no-console` suppression, and the tests hand it a recorder.
+  as fields. It is handed `console` as its sink, and the tests hand it a
+  recorder.
 - **The ray ID** — Cloudflare's `cf-ray` — is on every line: the Worker reads
   it, and passes it to the account's object in an `X-Cube-Ray` header, since a
   Durable Object's request carries no `cf-ray` of its own. `answer()` adds the
@@ -216,7 +215,7 @@ it was.
 - **One labelled-HMAC helper** makes the public ID, A and the session; each
   derivation is a label, not a function.
 - **Google vouches for the token itself**, through `tokeninfo` and Drive's
-  `about`, so the Worker verifies no JWT and carries no JWT library.
+  `about`.
 - **The wallet's pure model stays in the browser** until the world's Durable
   Object becomes its second consumer.
 

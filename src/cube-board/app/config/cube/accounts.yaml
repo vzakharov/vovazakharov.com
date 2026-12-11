@@ -31,7 +31,7 @@ items:
     updated: [2026-12-11T15:30:04.000Z, agent:cube]
     box: [10888, 6600, 380, purple]
     icon: 🧷
-    text: 'One account, one key: the first key offered is registered, every later sign-in must offer it, and a retired one is refused. No second accounts, and no quota to tune. “Delete my data” retires the key and deletes the Drive file: the ID turns anonymous, and what it bought stays bought'
+    text: 'One account, one key: the first key offered is registered, every later sign-in must offer it, and a retired one is refused. No second accounts. “Delete my data” retires the key and deletes the Drive file: the ID turns anonymous, and what it bought stays bought'
     fresh: true
   - id: a-one-click
     type: sticky

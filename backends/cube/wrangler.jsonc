@@ -15,9 +15,7 @@
     "bindings": [{ "name": "ACCOUNT", "class_name": "Account" }],
   },
   // A class's storage is born with its first migration and outlives every
-  // later deploy; a tag once deployed is never edited, only followed. Deleting
-  // a class deletes every object of it, and Cloudflare deletes one only once
-  // a deploy before has taken its binding away.
+  // later deploy; a tag once deployed is never edited, only followed.
   "migrations": [{ "tag": "accounts", "new_sqlite_classes": ["Account"] }],
   "env": {
     "preview": {
