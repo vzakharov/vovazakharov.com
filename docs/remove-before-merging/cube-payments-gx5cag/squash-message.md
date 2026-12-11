@@ -12,8 +12,10 @@ that the sign boards ink and the dialogs draw as SVG. Sale signs shrink
 to 1 x 0.5 m. /cube opens on a start menu, in the static HTML and
 indexed, with an About window and the privacy policy a click away.
 
-A player signs in with Google, then lets the cube into a hidden folder
-of their Drive (drive.appdata), where it keeps a random cube key. The
+A player signs in with one click: the cube's own button opens Google's
+window, which asks for the account and a hidden folder of their Drive
+(drive.appdata) at once, and the cube keeps a random cube key there.
+Google's answer comes back through a static /cube/signed-in page. The
 new src/cube-backend app, deployed by backends/cube as a Cloudflare
 Worker, checks the Google token and turns the account, the key and a
 server secret into the player's public ID, so nothing stored ties the

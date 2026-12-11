@@ -14,11 +14,11 @@ I count visits with my own copy of [Umami](https://umami.is), hosted at stats.vo
 
 ## Signing in to the cube with Google
 
-When you sign in to the cube with Google, Google hands the page a signed token with your account’s ID, your name and your email address — what the `openid`, `profile` and `email` scopes allow, and nothing else. The page sends that token to the cube’s server, which checks Google’s signature and reads the ID from it. Your name and email address are stored nowhere, neither in your browser nor on the server. The site cannot read your mail, contacts or anything else in your Google account, and it never sees your password.
+When you sign in to the cube with Google, Google hands the page a signed token with your account’s ID and nothing else: the cube asks only for the `openid` scope, so the token doesn’t carry even your name or email address. The page sends that token to the cube’s server, which checks Google’s signature and reads the ID from it. The site cannot read your mail, contacts or anything else in your Google account, and it never sees your password.
 
-The cube also asks for one more thing, the `drive.appdata` permission: a hidden folder in your Google Drive that only the cube can open, and which cannot see any of your own files. The cube keeps one file there, `cube.json`, holding a random key it made for you. Your key lives in your Drive and nowhere else, so it is in your hands.
+In the same window the cube also asks for one more thing, the `drive.appdata` permission: a hidden folder in your Google Drive that only the cube can open, and which cannot see any of your own files. The cube keeps one file there, `cube.json`, holding a random key it made for you. Your key lives in your Drive and nowhere else, so it is in your hands.
 
-The sign-in button is Google’s own, loaded from Google whenever the cube’s start menu offers it, so Google learns that you opened the cube even if you never sign in. What Google does with that is under [its own privacy policy](https://policies.google.com/privacy).
+The sign-in button is the cube’s own, so Google hears nothing from the cube until you press it. What Google does with your sign-in is under [its own privacy policy](https://policies.google.com/privacy).
 
 The cube’s use and transfer of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
 

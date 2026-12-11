@@ -1,18 +1,15 @@
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose';
 import { z } from 'zod';
 
-import { GOOGLE_CLIENT_ID } from '@/cube/shared/backend-protocol';
+import {
+  GOOGLE_CLIENT_ID,
+  GOOGLE_ISSUERS,
+} from '@/cube/shared/backend-protocol';
 
 /** Where Google publishes the keys its ID tokens are signed with. */
 const GOOGLE_KEYS_URL = new URL('https://www.googleapis.com/oauth2/v3/certs');
 
-/** The issuers Google signs its ID tokens as. */
-const GOOGLE_ISSUERS = ['accounts.google.com', 'https://accounts.google.com'];
-
-/**
- * The one claim the Worker reads of a verified token. The name and email it
- * also carries stay unread, as `/legal/privacy` promises.
- */
+/** The one claim the Worker reads of a verified token. */
 const CLAIMS = z.object({ sub: z.string().min(1) });
 
 /**
@@ -35,7 +32,7 @@ export async function verifiedSub(
     algorithms: ['RS256'],
     audience: GOOGLE_CLIENT_ID,
     currentDate: now,
-    issuer: GOOGLE_ISSUERS,
+    issuer: [...GOOGLE_ISSUERS],
   });
   return CLAIMS.parse(payload).sub;
 }

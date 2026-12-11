@@ -2,16 +2,22 @@ import { z } from 'zod';
 
 /**
  * The cube's Web client in Google Cloud project `vovazakharov-cube`. Public by
- * design: Google's sign-in button needs it in the page, and the Worker checks
- * that a token names it as its audience.
+ * design: the page sends it to Google when asking for a sign-in, and the
+ * Worker checks that a token names it as its audience.
  */
 export const GOOGLE_CLIENT_ID =
   '18246550828-o6nqegsrcase97uu6v1hmcb24ogim57n.apps.googleusercontent.com';
 
+/** The issuers Google signs its ID tokens as. */
+export const GOOGLE_ISSUERS = [
+  'accounts.google.com',
+  'https://accounts.google.com',
+] as const;
+
 /** 32 bytes in base64url, unpadded: the player's cube key and the IDs made from it. */
 export const BYTES_32 = z.string().regex(/^[\w-]{43}$/);
 
-/** What proves a Google account: the ID token Google's button hands back. */
+/** What proves a Google account: the ID token Google hands back on sign-in. */
 export const SIGNED = z.object({ idToken: z.string().min(1) });
 
 /** `POST /session`: the Google account, and the cube key its Drive holds. */

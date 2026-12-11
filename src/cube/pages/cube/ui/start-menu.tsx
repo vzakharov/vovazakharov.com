@@ -6,11 +6,11 @@ import { useRef } from 'react';
 import { AUTHOR_URL } from '@/kernel/shared/config';
 import { fillSlots } from '@/kernel/shared/i18n';
 
-import { cancel } from '@/cube/features/account';
+import { cancel, signIn } from '@/cube/features/account';
 
 import type COPY from '../config/messages/en.json';
 import { AccountDialog, type AccountWorded } from './account-dialog';
-import { GoogleSignIn } from './google-sign-in';
+import { GoogleButton } from './google-button';
 import classes from './start-menu.module.scss';
 import { useHeld } from './use-account';
 
@@ -71,11 +71,11 @@ export function StartMenu({
       {identity === null && (
         <section className={classes['signIn']}>
           <p>{account.why}</p>
-          <GoogleSignIn />
+          <GoogleButton label={account.google} onClick={signIn} />
         </section>
       )}
-      {/* Once Google answers the button above, the steps after it go on
-          here, and closing the dialog drops them. */}
+      {/* Once the button above is pressed, the steps after it go on here,
+          and closing the dialog drops them. */}
       <AccountDialog
         opened={step.at !== 'idle'}
         account={held}

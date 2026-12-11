@@ -19,10 +19,11 @@ import type { Openable } from '@/kernel/shared/typings';
 import {
   beginErase,
   cancel,
-  connectDrive,
+  confirmErase,
   type Held,
   type Identity,
   logOut,
+  signIn,
   type SignInStep,
   startOver,
 } from '@/cube/features/account';
@@ -30,7 +31,7 @@ import {
 import type COPY from '../config/messages/en.json';
 import { formatCubles } from '../lib/figures';
 import { Cubles } from './cubles-mark';
-import { forgetGoogle, GoogleSignIn } from './google-sign-in';
+import { GoogleButton } from './google-button';
 
 /** The account's words, as the badge, the dialog and the start menu say them. */
 export type AccountWorded = { account: (typeof COPY)['account'] };
@@ -72,13 +73,7 @@ function SignedIn({
         </Text>
       )}
       <Group justify="space-between">
-        <Button
-          variant="subtle"
-          onClick={() => {
-            forgetGoogle();
-            logOut();
-          }}
-        >
+        <Button variant="subtle" onClick={logOut}>
           {copy.logOut}
         </Button>
         <Button variant="subtle" color="red" onClick={beginErase}>
@@ -116,25 +111,16 @@ function Stepped({
   switch (step.at) {
     case 'erasing': {
       return (
-        <Stage {...{ copy }} action={<GoogleSignIn />}>
+        <Stage
+          {...{ copy }}
+          action={<GoogleButton label={copy.google} onClick={confirmErase} />}
+        >
           {copy.eraseWhy}
         </Stage>
       );
     }
-    case 'drive': {
-      const erasing = step.intent === 'erase';
-      return (
-        <Stage
-          {...{ copy }}
-          action={
-            <Button color={erasing ? 'red' : undefined} onClick={connectDrive}>
-              {erasing ? copy.erase : copy.connectDrive}
-            </Button>
-          }
-        >
-          {erasing ? copy.eraseDrive : copy.drive}
-        </Stage>
-      );
+    case 'google': {
+      return <Stage {...{ copy }}>{copy.waiting}</Stage>;
     }
     case 'busy': {
       return <Text size="sm">{copy.busy}</Text>;
@@ -179,7 +165,7 @@ export function AccountDialog({
     identity === null ? (
       <>
         <Text size="sm">{copy.why}</Text>
-        <GoogleSignIn />
+        <GoogleButton label={copy.google} onClick={signIn} />
       </>
     ) : (
       <SignedIn account={held} {...{ copy, cubles, identity }} />

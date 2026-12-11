@@ -81,12 +81,10 @@ alts with no quota to tune).
     good for 12 hours; nothing reads it yet. CORS admits vovazakharov.com, the
     preview hosts and `localhost:3000`.
 - **`src/cube/shared/backend-protocol/`** — the wire schemas, `GOOGLE_CLIENT_ID`
-  and `base64url`, read by both sides. Google's claims schema stays in the
-  browser's `identity.ts`; the Worker verifies with `jose`.
-- **The browser** (`cube/features/account`): Google's button gives a credential;
-  a second click, "Connect Google Drive", opens the `drive.appdata` popup, since
-  the button's callback is no user gesture. `drive.ts` reads or makes the key in
-  `cube.json` in the app folder; `server.ts` posts to the Worker at the
+  `GOOGLE_ISSUERS` and `base64url`, read by both sides. The browser checks a
+  token's claims in `google.ts`; the Worker verifies it with `jose`.
+- **The browser** (`cube/features/account`): `drive.ts` reads or makes the key
+  in `cube.json` in the app folder; `backend.ts` posts to the Worker at the
   build-time `NEXT_PUBLIC_CUBE_BACKEND` (`localhost:8787` when unset). The
   account's ID is the public ID, kept under `cube.player`; the session is not
   kept. The wallet stays in `localStorage` by public ID. The account dialog
@@ -102,6 +100,23 @@ alts with no quota to tune).
   or toolchain action changed.
 - **The privacy policy** describes the Drive key, the player ID, the account
   record, Cloudflare, and deletion.
+
+### One-click sign-in
+
+- **One window asks for the account and the Drive folder at once**: the cube's
+  own button opens Google's OAuth window within the click, with
+  `response_type=id_token token` and scope `openid drive.appdata`, so the ID
+  token carries no name or email. Google's script is gone from the page, and
+  Google hears nothing until the button is pressed.
+- **The window comes back to `/cube/signed-in`**, a static page that hands the
+  fragment to the cube over a `BroadcastChannel` and closes — not through
+  `window.opener`, which an opener policy on Google's pages may cut. The cube
+  checks `state`, the `nonce` claim, that the Drive scope was granted (a player
+  can untick it), and the token's issuer, audience and expiry.
+- **The button is drawn to Google's branding rules** (`google-button.tsx`):
+  their G, unchanged, on their dark fill.
+- Deleting the data asks Google's window again, which proves the account and
+  grants the Drive folder in the same step.
 
 ## Rest of the elephant
 
@@ -137,8 +152,10 @@ edit-tolerant data in Drive.
    GitHub secrets, with an offline copy of the first.
 3. Repo variables `CUBE_BACKEND_URL` and `CUBE_BACKEND_PREVIEW_URL`, the two
    Workers' `workers.dev` addresses once first deployed.
-4. In Google Cloud project `vovazakharov-cube`: the Drive API enabled and
-   `drive.appdata` on the consent screen.
+4. In Google Cloud project `vovazakharov-cube`: the Drive API enabled,
+   `drive.appdata` on the consent screen, and `/cube/signed-in` on every host
+   serving the cube (production, both preview slots, `localhost:3000`) among the
+   web client's redirect URIs.
 
 Until then the vova deploy fails at the Worker job, and leaves the live site as
 it was.
@@ -156,11 +173,10 @@ it was.
 
 ## Risks
 
-- **The Drive token needs a popup, and a click of its own,** on each new page
-  session: Google's browser flow gives no refresh token, and a Worker holding
-  one would keep the very link this design avoids. After the first consent the
-  popup closes on its own; if it proves too jarring, that is a plan revision,
-  not a workaround.
+- **Each sign-in opens Google's window**, since the browser flow gives no
+  refresh token, and a Worker holding one would keep the very link this design
+  avoids. A browser remembers who signed in, so that is once per browser, not
+  per visit; after the first consent the window closes on its own.
 - **S is every account's key.** Its loss orphans all of them; the offline copy
   is the whole mitigation.
 

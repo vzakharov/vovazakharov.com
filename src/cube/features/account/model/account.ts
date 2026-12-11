@@ -4,8 +4,9 @@ import type { Refusal } from '@/cube/shared/backend-protocol';
 import type { SignMount } from '@/cube/entities/world';
 
 import { forgotten, opened } from './backend';
-import { driveToken, dropKey, freshKey, keepKey, keptKey } from './drive';
-import { type Identity, subOfCredential } from './identity';
+import { dropKey, freshKey, keepKey, keptKey } from './drive';
+import { askGoogle } from './google';
+import type { Identity } from './identity';
 import {
   forgetWallet,
   remember,
@@ -26,13 +27,13 @@ import {
 type Intent = 'enter' | 'erase';
 
 /**
- * Where signing in, or deleting, stands. Google's button answers first; the
- * Drive popup then needs a click of its own, which `drive` waits for.
+ * Where signing in, or deleting, stands. `erasing` waits for the player to
+ * confirm, `google` for Google's window to answer.
  */
 export type SignInStep =
   | { at: 'idle' }
   | { at: 'erasing' }
-  | { at: 'drive'; intent: Intent }
+  | { at: 'google' }
   | { at: 'busy' }
   | { at: 'refused'; reason: Refusal }
   | { at: 'erased' }
@@ -65,7 +66,7 @@ export const NOBODY: Held = {
 };
 
 /** What Google proved, held in memory only while a step needs it. */
-type Pass = { idToken: string; sub: string; drive: string | null };
+type Pass = { idToken: string; drive: string };
 
 /**
  * The page's one account. Memory is its truth and storage only its copy, so
@@ -73,6 +74,8 @@ type Pass = { idToken: string; sub: string; drive: string | null };
  */
 let held = NOBODY;
 let pass: Pass | null = null;
+/** Stops waiting for Google's window, while a step does. */
+let abandon: (() => void) | null = null;
 let store: Storage | null = null;
 let booted = false;
 const listeners = new Set<() => void>();
@@ -138,29 +141,21 @@ export const logOut = (): void => {
   leave(IDLE);
 };
 
-/** Drops whatever step is under way, and what Google proved for it. */
+/**
+ * Drops whatever step is under way, and what Google proved for it; a window
+ * of Google's still open answers no one.
+ */
 export const cancel = (): void => {
+  abandon?.();
+  abandon = null;
   pass = null;
   stepTo(IDLE);
 };
 
-/** Asks Google again before deleting the signed-in player's data. */
+/** Asks the player to confirm, and Google again, before deleting their data. */
 export const beginErase = (): void => {
   stepTo({ at: 'erasing' });
 };
-
-/**
- * Takes the ID token Google's button hands back, for whatever the step asks
- * it for; throws on a token that is not one for the cube.
- */
-export function takeCredential(credential: string): void {
-  const sub = subOfCredential(credential, Date.now());
-  pass = { idToken: credential, sub, drive: null };
-  stepTo({
-    at: 'drive',
-    intent: held.step.at === 'erasing' ? 'erase' : 'enter',
-  });
-}
 
 /**
  * Starts `work` at once, within the click that asked for it, and shows its
@@ -205,23 +200,32 @@ async function erase(idToken: string, drive: string): Promise<void> {
 }
 
 /**
- * Reaches the player's Drive and does what Google's answer was for. Call it
- * from the click that asks for it: Drive's popup needs one.
+ * Opens Google's window and does what its answer is for. Call it from the
+ * click that asks: the window needs one.
  */
-export function connectDrive(): void {
-  const { step } = held;
+function viaGoogle(intent: Intent): void {
   shown(async () => {
-    const { idToken, sub } = passed();
-    if (step.at !== 'drive') throw new Error('Nothing waits on Google Drive');
-    const token = driveToken(sub);
+    const asking = askGoogle();
+    abandon = asking.abandon;
+    stepTo({ at: 'google' });
+    const { idToken, drive } = await asking.answered;
+    abandon = null;
+    pass = { idToken, drive };
     stepTo({ at: 'busy' });
-    const drive = await token;
-    pass = { idToken, sub, drive };
-    await (step.intent === 'erase'
+    await (intent === 'erase'
       ? erase(idToken, drive)
       : admit(idToken, (await keptKey(drive)) ?? (await newKey(drive))));
   });
 }
+
+export const signIn = (): void => {
+  viaGoogle('enter');
+};
+
+/** Deletes the player's data, once Google proves the account again. */
+export const confirmErase = (): void => {
+  viaGoogle('erase');
+};
 
 /** A fresh cube key, kept in the player's Drive. */
 async function newKey(drive: string): Promise<string> {
@@ -237,7 +241,6 @@ async function newKey(drive: string): Promise<string> {
 export function startOver(): void {
   shown(async () => {
     const { idToken, drive } = passed();
-    if (drive === null) throw new Error('Google Drive has not answered yet');
     stepTo({ at: 'busy' });
     await forgotten(idToken);
     await admit(idToken, await newKey(drive));
