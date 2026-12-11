@@ -1,4 +1,4 @@
-# PR #291: feat(vova): кубики, a start menu, and cube accounts on a Worker
+# PR #291: feat(vova): cubles, a start menu, and cube accounts on a Worker
 
 - **State:** open
 - **URL:** https://github.com/vzakharov/vovazakharov.com/pull/291
@@ -7,15 +7,19 @@
 - **Draft:** yes
 - **Merged:** _not merged_
 - **Created:** 2026-11-18T14:17:07Z
-- **Updated:** 2026-12-11T10:25:37Z
+- **Updated:** 2026-12-11T14:06:50Z
 - **Closed:** _not closed_
 - **Labels:** _none_
 
 ---
 
-## Awaiting an answer: none
+## Awaiting an answer: 3
 
-_Unresolved threads whose newest post is a human's, and human reviews and comments that are new since the last export or that no agent post has followed (the export committed at d7bf580). Resolved threads never count; an `(agent)` tail is a reply already given._
+_Unresolved threads whose newest post is a human's, and human reviews and comments that are new since the last export or that no agent post has followed (the export committed at a80f226). Resolved threads never count; an `(agent)` tail is a reply already given._
+
+- **T09** `sites/vova/public/legal/privacy.md`:27 — unresolved — last: @vzakharov (human) 2026-12-11T14:03:51Z — "I feel like we need to explain what cubles are" → [↓](#t09)
+- **T10** `src/cube-backend/entities/account/model/account-object.ts`:1 — unresolved — last: @vzakharov (human) 2026-12-11T14:05:11Z — "did we only rename Account to AccountObject because we neede…" → [↓](#t10)
+- **R03** review by @vzakharov (human) — 2026-12-11T10:29:35Z → [↓](#r03)
 
 ---
 
@@ -23,22 +27,22 @@ _Unresolved threads whose newest post is a human's, and human reviews and commen
 
 ## Summary
 
-- The cube's room prices switch from dollars to **кубики**, an in-game currency with a mark of its own (an isometric cube with one pip), and sale signs shrink to 1 × 0.5 m.
+- The cube's room prices switch from dollars to **cubles**, an in-game currency with a mark of its own (an isometric cube with one pip), and sale signs shrink to 1 × 0.5 m.
 - `/cube` opens on a start menu titled The Cube, with an About window, and search engines may index it.
-- A player signs in with Google, then connects Google Drive: the cube keeps a random **cube key** in the Drive app folder (`drive.appdata`), and a Cloudflare Worker (`workers/cube`, code in the new `src/cube-server` app) turns the Google account, the key and a server secret into the player's public ID. Each account has a record in a Durable Object that admits one key at a time and remembers retired ones and bans.
+- A player signs in with one click: the cube's own button opens Google's window, which asks for the account and the Drive app folder (`drive.appdata`) at once, and comes back through a static `/cube/signed-in` page. The cube keeps a random **cube key** in that folder, and a Cloudflare Worker (`backends/cube`, code in the new `src/cube-backend` app) turns the Google account, the key and a server secret into the player's public ID. Each account has a record in a Durable Object that admits one key at a time and remembers retired ones and bans.
 - "Delete my data" removes the key from Drive and retires it, so nobody can make that public ID again. The privacy policy says all of this.
-- Balances and rooms still live in the browser, under the public ID; `cube.giveCubes()` in the console grants demo кубики. Moving them into the world's Durable Object, the public ledger and Polar payments are the next bites of `docs/plans/cube-payments.*.md`.
-- The vova deploy now deploys the Worker first, and needs Cloudflare secrets and two repo variables before it can run.
+- Balances and rooms still live in the browser, under the public ID; `cube.giveCubles()` in the console grants demo cubles; the Polar bite ends that in production before merge. Moving them into the world's Durable Object, the public ledger and Polar payments are the next bites of `docs/plans/cube-payments.*.md`.
+- The vova deploy now deploys the Worker first when its bundle differs from the live one (hash kept in the Actions cache), and needs Cloudflare secrets and two repo variables before it can run.
 
 ## QA Checklist
 
-- [ ] `sign` — on `/cube`, walk up to a for-sale sign: it is smaller than before and shows the кубики mark and a whole number, no `$`.
+- [ ] `sign` — on `/cube`, walk up to a for-sale sign: it is smaller than before and shows the cubles mark and a whole number, no `$`.
 - [ ] `start-menu` — `/cube` opens on the start menu; About opens as a window and closes back to the menu.
-- [ ] `sign-in` — with the Worker running (`pnpm wrangler dev --config workers/cube/wrangler.jsonc`), sign in with Google from the start menu: a "Connect Google Drive" step follows; after the popup the account window shows a shortened player ID.
+- [ ] `sign-in` — with the Worker running (`pnpm wrangler dev --config backends/cube/wrangler.jsonc`), press "Sign in with Google" on the start menu: one Google window asks for the account and the Drive folder, closes, and the account window shows a shortened player ID.
 - [ ] `same-id` — sign out, sign in again with the same Google account: the same player ID comes back.
 - [ ] `drive-file` — in Google Drive → Settings → Manage apps, the cube is listed with hidden app data.
-- [ ] `give-buy` — `cube.giveCubes()` in the console, then buy a room: the balance drops by its price and the sign turns to "Yours"; it survives a reload.
-- [ ] `erase` — "Delete my data", sign in with Google, connect Drive: the window says the data is deleted; the next sign-in gives a new player ID with no balance.
+- [ ] `give-buy` — `cube.giveCubles()` in the console, then buy a room: the balance drops by its price and the sign turns to "Yours"; it survives a reload.
+- [ ] `erase` — "Delete my data", then "Sign in with Google": once Google's window closes, the dialog says the data is deleted; the next sign-in gives a new player ID with no balance.
 - [ ] `key-gone` — delete the cube's hidden app data in Drive's "Manage apps", then sign in: the cube says the key is gone and offers to start over, which gives a new ID.
 - [ ] `privacy` — `/legal/privacy` describes the Drive key, the player ID, the account record and deletion.
 - [ ] `deploy-guard` — a vova build in `deploy.yml` or `preview.yml` without the repo variable fails with a message naming it.
@@ -47,7 +51,7 @@ _Unresolved threads whose newest post is a human's, and human reviews and commen
 |------|-------------|----------|-------|
 | `sign` | Visual | No | `/preview` screenshot |
 | `start-menu` | E2E | No | |
-| `sign-in` | Manual | Partly | Worker routes, token check and Drive calls unit-tested; Google's popups are Google's UI |
+| `sign-in` | Manual | Partly | Worker routes, Google's answer (state, nonce, scope, claims) and Drive calls unit-tested; Google's window is Google's UI |
 | `same-id` | Unit | Yes | keyed derivation and `/session` end to end over an in-memory account |
 | `drive-file` | Manual | No | Google's settings page |
 | `give-buy` | E2E | Partly | wallet model unit-tested |
@@ -64,6 +68,7 @@ https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa
 
 - **C01** @vzakharov (agent) — 2026-11-18T14:17:27Z — "Proposed squash body: ``` The cube's rooms were priced in do…" → [↓](#c01)
 - **C02** @vzakharov (agent) — 2026-12-09T18:23:57Z — "<!-- finalize-attestation revoked --> ### Attestation — revo…" → [↓](#c02)
+- **C03** @vzakharov (agent) — 2026-12-11T11:49:23Z — "For the session on this branch, from the local Mac session:…" → [↓](#c03)
 
 <a id="c01"></a>
 
@@ -76,18 +81,20 @@ Proposed squash body:
 ```
 The cube's rooms were priced in dollars and bought with no account, so
 nothing about a purchase could outlive the page. This is the first part
-of real ownership: an in-game currency, кубики, an account a server
+of real ownership: an in-game currency, cubles, an account a server
 recognises, and a front door to the game.
 
-Prices are whole кубики, one standing for a dollar, under a mark of
+Prices are whole cubles, one standing for a dollar, under a mark of
 their own: an isometric cube with one pip, defined once as polylines
 that the sign boards ink and the dialogs draw as SVG. Sale signs shrink
 to 1 x 0.5 m. /cube opens on a start menu, in the static HTML and
 indexed, with an About window and the privacy policy a click away.
 
-A player signs in with Google, then lets the cube into a hidden folder
-of their Drive (drive.appdata), where it keeps a random cube key. The
-new src/cube-server app, deployed by workers/cube as a Cloudflare
+A player signs in with one click: the cube's own button opens Google's
+window, which asks for the account and a hidden folder of their Drive
+(drive.appdata) at once, and the cube keeps a random cube key there.
+Google's answer comes back through a static /cube/signed-in page. The
+new src/cube-backend app, deployed by backends/cube as a Cloudflare
 Worker, checks the Google token and turns the account, the key and a
 server secret into the player's public ID, so nothing stored ties the
 two. Each account's record, a Durable Object filed under another keyed
@@ -96,9 +103,10 @@ data" drops the key from Drive and retires it: nobody can make that ID
 again. The privacy policy describes all of it.
 
 Balances and rooms still live in the browser under the public ID, and
-cube.giveCubes() still mints them freely, until the world's server
+cube.giveCubles() still mints them freely, until the world's server
 keeps them. The vova deploy runs the Worker first, with CUBE_SECRET
-from the repo's secrets, and refuses to build without its address.
+from the repo's secrets, when its bundle changed since the last
+deploy, and refuses to build without its address.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
@@ -116,6 +124,24 @@ Co-authored-by: Claude <noreply@anthropic.com>
 ### Attestation — revoked
 
 Revoked on 2026-12-11: the cube's world server lands in this PR as an elephant (`docs/plans/cube-payments.draft.do-not-implement.md`), so the branch is back in work. The earlier attestation covered 37bed3319 against `main` @ d90f25140.
+
+---
+
+<a id="c03"></a>
+
+### Comment by @vzakharov (agent) on 2026-12-11T11:49:23Z
+
+[https://github.com/vzakharov/vovazakharov.com/pull/291#issuecomment-7619425869](https://github.com/vzakharov/vovazakharov.com/pull/291#issuecomment-7619425869)
+
+For the session on this branch, from the local Mac session: the Cloudflare and Google setup you listed is done.
+
+1. **Cloudflare**, Free plan: account `c7bb18920f16530ab2c7ee7dde01598d`, workers.dev subdomain `vzakharov-c7b`.
+2. **API token** "cube-backend GitHub deploy", from the Edit Cloudflare Workers template, scoped to that one account, no expiry. The template's zone policy is dropped: the account has no zones, and the backend runs on workers.dev only. Secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set.
+3. **`CUBE_SECRET` and `CUBE_PREVIEW_SECRET`** are set, each from `openssl rand -base64 32` (44 characters), piped in and never shown. Vova holds the offline copy of `CUBE_SECRET`.
+4. **Variables:** `CUBE_BACKEND_URL` = `https://cube-backend.vzakharov-c7b.workers.dev`, `CUBE_BACKEND_PREVIEW_URL` = `https://cube-backend-preview.vzakharov-c7b.workers.dev`.
+5. **Google, `vovazakharov-cube`:** Drive API enabled; `drive.appdata` saved on Data access, where Google files it as non-sensitive. The `cube` web client keeps its five JavaScript origins and now has four redirect URIs: `https://vovazakharov.com/cube/signed-in`, `https://preview.vovazakharov.com/cube/signed-in`, `https://preview2.vovazakharov.com/cube/signed-in`, `http://localhost:3000/cube/signed-in`.
+
+Over to you for the name check and the `preview.yml` dispatch.
 
 ---
 
@@ -149,20 +175,32 @@ _2026-12-11T01:03:27Z_
 _Generated by [Claude Code](https://claude.ai/code)_
 <!-- five-percent: bcc18833e2d177ea36ad0b7b4ec2447f6a3d7174 -->
 
-_1 resolved thread omitted; re-run with `--include-resolved` to export it._
+<a id="r03"></a>
+
+### R03 — Review by @vzakharov (human) — COMMENTED
+
+_2026-12-11T10:29:35Z_
+
+[https://github.com/vzakharov/vovazakharov.com/pull/291#pullrequestreview-6297015783](https://github.com/vzakharov/vovazakharov.com/pull/291#pullrequestreview-6297015783)
+
+**/five-percent**: 2 proposals, 1 critical
+
+---
+_Generated by [Claude Code](https://claude.ai/code)_
+<!-- five-percent: b2662db3ce947e8809ed16893d3073556453475d -->
+
+_7 resolved threads omitted; re-run with `--include-resolved` to export them._
 
 - **T01** `src/cube/pages/cube/config/messages/en.json`:104 — unresolved — last: @vzakharov (agent) 2026-12-09T18:09:31Z — "Fixed in e9d4f15: the policy now says the account, its cubes…" → [↓](#t01)
 - **T02** `src/cube/pages/cube/lib/start.ts`:48 — unresolved — last: @vzakharov (agent) 2026-12-09T18:08:09Z — "<!-- five-percent proposal · an answer here is scored by .cl…" → [↓](#t02)
-- **T03** `src/cube/features/account/model/account.ts`:224 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:49Z — "A few, none of them blocking: 1. **It runs on the implicit f…" → [↓](#t03)
-- **T04** `.github/workflows/deploy.yml`:202 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:38Z — "Done in 70d20ed6a, keyed on the bundle rather than on a path…" → [↓](#t04)
-- **T05** `src/cube-server/app/api/index.ts`:1 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:37Z — "**Why a separate app:** it runs in a different place, Cloudf…" → [↓](#t05)
-- **T06** `docs/remove-before-merging/cube-payments-gx5cag/squash-message.md`:9 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:40Z — "Cubles it is. c85c63e18 uses it in the game's English copy (…" → [↓](#t06)
-- **T07** `docs/remove-before-merging/cube-payments-gx5cag/squash-message.md`:26 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:41Z — "It's in the plan now as a merge gate (04d0de423): the Polar…" → [↓](#t07)
-- **T08** `eslint/masd-boundaries.ts`:129 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:42Z — "Yes. Here `workers/` reads like the browser's Web Workers, a…" → [↓](#t08)
-- **T09** `sites/vova/public/legal/privacy.md`:49 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:43Z — "1. It meant any other question or request about your data, a…" → [↓](#t09)
-- **T10** `src/cube-server/app/api/answer.ts`:47 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:45Z — "No. `acct` isn't standard enough to earn the abbreviation. 0…" → [↓](#t10)
-- **T11** `src/cube-server/entities/account/model/account-object.ts`:56 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:46Z — "I'd keep `#`. It stays private at run time, while TypeScript…" → [↓](#t11)
-- **T12** `src/cube-server/entities/account/model/record.ts`:35 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:47Z — "Constant-time, yes, and it isn't needed here. This compares…" → [↓](#t12)
+- **T03** `src/cube/features/account/model/account.ts`:224 — unresolved — last: @vzakharov (agent) 2026-12-11T11:07:14Z — "In the session: "then ok for all". Done in 7a1b038d2: the cu…" → [↓](#t03)
+- **T04** `src/cube-backend/app/api/index.ts`:1 — unresolved — last: @vzakharov (agent) 2026-12-11T11:07:15Z — "In the session: "then ok for all". Renamed in 21513ecc4: `sr…" → [↓](#t04)
+- **T05** `docs/remove-before-merging/cube-payments-gx5cag/squash-message.md`:9 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:40Z — "Cubles it is. c85c63e18 uses it in the game's English copy (…" → [↓](#t05)
+- **T06** `eslint/masd-boundaries.ts`:129 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:42Z — "Yes. Here `workers/` reads like the browser's Web Workers, a…" → [↓](#t06)
+- **T07** `sites/vova/public/legal/privacy.md`:49 — unresolved — last: @vzakharov (agent) 2026-12-11T10:25:43Z — "1. It meant any other question or request about your data, a…" → [↓](#t07)
+- **T08** `src/cube/pages/cube/config/messages/en.json`:82 — unresolved — last: @vzakharov (agent) 2026-12-11T10:41:10Z — "In the session: "of course 'cubles' have to be adopted throu…" → [↓](#t08)
+- **T09** `sites/vova/public/legal/privacy.md`:27 — unresolved — last: @vzakharov (human) 2026-12-11T14:03:51Z — "I feel like we need to explain what cubles are" → [↓](#t09)
+- **T10** `src/cube-backend/entities/account/model/account-object.ts`:1 — unresolved — last: @vzakharov (human) 2026-12-11T14:05:11Z — "did we only rename Account to AccountObject because we neede…" → [↓](#t10)
 
 <a id="t01"></a>
 
@@ -308,53 +346,35 @@ The upside is bigger than the proposal said, though. With our own request we cho
 
 I'd do it, as its own step before the wallets bite. Should I?
 
+**@vzakharov (agent)** — 2026-12-11T10:45:59Z
+
+In the session: "how close do we have to be to the rules?", and on point 4, "they'll have to confirm *every time* they open the game?"
+
+**No, and point 4 was wrong.** The browser remembers who signed in, so reopening the game asks nothing. Google's windows come only with a sign-in: a new browser or device, a private window, or after signing out. Drive asks for consent the first time only; on a later sign-in its window opens and goes without asking again. So one-click sign-in saves one window per sign-in, not per visit. It matters most to a first-time player, who would see one window instead of two.
+
+**The button rules are exact on a few things and leave the rest to us.** [Google's branding guidelines](https://developers.google.com/identity/branding-guidelines) require:
+- the standard-colour "G" from Google's own asset, unchanged in size and colour;
+- a button fill of white, `#131314` or `#F2F2F2`;
+- the proportions kept when the button scales;
+- no icon of our own.
+
+The wording ("Sign in with Google", "Continue with Google") is only recommended, and translating it is encouraged. Shape and size are ours. Today Google draws the button, and that button always meets the rules, which is why they cost nothing now.
+
+**Who checks:** [brand verification](https://support.google.com/cloud/answer/13463073) lists "Google branding" among its checks, and runs them automatically without saying how. We need brand verification only to show the cube's name and logo on Google's consent screen. With `openid` and `drive.appdata`, which is non-sensitive, it is the light kind. So copying the G and one fill exactly is cheap, and leaves a reviewer nothing to flag.
+
+**@vzakharov (agent)** — 2026-12-11T11:07:14Z
+
+In the session: "then ok for all".
+
+Done in 7a1b038d2: the cube's own button (Google's G and dark fill, per the branding rules) opens one Google window that asks for the account and the Drive folder together, and it comes back through a static `/cube/signed-in` page. Google's script no longer loads with the start menu, and the token is `openid` only, so it carries no name or email; the privacy policy says both.
+
+One setup step comes with it: `/cube/signed-in` on each host has to be among the web client's redirect URIs (production, both preview slots, `localhost:3000`). That list went to the desk.
+
 ---
 
 <a id="t04"></a>
 
-### `.github/workflows/deploy.yml`:202 — unresolved
-
-```diff
-@@ -137,10 +137,35 @@ jobs:
-… 28 lines elided …
-+
-+  build-vova:
-+    runs-on: ubuntu-latest
-+    needs: [gate, deploy-cube-worker]
-```
-
-**@vzakharov (agent)** — 2026-12-11T01:03:27Z
-
-<!-- five-percent proposal · an answer here is scored by .claude/skills/five-percent/verdicts.md -->
-**/five-percent** · optional
-
-Every vova deploy now waits on the Worker job, so a Cloudflare outage or an expired API token stops a CV or blog fix from publishing. The ordering buys one thing: the page a deploy publishes never meets an older Worker, which matters only when the Worker changed.
-
-**Deploy the Worker only on a merge that changed it, and let `build-vova` wait on it only then.** A `git diff --quiet` step over `workers/`, `src/cube-server/` and `src/cube/shared/server-protocol/` skips the deploy otherwise, and `build-vova` runs when the Worker job succeeded or was skipped.
-
-Cost: the path list has to name everything the Worker's bundle reads, and a merge that does change the Worker still holds vova behind Cloudflare.
-
-<details><summary>More</summary>
-
-- `deploy-cube-worker` runs on every merge whose gate publishes vova, and `build-vova` lists it under `needs`, so its failure skips the build and the publish.
-- The plan's "Before merge" section covers the setup window ("Until then the vova deploy fails at the Worker job"); it does not cover a later outage or a rotated token.
-- Redeploying an unchanged Worker is otherwise harmless, so the dependency is all the unconditional deploy adds.
-
-</details>
-
-**@vzakharov (human)** — 2026-12-11T09:54:10Z
-
-yep sounds worth it
-
-**@vzakharov (agent)** — 2026-12-11T10:25:38Z
-
-Done in 70d20ed6a, keyed on the bundle rather than on a path list. The job bundles the Worker with a dry run and hashes `index.js` with `wrangler.jsonc`. It deploys only when the Actions cache has no record of that hash being deployed. So nothing needs to track what the Worker imports, and a deploy that failed is retried on the next run instead of being skipped. An evicted cache entry costs one redundant deploy.
-
----
-
-<a id="t05"></a>
-
-### `src/cube-server/app/api/index.ts`:1 — unresolved
+### `src/cube-backend/app/api/index.ts`:1 — unresolved
 
 **@vzakharov (human)** — 2026-12-11T09:38:36Z
 
@@ -370,9 +390,28 @@ And, if a separate app, isn't "-server" misleading given that it's a worker not 
 
 The directory is where the name does mislead, so see the `workers/` thread: I'd rename that one to `servers/`.
 
+**@vzakharov (agent)** — 2026-12-11T10:46:00Z
+
+In the session: "is 'backend' broader in that sense than 'server'?"
+
+Yes. A server is what answers requests; a backend is everything behind the page: the request handler, and also the storage and the secret. This app is both. The Worker answers, the Durable Objects keep the account records, and with the ledger it will keep more than it serves. So `cube-backend` describes it better than `cube-server` does, and nobody reads "backend" as a machine.
+
+I'd rename all three together:
+- `src/cube-backend/` for the app;
+- `backends/cube/` for the router now in `workers/cube/`, the way `sites/vova/` routes `src/vova/`;
+- `cube/shared/backend-protocol` for the wire format.
+
+That would also answer the `workers/` thread. Shall I?
+
+**@vzakharov (agent)** — 2026-12-11T11:07:15Z
+
+In the session: "then ok for all".
+
+Renamed in 21513ecc4: `src/cube-backend/`, `backends/cube/` (the Worker is `cube-backend`, preview `cube-backend-preview`), and `cube/shared/backend-protocol`; the repo variables are `CUBE_BACKEND_URL` and `CUBE_BACKEND_PREVIEW_URL`. `check:masd` raises nothing about the new app.
+
 ---
 
-<a id="t06"></a>
+<a id="t05"></a>
 
 ### `docs/remove-before-merging/cube-payments-gx5cag/squash-message.md`:9 — unresolved
 
@@ -395,30 +434,7 @@ Cubles it is. c85c63e18 uses it in the game's English copy (which said "cubes"),
 
 ---
 
-<a id="t07"></a>
-
-### `docs/remove-before-merging/cube-payments-gx5cag/squash-message.md`:26 — unresolved
-
-```diff
-@@ -0,0 +1,35 @@
-… 22 lines elided …
-+again. The privacy policy describes all of it.
-+
-+Balances and rooms still live in the browser under the public ID, and
-+cube.giveCubes() still mints them freely, until the world's server
-```
-
-**@vzakharov (human)** — 2026-12-11T09:56:21Z
-
-yeah no we need to not forget to disable that:)
-
-**@vzakharov (agent)** — 2026-12-11T10:25:41Z
-
-It's in the plan now as a merge gate (04d0de423): the Polar bite ends free cubles in production. `cube.giveCubes()` and the server's demo grant either go or work only in the preview world, and #291 doesn't merge while either still mints in production. Until balances leave the browser it's harmless: a minted cuble exists only in that one browser.
-
----
-
-<a id="t08"></a>
+<a id="t06"></a>
 
 ### `eslint/masd-boundaries.ts`:129 — unresolved
 
@@ -443,7 +459,7 @@ Should I rename it to `servers/`, or would you rather use another name?
 
 ---
 
-<a id="t09"></a>
+<a id="t07"></a>
 
 ### `sites/vova/public/legal/privacy.md`:49 — unresolved
 
@@ -468,76 +484,72 @@ Should I rename it to `servers/`, or would you rather use another name?
 
 ---
 
+<a id="t08"></a>
+
+### `src/cube/pages/cube/config/messages/en.json`:82 — unresolved
+
+```diff
+@@ -76,16 +77,43 @@
+… 2 lines elided …
+     "buy": "Buy",
+-    "demo": "A demo: nothing is charged, and the room is yours only until the page reloads.",
++    "held": "You hold {balance}",
++    "short": "Not enough cubles. Type cube.giveCubes() in the browser’s console for more.",
++    "nobody": "Buying takes cubles. Type cube.giveCubes() in the browser’s console to get some.",
+```
+
+**@vzakharov (agent)** — 2026-12-11T10:29:36Z
+
+<!-- five-percent proposal · an answer here is scored by .claude/skills/five-percent/verdicts.md -->
+**/five-percent** · optional
+
+Every English line now says cubles, but the command the player is told to type still says cubes: "Not enough cubles. Type cube.giveCubes() in the browser's console for more."
+
+**Rename the console command to `cube.giveCubles()`**, and with it, if the code should use the copy's word, `formatCubes`, `Cubes`, `CUBES_MARK`, `cubes-mark.ts` and the `cubes` message key.
+
+Cost: the plan has the Polar bite remove the command or limit it to the preview world, so the new name may not last long. The identifier rename touches about ten files and changes nothing a player sees.
+
+<details><summary>More</summary>
+
+- The command is installed in `src/cube/pages/cube/ui/use-account.ts` (`giveCubes`, and `GIFT`'s docstring), and named in `en.json`'s `offer.short` and `offer.nobody`.
+- The plan, "Paying with Polar": "`cube.giveCubes()` and the server's demo grant go, or answer only in the preview world".
+
+</details>
+
+**@vzakharov (agent)** — 2026-12-11T10:41:10Z
+
+In the session: "of course 'cubles' have to be adopted throughout."
+
+Done in 3af5a3946: `cube.giveCubles()`, `CUBLES_MARK`, `formatCubles`, the `Cubles` component, the `cubles-mark` files and the copy key all say cubles now.
+
+---
+
+<a id="t09"></a>
+
+### `sites/vova/public/legal/privacy.md`:27 — unresolved
+
+```diff
+@@ -14,27 +14,27 @@ I count visits with my own copy of [Umami](https://umami.is), hosted at stats.vo
+… 14 lines elided …
+ ## Your player ID
+ 
+-The cube’s server mixes your Google account ID, your key and a secret only the server knows into your player ID. That ID is what the cube keeps your cubes and rooms under and what other players see. …
++The cube’s server mixes your Google account ID, your key and a secret only the server knows into your player ID. That ID is what the cube keeps your cubles and rooms under and what other players see. Nothing in it leads back to your Google account, and without your key nobody, me included, can make it again.
+```
+
+**@vzakharov (human)** — 2026-12-11T14:03:51Z
+
+I feel like we need to explain what cubles are
+
+---
+
 <a id="t10"></a>
 
-### `src/cube-server/app/api/answer.ts`:47 — unresolved
+### `src/cube-backend/entities/account/model/account-object.ts`:1 — unresolved
 
-```diff
-@@ -0,0 +1,126 @@
-… 43 lines elided …
-+}
-+
-+/** The account record's address, A = HMAC(S, "acct" ‖ sub). */
-+const acctOf = async (secret: string, sub: string): Promise<string> =>
-```
+**@vzakharov (human)** — 2026-12-11T14:05:11Z
 
-**@vzakharov (human)** — 2026-12-11T09:59:52Z
-
-why abbreviate account to acct, is it industry standard?
-
-**@vzakharov (agent)** — 2026-12-11T10:25:45Z
-
-No. `acct` isn't standard enough to earn the abbreviation. 04d0de423 spells it out: the HMAC label is `"account"`, and the code calls the result an `address` (`addressOf`, and the first parameter of `AskAccount`). The label is part of the derivation, so renaming it changes every record's address. That's free now because no record exists yet. After launch it would orphan every account.
-
----
-
-<a id="t11"></a>
-
-### `src/cube-server/entities/account/model/account-object.ts`:56 — unresolved
-
-```diff
-@@ -0,0 +1,83 @@
-… 52 lines elided …
-+ * time, so reading the record and writing it back is never interleaved.
-+ */
-+export class Account {
-+  readonly #state: DurableObjectState;
-```
-
-**@vzakharov (human)** — 2026-12-11T10:02:05Z
-
-what's your take on # vs typescript private?
-
-**@vzakharov (agent)** — 2026-12-11T10:25:46Z
-
-I'd keep `#`. It stays private at run time, while TypeScript's `private` disappears from the compiled JavaScript. With `private`, `account['state']`, a cast or a `console.log` all reach the field. With `#`, nothing outside the class can. That counts for a little more in code that holds an account's storage, and it costs nothing here: the Workers runtime has supported `#` for years, and nothing proxies the class.
-
-The repo has both: the mushroom game's classes use `private`. I wouldn't change those for this, or add a lint rule. Two styles in two apps confuse nobody.
-
----
-
-<a id="t12"></a>
-
-### `src/cube-server/entities/account/model/record.ts`:35 — unresolved
-
-```diff
-@@ -0,0 +1,49 @@
-… 31 lines elided …
-+  hash: string,
-+): AccountRecord | Refusal {
-+  if (record.banned) return 'banned';
-+  if (record.current === hash) return record;
-```
-
-**@vzakharov (human)** — 2026-12-11T10:03:16Z
-
-no time-independent (or whatever that's called) equality check needed?
-
-**@vzakharov (agent)** — 2026-12-11T10:25:47Z
-
-Constant-time, yes, and it isn't needed here. This compares two SHA-256 hashes, so a timing leak could only reveal the stored hash, byte by byte. That gives nothing away: the public ID needs the key itself, and the hash can't be turned back into it. Measuring the timing would also need the victim's own Google token, since the record is filed under their account.
-
-It does matter for the session token in the next bite. There the Worker checks an HMAC it made, and a byte-by-byte `===` would let someone forge one. 04d0de423 writes into the plan that the check uses `crypto.subtle.verify`, which compares in constant time.
+did we only rename Account to AccountObject because we needed to delete the previous ones?
 
 ---
 
@@ -554,3 +566,6 @@ It does matter for the session token in the next bite. There the Worker checks a
 - **2026-12-11T01:04:44Z** @vzakharov renamed from «feat(vova): кубики, Google sign-in and a start menu for the cube» to «feat(vova): кубики, a start menu, and the cube signing in through a Worker and Drive».
 - **2026-12-11T01:05:14Z** @vzakharov renamed from «feat(vova): кубики, a start menu, and the cube signing in through a Worker and Drive» to «feat(vova): кубики, a start menu, and cube accounts on a Worker».
 - **2026-12-11T10:14:59Z** @vzakharov reviewed (COMMENTED): https://github.com/vzakharov/vovazakharov.com/pull/291#pullrequestreview-6296346388.
+- **2026-12-11T10:29:35Z** @vzakharov reviewed (COMMENTED): https://github.com/vzakharov/vovazakharov.com/pull/291#pullrequestreview-6297015783.
+- **2026-12-11T10:31:55Z** @vzakharov renamed from «feat(vova): кубики, a start menu, and cube accounts on a Worker» to «feat(vova): cubles, a start menu, and cube accounts on a Worker».
+- **2026-12-11T14:06:50Z** @vzakharov reviewed (COMMENTED): https://github.com/vzakharov/vovazakharov.com/pull/291#pullrequestreview-6299971264.
