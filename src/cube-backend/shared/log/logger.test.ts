@@ -1,16 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { errorFields, logger, rayHeaders, rayOf, type Sink } from './logger';
-
-/** A sink keeping every line it is given. */
-function recorder(): { sink: Sink; lines: object[] } {
-  const lines: object[] = [];
-  const keep = (line: object): void => {
-    lines.push(line);
-  };
-  return { sink: { info: keep, warn: keep, error: keep }, lines };
-}
+import { errorFields, logger, rayHeaders, rayOf } from './logger';
+import { recorder } from './recorder';
 
 describe('logger', () => {
   it('writes one object a line, with its context and its own fields', () => {

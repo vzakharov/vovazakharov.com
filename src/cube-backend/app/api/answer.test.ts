@@ -12,6 +12,7 @@ import {
   GOOD_TOKEN as token,
 } from '@/cube-backend/shared/google/index.test-only';
 import { logger } from '@/cube-backend/shared/log';
+import { recorder } from '@/cube-backend/shared/log/index.test-only';
 import type { AskAccount } from '@/cube-backend/entities/account';
 import {
   type AccountRecord,
@@ -43,11 +44,8 @@ const keyOf = (fill: number): string =>
  */
 function worker() {
   const records = new Map<string, AccountRecord>();
-  const lines: object[] = [];
-  const keep = (line: object): void => {
-    lines.push(line);
-  };
-  const log = logger({ info: keep, warn: keep, error: keep }, { ray: 'r1' });
+  const { sink, lines } = recorder();
+  const log = logger(sink, { ray: 'r1' });
   const ask: AskAccount = async (address, command) => {
     const after = answered(records.get(address) ?? EMPTY_RECORD, command);
     records.set(address, after.record);
