@@ -1,6 +1,7 @@
 import type { DurableObjectNamespace } from '@cloudflare/workers-types/index.ts';
 import { z } from 'zod';
 
+import { logger, rayOf } from '@/cube-backend/shared/log';
 import { durableAccounts } from '@/cube-backend/entities/account';
 
 import { answer } from './answer';
@@ -15,10 +16,13 @@ type Env = { ACCOUNT: DurableObjectNamespace; CUBE_SECRET: string };
 const SECRET = z.string().min(32);
 
 export const worker = {
-  fetch: async (request: Request, env: Env): Promise<Response> =>
-    answer(request, {
+  fetch: async (request: Request, env: Env): Promise<Response> => {
+    const ray = rayOf(request);
+    return answer(request, {
       secret: SECRET.parse(env.CUBE_SECRET),
-      ask: durableAccounts(env.ACCOUNT),
+      ask: durableAccounts(env.ACCOUNT, ray),
       now: new Date(),
-    }),
+      log: logger(console, { ray }),
+    });
+  },
 };

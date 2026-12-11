@@ -11,6 +11,7 @@ import {
   UnverifiedError,
   verifiedGoogleId,
 } from '@/cube-backend/shared/google';
+import { errorFields, type Logger } from '@/cube-backend/shared/log';
 import type { AskAccount } from '@/cube-backend/entities/account';
 
 import { sealed } from './sealed';
@@ -21,6 +22,8 @@ export type Answering = {
   secret: string;
   ask: AskAccount;
   now: Date;
+  /** The request's logger, to which answering adds the route. */
+  log: Logger;
 };
 
 /** The pages that may call the Worker from a browser. */
@@ -62,8 +65,10 @@ async function session(body: unknown, context: Answering): Promise<Response> {
       hash: await digest(bytes),
     },
   );
-  if (refusal !== null)
+  if (refusal !== null) {
+    context.log.info('refused', { reason: refusal });
     return Response.json({ reason: refusal }, { status: 403 });
+  }
   const publicId = await keyed(context.secret, 'id', googleId, bytes);
   return Response.json({
     publicId,
@@ -104,19 +109,16 @@ function callerStatusOf(error: unknown): number | null {
 }
 
 /**
- * The Worker's own failure, logged as one object Cloudflare's log keeps as
- * fields, and answered with a 500 the page can read: the runtime's own 500
- * carries no CORS header, so the page would see only a failed fetch.
+ * The Worker's own failure, logged, and answered with a 500 the page can
+ * read: the runtime's own 500 carries no CORS header, so the page would see
+ * only a failed fetch.
  */
 function failed(
-  route: string,
   error: unknown,
   cors: Record<string, string>,
+  log: Logger,
 ): Response {
-  const { name, message, stack } =
-    error instanceof Error ? error : new Error(String(error));
-  // eslint-disable-next-line no-console -- a Worker's log is its console; until the cube's server logs through one structured logger (docs/plans/cube-payments, "Rest of the elephant")
-  console.error({ level: 'error', route, name, message, stack });
+  log.error('failed', errorFields(error));
   return Response.json(
     { error: 'The cube’s server failed' },
     { status: 500, headers: cors },
@@ -139,15 +141,18 @@ export async function answer(
       { status: 404, headers: cors },
     );
   }
+  const log = context.log.with({ route: pathname });
   try {
-    const response = await route(await request.json(), context);
+    const response = await route(await request.json(), { ...context, log });
     for (const [name, value] of Object.entries(cors))
       response.headers.set(name, value);
     return response;
   } catch (error) {
     const status = callerStatusOf(error);
     if (status === null || !(error instanceof Error))
-      return failed(pathname, error, cors);
-    return Response.json({ error: error.message }, { status, headers: cors });
+      return failed(error, cors, log);
+    const { message } = error;
+    log.warn('turned away', { status, message });
+    return Response.json({ error: message }, { status, headers: cors });
   }
 }

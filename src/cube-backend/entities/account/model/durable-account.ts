@@ -8,10 +8,17 @@ import {
 } from 'drizzle-orm/durable-sqlite';
 import { migrate } from 'drizzle-orm/durable-sqlite/migrator';
 
+import { pick } from '@/kernel/shared/lib/collections';
+
+import { logger, rayHeaders, rayOf } from '@/cube-backend/shared/log';
+
 import { ACCOUNT_COMMAND, ANSWER, answered, type AskAccount } from './command';
 import migrations from './migrations/migrations';
 import { EMPTY_RECORD, RECORD } from './record';
 import { account, ROW_ID } from './table';
+
+/** Every account object's logger, which names no account. */
+const LOG = logger(console, { object: 'account' });
 
 /**
  * One account's Durable Object, named by its A. Its SQL runs synchronously,
@@ -36,24 +43,35 @@ export class Account {
     const [row] = this.#db.select().from(account).all();
     const record = row === undefined ? EMPTY_RECORD : RECORD.parse(row);
     const after = answered(record, command);
-    if (after.record !== record)
+    const changed = after.record !== record;
+    if (changed)
       this.#db
         .insert(account)
         .values({ id: ROW_ID, ...after.record })
         .onConflictDoUpdate({ target: account.id, set: after.record })
         .run();
+    LOG.info('commanded', {
+      ray: rayOf(request),
+      ...pick(command, 'command'),
+      ...after.answer,
+      changed,
+    });
     return Response.json(after.answer);
   }
 }
 
-/** Asks the `Account`s of `namespace`, each found by its A. */
+/**
+ * Asks the `Account`s of `namespace`, each found by its A, on behalf of the
+ * request Cloudflare gave `ray`, under which they log.
+ */
 export const durableAccounts =
-  (namespace: DurableObjectNamespace): AskAccount =>
+  (namespace: DurableObjectNamespace, ray: string | null): AskAccount =>
   async (address, command) => {
     const response = await namespace
       .getByName(address)
       .fetch('https://account/', {
         method: 'POST',
+        headers: rayHeaders(ray),
         body: JSON.stringify(command),
       });
     if (!response.ok)

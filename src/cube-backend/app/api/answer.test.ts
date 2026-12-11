@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { describe, it, mock } from 'node:test';
+import { describe, it } from 'node:test';
 import { z } from 'zod';
 
 import { base64url, REFUSAL, SESSION } from '@/cube/shared/backend-protocol';
@@ -11,6 +11,7 @@ import {
   GOOD_GOOGLE_ID,
   GOOD_TOKEN as token,
 } from '@/cube-backend/shared/google/index.test-only';
+import { logger } from '@/cube-backend/shared/log';
 import type { AskAccount } from '@/cube-backend/entities/account';
 import {
   type AccountRecord,
@@ -25,12 +26,12 @@ const SECRET = 'a-secret-of-at-least-thirty-two-characters';
 const SITE = 'https://vovazakharov.com';
 const NOW = new Date(Date.UTC(2026, 11, 11));
 
-/** A logged failure's fields, its stack left out. */
+/** A logged line's fields that every test reads, the stack left out. */
 const LOGGED = z.object({
   level: z.string(),
+  event: z.string(),
   route: z.string(),
-  name: z.string(),
-  message: z.string(),
+  ray: z.string(),
 });
 
 const keyOf = (fill: number): string =>
@@ -38,10 +39,15 @@ const keyOf = (fill: number): string =>
 
 /**
  * A Worker over accounts kept in a map, answering through JSON as the
- * Durable Objects do, and a way to call it from `origin`.
+ * Durable Objects do, a way to call it from `origin`, and what it logged.
  */
 function worker() {
   const records = new Map<string, AccountRecord>();
+  const lines: object[] = [];
+  const keep = (line: object): void => {
+    lines.push(line);
+  };
+  const log = logger({ info: keep, warn: keep, error: keep }, { ray: 'r1' });
   const ask: AskAccount = async (address, command) => {
     const after = answered(records.get(address) ?? EMPTY_RECORD, command);
     records.set(address, after.record);
@@ -58,11 +64,11 @@ function worker() {
         headers: { Origin: origin, 'Content-Type': 'application/json' },
         body: method === 'POST' ? JSON.stringify(body) : null,
       }),
-      { secret: SECRET, ask, now: NOW },
+      { secret: SECRET, ask, now: NOW, log },
     );
   const session = async (key: string) =>
     SESSION.parse(await (await call('/session', { token, key })).json());
-  return { records, call, session };
+  return { records, call, session, lines };
 }
 
 describe('answer', () => {
@@ -75,12 +81,24 @@ describe('answer', () => {
     assert.equal(first.publicId, again.publicId);
   });
 
-  it('refuses a second key for the same Google account', async () => {
-    const { call, session } = worker();
+  it('refuses a second key for the same Google account, and logs why', async () => {
+    const { call, session, lines } = worker();
     await session(keyOf(1));
     const response = await call('/session', { token, key: keyOf(2) });
     assert.equal(response.status, 403);
     assert.deepEqual(REFUSAL.parse(await response.json()), { reason: 'other' });
+    assert.deepEqual(
+      lines.map((line) => LOGGED.extend({ reason: z.string() }).parse(line)),
+      [
+        {
+          level: 'info',
+          event: 'refused',
+          route: '/session',
+          ray: 'r1',
+          reason: 'other',
+        },
+      ],
+    );
   });
 
   it('forgets: the old key is refused, a new one gives a new public ID', async () => {
@@ -112,24 +130,23 @@ describe('answer', () => {
   });
 
   it('logs its own failure and answers a 500 the site can read', async () => {
-    const { call } = worker();
-    const lines: unknown[] = [];
-    const logged = mock.method(console, 'error', (line: unknown) => {
-      lines.push(line);
-    });
+    const { call, lines } = worker();
     const response = await call('/session', {
       token: DRIVE_DOWN_TOKEN,
       key: keyOf(1),
     });
-    logged.mock.restore();
     assert.equal(response.status, 500);
     assert.equal(response.headers.get('Access-Control-Allow-Origin'), SITE);
     assert.deepEqual(
-      lines.map((line) => LOGGED.parse(line)),
+      lines.map((line) =>
+        LOGGED.extend({ name: z.string(), message: z.string() }).parse(line),
+      ),
       [
         {
           level: 'error',
+          event: 'failed',
           route: '/session',
+          ray: 'r1',
           name: 'Error',
           message: 'Google Drive answered 503',
         },
