@@ -8,7 +8,7 @@ import type { Refusal } from '@/cube/shared/backend-protocol';
  * retired, and whether it is banned. It outlives a deletion, being what
  * keeps a ban and refuses a second key.
  */
-export const RECORD = z.object({
+const RECORD = z.object({
   current: z.string().nullable(),
   retired: z.array(z.string()),
   banned: z.boolean(),
@@ -21,6 +21,36 @@ export const EMPTY_RECORD: AccountRecord = {
   retired: [],
   banned: false,
 };
+
+/** The record as its table row holds it: the retired keys as JSON, the ban as 0 or 1. */
+export const RECORD_ROW = z.object({
+  current: z.string().nullable(),
+  retired: z.string(),
+  banned: z.number(),
+});
+
+export type RecordRow = z.infer<typeof RECORD_ROW>;
+
+export const recordOf = ({
+  current,
+  retired,
+  banned,
+}: RecordRow): AccountRecord =>
+  RECORD.parse({
+    current,
+    retired: JSON.parse(retired) as unknown,
+    banned: banned === 1,
+  });
+
+export const rowOf = ({
+  current,
+  retired,
+  banned,
+}: AccountRecord): RecordRow => ({
+  current,
+  retired: JSON.stringify(retired),
+  banned: banned ? 1 : 0,
+});
 
 /**
  * `record` once the key hashing to `hash` signs in, or why it may not: a

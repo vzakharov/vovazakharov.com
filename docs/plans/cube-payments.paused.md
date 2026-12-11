@@ -75,7 +75,9 @@ alts with no quota to tune).
     which also proves it was issued to the cube's client.
   - `entities/account` — the record `{ current, retired, banned }`, its pure
     transitions, and one fetch-style Durable Object per account, reached by
-    `getByName(A)`. Nothing bans yet: the chargeback is the first caller.
+    `getByName(A)`, keeping the record as one row of an `account` SQL table,
+    which Cloudflare's Data Studio reads where it may not read the key-value
+    API's. Nothing bans yet: the chargeback is the first caller.
   - `app/api` — the fetch handler: `POST /session` `{ token, key }` →
     `{ publicId, session }` or 403 `{ reason }`; `POST /forget` `{ token }`
     → 204. The session is `{ publicId, exp }` sealed with HMAC(S, "session"),

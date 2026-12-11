@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { admitting, EMPTY_RECORD, retiring } from './record';
+import { admitting, EMPTY_RECORD, recordOf, retiring, rowOf } from './record';
 
 const MINE = 'hash-of-my-key';
 const HELD = { ...EMPTY_RECORD, current: MINE };
@@ -41,5 +41,18 @@ describe('retiring', () => {
 
   it('leaves a record holding no key as it is', () => {
     assert.equal(retiring(EMPTY_RECORD), EMPTY_RECORD);
+  });
+});
+
+describe('rowOf and recordOf', () => {
+  it('keep a record through its table row', () => {
+    const record = { current: MINE, retired: ['old', 'older'], banned: true };
+    assert.deepEqual(rowOf(record), {
+      current: MINE,
+      retired: '["old","older"]',
+      banned: 1,
+    });
+    assert.deepEqual(recordOf(rowOf(record)), record);
+    assert.deepEqual(recordOf(rowOf(EMPTY_RECORD)), EMPTY_RECORD);
   });
 });

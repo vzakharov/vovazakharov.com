@@ -10,8 +10,10 @@ import {
   type AccountRecord,
   admitting,
   EMPTY_RECORD,
-  RECORD,
+  RECORD_ROW,
+  recordOf,
   retiring,
+  rowOf,
 } from './record';
 
 /** What the Worker asks of one account's object. */
@@ -46,26 +48,50 @@ export function answered(
     : { record: next, answer: { refusal: null } };
 }
 
-const KEY = 'record';
+/**
+ * The object's one table, holding its record in one row: an ordinary table
+ * rather than the key-value API, whose table Cloudflare's Data Studio may not
+ * read.
+ */
+const TABLE = `CREATE TABLE IF NOT EXISTS account (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  current TEXT,
+  retired TEXT NOT NULL,
+  banned INTEGER NOT NULL
+)`;
+
+const READ = 'SELECT current, retired, banned FROM account';
+
+const WRITE = `INSERT INTO account (id, current, retired, banned)
+  VALUES (1, ?, ?, ?)
+  ON CONFLICT (id) DO UPDATE SET
+    current = excluded.current,
+    retired = excluded.retired,
+    banned = excluded.banned`;
 
 /**
- * One account's Durable Object, named by its A. Each takes one request at a
- * time, so reading the record and writing it back is never interleaved.
+ * One account's Durable Object, named by its A. Its SQL runs synchronously,
+ * so reading the record and writing it back is never interleaved.
  */
 export class Account {
   readonly #state: DurableObjectState;
 
   constructor(state: DurableObjectState) {
     this.#state = state;
+    state.storage.sql.exec(TABLE);
   }
 
   async fetch(request: Request): Promise<Response> {
     const op = ACCOUNT_OP.parse(await request.json());
-    const kept = await this.#state.storage.get(KEY);
-    const record = kept === undefined ? EMPTY_RECORD : RECORD.parse(kept);
+    const { sql } = this.#state.storage;
+    const [row] = sql.exec(READ).toArray();
+    const record =
+      row === undefined ? EMPTY_RECORD : recordOf(RECORD_ROW.parse(row));
     const after = answered(record, op);
-    if (after.record !== record)
-      await this.#state.storage.put(KEY, after.record);
+    if (after.record !== record) {
+      const { current, retired, banned } = rowOf(after.record);
+      sql.exec(WRITE, current, retired, banned);
+    }
     return Response.json(after.answer);
   }
 }
