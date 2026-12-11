@@ -18,7 +18,7 @@ import { account, ROW_ID } from './table';
  * so reading the record and writing it back is never interleaved; no request
  * reaches it before its table is migrated.
  */
-export class AccountObject {
+export class Account {
   readonly #db: DrizzleSqliteDODatabase;
   /** Settles once the table is migrated; a failed migration fails each request. */
   readonly #migrated: Promise<void>;
@@ -46,7 +46,7 @@ export class AccountObject {
   }
 }
 
-/** Asks the `AccountObject`s of `namespace`, each found by its A. */
+/** Asks the `Account`s of `namespace`, each found by its A. */
 export const durableAccounts =
   (namespace: DurableObjectNamespace): AskAccount =>
   async (address, op) => {

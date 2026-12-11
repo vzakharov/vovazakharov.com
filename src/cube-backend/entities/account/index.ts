@@ -1,2 +1,2 @@
-export { AccountObject, durableAccounts } from './model/account-object';
+export { Account, durableAccounts } from './model/durable-account';
 export { type AskAccount } from './model/op';

@@ -65,7 +65,7 @@ alts with no quota to tune).
 ### Accounts on a Worker
 
 - **`backends/cube/`** is a router, as `sites/*/app/` is: `index.ts` re-exports
-  the handler and the `AccountObject` Durable Object, beside `wrangler.jsonc` (a
+  the handler and the `Account` Durable Object, beside `wrangler.jsonc` (a
   `preview` environment of its own). `pnpm worker:cube` deploys it; vet runs it
   with `--dry-run`. The checkers read `backends/*/` as a router.
 - **`src/cube-backend/`**, a MASD child of `cube`:
