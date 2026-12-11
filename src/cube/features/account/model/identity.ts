@@ -1,18 +1,18 @@
 import { z } from 'zod';
 
-import { GOOGLE_CLIENT_ID } from '@/cube/shared/server-protocol';
+import { BYTES_32, GOOGLE_CLIENT_ID } from '@/cube/shared/server-protocol';
 
 /** The issuers Google signs its ID tokens as. */
 const GOOGLE_ISSUERS = ['accounts.google.com', 'https://accounts.google.com'];
 
-/** Who a player is: their Google account's stable `sub`, and nothing else of it. */
-export const IDENTITY = z.object({ id: z.string().min(1) });
+/** Who a player is: the public ID the Worker made them, nothing of Google's. */
+export const IDENTITY = z.object({ id: BYTES_32 });
 
 export type Identity = z.infer<typeof IDENTITY>;
 
 /**
- * The claims of a Google ID token the cube reads. The name and email it also
- * carries stay unread, as `/legal/privacy` promises.
+ * The claims of a Google ID token the browser reads. The name and email it
+ * also carries stay unread, as `/legal/privacy` promises.
  */
 const CLAIMS = z.object({
   iss: z.enum(GOOGLE_ISSUERS),
@@ -30,15 +30,15 @@ function base64urlText(segment: string): string {
 }
 
 /**
- * The identity a Google ID token names, read at `ms` since the epoch. Throws
- * on a token that is not one, is for another client or has expired. Its
- * signature goes unchecked: nothing the browser holds can trust it, and
- * whatever must is the Worker's to verify against Google's keys.
+ * The Google account a Google ID token names, read at `ms` since the epoch:
+ * the hint that keeps Drive's popup on the same account. Throws on a token
+ * that is not one, is for another client or has expired. Its signature goes
+ * unchecked: the Worker verifies it against Google's keys.
  */
-export function identityOfCredential(credential: string, ms: number): Identity {
+export function subOfCredential(credential: string, ms: number): string {
   const payload = credential.split('.')[1];
   if (payload === undefined) throw new Error('Not a Google ID token');
   const claims = CLAIMS.parse(JSON.parse(base64urlText(payload)));
   if (claims.exp * 1000 <= ms) throw new Error('The Google sign-in expired');
-  return { id: claims.sub };
+  return claims.sub;
 }

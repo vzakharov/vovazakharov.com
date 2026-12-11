@@ -1,15 +1,6 @@
-const encoder = new TextEncoder();
+import { base64url } from '@/cube/shared/server-protocol';
 
-/** `bytes` in base64url, unpadded. */
-export function base64url(bytes: Uint8Array): string {
-  const binary = Array.from(bytes, (byte) => String.fromCodePoint(byte)).join(
-    '',
-  );
-  return btoa(binary)
-    .replaceAll('+', '-')
-    .replaceAll('/', '_')
-    .replace(/=+$/, '');
-}
+const encoder = new TextEncoder();
 
 /** The bytes unpadded base64url `text` spells; throws on anything else. */
 export function bytesOf(text: string): Uint8Array<ArrayBuffer> {

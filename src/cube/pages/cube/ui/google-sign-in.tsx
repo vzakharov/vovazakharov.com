@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 
 import { GOOGLE_CLIENT_ID } from '@/cube/shared/server-protocol';
-import { signIn } from '@/cube/features/account';
+import { takeCredential } from '@/cube/features/account';
 
 const GSI_SCRIPT = 'https://accounts.google.com/gsi/client';
 
@@ -54,7 +54,7 @@ async function loadGoogle(): Promise<GoogleId> {
         client_id: GOOGLE_CLIENT_ID,
         callback: (response: unknown) => {
           try {
-            signIn(SIGNED_IN.parse(response).credential);
+            takeCredential(SIGNED_IN.parse(response).credential);
           } catch (error) {
             failed?.(error instanceof Error ? error : new Error(String(error)));
           }

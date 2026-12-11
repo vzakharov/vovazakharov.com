@@ -2,12 +2,30 @@
 
 import './mantine-sheets';
 
-import { Button, MantineProvider, Modal, Stack, Text } from '@mantine/core';
+import {
+  Button,
+  Group,
+  MantineProvider,
+  Modal,
+  Stack,
+  Text,
+} from '@mantine/core';
+import type { ReactNode } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
+import { pick } from '@/kernel/shared/lib/collections';
 import type { Openable } from '@/kernel/shared/typings';
 
-import { type Held, type Identity, logOut } from '@/cube/features/account';
+import {
+  beginErase,
+  cancel,
+  connectDrive,
+  type Held,
+  type Identity,
+  logOut,
+  type SignInStep,
+  startOver,
+} from '@/cube/features/account';
 
 import type COPY from '../config/messages/en.json';
 import { formatCubes } from '../lib/figures';
@@ -27,9 +45,12 @@ type WithCubes = { cubes: string };
 
 type AccountDialogProps = Openable & WithAccountCopy & WithAccount & WithCubes;
 
+/** How much of a public ID the dialog shows: enough to tell two apart. */
+const SHOWN_ID = 8;
+
 /**
- * A signed-in account: what it holds, the ID it is kept under — which a
- * request to delete it names — and the way out.
+ * A signed-in account: what it holds, the start of its public ID, and the
+ * ways out — signing out, or deleting the data.
  */
 function SignedIn({
   account: held,
@@ -43,24 +64,107 @@ function SignedIn({
         <Cubes sum={held.wallet.balance} label={cubes} />
       </Text>
       <Text size="xs" c="dimmed">
-        {fillSlots(copy.id, { id })}
+        {fillSlots(copy.id, { id: id.slice(0, SHOWN_ID) })}
       </Text>
       {!held.storable && (
         <Text size="sm" c="dimmed">
           {copy.unstorable}
         </Text>
       )}
-      <Button
-        variant="subtle"
-        onClick={() => {
-          forgetGoogle();
-          logOut();
-        }}
-      >
-        {copy.logOut}
-      </Button>
+      <Group justify="space-between">
+        <Button
+          variant="subtle"
+          onClick={() => {
+            forgetGoogle();
+            logOut();
+          }}
+        >
+          {copy.logOut}
+        </Button>
+        <Button variant="subtle" color="red" onClick={beginErase}>
+          {copy.erase}
+        </Button>
+      </Group>
     </Stack>
   );
+}
+
+/** A step's words, its one button, and the way back out of it. */
+function Stage({
+  copy,
+  children,
+  action,
+}: WithAccountCopy & { children: ReactNode; action?: ReactNode }) {
+  return (
+    <Stack gap="sm">
+      <Text size="sm">{children}</Text>
+      <Group justify="space-between">
+        <Button variant="subtle" onClick={cancel}>
+          {copy.cancel}
+        </Button>
+        {action}
+      </Group>
+    </Stack>
+  );
+}
+
+/** What a step under way shows, in place of the account. */
+function Stepped({
+  step,
+  copy,
+}: WithAccountCopy & { step: Exclude<SignInStep, { at: 'idle' }> }) {
+  switch (step.at) {
+    case 'erasing': {
+      return (
+        <Stage {...{ copy }} action={<GoogleSignIn />}>
+          {copy.eraseWhy}
+        </Stage>
+      );
+    }
+    case 'drive': {
+      const erasing = step.intent === 'erase';
+      return (
+        <Stage
+          {...{ copy }}
+          action={
+            <Button color={erasing ? 'red' : undefined} onClick={connectDrive}>
+              {erasing ? copy.erase : copy.connectDrive}
+            </Button>
+          }
+        >
+          {erasing ? copy.eraseDrive : copy.drive}
+        </Stage>
+      );
+    }
+    case 'busy': {
+      return <Text size="sm">{copy.busy}</Text>;
+    }
+    case 'refused': {
+      return step.reason === 'banned' ? (
+        <Stage {...{ copy }}>{copy.banned}</Stage>
+      ) : (
+        <Stage
+          {...{ copy }}
+          action={<Button onClick={startOver}>{copy.startOver}</Button>}
+        >
+          {copy.refused}
+        </Stage>
+      );
+    }
+    case 'erased': {
+      return <Text size="sm">{copy.erased}</Text>;
+    }
+    case 'failed': {
+      return (
+        <Stage {...{ copy }}>
+          {fillSlots(copy.failed, pick(step, 'message'))}
+        </Stage>
+      );
+    }
+    default: {
+      return step satisfies never;
+    }
+  }
 }
 
 export function AccountDialog({
@@ -70,11 +174,25 @@ export function AccountDialog({
   cubes,
   onClose,
 }: AccountDialogProps) {
-  const { identity, pending } = held;
+  const { identity, pending, step } = held;
+  const idle =
+    identity === null ? (
+      <>
+        <Text size="sm">{copy.why}</Text>
+        <GoogleSignIn />
+      </>
+    ) : (
+      <SignedIn account={held} {...{ copy, cubes, identity }} />
+    );
   return (
     <MantineProvider forceColorScheme="dark">
       <Modal
-        {...{ opened, onClose }}
+        {...{ opened }}
+        onClose={() => {
+          if (step.at === 'busy') return;
+          cancel();
+          onClose();
+        }}
         title={identity === null ? copy.titleOut : copy.titleIn}
         closeButtonProps={{ 'aria-label': copy.close }}
         centered
@@ -85,14 +203,7 @@ export function AccountDialog({
               {fillSlots(copy.pending, { count: formatCubes(pending) })}
             </Text>
           )}
-          {identity === null ? (
-            <>
-              <Text size="sm">{copy.why}</Text>
-              <GoogleSignIn />
-            </>
-          ) : (
-            <SignedIn account={held} {...{ copy, cubes, identity }} />
-          )}
+          {step.at === 'idle' ? idle : <Stepped {...{ step, copy }} />}
         </Stack>
       </Modal>
     </MantineProvider>

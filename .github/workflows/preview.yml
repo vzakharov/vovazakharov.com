@@ -59,7 +59,9 @@ jobs:
       - name: Build
         env:
           NEXT_PUBLIC_CUBE_SERVER: ${{ vars.CUBE_SERVER_PREVIEW_URL }}
-        run: pnpm build $SITE
+        run: |
+          [ "$SITE" != vova ] || : "${NEXT_PUBLIC_CUBE_SERVER:?set the repo variable CUBE_SERVER_PREVIEW_URL to the preview Worker's address}"
+          pnpm build "$SITE"
 
       - name: Render page PDFs
         uses: ./.github/actions/render-pdfs

@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { REFUSAL, SESSION } from '@/cube/shared/server-protocol';
+import { base64url, REFUSAL, SESSION } from '@/cube/shared/server-protocol';
 
-import { base64url } from '@/cube-server/shared/crypto';
 import { googleKeys } from '@/cube-server/shared/google';
 import {
   fakeGoogle,

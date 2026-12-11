@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { GOOGLE_CLIENT_ID } from '@/cube/shared/server-protocol';
 
-import { identityOfCredential } from './identity';
+import { subOfCredential } from './identity';
 
 const NOW = Date.UTC(2026, 11, 9);
 
@@ -27,25 +27,24 @@ const CLAIMS = {
   email: 'someone@example.com',
 };
 
-describe('identityOfCredential', () => {
-  it('keeps the account id and nothing else, whatever else the token carries', () => {
-    const { sub: id } = CLAIMS;
-    assert.deepEqual(identityOfCredential(tokenOf(CLAIMS), NOW), { id });
+describe('subOfCredential', () => {
+  it('reads the Google account and nothing else, whatever else the token carries', () => {
+    assert.equal(subOfCredential(tokenOf(CLAIMS), NOW), CLAIMS.sub);
   });
 
   it('refuses a token for another client or issuer', () => {
     assert.throws(() =>
-      identityOfCredential(tokenOf({ ...CLAIMS, aud: 'other' }), NOW),
+      subOfCredential(tokenOf({ ...CLAIMS, aud: 'other' }), NOW),
     );
     assert.throws(() =>
-      identityOfCredential(tokenOf({ ...CLAIMS, iss: 'evil.com' }), NOW),
+      subOfCredential(tokenOf({ ...CLAIMS, iss: 'evil.com' }), NOW),
     );
   });
 
   it('refuses an expired token and one that is no token', () => {
     assert.throws(() =>
-      identityOfCredential(tokenOf({ ...CLAIMS, exp: NOW / 1000 }), NOW),
+      subOfCredential(tokenOf({ ...CLAIMS, exp: NOW / 1000 }), NOW),
     );
-    assert.throws(() => identityOfCredential('nonsense', NOW));
+    assert.throws(() => subOfCredential('nonsense', NOW));
   });
 });

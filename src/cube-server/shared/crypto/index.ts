@@ -1,1 +1,1 @@
-export { base64url, bytesOf, digest, keyed } from './keyed';
+export { bytesOf, digest, keyed } from './keyed';

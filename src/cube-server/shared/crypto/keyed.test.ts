@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { base64url, bytesOf, digest, keyed } from './keyed';
+import { base64url } from '@/cube/shared/server-protocol';
+
+import { bytesOf, digest, keyed } from './keyed';
 
 const SUB = '110169484474386276334';
 const KEY = new Uint8Array(32).fill(7);

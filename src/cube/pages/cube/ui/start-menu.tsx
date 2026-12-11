@@ -6,8 +6,10 @@ import { useRef } from 'react';
 import { AUTHOR_URL } from '@/kernel/shared/config';
 import { fillSlots } from '@/kernel/shared/i18n';
 
+import { cancel } from '@/cube/features/account';
+
 import type COPY from '../config/messages/en.json';
-import type { AccountWorded } from './account-dialog';
+import { AccountDialog, type AccountWorded } from './account-dialog';
 import { GoogleSignIn } from './google-sign-in';
 import classes from './start-menu.module.scss';
 import { useHeld } from './use-account';
@@ -20,6 +22,7 @@ export type WithCopyrightYears = { copyrightYears: string };
 type StartMenuProps = WithCopyrightYears &
   AccountWorded & {
     menu: (typeof COPY)['menu'];
+    offer: (typeof COPY)['offer'];
     /** Leaves the menu for the walk: from its waking, or, `awake`, past it. */
     onStart: (awake: boolean) => void;
   };
@@ -32,11 +35,13 @@ type StartMenuProps = WithCopyrightYears &
  */
 export function StartMenu({
   menu: copy,
-  account: { why },
+  account,
+  offer: { cubes },
   copyrightYears: years,
   onStart,
 }: StartMenuProps) {
-  const { identity } = useHeld();
+  const held = useHeld();
+  const { identity, step } = held;
   const aboutRef = useRef<HTMLDialogElement>(null);
   return (
     <main className={classes['menu']}>
@@ -65,10 +70,19 @@ export function StartMenu({
       </nav>
       {identity === null && (
         <section className={classes['signIn']}>
-          <p>{why}</p>
+          <p>{account.why}</p>
           <GoogleSignIn />
         </section>
       )}
+      {/* Once Google answers the button above, the steps after it go on
+          here, and closing the dialog drops them. */}
+      <AccountDialog
+        opened={step.at !== 'idle'}
+        account={held}
+        copy={account}
+        {...{ cubes }}
+        onClose={cancel}
+      />
       <button
         type="button"
         className={classes['aboutOpen']}

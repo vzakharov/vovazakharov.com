@@ -1,4 +1,6 @@
-import { base64url, keyed } from '@/cube-server/shared/crypto';
+import { base64url } from '@/cube/shared/server-protocol';
+
+import { keyed } from '@/cube-server/shared/crypto';
 
 /** How long a session lasts. */
 const SESSION_MS = 12 * 60 * 60 * 1000;

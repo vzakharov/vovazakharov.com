@@ -176,7 +176,9 @@ jobs:
       - name: Build
         env:
           NEXT_PUBLIC_CUBE_SERVER: ${{ vars.CUBE_SERVER_URL }}
-        run: pnpm build vova
+        run: |
+          : "${NEXT_PUBLIC_CUBE_SERVER:?set the repo variable CUBE_SERVER_URL to the cube Worker's address}"
+          pnpm build vova
 
       - name: Render page PDFs
         uses: ./.github/actions/render-pdfs

@@ -1,7 +1,8 @@
 import { IDENTITY, type Identity } from './identity';
 import { parsed, serialized, type Wallet } from './wallet';
 
-const IDENTITY_KEY = 'cube.identity';
+/** Holds a public ID: a Google ID kept by an earlier build sits apart, unread. */
+const IDENTITY_KEY = 'cube.player';
 const walletKey = (id: string): string => `cube.wallet.${id}`;
 
 /**
@@ -36,6 +37,11 @@ export function remember(store: Storage, identity: Identity | null): void {
 export function storedWallet(store: Storage, id: string): Wallet | null {
   const text = store.getItem(walletKey(id));
   return text === null ? null : parsed(text);
+}
+
+/** Forgets `id`'s wallet on this browser. */
+export function forgetWallet(store: Storage, id: string): void {
+  store.removeItem(walletKey(id));
 }
 
 /** Keeps `wallet` as `id`'s on this browser. */

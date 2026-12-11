@@ -15,6 +15,8 @@ declare namespace NodeJS {
     NEXT_PUBLIC_MUSHROOM_PROBE?: string;
     /** The commit vovazakharov.com's build is of, set by its `next.config.ts`. */
     NEXT_PUBLIC_COMMIT?: string;
+    /** The cube's Worker, set by `deploy.yml` and `preview.yml` for vova's build. */
+    NEXT_PUBLIC_CUBE_SERVER?: string;
     /** `1` lists hidden documents under `next dev`; see `isListed`. */
     SHOW_HIDDEN?: string;
   }
