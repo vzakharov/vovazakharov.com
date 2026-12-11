@@ -10,8 +10,8 @@
     "costUsd": 55.67097151499999
   },
   "estimate": {
-    "at": "2026-12-11T00:04:57.209Z",
-    "subjectLine": "docs: plan the cube's world server: accounts, кубики, public ledger",
+    "at": "2026-12-11T10:19:33.916Z",
+    "subjectLine": "feat: plan the cube's server and build its accounts on a Worker",
     "parts": [
       {
         "hours": 3.0,
@@ -24,6 +24,12 @@
         "grade": "middle",
         "role": "analyst",
         "comment": "Reading Polar's reply, GitHub's and Cloudflare's limits and GDPR's erasure exceptions against the design"
+      },
+      {
+        "hours": 6.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "A Cloudflare Worker with Durable Objects, Google token verification, Drive appdata and CI deploy wiring is new infrastructure with security stakes, needing senior judgement"
       }
     ],
     "comment": null
