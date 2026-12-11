@@ -1,4 +1,3 @@
-import { errors, type JWTVerifyGetKey } from 'jose';
 import { z } from 'zod';
 
 import {
@@ -8,7 +7,7 @@ import {
 } from '@/cube/shared/backend-protocol';
 
 import { digest, keyed } from '@/cube-backend/shared/crypto';
-import { verifiedSub } from '@/cube-backend/shared/google';
+import { UnverifiedError, verifiedSub } from '@/cube-backend/shared/google';
 import type { AskAccount } from '@/cube-backend/entities/account';
 
 import { sealed } from './sealed';
@@ -17,8 +16,6 @@ import { sealed } from './sealed';
 export type Answering = {
   /** S, the key every ID and token is made under. */
   secret: string;
-  /** Google's signing keys. */
-  keys: JWTVerifyGetKey;
   ask: AskAccount;
   now: Date;
 };
@@ -52,8 +49,8 @@ const addressOf = async (secret: string, sub: string): Promise<string> =>
  * answers with the public ID HMAC(S, "id" ‖ sub ‖ key) and a session.
  */
 async function session(body: unknown, context: Answering): Promise<Response> {
-  const { idToken, key } = SESSION_REQUEST.parse(body);
-  const sub = await verifiedSub(idToken, context.keys, context.now);
+  const { token, key } = SESSION_REQUEST.parse(body);
+  const sub = await verifiedSub(token);
   const bytes = base64urlBytes(key);
   const { refusal } = await context.ask(await addressOf(context.secret, sub), {
     op: 'admit',
@@ -73,8 +70,8 @@ async function session(body: unknown, context: Answering): Promise<Response> {
  * token alone authorises it, so a player whose key is gone can start over.
  */
 async function forget(body: unknown, context: Answering): Promise<Response> {
-  const { idToken } = SIGNED.parse(body);
-  const sub = await verifiedSub(idToken, context.keys, context.now);
+  const { token } = SIGNED.parse(body);
+  const sub = await verifiedSub(token);
   await context.ask(await addressOf(context.secret, sub), { op: 'retire' });
   return new Response(null, { status: 204 });
 }
@@ -89,12 +86,12 @@ const ROUTES: Record<
 
 /**
  * The status answering a failure that is the caller's fault: a body that
- * does not parse, or a token that does not verify. Null for the Worker's
- * own, which go on up to the runtime's log and its 500.
+ * does not parse, or a token Google does not vouch for. Null for the
+ * Worker's own, which go on up to the runtime's log and its 500.
  */
 function callerStatusOf(error: unknown): number | null {
   if (error instanceof z.ZodError || error instanceof SyntaxError) return 400;
-  if (error instanceof errors.JOSEError) return 401;
+  if (error instanceof UnverifiedError) return 401;
   return null;
 }
 

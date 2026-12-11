@@ -50,6 +50,15 @@ type AccountDialogProps = Openable & WithAccountCopy & WithAccount & WithCubles;
 const SHOWN_ID = 8;
 
 /**
+ * Signs out and loads the page afresh at its start menu, whatever address
+ * started the walk: the walk is left with the player who took it.
+ */
+const logOutToMenu = (): void => {
+  logOut();
+  location.assign(location.pathname);
+};
+
+/**
  * A signed-in account: what it holds, the start of its public ID, and the
  * ways out — signing out, or deleting the data.
  */
@@ -73,7 +82,7 @@ function SignedIn({
         </Text>
       )}
       <Group justify="space-between">
-        <Button variant="subtle" onClick={logOut}>
+        <Button variant="subtle" onClick={logOutToMenu}>
           {copy.logOut}
         </Button>
         <Button variant="subtle" color="red" onClick={beginErase}>

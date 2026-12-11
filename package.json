@@ -90,7 +90,6 @@
     "gray-matter": "^4.0.3",
     "hast-util-to-html": "9.0.5",
     "hast-util-to-jsx-runtime": "^2.3.6",
-    "jose": "^6.3.1",
     "lucide-react": "^0.554.0",
     "next": "16.4.5",
     "next-intl": "^4.5.4",

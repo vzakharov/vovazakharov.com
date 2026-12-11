@@ -95,7 +95,7 @@
     "close": "Close",
     "cancel": "Cancel",
     "google": "Sign in with Google",
-    "waiting": "Google’s window asks for your account, and for a hidden folder in your Google Drive that only the cube can open: the cube keeps your key there.",
+    "waiting": "Google’s window asks you to choose your account and allow the cube a hidden folder in your Google Drive that only the cube can open: the cube keeps your key there.",
     "busy": "One moment…",
     "refused": "This Google account’s cube key is gone from your Drive. Start over with a new one? What the old one holds stays in the world, under an ID nobody can trace back to you.",
     "startOver": "Start over",

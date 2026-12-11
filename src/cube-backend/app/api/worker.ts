@@ -1,7 +1,6 @@
 import type { DurableObjectNamespace } from '@cloudflare/workers-types/index.ts';
 import { z } from 'zod';
 
-import { googleKeys } from '@/cube-backend/shared/google';
 import { durableAccounts } from '@/cube-backend/entities/account';
 
 import { answer } from './answer';
@@ -15,13 +14,10 @@ type Env = { ACCOUNT: DurableObjectNamespace; CUBE_SECRET: string };
  */
 const SECRET = z.string().min(32);
 
-const keys = googleKeys();
-
 export const worker = {
   fetch: async (request: Request, env: Env): Promise<Response> =>
     answer(request, {
       secret: SECRET.parse(env.CUBE_SECRET),
-      keys,
       ask: durableAccounts(env.ACCOUNT),
       now: new Date(),
     }),

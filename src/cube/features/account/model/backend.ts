@@ -41,7 +41,7 @@ export async function opened(
     : SESSION.parse(body);
 }
 
-/** Retires the cube key the Google account `idToken` proves now holds. */
-export async function forgotten(idToken: string): Promise<void> {
-  await posted('/forget', { idToken }, false);
+/** Retires the cube key the Google account `token` proves now holds. */
+export async function forgotten(token: string): Promise<void> {
+  await posted('/forget', { token }, false);
 }

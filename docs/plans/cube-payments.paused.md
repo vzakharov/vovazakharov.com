@@ -71,18 +71,18 @@ alts with no quota to tune).
 - **`src/cube-backend/`**, a MASD child of `cube`:
   - `shared/crypto` — `keyed(secret, label, ...parts)`, the labelled HMAC behind
     the public ID, A and the session, and `digest` (SHA-256), over WebCrypto.
-  - `shared/google` — ID-token verification with `jose` against Google's JWKs.
+  - `shared/google` — whose a Drive token is, asked of Google's `tokeninfo`,
+    which also proves it was issued to the cube's client.
   - `entities/account` — the record `{ current, retired, banned }`, its pure
     transitions, and one fetch-style Durable Object per account, reached by
     `getByName(A)`. Nothing bans yet: the chargeback is the first caller.
-  - `app/api` — the fetch handler: `POST /session` `{ idToken, key }` →
-    `{ publicId, session }` or 403 `{ reason }`; `POST /forget` `{ idToken }`
+  - `app/api` — the fetch handler: `POST /session` `{ token, key }` →
+    `{ publicId, session }` or 403 `{ reason }`; `POST /forget` `{ token }`
     → 204. The session is `{ publicId, exp }` sealed with HMAC(S, "session"),
     good for 12 hours; nothing reads it yet. CORS admits vovazakharov.com, the
     preview hosts and `localhost:3000`.
 - **`src/cube/shared/backend-protocol/`** — the wire schemas, `GOOGLE_CLIENT_ID`
-  `GOOGLE_ISSUERS` and `base64url`, read by both sides. The browser checks a
-  token's claims in `google.ts`; the Worker verifies it with `jose`.
+  and `base64url`, read by both sides.
 - **The browser** (`cube/features/account`): `drive.ts` reads or makes the key
   in `cube.json` in the app folder; `backend.ts` posts to the Worker at the
   build-time `NEXT_PUBLIC_CUBE_BACKEND` (`localhost:8787` when unset). The
@@ -103,16 +103,19 @@ alts with no quota to tune).
 
 ### One-click sign-in
 
-- **One window asks for the account and the Drive folder at once**: the cube's
-  own button opens Google's OAuth window within the click, with
-  `response_type=id_token token` and scope `openid drive.appdata`, so the ID
-  token carries no name or email. Google's script is gone from the page, and
-  Google hears nothing until the button is pressed.
+- **One window asks for the Drive folder alone**: the cube's own button opens
+  Google's OAuth window within the click, with `response_type=token` and scope
+  `drive.appdata`. Asked beside `openid`, the folder showed as a box Google
+  leaves unticked, which a player clicking through misses; asked alone, it is
+  one Allow. The Worker learns the account from the Drive token, so nothing else
+  is asked. Google's script is gone from the page, and Google hears nothing
+  until the button is pressed.
 - **The window comes back to `/cube/signed-in`**, a static page that hands the
   fragment to the cube over a `BroadcastChannel` and closes — not through
   `window.opener`, which an opener policy on Google's pages may cut. The cube
-  checks `state`, the `nonce` claim, that the Drive scope was granted (a player
-  can untick it), and the token's issuer, audience and expiry.
+  checks `state` and that the Drive scope was granted.
+- **Logging out reloads the page at its start menu**, whatever address started
+  the walk.
 - **The button is drawn to Google's branding rules** (`google-button.tsx`):
   their G, unchanged, on their dark fill.
 - Deleting the data asks Google's window again, which proves the account and
@@ -166,8 +169,8 @@ it was.
   browser and the Worker both import; neither declares its own copy.
 - **One labelled-HMAC helper** makes the public ID, A and the session; each
   derivation is a label, not a function.
-- **JWT verification is `jose`**, not hand-rolled RS256: nothing in the repo
-  verifies a JWT today, and `jose` runs in Workers.
+- **Google vouches for the token itself**, through `tokeninfo`, so the Worker
+  verifies no JWT and carries no JWT library.
 - **The wallet's pure model stays in the browser** until the world's Durable
   Object becomes its second consumer.
 
@@ -177,6 +180,10 @@ it was.
   refresh token, and a Worker holding one would keep the very link this design
   avoids. A browser remembers who signed in, so that is once per browser, not
   per visit; after the first consent the window closes on its own.
+- **Every sign-in costs the Worker a call to Google's `tokeninfo`**, which
+  Google rate-limits and documents for debugging. Once per browser keeps it far
+  below any limit; Drive's `about.get` `permissionId` is the fallback should it
+  ever stop naming the account, which the Worker reports as its own failure.
 - **S is every account's key.** Its loss orphans all of them; the offline copy
   is the whole mitigation.
 

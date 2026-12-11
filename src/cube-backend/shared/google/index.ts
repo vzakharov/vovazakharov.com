@@ -1,1 +1,1 @@
-export { googleKeys, verifiedSub } from './verified';
+export { UnverifiedError, verifiedSub } from './verified';

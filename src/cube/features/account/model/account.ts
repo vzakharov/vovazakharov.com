@@ -65,8 +65,12 @@ export const NOBODY: Held = {
   step: IDLE,
 };
 
-/** What Google proved, held in memory only while a step needs it. */
-type Pass = { idToken: string; drive: string };
+/**
+ * The Drive token Google answered with, held in memory only while a step
+ * needs it: the cube's folder opens with it, and the Worker learns the
+ * account by it.
+ */
+type Pass = string;
 
 /**
  * The page's one account. Memory is its truth and storage only its copy, so
@@ -177,8 +181,8 @@ function passed(): Pass {
 }
 
 /** Signs in with `key`, or stops at the Worker's refusal of it. */
-async function admit(idToken: string, key: string): Promise<void> {
-  const answer = await opened({ idToken, key });
+async function admit(token: string, key: string): Promise<void> {
+  const answer = await opened({ token, key });
   if (typeof answer === 'string') {
     stepTo({ at: 'refused', reason: answer });
     return;
@@ -191,10 +195,10 @@ async function admit(idToken: string, key: string): Promise<void> {
  * Deletes the key from Drive and retires it at the Worker, so the public ID
  * links to no one, and forgets the player on this browser.
  */
-async function erase(idToken: string, drive: string): Promise<void> {
+async function erase(token: string): Promise<void> {
   const { identity } = held;
-  await dropKey(drive);
-  await forgotten(idToken);
+  await dropKey(token);
+  await forgotten(token);
   if (store !== null && identity !== null) forgetWallet(store, identity.id);
   leave({ at: 'erased' });
 }
@@ -208,13 +212,13 @@ function viaGoogle(intent: Intent): void {
     const asking = askGoogle();
     abandon = asking.abandon;
     stepTo({ at: 'google' });
-    const { idToken, drive } = await asking.answered;
+    const token = await asking.answered;
     abandon = null;
-    pass = { idToken, drive };
+    pass = token;
     stepTo({ at: 'busy' });
     await (intent === 'erase'
-      ? erase(idToken, drive)
-      : admit(idToken, (await keptKey(drive)) ?? (await newKey(drive))));
+      ? erase(token)
+      : admit(token, (await keptKey(token)) ?? (await newKey(token))));
   });
 }
 
@@ -240,10 +244,10 @@ async function newKey(drive: string): Promise<string> {
  */
 export function startOver(): void {
   shown(async () => {
-    const { idToken, drive } = passed();
+    const token = passed();
     stepTo({ at: 'busy' });
-    await forgotten(idToken);
-    await admit(idToken, await newKey(drive));
+    await forgotten(token);
+    await admit(token, await newKey(token));
   });
 }
 

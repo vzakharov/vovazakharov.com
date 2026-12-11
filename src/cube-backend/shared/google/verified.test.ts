@@ -1,42 +1,34 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { fakeGoogle, GOOD_CLAIMS, NOW } from './fake-google';
-import { googleKeys, verifiedSub } from './verified';
+import {
+  fakeGoogle,
+  FOREIGN_TOKEN,
+  GOOD_SUB,
+  GOOD_TOKEN,
+  NAMELESS_TOKEN,
+} from './fake-google';
+import { UnverifiedError, verifiedSub } from './verified';
 
-describe('verifiedSub', async () => {
-  const google = await fakeGoogle();
-  const keys = googleKeys();
+describe('verifiedSub', () => {
+  fakeGoogle();
 
-  it('reads the account of a good token', async () => {
-    const token = await google.token(GOOD_CLAIMS);
-    assert.equal(await verifiedSub(token, keys, NOW), GOOD_CLAIMS.sub);
+  it('reads the account of a token issued to the cube', async () => {
+    assert.equal(await verifiedSub(GOOD_TOKEN), GOOD_SUB);
   });
 
-  it('refuses a token for another client', async () => {
-    const token = await google.token({ ...GOOD_CLAIMS, aud: 'another-client' });
-    await assert.rejects(verifiedSub(token, keys, NOW));
+  it('refuses a token issued to another app', async () => {
+    await assert.rejects(verifiedSub(FOREIGN_TOKEN), UnverifiedError);
   });
 
-  it('refuses a token from another issuer', async () => {
-    const token = await google.token({
-      ...GOOD_CLAIMS,
-      iss: 'https://evil.example',
+  it('refuses a token Google does not know', async () => {
+    await assert.rejects(verifiedSub('expired-or-made-up'), UnverifiedError);
+  });
+
+  it('fails, as its own fault, when Google names no account', async () => {
+    await assert.rejects(verifiedSub(NAMELESS_TOKEN), (error) => {
+      assert.ok(!(error instanceof UnverifiedError));
+      return true;
     });
-    await assert.rejects(verifiedSub(token, keys, NOW));
-  });
-
-  it('refuses an expired token', async () => {
-    const token = await google.token({ ...GOOD_CLAIMS, exp: GOOD_CLAIMS.iat });
-    await assert.rejects(verifiedSub(token, keys, NOW));
-  });
-
-  it('refuses a token signed by a key Google does not serve', async () => {
-    const token = await google.forged(GOOD_CLAIMS);
-    await assert.rejects(verifiedSub(token, keys, NOW));
-  });
-
-  it('refuses what is no token', async () => {
-    await assert.rejects(verifiedSub('nonsense', keys, NOW));
   });
 });
