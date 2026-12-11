@@ -24,7 +24,7 @@ describe('wallet', () => {
     assert.throws(() => withRoom(held, '2/0/1', MOUNT, 5));
   });
 
-  it('credits only whole кубики above zero', () => {
+  it('credits only whole cubles above zero', () => {
     for (const bad of [0, -5, 1.5, Number.NaN]) {
       assert.throws(() => credited(EMPTY_WALLET, bad));
     }

@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import type { Holdings, InRoom, SignMount } from '@/cube/entities/world';
 
-/** What a player holds: their кубики, and the rooms they bought with them. */
+/** What a player holds: their cubles, and the rooms they bought with them. */
 export type Wallet = { balance: number; holdings: Holdings };
 
 export const EMPTY_WALLET: Wallet = { balance: 0, holdings: new Map() };
@@ -42,16 +42,16 @@ export function parsed(text: string): Wallet {
 
 const gift = cubes.positive();
 
-/** `value` as a count of кубики to give: whole and above zero, or it throws. */
+/** `value` as a count of cubles to give: whole and above zero, or it throws. */
 export function giftOf(value: unknown): number {
   const result = gift.safeParse(value);
   if (!result.success) {
-    throw new RangeError(`Not a count of кубики to give: ${String(value)}`);
+    throw new RangeError(`Not a count of cubles to give: ${String(value)}`);
   }
   return result.data;
 }
 
-/** `wallet` with `count` more кубики, a whole count above zero. */
+/** `wallet` with `count` more cubles, a whole count above zero. */
 export const credited = (wallet: Wallet, count: number): Wallet => ({
   ...wallet,
   balance: wallet.balance + giftOf(count),
@@ -69,7 +69,7 @@ export function withRoom(
   price: number,
 ): Wallet {
   if (wallet.balance < price) {
-    throw new RangeError(`${price} кубики asked, ${wallet.balance} held`);
+    throw new RangeError(`${price} cubles asked, ${wallet.balance} held`);
   }
   if (wallet.holdings.has(key)) throw new Error(`Room ${key} is already held`);
   return {

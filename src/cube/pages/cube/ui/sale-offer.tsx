@@ -19,7 +19,7 @@ const FLOOR_ONE_SIDE = 5;
 
 /** What the player can pay with, and how they pay. */
 type Paying = {
-  /** The кубики the player holds; null while nobody is logged in. */
+  /** The cubles the player holds; null while nobody is logged in. */
   balance: number | null;
   /** Buys the room on offer. */
   onBuy: () => void;
@@ -59,7 +59,7 @@ function Purse({ balance, price, onBuy, copy }: PurseProps) {
 }
 
 /**
- * The offer a room's sign opens: its floor, size and price in кубики, and a
+ * The offer a room's sign opens: its floor, size and price in cubles, and a
  * Buy button the player's balance allows. A room already bought shows the
  * same facts as the viewer's own.
  */

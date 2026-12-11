@@ -11,7 +11,7 @@ describe('formatCubes', () => {
     assert.equal(formatCubes(0), '0');
   });
 
-  it('refuses what is no count of whole кубики', () => {
+  it('refuses what is no count of whole cubles', () => {
     for (const bad of [0.5, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
       assert.throws(() => formatCubes(bad), RangeError);
     }

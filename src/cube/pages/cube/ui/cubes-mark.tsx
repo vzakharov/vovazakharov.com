@@ -25,7 +25,7 @@ const strokes = CUBES_MARK.lines.map((line) =>
 type CubesProps = Labeled & { sum: number };
 
 /**
- * The кубики mark in text, a cap height tall, inked in the text's colour: the
+ * The cubles mark in text, a cap height tall, inked in the text's colour: the
  * strokes the sign boards letter, as an SVG.
  */
 function CubesMark({ label }: Labeled) {
@@ -49,7 +49,7 @@ function CubesMark({ label }: Labeled) {
   );
 }
 
-/** `sum` кубики as text: the mark, then the number. */
+/** `sum` cubles as text: the mark, then the number. */
 export function Cubes({ sum, label }: CubesProps) {
   return (
     <>

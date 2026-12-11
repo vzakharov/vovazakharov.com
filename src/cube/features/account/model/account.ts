@@ -48,7 +48,7 @@ export type Held = {
   wallet: Wallet;
   /** Whether this browser keeps anything; false, nothing outlives the page. */
   storable: boolean;
-  /** Кубики given before anyone signed in, credited on sign-in. */
+  /** Cubles given before anyone signed in, credited on sign-in. */
   pending: number;
   step: SignInStep;
 };
@@ -245,7 +245,7 @@ export function startOver(): void {
 }
 
 /**
- * Gives `value` кубики, whole and above zero: to the account logged in, or,
+ * Gives `value` cubles, whole and above zero: to the account logged in, or,
  * with nobody logged in, to whoever logs in next. Returns the balance, or
  * null while they wait.
  */

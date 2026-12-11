@@ -24,17 +24,17 @@ The cube’s use and transfer of information received from Google APIs adheres t
 
 ## Your player ID
 
-The cube’s server mixes your Google account ID, your key and a secret only the server knows into your player ID. That ID is what the cube keeps your cubes and rooms under and what other players see. Nothing in it leads back to your Google account, and without your key nobody, me included, can make it again.
+The cube’s server mixes your Google account ID, your key and a secret only the server knows into your player ID. That ID is what the cube keeps your cubles and rooms under and what other players see. Nothing in it leads back to your Google account, and without your key nobody, me included, can make it again.
 
 To know which key is yours, the server keeps an account record. It is filed under a code made from your Google account ID and the same secret, and holds a fingerprint of your key, the fingerprints of keys you retired, and whether the account is banned. It holds no name, email address or Google account ID.
 
-The cube’s account window shows you your player ID. Your cubes and rooms are still kept in your browser for now, under that ID.
+The cube’s account window shows you your player ID. Your cubles and rooms are still kept in your browser for now, under that ID.
 
 The cube’s server runs on [Cloudflare Workers](https://www.cloudflare.com/privacypolicy/), and the account record is stored there.
 
 ## In your browser
 
-The site remembers your choice of light or dark theme in your browser’s local storage, and the cube keeps there whether its map is open and whether you walk or run. Once you sign in, it keeps your player ID, your cubes and your rooms there too. It all stays on your device until you clear the site’s data in your browser.
+The site remembers your choice of light or dark theme in your browser’s local storage, and the cube keeps there whether its map is open and whether you walk or run. Once you sign in, it keeps your player ID, your cubles and your rooms there too. It all stays on your device until you clear the site’s data in your browser.
 
 ## Who else sees it
 
@@ -46,7 +46,7 @@ Only the services named above, which the site needs to run. Nothing about you is
 
 You can also delete the key yourself, in Google Drive’s settings under “Manage apps”, by deleting the cube’s hidden app data. That has the same effect on your player ID, though the server only learns the key is gone when you next sign in.
 
-The account record outlives a deletion, because it is what stops a retired key from being used again and keeps a ban in place; it holds nothing more than the fingerprints and that ban. Clearing the site’s data in your browser deletes what the cube keeps there. You can cut the site off from your Google account at any time, under [third-party connections](https://myaccount.google.com/connections). Anything else, write to me at [vzakharov@gmail.com](mailto:vzakharov@gmail.com).
+The account record outlives a deletion, because it is what stops a retired key from being used again and keeps a ban in place; it holds nothing more than the fingerprints and that ban. Clearing the site’s data in your browser deletes what the cube keeps there. You can cut the site off from your Google account at any time, under [third-party connections](https://myaccount.google.com/connections). For a question about your data, or a request none of this covers, write to me at [vzakharov@gmail.com](mailto:vzakharov@gmail.com).
 
 ## Changes
 
