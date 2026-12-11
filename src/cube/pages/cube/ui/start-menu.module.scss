@@ -105,7 +105,8 @@ $font:
   }
 }
 
-.aboutOpen {
+// A lesser choice beside the menu's items: About, Sign out.
+.quiet {
   @extend %bare-button;
 
   padding: 4px 12px;

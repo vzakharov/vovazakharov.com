@@ -6,7 +6,7 @@ import { useRef } from 'react';
 import { AUTHOR_URL } from '@/kernel/shared/config';
 import { fillSlots } from '@/kernel/shared/i18n';
 
-import { cancel, signIn } from '@/cube/features/account';
+import { cancel, logOut, signIn } from '@/cube/features/account';
 
 import type COPY from '../config/messages/en.json';
 import { AccountDialog, type AccountWorded } from './account-dialog';
@@ -68,11 +68,15 @@ export function StartMenu({
           {copy.play}
         </button>
       </nav>
-      {identity === null && (
+      {identity === null ? (
         <section className={classes['signIn']}>
           <p>{account.why}</p>
           <GoogleButton label={account.google} onClick={signIn} />
         </section>
+      ) : (
+        <button type="button" className={classes['quiet']} onClick={logOut}>
+          {account.logOut}
+        </button>
       )}
       {/* Once the button above is pressed, the steps after it go on here,
           and closing the dialog drops them. */}
@@ -85,7 +89,7 @@ export function StartMenu({
       />
       <button
         type="button"
-        className={classes['aboutOpen']}
+        className={classes['quiet']}
         onClick={() => {
           aboutRef.current?.showModal();
         }}
