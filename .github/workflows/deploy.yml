@@ -225,7 +225,7 @@ jobs:
         env:
           NEXT_PUBLIC_CUBE_BACKEND: ${{ vars.CUBE_BACKEND_URL }}
         run: |
-          : "${NEXT_PUBLIC_CUBE_BACKEND:?set the repo variable CUBE_BACKEND_URL to the cube Worker's address}"
+          : "${NEXT_PUBLIC_CUBE_BACKEND:?set the repo variable CUBE_BACKEND_URL to the address of the cube Worker}"
           pnpm build vova
 
       - name: Render page PDFs
