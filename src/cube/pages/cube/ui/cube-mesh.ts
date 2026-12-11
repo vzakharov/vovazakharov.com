@@ -48,8 +48,8 @@ import { furnish } from '@/cube/features/decor';
 
 import type COPY from '../config/messages/en.json';
 import { FAR } from '../lib/camera';
-import { CUBES_MARK } from '../lib/cubes-mark';
-import { formatCubes } from '../lib/figures';
+import { CUBLES_MARK } from '../lib/cubles-mark';
+import { formatCubles } from '../lib/figures';
 import { pack, type RoomLook, type Scenery } from '../lib/mesh';
 import { roomLooks } from '../lib/room-look';
 import type { Boards } from './board-textures';
@@ -132,7 +132,13 @@ function signBoards(
     const image = isSold
       ? () => drawBoard(n, true, signs[kind], sold)
       : () =>
-          drawBoard(n, false, signs[kind], formatCubes(priceOf(n)), CUBES_MARK);
+          drawBoard(
+            n,
+            false,
+            signs[kind],
+            formatCubles(priceOf(n)),
+            CUBLES_MARK,
+          );
     return [
       {
         id,

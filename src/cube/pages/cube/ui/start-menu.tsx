@@ -36,7 +36,7 @@ type StartMenuProps = WithCopyrightYears &
 export function StartMenu({
   menu: copy,
   account,
-  offer: { cubes },
+  offer: { cubles },
   copyrightYears: years,
   onStart,
 }: StartMenuProps) {
@@ -80,7 +80,7 @@ export function StartMenu({
         opened={step.at !== 'idle'}
         account={held}
         copy={account}
-        {...{ cubes }}
+        {...{ cubles }}
         onClose={cancel}
       />
       <button

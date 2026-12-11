@@ -22,7 +22,7 @@ import { startOf } from '../lib/start';
 import { AccountDialog, type AccountWorded } from './account-dialog';
 import classes from './cube.module.scss';
 import type { Selling } from './cube-mesh';
-import { Cubes } from './cubes-mark';
+import { Cubles } from './cubles-mark';
 import { FrameRate } from './frame-rate';
 import type { PillCopy, PillPrompt } from './pill-prompt';
 import type { QualityWay } from './quality';
@@ -279,7 +279,7 @@ export function CubeCanvas({
           aria-label={accountCopy.balance}
           onClick={openAccount}
         >
-          <Cubes sum={balance} label={offerCopy.cubes} />
+          <Cubles sum={balance} label={offerCopy.cubles} />
         </button>
       )}
       <SaleOffer
@@ -293,7 +293,7 @@ export function CubeCanvas({
         opened={accountOpen}
         account={held}
         copy={accountCopy}
-        {...pick(offerCopy, 'cubes')}
+        {...pick(offerCopy, 'cubles')}
         onClose={closeAccount}
       />
     </>

@@ -2,12 +2,12 @@ import type { Labeled } from '@/kernel/shared/typings';
 
 import { bounds } from '@/cube/shared/lettering';
 
-import { CUBES_MARK } from '../lib/cubes-mark';
-import { formatCubes } from '../lib/figures';
+import { CUBLES_MARK } from '../lib/cubles-mark';
+import { formatCubles } from '../lib/figures';
 import { BOARD_NIB } from './board-canvas';
 import classes from './cube.module.scss';
 
-const [left, bottom, right, top] = bounds(CUBES_MARK.lines);
+const [left, bottom, right, top] = bounds(CUBLES_MARK.lines);
 const pad = BOARD_NIB / 2;
 const viewBox = [
   left - pad,
@@ -17,21 +17,21 @@ const viewBox = [
 ].join(' ');
 
 /** Each stroke as SVG points, y flipped: SVG's runs down. */
-const strokes = CUBES_MARK.lines.map((line) =>
+const strokes = CUBLES_MARK.lines.map((line) =>
   line.map(([x, y]) => `${String(x)},${String(-y)}`).join(' '),
 );
 
 /** `label` is the mark's spoken name, which a screen reader says in its place. */
-type CubesProps = Labeled & { sum: number };
+type CublesProps = Labeled & { sum: number };
 
 /**
  * The cubles mark in text, a cap height tall, inked in the text's colour: the
  * strokes the sign boards letter, as an SVG.
  */
-function CubesMark({ label }: Labeled) {
+function CublesMark({ label }: Labeled) {
   return (
     <>
-      <svg className={classes['cubesMark']} {...{ viewBox }} aria-hidden>
+      <svg className={classes['cublesMark']} {...{ viewBox }} aria-hidden>
         {strokes.map((points) => (
           <polyline
             key={points}
@@ -50,11 +50,11 @@ function CubesMark({ label }: Labeled) {
 }
 
 /** `sum` cubles as text: the mark, then the number. */
-export function Cubes({ sum, label }: CubesProps) {
+export function Cubles({ sum, label }: CublesProps) {
   return (
     <>
-      <CubesMark {...{ label }} />
-      {formatCubes(sum)}
+      <CublesMark {...{ label }} />
+      {formatCubles(sum)}
     </>
   );
 }

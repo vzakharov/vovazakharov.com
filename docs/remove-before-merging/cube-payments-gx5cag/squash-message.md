@@ -23,7 +23,7 @@ data" drops the key from Drive and retires it: nobody can make that ID
 again. The privacy policy describes all of it.
 
 Balances and rooms still live in the browser under the public ID, and
-cube.giveCubes() still mints them freely, until the world's server
+cube.giveCubles() still mints them freely, until the world's server
 keeps them. The vova deploy runs the Worker first, with CUBE_SECRET
 from the repo's secrets, when its bundle changed since the last
 deploy, and refuses to build without its address.

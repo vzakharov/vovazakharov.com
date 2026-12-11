@@ -31,7 +31,7 @@ const pip = Array.from({ length: PIP_POINTS + 1 }, (_, at): Point => {
  * once, as кубик means both. Every floor's script writes it the same, and the
  * page draws these strokes as an SVG.
  */
-export const CUBES_MARK: Glyph = {
+export const CUBLES_MARK: Glyph = {
   lines: [
     [top, upperRight, lowerRight, bottom, lowerLeft, upperLeft, top],
     [upperLeft, centre, upperRight],

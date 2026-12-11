@@ -121,7 +121,7 @@ per session, each paused on for review. In order:
 - **Paying with Polar** — checkout carrying R, the webhook crediting the
   balance, the R table, refunds and chargebacks (the first ban), sandbox then
   production, the privacy policy and terms. Free cubles end in production here:
-  `cube.giveCubes()` and the server's demo grant go, or answer only in the
+  `cube.giveCubles()` and the server's demo grant go, or answer only in the
   preview world, since a free mint beside a paid one lets a script buy every
   room. #291 does not merge with either still minting in production.
 

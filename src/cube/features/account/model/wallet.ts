@@ -18,10 +18,10 @@ const mountSchema = z.object({
   onPost: z.boolean(),
 }) satisfies z.ZodType<SignMount>;
 
-const cubes = z.number().int().nonnegative();
+const cubles = z.number().int().nonnegative();
 
 const storedSchema = z.object({
-  balance: cubes,
+  balance: cubles,
   holdings: z.array(z.tuple([z.string(), mountSchema])),
 });
 
@@ -40,7 +40,7 @@ export function parsed(text: string): Wallet {
   return { ...result.data, holdings: new Map(result.data.holdings) };
 }
 
-const gift = cubes.positive();
+const gift = cubles.positive();
 
 /** `value` as a count of cubles to give: whole and above zero, or it throws. */
 export function giftOf(value: unknown): number {

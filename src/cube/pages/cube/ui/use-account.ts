@@ -10,7 +10,7 @@ import {
   subscribe,
 } from '@/cube/features/account';
 
-/** What `cube.giveCubes()` gives when asked for no count. */
+/** What `cube.giveCubles()` gives when asked for no count. */
 const GIFT = 1000;
 
 const nobody = (): Held => NOBODY;
@@ -25,7 +25,7 @@ export function useHeld(): Held {
 }
 
 /**
- * The player's account, and the console's `cube.giveCubes(n)` and
+ * The player's account, and the console's `cube.giveCubles(n)` and
  * `cube.account()`, each calling `open` to show it.
  */
 export function useAccount(open: () => void): Held {
@@ -37,7 +37,7 @@ export function useAccount(open: () => void): Held {
 
   useEffect(() => {
     const installed = installConsole({
-      giveCubes: (count: unknown = GIFT) => {
+      giveCubles: (count: unknown = GIFT) => {
         const balance = give(count);
         openRef.current();
         return balance ?? 'The cubles wait for you: sign in.';

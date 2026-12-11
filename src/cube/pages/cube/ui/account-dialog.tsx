@@ -28,8 +28,8 @@ import {
 } from '@/cube/features/account';
 
 import type COPY from '../config/messages/en.json';
-import { formatCubes } from '../lib/figures';
-import { Cubes } from './cubes-mark';
+import { formatCubles } from '../lib/figures';
+import { Cubles } from './cubles-mark';
 import { forgetGoogle, GoogleSignIn } from './google-sign-in';
 
 /** The account's words, as the badge, the dialog and the start menu say them. */
@@ -41,9 +41,9 @@ type WithAccountCopy = { copy: (typeof COPY)['account'] };
 type WithAccount = { account: Held };
 
 /** The mark's spoken name. */
-type WithCubes = { cubes: string };
+type WithCubles = { cubles: string };
 
-type AccountDialogProps = Openable & WithAccountCopy & WithAccount & WithCubes;
+type AccountDialogProps = Openable & WithAccountCopy & WithAccount & WithCubles;
 
 /** How much of a public ID the dialog shows: enough to tell two apart. */
 const SHOWN_ID = 8;
@@ -55,13 +55,13 @@ const SHOWN_ID = 8;
 function SignedIn({
   account: held,
   copy,
-  cubes,
+  cubles,
   identity: { id },
-}: WithAccountCopy & WithAccount & WithCubes & { identity: Identity }) {
+}: WithAccountCopy & WithAccount & WithCubles & { identity: Identity }) {
   return (
     <Stack gap="sm">
       <Text size="xl" fw={700}>
-        <Cubes sum={held.wallet.balance} label={cubes} />
+        <Cubles sum={held.wallet.balance} label={cubles} />
       </Text>
       <Text size="xs" c="dimmed">
         {fillSlots(copy.id, { id: id.slice(0, SHOWN_ID) })}
@@ -171,7 +171,7 @@ export function AccountDialog({
   opened,
   account: held,
   copy,
-  cubes,
+  cubles,
   onClose,
 }: AccountDialogProps) {
   const { identity, pending, step } = held;
@@ -182,7 +182,7 @@ export function AccountDialog({
         <GoogleSignIn />
       </>
     ) : (
-      <SignedIn account={held} {...{ copy, cubes, identity }} />
+      <SignedIn account={held} {...{ copy, cubles, identity }} />
     );
   return (
     <MantineProvider forceColorScheme="dark">
@@ -200,7 +200,7 @@ export function AccountDialog({
         <Stack gap="sm">
           {identity === null && pending > 0 && (
             <Text fw={700}>
-              {fillSlots(copy.pending, { count: formatCubes(pending) })}
+              {fillSlots(copy.pending, { count: formatCubles(pending) })}
             </Text>
           )}
           {step.at === 'idle' ? idle : <Stepped {...{ step, copy }} />}

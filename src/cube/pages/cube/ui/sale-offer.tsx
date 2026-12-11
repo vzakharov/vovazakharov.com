@@ -12,7 +12,7 @@ import { priceOf, type Signed } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
 import { formatLength } from '../lib/figures';
-import { Cubes } from './cubes-mark';
+import { Cubles } from './cubles-mark';
 
 /** Floor 1's room side, in metres; each floor's is half the one above's. */
 const FLOOR_ONE_SIDE = 5;
@@ -42,7 +42,7 @@ function Purse({ balance, price, onBuy, copy }: PurseProps) {
       {balance !== null && (
         <Text>
           {fillSlots(copy.held, {
-            balance: <Cubes sum={balance} label={copy.cubes} />,
+            balance: <Cubles sum={balance} label={copy.cubles} />,
           })}
         </Text>
       )}
@@ -86,7 +86,7 @@ export function SaleOffer({
           <Stack gap="sm">
             <Text size="xl" fw={700}>
               {fillSlots(yours ? copy.paid : copy.price, {
-                price: <Cubes sum={priceOf(floor)} label={copy.cubes} />,
+                price: <Cubles sum={priceOf(floor)} label={copy.cubles} />,
               })}
             </Text>
             <Text c="dimmed">

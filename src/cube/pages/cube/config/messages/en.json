@@ -68,7 +68,7 @@
       "yours": "Sold"
     },
     "sold": "Yours",
-    "cubes": "cubles",
+    "cubles": "cubles",
     "hint": "Press E to see the offer",
     "hintYours": "Press E to see your room",
     "title": "A room on floor {floor}",
@@ -78,8 +78,8 @@
     "size": "{side} m a side, {height} m to the ceiling",
     "buy": "Buy",
     "held": "You hold {balance}",
-    "short": "Not enough cubles. Type cube.giveCubes() in the browser’s console for more.",
-    "nobody": "Buying takes cubles. Type cube.giveCubes() in the browser’s console to get some.",
+    "short": "Not enough cubles. Type cube.giveCubles() in the browser’s console for more.",
+    "nobody": "Buying takes cubles. Type cube.giveCubles() in the browser’s console to get some.",
     "demo": "A demo: cubles are free for now, and they and your rooms live only in this browser.",
     "close": "Close"
   },
