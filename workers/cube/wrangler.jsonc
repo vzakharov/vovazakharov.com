@@ -1,0 +1,24 @@
+// The cube's Worker. `deploy.yml` puts CUBE_SECRET in before each deploy;
+// `preview.yml` deploys the `preview` environment.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "cube-server",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "send_metrics": false,
+  "durable_objects": {
+    "bindings": [{ "name": "ACCOUNT", "class_name": "Account" }],
+  },
+  // A class's storage is born with its first migration and outlives every
+  // later deploy; a tag once deployed is never edited, only followed.
+  "migrations": [{ "tag": "accounts", "new_sqlite_classes": ["Account"] }],
+  "env": {
+    "preview": {
+      "name": "cube-server-preview",
+      "durable_objects": {
+        "bindings": [{ "name": "ACCOUNT", "class_name": "Account" }],
+      },
+    },
+  },
+}

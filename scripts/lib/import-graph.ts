@@ -22,12 +22,16 @@ export const subdirectories = (directory: string): string[] =>
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
 
-/** Every source file of the apps under `src/` and of the sites' routers. */
+/**
+ * Every source file of the apps under `src/` and of the routers: the sites'
+ * `app/` and the Workers' directories.
+ */
 export const appFiles = (): string[] => [
   ...walk('src'),
   ...subdirectories('sites').flatMap((site) =>
     walk(path.join('sites', site, 'app')),
   ),
+  ...(existsSync('workers') ? walk('workers') : []),
 ];
 
 /**

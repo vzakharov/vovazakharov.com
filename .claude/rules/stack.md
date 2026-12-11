@@ -35,6 +35,7 @@ pnpm content:og <site> --check # social cards, hashes only, a site each │
 pnpm content:drawings maya --check # each drawing's per-language copy │
 pnpm music:masters check              # song masters' tags, hashes only │
 pnpm content:pdf vova --cv-pages --from-out # CV page ceiling  │
+pnpm worker:cube --dry-run      # the cube's Worker bundles     │
 scripts/vet-test.sh             # pnpm test:all, meadow on request │
 python3 src/kernel/scripts/lib/test_hearing.py # transcribe.py's word merge │
 python3 src/kernel/scripts/lib/test_ctc.py # forced alignment  │

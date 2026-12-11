@@ -190,6 +190,7 @@ source_checks=(
   board-language='pnpm check:board-language'
   drawings-maya='pnpm content:drawings maya --check'
   music-masters='pnpm music:masters check'
+  worker-cube='pnpm worker:cube --env="" --dry-run'
   test='scripts/vet-test.sh'
   hearing='python3 src/kernel/scripts/lib/test_hearing.py'
   ctc='python3 src/kernel/scripts/lib/test_ctc.py'

@@ -57,6 +57,7 @@
     "check:cycles": "madge --circular --no-spinner --extensions ts,tsx --ts-config tsconfig.json src",
     "masd:clusters": "tsx scripts/masd-clusters.ts",
     "check:poison": "tsx scripts/poison-check.ts",
+    "worker:cube": "wrangler deploy --config workers/cube/wrangler.jsonc",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "content:mermaid": "scripts/in-site.sh vova tsx src/blog/scripts/render-mermaid.ts",

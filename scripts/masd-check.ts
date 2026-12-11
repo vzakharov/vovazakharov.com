@@ -15,7 +15,7 @@
  *   with one reference passes when it is a module by its own app's imports;
  * - the sub-slices' checks, `scripts/lib/sub-slices/`.
  *
- * Reads `src/` and `sites/*\/app/` under the working directory, so a test runs
+ * Reads `src/` and the routers under the working directory, so a test runs
  * it against a tree of its own. See .claude/rules/masd.md.
  */
 
@@ -48,11 +48,13 @@ const stays = (slice: string): boolean =>
 
 /**
  * Where a file sits: `<app>/<layer>/<slice>` in a sliced layer,
- * `<app>/<layer>` in a segmented one, `router` under a site's `app/`.
+ * `<app>/<layer>` in a segmented one, `router` under a site's `app/` or a
+ * Worker's `workers/<name>/`.
  */
 function locate(file: string): string | undefined {
   const parts = file.split(path.sep);
   if (parts[0] === 'sites') return parts[2] === 'app' ? 'router' : undefined;
+  if (parts[0] === 'workers') return 'router';
   if (parts[0] !== 'src' || parts.length < 4) return undefined;
   const [, app, layer = '', slice] = parts;
   // An app's scripts and the tests are tooling, not consumers: a slice only

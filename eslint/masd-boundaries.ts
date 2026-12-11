@@ -123,15 +123,20 @@ const policiesFor = (app: string) => {
 
 export const boundariesConfig: Config = {
   plugins: { boundaries: boundariesPlugin },
-  files: ['src/**/*.{ts,tsx}', 'sites/*/app/**/*.{ts,tsx}'],
+  files: [
+    'src/**/*.{ts,tsx}',
+    'sites/*/app/**/*.{ts,tsx}',
+    'workers/*/**/*.ts',
+  ],
   settings: {
     'boundaries/elements': [
-      // A site's router, `sites/<site>/app/`, belongs to no app, so it is an
-      // element type of its own: the policies below let it enter any app's
-      // public API, and none lets anything import it.
+      // A router — a site's `sites/<site>/app/`, a Worker's `workers/<name>/` —
+      // belongs to no app, so it is an element type of its own: the policies
+      // below let it enter any app's public API, and none lets anything
+      // import it.
       {
         type: 'router',
-        pattern: ['sites/*/app'],
+        pattern: ['sites/*/app', 'workers/*'],
         capture: ['siteName'],
         partialMatch: true,
       },

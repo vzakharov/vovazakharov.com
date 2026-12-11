@@ -3,6 +3,7 @@ description: Multi-App Sliced Design for src/ — apps composed along src/masd.j
 paths:
   - src/**
   - sites/*/app/**
+  - workers/**
   - eslint/masd-*.ts
   - scripts/lint-fsd.ts
   - scripts/masd-check.ts
@@ -15,7 +16,9 @@ paths:
 `src/` is a set of apps, each a
 [Feature-Sliced Design](https://feature-sliced.design/) tree of its own
 (`src/<app>/<layer>/<slice>/`), composed along the graph in `src/masd.json`.
-Each site's `sites/<site>/app/` is a Next.js App Router and nothing else. These
+Each site's `sites/<site>/app/` is a Next.js App Router and nothing else, and
+each Worker's `workers/<name>/` a router just as bare: its `index.ts` re-exports
+a handler and its Durable Object classes beside a `wrangler.jsonc`. These
 checkers enforce what follows, all run by `./scripts/vet.sh`:
 
 - **`eslint-plugin-boundaries`** (`eslint/masd-boundaries.ts`, generated from
