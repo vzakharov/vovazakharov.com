@@ -1,7 +1,6 @@
 import { IDENTITY, type Identity } from './identity';
 import { parsed, serialized, type Wallet } from './wallet';
 
-/** Holds a public ID: a Google ID kept by an earlier build sits apart, unread. */
 const IDENTITY_KEY = 'cube.player';
 const walletKey = (id: string): string => `cube.wallet.${id}`;
 

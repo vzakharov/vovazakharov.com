@@ -19,7 +19,7 @@ export const SESSION_REQUEST = SIGNED.extend({ key: BYTES_32 });
 
 /**
  * A session's answer: the player's public ID, and a token the Worker reads
- * back to know them for the next 12 hours.
+ * back to know them until it expires.
  */
 export const SESSION = z.object({ publicId: BYTES_32, session: z.string() });
 

@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1477,
-    "cacheWrite5mTokens": 648742,
+    "inputTokens": 1491,
+    "cacheWrite5mTokens": 657225,
     "cacheWrite1hTokens": 1599747,
-    "cacheReadTokens": 132455580,
-    "outputTokens": 512351,
-    "thinkingTokens": 213033,
-    "responses": 733,
-    "costUsd": 52.311320315000025
+    "cacheReadTokens": 133650351,
+    "outputTokens": 515927,
+    "thinkingTokens": 214541,
+    "responses": 739,
+    "costUsd": 52.66426551500002
   },
   "estimate": {
     "at": "2026-12-11T00:04:57.209Z",
@@ -56,7 +56,7 @@
   "url": "https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-09T15:09:01.112Z",
-  "lastResponseAt": "2026-12-11T01:00:10.845Z",
+  "lastResponseAt": "2026-12-11T01:00:42.164Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": 1.9798407550000001,
   "ownTurns": {
@@ -70,25 +70,25 @@
     "costUsd": 44.310937000000024
   },
   "subagents": {
-    "inputTokens": 234,
-    "cacheWrite5mTokens": 648742,
+    "inputTokens": 248,
+    "cacheWrite5mTokens": 657225,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 17065635,
-    "outputTokens": 90851,
-    "thinkingTokens": 47410,
-    "responses": 112,
-    "costUsd": 8.000383315
+    "cacheReadTokens": 18260406,
+    "outputTokens": 94427,
+    "thinkingTokens": 48918,
+    "responses": 118,
+    "costUsd": 8.353328515000003
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 1469,
-      "cacheWrite5mTokens": 594849,
+      "inputTokens": 1483,
+      "cacheWrite5mTokens": 603332,
       "cacheWrite1hTokens": 1599747,
-      "cacheReadTokens": 132446461,
-      "outputTokens": 501586,
-      "thinkingTokens": 208563,
-      "responses": 729,
-      "costUsd": 52.29910920000002
+      "cacheReadTokens": 133641232,
+      "outputTokens": 505162,
+      "thinkingTokens": 210071,
+      "responses": 735,
+      "costUsd": 52.65205440000001
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 8,
@@ -338,7 +338,7 @@
     ".yml": 47,
     ".prettierignore": 5,
     ".html": 217,
-    ".ts": 1797,
+    ".ts": 1796,
     ".json": 33,
     ".yaml": 504,
     ".sh": 1,
