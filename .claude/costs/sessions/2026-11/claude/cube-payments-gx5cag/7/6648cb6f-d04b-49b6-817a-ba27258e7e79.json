@@ -1,0 +1,135 @@
+{
+  "total": {
+    "inputTokens": 188,
+    "cacheWrite5mTokens": 157370,
+    "cacheWrite1hTokens": 176551,
+    "cacheReadTokens": 14412148,
+    "outputTokens": 54160,
+    "thinkingTokens": 21675,
+    "responses": 85,
+    "costUsd": 6.1656395999999996
+  },
+  "estimate": {
+    "at": "2026-12-11T10:19:54.240Z",
+    "subjectLine": "fix: answer the review of the cube's accounts bite",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "Naming and placement of a Worker app, deploy gating and constant-time comparison carry security and structural judgement"
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Ten review threads across a new Worker, its CI and the browser sign-in, some needing code changes with tests"
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "editor",
+        "comment": "Privacy-policy wording and the squash text need a careful pass"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "Edit",
+    "endedOn": "docs/remove-before-merging/cube-payments-gx5cag/revive.md",
+    "endedAt": "2026-12-11T10:18:48.594Z",
+    "contextTokens": 128327,
+    "spend": {
+      "inputTokens": 14,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 65111,
+      "cacheReadTokens": 713815,
+      "outputTokens": 2802,
+      "thinkingTokens": 1105,
+      "responses": 7,
+      "costUsd": 0.719747
+    }
+  },
+  "sessionId": "6648cb6f-d04b-49b6-817a-ba27258e7e79",
+  "branch": "claude/cube-payments-gx5cag",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/clear",
+  "prs": [
+    291
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa",
+  "operator": null,
+  "firstResponseAt": "2026-12-11T10:18:15.768Z",
+  "lastResponseAt": "2026-12-11T10:28:11.694Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 146,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 176551,
+    "cacheReadTokens": 12076303,
+    "outputTokens": 42129,
+    "thinkingTokens": 13696,
+    "responses": 66,
+    "costUsd": 4.6708326
+  },
+  "subagents": {
+    "inputTokens": 42,
+    "cacheWrite5mTokens": 157370,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 2335845,
+    "outputTokens": 12031,
+    "thinkingTokens": 7979,
+    "responses": 19,
+    "costUsd": 1.4948070000000002
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 188,
+      "cacheWrite5mTokens": 157370,
+      "cacheWrite1hTokens": 176551,
+      "cacheReadTokens": 14412148,
+      "outputTokens": 54160,
+      "thinkingTokens": 21675,
+      "responses": 85,
+      "costUsd": 6.1656395999999996
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 27,
+    "review": 166,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABdYGKYQ": 20,
+    "PRR_kwDOQXZBKM8AAAABdvr_zQ": 18,
+    "PRRC_kwDOQXZBKM8AAAABIzikeQ": 47,
+    "PRRC_kwDOQXZBKM8AAAABIzsmOA": 4,
+    "PRRC_kwDOQXZBKM8AAAABIztXBQ": 1,
+    "PRRC_kwDOQXZBKM8AAAABIzuBAw": 10,
+    "PRRC_kwDOQXZBKM8AAAABIzuv-g": 8,
+    "PRRC_kwDOQXZBKM8AAAABIzvjcg": 25,
+    "PRRC_kwDOQXZBKM8AAAABIzwPYw": 9,
+    "PRRC_kwDOQXZBKM8AAAABIzxoLg": 8,
+    "PRRC_kwDOQXZBKM8AAAABIzyYkg": 11,
+    "PRRC_kwDOQXZBKM8AAAABIz0BCQ": 5
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 4367,
+    ".py": 34,
+    ".yml": 82,
+    ".prettierignore": 5,
+    ".html": 217,
+    ".ts": 1794,
+    ".json": 50,
+    ".yaml": 504,
+    ".sh": 1,
+    ".tsx": 496,
+    ".scss": 40,
+    ".jsonc": 24
+  }
+}
