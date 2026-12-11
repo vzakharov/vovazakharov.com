@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1078,
+    "inputTokens": 1096,
     "cacheWrite5mTokens": 269340,
-    "cacheWrite1hTokens": 1215555,
-    "cacheReadTokens": 92558254,
-    "outputTokens": 325224,
-    "thinkingTokens": 117018,
-    "responses": 498,
-    "costUsd": 35.371817185000005
+    "cacheWrite1hTokens": 1224655,
+    "cacheReadTokens": 94049244,
+    "outputTokens": 329703,
+    "thinkingTokens": 118212,
+    "responses": 507,
+    "costUsd": 35.832467185000006
   },
   "estimate": {
     "at": "2026-12-11T10:19:54.240Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa",
   "operator": null,
   "firstResponseAt": "2026-12-11T10:18:15.768Z",
-  "lastResponseAt": "2026-12-11T14:41:37.720Z",
+  "lastResponseAt": "2026-12-11T14:43:55.487Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1000,
+    "inputTokens": 1018,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1215555,
-    "cacheReadTokens": 88479192,
-    "outputTokens": 292791,
-    "thinkingTokens": 99337,
-    "responses": 462,
-    "costUsd": 33.2800984
+    "cacheWrite1hTokens": 1224655,
+    "cacheReadTokens": 89970182,
+    "outputTokens": 297270,
+    "thinkingTokens": 100531,
+    "responses": 471,
+    "costUsd": 33.7407484
   },
   "subagents": {
     "inputTokens": 78,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 1064,
+      "inputTokens": 1082,
       "cacheWrite5mTokens": 169997,
-      "cacheWrite1hTokens": 1215555,
-      "cacheReadTokens": 92445923,
-      "outputTokens": 314246,
-      "thinkingTokens": 111068,
-      "responses": 491,
-      "costUsd": 35.352785600000004
+      "cacheWrite1hTokens": 1224655,
+      "cacheReadTokens": 93936913,
+      "outputTokens": 318725,
+      "thinkingTokens": 112262,
+      "responses": 500,
+      "costUsd": 35.813435600000005
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 14,
@@ -319,7 +319,7 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 4423,
+    ".md": 4468,
     ".py": 34,
     ".yml": 95,
     ".prettierignore": 9,
