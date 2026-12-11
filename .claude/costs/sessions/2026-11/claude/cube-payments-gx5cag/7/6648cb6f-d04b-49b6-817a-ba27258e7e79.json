@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 250,
+    "inputTokens": 278,
     "cacheWrite5mTokens": 169997,
-    "cacheWrite1hTokens": 246974,
-    "cacheReadTokens": 19912895,
-    "outputTokens": 71658,
-    "thinkingTokens": 27666,
-    "responses": 113,
-    "costUsd": 8.242516
+    "cacheWrite1hTokens": 277729,
+    "cacheReadTokens": 21735506,
+    "outputTokens": 77194,
+    "thinkingTokens": 29558,
+    "responses": 126,
+    "costUsd": 8.963910199999999
   },
   "estimate": {
     "at": "2026-12-11T10:19:54.240Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa",
   "operator": null,
   "firstResponseAt": "2026-12-11T10:18:15.768Z",
-  "lastResponseAt": "2026-12-11T10:32:03.338Z",
+  "lastResponseAt": "2026-12-11T10:41:16.536Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 186,
+    "inputTokens": 214,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 246974,
-    "cacheReadTokens": 15946164,
-    "outputTokens": 50203,
-    "thinkingTokens": 15935,
-    "responses": 84,
-    "costUsd": 6.169828800000001
+    "cacheWrite1hTokens": 277729,
+    "cacheReadTokens": 17768775,
+    "outputTokens": 55739,
+    "thinkingTokens": 17827,
+    "responses": 97,
+    "costUsd": 6.891223000000001
   },
   "subagents": {
     "inputTokens": 64,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 250,
+      "inputTokens": 278,
       "cacheWrite5mTokens": 169997,
-      "cacheWrite1hTokens": 246974,
-      "cacheReadTokens": 19912895,
-      "outputTokens": 71658,
-      "thinkingTokens": 27666,
-      "responses": 113,
-      "costUsd": 8.242516
+      "cacheWrite1hTokens": 277729,
+      "cacheReadTokens": 21735506,
+      "outputTokens": 77194,
+      "thinkingTokens": 29558,
+      "responses": 126,
+      "costUsd": 8.963910199999999
     }
   },
   "warnings": [],
@@ -129,7 +129,7 @@
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 27,
+    "chat": 61,
     "review": 166,
     "threads": 0
   },
@@ -154,7 +154,7 @@
     ".yml": 95,
     ".prettierignore": 5,
     ".html": 217,
-    ".ts": 1794,
+    ".ts": 1800,
     ".json": 50,
     ".yaml": 504,
     ".sh": 1,
