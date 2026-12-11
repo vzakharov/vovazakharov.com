@@ -17,6 +17,7 @@
   "migrations": [
     { "tag": "accounts", "new_sqlite_classes": ["Account"] },
     { "tag": "account-table", "new_sqlite_classes": ["AccountObject"] },
+    { "tag": "old-accounts-gone", "deleted_classes": ["Account"] },
   ],
   "env": {
     "preview": {
