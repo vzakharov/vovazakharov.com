@@ -22,7 +22,6 @@ import { startOf } from '../lib/start';
 import { AccountDialog, type AccountWorded } from './account-dialog';
 import classes from './cube.module.scss';
 import type { Selling } from './cube-mesh';
-import { Cubles } from './cubles-mark';
 import { FrameRate } from './frame-rate';
 import type { PillCopy, PillPrompt } from './pill-prompt';
 import type { QualityWay } from './quality';
@@ -55,6 +54,10 @@ type CubeCanvasProps = AccountWorded & {
   controls: (typeof COPY)['controls'];
   /** The map's names and lines. */
   atlas: AtlasCopy;
+  /** Whether the menu is over the walk, which holds the body still. */
+  paused: boolean;
+  /** Hears Escape pressed with the pointer free and no dialog open. */
+  onEscape: () => void;
 };
 
 /** The canvas the cube draws into, filling the viewport. */
@@ -71,6 +74,8 @@ export function CubeCanvas({
   tapped,
   controls,
   atlas: atlasCopy,
+  paused,
+  onEscape,
 }: CubeCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [failure, setFailure] = useState<Error | null>(null);
@@ -139,6 +144,28 @@ export function CubeCanvas({
     setOffer({ room, sign: { ...sign, kind: 'yours' } });
   };
 
+  const pausedRef = useRef(paused);
+  const onEscapeRef = useRef(onEscape);
+  useEffect(() => {
+    pausedRef.current = paused;
+    onEscapeRef.current = onEscape;
+  });
+
+  // While the pointer is held, the browser takes Escape to free it, so the
+  // menu takes a second one.
+  useEffect(() => {
+    const escape = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape' || event.repeat) return;
+      if (document.pointerLockElement !== null) return;
+      if (offeringRef.current || pausedRef.current) return;
+      onEscapeRef.current();
+    };
+    globalThis.addEventListener('keydown', escape);
+    return () => {
+      globalThis.removeEventListener('keydown', escape);
+    };
+  }, []);
+
   // A login, a logout or a purchase redraws the signs.
   useEffect(() => {
     holdingsRef.current = holdings;
@@ -190,7 +217,7 @@ export function CubeCanvas({
               offeringRef.current = true;
               setOffer(signed);
             },
-            offering: () => offeringRef.current,
+            offering: () => offeringRef.current || pausedRef.current,
           },
         );
       })
@@ -271,16 +298,6 @@ export function CubeCanvas({
             setToldControls(true);
           }}
         />
-      )}
-      {identity !== null && (
-        <button
-          type="button"
-          className={classes['balance']}
-          aria-label={accountCopy.balance}
-          onClick={openAccount}
-        >
-          <Cubles sum={balance} label={offerCopy.cubles} />
-        </button>
       )}
       <SaleOffer
         {...{ offer }}

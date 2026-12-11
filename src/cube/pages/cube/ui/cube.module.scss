@@ -63,18 +63,6 @@
   @include unseen.text;
 }
 
-// The balance, under the frame-rate meter: the one corner a pointer opens.
-.balance {
-  @extend %corner;
-
-  top: 40px;
-  right: 12px;
-  border: 0;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  pointer-events: auto;
-}
-
 // The sign's hint, under the crosshair's place, letting pointers through.
 .hint {
   position: fixed;

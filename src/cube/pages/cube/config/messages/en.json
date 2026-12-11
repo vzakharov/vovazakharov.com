@@ -84,7 +84,6 @@
     "close": "Close"
   },
   "account": {
-    "balance": "Your cubles: open your account",
     "titleIn": "Your account",
     "titleOut": "Your account in the cube",
     "pending": "{count} cubles are waiting for you.",
@@ -109,6 +108,7 @@
     "title": "The Cube",
     "play": "Play",
     "continue": "Continue",
+    "account": "Account",
     "about": "About",
     "aboutText": [
       "The Cube is a game you play in the browser: a cube of rooms, one world for everyone in it — what you see from a spot is what anyone standing there sees at that moment.",
