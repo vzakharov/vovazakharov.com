@@ -14,7 +14,7 @@ browser's `localStorage`, keyed by Google's `sub`
 never keeps a lasting link between a Google account and what it owns, and
 publishes who owns what as a public ledger. The design was argued out in session
 `22e790f1` on `claude/cold-cache-clock-across-clear`; what it settled is below,
-and the slices implement it.
+and the elephant below implements it.
 
 ## The design
 
@@ -65,30 +65,25 @@ Polar's terms dislike balances that change hands, and crypto-shredding gives the
 privacy more cheaply); a Worker-signed P under a monthly quota (the P hash stops
 alts with no quota to tune).
 
-## Shape: a pizza
+## Rest of the elephant
 
-#291 is a boundary worth locking in — sign-in and the start menu ship as they
-stand before the server work starts — and each slice below lands on its own. No
-open issue covers any of them. The parent and the children `/go` files:
+An elephant, eaten inside #291: the whole server lands in that one PR, a bite
+per session, each paused on for review. In order:
 
-- **Parent — The cube's world server: accounts, кубики and the public ledger.**
-- **1. Accounts on a Worker** — a Cloudflare Worker deployed from CI, Google
-  ID-token verification, P in Drive, the account record, the public ID, "delete
-  my data". _This plan specs it._
-- **2. Wallets in the world** — the world's Durable Object holds balances and
+- **Wallets in the world** — the world's Durable Object holds balances and
   rooms; buying is atomic there; demo кубики are granted by the server; a room
   sold shows to every player at once, over a WebSocket.
-- **3. The public ledger** — the nightly snapshot from the world to the `ledger`
+- **The public ledger** — the nightly snapshot from the world to the `ledger`
   branch; a scheduled site build that bakes it in; the deploy gate's rule for a
   run with no squash subject.
-- **4. Paying with Polar** — checkout carrying R, the webhook crediting the
+- **Paying with Polar** — checkout carrying R, the webhook crediting the
   balance, the R table, refunds and chargebacks, sandbox then production, the
   privacy policy and terms.
 
 Later and unplanned: presence (one avatar online per Google account), and the
 edit-tolerant data in Drive.
 
-## Slice 1 — Accounts on a Worker
+## This bite — Accounts on a Worker
 
 ### Where the code goes
 
@@ -120,7 +115,7 @@ the preview hosts and `localhost:3000`.
   `reason: 'other' | 'retired' | 'banned'`. It verifies the token, computes A,
   and asks the account's object to admit SHA-256(P). The session is
   `{ publicId, acct, exp }` plus HMAC(S, "session" ‖ that), good for 12 hours;
-  slice 2 is its first reader.
+  the wallets bite is its first reader.
 - **`POST /forget`** `{ idToken }` → 204: retires the current hash. The Google
   token alone authorises it, so a player whose P is gone — the folder removed
   through Google's own "Manage apps" — can still start over.
@@ -134,7 +129,8 @@ the preview hosts and `localhost:3000`.
   Play/sign-in click that the token client's popup needs → P (made and written
   when the file is missing) → `POST /session`. The account's ID is the public
   ID; the session stays in memory. The wallet stays in `localStorage`, keyed by
-  the public ID, until slice 2; demo wallets keyed by `sub` are left behind.
+  the public ID, until the wallets bite; demo wallets keyed by `sub` are left
+  behind.
 - **`account-dialog.tsx`** — the public ID, shortened; "Delete my data" behind a
   confirmation; and, on `other` or `retired`, "This Google account's cube key is
   gone from your Drive — start over?", which calls `/forget` and signs in again.
@@ -146,7 +142,7 @@ the preview hosts and `localhost:3000`.
 what `cube.json` holds; the public ID and how it is made; the account record,
 what it holds and why it outlives deletion; pseudonymous until deletion,
 anonymous after; how to delete (the dialog, or Drive's "Manage apps"). The
-sentence that the wallet stays in the browser holds until slice 2.
+sentence that the wallet stays in the browser holds until the wallets bite.
 
 ### Deploy
 
@@ -195,9 +191,9 @@ extend.
   derivation is a label, not a function.
 - **JWT verification is `jose`**, not hand-rolled RS256: nothing in the repo
   verifies a JWT today, and `jose` runs in Workers.
-- **The wallet's pure model stays where it is** for this slice: its one consumer
-  is still the browser. Slice 2 moves it to `cube/entities/wallet`, when the
-  world's Durable Object becomes its second.
+- **The wallet's pure model stays where it is** for this bite: its one consumer
+  is still the browser. The wallets bite moves it to `cube/entities/wallet`,
+  when the world's Durable Object becomes its second.
 
 ## Risks
 
@@ -208,13 +204,14 @@ extend.
 - **S is every account's key.** Its loss orphans all of them; the offline copy
   is the whole mitigation.
 
+## Decided
+
+Shape: an elephant inside #291, rather than separate PRs per piece. Account
+records: one Durable Object per account rather than one for everyone — each
+sign-in touches only its own, so nothing is shared to contend on.
+
 ## Questions
 
-1. **Shape.** a) The pizza: #291 merges first, and this PR, stacked on it, is
-   retargeted to `main` then _(recommended)_. b) One elephant inside #291.
-2. **The Worker's address.** a) `workers.dev` to start, no DNS change
-   _(recommended)_. b) `cube.vovazakharov.com` — needs the domain's DNS on
-   Cloudflare.
-3. **Where account records live.** a) One Durable Object per account, keyed by A
-   — atomic per account, nothing shared _(recommended)_. b) One accounts object
-   for everyone.
+1. **The Worker's address.** a) The free `*.workers.dev` address Cloudflare
+   gives every Worker, no DNS change _(recommended)_. b) `cube.vovazakharov.com`
+   — needs the domain's DNS moved to Cloudflare.
