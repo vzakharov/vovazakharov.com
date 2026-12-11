@@ -36,9 +36,9 @@ describe('answer', async () => {
    */
   function worker() {
     const records = new Map<string, AccountRecord>();
-    const ask: AskAccount = async (acct, op) => {
-      const after = answered(records.get(acct) ?? EMPTY_RECORD, op);
-      records.set(acct, after.record);
+    const ask: AskAccount = async (address, op) => {
+      const after = answered(records.get(address) ?? EMPTY_RECORD, op);
+      records.set(address, after.record);
       return ANSWER.parse(await Response.json(after.answer).json());
     };
     const call = async (

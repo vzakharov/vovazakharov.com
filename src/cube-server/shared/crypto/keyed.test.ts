@@ -18,7 +18,7 @@ describe('keyed', () => {
   it('gives different labels different keys for the same parts', async () => {
     assert.notEqual(
       await keyed('secret', 'id', SUB),
-      await keyed('secret', 'acct', SUB),
+      await keyed('secret', 'account', SUB),
     );
   });
 

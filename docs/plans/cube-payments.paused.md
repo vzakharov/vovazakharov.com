@@ -1,8 +1,8 @@
-# The cube's world server: accounts, кубики and the public ledger
+# The cube's world server: accounts, cubles and the public ledger
 
 ## Context
 
-#291 signs a player in with Google and keeps their кубики and rooms in one
+#291 signs a player in with Google and keeps their cubles and rooms in one
 browser's `localStorage`, keyed by Google's `sub`
 (`src/cube/features/account/model/`). This plan moves them to a server that
 never keeps a lasting link between a Google account and what it owns, and
@@ -24,7 +24,7 @@ and the elephant below implements it.
 - **S** — one secret, kept forever: the GitHub Actions secret `CUBE_SECRET`,
   which the deploy job puts into the Worker. Losing it orphans every account, so
   the operator keeps an offline copy.
-- **The account record**, under A = HMAC(S, "acct" ‖ sub):
+- **The account record**, under A = HMAC(S, "account" ‖ sub):
   `{ current: SHA-256(P), retired: SHA-256(P)[], banned }`. The first P offered
   is registered; later sign-ins must offer the P whose hash is `current`; a
   retired P is refused. One account, one P: no alts, without a quota.
@@ -47,8 +47,8 @@ and the elephant below implements it.
 
 ### Money
 
-- **Кубики** are account balances: closed-loop, non-transferable, never cashed
-  out. No gifting.
+- **Cubles** (кубики in Russian) are account balances: closed-loop,
+  non-transferable, never cashed out. No gifting.
 - **Polar** (merchant of record): the checkout carries a random reference R, and
   the world keeps R → public ID for 4 months, the chargeback window.
 - **A chargeback** follows R to the public ID, reverses the balance, releases
@@ -108,17 +108,21 @@ An elephant, eaten inside #291: the whole server lands in that one PR, a bite
 per session, each paused on for review. In order:
 
 - **Wallets in the world** — the world's Durable Object holds balances and
-  rooms; buying is atomic there; demo кубики are granted by the server; a room
+  rooms; buying is atomic there; demo cubles are granted by the server; a room
   sold shows to every player at once, over a WebSocket. The browser keeps the
-  session in memory and sends it; the wallet's model moves to
-  `cube/entities/wallet`; the policy's line that the wallet stays in the browser
-  goes.
+  session in memory and sends it; the Worker checks it with
+  `crypto.subtle.verify`, which compares the MAC in constant time, never with
+  `===`. The wallet's model moves to `cube/entities/wallet`; the policy's line
+  that the wallet stays in the browser goes.
 - **The public ledger** — the nightly snapshot from the world to the `ledger`
   branch; a scheduled site build that bakes it in; the deploy gate's rule for a
   run with no squash subject.
 - **Paying with Polar** — checkout carrying R, the webhook crediting the
   balance, the R table, refunds and chargebacks (the first ban), sandbox then
-  production, the privacy policy and terms.
+  production, the privacy policy and terms. Free cubles end in production here:
+  `cube.giveCubes()` and the server's demo grant go, or answer only in the
+  preview world, since a free mint beside a paid one lets a script buy every
+  room. #291 does not merge with either still minting in production.
 
 Later and unplanned: presence (one avatar online per Google account), and the
 edit-tolerant data in Drive.

@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 72,
+    "inputTokens": 86,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 135681,
-    "cacheReadTokens": 4917102,
-    "outputTokens": 22821,
-    "thinkingTokens": 10299,
-    "responses": 33,
-    "costUsd": 2.5255764
+    "cacheWrite1hTokens": 142699,
+    "cacheReadTokens": 6125904,
+    "outputTokens": 26466,
+    "thinkingTokens": 10431,
+    "responses": 39,
+    "costUsd": 2.8964367999999996
   },
   "estimate": {
     "at": "2026-12-11T10:19:54.240Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa",
   "operator": null,
   "firstResponseAt": "2026-12-11T10:18:15.768Z",
-  "lastResponseAt": "2026-12-11T10:22:41.531Z",
+  "lastResponseAt": "2026-12-11T10:23:17.123Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 72,
+    "inputTokens": 86,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 135681,
-    "cacheReadTokens": 4917102,
-    "outputTokens": 22821,
-    "thinkingTokens": 10299,
-    "responses": 33,
-    "costUsd": 2.5255764
+    "cacheWrite1hTokens": 142699,
+    "cacheReadTokens": 6125904,
+    "outputTokens": 26466,
+    "thinkingTokens": 10431,
+    "responses": 39,
+    "costUsd": 2.8964367999999996
   },
   "subagents": {
     "inputTokens": 0,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 72,
+      "inputTokens": 86,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 135681,
-      "cacheReadTokens": 4917102,
-      "outputTokens": 22821,
-      "thinkingTokens": 10299,
-      "responses": 33,
-      "costUsd": 2.5255764
+      "cacheWrite1hTokens": 142699,
+      "cacheReadTokens": 6125904,
+      "outputTokens": 26466,
+      "thinkingTokens": 10431,
+      "responses": 39,
+      "costUsd": 2.8964367999999996
     }
   },
   "warnings": [],
@@ -121,7 +121,7 @@
   "branchLines": {
     ".md": 4313,
     ".py": 34,
-    ".yml": 47,
+    ".yml": 82,
     ".prettierignore": 5,
     ".html": 217,
     ".ts": 1794,

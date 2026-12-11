@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Refusal } from '@/cube/shared/server-protocol';
 
 /**
- * One Google account's record, kept under A = HMAC(S, "acct" ‖ sub): the
+ * One Google account's record, kept under A = HMAC(S, "account" ‖ sub): the
  * SHA-256 of the cube key it holds, those of the keys "Delete my data"
  * retired, and whether it is banned. It outlives a deletion, being what
  * keeps a ban and refuses a second key.

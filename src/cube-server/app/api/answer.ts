@@ -43,9 +43,9 @@ function corsOf(request: Request): Record<string, string> {
   };
 }
 
-/** The account record's address, A = HMAC(S, "acct" ‖ sub). */
-const acctOf = async (secret: string, sub: string): Promise<string> =>
-  keyed(secret, 'acct', sub);
+/** The account record's address, A = HMAC(S, "account" ‖ sub). */
+const addressOf = async (secret: string, sub: string): Promise<string> =>
+  keyed(secret, 'account', sub);
 
 /**
  * `POST /session`: admits the cube key at the Google account's record, and
@@ -55,7 +55,7 @@ async function session(body: unknown, context: Answering): Promise<Response> {
   const { idToken, key } = SESSION_REQUEST.parse(body);
   const sub = await verifiedSub(idToken, context.keys, context.now);
   const bytes = base64urlBytes(key);
-  const { refusal } = await context.ask(await acctOf(context.secret, sub), {
+  const { refusal } = await context.ask(await addressOf(context.secret, sub), {
     op: 'admit',
     hash: await digest(bytes),
   });
@@ -75,7 +75,7 @@ async function session(body: unknown, context: Answering): Promise<Response> {
 async function forget(body: unknown, context: Answering): Promise<Response> {
   const { idToken } = SIGNED.parse(body);
   const sub = await verifiedSub(idToken, context.keys, context.now);
-  await context.ask(await acctOf(context.secret, sub), { op: 'retire' });
+  await context.ask(await addressOf(context.secret, sub), { op: 'retire' });
   return new Response(null, { status: 204 });
 }
 

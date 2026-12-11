@@ -27,9 +27,9 @@ export const ANSWER = z.object({ refusal: z.enum(REFUSALS).nullable() });
 
 export type AccountAnswer = z.infer<typeof ANSWER>;
 
-/** Asks the account kept under `acct` to carry out `op`. */
+/** Asks the account kept under `address` to carry out `op`. */
 export type AskAccount = (
-  acct: string,
+  address: string,
   op: AccountOp,
 ) => Promise<AccountAnswer>;
 
@@ -73,9 +73,9 @@ export class Account {
 /** Asks the `Account` objects of `namespace`, each found by its A. */
 export const durableAccounts =
   (namespace: DurableObjectNamespace): AskAccount =>
-  async (acct, op) => {
+  async (address, op) => {
     const response = await namespace
-      .getByName(acct)
+      .getByName(address)
       .fetch('https://account/', { method: 'POST', body: JSON.stringify(op) });
     if (!response.ok)
       throw new Error(`The account answered ${response.status}`);
