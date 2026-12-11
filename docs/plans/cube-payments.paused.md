@@ -3,7 +3,7 @@
 ## Context
 
 #291 signs a player in with Google and keeps their cubles and rooms in one
-browser's `localStorage`, keyed by Google's `sub`
+browser's `localStorage`, keyed by the Google account
 (`src/cube/features/account/model/`). This plan moves them to a server that
 never keeps a lasting link between a Google account and what it owns, and
 publishes who owns what as a public ledger. The design was argued out in session
@@ -19,12 +19,12 @@ and the elephant below implements it.
 - **P** — 32 random bytes the browser makes at first sign-in and keeps in the
   player's Drive app data folder (`drive.appdata`); `key` in the code, the "cube
   key" to the player.
-- **Public ID = HMAC(S, "id" ‖ sub ‖ P)**, computed in the Worker and never
-  stored beside `sub`.
+- **Public ID = HMAC(S, "id" ‖ G ‖ P)**, G being the Google account's ID as
+  Drive names it, computed in the Worker and never stored beside G.
 - **S** — one secret, kept forever: the GitHub Actions secret `CUBE_SECRET`,
   which the deploy job puts into the Worker. Losing it orphans every account, so
   the operator keeps an offline copy.
-- **The account record**, under A = HMAC(S, "account" ‖ sub):
+- **The account record**, under A = HMAC(S, "account" ‖ G):
   `{ current: SHA-256(P), retired: SHA-256(P)[], banned }`. The first P offered
   is registered; later sign-ins must offer the P whose hash is `current`; a
   retired P is refused. One account, one P: no alts, without a quota.
@@ -71,8 +71,10 @@ alts with no quota to tune).
 - **`src/cube-backend/`**, a MASD child of `cube`:
   - `shared/crypto` — `keyed(secret, label, ...parts)`, the labelled HMAC behind
     the public ID, A and the session, and `digest` (SHA-256), over WebCrypto.
-  - `shared/google` — whose a Drive token is, asked of Google's `tokeninfo`,
-    which also proves it was issued to the cube's client.
+  - `shared/google` — whose a Drive token is: Google's `tokeninfo` proves it was
+    issued to the cube's client, and Drive's `about` names the account
+    (`user.permissionId`), since `tokeninfo` names none for a token holding the
+    Drive folder alone.
   - `entities/account` — the record `{ current, retired, banned }`, its pure
     transitions, and one fetch-style Durable Object per account, reached by
     `getByName(A)`, keeping the record as one row of an `account` SQL table,
@@ -171,8 +173,8 @@ it was.
   browser and the Worker both import; neither declares its own copy.
 - **One labelled-HMAC helper** makes the public ID, A and the session; each
   derivation is a label, not a function.
-- **Google vouches for the token itself**, through `tokeninfo`, so the Worker
-  verifies no JWT and carries no JWT library.
+- **Google vouches for the token itself**, through `tokeninfo` and Drive's
+  `about`, so the Worker verifies no JWT and carries no JWT library.
 - **The wallet's pure model stays in the browser** until the world's Durable
   Object becomes its second consumer.
 
@@ -183,9 +185,11 @@ it was.
   avoids. A browser remembers who signed in, so that is once per browser, not
   per visit; after the first consent the window closes on its own.
 - **Every sign-in costs the Worker a call to Google's `tokeninfo`**, which
-  Google rate-limits and documents for debugging. Once per browser keeps it far
-  below any limit; Drive's `about.get` `permissionId` is the fallback should it
-  ever stop naming the account, which the Worker reports as its own failure.
+  Google rate-limits and documents for debugging, and one to Drive's `about`.
+  Once per browser keeps both far below any limit.
+- **The account is Drive's `permissionId`**, whose lasting per account Google
+  does not document; Drive's own sharing rests on it. Should it change, a
+  player's next sign-in lands on a fresh, empty record.
 - **S is every account's key.** Its loss orphans all of them; the offline copy
   is the whole mitigation.
 

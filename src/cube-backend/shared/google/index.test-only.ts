@@ -1,1 +1,6 @@
-export { fakeGoogle, FOREIGN_TOKEN, GOOD_SUB, GOOD_TOKEN } from './fake-google';
+export {
+  fakeGoogle,
+  FOREIGN_TOKEN,
+  GOOD_GOOGLE_ID,
+  GOOD_TOKEN,
+} from './fake-google';

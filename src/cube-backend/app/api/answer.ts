@@ -7,7 +7,10 @@ import {
 } from '@/cube/shared/backend-protocol';
 
 import { digest, keyed } from '@/cube-backend/shared/crypto';
-import { UnverifiedError, verifiedSub } from '@/cube-backend/shared/google';
+import {
+  UnverifiedError,
+  verifiedGoogleId,
+} from '@/cube-backend/shared/google';
 import type { AskAccount } from '@/cube-backend/entities/account';
 
 import { sealed } from './sealed';
@@ -40,25 +43,28 @@ function corsOf(request: Request): Record<string, string> {
   };
 }
 
-/** The account record's address, A = HMAC(S, "account" ‖ sub). */
-const addressOf = async (secret: string, sub: string): Promise<string> =>
-  keyed(secret, 'account', sub);
+/** The account record's address, A = HMAC(S, "account" ‖ googleId). */
+const addressOf = async (secret: string, googleId: string): Promise<string> =>
+  keyed(secret, 'account', googleId);
 
 /**
  * `POST /session`: admits the cube key at the Google account's record, and
- * answers with the public ID HMAC(S, "id" ‖ sub ‖ key) and a session.
+ * answers with the public ID HMAC(S, "id" ‖ googleId ‖ key) and a session.
  */
 async function session(body: unknown, context: Answering): Promise<Response> {
   const { token, key } = SESSION_REQUEST.parse(body);
-  const sub = await verifiedSub(token);
+  const googleId = await verifiedGoogleId(token);
   const bytes = base64urlBytes(key);
-  const { refusal } = await context.ask(await addressOf(context.secret, sub), {
-    op: 'admit',
-    hash: await digest(bytes),
-  });
+  const { refusal } = await context.ask(
+    await addressOf(context.secret, googleId),
+    {
+      op: 'admit',
+      hash: await digest(bytes),
+    },
+  );
   if (refusal !== null)
     return Response.json({ reason: refusal }, { status: 403 });
-  const publicId = await keyed(context.secret, 'id', sub, bytes);
+  const publicId = await keyed(context.secret, 'id', googleId, bytes);
   return Response.json({
     publicId,
     session: await sealed(context.secret, publicId, context.now),
@@ -71,8 +77,10 @@ async function session(body: unknown, context: Answering): Promise<Response> {
  */
 async function forget(body: unknown, context: Answering): Promise<Response> {
   const { token } = SIGNED.parse(body);
-  const sub = await verifiedSub(token);
-  await context.ask(await addressOf(context.secret, sub), { op: 'retire' });
+  const googleId = await verifiedGoogleId(token);
+  await context.ask(await addressOf(context.secret, googleId), {
+    op: 'retire',
+  });
   return new Response(null, { status: 204 });
 }
 

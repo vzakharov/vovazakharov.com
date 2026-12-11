@@ -6,7 +6,7 @@ import { base64url, REFUSAL, SESSION } from '@/cube/shared/backend-protocol';
 import {
   fakeGoogle,
   FOREIGN_TOKEN,
-  GOOD_SUB,
+  GOOD_GOOGLE_ID,
   GOOD_TOKEN as token,
 } from '@/cube-backend/shared/google/index.test-only';
 import type { AskAccount } from '@/cube-backend/entities/account';
@@ -85,7 +85,7 @@ describe('answer', () => {
   it('keeps no Google account ID, only keyed hashes of it', async () => {
     const { records, session } = worker();
     await session(keyOf(1));
-    assert.ok(!JSON.stringify([...records]).includes(GOOD_SUB));
+    assert.ok(!JSON.stringify([...records]).includes(GOOD_GOOGLE_ID));
   });
 
   it('answers 401 to a token Google does not vouch for as the cube’s', async () => {

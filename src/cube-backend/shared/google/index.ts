@@ -1,1 +1,1 @@
-export { UnverifiedError, verifiedSub } from './verified';
+export { UnverifiedError, verifiedGoogleId } from './verified';
