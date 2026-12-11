@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 844,
+    "inputTokens": 1026,
     "cacheWrite5mTokens": 269340,
-    "cacheWrite1hTokens": 907433,
-    "cacheReadTokens": 71793078,
-    "outputTokens": 259719,
-    "thinkingTokens": 94173,
-    "responses": 389,
-    "costUsd": 27.44276998499999
+    "cacheWrite1hTokens": 1116218,
+    "cacheReadTokens": 88760837,
+    "outputTokens": 313978,
+    "thinkingTokens": 114805,
+    "responses": 474,
+    "costUsd": 33.592509785
   },
   "estimate": {
     "at": "2026-12-11T10:19:54.240Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa",
   "operator": null,
   "firstResponseAt": "2026-12-11T10:18:15.768Z",
-  "lastResponseAt": "2026-12-11T13:36:39.563Z",
+  "lastResponseAt": "2026-12-11T14:23:53.129Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 766,
+    "inputTokens": 948,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 907433,
-    "cacheReadTokens": 67714016,
-    "outputTokens": 227286,
-    "thinkingTokens": 76492,
-    "responses": 353,
-    "costUsd": 25.351051199999986
+    "cacheWrite1hTokens": 1116218,
+    "cacheReadTokens": 84681775,
+    "outputTokens": 281545,
+    "thinkingTokens": 97124,
+    "responses": 438,
+    "costUsd": 31.500790999999992
   },
   "subagents": {
     "inputTokens": 78,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 830,
+      "inputTokens": 1012,
       "cacheWrite5mTokens": 169997,
-      "cacheWrite1hTokens": 907433,
-      "cacheReadTokens": 71680747,
-      "outputTokens": 248741,
-      "thinkingTokens": 88223,
-      "responses": 382,
-      "costUsd": 27.42373839999999
+      "cacheWrite1hTokens": 1116218,
+      "cacheReadTokens": 88648506,
+      "outputTokens": 303000,
+      "thinkingTokens": 108855,
+      "responses": 467,
+      "costUsd": 33.5734782
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 14,
@@ -226,15 +226,47 @@
           "Read": 3
         },
         "estimatedTokens": 8132,
-        "estimatedUsd": 0.08143159999999999
+        "estimatedUsd": 0.09932200000000001
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-11T14:10:16.186Z",
+      "trigger": "auto",
+      "compactedFrom": 257160,
+      "summaryChars": 22936,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/cube-backend/entities/account/model/table.ts",
+        "endedAt": "2026-12-11T14:11:46.221Z",
+        "contextTokens": 165443,
+        "spend": {
+          "inputTokens": 32,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 96913,
+          "cacheReadTokens": 1967613,
+          "outputTokens": 8332,
+          "thinkingTokens": 4609,
+          "responses": 14,
+          "costUsd": 1.3355946
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Bash": 1,
+          "Read": 1
+        },
+        "estimatedTokens": 961,
+        "estimatedUsd": 0.013938
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 669,
-    "review": 166,
+    "chat": 765,
+    "review": 209,
     "threads": 0
   },
   "reviewPosts": {
@@ -249,21 +281,26 @@
     "PRRC_kwDOQXZBKM8AAAABIzwPYw": 9,
     "PRRC_kwDOQXZBKM8AAAABIzxoLg": 8,
     "PRRC_kwDOQXZBKM8AAAABIzyYkg": 11,
-    "PRRC_kwDOQXZBKM8AAAABIz0BCQ": 5
+    "PRRC_kwDOQXZBKM8AAAABIz0BCQ": 5,
+    "PRR_kwDOQXZBKM8AAAABd1TV5w": 18,
+    "PRRC_kwDOQXZBKM8AAAABI2RuDQ": 10,
+    "PRRC_kwDOQXZBKM8AAAABI2Ss7w": 15
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 4405,
+    ".md": 4423,
     ".py": 34,
     ".yml": 95,
-    ".prettierignore": 5,
-    ".ts": 2013,
-    ".jsonc": 32,
+    ".prettierignore": 9,
+    ".ts": 2054,
+    ".jsonc": 34,
     ".html": 217,
-    ".json": 52,
-    ".yaml": 496,
-    ".sh": 1,
-    ".tsx": 437,
-    ".scss": 92
+    ".json": 130,
+    ".yaml": 1158,
+    ".sh": 2,
+    ".tsx": 494,
+    ".sql": 7,
+    ".js": 10,
+    ".scss": 85
   }
 }
