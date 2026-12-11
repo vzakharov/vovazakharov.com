@@ -1,2 +1,2 @@
-export { ANSWER, answered } from './model/op';
+export { ANSWER, answered } from './model/command';
 export { type AccountRecord, EMPTY_RECORD } from './model/record';

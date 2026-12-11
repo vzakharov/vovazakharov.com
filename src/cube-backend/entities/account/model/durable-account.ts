@@ -8,8 +8,8 @@ import {
 } from 'drizzle-orm/durable-sqlite';
 import { migrate } from 'drizzle-orm/durable-sqlite/migrator';
 
+import { ACCOUNT_COMMAND, ANSWER, answered, type AskAccount } from './command';
 import migrations from './migrations/migrations';
-import { ACCOUNT_OP, ANSWER, answered, type AskAccount } from './op';
 import { EMPTY_RECORD, RECORD } from './record';
 import { account, ROW_ID } from './table';
 
@@ -32,10 +32,10 @@ export class Account {
 
   async fetch(request: Request): Promise<Response> {
     await this.#migrated;
-    const op = ACCOUNT_OP.parse(await request.json());
+    const command = ACCOUNT_COMMAND.parse(await request.json());
     const [row] = this.#db.select().from(account).all();
     const record = row === undefined ? EMPTY_RECORD : RECORD.parse(row);
-    const after = answered(record, op);
+    const after = answered(record, command);
     if (after.record !== record)
       this.#db
         .insert(account)
@@ -49,10 +49,13 @@ export class Account {
 /** Asks the `Account`s of `namespace`, each found by its A. */
 export const durableAccounts =
   (namespace: DurableObjectNamespace): AskAccount =>
-  async (address, op) => {
+  async (address, command) => {
     const response = await namespace
       .getByName(address)
-      .fetch('https://account/', { method: 'POST', body: JSON.stringify(op) });
+      .fetch('https://account/', {
+        method: 'POST',
+        body: JSON.stringify(command),
+      });
     if (!response.ok)
       throw new Error(`The account answered ${response.status}`);
     return ANSWER.parse(await response.json());

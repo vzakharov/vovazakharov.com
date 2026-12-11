@@ -58,7 +58,7 @@ async function session(body: unknown, context: Answering): Promise<Response> {
   const { refusal } = await context.ask(
     await addressOf(context.secret, googleId),
     {
-      op: 'admit',
+      command: 'admit',
       hash: await digest(bytes),
     },
   );
@@ -79,7 +79,7 @@ async function forget(body: unknown, context: Answering): Promise<Response> {
   const { token } = SIGNED.parse(body);
   const googleId = await verifiedGoogleId(token);
   await context.ask(await addressOf(context.secret, googleId), {
-    op: 'retire',
+    command: 'retire',
   });
   return new Response(null, { status: 204 });
 }

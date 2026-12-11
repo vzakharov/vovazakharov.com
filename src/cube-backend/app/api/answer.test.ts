@@ -42,8 +42,8 @@ const keyOf = (fill: number): string =>
  */
 function worker() {
   const records = new Map<string, AccountRecord>();
-  const ask: AskAccount = async (address, op) => {
-    const after = answered(records.get(address) ?? EMPTY_RECORD, op);
+  const ask: AskAccount = async (address, command) => {
+    const after = answered(records.get(address) ?? EMPTY_RECORD, command);
     records.set(address, after.record);
     return ANSWER.parse(await Response.json(after.answer).json());
   };
