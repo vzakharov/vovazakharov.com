@@ -8,3 +8,10 @@ export function base64url(bytes: Uint8Array): string {
     .replaceAll('/', '_')
     .replace(/=+$/, '');
 }
+
+/** The bytes unpadded base64url `text` spells; throws on anything else. */
+export function base64urlBytes(text: string): Uint8Array<ArrayBuffer> {
+  if (!/^[\w-]*$/.test(text)) throw new Error('Not base64url');
+  const binary = atob(text.replaceAll('-', '+').replaceAll('_', '/'));
+  return Uint8Array.from(binary, (char) => char.codePointAt(0) ?? 0);
+}

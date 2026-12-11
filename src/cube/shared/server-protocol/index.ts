@@ -1,4 +1,4 @@
-export { base64url } from './base64url';
+export { base64url, base64urlBytes } from './base64url';
 export {
   BYTES_32,
   GOOGLE_CLIENT_ID,

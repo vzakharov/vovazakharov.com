@@ -1,9 +1,13 @@
 import { errors, type JWTVerifyGetKey } from 'jose';
 import { z } from 'zod';
 
-import { SESSION_REQUEST, SIGNED } from '@/cube/shared/server-protocol';
+import {
+  base64urlBytes,
+  SESSION_REQUEST,
+  SIGNED,
+} from '@/cube/shared/server-protocol';
 
-import { bytesOf, digest, keyed } from '@/cube-server/shared/crypto';
+import { digest, keyed } from '@/cube-server/shared/crypto';
 import { verifiedSub } from '@/cube-server/shared/google';
 import type { AskAccount } from '@/cube-server/entities/account';
 
@@ -50,7 +54,7 @@ const acctOf = async (secret: string, sub: string): Promise<string> =>
 async function session(body: unknown, context: Answering): Promise<Response> {
   const { idToken, key } = SESSION_REQUEST.parse(body);
   const sub = await verifiedSub(idToken, context.keys, context.now);
-  const bytes = bytesOf(key);
+  const bytes = base64urlBytes(key);
   const { refusal } = await context.ask(await acctOf(context.secret, sub), {
     op: 'admit',
     hash: await digest(bytes),

@@ -9,6 +9,8 @@ import {
 /** The one Drive permission the cube asks: its own hidden folder. */
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const FILE_NAME = 'cube.json';
+/** Drive's name for the app's hidden folder, as a space and as a parent. */
+const APP_FOLDER = 'appDataFolder';
 const FILES = 'https://www.googleapis.com/drive/v3/files';
 const UPLOADS = 'https://www.googleapis.com/upload/drive/v3/files';
 
@@ -91,7 +93,7 @@ async function drive(
 /** The ID of `cube.json` in the player's app folder, or null with none there. */
 async function fileId(token: string): Promise<string | null> {
   const query = new URLSearchParams({
-    spaces: 'appDataFolder',
+    spaces: APP_FOLDER,
     q: `name = '${FILE_NAME}'`,
     fields: 'files(id)',
   });
@@ -107,11 +109,12 @@ export async function keptKey(token: string): Promise<string | null> {
   return KEPT.parse(await file.json()).key;
 }
 
+const jsonBlob = (value: unknown): Blob =>
+  new Blob([JSON.stringify(value)], { type: 'application/json' });
+
 /** Keeps `key` in the player's Drive, over any key it kept before. */
 export async function keepKey(token: string, key: string): Promise<void> {
-  const content = new Blob([JSON.stringify({ key })], {
-    type: 'application/json',
-  });
+  const content = jsonBlob({ key });
   const id = await fileId(token);
   if (id !== null) {
     await drive(token, `${UPLOADS}/${id}?uploadType=media`, {
@@ -121,15 +124,7 @@ export async function keepKey(token: string, key: string): Promise<void> {
     return;
   }
   const body = new FormData();
-  body.append(
-    'metadata',
-    new Blob(
-      [JSON.stringify({ name: FILE_NAME, parents: ['appDataFolder'] })],
-      {
-        type: 'application/json',
-      },
-    ),
-  );
+  body.append('metadata', jsonBlob({ name: FILE_NAME, parents: [APP_FOLDER] }));
   body.append('file', content);
   await drive(token, `${UPLOADS}?uploadType=multipart`, {
     method: 'POST',

@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-import { BYTES_32, GOOGLE_CLIENT_ID } from '@/cube/shared/server-protocol';
+import {
+  base64urlBytes,
+  BYTES_32,
+  GOOGLE_CLIENT_ID,
+} from '@/cube/shared/server-protocol';
 
 /** The issuers Google signs its ID tokens as. */
 const GOOGLE_ISSUERS = ['accounts.google.com', 'https://accounts.google.com'];
@@ -21,14 +25,6 @@ const CLAIMS = z.object({
   exp: z.number(),
 });
 
-/** The text `segment` spells in base64url, decoded as UTF-8. */
-function base64urlText(segment: string): string {
-  const binary = atob(segment.replaceAll('-', '+').replaceAll('_', '/'));
-  return new TextDecoder().decode(
-    Uint8Array.from(binary, (char) => char.codePointAt(0) ?? 0),
-  );
-}
-
 /**
  * The Google account a Google ID token names, read at `ms` since the epoch:
  * the hint that keeps Drive's popup on the same account. Throws on a token
@@ -38,7 +34,9 @@ function base64urlText(segment: string): string {
 export function subOfCredential(credential: string, ms: number): string {
   const payload = credential.split('.')[1];
   if (payload === undefined) throw new Error('Not a Google ID token');
-  const claims = CLAIMS.parse(JSON.parse(base64urlText(payload)));
+  const claims = CLAIMS.parse(
+    JSON.parse(new TextDecoder().decode(base64urlBytes(payload))),
+  );
   if (claims.exp * 1000 <= ms) throw new Error('The Google sign-in expired');
   return claims.sub;
 }

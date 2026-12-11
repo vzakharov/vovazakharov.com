@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { base64url } from '@/cube/shared/server-protocol';
-
-import { bytesOf, digest, keyed } from './keyed';
+import { digest, keyed } from './keyed';
 
 const SUB = '110169484474386276334';
 const KEY = new Uint8Array(32).fill(7);
@@ -38,16 +36,5 @@ describe('digest', () => {
       await digest(KEY),
       'S7Bvjk46dxXSAdVz0KpCN2LlXavWGiwCJ4-lbMbSlOA',
     );
-  });
-});
-
-describe('base64url', () => {
-  it('round-trips through bytesOf', () => {
-    const bytes = Uint8Array.from({ length: 33 }, (_, index) => index * 7);
-    assert.deepEqual(bytesOf(base64url(bytes)), bytes);
-  });
-
-  it('refuses text outside the alphabet', () => {
-    assert.throws(() => bytesOf('a+b/'));
   });
 });

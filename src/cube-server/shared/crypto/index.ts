@@ -1,1 +1,1 @@
-export { bytesOf, digest, keyed } from './keyed';
+export { digest, keyed } from './keyed';

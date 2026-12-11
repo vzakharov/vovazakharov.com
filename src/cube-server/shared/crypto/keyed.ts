@@ -2,13 +2,6 @@ import { base64url } from '@/cube/shared/server-protocol';
 
 const encoder = new TextEncoder();
 
-/** The bytes unpadded base64url `text` spells; throws on anything else. */
-export function bytesOf(text: string): Uint8Array<ArrayBuffer> {
-  if (!/^[\w-]*$/.test(text)) throw new Error('Not base64url');
-  const binary = atob(text.replaceAll('-', '+').replaceAll('_', '/'));
-  return Uint8Array.from(binary, (char) => char.codePointAt(0) ?? 0);
-}
-
 /**
  * `parts`, each behind its length as four big-endian bytes, so no two lists
  * of parts frame to the same bytes.
