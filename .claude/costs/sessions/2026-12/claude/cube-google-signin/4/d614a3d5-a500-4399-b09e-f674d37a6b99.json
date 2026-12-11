@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 206,
+    "inputTokens": 218,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 197895,
-    "cacheReadTokens": 15590875,
-    "outputTokens": 43095,
-    "thinkingTokens": 10355,
-    "responses": 101,
-    "costUsd": 5.564059000000003
+    "cacheWrite1hTokens": 202815,
+    "cacheReadTokens": 16605163,
+    "outputTokens": 44849,
+    "thinkingTokens": 10624,
+    "responses": 106,
+    "costUsd": 5.841404600000002
   },
   "estimate": {
     "at": "2026-12-11T10:52:07.136Z",
@@ -42,22 +42,24 @@
   "branch": "claude/cube-google-signin",
   "cwd": "/Users/vova/Documents/GitHub/vovazakharov.com",
   "openingPrompt": "/clear",
-  "prs": [],
+  "prs": [
+    291
+  ],
   "url": null,
   "operator": null,
   "firstResponseAt": "2026-12-11T10:50:08.970Z",
-  "lastResponseAt": "2026-12-11T11:25:22.758Z",
+  "lastResponseAt": "2026-12-11T11:49:29.085Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 206,
+    "inputTokens": 218,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 197895,
-    "cacheReadTokens": 15590875,
-    "outputTokens": 43095,
-    "thinkingTokens": 10355,
-    "responses": 101,
-    "costUsd": 5.564059000000003
+    "cacheWrite1hTokens": 202815,
+    "cacheReadTokens": 16605163,
+    "outputTokens": 44849,
+    "thinkingTokens": 10624,
+    "responses": 106,
+    "costUsd": 5.841404600000002
   },
   "subagents": {
     "inputTokens": 0,
@@ -71,21 +73,21 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 206,
+      "inputTokens": 218,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 197895,
-      "cacheReadTokens": 15590875,
-      "outputTokens": 43095,
-      "thinkingTokens": 10355,
-      "responses": 101,
-      "costUsd": 5.564059000000003
+      "cacheWrite1hTokens": 202815,
+      "cacheReadTokens": 16605163,
+      "outputTokens": 44849,
+      "thinkingTokens": 10624,
+      "responses": 106,
+      "costUsd": 5.841404600000002
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": null,
   "operatorWords": {
-    "chat": 80,
+    "chat": 87,
     "review": 0,
     "threads": 0
   },
