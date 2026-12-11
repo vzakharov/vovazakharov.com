@@ -14,7 +14,7 @@ indexed, with an About window and the privacy policy a click away.
 
 A player signs in with Google, then lets the cube into a hidden folder
 of their Drive (drive.appdata), where it keeps a random cube key. The
-new src/cube-server app, deployed by workers/cube as a Cloudflare
+new src/cube-backend app, deployed by backends/cube as a Cloudflare
 Worker, checks the Google token and turns the account, the key and a
 server secret into the player's public ID, so nothing stored ties the
 two. Each account's record, a Durable Object filed under another keyed

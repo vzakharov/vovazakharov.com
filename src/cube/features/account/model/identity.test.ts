@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { GOOGLE_CLIENT_ID } from '@/cube/shared/server-protocol';
+import { GOOGLE_CLIENT_ID } from '@/cube/shared/backend-protocol';
 
 import { subOfCredential } from './identity';
 

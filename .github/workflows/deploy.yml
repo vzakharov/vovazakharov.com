@@ -166,7 +166,7 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/cube-bundle"
           pnpm worker:cube --env="" --dry-run --outdir "$out"
-          hash=$(cat workers/cube/wrangler.jsonc "$out/index.js" | sha256sum | cut -d' ' -f1)
+          hash=$(cat backends/cube/wrangler.jsonc "$out/index.js" | sha256sum | cut -d' ' -f1)
           echo "hash=$hash" >> "$GITHUB_OUTPUT"
 
       - name: Fetch the last deployed bundle's hash
@@ -223,9 +223,9 @@ jobs:
 
       - name: Build
         env:
-          NEXT_PUBLIC_CUBE_SERVER: ${{ vars.CUBE_SERVER_URL }}
+          NEXT_PUBLIC_CUBE_BACKEND: ${{ vars.CUBE_BACKEND_URL }}
         run: |
-          : "${NEXT_PUBLIC_CUBE_SERVER:?set the repo variable CUBE_SERVER_URL to the cube Worker's address}"
+          : "${NEXT_PUBLIC_CUBE_BACKEND:?set the repo variable CUBE_BACKEND_URL to the cube Worker's address}"
           pnpm build vova
 
       - name: Render page PDFs

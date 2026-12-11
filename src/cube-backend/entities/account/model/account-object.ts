@@ -4,7 +4,7 @@ import type {
 } from '@cloudflare/workers-types/index.ts';
 import { z } from 'zod';
 
-import { BYTES_32, REFUSALS } from '@/cube/shared/server-protocol';
+import { BYTES_32, REFUSALS } from '@/cube/shared/backend-protocol';
 
 import {
   type AccountRecord,

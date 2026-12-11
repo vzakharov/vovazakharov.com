@@ -1,21 +1,21 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { base64url, REFUSAL, SESSION } from '@/cube/shared/server-protocol';
+import { base64url, REFUSAL, SESSION } from '@/cube/shared/backend-protocol';
 
-import { googleKeys } from '@/cube-server/shared/google';
+import { googleKeys } from '@/cube-backend/shared/google';
 import {
   fakeGoogle,
   GOOD_CLAIMS,
   NOW,
-} from '@/cube-server/shared/google/index.test-only';
-import type { AskAccount } from '@/cube-server/entities/account';
+} from '@/cube-backend/shared/google/index.test-only';
+import type { AskAccount } from '@/cube-backend/entities/account';
 import {
   type AccountRecord,
   ANSWER,
   answered,
   EMPTY_RECORD,
-} from '@/cube-server/entities/account/index.test-only';
+} from '@/cube-backend/entities/account/index.test-only';
 
 import { answer } from './answer';
 
@@ -47,7 +47,7 @@ describe('answer', async () => {
       { method = 'POST', origin = SITE } = {},
     ): Promise<Response> =>
       answer(
-        new Request(`https://cube-server.test${path}`, {
+        new Request(`https://cube-backend.test${path}`, {
           method,
           headers: { Origin: origin, 'Content-Type': 'application/json' },
           body: method === 'POST' ? JSON.stringify(body) : null,

@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose';
 import { z } from 'zod';
 
-import { GOOGLE_CLIENT_ID } from '@/cube/shared/server-protocol';
+import { GOOGLE_CLIENT_ID } from '@/cube/shared/backend-protocol';
 
 /** Where Google publishes the keys its ID tokens are signed with. */
 const GOOGLE_KEYS_URL = new URL('https://www.googleapis.com/oauth2/v3/certs');

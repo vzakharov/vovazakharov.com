@@ -31,7 +31,7 @@ export const appFiles = (): string[] => [
   ...subdirectories('sites').flatMap((site) =>
     walk(path.join('sites', site, 'app')),
   ),
-  ...(existsSync('workers') ? walk('workers') : []),
+  ...(existsSync('backends') ? walk('backends') : []),
 ];
 
 /**

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
 
-import { forgotten, opened } from './server';
+import { forgotten, opened } from './backend';
 
 const REQUEST = { idToken: 'id-token', key: 'k'.repeat(43) };
 const SESSION = { publicId: 'p'.repeat(43), session: 'claims.mac' };

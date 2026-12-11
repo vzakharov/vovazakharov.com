@@ -1,8 +1,8 @@
 import type { DurableObjectNamespace } from '@cloudflare/workers-types/index.ts';
 import { z } from 'zod';
 
-import { googleKeys } from '@/cube-server/shared/google';
-import { durableAccounts } from '@/cube-server/entities/account';
+import { googleKeys } from '@/cube-backend/shared/google';
+import { durableAccounts } from '@/cube-backend/entities/account';
 
 import { answer } from './answer';
 

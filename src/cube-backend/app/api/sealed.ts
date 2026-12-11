@@ -1,6 +1,6 @@
-import { base64url } from '@/cube/shared/server-protocol';
+import { base64url } from '@/cube/shared/backend-protocol';
 
-import { keyed } from '@/cube-server/shared/crypto';
+import { keyed } from '@/cube-backend/shared/crypto';
 
 const SESSION_MS = 12 * 60 * 60 * 1000;
 

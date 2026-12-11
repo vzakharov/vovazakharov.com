@@ -19,7 +19,7 @@
   "island": ["scene", "gpu", "dice", "nature"],
   "unsquatted": ["shell"],
   "cube": ["scene", "gpu", "dice", "nature"],
-  "cube-server": ["cube"],
+  "cube-backend": ["cube"],
   "clip": ["scene", "music"],
   "vova": ["blog", "music", "mushrooms", "island", "cube", "clip"]
 }

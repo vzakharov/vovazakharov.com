@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { Refusal } from '@/cube/shared/server-protocol';
+import type { Refusal } from '@/cube/shared/backend-protocol';
 
 /**
  * One Google account's record, kept under A = HMAC(S, "account" ‖ sub): the

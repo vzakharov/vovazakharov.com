@@ -126,17 +126,17 @@ export const boundariesConfig: Config = {
   files: [
     'src/**/*.{ts,tsx}',
     'sites/*/app/**/*.{ts,tsx}',
-    'workers/*/**/*.ts',
+    'backends/*/**/*.ts',
   ],
   settings: {
     'boundaries/elements': [
-      // A router — a site's `sites/<site>/app/`, a Worker's `workers/<name>/` —
+      // A router — a site's `sites/<site>/app/`, a backend's `backends/<name>/` —
       // belongs to no app, so it is an element type of its own: the policies
       // below let it enter any app's public API, and none lets anything
       // import it.
       {
         type: 'router',
-        pattern: ['sites/*/app', 'workers/*'],
+        pattern: ['sites/*/app', 'backends/*'],
         capture: ['siteName'],
         partialMatch: true,
       },

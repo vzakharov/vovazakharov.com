@@ -58,9 +58,9 @@ jobs:
 
       - name: Build
         env:
-          NEXT_PUBLIC_CUBE_SERVER: ${{ vars.CUBE_SERVER_PREVIEW_URL }}
+          NEXT_PUBLIC_CUBE_BACKEND: ${{ vars.CUBE_BACKEND_PREVIEW_URL }}
         run: |
-          [ "$SITE" != vova ] || : "${NEXT_PUBLIC_CUBE_SERVER:?set the repo variable CUBE_SERVER_PREVIEW_URL to the preview Worker's address}"
+          [ "$SITE" != vova ] || : "${NEXT_PUBLIC_CUBE_BACKEND:?set the repo variable CUBE_BACKEND_PREVIEW_URL to the preview Worker's address}"
           pnpm build "$SITE"
 
       - name: Render page PDFs

@@ -1,7 +1,7 @@
 import { exportJWK, generateKeyPair, type JWTPayload, SignJWT } from 'jose';
 import { mock } from 'node:test';
 
-import { GOOGLE_CLIENT_ID } from '@/cube/shared/server-protocol';
+import { GOOGLE_CLIENT_ID } from '@/cube/shared/backend-protocol';
 
 /** A moment the fake Google's tokens are fresh at. */
 export const NOW = new Date(Date.UTC(2026, 11, 11));

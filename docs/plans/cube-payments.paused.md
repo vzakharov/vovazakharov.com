@@ -64,11 +64,11 @@ alts with no quota to tune).
 
 ### Accounts on a Worker
 
-- **`workers/cube/`** is a router, as `sites/*/app/` is: `index.ts` re-exports
+- **`backends/cube/`** is a router, as `sites/*/app/` is: `index.ts` re-exports
   the handler and the `Account` Durable Object, beside `wrangler.jsonc` (a
   `preview` environment of its own). `pnpm worker:cube` deploys it; vet runs it
-  with `--dry-run`. The checkers read `workers/*/` as a router.
-- **`src/cube-server/`**, a MASD child of `cube`:
+  with `--dry-run`. The checkers read `backends/*/` as a router.
+- **`src/cube-backend/`**, a MASD child of `cube`:
   - `shared/crypto` — `keyed(secret, label, ...parts)`, the labelled HMAC behind
     the public ID, A and the session, and `digest` (SHA-256), over WebCrypto.
   - `shared/google` — ID-token verification with `jose` against Google's JWKs.
@@ -80,14 +80,14 @@ alts with no quota to tune).
     → 204. The session is `{ publicId, exp }` sealed with HMAC(S, "session"),
     good for 12 hours; nothing reads it yet. CORS admits vovazakharov.com, the
     preview hosts and `localhost:3000`.
-- **`src/cube/shared/server-protocol/`** — the wire schemas, `GOOGLE_CLIENT_ID`
+- **`src/cube/shared/backend-protocol/`** — the wire schemas, `GOOGLE_CLIENT_ID`
   and `base64url`, read by both sides. Google's claims schema stays in the
   browser's `identity.ts`; the Worker verifies with `jose`.
 - **The browser** (`cube/features/account`): Google's button gives a credential;
   a second click, "Connect Google Drive", opens the `drive.appdata` popup, since
   the button's callback is no user gesture. `drive.ts` reads or makes the key in
   `cube.json` in the app folder; `server.ts` posts to the Worker at the
-  build-time `NEXT_PUBLIC_CUBE_SERVER` (`localhost:8787` when unset). The
+  build-time `NEXT_PUBLIC_CUBE_BACKEND` (`localhost:8787` when unset). The
   account's ID is the public ID, kept under `cube.player`; the session is not
   kept. The wallet stays in `localStorage` by public ID. The account dialog
   walks the steps, offers "Delete my data" (Drive file, then `/forget`, then the
@@ -97,9 +97,9 @@ alts with no quota to tune).
   `--secrets-file`, unless its bundle's hash matches the live one's, kept in the
   Actions cache; `preview.yml` deploys the `preview` environment with
   `CUBE_PREVIEW_SECRET` for a vova preview. Both builds refuse to run without
-  the Worker's address (repo variables `CUBE_SERVER_URL`,
-  `CUBE_SERVER_PREVIEW_URL`). Wrangler comes through pnpm, so no setup script or
-  toolchain action changed.
+  the Worker's address (repo variables `CUBE_BACKEND_URL`,
+  `CUBE_BACKEND_PREVIEW_URL`). Wrangler comes through pnpm, so no setup script
+  or toolchain action changed.
 - **The privacy policy** describes the Drive key, the player ID, the account
   record, Cloudflare, and deletion.
 
@@ -135,7 +135,7 @@ edit-tolerant data in Drive.
    `CLOUDFLARE_ACCOUNT_ID`.
 2. `CUBE_SECRET` and `CUBE_PREVIEW_SECRET` — each `openssl rand -base64 32` — as
    GitHub secrets, with an offline copy of the first.
-3. Repo variables `CUBE_SERVER_URL` and `CUBE_SERVER_PREVIEW_URL`, the two
+3. Repo variables `CUBE_BACKEND_URL` and `CUBE_BACKEND_PREVIEW_URL`, the two
    Workers' `workers.dev` addresses once first deployed.
 4. In Google Cloud project `vovazakharov-cube`: the Drive API enabled and
    `drive.appdata` on the consent screen.
@@ -145,7 +145,7 @@ it was.
 
 ## DRY notes
 
-- **The wire format has one home**, `cube/shared/server-protocol`, which the
+- **The wire format has one home**, `cube/shared/backend-protocol`, which the
   browser and the Worker both import; neither declares its own copy.
 - **One labelled-HMAC helper** makes the public ID, A and the session; each
   derivation is a label, not a function.

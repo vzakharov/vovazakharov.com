@@ -2,7 +2,7 @@
 // `preview.yml` deploys the `preview` environment.
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "cube-server",
+  "name": "cube-backend",
   "main": "index.ts",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
@@ -15,7 +15,7 @@
   "migrations": [{ "tag": "accounts", "new_sqlite_classes": ["Account"] }],
   "env": {
     "preview": {
-      "name": "cube-server-preview",
+      "name": "cube-backend-preview",
       "durable_objects": {
         "bindings": [{ "name": "ACCOUNT", "class_name": "Account" }],
       },

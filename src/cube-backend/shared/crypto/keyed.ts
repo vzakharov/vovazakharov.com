@@ -1,4 +1,4 @@
-import { base64url } from '@/cube/shared/server-protocol';
+import { base64url } from '@/cube/shared/backend-protocol';
 
 const encoder = new TextEncoder();
 

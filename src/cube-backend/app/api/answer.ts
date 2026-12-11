@@ -5,11 +5,11 @@ import {
   base64urlBytes,
   SESSION_REQUEST,
   SIGNED,
-} from '@/cube/shared/server-protocol';
+} from '@/cube/shared/backend-protocol';
 
-import { digest, keyed } from '@/cube-server/shared/crypto';
-import { verifiedSub } from '@/cube-server/shared/google';
-import type { AskAccount } from '@/cube-server/entities/account';
+import { digest, keyed } from '@/cube-backend/shared/crypto';
+import { verifiedSub } from '@/cube-backend/shared/google';
+import type { AskAccount } from '@/cube-backend/entities/account';
 
 import { sealed } from './sealed';
 

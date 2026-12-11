@@ -5,11 +5,11 @@ import {
   type Refusal,
   SESSION,
   type SESSION_REQUEST,
-} from '@/cube/shared/server-protocol';
+} from '@/cube/shared/backend-protocol';
 
 /** The cube's Worker: the deploy's, or `wrangler dev`'s on this machine. */
-const CUBE_SERVER =
-  process.env.NEXT_PUBLIC_CUBE_SERVER ?? 'http://localhost:8787';
+const CUBE_BACKEND =
+  process.env.NEXT_PUBLIC_CUBE_BACKEND ?? 'http://localhost:8787';
 
 /** The Worker's answer to `body` at `path`; throws on a failure, bar a `refusable` 403. */
 async function posted(
@@ -17,7 +17,7 @@ async function posted(
   body: object,
   refusable: boolean,
 ): Promise<Response> {
-  const response = await fetch(`${CUBE_SERVER}${path}`, {
+  const response = await fetch(`${CUBE_BACKEND}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),

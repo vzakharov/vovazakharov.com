@@ -1,11 +1,11 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Refusal } from '@/cube/shared/server-protocol';
+import type { Refusal } from '@/cube/shared/backend-protocol';
 import type { SignMount } from '@/cube/entities/world';
 
+import { forgotten, opened } from './backend';
 import { driveToken, dropKey, freshKey, keepKey, keptKey } from './drive';
 import { type Identity, subOfCredential } from './identity';
-import { forgotten, opened } from './server';
 import {
   forgetWallet,
   remember,

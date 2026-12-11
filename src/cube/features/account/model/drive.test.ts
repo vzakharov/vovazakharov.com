@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
 
-import { BYTES_32 } from '@/cube/shared/server-protocol';
+import { BYTES_32 } from '@/cube/shared/backend-protocol';
 
 import { dropKey, freshKey, keepKey, keptKey } from './drive';
 

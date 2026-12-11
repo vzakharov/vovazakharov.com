@@ -4,7 +4,7 @@ import {
   base64urlBytes,
   BYTES_32,
   GOOGLE_CLIENT_ID,
-} from '@/cube/shared/server-protocol';
+} from '@/cube/shared/backend-protocol';
 
 /** The issuers Google signs its ID tokens as. */
 const GOOGLE_ISSUERS = ['accounts.google.com', 'https://accounts.google.com'];

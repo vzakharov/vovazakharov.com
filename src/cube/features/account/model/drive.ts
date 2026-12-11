@@ -4,7 +4,7 @@ import {
   base64url,
   BYTES_32,
   GOOGLE_CLIENT_ID,
-} from '@/cube/shared/server-protocol';
+} from '@/cube/shared/backend-protocol';
 
 /** The one Drive permission the cube asks: its own hidden folder. */
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
