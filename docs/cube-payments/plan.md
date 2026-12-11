@@ -128,10 +128,37 @@ alts with no quota to tune).
 - Deleting the data asks Google's window again, which proves the account and
   grants the Drive folder in the same step.
 
+### The start menu and cubles
+
+- **`/cube` opens on a start menu** — THE CUBE, Play, About, sign-in — and
+  Escape opens it over the paused walk, a second Escape going back. While the
+  pointer is locked the browser takes the first Escape, so there it takes two. A
+  touch screen gets a Menu button in its place.
+- **Account is a menu item**, its dialog holding the balance, sign-out and
+  "Delete my data"; no balance is drawn over the walk.
+- **Prices are in cubles**, with a mark of their own (an isometric cube with one
+  pip).
+- **`.gitattributes`** marks drizzle-kit's `meta/*_snapshot.json` generated.
+
+### Structured logging
+
+- **`cube-backend/shared/log`** — `logger(sink, context)` writes every line as
+  one object `{ ...fields, ...context, level, event }`, which Workers Logs keeps
+  as fields. It is handed `console` as its sink, so nothing carries a
+  `no-console` suppression, and the tests hand it a recorder.
+- **The ray ID** — Cloudflare's `cf-ray` — is on every line: the Worker reads
+  it, and passes it to the account's object in an `X-Cube-Ray` header, since a
+  Durable Object's request carries no `cf-ray` of its own. `answer()` adds the
+  route.
+- **What is logged**: a refused sign-in (`refused`, with its reason), a caller's
+  error (`turned away`, warn), a failure (`failed`, error, with name, message
+  and stack), and each command an account's object runs (`commanded`, with what
+  changed).
+
 ## Rest of the elephant
 
-An elephant, eaten inside #291: the whole server lands in that one PR, a bite
-per session, each paused on for review. In order:
+Shelved when #291 merges, to be built after it in PRs of its own, on the
+accounts, Durable Objects and logging #291 lands. In order:
 
 - **Wallets in the world** — the world's Durable Object holds balances and
   rooms; buying is atomic there; demo cubles are granted by the server; a room
@@ -148,15 +175,22 @@ per session, each paused on for review. In order:
   production, the privacy policy and terms. Free cubles end in production here:
   `cube.giveCubles()` and the server's demo grant go, or answer only in the
   preview world, since a free mint beside a paid one lets a script buy every
-  room. #291 does not merge with either still minting in production.
+  room. Until then a free cuble costs nobody anything, the wallet being the
+  browser's own.
 
-- **Structured logging** — one logger the Worker and its Durable Objects log
-  through, as JSON objects Cloudflare's Workers Logs keeps as fields, with the
-  request's route and ray ID on every line. It replaces `answer.ts`'s one
-  `console.error` and the `no-console` suppression over it.
+Later and unplanned: presence (one avatar online per Google account) — the
+operator's next idea is players who "see" each other by where they are in the
+cube, on the same server — and the edit-tolerant data in Drive.
 
-Later and unplanned: presence (one avatar online per Google account), and the
-edit-tolerant data in Drive.
+### Resuming
+
+- The branch's working files, swept at merge, are read at 6cd7f697f:
+  `git show 6cd7f697f:docs/remove-before-merging/cube-payments-gx5cag/revive.md`
+  is the sessions' summary, `revive/` beside it their transcripts.
+- The restart prompt is `/shelve take cube-payments`.
+- The commit that completes this plan `git rm -r`s `docs/cube-payments/`; a
+  session pausing it again before a merge runs `/shelve cube-payments` first,
+  since the taken plan sits under `docs/plans/` again.
 
 ## Before merge, the operator sets up
 
@@ -203,7 +237,8 @@ it was.
 
 ## Decided
 
-Shape: an elephant inside #291, rather than separate PRs per piece. Account
-records: one Durable Object per account rather than one for everyone — each
-sign-in touches only its own, so nothing is shared to contend on. The Worker
-lives at its free `*.workers.dev` address, needing no DNS change.
+Shape: an elephant, its first bites inside #291 — accounts, the menu and logging
+— and the rest, from wallets in the world on, after it merges. Account records:
+one Durable Object per account rather than one for everyone — each sign-in
+touches only its own, so nothing is shared to contend on. The Worker lives at
+its free `*.workers.dev` address, needing no DNS change.
