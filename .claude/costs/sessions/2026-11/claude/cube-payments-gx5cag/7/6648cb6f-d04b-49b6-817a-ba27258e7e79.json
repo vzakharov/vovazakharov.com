@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 224,
+    "inputTokens": 230,
     "cacheWrite5mTokens": 169997,
-    "cacheWrite1hTokens": 183929,
-    "cacheReadTokens": 17485341,
-    "outputTokens": 67288,
-    "thinkingTokens": 26792,
-    "responses": 101,
-    "costUsd": 7.165141200000001
+    "cacheWrite1hTokens": 185846,
+    "cacheReadTokens": 18225806,
+    "outputTokens": 68497,
+    "thinkingTokens": 26899,
+    "responses": 104,
+    "costUsd": 7.352774200000001
   },
   "estimate": {
     "at": "2026-12-11T10:19:54.240Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa",
   "operator": null,
   "firstResponseAt": "2026-12-11T10:18:15.768Z",
-  "lastResponseAt": "2026-12-11T10:30:10.452Z",
+  "lastResponseAt": "2026-12-11T10:30:28.809Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 160,
+    "inputTokens": 166,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 183929,
-    "cacheReadTokens": 13518610,
-    "outputTokens": 45833,
-    "thinkingTokens": 15061,
-    "responses": 72,
-    "costUsd": 5.092454000000001
+    "cacheWrite1hTokens": 185846,
+    "cacheReadTokens": 14259075,
+    "outputTokens": 47042,
+    "thinkingTokens": 15168,
+    "responses": 75,
+    "costUsd": 5.280087000000001
   },
   "subagents": {
     "inputTokens": 64,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 224,
+      "inputTokens": 230,
       "cacheWrite5mTokens": 169997,
-      "cacheWrite1hTokens": 183929,
-      "cacheReadTokens": 17485341,
-      "outputTokens": 67288,
-      "thinkingTokens": 26792,
-      "responses": 101,
-      "costUsd": 7.165141200000001
+      "cacheWrite1hTokens": 185846,
+      "cacheReadTokens": 18225806,
+      "outputTokens": 68497,
+      "thinkingTokens": 26899,
+      "responses": 104,
+      "costUsd": 7.352774200000001
     }
   },
   "warnings": [],
@@ -121,7 +121,7 @@
   "branchLines": {
     ".md": 4367,
     ".py": 34,
-    ".yml": 81,
+    ".yml": 95,
     ".prettierignore": 5,
     ".html": 217,
     ".ts": 1794,

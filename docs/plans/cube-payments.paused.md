@@ -94,7 +94,8 @@ alts with no quota to tune).
   local wallet), and on `other`/`retired` offers to start over.
 - **Deploy**: `deploy.yml`'s `deploy-cube-worker` job, gated with vova and run
   before its build, deploys the Worker with `CUBE_SECRET` through
-  `--secrets-file`; `preview.yml` deploys the `preview` environment with
+  `--secrets-file`, unless its bundle's hash matches the live one's, kept in the
+  Actions cache; `preview.yml` deploys the `preview` environment with
   `CUBE_PREVIEW_SECRET` for a vova preview. Both builds refuse to run without
   the Worker's address (repo variables `CUBE_SERVER_URL`,
   `CUBE_SERVER_PREVIEW_URL`). Wrangler comes through pnpm, so no setup script or
