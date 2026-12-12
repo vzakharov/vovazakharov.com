@@ -1,15 +1,33 @@
 {
   "total": {
-    "inputTokens": 23,
-    "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 76386,
-    "cacheReadTokens": 1273574,
-    "outputTokens": 3792,
-    "thinkingTokens": 600,
-    "responses": 11,
-    "costUsd": 0.9417348000000001
+    "inputTokens": 100,
+    "cacheWrite5mTokens": 133558,
+    "cacheWrite1hTokens": 103895,
+    "cacheReadTokens": 6181973,
+    "outputTokens": 18695,
+    "thinkingTokens": 6183,
+    "responses": 50,
+    "costUsd": 3.1096445999999998
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-12T13:39:53.586Z",
+    "subjectLine": "docs: name the cube Worker's request logs in the privacy policy",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "senior",
+        "role": "copywriter",
+        "comment": "a legal disclosure has to state exactly what is kept, for how long and why, in the page's plain voice"
+      },
+      {
+        "hours": 0.25,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "checking the sentence against Cloudflare's invocation-log fields and the Worker's config"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "Edit",
     "endedOn": "sites/vova/public/legal/privacy.md",
@@ -30,52 +48,54 @@
   "branch": "claude/cube-payments-gx5cag",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/handle and finalize claude/cube-payments-gx5cag",
-  "prs": [],
+  "prs": [
+    291
+  ],
   "url": "https://claude.ai/code/session_01DaohkF9NMo4TVTqb7mHFYG",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-12T13:39:14.851Z",
-  "lastResponseAt": "2026-12-12T13:39:52.823Z",
+  "lastResponseAt": "2026-12-12T13:42:27.531Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 23,
+    "inputTokens": 52,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 76386,
-    "cacheReadTokens": 1273574,
-    "outputTokens": 3792,
-    "thinkingTokens": 600,
-    "responses": 11,
-    "costUsd": 0.9417348000000001
+    "cacheWrite1hTokens": 103895,
+    "cacheReadTokens": 3486203,
+    "outputTokens": 8453,
+    "thinkingTokens": 1515,
+    "responses": 26,
+    "costUsd": 1.6976685999999999
   },
   "subagents": {
-    "inputTokens": 0,
-    "cacheWrite5mTokens": 0,
+    "inputTokens": 48,
+    "cacheWrite5mTokens": 133558,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 0,
-    "outputTokens": 0,
-    "thinkingTokens": 0,
-    "responses": 0,
-    "costUsd": 0.0
+    "cacheReadTokens": 2695770,
+    "outputTokens": 10242,
+    "thinkingTokens": 4668,
+    "responses": 24,
+    "costUsd": 1.4119759999999997
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 23,
-      "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 76386,
-      "cacheReadTokens": 1273574,
-      "outputTokens": 3792,
-      "thinkingTokens": 600,
-      "responses": 11,
-      "costUsd": 0.9417348000000001
+      "inputTokens": 100,
+      "cacheWrite5mTokens": 133558,
+      "cacheWrite1hTokens": 103895,
+      "cacheReadTokens": 6181973,
+      "outputTokens": 18695,
+      "thinkingTokens": 6183,
+      "responses": 50,
+      "costUsd": 3.1096445999999998
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 10,
-    "matched": 10,
-    "matchedTableUsd": 0.9032366000000001,
-    "matchedEventUsd": 0.9032366000000001,
+    "events": 49,
+    "matched": 49,
+    "matchedTableUsd": 3.0614155999999997,
+    "matchedEventUsd": 3.0614155999999997,
     "unseen": {}
   },
   "operatorWords": {
