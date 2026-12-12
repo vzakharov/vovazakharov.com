@@ -10,7 +10,7 @@ items:
     updated: [2026-12-11T15:30:01.000Z, agent:cube]
     box: [10478, 6250, 380, green]
     icon: 🧊
-    text: 'Built 9–11 Dec (#291): prices are in cubles, the cube’s own money, кубики in Russian, with a mark of their own: an isometric cube with one pip. They buy rooms and are never cashed out or handed to another player. Vova: a balance always on screen “devaluates the game”, so it lives under Account in the menu'
+    text: 'Built 9–11 Dec (#291): prices are in cubles, the cube’s own money, kubiki in Russian, with a mark of their own: an isometric cube with one pip. They buy rooms and are never cashed out or handed to another player. Vova: a balance always on screen “devaluates the game”, so it lives under Account in the menu'
     fresh: true
   - id: a-menu
     type: sticky
