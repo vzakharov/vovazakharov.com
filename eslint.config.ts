@@ -217,6 +217,9 @@ const eslintConfig = defineConfig([
     // The artifact apps: a project of its own with its own ESLint config and
     // tsconfig, vendored from vzakharov/muthur and linted there.
     '.claude/artifacts/**',
+    // The cube's account migrations, written by `pnpm db:cube:codegen`: its
+    // `migrations.js` is drizzle-kit's, and a lint fix would edit generated code.
+    'src/cube-backend/entities/account/model/migrations/**',
   ]),
 ]);
 

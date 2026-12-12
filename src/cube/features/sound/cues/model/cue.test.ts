@@ -126,12 +126,9 @@ describe('voicedOf', () => {
   it('keeps every cue’s mix in range at any scale', () => {
     for (const cue of CUES) {
       for (const scale of [1, 0.7, 0.5, 0, 9]) {
-        const { loudness, balance, reverb, playbackRate } = voicedOf(
-          cue,
-          scale,
-        );
+        const { loudness, stereo, reverb, playbackRate } = voicedOf(cue, scale);
         assert.ok(loudness > 0 && loudness <= 1, cue.kind);
-        assert.ok(Math.abs(balance) <= 1, cue.kind);
+        assert.ok(Math.abs(stereo) <= 1, cue.kind);
         assert.ok(reverb >= 0 && reverb <= 1, cue.kind);
         assert.ok(playbackRate >= 1 && playbackRate < 2, cue.kind);
       }
@@ -158,9 +155,9 @@ describe('voicedOf', () => {
     assert.ok(at(1, 0.2).loudness > at(1, 1).loudness);
     assert.ok(at(1, 1).loudness > at(1, 3).loudness);
     assert.ok(at(1, 1, 0.3).loudness < at(1, 1).loudness);
-    assert.equal(at(1, 2).balance, 1);
-    assert.equal(at(-1, 2).balance, -1);
-    assert.equal(at(1, 0).balance, 0);
+    assert.equal(at(1, 2).stereo, 1);
+    assert.equal(at(-1, 2).stereo, -1);
+    assert.equal(at(1, 0).stereo, 0);
     assert.ok(at(0, 2).reverb > at(0, 0.2).reverb);
   });
 });

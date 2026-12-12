@@ -159,6 +159,7 @@ fi
 if [[ "$phase" != built && "$phase" != local ]]; then
   logged styles pnpm styles:codegen
   logged shaders pnpm shaders:codegen
+  logged migrations pnpm db:cube:codegen
 fi
 
 # Each array is one phase's fan-out. Nothing in one writes what another reads,
@@ -190,6 +191,7 @@ source_checks=(
   board-language='pnpm check:board-language'
   drawings-maya='pnpm content:drawings maya --check'
   music-masters='pnpm music:masters check'
+  worker-cube='pnpm worker:cube --env="" --dry-run'
   test='scripts/vet-test.sh'
   hearing='python3 src/kernel/scripts/lib/test_hearing.py'
   ctc='python3 src/kernel/scripts/lib/test_ctc.py'

@@ -16,3 +16,8 @@ sites/*/public/generated/mermaid/*.svg linguist-generated=true
 # `<name>.shader.generated.ts` — reviewed by that file and the script, and left
 # off the review board as GitHub collapses it.
 *.generated.*                         linguist-generated=true
+
+# drizzle-kit's snapshots of a schema, one whole copy per migration: each
+# diff only adds a file repeating the last, and the migration's `.sql` beside
+# it is what says what changed.
+**/migrations/meta/*_snapshot.json    linguist-generated=true

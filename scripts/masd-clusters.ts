@@ -27,7 +27,7 @@
  *   app's (`scripts/masd-check.README.md` says why).
  *
  * Per unit it prints the best candidate and each next best that overlaps none
- * already printed. Reads `src/` and `sites/*\/app/` under the working directory.
+ * already printed. Reads `src/` and the routers under the working directory.
  */
 
 import path from 'node:path';

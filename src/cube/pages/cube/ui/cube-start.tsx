@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from 'react';
 
 import type COPY from '../config/messages/en.json';
-import { startsItself } from '../lib/start';
+import { startsItself, writeAwake } from '../lib/start';
 import { CubeCanvas } from './cube-canvas';
 import { StartMenu, type WithCopyrightYears } from './start-menu';
 
@@ -23,20 +23,37 @@ const urlStarts = (): boolean =>
 const menuFirst = (): boolean => false;
 
 /**
- * The start menu, then the walk. The static HTML is the menu; a URL saying
- * where the walk starts passes it by, at hydration or once its fragment
- * changes.
+ * The start menu, then the walk, which Escape pauses under the menu again.
+ * The static HTML is the menu; a URL saying where the walk starts passes it
+ * by, at hydration or once its fragment changes.
  */
 export function CubeStart(copy: typeof COPY & WithCopyrightYears) {
   const passedBy = useSyncExternalStore(onHashChange, urlStarts, menuFirst);
   const [chosen, setChosen] = useState(false);
-  if (passedBy || chosen) return <CubeCanvas {...copy} />;
+  const [paused, setPaused] = useState(false);
+  const onStart = (awake: boolean) => {
+    if (awake) writeAwake();
+    setChosen(true);
+  };
+  if (!passedBy && !chosen) return <StartMenu {...copy} {...{ onStart }} />;
   return (
-    <StartMenu
-      {...copy}
-      onStart={() => {
-        setChosen(true);
-      }}
-    />
+    <>
+      <CubeCanvas
+        {...copy}
+        {...{ paused }}
+        onMenu={() => {
+          setPaused(true);
+        }}
+      />
+      {paused && (
+        <StartMenu
+          {...copy}
+          {...{ onStart }}
+          onResume={() => {
+            setPaused(false);
+          }}
+        />
+      )}
+    </>
   );
 }

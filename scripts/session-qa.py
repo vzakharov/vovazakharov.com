@@ -71,6 +71,9 @@ OPENING_CHARS = 100
 # A part is read whole in one `Read`, whose output is capped in tokens; a
 # Cyrillic-heavy part runs at about two characters a token.
 DUMP_PART_CHARS = 20_000
+# A part is committed, so it keeps under `LIMIT` in `scripts/line-limit.ts`,
+# its two header lines included.
+DUMP_PART_LINES = 398
 
 
 def _die(message: str) -> NoReturn:
@@ -188,8 +191,9 @@ def render(found: List[Entry], tools: bool, turns: bool, only: Optional[int]) ->
 
 
 def dump(found: List[Entry], session: str, directory: Path, limit: int) -> Iterator[str]:
-    """The `--turns` text in parts of at most `limit` characters, cut between
-    turns, a longer turn being a part of its own. A part is named by the
+    """The `--turns` text in parts of at most `limit` characters and
+    `DUMP_PART_LINES` lines, cut between turns, a longer turn being a part of
+    its own. A part is named by the
     session's first timestamp so the files sort in time, and a re-dump replaces
     the session's earlier parts."""
     if not found:
@@ -197,7 +201,11 @@ def dump(found: List[Entry], session: str, directory: Path, limit: int) -> Itera
     turns = ["".join(c + "\n" for c in render(list(group), False, True, None)) for _, group in groupby(found, key=lambda e: e.turn)]
     parts: List[str] = []
     for text in turns:
-        if parts and len(parts[-1]) + len(text) <= limit:
+        if (
+            parts
+            and len(parts[-1]) + len(text) <= limit
+            and parts[-1].count("\n") + text.count("\n") <= DUMP_PART_LINES
+        ):
             parts[-1] += text
         else:
             parts.append(text)

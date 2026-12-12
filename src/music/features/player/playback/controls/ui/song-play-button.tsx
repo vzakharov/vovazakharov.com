@@ -3,14 +3,15 @@
 import { Button } from '@mantine/core';
 import { Pause, Play } from 'lucide-react';
 
+import type { Clickable } from '@/kernel/shared/typings';
+
 import type { WithTrack } from '@/music/shared/catalogue/index.node-safe';
 
 import type { Playing } from '../../../station';
 import type { WithPlayerLabels } from '../../context';
 import { useTrackPlayback } from './track-button';
 
-export type ListenButtonProps = WithPlayerLabels &
-  Playing & { onClick: () => void };
+export type ListenButtonProps = WithPlayerLabels & Playing & Clickable;
 
 /**
  * A page's play control, worded: the shuffle button's pill, saying what it

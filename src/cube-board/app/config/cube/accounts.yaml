@@ -1,0 +1,89 @@
+items:
+  - id: z-accounts
+    type: zone
+    updated: [2026-12-11T15:30:00.000Z, agent:cube]
+    box: [10450, 6140, 2660, 860, green]
+    icon: 🔑
+    text: 'Built: cubles, the start menu, accounts on a server'
+  - id: a-cubles
+    type: sticky
+    updated: [2026-12-11T15:30:01.000Z, agent:cube]
+    box: [10478, 6250, 380, green]
+    icon: 🧊
+    text: 'Built 9–11 Dec (#291): prices are in cubles, the cube’s own money, kubiki in Russian, with a mark of their own: an isometric cube with one pip. They buy rooms and are never cashed out or handed to another player. Vova: a balance always on screen “devaluates the game”, so it lives under Account in the menu'
+    fresh: true
+  - id: a-menu
+    type: sticky
+    updated: [2026-12-11T15:30:02.000Z, agent:cube]
+    box: [10478, 6620, 380, green]
+    icon: 🚪
+    text: '/cube opens on a start menu: THE CUBE, Play, About, and sign-in. Escape opens it over the paused walk and a second Escape goes back; while the mouse steers the eye the browser takes the first one, so it takes two there. A touch screen gets a Menu button'
+    fresh: true
+  - id: a-identity
+    type: sticky
+    updated: [2026-12-11T15:30:03.000Z, agent:cube]
+    box: [10888, 6250, 380, purple]
+    icon: 🗝️
+    text: 'Who a player is: Google proves the account, and a random cube key waits in the player’s own Drive app folder. The player’s ID is a keyed hash of the two, made by the server and never stored beside the Google account, so the server cannot say whose rooms are whose'
+    fresh: true
+  - id: a-one-key
+    type: sticky
+    updated: [2026-12-11T15:30:04.000Z, agent:cube]
+    box: [10888, 6600, 380, purple]
+    icon: 🧷
+    text: 'One account, one key: the first key offered is registered, every later sign-in must offer it, and a retired one is refused. No second accounts. “Delete my data” retires the key and deletes the Drive file: the ID turns anonymous, and what it bought stays bought'
+    fresh: true
+  - id: a-one-click
+    type: sticky
+    updated: [2026-12-11T15:30:05.000Z, agent:cube]
+    box: [11298, 6250, 380, green]
+    icon: 👆
+    text: 'One click: the cube’s own button opens Google’s window asking for the Drive folder alone, and the server learns the account from that. Asked beside the profile, the folder was a box Google leaves unticked, which a player clicking through missed'
+    fresh: true
+  - id: a-server
+    type: sticky
+    updated: [2026-12-11T15:30:06.000Z, agent:cube]
+    box: [11298, 6570, 380, purple]
+    icon: ☁️
+    text: 'The server is a Cloudflare Worker with one Durable Object per account, its record a row of an SQL table Cloudflare’s Data Studio can read. Every line it logs is one object carrying the route and the request’s ray ID, kept and searchable in Workers Logs'
+    fresh: true
+  - id: a-local
+    type: sticky
+    updated: [2026-12-11T15:30:07.000Z, agent:cube]
+    box: [11708, 6250, 380, gray]
+    icon: 🧳
+    text: 'Still in the browser: balances and bought rooms, under the player’s ID, and cube.giveCubles() in the console grants demo cubles. Nothing is paid for yet, so a free cuble costs nobody anything'
+    fresh: true
+  - id: a-shelved
+    type: sticky
+    updated: [2026-12-11T15:30:08.000Z, agent:cube]
+    box: [11708, 6520, 380, yellow]
+    icon: 📦
+    text: 'Shelved, in order: wallets in the world’s Durable Object, a sold room showing to everyone at once; the public ledger, a nightly snapshot of who owns what; paying through Polar, which ends free cubles. The plan waits in docs/cube-payments/'
+    fresh: true
+  - id: a-together
+    type: sticky
+    updated: [2026-12-11T15:30:09.000Z, agent:cube]
+    box: [11708, 6790, 380, yellow]
+    icon: 👥
+    text: 'Vova, next on the same server: players who “see” each other by where they are in the cube'
+    fresh: true
+  - id: a-start-menu
+    type: image
+    updated: [2026-12-11T15:30:10.000Z, agent:cube]
+    box: [12118, 6250, 960]
+    src: images/accounts-start-menu.webp
+    text: 'The start menu signed out, on the preview: Play, the one-click sign-in, About, and the privacy policy'
+    fresh: true
+  - id: l-accounts-paying
+    type: line
+    updated: [2026-12-11T15:30:11.000Z, agent:cube]
+    ends: [a-shelved, one-6]
+    text: 'answered: Polar'
+    fresh: true
+  - id: l-accounts-together
+    type: line
+    updated: [2026-12-11T15:30:12.000Z, agent:cube]
+    ends: [a-together, doors-who-sees]
+    text: a second player arrives
+    fresh: true

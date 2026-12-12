@@ -37,7 +37,10 @@ export type Start = Posed &
     ashore: 'asleep' | 'awake' | null;
   };
 
-/** Whether the URL already says where the walk starts, passing the menu by. */
+/**
+ * Whether the URL already says where the walk starts — a script's `?play`, a
+ * cheat, or any fragment — so the start menu is passed by.
+ */
 export const startsItself = (
   query: URLSearchParams,
   fragment: string,

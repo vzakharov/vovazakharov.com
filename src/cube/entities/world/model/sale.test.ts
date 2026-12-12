@@ -19,19 +19,22 @@ import {
   signPost,
 } from './sale';
 
+/** What floor `n`'s room costs a cubic metre, its side 5 m halved a floor. */
+const perCube = (n: number): number => priceOf(n) / (5 / 2 ** (n - 1)) ** 3;
+
 describe('priceOf', () => {
-  it('prices floor 2 at $10M and every floor at the same $/m³', () => {
-    assert.equal(priceOf(2), 10_000_000);
-    assert.equal(priceOf(3), 1_250_000);
-    assert.ok(Math.abs(priceOf(8) - 38.147) < 0.001);
-    const perCube = (n: number) => priceOf(n) / (5 / 2 ** (n - 1)) ** 3;
+  it('prices floor 2 at 10M cubles and every floor at the same rate per m³, to the whole cuble', () => {
+    assert.deepEqual(
+      [2, 3, 4, 5, 6, 7, 8].map((n) => priceOf(n)),
+      [10_000_000, 1_250_000, 156_250, 19_531, 2441, 305, 38],
+    );
     for (const n of [5, 8]) {
-      assert.ok(Math.abs(perCube(n) / perCube(2) - 1) < 1e-12);
+      assert.ok(Math.abs(perCube(n) / perCube(2) - 1) < 0.005);
     }
   });
 
-  it('sells floor 9 and every floor below at $4.99', () => {
-    for (const n of [9, 10, 30]) assert.equal(priceOf(n), 4.99);
+  it('sells floor 9 and every floor below at 5 cubles', () => {
+    for (const n of [9, 10, 30]) assert.equal(priceOf(n), 5);
   });
 });
 

@@ -12,6 +12,8 @@ export default {
     'src/*/scripts/*.ts',
     // Steiger has no knip plugin.
     'steiger.config.mjs',
+    // Each Worker's `main`, named in its `wrangler.jsonc`.
+    'backends/*/index.ts',
     // Named by string in `sites/site-next-config.ts`, as `createNextIntlPlugin` wants.
     'src/kernel/shared/i18n/request.ts',
     // `src/board/scripts/board.ts` bundles the page from an entry it writes

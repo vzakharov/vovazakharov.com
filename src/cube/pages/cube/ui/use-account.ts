@@ -1,0 +1,55 @@
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+
+import { installConsole } from '@/cube/shared/console';
+import {
+  boot,
+  give,
+  type Held,
+  heldNow,
+  NOBODY,
+  subscribe,
+} from '@/cube/features/account';
+
+/** What `cube.giveCubles()` gives when asked for no count. */
+const GIFT = 1000;
+
+const nobody = (): Held => NOBODY;
+
+/**
+ * The player's account on this page. The static HTML and hydration see
+ * nobody; the account boots in this hook's effect.
+ */
+export function useHeld(): Held {
+  useEffect(boot, []);
+  return useSyncExternalStore(subscribe, heldNow, nobody);
+}
+
+/**
+ * The player's account, and the console's `cube.giveCubles(n)` and
+ * `cube.account()`, each calling `open` to show it.
+ */
+export function useAccount(open: () => void): Held {
+  const held = useHeld();
+  const openRef = useRef(open);
+  useEffect(() => {
+    openRef.current = open;
+  });
+
+  useEffect(() => {
+    const installed = installConsole({
+      giveCubles: (count: unknown = GIFT) => {
+        const balance = give(count);
+        openRef.current();
+        return balance ?? 'The cubles wait for you: sign in.';
+      },
+      account: () => {
+        openRef.current();
+      },
+    });
+    return () => {
+      installed.dispose();
+    };
+  }, []);
+
+  return held;
+}

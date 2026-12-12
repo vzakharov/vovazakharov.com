@@ -82,18 +82,10 @@ const policiesFor = (app: string) => {
       allow: { to: { element: { type: layer, captured: { appName: apps } } } },
     })),
     // The app layer sits above every other, so it may enter any.
-    {
-      from: { element: { type: 'app', captured: { appName: app } } },
-      allow: {
-        to: {
-          element: {
-            types: { anyOf: [...SLICED_LAYERS, 'shared'] },
-            captured: { appName: apps },
-            fileInternalPath: PUBLIC_API,
-          },
-        },
-      },
-    },
+    ...throughApi('app', app, {
+      types: { anyOf: [...SLICED_LAYERS, 'shared'] },
+      captured: { appName: apps },
+    }),
     {
       from: {
         element: {
@@ -131,15 +123,20 @@ const policiesFor = (app: string) => {
 
 export const boundariesConfig: Config = {
   plugins: { boundaries: boundariesPlugin },
-  files: ['src/**/*.{ts,tsx}', 'sites/*/app/**/*.{ts,tsx}'],
+  files: [
+    'src/**/*.{ts,tsx}',
+    'sites/*/app/**/*.{ts,tsx}',
+    'backends/*/**/*.ts',
+  ],
   settings: {
     'boundaries/elements': [
-      // A site's router, `sites/<site>/app/`, belongs to no app, so it is an
-      // element type of its own: the policies below let it enter any app's
-      // public API, and none lets anything import it.
+      // A router — a site's `sites/<site>/app/`, a backend's `backends/<name>/` —
+      // belongs to no app, so it is an element type of its own: the policies
+      // below let it enter any app's public API, and none lets anything
+      // import it.
       {
         type: 'router',
-        pattern: ['sites/*/app'],
+        pattern: ['sites/*/app', 'backends/*'],
         capture: ['siteName'],
         partialMatch: true,
       },

@@ -84,6 +84,9 @@ export type Numbered = { number: number };
 /** The short name a thing is shown or logged under. */
 export type Labeled = { label: string };
 
+/** What a control does when pressed. */
+export type Clickable = { onClick: () => void };
+
 /** An absolute address. */
 export type WithUrl = { url: string };
 
@@ -101,6 +104,9 @@ export type WithOnError = { onError: (error: Error) => void };
 
 /** Hears that whoever is looking at the holder — a dialog — asked to close it. */
 export type WithOnClose = { onClose: () => void };
+
+/** A window its owner opens, and is told to close. */
+export type Openable = WithOnClose & { opened: boolean };
 
 /** A scene a script waits on: resolves once its first frame is drawn. */
 export type Readying = { ready: () => Promise<void> };

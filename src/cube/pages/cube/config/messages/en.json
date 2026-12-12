@@ -41,7 +41,8 @@
     },
     "atlas": {
       "corner": "Map of this floor: tap to see all of it"
-    }
+    },
+    "menu": "Menu"
   },
   "atlas": {
     "corner": "Map of this floor: click to see all of it",
@@ -68,6 +69,7 @@
       "yours": "Sold"
     },
     "sold": "Yours",
+    "cubles": "cubles",
     "hint": "Press E to see the offer",
     "hintYours": "Press E to see your room",
     "title": "A room on floor {floor}",
@@ -76,16 +78,42 @@
     "paid": "Bought for {price}",
     "size": "{side} m a side, {height} m to the ceiling",
     "buy": "Buy",
-    "demo": "A demo: nothing is charged, and the room is yours only until the page reloads.",
+    "held": "You hold {balance}",
+    "short": "Not enough cubles. Type cube.giveCubles() in the browser’s console for more.",
+    "nobody": "Buying takes cubles. Type cube.giveCubles() in the browser’s console to get some.",
+    "demo": "A demo: cubles are free for now, and they and your rooms live only in this browser.",
     "close": "Close"
+  },
+  "account": {
+    "titleIn": "Your account",
+    "titleOut": "Your account in the cube",
+    "pending": "{count} cubles are waiting for you.",
+    "why": "Sign in to keep what you change in the world.",
+    "unstorable": "This browser keeps nothing: sign in again when you come back.",
+    "id": "Account {id}",
+    "logOut": "Sign out",
+    "close": "Close",
+    "cancel": "Cancel",
+    "google": "Sign in with Google",
+    "waiting": "Google’s window asks you to choose your account and allow the cube a hidden folder in your Google Drive that only the cube can open: the cube keeps your key there.",
+    "busy": "One moment…",
+    "refused": "This Google account’s cube key is gone from your Drive. Start over with a new one? What the old one holds stays in the world, under an ID nobody can trace back to you.",
+    "startOver": "Start over",
+    "banned": "This Google account may not enter the cube.",
+    "erase": "Delete my data",
+    "eraseWhy": "This deletes your cube key from your Google Drive and retires it. Your cubles and rooms stay in the world under an ID nobody can trace back to you, so you can’t have them back. Sign in with Google to go on.",
+    "erased": "Your data is deleted.",
+    "failed": "That didn’t work: {message}"
   },
   "menu": {
     "title": "The Cube",
     "play": "Play",
+    "continue": "Continue",
+    "account": "Account",
     "about": "About",
     "aboutText": [
       "The Cube is a game you play in the browser: a cube of rooms, one world for everyone in it — what you see from a spot is what anyone standing there sees at that moment.",
-      "Soon you will be able to sign in with Google, for an account that keeps the lasting changes you make to the game’s world.",
+      "Signing in with Google gives you an account, which keeps the lasting changes you make to the game’s world. For now it keeps them in this browser alone.",
       "It needs a browser that draws with WebGPU, such as a recent Chrome, Edge or Safari."
     ],
     "close": "Close",

@@ -1,6 +1,8 @@
 import {
+  type Glyph,
   measure,
   paintStrokes,
+  placedAt,
   type Polyline,
   scrawled,
   scriptOf,
@@ -13,7 +15,7 @@ const WIDTH = 512;
 const HEIGHT = 256;
 const BORDER = 14;
 /** The nib's width, as a share of the capitals' height. */
-const NIB = 0.15;
+export const BOARD_NIB = 0.15;
 
 /** A board being lettered: its canvas, and the two ways ink goes on it. */
 type Lettered = {
@@ -30,15 +32,15 @@ type Lettered = {
     height: number,
   ) => void;
   /**
-   * `text` inked the same way, in the floor's script; given a `hand`,
-   * scrawled in it.
+   * `text` inked the same way, in the floor's script: after `lead` if given,
+   * and scrawled in `hand` if given.
    */
   write: (
     text: string,
     cap: number,
     colour: Rgb,
     height: number,
-    hand?: number,
+    how?: { lead?: Glyph; hand?: number },
   ) => void;
 };
 
@@ -67,17 +69,24 @@ export function letteredBoard(
       leftPixel: (WIDTH - wide * fit) / 2,
       baseline: tall * height + fit / 2,
       pixelsPerUnit: fit,
-      nibPixels: fit * NIB,
+      nibPixels: fit * BOARD_NIB,
       inkColour: cssRgb(colour),
     });
   };
   return {
     canvas,
     ink,
-    write: (text, cap, colour, height, hand) => {
-      const lines = strokes(text, script);
+    write: (text, cap, colour, height, { lead, hand } = {}) => {
+      const shift = lead?.advance ?? 0;
+      const lines = placedAt(strokes(text, script), 1, shift);
       const drawn = hand === undefined ? lines : scrawled(lines, hand);
-      ink(drawn, measure(text, script), cap, colour, height);
+      ink(
+        [...(lead?.lines ?? []), ...drawn],
+        shift + measure(text, script),
+        cap,
+        colour,
+        height,
+      );
     },
   };
 }

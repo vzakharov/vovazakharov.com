@@ -1,0 +1,51 @@
+// Google's "Sign in with Google" button, dark theme, as its branding
+// guidelines draw it: every colour and the G's proportions are theirs to set,
+// which is why they are literals here rather than the cube's own.
+.button {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #8e918f;
+  border-radius: 20px;
+  background: #131314;
+  color: #e3e3e3;
+  font:
+    500 14px / 20px Roboto,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.25px;
+  cursor: pointer;
+
+  &:hover {
+    background: #202124;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #a8c7fa;
+    outline-offset: 2px;
+  }
+}
+
+.g {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.red {
+  fill: #ea4335;
+}
+
+.blue {
+  fill: #4285f4;
+}
+
+.yellow {
+  fill: #fbbc05;
+}
+
+.green {
+  fill: #34a853;
+}

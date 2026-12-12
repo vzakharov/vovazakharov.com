@@ -3,19 +3,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
+import { pick } from '@/kernel/shared/lib/collections';
 
 import {
+  type Holdings,
+  priceOf,
   roomKey,
   type Signed,
   type SignKind,
-  type SignMount,
 } from '@/cube/entities/world';
+import { buy as buyRoom } from '@/cube/features/account';
 import { Atlas, type AtlasCopy } from '@/cube/features/atlas';
 import type { Said } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
 import { PLAY_QUERY } from '../lib/play';
 import { startOf } from '../lib/start';
+import { AccountDialog, type AccountWorded } from './account-dialog';
 import classes from './cube.module.scss';
 import type { Selling } from './cube-mesh';
 import { FrameRate } from './frame-rate';
@@ -24,9 +28,10 @@ import type { QualityWay } from './quality';
 import { SaleOffer } from './sale-offer';
 import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
+import { useAccount } from './use-account';
 import { type Walk, walk, type Way } from './walk';
 
-type CubeCanvasProps = {
+type CubeCanvasProps = AccountWorded & {
   /** The canvas's accessible name. */
   canvas: string;
   /** The one line shown where the browser has no WebGPU. */
@@ -49,6 +54,13 @@ type CubeCanvasProps = {
   controls: (typeof COPY)['controls'];
   /** The map's names and lines. */
   atlas: AtlasCopy;
+  /** Whether the menu is over the walk, which holds the body still. */
+  paused: boolean;
+  /**
+   * Asks for the menu: Escape pressed with the pointer free and no dialog
+   * open, or, on a touch screen, which has no Escape, its menu button.
+   */
+  onMenu: () => void;
 };
 
 /** The canvas the cube draws into, filling the viewport. */
@@ -61,9 +73,12 @@ export function CubeCanvas({
   pill: pillCopy,
   door: doorCopy,
   offer: offerCopy,
+  account: accountCopy,
   tapped,
   controls,
   atlas: atlasCopy,
+  paused,
+  onMenu,
 }: CubeCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [failure, setFailure] = useState<Error | null>(null);
@@ -84,14 +99,21 @@ export function CubeCanvas({
   const [toldControls, setToldControls] = useState(false);
   /** Whether the body answers the controls: awake, and no scene playing. */
   const [free, setFree] = useState(false);
-  /** Whether an offer is open, read by every frame. */
+  /** Whether a dialog is open, read by every frame. */
   const offeringRef = useRef(false);
   const [offer, setOffer] = useState<Signed | null>(null);
-  /**
-   * The rooms bought on this page, each where its sign hung: held for the
-   * page's life alone, the purchase being a demo that charges nothing.
-   */
-  const holdingsRef = useRef(new Map<string, SignMount>());
+  const [accountOpen, setAccountOpen] = useState(false);
+  const openAccount = () => {
+    offeringRef.current = true;
+    setAccountOpen(true);
+  };
+  const held = useAccount(openAccount);
+  const {
+    identity,
+    wallet: { holdings, balance },
+  } = held;
+  /** The rooms the player holds, each where its sign hung, read by every mesh build. */
+  const holdingsRef = useRef<Holdings>(holdings);
   const sceneRef = useRef<Walk | null>(null);
   /** Counts the browser's steps through history, each a walk from its URL. */
   const [visit, setVisit] = useState(0);
@@ -112,14 +134,46 @@ export function CubeCanvas({
     setOffer(null);
   };
 
+  const closeAccount = () => {
+    offeringRef.current = false;
+    setAccountOpen(false);
+  };
+
   const buy = () => {
     if (offer === null) return;
     const { room, sign } = offer;
     const { at, facing, onPost } = sign;
-    holdingsRef.current.set(roomKey(room), { at, facing, onPost });
-    sceneRef.current?.refresh();
+    buyRoom(roomKey(room), { at, facing, onPost }, priceOf(room.n));
     setOffer({ room, sign: { ...sign, kind: 'yours' } });
   };
+
+  const pausedRef = useRef(paused);
+  const onMenuRef = useRef(onMenu);
+  useEffect(() => {
+    pausedRef.current = paused;
+    onMenuRef.current = onMenu;
+  });
+
+  // While the pointer is held, the browser takes Escape to free it, so the
+  // menu takes a second one.
+  useEffect(() => {
+    const escape = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape' || event.repeat) return;
+      if (document.pointerLockElement !== null) return;
+      if (offeringRef.current || pausedRef.current) return;
+      onMenuRef.current();
+    };
+    globalThis.addEventListener('keydown', escape);
+    return () => {
+      globalThis.removeEventListener('keydown', escape);
+    };
+  }, []);
+
+  // A login, a logout or a purchase redraws the signs.
+  useEffect(() => {
+    holdingsRef.current = holdings;
+    sceneRef.current?.refresh();
+  }, [holdings]);
 
   /** A question's answer as a button, named by its key or, on a touch screen, by what it does. */
   const answerKey = (said: Said, key: string) => (
@@ -166,7 +220,7 @@ export function CubeCanvas({
               offeringRef.current = true;
               setOffer(signed);
             },
-            offering: () => offeringRef.current,
+            offering: () => offeringRef.current || pausedRef.current,
           },
         );
       })
@@ -226,6 +280,11 @@ export function CubeCanvas({
           {fillSlots(floorLine, { floor })}
         </p>
       )}
+      {touch && free && !paused && (
+        <button type="button" className={classes['menu']} onClick={onMenu}>
+          {tapped.menu}
+        </button>
+      )}
       <FrameRate {...{ passTimes, timing }} />
       <Atlas {...{ here, touch }} copy={hints.atlas} />
       <p className={classes['hint']} aria-live="polite">
@@ -250,9 +309,17 @@ export function CubeCanvas({
       )}
       <SaleOffer
         {...{ offer }}
+        balance={identity === null ? null : balance}
         onBuy={buy}
         onClose={closeOffer}
         copy={offerCopy}
+      />
+      <AccountDialog
+        opened={accountOpen}
+        account={held}
+        copy={accountCopy}
+        {...pick(offerCopy, 'cubles')}
+        onClose={closeAccount}
       />
     </>
   );

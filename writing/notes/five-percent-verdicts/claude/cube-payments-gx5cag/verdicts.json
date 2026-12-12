@@ -1,0 +1,29 @@
+{
+  "pr": 291,
+  "verdicts": [
+    {
+      "comment": 4881646233,
+      "about": "one sign-in window for Google and Drive, through an implicit-flow popup",
+      "verdict": 0.7,
+      "why": "Operator liked it (\"hm, sounds good\") and asked what the catch is before taking it; the answer and the go-ahead are still open."
+    },
+    {
+      "comment": 4881646247,
+      "about": "deploy the cube's Worker only when it changed, so vova never waits on it",
+      "verdict": 1,
+      "why": "Taken whole: \"yep sounds worth it\". Built keyed on the bundle's hash rather than a path list."
+    },
+    {
+      "comment": 4890661923,
+      "about": "Workers Logs keep players' IPs the privacy policy never mentions",
+      "verdict": 0.8,
+      "why": "Gap accepted, but the operator took the alternative the proposal named (\"ok add the line in the privacy policy\") over its lead fix, so invocation logs stay on and the policy discloses them."
+    },
+    {
+      "comment": 4898733552,
+      "about": "name GitHub Pages' visitor-IP logs in the privacy policy too",
+      "verdict": 1,
+      "why": "Taken whole: \"ok let's put this one as well\", said in the session chat."
+    }
+  ]
+}

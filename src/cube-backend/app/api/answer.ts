@@ -1,0 +1,158 @@
+import { z } from 'zod';
+
+import {
+  base64urlBytes,
+  SESSION_REQUEST,
+  SIGNED,
+} from '@/cube/shared/backend-protocol';
+
+import { digest, keyed } from '@/cube-backend/shared/crypto';
+import {
+  UnverifiedError,
+  verifiedGoogleId,
+} from '@/cube-backend/shared/google';
+import { errorFields, type Logger } from '@/cube-backend/shared/log';
+import type { AskAccount } from '@/cube-backend/entities/account';
+
+import { sealed } from './sealed';
+
+/** What answering a request reads beyond the request itself. */
+export type Answering = {
+  /** S, the key every ID and token is made under. */
+  secret: string;
+  ask: AskAccount;
+  now: Date;
+  /** The request's logger, to which answering adds the route. */
+  log: Logger;
+};
+
+/** The pages that may call the Worker from a browser. */
+const ORIGINS = new Set([
+  'https://vovazakharov.com',
+  'https://preview.vovazakharov.com',
+  'https://preview2.vovazakharov.com',
+  'http://localhost:3000',
+]);
+
+/** The CORS headers that let `request`'s page read the answer, if it may. */
+function corsOf(request: Request): Record<string, string> {
+  const origin = request.headers.get('Origin');
+  if (origin === null || !ORIGINS.has(origin)) return { Vary: 'Origin' };
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'POST',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    Vary: 'Origin',
+  };
+}
+
+/** The account record's address, A = HMAC(S, "account" ‖ googleId). */
+const addressOf = async (secret: string, googleId: string): Promise<string> =>
+  keyed(secret, 'account', googleId);
+
+/**
+ * `POST /session`: admits the cube key at the Google account's record, and
+ * answers with the public ID HMAC(S, "id" ‖ googleId ‖ key) and a session.
+ */
+async function session(body: unknown, context: Answering): Promise<Response> {
+  const { token, key } = SESSION_REQUEST.parse(body);
+  const googleId = await verifiedGoogleId(token);
+  const bytes = base64urlBytes(key);
+  const { refusal } = await context.ask(
+    await addressOf(context.secret, googleId),
+    {
+      command: 'admit',
+      hash: await digest(bytes),
+    },
+  );
+  if (refusal !== null) {
+    context.log.info('refused', { reason: refusal });
+    return Response.json({ reason: refusal }, { status: 403 });
+  }
+  const publicId = await keyed(context.secret, 'id', googleId, bytes);
+  return Response.json({
+    publicId,
+    session: await sealed(context.secret, publicId, context.now),
+  });
+}
+
+/**
+ * `POST /forget`: retires the key the Google account's record holds. The
+ * token alone authorises it, so a player whose key is gone can start over.
+ */
+async function forget(body: unknown, context: Answering): Promise<Response> {
+  const { token } = SIGNED.parse(body);
+  const googleId = await verifiedGoogleId(token);
+  await context.ask(await addressOf(context.secret, googleId), {
+    command: 'retire',
+  });
+  return new Response(null, { status: 204 });
+}
+
+const ROUTES: Record<
+  string,
+  (body: unknown, context: Answering) => Promise<Response>
+> = {
+  '/session': session,
+  '/forget': forget,
+};
+
+/**
+ * The status answering a failure that is the caller's fault: a body that
+ * does not parse, or a token Google does not vouch for. Null for the
+ * Worker's own.
+ */
+function callerStatusOf(error: unknown): number | null {
+  if (error instanceof z.ZodError || error instanceof SyntaxError) return 400;
+  if (error instanceof UnverifiedError) return 401;
+  return null;
+}
+
+/**
+ * The Worker's own failure, logged, and answered with a 500 the page can
+ * read: the runtime's own 500 carries no CORS header, so the page would see
+ * only a failed fetch.
+ */
+function failed(
+  error: unknown,
+  cors: Record<string, string>,
+  log: Logger,
+): Response {
+  log.error('failed', errorFields(error));
+  return Response.json(
+    { error: 'The cube’s server failed' },
+    { status: 500, headers: cors },
+  );
+}
+
+/** The Worker's answer to `request`, readable by the pages it serves. */
+export async function answer(
+  request: Request,
+  context: Answering,
+): Promise<Response> {
+  const cors = corsOf(request);
+  if (request.method === 'OPTIONS')
+    return new Response(null, { status: 204, headers: cors });
+  const { pathname } = new URL(request.url);
+  const route = ROUTES[pathname];
+  if (route === undefined || request.method !== 'POST') {
+    return Response.json(
+      { error: 'Not found' },
+      { status: 404, headers: cors },
+    );
+  }
+  const log = context.log.with({ route: pathname });
+  try {
+    const response = await route(await request.json(), { ...context, log });
+    for (const [name, value] of Object.entries(cors))
+      response.headers.set(name, value);
+    return response;
+  } catch (error) {
+    const status = callerStatusOf(error);
+    if (status === null || !(error instanceof Error))
+      return failed(error, cors, log);
+    const { message } = error;
+    log.warn('turned away', { status, message });
+    return Response.json({ error: message }, { status, headers: cors });
+  }
+}
