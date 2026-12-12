@@ -1,6 +1,6 @@
 ---
 description: What vovazakharov.com and the cube keep about you, why, and how to have it deleted.
-date: 2026-12-11
+date: 2026-12-12
 author: vova
 ---
 
@@ -30,7 +30,7 @@ To know which key is yours, the server keeps an account record. It is filed unde
 
 The cube’s account window shows you your player ID. Your cubles and rooms are still kept in your browser for now, under that ID.
 
-The cube’s server runs on [Cloudflare Workers](https://www.cloudflare.com/privacypolicy/), and the account record is stored there.
+The cube’s server runs on [Cloudflare Workers](https://www.cloudflare.com/privacypolicy/), and the account record is stored there. Cloudflare also keeps a log of each request your browser makes to that server, your IP address included, for up to 7 days, so that when something breaks I can see what happened.
 
 ## In your browser
 
