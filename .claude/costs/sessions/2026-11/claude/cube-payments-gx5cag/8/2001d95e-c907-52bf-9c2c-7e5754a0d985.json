@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 111,
+    "inputTokens": 140,
     "cacheWrite5mTokens": 133558,
-    "cacheWrite1hTokens": 119474,
-    "cacheReadTokens": 7006644,
-    "outputTokens": 20813,
-    "thinkingTokens": 6782,
-    "responses": 55,
-    "costUsd": 3.4416148
+    "cacheWrite1hTokens": 134353,
+    "cacheReadTokens": 9757141,
+    "outputTokens": 25950,
+    "thinkingTokens": 7759,
+    "responses": 70,
+    "costUsd": 4.2136021999999995
   },
   "estimate": {
     "at": "2026-12-12T13:39:53.586Z",
@@ -54,18 +54,18 @@
   "url": "https://claude.ai/code/session_01DaohkF9NMo4TVTqb7mHFYG",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-12T13:39:14.851Z",
-  "lastResponseAt": "2026-12-12T13:50:57.843Z",
+  "lastResponseAt": "2026-12-12T14:13:50.842Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 63,
+    "inputTokens": 92,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 119474,
-    "cacheReadTokens": 4310874,
-    "outputTokens": 10571,
-    "thinkingTokens": 2114,
-    "responses": 31,
-    "costUsd": 2.0296388
+    "cacheWrite1hTokens": 134353,
+    "cacheReadTokens": 7061371,
+    "outputTokens": 15708,
+    "thinkingTokens": 3091,
+    "responses": 46,
+    "costUsd": 2.8016262
   },
   "subagents": {
     "inputTokens": 48,
@@ -79,27 +79,27 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 111,
+      "inputTokens": 140,
       "cacheWrite5mTokens": 133558,
-      "cacheWrite1hTokens": 119474,
-      "cacheReadTokens": 7006644,
-      "outputTokens": 20813,
-      "thinkingTokens": 6782,
-      "responses": 55,
-      "costUsd": 3.4416148
+      "cacheWrite1hTokens": 134353,
+      "cacheReadTokens": 9757141,
+      "outputTokens": 25950,
+      "thinkingTokens": 7759,
+      "responses": 70,
+      "costUsd": 4.2136021999999995
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 54,
-    "matched": 54,
-    "matchedTableUsd": 3.3014173999999996,
-    "matchedEventUsd": 3.3014173999999996,
+    "events": 69,
+    "matched": 69,
+    "matchedTableUsd": 4.139980399999999,
+    "matchedEventUsd": 4.139980399999999,
     "unseen": {}
   },
   "operatorWords": {
-    "chat": 20,
+    "chat": 46,
     "review": 227,
     "threads": 0
   },
@@ -125,7 +125,7 @@
   },
   "threadPosts": {},
   "branchLines": {
-    ".md": 3886,
+    ".md": 3013,
     ".py": 34,
     ".gitattributes": 5,
     ".yml": 95,

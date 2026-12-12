@@ -6,11 +6,13 @@ author: vova
 
 # Privacy policy
 
-This is my personal site. Reading it needs no account, and the only thing it records about a visit is the statistics below. [The cube](/cube), the shared 3D world on this site, is where an account comes in, and most of this page is about it.
+This is my personal site. Reading it needs no account, and the only thing I record about a visit is the statistics below. [The cube](/cube), the shared 3D world on this site, is where an account comes in, and most of this page is about it.
 
 ## Visit statistics
 
 I count visits with my own copy of [Umami](https://umami.is), hosted at stats.vovazakharov.com. It sets no cookies and records the page viewed, the site you came from, your browser and device type, and your country. It keeps no IP address and builds no profile of you.
+
+The site itself is served by GitHub Pages, and GitHub logs the IP address of every visitor for security, whether or not you have a GitHub account. That is under [GitHub’s own privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 ## Signing in to the cube with Google
 

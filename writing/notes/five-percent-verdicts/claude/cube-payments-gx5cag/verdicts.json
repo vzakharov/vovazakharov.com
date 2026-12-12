@@ -18,6 +18,12 @@
       "about": "Workers Logs keep players' IPs the privacy policy never mentions",
       "verdict": 0.8,
       "why": "Gap accepted, but the operator took the alternative the proposal named (\"ok add the line in the privacy policy\") over its lead fix, so invocation logs stay on and the policy discloses them."
+    },
+    {
+      "comment": 4898733552,
+      "about": "name GitHub Pages' visitor-IP logs in the privacy policy too",
+      "verdict": 1,
+      "why": "Taken whole: \"ok let's put this one as well\", said in the session chat."
     }
   ]
 }
