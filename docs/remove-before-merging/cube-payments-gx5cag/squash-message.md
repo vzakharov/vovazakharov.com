@@ -22,7 +22,9 @@ server secret into the player's public ID, so nothing stored ties the
 two. Each account's record, a Durable Object filed under another keyed
 hash, admits one key and remembers retired ones and bans. "Delete my
 data" drops the key from Drive and retires it: nobody can make that ID
-again. The privacy policy describes all of it.
+again. The privacy policy describes all of it, and that the Worker's
+request logs on Cloudflare and GitHub Pages' own logs keep visitors' IP
+addresses.
 
 Balances and rooms still live in the browser under the public ID, and
 cube.giveCubles() still mints them freely, until the world's server
