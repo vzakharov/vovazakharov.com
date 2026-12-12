@@ -1,0 +1,124 @@
+{
+  "total": {
+    "inputTokens": 10,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 59516,
+    "cacheReadTokens": 514768,
+    "outputTokens": 1593,
+    "thinkingTokens": 119,
+    "responses": 5,
+    "costUsd": 0.6109816000000001
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": null,
+    "endedOn": null,
+    "endedAt": null,
+    "contextTokens": null,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 59516,
+      "cacheReadTokens": 514768,
+      "outputTokens": 1593,
+      "thinkingTokens": 119,
+      "responses": 5,
+      "costUsd": 0.6109816000000001
+    }
+  },
+  "sessionId": "2001d95e-c907-52bf-9c2c-7e5754a0d985",
+  "branch": "claude/cube-payments-gx5cag",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/handle and finalize claude/cube-payments-gx5cag",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkF9NMo4TVTqb7mHFYG",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-12T13:39:14.851Z",
+  "lastResponseAt": "2026-12-12T13:39:26.525Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 10,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 59516,
+    "cacheReadTokens": 514768,
+    "outputTokens": 1593,
+    "thinkingTokens": 119,
+    "responses": 5,
+    "costUsd": 0.6109816000000001
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 59516,
+      "cacheReadTokens": 514768,
+      "outputTokens": 1593,
+      "thinkingTokens": 119,
+      "responses": 5,
+      "costUsd": 0.6109816000000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 5,
+    "matched": 5,
+    "matchedTableUsd": 0.6109816000000001,
+    "matchedEventUsd": 0.6109816000000001,
+    "unseen": {}
+  },
+  "operatorWords": {
+    "chat": 20,
+    "review": 227,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "PRR_kwDOQXZBKM8AAAABdYGKYQ": 20,
+    "PRR_kwDOQXZBKM8AAAABdvr_zQ": 18,
+    "PRR_kwDOQXZBKM8AAAABd1TV5w": 18,
+    "PRRC_kwDOQXZBKM8AAAABIzikeQ": 47,
+    "PRRC_kwDOQXZBKM8AAAABIzsmOA": 4,
+    "PRRC_kwDOQXZBKM8AAAABIztXBQ": 1,
+    "PRRC_kwDOQXZBKM8AAAABIzuBAw": 10,
+    "PRRC_kwDOQXZBKM8AAAABIzuv-g": 8,
+    "PRRC_kwDOQXZBKM8AAAABIzvjcg": 25,
+    "PRRC_kwDOQXZBKM8AAAABIzwPYw": 9,
+    "PRRC_kwDOQXZBKM8AAAABIzxoLg": 8,
+    "PRRC_kwDOQXZBKM8AAAABIzyYkg": 11,
+    "PRRC_kwDOQXZBKM8AAAABIz0BCQ": 5,
+    "PRRC_kwDOQXZBKM8AAAABI2RuDQ": 10,
+    "PRRC_kwDOQXZBKM8AAAABI2Ss7w": 15,
+    "PRRC_kwDOQXZBKM8AAAABI2qq7w": 6,
+    "PRRC_kwDOQXZBKM8AAAABI2rV5A": 4,
+    "PRRC_kwDOQXZBKM8AAAABI_yFPw": 8
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 4502,
+    ".py": 34,
+    ".gitattributes": 5,
+    ".yml": 95,
+    ".prettierignore": 9,
+    ".ts": 2226,
+    ".jsonc": 28,
+    ".html": 217,
+    ".json": 131,
+    ".yaml": 1226,
+    ".sh": 2,
+    ".tsx": 502,
+    ".sql": 7,
+    ".js": 10,
+    ".scss": 103
+  }
+}
