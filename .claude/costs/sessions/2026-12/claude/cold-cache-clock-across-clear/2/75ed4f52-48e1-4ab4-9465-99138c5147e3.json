@@ -1,15 +1,27 @@
 {
   "total": {
-    "inputTokens": 19,
+    "inputTokens": 23,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 65470,
-    "cacheReadTokens": 1087334,
-    "outputTokens": 5889,
-    "thinkingTokens": 768,
-    "responses": 10,
-    "costUsd": 0.8590828000000001
+    "cacheWrite1hTokens": 67922,
+    "cacheReadTokens": 1342654,
+    "outputTokens": 7096,
+    "thinkingTokens": 1215,
+    "responses": 12,
+    "costUsd": 0.9539188000000001
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-12T13:59:06.248Z",
+    "subjectLine": "docs: revive summary of a cold session",
+    "parts": [
+      {
+        "hours": 0.25,
+        "grade": "middle",
+        "role": "prompter",
+        "comment": "condensing a cold transcript into a resumable brief is routine context work with a fixed shape"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "Write",
     "endedOn": "docs/remove-before-merging/cold-cache-clock-across-clear/revive.md",
@@ -34,18 +46,18 @@
   "url": "https://claude.ai/code/session_01WLCYzxoU8wRyeNfUxmnCBa",
   "operator": null,
   "firstResponseAt": "2026-12-10T17:49:26.253Z",
-  "lastResponseAt": "2026-12-10T17:50:17.920Z",
+  "lastResponseAt": "2026-12-10T18:45:40.011Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 19,
+    "inputTokens": 23,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 65470,
-    "cacheReadTokens": 1087334,
-    "outputTokens": 5889,
-    "thinkingTokens": 768,
-    "responses": 10,
-    "costUsd": 0.8590828000000001
+    "cacheWrite1hTokens": 67922,
+    "cacheReadTokens": 1342654,
+    "outputTokens": 7096,
+    "thinkingTokens": 1215,
+    "responses": 12,
+    "costUsd": 0.9539188000000001
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,14 +71,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 19,
+      "inputTokens": 23,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 65470,
-      "cacheReadTokens": 1087334,
-      "outputTokens": 5889,
-      "thinkingTokens": 768,
-      "responses": 10,
-      "costUsd": 0.8590828000000001
+      "cacheWrite1hTokens": 67922,
+      "cacheReadTokens": 1342654,
+      "outputTokens": 7096,
+      "thinkingTokens": 1215,
+      "responses": 12,
+      "costUsd": 0.9539188000000001
     }
   },
   "warnings": [],
@@ -80,7 +92,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 4,
+    ".md": 877,
     ".py": 26
   }
 }
