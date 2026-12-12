@@ -10,20 +10,14 @@
     "costUsd": 0.9539188000000001
   },
   "estimate": {
-    "at": "2026-12-10T17:50:22.066Z",
-    "subjectLine": "docs: revive the cold session and weigh repo-vs-database for the cube",
+    "at": "2026-12-12T13:59:06.248Z",
+    "subjectLine": "docs: revive summary of a cold session",
     "parts": [
       {
-        "hours": 0.5,
-        "grade": "senior",
-        "role": "architect",
-        "comment": "judging whether repo-held state fits a payments design takes someone who has run both"
-      },
-      {
-        "hours": 0.5,
+        "hours": 0.25,
         "grade": "middle",
-        "role": "analyst",
-        "comment": "rebuilding a 20-turn thread across three branches is reading work"
+        "role": "prompter",
+        "comment": "condensing a cold transcript into a resumable brief is routine context work with a fixed shape"
       }
     ],
     "comment": null
