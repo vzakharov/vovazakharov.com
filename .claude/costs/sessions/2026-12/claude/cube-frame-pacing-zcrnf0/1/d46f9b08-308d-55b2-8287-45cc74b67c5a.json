@@ -1,0 +1,98 @@
+{
+  "total": {
+    "inputTokens": 108,
+    "cacheWrite5mTokens": 151749,
+    "cacheWrite1hTokens": 190605,
+    "cacheReadTokens": 9311442,
+    "outputTokens": 50866,
+    "thinkingTokens": 25809,
+    "responses": 55,
+    "costUsd": 8.464962399999997
+  },
+  "estimate": {
+    "at": "2026-12-14T16:29:50.435Z",
+    "subjectLine": "perf: pace the cube's frames to 60 a second and stop them under the menu",
+    "parts": [
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "Finding where a frame's GPU time goes, then pacing a render loop to the display without judder, is GPU-budget work that takes someone who knows vsync and tile renderers"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-14T16:20:45.423Z",
+    "contextTokens": 109068,
+    "spend": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 48019,
+      "cacheReadTokens": 157207,
+      "outputTokens": 773,
+      "thinkingTokens": 68,
+      "responses": 2,
+      "costUsd": 0.8306974
+    }
+  },
+  "sessionId": "d46f9b08-308d-55b2-8287-45cc74b67c5a",
+  "branch": "claude/cube-frame-pacing-zcrnf0",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "the cube is such a hog: my mac is turning literally hot to touch while I'm playing, the fans go wild (I'm using Macs Fan Control), and the battery drains like c…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKDKiDNK417Wz7ux6a2",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-14T16:20:38.699Z",
+  "lastResponseAt": "2026-12-14T16:32:02.004Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 75,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 190605,
+    "cacheReadTokens": 7232563,
+    "outputTokens": 40064,
+    "thinkingTokens": 21611,
+    "responses": 38,
+    "costUsd": 6.0993526
+  },
+  "subagents": {
+    "inputTokens": 33,
+    "cacheWrite5mTokens": 151749,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 2078879,
+    "outputTokens": 10802,
+    "thinkingTokens": 4198,
+    "responses": 17,
+    "costUsd": 2.3656097999999997
+  },
+  "byRate": {
+    "claude-fable-5-2/standard": {
+      "inputTokens": 108,
+      "cacheWrite5mTokens": 151749,
+      "cacheWrite1hTokens": 190605,
+      "cacheReadTokens": 9311442,
+      "outputTokens": 50866,
+      "thinkingTokens": 25809,
+      "responses": 55,
+      "costUsd": 8.464962399999997
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 40,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".tsx": 8,
+    ".ts": 140
+  }
+}
