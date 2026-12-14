@@ -1,4 +1,4 @@
-/** The frames a second a paced loop draws on a display no faster than twice that. */
+/** The frames a second a paced loop draws, as near as `strideOf` brings a display to it. */
 const PACED_RATE = 60;
 
 /** Animation frames whose spacing the display's refresh is read from. */

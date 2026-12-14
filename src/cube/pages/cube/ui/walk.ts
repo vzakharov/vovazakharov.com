@@ -79,8 +79,7 @@ const RUN_TOLD_FOR = 6;
 /**
  * `open` hears a press on a sign in reach; `offering` whether one is open.
  * `setFloor` takes null out of doors, where no floor is underfoot; `setFree`
- * whether the body answers the controls, neither asleep nor in a scene;
- * `paused` whether the menu is over the walk, which stops its frames.
+ * whether the body answers the controls, neither asleep nor in a scene.
  */
 export type Hooks = Pausable & {
   setFloor: (n: number | null) => void;

@@ -33,8 +33,7 @@ const readingLines = ({ fps, interval, gpu }: Reading): string => {
  * The frames the cube draws each second, the mean time between them and,
  * where the GPU can time its passes, how long each stage of a frame takes
  * there, shown in a corner once `F` is pressed and gone on the next press. It
- * reads `frames` once a window, and runs, the GPU's timer with it, only while
- * shown.
+ * runs, the GPU's timer with it, only while shown.
  */
 export function FrameRate({
   passTimes,

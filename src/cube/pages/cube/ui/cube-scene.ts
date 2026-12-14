@@ -45,9 +45,9 @@ const noSign: SignOf = () => null;
 const airAt = (depth: number) => between((n) => themeOf(n).air, depth);
 
 /**
- * Draws the cube into `canvas` every animation frame from `options.start`,
- * moving the eye by `options.onFrame` and rebuilding the mesh whenever the
- * eye's room changes or `refresh` says a purchase has.
+ * Draws the cube into `canvas` from `options.start`, every animation frame
+ * its pace lets through, moving the eye by `options.onFrame` and rebuilding
+ * the mesh whenever the eye's room changes or `refresh` says a purchase has.
  */
 export function mountCube(
   canvas: HTMLCanvasElement,

@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 114,
-    "cacheWrite5mTokens": 151918,
+    "inputTokens": 121,
+    "cacheWrite5mTokens": 160813,
     "cacheWrite1hTokens": 190820,
-    "cacheReadTokens": 9711854,
-    "outputTokens": 51858,
-    "thinkingTokens": 26305,
-    "responses": 57,
-    "costUsd": 8.589902799999997
+    "cacheReadTokens": 10334792,
+    "outputTokens": 59757,
+    "thinkingTokens": 31771,
+    "responses": 61,
+    "costUsd": 9.119456399999997
   },
   "estimate": {
     "at": "2026-12-14T16:29:50.435Z",
@@ -46,7 +46,7 @@
   "url": "https://claude.ai/code/session_01MZoAKDKiDNK417Wz7ux6a2",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-14T16:20:38.699Z",
-  "lastResponseAt": "2026-12-14T16:32:10.939Z",
+  "lastResponseAt": "2026-12-14T16:33:37.407Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
@@ -60,25 +60,25 @@
     "costUsd": 6.158237199999999
   },
   "subagents": {
-    "inputTokens": 35,
-    "cacheWrite5mTokens": 151918,
+    "inputTokens": 42,
+    "cacheWrite5mTokens": 160813,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 2230628,
-    "outputTokens": 11652,
-    "thinkingTokens": 4614,
-    "responses": 18,
-    "costUsd": 2.4316655999999996
+    "cacheReadTokens": 2853566,
+    "outputTokens": 19551,
+    "thinkingTokens": 10080,
+    "responses": 22,
+    "costUsd": 2.9612191999999995
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 114,
-      "cacheWrite5mTokens": 151918,
+      "inputTokens": 121,
+      "cacheWrite5mTokens": 160813,
       "cacheWrite1hTokens": 190820,
-      "cacheReadTokens": 9711854,
-      "outputTokens": 51858,
-      "thinkingTokens": 26305,
-      "responses": 57,
-      "costUsd": 8.589902799999997
+      "cacheReadTokens": 10334792,
+      "outputTokens": 59757,
+      "thinkingTokens": 31771,
+      "responses": 61,
+      "costUsd": 9.119456399999997
     }
   },
   "warnings": [],
@@ -93,6 +93,6 @@
   "threadPosts": {},
   "branchLines": {
     ".tsx": 8,
-    ".ts": 140
+    ".ts": 141
   }
 }

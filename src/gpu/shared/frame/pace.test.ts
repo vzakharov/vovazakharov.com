@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { createPace, type Pace, strideOf } from './pace';
 
-/** How many of `count` animation frames `everyMs` apart from `start` `pace` draws. */
+/** How many `pace` draws of `count` animation frames `everyMs` apart, the first at `start`. */
 const drawnBy = (
   pace: Pace,
   everyMs: number,
