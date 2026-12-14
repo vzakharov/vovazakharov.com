@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 126,
+    "inputTokens": 139,
     "cacheWrite5mTokens": 162027,
-    "cacheWrite1hTokens": 195968,
-    "cacheReadTokens": 10997322,
-    "outputTokens": 62692,
-    "thinkingTokens": 32583,
-    "responses": 64,
-    "costUsd": 9.463910399999996
+    "cacheWrite1hTokens": 218957,
+    "cacheReadTokens": 12611923,
+    "outputTokens": 66570,
+    "thinkingTokens": 33449,
+    "responses": 70,
+    "costUsd": 10.309878600000001
   },
   "estimate": {
     "at": "2026-12-14T16:29:50.435Z",
@@ -42,22 +42,24 @@
   "branch": "claude/cube-frame-pacing-zcrnf0",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "the cube is such a hog: my mac is turning literally hot to touch while I'm playing, the fans go wild (I'm using Macs Fan Control), and the battery drains like c…",
-  "prs": [],
+  "prs": [
+    306
+  ],
   "url": "https://claude.ai/code/session_01MZoAKDKiDNK417Wz7ux6a2",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-14T16:20:38.699Z",
-  "lastResponseAt": "2026-12-14T16:34:20.640Z",
+  "lastResponseAt": "2026-12-14T16:35:09.089Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 82,
+    "inputTokens": 95,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 195968,
-    "cacheReadTokens": 7982943,
-    "outputTokens": 41254,
-    "thinkingTokens": 22012,
-    "responses": 41,
-    "costUsd": 6.3828926
+    "cacheWrite1hTokens": 218957,
+    "cacheReadTokens": 9597544,
+    "outputTokens": 45132,
+    "thinkingTokens": 22878,
+    "responses": 47,
+    "costUsd": 7.2288608000000005
   },
   "subagents": {
     "inputTokens": 44,
@@ -71,14 +73,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 126,
+      "inputTokens": 139,
       "cacheWrite5mTokens": 162027,
-      "cacheWrite1hTokens": 195968,
-      "cacheReadTokens": 10997322,
-      "outputTokens": 62692,
-      "thinkingTokens": 32583,
-      "responses": 64,
-      "costUsd": 9.463910399999996
+      "cacheWrite1hTokens": 218957,
+      "cacheReadTokens": 12611923,
+      "outputTokens": 66570,
+      "thinkingTokens": 33449,
+      "responses": 70,
+      "costUsd": 10.309878600000001
     }
   },
   "warnings": [],
@@ -93,6 +95,6 @@
   "threadPosts": {},
   "branchLines": {
     ".tsx": 7,
-    ".ts": 140
+    ".ts": 141
   }
 }
