@@ -1,6 +1,6 @@
 import { asError } from '@/kernel/shared/lib/error-class';
 
-import { heldTiming } from '@/gpu/shared/frame';
+import { createPace, heldTiming } from '@/gpu/shared/frame';
 
 import { clockAt } from '@/cube/shared/lib/clock';
 import { type Laddered, toCube } from '@/cube/entities/island';
@@ -45,9 +45,9 @@ const noSign: SignOf = () => null;
 const airAt = (depth: number) => between((n) => themeOf(n).air, depth);
 
 /**
- * Draws the cube into `canvas` every animation frame from `options.start`,
- * moving the eye by `options.onFrame` and rebuilding the mesh whenever the
- * eye's room changes or `refresh` says a purchase has.
+ * Draws the cube into `canvas` from `options.start`, every animation frame
+ * its pace lets through, moving the eye by `options.onFrame` and rebuilding
+ * the mesh whenever the eye's room changes or `refresh` says a purchase has.
  */
 export function mountCube(
   canvas: HTMLCanvasElement,
@@ -58,6 +58,7 @@ export function mountCube(
     onFrame,
     onHeard,
     now,
+    paused,
     onError,
     onUnsupported,
   }: CubeOptions,
@@ -112,6 +113,8 @@ export function mountCube(
   let uploadedPlaques: string | null = null;
   let building: { key: string; done: Promise<void> } | null = null;
   let frame = 0;
+  const pace = createPace();
+  let drawn = 0;
   let last = performance.now();
   let disposed = false;
   const firstFrame = Promise.withResolvers<void>();
@@ -251,7 +254,13 @@ export function mountCube(
     if (canvas.height !== height) canvas.height = height;
   };
 
+  // A frame passed over moves nothing, so the next one moves the eye by all
+  // the time since the last drawn.
   const tick = (time: number): void => {
+    if (paused() || !pace.due(time)) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
     const seconds = Math.min((time - last) / 1000, 0.1);
     last = time;
     const { outside, lens, ladderGone, ...next } = onFrame(
@@ -268,6 +277,7 @@ export function mountCube(
       outside === undefined ? null : { outside, lens: lens ?? OUTSIDE_LENS };
     resize();
     render();
+    drawn += 1;
     frame = requestAnimationFrame(tick);
   };
 
@@ -343,6 +353,7 @@ export function mountCube(
     },
     adapter: () => renderer?.adapter ?? 'none',
     ...timing.timed,
+    frames: () => drawn,
     hinted,
     refresh: () => {
       generation += 1;

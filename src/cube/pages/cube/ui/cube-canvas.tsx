@@ -125,6 +125,7 @@ export function CubeCanvas({
   const timing = useCallback((on: boolean) => {
     sceneRef.current?.timing(on);
   }, []);
+  const frames = useCallback(() => sceneRef.current?.frames() ?? 0, []);
   const here = useCallback(() => sceneRef.current?.here() ?? null, []);
   // Thrown while rendering, so the route's error boundary shows it.
   if (failure !== null) throw failure;
@@ -221,6 +222,7 @@ export function CubeCanvas({
               setOffer(signed);
             },
             offering: () => offeringRef.current || pausedRef.current,
+            paused: () => pausedRef.current,
           },
         );
       })
@@ -285,7 +287,7 @@ export function CubeCanvas({
           {tapped.menu}
         </button>
       )}
-      <FrameRate {...{ passTimes, timing }} />
+      <FrameRate {...{ passTimes, timing, frames }} />
       <Atlas {...{ here, touch }} copy={hints.atlas} />
       <p className={classes['hint']} aria-live="polite">
         {pill === 'ask'

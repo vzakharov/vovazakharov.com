@@ -57,7 +57,7 @@ import {
 } from '../lib/start';
 import type { Selling } from './cube-mesh';
 import { mountCube } from './cube-scene';
-import type { CubeScene } from './cube-scene-contract';
+import type { CubeScene, Pausable } from './cube-scene-contract';
 import { hear } from './hearing';
 import { type PillPrompt, pillPromptOf } from './pill-prompt';
 import { QUALITY_KEY } from './quality';
@@ -81,7 +81,7 @@ const RUN_TOLD_FOR = 6;
  * `setFloor` takes null out of doors, where no floor is underfoot; `setFree`
  * whether the body answers the controls, neither asleep nor in a scene.
  */
-export type Hooks = {
+export type Hooks = Pausable & {
   setFloor: (n: number | null) => void;
   setFailure: (error: Error) => void;
   setMissing: (missing: boolean) => void;
@@ -114,6 +114,7 @@ export function walk(
     setFree,
     open,
     offering,
+    paused,
   }: Hooks,
 ): Walk {
   const input = play ? null : bindInput(canvas, setFailure);
@@ -373,6 +374,7 @@ export function walk(
       if (out === null) hearing?.rooms(heard, player.pose, nowMs);
     },
     now,
+    paused,
     onError: setFailure,
     onUnsupported: () => {
       setMissing(true);

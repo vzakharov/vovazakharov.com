@@ -7,6 +7,7 @@ import { type PassTimes, type Timed, timesLine } from '@/gpu/shared/frame';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
 
 import classes from './cube.module.scss';
+import type { Counted } from './cube-scene-contract';
 import { FRAME_STAGES, type FrameStage } from './frame-stages';
 
 /** The key that shows and hides the meter, by physical position. */
@@ -29,13 +30,16 @@ const readingLines = ({ fps, interval, gpu }: Reading): string => {
 };
 
 /**
- * The frames the browser draws each second, the mean time between them and,
+ * The frames the cube draws each second, the mean time between them and,
  * where the GPU can time its passes, how long each stage of a frame takes
  * there, shown in a corner once `F` is pressed and gone on the next press. It
- * counts animation frames, which the cube draws one of each, and runs, the
- * GPU's timer with it, only while shown.
+ * runs, the GPU's timer with it, only while shown.
  */
-export function FrameRate({ passTimes, timing }: Timed<FrameStage>) {
+export function FrameRate({
+  passTimes,
+  timing,
+  frames,
+}: Timed<FrameStage> & Counted) {
   const [shown, setShown] = useState(false);
   const [reading, setReading] = useState<Reading | null>(null);
 
@@ -49,19 +53,20 @@ export function FrameRate({ passTimes, timing }: Timed<FrameStage>) {
     if (!shown) return;
     let frame = 0;
     let since = performance.now();
-    let frames = 0;
+    let counted = frames();
     timing(true);
     const tick = (time: number) => {
-      frames += 1;
       const spent = time - since;
       if (spent >= WINDOW) {
+        // A walk begun anew counts from none; a paused one draws none.
+        const drawn = Math.max(0, frames() - counted);
         setReading({
-          fps: (frames * 1000) / spent,
-          interval: spent / frames,
+          fps: (drawn * 1000) / spent,
+          interval: spent / Math.max(1, drawn),
           gpu: passTimes(),
         });
         since = time;
-        frames = 0;
+        counted = frames();
       }
       frame = requestAnimationFrame(tick);
     };
@@ -70,7 +75,7 @@ export function FrameRate({ passTimes, timing }: Timed<FrameStage>) {
       cancelAnimationFrame(frame);
       timing(false);
     };
-  }, [shown, passTimes, timing]);
+  }, [shown, passTimes, timing, frames]);
 
   if (!shown) return null;
   return (
