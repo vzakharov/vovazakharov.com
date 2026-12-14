@@ -57,7 +57,7 @@ import {
 } from '../lib/start';
 import type { Selling } from './cube-mesh';
 import { mountCube } from './cube-scene';
-import type { CubeScene } from './cube-scene-contract';
+import type { CubeScene, Pausable } from './cube-scene-contract';
 import { hear } from './hearing';
 import { type PillPrompt, pillPromptOf } from './pill-prompt';
 import { QUALITY_KEY } from './quality';
@@ -82,7 +82,7 @@ const RUN_TOLD_FOR = 6;
  * whether the body answers the controls, neither asleep nor in a scene;
  * `paused` whether the menu is over the walk, which stops its frames.
  */
-export type Hooks = {
+export type Hooks = Pausable & {
   setFloor: (n: number | null) => void;
   setFailure: (error: Error) => void;
   setMissing: (missing: boolean) => void;
@@ -93,7 +93,6 @@ export type Hooks = {
   setFree: (free: boolean) => void;
   open: (offer: Signed) => void;
   offering: () => boolean;
-  paused: () => boolean;
 };
 
 /**

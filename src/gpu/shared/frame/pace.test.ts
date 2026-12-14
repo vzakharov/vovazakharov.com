@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { createPace, strideOf } from './pace';
+import { createPace, type Pace, strideOf } from './pace';
 
-/** How many of `count` animation frames `everyMs` apart a fresh pace draws. */
-const drawnOf = (everyMs: number, count: number): number => {
-  const pace = createPace();
-  return Array.from({ length: count }, (_, index) =>
-    pace.due(index * everyMs),
+/** How many of `count` animation frames `everyMs` apart from `start` `pace` draws. */
+const drawnBy = (
+  pace: Pace,
+  everyMs: number,
+  count: number,
+  start = 0,
+): number =>
+  Array.from({ length: count }, (_, index) =>
+    pace.due(start + index * everyMs),
   ).filter(Boolean).length;
-};
 
 describe('strideOf', () => {
   it('draws every refresh of a 60 Hz display', () => {
@@ -40,25 +43,22 @@ describe('createPace', () => {
   });
 
   it('draws every frame of a 60 Hz display', () => {
-    assert.equal(drawnOf(1000 / 60, 120), 120);
+    assert.equal(drawnBy(createPace(), 1000 / 60, 120), 120);
   });
 
   it('draws half the frames of a 120 Hz display', () => {
-    assert.equal(drawnOf(1000 / 120, 240), 120);
+    assert.equal(drawnBy(createPace(), 1000 / 120, 240), 120);
   });
 
   it('draws every frame a slow GPU spaces by its own time', () => {
-    assert.equal(drawnOf(41, 60), 60);
+    assert.equal(drawnBy(createPace(), 41, 60), 60);
   });
 
   it('keeps its stride through one long gap, as a hidden tab leaves', () => {
     const pace = createPace();
     const refresh = 1000 / 120;
-    for (let index = 0; index < 40; index++) pace.due(index * refresh);
+    drawnBy(pace, refresh, 40);
     const back = 40 * refresh + 60_000;
-    const drawn = Array.from({ length: 40 }, (_, index) =>
-      pace.due(back + index * refresh),
-    ).filter(Boolean).length;
-    assert.equal(drawn, 20);
+    assert.equal(drawnBy(pace, refresh, 40, back), 20);
   });
 });
