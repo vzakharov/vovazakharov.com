@@ -79,7 +79,8 @@ const RUN_TOLD_FOR = 6;
 /**
  * `open` hears a press on a sign in reach; `offering` whether one is open.
  * `setFloor` takes null out of doors, where no floor is underfoot; `setFree`
- * whether the body answers the controls, neither asleep nor in a scene.
+ * whether the body answers the controls, neither asleep nor in a scene;
+ * `paused` whether the menu is over the walk, which stops its frames.
  */
 export type Hooks = {
   setFloor: (n: number | null) => void;
@@ -92,6 +93,7 @@ export type Hooks = {
   setFree: (free: boolean) => void;
   open: (offer: Signed) => void;
   offering: () => boolean;
+  paused: () => boolean;
 };
 
 /**
@@ -114,6 +116,7 @@ export function walk(
     setFree,
     open,
     offering,
+    paused,
   }: Hooks,
 ): Walk {
   const input = play ? null : bindInput(canvas, setFailure);
@@ -373,6 +376,7 @@ export function walk(
       if (out === null) hearing?.rooms(heard, player.pose, nowMs);
     },
     now,
+    paused,
     onError: setFailure,
     onUnsupported: () => {
       setMissing(true);

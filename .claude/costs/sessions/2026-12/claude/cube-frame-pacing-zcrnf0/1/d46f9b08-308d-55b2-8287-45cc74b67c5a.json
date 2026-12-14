@@ -1,0 +1,83 @@
+{
+  "total": {
+    "inputTokens": 67,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 185681,
+    "cacheReadTokens": 6497057,
+    "outputTokens": 39187,
+    "thinkingTokens": 21355,
+    "responses": 35,
+    "costUsd": 5.838323399999999
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-14T16:20:45.423Z",
+    "contextTokens": 109068,
+    "spend": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 48019,
+      "cacheReadTokens": 157207,
+      "outputTokens": 773,
+      "thinkingTokens": 68,
+      "responses": 2,
+      "costUsd": 0.8306974
+    }
+  },
+  "sessionId": "d46f9b08-308d-55b2-8287-45cc74b67c5a",
+  "branch": "claude/cube-frame-pacing-zcrnf0",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "the cube is such a hog: my mac is turning literally hot to touch while I'm playing, the fans go wild (I'm using Macs Fan Control), and the battery drains like c…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKDKiDNK417Wz7ux6a2",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-14T16:20:38.699Z",
+  "lastResponseAt": "2026-12-14T16:29:42.300Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 67,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 185681,
+    "cacheReadTokens": 6497057,
+    "outputTokens": 39187,
+    "thinkingTokens": 21355,
+    "responses": 35,
+    "costUsd": 5.838323399999999
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-fable-5-2/standard": {
+      "inputTokens": 67,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 185681,
+      "cacheReadTokens": 6497057,
+      "outputTokens": 39187,
+      "thinkingTokens": 21355,
+      "responses": 35,
+      "costUsd": 5.838323399999999
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 40,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}

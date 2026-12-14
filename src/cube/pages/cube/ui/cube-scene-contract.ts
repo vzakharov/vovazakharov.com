@@ -55,9 +55,14 @@ export type CubeOptions = Building & {
   onHeard: (heard: readonly Heard[], at: Whereabouts) => void;
   /** The instant a frame is drawn at, in milliseconds since the epoch. */
   now: () => number;
+  /** Whether the walk is paused: no frame moves the eye or is drawn while it is. */
+  paused: () => boolean;
   /** Hears that the browser has no WebGPU; nothing is drawn then. */
   onUnsupported: () => void;
 };
+
+/** What a frame meter reads of a loop: how many frames it has drawn so far. */
+export type Counted = { frames: () => number };
 
 /**
  * The play hook's calls, which the page also drives itself; `refresh`, which
@@ -66,5 +71,6 @@ export type CubeOptions = Building & {
  */
 export type CubeScene = ScenePlay &
   Drawing &
+  Counted &
   Hinting &
   Charting & { refresh: () => void };
