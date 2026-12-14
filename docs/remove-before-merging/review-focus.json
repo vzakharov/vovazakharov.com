@@ -1,0 +1,11 @@
+[
+  {
+    "path": "src/gpu/shared/frame/pace.ts",
+    "why": "The product decision: the cube aims at 60 frames a second and holds each frame for a whole number of refreshes, so 120 Hz draws 60 and 144 Hz draws 72. The display's refresh is guessed from the median spacing of the last 15 animation frames; if that guess is wrong on some browser, the cap is wrong there."
+  },
+  {
+    "path": "src/cube/pages/cube/ui/cube-scene.ts",
+    "why": "Pause now stops the walk outright: no physics, no drawing, no room sounds cued while the menu is up. Before, the world carried on under the veil and a falling body kept falling.",
+    "lines": [[257, 265]]
+  }
+]

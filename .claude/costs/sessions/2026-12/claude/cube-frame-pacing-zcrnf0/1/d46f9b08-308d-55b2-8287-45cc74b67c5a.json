@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 139,
+    "inputTokens": 143,
     "cacheWrite5mTokens": 162027,
-    "cacheWrite1hTokens": 218957,
-    "cacheReadTokens": 12611923,
-    "outputTokens": 66570,
-    "thinkingTokens": 33449,
-    "responses": 70,
-    "costUsd": 10.309878600000001
+    "cacheWrite1hTokens": 222894,
+    "cacheReadTokens": 13169582,
+    "outputTokens": 67636,
+    "thinkingTokens": 33591,
+    "responses": 72,
+    "costUsd": 10.5270744
   },
   "estimate": {
     "at": "2026-12-14T16:29:50.435Z",
@@ -48,18 +48,18 @@
   "url": "https://claude.ai/code/session_01MZoAKDKiDNK417Wz7ux6a2",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-14T16:20:38.699Z",
-  "lastResponseAt": "2026-12-14T16:35:09.089Z",
+  "lastResponseAt": "2026-12-14T16:35:21.301Z",
   "pricesAsOf": "2026-11-03",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 95,
+    "inputTokens": 99,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 218957,
-    "cacheReadTokens": 9597544,
-    "outputTokens": 45132,
-    "thinkingTokens": 22878,
-    "responses": 47,
-    "costUsd": 7.2288608000000005
+    "cacheWrite1hTokens": 222894,
+    "cacheReadTokens": 10155203,
+    "outputTokens": 46198,
+    "thinkingTokens": 23020,
+    "responses": 49,
+    "costUsd": 7.4460566
   },
   "subagents": {
     "inputTokens": 44,
@@ -73,14 +73,14 @@
   },
   "byRate": {
     "claude-fable-5-2/standard": {
-      "inputTokens": 139,
+      "inputTokens": 143,
       "cacheWrite5mTokens": 162027,
-      "cacheWrite1hTokens": 218957,
-      "cacheReadTokens": 12611923,
-      "outputTokens": 66570,
-      "thinkingTokens": 33449,
-      "responses": 70,
-      "costUsd": 10.309878600000001
+      "cacheWrite1hTokens": 222894,
+      "cacheReadTokens": 13169582,
+      "outputTokens": 67636,
+      "thinkingTokens": 33591,
+      "responses": 72,
+      "costUsd": 10.5270744
     }
   },
   "warnings": [],
@@ -94,6 +94,7 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
+    ".md": 29,
     ".tsx": 7,
     ".ts": 141
   }
