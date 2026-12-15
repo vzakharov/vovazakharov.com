@@ -5,10 +5,11 @@ The WebGPU look cut off ground detail at 1,475 metres even underfoot.
 It now picks the scale by pixel size, so sunlight brings out the
 texture of sand, rock and grass as the eye descends.
 
-Clouds gather in banks with clear lanes between them from orbit.
-Near the shore, ripples break up reflections of the wooded bank.
-The island board compares seven places at the same hour on both
-versions. Turning the camera can reuse both cloud shadow maps.
+Cloud towers share a base in damp air. Its thickness sets how much
+light gets through from orbit. Turning the camera can reuse both
+cloud shadow maps. Ripples break up reflections of the wooded shore.
+The island board compares seven scenes and follows the clouds from
+the same stretch of coast at nine heights.
 
 The cost ledger accepts manual Codex usage exports. It prices new
 tokens in each snapshot and updates one row per thread on request.
