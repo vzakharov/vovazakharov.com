@@ -121,6 +121,10 @@ fn latticeNoise(at: vec3f) -> vec4f {
   return vec4f(slope * 2.0, value * 2.0 - 1.0);
 }
 
+fn landCell(about: vec3f, i: i32) -> vec3f {
+  return land.anchors[i].xyz + about * LAND_TURNS[i] / LAND_CELLS[i];
+}
+
 /// Reads the visible octaves at a fragment `about` metres from the
 /// eye whose pixel covers `footprint` metres of ground, each faded out before
 /// its wave is as narrow as a pixel, so far ground neither shimmers nor draws
@@ -129,18 +133,14 @@ fn tellLand(about: vec3f, footprint: f32) {
   var coarser = vec3f(0.0);
   for (var i = 0; i < LAND_OCTAVE_COUNT; i++) {
     let cell = LAND_CELLS[i];
+    let cutoff = cell / 2.5;
     // Private storage starts at zero. Finer cells can only be smaller.
-    if (footprint >= cell / 2.5) {
+    if (footprint >= cutoff) {
       break;
     }
-    let sample =
-      latticeNoise(
-        land.anchors[i].xyz
-          + about * LAND_TURNS[i] / cell
-          + coarser * LATTICE_WARP,
-      );
+    let sample = latticeNoise(landCell(about, i) + coarser * LATTICE_WARP);
     coarser = sample.xyz;
-    let told = 1.0 - smoothstep(cell / 8.0, cell / 2.5, footprint);
+    let told = 1.0 - smoothstep(cell / 8.0, cutoff, footprint);
     let edged = 1.0 - smoothstep(cell / 24.0, cell / 7.0, footprint);
     landOctaves[i] =
       LandOctave(
@@ -181,17 +181,17 @@ fn surfaceSlope(about: vec3f, footprint: f32, stone: f32, sand: f32) -> vec3f {
 /// where ground turns up into a steep bank.
 fn groundGrain(about: vec3f, footprint: f32, turf: f32) -> f32 {
   let cell = LAND_CELLS[OCTAVE_GRAIN];
-  if (footprint > 0.4 * cell) {
+  let cutoff = 0.4;
+  if (footprint > cutoff * cell) {
     return 1.0;
   }
-  let at =
-    land.anchors[OCTAVE_GRAIN].xyz + about * LAND_TURNS[OCTAVE_GRAIN] / cell;
+  let at = landCell(about, OCTAVE_GRAIN);
   let bend =
     landOctaves[OCTAVE_HAND].slope + landOctaves[OCTAVE_GRAIN].slope * 0.3;
   let clumps = landOctaves[OCTAVE_HAND].value + landOctaves[OCTAVE_STEP].value;
   let growing = turf * smoothstep(-0.65, 0.5, clumps);
   let stalks = latticeNoise(at * vec3f(3.0, 1.0, 2.0) + bend).w;
-  let resolved = 1.0 - smoothstep(0.06, 0.4, footprint / cell);
+  let resolved = 1.0 - smoothstep(0.06, cutoff, footprint / cell);
   let tips = smoothstep(0.12, 0.48, stalks) - 0.24;
   let blades = mix(0.38 * stalks, tips * 0.86, growing);
   let grit = 1.0 - smoothstep(0.02, 0.09, footprint / cell);

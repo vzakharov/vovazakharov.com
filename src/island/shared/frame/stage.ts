@@ -17,7 +17,7 @@ import type {
   Stage,
 } from './layer';
 import { frameLens } from './lens';
-import { reflectionOn } from './reflection';
+import { REFLECT_BELOW, REFLECTION_GROUP, reflectionOn } from './reflection';
 import { SHADE_FORMAT, SHADE_MAP } from './shade-map';
 
 /**
@@ -60,9 +60,6 @@ type Targets = {
     readonly depth: GPUTextureView;
   };
 };
-
-/** Below the lowest cloud base. Above it clouds must occlude the water. */
-const REFLECT_BELOW = 400;
 
 /**
  * A WebGPU device on `canvas` and each of `makers`' layers built on it, drawn
@@ -143,7 +140,10 @@ export async function startStage(
     });
   const reflection = reflectionOn(device);
   const stage: Stage = {
-    reflectionLayout: reflection.layout,
+    waterLayout: (own) =>
+      device.createPipelineLayout({
+        bindGroupLayouts: [frameLayout, own, air.layout, reflection.layout],
+      }),
     device,
     scene: SCENE,
     frameLayout,
@@ -184,28 +184,27 @@ export async function startStage(
     }
     dropTargets();
     const size = [width, height];
+    const usage =
+      GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING;
     const colour = device.createTexture({
       label: 'hdr',
       size,
       format: SCENE_FORMAT,
       sampleCount: SAMPLES,
-      usage:
-        GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+      usage,
     });
     const resolved = device.createTexture({
       label: 'hdr resolved',
       size,
       format: SCENE_FORMAT,
-      usage:
-        GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+      usage,
     });
     const depth = device.createTexture({
       label: 'depth',
       size,
       format: DEPTH_FORMAT,
       sampleCount: SAMPLES,
-      usage:
-        GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+      usage,
     });
     targets = {
       colour,
@@ -258,7 +257,7 @@ export async function startStage(
     for (const layer of ordered) {
       if (layer.water === true)
         pass.setBindGroup(
-          3,
+          REFLECTION_GROUP,
           phase === 'water' && mirror ? mirror.group : reflection.empty,
         );
       layer.draw(pass, view, SCENE);

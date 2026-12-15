@@ -83,18 +83,16 @@ def imported(text: str, prices: PriceTable, *, branch: Optional[str] = None,
         event = record.get("type")
         identity = usage = None
         cumulative = True
-        if event == "session_meta":
+        if event in ("session_meta", "turn_context", "event_msg"):
             payload = required(read_object, record, "payload", where)
-            identity = required(read_string, payload, "id", where)
-            git = read_object(payload, "git", where) or {}
-            branch = branch or read_string(git, "branch", where)
-        elif event == "turn_context":
-            payload = required(read_object, record, "payload", where)
-            context_model = read_string(payload, "model", where)
-            tier = read_string(payload, "service_tier", where)
-        elif event == "event_msg":
-            payload = required(read_object, record, "payload", where)
-            if payload.get("type") == "token_count":
+            if event == "session_meta":
+                identity = required(read_string, payload, "id", where)
+                git = read_object(payload, "git", where) or {}
+                branch = branch or read_string(git, "branch", where)
+            elif event == "turn_context":
+                context_model = read_string(payload, "model", where)
+                tier = read_string(payload, "service_tier", where)
+            elif payload.get("type") == "token_count":
                 info = read_object(payload, "info", where)
                 if info is not None:
                     usage = required(read_object, info, "total_token_usage", where)
@@ -171,13 +169,14 @@ def reconcile(before: str, incoming: str) -> str:
         raise ShapeError("The ledger already has a later snapshot")
     if new.prices_as_of != old.prices_as_of:
         raise ShapeError("A different price table would re-price the existing row")
+    prs = sorted(set(old.prs + new.prs))
     if new.total == old.total:
-        return before if set(new.prs).issubset(old.prs) else row_text(replace(old, prs=sorted(set(old.prs + new.prs))))
+        return before if set(new.prs).issubset(old.prs) else row_text(replace(old, prs=prs))
     return row_text(replace(
         old, total=new.total, own_turns=new.own_turns, by_rate=new.by_rate,
         first_response_at=min(old.first_response_at, new.first_response_at),
         last_response_at=new.last_response_at, prices_as_of=new.prices_as_of,
-        prs=sorted(set(old.prs + new.prs)), warnings=new.warnings,
+        prs=prs, warnings=new.warnings,
     ))
 
 

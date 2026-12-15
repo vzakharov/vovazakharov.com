@@ -5,6 +5,7 @@
 
 import package::island::shared::frame::air_lit::{nightPaled};
 import package::island::shared::frame::frame_block::{frame, FRAME_NEAR};
+import package::island::shared::frame::reflection::{REFLECT_BELOW, REFLECTION_GROUP};
 import package::island::shared::frame::shade::{sunThrough};
 import package::nature::shared::seaface::sea_lobes::{BED_SHOWS, SUN_SINKS, FACETS, facetsOf, glint, upwelling, Waves};
 import package::nature::shared::water::water_light::{fresnel, kept};
@@ -25,8 +26,10 @@ const MOON_GLITTER = 0.01;
 /// Water's index of refraction.
 const WATER_INDEX = 1.333;
 
-@group(3) @binding(0) var reflectedScene: texture_2d<f32>;
-@group(3) @binding(1) var reflectionFilter: sampler;
+@group(REFLECTION_GROUP) @binding(0) var reflectedScene: texture_2d<f32>;
+@group(REFLECTION_GROUP) @binding(1) var reflectionFilter: sampler;
+
+const REFLECTION_STEPS = 12;
 
 /// Project to the half-size scene. Reverse depth varies linearly along
 /// the projected segment, including for a ray nearly parallel to a bank.
@@ -55,13 +58,14 @@ fn reflectedLight(place: vec3f, way: vec3f, spread: f32) -> vec4f {
   let finish = projected(end);
   let delta = finish - start;
   var at = finish.xy;
-  var confidence = near * (1.0 - smoothstep(240.0, 400.0, frame.zenith.w));
+  var confidence =
+    near * (1.0 - smoothstep(240.0, REFLECT_BELOW, frame.zenith.w));
   var low = 0.0;
   var hit = false;
   // Concentrate the steps at the water's edge. Refine the first crossing
   // against unfiltered depth so the sky between trunks stays infinitely far.
-  for (var i = 1; i <= 12; i++) {
-    let step = f32(i) / 12.0;
+  for (var i = 1; i <= REFLECTION_STEPS; i++) {
+    let step = f32(i) / f32(REFLECTION_STEPS);
     var high = step * step;
     let ray = start + high * delta;
     if (any(abs(ray.xy - 0.5) >= vec2f(0.5))) {

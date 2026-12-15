@@ -1,7 +1,19 @@
 import { COVER, cover, SCENE_FORMAT } from '@/gpu/shared/frame';
-import { assemble } from '@/gpu/shared/shader';
+import { assemble, f32, wgsl } from '@/gpu/shared/shader';
 
 import { REFLECTION_COPY } from './reflection-copy.shader.generated';
+
+/** Below the lowest cloud base. Above it clouds must occlude the water. */
+export const REFLECT_BELOW = 400;
+export const REFLECTION_GROUP = 3;
+
+export const REFLECTION_NUMBERS = wgsl(
+  'island/shared/frame/reflection',
+  /* wgsl */ `
+const REFLECT_BELOW = ${f32(REFLECT_BELOW)};
+const REFLECTION_GROUP = ${String(REFLECTION_GROUP)};
+`,
+);
 
 /** The scene seen by water. Group 3 always reads a valid texture, even
  * above the clouds where the frame skips the copy and water sees only sky. */

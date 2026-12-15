@@ -74,12 +74,14 @@ fn weatherAt(about: vec3f, way: vec3f, footprint: f32) -> Weather {
   // tile's period then lands on a different part of a billow. Filter at
   // the compressed cell width before a texel spans several billows.
   let offset = (layers.w - 0.5) * vec3f(38000.0, -24000.0, 16000.0);
+  let bendStretch = 7.0;
+  let kinkStretch = 23.0;
   let bend =
     noiseOn(
       CLOUDS_KIND,
       about + offset,
-      vec3f(7.0),
-      max(2e4, 7.0 * held),
+      vec3f(bendStretch),
+      max(2e4, bendStretch * held),
       SHAPE_TEXELS,
       false,
     );
@@ -87,8 +89,8 @@ fn weatherAt(about: vec3f, way: vec3f, footprint: f32) -> Weather {
     noiseOn(
       CLOUDS_KIND,
       about - offset.zxy,
-      vec3f(23.0),
-      max(5e3, 23.0 * held),
+      vec3f(kinkStretch),
+      max(5e3, kinkStretch * held),
       SHAPE_TEXELS,
       false,
     );

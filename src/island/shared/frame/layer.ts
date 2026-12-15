@@ -124,8 +124,7 @@ export type Stage = {
    */
   readonly shadeTargets: readonly GPUTextureView[];
   readonly airLayout: GPUBindGroupLayout;
-  /** Group 3 of the water pipelines, for the lit scene and reverse depth. */
-  readonly reflectionLayout: GPUBindGroupLayout;
+  readonly waterLayout: (own: GPUBindGroupLayout) => GPUPipelineLayout;
   /**
    * The air's group itself, refreshed before any layer's `prepare`: for a pass
    * a layer encodes there on targets of its own.

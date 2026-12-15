@@ -199,6 +199,10 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
   return out;
 }
 
+fn tuft(spot: vec3f, width: f32, span: f32, fade: f32, salt: u32) -> f32 {
+  return noise3(spot / span, salt) * (1.0 - smoothstep(fade, span, width));
+}
+
 /// Once a pixel spans whole heaps, integrate the column's optical depth
 /// once. Sampling both the view and light in fixed steps through a layer
 /// thinner than the pixel leaves bands around the point under the eye.
@@ -223,13 +227,9 @@ fn distantDeck(dir: vec3f, span: vec2f, cosine: f32) -> Clouded {
   let spot = axis * PLANET_RADIUS + weather.warp * 2.0;
   let width = footprint * inverseSqrt(climb);
   let tufts =
-    noise3(spot / 32000.0, 80u) * (1.0 - smoothstep(12000.0, 32000.0, width))
-      + 0.65
-        * noise3(spot / 13000.0, 81u)
-        * (1.0 - smoothstep(5000.0, 13000.0, width))
-      + 0.4
-        * noise3(spot / 5000.0, 82u)
-        * (1.0 - smoothstep(1600.0, 5000.0, width));
+    tuft(spot, width, 32000.0, 12000.0, 80u)
+      + 0.65 * tuft(spot, width, 13000.0, 5000.0, 81u)
+      + 0.4 * tuft(spot, width, 5000.0, 1600.0, 82u);
   let lump = clamp(weather.lump + 0.47 * tufts, 0.0, 1.0);
   let heaps =
     heapsAt(

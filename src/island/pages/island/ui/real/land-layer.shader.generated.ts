@@ -135,14 +135,15 @@ fn landFragment(in: LandVarying) -> @location(0) vec4f {
   var surface = matteInAir(albedo, lit, zenith, in.about, in.level);
   // A thin film on the exposed shore picks up sky light, even when
   // the bank faces away from the sun.
-  if (bands.wet > 0.0 && away < 600.0 && in.level > 0.0) {
+  let sheenReach = 600.0;
+  if (bands.wet > 0.0 && away < sheenReach && in.level > 0.0) {
     let ray = normalize(in.about);
     let bounce = reflect(ray, lit);
     let sheen =
       bands.wet
         * fresnel(max(dot(-ray, lit), 0.0))
         * smoothstep(0.0, 0.25, dot(zenith, bounce))
-        * (1.0 - smoothstep(80.0, 600.0, away));
+        * (1.0 - smoothstep(80.0, sheenReach, away));
     surface = mix(surface, airSky(bounce) + nightSky(bounce), sheen * 0.34);
   }
   let seen = underwater(surface, max(-in.level, 0.0), in.about);
