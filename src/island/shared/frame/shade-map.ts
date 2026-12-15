@@ -9,7 +9,7 @@ import {
   type Vec3,
 } from '@/island/shared/globe';
 
-import type { Eyed } from './layer';
+import type { Eyed, Situated, Sunlit } from './layer';
 
 /**
  * The cloud shade's map: texels a side of each of its two squares, and how
@@ -57,6 +57,39 @@ export function shadePlacement({
     return [off(dot(eye, east)), off(dot(eye, north))];
   };
   return { east, north, near: from(SHADE_MAP.near), far: from(SHADE_MAP.far) };
+}
+
+/**
+ * A square holds its vertical columns as the eye turns. Only its snapped
+ * centre, axes, height and cloud drift can change them. The shadow lookup
+ * applies the sun's direction each frame. At 6 m/s the wind moves under
+ * a tenth of a near texel in a second. A 150 m climb shifts the rim by
+ * less than two percent of a texel on either square.
+ */
+export function shadeRefresh(square: 'near' | 'far') {
+  type View = Situated & Sunlit & { readonly zenith: Vec3 };
+  let last: {
+    seconds: number;
+    height: number;
+    centre: readonly number[];
+  } | null = null;
+  return ({ eye, zenith, height, sun, seconds }: View): boolean => {
+    if (dot(sun, zenith) <= 0) return false;
+    const placement = shadePlacement({ eye, zenith });
+    const { east, north } = placement;
+    const [x, y] = placement[square];
+    const centre = [...east, ...north, dot(eye, east) - x, dot(eye, north) - y];
+    const previous = last;
+    if (
+      previous !== null &&
+      Math.abs(seconds - previous.seconds) < 1 &&
+      Math.abs(height - previous.height) < 150 &&
+      centre.every((value, i) => value === previous.centre[i])
+    )
+      return false;
+    last = { seconds, height, centre };
+    return true;
+  };
 }
 
 /** The map's numbers as `shade.wgsl` reads them, and the layer that bakes it. */
