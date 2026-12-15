@@ -85,7 +85,8 @@ remaining lines from sampling artefacts. Check the moonlit islets, world 0
 dunes and alpine ground, then profile resize and switching looks. Keep the
 opening look unchanged while those checks are open.
 
-[Two review findings](https://github.com/vzakharov/vovazakharov.com/pull/307#pullrequestreview-6350998615)
-also need a decision. A camera skimming a lake above 400 m gets no reflection
-of its banks. The distant column uses local height for lighting but puts the
-cloud at 2,200 m for depth, which can hide towers along the planet's rim.
+Two limits stay as they are, with the alternatives in
+[the review](https://github.com/vzakharov/vovazakharov.com/pull/307#pullrequestreview-6350998615).
+A camera skimming a lake above 400 m gets no reflection of its banks. The
+distant column uses local height for lighting but puts the cloud at 2,200 m
+for depth, which can hide towers along the planet's rim.

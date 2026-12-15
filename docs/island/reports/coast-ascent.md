@@ -28,7 +28,7 @@ individual towers in the gaps.
 
 The [whole planet](../../../src/island-board/app/config/island/ascent-10500km.webp)
 has clearer stretches of ocean. The bright hook on the left still looks
-too solid. This is a procedural approximation. A single sample at 2,200 m
+too solid. A single sample at 2,200 m
 locates the distant column, so high cloud can shift against the coast at
 a shallow angle.
 

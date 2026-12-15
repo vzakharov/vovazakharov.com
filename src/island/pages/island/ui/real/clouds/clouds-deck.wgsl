@@ -85,10 +85,10 @@ fn deckWater(
   let optical = columnDepth(depth, weather.flat, heaps);
   let mean = 1.0 - exp(-optical);
   let crown = mix(0.65 * mean + 0.35, 1.0, 0.8 * weather.flat);
-  // As much water as hides the share of the sky the heaps and the sheet do,
+  // As much water as hides the share of the sky the heaps and the bank do,
   // spread over the mean's height: a ray straight down passes `1 - mean` of
   // its light, as it would between them, and a slanting one less, as heaps
-  // hide one another; a part sheet is a veil, and only a whole one the full
+  // hide one another; a thin bank is a veil, and only a whole one the full
   // deck.
   // Faded in over its lowest and highest 30%, so seen edge-on it has no face.
   let thick = max(0.7 * depth * crown, 1.0);
@@ -138,9 +138,9 @@ fn deckWater(
     // pixels goes soft rather than drawing as a speck some pixels hit.
     let inside = surface + rough - above;
     let ramp = heapOutline(footprint);
+    let core = smoothstep(0.0, 180.0, dome - bank);
     // A rim thinner than a few hundred metres goes wispy rather than drawing
     // its flat base as a blade.
-    let core = smoothstep(0.0, 180.0, dome - bank);
     let near =
       smoothstep(-0.5 * ramp, 0.5 * ramp, inside)
         * rampMean(above, above + rise, BASE_RAMP)
