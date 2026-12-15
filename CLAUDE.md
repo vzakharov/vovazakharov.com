@@ -62,9 +62,9 @@ language — runs `scripts/staged.sh swap` on the spot and commits.
   `writing/CLAUDE.md` carries the conventions.
 - **`personas/`** — Unserved homes, one per resident persona (`maya/`) and each
   its resident's own to change, plus their shared `tools/`.
-- **`.claude/costs/`** — Per-session cost rows at Claude API rates, written by a
-  `Stop` hook; `pnpm costs` sums them and writes nothing. The directory's own
-  `CLAUDE.md` carries the rest.
+- **`.claude/costs/`** — Per-session API costs from Claude's `Stop` hook and
+  manual Codex imports. `pnpm costs` sums them. The directory's own `CLAUDE.md`
+  carries the rest.
 - **`scripts/`** — Agent-facing tooling; `vet.sh` is § "Vetting"'s entrypoint.
   Every per-site entry in `package.json` goes through `in-site.sh`, which pairs
   the site directory with `NEXT_PUBLIC_SITE` so no entry spells either out.

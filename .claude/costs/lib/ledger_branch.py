@@ -230,18 +230,27 @@ def _with_refiled(subject: str, filing: Filing, own: Collection[str]) -> str:
     return subject if not moved else f"{subject}; re-file {_count(len(moved))}"
 
 
-def append_row(text: str) -> str:
+def append_row(text: str, *, reconcile: Optional[Callable[[str, str], str]] = None) -> str:
     """File the row on the ledger's tip, with whatever else there is not at
     its place, and push it; the path the row is filed at."""
     session = parse_session_cost(text, "row").session_id
     placed: List[str] = []
 
     def plan(tip: Optional[str]) -> Tuple[Dict[str, Optional[str]], str]:
-        filing = filed(tip, [text])
+        # A manual snapshot can be older than a concurrent writer's. Always
+        # reconcile against the fetched tip, including on a push retry.
+        incoming = text
+        if reconcile and tip:
+            for path in held_paths(tip, session):
+                previous = text_at(tip, path)
+                if previous is None:
+                    raise LedgerError(f"{tip}:{path} is listed and does not read")
+                incoming = reconcile(previous, incoming)
+        filing = filed(tip, [incoming])
         placed[:] = [filing.placed[session]]
         held = sorted(held_paths(tip, session), key=lambda path: path != placed[0])
         before = text_at(tip, held[0]) if tip and held else None
-        return filing.changes, _with_refiled(row_subject(before, text), filing, {session})
+        return filing.changes, _with_refiled(row_subject(before, incoming), filing, {session})
 
     append(plan)
     return placed[0]

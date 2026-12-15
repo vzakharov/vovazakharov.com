@@ -18,6 +18,8 @@ class Rates:
     cache_write_5m: float
     cache_write_1h: float
     cache_read: float
+    cache_write_30m: float = 0.0
+    cache_write_12h: float = 0.0
 
 
 @dataclass
@@ -30,6 +32,13 @@ class Tally:
     thinking_tokens: int = 0
     responses: int = 0
     cost_usd: float = 0.0
+    cache_write_30m_tokens: int = 0
+    cache_write_12h_tokens: int = 0
+
+    @property
+    def KEY_ORDER(self) -> tuple:
+        """Keep Claude rows byte-compatible and earlier rows complete."""
+        return tuple(f.name for f in fields(self) if f.name not in NEW_WRITES or getattr(self, f.name))
 
     def add(self, other: Tally) -> None:
         for f in fields(self):
@@ -42,12 +51,16 @@ class Tally:
             + self.cache_read_tokens
             + self.cache_write_5m_tokens
             + self.cache_write_1h_tokens
+            + self.cache_write_30m_tokens
+            + self.cache_write_12h_tokens
         )
 
 
 # Thinking tokens are absent: they sit inside `output_tokens` already, so a line
 # of their own would charge every turn that thought twice.
+NEW_WRITES = {"cache_write_30m_tokens": "cache_write_30m", "cache_write_12h_tokens": "cache_write_12h"}
 BILLED_AT = {
+    **NEW_WRITES,
     "input_tokens": "input",
     "cache_write_5m_tokens": "cache_write_5m",
     "cache_write_1h_tokens": "cache_write_1h",
@@ -74,5 +87,6 @@ def parse_tally(obj: Any, where: str) -> Tally:
         **{
             f.name: required(read_number if f.name == "cost_usd" else read_count, obj, camel(f.name), where)
             for f in fields(Tally)
+            if f.name not in NEW_WRITES or camel(f.name) in obj
         }
     )
