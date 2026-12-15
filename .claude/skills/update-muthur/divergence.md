@@ -32,6 +32,16 @@ record" holds the three rules this file keeps.
   loading on the files it governs (6181be01). A source edit to the costs
   `CLAUDE.md` lands in whichever of the seven holds its topic now, and the split
   is a candidate to carry upstream — the operator asked that it reach muthur.
+- **The ledger also prices hand-fed Codex usage, ahead of the source**:
+  `.claude/costs/import_codex.py` with `.claude/costs/test_import_codex.py` and
+  `.claude/rules/costs-codex-import.md`; OpenAI rates in
+  `.claude/costs/prices.json`; the 30-minute and 12-hour cache-write rates and
+  token counts in `.claude/costs/lib/tally.py`, read per provider by
+  `.claude/costs/lib/prices.py`; `append_row`'s `reconcile` hook in
+  `.claude/costs/lib/ledger_branch.py`; and `.claude/costs/report.py` skipping
+  `codex-` rows in its Claude Code total check. Claude rows stay byte-identical,
+  so a source edit to these files is merged around the additions rather than
+  ported over them.
 - **Issues are filed by hand here**, `/propose-issue` being declined below, so
   every source passage that hands filing to it says the mechanics instead:
   `.claude/skills/go/SKILL.md` (the parent first where it does not exist),

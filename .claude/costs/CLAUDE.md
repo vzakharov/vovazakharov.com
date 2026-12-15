@@ -1,8 +1,9 @@
 # The API-rate cost ledger
 
 `sessions/<YYYY-MM>/<branch>/<N>/<session-id>.json` records what a session would
-have cost at the model's API rates, so you can compare that bill with the
-subscription price.
+have cost at its model's API rates. The subscription price hides that number,
+and the point of having it is to know the size of the bill before subscription
+pricing stops being a bargain.
 
 What holds only for one part of the ledger loads with the files it governs, as a
 path-scoped rule in `.claude/rules/`:
@@ -15,40 +16,7 @@ path-scoped rule in `.claude/rules/`:
 - **`costs-estimates.md`** — the human-hour estimate.
 - **`costs-report.md`** — `report.py`, `contribution.py`, a row's
   `operatorWords`, and the check against Claude Code's own total.
-
-## Import a Codex session
-
-Keep the JSONL export outside git. Preview one thread's row, then add `--append`
-to push it directly to `origin/cost-ledger`. Message text, tool arguments and
-local paths stay on your machine.
-
-```sh
-python3 .claude/costs/import_codex.py ~/rollout.jsonl --branch codex/island-water --pr 307
-```
-
-For a rollout, override the starting branch with `--branch` if the work moved.
-For `thread/tokenUsage/updated` notifications or their params, supply the
-missing metadata and pass one record per line.
-
-```sh
-python3 .claude/costs/import_codex.py - --model gpt-6.3-astra --branch codex/island-water --at 2026-12-15T12:00:00Z <<'EOF'
-{"threadId":"example","tokenUsage":{"total":{"inputTokens":1000,"cachedInputTokens":400,"cacheWriteInputTokens":100,"outputTokens":300,"reasoningOutputTokens":120}}}
-EOF
-```
-
-- Each increase in a rollout or notification total counts as one response. A
-  single snapshot prices the whole thread at one rate. Include all model changes
-  for a mixed thread.
-- Each `codex exec --json` turn reports an increment. Include the stream once
-  from `thread.started`, with `--model`, `--branch` and `--at` as above.
-- Import each agent thread separately. To extend a row, resubmit the complete
-  export with the same branch and price table. The ledger rejects an earlier end
-  time or a drop in any rate's token counts, even on a push retry.
-- Input includes cache reads and writes. The default write lifetime is 30
-  minutes. Use `--ttl 12h` for extended caching. Missing write counts produce a
-  warning. A missing tier means standard, `priority` means fast, and
-  `--speed fast` sets the whole export to fast. Rates come from the
-  [OpenAI pricing table](https://developers.openai.com/api/docs/pricing/).
+- **`costs-codex-import.md`** — `import_codex.py`, the hand-fed Codex rows.
 
 ## Where rows live
 
