@@ -15,42 +15,49 @@ items:
     box: [16040, 17160, 1280]
     src: images/fourth-globe.webp
     text: 'Globe at 8,000 km. The thin line just right of centre survives both passes. Cloud groups break up the milky cover, but much of the land is still hard to read.'
+    fresh: true
   - id: img-fourth-wide
     type: image
     updated: [2026-12-15T12:26:00.000Z, agent:board]
     box: [17390, 17160, 1280]
     src: images/fourth-wide.webp
     text: 'High orbit at 725 km. Look at the gaps over the water. Smaller clusters break up the broad, soft patches. A faint diagonal line survives.'
+    fresh: true
   - id: img-fourth-orbit
     type: image
     updated: [2026-12-15T12:26:00.000Z, agent:board]
     box: [18740, 17160, 1280]
     src: images/fourth-orbit.webp
     text: 'Orbit at 133 km. The water and coastline emerge under the clouds on the left. Faint diagonal texture remains on the right.'
+    fresh: true
   - id: img-fourth-coast
     type: image
     updated: [2026-12-15T12:26:00.000Z, agent:board]
     box: [16040, 17680, 1280]
     src: images/fourth-coast.webp
     text: 'Coast at 12 m. Look just below the nearest trees. The wave faces catch pieces of the trunks and sky.'
+    fresh: true
   - id: img-fourth-shore
     type: image
     updated: [2026-12-15T12:26:00.000Z, agent:board]
     box: [17390, 17680, 1280]
     src: images/fourth-shore.webp
     text: 'Shore at 2 m. Wet sand picks up the sky. Surf breaks into threads in the shallows. The far bank reflects in the water, with some very sharp streaks beside the glare.'
+    fresh: true
   - id: img-fourth-bank
     type: image
     updated: [2026-12-15T12:26:00.000Z, agent:board]
     box: [18740, 17680, 1280]
     src: images/fourth-bank.webp
     text: 'River at 57 m. Ripples split the glare and patches of ground show through the green. There is still a sharp edge where the trees stop. This high view catches little of the bank in reflection.'
+    fresh: true
   - id: img-fourth-grass
     type: image
     updated: [2026-12-15T12:26:00.000Z, agent:board]
     box: [16040, 18200, 1280]
     src: images/fourth-grass.webp
     text: 'Grass at 3 m. The plain green slope now has clumps and short bright strands. These are patterns in the material. From here they still look painted.'
+    fresh: true
   - id: fourth-run-limits
     type: sticky
     updated: [2026-12-15T12:26:00.000Z, agent:board]

@@ -15,51 +15,60 @@ items:
     box: [16040, 19260, 1280]
     src: images/ascent-12m.webp
     text: '12 m. Look above the trees. Two cloud tops now share a ragged base with blue sky underneath.'
+    fresh: true
   - id: img-ascent-8km
     type: image
     updated: [2026-12-15T13:12:00.000Z, agent:board]
     box: [17390, 19260, 1280]
     src: images/ascent-8km.webp
     text: '8 km. Small wisps gather along the edges of the taller clouds just offshore. The gaps still show the water.'
+    fresh: true
   - id: img-ascent-45km
     type: image
     updated: [2026-12-15T13:12:00.000Z, agent:board]
     box: [18740, 19260, 1280]
     src: images/ascent-45km.webp
     text: '45 km. Many clouds still look like dots. Look for the first patches joining up around the glare on the right.'
+    fresh: true
   - id: img-ascent-95km
     type: image
     updated: [2026-12-15T13:12:00.000Z, agent:board]
     box: [16040, 19780, 1280]
     src: images/ascent-95km.webp
     text: '95 km. A blue channel separates scattered clouds on the left from a bank around the glare.'
+    fresh: true
   - id: img-ascent-160km
     type: image
     updated: [2026-12-15T13:12:00.000Z, agent:board]
     box: [17390, 19780, 1280]
     src: images/ascent-160km.webp
     text: '160 km. In the old view the small clouds have almost disappeared. In the new view the bank still reaches the island.'
+    fresh: true
   - id: img-ascent-230km
     type: image
     updated: [2026-12-15T13:12:00.000Z, agent:board]
     box: [18740, 19780, 1280]
     src: images/ascent-230km.webp
     text: '230 km. The wider frame resolves small clouds alongside the bank. The sun washes out some detail on the right.'
+    fresh: true
   - id: img-ascent-480km
     type: image
     updated: [2026-12-15T13:12:00.000Z, agent:board]
     box: [16040, 20300, 1280]
     src: images/ascent-480km.webp
     text: '480 km. The island lies at the edge of a wide bank. Small breaks let the water show through.'
+    fresh: true
   - id: img-ascent-1500km
     type: image
     updated: [2026-12-15T13:12:00.000Z, agent:board]
     box: [17390, 20300, 1280]
     src: images/ascent-1500km.webp
     text: '1,500 km. A blue lane separates the long bank to the right of the island from thin streaks on the left.'
+    fresh: true
   - id: img-ascent-10500km
     type: image
     updated: [2026-12-15T13:12:00.000Z, agent:board]
     box: [18740, 20300, 1280]
     src: images/ascent-10500km.webp
     text: '10,500 km. Larger patches of clear ocean separate the cloud bands. A bright hook to the left still looks unusually solid.'
+    fresh: true
