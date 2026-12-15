@@ -3,11 +3,11 @@
 // them. `tellLand` reads the octaves once a fragment; everything else here
 // reads what it told.
 
-import super::land_constants::{LAND_CELLS, LAND_OCTAVE_COUNT, LAND_TURNS, LATTICE_WRAP};
+import super::land_constants::{LAND_CELLS, LAND_OCTAVE_COUNT, LAND_TURNS, LATTICE_WRAP, RIPPLE_LENGTH, RIPPLE_WIND};
 
 /// What the land's pipelines read as group 1, binding 0.
 struct LandBlock {
-  /// The whole cells the open world shifts every lattice by.
+  /// The world's lattice shift in xyz, the eye's phase in a sand ripple in w.
   shift: vec4f,
   /// Where the eye lies in each octave's lattice, cells within `LATTICE_WRAP`:
   /// a fragment's place is this plus its turned offset from the eye.
@@ -29,6 +29,8 @@ struct LandOctave {
   edging: f32,
   /// How much of the wave `edging` keeps, 1 near and 0 at a few pixels.
   edged: f32,
+  /// Slope per cell in the planet's axes, filtered before it catches light.
+  slope: vec3f,
 }
 
 /// A weight for each octave, coarsest first: country, region, district, hill,
@@ -119,18 +121,18 @@ fn latticeNoise(at: vec3f) -> vec4f {
   return vec4f(slope * 2.0, value * 2.0 - 1.0);
 }
 
-/// Reads the `reach` coarsest octaves at a fragment `about` metres from the
+/// Reads the visible octaves at a fragment `about` metres from the
 /// eye whose pixel covers `footprint` metres of ground, each faded out before
 /// its wave is as narrow as a pixel, so far ground neither shimmers nor draws
 /// a moiré.
-fn tellLand(about: vec3f, footprint: f32, reach: i32) {
+fn tellLand(about: vec3f, footprint: f32) {
   var coarser = vec3f(0.0);
   for (var i = 0; i < LAND_OCTAVE_COUNT; i++) {
-    if (i >= reach) {
-      landOctaves[i] = LandOctave(0.0, 0.0, 0.0, 0.0);
-      continue;
-    }
     let cell = LAND_CELLS[i];
+    // Private storage starts at zero. Finer cells can only be smaller.
+    if (footprint >= cell / 2.5) {
+      break;
+    }
     let sample =
       latticeNoise(
         land.anchors[i].xyz
@@ -140,8 +142,37 @@ fn tellLand(about: vec3f, footprint: f32, reach: i32) {
     coarser = sample.xyz;
     let told = 1.0 - smoothstep(cell / 8.0, cell / 2.5, footprint);
     let edged = 1.0 - smoothstep(cell / 24.0, cell / 7.0, footprint);
-    landOctaves[i] = LandOctave(sample.w * told, told, sample.w * edged, edged);
+    landOctaves[i] =
+      LandOctave(
+        sample.w * told,
+        told,
+        sample.w * edged,
+        edged,
+        LAND_TURNS[i] * sample.xyz * edged,
+      );
   }
+}
+
+/// Relief by material. Project onto the surface after mixing so the same
+/// grain wraps a cliff and its foot. The wind combs only dry, open sand.
+fn surfaceSlope(about: vec3f, footprint: f32, stone: f32, sand: f32) -> vec3f {
+  let coarse =
+    landOctaves[OCTAVE_PATCH].slope * 0.038 + landOctaves[OCTAVE_STEP].slope * 0.075;
+  let fine =
+    landOctaves[OCTAVE_HAND].slope * 0.1 + landOctaves[OCTAVE_GRAIN].slope * 0.14;
+  let broken = coarse * (1.0 + stone * 1.8) + fine * (1.0 + stone * 0.6);
+  let visible =
+    1.0 - smoothstep(RIPPLE_LENGTH / 7.0, RIPPLE_LENGTH / 2.5, footprint);
+  var ripples = vec3f(0.0);
+  if (visible * sand > 0.0) {
+    let phase =
+      land.shift.w
+        + dot(about, RIPPLE_WIND) / RIPPLE_LENGTH
+        + landOctaves[OCTAVE_STEP].value * 1.7
+        + landOctaves[OCTAVE_HAND].value * 0.38;
+    ripples = RIPPLE_WIND * (0.17 * visible * sin(6.2831853 * phase));
+  }
+  return mix(broken, broken * 0.26 + ripples, sand);
 }
 
 /// `parts` summed for drawing an edge through.

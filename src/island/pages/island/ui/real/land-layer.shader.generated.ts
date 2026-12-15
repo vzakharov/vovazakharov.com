@@ -83,7 +83,7 @@ fn ashore(level: f32) -> f32 {
 fn landFragment(in: LandVarying) -> @location(0) vec4f {
   let shore = ashore(in.level);
   let footprint = max(length(dpdx(in.about)), length(dpdy(in.about)));
-  tellLand(in.about, footprint, LAND_OCTAVES_PLAIN);
+  tellLand(in.about, footprint);
   let normal = normalize(in.normal);
   let zenith =
     normalize(frame.zenith.xyz * (PLANET_RADIUS + frame.zenith.w) + in.about);
@@ -108,7 +108,7 @@ fn landFragment(in: LandVarying) -> @location(0) vec4f {
   // A dune's slip face narrower than a pixel draws as a pen stroke, so from
   // afar bare sand leans toward level and a dune field is soft light and
   // shade.
-  let lit =
+  let face =
     normalize(
       mix(
         shape,
@@ -116,6 +116,9 @@ fn landFragment(in: LandVarying) -> @location(0) vec4f {
         bands.rippled * smoothstep(0.3, 4.0, footprint) * 0.75,
       ),
     );
+  let slope = surfaceSlope(in.about, footprint, bands.stone, bands.rippled);
+  let tangent = slope - face * dot(face, slope);
+  let lit = normalize(face - tangent * (1.0 - bands.wet * 0.75));
   let seen =
     underwater(
       matteInAir(bands.colour, lit, zenith, in.about, in.level),

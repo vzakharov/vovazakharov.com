@@ -28,7 +28,7 @@ const THINNING_FROM = 450.0;
 const CROWN_GAP = 0.4;
 const CROWN_TOP = 1.25;
 
-/// A temperate meadow: sward in growth and gone to seed in tracts of every
+/// Open ground: sward in growth and gone to seed in tracts of every
 /// size, rushes dark in its damp hollows, bare earth on banks too steep to
 /// hold turf.
 fn lowlandOf(ground: LandGround) -> vec3f {
@@ -45,13 +45,28 @@ fn lowlandOf(ground: LandGround) -> vec3f {
       LandParts(0.0, 0.0, 0.0, 0.0, 0.5, 0.5, 0.25, 0.0, 0.0, 0.0),
     );
   // A meadow coarsens toward the moor's turf as it climbs.
-  let sward =
+  let meadow =
     mix(
       mix(mix(LAND_MEADOW, LAND_HAY, dryness * 0.55), LAND_RUSH, hollow * 0.6),
       LAND_TURF,
       smoothstep(120.0, 340.0, ground.zone) * 0.6,
-    ) * mottledBy(
-      LandParts(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.08, 0.09, 0.09, 0.05),
+    );
+  // Keep the climate's own base colour. Grass yellows on dry rises and
+  // stays green in the hollows. Treeless ice gets neither grass nor soil.
+  let belt = ground.belt;
+  let grows = belt.keeps * (1.0 - belt.temperate);
+  let straw = mix(vec3f(0.76, 0.93, 0.85), vec3f(1.44, 1.04, 0.78), dryness);
+  let tint =
+    mix(vec3f(1.0), mix(straw, vec3f(0.47, 0.72, 0.62), hollow), grows);
+  let sward =
+    (meadow * belt.temperate + belt.ground * tint) * mottledBy(
+      LandParts(0.05, 0.07, 0.08, 0.08, 0.11, 0.13, 0.17, 0.21, 0.24, 0.18),
+    );
+  let worn =
+    patchesOf(
+      0.32,
+      0.56,
+      LandParts(0.0, 0.0, 0.0, 0.0, 0.0, 0.12, 0.32, 0.46, 0.35, 0.26),
     );
   let bank =
     smoothstep(0.07, 0.16, ground.steep + octaveValue(OCTAVE_PATCH) * 0.02);
@@ -61,7 +76,7 @@ fn lowlandOf(ground: LandGround) -> vec3f {
       LAND_EARTH * mottledBy(
         LandParts(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1, 0.12, 0.0),
       ),
-      bank,
+      max(bank, worn * (0.32 + dryness * 0.56)) * belt.keeps,
     );
 }
 
@@ -77,9 +92,7 @@ fn woodedOf(ground: LandGround) -> vec4f {
       -0.59,
       -0.03,
       LandParts(0.0, 1.0, 0.75, 0.5, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0),
-    )
-      * (1.0 - smoothstep(0.15, 0.8, ground.sand))
-      * (1.0 - smoothstep(THINNING_FROM, TREELINE, ground.zone));
+    ) * (1.0 - smoothstep(THINNING_FROM, TREELINE, ground.zone));
   let stands =
     mix(
       ground.cover,
@@ -104,7 +117,7 @@ fn woodedOf(ground: LandGround) -> vec4f {
     raggedBy(LandParts(0.0, 0.0, 0.0, 0.3, 0.3, 0.2, 0.12, 0.0, 0.0, 0.0));
   // The noise moves the edge only where the cover is partial, so no canopy
   // shows where no tree stands.
-  let cover =
+  let floorCover =
     smoothstep(
       FLOOR_COVER_FROM - fringe.lost * 0.4,
       FLOOR_COVER_TO + fringe.lost * 0.4,
@@ -130,7 +143,17 @@ fn woodedOf(ground: LandGround) -> vec4f {
       )
       * mix(CROWN_GAP, CROWN_TOP, crown)
       * CANOPY_SHADE;
-  return vec4f(canopy, cover);
+  let litter =
+    LAND_EARTH * mottledBy(
+      LandParts(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.25, 0.26, 0.36, 0.28),
+    );
+  let floor = mix(litter, canopy, 0.25 + 0.38 * crown);
+  let crowns = smoothstep(140.0, COVER_TO, ground.away);
+  return
+    vec4f(
+      mix(floor, canopy, crowns),
+      mix(floorCover, max(floorCover, forest * 0.85), crowns),
+    );
 }
 `,
   LAND_CONSTANTS,

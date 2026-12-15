@@ -9,7 +9,7 @@ import {
 import {
   LAND_OCTAVES,
   LATTICE_WRAP,
-  PLAIN_OCTAVES,
+  SAND_RIPPLE,
 } from '../../lib/land-octaves';
 import { TREELINE } from '../../model/forest-cover';
 import { FLOOR_COVER } from '../../model/forest-floor';
@@ -55,7 +55,8 @@ const STAND_IN_PUSH = ${f32(STAND_IN_PUSH)};
 
 const LATTICE_WRAP = ${f32(LATTICE_WRAP)};
 const LAND_OCTAVE_COUNT = ${String(LAND_OCTAVES.length)};
-const LAND_OCTAVES_PLAIN = ${String(PLAIN_OCTAVES)};
+const RIPPLE_WIND = ${vecf(SAND_RIPPLE.wind)};
+const RIPPLE_LENGTH = ${f32(SAND_RIPPLE.length)};
 const LAND_CELLS = array<f32, LAND_OCTAVE_COUNT>(
 ${LAND_OCTAVES.map(({ cell }) => `  ${f32(cell)},`).join('\n')}
 );
