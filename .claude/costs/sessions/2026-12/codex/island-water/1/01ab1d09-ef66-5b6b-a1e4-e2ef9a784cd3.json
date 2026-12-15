@@ -1,0 +1,126 @@
+{
+  "total": {
+    "inputTokens": 157,
+    "cacheWrite5mTokens": 158724,
+    "cacheWrite1hTokens": 156827,
+    "cacheReadTokens": 11625639,
+    "outputTokens": 38082,
+    "thinkingTokens": 18690,
+    "responses": 75,
+    "costUsd": 5.1356318000000005
+  },
+  "estimate": {
+    "at": "2026-12-15T14:24:35.742Z",
+    "subjectLine": "docs: answer the island review: ledger audit, board marks, renderers",
+    "parts": [
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "auditing another agent's changes to shared ledger code for regressions in the Claude row path needs someone who knows the ledger and the muthur sync"
+      },
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "judging whether two renderer limits show in practice means reading the draw order and the cloud march against the captured frames"
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "editor",
+        "comment": "moving a how-to to a scoped rule and writing the divergence entry is routine doc placement"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-15T14:19:40.602Z",
+    "contextTokens": 127418,
+    "spend": {
+      "inputTokens": 14,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 59360,
+      "cacheReadTokens": 651410,
+      "outputTokens": 1557,
+      "thinkingTokens": 94,
+      "responses": 6,
+      "costUsd": 0.6363580000000001
+    }
+  },
+  "sessionId": "01ab1d09-ef66-5b6b-a1e4-e2ef9a784cd3",
+  "branch": "codex/island-water",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/handle codex/island-water",
+  "prs": [
+    307
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzzLANVDSFsnTp4hzFf",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-15T14:19:12.869Z",
+  "lastResponseAt": "2026-12-15T14:27:08.631Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 109,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 156827,
+    "cacheReadTokens": 9093980,
+    "outputTokens": 27701,
+    "thinkingTokens": 11519,
+    "responses": 53,
+    "costUsd": 3.6278680000000008
+  },
+  "subagents": {
+    "inputTokens": 48,
+    "cacheWrite5mTokens": 158724,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 2531659,
+    "outputTokens": 10381,
+    "thinkingTokens": 7171,
+    "responses": 22,
+    "costUsd": 1.5077638000000002
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 157,
+      "cacheWrite5mTokens": 158724,
+      "cacheWrite1hTokens": 156827,
+      "cacheReadTokens": 11625639,
+      "outputTokens": 38082,
+      "thinkingTokens": 18690,
+      "responses": 75,
+      "costUsd": 5.1356318000000005
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 17,
+    "review": 349,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "IC_kwDOQXZBKM8AAAABzPQS3w": 12,
+    "PRR_kwDOQXZBKM8AAAABeoyMVw": 18,
+    "PRRC_kwDOQXZBKM8AAAABJc_pAQ": 114,
+    "PRRC_kwDOQXZBKM8AAAABJc_pCg": 132,
+    "PRRC_kwDOQXZBKM8AAAABJeQuIQ": 37,
+    "PRRC_kwDOQXZBKM8AAAABJeTRLg": 11,
+    "PRRC_kwDOQXZBKM8AAAABJeU21g": 15,
+    "PRRC_kwDOQXZBKM8AAAABJeXYGg": 8,
+    "PRRC_kwDOQXZBKM8AAAABJeZoaQ": 2
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 622,
+    ".py": 356,
+    ".json": 74,
+    ".yaml": 139,
+    ".ts": 618,
+    ".wgsl": 388
+  }
+}
