@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 67,
+    "inputTokens": 101,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 123734,
-    "cacheReadTokens": 4796699,
-    "outputTokens": 15424,
-    "thinkingTokens": 5838,
-    "responses": 32,
-    "costUsd": 2.2579598000000005
+    "cacheWrite1hTokens": 151853,
+    "cacheReadTokens": 8229966,
+    "outputTokens": 25148,
+    "thinkingTokens": 11197,
+    "responses": 49,
+    "costUsd": 3.3641812000000004
   },
   "estimate": null,
   "orientation": {
@@ -36,18 +36,18 @@
   "url": "https://claude.ai/code/session_01WLCYzzLANVDSFsnTp4hzFf",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-15T14:19:12.869Z",
-  "lastResponseAt": "2026-12-15T14:22:45.476Z",
+  "lastResponseAt": "2026-12-15T14:24:34.826Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 67,
+    "inputTokens": 101,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 123734,
-    "cacheReadTokens": 4796699,
-    "outputTokens": 15424,
-    "thinkingTokens": 5838,
-    "responses": 32,
-    "costUsd": 2.2579598000000005
+    "cacheWrite1hTokens": 151853,
+    "cacheReadTokens": 8229966,
+    "outputTokens": 25148,
+    "thinkingTokens": 11197,
+    "responses": 49,
+    "costUsd": 3.3641812000000004
   },
   "subagents": {
     "inputTokens": 0,
@@ -61,14 +61,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 67,
+      "inputTokens": 101,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 123734,
-      "cacheReadTokens": 4796699,
-      "outputTokens": 15424,
-      "thinkingTokens": 5838,
-      "responses": 32,
-      "costUsd": 2.2579598000000005
+      "cacheWrite1hTokens": 151853,
+      "cacheReadTokens": 8229966,
+      "outputTokens": 25148,
+      "thinkingTokens": 11197,
+      "responses": 49,
+      "costUsd": 3.3641812000000004
     }
   },
   "warnings": [],
@@ -95,7 +95,7 @@
     ".md": 622,
     ".py": 356,
     ".json": 57,
-    ".yaml": 123,
+    ".yaml": 139,
     ".ts": 618,
     ".wgsl": 388
   }
