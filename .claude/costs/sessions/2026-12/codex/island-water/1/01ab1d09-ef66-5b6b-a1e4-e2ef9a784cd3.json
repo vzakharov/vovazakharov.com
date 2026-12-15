@@ -1,0 +1,100 @@
+{
+  "total": {
+    "inputTokens": 12,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 58284,
+    "cacheReadTokens": 530772,
+    "outputTokens": 1380,
+    "thinkingTokens": 55,
+    "responses": 5,
+    "costUsd": 0.6000744000000001
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": null,
+    "endedOn": null,
+    "endedAt": null,
+    "contextTokens": null,
+    "spend": {
+      "inputTokens": 12,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 58284,
+      "cacheReadTokens": 530772,
+      "outputTokens": 1380,
+      "thinkingTokens": 55,
+      "responses": 5,
+      "costUsd": 0.6000744000000001
+    }
+  },
+  "sessionId": "01ab1d09-ef66-5b6b-a1e4-e2ef9a784cd3",
+  "branch": "codex/island-water",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/handle codex/island-water",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzzLANVDSFsnTp4hzFf",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-15T14:19:12.869Z",
+  "lastResponseAt": "2026-12-15T14:19:26.314Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 12,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 58284,
+    "cacheReadTokens": 530772,
+    "outputTokens": 1380,
+    "thinkingTokens": 55,
+    "responses": 5,
+    "costUsd": 0.6000744000000001
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 12,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 58284,
+      "cacheReadTokens": 530772,
+      "outputTokens": 1380,
+      "thinkingTokens": 55,
+      "responses": 5,
+      "costUsd": 0.6000744000000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 17,
+    "review": 349,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "IC_kwDOQXZBKM8AAAABzPQS3w": 12,
+    "PRR_kwDOQXZBKM8AAAABeoyMVw": 18,
+    "PRRC_kwDOQXZBKM8AAAABJc_pAQ": 114,
+    "PRRC_kwDOQXZBKM8AAAABJc_pCg": 132,
+    "PRRC_kwDOQXZBKM8AAAABJeQuIQ": 37,
+    "PRRC_kwDOQXZBKM8AAAABJeTRLg": 11,
+    "PRRC_kwDOQXZBKM8AAAABJeU21g": 15,
+    "PRRC_kwDOQXZBKM8AAAABJeXYGg": 8,
+    "PRRC_kwDOQXZBKM8AAAABJeZoaQ": 2
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 363,
+    ".py": 356,
+    ".json": 57,
+    ".yaml": 123,
+    ".ts": 618,
+    ".wgsl": 388
+  }
+}
