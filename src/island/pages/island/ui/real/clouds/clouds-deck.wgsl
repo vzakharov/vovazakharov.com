@@ -114,10 +114,8 @@ fn deckWater(
       knobs =
         mix(knobs, fine.g, 0.4 * (1.0 - smoothstep(8.0, 23.0, footprint)));
     }
-    // The heap's surface over the point, metres over the base: its own dome
-    // or the sheet between heaps, raised where the weather flattens the tops
-    // in proportion to itself, so a dome keeps its shape as it grows, and
-    // bowed under the layer's ceiling rather than cut flat by it.
+    // Raise the dome in proportion to itself so it keeps its shape
+    // as it grows. Bow it under the ceiling before joining the bank.
     let low = max(heaps.rise, 0.0);
     let ceiling = 0.95 * roof;
     // Held under ten, where tanh is one, as some drivers overflow past it.

@@ -361,7 +361,12 @@ fn heapsAt(
   // The ceiling lifts clear of a tall heap, so it rounds off under it rather
   // than spreading flat; under the layer's own depth it changes nothing.
   let roof = min(1.6 * rise, CONGESTUS_DEPTH);
-  return Heaps(rise, lift, share, told, clear, roof);
+  // Dry air eats into the rim along the same streets that group the
+  // towers. The bend breaks up the rim on the scale of a single tower.
+  // Keep the full bank for clear-step bounds and the unresolved field.
+  let edge =
+    smoothstep(-0.15, 0.53, lift + bend.y / HEAP_BEND + 0.72 * (street - 0.5));
+  return Heaps(rise, lift * mix(1.0, edge, told), share, told, clear, roof);
 }
 
 /// The point \`about\` the eye, drifted with the wind, as a unit direction
