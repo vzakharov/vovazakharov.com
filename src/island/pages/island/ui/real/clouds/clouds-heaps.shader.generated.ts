@@ -212,11 +212,15 @@ fn heapsAt(
   // Where the weather flattens the tops and is near full, cloud spreads
   // between the heaps; a front's ragged edge, where its amount falls away,
   // breaks back into heaps.
-  let lift = clamp(2.0 * flat * smoothstep(-0.2, 0.3, amount), 0.0, 1.0);
+  let gathering = mix(lump, 1.0, smoothstep(0.25, 0.55, amount));
+  let lift =
+    clamp(2.0 * flat * smoothstep(-0.2, 0.3, amount) * gathering, 0.0, 1.0);
   // Every cluster gathers heaps about it; some stand as a congestus of their
   // own in any sky with heaps in it, and all of them where it is near full.
   let clusterShown =
-    mix(0.15, 1.0, smoothstep(0.6, 1.0, cover)) * smoothstep(0.1, 0.4, cover);
+    mix(0.15, 1.0, smoothstep(0.6, 1.0, cover))
+      * smoothstep(0.1, 0.4, cover)
+      * smoothstep(0.22, 0.84, gathering);
   // Heaps crowd into the clusters and thin out between them, and the wide
   // lumps of the weather gather the clusters into fields and thinner lanes.
   let centre = way * PLANET_RADIUS;
@@ -248,7 +252,7 @@ fn heapsAt(
   let lanes = 1.0 - between * thinned;
   // The lumps' low quarter leaves the sky clear of heaps and their top fills
   // it, with a wide ramp between, so fields keep soft rims and open lanes.
-  let lumped = 1.75 * smoothstep(0.2, 0.8, lump) * lanes;
+  let lumped = 2.25 * gathering * gathering * lanes;
   // Under a full field cover and lump both pin at their tops, crowding a wide
   // patch alike, a carpet; past a knee the crowd bends toward a ceiling, so
   // the heaps between the clusters stay apart, and a thin sky is left as is.
@@ -351,7 +355,7 @@ fn heapsAt(
       * congestus
       * smoothstep(0.0, 0.15, heaps.x);
   let lobes = mix(towers, HEAP_ASPECT * small.x * SMALL_SPAN, smallTold);
-  let rise = max(towers, lobes);
+  let rise = max(towers, lobes) * mix(0.48, 1.0, gathering);
   // The ceiling lifts clear of a tall heap, so it rounds off under it rather
   // than spreading flat; under the layer's own depth it changes nothing.
   let roof = min(1.6 * rise, CONGESTUS_DEPTH);

@@ -75,35 +75,32 @@ fn weatherAt(about: vec3f, way: vec3f, footprint: f32) -> Weather {
   let amounts = textureSampleLevel(amountsMap, cloudSampler, way, 0.0);
   let layers = textureSampleLevel(layersMap, cloudSampler, way, 0.0);
   let held = 2.0 * footprint;
-  // Bent at two scales: the wide one moves whole fields, the narrow one
-  // breaks the rows within a field.
+  // Offset both tiling volumes by the spherical field. A step by either
+  // tile's period then lands on a different part of a billow. Filter at
+  // the compressed cell width before a texel spans several billows.
+  let offset = (layers.w - 0.5) * vec3f(38000.0, -24000.0, 16000.0);
   let bend =
     noiseOn(
       CLOUDS_KIND,
-      about,
+      about + offset,
       vec3f(7.0),
-      max(2e4, held),
+      max(2e4, 7.0 * held),
       SHAPE_TEXELS,
       false,
     );
   let kink =
     noiseOn(
       CLOUDS_KIND,
-      about,
+      about - offset.zxy,
       vec3f(23.0),
-      max(5e3, held),
+      max(5e3, 23.0 * held),
       SHAPE_TEXELS,
       false,
     );
-  // The lumps are baked into the map, which never repeats: drawn from a tile,
-  // they stood in a lattice over the globe. Their rims are frayed by the
-  // bends' billows, which tile, but too slightly to show it, and ramp over a
-  // good share of the noise, so a lump thins toward its rim rather than ending
-  // at a cut. They go to their middle once a texel of the frame spans a texel
-  // of the map, which holds no coarser level.
-  let frayed = layers.w + 0.3 * (0.6 * bend.a + 0.4 * kink.a - 0.5);
+  // A globe pixel can still distinguish fronts hundreds of km across.
+  let frayed = layers.w + 0.45 * (0.6 * bend.a + 0.4 * kink.a - 0.5);
   let lump =
-    mix(smoothstep(0.2, 0.8, frayed), 0.5, smoothstep(5e3, 2e4, footprint));
+    mix(smoothstep(0.16, 0.84, frayed), 0.5, smoothstep(2e4, 8e4, footprint));
   return
     Weather(
       amounts.x,
