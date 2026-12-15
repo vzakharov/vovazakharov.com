@@ -85,7 +85,12 @@ export const planetSeaLayer: RealLayerMaker = (stage, tiles) => {
   });
   const { format, depthFormat, samples } = scene;
   const layout = device.createPipelineLayout({
-    bindGroupLayouts: [frameLayout, ownLayout, airLayout],
+    bindGroupLayouts: [
+      frameLayout,
+      ownLayout,
+      airLayout,
+      stage.reflectionLayout,
+    ],
   });
   const targets = format === null ? [] : [{ format }];
   const depthStencil: GPUDepthStencilState = {
@@ -151,6 +156,7 @@ export const planetSeaLayer: RealLayerMaker = (stage, tiles) => {
   });
 
   return {
+    water: true,
     prepare: (view, encoder) => {
       field.run(encoder, { seconds: into(view.seconds, HOUR_SECONDS) });
       packSea(block, view);

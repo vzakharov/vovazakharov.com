@@ -91,7 +91,12 @@ export function riversLayerOn(
       device.createRenderPipeline({
         label: vertexEntry,
         layout: device.createPipelineLayout({
-          bindGroupLayouts: [frameLayout, ownLayout, airLayout],
+          bindGroupLayouts: [
+            frameLayout,
+            ownLayout,
+            airLayout,
+            stage.reflectionLayout,
+          ],
         }),
         vertex: {
           module: compiled,
@@ -201,6 +206,7 @@ export function riversLayerOn(
   const words = new Uint32Array(data);
 
   return {
+    water: true,
     prepare: ({ eye }) => {
       const network = rivers();
       if (network !== (drawn?.of ?? null)) {

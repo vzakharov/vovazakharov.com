@@ -17,6 +17,7 @@ import type {
   Stage,
 } from './layer';
 import { frameLens } from './lens';
+import { reflectionOn } from './reflection';
 import { SHADE_FORMAT, SHADE_MAP } from './shade-map';
 
 /**
@@ -60,16 +61,8 @@ type Targets = {
   };
 };
 
-/**
- * One pass of a frame as the stage runs it: the view it draws given the
- * eye's, and the pass opened on its own targets. A pass from another view —
- * the sun's, for the depth shadows are read from — is one more of these.
- */
-type PassRun = {
-  readonly shape: PassShape;
-  readonly viewOf: (eye: FrameView) => FrameView;
-  readonly open: (encoder: GPUCommandEncoder) => GPURenderPassEncoder;
-};
+/** Below the lowest cloud base. Above it clouds must occlude the water. */
+const REFLECT_BELOW = 400;
 
 /**
  * A WebGPU device on `canvas` and each of `makers`' layers built on it, drawn
@@ -148,7 +141,9 @@ export async function startStage(
         { binding: 2, resource: shadeFilter },
       ],
     });
+  const reflection = reflectionOn(device);
   const stage: Stage = {
+    reflectionLayout: reflection.layout,
     device,
     scene: SCENE,
     frameLayout,
@@ -170,9 +165,14 @@ export async function startStage(
     return layer === null ? [] : [layer];
   });
   const lens = frameLens(device, screenFormat);
+  const banks = layers.filter((layer) => !layer.water);
+  const waters = layers.filter((layer) => layer.water);
 
   let targets: Targets | null = null;
+  let mirror: ReturnType<typeof reflection.forScene> | null = null;
   const dropTargets = () => {
+    mirror?.dispose();
+    mirror = null;
     targets?.colour.destroy();
     targets?.resolved.destroy();
     targets?.depth.destroy();
@@ -189,7 +189,8 @@ export async function startStage(
       size,
       format: SCENE_FORMAT,
       sampleCount: SAMPLES,
-      usage: GPUTextureUsage.RENDER_ATTACHMENT,
+      usage:
+        GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
     });
     const resolved = device.createTexture({
       label: 'hdr resolved',
@@ -203,7 +204,8 @@ export async function startStage(
       size,
       format: DEPTH_FORMAT,
       sampleCount: SAMPLES,
-      usage: GPUTextureUsage.RENDER_ATTACHMENT,
+      usage:
+        GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
     });
     targets = {
       colour,
@@ -218,40 +220,51 @@ export async function startStage(
     return targets;
   };
 
-  const scene: PassRun = {
-    shape: SCENE,
-    viewOf: (eye) => eye,
-    open: (encoder) => {
-      const { views } = targetsFor(canvas.width, canvas.height);
-      return encoder.beginRenderPass({
-        label: 'scene',
-        colorAttachments: [
-          {
-            view: views.colour,
-            resolveTarget: views.resolved,
-            clearValue: [0, 0, 0, 1],
-            loadOp: 'clear',
-            storeOp: 'discard',
-          },
-        ],
-        depthStencilAttachment: {
-          view: views.depth,
-          depthClearValue: 0,
-          depthLoadOp: 'clear',
-          depthStoreOp: 'discard',
-        },
-      });
-    },
-  };
-  /** The frame's passes in the order they run, each with a frame block of its own. */
-  const runs = [scene].map((run) => {
-    const buffer = device.createBuffer({
-      label: 'frame',
-      size: FRAME_BLOCK_BYTES,
-      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
-    });
-    return { ...run, buffer, group: frameGroup(buffer, 'frame') };
+  const buffer = device.createBuffer({
+    label: 'frame',
+    size: FRAME_BLOCK_BYTES,
+    usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
   });
+  const group = frameGroup(buffer, 'frame');
+  const draw = (
+    encoder: GPUCommandEncoder,
+    views: Targets['views'],
+    view: FrameView,
+    phase: 'scene' | 'banks' | 'water',
+  ) => {
+    const keep = phase === 'banks';
+    const load = phase === 'water' ? 'load' : 'clear';
+    const pass = encoder.beginRenderPass({
+      label: phase,
+      colorAttachments: [
+        {
+          view: views.colour,
+          ...(keep ? {} : { resolveTarget: views.resolved }),
+          clearValue: [0, 0, 0, 1],
+          loadOp: load,
+          storeOp: keep ? 'store' : 'discard',
+        },
+      ],
+      depthStencilAttachment: {
+        view: views.depth,
+        depthClearValue: 0,
+        depthLoadOp: load,
+        depthStoreOp: keep ? 'store' : 'discard',
+      },
+    });
+    pass.setBindGroup(0, group);
+    pass.setBindGroup(AIR_GROUP, air.group);
+    const ordered = phase === 'scene' ? layers : keep ? banks : waters;
+    for (const layer of ordered) {
+      if (layer.water)
+        pass.setBindGroup(
+          3,
+          phase === 'water' && mirror ? mirror.group : reflection.empty,
+        );
+      layer.draw(pass, view, SCENE);
+    }
+    pass.end();
+  };
 
   return {
     resize: (width, height) => {
@@ -270,20 +283,22 @@ export async function startStage(
         light: SUN_ABOVE,
       });
       for (const layer of layers) layer.prepare?.(view, encoder);
-      for (const { shape, viewOf, open, buffer, group } of runs) {
-        const seen = viewOf(view);
-        device.queue.writeBuffer(buffer, 0, packFrame(seen));
-        counts.uploads += 1;
-        counts.uploadBytes += FRAME_BLOCK_BYTES;
-        const pass = open(encoder);
-        pass.setBindGroup(0, group);
-        pass.setBindGroup(AIR_GROUP, air.group);
-        for (const layer of layers) layer.draw(pass, seen, shape);
-        pass.end();
+      device.queue.writeBuffer(buffer, 0, packFrame(view));
+      counts.uploads += 1;
+      counts.uploadBytes += FRAME_BLOCK_BYTES;
+      const { views, colour, depth } = targetsFor(canvas.width, canvas.height);
+      if (view.height < REFLECT_BELOW && waters.length > 0) {
+        mirror ??= reflection.forScene(colour, depth);
+        draw(encoder, views, view, 'banks');
+        mirror.capture(encoder);
+        counts.draws += 1;
+        draw(encoder, views, view, 'water');
+      } else {
+        draw(encoder, views, view, 'scene');
       }
       lens.show(
         encoder,
-        targetsFor(canvas.width, canvas.height).views.resolved,
+        views.resolved,
         canvas,
         context.getCurrentTexture().createView(),
         view.day,
@@ -298,7 +313,8 @@ export async function startStage(
       air.dispose();
       shade.destroy();
       dropTargets();
-      for (const { buffer } of runs) buffer.destroy();
+      reflection.dispose();
+      buffer.destroy();
       device.destroy();
     },
   };

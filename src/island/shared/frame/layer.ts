@@ -124,6 +124,8 @@ export type Stage = {
    */
   readonly shadeTargets: readonly GPUTextureView[];
   readonly airLayout: GPUBindGroupLayout;
+  /** Group 3 of the water pipelines, for the lit scene and reverse depth. */
+  readonly reflectionLayout: GPUBindGroupLayout;
   /**
    * The air's group itself, refreshed before any layer's `prepare`: for a pass
    * a layer encodes there on targets of its own.
@@ -149,6 +151,8 @@ export type Stage = {
  * and the air's bound.
  */
 export type Layer = CanDispose & {
+  /** Draw after the reflected scene is captured when the eye is low. */
+  readonly water?: boolean;
   readonly prepare?: (view: FrameView, encoder: GPUCommandEncoder) => void;
   readonly draw: (
     pass: GPURenderPassEncoder,

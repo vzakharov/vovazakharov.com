@@ -1,0 +1,81 @@
+import { COVER, cover, SCENE_FORMAT } from '@/gpu/shared/frame';
+import { assemble } from '@/gpu/shared/shader';
+
+import { REFLECTION_COPY } from './reflection-copy.shader.generated';
+
+/** The scene seen by water. Group 3 always reads a valid texture, even
+ * above the clouds where the frame skips the copy and water sees only sky. */
+export function reflectionOn(device: GPUDevice) {
+  const layout = device.createBindGroupLayout({
+    label: 'reflected scene',
+    entries: [
+      { binding: 0, visibility: GPUShaderStage.FRAGMENT, texture: {} },
+      { binding: 1, visibility: GPUShaderStage.FRAGMENT, sampler: {} },
+    ],
+  });
+  const filter = device.createSampler({
+    minFilter: 'linear',
+    magFilter: 'linear',
+  });
+  const module = device.createShaderModule({
+    label: 'reflection',
+    code: assemble([COVER, REFLECTION_COPY]),
+  });
+  const pipeline = device.createRenderPipeline({
+    label: 'reflection',
+    layout: 'auto',
+    vertex: { module, entryPoint: 'coverVertex' },
+    fragment: {
+      module,
+      entryPoint: 'reflectionFragment',
+      targets: [{ format: SCENE_FORMAT }],
+    },
+  });
+
+  function target(width: number, height: number) {
+    const texture = device.createTexture({
+      label: 'reflected scene',
+      size: [width, height],
+      format: SCENE_FORMAT,
+      usage:
+        GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+    });
+    const view = texture.createView();
+    const group = device.createBindGroup({
+      layout,
+      entries: [
+        { binding: 0, resource: view },
+        { binding: 1, resource: filter },
+      ],
+    });
+    return { view, group, dispose: () => texture.destroy() };
+  }
+
+  const empty = target(1, 1);
+  return {
+    layout,
+    empty: empty.group,
+    dispose: empty.dispose,
+    /** Owned by the multisampled scene it reads, including on resize. */
+    forScene: (colour: GPUTexture, depth: GPUTexture) => {
+      const copy = target(
+        Math.ceil(colour.width / 2),
+        Math.ceil(colour.height / 2),
+      );
+      const source = device.createBindGroup({
+        layout: pipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: colour.createView() },
+          { binding: 1, resource: depth.createView() },
+        ],
+      });
+      return {
+        group: copy.group,
+        dispose: copy.dispose,
+        capture: (encoder: GPUCommandEncoder) => {
+          cover(encoder, pipeline, [source], copy.view);
+        },
+      };
+    },
+  };
+}
