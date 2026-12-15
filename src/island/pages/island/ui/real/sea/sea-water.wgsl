@@ -218,7 +218,9 @@ fn waterLight(
     sun * glint(waves, eyeward, frame.sun.xyz * lobes, shown) + moon
       * MOON_GLITTER
       * glint(waves, eyeward, frame.moon.xyz * lobes, shown);
-  var under = upwelling(falling);
+  // Away from a bright bed the body scatters much less light than
+  // the sky overhead. Leave the glints and the reflected bank intact.
+  var under = upwelling(falling) * vec3f(0.58, 0.47, 0.4);
   if (column < BED_SHOWS) {
     // The ray's cosine to the vertical once the surface has bent it.
     let glancing = 1.0 - eyeward.y * eyeward.y;

@@ -165,8 +165,8 @@ export async function startStage(
     return layer === null ? [] : [layer];
   });
   const lens = frameLens(device, screenFormat);
-  const banks = layers.filter((layer) => !layer.water);
-  const waters = layers.filter((layer) => layer.water);
+  const banks = layers.filter((layer) => layer.water !== true);
+  const waters = layers.filter((layer) => layer.water === true);
 
   let targets: Targets | null = null;
   let mirror: ReturnType<typeof reflection.forScene> | null = null;
@@ -256,7 +256,7 @@ export async function startStage(
     pass.setBindGroup(AIR_GROUP, air.group);
     const ordered = phase === 'scene' ? layers : keep ? banks : waters;
     for (const layer of ordered) {
-      if (layer.water)
+      if (layer.water === true)
         pass.setBindGroup(
           3,
           phase === 'water' && mirror ? mirror.group : reflection.empty,

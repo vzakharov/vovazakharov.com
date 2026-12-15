@@ -147,12 +147,19 @@ fn woodedOf(ground: LandGround) -> vec4f {
     LAND_EARTH * mottledBy(
       LandParts(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.25, 0.26, 0.36, 0.28),
     );
-  let floor = mix(litter, canopy, 0.25 + 0.38 * crown);
-  let crowns = smoothstep(140.0, COVER_TO, ground.away);
+  // Part of the belt's closed cover can be open ground between trees.
+  // Restrict leaf litter to stands the fine tile actually carries.
+  let mulch = smoothstep(0.08, 0.65, ground.cover) * (1.0 - crown * 0.7);
+  let floor = mix(canopy, litter, 0.67 * mulch);
+  let crowns = smoothstep(80.0, COVER_TO, ground.away);
   return
     vec4f(
       mix(floor, canopy, crowns),
-      mix(floorCover, max(floorCover, forest * 0.85), crowns),
+      mix(
+        floorCover * mix(0.22, 1.0, ground.cover),
+        max(floorCover, forest * 0.85),
+        crowns,
+      ),
     );
 }
 `,

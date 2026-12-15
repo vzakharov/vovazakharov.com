@@ -17,16 +17,16 @@ export function reflectionOn(device: GPUDevice) {
     minFilter: 'linear',
     magFilter: 'linear',
   });
-  const module = device.createShaderModule({
+  const compiled = device.createShaderModule({
     label: 'reflection',
     code: assemble([COVER, REFLECTION_COPY]),
   });
   const pipeline = device.createRenderPipeline({
     label: 'reflection',
     layout: 'auto',
-    vertex: { module, entryPoint: 'coverVertex' },
+    vertex: { module: compiled, entryPoint: 'coverVertex' },
     fragment: {
-      module,
+      module: compiled,
       entryPoint: 'reflectionFragment',
       targets: [{ format: SCENE_FORMAT }],
     },
@@ -48,17 +48,23 @@ export function reflectionOn(device: GPUDevice) {
         { binding: 1, resource: filter },
       ],
     });
-    return { view, group, dispose: () => texture.destroy() };
+    return {
+      view,
+      group,
+      dispose: () => {
+        texture.destroy();
+      },
+    };
   }
 
-  const empty = target(1, 1);
+  const { group: empty, dispose } = target(1, 1);
   return {
     layout,
-    empty: empty.group,
-    dispose: empty.dispose,
+    empty,
+    dispose,
     /** Owned by the multisampled scene it reads, including on resize. */
     forScene: (colour: GPUTexture, depth: GPUTexture) => {
-      const copy = target(
+      const { view, ...copy } = target(
         Math.ceil(colour.width / 2),
         Math.ceil(colour.height / 2),
       );
@@ -70,10 +76,9 @@ export function reflectionOn(device: GPUDevice) {
         ],
       });
       return {
-        group: copy.group,
-        dispose: copy.dispose,
+        ...copy,
         capture: (encoder: GPUCommandEncoder) => {
-          cover(encoder, pipeline, [source], copy.view);
+          cover(encoder, pipeline, [source], view);
         },
       };
     },

@@ -26,7 +26,7 @@ export function riversLayerOn(
   rivers: () => RiverNetwork | null,
   lodge: TileLodge['lodge'],
 ): Layer {
-  const { device, counts, frameLayout, airLayout } = stage;
+  const { device, counts, frameLayout, airLayout, reflectionLayout } = stage;
   const compiled = device.createShaderModule({
     label: 'rivers',
     code: assemble([RIVERS]),
@@ -95,7 +95,7 @@ export function riversLayerOn(
             frameLayout,
             ownLayout,
             airLayout,
-            stage.reflectionLayout,
+            reflectionLayout,
           ],
         }),
         vertex: {

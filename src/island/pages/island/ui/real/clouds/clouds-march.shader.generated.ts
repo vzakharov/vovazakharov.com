@@ -13,6 +13,7 @@ import { CLOUDS_DECK } from './clouds-deck.shader.generated';
 import { CLOUDS_FIELD } from './clouds-field.shader.generated';
 import { CLOUDS_HEAPS } from './clouds-heaps.shader.generated';
 import { CLOUDS_LIT } from './clouds-lit.shader.generated';
+import { CLOUDS_NOISE3 } from './clouds-noise3.shader.generated';
 import { CLOUDS_NUMBERS } from './clouds-numbers';
 import { CLOUDS_SPAN } from './clouds-span.shader.generated';
 
@@ -198,6 +199,95 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
   return out;
 }
 
+/// Once a pixel spans whole heaps, integrate the column's optical depth
+/// once. Sampling both the view and light in fixed steps through a layer
+/// thinner than the pixel leaves bands around the point under the eye.
+fn distantDeck(dir: vec3f, span: vec2f, cosine: f32) -> Clouded {
+  let empty = Clouded(vec3f(0.0), 1.0, 0.0);
+  if (span.y <= span.x) {
+    return empty;
+  }
+  let t = crossingPast(cosine, 2200.0, span.x);
+  if (t >= span.y) {
+    return empty;
+  }
+  let about = t * dir;
+  let way =
+    normalize(frame.zenith.xyz * (PLANET_RADIUS + frame.zenith.w) + about);
+  let climb = max(-dot(way, dir), 0.08);
+  let footprint = t * pixelSpan();
+  let weather = weatherAt(about, way, footprint);
+  let axis = driftedWay(about);
+  // The cover map resolves fronts. Fray their edges at 32, 13 and 5 km,
+  // each filtered out as the projected footprint overtakes it.
+  let spot = axis * PLANET_RADIUS + weather.warp * 2.0;
+  let width = footprint * inverseSqrt(climb);
+  let tufts =
+    noise3(spot / 32000.0, 80u) * (1.0 - smoothstep(12000.0, 32000.0, width))
+      + 0.65
+        * noise3(spot / 13000.0, 81u)
+        * (1.0 - smoothstep(5000.0, 13000.0, width))
+      + 0.4
+        * noise3(spot / 5000.0, 82u)
+        * (1.0 - smoothstep(1600.0, 5000.0, width));
+  let lump = clamp(weather.lump + 0.47 * tufts, 0.0, 1.0);
+  let heaps =
+    heapsAt(
+      axis,
+      vec3f(0.0),
+      weather.amount,
+      weather.flat,
+      lump,
+      footprint,
+      0.0,
+    );
+  let sheet = smoothstep(0.1, 0.45, heaps.lift);
+  let vertical =
+    weather.dense * (heaps.share * (1.0 + 2.5 * lump) - log(
+      max(1.0 - sheet, 1e-5),
+    ));
+  if (vertical < 1e-5) {
+    return empty;
+  }
+  let through = exp(-vertical / climb);
+  let height = mix(weather.base, weather.ceil, 0.38 + lump * 0.48);
+  let lift = dot(way, air.sun);
+  let shade = min(0.55, 0.2 * vertical) / max(lift, 0.18);
+  let lit = deckLight(height, lift, shade, cloudPhase(dot(dir, air.sun)), 0.78);
+  let airToEye = cloudAir(dir, t);
+  return
+    Clouded(
+      (lit * airToEye.kept + airToEye.glow) * (1.0 - through),
+      through,
+      t,
+    );
+}
+
+fn deckAlong(dir: vec3f, cosine: f32, jitter: f32) -> Clouded {
+  let span = deckSpan(cosine);
+  let far =
+    smoothstep(950.0, 1800.0, span.x * pixelSpan()) * smoothstep(
+      80000.0,
+      160000.0,
+      frame.zenith.w,
+    );
+  if (far <= 0.0) {
+    return marchDeck(dir, span, jitter);
+  }
+  let distant = distantDeck(dir, span, cosine);
+  if (far >= 1.0) {
+    return distant;
+  }
+  let near = marchDeck(dir, span, jitter);
+  let front = select(distant.front, near.front, near.front > 0.0);
+  return
+    Clouded(
+      mix(near.light, distant.light, far),
+      mix(near.through, distant.through, far),
+      front,
+    );
+}
+
 struct CloudTexel {
   /// The light the clouds send the eye, and in a what they let through.
   @location(0) light: vec4f,
@@ -210,7 +300,7 @@ fn cloudsMarchFragment(@builtin(position) at: vec4f) -> CloudTexel {
   let dir = normalize(rayThrough(at.xy));
   let cosine = dot(dir, frame.zenith.xyz);
   let jitter = unitOf(pointHash(vec3i(vec2i(at.xy), 0), CLOUDS_JITTER_SALT));
-  let deck = marchDeck(dir, deckSpan(cosine), jitter);
+  let deck = deckAlong(dir, cosine, jitter);
   let cirrus = cirrusOn(dir, cosine);
   var seen = over(deck, cirrus);
   if (cirrus.front > 0.0 && (deck.front <= 0.0 || cirrus.front < deck.front)) {
@@ -235,4 +325,5 @@ fn cloudsMarchFragment(@builtin(position) at: vec4f) -> CloudTexel {
   CLOUDS_LIT,
   CLOUDS_NUMBERS,
   CLOUDS_SPAN,
+  CLOUDS_NOISE3,
 );

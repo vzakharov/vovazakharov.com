@@ -82,7 +82,11 @@ fn ashore(level: f32) -> f32 {
 @fragment
 fn landFragment(in: LandVarying) -> @location(0) vec4f {
   let shore = ashore(in.level);
-  let footprint = max(length(dpdx(in.about)), length(dpdy(in.about)));
+  // A grazing pixel can be long down the slope and still narrow across
+  // it. Keep the area-equivalent width, limited to a 4:1 footprint.
+  let dx = length(dpdx(in.about));
+  let dy = length(dpdy(in.about));
+  let footprint = max(sqrt(dx * dy), 0.5 * max(dx, dy));
   tellLand(in.about, footprint);
   let normal = normalize(in.normal);
   let zenith =
