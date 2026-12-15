@@ -6,11 +6,16 @@ a wooded bank. The same headland should go from a break in the clouds to a
 wooded slope to individual trunks, wet rocks and broken reflections. Keep the
 camera free throughout.
 
-This is a proposed next pass on the [shelved island](../island/plan.md). The
-scope is the WebGPU look (`4`, `real`) in one PR. Keep the opening choice, other
-looks, world seeds, terrain heights, camera and clock intact. The reference
-gives us light, scale and movement to aim for. Adding a boat or choosing a more
-flattering starting pose would make the comparison harder.
+The [comparison report](../island/reports/ground-to-orbit.md) records the
+results, the seven pairs on the island board and the checks still open on
+hardware. This branch also adds
+[manual Codex usage imports](../../.claude/costs/CLAUDE.md#import-a-codex-session).
+
+This pass builds on the [shelved island](../island/plan.md). The scope is the
+WebGPU look (`4`, `real`) in one PR. Keep the opening choice, other looks, world
+seeds, terrain heights, camera and clock intact. The reference gives us light,
+scale and movement to aim for. Adding a boat or choosing a more flattering
+starting pose would make the comparison harder.
 
 ## Where the detail went
 

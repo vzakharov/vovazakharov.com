@@ -7,6 +7,11 @@ texture of sand, rock and grass as the eye descends.
 
 Clouds gather in banks with clear lanes between them from orbit.
 Near the shore, ripples break up reflections of the wooded bank.
+The island board compares seven places at the same hour on both
+versions. Turning the camera can reuse both cloud shadow maps.
+
+The cost ledger accepts manual Codex usage exports. It prices new
+tokens in each snapshot and updates one row per thread on request.
 
 Co-authored-by: OpenAI Codex <codex@openai.com>
 ```
