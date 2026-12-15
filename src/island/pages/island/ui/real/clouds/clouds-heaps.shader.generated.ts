@@ -63,7 +63,7 @@ struct Heaps {
   /// below 0 off every heap, by as far as the nearest one's dome would fall
   /// on, so its outline is where this crosses 0.
   rise: f32,
-  /// What the weather lays between the heaps, as much as a heap's rise.
+  /// Growth of a connected bank beneath the individual domes, 0 to 1.
   lift: f32,
   /// How much of the sky the heaps hide, for where they are under a pixel:
   /// the sky shows between them as \`exp(-share)\`.
@@ -209,12 +209,14 @@ fn heapsAt(
   above: f32,
 ) -> Heaps {
   let cover = smoothstep(-0.7, 0.3, amount);
-  // Where the weather flattens the tops and is near full, cloud spreads
-  // between the heaps; a front's ragged edge, where its amount falls away,
-  // breaks back into heaps.
-  let gathering = mix(lump, 1.0, smoothstep(0.25, 0.55, amount));
-  let lift =
-    clamp(2.0 * flat * smoothstep(-0.2, 0.3, amount) * gathering, 0.0, 1.0);
+  // Even in the trades, neighbouring towers share a base in a damp
+  // updraft. Only isolated heaps stand in the gaps. A flat layer can
+  // spread across the gaps too.
+  let gathering =
+    mix(smoothstep(0.16, 0.84, lump), 1.0, smoothstep(0.25, 0.55, amount));
+  let bank = smoothstep(0.46, 1.03, lump + 0.64 * amount);
+  let sheet = 2.0 * flat * smoothstep(-0.2, 0.3, amount) * gathering;
+  let lift = max(bank * smoothstep(0.12, 0.7, cover), min(sheet, 1.0));
   // Every cluster gathers heaps about it; some stand as a congestus of their
   // own in any sky with heaps in it, and all of them where it is near full.
   let clusterShown =
@@ -343,7 +345,7 @@ fn heapsAt(
     clear = min(clear, clusters.y * CLUSTER_SPAN);
   }
   // Where the weather fills between the heaps, no stretch is known clear.
-  clear = select(clear, 0.0, lift > 0.1);
+  clear = select(clear, 0.0, lift > 0.0);
   // The small heaps go once they are a few pixels wide, as lobes on the
   // large ones' outlines; what they leave is too little to stand in the mean.
   let smallTold =

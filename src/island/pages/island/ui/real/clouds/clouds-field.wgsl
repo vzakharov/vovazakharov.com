@@ -72,7 +72,7 @@ fn weatherAt(about: vec3f, way: vec3f, footprint: f32) -> Weather {
   let held = 2.0 * footprint;
   // The spherical offset breaks up tile repeats. Filter each sample at
   // its compressed cell width to avoid aliasing distant billows.
-  let offset = (layers.w - 0.5) * vec3f(38000.0, -24000.0, 16000.0);
+  let offset = (layers.w - 0.5) * vec3f(16000.0, -12000.0, 8000.0);
   let bendStretch = 7.0;
   let kinkStretch = 23.0;
   let bend =
@@ -87,16 +87,19 @@ fn weatherAt(about: vec3f, way: vec3f, footprint: f32) -> Weather {
   let kink =
     noiseOn(
       CLOUDS_KIND,
-      about - offset.zxy,
+      about - offset.zxy + (bend.rgb - 0.5) * 32000.0,
       vec3f(kinkStretch),
       max(5e3, kinkStretch * held),
       SHAPE_TEXELS,
       false,
     );
-  // A globe pixel can still distinguish fronts hundreds of km across.
-  let frayed = layers.w + 0.45 * (0.6 * bend.a + 0.4 * kink.a - 0.5);
+  // Two scales of cells within a bank. Folded billows trace the rims
+  // of open cells and cut seams into the closed decks. The mip levels
+  // lose those details before they lose the parent bank.
+  let rims = (0.5 - kink.g) * (1.0 - 2.0 * amounts.z);
+  let cells = 0.78 * (bend.r - 0.5) + 0.78 * (kink.r - 0.5);
   let lump =
-    mix(smoothstep(0.16, 0.84, frayed), 0.5, smoothstep(2e4, 8e4, footprint));
+    clamp(layers.w + cells + 0.68 * rims + 0.46 * (kink.a - 0.5), 0.0, 1.0);
   return
     Weather(
       amounts.x,

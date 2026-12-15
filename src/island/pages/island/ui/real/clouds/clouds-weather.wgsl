@@ -340,11 +340,14 @@ fn bakeWeather(@builtin(global_invocation_id) id: vec3u) {
       noise3(spot * 17.0, 62u),
       noise3(spot * 13.0, 63u),
     );
-  let curled = spot + 0.023 * drift;
+  let curled = spot + 0.033 * drift;
+  // Longer arcs of ascent collect banks along the belts. Their lee
+  // leaves clear water between systems hundreds of kilometres apart.
+  let belt = noise3(curled * vec3f(6.0, 15.0, 7.0) + 1.7, 67u);
   let front =
-    noise3(curled * vec3f(0.65, 1.65, 0.75) * LUMP_WAVES.y + 2.3, 66u);
+    noise3(curled * vec3f(0.52, 1.85, 0.68) * LUMP_WAVES.y + 2.3, 66u);
   let cells = noise3(curled * LUMP_WAVES.x + 5.1, 65u);
-  let lump = clamp(0.5 + 0.53 * front + 0.33 * cells, 0.0, 1.0);
+  let lump = clamp(0.5 + 0.35 * belt + 0.38 * front + 0.28 * cells, 0.0, 1.0);
   textureStore(amounts, id.xy, id.z, regime.row.cover);
   textureStore(layers, id.xy, id.z, vec4f(regime.row.layer, regime.ice, lump));
 }

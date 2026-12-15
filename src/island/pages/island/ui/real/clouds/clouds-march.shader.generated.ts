@@ -13,7 +13,6 @@ import { CLOUDS_DECK } from './clouds-deck.shader.generated';
 import { CLOUDS_FIELD } from './clouds-field.shader.generated';
 import { CLOUDS_HEAPS } from './clouds-heaps.shader.generated';
 import { CLOUDS_LIT } from './clouds-lit.shader.generated';
-import { CLOUDS_NOISE3 } from './clouds-noise3.shader.generated';
 import { CLOUDS_NUMBERS } from './clouds-numbers';
 import { CLOUDS_SPAN } from './clouds-span.shader.generated';
 
@@ -199,10 +198,6 @@ fn marchDeck(dir: vec3f, span: vec2f, jitter: f32) -> Clouded {
   return out;
 }
 
-fn tuft(spot: vec3f, width: f32, span: f32, fade: f32, salt: u32) -> f32 {
-  return noise3(spot / span, salt) * (1.0 - smoothstep(fade, span, width));
-}
-
 /// Fixed steps through a layer thinner than a pixel leave rings below
 /// the eye. Use the whole column's optical depth at that scale.
 fn distantDeck(dir: vec3f, span: vec2f, cosine: f32) -> Clouded {
@@ -221,33 +216,27 @@ fn distantDeck(dir: vec3f, span: vec2f, cosine: f32) -> Clouded {
   let footprint = t * pixelSpan();
   let weather = weatherAt(about, way, footprint);
   let axis = driftedWay(about);
-  let spot = axis * PLANET_RADIUS + weather.warp * 2.0;
-  let width = footprint * inverseSqrt(climb);
-  let tufts =
-    tuft(spot, width, 32000.0, 12000.0, 80u)
-      + 0.65 * tuft(spot, width, 13000.0, 5000.0, 81u)
-      + 0.4 * tuft(spot, width, 5000.0, 1600.0, 82u);
-  let lump = clamp(weather.lump + 0.47 * tufts, 0.0, 1.0);
   let heaps =
     heapsAt(
       axis,
       vec3f(0.0),
       weather.amount,
       weather.flat,
-      lump,
+      weather.lump,
       footprint,
       0.0,
     );
-  let sheet = smoothstep(0.1, 0.45, heaps.lift);
   let vertical =
-    weather.dense * (heaps.share * (1.0 + 2.5 * lump) - log(
-      max(1.0 - sheet, 1e-5),
-    ));
+    weather.dense * columnDepth(
+      weather.ceil - weather.base,
+      weather.flat,
+      heaps,
+    );
   if (vertical < 1e-5) {
     return empty;
   }
   let through = exp(-vertical / climb);
-  let height = mix(weather.base, weather.ceil, 0.38 + lump * 0.48);
+  let height = mix(weather.base, weather.ceil, 0.38 + weather.lump * 0.48);
   let lift = dot(way, air.sun);
   let shade = min(0.55, 0.2 * vertical) / max(lift, 0.18);
   let lit = deckLight(height, lift, shade, cloudPhase(dot(dir, air.sun)), 0.78);
@@ -322,5 +311,4 @@ fn cloudsMarchFragment(@builtin(position) at: vec4f) -> CloudTexel {
   CLOUDS_LIT,
   CLOUDS_NUMBERS,
   CLOUDS_SPAN,
-  CLOUDS_NOISE3,
 );
