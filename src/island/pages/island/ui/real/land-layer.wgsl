@@ -2,12 +2,14 @@
 // mesh's own shape, lit and veiled by the planet's air.
 
 import package::island::shared::frame::frame_block::{frame, PLANET_RADIUS};
-import package::island::shared::frame::air_lit::{matteInAir, throughAir};
+import package::island::shared::frame::air_lit::{matteInAir, nightSky, throughAir};
+import package::nature::shared::air::air_light::airSky;
+import package::nature::shared::water::water_light::fresnel;
 import super::land_bands::{landBands};
 import super::land_belt::{beltOver, zoneOf};
 import super::land_constants::{GROUND_STOPS, GROUND_STOP_COUNT};
 import super::land_ground::{LandGround};
-import super::land_noise::{surfaceSlope, tellLand};
+import super::land_noise::{groundGrain, surfaceSlope, tellLand};
 import super::slots::underwater::{underwater};
 
 /// How far a mesh's lean is drawn out from afar, so relief a pixel averages
@@ -118,11 +120,25 @@ fn landFragment(in: LandVarying) -> @location(0) vec4f {
   let slope = surfaceSlope(in.about, footprint, bands.stone, bands.rippled);
   let tangent = slope - face * dot(face, slope);
   let lit = normalize(face - tangent * (1.0 - bands.wet * 0.75));
-  let seen =
-    underwater(
-      matteInAir(bands.colour, lit, zenith, in.about, in.level),
-      max(-in.level, 0.0),
-      in.about,
-    );
+  let turf =
+    ground.belt.keeps
+      * (1.0 - bands.stone)
+      * (1.0 - ground.sand)
+      * (1.0 - smoothstep(300.0, 800.0, ground.zone));
+  let albedo = bands.colour * groundGrain(in.about, footprint, turf);
+  var surface = matteInAir(albedo, lit, zenith, in.about, in.level);
+  // A thin film on the exposed shore picks up sky light, even when
+  // the bank faces away from the sun.
+  if (bands.wet > 0.0 && away < 600.0 && in.level > 0.0) {
+    let ray = normalize(in.about);
+    let bounce = reflect(ray, lit);
+    let sheen =
+      bands.wet
+        * fresnel(max(dot(-ray, lit), 0.0))
+        * smoothstep(0.0, 0.25, dot(zenith, bounce))
+        * (1.0 - smoothstep(80.0, 600.0, away));
+    surface = mix(surface, airSky(bounce) + nightSky(bounce), sheen * 0.34);
+  }
+  let seen = underwater(surface, max(-in.level, 0.0), in.about);
   return vec4f(throughAir(seen, in.about), shore);
 }

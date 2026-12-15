@@ -175,6 +175,33 @@ fn surfaceSlope(about: vec3f, footprint: f32, stone: f32, sand: f32) -> vec3f {
   return mix(broken, broken * 0.26 + ripples, sand);
 }
 
+/// Fine flecks in the soil and strands in turf. The grain anchor is
+/// already wrapped. Whole multiples make both lattices meet at its seam.
+/// The hand-scale slope bends them into clumps without a texture seam
+/// where ground turns up into a steep bank.
+fn groundGrain(about: vec3f, footprint: f32, turf: f32) -> f32 {
+  let cell = LAND_CELLS[OCTAVE_GRAIN];
+  if (footprint > 0.4 * cell) {
+    return 1.0;
+  }
+  let at =
+    land.anchors[OCTAVE_GRAIN].xyz + about * LAND_TURNS[OCTAVE_GRAIN] / cell;
+  let bend =
+    landOctaves[OCTAVE_HAND].slope + landOctaves[OCTAVE_GRAIN].slope * 0.3;
+  let clumps = landOctaves[OCTAVE_HAND].value + landOctaves[OCTAVE_STEP].value;
+  let growing = turf * smoothstep(-0.65, 0.5, clumps);
+  let stalks = latticeNoise(at * vec3f(3.0, 1.0, 2.0) + bend).w;
+  let resolved = 1.0 - smoothstep(0.06, 0.4, footprint / cell);
+  let tips = smoothstep(0.12, 0.48, stalks) - 0.24;
+  let blades = mix(0.38 * stalks, tips * 0.86, growing);
+  let grit = 1.0 - smoothstep(0.02, 0.09, footprint / cell);
+  var specks = 0.0;
+  if (grit > 0.0) {
+    specks = latticeNoise(at * 5.0 + bend.yzx).w * grit;
+  }
+  return max(0.24, 1.0 + blades * resolved + specks * 0.46);
+}
+
 /// `parts` summed for drawing an edge through.
 fn raggedBy(parts: LandParts) -> Ragged {
   var ragged = Ragged(0.0, 0.0);
