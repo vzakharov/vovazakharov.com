@@ -60,11 +60,9 @@ export function shadePlacement({
 }
 
 /**
- * A square holds its vertical columns as the eye turns. Only its snapped
- * centre, axes, height and cloud drift can change them. The shadow lookup
- * applies the sun's direction each frame. At 6 m/s the wind moves under
- * a tenth of a near texel in a second. A 150 m climb shifts the rim by
- * less than two percent of a texel on either square.
+ * The lookup applies the sun direction each frame, so turns leave the
+ * vertical columns reusable. One second of drift moves them under a tenth
+ * of a near texel. A 150 m climb shifts either rim under 0.02 texels.
  */
 export function shadeRefresh(square: 'near' | 'far') {
   type View = Situated & Sunlit & { readonly zenith: Vec3 };

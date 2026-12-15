@@ -38,8 +38,7 @@ const WATER_INDEX = 1.333;
 
 const REFLECTION_STEPS = 12;
 
-/// Project to the half-size scene. Reverse depth varies linearly along
-/// the projected segment, including for a ray nearly parallel to a bank.
+/// Reverse depth varies linearly along the projected segment.
 fn projected(clip: vec4f) -> vec3f {
   let ndc = clip.xyz / clip.w;
   return vec3f(vec2f(0.5) + ndc.xy * vec2f(0.5, -0.5), ndc.z);
@@ -105,8 +104,7 @@ fn reflectedLight(place: vec3f, way: vec3f, spread: f32) -> vec4f {
   }
   let edge = min(at, 1.0 - at);
   confidence *= smoothstep(0.0, 0.075, min(edge.x, edge.y));
-  // The lamp discs already have analytic glitter. Clamp their radiance
-  // in the captured sky and spread the reflection across unresolved waves.
+  // Limit captured lamp light so it doesn't double the analytic glitter.
   let radius = clamp(spread * length((at - start.xy) * size), 0.35, 3.5);
   let tap = radius / size;
   var colour = vec3f(0.0);

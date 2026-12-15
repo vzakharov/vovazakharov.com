@@ -70,9 +70,8 @@ fn weatherAt(about: vec3f, way: vec3f, footprint: f32) -> Weather {
   let amounts = textureSampleLevel(amountsMap, cloudSampler, way, 0.0);
   let layers = textureSampleLevel(layersMap, cloudSampler, way, 0.0);
   let held = 2.0 * footprint;
-  // Offset both tiling volumes by the spherical field. A step by either
-  // tile's period then lands on a different part of a billow. Filter at
-  // the compressed cell width before a texel spans several billows.
+  // The spherical offset breaks up tile repeats. Filter each sample at
+  // its compressed cell width to avoid aliasing distant billows.
   let offset = (layers.w - 0.5) * vec3f(38000.0, -24000.0, 16000.0);
   let bendStretch = 7.0;
   let kinkStretch = 23.0;

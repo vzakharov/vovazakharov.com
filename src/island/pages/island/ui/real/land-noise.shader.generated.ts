@@ -128,16 +128,13 @@ fn landCell(about: vec3f, i: i32) -> vec3f {
   return land.anchors[i].xyz + about * LAND_TURNS[i] / LAND_CELLS[i];
 }
 
-/// Reads the visible octaves at a fragment \`about\` metres from the
-/// eye whose pixel covers \`footprint\` metres of ground, each faded out before
-/// its wave is as narrow as a pixel, so far ground neither shimmers nor draws
-/// a moiré.
+/// Call once per fragment. Skipped octaves rely on zero-initialized
+/// private storage and cells ordered from coarsest to finest.
 fn tellLand(about: vec3f, footprint: f32) {
   var coarser = vec3f(0.0);
   for (var i = 0; i < LAND_OCTAVE_COUNT; i++) {
     let cell = LAND_CELLS[i];
     let cutoff = cell / 2.5;
-    // Private storage starts at zero. Finer cells can only be smaller.
     if (footprint >= cutoff) {
       break;
     }
@@ -156,8 +153,8 @@ fn tellLand(about: vec3f, footprint: f32) {
   }
 }
 
-/// Relief by material. Project onto the surface after mixing so the same
-/// grain wraps a cliff and its foot. The wind combs only dry, open sand.
+/// Project the mixed slope onto the surface so the grain wraps a cliff
+/// and its foot. Only dry, open sand carries wind ripples.
 fn surfaceSlope(about: vec3f, footprint: f32, stone: f32, sand: f32) -> vec3f {
   let coarse =
     landOctaves[OCTAVE_PATCH].slope * 0.038 + landOctaves[OCTAVE_STEP].slope * 0.075;
@@ -178,10 +175,8 @@ fn surfaceSlope(about: vec3f, footprint: f32, stone: f32, sand: f32) -> vec3f {
   return mix(broken, broken * 0.26 + ripples, sand);
 }
 
-/// Fine flecks in the soil and strands in turf. The grain anchor is
-/// already wrapped. Whole multiples make both lattices meet at its seam.
-/// The hand-scale slope bends them into clumps without a texture seam
-/// where ground turns up into a steep bank.
+/// Scale both lattices by whole numbers so stalks and grit meet across
+/// the grain anchor's wrap.
 fn groundGrain(about: vec3f, footprint: f32, turf: f32) -> f32 {
   let cell = LAND_CELLS[OCTAVE_GRAIN];
   let cutoff = 0.4;

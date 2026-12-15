@@ -51,8 +51,7 @@ class PriceTable:
 
 
 def parse_rates(entry: Dict[str, Any], where: str) -> Rates:
-    # Each provider publishes one pair of write lifetimes. Both rates of
-    # that pair must be present, even when today's input has no writes.
+    # Require both write rates for the provider even on a cache hit.
     openai = any(key in entry for key in NEW_WRITES.values())
     return Rates(**{
         f.name: required(read_number, entry, f.name, where)

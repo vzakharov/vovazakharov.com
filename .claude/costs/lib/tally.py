@@ -37,7 +37,7 @@ class Tally:
 
     @property
     def KEY_ORDER(self) -> tuple:
-        """Keep Claude rows byte-compatible and earlier rows complete."""
+        """Omit unused Codex fields so Claude rows stay byte-identical."""
         return tuple(f.name for f in fields(self) if f.name not in NEW_WRITES or getattr(self, f.name))
 
     def add(self, other: Tally) -> None:

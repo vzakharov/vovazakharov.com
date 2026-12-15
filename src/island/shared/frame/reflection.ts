@@ -15,8 +15,6 @@ const REFLECTION_GROUP = ${String(REFLECTION_GROUP)};
 `,
 );
 
-/** The scene seen by water. Group 3 always reads a valid texture, even
- * above the clouds where the frame skips the copy and water sees only sky. */
 export function reflectionOn(device: GPUDevice) {
   const layout = device.createBindGroupLayout({
     label: 'reflected scene',
@@ -69,6 +67,8 @@ export function reflectionOn(device: GPUDevice) {
     };
   }
 
+  // Water needs a binding even when capture is skipped. A single texel
+  // signals the clear sky fallback in reflectedLight.
   const { group: empty, dispose } = target(1, 1);
   return {
     layout,

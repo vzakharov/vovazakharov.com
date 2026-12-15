@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Price one hand-fed Codex thread. Only --append writes the cost ledger."""
+"""Preview the API cost of one Codex thread. Only --append writes the ledger."""
 
 from __future__ import annotations
 

@@ -1,9 +1,8 @@
 # The API-rate cost ledger
 
 `sessions/<YYYY-MM>/<branch>/<N>/<session-id>.json` records what a session would
-have cost at the model's API rates. The subscription price hides that number,
-and the point of having it is to know the size of the bill before subscription
-pricing stops being a bargain.
+have cost at the model's API rates, so you can compare that bill with the
+subscription price.
 
 What holds only for one part of the ledger loads with the files it governs, as a
 path-scoped rule in `.claude/rules/`:
@@ -19,21 +18,17 @@ path-scoped rule in `.claude/rules/`:
 
 ## Import a Codex session
 
-After a block of work, pass one thread's complete JSONL export to
-`import_codex.py`. Keep it outside git. The command prints a row for review. Add
-`--append` to push the row to `origin/cost-ledger`. Only the row leaves your
-machine. A Codex import omits message text, tool arguments and paths.
+Keep the JSONL export outside git. Preview one thread's row, then add `--append`
+to push it directly to `origin/cost-ledger`. Message text, tool arguments and
+local paths stay on your machine.
 
 ```sh
 python3 .claude/costs/import_codex.py ~/rollout.jsonl --branch codex/island-water --pr 307
 ```
 
-Rollouts supply the thread ID, timestamps and model in `session_meta`,
-`event_msg` and `turn_context`. The branch defaults to the one at session start.
-Pass `--branch` when work moved to its own branch. You can also feed
-`thread/tokenUsage/updated` notifications or their params, one per line. For
-example, to price one cumulative snapshot with no transcript at all, use `-` for
-stdin and supply the missing metadata.
+For a rollout, override the starting branch with `--branch` if the work moved.
+For `thread/tokenUsage/updated` notifications or their params, supply the
+missing metadata and pass one record per line.
 
 ```sh
 python3 .claude/costs/import_codex.py - --model gpt-6.3-astra --branch codex/island-water --at 2026-12-15T12:00:00Z <<'EOF'
@@ -41,21 +36,19 @@ python3 .claude/costs/import_codex.py - --model gpt-6.3-astra --branch codex/isl
 EOF
 ```
 
-- Rollouts and notifications report cumulative usage. Each increase counts as
-  one response. Repeated totals cost nothing. For `codex exec --json`, each
-  `turn.completed` is incremental, so include the whole stream once from
-  `thread.started`. Use `--model`, `--branch` and `--at` as above.
-- Feed the longer export again to replace the same thread's row. Keep the full
-  sequence for model changes. A single total only supports one rate. Earlier or
-  regressing snapshots fail even on a push retry.
+- Each increase in a rollout or notification total counts as one response. A
+  single snapshot prices the whole thread at one rate. Include all model changes
+  for a mixed thread.
+- Each `codex exec --json` turn reports an increment. Include the stream once
+  from `thread.started`, with `--model`, `--branch` and `--at` as above.
+- Import each agent thread separately. To extend a row, resubmit the complete
+  export with the same branch and price table. The ledger rejects an earlier end
+  time or a drop in any rate's token counts, even on a push retry.
 - Input includes cache reads and writes. The default write lifetime is 30
   minutes. Use `--ttl 12h` for extended caching. Missing write counts produce a
   warning. A missing tier means standard, `priority` means fast, and
   `--speed fast` sets the whole export to fast. Rates come from the
   [OpenAI pricing table](https://developers.openai.com/api/docs/pricing/).
-- Message text alone cannot establish usage. Unreported requests and separate
-  agent threads are outside this row. Import each thread separately. The
-  importer does not install a hook or stage a PR display copy.
 
 ## Where rows live
 

@@ -63,8 +63,7 @@ fn seaLight(
   let before = cross(normal, beside);
   let lobes = mat3x3f(beside, normal, before);
   var waves = wavesOn(place, normal, beside, before, across, down);
-  // Long waves flatten first. Keep a little short chop until the last
-  // centimetres, breaking up the reflections over the sand.
+  // Keep some chop in the last centimetres to break up reflections over sand.
   let stirred =
     0.32 * smoothstep(0.0, 0.16, column) + 0.68 * smoothstep(
       0.0,

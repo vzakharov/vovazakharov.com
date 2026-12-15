@@ -36,9 +36,7 @@ fn lensFragment(@builtin(position) at: vec4f) -> @location(0) vec4f {
   let glow = textureSampleLevel(lensGlow, lensBilinear, uv, 0.0).rgb;
   let exposure = EXPOSURE * pow(NIGHT_GAIN, 1.0 - lensDay.x);
   let light = max(scene + glow * GLOW, vec3f(0.0)) * exposure;
-  // The curve lifts the green of sunlit foliage and the cyan of shallows.
-  // Pull the daylight chroma in around the same luminance, leaving night
-  // and the lamp cores alone.
+  // The film curve exaggerates sunlit greens and the cyan of shallows.
   let luminance = dot(light, vec3f(0.2126, 0.7152, 0.0722));
   let graded = mix(light, vec3f(luminance), 0.17 * lensDay.x);
   let printed = clamp(lensFilm(graded), vec3f(0.0), vec3f(1.0));

@@ -1,5 +1,4 @@
-// A half-size view for water. Keep radiance in RGB and reverse depth in
-// alpha. Average four positions for the light, keep the nearest for depth
+// Water reads mean radiance in RGB and nearest reverse depth in alpha
 // so a narrow trunk against the sky stays a possible hit.
 
 @group(0) @binding(0) var sceneLight: texture_multisampled_2d<f32>;

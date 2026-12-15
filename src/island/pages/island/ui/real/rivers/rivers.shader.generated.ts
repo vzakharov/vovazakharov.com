@@ -169,8 +169,7 @@ const RIPPLE_ROLL = 3.5;
 const RIPPLE_WARP = 0.3;
 const RIPPLE_WARP_WAVE = 4.0;
 
-/// The derivative of the cubic interpolation in valueNoise. Read each
-/// corner once for both axes.
+/// Keep the gradient in sync with the cubic interpolation in valueNoise.
 fn rippleSlope(at: vec2f, salt: u32) -> vec2f {
   let cell = vec2i(floor(at));
   let f = fract(at);

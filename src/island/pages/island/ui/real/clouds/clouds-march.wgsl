@@ -201,9 +201,8 @@ fn tuft(spot: vec3f, width: f32, span: f32, fade: f32, salt: u32) -> f32 {
   return noise3(spot / span, salt) * (1.0 - smoothstep(fade, span, width));
 }
 
-/// Once a pixel spans whole heaps, integrate the column's optical depth
-/// once. Sampling both the view and light in fixed steps through a layer
-/// thinner than the pixel leaves bands around the point under the eye.
+/// Fixed steps through a layer thinner than a pixel leave rings below
+/// the eye. Use the whole column's optical depth at that scale.
 fn distantDeck(dir: vec3f, span: vec2f, cosine: f32) -> Clouded {
   let empty = Clouded(vec3f(0.0), 1.0, 0.0);
   if (span.y <= span.x) {
@@ -220,8 +219,6 @@ fn distantDeck(dir: vec3f, span: vec2f, cosine: f32) -> Clouded {
   let footprint = t * pixelSpan();
   let weather = weatherAt(about, way, footprint);
   let axis = driftedWay(about);
-  // The cover map resolves fronts. Fray their edges at 32, 13 and 5 km,
-  // each filtered out as the projected footprint overtakes it.
   let spot = axis * PLANET_RADIUS + weather.warp * 2.0;
   let width = footprint * inverseSqrt(climb);
   let tufts =
