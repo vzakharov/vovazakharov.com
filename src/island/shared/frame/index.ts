@@ -18,6 +18,7 @@ export type {
   SkyFill,
   Stage,
   Sunlit,
+  SunlitMoment,
 } from './layer';
 export { pipelinesBy } from './layer';
 export { type Lens, NEAR } from './projection';

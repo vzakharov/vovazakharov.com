@@ -51,6 +51,12 @@ export type Eyed = { readonly eye: Vec3 };
  */
 export type Situated = Eyed & Elevated & Readonly<Timed>;
 
+/** Where and when a frame is seen, and where the sun stands then. */
+export type SunlitMoment = Situated & Sunlit;
+
+/** Unit vector from the planet's centre through the eye. */
+export type WithZenith = { readonly zenith: Vec3 };
+
 /**
  * One frame as every layer is told it, in world metres on the planet's axes.
  * The camera sits at the origin of what the GPU sees: `eye` is where that
@@ -60,9 +66,8 @@ export type Situated = Eyed & Elevated & Readonly<Timed>;
  */
 export type FrameView = Situated &
   Lens &
-  Heavens & {
-    /** Unit vector from the planet's centre through the eye. */
-    readonly zenith: Vec3;
+  Heavens &
+  WithZenith & {
     readonly lamps: Lamps;
     readonly skyFill: SkyFill;
     /** How much it is day under the eye: 1 by day, 0 by night. */

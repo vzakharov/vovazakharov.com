@@ -9,7 +9,7 @@ import {
   type Vec3,
 } from '@/island/shared/globe';
 
-import type { Eyed, Situated, Sunlit } from './layer';
+import type { Eyed, SunlitMoment, WithZenith } from './layer';
 
 /**
  * The cloud shade's map: texels a side of each of its two squares, and how
@@ -38,10 +38,7 @@ export const SHADE_FORMAT = 'rg16float';
  * them. Each centre is a whole number of texels along both axes, so a shadow
  * holds its texels as the eye moves rather than crawling across them.
  */
-export function shadePlacement({
-  eye,
-  zenith,
-}: Eyed & { readonly zenith: Vec3 }): {
+export function shadePlacement({ eye, zenith }: Eyed & WithZenith): {
   readonly east: Vec3;
   readonly north: Vec3;
   readonly near: readonly [number, number];
@@ -65,7 +62,7 @@ export function shadePlacement({
  * of a near texel. A 150 m climb shifts either rim under 0.02 texels.
  */
 export function shadeRefresh(square: 'near' | 'far') {
-  type View = Situated & Sunlit & { readonly zenith: Vec3 };
+  type View = SunlitMoment & WithZenith;
   let last: {
     seconds: number;
     height: number;
