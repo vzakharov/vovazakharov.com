@@ -9,8 +9,8 @@ import type {
   Limb,
   Loud,
   RoomCue,
-  Sound,
   Underfoot,
+  WithFooting,
 } from '@/cube/shared/lib/acoustics';
 import type { InRoom } from '@/cube/entities/world';
 
@@ -63,7 +63,7 @@ type Roomed = Seeded & {
 /** A sound placed relative to the head, muffled when a slab intervenes. */
 type Spatial = { position: Vec3; muffled: boolean };
 
-type Step = Pick<Sound, 'footing'> & { strength: number };
+type Step = WithFooting & { strength: number };
 
 /** Something to be heard once, now. */
 export type SoundCue =
