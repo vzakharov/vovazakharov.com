@@ -67,12 +67,8 @@ fn metresAt(texel: vec2i) -> f32 {
   return select(SIGHT, metres, metres < SIGHT);
 }
 
-/// Metres from the eye to what the scene shows at `uv`.
-fn sceneFar(uv: vec2f) -> f32 {
-  return
-    metresAt(
-      clamp(vec2i(uv * view.size.xy), vec2i(0), vec2i(view.size.xy) - 1),
-    );
+fn onFrame(texel: vec2i) -> vec2i {
+  return clamp(texel, vec2i(0), vec2i(view.size.xy) - 1);
 }
 
 /// Where the point `t` units along the walk lands, and how many metres it
@@ -97,15 +93,16 @@ fn behind(
     return vec4f(at.xy, -1.0, 0.0);
   }
   let far = length(q - view.eye.xyz) * view.eye.w;
+  let texel = onFrame(vec2i(at.xy * view.size.xy));
   // Only a walker within this step of the ray can intercept it. A closer
   // silhouette on screen leaves the room behind it available to the ray.
   if (view.size.z > 0.0) {
-    let walker = -textureLoad(mirror, vec2i(at.xy * view.size.xy), 0).a;
+    let walker = -textureLoad(mirror, texel, 0).a;
     if (walker > 0.0 && far - walker <= stepMetres + 0.02) {
       return vec4f(at.xy, far - walker, -1.0);
     }
   }
-  let shown = sceneFar(at.xy);
+  let shown = metresAt(texel);
   return vec4f(at.xy, far - shown - (BLUNT * shown + 0.01), 1.0);
 }
 
@@ -162,7 +159,7 @@ fn sightAt(uv: vec2f) -> vec3f {
 
 /// What the scene shows at `texel`, as a point of the frame.
 fn shownAt(texel: vec2i) -> vec3f {
-  let at = clamp(texel, vec2i(0), vec2i(view.size.xy) - 1);
+  let at = onFrame(texel);
   let uv = (vec2f(at) + 0.5) / view.size.xy;
   return view.eye.xyz + sightAt(uv) * (metresAt(at) / view.eye.w);
 }
@@ -209,20 +206,26 @@ fn blurred(uv: vec2f, soft: f32) -> vec3f {
 /// footprint in screen pixels, showing the room where they miss the figure.
 fn walkerLight(uv: vec2f, soft: f32, room: vec3f) -> vec3f {
   let pixel = uv * view.size.xy;
-  let centre = textureLoad(mirror, vec2i(pixel), 0);
+  let centre = textureLoad(mirror, onFrame(vec2i(pixel)), 0);
   let radius = 0.25 * soft * view.size.y * view.size.z / -centre.a;
   if (radius < 0.5) {
     return centre.rgb;
   }
   var sum = centre.rgb;
-  let axes = array(vec2f(1, 0), vec2f(-1, 0), vec2f(0, 1), vec2f(0, -1));
-  for (var i = 0; i < 4; i++) {
+  const neighbours = 4;
+  let axes =
+    array<vec2f, neighbours>(
+      vec2f(1, 0),
+      vec2f(-1, 0),
+      vec2f(0, 1),
+      vec2f(0, -1),
+    );
+  for (var i = 0; i < neighbours; i++) {
     let at = vec2i(pixel + axes[i] * radius);
-    let sample =
-      textureLoad(mirror, clamp(at, vec2i(0), vec2i(view.size.xy) - 1), 0);
+    let sample = textureLoad(mirror, onFrame(at), 0);
     sum += select(room, sample.rgb, sample.a < 0.0);
   }
-  return sum / 5.0;
+  return sum / f32(neighbours + 1);
 }
 
 @fragment

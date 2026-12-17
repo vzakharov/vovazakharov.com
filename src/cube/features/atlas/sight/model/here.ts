@@ -1,14 +1,14 @@
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { Ajar, GroundPose, Posed } from '@/cube/entities/world';
 
-import type { Eyesight } from './sighting';
+import type { Eyesight, LineOfSight } from './sighting';
 
 /** Nearby players are sampled only while painting and never charted. */
 type Nearby = Posed & {
   walkers: ((floor: number) => Iterable<GroundPose>) | undefined;
 };
 
-export type Players = Nearby & { sees: (player: GroundPose) => boolean };
+export type Players = Nearby & LineOfSight;
 
 /**
  * The eye's pose, how wide and far it sees from there, the door the body

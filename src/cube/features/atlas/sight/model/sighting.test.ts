@@ -52,6 +52,14 @@ const NARROW = { across: 0.2, reach: 24 };
 const RAY = { across: 0, reach: 24 };
 const EAST = 0;
 const WEST = Math.PI;
+const OPEN = {
+  n: 3,
+  x: 0n,
+  y: 0n,
+  isEast: true,
+  toward: 1 as const,
+  angle: Math.PI / 2,
+};
 
 describe('what one look takes in of a floor', () => {
   it('sees through a way to the wall behind it, and not round the corner', () => {
@@ -92,17 +100,11 @@ describe('what one look takes in of a floor', () => {
     const pose = eye(0n, 0n, EAST, DOORWAY_CUT.middle);
     const player = { ...pose, x: 1n };
     const wide = { across: 2, reach: 3 };
-    const door = {
-      ...pose,
-      isEast: true,
-      toward: 1 as const,
-      angle: Math.PI / 2,
-    };
-    const open = sighted(walls, pose, wide, door);
+    const open = sighted(walls, pose, wide, OPEN);
     assert.ok(open.sees(player));
     assert.ok(!open.sees({ ...player, v: 0.02 }));
     assert.ok(!sighted(walls, pose, wide, null).sees(player));
-    assert.ok(!sighted(walls, pose, wide, { ...door, angle: 0 }).sees(player));
+    assert.ok(!sighted(walls, pose, wide, { ...OPEN, angle: 0 }).sees(player));
   });
 
   it('stops at a door, which it sees', () => {
@@ -131,19 +133,11 @@ describe('what one look takes in of a floor', () => {
 
   it('sees through a door held open, inside its doorway alone', () => {
     const walls = plan([], ['0/0/e']);
-    const door = {
-      n: 3,
-      x: 0n,
-      y: 0n,
-      isEast: true,
-      toward: 1 as const,
-      angle: Math.PI / 2,
-    };
     const middle = eye(0n, 0n, EAST, DOORWAY_CUT.middle);
-    const through = names(sighted(walls, middle, RAY, door));
+    const through = names(sighted(walls, middle, RAY, OPEN));
     assert.deepEqual(through.rooms, ['0/0', '1/0']);
     assert.deepEqual(through.walls, ['0/0/e', '1/0/e']);
-    const beside = names(sighted(walls, eye(0n, 0n, EAST, 0.02), RAY, door));
+    const beside = names(sighted(walls, eye(0n, 0n, EAST, 0.02), RAY, OPEN));
     assert.deepEqual(beside.rooms, ['0/0']);
     assert.deepEqual(beside.walls, ['0/0/e']);
   });

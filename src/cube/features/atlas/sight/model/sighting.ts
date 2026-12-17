@@ -1,5 +1,6 @@
 import type { Reach, Wide } from '@/scene/shared/lib/plane';
 
+import { shortTurn } from '@/cube/shared/lib/turn';
 import {
   type Ajar,
   type Doors,
@@ -16,6 +17,8 @@ import { passage } from './passage';
 
 /** How the eye sees: `across`, its field of view in radians, and `reach`, in rooms. */
 export type Eyesight = Wide & Reach;
+
+export type LineOfSight = { sees: (player: GroundPose) => boolean };
 
 /** What one look takes in of a floor's plan: the rooms crossed and the shut walls met. */
 export type Sighting = {
@@ -40,7 +43,7 @@ export function sighted(
   { n, x, y, u, v, yaw }: Pose,
   { across, reach }: Eyesight,
   through: Ajar | null,
-): Sighting & { sees: (player: GroundPose) => boolean } {
+): Sighting & LineOfSight {
   const rooms = new Map<string, Room>();
   const met = new Map<string, DoorWall>();
   const take = (dx: number, dy: number): void => {
@@ -129,7 +132,7 @@ export function sighted(
   for (let i = 0; i <= rays; i++) cast(yaw - across / 2 + (across * i) / rays);
   // A sliver of a room through a doorway need not include its occupant.
   // Trace to the interpolated position without adding anything to the chart.
-  const sees = (player: GroundPose): boolean => {
+  const sees: LineOfSight['sees'] = (player) => {
     if (player.n !== n) return false;
     const dx = Number(player.x - x) + (player.u - u);
     const dy = Number(player.y - y) + (player.v - v);
@@ -137,9 +140,7 @@ export function sighted(
     if (distance === 0) return true;
     if (distance > reach) return false;
     const angle = Math.atan2(dy, dx);
-    const turn = angle - yaw;
-    if (Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) > across / 2)
-      return false;
+    if (Math.abs(shortTurn(angle - yaw)) > across / 2) return false;
     return cast(angle, distance);
   };
   return { rooms: [...rooms.values()], walls: [...met.values()], sees };
