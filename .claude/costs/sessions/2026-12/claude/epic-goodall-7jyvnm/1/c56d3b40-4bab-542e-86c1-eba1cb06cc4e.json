@@ -1,0 +1,95 @@
+{
+  "total": {
+    "inputTokens": 4,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 42631,
+    "cacheReadTokens": 162892,
+    "outputTokens": 1643,
+    "thinkingTokens": 1133,
+    "responses": 2,
+    "costUsd": 0.0548851
+  },
+  "estimate": {
+    "at": "2026-12-17T07:07:42.478Z",
+    "subjectLine": "chore: greeting session, no repository change",
+    "parts": [
+      {
+        "hours": 0.05,
+        "grade": "junior",
+        "role": "analyst",
+        "comment": "a greeting and a routing check, no artifact produced"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-17T07:07:43.767Z",
+    "contextTokens": 103677,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 40804,
+      "cacheReadTokens": 61044,
+      "outputTokens": 1534,
+      "thinkingTokens": 1133,
+      "responses": 1,
+      "costUsd": 0.0476922
+    }
+  },
+  "sessionId": "c56d3b40-4bab-542e-86c1-eba1cb06cc4e",
+  "branch": "claude/epic-goodall-7jyvnm",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "hi",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01MZoAKD4ZtsjMNZT2g19cnr",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-17T07:07:37.130Z",
+  "lastResponseAt": "2026-12-17T07:07:43.767Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 4,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 42631,
+    "cacheReadTokens": 162892,
+    "outputTokens": 1643,
+    "thinkingTokens": 1133,
+    "responses": 2,
+    "costUsd": 0.0548851
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 42631,
+      "cacheReadTokens": 162892,
+      "outputTokens": 1643,
+      "thinkingTokens": 1133,
+      "responses": 2,
+      "costUsd": 0.0548851
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 1,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
