@@ -3,13 +3,8 @@ import type { Sized } from '@/kernel/shared/typings';
 
 import type { Placed, Square, WithSide } from '@/scene/shared/lib/plane';
 
-import {
-  type Cell,
-  type Floored,
-  type InRoom,
-  type Room,
-  roomsAcross,
-} from '@/cube/entities/world';
+import { roomsAcross } from '@/cube/shared/lib/room-shape';
+import type { Cell, Floored, InRoom, Room } from '@/cube/entities/world';
 
 /**
  * What a map of floor `n` shows: the point at its middle, `at` in the frame of
@@ -18,6 +13,10 @@ import {
  * anchor, which stays small enough for a float wherever it matters: on screen.
  */
 export type MapView = Placed<InRoom> & WithSide & Floored & { anchor: Cell };
+
+/** A console choice overrides the floor where the corner map first appears. */
+export const mapEnabled = (floor: number, choice: boolean | null): boolean =>
+  choice ?? floor >= 5;
 
 /** The most pixels a room's side may take. */
 export const MOST_PIXELS = 96;

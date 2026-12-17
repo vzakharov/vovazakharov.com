@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useReducer,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { pick } from '@/kernel/shared/lib/collections';
 import type { Sized } from '@/kernel/shared/typings';
@@ -25,7 +18,7 @@ import {
   STEERS,
   zoomedSide,
 } from '../model/steer';
-import { centredOn, type MapView, sideWithin } from '../model/view';
+import { centredOn, mapEnabled, type MapView, sideWithin } from '../model/view';
 import classes from './atlas.module.scss';
 import { floorPlan } from './floor-plan';
 import { gestures } from './gestures';
@@ -68,21 +61,6 @@ type AtlasProps = Charting & {
   touch: boolean;
 };
 
-/** Whether the map is on, and whether it shows the whole floor or the corner. */
-type Shown = { on: boolean; whole: boolean };
-const HIDDEN: Shown = { on: false, whole: false };
-
-/** Every press but `on` acts on a map that is on, and on nothing else. */
-function shownAfter(
-  { on, whole }: Shown,
-  press: 'on' | 'off' | 'switch' | 'open' | 'close',
-): Shown {
-  if (press === 'on') return { on: true, whole };
-  if (press === 'off' || !on) return HIDDEN;
-  if (press === 'switch') return { on, whole: !whole };
-  return { on, whole: press === 'open' };
-}
-
 /** `canvas`'s box in CSS pixels, none while it is not drawn. */
 const sizeOf = (canvas: HTMLCanvasElement | null): Sized => ({
   width: canvas?.clientWidth ?? 0,
@@ -104,14 +82,12 @@ function fitted(canvas: HTMLCanvasElement): Sized {
 }
 
 /**
- * The map of the floor the eye is on, off until `cube.map()` in the
- * browser's console turns it on, which the browser remembers: then in a
- * corner, `M` or a press opening the whole floor over the walk and `M`
- * closing it again. It takes in what the eye sees every frame, shown or not.
+ * The corner map opens from floor 5. M or a press opens the whole floor.
+ * The map records what the eye sees every frame, even when hidden.
  */
 export function Atlas({ here, copy, touch }: AtlasProps) {
-  const [{ on, whole }, act] = useReducer(shownAfter, HIDDEN);
-  const [away, setAway] = useState(true);
+  const [showing, setShowing] = useState(false);
+  const [whole, setWhole] = useState(false);
   const [forgetful, setForgetful] = useState(false);
   /** The view's `followsEye`, as state, so `centre` shows it pressed. */
   const [following, setFollowing] = useState(true);
@@ -123,10 +99,10 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
   const steerRef = useRef<Steer[]>([]);
 
   const switched = useCallback(() => {
-    act('switch');
-  }, []);
+    if (showing) setWhole((open) => !open);
+  }, [showing]);
   const close = useCallback(() => {
-    act('close');
+    setWhole(false);
   }, []);
   useKeyPress(SWITCH, switched);
   const steers = useMemo((): Record<Steer, () => void> => {
@@ -145,30 +121,6 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
   useKeyPress(STEER_KEYS.in.code, steers.in);
   useKeyPress(STEER_KEYS.centre.code, steers.centre);
 
-  useEffect(() => {
-    // The console is the one thing that turns the map on or off, and the
-    // browser keeps which it last was.
-    let turned = SHOWING.read() ?? false;
-    if (turned) act('on');
-    const installed = installConsole({
-      /** Turns the map on where it is off and off where on, saying which it now is. */
-      map: () => {
-        turned = !turned;
-        SHOWING.store(turned);
-        act(turned ? 'on' : 'off');
-        return turned;
-      },
-    });
-    return () => {
-      installed.dispose();
-    };
-  }, []);
-
-  // Out of doors there is no floor to show, so the whole floor shuts.
-  useEffect(() => {
-    if (away) act('close');
-  }, [away]);
-
   // Each opening of the whole floor starts at the eye.
   useEffect(() => {
     if (whole) return;
@@ -177,7 +129,16 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
 
   useEffect(() => {
     const store = openAtlas(planted.seed);
-    const installed = installConsole(pick(store, 'export', 'import'));
+    let choice = SHOWING.read();
+    let floor = 0;
+    const installed = installConsole({
+      ...pick(store, 'export', 'import'),
+      map: () => {
+        choice = !mapEnabled(floor, choice);
+        SHOWING.store(choice);
+        return choice;
+      },
+    });
     const palettes = new WeakMap<HTMLCanvasElement, Palette>();
     const draw = (
       canvas: HTMLCanvasElement | null,
@@ -196,7 +157,10 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
     let cornerSide = CORNER_SIDE;
     const tick = () => {
       const now = here();
-      setAway(now === null);
+      floor = now?.pose.n ?? 0;
+      const visible = now !== null && mapEnabled(floor, choice);
+      setShowing(visible);
+      if (!visible) setWhole(false);
       setForgetful(!store.remembers());
       const asked = steerRef.current.splice(0);
       const wholeCanvas = wholeRef.current;
@@ -255,8 +219,6 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
     [],
   );
 
-  const showing = on && !away;
-
   // The whole floor's canvas mounts with it, and takes the wheel and pinch while it lives.
   useEffect(() => {
     const canvas = wholeRef.current;
@@ -282,7 +244,7 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
             type="button"
             className={classes['press']}
             onClick={() => {
-              act('open');
+              setWhole(true);
             }}
           >
             <span className={classes['unseen']}>{copy.corner}</span>

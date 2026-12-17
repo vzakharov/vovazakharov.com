@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
   centredOn,
   isShown,
+  mapEnabled,
   type MapView,
   MOST_PIXELS,
   panned,
@@ -28,6 +29,14 @@ const under = ({ at, side }: MapView, px: number, py: number) => [
 ];
 
 describe('a map view', () => {
+  it('appears from floor 5 unless the player chose otherwise', () => {
+    assert.equal(mapEnabled(4, null), false);
+    assert.equal(mapEnabled(5, null), true);
+    assert.equal(mapEnabled(66, null), true);
+    assert.equal(mapEnabled(1, true), true);
+    assert.equal(mapEnabled(7, false), false);
+  });
+
   const deep = 1n << 64n;
   const n = 66;
   const view = centredOn({ n, x: deep, y: deep }, { u: 0.25, v: 0.5 }, 20);
