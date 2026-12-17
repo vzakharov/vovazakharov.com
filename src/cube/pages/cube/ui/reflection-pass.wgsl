@@ -94,8 +94,8 @@ fn behind(
   }
   let far = length(q - view.eye.xyz) * view.eye.w;
   let texel = onFrame(vec2i(at.xy * view.size.xy));
-  // Only a walker within this step of the ray can intercept it. A closer
-  // silhouette on screen leaves the room behind it available to the ray.
+  // A walker closer to the eye than this step can hide a room on screen
+  // while the reflected ray passes behind them.
   if (view.size.z > 0.0) {
     let walker = -textureLoad(mirror, texel, 0).a;
     if (walker > 0.0 && far - walker <= stepMetres + 0.02) {
@@ -202,8 +202,7 @@ fn blurred(uv: vec2f, soft: f32) -> vec3f {
   return sum / f32(TAPS);
 }
 
-/// The walker layer has no blur levels. Spread taps across the reflected
-/// footprint in screen pixels, showing the room where they miss the figure.
+/// Only the room has blur levels. A tap outside the walker sees that room.
 fn walkerLight(uv: vec2f, soft: f32, room: vec3f) -> vec3f {
   let pixel = uv * view.size.xy;
   let centre = textureLoad(mirror, onFrame(vec2i(pixel)), 0);

@@ -91,7 +91,7 @@ describe('what one look takes in of a floor', () => {
     assert.ok(!sees({ ...pose, u: 0.6, v: 0.9 }));
     assert.ok(!sees({ ...pose, n: 4 }));
     assert.ok(!sees({ ...pose, x: 2n, u: 0.8 }));
-    // Interpolation rebases a crossing before the player reaches the boundary.
+    // During interpolation, u can be negative relative to the next room.
     assert.ok(sees({ ...pose, x: 2n, u: -0.1 }));
   });
 

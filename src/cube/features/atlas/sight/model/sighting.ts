@@ -130,8 +130,8 @@ export function sighted(
     Math.ceil(across / Math.min(WIDEST_STEP, 0.5 / reach)),
   );
   for (let i = 0; i <= rays; i++) cast(yaw - across / 2 + (across * i) / rays);
-  // A sliver of a room through a doorway need not include its occupant.
-  // Trace to the interpolated position without adding anything to the chart.
+  // A doorway can reveal a room while hiding its occupant. Only the rays
+  // cast across the view may add to the chart.
   const sees: LineOfSight['sees'] = (player) => {
     if (player.n !== n) return false;
     const dx = Number(player.x - x) + (player.u - u);
