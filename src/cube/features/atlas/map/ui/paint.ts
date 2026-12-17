@@ -4,12 +4,13 @@ import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import {
   type Cell,
   type DoorWall,
-  type Pose,
+  type GroundPose,
   roomsAcross,
   type Shut,
   shutOf,
 } from '@/cube/entities/world';
 
+import type { Players } from '../../sight';
 import { isShown, type MapView, squareOf } from '../model/view';
 import { floorPlan } from './floor-plan';
 import type { Known } from './store';
@@ -19,7 +20,15 @@ import type { Known } from './store';
  * `seen` one only seen, `door` a door opened, `doorSeen` one only seen.
  */
 export type Palette = Record<
-  'fog' | 'floor' | 'seen' | 'wall' | 'door' | 'doorSeen' | 'portal' | 'me',
+  | 'fog'
+  | 'floor'
+  | 'seen'
+  | 'wall'
+  | 'door'
+  | 'doorSeen'
+  | 'portal'
+  | 'me'
+  | 'walker',
   string
 >;
 
@@ -37,6 +46,7 @@ export function paletteOf(element: Element): Palette {
     doorSeen: read('door-seen'),
     portal: read('portal'),
     me: read('me'),
+    walker: read('walker'),
   };
 }
 
@@ -123,14 +133,14 @@ const PORTAL_DOT = 3;
 
 /**
  * The floor `view` shows, on a canvas of `size`: the fog, the rooms and walls
- * `known` holds drawn over it, and the eye at `me` where it is on that floor.
+ * `known` holds drawn over it, then nearby players and the eye on top.
  */
 export function paint(
   context: CanvasRenderingContext2D,
   size: Sized,
   view: MapView,
   known: Known,
-  me: Pose | null,
+  { pose, walkers }: Players,
   palette: Palette,
 ): void {
   context.fillStyle = palette.fog;
@@ -141,7 +151,10 @@ export function paint(
   } else {
     plan(context, size, view, known, palette);
   }
-  if (me?.n === view.n) mark(context, size, view, me, palette);
+  for (const walker of walkers?.(view.n) ?? []) {
+    mark(context, size, view, walker, palette, 'walker');
+  }
+  if (pose.n === view.n) mark(context, size, view, pose, palette, 'me');
 }
 
 /**
@@ -231,23 +244,31 @@ function doorwayOf(
   return opened.has(key) ? 'opened' : kind;
 }
 
-/** The eye: a dot where it stands and a tick the way it looks. */
+/** A dot where a player stands and a tick the way they look. */
 function mark(
   context: CanvasRenderingContext2D,
   size: Sized,
   view: MapView,
-  { x, y, u, v, yaw }: Pose,
+  { x, y, u, v, yaw }: GroundPose,
   palette: Palette,
+  who: 'walker' | 'me',
 ): void {
   const { left, top, side: room } = squareOf(view, size, { x, y });
   const cx = left + u * room;
   const cy = top + v * room;
   const radius = Math.max(3, room / 6);
-  context.fillStyle = palette.me;
-  context.strokeStyle = palette.me;
+  // Leave a ring around the eye when two players stand at the same spot.
+  const edge = who === 'walker' ? 1.5 : 0;
+  context.fillStyle = palette[who];
   context.beginPath();
-  context.arc(cx, cy, radius, 0, 2 * Math.PI);
+  context.arc(cx, cy, radius + edge, 0, 2 * Math.PI);
+  if (who === 'walker') {
+    context.strokeStyle = palette.wall;
+    context.lineWidth = 2;
+    context.stroke();
+  }
   context.fill();
+  context.strokeStyle = palette[who];
   context.lineWidth = Math.max(1.5, radius / 2);
   context.beginPath();
   context.moveTo(cx, cy);

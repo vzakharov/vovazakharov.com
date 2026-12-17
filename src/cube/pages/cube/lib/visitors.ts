@@ -79,6 +79,13 @@ function between({ from, to, receivedAt }: Track, now: number): Visitor {
   };
 }
 
+/** Sample the same motion as the mannequins, only on the floor being mapped. */
+export function* onFloor(tracks: Iterable<Track>, n: number, now: number) {
+  for (const track of tracks) {
+    if (track.to.n === n) yield between(track, now);
+  }
+}
+
 /** Rebase a crossing into the destination room. Snap on portals and falls. */
 export function moved(
   last: Track | undefined,

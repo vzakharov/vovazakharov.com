@@ -12,6 +12,7 @@ import {
   MOVE_MS,
   moved,
   nearby,
+  onFloor,
   type Rooms,
   shown,
 } from '../lib/visitors';
@@ -145,6 +146,7 @@ export function visitors(hear: (cue: SoundCue) => void) {
       sent = movement.pose;
       last = now;
     },
+    positions: (n: number) => onFloor(tracks.values(), n, performance.now()),
     draw: (visible: Rooms, seconds: number) => {
       const quads: Quad[] = [];
       const now = performance.now();

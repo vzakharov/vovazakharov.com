@@ -15,9 +15,9 @@ import type { Sized } from '@/kernel/shared/typings';
 import { installConsole } from '@/cube/shared/console';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
 import { storedSwitch } from '@/cube/shared/lib/stored-switch';
-import { farSideOf, isPortal, planted, type Pose } from '@/cube/entities/world';
+import { farSideOf, isPortal, planted } from '@/cube/entities/world';
 
-import { type Charting, sighted } from '../../sight';
+import { type Charting, type Players, sighted } from '../../sight';
 import {
   type Steer,
   type Steered,
@@ -181,7 +181,7 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
     const palettes = new WeakMap<HTMLCanvasElement, Palette>();
     const draw = (
       canvas: HTMLCanvasElement | null,
-      pose: Pose,
+      players: Players,
       view: MapView,
     ) => {
       const context = canvas?.getContext('2d');
@@ -189,7 +189,7 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
       const palette = palettes.get(canvas) ?? paletteOf(canvas);
       palettes.set(canvas, palette);
       const size = fitted(canvas);
-      paint(context, size, view, store.floor(view.n), pose, palette);
+      paint(context, size, view, store.floor(view.n), players, palette);
     };
     let frame = 0;
     /** The corner's room side, which its zoom keys change for the page's life. */
@@ -220,7 +220,7 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
           }
         }
         const side = sideWithin(cornerSide, pose.n, size);
-        draw(corner, pose, centredOn(pose, pose, side));
+        draw(corner, now, centredOn(pose, pose, side));
       }
       if (now !== null && wholeCanvas !== null) {
         const { pose } = now;
@@ -231,7 +231,7 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
         for (const how of asked) shown = step(shown, how);
         steeredRef.current = shown;
         setFollowing(shown.followsEye);
-        draw(wholeCanvas, pose, shown.view);
+        draw(wholeCanvas, now, shown.view);
       }
       frame = requestAnimationFrame(tick);
     };

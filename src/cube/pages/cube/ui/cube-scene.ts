@@ -356,7 +356,14 @@ export function mountCube(
       if (outdoors || built === null) return null;
       const across = acrossOf(canvas.width / canvas.height);
       const reach = FAR * pose.scale;
-      return { pose, across, reach, opened: door, epochMs: now() };
+      return {
+        pose,
+        across,
+        reach,
+        opened: door,
+        epochMs: now(),
+        walkers: others?.positions,
+      };
     },
     adapter: () => renderer?.adapter ?? 'none',
     ...timing.timed,

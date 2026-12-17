@@ -21,10 +21,10 @@ items:
     fresh: true
   - id: presence-rooms
     type: sticky
-    updated: [2026-12-17T12:21:57.000Z, agent:cube]
+    updated: [2026-12-17T12:51:20.000Z, agent:cube]
     box: [11298, 7210, 380, purple]
     icon: 🗺️
-    text: 'The Worker keeps a list for each room. Your browser follows the rooms you can see or hear, including the view through an open portal. When you cross a threshold, only people following either room need an update.'
+    text: 'The Worker tracks players by room. Both maps show nearby players on your floor in teal. You’re red. A teal ring around you means someone shares your spot. The map saves no player positions.'
     fresh: true
   - id: presence-leave
     type: sticky

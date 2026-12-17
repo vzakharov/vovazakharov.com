@@ -5,7 +5,7 @@ import { roomKey } from '@/cube/entities/world';
 import { arrivedOn } from '@/cube/features/player';
 import { samplesOf, voicedOf } from '@/cube/features/sound';
 
-import { footfall, MOVE_MS, moved, nearby, shown } from './visitors';
+import { footfall, MOVE_MS, moved, nearby, onFloor, shown } from './visitors';
 
 const ear = { ...arrivedOn(66), x: 2n ** 64n, y: 2n ** 64n };
 const next = { ...ear, y: ear.y + 1n };
@@ -46,6 +46,16 @@ describe('nearby walkers', () => {
       null,
     );
     assert.equal(footfall(ear, { ...source, n: 65 }, 1, 'above'), null);
+  });
+  it('maps only current-floor walkers and follows their interpolated position', () => {
+    const prior = moved(undefined, { ...source, u: 0.4 }, 0);
+    const walking = moved(prior, { ...source, u: 0.6 }, MOVE_MS);
+    const below = moved(undefined, { ...source, n: 65 }, 0);
+    const tracks = new Set([walking, below]);
+    const positions = () => [...onFloor(tracks, ear.n, 1.5 * MOVE_MS)];
+    assert.deepEqual(positions(), [{ ...source, u: 0.5 }]);
+    tracks.delete(walking);
+    assert.deepEqual(positions(), []);
   });
   it('walks smoothly across a room boundary and settles in place without a stand', () => {
     const before = moved(undefined, { ...ear, room: roomKey(ear), v: 0.98 }, 0);
