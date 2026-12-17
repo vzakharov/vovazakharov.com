@@ -4,6 +4,7 @@ import {
   type Ajar,
   type Doors,
   type DoorWall,
+  type GroundPose,
   isSameWall,
   type Pose,
   type Room,
@@ -39,7 +40,7 @@ export function sighted(
   { n, x, y, u, v, yaw }: Pose,
   { across, reach }: Eyesight,
   through: Ajar | null,
-): Sighting {
+): Sighting & { sees: (player: GroundPose) => boolean } {
   const rooms = new Map<string, Room>();
   const met = new Map<string, DoorWall>();
   const take = (dx: number, dy: number): void => {
@@ -52,7 +53,8 @@ export function sighted(
   take(0, 0);
 
   /** Walks one ray room by room, its run measured in room sides. */
-  const cast = (angle: number): void => {
+  const cast = (angle: number, target?: number): boolean => {
+    const limit = target ?? reach;
     const ex = Math.cos(angle);
     const ey = Math.sin(angle);
     const stepX = ex > 0 ? 1 : -1;
@@ -65,7 +67,7 @@ export function sighted(
     let dy = 0;
     for (;;) {
       const crossesX = nextX < nextY;
-      if ((crossesX ? nextX : nextY) > reach) return;
+      if ((crossesX ? nextX : nextY) > limit) return true;
       const wall: DoorWall = crossesX
         ? {
             n,
@@ -81,10 +83,11 @@ export function sighted(
           };
       let fate: ReturnType<typeof passage> = 'through';
       if (shutOf(walls, wall) !== null) {
-        met.set(
-          `${String(wall.x)}/${String(wall.y)}/${String(wall.isEast)}`,
-          wall,
-        );
+        if (target === undefined)
+          met.set(
+            `${String(wall.x)}/${String(wall.y)}/${String(wall.isEast)}`,
+            wall,
+          );
         fate =
           through !== null && isSameWall(wall, through)
             ? passage(
@@ -102,9 +105,10 @@ export function sighted(
                       run: nextY,
                       secant: 1 / ey,
                     },
+                target,
               )
             : 'short';
-        if (fate === 'short') return;
+        if (fate === 'short') return false;
       }
       if (crossesX) {
         dx += stepX;
@@ -113,8 +117,8 @@ export function sighted(
         dy += stepY;
         nextY += perY;
       }
-      take(dx, dy);
-      if (fate === 'past') return;
+      if (target === undefined) take(dx, dy);
+      if (fate === 'past') return false;
     }
   };
 
@@ -123,5 +127,20 @@ export function sighted(
     Math.ceil(across / Math.min(WIDEST_STEP, 0.5 / reach)),
   );
   for (let i = 0; i <= rays; i++) cast(yaw - across / 2 + (across * i) / rays);
-  return { rooms: [...rooms.values()], walls: [...met.values()] };
+  // A sliver of a room through a doorway need not include its occupant.
+  // Trace to the interpolated position without adding anything to the chart.
+  const sees = (player: GroundPose): boolean => {
+    if (player.n !== n) return false;
+    const dx = Number(player.x - x) + (player.u - u);
+    const dy = Number(player.y - y) + (player.v - v);
+    const distance = Math.hypot(dx, dy);
+    if (distance === 0) return true;
+    if (distance > reach) return false;
+    const angle = Math.atan2(dy, dx);
+    const turn = angle - yaw;
+    if (Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) > across / 2)
+      return false;
+    return cast(angle, distance);
+  };
+  return { rooms: [...rooms.values()], walls: [...met.values()], sees };
 }

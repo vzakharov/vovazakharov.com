@@ -201,13 +201,14 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
       const asked = steerRef.current.splice(0);
       const wholeCanvas = wholeRef.current;
       if (now !== null) {
-        const { pose, opened, epochMs } = now;
+        const { pose, opened, epochMs, walkers } = now;
         // An open portal's doorway shows another floor; a shut one's, the room behind.
         const behind =
           opened !== null && farSideOf(opened, epochMs) === null
             ? opened
             : null;
-        store.remember(pose.n, sighted(floorPlan, pose, now, behind));
+        const { sees, ...charted } = sighted(floorPlan, pose, now, behind);
+        store.remember(pose.n, charted);
         store.walk(pose);
         if (opened !== null) store.open(opened);
         if (opened !== null && isPortal(opened)) store.discover(opened);
@@ -220,18 +221,18 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
           }
         }
         const side = sideWithin(cornerSide, pose.n, size);
-        draw(corner, now, centredOn(pose, pose, side));
-      }
-      if (now !== null && wholeCanvas !== null) {
-        const { pose } = now;
-        const size = sizeOf(wholeCanvas);
-        const step = (was: Steered | null, how: Steer | null) =>
-          steered(was, how, pose, size, WHOLE_SIDE);
-        let shown = step(steeredRef.current, null);
-        for (const how of asked) shown = step(shown, how);
-        steeredRef.current = shown;
-        setFollowing(shown.followsEye);
-        draw(wholeCanvas, now, shown.view);
+        const players = { pose, sees, walkers };
+        draw(corner, players, centredOn(pose, pose, side));
+        if (wholeCanvas !== null) {
+          const wholeSize = sizeOf(wholeCanvas);
+          const step = (was: Steered | null, how: Steer | null) =>
+            steered(was, how, pose, wholeSize, WHOLE_SIDE);
+          let shown = step(steeredRef.current, null);
+          for (const how of asked) shown = step(shown, how);
+          steeredRef.current = shown;
+          setFollowing(shown.followsEye);
+          draw(wholeCanvas, players, shown.view);
+        }
       }
       frame = requestAnimationFrame(tick);
     };

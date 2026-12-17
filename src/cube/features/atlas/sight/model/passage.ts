@@ -30,8 +30,12 @@ export type Crossing = WithAlong &
 export function passage(
   door: Ajar,
   { along, slope, run, secant }: Crossing,
+  limit = Infinity,
 ): 'through' | 'short' | 'past' {
-  const ahead = (across: number) => run + across * secant > 0;
+  const ahead = (across: number) => {
+    const distance = run + across * secant;
+    return distance > 0 && distance <= limit;
+  };
   const { from, to } = DOORWAY_CLEAR;
   for (const across of [-DOORWAY_DEEP, 0, DOORWAY_DEEP]) {
     const at = along + slope * across;

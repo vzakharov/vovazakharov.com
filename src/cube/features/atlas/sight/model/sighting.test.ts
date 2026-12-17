@@ -69,6 +69,42 @@ describe('what one look takes in of a floor', () => {
     assert.deepEqual(seen.walls, ['-1/0/e']);
   });
 
+  it('only marks players in the current field of view, including in the same room', () => {
+    const pose = eye(1n, 0n, 2 * Math.PI);
+    const { sees } = sighted(
+      plan(['1/0/e']),
+      pose,
+      { across: 1, reach: 1 },
+      null,
+    );
+    assert.ok(sees(pose));
+    assert.ok(sees({ ...pose, u: 0.75 }));
+    assert.ok(!sees({ ...pose, u: 0.25 }));
+    assert.ok(!sees({ ...pose, u: 0.6, v: 0.9 }));
+    assert.ok(!sees({ ...pose, n: 4 }));
+    assert.ok(!sees({ ...pose, x: 2n, u: 0.8 }));
+    // Interpolation rebases a crossing before the player reaches the boundary.
+    assert.ok(sees({ ...pose, x: 2n, u: -0.1 }));
+  });
+
+  it('checks the player’s line through a doorway even in a visible room', () => {
+    const walls = plan([], ['0/0/e']);
+    const pose = eye(0n, 0n, EAST, DOORWAY_CUT.middle);
+    const player = { ...pose, x: 1n };
+    const wide = { across: 2, reach: 3 };
+    const door = {
+      ...pose,
+      isEast: true,
+      toward: 1 as const,
+      angle: Math.PI / 2,
+    };
+    const open = sighted(walls, pose, wide, door);
+    assert.ok(open.sees(player));
+    assert.ok(!open.sees({ ...player, v: 0.02 }));
+    assert.ok(!sighted(walls, pose, wide, null).sees(player));
+    assert.ok(!sighted(walls, pose, wide, { ...door, angle: 0 }).sees(player));
+  });
+
   it('stops at a door, which it sees', () => {
     const walls = plan(['0/0/e'], ['0/0/e']);
     const seen = names(sighted(walls, eye(0n, 0n, EAST), NARROW, null));

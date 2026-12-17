@@ -140,7 +140,7 @@ export function paint(
   size: Sized,
   view: MapView,
   known: Known,
-  { pose, walkers }: Players,
+  { pose, walkers, sees }: Players,
   palette: Palette,
 ): void {
   context.fillStyle = palette.fog;
@@ -152,7 +152,7 @@ export function paint(
     plan(context, size, view, known, palette);
   }
   for (const walker of walkers?.(view.n) ?? []) {
-    mark(context, size, view, walker, palette, 'walker');
+    if (sees(walker)) mark(context, size, view, walker, palette, 'walker');
   }
   if (pose.n === view.n) mark(context, size, view, pose, palette, 'me');
 }
