@@ -30,6 +30,7 @@ import type { Heard } from './going-on';
 
 /** What the ear hears: the body's own cues, and the rooms' sounds. */
 export type Hearing = CanDispose & {
+  footfall: (cue: SoundCue) => void;
   /** A frame's cues, of the body now at `at`. */
   body: (cues: readonly Cue[], at: Whereabouts) => void;
   /** A frame's share of the outside, for an eye at `at` at `nowMs` since the epoch. */
@@ -105,6 +106,9 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
   };
 
   return {
+    footfall: (cue) => {
+      scape.cue(cue);
+    },
     body: (cues, at) => {
       const { sound: place, scale } = placeOf(at);
       scape.setPlace(place, scale);

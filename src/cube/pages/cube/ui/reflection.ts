@@ -49,6 +49,7 @@ export type Reflection = CanDispose & {
   run: (
     encoder: GPUCommandEncoder,
     seen: Seen,
+    walkers: boolean,
     stamp?: GPURenderPassTimestampWrites,
     repeat?: Repeat,
   ) => GPUTextureView;
@@ -164,7 +165,13 @@ export function createReflection(device: GPUDevice): Reflection {
         }),
       );
     },
-    run: (encoder, { viewProjection, eye }, stamp, repeat = UNREPEATED) => {
+    run: (
+      encoder,
+      { viewProjection, eye },
+      walkers,
+      stamp,
+      repeat = UNREPEATED,
+    ) => {
       if (frame === null) throw new Error('No scene was drawn to reflect');
       const { width, height, chain, reflecting, lit } = frame;
       // The focal length is the length of the projection's second row.
@@ -177,7 +184,10 @@ export function createReflection(device: GPUDevice): Reflection {
       data.set(viewProjection, 0);
       data.set(inverse(viewProjection), 16);
       data.set([...eye, ROOM_METRES], 32);
-      data.set([width, height, focal, chain.levels.length - 1], 36);
+      data.set(
+        [width, height, walkers ? focal : 0, chain.levels.length - 1],
+        36,
+      );
       device.queue.writeBuffer(view, 0, data);
       chain.fill(encoder, repeat);
       cover(encoder, reflect, [reflecting], lit, {

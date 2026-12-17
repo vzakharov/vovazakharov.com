@@ -64,6 +64,7 @@ export { doorwayMiddle, portalNear } from './model/portal-near';
 export { portalLaw, portalsOf } from './model/portals';
 export type {
   Gazing,
+  GroundPose,
   InRoom,
   Pose,
   Posed,
@@ -86,7 +87,6 @@ export {
   isRoom,
   type Room,
   roomKey,
-  roomsAcross,
 } from './model/room';
 export {
   opens,

@@ -2,6 +2,7 @@ import type { Vec3 } from '@/gpu/shared/view';
 
 import {
   CEILING_HEIGHT,
+  roomsAcross,
   SLAB_THICK,
   WALL_HALF,
 } from '@/cube/shared/lib/room-shape';
@@ -15,7 +16,7 @@ import type { RolledMaze } from './maze';
 import { isPortal } from './portal';
 import type { InRoom, Pose } from './pose';
 import { face, type Quad } from './quad';
-import { type InRoomOf, isRoom, type Room, roomKey, roomsAcross } from './room';
+import { type InRoomOf, isRoom, type Room, roomKey } from './room';
 import type { View } from './rooms';
 import { inPlace } from './setting';
 import { shelfSeen } from './shelf';

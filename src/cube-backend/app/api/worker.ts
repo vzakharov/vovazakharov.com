@@ -1,13 +1,22 @@
-import type { DurableObjectNamespace } from '@cloudflare/workers-types/index.ts';
+import type {
+  DurableObjectNamespace,
+  Response as WorkerResponse,
+} from '@cloudflare/workers-types/index.ts';
 import { z } from 'zod';
+
+import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
 
 import { logger, rayOf } from '@/cube-backend/shared/log';
 import { durableAccounts } from '@/cube-backend/entities/account';
 
-import { answer } from './answer';
+import { answer, ORIGINS } from './answer';
 
 /** The Worker's bindings: `wrangler.jsonc` and the deploy's secret. */
-type Env = { ACCOUNT: DurableObjectNamespace; CUBE_SECRET: string };
+type Env = {
+  LIVE: DurableObjectNamespace;
+  ACCOUNT: DurableObjectNamespace;
+  CUBE_SECRET: string;
+};
 
 /**
  * S as the deploy put it. Checked, because an absent secret would key every
@@ -16,7 +25,22 @@ type Env = { ACCOUNT: DurableObjectNamespace; CUBE_SECRET: string };
 const SECRET = z.string().min(32);
 
 export const worker = {
-  fetch: async (request: Request, env: Env): Promise<Response> => {
+  fetch: async (
+    request: Request,
+    env: Env,
+  ): Promise<Response | WorkerResponse> => {
+    if (new URL(request.url).pathname === PRESENCE_SOCKET.path) {
+      if (!ORIGINS.has(request.headers.get('Origin') ?? ''))
+        return new Response(null, { status: 403 });
+      if (
+        request.method !== 'GET' ||
+        request.headers.get('Upgrade')?.toLowerCase() !== 'websocket'
+      )
+        return new Response(null, { status: 426 });
+      return env.LIVE.getByName('cube').fetch(request.url, {
+        headers: [...request.headers],
+      });
+    }
     const ray = rayOf(request);
     return answer(request, {
       secret: SECRET.parse(env.CUBE_SECRET),

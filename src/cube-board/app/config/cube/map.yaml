@@ -7,10 +7,10 @@ items:
     text: 'Built: the map of what your eye has seen'
   - id: map-why
     type: sticky
-    updated: [2026-12-07T15:00:01.000Z, agent:cube]
+    updated: [2026-12-17T14:00:00.000Z, agent:cube]
     box: [10478, 5430, 380, green]
     icon: 🗺️
-    text: 'Built 4 Dec (#297): a map of what your own eye has seen. A floor grows to 2^65 rooms across, and hours deep nothing told you where you had been. Off until cube.map() in the browser’s console, which the browser then remembers'
+    text: 'The corner map appears automatically from floor 5. It shows what you’ve seen and where you’ve walked. Run cube.map() in the browser console to turn it on earlier or hide it. The browser remembers your choice.'
   - id: map-sight
     type: sticky
     updated: [2026-12-07T15:00:02.000Z, agent:cube]

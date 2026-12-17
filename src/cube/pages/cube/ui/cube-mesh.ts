@@ -52,6 +52,7 @@ import { CUBLES_MARK } from '../lib/cubles-mark';
 import { formatCubles } from '../lib/figures';
 import { pack, type RoomLook, type Scenery } from '../lib/mesh';
 import { roomLooks } from '../lib/room-look';
+import type { Rooms } from '../lib/visitors';
 import type { Boards } from './board-textures';
 import { hintBoards } from './hint-board';
 import { type Plaques, plaquesAt } from './plaque-board';
@@ -66,6 +67,8 @@ type LookOf = (room: Room) => RoomLook;
  */
 export type SignOf = (room: Room) => Sign | null;
 
+export type RoomsInView = { rooms: Rooms };
+
 /**
  * One room's view: its faces, the pill taken left off its shelf, its boards,
  * `stood`, a frame's moving quads where the view has their rooms, `leaf`, the
@@ -73,7 +76,7 @@ export type SignOf = (room: Room) => Sign | null;
  * `plaques`, those hanging at an instant, and the settings of the rooms whose
  * happenings it shows.
  */
-export type Mesh = {
+export type Mesh = RoomsInView & {
   faces: (taken: InRoomOf | null) => Scenery;
   stood: (moving: readonly Quad[]) => Scenery;
   leaf: (door: Ajar | null) => Quad[];
@@ -280,5 +283,11 @@ export async function build(
           ),
     signOf: (room) => onFloor.get(roomKey(room)) ?? null,
     settings,
+    rooms: new Map(
+      [...full.near, ...full.below, ...full.above].map((room) => [
+        roomKey(room),
+        room,
+      ]),
+    ),
   };
 }

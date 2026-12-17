@@ -1,0 +1,48 @@
+items:
+  - id: z-presence
+    type: zone
+    updated: [2026-12-17T13:04:00.000Z, agent:cube]
+    box: [10450, 7100, 2260, 610, green]
+    icon: 👥
+    text: Meeting other players from floor 7 onward
+  - id: presence-body
+    type: sticky
+    updated: [2026-12-17T12:21:55.000Z, agent:cube]
+    box: [10478, 7210, 380, green]
+    icon: 🚶
+    text: 'Other players look like the shop mannequins, minus the stand. Their arms and legs swing as they walk. Watch someone take a pill and you’ll see them shrink. You can walk through each other.'
+    fresh: true
+  - id: presence-sound
+    type: sticky
+    updated: [2026-12-17T13:10:50.000Z, agent:cube]
+    box: [10888, 7210, 380, green]
+    icon: 👂
+    text: 'On headphones, listen for footsteps behind you and turn to face them. A slab muffles steps from above or below. Smaller players sound higher and larger ones lower. A pill changes how big you are relative to each other.'
+    fresh: true
+  - id: presence-rooms
+    type: sticky
+    updated: [2026-12-17T16:29:00.000Z, agent:cube]
+    box: [11298, 7210, 380, purple]
+    icon: 🗺️
+    text: 'The Worker tracks players by room. Both maps use the same dot and direction tick for everyone. Yours is red. Other players’ markers are muted teal and disappear when you look away. Neither map saves player positions.'
+    fresh: true
+  - id: presence-leave
+    type: sticky
+    updated: [2026-12-17T12:21:58.000Z, agent:cube]
+    box: [11708, 7210, 380, purple]
+    icon: 🫥
+    text: 'Each visit has a temporary ID. Hide the tab or step outside and your figure disappears. A lost connection expires after 30 seconds. You can keep walking offline and reappear when you reconnect. The server keeps no trail.'
+    fresh: true
+  - id: presence-floor-three
+    type: image
+    updated: [2026-12-17T13:08:56.000Z, agent:cube]
+    box: [12118, 7210, 560]
+    src: images/presence-floor-seven.png
+    text: 'Two players on floor 7. From floor 6 you can hear their steps, and they can hear yours. Neither side can see the other.'
+    fresh: true
+  - id: l-presence
+    type: line
+    updated: [2026-12-17T12:22:00.000Z, agent:cube]
+    ends: [presence-leave, a-together]
+    text: no sign-in needed
+    fresh: true

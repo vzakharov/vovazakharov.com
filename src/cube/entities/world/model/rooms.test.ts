@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { roomsAcross } from '@/cube/shared/lib/room-shape';
+
 import type { HoleOf } from './hole';
 import { maze } from './maze';
 import type { Pose } from './pose';
-import { isRoom, type Room, roomKey, roomsAcross } from './room';
+import { isRoom, type Room, roomKey } from './room';
 import { seenFrom, sight, withBelow } from './rooms';
 import { mazeWalls, type Walls } from './walls';
 

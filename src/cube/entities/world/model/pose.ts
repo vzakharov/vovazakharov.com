@@ -11,16 +11,22 @@ export type WallMounted = Placed<InRoom> & {
   facing: InRoom;
 };
 
-/** Where an eye looks. */
-export type Gazing = {
+type Heading = {
   /** Radians; 0 looks east (+u), π/2 looks south (+v). */
   yaw: number;
+};
+
+/** Where an eye looks. */
+export type Gazing = Heading & {
   /** Radians above the horizon, clamped to ±89°. */
   elevation: number;
 };
 
+/** A player's location and facing on a floor plan. */
+export type GroundPose = Room & InRoom & Heading;
+
 /** An eye's room, its spot in the room and its gaze, whatever its height. */
-export type Standing = Room & InRoom & Gazing;
+export type Standing = GroundPose & Gazing;
 
 /**
  * Where an eye is in the cube, in the units of the floor it stands on, `u` and

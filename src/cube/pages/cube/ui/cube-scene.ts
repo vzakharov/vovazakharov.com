@@ -53,6 +53,7 @@ export function mountCube(
   canvas: HTMLCanvasElement,
   {
     start,
+    others,
     copy,
     bought,
     onFrame,
@@ -183,6 +184,7 @@ export function mountCube(
     const { lenses, mesh } = built;
     const instant = now();
     const clock = clockAt(instant);
+    const { seconds } = clock;
     const plaques = mesh.plaques(instant);
     if (plaques.key !== uploadedPlaques) {
       renderer.uploadBoards([...mesh.boards, ...plaques.boards]);
@@ -191,11 +193,13 @@ export function mountCube(
     const { quads, heard } = goingOn(mesh, clock, portalsNear.near);
     onHeard(heard, outdoor?.outside ?? pose);
     const leaf = mesh.leaf(door);
+    const walkers = others?.draw(mesh.rooms, lenses, seconds) ?? [];
     const inRooms = [...moving, ...leaf, ...staged, ...quads, ...plaques.cords];
     const shown = inRooms.filter(({ room }) => lenses.has(room.n));
-    if (shown.length > 0 || movingDrawn) {
-      renderer.uploadMoving(mesh.stood(shown));
-      movingDrawn = shown.length > 0;
+    const active = shown.length > 0 || walkers.length > 0;
+    if (active || movingDrawn) {
+      renderer.uploadMoving(mesh.stood(shown), mesh.stood(walkers));
+      movingDrawn = active;
     }
     const { width, height } = canvas;
     const { eye, side } =
@@ -216,12 +220,19 @@ export function mountCube(
       eye,
     };
     const glance = { ...seen, door, leaf, at, frame: built.pose, mesh };
+    const portal =
+      outdoor === null
+        ? portals.through({
+            ...glance,
+            epochMs: instant,
+            others,
+            seconds,
+          })
+        : null;
+    others?.view(mesh.rooms, portal?.rooms);
     renderer.draw({
       ...seen,
-      through:
-        outdoor === null
-          ? portals.through({ ...glance, epochMs: instant })
-          : null,
+      through: portal,
       clear: airAt(depth),
       detail: quality.detail(),
       waking: outdoor !== null,
@@ -339,7 +350,14 @@ export function mountCube(
       if (outdoors || built === null) return null;
       const across = acrossOf(canvas.width / canvas.height);
       const reach = FAR * pose.scale;
-      return { pose, across, reach, opened: door, epochMs: now() };
+      return {
+        pose,
+        across,
+        reach,
+        opened: door,
+        epochMs: now(),
+        walkers: others?.positions,
+      };
     },
     adapter: () => renderer?.adapter ?? 'none',
     ...timing.timed,

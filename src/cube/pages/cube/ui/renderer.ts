@@ -79,7 +79,7 @@ export type Renderer = Drawing &
      * Replaces what moves among the rooms, drawn with them; its floors must be
      * prepared, as an uploaded room's are.
      */
-    uploadMoving: (scenery: Scenery) => void;
+    uploadMoving: (scenery: Scenery, walkers: Scenery) => void;
     /** Replaces the rooms through a portal door, as `PortalPass.upload` has it. */
     uploadBeyond: PortalPass['upload'];
     /** Replaces the boards, drawn after the rooms. */
@@ -150,11 +150,14 @@ export async function createRenderer(
     minFilter: 'linear',
   });
 
-  const drawnOf = (scenery: Scenery, kind: 'faces' | 'boards'): Drawn | null =>
-    drawnOn(device, scenery, (n) => programOf(n)[kind]);
+  const drawnOf = (
+    scenery: Scenery,
+    kind: 'faces' | 'boards' | 'walkers',
+  ): Drawn | null => drawnOn(device, scenery, (n) => programOf(n)[kind]);
 
   let rooms: Drawn | null = null;
   let moving: Drawn | null = null;
+  let walkers: Drawn | null = null;
   let boards: Array<Drawn & { group: GPUBindGroup }> = [];
   const bloom = createBloom(device);
   /** The scene pass's targets, and the rooms' drawn whole over the outside. */
@@ -185,6 +188,7 @@ export async function createRenderer(
       pass.setBindGroup(1, board.group);
       drawRuns(pass, board);
     }
+    if (walkers !== null) drawRuns(pass, walkers);
   };
 
   return {
@@ -195,10 +199,12 @@ export async function createRenderer(
       rooms?.buffer.destroy();
       rooms = next;
     },
-    uploadMoving: (scenery) => {
+    uploadMoving: (scenery, people) => {
       const next = drawnOf(scenery, 'faces');
       moving?.buffer.destroy();
       moving = next;
+      walkers?.buffer.destroy();
+      walkers = drawnOf(people, 'walkers');
     },
     uploadBeyond: portal.upload,
     uploadBoards: (next) => {
@@ -310,7 +316,13 @@ export async function createRenderer(
         pass.end();
       });
       const lit = encodeRepeats(repeats, (repeat) =>
-        reflection.run(encoder, seen, stamps?.stamp('mirrors'), repeat),
+        reflection.run(
+          encoder,
+          seen,
+          walkers !== null,
+          stamps?.stamp('mirrors'),
+          repeat,
+        ),
       );
       const whole = { viewProjection, eye };
       const resolved =
@@ -324,7 +336,13 @@ export async function createRenderer(
             underlay.draw(pass, resolved, whole, full);
             drawRooms(pass, wholeUniforms.group);
             pass.end();
-            return sharp.run(encoder, whole, undefined, repeat);
+            return sharp.run(
+              encoder,
+              whole,
+              walkers !== null,
+              undefined,
+              repeat,
+            );
           })
         : resolved;
       const glow = encodeRepeats(repeats, (repeat) =>
@@ -363,6 +381,7 @@ export async function createRenderer(
       rooms?.buffer.destroy();
       moving?.buffer.destroy();
       depth.dispose();
+      walkers?.buffer.destroy();
       sharpDepth.dispose();
       reflection.dispose();
       sharp.dispose();

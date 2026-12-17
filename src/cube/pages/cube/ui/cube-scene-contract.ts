@@ -15,6 +15,7 @@ import type { Building, SignOf } from './cube-mesh';
 import type { Heard } from './going-on';
 import type { Hinting } from './quality';
 import type { Drawing } from './renderer';
+import type { WithVisitors } from './visitors';
 
 /** An eye outside the cube and the lens it sees through. */
 export type OutsideEye = { outside: Outside; lens: OutsideLens };
@@ -45,19 +46,20 @@ type Frame = Posed &
 type FrameHook = (pose: Pose, seconds: number, signOf: SignOf) => Frame;
 
 /** `onError` hears a device lost or a build that threw. */
-export type CubeOptions = Building & {
-  start: Pose;
-  onFrame: FrameHook;
-  /**
-   * Every frame, what the rooms in view are sounding at its instant, and
-   * where the eye drawn is: the outside eye when it is outside.
-   */
-  onHeard: (heard: readonly Heard[], at: Whereabouts) => void;
-  /** The instant a frame is drawn at, in milliseconds since the epoch. */
-  now: () => number;
-  /** Hears that the browser has no WebGPU; nothing is drawn then. */
-  onUnsupported: () => void;
-};
+export type CubeOptions = Building &
+  WithVisitors & {
+    start: Pose;
+    onFrame: FrameHook;
+    /**
+     * Every frame, what the rooms in view are sounding at its instant, and
+     * where the eye drawn is: the outside eye when it is outside.
+     */
+    onHeard: (heard: readonly Heard[], at: Whereabouts) => void;
+    /** The instant a frame is drawn at, in milliseconds since the epoch. */
+    now: () => number;
+    /** Hears that the browser has no WebGPU; nothing is drawn then. */
+    onUnsupported: () => void;
+  };
 
 /**
  * The play hook's calls, which the page also drives itself; `refresh`, which

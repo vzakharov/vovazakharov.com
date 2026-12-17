@@ -49,7 +49,7 @@ export type Eyed = { readonly eye: Vec3 };
  * Where and when a frame is seen: the eye, its height over the sea's level,
  * and the frame's clock — the wall's, or under play the stepped one.
  */
-export type Situated = Eyed & Elevated & Readonly<Timed>;
+type Situated = Eyed & Elevated & Readonly<Timed>;
 
 /** Where and when a frame is seen, and where the sun stands then. */
 export type SunlitMoment = Situated & Sunlit;

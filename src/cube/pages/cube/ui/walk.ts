@@ -62,6 +62,7 @@ import { hear } from './hearing';
 import { type PillPrompt, pillPromptOf } from './pill-prompt';
 import { QUALITY_KEY } from './quality';
 import { scripted } from './scripted';
+import { visitors } from './visitors';
 
 /**
  * What a press of the hand does where the body stands, a sign aside, what
@@ -119,6 +120,7 @@ export function walk(
   const input = play ? null : bindInput(canvas, setFailure);
   // A script's walk is looked at, not listened to.
   const hearing = input === null ? null : hear(canvas);
+  const others = hearing === null ? null : visitors(hearing.footfall);
   const holedHere = plantedHoled(setFailure);
   /** Whether the walk's address may still be written back. */
   let earned = input !== null && resumable;
@@ -256,12 +258,10 @@ export function walk(
     return null;
   };
 
-  /**
-   * The frame for a body inside as `inside`, `dt` seconds on: floor 1 is
-   * seen through the lens the eye has got used to.
-   */
+  /** Indoors, the eye gradually adjusts to floor 1's lamps. */
   const indoorsAt = (inside: Player, dt: number) => {
     const { pose, door } = inside;
+    others?.move(inside);
     indoors = adapted(indoors, pose, dt);
     const shown = {
       pose,
@@ -274,6 +274,7 @@ export function walk(
   };
 
   const scene = mountCube(canvas, {
+    others,
     start,
     ...selling,
     onFrame:
@@ -286,6 +287,7 @@ export function walk(
             if (out !== null) {
               const inside = outdoors(out, controls, seconds);
               if (inside === null) {
+                others?.leave();
                 const { shot } = out;
                 indoors = adapted(indoors, whereOf(shot, INTRO_STAGE), seconds);
                 return {
@@ -388,6 +390,7 @@ export function walk(
       input?.dispose();
       globalThis.removeEventListener('keydown', wake);
       canvas.removeEventListener('pointerdown', wake);
+      others?.dispose();
       hearing?.dispose();
       scene.dispose();
     },
