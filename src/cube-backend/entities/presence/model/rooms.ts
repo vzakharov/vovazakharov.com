@@ -17,7 +17,7 @@ type Room = {
   listening: Set<Send>;
 };
 
-/** Rooms exist only while occupied or within somebody's sight or hearing. */
+/** Keep a room while it has occupants or subscribers. */
 export class Rooms {
   readonly #rooms = new Map<string, Room>();
 
@@ -40,7 +40,6 @@ export class Rooms {
       this.#rooms.delete(key);
   }
 
-  /** A connection remembers only its own room and subscriptions. */
   join(id: string, send: Send) {
     let here: string | null = null;
     let watched = new Set<string>();
@@ -87,7 +86,7 @@ export class Rooms {
       if (here === null) return;
       const room = this.#room(here);
       room.occupants.delete(id);
-      // A listener following both rooms gets one continuous move.
+      // A watcher following both rooms gets one continuous move.
       for (const notify of room.watching) {
         if (notify !== send && next?.watching.has(notify) !== true)
           notify({ id, pose: null });

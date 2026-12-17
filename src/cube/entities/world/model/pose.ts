@@ -11,7 +11,6 @@ export type WallMounted = Placed<InRoom> & {
   facing: InRoom;
 };
 
-/** The horizontal direction a player faces. */
 type Heading = {
   /** Radians; 0 looks east (+u), π/2 looks south (+v). */
   yaw: number;

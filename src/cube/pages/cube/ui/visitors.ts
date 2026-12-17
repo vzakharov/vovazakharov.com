@@ -25,7 +25,7 @@ const PING_MS = 10_000;
 const INITIAL_RETRY_MS = 1000;
 const EMPTY: Rooms = new Map();
 
-/** Live only on shared floors. A disconnected walk continues alone. */
+/** Connect as soon as footsteps can travel between floors. The walk continues offline. */
 export function visitors(hear: (cue: SoundCue) => void) {
   const tracks = new Map<string, ReturnType<typeof moved>>();
   let socket: WebSocket | null = null;

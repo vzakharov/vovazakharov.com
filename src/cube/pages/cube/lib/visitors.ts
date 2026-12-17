@@ -25,7 +25,7 @@ import { bearingOf, type SoundCue } from '@/cube/features/sound';
 
 export type Rooms = ReadonlyMap<string, Room>;
 
-/** Send changed poses ten times a second and ease between the last two. */
+/** Interpolate over one send interval. Steps and room changes go out immediately. */
 export const MOVE_MS = 100;
 const EARSHOT = 3;
 const word = pathHash(planted.seed);
@@ -142,7 +142,7 @@ function between({ from, to, receivedAt }: Track, now: number): Visitor {
   };
 }
 
-/** Sample the same motion as the mannequins, only on the floor being mapped. */
+/** Map markers follow the same interpolation as the mannequins. */
 export function* onFloor(tracks: Iterable<Track>, n: number, now: number) {
   for (const track of tracks) {
     if (track.to.n === n) yield between(track, now);

@@ -21,7 +21,7 @@ const next = { ...ear, y: ear.y + 1n };
 const source = { ...next, room: roomKey(next) };
 
 describe('nearby walkers', () => {
-  it('follows hearing and both views, with no nonexistent rooms', () => {
+  it('includes rooms in earshot and rooms seen directly or through a portal', () => {
     const far = arrivedOn(7);
     const watched = nearby(
       ear,

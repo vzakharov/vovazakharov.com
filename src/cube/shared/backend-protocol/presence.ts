@@ -8,7 +8,7 @@ export const PRESENCE_SOCKET = {
 
 /** Players share rooms and map markers from this floor down. */
 export const FIRST_SHARED_FLOOR = 7;
-/** One floor earlier, only footsteps across the slab travel. */
+/** One floor earlier, players can hear each other through the slab. */
 export const FIRST_AUDIBLE_FLOOR = FIRST_SHARED_FLOOR - 1;
 
 /** Decimal roomKey, including the 65-bit coordinates of floor 66. */
@@ -33,12 +33,12 @@ const LOCATION = z.object({
 
 export type Location = z.infer<typeof LOCATION>;
 
-/** One socket owns one body. Only a change of view replaces the rooms it follows. */
+/** One socket owns one body. Omit both lists to keep the same subscriptions on a floor. */
 export const MOVEMENT = z.object({
   pose: LOCATION,
   step: z.number().min(0).max(1).optional(),
   watch: z.array(ROOM).max(1024).optional(),
-  /** Adjacent rooms sending footsteps alone, replaced along with watch. */
+  /** Rooms on adjacent floors sending only footsteps. Replaced with `watch`. */
   listen: z.array(ROOM).max(256).optional(),
 });
 

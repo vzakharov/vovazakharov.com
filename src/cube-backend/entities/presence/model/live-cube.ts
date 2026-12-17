@@ -12,7 +12,7 @@ declare const WebSocketPair: typeof Pair;
 const TIMEOUT_MS = 30_000;
 const MAX_MESSAGE = 64 * 1024;
 
-/** The live cube's Durable Object. A restart drops the sockets and their index together. */
+/** A restart drops the sockets and their room index together. */
 export class LiveCube {
   readonly #rooms = new Rooms();
 
