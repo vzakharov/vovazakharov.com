@@ -14,6 +14,7 @@ import { MIRROR_FORMATS } from './reflection';
  */
 type Program = Lensed & {
   faces: GPURenderPipeline;
+  walkers: GPURenderPipeline;
   boards: GPURenderPipeline;
 };
 
@@ -142,6 +143,7 @@ export function createPrograms(
     const pipeline = async (
       layout: GPUPipelineLayout,
       fragment: string,
+      targets = SCENE_TARGETS,
     ): Promise<GPURenderPipeline> =>
       device.createRenderPipelineAsync({
         layout,
@@ -153,7 +155,7 @@ export function createPrograms(
         fragment: {
           module: shader,
           entryPoint: fragment,
-          targets: SCENE_TARGETS,
+          targets,
         },
         primitive: { topology: 'triangle-list', cullMode: 'back' },
         depthStencil: {
@@ -162,12 +164,19 @@ export function createPrograms(
           depthCompare: 'greater',
         },
       });
-    const [faces, boards, lens] = await Promise.all([
+    const [faces, walkers, boards, lens] = await Promise.all([
       pipeline(facesLayout, 'fragmentMain'),
+      pipeline(
+        facesLayout,
+        'walkerFragment',
+        SCENE_TARGETS.map((target, i) =>
+          i === 1 ? target : { ...target, writeMask: 0 },
+        ),
+      ),
       pipeline(boardsLayout, 'boardFragment'),
       lensOf(shader),
     ]);
-    const program = { faces, boards, lens };
+    const program = { faces, walkers, boards, lens };
     ready.set(keyOf(n, air), program);
     return program;
   };

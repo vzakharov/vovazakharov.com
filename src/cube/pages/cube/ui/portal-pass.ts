@@ -147,14 +147,17 @@ export function createPortalPass(
       moving =
         through.moving === null
           ? null
-          : drawnOf(device, through.moving, (n) => programOf(n, floor).faces);
-      if (moving !== null) drawRuns(pass, moving);
+          : drawnOf(device, through.moving, (n) => programOf(n, floor).walkers);
       if (door !== null) {
         pass.setBindGroup(0, group);
         drawRuns(pass, door);
       }
+      if (moving !== null) {
+        pass.setBindGroup(0, uniforms.group);
+        drawRuns(pass, moving);
+      }
       pass.end();
-      return reflection.run(encoder, through.seen);
+      return reflection.run(encoder, through.seen, moving !== null);
     },
     lay: (pass, beyond, viewProjection, opening) => {
       device.queue.writeBuffer(doorway, 0, Float32Array.from(viewProjection));

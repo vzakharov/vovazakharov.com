@@ -73,6 +73,14 @@ fn fragmentMain(in: Varying) -> Scene {
   return sceneOf(s, themeLight(s, m));
 }
 
+/// A walker leaves the room's light and distance intact behind it. The
+/// mirror target holds the walker instead, tagged by a negative distance.
+@fragment
+fn walkerFragment(in: Varying) -> @location(1) vec4f {
+  let s = surfOf(in);
+  return vec4f(themeLight(s, themeMaterial(s)), -s.far);
+}
+
 @fragment
 fn boardFragment(in: Varying) -> Scene {
   let drawn = textureSample(board, boardSampler, in.tex).rgb;

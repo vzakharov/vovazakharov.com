@@ -14,7 +14,7 @@ struct View {
   inverse: mat4x4f,
   /// The eye, and how many metres one unit of the frame is.
   eye: vec4f,
-  /// The screen in pixels, the projection's focal length, the top blur level.
+  /// The screen in pixels, focal length (zero without walkers), top blur level.
   size: vec4f,
 }
 
@@ -81,23 +81,37 @@ fn sceneFar(uv: vec2f) -> f32 {
 /// pixels of `origin`, where the walk set out, it is always in front: a
 /// pixel of a floor seen along its length spans more depth than the walk's
 /// first steps climb, so the floor there would hide the walk from itself.
-fn behind(start: vec3f, ray: vec3f, t: f32, origin: vec2f) -> vec3f {
+fn behind(
+  start: vec3f,
+  ray: vec3f,
+  t: f32,
+  origin: vec2f,
+  stepMetres: f32,
+) -> vec4f {
   let q = start + ray * t;
   let at = onScreen(q);
   if (at.z == 0.0 || any(at.xy < vec2f(0.0)) || any(at.xy > vec2f(1.0))) {
-    return vec3f(at.xy, OFF);
+    return vec4f(at.xy, OFF, 0.0);
   }
   if (length((at.xy - origin) * view.size.xy) < LEAVING) {
-    return vec3f(at.xy, -1.0);
+    return vec4f(at.xy, -1.0, 0.0);
   }
   let far = length(q - view.eye.xyz) * view.eye.w;
+  // Only a walker within this step of the ray can intercept it. A closer
+  // silhouette on screen leaves the room behind it available to the ray.
+  if (view.size.z > 0.0) {
+    let walker = -textureLoad(mirror, vec2i(at.xy * view.size.xy), 0).a;
+    if (walker > 0.0 && far - walker <= stepMetres + 0.02) {
+      return vec4f(at.xy, far - walker, -1.0);
+    }
+  }
   let shown = sceneFar(at.xy);
-  return vec3f(at.xy, far - shown - (BLUNT * shown + 0.01));
+  return vec4f(at.xy, far - shown - (BLUNT * shown + 0.01), 1.0);
 }
 
 /// The walk from `start`, seen at `origin`, along `ray`: where on the
-/// screen it struck, how many units it ran, and how far to trust it, 0 where
-/// it struck nothing.
+/// screen it struck, how many units it ran (negative for a walker), and
+/// how far to trust it, 0 where it struck nothing.
 fn walk(start: vec3f, ray: vec3f, origin: vec2f) -> vec4f {
   let reach = REACH / view.eye.w;
   var before = 0.0;
@@ -106,35 +120,35 @@ fn walk(start: vec3f, ray: vec3f, origin: vec2f) -> vec4f {
     // long as a far wall's detail on the screen at its end.
     let share = f32(i) / f32(STEPS);
     let t = reach * share * share;
-    let out = behind(start, ray, t, origin);
+    let stepMetres = (t - before) * view.eye.w;
+    let out = behind(start, ray, t, origin, stepMetres);
     if (out.z == OFF) {
       return vec4f(0.0);
     }
     if (out.z > 0.0) {
       var near = before;
       var far = t;
-      var at = out.xy;
-      var past = out.z;
+      var hit = out;
       for (var k = 0; k < CLOSING; k++) {
         let mid = 0.5 * (near + far);
-        let probe = behind(start, ray, mid, origin);
+        let probe = behind(start, ray, mid, origin, stepMetres);
         if (probe.z > 0.0) {
           far = mid;
-          at = probe.xy;
-          past = probe.z;
+          hit = probe;
         } else {
           near = mid;
         }
       }
       // Closed in on a face it met, the walk ends just behind it; still far
       // behind what is shown, it passed behind something standing in front.
-      if (past > (far - near) * view.eye.w * SLANT + THICK) {
+      if (hit.z > (far - near) * view.eye.w * SLANT + THICK) {
         return vec4f(0.0);
       }
+      let at = hit.xy;
       let edge = min(min(at.x, 1.0 - at.x), min(at.y, 1.0 - at.y));
       let trust =
         smoothstep(0.0, 0.08, edge) * (1.0 - smoothstep(0.6, 1.0, far / reach));
-      return vec4f(at, far, trust);
+      return vec4f(at, hit.w * far, trust);
     }
     before = t;
   }
@@ -191,12 +205,35 @@ fn blurred(uv: vec2f, soft: f32) -> vec3f {
   return sum / f32(TAPS);
 }
 
+/// The walker layer has no blur levels. Spread taps across the reflected
+/// footprint in screen pixels, showing the room where they miss the figure.
+fn walkerLight(uv: vec2f, soft: f32, room: vec3f) -> vec3f {
+  let pixel = uv * view.size.xy;
+  let centre = textureLoad(mirror, vec2i(pixel), 0);
+  let radius = 0.25 * soft * view.size.y * view.size.z / -centre.a;
+  if (radius < 0.5) {
+    return centre.rgb;
+  }
+  var sum = centre.rgb;
+  let axes = array(vec2f(1, 0), vec2f(-1, 0), vec2f(0, 1), vec2f(0, -1));
+  for (var i = 0; i < 4; i++) {
+    let at = vec2i(pixel + axes[i] * radius);
+    let sample =
+      textureLoad(mirror, clamp(at, vec2i(0), vec2i(view.size.xy) - 1), 0);
+    sum += select(room, sample.rgb, sample.a < 0.0);
+  }
+  return sum / 5.0;
+}
+
 @fragment
 fn reflectionMain(@builtin(position) pixel: vec4f) -> @location(0) vec4f {
   let texel = vec2i(pixel.xy);
   let lit = textureLoad(scene, texel, 0);
   let left = textureLoad(mirror, texel, 0);
-  if (left.a <= 0.0) {
+  if (left.a < 0.0) {
+    return vec4f(left.rgb, -left.a);
+  }
+  if (left.a == 0.0) {
     return lit;
   }
   let facing = textureLoad(plane, texel, 0);
@@ -206,12 +243,12 @@ fn reflectionMain(@builtin(position) pixel: vec4f) -> @location(0) vec4f {
   let struck = walk(start, reflect(sight, normalize(facing.xyz)), uv);
   var shown = left.rgb;
   if (struck.w > 0.0) {
-    shown =
-      mix(
-        left.rgb,
-        blurred(struck.xy, facing.w * struck.z * view.eye.w),
-        struck.w,
-      );
+    let soft = facing.w * abs(struck.z) * view.eye.w;
+    var reflected = blurred(struck.xy, soft);
+    if (struck.z < 0.0) {
+      reflected = walkerLight(struck.xy, soft, reflected);
+    }
+    shown = mix(left.rgb, reflected, struck.w);
   }
   return vec4f(lit.rgb + left.a * shown, lit.a);
 }
