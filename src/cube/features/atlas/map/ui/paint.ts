@@ -152,9 +152,9 @@ export function paint(
     plan(context, size, view, known, palette);
   }
   for (const walker of walkers?.(view.n) ?? []) {
-    if (sees(walker)) mark(context, size, view, walker, palette, 'walker');
+    if (sees(walker)) mark(context, size, view, walker, palette.walker);
   }
-  if (pose.n === view.n) mark(context, size, view, pose, palette, 'me');
+  if (pose.n === view.n) mark(context, size, view, pose, palette.me);
 }
 
 /**
@@ -250,25 +250,17 @@ function mark(
   size: Sized,
   view: MapView,
   { x, y, u, v, yaw }: GroundPose,
-  palette: Palette,
-  who: 'walker' | 'me',
+  colour: string,
 ): void {
   const { left, top, side: room } = squareOf(view, size, { x, y });
   const cx = left + u * room;
   const cy = top + v * room;
   const radius = Math.max(3, room / 6);
-  // Leave a ring around the eye when two players stand at the same spot.
-  const edge = who === 'walker' ? 1.5 : 0;
-  context.fillStyle = palette[who];
+  context.fillStyle = colour;
   context.beginPath();
-  context.arc(cx, cy, radius + edge, 0, 2 * Math.PI);
-  if (who === 'walker') {
-    context.strokeStyle = palette.wall;
-    context.lineWidth = 2;
-    context.stroke();
-  }
+  context.arc(cx, cy, radius, 0, 2 * Math.PI);
   context.fill();
-  context.strokeStyle = palette[who];
+  context.strokeStyle = colour;
   context.lineWidth = Math.max(1.5, radius / 2);
   context.beginPath();
   context.moveTo(cx, cy);

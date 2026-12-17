@@ -21,10 +21,10 @@ items:
     fresh: true
   - id: presence-rooms
     type: sticky
-    updated: [2026-12-17T13:32:00.000Z, agent:cube]
+    updated: [2026-12-17T16:29:00.000Z, agent:cube]
     box: [11298, 7210, 380, purple]
     icon: 🗺️
-    text: 'The Worker tracks players by room. Both maps use muted teal dots for players you can see. Turn away and their dots disappear. You’re red. A teal ring around you means someone shares your spot. Neither map saves player positions.'
+    text: 'The Worker tracks players by room. Both maps use the same dot and direction tick for everyone. Yours is red. Other players’ markers are muted teal and disappear when you look away. Neither map saves player positions.'
     fresh: true
   - id: presence-leave
     type: sticky
