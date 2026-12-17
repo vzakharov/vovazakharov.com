@@ -1,3 +1,5 @@
+import type { Timed } from '@/kernel/shared/typings';
+
 import type { Seen } from '@/gpu/shared/view';
 
 import type { AtEpoch } from '@/cube/shared/lib/clock';
@@ -17,9 +19,10 @@ import {
 import { poseIn } from '../lib/eye-room';
 import { floorsIn } from '../lib/mesh';
 import { doorwayOpening, seenBeyond } from '../lib/portal-frame';
-import { build, type Building, type Mesh } from './cube-mesh';
+import { build, type Building, type Mesh, type RoomsInView } from './cube-mesh';
 import type { Through } from './portal-pass';
 import type { Renderer } from './renderer';
+import type { WithVisitors } from './visitors';
 
 /** What the rooms through a portal door are built by and uploaded to. */
 type Showing = Building & {
@@ -29,7 +32,9 @@ type Showing = Building & {
 
 /** One frame's door and the eye that may see through it, at the frame's instant. */
 type Glance = Seen &
-  AtEpoch & {
+  AtEpoch &
+  Timed &
+  WithVisitors & {
     /** The door the body holds open, if any. */
     door: Ajar | null;
     /** The door's leaf as the frame draws it. */
@@ -46,7 +51,7 @@ export type PortalView = {
    * are not built yet. Builds them the first time they are asked for, and
    * again once the door leads elsewhere, showing where it led until then.
    */
-  through: (glance: Glance) => Through | null;
+  through: (glance: Glance) => (Through & RoomsInView) | null;
   /** Resolves once the rooms last asked for are built and uploaded, or failed to be. */
   settled: () => Promise<void>;
 };
@@ -61,7 +66,13 @@ export function createPortalView({
   renderer,
 }: Showing): PortalView {
   /** The rooms uploaded: the way into them, and the way out they are built past. */
-  let shown: { key: string; way: Facing; far: Facing } | null = null;
+  let shown: {
+    key: string;
+    way: Facing;
+    far: Facing;
+    mesh: Mesh;
+    floors: Set<number>;
+  } | null = null;
   let building: string | null = null;
   let pending = Promise.resolve();
 
@@ -70,17 +81,28 @@ export function createPortalView({
     const mesh = await build(frame, copy, bought(), null, far);
     const rooms = mesh.faces(null);
     // The far floor's own shader too, which the eye sees through on arrival.
+    const floors = floorsIn([rooms]);
     await Promise.all([
-      renderer()?.prepare(floorsIn([rooms]), way.n),
+      renderer()?.prepare(floors, way.n),
       renderer()?.prepare([far.n]),
     ]);
     if (building !== key) return;
     renderer()?.uploadBeyond(rooms, way.n);
-    shown = { key, way, far };
+    shown = { key, way, far, mesh, floors: new Set(floors) };
   };
 
   return {
-    through: ({ door, leaf, at, frame, mesh, epochMs, ...seen }) => {
+    through: ({
+      door,
+      leaf,
+      at,
+      frame,
+      mesh,
+      epochMs,
+      others,
+      seconds,
+      ...seen
+    }) => {
       if (door?.n !== frame.n) return null;
       const way = wayThrough(door, at);
       const far = farSideOf(way, epochMs);
@@ -92,7 +114,14 @@ export function createPortalView({
       }
       if (shown === null || wayKey(shown.way) !== wayKey(way)) return null;
       const placing = beyondOf(frame, way, shown.far);
+      const { mesh: view, floors } = shown;
+      const { rooms } = view;
+      const people =
+        others?.draw(rooms, seconds).filter(({ room }) => floors.has(room.n)) ??
+        [];
       return {
+        rooms,
+        moving: people.length === 0 ? null : view.stood(people),
         seen: seenBeyond(placing, seen),
         opening: doorwayOpening(placing.to, way),
         door: mesh.stood([...doorFrame(door), ...leaf]),

@@ -60,6 +60,7 @@ type Roomed = Seeded & {
 /** Something to be heard once, now. */
 export type SoundCue =
   | { kind: 'step'; strength: number; footing: Underfoot }
+  | (Roomed & { kind: 'footfall'; strength: number; scale: number })
   | { kind: 'jump' }
   | { kind: 'landing'; speed: number }
   | { kind: 'pill' }
@@ -88,6 +89,9 @@ export function samplesOf(
   switch (cue.kind) {
     case 'step': {
       return footstep(cue.footing, cue.strength, seed, rate);
+    }
+    case 'footfall': {
+      return footstep(footing, cue.strength, seed, rate);
     }
     case 'jump': {
       return jump(seed, rate);
@@ -170,7 +174,7 @@ const BODILY: ReadonlySet<SoundCue['kind']> = new Set([
   'swallow',
 ]);
 
-const GAINS: Record<Exclude<SoundCue['kind'], RoomCue>, number> = {
+const GAINS: Record<Exclude<SoundCue['kind'], RoomCue | 'footfall'>, number> = {
   step: 0.55,
   jump: 0.4,
   landing: 0.8,
@@ -186,9 +190,6 @@ const GAINS: Record<Exclude<SoundCue['kind'], RoomCue>, number> = {
 /** Room sides at which a room's sound has lost half its level. */
 const HALF_AWAY = 0.6;
 
-const isRoomed = (cue: SoundCue): cue is Roomed & { kind: RoomCue } =>
-  'from' in cue;
-
 /**
  * How `cue` is played to a body of `scale` (1 a whole person of the floor, ½
  * one about to be the next floor's). The body's own sounds get lighter and
@@ -196,14 +197,17 @@ const isRoomed = (cue: SoundCue): cue is Roomed & { kind: RoomCue } =>
  * moves aside and takes on more of the room with distance.
  */
 export function voicedOf(cue: SoundCue, scale: number): Voiced {
-  if (isRoomed(cue)) {
+  if ('from' in cue) {
+    const size = cue.kind === 'footfall' ? cue.scale : 1;
     const { rightward, roomsAway } = cue.from;
     return {
-      loudness: clamp01(cue.loud) / (1 + (roomsAway / HALF_AWAY) ** 2),
+      loudness:
+        (clamp01(cue.loud) * Math.sqrt(size)) /
+        (1 + (roomsAway / HALF_AWAY) ** 2),
       // A source at the ear is in neither one: it moves aside as it moves off.
       stereo: rightward * clamp01(roomsAway / 0.3),
       reverb: clamp01(0.35 + 0.5 * roomsAway),
-      playbackRate: 1,
+      playbackRate: size ** -0.35,
     };
   }
   const size = BODILY.has(cue.kind) ? Math.min(1, Math.max(0.25, scale)) : 1;

@@ -32,6 +32,7 @@ export type Through = {
   seen: Seen;
   opening: Float32Array<ArrayBuffer>;
   door: Scenery;
+  moving: Scenery | null;
 };
 
 /** One encoding of the rooms beyond: what `Through` leaves to the frame. */
@@ -116,9 +117,12 @@ export function createPortalPass(
   });
   let rooms: Drawn | null = null;
   let door: Drawn | null = null;
+  let moving: Drawn | null = null;
+  let floor = 1;
 
   return {
     upload: (scenery, air) => {
+      floor = air;
       const next =
         scenery === null
           ? null
@@ -139,6 +143,12 @@ export function createPortalPass(
       );
       pass.setBindGroup(0, uniforms.group);
       drawRuns(pass, rooms);
+      moving?.buffer.destroy();
+      moving =
+        through.moving === null
+          ? null
+          : drawnOf(device, through.moving, (n) => programOf(n, floor).faces);
+      if (moving !== null) drawRuns(pass, moving);
       if (door !== null) {
         pass.setBindGroup(0, group);
         drawRuns(pass, door);
@@ -166,6 +176,7 @@ export function createPortalPass(
     dispose: () => {
       rooms?.buffer.destroy();
       door?.buffer.destroy();
+      moving?.buffer.destroy();
       reflection.dispose();
       depth.dispose();
       uniforms.buffer.destroy();

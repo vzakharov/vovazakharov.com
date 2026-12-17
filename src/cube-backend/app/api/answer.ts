@@ -27,7 +27,7 @@ export type Answering = {
 };
 
 /** The pages that may call the Worker from a browser. */
-const ORIGINS = new Set([
+export const ORIGINS = new Set([
   'https://vovazakharov.com',
   'https://preview.vovazakharov.com',
   'https://preview2.vovazakharov.com',

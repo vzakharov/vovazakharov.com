@@ -53,6 +53,7 @@ export function mountCube(
   canvas: HTMLCanvasElement,
   {
     start,
+    others,
     copy,
     bought,
     onFrame,
@@ -183,6 +184,7 @@ export function mountCube(
     const { lenses, mesh } = built;
     const instant = now();
     const clock = clockAt(instant);
+    const { seconds } = clock;
     const plaques = mesh.plaques(instant);
     if (plaques.key !== uploadedPlaques) {
       renderer.uploadBoards([...mesh.boards, ...plaques.boards]);
@@ -191,7 +193,15 @@ export function mountCube(
     const { quads, heard } = goingOn(mesh, clock, portalsNear.near);
     onHeard(heard, outdoor?.outside ?? pose);
     const leaf = mesh.leaf(door);
-    const inRooms = [...moving, ...leaf, ...staged, ...quads, ...plaques.cords];
+    const people = others?.draw(mesh.rooms, seconds) ?? [];
+    const inRooms = [
+      ...people,
+      ...moving,
+      ...leaf,
+      ...staged,
+      ...quads,
+      ...plaques.cords,
+    ];
     const shown = inRooms.filter(({ room }) => lenses.has(room.n));
     if (shown.length > 0 || movingDrawn) {
       renderer.uploadMoving(mesh.stood(shown));
@@ -216,12 +226,19 @@ export function mountCube(
       eye,
     };
     const glance = { ...seen, door, leaf, at, frame: built.pose, mesh };
+    const portal =
+      outdoor === null
+        ? portals.through({
+            ...glance,
+            epochMs: instant,
+            others,
+            seconds,
+          })
+        : null;
+    others?.view(mesh.rooms, portal?.rooms);
     renderer.draw({
       ...seen,
-      through:
-        outdoor === null
-          ? portals.through({ ...glance, epochMs: instant })
-          : null,
+      through: portal,
       clear: airAt(depth),
       detail: quality.detail(),
       waking: outdoor !== null,

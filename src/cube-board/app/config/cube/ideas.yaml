@@ -181,10 +181,11 @@ items:
     text: "How the partition rule was found: doors bunched along one blind partition, because every room on either side of it is far by the maze. The first door already joins the two quarters, so a second one's detour runs through it. Recounting detours after each door needs a floor-wide search; the division labels each wall with its partition for free. Not a guarantee: 0–3 redundant doors instead of hundreds"
   - id: doors-who-sees
     type: sticky
-    updated: [2026-11-14T20:30:00.000Z, agent:cube]
-    box: [4673, 1630, 244, gray]
+    updated: [2026-12-17T12:21:52.000Z, agent:cube]
+    box: [4673, 1630, 244, green]
     icon: 👥
-    text: "Open question for when a second player arrives: who sees a door open? Only its opener, as their own body's act, keeps the world unchanged for everyone else, so it stays free; everyone nearby makes it a change to the world, which here comes only by purchase. One player today, so the door opens for them alone"
+    text: 'Only the opener sees a door swing. If someone steps through it in front of you, the door stays shut on your side. Open it yourself to follow.'
+    fresh: true
   - id: doors-jumpscare
     type: sticky
     updated: [2026-11-14T21:05:00.000Z, agent:cube]

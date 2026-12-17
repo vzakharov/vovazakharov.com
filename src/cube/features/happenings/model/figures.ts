@@ -47,6 +47,8 @@ type Stance = {
   headTurn: number;
   /** The body's lean forward from the hips, radians. */
   bowed: number;
+  /** How far the left foot reaches ahead of the hips, in body heights. */
+  stride?: number;
 };
 
 const HANGING: Arm = { armSwing: 0, splayed: 0.06 };
@@ -72,7 +74,7 @@ export function figureAt(
   feet: Vec3,
   yaw: number,
   tall: number,
-  { arms, headTurn, bowed }: Stance,
+  { arms, headTurn, bowed, stride = 0 }: Stance,
   { clothes, flesh }: Dress,
 ): Quad[] {
   const ahead = forward(yaw);
@@ -86,7 +88,10 @@ export function figureAt(
     const out = times(right, side * 0.075 * tall);
     return bar(
       room,
-      [plus(feet, out), plus(hips, out)],
+      [
+        plus(plus(feet, out), times(ahead, -side * stride * tall)),
+        plus(hips, out),
+      ],
       [limb, limb],
       right,
       clothes,
@@ -167,6 +172,33 @@ const DUMMY: Dress = {
   clothes: { stuff: 'plastic', tint: 0xd8_d2_c4 },
   flesh: { stuff: 'plastic', tint: 0xd8_d2_c4 },
 };
+
+/** A walking mannequin, with opposite arms and legs swinging together. */
+export function walker(
+  room: Room,
+  feet: Vec3,
+  yaw: number,
+  scale: number,
+  swing: number,
+  seconds: number,
+): Quad[] {
+  return figureAt(
+    room,
+    feet,
+    yaw,
+    GROWN * scale,
+    {
+      arms: [
+        { ...HANGING, armSwing: -0.5 * swing },
+        { ...HANGING, armSwing: 0.5 * swing },
+      ],
+      stride: 0.19 * swing,
+      bowed: 0.02 + 0.012 * Math.sin(seconds * 2),
+      headTurn: 0.04 * Math.sin(seconds),
+    },
+    DUMMY,
+  );
+}
 
 /** How long a mannequin holds a pose, in seconds. */
 export const POSE_HELD = 60;
