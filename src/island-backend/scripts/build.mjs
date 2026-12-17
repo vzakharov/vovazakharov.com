@@ -3,13 +3,14 @@ import { spawnSync } from 'node:child_process';
 import { cp, readFile } from 'node:fs/promises';
 
 const page = 'src/island/pages/island';
-const dir = 'cloud/island';
+const flight = 'src/island/app/flight';
+const dir = 'src/island-backend/scripts';
 const outdir = `${dir}/out`;
-await cp(`${dir}/public`, outdir, { recursive: true });
+await cp(`${flight}/public`, outdir, { recursive: true });
 await build({
   entryPoints: [
-    `${page}/stream/host.ts`,
-    `${page}/stream/guest.ts`,
+    `${flight}/host.ts`,
+    `${flight}/guest.ts`,
     `${page}/lib/tile-worker.ts`,
     `${page}/lib/climate-worker.ts`,
   ],
@@ -47,7 +48,7 @@ if (!process.argv.includes('--build')) {
       'dev',
       '--local',
       '--config',
-      `${dir}/wrangler.jsonc`,
+      'backends/island/wrangler.jsonc',
       '--ip',
       '127.0.0.1',
       '--port',

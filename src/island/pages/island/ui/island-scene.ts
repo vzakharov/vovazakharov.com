@@ -1,6 +1,7 @@
 import { length, sub } from '@/island/shared/globe';
 import { type Look, LOOKS, nextLook, THREE_LOOKS } from '@/island/shared/play';
 import type { CoastDistance } from '@/island/entities/terrain';
+import { bindTimeKeys } from '@/island/features/clock';
 import {
   bindEyeControls,
   type Eye,
@@ -38,7 +39,6 @@ import { bindLookKeys } from './look-key';
 import { type Mounted, mountPainter, unmount } from './mounted-painter';
 import type { Land } from './painter';
 import { tileView } from './tile-view';
-import { bindTimeKeys } from './time-keys';
 import { worldBelts } from './world-belts';
 
 const DEGREE = Math.PI / 180;

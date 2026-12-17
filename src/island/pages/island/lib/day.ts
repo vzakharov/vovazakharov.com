@@ -7,6 +7,7 @@ import {
   unitToLatLon,
   type Vec3,
 } from '@/island/shared/globe';
+import type { Scrubbing } from '@/island/features/clock';
 
 const DEGREE = Math.PI / 180;
 
@@ -67,12 +68,6 @@ const SCRUB_HOURS_PER_SECOND = 1;
 const FAST = 6;
 /** Game hours a running clock passes per second: a day in 20 minutes. */
 const RUN_HOURS_PER_SECOND = DAY_HOURS / (20 * 60);
-
-/** Which way the scrub keys move the clock: back, not at all, forward. */
-export type Scrub = -1 | 0 | 1;
-
-/** The scrub keys held: which way, and whether fast. */
-export type Scrubbing = { readonly scrub: Scrub; readonly fast: boolean };
 
 /** `hours` wrapped into one day, `[0, DAY_HOURS)`. */
 export const dayHours = (hours: number): number =>

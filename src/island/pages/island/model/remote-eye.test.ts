@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { SCRUBS } from '@/island/features/clock/index.test-only';
 import { STILL } from '@/island/features/eye';
+import { worldNumber } from '@/island/features/flight';
 
 import { advance, OPENING_CLOCK } from '../lib/day';
-import { SCRUBS } from '../ui/time-keys';
-import { remoteEye, worldNumber } from './controls';
+import { remoteEye } from './remote-eye';
 
 describe('streamed flight', () => {
   it('switches to Earth once despite repeated packets and rejects invalid worlds', () => {

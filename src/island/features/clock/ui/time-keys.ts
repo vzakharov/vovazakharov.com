@@ -1,6 +1,10 @@
 import type { CanDispose } from '@/kernel/shared/typings';
 
-import type { Scrub, Scrubbing } from '../lib/day';
+/** Which way the scrub keys move the clock: back, not at all, forward. */
+type Scrub = -1 | 0 | 1;
+
+/** The scrub keys held: which way, and whether fast. */
+export type Scrubbing = { readonly scrub: Scrub; readonly fast: boolean };
 
 /** The scrub keys by `KeyboardEvent.code`: `[` back, `]` forward, on every layout. */
 export const SCRUBS: Readonly<Record<string, Scrub>> = {

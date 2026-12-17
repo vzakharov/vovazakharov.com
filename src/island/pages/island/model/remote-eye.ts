@@ -1,10 +1,7 @@
 import { z } from 'zod';
 
-import { isWorldNumber } from '@/dice/shared/roll';
-
 import { type Intent, STILL } from '@/island/features/eye';
-
-export const worldNumber = z.string().max(128).refine(isWorldNumber);
+import { worldNumber } from '@/island/features/flight';
 
 const axisValue = z.number().min(-1).max(1);
 const limit = (v: number) => Math.max(-8, Math.min(8, v));

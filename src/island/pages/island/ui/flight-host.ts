@@ -1,0 +1,231 @@
+import { OUR_WORLD } from '@/island/entities/terrain';
+import {
+  connect,
+  element,
+  takeKey,
+  videoRates,
+} from '@/island/features/flight';
+
+import { remoteEye } from '../model/remote-eye';
+import { mountIslandScene } from './island-scene';
+import { videoCanvas } from './video-canvas';
+
+/** The standalone renderer mounts the same scene as the local Island page. */
+export async function mountHost() {
+  const status = element('status');
+  const copy = element('copy');
+  const sceneHost = element('scene');
+  const link = element('invite');
+  const stop = element('stop');
+  const again = element('again');
+  const secret = takeKey();
+  const local = location.origin === 'http://127.0.0.1:8787' && secret === '';
+  let switchWorld: ((world: string) => void) | undefined;
+  const eye = remoteEye((world) => switchWorld?.(world));
+  let cleanup = () => {
+    eye.dispose();
+  };
+  function finish(message: string) {
+    const release = cleanup;
+    cleanup = eye.dispose;
+    release();
+    link.hidden = true;
+    link.textContent = '';
+    again.hidden = false;
+    copy.hidden = true;
+    stop.hidden = true;
+    status.textContent = message;
+    element('toolbar').hidden = false;
+  }
+
+  async function start() {
+    again.hidden = true;
+    status.textContent = 'Preparing Island in Real mode…';
+    if (!local && !/^[\w-]{32,128}$/.test(secret)) {
+      status.textContent = 'Open the private host link from the launcher.';
+      return;
+    }
+    if (!('gpu' in navigator) || !(await navigator.gpu.requestAdapter()))
+      throw new Error('Real needs WebGPU on the host.');
+    let output: ReturnType<typeof videoCanvas> | undefined;
+    const scene = mountIslandScene(sceneHost, {
+      world: OUR_WORLD,
+      pose: undefined,
+      play: false,
+      without: new Set(),
+      remoteControls: eye,
+      canRender: () => output?.available() ?? true,
+      onRendered: () => output?.copy(),
+      onError: (error) => {
+        finish(error.message);
+      },
+      onLookHint: () => {
+        /* Hints belong to the guest UI. */
+      },
+      onLook: () => {
+        /* The host always uses Real. */
+      },
+    });
+    cleanup = scene.dispose;
+    await scene.ready;
+    switchWorld = scene.setWorld;
+    const canvas = sceneHost.querySelector('canvas');
+    if (!canvas || scene.look() !== 'real' || scene.backend() !== 'webgpu')
+      throw new Error('Real did not start.');
+    let track: MediaStreamTrack | undefined;
+    let stats: ReturnType<typeof setInterval> | undefined;
+    function showInvite(url: string) {
+      status.textContent = 'Real · Waiting for a guest';
+      link.textContent = url;
+      copy.hidden = false;
+      link.hidden = false;
+      copy.textContent = 'Copy invite';
+      copy.addEventListener('click', () => {
+        navigator.clipboard.writeText(url).then(
+          () => {
+            copy.textContent = 'Copied';
+          },
+          () => {
+            copy.textContent = 'Select the link below';
+          },
+        );
+      });
+    }
+    // The optional native sender runs on the rendering VM's loopback interface.
+    if (location.origin === 'http://127.0.0.1:9710') {
+      const bridge = new WebSocket('ws://127.0.0.1:9710/frames', [
+        'island-frames',
+        secret,
+      ]);
+      bridge.addEventListener('message', (event: MessageEvent<string>) => {
+        if (event.data === 'ack') return;
+        if (event.data.startsWith('invite ')) {
+          showInvite(event.data.slice(7));
+        } else if (event.data === 'start') {
+          link.hidden = true;
+          copy.hidden = true;
+          link.textContent = '';
+          status.textContent = 'Guest connected';
+          output = videoCanvas(canvas, finish, bridge);
+          let before = performance.now(),
+            drawn = scene.pace()?.drawn ?? 0;
+          stats = setInterval(() => {
+            const total = scene.pace()?.drawn ?? 0,
+              now = performance.now();
+            const fps = Math.round(((total - drawn) * 1000) / (now - before));
+            before = now;
+            drawn = total;
+            if (bridge.readyState === WebSocket.OPEN) bridge.send(String(fps));
+            status.textContent = `Real · ${fps} fps · Guest connected`;
+          }, 1000);
+        } else if (event.data.startsWith('input ')) {
+          eye.receive(JSON.parse(event.data.slice(6)));
+        }
+      });
+      bridge.addEventListener('close', () => {
+        finish('Native flight ended');
+      });
+      stop.hidden = false;
+      stop.addEventListener('click', () => {
+        bridge.close();
+      });
+      cleanup = () => {
+        clearInterval(stats);
+        output?.dispose();
+        scene.dispose();
+        bridge.close();
+      };
+      return;
+    }
+    const end = connect(local ? 'local' : secret, {
+      capture() {
+        // Start capture when the guest joins, even if the invite sat idle.
+        output = videoCanvas(canvas, finish);
+        const stream = output.canvas.captureStream(60);
+        [track] = stream.getVideoTracks();
+        if (!track) throw new Error('No video track.');
+        track.contentHint = 'motion';
+        return stream;
+      },
+      invite(code) {
+        showInvite(new URL(`/#${code}`, location.href).href);
+      },
+      joined() {
+        link.hidden = true;
+        link.textContent = '';
+        copy.hidden = true;
+        status.textContent = 'Connecting…';
+      },
+      controls(channel, peer) {
+        const sender = videoRates(peer, 'outbound-rtp');
+        let captured = output?.count() ?? 0;
+        let lastPing = 0;
+        channel.addEventListener('message', (event: MessageEvent<unknown>) => {
+          if (typeof event.data !== 'string' || event.data.length > 512) return;
+          let packet: unknown;
+          try {
+            packet = JSON.parse(event.data);
+          } catch {
+            return;
+          }
+          if (typeof packet === 'number' && Number.isFinite(packet)) {
+            const now = performance.now();
+            if (now - lastPing > 100 && channel.readyState === 'open') {
+              lastPing = now;
+              channel.send(JSON.stringify(packet));
+            }
+          } else eye.receive(packet);
+        });
+        // Count this second's frames so a stop cannot masquerade as an old average.
+        let before = performance.now();
+        let drawn = scene.pace()?.drawn ?? 0;
+        const update = () => {
+          const now = performance.now();
+          const total = scene.pace()?.drawn ?? 0;
+          const fps = Math.round(((total - drawn) * 1000) / (now - before));
+          const count = output?.count() ?? 0;
+          const capture = Math.round(
+            ((count - captured) * 1000) / (now - before),
+          );
+          captured = count;
+          before = now;
+          drawn = total;
+          status.textContent = `Real · ${fps} fps · Guest connected`;
+          sender()
+            .catch(() => ({}))
+            .then((sample) => {
+              if (channel.readyState === 'open')
+                channel.send(JSON.stringify({ fps, capture, ...sample }));
+            })
+            .catch(() => {
+              end();
+            });
+        };
+        stats = setInterval(update, 1000);
+        status.textContent = 'Guest connected';
+      },
+      ended: finish,
+    });
+    stop.hidden = false;
+    stop.addEventListener('click', () => {
+      end();
+    });
+    cleanup = () => {
+      clearInterval(stats);
+      track?.stop();
+      output?.dispose();
+      scene.dispose();
+      end();
+    };
+  }
+  // A fresh page also resets the renderer's workers and WebGPU device.
+  again.addEventListener('click', () => {
+    if (!local) history.replaceState(null, '', `#${secret}`);
+    location.reload();
+  });
+  try {
+    await start();
+  } catch (error) {
+    finish(error instanceof Error ? error.message : 'Could not start Island');
+  }
+}

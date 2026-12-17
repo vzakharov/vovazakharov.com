@@ -1,8 +1,10 @@
 import type * as CF from '@cloudflare/workers-types';
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { it } from 'node:test';
 
-import worker, { IslandRoom } from './worker.ts';
+import { IslandRoom } from '@/island-backend/entities/room';
+
+import { worker } from './worker';
 
 type Options = { headers: { Authorization: string }; method?: string };
 type Bindings = Parameters<typeof worker.fetch>[1];
@@ -37,7 +39,7 @@ function fixture() {
       storage,
       getWebSockets: () => sockets,
     } as unknown as CF.DurableObjectState,
-    env as unknown as Bindings,
+    env,
   );
   const bindings = {
     ...env,
@@ -55,7 +57,7 @@ function fixture() {
   return { env, storage, sockets, room, manage };
 }
 
-await test('private lease arms once and exposes only a ready host invite to the launcher', async () => {
+it('private lease arms once and exposes only a ready host invite to the launcher', async () => {
   const { storage, sockets, manage } = fixture();
   assert.equal((await manage('POST', 'guest')).status, 403);
   const before = Date.now();
@@ -82,7 +84,7 @@ await test('private lease arms once and exposes only a ready host invite to the 
   );
 });
 
-await test('expired lease retries even with no renderer and verifies only its own VM is gone', async (t) => {
+it('expired lease retries even with no renderer and verifies only its own VM is gone', async (t) => {
   const { env, room, storage, manage } = fixture();
   const calls: string[] = [];
   const other = { id: 11, label: `${env.FLIGHT_LABEL}a` };

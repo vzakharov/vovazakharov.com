@@ -24,9 +24,8 @@ export default {
     // and `draw-cover.ts` the single's cover.
     'src/clip/pages/horowo-clip/index.node-safe.ts',
     'src/clip/widgets/meadow-party/index.ts',
-    // island-stream builds two browser entries and runs its Worker through Wrangler.
-    'src/island/pages/island/stream/{host,guest}.ts',
-    'cloud/island/worker.ts',
+    // Standalone browser entries bundled for the Island flight Worker.
+    'src/island/app/flight/{host,guest}.ts',
     // A branch's one-off scripts, run by hand and swept by `/finalize`.
     'docs/remove-before-merging/**/*.ts',
     // Run by `scripts/vet-test.sh`, which hands node the files rather than a

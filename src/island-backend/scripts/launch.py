@@ -18,6 +18,7 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 HERE = Path(__file__).resolve().parent
+WRANGLER_CONFIG = HERE.parents[2] / "backends/island/wrangler.jsonc"
 WORKER = "island-flights"
 IMAGE = "docker.io/vastai/kvm:ubuntu_desktop_22.04-2025-11-21"
 COUNTRIES = ["FI", "EE", "LV", "LT", "PL", "DE", "SE", "NO", "NL"]
@@ -148,7 +149,7 @@ def deploy(directory, label, host_key, token, cleanup_key):
                                       "CLOUDFLARE_ACCOUNT_ID")}
     env.update(CI="true", WRANGLER_SEND_METRICS="false")
     subprocess.run(["pnpm", "exec", "wrangler", "deploy", "--name", WORKER,
-                    "--config", str(HERE / "wrangler.jsonc"), "--secrets-file", str(path)],
+                    "--config", str(WRANGLER_CONFIG), "--secrets-file", str(path)],
                    env=env, check=True, capture_output=True, timeout=150)
     path.unlink()
     origin = f"https://{WORKER}.{subdomain}.workers.dev"

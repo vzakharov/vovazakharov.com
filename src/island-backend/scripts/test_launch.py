@@ -38,6 +38,11 @@ class LauncherTests(unittest.TestCase):
             self.addCleanup(mock.stop)
         self.time_mock.return_value = 1000
 
+    def test_deploy_uses_island_router(self):
+        self.assertTrue(launch.WRANGLER_CONFIG.is_file())
+        self.assertEqual(launch.WRANGLER_CONFIG.parent.name, "island")
+        self.assertEqual(launch.WRANGLER_CONFIG.parent.parent.name, "backends")
+
     def test_strict_offer_filter(self):
         for bad in (dict(dph_total=.50), dict(geolocation="US"), dict(num_gpus=2),
                     dict(is_bid=True), dict(verification="unknown"), dict(vms_enabled=False),

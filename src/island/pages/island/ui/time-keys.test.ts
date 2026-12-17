@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { PAUSE, SCRUBS } from '@/island/features/clock/index.test-only';
 import { EYE_KEYS } from '@/island/features/eye/index.test-only';
 
 import { DIAGNOSTICS_KEY, FRAME_RATE_KEY } from './diagnostics';
-import { PAUSE, SCRUBS } from './time-keys';
 
 describe('time keys', () => {
   it('take no key the eye holds', () => {

@@ -5,6 +5,17 @@ as WebRTC video and sends camera controls back over a data channel. The Worker
 serves both pages and a Durable Object pairs one host and one guest. The
 optional GitHub workflow rents a desktop. The local demo uses your own GPU.
 
+## Where the code lives
+
+The host and guest start in [Island’s flight entries](../island/app/flight). The
+host mounts the Island scene through its standalone page API. The
+[guest page](../island/pages/guest) receives video and sends controls. Both use
+the [flight feature](../island/features/flight) for WebRTC and statistics.
+
+[The backend entry](../../backends/island/index.ts) exports the
+[request handler](app/api) and [room](entities/room). Run the
+[launcher and sender scripts](scripts) from the repository root.
+
 ## Launch a flight from GitHub
 
 Sign in as the repository owner. Under **Actions → Island flight → Run
@@ -118,14 +129,14 @@ Build and validate the assets and Worker without publishing anything.
 
 ```sh
 pnpm stream:island --build
-pnpm exec wrangler deploy --dry-run --config cloud/island/wrangler.jsonc
+pnpm exec wrangler deploy --dry-run --config backends/island/wrangler.jsonc
 ```
 
 For an internet trial, deploy the same config without `--dry-run` to an isolated
 HTTPS origin. It denies hosting until you set the Worker secret `HOST_KEY`.
 Generate 32 random bytes with `openssl rand -hex 32`, store the value privately
 and supply it at the prompt for
-`pnpm exec wrangler secret put HOST_KEY --config cloud/island/wrangler.jsonc`.
+`pnpm exec wrangler secret put HOST_KEY --config backends/island/wrangler.jsonc`.
 Open `https://<worker-origin>/host#<HOST_KEY>` on the rendering machine. Keep
 that URL private. Only share the guest link.
 
@@ -177,8 +188,9 @@ and skips draws while both readback buffers are busy. The encoder takes the
 newest available frame at up to 30 fps.
 
 1. Build with `pnpm stream:island --build` and deploy the matching Worker. Copy
-   only `cloud/island/native.py` and its sibling `out/` to a private directory
-   on the VM. Install `uv` and check for a working NVIDIA driver.
+   only `src/island-backend/scripts/native.py` and its sibling `out/` to a
+   private directory on the VM. Install `uv` and check for a working NVIDIA
+   driver.
 2. Set `HOST_KEY` in the sender’s environment from a secret store. Use a
    separate short-lived key on rented machines. From the directory containing
    the script run `uv run --python 3.12 native.py https://<worker-origin>`. Omit
@@ -195,7 +207,7 @@ newest available frame at up to 30 fps.
 
 For a software-only smoke test start `pnpm stream:island` on your computer. In
 another terminal run
-`uv run --python 3.12 cloud/island/native.py http://127.0.0.1:8787 --codec libx264`.
+`uv run --python 3.12 src/island-backend/scripts/native.py http://127.0.0.1:8787 --codec libx264`.
 Use the printed host URL instead of the usual local host page. The two senders
 share one room.
 
@@ -238,5 +250,5 @@ H.264 packet size constant before upgrading aiortc.
 Run the sender tests from the project root without a GPU or a rental.
 
 ```sh
-uv run --python 3.12 --with aiortc==1.17.2 --with av==19.1.0 --with websockets==16.1.1 python -B -m unittest discover -s cloud/island
+uv run --python 3.12 --with aiortc==1.17.2 --with av==19.1.0 --with websockets==16.1.1 python -B -m unittest discover -s src/island-backend/scripts
 ```

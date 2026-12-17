@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { LOOKS } from '@/island/shared/play';
+import { PAUSE, SCRUBS } from '@/island/features/clock/index.test-only';
 import { EYE_KEYS } from '@/island/features/eye/index.test-only';
 
 import { DIAGNOSTICS_KEY, FRAME_RATE_KEY } from './diagnostics';
 import { lookAsked, STEP_KEY } from './look-key';
-import { PAUSE, SCRUBS } from './time-keys';
 
 describe('look keys', () => {
   it('step with B from each look to the next', () => {

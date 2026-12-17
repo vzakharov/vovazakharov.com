@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { FLIGHT_SIGNAL } from '@/island/shared/flight-protocol';
+
 const welcome = z.union([
   z.object({
     waiting: z.literal(true),
@@ -41,24 +43,12 @@ type Events = {
   ended: (reason: string) => void;
 };
 
-export function element(id: string) {
-  const found = document.querySelector<HTMLElement>(`#${id}`);
-  if (!found) throw new Error(`Missing element ${id}`);
-  return found;
-}
-
-export function takeKey() {
-  const code = location.hash.slice(1);
-  history.replaceState(null, '', location.pathname);
-  return code;
-}
-
 /** One camera stream and one channel carrying camera intents and telemetry. */
 export function connect(key: string, events: Events) {
-  const url = new URL('/signal', location.href);
+  const url = new URL(FLIGHT_SIGNAL.path, location.href);
   url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
   const socket = new WebSocket(url, [
-    'island-v1',
+    FLIGHT_SIGNAL.protocol,
     (events.capture ? 'host-' : 'guest-') + key,
   ]);
   let peer: RTCPeerConnection | undefined;

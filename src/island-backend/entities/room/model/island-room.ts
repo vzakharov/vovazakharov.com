@@ -1,11 +1,13 @@
 import type * as CF from '@cloudflare/workers-types';
-import { z } from 'zod';
+
+import { FLIGHT_SIGNAL } from '@/island/shared/flight-protocol';
+
+import { release, type Rental } from './rental';
 
 declare const WebSocketPair: typeof CF.WebSocketPair;
 declare const Response: typeof CF.Response;
 
-type Env = {
-  ROOM: CF.DurableObjectNamespace;
+export type RoomEnv = {
   HOST_KEY?: string;
   LAUNCH_TOKEN?: string;
   VAST_CLEANUP_KEY?: string;
@@ -17,70 +19,9 @@ type Env = {
 };
 
 const minute = 60_000;
-const protocol = 'island-v1';
-
-const worker = {
-  async fetch(request: CF.Request, env: Env) {
-    const url = new URL(request.url);
-    if (url.pathname === '/lease') {
-      if (
-        env.LAUNCH_TOKEN === undefined ||
-        env.LAUNCH_TOKEN.length < 32 ||
-        request.headers.get('Authorization') !== `Bearer ${env.LAUNCH_TOKEN}`
-      )
-        return new Response('Forbidden', { status: 403 });
-      return env.ROOM.get(env.ROOM.idFromName('island')).fetch(request);
-    }
-    const reserve = url.pathname === '/reserve' && request.method === 'POST';
-    const signal =
-      url.pathname === '/signal' &&
-      request.headers.get('Upgrade') === 'websocket';
-    if (!reserve && !signal) return new Response('Not found', { status: 404 });
-    if (request.headers.get('Origin') !== url.origin)
-      return new Response('Forbidden', { status: 403 });
-    return env.ROOM.get(env.ROOM.idFromName('island')).fetch(request);
-  },
-};
-
-export default worker;
+const { protocol } = FLIGHT_SIGNAL;
 
 type Session = { id: string; invite: string | null; deadline: number };
-type Rental = { label: string; deadline: number };
-
-// The alarm runs even if the runner disappears during the create request.
-// Only an exact match for the random label assigned before ordering is ours.
-async function release(rental: Rental, token: string) {
-  const api = 'https://console.vast.ai/api';
-  const headers = { Authorization: `Bearer ${token}` };
-  const response = await fetch(`${api}/v1/instances`, {
-    headers,
-    redirect: 'error',
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!response.ok) return false;
-  const result = z
-    .object({
-      success: z.literal(true),
-      instances: z.array(
-        z.object({
-          id: z.number().int().positive(),
-          label: z.string().nullable(),
-        }),
-      ),
-      next_token: z.string().nullish(),
-    })
-    .parse(await response.json());
-  const match = result.instances.find((item) => item.label === rental.label);
-  if (!match) return (result.next_token ?? '') === '';
-  await fetch(`${api}/v0/instances/${match.id}`, {
-    method: 'DELETE',
-    headers,
-    redirect: 'error',
-    signal: AbortSignal.timeout(10_000),
-  });
-  // Verify absence on the next alarm even after a successful DELETE.
-  return false;
-}
 
 function session(socket: CF.WebSocket): Session {
   const value: unknown = socket.deserializeAttachment();
@@ -99,7 +40,7 @@ function session(socket: CF.WebSocket): Session {
   return { id, invite, deadline };
 }
 
-async function iceServers(env: Env): Promise<unknown> {
+async function iceServers(env: RoomEnv): Promise<unknown> {
   if (env.TURN_KEY_ID === undefined && env.TURN_API_TOKEN === undefined)
     return [{ urls: 'stun:stun.cloudflare.com:3478' }];
   if (env.TURN_KEY_ID === undefined || env.TURN_API_TOKEN === undefined)
@@ -127,8 +68,8 @@ async function iceServers(env: Env): Promise<unknown> {
 /** One host, one guest. Only signaling goes through the Worker. */
 export class IslandRoom {
   private readonly state: CF.DurableObjectState;
-  private readonly env: Env;
-  constructor(state: CF.DurableObjectState, env: Env) {
+  private readonly env: RoomEnv;
+  constructor(state: CF.DurableObjectState, env: RoomEnv) {
     this.state = state;
     this.env = env;
   }

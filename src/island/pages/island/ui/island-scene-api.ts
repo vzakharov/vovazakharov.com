@@ -2,6 +2,7 @@ import type { WithOnError } from '@/kernel/shared/typings';
 
 import type { FrameCounts } from '@/island/shared/frame';
 import type { Look } from '@/island/shared/play';
+import type { TimeKeys } from '@/island/features/clock';
 import type { EyeControls, HintShowing } from '@/island/features/eye';
 
 import type { Pace } from '../lib/pace';
@@ -9,7 +10,6 @@ import type { Pose } from '../lib/place-hash';
 import type { Where } from '../lib/where-line';
 import type { Without } from '../lib/without';
 import type { Started } from './painter';
-import type { TimeKeys } from './time-keys';
 
 /** A scene with `LOOKS`. */
 type LookSwitch = {
