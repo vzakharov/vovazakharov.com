@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { roomsAcross } from '../lib/room-shape';
+
 export const PRESENCE_SOCKET = {
   path: '/presence',
   ping: 'ping',
@@ -17,7 +19,7 @@ const ROOM = z.string().refine((key) => {
   if (match === null) return false;
   const [, floor, x, y] = match;
   const n = Number(floor);
-  const across = 1n << BigInt(n - 1);
+  const across = roomsAcross(n);
   return n <= 66 && BigInt(x ?? '') < across && BigInt(y ?? '') < across;
 });
 

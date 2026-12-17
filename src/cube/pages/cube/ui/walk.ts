@@ -46,7 +46,6 @@ import {
 } from '@/cube/features/player';
 
 import { adapted, lensAdapted } from '../lib/adaptation';
-import { inEyeRoom } from '../lib/eye-room';
 import type { Follow } from '../lib/fragment';
 import { lensOf } from '../lib/lit-stage';
 import {
@@ -259,14 +258,10 @@ export function walk(
     return null;
   };
 
-  /**
-   * The frame for a body inside as `inside`, `dt` seconds on: floor 1 is
-   * seen through the lens the eye has got used to.
-   */
+  /** Indoors, the eye gradually adjusts to floor 1's lamps. */
   const indoorsAt = (inside: Player, dt: number) => {
-    const { pose, door, cues } = inside;
-    const step = cues.find((cue) => cue.cue === 'step');
-    others?.move(inEyeRoom(pose), step?.strength);
+    const { pose, door } = inside;
+    others?.move(inside);
     indoors = adapted(indoors, pose, dt);
     const shown = {
       pose,

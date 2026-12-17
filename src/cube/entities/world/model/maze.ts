@@ -1,6 +1,8 @@
 import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 
-import { type Cell, roomsAcross } from './room';
+import { roomsAcross } from '@/cube/shared/lib/room-shape';
+
+import type { Cell } from './room';
 
 const blockKey = roll.key({
   n: roll.int,

@@ -8,8 +8,10 @@ import {
   PRESENCE_SOCKET,
 } from '@/cube/shared/backend-protocol';
 import { type Pose, type Quad, roomKey } from '@/cube/entities/world';
+import type { Player } from '@/cube/features/player';
 import type { SoundCue } from '@/cube/features/sound';
 
+import { inEyeRoom } from '../lib/eye-room';
 import {
   footfall,
   MOVE_MS,
@@ -115,7 +117,8 @@ export function visitors(hear: (cue: SoundCue) => void) {
       seen = near;
       beyond = far;
     },
-    move: (pose: Pose, step?: number) => {
+    move: (player: Player) => {
+      const pose = inEyeRoom(player.pose);
       if (pose.n < FIRST_AUDIBLE_FLOOR) {
         if (socket !== null) leave();
         return;
@@ -138,6 +141,7 @@ export function visitors(hear: (cue: SoundCue) => void) {
         ping = now;
       }
       const { n, u, v, yaw, eyeAbove, scale } = pose;
+      const step = player.cues.find((cue) => cue.cue === 'step')?.strength;
       const room = roomKey(pose);
       const watch = changed || room !== sent?.room;
       if (

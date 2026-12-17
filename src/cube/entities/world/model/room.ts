@@ -1,3 +1,5 @@
+import { roomsAcross } from '@/cube/shared/lib/room-shape';
+
 /** A room's place on its floor's grid, by BigInt index: `x` east, `y` south. */
 export type Cell = { x: bigint; y: bigint };
 
@@ -9,9 +11,6 @@ export type Room = Cell & Floored;
 
 /** A thing of one room: a pill taken in it, a sign hung in it. */
 export type InRoomOf = { room: Room };
-
-/** How many rooms floor `n` has along each side. */
-export const roomsAcross = (n: number): bigint => 1n << BigInt(n - 1);
 
 /** Whether `(x, y)` is a room of floor `n`. */
 export const isRoom = (n: number, x: bigint, y: bigint): boolean => {

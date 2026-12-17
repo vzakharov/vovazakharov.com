@@ -1,11 +1,11 @@
 import type { Sized } from '@/kernel/shared/typings';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
+import { roomsAcross } from '@/cube/shared/lib/room-shape';
 import {
   type Cell,
   type DoorWall,
   type GroundPose,
-  roomsAcross,
   type Shut,
   shutOf,
 } from '@/cube/entities/world';

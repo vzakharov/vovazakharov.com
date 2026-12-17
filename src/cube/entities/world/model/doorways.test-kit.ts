@@ -1,6 +1,7 @@
+import { roomsAcross } from '@/cube/shared/lib/room-shape';
+
 import { eastKind, southKind, type WallKind } from './doorways';
 import { isOpenEast, isOpenSouth, type RolledMaze, type Wall } from './maze';
-import { roomsAcross } from './room';
 
 export const sideOf = (n: number): number => Number(roomsAcross(n));
 
