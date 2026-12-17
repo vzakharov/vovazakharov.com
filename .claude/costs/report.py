@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Total the rows on the `cost-ledger` branch and under `sessions/` — what the
-work in this repository would have cost at Claude API rates.
+work in this repository would have cost at the models' API rates.
 
 Usage:
   python3 .claude/costs/report.py [--all-my-repos | --repo OWNER/NAME ...]
@@ -363,7 +363,7 @@ def report(rows: List[SessionCost], totals: Totals) -> None:
                 f" had already counted {usd(floor)} — the row is missing a source"
             )
 
-    unchecked = sum(1 for row in rows if row.claude_code_total_usd is None)
+    unchecked = sum(1 for row in rows if row.claude_code_total_usd is None and not row.session_id.startswith("codex-"))
     if unchecked:
         print(f"{count(unchecked, 'row')} with no Claude Code total to check against")
 

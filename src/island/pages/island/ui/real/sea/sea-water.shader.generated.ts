@@ -6,7 +6,12 @@ import { wgsl } from '@/gpu/shared/shader';
 import { SEA_LOBES } from '@/nature/shared/seaface';
 import { WATER_LIGHT } from '@/nature/shared/water';
 
-import { AIR_LIT, FRAME_BLOCK, SHADE } from '@/island/shared/frame';
+import {
+  AIR_LIT,
+  FRAME_BLOCK,
+  REFLECTION_NUMBERS,
+  SHADE,
+} from '@/island/shared/frame';
 
 import { SEA_LAMPS } from './sea-lamps.shader.generated';
 
@@ -27,6 +32,92 @@ const WATER_BRIGHTEST = 1.2e4;
 const MOON_GLITTER = 0.01;
 /// Water's index of refraction.
 const WATER_INDEX = 1.333;
+
+@group(REFLECTION_GROUP) @binding(0) var reflectedScene: texture_2d<f32>;
+@group(REFLECTION_GROUP) @binding(1) var reflectionFilter: sampler;
+
+const REFLECTION_STEPS = 12;
+
+/// Reverse depth varies linearly along the projected segment.
+fn projected(clip: vec4f) -> vec3f {
+  let ndc = clip.xyz / clip.w;
+  return vec3f(vec2f(0.5) + ndc.xy * vec2f(0.5, -0.5), ndc.z);
+}
+
+fn reflectedDepth(uv: vec2f, size: vec2f) -> f32 {
+  return textureLoad(reflectedScene, vec2i(uv * size), 0).a;
+}
+
+/// A nearby bank along the mean facet's ray, or the cloudy sky behind
+/// it. Alpha is confidence. The clear sky takes over beyond the frame.
+fn reflectedLight(place: vec3f, way: vec3f, spread: f32) -> vec4f {
+  let size = vec2f(textureDimensions(reflectedScene));
+  let near = 1.0 - smoothstep(450.0, 1800.0, length(place));
+  if (size.x <= 1.0 || near <= 0.0) {
+    return vec4f(0.0);
+  }
+  let start = projected(frame.viewProjection * vec4f(place, 1.0));
+  let end = frame.viewProjection * vec4f(place + 4000.0 * way, 1.0);
+  if (end.w <= FRAME_NEAR) {
+    return vec4f(0.0);
+  }
+  let finish = projected(end);
+  let delta = finish - start;
+  var at = finish.xy;
+  var confidence =
+    near * (1.0 - smoothstep(240.0, REFLECT_BELOW, frame.zenith.w));
+  var low = 0.0;
+  var hit = false;
+  // Concentrate the steps at the water's edge. Refine the first crossing
+  // against unfiltered depth so the sky between trunks stays infinitely far.
+  for (var i = 1; i <= REFLECTION_STEPS; i++) {
+    let step = f32(i) / f32(REFLECTION_STEPS);
+    var high = step * step;
+    let ray = start + high * delta;
+    if (any(abs(ray.xy - 0.5) >= vec2f(0.5))) {
+      return vec4f(0.0);
+    }
+    if (reflectedDepth(ray.xy, size) > ray.z * 1.005) {
+      for (var j = 0; j < 4; j++) {
+        let mid = 0.5 * (low + high);
+        let probe = start + mid * delta;
+        if (reflectedDepth(probe.xy, size) > probe.z) {
+          high = mid;
+        } else {
+          low = mid;
+        }
+      }
+      let bank = start + high * delta;
+      at = bank.xy;
+      // Reject foreground occluders and hits on the water's own pixel.
+      let offset = reflectedDepth(at, size) / bank.z - 1.0;
+      confidence *=
+        (1.0 - smoothstep(0.08, 0.4, offset)) * smoothstep(
+          0.5,
+          2.0,
+          length((at - start.xy) * size),
+        );
+      hit = true;
+      break;
+    }
+    low = high;
+  }
+  let edge = min(at, 1.0 - at);
+  confidence *= smoothstep(0.0, 0.075, min(edge.x, edge.y));
+  // Limit captured lamp light so it doesn't double the analytic glitter.
+  let radius = clamp(spread * length((at - start.xy) * size), 0.35, 3.5);
+  let tap = radius / size;
+  var colour = vec3f(0.0);
+  for (var i = 0; i < 4; i++) {
+    let point = at + (vec2f(f32(i & 1), f32(i >> 1)) - 0.5) * tap;
+    colour +=
+      min(
+        textureSampleLevel(reflectedScene, reflectionFilter, point, 0.0).rgb,
+        vec3f(10.0),
+      );
+  }
+  return vec4f(colour * 0.25, confidence * select(0.75, 1.0, hit));
+}
 
 /// How much of a lamp along \`toLamp\` is up over a surface facing \`normal\`:
 /// none once it has set there.
@@ -114,6 +205,13 @@ fn waterLight(
   shown = max(shown, 1e-4);
   sky /= shown;
   share /= shown;
+  let reflection =
+    reflectedLight(
+      place,
+      lobes * facets[1].bounce,
+      sqrt(max(0.0, waves.spread.x + waves.spread.y)),
+    );
+  sky = mix(sky, reflection.rgb * share, reflection.a);
 
   let height = max(frame.zenith.w + dot(place, frame.zenith.xyz), 0.0);
   let sun =
@@ -129,7 +227,9 @@ fn waterLight(
     sun * glint(waves, eyeward, frame.sun.xyz * lobes, shown) + moon
       * MOON_GLITTER
       * glint(waves, eyeward, frame.moon.xyz * lobes, shown);
-  var under = upwelling(falling);
+  // Away from a bright bed the body scatters much less light than
+  // the sky overhead. Leave the glints and the reflected bank intact.
+  var under = upwelling(falling) * vec3f(0.58, 0.47, 0.4);
   if (column < BED_SHOWS) {
     // The ray's cosine to the vertical once the surface has bent it.
     let glancing = 1.0 - eyeward.y * eyeward.y;
@@ -143,6 +243,7 @@ fn waterLight(
 `,
   AIR_LIT,
   FRAME_BLOCK,
+  REFLECTION_NUMBERS,
   SHADE,
   SEA_LOBES,
   WATER_LIGHT,

@@ -213,16 +213,16 @@ def append(plan: Plan) -> Optional[str]:
     raise LedgerError(f"pushing to {BRANCH} failed {TRIES} times: {error}")
 
 
+def listed_row(rev: str, path: str) -> str:
+    text = text_at(rev, path)
+    if text is None:
+        raise LedgerError(f"{rev}:{path} is listed and does not read")
+    return text
+
+
 def filed(rev: Optional[str], incoming: Sequence[str] = ()) -> Filing:
     """`refile` over the ledger at `rev`, reading a row only where it has to."""
-
-    def read(path: str) -> str:
-        text = text_at(rev or "", path)
-        if text is None:
-            raise LedgerError(f"{rev}:{path} is listed and does not read")
-        return text
-
-    return refile(listing(rev), read, incoming)
+    return refile(listing(rev), lambda path: listed_row(rev or "", path), incoming)
 
 
 def _with_refiled(subject: str, filing: Filing, own: Collection[str]) -> str:
@@ -230,18 +230,25 @@ def _with_refiled(subject: str, filing: Filing, own: Collection[str]) -> str:
     return subject if not moved else f"{subject}; re-file {_count(len(moved))}"
 
 
-def append_row(text: str) -> str:
+def append_row(text: str, *, reconcile: Optional[Callable[[str, str], str]] = None) -> str:
     """File the row on the ledger's tip, with whatever else there is not at
     its place, and push it; the path the row is filed at."""
     session = parse_session_cost(text, "row").session_id
     placed: List[str] = []
 
     def plan(tip: Optional[str]) -> Tuple[Dict[str, Optional[str]], str]:
-        filing = filed(tip, [text])
+        # A manual snapshot can be older than a concurrent writer's. Always
+        # reconcile against the fetched tip, including on a push retry.
+        incoming = text
+        held = held_paths(tip, session)
+        if reconcile and tip:
+            for path in held:
+                incoming = reconcile(listed_row(tip, path), incoming)
+        filing = filed(tip, [incoming])
         placed[:] = [filing.placed[session]]
-        held = sorted(held_paths(tip, session), key=lambda path: path != placed[0])
+        held.sort(key=lambda path: path != placed[0])
         before = text_at(tip, held[0]) if tip and held else None
-        return filing.changes, _with_refiled(row_subject(before, text), filing, {session})
+        return filing.changes, _with_refiled(row_subject(before, incoming), filing, {session})
 
     append(plan)
     return placed[0]

@@ -1,9 +1,9 @@
 # The API-rate cost ledger
 
 `sessions/<YYYY-MM>/<branch>/<N>/<session-id>.json` records what a session would
-have cost at Claude API rates. The subscription price hides that number, and the
-point of having it is to know the size of the bill before subscription pricing
-stops being a bargain.
+have cost at its model's API rates. The subscription price hides that number,
+and the point of having it is to know the size of the bill before subscription
+pricing stops being a bargain.
 
 What holds only for one part of the ledger loads with the files it governs, as a
 path-scoped rule in `.claude/rules/`:
@@ -16,6 +16,7 @@ path-scoped rule in `.claude/rules/`:
 - **`costs-estimates.md`** — the human-hour estimate.
 - **`costs-report.md`** — `report.py`, `contribution.py`, a row's
   `operatorWords`, and the check against Claude Code's own total.
+- **`costs-codex-import.md`** — `import_codex.py`, the hand-fed Codex rows.
 
 ## Where rows live
 

@@ -23,14 +23,19 @@ struct ShownCloud {
 fn cloudsShowFragment(@builtin(position) at: vec4f) -> ShownCloud {
   let size = vec2i(textureDimensions(cloudLight));
   let place = at.xy * frame.viewport.zw;
-  // Four filtered taps a texel apart: a tent over the march's texels, which
-  // evens out the grain its jittered steps leave.
-  let texel = 1.0 / vec2f(size);
+  // The tent smooths the march's jitter. A distant column has no
+  // jitter and a second blur would erase its smallest cloud bands.
+  let blur = 1.0 - smoothstep(20000.0, 160000.0, frame.zenith.w);
   var light = vec4f(0.0);
-  for (var i = 0; i < 4; i++) {
-    let offset = (vec2f(f32(i & 1), f32(i >> 1)) - 0.5) * texel;
-    light +=
-      0.25 * textureSampleLevel(cloudLight, cloudFilter, place + offset, 0.0);
+  if (blur <= 0.0) {
+    light = textureSampleLevel(cloudLight, cloudFilter, place, 0.0);
+  } else {
+    let texel = blur / vec2f(size);
+    for (var i = 0; i < 4; i++) {
+      let offset = (vec2f(f32(i & 1), f32(i >> 1)) - 0.5) * texel;
+      light +=
+        0.25 * textureSampleLevel(cloudLight, cloudFilter, place + offset, 0.0);
+    }
   }
   if (light.a > CLEAR_THROUGH) {
     discard;

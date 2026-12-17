@@ -7,9 +7,8 @@ import { jitterOf, lowSizeOf, type Share } from '@/gpu/shared/temporal';
 import {
   frameFieldAt,
   type FrameView,
-  type Situated,
   type Stage,
-  type Sunlit,
+  type SunlitMoment,
 } from '@/island/shared/frame';
 import { dot, length, sub } from '@/island/shared/globe';
 
@@ -37,9 +36,6 @@ export type Marcher = (
   low: Float32Array<ArrayBuffer> | null,
 ) => void;
 
-/** What of a frame says whether the last one's history still holds. */
-type Moment = Situated & Sunlit;
-
 /** Seconds of clock between two frames past which the sky has jumped. */
 const LONGEST_STEP = 0.5;
 /** The cosine of the angle the sun may turn in a frame and not have jumped. */
@@ -53,7 +49,7 @@ const EYE_STEP_METRES = 50;
  * Whether `now` is a jump from `then`, which no history carries over: the
  * clock stepped back or far on, the hour set, the eye put somewhere new.
  */
-function jumped(then: Moment, now: Moment): boolean {
+function jumped(then: SunlitMoment, now: SunlitMoment): boolean {
   const step = now.seconds - then.seconds;
   if (step < 0 || step > LONGEST_STEP) return true;
   if (dot(now.sun, then.sun) < SUN_STEADY) return true;
@@ -77,7 +73,7 @@ type History = Allotted & {
 };
 
 /** The last frame the history holds, as the next one reprojects from it. */
-type Last = Moment & { readonly viewProjection: Float32Array };
+type Last = SunlitMoment & { readonly viewProjection: Float32Array };
 
 /**
  * The clouds' half frame carried over frames: marched whole on a reset or at

@@ -1,9 +1,66 @@
 {
-  "as_of": "2026-11-03",
+  "as_of": "2026-12-15",
+  "openai": "https://developers.openai.com/api/docs/pricing/ — Standard and Fast, checked 2026-12-15. Cache reads and writes replace ordinary input for those tokens.",
   "unit": "USD per million tokens",
   "source": "Claude API pricing as carried by the bundled claude-api skill (model table cached 2026-11-03) and its prompt-caching reference for the cache multipliers.",
   "derivation": "Cache rates are the input rate times 1.25 (5-minute TTL), 2 (1-hour TTL) and 0.1 (reads), except where a model documents its own read rate. They are written out rather than computed so a model that breaks the pattern is one number, not an exception in code.",
   "rates": {
+    "gpt-6.3-astra/standard": {
+      "input": 8,
+      "output": 40,
+      "cache_write_30m": 10,
+      "cache_write_12h": 20,
+      "cache_read": 0.4
+    },
+    "gpt-6.3-astra/fast": {
+      "input": 16,
+      "output": 80,
+      "cache_write_30m": 20,
+      "cache_write_12h": 40,
+      "cache_read": 0.8
+    },
+    "gpt-6.2-sol/standard": {
+      "input": 2,
+      "output": 10,
+      "cache_write_30m": 2.5,
+      "cache_write_12h": 5,
+      "cache_read": 0.1
+    },
+    "gpt-6.2-sol/fast": {
+      "input": 4,
+      "output": 20,
+      "cache_write_30m": 5,
+      "cache_write_12h": 10,
+      "cache_read": 0.2
+    },
+    "gpt-6.1-terra/standard": {
+      "input": 1,
+      "output": 5,
+      "cache_write_30m": 1.25,
+      "cache_write_12h": 2.5,
+      "cache_read": 0.05
+    },
+    "gpt-6.1-terra/fast": {
+      "input": 2,
+      "output": 10,
+      "cache_write_30m": 2.5,
+      "cache_write_12h": 5,
+      "cache_read": 0.1
+    },
+    "gpt-6-luna/standard": {
+      "input": 0.1,
+      "output": 0.5,
+      "cache_write_30m": 0.125,
+      "cache_write_12h": 0.25,
+      "cache_read": 0.01
+    },
+    "gpt-6-luna/fast": {
+      "input": 0.2,
+      "output": 1,
+      "cache_write_30m": 0.25,
+      "cache_write_12h": 0.5,
+      "cache_read": 0.02
+    },
     "claude-opus-5-5/standard": {
       "input": 4.0,
       "output": 20.0,

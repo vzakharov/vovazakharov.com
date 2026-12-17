@@ -64,8 +64,13 @@ fn seaLight(
   let before = cross(normal, beside);
   let lobes = mat3x3f(beside, normal, before);
   var waves = wavesOn(place, normal, beside, before, across, down);
-  // The wind's waves die as the water shoals under them.
-  let stirred = smoothstep(0.0, SHOALS, column);
+  // Keep some chop in the last centimetres to break up reflections over sand.
+  let stirred =
+    0.32 * smoothstep(0.0, 0.16, column) + 0.68 * smoothstep(
+      0.0,
+      SHOALS,
+      column,
+    );
   waves.slope *= stirred;
   waves.spread *= stirred * stirred;
   waves.squeeze *= stirred;
@@ -80,7 +85,13 @@ fn seaLight(
   let pixel = sqrt(length(across) * length(down));
   // The surf: each swell's wash runs up the last of the water and thins out.
   let wash = 0.5 + 0.5 * sin(6.2832 * (frame.clock.x / 7.0 + column));
-  let surf = smoothstep(0.7, 0.05, column) * mix(0.45, 1.0, wash);
+  let surge = clamp(0.54 + 2.6 * waves.slope.x + waves.squeeze, 0.0, 1.0);
+  let surf =
+    (1.0 - smoothstep(0.02, 0.12 + 0.38 * surge, column)) * mix(
+      0.16,
+      0.84,
+      wash * surge,
+    );
   let thick = max(whitecaps(waves.squeeze), surf);
   let foam = foamOn(place, normal, white, thick, pixel);
   let shown =

@@ -7,7 +7,7 @@
 import package::island::shared::frame::air_lit::{throughAir};
 import package::island::shared::frame::frame_block::{frame};
 import package::island::shared::frame::ray::{pixelSpan};
-import package::gpu::shared::shader::hash::{valueNoise};
+import package::gpu::shared::shader::hash::{cellHash, unitOf, valueNoise};
 import package::nature::shared::seaface::sea_lobes::Waves;
 import package::nature::shared::seaface::sea_numbers::UNSEEN_SPREAD;
 import package::nature::shared::swell::swell_numbers::{SEA_GRAVITY, RADIANS_A_TURN};
@@ -158,8 +158,6 @@ struct RiverOut {
   @builtin(frag_depth) depth: f32,
 }
 
-/// The lattice step a ripple's slope is read over, in lattice cells.
-const RIPPLE_STEP = 0.05;
 /// A ripple's own pace across the water, as a share of a free water wave's
 /// as long as its span.
 const RIPPLE_PACE = 0.6;
@@ -171,15 +169,17 @@ const RIPPLE_ROLL = 3.5;
 const RIPPLE_WARP = 0.3;
 const RIPPLE_WARP_WAVE = 4.0;
 
-/// How much one roll of `valueNoise` at `at` changes over a `RIPPLE_STEP`
-/// along each of the lattice's axes.
+/// Keep the gradient in sync with the cubic interpolation in valueNoise.
 fn rippleSlope(at: vec2f, salt: u32) -> vec2f {
-  let here = valueNoise(at, salt);
+  let cell = vec2i(floor(at));
+  let f = fract(at);
+  let t = f * f * (3.0 - 2.0 * f);
+  let a = unitOf(cellHash(cell, salt));
+  let b = unitOf(cellHash(cell + vec2i(1, 0), salt));
+  let c = unitOf(cellHash(cell + vec2i(0, 1), salt));
+  let d = unitOf(cellHash(cell + vec2i(1, 1), salt));
   return
-    vec2f(
-      valueNoise(at + vec2f(RIPPLE_STEP, 0.0), salt),
-      valueNoise(at + vec2f(0.0, RIPPLE_STEP), salt),
-    ) - here;
+    6.0 * f * (1.0 - f) * vec2f(mix(b - a, d - c, t.y), mix(c - a, d - b, t.x));
 }
 
 /// One octave of ripples: value noise on a lattice `span` metres across and
@@ -229,7 +229,7 @@ fn ripple(
         salt + 977u * (roll + 1u),
       ) * into) / sqrt((1.0 - into) * (1.0 - into) + into * into);
     // The lattice's gradient back in the plan, metres over metres.
-    let grad = height * transpose(turned) * lattice / (RIPPLE_STEP * cell);
+    let grad = height * transpose(turned) * (lattice / cell);
     // The lobes' x lies across the river, their z up it.
     (*waves).slope += shown * vec2f(grad.y, -grad.x);
   }
@@ -246,6 +246,8 @@ fn riverFragment(in: RiverVarying) -> RiverOut {
   let pixel = max(sqrt(length(dpdx(in.about)) * length(dpdy(in.about))), 1e-3);
   var waves: Waves;
   waves.spread = vec3f(UNSEEN_SPREAD, UNSEEN_SPREAD, 0.0);
+  // Broad undulations of the current survive after the fine ripples fade.
+  ripple(&waves, in.plan, pixel, 13.7, -0.46, 0.8, 0.058, 2.2, 70u);
   ripple(&waves, in.plan, pixel, 5.3, 0.35, 1.0, 0.1, 3.0, 71u);
   ripple(&waves, in.plan, pixel, 2.2, -0.9, 0.9, 0.11, 3.0, 72u);
   ripple(&waves, in.plan, pixel, 0.93, 1.5, 1.1, 0.12, 2.0, 73u);
@@ -261,8 +263,16 @@ fn riverFragment(in: RiverVarying) -> RiverOut {
   let channel =
     clamp((in.station.y - inner) / max(outer - inner, 1e-4), 0.0, 1.0);
   let column = mix(in.column, in.station.x, far);
-  let lit =
-    waterLight(in.about, normal, lobes, waves, max(column, 0.0), RIVER_BED);
+  var bed = RIVER_BED;
+  if (column < 8.0) {
+    let bars = valueNoise(in.plan * vec2f(0.043, 0.18), 91u);
+    let gravel = valueNoise(in.plan * 1.4, 97u);
+    bed *=
+      mix(0.48, 1.22, bars) + (gravel - 0.5)
+        * 0.38
+        * (1.0 - smoothstep(0.08, 0.35, pixel));
+  }
+  let lit = waterLight(in.about, normal, lobes, waves, max(column, 0.0), bed);
   let water = clamp(lit.water, vec3f(0.0), vec3f(WATER_BRIGHTEST));
   let mouth = smoothstep(RIVER_MOUTH_GONE, RIVER_MOUTH_WHOLE, in.level);
   // The water thins onto its banks rather than ending in a line.

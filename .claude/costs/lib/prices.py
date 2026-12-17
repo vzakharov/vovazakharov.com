@@ -9,7 +9,7 @@ from dataclasses import dataclass, fields
 from typing import Any, Dict, Optional
 
 from lib.shape import ShapeError, read_count, read_number, read_object, read_string, required
-from lib.tally import Rates
+from lib.tally import NEW_WRITES, Rates
 
 # A snapshot id's release-date suffix, as in `claude-haiku-4-5-20251001`.
 _DATED = re.compile(r"-\d{8}$")
@@ -51,7 +51,14 @@ class PriceTable:
 
 
 def parse_rates(entry: Dict[str, Any], where: str) -> Rates:
-    return Rates(**{f.name: required(read_number, entry, f.name, where) for f in fields(Rates)})
+    # Require both write rates for the provider even on a cache hit.
+    openai = any(key in entry for key in NEW_WRITES.values())
+    return Rates(**{
+        f.name: required(read_number, entry, f.name, where)
+        if not f.name.startswith("cache_write_") or (f.name in NEW_WRITES.values()) == openai
+        else 0.0
+        for f in fields(Rates)
+    })
 
 
 def parse_prices(text: str) -> PriceTable:

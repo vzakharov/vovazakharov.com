@@ -26,7 +26,7 @@ export function riversLayerOn(
   rivers: () => RiverNetwork | null,
   lodge: TileLodge['lodge'],
 ): Layer {
-  const { device, counts, frameLayout, airLayout } = stage;
+  const { device, counts } = stage;
   const compiled = device.createShaderModule({
     label: 'rivers',
     code: assemble([RIVERS]),
@@ -80,6 +80,7 @@ export function riversLayerOn(
     });
     return made;
   };
+  const layout = stage.waterLayout(ownLayout);
   /** The water's pipelines, drawn from `vertexEntry`'s vertices laid out as `attributes`. */
   const waterPipelines = (
     vertexEntry: string,
@@ -90,9 +91,7 @@ export function riversLayerOn(
     pipelinesBy(({ format, depthFormat, samples }) =>
       device.createRenderPipeline({
         label: vertexEntry,
-        layout: device.createPipelineLayout({
-          bindGroupLayouts: [frameLayout, ownLayout, airLayout],
-        }),
+        layout,
         vertex: {
           module: compiled,
           entryPoint: vertexEntry,
@@ -201,6 +200,7 @@ export function riversLayerOn(
   const words = new Uint32Array(data);
 
   return {
+    water: true,
     prepare: ({ eye }) => {
       const network = rivers();
       if (network !== (drawn?.of ?? null)) {

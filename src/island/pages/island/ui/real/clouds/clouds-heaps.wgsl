@@ -1,9 +1,8 @@
 // The heaps: cumulus as balls scattered through the shell around the planet,
 // one point to a lattice cell, each a heap where the sphere at the sea's
-// radius cuts it and its own number is under the weather's cover. No noise
-// tile repeats across a field of them, so near cloud breaks into separate
-// heaps however far the field runs, and from far, where a heap is under a
-// pixel, the field is their mean.
+// radius cuts it and its own number is under the weather's cover. The
+// weather can join them below their crowns. Where heaps are smaller than
+// a pixel the field gives their mean.
 
 import package::gpu::shared::shader::hash::{mix32, pointHash, unitOf};
 import package::island::shared::frame::frame_block::PLANET_RADIUS;
@@ -62,7 +61,7 @@ struct Heaps {
   /// below 0 off every heap, by as far as the nearest one's dome would fall
   /// on, so its outline is where this crosses 0.
   rise: f32,
-  /// What the weather lays between the heaps, as much as a heap's rise.
+  /// Growth of a connected bank beneath the individual domes, 0 to 1.
   lift: f32,
   /// How much of the sky the heaps hide, for where they are under a pixel:
   /// the sky shows between them as `exp(-share)`.
@@ -208,14 +207,20 @@ fn heapsAt(
   above: f32,
 ) -> Heaps {
   let cover = smoothstep(-0.7, 0.3, amount);
-  // Where the weather flattens the tops and is near full, cloud spreads
-  // between the heaps; a front's ragged edge, where its amount falls away,
-  // breaks back into heaps.
-  let lift = clamp(2.0 * flat * smoothstep(-0.2, 0.3, amount), 0.0, 1.0);
+  // Even in the trades, neighbouring towers share a base in a damp
+  // updraft. Only isolated heaps stand in the gaps. A flat layer can
+  // spread across the gaps too.
+  let gathering =
+    mix(smoothstep(0.16, 0.84, lump), 1.0, smoothstep(0.25, 0.55, amount));
+  let bank = smoothstep(0.46, 1.03, lump + 0.64 * amount);
+  let sheet = 2.0 * flat * smoothstep(-0.2, 0.3, amount) * gathering;
+  let lift = max(bank * smoothstep(0.12, 0.7, cover), min(sheet, 1.0));
   // Every cluster gathers heaps about it; some stand as a congestus of their
   // own in any sky with heaps in it, and all of them where it is near full.
   let clusterShown =
-    mix(0.15, 1.0, smoothstep(0.6, 1.0, cover)) * smoothstep(0.1, 0.4, cover);
+    mix(0.15, 1.0, smoothstep(0.6, 1.0, cover))
+      * smoothstep(0.1, 0.4, cover)
+      * smoothstep(0.22, 0.84, gathering);
   // Heaps crowd into the clusters and thin out between them, and the wide
   // lumps of the weather gather the clusters into fields and thinner lanes.
   let centre = way * PLANET_RADIUS;
@@ -247,7 +252,7 @@ fn heapsAt(
   let lanes = 1.0 - between * thinned;
   // The lumps' low quarter leaves the sky clear of heaps and their top fills
   // it, with a wide ramp between, so fields keep soft rims and open lanes.
-  let lumped = 1.75 * smoothstep(0.2, 0.8, lump) * lanes;
+  let lumped = 2.25 * gathering * gathering * lanes;
   // Under a full field cover and lump both pin at their tops, crowding a wide
   // patch alike, a carpet; past a knee the crowd bends toward a ceiling, so
   // the heaps between the clusters stay apart, and a thin sky is left as is.
@@ -338,7 +343,7 @@ fn heapsAt(
     clear = min(clear, clusters.y * CLUSTER_SPAN);
   }
   // Where the weather fills between the heaps, no stretch is known clear.
-  clear = select(clear, 0.0, lift > 0.1);
+  clear = select(clear, 0.0, lift > 0.0);
   // The small heaps go once they are a few pixels wide, as lobes on the
   // large ones' outlines; what they leave is too little to stand in the mean.
   let smallTold =
@@ -350,11 +355,16 @@ fn heapsAt(
       * congestus
       * smoothstep(0.0, 0.15, heaps.x);
   let lobes = mix(towers, HEAP_ASPECT * small.x * SMALL_SPAN, smallTold);
-  let rise = max(towers, lobes);
+  let rise = max(towers, lobes) * mix(0.48, 1.0, gathering);
   // The ceiling lifts clear of a tall heap, so it rounds off under it rather
   // than spreading flat; under the layer's own depth it changes nothing.
   let roof = min(1.6 * rise, CONGESTUS_DEPTH);
-  return Heaps(rise, lift, share, told, clear, roof);
+  // Dry air eats into the rim along the same streets that group the
+  // towers. The bend breaks up the rim on the scale of a single tower.
+  // Keep the full bank for clear-step bounds and the unresolved field.
+  let edge =
+    smoothstep(-0.15, 0.53, lift + bend.y / HEAP_BEND + 0.72 * (street - 0.5));
+  return Heaps(rise, lift * mix(1.0, edge, told), share, told, clear, roof);
 }
 
 /// The point `about` the eye, drifted with the wind, as a unit direction
