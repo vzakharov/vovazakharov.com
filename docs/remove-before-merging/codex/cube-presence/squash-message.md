@@ -1,14 +1,17 @@
 Proposed squash body:
 
 ```
-On floor 6, players can hear footsteps from floor 7 and vice versa.
-From floor 7 down, nearby walkers appear as moving mannequins and
-teal markers on both maps. Anyone can join without signing in.
+Anyone can join without signing in. From floor 7, players see one
+another as moving mannequins. Polished floors keep reflecting the
+room behind an approaching player.
 
-A Cloudflare Durable Object indexes players by room in memory.
-Separate subscriptions carry just the footsteps through slabs. The
-browser muffles those steps and places each walker’s sound relative
-to the listener’s head. Pitch tracks the players’ relative sizes.
+The corner map opens by default from floor 5 and remembers manual
+choices. Both maps mark only players in sight.
+
+A Cloudflare Durable Object tracks live positions by room in memory.
+Footsteps fade with distance and change pitch with relative size.
+Players on adjacent floors hear muffled steps through the slab,
+including between floors 6 and 7.
 
 Co-authored-by: Codex <noreply@openai.com>
 ```
