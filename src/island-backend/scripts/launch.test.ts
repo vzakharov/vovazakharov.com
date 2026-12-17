@@ -238,7 +238,9 @@ it('bundles both sender modules and emails only after readiness, then shuts down
   assert.ok(!bundle.includes('identity'));
   assert.ok(!f.log.join('').includes(invite));
   assert.ok((f.messages[0] ?? '').includes(`${origin}/#${invite}`));
-  assert.ok((f.messages[0] ?? '').includes('Moscow'));
+  const message = f.messages[0] ?? '';
+  assert.ok(message.includes('Island is ready · fly until 00:46 UTC'));
+  assert.ok(message.includes('The GPU shuts down at 00:46 UTC.'));
   assert.deepEqual(f.sleeps, [10_000, 4000, 1_783_000]);
   assert.equal(f.calls.at(-1), 'DELETE /lease');
 });

@@ -198,14 +198,10 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
     const remaining = Math.floor((deadline - io.now()) / 60_000);
     if (remaining < 5)
       throw new FlightError('Too little time left to issue a flight');
-    const cutoff = new Date(deadline).toLocaleTimeString('en-GB', {
-      timeZone: 'Europe/Moscow',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    const cutoff = `${new Date(deadline).toISOString().slice(11, 16)} UTC`;
     await email(
-      `Island is ready · fly until ${cutoff} Moscow time`,
-      `${origin}/#${invite}\n\nAbout ${remaining} minutes left when this email was sent. The GPU shuts down at ${cutoff} Moscow time.\n\n` +
+      `Island is ready · fly until ${cutoff}`,
+      `${origin}/#${invite}\n\nAbout ${remaining} minutes left when this email was sent. The GPU shuts down at ${cutoff}.\n\n` +
         'Use this link yourself or forward it to one friend. Opening it is safe. The first person to press Play takes the seat. Keep that tab open.\n\n' +
         'WASD to move, Q/E for altitude, arrows to look, [ ] for time, F for FPS. Click World to try #0 Earth.',
     );

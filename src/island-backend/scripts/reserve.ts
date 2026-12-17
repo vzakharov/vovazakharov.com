@@ -23,5 +23,5 @@ const { invite, deadline } = z
   .object({ invite: z.string().uuid(), deadline: z.number() })
   .parse(await response.json());
 process.stdout.write(
-  `Open and press Play before ${new Date(deadline).toLocaleTimeString()}\n${origin}/#wait-${invite}\n`,
+  `Open and press Play before ${new Date(deadline).toISOString().slice(11, 19)} UTC\n${origin}/#wait-${invite}\n`,
 );
