@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
-import type { Doors, DoorWall, Pose, Walls } from '@/cube/entities/world';
+import {
+  type Doors,
+  type DoorWall,
+  leafLine,
+  type Pose,
+  type Walls,
+} from '@/cube/entities/world';
 
 import { sighted } from './sighting';
 
@@ -105,6 +111,19 @@ describe('what one look takes in of a floor', () => {
     assert.ok(!open.sees({ ...player, v: 0.02 }));
     assert.ok(!sighted(walls, pose, wide, null).sees(player));
     assert.ok(!sighted(walls, pose, wide, { ...OPEN, angle: 0 }).sees(player));
+  });
+
+  it('hides a player behind the open leaf even on the same side of the wall', () => {
+    const { hinge, edge } = leafLine(OPEN);
+    const pose = { ...eye(1n, 0n, Math.PI / 2, hinge - 0.04), u: 0.07 };
+    const walls = plan([], ['0/0/e']);
+    const { sees } = sighted(walls, pose, NARROW, OPEN);
+    assert.ok(!sees({ ...pose, v: hinge + 0.04 }));
+    assert.ok(sees({ ...pose, v: hinge - 0.02 }));
+    const clear = { ...pose, u: edge[1] + 0.05 };
+    assert.ok(
+      sighted(walls, clear, NARROW, OPEN).sees({ ...clear, v: hinge + 0.04 }),
+    );
   });
 
   it('stops at a door, which it sees', () => {

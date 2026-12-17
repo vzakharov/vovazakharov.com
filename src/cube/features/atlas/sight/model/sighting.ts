@@ -13,7 +13,7 @@ import {
   type Walls,
 } from '@/cube/entities/world';
 
-import { passage } from './passage';
+import { behindLeaf, passage } from './passage';
 
 /** How the eye sees: `across`, its field of view in radians, and `reach`, in rooms. */
 export type Eyesight = Wide & Reach;
@@ -40,10 +40,11 @@ const WIDEST_STEP = 0.02;
  */
 export function sighted(
   walls: Walls & Doors,
-  { n, x, y, u, v, yaw }: Pose,
+  pose: Pose,
   { across, reach }: Eyesight,
   through: Ajar | null,
 ): Sighting & LineOfSight {
+  const { n, x, y, u, v, yaw } = pose;
   const rooms = new Map<string, Room>();
   const met = new Map<string, DoorWall>();
   const take = (dx: number, dy: number): void => {
@@ -141,6 +142,7 @@ export function sighted(
     if (distance > reach) return false;
     const angle = Math.atan2(dy, dx);
     if (Math.abs(shortTurn(angle - yaw)) > across / 2) return false;
+    if (through !== null && behindLeaf(through, pose, dx, dy)) return false;
     return cast(angle, distance);
   };
   return { rooms: [...rooms.values()], walls: [...met.values()], sees };
