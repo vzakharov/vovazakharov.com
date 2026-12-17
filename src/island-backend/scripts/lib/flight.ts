@@ -8,9 +8,26 @@ import { desktop } from './desktop.ts';
 import { FlightError, type Runtime, runtime } from './runtime.ts';
 import { seconds, vast } from './vast.ts';
 
+// Report only names from the local schema. Zod errors can contain secret values.
+function readSettings<T extends z.ZodObject>(
+  schema: T,
+  env: NodeJS.ProcessEnv,
+) {
+  const result = schema.safeParse(env);
+  if (!result.success) {
+    const invalid = Object.keys(schema.shape).filter((name) =>
+      result.error.issues.some((issue) => issue.path[0] === name),
+    );
+    throw new FlightError(
+      `Missing or invalid flight settings: ${invalid.join(', ')}`,
+    );
+  }
+  return result.data;
+}
+
 const required = z.string().trim().min(1);
 const base = z.object({
-  FLIGHT_MODE: z.enum(['check', 'launch', 'cleanup']),
+  FLIGHT_MODE: z.literal('cleanup'),
   GITHUB_RUN_ID: z.string().regex(/^\d+$/),
   RUNNER_TEMP: required,
   VAST_API_KEY: required,
@@ -29,6 +46,10 @@ const settings = z.object({
   ISLAND_SSH_KEY: required,
   ISLAND_EMAIL_TOKEN: optionalKey,
   VAST_CLEANUP_KEY: optionalKey,
+});
+const preparation = base.extend({
+  FLIGHT_MODE: z.enum(['check', 'launch']),
+  ...settings.shape,
 });
 const workerName = 'island-flights';
 const wranglerConfig = nodePath.resolve(
@@ -111,21 +132,30 @@ function cloudflare(io: Runtime, env: z.infer<typeof settings>) {
 }
 
 async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
-  const baseConfig = base.parse(env);
+  const config =
+    env['FLIGHT_MODE'] === 'cleanup'
+      ? readSettings(base, env)
+      : readSettings(preparation, env);
   const {
     FLIGHT_MODE: mode,
     GITHUB_RUN_ID: run,
     VAST_API_KEY: key,
     RUNNER_TEMP: temp,
-  } = baseConfig;
+  } = config;
   const provider = vast(io, key, nodePath.join(temp, 'island-flight.json'));
   if (mode === 'cleanup') return provider.cleanup(run);
 
-  const config = settings.parse(env);
-  const cleanupKey = config.VAST_CLEANUP_KEY ?? key;
+  const { VAST_CLEANUP_KEY: cleanupKey = key, ISLAND_SSH_KEY: sshKey } = config;
   const identity = nodePath.join(directory, 'identity');
-  writeFileSync(identity, `${config.ISLAND_SSH_KEY}\n`, { mode: 0o600 });
-  io.exec('ssh-keygen', ['-y', '-P', '', '-f', identity], 10_000);
+  writeFileSync(identity, `${sshKey}\n`, { mode: 0o600 });
+  try {
+    io.exec('ssh-keygen', ['-y', '-P', '', '-f', identity], 10_000);
+  } catch (error) {
+    throw new FlightError(
+      'ISLAND_SSH_KEY must be an unencrypted SSH private key',
+      { cause: error instanceof Error ? error : new Error(String(error)) },
+    );
+  }
   io.log('Checking Vast account and looking for nearby offers');
   if (
     (await provider.instances()).some(

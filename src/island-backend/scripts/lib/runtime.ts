@@ -3,8 +3,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 // Only fixed messages may reach the public workflow log.
 export class FlightError extends Error {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = 'FlightError';
   }
 }

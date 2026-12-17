@@ -171,6 +171,35 @@ it('selects only the cheapest eligible on-demand desktop strictly under the cap'
   );
 });
 
+it('lists all missing or invalid settings without exposing values or starting work', async (t) => {
+  const f = fixture(t);
+  f.env['VAST_API_KEY'] = '';
+  f.env['ISLAND_SSH_KEY'] = '   ';
+  f.env['ISLAND_EMAIL_FROM'] = 'private-invalid-value';
+  await assert.rejects(f.run(), {
+    name: 'FlightError',
+    message:
+      'Missing or invalid flight settings: VAST_API_KEY, ISLAND_EMAIL_FROM, ISLAND_SSH_KEY',
+  });
+  assert.deepEqual(f.calls, []);
+  assert.deepEqual(f.commands, []);
+  assert.deepEqual(f.log, []);
+});
+
+it('can clean up with only the runner metadata and Vast key', async (t) => {
+  const f = fixture(t);
+  for (const name of Object.keys(f.env)) {
+    if (name.startsWith('ISLAND_') || name.startsWith('CLOUDFLARE_'))
+      delete f.env[name];
+  }
+  f.env['FLIGHT_MODE'] = 'cleanup';
+  writeFileSync(f.state, JSON.stringify({ label }));
+  f.responses.push(gone, gone, gone);
+  await f.run();
+  assert.equal(f.calls.length, 3);
+  assert.deepEqual(f.commands, []);
+});
+
 it('deploys with the Island router and checks mail and offers without ordering', async (t) => {
   const f = fixture(t);
   f.env['FLIGHT_MODE'] = 'check';
