@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-export type Rental = { label: string; deadline: number };
+import type { Labeled } from '@/kernel/shared/typings';
+
+/** The cutoff shared by a managed rental and its guest, in Unix milliseconds. */
+export type WithDeadline = { deadline: number };
+export type Rental = Labeled & WithDeadline;
 
 // The alarm runs even if the runner disappears during the create request.
 // Only an exact match for the random label assigned before ordering is ours.

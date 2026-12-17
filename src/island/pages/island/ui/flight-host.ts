@@ -53,9 +53,11 @@ export async function mountHost() {
       pose: undefined,
       play: false,
       without: new Set(),
-      remoteControls: eye,
-      canRender: () => output?.available() ?? true,
-      onRendered: () => output?.copy(),
+      flight: {
+        controls: eye,
+        canRender: () => output?.available() ?? true,
+        capture: () => output?.copy(),
+      },
       onError: (error) => {
         finish(error.message);
       },

@@ -1,8 +1,10 @@
 import type * as CF from '@cloudflare/workers-types';
 
+import type { WithId } from '@/kernel/shared/typings';
+
 import { FLIGHT_SIGNAL } from '@/island/shared/flight-protocol';
 
-import { release, type Rental } from './rental';
+import { release, type Rental, type WithDeadline } from './rental';
 
 declare const WebSocketPair: typeof CF.WebSocketPair;
 declare const Response: typeof CF.Response;
@@ -21,7 +23,7 @@ export type RoomEnv = {
 const minute = 60_000;
 const { protocol } = FLIGHT_SIGNAL;
 
-type Session = { id: string; invite: string | null; deadline: number };
+type Session = WithId & WithDeadline & { invite: string | null };
 
 function session(socket: CF.WebSocket): Session {
   const value: unknown = socket.deserializeAttachment();

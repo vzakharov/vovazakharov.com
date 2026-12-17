@@ -73,10 +73,12 @@ export type MountIslandSceneParams = WithOnError &
     pose: Pose | undefined;
     play: boolean;
     /** A streaming host keeps the Real canvas for the whole connection. */
-    remoteControls?: EyeControls & { readonly time: TimeKeys };
-    canRender?: () => boolean;
-    /** Capture the finished canvas before WebGPU presents and clears it. */
-    onRendered?: () => void;
+    flight?: {
+      controls: EyeControls & { readonly time: TimeKeys };
+      canRender: () => boolean;
+      /** Copy the finished canvas before WebGPU presents and clears it. */
+      capture: () => void;
+    };
     /** The costs the full looks leave out from the start: `?without=`'s. */
     without: ReadonlySet<Without>;
     /** Told each time a look hint is shown or goes; never under play. */
