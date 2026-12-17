@@ -1,0 +1,129 @@
+{
+  "total": {
+    "inputTokens": 181,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 109968,
+    "cacheReadTokens": 4076756,
+    "outputTokens": 11601,
+    "thinkingTokens": 2779,
+    "responses": 30,
+    "costUsd": 1.9212064399999997
+  },
+  "estimate": {
+    "at": "2026-12-17T08:49:33.342Z",
+    "subjectLine": "chore: land prep and merge for the island water branch",
+    "parts": [
+      {
+        "hours": 0.75,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "land prep is a routine run of checks, a base sync and a squash review that a mid-level engineer does by procedure"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-17T08:49:19.728Z",
+    "contextTokens": 126626,
+    "spend": {
+      "inputTokens": 12,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 60244,
+      "cacheReadTokens": 508957,
+      "outputTokens": 1446,
+      "thinkingTokens": 122,
+      "responses": 5,
+      "costUsd": 0.6127114
+    }
+  },
+  "sessionId": "3a22751f-0724-54ab-9c5d-409a82dda00d",
+  "branch": "codex/island-water",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/merge codex/island-water",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkBadYSDA2iBRMwoHPK",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-17T08:49:01.890Z",
+  "lastResponseAt": "2026-12-17T09:14:21.614Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 59,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 109968,
+    "cacheReadTokens": 4070522,
+    "outputTokens": 11346,
+    "thinkingTokens": 2779,
+    "responses": 29,
+    "costUsd": 1.9210043999999997
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 59,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 109968,
+      "cacheReadTokens": 4070522,
+      "outputTokens": 11346,
+      "thinkingTokens": 2779,
+      "responses": 29,
+      "costUsd": 1.9210043999999997
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 122,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 6234,
+      "outputTokens": 255,
+      "thinkingTokens": 0,
+      "responses": 1,
+      "costUsd": 0.00020204
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 29,
+    "matched": 28,
+    "matchedTableUsd": 1.8747699999999998,
+    "matchedEventUsd": 1.87477,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 122,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 6234,
+        "outputTokens": 255,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.00020204
+      }
+    }
+  },
+  "operatorWords": {
+    "chat": 17,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 623,
+    ".py": 356,
+    ".json": 74,
+    ".yaml": 139,
+    ".ts": 617,
+    ".wgsl": 388
+  }
+}
