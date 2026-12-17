@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+/** Players share rooms and map markers from this floor down. */
+export const FIRST_SHARED_FLOOR = 7;
+/** One floor earlier, only footsteps across the slab travel. */
+export const FIRST_AUDIBLE_FLOOR = FIRST_SHARED_FLOOR - 1;
+
 /** Decimal roomKey, including the 65-bit coordinates of floor 66. */
 const ROOM = z.string().refine((key) => {
   const match = /^([1-9]\d?)\/(0|[1-9]\d{0,19})\/(0|[1-9]\d{0,19})$/.exec(key);
@@ -27,6 +32,8 @@ export const MOVEMENT = z.object({
   pose: LOCATION,
   step: z.number().min(0).max(1).optional(),
   watch: z.array(ROOM).max(1024).optional(),
+  /** Adjacent rooms sending footsteps alone, replaced along with watch. */
+  listen: z.array(ROOM).max(256).optional(),
 });
 
 export type Movement = z.infer<typeof MOVEMENT>;

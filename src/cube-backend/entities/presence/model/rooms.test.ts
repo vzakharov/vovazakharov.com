@@ -6,14 +6,14 @@ import { MOVEMENT, type Presence } from '@/cube/shared/backend-protocol';
 import { Rooms } from './rooms';
 
 const west = {
-  room: '3/0/0',
+  room: '7/0/0',
   u: 0.9,
   v: 0.5,
   eyeAbove: 0.32,
   yaw: 0,
   scale: 1,
 };
-const east = { ...west, room: '3/1/0', u: 0.1 };
+const east = { ...west, room: '7/1/0', u: 0.1 };
 
 function join(rooms: Rooms, id: string) {
   const events: Presence[] = [];
@@ -48,12 +48,90 @@ describe('live rooms', () => {
     assert.deepEqual(late.events.slice(2), [{ id: 'first', pose: null }]);
   });
 
+  it('drops visual presence when a client returns to floor 6', () => {
+    const rooms = new Rooms();
+    const first = join(rooms, 'first');
+    const second = join(rooms, 'second');
+    const solo = { ...west, room: '6/0/0' };
+    const watch = [west.room, solo.room];
+    first.move({ pose: west, watch });
+    second.move({ pose: solo, watch, step: 1 });
+    assert.equal(first.events.length, 0);
+    assert.equal(second.events.length, 0);
+    second.move({ pose: west, watch });
+    second.move({ pose: solo, watch, step: 1 });
+    first.move({ pose: west, step: 1 });
+    assert.deepEqual(first.events, [
+      { id: 'second', pose: west },
+      { id: 'second', pose: null },
+    ]);
+    assert.deepEqual(second.events, [
+      { id: 'first', pose: west },
+      { id: 'first', pose: null },
+    ]);
+    second.move({ pose: west, watch, step: 1 });
+    assert.deepEqual(first.events.at(-1), {
+      id: 'second',
+      pose: west,
+      step: { strength: 1, count: 3 },
+    });
+    assert.deepEqual(second.events.at(-1), { id: 'first', pose: west });
+  });
+
+  it('carries only live steps across 6 and 7, in both directions', () => {
+    const rooms = new Rooms();
+    const six = join(rooms, 'six');
+    const seven = join(rooms, 'seven');
+    const alsoSix = join(rooms, 'alsoSix');
+    const upper = { ...west, room: '6/0/0' };
+    const watch = [west.room, upper.room];
+    const listen = watch;
+    seven.move({ pose: west, watch, listen, step: 1 });
+    six.move({ pose: upper, watch, listen });
+    alsoSix.move({ pose: upper, watch, listen: [upper.room] });
+    seven.move({ pose: east });
+    seven.move({ pose: west });
+    assert.equal(six.events.length, 0);
+    assert.equal(seven.events.length, 0);
+    seven.move({ pose: west, step: 0.4 });
+    six.move({ pose: upper, step: 0.8 });
+    assert.deepEqual(six.events, [
+      { id: 'seven', pose: west, step: { strength: 0.4, count: 2 } },
+    ]);
+    assert.deepEqual(seven.events, [
+      { id: 'six', pose: upper, step: { strength: 0.8, count: 1 } },
+    ]);
+    assert.equal(alsoSix.events.length, 0);
+    six.close();
+    seven.move({ pose: west, step: 1 });
+    assert.equal(six.events.length, 1);
+    assert.equal(seven.events.length, 1);
+  });
+
+  it('never sends a second step for a watched room and drops distant listeners', () => {
+    const rooms = new Rooms();
+    const above = join(rooms, 'above');
+    const below = join(rooms, 'below');
+    const lower = { ...west, room: '8/0/0' };
+    above.move({ pose: west, watch: [lower.room], listen: [lower.room] });
+    below.move({ pose: lower, step: 1 });
+    assert.equal(above.events.length, 1);
+    above.move({
+      pose: { ...west, room: '6/0/0' },
+      watch: [],
+      listen: [lower.room],
+    });
+    below.move({ pose: lower, step: 1 });
+    assert.equal(above.events.length, 2);
+    assert.equal(above.events.at(-1)?.pose, null);
+  });
+
   it('reports a continuous crossing, a departure, or an arrival according to the view', () => {
     const rooms = new Rooms();
     const both = join(rooms, 'both');
     const before = join(rooms, 'before');
     const after = join(rooms, 'after');
-    const remote = { ...east, room: '3/3/3' };
+    const remote = { ...east, room: '7/3/3' };
     both.move({ pose: remote, watch: [west.room, east.room] });
     before.move({ pose: remote, watch: [west.room] });
     after.move({ pose: remote, watch: [east.room] });
@@ -89,6 +167,12 @@ describe('live rooms', () => {
     }
     assert.ok(!MOVEMENT.safeParse({ pose: { ...east, u: 1 } }).success);
     assert.ok(!MOVEMENT.safeParse({ pose: east, step: 2 }).success);
+    assert.ok(
+      !MOVEMENT.safeParse({
+        pose: east,
+        listen: Array.from({ length: 257 }, () => last),
+      }).success,
+    );
     assert.ok(
       !MOVEMENT.safeParse({
         pose: east,

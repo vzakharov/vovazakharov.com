@@ -1,5 +1,7 @@
 export { base64url, base64urlBytes } from './base64url';
 export {
+  FIRST_AUDIBLE_FLOOR,
+  FIRST_SHARED_FLOOR,
   type Location,
   MOVEMENT,
   type Movement,

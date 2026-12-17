@@ -2,6 +2,8 @@ import type { Seeded } from '@/kernel/shared/typings';
 
 import { clamp01 } from '@/scene/shared/lib/ease';
 
+import type { Vec3 } from '@/gpu/shared/view';
+
 import type {
   Ladder,
   Limb,
@@ -57,10 +59,19 @@ type Roomed = Seeded & {
   loud: number;
 };
 
+/** A sound placed relative to the head, muffled when a slab intervenes. */
+type Spatial = { position: Vec3; muffled: boolean };
+
 /** Something to be heard once, now. */
 export type SoundCue =
   | { kind: 'step'; strength: number; footing: Underfoot }
-  | (Roomed & { kind: 'footfall'; strength: number; scale: number })
+  | (Roomed & {
+      kind: 'footfall';
+      spatial: Spatial;
+      strength: number;
+      scale: number;
+      footing: Underfoot;
+    })
   | { kind: 'jump' }
   | { kind: 'landing'; speed: number }
   | { kind: 'pill' }
@@ -87,11 +98,9 @@ export function samplesOf(
   rate: number,
 ): Float32Array<ArrayBuffer> {
   switch (cue.kind) {
-    case 'step': {
-      return footstep(cue.footing, cue.strength, seed, rate);
-    }
+    case 'step':
     case 'footfall': {
-      return footstep(footing, cue.strength, seed, rate);
+      return footstep(cue.footing, cue.strength, seed, rate);
     }
     case 'jump': {
       return jump(seed, rate);
@@ -155,6 +164,7 @@ export function samplesOf(
 
 /** How a sound sits in the mix. */
 export type Mix = Loud & {
+  spatial?: Spatial;
   /** −1 left to 1 right. */
   stereo: number;
   /** The share of it sent through the room's reverb, 0 to 1. */
@@ -199,6 +209,7 @@ const HALF_AWAY = 0.6;
 export function voicedOf(cue: SoundCue, scale: number): Voiced {
   if ('from' in cue) {
     const size = cue.kind === 'footfall' ? cue.scale : 1;
+    const spatial = cue.kind === 'footfall' ? cue.spatial : undefined;
     const { rightward, roomsAway } = cue.from;
     return {
       loudness:
@@ -207,7 +218,9 @@ export function voicedOf(cue: SoundCue, scale: number): Voiced {
       // A source at the ear is in neither one: it moves aside as it moves off.
       stereo: rightward * clamp01(roomsAway / 0.3),
       reverb: clamp01(0.35 + 0.5 * roomsAway),
-      playbackRate: size ** -0.35,
+      // Compare both bodies in units of the listener’s floor.
+      playbackRate: cue.kind === 'footfall' ? (size / scale) ** -0.35 : 1,
+      ...(spatial === undefined ? {} : { spatial }),
     };
   }
   const size = BODILY.has(cue.kind) ? Math.min(1, Math.max(0.25, scale)) : 1;

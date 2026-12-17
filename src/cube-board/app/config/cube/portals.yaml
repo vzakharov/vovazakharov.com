@@ -217,10 +217,10 @@ items:
     text: 'Lottery or timetable: a fresh roll each period repeats, and a floor-6 hub at an hour shows all its 182 spokes in ~44 days; a shuffled cycle shows each once in 182 periods and still looks random'
   - id: p-period-see
     type: sticky
-    updated: [2026-12-17T12:21:53.000Z, agent:cube]
+    updated: [2026-12-17T13:08:57.000Z, agent:cube]
     box: [7798, 3355, 380, green]
     icon: 👥
-    text: 'You can spot another player through a portal. To follow them, open the door before its destination changes. You can see across floors, but footsteps stay on their own floor.'
+    text: 'You can spot another player through a portal when both floors are 7 or deeper. To follow them, open the door before its destination changes. Sound follows the rooms above and below you, even when a door leads elsewhere.'
     fresh: true
   - id: p-lift-q
     type: sticky

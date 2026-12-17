@@ -55,10 +55,10 @@ items:
     text: 'Shelved, in order: wallets in the world’s Durable Object, a sold room showing to everyone at once; the public ledger, a nightly snapshot of who owns what; paying through Polar, which ends free cubles. The plan waits in docs/cube-payments/'
   - id: a-together
     type: sticky
-    updated: [2026-12-17T12:21:51.000Z, agent:cube]
+    updated: [2026-12-17T13:08:58.000Z, agent:cube]
     box: [11708, 6790, 380, green]
     icon: 👥
-    text: 'Built on the same Worker. You can see and hear other players inside the cube, even when everyone is signed out.'
+    text: 'Anyone can meet other players from floor 7 onward, even when everyone is signed out. On floor 6 the first hint of another player is a footstep from below.'
     fresh: true
   - id: a-start-menu
     type: image

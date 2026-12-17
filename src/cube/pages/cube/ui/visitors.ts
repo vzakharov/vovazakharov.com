@@ -1,5 +1,7 @@
 import {
   CUBE_BACKEND,
+  FIRST_AUDIBLE_FLOOR,
+  FIRST_SHARED_FLOOR,
   type Location,
   type Movement,
   PRESENCE,
@@ -15,12 +17,13 @@ import {
   onFloor,
   type Rooms,
   shown,
+  throughSlabs,
 } from '../lib/visitors';
 
 const PING_MS = 10_000;
 const EMPTY: Rooms = new Map();
 
-/** Live only during an interactive indoor walk. A disconnected walk continues alone. */
+/** Live only on shared floors. A disconnected walk continues alone. */
 export function visitors(hear: (cue: SoundCue) => void) {
   const tracks = new Map<string, ReturnType<typeof moved>>();
   let socket: WebSocket | null = null;
@@ -30,6 +33,7 @@ export function visitors(hear: (cue: SoundCue) => void) {
   let pong = 0;
   let ear: Pose | null = null;
   let rooms = EMPTY;
+  let audible = EMPTY;
   let seen = EMPTY;
   let beyond = EMPTY;
   let changed = true;
@@ -67,13 +71,20 @@ export function visitors(hear: (cue: SoundCue) => void) {
           return;
         }
         const { id, pose, step } = PRESENCE.parse(JSON.parse(data));
-        const room = pose === null ? undefined : rooms.get(pose.room);
+        const room =
+          pose === null
+            ? undefined
+            : (rooms.get(pose.room) ?? audible.get(pose.room));
         if (pose === null || room === undefined) {
           tracks.delete(id);
           return;
         }
         const at = { ...room, ...pose };
-        tracks.set(id, moved(tracks.get(id), at, performance.now()));
+        if (rooms.has(pose.room)) {
+          tracks.set(id, moved(tracks.get(id), at, performance.now()));
+        } else {
+          tracks.delete(id);
+        }
         if (step !== undefined && ear !== null) {
           const cue = footfall(
             ear,
@@ -103,6 +114,11 @@ export function visitors(hear: (cue: SoundCue) => void) {
       beyond = far;
     },
     move: (pose: Pose, step?: number) => {
+      if (pose.n < FIRST_AUDIBLE_FLOOR) {
+        if (socket !== null) leave();
+        return;
+      }
+      if (ear?.n !== pose.n && pose.n < FIRST_SHARED_FLOOR) tracks.clear();
       ear = pose;
       if (document.hidden) return;
       const now = performance.now();
@@ -119,13 +135,14 @@ export function visitors(hear: (cue: SoundCue) => void) {
         socket.send('ping');
         ping = now;
       }
-      const { u, v, yaw, eyeAbove, scale } = pose;
+      const { n, u, v, yaw, eyeAbove, scale } = pose;
       const room = roomKey(pose);
       const watch = changed || room !== sent?.room;
       if (
         !watch &&
         step === undefined &&
-        (now - last < MOVE_MS ||
+        (n < FIRST_SHARED_FLOOR ||
+          now - last < MOVE_MS ||
           (sent?.u === u &&
             sent.v === v &&
             sent.yaw === yaw &&
@@ -139,7 +156,9 @@ export function visitors(hear: (cue: SoundCue) => void) {
       };
       if (watch) {
         rooms = nearby(pose, seen, beyond);
+        audible = throughSlabs(pose, rooms);
         movement.watch = [...rooms.keys()];
+        movement.listen = [...audible.keys()];
         changed = false;
       }
       socket.send(JSON.stringify(movement));

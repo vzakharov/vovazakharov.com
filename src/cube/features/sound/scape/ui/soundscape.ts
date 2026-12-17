@@ -198,7 +198,7 @@ export function createSoundscape(): Soundscape {
   function emit(
     samples: Float32Array,
     rate: number,
-    { loudness = 1, stereo = 0, reverb = 0 }: Played,
+    { loudness = 1, stereo = 0, reverb = 0, spatial }: Played,
     playbackRate = 1,
     into = 0,
   ): void {
@@ -208,9 +208,33 @@ export function createSoundscape(): Soundscape {
       buffer: bufferOf(context, [samples], rate),
       playbackRate,
     });
-    const placed = new StereoPannerNode(context, { pan: stereo });
+    let placed: AudioNode;
+    if (spatial === undefined) {
+      placed = source.connect(new StereoPannerNode(context, { pan: stereo }));
+    } else {
+      const [positionX, positionY, positionZ] = spatial.position;
+      const direct = spatial.muffled
+        ? source.connect(
+            new BiquadFilterNode(context, {
+              type: 'lowpass',
+              frequency: 1200,
+              Q: -3,
+            }),
+          )
+        : source;
+      // The mix already accounts for distance. HRTF adds direction alone.
+      placed = direct.connect(
+        new PannerNode(context, {
+          panningModel: 'HRTF',
+          rolloffFactor: 0,
+          positionX,
+          positionY,
+          positionZ,
+        }),
+      );
+    }
     const dry = new GainNode(context, { gain: loudness });
-    source.connect(placed).connect(dry).connect(master);
+    placed.connect(dry).connect(master);
     const wet = new GainNode(context, { gain: loudness * reverb });
     if (place !== undefined) placed.connect(wet).connect(place.send);
     source.addEventListener('ended', () => {
