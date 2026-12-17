@@ -2,6 +2,9 @@ name: Island flight
 run-name: Island flight · ${{ inputs.mode }}
 
 on:
+  push:
+    branches: [codex/island-flight]
+    paths: ['.github/workflows/island-flight.yml']
   workflow_dispatch:
     inputs:
       mode:
@@ -21,7 +24,7 @@ concurrency:
 
 jobs:
   validate:
-    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'validate'
+    if: github.event_name == 'push' || inputs.mode == 'validate'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
