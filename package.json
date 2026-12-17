@@ -28,6 +28,8 @@
     "voice:cube": "tsx src/cube/scripts/voice-cube.ts",
     "sound:cube": "tsx src/cube/scripts/sound-cube.ts",
     "play:island": "tsx src/island/scripts/play-island.ts",
+    "stream:island": "node cloud/island/build.mjs",
+    "stream:reserve": "node cloud/island/reserve.mjs",
     "shoot:air": "tsx src/nature/scripts/air-frames.ts",
     "rivers:island": "tsx src/island/scripts/river-maps.ts",
     "shoot:island": "tsx src/island/scripts/shoot-island.ts",

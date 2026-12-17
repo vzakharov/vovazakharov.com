@@ -1,0 +1,113 @@
+import type * as CF from '@cloudflare/workers-types';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import worker, { IslandRoom } from './worker.ts';
+
+type Options = { headers: { Authorization: string }; method?: string };
+type Bindings = Parameters<typeof worker.fetch>[1];
+type Lease = { deadline: number; invite: string | null };
+
+function fixture() {
+  const values = new Map<string, unknown>();
+  const storage = {
+    alarm: undefined as number | undefined,
+    kv: {
+      get: (name: string) => values.get(name),
+      put: (name: string, value: unknown) => values.set(name, value),
+      delete: (name: string) => values.delete(name),
+    },
+    setAlarm: (deadline: number) => {
+      storage.alarm = deadline;
+    },
+    deleteAlarm: () => {
+      storage.alarm = undefined;
+    },
+  };
+  const env = {
+    FLIGHT_LABEL: `island-88-${'a'.repeat(24)}`,
+    LAUNCH_TOKEN: 'b'.repeat(64),
+    VAST_CLEANUP_KEY: 'test-cleanup',
+  };
+  const sockets: unknown[] = [];
+  // Node's test doubles implement only the Cloudflare methods used by this room.
+  /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
+  const room = new IslandRoom(
+    {
+      storage,
+      getWebSockets: () => sockets,
+    } as unknown as CF.DurableObjectState,
+    env as unknown as Bindings,
+  );
+  const bindings = {
+    ...env,
+    ROOM: { get: (): IslandRoom => room, idFromName: () => 'island' },
+  } as unknown as Bindings;
+  const manage = async (method: string, token = env.LAUNCH_TOKEN) =>
+    worker.fetch(
+      new Request('https://island.example/lease', {
+        method,
+        headers: { Authorization: `Bearer ${token}` },
+      }) as unknown as CF.Request,
+      bindings,
+    );
+  /* eslint-enable @typescript-eslint/no-unsafe-type-assertion */
+  return { env, storage, sockets, room, manage };
+}
+
+await test('private lease arms once and exposes only a ready host invite to the launcher', async () => {
+  const { storage, sockets, manage } = fixture();
+  assert.equal((await manage('POST', 'guest')).status, 403);
+  const before = Date.now();
+  const lease = await (await manage('POST')).json<Lease>();
+  assert.equal(storage.alarm, lease.deadline);
+  assert.ok(
+    lease.deadline >= before + 1_800_000 &&
+      lease.deadline <= Date.now() + 1_800_000,
+  );
+  assert.equal(lease.invite, null);
+  assert.equal((await manage('POST')).status, 409);
+  sockets.push({
+    readyState: 1,
+    deserializeAttachment: () => ({
+      ...lease,
+      id: 'room',
+      invite: 'test-invite',
+    }),
+  });
+  assert.equal((await manage('GET', 'guest')).status, 403);
+  assert.equal(
+    (await (await manage('GET')).json<Lease>()).invite,
+    'test-invite',
+  );
+});
+
+await test('expired lease retries even with no renderer and verifies only its own VM is gone', async (t) => {
+  const { env, room, storage, manage } = fixture();
+  const calls: string[] = [];
+  const other = { id: 11, label: `${env.FLIGHT_LABEL}a` };
+  const ours = { id: 12, label: env.FLIGHT_LABEL };
+  const responses = [
+    new Response(null, { status: 503 }),
+    Response.json({ success: true, instances: [other, ours] }),
+    Response.json({ success: true }),
+    Response.json({ success: true, instances: [other] }),
+  ];
+  t.mock.method(globalThis, 'fetch', (url: string, options: Options) => {
+    assert.equal(options.headers.Authorization, 'Bearer test-cleanup');
+    if (options.method === 'DELETE') calls.push(url);
+    return responses.shift();
+  });
+  await manage('POST');
+  await room.alarm();
+  assert.equal(responses.length, 4);
+  await manage('DELETE');
+  await room.alarm();
+  assert.ok((storage.alarm ?? 0) > Date.now());
+  await room.alarm();
+  assert.deepEqual(calls, ['https://console.vast.ai/api/v0/instances/12']);
+  assert.notEqual(storage.kv.get('rental'), undefined);
+  await room.alarm();
+  assert.equal(storage.alarm, undefined);
+  assert.equal(storage.kv.get('rental'), undefined);
+});

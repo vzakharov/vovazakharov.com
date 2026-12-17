@@ -2,13 +2,14 @@ import type { WithOnError } from '@/kernel/shared/typings';
 
 import type { FrameCounts } from '@/island/shared/frame';
 import type { Look } from '@/island/shared/play';
-import type { HintShowing } from '@/island/features/eye';
+import type { EyeControls, HintShowing } from '@/island/features/eye';
 
 import type { Pace } from '../lib/pace';
 import type { Pose } from '../lib/place-hash';
 import type { Where } from '../lib/where-line';
 import type { Without } from '../lib/without';
 import type { Started } from './painter';
+import type { TimeKeys } from './time-keys';
 
 /** A scene with `LOOKS`. */
 type LookSwitch = {
@@ -71,6 +72,11 @@ export type MountIslandSceneParams = WithOnError &
     /** Where the eye opens, when not at the world's opening. */
     pose: Pose | undefined;
     play: boolean;
+    /** A streaming host keeps the Real canvas for the whole connection. */
+    remoteControls?: EyeControls & { readonly time: TimeKeys };
+    canRender?: () => boolean;
+    /** Capture the finished canvas before WebGPU presents and clears it. */
+    onRendered?: () => void;
     /** The costs the full looks leave out from the start: `?without=`'s. */
     without: ReadonlySet<Without>;
     /** Told each time a look hint is shown or goes; never under play. */

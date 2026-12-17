@@ -56,6 +56,9 @@ export function mountIslandScene(
     world: firstWorld,
     pose: firstPose,
     play,
+    remoteControls,
+    canRender,
+    onRendered,
     without,
     onError,
     onLookHint,
@@ -66,14 +69,14 @@ export function mountIslandScene(
   const offered: readonly Look[] = 'gpu' in navigator ? LOOKS : THREE_LOOKS;
   let dropping = without;
   const dropped: Dropped = { has: (cost) => dropping.has(cost) };
-  let shown: Look = 'plain';
+  let shown: Look = remoteControls ? 'real' : 'plain';
   let world = firstWorld;
   /** The canvas's width over its height. */
   let aspect = 1;
 
-  const controls = bindEyeControls(host);
+  const controls = remoteControls ?? bindEyeControls(host);
   // Under play the clock moves only by `setTime`.
-  const timeKeys = play ? null : bindTimeKeys(host);
+  const timeKeys = play ? null : (remoteControls?.time ?? bindTimeKeys(host));
   let clock = OPENING_CLOCK;
 
   let eye: Eye | null = null;
@@ -173,6 +176,7 @@ export function mountIslandScene(
       heavens: heavensAt(openingOf(Number(world)), clock.hours),
       stepped,
     });
+    onRendered?.();
   }
 
   /** Whether all the eye selects is in hand: its tiles, and the belts a painter colours them by. */
@@ -193,6 +197,12 @@ export function mountIslandScene(
   }
 
   const resize = () => {
+    // A window resize or a Retina display must not resize the live encoder.
+    if (remoteControls) {
+      mounted.painter.resize(1280, 720, 1);
+      aspect = 16 / 9;
+      return;
+    }
     const { clientWidth: width, clientHeight: height } = host;
     mounted.painter.resize(width, height, window.devicePixelRatio);
     aspect = width / Math.max(1, height);
@@ -239,9 +249,10 @@ export function mountIslandScene(
     belts.give(pool, mounted.painter);
     if (focused) mounted.canvas.focus();
   };
-  const lookKeys = play
-    ? null
-    : bindLookKeys(host, () => shown, setLook, offered);
+  const lookKeys =
+    play || remoteControls
+      ? null
+      : bindLookKeys(host, () => shown, setLook, offered);
 
   const observer = new ResizeObserver(resize);
   observer.observe(host);
@@ -267,12 +278,21 @@ export function mountIslandScene(
   };
 
   let loop = 0;
+  let backup: ReturnType<typeof setInterval> | undefined;
   let last = 0;
+  let lastDisplay = 0;
   let pace: Pace | undefined;
-  const tick = (now: number) => {
+  const advanceFrame = (now: number) => {
+    // Do not fill the GPU queue with frames the stream cannot use.
+    if (canRender && !canRender()) return;
     const seconds = Math.min(0.1, (now - last) / 1000);
     pace = paced(pace, { ms: now - last, metres: frame(seconds), seconds });
     last = now;
+  };
+  const tick = (now: number) => {
+    lastDisplay = now;
+    // The display timestamp can predate the most recent timer draw.
+    if (!remoteControls || now > last) advanceFrame(now);
     loop = requestAnimationFrame(tick);
   };
 
@@ -287,7 +307,16 @@ export function mountIslandScene(
     render();
     if (!play) {
       last = performance.now();
+      lastDisplay = last;
       loop = requestAnimationFrame(tick);
+      if (remoteControls) {
+        // A headless window can stop receiving display callbacks while the
+        // controls and encoder are still alive. Keep exactly one draw pending.
+        backup = setInterval(() => {
+          const now = performance.now();
+          if (live() && now - lastDisplay > 120) advanceFrame(now);
+        }, 1000 / 30);
+      }
     }
   })();
   ready.catch(fail);
@@ -387,6 +416,7 @@ export function mountIslandScene(
     pace: () => pace,
     dispose: () => {
       disposed = true;
+      clearInterval(backup);
       cancelAnimationFrame(loop);
       observer.disconnect();
       controls.dispose();

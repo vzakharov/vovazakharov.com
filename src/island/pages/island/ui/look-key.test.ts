@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { LOOKS } from '@/island/shared/play';
 import { EYE_KEYS } from '@/island/features/eye/index.test-only';
 
-import { DIAGNOSTICS_KEY } from './diagnostics';
+import { DIAGNOSTICS_KEY, FRAME_RATE_KEY } from './diagnostics';
 import { lookAsked, STEP_KEY } from './look-key';
 import { PAUSE, SCRUBS } from './time-keys';
 
@@ -37,7 +37,13 @@ describe('look keys', () => {
   });
 
   it('take no key the eye, the clock or the diagnostics hold', () => {
-    const taken = [...EYE_KEYS, ...Object.keys(SCRUBS), PAUSE, DIAGNOSTICS_KEY];
+    const taken = [
+      ...EYE_KEYS,
+      ...Object.keys(SCRUBS),
+      PAUSE,
+      DIAGNOSTICS_KEY,
+      FRAME_RATE_KEY,
+    ];
     for (const code of taken) {
       assert.equal(lookAsked(code, 'plain'), undefined, code);
     }

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { EYE_KEYS } from '@/island/features/eye/index.test-only';
 
-import { DIAGNOSTICS_KEY } from './diagnostics';
+import { DIAGNOSTICS_KEY, FRAME_RATE_KEY } from './diagnostics';
 import { PAUSE, SCRUBS } from './time-keys';
 
 describe('time keys', () => {
@@ -14,9 +14,12 @@ describe('time keys', () => {
   });
 });
 
-describe('diagnostics key', () => {
-  it('is no key the eye or the clock holds', () => {
-    assert.ok(!EYE_KEYS.has(DIAGNOSTICS_KEY));
-    assert.ok(![...Object.keys(SCRUBS), PAUSE].includes(DIAGNOSTICS_KEY));
+describe('diagnostics keys', () => {
+  it('are distinct from one another and the eye and clock keys', () => {
+    assert.notEqual(FRAME_RATE_KEY, DIAGNOSTICS_KEY);
+    for (const code of [DIAGNOSTICS_KEY, FRAME_RATE_KEY]) {
+      assert.ok(!EYE_KEYS.has(code), code);
+      assert.ok(![...Object.keys(SCRUBS), PAUSE].includes(code), code);
+    }
   });
 });

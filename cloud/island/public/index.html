@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Island · Guest flight</title>
+    <link rel="stylesheet" href="/island.css" />
+    <script type="module" src="/guest.js"></script>
+  </head>
+  <body>
+    <main id="lobby">
+      <div class="label">
+        <svg viewBox="0 0 42 21" width="42" height="21" aria-hidden="true">
+          <path
+            d="M1 16h40M8 16a13 13 0 0 1 26 0M16 20h10"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.6"
+          /></svg
+        >Guest flight
+      </div>
+      <h1>Island</h1>
+      <p id="note" role="status">Fly from orbit to the island.</p>
+      <button id="play" class="primary">
+        Play Island <span aria-hidden="true">→</span>
+      </button>
+      <p id="hint" class="hint">
+        <span class="keys"
+          >QWEASD + arrows to move · [ ] for time · T to run or pause · F for
+          stats</span
+        >
+        <span class="touch">Drag to move · Pinch to change altitude</span>
+      </p>
+    </main>
+    <section id="stage" hidden aria-label="Island stream">
+      <video
+        id="game"
+        aria-label="Fly with WASD, turn with the arrows and change height with E and Q"
+        tabindex="0"
+        muted
+        playsinline
+        autoplay
+      ></video>
+      <div id="meter" class="glass" hidden>Measuring…</div>
+      <div id="warning" class="glass" hidden role="status">
+        Waiting for video. Keep the host window visible.
+      </div>
+      <nav>
+        <button id="world" popovertarget="worlds">World #1</button>
+        <button id="expand">Fullscreen</button><button id="leave">Leave</button>
+      </nav>
+      <form id="worlds" popover class="glass">
+        <label for="number">World number</label>
+        <div>
+          <input
+            id="number"
+            inputmode="numeric"
+            maxlength="128"
+            required
+            value="1"
+            autocomplete="off"
+          />
+          <button class="primary" type="submit">Go</button>
+        </div>
+        <div>
+          <button type="button" id="earth">#0 Earth</button>
+          <button type="button" id="island">#1 Island</button>
+        </div>
+      </form>
+    </section>
+  </body>
+</html>

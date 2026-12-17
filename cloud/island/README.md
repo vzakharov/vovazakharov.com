@@ -1,0 +1,242 @@
+# Island guest flights
+
+One WebGPU browser renders Island in Real mode. A guest receives just the canvas
+as WebRTC video and sends camera controls back over a data channel. The Worker
+serves both pages and a Durable Object pairs one host and one guest. The
+optional GitHub workflow rents a desktop. The local demo uses your own GPU.
+
+## Launch a flight from GitHub
+
+Sign in as the repository owner. Under **Actions → Island flight → Run
+workflow** choose **main** and a mode, then press **Run workflow**.
+
+| Mode                 | What happens                                                                                                                            |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `validate` (default) | Build, run offline tests and dry-run the Worker. No secrets, mail, deployment or rental.                                                |
+| `check`              | Publish the dedicated Worker, check Vast access and available offers, and send a test email. No rental.                                 |
+| `launch`             | Rent one verified nearby desktop at a listed rate below $0.50/hour plus traffic. Email a private play link once the Real host connects. |
+
+The 30-minute clock includes boot time. The notification shows the Moscow cutoff
+and approximate minutes remaining. Forward the URL to **one** friend or use it
+yourself. The first person to press Play takes the seat. No guest account is
+required. Leaving the tab ends play but the lease continues until the cutoff.
+Cancel the Actions run to request early cleanup.
+
+The runner records a random label before placing a single order. A Cloudflare
+Durable Object sets an independent shutdown alarm before that order. Both the
+runner cleanup step and the alarm look for the exact label, request destruction
+and check again. No provider API can guarantee the exact billing cutoff during
+an outage. If cleanup fails, check
+[Vast Instances](https://cloud.vast.ai/instances) and destroy the matching
+`island-<run ID>-...` VM. Never rename it during a run. A failed launch can
+block the next one until the alarm verifies removal.
+
+### One-time setup
+
+Use the GitHub environment **island-flight** with a deployment branch rule
+limited to **main**. Only the owner can run the paid job. Re-runs are skipped.
+Use a fresh dispatch. The workflow never accepts an address, price, host URL or
+shell command as input.
+
+- Configure `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` with Workers
+  deployment access and a workers.dev subdomain. The workflow deploys a separate
+  `island-flights` Worker on each check or launch.
+- Set `ISLAND_EMAIL_FROM` to an address on your sending domain and
+  `ISLAND_EMAIL_TO` to your inbox. Configure
+  [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/)
+  and verify the destination if required. Give `ISLAND_EMAIL_TOKEN` sending
+  permission, or use the deployment token with this permission.
+- Set `VAST_API_KEY` with offer search, instance list, create and destroy
+  access. Use a dedicated account or restricted key. Set `VAST_CLEANUP_KEY` for
+  the same account with only list and destroy access. Without it the launcher
+  copies the main Vast key to the Worker's secret store for cleanup. No provider
+  key goes to the rented machine.
+- Generate a dedicated unencrypted Ed25519 key pair. Add the public key to the
+  [Vast account before renting](https://docs.vast.ai/guides/instances/virtual-machines)
+  and store the private key in `ISLAND_SSH_KEY`. The check verifies the format
+  locally. SSH login, GPU, NVENC and actual playback require a paid launch.
+
+Run **check** first and confirm delivery. If no eligible GPU is available, the
+offer search can fail even after the test email arrives. The workflow targets
+720p at up to 30 fps. Readiness confirms the host is connected, not the guest's
+WebRTC path or playback rate.
+
+## Try on one machine
+
+1. From the repository root, run `pnpm stream:island`. Wait for Wrangler to be
+   ready.
+2. Open [the local host page](http://127.0.0.1:8787/host) in Chrome. Keep the
+   host window visible alongside the guest to keep the browser drawing frames.
+   On a single Mac, fullscreen can hide a manually opened host. Real requires
+   WebGPU. The host refuses to fall back to Plain.
+3. Use **Copy invite**. Open the copied link in a second window on the same
+   computer and press **Play Island**. A local URL only works on that machine.
+4. Hold **Q** to descend or **E** to climb. Use **WASD** to move and the **arrow
+   keys** to look around. **F** toggles host FPS, displayed video FPS,
+   resolution and data channel round-trip time. The latter excludes rendering,
+   encoding, decoding and display. Hold **[** or **]** to move time backward or
+   forward, add **Shift** to scrub six times faster, and tap **T** to run or
+   pause the clock. Click **World #1** to choose **#0 Earth**, **#1 Island** or
+   enter another world number and press **Go**. Switching keeps your camera
+   position and time. You can also change the address fragment to `#0` or `#42`
+   during play. Reloading ends the connection.
+5. **Leave** or **End session** stops both peers. Press **New invite** on the
+   host page to fly again. You can also bookmark the local host page. Stop
+   Wrangler with Ctrl+C. Restart it after editing browser source files.
+
+The launcher enables hosting without a key only on the local demo origin. Anyone
+using this computer can issue an invite there. Keep the dev server on loopback.
+Public hosting requires a private key.
+
+## Let a guest join before GPU startup
+
+Start the Worker first. Before opening the renderer, run `pnpm stream:reserve`
+for a local demo. For an HTTPS Worker, set `HOST_KEY` privately in the shell and
+run `pnpm stream:reserve https://your-worker.example`. Share just the printed
+guest URL. The command creates a single reservation and does not rent hardware.
+
+The guest can press **Play Island** immediately and leave the tab open. When the
+renderer joins, playback starts automatically. If the renderer arrives first, it
+displays the reserved invite. Repeating the command before either side arrives
+returns the same link. Closing the waiting guest consumes it.
+
+For a fixed rental, set the Worker's `LEASE_END_MS` to the scheduled shutdown
+time in Unix milliseconds. The guest sees one countdown through waiting and
+playback. A reservation, a waiting guest and a connected pair all expire at that
+time. Without this setting, reservations, the wait after pressing Play and the
+paired session each have a 30-minute timeout. A regular host without a
+reservation issues a ten-minute invite. This manual configuration has no Vast
+credentials. Schedule destruction separately, and avoid restarting the Worker
+mid-flight.
+
+The cover is a frame from Island in Real mode. Recreate its camera with
+`pnpm shoot:island --world 1 --look real --backend webgpu --size 2048x1280 --shot flight:-5.192,-16.08,5200,252,20,0.35`.
+
+## Prepare a separate Cloudflare Worker
+
+Build and validate the assets and Worker without publishing anything.
+
+```sh
+pnpm stream:island --build
+pnpm exec wrangler deploy --dry-run --config cloud/island/wrangler.jsonc
+```
+
+For an internet trial, deploy the same config without `--dry-run` to an isolated
+HTTPS origin. It denies hosting until you set the Worker secret `HOST_KEY`.
+Generate 32 random bytes with `openssl rand -hex 32`, store the value privately
+and supply it at the prompt for
+`pnpm exec wrangler secret put HOST_KEY --config cloud/island/wrangler.jsonc`.
+Open `https://<worker-origin>/host#<HOST_KEY>` on the rendering machine. Keep
+that URL private. Only share the guest link.
+
+The guest needs no account. The first click on Play consumes the invite, even if
+the connection fails. Use trusted peers since direct WebRTC can expose network
+addresses to the other party. A running cloud VM continues to bill after a
+flight ends. Destroy the rental separately.
+
+The default internet setup uses STUN for direct connections. For networks that
+block direct paths, configure both `TURN_KEY_ID` and `TURN_API_TOKEN` as Worker
+secrets for Cloudflare Realtime TURN. The room requests temporary credentials
+when a guest joins. Relay traffic may incur charges. The local loopback demo
+exercises neither external STUN nor TURN.
+
+## Run the host on an NVIDIA desktop VM
+
+The Vast.ai trial used an RTX 3080 Ti with an Ubuntu 22.04 desktop and Google
+Chrome 159. Check `nvidia-smi` and run Chrome as the regular desktop user in the
+active X session. Use a fresh profile for this trusted host page only. These
+flags override Chrome's GPU compatibility checks.
+
+```sh
+profile=$(mktemp -d)
+google-chrome --user-data-dir="$profile" --no-first-run --no-default-browser-check \
+  --enable-gpu --ignore-gpu-blocklist --enable-features=Vulkan \
+  --use-angle=vulkan --enable-unsafe-webgpu \
+  --disable-background-timer-throttling --disable-renderer-backgrounding \
+  --disable-backgrounding-occluded-windows --window-size=1280,800 \
+  --force-device-scale-factor=1 about:blank
+```
+
+Open the private host URL inside that browser. Keep the desktop session alive
+when disconnecting the viewer. Headless Chrome produced black frames on the
+trial VM even when the frame counter advanced. Direct WebGPU canvas capture also
+lost the GPU device on this setup. The host now copies finished frames into a
+separate 1280 × 720 video canvas with at most two pending GPU reads.
+
+Use one invite to check the picture from a second machine. Press **F** and check
+both frame rates while moving. Leave the test flight and use **New invite** to
+issue a fresh link for the guest. The host must stay open. Set a rental cutoff
+separately and check that Vast shows the instance removed after destroying it.
+
+## Send H.264 with NVENC
+
+This optional sender replaces Chrome’s encoder on the rendering VM. The same
+guest page and invite rules work with either sender. Only the game canvas goes
+to the native process. The renderer copies pixels back from WebGPU over loopback
+and skips draws while both readback buffers are busy. The encoder takes the
+newest available frame at up to 30 fps.
+
+1. Build with `pnpm stream:island --build` and deploy the matching Worker. Copy
+   only `cloud/island/native.py` and its sibling `out/` to a private directory
+   on the VM. Install `uv` and check for a working NVIDIA driver.
+2. Set `HOST_KEY` in the sender’s environment from a secret store. Use a
+   separate short-lived key on rented machines. From the directory containing
+   the script run `uv run --python 3.12 native.py https://<worker-origin>`. Omit
+   the trailing slash. The sender checks that `h264_nvenc` opens before printing
+   its private URL. The native sender starts at up to 3 Mbps and adjusts the
+   target at 720p. The default ceiling is 5 Mbps. To cap the target at 3 Mbps
+   use `--bitrate 3000000`. The browser sender can also change resolution.
+3. Open the printed loopback URL in Chrome on the VM. Keep this URL and the
+   sender log private. Leave port 9710 on loopback. Use **Copy invite** and only
+   share the resulting guest URL. Check `nvidia-smi encodersessions` during
+   playback to confirm an active H.264 session.
+4. Stop the sender with Ctrl+C, revoke the temporary host key, and destroy the
+   rented instance. Ending a guest session alone leaves the VM running.
+
+For a software-only smoke test start `pnpm stream:island` on your computer. In
+another terminal run
+`uv run --python 3.12 cloud/island/native.py http://127.0.0.1:8787 --codec libx264`.
+Use the printed host URL instead of the usual local host page. The two senders
+share one room.
+
+### Reading the overlay
+
+**Shift+F** adds capture, encode, send, receive and decode rates. Samples cover
+about one second and can be slightly out of sync. Look for persistent gaps
+during movement. If capture falls behind draws, inspect GPU readback. If
+encoding keeps up but reception falls behind, check packet loss and bitrate. If
+decode or display falls behind receive, check guest playback.
+
+A dash indicates unavailable data. The native sender shows measured H.264
+payload bitrate alongside the next target. Neither includes network overhead.
+The sender reads WebRTC receiver reports even when the overlay is hidden. It
+cuts the target by 20% for sustained extra delay or at least 2.5% packet loss,
+and by 40% for at least 8% loss. The floor is 750 kbps or the configured ceiling
+if lower. Three clean reports allow an increase. Missing or repeated reports
+leave the target unchanged.
+
+The guest also reports repeated playback gaps. With at least 20 frames sent per
+second, fewer than 60% reaching the player for two consecutive visible samples
+signals a slowdown. Frames dropped locally count as delivered. The sender
+combines this with its next receiver report to avoid cutting twice. Once the
+WebRTC data channel opens, losing signaling alone leaves the direct connection
+alive until Leave, peer disconnection or the existing deadline.
+
+The sender spreads video packets across each frame and gives retransmissions a
+short queue. It leaves control messages and RTCP feedback unpaced. The native
+process limits H.264 payloads to 1100 bytes so packet headers fit even on
+smaller network paths. If the receiver requests a fresh picture after loss, the
+encoder sends a keyframe, spacing refreshes at least 250 ms apart. The sender
+log counts these in `refreshes` for the whole flight. Ordinary periodic
+keyframes do not increment the counter.
+
+The pinned aiortc version normally handles picture loss requests only for raw
+frames. This sender feeds it compressed packets, so it hooks both the sender's
+keyframe request and the transport's packet scheduler. Check these hooks and the
+H.264 packet size constant before upgrading aiortc.
+
+Run the sender tests from the project root without a GPU or a rental.
+
+```sh
+uv run --python 3.12 --with aiortc==1.17.2 --with av==19.1.0 --with websockets==16.1.1 python -B -m unittest discover -s cloud/island
+```

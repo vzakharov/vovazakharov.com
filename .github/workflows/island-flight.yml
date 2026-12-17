@@ -1,0 +1,83 @@
+name: Island flight
+run-name: Island flight · ${{ inputs.mode }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Check sends a test email. Launch rents one GPU for up to 30 minutes at under $0.50/h plus transfer.
+        type: choice
+        options: [validate, check, launch]
+        default: validate
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: island-flight
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'validate'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-toolchain
+      - run: |
+          pnpm stream:island --build
+          pnpm exec wrangler deploy --name island-flights --config cloud/island/wrangler.jsonc --dry-run
+          node --test cloud/island/lease.test.ts
+          python3 -m unittest discover -s cloud/island -p test_launch.py
+          bash -n cloud/island/desktop.sh
+  flight:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      (inputs.mode == 'check' || inputs.mode == 'launch') &&
+      github.repository == 'vzakharov/vovazakharov.com' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'vzakharov' &&
+      github.triggering_actor == 'vzakharov' &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    environment: island-flight
+    timeout-minutes: 40
+    steps:
+      - name: Reject stale requests queued behind an earlier flight
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          created=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          test -n "$created" && test "$(( $(date +%s) - $(date -d "$created" +%s) ))" -lt 300
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-toolchain
+      - name: Build and test the launcher before using credentials
+        run: |
+          pnpm stream:island --build
+          node --test cloud/island/lease.test.ts
+          python3 -m unittest discover -s cloud/island -p test_launch.py
+          bash -n cloud/island/desktop.sh
+      - name: Prepare Island and email the private link when ready
+        env:
+          FLIGHT_MODE: ${{ inputs.mode }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ISLAND_EMAIL_TOKEN: ${{ secrets.ISLAND_EMAIL_TOKEN }}
+          ISLAND_EMAIL_FROM: ${{ secrets.ISLAND_EMAIL_FROM }}
+          ISLAND_EMAIL_TO: ${{ secrets.ISLAND_EMAIL_TO }}
+          VAST_API_KEY: ${{ secrets.VAST_API_KEY }}
+          VAST_CLEANUP_KEY: ${{ secrets.VAST_CLEANUP_KEY }}
+          ISLAND_SSH_KEY: ${{ secrets.ISLAND_SSH_KEY }}
+        run: python3 -u cloud/island/launch.py
+      - name: Destroy this rental and verify removal
+        if: always() && inputs.mode == 'launch'
+        env:
+          VAST_API_KEY: ${{ secrets.VAST_API_KEY }}
+          FLIGHT_MODE: cleanup
+        run: python3 -u cloud/island/launch.py
