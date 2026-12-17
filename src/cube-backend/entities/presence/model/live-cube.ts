@@ -3,7 +3,7 @@ import type {
   WebSocketPair as Pair,
 } from '@cloudflare/workers-types/index.ts';
 
-import { MOVEMENT } from '@/cube/shared/backend-protocol';
+import { MOVEMENT, PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
 
 import { Rooms } from './rooms';
 
@@ -54,8 +54,8 @@ export class LiveCube {
       }
       clearTimeout(expiry);
       expiry = setTimeout(close, TIMEOUT_MS);
-      if (data === 'ping') {
-        socket.send('pong');
+      if (data === PRESENCE_SOCKET.ping) {
+        socket.send(PRESENCE_SOCKET.pong);
         return;
       }
       try {

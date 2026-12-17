@@ -7,6 +7,7 @@ import {
   FIRST_SHARED_FLOOR,
   type Location,
 } from '@/cube/shared/backend-protocol';
+import { shortTurn } from '@/cube/shared/lib/turn';
 import { themeOf } from '@/cube/entities/theme';
 import {
   DEEPEST_FLOOR,
@@ -131,12 +132,11 @@ type Track = {
 function between({ from, to, receivedAt }: Track, now: number): Visitor {
   const share = clamp01((now - receivedAt) / MOVE_MS);
   if (share === 1) return to;
-  const turn = to.yaw - from.yaw;
   return {
     ...to,
     u: lerp(from.u, to.u, share),
     v: lerp(from.v, to.v, share),
-    yaw: from.yaw + share * Math.atan2(Math.sin(turn), Math.cos(turn)),
+    yaw: from.yaw + share * shortTurn(to.yaw - from.yaw),
     eyeAbove: lerp(from.eyeAbove, to.eyeAbove, share),
     scale: lerp(from.scale, to.scale, share),
   };

@@ -7,6 +7,7 @@ export {
   type Movement,
   PRESENCE,
   type Presence,
+  PRESENCE_SOCKET,
 } from './presence';
 export {
   BYTES_32,

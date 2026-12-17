@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+export const PRESENCE_SOCKET = {
+  path: '/presence',
+  ping: 'ping',
+  pong: 'pong',
+} as const;
+
 /** Players share rooms and map markers from this floor down. */
 export const FIRST_SHARED_FLOOR = 7;
 /** One floor earlier, only footsteps across the slab travel. */

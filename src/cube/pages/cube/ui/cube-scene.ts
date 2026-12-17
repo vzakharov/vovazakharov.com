@@ -193,10 +193,9 @@ export function mountCube(
     const { quads, heard } = goingOn(mesh, clock, portalsNear.near);
     onHeard(heard, outdoor?.outside ?? pose);
     const leaf = mesh.leaf(door);
-    const people = others?.draw(mesh.rooms, seconds) ?? [];
+    const walkers = others?.draw(mesh.rooms, lenses, seconds) ?? [];
     const inRooms = [...moving, ...leaf, ...staged, ...quads, ...plaques.cords];
     const shown = inRooms.filter(({ room }) => lenses.has(room.n));
-    const walkers = people.filter(({ room }) => lenses.has(room.n));
     const active = shown.length > 0 || walkers.length > 0;
     if (active || movingDrawn) {
       renderer.uploadMoving(mesh.stood(shown), mesh.stood(walkers));

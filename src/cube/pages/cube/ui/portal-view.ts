@@ -116,9 +116,7 @@ export function createPortalView({
       const placing = beyondOf(frame, way, shown.far);
       const { mesh: view, floors } = shown;
       const { rooms } = view;
-      const people =
-        others?.draw(rooms, seconds).filter(({ room }) => floors.has(room.n)) ??
-        [];
+      const people = others?.draw(rooms, floors, seconds) ?? [];
       return {
         rooms,
         moving: people.length === 0 ? null : view.stood(people),

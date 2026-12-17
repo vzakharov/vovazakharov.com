@@ -4,6 +4,8 @@ import type {
 } from '@cloudflare/workers-types/index.ts';
 import { z } from 'zod';
 
+import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
+
 import { logger, rayOf } from '@/cube-backend/shared/log';
 import { durableAccounts } from '@/cube-backend/entities/account';
 
@@ -27,7 +29,7 @@ export const worker = {
     request: Request,
     env: Env,
   ): Promise<Response | WorkerResponse> => {
-    if (new URL(request.url).pathname === '/presence') {
+    if (new URL(request.url).pathname === PRESENCE_SOCKET.path) {
       if (!ORIGINS.has(request.headers.get('Origin') ?? ''))
         return new Response(null, { status: 403 });
       if (

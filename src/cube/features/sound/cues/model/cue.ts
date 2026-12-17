@@ -9,6 +9,7 @@ import type {
   Limb,
   Loud,
   RoomCue,
+  Sound,
   Underfoot,
 } from '@/cube/shared/lib/acoustics';
 import type { InRoom } from '@/cube/entities/world';
@@ -62,16 +63,17 @@ type Roomed = Seeded & {
 /** A sound placed relative to the head, muffled when a slab intervenes. */
 type Spatial = { position: Vec3; muffled: boolean };
 
+type Step = Pick<Sound, 'footing'> & { strength: number };
+
 /** Something to be heard once, now. */
 export type SoundCue =
-  | { kind: 'step'; strength: number; footing: Underfoot }
-  | (Roomed & {
-      kind: 'footfall';
-      spatial: Spatial;
-      strength: number;
-      scale: number;
-      footing: Underfoot;
-    })
+  | (Step & { kind: 'step' })
+  | (Step &
+      Roomed & {
+        kind: 'footfall';
+        spatial: Spatial;
+        scale: number;
+      })
   | { kind: 'jump' }
   | { kind: 'landing'; speed: number }
   | { kind: 'pill' }
@@ -200,6 +202,8 @@ const GAINS: Record<Exclude<SoundCue['kind'], RoomCue | 'footfall'>, number> = {
 /** Room sides at which a room's sound has lost half its level. */
 const HALF_AWAY = 0.6;
 
+const pitchOf = (size: number) => size ** -0.35;
+
 /**
  * How `cue` is played to a body of `scale` (1 a whole person of the floor, ½
  * one about to be the next floor's). The body's own sounds get lighter and
@@ -219,7 +223,7 @@ export function voicedOf(cue: SoundCue, scale: number): Voiced {
       stereo: rightward * clamp01(roomsAway / 0.3),
       reverb: clamp01(0.35 + 0.5 * roomsAway),
       // Compare both bodies in units of the listener’s floor.
-      playbackRate: cue.kind === 'footfall' ? (size / scale) ** -0.35 : 1,
+      playbackRate: cue.kind === 'footfall' ? pitchOf(size / scale) : 1,
       ...(spatial === undefined ? {} : { spatial }),
     };
   }
@@ -228,6 +232,6 @@ export function voicedOf(cue: SoundCue, scale: number): Voiced {
     loudness: GAINS[cue.kind] * Math.sqrt(size),
     stereo: 0,
     reverb: 0.3,
-    playbackRate: size ** -0.35,
+    playbackRate: pitchOf(size),
   };
 }

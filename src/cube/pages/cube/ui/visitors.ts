@@ -5,6 +5,7 @@ import {
   type Location,
   type Movement,
   PRESENCE,
+  PRESENCE_SOCKET,
 } from '@/cube/shared/backend-protocol';
 import { type Pose, type Quad, roomKey } from '@/cube/entities/world';
 import type { SoundCue } from '@/cube/features/sound';
@@ -21,6 +22,7 @@ import {
 } from '../lib/visitors';
 
 const PING_MS = 10_000;
+const INITIAL_RETRY_MS = 1000;
 const EMPTY: Rooms = new Map();
 
 /** Live only on shared floors. A disconnected walk continues alone. */
@@ -28,7 +30,7 @@ export function visitors(hear: (cue: SoundCue) => void) {
   const tracks = new Map<string, ReturnType<typeof moved>>();
   let socket: WebSocket | null = null;
   let retry = 0;
-  let delay = 1000;
+  let delay = INITIAL_RETRY_MS;
   let ping = 0;
   let pong = 0;
   let ear: Pose | null = null;
@@ -55,7 +57,7 @@ export function visitors(hear: (cue: SoundCue) => void) {
   const connect = (now: number) => {
     try {
       const live = new WebSocket(
-        `${CUBE_BACKEND.replace(/^http/, 'ws')}/presence`,
+        `${CUBE_BACKEND.replace(/^http/, 'ws')}${PRESENCE_SOCKET.path}`,
       );
       socket = live;
       ping = now;
@@ -65,9 +67,9 @@ export function visitors(hear: (cue: SoundCue) => void) {
       });
       live.addEventListener('message', ({ data }: MessageEvent<unknown>) => {
         if (socket !== live || typeof data !== 'string') return;
-        if (data === 'pong') {
+        if (data === PRESENCE_SOCKET.pong) {
           pong = performance.now();
-          delay = 1000;
+          delay = INITIAL_RETRY_MS;
           return;
         }
         const { id, pose, step } = PRESENCE.parse(JSON.parse(data));
@@ -132,7 +134,7 @@ export function visitors(hear: (cue: SoundCue) => void) {
       }
       if (socket.readyState !== WebSocket.OPEN) return;
       if (now - ping >= PING_MS) {
-        socket.send('ping');
+        socket.send(PRESENCE_SOCKET.ping);
         ping = now;
       }
       const { n, u, v, yaw, eyeAbove, scale } = pose;
@@ -166,11 +168,11 @@ export function visitors(hear: (cue: SoundCue) => void) {
       last = now;
     },
     positions: (n: number) => onFloor(tracks.values(), n, performance.now()),
-    draw: (visible: Rooms, seconds: number) => {
+    draw: (visible: Rooms, floors: ReadonlySet<number>, seconds: number) => {
       const quads: Quad[] = [];
       const now = performance.now();
       for (const track of tracks.values()) {
-        if (visible.has(track.to.room))
+        if (visible.has(track.to.room) && floors.has(track.to.n))
           quads.push(...shown(track, now, seconds));
       }
       return quads;
