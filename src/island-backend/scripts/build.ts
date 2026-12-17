@@ -1,3 +1,5 @@
+#!/usr/bin/env tsx
+
 import { build } from 'esbuild';
 import { spawnSync } from 'node:child_process';
 import { cp, readFile } from 'node:fs/promises';
@@ -19,7 +21,7 @@ await build({
   format: 'esm',
   define: {
     'process.env.NEXT_PUBLIC_COMMIT': JSON.stringify(
-      process.env.NEXT_PUBLIC_COMMIT ?? 'dev',
+      process.env['NEXT_PUBLIC_COMMIT'] ?? 'dev',
     ),
   },
   minify: true,

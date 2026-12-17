@@ -14,7 +14,9 @@ the [flight feature](../island/features/flight) for WebRTC and statistics.
 
 [The backend entry](../../backends/island/index.ts) exports the
 [request handler](app/api) and [room](entities/room). Run the
-[launcher and sender scripts](scripts) from the repository root.
+[TypeScript launcher](scripts/launch.ts) through GitHub Actions. The
+[Python host](scripts/native.py) handles signaling and passes video to the
+[H.264 sender](scripts/sender.py).
 
 ## Launch a flight from GitHub
 
@@ -188,7 +190,7 @@ and skips draws while both readback buffers are busy. The encoder takes the
 newest available frame at up to 30 fps.
 
 1. Build with `pnpm stream:island --build` and deploy the matching Worker. Copy
-   only `src/island-backend/scripts/native.py` and its sibling `out/` to a
+   `native.py`, `sender.py` and `out/` from `src/island-backend/scripts/` to a
    private directory on the VM. Install `uv` and check for a working NVIDIA
    driver.
 2. Set `HOST_KEY` in the sender’s environment from a secret store. Use a

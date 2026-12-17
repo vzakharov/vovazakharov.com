@@ -28,7 +28,6 @@ import {
   solarHours,
 } from '../lib/day';
 import { eyeOfPose, placeOfEye } from '../lib/eye-pose';
-import { type Pace, paced } from '../lib/pace';
 import type { Pose } from '../lib/place-hash';
 import { startTilePool, type TilePool } from '../lib/tile-pool';
 import type { FilledTile } from '../lib/tile-protocol';
@@ -38,6 +37,7 @@ import type { IslandScene, MountIslandSceneParams } from './island-scene-api';
 import { bindLookKeys } from './look-key';
 import { type Mounted, mountPainter, unmount } from './mounted-painter';
 import type { Land } from './painter';
+import { startSceneLoop } from './scene-loop';
 import { tileView } from './tile-view';
 import { worldBelts } from './world-belts';
 
@@ -273,25 +273,7 @@ export function mountIslandScene(
     return length(sub(pointOf(eye), pointOf(from)));
   };
 
-  let loop = 0;
-  let backup: ReturnType<typeof setInterval> | undefined;
-  let last = 0;
-  let lastDisplay = 0;
-  let pace: Pace | undefined;
-  const advanceFrame = (now: number) => {
-    // Do not fill the GPU queue with frames the stream cannot use.
-    if (flight && !flight.canRender()) return;
-    const seconds = Math.min(0.1, (now - last) / 1000);
-    pace = paced(pace, { ms: now - last, metres: frame(seconds), seconds });
-    last = now;
-  };
-  const tick = (now: number) => {
-    lastDisplay = now;
-    // The display timestamp can predate the most recent timer draw.
-    if (!flight || now > last) advanceFrame(now);
-    loop = requestAnimationFrame(tick);
-  };
-
+  let loop: ReturnType<typeof startSceneLoop> | undefined;
   const ready = (async () => {
     await Promise.all([landed.promise, mounted.painter.ready]);
     if (!live()) return;
@@ -301,19 +283,7 @@ export function mountIslandScene(
         : eyeOfPose(pending, groundAt);
     resize();
     render();
-    if (!play) {
-      last = performance.now();
-      lastDisplay = last;
-      loop = requestAnimationFrame(tick);
-      if (flight) {
-        // A headless window can stop receiving display callbacks while the
-        // controls and encoder are still alive. Keep exactly one draw pending.
-        backup = setInterval(() => {
-          const now = performance.now();
-          if (live() && now - lastDisplay > 120) advanceFrame(now);
-        }, 1000 / 30);
-      }
-    }
+    if (!play) loop = startSceneLoop(frame, flight, live);
   })();
   ready.catch(fail);
 
@@ -409,11 +379,10 @@ export function mountIslandScene(
         tiles: mounted.view.levels(eye.at),
       };
     },
-    pace: () => pace,
+    pace: () => loop?.pace(),
     dispose: () => {
       disposed = true;
-      clearInterval(backup);
-      cancelAnimationFrame(loop);
+      loop?.dispose();
       observer.disconnect();
       controls.dispose();
       timeKeys?.dispose();

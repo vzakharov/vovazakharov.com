@@ -34,11 +34,11 @@ jobs:
           pnpm stream:island --build
           pnpm exec wrangler deploy --name island-flights --config backends/island/wrangler.jsonc --dry-run
           node --import tsx --test \
+            src/island-backend/scripts/launch.test.ts \
             src/island-backend/app/api/lease.test.ts \
             src/island/features/flight/model/stats.test.ts \
             src/island/pages/island/model/remote-eye.test.ts \
             src/island/pages/island/ui/time-keys.test.ts
-          python3 -m unittest discover -s src/island-backend/scripts -p test_launch.py
           bash -n src/island-backend/scripts/desktop.sh
   flight:
     if: >-
@@ -66,8 +66,7 @@ jobs:
       - name: Build and test the launcher before using credentials
         run: |
           pnpm stream:island --build
-          node --import tsx --test src/island-backend/app/api/lease.test.ts
-          python3 -m unittest discover -s src/island-backend/scripts -p test_launch.py
+          node --import tsx --test src/island-backend/app/api/lease.test.ts src/island-backend/scripts/launch.test.ts
           bash -n src/island-backend/scripts/desktop.sh
       - name: Prepare Island and email the private link when ready
         env:
@@ -80,10 +79,13 @@ jobs:
           VAST_API_KEY: ${{ secrets.VAST_API_KEY }}
           VAST_CLEANUP_KEY: ${{ secrets.VAST_CLEANUP_KEY }}
           ISLAND_SSH_KEY: ${{ secrets.ISLAND_SSH_KEY }}
-        run: python3 -u src/island-backend/scripts/launch.py
+        run: node --import tsx src/island-backend/scripts/launch.ts
       - name: Destroy this rental and verify removal
         if: always() && inputs.mode == 'launch'
         env:
           VAST_API_KEY: ${{ secrets.VAST_API_KEY }}
           FLIGHT_MODE: cleanup
-        run: python3 -u src/island-backend/scripts/launch.py
+        run: |
+          if [[ -f "$RUNNER_TEMP/island-flight.json" ]]; then
+            node --import tsx src/island-backend/scripts/launch.ts
+          fi

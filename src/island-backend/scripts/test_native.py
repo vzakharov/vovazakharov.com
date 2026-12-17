@@ -10,7 +10,8 @@ import av
 from aiortc import RTCConfiguration, RTCPeerConnection
 from aiortc.rtp import RTCP_PSFB_FIR, RTCP_PSFB_PLI, RtcpPsfbPacket
 
-from native import FRAME_SIZE, Flight, VideoPacer, VideoRate, configure_sender, keep_connected
+from native import keep_connected
+from sender import FRAME_SIZE, Flight, VideoPacer, VideoRate, configure_sender
 
 
 def report(number, loss=0, rtt=0.1):
@@ -162,7 +163,7 @@ class PacerTests(unittest.IsolatedAsyncioTestCase):
         pace = VideoPacer(rate, send, 1)
         rtp = bytes([128, 96]) + bytes(1183)
         rtcp = bytes([128, 200, 0, 1, 0, 0, 0, 0])
-        with patch("native.time") as clock, patch("native.asyncio.sleep", sleep):
+        with patch("sender.time") as clock, patch("sender.asyncio.sleep", sleep):
             clock.monotonic.side_effect = lambda: now
             await pace(rtp)
             await pace(rtcp)
