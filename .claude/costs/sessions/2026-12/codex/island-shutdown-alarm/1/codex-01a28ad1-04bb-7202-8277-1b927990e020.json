@@ -1,0 +1,64 @@
+{
+  "total": {
+    "inputTokens": 14999,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 166483,
+    "outputTokens": 859,
+    "thinkingTokens": 8,
+    "responses": 8,
+    "costUsd": 0.2209452
+  },
+  "estimate": null,
+  "orientation": null,
+  "sessionId": "codex-01a28ad1-04bb-7202-8277-1b927990e020",
+  "branch": "codex/island-shutdown-alarm",
+  "cwd": null,
+  "openingPrompt": null,
+  "prs": [],
+  "url": null,
+  "operator": null,
+  "firstResponseAt": "2026-12-18T20:21:31.821000Z",
+  "lastResponseAt": "2026-12-18T20:22:12.586000Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 14999,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 166483,
+    "outputTokens": 859,
+    "thinkingTokens": 8,
+    "responses": 8,
+    "costUsd": 0.2209452
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "gpt-6.3-astra/standard": {
+      "inputTokens": 14999,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 166483,
+      "outputTokens": 859,
+      "thinkingTokens": 8,
+      "responses": 8,
+      "costUsd": 0.2209452
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": null,
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": null
+}
