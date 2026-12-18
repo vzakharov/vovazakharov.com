@@ -11,8 +11,10 @@ const stages = new Map([
   [41, 'checking NVIDIA Vulkan support'],
   [42, 'preparing a sandboxed browser'],
   [43, 'starting the native sender'],
-  [44, 'opening Island in Real mode with WebGPU'],
+  [44, 'connecting the browser to the local video sender'],
   [45, 'capturing and decoding an H.264 frame'],
+  [46, 'requesting a hardware WebGPU adapter'],
+  [47, 'initializing the Island scene in Real mode'],
 ]);
 
 const reserved = new BlockList();

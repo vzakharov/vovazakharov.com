@@ -211,6 +211,41 @@ class PreflightTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ValueError):
                 select_codec(*args)
 
+    async def test_browser_must_confirm_adapter_then_scene_before_video(self):
+        from unittest.mock import AsyncMock, call
+
+        from native import wait_for_scene
+
+        browser = AsyncMock()
+        browser.recv.side_effect = ["scene", "ready"]
+        with patch("builtins.print") as log:
+            await wait_for_scene(browser)
+        self.assertEqual(
+            log.call_args_list,
+            [
+                call("Checking WebGPU adapter", flush=True),
+                call("Starting Real scene", flush=True),
+            ],
+        )
+
+    async def test_rejects_bad_startup_messages_without_logging_contents(self):
+        from unittest.mock import AsyncMock
+
+        from native import wait_for_scene
+
+        for messages, reason in [
+            (["private"], "adapter"),
+            (["scene", "private"], "scene"),
+        ]:
+            browser = AsyncMock()
+            browser.recv.side_effect = messages
+            with (
+                patch("builtins.print") as log,
+                self.assertRaisesRegex(ValueError, reason),
+            ):
+                await wait_for_scene(browser)
+            self.assertNotIn("private", str(log.call_args_list))
+
     async def test_empty_canvas_cannot_issue_an_invite(self):
         from unittest.mock import AsyncMock
 

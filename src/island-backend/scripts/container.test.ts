@@ -147,19 +147,26 @@ it('attaches only a public SSH key to the ordered container after a failed conne
   assert.equal(f.messages.length, 1);
 });
 
-it('closes the lease after failed startup without mailing or renting a VM too', async (t) => {
-  const f = fixture(t);
-  f.env['FLIGHT_HOST'] = 'auto';
-  f.failures.startup = true;
-  f.responses.push(...deploy, box, armed, ordered, 'boot', {});
-  await assert.rejects(f.run(), {
-    message:
-      'Renderer startup failed while checking NVIDIA Vulkan support. No second rental requested.',
+for (const [status, stage] of [
+  [41, 'checking NVIDIA Vulkan support'],
+  [44, 'connecting the browser to the local video sender'],
+  [46, 'requesting a hardware WebGPU adapter'],
+  [47, 'initializing the Island scene in Real mode'],
+  [45, 'capturing and decoding an H.264 frame'],
+] as const) {
+  it(`cleans up after failure while ${stage} without mailing or renting twice`, async (t) => {
+    const f = fixture(t);
+    f.env['FLIGHT_HOST'] = 'auto';
+    f.failures.startup = status;
+    f.responses.push(...deploy, box, armed, ordered, 'boot', {});
+    await assert.rejects(f.run(), {
+      message: `Renderer startup failed while ${stage}. No second rental requested.`,
+    });
+    assert.deepEqual(f.messages, []);
+    assert.equal(f.calls.at(-1), 'DELETE /lease');
+    assert.equal(f.calls.filter((c) => c.startsWith('PUT')).length, 1);
   });
-  assert.deepEqual(f.messages, []);
-  assert.equal(f.calls.at(-1), 'DELETE /lease');
-  assert.equal(f.calls.filter((c) => c.startsWith('PUT')).length, 1);
-});
+}
 
 it('rejects unknown host choices before deployment', async (t) => {
   const f = fixture(t);

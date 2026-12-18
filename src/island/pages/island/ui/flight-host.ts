@@ -45,10 +45,39 @@ export async function mountHost() {
       status.textContent = 'Open the private host link from the launcher.';
       return;
     }
+    // Connect before requesting WebGPU so the launcher can distinguish
+    // browser startup, adapter selection and scene initialization.
+    const bridge =
+      location.origin === 'http://127.0.0.1:9710'
+        ? new WebSocket('ws://127.0.0.1:9710/frames', ['island-frames', secret])
+        : undefined;
+    if (bridge) {
+      cleanup = () => {
+        bridge.close();
+        eye.dispose();
+      };
+      await new Promise<void>((resolve, reject) => {
+        bridge.addEventListener(
+          'open',
+          () => {
+            resolve();
+          },
+          { once: true },
+        );
+        bridge.addEventListener(
+          'error',
+          () => {
+            reject(new Error('Native sender unavailable.'));
+          },
+          { once: true },
+        );
+      });
+    }
     const adapter =
       'gpu' in navigator ? await navigator.gpu.requestAdapter() : null;
     if (!adapter || adapter.info.isFallbackAdapter)
       throw new Error('Real needs WebGPU on the host.');
+    bridge?.send('scene');
     let output: ReturnType<typeof videoCanvas> | undefined;
     const scene = mountIslandScene(sceneHost, {
       world: OUR_WORLD,
@@ -70,7 +99,10 @@ export async function mountHost() {
         /* The host always uses Real. */
       },
     });
-    cleanup = scene.dispose;
+    cleanup = () => {
+      bridge?.close();
+      scene.dispose();
+    };
     await scene.ready;
     switchWorld = scene.setWorld;
     const canvas = sceneHost.querySelector('canvas');
@@ -95,12 +127,7 @@ export async function mountHost() {
         );
       });
     }
-    // The optional native sender runs on the renderer's loopback interface.
-    if (location.origin === 'http://127.0.0.1:9710') {
-      const bridge = new WebSocket('ws://127.0.0.1:9710/frames', [
-        'island-frames',
-        secret,
-      ]);
+    if (bridge) {
       bridge.addEventListener('message', (event: MessageEvent<string>) => {
         if (event.data === 'ack') return;
         if (event.data === 'probe') {
@@ -133,6 +160,7 @@ export async function mountHost() {
           eye.receive(JSON.parse(event.data.slice(6)));
         }
       });
+      bridge.send('ready');
       bridge.addEventListener('close', () => {
         finish('Native flight ended');
       });

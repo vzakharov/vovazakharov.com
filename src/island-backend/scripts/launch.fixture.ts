@@ -26,7 +26,7 @@ export function fixture(t: TestContext) {
   const commands: string[][] = [];
   const calls: string[] = [];
   const requests: unknown[] = [];
-  const failures = { firstConnection: false, refused: false, startup: false };
+  const failures = { firstConnection: false, refused: false, startup: 0 };
   const sleeps: number[] = [];
   const messages: string[] = [];
   const responses: unknown[] = [];
@@ -74,9 +74,9 @@ export function fixture(t: TestContext) {
       }
       if (file === 'ssh' && input) {
         assert.equal(input.toString(), 'archive');
-        if (failures.startup)
+        if (failures.startup !== 0)
           throw Object.assign(new Error('private remote output'), {
-            status: 41,
+            status: failures.startup,
           });
         return Buffer.from('Video ready: libx264');
       }

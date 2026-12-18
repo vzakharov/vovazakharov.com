@@ -178,6 +178,16 @@ def select_codec(requested, bitrate, layout, pixels):
     return requested
 
 
+async def wait_for_scene(browser):
+    """Report only fixed stages, never private browser errors or the host URL."""
+    print("Checking WebGPU adapter", flush=True)
+    if await browser.recv() != "scene":
+        raise ValueError("Missing WebGPU adapter confirmation")
+    print("Starting Real scene", flush=True)
+    if await browser.recv() != "ready":
+        raise ValueError("Missing Real scene confirmation")
+
+
 async def preflight(browser, args):
     await browser.send("probe")
     layout = await browser.recv()
@@ -253,9 +263,20 @@ async def run(args):
 
     async def host(browser):
         try:
-            print("Checking video frame", flush=True)
-            active = copy(args)
-            active.codec = await asyncio.wait_for(preflight(browser, args), 30)
+            try:
+                await asyncio.wait_for(wait_for_scene(browser), 85)
+                print("Checking video frame", flush=True)
+                active = copy(args)
+                active.codec = await asyncio.wait_for(preflight(browser, args), 30)
+            except (
+                ConnectionClosed,
+                TimeoutError,
+                ValueError,
+                av.error.FFmpegError,
+                OSError,
+            ):
+                print("Startup failed", flush=True)
+                return
             print(f"Video ready: {active.codec}", flush=True)
             async with connect(
                 args.origin.replace("http", "ws", 1) + "/signal",

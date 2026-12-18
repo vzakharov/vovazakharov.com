@@ -39,7 +39,7 @@ stage=43
 if ! command -v uv >/dev/null; then
   python3 -m pip install --quiet uv
 fi
-touch native.log
+: >native.log
 HOST_KEY=$(cat hostkey) nohup uv run --python 3.12 native.py "$origin" --codec auto \
   </dev/null >native.log 2>&1 &
 sender=$!
@@ -56,12 +56,23 @@ for attempt in {1..120}; do
         "${chrome_flags[@]}" "$url" </dev/null >chrome.log 2>&1 &
       player=$!
     fi
-    for attempt in {1..100}; do
+    for attempt in {1..130}; do
+      # Read one snapshot. A failure can arrive with the stage marker.
+      progress=$(awk '
+        /^Checking WebGPU adapter$/ { stage=46 }
+        /^Starting Real scene$/ { stage=47 }
+        /^Checking video frame$/ { stage=45 }
+        /^Startup failed$/ { failed=1 }
+        /^Video ready: (h264_nvenc|libx264)$/ { ready=$3 }
+        END { print stage+0, failed+0, ready }
+      ' native.log)
+      read -r checkpoint failed codec <<<"$progress"
+      if (( checkpoint )); then stage=$checkpoint; fi
+      if (( failed )); then exit 1; fi
       kill -0 "$sender"
       kill -0 "$player"
-      if grep -q '^Checking video frame$' native.log; then stage=45; fi
-      if grep -Eq '^Video ready: (h264_nvenc|libx264)$' native.log; then
-        grep -E '^Video ready: (h264_nvenc|libx264)$' native.log | tail -1
+      if [[ -n "$codec" ]]; then
+        echo "Video ready: $codec"
         exit 0
       fi
       sleep 1
