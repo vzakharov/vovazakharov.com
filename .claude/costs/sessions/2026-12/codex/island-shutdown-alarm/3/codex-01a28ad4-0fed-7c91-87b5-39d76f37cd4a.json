@@ -9,7 +9,19 @@
     "responses": 16,
     "costUsd": 0.45086960000000004
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-18T20:27:06.448Z",
+    "subjectLine": "chore: verify the Island pin and review record",
+    "parts": [
+      {
+        "hours": 0.08,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "A senior reviewer needs five minutes to verify the final diff and reconcile the existing feedback."
+      }
+    ],
+    "comment": null
+  },
   "orientation": null,
   "sessionId": "codex-01a28ad4-0fed-7c91-87b5-39d76f37cd4a",
   "branch": "codex/island-shutdown-alarm",
@@ -59,8 +71,15 @@
   "warnings": [],
   "compactions": [],
   "telemetry": null,
-  "operatorWords": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": null
+  "branchLines": {
+    ".yml": 0,
+    ".md": 17
+  }
 }
