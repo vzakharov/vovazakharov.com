@@ -11,6 +11,11 @@ on:
         default: validate
         required: true
 
+# While main lacks the backend, use a fixed snapshot of #309 for both jobs.
+# Never accept a branch, PR number or arbitrary ref as a dispatch input.
+env:
+  ISLAND_PREVIEW_SHA: '65200e1fa2ab3814eecda8dd61a3ac0052269b20'
+
 permissions:
   contents: read
   actions: read
@@ -26,6 +31,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
+      - name: Use the pinned Island preview while the backend is absent
+        if: hashFiles('src/island-backend/**') == ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.ISLAND_PREVIEW_SHA }}
           persist-credentials: false
       - uses: ./.github/actions/setup-toolchain
       - run: |
@@ -61,6 +72,12 @@ jobs:
           test -n "$created" && test "$(( $(date +%s) - $(date -d "$created" +%s) ))" -lt 300
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
+      - name: Use the pinned Island preview while the backend is absent
+        if: hashFiles('src/island-backend/**') == ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.ISLAND_PREVIEW_SHA }}
           persist-credentials: false
       - uses: ./.github/actions/setup-toolchain
       - name: Build and test the launcher before using credentials
