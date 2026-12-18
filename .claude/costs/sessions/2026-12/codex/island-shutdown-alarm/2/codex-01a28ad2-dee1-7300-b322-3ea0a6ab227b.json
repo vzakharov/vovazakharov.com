@@ -9,7 +9,19 @@
     "responses": 10,
     "costUsd": 0.28901839999999995
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-18T20:26:59.034Z",
+    "subjectLine": "chore: review alternatives for the Island shutdown fix",
+    "parts": [
+      {
+        "hours": 0.12,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "A senior developer needs about seven minutes to compare redirect handling and the cost of the available alternatives."
+      }
+    ],
+    "comment": null
+  },
   "orientation": null,
   "sessionId": "codex-01a28ad2-dee1-7300-b322-3ea0a6ab227b",
   "branch": "codex/island-shutdown-alarm",
@@ -59,8 +71,15 @@
   "warnings": [],
   "compactions": [],
   "telemetry": null,
-  "operatorWords": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": null
+  "branchLines": {
+    ".yml": 0,
+    ".md": 17
+  }
 }
