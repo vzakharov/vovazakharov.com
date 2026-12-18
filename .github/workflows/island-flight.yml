@@ -10,11 +10,17 @@ on:
         options: [validate, check, launch]
         default: validate
         required: true
+      host:
+        description: Host. Auto looks for a container first, then a desktop VM. The UK is a fallback. Only one order per launch.
+        type: choice
+        options: [auto, container, vm]
+        default: auto
+        required: false
 
 # While main lacks the backend, use a fixed snapshot of #309 for both jobs.
 # Never accept a branch, PR number or arbitrary ref as a dispatch input.
 env:
-  ISLAND_PREVIEW_SHA: '4e62d087cc9d9db6cfb9b62be1409e2513c7cb09'
+  ISLAND_PREVIEW_SHA: '433f20ce9276aa7bacdfe377e2f128baab226ad9'
 
 permissions:
   contents: read
@@ -45,12 +51,20 @@ jobs:
           pnpm stream:island --build
           pnpm exec wrangler deploy --name island-flights --config backends/island/wrangler.jsonc --dry-run
           node --import tsx --test \
-            src/island-backend/scripts/launch.test.ts \
+            src/island-backend/scripts/*.test.ts \
             src/island-backend/app/api/lease.test.ts \
             src/island/features/flight/model/stats.test.ts \
             src/island/pages/island/model/remote-eye.test.ts \
             src/island/pages/island/ui/time-keys.test.ts
           bash -n src/island-backend/scripts/desktop.sh
+          bash -n src/island-backend/scripts/container.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check H.264 fallback and first-frame decoding without a GPU
+        run: |
+          python -m pip install --only-binary=:all: aiortc==1.17.2 av==19.1.0 websockets==16.1.1
+          python -B -m unittest discover -s src/island-backend/scripts
   flight:
     if: >-
       github.event_name == 'workflow_dispatch' &&
@@ -83,11 +97,13 @@ jobs:
       - name: Build and test the launcher before using credentials
         run: |
           pnpm stream:island --build
-          node --import tsx --test src/island-backend/app/api/lease.test.ts src/island-backend/scripts/launch.test.ts
+          node --import tsx --test src/island-backend/app/api/lease.test.ts src/island-backend/scripts/*.test.ts
           bash -n src/island-backend/scripts/desktop.sh
+          bash -n src/island-backend/scripts/container.sh
       - name: Prepare Island and email the private link when ready
         env:
           FLIGHT_MODE: ${{ inputs.mode }}
+          FLIGHT_HOST: ${{ inputs.host || 'auto' }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ISLAND_EMAIL_TOKEN: ${{ secrets.ISLAND_EMAIL_TOKEN }}
