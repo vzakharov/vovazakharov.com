@@ -292,7 +292,7 @@ export class IslandRoom {
         await storage.setAlarm(rental.deadline);
         return;
       }
-      // Re-arm before calling the provider, including on network errors.
+      // Schedule the retry first so a failed Vast request leaves the alarm armed.
       await storage.setAlarm(Date.now() + 30_000);
       for (const socket of this.state.getWebSockets())
         socket.close(1000, 'Time is up');

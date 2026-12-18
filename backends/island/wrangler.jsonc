@@ -2,6 +2,7 @@
   "name": "island-stream",
   "main": "index.ts",
   "compatibility_date": "2026-06-01",
+  // The June runtime rejects the alarm’s redirect: "error" option without this flag.
   "compatibility_flags": ["fetch_redirect_error"],
   "assets": { "directory": "../../src/island-backend/scripts/out" },
   "durable_objects": {

@@ -44,14 +44,13 @@ friend or use it yourself. The first person to press Play takes the seat. No
 guest account is required. Leaving the tab ends play but the lease continues
 until the cutoff. Cancel the Actions run to request early cleanup.
 
-The runner records a random label before placing a single order. A Cloudflare
-Durable Object sets an independent shutdown alarm before that order. Both the
-runner cleanup step and the alarm look for the exact label, request destruction
-and check again. No provider API can guarantee the exact billing cutoff during
-an outage. If cleanup fails, check
+Before ordering, the runner records a random label and arms a Cloudflare Durable
+Object alarm. The runner and the alarm independently request removal and verify
+that the exact label disappears. **Keep the label unchanged.** A provider outage
+can delay shutdown and extend billing. If cleanup fails, check
 [Vast Instances](https://cloud.vast.ai/instances) and destroy the matching
-`island-<run ID>-...` instance. Never rename it during a run. A failed launch
-can block the next one until the alarm verifies removal.
+`island-<run ID>-...` instance. A new launch can fail until the alarm confirms
+removal.
 
 ### One-time setup
 
