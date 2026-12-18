@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1735685,
+    "inputTokens": 1744967,
     "cacheWrite5mTokens": 0,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 258011598,
-    "outputTokens": 342971,
-    "thinkingTokens": 50637,
-    "responses": 1841,
-    "costUsd": 130.80895919999983
+    "cacheReadTokens": 258921787,
+    "outputTokens": 345377,
+    "thinkingTokens": 50821,
+    "responses": 1855,
+    "costUsd": 131.34353079999985
   },
   "estimate": null,
   "orientation": null,
@@ -22,18 +22,18 @@
   "url": null,
   "operator": null,
   "firstResponseAt": "2026-12-17T09:55:47.489000Z",
-  "lastResponseAt": "2026-12-18T14:33:34.280000Z",
+  "lastResponseAt": "2026-12-18T14:39:31.800000Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1735685,
+    "inputTokens": 1744967,
     "cacheWrite5mTokens": 0,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 258011598,
-    "outputTokens": 342971,
-    "thinkingTokens": 50637,
-    "responses": 1841,
-    "costUsd": 130.80895919999983
+    "cacheReadTokens": 258921787,
+    "outputTokens": 345377,
+    "thinkingTokens": 50821,
+    "responses": 1855,
+    "costUsd": 131.34353079999985
   },
   "subagents": {
     "inputTokens": 0,
@@ -47,14 +47,14 @@
   },
   "byRate": {
     "gpt-6.3-astra/standard": {
-      "inputTokens": 1735685,
+      "inputTokens": 1744967,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 258011598,
-      "outputTokens": 342971,
-      "thinkingTokens": 50637,
-      "responses": 1841,
-      "costUsd": 130.80895919999983
+      "cacheReadTokens": 258921787,
+      "outputTokens": 345377,
+      "thinkingTokens": 50821,
+      "responses": 1855,
+      "costUsd": 131.34353079999985
     }
   },
   "warnings": [],
