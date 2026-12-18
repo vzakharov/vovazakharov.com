@@ -90,9 +90,12 @@ A container shares the host's NVIDIA driver and needs at least 3.5 effective CPU
 cores and 24 GB of disk. A desktop VM needs 75 GB. The container requests
 graphics and video access and checks for an NVIDIA Vulkan device. It runs the
 browser as a separate user on a private virtual display. If Chrome cannot start
-its sandbox, the launcher tries Firefox with WebGPU enabled. This fallback still
-needs a compatible driver and browser. If the browser cannot render Island in
-Real mode, the launcher requests cleanup without sending a link.
+its sandbox, the launcher tries Firefox. The virtual display can report an older
+Mesa driver even when NVIDIA Vulkan works. Only the disposable Firefox profile
+overrides the WebGPU driver blocklist, with Vulkan restricted to the same NVIDIA
+driver that passed the startup check. Island rejects software adapters. If the
+browser cannot render in Real mode, the launcher requests cleanup without
+sending a link.
 
 Before either kind of rental advertises an invite, the native sender captures a
 game frame, encodes it and checks for a visible 1280 × 720 decoded picture. It

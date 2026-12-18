@@ -18,8 +18,11 @@ install_browser() (
 
 check_vulkan() {
   nvidia-smi --query-gpu=name --format=csv,noheader | grep NVIDIA >/dev/null
-  if [[ ! -e /usr/share/vulkan/icd.d/nvidia_icd.json &&
-        ! -e /etc/vulkan/icd.d/nvidia_icd.json ]]; then
+  nvidia_icd=/usr/share/vulkan/icd.d/nvidia_icd.json
+  if [[ ! -f $nvidia_icd ]]; then
+    nvidia_icd=/etc/vulkan/icd.d/nvidia_icd.json
+  fi
+  if [[ ! -f $nvidia_icd ]]; then
     # Some CUDA images get the NVIDIA libraries without the loader manifest.
     (
       umask 022
@@ -28,7 +31,10 @@ check_vulkan() {
         >/etc/vulkan/icd.d/nvidia_icd.json
     )
   fi
-  as_player xvfb-run -a vulkaninfo --summary >vulkan.log 2>&1
+  # Use only the driver we verify. Xvfb's display adapter can be Mesa even
+  # when the actual Vulkan renderer is a discrete NVIDIA GPU.
+  driver=("VK_DRIVER_FILES=$nvidia_icd" "VK_ICD_FILENAMES=$nvidia_icd")
+  as_player env "${driver[@]}" xvfb-run -a vulkaninfo --summary >vulkan.log 2>&1
   grep -Eq 'deviceName[[:space:]]*=.*NVIDIA' vulkan.log
 }
 
@@ -56,14 +62,18 @@ container_browser() {
       'https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64&lang=en-US'
     tar -xJf firefox.tar.xz -C /opt --no-same-owner
   )
+  # Firefox may block WebGPU based on Xvfb's Mesa version. Restrict the
+  # override to this disposable profile after checking NVIDIA above.
   as_player tee "$profile/user.js" >/dev/null <<'PREFS'
 user_pref("dom.webgpu.enabled", true);
+user_pref("dom.webgpu.wgpu-backend", "vulkan");
+user_pref("gfx.webgpu.ignore-blocklist", true);
 user_pref("browser.shell.checkDefaultBrowser", false);
 user_pref("browser.startup.homepage_override.mstone", "ignore");
 user_pref("browser.aboutwelcome.enabled", false);
 user_pref("datareporting.policy.firstRunURL", "");
 PREFS
-  browser=(/opt/firefox/firefox --no-remote --profile "$profile")
+  browser=(env "${driver[@]}" XDG_RUNTIME_DIR="$profile" /opt/firefox/firefox --no-remote --profile "$profile")
 }
 
 start_container_browser() {
