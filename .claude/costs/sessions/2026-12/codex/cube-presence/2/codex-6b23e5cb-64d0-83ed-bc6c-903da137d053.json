@@ -1,0 +1,72 @@
+{
+  "total": {
+    "inputTokens": 85434,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 822373,
+    "outputTokens": 6934,
+    "thinkingTokens": 1900,
+    "responses": 19,
+    "costUsd": 1.2897812
+  },
+  "estimate": null,
+  "orientation": null,
+  "sessionId": "codex-6b23e5cb-64d0-83ed-bc6c-903da137d053",
+  "branch": "codex/cube-presence",
+  "cwd": null,
+  "openingPrompt": null,
+  "prs": [
+    308
+  ],
+  "url": null,
+  "operator": null,
+  "firstResponseAt": "2026-12-17T13:38:20.000Z",
+  "lastResponseAt": "2026-12-17T13:42:35.000Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 85434,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 822373,
+    "outputTokens": 6934,
+    "thinkingTokens": 1900,
+    "responses": 19,
+    "costUsd": 1.2897812
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "gpt-6.3-astra/standard": {
+      "inputTokens": 85434,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 822373,
+      "outputTokens": 6934,
+      "thinkingTokens": 1900,
+      "responses": 19,
+      "costUsd": 1.2897812
+    }
+  },
+  "warnings": [
+    "ESTIMATED from the archived Codex transcript. Usage counters were unavailable. All token counts, response counts and USD amounts are estimates. Times use the first and last turn boundaries.",
+    "226584 visible characters, 63685 text tokens using o200k_base, 0 images at 800 tokens each, 6 clipped items. Allowed 10000 starting tokens per thread and after each of 0 compactions.",
+    "Assumed GPT-6.3 Astra standard rates, 68651 new input tokens, 98% cache reuse of 839156 repeated tokens, 5034 visible output tokens and 100 reasoning tokens per estimated call. Cache writes priced as ordinary input.",
+    "Estimated calls from reasoning event counts per turn with a minimum of one. Estimated repeated input from the growing context across tool actions and turn ends, restarting after compaction.",
+    "Separate subagent of codex-6b23cccc-212c-83ed-8085-b9f47806e058."
+  ],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": null,
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": null
+}

@@ -1,0 +1,71 @@
+{
+  "total": {
+    "inputTokens": 1838240,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 59477806,
+    "outputTokens": 185140,
+    "thinkingTokens": 55400,
+    "responses": 554,
+    "costUsd": 45.902642400000005
+  },
+  "estimate": null,
+  "orientation": null,
+  "sessionId": "codex-6b21234d-7a68-83eb-ad9e-9a4990976068",
+  "branch": "codex/island-water",
+  "cwd": null,
+  "openingPrompt": null,
+  "prs": [
+    307
+  ],
+  "url": null,
+  "operator": null,
+  "firstResponseAt": "2026-12-15T11:26:24.000Z",
+  "lastResponseAt": "2026-12-15T14:11:20.000Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 1838240,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 59477806,
+    "outputTokens": 185140,
+    "thinkingTokens": 55400,
+    "responses": 554,
+    "costUsd": 45.902642400000005
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "gpt-6.3-astra/standard": {
+      "inputTokens": 1838240,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 59477806,
+      "outputTokens": 185140,
+      "thinkingTokens": 55400,
+      "responses": 554,
+      "costUsd": 45.902642400000005
+    }
+  },
+  "warnings": [
+    "ESTIMATED from the archived Codex transcript. Usage counters were unavailable. All token counts, response counts and USD amounts are estimates. Times use the first and last turn boundaries.",
+    "2129631 visible characters, 636547 text tokens using o200k_base, 97 images at 800 tokens each, 8 clipped items. Allowed 10000 starting tokens per thread and after each of 3 compactions.",
+    "Assumed GPT-6.3 Astra standard rates, 624407 new input tokens, 98% cache reuse of 60691639 repeated tokens, 129740 visible output tokens and 100 reasoning tokens per estimated call. Cache writes priced as ordinary input.",
+    "Estimated calls from reasoning event counts per turn with a minimum of one. Estimated repeated input from the growing context across tool actions and turn ends, restarting after compaction."
+  ],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": null,
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": null
+}
