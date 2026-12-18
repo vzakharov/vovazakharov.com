@@ -1,22 +1,10 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import {
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { readFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import nodePath from 'node:path';
-import { it, type TestContext } from 'node:test';
-import { setImmediate } from 'node:timers/promises';
-import { z } from 'zod';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { it } from 'node:test';
 
+import { fixture, recipient, target } from './launch.fixture.ts';
 import { sshTarget } from './lib/desktop.ts';
-import { launch } from './lib/flight.ts';
-import type { Runtime } from './lib/runtime.ts';
 import { choose } from './lib/vast.ts';
 
 const offer = {
@@ -34,105 +22,10 @@ const offer = {
   id: 17,
   dph_total: 0.23,
 };
-const target = {
-  public_ipaddr: '1.1.1.1',
-  ports: { '22/tcp': [{ HostPort: '2244' }] },
-};
 const origin = 'https://island-flights.example.workers.dev';
 const invite = randomUUID();
-const recipient = 'guest@example.com';
 const gone = { success: true, instances: [] };
 const label = `island-88-${'a'.repeat(24)}`;
-
-function fixture(t: TestContext) {
-  const temp = mkdtempSync(nodePath.join(tmpdir(), 'flight-test-'));
-  t.after(() => {
-    rmSync(temp, { recursive: true, force: true });
-  });
-  const state = nodePath.join(temp, 'island-flight.json');
-  const log: string[] = [];
-  const commands: string[][] = [];
-  const calls: string[] = [];
-  const sleeps: number[] = [];
-  const messages: string[] = [];
-  const responses: unknown[] = [];
-  const env: NodeJS.ProcessEnv = {
-    NODE_ENV: 'test',
-    GITHUB_RUN_ID: '88',
-    RUNNER_TEMP: temp,
-    FLIGHT_MODE: 'launch',
-    ISLAND_EMAIL_TO: recipient,
-    ISLAND_EMAIL_FROM: 'host@example.com',
-    ISLAND_SSH_KEY: 'dummy',
-    CLOUDFLARE_API_TOKEN: 'worker',
-    CLOUDFLARE_ACCOUNT_ID: 'example',
-    VAST_API_KEY: 'vast',
-    VAST_CLEANUP_KEY: 'shutdown',
-  };
-  let now = 1_000_000;
-  const io: Runtime = {
-    now: () => now,
-    sleep: async (ms) => {
-      sleeps.push(ms);
-      await setImmediate();
-      now += ms;
-    },
-    log: (message) => {
-      log.push(message);
-    },
-    exec(file, args, _timeout, input, environment) {
-      commands.push([file, ...args]);
-      if (file === 'pnpm') {
-        assert.equal(environment?.['ISLAND_SSH_KEY'], undefined);
-        assert.equal(environment?.['ISLAND_EMAIL_TO'], undefined);
-      }
-      if (file === 'ssh' && input) assert.equal(input.toString(), 'archive');
-      return Buffer.from('archive');
-    },
-    async api(url, _token, method, body) {
-      const path = new URL(url).pathname;
-      calls.push(`${method} ${path}`);
-      if (path.endsWith('/send')) messages.push(JSON.stringify(body));
-      if (method === 'PUT')
-        assert.equal(
-          readFileSync(state, 'utf8'),
-          JSON.stringify(z.object({ label: z.string() }).parse(body)),
-        );
-      const reply = responses.shift();
-      if (reply instanceof Error) throw reply;
-      if (reply === 'boot') {
-        const saved = z
-          .object({ label: z.string() })
-          .parse(JSON.parse(await readFile(state, 'utf8')));
-        return {
-          success: true,
-          instances: [
-            {
-              ...target,
-              ...saved,
-              id: 21,
-              actual_status: 'running',
-              dph_total: 0.23,
-            },
-          ],
-        };
-      }
-      assert.notEqual(reply, undefined);
-      return reply;
-    },
-  };
-  return {
-    env,
-    log,
-    commands,
-    calls,
-    sleeps,
-    messages,
-    responses,
-    state,
-    run: async () => launch(env, io),
-  };
-}
 
 const deploy = [
   gone,
@@ -159,16 +52,17 @@ it('selects only the cheapest eligible on-demand desktop strictly under the cap'
     { is_bid: true },
     { verification: 'unknown' },
     { vms_enabled: false },
+    { is_vm_deverified: true },
     { disk_space: 74 },
     { duration: 1799 },
     { rented: true },
     { id: 1.2 },
     { direct_port_count: 6 },
   ])
-    assert.throws(() => choose([{}, { ...offer, ...bad }]), /No eligible/);
+    assert.equal(choose([{}, { ...offer, ...bad }]), undefined);
   assert.equal(
     choose([offer, { ...offer, gpu_name: 'RTX_3080_Ti', dph_total: 0.2 }])
-      .dph_total,
+      ?.dph_total,
     0.2,
   );
 });
@@ -345,3 +239,78 @@ it('uses the direct SSH port and rejects nonpublic addresses', () => {
   ])
     assert.throws(() => sshTarget({ ...target, public_ipaddr: ip }, '.'));
 });
+
+const empty = { offers: [] };
+const uk = {
+  ...offer,
+  id: 18,
+  geolocation: 'United Kingdom, GB',
+  dph_total: 0.2,
+};
+
+it('prefers nearby GPUs and checks UK availability with the same limits', () => {
+  assert.equal(choose([uk, offer])?.id, offer.id);
+  assert.equal(choose([uk])?.id, uk.id);
+  assert.equal(choose([{ ...uk, dph_total: 0.5 }]), undefined);
+});
+
+it('checks once and warns when there is no inventory', async (t) => {
+  const f = fixture(t);
+  f.env['FLIGHT_MODE'] = 'check';
+  f.responses.push(...deploy, sent, empty);
+  await f.run();
+  assert.ok(f.log.some((line) => line.startsWith('::warning::')));
+  assert.deepEqual(f.sleeps, []);
+});
+
+it('starts the full lease after waiting and never retries a lost UK order', async (t) => {
+  const f = fixture(t);
+  f.responses.push(
+    ...deploy,
+    empty,
+    { offers: [uk] },
+    gone,
+    { deadline: armed.deadline + 60_000 },
+    new Error('lost'),
+  );
+  await assert.rejects(f.run(), /lost/);
+  assert.deepEqual(f.sleeps, [60_000]);
+  assert.deepEqual(f.calls.slice(-4), [
+    'POST /api/v0/bundles/',
+    'GET /api/v1/instances/',
+    'POST /lease',
+    'PUT /api/v0/asks/18/',
+  ]);
+});
+
+it('stops after thirty empty searches without arming a lease or ordering', async (t) => {
+  const f = fixture(t);
+  f.responses.push(...deploy, ...Array.from({ length: 30 }, () => empty));
+  await assert.rejects(f.run(), /No eligible/);
+  assert.equal(f.responses.length, 0);
+  assert.equal(f.sleeps.length, 29);
+  assert.equal(f.calls.includes('POST /lease'), false);
+  assert.equal(existsSync(f.state), false);
+});
+
+it('checks for other rentals again after waiting', async (t) => {
+  const f = fixture(t);
+  f.responses.push(...deploy, empty, offers, {
+    success: true,
+    instances: [{ id: 8, label }],
+  });
+  await assert.rejects(f.run(), /already exists/);
+  assert.equal(f.calls.includes('POST /lease'), false);
+  assert.equal(existsSync(f.state), false);
+});
+
+for (const mode of ['check', 'launch'])
+  it(`does not retry or hide provider errors in ${mode} mode`, async (t) => {
+    const f = fixture(t);
+    f.env['FLIGHT_MODE'] = mode;
+    f.responses.push(...deploy);
+    if (mode === 'check') f.responses.push(sent);
+    f.responses.push(new Error('API unavailable'));
+    await assert.rejects(f.run(), /API unavailable/);
+    assert.deepEqual(f.sleeps, []);
+  });

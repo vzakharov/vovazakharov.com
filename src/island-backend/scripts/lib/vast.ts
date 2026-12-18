@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { FlightError, type Runtime } from './runtime.ts';
 
 const image = 'docker.io/vastai/kvm:ubuntu_desktop_22.04-2025-11-21';
-const countries = ['FI', 'EE', 'LV', 'LT', 'PL', 'DE', 'SE', 'NO', 'NL'];
+const countries = ['FI', 'EE', 'LV', 'LT', 'PL', 'DE', 'SE', 'NO', 'NL', 'GB'];
 const gpus = [
   'RTX 3080',
   'RTX 3080 Ti',
@@ -19,9 +19,14 @@ export const seconds = 1800;
 const id = z.number().int().positive();
 export const hourly = z.number().positive().lt(limit);
 
+function country(location: string) {
+  return location.split(',').at(-1)?.trim() ?? '';
+}
+
 const eligible = z.object({
   verification: z.literal('verified'),
   vms_enabled: z.literal(true),
+  is_vm_deverified: z.literal(false).nullish(),
   rentable: z.literal(true),
   rented: z.literal(false),
   is_bid: z.literal(false).nullish(),
@@ -29,11 +34,7 @@ const eligible = z.object({
   gpu_name: z
     .string()
     .refine((value) => gpus.includes(value.replaceAll('_', ' '))),
-  geolocation: z
-    .string()
-    .refine((value) =>
-      countries.includes(value.split(',').at(-1)?.trim() ?? ''),
-    ),
+  geolocation: z.string().refine((value) => countries.includes(country(value))),
   direct_port_count: z.number().gte(7),
   disk_space: z.number().gte(disk),
   reliability: z.number().gte(0.98),
@@ -42,16 +43,19 @@ const eligible = z.object({
   dph_total: hourly,
 });
 
+export type Offer = z.infer<typeof eligible>;
+
 export function choose(offers: unknown[]) {
-  const [best] = offers
+  const matches = offers
     .flatMap((item) => {
       const result = eligible.safeParse(item);
       return result.success ? [result.data] : [];
     })
     .toSorted((a, b) => a.dph_total - b.dph_total);
-  if (!best)
-    throw new FlightError('No eligible nearby desktop under $0.50/hour');
-  return best;
+  // A cheaper UK listing never displaces a preferred region.
+  return (
+    matches.find((item) => country(item.geolocation) !== 'GB') ?? matches.at(0)
+  );
 }
 
 const list = z.object({
@@ -98,8 +102,19 @@ export function vast(io: Runtime, key: string, state: string) {
       dph_total: { lt: limit },
       order: [['dph_total', 'asc']],
     });
-    const { offers } = z.object({ offers: z.unknown() }).parse(response);
-    return choose(Array.isArray(offers) ? offers : [offers]);
+    const { offers } = z
+      .object({
+        offers: z.union([z.array(z.unknown()), z.looseObject({ id })]),
+      })
+      .parse(response);
+    const offer = choose(Array.isArray(offers) ? offers : [offers]);
+    if (offer)
+      io.log(
+        country(offer.geolocation) === 'GB'
+          ? 'UK fallback available'
+          : 'Nearby desktop available',
+      );
+    return offer;
   }
 
   async function order(offerId: number, label: string) {

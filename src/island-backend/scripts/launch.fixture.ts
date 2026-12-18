@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import nodePath from 'node:path';
+import type { TestContext } from 'node:test';
+import { setImmediate } from 'node:timers/promises';
+import { z } from 'zod';
+
+import { launch } from './lib/flight.ts';
+import type { Runtime } from './lib/runtime.ts';
+
+export const target = {
+  public_ipaddr: '1.1.1.1',
+  ports: { '22/tcp': [{ HostPort: '2244' }] },
+};
+export const recipient = 'guest@example.com';
+
+export function fixture(t: TestContext) {
+  const temp = mkdtempSync(nodePath.join(tmpdir(), 'flight-test-'));
+  t.after(() => {
+    rmSync(temp, { recursive: true, force: true });
+  });
+  const state = nodePath.join(temp, 'island-flight.json');
+  const log: string[] = [];
+  const commands: string[][] = [];
+  const calls: string[] = [];
+  const sleeps: number[] = [];
+  const messages: string[] = [];
+  const responses: unknown[] = [];
+  const env: NodeJS.ProcessEnv = {
+    NODE_ENV: 'test',
+    GITHUB_RUN_ID: '88',
+    RUNNER_TEMP: temp,
+    FLIGHT_MODE: 'launch',
+    ISLAND_EMAIL_TO: recipient,
+    ISLAND_EMAIL_FROM: 'host@example.com',
+    ISLAND_SSH_KEY: 'dummy',
+    CLOUDFLARE_API_TOKEN: 'worker',
+    CLOUDFLARE_ACCOUNT_ID: 'example',
+    VAST_API_KEY: 'vast',
+    VAST_CLEANUP_KEY: 'shutdown',
+  };
+  let now = 1_000_000;
+  const io: Runtime = {
+    now: () => now,
+    sleep: async (ms) => {
+      sleeps.push(ms);
+      await setImmediate();
+      now += ms;
+    },
+    log: (message) => {
+      log.push(message);
+    },
+    exec(file, args, _timeout, input, environment) {
+      commands.push([file, ...args]);
+      if (file === 'pnpm') {
+        assert.equal(environment?.['ISLAND_SSH_KEY'], undefined);
+        assert.equal(environment?.['ISLAND_EMAIL_TO'], undefined);
+      }
+      if (file === 'ssh' && input) assert.equal(input.toString(), 'archive');
+      return Buffer.from('archive');
+    },
+    async api(url, _token, method, body) {
+      const path = new URL(url).pathname;
+      calls.push(`${method} ${path}`);
+      if (path.endsWith('/bundles/')) {
+        const { geolocation } = z
+          .object({ geolocation: z.object({ in: z.array(z.string()) }) })
+          .parse(body);
+        assert.ok(geolocation.in.includes('GB'));
+      }
+      if (path.endsWith('/send')) messages.push(JSON.stringify(body));
+      if (method === 'PUT')
+        assert.equal(
+          readFileSync(state, 'utf8'),
+          JSON.stringify(z.object({ label: z.string() }).parse(body)),
+        );
+      const reply = responses.shift();
+      if (reply instanceof Error) throw reply;
+      if (reply === 'boot') {
+        const saved = z
+          .object({ label: z.string() })
+          .parse(JSON.parse(await readFile(state, 'utf8')));
+        return {
+          success: true,
+          instances: [
+            {
+              ...target,
+              ...saved,
+              id: 21,
+              actual_status: 'running',
+              dph_total: 0.23,
+            },
+          ],
+        };
+      }
+      assert.notEqual(reply, undefined);
+      return reply;
+    },
+  };
+  return {
+    env,
+    log,
+    commands,
+    calls,
+    sleeps,
+    messages,
+    responses,
+    state,
+    run: async () => launch(env, io),
+  };
+}

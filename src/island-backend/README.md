@@ -29,11 +29,17 @@ workflow** choose **main** and a mode, then press **Run workflow**.
 | `check`              | Publish the dedicated Worker, check Vast access and available offers, and send a test email. No rental.                                 |
 | `launch`             | Rent one verified nearby desktop at a listed rate below $0.50/hour plus traffic. Email a private play link once the Real host connects. |
 
-The 30-minute clock includes boot time. The notification shows the UTC cutoff
-and approximate minutes remaining. Forward the URL to **one** friend or use it
-yourself. The first person to press Play takes the seat. No guest account is
-required. Leaving the tab ends play but the lease continues until the cutoff.
-Cancel the Actions run to request early cleanup.
+The launcher prefers nearby desktops and falls back to the UK at the same price
+cap. **Check** searches once and warns if nothing is available. **Launch**
+searches once a minute for up to 30 minutes. Waiting for an offer costs no GPU
+time. Cancel the run to stop searching. A request to rent a desktop is sent only
+once, even if Vast does not confirm the result.
+
+The separate 30-minute rental clock includes boot time. The notification shows
+the UTC cutoff and approximate minutes remaining. Forward the URL to **one**
+friend or use it yourself. The first person to press Play takes the seat. No
+guest account is required. Leaving the tab ends play but the lease continues
+until the cutoff. Cancel the Actions run to request early cleanup.
 
 The runner records a random label before placing a single order. A Cloudflare
 Durable Object sets an independent shutdown alarm before that order. Both the

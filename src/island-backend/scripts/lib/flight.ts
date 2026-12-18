@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 import { desktop } from './desktop.ts';
 import { FlightError, type Runtime, runtime } from './runtime.ts';
-import { seconds, vast } from './vast.ts';
+import { type Offer, seconds, type Vast, vast } from './vast.ts';
 
 // Report only names from the local schema. Zod errors can contain secret values.
 function readSettings<T extends z.ZodObject>(
@@ -131,6 +131,41 @@ function cloudflare(io: Runtime, env: z.infer<typeof settings>) {
   return { deploy, email };
 }
 
+async function ensureIdle(provider: Vast) {
+  if (
+    (await provider.instances()).some(
+      (vm) => vm.label?.startsWith('island-') === true,
+    )
+  )
+    throw new FlightError('An Island rental already exists');
+}
+
+async function waitForDesktop(io: Runtime, provider: Vast) {
+  const minute = 60_000;
+  const attempts = 30;
+  const until = io.now() + attempts * minute;
+  const expired = new FlightError(
+    'No eligible nearby or UK desktop under $0.50/hour in the search window. No rental requested.',
+  );
+  async function poll(attempt: number): Promise<Offer> {
+    const started = io.now();
+    if (started >= until) throw expired;
+    const offer = await provider.search();
+    if (offer) {
+      // A second launcher may have started while this one waited.
+      if (attempt > 1) await ensureIdle(provider);
+      if (io.now() >= until) throw expired;
+      return offer;
+    }
+    const next = started + minute;
+    if (attempt >= attempts || next >= until) throw expired;
+    io.log('No suitable desktop yet. Searching again in one minute.');
+    await io.sleep(Math.max(0, next - io.now()));
+    return poll(attempt + 1);
+  }
+  return poll(1);
+}
+
 async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
   const config =
     env['FLIGHT_MODE'] === 'cleanup'
@@ -157,12 +192,7 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
     );
   }
   io.log('Checking Vast account and looking for nearby offers');
-  if (
-    (await provider.instances()).some(
-      (vm) => vm.label?.startsWith('island-') === true,
-    )
-  )
-    throw new FlightError('An Island rental already exists');
+  await ensureIdle(provider);
   if (cleanupKey === key)
     throw new FlightError(
       'Use a separate VAST_CLEANUP_KEY for the shutdown Worker',
@@ -205,12 +235,14 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
       'The private notification channel works. No GPU was rented.',
     );
     io.log('Test email accepted. No rental requested.');
-    await provider.search();
-    io.log('Eligible offer found');
+    if (!(await provider.search()))
+      io.log(
+        '::warning::No eligible nearby or UK desktop under $0.50/hour right now. Launch will retry for up to 30 minutes.',
+      );
     return;
   }
 
-  const offer = await provider.search();
+  const offer = await waitForDesktop(io, provider);
   const { deadline } = z
     .object({ deadline: z.number() })
     .parse(await lease('POST'));
