@@ -9,7 +9,19 @@
     "responses": 10,
     "costUsd": 0.34850359999999997
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-18T19:25:00.215Z",
+    "subjectLine": "chore: review the Island renderer revision for duplication and risk",
+    "parts": [
+      {
+        "hours": 0.15,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "A senior reviewer needs about nine minutes to check a privileged workflow pin against its source and assess the scope of the change."
+      }
+    ],
+    "comment": null
+  },
   "orientation": null,
   "sessionId": "codex-01a28a97-dd45-7d73-8406-80c5f715c91a",
   "branch": "codex/island-container-webgpu",
