@@ -20,7 +20,7 @@ on:
 # While main lacks the backend, use a fixed snapshot of #309 for both jobs.
 # Never accept a branch, PR number or arbitrary ref as a dispatch input.
 env:
-  ISLAND_PREVIEW_SHA: '57043e527ea7855b983f41d61b70725f36c56595'
+  ISLAND_PREVIEW_SHA: '90302bc5c381153df147b43f56968162d21cf271'
 
 permissions:
   contents: read
