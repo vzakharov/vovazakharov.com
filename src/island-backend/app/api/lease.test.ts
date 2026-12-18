@@ -6,7 +6,11 @@ import { IslandRoom } from '@/island-backend/entities/room';
 
 import { worker } from './worker';
 
-type Options = { headers: { Authorization: string }; method?: string };
+type Options = {
+  headers: { Authorization: string };
+  method: string;
+  redirect: string;
+};
 type Bindings = Parameters<typeof worker.fetch>[1];
 type Lease = { deadline: number; invite: string | null };
 
@@ -97,6 +101,7 @@ it('expired lease retries even with no renderer and verifies only its own VM is 
   ];
   t.mock.method(globalThis, 'fetch', (url: string, options: Options) => {
     assert.equal(options.headers.Authorization, 'Bearer test-cleanup');
+    assert.equal(options.redirect, 'error');
     if (options.method === 'DELETE') calls.push(url);
     else assert.equal(url, 'https://console.vast.ai/api/v1/instances/');
     return responses.shift();

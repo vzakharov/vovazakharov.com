@@ -9,13 +9,14 @@ export type Rental = Labeled & WithDeadline;
 // The alarm runs even if the runner disappears during the create request.
 // Only an exact match for the random label assigned before ordering is ours.
 export async function release(rental: Rental, token: string) {
-  const api = 'https://console.vast.ai/api';
-  const headers = { Authorization: `Bearer ${token}` };
-  const response = await fetch(`${api}/v1/instances/`, {
-    headers,
-    redirect: 'error',
-    signal: AbortSignal.timeout(10_000),
-  });
+  const request = (path: string, method: 'GET' | 'DELETE') =>
+    fetch(`https://console.vast.ai/api/${path}/`, {
+      method,
+      headers: { Authorization: `Bearer ${token}` },
+      redirect: 'error',
+      signal: AbortSignal.timeout(10_000),
+    });
+  const response = await request('v1/instances', 'GET');
   if (!response.ok) return false;
   const result = z
     .object({
@@ -31,12 +32,7 @@ export async function release(rental: Rental, token: string) {
     .parse(await response.json());
   const match = result.instances.find((item) => item.label === rental.label);
   if (!match) return (result.next_token ?? '') === '';
-  await fetch(`${api}/v0/instances/${match.id}/`, {
-    method: 'DELETE',
-    headers,
-    redirect: 'error',
-    signal: AbortSignal.timeout(10_000),
-  });
+  await request(`v0/instances/${match.id}`, 'DELETE');
   // Verify absence on the next alarm even after a successful DELETE.
   return false;
 }
