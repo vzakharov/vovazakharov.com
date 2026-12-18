@@ -45,7 +45,9 @@ export async function mountHost() {
       status.textContent = 'Open the private host link from the launcher.';
       return;
     }
-    if (!('gpu' in navigator) || !(await navigator.gpu.requestAdapter()))
+    const adapter =
+      'gpu' in navigator ? await navigator.gpu.requestAdapter() : null;
+    if (!adapter || adapter.info.isFallbackAdapter)
       throw new Error('Real needs WebGPU on the host.');
     let output: ReturnType<typeof videoCanvas> | undefined;
     const scene = mountIslandScene(sceneHost, {
@@ -93,7 +95,7 @@ export async function mountHost() {
         );
       });
     }
-    // The optional native sender runs on the rendering VM's loopback interface.
+    // The optional native sender runs on the renderer's loopback interface.
     if (location.origin === 'http://127.0.0.1:9710') {
       const bridge = new WebSocket('ws://127.0.0.1:9710/frames', [
         'island-frames',
@@ -101,7 +103,14 @@ export async function mountHost() {
       ]);
       bridge.addEventListener('message', (event: MessageEvent<string>) => {
         if (event.data === 'ack') return;
-        if (event.data.startsWith('invite ')) {
+        if (event.data === 'probe') {
+          status.textContent = 'Checking the first video frame…';
+          output = videoCanvas(canvas, finish, bridge);
+        } else if (event.data === 'pause') {
+          output?.dispose();
+          output = undefined;
+          bridge.send('paused');
+        } else if (event.data.startsWith('invite ')) {
           showInvite(event.data.slice(7));
         } else if (event.data === 'start') {
           link.hidden = true;

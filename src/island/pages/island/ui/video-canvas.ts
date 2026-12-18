@@ -38,9 +38,10 @@ export function videoCanvas(
   let live = true;
   let captured = 0;
   let inFlight = 0;
-  native?.addEventListener('message', (e) => {
+  const acknowledge = (e: MessageEvent<unknown>) => {
     if (e.data === 'ack') inFlight = Math.max(0, inFlight - 1);
-  });
+  };
+  native?.addEventListener('message', acknowledge);
   let frame = 0;
   let shown = 0;
   return {
@@ -97,6 +98,7 @@ export function videoCanvas(
     },
     dispose() {
       live = false;
+      native?.removeEventListener('message', acknowledge);
       for (const buffer of buffers) buffer.destroy();
     },
   };

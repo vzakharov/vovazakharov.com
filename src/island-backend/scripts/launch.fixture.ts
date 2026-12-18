@@ -25,6 +25,8 @@ export function fixture(t: TestContext) {
   const log: string[] = [];
   const commands: string[][] = [];
   const calls: string[] = [];
+  const requests: unknown[] = [];
+  const failures = { firstConnection: false, refused: false, startup: false };
   const sleeps: number[] = [];
   const messages: string[] = [];
   const responses: unknown[] = [];
@@ -33,6 +35,7 @@ export function fixture(t: TestContext) {
     GITHUB_RUN_ID: '88',
     RUNNER_TEMP: temp,
     FLIGHT_MODE: 'launch',
+    FLIGHT_HOST: 'vm',
     ISLAND_EMAIL_TO: recipient,
     ISLAND_EMAIL_FROM: 'host@example.com',
     ISLAND_SSH_KEY: 'dummy',
@@ -58,11 +61,30 @@ export function fixture(t: TestContext) {
         assert.equal(environment?.['ISLAND_SSH_KEY'], undefined);
         assert.equal(environment?.['ISLAND_EMAIL_TO'], undefined);
       }
-      if (file === 'ssh' && input) assert.equal(input.toString(), 'archive');
+      if (file === 'ssh-keygen') return Buffer.from('ssh-ed25519 test-public');
+      if (file === 'ssh' && !input && failures.firstConnection) {
+        failures.firstConnection = false;
+        throw Object.assign(new Error('SSH connection failed'), {
+          stderr: Buffer.from(
+            failures.refused
+              ? 'Connection refused'
+              : 'Permission denied (publickey)',
+          ),
+        });
+      }
+      if (file === 'ssh' && input) {
+        assert.equal(input.toString(), 'archive');
+        if (failures.startup)
+          throw Object.assign(new Error('private remote output'), {
+            status: 41,
+          });
+        return Buffer.from('Video ready: libx264');
+      }
       return Buffer.from('archive');
     },
     async api(url, _token, method, body) {
       const path = new URL(url).pathname;
+      requests.push(body);
       calls.push(`${method} ${path}`);
       if (path.endsWith('/bundles/')) {
         const { geolocation } = z
@@ -104,6 +126,8 @@ export function fixture(t: TestContext) {
     log,
     commands,
     calls,
+    requests,
+    failures,
     sleeps,
     messages,
     responses,

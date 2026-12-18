@@ -3,7 +3,8 @@
 One WebGPU browser renders Island in Real mode. A guest receives just the canvas
 as WebRTC video and sends camera controls back over a data channel. The Worker
 serves both pages and a Durable Object pairs one host and one guest. The
-optional GitHub workflow rents a desktop. The local demo uses your own GPU.
+optional GitHub workflow rents a container or a desktop VM. The local demo uses
+your own GPU.
 
 ## Where the code lives
 
@@ -21,19 +22,21 @@ the [flight feature](../island/features/flight) for WebRTC and statistics.
 ## Launch a flight from GitHub
 
 Sign in as the repository owner. Under **Actions → Island flight → Run
-workflow** choose **main** and a mode, then press **Run workflow**.
+workflow** choose **main**, a mode and a host, then press **Run workflow**.
 
-| Mode                 | What happens                                                                                                                            |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `validate` (default) | Build, run offline tests and dry-run the Worker. No secrets, mail, deployment or rental.                                                |
-| `check`              | Publish the dedicated Worker, check Vast access and available offers, and send a test email. No rental.                                 |
-| `launch`             | Rent one verified nearby desktop at a listed rate below $0.50/hour plus traffic. Email a private play link once the Real host connects. |
+| Mode                 | What happens                                                                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `validate` (default) | Build, run offline tests and dry-run the Worker. No secrets, mail, deployment or rental.                                          |
+| `check`              | Publish the dedicated Worker, check Vast access and available offers, and send a test email. No rental.                           |
+| `launch`             | Rent one verified GPU below $0.50/hour plus traffic. Email the private link once the Real host passes a video check and connects. |
 
-The launcher prefers nearby desktops and falls back to the UK at the same price
-cap. **Check** searches once and warns if nothing is available. **Launch**
-searches once a minute for up to 30 minutes. Waiting for an offer costs no GPU
-time. Cancel the run to stop searching. A request to rent a desktop is sent only
-once, even if Vast does not confirm the result.
+Leave **Host** on `auto` to look for a nearby container first, then a nearby VM.
+The UK is a fallback for both. Choose `container` or `vm` to restrict the
+search. The launcher prefers the cheapest qualifying offer within each group.
+**Check** searches once and warns if nothing is available. **Launch** searches
+once a minute for up to 30 minutes. Waiting for an offer costs no GPU time.
+Cancel the run to stop searching. The launcher sends at most one order. A lost
+response or failed startup never triggers a second rental.
 
 The separate 30-minute rental clock includes boot time. The notification shows
 the UTC cutoff and approximate minutes remaining. Forward the URL to **one**
@@ -47,8 +50,8 @@ runner cleanup step and the alarm look for the exact label, request destruction
 and check again. No provider API can guarantee the exact billing cutoff during
 an outage. If cleanup fails, check
 [Vast Instances](https://cloud.vast.ai/instances) and destroy the matching
-`island-<run ID>-...` VM. Never rename it during a run. A failed launch can
-block the next one until the alarm verifies removal.
+`island-<run ID>-...` instance. Never rename it during a run. A failed launch
+can block the next one until the alarm verifies removal.
 
 ### One-time setup
 
@@ -65,20 +68,35 @@ shell command as input.
   [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/)
   and verify the destination if required. Give `ISLAND_EMAIL_TOKEN` sending
   permission, or use the deployment token with this permission.
-- Set `VAST_API_KEY` with offer search, instance list, create and destroy
-  access. Use a dedicated account or restricted key. Set `VAST_CLEANUP_KEY` for
-  the same account with only list and destroy access. The launcher checks both
-  keys before deploying and sends only the separate cleanup key to the Worker's
-  secret store. No provider key goes to the rented machine.
+- Set `VAST_API_KEY` with offer search, instance list, create, SSH key
+  attachment and destroy access. Use a dedicated account or restricted key. Set
+  `VAST_CLEANUP_KEY` for the same account with only list and destroy access. The
+  launcher checks both keys before deploying and sends only the separate cleanup
+  key to the Worker's secret store. No provider key goes to the rented machine.
 - Generate a dedicated unencrypted Ed25519 key pair. Add the public key to the
   [Vast account before renting](https://docs.vast.ai/guides/instances/virtual-machines)
   and store the private key in `ISLAND_SSH_KEY`. The check verifies the format
-  locally. SSH login, GPU, NVENC and actual playback require a paid launch.
+  locally. If a container rejects login, the launcher can attach the public half
+  of that key to the matching rental.
 
-Run **check** first and confirm delivery. If no eligible GPU is available, the
-offer search can fail even after the test email arrives. The workflow targets
-720p at up to 30 fps. Readiness confirms the host is connected, not the guest's
-WebRTC path or playback rate.
+Run **check** first and confirm delivery. This verifies account access and
+availability at that moment. Only a paid launch exercises SSH and the GPU. The
+target is 720p at up to 30 fps. A successful host check cannot predict the
+guest's network or playback rate.
+
+### How a container starts
+
+A container shares the host's NVIDIA driver and needs at least 3.5 effective CPU
+cores and 24 GB of disk. A desktop VM needs 75 GB. The container requests
+graphics and video access and checks for an NVIDIA Vulkan device. It runs the
+browser as a separate user on a private virtual display. If Chrome cannot start
+its sandbox, the launcher tries Firefox with WebGPU enabled. This fallback still
+needs a compatible driver and browser. If the browser cannot render Island in
+Real mode, the launcher requests cleanup without sending a link.
+
+Before either kind of rental advertises an invite, the native sender captures a
+game frame, encodes it and checks for a visible 1280 × 720 decoded picture. It
+tries NVENC first and falls back to software H.264 on the same host.
 
 ## Try on one machine
 
@@ -187,13 +205,13 @@ both frame rates while moving. Leave the test flight and use **New invite** to
 issue a fresh link for the guest. The host must stay open. Set a rental cutoff
 separately and check that Vast shows the instance removed after destroying it.
 
-## Send H.264 with NVENC
+## Send H.264 from the native host
 
-This optional sender replaces Chrome’s encoder on the rendering VM. The same
-guest page and invite rules work with either sender. Only the game canvas goes
-to the native process. The renderer copies pixels back from WebGPU over loopback
-and skips draws while both readback buffers are busy. The encoder takes the
-newest available frame at up to 30 fps.
+The automated launcher uses this sender in place of the browser encoder. The
+same guest page and invite rules work with either sender. Only the game canvas
+goes to the native process. The renderer copies pixels back from WebGPU over
+loopback and skips draws while both readback buffers are busy. The encoder takes
+the newest available frame at up to 30 fps.
 
 1. Build with `pnpm stream:island --build` and deploy the matching Worker. Copy
    `native.py`, `sender.py` and `out/` from `src/island-backend/scripts/` to a
@@ -202,10 +220,12 @@ newest available frame at up to 30 fps.
 2. Set `HOST_KEY` in the sender’s environment from a secret store. Use a
    separate short-lived key on rented machines. From the directory containing
    the script run `uv run --python 3.12 native.py https://<worker-origin>`. Omit
-   the trailing slash. The sender checks that `h264_nvenc` opens before printing
-   its private URL. The native sender starts at up to 3 Mbps and adjusts the
-   target at 720p. The default ceiling is 5 Mbps. To cap the target at 3 Mbps
-   use `--bitrate 3000000`. The browser sender can also change resolution.
+   the trailing slash. The default `--codec auto` probes the first game frame
+   after the browser opens. Force `--codec h264_nvenc` or `--codec libx264` to
+   test one encoder without fallback. The native sender starts at up to 3 Mbps
+   and adjusts the target at 720p. The default ceiling is 5 Mbps. To cap the
+   target at 3 Mbps use `--bitrate 3000000`. The browser sender can also change
+   resolution.
 3. Open the printed loopback URL in Chrome on the VM. Keep this URL and the
    sender log private. Leave port 9710 on loopback. Use **Copy invite** and only
    share the resulting guest URL. Check `nvidia-smi encodersessions` during

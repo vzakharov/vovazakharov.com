@@ -9,7 +9,6 @@ from unittest.mock import patch
 import av
 from aiortc import RTCConfiguration, RTCPeerConnection
 from aiortc.rtp import RTCP_PSFB_FIR, RTCP_PSFB_PLI, RtcpPsfbPacket
-
 from native import keep_connected
 from sender import FRAME_SIZE, Flight, VideoPacer, VideoRate, configure_sender
 
@@ -179,3 +178,66 @@ class PacerTests(unittest.IsolatedAsyncioTestCase):
         self.assertAlmostEqual(sent[3], 10)
         self.assertAlmostEqual(sent[4] - sent[3], 0.007)
         self.assertGreater(sent[-1] - sent[-2], 0.009)
+
+
+class PreflightTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.pixels = bytes([20, 200, 80, 255]) * (FRAME_SIZE // 8) + bytes(
+            FRAME_SIZE // 2
+        )
+
+    def test_auto_decodes_software_video_when_hardware_rejects_the_session(self):
+        from native import check_frame, select_codec
+
+        def probe(name, *args):
+            if name == "h264_nvenc":
+                raise av.error.ExternalError(1, "unsupported device")
+            check_frame(name, *args)
+
+        with patch("native.check_frame", side_effect=probe):
+            args = (3_000_000, "bgra", self.pixels)
+            self.assertEqual(select_codec("auto", *args), "libx264")
+            with self.assertRaises(av.error.ExternalError):
+                select_codec("h264_nvenc", *args)
+
+    def test_hardware_first_and_both_codecs_failing(self):
+        from native import select_codec
+
+        with patch("native.check_frame") as probe:
+            args = ("auto", 3_000_000, "rgba", self.pixels)
+            self.assertEqual(select_codec(*args), "h264_nvenc")
+            self.assertEqual(probe.call_count, 1)
+            probe.side_effect = ValueError("bad frame")
+            with self.assertRaises(ValueError):
+                select_codec(*args)
+
+    async def test_empty_canvas_cannot_issue_an_invite(self):
+        from unittest.mock import AsyncMock
+
+        from native import preflight
+
+        browser = AsyncMock()
+        black = bytes([0, 0, 0, 255]) * (FRAME_SIZE // 4)
+        solid = bytes([20, 200, 80, 255]) * (FRAME_SIZE // 4)
+        browser.recv.side_effect = ["rgba"] + [black, solid] * 45
+        with self.assertRaisesRegex(ValueError, "blank"):
+            await preflight(browser, SimpleNamespace())
+
+    async def test_reads_real_frame_and_drains_inflight_readback(self):
+        from unittest.mock import AsyncMock, call
+
+        from native import preflight
+
+        browser = AsyncMock()
+        browser.recv.side_effect = [
+            "rgba",
+            bytes(FRAME_SIZE),
+            self.pixels,
+            self.pixels,
+            "paused",
+        ]
+        args = SimpleNamespace(codec="libx264", bitrate=3_000_000)
+        self.assertEqual(await preflight(browser, args), "libx264")
+        self.assertEqual(
+            browser.send.await_args_list, [call("probe"), call("ack"), call("pause")]
+        )

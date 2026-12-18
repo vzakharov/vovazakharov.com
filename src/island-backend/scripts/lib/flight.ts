@@ -49,6 +49,7 @@ const settings = z.object({
 });
 const preparation = base.extend({
   FLIGHT_MODE: z.enum(['check', 'launch']),
+  FLIGHT_HOST: z.enum(['auto', 'vm', 'container']).default('auto'),
   ...settings.shape,
 });
 const workerName = 'island-flights';
@@ -140,12 +141,12 @@ async function ensureIdle(provider: Vast) {
     throw new FlightError('An Island rental already exists');
 }
 
-async function waitForDesktop(io: Runtime, provider: Vast) {
+async function waitForOffer(io: Runtime, provider: Vast) {
   const minute = 60_000;
   const attempts = 30;
   const until = io.now() + attempts * minute;
   const expired = new FlightError(
-    'No eligible nearby or UK desktop under $0.50/hour in the search window. No rental requested.',
+    'No eligible nearby or UK GPU under $0.50/hour in the search window. No rental requested.',
   );
   async function poll(attempt: number): Promise<Offer> {
     const started = io.now();
@@ -159,7 +160,7 @@ async function waitForDesktop(io: Runtime, provider: Vast) {
     }
     const next = started + minute;
     if (attempt >= attempts || next >= until) throw expired;
-    io.log('No suitable desktop yet. Searching again in one minute.');
+    io.log('No suitable GPU yet. Searching again in one minute.');
     await io.sleep(Math.max(0, next - io.now()));
     return poll(attempt + 1);
   }
@@ -169,15 +170,21 @@ async function waitForDesktop(io: Runtime, provider: Vast) {
 async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
   const config =
     env['FLIGHT_MODE'] === 'cleanup'
-      ? readSettings(base, env)
+      ? { ...readSettings(base, env), FLIGHT_HOST: undefined }
       : readSettings(preparation, env);
   const {
     FLIGHT_MODE: mode,
+    FLIGHT_HOST: preference,
     GITHUB_RUN_ID: run,
     VAST_API_KEY: key,
     RUNNER_TEMP: temp,
   } = config;
-  const provider = vast(io, key, nodePath.join(temp, 'island-flight.json'));
+  const provider = vast(
+    io,
+    key,
+    nodePath.join(temp, 'island-flight.json'),
+    preference,
+  );
   if (mode === 'cleanup') return provider.cleanup(run);
 
   const { VAST_CLEANUP_KEY: cleanupKey, ISLAND_SSH_KEY: sshKey } = config;
@@ -237,12 +244,12 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
     io.log('Test email accepted. No rental requested.');
     if (!(await provider.search()))
       io.log(
-        '::warning::No eligible nearby or UK desktop under $0.50/hour right now. Launch will retry for up to 30 minutes.',
+        '::warning::No eligible nearby or UK GPU under $0.50/hour right now. Launch will retry for up to 30 minutes.',
       );
     return;
   }
 
-  const offer = await waitForDesktop(io, provider);
+  const offer = await waitForOffer(io, provider);
   const { deadline } = z
     .object({ deadline: z.number() })
     .parse(await lease('POST'));
@@ -250,7 +257,7 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
   if (left <= seconds - 60 || left > seconds + 5)
     throw new FlightError('Invalid shutdown time');
   io.log(
-    `Shutdown armed. Ordering a single desktop at $${offer.dph_total.toFixed(3)}/h plus traffic`,
+    `Shutdown armed. Ordering a single ${offer.host} at $${offer.dph_total.toFixed(3)}/h plus traffic`,
   );
 
   async function notify(): Promise<void> {
@@ -273,14 +280,15 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
     );
   }
 
-  // Keep the full alarm window on ambiguous PUTs. A VM may appear after a lost response.
-  const instance = await provider.order(offer.id, label);
+  // Keep the full alarm window on ambiguous PUTs. An instance may appear after a lost response.
+  const instance = await provider.order(offer, label);
   try {
     await desktop(io, provider, directory, label)(
       instance,
       deadline,
       origin,
       hostKey,
+      offer.host,
     );
     await notify();
     io.log('Real renderer connected. Email accepted. Waiting for shutdown.');

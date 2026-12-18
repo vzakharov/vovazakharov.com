@@ -10,9 +10,11 @@ import json
 import os
 import secrets
 import time
+from copy import copy
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import av
 from aiortc import (
     RTCConfiguration,
     RTCIceServer,
@@ -22,11 +24,10 @@ from aiortc import (
 )
 from aiortc.codecs import h264
 from aiortc.sdp import candidate_from_sdp
+from sender import FRAME_SIZE, HEIGHT, WIDTH, Flight, VideoRate, configure_sender
 from websockets.asyncio.client import connect
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
-
-from sender import FRAME_SIZE, Flight, VideoRate, configure_sender, encoder
 
 LOCAL = "http://127.0.0.1:9710"
 DEMO = "http://127.0.0.1:8787"
@@ -149,6 +150,62 @@ async def signaling(room, browser, args):
             await peer.close()
 
 
+def check_frame(name, bitrate, layout, pixels):
+    """Test the actual stream settings and a fresh decoder before inviting anyone."""
+    flight = Flight(name, VideoRate(bitrate))
+    flight.format = layout
+    decoder = av.CodecContext.create("h264", "r")
+    for step in range(8):
+        for packet in flight.compress(pixels, step * 3000, flight.applied):
+            for frame in decoder.decode(av.Packet(bytes(packet))):
+                if (frame.width, frame.height) != (WIDTH, HEIGHT):
+                    raise ValueError("Wrong video dimensions")
+                luma = bytes(frame.planes[0])[::257]
+                if max(luma) > 24 and max(luma) - min(luma) > 4:
+                    return
+    raise ValueError("No visible H.264 frame")
+
+
+def select_codec(requested, bitrate, layout, pixels):
+    if requested == "auto":
+        try:
+            check_frame("h264_nvenc", bitrate, layout, pixels)
+            return "h264_nvenc"
+        except (av.error.FFmpegError, OSError, ValueError):
+            print("NVENC probe failed, checking libx264", flush=True)
+        requested = "libx264"
+    check_frame(requested, bitrate, layout, pixels)
+    return requested
+
+
+async def preflight(browser, args):
+    await browser.send("probe")
+    layout = await browser.recv()
+    if layout not in ("rgba", "bgra"):
+        raise ValueError("Invalid pixel layout")
+    for _ in range(90):
+        pixels = await browser.recv()
+        if not isinstance(pixels, bytes) or len(pixels) != FRAME_SIZE:
+            raise ValueError("Invalid probe frame")
+        # Sample RGB, never alpha. The first few frames can be blank.
+        channels = (pixels[c::1028] for c in range(3))
+        if any(max(c) > 12 and max(c) - min(c) > 4 for c in channels):
+            break
+        await browser.send("ack")
+    else:
+        raise ValueError("Only blank frames")
+    await browser.send("pause")
+    # At most one other readback could have been in flight.
+    reply = await browser.recv()
+    if isinstance(reply, bytes):
+        reply = await browser.recv()
+    if reply != "paused":
+        raise ValueError("Renderer did not pause")
+    return await asyncio.to_thread(
+        select_codec, args.codec, args.bitrate, layout, pixels
+    )
+
+
 async def run(args):
     origin = urlsplit(args.origin)
     if args.origin != DEMO and (
@@ -187,17 +244,26 @@ async def run(args):
         }[file.suffix]
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; connect-src 'self' ws://127.0.0.1:9710/frames; "
+            "worker-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+        )
         return response
 
     async def host(browser):
         try:
+            print("Checking video frame", flush=True)
+            active = copy(args)
+            active.codec = await asyncio.wait_for(preflight(browser, args), 30)
+            print(f"Video ready: {active.codec}", flush=True)
             async with connect(
                 args.origin.replace("http", "ws", 1) + "/signal",
                 origin=args.origin,
                 subprotocols=["island-v1", "host-" + key],
                 proxy=None,
             ) as room:
-                session = asyncio.create_task(signaling(room, browser, args))
+                session = asyncio.create_task(signaling(room, browser, active))
                 closed = asyncio.create_task(browser.wait_closed())
                 try:
                     done, _ = await asyncio.wait(
@@ -212,8 +278,6 @@ async def run(args):
         except ConnectionClosed:
             pass
 
-    # Fail before an invite is issued if the requested hardware isn't present.
-    encoder(args.codec, VideoRate(args.bitrate).target)
     async with serve(
         host,
         "127.0.0.1",
@@ -236,7 +300,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("origin", help="Worker origin with no trailing slash")
     parser.add_argument(
-        "--codec", choices=["h264_nvenc", "libx264"], default="h264_nvenc"
+        "--codec", choices=["auto", "h264_nvenc", "libx264"], default="auto"
     )
     parser.add_argument(
         "--bitrate", type=int, default=5_000_000, help="Video bitrate ceiling in bits/s"

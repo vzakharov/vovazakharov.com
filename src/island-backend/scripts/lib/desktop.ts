@@ -4,7 +4,16 @@ import nodePath from 'node:path';
 import { z } from 'zod';
 
 import { FlightError, type Runtime } from './runtime.ts';
-import { hourly, type Vast } from './vast.ts';
+import { type Host, hourly, type Vast } from './vast.ts';
+
+const stages = new Map([
+  [40, 'installing packages or preparing the desktop'],
+  [41, 'checking NVIDIA Vulkan support'],
+  [42, 'preparing a sandboxed browser'],
+  [43, 'starting the native sender'],
+  [44, 'opening Island in Real mode with WebGPU'],
+  [45, 'capturing and decoding an H.264 frame'],
+]);
 
 const reserved = new BlockList();
 for (const [network, bits] of [
@@ -68,7 +77,12 @@ export function desktop(
   directory: string,
   label: string,
 ) {
-  async function connect(instance: number, until: number): Promise<string[]> {
+  async function connect(
+    instance: number,
+    until: number,
+    host: Host,
+    attached = false,
+  ): Promise<string[]> {
     if (io.now() >= until)
       throw new FlightError('Desktop did not boot within 20 minutes');
     await io.sleep(10_000);
@@ -78,16 +92,43 @@ export function desktop(
       if (vm.label !== label || !hourly.safeParse(vm['dph_total']).success)
         throw new FlightError('Rental identity or rate changed');
       if (address.safeParse(vm).success) {
+        // A container can be running before the SSH port mapping is assigned.
+        const target = address.parse(vm);
+        const port =
+          target.ports?.['22/tcp']?.[0]?.HostPort ??
+          target.machine_dir_ssh_port;
+        if (!portNumber.safeParse(port).success)
+          return connect(instance, until, host, attached);
         const ssh = sshTarget(vm, directory);
         try {
           io.exec('ssh', [...ssh, 'true'], 10_000);
           return ssh;
-        } catch {
-          // The desktop can report running before sshd starts accepting connections.
+        } catch (error) {
+          const denied = z
+            .object({ stderr: z.instanceof(Buffer) })
+            .safeParse(error);
+          // Some containers do not import account keys until explicitly attached.
+          if (
+            host === 'container' &&
+            !attached &&
+            denied.success &&
+            denied.data.stderr.includes('Permission denied')
+          ) {
+            const publicKey = io
+              .exec(
+                'ssh-keygen',
+                ['-y', '-P', '', '-f', nodePath.join(directory, 'identity')],
+                10_000,
+              )
+              .toString()
+              .trim();
+            await provider.attach(instance, publicKey);
+            return connect(instance, until, host, true);
+          }
         }
       }
     }
-    return connect(instance, until);
+    return connect(instance, until, host, attached);
   }
 
   return async (
@@ -95,10 +136,11 @@ export function desktop(
     deadline: number,
     origin: string,
     hostKey: string,
+    host: Host,
   ) => {
     io.log('Waiting for the desktop and SSH');
-    const ssh = await connect(instance, deadline - 600_000);
-    io.log('Starting the NVENC sender and Real renderer');
+    const ssh = await connect(instance, deadline - 600_000, host);
+    io.log('Checking WebGPU and H.264 playback on the renderer');
     writeFileSync(nodePath.join(directory, 'hostkey'), hostKey, {
       mode: 0o600,
     });
@@ -112,6 +154,7 @@ export function desktop(
         'native.py',
         'sender.py',
         'desktop.sh',
+        ...(host === 'container' ? ['container.sh'] : []),
         'out',
         '-C',
         directory,
@@ -119,7 +162,28 @@ export function desktop(
       ],
       30_000,
     );
-    const command = `set -eu; umask 077; cd "$(mktemp -d)"; tar xzf -; exec bash desktop.sh ${origin}`;
-    io.exec('ssh', [...ssh, command], 270_000, bundle);
+    const command = `set -eu; umask 077; cd "$(mktemp -d)"; tar xzf -; exec bash desktop.sh ${origin} ${host}`;
+    const timeout = Math.min(540_000, deadline - io.now() - 300_000);
+    if (timeout <= 0)
+      throw new FlightError('Too little time to start the renderer');
+    try {
+      const result = io
+        .exec('ssh', [...ssh, command], timeout, bundle)
+        .toString()
+        .trim();
+      if (result === 'Video ready: h264_nvenc')
+        io.log('NVENC video check passed');
+      if (result === 'Video ready: libx264')
+        io.log('Software H.264 video check passed');
+    } catch (error) {
+      const failure = z.object({ status: z.number() }).safeParse(error);
+      const stage = failure.success
+        ? stages.get(failure.data.status)
+        : undefined;
+      throw new FlightError(
+        `Renderer startup failed${stage === undefined ? '' : ` while ${stage}`}. No second rental requested.`,
+        { cause: error instanceof Error ? error : new Error(String(error)) },
+      );
+    }
   };
 }

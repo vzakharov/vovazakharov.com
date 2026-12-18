@@ -3,7 +3,15 @@ import { z } from 'zod';
 
 import { FlightError, type Runtime } from './runtime.ts';
 
-const image = 'docker.io/vastai/kvm:ubuntu_desktop_22.04-2025-11-21';
+const targets = {
+  container: { image: 'nvidia/cuda:12.6.3-base-ubuntu22.04', disk: 24 },
+  vm: {
+    image: 'docker.io/vastai/kvm:ubuntu_desktop_22.04-2025-11-21',
+    disk: 75,
+  },
+};
+export type Host = keyof typeof targets;
+export type Preference = Host | 'auto';
 const countries = ['FI', 'EE', 'LV', 'LT', 'PL', 'DE', 'SE', 'NO', 'NL', 'GB'];
 const gpus = [
   'RTX 3080',
@@ -13,7 +21,6 @@ const gpus = [
   'RTX 4080',
   'RTX 4090',
 ];
-const disk = 75;
 const limit = 0.5;
 export const seconds = 1800;
 const id = z.number().int().positive();
@@ -25,8 +32,6 @@ function country(location: string) {
 
 const eligible = z.object({
   verification: z.literal('verified'),
-  vms_enabled: z.literal(true),
-  is_vm_deverified: z.literal(false).nullish(),
   rentable: z.literal(true),
   rented: z.literal(false),
   is_bid: z.literal(false).nullish(),
@@ -36,20 +41,35 @@ const eligible = z.object({
     .refine((value) => gpus.includes(value.replaceAll('_', ' '))),
   geolocation: z.string().refine((value) => countries.includes(country(value))),
   direct_port_count: z.number().gte(7),
-  disk_space: z.number().gte(disk),
+  disk_space: z.number(),
   reliability: z.number().gte(0.98),
   duration: z.number().gte(seconds),
   id,
   dph_total: hourly,
 });
 
-export type Offer = z.infer<typeof eligible>;
+const vmCriteria = eligible.extend({
+  vms_enabled: z.literal(true),
+  is_vm_deverified: z.literal(false).nullish(),
+});
+const container = eligible.extend({
+  // libx264 and Chrome shared just under four CPU cores in the trial.
+  cpu_cores_effective: z.number().gte(3.5),
+});
 
-export function choose(offers: unknown[]) {
+export type Offer = z.infer<typeof eligible> & { host: Host };
+
+export function choose(
+  offers: unknown[],
+  host: Host = 'vm',
+): Offer | undefined {
+  const criteria = host === 'vm' ? vmCriteria : container;
   const matches = offers
     .flatMap((item) => {
-      const result = eligible.safeParse(item);
-      return result.success ? [result.data] : [];
+      const result = criteria.safeParse(item);
+      return result.success && result.data.disk_space >= targets[host].disk
+        ? [{ ...result.data, host }]
+        : [];
     })
     .toSorted((a, b) => a.dph_total - b.dph_total);
   // A cheaper UK listing never displaces a preferred region.
@@ -65,7 +85,12 @@ const list = z.object({
 });
 const orderResult = z.object({ success: z.literal(true), new_contract: id });
 
-export function vast(io: Runtime, key: string, state: string) {
+export function vast(
+  io: Runtime,
+  key: string,
+  state: string,
+  preference: Preference = 'auto',
+) {
   const api = async (
     path: string,
     method = 'GET',
@@ -81,7 +106,8 @@ export function vast(io: Runtime, key: string, state: string) {
     return result.data.instances;
   }
 
-  async function search() {
+  async function query(host: Host) {
+    const { disk } = targets[host];
     const response = await api('v0/bundles', 'POST', {
       limit: 100,
       type: 'ondemand',
@@ -90,7 +116,9 @@ export function vast(io: Runtime, key: string, state: string) {
       rentable: { eq: true },
       rented: { eq: false },
       num_gpus: { eq: 1 },
-      vms_enabled: { eq: true },
+      ...(host === 'vm'
+        ? { vms_enabled: { eq: true } }
+        : { cpu_cores_effective: { gte: 3.5 } }),
       gpu_name: {
         in: [...gpus, ...gpus.map((gpu) => gpu.replaceAll(' ', '_'))],
       },
@@ -107,27 +135,46 @@ export function vast(io: Runtime, key: string, state: string) {
         offers: z.union([z.array(z.unknown()), z.looseObject({ id })]),
       })
       .parse(response);
-    const offer = choose(Array.isArray(offers) ? offers : [offers]);
-    if (offer)
-      io.log(
-        country(offer.geolocation) === 'GB'
-          ? 'UK fallback available'
-          : 'Nearby desktop available',
-      );
+    return choose(Array.isArray(offers) ? offers : [offers], host);
+  }
+
+  async function search() {
+    // Stay in the original regions ahead of a UK fallback. A selection is
+    // final once the lease is armed, even if an order times out.
+    let offer = preference === 'vm' ? undefined : await query('container');
+    if (
+      preference !== 'container' &&
+      (!offer || country(offer.geolocation) === 'GB')
+    ) {
+      const desktop = await query('vm');
+      if (!offer || (desktop && country(desktop.geolocation) !== 'GB'))
+        offer = desktop;
+    }
+    if (offer) {
+      const region =
+        country(offer.geolocation) === 'GB' ? 'UK fallback' : 'Nearby';
+      io.log(`${region} ${offer.host} available`);
+    }
     return offer;
   }
 
-  async function order(offerId: number, label: string) {
+  async function order(offer: Offer, label: string) {
     // A lost response must never cause a second order. Persist before the only PUT.
     writeFileSync(state, JSON.stringify({ label }), {
       mode: 0o600,
       flag: 'wx',
     });
-    const response = await api(`v0/asks/${offerId}`, 'PUT', {
-      image,
-      vm: true,
+    const response = await api(`v0/asks/${offer.id}`, 'PUT', {
+      ...targets[offer.host],
+      ...(offer.host === 'vm'
+        ? { vm: true }
+        : {
+            env: {
+              NVIDIA_DRIVER_CAPABILITIES:
+                'compute,utility,graphics,video,display',
+            },
+          }),
       runtype: 'ssh_direct',
-      disk,
       label,
       cancel_unavail: true,
     });
@@ -173,6 +220,17 @@ export function vast(io: Runtime, key: string, state: string) {
     }
     await verify(12, 0);
   }
-  return { instances, search, order, cleanup };
+  async function attach(instance: number, publicKey: string) {
+    const result = await io.api(
+      `https://console.vast.ai/api/v0/instances/${instance}/ssh`,
+      key,
+      'POST',
+      {
+        ssh_key: publicKey,
+      },
+    );
+    z.object({ success: z.literal(true) }).parse(result);
+  }
+  return { instances, search, order, attach, cleanup };
 }
 export type Vast = ReturnType<typeof vast>;
