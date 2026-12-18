@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Check sends a test email. Launch rents one GPU for up to 30 minutes at under $0.50/h plus transfer.
+        description: Check sends a test email. Launch searches for up to 30 minutes, including the UK as a fallback, then rents one GPU for up to 30 minutes at under $0.50/h plus transfer.
         type: choice
         options: [validate, check, launch]
         default: validate
@@ -14,7 +14,7 @@ on:
 # While main lacks the backend, use a fixed snapshot of #309 for both jobs.
 # Never accept a branch, PR number or arbitrary ref as a dispatch input.
 env:
-  ISLAND_PREVIEW_SHA: '65200e1fa2ab3814eecda8dd61a3ac0052269b20'
+  ISLAND_PREVIEW_SHA: '4e62d087cc9d9db6cfb9b62be1409e2513c7cb09'
 
 permissions:
   contents: read
@@ -62,7 +62,7 @@ jobs:
       github.run_attempt == '1'
     runs-on: ubuntu-latest
     environment: island-flight
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - name: Reject stale requests queued behind an earlier flight
         env:
