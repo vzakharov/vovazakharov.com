@@ -61,9 +61,9 @@ shell command as input.
   permission, or use the deployment token with this permission.
 - Set `VAST_API_KEY` with offer search, instance list, create and destroy
   access. Use a dedicated account or restricted key. Set `VAST_CLEANUP_KEY` for
-  the same account with only list and destroy access. Without it the launcher
-  copies the main Vast key to the Worker's secret store for cleanup. No provider
-  key goes to the rented machine.
+  the same account with only list and destroy access. The launcher checks both
+  keys before deploying and sends only the separate cleanup key to the Worker's
+  secret store. No provider key goes to the rented machine.
 - Generate a dedicated unencrypted Ed25519 key pair. Add the public key to the
   [Vast account before renting](https://docs.vast.ai/guides/instances/virtual-machines)
   and store the private key in `ISLAND_SSH_KEY`. The check verifies the format

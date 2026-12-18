@@ -67,7 +67,7 @@ export function vast(io: Runtime, key: string, state: string) {
     method = 'GET',
     body?: unknown,
     token = key,
-  ) => io.api(`https://console.vast.ai/api/${path}`, token, method, body);
+  ) => io.api(`https://console.vast.ai/api/${path}/`, token, method, body);
   async function instances(token = key) {
     const result = list.safeParse(
       await api('v1/instances', 'GET', undefined, token),

@@ -98,6 +98,7 @@ it('expired lease retries even with no renderer and verifies only its own VM is 
   t.mock.method(globalThis, 'fetch', (url: string, options: Options) => {
     assert.equal(options.headers.Authorization, 'Bearer test-cleanup');
     if (options.method === 'DELETE') calls.push(url);
+    else assert.equal(url, 'https://console.vast.ai/api/v1/instances/');
     return responses.shift();
   });
   await manage('POST');
@@ -107,7 +108,7 @@ it('expired lease retries even with no renderer and verifies only its own VM is 
   await room.alarm();
   assert.ok((storage.alarm ?? 0) > Date.now());
   await room.alarm();
-  assert.deepEqual(calls, ['https://console.vast.ai/api/v0/instances/12']);
+  assert.deepEqual(calls, ['https://console.vast.ai/api/v0/instances/12/']);
   assert.notEqual(storage.kv.get('rental'), undefined);
   await room.alarm();
   assert.equal(storage.alarm, undefined);

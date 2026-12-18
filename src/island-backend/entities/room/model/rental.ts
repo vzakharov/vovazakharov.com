@@ -11,7 +11,7 @@ export type Rental = Labeled & WithDeadline;
 export async function release(rental: Rental, token: string) {
   const api = 'https://console.vast.ai/api';
   const headers = { Authorization: `Bearer ${token}` };
-  const response = await fetch(`${api}/v1/instances`, {
+  const response = await fetch(`${api}/v1/instances/`, {
     headers,
     redirect: 'error',
     signal: AbortSignal.timeout(10_000),
@@ -31,7 +31,7 @@ export async function release(rental: Rental, token: string) {
     .parse(await response.json());
   const match = result.instances.find((item) => item.label === rental.label);
   if (!match) return (result.next_token ?? '') === '';
-  await fetch(`${api}/v0/instances/${match.id}`, {
+  await fetch(`${api}/v0/instances/${match.id}/`, {
     method: 'DELETE',
     headers,
     redirect: 'error',

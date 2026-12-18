@@ -67,6 +67,7 @@ function fixture(t: TestContext) {
     CLOUDFLARE_API_TOKEN: 'worker',
     CLOUDFLARE_ACCOUNT_ID: 'example',
     VAST_API_KEY: 'vast',
+    VAST_CLEANUP_KEY: 'shutdown',
   };
   let now = 1_000_000;
   const io: Runtime = {
@@ -135,6 +136,7 @@ function fixture(t: TestContext) {
 
 const deploy = [
   gone,
+  gone,
   { success: true, result: { subdomain: 'example' } },
   { invite: null },
 ];
@@ -193,11 +195,24 @@ it('can clean up with only the runner metadata and Vast key', async (t) => {
       delete f.env[name];
   }
   f.env['FLIGHT_MODE'] = 'cleanup';
+  delete f.env['VAST_CLEANUP_KEY'];
   writeFileSync(f.state, JSON.stringify({ label }));
   f.responses.push(gone, gone, gone);
   await f.run();
-  assert.equal(f.calls.length, 3);
+  assert.deepEqual(
+    f.calls,
+    Array.from({ length: 3 }, () => 'GET /api/v1/instances/'),
+  );
   assert.deepEqual(f.commands, []);
+});
+
+it('never gives the launcher key to the shutdown Worker', async (t) => {
+  const f = fixture(t);
+  f.env['VAST_CLEANUP_KEY'] = f.env['VAST_API_KEY'];
+  f.responses.push(gone);
+  await assert.rejects(f.run(), /separate VAST_CLEANUP_KEY/);
+  assert.deepEqual(f.calls, ['GET /api/v1/instances/']);
+  assert.equal(f.commands.length, 1);
 });
 
 it('deploys with the Island router and checks mail and offers without ordering', async (t) => {
@@ -210,6 +225,7 @@ it('deploys with the Island router and checks mail and offers without ordering',
     .find((arg) => arg.endsWith('backends/island/wrangler.jsonc'));
   assert.ok(path !== undefined && existsSync(path));
   assert.equal(f.messages.length, 1);
+  assert.equal(f.calls.at(-1), 'POST /api/v0/bundles/');
   assert.equal(
     f.calls.some((call) => call.startsWith('PUT')),
     false,
@@ -244,7 +260,7 @@ it('keeps the watchdog armed and never repeats a lost order', async (t) => {
   const f = fixture(t);
   f.responses.push(...deploy, offers, armed, new Error('lost'));
   await assert.rejects(f.run(), /lost/);
-  assert.equal(f.calls.at(-1), 'PUT /api/v0/asks/17');
+  assert.equal(f.calls.at(-1), 'PUT /api/v0/asks/17/');
   assert.equal(f.calls.filter((call) => call.startsWith('PUT')).length, 1);
   assert.match(readFileSync(f.state, 'utf8'), /island-88-[\da-f]{24}/);
 });
@@ -303,7 +319,7 @@ it('only destroys the exact rental and verifies absence after a lost response', 
   await f.run();
   assert.deepEqual(
     f.calls.filter((call) => call.startsWith('DELETE')),
-    ['DELETE /api/v0/instances/12'],
+    ['DELETE /api/v0/instances/12/'],
   );
   assert.equal(f.responses.length, 0);
 });

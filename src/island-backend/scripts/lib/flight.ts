@@ -45,7 +45,7 @@ const settings = z.object({
   ISLAND_EMAIL_TO: mailbox,
   ISLAND_SSH_KEY: required,
   ISLAND_EMAIL_TOKEN: optionalKey,
-  VAST_CLEANUP_KEY: optionalKey,
+  VAST_CLEANUP_KEY: required,
 });
 const preparation = base.extend({
   FLIGHT_MODE: z.enum(['check', 'launch']),
@@ -145,7 +145,7 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
   const provider = vast(io, key, nodePath.join(temp, 'island-flight.json'));
   if (mode === 'cleanup') return provider.cleanup(run);
 
-  const { VAST_CLEANUP_KEY: cleanupKey = key, ISLAND_SSH_KEY: sshKey } = config;
+  const { VAST_CLEANUP_KEY: cleanupKey, ISLAND_SSH_KEY: sshKey } = config;
   const identity = nodePath.join(directory, 'identity');
   writeFileSync(identity, `${sshKey}\n`, { mode: 0o600 });
   try {
@@ -163,7 +163,11 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
     )
   )
     throw new FlightError('An Island rental already exists');
-  if (cleanupKey !== key) await provider.instances(cleanupKey);
+  if (cleanupKey === key)
+    throw new FlightError(
+      'Use a separate VAST_CLEANUP_KEY for the shutdown Worker',
+    );
+  await provider.instances(cleanupKey);
 
   const label = `island-${run}-${randomBytes(12).toString('hex')}`;
   const hostKey = randomBytes(32).toString('hex');
