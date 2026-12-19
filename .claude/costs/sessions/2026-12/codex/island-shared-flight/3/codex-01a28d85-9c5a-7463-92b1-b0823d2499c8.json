@@ -9,7 +9,19 @@
     "responses": 21,
     "costUsd": 0.6679771999999999
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-19T09:02:26.203Z",
+    "subjectLine": "refactor: share the preview checkout and report the resolved commit",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Reviewing the trust boundary and proving the two expanded jobs equivalent requires Actions experience and a short local comparison."
+      }
+    ],
+    "comment": null
+  },
   "orientation": null,
   "sessionId": "codex-01a28d85-9c5a-7463-92b1-b0823d2499c8",
   "branch": "codex/island-shared-flight",
