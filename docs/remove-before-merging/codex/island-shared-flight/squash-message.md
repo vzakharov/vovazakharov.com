@@ -1,9 +1,13 @@
 Proposed squash body:
 
 ```
-Reloading used to spend the only invitation. Pin the launcher to
-the shared flight preview so guests can rejoin and steer together
-until the GPU shuts down. Keep the full backend on its draft branch.
+Pick up Island fixes without a main merge for every flight.
+While main lacks the backend, use the latest codex/island-flight
+checkout for the whole run and link its commit in the summary.
+Keep launches owner-only and the preview branch fixed because
+the launcher uses rental and email credentials.
+
+Validate shared controls alongside the launcher and lease tests.
 
 Co-authored-by: Codex <noreply@openai.com>
 ```
