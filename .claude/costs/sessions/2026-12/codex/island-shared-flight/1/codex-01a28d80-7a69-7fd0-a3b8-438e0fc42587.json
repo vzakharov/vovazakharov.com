@@ -27,7 +27,9 @@
   "branch": "codex/island-shared-flight",
   "cwd": null,
   "openingPrompt": null,
-  "prs": [],
+  "prs": [
+    315
+  ],
   "url": null,
   "operator": null,
   "firstResponseAt": "2026-12-19T08:52:22.933000Z",
@@ -69,8 +71,14 @@
   "warnings": [],
   "compactions": [],
   "telemetry": null,
-  "operatorWords": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": null
+  "branchLines": {
+    ".yml": 0
+  }
 }
