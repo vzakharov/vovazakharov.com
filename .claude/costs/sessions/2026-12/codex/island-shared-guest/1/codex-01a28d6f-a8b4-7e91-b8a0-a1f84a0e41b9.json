@@ -1,0 +1,66 @@
+{
+  "total": {
+    "inputTokens": 47440,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 1155137,
+    "outputTokens": 7382,
+    "thinkingTokens": 1104,
+    "responses": 25,
+    "costUsd": 1.1368548
+  },
+  "estimate": null,
+  "orientation": null,
+  "sessionId": "codex-01a28d6f-a8b4-7e91-b8a0-a1f84a0e41b9",
+  "branch": "codex/island-shared-guest",
+  "cwd": null,
+  "openingPrompt": null,
+  "prs": [
+    309
+  ],
+  "url": null,
+  "operator": null,
+  "firstResponseAt": "2026-12-19T08:34:00.309000Z",
+  "lastResponseAt": "2026-12-19T08:37:31.154000Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 47440,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 1155137,
+    "outputTokens": 7382,
+    "thinkingTokens": 1104,
+    "responses": 25,
+    "costUsd": 1.1368548
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "gpt-6.3-astra/standard": {
+      "inputTokens": 47440,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 1155137,
+      "outputTokens": 7382,
+      "thinkingTokens": 1104,
+      "responses": 25,
+      "costUsd": 1.1368548
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": null,
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": null
+}
