@@ -1,13 +1,14 @@
 Proposed squash body:
 
 ```
-Guests can fly through Island in Real mode on a slow GPU. A remote
-browser renders the scene and streams it over WebRTC. The optional
-NVENC sender targets 720p at 30 fps.
+A remote browser renders Island in Real mode for guests on slower
+devices. The native sender encodes one 720p stream at up to 30 fps
+and sends it to each guest over WebRTC.
 
-The guest can switch worlds, scrub time and compare render and video
-frame rates to see where playback slows down. The first guest to
-press Play takes the seat.
+Anyone with the link can steer the shared camera, switch worlds
+and scrub time. Guests can reload or rejoin until shutdown without
+interrupting each other. Separate frame rates show where playback
+slows down.
 
 The owner can launch a Vast container or VM from GitHub Actions.
 Email the invite only after the sender checks a video frame. The
