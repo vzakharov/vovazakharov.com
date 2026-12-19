@@ -9,7 +9,19 @@
     "responses": 13,
     "costUsd": 0.35352760000000005
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-19T09:02:16.456Z",
+    "subjectLine": "chore: review the preview revision in both workflow jobs",
+    "parts": [
+      {
+        "hours": 0.15,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "A brief comparison of the two checkout steps and their conditions needs familiarity with Actions."
+      }
+    ],
+    "comment": null
+  },
   "orientation": null,
   "sessionId": "codex-01a28d80-7a69-7fd0-a3b8-438e0fc42587",
   "branch": "codex/island-shared-flight",
