@@ -9,7 +9,19 @@
     "responses": 14,
     "costUsd": 0.3993872
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-19T09:02:21.498Z",
+    "subjectLine": "test: compare guest command coverage across workflows",
+    "parts": [
+      {
+        "hours": 0.25,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "A tester can trace the two job definitions and compare their selected tests in a quarter hour."
+      }
+    ],
+    "comment": null
+  },
   "orientation": null,
   "sessionId": "codex-01a28d82-76e4-7d30-9299-dbc3d443b1f7",
   "branch": "codex/island-shared-flight",
