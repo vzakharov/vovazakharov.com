@@ -1,92 +1,158 @@
 import { z } from 'zod';
 
+import { OUR_WORLD } from '@/island/entities/terrain';
+import type { Scrubbing } from '@/island/features/clock';
 import { type Intent, STILL } from '@/island/features/eye';
 import { worldNumber } from '@/island/features/flight';
 
 const axisValue = z.number().min(-1).max(1);
-const limit = (v: number) => Math.max(-8, Math.min(8, v));
+const limit = (v: number, max: number) => Math.max(-max, Math.min(max, v));
 const movement = z.number().min(-8).max(8);
-const input = z.strictObject({
+const clock = z.strictObject({
+  scrub: z.union([z.literal(-1), z.literal(0), z.literal(1)]),
+  fast: z.boolean(),
+});
+const motionSchema = z.strictObject({
+  shift: z.tuple([movement, movement]).readonly(),
+  doublings: movement,
+  twist: movement,
+  nod: movement,
+});
+const input = motionSchema.extend({
   steer: z.tuple([axisValue, axisValue]),
   climb: axisValue,
   turn: axisValue,
   tilt: axisValue,
-  shift: z.tuple([movement, movement]),
-  doublings: movement,
-  twist: movement,
-  nod: movement,
   world: worldNumber.optional(),
-  clock: z
-    .strictObject({
-      scrub: z.union([z.literal(-1), z.literal(0), z.literal(1)]),
-      fast: z.boolean(),
-      running: z.boolean(),
-    })
+  clock: clock
+    .extend({ toggle: z.int().nonnegative() })
+    .or(clock.extend({ running: z.boolean() }))
     .optional(),
 });
 
-/** Each packet replaces held controls. Add motion between frames and consume it once. */
-export function remoteEye(setWorld?: (world: string) => void) {
-  let held: Intent = STILL;
-  let world: string | undefined;
-  let changed = -Infinity;
-  let received = -Infinity;
-  let running = false;
-  let clock: NonNullable<z.output<typeof input>['clock']> = {
-    scrub: 0,
-    fast: false,
-    running,
+type Motion = z.output<typeof motionSchema>;
+function addMotion(a: Motion, b: Motion): Motion {
+  return {
+    shift: [a.shift[0] + b.shift[0], a.shift[1] + b.shift[1]],
+    doublings: a.doublings + b.doublings,
+    twist: a.twist + b.twist,
+    nod: a.nod + b.nod,
   };
+}
 
-  const reset = () => {
-    held = STILL;
-    clock = { scrub: 0, fast: false, running };
+type Controls = {
+  received: number;
+  held: z.output<typeof input>;
+  motion: Motion;
+  toggle: number;
+  legacyRunning: boolean;
+};
+
+const fresh = (controls: Controls, now: number) =>
+  now - controls.received <= 300;
+
+/** Held controls expire independently. Each connection keeps its toggle count until it leaves. */
+export function remoteEye(setWorld?: (world: string) => void) {
+  const peers = new Map<string, Controls>();
+  let world = OUR_WORLD;
+  let pending = world;
+  let changed = -Infinity;
+  let running = false;
+  let applied = false;
+
+  // Terrain rebuilds are expensive. Keep the latest request between rebuilds.
+  const applyWorld = (now: number) => {
+    if (pending === world || now - changed < 1000) return;
+    world = pending;
+    changed = now;
+    setWorld?.(world);
+  };
+  const dispose = () => {
+    peers.clear();
+    pending = world;
+    applied = running;
   };
   return {
-    receive(raw: unknown) {
+    state: () => ({ world, running }),
+    remove(peer: string) {
+      peers.delete(peer);
+    },
+    receive(raw: unknown, peer = 'local') {
       const parsed = input.safeParse(raw);
       if (!parsed.success) return;
-      received = performance.now();
-      const { clock: time, world: requested, ...next } = parsed.data;
-      // Repeated packets are idempotent. Throttle expensive terrain rebuilds.
-      if (
-        requested !== undefined &&
-        requested !== world &&
-        received - changed >= 1000
-      ) {
-        world = requested;
-        changed = received;
-        setWorld?.(requested);
+      const received = performance.now();
+      const { clock: time, world: requested } = parsed.data;
+      const previous = peers.get(peer);
+      if (requested !== undefined && requested !== previous?.held.world) {
+        pending = requested;
+        applyWorld(received);
       }
-      clock = time ?? { scrub: 0, fast: false, running };
-      held = {
-        ...next,
-        shift: [
-          limit(held.shift[0] + next.shift[0]),
-          limit(held.shift[1] + next.shift[1]),
-        ],
-        doublings: limit(held.doublings + next.doublings),
-        twist: limit(held.twist + next.twist),
-        nod: limit(held.nod + next.nod),
-      };
+      let toggle = previous?.toggle ?? 0;
+      let legacyRunning = previous?.legacyRunning ?? false;
+      if (time && 'toggle' in time && time.toggle > toggle) {
+        // A dropped packet may hide multiple presses. Two cancel each other.
+        if ((time.toggle - toggle) % 2 === 1) running = !running;
+        toggle = time.toggle;
+      } else if (time && 'running' in time && time.running !== legacyRunning) {
+        legacyRunning = time.running;
+        running = time.running;
+      }
+      const motion =
+        previous && fresh(previous, received) ? previous.motion : STILL;
+      peers.set(peer, {
+        received,
+        held: parsed.data,
+        motion: addMotion(motion, parsed.data),
+        toggle,
+        legacyRunning,
+      });
     },
     read(now = performance.now()): Intent {
-      if (now - received > 300) reset();
-      const value = held;
-      const { steer, climb, turn, tilt } = value;
-      held = { ...STILL, steer, climb, turn, tilt };
-      return value;
+      applyWorld(now);
+      let right = 0,
+        up = 0,
+        climb = 0,
+        turn = 0,
+        tilt = 0;
+      let motion: Motion = STILL;
+      for (const controls of peers.values()) {
+        if (!fresh(controls, now)) continue;
+        const { held } = controls;
+        right += held.steer[0];
+        up += held.steer[1];
+        climb += held.climb;
+        turn += held.turn;
+        tilt += held.tilt;
+        motion = addMotion(motion, controls.motion);
+        controls.motion = STILL;
+      }
+      return {
+        steer: [limit(right, 1), limit(up, 1)],
+        climb: limit(climb, 1),
+        turn: limit(turn, 1),
+        tilt: limit(tilt, 1),
+        shift: [limit(motion.shift[0], 8), limit(motion.shift[1], 8)],
+        doublings: limit(motion.doublings, 8),
+        twist: limit(motion.twist, 8),
+        nod: limit(motion.nod, 8),
+      };
     },
     time: {
-      read(now = performance.now()) {
-        if (now - received > 300) reset();
-        const { scrub, fast } = clock;
-        const toggled = running !== clock.running;
-        running = clock.running;
-        return { scrub, fast, toggled };
+      read(now = performance.now()): Scrubbing & { toggled: boolean } {
+        let sum = 0;
+        let fast = false;
+        for (const controls of peers.values()) {
+          const time = controls.held.clock;
+          if (!fresh(controls, now) || !time || time.scrub === 0) continue;
+          sum += time.scrub;
+          fast ||= time.fast;
+        }
+        const toggled = applied !== running;
+        applied = running;
+        return { scrub: sum > 0 ? 1 : sum < 0 ? -1 : 0, fast, toggled };
       },
-      dispose: reset,
+      dispose,
     },
-    dispose: reset,
+    dispose,
   };
 }
