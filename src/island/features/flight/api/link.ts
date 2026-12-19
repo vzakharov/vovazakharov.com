@@ -23,6 +23,7 @@ const welcome = z.union([
   }),
   z.object({ peer: z.uuid().optional(), signal: z.string() }),
   z.object({ peer: z.uuid(), left: z.literal(true) }),
+  z.object({ peer: z.uuid(), offline: z.literal(true) }),
 ]);
 const description = z.object({
   type: z.enum(['offer', 'answer']),
@@ -86,7 +87,7 @@ export function connect(key: string, events: Events) {
     clearTimeout(timer);
     globalThis.removeEventListener('pagehide', hide);
     for (const id of peers.keys()) remove(id);
-    socket.close();
+    socket.close(FLIGHT_SIGNAL.leave);
     events.ended(message);
   }
   const send = (data: unknown, id?: string) => {
@@ -136,6 +137,7 @@ export function connect(key: string, events: Events) {
       if (done || peers.get(id) !== pc) return;
       connected = true;
       clearTimeout(timers.get(id));
+      timers.delete(id);
       events.controls(channel, pc, id);
     });
     channel.addEventListener('close', () => {
@@ -147,6 +149,11 @@ export function connect(key: string, events: Events) {
   type Message = z.infer<typeof welcome>;
   const handle = async (id: string, msg: Message) => {
     if (done) return;
+    if ('offline' in msg) {
+      // An open WebRTC channel can keep flying without signaling.
+      if (timers.has(id)) remove(id);
+      return;
+    }
     if ('left' in msg) {
       remove(id);
       return;

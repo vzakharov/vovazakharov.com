@@ -148,6 +148,8 @@ class Guests:
             queue, task = self.members[key]
             if "left" in data or queue.full():
                 task.cancel()
+            elif "offline" in data:
+                queue.put_nowait(OFFLINE)
             elif "signal" in data:
                 queue.put_nowait(data["signal"])
 

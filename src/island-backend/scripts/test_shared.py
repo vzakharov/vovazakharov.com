@@ -73,8 +73,13 @@ class SharedFlight(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(len(self.stream.viewers), 1)
                 third, _ = await self.connect("c")
                 self.assertEqual((await third.recv()).height, 720)
+                self.guests.route(self.room, {"peer": "b", "offline": True})
+                await asyncio.sleep(0.1)
                 b.send("{}")
                 self.assertEqual(await self.browser.get(), "input b {}")
+                self.guests.offline()
+                await asyncio.sleep(0.1)
+                self.assertEqual(len(self.stream.viewers), 2)
                 self.assertEqual((await second.recv()).height, 720)
             finally:
                 for task in tasks:

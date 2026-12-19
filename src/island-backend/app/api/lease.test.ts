@@ -159,12 +159,14 @@ it('isolates signaling while a guest leaves and another keeps flying', () => {
     second = connect();
   const forged = JSON.stringify({ peer: second.id, left: true });
   room.webSocketMessage(first.socket, forged);
-  room.webSocketClose(first.socket);
+  room.webSocketClose(first.socket, 4000);
   room.webSocketMessage(second.socket, 'answer');
+  room.webSocketError(second.socket);
   assert.deepEqual(host.messages, [
     { peer: first.id, signal: forged },
     { peer: first.id, left: true },
     { peer: second.id, signal: 'answer' },
+    { peer: second.id, offline: true },
   ]);
   room.webSocketMessage(
     host.socket,

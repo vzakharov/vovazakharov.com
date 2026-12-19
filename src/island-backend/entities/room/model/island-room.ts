@@ -20,7 +20,7 @@ export type RoomEnv = {
 };
 
 const duration = 30 * 60_000;
-const { protocol } = FLIGHT_SIGNAL;
+const { protocol, leave } = FLIGHT_SIGNAL;
 
 // The room assigns peer IDs. Only the host can address a peer by ID.
 type Session = WithDeadline & { id: string; invite: string | null };
@@ -228,7 +228,10 @@ export class IslandRoom {
     }
   }
 
-  private sendToHost(peer: string, data: { signal: string } | { left: true }) {
+  private sendToHost(
+    peer: string,
+    data: { signal: string } | { left: true } | { offline: true },
+  ) {
     const [host] = this.state.getWebSockets('host');
     if (host?.readyState === 1) host.send(JSON.stringify({ peer, ...data }));
   }
@@ -270,7 +273,7 @@ export class IslandRoom {
     }
   }
 
-  private departed(socket: CF.WebSocket) {
+  private departed(socket: CF.WebSocket, intentional: boolean) {
     const { id, invite } = session(socket);
     if (invite !== null) {
       if (
@@ -279,17 +282,20 @@ export class IslandRoom {
       )
         this.state.storage.kv.delete('reservation');
       for (const guest of this.state.getWebSockets('guest'))
-        guest.close(1000, 'Host disconnected');
+        guest.close(
+          1000,
+          intentional ? 'Host disconnected' : 'Connection lost',
+        );
       return;
     }
-    this.sendToHost(id, { left: true });
+    this.sendToHost(id, intentional ? { left: true } : { offline: true });
   }
-  webSocketClose(socket: CF.WebSocket) {
+  webSocketClose(socket: CF.WebSocket, code: number) {
     socket.close(1000);
-    this.departed(socket);
+    this.departed(socket, code === leave);
   }
   webSocketError(socket: CF.WebSocket) {
-    this.departed(socket);
+    this.departed(socket, false);
   }
   async alarm() {
     const { storage } = this.state;
