@@ -17,8 +17,8 @@ on:
         default: auto
         required: false
 
-# Until the backend lands on main, trust only this repository's Island branch.
-# Its launcher runs with secrets. Never accept a ref from workflow inputs.
+# The launcher runs with secrets. Keep its preview ref fixed here,
+# independent of dispatch inputs.
 env:
   ISLAND_PREVIEW_REF: 'refs/heads/codex/island-flight'
 
