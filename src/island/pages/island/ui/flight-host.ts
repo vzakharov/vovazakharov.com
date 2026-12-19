@@ -10,7 +10,6 @@ import { remoteEye } from '../model/remote-eye';
 import { mountIslandScene } from './island-scene';
 import { videoCanvas } from './video-canvas';
 
-/** The standalone renderer mounts the same scene as the local Island page. */
 export async function mountHost() {
   const status = element('status');
   const copy = element('copy');
@@ -110,7 +109,7 @@ export async function mountHost() {
       throw new Error('Real did not start.');
     let track: MediaStreamTrack | undefined;
     let stats: ReturnType<typeof setInterval> | undefined;
-    // Each viewer samples its own interval so a stall reads as zero.
+    // Use interval counts so a stalled renderer reads as zero.
     function frameCounter() {
       let before = performance.now();
       let drawn = scene.pace()?.drawn ?? 0;

@@ -147,7 +147,7 @@ export class IslandRoom {
     const deny = () => new Response('Unavailable', { status: 403 });
     const [host] = this.state.getWebSockets('host');
     const guests = this.state.getWebSockets('guest');
-    // Keep the reservation through hibernation, retries and host restarts.
+    // A fixed lease keeps its invite across host reconnects and room hibernation.
     const { kv } = this.state.storage;
     const pending = kv.get<Session>('reservation');
     const reserved =

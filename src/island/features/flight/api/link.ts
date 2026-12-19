@@ -50,7 +50,7 @@ type Events = {
   ended: (reason: string) => void;
 };
 
-/** One camera stream and one channel carrying camera intents and telemetry. */
+/** A host multiplexes peer negotiations over one socket. A guest has one peer. */
 export function connect(key: string, events: Events) {
   const url = new URL(FLIGHT_SIGNAL.path, location.href);
   url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';

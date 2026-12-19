@@ -17,7 +17,6 @@ import { bindWorlds } from './worlds';
 
 const flightState = z.object({ world: worldNumber, running: z.boolean() });
 
-/** The guest only needs a video element, controls and a signaling connection. */
 export function mountGuest() {
   const ticket = location.hash.slice(1);
   const key = ticket.replace(/^wait-/, '');

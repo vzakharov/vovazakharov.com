@@ -15,7 +15,7 @@ FRAME_SIZE = WIDTH * HEIGHT * 4
 
 
 class VideoRate:
-    """Per-flight rate in bits/s. Consume each RTCP receiver report at most once."""
+    """Bitrate in bits/s. Consume each receiver report at most once."""
 
     def __init__(self, ceiling):
         if ceiling <= 0:

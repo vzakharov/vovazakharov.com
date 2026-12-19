@@ -45,9 +45,9 @@ without an account. Reload, retry or rejoin until shutdown. Leaving only
 disconnects your browser. The owner can choose **Cancel workflow** on the
 running GitHub Action to request early cleanup.
 
-While the backend is absent from main, the workflow on main checks out the exact
-commit in `ISLAND_PREVIEW_SHA` for the renderer, Worker and guest page. Changing
-the feature branch alone leaves that version unchanged.
+If main lacks the backend, its workflow uses the commit pinned in
+`ISLAND_PREVIEW_SHA` for the renderer, Worker and guest page. Update that pin on
+main to launch a newer preview.
 
 Before ordering, the runner records a random label and arms a Cloudflare Durable
 Object alarm. The runner and the alarm independently request removal and verify
@@ -122,8 +122,7 @@ tries NVENC first and falls back to software H.264 on the same host.
    forward, add **Shift** to scrub six times faster, and tap **T** to run or
    pause the clock. Click **World #1** to choose **#0 Earth**, **#1 Island** or
    enter another world number and press **Go**. Switching keeps your camera
-   position and time. Keep the invite in the address bar to rejoin after a
-   reload.
+   position and time. Reloading preserves the invite in the address bar.
 5. **Leave** disconnects you. **End session** on the host disconnects everyone.
    Press **New invite** on the host page to fly again. You can also bookmark the
    local host page. Stop Wrangler with Ctrl+C. Restart it after editing browser
@@ -203,19 +202,17 @@ google-chrome --user-data-dir="$profile" --no-first-run --no-default-browser-che
 Open the private host URL inside that browser. Keep the desktop session alive
 when disconnecting the viewer. Headless Chrome produced black frames on the
 trial VM even when the frame counter advanced. Direct WebGPU canvas capture also
-lost the GPU device on this setup. The host now copies finished frames into a
+lost the GPU device on this setup. The host copies finished frames into a
 separate 1280 × 720 video canvas with at most two pending GPU reads.
 
-Use one invite to check the picture from a second machine. Press **F** and check
-both frame rates while moving. Share the same guest link with your friends. The
-host must stay open. Set a rental cutoff separately and check that Vast shows
-the instance removed after destroying it.
+Keep the host open. Open the guest link on a second machine, press **F** and
+check both frame rates while moving. Set a rental cutoff separately and verify
+removal in Vast after destroying the instance.
 
 ## Send H.264 from the native host
 
-The automated launcher uses this sender in place of the browser encoder. The
-same guest page and invite rules work with either sender. Only the game canvas
-goes to the native process. The renderer copies pixels back from WebGPU over
+The automated launcher uses the native sender. Both senders use the same guest
+page and invite rules. The renderer sends only the game canvas as video over
 loopback and skips draws while both readback buffers are busy. The encoder takes
 the newest available frame at up to 30 fps. It encodes each frame once. Each
 viewer has a separate WebRTC connection and adds outbound traffic. The slowest
@@ -267,17 +264,18 @@ leave the target unchanged.
 The guest also reports repeated playback gaps. With at least 20 frames sent per
 second, fewer than 60% reaching the player for two consecutive visible samples
 signals a slowdown. Frames dropped locally count as delivered. The sender
-combines this with its next receiver report to avoid cutting twice. Once the
-WebRTC data channel opens, losing signaling alone leaves the direct connection
-alive until Leave, peer disconnection or the existing deadline.
+combines this with its next receiver report to avoid cutting twice.
+
+If a signaling outage interrupts playback, press **Retry** with the same link.
+Reconnecting keeps the original deadline.
 
 The sender spreads video packets across each frame and gives retransmissions a
 short queue. It leaves control messages and RTCP feedback unpaced. The native
 process limits H.264 payloads to 1100 bytes so packet headers fit even on
 smaller network paths. If the receiver requests a fresh picture after loss, the
 encoder sends a keyframe, spacing refreshes at least 250 ms apart. The sender
-log counts these in `refreshes` for the whole flight. Ordinary periodic
-keyframes do not increment the counter.
+reports a flight-wide `refreshes` count for requested keyframes, including those
+for new viewers. It excludes periodic keyframes.
 
 The pinned aiortc version normally handles picture loss requests only for raw
 frames. This sender feeds it compressed packets, so it hooks both the sender's
