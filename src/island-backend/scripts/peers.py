@@ -18,6 +18,7 @@ from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed, InvalidStatus
 
 
+DEMO = "http://127.0.0.1:8787"
 OFFLINE = object()
 
 
@@ -177,7 +178,7 @@ class Guests:
 
 
 async def signaling(browser, args, key, guests):
-    local = args.origin == "http://127.0.0.1:8787"
+    local = args.origin == DEMO
     deadline = None
     while not deadline or time.time() * 1000 < deadline:
         try:

@@ -14,13 +14,12 @@ from urllib.parse import urlsplit
 
 import av
 from aiortc.codecs import h264
-from peers import run_room
+from peers import DEMO, run_room
 from sender import FRAME_SIZE, HEIGHT, WIDTH, Flight, VideoRate
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
 LOCAL = "http://127.0.0.1:9710"
-DEMO = "http://127.0.0.1:8787"
 OUT = Path(__file__).parent / "out"
 
 

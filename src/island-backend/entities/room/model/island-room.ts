@@ -19,7 +19,7 @@ export type RoomEnv = {
   TURN_API_TOKEN?: string;
 };
 
-const minute = 60_000;
+const duration = 30 * 60_000;
 const { protocol } = FLIGHT_SIGNAL;
 
 // The room assigns peer IDs. Only the host can address a peer by ID.
@@ -94,7 +94,7 @@ export class IslandRoom {
       !rental &&
       this.state.getWebSockets().length === 0
     ) {
-      rental = { label, deadline: Date.now() + 30 * minute };
+      rental = { label, deadline: Date.now() + duration };
       storage.kv.delete('reservation');
       storage.kv.put('rental', rental);
       await storage.setAlarm(rental.deadline);
@@ -156,7 +156,7 @@ export class IslandRoom {
       const room = reserved ?? {
         id: crypto.randomUUID(),
         invite: crypto.randomUUID(),
-        deadline: lease ?? Date.now() + 30 * minute,
+        deadline: lease ?? Date.now() + duration,
       };
       kv.put('reservation', room);
       return room;
@@ -228,6 +228,11 @@ export class IslandRoom {
     }
   }
 
+  private sendToHost(peer: string, data: { signal: string } | { left: true }) {
+    const [host] = this.state.getWebSockets('host');
+    if (host?.readyState === 1) host.send(JSON.stringify({ peer, ...data }));
+  }
+
   webSocketMessage(socket: CF.WebSocket, message: string | ArrayBuffer) {
     const { id, invite, deadline } = session(socket);
     if (
@@ -244,9 +249,7 @@ export class IslandRoom {
     }
     if (invite === null) {
       // Guest payloads are opaque. Never let a guest address a sibling.
-      const [host] = this.state.getWebSockets('host');
-      if (host?.readyState === 1)
-        host.send(JSON.stringify({ peer: id, signal: message }));
+      this.sendToHost(id, { signal: message });
       return;
     }
     let raw: unknown;
@@ -279,9 +282,7 @@ export class IslandRoom {
         guest.close(1000, 'Host disconnected');
       return;
     }
-    const [host] = this.state.getWebSockets('host');
-    if (host?.readyState === 1)
-      host.send(JSON.stringify({ peer: id, left: true }));
+    this.sendToHost(id, { left: true });
   }
   webSocketClose(socket: CF.WebSocket) {
     socket.close(1000);

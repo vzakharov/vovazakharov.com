@@ -110,6 +110,21 @@ export async function mountHost() {
       throw new Error('Real did not start.');
     let track: MediaStreamTrack | undefined;
     let stats: ReturnType<typeof setInterval> | undefined;
+    // Each viewer samples its own interval so a stall reads as zero.
+    function frameCounter() {
+      let before = performance.now();
+      let drawn = scene.pace()?.drawn ?? 0;
+      return () => {
+        const now = performance.now();
+        const total = scene.pace()?.drawn ?? 0;
+        const elapsed = now - before;
+        const fps = Math.round(((total - drawn) * 1000) / elapsed);
+        before = now;
+        drawn = total;
+        status.textContent = `Real · ${fps} fps · Shared flight`;
+        return { fps, elapsed };
+      };
+    }
     function showInvite(url: string) {
       status.textContent = 'Real · Waiting for a guest';
       link.textContent = url;
@@ -142,19 +157,13 @@ export async function mountHost() {
         } else if (event.data === 'start') {
           status.textContent = 'Streaming shared flight';
           output = videoCanvas(canvas, finish, bridge);
-          let before = performance.now(),
-            drawn = scene.pace()?.drawn ?? 0;
+          const countFrames = frameCounter();
           stats = setInterval(() => {
-            const total = scene.pace()?.drawn ?? 0,
-              now = performance.now();
-            const fps = Math.round(((total - drawn) * 1000) / (now - before));
-            before = now;
-            drawn = total;
+            const { fps } = countFrames();
             if (bridge.readyState === WebSocket.OPEN) {
               bridge.send(String(fps));
               bridge.send(`state ${JSON.stringify(eye.state())}`);
             }
-            status.textContent = `Real · ${fps} fps · Shared flight`;
           }, 1000);
         } else if (event.data.startsWith('input ')) {
           const at = event.data.indexOf(' ', 6);
@@ -232,21 +241,12 @@ export async function mountHost() {
             }
           } else if (intervals.has(id)) eye.receive(packet, id);
         });
-        // Count this second's frames so a stop cannot masquerade as an old average.
-        let before = performance.now();
-        let drawn = scene.pace()?.drawn ?? 0;
+        const countFrames = frameCounter();
         const update = () => {
-          const now = performance.now();
-          const total = scene.pace()?.drawn ?? 0;
-          const fps = Math.round(((total - drawn) * 1000) / (now - before));
+          const { fps, elapsed } = countFrames();
           const count = output?.count() ?? 0;
-          const capture = Math.round(
-            ((count - captured) * 1000) / (now - before),
-          );
+          const capture = Math.round(((count - captured) * 1000) / elapsed);
           captured = count;
-          before = now;
-          drawn = total;
-          status.textContent = `Real · ${fps} fps · Shared flight`;
           if (channel.readyState === 'open')
             channel.send(JSON.stringify(eye.state()));
           sender()

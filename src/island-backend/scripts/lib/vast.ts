@@ -21,6 +21,9 @@ const gpus = [
   'RTX 4080',
   'RTX 4090',
 ];
+const minPorts = 7;
+const minReliability = 0.98;
+const minContainerCores = 3.5;
 const limit = 0.5;
 export const seconds = 1800;
 const id = z.number().int().positive();
@@ -40,9 +43,9 @@ const eligible = z.object({
     .string()
     .refine((value) => gpus.includes(value.replaceAll('_', ' '))),
   geolocation: z.string().refine((value) => countries.includes(country(value))),
-  direct_port_count: z.number().gte(7),
+  direct_port_count: z.number().gte(minPorts),
   disk_space: z.number(),
-  reliability: z.number().gte(0.98),
+  reliability: z.number().gte(minReliability),
   duration: z.number().gte(seconds),
   id,
   dph_total: hourly,
@@ -54,7 +57,7 @@ const vmCriteria = eligible.extend({
 });
 const container = eligible.extend({
   // libx264 and Chrome shared just under four CPU cores in the trial.
-  cpu_cores_effective: z.number().gte(3.5),
+  cpu_cores_effective: z.number().gte(minContainerCores),
 });
 
 export type Offer = z.infer<typeof eligible> & { host: Host };
@@ -118,15 +121,15 @@ export function vast(
       num_gpus: { eq: 1 },
       ...(host === 'vm'
         ? { vms_enabled: { eq: true } }
-        : { cpu_cores_effective: { gte: 3.5 } }),
+        : { cpu_cores_effective: { gte: minContainerCores } }),
       gpu_name: {
         in: [...gpus, ...gpus.map((gpu) => gpu.replaceAll(' ', '_'))],
       },
       geolocation: { in: countries },
-      direct_port_count: { gte: 7 },
+      direct_port_count: { gte: minPorts },
       duration: { gte: seconds },
       disk_space: { gte: disk },
-      reliability: { gte: 0.98 },
+      reliability: { gte: minReliability },
       dph_total: { lt: limit },
       order: [['dph_total', 'asc']],
     });

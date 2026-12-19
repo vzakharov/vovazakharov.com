@@ -116,6 +116,16 @@ export function connect(key: string, events: Events) {
     failed('');
   }, 15_000);
   let deadline = 0;
+  function setDeadline(until: number, reason = 'Time is up') {
+    clearTimeout(timer);
+    deadline = until;
+    timer = setTimeout(
+      () => {
+        end(reason);
+      },
+      Math.max(0, until - Date.now()),
+    );
+  }
   let connected = false;
   const watch = (
     id: string,
@@ -143,40 +153,18 @@ export function connect(key: string, events: Events) {
     }
     if ('lease' in msg && msg.lease !== undefined) events.lease?.(msg.lease);
     if ('waiting' in msg) {
-      clearTimeout(timer);
+      setDeadline(msg.deadline, 'The renderer did not join in time.');
       events.waiting?.();
-      timer = setTimeout(
-        () => {
-          end('The renderer did not join in time.');
-        },
-        Math.max(0, msg.deadline - Date.now()),
-      );
       return;
     }
     if ('invite' in msg) {
-      clearTimeout(timer);
-      deadline = msg.deadline;
-      timer = setTimeout(
-        () => {
-          end('Time is up');
-        },
-        Math.max(0, deadline - Date.now()),
-      );
+      setDeadline(msg.deadline);
       events.invite?.(msg.invite);
       return;
     }
     if ('ice' in msg) {
-      deadline = msg.deadline;
       events.joined();
-      if (!events.capture) {
-        clearTimeout(timer);
-        timer = setTimeout(
-          () => {
-            end('Time is up');
-          },
-          Math.max(0, deadline - Date.now()),
-        );
-      }
+      if (!events.capture) setDeadline(msg.deadline);
       timers.set(
         id,
         setTimeout(() => {
