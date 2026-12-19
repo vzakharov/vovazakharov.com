@@ -2,152 +2,26 @@
 # requires-python = ">=3.11"
 # dependencies = ["aiortc==1.17.2", "av==19.1.0", "websockets==16.1.1"]
 # ///
-"""Optional loopback renderer and native H.264 sender. One guest per invite."""
+"""Optional loopback renderer and native H.264 sender. One shared flight per lease."""
 
 import argparse
 import asyncio
-import json
 import os
 import secrets
-import time
 from copy import copy
 from pathlib import Path
 from urllib.parse import urlsplit
 
 import av
-from aiortc import (
-    RTCConfiguration,
-    RTCIceServer,
-    RTCPeerConnection,
-    RTCRtpSender,
-    RTCSessionDescription,
-)
 from aiortc.codecs import h264
-from aiortc.sdp import candidate_from_sdp
-from sender import FRAME_SIZE, HEIGHT, WIDTH, Flight, VideoRate, configure_sender
-from websockets.asyncio.client import connect
+from peers import run_room
+from sender import FRAME_SIZE, HEIGHT, WIDTH, Flight, VideoRate
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
 LOCAL = "http://127.0.0.1:9710"
 DEMO = "http://127.0.0.1:8787"
 OUT = Path(__file__).parent / "out"
-
-
-async def open_flight(peer, room, browser, args, tasks):
-    flight = Flight(args.codec, VideoRate(args.bitrate))
-    video = peer.addTransceiver(flight, direction="sendonly")
-    pacer = configure_sender(video.sender, flight)
-    tasks.append(asyncio.create_task(pacer.send_repairs()))
-    video.setCodecPreferences(
-        [
-            c
-            for c in RTCRtpSender.getCapabilities("video").codecs
-            if c.mimeType in ("video/H264", "video/rtx")
-        ]
-    )
-    channel = peer.createDataChannel("flight", ordered=True, maxRetransmits=0)
-    inputs = asyncio.Queue(maxsize=8)
-
-    @channel.on("message")
-    def handle(message):
-        if not isinstance(message, str) or len(message) > 512:
-            return
-        try:
-            packet = json.loads(message)
-        except ValueError:
-            return
-        if type(packet) in (float, int):
-            channel.send(message)
-        elif packet == {"playback": "slow"}:
-            flight.rate.playback_gap = True
-        elif isinstance(packet, dict) and not inputs.full():
-            inputs.put_nowait(message)
-
-    @peer.on("connectionstatechange")
-    async def changed():
-        if peer.connectionState == "failed":
-            await browser.close()
-
-    async def steer():
-        while True:
-            await browser.send("input " + await inputs.get())
-
-    await browser.send("start")
-    tasks.extend(
-        asyncio.create_task(coro)
-        for coro in (
-            steer(),
-            flight.read_canvas(browser),
-            flight.report(channel, video.sender),
-        )
-    )
-    await peer.setLocalDescription(await peer.createOffer())
-    await room.send(json.dumps({"type": "offer", "sdp": peer.localDescription.sdp}))
-    return channel
-
-
-async def keep_connected(channel, deadline):
-    """Only an already authenticated WebRTC flight can outlive signaling."""
-    if not channel or channel.readyState != "open":
-        return
-    remaining = deadline / 1000 - time.time()
-    if remaining <= 0:
-        return
-    closed = asyncio.Event()
-    channel.once("close", closed.set)
-    try:
-        await asyncio.wait_for(closed.wait(), remaining)
-    except TimeoutError:
-        pass
-    finally:
-        channel.remove_listener("close", closed.set)
-
-
-async def signaling(room, browser, args):
-    peer = None
-    channel = None
-    deadline = 0
-    tasks = []
-    try:
-        messages = aiter(room)
-        while True:
-            try:
-                text = await anext(messages)
-            except (StopAsyncIteration, ConnectionClosed):
-                await keep_connected(channel, deadline)
-                break
-            if text == "pong":
-                continue
-            data = json.loads(text)
-            if "invite" in data:
-                await browser.send(f"invite {args.origin}/#{data['invite']}")
-            elif "ice" in data and peer is None:
-                ice = (
-                    []
-                    if args.origin == DEMO
-                    else [RTCIceServer(**entry) for entry in data["ice"]]
-                )
-                peer = RTCPeerConnection(RTCConfiguration(iceServers=ice))
-                deadline = data["deadline"]
-                channel = await open_flight(peer, room, browser, args, tasks)
-            elif "signal" in data and peer:
-                signal = json.loads(data["signal"])
-                if signal.get("type") == "answer":
-                    await peer.setRemoteDescription(RTCSessionDescription(**signal))
-                elif signal.get("candidate"):
-                    candidate = candidate_from_sdp(
-                        signal["candidate"].removeprefix("candidate:")
-                    )
-                    candidate.sdpMid = signal["sdpMid"]
-                    candidate.sdpMLineIndex = signal["sdpMLineIndex"]
-                    await peer.addIceCandidate(candidate)
-    finally:
-        for task in tasks:
-            task.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
-        if peer:
-            await peer.close()
 
 
 def check_frame(name, bitrate, layout, pixels):
@@ -278,24 +152,7 @@ async def run(args):
                 print("Startup failed", flush=True)
                 return
             print(f"Video ready: {active.codec}", flush=True)
-            async with connect(
-                args.origin.replace("http", "ws", 1) + "/signal",
-                origin=args.origin,
-                subprotocols=["island-v1", "host-" + key],
-                proxy=None,
-            ) as room:
-                session = asyncio.create_task(signaling(room, browser, active))
-                closed = asyncio.create_task(browser.wait_closed())
-                try:
-                    done, _ = await asyncio.wait(
-                        [session, closed], return_when=asyncio.FIRST_COMPLETED
-                    )
-                    if session in done:
-                        await session
-                finally:
-                    closed.cancel()
-                    session.cancel()
-                    await asyncio.gather(session, closed, return_exceptions=True)
+            await run_room(browser, active, key)
         except ConnectionClosed:
             pass
 

@@ -20,7 +20,7 @@ on:
 # While main lacks the backend, use a fixed snapshot of #309 for both jobs.
 # Never accept a branch, PR number or arbitrary ref as a dispatch input.
 env:
-  ISLAND_PREVIEW_SHA: '433f20ce9276aa7bacdfe377e2f128baab226ad9'
+  ISLAND_PREVIEW_SHA: '90302bc5c381153df147b43f56968162d21cf271'
 
 permissions:
   contents: read
@@ -54,6 +54,7 @@ jobs:
             src/island-backend/scripts/*.test.ts \
             src/island-backend/app/api/lease.test.ts \
             src/island/features/flight/model/stats.test.ts \
+            src/island/pages/guest/model/commands.test.ts \
             src/island/pages/island/model/remote-eye.test.ts \
             src/island/pages/island/ui/time-keys.test.ts
           bash -n src/island-backend/scripts/desktop.sh

@@ -155,6 +155,7 @@ export function desktop(
         nodePath.resolve(import.meta.dirname, '..'),
         'native.py',
         'sender.py',
+        'peers.py',
         'desktop.sh',
         ...(host === 'container' ? ['container.sh'] : []),
         'out',

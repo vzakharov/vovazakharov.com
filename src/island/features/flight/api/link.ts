@@ -10,6 +10,7 @@ const welcome = z.union([
   }),
   z.object({ invite: z.string().uuid(), deadline: z.number() }),
   z.object({
+    peer: z.uuid().optional(),
     ice: z.array(
       z.object({
         urls: z.union([z.string(), z.array(z.string())]),
@@ -20,7 +21,8 @@ const welcome = z.union([
     deadline: z.number(),
     lease: z.number().optional(),
   }),
-  z.object({ signal: z.string() }),
+  z.object({ peer: z.uuid().optional(), signal: z.string() }),
+  z.object({ peer: z.uuid(), left: z.literal(true) }),
 ]);
 const description = z.object({
   type: z.enum(['offer', 'answer']),
@@ -38,7 +40,12 @@ type Events = {
   invite?: (code: string) => void;
   capture?: () => MediaStream;
   joined: () => void;
-  controls: (channel: RTCDataChannel, peer: RTCPeerConnection) => void;
+  controls: (
+    channel: RTCDataChannel,
+    peer: RTCPeerConnection,
+    id: string,
+  ) => void;
+  departed?: (id: string) => void;
   video?: (video: MediaStream) => void;
   ended: (reason: string) => void;
 };
@@ -51,7 +58,20 @@ export function connect(key: string, events: Events) {
     FLIGHT_SIGNAL.protocol,
     (events.capture ? 'host-' : 'guest-') + key,
   ]);
-  let peer: RTCPeerConnection | undefined;
+  const peers = new Map<string, RTCPeerConnection>();
+  const timers = new Map<string, ReturnType<typeof setTimeout>>();
+  function hide() {
+    end();
+  }
+  function remove(id: string) {
+    const pc = peers.get(id);
+    if (!pc) return;
+    peers.delete(id);
+    clearTimeout(timers.get(id));
+    timers.delete(id);
+    pc.close();
+    events.departed?.(id);
+  }
   let timer: ReturnType<typeof setTimeout> | undefined;
   // Signaling otherwise sits idle while an invite is waiting, and again
   // after ICE completes. An idle proxy timeout would end either session.
@@ -59,54 +79,75 @@ export function connect(key: string, events: Events) {
     if (socket.readyState === WebSocket.OPEN) socket.send('ping');
   }, 25_000);
   let done = false;
-  const end = (message = 'Session ended') => {
+  function end(message = 'Session ended') {
     if (done) return;
     done = true;
     clearInterval(heartbeat);
     clearTimeout(timer);
-    peer?.close();
+    globalThis.removeEventListener('pagehide', hide);
+    for (const id of peers.keys()) remove(id);
     socket.close();
     events.ended(message);
+  }
+  const send = (data: unknown, id?: string) => {
+    if (socket.readyState !== WebSocket.OPEN) return;
+    const signal = JSON.stringify(data);
+    socket.send(
+      events.capture && id !== undefined
+        ? JSON.stringify({ peer: id, signal })
+        : signal,
+    );
   };
-  const failed = (cause?: unknown) => {
+  const failed = (id: string, cause?: unknown) => {
+    if (done) return;
+    if (events.capture && id) {
+      remove(id);
+      if (socket.readyState === WebSocket.OPEN)
+        socket.send(JSON.stringify({ peer: id, left: true }));
+      return;
+    }
     const reason =
       cause instanceof Error
         ? cause.name
-        : (peer?.iceConnectionState ?? 'signaling');
-    end(`Could not connect (${reason}). Ask the host for a new link.`);
+        : (peers.get(id)?.iceConnectionState ?? 'signaling');
+    end(`Could not connect (${reason}).`);
   };
-  const send = (data: unknown) => {
-    if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(data));
-  };
-  timer = setTimeout(failed, 15_000);
+  timer = setTimeout(() => {
+    failed('');
+  }, 15_000);
   let deadline = 0;
   let connected = false;
-  const watch = (channel: RTCDataChannel) => {
+  const watch = (
+    id: string,
+    pc: RTCPeerConnection,
+    channel: RTCDataChannel,
+  ) => {
     channel.addEventListener('open', () => {
+      if (done || peers.get(id) !== pc) return;
       connected = true;
-      clearTimeout(timer);
-      timer = setTimeout(
-        () => {
-          end('Time is up');
-        },
-        Math.max(0, deadline - Date.now()),
-      );
-      if (peer && !done) events.controls(channel, peer);
+      clearTimeout(timers.get(id));
+      events.controls(channel, pc, id);
     });
     channel.addEventListener('close', () => {
-      end();
+      if (peers.get(id) !== pc) return;
+      if (events.capture) failed(id);
+      else end('Connection closed');
     });
   };
-  const handle = async (data: string) => {
+  type Message = z.infer<typeof welcome>;
+  const handle = async (id: string, msg: Message) => {
     if (done) return;
-    const msg = welcome.parse(JSON.parse(data));
+    if ('left' in msg) {
+      remove(id);
+      return;
+    }
     if ('lease' in msg && msg.lease !== undefined) events.lease?.(msg.lease);
     if ('waiting' in msg) {
       clearTimeout(timer);
       events.waiting?.();
       timer = setTimeout(
         () => {
-          end('The renderer did not join in time. Ask for a new invite.');
+          end('The renderer did not join in time.');
         },
         Math.max(0, msg.deadline - Date.now()),
       );
@@ -114,19 +155,39 @@ export function connect(key: string, events: Events) {
     }
     if ('invite' in msg) {
       clearTimeout(timer);
+      deadline = msg.deadline;
+      timer = setTimeout(
+        () => {
+          end('Time is up');
+        },
+        Math.max(0, deadline - Date.now()),
+      );
       events.invite?.(msg.invite);
       return;
     }
     if ('ice' in msg) {
       deadline = msg.deadline;
       events.joined();
-      clearTimeout(timer);
-      timer = setTimeout(failed, 25_000);
+      if (!events.capture) {
+        clearTimeout(timer);
+        timer = setTimeout(
+          () => {
+            end('Time is up');
+          },
+          Math.max(0, deadline - Date.now()),
+        );
+      }
+      timers.set(
+        id,
+        setTimeout(() => {
+          failed(id);
+        }, 25_000),
+      );
       const loopback = location.hostname === '127.0.0.1';
       const pc = new RTCPeerConnection({ iceServers: loopback ? [] : msg.ice });
-      peer = pc;
+      peers.set(id, pc);
       pc.onconnectionstatechange = () => {
-        if (pc.connectionState === 'failed') failed();
+        if (pc.connectionState === 'failed') failed(id);
       };
       pc.onicecandidate = ({ candidate: ice }) => {
         if (!ice) return;
@@ -141,9 +202,9 @@ export function connect(key: string, events: Events) {
         ) {
           const local = ice.toJSON();
           local.candidate = ice.candidate.replace(ice.address, '127.0.0.1');
-          send(local);
+          send(local, id);
         }
-        send(ice);
+        send(ice, id);
       };
       if (events.capture) {
         const stream = events.capture();
@@ -170,13 +231,15 @@ export function connect(key: string, events: Events) {
           /* Some browsers only support their default adaptation policy. */
         });
         watch(
+          id,
+          pc,
           pc.createDataChannel('flight', { ordered: true, maxRetransmits: 0 }),
         );
         await pc.setLocalDescription(await pc.createOffer());
-        send(pc.localDescription);
+        send(pc.localDescription, id);
       } else {
         pc.ondatachannel = (event) => {
-          watch(event.channel);
+          watch(id, pc, event.channel);
         };
         pc.ontrack = (event) => {
           events.video?.(new MediaStream([event.track]));
@@ -184,7 +247,8 @@ export function connect(key: string, events: Events) {
       }
       return;
     }
-    if (!peer) throw new Error('Missing peer');
+    const peer = peers.get(id);
+    if (!peer) return;
     const signal: unknown = JSON.parse(msg.signal);
     const sdp = description.safeParse(signal);
     if (sdp.success) {
@@ -193,18 +257,34 @@ export function connect(key: string, events: Events) {
       await peer.setRemoteDescription(sdp.data);
       if (!events.capture) {
         await peer.setLocalDescription(await peer.createAnswer());
-        send(peer.localDescription);
+        send(peer.localDescription, id);
       }
     } else {
       const incoming = candidate.parse(signal);
       await peer.addIceCandidate(incoming);
     }
   };
-  // Process ICE candidates only after the preceding offer or answer was applied.
-  let pending = Promise.resolve();
+  // Apply descriptions before candidates, independently for each guest.
+  const pending = new Map<string, Promise<void>>();
   socket.addEventListener('message', (event: MessageEvent<string>) => {
-    if (event.data === 'pong') return;
-    pending = pending.then(async () => handle(event.data)).catch(failed);
+    if (event.data === 'pong' || done) return;
+    let msg: Message;
+    try {
+      msg = welcome.parse(JSON.parse(event.data));
+    } catch {
+      end('Invalid signaling message');
+      return;
+    }
+    const id = 'peer' in msg ? (msg.peer ?? '') : '';
+    const queue = (pending.get(id) ?? Promise.resolve())
+      .then(async () => handle(id, msg))
+      .catch((error: unknown) => {
+        failed(id, error);
+      })
+      .finally(() => {
+        if (pending.get(id) === queue) pending.delete(id);
+      });
+    pending.set(id, queue);
   });
   socket.addEventListener('close', (event) => {
     // A signaling proxy may disappear mid-flight. The authenticated data
@@ -225,15 +305,9 @@ export function connect(key: string, events: Events) {
           ? 'Connection closed'
           : events.capture
             ? 'Host unavailable. End any other flight and try again.'
-            : 'Invite unavailable or already used'),
+            : 'Flight unavailable. Check the link or retry.'),
     );
   });
-  globalThis.addEventListener(
-    'pagehide',
-    () => {
-      end();
-    },
-    { once: true },
-  );
+  globalThis.addEventListener('pagehide', hide, { once: true });
   return end;
 }

@@ -9,7 +9,7 @@ from unittest.mock import patch
 import av
 from aiortc import RTCConfiguration, RTCPeerConnection
 from aiortc.rtp import RTCP_PSFB_FIR, RTCP_PSFB_PLI, RtcpPsfbPacket
-from native import keep_connected
+from peers import keep_connected
 from sender import FRAME_SIZE, Flight, VideoPacer, VideoRate, configure_sender
 
 

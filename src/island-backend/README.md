@@ -2,9 +2,9 @@
 
 One WebGPU browser renders Island in Real mode. A guest receives just the canvas
 as WebRTC video and sends camera controls back over a data channel. The Worker
-serves both pages and a Durable Object pairs one host and one guest. The
-optional GitHub workflow rents a container or a desktop VM. The local demo uses
-your own GPU.
+serves both pages and a Durable Object connects guests to one host. The optional
+GitHub workflow rents a container or a desktop VM. The local demo uses your own
+GPU.
 
 ## Where the code lives
 
@@ -39,10 +39,15 @@ Cancel the run to stop searching. The launcher sends at most one order. A lost
 response or failed startup never triggers a second rental.
 
 The separate 30-minute rental clock includes boot time. The notification shows
-the UTC cutoff and approximate minutes remaining. Forward the URL to **one**
-friend or use it yourself. The first person to press Play takes the seat. No
-guest account is required. Leaving the tab ends play but the lease continues
-until the cutoff. Cancel the Actions run to request early cleanup.
+the UTC cutoff and approximate minutes remaining. Share the link only with
+people you trust. Everyone with the link sees and controls the same flight
+without an account. Reload, retry or rejoin until shutdown. Leaving only
+disconnects your browser. The owner can choose **Cancel workflow** on the
+running GitHub Action to request early cleanup.
+
+While the backend is absent from main, the workflow on main checks out the exact
+commit in `ISLAND_PREVIEW_SHA` for the renderer, Worker and guest page. Changing
+the feature branch alone leaves that version unchanged.
 
 Before ordering, the runner records a random label and arms a Cloudflare Durable
 Object alarm. The runner and the alarm independently request removal and verify
@@ -117,11 +122,12 @@ tries NVENC first and falls back to software H.264 on the same host.
    forward, add **Shift** to scrub six times faster, and tap **T** to run or
    pause the clock. Click **World #1** to choose **#0 Earth**, **#1 Island** or
    enter another world number and press **Go**. Switching keeps your camera
-   position and time. You can also change the address fragment to `#0` or `#42`
-   during play. Reloading ends the connection.
-5. **Leave** or **End session** stops both peers. Press **New invite** on the
-   host page to fly again. You can also bookmark the local host page. Stop
-   Wrangler with Ctrl+C. Restart it after editing browser source files.
+   position and time. Keep the invite in the address bar to rejoin after a
+   reload.
+5. **Leave** disconnects you. **End session** on the host disconnects everyone.
+   Press **New invite** on the host page to fly again. You can also bookmark the
+   local host page. Stop Wrangler with Ctrl+C. Restart it after editing browser
+   source files.
 
 The launcher enables hosting without a key only on the local demo origin. Anyone
 using this computer can issue an invite there. Keep the dev server on loopback.
@@ -137,16 +143,14 @@ guest URL. The command creates a single reservation and does not rent hardware.
 The guest can press **Play Island** immediately and leave the tab open. When the
 renderer joins, playback starts automatically. If the renderer arrives first, it
 displays the reserved invite. Repeating the command before either side arrives
-returns the same link. Closing the waiting guest consumes it.
+returns the same link. Closing the waiting tab leaves the link valid.
 
 For a fixed rental, set the Worker's `LEASE_END_MS` to the scheduled shutdown
 time in Unix milliseconds. The guest sees one countdown through waiting and
-playback. A reservation, a waiting guest and a connected pair all expire at that
-time. Without this setting, reservations, the wait after pressing Play and the
-paired session each have a 30-minute timeout. A regular host without a
-reservation issues a ten-minute invite. This manual configuration has no Vast
-credentials. Schedule destruction separately, and avoid restarting the Worker
-mid-flight.
+playback. The link and all connections expire together. Without a fixed cutoff,
+the 30 minutes start when you reserve a link or open the host page. This manual
+configuration has no Vast credentials. Schedule destruction separately, and
+avoid restarting the Worker mid-flight.
 
 The cover is a frame from Island in Real mode. Recreate its camera with
 `pnpm shoot:island --world 1 --look real --backend webgpu --size 2048x1280 --shot flight:-5.192,-16.08,5200,252,20,0.35`.
@@ -168,10 +172,10 @@ and supply it at the prompt for
 Open `https://<worker-origin>/host#<HOST_KEY>` on the rendering machine. Keep
 that URL private. Only share the guest link.
 
-The guest needs no account. The first click on Play consumes the invite, even if
-the connection fails. Use trusted peers since direct WebRTC can expose network
-addresses to the other party. A running cloud VM continues to bill after a
-flight ends. Destroy the rental separately.
+The guest needs no account. If the connection fails, press **Retry**. Use
+trusted peers since direct WebRTC can expose network addresses to the other
+party. A running cloud VM continues to bill after a flight ends. Destroy the
+rental separately.
 
 The default internet setup uses STUN for direct connections. For networks that
 block direct paths, configure both `TURN_KEY_ID` and `TURN_API_TOKEN` as Worker
@@ -203,9 +207,9 @@ lost the GPU device on this setup. The host now copies finished frames into a
 separate 1280 × 720 video canvas with at most two pending GPU reads.
 
 Use one invite to check the picture from a second machine. Press **F** and check
-both frame rates while moving. Leave the test flight and use **New invite** to
-issue a fresh link for the guest. The host must stay open. Set a rental cutoff
-separately and check that Vast shows the instance removed after destroying it.
+both frame rates while moving. Share the same guest link with your friends. The
+host must stay open. Set a rental cutoff separately and check that Vast shows
+the instance removed after destroying it.
 
 ## Send H.264 from the native host
 
@@ -213,12 +217,15 @@ The automated launcher uses this sender in place of the browser encoder. The
 same guest page and invite rules work with either sender. Only the game canvas
 goes to the native process. The renderer copies pixels back from WebGPU over
 loopback and skips draws while both readback buffers are busy. The encoder takes
-the newest available frame at up to 30 fps.
+the newest available frame at up to 30 fps. It encodes each frame once. Each
+viewer has a separate WebRTC connection and adds outbound traffic. The slowest
+connection can lower the shared bitrate. A full viewer queue drops stale frames
+and resumes at a keyframe.
 
 1. Build with `pnpm stream:island --build` and deploy the matching Worker. Copy
-   `native.py`, `sender.py` and `out/` from `src/island-backend/scripts/` to a
-   private directory on the VM. Install `uv` and check for a working NVIDIA
-   driver.
+   `native.py`, `peers.py`, `sender.py` and `out/` from
+   `src/island-backend/scripts/` to a private directory on the VM. Install `uv`
+   and check for a working NVIDIA driver.
 2. Set `HOST_KEY` in the sender’s environment from a secret store. Use a
    separate short-lived key on rented machines. From the directory containing
    the script run `uv run --python 3.12 native.py https://<worker-origin>`. Omit

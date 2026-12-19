@@ -116,17 +116,17 @@ export async function mountHost() {
       copy.hidden = false;
       link.hidden = false;
       copy.textContent = 'Copy invite';
-      copy.addEventListener('click', () => {
-        navigator.clipboard.writeText(url).then(
-          () => {
-            copy.textContent = 'Copied';
-          },
-          () => {
-            copy.textContent = 'Select the link below';
-          },
-        );
-      });
     }
+    copy.addEventListener('click', () => {
+      navigator.clipboard.writeText(link.textContent).then(
+        () => {
+          copy.textContent = 'Copied';
+        },
+        () => {
+          copy.textContent = 'Select the link below';
+        },
+      );
+    });
     if (bridge) {
       bridge.addEventListener('message', (event: MessageEvent<string>) => {
         if (event.data === 'ack') return;
@@ -140,10 +140,7 @@ export async function mountHost() {
         } else if (event.data.startsWith('invite ')) {
           showInvite(event.data.slice(7));
         } else if (event.data === 'start') {
-          link.hidden = true;
-          copy.hidden = true;
-          link.textContent = '';
-          status.textContent = 'Guest connected';
+          status.textContent = 'Streaming shared flight';
           output = videoCanvas(canvas, finish, bridge);
           let before = performance.now(),
             drawn = scene.pace()?.drawn ?? 0;
@@ -153,11 +150,26 @@ export async function mountHost() {
             const fps = Math.round(((total - drawn) * 1000) / (now - before));
             before = now;
             drawn = total;
-            if (bridge.readyState === WebSocket.OPEN) bridge.send(String(fps));
-            status.textContent = `Real · ${fps} fps · Guest connected`;
+            if (bridge.readyState === WebSocket.OPEN) {
+              bridge.send(String(fps));
+              bridge.send(`state ${JSON.stringify(eye.state())}`);
+            }
+            status.textContent = `Real · ${fps} fps · Shared flight`;
           }, 1000);
         } else if (event.data.startsWith('input ')) {
-          eye.receive(JSON.parse(event.data.slice(6)));
+          const at = event.data.indexOf(' ', 6);
+          if (at > 6) {
+            try {
+              eye.receive(
+                JSON.parse(event.data.slice(at + 1)),
+                event.data.slice(6, at),
+              );
+            } catch {
+              /* Drop malformed input from this guest. */
+            }
+          }
+        } else if (event.data.startsWith('remove ')) {
+          eye.remove(event.data.slice(7));
         }
       });
       bridge.send('ready');
@@ -176,26 +188,31 @@ export async function mountHost() {
       };
       return;
     }
+    let shared: MediaStream | undefined;
+    const intervals = new Map<string, ReturnType<typeof setInterval>>();
     const end = connect(local ? 'local' : secret, {
       capture() {
-        // Start capture when the guest joins, even if the invite sat idle.
+        if (shared) return shared;
         output = videoCanvas(canvas, finish);
         const stream = output.canvas.captureStream(60);
         [track] = stream.getVideoTracks();
         if (!track) throw new Error('No video track.');
         track.contentHint = 'motion';
+        shared = stream;
         return stream;
       },
       invite(code) {
         showInvite(new URL(`/#${code}`, location.href).href);
       },
       joined() {
-        link.hidden = true;
-        link.textContent = '';
-        copy.hidden = true;
         status.textContent = 'Connecting…';
       },
-      controls(channel, peer) {
+      departed(id) {
+        clearInterval(intervals.get(id));
+        intervals.delete(id);
+        eye.remove(id);
+      },
+      controls(channel, peer, id) {
         const sender = videoRates(peer, 'outbound-rtp');
         let captured = output?.count() ?? 0;
         let lastPing = 0;
@@ -213,7 +230,7 @@ export async function mountHost() {
               lastPing = now;
               channel.send(JSON.stringify(packet));
             }
-          } else eye.receive(packet);
+          } else if (intervals.has(id)) eye.receive(packet, id);
         });
         // Count this second's frames so a stop cannot masquerade as an old average.
         let before = performance.now();
@@ -229,7 +246,9 @@ export async function mountHost() {
           captured = count;
           before = now;
           drawn = total;
-          status.textContent = `Real · ${fps} fps · Guest connected`;
+          status.textContent = `Real · ${fps} fps · Shared flight`;
+          if (channel.readyState === 'open')
+            channel.send(JSON.stringify(eye.state()));
           sender()
             .catch(() => ({}))
             .then((sample) => {
@@ -237,10 +256,10 @@ export async function mountHost() {
                 channel.send(JSON.stringify({ fps, capture, ...sample }));
             })
             .catch(() => {
-              end();
+              channel.close();
             });
         };
-        stats = setInterval(update, 1000);
+        intervals.set(id, setInterval(update, 1000));
         status.textContent = 'Guest connected';
       },
       ended: finish,

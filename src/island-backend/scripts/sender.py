@@ -163,6 +163,7 @@ class Flight(MediaStreamTrack):
         self.refresh_requested = False
         self.last_keyframe = None
         self.refreshes = 0
+        self.state = None
 
     def request_keyframe(self):
         # aiortc's built-in PLI/FIR handler only forces keyframes for raw
@@ -181,6 +182,8 @@ class Flight(MediaStreamTrack):
                 await browser.send("ack")
             elif message in ("rgba", "bgra"):
                 self.format = message
+            elif message.startswith("state "):
+                self.state = message[6:]
             elif message.isdecimal():
                 self.fps = int(message)
 
@@ -228,36 +231,95 @@ class Flight(MediaStreamTrack):
                 self.encoded += 1
                 return packet
 
-    async def report(self, channel, sender):
+    async def report(self, channel, sender, rate):
         last = time.monotonic()
         sent = 0
+        captured, encoded, size = self.captured, self.encoded, self.size
         while True:
             await asyncio.sleep(1)
             reports = await sender.getStats()
             remote = next(
                 (s for s in reports.values() if s.type == "remote-inbound-rtp"), None
             )
-            self.rate.update(remote)
+            rate.update(remote)
             outbound = next(s for s in reports.values() if s.type == "outbound-rtp")
             now = time.monotonic()
             dt = now - last
             stats = {
                 "fps": self.fps,
-                "capture": round(self.captured / dt),
-                "encoded": round(self.encoded / dt),
+                "capture": round((self.captured - captured) / dt),
+                "encoded": round((self.encoded - encoded) / dt),
                 "encoder": self.name,
                 "sent": round((outbound.framesSent - sent) / dt),
                 "refreshes": self.refreshes,
                 "targetMbps": round(self.rate.target / 1e6, 2),
-                "limit": self.rate.reason,
-                "mbps": round(self.size * 8 / dt / 1e6, 2),
+                "limit": rate.reason,
+                "mbps": round((self.size - size) * 8 / dt / 1e6, 2),
             }
             sent = outbound.framesSent
-            self.captured = self.encoded = self.size = 0
+            captured, encoded, size = self.captured, self.encoded, self.size
             last = now
             if channel.readyState == "open":
                 channel.send(json.dumps(stats))
-                print(stats, flush=True)
+                if self.state:
+                    channel.send(self.state)
+
+
+class Viewer(MediaStreamTrack):
+    """One bounded packet queue per viewer. A gap requires an independent frame."""
+
+    kind = "video"
+
+    def __init__(self, source):
+        super().__init__()
+        self.source = source
+        self.rate = VideoRate(source.rate.ceiling)
+        self.packets = asyncio.Queue(maxsize=3)
+        self.waiting = True
+
+    def offer(self, packet):
+        if self.packets.full():
+            while not self.packets.empty():
+                self.packets.get_nowait()
+            self.waiting = True
+        if self.waiting and not packet.is_keyframe:
+            self.source.request_keyframe()
+            return
+        self.waiting = False
+        self.packets.put_nowait(packet)
+
+    async def recv(self):
+        return await self.packets.get()
+
+
+class Broadcast:
+    """One encoder, with independent RTP pacing and repair history per receiver."""
+
+    def __init__(self, source):
+        self.source = source
+        self.viewers = set()
+        self.active = asyncio.Event()
+
+    def add(self, viewer):
+        self.viewers.add(viewer)
+        self.source.request_keyframe()
+        self.active.set()
+
+    def remove(self, viewer):
+        self.viewers.discard(viewer)
+        if not self.viewers:
+            self.active.clear()
+
+    async def run(self):
+        while True:
+            await self.active.wait()
+            if not self.viewers:
+                continue
+            # Encode at a rate every connected receiver can sustain.
+            self.source.rate.target = min(v.rate.target for v in self.viewers)
+            packet = await self.source.recv()
+            for viewer in self.viewers:
+                viewer.offer(packet)
 
 
 def configure_sender(sender, flight):

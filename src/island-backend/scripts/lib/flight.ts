@@ -275,7 +275,7 @@ async function prepare(io: Runtime, env: NodeJS.ProcessEnv, directory: string) {
     await email(
       `Island is ready · fly until ${cutoff}`,
       `${origin}/#${invite}\n\nAbout ${remaining} minutes left when this email was sent. The GPU shuts down at ${cutoff}.\n\n` +
-        'Use this link yourself or forward it to one friend. Opening it is safe. The first person to press Play takes the seat. Keep that tab open.\n\n' +
+        'Share this link with friends you trust. Everyone sees the same flight and can steer. You can reload or rejoin until shutdown.\n\n' +
         'WASD to move, Q/E for altitude, arrows to look, [ ] for time, F for FPS. Click World to try #0 Earth.',
     );
   }

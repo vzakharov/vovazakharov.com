@@ -159,7 +159,7 @@ it('keeps the watchdog armed and never repeats a lost order', async (t) => {
   assert.match(readFileSync(f.state, 'utf8'), /island-88-[\da-f]{24}/);
 });
 
-it('bundles both sender modules and emails only after readiness, then shuts down', async (t) => {
+it('bundles the native sender modules and emails only after readiness, then shuts down', async (t) => {
   const f = fixture(t);
   f.responses.push(...boot, { invite: null }, { invite }, sent, {});
   await f.run();
@@ -167,7 +167,7 @@ it('bundles both sender modules and emails only after readiness, then shuts down
   assert.ok(bundle);
   assert.deepEqual(
     bundle.filter((arg) => arg.endsWith('.py')),
-    ['native.py', 'sender.py'],
+    ['native.py', 'sender.py', 'peers.py'],
   );
   assert.ok(
     bundle.includes('desktop.sh') &&

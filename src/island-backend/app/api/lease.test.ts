@@ -35,13 +35,21 @@ function fixture() {
     LAUNCH_TOKEN: 'b'.repeat(64),
     VAST_CLEANUP_KEY: 'test-cleanup',
   };
-  const sockets: unknown[] = [];
+  const sockets: Array<{
+    tags?: string[];
+    readyState: number;
+    deserializeAttachment: () => unknown;
+    send?: (message: string) => void;
+  }> = [];
   // Node's test doubles implement only the Cloudflare methods used by this room.
   /* eslint-disable @typescript-eslint/no-unsafe-type-assertion */
   const room = new IslandRoom(
     {
       storage,
-      getWebSockets: () => sockets,
+      getWebSockets: (tag?: string) =>
+        sockets.filter(
+          (s) => tag === undefined || (s.tags ?? ['host']).includes(tag),
+        ),
     } as unknown as CF.DurableObjectState,
     env,
   );
@@ -118,4 +126,50 @@ it('expired lease retries even with no renderer and verifies only its own VM is 
   await room.alarm();
   assert.equal(storage.alarm, undefined);
   assert.equal(storage.kv.get('rental'), undefined);
+});
+
+it('isolates signaling while a guest leaves and another keeps flying', () => {
+  const { sockets, room } = fixture();
+  const deadline = Date.now() + 60_000;
+  function connect(host = false) {
+    const id = crypto.randomUUID();
+    const messages: unknown[] = [];
+    const socket = {
+      readyState: 1,
+      tags: host ? ['host'] : ['guest', id],
+      deserializeAttachment: () => ({
+        id,
+        deadline,
+        invite: host ? 'invite' : null,
+      }),
+      send(message: string) {
+        messages.push(JSON.parse(message));
+      },
+      close() {
+        socket.readyState = 3;
+      },
+    };
+    sockets.push(socket);
+    // Only the room's WebSocket methods are needed for routing.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+    return { id, messages, socket: socket as unknown as CF.WebSocket };
+  }
+  const host = connect(true),
+    first = connect(),
+    second = connect();
+  const forged = JSON.stringify({ peer: second.id, left: true });
+  room.webSocketMessage(first.socket, forged);
+  room.webSocketClose(first.socket);
+  room.webSocketMessage(second.socket, 'answer');
+  assert.deepEqual(host.messages, [
+    { peer: first.id, signal: forged },
+    { peer: first.id, left: true },
+    { peer: second.id, signal: 'answer' },
+  ]);
+  room.webSocketMessage(
+    host.socket,
+    JSON.stringify({ peer: second.id, signal: 'offer' }),
+  );
+  assert.deepEqual(first.messages, []);
+  assert.deepEqual(second.messages, [{ signal: 'offer' }]);
 });

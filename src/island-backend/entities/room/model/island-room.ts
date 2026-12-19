@@ -1,6 +1,5 @@
 import type * as CF from '@cloudflare/workers-types';
-
-import type { WithId } from '@/kernel/shared/typings';
+import { z } from 'zod';
 
 import { FLIGHT_SIGNAL } from '@/island/shared/flight-protocol';
 
@@ -23,7 +22,12 @@ export type RoomEnv = {
 const minute = 60_000;
 const { protocol } = FLIGHT_SIGNAL;
 
-type Session = WithId & WithDeadline & { invite: string | null };
+// The room assigns peer IDs. Only the host can address a peer by ID.
+type Session = WithDeadline & { id: string; invite: string | null };
+const directed = z.union([
+  z.object({ peer: z.uuid(), signal: z.string() }),
+  z.object({ peer: z.uuid(), left: z.literal(true) }),
+]);
 
 function session(socket: CF.WebSocket): Session {
   const value: unknown = socket.deserializeAttachment();
@@ -67,7 +71,7 @@ async function iceServers(env: RoomEnv): Promise<unknown> {
   return Array.isArray(data.iceServers) ? data.iceServers : [data.iceServers];
 }
 
-/** One host, one guest. Only signaling goes through the Worker. */
+/** One renderer, independent guest connections. Only signaling goes through the Worker. */
 export class IslandRoom {
   private readonly state: CF.DurableObjectState;
   private readonly env: RoomEnv;
@@ -142,86 +146,64 @@ export class IslandRoom {
       (secret !== undefined && secret.length >= 32 && key === secret);
     const deny = () => new Response('Unavailable', { status: 403 });
     const [host] = this.state.getWebSockets('host');
-    const [guest] = this.state.getWebSockets('guest');
-    // The SQLite-backed store keeps the reservation across hibernation.
-    // Consume it synchronously on the first arrival, in either order.
+    const guests = this.state.getWebSockets('guest');
+    // Keep the reservation through hibernation, retries and host restarts.
     const { kv } = this.state.storage;
     const pending = kv.get<Session>('reservation');
     const reserved =
       pending && pending.deadline > Date.now() ? pending : undefined;
-    if (url.pathname === '/reserve') {
-      const auth = request.headers.get('Authorization') ?? '';
-      if (!auth.startsWith('Bearer ') || !authorized(auth.slice(7)))
-        return deny();
-      if (host || guest)
-        return new Response('Flight in progress', { status: 409 });
-      const seat = reserved ?? {
+    const reserve = () => {
+      const room = reserved ?? {
         id: crypto.randomUUID(),
         invite: crypto.randomUUID(),
         deadline: lease ?? Date.now() + 30 * minute,
       };
-      kv.put('reservation', seat);
-      const { invite, deadline } = seat;
+      kv.put('reservation', room);
+      return room;
+    };
+    if (url.pathname === '/reserve') {
+      const auth = request.headers.get('Authorization') ?? '';
+      if (!auth.startsWith('Bearer ') || !authorized(auth.slice(7)))
+        return deny();
+      if (host || guests.length > 0)
+        return new Response('Flight in progress', { status: 409 });
+      const { invite, deadline } = reserve();
       return Response.json(
         { invite, deadline },
-        {
-          headers: { 'Cache-Control': 'no-store' },
-        },
+        { headers: { 'Cache-Control': 'no-store' } },
       );
     }
     const [version, ticket] = (
       request.headers.get('Sec-WebSocket-Protocol') ?? ''
     ).split(/,\s*/);
     if (version !== protocol || ticket === undefined) return deny();
-    const { 0: client, 1: server } = new WebSocketPair();
-    let room: Session;
-    if (ticket.startsWith('host-')) {
+    const isHost = ticket.startsWith('host-');
+    if (isHost) {
       if (host || !authorized(ticket.slice(5))) return deny();
-      room = guest
-        ? session(guest)
-        : (reserved ?? {
-            id: crypto.randomUUID(),
-            invite: crypto.randomUUID(),
-            deadline: lease ?? Date.now() + 10 * minute,
-          });
-      if (
-        guest &&
-        (guest.readyState !== 1 ||
-          room.invite === null ||
-          room.deadline <= Date.now())
-      )
-        return deny();
-      kv.delete('reservation');
-      this.state.acceptWebSocket(server, ['host', room.id]);
-      if (guest) this.join(room, server, guest, lease);
-      else {
-        if (lease !== undefined) room.deadline = lease;
-        server.serializeAttachment(room);
-        const { invite, deadline } = room;
-        server.send(JSON.stringify({ invite, deadline }));
-      }
+    } else if (
+      !reserved ||
+      ticket !== `guest-${reserved.invite}` ||
+      (host && host.readyState !== 1)
+    )
+      return deny();
+
+    const room = reserved ?? reserve();
+    const { invite, deadline } = room;
+    const { 0: client, 1: server } = new WebSocketPair();
+    if (isHost) {
+      this.state.acceptWebSocket(server, ['host']);
+      server.serializeAttachment(room);
+      server.send(JSON.stringify({ invite, deadline }));
+      for (const guest of guests)
+        this.state.waitUntil(this.pair(server, guest, lease));
     } else {
-      if (guest || (host && host.readyState !== 1)) return deny();
-      const available = host ? session(host) : reserved;
-      if (!available) return deny();
-      room = available;
-      if (
-        room.invite === null ||
-        ticket !== `guest-${room.invite}` ||
-        room.deadline <= Date.now()
-      )
-        return deny();
-      this.state.acceptWebSocket(server, ['guest', room.id]);
-      if (host) this.join(room, host, server, lease);
-      else {
-        kv.delete('reservation');
-        room.deadline = lease ?? Date.now() + 30 * minute;
-        server.serializeAttachment(room);
-        const { deadline } = room;
-        server.send(JSON.stringify({ waiting: true, deadline, lease }));
-      }
+      const id = crypto.randomUUID();
+      this.state.acceptWebSocket(server, ['guest', id]);
+      server.serializeAttachment({ id, deadline, invite: null });
+      if (host) this.state.waitUntil(this.pair(host, server, lease));
+      else server.send(JSON.stringify({ waiting: true, deadline, lease }));
     }
-    await this.state.storage.setAlarm(room.deadline);
+    await this.state.storage.setAlarm(deadline);
     return new Response(null, {
       status: 101,
       webSocket: client,
@@ -229,60 +211,84 @@ export class IslandRoom {
     });
   }
 
-  private join(
-    room: Session,
-    host: CF.WebSocket,
-    guest: CF.WebSocket,
-    lease?: number,
-  ) {
-    room.invite = null;
-    room.deadline = lease ?? Date.now() + 30 * minute;
-    host.serializeAttachment(room);
-    guest.serializeAttachment(room);
-    this.state.waitUntil(this.pair(room.id, room.deadline, lease));
-  }
-
-  private async pair(id: string, deadline: number, lease?: number) {
+  private async pair(host: CF.WebSocket, guest: CF.WebSocket, lease?: number) {
+    const { id: peer, deadline } = session(guest);
     try {
       const ice = await iceServers(this.env);
-      for (const peer of this.state.getWebSockets(id))
-        peer.send(JSON.stringify({ ice, deadline, lease }));
+      if (
+        host.readyState !== 1 ||
+        guest.readyState !== 1 ||
+        deadline <= Date.now()
+      )
+        return;
+      guest.send(JSON.stringify({ ice, deadline, lease }));
+      host.send(JSON.stringify({ peer, ice, deadline, lease }));
     } catch {
-      this.end(id, 'TURN unavailable');
+      guest.close(1011, 'TURN unavailable');
     }
   }
 
   webSocketMessage(socket: CF.WebSocket, message: string | ArrayBuffer) {
     const { id, invite, deadline } = session(socket);
-    if (message === 'ping' && Date.now() < deadline) {
-      socket.send('pong');
-      return;
-    }
     if (
-      invite !== null ||
       Date.now() >= deadline ||
       typeof message !== 'string' ||
       message.length > 32_768
     ) {
-      this.end(id, 'Invalid or expired session');
+      socket.close(1000, 'Invalid or expired session');
       return;
     }
-    // A peer can never forge a control message from the room.
-    for (const peer of this.state.getWebSockets(id)) {
-      if (peer !== socket && peer.readyState === 1)
-        peer.send(JSON.stringify({ signal: message }));
+    if (message === 'ping') {
+      socket.send('pong');
+      return;
+    }
+    if (invite === null) {
+      // Guest payloads are opaque. Never let a guest address a sibling.
+      const [host] = this.state.getWebSockets('host');
+      if (host?.readyState === 1)
+        host.send(JSON.stringify({ peer: id, signal: message }));
+      return;
+    }
+    let raw: unknown;
+    try {
+      raw = JSON.parse(message);
+    } catch {
+      return;
+    }
+    const parsed = directed.safeParse(raw);
+    if (!parsed.success) return;
+    const route = parsed.data;
+    const [guest] = this.state.getWebSockets(route.peer);
+    if (guest?.readyState !== 1) return;
+    if ('left' in route) guest.close(1000, 'Connection lost');
+    else {
+      const { signal } = route;
+      guest.send(JSON.stringify({ signal }));
     }
   }
 
-  private end(id: string, reason: string) {
-    for (const socket of this.state.getWebSockets(id))
-      socket.close(1000, reason);
+  private departed(socket: CF.WebSocket) {
+    const { id, invite } = session(socket);
+    if (invite !== null) {
+      if (
+        !this.state.storage.kv.get<Rental>('rental') &&
+        this.env.LEASE_END_MS === undefined
+      )
+        this.state.storage.kv.delete('reservation');
+      for (const guest of this.state.getWebSockets('guest'))
+        guest.close(1000, 'Host disconnected');
+      return;
+    }
+    const [host] = this.state.getWebSockets('host');
+    if (host?.readyState === 1)
+      host.send(JSON.stringify({ peer: id, left: true }));
   }
   webSocketClose(socket: CF.WebSocket) {
-    this.end(session(socket).id, 'Session ended');
+    socket.close(1000);
+    this.departed(socket);
   }
   webSocketError(socket: CF.WebSocket) {
-    this.end(session(socket).id, 'Connection lost');
+    this.departed(socket);
   }
   async alarm() {
     const { storage } = this.state;
@@ -306,8 +312,11 @@ export class IslandRoom {
     }
     const [peer] = this.state.getWebSockets();
     if (!peer) return;
-    const { id, deadline } = session(peer);
-    if (deadline <= Date.now()) this.end(id, 'Time is up');
-    else await storage.setAlarm(deadline);
+    const { deadline } = session(peer);
+    if (deadline <= Date.now()) {
+      storage.kv.delete('reservation');
+      for (const socket of this.state.getWebSockets())
+        socket.close(1000, 'Time is up');
+    } else await storage.setAlarm(deadline);
   }
 }
