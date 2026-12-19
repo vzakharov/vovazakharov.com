@@ -17,10 +17,10 @@ on:
         default: auto
         required: false
 
-# While main lacks the backend, use a fixed snapshot of #309 for both jobs.
-# Never accept a branch, PR number or arbitrary ref as a dispatch input.
+# Until the backend lands on main, trust only this repository's Island branch.
+# Its launcher runs with secrets. Never accept a ref from workflow inputs.
 env:
-  ISLAND_PREVIEW_SHA: '90302bc5c381153df147b43f56968162d21cf271'
+  ISLAND_PREVIEW_REF: 'refs/heads/codex/island-flight'
 
 permissions:
   contents: read
@@ -38,12 +38,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Use the pinned Island preview while the backend is absent
+      - name: Use the Island branch while the backend is absent
         if: hashFiles('src/island-backend/**') == ''
         uses: actions/checkout@v4
         with:
-          ref: ${{ env.ISLAND_PREVIEW_SHA }}
+          ref: ${{ env.ISLAND_PREVIEW_REF }}
           persist-credentials: false
+      - name: Record the Island revision
+        run: |
+          revision=$(git rev-parse HEAD)
+          echo "Island build [$revision]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$revision)" >> "$GITHUB_STEP_SUMMARY"
       - uses: ./.github/actions/setup-toolchain
       - run: |
           pnpm check:masd
@@ -88,12 +92,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Use the pinned Island preview while the backend is absent
+      - name: Use the Island branch while the backend is absent
         if: hashFiles('src/island-backend/**') == ''
         uses: actions/checkout@v4
         with:
-          ref: ${{ env.ISLAND_PREVIEW_SHA }}
+          ref: ${{ env.ISLAND_PREVIEW_REF }}
           persist-credentials: false
+      - name: Record the Island revision
+        run: |
+          revision=$(git rev-parse HEAD)
+          echo "Island build [$revision]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$revision)" >> "$GITHUB_STEP_SUMMARY"
       - uses: ./.github/actions/setup-toolchain
       - name: Build and test the launcher before using credentials
         run: |

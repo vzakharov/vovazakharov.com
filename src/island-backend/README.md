@@ -45,9 +45,12 @@ without an account. Reload, retry or rejoin until shutdown. Leaving only
 disconnects your browser. The owner can choose **Cancel workflow** on the
 running GitHub Action to request early cleanup.
 
-If main lacks the backend, its workflow uses the commit pinned in
-`ISLAND_PREVIEW_SHA` for the renderer, Worker and guest page. Update that pin on
-main to launch a newer preview.
+Until the backend lands on main, the workflow checks out the latest commit
+on this repository’s `codex/island-flight` branch. Each run uses that checkout
+for the renderer, Worker, guest page and cleanup. The run summary links to the
+exact commit. Pushing a fix updates the next launch without touching a running
+flight. Keep write access to this branch restricted to trusted maintainers
+because its launcher uses the flight credentials.
 
 Before ordering, the runner records a random label and arms a Cloudflare Durable
 Object alarm. The runner and the alarm independently request removal and verify
