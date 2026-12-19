@@ -17,6 +17,7 @@
   "dice": [],
   "nature": ["scene", "gpu", "dice"],
   "island": ["scene", "gpu", "dice", "nature"],
+  "island-backend": ["island"],
   "unsquatted": ["shell"],
   "cube": ["scene", "gpu", "dice", "nature"],
   "cube-backend": ["cube"],
