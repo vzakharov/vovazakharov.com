@@ -17,10 +17,10 @@ on:
         default: auto
         required: false
 
-# While main lacks the backend, use a fixed snapshot of #309 for both jobs.
-# Never accept a branch, PR number or arbitrary ref as a dispatch input.
+# The launcher runs with secrets. Keep its preview ref fixed here,
+# independent of dispatch inputs.
 env:
-  ISLAND_PREVIEW_SHA: '90302bc5c381153df147b43f56968162d21cf271'
+  ISLAND_PREVIEW_REF: 'refs/heads/codex/island-flight'
 
 permissions:
   contents: read
@@ -38,12 +38,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Use the pinned Island preview while the backend is absent
+      - &island-preview
+        name: Use the Island branch while the backend is absent
         if: hashFiles('src/island-backend/**') == ''
         uses: actions/checkout@v4
         with:
-          ref: ${{ env.ISLAND_PREVIEW_SHA }}
+          ref: ${{ env.ISLAND_PREVIEW_REF }}
           persist-credentials: false
+      - &island-revision
+        name: Record the Island revision
+        run: |
+          revision=$(git rev-parse HEAD)
+          echo "Island build [$revision]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$revision)" >> "$GITHUB_STEP_SUMMARY"
       - uses: ./.github/actions/setup-toolchain
       - run: |
           pnpm check:masd
@@ -54,6 +60,7 @@ jobs:
             src/island-backend/scripts/*.test.ts \
             src/island-backend/app/api/lease.test.ts \
             src/island/features/flight/model/stats.test.ts \
+            src/island/pages/guest/model/commands.test.ts \
             src/island/pages/island/model/remote-eye.test.ts \
             src/island/pages/island/ui/time-keys.test.ts
           bash -n src/island-backend/scripts/desktop.sh
@@ -87,12 +94,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Use the pinned Island preview while the backend is absent
-        if: hashFiles('src/island-backend/**') == ''
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ env.ISLAND_PREVIEW_SHA }}
-          persist-credentials: false
+      - *island-preview
+      - *island-revision
       - uses: ./.github/actions/setup-toolchain
       - name: Build and test the launcher before using credentials
         run: |
