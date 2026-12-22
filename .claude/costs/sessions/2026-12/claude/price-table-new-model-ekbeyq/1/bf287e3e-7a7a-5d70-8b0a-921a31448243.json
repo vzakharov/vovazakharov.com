@@ -337,10 +337,10 @@
     }
   ],
   "telemetry": {
-    "events": 305,
-    "matched": 192,
-    "matchedTableUsd": 30.789014800000007,
-    "matchedEventUsd": 30.789014800000007,
+    "events": 306,
+    "matched": 193,
+    "matchedTableUsd": 30.863720000000008,
+    "matchedEventUsd": 30.863720000000008,
     "unseen": {
       "web_search_tool": {
         "inputTokens": 419829,
@@ -402,10 +402,22 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".json": 24,
-    ".md": 8,
-    ".py": 775,
-    ".tex": 594,
-    ".bib": 225
+    ".json": 38,
+    ".md": 56,
+    ".staged": 434,
+    ".yml": 5,
+    ".gitignore": 3,
+    ".ts": 1675,
+    ".yaml": 277,
+    ".sh": 1,
+    ".tsx": 21,
+    ".tex": 683,
+    ".py": 776,
+    ".jsonl": 228,
+    ".svg": 4,
+    ".dat": 108,
+    ".bbl": 196,
+    ".bib": 225,
+    ".scss": 29
   }
 }
