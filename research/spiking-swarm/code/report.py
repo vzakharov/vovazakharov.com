@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from statistics import mean, stdev
 
+from masks import SHARES, mask_seeds
+
 HERE = Path(__file__).parent
 OUT = HERE.parent / "generated"
 parser = argparse.ArgumentParser(description=__doc__)
@@ -53,7 +55,7 @@ def write(name, lines):
 def live(share):
     """Every divisor must be compared on exactly the same damage masks."""
     found = pick(exp="live", share=share, k=3)
-    expected = list(range(1, 6 if share == 0.3 else 4))
+    expected = list(mask_seeds(share))
     baselines = [pick(exp="dead", share=share, k=3, homeo=h) for h in (0, 1)]
     for group in [found, *baselines]:
         if sorted(r["seed"] for r in group) != expected:
@@ -133,7 +135,7 @@ def sweep():
     head = ["share"] + [f"{m}{k}{h}{s}" for k, h in names for m in ("same", "right") for s in ("", "sd")]
     base = 100 * pick(exp="dead", healthy=1)[0]["right"]
     out = [" ".join(head), " ".join(["0"] + ["100", "0", f"{base:.2f}", "0"] * len(names))]
-    for share in (0.1, 0.2, 0.3, 0.4, 0.5):
+    for share in SHARES:
         cells = [f"{100 * share:.0f}"]
         for k, h in names:
             found = live(share) if h == "live" else pick(exp="dead", share=share, k=k, homeo=h)

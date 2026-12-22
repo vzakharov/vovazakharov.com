@@ -12,6 +12,8 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from masks import SHARES, mask_seeds
+
 HERE = Path(__file__).parent
 lost = "loss=.1 k=3"
 swarms = {
@@ -27,8 +29,8 @@ swarms = {
 runs = [["levels.py", "15"], ["chatter.py"], ["exact.py"]]
 for name, (options, seeds) in swarms.items():
     runs += [["swarm.py", name, *options.split(), f"seed={s}"] for s in range(1, seeds + 1)]
-for share in (0.1, 0.2, 0.3, 0.4, 0.5):
-    runs += [["dead.py", str(share), str(s)] for s in range(1, 6 if share == 0.3 else 4)]
+for share in SHARES:
+    runs += [["dead.py", str(share), str(s)] for s in mask_seeds(share)]
 for share in (0.1, 0.3):
     runs += [["liars.py", str(share), str(s)] for s in range(1, 6)]
 for script in ("relearn.py", "settled.py"):

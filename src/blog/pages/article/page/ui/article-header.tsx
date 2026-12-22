@@ -76,6 +76,7 @@ export function ArticleHeader({
   mark,
 }: ArticleHeaderProps) {
   const { frontmatter, collection, slug, variant, authored, route } = document;
+  const { authoredIn, printable } = COLLECTIONS[collection];
   const locale = document.locale ?? SITE_CONFIG.locale;
 
   const lede = (
@@ -130,13 +131,9 @@ export function ArticleHeader({
           </Group>
 
           <Group gap={16} wrap="wrap">
-            <FileLink {...authored}>
-              .{COLLECTIONS[collection].authoredIn}
-            </FileLink>
-            {COLLECTIONS[collection].printable && (
-              <FileLink {...pageFile(route, 'pdf')}>.pdf</FileLink>
-            )}
-            {COLLECTIONS[collection].authoredIn === 'tex' && (
+            <FileLink {...authored}>.{authoredIn}</FileLink>
+            {printable && <FileLink {...pageFile(route, 'pdf')}>.pdf</FileLink>}
+            {authoredIn === 'tex' && (
               <TextLink
                 href={researchUrl(slug)}
                 size="sm"

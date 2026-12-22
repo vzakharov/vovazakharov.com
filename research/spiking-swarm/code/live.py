@@ -6,10 +6,11 @@ Zero is the fallback for a missing piece. No calibration or gain fitting.
 """
 
 from gpt2 import evaluate, hosts, setf, show, test
+from masks import SHARES, mask_seeds
 
 healthy = evaluate(test)
-for share in (0.1, 0.2, 0.3, 0.4, 0.5):
-    for seed in range(1, 6 if share == 0.3 else 4):
+for share in SHARES:
+    for seed in mask_seeds(share):
         copies = hosts(3, share, seed)
         setf([lambda a, present=c.any(0): a * present for c in copies])
         show(
