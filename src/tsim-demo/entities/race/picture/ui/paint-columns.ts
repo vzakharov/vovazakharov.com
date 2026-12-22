@@ -12,7 +12,7 @@ import {
   type Race,
   ringAt,
   standing,
-} from '../../rules';
+} from '../../rulebook';
 import { circle, fill, glow, letter, stroke, thin } from './brush';
 import type { Look } from './look';
 
@@ -86,27 +86,43 @@ function paintWord(
 
 const isGate = (placed: Point): placed is Gate => 'word' in placed;
 
+/** Pixels a layer's number fades over as it comes to an edge of the picture, so none is cut in half. */
+const NUMBER_FADES = 30;
+
+/** The number of the layer in `column`, under it. `left` is where the picture starts on the track. */
+function paintNumber(
+  brush: CanvasRenderingContext2D,
+  { view }: Race,
+  { palette, labelFont, numbersAt, says }: Look,
+  column: number,
+  left: number,
+) {
+  const number = `${says.layer} ${String(layerOf(column))}`;
+  const at = column * view.layer;
+  brush.font = `500 14px ${labelFont}`;
+  brush.textAlign = 'center';
+  const margin =
+    Math.min(at - left, left + view.across - at) -
+    brush.measureText(number).width / 2;
+  if (margin <= 0) return;
+  brush.fillStyle = thin(
+    palette.labelInk,
+    0.62 * Math.min(1, margin / NUMBER_FADES),
+  );
+  brush.fillText(number, at, view.fullHeight - numbersAt);
+}
+
 /** The neurons and the words in the picture, and each layer's number under it. */
 export function paintColumns(
   brush: CanvasRenderingContext2D,
   race: Race,
   look: Look,
   { from, to }: Ranged,
+  left: number,
 ) {
-  const { palette, labelFont, numbersAt, says } = look;
-  const { view } = race;
+  const { palette } = look;
   for (let column = from; column <= to; column += 1) {
-    const layer = layerOf(column);
-    if (layer > 0) {
-      brush.font = `500 14px ${labelFont}`;
-      brush.textAlign = 'center';
-      brush.fillStyle = thin(palette.labelInk, 0.62);
-      brush.fillText(
-        `${says.layer} ${String(layer)}`,
-        column * view.layer,
-        view.fullHeight - numbersAt,
-      );
-    }
+    if (layerOf(column) > 0) paintNumber(brush, race, look, column, left);
     for (const [i, placed] of standing(race, column).entries()) {
       const at = [across(race, column, placed), down(race, placed)] as const;
       const { flash } = ringAt(race, column, i);

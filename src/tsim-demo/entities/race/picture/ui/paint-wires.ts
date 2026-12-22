@@ -11,7 +11,7 @@ import {
   type Wire,
   wireAhead,
   wiresFrom,
-} from '../../rules';
+} from '../../rulebook';
 import { stroke, thin } from './brush';
 import type { Look } from './look';
 

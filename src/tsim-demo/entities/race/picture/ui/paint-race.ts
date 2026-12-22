@@ -1,4 +1,4 @@
-import { alongNow, type Race, spotOfRider, YOUR_PLACE } from '../../rules';
+import { alongNow, type Race, spotOfRider, YOUR_PLACE } from '../../rulebook';
 import { thin } from './brush';
 import { layFog } from './fog';
 import type { Look } from './look';
@@ -49,7 +49,7 @@ export function paintRace(
   brush.lineCap = 'round';
   paintWires(brush, race, look, inSight);
   paintSpikes(brush, race, look, inSight);
-  paintColumns(brush, race, look, inSight);
+  paintColumns(brush, race, look, inSight, left);
   paintRider(brush, race, friend, look, left);
   paintRider(brush, race, you, look, left);
   brush.restore();

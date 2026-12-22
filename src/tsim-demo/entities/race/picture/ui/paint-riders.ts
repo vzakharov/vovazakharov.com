@@ -8,7 +8,7 @@ import {
   runOf,
   spotOfRider,
   sure,
-} from '../../rules';
+} from '../../rulebook';
 import { circle, fill, glow, letter, stroke, thin } from './brush';
 import type { Look } from './look';
 

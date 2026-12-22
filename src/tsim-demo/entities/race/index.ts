@@ -7,17 +7,20 @@ export {
 } from './picture';
 export {
   advance,
+  COLUMNS,
   type Frame,
   frameOf,
   jump,
   newRace,
   type News,
   PACE,
+  play,
   type Race,
   setMidway,
   setTraffic,
   steer,
   type Told,
   turnBack,
+  type WithTraffic,
   YOUR_PLACE,
-} from './rules';
+} from './rulebook';

@@ -1,4 +1,4 @@
-import type { Who } from '../../rules';
+import type { Who } from '../../rulebook';
 
 /** An ink that leaves the canvas bare, so whatever is behind it shows. */
 export const BARE = 'bare';
@@ -72,7 +72,7 @@ const PAPER_LIGHT: Palette = {
   danger: '#6a4ce2',
   you: '#f47230',
   friend: '#257de0',
-  labelInk: '#666666',
+  labelInk: '#333333',
   wordInk: '#000000',
 };
 
@@ -87,7 +87,7 @@ const PAPER_DARK: Palette = {
   danger: '#9a84f5',
   you: '#f47230',
   friend: '#4a97f0',
-  labelInk: '#a3a3a3',
+  labelInk: '#e6e6e6',
   wordInk: '#ededed',
 };
 

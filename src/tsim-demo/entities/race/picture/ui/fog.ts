@@ -2,7 +2,7 @@ import { clamp, lerp, smooth } from '@/scene/shared/lib/ease';
 
 import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 
-import type { Race } from '../../rules';
+import type { Race } from '../../rulebook';
 
 const ACROSS = 256;
 const DOWN = 128;

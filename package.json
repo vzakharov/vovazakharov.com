@@ -31,6 +31,8 @@
     "shoot:air": "tsx src/nature/scripts/air-frames.ts",
     "rivers:island": "tsx src/island/scripts/river-maps.ts",
     "shoot:island": "tsx src/island/scripts/shoot-island.ts",
+    "shoot:tsim": "scripts/in-site.sh vova tsx --conditions=react-server src/tsim-demo/scripts/shoot-tsim.ts",
+    "measure:tsim": "scripts/in-site.sh vova tsx --conditions=react-server src/tsim-demo/scripts/measure-tsim.ts",
     "spectrum:island": "tsx src/island/scripts/earth-spectrum.ts",
     "play:mushrooms": "tsx src/mushrooms/scripts/play-mushrooms.ts",
     "sweep:mushrooms": "tsx src/mushrooms/scripts/sweep-mushrooms.ts",

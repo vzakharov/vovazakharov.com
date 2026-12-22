@@ -1,4 +1,5 @@
 export { COLUMNS, PACE } from './config/settings';
+export { play } from './model/bot';
 export { sure } from './model/chance';
 export { type Frame, frameOf, YOUR_PLACE } from './model/frame';
 export type { Wire } from './model/net';
@@ -11,6 +12,7 @@ export type {
   Spike,
   Told,
   Who,
+  WithTraffic,
 } from './model/race-state';
 export { heightOf, jump, turnBack } from './model/riding';
 export { choiceAhead, steer, wireAhead } from './model/steering';

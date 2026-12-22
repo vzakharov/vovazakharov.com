@@ -37,7 +37,7 @@ parent. `PAGE_ROUTES.tsimDemo` puts it in the sitemap. The router is
 `sites/vova/app/(game)/tsim-demo/page.tsx`, one re-export, on kernel's bare
 layout like the other games.
 
-- **`entities/race/rules/`** — the rules as they are now, no change in play. The
+- **`entities/race/rulebook/`** — the rules as they are now, no change in play. The
   toy keeps the whole race in module variables; here it is one `Race` value
   passed to every function.
 - **Every random draw goes through `dice`'s `roll`**, addressed by what it is

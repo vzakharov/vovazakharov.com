@@ -1,4 +1,4 @@
-import type { Who } from '../../rules';
+import type { Who } from '../../rulebook';
 import type { Palette } from '../config/palettes';
 
 /** How a race is drawn: everything about it that is no part of the race itself. */

@@ -113,29 +113,33 @@ export type Told = {
   lessons: Record<Who, number>;
 };
 
-/** One race, which every rule changes in place. */
-export type Race = Told & {
-  rolled: RaceRolls;
-  /** What the player at this screen sees it through. No rule reads it. */
-  view: Frame;
-  /** Seconds that have passed since the last tick. */
-  owed: number;
-  net: Net;
+export type WithTraffic = {
   /** How many times normal traffic. */
   traffic: number;
-  /** One column of words per run, and which run is the newest. */
-  words: WordColumn[];
-  newest: number;
-  /** The wires in and out of the words, and what each neuron sends and holds, by column. */
-  wordWires: Map<number, Wire[]>;
-  kinds: Map<number, SpikeKind[]>;
-  rings: Map<number, Ring[]>;
-  you: Rider;
-  friend: Rider;
-  spikes: Spike[];
-  /** The last column with spikes on its wires. */
-  filled: number;
-  steering: PlayerSteering;
-  /** How far you have ridden, in pixels, for the fog to drift by. */
-  ridden: number;
 };
+
+/** One race, which every rule changes in place. */
+export type Race = Told &
+  WithTraffic & {
+    rolled: RaceRolls;
+    /** What the player at this screen sees it through. No rule reads it. */
+    view: Frame;
+    /** Seconds that have passed since the last tick. */
+    owed: number;
+    net: Net;
+    /** One column of words per run, and which run is the newest. */
+    words: WordColumn[];
+    newest: number;
+    /** The wires in and out of the words, and what each neuron sends and holds, by column. */
+    wordWires: Map<number, Wire[]>;
+    kinds: Map<number, SpikeKind[]>;
+    rings: Map<number, Ring[]>;
+    you: Rider;
+    friend: Rider;
+    spikes: Spike[];
+    /** The last column with spikes on its wires. */
+    filled: number;
+    steering: PlayerSteering;
+    /** How far you have ridden, in pixels, for the fog to drift by. */
+    ridden: number;
+  };
