@@ -23,7 +23,7 @@ swarms = {
     "3 copies, totals, 30% dead": (f"{lost} total=1 dead=.3", 5),
     "3 copies, totals, 30% dead, homeostasis": (f"{lost} total=1 dead=.3 homeo=1", 5),
 }
-runs = [["levels.py", "15"], ["chatter.py"]]
+runs = [["levels.py", "15"], ["chatter.py"], ["exact.py"]]
 for name, (options, seeds) in swarms.items():
     runs += [["swarm.py", name, *options.split(), f"seed={s}"] for s in range(1, seeds + 1)]
 for share in (0.1, 0.2, 0.3, 0.4, 0.5):

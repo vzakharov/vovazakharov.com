@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 749561,
+    "inputTokens": 750193,
     "cacheWrite5mTokens": 218541,
-    "cacheWrite1hTokens": 752851,
-    "cacheReadTokens": 22354816,
-    "outputTokens": 292319,
-    "thinkingTokens": 118936,
-    "responses": 182,
-    "costUsd": 15.837452639999997
+    "cacheWrite1hTokens": 784732,
+    "cacheReadTokens": 24595034,
+    "outputTokens": 304869,
+    "thinkingTokens": 124080,
+    "responses": 194,
+    "costUsd": 16.781450980000002
   },
   "estimate": {
     "at": "2026-12-22T07:21:09.932Z",
@@ -64,24 +64,24 @@
   },
   "sessionId": "bf287e3e-7a7a-5d70-8b0a-921a31448243",
   "branch": "claude/price-table-new-model-ekbeyq",
-  "cwd": "/home/user/vovazakharov.com/writing/arxiv/spiking-swarm",
+  "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "Curious: is there any one-to-one correspondence/transformation algorithm from usual to spiking neural networks? In other words, given a known architecture and w…",
   "prs": [],
   "url": "https://claude.ai/code/session_01DaohkC8oJKTeGrYruDH4S1",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-22T05:14:55.618Z",
-  "lastResponseAt": "2026-12-22T07:21:13.320Z",
+  "lastResponseAt": "2026-12-22T07:28:39.155Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 169,
+    "inputTokens": 190,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 752851,
-    "cacheReadTokens": 16490655,
-    "outputTokens": 190036,
-    "thinkingTokens": 99829,
-    "responses": 82,
-    "costUsd": 12.141589600000001
+    "cacheWrite1hTokens": 784732,
+    "cacheReadTokens": 18717629,
+    "outputTokens": 202190,
+    "thinkingTokens": 104973,
+    "responses": 92,
+    "costUsd": 13.085196400000001
   },
   "subagents": {
     "inputTokens": 32,
@@ -105,24 +105,24 @@
       "costUsd": 1.0389635000000002
     },
     "claude-opus-5-6/standard": {
-      "inputTokens": 24045,
+      "inputTokens": 24066,
       "cacheWrite5mTokens": 213852,
-      "cacheWrite1hTokens": 641256,
-      "cacheReadTokens": 19887117,
-      "outputTokens": 207904,
-      "thinkingTokens": 91249,
-      "responses": 96,
-      "costUsd": 14.459284399999998
+      "cacheWrite1hTokens": 673137,
+      "cacheReadTokens": 22114091,
+      "outputTokens": 220058,
+      "thinkingTokens": 96393,
+      "responses": 106,
+      "costUsd": 15.4028912
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 724402,
+      "inputTokens": 725013,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 159704,
-      "outputTokens": 50335,
+      "cacheReadTokens": 172948,
+      "outputTokens": 50731,
       "thinkingTokens": 0,
-      "responses": 69,
-      "costUsd": 0.33920474
+      "responses": 71,
+      "costUsd": 0.33959628000000003
     }
   },
   "warnings": [],
@@ -190,10 +190,10 @@
     }
   ],
   "telemetry": {
-    "events": 182,
-    "matched": 100,
-    "matchedTableUsd": 14.336248000000001,
-    "matchedEventUsd": 14.336248000000001,
+    "events": 193,
+    "matched": 109,
+    "matchedTableUsd": 15.2214472,
+    "matchedEventUsd": 15.2214472,
     "unseen": {
       "web_search_tool": {
         "inputTokens": 334440,
@@ -206,14 +206,14 @@
         "costUsd": 0.28537
       },
       "agent_classifier": {
-        "inputTokens": 10918,
+        "inputTokens": 11529,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 159704,
-        "outputTokens": 5962,
+        "cacheReadTokens": 172948,
+        "outputTokens": 6358,
         "thinkingTokens": 0,
-        "responses": 24,
-        "costUsd": 0.00566984
+        "responses": 26,
+        "costUsd": 0.00606138
       },
       "prompt_suggestion": {
         "inputTokens": 5929,
@@ -256,7 +256,9 @@
   "threadPosts": {},
   "branchLines": {
     ".json": 24,
-    ".md": 219,
-    ".py": 553
+    ".md": 8,
+    ".py": 741,
+    ".tex": 552,
+    ".bib": 225
   }
 }

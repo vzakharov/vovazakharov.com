@@ -66,9 +66,9 @@ constant and is wired in rather than sent.
 If no message is lost, the network must settle on the same answer as a quantized
 GPT-2 computed layer by layer. The first layer's input never changes, so its
 units settle on the right counts; after that the second layer's input stops
-changing, and so on up. Order and delay affect the route but not the
-destination. This also gives us a cheap way to study larger samples, by computing
-the settled state directly.
+changing, and so on up. Order and delay affect the route and, floating-point
+rounding aside, not the destination. This also gives us a cheap way to study
+larger samples, by computing the settled state directly.
 
 \paragraph{Measurement.}
 We report three numbers on the WikiText-2 test set \citep{merity2016}: how often
