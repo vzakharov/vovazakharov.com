@@ -35,8 +35,6 @@ public/papers/            # what the site serves, written by `pnpm content:tex`
   <slug>/<name>.{light,dark}.svg
 ```
 
-The page links the research folder as “source”, beside the two files.
-
 - **Frontmatter is the file's opening comments**, a `% ---` line at either end,
   since LaTeX has no block for metadata. The title is `\title`.
 - **Every path in a paper starts from its own folder**, which is where it

@@ -34,6 +34,7 @@ src/music/scripts/vet-songs.sh  # song checks, when a song moved │
 pnpm content:og <site> --check # social cards, hashes only, a site each │
 pnpm content:drawings maya --check # each drawing's per-language copy │
 pnpm content:tex vova --check   # papers' PDFs and plots, hashes only │
+python3 research/spiking-swarm/code/report.py --check # its tables vs. its results │
 pnpm music:masters check              # song masters' tags, hashes only │
 pnpm content:pdf vova --cv-pages --from-out # CV page ceiling  │
 pnpm worker:cube --dry-run      # the cube's Worker bundles     │

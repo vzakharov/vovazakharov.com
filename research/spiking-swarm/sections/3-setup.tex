@@ -49,7 +49,7 @@ dead. We compare it with three repair rules that use unlabelled text.
     of the three copies of each unit. Starting with equal weights, we
     multiply by this matrix, clip negative entries to zero and normalize
     to unit length, 40 times. We then scale the weights to sum to one
-    wherever possible. This is a batch calculation on healthy inputs.
+    wherever possible.
   \item \textbf{Relearning.} Each layer keeps statistics of its neurons'
     activity on about 12,000 tokens recorded while healthy. When some
     neurons disappear, the survivors' outgoing weights are refitted, by ridge

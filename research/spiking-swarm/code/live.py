@@ -1,8 +1,8 @@
 """Ordinary activations with exact knowledge of which copies survived.
 
 Run on the same passages and damage masks as dead.py. Every surviving copy
-sends the same value, so their average is that value if any copy survives.
-Zero is the fallback for a missing piece. No calibration or gain fitting.
+sends the same value, so their average is that value if any copy survives, and
+zero if none does.
 """
 
 from gpt2 import evaluate, hosts, setf, show, test

@@ -39,8 +39,8 @@ setf([rec(i) for i in range(len(sites))])
 run_only(text("train", 3))
 W = []
 for c in C:
-    # Nonnegative power iteration on a batch of healthy, locally shifted inputs.
-    # The historical log calls this Oja. No online weight updates are made.
+    # Nonnegative power iteration, in one batch over healthy, locally shifted
+    # inputs. The label names Oja's rule, which updates the weights online.
     w = torch.ones(c.shape[0], k)
     for _ in range(40):
         w = torch.einsum("icd,id->ic", c, w).clamp_min(0)

@@ -45,8 +45,8 @@ T=1 OUT="$out/live.jsonl" python live.py
 
 Each individual script appends to `OUT` if set. Compare the `exp=live` rows at
 `share=0.3` with `exp=dead`, `k=3` at the same seed. The two values of `homeo`
-select the fixed divisor (0) and recalibration (1). The control knows the true
-mask. It has no heartbeat or failure detector to pay for.
+select the fixed divisor (0) and recalibration (1). The control is told the true
+mask, at no cost in messages.
 
 For spikes, `settled.py` takes a seed and runs all three ways of listening at
 30% dead. `swarm.py` takes `known=1` to average the survivors while messages are
@@ -70,9 +70,9 @@ A successful full run replaces `results.jsonl`. From the repository root,
 - `right` and `same` are fractions. The report converts them to percentages.
   `ppl` is perplexity. The first six 512-token test blocks give 3,066
   predictions. Timed runs score two 160-token blocks per seed, giving 318.
-- `liars.py` circularly shifts activations within a block. The historical
-  `hebb=1` rows say “Oja” in their names. The code uses batch covariance
-  weighting and can read later positions through wraparound.
+- `liars.py` circularly shifts activations within a block, so the first
+  positions read later ones. The `hebb=1` rows are named after Oja's rule and
+  measure batch covariance weighting.
 - `swarm.py` records each round as a count of unit updates and agreement rounded
   to four decimals. `per_neuron` divides the update count by the number of units
   and text tokens before replication, failure and delivery. Use the row’s final
