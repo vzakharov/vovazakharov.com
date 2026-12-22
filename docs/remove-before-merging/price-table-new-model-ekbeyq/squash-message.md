@@ -1,36 +1,36 @@
 Proposed squash body:
 
 ```
-This adds a research paper and the way the site serves one. "Fire and
-Forget" asks whether a language model could run on strangers' computers,
-each holding a few of its neurons, if the neurons talk in spikes and
-nobody waits for anybody. It simulates that with GPT-2 small. With three
-copies of every neuron and 30% of machines dead, accuracy on the next
-token falls from 35.3% to 17.1% if receivers keep dividing by three.
-Averaging the known survivors gives 34.1%, and turning faded inputs back
-up gives 33.4% without knowing who survived. Spikes show the same
-pattern. There, losing 10% of messages breaks the net unless each one
-carries a running total instead of an increment.
+"Fire and Forget" asks whether a language model could run on strangers'
+computers, each holding a few of its neurons, if the neurons talk in
+spikes and nobody waits for anybody. It simulates that with GPT-2 small.
 
-/papers renders a paper's LaTeX as a page, in the reader's theme, with
-the .tex and the typeset PDF at the same address, as case studies have
-their markdown. A collection now names the markup it is written in, and
-a converter turns TeX into the tree the markdown pipeline already
-produces. A macro it does not know fails the build, so nothing reaches a
-reader as source or vanishes.
-
-The PDF, the reference list and the plots in both colour schemes are
-committed, because the deploy has no TeX. `pnpm content:tex vova` makes
-them, and vet fails when they no longer match their sources. The
-experiments' code, with its versions pinned, and the raw result of every
-run sit beside the paper. Its tables and plot data are generated from
-them, and vet holds those to match too.
+With three copies of every neuron and 30% of machines dead, accuracy on
+the next token falls from 35.3% to 17.1% if receivers keep dividing by
+three. Averaging the known survivors gives 34.1%. A receiver that knows
+only how loud each neuron used to be, and turns faded ones back up,
+gets 33.4%. Spikes show the same pattern. They also break when 10% of
+messages are lost, unless each message carries a running total instead
+of an increment.
 
 The paper credits Claude for the experiments and drafting, and Codex for
 the survivors comparison and revision, under "Use of AI". Neither is an
-author, as arXiv, ICMJE and NeurIPS ask. Both conversations are kept
-under docs/papers/. `scripts/publish-transcript.py` writes such a copy
-and refuses one that still holds an address, a machine path or a key.
+author, as arXiv, ICMJE and NeurIPS ask.
+
+research/spiking-swarm/ holds what the paper is made from: its LaTeX,
+the code with versions pinned, the raw result of every run, and both
+conversations it came out of. Its tables and plot data are generated
+from the results, and vet fails when they stop matching.
+
+The site learns to serve TeX for it. /papers/spiking-swarm is a page in
+the reader's theme, with the .tex, the typeset PDF and a link to the
+research folder in its header. A TeX command the converter does not know
+fails the build, so nothing reaches a reader as source or vanishes. The
+deploy has no TeX, so `pnpm content:tex vova` makes the served files,
+and they are committed.
+
+`scripts/publish-transcript.py` writes a paper's transcripts, and
+refuses a text that still holds an address, a machine path or a key.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

@@ -111,15 +111,17 @@ The appeal is that a spiking neuron does not wait for anyone. It sends a click
 when it has something to say, and whoever is listening adds the click up. If a
 language model ran that way, every machine in the swarm could fire and forget.
 The trouble is that a network of volunteers loses messages, that volunteers
-leave without saying so, and that some of them may send nonsense.
+leave without saying so, and that some of them may send nonsense or deliberate
+lies.
 
-Brains put up with similar conditions. At individual contacts between
+Spiking neurons are modeled on the ones in a brain, and a brain also has to work
+with unreliable parts. At individual contacts between
 hippocampal neurons, more than half of the arriving impulses fail to produce any
-response \citep{allen1994}, and people recover considerably better from damage
-that grows slowly than from damage that comes all at once \citep{desmurget2007}.
-These observations suggest trying two things in a trained network.
-We give each piece several copies and let receivers adjust what they
-hear using local measurements, without labels.
+response \citep{allen1994}. People also recover considerably better from damage
+that grows slowly than from damage that comes all at once \citep{desmurget2007},
+which leaves the rest of the brain time to adjust. A brain has cells to spare,
+and it adapts. We try both in a trained network: each piece gets several copies,
+and receivers adjust what they hear using local measurements, without labels.
 
 The experiments use GPT-2 small, cut into 720 pieces and run as a simulation on
 one computer. Four findings stand out.
@@ -600,15 +602,15 @@ output layer, and it leaves open who could pause the system. But the
 homeostatic rule cannot tell a machine that crashed from a machine that
 somebody unplugged on purpose. It compensates for both alike.
 
-One can find that attractive. If something like a mind ever lived in such a
-network, then ending it because it seemed purposeless or unhappy would be hard to
-defend, as people go through such periods too and nobody proposes a vote on
-them. One can also hold that nobody can yet tell what such a system
-wants or will do, and that it should therefore be possible to stop it. The two
-views are closer than they look if stopping means a pause, with weights and
-state saved and a way back, and if the bar for doing it is high. We do not settle
-the question here. It should be decided on purpose, by the people who would live
-with the answer, before fault tolerance decides it for them.
+Whether that is a virtue depends on what the network runs. A model that does
+harm has to be stoppable, and a swarm like this would run on after many of its
+hosts had pulled out. A model whose existence matters to itself would be wronged
+by whoever pulled the plug, and the swarm would protect it. Nobody can yet tell
+reliably whether either is true of a given model, and a mistake is costly both
+ways. A stop that saves the weights and the state costs
+less when it is mistaken, because it can be undone. Who may order one is a
+decision for people to make before they build such a swarm, since the repair
+rule will otherwise make it for them.
 
 \section{Limitations}
 
@@ -686,20 +688,26 @@ table rows and plot data. The paper itself starts at \path{paper.tex}, and
 
 \section*{Use of AI}
 
-The author proposed a volunteer-hosted spiking model and asked whether
-copies and plasticity could take the place of voting. Anthropic's Claude
-Opus 5.6, through Claude Code, chose the failure modes and repair rules,
-proposed bursts and running totals, wrote and ran the original simulations,
-prepared the figures, searched the literature and drafted the paper under
-the author's direction.
+This work was done in conversation with Claude Opus 5.6, an AI model made by
+Anthropic, used through its coding agent, Claude Code. The idea of a
+volunteer-hosted spiking model, and of relying on copies and plasticity in place
+of voting, is the author's. Claude chose the failures to simulate and the repair
+rules, proposed bursts and running totals, wrote and ran the original
+simulations, drew the figures, searched the literature, and drafted the text,
+which the author directed and commented on.
 
-During review, Claude proposed averaging the surviving copies. OpenAI's
-GPT-6.3 Astra, through Codex, implemented and ran that control for ordinary
-activations, repeated selected experiments, checked the analysis and
-selected sources, revised the claims and drafted the further work section.
-Claude then ran the control for spikes and edited that section. Scripts
-generate the tables and plot data from the logged runs. These AI checks cover only
-part of the work. The author takes responsibility for the paper.
+The draft was then reviewed in a second conversation, with OpenAI's GPT-6.3
+Astra, used through its coding agent, Codex. It repeated selected experiments,
+checked the analysis and some of the sources, corrected claims, and drafted the
+further work section. It also ran the comparison with averaged survivors, which
+Claude had proposed, for ordinary activations. Claude ran it for spikes and
+edited the new section.
+
+The numbers in the tables and plots are written by a script from the logged
+results, so none was typed by hand there. The checks by either model cover only
+part of the work, and no other person has reviewed it. An AI model cannot answer
+for a paper, so both are credited here and not listed as authors, and
+responsibility for the contents is the author's.
 
 
 \bibliographystyle{unsrtnat}

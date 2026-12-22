@@ -1,0 +1,11 @@
+{
+  "pr": 316,
+  "verdicts": [
+    {
+      "comment": 5014247503,
+      "about": "Compare the repair rules with simply averaging the copies that survived",
+      "verdict": 0.95,
+      "why": "Taken whole: Codex ran it for ordinary activations while reviewing, the operator said 'okay let's do it' to the spiking half, and the paper's main claim was rewritten around the result. On the thread they only asked whether it had been handled."
+    }
+  ]
+}

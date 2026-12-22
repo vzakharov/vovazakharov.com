@@ -11,15 +11,17 @@ The appeal is that a spiking neuron does not wait for anyone. It sends a click
 when it has something to say, and whoever is listening adds the click up. If a
 language model ran that way, every machine in the swarm could fire and forget.
 The trouble is that a network of volunteers loses messages, that volunteers
-leave without saying so, and that some of them may send nonsense.
+leave without saying so, and that some of them may send nonsense or deliberate
+lies.
 
-Brains put up with similar conditions. At individual contacts between
+Spiking neurons are modeled on the ones in a brain, and a brain also has to work
+with unreliable parts. At individual contacts between
 hippocampal neurons, more than half of the arriving impulses fail to produce any
-response \citep{allen1994}, and people recover considerably better from damage
-that grows slowly than from damage that comes all at once \citep{desmurget2007}.
-These observations suggest trying two things in a trained network.
-We give each piece several copies and let receivers adjust what they
-hear using local measurements, without labels.
+response \citep{allen1994}. People also recover considerably better from damage
+that grows slowly than from damage that comes all at once \citep{desmurget2007},
+which leaves the rest of the brain time to adjust. A brain has cells to spare,
+and it adapts. We try both in a trained network: each piece gets several copies,
+and receivers adjust what they hear using local measurements, without labels.
 
 The experiments use GPT-2 small, cut into 720 pieces and run as a simulation on
 one computer. Four findings stand out.
