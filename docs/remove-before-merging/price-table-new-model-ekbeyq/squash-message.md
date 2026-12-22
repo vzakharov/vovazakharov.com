@@ -8,9 +8,9 @@ nobody waits for anybody. It simulates that with GPT-2 small. With three
 copies of every neuron and 30% of machines dead, accuracy on the next
 token falls from 35.3% to 17.1% if receivers keep dividing by three.
 Averaging the known survivors gives 34.1%, and turning faded inputs back
-up gives 33.4% without knowing who survived. Among spikes, losing 10% of
-messages breaks the net unless each one carries a running total instead
-of an increment.
+up gives 33.4% without knowing who survived. Spikes show the same
+pattern. There, losing 10% of messages breaks the net unless each one
+carries a running total instead of an increment.
 
 /papers renders a paper's LaTeX as a page, in the reader's theme, with
 the .tex and the typeset PDF at the same address, as case studies have
@@ -28,8 +28,9 @@ them, and vet holds those to match too.
 
 The paper credits Claude for the experiments and drafting, and Codex for
 the survivors comparison and revision, under "Use of AI". Neither is an
-author, as arXiv, ICMJE and NeurIPS ask. The transcript of the Codex
-review is kept under docs/papers/.
+author, as arXiv, ICMJE and NeurIPS ask. Both conversations are kept
+under docs/papers/. `scripts/publish-transcript.py` writes such a copy
+and refuses one that still holds an address, a machine path or a key.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

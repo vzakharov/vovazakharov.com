@@ -15,7 +15,7 @@ rows = [json.loads(line) for line in (HERE / "results.jsonl").read_text().splitl
 
 def pick(**want):
     """The rows whose facts include every one of `want`; undamaged runs only when asked for."""
-    want = {"healthy": 0} | want
+    want = {"healthy": 0, "known": 0} | want
     found = [r for r in rows if all(r.get(k, 0) == v for k, v in want.items())]
     if not found:
         raise ValueError(f"No measurements for {want}")
@@ -86,8 +86,9 @@ def settled():
     out = [line("Healthy, ordinary numbers", pick(exp="settled", healthy=1)[:1])]
     for facts, label in (
         (dict(k=1), "Spikes, all machines up"),
-        (dict(k=3, homeo=0), r"Spikes, 30\% dead, three copies"),
-        (dict(k=3, homeo=1), r"Spikes, 30\% dead, three copies, homeostasis"),
+        (dict(k=3, homeo=0), r"Spikes, 30\% dead, divide by three"),
+        (dict(k=3, homeo=1), r"Spikes, 30\% dead, homeostasis"),
+        (dict(k=3, known=1), r"Spikes, 30\% dead, average survivors"),
     ):
         out.append(line(label, pick(exp="settled", **facts)))
     write("settled.tex", out)
@@ -99,8 +100,9 @@ SWARMS = {
     "steps": (dict(loss=0.1, k=3), "Three copies, increments"),
     "leak": (dict(loss=0.1, k=3, leak=0.05, homeo=1), "Three copies, increments, leak, homeostasis"),
     "totals": (dict(loss=0.1, k=3, total=1), "Three copies, running totals"),
-    "dead": (dict(loss=0.1, k=3, total=1, dead=0.3), "Three copies, running totals"),
-    "mended": (dict(loss=0.1, k=3, total=1, dead=0.3, homeo=1), "Three copies, running totals, homeostasis"),
+    "dead": (dict(loss=0.1, k=3, total=1, dead=0.3), "Divide by three"),
+    "mended": (dict(loss=0.1, k=3, total=1, dead=0.3, homeo=1), "Homeostasis"),
+    "known": (dict(loss=0.1, k=3, total=1, dead=0.3, known=1), "Average survivors"),
 }
 
 
@@ -120,8 +122,8 @@ def swarms():
     out.append(line("Bursts", swarm_rows("free"), *more))
     out.append(heading("10% of messages lost", 6))
     out += [line(SWARMS[k][1], swarm_rows(k), *more) for k in ("one", "steps", "leak", "totals")]
-    out.append(heading("10% of messages lost, 30% of machines dead", 6))
-    out += [line(SWARMS[k][1], swarm_rows(k), *more) for k in ("dead", "mended")]
+    out.append(heading("10% of messages lost, 30% of machines dead, three copies, running totals", 6))
+    out += [line(SWARMS[k][1], swarm_rows(k), *more) for k in ("dead", "mended", "known")]
     write("swarms.tex", out)
 
 

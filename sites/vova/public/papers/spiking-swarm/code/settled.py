@@ -24,4 +24,5 @@ if seed == 1:
 alive = hosts(3, 0.3, seed)
 run(f"spikes, 30% dead, 3 copies, seed {seed}", alive, ONE, share=0.3, k=3, homeo=0)
 run("   ... + homeostasis", alive, homeostasis(rest, theta, alive, cal, rounds=2), share=0.3, k=3, homeo=1)
+run("   ... + average survivors", alive, survivors(alive), share=0.3, k=3, homeo=0, known=1)
 print(f"[{time.time() - t0:.0f}s]")

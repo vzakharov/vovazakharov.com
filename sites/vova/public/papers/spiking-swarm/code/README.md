@@ -49,6 +49,10 @@ Each individual script appends to `OUT` if set. Compare the `exp=live` rows at
 select the fixed divisor (0) and recalibration (1). The control knows the true
 mask. It has no heartbeat or failure detector to pay for.
 
+For spikes, `settled.py` takes a seed and runs all three ways of listening at
+30% dead. `swarm.py` takes `known=1` to average the survivors while messages are
+in flight. Their rows carry `known=1` in the log.
+
 To run everything, choose the number of simultaneous processes to fit memory.
 Each loads its own model and uses one CPU thread. Start with one process if
 memory is tight.

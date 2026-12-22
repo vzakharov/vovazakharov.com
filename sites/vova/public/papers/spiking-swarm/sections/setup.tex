@@ -29,11 +29,12 @@ the mask once per run and keep it fixed.
 \end{itemize}
 
 \paragraph{What the survivors may do.}
-For ordinary activations we include a control in which receivers know
-exactly which machines survived. They average the live copies of each
-piece, using zero if none survived. Since copies share a computation,
-even a single survivor then gives the full value. We compare this with
-three repair rules that use unlabelled text.
+As a control, we tell receivers exactly which machines survived. They
+average the live copies of each piece. If none survived, they take zero
+for an ordinary activation and the resting level for a spiking one. Since
+copies share a computation, even a single survivor gives the full value
+once its messages arrive. In the spiking runs we use this control at 30\%
+dead. We compare it with three repair rules that use unlabelled text.
 \begin{itemize}
   \item \textbf{Homeostasis.} Each neuron's receivers know how loud it usually
     is, meaning its mean absolute activity (in the spiking runs, its mean
@@ -70,8 +71,9 @@ sends the difference:
   \qquad s \leftarrow s + d .
 \end{equation}
 Receivers take the unit's activity to be $r + \theta h$, where $h$ is the count
-they have heard so far, averaged over the copies. With $B=1$ this is at most one spike
-per round. For bursts we set $B=10^9$, well above the counts observed.
+they have heard so far, averaged over all the copies, dead ones included, except
+in the control above. With $B=1$ this is at most one spike per round. For
+bursts we set $B=10^9$, well above the counts observed.
 
 Everyone acts at once. In each round every unit recomputes its activity from
 whatever it has heard, including half-finished news from units that have not

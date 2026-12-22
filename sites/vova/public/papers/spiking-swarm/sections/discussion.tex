@@ -99,8 +99,8 @@ false alarms, extra bytes and the predictions lost while the receiver
 changes its mind.
 
 \paragraph{What if the last correction goes missing?}
-Let each receiver lose different packets. Drop the last update of a
-burst, then leave the sender quiet. Compare increments, running totals
+Let each receiver lose different packets. Drop the last update a unit
+sends, so that it has nothing more to say. Compare increments, running totals
 and an occasional repeat of the total at the same byte budget. Measure
 how many receivers still hold the wrong count when a token is due.
 
@@ -110,7 +110,10 @@ histories. First score the same held-out passages under each rule,
 varying the passage, failure mask and delivery schedule independently.
 Report paired differences with uncertainty across passages and masks.
 Then let the model generate from its own answers while machines come and
-go. Measure how long recovery takes and how often the next guess changes.
+go and the repair rule keeps running. Measure how long recovery takes.
+After the first different word the two models are reading different texts,
+so ask the healthy one for its guess after the text the damaged one has
+written, and count how often they differ.
 
 \paragraph{When is a smaller piece worth the traffic?}
 Run the same model on the same machines with whole layers and with
@@ -124,7 +127,9 @@ The \href{https://github.com/vzakharov/vovazakharov.com/tree/main/sites/vova/pub
 contains the scripts, instructions, dependency versions and logged results.
 Run \texttt{python report.py} there to rebuild the table rows and plot data.
 The paper starts at \path{sites/vova/public/papers/spiking-swarm.tex}
-and needs the directory of the same name beside it.
+and needs the directory of the same name beside it. The conversations with
+both AI systems are kept as
+\href{https://github.com/vzakharov/vovazakharov.com/tree/main/docs/papers/spiking-swarm/transcripts}{transcripts}.
 
 \section*{Use of AI}
 
@@ -138,6 +143,7 @@ the author's direction.
 During review, Claude proposed averaging the surviving copies. OpenAI's
 GPT-6.3 Astra, through Codex, implemented and ran that control for ordinary
 activations, repeated selected experiments, checked the analysis and
-selected sources, revised the claims and drafted the further work section. Scripts generate the
-tables and plot data from the logged runs. These AI checks cover only
+selected sources, revised the claims and drafted the further work section.
+Claude then ran the control for spikes and edited that section. Scripts
+generate the tables and plot data from the logged runs. These AI checks cover only
 part of the work. The author takes responsibility for the paper.

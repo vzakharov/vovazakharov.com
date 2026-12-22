@@ -80,6 +80,11 @@ def homeostasis(rest, theta, alive, cal, loss=0.0, rounds=3):
     return gain
 
 
+def survivors(alive):
+    """The gain that averages the copies still up, for a receiver told which they are."""
+    return [len(copies) / copies.sum(0).clamp_min(1) for copies in alive]
+
+
 class Swarm:
     """Everyone fires at once; each message takes 1..D ticks, or never arrives.
 

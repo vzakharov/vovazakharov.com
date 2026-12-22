@@ -75,7 +75,7 @@ between them.
   \centering
   \small
   \caption{The spiking network once every message has arrived, on 3,066
-    predicted tokens.}
+    predicted tokens. With machines dead, every piece has three copies.}
   \label{tab:settled}
   \begin{tabular}{lrrr}
     \toprule
@@ -96,7 +96,9 @@ the setting of 15 comes within 0.3 percentage points of ordinary accuracy
 Dead machines hurt the spiking network somewhat less than the ordinary one. A
 dead machine sends no spikes, and in this code silence means ``at my usual
 level,'' while a missing ordinary activation reads as zero. Homeostasis
-repairs both to about the same point.
+repairs both to about the same point. Averaging the known survivors gives
+34.3\% correct, against 33.8\% with homeostasis, and agrees with the healthy
+model a little more often on each of the five masks.
 
 \subsection{Spikes in flight}
 
@@ -172,6 +174,8 @@ more'' says ``I am at 14,'' and receivers keep the latest total they heard from
 each copy, using the sending round to discard older updates. A later total
 repairs a loss if it gets through. With 10\% of messages lost, three copies
 give 32.2\% accuracy and 83.1\% agreement. With 30\% of machines
-dead as well, homeostasis brings accuracy from 20.6\% to
-28.6\%, where the healthy model has 32.6\% (Table~\ref{tab:swarms},
-Figure~\ref{fig:course}).
+dead as well, dividing by three leaves 20.6\%. Homeostasis brings that to
+28.6\%, and averaging the known survivors to 30.4\%, where the healthy model
+has 32.6\% (Table~\ref{tab:swarms}, Figure~\ref{fig:course}). Knowing the
+survivors does better on each of the five draws, by 2 to 10 predictions out of
+318.
