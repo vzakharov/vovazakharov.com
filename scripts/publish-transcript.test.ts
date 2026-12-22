@@ -14,18 +14,17 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 
 const SCRIPT = path.resolve(import.meta.dirname, 'publish-transcript.py');
 const SESSION = '0a1b2c3d-0000-4000-8000-000000000000';
-const PUBLISHED = '2026-01-02T03-04-0a1b2c3d.md';
+const PUBLISHED = '2026-01-02T03-04-claude-0a1b2c3d.md';
 
 let root: string;
 let out: string;
 
 beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), 'publish-transcript-'));
-  out = path.join(root, 'docs/papers/swarm/transcripts');
+  out = path.join(root, 'research/swarm/transcripts');
   spawnSync('git', ['init', '-q'], { cwd: root });
-  mkdirSync(path.join(root, 'sites/vova/public/papers'), { recursive: true });
   mkdirSync(out, { recursive: true });
-  writeFileSync(path.join(root, 'sites/vova/public/papers/swarm.tex'), '');
+  writeFileSync(path.join(root, 'research/swarm/paper.tex'), '');
 });
 
 afterEach(() => {

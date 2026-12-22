@@ -2,8 +2,16 @@ import { Box, Group, Stack, Text, Title } from '@mantine/core';
 
 import { pageFile, SITE_CONFIG } from '@/kernel/shared/config';
 import type { WithLocale } from '@/kernel/shared/i18n';
+import { cx } from '@/kernel/shared/lib/class-names';
 
-import { type Chip, ChipNav, FileLink, localeChips } from '@/shell/shared/ui';
+import {
+  type Chip,
+  ChipNav,
+  FileLink,
+  hoverDim,
+  localeChips,
+  TextLink,
+} from '@/shell/shared/ui';
 
 import type { HeaderSlots } from '@/blog/shared/article-slots';
 import {
@@ -12,6 +20,7 @@ import {
   type DocumentRef,
   documentRoute,
   type Headlined,
+  researchUrl,
   type Variant,
   VARIANTS,
   type WithContentDocument,
@@ -126,6 +135,15 @@ export function ArticleHeader({
             </FileLink>
             {COLLECTIONS[collection].printable && (
               <FileLink {...pageFile(route, 'pdf')}>.pdf</FileLink>
+            )}
+            {COLLECTIONS[collection].authoredIn === 'tex' && (
+              <TextLink
+                href={researchUrl(slug)}
+                size="sm"
+                className={cx('print-hidden', hoverDim)}
+              >
+                source
+              </TextLink>
             )}
           </Group>
         </Group>

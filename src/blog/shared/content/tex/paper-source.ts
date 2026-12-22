@@ -1,7 +1,4 @@
-/**
- * No `import 'server-only'`: pure functions over a paper's text, which
- * `pnpm content:tex` and the tests run outside any bundler.
- */
+import { REPOSITORY_URL } from '@/kernel/shared/config/index.node-safe';
 
 import type { ColorScheme } from '../color-schemes.ts';
 
@@ -21,59 +18,26 @@ export function uncommentFrontmatter(source: string): string {
     : block.replaceAll(/^% ?/gm, '') + source.slice(block.length);
 }
 
-// Every path below is relative to the paper's own directory, which holds
-// `<slug>.tex` and, beside it, `<slug>/` with everything the paper is built from.
+/**
+ * The folder at the repository's root with one directory per paper, named by
+ * its slug: everything the paper is written and computed from. `public/` holds
+ * what `pnpm content:tex` makes of it.
+ */
+export const RESEARCH_DIR = 'research';
 
-/** Where a paper's own scripts and `pnpm content:tex` write. */
-export function generatedDir(slug: string): string {
-  return `${slug}/generated`;
+/** Where a reader finds what a paper was made from. */
+export function researchUrl(slug: string): string {
+  return `${REPOSITORY_URL}/tree/main/${RESEARCH_DIR}/${slug}`;
 }
 
-/** BibTeX's rendering of the references the paper cites. */
-export function bibliographyFile(slug: string): string {
-  return `${generatedDir(slug)}/${slug}.bbl`;
-}
-
-/** The TeX a `\plot{name}` draws. */
-export function plotSource(slug: string, name: string): string {
-  return `${slug}/plots/${name}.tex`;
-}
-
-/** What the page shows for a `\plot{name}`: one drawing per colour scheme. */
+/**
+ * What the page shows for a `\plot{name}`, one drawing per colour scheme, by
+ * its path from the served paper.
+ */
 export function plotRender(
   slug: string,
   name: string,
   scheme: ColorScheme,
 ): string {
-  return `${generatedDir(slug)}/${name}.${scheme}.svg`;
-}
-
-/** The names a paper's `\plot{…}`s draw, each once. */
-export function plotNames(paper: string): string[] {
-  return [
-    ...new Set(
-      [...paper.matchAll(/\\plot{([^#}]*)}/g)].map(([, name = '']) => name),
-    ),
-  ];
-}
-
-/** `\input{…}`, `\rows{…}` and `\bibliography{…}` — what pulls in another file. */
-const INCLUSION = /\\(input|rows|bibliography){([^#}]*)}/g;
-
-/**
- * A paper as one text, the files it pulls in put in place. `\input` names a TeX
- * file, `\rows` a table body the paper's scripts generated, and `\bibliography`
- * stands for what BibTeX made of it.
- */
-export function inlinePaper(
-  source: string,
-  slug: string,
-  read: (relativePath: string) => string,
-): string {
-  return source.replaceAll(INCLUSION, (_, macro: string, name: string) => {
-    if (macro === 'input') return inlinePaper(read(`${name}.tex`), slug, read);
-    if (macro === 'rows') return read(`${generatedDir(slug)}/${name}.tex`);
-
-    return read(bibliographyFile(slug));
-  });
+  return `${slug}/${name}.${scheme}.svg`;
 }

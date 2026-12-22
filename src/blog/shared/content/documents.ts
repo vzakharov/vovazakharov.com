@@ -101,7 +101,7 @@ export type ServedAsAuthored = { authored: DocumentFile };
 /** What the pipeline reads to compile a body. */
 export type ProseSource = FileInCollection &
   ServedAsAuthored & {
-    /** What is under the frontmatter — a paper's with every file it pulls in put in place. */
+    /** What is under the frontmatter. */
     body: string;
   };
 

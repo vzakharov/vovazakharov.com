@@ -66,4 +66,5 @@ export {
   type WithHeadings,
   type WithReadingMinutes,
 } from './render';
+export { researchUrl } from './tex/paper-source';
 export { translatedData } from './translations';

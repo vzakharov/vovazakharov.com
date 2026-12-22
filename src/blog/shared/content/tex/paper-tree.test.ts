@@ -159,7 +159,7 @@ See Table~\ref{tab:dead} and Figure~\ref{fig:sweep}.
     );
     assert.match(
       set,
-      /<figure id="fig-sweep"[^>]*><img src="\.\/swarm\/generated\/sweep\.light\.svg" alt="Two lines falling\."/,
+      /<figure id="fig-sweep"[^>]*><img src="\.\/swarm\/sweep\.light\.svg" alt="Two lines falling\."/,
     );
     assert.ok(
       set.endsWith(

@@ -78,7 +78,7 @@ src/cube-backend/entities/account/model/migrations
 # Conversations dumped verbatim, by `/revive` and `scripts/publish-transcript.py`,
 # which formatting would alter.
 docs/remove-before-merging/**/revive
-docs/papers/*/transcripts/*.md
+research/*/transcripts/*.md
 
 # Lock files
 pnpm-lock.yaml

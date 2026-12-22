@@ -1,5 +1,3 @@
-/** No `import 'server-only'`: pure functions, which the tests run outside any bundler. */
-
 import type { Macro, Node } from '@unified-latex/unified-latex-types';
 import type { Element, ElementContent, Properties } from 'hast';
 import temml from 'temml';

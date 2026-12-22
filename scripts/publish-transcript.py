@@ -4,11 +4,11 @@
 Usage:
   python3 scripts/publish-transcript.py <paper> [--transcript PATH | --session ID]
 
-`<paper>` is the paper's slug: `spiking-swarm` for
-`sites/*/public/papers/spiking-swarm.tex`. The text is `session-qa.py --dump`'s
-— what the operator asked and what the agent said back, with no reasoning, tool
-calls or results — and lands in `docs/papers/<paper>/transcripts/`, replacing
-the session's earlier copy. The session defaults to the running one.
+`<paper>` is the paper's folder under `research/`. The text is `session-qa.py
+--dump`'s — what the operator asked and what the agent said back, with no
+reasoning, tool calls or results — and lands in the folder's `transcripts/` as
+`<date>-claude-<session>.md`, replacing the session's earlier copy. The session
+defaults to the running one.
 
 What the copy says beyond the export is in `<first 8 of the session id>.json`
 beside it, written by hand before the first run and committed, so a later run
@@ -32,7 +32,7 @@ file and line, and wants an edit. The check knows shapes, not secrets, so read
 the copy before committing it: this repository is public.
 
 A session of another tool, whose log `session-qa.py` cannot read, is written up
-by hand in the same format.
+by hand in the same format, the tool named where `claude` stands.
 
 Stdlib only — no third-party deps. Python 3.9+.
 """
@@ -106,15 +106,16 @@ def main() -> int:
     if git.returncode != 0:
         die(git.stderr.strip())
     root = Path(git.stdout.strip())
-    if not list(root.glob(f"sites/*/public/papers/{args.paper}.tex")):
-        die(f"no paper {args.paper!r} under sites/*/public/papers/")
+    folder = root / "research" / args.paper
+    if not (folder / "paper.tex").is_file():
+        die(f"no paper {args.paper!r} under research/")
     try:
         transcript: Path = args.transcript or find_transcript(args.session)
     except TranscriptError as exc:
         die(str(exc))
 
     short = transcript.stem[:8]
-    out = root / "docs" / "papers" / args.paper / "transcripts"
+    out = folder / "transcripts"
     said = recipe(out / f"{short}.json")
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -122,7 +123,10 @@ def main() -> int:
         ran = subprocess.run([*export, "--dump", tmp], stdout=subprocess.DEVNULL, check=False)
         if ran.returncode != 0:
             return ran.returncode
-        parts = {p.name: p.read_text(encoding="utf-8").rstrip("\n").split("\n") for p in sorted(Path(tmp).glob("*.md"))}
+        parts = {
+            p.name.replace(short, f"claude-{short}"): p.read_text(encoding="utf-8").rstrip("\n").split("\n")
+            for p in sorted(Path(tmp).glob("*.md"))
+        }
 
     for edit in said["edits"]:
         apply(edit, parts)

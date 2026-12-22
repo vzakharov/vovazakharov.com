@@ -121,17 +121,17 @@ fails the build. When a client component needs something the registry owns — a
 route, say — the **server page resolves it and passes it down**; that is what
 `src/vova/pages/cv/sheet/page/ui/cv-page.tsx` does for the CV's case-study link.
 
-The exceptions are the modules a script runs outside any bundler, each saying so
-in its header, and the `index.node-safe.ts` barrel over some of them — hence no
-`server-only`. `collections.ts` qualifies because it is string constants and
-pure path functions; `documents.ts` keeps `server-only`, and with it the
-invariant that matters — it is the module that pulls in `fs`, `gray-matter` and
-`zod`. The scripts run under `tsx`, reach `src/` by the `@/` alias, and enter
-`shared/content` through its `index.node-safe.ts` barrel, since the ordinary
-one's `server-only` modules throw outside a React server bundle. `render-og.ts`
-runs under the `react-server` condition, which resolves `server-only` to its
-empty module as a build does, so basilisk's reads its cases through `CASES` and
-`readCollection`, parsed by the schema the site builds with.
+The exceptions are `tex/` and the modules a script runs outside any bundler,
+each saying so in its header, and the `index.node-safe.ts` barrel over some of
+them — hence no `server-only`. `collections.ts` qualifies because it is string
+constants and pure path functions; `documents.ts` keeps `server-only`, and with
+it the invariant that matters — it is the module that pulls in `fs`,
+`gray-matter` and `zod`. The scripts run under `tsx`, reach `src/` by the `@/`
+alias, and enter `shared/content` through its `index.node-safe.ts` barrel, since
+the ordinary one's `server-only` modules throw outside a React server bundle.
+`render-og.ts` runs under the `react-server` condition, which resolves
+`server-only` to its empty module as a build does, so basilisk's reads its cases
+through `CASES` and `readCollection`, parsed by the schema the site builds with.
 
 ## Adding a document
 

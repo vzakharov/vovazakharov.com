@@ -11,7 +11,7 @@ import {
   COLLECTIONS,
   isTranslated,
 } from './collections';
-import { inlinePaper, uncommentFrontmatter } from './tex/paper-source';
+import { uncommentFrontmatter } from './tex/paper-source';
 
 /** A document's file name with the extension its collection is authored in dropped. */
 export function withoutMarkup(
@@ -41,20 +41,11 @@ export function collectionFile(
   return path.join(collectionDir(collection), fileName);
 }
 
-/**
- * A document's text, its frontmatter as a YAML block. A paper is several files,
- * read whole here so that whatever compiles it, or keys a cache on its text,
- * sees an edit to any of them.
- */
+/** A document's text, its frontmatter as a YAML block. */
 export function readSource(collection: CollectionId, fileName: string): string {
-  const read = (name: string) =>
-    fs.readFileSync(collectionFile(collection, name), { encoding: 'utf8' });
+  const source = fs.readFileSync(collectionFile(collection, fileName), 'utf8');
 
   return COLLECTIONS[collection].authoredIn === 'tex'
-    ? inlinePaper(
-        uncommentFrontmatter(read(fileName)),
-        withoutMarkup(collection, fileName),
-        read,
-      )
-    : read(fileName);
+    ? uncommentFrontmatter(source)
+    : source;
 }

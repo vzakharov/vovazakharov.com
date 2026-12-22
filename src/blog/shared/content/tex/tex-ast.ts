@@ -1,5 +1,3 @@
-/** No `import 'server-only'`: pure functions, which the tests run outside any bundler. */
-
 import type {
   Argument,
   Environment,

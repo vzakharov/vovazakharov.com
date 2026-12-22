@@ -1,5 +1,3 @@
-/** No `import 'server-only'`: pure functions, which the tests run outside any bundler. */
-
 /** What TeX's input conventions stand for, the longer spellings first. */
 const LIGATURES: ReadonlyArray<readonly [string, string]> = [
   ['---', '—'],

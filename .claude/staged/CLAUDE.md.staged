@@ -46,25 +46,25 @@ language — runs `scripts/staged.sh swap` on the spot and commits.
 - **`sites/*/public/`** — Static assets served at that site's root: `.nojekyll`
   (required — GitHub Pages otherwise strips Next's `_next/`), a `CNAME` on each
   site with a domain of its own (which a force-push would otherwise drop), and
-  one directory per content collection, holding its documents as written at the
-  path their pages are routed to (`sites/vova/public/case-studies/`). A
-  collection rooted at its site's root has no directory: `sites/bible/public/`
-  is both the site's assets and the Bible's articles.
+  one directory per content collection, holding its documents at the path their
+  pages are routed to (`sites/vova/public/case-studies/`). A collection rooted
+  at its site's root has no directory: `sites/bible/public/` is both the site's
+  assets and the Bible's articles.
 - **`styles/`** — Sass partials shared across `src/`: `_mantine.scss`
   (counterparts to the mixins Mantine documents as a PostCSS preset),
-  `_dimmed.scss`, and the two `pnpm styles:codegen` writes, `_tokens.scss` and
-  `_breakpoints.scss`. Not FSD modules (no import graph for the layer checkers),
-  so outside `src/`.
+  `_dimmed.scss`, and `pnpm styles:codegen`'s `_tokens.scss` and
+  `_breakpoints.scss`. Not FSD modules, so outside `src/`.
 - **`eslint/`** — The ruleset `eslint.config.ts` orchestrates; see
   `.claude/rules/eslint.md`.
+- **`research/`** — What each paper is made from: TeX, code, data, transcripts.
+  `pnpm content:tex` writes what `sites/*/public/papers/` serves of it.
 - **`writing/`** — Drafts for channels the site does not publish, today
   `linkedin/`. Outside `public/` so no draft is crawlable before it runs.
   `writing/CLAUDE.md` carries the conventions.
 - **`personas/`** — Unserved homes, one per resident persona (`maya/`) and each
   its resident's own to change, plus their shared `tools/`.
-- **`.claude/costs/`** — Per-session API costs from Claude's `Stop` hook and
-  manual Codex imports. `pnpm costs` sums them. The directory's own `CLAUDE.md`
-  carries the rest.
+- **`.claude/costs/`** — Per-session API costs, which `pnpm costs` sums; the
+  directory's own `CLAUDE.md` carries the rest.
 - **`scripts/`** — Agent-facing tooling; `vet.sh` is § "Vetting"'s entrypoint.
   Every per-site entry in `package.json` goes through `in-site.sh`, which pairs
   the site directory with `NEXT_PUBLIC_SITE` so no entry spells either out.

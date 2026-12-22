@@ -1,9 +1,6 @@
 /**
  * A LaTeX paper as the tree a markdown document compiles to, so one page
  * serves both.
- *
- * No `import 'server-only'`: pure functions, which the tests run outside any
- * bundler.
  */
 
 import type { Environment, Node } from '@unified-latex/unified-latex-types';
@@ -300,7 +297,7 @@ function paperTitle(preamble: string): string {
         .trim();
 }
 
-/** A paper `inlinePaper` has put together, as a page's title and tree. */
+/** A paper's text, as a page's title and tree. */
 export function paperTree(source: string, slug: string): Paper {
   const document = BODY.exec(source);
 

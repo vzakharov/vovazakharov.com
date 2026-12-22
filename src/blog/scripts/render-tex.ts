@@ -1,16 +1,16 @@
 #!/usr/bin/env tsx
 
 /**
- * Typesets every paper written in TeX: its PDF, the reference list its page
- * reads, and each of its plots as an image per colour scheme.
+ * Makes what a site serves of every paper under `research/`: its PDF, its text
+ * as the one `.tex` its page is compiled from, and each of its plots as an
+ * image per colour scheme.
  *
  *   pnpm content:tex vova            # render what changed, prune what is gone
  *   pnpm content:tex vova --check    # report staleness, write nothing
  *
- * Run by hand when a paper changes, and commit what it writes: the build reads
- * the reference list and the images, so no runner needs a TeX installation.
- * Here it takes `latexmk`, `pdflatex` with pgfplots and natbib, and Poppler's
- * `pdftocairo`.
+ * Run by hand when a paper changes, and commit what it writes, so that no runner
+ * needs a TeX installation. Here it takes `latexmk`, `pdflatex` with pgfplots
+ * and natbib, and Poppler's `pdftocairo`.
  */
 
 /* eslint-disable no-console -- stdout is this script's interface: progress and
@@ -25,28 +25,36 @@ import path from 'node:path';
 import { contentHash } from '@/kernel/shared/lib/content-hash';
 
 import {
-  bibliographyFile,
   collectionDir,
   COLLECTIONS,
   collectionsForSite,
   COLOR_SCHEMES,
   type ColorScheme,
-  generatedDir,
-  inlinePaper,
-  isDocumentFile,
-  plotNames,
   plotRender,
-  plotSource,
+  RESEARCH_DIR,
+  researchUrl,
 } from '@/blog/shared/content/index.node-safe';
 
+import {
+  DATA_DIR,
+  inlinePaper,
+  PAPER_FILE,
+  PLOT_STYLE,
+  plotNames,
+  plotSource,
+  servedPaper,
+} from '@/blog/scripts/lib/paper-files';
 import {
   type Renderable,
   runRenderJob,
 } from '@/kernel/scripts/lib/render-manifest';
+import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { filesUnder, RENDERED_SITE } from '@/kernel/scripts/lib/site-tree';
 
-/** What a paper's PDF is typeset from; its scripts sit beside it and shape nothing directly. */
+/** What a paper is typeset from; its scripts sit beside it and shape nothing directly. */
 const SOURCE_EXTENSIONS = new Set(['.tex', '.bib', '.dat']);
+
+const RESEARCH = path.join(REPO_ROOT, RESEARCH_DIR);
 
 /** A render, and the command that makes it once it is stale. */
 type TexRender = Renderable & {
@@ -81,24 +89,27 @@ function pageSvg(svg: string): string {
 }
 
 /** One drawing on a page cut to it, in the colours of `scheme`. */
-function plotDocument(slug: string, name: string, scheme: ColorScheme): string {
+function plotDocument(name: string, scheme: ColorScheme): string {
+  const input = (file: string) =>
+    String.raw`\input{${file.replace(/\.tex$/, '')}}`;
+
   return [
     ...(scheme === 'dark' ? [String.raw`\def\darkscheme{}`] : []),
     String.raw`\documentclass[11pt,border=2pt]{standalone}`,
     String.raw`\usepackage[T1]{fontenc}`,
     String.raw`\usepackage{lmodern}`,
-    String.raw`\input{${slug}/plot-style}`,
+    input(PLOT_STYLE),
     String.raw`\begin{document}`,
-    String.raw`\input{${plotSource(slug, name)}}`,
+    input(plotSource(name)),
     String.raw`\end{document}`,
     '',
   ].join('\n');
 }
 
 /**
- * Compiles `document` in a directory of its own, run from the papers' one, which
- * is where every path in a paper starts. Returns the path of the output,
- * less its extension.
+ * Compiles `document` in a directory of its own, run from the paper's folder,
+ * where every path in it starts. Returns the path of the output, less its
+ * extension.
  */
 function typeset(dir: string, document: string): string {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'tex-'));
@@ -117,7 +128,7 @@ function typeset(dir: string, document: string): string {
       {
         cwd: dir,
         stdio: 'pipe',
-        // A plot's wrapper sits outside the papers' directory it draws from.
+        // A plot's wrapper sits outside the folder it draws from.
         env: { ...process.env, TEXINPUTS: `${dir}:`, BIBINPUTS: `${dir}:` },
       },
     );
@@ -142,42 +153,51 @@ function hashOf(dir: string, files: string[], ...rest: string[]): string {
   return contentHash([...contents, ...rest].join('\n'));
 }
 
-function paperRenders(dir: string, fileName: string): TexRender[] {
-  const slug = path.basename(fileName, '.tex');
+/** `slug`'s renders into `served`, the collection's directory under `public/`. */
+function paperRenders(served: string, slug: string): TexRender[] {
+  const dir = path.join(RESEARCH, slug);
   const at = (relativePath: string) => path.join(dir, relativePath);
-  const isRender = (file: string) => file === at(bibliographyFile(slug));
-  const sources = [
-    at(fileName),
-    ...[slug, generatedDir(slug)]
-      .map((name) => at(name))
-      .filter((name) => fs.existsSync(name))
-      .flatMap((name) => filesUnder(name))
-      .filter((file) => SOURCE_EXTENSIONS.has(path.extname(file)))
-      .filter((file) => !isRender(file)),
-  ];
-  const data = sources.filter((file) => path.extname(file) === '.dat');
+  const isSource = (file: string) => SOURCE_EXTENSIONS.has(path.extname(file));
+  // Named outright, since a walk of the tree passes over generated files.
+  const data = [at(DATA_DIR)]
+    .filter((name) => fs.existsSync(name))
+    .flatMap((name) => filesUnder(name))
+    .filter((file) => isSource(file));
+  const text = paperText(at);
   const paper = {
     job: slug,
-    sourceHash: hashOf(dir, sources),
+    sourceHash: hashOf(
+      dir,
+      [...filesUnder(dir).filter((file) => isSource(file)), ...data],
+      servedPaper(text, researchUrl(slug)),
+    ),
     run: () => {
-      const stem = typeset(dir, fileName);
+      const stem = typeset(dir, PAPER_FILE);
+      const references = fs.readFileSync(`${stem}.bbl`, 'utf8');
 
-      fs.mkdirSync(at(generatedDir(slug)), { recursive: true });
-      fs.copyFileSync(`${stem}.pdf`, at(`${slug}.pdf`));
-      fs.copyFileSync(`${stem}.bbl`, at(bibliographyFile(slug)));
+      fs.mkdirSync(served, { recursive: true });
+      fs.copyFileSync(`${stem}.pdf`, path.join(served, `${slug}.pdf`));
+      fs.writeFileSync(
+        path.join(served, `${slug}.tex`),
+        servedPaper(paperText(at, references), researchUrl(slug)),
+      );
     },
   };
-  const plots = plotNames(sourceText(at(fileName), slug, at)).flatMap((name) =>
+  const plots = plotNames(text).flatMap((name) =>
     COLOR_SCHEMES.map((scheme) => {
-      const outputPath = at(plotRender(slug, name, scheme));
-      const document = plotDocument(slug, name, scheme);
+      const outputPath = path.join(served, plotRender(slug, name, scheme));
+      const document = plotDocument(name, scheme);
 
       return {
         job: outputPath,
         outputPath,
         sourceHash: hashOf(
           dir,
-          [at(plotSource(slug, name)), at(`${slug}/plot-style.tex`), ...data],
+          [
+            at(plotSource(name)),
+            at(PLOT_STYLE),
+            ...data.filter((file) => path.extname(file) === '.dat'),
+          ],
           document,
           String(PIXELS_PER_POINT),
         ),
@@ -195,6 +215,7 @@ function paperRenders(dir: string, fileName: string): TexRender[] {
             { encoding: 'utf8' },
           );
 
+          fs.mkdirSync(path.dirname(outputPath), { recursive: true });
           fs.writeFileSync(outputPath, pageSvg(svg));
         },
       };
@@ -202,28 +223,28 @@ function paperRenders(dir: string, fileName: string): TexRender[] {
   );
 
   return [
-    { ...paper, outputPath: at(`${slug}.pdf`) },
-    { ...paper, outputPath: at(bibliographyFile(slug)) },
+    ...['pdf', 'tex'].map((extension) => ({
+      ...paper,
+      outputPath: path.join(served, `${slug}.${extension}`),
+    })),
     ...plots,
   ];
 }
 
-/** The paper's own words, whatever it still lacks of the files a run generates. */
-function sourceText(
-  file: string,
-  slug: string,
-  at: (relativePath: string) => string,
-): string {
-  return inlinePaper(fs.readFileSync(file, 'utf8'), slug, (name) =>
-    fs.existsSync(at(name)) ? fs.readFileSync(at(name), 'utf8') : '',
-  );
+/**
+ * The paper as one text. A file it pulls in that is not there fails the TeX run
+ * before anything is written, so here it is read as empty.
+ */
+function paperText(at: (relativePath: string) => string, references = '') {
+  const read = (name: string) =>
+    fs.existsSync(at(name)) ? fs.readFileSync(at(name), 'utf8') : '';
+
+  return inlinePaper(read(PAPER_FILE), { references, read });
 }
 
-function papers(dir: string): string[] {
-  return fs.existsSync(dir)
-    ? fs.readdirSync(dir).filter((name) => isDocumentFile(name, 'tex'))
-    : [];
-}
+const slugs = fs
+  .readdirSync(RESEARCH)
+  .filter((slug) => fs.existsSync(path.join(RESEARCH, slug, PAPER_FILE)));
 
 const dirs = collectionsForSite(RENDERED_SITE)
   .filter((id) => COLLECTIONS[id].authoredIn === 'tex')
@@ -233,16 +254,10 @@ await runRenderJob<TexRender>(
   {
     label: 'TeX render',
     manifestName: 'tex-renders.json',
-    manifestDirs: dirs.flatMap((dir) => [
-      dir,
-      // Named outright, since a walk of the tree passes over generated files.
-      ...papers(dir).map((name) =>
-        path.join(dir, generatedDir(path.basename(name, '.tex'))),
-      ),
-    ]),
-    isOutput: (name) => /\.(?:pdf|bbl|(?:light|dark)\.svg)$/.test(name),
+    manifestDirs: dirs,
+    isOutput: (name) => /\.(?:pdf|tex|(?:light|dark)\.svg)$/.test(name),
     entries: dirs.flatMap((dir) =>
-      papers(dir).flatMap((name) => paperRenders(dir, name)),
+      slugs.flatMap((slug) => paperRenders(dir, slug)),
     ),
     render: (stale) => {
       const jobs = new Map(stale.map(({ job, run }) => [job, run]));

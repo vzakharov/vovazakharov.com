@@ -1,8 +1,8 @@
 # Reproducing Fire and Forget
 
-Work in `sites/vova/public/papers/spiking-swarm/code`. The logged measurements
-are in `results.jsonl`, one JSON object per line. Keep a clean copy before
-rerunning the experiments.
+Work in `research/spiking-swarm/code`. The logged measurements are in
+`results.jsonl`, one JSON object per line. Keep a clean copy before rerunning
+the experiments.
 
 ## Check the paper against the log
 
@@ -17,8 +17,7 @@ quoted in prose need a separate check.
 
 ## Repeat the experiments
 
-Use Python 3.13 and the CPU build of PyTorch. From a clean checkout on Linux,
-keep the virtual environment outside the directory served by the site.
+Use Python 3.13 and the CPU build of PyTorch. On Linux, from a clean checkout:
 
 ```sh
 python3.13 -m venv "$HOME/.venvs/spiking-swarm"
@@ -63,8 +62,8 @@ python report.py
 ```
 
 A successful full run replaces `results.jsonl`. From the repository root,
-`pnpm content:tex vova` then rebuilds the PDF, reference list and plot images.
-See `src/blog/scripts/render-tex.ts` for the TeX and Poppler tools.
+`pnpm content:tex vova` then rebuilds what the site serves of the paper. See
+`src/blog/scripts/render-tex.ts` for the TeX and Poppler tools.
 
 ## Reading the results
 

@@ -1,5 +1,3 @@
-/** No `import 'server-only'`: pure functions, which the tests run outside any bundler. */
-
 import type { Node } from '@unified-latex/unified-latex-types';
 
 import type { Numbered, WithKey } from '@/kernel/shared/typings';
