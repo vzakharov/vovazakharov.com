@@ -9,7 +9,8 @@ paths:
 
 # Papers
 
-Everything in `content.md` holds for a paper; this file is what a paper adds.
+Everything in `.claude/rules/content.md` holds for a paper, whose own files do
+not load it: read it too. This file is what a paper adds.
 
 **A collection is written in one markup, its registry entry's `authoredIn`**,
 and that is also the extension its documents are served under: the page at
@@ -34,9 +35,9 @@ public/papers/
 - **Every path in a paper starts from `papers/`**, which is where it compiles:
   `\input{<slug>/sections/setup}`.
 - **`pnpm content:tex <site>` runs by hand when a paper changes, and what it
-  writes is committed.** Neither `next build` nor a publishing lane has TeX; vet
-  runs it with `--check`, which compares hashes. It takes `latexmk`, pgfplots,
-  natbib and Poppler's `pdftocairo`.
+  writes is committed**: neither `next build` nor a publishing lane has TeX. vet
+  runs it with `--check`, which compares hashes. The script's header says what
+  to install.
 - **A paper's PDF is typeset, never printed from its page**, so `content:pdf`
   passes over it, and `.gitignore` and the deploy's PDF cache each carry an
   exception for `papers/`.
@@ -44,7 +45,7 @@ public/papers/
   (`src/blog/shared/content/tex/`), rather than showing a reader its source or
   dropping it. One new to a paper is taught to the converter, or replaced by one
   it has. What a macro defined in the preamble means on the page is stated there
-  too, as the preamble itself is never read.
+  too: the page reads the preamble for its `\title` alone.
 - **Text is written as TeX writes it** — `---`, ` ``…'' `, `~` — and the page
   sets the characters it stands for.
 - **A plot needs `\alttext`**, which is the page's only description of it.

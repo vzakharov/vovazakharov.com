@@ -4,14 +4,14 @@
 // tables, equations and reference list. After `prose.scss`, whose `:where()`
 // rules these win the tie against.
 
-// A Mermaid fence or a paper's plot is a committed pair of SVGs; the theme picks one.
-// Both are in the markup, so neither needs JavaScript to appear.
+// A Mermaid fence or a paper's plot is a committed pair of SVGs; the theme
+// picks one.
 .content-diagram {
   margin: 1.5em 0;
   text-align: center;
 
-  // Out of the height cap above: a diagram shrunk to fit keeps its shape and
-  // loses its labels, which is the one thing it was drawn to carry.
+  // Out of `prose.scss`'s height cap: a diagram shrunk to fit keeps its shape
+  // and loses its labels, which is the one thing it was drawn to carry.
   > img {
     display: inline-block;
     max-height: none;
@@ -44,8 +44,8 @@
   }
 }
 
-// A paper sets a table's caption over it, so the gap a caption keeps from what it
-// describes goes underneath.
+// A paper sets a table's caption over it, so the gap a caption keeps from what
+// it describes goes underneath.
 .prose-content figure > .content-table-scroll {
   margin: 0.75em 0 0;
 }

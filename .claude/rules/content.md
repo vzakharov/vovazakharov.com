@@ -29,8 +29,8 @@ paths:
 
 # Content
 
-Long-form writing lives as markdown under a site's `public/<collection>/` —
-`sites/vova/public/case-studies/` and `sites/vova/public/music/songs/` — and
+Long-form writing lives as markdown, a paper as TeX (`papers.md`), under a
+site's `public/<collection>/` — `sites/vova/public/case-studies/`, say — and
 `next build` renders it once per deploy. **A collection whose site is named for
 it is rooted instead**, its base empty and its directory that site's whole
 `public/`: the Bible is `sites/bible/public/`, and an article is

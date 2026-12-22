@@ -167,7 +167,6 @@ export const COLLECTIONS = {
   CollectionId,
   WithSiteId & {
     base: string;
-    /** The language its documents are written in, which is their extension. */
     authoredIn: Markup;
     label: Localizable;
     /**

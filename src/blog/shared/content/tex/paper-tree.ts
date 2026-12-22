@@ -46,7 +46,7 @@ type FloatKind = keyof typeof FLOATS;
 
 const FLOAT_KINDS = ['table', 'figure'] as const satisfies FloatKind[];
 
-/** The parser hands both of these their own heading level as the last argument. */
+/** The tag each sectioning macro's text is set in, the page's `h1` being the title. */
 const HEADINGS: Readonly<Record<string, string>> = {
   section: 'h2',
   subsection: 'h3',

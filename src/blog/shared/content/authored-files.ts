@@ -42,9 +42,9 @@ export function collectionFile(
 }
 
 /**
- * A document's file as Markdown's own readers take it. A paper is several
- * files, so it is read whole here: everything that compiles it, or keys a cache
- * on its text, then sees an edit to any of them.
+ * A document's text, its frontmatter as a YAML block. A paper is several files,
+ * read whole here so that whatever compiles it, or keys a cache on its text,
+ * sees an edit to any of them.
  */
 export function readSource(collection: CollectionId, fileName: string): string {
   const read = (name: string) =>
