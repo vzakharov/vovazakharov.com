@@ -60,9 +60,12 @@ app's `app/styles/site.scss`, under `[data-site]` — and reached from TSX throu
 mixin that declares them, so adding one is a single edit there. They are
 colour-scheme aware, so nothing branches on the scheme itself.
 
-One exception is the `palette*.ts` modules in `src/mushrooms/shared/ui/`, the
-game's colour table: a canvas is out of the tokens' reach, so every colour it
-paints is a literal there and nowhere else. The other is `.tileArtless` in
+One exception is a game's colour table: a canvas is out of the tokens' reach, so
+every colour it paints is a literal there and nowhere else — the `palette*.ts`
+modules in `src/mushrooms/shared/ui/`, and
+`src/tsim-demo/entities/race/picture/config/palettes.ts`. That demo's page has
+no shell above it to declare a token, so its own colours are the variables at
+the top of `tsim-demo.module.scss`. The other is `.tileArtless` in
 `src/music/widgets/catalogue-grid/ui/catalogue-grid.module.scss`, whose gradient
 takes a hue per release that no fixed token can carry, so its lightness and
 chroma are literals beside it.

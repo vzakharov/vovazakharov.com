@@ -32,22 +32,26 @@ palette. Each links to the other.
 
 ## 1. The app — `src/tsim-demo/`
 
-`masd.json`: `"tsim-demo": ["kernel"]`, above `vova`, which gains it as a
+`masd.json`: `"tsim-demo": ["scene", "dice"]`, above `vova`, which gains it as a
 parent. `PAGE_ROUTES.tsimDemo` puts it in the sitemap. The router is
 `sites/vova/app/(game)/tsim-demo/page.tsx`, one re-export, on kernel's bare
 layout like the other games.
 
-- **`model/`** — the rules as they are now, no change in play. The toy keeps the
-  whole race in module variables; here it is one `Race` value passed to every
-  function, its randomness included, so a race replays from its seed. Files by
-  noun: settings, words (the tree of real next words), net, traffic, rider,
-  race, and a bot that plays.
-- **`ui/`** — the painter, taking a canvas context, a race and a palette; the
-  canvas component and its input; the page and its text.
+- **`entities/race/rules/`** — the rules as they are now, no change in play. The
+  toy keeps the whole race in module variables; here it is one `Race` value
+  passed to every function.
+- **Every random draw goes through `dice`'s `roll`**, addressed by what it is
+  drawn for, and the race moves in fixed ticks with plain arithmetic, whatever
+  the screen's size or frame rate. So the race's number and the moves made in it
+  give the same spikes on every machine, and a game with other players would
+  send only those two.
+- **`entities/race/picture/`** — the painter, taking a canvas context, a race
+  and a palette. **`pages/tsim-demo/`** — the canvas component, its input, the
+  page and its text.
 - **Tests** — on the model, where the toy had scratch scripts: a wire picked
   with a key is the wire ridden, black never fills a ring, no neuron jams over
-  long runs, going back works, a race ends at a full stop, one seed gives one
-  race.
+  long runs, going back works, a race ends at a full stop, one number gives one
+  race on a small screen and a large one.
 
 ## 2. The paper palette
 

@@ -1,0 +1,223 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { LAYERS, LIVE_AHEAD, NEURONS, TICK } from '../config/settings';
+import { play } from './bot';
+import { type Frame, frameOf } from './frame';
+import { buildNet } from './net';
+import { advance, newRace } from './race';
+import type { Race } from './race-state';
+import { jump, turnBack } from './riding';
+import { steer, wireAhead } from './steering';
+import { layerOf, leaving, wiresFrom } from './track';
+import { kindAt, land, ringAt } from './traffic';
+import { endsSentence, exitsAfter, FIRST_WORD } from './words';
+
+const DESK = frameOf(1280, 800, 150, 560);
+const PHONE = frameOf(750, 342, 60, 220);
+
+/** A race that has begun. */
+function begun(frame: Frame, number: string, traffic = 1): Race {
+  const race = newRace(frame, number, traffic);
+  race.phase = 'on';
+  return race;
+}
+
+/** Plays a race with a bot until it ends, or `most` ticks are over. */
+function played(number: string, traffic = 1, most = 60_000): Race {
+  const race = begun(DESK, number, traffic);
+  for (let i = 0; i < most && race.phase === 'on'; i += 1) {
+    play(race, 'busiest');
+    advance(race, TICK);
+  }
+  return race;
+}
+
+/** All of a race that has to be the same for everyone in it. */
+const shared = ({ spikes, rings, kinds, you, friend, sky, net }: Race) => ({
+  spikes: spikes.map(({ caughtBy, wire, ...spike }) => ({
+    ...spike,
+    ...wire,
+    caughtBy: caughtBy?.who,
+  })),
+  rings,
+  kinds,
+  riders: [you, friend].map(
+    ({ column, wire, along, offMiddle, hurt, leap }) => ({
+      column,
+      wire,
+      along,
+      offMiddle,
+      hurt,
+      leap,
+    }),
+  ),
+  sky,
+  worn: net.layers.flat().map(({ worn, heat }) => ({ worn, heat })),
+});
+
+/**
+ * Runs a race for 60 seconds with the same moves at the same ticks, drawing a
+ * frame every `perFrame` ticks, which may be a fraction.
+ */
+function watched(frame: Frame, number: string, perFrame: number): Race {
+  const race = begun(frame, number);
+  const last = 60 / TICK;
+  let ticks = 0;
+  for (let at = 0; at < last; at += perFrame) {
+    // Moves are made at whole ticks, whatever the screen's own pace.
+    while (ticks < Math.min(last, at + perFrame) && race.phase === 'on') {
+      if (ticks % 90 === 0) jump(race.you);
+      if (ticks % 400 === 0) steer(race, ticks % 800 === 0 ? 1 : -1);
+      if (ticks % 1100 === 0) turnBack(race.you);
+      const step = Math.min(1, at + perFrame - ticks);
+      advance(race, step * TICK);
+      ticks += step;
+    }
+  }
+  return race;
+}
+
+describe('a race', () => {
+  it('is the same for everyone who knows its number and the moves made in it', () => {
+    const onDesk = watched(DESK, '1234567890123', 4);
+    const onPhone = watched(PHONE, '1234567890123', 0.5);
+    assert.ok(onDesk.spikes.length > 100);
+    assert.ok(onDesk.lessons.friend > 0);
+    assert.deepEqual(shared(onPhone), shared(onDesk));
+  });
+
+  it('is another one under another number', () => {
+    assert.notDeepEqual(
+      shared(watched(DESK, '1', 1)).spikes,
+      shared(watched(DESK, '2', 1)).spikes,
+    );
+  });
+
+  it('ends once somebody ends the sentence', () => {
+    const race = played('5');
+    assert.equal(race.phase, 'over');
+    assert.equal(race.news?.kind, 'ended');
+    assert.match(race.sky, /[!.?]$|\n$/);
+  });
+
+  it('never jams, however heavy the traffic', () => {
+    for (const traffic of [1, 2, 3]) {
+      const race = begun(DESK, '8', traffic);
+      let still = 0;
+      let longest = 0;
+      let column = 0;
+      for (let i = 0; i < 60 / TICK && race.phase === 'on'; i += 1) {
+        play(race, 'any');
+        advance(race, TICK);
+        still = race.you.column === column ? still + TICK : 0;
+        ({ column } = race.you);
+        longest = Math.max(longest, still);
+      }
+      assert.ok(longest < 25, `stuck for ${String(longest)} s`);
+    }
+  });
+
+  it('teaches the brain the way a finished run took, and no other', () => {
+    const race = begun(DESK, '3');
+    while (race.lessons.you + race.lessons.friend === 0) {
+      play(race, 'busiest');
+      advance(race, TICK);
+    }
+    const taught = race.net.layers.flat().filter(({ worn }) => worn > 1);
+    assert.equal(taught.length, LAYERS);
+  });
+});
+
+describe('steering', () => {
+  it('takes you down the wire you picked', () => {
+    const race = begun(DESK, '11');
+    steer(race, 1);
+    const picked = wireAhead(race);
+    const { you } = race;
+    const from = you.column;
+    while (you.column === from) advance(race, TICK);
+    assert.equal(you.wire, picked);
+  });
+
+  it('takes you back to the neuron you left, to pick another way', () => {
+    const race = begun(DESK, '11');
+    const { you } = race;
+    while (you.column < 3 || you.waited === 0) advance(race, TICK);
+    const from = you.column;
+    const left = you.wire;
+    turnBack(you);
+    advance(race, TICK);
+    assert.ok(you.goingBack);
+    while (you.goingBack) advance(race, TICK);
+    assert.equal(you.column, from);
+    assert.equal(you.wire.source, left.source);
+    assert.notEqual(you.wire, left);
+  });
+});
+
+describe('spikes', () => {
+  it('fill a ring if they are white and empty it if they are black', () => {
+    const race = begun(DESK, '21');
+    for (const spike of race.spikes) {
+      const { column, wire, kind } = spike;
+      if (column >= LIVE_AHEAD) continue;
+      const ring = ringAt(race, column + 1, wire.target);
+      ring.fullness = 0.01;
+      ring.silent = 0;
+      const before = { ...ring };
+      land(race, { ...spike });
+      if (kind > 0) assert.ok(ring.fullness > before.fullness);
+      else
+        assert.ok(
+          ring.fullness < before.fullness && ring.fired === before.fired,
+        );
+    }
+    assert.ok(race.spikes.some(({ kind }) => kind < 0));
+  });
+
+  it('are all of one kind on every wire out of a neuron', () => {
+    const race = played('4', 2, 4000);
+    for (const { column, wire, kind } of race.spikes) {
+      assert.equal(kind, kindAt(race, column, wire.source));
+    }
+  });
+});
+
+describe('the net', () => {
+  it('has a way into and out of every neuron, on to the last layer', () => {
+    const race = begun(DESK, '1');
+    for (let column = 0; column < LAYERS; column += 1) {
+      const into = new Set(wiresFrom(race, column).map((wire) => wire.target));
+      assert.equal(into.size, NEURONS);
+      if (layerOf(column) > 0) {
+        for (let i = 0; i < NEURONS; i += 1) {
+          assert.ok(leaving(race, column, i).length > 0);
+        }
+      }
+    }
+  });
+
+  it('is one and the same in every race', () => {
+    assert.deepEqual(buildNet(), buildNet());
+    assert.notDeepEqual(buildNet(), buildNet('24'));
+  });
+});
+
+describe('the words', () => {
+  it('lead on from each to the next until the sentence ends', () => {
+    const seen = new Set<number>();
+    const todo = [FIRST_WORD];
+    for (let place = todo.pop(); place !== undefined; place = todo.pop()) {
+      if (seen.has(place)) continue;
+      seen.add(place);
+      const exits = exitsAfter(place);
+      assert.ok(exits.length > 0);
+      for (const exit of exits) {
+        assert.ok(exit.chance > 0 && exit.chance <= 100);
+        if (!endsSentence(exit)) todo.push(exit.place);
+      }
+    }
+    assert.ok(seen.size > 10);
+  });
+});
