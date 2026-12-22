@@ -34,6 +34,10 @@ export const COLLECTION_INTROS = introRegistry({
   legal: {
     description: 'What this site keeps about you, and on what terms.',
   },
+  papers: {
+    description:
+      'Experiments written up as papers, each with its code and raw results.',
+  },
 });
 
 /** A collection with an index page of its own — the registry's keys, so the two cannot drift. */

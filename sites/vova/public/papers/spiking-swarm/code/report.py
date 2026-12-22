@@ -18,8 +18,9 @@ def pick(**want):
 
 
 def spread(values, digits=1):
+    """Mean and standard deviation, or the one value every draw gave."""
     mid = f"{mean(values):.{digits}f}"
-    return f"{mid} $\\pm$ {stdev(values):.{digits}f}" if len(values) > 1 else mid
+    return f"{mid}~\\textpm~{stdev(values):.{digits}f}" if len(set(values)) > 1 else mid
 
 
 def line(label, found, *more):

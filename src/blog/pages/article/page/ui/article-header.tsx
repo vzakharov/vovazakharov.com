@@ -66,7 +66,7 @@ export function ArticleHeader({
   eyebrow,
   mark,
 }: ArticleHeaderProps) {
-  const { frontmatter, collection, slug, variant, markdown, route } = document;
+  const { frontmatter, collection, slug, variant, authored, route } = document;
   const locale = document.locale ?? SITE_CONFIG.locale;
 
   const lede = (
@@ -121,7 +121,9 @@ export function ArticleHeader({
           </Group>
 
           <Group gap={16} wrap="wrap">
-            <FileLink {...markdown}>.md</FileLink>
+            <FileLink {...authored}>
+              .{COLLECTIONS[collection].authoredIn}
+            </FileLink>
             {COLLECTIONS[collection].printable && (
               <FileLink {...pageFile(route, 'pdf')}>.pdf</FileLink>
             )}

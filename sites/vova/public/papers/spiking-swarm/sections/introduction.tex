@@ -29,14 +29,15 @@ one computer. We find that:
 \begin{itemize}
   \item \textbf{Copies alone are not enough.} With 30\% of machines dead and
     three copies of everything, only about 3\% of neurons are lost outright, yet
-    accuracy falls by more than half. The surviving neurons speak at random
+    accuracy falls by half. The surviving neurons speak at random
     volumes, and the errors pile up from layer to layer.
   \item \textbf{Very simple plasticity repairs most of it.} A homeostatic rule
     that restores each neuron's usual loudness brings next-token accuracy from
-    14.6\% back to 32.9\%, against 35.3\% for the undamaged model.
+    17.1\% back to 33.4\%, against 35.3\% for the undamaged model.
   \item \textbf{Spikes tolerate disorder and do not tolerate loss.} A signed-spike
     version of the model settles on the right answer whatever order its messages
-    arrive in. When 10\% of them are lost, it stops working.
+    arrive in. When 10\% of them are lost, it stops working, even with three
+    copies of everything.
   \item \textbf{The fix changes what a message says.} If a neuron reports its
     running total (``I am at 14'') instead of an increment (``one more''), each
     message repairs whatever loss came before it, and the network survives lost

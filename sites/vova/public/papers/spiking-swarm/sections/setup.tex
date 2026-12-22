@@ -32,8 +32,9 @@ for itself, on text without labels.
 \begin{itemize}
   \item \textbf{Homeostasis.} Each neuron's receivers know how loud it usually
     is, meaning its mean absolute activity (in the spiking runs, its mean
-    distance from rest) on about 3,000 tokens of training text. After damage they multiply what they hear by a gain that brings the
-    mean back, in two or three rounds, with the gain kept within fixed bounds.
+    distance from rest) on about 3,000 tokens of training text. After damage they
+    multiply what they hear by a gain that brings the mean back, in two or three
+    rounds, with the gain kept within fixed bounds.
   \item \textbf{Hebbian weighting.} A receiver learns how much to trust each of
     the three copies of a neuron by Oja's rule. Copies that agree with one
     another gain weight, and copies that agree with nobody lose it.
@@ -64,8 +65,9 @@ settled either, and each message takes one, two or three rounds to arrive,
 chosen at random. Nobody replies, nobody waits, and no layer has a turn. A run
 ends when nothing is being said and nothing is in flight. Only the messages are
 spikes: the arithmetic inside a machine (softmax, normalization, the GELU) stays
-ordinary. Each text opens with the same end-of-text token, whose activity is a
-constant and is wired in rather than sent.
+ordinary. In the spiking runs each text opens with the same end-of-text token,
+whose activity is a constant and is wired in rather than sent. With it, the
+healthy model itself scores 35.6\% where it otherwise scores 35.3\%.
 
 If no message is lost, the network must settle on the same answer as a quantized
 GPT-2 computed layer by layer. The first layer's input never changes, so its

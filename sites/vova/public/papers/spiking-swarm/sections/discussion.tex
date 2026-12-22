@@ -22,17 +22,17 @@ detailed simulation of a single cortical one \citep{beniaguev2021}.
 \paragraph{What it costs.}
 Three copies mean three times the machines, each sending as many messages as
 before. Acting without waiting costs more again, because units speak on
-half-finished information and then correct themselves: about ten messages per
-unit, where a layer-by-layer pass needs one. Nor does it save time. News still
+half-finished information and then correct themselves: ten to fourteen messages
+per unit, where a layer-by-layer pass needs one. Nor does it save time. News still
 has to cross every layer, and in our runs the last message leaves in the round
 that depth alone predicts.
 
 Depth is the real expense on the internet. As an illustration, suppose a large
 model has 100 layers, each needs two to four trips across the network, and a
 trip takes 40~ms. Then one token takes 8 to 16 seconds, and a 500-token answer
-one to two hours. Giving each volunteer whole layers, as Petals and
-Parallax do, avoids most of those trips. Splitting within layers makes sense only where the pieces have
-to be smaller than that, and the price is latency. Other conversations can fill
+one to two hours. Giving each volunteer whole layers, as Petals and Parallax do,
+avoids most of those trips. Splitting within layers makes sense only where the
+pieces have to be smaller than that, and the price is latency. Other conversations can fill
 the waiting time, so what suffers is the speed of one answer more than the
 number of answers per day.
 
@@ -93,7 +93,7 @@ its answers, which is why agreement is reported throughout.
 
 The code, the raw result of every run, and the source of this paper are at
 \url{https://github.com/vzakharov/vovazakharov.com}, under
-\path{writing/arxiv/spiking-swarm}. All experiments together take under an hour
+\path{sites/vova/public/papers}. All experiments together take under an hour
 on four CPU cores.
 
 \section*{Use of AI}

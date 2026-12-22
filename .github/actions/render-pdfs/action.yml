@@ -15,11 +15,15 @@ runs:
     # The whole action runs after `next build`, never before: the build rewrites
     # out/ wholesale, and a manifest sitting in public/ beforehand would be
     # copied into out/ and served.
+    #
+    # A paper's PDF is committed, so the cache leaves it out: restored, last
+    # deploy's copy would land over the one checked out.
     - name: Restore the last render
       uses: actions/cache/restore@v4
       with:
         path: |
           sites/${{ inputs.site }}/public/**/*.pdf
+          !sites/${{ inputs.site }}/public/papers/*.pdf
           sites/${{ inputs.site }}/public/**/pdf-renders.json
         # The key is a miss by construction. What does the work is the prefix
         # fallback, which restores whatever this site printed last together
@@ -70,6 +74,7 @@ runs:
       with:
         path: |
           sites/${{ inputs.site }}/public/**/*.pdf
+          !sites/${{ inputs.site }}/public/papers/*.pdf
           sites/${{ inputs.site }}/public/**/pdf-renders.json
         key: pdf-${{ inputs.site }}-${{ github.sha }}
 

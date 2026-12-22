@@ -1,0 +1,51 @@
+% ---
+% description: >-
+%   A spiking version of GPT-2, simulated as if strangers’ computers each held a
+%   few of its neurons, and what brings it back when machines die, lie or lose
+%   messages.
+% date: 2026-12-22
+% author: vova
+% ---
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage[skip=6pt]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\input{spiking-swarm/plot-style}
+\usepackage[colorlinks,allcolors=blue!55!black]{hyperref}
+
+% Table bodies are written by spiking-swarm/code/report.py; \input would break the rule that follows them.
+\makeatletter
+\newcommand{\rows}[1]{\@@input spiking-swarm/generated/#1.tex }
+\makeatother
+% A plot is drawn here, and by `pnpm content:tex` as the image the web page shows,
+% which \alttext describes.
+\newcommand{\plot}[1]{\input{spiking-swarm/plots/#1}}
+\newcommand{\alttext}[1]{}
+
+\title{Fire and Forget:\\ Simulating a Spiking GPT-2 Spread Across Unreliable Volunteers}
+\author{Vova Zakharov\\ \small\url{https://vovazakharov.com}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\input{spiking-swarm/sections/abstract}
+\input{spiking-swarm/sections/introduction}
+\input{spiking-swarm/sections/background}
+\input{spiking-swarm/sections/setup}
+\input{spiking-swarm/sections/results}
+\input{spiking-swarm/sections/discussion}
+
+\bibliographystyle{unsrtnat}
+\setlength{\bibsep}{3pt}
+\small
+\bibliography{spiking-swarm/refs}
+
+\end{document}

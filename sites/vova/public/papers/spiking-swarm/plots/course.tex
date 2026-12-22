@@ -1,0 +1,16 @@
+\begin{tikzpicture}
+  \begin{axis}[
+    width=13.1cm, height=6cm,
+    xlabel={Round}, ylabel={Agreement (\%)},
+    xmin=0, xmax=100, clip=false,
+    every axis plot/.append style={line width=1pt, no marks},
+    legend style={at={(0.5,-0.24)}, anchor=north, /tikz/every even column/.append style={column sep=8pt}},
+    legend columns=2,
+  ]
+    \addplot[first] table[x=round, y=free] {spiking-swarm/generated/course.dat};
+    \addplot[third, dashed] table[x=round, y=totals] {spiking-swarm/generated/course.dat};
+    \addplot[fourth, dash dot] table[x=round, y=leak] {spiking-swarm/generated/course.dat};
+    \addplot[second, densely dotted] table[x=round, y=steps] {spiking-swarm/generated/course.dat};
+    \legend{{Nothing lost, one copy}, {10\% lost, running totals}, {10\% lost, increments, leak, homeostasis}, {10\% lost, increments}}
+  \end{axis}
+\end{tikzpicture}

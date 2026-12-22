@@ -3,6 +3,7 @@ import 'server-only';
 import rehypeShiki from '@shikijs/rehype';
 import type { Element, Root as HastRoot } from 'hast';
 import type { Root as MdastRoot } from 'mdast';
+import path from 'node:path';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeRaw from 'rehype-raw';
 import rehypeSlug from 'rehype-slug';
@@ -24,7 +25,7 @@ import type {
   WithText,
 } from '@/kernel/shared/typings';
 
-import type { Variant } from './collections';
+import { COLLECTIONS, type Variant } from './collections';
 import {
   type ContentDocument,
   isListed,
@@ -51,6 +52,7 @@ import {
   isRepeatedBlock,
   remarkContentDirectives,
 } from './plugins/remark-content-directives';
+import { paperTree, REFERENCES_CLASS } from './tex/paper-tree';
 
 /** Words per minute, for the reading-time estimate. */
 const READING_SPEED = 220;
@@ -148,12 +150,10 @@ function collectHeadings(collected: WithHeadings) {
 
 type Collected = ExtractTitleAndCountCollected & WithHeadings;
 
-async function compile(
-  { collection, markdown, body, fileName }: ProseSource,
+async function markdownTree(
+  { body, fileName }: ProseSource,
   collected: Collected,
 ): Promise<HastRoot> {
-  const { seal } = SITE_CONFIG;
-
   const processor = unified()
     .use(remarkParse)
     .use(remarkGfm)
@@ -162,7 +162,44 @@ async function compile(
     // the count decides to skip them.
     .use(extractTitleAndCount(collected))
     .use(remarkContentDirectives, fileName)
-    .use(remarkRehype, { allowDangerousHtml: true })
+    .use(remarkRehype, { allowDangerousHtml: true });
+
+  return processor.run(processor.parse(body), body);
+}
+
+/** A paper's tree, its title and the words of its paragraphs collected on the way. */
+function texTree(
+  { body, fileName }: ProseSource,
+  collected: Collected,
+): HastRoot {
+  const { title, tree } = paperTree(body, path.parse(fileName).name);
+
+  collected.title = title;
+  visit(tree, 'element', (node) => {
+    const { className } = node.properties;
+
+    if (Array.isArray(className) && className.includes(REFERENCES_CLASS))
+      return SKIP;
+
+    if (node.tagName === 'p' || node.tagName === 'li') {
+      collected.wordCount += hastText(node).split(/\s+/).filter(Boolean).length;
+      return SKIP;
+    }
+
+    return CONTINUE;
+  });
+
+  return tree;
+}
+
+async function compile(
+  source: ProseSource,
+  collected: Collected,
+): Promise<HastRoot> {
+  const { collection, authored, body, fileName } = source;
+  const { seal } = SITE_CONFIG;
+
+  const processor = unified()
     // First-party content, authored in this repo and reviewed alongside the
     // code, so raw HTML passes through unsanitized — nothing here is
     // user-submitted, and a sanitizer would only strip the author's own markup.
@@ -174,7 +211,7 @@ async function compile(
     .use(rehypeMediaEmbeds)
     // Before the image pass, so the diagrams it produces are sized like any
     // other image and do not collapse the page until their SVG loads.
-    .use(rehypeMermaid, { sourceUrl: getAbsoluteUrl(markdown.href) })
+    .use(rehypeMermaid, { sourceUrl: getAbsoluteUrl(authored.href) })
     .use(rehypeImageDimensions)
     .use(rehypeImageLayout)
     .use(rehypeTableScroll)
@@ -192,7 +229,12 @@ async function compile(
 
   // `run` rather than `process`: the pipeline has no compiler, the tree itself
   // being what the page renders.
-  return processor.run(processor.parse(body), body);
+  return processor.run(
+    COLLECTIONS[collection].authoredIn === 'tex'
+      ? texTree(source, collected)
+      : await markdownTree(source, collected),
+    body,
+  );
 }
 
 function emptyCollected(): Collected {
@@ -205,13 +247,13 @@ async function render(document: ContentDocument): Promise<RenderedDocument> {
   const tree = await compile(document, collected);
 
   // A collection that titles its documents in frontmatter is titled from there;
-  // everywhere else the body's leading heading is the one copy of the title.
+  // everywhere else the document's own heading or `\title` is the one copy.
   const title = collected.title ?? frontmatterTitle(frontmatter);
   const { headings, wordCount } = collected;
 
   if (title === undefined || title.length === 0) {
     throw new Error(
-      `${fileName} has no leading \`# \` heading to use as its title.`,
+      `${fileName} has no leading \`# \` heading or \`\\title\` to use as its title.`,
     );
   }
 

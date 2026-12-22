@@ -32,7 +32,7 @@ export {
   loadDocument,
   loadProse,
   type ProseSource,
-  type ServedMarkdown,
+  type ServedAsAuthored,
   siblingVariants,
   type WithContentDocument,
 } from './documents';

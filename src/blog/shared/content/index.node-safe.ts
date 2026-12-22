@@ -13,11 +13,15 @@ export {
   isTranslated,
   type Slugged,
 } from './collections.ts';
+export { COLOR_SCHEMES, type ColorScheme } from './color-schemes.ts';
 export { splitLocale, translationOf } from './locale-suffix.ts';
+export { MERMAID_DIR, mermaidFileName } from './mermaid-renders.ts';
 export {
-  COLOR_SCHEMES,
-  type ColorScheme,
-  MERMAID_DIR,
-  mermaidFileName,
-} from './mermaid-renders.ts';
+  bibliographyFile,
+  generatedDir,
+  inlinePaper,
+  plotNames,
+  plotRender,
+  plotSource,
+} from './tex/paper-source.ts';
 export { stampFrontmatter } from './translation-stamp.ts';

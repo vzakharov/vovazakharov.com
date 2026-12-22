@@ -22,9 +22,13 @@ const COLLECTION_IDS = [
   'basilisk-faq',
   'maya-blog',
   'lsa-blog',
+  'papers',
 ] as const;
 
 export type CollectionId = (typeof COLLECTION_IDS)[number];
+
+/** What a document may be written in, each named by its files' extension. */
+export type Markup = 'md' | 'tex';
 
 /**
  * The one place a content URL shape is decided. Routes, the sitemap and the
@@ -39,6 +43,7 @@ export const COLLECTIONS = {
     /** Its directory under `public/` and the prefix of its routes, which is
      * what puts a document's files at its own route plus an extension. */
     base: 'case-studies',
+    authoredIn: 'md',
     label: 'Case studies',
     site: 'vova',
     printable: true,
@@ -52,6 +57,7 @@ export const COLLECTIONS = {
   },
   legal: {
     base: 'legal',
+    authoredIn: 'md',
     label: 'Legal',
     site: 'vova',
     printable: false,
@@ -67,6 +73,7 @@ export const COLLECTIONS = {
     /** Rooted: the domain is named for the collection, so the route does not
      * say so a second time. An empty base is what `collectionPath` drops. */
     base: '',
+    authoredIn: 'md',
     label: 'The Bible',
     site: 'bible',
     printable: true,
@@ -80,6 +87,7 @@ export const COLLECTIONS = {
     /** The music catalogue's songs tab, which `music/app`'s parser reads a
      * song under — the two move together. */
     base: 'music/songs',
+    authoredIn: 'md',
     label: 'Songs',
     site: 'vova',
     /** A song is a recording with prose around it; there is nothing to print. */
@@ -92,6 +100,7 @@ export const COLLECTIONS = {
   },
   'basilisk-cases': {
     base: 'cases',
+    authoredIn: 'md',
     label: 'Cases',
     site: 'basilisk',
     printable: true,
@@ -104,6 +113,7 @@ export const COLLECTIONS = {
   },
   'basilisk-faq': {
     base: 'faq',
+    authoredIn: 'md',
     label: 'FAQ',
     site: 'basilisk',
     printable: false,
@@ -116,6 +126,7 @@ export const COLLECTIONS = {
   },
   'maya-blog': {
     base: 'blog',
+    authoredIn: 'md',
     label: { en: 'Plates', ru: 'Таблицы' },
     site: 'maya',
     /** Written for the screen, and no publishing lane prints `maya`. */
@@ -130,6 +141,7 @@ export const COLLECTIONS = {
   },
   'lsa-blog': {
     base: 'blog',
+    authoredIn: 'md',
     label: { en: 'Blog', ru: 'Блог' },
     site: 'lsa',
     printable: false,
@@ -139,11 +151,29 @@ export const COLLECTIONS = {
     feed: true,
     bylined: true,
   },
+  papers: {
+    base: 'papers',
+    authoredIn: 'tex',
+    label: 'Papers',
+    site: 'vova',
+    printable: true,
+    localized: false,
+    homeIndexed: false,
+    generatedCards: false,
+    feed: false,
+    bylined: true,
+  },
 } as const satisfies Record<
   CollectionId,
   WithSiteId & {
     base: string;
+    /** The language its documents are written in, which is their extension. */
+    authoredIn: Markup;
     label: Localizable;
+    /**
+     * Whether a document has a PDF beside it: a Markdown one's printed from its
+     * page by `pnpm content:pdf`, a TeX one's typeset by `pnpm content:tex`.
+     */
     printable: boolean;
     /**
      * Whether its pages exist once per language, and how a document carries
@@ -205,9 +235,12 @@ export type Variant = (typeof VARIANTS)[number];
 const COMPANIONS = ['reflections'] as const;
 
 /** Whether a file name under a collection's directory is a document or one of its cuts. */
-export function isDocumentFile(fileName: string): boolean {
+export function isDocumentFile(
+  fileName: string,
+  markup: Markup = 'md',
+): boolean {
   return (
-    fileName.endsWith('.md') &&
+    fileName.endsWith(`.${markup}`) &&
     !COMPANIONS.some((companion) => fileName.endsWith(`.${companion}.md`))
   );
 }
