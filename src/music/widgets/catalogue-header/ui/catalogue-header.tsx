@@ -2,7 +2,7 @@ import { Box, Group, Stack, Text, Title } from '@mantine/core';
 
 import { FileLink } from '@/shell/shared/ui';
 
-import type { ServedMarkdown } from '@/blog/shared/content';
+import type { ServedAsAuthored } from '@/blog/shared/content';
 
 import type { Glossed } from '@/music/shared/catalogue';
 import type { WithSpelledTitle } from '@/music/shared/catalogue/index.node-safe';
@@ -16,7 +16,7 @@ import {
 import { CoverHead, type CoverHeadBody } from '@/music/entities/cover';
 
 export type CatalogueHeaderProps = CoverHeadBody &
-  Partial<ServedMarkdown> &
+  Partial<ServedAsAuthored> &
   WipNoted &
   WithSpelledTitle &
   Glossed & {
@@ -32,7 +32,7 @@ export function CatalogueHeader({
   title,
   gloss,
   picture,
-  markdown,
+  authored,
   size,
   wip,
   children,
@@ -64,7 +64,7 @@ export function CatalogueHeader({
             facts. */}
         <Group justify="space-between" gap="12px 32px" wrap="wrap">
           <SizeLine {...{ size }} />
-          {markdown && <FileLink {...markdown}>.md</FileLink>}
+          {authored && <FileLink {...authored}>.md</FileLink>}
         </Group>
       </Stack>
     </Box>

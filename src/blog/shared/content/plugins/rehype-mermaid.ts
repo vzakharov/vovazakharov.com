@@ -8,13 +8,13 @@ import type { Plugin } from 'unified';
 import { PUBLIC_DIR } from '@/kernel/shared/config/index.node-safe';
 import { contentHash } from '@/kernel/shared/lib/content-hash';
 
-import { replaceElements } from '../hast-elements';
 import {
-  COLOR_SCHEMES,
   type ColorScheme,
-  MERMAID_DIR,
-  mermaidFileName,
-} from '../mermaid-renders.ts';
+  DIAGRAM_CLASS,
+  schemeImages,
+} from '../color-schemes';
+import { replaceElements } from '../hast-elements';
+import { MERMAID_DIR, mermaidFileName } from '../mermaid-renders.ts';
 
 export type RehypeMermaidOptions = {
   /** Absolute URL of the authored markdown, appended to every diagram's `alt`. */
@@ -90,19 +90,8 @@ function diagramElement(
   return {
     type: 'element',
     tagName: 'figure',
-    properties: { className: ['content-mermaid'] },
-    children: COLOR_SCHEMES.map((theme) => ({
-      type: 'element' as const,
-      tagName: 'img',
-      properties: {
-        src: renderUrl(hash, theme),
-        alt,
-        className: [`content-mermaid-${theme}`],
-        loading: 'lazy',
-        decoding: 'async',
-      },
-      children: [],
-    })),
+    properties: { className: [DIAGRAM_CLASS] },
+    children: schemeImages((scheme) => renderUrl(hash, scheme), alt),
   };
 }
 

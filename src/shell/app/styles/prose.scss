@@ -17,6 +17,9 @@
   font-size: 1rem;
   line-height: 1.75;
 
+  // An address set as its own link text outgrows a phone's column.
+  overflow-wrap: break-word;
+
   // Code sits on a tinted surface rather than either Shiki theme's own
   // background, which for `github-light` is white and vanishes into the page.
   --code-surface: color-mix(
@@ -434,46 +437,6 @@
   margin: 1.5em 0;
   border: 1px solid var(--color-border-hairline);
   background: color-mix(in srgb, var(--color-foreground) 4%, transparent);
-}
-
-// Each Mermaid fence renders to a committed pair of SVGs; the theme picks one.
-// Both are in the markup, so neither needs JavaScript to appear.
-.content-mermaid {
-  margin: 1.5em 0;
-  text-align: center;
-
-  // Out of the height cap above: a diagram shrunk to fit keeps its shape and
-  // loses its labels, which is the one thing it was drawn to carry.
-  > img {
-    display: inline-block;
-    max-height: none;
-  }
-
-  // Picking between the pair is a screen-only concern. `print.scss` forces the
-  // light palette but leaves `data-mantine-color-scheme` alone, so a
-  // dark-scheme selector left visible to print outranks the print rule on
-  // specificity and puts the dark SVG on white paper.
-  @media not print {
-    > .content-mermaid-dark {
-      display: none;
-    }
-
-    @include mantine.dark {
-      > .content-mermaid-light {
-        display: none;
-      }
-
-      > .content-mermaid-dark {
-        display: inline-block;
-      }
-    }
-  }
-
-  @media print {
-    > .content-mermaid-dark {
-      display: none;
-    }
-  }
 }
 
 // The size is measured rather than chosen: below about 1.5em the seal's ring

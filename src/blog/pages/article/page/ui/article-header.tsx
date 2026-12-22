@@ -2,8 +2,16 @@ import { Box, Group, Stack, Text, Title } from '@mantine/core';
 
 import { pageFile, SITE_CONFIG } from '@/kernel/shared/config';
 import type { WithLocale } from '@/kernel/shared/i18n';
+import { cx } from '@/kernel/shared/lib/class-names';
 
-import { type Chip, ChipNav, FileLink, localeChips } from '@/shell/shared/ui';
+import {
+  type Chip,
+  ChipNav,
+  FileLink,
+  hoverDim,
+  localeChips,
+  TextLink,
+} from '@/shell/shared/ui';
 
 import type { HeaderSlots } from '@/blog/shared/article-slots';
 import {
@@ -12,6 +20,7 @@ import {
   type DocumentRef,
   documentRoute,
   type Headlined,
+  researchUrl,
   type Variant,
   VARIANTS,
   type WithContentDocument,
@@ -66,7 +75,8 @@ export function ArticleHeader({
   eyebrow,
   mark,
 }: ArticleHeaderProps) {
-  const { frontmatter, collection, slug, variant, markdown, route } = document;
+  const { frontmatter, collection, slug, variant, authored, route } = document;
+  const { authoredIn, printable } = COLLECTIONS[collection];
   const locale = document.locale ?? SITE_CONFIG.locale;
 
   const lede = (
@@ -121,9 +131,16 @@ export function ArticleHeader({
           </Group>
 
           <Group gap={16} wrap="wrap">
-            <FileLink {...markdown}>.md</FileLink>
-            {COLLECTIONS[collection].printable && (
-              <FileLink {...pageFile(route, 'pdf')}>.pdf</FileLink>
+            <FileLink {...authored}>.{authoredIn}</FileLink>
+            {printable && <FileLink {...pageFile(route, 'pdf')}>.pdf</FileLink>}
+            {authoredIn === 'tex' && (
+              <TextLink
+                href={researchUrl(slug)}
+                size="sm"
+                className={cx('print-hidden', hoverDim)}
+              >
+                source
+              </TextLink>
             )}
           </Group>
         </Group>

@@ -52,7 +52,7 @@ export function AlbumPage({ album, locale }: AlbumPageProps) {
           kind={copy.kind[kind]}
           title={name}
           picture={cover}
-          {...pick(text, 'markdown')}
+          {...pick(text, 'authored')}
           {...{ gloss, wip, size }}
         >
           <FactLine
