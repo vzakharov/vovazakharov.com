@@ -163,9 +163,17 @@ MLP neuron needs 627 of them, so it takes at least 627 rounds to finish its
 sentence, and everything above it keeps reacting to the unfinished part.
 
 Letting a message carry a burst fixes this. The network falls silent after 74
-rounds, on the answer that the layer-by-layer computation gives. The last message
-leaves in round 70, which is what depth alone predicts: there are 24 groups of
-units in a chain, and each of the 23 hops takes at most three rounds.
+rounds. The last message leaves in round 70, which is what depth alone predicts:
+there are 24 groups of units in a chain, and each of the 23 hops takes at most
+three rounds.
+
+The state it falls silent in is the one the layer-by-layer computation gives. On
+a 47-token passage the two match bit for bit. On longer ones, some unit always
+sits within floating-point error of a rounding boundary, and one spike more or
+less is enough to disturb everything after it. Moving every resting level by a
+ten-millionth to a hundred-thousandth of a spike leaves agreement anywhere
+between 86.5\% and 89.6\%, so differences of that size in our tables mean
+nothing.
 
 \paragraph{With loss.}
 Losing 10\% of messages breaks the network, and three copies do not save it.
