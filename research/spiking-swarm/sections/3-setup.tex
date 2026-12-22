@@ -71,8 +71,9 @@ sends the difference:
   \qquad s \leftarrow s + d .
 \end{equation}
 Receivers take the unit's activity to be $r + \theta h$, where $h$ is the count
-they have heard so far, averaged over all the copies, dead ones included, except
-in the control above. With $B=1$ this is at most one spike per round. For
+they have heard so far, averaged over all the copies, dead ones included. The
+control above departs from this, and so does one rule for running totals, which
+we introduce with its results. With $B=1$ this is at most one spike per round. For
 bursts we set $B=10^9$, well above the counts observed.
 
 Everyone acts at once. In each round every unit recomputes its activity from

@@ -17,7 +17,7 @@ rows = [json.loads(line) for line in (HERE / "results.jsonl").read_text().splitl
 
 def pick(**want):
     """The rows whose facts include every one of `want`; undamaged runs only when asked for."""
-    want = {"healthy": 0, "known": 0} | want
+    want = {"healthy": 0, "known": 0, "newest": 0} | want
     found = [r for r in rows if all(r.get(k, 0) == v for k, v in want.items())]
     if not found:
         raise ValueError(f"No measurements for {want}")
@@ -102,9 +102,11 @@ SWARMS = {
     "steps": (dict(loss=0.1, k=3), "Three copies, increments"),
     "leak": (dict(loss=0.1, k=3, leak=0.05, homeo=1), "Three copies, increments, leak, homeostasis"),
     "totals": (dict(loss=0.1, k=3, total=1), "Three copies, running totals"),
+    "any": (dict(loss=0.1, k=3, total=1, newest=1), "Three copies, newest total from any copy"),
     "dead": (dict(loss=0.1, k=3, total=1, dead=0.3), "Divide by three"),
     "mended": (dict(loss=0.1, k=3, total=1, dead=0.3, homeo=1), "Homeostasis"),
     "known": (dict(loss=0.1, k=3, total=1, dead=0.3, known=1), "Average survivors"),
+    "newest": (dict(loss=0.1, k=3, total=1, dead=0.3, newest=1), "Newest total from any copy"),
 }
 
 
@@ -123,9 +125,9 @@ def swarms():
     out.append(line("One spike per round", pick(exp="chatter"), *more))
     out.append(line("Bursts", swarm_rows("free"), *more))
     out.append(heading("10% of messages lost", 6))
-    out += [line(SWARMS[k][1], swarm_rows(k), *more) for k in ("one", "steps", "leak", "totals")]
+    out += [line(SWARMS[k][1], swarm_rows(k), *more) for k in ("one", "steps", "leak", "totals", "any")]
     out.append(heading("10% of messages lost, 30% of machines dead, three copies, running totals", 6))
-    out += [line(SWARMS[k][1], swarm_rows(k), *more) for k in ("dead", "mended", "known")]
+    out += [line(SWARMS[k][1], swarm_rows(k), *more) for k in ("dead", "mended", "known", "newest")]
     write("swarms.tex", out)
 
 

@@ -94,8 +94,12 @@
   locally and reach 33.4\%. In the spiking version, silence can also mean
   that nothing has changed. Losing an increment can throw off a receiver's
   count for good. With three copies and 10\% message loss, sending running
-  totals raises accuracy from 12.0\% to 32.2\% on short passages. These are
-  simulations of a small model, with no real network underneath.
+  totals raises accuracy from 12.0\% to 32.2\% on short passages. Copies of
+  a neuron then report the same number, so a receiver can keep the newest
+  one from any of them and never ask who survived. With 30\% of machines
+  dead as well, that gives 30.4\%, the same as averaging a known list of
+  survivors. These are simulations of a small model, with no real network
+  underneath.
 \end{abstract}
 
 \section{Introduction}
@@ -124,7 +128,7 @@ and it adapts. We try both in a trained network: each piece gets several copies,
 and receivers adjust what they hear using local measurements, without labels.
 
 The experiments use GPT-2 small, cut into 720 pieces and run as a simulation on
-one computer. Four findings stand out.
+one computer. Five findings stand out.
 
 \begin{itemize}
   \item \textbf{The divisor matters.} With 30\% of machines dead and three
@@ -143,6 +147,12 @@ one computer. Four findings stand out.
     running total (``I am at 14'') instead of an increment (``one more''), each
     newer total that arrives repairs any earlier loss from that copy.
     Losing its last message can still leave the receiver behind.
+  \item \textbf{With totals, nobody has to know who is alive.} All copies of
+    a neuron report the same number, so a receiver can keep the newest one from
+    any of them. With 10\% of messages lost and 30\% of machines dead this
+    gives 30.4\% accuracy, level with averaging a known list of survivors and
+    above the 28.6\% of homeostasis. The price is trust, since the receiver
+    believes whichever copy spoke last.
 \end{itemize}
 
 \section{Background and related work}
@@ -287,8 +297,9 @@ sends the difference:
   \qquad s \leftarrow s + d .
 \end{equation}
 Receivers take the unit's activity to be $r + \theta h$, where $h$ is the count
-they have heard so far, averaged over all the copies, dead ones included, except
-in the control above. With $B=1$ this is at most one spike per round. For
+they have heard so far, averaged over all the copies, dead ones included. The
+control above departs from this, and so does one rule for running totals, which
+we introduce with its results. With $B=1$ this is at most one spike per round. For
 bursts we set $B=10^9$, well above the counts observed.
 
 Everyone acts at once. In each round every unit recomputes its activity from
@@ -398,7 +409,11 @@ from 35.3\% to 17.1\%.
 
 The same five draws give 34.1\% when receivers average just the survivors.
 That leaves exactly the same pieces missing. Much of the damage at this
-failure rate comes from turning down the pieces that remain.
+failure rate comes from turning down the pieces that remain. With ordinary
+activations the list need not come from outside. Every live copy sends a
+value for every token, so a receiver can average the ones that arrive, once
+it has decided to stop waiting. A spiking unit may have nothing to say, and
+then its silence tells the receiver nothing.
 
 Homeostasis gives 33.4\% without a list of survivors. It needs a record of
 usual activity and a chance to recalibrate after damage. At 50\% dead,
@@ -486,10 +501,12 @@ One copy, increments & 1.5~\textpm~0.4 & 3.4~\textpm~1.5 & 74 & 11.7~\textpm~0.1
 Three copies, increments & 12.0~\textpm~2.1 & 22.5~\textpm~2.1 & 74 & 9.8~\textpm~0.1 & 5 \\
 Three copies, increments, leak, homeostasis & 24.5~\textpm~5.2 & 55.5~\textpm~4.8 & 100 & 36.6~\textpm~0.2 & 3 \\
 Three copies, running totals & 32.2~\textpm~3.0 & 83.1~\textpm~4.1 & 74 & 10.1~\textpm~0.1 & 5 \\
+Three copies, newest total from any copy & 32.1~\textpm~3.6 & 87.3~\textpm~1.7 & 73 & 11.6~\textpm~0.1 & 5 \\
 \addlinespace \multicolumn{6}{l}{\emph{10\% of messages lost, 30\% of machines dead, three copies, running totals}} \\
 Divide by three & 20.6~\textpm~2.8 & 37.9~\textpm~4.5 & 74 & 8.0~\textpm~0.3 & 5 \\
 Homeostasis & 28.6~\textpm~1.8 & 70.3~\textpm~4.8 & 74 & 10.7~\textpm~0.1 & 5 \\
 Average survivors & 30.4~\textpm~2.0 & 72.3~\textpm~4.9 & 74 & 10.8~\textpm~0.1 & 5 \\
+Newest total from any copy & 30.4~\textpm~1.9 & 72.8~\textpm~4.6 & 74 & 12.2~\textpm~0.1 & 5 \\
 
     \bottomrule
   \end{tabular}
@@ -551,8 +568,20 @@ give 32.2\% accuracy and 83.1\% agreement. With 30\% of machines
 dead as well, dividing by three leaves 20.6\%. Homeostasis brings that to
 28.6\%, and averaging the known survivors to 30.4\%, where the healthy model
 has 32.6\% (Table~\ref{tab:swarms}, Figure~\ref{fig:course}). Knowing the
-survivors does better on each of the five draws, by 2 to 10 predictions out of
-318.
+survivors does better than homeostasis on each of the five draws, by 2 to 10
+predictions out of 318.
+
+The receiver can do without both. Every copy of a neuron reports the same
+total, so there is no need to average them. It can keep one record per neuron
+and overwrite it with the newest total from any copy. A dead copy then takes
+nothing away, and an update is missed only if every living copy's message is
+lost. On the same five draws this gives 30.4\% accuracy and 72.8\% agreement,
+about the same as averaging the known survivors. With no machines dead it
+raises agreement from 83.1\% to 87.3\%, close to the 87.8\% of bursts with
+nothing lost.
+
+This rule believes whoever spoke last, so a single lying copy could mislead it.
+It also relies on the copies agreeing, which in this simulation they always do.
 
 \section{Discussion}
 
@@ -560,7 +589,8 @@ survivors does better on each of the five draws, by 2 to 10 predictions out of
 If a packet already has a fixed-width field large enough for a count, 14
 costs as much to send as 1. A running total does have another cost. The
 receiver must tell which update is newer and remember the last value and
-timestamp for each copy. This echoes the distinction between sending
+timestamp, for each copy or, if it takes the newest from any of them, for each
+neuron. This echoes the distinction between sending
 operations and sending state in replicated systems \citep{shapiro2011}.
 Systems that share a language model's cache index between
 machines face the same choice. PlanetServe broadcasts only the changes, to save
@@ -600,7 +630,8 @@ has a record of.
 The simulation assumes that several components always work, including the
 output layer, and it leaves open who could pause the system. But the
 homeostatic rule cannot tell a machine that crashed from a machine that
-somebody unplugged on purpose. It compensates for both alike.
+somebody unplugged on purpose. It compensates for both alike, and a receiver
+that takes the newest total from any copy need not notice either.
 
 Our simulated swarm is easy to stop. A sufficiently advanced real one might
 become virtually unstoppable, in the literal sense. No single machine would hold
@@ -622,7 +653,9 @@ together when a provider goes down.
 
 The three copies of a neuron share one computed activity, so they hear the same
 incoming messages and disagree only in what they send. Real copies would each
-miss different messages and drift apart.
+miss different messages and drift apart. Taking the newest total from any copy
+depends on this most, because a receiver would then be jumping between copies
+that disagree.
 
 Plasticity runs before the test, on the network's own healthy record, and then
 stops. We did not test it while the network is answering, and we did not test a
@@ -631,7 +664,9 @@ step from statistics recorded in advance.
 
 The lying machines send shifted values. We tested neither collusion nor
 deliberately chosen values. Two copies sending the same wrong answer
-could look reliable to a rule that trusts agreement. Bounds for networks
+could look reliable to a rule that trusts agreement. A receiver that takes
+the newest total from any copy needs only one liar to go wrong, and we did
+not test it with any. Bounds for networks
 with malicious neurons depend on assumptions about how large a signal a
 neuron can send \citep{elmhamdi2017}.
 
@@ -642,11 +677,14 @@ two methods with similar scores perform equally well.
 \section{Further work}
 
 \paragraph{Can a receiver tell silence from failure?}
-Start with a piece that sends no updates. It may have died, or its
-neurons may be exactly where the receiver thinks they are. Let each
-machine send an occasional heartbeat and vary how long the receiver waits
-before dropping it from the average. Compare that estimate with the
-true survivor count and with homeostasis on the same failures. Count
+Taking the newest total from any copy avoids the question while the copies
+agree. Once they drift apart, averaging may be safer, and an average needs to
+know who is in it. A copy that sends no updates may have died, or its
+neurons may be exactly where the receiver thinks they are. Give each copy its
+own history, let each machine send an occasional heartbeat, and vary how long
+the receiver waits before dropping it from the average. Compare that estimate
+with the true survivor count, with homeostasis and with the newest total from
+any copy, on the same failures. Count
 false alarms, extra bytes and the predictions lost while the receiver
 changes its mind.
 
@@ -703,11 +741,13 @@ a \href{https://github.com/vzakharov/vovazakharov.com/pull/316}{pull request},
 and Claude answered each comment and made the changes. Among other things, the
 comments had the introduction explain why brains come up at all, reworked the
 passage on switching the swarm off more than once, and asked for this record of
-the review.
+the review. The rule that takes the newest total from any copy came last. A
+separate instance of Claude proposed and tried it while checking the finished
+draft, and the author had it added.
 
 \href{https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-swarm/transcripts}{Transcripts}
 of both conversations are published with the code. They leave out tool logs and
-the models' private reasoning.
+the models' private reasoning, and Claude's stops before that last addition.
 
 The numbers in the tables and plots are written by a script from the logged
 results, so none was typed by hand there. The checks by either model cover only

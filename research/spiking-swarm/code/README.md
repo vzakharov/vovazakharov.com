@@ -50,7 +50,8 @@ mask, at no cost in messages.
 
 For spikes, `settled.py` takes a seed and runs all three ways of listening at
 30% dead. `swarm.py` takes `known=1` to average the survivors while messages are
-in flight. Their rows carry `known=1` in the log.
+in flight. Their rows carry `known=1` in the log. Its `newest=1`, for use with
+`total=1`, takes the newest total from any copy instead of averaging them.
 
 To run everything, choose the number of simultaneous processes to fit memory.
 Each loads its own model and uses one CPU thread. Start with one process if

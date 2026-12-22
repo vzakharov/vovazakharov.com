@@ -24,7 +24,7 @@ and it adapts. We try both in a trained network: each piece gets several copies,
 and receivers adjust what they hear using local measurements, without labels.
 
 The experiments use GPT-2 small, cut into 720 pieces and run as a simulation on
-one computer. Four findings stand out.
+one computer. Five findings stand out.
 
 \begin{itemize}
   \item \textbf{The divisor matters.} With 30\% of machines dead and three
@@ -43,4 +43,10 @@ one computer. Four findings stand out.
     running total (``I am at 14'') instead of an increment (``one more''), each
     newer total that arrives repairs any earlier loss from that copy.
     Losing its last message can still leave the receiver behind.
+  \item \textbf{With totals, nobody has to know who is alive.} All copies of
+    a neuron report the same number, so a receiver can keep the newest one from
+    any of them. With 10\% of messages lost and 30\% of machines dead this
+    gives 30.4\% accuracy, level with averaging a known list of survivors and
+    above the 28.6\% of homeostasis. The price is trust, since the receiver
+    believes whichever copy spoke last.
 \end{itemize}

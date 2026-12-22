@@ -9,9 +9,10 @@ With three copies of every neuron and 30% of machines dead, accuracy on
 the next token falls from 35.3% to 17.1% if receivers keep dividing by
 three. Averaging the known survivors gives 34.1%. A receiver that knows
 only how loud each neuron used to be, and turns faded ones back up,
-gets 33.4%. Spikes show the same pattern. They also break when 10% of
-messages are lost, unless each message carries a running total instead
-of an increment.
+gets 33.4%. Spikes also break when 10% of messages are lost, unless
+each carries a running total instead of an increment. Copies then send
+the same number, so a receiver can keep the newest from any of them. It
+does as well as averaging the survivors and needs no list.
 
 The paper credits Claude for the experiments and drafting, and Codex for
 the survivors comparison and revision, under "Use of AI". Neither is an

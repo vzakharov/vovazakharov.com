@@ -4,7 +4,8 @@
 If a packet already has a fixed-width field large enough for a count, 14
 costs as much to send as 1. A running total does have another cost. The
 receiver must tell which update is newer and remember the last value and
-timestamp for each copy. This echoes the distinction between sending
+timestamp, for each copy or, if it takes the newest from any of them, for each
+neuron. This echoes the distinction between sending
 operations and sending state in replicated systems \citep{shapiro2011}.
 Systems that share a language model's cache index between
 machines face the same choice. PlanetServe broadcasts only the changes, to save
@@ -44,7 +45,8 @@ has a record of.
 The simulation assumes that several components always work, including the
 output layer, and it leaves open who could pause the system. But the
 homeostatic rule cannot tell a machine that crashed from a machine that
-somebody unplugged on purpose. It compensates for both alike.
+somebody unplugged on purpose. It compensates for both alike, and a receiver
+that takes the newest total from any copy need not notice either.
 
 Our simulated swarm is easy to stop. A sufficiently advanced real one might
 become virtually unstoppable, in the literal sense. No single machine would hold
@@ -66,7 +68,9 @@ together when a provider goes down.
 
 The three copies of a neuron share one computed activity, so they hear the same
 incoming messages and disagree only in what they send. Real copies would each
-miss different messages and drift apart.
+miss different messages and drift apart. Taking the newest total from any copy
+depends on this most, because a receiver would then be jumping between copies
+that disagree.
 
 Plasticity runs before the test, on the network's own healthy record, and then
 stops. We did not test it while the network is answering, and we did not test a
@@ -75,7 +79,9 @@ step from statistics recorded in advance.
 
 The lying machines send shifted values. We tested neither collusion nor
 deliberately chosen values. Two copies sending the same wrong answer
-could look reliable to a rule that trusts agreement. Bounds for networks
+could look reliable to a rule that trusts agreement. A receiver that takes
+the newest total from any copy needs only one liar to go wrong, and we did
+not test it with any. Bounds for networks
 with malicious neurons depend on assumptions about how large a signal a
 neuron can send \citep{elmhamdi2017}.
 
@@ -86,11 +92,14 @@ two methods with similar scores perform equally well.
 \section{Further work}
 
 \paragraph{Can a receiver tell silence from failure?}
-Start with a piece that sends no updates. It may have died, or its
-neurons may be exactly where the receiver thinks they are. Let each
-machine send an occasional heartbeat and vary how long the receiver waits
-before dropping it from the average. Compare that estimate with the
-true survivor count and with homeostasis on the same failures. Count
+Taking the newest total from any copy avoids the question while the copies
+agree. Once they drift apart, averaging may be safer, and an average needs to
+know who is in it. A copy that sends no updates may have died, or its
+neurons may be exactly where the receiver thinks they are. Give each copy its
+own history, let each machine send an occasional heartbeat, and vary how long
+the receiver waits before dropping it from the average. Compare that estimate
+with the true survivor count, with homeostasis and with the newest total from
+any copy, on the same failures. Count
 false alarms, extra bytes and the predictions lost while the receiver
 changes its mind.
 
@@ -147,11 +156,13 @@ a \href{https://github.com/vzakharov/vovazakharov.com/pull/316}{pull request},
 and Claude answered each comment and made the changes. Among other things, the
 comments had the introduction explain why brains come up at all, reworked the
 passage on switching the swarm off more than once, and asked for this record of
-the review.
+the review. The rule that takes the newest total from any copy came last. A
+separate instance of Claude proposed and tried it while checking the finished
+draft, and the author had it added.
 
 \href{https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-swarm/transcripts}{Transcripts}
 of both conversations are published with the code. They leave out tool logs and
-the models' private reasoning.
+the models' private reasoning, and Claude's stops before that last addition.
 
 The numbers in the tables and plots are written by a script from the logged
 results, so none was typed by hand there. The checks by either model cover only

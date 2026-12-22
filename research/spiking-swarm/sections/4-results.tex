@@ -42,7 +42,11 @@ from 35.3\% to 17.1\%.
 
 The same five draws give 34.1\% when receivers average just the survivors.
 That leaves exactly the same pieces missing. Much of the damage at this
-failure rate comes from turning down the pieces that remain.
+failure rate comes from turning down the pieces that remain. With ordinary
+activations the list need not come from outside. Every live copy sends a
+value for every token, so a receiver can average the ones that arrive, once
+it has decided to stop waiting. A spiking unit may have nothing to say, and
+then its silence tells the receiver nothing.
 
 Homeostasis gives 33.4\% without a list of survivors. It needs a record of
 usual activity and a chance to recalibrate after damage. At 50\% dead,
@@ -177,5 +181,17 @@ give 32.2\% accuracy and 83.1\% agreement. With 30\% of machines
 dead as well, dividing by three leaves 20.6\%. Homeostasis brings that to
 28.6\%, and averaging the known survivors to 30.4\%, where the healthy model
 has 32.6\% (Table~\ref{tab:swarms}, Figure~\ref{fig:course}). Knowing the
-survivors does better on each of the five draws, by 2 to 10 predictions out of
-318.
+survivors does better than homeostasis on each of the five draws, by 2 to 10
+predictions out of 318.
+
+The receiver can do without both. Every copy of a neuron reports the same
+total, so there is no need to average them. It can keep one record per neuron
+and overwrite it with the newest total from any copy. A dead copy then takes
+nothing away, and an update is missed only if every living copy's message is
+lost. On the same five draws this gives 30.4\% accuracy and 72.8\% agreement,
+about the same as averaging the known survivors. With no machines dead it
+raises agreement from 83.1\% to 87.3\%, close to the 87.8\% of bursts with
+nothing lost.
+
+This rule believes whoever spoke last, so a single lying copy could mislead it.
+It also relies on the copies agreeing, which in this simulation they always do.

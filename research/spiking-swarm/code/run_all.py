@@ -22,9 +22,11 @@ swarms = {
     "3 copies, steps": (lost, 5),
     "3 copies, steps, leak, homeostasis": (f"{lost} leak=.05 homeo=1", 3),
     "3 copies, totals": (f"{lost} total=1", 5),
+    "3 copies, totals, newest from any": (f"{lost} total=1 newest=1", 5),
     "3 copies, totals, 30% dead": (f"{lost} total=1 dead=.3", 5),
     "3 copies, totals, 30% dead, homeostasis": (f"{lost} total=1 dead=.3 homeo=1", 5),
     "3 copies, totals, 30% dead, average survivors": (f"{lost} total=1 dead=.3 known=1", 5),
+    "3 copies, totals, 30% dead, newest from any": (f"{lost} total=1 dead=.3 newest=1", 5),
 }
 runs = [["levels.py", "15"], ["chatter.py"], ["exact.py"]]
 for name, (options, seeds) in swarms.items():
