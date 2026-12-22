@@ -1,4 +1,4 @@
-import classes from './tsim-demo.module.scss';
+import classes from './below-the-race.module.scss';
 
 const PAPER = '/papers/spiking-race';
 

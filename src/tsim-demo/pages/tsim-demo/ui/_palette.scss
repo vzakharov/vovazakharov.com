@@ -1,0 +1,12 @@
+// The demo is a page of its own on kernel's bare layout, outside the shell's
+// colour tokens, so its colours are here.
+$ink: #14212a;
+$deep: #121c21;
+$fog: #cfd7d6;
+$you: #ffb545;
+$light: #edf2ef;
+$soft: #d5dfdd;
+$line: #8ea3a6;
+$gutter: max(5vw, 16px);
+$widest: 1160px;
+$short: 'screen and (max-height: 520px)';

@@ -1,0 +1,70 @@
+@use './palette' as *;
+
+%text {
+  padding-inline: $gutter;
+
+  > * {
+    max-width: $widest;
+    margin-inline: auto;
+  }
+}
+
+.how {
+  @extend %text;
+
+  padding-block: 18px 34px;
+  color: #cfdad8;
+  background: $deep;
+
+  p {
+    padding-right: max(0px, 100% - 66ch);
+    margin-block: 0 14px;
+  }
+}
+
+.real {
+  @extend %text;
+
+  padding-block: clamp(36px, 5vw, 72px);
+  background: $fog;
+
+  h2 {
+    margin: 0 0 10px;
+    font-size: 19px;
+    line-height: 1.3;
+  }
+
+  ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 11px 0;
+    border-top: 1px solid rgb(20 33 42 / 24%);
+  }
+
+  a {
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline-color: $ink;
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px clamp(28px, 5vw, 72px);
+
+  @media (width <= 820px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.source {
+  padding-right: max(0px, 100% - 74ch);
+  margin-block: 36px 0;
+}
