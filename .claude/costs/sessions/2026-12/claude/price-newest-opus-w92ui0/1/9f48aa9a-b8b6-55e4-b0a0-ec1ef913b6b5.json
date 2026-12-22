@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 28547,
-    "cacheWrite5mTokens": 256,
-    "cacheWrite1hTokens": 152503,
-    "cacheReadTokens": 3625717,
-    "outputTokens": 29629,
-    "thinkingTokens": 12553,
-    "responses": 27,
-    "costUsd": 2.5189174
+    "inputTokens": 73980,
+    "cacheWrite5mTokens": 3598,
+    "cacheWrite1hTokens": 167426,
+    "cacheReadTokens": 4505973,
+    "outputTokens": 42523,
+    "thinkingTokens": 17783,
+    "responses": 35,
+    "costUsd": 3.0697129399999996
   },
   "estimate": {
     "at": "2026-12-22T06:12:11.302Z",
@@ -58,18 +58,18 @@
   "url": "https://claude.ai/code/session_01DaohkCMVHgPVHNoAbEcrCs",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-22T05:54:55.768Z",
-  "lastResponseAt": "2026-12-22T06:14:31.988Z",
+  "lastResponseAt": "2026-12-22T06:23:26.251Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 49,
+    "inputTokens": 55,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 152503,
-    "cacheReadTokens": 3479662,
-    "outputTokens": 27172,
-    "thinkingTokens": 12553,
-    "responses": 23,
-    "costUsd": 2.4595924
+    "cacheWrite1hTokens": 167426,
+    "cacheReadTokens": 4141106,
+    "outputTokens": 36601,
+    "thinkingTokens": 17783,
+    "responses": 26,
+    "costUsd": 2.8998692
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,68 +83,68 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 588,
-      "cacheWrite5mTokens": 256,
-      "cacheWrite1hTokens": 152503,
-      "cacheReadTokens": 3618707,
-      "outputTokens": 27337,
-      "thinkingTokens": 12553,
-      "responses": 24,
-      "costUsd": 2.4949054
+      "inputTokens": 1133,
+      "cacheWrite5mTokens": 3598,
+      "cacheWrite1hTokens": 167426,
+      "cacheReadTokens": 4492729,
+      "outputTokens": 36911,
+      "thinkingTokens": 17783,
+      "responses": 28,
+      "costUsd": 3.0094898
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 27959,
+      "inputTokens": 72847,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 7010,
-      "outputTokens": 2292,
+      "cacheReadTokens": 13244,
+      "outputTokens": 5612,
       "thinkingTokens": 0,
-      "responses": 3,
-      "costUsd": 0.024012000000000002
+      "responses": 7,
+      "costUsd": 0.06022314
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 27,
-    "matched": 23,
-    "matchedTableUsd": 2.4595924,
-    "matchedEventUsd": 2.4595923999999996,
+    "events": 35,
+    "matched": 26,
+    "matchedTableUsd": 2.8998692,
+    "matchedEventUsd": 2.8998691999999995,
     "unseen": {
       "prompt_suggestion": {
-        "inputTokens": 539,
-        "cacheWrite5mTokens": 256,
+        "inputTokens": 1078,
+        "cacheWrite5mTokens": 3598,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 139045,
-        "outputTokens": 165,
+        "cacheReadTokens": 351623,
+        "outputTokens": 310,
         "thinkingTokens": 0,
-        "responses": 1,
-        "costUsd": 0.035313000000000004
+        "responses": 2,
+        "costUsd": 0.10962060000000001
       },
       "web_search_tool": {
-        "inputTokens": 27074,
+        "inputTokens": 71640,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
         "cacheReadTokens": 0,
-        "outputTokens": 1871,
+        "outputTokens": 5053,
         "thinkingTokens": 0,
-        "responses": 2,
-        "costUsd": 0.0236429
+        "responses": 5,
+        "costUsd": 0.05969050000000001
       },
       "agent_classifier": {
-        "inputTokens": 885,
+        "inputTokens": 1207,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 7010,
-        "outputTokens": 421,
+        "cacheReadTokens": 13244,
+        "outputTokens": 559,
         "thinkingTokens": 0,
-        "responses": 1,
-        "costUsd": 0.0003691
+        "responses": 2,
+        "costUsd": 0.00053264
       }
     }
   },
   "operatorWords": {
-    "chat": 193,
+    "chat": 269,
     "review": 0,
     "threads": 0
   },
