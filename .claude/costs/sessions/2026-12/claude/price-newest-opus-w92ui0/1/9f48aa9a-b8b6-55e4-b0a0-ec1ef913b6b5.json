@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 448521,
-    "cacheWrite5mTokens": 419900,
-    "cacheWrite1hTokens": 3866513,
-    "cacheReadTokens": 110337700,
-    "outputTokens": 1115126,
-    "thinkingTokens": 367033,
-    "responses": 574,
-    "costUsd": 77.05476786499999
+    "inputTokens": 449069,
+    "cacheWrite5mTokens": 481381,
+    "cacheWrite1hTokens": 3876810,
+    "cacheReadTokens": 111673817,
+    "outputTokens": 1122947,
+    "thinkingTokens": 367516,
+    "responses": 580,
+    "costUsd": 77.87106226499999
   },
   "estimate": {
     "at": "2026-12-22T16:54:10.284Z",
@@ -72,39 +72,39 @@
   "url": "https://claude.ai/code/session_01DaohkCMVHgPVHNoAbEcrCs",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-22T05:54:55.768Z",
-  "lastResponseAt": "2026-12-22T16:57:43.865Z",
+  "lastResponseAt": "2026-12-22T17:00:04.201Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 19.481076845,
   "ownTurns": {
-    "inputTokens": 839,
+    "inputTokens": 845,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 3866513,
-    "cacheReadTokens": 94138859,
-    "outputTokens": 861202,
-    "thinkingTokens": 351830,
-    "responses": 431,
-    "costUsd": 66.98727179999999
+    "cacheWrite1hTokens": 3876810,
+    "cacheReadTokens": 94874523,
+    "outputTokens": 863467,
+    "thinkingTokens": 352177,
+    "responses": 434,
+    "costUsd": 67.2621046
   },
   "subagents": {
-    "inputTokens": 30,
-    "cacheWrite5mTokens": 378381,
+    "inputTokens": 33,
+    "cacheWrite5mTokens": 439636,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 2583419,
-    "outputTokens": 25852,
-    "thinkingTokens": 15203,
-    "responses": 16,
-    "costUsd": 2.4389631449999998
+    "cacheReadTokens": 2941235,
+    "outputTokens": 31291,
+    "thinkingTokens": 15339,
+    "responses": 18,
+    "costUsd": 2.925593345
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 135520,
-      "cacheWrite5mTokens": 342413,
-      "cacheWrite1hTokens": 3866513,
-      "cacheReadTokens": 109970131,
-      "outputTokens": 1078846,
-      "thinkingTokens": 363048,
-      "responses": 501,
-      "costUsd": 76.87196619999997
+      "inputTokens": 136068,
+      "cacheWrite5mTokens": 403894,
+      "cacheWrite1hTokens": 3876810,
+      "cacheReadTokens": 111306248,
+      "outputTokens": 1086667,
+      "thinkingTokens": 363531,
+      "responses": 507,
+      "costUsd": 77.68826059999998
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 313001,
@@ -584,14 +584,14 @@
         "endedAt": "2026-12-22T16:57:43.865Z",
         "contextTokens": 242639,
         "spend": {
-          "inputTokens": 20,
-          "cacheWrite5mTokens": 18462,
+          "inputTokens": 21,
+          "cacheWrite5mTokens": 19908,
           "cacheWrite1hTokens": 175360,
-          "cacheReadTokens": 2415209,
-          "outputTokens": 13492,
-          "thinkingTokens": 6036,
-          "responses": 11,
-          "costUsd": 2.2481518000000005
+          "cacheReadTokens": 2716103,
+          "outputTokens": 18490,
+          "thinkingTokens": 6057,
+          "responses": 12,
+          "costUsd": 2.4155246000000004
         }
       },
       "rereads": {
@@ -604,20 +604,20 @@
     }
   ],
   "telemetry": {
-    "events": 574,
-    "matched": 447,
-    "matchedTableUsd": 69.426234945,
-    "matchedEventUsd": 69.426234945,
+    "events": 580,
+    "matched": 452,
+    "matchedTableUsd": 70.18769794500001,
+    "matchedEventUsd": 70.18769794500001,
     "unseen": {
       "prompt_suggestion": {
-        "inputTokens": 19404,
-        "cacheWrite5mTokens": 36647,
+        "inputTokens": 19943,
+        "cacheWrite5mTokens": 36873,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 7985386,
-        "outputTokens": 2653,
+        "cacheReadTokens": 8228023,
+        "outputTokens": 2770,
         "thinkingTokens": 0,
-        "responses": 36,
-        "costUsd": 2.0209292000000003
+        "responses": 37,
+        "costUsd": 2.0757606
       },
       "web_search_tool": {
         "inputTokens": 170236,
