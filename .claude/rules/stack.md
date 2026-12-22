@@ -33,6 +33,7 @@ pnpm check:board-language       # no Russian on any board       │
 src/music/scripts/vet-songs.sh  # song checks, when a song moved │
 pnpm content:og <site> --check # social cards, hashes only, a site each │
 pnpm content:drawings maya --check # each drawing's per-language copy │
+pnpm content:tex vova --check   # papers' PDFs and plots, hashes only │
 pnpm music:masters check              # song masters' tags, hashes only │
 pnpm content:pdf vova --cv-pages --from-out # CV page ceiling  │
 pnpm worker:cube --dry-run      # the cube's Worker bundles     │

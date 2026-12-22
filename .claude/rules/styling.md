@@ -102,10 +102,10 @@ something is invisible in exactly one scheme.
 
 `src/shell/app/styles/prose.scss` owns the whole rhythm of the content
 pipeline's HTML — sizes, leading, vertical spacing, rules and the pipeline's own
-emissions (Shiki token colours, the Mermaid light/dark pair, scrollable tables,
-heading anchors) — scoped under `.prose-content`, which sits on the element
-holding the markup so that `> h1` still keys the part dividers. The markup is
-wrapped in nothing.
+emissions (Shiki token colours, scrollable tables, heading anchors), with
+drawings, equations and a reference list in `prose-figures.scss` — scoped under
+`.prose-content`, which sits on the element holding the markup so that `> h1`
+still keys the part dividers. The markup is wrapped in nothing.
 
 **Long-form copy is not on the site's UI scale, and Mantine's `Typography` is
 not a substitute for this sheet.** `--mantine-line-height` and
