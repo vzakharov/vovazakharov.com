@@ -102,6 +102,7 @@ footer{color:#b9c7c8;font-size:15px}footer p{margin:0}
 <p><span>Each neuron is a ferry. White spikes fill its ring and black ones empty it. When the ring is full, the neuron fires a train of spikes down every wire, and you leave right behind them.</span></p>
 <p><span>The dot in a neuron shows which kind it sends, and that changes with every word. Leave through a black one and its spikes travel to the same place as you, where they empty the ring while you wait.</span></p>
 <p><span>A spike in your path turns red, or gets a red border if it's black. Jump over a white one and it's caught in your wake and turns amber: it lands when you do and helps to fill the next ring. Black ones you just leave behind. Fall, and you let go of all of them.</span></p>
+<p><span>The brighter a wire and the bigger a neuron, the more spikes have come through lately. Big neurons fire often, so you won't wait there for long. All the wires you can choose from look equally bright, because a neuron fires down every one at once, so look at where they lead.</span></p>
 <p><span>You can change your mind about the next wire while you wait. If you get stuck, press ← or click behind yourself to ride back and pick another way. You don't queue twice at the same neuron.</span></p>
 <p><span>The words are real. The net here is a sketch, with 6 neurons in each layer where the real one has 3,072.</span></p>
 </section>
@@ -229,7 +230,7 @@ const HELP = `First across this brain puts a word in the sky. ${HOW} White spike
 $('note').innerHTML = HELP;
 
 const tree = JSON.parse($('words').textContent), cv = $('c'), g = cv.getContext('2d');
-const L = 18, P = L + 1, N = 6, TOP = 1.15, EYE = .18, SLOW = .48, PACE = .46, AIR = .27, MOST = .8, EASY = 5, USUAL = 2.6, FEW = 1, BLACK = .8, SPARE = -.1, TAKE = .5, FADE = 3, LINE = '205,221,219';
+const L = 18, P = L + 1, N = 6, TOP = 1.15, EYE = .18, SLOW = .48, PACE = .46, AIR = .27, MOST = .8, EASY = 5, USUAL = 2.6, FEW = 1, BLACK = .8, SPARE = -.1, TAKE = .5, FADE = 3, LONG = 8, LINE = '205,221,219';
 let seed = 29;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), smooth = t => t * t * (3 - 2 * t);
@@ -339,6 +340,8 @@ const mood = (c, i) => {
 };
 /* How far one strand's spike moves the ring, so that a neuron fires at about its own rate. 0 if nothing feeds it. */
 const push = (c, i) => { const f = c ? fed(c, i, a => mood(c - 1, a)) : {all: 0}; return f.all && rate(c, i) / Math.max(f.net, f.all * .2); };
+/* How busy a neuron has lately been, from 0 to 1. Its wires have been just as busy, because it fires on all of them at once. Every firing warms it, and it cools over LONG seconds. */
+const busy = (c, i) => c % P ? clamp((ROWS[c % P - 1][i].heat - .25) / .9, 0, 1) : .5;
 /* The nearest layer to your left that is surely out of sight. It fires at a steady rate and stands in for the rest of the brain. In sight, only spikes and racers move a ring. */
 const back = () => you.c - Math.ceil(W * EYE / S) - 1;
 const cell = (c, i) => { const k = c * 8 + i; if (!cells.has(k)) cells.set(k, {lv: Math.random() * .95, hot: 0, lost: 0, idle: 0}); return cells.get(k); };
@@ -356,7 +359,10 @@ const add = (c, i, much) => {
   q.lv = Math.max(0, q.lv + much);
   if (q.lv < 1) return;
   q.lv = Math.min(.9, q.lv - 1); q.hot = 1; q.idle = q.lost = 0;
-  if (c >= back() - 1 && c <= filled) for (const w of leaving(c, i)) send(c, w, 0, mood(c, i));
+  if (c >= back() - 1 && c <= filled) {
+    if (c % P) ROWS[c % P - 1][i].heat += 1 / (LONG * traffic * USUAL);
+    for (const w of leaving(c, i)) send(c, w, 0, mood(c, i));
+  }
   for (const r of [you, pal]) if (r.wait && r.c + 1 === c && r.w.b === i) r.go = true;
 };
 const ahead = () => Math.ceil(W * (1.02 - EYE) / S) + 1;
@@ -364,7 +370,7 @@ const refill = from => { spikes = []; for (filled = from - 1; filled < from + ah
 const rider = (who, c, t, w) => ({who, c, t, w, o: 0, v: TOP, hurt: 0, slide: 0, lane: 0, wait: 0, go: false, air: 0, tired: 0, eager: 0, trail: [], used: [], path: [], back: false, shun: null, paid: -1});
 const fresh = () => {
   cur = 0; runs = [gates({kids: tree})]; made = new Map(); lessons = [0, 0];
-  for (const l of ROWS) for (const q of l) q.ease = 1;
+  for (const l of ROWS) for (const q of l) { q.ease = 1; q.heat = q.base; }
   cells.clear(); moods.clear();
   you = rider(0, 0, 0, thick(leaving(0, 0))); pal = rider(1, 0, 0, leaving(0, 0).at(-1));
   refill(1); $('sky').textContent = '';
@@ -466,6 +472,7 @@ const step = dt => {
     if (s.t >= 1) land(s);
   }
   for (let c = Math.max(0, from - 1); c <= filled; c++) nodes(c).forEach((_, i) => {
+    if (c % P) ROWS[c % P - 1][i].heat *= Math.exp(-dt / LONG);
     if (c <= from || !push(c, i)) add(c, i, dt * rate(c, i)); else cell(c, i).idle += dt;
   });
   if (cells.size > 400) for (const k of cells.keys()) if (k < (Math.min(from, pal.c) - 3) * 8) { cells.delete(k); moods.delete(k >> 3); }
@@ -514,7 +521,7 @@ const draw = () => {
   const [cx] = where(you), off = W * EYE - cx, first = Math.max(0, Math.floor((cx - W * EYE) / S) - 1), end = Math.ceil((cx + W * (1 - EYE)) / S) + 1;
   g.save(); g.translate(off, 0); g.lineCap = 'round';
   for (let c = first; c <= end; c++) for (const w of wires(c)) {
-    g.lineWidth = 1.3; g.strokeStyle = `rgba(${LINE},${w.n > 2 ? .5 : .38})`; string(c, w);
+    const b = busy(c, w.a); g.lineWidth = .9 + 1.7 * b; g.strokeStyle = `rgba(${LINE},${.18 + .67 * b})`; string(c, w);
   }
   const over = state === 'over', next = over ? null : mine(...fork());
   g.strokeStyle = COL.you; g.lineWidth = 2;
@@ -537,7 +544,7 @@ const draw = () => {
       const now = cell(c, i);
       if (now.hot > .05) glow(x, y, 40, '237,246,243', now.hot * .7);
       if (!word) {
-        const here = you.wait && you.c + 1 === c && you.w.b === i, rad = here ? 17 : 10, top = -Math.PI / 2, full = Math.PI * 2;
+        const here = you.wait && you.c + 1 === c && you.w.b === i, rad = here ? 17 : 7 + 8 * busy(c, i), top = -Math.PI / 2, full = Math.PI * 2;
         g.beginPath(); g.arc(x, y, rad, 0, 7); g.fillStyle = '#1b2930'; g.fill(); g.lineWidth = 3.5; g.strokeStyle = 'rgba(205,221,219,.32)'; g.stroke();
         const far = now.hot > .5 ? 1 : now.lv, arc = (a, b, colour) => { g.beginPath(); g.arc(x, y, rad, top + a * full, top + b * full); g.strokeStyle = colour; g.stroke(); };
         if (far > .02) arc(0, far, here ? COL.you : '#fff');
