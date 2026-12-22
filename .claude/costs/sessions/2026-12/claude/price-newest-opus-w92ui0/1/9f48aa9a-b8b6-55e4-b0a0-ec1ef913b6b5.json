@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 290060,
-    "cacheWrite5mTokens": 101532,
-    "cacheWrite1hTokens": 591198,
-    "cacheReadTokens": 22527542,
-    "outputTokens": 226811,
-    "thinkingTokens": 95377,
-    "responses": 144,
-    "costUsd": 13.654441125000002
+    "inputTokens": 291406,
+    "cacheWrite5mTokens": 103606,
+    "cacheWrite1hTokens": 595429,
+    "cacheReadTokens": 23129321,
+    "outputTokens": 229958,
+    "thinkingTokens": 96579,
+    "responses": 148,
+    "costUsd": 13.878001825
   },
   "estimate": {
     "at": "2026-12-22T09:50:55.860Z",
@@ -58,18 +58,18 @@
   "url": "https://claude.ai/code/session_01DaohkCMVHgPVHNoAbEcrCs",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-22T05:54:55.768Z",
-  "lastResponseAt": "2026-12-22T10:56:40.178Z",
+  "lastResponseAt": "2026-12-22T11:03:52.950Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 9.118217399999995,
   "ownTurns": {
-    "inputTokens": 182,
+    "inputTokens": 186,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 591198,
-    "cacheReadTokens": 18058904,
-    "outputTokens": 178394,
-    "thinkingTokens": 91392,
-    "responses": 90,
-    "costUsd": 11.9099728
+    "cacheWrite1hTokens": 595429,
+    "cacheReadTokens": 18457368,
+    "outputTokens": 180959,
+    "thinkingTokens": 92594,
+    "responses": 92,
+    "costUsd": 12.0748296
   },
   "subagents": {
     "inputTokens": 4,
@@ -83,24 +83,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 18814,
-      "cacheWrite5mTokens": 24045,
-      "cacheWrite1hTokens": 591198,
-      "cacheReadTokens": 22399167,
-      "outputTokens": 201638,
-      "thinkingTokens": 91392,
-      "responses": 110,
-      "costUsd": 13.503760399999999
+      "inputTokens": 19357,
+      "cacheWrite5mTokens": 26119,
+      "cacheWrite1hTokens": 595429,
+      "cacheReadTokens": 22993936,
+      "outputTokens": 204216,
+      "thinkingTokens": 92594,
+      "responses": 113,
+      "costUsd": 13.726886199999997
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 271246,
+      "inputTokens": 272049,
       "cacheWrite5mTokens": 77487,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 128375,
-      "outputTokens": 25173,
+      "cacheReadTokens": 135385,
+      "outputTokens": 25742,
       "thinkingTokens": 3985,
-      "responses": 34,
-      "costUsd": 0.15068072499999996
+      "responses": 35,
+      "costUsd": 0.15111562499999995
     }
   },
   "warnings": [],
@@ -167,20 +167,20 @@
     }
   ],
   "telemetry": {
-    "events": 144,
-    "matched": 92,
-    "matchedTableUsd": 11.922477545,
-    "matchedEventUsd": 11.922477545,
+    "events": 148,
+    "matched": 94,
+    "matchedTableUsd": 12.087334344999999,
+    "matchedEventUsd": 12.087334344999999,
     "unseen": {
       "prompt_suggestion": {
-        "inputTokens": 9163,
-        "cacheWrite5mTokens": 22034,
+        "inputTokens": 9702,
+        "cacheWrite5mTokens": 24108,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 3567309,
-        "outputTokens": 1304,
+        "cacheReadTokens": 3763614,
+        "outputTokens": 1317,
         "thinkingTokens": 0,
-        "responses": 17,
-        "costUsd": 0.9524657999999999
+        "responses": 18,
+        "costUsd": 1.0107347999999998
       },
       "web_search_tool": {
         "inputTokens": 142774,
@@ -193,14 +193,14 @@
         "costUsd": 0.11932090000000001
       },
       "agent_classifier": {
-        "inputTokens": 7965,
+        "inputTokens": 8768,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 123878,
-        "outputTokens": 6490,
+        "cacheReadTokens": 130888,
+        "outputTokens": 7059,
         "thinkingTokens": 0,
-        "responses": 19,
-        "costUsd": 0.005280279999999999
+        "responses": 20,
+        "costUsd": 0.005715179999999999
       },
       "compact": {
         "inputTokens": 9469,
@@ -225,7 +225,7 @@
     }
   },
   "operatorWords": {
-    "chat": 2226,
+    "chat": 2340,
     "review": 0,
     "threads": 0
   },
