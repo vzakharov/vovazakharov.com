@@ -67,7 +67,8 @@ export function RealOrMadeUp() {
       </div>
       <p className={classes['source']}>
         The words were worked out in advance, from Gemma 3 270M converted to
-        spikes, so this sketch doesn’t learn from you. The paper{' '}
+        spikes. So your lessons change this sketch’s traffic but not its words,
+        and every race starts afresh. The paper{' '}
         <a href={PAPER}>There’s Something Inside Me</a> measures what a spiking
         model does when it’s raced through and never reset.
       </p>

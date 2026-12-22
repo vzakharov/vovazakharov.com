@@ -41,7 +41,7 @@ export type Stage = CanDispose &
     setTraffic: (traffic: number) => void;
   };
 
-/** A race nobody has run: with other players in it, its number would be the one thing they all have to be sent. */
+/** The number of a race nobody has run yet. */
 const anyRace = (): string => String(Math.floor(Math.random() * 2 ** 32));
 
 /** The longest step a race takes at once, in seconds, so that a stutter doesn't throw you forward. */

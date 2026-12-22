@@ -71,7 +71,6 @@ export function fogBank(ink: string): HTMLCanvasElement {
 /** A layer of fog: how fast it passes, as a share of the track's speed, how many pictures long it is, and how strong. */
 type Bank = { passing: number; long: number; density: number };
 
-/** Lays fog over the picture. */
 export function layFog(
   brush: CanvasRenderingContext2D,
   { view, ridden }: Race,

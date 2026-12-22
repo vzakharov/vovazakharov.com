@@ -273,11 +273,11 @@ then on. A racer twice as fast teaches twice as often.
 The words and their chances come from the model, worked out in advance. In the
 demo the rest is a sketch: six neurons in each layer, wires drawn from a random
 number, traffic that follows the rules above, a single opponent played by the
-computer, and a brain that forgets when you close the page. Of the rules, these
-follow the network we measure below: there are two kinds of spike that cancel
-out, spikes move one step at a time, a neuron fires once enough have arrived,
-busy neurons fire several times in a row, and which routes are busy shifts with
-use. These we made up:
+computer, and a brain that slowly forgets and starts every race afresh. Of the
+rules, these follow the network we measure below: there are two kinds of spike
+that cancel out, spikes move one step at a time, a neuron fires once enough have
+arrived, busy neurons fire several times in a row, and which routes are busy
+shifts with use. These we made up:
 \begin{itemize}
   \item A racer. No spike survives a neuron, chooses its way out, overtakes the
     others or turns back. Real ones end at the neuron they reach, and fresh ones
@@ -615,13 +615,11 @@ avoiding.
 
 \section{Discussion}
 
-\paragraph{There is no hunter.}
-The first idea for this game had one: a brain that chases the intruder and learns
-from every catch. It turned out not to be needed. When a route wins, its gates
-learn to fire that way by themselves, so the route gets busier because it was
-used. The network is not after anybody, and still the place where you did well
-last time is more crowded when you come back. What remains is to make a crowd
-something you would rather avoid.
+\paragraph{The opponent is your last success.}
+When a route wins, its gates learn to fire that way by themselves, so the route
+gets busier because it was used. The place where you did well last time is more
+crowded when you come back. What remains is to make a crowd something you would
+rather avoid.
 
 \paragraph{Who is the author?}
 Nobody in the game is asked to choose a word, and most racers have no reason to
@@ -712,9 +710,8 @@ This work was done in conversation with Claude Opus 5.6, an AI model made by
 Anthropic, used through its coding agent, Claude Code. The game is the author's
 idea, and so are its main turns: players who are rogue spikes, a sentence that
 grows with every race and gives the game its name, a brain that is never reset,
-spikes as moving obstacles where Claude had wanted a hunter, neurons as ferries, and
-jumping. Claude proposed other rules, such as catching in your wake the spikes you
-jump over. It also designed, wrote and ran the experiments, wrote the demo, drew the
+spikes as moving obstacles, neurons as ferries, and jumping. Claude proposed other
+rules, such as catching in your wake the spikes you jump over. It also designed, wrote and ran the experiments, wrote the demo, drew the
 figures, searched the literature and drafted the text. The author played
 the demo, and much of what the rules are now comes from what the author found wrong
 with it.

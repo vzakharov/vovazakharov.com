@@ -75,7 +75,7 @@ for i, p in enumerate(sites):
 
 
 def calibrate():
-    """Every neuron's rest and the size of its spike, on text no measurement reads."""
+    """Every neuron's rest and the size of its spike, on text only the last place in steer.py reads as well."""
     seen = [[] for _ in sites]
     for i in range(len(sites)):
         hooks[i] = lambda a, i=i: (seen[i].append(a[0, 1:].clone()), a)[1]

@@ -15,7 +15,6 @@ export type Worn = { worn: number };
  */
 export type Neuron = Point & Worn & { base: number; heat: number };
 
-/** How many strands a wire has. */
 export type WithStrands = { strands: number };
 
 /** A wire of one or more strands from a neuron to one in the next column, both by their place in it. */

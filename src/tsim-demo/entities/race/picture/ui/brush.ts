@@ -1,6 +1,5 @@
 import { BARE, type Edged } from '../config/palettes';
 
-/** The brush of a canvas, without which there is nothing to draw with. */
 export function brushOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const brush = canvas.getContext('2d');
   if (!brush) throw new Error('This browser has no 2D canvas');

@@ -24,8 +24,9 @@ type Schemes = { light: string; dark: string };
 export type Still = Named & Schemes;
 
 /**
- * A moment to wait for in race `number`, one of the races the bot comes to a clear
- * example in, and the size of its picture in pixels. */
+ * A moment to wait for in race `number`, one of the races the bot comes to a
+ * clear example in, and the size of its picture in pixels.
+ */
 type Shot = Named &
   WithTaste & {
     number: string;
@@ -88,7 +89,7 @@ const SHOTS: readonly Shot[] = [
   },
 ];
 
-/** The page's own frame rate is no part of a still, so the steps are its usual size. */
+/** How often a race is asked for its moment, in seconds: the same on every machine, so that its still is too. */
 const STEP = 1 / 60;
 /** How long a race gets to reach its moment, in seconds of its own time. */
 const LONGEST = 240;

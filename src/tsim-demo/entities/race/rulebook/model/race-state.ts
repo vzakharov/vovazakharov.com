@@ -45,7 +45,6 @@ export type Rider = Riding &
     hurt: number;
     /** Pixels it is drawn off its wire, after being moved to another word. */
     slide: number;
-    /** The strand it is steering to. */
     steeringTo: number;
     /** Seconds spent at the neuron ahead, 0 while riding. */
     waited: number;
@@ -122,7 +121,7 @@ export type WithTraffic = {
 export type Race = Told &
   WithTraffic & {
     rolled: RaceRolls;
-    /** What the player at this screen sees it through. No rule reads it. */
+    /** What the player at this screen sees it through. Of the rules only steering reads it: a pointer's height is in its pixels. */
     view: Frame;
     /** Seconds that have passed since the last tick. */
     owed: number;
