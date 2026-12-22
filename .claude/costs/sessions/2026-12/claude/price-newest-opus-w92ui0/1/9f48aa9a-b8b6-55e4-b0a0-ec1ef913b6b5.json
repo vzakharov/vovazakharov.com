@@ -1,0 +1,103 @@
+{
+  "total": {
+    "inputTokens": 23,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 79226,
+    "cacheReadTokens": 994357,
+    "outputTokens": 8462,
+    "thinkingTokens": 4784,
+    "responses": 9,
+    "costUsd": 1.0020114
+  },
+  "estimate": {
+    "at": "2026-12-22T05:55:29.716Z",
+    "subjectLine": "docs: think through a game where a spiking net hunts its player",
+    "parts": [
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "an early concept talk: finding the core mechanic and what the hunter senses and learns takes design judgement and some grounding in how spiking nets behave"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-22T05:55:36.836Z",
+    "contextTokens": 104824,
+    "spend": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 42137,
+      "cacheReadTokens": 159921,
+      "outputTokens": 3606,
+      "thinkingTokens": 2957,
+      "responses": 2,
+      "costUsd": 0.44121620000000006
+    }
+  },
+  "sessionId": "9f48aa9a-b8b6-55e4-b0a0-ec1ef913b6b5",
+  "branch": "claude/price-newest-opus-w92ui0",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Imagine a game where you traverse a spiking neural net while it… hunts for you. You die whenever its spikes run through you. Every time it catches you, it learn…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkCMVHgPVHNoAbEcrCs",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-22T05:54:55.768Z",
+  "lastResponseAt": "2026-12-22T05:56:29.481Z",
+  "pricesAsOf": "2026-12-22",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 23,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 79226,
+    "cacheReadTokens": 994357,
+    "outputTokens": 8462,
+    "thinkingTokens": 4784,
+    "responses": 9,
+    "costUsd": 1.0020114
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 23,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 79226,
+      "cacheReadTokens": 994357,
+      "outputTokens": 8462,
+      "thinkingTokens": 4784,
+      "responses": 9,
+      "costUsd": 1.0020114
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 9,
+    "matched": 9,
+    "matchedTableUsd": 1.0020114,
+    "matchedEventUsd": 1.0020113999999998,
+    "unseen": {}
+  },
+  "operatorWords": {
+    "chat": 55,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".json": 14
+  }
+}
