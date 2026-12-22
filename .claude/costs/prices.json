@@ -120,6 +120,14 @@
       "cache_write_1h": 10.0,
       "cache_read": 0.5
     },
+    "claude-sonnet-5-6/standard": {
+      "input": 2.0,
+      "output": 10.0,
+      "cache_write_5m": 2.5,
+      "cache_write_1h": 4.0,
+      "cache_read": 0.1,
+      "confidence": "Checked 2026-12-22 against platform.claude.com/docs/en/about-claude/pricing. Reads are 0.05x rather than 0.1x on this model, which is documented."
+    },
     "claude-sonnet-5-5/standard": {
       "input": 2.0,
       "output": 10.0,
