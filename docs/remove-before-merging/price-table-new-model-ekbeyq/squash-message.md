@@ -4,12 +4,13 @@ Proposed squash body:
 This adds a research paper and the way the site serves one. "Fire and
 Forget" asks whether a language model could run on strangers' computers,
 each holding a few of its neurons, if the neurons talk in spikes and
-nobody waits for anybody. It simulates that with GPT-2 small. Three
-copies of every neuron plus a rule that turns up inputs that have faded
-bring a net with 30% of its machines dead from 17.1% of next words right
-to 33.4%, where the healthy one gets 35.3%. Losing 10% of messages
-breaks it, unless each message carries a running total instead of an
-increment.
+nobody waits for anybody. It simulates that with GPT-2 small. With three
+copies of every neuron and 30% of machines dead, accuracy on the next
+token falls from 35.3% to 17.1% if receivers keep dividing by three.
+Averaging the known survivors gives 34.1%, and turning faded inputs back
+up gives 33.4% without knowing who survived. Among spikes, losing 10% of
+messages breaks the net unless each one carries a running total instead
+of an increment.
 
 /papers renders a paper's LaTeX as a page, in the reader's theme, with
 the .tex and the typeset PDF at the same address, as case studies have
@@ -21,11 +22,14 @@ reader as source or vanishes.
 The PDF, the reference list and the plots in both colour schemes are
 committed, because the deploy has no TeX. `pnpm content:tex vova` makes
 them, and vet fails when they no longer match their sources. The
-experiments' code and the raw result of every run sit beside the paper,
-and its tables are generated from them.
+experiments' code, with its versions pinned, and the raw result of every
+run sit beside the paper. Its tables and plot data are generated from
+them, and vet holds those to match too.
 
-The paper credits Claude for the code and drafting under "Use of AI" and
-does not list it as an author, as arXiv, ICMJE and NeurIPS ask.
+The paper credits Claude for the experiments and drafting, and Codex for
+the survivors comparison and revision, under "Use of AI". Neither is an
+author, as arXiv, ICMJE and NeurIPS ask. The transcript of the Codex
+review is kept under docs/papers/.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

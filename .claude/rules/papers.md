@@ -51,4 +51,4 @@ public/papers/
 - **A plot needs `\alttext`**, which is the page's only description of it.
 - **A number in a paper comes from a run whose result is committed under
   `code/`**, and a table's rows and a plot's data are generated from that, not
-  typed.
+  typed. The generator takes `--check`, which `scripts/vet.sh` runs.
