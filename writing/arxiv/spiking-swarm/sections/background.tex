@@ -8,32 +8,40 @@ In the oldest, activity becomes a \emph{firing rate}. An integrate-and-fire
 neuron that subtracts its threshold after each spike computes, over a window of
 $T$ steps, a rounded and capped ReLU: an activation of 0.73 over ten steps
 becomes seven spikes \citep{cao2015,rueckauer2017}. The match is approximate, and
-it depends on arrival order, since a neuron that hears $+1$ before $-1$ may
-already have fired. Much of the later work is about shrinking this error
-\citep{bu2022}.
+it depends on when spikes arrive, since a neuron that hears $+1$ before $-1$ may
+already have fired. \citet{bu2022} name this one of three sources of conversion
+error and show how to shrink all of them.
 
 In the second, activity becomes a \emph{signed spike count}. A neuron may send a
 negative spike to take an earlier one back, so once everything has arrived the
 count equals the value a quantized network would have computed, in whatever order
-the spikes came. SpikeZIP-TF does this for transformers \citep{you2024}, and LAS
-reports lossless conversion of large language models \citep{chen2025}. This is
-the scheme we use. Sending only the change in a value, and staying silent when
-nothing changes, is also the idea behind sigma-delta and delta networks
-\citep{oconnor2017,neil2016}.
+the spikes came. SpikeZIP-TF does this for transformers \citep{you2024}, and it
+is the scheme we use. Sending only the change in a value, and staying silent when
+nothing changes, is also the idea behind delta networks \citep{neil2016} and
+sigma-delta networks, whose authors already had asynchronous, distributed networks
+in mind \citep{oconnor2017}.
 
-In the third, activity becomes a \emph{spike time}. Each neuron fires at most
-once, and a larger value fires earlier. For ReLU networks the mapping is exact
-\citep{stanojevic2022}, and with training it needs as few as 0.3 spikes per
-neuron \citep{stanojevic2024}. It also needs messages to arrive at precise
-times, which is hard to ask of strangers' machines on the public internet.
+In the third, meaning lies in the \emph{time} of a spike. In the purest version
+each neuron fires at most once, and a larger value fires earlier. For ReLU
+networks the mapping is exact \citep{stanojevic2022}, and with training it needs
+fewer than 0.3 spikes per neuron \citep{stanojevic2024}. LAS converts language
+models of up to 66 billion parameters without loss of accuracy by letting each
+time step count for half as much as the one before \citep{chen2025}. Either way
+the receiver must know when a spike was sent, which is hard to ask of strangers'
+machines on the public internet.
 
 \paragraph{Models spread over many machines.}
 Petals serves BLOOM-176B from 14 servers in Europe and North America at 0.83
 steps per second \citep{borzunov2023}. Each block of layers is hosted by several
 servers, a client that loses one replays its cached inputs to another, and
-latency matters more than bandwidth. Learning@home \citep{ryabinin2020} trains
-networks on volunteer hardware, and more recent systems schedule or route
-requests across decentralized peers \citep{tong2025,fang2025,nair2026}.
+latency matters more than bandwidth. Parallax also gives each machine a run of
+consecutive layers, and plans placement and routes to keep the number of hops
+low, because between distant machines the hops can take longer than the
+computation \citep{tong2025}. Other systems do not cut the model at all. In
+PlanetServe \citep{fang2025} and in the design of \citet{nair2026}, every
+machine runs a whole model, and what is decentralized is the choice of which one
+answers. Learning@home \citep{ryabinin2020} trains networks on volunteer
+hardware.
 
 HALO \citep{zheng2026} is the closest to our setting, because it splits a model
 \emph{within} layers across a lossy network. With a quarter of the neuron groups
@@ -41,9 +49,9 @@ of a Llama-3.1-8B behind a link that loses 10\% of its packets, accuracy on a
 small arithmetic benchmark drops from 71.6\% to 44.4\%. Putting the least
 important groups behind that link brings it to 70.0\%. HALO decides where to place the
 fragile parts; we ask what the parts can do for themselves. Networks can also be
-trained to expect loss: with dropout in training, a split image classifier
-survives a 60\% packet loss rate \citep{itahara2021}. We leave the weights as
-they were trained.
+trained to expect loss: with dropout in training, an image classifier split
+between two machines stays accurate when 60\% of the packets between them are
+lost \citep{itahara2021}. We leave the weights as they were trained.
 
 We searched for work that combines spiking networks with volunteer hosting and
 found none, though a search that finds nothing is weak evidence.
@@ -51,9 +59,11 @@ found none, though a search that finds nothing is weak evidence.
 \paragraph{Damage and repair.}
 Bounds are known on how many neurons a network can lose, or have lying to it,
 without learning anything new \citep{elmhamdi2017}. Trained transformers have
-slack of their own: many attention heads can be removed at test time
-\citep{michel2019}, and later layers partly make up for an ablated one
-\citep{mcgrath2023}. Our repair rules are old ideas. Homeostasis is modeled on
+slack of their own. A translation model and BERT can lose 20\% and 40\% of their
+attention heads with no noticeable harm, provided the least important go first
+\citep{michel2019}, and when one attention layer is ablated a later one partly
+makes up for it \citep{mcgrath2023}. Our damage is random, so it gets no such
+choice. Our repair rules are old ideas. Homeostasis is modeled on
 synaptic scaling, in which neurons adjust the strength of their inputs until
 their activity returns to its usual level \citep{turrigiano1998}. The Hebbian
 rule is Oja's \citep{oja1982}. Relearning a layer's output from its surviving
