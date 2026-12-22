@@ -459,10 +459,10 @@
     }
   ],
   "telemetry": {
-    "events": 517,
-    "matched": 357,
-    "matchedTableUsd": 53.87458119999999,
-    "matchedEventUsd": 53.874581199999994,
+    "events": 518,
+    "matched": 358,
+    "matchedTableUsd": 53.94832259999999,
+    "matchedEventUsd": 53.9483226,
     "unseen": {
       "web_search_tool": {
         "inputTokens": 463721,
@@ -537,7 +537,7 @@
     ".txt": 8,
     ".jsonl": 261,
     ".dat": 108,
-    ".tex": 1672,
+    ".tex": 1684,
     ".bib": 226,
     ".sh": 2,
     ".tsx": 37,
