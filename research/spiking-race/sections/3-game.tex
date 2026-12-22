@@ -1,0 +1,97 @@
+\section{The game}
+
+\begin{figure}[t]
+  \centering
+  \plot{track}
+  \alttext{A stretch of the track from layer 3 to layer 6, drawn as thin wires
+    between ring-shaped neurons. White and black pill-shaped spikes ride the
+    wires from left to right. An orange spark, labeled you, is in the air over a
+    black spike, and a blue one, labeled another racer, rides ahead in the lower
+    half.}
+  \caption{The track, as the demo draws it for print. Everything moves from left
+    to right. A neuron's ring shows how close it is to firing, and the dot inside
+    shows which kind of spike it will send, white or black. Neurons that fire
+    often are drawn larger, and wires that carry a lot are drawn darker. A spike
+    outlined in purple is about to hit you.}
+  \label{fig:track}
+\end{figure}
+
+A demo runs in the browser at \url{https://vovazakharov.com/tsim-demo}. This
+section describes its rules, and then says which of them come from the network.
+
+\paragraph{A race is a sentence.}
+It opens with ``There's something inside me.'' A run crosses the network once,
+from the first layer to the last (Figure~\ref{fig:track}), and ends at a word.
+The first racer across puts that word in the sky and starts the next run, on the
+longer sentence. Whoever is still on the way finishes the run they are on, and
+joins the newest one at its start. The race is over at a full stop.
+
+\begin{figure}[t]
+  \centering
+  \plot{riding}
+  \alttext{Two close-ups. On the left, the orange spark sits inside a neuron whose
+    ring is three quarters full, with orange wires fanning out ahead of it. On the
+    right, the orange spark is in the air just before a neuron, with an
+    orange-filled spike underneath it, and a blue spark is in the air over a white
+    spike on another wire.}
+  \caption{Left: waiting at a neuron. It fires when its ring is full, and the
+    wires you can leave by are lit. Right: a white spike you have jumped over is
+    caught in your wake. It lands when you do and helps to fill the next ring.}
+  \label{fig:riding}
+\end{figure}
+
+\paragraph{A neuron is a ferry.}
+You wait at each neuron until enough spikes have come in
+(Figure~\ref{fig:riding}, left). White ones fill its ring and black ones empty
+it. When the ring is full, the neuron fires a train of one to three spikes down
+every wire at once, and you leave right behind them, on the wire of your choice.
+If a neuron will not fill, you can ride back and pick another way.
+
+\paragraph{Spikes are in your way and on your side.}
+You ride about twice as fast as they do. Running into one slows you down, and
+you can jump over it. A white spike you jump over is caught in your wake and
+helps to fill the next ring (Figure~\ref{fig:riding}, right), so overtaking pays.
+The neuron gets the same spikes it would have got, only sooner. A black spike
+stays behind, unless you leave through a neuron that sends black, in which case
+its train arrives with you and empties the ring you wait at.
+
+\begin{figure}[t]
+  \centering
+  \plot{words}
+  \alttext{The last two layers of a run. Wires lead from the neurons of layer 18
+    to four open circles labeled full stop, comma, when and that. The circle for
+    that is the largest and has the most wires running into it.}
+  \caption{The end of a run. The words are the ones the converted model finds
+    likeliest at this point of the sentence, and the likelier a word is, the
+    more wires lead to it.}
+  \label{fig:words}
+\end{figure}
+
+\paragraph{Racers write, and racers teach.}
+You see the words only when you get near them (Figure~\ref{fig:words}). A likely
+one is easy to reach, and a full stop is often out of the way, which matters to
+a leader who wants the race to end. Each finished run, whoever finishes it and
+however late, makes the neurons it came through fire a little more often from
+then on. A racer twice as fast teaches twice as often.
+
+\paragraph{What is real.}
+The words and their chances come from the model, worked out in advance. In the
+demo the rest is a sketch: six neurons in each layer, wires drawn from a random
+number, traffic that follows the rules above, a single opponent played by the
+computer, and a brain that forgets when you close the page. Of the rules, these
+follow the network we measure below: there are two kinds of spike that cancel
+out, spikes move one step at a time, a neuron fires once enough have arrived,
+busy neurons fire several times in a row, and which routes are busy shifts with
+use. These we made up:
+\begin{itemize}
+  \item A racer. No spike survives a neuron, chooses its way out, overtakes the
+    others or turns back. Real ones end at the neuron they reach, and fresh ones
+    leave on every wire.
+  \item Collisions. Spikes pass each other without noticing.
+  \item White always fills and black always empties. In the network a connection
+    has a sign of its own, and enough minus spikes can make a neuron fire.
+  \item How rare black is: about one neuron in seven sends it, where
+    in the network half of all spikes are minus.
+  \item A neuron that has long been silent fills more easily and shrugs off black.
+    Without that, parts of so small a net go silent for good.
+\end{itemize}

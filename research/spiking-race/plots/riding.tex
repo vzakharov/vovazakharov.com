@@ -1,0 +1,13 @@
+\begin{tikzpicture}[font=\footnotesize, text=heading]
+  \node[anchor=north west, inner sep=0] (waiting) {\includegraphics[width=7.6cm]{shots/waiting.\scheme.png}};
+  \node[anchor=north west, inner sep=0] (wake) at (8cm,0) {\includegraphics[width=7.6cm]{shots/wake.\scheme.png}};
+  \node[font=\small, above] at (waiting.north) {Waiting};
+  \node[font=\small, above] at (wake.north) {Overtaking};
+  \begin{scope}[shift={(waiting.north west)}, x={(waiting.north east)}, y={(waiting.south west)}]
+    \draw[rule] (.215,.110) -- (.262,.062) node[right, inner sep=2pt] {three quarters full};
+  \end{scope}
+  % A second picture's corners count from the first one's, so its axes are differences.
+  \begin{scope}[shift={(wake.north west)}, x={($(wake.north east)-(wake.north west)$)}, y={($(wake.south west)-(wake.north west)$)}]
+    \draw[rule] (.115,.415) -- (.150,.480) node[below right, inner sep=1pt] {caught};
+  \end{scope}
+\end{tikzpicture}

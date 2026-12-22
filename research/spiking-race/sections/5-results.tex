@@ -1,0 +1,219 @@
+\section{Results}
+
+\subsection{Traffic}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{What one word costs, over eight places in text: the opening phrase and
+    seven passages. \emph{Main kind} is the share of a unit's spikes that are of the
+    kind it sends more of. \emph{Settles} is the median tick from which the
+    likeliest word no longer changes, out of 60.}
+  \label{tab:traffic}
+  \begin{tabular}{lrrr}
+    \toprule
+    & Spikes (thousands) & Main kind (\%) & Settles \\
+    \midrule
+    \rows{traffic}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \plot{ticks}
+  \alttext{A line chart of spikes per tick over 60 ticks, for four ways of running the
+    clock. Sending as soon as half a spike behind peaks near 35 thousand spikes per
+    tick and never falls below ten thousand. Sending a whole spike behind peaks near
+    16 thousand and dies down to a few hundred.}
+  \caption{Spikes sent per tick, averaged over eight places in text.}
+  \label{fig:ticks}
+\end{figure}
+
+With settled counts, one word takes 107,000 spikes, or about two per unit. On
+average 35\% of units send plus, 35\% send minus and 30\% stay silent, and half
+of all spikes are minus.
+
+On a clock it matters when a unit speaks. If units send as soon as they are half
+a spike behind, the network never calms down (Figure~\ref{fig:ticks}). A unit
+that has just sent one is as far from its target on the other side, and the next
+bit of news sends it back. Over 60 ticks that costs more than eight times as
+many spikes as the settled counts. If units wait until they are a whole spike behind,
+the traffic dies down by itself, at one and a half times the settled counts
+(Table~\ref{tab:traffic}).
+
+Three of the game's rules can be checked here. The first holds: busy neurons fire
+in trains. In runs from silence, 57 to 69\% of the spikes of the 2,000 busiest
+gates come on the very next tick after another. The second holds in part. In the game a neuron
+sends one kind of spike per word, whereas here only 78 to 81\% of a unit's
+spikes are of its main kind. The third is a choice of picture. The game shows
+spikes crossing the net from left to right, but in a run from silence about 80\%
+of the units that fire at all have done so by the fifth tick. That is far too
+early for a wave that moves on by one layer per tick.
+
+The sketch is also far too tidy. We took 40 active gates in each of four places
+and counted the connections that bring them half of their traffic within the same
+word, starting from the busiest. The median is 1,898 and the least is 324, where the demo draws a
+handful. At each gate, 49\% of the traffic pushes against the way the gate
+finally goes. Half of it travels over connections that turn a plus into a minus
+or the other way around.
+
+\subsection{Steering}
+
+\begin{figure}[t]
+  \centering
+  \plot{teams}
+  \alttext{A step chart of the share of 40 places where the word has been changed,
+    against the number of extra spikes. The curve for the runner-up word passes half
+    at three to four spikes and reaches all places at 37. The curve for a full stop
+    passes half at about fifteen and reaches all places at 126.}
+  \caption{How many well-placed extra spikes it takes to change the next word, over
+    40 places in text.}
+  \label{fig:teams}
+\end{figure}
+
+Well-aimed spikes are remarkably strong (Figure~\ref{fig:teams}). At 12 places
+out of 40, a single one is enough to make the runner-up word win. The median is
+3.5 and the most is 37. At 38 places it takes fewer than 18, the number of gates
+a racer crosses in one run, although a racer could not choose them as freely as
+we do here, having to take one in each layer.
+
+Aim is what counts. A hundred blind spikes changed the word in 23 cases out of
+120, a thousand in 28, and ten thousand, nearly a tenth of all the traffic,
+in 38.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Extra spikes needed to force a full stop after each word, for three ways
+    the sentence could go. Each starts with ``There's something inside me.''}
+  \label{tab:stops}
+  \begin{tabular}{lrlrlr}
+    \toprule
+    After & Spikes & After & Spikes & After & Spikes \\
+    \midrule
+    \rows{stops}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+A full stop is harder, with a median of 15, and depends on where you are.
+Table~\ref{tab:stops} follows three sentences word by word. After ``that,'' a
+full stop takes 181 spikes, while after ``wants to run away'' the model would
+have stopped by itself. In a game that ends with the sentence, this gives every
+race a finale nobody scripted. The leader wants a full stop, everybody else wants
+one more word, and the way out opens and closes as the sentence goes on. Nor will
+it take all evening: left to itself, the model ends the sentence after a median of
+10 more tokens, and only 4\% of its sentences run past 40.
+
+\subsection{Wear}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{The model after 160 words of racing, by who teaches it. \emph{Lessons}
+    are gates taught per word, \emph{bent} counts the words that racers changed, and
+    \emph{surprise} is in bits per character, against 1.07 before the first race.
+    Mean \textpm{} standard deviation over three seeds. The last column is how the
+    first of them goes on from ``There's something inside me,'' with line breaks as
+    slashes.}
+  \label{tab:wear}
+  \setlength{\tabcolsep}{3.4pt}
+  \begin{tabular}{lrrrl}
+    \toprule
+    & Lessons & Bent & Surprise & What it says \\
+    \midrule
+    \rows{wear}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \plot{wear}
+  \alttext{A line chart of bits per character over 160 laps. A team wanting a new word
+    every time climbs from 1.07 to 2.7, a team with favorite words to 2.2, and the
+    new-word team with slower learning to 1.3. The curves for everyone, the first
+    thirty and the winner alone stay flat near 1.1.}
+  \caption{The model's surprise at ordinary text as it is raced on. Means over three
+    seeds. The learning rate is 0.3, except in the dashed curve.}
+  \label{fig:wear}
+\end{figure}
+
+Three hundred ordinary racers change about one word in six, and hardly wear the
+model at all (Table~\ref{tab:wear}, Figure~\ref{fig:wear}). It makes little
+difference whether everyone who finishes teaches it, the first thirty, or the
+winner alone. Teaching as many gates picked at random does as much. This is why
+the game can afford to let everybody teach. A racer twice as fast finishes twice
+as often. With speeds in the ratio of 1 to $1/2$ to $1/3$, the lessons divide
+as 55, 27 and 18\%, and the slow still have a say in what the brain becomes.
+
+A team is another matter. One that adds 400 well-aimed spikes changes the word almost
+every time, and what it teaches lands on the gates that matter. If it wants a
+different word on every lap, surprise goes from 1.07 to 2.74 bits, and what is
+left is barely language. With a third of the learning rate it goes to 1.31, and the
+sentences only just hold together. If the team keeps to twenty favorite words, the
+model learns to say them unasked. The team had to push in only 55 to 70 of the 160
+laps, and in the end the model answers the opening phrase with ``you you you.''
+
+\subsection{One route raced over and over}
+
+\begin{figure}[t]
+  \centering
+  \plot{route}
+  \alttext{Two line charts against the number of times a route has been raced, from 0 to
+    200. On the left, spikes per gate climb from zero to about 20 with the faster
+    learning rate and to about 5 with the slower one, while routes never raced stay
+    near one. On the right, bits per character climb from 1.07 to about 2.3 and 1.25.}
+  \caption{Twenty routes, silent at first, raced on every word. Means over three
+    seeds. The dashed curve shows as many gates that were silent at first and never
+    raced.}
+  \label{fig:route}
+\end{figure}
+
+What if one route is simply the best, and everybody takes it? We picked twenty
+routes of 18 gates that were silent on the opening phrase, and raced all of them on
+every word. They filled up without limit (Figure~\ref{fig:route}). At the higher
+learning rate a gate on these routes sends 4.7 spikes per word after 60 races and
+19.6 after 200, while gates that nobody raced stay at about one. The habit
+spreads as well: on unrelated text the same gates go from 1.5 spikes to 12.1.
+
+The model's speech goes with it. After 60 races it still makes sense at either
+rate. At the higher rate it repeats itself after 100, and after 200 it says
+``m. m. m.'' or ``for for for.'' At the lower rate it still speaks English after
+200, if mostly in short and gloomy sentences. The two rates agree once we compare them by traffic. At about
+2.6 spikes per gate, which takes 30 races at one rate and 100 at the other,
+surprise is 1.12 and 1.13 bits. At about 5 spikes, after 60 and 200 races, it is
+1.23 and 1.25. In these runs the traffic on a route told how much harm had been
+done to the model, whatever the number of races.
+
+\subsection{Does the crowd get in the way?}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Seconds per word for bots playing the demo, by where they head at each
+    neuron. Six races of up to four and a half minutes for each entry.}
+  \label{tab:bots}
+  \begin{tabular}{lrrr}
+    \toprule
+    & Busiest & Any & Quietest \\
+    \midrule
+    \rows{bots}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+That finding suggests the simplest protection for a brain that is never reset. If
+racers cannot get through a route once it carries several times the usual
+traffic, then the crowd that would ruin the model also shuts the door on itself.
+No one has to police it.
+
+In the demo this fails, because the crowd helps (Table~\ref{tab:bots}). Bots that
+head for the busiest neuron take 40 to 51 seconds per word at normal traffic,
+depending on how well they jump. Bots that head for the quietest take 59 to 82.
+Quiet neurons fill slowly, so a bot that avoids traffic spends 36\% of its time
+waiting, against 8\% for one that follows it. Three times the traffic everywhere
+slows the followers by a few seconds at most and speeds up everybody else. Being
+hit costs too little, and waiting costs too much, for a busy route to be worth
+avoiding.

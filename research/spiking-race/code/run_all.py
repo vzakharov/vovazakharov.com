@@ -20,7 +20,8 @@ SENTENCES = (
     "There's something inside me that makes me want to sing and",
     "There's something inside me that wants to run away and",
 )
-runs = [["wear.py", f"who={w}", f"seed={s}"] for s in SEEDS for w in ("everyone", "podium", "winner", "scatter", "friends", "strangers")]
+runs = [["quality.py"]]
+runs += [["wear.py", f"who={w}", f"seed={s}"] for s in SEEDS for w in ("everyone", "podium", "winner", "scatter", "friends", "strangers")]
 runs += [["wear.py", f"who={w}", "eta=.1", f"seed={s}"] for s in SEEDS for w in ("everyone", "strangers")]
 runs += [["route.py", f"eta={eta}", f"seed={s}"] for s in SEEDS for eta in (0.1, 0.3)]
 runs += [["steer.py", "job=places", f"first={k}"] for k in range(0, 40, 10)]

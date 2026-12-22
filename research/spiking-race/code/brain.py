@@ -147,9 +147,9 @@ def pull(x, target, extra=None):
 HELD = [passage(700_000 + 40_000 * i, 1500) for i in range(3)]
 
 
-def surprise():
+def surprise(spikes=True):
     """Bits per character on text nobody raced on or taught."""
-    spiking()
+    spiking() if spikes else ordinary()
     nats = sum(model(x, labels=x).loss.item() * (x.shape[1] - 1) for x in HELD)
     return nats / 0.693147 / (1500 * len(HELD))
 

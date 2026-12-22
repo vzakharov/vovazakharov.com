@@ -1,0 +1,19 @@
+\begin{abstract}
+  We describe a game in which players race through a language model while it
+  thinks. The model, Gemma 3 270M, is converted so that its neurons exchange
+  spikes, and the players are extra ones. Whoever crosses the network first
+  decides the next word of a sentence that starts ``There's something inside
+  me.'' Every finished run also strengthens the way it took, and the model is
+  never reset. We test in simulation whether such a brain gives a game its
+  traffic, how far racers can steer it, and how long it goes on making sense. A
+  word takes about 107,000 spikes, half of them canceling the other half. A median of
+  3.5 well-placed extra spikes is enough to turn it into the runner-up, while
+  10,000 random ones change it in 38 cases out of 120. After 160 words of
+  lessons from 300 aimless racers the model is nearly as good as new. A single
+  team that aims well ruins it in the same time. A route raced on every word keeps
+  getting busier, and the harm to the model's speech follows how busy the route
+  is and hardly depends on the learning rate. That suggests protecting the model
+  by letting crowded routes close. A playable demo on a simplified net does not
+  do so yet, since bots that follow the crowd in it are the fastest. No person has
+  raced the real model so far.
+\end{abstract}

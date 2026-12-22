@@ -1,0 +1,114 @@
+\section{Discussion}
+
+\paragraph{There is no hunter.}
+The first idea for this game had one: a brain that chases the intruder and learns
+from every catch. It turned out not to be needed. When a route wins, its gates
+learn to fire that way by themselves, so the route gets busier because it was
+used. The network is not after anybody, and still the place where you did well
+last time is more crowded when you come back. What remains is to make a crowd
+something you would rather avoid.
+
+\paragraph{Who is the author?}
+Nobody in the game is asked to choose a word, and most racers have no reason to
+care which one they come out at. Yet they decide it, in the way that a crowd leaving
+a stadium decides which street is busy. The words come from the model and the
+choice between them comes from a race. A player who starts to care has power,
+since one spike in the right place can be enough, and has company to look for,
+since a team is stronger still.
+
+\paragraph{What a crowd would do with that.}
+A public model that learns from its public will be taught something vile sooner or
+later, and Tay is the usual example \citep{wolf2017}. The teams in our simulation
+have the best aim one could have and no taste at all, so their results are close
+to the worst case for the same number of spikes. Two things in the design work
+against them. Lessons need finished runs, which take time and skill, and a team that
+always wants the same word keeps meeting its own traffic. Neither has been tested
+against people who mean it. A copy of the weights from last week is a sensible thing
+to keep, even for a game that promises never to look back.
+
+\paragraph{What the demo gets wrong on purpose.}
+The clocked runs show a network that lights up nearly everywhere within five ticks, and
+gates that each listen to thousands of connections. Neither could be raced in. A
+faithful picture would be a storm with no road through it. The demo keeps the
+rules that make a road interesting, and we have tried to say plainly which of them
+the network never signed.
+
+\section{Limitations}
+
+One small model was tested, with one way of turning it into spikes, on one opening
+phrase and passages of WikiText. Nothing here shows that larger models would
+steer or wear in the same way.
+
+All racers are simulated. Ordinary ones choose gates by how close these are to
+sending a spike and by how worn they are, which people cannot see and may not care
+about, and people will find ways to win that we have not thought of. The learning
+rate, the push of one racer and the size of the crowd were set by hand. The
+well-aimed teams use gradients that no player would have.
+
+The laps are few. ``Never reset'' means years, and 160 words is an evening. The
+ordinary crowd at the higher learning rate ends slightly worse than it began, and
+we do not know whether that settles or adds up. Three seeds are enough to tell a
+healthy model from a broken one, but not to rank the milder kinds of teacher.
+
+Surprise on WikiText is a coarse measure of speech, and the continuations are the
+likeliest words only. The match between harm and traffic rests on two learning
+rates, on routes chosen at random and raced by themselves. A brain with many
+routes in use at once may behave differently.
+
+The demo is a separate, smaller net with rules of its own, so the bots' times say
+something about the demo and nothing about the model. The bots are simple. They
+look one neuron ahead, never hurry and never turn back.
+
+\section{Further work}
+
+\paragraph{Does closing a crowded route save the brain?}
+Give a route a limit on the traffic it lets a racer through at, and race the
+simulated crowd and the teams again, with many routes at once. Compare limits of
+two, three and five times the usual traffic, and count the words each allows before
+surprise has risen by a tenth of a bit. In the demo, raise the price of a hit, or
+lower that of waiting, until the busiest route stops being the fastest.
+
+\paragraph{Does a small pull home help?}
+Let every weight drift back a little toward where it started, slowly enough that a
+week of racing still shows. Measure how much of what a crowd has taught it is left
+after a month without races, and whether a team can still ruin the model by
+teaching faster than it forgets.
+
+\paragraph{What do people do?}
+Log every finished run of real players: which gates they took, how long each kept
+them waiting, and whether they came back to the same route. Replay the same runs as
+lessons for the real model offline. Compare the wear with that of our simulated
+crowd before letting anybody teach the model live.
+
+\section*{Code and data}
+
+Everything behind this paper is in one
+\href{https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-race}{public directory}.
+Its \path{code} folder contains the scripts, instructions, dependency versions
+and logged results, and running \texttt{python report.py} there rebuilds the
+table rows and plot data. The paper itself starts at \path{paper.tex}. The demo's
+source is in the
+\href{https://github.com/vzakharov/vovazakharov.com/tree/main/src/tsim-demo}{same repository},
+and so are the scripts that took this paper's pictures of it and had the bots play.
+
+\section*{Use of AI}
+
+This work was done in conversation with Claude Opus 5.6, an AI model made by
+Anthropic, used through its coding agent, Claude Code. The game is the author's
+idea, and so are its main turns: players who are rogue spikes, a sentence that
+grows with every race and gives the game its name, a brain that is never reset,
+spikes as moving obstacles where Claude had wanted a hunter, neurons as ferries, and
+jumping. Claude proposed other rules, such as catching in your wake the spikes you
+jump over. It also designed, wrote and ran the experiments, wrote the demo, drew the
+figures, searched the literature and drafted the text. The author played
+the demo, and much of what the rules are now comes from what the author found wrong
+with it.
+
+A \href{https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-race/transcripts}{transcript}
+of the conversation is published with the code. It leaves out tool logs and the
+model's private reasoning.
+
+The numbers in the tables and plots are written by a script from the logged
+results, so none was typed by hand there. No person other than the author has
+reviewed the work. An AI model cannot answer for a paper, so it is credited here
+and not listed as an author, and responsibility for the contents is the author's.
