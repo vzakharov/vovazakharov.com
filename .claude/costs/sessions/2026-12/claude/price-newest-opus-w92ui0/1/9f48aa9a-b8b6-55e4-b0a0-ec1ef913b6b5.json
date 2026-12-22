@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 327280,
-    "cacheWrite5mTokens": 117885,
-    "cacheWrite1hTokens": 1580075,
-    "cacheReadTokens": 58366620,
-    "outputTokens": 586247,
+    "inputTokens": 328106,
+    "cacheWrite5mTokens": 118306,
+    "cacheWrite1hTokens": 1582836,
+    "cacheReadTokens": 59198684,
+    "outputTokens": 587222,
     "thinkingTokens": 243218,
-    "responses": 324,
-    "costUsd": 36.015169625000034
+    "responses": 328,
+    "costUsd": 36.22406842500003
   },
   "estimate": {
     "at": "2026-12-22T14:42:52.367Z",
@@ -64,18 +64,18 @@
   "url": "https://claude.ai/code/session_01DaohkCMVHgPVHNoAbEcrCs",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-22T05:54:55.768Z",
-  "lastResponseAt": "2026-12-22T14:51:45.808Z",
+  "lastResponseAt": "2026-12-22T15:05:01.743Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 19.481076845,
   "ownTurns": {
-    "inputTokens": 449,
+    "inputTokens": 452,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1580075,
-    "cacheReadTokens": 48379527,
-    "outputTokens": 492300,
+    "cacheWrite1hTokens": 1582836,
+    "cacheReadTokens": 48930488,
+    "outputTokens": 492953,
     "thinkingTokens": 239233,
-    "responses": 228,
-    "costUsd": 32.164301400000014
+    "responses": 230,
+    "costUsd": 32.30965360000001
   },
   "subagents": {
     "inputTokens": 4,
@@ -89,24 +89,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 47248,
-      "cacheWrite5mTokens": 40398,
-      "cacheWrite1hTokens": 1580075,
-      "cacheReadTokens": 58112815,
-      "outputTokens": 554594,
+      "inputTokens": 47790,
+      "cacheWrite5mTokens": 40819,
+      "cacheWrite1hTokens": 1582836,
+      "cacheReadTokens": 58937869,
+      "outputTokens": 555398,
       "thinkingTokens": 239233,
-      "responses": 271,
-      "costUsd": 35.85911600000002
+      "responses": 274,
+      "costUsd": 36.06783080000002
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 280032,
+      "inputTokens": 280316,
       "cacheWrite5mTokens": 77487,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 253805,
-      "outputTokens": 31653,
+      "cacheReadTokens": 260815,
+      "outputTokens": 31824,
       "thinkingTokens": 3985,
-      "responses": 53,
-      "costUsd": 0.15605362499999992
+      "responses": 54,
+      "costUsd": 0.1562376249999999
     }
   },
   "warnings": [],
@@ -292,26 +292,26 @@
           "Read": 2
         },
         "estimatedTokens": 28438,
-        "estimatedUsd": 0.3753816
+        "estimatedUsd": 0.38675680000000007
       },
       "billedUsd": 0.2721478
     }
   ],
   "telemetry": {
-    "events": 324,
-    "matched": 230,
-    "matchedTableUsd": 32.176806145000015,
-    "matchedEventUsd": 32.176806145000015,
+    "events": 328,
+    "matched": 232,
+    "matchedTableUsd": 32.32215834500001,
+    "matchedEventUsd": 32.32215834500001,
     "unseen": {
       "prompt_suggestion": {
-        "inputTokens": 18326,
-        "cacheWrite5mTokens": 36087,
+        "inputTokens": 18865,
+        "cacheWrite5mTokens": 36508,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 7434018,
-        "outputTokens": 2422,
+        "cacheReadTokens": 7708111,
+        "outputTokens": 2573,
         "thinkingTokens": 0,
-        "responses": 34,
-        "costUsd": 1.8972436000000004
+        "responses": 35,
+        "costUsd": 1.9606062000000004
       },
       "web_search_tool": {
         "inputTokens": 142774,
@@ -324,14 +324,14 @@
         "costUsd": 0.11932090000000001
       },
       "agent_classifier": {
-        "inputTokens": 16751,
+        "inputTokens": 17035,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 249308,
-        "outputTokens": 12970,
+        "cacheReadTokens": 256318,
+        "outputTokens": 13141,
         "thinkingTokens": 0,
-        "responses": 38,
-        "costUsd": 0.010653179999999995
+        "responses": 39,
+        "costUsd": 0.010837179999999995
       },
       "compact": {
         "inputTokens": 28471,
