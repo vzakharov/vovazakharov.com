@@ -191,6 +191,16 @@ See Table~\ref{tab:dead} and Figure~\ref{fig:sweep}.
       /No table or figure is called `tab:none`/,
     ],
     [
+      'an unknown command inside a figure',
+      String.raw`\begin{figure}\plot{a}\alttext{A}\label{fig:a}\unknown{Lost}\end{figure}`,
+      /\\unknown/,
+    ],
+    [
+      'a second caption inside a table',
+      String.raw`\begin{table}\label{tab:a}\caption{First}\caption{Second}\begin{tabular}{l}x\end{tabular}\end{table}`,
+      /Second/,
+    ],
+    [
       'a figure without a description',
       String.raw`\begin{figure}\plot{a}\label{fig:a}\end{figure}`,
       /has no `\\alttext`/,

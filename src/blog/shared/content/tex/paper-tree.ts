@@ -24,6 +24,7 @@ import {
   isEnvironment,
   isMacro,
   parseTex,
+  texSource,
 } from './tex-ast';
 import {
   anchor,
@@ -89,11 +90,40 @@ type FloatContext = Slugged & { index: PaperIndex };
 /** What a reader looks things up in rather than reads. */
 export const REFERENCES_CLASS = 'content-references';
 
+/** A float is read by field, so reject content no field would pick up. */
+function checkFloat(content: Node[], kind: FloatKind): void {
+  const fields = new Set(['label', 'caption']);
+
+  if (kind === 'figure') {
+    fields.add('plot');
+    fields.add('alttext');
+  } else fields.add('tabular');
+
+  for (const node of content) {
+    if (isBlank(node)) continue;
+    if (isMacro(node)) {
+      if (
+        ['centering', 'small', 'footnotesize', 'setlength'].includes(
+          node.content,
+        )
+      )
+        continue;
+      if (node.content !== 'tabular' && fields.delete(node.content)) continue;
+    }
+    if (isEnvironment(node, 'tabular') && fields.delete('tabular')) continue;
+
+    throw new Error(
+      `Unexpected or repeated content in a ${kind}: ${texSource(node)}`,
+    );
+  }
+}
+
 function float(
   { content }: Environment,
   kind: FloatKind,
   { index, slug }: FloatContext,
 ): Element {
+  checkFloat(content, kind);
   const label = required(findName(content, 'label'), '`\\label`');
   const caption = content.find((node) => isMacro(node, 'caption'));
   const heading = `${FLOATS[kind]} ${index.numbers.get(label)}: `;

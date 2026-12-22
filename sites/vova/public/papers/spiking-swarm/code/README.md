@@ -72,7 +72,7 @@ See `src/blog/scripts/render-tex.ts` for the TeX and Poppler tools.
   weighting and can read later positions through wraparound.
 - `swarm.py` records each round as a count of unit updates and agreement rounded
   to four decimals. `per_neuron` divides the update count by the number of units
-  and text tokens before replication, failure and delivery. Use the row's final
+  and text tokens before replication, failure and delivery. Use the row’s final
   `same` for full precision.
 - `exact.py` compares burst and layered logits on one short input. The `nudge`
   rows vary resting levels in the layered computation. Changes to libraries or
