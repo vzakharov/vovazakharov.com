@@ -1,8 +1,8 @@
 {
-  "as_of": "2026-12-15",
+  "as_of": "2026-12-22",
   "openai": "https://developers.openai.com/api/docs/pricing/ — Standard and Fast, checked 2026-12-15. Cache reads and writes replace ordinary input for those tokens.",
   "unit": "USD per million tokens",
-  "source": "Claude API pricing as carried by the bundled claude-api skill (model table cached 2026-11-03) and its prompt-caching reference for the cache multipliers.",
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing — every Claude row checked 2026-12-22 except claude-opus-4-8/fast, which the page does not list.",
   "derivation": "Cache rates are the input rate times 1.25 (5-minute TTL), 2 (1-hour TTL) and 0.1 (reads), except where a model documents its own read rate. They are written out rather than computed so a model that breaks the pattern is one number, not an exception in code.",
   "rates": {
     "gpt-6.3-astra/standard": {
@@ -60,6 +60,20 @@
       "cache_write_30m": 0.25,
       "cache_write_12h": 0.5,
       "cache_read": 0.02
+    },
+    "claude-opus-5-6/standard": {
+      "input": 4.0,
+      "output": 20.0,
+      "cache_write_5m": 5.0,
+      "cache_write_1h": 8.0,
+      "cache_read": 0.2
+    },
+    "claude-opus-5-6/fast": {
+      "input": 8.0,
+      "output": 40.0,
+      "cache_write_5m": 10.0,
+      "cache_write_1h": 16.0,
+      "cache_read": 0.4
     },
     "claude-opus-5-5/standard": {
       "input": 4.0,
