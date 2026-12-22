@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>There's something inside me</title>
+<meta name="description" content="Race through the brain of a small language model. The first one across puts the next word in the sky. A playable sketch.">
+<meta property="og:title" content="There's something inside me">
+<meta property="og:description" content="Race through the brain of a small language model. The first one across puts the next word in the sky. A playable sketch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Newsreader:ital,opsz,wght@1,6..72,500&display=swap">
+<style>
+:root{color-scheme:light;--ink:#14212a;--deep:#121c21;--fog:#dde3e1;--soft:#46575d;--you:#ffb545;--pal:#a9c8ff;--slow:#c3cda6;--slate:#6f868b;--voice:"Newsreader",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.55 "Figtree",system-ui,sans-serif;overflow-x:clip}
+section,footer{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+section>*,footer>*{max-width:1160px;margin-inline:auto}
+h1,h2{font:italic 500 clamp(28px,3.6vw,42px)/1.1 var(--voice);margin-block:0 14px;text-wrap:balance}
+h3{font-size:19px;line-height:1.3;margin:0 0 10px}
+p{margin-block:0 14px}
+p>span{display:block;max-width:66ch}
+section.hero{position:relative;padding:0;display:flex;flex-direction:column;height:min(100svh,1000px);min-height:660px;color:#edf2ef;background:#2f4249}
+section.hero>*{max-width:none;width:100%}
+.stage{position:relative;flex:1;display:flex;flex-direction:column;padding:clamp(16px,2.4vw,30px) max(5vw,16px) 0}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage>h1,.stage>p{position:relative;pointer-events:none;width:100%;max-width:1160px;margin-inline:auto}
+.stage>h1{font-size:clamp(30px,4.2vw,50px);line-height:1.1;min-height:1.1em;margin-bottom:8px;text-wrap:pretty}
+#note{margin-bottom:0;min-height:1.55em;color:#d5dfdd}
+#note b{color:#fff}
+#game{position:relative;flex:1;min-height:0;width:100%;pointer-events:none}
+button{font:700 17px/1 "Figtree",system-ui,sans-serif;min-height:48px;padding:0 28px;border:0;border-radius:24px;background:var(--you);color:var(--ink);cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#go{position:absolute;left:50%;bottom:48px;translate:-50% 0;min-width:150px;pointer-events:auto;box-shadow:0 0 0 6px rgba(18,28,33,.55)}
+#turn{display:none;color:#d5dfdd}#turn b{display:block;color:#fff;font-size:20px;margin-bottom:6px}
+#hold{background:none;color:#edf2ef;border:1.5px solid #8ea3a6;min-height:44px;margin-left:auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:center;background:var(--deep);padding:10px max(5vw,16px);min-height:68px}
+.speed{display:inline-flex;align-items:center;gap:12px;min-height:44px}
+.speed input{width:clamp(130px,20vw,240px);height:28px;margin:0;accent-color:var(--you);cursor:pointer}
+.how{background:var(--deep);color:#cfdad8;padding-block:18px 34px}
+fieldset{border:0;margin:0;padding:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+legend{float:left;margin-right:10px}
+fieldset label{position:relative;display:inline-flex}
+fieldset input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+fieldset span{padding:9px 15px;min-height:44px;border-radius:22px;border:1.5px solid #8ea3a6}
+fieldset input:checked+span{background:#edf2ef;color:var(--ink);border-color:#edf2ef;font-weight:700}
+fieldset input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.a{background:var(--fog)}.b{background:#cfd7d6}.c{background:var(--fog)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(28px,5vw,72px)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px clamp(24px,4vw,52px)}
+figure{margin:24px auto 0}
+figcaption{margin-top:16px;color:var(--soft);max-width:74ch}
+.run,.sky{display:grid;grid-template-columns:170px minmax(0,1fr) 84px;gap:6px 16px;align-items:center;margin-bottom:12px}
+.run>div{display:flex;gap:3px}
+.run i{font:italic 500 19px/44px var(--voice);height:44px;text-align:center;border-radius:4px;overflow:hidden}
+.run strong{font-size:15px}.run small{font-size:15px;color:var(--soft)}
+.sky{font-size:15px;color:var(--soft);margin-bottom:8px}
+.sky div{display:grid;grid-template-columns:repeat(6,1fr);text-align:right;color:var(--ink);font-weight:500}
+.jam{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 18px;align-items:center;margin-bottom:18px}
+.jam>div{position:relative;height:34px;background:rgba(20,33,42,.08)}
+.jam u{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.jam.ok u{background:var(--slate)}
+.jam em{white-space:nowrap;position:absolute;top:0;line-height:34px;padding-left:8px;font-style:normal;font-weight:700}
+.jam::after{content:attr(data-says);grid-column:2;font:italic 500 19px/1.35 var(--voice);color:var(--soft)}
+.stop{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px clamp(3px,1vw,14px);align-items:end}
+.stop b{font-size:17px;text-align:center}
+.stop div{display:flex;flex-direction:column;justify-content:end;height:230px}
+.stop u{display:block;background:var(--slate)}
+.stop i{font:italic 500 clamp(16px,2.6vw,25px)/1.5 var(--voice);text-align:center;border-top:2px solid var(--ink)}
+.stop .open b,.stop .open i{color:#8a4b00}
+ul{margin:0;padding:0;list-style:none}
+li{padding:11px 0;border-top:1px solid rgba(20,33,42,.24)}
+footer{color:#b9c7c8;font-size:15px}footer p{margin:0}
+@media(max-width:820px){.two,.three{grid-template-columns:minmax(0,1fr)}.two>div+div{margin-top:28px}.run,.sky{grid-template-columns:minmax(0,1fr) auto}.run>div,.sky div{grid-column:1/-1;grid-row:2}.sky>span:last-child{display:none}}
+@media(max-width:520px){body{font-size:16px}.stage>h1{min-height:2.2em}#note{font-size:15px;line-height:1.45;min-height:4.35em}.jam{grid-template-columns:minmax(0,1fr)}.jam::after{grid-column:1}.run i{font-size:16px}.stop b{font-size:14px}.stop div{height:180px}fieldset{gap:4px}legend{margin-right:4px}fieldset span{padding-inline:11px}}
+@media(max-height:520px){section.hero{height:100svh;min-height:280px}.stage{padding-top:10px}.stage>h1{font-size:24px;min-height:1.1em;margin-bottom:2px}#note{font-size:14px;line-height:1.35;min-height:0}.bar{min-height:0;padding-block:4px}#go{bottom:26px}
+.on #note{display:none}.on .bar{position:absolute;top:0;right:0;width:auto;padding:6px max(5vw,16px) 0 0;background:none}.on .bar>:not(#hold){display:none}}
+@media(pointer:coarse) and (orientation:portrait) and (max-width:700px){#turn{display:block}#note,#go,.bar{display:none}section.hero{height:62svh;min-height:380px}}
+</style>
+</head>
+<body>
+<section class="hero" id="top">
+<div class="stage">
+<canvas id="c" role="img" aria-label="A playable race: an amber spark rides thin wires from left to right through a foggy net of neurons, jumping over spikes, with a friend's blue spark behind it."></canvas>
+<h1>There's something inside me<span id="sky"></span></h1>
+<p id="note" aria-live="polite"></p>
+<p id="turn"><b>Turn your phone sideways to race.</b> If nothing happens, switch off the rotation lock or open this page in your browser.</p>
+<div id="game"><button id="go">Race</button></div>
+</div>
+<div class="bar">
+<label class="speed">Speed <input type="range" id="speed" min="0.4" max="2.2" step="0.1" value="1"></label>
+<fieldset><legend>Traffic</legend>
+<label><input type="radio" name="t" id="t1" value="1" checked><span>Normal</span></label>
+<label><input type="radio" name="t" id="t2" value="2"><span>Double</span></label>
+<label><input type="radio" name="t" id="t3" value="3"><span>3 times</span></label>
+</fieldset>
+<button id="hold" hidden>Pause</button>
+</div>
+</section>
+
+<section class="how">
+<p><span>Each neuron is a ferry. White spikes fill its ring and black ones empty it. When the ring is full, the neuron fires a train of spikes down every wire, and you leave right behind them.</span></p>
+<p><span>The dot in a neuron shows which kind it sends, and that changes with every word. Leave through a black one and its spikes travel to the same place as you, where they empty the ring while you wait.</span></p>
+<p><span>A spike in your path turns red, or gets a red border if it's black. Jump over a white one and it's caught in your wake and turns amber: it lands when you do and helps to fill the next ring. Black ones you just leave behind. Fall, and you let go of all of them.</span></p>
+<p><span>You can change your mind about the next wire while you wait. If you get stuck, press ← or click behind yourself to ride back and pick another way. You don't queue twice at the same neuron.</span></p>
+<p><span>The words are real. The net here is a sketch, with 6 neurons in each layer where the real one has 3,072.</span></p>
+</section>
+
+<section class="a">
+<h2>Everyone flies at their own speed</h2>
+<div class="two"><p>Each word is one run from left to right, through the same net every time. The first one across puts a word in the sky and starts the next run. Everybody else keeps going, finishes the run they are on, and joins the newest one at its start.</p>
+<p>Every finished run teaches the brain a little, however late it is. So the fast ones write this sentence and the slow ones change the next: if your friend gets to “when” after “that” has been said, the brain will lean slightly more towards “when” next time.</p></div>
+<figure>
+<div class="sky"><span>In the sky</span><div id="said"></div><span></span></div>
+<div id="runs"></div>
+<figcaption>Someone twice as fast teaches twice as often. In a test with 300 simulated racers in these three speeds, the lessons split 55, 27 and 18 percent, and the brain still spoke normally after 60 words.</figcaption>
+</figure>
+</section>
+
+<section class="b">
+<h2>No route stays the best one</h2>
+<div class="two"><p>There is no hunter. When a route wins, its neurons learn to fire that way by themselves, so it gets faster and more crowded at once. Keep using it and the crowd is what stops you.</p>
+<p>A packed route has to actually close, and soon. With nothing holding racers back, this is what happened to a route that started out silent, and to what the brain said when left alone:</p></div>
+<figure>
+<div id="jams"></div>
+<figcaption>Average spikes per neuron on the route. Similar routes that nobody raced stayed at about 1. Of two runs, one still spoke normally after 100 races, and both talked nonsense after 200. In a gentler test speech was fine at about 3 spikes and breaking at 5, so a route should be nearly impassable at three times normal traffic. How much of that a player can handle is the difficulty setting.</figcaption>
+</figure>
+</section>
+
+<section class="c">
+<h2>You can't end a sentence just anywhere</h2>
+<p><span>The race ends at a full stop. The leader wants one and everybody else wants another word, which gives every race a finale. But grammar decides when the way out opens:</span></p>
+<figure>
+<div class="stop" id="stops"></div>
+<figcaption>Perfectly placed extra spikes needed to force a full stop after each word. One racer fires about 18 in a run, so after “out” the exit is wide open, and after “and” it takes a crowd. Left to itself, the brain ended half of 50 sentences within 12 words.</figcaption>
+</figure>
+</section>
+
+<section class="b">
+<div class="two">
+<div><h3>Comes from the net</h3><ul>
+<li>The words, and how likely each one is</li>
+<li>Which neurons connect, and how strongly</li>
+<li>Two kinds of spike that cancel each other out, and neurons that each send only one kind for a given word. That comes from the way this model was converted. In a brain all spikes are alike, and what differs is the neuron</li>
+<li>The clock: spikes hop one step per tick, and a neuron fires once enough of them have arrived</li>
+<li>Busy neurons fire many spikes in a row, so traffic comes in trains</li>
+<li>Which routes are busy, and that they shift with use</li>
+<li>When a sentence can end</li>
+</ul></div>
+<div><h3>Made up for the game</h3><ul>
+<li>You: a spike that survives each neuron, picks its way out, outruns the others and can turn back. A real one is used up there, and fresh ones leave on every wire</li>
+<li>Collisions. Real spikes pass each other without noticing</li>
+<li>Catching spikes in your wake. The neuron gets the same ones it would have got, only sooner</li>
+<li>The race, the finish and the score</li>
+<li>White that always fills and black that always empties. In the net about half the wires turn a spike into its opposite, and enough black ones make a neuron fire too</li>
+<li>How few black ones there are: about one in seven here, half in the net</li>
+<li>A neuron that has just fired is hard to fill, and one that has long been silent fills easily and shrugs off black. Otherwise parts of this small net fall silent for good</li>
+<li>The limit on how much one player can teach</li>
+<li>Everything about how it looks</li>
+</ul></div>
+</div>
+</section>
+
+<section class="a">
+<h2>Where the design stands</h2>
+<div class="three">
+<div><h3>Decided</h3><ul>
+<li><b>You ride the wires, left to right.</b> No floating between them</li>
+<li><b>A neuron is a ferry.</b> You wait there until enough spikes have arrived</li>
+<li><b>There are two kinds of spike.</b> White ones fill a neuron and black ones empty it, on any wire</li>
+<li><b>You can turn back.</b> If a neuron won't fill up, ride back to the one before and choose again</li>
+<li><b>You jump over spikes.</b> One click or the space bar, and you sail over whatever is in front of you</li>
+<li><b>You set your own speed.</b> Hurry and you have less time to jump and fall harder, hold back and you never run into anything</li>
+<li><b>One brain for everyone,</b> never reset</li>
+<li><b>No hunter and no killing.</b> A bad route makes you late</li>
+<li><b>Everyone finishes their run,</b> and every finish teaches</li>
+<li><b>Crowding protects the routes.</b> Repeats on one route teach less because fewer people get through</li>
+<li><b>The brain gets bored of a player</b> who does lap after lap. Google login keeps spare accounts rare</li>
+<li><b>The server decides who is where</b></li>
+<li><b>You see what you could see from there,</b> exits and their words included</li>
+<li><b>The game doesn't say</b> that racers write the sentence. It's no secret elsewhere</li>
+</ul></div>
+<div><h3>Suggested, not agreed</h3><ul>
+<li><b>A strong connection has several strands.</b> It fills the next neuron faster, and you can switch strands as well as jump</li>
+<li><b>White spikes you jump over come along</b> and help to fill the next neuron, so overtaking pays</li>
+<li><b>Fog sets how far ahead you see</b></li>
+<li><b>A hit costs speed</b> and nothing else</li>
+<li><b>A race is one sentence.</b> A full stop in the first five words doesn't end it, and a word limit does if the brain rambles</li>
+<li><b>On easy, packed routes teach less,</b> or easy players wear the brain out for everyone</li>
+<li><b>Racers on another word are ghosts:</b> you can see them but not bump into them</li>
+</ul></div>
+<div><h3>Open</h3><ul>
+<li><b>What does it look like?</b> Only the part around you needs drawing, as in the cube</li>
+<li><b>What is a full stop worth?</b> The same as a word, and matches may end early. More, and everyone fights over it</li>
+<li><b>How long is a run?</b> At 45 seconds, as here, a 12-word sentence takes nine minutes</li>
+<li><b>Which model?</b> A bigger one talks better and costs more to keep ticking</li>
+</ul></div>
+</div>
+</section>
+
+<footer>
+<p><span>The words and chances in the toy are real, worked out in advance from Gemma 3 270M converted to spikes. Its wires, traffic and speeds are drawn for illustration, and it doesn't learn. The figures come from small tests on that one model with simulated racers, a few runs at most, and how fast the brain learns is a setting picked by hand. Nobody has raced the real thing yet.</span></p>
+</footer>
+
+<script type="application/json" id="words">[[" that",60,[[" I",29,[["'ve",29,[[" been",45,[[" wanting",10,[[" to",81," share~21~0| with~69~11| you~70~0| all~20~30"],[" for",12," a~41~1| long~62~0| time~93~0|,~18~54"]]],[" craving",9,[[" for",26," a~32~1| long~60~0| time~87~0|,~17~51"],[".",24]]]]],[" always",18,[[" wanted",53,[[" to",88," tell~11~0| you~58~7| about~32~35"],[".",2]]],[" been",13,[[" afraid",16," of~51~0|,~24~41"],[" looking",10," for~88~0|,~19~50"]]]]],[" never",15,[[" seen",19,[[" before",55,",~20~56"],[" anyone",9," else~61~0| do~19~1| before~21~46"]]],[" really",13,[[" understood",25,",~14~52"],[" known",9," about~14~26"]]]]]]],[" want",10,[[" to",87,[[" share",16,[[" with",64," you~72~0|,~15~53"],[".",16]]],[" tell",9,[[" you",83," about~46~19|,~15~60"],[" everyone",2," about~47~19|,~18~58"]]]]],[" you",3,[[" to",94,[[" know",63," about~21~40"],[" see",8,",~14~51"]]],[" all",1,[[" to",97," know~74~0|,~15~46"],[" of",1," a~44~1| sudden~99~0| to~55~24| know~37~0|,~15~41"]]]]],[" more",1,[[" of",44,[[".",44],[",",22," and~19~0| I~42~0|'m~27~0| not~16~0| sure~72~0| what~20~1| it~52~14| is~96~0"]]],[" than",21,[[" anything",65," else~50~20| in~19~48"],[" I",5," can~25~0| explain~20~0| to~11~61"]]]]]]],[" can",10,[["'t",82,[[" quite",20,[[" put",16," my~59~0| finger~95~0| on~99~0|,~25~59"],[" explain",13,",~24~50"]]],[" seem",16,[[" to",100," get~32~0| out~62~0| of~60~28|,~12~48"],["...",1]]]]],[" only",2,[[" see",21,[[" through",16," the~39~1| window~22~0| of~23~20| my~36~0| own~26~0| eyes~32~0|,~16~66"],[" in",14," the~43~0| mirror~16~0|,~18~45"]]],[" dream",8,[[" of",72,",~13~25"],[" about",25,",~17~53"]]]]],[" feel",2,[[",",16,[[" but",17," I~47~1| can~55~0|'t~97~0| explain~12~0| it~28~29"],[" and",16," I~33~0| want~18~0| to~68~0| share~19~0| it~50~8| with~88~8| you~75~0| all~5~67"]]],[".",15,[[" I",23," can~29~0| feel~51~0| the~20~1| fear~4~0|,~22~18| the~70~0| anger~18~0|,~86~3"],[" It",10,"'s~68~0| a~19~0| feeling~7~0| that~38~2| I~34~0| can~26~0|'t~56~0| describe~23~0"]]]]]]]]],[" says",13,[[",",27,[[" \"",60,[["I",23,[["'m",24," not~28~0| going~19~0| to~92~0| be~13~1| able~12~1| to~100~0| do~11~1| this~44~0"],[" can",14,"'t~74~0| believe~12~4| this~30~1| is~29~12| happening~29~0| to~32~32"]]],["Hey",10,[[",",73," I~23~0|'m~30~0| not~23~0| going~28~0| to~93~0| be~16~1| a~17~0| part~3~0"],["!",10]]]]],[" '",11,[["I",19,[["'m",24," not~28~0| going~31~0| to~94~0| be~10~1| a~14~1| good~5~0| mother~7~0|.'~17~10"],[" can",13,"'t~59~0| believe~9~5| this~33~1|.'~15~17"]]],["Hey",8,[[",",71," I~23~0|'m~33~0| not~24~0| going~20~0| to~92~0| be~13~0| a~22~0| jerk~4~0"],["!",10]]]]],[" I",2,[["'m",25,[[" not",22," ready~14~0| for~31~19| this~53~0|,~12~48"],[" going",18," to~98~0| be~10~0| a~22~0| better~4~0| person~23~0| if~13~22"]]],[" can",14,[["'t",72," do~9~3| this~65~0|,~14~54"],[" do",9," this~44~0|,~17~60"]]]]]]],[" I",23,[["'m",31,[[" not",16,[[" going",17," to~96~0| be~17~1| able~18~0| to~100~0| live~7~0| without~28~2| my~26~0| dog~4~0"],[" good",8," enough~97~0| to~21~34"]]],[" going",14,[[" to",98," be~9~0| a~19~0| better~4~0| person~23~0| if~18~15| I~85~0| can~15~0| just~20~0"],[" crazy",1," for~15~34"]]]]],[" can",12,[["'t",64,[[" do",13," this~43~2|,~15~51"],[" be",9," happy~10~1| with~39~20| my~20~0| life~72~0|,~14~46"]]],[" do",11,[[" it",31,",~15~64"],[" this",26,",~15~60"]]]]],[" need",12,[[" to",62,[[" be",16," a~15~0| better~44~0| person~27~0|,~20~54"],[" get",6," out~22~0| of~54~11| this~29~0| world~14~3|,~16~58"]]],[" a",14,[[" little",36," more~37~0| help~6~4|,~12~39"],[" good",6," laugh~10~0|,~18~54"]]]]]]],[" \"",8,[["I",31,[["'m",24,[[" not",26," going~20~0| to~92~0| be~12~1| able~17~2| to~100~0| do~11~1| this~53~0| anymore~17~22"],[" going",13," to~95~0| be~12~0| a~19~0| better~6~0| person~20~0| than~16~12| I~62~0| was~38~0"]]],[" can",23,[["'t",74," believe~13~10| this~35~1| is~34~13| happening~21~0|!\"~11~33"],[" do",10," it~43~0|!\"~19~24"]]]]],["this",6,[[" is",55,[[" it",15,"\".~15~32"],[" not",8," going~14~0| to~94~0| work~44~0|\"~15~34"]]],[" isn",6,[["'t",99," going~19~0| to~89~0| work~46~0|\".~14~35"],["\"",1,"t~100~0| going~17~0| to~91~0| work~58~0|,~11~42"]]]]],["you",3,[["'re",35,[[" not",33," going~10~2| to~92~0| like~19~0| this~41~0|,~7~19"],[" a",6," bad~6~0| ass~16~0|,~16~26"]]],[" can",15,[["'t",66," be~12~2| a~18~0| good~8~0| person~20~0| if~19~5| you~93~0|'re~30~0| not~43~0"],[" do",13," it~46~0|!\"~21~22"]]]]]]]]],["'s",9,[[" so",7,[[" strong",9,[[" that",27,[[" I",53," can~32~0|'t~71~0| stand~16~0| to~29~0| be~20~0| around~10~0| it~20~10| anymore~27~46"],[" it",25,"'s~25~0| almost~16~0| impossible~35~0| to~83~0| get~5~0| out~51~1| of~77~16| my~36~2"]]],[" and",22,[[" so",13," powerful~16~0| that~40~23| I~57~0| can~23~0|'t~73~0| even~18~0| imagine~24~0| what~23~7"],[" powerful",11," that~41~13| I~55~0| can~23~0|'t~66~0| stand~15~0| it~34~1|,~12~59"]]]]],[" powerful",8,[[" that",22,[[" I",56," can~25~0|'t~73~0| even~18~0| imagine~14~0| it~14~28"],[" it",26,"'s~23~0| almost~12~0| impossible~17~0| to~87~0| describe~10~0| it~19~54"]]],[",",21,[[" so",38," powerful~16~1|,~43~15| that~32~0| I~58~0| can~27~0|'t~71~0| even~33~0| imagine~16~0"],[" I",10," can~27~0|'t~63~0| even~21~0| imagine~17~0| what~25~15| it~72~0| is~39~0|,~16~66"]]]]],[" good",2,[[",",23,[[" I",22," can~27~0|'t~64~0| even~15~0| imagine~10~1| what~20~8| it~62~0| is~51~0|,~14~72"],[" so",18," good~6~1|,~52~10| that~40~0| I~63~1| can~20~0|'t~77~0| even~16~0| imagine~10~0"]]],[" that",19,[[" I",63," can~19~0|'t~81~0| stop~13~0| thinking~13~7| about~94~1| it~87~2|,~12~72"],[" it",21,"'s~31~0| hard~11~0| to~82~0| believe~8~0| it~18~21"]]]]]]],[" just",6,[[" so",14,[[",",4,[[" so",42,",~22~6| so~70~0|,~23~7| so~82~0|,~45~11| so~92~0|,~50~15| so~94~0"],[" like",13,",~88~3| so~9~0|,~25~6| so~27~0|,~32~8| so~53~0|,~47~8| so~82~0"]]],[" different",3,[[" from",15," the~40~0| rest~80~0| of~70~18| the~73~0| world~71~0|,~14~64"],[".",12]]]]],[" a",12,[[" little",56,[[" bit",49," different~11~3| from~16~25"],[" too",5," scared~12~1| to~64~7| let~16~0| go~67~0| of~22~53"]]],[" bit",20,[[" different",7," from~13~32"],["...",6]]]]],[" as",6,[[" bad",8,[[" as",89," it~26~1| looks~33~0|,~20~64"],[",",2," and~20~0| I~38~0|'m~30~0| not~18~0| sure~53~0| I~23~0| can~27~0| get~15~0"]]],[" crazy",5,[[" as",89," the~31~0| rest~14~0| of~93~3| the~41~0| world~77~0|,~20~57"],[",",3," as~22~0| crazy~15~0| as~62~5| the~18~0| world~7~0| itself~15~27"]]]]]]],[" a",6,[[" little",62,[[" bit",45,[[" scary",9,",~22~48"],[" different",6," than~18~15| the~14~0| rest~72~0| of~36~46"]]],[" scared",3,[[".",33],[",",17," a~19~0| little~95~0| scared~20~1| of~40~4| what~33~1|'s~29~1| to~19~0| come~98~0"]]]]],[" bit",25,[[" of",10,[[" a",75," mystery~15~0|,~21~36"],[" an",9," enigma~35~0|,~22~54"]]],[" scary",7,[[".",36],[",",23," and~20~0| I~47~0|'m~35~0| not~23~0| sure~67~0| if~23~0| I~35~0|'m~44~0"]]]]],[" lot",3,[[" more",31,[[" powerful",12," than~81~2| the~17~0| rest~15~0| of~62~22| the~50~0| world~50~0|,~14~63"],[" than",11," just~18~0| a~29~0| little~4~0| bit~24~9| of~73~6| a~5~0| girl~3~0|,~9~48"]]],[" like",29,[[" a",40," little~3~0| girl~19~0|'s~15~23"],[" the",17," feeling~5~0| of~34~0| a~23~0| good~7~0| book~13~0|,~15~30"]]]]]]]]],[" is",6,[[" so",10,[[" strong",5,[[" and",28,[[" so",18," powerful~14~0| that~32~26| I~53~0| can~21~0|'t~54~0| even~16~0| imagine~15~0| what~27~6"],[" powerful",11," that~33~18| I~54~0| can~20~0|'t~66~0| even~21~0| imagine~19~0| what~18~10| it~67~0"]]],[" that",25,[[" I",57," can~23~0|'t~57~0| stand~14~0| to~32~0| be~30~0| around~20~0| it~29~4| anymore~17~61"],[" it",25,"'s~21~0| almost~12~0| impossible~15~0| to~88~0| contain~3~0| it~17~52"]]]]],[" powerful",4,[[" and",28,[[" so",18," powerful~9~0| that~25~10| I~65~0| can~20~0|'t~63~0| even~18~0| imagine~16~0| what~25~13"],[" powerful",11," and~18~12| powerful~25~1| and~40~20| powerful~39~1| and~46~18| powerful~44~1| and~59~15| powerful~48~1"]]],[",",23,[[" so",36," powerful~15~1|,~36~10| that~38~0| I~51~0| can~16~0|'t~49~0| even~27~0| imagine~11~0"],[" and",10," I~30~0|'ve~26~0| been~32~0| trying~9~0| to~81~0| find~11~0| it~41~0|,~15~43"]]]]],[" different",3,[[" from",36,[[" the",35," rest~77~0| of~68~17| the~63~0| world~78~0|,~16~52"],[" everyone",16," else~97~0|,~15~37"]]],[",",11,[[" so",29," different~7~1|,~31~11| that~33~0| I~63~0| can~18~0|'t~71~0| quite~16~0| put~17~0"],[" I",17," can~28~0|'t~68~0| quite~20~0| describe~19~0| it~64~10|,~12~64"]]]]]]],[" a",5,[[" little",38,[[" bit",19,[[" of",10," a~68~1| mystery~22~1|,~26~47"],[" scary",6,",~21~51"]]],[" scared",5,[[" of",29," the~19~0| future~9~0|,~22~53"],[".",21]]]]],[" bit",19,[[" of",9,[[" a",84," mystery~11~0|,~21~44"],[" an",9," enigma~22~0|,~19~58"]]],["...",5,[[" weird",3,",~7~79"],["weird",3,",~7~82"]]]]],[" lot",4,[[" more",28,[[" powerful",10," than~85~2| the~23~0| rest~10~0| of~63~24| the~54~0| world~48~0|,~14~66"],[" than",9," just~28~0| a~40~0| few~4~0| words~22~0|,~13~58"]]],[" like",18,[[" a",28," little~3~0| girl~42~0|,~10~27"],[" the",25," inside~7~0| of~97~0| a~67~0| car~4~0|,~15~58"]]]]]]],[" just",5,[[" so",12,[[",",8,[[" so",55,",~28~10| so~67~0|,~41~13| so~90~0|,~48~19| so~89~0|,~50~23| so~94~0"],[" like",5,",~64~3| I~14~0|'m~18~0| not~15~1| sure~15~0| what~18~7| it~36~10| is~83~0"]]],["...",5,[["different",5,",~10~66"],["beautiful",2,",~7~77"]]]]],[" as",12,[[" much",6,[[" a",35," mystery~17~0| as~80~4| the~48~0| rest~13~0| of~90~6| me~30~0|,~16~70"],[" about",14," me~57~0| as~89~1| the~37~0| rest~25~0| of~89~5| the~45~0| world~68~0|,~19~58"]]],[" bad",5,[[" as",82," the~40~1| rest~27~0| of~62~20| the~42~0| world~59~0|,~20~56"],[",",4," and~20~0| I~23~0|'m~27~0| not~29~0| sure~41~0| I~30~1| can~24~0| get~10~0"]]]]],[" a",9,[[" little",39,[[" bit",61," different~7~3| from~12~35"],[" too",4," much~19~1| for~29~28| me~30~0| to~73~16| handle~49~0|,~15~64"]]],[" bit",13,[[" different",11," from~17~32"],[" too",6," much~13~1| for~44~23| me~23~0| to~66~20| handle~25~0|,~15~64"]]]]]]]]]]],[",",10,[[" I",17,[["'ve",20,[[" been",41,[[" feeling",8,[[" this",14," way~17~2| for~53~6| a~37~0| long~40~0| time~87~0|,~26~43"],[" a",10," little~29~0| bit~7~1| of~10~3| a~35~1| '~2~1|I~7~0|'m~36~0| not~22~0"]]],[" waiting",6,[[" for",71," this~41~1| moment~24~12| to~26~29"],[" to",10," tell~17~0| you~92~0| about~29~18| it~46~1|,~30~44"]]]]],[" always",13,[[" been",25,[[" a",11," little~7~0| bit~25~1| of~23~1| a~77~0| dreamer~5~0|,~32~51"],[" curious",9," about~48~17| the~25~2| world~15~0|,~22~26"]]],[" wanted",20,[[" to",78," be~26~0| a~49~1| doctor~7~0|,~35~47"],[" a",3," little~4~0| more~38~0| freedom~9~12"]]]]],[" got",7,[[" a",44,[[" secret",12,",~16~27"],[" lot",8," of~57~0| things~12~0| to~30~3| say~44~0| about~32~22| this~16~8|,~21~24"]]],[" something",13,[[" I",16,"'ve~27~0| got~29~0| to~37~6| say~24~1| about~17~44"],[" to",14," say~36~0| about~23~28"]]]]]]],[" guess",9,[[",",41,[[" that",66,[["'s",23," calling~5~0| me~33~1| out~20~23"],[" I",18,"'ve~29~0| been~49~0| waiting~8~0| for~77~0|,~13~37"]]],[" and",4,[[" I",45,"'m~26~0| not~25~0| sure~55~0| what~40~1| it~70~10| is~95~0|,~19~70"],[" it",12,"'s~56~0| a~16~1| little~10~0| bit~28~1| of~28~1| a~37~1| mystery~40~0|,~12~60"]]]]],[".",28,[[" I",21,[["'m",34," a~16~0| little~10~0| bit~18~1| of~14~1| a~71~0| nerd~6~0|,~37~38"],[" don",8,"'t~99~0| know~46~0| what~29~5| it~65~4| is~97~0|,~57~29| but~54~0| I~50~0"]]],[" It",6,[["'s",69," a~22~0| deep~6~0|,~28~0| dark~26~0|,~31~0| dark~11~0| place~18~0|,~25~46"],[" feels",4," like~55~1| a~25~0| little~3~0| piece~13~0| of~92~0| me~42~0|,~28~9| a~23~0"]]]]],[" that",6,[["'s",50,[[" why",40," I~79~0|'m~40~0| here~11~0|,~17~55"],[" what",13," I~58~0|'m~25~0| trying~10~0| to~96~1| explain~13~0| to~18~48"]]],[" I",11,[["'m",33," a~13~0| little~12~0| bit~27~1| of~9~2| a~74~1| weird~8~0|o~79~0|,~22~54"],[" want",7," to~83~0| be~16~0| a~21~1| doctor~7~0|,~25~47"]]]]]]],[" can",9,[["'t",69,[[" explain",12,[[" it",36,",~34~36"],[".",18]]],[" get",7,[[" out",46," of~66~19| it~46~3|,~26~60"],[" enough",15," of~83~5| it~45~3|,~14~75"]]]]],[" feel",7,[[" it",75,[[",",31," I~36~0| can~40~0| feel~33~0| it~66~0|,~45~25| I~49~0| can~57~0| feel~88~0"],[".",21]]],[" the",5,[[" pain",4," of~30~9| the~18~0| past~21~0|,~36~16| I~23~0| can~53~0| feel~53~0| the~85~0"],[" power",4," of~46~4| the~26~0| universe~27~0|,~24~23| I~23~0| can~41~0| feel~54~0| the~62~0"]]]]],[" see",3,[[" it",35,[[",",27," I~34~0| can~36~0| feel~59~0| it~94~0|,~64~21| I~55~0| can~52~0| feel~42~0"],[".",20]]],[",",17,[[" that",17,"'s~25~0| not~5~1| there~15~0|,~29~28| but~17~0| I~37~1| can~22~0|'t~26~0"],[" I",17," can~40~0| feel~42~0| it~41~4|,~50~26| I~50~0| can~49~0| feel~52~0| it~57~1"]]]]]]]]],[" and",10,[[" I",28,[["'m",28,[[" not",16,[[" sure",74," what~39~0| it~76~9| is~94~0|,~22~66"],[" ready",3," to~92~1| let~17~0| it~48~0| go~69~0|,~7~82"]]],[" afraid",6,[[" I",25,"'m~52~0| not~28~0| the~15~0| only~72~0| one~92~0| who~6~65"],[" it",22,"'s~71~0| a~17~0| little~14~0| bit~19~4| of~12~5| a~30~1| secret~48~0|,~13~66"]]]]],[" can",12,[["'t",70,[[" seem",12," to~99~0| get~28~0| it~30~0| out~93~0| of~23~65"],[" get",10," out~25~0| of~41~44"]]],[" feel",7,[[" it",88,",~14~38"],[" the",3," inside~5~0| of~71~5| you~18~0|,~18~48"]]]]],[" want",10,[[" to",66,[[" know",15," what~35~11| it~84~1| is~93~0|,~8~85"],[" share",13," it~68~5| with~68~24| you~79~0|,~6~75"]]],[" you",14,[[" to",92," know~64~0| it~62~4|,~9~69"],[" all",2," to~93~1| know~81~0| it~40~12| too~19~57"]]]]]]],[" it",21,[["'s",62,[[" a",12,[[" secret",8," I~23~35"],[" little",7," bit~28~1| of~17~1| a~40~0| secret~26~0|,~19~55"]]],[" not",9,[[" just",14," a~17~0| little~3~0| bit~25~2| of~40~19| me~11~0|,~17~58"],[" a",10," secret~12~0|,~16~62"]]]]],[" feels",4,[[" like",45,[[" it",31,"'s~70~0| been~9~0| there~43~0| for~35~1| a~38~0| long~42~0| time~96~0|,~13~71"],[" I",22,"'ve~68~0| been~50~0| there~20~0| before~61~5|,~21~65"]]],[" good",5,[[".",39],[" to",36," be~15~0| able~34~1| to~100~0| share~19~1| it~49~7| with~67~25| you~48~0|,~9~71"]]]]],[" hurts",2,[[".",48,[[" I",23,"'ve~26~0| been~40~0| feeling~11~0| this~15~0| way~25~0| for~62~1| a~51~0| long~45~0"],[" It",8," hurts~58~0| when~21~1| I~59~0|'m~11~0| not~15~0| sure~11~1| what~32~1| it~39~1"]]],[",",11,[[" and",25," I~45~0|'m~20~0| not~14~0| sure~60~0| what~33~0| it~38~13| is~70~0|,~32~50"],[" but",13," I~40~0| can~29~0|'t~77~0| stop~14~0| it~53~9|,~8~79"]]]]]]],[" something",6,[[" that",13,[[" I",26,[["'m",20," not~22~0| sure~42~0| I~33~1|'m~31~0| aware~9~0| of~80~1|,~21~60"],[" can",17,"'t~71~0| seem~21~0| to~100~0| get~31~0| out~63~0| of~67~25| my~24~29"]]],["'s",22,[[" not",8," quite~8~4| right~51~0|,~13~56"],[" out",4," there~59~0|,~32~31| that~33~0| I~29~0|'m~25~0| not~16~0| sure~34~0| I~41~0"]]]]],[" I",11,[["'ve",23,[[" been",42," searching~9~0| for~94~0|,~15~44"],[" always",13," wanted~51~0| to~83~5| know~13~1| about~17~43"]]],[" can",16,[["'t",84," explain~16~0|,~15~47"],[" feel",3,",~23~22| that~35~0|'s~21~0| not~7~0| in~6~0| my~27~0| head~23~0|,~20~59"]]]]],[" inside",11,[[" you",36,[[".",32],[",",29," that~51~0|'s~18~0| why~5~0| I~60~2|'m~32~0| here~27~0|,~16~54"]]],[" the",13,[[" world",15,",~30~24| that~56~0| I~22~0|'ve~26~0| been~46~0| waiting~12~0| for~82~0|,~15~44"],[" people",10," around~35~1| me~91~0| that~29~32"]]]]]]]]],[" something",8,[[" that",27,[[" I",23,[["'ve",21,[[" been",41," waiting~13~0| for~83~0|,~19~43"],[" always",16," wanted~36~0| to~75~7| know~18~0| about~17~41"]]],[" can",14,[["'t",74," quite~29~0| explain~18~0|,~24~41"],[" only",5," dream~18~0| of~71~0|,~15~27"]]]]],["'s",15,[[" calling",5,[[" me",62," to~64~6| the~6~0| edge~5~0| of~95~2| my~33~0| seat~10~0|,~28~43"],[" out",10," to~41~5| me~48~0|,~25~23| something~26~0| that~65~0|'s~45~0| calling~24~0| out~64~0"]]],[" not",4,[[" quite",11," right~52~0|,~24~38"],[" right",7,",~25~42"]]]]],[" makes",10,[[" me",84,[[" want",25," to~95~0| scream~11~0|,~15~44"],[" feel",17," like~19~1| I~39~1|'m~64~0| in~13~0| a~37~0| dream~11~0|,~16~43"]]],[" you",4,[[" want",23," to~94~0| scream~8~0|,~17~46"],[" feel",19," like~26~2| you~53~0|'re~55~0| in~14~0| a~35~0| dream~10~0|,~15~40"]]]]]]],[" I",22,[["'ve",22,[[" been",42,[[" craving",11," for~29~25| a~32~1| while~52~0|,~20~60"],[" hiding",9," from~29~11| you~26~1|,~24~32"]]],[" always",13,[[" wanted",40," to~74~8| know~35~1| about~22~39"],[" been",14," searching~12~1| for~96~0|,~21~61"]]]]],[" can",20,[["'t",76,[[" explain",19,",~19~48"],[" quite",14," put~18~0| my~64~0| finger~98~0| on~99~0|,~31~52"]]],[" feel",5,[[",",29," that~12~0| I~20~0| can~22~0|'t~56~0| explain~18~0|,~16~58"],[".",13]]]]],[" need",9,[[" to",65,[[" know",45," about~18~39"],[" understand",6,",~17~46"]]],[".",9,[[" I",15," need~24~0| to~37~1| be~18~0| able~20~0| to~100~0| talk~5~0| to~41~7| you~27~0"],[" Something",8," I~48~1| need~19~0| to~50~18| know~21~0|,~16~43"]]]]]]],[" deep",3,[[" inside",27,[[" me",44,[[",",46," that~41~0| I~23~0|'m~31~0| not~13~0| sure~42~0| I~50~0| can~32~0| explain~11~0"],[" that",24," I~21~0|'ve~33~0| been~38~0| trying~8~0| to~93~0| get~10~0| out~25~1| of~30~29"]]],[" my",22,[[" heart",43,",~32~24| something~31~0| that~24~0| I~20~0|'ve~22~0| never~30~0| felt~15~0| before~69~7"],[" soul",18,",~40~28| that~31~0| I~22~0|'ve~29~0| been~35~0| waiting~10~0| for~83~0|,~15~31"]]]]],[",",24,[[" something",37,[[" that",9,"'s~19~0| not~9~0| quite~11~0| right~41~0|,~22~46"],[" I",4,"'ve~26~0| been~26~0| waiting~11~0| for~76~0| for~19~35"]]],[" that",5,[[" I",26,"'ve~22~0| been~52~0| waiting~10~0| for~83~0|,~19~41"],["'s",15," calling~5~0| me~41~1| to~53~15| do~8~0| something~39~1| different~12~22"]]]]],[" and",12,[[" dark",22,[[",",41," something~24~0| that~19~0| I~18~0| can~22~0|'t~75~0| quite~26~0| put~19~0| my~82~0"],[".",17]]],[" powerful",8,[[",",34," something~29~0| that~42~0| I~19~0|'ve~17~0| never~27~0| seen~17~0| before~53~4|,~18~58"],[".",23]]]]]]]]],[" a",6,[[" little",12,[[" bit",26,[[" of",25,[[" me",27,",~47~17| that~35~0|'s~21~0| a~5~0| little~42~0| bit~80~0| of~38~2| me~42~1"],[" a",12," secret~5~0|,~37~26| that~31~0| I~33~0|'m~32~0| not~20~0| going~16~0| to~99~0"]]],[",",7,[[" that",39," I~22~0|'ve~24~0| been~43~0| waiting~13~0| for~77~0|,~15~30"],[" a",14," little~71~0| bit~90~0| of~11~6| me~25~1| that~36~16|'s~22~0| just~5~0| a~11~4"]]]]],[" secret",8,[[",",22,[[" a",32," little~42~0| secret~16~0| that~32~6| I~32~0|'ve~36~0| been~49~0| hiding~21~0| from~38~11"],[" that",23," I~32~0|'ve~36~0| been~60~0| hiding~26~0| from~42~12| you~48~1|,~22~33"]]],[" that",18,[[" I",40,"'ve~45~0| been~58~0| hiding~30~0| from~41~14| you~32~0|,~21~32"],["'s",9," been~12~0| keeping~21~0| me~88~0| from~57~0| my~9~0| true~13~0| self~50~0|,~17~46"]]]]],[" something",7,[[",",24,[[" that",29," I~20~0|'ve~24~0| been~49~0| waiting~13~0| for~76~0|,~19~39"],[" a",28," little~73~0| something~75~0|,~22~5| a~44~0| little~85~0| something~93~0|,~44~25| a~52~0"]]],[" that",16,[[" I",22,"'ve~24~0| been~45~0| waiting~10~0| for~74~0|,~20~34"],["'s",14," been~9~0| hiding~9~0| from~12~11| me~41~0| for~26~19| a~32~0| while~44~0|,~22~44"]]]]]]],[" secret",4,[[" that",19,[[" I",52,[["'ve",31," been~48~0| hiding~30~0| from~48~15| you~32~0|,~21~34"],[" can",10,"'t~86~0| quite~27~0| explain~10~0|,~26~40"]]],[" you",5,[["'ll",21," never~61~0| know~50~0|,~24~48"],[" can",16,"'t~81~0| see~30~0|,~33~33| but~29~0| I~33~0| know~28~0| it~42~6|'s~60~9"]]]]],[" I",16,[["'ve",42,[[" been",45," hiding~24~0| from~31~17| my~22~0| friends~30~0| and~25~26"],[" kept",14," for~23~5| years~22~0|,~32~39"]]],[" can",8,[["'t",83," quite~19~0| put~10~0| my~40~0| finger~96~0| on~99~0|,~36~47"],[" only",6," see~18~0| through~21~11| the~34~1| window~11~0| of~23~32"]]]]],[",",12,[[" a",33,[[" secret",12," that~33~1| I~38~0|'ve~31~0| been~31~0| hiding~36~0| from~44~13| you~31~0|,~21~41"],[" place",6," I~33~1|'ve~26~0| never~27~0| seen~17~0| before~37~14|,~26~54"]]],[" that",23,[[" I",38,"'ve~32~0| been~53~0| hiding~21~0| from~52~14| you~35~0|,~23~42"],["'s",13," been~9~0| keeping~21~0| me~89~0| from~60~0| being~7~0| happy~16~0| and~14~37"]]]]]]],[" deep",3,[[",",36,[[" dark",29,[[",",32," dark~10~0| place~13~1|,~24~25"],[" secret",6,",~30~20| that~28~0| I~38~0|'ve~29~0| been~48~0| keeping~21~0| from~21~6| myself~42~0"]]],[" mysterious",4,[[",",37," and~14~0| powerful~6~0| force~9~0| that~36~19| I~11~0|'ve~20~0| never~28~0| seen~18~0"],[" and",5," dark~6~0| place~14~1|,~26~22| a~19~0| place~68~0| where~31~0| I~26~1| can~18~0"]]]]],["-",7,[["seated",45,[[" longing",14," for~36~4| the~17~0| past~11~0|,~38~37| a~33~0| longing~20~0| that~35~0| I~15~0"],[" desire",11," to~70~2| be~21~0| a~19~1| part~10~0| of~98~0| something~44~0| bigger~37~10| than~67~11"]]],["rooted",22,[[" desire",13," to~70~2| be~14~0| a~10~1| better~18~0| person~37~0|,~27~42"],[" longing",9," for~40~7| the~20~0| past~16~0|,~35~42"]]]]],[" and",7,[[" dark",15,[[" secret",8,",~28~27| a~21~0| secret~28~0| that~53~0| I~31~0|'ve~30~0| been~37~0| hiding~29~0"],[" place",8,",~30~19| a~14~0| place~61~0| that~25~0| I~20~0|'ve~21~0| never~25~0| seen~21~0"]]],[" powerful",8,[[" feeling",6," that~27~15| I~30~0|'ve~23~0| been~41~0| waiting~23~0| for~83~0| for~15~37"],[",",6," yet~4~0| fragile~7~0|,~44~1| yet~13~0| powerful~7~0|,~47~8| yet~45~0| fragile~19~0"]]]]]]]]]]],[".",6,[[" Something",18,[[" that",38,[[" I",19,[["'ve",21,[[" been",30," searching~9~0| for~93~0|,~12~36"],[" always",20," wanted~49~0| to~83~5| know~16~0|,~11~47"]]],[" can",12,[["'t",73," seem~17~0| to~100~0| get~28~0| out~67~0| of~79~15| my~30~40"],[" feel",3,",~19~22"]]]]],["'s",11,[[" been",7,[[" hiding",7," in~10~10"],[" there",5," for~33~6| a~26~0| long~39~0| time~92~0|,~26~40"]]],[" not",5,[[" quite",15," right~65~0|,~22~52"],[" right",10,",~18~53"]]]]],[" makes",8,[[" me",80,[[" want",19," to~96~0| scream~6~0|,~17~49"],[" feel",19," alive~23~2| and~24~41"]]],[" you",6,[[" want",31," to~96~0| scream~8~0|,~18~41"],[" feel",16," like~24~1| you~50~0|'re~54~0| in~16~0| a~32~0| dream~12~0| world~14~39"]]]]]]],[" I",23,[[" can",23,[["'t",82,[[" quite",19," put~16~0| into~58~0| words~99~0|,~19~59"],[" seem",19," to~99~0| get~32~0| out~72~0| of~71~22| my~20~51"]]],[" feel",3,[[".",32],[",",19," feel~9~0|,~42~6| feel~77~0|,~34~40"]]]]],["'ve",20,[[" been",32,[[" waiting",11," for~78~0| for~12~53"],[" wanting",10," to~77~3| tell~14~0| you~53~6| about~20~26"]]],[" always",18,[[" wanted",38," to~65~16| know~19~0|,~13~53"],[" been",16," afraid~13~1| to~57~0| talk~14~0| about~93~2|,~21~56"]]]]],[" don",8,[["'t",99,[[" want",24," to~63~3| admit~19~0| to~21~31"],[" know",16," how~23~17| to~97~0| get~8~0| out~72~1| of~90~8|,~12~73"]]],["`",1,[["t",99," want~32~0| to~84~3| admit~20~0| to~28~32"],[" t",1," know~32~0| how~21~27"]]]]]]],[" inside",2,[[" me",31,[[" that",46,[[" I",28,"'ve~26~0| been~37~0| trying~7~0| to~92~0| tell~7~0| you~48~5| about~24~22| for~20~33"],["'s",13," so~6~1| powerful~6~1|,~25~20| so~60~0| powerful~20~0|,~48~17| so~34~0| powerful~40~0"]]],[".",18,[[" Something",44," inside~71~3| me~95~1|,~3~92"],[" I",7,"'m~30~0| not~14~0| sure~29~0| what~31~4| it~55~7| is~93~0|,~53~27| but~86~0"]]]]],[" my",24,[[" heart",36,[[".",49],[" that",24," I~22~0|'ve~26~0| been~26~0| waiting~9~0| for~75~0|,~10~49"]]],[" mind",10,[[" that",42," I~31~0|'ve~20~0| been~46~0| holding~11~0| on~34~3| to~93~0| for~30~22| years~24~0"],[".",28]]]]],[" of",13,[[" me",83,[[" that",42," I~23~0|'ve~25~0| been~40~0| trying~6~0| to~90~0| get~11~0| out~28~0| of~58~14"],[".",34]]],[" you",6,[[".",51],[" that",25," I~22~0|'m~19~0| not~18~0| sure~23~1| I~37~1|'ve~28~0| ever~64~0| felt~23~0"]]]]]]]]],[" I",11,[["'ve",30,[[" been",40,[[" feeling",6,[[" a",10," little~14~0| bit~7~1| of~12~1| a~40~1| guilty~2~1| pleasure~29~1| lately~48~16|,~16~72"],[" like",9," a~42~0| little~6~0| kid~25~0| in~13~11| a~49~0| candy~29~0| store~73~0|,~17~52"]]],[" there",5,[[" before",36,",~20~50"],[".",26]]]]],[" always",20,[[" been",41,[[" a",10," fan~8~0| of~95~1| the~25~0| \"~3~0|big~5~0|\"~6~0| things~21~0|,~24~42"],[" fascinated",9," by~58~0| the~40~0| world~9~0| of~64~3| art~9~0| and~38~27| design~21~0|,~27~52"]]],[" wanted",15,[[" to",87," be~32~0| a~55~0| musician~4~0|,~25~54"],[" a",2," little~5~0| more~32~0| of~15~19"]]]]],[" got",7,[[" a",45,[[" lot",10," of~61~0| things~14~0| to~21~4| say~29~0| about~26~25| this~29~0|,~21~33"],[" secret",10,",~11~28"]]],[" the",7,[[" ability",14," to~95~1| see~8~0| the~22~1| world~30~0| through~17~10| the~27~0| eyes~52~0| of~97~0"],[" power",9," to~66~6| make~11~0| you~13~0| feel~20~1| good~9~2|,~25~43"]]]]]]],[" know",10,[[" it",35,[["'s",33,[[" not",18," a~11~0| secret~22~0|,~46~31| but~64~0| I~53~1|'m~27~0| not~29~0| sure~23~0"],[" a",13," lie~13~0|,~43~31| but~60~0| I~53~1|'m~21~0| not~19~0| sure~27~0| I~18~8"]]],[".",23,[[" I",33," know~52~0| it~49~4|'s~19~45"],[" It",11,"'s~80~0| a~11~0| secret~7~0|,~20~34"]]]]],[" what",11,[[" it",36,[[" is",63,",~20~63"],[" feels",17," like~98~0| to~43~26| be~47~0| in~9~0| a~23~0| relationship~66~0|,~27~27"]]],[" I",24,[["'m",57," talking~20~0| about~98~0|,~12~66"],[" want",20," to~21~35"]]]]],[" I",10,[["'m",44,[[" not",34," the~24~0| only~51~0| one~88~0| who~12~52"],[" a",6," little~13~0| bit~23~1| of~6~1| a~79~0| weird~5~0|o~82~0|,~26~33"]]],[" can",8,[["'t",61," control~5~1| it~41~0|,~49~32| but~69~0| I~47~0| can~37~0|'t~48~1| stop~14~0"],[" do",6," it~54~0|,~17~71"]]]]]]],[" don",8,[["'t",99,[[" know",54,[[" what",32," it~69~4| is~90~0|,~47~34| but~69~0| I~54~0| know~32~0| it~36~1|'s~69~11"],[" why",17,",~24~34"]]],[" want",9,[[" to",59," be~24~2| alone~13~2|,~12~58"],[" it",11," to~71~14| be~36~4| gone~25~8|,~13~75"]]]]],["\"",1,[["t",99,[[" know",51," what~34~5| it~74~5| is~96~0|,~49~33| but~75~0| I~53~0| know~22~0| it~40~0"],[" want",17," to~70~0| be~22~1| alone~13~1| anymore~17~61"]]],["T",1,[[" know",38," what~36~6| it~70~4| is~94~0|,~44~38| but~72~0| I~52~0| know~36~0| it~35~1"],[" want",24," to~75~0| be~22~3| here~9~3|,~14~64"]]]]],[" '",1,[["t",96,[[" know",49," what~33~4| it~70~2| is~96~0|,~44~37| but~73~0| I~52~0| know~25~0| it~38~1"],[" want",11," to~65~0| be~26~2| alone~10~2| anymore~11~64"]]],[" t",3,[[" know",46," what~40~3| it~63~9| is~96~0|,~37~39"],[" want",9," to~72~0| be~24~1| alone~8~1| anymore~12~60"]]]]]]]]],[" It",5,[["'s",71,[[" a",23,[[" secret",10,[[".",28],[",",18," a~21~0| secret~34~0| that~40~2| I~30~0|'ve~24~0| been~35~0| hiding~36~0| from~40~12"]]],[" deep",5,[[",",38," dark~25~0|,~39~0| and~16~0| mysterious~6~0| place~37~0|,~14~57"],["-",10,"seated~51~0| fear~15~0| that~22~37"]]]]],[" like",11,[[" I",34,[["'m",55," a~18~0| little~10~0| kid~14~0| who~14~9|'s~14~0| been~13~0| in~5~0| a~37~0"],[" have",10," a~50~0| secret~29~0|,~9~10"]]],[" a",24,[[" secret",13,",~11~7| a~13~0| secret~14~0| that~30~2| I~42~0|'ve~34~0| been~30~0| keeping~31~0"],[" little",4," secret~10~0| I~12~23"]]]]],[" not",9,[[" a",17,[[" secret",22,",~25~51"],[" lie",8,",~29~55"]]],[" just",8,[[" a",27," feeling~10~0|,~33~29| it~68~0|'s~93~0| a~66~0| reality~12~0|,~10~72"],[" the",10," fact~8~0| that~73~0| I~77~0|'m~49~0| a~23~0| girl~16~0|,~20~39"]]]]]]],[" is",5,[[" a",25,[[" deep",6,[[",",35," dark~25~0|,~37~0| and~13~0| mysterious~8~0| place~34~1|,~15~62"],[" and",11," dark~15~0| place~27~1|,~25~45"]]],[" very",5,[[" powerful",11," force~17~0|,~19~41"],[" deep",10," and~23~0| dark~10~0| place~40~0|,~16~63"]]]]],[" the",7,[[" same",10,[[" thing",24," inside~34~7| you~24~0|,~19~58"],[" inside",21," you~15~1|,~18~34"]]],[" most",7,[[" powerful",14," force~18~1| in~30~18| the~74~0| universe~46~0|,~17~61"],[" beautiful",7," thing~48~2| I~32~15| have~52~0| ever~83~1| seen~47~0| in~9~67"]]]]],[" something",5,[[" that",41,[[" I",36," have~12~0| been~21~0| searching~14~0| for~93~0|,~11~47"],[" is",12," not~9~0| only~8~0| a~6~0| part~16~0| of~98~0| me~65~0| but~45~2| also~27~0"]]],[" I",20,[["'ve",14," been~39~0| wanting~13~0| to~73~4| know~10~0| for~37~19| a~40~0| long~71~0| time~93~0"],[" have",12," been~17~0| waiting~14~0| for~68~0| for~12~54"]]]]]]],[" feels",2,[[" like",57,[[" I",39,[["'m",63," in~8~0| a~63~0| dream~11~0|,~12~50"],[" have",6," a~34~0| secret~14~0| weapon~11~4| that~15~16"]]],[" a",17,[[" prison",5," cell~29~27|,~21~48"],[" dream",4,",~16~45"]]]]],[" as",6,[[" though",53,[[" I",53,"'m~60~0| being~10~0| pulled~15~0| into~14~1| a~41~0| dark~6~0| tunnel~13~0|,~24~23"],[" it",8,"'s~66~0| been~13~0| there~33~0| for~33~1| a~38~0| long~49~0| time~93~0|,~21~57"]]],[" if",41,[[" I",47,"'ve~63~0| been~56~0| waiting~7~0| for~52~0| this~30~0| moment~43~5| for~34~17| a~18~0"],[" there",7,"'s~64~0| a~41~0| little~4~0| bit~11~0| of~87~0| me~36~0| inside~33~3| every~20~1"]]]]],[" so",3,[[" good",26,[[" to",43," be~35~0| alive~34~0|,~13~61"],[".",22]]],[" real",9,[[".",47],[",",21," so~26~0| alive~20~1|,~47~39| so~36~0| alive~43~0|,~21~41"]]]]]]]]],[" There",2,[["'s",83,[[" something",58,[[" inside",28,[[" me",34," that~46~33| I~19~0|'ve~27~0| been~28~0| waiting~12~0| for~71~0| for~11~47"],[" you",19," that~26~50"]]],[" I",21,[["'ve",21," been~36~0| waiting~12~0| for~74~0|,~10~59"],[" can",12,"'t~61~0| explain~14~0| to~12~51"]]]]],[" a",20,[[" secret",5,[[" that",12," I~39~0|'ve~44~0| been~61~0| hiding~22~0| from~38~32| you~40~1|,~11~58"],[" inside",12," me~35~3| that~18~60"]]],[" part",5,[[" of",91," me~91~0| that~82~3|'s~14~0| scared~5~0| to~35~10| be~13~0| honest~10~0| with~33~37"],[" in",3," me~68~0| that~76~3|'s~12~0| scared~5~0| of~30~9| the~16~0| unknown~18~0|,~28~45"]]]]],[" an",4,[[" inner",24,[[" voice",13," that~24~9| whispers~14~0|,~18~4| \"~27~0|I~16~0|'m~22~0| not~20~0| going~9~0"],[" fire",5," that~27~12| burns~27~0| in~10~3| my~58~0| chest~23~0|,~20~38"]]],[" inside",7,[[" joke",14," that~19~27"],[" me",10," that~47~14|'s~32~0| not~6~1| quite~14~0| right~15~0|,~22~50"]]]]]]],[" is",5,[[" something",35,[[" I",24,[["'ve",11," been~31~0| waiting~10~0| for~76~0| for~13~47"],[" can",11,"'t~47~0| get~11~0| out~69~0| of~38~40"]]],[" that",22,[[" I",30,"'ve~15~0| been~39~0| waiting~15~0| for~80~0|,~15~44"],[" is",9," so~7~0| powerful~10~1| and~29~9| so~26~0| powerful~16~0| that~24~15| I~39~0| can~20~0"]]]]],[" a",31,[[" deep",7,[[",",25," dark~25~0|,~35~0| and~12~0| powerful~8~0| place~11~0| inside~20~14| me~43~3| that~24~57"],[" longing",6," for~37~5| something~24~0| that~14~9| is~19~0| not~7~0| there~14~1|,~20~54"]]],[" place",6,[[" in",22," my~44~0| heart~50~0| that~34~14| I~17~0| cannot~11~0| describe~14~0|,~12~63"],[" inside",15," me~62~1| that~34~22| I~33~0|'ve~17~0| never~36~0| known~24~0| before~16~21"]]]]],[" an",4,[[" inner",30,[[" fire",9," that~32~13| I~18~0|'ve~13~0| been~37~0| waiting~9~0| for~81~0|,~11~58"],[" voice",8," inside~32~6| me~48~2| that~40~31| says~15~0|,~41~2| \"~60~0|I~30~0| want~17~0"]]],[" inside",16,[[" me",18," that~29~32"],["-",10,"out~86~0|-~13~2|outside~28~0|-~33~3|out~43~0|-~64~4|outside~49~0|-~62~7"]]]]]]],[" are",4,[[" things",11,[[" I",28,[[" want",17," to~67~5| do~12~0|,~33~22| and~18~0| there~30~0| are~91~0| things~91~0| I~88~0"],["'ve",12," been~26~0| thinking~11~0| about~79~2| for~18~13| a~33~0| long~56~0| time~88~0|,~22~49"]]],[" inside",21,[[" me",64," that~68~11| I~42~0|'ve~13~0| been~25~0| trying~8~0| to~91~0| uncover~8~0| and~22~31"],[" of",9," me~91~0| that~61~18| I~39~0|'m~16~0| not~20~0| sure~28~0| I~36~1|'m~23~0"]]]]],[" so",7,[[" many",97,[[" things",30," I~31~2|'ve~20~0| learned~20~0| from~17~8| my~22~0| time~16~0| in~33~0| the~34~0"],[" emotions",11," that~16~9| I~41~0| can~18~0|'t~79~0| seem~12~0| to~100~0| put~9~0| into~32~0"]]],[" much",1,[[" to",27," say~17~0| about~36~24| this~31~2|,~10~20"],[" I",8," want~67~0| to~62~10| say~15~0|,~19~16| but~23~0| I~56~0| can~30~0|'t~97~0"]]]]],[" a",6,[[" lot",37,[[" of",96," things~34~0| I~28~5|'ve~18~0| been~35~0| thinking~9~0| about~79~2| lately~30~13|,~19~50"],[" more",1," things~19~1| inside~23~1| me~57~2| than~66~9| I~42~0| can~14~0| think~8~0| of~56~9"]]],[" few",30,[[" things",59," I~24~8|'ve~22~0| been~27~0| thinking~10~0| about~82~2| lately~40~13|,~16~59"],[" of",3," them~23~0|,~21~56"]]]]]]]]]]],[" when",3,[[" I",82,[[" see",13,[[" a",23,[[" picture",10,[[" of",80," a~35~0| woman~7~0| with~14~2| a~44~0| baby~16~0| in~29~8| her~78~0| arms~76~0"],[" like",7," this~82~0| one~17~39"]]],[" new",3,[[",",6," new~5~0|,~28~0| new~64~0|,~13~1| new~72~0|,~39~2| new~81~0|,~59~4"],[" book",3,",~12~17"]]]]],[" the",14,[[" faces",6,[[" of",92," these~24~0| people~22~0|,~15~47"],[" that",1," I~19~0|'ve~22~0| been~16~0| looking~10~0| at~41~1| for~34~15| years~18~0|,~15~63"]]],[" words",4,[[" \"",42,"I~5~0|'m~21~1| a~15~0| woman~6~0|\"~37~17| on~16~1| a~36~0| billboard~21~0"],[" '",22,"love~5~0|' and~49~0| '~91~0|love~36~0|' in~62~0| the~41~0| same~45~0| sentence~87~0"]]]]],[" this",11,[[".",7,[[" I",13,"'ve~22~0| been~30~0| wanting~5~0| to~73~0| make~11~0| a~31~0| video~5~0| for~22~3"],[" It",10,"'s~66~0| a~18~0| beautiful~9~0|,~15~0| beautiful~4~0|,~15~0| beautiful~42~0|,~17~0"]]],[" movie",5,[[".",54],[",",14," it~15~0|'s~55~0| like~22~0| I~33~1|'m~53~0| in~13~0| a~55~0| dream~29~0"]]]]]]],["'m",13,[[" not",11,[[" feeling",9,[[" well",33,",~22~54"],[" like",8," myself~29~0|,~10~64"]]],[" in",6,[[" the",35," mood~39~0| to~54~16| be~21~0| in~14~0| the~36~0| mood~39~0| for~14~46"],[" a",30," relationship~24~0|,~21~54"]]]]],[" in",9,[[" a",37,[[" good",18," mood~97~0|,~27~53"],[" relationship",11,",~23~43"]]],[" the",33,[[" mood",56," to~45~13| be~5~0| a~9~3| little~15~0| bit~34~1| more~10~3|,~8~20"],[" middle",9," of~99~0| a~39~0| bad~8~0| day~35~0|,~20~52"]]]]],[" feeling",6,[[" down",23,[[".",29],[",",21," and~27~0| I~49~0|'m~20~0| not~15~0| sure~21~2| what~33~0| it~50~5| is~85~0"]]],[" like",5,[[" this",28,",~21~51"],[" I",23,"'m~43~0| not~9~0| good~11~3| enough~99~0| for~16~38"]]]]]]],[" think",12,[[" about",55,[[" the",23,[[" past",11,",~19~43"],[" people",4," who~38~1| have~18~0| been~20~0| affected~7~0| by~89~2| the~43~0| pandemic~13~0|,~19~49"]]],[" this",12,[[".",16],[" song",11,",~12~54"]]]]],[" of",38,[[" the",19,[[" past",5,",~18~41"],[" people",3," who~49~1| have~18~0| been~16~0| there~14~0| and~32~8| done~31~0| it~50~0|,~11~45"]]],[" my",15,[[" mom",11,",~17~60"],[" first",7," day~5~0| at~25~5| work~30~0|,~18~57"]]]]],[" back",2,[[" on",49,[[" the",35," last~12~0| time~55~0| I~82~0| was~10~0| in~20~0| a~35~0| car~10~0| accident~39~11"],[" my",17," childhood~19~0|,~16~39"]]],[" to",38,[[" the",40," days~19~0| of~37~0| my~61~0| childhood~47~0|,~20~48"],[" my",15," childhood~23~0|,~14~51"]]]]]]]]],[" it",4,[[" comes",85,[[" to",97,[[" the",14,[[" idea",4," of~85~0| a~18~0| new~7~0| year~5~0|,~21~46"],[" world",3," of~41~12| the~5~0| internet~4~0|,~15~56"]]],[" my",11,[[" hair",7,",~15~57"],[" skin",5,",~14~48"]]]]],[" down",1,[[" to",95,[[" the",16," things~5~0| I~37~0|'m~12~0| doing~13~0|,~13~27"],[" it",14,",~17~52"]]],[" the",1,[[" stairs",16,",~17~33"],[" road",12," to~40~15| the~20~0| end~4~0| of~44~24| the~54~0| world~51~0|,~17~57"]]]]],[" time",1,[[" to",79,[[" make",7," a~33~0| decision~55~0| about~14~43"],[" get",3," my~12~0| hair~11~0| done~41~1|,~14~63"]]],[" for",19,[[" a",32," new~11~0| year~12~0|,~22~49"],[" me",11," to~97~1| go~6~0| to~20~7| bed~28~0|,~13~56"]]]]]]],["'s",8,[[" cold",12,[[" outside",67,[[".",49],[",",19," and~32~0| I~53~0|'m~20~0| not~13~0| sure~22~0| what~26~0| it~45~19| is~83~0"]]],[" and",12,[[" I",24,"'m~17~0| shivering~7~0|,~14~37"],[" rainy",18," outside~40~14|,~26~51"]]]]],[" time",12,[[" to",75,[[" get",9," out~9~0| of~68~8| bed~35~0| for~13~44"],[" say",5," goodbye~70~0| to~57~26| the~24~0| world~4~0|,~13~49"]]],[" for",23,[[" a",32," change~18~0| of~15~47"],[" me",21," to~96~1| go~7~0| to~24~13| sleep~32~0|,~16~66"]]]]],[" hot",5,[[" outside",33,[[".",42],[",",21," and~28~0| I~50~0|'m~21~0| not~10~0| sure~26~0| why~19~0| it~9~71"]]],[".",13,[[" I",17,"'m~21~0| not~11~0| sure~15~0| what~34~2| it~59~5| is~83~0|,~57~22| but~83~0"],[" It",7,"'s~66~0| like~28~0| I~29~0|'m~54~0| in~14~0| a~70~0| sauna~11~0|,~23~45"]]]]]]],[" rains",1,[[".",39,[[" I",13,[["'m",14," not~16~0| sure~27~0| what~30~2| it~57~7| is~79~0|,~54~23| but~83~0| I~39~0"],[" feel",13," like~40~0| I~24~0|'m~67~0| in~9~0| a~50~0| storm~4~0|,~20~48"]]],[" It",10,[["'s",55," like~15~0| a~30~0| storm~5~0| is~19~6| coming~21~0|,~27~29"],[" feels",6," like~58~0| a~22~0| warm~4~0|,~23~0| fuzzy~45~0| feeling~26~0|,~19~19"]]]]],[",",20,[[" and",19,[[" I",37,"'m~21~0| not~15~0| sure~27~0| what~22~0| it~56~17| is~82~0|,~17~68"],[" it",13,"'s~43~0| not~9~0| just~30~0| a~20~0| little~6~0| rain~10~11"]]],[" but",11,[[" I",23," don~28~0|'t~99~0| know~19~0| what~38~1| it~45~25| is~81~0|,~10~75"],[" it",15,"'s~46~0| not~25~0| the~7~0| rain~21~0| that~50~10|'s~26~0| inside~22~0| me~70~8"]]]]],[" and",5,[[" I",39,[["'m",17," not~14~0| sure~26~0| what~24~0| it~51~20| is~80~0|,~24~56"],[" can",10,"'t~68~0| stop~11~0| thinking~24~1| about~85~3| it~49~0|,~8~75"]]],[" it",12,[["'s",30," not~8~0| just~25~0| the~21~0| rain~40~0| that~40~26| makes~26~0| me~62~0| feel~29~0"],[" feels",7," like~53~1| a~18~0| storm~5~0| when~9~31"]]]]]]]]],[" you",4,[["'re",30,[[" with",12,[[" me",81,[[".",43],[",",20," and~11~0| I~38~0|'m~22~0| not~21~0| sure~46~0| what~20~1| it~61~4| is~92~0"]]],[" us",7,[[".",42],[",",17," and~15~0| I~29~0|'m~20~0| not~23~0| sure~35~1| what~25~0| it~56~6| is~88~0"]]]]],[" in",9,[[" a",30,[[" relationship",20,",~25~49"],[" good",13," mood~82~0|,~24~52"]]],[" the",19,[[" mood",47," for~49~12| a~33~0| good~21~0| time~14~0|,~17~52"],[" middle",6," of~98~1| a~42~0| conversation~6~0|,~17~42"]]]]],[" a",4,[[" kid",16,[[".",42],[",",21," and~41~0| I~33~0|'m~31~0| not~26~0| sure~21~0| if~18~0| it~35~0|'s~90~0"]]],[" little",9,[[" girl",29,",~22~40"],[" kid",21,",~21~41"]]]]]]],[" talk",4,[[" to",49,[[" me",88,[[".",40],[",",19," and~14~0| I~29~0|'m~18~0| not~26~0| sure~23~0| if~25~0| it~39~0|'s~91~0"]]],[" my",2,[[" mom",12," about~14~52"],[" mother",6,",~14~49"]]]]],[" about",40,[[" the",15,[[" \"",4,"new~5~0|\"~31~0| and~10~0| \"~50~0|old~23~0|\"~75~8| in~10~0| the~37~0"],[" world",4," of~15~25"]]],[" me",14,[[".",55],[",",17," and~19~0| I~35~0|'m~18~0| not~16~0| just~30~0| talking~43~0| about~88~0| my~18~0"]]]]],[" with",3,[[" me",63,[[".",48],[",",15," I~9~0|'m~16~0| not~14~0| sure~18~0| what~27~3| it~42~10| is~83~0|,~50~25"]]],[" a",5,[[" friend",7,",~12~36"],[" person",5," who~25~13| is~18~0| a~6~0| little~11~0| bit~30~0| older~10~1| than~77~8| me~50~0"]]]]]]],[" ask",3,[[" me",62,[[" about",16,[[" my",41," life~5~0| and~11~37"],[" the",14," past~5~0|,~20~44"]]],[" to",15,[[" tell",10," you~81~0| about~27~2| my~18~0| life~17~0| story~8~41"],[" explain",9," what~12~8| I~33~0|'m~42~0| doing~33~0|,~11~51"]]]]],[",",7,[[" \"",57,[["What",36,"'s~25~0| your~23~0| name~18~0|?\"~82~4| I~8~0|'m~23~0| not~21~0| sure~49~0"],["Why",15," do~13~1| you~75~0| want~33~0| to~72~0| be~54~0| a~74~0| doctor~15~0|?\"~83~5"]]],[" '",7,[["What",23," is~23~0| your~30~0| name~13~0|?'~71~14| and~8~1| I~46~0|'m~15~0| like~7~0"],["what",17," is~29~0| your~23~0| secret~10~0|?'~53~13| I~7~1|'m~29~0| not~19~0| talking~20~0"]]]]],[" for",3,[[" a",22,[[" new",3," pair~9~0| of~95~1| shoes~24~0|,~18~45"],[" drink",3," of~31~32"]]],[" my",13,[[" help",20,",~16~55"],[" opinion",18," on~24~36"]]]]]]]]],[" the",2,[[" sun",7,[[" shines",32,[[" on",17,[[" me",38,",~19~35"],[" the",17," ocean~8~0|,~13~29"]]],[".",13,[[" It",11,"'s~53~0| a~21~0| feeling~7~0| that~36~1| I~21~0|'ve~21~0| been~22~0| waiting~23~0"],[" I",11,"'m~18~0| not~13~0| sure~29~0| what~30~1| it~53~5| is~87~0|,~51~22| but~79~0"]]]]],[" is",27,[[" shining",53,[[".",19],[" and",17," the~34~0| clouds~13~0| are~82~0| falling~9~0|,~12~56"]]],[" out",15,[[".",30],[",",23," and~18~0| I~37~0|'m~19~0| not~14~0| sure~17~0| what~23~0| it~54~19| is~91~0"]]]]],[" comes",11,[[" out",74,[[".",35],[",",17," and~21~0| I~38~0|'m~14~0| not~9~0| sure~20~0| if~24~0| it~41~0|'s~85~0"]]],[" up",22,[[" and",20," I~38~0|'m~12~0| standing~4~0| in~37~0| the~53~0| middle~44~0| of~99~0| the~53~0"],[".",18]]]]]]],[" world",6,[[" is",24,[[" in",7,[[" a",27," state~31~0| of~95~0| chaos~20~0|,~21~48"],[" the",10," midst~17~0| of~99~0| a~45~0| pandemic~31~0|,~20~44"]]],[" a",6,[[" little",17," bit~21~0| different~13~1|,~16~45"],[" different",5," place~93~0|,~15~39"]]]]],["'s",8,[[" most",13,[[" famous",21," singer~5~0|-~11~0|songwriter~94~0| is~15~0| on~8~0| stage~61~0|,~18~37"],[" popular",14," TV~6~0| show~58~0| is~27~0| on~9~0|,~19~27"]]],[" a",11,[[" little",22," bit~40~0| more~10~0| complicated~5~1| than~39~29| I~31~0| thought~29~0| it~34~49"],[" bit",14," of~13~0| a~91~0| mess~40~0|,~20~53"]]]]],[" seems",6,[[" to",79,[[" be",65," in~11~0| a~26~0| state~18~0| of~99~0| chaos~19~0|,~21~47"],[" have",6," lost~14~0| its~59~0| way~22~0|,~17~52"]]],[" so",7,[[" much",9," more~18~0| beautiful~7~1| than~22~3| it~45~0| actually~35~0| is~93~0|,~11~79"],[" far",6," away~73~0|,~16~33"]]]]]]],[" music",3,[[" is",21,[[" playing",44,[[".",23],[",",16," and~27~0| I~38~0|'m~21~0| not~21~0| sure~36~0| if~23~1| it~43~0|'s~88~0"]]],[" on",11,[[".",36],[" and",16," I~53~0|'m~28~0| not~10~0| just~10~0| listening~24~0| to~70~9| it~44~0|,~13~43"]]]]],[" starts",9,[[".",22,[[" I",15,"'m~24~0| not~13~0| sure~21~0| what~33~1| it~51~7| is~84~0|,~50~29| but~78~0"],[" It",11,"'s~62~0| a~17~0| song~8~0| that~36~3|'s~15~0| been~18~0| playing~25~0| in~44~0"]]],[",",14,[[" and",34," I~39~0|'m~17~0| not~11~0| sure~32~0| what~27~0| it~57~13| is~93~0|,~28~54"],[" I",8," can~14~0|'t~45~0| stop~13~0| it~11~19"]]]]],[" hits",7,[[".",28,[[" I",17,"'m~20~0| a~15~0| fan~7~0| of~78~9| the~30~0| music~12~0|,~21~20| but~22~0"],[" It",12,"'s~45~0| a~16~0| feeling~6~0| that~34~2| I~20~0| can~29~0|'t~71~0| describe~36~0"]]],[",",16,[[" and",28," I~38~0| know~17~0| it~29~0|'s~54~11| the~9~0| best~8~0| thing~10~4| I~25~3"],[" I",7,"'m~15~0| in~10~0| a~24~2| trance~26~0|,~30~27| I~37~0|'m~40~0| in~20~0"]]]]]]]]]]]]</script>
+<script>
+{
+const $ = id => document.getElementById(id), COL = {you: '#ffb545', pal: '#a9c8ff', slow: '#c3cda6'};
+$('said').innerHTML = ['that', 'says', 'I', 'need', 'to', 'get'].map(w => `<span>${w}</span>`).join('');
+$('runs').innerHTML = [
+  ['You', 'you', 1, ['that', 'says', 'I', 'need', 'to', 'get']],
+  ['A friend, half as fast', 'pal', 2, ['when', ',', 'a']],
+  ['Someone slower still', 'slow', 3, [',', 'can']],
+].map(([n, c, k, ws]) => `<div class="run"><strong>${n}</strong><div>${ws.map(w => `<i style="flex:${k};background:${COL[c]}">${w === ',' ? 'comma' : w}</i>`).join('')}</div><small>${ws.length} lessons</small></div>`).join('');
+$('jams').innerHTML = [
+  ['Never raced', 0, '0', ' that I\u2019ve been craving for a long time.'],
+  ['Raced 30 times', 2.6, '2.6', ' that\u2019s craving a little bit of a hug.'],
+  ['Raced 100 times', 8, 'about 8', '. I want to be a girl to'],
+  ['Raced 200 times', 16, 'about 16', ' ( ( ( ( ( ( ( ('],
+].map(([n, v, t, s]) => `<div class="jam ${v < 3 ? 'ok' : ''}" data-says="\u2026inside me${s}"><span>${n}</span><div><u style="width:${v / 22 * 100}%"></u><em style="left:${v / 22 * 100}%">${t}</em></div></div>`).join('');
+$('stops').innerHTML = [['me', 12], ['when', 88], ['the', 37], ['lights', 74], ['go', 44], ['out', 0], ['and', 105]]
+  .map(([w, n]) => `<div class="${n ? '' : 'open'}"><b>${n || 'open'}</b><u style="height:${n / 105 * 72}%"></u><i>${w}</i></div>`).join('');
+
+const TOUCH = matchMedia('(pointer:coarse)').matches, BACK = TOUCH ? 'tap behind you to go back' : '\u2190 to go back';
+/* LOW is a phone on its side, where the race takes the whole screen. TALL is a phone held upright, where there is no race, only a request to turn it. */
+const LOW = matchMedia('(max-height:520px)'), TALL = matchMedia('(pointer:coarse) and (orientation:portrait) and (max-width:700px)');
+const HOW = TOUCH ? '<b>Drag</b> to steer and <b>tap</b> to jump over a spike.' : 'Steer with <b>\u2191 \u2193</b> or the mouse, jump over a spike with <b>space</b> or a click, hurry with <b>\u2192</b> and hold back with <b>\u2190</b>.';
+const HELP = `First across this brain puts a word in the sky. ${HOW} White spikes you jump over help you through the next neuron, black ones hold it shut.`;
+$('note').innerHTML = HELP;
+
+const tree = JSON.parse($('words').textContent), cv = $('c'), g = cv.getContext('2d');
+const L = 18, P = L + 1, N = 6, TOP = 1.15, EYE = .18, SLOW = .48, PACE = .46, AIR = .27, MOST = .8, EASY = 5, USUAL = 2.6, FEW = 1, BLACK = .8, SPARE = -.1, TAKE = .5, FADE = 3, LINE = '205,221,219';
+let seed = 29;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), smooth = t => t * t * (3 - 2 * t);
+
+/* The net: 18 layers of neurons, the same on every run. n is a wire's number of strands. */
+const ROWS = Array.from({length: L}, () => Array.from({length: N}, (_, i) => ({y: (i + .5) / N + (rnd() - .5) * .09, x: (rnd() - .5) * .3, base: .4, ease: 1})));
+const walk = i => Array.from({length: L}, () => { const was = i; i = clamp(i + Math.floor(rnd() * 3) - 1, 0, N - 1); return was; });
+const main = walk(2), side = walk(4);
+for (let p = 0; p < L; p++) { ROWS[p][side[p]].base = .75; ROWS[p][main[p]].base = 1.15; }
+const NET = Array.from({length: L - 1}, (_, p) => {
+  const m = new Map(), add = (a, b, n) => { const k = a * N + b, w = m.get(k); if (w) w.n = Math.max(w.n, n); else m.set(k, {a, b, n}); };
+  add(main[p], main[p + 1], 5); add(side[p], side[p + 1], 3);
+  for (let a = 0; a < N; a++) {
+    const near = [a - 1, a, a + 1].filter(b => b >= 0 && b < N).sort(() => rnd() - .5);
+    add(a, near[0], rnd() < .4 ? 2 : 1); add(a, near[1], 1);
+    if (rnd() < .16) add(a, (a + 3) % N, 1);
+  }
+  for (let b = 0; b < N; b++) if (![...m.values()].some(w => w.b === b)) add(b, b, 1);
+  return [...m.values()];
+});
+
+const exitsOf = at => {
+  if (at.kids) return at.kids.map(([w, p, next]) => ({w, p, to: next === undefined ? null : typeof next === 'string' ? {tail: next.split('|'), i: 0} : {kids: next}}));
+  if (at.i >= at.tail.length) return [{w: '.', p: 100, to: null}];
+  const [w, p, halt] = at.tail[at.i].split('~');
+  if (w === ',' && at.i === at.tail.length - 1) return [{w: '.', p: 100, to: null}];
+  const out = [{w, p: +p, to: {tail: at.tail, i: at.i + 1}}];
+  if (+halt) out.push({w: '.', p: +halt, to: null});
+  return out;
+};
+const place = w => [...w].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7);
+const gates = at => {
+  const ex = exitsOf(at).sort((a, b) => place(a.w) - place(b.w)), top = Math.max(...ex.map(e => e.p));
+  ex.forEach((e, i) => { e.y = (i + .5) / ex.length; e.x = 0; e.n = 1 + Math.round(4 * Math.sqrt(e.p / top)); });
+  return {ex, got: null};
+};
+
+let W = 0, H = 0, S = 170, GAP = 9, y0 = 0, yh = 1;
+let state = 'ready', last = 0, aim = null, rested = null, pick = null, held = 0, gas = 0, traffic = 1, speed = 1, cells = new Map(), moods = new Map(), cur, runs, you, pal, spikes, lessons, made, filled, dist = 0;
+const ME = [{y: .45, x: 0, w: ' me', n: 5}];
+const nodes = c => { const p = c % P, r = Math.floor(c / P); return p ? ROWS[p - 1] : r ? runs[r - 1]?.ex || [] : ME; };
+const wires = c => {
+  const p = c % P, r = Math.floor(c / P);
+  if (p && p < L) return NET[p - 1];
+  if (made.has(c)) return made.get(c);
+  const from = nodes(c), to = nodes(c + 1), out = [];
+  if (!from.length || !to.length) return out;
+  const add = (a, b, n) => { if (!out.some(w => w.a === a && w.b === b)) out.push({a, b, n}); };
+  const near = (list, y) => list.map((q, i) => [Math.abs(q.y - y), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
+  if (!p) {
+    from.forEach((q, a) => near(to, q.y).slice(0, 4).forEach((b, i) => add(a, b, i < 2 ? 2 : 1)));
+    to.forEach((q, b) => { if (!out.some(w => w.b === b)) add(near(from, q.y)[0], b, 1); });
+  }
+  else {
+    const best = to.findIndex(e => e.n === 5);
+    from.forEach((q, a) => { const b = near(to, q.y)[0]; add(a, b, to[b].n); add(a, best, to[best].n > 3 && Math.abs(to[best].y - q.y) > .4 ? 3 : to[best].n); });
+    to.forEach((e, b) => add(near(from, e.y)[0], b, e.n));
+  }
+  made.set(c, out);
+  return out;
+};
+const nx = (c, q) => (c + q.x) * S, ny = q => y0 + q.y * yh;
+const pinch = t => smooth(Math.min(1, t / .4, (1 - t) / .4));
+const spot = (c, w, t, o) => {
+  const A = nodes(c)[w.a], B = nodes(c + 1)[w.b], s = smooth(t);
+  return [nx(c, A) * (1 - t) + nx(c + 1, B) * t, ny(A) * (1 - s) + ny(B) * s + o * GAP * pinch(t)];
+};
+const where = q => { const p = spot(q.c, q.w, q.t, q.o); p[1] += q.slide || 0; return p; };
+const leaving = (c, a) => wires(c).filter(w => w.a === a);
+const thick = ws => ws.reduce((a, b) => b.n > a.n ? b : a);
+const chance = (ws, f) => { let r = Math.random() * ws.reduce((a, w) => a + f(w), 0); return ws.find(w => (r -= f(w)) <= 0) || ws.at(-1); };
+/* Your next wire: the one picked with the keys, else the last one up or down while a key is held, else the one that ends nearest to the pointer, else the thickest. */
+const fan = (c, a) => { const end = w => ny(nodes(c + 1)[w.b]); return leaving(c, a).sort((p, q) => end(p) - end(q)); };
+const mine = (c, a) => {
+  const ws = fan(c, a), off = w => Math.abs(ny(nodes(c + 1)[w.b]) - aim);
+  if (!ws.length) return null;
+  if (ws.includes(pick)) return pick;
+  /* The wire you have just come back from is offered again only if you pick it. */
+  const left = ws.filter(w => w !== you.shun && !(you.back && w === you.w)), rest = left.length ? left : ws;
+  if (held) return held < 0 ? rest[0] : rest.at(-1);
+  return aim === null ? thick(rest) : rest.reduce((p, q) => off(q) < off(p) ? q : p);
+};
+/* One tap moves you one strand over and picks the next wire up or down. The pick holds until you ride it. */
+const fork = () => you.back ? [you.c, you.w.a] : [you.c + 1, you.w.b];
+const steer = d => {
+  const half = (you.w.n - 1) / 2, ws = fan(...fork());
+  aim = rested = null; you.lane = clamp(you.lane + d, -half, half);
+  if (ws.length) pick = ws[clamp(ws.indexOf(mine(...fork())) + d, 0, ws.length - 1)];
+};
+const strand = n => Math.floor(Math.random() * n) - (n - 1) / 2;
+/* White spikes (kind 1) fill a neuron's ring and black ones (kind -1) empty it by less, a strong wire's by more. When it is full, the neuron fires on every wire. */
+const rate = (c, i) => { const p = c % P; return Math.min(16, traffic * USUAL * (p ? ROWS[p - 1][i].base * ROWS[p - 1][i].ease : 1.4 / nodes(c).length)); };
+/* What reaches a neuron: all of its traffic, and what is left once the black spikes have cancelled out as many white ones. */
+const fed = (c, i, kind) => wires(c - 1).reduce((t, w) => { if (w.b === i) { const f = w.n * rate(c - 1, w.a); t.all += f; t.net += f * (kind(w.a) > 0 ? 1 : -TAKE); } return t; }, {all: 0, net: 0});
+/* Which kind a neuron sends, on every wire. Drawn anew for every word. A neuron never sends black if that would leave one ahead with far too little white. */
+const mood = (c, i) => {
+  if (c % P === 0) return 1;
+  if (!moods.has(c)) {
+    const now = nodes(c).map(() => 1);
+    for (const a of now.map((_, a) => a).sort(() => Math.random() - .5)) {
+      now[a] = -1;
+      if (Math.random() > BLACK || leaving(c, a).some(w => { const f = fed(c + 1, w.b, b => now[b]); return f.net < f.all * SPARE; })) now[a] = 1;
+    }
+    moods.set(c, now);
+  }
+  return moods.get(c)[i];
+};
+/* How far one strand's spike moves the ring, so that a neuron fires at about its own rate. 0 if nothing feeds it. */
+const push = (c, i) => { const f = c ? fed(c, i, a => mood(c - 1, a)) : {all: 0}; return f.all && rate(c, i) / Math.max(f.net, f.all * .2); };
+/* The nearest layer to your left that is surely out of sight. It fires at a steady rate and stands in for the rest of the brain. In sight, only spikes and racers move a ring. */
+const back = () => you.c - Math.ceil(W * EYE / S) - 1;
+const cell = (c, i) => { const k = c * 8 + i; if (!cells.has(k)) cells.set(k, {lv: Math.random() * .95, hot: 0, lost: 0, idle: 0}); return cells.get(k); };
+/* A neuron fires a train of spikes on every wire, a longer one the busier it is, so that whoever leaves with it has something to catch. lead is how far a spike still has to dart ahead. by is the racer whose wake has caught it. */
+const train = (c, a) => c % P ? FEW + (ROWS[c % P - 1][a].base > .5) + (ROWS[c % P - 1][a].base > 1) : FEW + 1;
+const send = (c, w, t, kind) => {
+  const m = train(c, w.a), v = TOP * (SLOW - .06 + Math.random() * .12);
+  let lead = .16 + Math.random() * .2;
+  for (let j = 0; j < m; j++, lead += .1 + Math.random() * .1) if (!t || t + lead < 1) spikes.push({c, w, t: t && t + lead, lead: t ? 0 : lead, kind, part: 1 / m, by: null, o: strand(w.n), v});
+};
+const crowd = c => { for (const w of wires(c)) for (let i = Math.floor(rate(c, w.a) * .4 / (TOP * SLOW) + Math.random()); i > 0; i--) send(c, w, Math.random(), mood(c, w.a)); };
+const add = (c, i, much) => {
+  const q = cell(c, i);
+  if (much < 0) q.lost += Math.min(q.lv, -much);
+  q.lv = Math.max(0, q.lv + much);
+  if (q.lv < 1) return;
+  q.lv = Math.min(.9, q.lv - 1); q.hot = 1; q.idle = q.lost = 0;
+  if (c >= back() - 1 && c <= filled) for (const w of leaving(c, i)) send(c, w, 0, mood(c, i));
+  for (const r of [you, pal]) if (r.wait && r.c + 1 === c && r.w.b === i) r.go = true;
+};
+const ahead = () => Math.ceil(W * (1.02 - EYE) / S) + 1;
+const refill = from => { spikes = []; for (filled = from - 1; filled < from + ahead();) crowd(++filled); };
+const rider = (who, c, t, w) => ({who, c, t, w, o: 0, v: TOP, hurt: 0, slide: 0, lane: 0, wait: 0, go: false, air: 0, tired: 0, eager: 0, trail: [], used: [], path: [], back: false, shun: null, paid: -1});
+const fresh = () => {
+  cur = 0; runs = [gates({kids: tree})]; made = new Map(); lessons = [0, 0];
+  for (const l of ROWS) for (const q of l) q.ease = 1;
+  cells.clear(); moods.clear();
+  you = rider(0, 0, 0, thick(leaving(0, 0))); pal = rider(1, 0, 0, leaving(0, 0).at(-1));
+  refill(1); $('sky').textContent = '';
+};
+const say = html => { $('note').innerHTML = html; };
+const quote = w => ({'.': 'a full stop', ',': 'a comma'})[w.trim()] || `\u201c${w.trim()}\u201d`;
+const finish = (q, i) => {
+  const r = q.c / P - 1, e = runs[r].ex[i], name = q.who ? 'Your friend' : 'You';
+  lessons[q.who]++;
+  const tally = ` Lessons so far: you ${lessons[0]}, your friend ${lessons[1]}.`;
+  for (const l of ROWS) for (const n of l) n.ease = Math.max(1, n.ease - .12);
+  for (const n of q.used) n.ease = Math.min(3.5, n.ease + .45);
+  q.used = [];
+  if (r === cur) {
+    cur++; runs[r].got = i;
+    $('sky').textContent += e.w;
+    say(`${q.who ? 'Your friend got there first and' : 'You'} said <b>${quote(e.w)}</b>.${tally}`);
+    if (!e.to) { state = 'over'; face(); say(`<b>${name} ended the sentence.</b>${tally}`); return i; }
+    runs.push(gates(e.to));
+    return i;
+  }
+  say(`${name} reached <b>${quote(e.w)}</b> too late for the sky, but the brain still learns from it.${tally}`);
+  const j = runs[cur - 1].got, jump = cur * P - q.c;
+  q.slide = ny(e) - ny(runs[cur - 1].ex[j]);
+  q.c += jump; q.trail = [];
+  if (!q.who && jump) refill(q.c + 1);
+  return j;
+};
+/* A click just before you can jump still counts, so it is kept for a moment. */
+const leap = q => { q.eager = .14; };
+const lift = q => q.air ? Math.sin(Math.PI * (1 - q.air / AIR)) * 40 : 0;
+/* From a neuron that isn't firing you can ride back along the wire you came by and choose again. Real spikes only go forward. */
+const turn = q => { if (q.wait) { q.back = true; q.wait = 0; q.go = false; q.v = 0; } };
+const board = (q, c, at, again) => {
+  if (!again) { if (c % P) q.path.push(q.w); else q.path = []; }
+  q.c = c; q.t = .03; q.wait = 0; q.go = q.back = false;
+  q.w = q.who ? chance(leaving(c, at), w => w === q.shun ? .01 : w.n) : mine(c, at);
+  if (!q.who) pick = null;
+  q.shun = null;
+  q.lane = clamp(q.o, -(q.w.n - 1) / 2, (q.w.n - 1) / 2); q.o = q.lane;
+};
+/* A spike moves the ring of the neuron it reaches. One that has just fired is hard to fill and easy to empty, and one that has long been silent the other way round. Without this, layer after layer falls silent, and black spikes could keep a neuron shut for good. */
+const land = s => {
+  const c = s.c + 1, i = s.w.b; s.c = -9;
+  if (c <= back()) return;
+  const late = cell(c, i).idle * rate(c, i), much = s.w.n * push(c, i);
+  add(c, i, s.part * (s.kind > 0 ? Math.min(MOST, much * Math.min(EASY, .2 + 1.3 * late)) : -Math.min(MOST, TAKE * much / Math.max(1, FADE * late))));
+};
+const fly = (q, dt) => {
+  q.slide *= Math.exp(-dt * 7);
+  if (q.back) {
+    q.t += q.v * dt;
+    if (q.t > 0) return;
+    /* This neuron has let you through once, so you don't queue again. Keep holding back and you go on to the one before it. */
+    if (!q.who && gas < 0 && q.path.length) { q.w = q.path.pop(); q.used.pop(); q.c--; q.t = .99; q.o = q.lane = 0; }
+    else { q.shun = q.w; board(q, q.c, q.w.a, true); }
+    return;
+  }
+  if (!q.wait) {
+    q.t = Math.max(.01, q.t + q.v * dt);
+    spikes.filter(s => s.by === q).forEach((s, i) => { s.c = q.c; s.w = q.w; s.o = q.o; s.t = Math.max(.005, q.t - (i + 1) * 20 / S); });
+    if (q.t < 1) return;
+    q.t = 1;
+    const c = q.c + 1;
+    if (c % P === 0) {
+      q.c = c; const at = finish(q, q.w.b);
+      if (state === 'on') board(q, q.c, at); else q.c = c - 1;
+      return;
+    }
+    q.wait = dt;
+    /* You help to fill it once, or you could fire a stuck neuron by rocking back and forth. */
+    if (q.paid !== c * 8 + q.w.b) { q.paid = c * 8 + q.w.b; add(c, q.w.b, .22 + q.w.n * .06); }
+    for (const s of spikes) if (s.by === q) { s.by = null; s.t = 1; land(s); }
+  } else { q.wait += dt; const c = q.c + 1; if (c < back() - 1 || c > filled) add(c, q.w.b, dt * rate(c, q.w.b)); }
+  if (q.go) { if (q.c % P < L) q.used.push(ROWS[q.c % P][q.w.b]); board(q, q.c + 1, q.w.b); }
+};
+const step = dt => {
+  const half = (you.w.n - 1) / 2, mid = spot(you.c, you.w, you.t, 0)[1];
+  if (aim !== null) you.lane = clamp(Math.round((aim - mid) / GAP + half) - half, -half, half);
+  you.o += clamp(you.lane - you.o, -dt * 12, dt * 12);
+  for (const [q, top] of [[you, TOP * (gas > 0 ? 1.4 : gas < 0 ? SLOW - .06 : 1)], [pal, TOP * .92]]) {
+    q.hurt = Math.max(0, q.hurt - dt); q.eager = Math.max(0, q.eager - dt); q.tired = Math.max(0, q.tired - dt);
+    if (q.air) { q.air = q.wait ? 0 : Math.max(0, q.air - dt * Math.max(1, q.v / TOP)); if (!q.air) q.tired = .07; }
+    else if (q.eager && !q.tired && !q.wait) { q.air = AIR; q.eager = 0; }
+    const goal = q.back ? -TOP * .85 : top;
+    q.v += ((q.hurt > .5 ? Math.sign(goal) * TOP * .12 : goal) - q.v) * Math.min(1, dt * 8);
+  }
+  const before = where(you)[0], c0 = you.c;
+  if (pal.wait > 2 && !pal.shun) turn(pal);
+  fly(you, dt);
+  if (state === 'on') fly(pal, dt);
+  if (state !== 'on') return;
+  if (Math.abs(you.c - c0) <= 1) dist += where(you)[0] - before;
+  const from = back();
+  for (const s of spikes) {
+    if (s.by || s.c < 0) continue;
+    const dart = s.lead * (1 - Math.exp(-dt * 30));
+    s.lead -= dart; s.t += s.v * dt + dart;
+    if (s.t >= 1) land(s);
+  }
+  for (let c = Math.max(0, from - 1); c <= filled; c++) nodes(c).forEach((_, i) => {
+    if (c <= from || !push(c, i)) add(c, i, dt * rate(c, i)); else cell(c, i).idle += dt;
+  });
+  if (cells.size > 400) for (const k of cells.keys()) if (k < (Math.min(from, pal.c) - 3) * 8) { cells.delete(k); moods.delete(k >> 3); }
+  spikes = spikes.filter(s => s.c >= 0 && s.c >= from - 1);
+  while (filled < you.c + ahead()) crowd(++filled);
+  /* Only a spike on your own strand can hit you, and only if you run into it. Jump over a white one and it is caught in your wake: it lands when you do, sooner than it would have. A fall lets go of all of them. */
+  for (const q of [you, pal]) if (!q.hurt && !q.wait && q.t > .05 && q.t < .975) for (const s of spikes) {
+    if (s.by || s.w !== q.w || s.c !== q.c || Math.abs(s.o - q.o) >= .6 || (q.v < 0 ? s.t >= q.t : s.t <= q.t || s.v >= q.v) || Math.abs(s.t - q.t) * S >= 15) continue;
+    if (q.who && !q.air && !q.tired && Math.random() < .55) { q.air = AIR; q.eager = 0; }
+    if (q.air) { if (!q.back && s.kind > 0) s.by = q; continue; }
+    q.hurt = Math.abs(q.v) > TOP * 1.1 ? 1.9 : 1.1; q.eager = 0;
+    for (const o of spikes) if (o.by === q) o.by = null;
+    break;
+  }
+  for (const q of cells.values()) { q.hot *= Math.exp(-dt * 5); q.lost *= Math.exp(-dt * 6); }
+  for (const q of [you, pal]) { const [tx, ty] = where(q); q.trail.push([tx, ty - lift(q)]); if (q.trail.length > 22) q.trail.shift(); }
+};
+
+/* Fog: soft tileable noise, drawn twice at different speeds. */
+const cloud = document.createElement('canvas'); cloud.width = 256; cloud.height = 128;
+{
+  const c = cloud.getContext('2d'), im = c.createImageData(256, 128), oct = [[4, 3, .5], [8, 6, .3], [16, 12, .2]].map(([a, b, k]) => ({a, b, k, v: Array.from({length: a * (b + 1)}, rnd)}));
+  for (let y = 0; y < 128; y++) for (let x = 0; x < 256; x++) {
+    let v = 0;
+    for (const o of oct) {
+      const fx = x / 256 * o.a, fy = y / 128 * o.b, i = Math.floor(fx), j = Math.min(o.b - 1, Math.floor(fy)), u = smooth(fx - i), w = smooth(fy - j), at = (p, q) => o.v[(p % o.a) + q * o.a];
+      v += o.k * ((at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - w) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * w);
+    }
+    im.data.set([176, 199, 200, clamp((v - .34) * 330, 0, 150)], (y * 256 + x) * 4);
+  }
+  c.putImageData(im, 0, 0);
+}
+const haze = (speed, wide, a) => {
+  const w = Math.round(Math.max(W, 800) * wide); g.globalAlpha = a;
+  for (let x = -Math.round(((dist * speed) % w + w) % w); x < W; x += w) g.drawImage(cloud, x, 0, w, H);
+  g.globalAlpha = 1;
+};
+const trace = (c, w, o, from, to) => { g.moveTo(...spot(c, w, from, o)); for (let i = 1; i <= 22; i++) g.lineTo(...spot(c, w, from + (to - from) * i / 22, o)); };
+const string = (c, w, from = 0, to = 1) => { g.beginPath(); for (let k = 0; k < w.n; k++) trace(c, w, k - (w.n - 1) / 2, from, to); g.stroke(); };
+const glow = (x, y, r, rgb, a) => { const f = g.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, `rgba(${rgb},${a})`); f.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = f; g.fillRect(x - r, y - r, r * 2, r * 2); };
+const draw = () => {
+  const base = g.createLinearGradient(0, 0, 0, H);
+  [[0, '#24343b'], [.5, '#2f4249'], [1, '#141f25']].forEach(([t, c]) => base.addColorStop(t, c));
+  g.fillStyle = base; g.fillRect(0, 0, W, H);
+  haze(.08, 1.7, .5);
+  const [cx] = where(you), off = W * EYE - cx, first = Math.max(0, Math.floor((cx - W * EYE) / S) - 1), end = Math.ceil((cx + W * (1 - EYE)) / S) + 1;
+  g.save(); g.translate(off, 0); g.lineCap = 'round';
+  for (let c = first; c <= end; c++) for (const w of wires(c)) {
+    g.lineWidth = 1.3; g.strokeStyle = `rgba(${LINE},${w.n > 2 ? .5 : .38})`; string(c, w);
+  }
+  const over = state === 'over', next = over ? null : mine(...fork());
+  g.strokeStyle = COL.you; g.lineWidth = 2;
+  if (!over) { if (you.back) string(you.c, you.w, 0, you.t); else string(you.c, you.w, you.t); if (next) string(fork()[0], next); }
+  const inWay = s => !s.by && s.w === you.w && s.c === you.c && (you.back ? s.t < you.t : s.t > you.t) && Math.abs(s.o - you.o) < .6, seen = spikes.filter(s => s.c >= first && s.c <= end);
+  /* Black spikes need an outline to show against the dark. */
+  const dashes = (list, rgb) => {
+    for (const s of [1, -1]) {
+      g.beginPath();
+      for (const q of list) if (q.kind === s) { g.moveTo(...spot(q.c, q.w, Math.max(0, q.t - 16 / S), q.o)); g.lineTo(...spot(q.c, q.w, q.t, q.o)); }
+      for (const [rgba, wide] of s > 0 ? [['rgba(18,28,33,.75)', 9], [rgb, 5.5]] : [['rgba(18,28,33,.6)', 12], [rgb, 9.5], ['#121c21', 5.5]]) { g.strokeStyle = rgba; g.lineWidth = wide; g.stroke(); }
+    }
+  };
+  dashes(seen, '#fff'); if (!over) { dashes(seen.filter(inWay), '#ff6b52'); dashes(seen.filter(s => s.by === you), COL.you); }
+  for (let c = first; c <= end; c++) {
+    const word = c % P === 0;
+    if (!word && c > 0) { g.font = '500 14px Figtree, system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(205,221,219,.62)'; g.fillText(`layer ${c % P}`, c * S, H - (LOW.matches ? 32 : 42)); }
+    nodes(c).forEach((q, i) => {
+      const x = nx(c, q), y = ny(q);
+      const now = cell(c, i);
+      if (now.hot > .05) glow(x, y, 40, '237,246,243', now.hot * .7);
+      if (!word) {
+        const here = you.wait && you.c + 1 === c && you.w.b === i, rad = here ? 17 : 10, top = -Math.PI / 2, full = Math.PI * 2;
+        g.beginPath(); g.arc(x, y, rad, 0, 7); g.fillStyle = '#1b2930'; g.fill(); g.lineWidth = 3.5; g.strokeStyle = 'rgba(205,221,219,.32)'; g.stroke();
+        const far = now.hot > .5 ? 1 : now.lv, arc = (a, b, colour) => { g.beginPath(); g.arc(x, y, rad, top + a * full, top + b * full); g.strokeStyle = colour; g.stroke(); };
+        if (far > .02) arc(0, far, here ? COL.you : '#fff');
+        if (now.lost > .03 && now.hot < .5) arc(far, Math.min(1, far + now.lost), '#0a1114');
+        if (!here) { g.beginPath(); g.arc(x, y, 4, 0, 7); g.fillStyle = mood(c, i) > 0 ? '#fff' : '#0a1114'; g.fill(); if (mood(c, i) < 0) { g.lineWidth = 1.5; g.strokeStyle = '#cddddb'; g.stroke(); } }
+        return;
+      }
+      g.beginPath(); g.arc(x, y, 8 + q.n * 1.6, 0, 7); g.fillStyle = '#1b2930'; g.fill();
+      g.lineWidth = 2; g.strokeStyle = '#e6eeeb'; g.stroke();
+      const t = q.w.trim();
+      g.font = 'italic 500 25px Newsreader, Georgia, serif'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = '#24343b'; g.fillStyle = '#fff';
+      const label = t === '.' ? 'full stop' : t === ',' ? 'comma' : t;
+      g.strokeText(label, x, y - 26); g.fillText(label, x, y - 26);
+    });
+  }
+  for (const [q, rgb, name] of [[pal, '169,200,255', 'your friend'], [you, '255,181,69', 'you']]) {
+    const [x, yw] = where(q), up = lift(q), y = yw - up, hit = !q.who && q.hurt > .5;
+    if (up) { g.fillStyle = 'rgba(10,17,21,.6)'; g.beginPath(); g.ellipse(x, yw, 11 - up * .1, 4, 0, 0, 7); g.fill(); }
+    q.trail.forEach(([tx, ty], i) => { if (!i) return; g.strokeStyle = `rgba(${rgb},${i / q.trail.length * .7})`; g.lineWidth = i / q.trail.length * 6; g.beginPath(); g.moveTo(...q.trail[i - 1]); g.lineTo(tx, ty); g.stroke(); });
+    glow(x, y, hit ? 48 : 34, hit ? '255,255,255' : rgb, .6);
+    g.beginPath(); g.arc(x, y, (q.who ? 8 : 9) + up * .07, 0, 7); g.fillStyle = `rgb(${rgb})`; g.fill(); g.lineWidth = 2; g.strokeStyle = '#121c21'; g.stroke();
+    const stuck = q === you && q.wait > .9, tell = state === 'ready' ? name : stuck ? BACK : q === you && q.wait > .25 && q.c < P ? 'waiting' : '';
+    if (tell) { g.font = '700 15px Figtree, system-ui, sans-serif'; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#1d2b32'; const tx = Math.max(x, g.measureText(tell).width / 2 + 14 - off); g.strokeText(tell, tx, y + 36); g.fillText(tell, tx, y + 36); }
+  }
+  g.restore();
+  haze(.35, 2.6, .28);
+  const veil = g.createLinearGradient(W * .6, 0, W, 0); veil.addColorStop(0, 'rgba(58,78,85,0)'); veil.addColorStop(.75, 'rgba(58,78,85,.72)'); veil.addColorStop(1, 'rgba(58,78,85,.97)');
+  g.fillStyle = veil; g.fillRect(W * .6, 0, W * .4, H);
+  const x0 = Math.max(W * .05, 16) + 6, xw = W - x0 * 2, yb = H - (LOW.matches ? 14 : 20);
+  g.strokeStyle = 'rgba(205,221,219,.45)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, yb); g.lineTo(x0 + xw, yb); g.stroke();
+  const lap = q => Math.floor(q.c / P);
+  for (const [q, c] of [[pal, COL.pal], [you, COL.you]]) {
+    g.globalAlpha = lap(q) === lap(you) ? 1 : .45; g.beginPath(); g.arc(x0 + xw * ((q.c % P) + q.t) / P, yb, 7, 0, 7); g.fillStyle = c; g.fill(); g.lineWidth = 2; g.strokeStyle = '#121c21'; g.stroke(); g.globalAlpha = 1;
+  }
+};
+const loop = now => {
+  if (state !== 'on') { draw(); return; }
+  const dt = clamp((now - last) / 1000, 0, .04); last = now;
+  step(dt * PACE * speed); draw(); requestAnimationFrame(loop);
+};
+const size = () => {
+  const d = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight;
+  S = clamp(W / 2.15, 300, 620); y0 = $('game').offsetTop + (LOW.matches ? 22 : 34); yh = $('game').clientHeight - (LOW.matches ? 74 : 92); GAP = clamp(yh / N / 7.4, 7, 13);
+  cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+};
+const face = () => {
+  const on = state === 'on';
+  $('go').hidden = on; $('hold').hidden = !on; $('go').textContent = {over: 'Race again', paused: 'Carry on'}[state] || 'Race';
+  cv.style.touchAction = on ? 'none' : 'pan-y';
+  $('top').classList.toggle('on', on);
+  size();
+};
+const loose = () => { down.clear(); held = gas = 0; };
+const pause = () => { if (state === 'on') { state = 'paused'; loose(); face(); } };
+const down = new Set();
+$('go').onclick = () => {
+  loose();  if (state !== 'paused') { fresh(); aim = pick = null; say(HELP); } state = 'on'; face(); last = performance.now(); requestAnimationFrame(loop); };
+$('hold').onclick = pause;
+/* A mouse steers by moving and jumps on a click. A finger steers by dragging and jumps on a quick tap. */
+let press = null;
+const height = e => e.clientY - cv.getBoundingClientRect().top;
+/* You are always at the same place on the screen. While you wait, a click behind you turns you back, and any other click jumps. */
+const poke = e => { if (you.wait && e.clientX - cv.getBoundingClientRect().left < W * EYE - 14) turn(you); else leap(you); };
+cv.onpointermove = e => {
+  if (e.pointerType !== 'mouse' && !e.buttons) return;
+  /* After a key press the mouse takes over again only once it has really moved. */
+  if (aim === null) { rested ??= [e.clientX, e.clientY]; if (Math.hypot(e.clientX - rested[0], e.clientY - rested[1]) < 8) return; }
+  rested = pick = null; aim = height(e); still();
+};
+cv.onpointerdown = e => {
+  if (state !== 'on') return;
+  if (e.pointerType === 'mouse') { if (!e.button) poke(e); } else press = {at: e.timeStamp, y: e.clientY};
+};
+cv.onpointerup = e => {
+  if (press && e.timeStamp - press.at < 260 && Math.abs(e.clientY - press.y) < 14) poke(e);
+  press = null;
+};
+const KEYS = {ArrowUp: -1, ArrowDown: 1, ArrowLeft: 0, ArrowRight: 0, ' ': 0};
+const pedal = () => { gas = down.has('ArrowRight') - down.has('ArrowLeft'); };
+addEventListener('keydown', e => {
+  if (state !== 'on') return;
+  if (e.key === 'Escape') { pause(); $('go').focus({preventScroll: true}); }
+  if (!(e.key in KEYS) || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault();
+  const d = KEYS[e.key];
+  if (d && e.repeat) { held = d; pick = null; } else if (d) steer(d);
+  if (e.key === ' ' && !e.repeat) leap(you);
+  if (e.key === 'ArrowLeft' && !e.repeat) turn(you);
+  if (e.key === 'ArrowRight') you.back = false;
+  if (!e.repeat) down.add(e.key);
+  pedal();
+});
+addEventListener('keyup', e => { down.delete(e.key); if (KEYS[e.key]) held = 0; pedal(); });
+addEventListener('blur', loose);
+TALL.addEventListener('change', pause);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+new IntersectionObserver(([e]) => { if (!e.isIntersecting) pause(); }).observe($('game'));
+const still = () => { if (state !== 'on') draw(); };
+$('speed').oninput = () => { speed = +$('speed').value; };
+document.querySelectorAll('[name=t]').forEach(r => { r.onchange = () => { traffic = +r.value; if (state === 'ready') { refill(Math.max(1, back())); still(); } }; });
+
+traffic = +document.querySelector('[name=t]:checked').value; speed = +$('speed').value;
+size(); fresh();
+const along = (q, c, t) => { while (q.c < c) { const a = q.w.b; q.c++; q.w = q.who ? leaving(q.c, a)[0] : thick(leaving(q.c, a)); } q.t = t; };
+along(you, 6, .46); along(pal, 5, .85);
+refill(back());
+new ResizeObserver(() => { size(); still(); }).observe(cv);
+document.fonts?.ready.then(still);
+}
+</script>
+</body>
+</html>
