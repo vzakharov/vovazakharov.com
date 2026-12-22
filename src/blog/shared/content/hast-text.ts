@@ -1,4 +1,4 @@
-import 'server-only';
+/** No `import 'server-only'`: a pure function, which a paper's tests run outside any bundler. */
 
 import type { ElementContent, Nodes } from 'hast';
 

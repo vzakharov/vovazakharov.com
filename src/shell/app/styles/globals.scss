@@ -1,5 +1,6 @@
 @use '../../../../styles/tokens' as tokens;
 @use './prose';
+@use './prose-figures';
 
 :root {
   --font-body: var(--font-merriweather), serif;

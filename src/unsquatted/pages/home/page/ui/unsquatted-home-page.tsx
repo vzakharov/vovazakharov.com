@@ -1,6 +1,6 @@
 import { Stack } from '@mantine/core';
 
-import { SITE_CONFIG } from '@/kernel/shared/config';
+import { REPOSITORY_URL, SITE_CONFIG } from '@/kernel/shared/config';
 import { pick } from '@/kernel/shared/lib/collections';
 import { constructMetadata } from '@/kernel/shared/seo/index.server-only';
 
@@ -27,8 +27,7 @@ const SHOUT_OUT = `https://x.com/intent/post?${new URLSearchParams({
 const LEDE = ledeParts({ copy: COPY }).plain;
 
 /** The checker's own code, which the note on “private” points a sceptic at. */
-const SOURCE_URL =
-  'https://github.com/vzakharov/vovazakharov.com/tree/main/src/unsquatted';
+const SOURCE_URL = `${REPOSITORY_URL}/tree/main/src/unsquatted`;
 
 const NOTED = pick(COPY, 'private', 'blazing');
 

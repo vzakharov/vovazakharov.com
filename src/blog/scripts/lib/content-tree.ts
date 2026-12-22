@@ -17,9 +17,13 @@ export const CONTENT_DIRS = collectionsForSite(RENDERED_SITE).map((id) =>
   collectionDir(id),
 );
 
-/** The roots the PDF pipeline walks: a collection whose documents have a printable form. */
+/** The roots the PDF pipeline walks: a collection whose documents' PDFs are printed from their pages. */
 export const PRINTABLE_CONTENT_DIRS = collectionsForSite(RENDERED_SITE)
-  .filter((id) => COLLECTIONS[id].printable)
+  .filter((id) => {
+    const { printable, authoredIn } = COLLECTIONS[id];
+
+    return printable && authoredIn === 'md';
+  })
   .map((id) => collectionDir(id));
 
 /** Every file under `dirs` — every collection, by default — whose name satisfies `matches`. */

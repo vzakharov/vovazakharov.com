@@ -66,6 +66,7 @@
       "output": 20.0,
       "cache_write_5m": 5.0,
       "cache_write_1h": 8.0,
+<<<<<<< HEAD
       "cache_read": 0.2
     },
     "claude-opus-5-6/fast": {
@@ -74,6 +75,10 @@
       "cache_write_5m": 10.0,
       "cache_write_1h": 16.0,
       "cache_read": 0.4
+=======
+      "cache_read": 0.2,
+      "confidence": "Checked 2026-12-22 against platform.claude.com/docs/en/about-claude/pricing. Reads are 0.05x rather than 0.1x on this model, which is documented."
+>>>>>>> origin/main
     },
     "claude-opus-5-5/standard": {
       "input": 4.0,
@@ -133,6 +138,14 @@
       "cache_write_5m": 6.25,
       "cache_write_1h": 10.0,
       "cache_read": 0.5
+    },
+    "claude-sonnet-5-6/standard": {
+      "input": 2.0,
+      "output": 10.0,
+      "cache_write_5m": 2.5,
+      "cache_write_1h": 4.0,
+      "cache_read": 0.1,
+      "confidence": "Checked 2026-12-22 against platform.claude.com/docs/en/about-claude/pricing. Reads are 0.05x rather than 0.1x on this model, which is documented."
     },
     "claude-sonnet-5-5/standard": {
       "input": 2.0,
