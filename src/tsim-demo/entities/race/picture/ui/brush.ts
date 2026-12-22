@@ -1,5 +1,12 @@
 import { BARE, type Edged } from '../config/palettes';
 
+/** The brush of a canvas, without which there is nothing to draw with. */
+export function brushOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
+  const brush = canvas.getContext('2d');
+  if (!brush) throw new Error('This browser has no 2D canvas');
+  return brush;
+}
+
 /** `ink` as strong as `strength`, 0 to 1. There is no thinner way to be `BARE`. */
 export const thin = (ink: string, strength: number): string =>
   ink === BARE
@@ -83,7 +90,7 @@ export function letter(
 ) {
   brush.font = font;
   brush.textAlign = 'center';
-  inked(brush, edge, (style) => {
+  inked(brush, thin(edge, 0.75), (style) => {
     brush.strokeStyle = style;
     brush.lineWidth = 6;
     brush.lineJoin = 'round';

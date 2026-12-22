@@ -9,7 +9,7 @@ import {
   WAKE_GAP,
 } from '../config/settings';
 import { drawn, sure } from './chance';
-import type { Wire } from './net';
+import { edgeOf, type Wire } from './net';
 import type { Race, Rider, Spike, Who } from './race-state';
 import { nextWire } from './steering';
 import { layerOf, leaving } from './track';
@@ -94,7 +94,7 @@ function board(
     );
   }
   rider.shunned = null;
-  const edge = (rider.wire.strands - 1) / 2;
+  const edge = edgeOf(rider.wire);
   rider.steeringTo = clamp(rider.offMiddle, -edge, edge);
   rider.offMiddle = rider.steeringTo;
 }
@@ -194,13 +194,17 @@ export function gather(rider: Rider, top: number) {
   rider.speed += (now - rider.speed) * TICK * 8;
 }
 
+/** Whether a spike is still free and rides the strand a racer is on. */
+export const sharesStrand = (rider: Rider, spike: Spike): boolean =>
+  !spike.caughtBy &&
+  spike.wire === rider.wire &&
+  spike.column === rider.column &&
+  Math.abs(spike.offMiddle - rider.offMiddle) < 0.6;
+
 /** Whether a racer is just now running into a spike on its own strand. */
 function runsInto(rider: Rider, spike: Spike): boolean {
   if (
-    spike.caughtBy ||
-    spike.wire !== rider.wire ||
-    spike.column !== rider.column ||
-    Math.abs(spike.offMiddle - rider.offMiddle) >= 0.6 ||
+    !sharesStrand(rider, spike) ||
     Math.abs(spike.along - rider.along) >= HIT_REACH
   ) {
     return false;

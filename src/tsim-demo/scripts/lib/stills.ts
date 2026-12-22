@@ -5,6 +5,7 @@ import type { Named } from '@/kernel/shared/typings';
 
 import {
   advance,
+  brushOf,
   COLUMNS,
   frameOf,
   type Lettering,
@@ -13,6 +14,7 @@ import {
   PALETTES,
   play,
   type Race,
+  type WithTaste,
 } from '@/tsim-demo/entities/race';
 
 /** A picture in each colour scheme. */
@@ -24,15 +26,14 @@ export type Still = Named & Schemes;
 /**
  * A moment to wait for in race `number`, one of the races the bot comes to a clear
  * example in, and the size of its picture in pixels. */
-type Shot = Named & {
-  number: string;
-  /** Where the bot heads. */
-  taste: 'busiest' | 'any';
-  size: readonly [across: number, fullHeight: number];
-  /** From one layer to the next, where the game's own distance is not wanted. */
-  layer?: number;
-  moment: (race: Race) => boolean;
-};
+type Shot = Named &
+  WithTaste & {
+    number: string;
+    size: readonly [across: number, fullHeight: number];
+    /** From one layer to the next, where the game's own distance is not wanted. */
+    layer?: number;
+    moment: (race: Race) => boolean;
+  };
 
 const midwire = ({ you }: Race): boolean => you.along > 0.42 && you.along < 0.5;
 
@@ -131,8 +132,7 @@ function drawn(race: Race, scheme: keyof Schemes, font: string): string {
   const canvas = document.createElement('canvas');
   canvas.width = across * SHARP;
   canvas.height = fullHeight * SHARP;
-  const brush = canvas.getContext('2d');
-  if (!brush) throw new Error('This browser has no 2D canvas');
+  const brush = brushOf(canvas);
   brush.scale(SHARP, SHARP);
   paintRace(brush, race, {
     palette: PALETTES[`paper-${scheme}`],

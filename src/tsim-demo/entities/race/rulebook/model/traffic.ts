@@ -19,10 +19,10 @@ import {
   USUAL_RATE,
 } from '../config/settings';
 import { sure } from './chance';
-import type { Neuron, Wire } from './net';
+import { edgeOf, type Neuron, type Wire } from './net';
 import type { Race, Ring, Spike, SpikeKind } from './race-state';
 import type { TrainRolls } from './rolls';
-import { layerOf, leaving, standing, wiresFrom } from './track';
+import { layerOf, leaving, standing, waitsAt, wiresFrom } from './track';
 
 /** The neuron at a place, or null where a word stands. */
 export const neuronAt = (
@@ -175,7 +175,7 @@ function send(
         kind,
         dose: 1 / count,
         caughtBy: null,
-        offMiddle: Math.floor(strand * wire.strands) - (wire.strands - 1) / 2,
+        offMiddle: Math.floor(strand * wire.strands) - edgeOf(wire),
         speed,
       });
     }
@@ -240,13 +240,7 @@ export function fill(race: Race, column: number, i: number, much: number) {
     }
   }
   for (const rider of [race.you, race.friend]) {
-    if (
-      rider.waited &&
-      rider.column + 1 === column &&
-      rider.wire.target === i
-    ) {
-      rider.released = true;
-    }
+    if (waitsAt(rider, column, i)) rider.released = true;
   }
 }
 

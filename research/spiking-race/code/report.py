@@ -23,6 +23,8 @@ TEACHERS = {
     "friends": "One team, favorite words",
     "strangers": "One team, a new word every time",
 }
+SLOW_TEACHERS = ("everyone", "strangers")
+ROUTE_COLUMNS = ("traffic", "spared", "away", "surprise")
 
 
 def cells(*values):
@@ -43,9 +45,9 @@ def quality():
 
 
 def traffic():
-    places = len(pick(exp="traffic", start="settled", need=1.0))
+    settled = pick(exp="traffic", start="settled", need=1.0)
     thousands = lambda found: spread([r["spikes"] / 1000 for r in found], 0)
-    out = [cells("Settled counts", thousands(pick(exp="traffic", start="settled", need=1.0)), "100.0", "--")]
+    out = [cells("Settled counts", thousands(settled), "100.0", "--")]
     for need, label in ((0.5, "Half a spike behind"), (1.0, "A whole spike behind")):
         out.append(heading(label, 4))
         for start, name in (("silence", "From silence"), ("last word", "From the last word")):
@@ -63,9 +65,8 @@ def traffic():
     out += [f"{i + 1} " + " ".join(f"{c[i]:.3f}" for c in curves.values()) for i in range(60)]
     write("ticks.dat", out)
 
-    settled = pick(exp="traffic", start="settled", need=1.0)
     for k in ("minus", "sends_plus", "sends_minus", "silent"):
-        print(f"settled, {k}: {mean(r[k] for r in settled):.1%} over {places} places")
+        print(f"settled, {k}: {mean(r[k] for r in settled):.1%} over {len(settled)} places")
     for r in pick(exp="traffic", start="silence"):
         print(f"place {r['place']} need {r['need']}: {r['by5']:.0%} start by tick 5, next tick {r['next_tick']:.0%}, fixed {r['fixed'] + 1}")
     for start in ("silence", "last word"):
@@ -109,7 +110,7 @@ def wear():
     for eta in (0.3, 0.1):
         out.append(heading(f"Learning rate {eta}", 5))
         for who, label in TEACHERS.items():
-            if eta == 0.1 and who not in ("everyone", "strangers"):
+            if eta == 0.1 and who not in SLOW_TEACHERS:
                 continue
             found = pick(exp="wear", who=who, eta=eta, lap=160)
             first = pick(exp="wear", who=who, eta=eta, lap=160, seed=1)[0]
@@ -118,7 +119,7 @@ def wear():
     write("wear.tex", out)
 
     curves = {f"{who}{part}": [mean(r["surprise"] for r in pick(exp="wear", who=who, eta=eta, lap=lap)) for lap in LAPS]
-              for eta, part, whose in ((0.3, "", TEACHERS), (0.1, "slow", ("everyone", "strangers"))) for who in whose}
+              for eta, part, whose in ((0.3, "", TEACHERS), (0.1, "slow", SLOW_TEACHERS)) for who in whose}
     out = ["lap " + " ".join(curves)]
     out += [f"{lap} " + " ".join(f"{c[i]:.4f}" for c in curves.values()) for i, lap in enumerate(LAPS)]
     write("wear.dat", out)
@@ -129,12 +130,12 @@ def wear():
 def route():
     raced = sorted({r["raced"] for r in pick(exp="route")})
     parts = [(eta, name) for eta, name in ((0.1, "slow"), (0.3, "fast"))]
-    out = ["raced " + " ".join(f"{k}{name}" for _, name in parts for k in ("traffic", "spared", "away", "surprise"))]
+    out = ["raced " + " ".join(f"{k}{name}" for _, name in parts for k in ROUTE_COLUMNS)]
     for t in raced:
         row = [str(t)]
         for eta, _ in parts:
             found = pick(exp="route", eta=eta, raced=t)
-            row += [f"{mean(r[k] for r in found):.3f}" for k in ("traffic", "spared", "away", "surprise")]
+            row += [f"{mean(r[k] for r in found):.3f}" for k in ROUTE_COLUMNS]
         out.append(" ".join(row))
     write("route.dat", out)
     for r in pick(exp="route"):

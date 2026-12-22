@@ -1,3 +1,4 @@
+import { pick } from '@/kernel/shared/lib/collections';
 import type { Ranged } from '@/kernel/shared/typings';
 
 import type { Point } from '@/scene/shared/lib/plane';
@@ -12,6 +13,7 @@ import {
   type Race,
   ringAt,
   standing,
+  waitsAt,
 } from '../../rulebook';
 import { circle, fill, glow, letter, stroke, thin } from './brush';
 import type { Look } from './look';
@@ -42,8 +44,7 @@ function paintNeuron(
 ) {
   const { you } = race;
   const ring = ringAt(race, column, i);
-  const yours =
-    you.waited > 0 && you.column + 1 === column && you.wire.target === i;
+  const yours = waitsAt(you, column, i);
   const radius = yours ? 17 : 7 + 8 * busyness(race, column, i);
   circle(brush, ...at, radius);
   fill(brush, palette.inside);
@@ -80,7 +81,7 @@ function paintWord(
   letter(brush, named, x, y - 26, {
     font: `italic 500 25px ${wordFont}`,
     letterInk: palette.wordInk,
-    edge: thin(palette.edge, 0.75),
+    ...pick(palette, 'edge'),
   });
 }
 

@@ -5,7 +5,9 @@ import {
   alongNow,
   busyness,
   choiceAhead,
+  edgeOf,
   type Race,
+  sharesStrand,
   type Spike,
   spotOn,
   type Wire,
@@ -27,7 +29,7 @@ function strands(
 ) {
   brush.beginPath();
   for (let k = 0; k < wire.strands; k += 1) {
-    const offset = k - (wire.strands - 1) / 2;
+    const offset = k - edgeOf(wire);
     brush.moveTo(...spotOn(race, column, wire, start, offset));
     for (let i = 1; i <= PIECES; i += 1) {
       const along = start + ((end - start) * i) / PIECES;
@@ -72,11 +74,8 @@ export function paintWires(
 /** Whether you will run into it if you neither jump nor steer away. */
 function inYourWay({ you }: Race, spike: Spike): boolean {
   return (
-    !spike.caughtBy &&
-    spike.wire === you.wire &&
-    spike.column === you.column &&
-    (you.goingBack ? spike.along < you.along : spike.along > you.along) &&
-    Math.abs(spike.offMiddle - you.offMiddle) < 0.6
+    sharesStrand(you, spike) &&
+    (you.goingBack ? spike.along < you.along : spike.along > you.along)
   );
 }
 

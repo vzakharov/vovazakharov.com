@@ -5,7 +5,7 @@ import type { WithColumn, WithSource } from '@/scene/shared/lib/plane';
 
 import { TICK } from '../config/settings';
 import { most, sure } from './chance';
-import type { Wire } from './net';
+import { edgeOf, type Wire } from './net';
 import type { Race } from './race-state';
 import { down, leaving, spotOn, standing, thickest } from './track';
 
@@ -62,9 +62,6 @@ export function wireAhead(race: Race): Wire | null {
   const { column, source } = choiceAhead(race);
   return nextWire(race, column, source);
 }
-
-/** The outermost strand of a wire, counted from its middle. */
-const edgeOf = ({ strands }: Wire): number => (strands - 1) / 2;
 
 /** One tap moves you a strand over and picks the next wire up or down, until you ride it. */
 export function steer(race: Race, step: -1 | 1) {

@@ -16,12 +16,14 @@ import { pathHash, roll } from '@/dice/shared/roll';
 
 import {
   advance,
-  COLUMNS,
   frameOf,
   newRace,
   PACE,
   play,
   type Race,
+  shareOfRun,
+  TICK,
+  type WithTaste,
   type WithTraffic,
 } from '@/tsim-demo/entities/race';
 
@@ -35,13 +37,12 @@ const SKILLS = [1, 0.5, 0];
 const TRAFFICS = [1, 3];
 const RACES = 6;
 
-/** How long a race is played, and how much of it passes at a time, in seconds of its own clock. */
+/** How long a race is played, in seconds of its own clock. */
 const LONG = 120;
-const STEP = 1 / 128;
 
 const share = roll.uniform(0, 1);
 
-type Bot = WithTraffic & { taste: (typeof TASTES)[number]; skill: number };
+type Bot = WithTraffic & WithTaste & { skill: number };
 
 const isOn = ({ phase }: Race): boolean => phase === 'on';
 
@@ -59,7 +60,7 @@ function rider(race: Race, taste: Bot['taste'], minds: () => boolean) {
     if (near && !wasNear) jumps = minds();
     if (near && !jumps) you.eager = 0;
     wasNear = near;
-    advance(race, STEP);
+    advance(race, TICK);
   };
 }
 
@@ -75,13 +76,13 @@ function raced({ taste, skill, traffic }: Bot, number: string) {
   const { you, lessons } = race;
   let steps = 0;
   let waiting = 0;
-  while (steps * STEP < LONG && isOn(race)) {
+  while (steps * TICK < LONG && isOn(race)) {
     ride();
     steps += 1;
     waiting += you.waited > 0 ? 1 : 0;
   }
   // As long as it takes on the screen, whose clock is the slower one.
-  const seconds = (count: number) => (count * STEP) / PACE;
+  const seconds = (count: number) => (count * TICK) / PACE;
 
   return {
     exp: 'bots',
@@ -89,7 +90,7 @@ function raced({ taste, skill, traffic }: Bot, number: string) {
     skill,
     traffic,
     race: number,
-    words: lessons.you + ((you.column % COLUMNS) + you.along) / COLUMNS,
+    words: lessons.you + shareOfRun(you),
     seconds: seconds(steps),
     waited: seconds(waiting),
     met,

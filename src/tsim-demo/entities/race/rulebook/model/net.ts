@@ -21,6 +21,9 @@ export type WithStrands = { strands: number };
 /** A wire of one or more strands from a neuron to one in the next column, both by their place in it. */
 export type Wire = WithSource & WithStrands & { target: number };
 
+/** The outermost strand of a wire, counted from its middle. */
+export const edgeOf = ({ strands }: WithStrands): number => (strands - 1) / 2;
+
 export type Net = {
   layers: Neuron[][];
   /** The wires out of each layer but the last. */
@@ -38,7 +41,12 @@ function road(start: number, step: (layer: number) => number): number[] {
 }
 
 /** Adds a wire, or thickens the one already there. */
-function lay(wires: Wire[], source: number, target: number, strands: number) {
+export function lay(
+  wires: Wire[],
+  source: number,
+  target: number,
+  strands: number,
+) {
   const laid = wires.find((w) => w.source === source && w.target === target);
   if (laid) laid.strands = Math.max(laid.strands, strands);
   else wires.push({ source, target, strands });

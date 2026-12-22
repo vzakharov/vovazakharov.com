@@ -1,5 +1,7 @@
 import type { CanDispose } from '@/kernel/shared/typings';
 
+import type { Ordinate, Point } from '@/scene/shared/lib/plane';
+
 import {
   jump,
   type Race,
@@ -43,8 +45,8 @@ export function bindControls(
   { race, onPause, onAim }: Steered,
 ): Controls {
   const down = new Set<string>();
-  let rested: { x: number; y: number } | null = null;
-  let press: { at: number; y: number } | null = null;
+  let rested: Point | null = null;
+  let press: (Ordinate & { at: number }) | null = null;
 
   /** While you wait, a click behind you turns you back. Any other click jumps. */
   const poke = ({ clientX }: PointerEvent) => {

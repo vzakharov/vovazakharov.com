@@ -1,4 +1,5 @@
 export {
+  brushOf,
   fogBank,
   type Lettering,
   type Look,
@@ -18,9 +19,12 @@ export {
   type Race,
   setMidway,
   setTraffic,
+  shareOfRun,
   steer,
+  TICK,
   type Told,
   turnBack,
+  type WithTaste,
   type WithTraffic,
   YOUR_PLACE,
 } from './rulebook';

@@ -1,20 +1,24 @@
 import { LAYERS } from '../config/settings';
 import { most, sure } from './chance';
 import type { Race } from './race-state';
-import { jump, turnBack, whim } from './riding';
+import { jump, sharesStrand, turnBack, whim } from './riding';
 import { choiceAhead } from './steering';
 import { down, layerOf, leaving, standing } from './track';
 import { busyness } from './traffic';
 
 /** Where a bot heads at each neuron: the busiest one ahead, the quietest, or any. */
-type Taste = 'busiest' | 'quietest' | 'any';
+export type WithTaste = { taste: 'busiest' | 'quietest' | 'any' };
 
 /** How near a spike has to be for a bot to jump, in layers, riding on and riding back. */
 const JUMP_AT = 0.066;
 const JUMP_BACK_AT = 0.117;
 
 /** Plays for you: call it before every tick. It jumps over whatever is in its way and turns back when a neuron keeps it waiting for `patience` seconds. */
-export function play(race: Race, taste: Taste, patience = Infinity) {
+export function play(
+  race: Race,
+  taste: WithTaste['taste'],
+  patience = Infinity,
+) {
   const { you, steering, view, spikes } = race;
   const { column, source } = choiceAhead(race);
   const ends = standing(race, column + 1);
@@ -32,10 +36,7 @@ export function play(race: Race, taste: Taste, patience = Infinity) {
   const near = spikes.some((spike) => {
     const gap = (spike.along - you.along) * (you.goingBack ? -1 : 1);
     return (
-      !spike.caughtBy &&
-      spike.wire === you.wire &&
-      spike.column === you.column &&
-      Math.abs(spike.offMiddle - you.offMiddle) < 0.6 &&
+      sharesStrand(you, spike) &&
       gap > 0 &&
       gap < (you.goingBack ? JUMP_BACK_AT : JUMP_AT)
     );

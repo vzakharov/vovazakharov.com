@@ -3,6 +3,7 @@ import { clamp, lerp, smooth } from '@/scene/shared/lib/ease';
 import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 
 import type { Race } from '../../rulebook';
+import { brushOf } from './brush';
 
 const ACROSS = 256;
 const DOWN = 128;
@@ -40,8 +41,7 @@ export function fogBank(ink: string): HTMLCanvasElement {
   const bank = document.createElement('canvas');
   bank.width = ACROSS;
   bank.height = DOWN;
-  const brush = bank.getContext('2d');
-  if (!brush) throw new Error('This browser has no 2D canvas');
+  const brush = brushOf(bank);
   const rolled = rollWith(KNOTS, pathHash(FOG));
   const layers = [
     noise(4, 3, 0.5, rolled),

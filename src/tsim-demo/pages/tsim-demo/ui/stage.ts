@@ -4,6 +4,7 @@ import { clamp } from '@/scene/shared/lib/ease';
 
 import {
   advance,
+  brushOf,
   fogBank,
   type Frame,
   frameOf,
@@ -55,8 +56,7 @@ export function mountStage({
   onShow,
   onError,
 }: StageParts): Stage {
-  const brush = canvas.getContext('2d');
-  if (!brush) throw new Error('This browser has no 2D canvas');
+  const brush = brushOf(canvas);
   const low = globalThis.matchMedia('(max-height: 520px)');
   const upright = globalThis.matchMedia(
     '(pointer: coarse) and (orientation: portrait) and (max-width: 700px)',

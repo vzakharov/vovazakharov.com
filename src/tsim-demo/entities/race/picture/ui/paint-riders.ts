@@ -1,11 +1,12 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import {
   alongNow,
-  COLUMNS,
   heightOf,
-  layerOf,
   type Race,
   type Rider,
   runOf,
+  shareOfRun,
   spotOfRider,
   sure,
 } from '../../rulebook';
@@ -64,7 +65,7 @@ export function paintRider(
   letter(brush, caption, Math.max(x, left + half + 14), y + 36, {
     font,
     letterInk: ink,
-    edge: thin(palette.edge, 0.75),
+    ...pick(palette, 'edge'),
   });
 }
 
@@ -84,9 +85,8 @@ export function paintProgress(
   brush.lineTo(start + long, y);
   stroke(brush, thin(palette.wire, 0.45), 2);
   for (const rider of [friend, you]) {
-    const share = (layerOf(rider.column) + rider.along) / COLUMNS;
     brush.globalAlpha = runOf(rider.column) === runOf(you.column) ? 1 : 0.45;
-    circle(brush, start + long * share, y, 7);
+    circle(brush, start + long * shareOfRun(rider), y, 7);
     fill(brush, palette[rider.who]);
     stroke(brush, palette.edge, 2);
     brush.globalAlpha = 1;

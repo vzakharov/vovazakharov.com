@@ -5,7 +5,7 @@ import { pathHash } from '@/dice/shared/roll';
 
 import { COLUMNS, LAYERS } from '../config/settings';
 import { most, sure } from './chance';
-import type { Wire } from './net';
+import { lay, type Wire } from './net';
 import type { Gate, Moving, Race, Rider } from './race-state';
 import { BRAIN } from './rolls';
 import { type Exit, exitsAfter, FIRST_WORD } from './words';
@@ -16,8 +16,28 @@ export const layerOf = (column: number): number => column % COLUMNS;
 /** Which word's run a column is part of, from 0. */
 export const runOf = (column: number): number => Math.floor(column / COLUMNS);
 
+/** How far across its run a racer is, 0 to 1. */
+export const shareOfRun = ({ column, along }: Rider): number =>
+  (layerOf(column) + along) / COLUMNS;
+
+/** Whether a racer is waiting at neuron `i` of `column`. */
+export const waitsAt = (
+  { waited, column: from, wire }: Rider,
+  column: number,
+  i: number,
+): boolean => waited > 0 && from + 1 === column && wire.target === i;
+
+const LIKELIEST_STRANDS = 5;
+
 export const START: readonly Gate[] = [
-  { x: 0, y: 0.45, word: ' me', chance: 100, place: FIRST_WORD, strands: 5 },
+  {
+    x: 0,
+    y: 0.45,
+    word: ' me',
+    chance: 100,
+    place: FIRST_WORD,
+    strands: LIKELIEST_STRANDS,
+  },
 ];
 
 /** A fixed place for each word, so that where it stands on the track says nothing about how likely it is. */
@@ -33,7 +53,9 @@ export function gatesAfter(place: number): Gate[] {
     ...exit,
     x: 0,
     y: (i + 0.5) / exits.length,
-    strands: 1 + Math.round(4 * Math.sqrt(exit.chance / likeliest)),
+    strands:
+      1 +
+      Math.round((LIKELIEST_STRANDS - 1) * Math.sqrt(exit.chance / likeliest)),
   }));
 }
 
@@ -53,25 +75,19 @@ const nearest = (list: readonly Point[], y: number): number[] =>
     .toSorted((a, b) => a.off - b.off)
     .map(({ i }) => i);
 
-const LIKELIEST_STRANDS = 5;
-
 /** The last layer's wires: each word hears from the neuron nearest to it, and the likeliest from all of them. */
 function wiresIntoWords(from: readonly Point[], gates: readonly Gate[]) {
   const wires: Wire[] = [];
-  const lay = (source: number, target: number, strands: number) => {
-    if (!wires.some((w) => w.source === source && w.target === target)) {
-      wires.push({ source, target, strands });
-    }
-  };
   const likeliest = gates.findIndex((g) => g.strands === LIKELIEST_STRANDS);
   const best = sure(gates[likeliest]);
   for (const [i, neuron] of from.entries()) {
     const near = sure(nearest(gates, neuron.y)[0]);
-    lay(i, near, sure(gates[near]).strands);
-    lay(i, likeliest, Math.abs(best.y - neuron.y) > 0.4 ? 3 : best.strands);
+    lay(wires, i, near, sure(gates[near]).strands);
+    const far = Math.abs(best.y - neuron.y) > 0.4;
+    lay(wires, i, likeliest, far ? 3 : best.strands);
   }
   for (const [i, gate] of gates.entries()) {
-    lay(sure(nearest(from, gate.y)[0]), i, gate.strands);
+    lay(wires, sure(nearest(from, gate.y)[0]), i, gate.strands);
   }
   return wires;
 }

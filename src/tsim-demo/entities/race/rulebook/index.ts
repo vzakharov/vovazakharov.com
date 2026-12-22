@@ -1,8 +1,8 @@
-export { COLUMNS, PACE } from './config/settings';
-export { play } from './model/bot';
+export { COLUMNS, PACE, TICK } from './config/settings';
+export { play, type WithTaste } from './model/bot';
 export { sure } from './model/chance';
 export { type Frame, frameOf, YOUR_PLACE } from './model/frame';
-export type { Wire } from './model/net';
+export { edgeOf, type Wire } from './model/net';
 export { advance, newRace, setMidway, setTraffic } from './model/race';
 export type {
   Gate,
@@ -14,7 +14,7 @@ export type {
   Who,
   WithTraffic,
 } from './model/race-state';
-export { heightOf, jump, turnBack } from './model/riding';
+export { heightOf, jump, sharesStrand, turnBack } from './model/riding';
 export { choiceAhead, steer, wireAhead } from './model/steering';
 export {
   across,
@@ -22,9 +22,11 @@ export {
   down,
   layerOf,
   runOf,
+  shareOfRun,
   spotOfRider,
   spotOn,
   standing,
+  waitsAt,
   wiresFrom,
 } from './model/track';
 export { busyness, kindAt, ringAt } from './model/traffic';
