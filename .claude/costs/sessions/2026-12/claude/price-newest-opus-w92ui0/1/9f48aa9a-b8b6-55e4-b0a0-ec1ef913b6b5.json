@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 459070,
+    "inputTokens": 459485,
     "cacheWrite5mTokens": 651383,
-    "cacheWrite1hTokens": 4021134,
-    "cacheReadTokens": 120245052,
-    "outputTokens": 1184451,
-    "thinkingTokens": 385675,
-    "responses": 619,
-    "costUsd": 82.845734205
+    "cacheWrite1hTokens": 4034709,
+    "cacheReadTokens": 121083373,
+    "outputTokens": 1188286,
+    "thinkingTokens": 386426,
+    "responses": 625,
+    "costUsd": 83.193203045
   },
   "estimate": {
     "at": "2026-12-22T16:54:10.284Z",
@@ -72,18 +72,18 @@
   "url": "https://claude.ai/code/session_01DaohkCMVHgPVHNoAbEcrCs",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-22T05:54:55.768Z",
-  "lastResponseAt": "2026-12-22T17:19:50.050Z",
+  "lastResponseAt": "2026-12-22T17:20:52.049Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 19.481076845,
   "ownTurns": {
-    "inputTokens": 863,
+    "inputTokens": 872,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 4021134,
-    "cacheReadTokens": 97340463,
-    "outputTokens": 876547,
-    "thinkingTokens": 354954,
-    "responses": 444,
-    "costUsd": 69.1715566
+    "cacheWrite1hTokens": 4034709,
+    "cacheReadTokens": 98172550,
+    "outputTokens": 880157,
+    "thinkingTokens": 355705,
+    "responses": 449,
+    "costUsd": 69.51881
   },
   "subagents": {
     "inputTokens": 79,
@@ -97,24 +97,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 145461,
+      "inputTokens": 145470,
       "cacheWrite5mTokens": 573896,
-      "cacheWrite1hTokens": 4021134,
-      "cacheReadTokens": 119864239,
-      "outputTokens": 1147650,
-      "thinkingTokens": 381690,
-      "responses": 544,
-      "costUsd": 82.66247879999999
+      "cacheWrite1hTokens": 4034709,
+      "cacheReadTokens": 120696326,
+      "outputTokens": 1151260,
+      "thinkingTokens": 382441,
+      "responses": 549,
+      "costUsd": 83.00973219999999
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 313609,
+      "inputTokens": 314015,
       "cacheWrite5mTokens": 77487,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 380813,
-      "outputTokens": 36801,
+      "cacheReadTokens": 387047,
+      "outputTokens": 37026,
       "thinkingTokens": 3985,
-      "responses": 75,
-      "costUsd": 0.18325540499999987
+      "responses": 76,
+      "costUsd": 0.18347084499999988
     }
   },
   "warnings": [],
@@ -615,14 +615,14 @@
         "endedAt": null,
         "contextTokens": null,
         "spend": {
-          "inputTokens": 3,
+          "inputTokens": 12,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 94806,
-          "cacheReadTokens": 215549,
-          "outputTokens": 1373,
-          "thinkingTokens": 140,
-          "responses": 2,
-          "costUsd": 0.8290298
+          "cacheWrite1hTokens": 108381,
+          "cacheReadTokens": 1047636,
+          "outputTokens": 4983,
+          "thinkingTokens": 891,
+          "responses": 7,
+          "costUsd": 1.1762832
         }
       },
       "rereads": {
@@ -635,10 +635,10 @@
     }
   ],
   "telemetry": {
-    "events": 618,
-    "matched": 485,
-    "matchedTableUsd": 74.50743934500002,
-    "matchedEventUsd": 74.50743934500002,
+    "events": 625,
+    "matched": 491,
+    "matchedTableUsd": 74.97380934500002,
+    "matchedEventUsd": 74.97380934500002,
     "unseen": {
       "prompt_suggestion": {
         "inputTokens": 20482,
@@ -661,14 +661,14 @@
         "costUsd": 0.1428106
       },
       "agent_classifier": {
-        "inputTokens": 22866,
+        "inputTokens": 23272,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 376316,
-        "outputTokens": 16631,
+        "cacheReadTokens": 382550,
+        "outputTokens": 16856,
         "thinkingTokens": 0,
-        "responses": 58,
-        "costUsd": 0.014365259999999993
+        "responses": 59,
+        "costUsd": 0.014580699999999993
       },
       "compact": {
         "inputTokens": 124039,
@@ -723,6 +723,6 @@
     ".tsx": 327,
     ".svg": 14,
     ".html": 13,
-    ".scss": 419
+    ".scss": 421
   }
 }

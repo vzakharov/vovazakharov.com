@@ -23,14 +23,15 @@ python3.13 -m venv "$HOME/.venvs/spiking-race"
 . "$HOME/.venvs/spiking-race/bin/activate"
 python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.16.0
 python -m pip install -r requirements.txt
-T=1 python steer.py place=0
+T=1 python steer.py count=1
 ```
 
 The last command downloads Gemma 3 270M and the raw WikiText-2 test split at the
-revisions in `brain.py`, then finds how many extra spikes turn the word after the
-opening phrase. Once the files are cached, `HF_HUB_OFFLINE=1` permits offline
-runs. Each script's docstring lists its options, which are given as `name=value`.
-It prints its rows, and appends them to the file `OUT` names if that is set.
+revisions in `brain.py`, then finds how many extra spikes turn the next word of
+one passage into the runner-up, and into a full stop. Once the files are cached,
+`HF_HUB_OFFLINE=1` permits offline runs. Each script's docstring lists its
+options, which are given as `name=value`. It prints its rows, and appends them
+to the file `OUT` names if that is set.
 
 To run everything, choose the number of simultaneous processes to fit memory.
 Each loads its own model and uses one CPU thread.
@@ -55,8 +56,8 @@ has the bots race and replaces `bots.jsonl`, and
 pnpm shoot:tsim
 ```
 
-retakes the pictures in `../shots`. Finally, `pnpm content:tex vova` rebuilds what
-the site serves of the paper.
+retakes the pictures in `../shots`. Finally, `pnpm content:tex vova` rebuilds
+what the site serves of the paper.
 
 `words.py` is no measurement. It writes the word list the demo races for.
 
@@ -69,10 +70,11 @@ the site serves of the paper.
   sends, in spikes.
 - `steer.py` logs the smallest `team` that works, in extra spikes. In a `stops`
   row, `after` is the word the full stop would follow.
-- `bent` counts the laps on which racers changed the word, and `taught` the gates
-  taught over all laps so far. `fond` is the chance that the word after the
-  opening phrase is one of the friends' favorites.
-- `route.py` compares gates that are raced on every lap with `spared` ones, which
-  were as silent at the start. `away` is the traffic of the raced gates on
-  unrelated text.
+- `bent` counts the laps on which racers changed the word, and `taught` the
+  gates taught over all laps so far. `fond` is the chance that the word after
+  the opening phrase is one of the friends' favorites.
+- `route.py` compares gates that are raced on every lap with `spared` ones,
+  which were as silent at the start. `away` is the traffic of the raced gates on
+  unrelated text. In a `redrawn route` row, every lesson came in freshly drawn
+  directions.
 - `seconds` in `bots.jsonl` is race time, not the computer's.

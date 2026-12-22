@@ -2,19 +2,26 @@
 
 Twenty routes of 18 gates, one per layer, all silent on the opening phrase, are
 raced and learnt on every word. Traffic is the spikes a gate sends with nobody
-racing. options: eta, seed.
+racing. With way=redrawn the routes get just as many lessons, each of them in
+freshly drawn directions. options: eta, seed, way.
 """
 
 from lessons import *
 
-o = options(eta=0.3, seed=1)
+o = options(eta=0.3, seed=1, way="same")
+EXPERIMENT = {"same": "route", "redrawn": "redrawn route"}[o["way"]]
 g = torch.Generator().manual_seed(o["seed"])
+redraws = torch.Generator().manual_seed(1000 + o["seed"])
 ROUTES = 20
 AWAY = [passage(300_000 + 7000 * k, 200) for k in range(10)]
 
 
 def traffic(places, gates):
     return torch.stack([sent(p)[0][gates].abs() for p in places]).mean().item()
+
+
+def directions(drawn):
+    return torch.randint(0, 2, (len(raced),), generator=drawn) * 2.0 - 1
 
 
 calm, _ = sent(TITLE)
@@ -26,14 +33,16 @@ for i in GATES:
     spared.append(pick[ROUTES:])
 raced, spared = torch.cat(raced), torch.cat(spared)
 m = torch.zeros(1, TOTAL)
-m[0, raced] = torch.randint(0, 2, (len(raced),), generator=g) * 2.0 - 1
+m[0, raced] = directions(g)
 x, race = TITLE, [TITLE]
 for t in range(201):
     if t in (0, 10, 30, 60, 100, 150, 200):
         show(
-            exp="route", eta=o["eta"], seed=o["seed"], raced=t, traffic=traffic(race, raced), spared=traffic(race, spared),
+            exp=EXPERIMENT, eta=o["eta"], seed=o["seed"], raced=t, traffic=traffic(race, raced), spared=traffic(race, spared),
             away=traffic(AWAY, raced), surprise=surprise(), says=speak(),
         )
+    if o["way"] == "redrawn":
+        m[0, raced] = directions(redraws)
     spiking(m)
     said = last(x)[0].argmax()
     learn(m, o["eta"])

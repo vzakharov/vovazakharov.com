@@ -128,19 +128,18 @@ def wear():
 
 
 def route():
-    raced = sorted({r["raced"] for r in pick(exp="route")})
-    parts = [(eta, name) for eta, name in ((0.1, "slow"), (0.3, "fast"))]
-    out = ["raced " + " ".join(f"{k}{name}" for _, name in parts for k in ROUTE_COLUMNS)]
-    for t in raced:
+    kinds = {"slow": ("route", 0.1), "fast": ("route", 0.3), "redrawn": ("redrawn route", 0.3)}
+    out = ["raced " + " ".join(f"{k}{name}" for name in kinds for k in ROUTE_COLUMNS)]
+    for t in sorted({r["raced"] for r in pick(exp="route")}):
         row = [str(t)]
-        for eta, _ in parts:
-            found = pick(exp="route", eta=eta, raced=t)
+        for exp, eta in kinds.values():
+            found = pick(exp=exp, eta=eta, raced=t)
             row += [f"{mean(r[k] for r in found):.3f}" for k in ROUTE_COLUMNS]
         out.append(" ".join(row))
     write("route.dat", out)
-    for r in pick(exp="route"):
+    for r in [*pick(exp="route"), *pick(exp="redrawn route")]:
         if r["raced"] in (60, 100, 150, 200):
-            print(f"route {r['eta']} seed {r['seed']} raced {r['raced']}: traffic {r['traffic']:.1f}, away {r['away']:.1f}, surprise {r['surprise']:.2f}, says {r['says']!r}")
+            print(f"{r['exp']} {r['eta']} seed {r['seed']} raced {r['raced']}: traffic {r['traffic']:.1f}, away {r['away']:.1f}, surprise {r['surprise']:.2f}, says {r['says']!r}")
 
 
 def bots():
