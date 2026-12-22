@@ -1,29 +1,29 @@
 {
   "total": {
-    "inputTokens": 89292,
-    "cacheWrite5mTokens": 5726,
-    "cacheWrite1hTokens": 192470,
-    "cacheReadTokens": 6461298,
-    "outputTokens": 57870,
-    "thinkingTokens": 23276,
-    "responses": 46,
-    "costUsd": 3.96649992
+    "inputTokens": 93427,
+    "cacheWrite5mTokens": 8681,
+    "cacheWrite1hTokens": 221577,
+    "cacheReadTokens": 9457926,
+    "outputTokens": 79710,
+    "thinkingTokens": 30083,
+    "responses": 59,
+    "costUsd": 5.2579074
   },
   "estimate": {
-    "at": "2026-12-22T06:38:18.162Z",
+    "at": "2026-12-22T06:50:18.287Z",
     "subjectLine": "chore: price a new model; test a game where a spiking net hunts",
     "parts": [
       {
-        "hours": 5.0,
+        "hours": 6.0,
         "grade": "senior",
         "role": "game-designer",
-        "comment": "an open concept talk: the core mechanic, the racing form, what the hunter senses and learns, and how a crowd changes it all need design judgement grounded in how spiking nets behave"
+        "comment": "an open concept talk: the core mechanic, the racing form, a brain that keeps what players teach it, and how a crowd changes it all need design judgement grounded in how spiking nets behave"
       },
       {
-        "hours": 9.0,
+        "hours": 14.0,
         "grade": "senior",
         "role": "analyst",
-        "comment": "from-scratch experiments on spiking versions of several small language models: whether intruders can change the next word, how many it takes, and which model fits a game server"
+        "comment": "from-scratch experiments on spiking versions of several small language models: how many intruders change a word, which model fits a game server, and whether a brain trained by its players stays sane"
       },
       {
         "hours": 0.5,
@@ -58,18 +58,18 @@
   "url": "https://claude.ai/code/session_01DaohkCMVHgPVHNoAbEcrCs",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-22T05:54:55.768Z",
-  "lastResponseAt": "2026-12-22T06:38:27.222Z",
+  "lastResponseAt": "2026-12-22T06:50:27.808Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 69,
+    "inputTokens": 86,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 192470,
-    "cacheReadTokens": 5853120,
-    "outputTokens": 50203,
-    "thinkingTokens": 23276,
-    "responses": 33,
-    "costUsd": 3.7147200000000002
+    "cacheWrite1hTokens": 221577,
+    "cacheReadTokens": 8300915,
+    "outputTokens": 64941,
+    "thinkingTokens": 30083,
+    "responses": 42,
+    "costUsd": 4.7319629999999995
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,43 +83,43 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 1686,
-      "cacheWrite5mTokens": 5726,
-      "cacheWrite1hTokens": 192470,
-      "cacheReadTokens": 6435586,
-      "outputTokens": 50724,
-      "thinkingTokens": 23276,
-      "responses": 36,
-      "costUsd": 3.8939092000000004
+      "inputTokens": 5303,
+      "cacheWrite5mTokens": 8681,
+      "cacheWrite1hTokens": 221577,
+      "cacheReadTokens": 9419746,
+      "outputTokens": 72188,
+      "thinkingTokens": 30083,
+      "responses": 47,
+      "costUsd": 5.1849522
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 87606,
+      "inputTokens": 88124,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 25712,
-      "outputTokens": 7146,
+      "cacheReadTokens": 38180,
+      "outputTokens": 7522,
       "thinkingTokens": 0,
-      "responses": 10,
-      "costUsd": 0.07259072000000001
+      "responses": 12,
+      "costUsd": 0.07295520000000001
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 46,
-    "matched": 33,
-    "matchedTableUsd": 3.7147200000000002,
-    "matchedEventUsd": 3.71472,
+    "events": 59,
+    "matched": 42,
+    "matchedTableUsd": 4.7319629999999995,
+    "matchedEventUsd": 4.7319629999999995,
     "unseen": {
       "prompt_suggestion": {
-        "inputTokens": 1617,
-        "cacheWrite5mTokens": 5726,
+        "inputTokens": 2156,
+        "cacheWrite5mTokens": 6670,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 582466,
-        "outputTokens": 521,
+        "cacheReadTokens": 840481,
+        "outputTokens": 628,
         "thinkingTokens": 0,
-        "responses": 3,
-        "costUsd": 0.17918920000000002
+        "responses": 4,
+        "costUsd": 0.24264020000000003
       },
       "web_search_tool": {
         "inputTokens": 85873,
@@ -132,19 +132,29 @@
         "costUsd": 0.0717398
       },
       "agent_classifier": {
-        "inputTokens": 1733,
+        "inputTokens": 2251,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 25712,
-        "outputTokens": 841,
+        "cacheReadTokens": 38180,
+        "outputTokens": 1217,
         "thinkingTokens": 0,
-        "responses": 4,
-        "costUsd": 0.00085092
+        "responses": 6,
+        "costUsd": 0.0012154
+      },
+      "compact": {
+        "inputTokens": 3061,
+        "cacheWrite5mTokens": 2011,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 278350,
+        "outputTokens": 6619,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.210349
       }
     }
   },
   "operatorWords": {
-    "chat": 379,
+    "chat": 555,
     "review": 0,
     "threads": 0
   },
