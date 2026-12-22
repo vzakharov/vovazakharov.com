@@ -17,9 +17,12 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 torch.set_num_threads(int(os.environ.get("T", "2")))
 torch.set_grad_enabled(False)
 G = 64
-NAME = "openai-community/gpt2"
-tok = AutoTokenizer.from_pretrained(NAME)
-model = AutoModelForCausalLM.from_pretrained(NAME).eval()
+GPT2 = dict(
+    pretrained_model_name_or_path="openai-community/gpt2",
+    revision="607a30d783dfa663caf39e06633721c8d4cfcd7e",
+)
+tok = AutoTokenizer.from_pretrained(**GPT2)
+model = AutoModelForCausalLM.from_pretrained(**GPT2).eval()
 # The outgoing weights of each bunch of units, two per layer.
 sites = [p for b in model.transformer.h for p in (b.mlp.c_proj, b.attn.c_proj)]
 width = [p.weight.shape[0] for p in sites]
@@ -31,6 +34,7 @@ def text(split, n, L=512, skip=0):
         "Salesforce/wikitext",
         f"wikitext-2-raw-v1/{split}-00000-of-00001.parquet",
         repo_type="dataset",
+        revision="b08601e04326c79dfdd32d625aee71d232d685c3",
     )
     rows = pq.read_table(f)["text"].to_pylist()[:3000]
     ids = tok("".join(rows), return_tensors="pt").input_ids[0]

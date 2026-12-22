@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 1002067,
-    "cacheWrite5mTokens": 503411,
-    "cacheWrite1hTokens": 2001026,
-    "cacheReadTokens": 56194973,
-    "outputTokens": 609248,
-    "thinkingTokens": 198119,
-    "responses": 361,
-    "costUsd": 40.326954719999975
+    "inputTokens": 1006794,
+    "cacheWrite5mTokens": 953026,
+    "cacheWrite1hTokens": 2144161,
+    "cacheReadTokens": 64191015,
+    "outputTokens": 651722,
+    "thinkingTokens": 215187,
+    "responses": 412,
+    "costUsd": 46.169052060000006
   },
   "estimate": {
     "at": "2026-12-22T08:24:19.761Z",
@@ -66,32 +66,34 @@
   "branch": "claude/price-table-new-model-ekbeyq",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "Curious: is there any one-to-one correspondence/transformation algorithm from usual to spiking neural networks? In other words, given a known architecture and w…",
-  "prs": [],
+  "prs": [
+    316
+  ],
   "url": "https://claude.ai/code/session_01DaohkC8oJKTeGrYruDH4S1",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-22T05:14:55.618Z",
-  "lastResponseAt": "2026-12-22T08:29:50.943Z",
+  "lastResponseAt": "2026-12-22T09:16:17.363Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 398,
+    "inputTokens": 439,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2001026,
-    "cacheReadTokens": 43694656,
-    "outputTokens": 373900,
-    "thinkingTokens": 162682,
-    "responses": 202,
-    "costUsd": 31.2459858
+    "cacheWrite1hTokens": 2144161,
+    "cacheReadTokens": 47553190,
+    "outputTokens": 388848,
+    "thinkingTokens": 167327,
+    "responses": 224,
+    "costUsd": 33.46189660000001
   },
   "subagents": {
-    "inputTokens": 63,
-    "cacheWrite5mTokens": 488008,
+    "inputTokens": 98,
+    "cacheWrite5mTokens": 934222,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 6369496,
-    "outputTokens": 70679,
-    "thinkingTokens": 35437,
-    "responses": 37,
-    "costUsd": 5.127771200000001
+    "cacheReadTokens": 9564706,
+    "outputTokens": 96889,
+    "thinkingTokens": 47860,
+    "responses": 57,
+    "costUsd": 8.522223199999999
   },
   "byRate": {
     "claude-sonnet-5-6/standard": {
@@ -105,24 +107,24 @@
       "costUsd": 1.0389635000000002
     },
     "claude-opus-5-6/standard": {
-      "inputTokens": 122614,
-      "cacheWrite5mTokens": 498722,
-      "cacheWrite1hTokens": 1889431,
-      "cacheReadTokens": 53617416,
-      "outputTokens": 500243,
-      "thinkingTokens": 170432,
-      "responses": 246,
-      "costUsd": 38.859999199999976
+      "inputTokens": 125385,
+      "cacheWrite5mTokens": 948337,
+      "cacheWrite1hTokens": 2032566,
+      "cacheReadTokens": 61586194,
+      "outputTokens": 541894,
+      "thinkingTokens": 187500,
+      "responses": 293,
+      "costUsd": 44.7012168
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 878339,
+      "inputTokens": 880295,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 269562,
-      "outputTokens": 74925,
+      "cacheReadTokens": 296826,
+      "outputTokens": 75748,
       "thinkingTokens": 0,
-      "responses": 98,
-      "costUsd": 0.42799202000000003
+      "responses": 102,
+      "costUsd": 0.42887176000000005
     }
   },
   "warnings": [],
@@ -333,14 +335,45 @@
         "estimatedTokens": 0,
         "estimatedUsd": 0.0
       },
-      "billedUsd": 0.6533522
+      "billedUsd": 0.282047
+    },
+    {
+      "at": "2026-12-22T08:30:01.443Z",
+      "trigger": "auto",
+      "compactedFrom": 304298,
+      "summaryChars": 24613,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-22T08:32:31.046Z",
+        "contextTokens": 170446,
+        "spend": {
+          "inputTokens": 20,
+          "cacheWrite5mTokens": 181793,
+          "cacheWrite1hTokens": 104044,
+          "cacheReadTokens": 1359612,
+          "outputTokens": 10328,
+          "thinkingTokens": 2466,
+          "responses": 12,
+          "costUsd": 2.2198794000000004
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 363,
+        "estimatedUsd": 0.003267
+      },
+      "billedUsd": 0.3713052
     }
   ],
   "telemetry": {
-    "events": 360,
-    "matched": 238,
-    "matchedTableUsd": 36.277674,
-    "matchedEventUsd": 36.277674,
+    "events": 411,
+    "matched": 280,
+    "matchedTableUsd": 41.912338200000015,
+    "matchedEventUsd": 41.912338200000015,
     "unseen": {
       "web_search_tool": {
         "inputTokens": 419829,
@@ -353,24 +386,24 @@
         "costUsd": 0.3571104
       },
       "agent_classifier": {
-        "inputTokens": 17274,
+        "inputTokens": 19230,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 269562,
-        "outputTokens": 9463,
+        "cacheReadTokens": 296826,
+        "outputTokens": 10286,
         "thinkingTokens": 0,
-        "responses": 41,
-        "costUsd": 0.00915452
+        "responses": 45,
+        "costUsd": 0.01003426
       },
       "prompt_suggestion": {
-        "inputTokens": 8085,
-        "cacheWrite5mTokens": 15403,
+        "inputTokens": 10780,
+        "cacheWrite5mTokens": 18804,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 3475802,
-        "outputTokens": 2038,
+        "cacheReadTokens": 4390836,
+        "outputTokens": 2531,
         "thinkingTokens": 0,
-        "responses": 15,
-        "costUsd": 0.8332663000000001
+        "responses": 20,
+        "costUsd": 1.0641211000000002
       },
       "web_fetch_apply": {
         "inputTokens": 441236,
@@ -395,7 +428,7 @@
     }
   },
   "operatorWords": {
-    "chat": 1035,
+    "chat": 1116,
     "review": 0,
     "threads": 0
   },
@@ -403,7 +436,7 @@
   "threadPosts": {},
   "branchLines": {
     ".json": 38,
-    ".md": 57,
+    ".md": 92,
     ".staged": 434,
     ".yml": 5,
     ".gitignore": 3,
@@ -412,8 +445,8 @@
     ".sh": 1,
     ".tsx": 21,
     ".tex": 683,
-    ".py": 769,
-    ".jsonl": 228,
+    ".py": 772,
+    ".jsonl": 229,
     ".svg": 4,
     ".dat": 108,
     ".bbl": 196,

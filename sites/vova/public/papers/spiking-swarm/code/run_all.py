@@ -1,7 +1,7 @@
 """Run every experiment the paper quotes and gather the rows in results.jsonl.
 
-Needs torch, transformers and pyarrow, and downloads GPT-2 and WikiText-2 on the
-first run. `report.py` then writes the paper's tables from results.jsonl.
+Needs what requirements.txt pins, and downloads GPT-2 and WikiText-2 on the first
+run. `report.py` then writes the paper's tables from results.jsonl.
 argv: how many experiments to run at once, by default one per core.
 """
 
