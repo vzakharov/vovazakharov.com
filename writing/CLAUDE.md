@@ -14,7 +14,8 @@ drafts alone.
 ```
 writing/
   notes/
-    <slug>.md          # evidence gathered for a post not yet drafted
+    <slug>.md          # evidence gathered for a post not yet posted
+    <slug>/            # the code its numbers came from, where there is any
     five-percent-verdicts/
       <branch>/verdicts.json  # .claude/skills/five-percent/verdicts.md
   <channel>/
