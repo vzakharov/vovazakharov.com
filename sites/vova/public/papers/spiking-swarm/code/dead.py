@@ -33,11 +33,7 @@ def levels():
 
 healthy = levels()
 for k in (1, 3):
-    g = torch.Generator().manual_seed(seed)
-    alive = [
-        (torch.rand(k, n, generator=g) > f).float().mean(0).repeat_interleave(G)
-        for n in ngroups
-    ]
+    alive = [a.float().mean(0) for a in hosts(k, f, seed)]
     gone = sum((a == 0).sum().item() for a in alive) / sum(width)
     setf([lambda a, m=m: a * m for m in alive])
     show(f"{f:.0%} dead, {k} copies (gone entirely {gone:.1%})", evaluate(test, h["top"]), **facts, k=k, homeo=0, gone=gone)

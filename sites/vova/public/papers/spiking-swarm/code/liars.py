@@ -8,8 +8,7 @@ from gpt2 import *
 t0, k, f, seed = time.time(), 3, float(sys.argv[1]), int(sys.argv[2])
 facts = dict(exp="liars", share=f, seed=seed)
 h = evaluate(test)
-g = torch.Generator().manual_seed(seed)
-lie = [(torch.rand(k, n, generator=g) < f).repeat_interleave(G, 1) for n in ngroups]
+lie = [~honest for honest in hosts(k, f, seed)]
 
 
 def copies(a, L):

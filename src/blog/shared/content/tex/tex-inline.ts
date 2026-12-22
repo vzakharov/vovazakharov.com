@@ -23,6 +23,17 @@ export function element(
   return { type: 'element', tagName, properties, children };
 }
 
+export function text(value: string): ElementContent {
+  return { type: 'text', value };
+}
+
+export function unknownTex(kind: string, name: string): Error {
+  return new Error(
+    `The page does not know the ${kind} \`${name}\`. Teach it in ` +
+      `src/blog/shared/content/tex/, or write the text without it.`,
+  );
+}
+
 /** The in-page address of a label or a reference: `tab:ordinary` is `#tab-ordinary`. */
 export function anchor(name: string): string {
   return name.replaceAll(/[^\w-]+/g, '-');
@@ -92,16 +103,18 @@ function cited(macro: Macro, { references }: PaperIndex): Reference[] {
     .map((key) => look(references, key.trim(), 'reference'));
 }
 
-const text = (value: string): ElementContent => ({ type: 'text', value });
+function referenceLink({ key, number }: Reference): Element {
+  return element('a', { href: `#${referenceAnchor(key)}` }, [
+    text(String(number)),
+  ]);
+}
 
 function citation(macro: Macro, index: PaperIndex): ElementContent[] {
-  const link = ({ key, number }: Reference) =>
-    element('a', { href: `#${referenceAnchor(key)}` }, [text(String(number))]);
   const ranges = citedRanges(cited(macro, index)).flatMap(
     ({ first, last }, position) => [
       ...(position === 0 ? [] : [text(', ')]),
-      link(first),
-      ...(first === last ? [] : [text('–'), link(last)]),
+      referenceLink(first),
+      ...(first === last ? [] : [text('–'), referenceLink(last)]),
     ],
   );
 
@@ -144,17 +157,12 @@ function setMacro(macro: Macro, index: PaperIndex): ElementContent[] {
     case 'citet': {
       return cited(macro, index).flatMap((reference, position) => [
         text(`${position === 0 ? '' : ', '}${reference.authors} [`),
-        element('a', { href: `#${referenceAnchor(reference.key)}` }, [
-          text(String(reference.number)),
-        ]),
+        referenceLink(reference),
         text(']'),
       ]);
     }
     default: {
-      throw new Error(
-        `The page does not know the macro \`\\${name}\`. Teach it in ` +
-          `src/blog/shared/content/tex/, or write the text without it.`,
-      );
+      throw unknownTex('macro', `\\${name}`);
     }
   }
 }

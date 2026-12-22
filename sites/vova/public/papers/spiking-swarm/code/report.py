@@ -31,6 +31,7 @@ def line(label, found, *more):
 
 
 def heading(text, columns):
+    text = text.replace("%", r"\%")
     return rf"\addlinespace \multicolumn{{{columns}}}{{l}}{{\emph{{{text}}}}} \\"
 
 
@@ -42,16 +43,16 @@ def ordinary():
     ppl = ("ppl", 1)
     out = [line("Healthy", pick(exp="dead", healthy=1)[:1], ppl)]
     for share in (0.1, 0.3):
-        out.append(heading(rf"{share:.0%} of machines dead".replace("%", r"\%"), 5))
+        out.append(heading(f"{share:.0%} of machines dead", 5))
         for k, copies in ((1, "One copy"), (3, "Three copies")):
             for homeo, rule in ((0, ""), (1, ", homeostasis")):
                 out.append(line(copies + rule, pick(exp="dead", share=share, k=k, homeo=homeo), ppl))
     for share in (0.1, 0.3):
-        out.append(heading(rf"{share:.0%} of machines lying".replace("%", r"\%"), 5))
+        out.append(heading(f"{share:.0%} of machines lying", 5))
         for k, hebb, label in ((1, 0, "One copy"), (3, 0, "Three copies"), (3, 1, "Three copies, Oja's rule")):
             out.append(line(label, pick(exp="liars", share=share, k=k, hebb=hebb), ppl))
     for share in (0.1, 0.3):
-        out.append(heading(rf"{share:.0%} of pieces gone for good".replace("%", r"\%"), 5))
+        out.append(heading(f"{share:.0%} of pieces gone for good", 5))
         for relearned, label in ((0, "One copy"), (1, "One copy, layers relearn")):
             out.append(line(label, pick(exp="relearn", share=share, relearned=relearned), ppl))
     write("ordinary.tex", out)
@@ -93,9 +94,9 @@ def swarms():
     out.append(heading("Nothing lost", 6))
     out.append(line("One spike per round", pick(exp="chatter"), *more))
     out.append(line("Bursts", swarm_rows("free"), *more))
-    out.append(heading(r"10\% of messages lost", 6))
+    out.append(heading("10% of messages lost", 6))
     out += [line(SWARMS[k][1], swarm_rows(k), *more) for k in ("one", "steps", "leak", "totals")]
-    out.append(heading(r"10\% of messages lost, 30\% of machines dead", 6))
+    out.append(heading("10% of messages lost, 30% of machines dead", 6))
     out += [line(SWARMS[k][1], swarm_rows(k), *more) for k in ("dead", "mended")]
     write("swarms.tex", out)
 

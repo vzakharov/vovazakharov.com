@@ -76,9 +76,7 @@ export function environmentName({ env }: WithEnvironmentName): string {
 export function findName(nodes: Node[], name: string): string | undefined {
   const macro = nodes.find((node) => isMacro(node, name));
 
-  return macro === undefined || !isMacro(macro)
-    ? undefined
-    : nameArgument(macro);
+  return macro === undefined ? undefined : nameArgument(macro);
 }
 
 /** Whether a node sets nothing: a space, a line's comment, a blank line. */

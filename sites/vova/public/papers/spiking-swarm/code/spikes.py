@@ -27,12 +27,6 @@ def calibrate(cal, levels):
     return rest, theta
 
 
-def hosts(k, dead, seed):
-    """alive[site][copy, unit]: which copies sit on a machine that still runs."""
-    g = torch.Generator().manual_seed(seed)
-    return [(torch.rand(k, n, generator=g) >= dead).repeat_interleave(G, 1) for n in ngroups]
-
-
 def settled(rest, theta, alive, gain, loss=0.0):
     """The state once every spike has landed, computed layer by layer."""
 
@@ -75,10 +69,8 @@ def levels_of(fs, cal, rest):
 
 
 def homeostasis(rest, theta, alive, cal, loss=0.0, rounds=3):
-    one = [torch.ones(w) for w in width]
-    whole = [torch.ones(1, w, dtype=torch.bool) for w in width]
-    usual = levels_of(settled(rest, theta, whole, one), cal, rest)
-    gain = one
+    usual = levels_of(settled(rest, theta, whole(), ONE), cal, rest)
+    gain = ONE
     for _ in range(rounds):
         now = levels_of(settled(rest, theta, alive, gain, loss), cal, rest)
         gain = [

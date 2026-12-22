@@ -5,7 +5,7 @@ argv: seed.
 
 from gpt2 import *
 
-t0 = time.time()
+t0, seed = time.time(), int(sys.argv[1])
 h = evaluate(test)
 C = [torch.zeros(w, w) for w in width]
 
@@ -24,9 +24,8 @@ run_only(text("train", 24))
 print(f"[recorded {time.time() - t0:.0f}s]", flush=True)
 orig = [p.weight.clone() for p in sites]
 for f in (0.1, 0.3):
-    facts = dict(exp="relearn", share=f, seed=int(sys.argv[1]))
-    g = torch.Generator().manual_seed(int(sys.argv[1]))
-    alive = [(torch.rand(n, generator=g) > f).repeat_interleave(G) for n in ngroups]
+    facts = dict(exp="relearn", share=f, seed=seed)
+    alive = [a[0] for a in hosts(1, f, seed)]
     for p, o in zip(sites, orig):
         p.weight.copy_(o)
     setf([lambda a, m=m: a * m for m in alive])

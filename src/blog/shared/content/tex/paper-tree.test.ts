@@ -174,29 +174,29 @@ See Table~\ref{tab:dead} and Figure~\ref{fig:sweep}.
   });
 
   for (const [what, body, message] of [
-    ['macro', String.raw`A \smallcaps{B}.`, /macro `\\smallcaps`/],
+    ['an unknown macro', String.raw`A \smallcaps{B}.`, /macro `\\smallcaps`/],
     [
-      'environment',
+      'an unknown environment',
       String.raw`\begin{verse}A\end{verse}`,
       /environment `verse`/,
     ],
     [
-      'reference',
+      'an unknown reference',
       String.raw`\citep{nobody}`,
       /No reference is called `nobody`/,
     ],
     [
-      'label',
+      'an unknown label',
       String.raw`\ref{tab:none}`,
       /No table or figure is called `tab:none`/,
     ],
     [
-      'figure without a description',
+      'a figure without a description',
       String.raw`\begin{figure}\plot{a}\label{fig:a}\end{figure}`,
       /has no `\\alttext`/,
     ],
   ] as const) {
-    it(`fails on an unknown ${what} rather than dropping it`, () => {
+    it(`fails on ${what}`, () => {
       assert.throws(() => page(body), message);
     });
   }

@@ -37,6 +37,12 @@ def text(split, n, L=512, skip=0):
     return ids[skip : skip + n * L].view(n, L)
 
 
+def hosts(k, hit, seed):
+    """sound[site][copy, unit]: which copies sit on a machine the failure missed."""
+    g = torch.Generator().manual_seed(seed)
+    return [(torch.rand(k, n, generator=g) >= hit).repeat_interleave(G, 1) for n in ngroups]
+
+
 fns = [None] * len(sites)
 
 

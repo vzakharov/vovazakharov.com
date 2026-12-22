@@ -24,10 +24,7 @@ const NATBIB_LABEL = /^([^(]*)\(/;
  */
 export function readReferences(nodes: Node[]): Map<string, Reference> {
   const list = nodes.find((node) => isEnvironment(node, 'thebibliography'));
-  const items =
-    list !== undefined && isEnvironment(list, 'thebibliography')
-      ? list.content.filter((node) => isMacro(node, 'bibitem'))
-      : [];
+  const items = list?.content.filter((node) => isMacro(node, 'bibitem')) ?? [];
 
   return new Map(
     items.map((item, index) => {

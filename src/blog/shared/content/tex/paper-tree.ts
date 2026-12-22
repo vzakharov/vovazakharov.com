@@ -32,6 +32,8 @@ import {
   math,
   type PaperIndex,
   referenceAnchor,
+  text,
+  unknownTex,
 } from './tex-inline';
 import { table } from './tex-table';
 
@@ -96,17 +98,15 @@ function float(
   const caption = content.find((node) => isMacro(node, 'caption'));
   const heading = `${FLOATS[kind]} ${index.numbers.get(label)}: `;
   const figcaption = element('figcaption', {}, [
-    element('strong', {}, [{ type: 'text', value: heading }]),
-    ...(caption !== undefined && isMacro(caption)
-      ? inline(argument(caption), index)
-      : []),
+    element('strong', {}, [text(heading)]),
+    ...(caption === undefined ? [] : inline(argument(caption), index)),
   ]);
   const id = anchor(label);
 
   if (kind === 'table') {
     const tabular = content.find((node) => isEnvironment(node, 'tabular'));
 
-    if (tabular === undefined || !isEnvironment(tabular, 'tabular')) {
+    if (tabular === undefined) {
       throw new Error(`The table \`${label}\` has no \`tabular\`.`);
     }
 
@@ -124,7 +124,7 @@ function float(
 
 function referenceList(references: Iterable<Reference>, index: PaperIndex) {
   return [
-    element('h2', {}, [{ type: 'text', value: 'References' }]),
+    element('h2', {}, [text('References')]),
     element(
       'ol',
       { className: [REFERENCES_CLASS] },
@@ -170,7 +170,7 @@ function blocks(nodes: Node[], context: FloatContext): ElementContent[] {
         flush();
         lead = [
           element('strong', {}, inline(argument(node), index)),
-          { type: 'text', value: ' ' },
+          text(' '),
         ];
       } else if (!LAYOUT.has(node.content)) line.push(node);
     } else if (node.type === 'environment' || node.type === 'mathenv') {
@@ -218,7 +218,7 @@ function environment(
   switch (name) {
     case 'abstract': {
       return [
-        element('h2', {}, [{ type: 'text', value: 'Abstract' }]),
+        element('h2', {}, [text('Abstract')]),
         ...blocks(node.content, context),
       ];
     }
@@ -249,10 +249,7 @@ function environment(
       return referenceList(context.index.references.values(), context.index);
     }
     default: {
-      throw new Error(
-        `The page does not know the environment \`${name}\`. Teach it in ` +
-          `src/blog/shared/content/tex/, or write the text without it.`,
-      );
+      throw unknownTex('environment', name);
     }
   }
 }
@@ -264,7 +261,7 @@ function paperTitle(preamble: string): string {
   const title = parseTex(preamble).find((node) => isMacro(node, 'title'));
   const nothing = { references: new Map(), numbers: new Map() };
 
-  return title === undefined || !isMacro(title)
+  return title === undefined
     ? ''
     : inline(argument(title), nothing)
         .map((child) => hastText(child))

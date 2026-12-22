@@ -102,6 +102,10 @@ export type RenderedDocument = WithContentTree &
 
 type ExtractTitleAndCountCollected = MaybeTitled & WithWordCount;
 
+function wordsIn(text: string): number {
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
 /**
  * Lifts the leading `# ` heading out of the body and counts the prose. The
  * article header renders that heading, so leaving it in shows the title twice.
@@ -126,7 +130,7 @@ function extractTitleAndCount(collected: ExtractTitleAndCountCollected) {
       if (node.type === 'code' || node.type === 'html' || isRepeatedBlock(node))
         return SKIP;
       if (node.type === 'text' || node.type === 'inlineCode') {
-        collected.wordCount += node.value.split(/\s+/).filter(Boolean).length;
+        collected.wordCount += wordsIn(node.value);
       }
 
       return CONTINUE;
@@ -182,7 +186,7 @@ function texTree(
       return SKIP;
 
     if (node.tagName === 'p' || node.tagName === 'li') {
-      collected.wordCount += hastText(node).split(/\s+/).filter(Boolean).length;
+      collected.wordCount += wordsIn(hastText(node));
       return SKIP;
     }
 
