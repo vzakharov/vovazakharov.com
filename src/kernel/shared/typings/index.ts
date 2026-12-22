@@ -114,6 +114,9 @@ export type Readying = { ready: () => Promise<void> };
 /** What can be stopped — a voice, a player's decks, a download. */
 export type Hushing = { stop: () => void };
 
+/** What can be halted and gone on with from there: a player's track, a race. Nothing happens if it already is. */
+export type Pausing = { pause: () => void };
+
 /** The name of a file within its collection or directory. */
 export type WithFileName = { fileName: string };
 

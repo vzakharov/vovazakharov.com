@@ -12,12 +12,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 
-import { bundleEntry, inline } from './lib/bundle';
 import { CLIP_TMP } from './lib/song-file';
 
 import { poll } from '@/kernel/scripts/lib/poll';
 import { withPrintOrigin } from '@/kernel/scripts/lib/print-origin';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
+import { bundleEntry, inline } from '@/scene/scripts/lib/bundle';
 import { launch, openTab } from '@/scene/scripts/lib/cdp';
 import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 

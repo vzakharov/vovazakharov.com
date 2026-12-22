@@ -1,4 +1,4 @@
-import type { Point } from '@/scene/shared/lib/plane';
+import type { Point, WithSource } from '@/scene/shared/lib/plane';
 
 import type { Looking, TapTimed } from '@/mushrooms/shared/lib/motion';
 import {
@@ -39,16 +39,16 @@ export type Wriggling = { wriggle: (level?: number) => void };
  * window `target` along `path`, `travel` long, or a peek with none; `girth`
  * thick, in the mushroom's units; last tapped on its way at `wriggledAt`.
  */
-type Trip = TapTimed & {
-  source: number;
-  target: number | undefined;
-  path: Point[];
-  travel: number;
-  girth: number;
-  wriggledAt: number;
-  /** The sides its windows' panes swing to, the tapped one's first (`sidesOf`). */
-  sides: [number, number];
-};
+type Trip = TapTimed &
+  WithSource & {
+    target: number | undefined;
+    path: Point[];
+    travel: number;
+    girth: number;
+    wriggledAt: number;
+    /** The sides its windows' panes swing to, the tapped one's first (`sidesOf`). */
+    sides: [number, number];
+  };
 /** Where the worm is on its trip or peek, and which way a peeking one looks. */
 export type WormOut = WormPose & Looking & { phase: TripPhase | 'peek' };
 

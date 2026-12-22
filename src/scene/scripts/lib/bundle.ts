@@ -10,7 +10,7 @@ export async function bundleEntry(entry: string): Promise<string> {
       contents: entry,
       resolveDir: REPO_ROOT,
       loader: 'ts',
-      sourcefile: 'clip-entry.ts',
+      sourcefile: 'entry.ts',
     },
     tsconfig: path.join(REPO_ROOT, 'tsconfig.json'),
     bundle: true,

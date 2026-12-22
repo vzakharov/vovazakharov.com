@@ -39,6 +39,15 @@ export type Reach = { reach: number };
 /** Where a thing stands along a line, signed, in its module's units. */
 export type WithAlong = { along: number };
 
+/** How fast a thing goes, in its module's units a second. */
+export type WithSpeed = { speed: number };
+
+/** Which column a thing is in, of a grid's or a track's. */
+export type WithColumn = { column: number };
+
+/** Which of a numbered lot a way starts from: a worm's mushroom, a wire's neuron. */
+export type WithSource = { source: number };
+
 /** How steeply a thing rises or falls, per unit it runs. */
 export type Sloped = { slope: number };
 
