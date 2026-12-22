@@ -1,10 +1,14 @@
-"""Machines die: one copy against three, then three with local homeostasis."""
+"""Machines die: one copy against three, each with and without local homeostasis.
+
+argv: share of machines dead, seed.
+"""
 
 from gpt2 import *
 
 f, seed, t0 = float(sys.argv[1]), int(sys.argv[2]), time.time()
 h = evaluate(test)
-show("healthy", h)
+facts = dict(exp="dead", share=f, seed=seed)
+show("healthy", h, **facts, k=1, homeo=0, healthy=1)
 cal = text("train", 6)
 
 
@@ -36,17 +40,15 @@ for k in (1, 3):
     ]
     gone = sum((a == 0).sum().item() for a in alive) / sum(width)
     setf([lambda a, m=m: a * m for m in alive])
-    show(f"{f:.0%} dead, {k} copies (gone entirely {gone:.1%})", evaluate(test, h["top"]))
-    if k == 1:
-        continue
+    show(f"{f:.0%} dead, {k} copies (gone entirely {gone:.1%})", evaluate(test, h["top"]), **facts, k=k, homeo=0, gone=gone)
     gain = [torch.ones(w) for w in width]
     for _ in range(3):
         setf([lambda a, m=m, q=q: a * m * q for m, q in zip(alive, gain)])
         now = levels()
         gain = [
-            (q * (H / n.clamp_min(1e-9))).clamp(1 / k, k)
+            (q * (H / n.clamp_min(1e-9))).clamp(1 / 3, 3)
             for q, H, n in zip(gain, healthy, now)
         ]
     setf([lambda a, m=m, q=q: a * m * q for m, q in zip(alive, gain)])
-    show("   ... + homeostasis", evaluate(test, h["top"]))
+    show("   ... + homeostasis", evaluate(test, h["top"]), **facts, k=k, homeo=1, gone=gone)
 print(f"[{time.time() - t0:.0f}s]")

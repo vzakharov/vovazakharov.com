@@ -14,8 +14,7 @@ drafts alone.
 ```
 writing/
   notes/
-    <slug>.md          # evidence gathered for a post not yet posted
-    <slug>/            # the code its numbers came from, where there is any
+    <slug>.md          # evidence gathered for a post not yet drafted
     five-percent-verdicts/
       <branch>/verdicts.json  # .claude/skills/five-percent/verdicts.md
   <channel>/
@@ -26,6 +25,9 @@ writing/
       <slug>.md        # one file per post
     dictations/
       <slug>.md        # a recording, transcribed
+  arxiv/
+    <slug>/            # a paper: paper.tex, sections/, and code/ with its results
+      generated/       #   tables and plot data, written by code/report.py
   basilisk/
     case-ledger/       # every case search and every candidate it weighed:
       set-aside.md     #   candidates set aside, and what would revive each
@@ -36,6 +38,11 @@ writing/
 `basilisk/` is no channel and holds no drafts: it is the working record behind
 basilisk.fyi, kept by `/file-basilisk-case`, which says how the ledger is
 written. Nothing below applies to it.
+
+`arxiv/` holds papers, typeset in LaTeX, so § "Form" and the shapes are not
+theirs. A number in a paper comes from a run whose result is committed beside
+it, and the PDF is a build artifact:
+`latexmk -pdf -outdir=<repo>/tmp/<slug> paper.tex`.
 
 `notes/` is for a claim that needs specimens rather than argument: the file
 collects them as they occur, so the post is written from a record instead of

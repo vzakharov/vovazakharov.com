@@ -1,0 +1,45 @@
+\section{Introduction}
+
+A language model can be free to download and still be out of reach, because the
+largest open models need more memory than any home computer has. Petals
+\citep{borzunov2023} showed one way around this: volunteers each host a run of
+consecutive layers, and activations travel along the chain. We look at a finer
+division, in which each volunteer hosts a bunch of \emph{neurons}, and ask
+whether spiking networks are a good fit for it.
+
+The appeal is that a spiking neuron does not wait for anyone. It sends a click
+when it has something to say, and whoever is listening adds the click up. If a
+language model ran that way, every machine in the swarm could fire and forget.
+The trouble is that a network of volunteers loses messages, that volunteers
+leave without saying so, and that some of them may send nonsense.
+
+Brains put up with similar conditions. At individual contacts between
+hippocampal neurons, more than half of the arriving impulses fail to produce any
+response \citep{allen1994}, and people recover considerably better from damage
+that grows slowly than from damage that comes all at once \citep{desmurget2007}.
+No part of a brain holds a vote on which of its neurons to believe. It has
+redundancy, and it has plasticity. We give a trained network the same two
+things, in the plainest form we could think of: every neuron is literally
+copied, and each machine adjusts itself by a local rule, with no labels and no
+coordinator.
+
+The experiments use GPT-2 small, cut into 720 pieces and run as a simulation on
+one computer. We find that:
+
+\begin{itemize}
+  \item \textbf{Copies alone are not enough.} With 30\% of machines dead and
+    three copies of everything, only about 3\% of neurons are lost outright, yet
+    accuracy falls by more than half. The surviving neurons speak at random
+    volumes, and the errors pile up from layer to layer.
+  \item \textbf{Very simple plasticity repairs most of it.} A homeostatic rule
+    that restores each neuron's usual loudness brings next-token accuracy from
+    14.6\% back to 32.9\%, against 35.3\% for the undamaged model.
+  \item \textbf{Spikes tolerate disorder and do not tolerate loss.} A signed-spike
+    version of the model settles on the right answer whatever order its messages
+    arrive in. When 10\% of them are lost, it stops working.
+  \item \textbf{The fix changes what a message says.} If a neuron reports its
+    running total (``I am at 14'') instead of an increment (``one more''), each
+    message repairs whatever loss came before it, and the network survives lost
+    messages and dead machines together. What remains is no longer much of a
+    spiking network.
+\end{itemize}

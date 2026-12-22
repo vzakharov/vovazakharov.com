@@ -2,9 +2,8 @@
 
 from spikes import *
 
-x = bos(text("test", 2, L=160))
+x = short(1)
 healthy = score(model(x).logits, x)
-cal = bos(text("train", 6))
 rest, theta = calibrate(cal, 15)
 need = []
 fs = settled(rest, theta, whole(), ONE)
@@ -25,7 +24,6 @@ print("layer: most spikes any one unit needs (attention, then MLP)")
 for l in range(12):
     print(l, *(f"{m:6.0f} (>15: {b:.4%}, mean {a:.2f})" for m, b, a in need[2 * l : 2 * l + 2]))
 s = Swarm(rest, theta, whole(), ONE, 0.0)
-last = {}
 setf([s.site(i) for i in range(len(sites))])
 for t in range(60):
     before = {i: v.clone() for i, v in s.sent.items()} if t in (29, 59) else None

@@ -4,6 +4,7 @@ A machine holds 64 MLP neurons, or one attention head, of one layer. Every such
 unit can be lesioned; the embeddings cannot.
 """
 
+import json
 import os
 import sys
 import time
@@ -75,7 +76,12 @@ def run_only(x):
         model.transformer(b)
 
 
-def show(name, r):
+def show(name, r, **facts):
+    """Print one measurement and, where `OUT` names a file, append it there as JSON."""
+    if out := os.environ.get("OUT"):
+        row = dict(name=name, **facts, right=r["acc"], same=r["same"], ppl=r["ppl"])
+        with open(out, "a") as f:
+            f.write(json.dumps(row) + "\n")
     print(
         f"{name:50s} ppl {r['ppl']:9.1f}  right {100 * r['acc']:5.1f}%"
         f"  same-as-healthy {100 * r['same']:5.1f}%",

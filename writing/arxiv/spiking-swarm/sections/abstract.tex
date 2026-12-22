@@ -1,0 +1,18 @@
+\begin{abstract}
+  Could a language model too large for any one home computer run on a swarm of
+  volunteers, each hosting a bunch of its neurons and exchanging nothing but
+  spikes? We test the idea in simulation on GPT-2 small, cut into 720 pieces,
+  with machines that die, machines that lie, and messages that get lost.
+  Tolerance comes from two things brains also have: literal copies of every
+  neuron, and local plasticity with no labels and no coordinator. Copies alone do
+  poorly. With three copies and 30\% of machines dead, next-token accuracy falls
+  from 35.3\% to 14.6\%, because the surviving neurons are heard at random
+  volumes. A homeostatic rule that restores each neuron's usual loudness brings
+  it back to 32.9\%. A signed-spike version of the model settles on the same
+  answer in whatever order its messages arrive, but it fails when 10\% of them
+  are lost, since a lost correction is never made good. Sending a running total
+  instead of an increment repairs this, and the network then withstands lost
+  messages and dead machines together. What survives of the spiking network is
+  its asynchrony and its habit of speaking only when something has changed. All
+  results are simulations of a small model, with no real network underneath.
+\end{abstract}

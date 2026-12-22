@@ -1,0 +1,81 @@
+\section{Setup}
+
+\paragraph{The model and its pieces.}
+We use GPT-2 small \citep{radford2019}: 12 layers, 124 million parameters, and
+weights left exactly as published. Each layer is cut into 60 pieces, of 64 MLP
+neurons or one attention head, giving 720 pieces in all. One machine holds one
+piece. With $k$ copies there are $720k$ machines, and each copy's outgoing
+weights are divided by $k$, so the copies' contributions sum to the original. The
+embeddings and the output layer are assumed to work.
+
+\paragraph{What goes wrong.}
+Each failure strikes a machine or a message independently at random.
+\begin{itemize}
+  \item \textbf{Dead machines} send nothing.
+  \item \textbf{Lying machines} send their real activity from a different
+    position in the text. This is plausible in size and useless in content, which
+    makes it harder to catch than noise. When several copies of a neuron lie,
+    their lies differ.
+  \item \textbf{Pieces gone for good} have no surviving copy at all.
+  \item \textbf{Lost messages} never arrive, and nobody is told. Loss is drawn
+    once per copy and message, so a lost message is lost to every receiver. It is
+    simulated only in the spiking runs.
+\end{itemize}
+
+\paragraph{What the survivors may do.}
+There are three repair rules, each using only what a neuron or a layer can see
+for itself, on text without labels.
+\begin{itemize}
+  \item \textbf{Homeostasis.} Each neuron's receivers know how loud it usually
+    is, meaning its mean absolute activity (in the spiking runs, its mean
+    distance from rest) on about 3,000 tokens of training text. After damage they multiply what they hear by a gain that brings the
+    mean back, in two or three rounds, with the gain kept within fixed bounds.
+  \item \textbf{Hebbian weighting.} A receiver learns how much to trust each of
+    the three copies of a neuron by Oja's rule. Copies that agree with one
+    another gain weight, and copies that agree with nobody lose it.
+  \item \textbf{Relearning.} Each layer keeps statistics of its neurons'
+    activity on about 12,000 tokens recorded while healthy. When some
+    neurons disappear, the survivors' outgoing weights are refitted, by ridge
+    regression, to reproduce what the layer used to say.
+\end{itemize}
+
+\paragraph{The spiking version.}
+Every MLP neuron and every channel of an attention head's output becomes a
+\emph{unit} that communicates in signed spikes. Let $a$ be a unit's activity, $r$
+its mean activity on training text, and $\theta$ the size of one spike, set so
+that the 99.9th percentile of $|a-r|$ is 15 spikes. A unit that has sent a net
+count of $s$ spikes so far compares it with what it now wants to have said, and
+sends the difference:
+\begin{equation}
+  d = \operatorname{clip}\!\left(\operatorname{round}\!\left(\frac{a-r}{\theta} - s\right),\,-B,\,B\right),
+  \qquad s \leftarrow s + d .
+\end{equation}
+Receivers take the unit's activity to be $r + \theta h$, where $h$ is the count
+they have heard so far, averaged over the copies. With $B=1$ this is one spike
+per round. With no bound on $B$ a message carries a burst.
+
+Everyone acts at once. In each round every unit recomputes its activity from
+whatever it has heard, including half-finished news from units that have not
+settled either, and each message takes one, two or three rounds to arrive,
+chosen at random. Nobody replies, nobody waits, and no layer has a turn. A run
+ends when nothing is being said and nothing is in flight. Only the messages are
+spikes: the arithmetic inside a machine (softmax, normalization, the GELU) stays
+ordinary. Each text opens with the same end-of-text token, whose activity is a
+constant and is wired in rather than sent.
+
+If no message is lost, the network must settle on the same answer as a quantized
+GPT-2 computed layer by layer. The first layer's input never changes, so its
+units settle on the right counts; after that the second layer's input stops
+changing, and so on up. Order and delay affect the route but not the
+destination. This also gives us a cheap way to study larger samples, by computing
+the settled state directly.
+
+\paragraph{Measurement.}
+We report three numbers on the WikiText-2 test set \citep{merity2016}: how often
+the model's top guess is the actual next token (\emph{correct}), how often it is
+the guess the healthy model makes (\emph{agreement}), and perplexity. Results
+that do not depend on message timing use 3,066 predicted tokens, for a standard
+error of about 0.9 points on the first. Runs in which messages travel are slower
+and use 320 tokens, a different stretch of text for each draw, for a standard
+error of about 2.7 points per draw. Tables give the mean and
+standard deviation over random draws of the damage.

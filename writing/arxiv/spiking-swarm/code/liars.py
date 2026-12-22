@@ -1,10 +1,14 @@
-"""Machines lie: they send plausible activity that belongs to another moment."""
+"""Machines lie: they send plausible activity that belongs to another moment.
+
+argv: share of machines lying, seed.
+"""
 
 from gpt2 import *
 
-t0, k, f = time.time(), 3, 0.1
+t0, k, f, seed = time.time(), 3, float(sys.argv[1]), int(sys.argv[2])
+facts = dict(exp="liars", share=f, seed=seed)
 h = evaluate(test)
-g = torch.Generator().manual_seed(int(sys.argv[1]))
+g = torch.Generator().manual_seed(seed)
 lie = [(torch.rand(k, n, generator=g) < f).repeat_interleave(G, 1) for n in ngroups]
 
 
@@ -15,9 +19,9 @@ def copies(a, L):
 
 
 setf([lambda a, L=L[0]: torch.where(L, a.roll(37, 1), a) for L in lie])
-show("10% liars, 1 copy", evaluate(test, h["top"]))
+show(f"{f:.0%} liars, 1 copy", evaluate(test, h["top"]), **facts, k=1, hebb=0)
 setf([lambda a, L=L: copies(a, L).mean(0) for L in lie])
-show("10% liars, 3 copies, no plasticity", evaluate(test, h["top"]))
+show(f"{f:.0%} liars, 3 copies, no plasticity", evaluate(test, h["top"]), **facts, k=3, hebb=0)
 
 C = [torch.zeros(w, k, k) for w in width]
 
@@ -48,5 +52,5 @@ setf(
         for L, w in zip(lie, W)
     ]
 )
-show("10% liars, 3 copies + Hebbian (Oja)", evaluate(test, h["top"]))
+show(f"{f:.0%} liars, 3 copies + Hebbian (Oja)", evaluate(test, h["top"]), **facts, k=3, hebb=1)
 print(f"[{time.time() - t0:.0f}s]")

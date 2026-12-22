@@ -1,4 +1,4 @@
-"""GPT-2 whose MLP neurons and attention heads talk only in signed unit spikes.
+"""GPT-2 whose MLP neurons and attention heads talk only in signed spikes.
 
 A unit's spike means "I am one threshold further from my resting level". The
 receiver adds spikes up and never replies. Each text opens with the same
@@ -89,43 +89,63 @@ def homeostasis(rest, theta, alive, cal, loss=0.0, rounds=3):
 
 
 class Swarm:
-    """Everyone fires at once; each spike takes 1..D ticks, or never arrives."""
+    """Everyone fires at once; each message takes 1..D ticks, or never arrives.
 
-    def __init__(self, rest, theta, alive, gain, loss, D=3, seed=0):
-        self.__dict__.update(rest=rest, theta=theta, alive=alive, gain=gain, loss=loss, D=D)
+    A message carries up to `burst` spikes. `leak` is the share of its count
+    that each end forgets every tick.
+    """
+
+    def __init__(self, rest, theta, alive, gain, loss, D=3, seed=0, burst=1, leak=0.0):
+        self.__dict__.update(rest=rest, theta=theta, alive=alive, gain=gain, loss=loss, D=D, burst=burst, leak=leak)
         self.g = torch.Generator().manual_seed(seed)
         self.sent, self.recv, self.buf = {}, {}, {}
         self.t = self.fired = self.total = 0
+        self.trace = []
 
     def site(self, i):
         def f(a):
             if i not in self.sent:
-                self.sent[i], self.recv[i] = torch.zeros_like(a), torch.zeros_like(a)
-                self.buf[i] = [torch.zeros_like(a) for _ in range(self.D + 1)]
-            k, w = len(self.alive[i]), a.shape[-1]
-            want = ((a - self.rest[i]) / self.theta[i]).round()
+                self.sent[i] = torch.zeros_like(a)
+            want = (a - self.rest[i]) / self.theta[i]
             want[:, 0] = 0
-            d = (want - self.sent[i]).clamp_(-1, 1)
+            if self.leak:
+                self.sent[i] *= 1 - self.leak
+            d = (want - self.sent[i]).round_().clamp_(-self.burst, self.burst)
             self.sent[i] += d
             idx = d.view(-1).nonzero()[:, 0]
-            v = d.view(-1)[idx]
             self.fired += len(idx)
-            for c in range(k):
-                ok = (torch.rand(len(idx), generator=self.g) >= self.loss) & self.alive[i][c][idx % w]
-                when = torch.randint(1, self.D + 1, (len(idx),), generator=self.g)
-                for j in range(1, self.D + 1):
-                    m = ok & (when == j)
-                    self.buf[i][(self.t + j) % (self.D + 1)].view(-1).index_add_(0, idx[m], v[m])
-            b = self.buf[i][self.t % (self.D + 1)]
-            self.recv[i] += b
-            b.zero_()
-            out = self.rest[i] + self.theta[i] * self.gain[i] * (self.recv[i] / k)
+            heard = self.hear(i, a, idx, d.view(-1)[idx])
+            out = self.rest[i] + self.theta[i] * self.gain[i] * heard
             out[:, 0] = a[:, 0]
             return out
 
         return f
 
-    def run(self, x, ref, every=0, most=400):
+    def deliveries(self, i, idx, w):
+        """For each copy and delay, which of the messages from units `idx` get there."""
+        for c, alive in enumerate(self.alive[i]):
+            r = torch.rand(len(idx), generator=self.g)
+            ok = (r >= self.loss) & alive[idx % w]
+            when = 1 + ((r - self.loss) / (1 - self.loss) * self.D).long()
+            for j in range(1, self.D + 1):
+                yield c, j, ok & (when == j)
+
+    def hear(self, i, a, idx, v):
+        """Send `v` from units `idx`; return the level heard by now, averaged over the copies."""
+        if i not in self.recv:
+            self.recv[i] = torch.zeros_like(a)
+            self.buf[i] = [torch.zeros_like(a) for _ in range(self.D + 1)]
+        if self.leak:
+            self.recv[i] *= 1 - self.leak
+        for _, j, m in self.deliveries(i, idx, a.shape[-1]):
+            self.buf[i][(self.t + j) % (self.D + 1)].view(-1).index_add_(0, idx[m], v[m])
+        b = self.buf[i][self.t % (self.D + 1)]
+        self.recv[i] += b
+        b.zero_()
+        return self.recv[i] / len(self.alive[i])
+
+    def run(self, x, ref, most=400):
+        """Tick until nothing is said or in flight; `trace` keeps each tick's spikes and agreement."""
         setf([self.site(i) for i in range(len(sites))])
         quiet = 0
         while quiet <= self.D and self.t < most:
@@ -134,9 +154,8 @@ class Swarm:
             self.total += self.fired
             quiet = 0 if self.fired else quiet + 1
             self.t += 1
-            if every and self.t % every == 0:
-                top = model.lm_head(hid)[:, 1:-1].argmax(-1)
-                print(f"   tick {self.t:3d}: {self.fired:8d} spikes, same-as-healthy {100 * (top == ref).float().mean():5.1f}%", flush=True)
+            top = model.lm_head(hid)[:, 1:-1].argmax(-1)
+            self.trace.append((self.fired, round((top == ref).float().mean().item(), 4)))
         setf(None)
         return model.lm_head(hid)
 
@@ -153,3 +172,11 @@ def whole(k=1):
 
 
 ONE = [torch.ones(w) for w in width]
+
+
+def short(seed):
+    """320 tokens of test text, a different stretch for each seed."""
+    return bos(text("test", 2, L=160, skip=320 * (seed - 1)))
+
+
+cal = bos(text("train", 6))
