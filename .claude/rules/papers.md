@@ -5,6 +5,8 @@ paths:
   - sites/*/app/**/papers/**
   - src/blog/shared/content/tex/**
   - src/blog/scripts/render-tex.ts
+  - docs/papers/**
+  - scripts/publish-transcript.*
 ---
 
 # Papers
@@ -52,3 +54,8 @@ public/papers/
 - **A number in a paper comes from a run whose result is committed under
   `code/`**, and a table's rows and a plot's data are generated from that, not
   typed. The generator takes `--check`, which `scripts/vet.sh` runs.
+- **The conversation a paper came out of is kept in
+  `docs/papers/<slug>/transcripts/`**, when its author asks for that:
+  `python3 scripts/publish-transcript.py <slug>` writes it, and its header says
+  how a session's introduction and omissions are recorded. It is run again last
+  thing before the push, so the copy reaches the end.
