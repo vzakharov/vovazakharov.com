@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 96639,
-    "cacheWrite5mTokens": 13472,
-    "cacheWrite1hTokens": 308101,
-    "cacheReadTokens": 12228721,
-    "outputTokens": 94193,
+    "inputTokens": 97373,
+    "cacheWrite5mTokens": 15277,
+    "cacheWrite1hTokens": 312494,
+    "cacheReadTokens": 12664146,
+    "outputTokens": 94923,
     "thinkingTokens": 37673,
-    "responses": 75,
-    "costUsd": 6.829446740000001
+    "responses": 79,
+    "costUsd": 6.976036940000001
   },
   "estimate": {
     "at": "2026-12-22T06:50:18.287Z",
@@ -58,18 +58,18 @@
   "url": "https://claude.ai/code/session_01DaohkCMVHgPVHNoAbEcrCs",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-22T05:54:55.768Z",
-  "lastResponseAt": "2026-12-22T07:19:32.436Z",
+  "lastResponseAt": "2026-12-22T07:52:07.335Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 105,
+    "inputTokens": 109,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 308101,
-    "cacheReadTokens": 10201242,
-    "outputTokens": 78786,
+    "cacheWrite1hTokens": 312494,
+    "cacheReadTokens": 10489332,
+    "outputTokens": 79213,
     "thinkingTokens": 37673,
-    "responses": 52,
-    "costUsd": 6.0811964000000005
+    "responses": 54,
+    "costUsd": 6.1825144000000005
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,24 +83,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 7478,
-      "cacheWrite5mTokens": 13472,
-      "cacheWrite1hTokens": 308101,
-      "cacheReadTokens": 12177297,
-      "outputTokens": 86205,
+      "inputTokens": 8021,
+      "cacheWrite5mTokens": 15277,
+      "cacheWrite1hTokens": 312494,
+      "cacheReadTokens": 12605712,
+      "outputTokens": 86651,
       "thinkingTokens": 37673,
-      "responses": 61,
-      "costUsd": 6.756022400000001
+      "responses": 64,
+      "costUsd": 6.902381400000001
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 89161,
+      "inputTokens": 89352,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 51424,
-      "outputTokens": 7988,
+      "cacheReadTokens": 58434,
+      "outputTokens": 8272,
       "thinkingTokens": 0,
-      "responses": 14,
-      "costUsd": 0.07342434
+      "responses": 15,
+      "costUsd": 0.07365554
     }
   },
   "warnings": [],
@@ -127,29 +127,31 @@
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "calls": 1,
+        "byTool": {
+          "Bash": 1
+        },
+        "estimatedTokens": 511,
+        "estimatedUsd": 0.004088
       },
       "billedUsd": 0.210349
     }
   ],
   "telemetry": {
-    "events": 75,
-    "matched": 52,
-    "matchedTableUsd": 6.0811964000000005,
-    "matchedEventUsd": 6.0811964000000005,
+    "events": 79,
+    "matched": 54,
+    "matchedTableUsd": 6.1825144000000005,
+    "matchedEventUsd": 6.1825144000000005,
     "unseen": {
       "prompt_suggestion": {
-        "inputTokens": 4312,
-        "cacheWrite5mTokens": 11461,
+        "inputTokens": 4851,
+        "cacheWrite5mTokens": 13266,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 1697705,
-        "outputTokens": 800,
+        "cacheReadTokens": 1838030,
+        "outputTokens": 819,
         "thinkingTokens": 0,
-        "responses": 8,
-        "costUsd": 0.46447700000000003
+        "responses": 9,
+        "costUsd": 0.509518
       },
       "web_search_tool": {
         "inputTokens": 85873,
@@ -162,14 +164,14 @@
         "costUsd": 0.0717398
       },
       "agent_classifier": {
-        "inputTokens": 3288,
+        "inputTokens": 3479,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 51424,
-        "outputTokens": 1683,
+        "cacheReadTokens": 58434,
+        "outputTokens": 1967,
         "thinkingTokens": 0,
-        "responses": 8,
-        "costUsd": 0.00168454
+        "responses": 9,
+        "costUsd": 0.00191574
       },
       "compact": {
         "inputTokens": 3061,
