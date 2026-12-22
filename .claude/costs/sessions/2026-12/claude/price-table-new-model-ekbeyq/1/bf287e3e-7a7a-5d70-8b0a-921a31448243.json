@@ -1,0 +1,140 @@
+{
+  "total": {
+    "inputTokens": 43578,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 93395,
+    "cacheReadTokens": 1178385,
+    "outputTokens": 21700,
+    "thinkingTokens": 14082,
+    "responses": 14,
+    "costUsd": 0.7051182
+  },
+  "estimate": {
+    "at": "2026-12-22T05:16:31.716Z",
+    "subjectLine": "chore: price a new model; explain ordinary-to-spiking net conversion",
+    "parts": [
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "analyst",
+        "comment": "Needs working knowledge of ANN-to-SNN conversion and judgement of which equivalence claims hold: recall the recipes, check the key papers, write it up."
+      },
+      {
+        "hours": 0.25,
+        "grade": "junior",
+        "role": "developer",
+        "comment": "Adding one row to the price table from the vendor's pricing page is routine."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-22T05:14:55.618Z",
+    "contextTokens": 101942,
+    "spend": {
+      "inputTokens": 0,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 0,
+      "outputTokens": 0,
+      "thinkingTokens": 0,
+      "responses": 0,
+      "costUsd": 0.0
+    }
+  },
+  "sessionId": "bf287e3e-7a7a-5d70-8b0a-921a31448243",
+  "branch": "claude/price-table-new-model-ekbeyq",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "Curious: is there any one-to-one correspondence/transformation algorithm from usual to spiking neural networks? In other words, given a known architecture and w…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkC8oJKTeGrYruDH4S1",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-22T05:14:55.618Z",
+  "lastResponseAt": "2026-12-22T05:16:38.681Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 27,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 93395,
+    "cacheReadTokens": 1171375,
+    "outputTokens": 17797,
+    "thinkingTokens": 14082,
+    "responses": 10,
+    "costUsd": 0.6687415
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-sonnet-5-6/standard": {
+      "inputTokens": 27,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 93395,
+      "cacheReadTokens": 1171375,
+      "outputTokens": 17797,
+      "thinkingTokens": 14082,
+      "responses": 10,
+      "costUsd": 0.6687415
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 43551,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 7010,
+      "outputTokens": 3903,
+      "thinkingTokens": 0,
+      "responses": 4,
+      "costUsd": 0.036376700000000005
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 14,
+    "matched": 10,
+    "matchedTableUsd": 0.6687415,
+    "matchedEventUsd": 0.6687415,
+    "unseen": {
+      "web_search_tool": {
+        "inputTokens": 42646,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 3492,
+        "thinkingTokens": 0,
+        "responses": 3,
+        "costUsd": 0.036010600000000004
+      },
+      "agent_classifier": {
+        "inputTokens": 905,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 7010,
+        "outputTokens": 411,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.00036610000000000006
+      }
+    }
+  },
+  "operatorWords": {
+    "chat": 47,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".json": 8
+  }
+}
