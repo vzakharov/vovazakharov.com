@@ -1,6 +1,6 @@
 \section{Results}
 
-\subsection{Copies alone are not enough}
+\subsection{How many copies can the receiver hear?}
 
 \begin{table}[t]
   \centering
@@ -23,39 +23,43 @@
   \plot{sweep}
   \alttext{Two line charts of the share of machines dead, from 0 to 50 percent,
     against correct next tokens on the left and agreement with the healthy model
-    on the right. Three copies with homeostasis stay near the top up to about 30
-    percent dead. One copy, with or without homeostasis, and three copies without
-    it fall steeply from the first few percent.}
-  \caption{Accuracy and agreement as more machines die. Neither copies nor
-    homeostasis is enough alone; the two together hold up to about 30\% dead.
-    Means over five draws at 30\% and three elsewhere.}
+    on the right. With three copies, averaging survivors and homeostasis give
+    similar accuracy through 30 percent dead. At 40 and 50 percent,
+    homeostasis scores higher. Dividing by three falls off much earlier.}
+  \caption{Accuracy and agreement as more machines die. Averaging survivors
+    assumes their identities are known. The other curves need no such list.
+    Means over five draws at 30\% and three at the other nonzero rates.}
   \label{fig:sweep}
 \end{figure}
 
 Table~\ref{tab:ordinary} gives the results with ordinary activations, and
 Figure~\ref{fig:sweep} shows how they change with the share of dead machines.
 With one copy of everything, losing 30\% of machines all but destroys the model.
-Three copies help less than one might expect. Only about 3\% of neurons
-lose all three copies, yet accuracy still falls to 17.1\%.
+With three copies the chance of losing a whole piece is only
+$0.3^3 = 0.027$. Yet a receiver that divides by three hears some neurons
+at full volume, some at two thirds and some at a third. Accuracy falls
+from 35.3\% to 17.1\%.
 
-The missing neurons are not the main problem. The surviving ones are, because a
-neuron with two live copies out of three is heard at two thirds of its volume,
-one with a single live copy at a third, and which neuron gets which is random.
-Every layer then works on input that is slightly wrong everywhere, and adds its
-own error for the next. Homeostasis undoes exactly this. The receivers turn up
-whatever has become too quiet, and accuracy returns to 33.4\%.
+The same five draws give 34.1\% when receivers average just the survivors.
+That leaves exactly the same pieces missing. Much of the damage at this
+failure rate comes from turning down the pieces that remain.
 
-One copy with homeostasis shows that the rule needs something to amplify. A
-neuron whose only copy is dead stays silent at any gain.
+Homeostasis gives 33.4\% without a list of survivors. It needs a record of
+usual activity and a chance to recalibrate after damage. At 50\% dead,
+the mean over three draws is 19.2\% with homeostasis and 11.3\% when
+averaging survivors. Both are well below the healthy model. A missing
+piece stays silent at any gain.
 
 \subsection{Lying machines}
 
-Three copies already blunt a lie, since two honest copies dilute it. Oja's rule
-does better still. With 10\% of machines lying, it raises accuracy from 30.2\% to
-33.7\% and agreement from 60.5\% to 78.6\%. Trust settles on the copies that vary
-together, and a stale copy varies with nobody. At 30\% the rule still helps and no
-longer rescues. By then two or three copies lie for about a fifth of the neurons,
-and those neurons have no honest majority to learn from.
+Three copies already blunt a lie, since two honest copies dilute it.
+Weighting copies by how they vary together does better here. With 10\% of
+machines sending shifted activity, it raises accuracy from 30.2\% to
+33.7\% and agreement from 60.5\% to 78.6\%. At 30\% the rule still helps
+but accuracy reaches only 21.4\%. By then two or three copies lie for
+about a fifth of the pieces. The shifts can carry future information,
+so these scores cannot tell us how well the rule handles delayed messages
+during generation.
 
 \subsection{Pieces gone for good}
 
@@ -82,11 +86,12 @@ between them.
   \end{tabular}
 \end{table}
 
-Fifteen spike levels are enough for GPT-2. On a 320-token sample, 7 levels give
-28.6\% correct and 61.3\% agreement, 15 give 34.6\% and 88.7\%, and 31 give 35.2\% and
-90.9\%. On the larger sample the 15-level network matches the ordinary one in
-accuracy (Table~\ref{tab:settled}) and picks the same token 87\% of the time;
-the remaining difference is rounding.
+We varied the number of spikes assigned to the calibration percentile.
+It sets the size of a spike and leaves larger counts possible. On a
+320-token sample, 7 gives 28.6\% correct and 61.3\% agreement, 15 gives
+34.6\% and 88.7\%, and 31 gives 35.2\% and 90.9\%. On the larger sample
+the setting of 15 comes within 0.3 percentage points of ordinary accuracy
+(Table~\ref{tab:settled}) and picks the same token 87\% of the time.
 
 Dead machines hurt the spiking network somewhat less than the ordinary one. A
 dead machine sends no spikes, and in this code silence means ``at my usual
@@ -99,9 +104,10 @@ repairs both to about the same point.
   \centering
   \small
   \caption{The spiking network with messages in flight, delayed at random by one
-    to three rounds, on 320 tokens per draw. Messages are counted per unit and
-    token, before copying. Runs are cut off after 100 rounds, or 400 for one
-    spike per round.}
+    to three rounds, on 318 predictions per draw. Messages are counted per
+    unit and input token before copying or dropping. The first three draws
+    use the same text across conditions with at least three draws. Runs are
+    cut off after 100 rounds, or 400 for one spike per round.}
   \label{tab:swarms}
   \setlength{\tabcolsep}{3.4pt}
   \begin{tabular}{lrrrrr}
@@ -127,45 +133,45 @@ repairs both to about the same point.
 \end{figure}
 
 \paragraph{Without loss.}
-With one spike per round, the network finds nearly the right answer and then
-never stops talking. After 400 rounds it still sends some 670,000 spikes a round,
-and it has sent 47.7 spikes per unit and token where 1.7 would do. The cause is a
-few very loud units. The average unit needs fewer than two spikes, but one first-layer
-MLP neuron needs 627 of them, so it takes at least 627 rounds to finish its
-sentence, and everything above it keeps reacting to the unfinished part.
+With one spike per round, the network reaches the cutoff still talking.
+In round 400 it sends some 670,000 spikes,
+and it has sent 47.7 spikes per unit and token for a net count of 1.7
+in absolute value. A few units have unusually far to go. One first-layer
+MLP neuron needs 627 spikes in the layered calculation. Reaching that
+count one spike at a time would take at least 627 rounds.
 
 Letting a message carry a burst fixes this. The network falls silent after 74
-rounds. The last message leaves in round 70, which is what depth alone predicts:
-there are 24 groups of units in a chain, and each of the 23 hops takes at most
-three rounds.
+rounds. The last message leaves in round 70. This is the upper bound for
+unlimited bursts in this network, with the first update in round one
+and at most three rounds for each of the 23 hops between groups.
 
-The state it falls silent in is the one the layer-by-layer computation gives. On
-a 47-token passage the two match bit for bit. On longer ones, some unit always
-sits within floating-point error of a rounding boundary, and one spike more or
-less is enough to disturb everything after it. Moving every resting level by a
-ten-millionth to a hundred-thousandth of a spike leaves agreement anywhere
-between 86.5\% and 89.6\%, so differences of that size in our tables mean
-nothing.
+On a 47-token passage the final logits match the layer-by-layer calculation
+exactly in one run. We also tested sensitivity to rounding on the first
+320 tokens. Adding random noise to the resting levels, with standard
+deviations from a ten-millionth to a hundred-thousandth of a spike, gave
+86.5\% to 89.6\% agreement with the healthy model across nine layered runs.
+This tests sensitivity to the thresholds. A direct test of order would
+hold them fixed and change only the delivery schedule.
 
 \paragraph{With loss.}
-Losing 10\% of messages breaks the network, and three copies do not save it.
-Accuracy falls to 12.0\%, and to 1.5\% with a single copy. This is far worse
-than losing 10\% of machines, and the reason lies in how the network settles. A
-unit speaks early, on incomplete information, and takes most of it back later.
+With increments and 10\% message loss, accuracy falls to 12.0\% with
+three copies and to 1.5\% with a single copy. A unit speaks early, on
+incomplete information, and may take a spike back later.
 When a take-back is lost, the premature claim stays in the receiver's count
-forever. Errors that would cancel in a lossless network accumulate, and every
-unit sends enough messages for this to happen to it several times.
+for the rest of the run. Errors that would cancel in a lossless network
+accumulate.
 
-The remedy a biologist would reach for is a leak. If both ends slowly
-forget, old errors fade. It helps, but a leaky count has to be topped up
-constantly. The network never falls silent, sends nearly four times as many
-messages, and still agrees with the healthy model only 55\% of the time.
+We tried letting both ends forget 5\% of their counts per round, together
+with homeostasis. Old errors fade, but a leaky count has to be topped up.
+The network is still sending at the cutoff, has sent nearly four times as
+many messages as plain increments, and agrees with the healthy model
+55.5\% of the time. This run cannot separate the effects of the two changes.
 
 The remedy that works is to change the message. A unit that would have said ``one
 more'' says ``I am at 14,'' and receivers keep the latest total they heard from
-each copy. A lost message now matters only until the next one. With 10\% of
-messages lost, three copies are as accurate as the lossless network and agree
-with the healthy model 83.1\% of the time against 87.8\%. With 30\% of machines
-dead as well, homeostasis is needed again. It brings accuracy from 20.6\% to
+each copy, using the sending round to discard older updates. A later total
+repairs a loss if it gets through. With 10\% of messages lost, three copies
+give 32.2\% accuracy and 83.1\% agreement. With 30\% of machines
+dead as well, homeostasis brings accuracy from 20.6\% to
 28.6\%, where the healthy model has 32.6\% (Table~\ref{tab:swarms},
 Figure~\ref{fig:course}).

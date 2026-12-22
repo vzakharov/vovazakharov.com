@@ -13,10 +13,9 @@ already have fired. \citet{bu2022} name this one of three sources of conversion
 error and show how to shrink all of them.
 
 In the second, activity becomes a \emph{signed spike count}. A neuron may send a
-negative spike to take an earlier one back, so once everything has arrived the
-count equals the value a quantized network would have computed, in whatever order
-the spikes came. SpikeZIP-TF does this for transformers \citep{you2024}, and it
-is the scheme we use. Sending only the change in a value, and staying silent when
+negative spike to take an earlier one back. SpikeZIP-TF uses signed spikes
+to match a quantized transformer \citep{you2024}. We borrow that idea at
+the outputs of attention heads and MLP neurons. Sending only the change in a value, and staying silent when
 nothing changes, is also the idea behind delta networks \citep{neil2016} and
 sigma-delta networks, whose authors already had asynchronous, distributed networks
 in mind \citep{oconnor2017}.
@@ -24,15 +23,16 @@ in mind \citep{oconnor2017}.
 In the third, meaning lies in the \emph{time} of a spike. In the purest version
 each neuron fires at most once, and a larger value fires earlier. For ReLU
 networks the mapping is exact \citep{stanojevic2022}, and with training it needs
-fewer than 0.3 spikes per neuron \citep{stanojevic2024}. LAS converts language
-models of up to 66 billion parameters without loss of accuracy by letting each
-time step count for half as much as the one before \citep{chen2025}. Either way
+fewer than 0.3 spikes per neuron \citep{stanojevic2024}. LAS lets each time
+step count for half as much as the one before. On OPT-66B, its accuracy
+rises on some tasks and falls on others \citep{chen2025}. Either way
 the receiver must know when a spike was sent, which is hard to ask of strangers'
 machines on the public internet.
 
 \paragraph{Models spread over many machines.}
-Petals serves BLOOM-176B from 14 servers in Europe and North America at 0.83
-steps per second \citep{borzunov2023}. Each block of layers is hosted by several
+Petals reports 0.83 steps per second for one client at a sequence length of
+128, serving BLOOM-176B on 14 GPUs in Europe and North America
+\citep{borzunov2023}. Each block of layers is hosted by several
 servers, a client that loses one replays its cached inputs to another, and
 latency matters more than bandwidth. Parallax also gives each machine a run of
 consecutive layers, and plans placement and routes to keep the number of hops
@@ -53,9 +53,6 @@ trained to expect loss: with dropout in training, an image classifier split
 between two machines stays accurate when 60\% of the packets between them are
 lost \citep{itahara2021}. We leave the weights as they were trained.
 
-We searched for work that combines spiking networks with volunteer hosting and
-found none, though a search that finds nothing is weak evidence.
-
 \paragraph{Damage and repair.}
 Bounds are known on how many neurons a network can lose, or have lying to it,
 without learning anything new \citep{elmhamdi2017}. Trained transformers have
@@ -65,6 +62,7 @@ attention heads with no noticeable harm, provided the least important go first
 makes up for it \citep{mcgrath2023}. Our damage is random, so it gets no such
 choice. Our repair rules are old ideas. Homeostasis is modeled on
 synaptic scaling, in which neurons adjust the strength of their inputs until
-their activity returns to its usual level \citep{turrigiano1998}. The Hebbian
-rule is Oja's \citep{oja1982}. Relearning a layer's output from its surviving
+their activity returns to its usual level \citep{turrigiano1998}. Oja's work on
+learning a principal component \citep{oja1982} inspired our use of covariance
+to weight copies. Relearning a layer's output from its surviving
 neurons is the least-squares step used in channel pruning \citep{he2017}.

@@ -1,11 +1,15 @@
 """Turn results.jsonl into the paper's table bodies and plot data, in ../generated/."""
 
+import argparse
 import json
 from pathlib import Path
 from statistics import mean, stdev
 
 HERE = Path(__file__).parent
 OUT = HERE.parent / "generated"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--check", action="store_true", help="compare without writing")
+check = parser.parse_args().check
 rows = [json.loads(line) for line in (HERE / "results.jsonl").read_text().splitlines()]
 
 
@@ -13,7 +17,8 @@ def pick(**want):
     """The rows whose facts include every one of `want`; undamaged runs only when asked for."""
     want = {"healthy": 0} | want
     found = [r for r in rows if all(r.get(k, 0) == v for k, v in want.items())]
-    assert found, want
+    if not found:
+        raise ValueError(f"No measurements for {want}")
     return found
 
 
@@ -36,7 +41,24 @@ def heading(text, columns):
 
 
 def write(name, lines):
-    (OUT / name).write_text("\n".join(lines) + "\n")
+    path = OUT / name
+    content = "\n".join(lines) + "\n"
+    if check:
+        if not path.is_file() or path.read_text() != content:
+            raise SystemExit(f"Stale {path}. Run {HERE / 'report.py'} to regenerate.")
+    else:
+        path.write_text(content)
+
+
+def live(share):
+    """Every divisor must be compared on exactly the same damage masks."""
+    found = pick(exp="live", share=share, k=3)
+    expected = list(range(1, 6 if share == 0.3 else 4))
+    baselines = [pick(exp="dead", share=share, k=3, homeo=h) for h in (0, 1)]
+    for group in [found, *baselines]:
+        if sorted(r["seed"] for r in group) != expected:
+            raise ValueError(f"Unpaired three-copy runs at {share:.0%} dead")
+    return found
 
 
 def ordinary():
@@ -46,10 +68,12 @@ def ordinary():
         out.append(heading(f"{share:.0%} of machines dead", 5))
         for k, copies in ((1, "One copy"), (3, "Three copies")):
             for homeo, rule in ((0, ""), (1, ", homeostasis")):
-                out.append(line(copies + rule, pick(exp="dead", share=share, k=k, homeo=homeo), ppl))
+                label = "Three copies, divide by three" if k == 3 and not homeo else copies + rule
+                out.append(line(label, pick(exp="dead", share=share, k=k, homeo=homeo), ppl))
+        out.append(line("Three copies, average survivors", live(share), ppl))
     for share in (0.1, 0.3):
         out.append(heading(f"{share:.0%} of machines lying", 5))
-        for k, hebb, label in ((1, 0, "One copy"), (3, 0, "Three copies"), (3, 1, "Three copies, Oja's rule")):
+        for k, hebb, label in ((1, 0, "One copy"), (3, 0, "Three copies"), (3, 1, "Three copies, covariance weights")):
             out.append(line(label, pick(exp="liars", share=share, k=k, hebb=hebb), ppl))
     for share in (0.1, 0.3):
         out.append(heading(f"{share:.0%} of pieces gone for good", 5))
@@ -103,14 +127,14 @@ def swarms():
 
 def sweep():
     """Agreement and correctness against the share of machines dead."""
-    names = [(k, h) for k in (1, 3) for h in (0, 1)]
+    names = [(k, h) for k in (1, 3) for h in (0, 1)] + [(3, "live")]
     head = ["share"] + [f"{m}{k}{h}{s}" for k, h in names for m in ("same", "right") for s in ("", "sd")]
     base = 100 * pick(exp="dead", healthy=1)[0]["right"]
-    out = [" ".join(head), " ".join(["0"] + ["100", "0", f"{base:.2f}", "0"] * 4)]
+    out = [" ".join(head), " ".join(["0"] + ["100", "0", f"{base:.2f}", "0"] * len(names))]
     for share in (0.1, 0.2, 0.3, 0.4, 0.5):
         cells = [f"{100 * share:.0f}"]
         for k, h in names:
-            found = pick(exp="dead", share=share, k=k, homeo=h)
+            found = live(share) if h == "live" else pick(exp="dead", share=share, k=k, homeo=h)
             for m in ("same", "right"):
                 v = [100 * r[m] for r in found]
                 cells += [f"{mean(v):.2f}", f"{stdev(v):.2f}"]
@@ -129,7 +153,8 @@ def course():
     write("course.dat", out)
 
 
-OUT.mkdir(exist_ok=True)
+if not check:
+    OUT.mkdir(exist_ok=True)
 for part in (ordinary, settled, swarms, sweep, course):
     part()
 for key in SWARMS:

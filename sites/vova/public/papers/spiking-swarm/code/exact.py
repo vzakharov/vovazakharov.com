@@ -1,8 +1,7 @@
 """Does the lossless swarm end where layer-by-layer arithmetic does, and how firm is that answer?
 
-A 47-token passage is compared bit for bit. On 320 tokens some unit always
-sits within float error of a rounding boundary, so the second half nudges every
-resting level by a sliver of a spike and watches the agreement move.
+Compare logits on 47 text tokens. Then vary the resting levels on 320 tokens
+to measure the layered calculation's sensitivity to rounding.
 """
 
 from spikes import *

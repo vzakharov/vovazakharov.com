@@ -1,25 +1,27 @@
 \section{Setup}
 
-The experiments below were designed, written and run by an AI agent, Claude, in
-conversation with the author. The section on the use of AI at the end says who
-contributed what.
+The section on the use of AI at the end describes how the experiments were
+designed, run and checked.
 
 \paragraph{The model and its pieces.}
 We use GPT-2 small \citep{radford2019}: 12 layers, 124 million parameters, and
 weights left exactly as published. Each layer is cut into 60 pieces, of 64 MLP
 neurons or one attention head, giving 720 pieces in all. One machine holds one
-piece. With $k$ copies there are $720k$ machines, and each copy's outgoing
-weights are divided by $k$, so the copies' contributions sum to the original. The
-embeddings and the output layer are assumed to work.
+piece. With $k$ copies there are $720k$ machines. By default each copy has
+$1/k$ of the original outgoing weight, even after failures. We leave
+the embeddings, residual stream, normalization, biases and output layer
+intact. We simulate the effect of faults at the inputs to GPT-2's output
+projections. One computer still runs the entire model.
 
 \paragraph{What goes wrong.}
-Each failure strikes a machine or a message independently at random.
+Each machine fails independently with the stated probability. We draw
+the mask once per run and keep it fixed.
 \begin{itemize}
   \item \textbf{Dead machines} send nothing.
   \item \textbf{Lying machines} send their real activity from a different
-    position in the text. This is plausible in size and useless in content, which
-    makes it harder to catch than noise. When several copies of a neuron lie,
-    their lies differ.
+    position. We shift each 512-token sequence circularly by 37, 74 or 111
+    positions according to the copy. The first positions therefore receive
+    activity from later in the passage. This is an offline corruption test.
   \item \textbf{Pieces gone for good} have no surviving copy at all.
   \item \textbf{Lost messages} never arrive, and nobody is told. Loss is drawn
     once per copy and message, so a lost message is lost to every receiver. It is
@@ -27,21 +29,33 @@ Each failure strikes a machine or a message independently at random.
 \end{itemize}
 
 \paragraph{What the survivors may do.}
-There are three repair rules, each using only what a neuron or a layer can see
-for itself, on text without labels.
+For ordinary activations we include a control in which receivers know
+exactly which machines survived. They average the live copies of each
+piece, using zero if none survived. Since copies share a computation,
+even a single survivor then gives the full value. We compare this with
+three repair rules that use unlabelled text.
 \begin{itemize}
   \item \textbf{Homeostasis.} Each neuron's receivers know how loud it usually
     is, meaning its mean absolute activity (in the spiking runs, its mean
     distance from rest) on about 3,000 tokens of training text. After damage they
     multiply what they hear by a gain that brings the mean back, in two or three
-    rounds, with the gain kept within fixed bounds.
-  \item \textbf{Hebbian weighting.} A receiver learns how much to trust each of
-    the three copies of a neuron by Oja's rule. Copies that agree with one
-    another gain weight, and copies that agree with nobody lose it.
+    rounds. Ordinary activations get three rounds with gains between $1/3$
+    and 3. Spiking units get two with gains between $1/2$ and 4. We tune
+    these gains on the layered calculation, ignoring packet loss for
+    totals and randomly thinning spike counts for leaky increments.
+  \item \textbf{Covariance weighting.} On 1,536 training tokens we take
+    healthy activations, apply the shifts locally and measure the covariance
+    of the three copies of each unit. Starting with equal weights, we
+    multiply by this matrix, clip negative entries to zero and normalize
+    to unit length, 40 times. We then scale the weights to sum to one
+    wherever possible. This is a batch calculation on healthy inputs.
   \item \textbf{Relearning.} Each layer keeps statistics of its neurons'
     activity on about 12,000 tokens recorded while healthy. When some
     neurons disappear, the survivors' outgoing weights are refitted, by ridge
-    regression, to reproduce what the layer used to say.
+    regression, to reproduce what the layer used to say. This needs the
+    missing neurons' original outgoing weights as well as the layer's
+    matrix of pairwise products. The penalty on changes to the weights
+    is 0.03 times the mean diagonal of the surviving submatrix.
 \end{itemize}
 
 \paragraph{The spiking version.}
@@ -56,32 +70,41 @@ sends the difference:
   \qquad s \leftarrow s + d .
 \end{equation}
 Receivers take the unit's activity to be $r + \theta h$, where $h$ is the count
-they have heard so far, averaged over the copies. With $B=1$ this is one spike
-per round. With no bound on $B$ a message carries a burst.
+they have heard so far, averaged over the copies. With $B=1$ this is at most one spike
+per round. For bursts we set $B=10^9$, well above the counts observed.
 
 Everyone acts at once. In each round every unit recomputes its activity from
 whatever it has heard, including half-finished news from units that have not
 settled either, and each message takes one, two or three rounds to arrive,
-chosen at random. Nobody replies, nobody waits, and no layer has a turn. A run
-ends when nothing is being said and nothing is in flight. Only the messages are
-spikes: the arithmetic inside a machine (softmax, normalization, the GELU) stays
+chosen at random. The simulator stops after four quiet rounds or at a
+round limit. The arithmetic inside a machine (softmax, normalization, the GELU) stays
 ordinary. In the spiking runs each text opens with the same end-of-text token,
 whose activity is a constant and is wired in rather than sent. With it, the
 healthy model itself scores 35.6\% where it otherwise scores 35.3\%.
 
-If no message is lost, the network must settle on the same answer as a quantized
-GPT-2 computed layer by layer. The first layer's input never changes, so its
-units settle on the right counts; after that the second layer's input stops
-changing, and so on up. Order and delay affect the route and, floating-point
-rounding aside, not the destination. This also gives us a cheap way to study
-larger samples, by computing the settled state directly.
+With reliable delivery, no leak and exact arithmetic, a fixed input has
+a unique nearest spike count unless it lies exactly halfway between two.
+Away from such ties, repeated corrections reach that count. The first
+attention block has fixed inputs. Once all its corrections arrive, the
+first MLP has fixed inputs too, and so on up the network. Given enough
+rounds, this gives the same answer as computing the quantized model layer
+by layer. We use that shortcut on longer samples. At a tie the history
+can matter even in exact arithmetic. If the target is half a spike, the
+code rounds both $+0.5$ and $-0.5$ to zero, so either zero or one spike
+can stand.
 
 \paragraph{Measurement.}
-We report three numbers on the WikiText-2 test set \citep{merity2016}: how often
-the model's top guess is the actual next token (\emph{correct}), how often it is
-the guess the healthy model makes (\emph{agreement}), and perplexity. Results
-that do not depend on message timing use 3,066 predicted tokens, for a standard
-error of about 0.9 points on the first. Runs in which messages travel are slower
-and use 320 tokens, a different stretch of text for each draw, for a standard
-error of about 2.7 points per draw. Tables give the mean and
-standard deviation over random draws of the damage.
+We use the beginning of the raw WikiText-2 test split \citep{merity2016}.
+We measure how often the model's top guess is the actual next token
+(\emph{correct}), how often it is
+the guess the healthy model makes (\emph{agreement}), and perplexity.
+The longer tests score the same six blocks of 512 tokens, or 3,066
+predictions per draw. The timed runs use two blocks of 160 tokens,
+or 318 predictions. We skip the prediction from the opening end-of-text
+token. Each seed selects a different pair of short blocks, reused across
+conditions. The single-spike run uses only the first pair.
+
+Tables give means and sample standard deviations across draws. On the
+short runs the spread includes variation in the text as well as the
+failures and delays. Adjacent predictions share context. These spreads
+cannot tell us how precisely we have estimated accuracy on unseen text.

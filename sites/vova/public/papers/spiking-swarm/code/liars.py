@@ -1,4 +1,4 @@
-"""Machines lie: they send plausible activity that belongs to another moment.
+"""Offline corruption by circular shifts, including future tokens at the start.
 
 argv: share of machines lying, seed.
 """
@@ -39,7 +39,8 @@ setf([rec(i) for i in range(len(sites))])
 run_only(text("train", 3))
 W = []
 for c in C:
-    # Oja's rule: 'fire together, wire together' with weights kept bounded.
+    # Nonnegative power iteration on a batch of healthy, locally shifted inputs.
+    # The historical log calls this Oja. No online weight updates are made.
     w = torch.ones(c.shape[0], k)
     for _ in range(40):
         w = torch.einsum("icd,id->ic", c, w).clamp_min(0)

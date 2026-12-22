@@ -17,30 +17,27 @@ Brains put up with similar conditions. At individual contacts between
 hippocampal neurons, more than half of the arriving impulses fail to produce any
 response \citep{allen1994}, and people recover considerably better from damage
 that grows slowly than from damage that comes all at once \citep{desmurget2007}.
-No part of a brain holds a vote on which of its neurons to believe. It has
-redundancy, and it has plasticity. We give a trained network the same two
-things, in the plainest form we could think of: every neuron is literally
-copied, and each machine adjusts itself by a local rule, with no labels and no
-coordinator.
+These observations suggest trying two things in a trained network.
+We give each piece several copies and let receivers adjust what they
+hear using local measurements, without labels.
 
 The experiments use GPT-2 small, cut into 720 pieces and run as a simulation on
-one computer. We find that:
+one computer. Four findings stand out.
 
 \begin{itemize}
-  \item \textbf{Copies alone are not enough.} With 30\% of machines dead and
-    three copies of everything, only about 3\% of neurons are lost outright, yet
-    accuracy falls by half. The surviving neurons speak at random
-    volumes, and the errors pile up from layer to layer.
-  \item \textbf{Very simple plasticity repairs most of it.} A homeostatic rule
-    that restores each neuron's usual loudness brings next-token accuracy from
-    17.1\% back to 33.4\%, against 35.3\% for the undamaged model.
-  \item \textbf{Spikes tolerate disorder and do not tolerate loss.} A signed-spike
-    version of the model settles on the right answer whatever order its messages
-    arrive in. When 10\% of them are lost, it stops working, even with three
-    copies of everything.
+  \item \textbf{The divisor matters.} With 30\% of machines dead and three
+    copies of everything, only about 3\% of pieces are lost outright. Giving
+    each surviving copy a third of the original weight halves accuracy.
+    Averaging the survivors recovers most of it.
+  \item \textbf{A receiver can do much the same without a list of survivors.}
+    A homeostatic rule that restores each neuron's usual loudness gives
+    33.4\% accuracy here, close to the 34.1\% with a list. At heavier
+    losses the rule gives higher average accuracy in our small sample.
+  \item \textbf{A lost correction can leave a permanent error.} A late spike
+    still counts when it arrives. Losing 10\% of the messages, even with three
+    copies of everything, brings accuracy down to 12.0\%.
   \item \textbf{The fix changes what a message says.} If a neuron reports its
     running total (``I am at 14'') instead of an increment (``one more''), each
-    message repairs whatever loss came before it, and the network survives lost
-    messages and dead machines together. What remains is no longer much of a
-    spiking network.
+    newer total that arrives repairs any earlier loss from that copy.
+    Losing its last message can still leave the receiver behind.
 \end{itemize}

@@ -21,4 +21,4 @@ for L in (7, 15, 31):
         n = x[:, 1:].numel() * sum(width)
         kept = sum(v.abs().sum().item() for v in s.sent.values())
         show(f"swarm, ~{L} levels, random delays", score(out, x, healthy["top"]), exp="chatter", levels=L, ticks=s.t, per_neuron=s.total / n, needed=kept / n, trace=s.trace)
-        print(f"   quiet after {s.t} ticks; largest difference from settled logits {(out - lg).abs().max():.2g}; {s.total / n:.2f} spikes per neuron per token, {kept / n:.2f} needed; {time.time() - t0:.0f}s")
+        print(f"   after {s.t} ticks, {s.fired} still firing; largest difference from settled logits {(out - lg).abs().max():.2g}; {s.total / n:.2f} spikes per neuron per token, {kept / n:.2f} net; {time.time() - t0:.0f}s")

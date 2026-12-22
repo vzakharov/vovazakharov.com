@@ -81,7 +81,7 @@ Ana Stanojevic, Stanis{\l}aw Wo{\'z}niak, Guillaume Bellec, Giovanni Cherubini,
   Angeliki Pantazi, and Wulfram Gerstner.
 \newblock High-performance deep spiking neural networks with 0.3 spikes per
   neuron.
-\newblock \emph{Nature Communications}, 15, 2024.
+\newblock \emph{Nature Communications}, 15:\penalty0 6793, 2024.
 
 \bibitem[Chen et~al.(2025)Chen, Song, and Sun]{chen2025}
 Long Chen, Xiaotian Song, and Yanan Sun.
@@ -159,7 +159,7 @@ Gina~G. Turrigiano, Kenneth~R. Leslie, Niraj~S. Desai, Lana~C. Rutherford, and
 
 \bibitem[Oja(1982)]{oja1982}
 Erkki Oja.
-\newblock Simplified neuron model as a principal component analyzer.
+\newblock A simplified neuron model as a principal component analyzer.
 \newblock \emph{Journal of Mathematical Biology}, 15\penalty0 (3):\penalty0
   267--273, 1982.
 

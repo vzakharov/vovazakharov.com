@@ -32,6 +32,7 @@ for share in (0.1, 0.3):
     runs += [["liars.py", str(share), str(s)] for s in range(1, 6)]
 for script in ("relearn.py", "settled.py"):
     runs += [[script, str(s)] for s in range(1, 6)]
+runs.append(["live.py"])
 
 with tempfile.TemporaryDirectory() as tmp:
 

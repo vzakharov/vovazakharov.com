@@ -3,17 +3,14 @@
   volunteers, each hosting a bunch of its neurons and exchanging nothing but
   spikes? We test the idea in simulation on GPT-2 small, cut into 720 pieces,
   with machines that die, machines that lie, and messages that get lost.
-  Tolerance comes from two things brains also have: literal copies of every
-  neuron, and local plasticity with no labels and no coordinator. Copies alone do
-  poorly. With three copies and 30\% of machines dead, next-token accuracy falls
-  from 35.3\% to 17.1\%, because the surviving neurons are heard at random
-  volumes. A homeostatic rule that restores each neuron's usual loudness brings
-  it back to 33.4\%. A signed-spike version of the model settles on the same
-  answer in whatever order its messages arrive, but it fails when 10\% of them
-  are lost, since a lost correction is never made good. Sending a running total
-  instead of an increment repairs this, and the network then withstands lost
-  messages and dead machines together, giving up about four points of accuracy.
-  What survives of the spiking network is
-  its asynchrony and its habit of speaking only when something has changed. All
-  results are simulations of a small model, with no real network underneath.
+  With ordinary activations, three copies and 30\% of machines dead, the
+  result depends on what the receiver knows. If it adds what it hears and
+  divides by three, next-token accuracy falls from 35.3\% to 17.1\%. If we
+  tell it which copies survived, averaging them gives 34.1\%. A receiver
+  that knows only how loud each neuron used to be can adjust the volume
+  locally and reach 33.4\%. In the spiking version, silence can also mean
+  that nothing has changed. Losing an increment can throw off a receiver's
+  count for good. With three copies and 10\% message loss, sending running
+  totals raises accuracy from 12.0\% to 32.2\% on short passages. These are
+  simulations of a small model, with no real network underneath.
 \end{abstract}

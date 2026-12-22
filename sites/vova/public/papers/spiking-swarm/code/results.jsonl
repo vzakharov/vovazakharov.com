@@ -227,3 +227,20 @@
 {"name": "healthy, ordinary numbers", "exp": "settled", "seed": 5, "healthy": 1, "right": 0.3555120825767517, "same": 1.0, "ppl": 35.804412841796875}
 {"name": "spikes, 30% dead, 3 copies, seed 5", "exp": "settled", "seed": 5, "share": 0.3, "k": 3, "homeo": 0, "right": 0.2354859709739685, "same": 0.380952388048172, "ppl": 133.00143432617188}
 {"name": "   ... + homeostasis", "exp": "settled", "seed": 5, "share": 0.3, "k": 3, "homeo": 1, "right": 0.3431180715560913, "same": 0.7726679444313049, "ppl": 39.62403869628906}
+{"name": "Three copies, average survivors", "exp": "live", "k": 3, "share": 0.1, "seed": 1, "right": 0.35322895646095276, "same": 1.0, "ppl": 35.858036041259766}
+{"name": "Three copies, average survivors", "exp": "live", "k": 3, "share": 0.1, "seed": 2, "right": 0.35322895646095276, "same": 1.0, "ppl": 35.858036041259766}
+{"name": "Three copies, average survivors", "exp": "live", "k": 3, "share": 0.1, "seed": 3, "right": 0.3525766432285309, "same": 0.951402485370636, "ppl": 36.18486404418945}
+{"name": "Three copies, average survivors", "exp": "live", "k": 3, "share": 0.2, "seed": 1, "right": 0.34540116786956787, "same": 0.8688845634460449, "ppl": 37.880531311035156}
+{"name": "Three copies, average survivors", "exp": "live", "k": 3, "share": 0.2, "seed": 2, "right": 0.34540116786956787, "same": 0.8604044318199158, "ppl": 37.89563751220703}
+{"name": "Three copies, average survivors", "exp": "live", "k": 3, "share": 0.2, "seed": 3, "right": 0.3535551130771637, "same": 0.8985649347305298, "ppl": 36.86577224731445}
+{"name": "Three copies, average survivors", "exp": "live", "k": 3, "share": 0.3, "seed": 1, "right": 0.3307240605354309, "same": 0.7442922592163086, "ppl": 43.1605110168457}
+{"name": "Three copies, average survivors", "exp": "live", "k": 3, "share": 0.3, "seed": 2, "right": 0.33724722266197205, "same": 0.781800389289856, "ppl": 41.37157440185547}
+{"name": "Three copies, average survivors", "exp": "live", "k": 3, "share": 0.3, "seed": 3, "right": 0.3385518491268158, "same": 0.7690802216529846, "ppl": 41.76650619506836}
+{"name": "Three copies, average survivors", "exp": "live", "k": 3, "share": 0.3, "seed": 4, "right": 0.3463796377182007, "same": 0.8225701451301575, "ppl": 38.42839050292969}
+{"name": "Three copies, average survivors", "exp": "live", "k": 3, "share": 0.3, "seed": 5, "right": 0.35159817337989807, "same": 0.8085453510284424, "ppl": 38.40872573852539}
+{"name": "Three copies, average survivors", "exp": "live", "k": 3, "share": 0.4, "seed": 1, "right": 0.13731245696544647, "same": 0.23320287466049194, "ppl": 455.5653076171875}
+{"name": "Three copies, average survivors", "exp": "live", "k": 3, "share": 0.4, "seed": 2, "right": 0.2971298098564148, "same": 0.5981734991073608, "ppl": 59.79014205932617}
+{"name": "Three copies, average survivors", "exp": "live", "k": 3, "share": 0.4, "seed": 3, "right": 0.2981082797050476, "same": 0.6014350652694702, "ppl": 57.48889923095703}
+{"name": "Three copies, average survivors", "exp": "live", "k": 3, "share": 0.5, "seed": 1, "right": 0.008480104617774487, "same": 0.02283105067908764, "ppl": 4910.861328125}
+{"name": "Three copies, average survivors", "exp": "live", "k": 3, "share": 0.5, "seed": 2, "right": 0.14318330585956573, "same": 0.25244617462158203, "ppl": 489.4457092285156}
+{"name": "Three copies, average survivors", "exp": "live", "k": 3, "share": 0.5, "seed": 3, "right": 0.18656229972839355, "same": 0.3476842939853668, "ppl": 169.9598846435547}
