@@ -30,6 +30,8 @@ class Totals(Swarm):
 
 
 t0 = time.time()
+# homeostasis draws the losses it tunes against from the global generator.
+torch.manual_seed(o["seed"])
 short = short(o["seed"])
 healthy = score(model(short).logits, short)
 show("healthy", healthy, exp="swarm", healthy=1, seed=o["seed"])

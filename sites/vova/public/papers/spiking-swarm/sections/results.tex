@@ -119,7 +119,7 @@ repairs both to about the same point.
   \alttext{A line chart of agreement with the healthy model over 100 rounds, for four
     configurations. With nothing lost it climbs to just under 90 percent and stops
     there. With 10 percent of messages lost, running totals end a few points lower,
-    increments with a leak and homeostasis end near half, and plain increments end
+    increments with a leak and homeostasis end just above half, and plain increments end
     near a quarter.}
   \caption{Agreement with the healthy model round by round, averaged over draws.
     Every configuration that loses messages has three copies.}
@@ -159,7 +159,7 @@ unit sends enough messages for this to happen to it several times.
 The remedy a biologist would reach for is a leak. If both ends slowly
 forget, old errors fade. It helps, but a leaky count has to be topped up
 constantly. The network never falls silent, sends nearly four times as many
-messages, and still agrees with the healthy model only about half the time.
+messages, and still agrees with the healthy model only 55\% of the time.
 
 The remedy that works is to change the message. A unit that would have said ``one
 more'' says ``I am at 14,'' and receivers keep the latest total they heard from

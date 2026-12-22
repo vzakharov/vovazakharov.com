@@ -1,23 +1,23 @@
 {
   "total": {
-    "inputTokens": 991811,
-    "cacheWrite5mTokens": 501242,
-    "cacheWrite1hTokens": 1939066,
-    "cacheReadTokens": 51806047,
-    "outputTokens": 582959,
-    "thinkingTokens": 194034,
-    "responses": 343,
-    "costUsd": 38.38557263999999
+    "inputTokens": 1002067,
+    "cacheWrite5mTokens": 503411,
+    "cacheWrite1hTokens": 2001026,
+    "cacheReadTokens": 56194973,
+    "outputTokens": 609248,
+    "thinkingTokens": 198119,
+    "responses": 361,
+    "costUsd": 40.326954719999975
   },
   "estimate": {
-    "at": "2026-12-22T07:21:09.932Z",
-    "subjectLine": "content: write a paper on a spiking GPT-2 hosted by a swarm",
+    "at": "2026-12-22T08:24:19.761Z",
+    "subjectLine": "feat: write a paper on a spiking GPT-2 swarm and serve TeX papers",
     "parts": [
       {
-        "hours": 1.0,
+        "hours": 4.0,
         "grade": "senior",
         "role": "analyst",
-        "comment": "Needs working knowledge of ANN-to-SNN conversion and judgement of which equivalence claims hold: recall the recipes, check the key papers, place the work among prior systems."
+        "comment": "Placing the work needs judgement of which equivalence and fault-tolerance claims hold: three systems papers read in full, fifteen more checked claim by claim against their text, and current rules on crediting AI looked up."
       },
       {
         "hours": 1.0,
@@ -26,10 +26,10 @@
         "comment": "Judging whether a model can be split across volunteers takes distributed-inference design sense: traffic and latency arithmetic, prior systems, failure modes."
       },
       {
-        "hours": 11.0,
+        "hours": 18.0,
         "grade": "senior",
         "role": "developer",
-        "comment": "Turning a real language model into an asynchronous spiking one with lost messages, dead hosts and local repair rules, diagnosing why it chatters, then a seeded sweep that generates every table and figure, takes someone fluent in transformer internals."
+        "comment": "An asynchronous spiking GPT-2 with lost messages, dead hosts and local repair, swept over seeds, takes fluency in transformer internals; turning LaTeX into the site's page tree, with committed renders and gates, takes a compiler-minded web developer."
       },
       {
         "hours": 0.25,
@@ -38,10 +38,10 @@
         "comment": "Adding rows to the price table from the vendor's pricing page is routine."
       },
       {
-        "hours": 8.0,
+        "hours": 9.0,
         "grade": "senior",
         "role": "copywriter",
-        "comment": "A seven-page research paper has to state a method exactly, report results with their limits, and stay readable outside the field, with every citation checked against its source."
+        "comment": "A twelve-page research paper has to state a method exactly, report results with their limits, and stay readable outside the field, with every citation checked against its source."
       }
     ],
     "comment": null
@@ -70,28 +70,28 @@
   "url": "https://claude.ai/code/session_01DaohkC8oJKTeGrYruDH4S1",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-22T05:14:55.618Z",
-  "lastResponseAt": "2026-12-22T08:18:07.132Z",
+  "lastResponseAt": "2026-12-22T08:29:50.943Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 374,
+    "inputTokens": 398,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1939066,
-    "cacheReadTokens": 40152202,
-    "outputTokens": 360691,
-    "thinkingTokens": 158997,
-    "responses": 189,
-    "costUsd": 29.777539000000008
+    "cacheWrite1hTokens": 2001026,
+    "cacheReadTokens": 43694656,
+    "outputTokens": 373900,
+    "thinkingTokens": 162682,
+    "responses": 202,
+    "costUsd": 31.2459858
   },
   "subagents": {
-    "inputTokens": 61,
-    "cacheWrite5mTokens": 485839,
+    "inputTokens": 63,
+    "cacheWrite5mTokens": 488008,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 6088078,
-    "outputTokens": 68970,
-    "thinkingTokens": 35037,
-    "responses": 36,
-    "costUsd": 5.026454600000001
+    "cacheReadTokens": 6369496,
+    "outputTokens": 70679,
+    "thinkingTokens": 35437,
+    "responses": 37,
+    "costUsd": 5.127771200000001
   },
   "byRate": {
     "claude-sonnet-5-6/standard": {
@@ -105,24 +105,24 @@
       "costUsd": 1.0389635000000002
     },
     "claude-opus-5-6/standard": {
-      "inputTokens": 113086,
-      "cacheWrite5mTokens": 496553,
-      "cacheWrite1hTokens": 1827471,
-      "cacheReadTokens": 49240958,
-      "outputTokens": 474186,
-      "thinkingTokens": 166347,
-      "responses": 230,
-      "costUsd": 36.91893059999998
+      "inputTokens": 122614,
+      "cacheWrite5mTokens": 498722,
+      "cacheWrite1hTokens": 1889431,
+      "cacheReadTokens": 53617416,
+      "outputTokens": 500243,
+      "thinkingTokens": 170432,
+      "responses": 246,
+      "costUsd": 38.859999199999976
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 877611,
+      "inputTokens": 878339,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 257094,
-      "outputTokens": 74693,
+      "cacheReadTokens": 269562,
+      "outputTokens": 74925,
       "thinkingTokens": 0,
-      "responses": 96,
-      "costUsd": 0.42767854000000005
+      "responses": 98,
+      "costUsd": 0.42799202000000003
     }
   },
   "warnings": [],
@@ -333,14 +333,14 @@
         "estimatedTokens": 0,
         "estimatedUsd": 0.0
       },
-      "billedUsd": 0.282047
+      "billedUsd": 0.6533522
     }
   ],
   "telemetry": {
-    "events": 342,
-    "matched": 224,
-    "matchedTableUsd": 34.6940772,
-    "matchedEventUsd": 34.6940772,
+    "events": 360,
+    "matched": 238,
+    "matchedTableUsd": 36.277674,
+    "matchedEventUsd": 36.277674,
     "unseen": {
       "web_search_tool": {
         "inputTokens": 419829,
@@ -353,14 +353,14 @@
         "costUsd": 0.3571104
       },
       "agent_classifier": {
-        "inputTokens": 16546,
+        "inputTokens": 17274,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 257094,
-        "outputTokens": 9231,
+        "cacheReadTokens": 269562,
+        "outputTokens": 9463,
         "thinkingTokens": 0,
-        "responses": 39,
-        "costUsd": 0.00884104
+        "responses": 41,
+        "costUsd": 0.00915452
       },
       "prompt_suggestion": {
         "inputTokens": 8085,
@@ -383,14 +383,14 @@
         "costUsd": 0.0617271
       },
       "compact": {
-        "inputTokens": 105680,
+        "inputTokens": 115182,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 1832871,
-        "outputTokens": 76567,
+        "cacheReadTokens": 2385457,
+        "outputTokens": 87706,
         "thinkingTokens": 0,
-        "responses": 7,
-        "costUsd": 2.3206342
+        "responses": 9,
+        "costUsd": 2.6919394000000003
       }
     }
   },
@@ -403,11 +403,11 @@
   "threadPosts": {},
   "branchLines": {
     ".json": 38,
-    ".md": 56,
+    ".md": 57,
     ".staged": 434,
     ".yml": 5,
     ".gitignore": 3,
-    ".ts": 1679,
+    ".ts": 1678,
     ".yaml": 277,
     ".sh": 1,
     ".tsx": 21,

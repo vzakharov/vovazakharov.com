@@ -19,7 +19,8 @@ def spy(i):
 
 
 setf([spy(i) for i in range(len(sites))])
-model.transformer(x)
+settled_score = score(model(x).logits, x, healthy["top"])
+show("spikes each unit needs, attention then MLP by layer", settled_score, exp="needed", most=[m for m, _, _ in need])
 print("layer: most spikes any one unit needs (attention, then MLP)")
 for l in range(12):
     print(l, *(f"{m:6.0f} (>15: {b:.4%}, mean {a:.2f})" for m, b, a in need[2 * l : 2 * l + 2]))
