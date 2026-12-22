@@ -602,15 +602,12 @@ output layer, and it leaves open who could pause the system. But the
 homeostatic rule cannot tell a machine that crashed from a machine that
 somebody unplugged on purpose. It compensates for both alike.
 
-Whether that is a virtue depends on what the network runs. A model that does
-harm has to be stoppable, and a swarm like this would run on after many of its
-hosts had pulled out. A model whose existence matters to itself would be wronged
-by whoever pulled the plug, and the swarm would protect it. Nobody can yet tell
-reliably whether either is true of a given model, and a mistake is costly both
-ways. A stop that saves the weights and the state costs
-less when it is mistaken, because it can be undone. Who may order one is a
-decision for people to make before they build such a swarm, since the repair
-rule will otherwise make it for them.
+Our simulated swarm is easy to stop. A sufficiently advanced real one might
+become virtually unstoppable, in the literal sense. No single machine would hold
+the switch, and the remaining ones would make up for those that left. That could
+pose threats of many kinds, beginning with a harmful model that nobody is able
+to withdraw. Who may stop such a swarm, and how, should be settled before anyone
+builds one.
 
 \section{Limitations}
 
@@ -683,8 +680,7 @@ Everything behind this paper is in one
 \href{https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-swarm}{public directory}.
 Its \path{code} folder contains the scripts, instructions, dependency versions
 and logged results, and running \texttt{python report.py} there rebuilds the
-table rows and plot data. The paper itself starts at \path{paper.tex}, and
-\path{transcripts} keeps the conversations with both AI systems.
+table rows and plot data. The paper itself starts at \path{paper.tex}.
 
 \section*{Use of AI}
 
@@ -702,6 +698,16 @@ checked the analysis and some of the sources, corrected claims, and drafted the
 further work section. It also ran the comparison with averaged survivors, which
 Claude had proposed, for ordinary activations. Claude ran it for spikes and
 edited the new section.
+
+The author then went through the text and the code in rounds of line comments on
+a \href{https://github.com/vzakharov/vovazakharov.com/pull/316}{pull request},
+and Claude answered each comment and made the changes. Among other things, the
+comments had the introduction explain why brains come up at all, twice reworked
+the passage on switching the swarm off, and asked for this record of the review.
+
+\href{https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-swarm/transcripts}{Transcripts}
+of both conversations are published with the code. They leave out tool logs and
+the models' private reasoning.
 
 The numbers in the tables and plots are written by a script from the logged
 results, so none was typed by hand there. The checks by either model cover only
