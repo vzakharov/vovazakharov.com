@@ -228,6 +228,30 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 - **rehearsal** (`brain`'s session) — the whole chain in a browser against a
   local Worker, and what it shows to be wrong: whom a being hunts, told to the
   page so its head follows them, then an evening's play as a script.
+- **standing still** (the lead) — on his word of the 23rd, his notes 1 and 2:
+  - one waiting for a portal runs about the rooms around it, neither to its door
+    nor away from it, and goes to it only for its minute, a hunter too;
+  - a hunter does not lunge at a quarry that stands still. It comes to just
+    short of a lunge, in sight where the walls let it, and stands, faceless; the
+    first step they take sets it off. Turning the head is no step: seeing it
+    there and not daring to walk is the point;
+  - so nobody is killed while away but by a lunge that had begun, and whoever
+    comes back with no address in the URL starts where they stood. An address
+    still leads where it says, or no link would work for a hunted player.
+- **matchboxes** — his notes 3 and 4. A matchbox is a thing of its own, a weapon
+  with ammunition:
+  - found with 1 to 10 matches in it; loose matches are found apart, one to
+    three, and go into a box, 40 to a box at most, so without a box they cannot
+    be taken. What lies in a room is the same to everybody;
+  - each is painted by its own roll, named by the room it was found in, and
+    keeps it for good: its room is its identity, so a rarity can be read off it
+    later with nothing stored;
+  - keys 1 to 9 take out the boxes in the order they were found, the same key
+    puts the one in hand away, and `X` goes. The row of them shows at a press
+    and fades; how many matches are left is said in the inventory alone, "the
+    matchbox is closed after all";
+  - an empty box stays, to be filled. A find costs its matches at the price of
+    one each.
 - **island** — a hunter follows whoever lit it out of the cube. Starts once the
   walk home is merged, since both change the same course. Decided:
   - it drops from the doorway to the sand and walks straight at them, round the
