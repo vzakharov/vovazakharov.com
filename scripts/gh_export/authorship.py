@@ -1,10 +1,8 @@
 """Who wrote a post: the login, and whether the agent or a human wrote it.
 
-`$GH_TOKEN` is the operator's own identity, so agent replies and human guidance
-arrive under one login and the agent's attribution footer is all that
-separates them. The footer is therefore **mandatory** on every agent-authored
-post — read here as a signal, not carried as a courtesy — and a post without one
-exports as a human's.
+`$GH_TOKEN` lets agents post under the operator's login. An attribution footer
+is **mandatory** on every agent post because exports count unsigned posts as
+human.
 """
 
 from __future__ import annotations
