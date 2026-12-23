@@ -83,6 +83,8 @@ export type Staging = Run &
     setting: Setting;
     age: number;
     portalNear: PortalsNear;
+    /** Whether the viewer has the room's phone in hand. */
+    offHook?: boolean;
   };
 
 /** An act: what it shows and sounds like at the instant staged. */

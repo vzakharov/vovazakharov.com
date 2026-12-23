@@ -8,11 +8,12 @@ export {
   type HeardBeing,
   type HeardBodies,
   type HeardShower,
+  type LetGo,
   type Living,
   type Reach,
 } from './bodies';
 export { bearingOf, samplesOf, type SoundCue, voicedOf } from './cues';
-export { whole } from './dsp';
+export { isWhole, piecework, whole } from './dsp';
 export {
   BEACH,
   gustAt,

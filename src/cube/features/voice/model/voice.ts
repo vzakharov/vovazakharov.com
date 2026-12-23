@@ -1,6 +1,13 @@
 import type { Seeded } from '@/kernel/shared/typings';
 
-import { among, type Dice, diceOf, type Some, span } from './chance';
+import {
+  among,
+  type Dice,
+  diceOf,
+  rollsUnder,
+  type Some,
+  span,
+} from './chance';
 
 /**
  * What the sound starts as: a throat's pulses; breath alone; a buzzer's
@@ -46,6 +53,9 @@ export type Voice = Timbre &
     /** Whether it comes out of a loudspeaker: a narrow band, an echo after it. */
     piped: boolean;
   };
+
+/** Something said in a voice. */
+export type Voiced = { voice: Voice };
 
 /** The deepest floor on which the voices are human. */
 export const HUMAN_TO = 49;
@@ -108,10 +118,16 @@ export const THROATS = {
   man: { hertz: [88, 135], tract: [0.92, 1.02] },
 } as const;
 
-const KINDS: Some<keyof typeof THROATS> = ['child', 'woman', 'man'];
+export type Throat = keyof typeof THROATS;
 
-const someone = (n: number, dice: Dice): Timbre => {
-  const { hertz, tract } = THROATS[among(KINDS, dice('throat'))];
+const KINDS: Some<Throat> = ['child', 'woman', 'man'];
+
+const someone = (
+  n: number,
+  dice: Dice,
+  who = among(KINDS, dice('throat')),
+): Timbre => {
+  const { hertz, tract } = THROATS[who];
   const high = dice('pitch');
   return {
     source: n >= WHISPERS_FROM && dice('whisper') < 0.25 ? 'whisper' : 'throat',
@@ -164,6 +180,19 @@ export function voiceOf(who: Speaker, n: number): Voice {
   return {
     ...(n > HUMAN_TO ? inhuman(dice) : voices[who]()),
     piped: who === 'building',
+    seed,
+  };
+}
+
+/**
+ * Whoever `seed` has call from floor `n`: a `who` where one is asked for, and
+ * past `HUMAN_TO` nothing with a throat.
+ */
+export function callerOf(n: number, seed: number, who?: Throat): Voice {
+  const dice = rollsUnder(diceOf(seed), 'caller');
+  return {
+    ...(n > HUMAN_TO ? inhuman(dice) : someone(n, dice, who)),
+    piped: false,
     seed,
   };
 }
