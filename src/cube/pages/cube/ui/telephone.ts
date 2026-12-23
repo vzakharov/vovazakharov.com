@@ -36,7 +36,8 @@ type OffHook = InRoomOf &
 /**
  * The phones that ring in the rooms, for the one hand that may answer them:
  * the player's own, so that a phone answered goes on ringing for everyone
- * else. The same ring has the same call for whoever answers it.
+ * else. The same ring has the same call for whoever
+ * answers it, but for their own name in it.
  */
 export type Telephone = Hushing &
   WithOffHook & {
@@ -61,6 +62,8 @@ type TelephoneOptions = Rated & {
   unring: (room: Room) => void;
   settingAt: (room: Room) => Setting;
   word: (path: string) => number;
+  /** The player's public name, null while they have none. */
+  nameOf: () => string | null;
 };
 
 /** Seconds from picking up to the first word, and from the last to the line going. */
@@ -100,6 +103,7 @@ export function telephone({
   unring,
   settingAt,
   word,
+  nameOf,
   rate,
 }: TelephoneOptions): Telephone {
   const works = piecework();
@@ -135,7 +139,7 @@ export function telephone({
       const { n, x, y } = pose;
       const room = { n, x, y };
       const seed = word(`phone/${roomKey(room)}/${ringing.ring}`);
-      const call = calling(callFor(n, seed), rate);
+      const call = calling(callFor(n, seed, nameOf()), rate);
       works.add(call);
       unring(room);
       clack();

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { counted } from './call';
-import { CALLS } from './calls';
+import { CALLS, NAMED_CALLS } from './calls';
 import { sounded, spelt } from './letters';
 import { worded } from './lexicon';
 import { isVowel, PHONES, SPECS } from './phone';
@@ -38,6 +38,7 @@ describe('worded', () => {
       ...Object.values(SCRIPT).flat(),
       ...DIGITS,
       ...CALLS.flatMap(({ lines }) => lines),
+      ...NAMED_CALLS,
       ...Array.from({ length: 100 }, (_, count) => counted(count)),
     ]
       .flatMap((line) => line.split(' '))
