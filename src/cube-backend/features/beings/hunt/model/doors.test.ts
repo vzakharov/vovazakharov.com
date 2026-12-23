@@ -13,6 +13,7 @@ import {
   senses,
   staged,
   standsIn,
+  ticked,
 } from './beings.test-kit';
 
 const { rolled, walls } = senses;
@@ -80,6 +81,18 @@ describe('a hunter at a door', () => {
     assert.equal(told.room, roomKey(door));
     assert.equal(told.toward, door.toward);
     assert.deepEqual(doorsAt(plan, walls, NOW + 1500), []);
+  });
+
+  it('comes out by the portal nearest a player who may hear it, so long as nobody sees that', () => {
+    const listener = standsIn({ n: 20, x: 300_000n, y: 200_000n });
+    const from = standsIn({ n: 20, x: 9000n, y: 400_000n });
+    const stage = staged([hunterAt(from, listener)], undefined, () => false);
+    const isBy = () => {
+      const pose = stage.shown.get('one')?.pose;
+      return pose !== undefined && distance(pose, listener) < 1;
+    };
+    ticked(stage, NOW, NOW + 3 * 3_600_000, isBy);
+    assert.ok(isBy(), 'never came');
   });
 
   it('names its prey by the body others see, and only on the prey’s floor', () => {

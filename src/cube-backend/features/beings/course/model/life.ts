@@ -32,8 +32,18 @@ export type Plan = z.infer<typeof PLAN>;
 /** The hole its quarry went down last: the room it is in, and the room under it. */
 const FALLEN = z.object({ room: ROOM, into: ROOM });
 
+/** What keeps a hunter off its quarry. */
+const WARD = z.object({
+  /** Whether its quarry is in a room of their own, where nothing has them. */
+  refuge: z.boolean().default(false),
+  /** When the match its quarry struck last burns out, in milliseconds since the epoch. */
+  burns: z.number().default(0),
+});
+
+export type Ward = z.infer<typeof WARD>;
+
 /** Everything a being is between two looks at it: one row of the object's storage. */
-export const LIFE = z.object({
+export const LIFE = WARD.extend({
   id: z.string(),
   /** The account of whoever lit it. */
   by: z.string(),
@@ -67,3 +77,6 @@ export type Life = z.infer<typeof LIFE>;
 /** Whether the quarry of `life` stands still at `now`, as far as it has heard. */
 export const isStill = ({ stirred }: Life, now: number): boolean =>
   now - stirred >= 1000 * STANDS_BY.still;
+
+/** Whether a match of its quarry's burns at `now`, as far as `life` knows. */
+export const isWary = ({ burns }: Life, now: number): boolean => now < burns;

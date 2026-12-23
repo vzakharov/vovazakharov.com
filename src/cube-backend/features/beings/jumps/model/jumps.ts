@@ -167,14 +167,16 @@ export function bestJump(
 /**
  * The portal door a walk of `least` to `most` rooms parts from `room`, as one
  * coming out of it goes: the likeliest short of the nearest portals, a wider
- * square of them read only where the ones close by are walled off. Null where
- * there is none in the widest.
+ * square of them read only where the ones close by are walled off, and of
+ * those that `may` be come out of alone. Null where there is none in the
+ * widest.
  */
 export function doorNear(
   rolled: RolledMaze,
   room: Room,
   least: number,
   most: number,
+  may: (far: Facing) => boolean = () => true,
 ): Facing | null {
   for (const reach of [1, 2, 4].map((wider) => wider * PORTAL_REACH)) {
     const doors = portalsNear(rolled, room, reach)
@@ -187,7 +189,8 @@ export function doorNear(
         return { far, from, likely: likelyRooms(rolled, room.n, from, room) };
       })
       .toSorted((a, b) => a.likely - b.likely);
-    const door = doors.find(({ from }) => {
+    const door = doors.find(({ far, from }) => {
+      if (!may(far)) return false;
       const rooms = roomsTo(rolled, from, room, most);
       return rooms >= least && rooms <= most;
     });

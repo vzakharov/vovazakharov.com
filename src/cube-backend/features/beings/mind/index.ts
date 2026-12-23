@@ -4,5 +4,5 @@ export {
   gaitOf,
   homing,
   rollsOf,
-  type Watched,
+  type Seen,
 } from './model/brain';

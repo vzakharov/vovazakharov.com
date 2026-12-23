@@ -170,7 +170,12 @@ export class Rooms {
     }
   }
 
-  /** Whether anyone is to know of a being in the room `key`. */
+  /** Whether anyone has the room `key` in sight. */
+  seen(key: string): boolean {
+    return (this.#rooms.get(key)?.watching.size ?? 0) > 0;
+  }
+
+  /** Whether anyone is to know of a being in the room `key`, in sight or in earshot. */
   watched(key: string): boolean {
     for (const viewer of this.#viewers) if (follows(viewer, key)) return true;
     return false;
