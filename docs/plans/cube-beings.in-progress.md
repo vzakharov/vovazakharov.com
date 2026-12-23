@@ -78,13 +78,11 @@ is quoted there, in a commit of its own, before anything changes for it.
   it drops to the sand and comes — else `/cube` with no fragment is a refuge.
 - **A balance is never always on screen**: he said that "devaluates the game".
   The inventory opens on `I`, or a button on a touch screen.
-- **The strike**: a match picked in the inventory comes up in the hands, and a
-  quick stroke of the mouse or finger (or `E` again) strikes it, anywhere. That
-  spends it (`strike`), and it burns 15 seconds, lighting a dark room a little
-  for whoever holds it. By a mannequin a price tag with the fine appears, and
-  holding the burning match to it is the `light`: the fine alone, for a player
-  whose struck match can still be burning. Two commands and not one, since most
-  matches will light nothing but a room.
+- **The strike**: one press of `E`. Anywhere it spends the match (`strike`),
+  which burns ten seconds and lights a dark room a little for whoever holds it;
+  by a mannequin, under a price tag with the fine, it sets it alight (`light`)
+  as well. A burning match is thrown away once it has lit something, or at the
+  end of its ten seconds, or with `X`, which puts an unlit one back in the box.
 
 Layers: matchbox seeding goes in `features/decor` (it needs the furniture's
 place, and features cannot import each other), read by page and server alike.
