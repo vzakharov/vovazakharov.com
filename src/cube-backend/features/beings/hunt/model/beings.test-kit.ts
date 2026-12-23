@@ -46,6 +46,8 @@ export const hunterAt = (
   aimed: null,
   fallen: null,
   loose: false,
+  refuge: false,
+  burns: 0,
   rests: 0,
 });
 
@@ -69,19 +71,29 @@ export type Stage = {
   shown: Map<string, Shown>;
   rows: Map<string, Life>;
   deaths: Array<{ account: string; death: Death }>;
+  /** How many sins their quarry was told of, each time. */
+  owed: number[];
   settled: string[];
+  /** The rooms their quarry has bought, by key. */
+  owned: Set<string>;
+  /** When the match their quarry struck last burns out. */
+  match: { burns: number };
 };
 
-/** Beings brought back from `rows`, before the eyes of whoever `watched` says. */
+/** Beings brought back from `rows`, before whoever `watched` says is to know of them, and by default sees them. */
 export function staged(
   rows: Iterable<Life> = [],
   watched: (room: string) => boolean = () => true,
+  seen = watched,
 ): Stage {
   const stage = {
     shown: new Map<string, Shown>(),
     rows: new Map([...rows].map((life) => [life.id, life])),
     deaths: new Array<{ account: string; death: Death }>(),
+    owed: new Array<number>(),
     settled: new Array<string>(),
+    owned: new Set<string>(),
+    match: { burns: 0 },
   };
   const beings = beingsOf({
     senses,
@@ -98,10 +110,16 @@ export function staged(
       if (pose === null || being === undefined) stage.shown.delete(id);
       else stage.shown.set(id, { pose, being });
     },
+    seen,
     watched,
     bodyOf: (account) => `body of ${account}`,
+    isOwn: (account, room) => account === 'who' && stage.owned.has(room),
+    burnsUntil: () => stage.match.burns,
     kill: (account, death) => {
       stage.deaths.push({ account, death });
+    },
+    owes: (_account, sins) => {
+      stage.owed.push(sins);
     },
     settle: (room) => {
       stage.settled.push(roomKey(room));

@@ -69,6 +69,13 @@ describe('a hunter whose quarry another has killed', () => {
     assert.equal(stage.beings.isHunted('who'), false);
   });
 
+  it('is a sin still, where the one that killed is atoned for', () => {
+    const { stage } = killed();
+    assert.deepEqual(stage.owed, [1]);
+    assert.equal(stage.beings.sins('who'), 1);
+    assert.equal(stage.beings.sins('another'), 0);
+  });
+
   it('wanders on while its quarry is on the island, or on a floor no portal leads to', () => {
     const { stage, now } = killed();
     const shallow = standsIn({ n: 5, x: 3n, y: 3n });

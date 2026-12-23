@@ -74,7 +74,7 @@ describe('the scene of a death', () => {
       ['9/4/5', 7],
     ]);
     const world = { ...UNALTERED, mannequins: stands };
-    const { mannequins } = clearedFor(world, { n: 9, x: 4, y: 4 });
+    const { mannequins } = clearedFor(world, { n: 9, x: 4n, y: 4n });
     assert.equal(mannequins.get('9/4/4'), null);
     assert.equal(mannequins.get('9/4/5'), 7);
     assert.equal(stands.get('9/4/4'), 12);

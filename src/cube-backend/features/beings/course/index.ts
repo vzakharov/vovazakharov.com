@@ -8,7 +8,14 @@ export {
   standing,
 } from './model/course';
 export { doorsAt } from './model/doors';
-export { isStill, LIFE, type Life, type Plan } from './model/life';
+export {
+  isStill,
+  isWary,
+  LIFE,
+  type Life,
+  type Plan,
+  type Ward,
+} from './model/life';
 export {
   DOUSING,
   FLAILING,

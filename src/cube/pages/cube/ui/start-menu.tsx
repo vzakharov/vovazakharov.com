@@ -14,6 +14,7 @@ import type COPY from '../config/messages/en.json';
 import { AccountDialog, type AccountWorded } from './account-dialog';
 import { onEscape } from './escape';
 import { GoogleButton } from './google-button';
+import { Sins } from './sins';
 import classes from './start-menu.module.scss';
 import { useHeld } from './use-account';
 import { useOwnsRooms, type WithTrips, YourRooms } from './your-rooms';
@@ -96,6 +97,7 @@ export function StartMenu({
             setAccountOpen(true);
           })}
       </nav>
+      <Sins {...pick(account, 'sins')} />
       {identity === null && (
         <section className={classes['signIn']}>
           <p>{account.why}</p>

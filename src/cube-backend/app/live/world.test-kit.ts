@@ -142,6 +142,7 @@ export function standing({ isLive = false, inhabited }: Standing = {}) {
     },
     isHunted: () => false,
     isStoodBy: () => false,
+    sins: () => 0,
     ignite: (lit) => {
       ignited.push(lit);
     },

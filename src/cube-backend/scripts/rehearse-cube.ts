@@ -1,10 +1,11 @@
 /**
  * Plays a mannequin's whole story in the browser, against the cube's Worker
  * on this machine: a match taken and struck, a mannequin set alight, followed
- * through a portal, put out on the shower floor, hunting and killing whoever
- * lit it, and walking home; then once more with the page closed for the kill. The clock leaps
- * between the scenes and goes slowly in them, since a page with no GPU draws
- * two frames a second and moves a body at most 0.1 s in each.
+ * through a portal, put out on the shower floor, standing by whoever lit it
+ * while they stand still or are away, killing them at a step, and walking
+ * home; then once more with the page closed in the middle of its lunge. The
+ * clock leaps between the scenes and goes slowly in them, since a page with no
+ * GPU draws two frames a second and moves a body at most 0.1 s in each.
  *
  *   pnpm rehearse:cube                 # frames to tmp/cube/rehearsal/
  *   pnpm rehearse:cube --out <dir>     # frames there instead
@@ -22,7 +23,13 @@ import { z } from 'zod';
 import type { Location, News } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { themeOf } from '@/cube/entities/theme';
-import { type Facing, type Room, roomAt, roomKey } from '@/cube/entities/world';
+import {
+  type Facing,
+  type Pose,
+  type Room,
+  roomAt,
+  roomKey,
+} from '@/cube/entities/world';
 import { matchboxIn } from '@/cube/features/decor';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 import type { Living } from '@/cube/features/sound';
@@ -71,6 +78,11 @@ const settings = await settingsOf(FLOOR, 40);
 const courseEnd = ({ plan }: Life): number =>
   plan.course.starts + 1000 * (plan.course.marks.at(-1)?.t ?? 0);
 
+/** Whether a being stands by its quarry, to go on at their first step: no other course takes an hour. */
+const isStandingBy = (life: Life): boolean =>
+  life.being.state === 'hunting' &&
+  courseEnd(life) - life.plan.course.starts > 3_600_000;
+
 /** All `page` has heard of one kind of news. */
 async function newsOf<Kind extends News['news']>(page: PlayerPage, kind: Kind) {
   const heard = await page.heard();
@@ -107,11 +119,11 @@ type Stage = Rig & {
   until: (at: number) => Promise<void>;
 };
 
-/** Has a new player take a match, strike it and light a mannequin: the `turn`th of each on the floor. */
+/** Has a new player take a match, strike it and light a mannequin, the `turn`th of each on the floor; they stand `at` it. */
 async function lit(
   { hurry, worldNow, player, shoot, until }: Stage,
   turn: number,
-): Promise<PlayerPage> {
+): Promise<{ page: PlayerPage; at: Pose }> {
   const page = await player();
   const box = nthIn(
     settings,
@@ -154,9 +166,9 @@ async function lit(
     },
     turn,
   );
-  await page.standAt(
-    eyeBy(mannequin.room, mannequinFeet(mannequin.found.chance), 0.18),
-  );
+  const { room, found } = mannequin;
+  const at = eyeBy(room, mannequinFeet(found.chance), 0.18);
+  await page.standAt(at);
   await page.press('KeyI');
   await page.click('Take a match');
   await until(worldNow() + 2500);
@@ -170,7 +182,17 @@ async function lit(
   await shoot(page, 'alight');
   await until(worldNow() + 3000);
   await shoot(page, 'it-runs');
-  return page;
+  return { page, at };
+}
+
+/** Has whoever stands on `page` step back, until the being that stands by them lunges. */
+async function steppedBack(page: PlayerPage): Promise<void> {
+  await page.hold('KeyS');
+  await once(
+    async () => (await beingSeenBy(page))?.being.state === 'lunging',
+    'It never lunged',
+  );
+  await page.release('KeyS');
 }
 
 /** Hurries the being on, a course at a time, until `isIt`, and stops the clock; null once it is gone. */
@@ -209,7 +231,7 @@ await rehearsed(async (rig) => {
   };
   const { shoot, until } = stage;
   await hurry(FROM, 1);
-  const page = await lit(stage, 0);
+  const { page } = await lit(stage, 0);
   const began = worldNow();
 
   // Behind it, to its first portal and through.
@@ -262,49 +284,46 @@ await rehearsed(async (rig) => {
     await shoot(page, `the-shower-${String(after)}`);
   });
 
-  // Hunting one player past another.
+  // Past another player, to stand by the one it hunts, there or away.
   const way = walkFrom(bath, 4);
   const [stands, watches] = [way.at(-1), way.at(-2)];
   assert.ok(stands !== undefined && watches !== undefined);
   await hurry(worldNow(), 0);
-  // With their back to the way it comes.
-  await page.standAt(
-    eyeOn(stands, 0.5, 0.5, [
-      0.5 - Number(watches.x - stands.x),
-      EYE_HEIGHT,
-      0.5 - Number(watches.y - stands.y),
-    ]),
-  );
+  const spot = eyeOn(stands, 0.5, 0.5, [
+    0.5 + Number(watches.x - stands.x),
+    0.9 * EYE_HEIGHT,
+    0.5 + Number(watches.y - stands.y),
+  ]);
+  await page.standAt(spot);
   const other = await rig.player();
   await other.standAt(eyeOn(watches, 0.2, 0.2, [0.7, 0.2, 0.7]));
-  await onTo(rig, ({ being }) => being.state === 'hunting');
+  assert.ok(await onTo(rig, isStandingBy));
+  await hurry(worldNow() + 60_000, SLOWLY);
+  await shoot(page, 'it-stands-by');
+  await shoot(other, 'it-stands-by-seen-by-another');
+  await page.leave();
+  await hurry(worldNow() + 600_000, 0);
+  await page.standAt(spot);
   await hurry(worldNow(), SLOWLY);
-  const shot = new Set<string>();
-  const onceOf = async (who: PlayerPage, what: string): Promise<void> => {
-    if (shot.has(what)) return;
-    shot.add(what);
-    await shoot(who, what);
-  };
-  await once(async () => {
-    const seen = await beingSeenBy(page);
-    if (seen?.being.state === 'lunging') {
-      await onceOf(page, 'lunging');
-      await onceOf(other, 'lunging-seen-by-another');
-    } else if (seen?.being.state === 'hunting') {
-      if (seen.pose.room === roomKey(watches)) {
-        await onceOf(other, 'hunting-past-another');
-      }
-      if (seen.pose.room === roomKey(stands)) await onceOf(page, 'come-in');
-    }
-    return (await newsOf(page, 'death')).length > 0;
-  }, 'It never killed');
+  await shoot(page, 'come-back-to-it');
+  assert.deepEqual(await newsOf(page, 'death'), []);
+
+  // One step, and the kill.
+  const stepped = worldNow();
+  await steppedBack(page);
+  await shoot(page, 'lunging');
+  await shoot(other, 'lunging-seen-by-another');
+  await once(
+    async () => (await newsOf(page, 'death')).length > 0,
+    'It never killed',
+  );
   const had = worldNow();
   await inTurn([0, 120, 240, 360, 480, 600], async (after) => {
     await until(had + after);
     await shoot(page, `the-kill-${String(after)}`);
   });
   await shoot(other, 'the-kill-seen-by-another');
-  say(`killed ${((worldNow() - wet) / 1000).toFixed(1)} s after the water`);
+  say(`killed ${((had - stepped) / 1000).toFixed(1)} s after the step`);
   // A page that opened a socket anew goes by the last it was given.
   const bodies = (await newsOf(page, 'welcome')).map(({ body }) => body);
   const prey = new Set(
@@ -347,21 +366,28 @@ await rehearsed(async (rig) => {
   await shoot(other, 'the-mannequin-again');
   await other.leave();
 
-  // Once more, the page closed.
+  // Once more, the page closed as it lunges.
   await hurry(worldNow() + 60_000, 1);
-  const absent = await lit(stage, 1);
+  const { page: absent, at: left } = await lit(stage, 1);
   await absent.leave();
-  const lightAt = worldNow();
+  assert.ok(await onTo(rig, isStandingBy));
+  await hurry(worldNow() + 600_000, 0);
+  await absent.standAt(left);
+  assert.deepEqual(await newsOf(absent, 'death'), []);
+  await hurry(worldNow(), SLOWLY);
+  await steppedBack(absent);
+  await hurry(worldNow(), 0);
+  await absent.leave();
+  const lunged = worldNow();
   await onTo(rig, () => false);
   say(
-    `over ${((worldNow() - lightAt) / 60_000).toFixed(1)} min after, the page closed`,
+    `over ${((worldNow() - lunged) / 60_000).toFixed(1)} min after the lunge, the page closed`,
   );
   await hurry(worldNow(), SLOWLY);
-  const [setting] = settings;
-  assert.ok(setting);
-  await absent.standAt(eyeOn(setting.room, 0.5, 0.5, [1, 0.3, 0.5]));
+  await absent.standAt(left);
   await shoot(absent, 'the-death-that-waited');
   const [first] = await absent.heard();
   const [death] = await newsOf(absent, 'death');
   say(`first it hears ${JSON.stringify(first)}, then ${JSON.stringify(death)}`);
+  assert.ok(death);
 });

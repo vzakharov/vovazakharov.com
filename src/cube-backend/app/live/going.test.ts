@@ -88,6 +88,7 @@ it('is no fall to the beings, who are told the player went out and came in', asy
       parted: nothing,
       isHunted: () => false,
       isStoodBy: () => false,
+      sins: () => 0,
       ignite: nothing,
       tick: () => null,
     }),
@@ -104,7 +105,8 @@ it('is no fall to the beings, who are told the player went out and came in', asy
   );
 });
 
-it('is open while a hunter is on its way, and shut once it stands by', async () => {
+/** A world where the owner of `LOT` has set the mannequin of `ELSEWHERE` alight, and stands there yet. */
+async function hunted() {
   const inhabited = beingsIn(await sensed(showerIn, SHOWER_FLOOR));
   const world = standing({ inhabited });
   const { at } = await mannequinOn(20);
@@ -113,19 +115,41 @@ it('is open while a hunter is on its way, and shut once it stands by', async () 
   await anna.ask({ do: 'take', room: '20/3/3' });
   await anna.ask({ do: 'strike' });
   assert.equal(await anna.ask({ do: 'light', room: '20/3/3' }), null);
-  assert.equal(await anna.ask(go), null);
+  return { world, anna };
+}
 
+/** Has `anna` be away for a day, and back in `room`; the answer is where the world says they left. */
+async function backIn(
+  { world, anna }: Awaited<ReturnType<typeof hunted>>,
+  room: Room,
+) {
   anna.close();
   world.restart();
   world.elapse(24);
   const back = await world.signedIn(ANNA);
-  const left = back.news('welcome')[0]?.left;
-  assert.equal(left?.room, '2/1/1', 'told of the room they went to');
-  assert.deepEqual([left.u, left.v, left.yaw], [0.5, 0.5, 0], 'at its board');
-  await back.stand(LOT);
+  await back.stand(room);
+  return { back, left: back.news('welcome')[0]?.left };
+}
+
+it('is shut while a hunter stands by, but for a match lit, and asking is no step', async () => {
+  const { world, anna } = await hunted();
+  const { back } = await backIn({ world, anna }, ELSEWHERE);
   const had = back.balance();
   assert.equal(await back.ask(go), 'stood-by');
   assert.equal(back.balance(), had);
   world.elapse(1);
-  assert.deepEqual(back.news('death'), [], 'asking is no step');
+  assert.deepEqual(back.news('death'), []);
+  // Nor is a step anybody's end by the light of a match.
+  assert.equal(await back.ask({ do: 'take', room: '20/4/3' }), null);
+  assert.equal(await back.ask({ do: 'strike' }), null);
+  assert.equal(await back.ask(go), null);
+});
+
+it('is open to one hunted from afar, and out of a room of their own', async () => {
+  const { world, anna } = await hunted();
+  assert.equal(await anna.ask(go), null);
+  const { back, left } = await backIn({ world, anna }, LOT);
+  assert.equal(left?.room, '2/1/1', 'told of the room they went to');
+  assert.deepEqual([left.u, left.v, left.yaw], [0.5, 0.5, 0], 'at its board');
+  assert.equal(await back.ask(go), null, 'nothing comes in');
 });

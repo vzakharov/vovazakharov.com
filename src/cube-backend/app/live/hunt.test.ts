@@ -29,6 +29,8 @@ it('has a mannequin set alight run, wait by whoever lit it while they are away, 
       ),
     );
   assert.deepEqual(states(), new Set(['lit']));
+  assert.equal(anna.news('welcome')[0]?.sins, 0);
+  assert.deepEqual(anna.news('sins'), [{ news: 'sins', sins: 1 }]);
 
   anna.close();
   world.restart();
@@ -39,6 +41,7 @@ it('has a mannequin set alight run, wait by whoever lit it while they are away, 
   const [welcome] = back.news('welcome');
   assert.equal(welcome?.left?.room, roomKey(room), 'told where they left');
   assert.equal(welcome.left.u, 0.5);
+  assert.equal(welcome.sins, 1);
   await back.stand(room);
   world.elapse(1);
   assert.deepEqual(back.news('death'), []);
@@ -48,6 +51,7 @@ it('has a mannequin set alight run, wait by whoever lit it while they are away, 
   world.elapse(1);
   const [died] = back.news('death');
   assert.equal(died?.death.pose.room, '20/3/3');
+  assert.deepEqual(back.news('sins'), [{ news: 'sins', sins: 0 }]);
   const entry = back
     .news('entries')
     .flatMap(({ entries }) => entries)

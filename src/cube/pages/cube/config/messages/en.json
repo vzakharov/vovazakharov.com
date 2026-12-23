@@ -24,6 +24,7 @@
     "burn": "Press {away} to throw it away",
     "light": "Press E to set on fire",
     "short": "More than you have",
+    "sin": "+ 1 sin",
     "tags": {
       "matchbox": "Matchbox",
       "match": "Match",
@@ -128,6 +129,7 @@
     "signIn": "Sign in"
   },
   "account": {
+    "sins": "Sins to atone: {sins}",
     "titleIn": "Your account",
     "titleOut": "Your account in the cube",
     "why": "Sign in to keep what you change in the world.",

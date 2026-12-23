@@ -22,6 +22,7 @@ import type { InHand, MatchOrder } from '@/cube/features/player';
 import type COPY from '../config/messages/en.json';
 import { matchesOf } from '../lib/carried';
 import { Cubles, type CublesDialog } from './cubles-mark';
+import { Sins, type WithSins } from './sins';
 import type { WithHeld } from './use-inventory';
 
 /** A matchbox, and a match by it. */
@@ -66,7 +67,8 @@ function Item({ mark, name, left, action }: ItemProps) {
 }
 
 type InventoryProps = CublesDialog &
-  WithHeld & {
+  WithHeld &
+  WithSins & {
     /** How the match in the player's hands is, null where there is none. */
     match: InHand['state'] | null;
     /** Hears what is to become of that match. */
@@ -81,6 +83,7 @@ export function Inventory({
   match,
   copy,
   cubles,
+  sins,
   onClose,
   onOrder,
 }: InventoryProps) {
@@ -135,6 +138,7 @@ export function Inventory({
                   balance: <Cubles sum={held.balance} label={cubles} />,
                 })}
               </Text>
+              <Sins {...{ sins }} />
             </>
           )}
         </Stack>

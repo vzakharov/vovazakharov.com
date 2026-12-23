@@ -29,13 +29,15 @@ export type Mark = z.infer<typeof MARK>;
  * milliseconds since the epoch, is read off its marks, so nothing moves it
  * between two looks. `room` is the frame its marks are in, `yaw` how it
  * stood when it set out, and `faces` how it turns once it has come to a stand
- * at the end, null where it keeps the way it came.
+ * at the end, null where it keeps the way it came. `isBackwards`, it is
+ * walked with its back to the way it goes.
  */
 export const COURSE = z.object({
   room: ROOM,
   starts: z.number(),
   yaw: z.number(),
   faces: z.number().nullable(),
+  isBackwards: z.boolean().optional(),
   marks: z.array(MARK).min(1),
 });
 
@@ -88,9 +90,16 @@ const MOVES = 1e-6;
 const towards = (from: number, to: number, k: number): number =>
   from + shortTurn(to - from) * smooth(k);
 
-const headingOf = (from: Mark, to: Mark, least: number): number | null => {
+/** How a body on a course is turned as it goes from `from` to `to`, null where it goes less than `least`. */
+const headingOf = (
+  { isBackwards = false }: Course,
+  from: Mark,
+  to: Mark,
+  least: number,
+): number | null => {
   const [east, south] = [to.east - from.east, to.south - from.south];
-  return Math.hypot(east, south) < least ? null : Math.atan2(south, east);
+  if (Math.hypot(east, south) < least) return null;
+  return Math.atan2(south, east) + (isBackwards ? Math.PI : 0);
 };
 
 type Stood = { faced: number; ends: number };
@@ -103,11 +112,13 @@ const turning = ({ faced, ends }: Stood, next: number, t: number): number =>
  * How a body that stands still `t` seconds in is turned: it keeps the way it
  * came while it turns to the way it goes next, or at the last to `faces`.
  */
-function stoodAt({ yaw, faces, marks }: Course, t: number): number {
+function stoodAt(course: Course, t: number): number {
+  const { yaw, faces, marks } = course;
   let came = { faced: yaw, ends: -LEANS };
   for (const [index, to] of marks.entries()) {
     const from = marks[index - 1];
-    const heading = from === undefined ? null : headingOf(from, to, MOVES);
+    const heading =
+      from === undefined ? null : headingOf(course, from, to, MOVES);
     if (from === undefined || heading === null) continue;
     if (to.t > t) return turning(came, heading, t);
     came = { faced: heading, ends: to.t };
@@ -120,7 +131,7 @@ function yawAt(course: Course, t: number): number {
   // follow a heading as it swings past its back would turn it about at once.
   const at = Math.max(t, Math.min(TURNS, runsFor(course)));
   const [from, to] = [markAt(course, at - LEANS), markAt(course, at + LEANS)];
-  const going = headingOf(from, to, STIRS) ?? stoodAt(course, at);
+  const going = headingOf(course, from, to, STIRS) ?? stoodAt(course, at);
   return towards(course.yaw, going, t / TURNS);
 }
 

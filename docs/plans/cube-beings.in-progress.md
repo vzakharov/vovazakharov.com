@@ -98,28 +98,11 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 
 ## What reading turned up
 
-- `src/cube-backend/entities/presence/model/{live-cube,rooms}.ts`: moves on
-  floors under 6 are dropped by `Rooms.move`; the client
-  (`pages/cube/ui/ visitors.ts`) connects from floor 6. Both change: the server
-  must know a hunted player's place anywhere, but players still see each other
-  from floor 7.
-- Containers: crate, cardboard-box, barrel, locker, desk, filing-cabinet,
-  lab-bench, wardrobe. `furnish.ts`'s unexported `stoodIn` gives
-  `{thing, quads}`; the largest upward quad of a crate is its top.
-- The pill is the precedent for a press and a hand: `play/model/aim.ts`,
-  `body/model/take.ts`, `hands/model/held.ts`; the mesh drops it through
-  `mesh.faces(taken)`.
-- `walker` swings by a clock, not by distance: `sin(seconds · 6)`. Running needs
-  a gait driven by distance covered.
-- Room cues are fire-and-forget and cannot move, so the scream needs a new
-  `Soundscape` handle (looped source, movable panner). `utter` and `voiceOf`
-  make the voice; `levelled` normalises, so loudness is set at playback.
 - No workflow is scheduled today. A `schedule:` on `deploy.yml` would publish
   all six sites, since its gate defaults to `all`.
 - The preview Worker is shared by both preview slots.
 - Capture scripts run their own `next dev` on a free port, whose origin the
   Worker refuses; a page-against-Worker test needs port 3000 and `wrangler dev`.
-- A second Drizzle schema needs `migrations-codegen.ts` extended.
 
 ## Rules for every builder
 
@@ -169,71 +152,9 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 
 ## Packages
 
-- **world** — `src/cube-backend/**` but for `features/beings`, `backends/cube/`,
-  `src/cube/features/account/`, and on the page `ui/use-account.ts`,
-  `account-dialog.tsx`, `sale-offer.tsx`, the socket half of `ui/visitors.ts`,
-  the copy about money.
-  - The object: `LiveCube` moves to `cube-backend/app`; Drizzle tables for the
-    ledger's entries, the day of the last gift, the last whereabouts of a
-    signed-in player and a death that waits; every command one transaction.
-    Sessions of 30 days, verified and renewed at `hello`.
-  - 100 cubles at the first `hello` of a UTC day to a balance of 400 or less, 15
-    times in any 30 days.
-  - `light` checks, in this order: signed in, alive, standing in that room or
-    one next to it, `mannequinIn`, a match of theirs still burning, `fineOf`
-    covered; then it takes the fine, writes the room's `mannequin` entry with no
-    beat, and calls `Beings.ignite`.
-  - `Rooms` carries beings on every floor and lets a page watch every floor;
-    players still see each other from floor 7 and hear from floor 6.
-  - The page: one socket from the walk's start, on the island too; `WorldLink`
-    over it; `Altered` into the mesh (rooms anybody bought), `goingOn` and
-    `lotSign` — a room somebody else bought says so on its board.
-  - `cubles` everywhere at the new rate; `giveCubles` through `free`, answered
-    on the preview alone.
-- **brain** — `src/cube-backend/features/beings/`. Pure modules first, then a
-  `Beings` that keeps its rows in the object's SQL and plugs into `LiveCube`
-  once `world` is merged. The seam is `Beings` and `Reach` in
-  `src/cube-backend/app/live/beings.ts`; a feature cannot import from `app`, so
-  it declares its own types, which those satisfy, and takes `showerIn` from
-  `Reach`.
+The first wave — world, brain, looks, hands, sound, death, ledger, rehearsal —
+is merged; what each was asked for is in this file at `b21bc6608`.
 
-- **looks** — `src/cube/features/happenings/model/{figures,shower}.ts` and new
-  files beside them, `src/cube/pages/cube/lib/{figures,visitors}.ts` and the
-  drawing half of `ui/visitors.ts`, `src/cube/scripts/` for its captures. The
-  shower; a gait by distance covered, walking and running, for players and
-  beings; flames, flailing, char, steam; the face. One entry for the page: a
-  body's quads from its track, its gait and its `being`.
-- **hands** — `src/cube/features/decor/` for where a matchbox lies,
-  `src/cube/features/player/{play,body,hand,hands,input}/` for taking it, the
-  match and the strike, the inventory's UI on the page.
-- **sound** — `src/cube/features/{sound,voice}/`, `shared/lib/acoustics.ts`. A
-  source that follows a body: the scream and the fire; the shower; the strike,
-  the flare, a match that does not catch; the lunge's stinger; running
-  footfalls.
-- **death** (`looks`' session) — `src/cube/features/player/scene/`,
-  `pages/cube/lib/start.ts`, a new file beside `ui/walk-outside.ts`.
-  - The scene: the being that has hold of the player is in front of the camera
-    whichever way they looked, level, and its open mouth comes on until it fills
-    the frame («zooming maximally»); then black. `kill` is raised at the
-    contact.
-  - The way back: the nearest room they bought, by floor first and then by rooms
-    across it, stood in as `arrivedOn` stands; owning none, the game from its
-    start, asleep on the sand. The URL's address is the new place's, not the
-    place of death. `risen` is sent once the scene has been watched through.
-  - A death that waited is the first thing seen: a browser holding a session
-    waits for its `welcome` before the start menu, no longer than a few seconds,
-    and plays the scene at the death's own pose.
-- **ledger** (`world`'s session, after its three small items) — `GET /ledger`;
-  the nightly workflow, which commits the server's entries to a `ledger` branch
-  and publishes nothing; the build baking that file into the page in place of
-  `NOTHING_CHANGED`; a `hello` that names the baked `seq` and is answered with
-  what is later alone; the privacy policy. The object keeps every entry: a copy
-  in the repo is no reason to forget one, and dropping them would make the
-  repo's branch a database. A `schedule:` runs from the default branch only, so
-  until the merge it is proven by a dispatch.
-- **rehearsal** (`brain`'s session) — the whole chain in a browser against a
-  local Worker, and what it shows to be wrong: whom a being hunts, told to the
-  page so its head follows them, then an evening's play as a script.
 - **standing still** (the lead, built) — on his word of the 23rd, his notes 1
   and 2:
   - one waiting for a portal runs about the rooms around it, neither to its door
@@ -268,14 +189,26 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
   are: during a walk the scream and the footsteps stay the only warning. What
   adds a sin wears a price tag of its own, which names the sin beside the
   cubles.
+- **refuge** (`brain`'s session) — his word on rooms of one's own:
+  - while its owner is in it, a hunter of theirs comes to the doorway, stands
+    outside and shows no face, however near they come. One that is inside when
+    they buy the room, or run into it, walks out: a room bought in time is a way
+    out of a chase. Somebody else's room shelters nobody, and their own is only
+    a room to a hunter while they are elsewhere;
+  - the room's border glows green underfoot, the map's green;
+  - while a match of theirs burns, ten seconds from the strike, a hunter that
+    sees them comes no nearer and does not lunge, though they walk, and backs
+    off where they come at it. A lunge once begun is not stopped: the match is
+    struck in time or not at all. Thrown away, it still counts its ten seconds,
+    since the server hears of the strike alone.
 - **your rooms** — the menu lists the rooms one owns, each a live picture drawn
   by the game's own renderer from where one would arrive, and a press goes
   there. The fare is a tenth of what that room costs, by the one curve: 9 cubles
   from floor 10 down. A day's gift buys eleven, a hunter needs minutes to come
   after, so a trip is worth it and not free of thought. The server charges it,
-  and refuses while a hunter stands by: going is a step, and a step is what it
-  waits for. One flat fare was beaten by floors 6 to 9, where a room is worth
-  thousands.
+  and refuses while a hunter stands by, unless one sets out from a room of one's
+  own: going is a step, and a step is what it waits for. One flat fare was
+  beaten by floors 6 to 9, where a room is worth thousands.
 - **island** — a hunter follows whoever lit it out of the cube. Starts once the
   walk home is merged, since both change the same course. Decided:
   - it drops from the doorway to the sand and walks straight at them, round the
@@ -303,18 +236,19 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 So five sessions at once, and a builder may start subagents. `death` and
 `ledger` wait for a session to finish and be archived.
 
-| Package                 | Branch                          | Session                            | State                                      |
-| ----------------------- | ------------------------------- | ---------------------------------- | ------------------------------------------ |
-| world, ledger           | `claude/cube-beings-world`      | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `c0d844900`; archived            |
-| brain, rehearsal        | `claude/cube-beings-brain`      | `session_016Z4TKmeT9R8NVbAvJTvmSb` | walk home merged; simulating the new rules |
-| looks, death            | `claude/cube-beings-looks`      | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived      |
-| hands                   | `claude/cube-beings-hands`      | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived            |
-| sound                   | `claude/cube-beings-sound`      | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done          |
-| matchboxes              | `claude/cube-beings-boxes`      | `session_016Z4TKpXDAjw8q9uwokudzo` | labels pushed at `53191ba16`; going        |
-| bought rooms on the map | `claude/cube-beings-bought-map` | a subagent of the lead's           | merged at `197dae0c5`                      |
-| cubles being spent      | `claude/cube-beings-spent`      | a subagent of the lead's           | going                                      |
-| your rooms              | `claude/cube-beings-rooms`      | `session_016Z4TKp6iWNkAS7mPG2T87q` | going                                      |
-| sins                    | the lead's own                  | the lead                           | going                                      |
+| Package                 | Branch                          | Session                            | State                                         |
+| ----------------------- | ------------------------------- | ---------------------------------- | --------------------------------------------- |
+| world, ledger           | `claude/cube-beings-world`      | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `c0d844900`; archived               |
+| brain, rehearsal        | `claude/cube-beings-brain`      | `session_016Z4TKmeT9R8NVbAvJTvmSb` | merged at `bf8849f9b`; rehearsing, simulating |
+| looks, death            | `claude/cube-beings-looks`      | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived         |
+| hands                   | `claude/cube-beings-hands`      | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived               |
+| sound                   | `claude/cube-beings-sound`      | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done             |
+| matchboxes              | `claude/cube-beings-boxes`      | `session_016Z4TKpXDAjw8q9uwokudzo` | labels pushed at `53191ba16`; going           |
+| bought rooms on the map | `claude/cube-beings-bought-map` | a subagent of the lead's           | merged at `197dae0c5`                         |
+| cubles being spent      | `claude/cube-beings-spent`      | a subagent of the lead's           | going                                         |
+| refuge, the lit match   | `claude/cube-beings-brain`      | brain's                            | merged at `bf8849f9b`; frames to come         |
+| your rooms              | `claude/cube-beings-rooms`      | `session_016Z4TKp6iWNkAS7mPG2T87q` | going                                         |
+| sins                    | the lead's own                  | the lead                           | merged at `a1685670e`                         |
 
 ## DRY notes
 
@@ -378,7 +312,14 @@ So five sessions at once, and a builder may start subagents. `death` and
   kill; a death that brings one to a room of theirs says so. The operator had
   taken his own room for a random place. A death that waited shows the killer
   once, though it has gone home to that very room since.
-- In flight: the rehearsal brought up to these rules, a film of the new attack.
+- Since `2f29ae926`: sins counted, the charred tag, the green border, the refuge
+  and the lit match. **An avenger had hardly ever reached a player who was
+  online**: the portal it comes out of near them must be one nobody sees, and it
+  was asked whether anybody hears it, which reaches 14 rooms. From water to
+  standing by on floor 10 took a median of 137 minutes with the page open, 14
+  with it closed; now the two are alike.
+- In flight: the rehearsal brought up to these rules, a film of the new attack,
+  the noun "hunter" renamed to "avenger" in the code by `brain`, last.
 - **What comes and goes in a room stays as it is.** A room that kept its
   mannequin was begun on a remark of his and stopped on his word. The mannequins
   standing among the furniture of eleven floors, which no match lights, are his
