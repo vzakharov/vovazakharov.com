@@ -39,8 +39,7 @@ export const DENIALS = [
   'short',
   'sold',
   'nothing-there',
-  'no-matchbox',
-  'has-one',
+  'no-match',
   'too-far',
   'dead',
   'not-here',
@@ -78,6 +77,11 @@ export const NEWS = z.discriminatedUnion('news', [
     session: z.string(),
     /** Cubles given for showing up today, where any were. */
     gift: CUBLES.optional(),
+    /**
+     * When the next gift may come, in milliseconds since the epoch, for a
+     * player who has had all of a month's.
+     */
+    giftsFrom: z.number().optional(),
   }),
   z.object({ news: z.literal('entries'), entries: ENTRIES }),
   z.object({ news: z.literal('death'), death: DEATH }),

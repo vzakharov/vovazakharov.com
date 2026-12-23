@@ -157,14 +157,14 @@
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 1106,
+    "chat": 1162,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 440,
+    ".md": 475,
     ".yaml": 0,
     ".ts": 679
   }
