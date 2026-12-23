@@ -3,9 +3,15 @@
 Needs what requirements.txt pins, and downloads Gemma 3 270M and WikiText-2 on
 the first run. `report.py` then writes the paper's tables and plots from
 results.jsonl. argv: how many experiments to run at once, by default one per
-core; each takes one thread and about 2 GB of memory.
+core; each takes one thread and about 2 GB of memory. Then, as `name=value`:
+
+- only=wear,route  run those scripts alone; their rows replace the logged ones
+- part=3/17        run every 17th experiment from the third, for one machine of
+                   several, leaving the rows in the directory `out` names
+- rows=DIR         run nothing; gather what the parts left under DIR
 """
 
+import json
 import os
 import subprocess
 import sys
@@ -14,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).parent
+RESULTS = HERE / "results.jsonl"
 SEEDS = (1, 2, 3)
 SENTENCES = (
     "There's something inside me that when the lights go out and",
@@ -32,19 +39,49 @@ runs += [["traffic.py", f"place={k}", f"need={need}"] for k in range(8) for need
 runs += [["roads.py", f"place={k}"] for k in range(4)]
 runs += [["endings.py", f"seed={s}"] for s in SEEDS]
 
-with tempfile.TemporaryDirectory() as tmp:
+opts = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
+at_once = next((int(a) for a in sys.argv[1:] if a.isdigit()), os.cpu_count())
+if opts.get("only"):
+    runs = [r for r in runs if r[0].removesuffix(".py") in opts["only"].split(",")]
+
+
+def run(out):
+    """Run this machine's part, each experiment's rows in a file of its own under `out`."""
+    part, parts = map(int, opts.get("part", "1/1").split("/"))
 
     def go(job):
         i, argv = job
-        env = dict(os.environ, OUT=f"{tmp}/{i:03d}.jsonl", T="1")
+        env = dict(os.environ, OUT=f"{out}/{i:03d}.jsonl", T="1")
         done = subprocess.run([sys.executable, *argv], cwd=HERE, env=env, capture_output=True, text=True)
         print(f"[{i + 1}/{len(runs)}]", *argv, "" if done.returncode == 0 else "FAILED\n" + done.stderr, flush=True)
         print(done.stdout, flush=True)
         return done.returncode
 
-    with ThreadPoolExecutor(int(sys.argv[1]) if len(sys.argv) > 1 else os.cpu_count()) as pool:
-        failed = any(list(pool.map(go, enumerate(runs))))
-    if not failed:
-        rows = "".join(p.read_text() for p in sorted(Path(tmp).glob("*.jsonl")))
-        (HERE / "results.jsonl").write_text(rows)
-sys.exit(failed)
+    with ThreadPoolExecutor(at_once) as pool:
+        return any(list(pool.map(go, list(enumerate(runs))[part - 1 :: parts])))
+
+
+def gather(rows):
+    """Put the rows under `rows` where the logged ones of their experiments were."""
+    files = sorted(Path(rows).rglob("*.jsonl"), key=lambda p: p.name)
+    if len(files) != len(runs):
+        sys.exit(f"{len(files)} of {len(runs)} experiments left rows under {rows}")
+    new = [line for p in files for line in p.read_text().splitlines(keepends=True)]
+    redone = {json.loads(line)["exp"] for line in new}
+    old = RESULTS.read_text().splitlines(keepends=True)
+    first = next(k for k, line in enumerate(old) if json.loads(line)["exp"] in redone)
+    kept = [line for line in old if json.loads(line)["exp"] not in redone]
+    RESULTS.write_text("".join(kept[:first] + new + kept[first:]))
+
+
+if "part" in opts:
+    out = Path(opts["out"]).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    sys.exit(run(out))
+if "rows" in opts:
+    gather(opts["rows"])
+else:
+    with tempfile.TemporaryDirectory() as tmp:
+        if run(tmp):
+            sys.exit(1)
+        gather(tmp)

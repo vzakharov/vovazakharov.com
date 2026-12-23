@@ -41,7 +41,18 @@ python run_all.py 1
 python report.py
 ```
 
-A successful full run replaces `results.jsonl`.
+A successful full run replaces `results.jsonl`, and `only=wear,route` reruns
+those scripts alone, replacing their rows.
+
+The `Research runs` workflow spreads the list over GitHub's runners instead of
+one machine's cores. From the repository root, dispatch it and gather what it
+uploaded:
+
+```sh
+gh workflow run research-runs.yml --ref "$(git branch --show-current)" -f only=wear,route
+gh run download <run-id> --dir tmp/rows
+python research/spiking-race/code/run_all.py only=wear,route rows=tmp/rows
+```
 
 The demo's side needs the site instead, set up as the repository's `README.md`
 says. From the repository root,

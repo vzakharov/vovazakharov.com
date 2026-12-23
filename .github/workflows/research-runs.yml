@@ -1,0 +1,62 @@
+name: Research runs
+run-name: Research runs · ${{ inputs.only || 'wear,route' }}
+
+# The spiking-race paper's experiments, spread over runners by hand. Each part
+# uploads its rows, which `run_all.py rows=<dir>` gathers into results.jsonl.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Scripts to rerun, comma-separated; empty runs them all
+        type: string
+        default: ''
+  # One-shot bootstrap, removed once it has registered the workflow.
+  push:
+    branches: [claude/price-newest-opus-w92ui0]
+    paths: ['.github/workflows/research-runs.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: research-${{ github.ref_name }}
+  cancel-in-progress: true
+
+env:
+  CODE: research/spiking-race/code
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: ${{ env.CODE }}/requirements.txt
+
+      - name: Install the pinned stack, CPU torch
+        run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch==2.16.0
+          pip install -r "$CODE/requirements.txt"
+
+      - name: Part ${{ matrix.part }} of the experiments
+        env:
+          ONLY: ${{ inputs.only || (github.event_name == 'push' && 'wear,route' || '') }}
+          PART: ${{ matrix.part }}/${{ strategy.job-total }}
+        run: python "$CODE/run_all.py" 2 "only=$ONLY" "part=$PART" "out=$CODE/rows"
+
+      - name: Upload the rows
+        uses: actions/upload-artifact@v4
+        with:
+          name: rows-${{ matrix.part }}
+          path: ${{ env.CODE }}/rows
+          if-no-files-found: error

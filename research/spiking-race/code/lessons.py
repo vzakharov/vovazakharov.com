@@ -8,23 +8,19 @@ to their first length, so a gate learns a direction and never grows louder.
 
 from brain import *
 
-# How many words wait at the end of a run.
-OFFERED = 4
-
-
 def arrive(logits, die, wanted=None):
-    """The word the winner of a run arrives at, out of those `logits` puts first.
+    """The word the winner of a run arrives at: `wanted`, the one a team raced for.
 
-    A likelier word has more wires leading to it, so it is reached more often. A
-    team takes `wanted` when it is among them. `logits` come from the brain with
-    nobody racing: the words are laid out before the run.
+    With nobody aiming it is any word, each as likely as the model finds it from
+    `logits`, which come from the brain with nobody racing.
     """
-    first = logits.topk(8 * OFFERED).indices.tolist()
-    offered = torch.tensor([i for i in first if not unraceable(tok.decode([i]))][:OFFERED])
-    if wanted is not None and wanted in offered:
-        return offered.new_tensor(wanted)
-    chance = logits.softmax(-1)[offered]
-    return offered[torch.multinomial(chance, 1, generator=die)[0]]
+    if wanted is not None:
+        return torch.tensor(wanted)
+    chance = logits.softmax(-1)
+    while True:
+        drawn = torch.multinomial(chance, 1, generator=die)[0]
+        if not unraceable(tok.decode([drawn.item()])):
+            return drawn
 
 
 # A gate whose input barely moves it would need a huge step; this share of its
