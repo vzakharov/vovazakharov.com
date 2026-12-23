@@ -161,3 +161,6 @@ are to be safe from them.)
 (Answered: no, only a reset of the world does.)
 
 > a small side one: let's mark purchased rooms on the map somehow
+
+> anther small one: when cubles are spent, there should be some visual
+> indication showing this as usually in games
