@@ -196,3 +196,7 @@ On rooms to go back to, on 23 December:
 > each switch to a room should cost something, suggest what you think is fair
 
 > also, wdyt, do we need to log somewhere the number of "it"s chasing you?
+
+> "sins to atone" lol
+
+> btw, when it's a "sin", as opposed to say just picking a match, let the price tag show differently
