@@ -2,7 +2,7 @@ items:
   - id: z-beings
     type: zone
     updated: [2026-12-23T18:22:01.000Z, agent:cube]
-    box: [10450, 7810, 3306, 3190, orange]
+    box: [10450, 7810, 3306, 3330, orange]
     icon: 🔥
     text: 'Built: the main event. Set a mannequin on fire, and once it has put itself out it comes for you'
   - id: being-img-matchbox
@@ -290,6 +290,13 @@ items:
     box: [12364, 10570, 380, yellow]
     icon: 💭
     text: 'Vova: “I love how what we created explores the topic of consequences. There are no monsters in the labyrinth (at least not currently) -- but you create ones with your actions”'
+    fresh: true
+  - id: being-img-boxes
+    type: image
+    updated: [2026-12-23T18:30:01.000Z, agent:cube]
+    box: [12774, 10570, 954]
+    src: images/beings-boxes.webp
+    text: 'Coming next: twenty matchboxes from twenty rooms. Each room rolls its own picture, pattern, frame and nonsense name. Nobody drew any of them'
     fresh: true
   - id: l-being-jumpscare
     type: line
