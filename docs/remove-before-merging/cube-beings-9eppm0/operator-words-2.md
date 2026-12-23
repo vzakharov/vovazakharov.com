@@ -172,3 +172,5 @@ are to be safe from them.)
 > side question, in "cheated_to" mode, does any of this work?
 
 > btw, I just "died", and I don't think the game started, I just popped up in a random location (this is unrelated to cheated_to, I wasn't using it)
+
+> btw, what will happen with already frozen "hunters" (assuming they freeze in spot but remain "beings") once the "keep chasing" deploy rolls out? do they start chasing?
