@@ -99,13 +99,41 @@ agent on Opus, readers on Sonnet. No merge to `main`: a preview slot is enough.
 1. **Where the showers are**: the bathroom stood on 43 and the attic on 13 when
    this run began. Answered: on 13 (below).
 2. **Fine**: 50 cubles from floor 10 down, appreciating as rooms do.
-3. **500 is a lifetime total** of showing-up gifts per account.
+3. **The day's gift**: asked as a lifetime total of 500, answered otherwise
+   (below).
 4. **Browser wallets are dropped**, balances and rooms move to the server, and
    `cube.giveCubles()` answers only on the preview Worker.
-5. **The "bug-feature"**: striking needs a matchbox with matches left; the match
-   is in the right hand and the box simply appears in the left.
+5. **The "bug-feature"**: the match is in the right hand and the box simply
+   appears in the left. Asked with "a matchbox with matches left"; answered
+   below.
 
-Answers, so far to the first alone, with the board's grid of floors attached:
+He never saw the first asking, which went out in the middle of a turn: what he
+is to answer goes at a turn's end.
+
+On the money, the wallets and the matches:
+
+> > The 500 cubles of daily gifts is a lifetime total per account, not a cap
+> > that refills as you spend
+>
+> not sure I understand, but I think the mechanics is pretty simple: every new
+> logon on a day, if balance <= 400, balance = balance+100. am I missing smth?
+
+> > Wallets kept in the browser go away. Balances and rooms move to the server,
+>
+> yes; to the server and, on sync, to the repo. The
+> taking-it-from-repo-or-if-overriden-by-server (for any thing held in both)
+> part should be DRY
+
+> > you need a real matchbox with matches left
+>
+> no need for "matches left" -- the matchbox is closed after all
+
+So: the gift is his rule to the letter, and 401 to 500 gets nothing; everything
+held in both places is one kind of entry, overlaid one way (§ "Design"); and a
+matchbox has no count anywhere — having one is enough, for good, its label's
+"100 matches" being a label.
+
+On floors 13 and 43, with the board's grid of floors attached:
 
 > 13/43: so this cube board part is outdated?
 
@@ -136,11 +164,18 @@ from its shower with a player still behind it.
 - **The session is kept in the browser**, 30 days, renewed by each hello:
   otherwise nobody returning is known in time to be shown their death. Checked
   with `crypto.subtle.verify`, never `===`.
-- **The world's changes are a log**, each with a growing `seq`: a matchbox
-  taken, a room sold, a mannequin gone from its room, a mannequin settled back
-  for good. The nightly bakes the log into the page as a ledger up to a `seq`;
-  the socket sends what came after. A client folds both into one state, so the
-  world is still a pure function of place, clock and ledger.
+- **One ledger, held in two places.** Everything lasting — a matchbox taken, a
+  room sold and to whom, a mannequin out or settled, a player's balance and what
+  they carry — is an `Entry` about one thing, with a `seq` that grows with every
+  write. The object keeps them in one table by what each is about; the nightly
+  copies them to the repo; a page starts from the repo's and lays the server's
+  over them, and of two entries about one thing the later stands. That is
+  `overlaid`, the only place that rule is written. It beat a log of events
+  folded per kind, which needed a second mechanism for balances and never stops
+  growing. Server-only, because the ledger is public: the day of a player's last
+  gift, where they last stood, a death that waits, who a being hunts.
+- **One matchbox a player**: a second would be no use, and would be gone from
+  the world for the next person.
 - **`appreciated(base, n)`** in `entities/world` is the one price curve:
   `max(base, round(base · 10⁷ / 8^(n − 2)))`. Room base 100, matchbox 10,
   fine 50. The floor from which it is flat is then 10 for all three.
@@ -261,7 +296,7 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
     wallets, gifts, holdings, what is carried, the change log, the last
     whereabouts of a signed-in player and a death that waits; every command one
     transaction. Sessions of 30 days, verified and renewed at `hello`.
-  - 100 cubles at the first `hello` of a UTC day, 500 in all per account.
+  - 100 cubles at the first `hello` of a UTC day to a balance of 400 or less.
   - `light` checks, in this order: signed in, alive, standing in that room or
     one next to it, `mannequinIn`, a match left, `fineOf` covered; then it takes
     the fine and the match, logs `gone`, and calls `Beings.ignite`.
@@ -335,9 +370,9 @@ So five sessions at once, and a builder may start subagents. `death` and
 ## DRY notes
 
 - One price curve for rooms, matchboxes and fines; one presence channel and one
-  track for players and beings; one `figureAt` for every mannequin; one change
-  log read by socket and nightly alike; one schedule for showers, asked by the
-  page for now and by the brain for later.
+  track for players and beings; one `figureAt` for every mannequin; one ledger,
+  overlaid one way, for the repo's and the server's alike; one schedule for
+  showers, asked by the page for now and by the brain for later.
 - Not shared: the brain's A\* and the doorways' breadth-first search, which
   reads native passages only and stops at a dozen steps.
 
