@@ -170,3 +170,5 @@ are to be safe from them.)
 > and (before we implement differently), what will they do next? just stop?
 >
 > side question, in "cheated_to" mode, does any of this work?
+
+> btw, I just "died", and I don't think the game started, I just popped up in a random location (this is unrelated to cheated_to, I wasn't using it)
