@@ -6,6 +6,12 @@
       "about": "Race the team beside the crowd, writing the word only in runs it wins",
       "verdict": 0.9,
       "why": "Taken as proposed, \"I think this makes sense\", though it left out what the operator cared about most: that a busy route should cost the racers on it. They asked for collisions and a sweep of penalties to be tested together with it."
+    },
+    {
+      "comment": 5031931815,
+      "about": "Let the quickest of the twenty routes set how long a word lasts",
+      "verdict": 0.8,
+      "why": "Taken in chat with an \"okay\", once the summary said it would be run together with a team whose every run makes its track busier. That second half was the operator's own question, which the proposal had not asked."
     }
   ]
 }
