@@ -192,6 +192,10 @@ So prices end in nines from 10 cubles up (99 a room, 49 a mannequin, 1 a match),
 one press strikes the match and sets the mannequin on fire, and the tag reads
 "Arson".
 
+Later, there still:
+
+> "Arson" or "Immolate", wdyt?
+
 On the fine, asked whether 50 is right:
 
 > let's artefact this with some dials; same for room price (all in one artefact)
@@ -258,6 +262,78 @@ So the scream is settled: a gasp and one held cry that tears and breaks, with no
 syllables, every one rolled anew from the mannequin, when it was lit and the
 turn, in a throat that stays the mannequin's own. He has judged it dry, not yet
 in the scene.
+
+Then, there too, on what he remembered of an older build:
+
+> btw... unrelated but.. at some point, we created a lot of "soundscapes" with
+> babies crying, women wailing, etc. (just as background sounds); I never saw it
+> in implementation -- was it just lost.
+
+And, told that the calling, laughing, humming and number-reading voices are in
+the live code with nothing that plays them, and that no crying or wailing was
+found anywhere:
+
+> let's place them on the ringing-phone happenings (you pick up the phone, hear
+> this on the other side). they are not pre-rendered are they? we can come up
+> with like a big-ish catalogue of what can be uttered?
+>
+> no need for new sounds besides those already implemented
+
+To the `looks` session, on the run, twice, the second time with a photo of a
+runner's high knees:
+
+> I'm looking for a less anatomical kind of running, more minecraft-y one, you
+> know?
+
+> let's make the run more like this ("с высоким подниманием бедра")
+
+And on the face:
+
+> no smiling, it makes it look cheap
+
+> the opened mouth is good, suggest its approaching the camera (face), zooming
+> maximally
+
+To the `world` session, on the signs of rooms:
+
+> let's drastically decrease the sizes of plagues. One has to come close to even
+> be able to read what's on them (this is pre-existing but still), and when sold
+> they should say "property of <public hash>", and bordered in grey
+
+On how that hash is spelled, "a question for the lead, perhaps", which `world`
+answered:
+
+> oh, speaking of fruvfruv 🙂 ages ago, I had this
+> [little fun, pointless project](https://github.com/vzakharov/dahnencode)
+>
+> what would it take for us to have hashes used this way (without importing the
+> package ofc, just implementing it inside)
+
+> > One decision for you: your README's own example is mother-fucker, and here a
+> > player would keep such a name for good, on a plaque everyone can see. I'd
+> > skip a short list of rude syllables, but leaving them in is also a legitimate
+> > choice.
+>
+> don't be that guy :)
+>
+> > Uniqueness: two words give 16 trillion names.
+>
+> what about 3+6 (mey-buzbof)?
+
+And on numbering rooms:
+
+> btw, while we're at it, let's number each room, so we can say "room #...,
+> property of ..." (or for sale if not anyones), and it should follow the rule of
+> rooms close to each other having closer numbers (to the feasible degree). is
+> there any numbering system that would allow that?
+
+> > Where it falls short: some neighbours will have very different numbers.
+>
+> unrelated but: isn't it also somehow correlating with our "most one door at a
+> cross" principle, hence giving a clue when you meet two such rooms?
+
+So a room's number is its place on a Hilbert curve through its floor, and a jump
+in the numbers does mark a big cross.
 
 On floors 13 and 43, with the board's grid of floors attached:
 

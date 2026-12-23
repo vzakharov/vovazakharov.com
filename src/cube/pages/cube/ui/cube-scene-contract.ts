@@ -22,10 +22,18 @@ import type { WithVisitors } from './visitors';
 /** An eye outside the cube and the lens it sees through. */
 export type OutsideEye = { outside: Outside; lens: OutsideLens };
 
+/** What is in the rooms for one frame alone, each quad in its own room's frame. */
+export type Moving = { moving: readonly Quad[] };
+
+/** Drawn, or walked, by a clock of its own. */
+export type Clocked = {
+  /** The instant a frame is drawn at, in milliseconds since the epoch. */
+  now: () => number;
+};
+
 /**
  * What one frame draws: the eye's pose, the pill taken, if any, and
- * `moving`, what is in the rooms for this frame alone, each quad in its own
- * room's frame. An eye outside the cube is `outside`, its pose then kept for
+ * what moves in the rooms. An eye outside the cube is `outside`, its pose then kept for
  * its return, and sees through `lens`, `OUTSIDE_LENS` where none is given.
  * An eye on floor 1 given a `lens` sees through it too, in its floor's
  * place: the eye getting used to the doorway's light. The ladder stands at
@@ -36,9 +44,9 @@ export type OutsideEye = { outside: Outside; lens: OutsideLens };
 type Frame = Posed &
   Partial<OutsideEye> &
   Laddered &
-  AtHand & {
+  AtHand &
+  Moving & {
     taken: InRoomOf | null;
-    moving: readonly Quad[];
   };
 
 /**
@@ -55,7 +63,8 @@ export type WithOffHook = { offHook: () => Room | null };
 export type CubeOptions = Building &
   WithAltered &
   WithOffHook &
-  WithVisitors & {
+  WithVisitors &
+  Clocked & {
     start: Pose;
     onFrame: FrameHook;
     /**
@@ -63,8 +72,6 @@ export type CubeOptions = Building &
      * where the eye drawn is: the outside eye when it is outside.
      */
     onHeard: (heard: readonly Heard[], at: Whereabouts) => void;
-    /** The instant a frame is drawn at, in milliseconds since the epoch. */
-    now: () => number;
     /** Hears that the browser has no WebGPU; nothing is drawn then. */
     onUnsupported: () => void;
   };
