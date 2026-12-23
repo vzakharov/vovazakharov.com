@@ -82,6 +82,8 @@ export const NEWS = z.discriminatedUnion('news', [
   z.object({
     news: z.literal('welcome'),
     player: BYTES_32,
+    /** The presence id of the page's own body, which a being's `prey` may name. */
+    body: z.string(),
     /** A session to keep in place of the one the page said hello with. */
     session: z.string(),
     /** Cubles given for showing up today, where any were. */

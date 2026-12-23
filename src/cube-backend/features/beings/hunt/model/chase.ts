@@ -11,6 +11,7 @@ import {
   LUNGE,
   PACE,
   route,
+  runsFor,
   sampled,
   type Senses,
   standing,
@@ -132,16 +133,19 @@ function closing(
   }
   const gait = { ...gaitOf(life), sidesPerSecond: PACE.lunging };
   const { u, v } = quarry;
+  const course = threaded(at, steps, { u, v }, gait, now);
+  // It bares its face to one it sees; past a leaf or a corner it walks on.
+  const isSeen =
+    steps.every(({ hasLeaf }) => !hasLeaf) &&
+    runsFor(course) * PACE.lunging <= LUNGE.straight * far;
+  if (!lunges && !isSeen) return null;
   return {
     life: {
       ...life,
       being: lunges ? being : { state: 'lunging', since: now },
       aimed: quarry,
       legs: legs + 1,
-      plan: {
-        course: threaded(at, steps, { u, v }, gait, now),
-        next: { do: 'look' },
-      },
+      plan: { course, next: { do: 'look' } },
     },
     death: null,
   };

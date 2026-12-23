@@ -6,6 +6,7 @@ export {
   sampled,
   standing,
 } from './model/course';
+export { doorsAt } from './model/doors';
 export { LIFE, type Life, type Plan } from './model/life';
 export {
   DOUSING,

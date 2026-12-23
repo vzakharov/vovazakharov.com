@@ -2,7 +2,9 @@
  * Lights mannequins floor by floor with the clock running fast, and says what
  * becomes of them: jumps and minutes to the shower, and from there to a player
  * who is offline, stands, walks on or runs, the longest a decision took, and
- * how many were still at it when the simulated days ran out.
+ * how many were still at it when the simulated days ran out. For a player who
+ * runs after it to the water, it says how many could have kept behind it by how
+ * late they were at its doors, each leading elsewhere once its minute is over.
  *
  *   pnpm beings:simulate [--floors 2,6,13,20,30,45,60] [--each 10] [--days 3]
  *                    [--as offline,stands,walks,runs] [--seed 0] [--dry] [--trace]
@@ -14,10 +16,13 @@ import { parseArgs } from 'node:util';
 import type { Location } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import {
+  type Facing,
+  farSideOf,
   maze,
   mazeDoored,
   opens,
   planted,
+  PORTALS,
   type Room,
   roomAt,
   roomKey,
@@ -26,6 +31,7 @@ import {
 } from '@/cube/entities/world';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
+import { Rooms } from '@/cube-backend/entities/presence';
 import { beingsOf, type Life, sensed } from '@/cube-backend/features/beings';
 
 const PLAYERS = ['offline', 'stands', 'walks', 'runs'] as const;
@@ -85,11 +91,31 @@ function chances(seed: number): () => number {
 type Run = {
   ignited: number;
   jumps: number;
+  /** The seconds after it a player may be at every door on its way to the water and still follow. */
+  slack: number;
   doused: number | null;
   hops: number;
   killed: number | null;
   slowest: number;
 };
+
+const isSameWay = (a: Facing | null, b: Facing | null): boolean =>
+  a === b ||
+  (a !== null &&
+    b !== null &&
+    roomKey(a) === roomKey(b) &&
+    a.isEast === b.isEast &&
+    a.toward === b.toward);
+
+/** Seconds past `at` for which `door` leads where it does at `at`. */
+function leadsFor(door: Facing, at: number): number {
+  const { periodMs } = PORTALS;
+  const led = farSideOf(door, at);
+  let turns = (Math.floor(at / periodMs) + 1) * periodMs;
+  while (isSameWay(led, farSideOf(door, turns)) && turns < at + 10 * periodMs)
+    turns += periodMs;
+  return (turns - at) / 1000;
+}
 
 /** Counts into `run` what `life`, just stored, has come to since `was`. */
 function counted(run: Run, was: Life, life: Life): void {
@@ -98,6 +124,12 @@ function counted(run: Run, was: Life, life: Life): void {
   if (roomAt(course.room).n !== roomAt(was.plan.course.room).n) {
     if (run.doused === null) run.jumps += 1;
     else run.hops += 1;
+  }
+  const { next: led } = was.plan;
+  if (run.doused === null && led.do === 'through' && life !== was) {
+    const { room, isEast, toward } = led.door;
+    const door = { ...roomAt(room), isEast, toward };
+    run.slack = Math.min(run.slack, leadsFor(door, course.starts));
   }
   if (being.state === 'doused') run.doused ??= being.since;
   if (values.trace) {
@@ -124,6 +156,7 @@ function ran(
   const run: Run = {
     ignited,
     jumps: 0,
+    slack: Infinity,
     doused: null,
     hops: 0,
     killed: null,
@@ -131,6 +164,12 @@ function ran(
   };
   let last: Life | null = null;
   let [at, was]: [Room, Room | null] = [room, null];
+  const rooms = new Rooms();
+  const page = player === 'offline' ? null : rooms.join('who', nothing);
+  const stand = (): void => {
+    page?.move({ pose: standsIn(at), watch: [roomKey(at)] });
+  };
+  stand();
   const beings = beingsOf({
     senses,
     rows: {
@@ -142,7 +181,8 @@ function ran(
       drop: nothing,
     },
     show: nothing,
-    watched: (key) => player !== 'offline' && key === roomKey(at),
+    watched: (key) => rooms.watched(key),
+    bodyOf: () => null,
     kill: (_, death) => {
       run.killed = death.at;
     },
@@ -176,11 +216,15 @@ function ran(
     if (now >= moved + stride) {
       [was, at] = [at, strolled(at, was, chance())];
       moved = now;
+      stand();
       beings.whereabouts('who', standsIn(at), now, false);
     }
   }
   return run;
 }
+
+/** How late at a door, in seconds, a player running after a being may be. */
+const LATE = [1, 3, 6, 12, 25];
 
 const middle = (numbers: readonly number[]): string => {
   const sorted = numbers.toSorted((a, b) => a - b);
@@ -235,6 +279,7 @@ for (const player of PLAYERS.filter((name) => asked.has(name))) {
         `to water ${middle(doused)} min,`,
         `then jumps ${middle(runs.map(({ hops }) => hops))},`,
         `to the kill ${middle(killed)} min;`,
+        `within ${LATE.map((late) => `${late} s ${runs.filter(({ slack }) => slack >= late).length}`).join(', ')} still behind it;`,
         `not doused ${each - doused.length}, not killed ${each - killed.length} of ${each};`,
         `slowest look ${middle(runs.map(({ slowest }) => slowest))} ms`,
       ].join(' '),

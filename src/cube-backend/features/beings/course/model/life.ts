@@ -1,17 +1,10 @@
 import { z } from 'zod';
 
-import { BEING, LOCATION } from '@/cube/shared/backend-protocol';
+import { BEING, LOCATION, WAY_THROUGH } from '@/cube/shared/backend-protocol';
 
 import { COURSE } from './course';
 
 const { room: ROOM } = LOCATION.shape;
-
-/** A door as gone through: its wall by the room west or north of it, and the way. */
-const DOOR = z.object({
-  room: ROOM,
-  isEast: z.boolean(),
-  toward: z.union([z.literal(1), z.literal(-1)]),
-});
 
 /**
  * What a course ends in: a `look` around for the next, a `door` leading to
@@ -20,7 +13,7 @@ const DOOR = z.object({
  */
 const NEXT = z.discriminatedUnion('do', [
   z.object({ do: z.literal('look') }),
-  z.object({ do: z.literal('through'), door: DOOR }),
+  z.object({ do: z.literal('through'), door: WAY_THROUGH }),
   z.object({ do: z.literal('come-out'), at: LOCATION }),
   z.object({ do: z.literal('douse') }),
   z.object({ do: z.literal('hunt') }),

@@ -36,6 +36,7 @@ async function welcomed() {
   server.tell({
     news: 'welcome',
     player: ME.id,
+    body: 'me',
     session: 'renewed',
     gift: 100,
   });
@@ -125,9 +126,14 @@ describe('the page’s end of the world', () => {
       session: 'yours',
     });
     // A welcome still under way for the last one changes nothing.
-    server.tell({ news: 'welcome', player: ME.id, session: 'late' });
+    server.tell({
+      news: 'welcome',
+      player: ME.id,
+      body: 'me',
+      session: 'late',
+    });
     assert.equal(world.purse(), null);
-    server.tell({ news: 'welcome', player: YOU, session: 'yours' });
+    server.tell({ news: 'welcome', player: YOU, body: 'me', session: 'yours' });
     assert.deepEqual([...(world.purse()?.holdings.keys() ?? [])], ['3/0/1']);
   });
 

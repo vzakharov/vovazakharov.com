@@ -4,8 +4,10 @@ import {
   type Location,
   type Movement,
   type Presence,
+  type Pushed,
 } from '@/cube/shared/backend-protocol';
 import {
+  type Ajar,
   type Pose,
   type Quad,
   type Room,
@@ -21,6 +23,7 @@ import type { Player } from '@/cube/features/player';
 import type { SoundCue } from '@/cube/features/sound';
 
 import { inEyeRoom } from '../lib/eye-room';
+import { doorsKept, pushedOpen } from '../lib/pushed-doors';
 import {
   type Body,
   bodyOn,
@@ -61,6 +64,8 @@ const isStill = (was: Location, now: Location): boolean =>
  */
 export function visitors(world: World, hear: (cue: SoundCue) => void) {
   const tracks = new Map<string, Track>();
+  /** The doors each being has thrown open, kept past its own going. */
+  const doors = new Map<string, Pushed[]>();
   let ear: Pose | null = null;
   let rooms = EMPTY;
   let audible = EMPTY;
@@ -83,7 +88,15 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
       : isWatched && seesPlayers(from.n, room.n);
   };
 
+  /** Keeps the doors of the being `id`, told of with `pushed`. */
+  const swing = (id: string, pushed: readonly Pushed[]): void => {
+    const kept = doorsKept(doors.get(id) ?? [], pushed, Date.now());
+    if (kept.length === 0) doors.delete(id);
+    else doors.set(id, kept);
+  };
+
   const follow = ({ id, pose, step, being }: Presence): void => {
+    swing(id, being?.doors ?? []);
     if (pose === null || ear === null) {
       tracks.delete(id);
       return;
@@ -114,6 +127,7 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
     if (world.epoch() === epoch) return;
     epoch = world.epoch();
     tracks.clear();
+    doors.clear();
     sent = null;
   };
   const send = (movement: Movement): void => {
@@ -178,6 +192,11 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
       audible = EMPTY;
       send({ pose: locationOf(sill), ashore: true, watch: [], listen: [] });
     },
+    /** The door a being throws open before the eye at `epochMs`, if any. */
+    ajar: (epochMs: number): Ajar | null =>
+      ear === null
+        ? null
+        : pushedOpen([...doors.values()].flat(), ear, seen, epochMs),
     /** Everybody in the rooms watched, where they are drawn. */
     bodies: (): Body[] => [...standing(tracks, performance.now())],
     positions: (n: number) => onFloor(tracks.values(), n, performance.now()),
@@ -186,10 +205,11 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
       const quads: Quad[] = [];
       const fires: Firelight[] = [];
       const now = performance.now();
-      const players: Whoever[] = [...tracks.values()].flatMap(
-        ({ to, being }) => (being === undefined ? [to] : []),
-      );
-      if (ear !== null) players.push(ear);
+      const players = new Map<string, Whoever>();
+      for (const [id, { to, being }] of tracks) {
+        if (being === undefined) players.set(id, to);
+      }
+      if (ear !== null) players.set(world.told().body ?? '', ear);
       for (const track of tracks.values()) {
         if (!visible.has(track.to.room) || !floors.has(track.to.n)) continue;
         const someone = bodyOn(track, now, players);
