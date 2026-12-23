@@ -1,4 +1,4 @@
-import type { Source, Voice } from './voice';
+import type { Source, Voiced } from './voice';
 
 /**
  * What goes into the throat's resonances each sample: the voiced sound at
@@ -50,8 +50,7 @@ const AIR = 0.18;
 const BRIGHT = 5000;
 
 /** Whose sound is made, at how many samples a second, from which noise. */
-export type Setting = {
-  voice: Voice;
+export type Setting = Voiced & {
   sampling: number;
   random: () => number;
 };

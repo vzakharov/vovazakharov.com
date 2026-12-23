@@ -1,1 +1,1 @@
-export { happening } from './model/happening';
+export { happening, phoneIn } from './model/happening';

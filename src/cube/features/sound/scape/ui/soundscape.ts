@@ -6,7 +6,7 @@ import { pathHash } from '@/dice/shared/roll';
 import type { Sound } from '@/cube/shared/lib/acoustics';
 
 import { type Beds, bedsOf } from '../../beds';
-import type { Following } from '../../bodies';
+import type { Following, LetGo } from '../../bodies';
 import { type Mix, samplesOf, type SoundCue, voicedOf } from '../../cues';
 import { piecework } from '../../dsp';
 import { type OutsideMix, SOUND_LAYERS } from '../../outdoors';
@@ -33,9 +33,10 @@ type Soundscape = CanDispose &
     isHeard: () => boolean;
     /**
      * Heard only once unlocked: a cue belongs to its moment and is not kept.
-     * `into` is how many seconds of it went by before the ear came.
+     * `into` is how many seconds of it went by before the ear came. What lets
+     * it go before its end, where it is heard.
      */
-    cue: (cue: SoundCue, into?: number) => void;
+    cue: (cue: SoundCue, into?: number) => LetGo | null;
     /**
      * What is heard of the outside, `seconds` into the hour, or null where none
      * of it is. A frame may call this; the first call that is not null starts
@@ -195,8 +196,8 @@ export function createSoundscape(): Soundscape {
     { loudness = 1, stereo = 0, reverb = 0, spatial }: Played,
     playbackRate = 1,
     into = 0,
-  ): void {
-    if (rig?.context.state !== 'running') return;
+  ): LetGo | null {
+    if (rig?.context.state !== 'running') return null;
     const { context, master, sends } = rig;
     const source = new AudioBufferSourceNode(context, {
       buffer: bufferOf(context, [samples], rate),
@@ -236,6 +237,11 @@ export function createSoundscape(): Soundscape {
       wet.disconnect();
     });
     source.start(0, into * playbackRate);
+    return (tail) => {
+      const now = context.currentTime;
+      for (const { gain } of [dry, wet]) gain.setTargetAtTime(0, now, tail / 6);
+      source.stop(now + tail);
+    };
   }
 
   const isHeard = (): boolean =>
@@ -278,14 +284,14 @@ export function createSoundscape(): Soundscape {
       if (moved) settle();
     },
     cue(cue, into = 0) {
-      if (rig?.context.state !== 'running' || here === undefined) return;
+      if (rig?.context.state !== 'running' || here === undefined) return null;
       // A room's sound comes with its seed; the body's own are numbered.
       const seed =
         'seed' in cue ? cue.seed : word(`${cue.kind}/${(cues += 1)}`);
       const rate = rig.context.sampleRate;
       const { playbackRate, ...mix } = voicedOf(cue, size);
       const samples = samplesOf(cue, here.footing, seed, rate);
-      emit(samples, rate, mix, playbackRate, into);
+      return emit(samples, rate, mix, playbackRate, into);
     },
     setOutside(mix, seconds) {
       if (mix === null) {

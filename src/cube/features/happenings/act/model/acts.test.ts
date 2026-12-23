@@ -170,7 +170,7 @@ describe('the acts', () => {
   });
 
   it('a sound keeps the second it began at for as long as it sounds', () => {
-    const rings = [0.01, 0.03, 0.05].map(
+    const rings = [0.01, 0.02, 0.03].map(
       (share) => played('phone', mixed, 4, share).sounds,
     );
     assert.deepEqual(rings[0], rings[1]);

@@ -38,8 +38,8 @@ All in the plan, § "Design" and § "Packages", with what each beat.
 
 - Lead's branch `claude/cube-beings-9eppm0`, base `origin/main` at `399219295`. No PR yet; the lead opens the one PR with `/pr`.
 - Plan: `docs/plans/cube-beings.in-progress.md`, whose § "Team" and § "Built, in flight, left" say what each branch holds and what is merged.
-- First wave merged and wired at `f39d7fa91`: `-world` `b75320f12`, `-brain` `ba53a7722`, `-looks` `d943618bb`, `-hands` `405918cd0`, `-sound` `895c6079d`. Second wave on the same five branches: death on `-looks`, the rooms' signs and the ledger on `-world`, the rehearsal in a browser on `-brain`, the answered phone on `-sound`; `-hands` is only looking at its frames.
-- Gates on the wired tree: typecheck, eslint, type-overlap, clusters, cycles, poison and the cube's tests pass; `check:masd` is red on `features/happenings/act`, which waits for his yes to a `masd-disable promotion` marker; `knip` names `roomNumber` until the signs read it. No vet run yet.
+- First wave merged and wired, last at `470bb8c10`: `-world` `a8924d224`, `-brain` `ba53a7722`, `-looks` `d943618bb`, `-hands` `80d714178`, `-sound` `3057b65d2`. Second wave on the same five branches: death on `-looks`, the ledger on `-world`, the rehearsal in a browser on `-brain`, the gift's sound on `-sound`, its last; `-hands` is archived.
+- Gates on the wired tree: typecheck, eslint, type-overlap, clusters, cycles, poison and the cube's tests pass; `check:masd` is red on `features/happenings/staging`, which waits for his yes to a `masd-disable promotion` marker. No vet run yet.
 - Not yet seen: a real hunt in a browser. `src/cube-backend/app/live/hunt.test.ts` proves it on the server, the player offline and the object restarted.
 - Estimate: 121.6 senior-hours, whole session.
 
@@ -56,4 +56,4 @@ None yet: the review board is not published.
 
 ## Next step
 
-Merge each package as it reports, look at its frames, republish slot 1, archive the session that has nothing left. Then the island for a hunted player, the board's zones for accounts and presence, `src/cube/CLAUDE.md`'s rules on what changes the world, the vet and the PR. Open with him: the `masd-disable promotion` marker on `happenings/act`.
+Merge each package as it reports, look at its frames, republish slot 1, archive the session that has nothing left. Then the island for a hunted player, the board's zones for accounts and presence, `src/cube/CLAUDE.md`'s rules on what changes the world, the vet and the PR. Open with him: the `masd-disable promotion` marker on `happenings/staging`, and whether the tag says "Arson" or "Immolate".

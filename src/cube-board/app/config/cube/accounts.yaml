@@ -43,23 +43,24 @@ items:
     text: 'The server is a Cloudflare Worker with one Durable Object per account, its record a row of an SQL table Cloudflare’s Data Studio can read. Every line it logs is one object carrying the route and the request’s ray ID, kept and searchable in Workers Logs'
   - id: a-local
     type: sticky
-    updated: [2026-12-11T15:30:07.000Z, agent:cube]
-    box: [11708, 6250, 380, gray]
+    updated: [2026-12-23T15:12:00.000Z, agent:cube]
+    box: [11708, 6250, 380, green]
     icon: 🧳
-    text: 'Still in the browser: balances and bought rooms, under the player’s ID, and cube.giveCubles() in the console grants demo cubles. Nothing is paid for yet, so a free cuble costs nobody anything'
+    text: 'On the server, under the player’s ID: the balance, the rooms and what the hands hold. A sold room shows as sold to everyone at once. The first sign-in of a day adds 100 cubles. Nothing is paid for yet, and only the preview’s console gives cubles away'
+    fresh: true
   - id: a-shelved
     type: sticky
-    updated: [2026-12-11T15:30:08.000Z, agent:cube]
+    updated: [2026-12-23T15:12:01.000Z, agent:cube]
     box: [11708, 6520, 380, yellow]
     icon: 📦
-    text: 'Shelved, in order: wallets in the world’s Durable Object, a sold room showing to everyone at once; the public ledger, a nightly snapshot of who owns what; paying through Polar, which ends free cubles. The plan waits in docs/cube-payments/'
+    text: 'Shelved: paying through Polar. The plan waits in docs/cube-payments/. Before it comes the public ledger, a nightly copy of who owns what, by ID and never by name'
+    fresh: true
   - id: a-together
     type: sticky
     updated: [2026-12-17T13:08:58.000Z, agent:cube]
     box: [11708, 6790, 380, green]
     icon: 👥
     text: 'Anyone can meet other players from floor 7 onward, even when everyone is signed out. On floor 6 the first hint of another player is a footstep from below.'
-    fresh: true
   - id: a-start-menu
     type: image
     updated: [2026-12-11T15:30:10.000Z, agent:cube]

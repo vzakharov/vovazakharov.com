@@ -90,6 +90,19 @@ export const BODY_SCENES: Record<string, BodyScene> = {
       showers: [],
     }),
   },
+  'scream-passing': {
+    told: 'one runs by on fire: from five rooms off, right past, and away',
+    seconds: 12,
+    room: TILED,
+    at: (t) => {
+      const x = RUNS * (t - 6);
+      const walls = Math.min(3, Math.floor(Math.abs(x) / 1.2));
+      return {
+        beings: [body(['lit', -10], reach(x, -0.45, walls), RUNS * t)],
+        showers: [],
+      };
+    },
+  },
   'fire-to-shower': {
     told: 'it catches, runs past from left to right, reaches the shower and goes out',
     seconds: 16,

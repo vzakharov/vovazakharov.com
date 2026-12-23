@@ -232,13 +232,13 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 So five sessions at once, and a builder may start subagents. `death` and
 `ledger` wait for a session to finish and be archived.
 
-| Package          | Branch                     | Session                            | State                                                         |
-| ---------------- | -------------------------- | ---------------------------------- | ------------------------------------------------------------- |
-| world, ledger    | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `b75320f12`; ledger handed out                      |
-| brain, rehearsal | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | merged at `ba53a7722`; rehearsal handed out                   |
-| looks, death     | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | merged at `d943618bb`; death handed out                       |
-| hands            | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `405918cd0`; looking at its frames                  |
-| sound            | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | merged at `895c6079d`; the phone that can be answered to come |
+| Package          | Branch                     | Session                            | State                                       |
+| ---------------- | -------------------------- | ---------------------------------- | ------------------------------------------- |
+| world, ledger    | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `d5c5bd3b7`; ledger handed out    |
+| brain, rehearsal | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | merged at `ba53a7722`; rehearsal handed out |
+| looks, death     | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | merged at `d943618bb`; death handed out     |
+| hands            | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived             |
+| sound            | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | merged at `3057b65d2`; finished             |
 
 ## DRY notes
 
@@ -264,11 +264,13 @@ So five sessions at once, and a builder may start subagents. `death` and
     to;
   - the page keeps a being anywhere within its own floor's reach of the server,
     and a player only in the rooms it watches.
-- In flight: death, ledger, rehearsal, the phone.
+- Merged since, at `470bb8c10`: a room's number on its sale sign; a ringing
+  phone that can be picked up, 147 written lines on it.
+- In flight: death, ledger, rehearsal.
 - Until death lands, a player killed stands where they fell and nothing answers
   them, the server holding them dead.
 - Left: the island (second wave), the board's zones for accounts and presence,
   `src/cube/CLAUDE.md`'s rules on what changes the world, the vet, the PR.
-- `check:masd` is red on `happenings/act`, which waits for his word on a
+- `check:masd` is red on `happenings/staging`, which waits for his word on a
   `masd-disable promotion` marker.
 - The muthur sync offer (one commit behind) has not been made yet.

@@ -221,7 +221,6 @@ items:
     box: [7798, 3355, 380, green]
     icon: 👥
     text: 'You can spot another player through a portal when both floors are 7 or deeper. To follow them, open the door before its destination changes. Sound follows the rooms above and below you, even when a door leads elsewhere.'
-    fresh: true
   - id: p-lift-q
     type: sticky
     updated: [2026-11-15T14:05:58.000Z, agent:cube]

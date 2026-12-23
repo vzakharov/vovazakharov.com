@@ -9,7 +9,7 @@ import type { PillPrompt } from './pill-prompt';
  * What a press of the hand does where the body stands, a sign aside, what
  * the body has just found there, or the key that runs.
  */
-export type Way = 'wake' | 'climb' | 'gone' | 'run';
+export type Way = 'wake' | 'climb' | 'gone' | 'run' | 'answer' | 'hang-up';
 
 /**
  * The scene walked, which a button on screen can answer a question in, and the
