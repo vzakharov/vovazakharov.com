@@ -22,7 +22,7 @@ const stages = new Map([
  * Every IPv4 range that is no machine on the public internet: the runner's own
  * network and its cloud's metadata service, among others. The launcher sends
  * the host key to whatever address Vast's answer names, so an address in here
- * is refused. IANA keeps the list, which has no use for updates:
+ * is refused. IANA keeps the list:
  * https://www.iana.org/assignments/iana-ipv4-special-registry
  */
 const notPublic = new BlockList();
@@ -101,7 +101,7 @@ export function desktop(
   /**
    * Waits for the machine to boot and let us in, and answers the `ssh`
    * arguments that do. Fails at once if it is not the machine ordered, at the
-   * price agreed. `attached` says its key was already sent to it by hand.
+   * price agreed. `attached` says it has already been sent our key.
    */
   async function connect(
     instance: number,

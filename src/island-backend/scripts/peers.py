@@ -151,7 +151,7 @@ def notify(member, data):
 
 
 class Guests:
-    """Everyone in the flight, a task for each, which one's failure leaves to the rest."""
+    """Everyone in the flight, each in a task of their own."""
 
     def __init__(self, browser, stream):
         self.browser = browser

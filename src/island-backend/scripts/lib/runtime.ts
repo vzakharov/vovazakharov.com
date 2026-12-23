@@ -56,7 +56,7 @@ export const runtime = {
   log: (message: string) => {
     process.stdout.write(`${message}\n`);
   },
-  /** Runs `file` to its end, with none of the workflow's secrets in its environment unless `env` hands it some. */
+  /** Runs `file` to its end. Of the workflow's secrets it sees only what `env` holds. */
   exec: (
     file: string,
     args: string[],

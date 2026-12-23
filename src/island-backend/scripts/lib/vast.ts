@@ -106,7 +106,7 @@ const found = z.object({
     z.looseObject({ id }).transform((offer) => [offer]),
   ]),
 });
-/** What the runner remembers of its rental, on disk, for the cleanup step. */
+/** What the `state` file below holds. */
 const rental = z.object({ label: z.string() });
 
 /**

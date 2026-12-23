@@ -48,8 +48,9 @@ as_player() (
     PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 "$@"
 )
 
-# Picks the browser. Try Chrome with its sandbox intact. Some container runtimes block the
-# namespaces it uses. Firefox has its own Linux sandbox and WebGPU backend.
+# Picks Chrome if it starts with its sandbox intact. Some container runtimes
+# block the namespaces it uses. Firefox, picked there, has a sandbox and a
+# WebGPU backend of its own.
 container_browser() {
   local profile
   profile=$(as_player mktemp -d)
