@@ -237,8 +237,8 @@ So five sessions at once, and a builder may start subagents. `death` and
   on 43, the board's grid put right.
 - In flight: the first wave — world, brain, looks, hands, sound.
 - Seams the lead wires, or sees wired:
-  - a being's `id` is stable and made from its home room: its voice is rolled
-    from it;
+  - a being's `id` is made from its home room and beat, not the moment it is
+    lit: its voice is rolled from it, and a mannequin lit twice has one voice;
   - the scream carries 14 rooms and a page watches 3: a being is sent to
     everyone on its floor within that reach, which is the server's to say
     (`Rooms.show`), as a page asking for hundreds of rooms by key would not be;
