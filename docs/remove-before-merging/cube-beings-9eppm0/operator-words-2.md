@@ -127,3 +127,7 @@ After more play, with the thrown match and the dashing on the preview:
 
 (Answered: on foot up to 200 rooms' walk, past that by a portal, coming out of
 the one nearest them where nobody watches it go in.)
+
+> also a thought, for the board maybe: I love how what we created explores the
+> topic of consequences. There are no monsters in the labyrinth (at least not
+> currently) -- but you create ones with your actions.
