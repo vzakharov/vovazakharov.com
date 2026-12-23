@@ -18,13 +18,12 @@ _ATTRIBUTION_FOOTER = re.compile(
     r"_?Generated (?:by|with) "
     r"(?:\[Claude Code\]\(https://claude\.(?:ai/code|com/claude-code)/?\)_?"
     r"(?:\s*https://claude\.ai/code/session_[A-Za-z0-9_-]+)?"
-    r"|\[Codex\]\(https://chatgpt\.com/codex/?\)_?)"
+    r"|\[(?:OpenAI )?Codex\]\(https://(?:chatgpt|openai)\.com/codex/?\)_?"
+    r"|Codex_)"
     r"\s*\Z"
 )
-_REVIEW_SUMMARY = re.compile(
-    r"\*\*/five-percent\*\*: [0-9]+ proposals?, [0-9]+ critical\r?\n"
-    r"<!-- five-percent: [0-9a-f]{40} -->"
-)
+_REVIEW_MARKER = re.compile(r"<!-- five-percent: [0-9a-f]{40} -->")
+_REVIEW_HEADING = re.compile(r"\*\*/five-percent\*\*(?::| ·) [^\r\n]+")
 
 
 def login_of(holder: Any, default: str = "?") -> str:
@@ -39,8 +38,13 @@ def split_agent_footer(body: str) -> tuple[bool, str]:
     reading as a signature.
     """
     body = body.rstrip()
-    if _REVIEW_SUMMARY.fullmatch(body):
-        return True, body
+    # The counts on the first line can be in any language. Some reviews
+    # also carry an attribution footer just before the final commit marker.
+    summary, _, marker = body.rpartition("\n")
+    if _REVIEW_MARKER.fullmatch(marker):
+        heading = _ATTRIBUTION_FOOTER.sub("", summary).rstrip()
+        if _REVIEW_HEADING.fullmatch(heading):
+            return True, f"{heading}\n{marker}"
     match = _ATTRIBUTION_FOOTER.search(body)
     if not match:
         return False, body
