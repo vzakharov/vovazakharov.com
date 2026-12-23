@@ -218,10 +218,10 @@ are the ones that fill a route with traffic.
   \small
   \caption{Surprise, in bits per character, with gates shut to racers once their
     traffic passes $k$ times the usual, against 1.07 before the first race. Mean
-    \textpm{} standard deviation over three seeds. \emph{Same routes} are the
-    twenty of Figure~\ref{fig:route} after 200 words at learning rate 0.3, where a
-    racer kept out teaches nothing and one that moves on takes another silent
-    gate of its layer for good. The two teams are those of
+    \textpm{} standard deviation over three seeds, at learning rate 0.3.
+    \emph{Same routes} are the twenty of Figure~\ref{fig:route} after 200 words,
+    where a racer kept out teaches nothing and one that moves on takes another
+    silent gate of its layer for good. The two teams are those of
     Table~\ref{tab:wear}.}
   \label{tab:closing}
   \setlength{\tabcolsep}{3.4pt}
@@ -240,16 +240,14 @@ then whoever crowds a route shuts it by using it, and nobody has to police
 anything. We ran the races again with such a limit (Table~\ref{tab:closing}).
 
 Where everyone takes the same routes, it helps a lot. With every gate open,
-surprise ends at 2.17 and the model follows the opening phrase with
-``m. m. m. m.'', a run of zeros or a jumble. With racers kept out of busy gates it
-ends between 1.20 and 1.47, and at twice the usual traffic all three seeds still
-write sentences. The price is that there is less left to play: at that limit 330
+surprise ends at 2.17. With racers kept out of busy gates it ends between 1.20
+and 1.47, and at twice the usual traffic all three seeds still write sentences. The price is that there is less left to play: at that limit 330
 of the 360 raced gates are shut after 200 words. A racer who is shut out may well
 not give up but crowd the next route. Letting each move on to a fresh silent gate
 still gives 1.39 to 1.52, although two of the three seeds now stutter at twice the
 usual. The crowding is spread instead of stopped: at that limit the racers move
-on 965 times and bend far more gates than the 360 they started with. Neither way
-stops the climb. At 1.5 times the usual, surprise goes from 1.17 after 100 words
+on 965 times and teach far more gates than the 360 they started with. Neither way
+stops surprise from rising. At 1.5 times the usual,surprise goes from 1.17 after 100 words
 to 1.20 after 200 with racers kept out, and from 1.21 to 1.39 with racers moving
 on.
 
@@ -261,7 +259,7 @@ limit, with seeds that overlap those of the open runs. So closing may delay such
 team, but does not stop it. A team has 400 spikes to put wherever they help, and
 even at the strictest limit only 1,821 of the model's 36,864 gates are shut after
 160 words, which leaves it plenty to choose from. Three hundred aimless racers
-never harmed the model, and closing makes no difference to them.
+hardly harm the model, with or without closing.
 
 \subsection{Does a busy route slow the demo's racers down?}
 

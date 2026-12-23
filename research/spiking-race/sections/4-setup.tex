@@ -84,9 +84,10 @@ In some runs a gate that has grown too busy is shut to racers. Its \emph{traffic
 is the number of spikes it sends for a word with nobody racing, and its usual
 traffic what the model would have sent, untaught, for the same words, both
 averaged over about the last ten words. A gate is shut while its traffic is more
-than $k$ times its usual traffic, or, where it usually sends hardly any, $k$ times
-what the average gate sends. No racer passes a shut gate, so it gets no lessons,
-though spikes still reach it. We try $k$ of 1.5, 2, 3 and 5.
+than $k$ times its usual traffic and also more than $k$ times what the average
+gate usually sends, so that a quiet gate is not shut by a spike or two. No racer
+passes a shut gate, so it gets no lessons, though spikes still reach it. We try
+$k$ of 1.5, 2, 3 and 5.
 
 \paragraph{Measurement.}
 To see how well the model still writes after racing, we take its \emph{surprise},

@@ -28,8 +28,8 @@ export function HowItWorks() {
       <p>
         Take the same way too often and it closes behind you. A neuron that has
         come to fire twice as often as at first is struck through, and lets no
-        racer in until others have taken its traffic. Its spikes come and go as
-        before.
+        racer in until enough runs have gone other ways, unless there is no
+        other way on. Its spikes come and go as before.
       </p>
       <p>
         You can change your mind about the next wire while you wait, and you are

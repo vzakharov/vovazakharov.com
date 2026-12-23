@@ -93,6 +93,6 @@ what the site serves of the paper.
   counts the shut gates, among the raced ones for a route, and `moves` the times
   its racers moved on to another gate.
 - A run gives the same rows again only on the same kind of processor. On
-  another, rounding differs from the first measurement and the run takes its own
-  path, so compare means over seeds rather than rows.
+  another, numbers round differently from the first measurement on and the run
+  takes its own path, so compare means over seeds rather than rows.
 - `seconds` in `bots.jsonl` is race time, not the computer's.

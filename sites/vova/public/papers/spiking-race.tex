@@ -104,8 +104,8 @@
   who care only about being first, the model still predicts ordinary text almost
   as well as before, but one team steering it towards words of its choosing
   ruins it in the same number of words. Racing the same chains of neurons on every
-  word makes those neurons fire more and more, and the busier they get, the
-  worse the model writes, with much less depending on whether the weights got
+  word makes those neurons fire more and more, and how badly the model then
+  writes depends much more on how busy they get than on whether the weights got
   there in big steps or small ones. Shutting busy neurons to racers keeps
   much of that damage away when everyone takes the same routes, but does not stop
   a team. In our playable demo, on a small made-up network, busy neurons shut too,
@@ -178,12 +178,13 @@ model has 3,072. Six findings stand out.
     all raced on every word, fire more every time, and the damage to the model's
     writing depends much more on how much they fire than on how fast they got
     there.
-  \item \textbf{Shutting busy routes helps against a crowd, not a team.} A neuron
-    that shuts to racers once it carries too much traffic keeps much of the damage
-    of crowding the same routes away, whether those shut out give up or move on to
-    other neurons. A team has so many to choose from that it is delayed at best.
-    In the demo, players who head for busy neurons are still the faster ones,
-    until those neurons shut.
+  \item \textbf{Shutting busy neurons helps when all take the same routes, not
+    against a team.} A neuron that shuts to racers once it carries too much
+    traffic keeps much of the damage of crowding the same routes away, whether
+    those shut out give up or move on to other neurons. A team has so many to
+    choose from that our limits delayed it at best. In the demo, computer players
+    that head for busy neurons are still the faster ones, until those neurons
+    shut.
 \end{itemize}
 
 \section{Background and related work}
@@ -325,7 +326,7 @@ is busier the next time you try it. Busy enough, it closes. A neuron that fires
 twice as often as at first lets no racer in until enough runs have gone
 elsewhere, while spikes come and go as before. In the demo such a neuron is
 struck through, and only where every way out of a neuron is shut does the least
-used one stay open. The route you win by closes behind you.
+used one stay open.
 
 \paragraph{What is real.}
 The words and their chances come from the model, worked out in advance.
@@ -443,9 +444,10 @@ In some runs a gate that has grown too busy is shut to racers. Its \emph{traffic
 is the number of spikes it sends for a word with nobody racing, and its usual
 traffic what the model would have sent, untaught, for the same words, both
 averaged over about the last ten words. A gate is shut while its traffic is more
-than $k$ times its usual traffic, or, where it usually sends hardly any, $k$ times
-what the average gate sends. No racer passes a shut gate, so it gets no lessons,
-though spikes still reach it. We try $k$ of 1.5, 2, 3 and 5.
+than $k$ times its usual traffic and also more than $k$ times what the average
+gate usually sends, so that a quiet gate is not shut by a spike or two. No racer
+passes a shut gate, so it gets no lessons, though spikes still reach it. We try
+$k$ of 1.5, 2, 3 and 5.
 
 \paragraph{Measurement.}
 To see how well the model still writes after racing, we take its \emph{surprise},
@@ -701,10 +703,10 @@ are the ones that fill a route with traffic.
   \small
   \caption{Surprise, in bits per character, with gates shut to racers once their
     traffic passes $k$ times the usual, against 1.07 before the first race. Mean
-    \textpm{} standard deviation over three seeds. \emph{Same routes} are the
-    twenty of Figure~\ref{fig:route} after 200 words at learning rate 0.3, where a
-    racer kept out teaches nothing and one that moves on takes another silent
-    gate of its layer for good. The two teams are those of
+    \textpm{} standard deviation over three seeds, at learning rate 0.3.
+    \emph{Same routes} are the twenty of Figure~\ref{fig:route} after 200 words,
+    where a racer kept out teaches nothing and one that moves on takes another
+    silent gate of its layer for good. The two teams are those of
     Table~\ref{tab:wear}.}
   \label{tab:closing}
   \setlength{\tabcolsep}{3.4pt}
@@ -728,16 +730,14 @@ then whoever crowds a route shuts it by using it, and nobody has to police
 anything. We ran the races again with such a limit (Table~\ref{tab:closing}).
 
 Where everyone takes the same routes, it helps a lot. With every gate open,
-surprise ends at 2.17 and the model follows the opening phrase with
-``m. m. m. m.'', a run of zeros or a jumble. With racers kept out of busy gates it
-ends between 1.20 and 1.47, and at twice the usual traffic all three seeds still
-write sentences. The price is that there is less left to play: at that limit 330
+surprise ends at 2.17. With racers kept out of busy gates it ends between 1.20
+and 1.47, and at twice the usual traffic all three seeds still write sentences. The price is that there is less left to play: at that limit 330
 of the 360 raced gates are shut after 200 words. A racer who is shut out may well
 not give up but crowd the next route. Letting each move on to a fresh silent gate
 still gives 1.39 to 1.52, although two of the three seeds now stutter at twice the
 usual. The crowding is spread instead of stopped: at that limit the racers move
-on 965 times and bend far more gates than the 360 they started with. Neither way
-stops the climb. At 1.5 times the usual, surprise goes from 1.17 after 100 words
+on 965 times and teach far more gates than the 360 they started with. Neither way
+stops surprise from rising. At 1.5 times the usual,surprise goes from 1.17 after 100 words
 to 1.20 after 200 with racers kept out, and from 1.21 to 1.39 with racers moving
 on.
 
@@ -749,7 +749,7 @@ limit, with seeds that overlap those of the open runs. So closing may delay such
 team, but does not stop it. A team has 400 spikes to put wherever they help, and
 even at the strictest limit only 1,821 of the model's 36,864 gates are shut after
 160 words, which leaves it plenty to choose from. Three hundred aimless racers
-never harmed the model, and closing makes no difference to them.
+hardly harm the model, with or without closing.
 
 \subsection{Does a busy route slow the demo's racers down?}
 
@@ -795,8 +795,8 @@ avoiding.
 When a route wins, its gates learn to fire that way by themselves, so the route
 gets busier because it was used. The place where you did well last time is more
 crowded with spikes when you come back, and once crowded enough it is shut. In
-the simulations that does much to keep a crowd which all takes the same routes
-from wrecking the model. It does little against a team. In the demo a busy route
+the simulations that does much to keep racers who all take the same routes from
+wrecking the model. It does little against a team. In the demo a busy route
 still pays until the moment it closes.
 
 \paragraph{Who writes the sentences?}
@@ -813,9 +813,9 @@ later, and Tay is the usual example \citep{wolf2017}. The teams in our simulatio
 aim better than any player could and have no taste at all, so their results are
 close to the worst case for the same number of spikes. What works against them in
 the design is that lessons need finished runs, which take time and skill. Closing
-busy gates, the model's own defense, did not stop a team in our runs. None of this
-has been tested against people who mean it, and keeping a copy of last week's
-weights to fall back on would be sensible all the same.
+busy gates did not stop a team in our runs. None of this has been tested against
+people who mean it, and keeping a copy of last week's weights to fall back on
+would be sensible all the same.
 
 \paragraph{What the demo gets wrong on purpose.}
 The model lights up nearly everywhere within five ticks, and each of its gates
@@ -860,8 +860,8 @@ players are simple. They look one neuron ahead and never hurry or hold back.
 \section{Further work}
 
 \paragraph{What stops a team?}
-Closing busy gates does not. Try limiting how far a gate's weights may move from
-where they started, or how many gates one finished run may teach, and count the
+Closing busy gates did not in our runs. Try limiting how far a gate's weights may
+move from where they started, or how many gates one finished run may teach, and count the
 words each allows before surprise has risen by a tenth of a bit. In the demo, make
 being hit costlier, or waiting cheaper, until the busiest route stops being the
 fastest even while it is open.

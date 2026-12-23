@@ -4,8 +4,8 @@
 When a route wins, its gates learn to fire that way by themselves, so the route
 gets busier because it was used. The place where you did well last time is more
 crowded with spikes when you come back, and once crowded enough it is shut. In
-the simulations that does much to keep a crowd which all takes the same routes
-from wrecking the model. It does little against a team. In the demo a busy route
+the simulations that does much to keep racers who all take the same routes from
+wrecking the model. It does little against a team. In the demo a busy route
 still pays until the moment it closes.
 
 \paragraph{Who writes the sentences?}
@@ -22,9 +22,9 @@ later, and Tay is the usual example \citep{wolf2017}. The teams in our simulatio
 aim better than any player could and have no taste at all, so their results are
 close to the worst case for the same number of spikes. What works against them in
 the design is that lessons need finished runs, which take time and skill. Closing
-busy gates, the model's own defense, did not stop a team in our runs. None of this
-has been tested against people who mean it, and keeping a copy of last week's
-weights to fall back on would be sensible all the same.
+busy gates did not stop a team in our runs. None of this has been tested against
+people who mean it, and keeping a copy of last week's weights to fall back on
+would be sensible all the same.
 
 \paragraph{What the demo gets wrong on purpose.}
 The model lights up nearly everywhere within five ticks, and each of its gates
@@ -69,8 +69,8 @@ players are simple. They look one neuron ahead and never hurry or hold back.
 \section{Further work}
 
 \paragraph{What stops a team?}
-Closing busy gates does not. Try limiting how far a gate's weights may move from
-where they started, or how many gates one finished run may teach, and count the
+Closing busy gates did not in our runs. Try limiting how far a gate's weights may
+move from where they started, or how many gates one finished run may teach, and count the
 words each allows before surprise has risen by a tenth of a bit. In the demo, make
 being hit costlier, or waiting cheaper, until the busiest route stops being the
 fastest even while it is open.

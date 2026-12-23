@@ -22,7 +22,6 @@ from pathlib import Path
 HERE = Path(__file__).parent
 RESULTS = HERE / "results.jsonl"
 SEEDS = (1, 2, 3)
-# How many times its usual traffic shuts a gate, in the runs that shut any.
 LIMITS = (1.5, 2, 3, 5)
 SENTENCES = (
     "There's something inside me that when the lights go out and",

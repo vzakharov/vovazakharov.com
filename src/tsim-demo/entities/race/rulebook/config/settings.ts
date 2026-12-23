@@ -34,8 +34,7 @@ export const JUMP_SECONDS = 0.27;
 export const LONGEST_WAIT = 2.5;
 
 /**
- * How many times more often than at first a neuron fires once it lets no racer
- * in. Spikes still reach it.
+ * A neuron that fires this many times as often as at first lets no racer in.
  */
 export const SHUT_AT = 2;
 

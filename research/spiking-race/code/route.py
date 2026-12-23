@@ -6,7 +6,7 @@ racing. With way=redrawn the routes get just as many lessons, each of them in
 freshly drawn directions.
 
 With `shut` above 0, a gate carrying more than that many times its usual traffic
-lets no racer in. With then=stay its racers are simply kept out of it, and with
+lets no racer in. With then=stay its racers are kept out of it, and with
 then=move they take another silent gate of its layer for good. options: eta,
 seed, way, shut, then.
 """
