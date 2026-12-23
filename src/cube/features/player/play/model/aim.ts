@@ -4,6 +4,7 @@ import {
   type InRoom,
   pillOn,
   type Pose,
+  type Posed,
   type Shelf,
   type Vec3,
   type WallMounted,
@@ -16,7 +17,10 @@ import {
   doorwayAt,
   type Find,
   footOf,
+  type InHand,
+  isLit,
   type OpenDoor,
+  type WithMatch,
 } from '../../body';
 
 /**
@@ -31,17 +35,16 @@ export type Aim =
   | { at: 'door'; door: OpenDoor };
 
 /**
- * What a room offers the hand besides its pill and its doors, null where it
- * has none: the sign, the matchbox or match lying in it, and the mannequin
- * standing in it, by its feet.
+ * What a room offers the hand of what the world prices, null where it has
+ * none: the matchbox or match lying in it, and the mannequin standing in it,
+ * by its feet.
  */
-export type Around = {
-  sign: WallMounted | null;
-  find: Find | null;
-  feet: Vec3 | null;
-};
+export type Priceable = { find: Find | null; feet: Vec3 | null };
 
-export const NOTHING: Around = { sign: null, find: null, feet: null };
+/** What a room offers the hand besides its pill and its doors: its sign too, null where it has none. */
+export type Around = Priceable & { sign: WallMounted | null };
+
+export const NONE_AROUND: Around = { sign: null, find: null, feet: null };
 
 /**
  * What a body can press in its room: the pill's shelf where the room has one,
@@ -49,14 +52,41 @@ export const NOTHING: Around = { sign: null, find: null, feet: null };
  */
 export type Pressable = Partial<Doors> & Around & { shelf: Shelf | null };
 
+/**
+ * What of `pressable` a body with `match` in its hands, if any, can press: its
+ * hands full, it takes nothing, and only a lit match does anything to a
+ * mannequin.
+ */
+const pressableWith = (
+  match: InHand | null,
+  pressable: Pressable,
+): Pressable =>
+  match === null
+    ? { ...pressable, feet: null }
+    : {
+        ...pressable,
+        shelf: null,
+        find: null,
+        feet: isLit(match) ? pressable.feet : null,
+      };
+
+type AimForParams = Posed & WithMatch;
+
+/** `aimOf` a body at `pose` with `match` in its hands, if any. */
+export const aimFor = (
+  { pose, match }: AimForParams,
+  pressable: Pressable,
+): Aim | null => aimOf(pose, pressableWith(match, pressable));
+
 /** How far off the gaze of a body at `pose` the point `at` is, in radians. */
 const offGaze = (pose: Pose, { u, v }: InRoom): number =>
   Math.abs(shortTurn(Math.atan2(v - pose.v, u - pose.u) - pose.yaw));
 
 /**
  * What a press of the hand by a body at `pose` answers, of the pill it can
- * take, the find and the mannequin it can touch, the sign it can press and the closed doors it faces: the one nearest
- * its gaze, a tie going in that order; null where it reaches none.
+ * take, the find and the mannequin it can touch, the sign it can press and the
+ * closed doors it faces: the one nearest its gaze, a tie going in that order;
+ * null where it reaches none.
  */
 export function aimOf(
   pose: Pose,

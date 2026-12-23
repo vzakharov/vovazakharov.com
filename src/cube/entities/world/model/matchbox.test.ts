@@ -11,12 +11,16 @@ const room = { n: 7, x: 1n, y: 2n };
 const centre: Vec3 = [0.4, 0.2, 0.6];
 
 const drawnOut = matchboxQuads(
-  { centre, along: [1, 0, 0], up: UP },
+  { centred: centre, lengthwise: [1, 0, 0], labelward: UP },
   1,
   room,
   1,
 );
-const lying = matchboxQuads({ centre, along: [1, 0, 0], up: UP }, 1, room);
+const lying = matchboxQuads(
+  { centred: centre, lengthwise: [1, 0, 0], labelward: UP },
+  1,
+  room,
+);
 
 describe('matchboxQuads', () => {
   it('faces every quad out, its corners the way round its normal says', () => {
@@ -50,7 +54,7 @@ describe('matchboxQuads', () => {
     assert.equal(heads(lying), 0);
     assert.equal(
       heads(drawnOut),
-      matchQuads({ foot: centre, along: UP }, 1, room).length,
+      matchQuads({ tail: centre, pointing: UP }, 1, room).length,
     );
   });
 });

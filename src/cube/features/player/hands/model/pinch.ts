@@ -1,6 +1,7 @@
 import {
   cross,
   dot,
+  type Located,
   minus,
   plus,
   type Quad,
@@ -19,6 +20,7 @@ import {
   LOOSE,
   padOf,
   PINCH,
+  turnedAbout,
 } from '../../hand';
 
 /** Where the thumb's and the forefinger's pads are, in a hand's axes, in cm, `shut` of the way closed. */
@@ -51,20 +53,15 @@ export function shutAround(apart: number): number {
   return shut;
 }
 
-export const partWay = (a: Vec3, b: Vec3, share: number): Vec3 =>
+export const blended = (a: Vec3, b: Vec3, share: number): Vec3 =>
   plus(a, times(minus(b, a), share));
-
-/** `way` turned `angle` about `axis`, a unit vector square to it. */
-export const about = (way: Vec3, axis: Vec3, angle: number): Vec3 =>
-  plus(times(way, Math.cos(angle)), times(cross(axis, way), Math.sin(angle)));
 
 /**
  * How a hand comes to what it holds at `at`: its arm from `arm`, an elbow or
  * a shoulder, its palm facing `palm` as nearly as that lets it, its wrist
  * turned `wristTurn` radians about its length.
  */
-export type Coming = {
-  at: Vec3;
+export type Coming = Located & {
   arm: Vec3;
   palm: Vec3;
   wristTurn?: number;
@@ -81,7 +78,7 @@ export function comingAxes({
 }: Coming): Axes {
   const along = unit(minus(at, arm));
   const palm = unit(minus(facing, times(along, dot(facing, along))));
-  const through = about(palm, along, wristTurn);
+  const through = turnedAbout(palm, along, wristTurn);
   return [
     along,
     side === 'right' ? cross(along, through) : cross(through, along),

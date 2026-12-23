@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { STILL } from './step';
-import { AT_REST, CATCHES_AT, hasCaught, stroked } from './stroke';
+import { CATCHES_AT, hasCaught, stroked, UNDRAWN } from './stroke';
 
 const FRAME = 1 / 60;
 
 /** Whether a hand turning `speed` radians a second for `seconds` lights the match, at `frame` seconds a frame. */
 function catches(speed: number, seconds: number, frame = FRAME): boolean {
-  let stroke = AT_REST;
+  let stroke = UNDRAWN;
   for (let t = 0; t < seconds; t += frame) {
     stroke = stroked(stroke, { ...STILL, yawBy: speed * frame }, frame);
     if (hasCaught(stroke)) return true;
@@ -34,7 +34,7 @@ describe('stroked', () => {
   });
 
   it('goes by where the hand has got to, not by how it shakes', () => {
-    let stroke = AT_REST;
+    let stroke = UNDRAWN;
     for (let shake = 0; shake < 60; shake += 1) {
       const yawBy = (shake % 2 === 0 ? 1 : -1) * CATCHES_AT * 0.6;
       stroke = stroked(stroke, { ...STILL, yawBy }, FRAME);
@@ -48,7 +48,7 @@ describe('stroked', () => {
       [0, 0.1],
       [0.07, -0.07],
     ] as const) {
-      let stroke = AT_REST;
+      let stroke = UNDRAWN;
       for (let frame = 0; frame < 5; frame += 1) {
         stroke = stroked(stroke, { ...STILL, yawBy, elevationBy }, FRAME);
       }
@@ -57,7 +57,7 @@ describe('stroked', () => {
   });
 
   it('strokes by itself once the key asks, and catches', () => {
-    let stroke = stroked(AT_REST, { ...STILL, use: true }, FRAME);
+    let stroke = stroked(UNDRAWN, { ...STILL, use: true }, FRAME);
     let frames = 1;
     while (!hasCaught(stroke)) {
       assert.ok(frames < 60);

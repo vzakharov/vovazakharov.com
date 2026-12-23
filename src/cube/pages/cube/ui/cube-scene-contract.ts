@@ -6,11 +6,12 @@ import type {
   Posed,
   Quad,
   Whereabouts,
+  WithAltered,
 } from '@/cube/entities/world';
 import type { Charting } from '@/cube/features/atlas';
 
 import type { OutsideLens } from '../lib/outside-lens';
-import type { HeldOpen, ScenePlay } from '../lib/play';
+import type { AtHand, ScenePlay } from '../lib/play';
 import type { Building, Known } from './cube-mesh';
 import type { Heard } from './going-on';
 import type { Hinting } from './quality';
@@ -28,12 +29,13 @@ export type OutsideEye = { outside: Outside; lens: OutsideLens };
  * An eye on floor 1 given a `lens` sees through it too, in its floor's
  * place: the eye getting used to the doorway's light. The ladder stands at
  * the doorway until `ladderGone` is true. `door` is the one the body holds
- * open, which the eye sees through until it has swung shut.
+ * open, which the eye sees through until it has swung shut, and `handLight` the
+ * flame in its hand.
  */
 type Frame = Posed &
   Partial<OutsideEye> &
   Laddered &
-  HeldOpen & {
+  AtHand & {
     taken: InRoomOf | null;
     moving: readonly Quad[];
   };
@@ -47,6 +49,7 @@ type FrameHook = (pose: Pose, seconds: number, known: Known) => Frame;
 
 /** `onError` hears a device lost or a build that threw. */
 export type CubeOptions = Building &
+  WithAltered &
   WithVisitors & {
     start: Pose;
     onFrame: FrameHook;

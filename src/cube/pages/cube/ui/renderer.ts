@@ -26,7 +26,7 @@ import { SKY_METRES } from '@/cube/widgets/outdoors';
 
 import type { Scenery } from '../lib/mesh';
 import type { OutsideLens } from '../lib/outside-lens';
-import { createUniforms, uniformsOf } from '../lib/uniforms';
+import { createUniforms, type HandLit, uniformsOf } from '../lib/uniforms';
 import { type Boards, createBoardTextures } from './board-textures';
 import { type Drawn, drawnOf as drawnOn, drawRuns } from './drawn';
 import { FRAME_STAGES, type FrameStage } from './frame-stages';
@@ -39,6 +39,7 @@ import { createUnderlay } from './underlay';
 
 /** What one frame is seen from and when, and what shows where nothing is. */
 type Shot = SeenAt &
+  HandLit &
   Cleared & {
     /**
      * The lens the frame is seen through: a floor's, which must be prepared, or
@@ -60,8 +61,6 @@ type Shot = SeenAt &
      */
     through: Through | null;
   };
-
-/** What draws frames until it is disposed, timing them where the GPU can. */
 
 /**
  * What a low pass draws: the whole frame, or the outside alone, the rooms
@@ -230,6 +229,7 @@ export async function createRenderer(
       through,
       seconds,
       hour,
+      handLight,
     }) => {
       const full = pick(canvas, 'width', 'height');
       // Out of doors the eye wakes on all it sees; indoors only the outside,
@@ -242,11 +242,8 @@ export async function createRenderer(
       const drawn = low ?? full;
       const shift = (m: Float32Array): Float32Array => low?.shift(m) ?? m;
       const throughFloor = typeof lens === 'number';
-      const framing = {
-        seconds,
-        hour,
-        outside: throughFloor ? null : lens,
-      };
+      const lensOutside = throughFloor ? null : lens;
+      const framing = { seconds, hour, handLight, outside: lensOutside };
       device.queue.writeBuffer(
         wholeUniforms.buffer,
         0,

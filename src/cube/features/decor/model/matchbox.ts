@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
@@ -108,7 +110,7 @@ function underside([x, y, z]: Vec3, yaw: number): Vec3[] {
 function restsAt({ quad, thing }: Top, at: Vec3, yaw: number): number | null {
   const feet = underside(at, yaw);
   if (!feet.every((foot) => isOver(quad, foot))) return null;
-  const [xs, zs] = [feet.map(([x]) => x), feet.map(([, , z]) => z)];
+  const [xs, zs] = [feet.map((foot) => foot[0]), feet.map((foot) => foot[2])];
   // Everything over the box too, so that it lies in plain sight from above.
   const over: Bounds = {
     least: [Math.min(...xs), at[1] + 1e-9, Math.min(...zs)],
@@ -157,7 +159,11 @@ export function matchboxIn(
     const at = pointOn(top.quad, spot.across, spot.along);
     const y = restsAt(top, at, spot.yaw);
     if (y !== null) {
-      return { room: setting.room, at: [at[0], y, at[2]], yaw: spot.yaw };
+      return {
+        ...pick(setting, 'room'),
+        ...pick(spot, 'yaw'),
+        at: [at[0], y, at[2]],
+      };
     }
   }
   return null;

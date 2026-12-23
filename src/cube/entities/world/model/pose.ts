@@ -1,6 +1,8 @@
 import type { Placed, Scaling } from '@/scene/shared/lib/plane';
 
-import type { Room } from './room';
+import type { Vec3 } from '@/gpu/shared/view';
+
+import type { InRoomOf, Room } from './room';
 
 /** A point in some room's frame, in room sides: `u` east, `v` south. */
 export type InRoom = { u: number; v: number };
@@ -15,6 +17,15 @@ type Heading = {
   /** Radians; 0 looks east (+u), π/2 looks south (+v). */
   yaw: number;
 };
+
+/** Where a thing is, in its room's frame. */
+export type Located = { at: Vec3 };
+
+/**
+ * A small thing left lying in its room: the middle of its underside, and
+ * which way its length points.
+ */
+export type Lying = InRoomOf & Located & Heading;
 
 /** Where an eye looks. */
 export type Gazing = Heading & {

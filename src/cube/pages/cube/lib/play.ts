@@ -3,15 +3,16 @@ import type { Readying } from '@/kernel/shared/typings';
 import type { Laddered } from '@/cube/entities/island';
 import type {
   Ajar,
+  Held,
   InRoomOf,
   Outside,
   Pose,
   Quad,
 } from '@/cube/entities/world';
 
-import type { Held } from './carried';
 import type { MatchesPrompt } from './matches-prompt';
 import type { OutsideLens } from './outside-lens';
+import type { HandLit } from './uniforms';
 
 /** The query that opens `/cube` for a script: no input, the hook installed. */
 export const PLAY_QUERY = 'play';
@@ -37,17 +38,21 @@ type Among = {
  * still used to daylight sees the room; the room whose pill is `taken`
  * off its shelf; the finds, a matchbox each or a match, and the rooms, by
  * `roomKey`, they are `taken` from;
- * and the `door` the body holds open, its leaf as it stands.
+ * the `door` the body holds open, its leaf as it stands; and the `handLight` of the
+ * flame in its hand.
  */
 export type InsideSet = Among &
-  HeldOpen & {
+  AtHand & {
     lens?: OutsideLens;
     taken?: InRoomOf | null;
     finds?: { taken: readonly string[]; asMatches: boolean };
   };
 
 /** The door the body holds open, its leaf as it stands, if any. */
-export type HeldOpen = { door?: Ajar | null };
+type HeldOpen = { door?: Ajar | null };
+
+/** What the body has in hand: the door it holds open, and the flame it sees by. */
+export type AtHand = HeldOpen & Partial<HandLit>;
 
 /**
  * What a script sets beside an outside eye, every quad of its `moving` in the

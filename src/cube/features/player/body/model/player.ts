@@ -1,4 +1,3 @@
-import type { Ground, Limb } from '@/cube/shared/lib/acoustics';
 import type {
   Gazing,
   InRoom,
@@ -10,37 +9,14 @@ import type {
   Vec3,
 } from '@/cube/entities/world';
 
+import { type Cued, NO_CUES } from './cue';
 import type { HoldingDoor } from './door';
-import type { Looking, ShrinkMoment } from './look';
+import type { Looking } from './look';
+import type { WithMatch } from './match';
 import type { Input } from './step';
-import type { Stroke } from './stroke';
 
 /** A holed room's hole and shelf, and the look its pill sets off. */
 export type Holed = Looking & { quarter: Quarter; shelf: Shelf };
-
-/**
- * One thing that happened to the body in a frame, for whoever makes its
- * sounds and speaks for it. A `step` is a footfall, its `strength` from 0 to 1
- * a run's, on the floor's own footing unless it names the island's `ground`;
- * `pill` is the pill leaving its shelf or coming back to it; a `landing`'s
- * `speed` is in the room sides a second of the floor landed on; a `rung` is a
- * `limb` coming down on the ladder; a `splash` is the body entering or moving
- * through water, its `strength` from 0 (a hand trailed) to 1 (falling in);
- * `matchbox` is one picked up, or a match lying loose; a `match` rasps along the striker, flares, or
- * goes out; `say` is a moment the body has something to say about.
- */
-export type Cue =
-  | { cue: 'step'; strength: number; ground?: Ground }
-  | { cue: 'pill' }
-  | { cue: 'matchbox' }
-  | { cue: 'match'; does: 'rasps' | 'flares' | 'goes out' }
-  | { cue: 'swallow' }
-  | { cue: 'rung'; limb: Limb }
-  | { cue: 'splash'; strength: number }
-  | { cue: 'shrink' }
-  | { cue: 'jump' }
-  | { cue: 'landing'; speed: number }
-  | { cue: 'say'; moment: ShrinkMoment | 'landing' | 'waking' | 'wonder' };
 
 /** Where a taking hand is, or is on its way to or from. */
 export type Station = 'down' | 'shelf' | 'eyes' | 'mouth';
@@ -87,26 +63,19 @@ type Pocketing = Handling<
 > & { find: Find };
 
 /**
- * A body putting a match to a mannequin at `to`: `raising` its hands;
- * `poised` to strike, the match at some `stroke`, and `walked` seconds
- * without a stop; the match `flaring`; `carrying` it over; `touching` the
- * mannequin with it, until the world answers; and `lowering` its hands,
- * having `reached` the mannequin or not.
+ * A body lighting a mannequin at `to`: `reaching` it with the flame,
+ * `touching` it until the world answers, and `withdrawing`.
  */
-type Striking = Handling<
-  'striking',
-  'raising' | 'poised' | 'flaring' | 'carrying' | 'touching' | 'lowering'
+type Lighting = Handling<
+  'lighting',
+  'reaching' | 'touching' | 'withdrawing'
 > & {
   to: Vec3;
-  stroke: Stroke;
-  match: 'fresh' | 'lit' | 'out';
-  walked: number;
-  reached: boolean;
 };
 
 /**
  * What the body is in the middle of, for `actFor` seconds: `taking` its
- * room's pill; `pocketing` a find; `striking` a match; `shrinking` where it stood when it swallowed, its gaze resting
+ * room's pill; `pocketing` a find; `lighting` a mannequin; `shrinking` where it stood when it swallowed, its gaze resting
  * at `yaw` and `elevation` under whatever the look does with it; `falling`
  * from `from` into the shaft at `to`; or `landing`, its knees giving, on the
  * floor below.
@@ -114,14 +83,11 @@ type Striking = Handling<
 type Act = { actFor: number } & (
   | Taking
   | Pocketing
-  | Striking
+  | Lighting
   | (Looking & Gazing & { act: 'shrinking' })
   | { act: 'falling'; from: InRoom; to: InRoom }
   | { act: 'landing' }
 );
-
-/** What happened to a body in the frame that made it. */
-export type Cued = { cues: readonly Cue[] };
 
 /** A body on its feet: the metres walked since its last footfall. */
 export type Striding = Cued & { strode: number };
@@ -129,11 +95,13 @@ export type Striding = Cued & { strode: number };
 /**
  * The body and what it is up to. `act` is null while it stands or walks,
  * whole or shrunk, which its pose's scale tells apart; `pill` is the one off
- * its shelf, in the hand or swallowed and not yet out of sight; `strode` is how
+ * its shelf, in the hand or swallowed and not yet out of sight; `match` the one in the
+ * hands, which it may walk about with; `strode` is how
  * far it has walked since its last footfall, in its own room sides; `cues` is
  * what happened in the frame that made this player.
  */
-export type Player = HoldingDoor &
+export type Player = WithMatch &
+  HoldingDoor &
   Striding & {
     act: Act | null;
     pill: InRoomOf | null;
@@ -143,13 +111,12 @@ export type Acting<A extends Act['act']> = Player & {
   act: Act & { act: A };
 };
 
-export const NO_CUES: readonly Cue[] = [];
-
 /** A body standing at `pose` with nothing going on. */
 export const standingAt = (pose: Pose): Player => ({
   pose,
   act: null,
   pill: null,
+  match: null,
   door: null,
   strode: 0,
   cues: NO_CUES,
@@ -164,12 +131,8 @@ export const isStanding = ({ act }: Player): boolean => act === null;
  */
 export function askedOf({ act }: Player): 'take' | 'light' | null {
   if (act?.act === 'pocketing' && act.stage === 'asking') return 'take';
-  return act?.act === 'striking' && act.stage === 'touching' ? 'light' : null;
+  return act?.act === 'lighting' && act.stage === 'touching' ? 'light' : null;
 }
-
-/** Whether `player` holds a match to its box, waiting for the stroke. */
-export const isPoised = ({ act }: Player): boolean =>
-  act?.act === 'striking' && act.stage === 'poised';
 
 /** The pill `player` sees gone from its shelf, if any. */
 export const takenOf = ({ pill }: Player): InRoomOf | null => pill;

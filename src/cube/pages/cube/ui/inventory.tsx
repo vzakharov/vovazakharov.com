@@ -2,15 +2,27 @@
 
 import './mantine-sheets';
 
-import { Group, MantineProvider, Modal, Stack, Text } from '@mantine/core';
+import {
+  Box,
+  Button,
+  Group,
+  MantineProvider,
+  Modal,
+  Stack,
+  Text,
+} from '@mantine/core';
 import type { ReactNode } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
-import type { WithOnClose } from '@/kernel/shared/typings';
+import { pick } from '@/kernel/shared/lib/collections';
+import type { Named } from '@/kernel/shared/typings';
+
+import type { Held } from '@/cube/entities/world';
+import type { InHand, MatchOrder } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
-import { type Held, matchesOf } from '../lib/carried';
-import { Cubles } from './cubles-mark';
+import { matchesOf } from '../lib/carried';
+import { Cubles, type CublesDialog } from './cubles-mark';
 
 /** A matchbox, and a match by it. */
 function MatchboxMark() {
@@ -28,16 +40,17 @@ function MatchboxMark() {
   );
 }
 
-type ItemProps = {
+type ItemProps = Named & {
   /** The thing drawn. */
   mark: ReactNode;
-  name: string;
   /** How much there is of it. */
   left: ReactNode;
+  /** What can be done with it. */
+  action: ReactNode;
 };
 
 /** One thing carried. */
-function Item({ mark, name, left }: ItemProps) {
+function Item({ mark, name, left, action }: ItemProps) {
   return (
     <Group gap="md" wrap="nowrap">
       {mark}
@@ -47,57 +60,81 @@ function Item({ mark, name, left }: ItemProps) {
           {left}
         </Text>
       </div>
+      <Box ml="auto">{action}</Box>
     </Group>
   );
 }
 
-type InventoryProps = WithOnClose & {
-  opened: boolean;
+type InventoryProps = CublesDialog & {
   /** What the signed-in player has; null while nobody is signed in. */
   held: Held | null;
+  /** How the match in the player's hands is, null where there is none. */
+  match: InHand['state'] | null;
+  /** Hears what is to become of that match. */
+  onOrder: (order: MatchOrder) => void;
   copy: (typeof COPY)['inventory'];
-  /** What cubles are called. */
-  cubles: string;
 };
 
 /** What the player carries, each thing with how much of it is left, and their cubles. */
 export function Inventory({
   opened,
   held,
+  match,
   copy,
   cubles,
   onClose,
+  onOrder,
 }: InventoryProps) {
   const matches = matchesOf(held);
-  const { matchbox } = copy;
+  const { matchbox, close, nobody, empty, balance } = copy;
+  const { none, one, left, takeOut, putBack } = matchbox;
   return (
     <MantineProvider forceColorScheme="dark">
       <Modal
         {...{ opened, onClose }}
-        title={copy.title}
-        closeButtonProps={{ 'aria-label': copy.close }}
+        {...pick(copy, 'title')}
+        closeButtonProps={{ 'aria-label': close }}
         centered
       >
         <Stack gap="md">
           {held === null ? (
-            <Text>{copy.nobody}</Text>
+            <Text>{nobody}</Text>
           ) : (
             <>
               {matches === null ? (
-                <Text>{copy.empty}</Text>
+                <Text>{empty}</Text>
               ) : (
                 <Item
                   mark={<MatchboxMark />}
-                  name={matchbox.name}
+                  {...pick(matchbox, 'name')}
                   left={
-                    matches === 1
-                      ? matchbox.one
-                      : fillSlots(matchbox.left, { left: matches })
+                    matches === 0
+                      ? none
+                      : matches === 1
+                        ? one
+                        : fillSlots(left, { left: matches })
+                  }
+                  action={
+                    (matches > 0 || match === 'fresh') && (
+                      <Button
+                        variant="default"
+                        disabled={match !== null && match !== 'fresh'}
+                        onClick={() => {
+                          onOrder(
+                            match === 'fresh'
+                              ? 'back in the box'
+                              : 'out of the box',
+                          );
+                        }}
+                      >
+                        {match === 'fresh' ? putBack : takeOut}
+                      </Button>
+                    )
                   }
                 />
               )}
               <Text size="sm" c="dimmed">
-                {fillSlots(copy.balance, {
+                {fillSlots(balance, {
                   balance: <Cubles sum={held.balance} label={cubles} />,
                 })}
               </Text>

@@ -71,7 +71,7 @@ type LookOf = (room: Room) => RoomLook;
  * The sign of a room on the eye's floor, null where the room has none or the
  * scene has not resolved it yet.
  */
-export type SignOf = (room: Room) => Sign | null;
+type SignOf = (room: Room) => Sign | null;
 
 /**
  * What the rooms drawn hold for the hand, each null where a room has none or
@@ -82,6 +82,12 @@ export type Known = {
   signOf: SignOf;
   lyingIn: (room: Room) => Lying | null;
   settingOf: (room: Room) => Setting | null;
+};
+
+export const NOTHING_KNOWN: Known = {
+  signOf: () => null,
+  lyingIn: () => null,
+  settingOf: () => null,
 };
 
 /**
@@ -124,9 +130,7 @@ export type Selling = {
 /** What a mesh is built by, and where a failure to build it goes. */
 export type Building = Selling &
   WithOnError & {
-    /** The world as players have changed it, read on every frame. */
-    altered: () => Altered;
-    /** Read on every frame too. */
+    /** Read on every frame. */
     finds: () => Finds;
   };
 

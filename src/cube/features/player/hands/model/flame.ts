@@ -1,7 +1,7 @@
 import {
+  type InRoomOf,
   plus,
   type Quad,
-  type Room,
   times,
   type Vec3,
 } from '@/cube/entities/world';
@@ -12,14 +12,19 @@ import type { View } from '../../body';
 const CUTS_A_SECOND = 9;
 
 /** One cut of a flame, in its heights: how far its tip and its belly lean, and how tall and wide it is. */
-type Cut = { tip: number; belly: number; tall: number; wide: number };
+type Cut = {
+  tipLean: number;
+  bellyLean: number;
+  rises: number;
+  spreads: number;
+};
 
 const CUTS: readonly [Cut, ...Cut[]] = [
-  { tip: 0.02, belly: 0, tall: 1, wide: 0.25 },
-  { tip: -0.16, belly: 0.05, tall: 0.88, wide: 0.29 },
-  { tip: 0.1, belly: -0.05, tall: 1.12, wide: 0.22 },
-  { tip: 0.22, belly: 0.02, tall: 0.94, wide: 0.27 },
-  { tip: -0.06, belly: 0.03, tall: 1.06, wide: 0.24 },
+  { tipLean: 0.02, bellyLean: 0, rises: 1, spreads: 0.25 },
+  { tipLean: -0.16, bellyLean: 0.05, rises: 0.88, spreads: 0.29 },
+  { tipLean: 0.1, bellyLean: -0.05, rises: 1.12, spreads: 0.22 },
+  { tipLean: 0.22, bellyLean: 0.02, rises: 0.94, spreads: 0.27 },
+  { tipLean: -0.06, bellyLean: 0.03, rises: 1.06, spreads: 0.24 },
 ];
 
 /** The papers a flame is cut from, back to front, each a share of the whole. */
@@ -34,14 +39,14 @@ const SMOKE = 0x8c_8c_90;
 /** Seconds a dead match smokes for. */
 const SMOKES = 1.1;
 
-/** What faces the eye of `view`, in `room`. */
-type Seen = { view: View; room: Room };
+/** What faces the eye of `facing`, in `room`. */
+type Seen = InRoomOf & { facing: View };
 
 /** A four-cornered piece of paper facing the eye, its corners rightward and upward of `at`. */
 function cutOut(
   at: Vec3,
   corners: ReadonlyArray<readonly [number, number]>,
-  { view: { right, up, ahead }, room }: Seen,
+  { facing: { right, up, ahead }, room }: Seen,
   paint: number,
   surface: Quad['surface'],
 ): Quad {
@@ -58,6 +63,13 @@ function cutOut(
   };
 }
 
+/** The cut of a flame `t` seconds after it caught. */
+const cutAt = (t: number): Cut =>
+  CUTS[Math.floor(t * CUTS_A_SECOND) % CUTS.length] ?? CUTS[0];
+
+/** How strong a flame's light is `t` seconds after it caught: it steps as the flame does. */
+export const flickerAt = (t: number): number => 0.4 + 0.6 * cutAt(t).rises;
+
 /**
  * A match's flame `high`, in the frame's own length, its foot at `foot`, as it
  * is `t` seconds after it caught: three papers, one before another.
@@ -68,17 +80,17 @@ export function flameQuads(
   t: number,
   seen: Seen,
 ): Quad[] {
-  const cut = CUTS[Math.floor(t * CUTS_A_SECOND) % CUTS.length] ?? CUTS[0];
+  const cut = cutAt(t);
   return PAPERS.map(({ paint, size }, layer) => {
-    const h = high * size * cut.tall;
-    const w = high * size * cut.wide;
-    const lean = cut.belly * h;
+    const h = high * size * cut.rises;
+    const w = high * size * cut.spreads;
+    const lean = cut.bellyLean * h;
     return cutOut(
-      plus(foot, times(seen.view.ahead, -0.03 * high * layer)),
+      plus(foot, times(seen.facing.ahead, -0.03 * high * layer)),
       [
         [0, -0.06 * h],
         [lean + w, 0.36 * h],
-        [cut.tip * h, h],
+        [cut.tipLean * h, h],
         [lean - w, 0.3 * h],
       ],
       seen,
@@ -107,15 +119,15 @@ const SPRAYS = [
   ],
 ] as const;
 
-/** The sparks of a match rasping at `at`, thrown `far`, `t` seconds into its act. */
+/** The sparks of a match rasping at `at`, thrown `far`, `drawn` of the way to catching. */
 export function sparkQuads(
   at: Vec3,
   far: number,
-  t: number,
+  drawn: number,
   seen: Seen,
 ): Quad[] {
-  const spray = SPRAYS[Math.floor(t * 24) % SPRAYS.length] ?? SPRAYS[0];
-  const { right, up } = seen.view;
+  const spray = SPRAYS[Math.floor(drawn * 12) % SPRAYS.length] ?? SPRAYS[0];
+  const { right, up } = seen.facing;
   const r = far * 0.09;
   return spray.map(([x, y]) =>
     cutOut(
@@ -152,8 +164,8 @@ export function smokeQuads(
         plus(
           foot,
           plus(
-            times(seen.view.right, side * high),
-            times(seen.view.up, (0.15 + 1.5 * age) * high),
+            times(seen.facing.right, side * high),
+            times(seen.facing.up, (0.15 + 1.5 * age) * high),
           ),
         ),
         [

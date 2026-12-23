@@ -86,7 +86,13 @@ fn stuff(s: Surf) -> Material {
         polished(painted(s, vec3f(0.6, 0.4, 0.3)) * (0.95 + 0.08 * fine), 0.2);
     }
     case FLAME: {
-      return Material(vec3f(0.02), painted(s, vec3f(1.0, 0.5, 0.1)) * 1.6, 0.0, vec3f(0.0));
+      return
+        Material(
+          vec3f(0.02),
+          painted(s, vec3f(1.0, 0.5, 0.1)) * 1.6,
+          0.0,
+          vec3f(0.0),
+        );
     }
     default: {
       return matte(painted(s, vec3f(0.5, 0.5, 0.48)) * (0.92 + 0.1 * fine));

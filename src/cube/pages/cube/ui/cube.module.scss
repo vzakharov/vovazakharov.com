@@ -106,6 +106,23 @@
   user-select: none;
 }
 
+// The fine for the mannequin by the player, on a paper tag over the hint: its
+// corners cut on the left, where its string goes through.
+.tag {
+  display: block;
+  width: max-content;
+  margin: 0 auto 10px;
+  padding: 5px 14px 5px 26px;
+  background: radial-gradient(
+    circle at 13px 50%,
+    transparent 3px,
+    #e8d6a4 3.5px
+  );
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 72%, 0 28%);
+  color: #2c1612;
+  text-shadow: none;
+}
+
 // A key the hint names, pressable on a screen with no keyboard: the one
 // thing in the hint that takes a pointer.
 .key {

@@ -37,6 +37,9 @@ export type Said = 'yes' | 'no';
 /** What came of a thing the hands asked of the world. */
 export type Told = 'done' | 'refused';
 
+/** What becomes of the match the hands are to have, or have. */
+export type MatchOrder = 'out of the box' | 'back in the box' | 'denied';
+
 /** The part of a frame's `Input` a finger can give as well as the keys. */
 export type Touched = {
   walk: number;
@@ -48,24 +51,29 @@ export type Touched = {
 };
 
 /**
+ * What the world and the inventory have for a frame, neither a key's to say:
+ * `told`, the world's answer to what the hands ask of it, and `match`, what
+ * becomes of the match in the hands; each null while nothing is said.
+ */
+export type Answered = { told: Told | null; match: MatchOrder | null };
+
+/**
  * One frame's controls. `walk` (forward), `strafe` (rightward), `turnKeys`
  * (rightward) and `tiltKeys` (upward) are in `[-1, 1]` — keys give -1, 0 or
  * 1, a diagonal is normalized to the body's pace, and the turn and tilt go at
  * their rates over the frame; `yawBy` and `elevationBy` are radians to add to
  * the pose's this frame, whatever its length; `running` quickens the body's
  * walk to a run, indoors and out; `use` is whether what is in reach — a pill,
- * a sign — was asked for
- * since the last frame, `answer` what was said to a question since then, and
- * `goTo` the floor asked for by its number, null when none was. `told` is the
- * world's answer to what the hands ask of it, null while there is none.
+ * a sign — was asked for since the last frame, `answer` what was said to a
+ * question since then, and `goTo` the floor asked for by its number, null when none was.
  */
-export type Input = Touched & {
-  turnKeys: number;
-  tiltKeys: number;
-  answer: Said | null;
-  goTo: number | null;
-  told: Told | null;
-};
+export type Input = Touched &
+  Answered & {
+    turnKeys: number;
+    tiltKeys: number;
+    answer: Said | null;
+    goTo: number | null;
+  };
 
 /** A frame of no controls at all. */
 export const STILL: Input = {
@@ -80,6 +88,7 @@ export const STILL: Input = {
   answer: null,
   goTo: null,
   told: null,
+  match: null,
 };
 
 const clamp = (value: number, bound: number): number =>

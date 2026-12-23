@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { clockAt } from '@/cube/shared/lib/clock';
 import {
   type Facing,
@@ -11,13 +13,14 @@ import {
   type Abroad,
   abroad,
   type Aim,
-  aimOf,
+  aimFor,
   type Around,
   asleepOn,
   awakeOn,
   bindInput,
   canClimb,
   findsLadderGone,
+  glowOf,
   handsAbroad,
   handsOf,
   type Holed,
@@ -87,6 +90,7 @@ export function walk(
     setWay,
     setPill,
     setMatches,
+    setMatch,
     openInventory,
     setFree,
     open,
@@ -180,14 +184,14 @@ export function walk(
     beyond: (door: Facing) => farSideOf(door, now()),
   };
   const { isDoor } = ways;
-  /** What the room of `pose` offers the hand besides its pill and doors. */
-  const aroundAt = (pose: Pose, known: Known): Around => ({
-    sign: known.signOf(pose),
-    ...hand.around(pose, known, now() / 1000),
+  /** What the room of `whose` offers the hand besides its pill and doors. */
+  const aroundAt = (whose: Player, known: Known): Around => ({
+    sign: known.signOf(whose.pose),
+    ...hand.around(whose, known, now() / 1000),
   });
-  /** What the hand of a body at `pose` answers, among `here`'s shelf, what is `around` and the doors. */
-  const aimAt = (pose: Pose, here: Holed | null, around: Around) =>
-    aimOf(pose, { ...around, shelf: here?.shelf ?? null, isDoor });
+  /** What the hand of `whose` answers, among `here`'s shelf, what is `around` and the doors. */
+  const aimAt = (whose: Player, here: Holed | null, around: Around) =>
+    aimFor(whose, { ...around, shelf: here?.shelf ?? null, isDoor });
   /**
    * One frame of `abroad` out of doors, `dt` seconds on: the player once a
    * scene has put the body inside the cube, null while it is still out. A
@@ -251,6 +255,7 @@ export function walk(
       taken: takenOf(inside),
       moving: handsOf(inside),
       door: swingingOf(door),
+      handLight: glowOf(inside),
     };
     return pose.n === 1 ? { ...shown, lens: lensAdapted(indoors) } : shown;
   };
@@ -259,8 +264,7 @@ export function walk(
     others,
     start,
     ...selling,
-    altered: hand.altered,
-    finds: hand.finds,
+    ...pick(hand, 'altered', 'finds'),
     onFrame:
       input === null
         ? script.onFrame
@@ -287,8 +291,9 @@ export function walk(
               return indoorsAt(player, seconds);
             }
             const here = holedHere(pose);
-            const around = aroundAt(pose, known);
-            const faced = aimAt(pose, here, around);
+            const was = { ...player, pose };
+            const around = aroundAt(was, known);
+            const faced = aimAt(was, here, around);
             // A press answers one thing: the sign here, or what play opens.
             const pressedSign =
               controls.use && faced?.at === 'sign' ? known.signOf(pose) : null;
@@ -296,11 +301,11 @@ export function walk(
             const permitted =
               !isStanding(player) || hand.permits(faced, pose.n);
             player = playFrame(
-              { ...player, pose },
+              was,
               {
                 ...controls,
                 use: controls.use && permitted,
-                told: hand.told(),
+                ...hand.heard(),
               },
               seconds,
               ways,
@@ -313,7 +318,7 @@ export function walk(
             // Past the sill there is only the drop to the sand.
             const leaving = isPastSill(player.pose);
             if (leaving) player = { ...player, pose: onSill(player.pose) };
-            const { pose: moved, cues } = player;
+            const { pose: moved, cues, match } = player;
             hearing?.body(cues, moved);
             const standing = isStanding(player);
             if (controls.goTo === moved.n && moved.n !== pose.n) {
@@ -321,9 +326,11 @@ export function walk(
               follow = null;
               writeCheat(moved.n);
             }
-            const aim = aimAt(moved, here, aroundAt(moved, known));
+            const by = aroundAt(player, known);
+            const aim = aimAt(player, here, by);
             reach(moved, known.signOf(moved), aim);
-            hand.follow(player, aim);
+            hand.follow(player, aim, by.feet);
+            setMatch(match?.state ?? null);
             if (pressedSign !== null && standing) offer(pose, pressedSign);
             setPill(pillPromptOf(player, aim));
             setFree(true);
@@ -376,6 +383,7 @@ export function walk(
     answer: (said) => {
       input?.say(said);
     },
+    ...pick(hand, 'order'),
     dispose: () => {
       input?.dispose();
       globalThis.removeEventListener('keydown', wake);

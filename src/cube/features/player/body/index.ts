@@ -1,5 +1,6 @@
 export { canTouch, footOf } from './model/arm';
 export { BODY_RADIUS } from './model/body';
+export { type Cue, type Cued, NO_CUES } from './model/cue';
 export {
   ajarOf,
   carriedThrough,
@@ -14,17 +15,22 @@ export {
 } from './model/door';
 export { rise } from './model/ease';
 export { plantedHoled, plantedHoledOf } from './model/holed';
+export { lighting, outOf, putTo } from './model/lighting';
 export { gazeOf, glimpse, type Look, spanOf } from './model/look';
+export {
+  burntOf,
+  type InHand,
+  isLit,
+  isStruck,
+  matchAfter,
+  type WithMatch,
+} from './model/match';
 export {
   type Acting,
   askedOf,
-  type Cue,
   type Find,
-  type Cued,
   type Holed,
-  isPoised,
   isStanding,
-  NO_CUES,
   noWalk,
   type Player,
   standingAt,
@@ -36,8 +42,10 @@ export {
 export { foundOf, pocketing, reachForFind } from './model/pocket';
 export { canPress } from './model/press';
 export {
+  type Answered,
   EYE_HEIGHT,
   type Input,
+  type MatchOrder,
   RUN_SPEED,
   type Said,
   step,
@@ -50,6 +58,7 @@ export {
   WALK_SPEED,
   WALK_STRIDE,
 } from './model/step';
+export { isRasping, strokeOf } from './model/stroke';
 export {
   canTake,
   graspOf,
@@ -58,7 +67,5 @@ export {
   reachFor,
   taking,
 } from './model/take';
-export { handsStriking, strikeAt, striking } from './model/strike';
-export { isRasping, strokeOf } from './model/stroke';
 export { type View, viewOf } from './model/view';
 export { plantedWalls } from './model/walls';

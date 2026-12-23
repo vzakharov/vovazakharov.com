@@ -1,5 +1,5 @@
 import type { Pose, Sign } from '@/cube/entities/world';
-import { type Aim, aimOf, NOTHING } from '@/cube/features/player';
+import { type Aim, aimOf, NONE_AROUND } from '@/cube/features/player';
 
 import { type CubePlayHook, PLAY_HOOK, PLAY_INSTANT } from '../lib/play';
 import type { Known } from './cube-mesh';
@@ -34,7 +34,7 @@ export function scripted({ reach, unreach, offer }: Reaching) {
       if (out) unreach();
       else {
         const sign = signOf(pose);
-        const aim = aimOf(pose, { ...NOTHING, shelf: null, sign });
+        const aim = aimOf(pose, { ...NONE_AROUND, shelf: null, sign });
         reach(pose, sign, aim);
         if (pressed !== null && aim?.at === 'sign' && sign !== null) {
           offer(pose, sign);

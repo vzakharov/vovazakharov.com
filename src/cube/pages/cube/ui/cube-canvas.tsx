@@ -14,7 +14,7 @@ import {
 } from '@/cube/entities/world';
 import { buy as buyRoom } from '@/cube/features/account';
 import { Atlas, type AtlasCopy } from '@/cube/features/atlas';
-import type { Said } from '@/cube/features/player';
+import type { InHand, Said } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
 import type { MatchesPrompt } from '../lib/matches-prompt';
@@ -110,6 +110,7 @@ export function CubeCanvas({
   const [way, setWay] = useState<Way | QualityWay | null>(null);
   const [pill, setPill] = useState<PillPrompt | null>(null);
   const [matches, setMatches] = useState<MatchesPrompt | null>(null);
+  const [match, setMatch] = useState<InHand['state'] | null>(null);
   const touch = useTouchScreen();
   /** Whether a touch screen's controls have been shown their while. */
   const [toldControls, setToldControls] = useState(false);
@@ -118,8 +119,20 @@ export function CubeCanvas({
   /** Whether a dialog is open, read by every frame. */
   const offeringRef = useRef(false);
   const pausedRef = useRef(paused);
-  const inventory = useInventory(world, offeringRef, pausedRef);
-  const { openWith: openInventory } = inventory;
+  const hold = useCallback((still: boolean) => {
+    offeringRef.current = still;
+  }, []);
+  const isHeld = useCallback(
+    () => offeringRef.current || pausedRef.current,
+    [],
+  );
+  const inventory = useInventory(world, hold, isHeld);
+  const {
+    openWith: openInventory,
+    open: openOwnInventory,
+    close: closeInventory,
+    opened: inventoryOpen,
+  } = inventory;
   const [offer, setOffer] = useState<Signed | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const openAccount = () => {
@@ -235,13 +248,14 @@ export function CubeCanvas({
             },
             setPill,
             setMatches,
+            setMatch,
             openInventory,
             setFree,
             open: (signed) => {
               offeringRef.current = true;
               setOffer(signed);
             },
-            offering: () => offeringRef.current || pausedRef.current,
+            offering: isHeld,
           },
         );
       })
@@ -257,7 +271,7 @@ export function CubeCanvas({
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, [offerCopy, visit, world, openInventory]);
+  }, [offerCopy, visit, world, openInventory, isHeld]);
 
   if (lost) return <p className={classes['notice']}>{nowhere}</p>;
   if (missing) return <p className={classes['notice']}>{unsupported}</p>;
@@ -311,7 +325,7 @@ export function CubeCanvas({
           <button
             type="button"
             className={classes['menu']}
-            onClick={inventory.open}
+            onClick={openOwnInventory}
           >
             {inventoryCopy.title}
           </button>
@@ -325,7 +339,7 @@ export function CubeCanvas({
             yes: answerKey('yes', touch ? tapped.answers.yes : 'Y'),
             no: answerKey('no', touch ? tapped.answers.no : 'N'),
           })
-        ) : matches !== null && offer === null && !inventory.opened ? (
+        ) : matches !== null && offer === null && !inventoryOpen ? (
           <MatchesLine
             prompt={matches}
             copy={hints.matches}
@@ -360,7 +374,14 @@ export function CubeCanvas({
         {...pick(inventory, 'opened', 'held')}
         copy={inventoryCopy}
         {...pick(offerCopy, 'cubles')}
-        onClose={inventory.close}
+        onClose={closeInventory}
+        {...{ match }}
+        onOrder={(order) => {
+          sceneRef.current?.order(order);
+          closeInventory();
+          // A click on the canvas is what takes the pointer back.
+          canvasRef.current?.click();
+        }}
       />
       <AccountDialog
         opened={accountOpen}

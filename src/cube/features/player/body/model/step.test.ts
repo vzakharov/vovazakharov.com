@@ -44,6 +44,7 @@ const still: Input = {
   answer: null,
   goTo: null,
   told: null,
+  match: null,
 };
 const ahead: Input = { ...still, walk: 1 };
 

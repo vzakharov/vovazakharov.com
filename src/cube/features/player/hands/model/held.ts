@@ -20,9 +20,9 @@ import {
 } from '../../body';
 import { inAxes } from '../../hand';
 import {
-  comingAxes,
+  blended,
   type Coming,
-  partWay,
+  comingAxes,
   PINCH_AXIS,
   pinchingHand,
 } from './pinch';
@@ -39,7 +39,7 @@ const HANGING: Vec3 = [0.05, 0.03, -0.11];
 
 /** The shoulder a reaching arm comes from, and the elbow a raised one does. */
 export const SHOULDER: Vec3 = [0, 0.036, -0.04];
-export const ELBOW: Vec3 = [0.045, 0.032, -0.09];
+export const RAISED_ELBOW: Vec3 = [0.045, 0.032, -0.09];
 
 /** Each station's pill, null on the shelf, which has its own, and whether its arm is raised. */
 const STATIONS: Record<Station, { pill: Vec3 | null; raised: boolean }> = {
@@ -65,7 +65,7 @@ function stationed(
   const { pill, raised } = STATIONS[station];
   return {
     pill: pill === null ? shelfAt : from(pill),
-    arm: from(raised ? ELBOW : SHOULDER),
+    arm: from(raised ? RAISED_ELBOW : SHOULDER),
     palm: raised ? times(ahead, -1) : [0, -1, 0],
   };
 }
@@ -87,11 +87,11 @@ export function takingHand(
     stationed(from, view, onShelf.centre, scale),
     stationed(to, view, onShelf.centre, scale),
   ];
-  const pill = partWay(a.pill, b.pill, gone);
+  const pill = blended(a.pill, b.pill, gone);
   const coming: Coming = {
     at: pill,
-    arm: partWay(a.arm, b.arm, gone),
-    palm: partWay(a.palm, b.palm, gone),
+    arm: blended(a.arm, b.arm, gone),
+    palm: blended(a.palm, b.palm, gone),
     wristTurn,
   };
   const quads = pinchingHand(coming, pinch, scale, room);
@@ -108,6 +108,6 @@ export function takingHand(
         : 1;
   return [
     ...quads,
-    ...pillQuads(pill, unit(partWay(lying, inHand, settled)), 1, room),
+    ...pillQuads(pill, unit(blended(lying, inHand, settled)), 1, room),
   ];
 }

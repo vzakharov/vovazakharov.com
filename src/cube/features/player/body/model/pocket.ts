@@ -1,6 +1,7 @@
 import { gazeAt, mixed } from './arm';
+import { NO_CUES } from './cue';
 import { rise } from './ease';
-import { type Acting, type Find, NO_CUES, type Player } from './player';
+import type { Acting, Find, Player } from './player';
 import type { Input } from './step';
 
 type Pocketing = Acting<'pocketing'>;
@@ -131,8 +132,8 @@ export function pocketing(
   dt: number,
 ): Player {
   const { pose, act } = player;
-  const { stage, yaw, elevation } = act;
-  const t = act.actFor + dt;
+  const { stage, actFor, yaw, elevation } = act;
+  const t = actFor + dt;
   let next: Pocketing['act'] = { ...act, actFor: t };
   let cues = NO_CUES;
   if (stage === 'reaching' && t >= REACH_TIME) {

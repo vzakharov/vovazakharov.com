@@ -3,8 +3,9 @@ import { cross3, scaled, type Vec3 } from '@/gpu/shared/view';
 import type { Surface } from '@/cube/shared/lib/surface';
 
 import { MATCH, matchQuads } from './match';
+import type { Lying } from './pose';
 import { box, plus, type Quad, UP } from './quad';
-import type { InRoomOf, Room } from './room';
+import type { Room } from './room';
 
 /**
  * The household box matches come in, in room sides of the floor it
@@ -13,7 +14,7 @@ import type { InRoomOf, Room } from './room';
 export const MATCHBOX = { long: 0.022, wide: 0.0128, tall: 0.0048 } as const;
 
 /** How far each layer of the label's print stands over the one under it. */
-const PRINT = 0.00008;
+const PRINT = 0.000_08;
 
 const PAPER = {
   red: 0xa8_14_10,
@@ -68,19 +69,13 @@ const LABEL: readonly Patch[] = [
   leaf([0, -0.22], [0.13, 0.02], [-0.02, 0.4], PAPER.orange, 4),
 ];
 
-/**
- * A matchbox lying label up in its room, in the room's frame: the middle of
- * its underside, and which way its length points.
- */
-export type Lying = InRoomOf & { at: Vec3; yaw: number };
-
 /** Where a matchbox is: its middle, the way its length runs and the way its label faces, unit and square. */
-export type MatchboxAt = { centre: Vec3; along: Vec3; up: Vec3 };
+export type MatchboxAt = { centred: Vec3; lengthwise: Vec3; labelward: Vec3 };
 
 export const lyingAt = ({ at, yaw }: Lying): MatchboxAt => ({
-  centre: plus(at, scaled(UP, MATCHBOX.tall / 2)),
-  along: [Math.cos(yaw), 0, Math.sin(yaw)],
-  up: UP,
+  centred: plus(at, scaled(UP, MATCHBOX.tall / 2)),
+  lengthwise: [Math.cos(yaw), 0, Math.sin(yaw)],
+  labelward: UP,
 });
 
 /**
@@ -90,7 +85,7 @@ export const lyingAt = ({ at, yaw }: Lying): MatchboxAt => ({
  * on the label's side, with one match in it.
  */
 export function matchboxQuads(
-  { centre, along, up }: MatchboxAt,
+  { centred: centre, lengthwise: along, labelward: up }: MatchboxAt,
   side: number,
   room: Room,
   drawn = 0,
@@ -158,12 +153,12 @@ export function matchboxQuads(
           ),
           ...matchQuads(
             {
-              foot: at(
+              tail: at(
                 l + out - 2 * wall - MATCH.long * side,
                 wall - deep + (MATCH.head / 2) * side,
                 -0.2 * w,
               ),
-              along,
+              pointing: along,
             },
             side,
             room,

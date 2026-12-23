@@ -9,16 +9,15 @@ import {
 } from '@/cube/entities/world';
 
 import { canTouch, footOf, gazeAt, mixed } from './arm';
+import { type Cue, NO_CUES } from './cue';
 import { hump, rise } from './ease';
-import {
-  type Acting,
-  type Carrying,
-  type Cue,
-  type Holed,
-  NO_CUES,
-  type Player,
-  type Station,
-  type Taking,
+import type {
+  Acting,
+  Carrying,
+  Holed,
+  Player,
+  Station,
+  Taking,
 } from './player';
 import type { Input } from './step';
 import { viewOf } from './view';

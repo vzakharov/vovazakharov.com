@@ -21,6 +21,9 @@ export type Altered = {
   mannequins: ReadonlyMap<string, number | null>;
 };
 
+/** The world as players have changed it, read afresh each time. */
+export type WithAltered = { altered: () => Altered };
+
 export const UNALTERED: Altered = {
   taken: new Set(),
   sold: new Map(),
@@ -52,11 +55,17 @@ export function alteredBy(ledger: Ledger): Altered {
   };
 }
 
+/** A player's cubles. */
+type Funded = { balance: number };
+
 /** A player's cubles, and the rooms they bought. */
-export type Wallet = { balance: number; holdings: Holdings };
+export type Wallet = Funded & { holdings: Holdings };
+
+/** What a player has about them: their cubles, and their things. */
+export type Held = Funded & { carries: Carries };
 
 /** All a player has: the wallet, and what they carry. */
-export type Purse = Wallet & { carries: Carries };
+export type Purse = Wallet & Held;
 
 /** What `ledger` says the player of public ID `player` has. */
 export function purseOf(ledger: Ledger, player: string): Purse {

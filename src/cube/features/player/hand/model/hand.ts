@@ -51,7 +51,7 @@ const sliced = ([along, across, wide, thick]: Slice): Ring => ({
 });
 
 /** `way` turned `angle` about `axis`, a unit vector square to it. */
-const turnedAbout = (way: Vec3, axis: Vec3, angle: number): Vec3 =>
+export const turnedAbout = (way: Vec3, axis: Vec3, angle: number): Vec3 =>
   plus(times(way, Math.cos(angle)), times(cross(axis, way), Math.sin(angle)));
 
 /** Where the thumb comes among a hand's digits. */

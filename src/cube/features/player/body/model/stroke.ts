@@ -10,7 +10,7 @@ export type Stroke = {
   keyed: number | null;
 };
 
-export const AT_REST: Stroke = { drawn: [0, 0], keyed: null };
+export const UNDRAWN: Stroke = { drawn: [0, 0], keyed: null };
 
 /**
  * How far a match is drawn, in radians of the hand's turning, before it

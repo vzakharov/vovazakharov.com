@@ -1,2 +1,9 @@
-export { type Aim, aimOf, type Around, NOTHING } from './model/aim';
+export {
+  type Aim,
+  aimFor,
+  aimOf,
+  type Around,
+  NONE_AROUND,
+  type Priceable,
+} from './model/aim';
 export { arrivedOn, play } from './model/play';

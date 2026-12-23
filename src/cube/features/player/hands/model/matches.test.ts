@@ -9,14 +9,14 @@ import {
   EYE_HEIGHT,
   type Find,
   type Input,
-  isPoised,
   type Player,
   standingAt,
   STILL,
 } from '../../body';
-import { type Around, NOTHING, play } from '../../play';
+import { type Around, NONE_AROUND, play } from '../../play';
 import { allOpen, FRAME, room, use } from '../../play.test-kit';
 import { handsOf } from './hands';
+import { glowOf } from './matches';
 
 const matchbox: Find = {
   room,
@@ -66,12 +66,12 @@ const cuesOf = (played: readonly Player[]): Cue[] =>
 const holds = (quads: readonly Quad[], surface: Quad['surface']): boolean =>
   quads.some((quad) => quad.surface === surface);
 
-const withBox: Around = { ...NOTHING, find: matchbox };
+const withBox: Around = { ...NONE_AROUND, find: matchbox };
 const withMatch: Around = {
-  ...NOTHING,
+  ...NONE_AROUND,
   find: { ...matchbox, as: 'match' },
 };
-const withMannequin: Around = { ...NOTHING, feet };
+const withMannequin: Around = { ...NONE_AROUND, feet };
 
 const flick: Partial<Input> = { yawBy: 0.08 };
 
@@ -128,74 +128,137 @@ describe('taking a find', () => {
   });
 });
 
-describe('lighting a mannequin', () => {
-  it('raises, strikes, flares, carries, touches, asks and lowers', () => {
-    const played = acted(withMannequin, (player) => ({
-      ...(isPoised(player) ? flick : {}),
-      told: askedOf(player) === 'light' ? 'done' : null,
-    }));
-    assert.deepEqual(stagesOf(played), [
-      'raising',
-      'poised',
-      'flaring',
-      'carrying',
-      'touching',
-      'lowering',
-    ]);
-    assert.deepEqual(cuesOf(played), [
+const order = (match: Input['match']): Input => ({ ...STILL, match });
+
+/** `player` after `seconds` of `input`, and every frame on the way. */
+function through(
+  player: Player,
+  seconds: number,
+  input: Partial<Input> = {},
+  around: Around = NONE_AROUND,
+): Player[] {
+  const played = [player];
+  for (let t = 0; t < seconds; t += FRAME) {
+    const last = played.at(-1) ?? player;
+    const frame = { ...STILL, ...input };
+    played.push(play(last, frame, FRAME, allOpen, null, around));
+  }
+  return played.slice(1);
+}
+
+const lastOf = (played: readonly Player[]): Player => {
+  const last = played.at(-1);
+  assert.ok(last);
+  return last;
+};
+
+const drawn = play(beside, order('out of the box'), FRAME, allOpen, null);
+const held = lastOf(through(drawn, 1));
+const poised = lastOf(
+  through(play(held, use, FRAME, allOpen, null, withMannequin), 0.4),
+);
+const struck = through(poised, 0.2, flick);
+const lit = lastOf(through(lastOf(struck), 0.5));
+
+describe('a match in the hands', () => {
+  it('comes out of the box and is walked about with', () => {
+    assert.equal(held.match?.state, 'fresh');
+    const walked = lastOf(through(held, 0.5, { walk: 1 }));
+    assert.ok(walked.pose.u < held.pose.u - 0.05);
+    assert.equal(walked.match?.state, 'fresh');
+    assert.ok(holds(handsOf(walked), 'paper'), 'the box in the left hand');
+  });
+
+  it('goes back unstruck', () => {
+    const back = play(held, order('back in the box'), FRAME, allOpen, null);
+    const played = through(back, 1);
+    assert.equal(lastOf(played).match, null);
+    assert.deepEqual(cuesOf(played), []);
+    assert.deepEqual(handsOf(lastOf(played)), []);
+  });
+
+  it('is not struck by a look round', () => {
+    const played = through(held, 1, flick);
+    assert.equal(lastOf(played).match?.state, 'fresh');
+    assert.ok(Math.abs(lastOf(played).pose.yaw - held.pose.yaw) > 0.1);
+  });
+
+  it('is struck anywhere, by a press and a flick that turns no eye', () => {
+    assert.equal(poised.match?.poised, true);
+    assert.deepEqual(cuesOf(struck), [
       { cue: 'match', does: 'rasps' },
       { cue: 'match', does: 'flares' },
-      { cue: 'match', does: 'goes out' },
     ]);
-    const { u, v } = beside.pose;
-    for (const { pose } of played) {
-      assert.deepEqual([pose.u, pose.v], [u, v], 'its feet rooted');
-    }
+    const caught = struck.find(({ match }) => match?.state === 'lit');
+    assert.equal(caught?.pose.yaw, held.pose.yaw);
   });
 
-  it('burns from the strike until it is out', () => {
-    const played = acted(withMannequin, (player) => ({
-      ...(isPoised(player) ? flick : {}),
-      told: askedOf(player) === 'light' ? 'refused' : null,
-    }));
-    for (const player of played) {
-      const { act } = player;
-      // A rasping match throws sparks, which are cut of the same paper.
-      if (act?.act !== 'striking' || act.stage === 'poised') continue;
-      assert.equal(holds(handsOf(player), 'flame'), act.match === 'lit');
+  it('is struck by the key pressed twice', () => {
+    const pressed = play(poised, use, FRAME, allOpen, null);
+    assert.equal(lastOf(through(pressed, 0.4)).match?.state, 'lit');
+  });
+
+  it('comes off the striker as its body walks off', () => {
+    const { match } = lastOf(through(poised, 1, { walk: 1 }));
+    assert.deepEqual([match?.state, match?.poised], ['fresh', false]);
+  });
+
+  it('gives light while it burns, and only then', () => {
+    const played = through(lastOf(struck), 20, { walk: 0.2 });
+    for (const player of [poised, ...played]) {
+      const isLit = player.match?.state === 'lit';
+      assert.equal(glowOf(player) !== null, isLit);
+      assert.equal(holds(handsOf(player), 'flame'), isLit);
     }
-    const out = played.find(
-      ({ act }) => act?.act === 'striking' && act.match === 'out',
+    assert.deepEqual(
+      cuesOf(played).filter(({ cue }) => cue === 'match'),
+      [{ cue: 'match', does: 'goes out' }],
     );
-    assert.ok(out?.act?.act === 'striking' && out.act.stage === 'lowering');
+    assert.equal(lastOf(played).match, null);
   });
 
-  it('asks nothing, and strikes nothing, until the hand does', () => {
-    let frames = 0;
-    const played = acted(withMannequin, () => {
-      frames += 1;
-      return frames < 600 ? { yawBy: 0.01 } : { walk: 1 };
-    });
-    assert.ok(played.every((player) => askedOf(player) === null));
-    assert.deepEqual(stagesOf(played), ['raising', 'poised', 'lowering']);
-    assert.ok(played.every((player) => !holds(handsOf(player), 'flame')));
+  it('goes out where the world has none', () => {
+    const denied = play(lit, order('denied'), FRAME, allOpen, null);
+    assert.equal(denied.match?.state, 'out');
   });
 
-  it('strikes by the key pressed again', () => {
-    const played = acted(withMannequin, (player) => ({
-      use: isPoised(player),
-      told: 'done',
-    }));
-    assert.ok(stagesOf(played).includes('flaring'));
-    assert.deepEqual(cuesOf(played)[0], { cue: 'match', does: 'rasps' });
+  it('leaves the hands too full to take a thing', () => {
+    const next = play(held, use, FRAME, allOpen, null, withBox);
+    assert.equal(next.act, null);
   });
+});
 
-  it('turns to the mannequin with no jump', () => {
-    const played = acted(withMannequin, () => ({ ...flick, told: 'done' }));
-    for (const [index, { pose }] of played.entries()) {
-      const before = played[index - 1]?.pose ?? beside.pose;
-      assert.ok(Math.abs(pose.yaw - before.yaw) < 0.08);
-      assert.ok(Math.abs(pose.elevation - before.elevation) < 0.08);
+describe('lighting a mannequin', () => {
+  it('takes a lit match', () => {
+    for (const player of [beside, held]) {
+      const next = play(player, use, FRAME, allOpen, null, withMannequin);
+      assert.equal(next.act, null);
     }
+  });
+
+  it('puts the flame to it, asks, and takes it back still burning', () => {
+    let asked = 0;
+    const played = acted(
+      withMannequin,
+      (player) => {
+        if (askedOf(player) === 'light') asked += 1;
+        return { told: asked > 60 ? 'done' : null };
+      },
+      lit,
+    );
+    assert.deepEqual(stagesOf(played), ['reaching', 'touching', 'withdrawing']);
+    const { u, v } = lit.pose;
+    for (const [index, { pose, match }] of played.entries()) {
+      assert.deepEqual([pose.u, pose.v], [u, v], 'its feet rooted');
+      assert.equal(match?.state, 'lit');
+      const before = played[index - 1]?.pose ?? lit.pose;
+      assert.ok(Math.abs(pose.yaw - before.yaw) < 0.08);
+    }
+  });
+
+  it('never burns out on the way', () => {
+    const late = lastOf(through(lit, 13.9));
+    const played = acted(withMannequin, () => ({ told: 'refused' }), late);
+    assert.ok(played.slice(0, -1).every(({ match }) => match?.state === 'lit'));
   });
 });

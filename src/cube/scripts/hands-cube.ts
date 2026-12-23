@@ -1,8 +1,8 @@
 /**
  * Shoots the matchbox and what hands do with it, on the dev server: a box
  * lying on a crate, a barrel and a desk, from across the room and from arm's
- * length; one being taken, as a sheet; a mannequin lit on a light floor and on
- * a dark one, as a sheet and in four frames whole; and the inventory, on a
+ * length; one being taken, as a sheet; a match struck by a mannequin and put to it,
+ * on a light floor and on a dark one, as a sheet and in five frames whole; and the inventory, on a
  * desktop and on a phone. The world's answers are given here, not by a server.
  *
  *   pnpm hands:cube                  # all of it, to tmp/cube-hands/
@@ -39,10 +39,10 @@ import {
   type Around,
   askedOf,
   EYE_HEIGHT,
+  glowOf,
   handsOf,
   type Input,
-  isPoised,
-  NOTHING,
+  NONE_AROUND,
   plantedWalls,
   play,
   type Player,
@@ -83,11 +83,11 @@ const walls = mazeDoored(maze(planted.seed));
 const roomTraits = traits(planted.seed);
 
 /** How many rooms a side a floor is searched over, at most. */
-const SEARCHED = 60n;
+const SEARCHED = 60;
 
 function* rooms(n: number): Generator<{ room: Room; setting: Setting }> {
   const across = roomsAcross(n);
-  const side = across < SEARCHED ? across : SEARCHED;
+  const side = BigInt(Math.min(Number(across), SEARCHED));
   for (let x = 0n; x < side; x += 1n) {
     for (let y = 0n; y < side; y += 1n) {
       const room = { n, x, y };
@@ -133,26 +133,22 @@ const LYING = [
 
 /**
  * An act from a standstill at `pose` with `around` in reach, every frame of
- * it: the hand pressed, a poised match struck by a flick, the world saying
+ * it: the hand pressed, the world saying
  * yes `ANSWERED_AFTER` seconds after it is asked.
  */
 function acted(pose: Pose, around: Around): Player[] {
   const ANSWERED_AFTER = 0.3;
-  const POISED_FOR = 0.6;
   const played = [standingAt(pose)];
-  let [waited, poised] = [0, 0];
+  let waited = 0;
   do {
     const was = played.at(-1);
     if (was === undefined || played.length > 2000) {
       throw new Error('The act never played out');
     }
     if (askedOf(was) !== null) waited += FRAME;
-    if (isPoised(was)) poised += FRAME;
     const input: Input = {
       ...STILL,
       use: played.length === 1,
-      yawBy: poised > POISED_FOR ? 0.045 : 0,
-      elevationBy: poised > POISED_FOR ? 0.03 : 0,
       told: waited > ANSWERED_AFTER ? 'done' : null,
     };
     played.push(play(was, input, FRAME, plantedWalls, null, around));
@@ -163,16 +159,26 @@ function acted(pose: Pose, around: Around): Player[] {
 const staged = (player: Player, taken: readonly string[] = []) =>
   [
     player.pose,
-    { moving: handsOf(player), finds: { taken, asMatches: false } },
+    {
+      moving: handsOf(player),
+      finds: { taken, asMatches: false },
+      handLight: glowOf(player),
+    },
   ] as const;
 
 async function lying({ shoot, prompt }: CubePage): Promise<void> {
   await inTurn(LYING, async ({ what, n, up }) => {
     const { room, at } = boxOn(n, up);
     await shoot(frame(`lying-${what}-far.jpg`), eyeOn(room, at, 0.45, 0.3));
-    await prompt({ says: 'take', price: matchboxPriceOf(n) });
+    await prompt({
+      line: { says: 'take', price: matchboxPriceOf(n) },
+      fine: null,
+    });
     await shoot(frame(`lying-${what}.jpg`), eyeOn(room, at, 0.15, 0.2));
-    await prompt({ says: 'takeMatch', price: matchboxPriceOf(n) });
+    await prompt({
+      line: { says: 'takeMatch', price: matchboxPriceOf(n) },
+      fine: null,
+    });
     await shoot(frame(`lying-${what}-match.jpg`), eyeOn(room, at, 0.15, 0.2), {
       finds: { taken: [], asMatches: true },
     });
@@ -191,7 +197,7 @@ async function take({ shoot, sheet }: CubePage): Promise<void> {
   const box = boxOn(6, 0.8);
   const start = eyeOn(box.room, box.at, 0.16, 0.2);
   const played = acted(start, {
-    ...NOTHING,
+    ...NONE_AROUND,
     find: { ...box, as: 'matchbox' },
   });
   const key = roomKey(box.room);
@@ -236,12 +242,13 @@ function mannequinOn(n: number): { room: Room; feet: Vec3; at: number } {
   throw new Error(`No mannequin on floor ${String(n)}`);
 }
 
-/** The frames of a lighting shot whole: when in which stage. */
+/** The frames of a match shot whole: seconds from when it comes out of the box. */
 const PHASES = [
-  { what: '1-poised', stage: 'poised', from: 0.4 },
-  { what: '2-flaring', stage: 'flaring', from: 0.12 },
-  { what: '3-carrying', stage: 'carrying', from: 0.25 },
-  { what: '4-touching', stage: 'touching', from: 0.2 },
+  { what: '1-held', at: 0.8, says: 'strike' },
+  { what: '2-at-the-box', at: 1.5, says: 'flick' },
+  { what: '3-flaring', at: 1.9, says: null },
+  { what: '4-burning', at: 3, says: 'light' },
+  { what: '5-touching', at: 4.9, says: null },
 ] as const;
 
 const LIT = [
@@ -249,30 +256,48 @@ const LIT = [
   { what: 'dark', n: Number(flag('dark') ?? 14) },
 ] as const;
 
+/**
+ * A match by the mannequin at `feet`, every frame of it: out of the box, to
+ * the striker at a second, flicked half a second on, and at four put to the
+ * mannequin.
+ */
+function lightingUp(start: Pose, feet: Vec3): Player[] {
+  const around = { ...NONE_AROUND, feet };
+  const played = [standingAt(start)];
+  for (let frames = 0; frames < 7 / FRAME; frames += 1) {
+    const t = frames * FRAME;
+    const was = played.at(-1) ?? standingAt(start);
+    const isFlick = t >= 1.6 && t < 1.7;
+    const input: Input = {
+      ...STILL,
+      match: frames === 0 ? 'out of the box' : null,
+      use: frames === Math.round(1 / FRAME) || frames === Math.round(4 / FRAME),
+      yawBy: isFlick ? 0.045 : 0,
+      elevationBy: isFlick ? 0.03 : 0,
+      told: t > 5.2 ? 'done' : null,
+    };
+    played.push(play(was, input, FRAME, plantedWalls, null, around));
+  }
+  return played;
+}
+
 async function strike(page: CubePage): Promise<void> {
   const { shoot, sheet, setClock, prompt } = page;
   await inTurn(LIT, async ({ what, n }) => {
     const { room, feet, at } = mannequinOn(n);
     await setClock(at * 1000);
-    const start = {
-      ...eyeOn(room, feet, 0.17, 0.3),
-      elevation: 0,
-    };
-    await prompt({ says: 'light', price: fineOf(n) });
-    await shoot(frame(`strike-${what}-0-offered.jpg`), start);
-    await prompt(null);
-    const played = acted(start, { ...NOTHING, feet });
-    await inTurn(PHASES, async ({ what: phase, stage, from }) => {
-      const found = played.find(
-        ({ act }) =>
-          act?.act === 'striking' && act.stage === stage && act.actFor >= from,
-      );
-      if (found === undefined) throw new Error(`No ${stage} frame`);
-      if (stage === 'poised')
-        await prompt({ says: 'strike', price: fineOf(n) });
+    const start = { ...eyeOn(room, feet, 0.19, 0.3), elevation: 0 };
+    const played = lightingUp(start, feet);
+    await inTurn(PHASES, async ({ what: phase, at: when, says }) => {
+      const found = played[Math.round(when / FRAME)];
+      if (found === undefined) throw new Error(`No ${phase} frame`);
+      await prompt({
+        line: says === null ? null : { says },
+        fine: fineOf(n),
+      });
       await shoot(frame(`strike-${what}-${phase}.jpg`), ...staged(found));
-      await prompt(null);
     });
+    await prompt(null);
     if (!SHEETS) return;
     await sheet(
       frame(`strike-${what}.webp`),

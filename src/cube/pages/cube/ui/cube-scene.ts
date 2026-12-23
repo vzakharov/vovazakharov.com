@@ -4,7 +4,6 @@ import { heldTiming } from '@/gpu/shared/frame';
 
 import { clockAt } from '@/cube/shared/lib/clock';
 import { type Laddered, toCube } from '@/cube/entities/island';
-import { themeOf } from '@/cube/entities/theme';
 import {
   type Ajar,
   eyeInFrame,
@@ -29,24 +28,16 @@ import {
 import { FIRST_ROOM, inEyeRoom, standsIn } from '../lib/eye-room';
 import { floorsIn } from '../lib/mesh';
 import { OUTSIDE_LENS, type OutsideLens } from '../lib/outside-lens';
-import { between } from '../lib/palette';
+import { airAt } from '../lib/palette';
 import { shaderOf } from '../lib/shader';
-import { build, type Finds, type Known, type Mesh } from './cube-mesh';
+import type { HandLit } from '../lib/uniforms';
+import { build, type Finds, type Mesh, NOTHING_KNOWN } from './cube-mesh';
 import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
 import { goingOn } from './going-on';
 import { createPortalView } from './portal-view';
 import { openPortalsNear } from './portals-near';
 import { keyedQuality } from './quality';
 import { createRenderer, type Renderer } from './renderer';
-
-const NOTHING_KNOWN: Known = {
-  signOf: () => null,
-  lyingIn: () => null,
-  settingOf: () => null,
-};
-
-/** What shows where no face is drawn, for an eye `depth` floors down. */
-const airAt = (depth: number) => between((n) => themeOf(n).air, depth);
 
 /**
  * Draws the cube into `canvas` every animation frame from `options.start`,
@@ -79,6 +70,9 @@ export function mountCube(
   let staged: readonly Quad[] = [];
   /** The pill the play hook's last call took off its shelf. */
   let stagedTaken: InRoomOf | null = null;
+  /** The flame in the hand: the play hook's last call's, and this frame's. */
+  let stagedLight: HandLit['handLight'] = null;
+  let handLight: HandLit['handLight'] = null;
   /** How the play hook's last call wants the finds. */
   let stagedFinds: Finds | null = null;
   /** The outside eye the frame hook gave, and the one the play hook holds. */
@@ -254,6 +248,7 @@ export function mountCube(
     others?.view(mesh.rooms, portal?.rooms);
     renderer.draw({
       ...seen,
+      handLight,
       through: portal,
       clear: airAt(depth),
       detail: quality.detail(),
@@ -294,6 +289,7 @@ export function mountCube(
     );
     ({ pose, taken, moving } = next);
     door = next.door ?? stagedDoor;
+    handLight = next.handLight ?? stagedLight;
     taken ??= stagedTaken;
     hookedState = { ladderGone };
     through = lens ?? null;
@@ -343,12 +339,15 @@ export function mountCube(
         taken: off = null,
         finds: found = null,
         door: held = null,
+        handLight: lit = null,
       } = {},
     ) => {
       await firstFrame.promise;
       pose = next;
       stagedDoor = held;
       door = held;
+      stagedLight = lit;
+      handLight = lit;
       staged = among;
       stagedTaken = off;
       stagedFinds =

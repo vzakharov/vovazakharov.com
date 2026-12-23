@@ -10,7 +10,8 @@ const ASKED = z.object({ ask: z.number().int().nonnegative() });
 /**
  * What a page asks of the world. `hello` opens every socket: the session of
  * whoever is signed in, and the last `seq` of the ledger the page starts
- * from. `risen` says the player has watched their death through; `free` gives
+ * from. `strike` spends a match, wherever the player is, and `light` puts the
+ * one still burning to the room's mannequin. `risen` says the player has watched their death through; `free` gives
  * cubles, where the server's world is a preview.
  */
 export const COMMAND = z.discriminatedUnion('do', [
@@ -21,6 +22,7 @@ export const COMMAND = z.discriminatedUnion('do', [
   }),
   ASKED.extend({ do: z.literal('buy'), room: ROOM_KEY, mount: MOUNT }),
   ASKED.extend({ do: z.literal('take'), room: ROOM_KEY }),
+  ASKED.extend({ do: z.literal('strike') }),
   ASKED.extend({ do: z.literal('light'), room: ROOM_KEY }),
   ASKED.extend({ do: z.literal('risen') }),
   ASKED.extend({ do: z.literal('free'), count: CUBLES.positive() }),

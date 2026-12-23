@@ -7,10 +7,12 @@ export {
 export {
   type Altered,
   alteredBy,
+  type Held,
   type Purse,
   purseOf,
   UNALTERED,
   type Wallet,
+  type WithAltered,
 } from './model/altered';
 export { type Shut, shutOf } from './model/chart';
 export {
@@ -45,14 +47,13 @@ export {
 } from './model/hole';
 export { landingsSeen } from './model/landing';
 export { loft, type Ring } from './model/loft';
+export { MATCH, type MatchAt, matchAt, matchQuads } from './model/match';
 export {
-  type Lying,
   lyingAt,
   MATCHBOX,
   type MatchboxAt,
   matchboxQuads,
 } from './model/matchbox';
-export { MATCH, type MatchAt, matchAt, matchQuads } from './model/match';
 export { DEEPEST_FLOOR, maze, type RolledMaze } from './model/maze';
 export {
   boardFacets,
@@ -82,6 +83,8 @@ export type {
   Gazing,
   GroundPose,
   InRoom,
+  Located,
+  Lying,
   Pose,
   Posed,
   Standing,

@@ -13,7 +13,8 @@ import {
 } from '../../play.test-kit';
 import { play } from '../../play/index.test-only';
 import { ARM_REACH } from './arm';
-import { type Cue, isStanding, type Player, takenOf } from './player';
+import type { Cue } from './cue';
+import { isStanding, type Player, takenOf } from './player';
 import { type Input, STILL } from './step';
 import { canTake, isAsking } from './take';
 

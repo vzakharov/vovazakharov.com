@@ -1,7 +1,6 @@
-import type { Signed, SignKind } from '@/cube/entities/world';
-import type { Said } from '@/cube/features/player';
+import type { Held, Signed, SignKind } from '@/cube/entities/world';
+import type { InHand, MatchOrder, Said } from '@/cube/features/player';
 
-import type { Held } from '../lib/carried';
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import type { CubeScene } from './cube-scene-contract';
 import type { PillPrompt } from './pill-prompt';
@@ -12,8 +11,14 @@ import type { PillPrompt } from './pill-prompt';
  */
 export type Way = 'wake' | 'climb' | 'gone' | 'run';
 
-/** The scene walked, which a button on screen can answer a question in. */
-export type Walk = CubeScene & { answer: (said: Said) => void };
+/**
+ * The scene walked, which a button on screen can answer a question in, and the
+ * inventory order a match in.
+ */
+export type Walk = CubeScene & {
+  answer: (said: Said) => void;
+  order: (order: MatchOrder) => void;
+};
 
 /** What a script shows by itself, which a walk or a key does otherwise. */
 export type Scripted = {
@@ -35,6 +40,8 @@ export type Hooks = Scripted & {
   setDoor: (faced: boolean) => void;
   setWay: (way: Way | null) => void;
   setFree: (free: boolean) => void;
+  /** Hears how the match in the hands is, null where there is none. */
+  setMatch: (state: InHand['state'] | null) => void;
   open: (offer: Signed) => void;
   offering: () => boolean;
 };
