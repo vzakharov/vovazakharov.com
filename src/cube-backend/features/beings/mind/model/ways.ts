@@ -140,7 +140,7 @@ function dartsFrom({ n, x, y }: Room, heading: number, dart: number): Dart[] {
 /** Dashes here and there about where `going` sets out from, a stop after each, and back to it, for `seconds` or a little less. */
 function darting(going: Going, heading: number, seconds: number): Course {
   const { at, sets, senses } = going;
-  const { stops } = DARTS;
+  const { stops, across, most } = DARTS;
   if (seconds < 2 * stops) return standing(at, sets, seconds);
   const home = roomAt(at.room);
   const until = sets + 1000 * seconds;
@@ -156,8 +156,8 @@ function darting(going: Going, heading: number, seconds: number): Course {
     const { room: here, u, v } = sampled(ran, endOf(ran));
     const isFit = ({ room, to }: Dart): boolean => {
       const goes = Math.hypot(to.u - u, to.v - v);
-      if (roomKey(room) === here && goes < DARTS.across) return false;
-      const rooms = roomsTo(senses.rolled, roomAt(here), room, DARTS.most);
+      if (roomKey(room) === here && goes < across) return false;
+      const rooms = roomsTo(senses.rolled, roomAt(here), room, most);
       return (
         rooms < Infinity && endOf(on(on(ran, room, to), home, at)) <= until
       );
