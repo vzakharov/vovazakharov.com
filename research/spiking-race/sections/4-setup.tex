@@ -79,6 +79,15 @@ louder, in the spirit of Oja's rule \citep{oja1982}. The rule uses nothing but t
 gate's own input and state. Nobody passes back an error, and nothing pulls the
 weights back to where they started. We set $\eta$ by hand, to 0.3 and to 0.1.
 
+\paragraph{Closing.}
+In some runs a gate that has grown too busy is shut to racers. Its \emph{traffic}
+is the number of spikes it sends for a word with nobody racing, and its usual
+traffic what the model would have sent, untaught, for the same words, both
+averaged over about the last ten words. A gate is shut while its traffic is more
+than $k$ times its usual traffic, or, where it usually sends hardly any, $k$ times
+what the average gate sends. No racer passes a shut gate, so it gets no lessons,
+though spikes still reach it. We try $k$ of 1.5, 2, 3 and 5.
+
 \paragraph{Measurement.}
 To see how well the model still writes after racing, we take its \emph{surprise},
 in bits per character, at three held-out passages of WikiText-2 that nobody races

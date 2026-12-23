@@ -89,9 +89,11 @@ The traffic is the model's; what it does to a racer is the game's rule. Within a
 run, it stands in your way: running into a spike slows you down, and black spikes
 keep emptying the rings you wait on. Across runs, the
 network's habits shift towards whatever has won, so a route that served you well
-is busier the next time you try it. The design wants that crowding to end in a
-closed road. Our simulations show how the crowding builds up, but the demo closes
-nothing yet.
+is busier the next time you try it. Busy enough, it closes. A neuron that fires
+twice as often as at first lets no racer in until enough runs have gone
+elsewhere, while spikes come and go as before. In the demo such a neuron is
+struck through, and only where every way out of a neuron is shut does the least
+used one stay open. The route you win by closes behind you.
 
 \paragraph{What is real.}
 The words and their chances come from the model, worked out in advance.
@@ -112,6 +114,8 @@ a row, and which routes are busy changes with use. These are the game's inventio
   \item A finish line. That the winner picks the next word is the game's rule. On
     its own the model takes its likeliest one.
   \item Collisions. In the model, spikes pass each other without noticing.
+  \item A shut neuron. The model takes in whatever reaches it, however busy it
+    is. Keeping racers out of a busy one is the game's rule.
   \item White always fills and black always empties. In the model each connection
     has a sign of its own, which can turn a plus spike into a minus one, so enough
     minus spikes can also make a neuron fire.
