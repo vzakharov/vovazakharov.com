@@ -17,6 +17,8 @@ declare namespace NodeJS {
     NEXT_PUBLIC_COMMIT?: string;
     /** The cube's Worker, set by `deploy.yml` and `preview.yml` for vova's build. */
     NEXT_PUBLIC_CUBE_BACKEND?: string;
+    /** `numbers` has /cube call its rooms by number, in place of `words`. */
+    NEXT_PUBLIC_CUBE_ROOMS?: string;
     /**
      * What the repository's copy of the cube's ledger said when the build was
      * made, the JSON of `ENTRIES`; set by vova's `next.config.ts`.

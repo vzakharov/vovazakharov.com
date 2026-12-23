@@ -8,15 +8,11 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import type { WithOnClose } from '@/kernel/shared/typings';
 
 import { ROOM_HEIGHT } from '@/cube/shared/lib/room-shape';
-import {
-  isSold,
-  priceOf,
-  roomNumber,
-  type Signed,
-} from '@/cube/entities/world';
+import { isSold, priceOf, type Signed } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
 import { formatLength, type Priced } from '../lib/figures';
+import { calledAs } from '../lib/room-called';
 import { Cubles } from './cubles-mark';
 import type { Purchase } from './use-purchase';
 
@@ -109,7 +105,7 @@ export function SaleOffer({ offer, onClose, copy, ...paying }: SaleOfferProps) {
           offer !== null &&
           fillSlots(kind === 'yours' ? copy.titleYours : copy.title, {
             floor,
-            number: String(roomNumber(offer.room)),
+            room: calledAs(offer.room),
           })
         }
         closeButtonProps={{ 'aria-label': copy.close }}
