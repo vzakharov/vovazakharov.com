@@ -60,6 +60,7 @@ const wayKey = ({ isEast, toward, ...room }: Facing): string =>
 export function createPortalView({
   copy,
   bought,
+  finds,
   onError,
   renderer,
 }: Showing): PortalView {
@@ -77,7 +78,7 @@ export function createPortalView({
   const show = async (key: string, way: Facing, far: Facing): Promise<void> => {
     const frame = poseIn(roomBeyond(far));
     const mesh = await build(frame, copy, bought(), null, far);
-    const rooms = mesh.faces(null);
+    const rooms = mesh.faces(null, finds());
     // The far floor's own shader too, which the eye sees through on arrival.
     const floors = floorsIn([rooms]);
     await Promise.all([

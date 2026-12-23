@@ -1,4 +1,4 @@
-import type { Labeled } from '@/kernel/shared/typings';
+import type { Labeled, Openable } from '@/kernel/shared/typings';
 
 import { bounds } from '@/cube/shared/lettering';
 
@@ -58,3 +58,9 @@ export function Cubles({ sum, label }: CublesProps) {
     </>
   );
 }
+
+/** What a component that shows a sum calls cubles. */
+export type WithCubles = { cubles: string };
+
+/** A dialog that shows sums. */
+export type CublesDialog = Openable & WithCubles;

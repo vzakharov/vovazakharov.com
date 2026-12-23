@@ -1,35 +1,82 @@
 import { shortTurn } from '@/cube/shared/lib/turn';
-import type {
-  Doors,
-  InRoom,
-  Pose,
-  Shelf,
-  WallMounted,
+import {
+  type Doors,
+  type InRoom,
+  pillOn,
+  type Pose,
+  type Posed,
+  type Shelf,
+  type Vec3,
+  type WallMounted,
 } from '@/cube/entities/world';
 
 import {
-  bearing,
+  canLight,
   canPress,
-  canTake,
+  canTouch,
   doorsFaced,
   doorwayAt,
+  type Find,
+  footAt,
+  type InHand,
   type OpenDoor,
+  type WithMatch,
 } from '../../body';
 
-/** What a press of the hand answers: the room's pill, its sign, or a closed door, opened. */
+/**
+ * What a press of the hand answers: the room's pill, the `Find` in it, the
+ * mannequin standing in it, its sign, or a closed door, opened.
+ */
 export type Aim =
   | { at: 'pill' }
+  | { at: 'find'; find: Find }
+  | { at: 'mannequin'; feet: Vec3 }
   | { at: 'sign' }
   | { at: 'door'; door: OpenDoor };
 
 /**
- * What a body can press in its room: the pill's shelf and the sign where the
- * room has them, and which walls hold a door, none where it is absent.
+ * What a room offers the hand of what the world prices, null where it has
+ * none: the matchbox or match lying in it, and the mannequin standing in it,
+ * by its feet.
  */
-export type Pressable = Partial<Doors> & {
-  shelf: Shelf | null;
-  sign: WallMounted | null;
-};
+export type Priceable = { find: Find | null; feet: Vec3 | null };
+
+/** What a room offers the hand besides its pill and its doors: its sign too, null where it has none. */
+export type Around = Priceable & { sign: WallMounted | null };
+
+export const NONE_AROUND: Around = { sign: null, find: null, feet: null };
+
+/**
+ * What a body can press in its room: the pill's shelf where the room has one,
+ * what else is `Around`, and which walls hold a door, none where it is absent.
+ */
+export type Pressable = Partial<Doors> & Around & { shelf: Shelf | null };
+
+/**
+ * What of `pressable` a body with `match` in its hands, if any, can press: its
+ * hands full, it takes nothing, and only one it `canLight` with does anything
+ * to a mannequin.
+ */
+const pressableWith = (
+  match: InHand | null,
+  pressable: Pressable,
+): Pressable =>
+  match === null
+    ? { ...pressable, feet: null }
+    : {
+        ...pressable,
+        shelf: null,
+        find: null,
+        feet: canLight(match) ? pressable.feet : null,
+      };
+
+type AimForParams = Posed & WithMatch;
+
+/** `aimOf` a body at `pose` with `match` in its hands, if any. */
+export const aimFor = (
+  { pose, match }: AimForParams,
+  pressable: Pressable,
+): Aim | null => aimOf(pose, pressableWith(match, pressable));
 
 /** How far off the gaze of a body at `pose` the point `at` is, in radians. */
 const offGaze = (pose: Pose, { u, v }: InRoom): number =>
@@ -37,21 +84,22 @@ const offGaze = (pose: Pose, { u, v }: InRoom): number =>
 
 /**
  * What a press of the hand by a body at `pose` answers, of the pill it can
- * take, the sign it can press and the closed doors it faces: the one nearest
- * its gaze, a tie going in that order; null where it reaches none.
+ * take, the find and the mannequin it can touch, the sign it can press and the
+ * closed doors it faces: the one nearest its gaze, a tie going in that order;
+ * null where it reaches none.
  */
 export function aimOf(
   pose: Pose,
-  { shelf, sign, isDoor }: Pressable,
+  { shelf, sign, find, feet, isDoor }: Pressable,
 ): Aim | null {
   const aims: Array<{ aim: Aim; off: number }> = [];
-  if (shelf !== null && canTake(pose, shelf)) {
-    const { yaw } = bearing(pose, shelf);
-    aims.push({
-      aim: { at: 'pill' },
-      off: Math.abs(shortTurn(yaw - pose.yaw)),
-    });
-  }
+  const touchable = (aim: Aim, at: Vec3): void => {
+    const foot = footAt(at);
+    if (canTouch(pose, foot)) aims.push({ aim, off: offGaze(pose, foot) });
+  };
+  if (shelf !== null) touchable({ at: 'pill' }, pillOn(shelf).centre);
+  if (find !== null) touchable({ at: 'find', find }, find.at);
+  if (feet !== null) touchable({ at: 'mannequin', feet }, feet);
   if (sign !== null && canPress(pose, sign)) {
     aims.push({ aim: { at: 'sign' }, off: offGaze(pose, sign.at) });
   }

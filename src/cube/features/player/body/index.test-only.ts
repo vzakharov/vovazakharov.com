@@ -1,8 +1,8 @@
 export { walk } from './model/body';
+export { type Cue } from './model/cue';
 export { type Ways } from './model/door';
 export { FIRST_LOOK, type Look, spanOf } from './model/look';
 export {
-  type Cue,
   type Holed,
   isStanding,
   type Player,

@@ -2,6 +2,7 @@ import { lerp, ramp, smooth } from '@/scene/shared/lib/ease';
 
 import {
   cross,
+  type Located,
   plus,
   type Quad,
   type Room,
@@ -136,7 +137,7 @@ const SETTLING = 0.6;
 const PAW = 0.003;
 
 /** How a cat is at an instant: where, which way, how far sat, how far walked. */
-type CatPose = { at: Vec3; facingYaw: number; sat: number; trod: number };
+type CatPose = Located & { facingYaw: number; sat: number; trod: number };
 
 function catAt(
   room: Room,

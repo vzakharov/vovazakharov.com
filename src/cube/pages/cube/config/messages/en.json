@@ -16,6 +16,44 @@
     "take": "Press E to take the pill",
     "ask": "Press {yes} to swallow, {no} to put down"
   },
+  "matches": {
+    "take": "Press E to take it",
+    "strike": "Press E to light the match",
+    "light": "Press E to set on fire",
+    "signIn": "Sign in to take it",
+    "short": "More than you have",
+    "tags": {
+      "matchbox": "Matchbox",
+      "match": "Match",
+      "arson": "Arson"
+    },
+    "refused": {
+      "signed-out": "Sign in to do that",
+      "short": "You don’t have the cubles for it",
+      "sold": "The room is somebody’s now",
+      "nothing-there": "It is gone: somebody was quicker",
+      "no-match": "You are out of matches",
+      "too-far": "It is too far away",
+      "dead": "Not while you are dead",
+      "not-here": "The world has lost sight of you. Try again",
+      "unreachable": "The world does not answer. Try again"
+    }
+  },
+  "inventory": {
+    "title": "Inventory",
+    "nobody": "Sign in to carry things.",
+    "empty": "You carry nothing.",
+    "matchbox": {
+      "name": "Matchbox",
+      "one": "1 match",
+      "left": "{left} matches",
+      "none": "Empty",
+      "takeOut": "Take a match",
+      "putBack": "Put the match back"
+    },
+    "balance": "You have {balance}",
+    "close": "Close"
+  },
   "door": {
     "open": "Press E to open the door"
   },
@@ -27,6 +65,11 @@
     "pill": {
       "take": "Tap to take the pill",
       "ask": "{yes} {no}"
+    },
+    "matches": {
+      "take": "Tap to take it",
+      "light": "Tap to set on fire",
+      "strike": "Tap to light the match"
     },
     "door": {
       "open": "Tap to open the door"

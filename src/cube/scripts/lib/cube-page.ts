@@ -26,6 +26,8 @@ import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 
 /** The page's viewport, which every frame is the size of. */
 export const VIEWPORT = { width: 1280, height: 800 };
+/** The viewport of a phone held upright. */
+const PHONE = { width: 390, height: 780 };
 /** How long the page gets to compile, load and install its hook. */
 const HOOK_TIMEOUT_MS = 180_000;
 const POLL_MS = 500;
@@ -63,7 +65,7 @@ export type Timed = { what: string; instant: number };
 /** What a script does with `/cube` once its hook is up. */
 export type CubePage = {
   /**
-   * Stages a frame and saves it as `file`.
+   * Stages a frame and saves it as `file`, a JPEG by its name or a PNG.
    */
   shoot: (file: string, ...staged: Staged) => Promise<void>;
   /**
@@ -77,6 +79,14 @@ export type CubePage = {
     lens?: OutsideLens,
     among?: OutsideSet,
   ) => Promise<void>;
+  /** Shows the matches' line `prompt`, or none, until the next call. */
+  prompt: (prompt: Parameters<CubePlayHook['setMatches']>[0]) => Promise<void>;
+  /** Opens the inventory of a player who has `held`. */
+  openInventory: (
+    held: Parameters<CubePlayHook['openInventory']>[0],
+  ) => Promise<void>;
+  /** Makes the page a phone's from here on: a small upright touch screen. */
+  asPhone: () => Promise<void>;
   /** Stops the page's clock at `ms` since the epoch. */
   setClock: (ms: number) => Promise<void>;
   /**
@@ -166,7 +176,12 @@ export async function withCubePage(
     const shot = async (file: string, set: string): Promise<void> => {
       await run(set);
       const { data } = captured.parse(
-        await tab.send('Page.captureScreenshot', { format: 'png' }),
+        await tab.send(
+          'Page.captureScreenshot',
+          file.endsWith('.jpg')
+            ? { format: 'jpeg', quality: 85 }
+            : { format: 'png' },
+        ),
       );
       save(file, data);
     };
@@ -208,6 +223,16 @@ export async function withCubePage(
             awaitPromise: true,
           }),
         );
+      },
+      prompt: async (prompt) => run(call('setMatches', source(prompt))),
+      openInventory: async (held) => run(call('openInventory', source(held))),
+      asPhone: async () => {
+        await tab.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+        await tab.send('Emulation.setDeviceMetricsOverride', {
+          ...PHONE,
+          deviceScaleFactor: 2,
+          mobile: true,
+        });
       },
       setClock: async (ms) => {
         await tab.evaluate(call('setClock', String(ms)), z.unknown());
