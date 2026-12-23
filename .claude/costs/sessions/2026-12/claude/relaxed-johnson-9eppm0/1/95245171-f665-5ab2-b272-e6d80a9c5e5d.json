@@ -1,0 +1,93 @@
+{
+  "total": {
+    "inputTokens": 77,
+    "cacheWrite5mTokens": 501952,
+    "cacheWrite1hTokens": 275922,
+    "cacheReadTokens": 4438000,
+    "outputTokens": 66732,
+    "thinkingTokens": 25862,
+    "responses": 36,
+    "costUsd": 5.1337391
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-23T13:08:55.256Z",
+    "contextTokens": 314891,
+    "spend": {
+      "inputTokens": 72,
+      "cacheWrite5mTokens": 501952,
+      "cacheWrite1hTokens": 222156,
+      "cacheReadTokens": 3522005,
+      "outputTokens": 54835,
+      "thinkingTokens": 21262,
+      "responses": 33,
+      "costUsd": 4.2824521
+    }
+  },
+  "sessionId": "95245171-f665-5ab2-b272-e6d80a9c5e5d",
+  "branch": "claude/relaxed-johnson-9eppm0",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/carte-blanche (but Opus, not Fable -- Fable isn't on 5.6 yet), most of it preparatory for the \"main event\" 1- shower happenings on the bathroom floor (13 -- it…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKmf9KSe3Ceu91VpVF5",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-23T13:05:18.618Z",
+  "lastResponseAt": "2026-12-23T13:09:35.312Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 19,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 275922,
+    "cacheReadTokens": 2184511,
+    "outputTokens": 34172,
+    "thinkingTokens": 18779,
+    "responses": 12,
+    "costUsd": 3.3277942000000005
+  },
+  "subagents": {
+    "inputTokens": 58,
+    "cacheWrite5mTokens": 501952,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 2253489,
+    "outputTokens": 32560,
+    "thinkingTokens": 7083,
+    "responses": 24,
+    "costUsd": 1.8059449
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 19,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 275922,
+      "cacheReadTokens": 2184511,
+      "outputTokens": 34172,
+      "thinkingTokens": 18779,
+      "responses": 12,
+      "costUsd": 3.3277942000000005
+    },
+    "claude-sonnet-5-6/standard": {
+      "inputTokens": 58,
+      "cacheWrite5mTokens": 501952,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 2253489,
+      "outputTokens": 32560,
+      "thinkingTokens": 7083,
+      "responses": 24,
+      "costUsd": 1.8059449
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 759,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {}
+}
