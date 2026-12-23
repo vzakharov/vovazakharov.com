@@ -16,174 +16,27 @@
  * for the run.
  */
 import assert from 'node:assert/strict';
-import path from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
-import { z } from 'zod';
 
-import type { Location, News } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
-import { themeOf } from '@/cube/entities/theme';
-import {
-  type Facing,
-  type Pose,
-  type Room,
-  roomAt,
-  roomKey,
-} from '@/cube/entities/world';
-import { matchboxIn } from '@/cube/features/decor';
-import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
-import type { Living } from '@/cube/features/sound';
+import { type Facing, type Room, roomAt, roomKey } from '@/cube/entities/world';
 
-import type { Life } from '@/cube-backend/features/beings';
-
+import { eyeBefore, eyeBy, eyeOn, walkFrom } from './lib/rehearsal-places';
+import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
 import {
-  eyeBefore,
-  eyeBy,
-  eyeOn,
-  nthIn,
-  settingsOf,
-  walkFrom,
-} from './lib/rehearsal-places';
-import {
-  type Clocked,
-  type PlayerPage,
-  rehearsed,
-  type Rig,
-} from './lib/rehearsal-rig';
+  beingSeenBy,
+  courseEnd,
+  FROM,
+  isStandingBy,
+  lit,
+  newsOf,
+  once,
+  onTo,
+  say,
+  SLOWLY,
+  stageOf,
+} from './lib/rehearsal-stage';
 
-import { flag } from '@/kernel/scripts/lib/argv';
-import { poll } from '@/kernel/scripts/lib/poll';
-import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
-
-const FRAMES = path.resolve(
-  flag('out') ?? path.join(REPO_ROOT, 'tmp/cube/rehearsal'),
-);
-const FLOOR = Number(flag('floor') ?? '20');
-const FROM = Date.UTC(2026, 11, 23, 12);
-
-/** How fast the clock goes in a scene, against the machine's. */
-const SLOWLY = 0.1;
-
-/** How long a scene is given to come to what it is about, on the machine's clock. */
-const SCENE_MS = 180_000;
-
-const say = (line: string): void => {
-  process.stdout.write(`${line}\n`);
-};
-
-const settings = await settingsOf(FLOOR, 40);
-
-/** When the course a being is on ends. */
-const courseEnd = ({ plan }: Life): number =>
-  plan.course.starts + 1000 * (plan.course.marks.at(-1)?.t ?? 0);
-
-/** Whether a being stands by its quarry, to go on at their first step: no other course takes an hour. */
-const isStandingBy = (life: Life): boolean =>
-  life.being.state === 'hunting' &&
-  courseEnd(life) - life.plan.course.starts > 3_600_000;
-
-/** All `page` has heard of one kind of news. */
-async function newsOf<Kind extends News['news']>(page: PlayerPage, kind: Kind) {
-  const heard = await page.heard();
-  return heard.filter(
-    (said): said is Extract<News, { news: Kind }> =>
-      'news' in said && said.news === kind,
-  );
-}
-
-type Seen = Living & { pose: Location };
-
-/** The being as `page` last heard of it, null while it hears of none. */
-async function beingSeenBy(page: PlayerPage): Promise<Seen | null> {
-  const last = (await page.heard()).findLast(
-    (said) => 'id' in said && said.id.startsWith('being:'),
-  );
-  if (last === undefined || !('id' in last)) return null;
-  const { pose, being } = last;
-  return pose === null || being === undefined ? null : { pose, being };
-}
-
-/** Resolves once `isSo`, or fails with `missing`. */
-const once = async (
-  isSo: () => Promise<boolean>,
-  missing: string,
-): Promise<void> => {
-  await poll(isSo, { timeoutMs: SCENE_MS, everyMs: 50, missing });
-};
-
-/** What the scenes are told with: the rig, and a camera numbering its frames. */
-type Stage = Rig & {
-  shoot: (page: PlayerPage, what: string) => Promise<void>;
-  /** Waits for the world's clock, going slowly, to read `at`. */
-  until: (at: number) => Promise<void>;
-};
-
-/** Has a new player take a match, strike it and light a mannequin, the `turn`th of each on the floor; they stand `at` it. */
-async function lit(
-  { hurry, worldNow, player, shoot, until }: Stage,
-  turn: number,
-): Promise<{ page: PlayerPage; at: Pose }> {
-  const page = await player();
-  const box = nthIn(
-    settings,
-    (setting) => matchboxIn(setting, themeOf(FLOOR).decor),
-    turn,
-  );
-  await hurry(worldNow(), SLOWLY);
-  await page.standAt(eyeBy(box.room, box.found.at, 0.17));
-  await page.evaluate('void cube.giveCubles(100000)', z.unknown());
-  await once(
-    async () =>
-      (await newsOf(page, 'entries')).some(({ entries }) =>
-        entries.some(
-          (entry) => entry.about === 'player' && entry.balance >= 100_000,
-        ),
-      ),
-    'The cubles never came',
-  );
-  await page.drawn(2);
-  await shoot(page, 'the-matchbox');
-  await page.press('KeyE');
-  await once(
-    async () =>
-      (await newsOf(page, 'entries')).some(({ entries }) =>
-        entries.some(
-          (entry) => entry.about === 'player' && (entry.carries.match ?? 0) > 0,
-        ),
-      ),
-    'The match was never taken',
-  );
-  await until(worldNow() + 700);
-  await shoot(page, 'the-match-taken');
-  const mannequin = nthIn(
-    settings,
-    (setting) => {
-      const [here, later] = [0, 90].map((seconds) =>
-        mannequinIn(setting, FLOOR, worldNow() / 1000 + seconds, new Map()),
-      );
-      return later === null ? null : (here ?? null);
-    },
-    turn,
-  );
-  const { room, found } = mannequin;
-  const at = eyeBy(room, mannequinFeet(found.chance), 0.18);
-  await page.standAt(at);
-  await page.press('KeyI');
-  await page.click('Take a match');
-  await until(worldNow() + 2500);
-  await shoot(page, 'the-mannequin');
-  await page.press('KeyE');
-  await once(
-    async () => (await beingSeenBy(page)) !== null,
-    'The mannequin never burnt',
-  );
-  await until(worldNow() + 1500);
-  await shoot(page, 'alight');
-  await until(worldNow() + 3000);
-  await shoot(page, 'it-runs');
-  return { page, at };
-}
 
 /** Has whoever stands on `page` step back, until the being that stands by them lunges. */
 async function steppedBack(page: PlayerPage): Promise<void> {
@@ -195,40 +48,9 @@ async function steppedBack(page: PlayerPage): Promise<void> {
   await page.release('KeyS');
 }
 
-/** Hurries the being on, a course at a time, until `isIt`, and stops the clock; null once it is gone. */
-const onTo = async (
-  rig: Clocked,
-  isIt: (life: Life) => boolean,
-): Promise<Life | null> => {
-  const { hurry, worldNow } = rig;
-  const [life] = await hurry(worldNow(), 0);
-  if (life === undefined || isIt(life)) return life ?? null;
-  await hurry(Math.max(worldNow(), courseEnd(life)) + 1, 0);
-  return onTo(rig, isIt);
-};
-
 await rehearsed(async (rig) => {
   const { hurry, worldNow } = rig;
-  let count = 0;
-  const stage: Stage = {
-    ...rig,
-    shoot: async (page, what) => {
-      const at = worldNow();
-      await hurry(at, 0);
-      await page.drawn(8);
-      count += 1;
-      const number = String(count).padStart(2, '0');
-      await page.shoot(path.join(FRAMES, `${number}-${what}.jpg`));
-      const seen = await beingSeenBy(page);
-      say(
-        seen === null
-          ? '  it hears of no being'
-          : `  ${seen.being.state} in ${seen.pose.room}, ${JSON.stringify(seen.pose)}, after ${JSON.stringify(seen.being.prey)}`,
-      );
-      await hurry(at, SLOWLY);
-    },
-    until: async (at) => sleep(Math.max(0, (at - worldNow()) / SLOWLY)),
-  };
+  const stage = stageOf(rig);
   const { shoot, until } = stage;
   await hurry(FROM, 1);
   const { page } = await lit(stage, 0);

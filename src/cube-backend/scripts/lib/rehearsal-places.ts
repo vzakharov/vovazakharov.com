@@ -2,11 +2,14 @@
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
   DOORWAY_CLEAR,
+  endsOf,
   type Facing,
   holesOf,
+  lotSign,
   maze,
   mazeDoored,
   opens,
+  parent,
   planted,
   type Pose,
   type Room,
@@ -14,6 +17,7 @@ import {
   roomKey,
   type Setting,
   settingOf,
+  type Signed,
   stepped,
   STEPS,
   traits,
@@ -24,18 +28,36 @@ import {
 const walls = mazeDoored(maze(planted.seed));
 const roomTraits = traits(planted.seed);
 
+/** The rooms of a corner of floor `n`, `across` a side. */
+const cornerOf = (n: number, across: number): Room[] =>
+  Array.from({ length: across ** 2 }, (_, at) => ({
+    n,
+    x: BigInt(at % across),
+    y: BigInt(Math.floor(at / across)),
+  }));
+
 /** The rooms of a corner of floor `n`, `across` a side, set as they are at the world's birth. */
 export async function settingsOf(
   n: number,
   across: number,
 ): Promise<Setting[]> {
-  const rooms = Array.from({ length: across ** 2 }, (_, at) => ({
-    n,
-    x: BigInt(at % across),
-    y: BigInt(Math.floor(at / across)),
-  }));
+  const rooms = cornerOf(n, across);
   const holeOf = await holesOf(planted, rooms);
   return rooms.map((room) => settingOf(walls, roomTraits, room, holeOf(room)));
+}
+
+/** The first room for sale in a corner of floor `n`, `across` a side, at the world's birth, and its sign. */
+export async function forSaleOn(n: number, across: number): Promise<Signed> {
+  const rooms = cornerOf(n, across);
+  const isEnd = endsOf(
+    await holesOf(planted, [...rooms, ...rooms.map((room) => parent(room))]),
+  );
+  const lots = { sold: new Map(), viewer: null };
+  for (const room of rooms) {
+    const sign = lotSign(walls, lots, room, isEnd);
+    if (sign !== null) return { room, sign };
+  }
+  throw new Error('No room searched is for sale');
 }
 
 /** The `skip`th of `settings` that `find` finds anything in, and what it finds. */

@@ -1,0 +1,126 @@
+/**
+ * Plays, in the browser and against the cube's Worker on this machine, the two
+ * things that keep a hunter off: whoever lit it buys a room and stands in it,
+ * the hunter outside, then walks out at it with a lit match, till that is out.
+ * What `rehearse-cube.ts` says of the clock, the ports and the flags holds
+ * here.
+ *
+ *   pnpm rehearse:refuge [--out <dir>] [--floor 20]
+ */
+import assert from 'node:assert/strict';
+
+import { EYE_HEIGHT } from '@/cube/shared/lib/body';
+import { roomKey } from '@/cube/entities/world';
+
+import { eyeBy, eyeOn, forSaleOn, walkFrom } from './lib/rehearsal-places';
+import { rehearsed } from './lib/rehearsal-rig';
+import {
+  beingSeenBy,
+  FLOOR,
+  FROM,
+  isStandingBy,
+  lit,
+  newsOf,
+  once,
+  onTo,
+  say,
+  SLOWLY,
+  stageOf,
+  tookMatch,
+} from './lib/rehearsal-stage';
+
+import { inTurn } from '@/scene/scripts/lib/in-turn';
+
+await rehearsed(async (rig) => {
+  const { hurry, worldNow } = rig;
+  const stage = stageOf(rig);
+  const { shoot, until } = stage;
+  await hurry(FROM, 1);
+  const { page } = await lit(stage, 0);
+  await tookMatch(stage, page, 1);
+
+  // A room of their own, bought at its sign.
+  const { room, sign } = await forSaleOn(FLOOR, 40);
+  const key = roomKey(room);
+  await page.standAt(eyeBy(room, [sign.at.u, 0.3, sign.at.v], 0.2));
+  await shoot(page, 'for-sale');
+  await page.press('KeyE');
+  await page.click('Buy');
+  await once(
+    async () =>
+      (await newsOf(page, 'entries')).some(({ entries }) =>
+        entries.some((entry) => entry.about === 'room' && entry.room === key),
+      ),
+    'The room was never sold',
+  );
+  await hurry(worldNow(), 0);
+  // Looking out by its one opening, with somebody else in the room beyond.
+  const [, outside] = walkFrom(room, 1);
+  assert.ok(outside !== undefined);
+  const [east, south] = [
+    Number(outside.x - room.x),
+    Number(outside.y - room.y),
+  ];
+  await page.standAt(
+    eyeOn(room, 0.5 - 0.2 * east, 0.5 - 0.2 * south, [
+      0.5 + east,
+      0.9 * EYE_HEIGHT,
+      0.5 + south,
+    ]),
+  );
+  const other = await rig.player();
+  await other.standAt(
+    eyeOn(
+      outside,
+      0.5 + 0.35 * east + 0.3 * south,
+      0.5 + 0.35 * south + 0.3 * east,
+      [0.5 - 0.5 * east, 0.2, 0.5 - 0.5 * south],
+    ),
+  );
+  assert.ok(await onTo(rig, isStandingBy));
+  await hurry(worldNow() + 60_000, SLOWLY);
+  await shoot(page, 'it-stands-outside');
+  await shoot(other, 'it-stands-outside-seen-by-another');
+  const seen = await beingSeenBy(page);
+  assert.equal(seen?.pose.room, roomKey(outside));
+
+  // Up to it, and it does nothing.
+  await page.hold('KeyW');
+  await until(worldNow() + 1200);
+  await page.release('KeyW');
+  await until(worldNow() + 1000);
+  await shoot(page, 'however-near-they-come');
+  assert.equal((await beingSeenBy(page))?.being.state, 'hunting');
+
+  // A match lit, and out at it.
+  await page.press('KeyI');
+  await page.click('Take a match');
+  await until(worldNow() + 2500);
+  await page.press('KeyE');
+  await once(
+    async () => (await beingSeenBy(page))?.pose.u !== seen.pose.u,
+    'It never backed off',
+  );
+  const struck = worldNow();
+  await page.hold('KeyW');
+  await inTurn([700, 2000, 3500, 5500], async (after) => {
+    await until(struck + after);
+    await shoot(page, `it-backs-off-${String(after)}`);
+    await shoot(other, `it-backs-off-${String(after)}-seen-by-another`);
+  });
+  await page.release('KeyW');
+  assert.deepEqual(await newsOf(page, 'death'), []);
+
+  // The match out, a step sets it off.
+  await until(struck + 10_500);
+  await page.hold('KeyS');
+  await once(
+    async () => (await beingSeenBy(page))?.being.state === 'lunging',
+    'It never lunged',
+  );
+  say(
+    `it lunged ${((worldNow() - struck) / 1000).toFixed(1)} s after it backed off`,
+  );
+  await page.release('KeyS');
+  await shoot(page, 'the-match-out');
+});
