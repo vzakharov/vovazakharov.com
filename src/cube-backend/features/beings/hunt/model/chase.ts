@@ -1,4 +1,4 @@
-import type { Death, Location } from '@/cube/shared/backend-protocol';
+import type { Location, WithDeath } from '@/cube/shared/backend-protocol';
 import type { Counted } from '@/cube/shared/lib/clock';
 import { type InRoomOf, parent, roomAt, roomKey } from '@/cube/entities/world';
 
@@ -47,7 +47,7 @@ export function ignited(lit: Lit, senses: Senses, now: number): Life {
 }
 
 /** What a look at a being comes to: how it is now, and the death it dealt, if it did. */
-export type Looked = { life: Life; death: Death | null };
+export type Looked = WithDeath & { life: Life };
 
 /** How long a being asleep for days is caught up on in one look, in courses. */
 const CATCH_UP = 12;

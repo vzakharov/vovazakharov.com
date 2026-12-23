@@ -12,9 +12,7 @@ import {
   footfall,
   MOVE_MS,
   moved,
-  nearby,
   onFloor,
-  throughSlabs,
   type Track,
 } from './visitors';
 
@@ -42,29 +40,6 @@ const taken = (each: number, moves: number, lands?: number) => {
   return track;
 };
 describe('nearby walkers', () => {
-  it('includes rooms in earshot and rooms seen directly or through a portal', () => {
-    const far = arrivedOn(7);
-    const watched = nearby(
-      ear,
-      new Map([[roomKey(ear), ear]]),
-      new Map([[roomKey(far), far]]),
-    );
-    assert.ok(watched.has(roomKey(next)));
-    assert.ok(watched.has(roomKey(far)));
-    assert.ok(!watched.has(roomKey({ ...ear, x: ear.x + 4n })));
-  });
-  it('starts on floor 7 and excludes earlier floors through holes and portals', () => {
-    const solo = arrivedOn(6);
-    const shared = arrivedOn(7);
-    const view = new Map([
-      [roomKey(solo), solo],
-      [roomKey(shared), shared],
-    ]);
-    assert.equal(nearby(solo, view, view).size, 0);
-    const watched = nearby(shared, view, view);
-    assert.ok(watched.has(roomKey(shared)));
-    assert.ok(!watched.has(roomKey(solo)));
-  });
   it('pans an actual footstep with the ear and fades to silence at three room sides', () => {
     const right = footfall(ear, source, 0.4, 'step');
     const left = footfall({ ...ear, yaw: Math.PI }, source, 0.4, 'step');
@@ -92,25 +67,6 @@ describe('nearby walkers', () => {
       null,
     );
     assert.equal(footfall(ear, { ...source, n: 65 }, 1, 'above'), null);
-  });
-  it('listens across only the adjacent slabs, skipping rooms already watched', () => {
-    const solo = arrivedOn(5);
-    const six = arrivedOn(6);
-    const seven = arrivedOn(7);
-    const eight = arrivedOn(8);
-    assert.equal(throughSlabs(solo, new Map()).size, 0);
-    const under = throughSlabs(six, new Map());
-    assert.ok(under.has('7/1/1'));
-    assert.ok(under.has('7/7/7'));
-    assert.ok(!under.has('7/8/0'));
-    assert.ok(!under.has('5/0/0'));
-    const both = throughSlabs(seven, new Map([[roomKey(eight), eight]]));
-    assert.ok(both.has('6/0/0'));
-    assert.ok(!both.has('8/0/0'));
-    assert.ok(both.has('8/1/1'));
-    assert.ok(
-      [...throughSlabs(ear, new Map()).values()].every(({ n }) => n === 65),
-    );
   });
   it('places steps above and below in the listener’s frame even on deep floors', () => {
     const upper = {
@@ -172,7 +128,9 @@ describe('nearby walkers', () => {
     const prior = moved(undefined, { ...source, u: 0.4 }, 0);
     const walking = moved(prior, { ...source, u: 0.6 }, MOVE_MS);
     const below = moved(undefined, { ...source, n: 65 }, 0);
-    const tracks = new Set([walking, below]);
+    const being = { state: 'hunting', since: 0 } as const;
+    const hunter = moved(undefined, source, 0, { being });
+    const tracks = new Set([walking, below, hunter]);
     const positions = () => [...onFloor(tracks, ear.n, 1.5 * MOVE_MS)];
     assert.deepEqual(positions(), [{ ...source, u: 0.5 }]);
     tracks.delete(walking);

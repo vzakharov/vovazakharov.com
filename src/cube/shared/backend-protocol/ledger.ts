@@ -7,7 +7,7 @@ import { BYTES_32 } from './wire';
  * What a player can carry. A matchbox is the first find's, to strike matches
  * on: one is enough, and it is never spent. A match is every find's.
  */
-export const ITEMS = ['matchbox', 'match'] as const;
+const ITEMS = ['matchbox', 'match'] as const;
 
 /** How many of each thing a player carries; a thing they are out of is left out. */
 const CARRIES = z.partialRecord(z.enum(ITEMS), z.number().int().positive());
@@ -59,6 +59,11 @@ export const ENTRY = z.discriminatedUnion('about', [
 
 export type Entry = z.infer<typeof ENTRY>;
 
+type Unnumbered<Each> = Each extends Entry ? Omit<Each, 'seq'> : never;
+
+/** An entry as it is written, before the ledger numbers it. */
+export type Writing = Unnumbered<Entry>;
+
 /** `GET /ledger`, and the file the nightly run leaves in the repository. */
 export const ENTRIES = z.array(ENTRY);
 
@@ -66,7 +71,7 @@ export const ENTRIES = z.array(ENTRY);
 export type Ledger = ReadonlyMap<string, Entry>;
 
 /** The one thing `entry` is about: two entries with one answer replace each other. */
-export const thingOf = (entry: Entry): string =>
+export const thingOf = (entry: Writing): string =>
   `${entry.about}/${entry.about === 'player' ? entry.player : entry.room}`;
 
 /**

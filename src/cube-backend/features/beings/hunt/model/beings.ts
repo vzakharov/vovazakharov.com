@@ -1,7 +1,7 @@
-import type { DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
-
 import type { Death, Location, Presence } from '@/cube/shared/backend-protocol';
 import { type Room, roomAt, roomKey } from '@/cube/entities/world';
+
+import type { WithDb } from '@/cube-backend/shared/sql';
 
 import {
   type Course,
@@ -24,7 +24,10 @@ import {
   toldOf,
 } from './chase';
 
-/** What the world does for its beings, whatever keeps their rows. */
+/**
+ * What the world does for its beings, whatever keeps their rows; players are
+ * told of it once the transaction it is done in has held.
+ */
 type Doing = {
   /** Puts a being before whoever watches its room, or takes it away by a null pose. */
   show: (presence: Presence) => void;
@@ -36,7 +39,7 @@ type Doing = {
 };
 
 /** What the world hands its beings: what it does for them, and the SQL they keep their rows in. */
-type Reach = Doing & { db: DrizzleSqliteDODatabase };
+export type Reach = Doing & WithDb;
 
 /** Every call runs inside one transaction of the object that `rows` are in. */
 export type Beings = {
@@ -202,6 +205,7 @@ export function beingsOf({
   };
 }
 
+/** The beings of a world that hands them its `Reach`, knowing it by `senses`. */
 export const beingsIn =
   (senses: Senses) =>
   ({ db, ...doing }: Reach): Beings =>

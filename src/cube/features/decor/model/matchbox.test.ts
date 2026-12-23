@@ -47,21 +47,29 @@ const search = (decor: readonly Furnishing[]): Found[] =>
   );
 
 const stores = search(STORES);
-const found = [...stores, ...search(OFFICE)];
+const bare = search([{ thing: 'locker', perRoom: 2 }]);
+const found = [...stores, ...search(OFFICE), ...bare];
 
 const boxOf = (lying: Lying) =>
   boundsOf(matchboxQuads(lyingAt(lying), 1, lying.room));
 
 describe('matchboxIn', () => {
-  it('lies in about one stored room in ONE_ROOM_IN', () => {
-    const share = (stores.length / GRAINS) * ONE_ROOM_IN;
-    assert.ok(share > 0.75 && share <= 1.1, String(share));
+  it('lies in about one room in ONE_ROOM_IN, whatever stands there', () => {
+    for (const lying of [stores, bare, search([])]) {
+      const share = (lying.length / GRAINS) * ONE_ROOM_IN;
+      assert.ok(share > 0.85 && share < 1.15, String(share));
+    }
   });
 
-  it('is never in a room with nothing to lie on', () => {
-    const bare = [{ thing: 'locker' as const, perRoom: 2 }];
-    assert.deepEqual(search(bare), []);
-    assert.deepEqual(search([]), []);
+  it('lies on the floor where nothing has a place for it, off the hole', () => {
+    assert.ok(bare.every(({ lying }) => lying.at[1] < 0.001));
+    for (const { setting } of bare) {
+      const holed: Setting = { ...setting, hole: { qx: 1, qy: 0 } };
+      const at = matchboxIn(holed, [])?.at;
+      assert.ok(
+        at && !(Math.abs(at[0] - 0.75) < 0.1 && Math.abs(at[2] - 0.25) < 0.1),
+      );
+    }
   });
 
   it('is the same for the same setting', () => {
@@ -70,7 +78,7 @@ describe('matchboxIn', () => {
     }
   });
 
-  it('lies inside the room, on top of something, in nothing', () => {
+  it('lies inside the room, on top of something or the floor, in nothing', () => {
     for (const { setting, decor, lying } of found) {
       const bounds = boxOf(lying);
       assert.ok(within(bounds, INSIDE));
@@ -87,7 +95,7 @@ describe('matchboxIn', () => {
           most[2] >= z
         );
       });
-      assert.ok(under.length > 0, 'something under it');
+      assert.ok(under.length > 0 || y < 0.001, 'something under it');
       for (const quad of quads) {
         assert.ok(!overlap(boundsOf([quad]), bounds, -1e-6));
       }

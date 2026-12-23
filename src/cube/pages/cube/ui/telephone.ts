@@ -19,6 +19,7 @@ import {
 } from '@/cube/features/sound';
 import { callFor, calling } from '@/cube/features/voice';
 
+import type { WithOffHook } from './cube-scene-contract';
 import type { Way } from './walk-contract';
 
 /** The phone in the player's hand, and what is on the line. */
@@ -31,9 +32,6 @@ type OffHook = InRoomOf &
     /** Seconds since the epoch the line goes at, once the call is heard. */
     goesAt: number | null;
   };
-
-/** Has the room whose phone is in the player's hand, null where none is. */
-export type WithOffHook = { offHook: () => Room | null };
 
 /**
  * The phones that ring in the rooms, for the one hand that may answer them:

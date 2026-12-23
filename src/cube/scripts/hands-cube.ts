@@ -128,7 +128,7 @@ function eyeOn(room: Room, at: Vec3, away: number, askew = 0): Pose {
 const LYING = [
   { what: 'crate', n: 6, up: 0.8 },
   { what: 'barrel', n: 7, up: 0.88 },
-  { what: 'desk', n: 2, up: 0.73 },
+  { what: 'floor', n: 5, up: 0 },
 ] as const;
 
 /**

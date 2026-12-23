@@ -20,11 +20,11 @@ export type Heard = RoomSound & InRoomOf;
 
 /**
  * What bears on the rooms' goings-on besides the instant: the portals
- * `portalNear` has found near them, what players have `altered`, and the room
+ * `portalNear` has found near them, the `world` as players have altered it, and the room
  * whose phone is `offHook`, in the viewer's hand.
  */
 type Bearing = WithPortals & {
-  altered: Altered;
+  world: Altered;
   offHook: Room | null;
 };
 
@@ -35,7 +35,7 @@ type Bearing = WithPortals & {
 export function goingOn(
   { settings }: Mesh,
   clock: Clock,
-  { portalNear, altered, offHook }: Bearing,
+  { portalNear, world, offHook }: Bearing,
 ): { quads: Quad[]; heard: Heard[] } {
   const held = offHook === null ? null : roomKey(offHook);
   const quads: Quad[] = [];
@@ -47,7 +47,7 @@ export function goingOn(
       room.n,
       clock,
       portalNear,
-      altered.mannequins,
+      world.mannequins,
       held !== null && roomKey(room) === held,
     );
     quads.push(...now.quads);

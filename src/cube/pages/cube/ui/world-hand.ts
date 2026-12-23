@@ -96,7 +96,7 @@ export function worldHand(
       answer(why);
     };
     link.ask(asked).then(heard, () => {
-      heard('unreachable');
+      heard('away');
     });
   };
 

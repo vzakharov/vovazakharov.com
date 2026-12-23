@@ -1,19 +1,18 @@
 export { base64url, base64urlBytes } from './base64url';
 export {
   type Carries,
-  ENTRIES,
   ENTRY,
   type Entry,
-  ITEMS,
   type Ledger,
-  MOUNT,
   overlaid,
   thingOf,
+  type Writing,
 } from './ledger';
 export {
   BEING,
   type Being,
   BEING_STATES,
+  type Body,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
   LOCATION,
@@ -23,6 +22,7 @@ export {
   PRESENCE,
   type Presence,
   PRESENCE_SOCKET,
+  SCREAM_CARRIES,
 } from './presence';
 export {
   BYTES_32,
@@ -41,10 +41,10 @@ export {
   DEATH,
   type Death,
   type Denial,
-  DENIALS,
   MATCH_BURNS_FOR,
   NEWS,
   type News,
+  type WithDeath,
 } from './world';
 
 /** The cube's Worker: the deploy's, or wrangler dev on this machine. */

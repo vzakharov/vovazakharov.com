@@ -1,21 +1,12 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Refusal } from '@/cube/shared/backend-protocol';
-import type { SignMount, Wallet } from '@/cube/entities/world';
 
 import { forgotten, opened } from './backend';
 import { dropKey, freshKey, keepKey, keptKey } from './drive';
 import { askGoogle } from './google';
 import type { Identity } from './identity';
-import {
-  forgetWallet,
-  remember,
-  rememberedIdentity,
-  storage,
-  storedWallet,
-  storeWallet,
-} from './stored';
-import { credited, EMPTY_WALLET, giftOf, withRoom } from './wallet';
+import { remember, rememberedIdentity, storage } from './stored';
 
 /** What Google's answer is for: signing in, or deleting the player's data. */
 type Intent = 'enter' | 'erase';
@@ -34,17 +25,13 @@ export type SignInStep =
   | { at: 'failed'; message: string };
 
 /**
- * Who is playing on this page, what they hold, and what this browser keeps:
- * where it keeps anything, it remembers whoever is signed in until they sign
- * out. Until the Worker keeps wallets, a wallet lives in one browser only.
+ * Who is playing on this page, and whether this browser keeps anything: where
+ * it does, it remembers whoever is signed in until they sign out.
  */
 export type Held = {
   identity: Identity | null;
-  wallet: Wallet;
   /** Whether this browser keeps anything; false, nothing outlives the page. */
   storable: boolean;
-  /** Cubles given before anyone signed in, credited on sign-in. */
-  pending: number;
   step: SignInStep;
 };
 
@@ -53,9 +40,7 @@ const IDLE: SignInStep = { at: 'idle' };
 /** Nobody, as the static HTML renders the page and hydration starts it. */
 export const NOBODY: Held = {
   identity: null,
-  wallet: EMPTY_WALLET,
   storable: false,
-  pending: 0,
   step: IDLE,
 };
 
@@ -90,10 +75,7 @@ export function subscribe(listener: () => void): () => void {
 /** Makes `next` what is held, keeps it where this browser keeps anything. */
 function hold(next: Held): void {
   held = next;
-  if (store !== null && next.identity !== null) {
-    storeWallet(store, next.identity.id, next.wallet);
-    remember(store, next.identity);
-  }
+  if (store !== null && next.identity !== null) remember(store, next.identity);
   for (const listener of listeners) listener();
 }
 
@@ -101,17 +83,9 @@ const stepTo = (step: SignInStep): void => {
   hold({ ...held, step });
 };
 
-/** `identity` held with the wallet this browser keeps for it, and `pending` credited. */
-function enter(identity: Identity): void {
-  const kept = (store && storedWallet(store, identity.id)) ?? EMPTY_WALLET;
-  hold({
-    ...held,
-    identity,
-    wallet: held.pending > 0 ? credited(kept, held.pending) : kept,
-    pending: 0,
-    step: IDLE,
-  });
-}
+const enter = (identity: Identity): void => {
+  hold({ ...held, identity, step: IDLE });
+};
 
 /**
  * Starts the account, once the page runs, as whoever this browser remembers.
@@ -182,7 +156,7 @@ async function admit(token: string, key: string): Promise<void> {
     return;
   }
   pass = null;
-  enter({ id: answer.publicId });
+  enter({ id: answer.publicId, ...pick(answer, 'session') });
 }
 
 /**
@@ -190,10 +164,8 @@ async function admit(token: string, key: string): Promise<void> {
  * links to no one, and forgets the player on this browser.
  */
 async function erase(token: string): Promise<void> {
-  const { identity } = held;
   await dropKey(token);
   await forgotten(token);
-  if (store !== null && identity !== null) forgetWallet(store, identity.id);
   leave({ at: 'erased' });
 }
 
@@ -245,22 +217,12 @@ export function startOver(): void {
   });
 }
 
-/**
- * Gives `value` cubles, whole and above zero: to the account logged in, or,
- * with nobody logged in, to whoever logs in next. Returns the balance, or
- * null while they wait.
- */
-export function give(value: unknown): number | null {
-  const gift = giftOf(value);
-  if (held.identity === null) {
-    hold({ ...held, pending: held.pending + gift });
-    return null;
-  }
-  hold({ ...held, wallet: credited(held.wallet, gift) });
-  return held.wallet.balance;
+/** Keeps `identity`, whose session is a fresh one, if that player is signed in. */
+export function renew(identity: Identity): void {
+  if (held.identity?.id === identity.id) hold({ ...held, identity });
 }
 
-/** Buys the room `key`, its sign at `mount`, for `price`; throws if short. */
-export const buy = (key: string, mount: SignMount, price: number): void => {
-  hold({ ...held, wallet: withRoom(held.wallet, key, mount, price) });
-};
+/** Signs out whoever is signed in by `session`, which the Worker turned away. */
+export function expire(session: string): void {
+  if (held.identity?.session === session) leave(IDLE);
+}

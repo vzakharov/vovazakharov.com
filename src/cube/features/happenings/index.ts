@@ -9,7 +9,6 @@ export {
   POSE_HELD,
   type Ringing,
   type RoomSound,
-  type Running,
   SHOWER_FLOOR,
   showerIn,
   type WithPortals,

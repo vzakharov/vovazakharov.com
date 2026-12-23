@@ -49,6 +49,7 @@ import {
 import { adapted, lensAdapted } from '../lib/adaptation';
 import type { Follow } from '../lib/fragment';
 import { lensOf } from '../lib/lit-stage';
+import { NOBODY_SIGNED_IN, NOBODYS_LOTS } from '../lib/nobody';
 import {
   followPlanted,
   pushCheat,
@@ -56,7 +57,6 @@ import {
   writeAwake,
   writeCheat,
 } from '../lib/start';
-import type { WorldLink } from '../lib/world-link';
 import type { Known, Selling } from './cube-mesh';
 import { mountCube } from './cube-scene';
 import { hear } from './hearing';
@@ -67,18 +67,20 @@ import { scripted } from './scripted';
 import { NO_PHONE } from './telephone';
 import { visitors } from './visitors';
 import type { Hooks, Walk } from './walk-contract';
+import type { World } from './world';
 import { worldHand } from './world-hand';
 
 /**
  * Draws the cube into `canvas` from `start`, walked by the keyboard and
- * pointer, or by the play hook under `?play`; its `dispose` ends the walk.
+ * pointer, or by the play hook under `?play`, which sees the world as nobody
+ * has changed it; its `dispose` ends the walk.
  */
 export function walk(
   canvas: HTMLCanvasElement,
   { pose: start, resumable, ashore, ...fallen }: Start,
   play: boolean,
-  selling: Selling,
-  world: WorldLink,
+  { copy, lots }: Selling,
+  world: World,
   {
     setFloor,
     setFailure,
@@ -99,9 +101,9 @@ export function walk(
   // A script's walk is looked at, not listened to.
   const hearing = input === null ? null : hear(canvas);
   const phone = hearing?.phone ?? NO_PHONE;
-  const others = hearing === null ? null : visitors(hearing.footfall);
+  const others = hearing === null ? null : visitors(world, hearing.footfall);
   const holedHere = plantedHoled(setFailure);
-  const hand = worldHand(world, setMatches);
+  const hand = worldHand(play ? NOBODY_SIGNED_IN : world, setMatches);
   /** Whether the walk's address may still be written back. */
   let earned = input !== null && resumable;
   const following = (): Follow => followPlanted(start.n, fallen, setFailure);
@@ -264,7 +266,8 @@ export function walk(
   const scene = mountCube(canvas, {
     others,
     start,
-    ...selling,
+    copy,
+    lots: play ? () => NOBODYS_LOTS : lots,
     ...pick(hand, 'altered', 'finds'),
     ...pick(phone, 'offHook'),
     onFrame:
@@ -277,7 +280,7 @@ export function walk(
             if (out !== null) {
               const inside = outdoors(out, controls, seconds);
               if (inside === null) {
-                others?.leave();
+                others?.ashore(onSill(pose));
                 const { shot } = out;
                 indoors = adapted(indoors, whereOf(shot, INTRO_STAGE), seconds);
                 return {

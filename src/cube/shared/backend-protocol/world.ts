@@ -40,7 +40,7 @@ export type Asked = Unnumbered<Command>;
 export const MATCH_BURNS_FOR = 15;
 
 /** Why the world did not do what a page asked. */
-export const DENIALS = [
+const DENIALS = [
   'signed-out',
   'short',
   'sold',
@@ -64,6 +64,9 @@ export const DEATH = z.object({
 });
 
 export type Death = z.infer<typeof DEATH>;
+
+/** What somebody may have died in. */
+export type WithDeath = { death: Death | null };
 
 /**
  * What the world tells a page, a body's `PRESENCE` aside. `welcome` says who

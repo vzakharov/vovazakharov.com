@@ -5,6 +5,7 @@ import type {
   Pose,
   Posed,
   Quad,
+  Room,
   Whereabouts,
   WithAltered,
 } from '@/cube/entities/world';
@@ -16,7 +17,6 @@ import type { Building, Known } from './cube-mesh';
 import type { Heard } from './going-on';
 import type { Hinting } from './quality';
 import type { Drawing } from './renderer';
-import type { WithOffHook } from './telephone';
 import type { WithVisitors } from './visitors';
 
 /** An eye outside the cube and the lens it sees through. */
@@ -48,6 +48,9 @@ type Frame = Posed &
  */
 type FrameHook = (pose: Pose, seconds: number, known: Known) => Frame;
 
+/** Has the room whose phone is in the player's hand, null where none is. */
+export type WithOffHook = { offHook: () => Room | null };
+
 /** `onError` hears a device lost or a build that threw. */
 export type CubeOptions = Building &
   WithAltered &
@@ -68,7 +71,7 @@ export type CubeOptions = Building &
 
 /**
  * The play hook's calls, which the page also drives itself; `refresh`, which
- * rebuilds the mesh once a purchase changes what it draws; the GPU's time per
+ * rebuilds the mesh once the world has changed what it draws; the GPU's time per
  * stage, as the renderer gives it; where the eye is, for its map; and its end.
  */
 export type CubeScene = ScenePlay &

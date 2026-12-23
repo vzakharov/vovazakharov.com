@@ -13,6 +13,12 @@ export const FIRST_SHARED_FLOOR = 7;
 /** One floor earlier, players can hear each other through the slab. */
 export const FIRST_AUDIBLE_FLOOR = FIRST_SHARED_FLOOR - 1;
 
+/**
+ * How far a being's scream carries, in room sides, walls or not: everyone on
+ * its floor within that is told of the being.
+ */
+export const SCREAM_CARRIES = 14;
+
 /** Decimal roomKey, including the 65-bit coordinates of floor 66. */
 export const ROOM_KEY = z.string().refine((key) => {
   const match = /^([1-9]\d?)\/(0|[1-9]\d{0,19})\/(0|[1-9]\d{0,19})$/.exec(key);
@@ -42,6 +48,11 @@ export const MOVEMENT = z.object({
   watch: z.array(ROOM_KEY).max(1024).optional(),
   /** Rooms on adjacent floors sending only footsteps. Replaced with `watch`. */
   listen: z.array(ROOM_KEY).max(256).optional(),
+  /**
+   * The body is out of the cube, on the island, and `pose` is the doorway it
+   * would come back in by.
+   */
+  ashore: z.boolean().optional(),
 });
 
 export type Movement = z.infer<typeof MOVEMENT>;
@@ -61,13 +72,19 @@ export const BEING = z.object({
 export type Being = z.infer<typeof BEING>;
 
 /**
- * Footfalls travel with live moves only. A null pose removes the body. A body
- * that is no player's carries the `being` it is.
+ * A null pose removes the body. A body that is no player's carries the `being`
+ * it is.
  */
-export const PRESENCE = z.object({
+const BODY = z.object({
   id: z.string(),
   pose: LOCATION.nullable(),
   being: BEING.optional(),
+});
+
+export type Body = z.infer<typeof BODY>;
+
+/** Footfalls travel with live moves only. */
+export const PRESENCE = BODY.extend({
   step: z.object({ strength: z.number(), count: z.number() }).optional(),
 });
 
