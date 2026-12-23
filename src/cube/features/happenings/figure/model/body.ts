@@ -124,7 +124,7 @@ const dropOf = (swung: number): number =>
 
 /**
  * A figure of boxes standing at `feet`, looking along `yaw`: two legs, a
- * trunk, two arms and a head, none of which bends.
+ * trunk, two arms and a head.
  */
 export function bodyOf(
   room: Room,

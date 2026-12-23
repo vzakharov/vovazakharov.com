@@ -5,6 +5,7 @@ import type { Being } from '@/cube/shared/backend-protocol';
 import { shortTurn } from '@/cube/shared/lib/turn';
 import {
   type Heading,
+  type InRoomOf,
   plus,
   type Quad,
   type Room,
@@ -46,7 +47,7 @@ export type Someone = StoodIn &
     /** What it is up to, if it is a being. */
     being?: Being | undefined;
     /** What it keeps its head turned on, in its room's frame. */
-    watches?: Vec3 | null;
+    watches: Vec3 | null;
   };
 
 /** How long the body burns before its upper half is all soot, in seconds. */
@@ -79,14 +80,14 @@ const mixed = (from: Arm, to: Arm, share: number): Arm =>
 
 /** How far `someone`'s head is turned to keep on what it watches. */
 function watching({ feet, yaw, watches }: Someone): number {
-  if (watches === undefined || watches === null) return 0;
+  if (watches === null) return 0;
   const turn = shortTurn(yawTo(feet, watches) - yaw);
   return Math.min(TURNS, Math.max(-TURNS, turn));
 }
 
 /** How near `someone` `age` seconds into its lunge is to its prey, or would be to one it cannot see. */
 const nearness = ({ feet, watches }: Someone, age: number): number =>
-  watches === undefined || watches === null
+  watches === null
     ? lerp(LUNGE.opens, LUNGE.there, ramp(age, 0.4, 2.4))
     : Math.hypot(watches[0] - feet[0], watches[2] - feet[2]);
 
@@ -150,7 +151,7 @@ const HOLDS: Readonly<Record<Being['state'], Holding>> = {
       headBack: -0.1,
       bowed: lerp(0.1, 0.3, reaches),
     } as const;
-    if (watches === undefined || watches === null) return lunge;
+    if (watches === null) return lunge;
     const rises = watches[1] - feet[1] - 0.9 * GROWN * scale;
     return {
       ...lunge,
@@ -274,12 +275,12 @@ export function someoneAt(someone: Someone, epochMs: number): Quad[] {
   return quads;
 }
 
-/** A fire's light: where it hangs, in its body's room's frame, and how strong it is. */
-export type Firelight = { hangs: Vec3; shines: number };
+/** A fire's light: its body's room, where it hangs in that room's frame, and how strong it is. */
+export type Firelight = InRoomOf & { hangs: Vec3; shines: number };
 
 /** The light a body gives at `epochMs`; null for one that is not on fire. */
 export function firelightOf(
-  { feet, scale, being }: Someone,
+  { room, feet, scale, being }: Someone,
   epochMs: number,
 ): Firelight | null {
   if (being === undefined) return null;
@@ -287,6 +288,7 @@ export function firelightOf(
   const burning = fireOf(being, age);
   if (burning === null) return null;
   return {
+    room,
     hangs: plus(feet, times(UP, 1.05 * GROWN * scale)),
     shines: scale * brightness(burning, seconds),
   };

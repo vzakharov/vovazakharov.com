@@ -15,6 +15,7 @@ const body: Someone = {
   yaw: 0.4,
   scale: 1,
   going: { footfalls: 3.3, swiftness: 0.7 },
+  watches: null,
 };
 
 type State = (typeof BEING_STATES)[number];

@@ -1,19 +1,5 @@
-import { type InRoomOf, placed, type Room } from '@/cube/entities/world';
-import {
-  type Firelight,
-  firelightOf,
-  type Someone,
-} from '@/cube/features/happenings';
-
-/** A burning body's light and the room it is in. */
-export type Fire = Firelight & InRoomOf;
-
-/** The fire on `someone` at `epochMs`, if it burns. */
-export function fireOn(someone: Someone, epochMs: number): Fire[] {
-  const light = firelightOf(someone, epochMs);
-  const { room } = someone;
-  return light === null ? [] : [{ ...light, room }];
-}
+import { placed, type Room } from '@/cube/entities/world';
+import type { Firelight } from '@/cube/features/happenings';
 
 /**
  * One fire as the shaders take it: where it is in the eye's frame, and how
@@ -27,7 +13,7 @@ export type Firelit = { fire: LitFrom };
 const UNLIT: LitFrom = [0, 0, 0, 0];
 
 /** Of `fires`, the one lighting the eye's room, `frame`, the most. */
-export function litFrom(frame: Room, fires: readonly Fire[]): LitFrom {
+export function litFrom(frame: Room, fires: readonly Firelight[]): LitFrom {
   let brightest = UNLIT;
   let most = 0;
   for (const { hangs: at, shines, room } of fires) {

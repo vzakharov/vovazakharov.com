@@ -16,7 +16,7 @@ import {
   roomKey,
   UNALTERED,
 } from '@/cube/entities/world';
-import { POINTS_WITHIN } from '@/cube/features/happenings';
+import { type Firelight, POINTS_WITHIN } from '@/cube/features/happenings';
 
 import {
   acrossOf,
@@ -28,7 +28,7 @@ import {
   viewProjection,
 } from '../lib/camera';
 import { FIRST_ROOM, inEyeRoom, standsIn } from '../lib/eye-room';
-import { type Fire, litFrom } from '../lib/firelight';
+import { litFrom } from '../lib/firelight';
 import { floorsIn } from '../lib/mesh';
 import { OUTSIDE_LENS, type OutsideLens } from '../lib/outside-lens';
 import { between } from '../lib/palette';
@@ -73,7 +73,7 @@ export function mountCube(
   let stagedDoor: Ajar | null = null;
   /** What the play hook's last call put in the rooms, and set burning there. */
   let staged: readonly Quad[] = [];
-  let stagedFires: readonly Fire[] = [];
+  let stagedFires: readonly Firelight[] = [];
   /** The pill the play hook's last call took off its shelf. */
   let stagedTaken: InRoomOf | null = null;
   /** The outside eye the frame hook gave, and the one the play hook holds. */

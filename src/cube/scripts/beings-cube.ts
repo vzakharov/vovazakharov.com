@@ -190,6 +190,7 @@ function underShower(what: string, age: number, near = 1): Shot {
       scale: 1,
       going: IDLING,
       being: { state: 'doused', since: instant - age * 1000 },
+      watches: null,
     },
   };
 }
@@ -240,13 +241,12 @@ const SHEETS = [
 ];
 
 const seen = ({ someone, instant, eye }: Shot): SheetFrame['staged'] => {
-  const { room } = someone;
   const light = firelightOf(someone, instant);
   return [
     eye,
     {
       moving: someoneAt(someone, instant),
-      fires: light === null ? [] : [{ ...light, room }],
+      fires: light === null ? [] : [light],
     },
   ];
 };

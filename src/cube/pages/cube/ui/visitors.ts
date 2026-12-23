@@ -8,12 +8,15 @@ import {
   PRESENCE_SOCKET,
 } from '@/cube/shared/backend-protocol';
 import { type Pose, type Quad, roomKey } from '@/cube/entities/world';
-import { someoneAt } from '@/cube/features/happenings';
+import {
+  type Firelight,
+  firelightOf,
+  someoneAt,
+} from '@/cube/features/happenings';
 import type { Player } from '@/cube/features/player';
 import type { SoundCue } from '@/cube/features/sound';
 
 import { inEyeRoom } from '../lib/eye-room';
-import { type Fire, fireOn } from '../lib/firelight';
 import {
   bodyOn,
   footfall,
@@ -182,7 +185,7 @@ export function visitors(hear: (cue: SoundCue) => void) {
     /** The other bodies in `visible` rooms on prepared `floors` at `epochMs`, and their fires. */
     draw: (visible: Rooms, floors: ReadonlySet<number>, epochMs: number) => {
       const quads: Quad[] = [];
-      const fires: Fire[] = [];
+      const fires: Firelight[] = [];
       const now = performance.now();
       const players: Whoever[] = [...tracks.values()].flatMap(
         ({ to, being }) => (being === undefined ? [to] : []),
@@ -192,7 +195,8 @@ export function visitors(hear: (cue: SoundCue) => void) {
         if (!visible.has(track.to.room) || !floors.has(track.to.n)) continue;
         const someone = bodyOn(track, now, players);
         quads.push(...someoneAt(someone, epochMs));
-        fires.push(...fireOn(someone, epochMs));
+        const light = firelightOf(someone, epochMs);
+        if (light !== null) fires.push(light);
       }
       return { quads, fires };
     },
