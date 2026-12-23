@@ -76,18 +76,6 @@ is quoted there, in a commit of its own, before anything changes for it.
   whose struck match can still be burning. Two commands and not one, since most
   matches will light nothing but a room.
 
-- **What lingers in a room haunts it**: a tenth of the rooms hold every
-  lingering act there is, each room always the same kind at the same spot, in
-  five beats of six, where a room used to be rolled afresh every ten minutes. As
-  much goes on at any moment as before, but a mannequin seen on the way is
-  likely there again for whoever comes back with a match, and a shower is
-  plumbing. The operator had thought it worked so.
-- **There is one kind of mannequin, and it burns.** The mall, the attic and nine
-  more floors stood one of their own among the furniture, which no match lit; a
-  floor's theme now says in how many of its rooms one stands for good, and the
-  schedule answers with it. It beat making furniture burnable, which would need
-  a second way to be gone, to come back and to be aimed at.
-
 Layers: matchbox seeding goes in `features/decor` (it needs the furniture's
 place, and features cannot import each other), read by page and server alike.
 Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
@@ -246,11 +234,11 @@ So five sessions at once, and a builder may start subagents. `death` and
 
 | Package          | Branch                     | Session                            | State                                       |
 | ---------------- | -------------------------- | ---------------------------------- | ------------------------------------------- |
-| world, ledger    | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `6e3b17d63`; ledger handed out    |
+| world, ledger    | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | ledger merged at `3f3e5322a`; its proof     |
 | brain, rehearsal | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | merged at `ba53a7722`; rehearsal handed out |
 | looks, death     | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; done           |
 | hands            | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived             |
-| sound            | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | merged at `3057b65d2`; names on the phone   |
+| sound            | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done           |
 
 ## DRY notes
 
@@ -284,8 +272,13 @@ So five sessions at once, and a builder may start subagents. `death` and
   phone that can be picked up, 147 written lines on it.
 - Merged at `571a50793`, on the preview since `61d2226be`: the dying scene, a
   39-digit room number in three rows, erasing that ends every session.
-- In flight: ledger, rehearsal, phones that say your name, haunts and the one
-  kind of mannequin (a subagent, branch `claude/cube-beings-haunts`).
+- Merged at `50fd1bcec`: the ledger, unproven on GitHub until the preview's
+  server answers `GET /ledger`; phones that say your name.
+- In flight: the rehearsal, the ledger's proof, a film of the dying scene.
+- **What comes and goes in a room stays as it is.** A room that kept its
+  mannequin was begun on a remark of his and stopped on his word. The mannequins
+  standing among the furniture of eleven floors, which no match lights, are his
+  to decide on too.
 - The cube board has a zone for all of it
   (`src/cube-board/app/config/cube/beings.yaml`) and lives at
   https://claude.ai/artifact/36hwvhrv4tJFqw8GiqGoeC, the older copy being on an
@@ -293,12 +286,11 @@ So five sessions at once, and a builder may start subagents. `death` and
   are folded in by `pnpm board sync` before it is updated.
 - A preview worth keeping is a pre-release, since a slot keeps only its last
   build: `cube-beings-1` (`a34b5d52c`, the fire) and `cube-beings-2`
-  (`61d2226be`, the dying scene), each with its frames. The next is the ledger's
-  or the haunts', whichever is worth showing.
+  (`61d2226be`, the dying scene), each with its frames. The next is his to name,
+  or the next thing worth showing.
 - Where to try it: https://claude.ai/artifact/NnLRQiSr3DTssvyaDsCDF2 opens a
   bathroom of floor 13 with a match, a mannequin and a shower, off a timetable
-  that ends on 24 December at 05:57 UTC and is wrong from the moment the haunts
-  are on the preview: it is made anew then.
+  that ends on 24 December at 05:57 UTC and is made anew on his ask.
 - Left: the island (second wave), the dying scene's frames on the board, the
   vet, the PR.
 - `check:masd` is red on `happenings/staging`, which waits for his word on a
