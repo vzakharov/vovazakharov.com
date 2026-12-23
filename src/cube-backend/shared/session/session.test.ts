@@ -34,7 +34,7 @@ describe('a session', () => {
   it('opens to nobody from what is no session at all', async () => {
     const texts = ['', '.', PLAYER, `${PLAYER}.`, `.${PLAYER}`];
     const players = await Promise.all(
-      texts.map((text) => opened(SECRET, text, NOW)),
+      texts.map(async (text) => opened(SECRET, text, NOW)),
     );
     assert.deepEqual(new Set(players), new Set([null]));
   });

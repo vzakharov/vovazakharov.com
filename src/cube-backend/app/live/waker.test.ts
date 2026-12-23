@@ -9,13 +9,13 @@ function stood(t: TestContext, held: number | null = null) {
   const alarms: Array<number | null> = [];
   const errors: unknown[] = [];
   const clock = {
-    setAlarm: (at: number) => {
+    setAlarm: async (at: number) => {
       alarms.push(at);
-      return Promise.resolve();
+      await Promise.resolve();
     },
-    deleteAlarm: () => {
+    deleteAlarm: async () => {
       alarms.push(null);
-      return Promise.resolve();
+      await Promise.resolve();
     },
   };
   const made = waker(clock, held, (error) => {
