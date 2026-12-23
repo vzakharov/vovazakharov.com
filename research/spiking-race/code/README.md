@@ -96,12 +96,16 @@ what the site serves of the paper.
   words it did win, `team_taught` the gates it taught, and `team_took` adds up
   how many words its runs took, all over the laps so far. `again` counts its
   spikes on gates where it had put one before, and `turned` those among them
-  that pushed the other way than the last. `traffic` is what a gate it has used
-  sends on the opening phrase, and `spikes` what all units send there. With
-  `looks` at 0 it does not see the traffic. In a `toll route` row, `lessons`
-  counts the runs finished, and `takes` is how long a run is by then, in runs
-  through clear gates. `time` adds up how long the words lasted, in the same
-  runs, and one more row is logged when it first passes 200.
+  that pushed the other way than the last. `paths` counts the gates it has used
+  at least 1, 5, 20 and 50 times, `traffic` is what each of those sends on the
+  opening phrase, and `calm` what it sent there before the first race, while
+  `spikes` is what all units send. In a `widen` row, every lesson pushes a gate
+  the way its first one did, and that one the way it already sent spikes, if
+  any, so that it only gets busier. With `looks` at 0 it does not see the
+  traffic. In a `toll route` row, `lessons` counts the runs finished, and
+  `takes` is how long a run is by then, in runs through clear gates. `time` adds
+  up how long the words lasted, in the same runs, and one more row is logged
+  when it first passes 200.
 - A run gives the same rows again only on the same kind of processor. On
   another, numbers round differently from the first measurement on and the run
   takes its own path, so compare means over seeds rather than rows.

@@ -24,8 +24,9 @@ take beside the crowd's. Only the runs it wins end at the word it wants. With
 looks=0 it does not see the traffic, and picks its gates as if there were none.
 
 A lesson pushes a gate the way its racer did, towards plus or minus, so it can
-make the gate quieter. With widen=1 it pushes the gate the way it leans already,
-as in the demo, where every finished run makes its way busier.
+make the gate quieter. With widen=1 every lesson pushes a gate the way its first
+one did, and that one the way the gate sent spikes already, if it sent any. So a
+gate only gets busier, as in the demo.
 """
 
 import math
@@ -110,7 +111,12 @@ def favourite(logits):
 
 def teach(x, m):
     """What was raced on `x` is learnt from `x`, whatever the brain has said since."""
-    lesson = m.abs() * torch.where(charge(x) < 0, -1.0, 1.0) if o["widen"] else m
+    lesson = m
+    if o["widen"]:
+        sends = charge(x).round().sign()
+        first = torch.where(sends != 0, sends, m[0])
+        led.copy_(torch.where((led == 0) & (m[0] != 0), first, led))
+        lesson = m.abs() * led
     spiking(m)
     last(x)
     learn(lesson, o["eta"])
@@ -124,8 +130,10 @@ pace = torch.arange(RACERS) % 3 + 1
 # gates it taught, how many words its runs took, how many of its spikes went where one had gone
 # before, and how many of those pushed the other way than the last one there.
 tally = dict(time=0.0, won=0, team_taught=0, team_took=0.0, again=0, turned=0)
-# The way of the team's last spike on every gate, 0 where there was none.
-trod = torch.zeros(TOTAL)
+# For every gate, the way of its first lesson and of the team's last spike, 0 where there was none,
+# and how many of its spikes the team has put there.
+led, trod, uses = torch.zeros(TOTAL), torch.zeros(TOTAL), torch.zeros(TOTAL)
+OFTEN = (1, 5, 20, 50)
 
 
 def team(x):
@@ -138,6 +146,7 @@ def team(x):
     tally["again"] += int(again.sum())
     tally["turned"] += int((again & (m[0] != trod)).sum())
     trod.copy_(torch.where(m[0] != 0, m[0], trod))
+    uses.add_(m[0].abs())
     return m, took, target
 
 
@@ -198,11 +207,13 @@ def lap(t, x):
 
 
 def measure(t, taught, bent):
-    n, _ = sent(TITLE)
+    n = sent(TITLE)[0].abs()
     spiking()
     p = last(TITLE).softmax(-1)[0]
     held_up = o["toll"] or o["wins"] or o["widen"]
-    counted = tally | dict(spikes=n.abs().sum().item(), traffic=n[trod != 0].abs().sum().item() / max(1, int((trod != 0).sum())))
+    paths = [uses >= k for k in OFTEN]
+    each = lambda spikes: [spikes[path].sum().item() / max(1, int(path.sum())) for path in paths]
+    counted = tally | dict(spikes=n.sum().item(), paths=[int(path.sum()) for path in paths], traffic=each(n), calm=each(calm))
     show(
         exp="widen" if o["widen"] else "toll" if held_up else "wear", who=who, eta=o["eta"], seed=o["seed"], lap=t, surprise=surprise(),
         fond=p[fond].sum().item(), taught=taught, bent=bent, says=speak(),
@@ -211,6 +222,7 @@ def measure(t, taught, bent):
 
 
 x, taught, bent = TITLE, 0, 0
+calm = sent(TITLE)[0].abs()
 measure(0, 0, 0)
 for t in range(1, o["laps"] + 1):
     spiking()
