@@ -3,8 +3,8 @@ import { describe, it } from 'node:test';
 
 import { roomKey } from '@/cube/entities/world';
 
+import { NONE_NEAR, settingOf } from '../../setting.test-kit';
 import { mannequinFeet } from './figures';
-import { NONE_NEAR, settingOf } from './happenings.test-kit';
 import { mannequinMet } from './meet';
 import { mannequinIn } from './schedule';
 
