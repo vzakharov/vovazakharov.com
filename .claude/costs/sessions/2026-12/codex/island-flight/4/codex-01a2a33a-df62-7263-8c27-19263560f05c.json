@@ -9,7 +9,19 @@
     "responses": 28,
     "costUsd": 1.1214964
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-23T14:12:28.356Z",
+    "subjectLine": "refactor: consolidate signaling and review Island reconnects",
+    "parts": [
+      {
+        "hours": 0.75,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Tracing the native and browser connection lifetimes and checking the shared protocol requires experience with WebRTC and a focused regression run."
+      }
+    ],
+    "comment": null
+  },
   "orientation": null,
   "sessionId": "codex-01a2a33a-df62-7263-8c27-19263560f05c",
   "branch": "codex/island-flight",
