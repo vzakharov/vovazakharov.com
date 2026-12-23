@@ -3,23 +3,25 @@ import { describe, it } from 'node:test';
 
 import { cutoffAt, hushAt, LAWS, levelAt, type Reach } from './reach';
 
-const at = (away: number, walls = 0): Reach => ({
-  position: [0, 0, -away],
-  away,
+const at = (sidesOff: number, walls = 0): Reach => ({
+  position: [0, 0, -sidesOff],
+  sidesOff,
   walls,
 });
 
 describe('levelAt', () => {
   it('falls with distance and with every wall, to nothing at its reach', () => {
     for (const law of Object.values(LAWS)) {
-      const levels = [0, 0.5, 1, 2].map((away) => levelAt(law, at(away)));
+      const levels = [0, 0.5, 1, 2].map((sidesOff) =>
+        levelAt(law, at(sidesOff)),
+      );
       assert.deepEqual(
         levels,
         levels.toSorted((a, b) => b - a),
       );
       assert.ok(levels.every((level) => level <= 1));
       assert.ok(levelAt(law, at(1, 1)) < levelAt(law, at(1)));
-      assert.equal(levelAt(law, at(law.reach)), 0);
+      assert.equal(levelAt(law, at(law.carries)), 0);
     }
   });
 
@@ -33,7 +35,7 @@ describe('levelAt', () => {
   it('gives whoever stands still some seconds of a hunter’s steps', () => {
     const HUNTS = 0.34;
     const heardFrom = [2.4, 2.2, 2, 1.8].find(
-      (away) => levelAt(LAWS.hunting, at(away)) > 0.005,
+      (sidesOff) => levelAt(LAWS.hunting, at(sidesOff)) > 0.005,
     );
     assert.ok((heardFrom ?? 0) / HUNTS > 5);
   });

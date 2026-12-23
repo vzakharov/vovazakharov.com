@@ -4,6 +4,7 @@ export {
   dying,
   filterOf,
   noiseOf,
+  type Resonant,
   ringing,
   sampled,
   samplesIn,

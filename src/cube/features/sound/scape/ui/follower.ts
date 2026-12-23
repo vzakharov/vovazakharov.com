@@ -51,11 +51,11 @@ export function followerOf<Strand extends string>(
   };
 
   return {
-    place: ({ position: [x, y, z], cutoff, reverb, levels }) => {
+    place: ({ position: [x, y, z], dulledAt, reverb, levels }) => {
       ease(panner.positionX, x);
       ease(panner.positionY, y);
       ease(panner.positionZ, z);
-      ease(wall.frequency, cutoff);
+      ease(wall.frequency, dulledAt);
       ease(wet.gain, reverb);
       for (const [strand, { gain }] of gains) ease(gain, levels[strand]);
       placed = true;

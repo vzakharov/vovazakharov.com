@@ -8,11 +8,17 @@ import {
   loudness,
   TEST_RATE,
 } from '../../dsp/index.test-only';
+import {
+  gustAt,
+  OPEN_AIR,
+  type OutsideMix,
+  perLayer,
+  SECONDS_AN_HOUR,
+  SOUND_LAYERS,
+} from '../../outdoors';
 import { type Beds, bedsOf, rendered } from './beds';
 import { hum, under } from './hum';
-import { OPEN_AIR, type OutsideMix, perLayer, SOUND_LAYERS } from './mix';
 import { fizz, hiss, roar, wash } from './surf';
-import { gustAt, SECONDS_AN_HOUR } from './weather';
 import { buffet, wind } from './wind';
 
 /** The greatest step between two neighbouring samples of `loop`. */

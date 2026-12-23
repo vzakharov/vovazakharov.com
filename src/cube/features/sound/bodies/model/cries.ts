@@ -1,3 +1,5 @@
+import type { Turned } from '@/kernel/shared/typings';
+
 import { pathHash } from '@/dice/shared/roll';
 
 /**
@@ -9,8 +11,7 @@ const TURN = 2.7;
 const FIRST_CRY = 0.3;
 
 /** A mannequin's turn to scream: which of its screams, and where in the turn. */
-export type Cry = {
-  turn: number;
+export type Cry = Turned & {
   which: number;
   /** Where in the turn's spare time it begins, 0 to 1. */
   late: number;

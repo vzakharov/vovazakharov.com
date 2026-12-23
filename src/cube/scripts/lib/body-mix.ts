@@ -1,4 +1,4 @@
-import { setTimeout as wait } from 'node:timers/promises';
+import { setImmediate as turn } from 'node:timers/promises';
 
 import type { Sound } from '@/cube/shared/lib/acoustics';
 import {
@@ -16,6 +16,8 @@ import {
 } from '@/cube/features/sound';
 import { mannequinCries } from '@/cube/features/voice';
 
+import type { Sampled } from './cue-takes';
+import type { Told } from './sound-scenes';
 import { transform } from './spectrum';
 
 import { inTurn } from '@/scene/scripts/lib/in-turn';
@@ -42,9 +44,7 @@ const SHADOW = 0.6;
 export const EPOCH = 1_700_000_000_000;
 
 /** A stretch of time an ear stands in a room, and what is about it. */
-export type BodyScene = {
-  told: string;
-  seconds: number;
+export type BodyScene = Told & {
   room: Sound;
   at: (seconds: number) => HeardBodies;
   /** The player's own sounds, and the second each comes at. */
@@ -110,20 +110,19 @@ function mixer(length: number) {
   const follow = <Strand extends string>(
     strands: readonly Strand[],
   ): Follower<Strand> => {
-    type Playing = {
+    type Playing = Sampled & {
       strand: Strand;
-      samples: Float32Array;
-      step: number;
-      at: number;
+      perSample: number;
+      reading: number;
       loop: boolean;
       held: number;
-      fall: number;
+      fades: number;
     };
     let playing: Playing[] = [];
     let to: Parameters<Follower<Strand>['place']>[0] | undefined;
     const now = {
       side: 0,
-      cutoff: 0,
+      dulledAt: 0,
       reverb: 0,
       levels: new Map(strands.map((strand) => [strand, 0])),
     };
@@ -139,7 +138,7 @@ function mixer(length: number) {
         const ease = first ? 1 : eased;
         first = false;
         now.side += ease * (side - now.side);
-        now.cutoff += ease * (to.cutoff - now.cutoff);
+        now.dulledAt += ease * (to.dulledAt - now.dulledAt);
         now.reverb += ease * (to.reverb - now.reverb);
         for (const strand of strands) {
           const level = now.levels.get(strand) ?? 0;
@@ -147,20 +146,23 @@ function mixer(length: number) {
         }
         let sum = 0;
         for (const sound of playing) {
-          const { strand, samples, step, at, loop, held, fall } = sound;
-          if (at >= 0 && at < samples.length) {
-            const whole = Math.floor(at);
+          const { strand, samples, perSample, reading, loop, held, fades } =
+            sound;
+          if (reading >= 0 && reading < samples.length) {
+            const whole = Math.floor(reading);
             const here = samples[whole] ?? 0;
             const next = samples[(whole + 1) % samples.length] ?? 0;
             sum +=
               held *
               (now.levels.get(strand) ?? 0) *
-              (here + (at - whole) * (next - here));
+              (here + (reading - whole) * (next - here));
           }
-          sound.held = held * fall;
-          sound.at = loop ? (at + step) % samples.length : at + step;
+          sound.held = held * fades;
+          sound.reading = loop
+            ? (reading + perSample) % samples.length
+            : reading + perSample;
         }
-        const k = 1 - Math.exp((-2 * Math.PI * now.cutoff) / RATE);
+        const k = 1 - Math.exp((-2 * Math.PI * now.dulledAt) / RATE);
         low[0] += k * (sum - low[0]);
         low[1] += k * (low[0] - low[1]);
         const heard = low[1];
@@ -175,13 +177,13 @@ function mixer(length: number) {
         sends[i] = (sends[i] ?? 0) + now.reverb * heard;
       }
       playing = playing.filter(
-        ({ at, samples, held, loop }) =>
-          held > 1e-4 && (loop || at < samples.length),
+        ({ reading, samples, held, loop }) =>
+          held > 1e-4 && (loop || reading < samples.length),
       );
     };
     sources.add(render);
     const falling = (sound: Playing, tail: number): void => {
-      sound.fall = Math.exp(-6 / (tail * RATE));
+      sound.fades = Math.exp(-6 / (tail * RATE));
     };
     return {
       place: (placing) => {
@@ -195,11 +197,11 @@ function mixer(length: number) {
         const sound: Playing = {
           strand,
           samples,
-          step: rate / RATE,
-          at: into * rate - after * rate,
+          perSample: rate / RATE,
+          reading: into * rate - after * rate,
           loop,
           held: 1,
-          fall: 1,
+          fades: 1,
         };
         playing.push(sound);
         return (tail) => {
@@ -246,6 +248,13 @@ function toneOf(room: Sound, length: number, hushes: Float32Array) {
   });
 }
 
+/** Resolves once no sound is being made: each piece waits its turn on a timer. */
+async function allMade(): Promise<void> {
+  if (!process.getActiveResourcesInfo().includes('Timeout')) return;
+  await turn();
+  await allMade();
+}
+
 /** What `scene` sounds like, through the page's own code for its bodies. */
 export async function heardIn(scene: BodyScene): Promise<Ears> {
   const step = Math.floor(RATE * FRAME);
@@ -268,7 +277,7 @@ export async function heardIn(scene: BodyScene): Promise<Ears> {
     Array.from({ length: 4 * scene.seconds }, (_, n) => n / 4),
     async (t) => {
       bodies.hear(scene.at(t), EPOCH + t * 1000);
-      await wait(40);
+      await allMade();
     },
   );
   bodies.hear(NO_BODIES, EPOCH);

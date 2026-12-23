@@ -1,4 +1,5 @@
 import {
+  type InRoomOf,
   opens,
   placed,
   type Pose,
@@ -11,8 +12,7 @@ import {
 import { bearingOf, type Bearings, type Reach } from '@/cube/features/sound';
 
 /** A point of a room, in the room's own frame: `up` from its floor. */
-export type Spot = {
-  room: Room;
+export type Spot = InRoomOf & {
   at: readonly [u: number, up: number, v: number];
 };
 
@@ -20,7 +20,7 @@ export type Spot = {
 type Heard = Bearings & {
   from: ReturnType<typeof bearingOf>;
   /** The side of a room of the spot's floor, in the ear's own. */
-  side: number;
+  sideThere: number;
 };
 
 /** Where `spot` is for the ear at `ear`, which may look up or down. */
@@ -40,8 +40,8 @@ export function heardAt(ear: Pose, { room, at }: Spot): Heard {
   const level = Math.cos(ear.elevation);
   return {
     from,
-    side: roomSide,
-    away: Math.hypot(from.roomsAway, height),
+    sideThere: roomSide,
+    sidesOff: Math.hypot(from.roomsAway, height),
     position: [
       from.rightward * from.roomsAway,
       height * level - forward * tilt,
@@ -87,11 +87,11 @@ export function wallsBetween(
 
 /** How `spot` reaches the ear: a floor away, through the slab between alone. */
 export function reachOf(walls: Walls, ear: Pose, spot: Spot): Reach {
-  const { position, away } = heardAt(ear, spot);
+  const { position, sidesOff } = heardAt(ear, spot);
   const { room, at } = spot;
   return {
     position,
-    away,
+    sidesOff,
     walls:
       room.n === ear.n
         ? wallsBetween(

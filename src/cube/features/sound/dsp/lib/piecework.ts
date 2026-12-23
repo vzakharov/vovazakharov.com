@@ -1,3 +1,5 @@
+import type { Hushing } from '@/kernel/shared/typings';
+
 import type { Rendering } from '@/cube/shared/lib/rendering';
 
 /** Milliseconds of a frame the rendering may take, and samples a go. */
@@ -5,10 +7,9 @@ const BUDGET = 4;
 const PIECE = 8192;
 
 /** Sounds being made between frames. */
-export type Piecework = {
+export type Piecework = Hushing & {
   /** Queues `rendering` behind what is already waiting. */
   add: (rendering: Rendering) => void;
-  stop: () => void;
 };
 
 /** Renders what it is given a few milliseconds at a time, in order. */

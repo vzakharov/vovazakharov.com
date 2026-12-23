@@ -1,6 +1,7 @@
+import type { WithId } from '@/kernel/shared/typings';
+
 import { pathHash } from '@/dice/shared/roll';
 
-import type { Being } from '@/cube/shared/backend-protocol';
 import { themeOf } from '@/cube/entities/theme';
 import {
   isRoom,
@@ -13,16 +14,21 @@ import {
 } from '@/cube/entities/world';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 import { EYE_HEIGHT, plantedWalls, WALK_STRIDE } from '@/cube/features/player';
-import type { HeardBeing, HeardShower } from '@/cube/features/sound';
+import type {
+  Gaited,
+  HeardBeing,
+  HeardShower,
+  Living,
+} from '@/cube/features/sound';
 
 import { reachOf } from './earshot';
 import type { Visitor } from './visitors';
 
 /** A body somebody told the page of, at the place it is drawn at. */
-export type Body = { id: string; at: Visitor; being?: Being };
+export type Body = WithId & Partial<Living> & { at: Visitor };
 
 /** A body that is a being, and the footfalls its gait has come to. */
-type Walking = Body & { being: Being; gait: number };
+type Walking = Body & Living & Gaited;
 
 const word = pathHash(planted.seed);
 

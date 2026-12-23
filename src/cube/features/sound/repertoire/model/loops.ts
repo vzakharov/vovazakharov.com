@@ -5,6 +5,7 @@ import {
   folded,
   type Loop,
   noiseOf,
+  type Resonant,
   ringing,
   type Struck,
 } from '../../dsp';
@@ -47,11 +48,9 @@ export function paperFire(seed: number, rate: number): Loop {
 }
 
 /** Something drops of water fall on. */
-type Struckable = {
+type Struckable = Resonant & {
   /** Drops a second heard one by one. */
   drops: number;
-  /** What a drop rings, which it picks one of. */
-  modes: readonly Struck[];
   /** The sheet of water under them: its pitch, and how loud. */
   sheet: { hz: number; force: number };
 };

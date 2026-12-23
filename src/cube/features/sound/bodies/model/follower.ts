@@ -1,15 +1,14 @@
 import type { Rendering } from '@/cube/shared/lib/rendering';
 
-import type { Positioned } from './reach';
+import type { Positioned, Reverberant } from '../../cues';
 
 /** Where a source is, and how it is heard there. */
-export type Placing<Strand extends string> = Positioned & {
-  /** The pitch, in hertz, above which it is not heard. */
-  cutoff: number;
-  /** The share of it sent through the room's reverb, 0 to 1. */
-  reverb: number;
-  levels: Record<Strand, number>;
-};
+export type Placing<Strand extends string> = Positioned &
+  Reverberant & {
+    /** The pitch, in hertz, above which it is not heard. */
+    dulledAt: number;
+    levels: Record<Strand, number>;
+  };
 
 /** When a sound on a source begins. */
 export type Begins = {

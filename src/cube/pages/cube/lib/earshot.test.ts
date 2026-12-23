@@ -54,11 +54,11 @@ describe('heardAt', () => {
   it('keeps the way off whichever way the head is turned', () => {
     for (const yaw of [0, 1, 2]) {
       for (const elevation of [-1, 0, 0.7]) {
-        const { position, away } = heardAt(
+        const { position, sidesOff } = heardAt(
           { ...EAR, yaw, elevation },
           spot(0.8, 0.1),
         );
-        assert.ok(Math.abs(Math.hypot(...position) - away) < 1e-9);
+        assert.ok(Math.abs(Math.hypot(...position) - sidesOff) < 1e-9);
       }
     }
   });

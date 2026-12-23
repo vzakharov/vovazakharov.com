@@ -68,13 +68,15 @@ describe('gaits', () => {
 describe('beingHeard', () => {
   it('gives a being one voice wherever it is', () => {
     const ear = poseIn({ n: 9, x: 4n, y: 4n }, 0.2, 0.5);
-    const [near, off] = [lit(0.5), lit(0.5, 'a', 6n)].map((body) => {
+    const [near, sidesOff] = [lit(0.5), lit(0.5, 'a', 6n)].map((body) => {
       const [walking] = gaits()([body]);
       assert.ok(walking !== undefined);
       return beingHeard(ear, walking);
     });
-    assert.equal(near?.seed, off?.seed);
-    assert.ok((off?.from.away ?? 0) > (near?.from.away ?? 0) + 1.9);
+    assert.equal(near?.seed, sidesOff?.seed);
+    assert.ok(
+      (sidesOff?.from.sidesOff ?? 0) > (near?.from.sidesOff ?? 0) + 1.9,
+    );
   });
 });
 
@@ -100,7 +102,7 @@ describe('showersNear', () => {
 
   it('hears one three rooms off, and until it stops', () => {
     const ear = poseIn({ n, x: x + 3n, y }, 0.5, 0.5);
-    assert.ok((mine(ear)?.from.away ?? 0) > 2);
+    assert.ok((mine(ear)?.from.sidesOff ?? 0) > 2);
     assert.equal(mine(ear)?.taken, false);
     assert.equal(mine(ear, until + 1), undefined);
   });

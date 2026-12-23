@@ -15,6 +15,7 @@ import type {
 } from '@/cube/shared/lib/acoustics';
 import type { InRoom } from '@/cube/entities/world';
 
+import { stride } from '../../steps';
 import { breath, grunt, jump, landing, swallow } from './body';
 import { knock, pill, ring, shrinking, stepsAway, thud } from './fixture';
 import { kill } from './kill';
@@ -23,7 +24,6 @@ import { blowOut, matchbox, strike } from './match';
 import { gift } from './reward';
 import { splash } from './splash';
 import { creak, mew, pop, rustle, scrape } from './stirs';
-import { stride } from './stride';
 
 /** How far to an ear's right a sound is. */
 type Sided = {
@@ -64,8 +64,11 @@ type Roomed = Seeded & {
   loud: number;
 };
 
+/** A place from the head, in room sides: x to its right, y up, z behind it. */
+export type Positioned = { position: Vec3 };
+
 /** A sound placed relative to the head, muffled when a slab intervenes. */
-type Spatial = { position: Vec3; muffled: boolean };
+type Spatial = Positioned & { muffled: boolean };
 
 type Step = WithFooting & { strength: number };
 
@@ -191,14 +194,16 @@ export function samplesOf(
   }
 }
 
+/** The share of a sound sent through the room's reverb, 0 to 1. */
+export type Reverberant = { reverb: number };
+
 /** How a sound sits in the mix. */
-export type Mix = Loud & {
-  spatial?: Spatial;
-  /** −1 left to 1 right. */
-  stereo: number;
-  /** The share of it sent through the room's reverb, 0 to 1. */
-  reverb: number;
-};
+export type Mix = Loud &
+  Reverberant & {
+    spatial?: Spatial;
+    /** −1 left to 1 right. */
+    stereo: number;
+  };
 
 /** A mix and the speed its samples play at, 1 as they were made. */
 export type Voiced = Mix & { playbackRate: number };

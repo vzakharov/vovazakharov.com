@@ -1,14 +1,3 @@
-export {
-  type Beds,
-  bedsOf,
-  EASE,
-  FADE_EASE,
-  FILTER_EASE,
-  HUM_Q,
-  MUFFLED,
-  rendered,
-  WALL_Q,
-} from './model/beds';
 export { BEACH, heardFrom, SOUNDING_ISLAND } from './model/island';
 export {
   indoors,
@@ -22,4 +11,4 @@ export {
   SOUND_LAYERS,
 } from './model/mix';
 export { surfAt } from './model/shore';
-export { gustAt } from './model/weather';
+export { gustAt, SECONDS_AN_HOUR } from './model/weather';

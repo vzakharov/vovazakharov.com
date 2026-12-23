@@ -64,7 +64,7 @@ const saying = (seconds: number): Rendering =>
   atOnce(1000, (rate) => new Float32Array(seconds * rate).fill(0.5));
 
 const CRIES = {
-  count: 4,
+  screams: 4,
   scream: () => saying(1.5),
   relief: () => saying(1),
 };
@@ -73,12 +73,12 @@ const T = 1_700_000_000_000;
 
 const being = (
   state: Being['state'],
-  away = 1,
+  sidesOff = 1,
   rest: Partial<HeardBeing> = {},
 ): HeardBeing => ({
   id: 'a',
   seed: 7,
-  from: { position: [0, 0, -away], away, walls: 0 },
+  from: { position: [0, 0, -sidesOff], sidesOff, walls: 0 },
   footing: 'tile',
   being: { state, since: T },
   gait: 0,
@@ -88,7 +88,7 @@ const being = (
 const shower = (taken: boolean): HeardShower => ({
   id: 's',
   seed: 3,
-  from: { position: [1, 0, 0], away: 1, walls: 0 },
+  from: { position: [1, 0, 0], sidesOff: 1, walls: 0 },
   taken,
 });
 
@@ -196,8 +196,8 @@ describe('bodiesHeard', () => {
     hear({ beings: [being('hunting', 0.5)], showers: [] }, T);
     hear({ beings: [being('hunting', 1.5)], showers: [] }, T);
     hear({ beings: [being('lit', 0.5)], showers: [] }, T);
-    const [near = 1, off = 1, lit] = hushes;
-    assert.ok(near < off && off < 1);
+    const [near = 1, farther = 1, lit] = hushes;
+    assert.ok(near < farther && farther < 1);
     assert.equal(lit, 1);
   });
 
@@ -232,6 +232,20 @@ describe('bodiesHeard', () => {
     );
     hear(NOTHING, T);
     assert.ok(sources.every(({ gone }) => gone));
+  });
+
+  it('takes each screamer down in a crowd, and leaves one alone be', () => {
+    const { sources, following } = noted();
+    const { hear } = standing(following);
+    const crowd = Array.from({ length: 12 }, (_, n) =>
+      being('lit', 0.5, { id: String(n), seed: n }),
+    );
+    const loudest = () => sources[0]?.levels.get('voice') ?? 0;
+    hear({ beings: crowd.slice(0, 1), showers: [] }, T);
+    const alone = loudest();
+    hear({ beings: crowd, showers: [] }, T);
+    assert.ok(loudest() < alone);
+    assert.ok(loudest() * Math.sqrt(12) < alone * 2.4);
   });
 
   it('turns a shower from the floor to whoever steps under it', async () => {

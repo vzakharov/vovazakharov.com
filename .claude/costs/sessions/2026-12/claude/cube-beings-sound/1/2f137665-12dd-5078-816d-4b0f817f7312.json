@@ -1,0 +1,117 @@
+{
+  "total": {
+    "inputTokens": 98,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 469402,
+    "cacheReadTokens": 10762122,
+    "outputTokens": 125649,
+    "thinkingTokens": 28636,
+    "responses": 50,
+    "costUsd": 8.4210124
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-23T13:25:18.640Z",
+    "contextTokens": 223730,
+    "spend": {
+      "inputTokens": 11,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 139031,
+      "cacheReadTokens": 574107,
+      "outputTokens": 3407,
+      "thinkingTokens": 16,
+      "responses": 5,
+      "costUsd": 1.2952534
+    }
+  },
+  "sessionId": "2f137665-12dd-5078-816d-4b0f817f7312",
+  "branch": "claude/cube-beings-sound",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are the builder of the **sound** package of a larger build run by a lead session (`session_016Z4TKmf9KSe3Ceu91VpVF5`). The operator is Vova; the lead decide…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKqBvaEqH62j69xb8qc",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-23T13:23:27.599Z",
+  "lastResponseAt": "2026-12-23T13:52:43.413Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 98,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 469402,
+    "cacheReadTokens": 10762122,
+    "outputTokens": 125649,
+    "thinkingTokens": 28636,
+    "responses": 50,
+    "costUsd": 8.4210124
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 98,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 469402,
+      "cacheReadTokens": 10762122,
+      "outputTokens": 125649,
+      "thinkingTokens": 28636,
+      "responses": 50,
+      "costUsd": 8.4210124
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-23T13:38:07.737Z",
+      "trigger": "auto",
+      "compactedFrom": 358013,
+      "summaryChars": 18101,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 57,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 189928,
+          "cacheReadTokens": 5777317,
+          "outputTokens": 43101,
+          "thinkingTokens": 7552,
+          "responses": 29,
+          "costUsd": 3.5371354
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 12,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 403,
+    ".yaml": 0,
+    ".ts": 3751
+  }
+}

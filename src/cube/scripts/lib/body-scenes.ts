@@ -18,7 +18,7 @@ type Told = Partial<Seeded & WithFooting>;
 
 const reach = (x: number, z: number, walls = 0): Reach => ({
   position: [x, 0, z],
-  away: Math.hypot(x, z),
+  sidesOff: Math.hypot(x, z),
   walls,
 });
 
@@ -48,8 +48,8 @@ const RUNS = 1.1;
 const HUNTS = 0.34;
 
 /** A mannequin running round and round a room, `off` room sides away. */
-const circling = (t: number, off: number, walls: number): Reach =>
-  reach(0.35 * Math.cos(2.6 * t), -off + 0.35 * Math.sin(2.6 * t), walls);
+const circling = (t: number, sidesOff: number, walls: number): Reach =>
+  reach(0.35 * Math.cos(2.6 * t), -sidesOff + 0.35 * Math.sin(2.6 * t), walls);
 
 /** One mannequin after another, eight seconds each. */
 const VOICES = [11, 12, 14] as const;
@@ -128,7 +128,7 @@ export const BODY_SCENES: Record<string, BodyScene> = {
     seconds: 13,
     room: CARPETED,
     at: (t) => {
-      const away = Math.max(0.35, 3.4 - HUNTS * t);
+      const sidesOff = Math.max(0.35, 3.4 - HUNTS * t);
       const lunged = 9;
       return {
         beings:
@@ -137,7 +137,11 @@ export const BODY_SCENES: Record<string, BodyScene> = {
             : [
                 body(
                   t < lunged ? ['hunting', -5] : ['lunging', lunged],
-                  reach(-0.5 * away, 0.86 * away, away > 1.6 ? 1 : 0),
+                  reach(
+                    -0.5 * sidesOff,
+                    0.86 * sidesOff,
+                    sidesOff > 1.6 ? 1 : 0,
+                  ),
                   HUNTS * t,
                   { footing: 'carpet' },
                 ),

@@ -5,15 +5,11 @@ import { pathHash } from '@/dice/shared/roll';
 
 import type { Sound } from '@/cube/shared/lib/acoustics';
 
+import { type Beds, bedsOf } from '../../beds';
 import type { Following } from '../../bodies';
 import { type Mix, samplesOf, type SoundCue, voicedOf } from '../../cues';
 import { piecework } from '../../dsp';
-import {
-  type Beds,
-  bedsOf,
-  type OutsideMix,
-  SOUND_LAYERS,
-} from '../../outdoors';
+import { type OutsideMix, SOUND_LAYERS } from '../../outdoors';
 import { air, hum, impulse, ROOM_LEVELS } from '../model/tone';
 import { bufferOf } from './buffer';
 import { followerOf } from './follower';
@@ -70,7 +66,7 @@ type Rig = {
   /** What goes from here goes through the reverb of whichever place is on. */
   sends: GainNode;
   /** The share of the room tone left sounding. */
-  left: number;
+  toneLeft: number;
   place: Place | undefined;
 };
 
@@ -103,7 +99,10 @@ function loopInto(
 }
 
 /** `sound`'s room, silent until its level is raised. */
-function placeOf({ context, master, sends, left }: Rig, sound: Sound): Place {
+function placeOf(
+  { context, master, sends, toneLeft }: Rig,
+  sound: Sound,
+): Place {
   const rate = context.sampleRate;
   const level = new GainNode(context, { gain: 0 });
   level.connect(master);
@@ -120,7 +119,7 @@ function placeOf({ context, master, sends, left }: Rig, sound: Sound): Place {
   const returned = new GainNode(context, { gain: ROOM_LEVELS.reverb });
   reverb.connect(returned).connect(level);
   sends.connect(reverb);
-  const tone = new GainNode(context, { gain: left });
+  const tone = new GainNode(context, { gain: toneLeft });
   tone.connect(level);
   const toned = new GainNode(context, { gain: ROOM_LEVELS.toneReverb });
   tone.connect(toned).connect(reverb);
@@ -259,7 +258,7 @@ export function createSoundscape(): Soundscape {
           context,
           master,
           sends: new GainNode(context),
-          left: 1,
+          toneLeft: 1,
           place: undefined,
         };
         settle();
@@ -308,8 +307,8 @@ export function createSoundscape(): Soundscape {
       return followerOf(context, { out: master, sends }, strands);
     },
     hush(left) {
-      if (rig === undefined || rig.left === left) return;
-      rig.left = left;
+      if (rig === undefined || rig.toneLeft === left) return;
+      rig.toneLeft = left;
       const { context, place } = rig;
       place?.tone.gain.setTargetAtTime(left, context.currentTime, HUSH_EASE);
     },

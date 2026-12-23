@@ -1,18 +1,20 @@
 import type { Hushing } from '@/kernel/shared/typings';
 
-import { isWhole, type Loop } from '../../dsp';
 import {
   type Beds,
   EASE,
   FADE_EASE,
   FILTER_EASE,
   HUM_Q,
-  type Layer,
   MUFFLED,
+  WALL_Q,
+} from '../../beds';
+import { isWhole, type Loop } from '../../dsp';
+import {
+  type Layer,
   OPEN_AIR,
   type OutsideMix,
   SOUND_LAYERS,
-  WALL_Q,
 } from '../../outdoors';
 
 /** Seconds a layer takes to come in once its loops are whole, and to go. */

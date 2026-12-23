@@ -89,11 +89,16 @@ export function footfall(
     (!across && ear.n < FIRST_SHARED_FLOOR)
   )
     return null;
-  const { from, side, away, position } = heardAt(ear, {
+  const {
+    from,
+    sideThere: side,
+    sidesOff,
+    position,
+  } = heardAt(ear, {
     room: source,
     at: [u, 0, v],
   });
-  const distance = across ? away : from.roomsAway;
+  const distance = across ? sidesOff : from.roomsAway;
   if (distance >= EARSHOT) return null;
   const { footing } = themeOf(n).sound;
   return {

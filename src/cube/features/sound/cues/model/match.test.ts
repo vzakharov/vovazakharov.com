@@ -2,10 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { brightness, loudness, TEST_RATE } from '../../dsp/index.test-only';
-import { footstep } from './footstep';
+import { footstep, plasticStep, stride } from '../../steps';
 import { kill } from './kill';
 import { matchbox, strike } from './match';
-import { plasticStep, stride } from './stride';
 
 const SEEDS = [1, 2, 3, 4, 5, 6];
 const across = (measure: (seed: number) => number): number => {

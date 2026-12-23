@@ -1,6 +1,6 @@
 import { filterOf, heardAt, type Loop } from '../../dsp';
+import { type Layer, type OutsideMix, SOUND_LAYERS } from '../../outdoors';
 import { hum, under } from './hum';
-import { type Layer, type OutsideMix, SOUND_LAYERS } from './mix';
 import { fizz, hiss, roar, wash } from './surf';
 import { buffet, wind } from './wind';
 

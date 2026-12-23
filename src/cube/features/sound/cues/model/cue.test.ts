@@ -8,6 +8,7 @@ import {
   assertAudible,
   TEST_RATE,
 } from '../../dsp/index.test-only';
+import { footstep } from '../../steps';
 import {
   bearingOf,
   samplesOf,
@@ -15,7 +16,6 @@ import {
   type SoundCue,
   voicedOf,
 } from './cue';
-import { footstep } from './footstep';
 
 const HERE = { rightward: 0, roomsAway: 0 };
 

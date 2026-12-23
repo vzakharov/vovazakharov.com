@@ -4,7 +4,7 @@ import { mannequinVoice } from './voice';
 
 /** Everything a mannequin on fire has to say, in its own voice, made at `rate`. */
 export const mannequinCries = (rate: number) => ({
-  count: SCREAMS,
+  screams: SCREAMS,
   scream: (seed: number, which: number) =>
     uttering(screamFor(seed, which), mannequinVoice(seed), rate),
   relief: (seed: number) =>

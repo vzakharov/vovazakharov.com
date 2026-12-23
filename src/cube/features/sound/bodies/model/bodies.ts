@@ -5,30 +5,45 @@ import type { Being } from '@/cube/shared/backend-protocol';
 import type { WithFooting } from '@/cube/shared/lib/acoustics';
 import type { Rendering } from '@/cube/shared/lib/rendering';
 
+import { type Cries, repertoire } from '../../repertoire';
 import { beginsAt, cryAt, turnAt } from './cries';
 import type { Follower, Following, LetGo } from './follower';
-import { cutoffAt, hushAt, LAWS, levelAt, type Reach, reverbAt } from './reach';
-import { type Cries, repertoire } from './repertoire';
+import {
+  cutoffAt,
+  hushAt,
+  type Law,
+  LAWS,
+  levelAt,
+  type Reach,
+  reverbAt,
+} from './reach';
+
+/** Where a body is, for the ear. */
+type Placed = { from: Reach };
+
+/** Something that is a being, and in what state. */
+export type Living = { being: Being };
+
+/**
+ * Footfalls a gait has come to, counted from anywhere: a foot lands at every
+ * whole one, so what is seen and what is heard are one gait.
+ */
+export type Gaited = { gait: number };
 
 /** Something that sounds for as long as it is there: which, and where. */
-type Sounding = WithId & Seeded & { from: Reach };
+type Sounding = WithId & Placed;
+
+/** One that sounds as itself: what it has of its own is rolled from its seed. */
+type OneOfMany = Sounding & Seeded;
 
 /** A being and where it is, which is all its loudness turns on. */
-type BeingFrom = { being: Being; from: Reach };
+type BeingFrom = Living & Placed;
 
 /** A being, as an ear has it. */
-export type HeardBeing = Sounding &
-  BeingFrom &
-  WithFooting & {
-    /**
-     * Footfalls its gait has come to, counted from anywhere: a foot lands at
-     * every whole one, so what is seen and what is heard are one gait.
-     */
-    gait: number;
-  };
+export type HeardBeing = OneOfMany & BeingFrom & WithFooting & Gaited;
 
 /** A shower running, and whether somebody stands in it. */
-export type HeardShower = Sounding & { taken: boolean };
+export type HeardShower = OneOfMany & { taken: boolean };
 
 export type HeardBodies = {
   beings: readonly HeardBeing[];
@@ -56,11 +71,10 @@ type BeingStrand = (typeof BEING_STRANDS)[number];
 const SHOWER_STRANDS = ['tile', 'body'] as const;
 
 /** A being's source, and what has been played on it in its state so far. */
-type Kept = {
+type Kept = Gaited & {
   source: Follower<BeingStrand>;
   /** The state, by name and by when it began. */
   state: string;
-  gait: number;
   played: Set<string>;
   /** What stops with the state. */
   held: LetGo[];
@@ -69,30 +83,40 @@ type Kept = {
 
 type KeptShower = {
   source: Follower<(typeof SHOWER_STRANDS)[number]>;
-  running: boolean;
+  poured: boolean;
 };
 
 const placed = (from: Reach) => ({
   ...pick(from, 'position'),
-  cutoff: cutoffAt(from),
+  dulledAt: cutoffAt(from),
   reverb: reverbAt(from),
 });
 
 /** How loud each strand of a being in its state is where the ear is. */
-export function levelsOf({
-  being: { state },
-  from,
-}: BeingFrom): Record<BeingStrand, number> {
+function levelsOf(
+  { being: { state }, from }: BeingFrom,
+  share = 1,
+): Record<BeingStrand, number> {
   const lit = state === 'lit';
+  const heard = (law: Law): number => share * levelAt(law, from);
   return {
-    voice: levelAt(lit ? LAWS.scream : LAWS.relief, from),
-    fire: lit ? levelAt(LAWS.fire, from) : 0,
-    steps: levelAt(lit ? LAWS.running : LAWS.hunting, from),
-    burst: levelAt(
+    voice: heard(lit ? LAWS.scream : LAWS.relief),
+    fire: lit ? heard(LAWS.fire) : 0,
+    steps: heard(lit ? LAWS.running : LAWS.hunting),
+    burst: heard(
       lit ? LAWS.ignition : state === 'doused' ? LAWS.hiss : LAWS.stinger,
-      from,
     ),
   };
+}
+
+/** The screams' levels, summed, past which each gives way to the rest. */
+const CROWDED = 2;
+
+/** What is left of each being's level, so that a crowd of them does not clip. */
+function sharedBy(beings: readonly BeingFrom[]): number {
+  let screaming = 0;
+  for (const body of beings) screaming += levelsOf(body).voice;
+  return Math.min(1, Math.sqrt(CROWDED / Math.max(screaming, CROWDED)));
 }
 
 const audible = (levels: Record<string, number>): boolean =>
@@ -107,7 +131,7 @@ function nearest({ beings, showers }: HeardBodies): HeardBodies {
     ...beings.filter((body) => audible(levelsOf(body))),
     ...showers.filter(({ from }) => levelAt(LAWS.water, from) > 0),
   ]
-    .toSorted((a, b) => a.from.away - b.from.away)
+    .toSorted((a, b) => a.from.sidesOff - b.from.sidesOff)
     .slice(0, MOST);
   const chosen = new Set<Sounding>(near);
   return {
@@ -180,10 +204,10 @@ export function bodiesHeard({ follow, hush }: Following, cries: Cries): Bodies {
 
   const scream = (kept: Kept, { being, seed }: HeardBeing, nowMs: number) => {
     const now = turnAt((nowMs - being.since) / 1000);
-    const cry = cryAt(seed, now, cries.count);
+    const cry = cryAt(seed, now, cries.screams);
     const sound = sounds.scream(seed, cry.which, nowMs);
     // The next one is asked for early, so it is made by its turn.
-    sounds.scream(seed, cryAt(seed, now + 1, cries.count).which, nowMs);
+    sounds.scream(seed, cryAt(seed, now + 1, cries.screams).which, nowMs);
     if (sound === null) return;
     const began = being.since + beginsAt(cry, secondsOf(sound)) * 1000;
     once(kept, 'voice', `cry/${String(now)}`, sound, [began, nowMs]);
@@ -242,7 +266,7 @@ export function bodiesHeard({ follow, hush }: Following, cries: Cries): Bodies {
     kept.source.play('steps', sound);
   };
 
-  const hearBeing = (body: HeardBeing, nowMs: number): void => {
+  const hearBeing = (body: HeardBeing, share: number, nowMs: number): void => {
     const { id, gait, from, being } = body;
     const { state: name, since } = being;
     const state = `${name}/${String(since)}`;
@@ -263,7 +287,10 @@ export function bodiesHeard({ follow, hush }: Following, cries: Cries): Bodies {
         kept.fire = null;
       }
     }
-    kept.source.place({ ...placed(from), levels: levelsOf(body) });
+    kept.source.place({
+      ...placed(from),
+      levels: levelsOf(body, share),
+    });
     act(kept, body, nowMs);
     walk(kept, body);
   };
@@ -276,7 +303,7 @@ export function bodiesHeard({ follow, hush }: Following, cries: Cries): Bodies {
     if (kept === undefined) {
       const source = follow(SHOWER_STRANDS);
       if (source === null) return;
-      kept = { source, running: false };
+      kept = { source, poured: false };
       showers.set(id, kept);
     }
     const level = levelAt(LAWS.water, from);
@@ -284,11 +311,11 @@ export function bodiesHeard({ follow, hush }: Following, cries: Cries): Bodies {
       ...placed(from),
       levels: { tile: taken ? 0.4 * level : level, body: taken ? level : 0 },
     });
-    if (kept.running) return;
+    if (kept.poured) return;
     const tile = sounds.loop('tile');
     const body = sounds.loop('body');
     if (tile === null || body === null) return;
-    kept.running = true;
+    kept.poured = true;
     loop(kept.source, 'tile', tile, seed, nowMs);
     loop(kept.source, 'body', body, seed, nowMs);
   };
@@ -299,7 +326,8 @@ export function bodiesHeard({ follow, hush }: Following, cries: Cries): Bodies {
       prune(beings, near.beings);
       prune(showers, near.showers);
       sounds.forget(nowMs);
-      for (const body of near.beings) hearBeing(body, nowMs);
+      const share = sharedBy(near.beings);
+      for (const body of near.beings) hearBeing(body, share, nowMs);
       for (const shower of near.showers) hearShower(shower, nowMs);
       const hunters = near.beings.filter(
         ({ being: { state } }) => state === 'hunting' || state === 'lunging',

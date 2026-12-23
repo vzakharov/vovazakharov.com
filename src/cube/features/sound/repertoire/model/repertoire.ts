@@ -3,17 +3,17 @@ import { pathHash } from '@/dice/shared/roll';
 import type { Underfoot } from '@/cube/shared/lib/acoustics';
 import type { Rendering } from '@/cube/shared/lib/rendering';
 
-import { plasticStep } from '../../cues';
 import { atOnce, isWhole, piecework } from '../../dsp';
+import { plasticStep } from '../../steps';
 import { paperFire, waterOnBody, waterOnTile } from './loops';
 import { hiss, ignition, stinger } from './shots';
 
 /**
  * A mannequin's voice, which whoever keeps the voices gives: the `which`th of
- * the screams `seed` has in it, `count` in all, and the sigh it is put out with.
+ * the screams `seed` has in it, `screams` in all, and the sigh it is put out with.
  */
 export type Cries = {
-  count: number;
+  screams: number;
   scream: (seed: number, which: number) => Rendering;
   relief: (seed: number) => Rendering;
 };
