@@ -41,7 +41,7 @@ import { type Going, ROOM_MIDDLE, walkTo } from './ways';
 const A_HAIR = 50;
 
 /**
- * The way of a hunter on `course` to `quarry`, broken off short of a lunge
+ * The way of an avenger on `course` to `quarry`, broken off short of a lunge
  * where it first has them in sight. One that is there already stands by, or,
  * where they are on the move out of its sight, goes on a stride at a time.
  */
@@ -69,13 +69,13 @@ export function closingIn(
     : brokenOff(course, Math.min(ends, sets + 1000 * still));
 }
 
-/** Room sides short of the wall of its quarry's own room at which a hunter stands, clear of the jambs. */
+/** Room sides short of the wall of its quarry's own room at which an avenger stands, clear of the jambs. */
 const OUTSIDE = 0.2;
 
 /** Room sides from its spot at which it is there already. */
 const THERE = 0.02;
 
-/** What a hunter that has seen a lit match keeps to, in room sides unless said. */
+/** What an avenger that has seen a lit match keeps to, in room sides unless said. */
 const WARY = {
   /** The rooms of walking within which it comes no nearer. */
   rooms: 4,
@@ -86,7 +86,7 @@ const WARY = {
   runs: 0.7,
   /** How much nearer to them its way off may take it, as a share of how far they are. */
   past: 0.85,
-  /** The seconds of one course of a hunter still coming, so that it stops in time. */
+  /** The seconds of one course of an avenger still coming, so that it stops in time. */
   looks: 1,
 } as const;
 
@@ -117,7 +117,7 @@ const placed = (at: Location, room: Room, spot: InRoom): Location => ({
   ...spot,
 });
 
-/** The way into the room of `quarry` that a hunter stands outside of: the last of its walk there, or the nearest to it once it is inside. */
+/** The way into the room of `quarry` that an avenger stands outside of: the last of its walk there, or the nearest to it once it is inside. */
 function wayInto({ senses, at }: Going, quarry: Location): Passing | null {
   const [here, there] = [roomAt(at.room), roomAt(quarry.room)];
   if (at.room !== quarry.room) {
@@ -135,7 +135,7 @@ function wayInto({ senses, at }: Going, quarry: Location): Passing | null {
 }
 
 /**
- * The next way of a hunter whose quarry is in a room of their own, a walk
+ * The next way of an avenger whose quarry is in a room of their own, a walk
  * away on this floor: to just outside it, to stand there looking in.
  */
 export function outsideOf(going: Going, quarry: Location): Course {
@@ -187,7 +187,7 @@ function backing(going: Going, quarry: Location, isOut: boolean) {
 }
 
 /**
- * The next way of a hunter near a `quarry` whose match burns: it stands till
+ * The next way of an avenger near a `quarry` whose match burns: it stands till
  * the match is out, and backs off facing them where they are too near. Null
  * for one too far off to have seen it.
  */

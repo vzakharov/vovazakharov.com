@@ -1,7 +1,7 @@
 /**
  * Plays, in the browser and against the cube's Worker on this machine, the two
- * things that keep a hunter off: whoever lit it buys a room and stands in it,
- * the hunter outside, then walks out at it with a lit match, till that is out.
+ * things that keep an avenger off: whoever lit it buys a room and stands in it,
+ * the avenger outside, then walks out at it with a lit match, till that is out.
  * What `rehearse-cube.ts` says of the clock, the ports and the flags holds
  * here.
  *

@@ -75,11 +75,11 @@ is quoted there, in a commit of its own, before anything changes for it.
   offline one's is kept in SQL. Nobody away is lunged at, so a death waits only
   for whoever left in the middle of one: kept with its pose, it is sent before
   anything else at their next hello.
-- **One death does not clear the others' debts.** The hunter that had its quarry
-  walks home; every other fire of theirs wanders its floor until they are on it,
-  or on any floor portals lead to, which the operator called their reach. He
-  took floors 1 to 5 for out of a hunter's reach, but one already hunting climbs
-  to them by the holes; whether it should is his to say.
+- **One death does not clear the others' debts.** The avenger that had its
+  quarry walks home; every other fire of theirs wanders its floor until they are
+  on it, or on any floor portals lead to, which the operator called their reach.
+  He took floors 1 to 5 for out of an avenger's reach, but one already hunting
+  climbs to them by the holes; whether it should is his to say.
 - **The island**: first wave, it waits in the doorway, looking out. Second wave,
   it drops to the sand and comes — else `/cube` with no fragment is a refuge.
 - **A balance is never always on screen**: he said that "devaluates the game".
@@ -159,8 +159,8 @@ is merged; what each was asked for is in this file at `b21bc6608`.
 - **standing still** (the lead, built) — on his word of the 23rd, his notes 1
   and 2:
   - one waiting for a portal runs about the rooms around it, neither to its door
-    nor away from it, and goes to it only for its minute, a hunter too;
-  - a hunter does not lunge at a quarry that stands still. It comes to just
+    nor away from it, and goes to it only for its minute, an avenger too;
+  - an avenger does not lunge at a quarry that stands still. It comes to just
     short of a lunge, in sight where the walls let it, and stands, faceless; the
     first step they take sets it off. Turning the head is no step: seeing it
     there and not daring to walk is the point;
@@ -183,7 +183,7 @@ is merged; what each was asked for is in this file at `b21bc6608`.
     one each;
   - the ledger's new shape comes with a migration of its rows, not a reset of
     the preview: a row in the old form stops the server's object from waking at
-    all, `/reset` included, and he keeps his room, his balance and his hunters.
+    all, `/reset` included, and he keeps his room, his balance and his avengers.
 - **sins** — his word. Every fire one has lit and not yet died of is a sin to
   atone, wandering ones included; dying of one atones for it. The server counts
   them, the menu and the inventory say how many, and nothing says where they
@@ -191,13 +191,13 @@ is merged; what each was asked for is in this file at `b21bc6608`.
   adds a sin wears a price tag of its own, which names the sin beside the
   cubles.
 - **refuge** (`brain`'s session) — his word on rooms of one's own:
-  - while its owner is in it, a hunter of theirs comes to the doorway, stands
+  - while its owner is in it, an avenger of theirs comes to the doorway, stands
     outside and shows no face, however near they come. One that is inside when
     they buy the room, or run into it, walks out: a room bought in time is a way
     out of a chase. Somebody else's room shelters nobody, and their own is only
-    a room to a hunter while they are elsewhere;
+    a room to an avenger while they are elsewhere;
   - the room's border glows green underfoot, the map's green;
-  - while a match of theirs burns, ten seconds from the strike, a hunter that
+  - while a match of theirs burns, ten seconds from the strike, an avenger that
     sees them comes no nearer and does not lunge, though they walk, and backs
     off where they come at it. A lunge once begun is not stopped: the match is
     struck in time or not at all. Thrown away, it still counts its ten seconds,
@@ -205,13 +205,13 @@ is merged; what each was asked for is in this file at `b21bc6608`.
 - **your rooms** — the menu lists the rooms one owns, each a live picture drawn
   by the game's own renderer from where one would arrive, and a press goes
   there. The fare is a tenth of what that room costs, by the one curve: 9 cubles
-  from floor 10 down. A day's gift buys eleven, a hunter needs minutes to come
+  from floor 10 down. A day's gift buys eleven, an avenger needs minutes to come
   after, so a trip is worth it and not free of thought. The server charges it,
-  and refuses while a hunter stands by, unless one sets out from a room of one's
-  own: going is a step, and a step is what it waits for. One flat fare was
+  and refuses while an avenger stands by, unless one sets out from a room of
+  one's own: going is a step, and a step is what it waits for. One flat fare was
   beaten by floors 6 to 9, where a room is worth thousands.
-- **island** — a hunter follows whoever lit it out of the cube. Starts once the
-  walk home is merged, since both change the same course. Decided:
+- **island** — an avenger follows whoever lit it out of the cube. Starts once
+  the walk home is merged, since both change the same course. Decided:
   - it drops from the doorway to the sand and walks straight at them, round the
     cube's shell, at the paces it has indoors, lunge included;
   - it cannot swim, so it walks on along the bottom, under the water, and comes
@@ -267,8 +267,8 @@ So five sessions at once, and a builder may start subagents. `death` and
   burns, runs, is put out on 13, hunts and kills, offline too; its looks, gait,
   voice and sounds; rooms' numbers.
 - Decided while wiring:
-  - the map shows players and no beings: a hunter on it would be a warning, and
-    the scream and the footsteps are the warning;
+  - the map shows players and no beings: an avenger on it would be a warning,
+    and the scream and the footsteps are the warning;
   - one room in 16 holds a match, on every floor: at one in 60 Vova walked past
     most without seeing them;
   - a phone that says a name says that of whoever holds the receiver, in one
@@ -308,7 +308,7 @@ So five sessions at once, and a builder may start subagents. `death` and
   floor 6 1.6 and 2.9, floor 10 4.1 and 14.4, floor 20 4.2 and 5.6, floor 30
   10.6 and 11.4. A follower three seconds late at every door keeps up in 72
   of 75.
-- Since `aa64c2c28`: whoever leaves with a hunter after them comes back to the
+- Since `aa64c2c28`: whoever leaves with an avenger after them comes back to the
   very spot, whatever floor they cheated to; the other fires wander after a
   kill; a death that brings one to a room of theirs says so. The operator had
   taken his own room for a random place. A death that waited shows the killer

@@ -36,7 +36,7 @@ import {
 type Doing = {
   /** Puts a being before whoever watches its room, or takes it away by a null pose. */
   show: (presence: Presence) => void;
-  /** Whether anybody has a room in sight: no hunter's door opens before them. */
+  /** Whether anybody has a room in sight: no avenger's door opens before them. */
   seen: Seen;
   /** Whether anybody is to know of a being in a room, in sight or in earshot. */
   watched: (room: string) => boolean;
