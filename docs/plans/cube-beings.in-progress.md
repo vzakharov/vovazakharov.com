@@ -155,6 +155,12 @@ On the fine, asked whether 50 is right:
 
 > let's artefact this with some dials; same for room price (all in one artefact)
 
+The page is https://claude.ai/artifact/Q6rTu2Dz134FjB2qhZjDzN, its source
+`docs/remove-before-merging/cube-beings-9eppm0/price-dials.artifact.html`. It
+adds one dial the code has no word for yet: how much of the rooms' rise a fine
+or a matchbox follows. Until he copies a line back, `price.ts` stands as built,
+all three at 100%.
+
 So:
 
 - **The gift**: at the first logon of a UTC day, 100 cubles to a balance of 400
