@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { MIXED, OPEN, settingOf, SHUT } from './happenings.test-kit';
+import { MIXED, OPEN, settingOf, SHUT } from '../../setting.test-kit';
 import {
   fitsIn,
   HAPPENING_KINDS,

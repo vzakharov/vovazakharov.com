@@ -196,12 +196,30 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
   source that follows a body: the scream and the fire; the shower; the strike,
   the flare, a match that does not catch; the lunge's stinger; running
   footfalls.
-- **death** — `src/cube/features/player/scene/`, `pages/cube/lib/start.ts`: the
-  dying scene, the way back (nearest bought room, else the beach), a death that
-  waited. Starts once `looks` has its face and `hands` is out of the player's
-  files.
-- **ledger** — `GET /ledger`, the nightly workflow and `ledger` branch, baking,
-  folding, the privacy policy. Starts once `world` keeps its entries.
+- **death** (`looks`' session) — `src/cube/features/player/scene/`,
+  `pages/cube/lib/start.ts`, a new file beside `ui/walk-outside.ts`.
+  - The scene: the being that has hold of the player is in front of the camera
+    whichever way they looked, level, and its open mouth comes on until it fills
+    the frame («zooming maximally»); then black. `kill` is raised at the
+    contact.
+  - The way back: the nearest room they bought, by floor first and then by rooms
+    across it, stood in as `arrivedOn` stands; owning none, the game from its
+    start, asleep on the sand. The URL's address is the new place's, not the
+    place of death. `risen` is sent once the scene has been watched through.
+  - A death that waited is the first thing seen: a browser holding a session
+    waits for its `welcome` before the start menu, no longer than a few seconds,
+    and plays the scene at the death's own pose.
+- **ledger** (`world`'s session, after its three small items) — `GET /ledger`;
+  the nightly workflow, which commits the server's entries to a `ledger` branch
+  and publishes nothing; the build baking that file into the page in place of
+  `NOTHING_CHANGED`; a `hello` that names the baked `seq` and is answered with
+  what is later alone; the privacy policy. The object keeps every entry: a copy
+  in the repo is no reason to forget one, and dropping them would make the
+  repo's branch a database. A `schedule:` runs from the default branch only, so
+  until the merge it is proven by a dispatch.
+- **rehearsal** (`brain`'s session) — the whole chain in a browser against a
+  local Worker, and what it shows to be wrong: whom a being hunts, told to the
+  page so its head follows them, then an evening's play as a script.
 
 ## Team
 
@@ -214,13 +232,13 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 So five sessions at once, and a builder may start subagents. `death` and
 `ledger` wait for a session to finish and be archived.
 
-| Package | Branch                     | Session                            | State                                                               |
-| ------- | -------------------------- | ---------------------------------- | ------------------------------------------------------------------- |
-| world   | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | skeleton read at `22dc9d5e5`, unmerged until matches are counted    |
-| brain   | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | pure modules pushed, waits for `world`'s skeleton                   |
-| looks   | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | in flight                                                           |
-| hands   | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | in flight                                                           |
-| sound   | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | merged at `250992a4e`; the scream's voice waits for his pick of six |
+| Package          | Branch                     | Session                            | State                                                         |
+| ---------------- | -------------------------- | ---------------------------------- | ------------------------------------------------------------- |
+| world, ledger    | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `b75320f12`; ledger handed out                      |
+| brain, rehearsal | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | merged at `ba53a7722`; rehearsal handed out                   |
+| looks, death     | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | merged at `d943618bb`; death handed out                       |
+| hands            | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `405918cd0`; looking at its frames                  |
+| sound            | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | merged at `895c6079d`; the phone that can be answered to come |
 
 ## DRY notes
 
@@ -233,19 +251,24 @@ So five sessions at once, and a builder may start subagents. `death` and
 
 ## Built, in flight, left
 
-- Built: this plan; the foundation (`af7e584c4`); the bathroom on 13, the attic
-  on 43, the board's grid put right.
-- In flight: the first wave — world, brain, looks, hands, sound.
-- Seams the lead wires, or sees wired:
-  - a being's `id` is made from its home room and beat, not the moment it is
-    lit: its voice is rolled from it, and a mannequin lit twice has one voice;
-  - the scream carries 14 rooms and a page watches 3: a being is sent to
-    everyone on its floor within that reach, which is the server's to say
-    (`Rooms.show`), as a page asking for hundreds of rooms by key would not be;
-  - `looks`' gait takes the place of `gaits()` in
-    `pages/cube/lib/bodies-near.ts`;
-  - `gift` is raised on a `welcome` that has one, `kill` by the dying scene;
-  - `hasMatchbox` in `live-cube.ts` takes `hands`' function;
-  - `pages/cube/ui/walk.ts` is at 399 lines of 400.
-- Left: death, ledger, then the second wave (the island, the board's zones).
+- Built and wired, on preview slot 1 since `a34b5d52c`: the server holding the
+  world, the gift, finds, the match, the inventory, the fine; the mannequin that
+  burns, runs, is put out on 13, hunts and kills, offline too; its looks, gait,
+  voice and sounds; rooms' numbers.
+- Decided while wiring:
+  - the map shows players and no beings: a hunter on it would be a warning, and
+    the scream and the footsteps are the warning;
+  - one room in 60 holds a match, on every floor, five minutes' walk apart: at
+    one in 180 nobody would ever see the main event;
+  - every refusal's line is in one place, `denials`, whichever hand it is said
+    to;
+  - the page keeps a being anywhere within its own floor's reach of the server,
+    and a player only in the rooms it watches.
+- In flight: death, ledger, rehearsal, the phone.
+- Until death lands, a player killed stands where they fell and nothing answers
+  them, the server holding them dead.
+- Left: the island (second wave), the board's zones for accounts and presence,
+  `src/cube/CLAUDE.md`'s rules on what changes the world, the vet, the PR.
+- `check:masd` is red on `happenings/act`, which waits for his word on a
+  `masd-disable promotion` marker.
 - The muthur sync offer (one commit behind) has not been made yet.

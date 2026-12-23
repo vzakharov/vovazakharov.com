@@ -7,28 +7,28 @@ import { clockAt } from '@/cube/shared/lib/clock';
 import { themeOf } from '@/cube/entities/theme';
 import { type Setting, UNALTERED } from '@/cube/entities/world';
 
-import { happening, secondsAt } from './happening';
 import {
-  assertInRoom,
   BEGAN,
   MIXED,
   NONE_NEAR,
   OPEN,
   settingOf,
   SHUT,
-} from './happenings.test-kit';
+} from '../../setting.test-kit';
 import {
   HAPPENING_KINDS,
   type HappeningKind,
   KIND_NAMES,
   kindsOf,
+  NOTHING,
   type Pace,
   PACES,
+  playing,
   scareShare,
   SHOWER_FLOOR,
-} from './kinds';
-import { playing } from './schedule';
-import { NOTHING } from './staging';
+} from '../../staging/index.test-only';
+import { happening, secondsAt } from './happening';
+import { assertInRoom } from './happenings.test-kit';
 
 const ROOMS = 400;
 

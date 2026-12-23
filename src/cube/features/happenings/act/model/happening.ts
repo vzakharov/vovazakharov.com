@@ -2,14 +2,23 @@ import type { Clock } from '@/nature/shared/lib/seen';
 
 import type { Altered, Setting } from '@/cube/entities/world';
 
-import { figure, mannequin } from './figures';
+import {
+  type Act,
+  figure,
+  type Happening,
+  type HappeningKind,
+  mannequin,
+  mannequinIn,
+  NOTHING,
+  type Pace,
+  PACES,
+  playing,
+  type PortalsNear,
+  shower,
+} from '../../staging';
 import { corner, door, unfolding } from './fixtures';
-import { type HappeningKind, type Pace, PACES } from './kinds';
 import { balloon, chairs } from './lingering';
 import { ball, cat, paper } from './passing';
-import { mannequinIn, playing } from './schedule';
-import { shower } from './shower';
-import { type Act, type Happening, NOTHING, type PortalsNear } from './staging';
 import { hand, shadow } from './traces';
 import { footsteps, knock, phone } from './unseen';
 
