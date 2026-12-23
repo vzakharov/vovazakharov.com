@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { arrivedOn } from '@/cube/entities/world';
 import {
-  arrivedOn,
   type Input,
   INTRO_STAGE,
   isPastSill,

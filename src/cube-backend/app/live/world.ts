@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { pick } from '@/kernel/shared/lib/collections';
-import type { WithId } from '@/kernel/shared/typings';
 
 import {
   COMMAND,
@@ -16,7 +15,6 @@ import {
   type Movement,
   type News,
   overlaid,
-  type Presence,
   type Writing,
 } from '@/cube/shared/backend-protocol';
 import { type Altered, alteredBy, roomKey } from '@/cube/entities/world';
@@ -27,7 +25,6 @@ import {
   ledgerIn,
   type Place,
   type ServerLedger,
-  type WithPlace,
 } from '@/cube-backend/entities/ledger';
 import { Rooms } from '@/cube-backend/entities/presence';
 import type { Beings, Reach } from '@/cube-backend/features/beings';
@@ -36,6 +33,7 @@ import type { Serving } from '../api/answer';
 import { type Commits, commitsIn } from './commits';
 import { gifted } from './gift';
 import { type Floor, type Order, readied, type Rules } from './orders';
+import { carrying, type Guest, type Player, type WithClock } from './players';
 
 /** What a page says over its socket, pings aside. */
 const SAID = z.union([COMMAND, MOVEMENT]);
@@ -43,38 +41,11 @@ const SAID = z.union([COMMAND, MOVEMENT]);
 /** How often a player on the move has their place written down, at most. */
 const PLACE_KEPT_MS = 10_000;
 
-/** One socket and whoever is on it: `account` null while nobody is signed in. */
-type Guest = WithPlace &
-  WithId & {
-    send: (event: News | Presence) => void;
-    /** Closes its socket, once the world is done with it. */
-    leave: () => void;
-    /** Its body, told of by its `id`. */
-    body: ReturnType<Rooms['join']>;
-    /** Whether it said hello, and so is told what changes. */
-    greeted: boolean;
-    account: string | null;
-    /** The mark of the cube key its session was opened with. */
-    mark: string | null;
-    closed: boolean;
-  };
-
-/** A signed-in player with a socket open, or several. */
-type Player = WithPlace & {
-  guests: Set<Guest>;
-  /** The one of them that moved last. */
-  mover: Guest | null;
-  /** When the last move of any of them was last written down. */
-  keptAt: number;
-  /** Whether a death waits for them, their body gone until they rise. */
-  dead: boolean;
-};
-
 type WorldParts = Rules &
   Serving &
-  WithDb & {
+  WithDb &
+  WithClock & {
     beings: (reach: Reach) => Beings;
-    clock: () => number;
     /** Has `call` run at an instant, or never, in place of what was asked before. */
     wake: (at: number | null, call: () => void) => void;
   };
@@ -137,12 +108,19 @@ export class World {
     this.#floor = {
       ...pick(parts, 'hasMatchbox', 'givesFreely'),
       altered: () => this.#altered,
-      ...pick(this.#beings, 'ignite'),
+      ...pick(this.#beings, 'ignite', 'isStoodBy'),
       ledger: this.#ledger,
       struck: new Map(),
       write: (writing) => {
         this.#write(writing);
       },
+      carry: carrying({
+        ...pick(parts, 'clock'),
+        after,
+        ledger: this.#ledger,
+        beings: this.#beings,
+        players: this.#players,
+      }),
     };
   }
 

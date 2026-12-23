@@ -1,4 +1,5 @@
 import {
+  arrivedOn,
   decodeAddress,
   encodeAddress,
   floorsOf,
@@ -6,7 +7,7 @@ import {
   planted,
   type Posed,
 } from '@/cube/entities/world';
-import { arrivedOn, EYE_HEIGHT } from '@/cube/features/player';
+import { EYE_HEIGHT } from '@/cube/features/player';
 
 import { type Follow, followAddress } from './fragment';
 import { PLAY_QUERY } from './play';

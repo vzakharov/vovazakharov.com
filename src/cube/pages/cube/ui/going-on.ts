@@ -23,7 +23,7 @@ export type Heard = RoomSound & InRoomOf;
  * `portalNear` has found near them, the `world` as players have altered it, and
  * the room whose phone is `offHook`, in the viewer's hand.
  */
-type Bearing = NearPortals & {
+export type Bearing = NearPortals & {
   world: Altered;
   offHook: Room | null;
 };

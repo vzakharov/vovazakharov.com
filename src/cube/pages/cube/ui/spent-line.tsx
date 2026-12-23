@@ -5,9 +5,9 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import type COPY from '../config/messages/en.json';
 import { formatCubles } from '../lib/figures';
 import { type Run, runAt, type Spent } from '../lib/spent';
+import { stillAsked } from '../lib/still-asked';
 import classes from './cube.module.scss';
 import { Cubles, type WithCubles } from './cubles-mark';
-import { isStillAsked } from './still-asked';
 import { useTold, world } from './use-world';
 
 /** `has`, run to from whatever number was up when it changed: `had` at first. */
@@ -16,7 +16,7 @@ function useRunning({ had, has }: Run): number {
   const upRef = useRef(had);
   useEffect(() => {
     const from = upRef.current;
-    const isStill = isStillAsked();
+    const { matches: isStill } = stillAsked();
     let began: number | null = null;
     let frame = 0;
     const tick = (time: number): void => {

@@ -45,7 +45,6 @@ export {
   aimFor,
   aimOf,
   type Around,
-  arrivedOn,
   NONE_AROUND,
   play,
   type Priceable,

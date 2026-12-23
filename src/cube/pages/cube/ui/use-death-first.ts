@@ -12,14 +12,20 @@ const TEND_EVERY = 100;
  * Whether the page is still asking the world if the player died while away:
  * nothing else is shown before that death. Only a browser that remembers a
  * player asks, and `WITHIN` of its opening at most. `onDeath` hears of a
- * death, then or later.
+ * death, then or later. The world stays in reach until a walk is there to keep
+ * it so, `isWalking`: the menu before one shows what the player owns.
  */
-export function useDeathFirst(onDeath: () => void): boolean {
+export function useDeathFirst(
+  onDeath: () => void,
+  isWalking: boolean,
+): boolean {
   const { identity } = useHeld();
   const { player } = useTold();
   const [late, setLate] = useState(false);
   // A death is told just before the welcome, and hanging up between them would lose it.
-  const asking = identity !== null && player === null && !late && !isScripted();
+  const isKnown = identity !== null && !isScripted();
+  const asking = isKnown && player === null && !late;
+  const attends = isKnown && (asking || !isWalking);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -39,14 +45,14 @@ export function useDeathFirst(onDeath: () => void): boolean {
   );
 
   useEffect(() => {
-    if (!asking) return;
+    if (!attends) return;
     const leave = world.attend();
     const timer = setInterval(world.tend, TEND_EVERY);
     return () => {
       clearInterval(timer);
       leave();
     };
-  }, [asking]);
+  }, [attends]);
 
   return asking;
 }

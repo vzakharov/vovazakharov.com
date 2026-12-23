@@ -119,7 +119,7 @@ function playerPage(tab: Tab, id: string, clockNow: () => RehearsalClock) {
     tab.send('Input.dispatchKeyEvent', {
       type: isDown ? 'keyDown' : 'keyUp',
       code,
-      key: code.replace(/^Key/, '').toLowerCase(),
+      key: code.startsWith('Key') ? code.slice(3).toLowerCase() : code,
     });
   /** Resolves once the page has drawn `frames` more. */
   const drawn = async (frames: number): Promise<void> => {
@@ -152,7 +152,8 @@ function playerPage(tab: Tab, id: string, clockNow: () => RehearsalClock) {
   return {
     id,
     drawn,
-    ...pick(tab, 'evaluate'),
+    shown,
+    ...pick(tab, 'evaluate', 'send'),
     /** Opens the cube anew with the player at `pose`, signed in, and waits for the world to let them in. */
     standAt: async (pose: Pose): Promise<void> => {
       const clock = clockNow();
