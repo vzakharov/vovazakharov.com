@@ -152,13 +152,13 @@ export const BODY_SCENES: Record<string, BodyScene> = {
     cues: [[9.6, { kind: 'kill' }]],
   },
   matches: {
-    told: 'a full box, a half one, one with three left; two strikes that fail, one that catches, blown out; the gift of the day',
+    told: 'a full box, a third of one, one with three left; two strikes that fail, one that catches, blown out; the gift of the day',
     seconds: 15,
     room: CARPETED,
     at: () => ({ beings: [], showers: [] }),
     cues: [
-      [0.4, { kind: 'matchbox', left: 100 }],
-      [1.9, { kind: 'matchbox', left: 50 }],
+      [0.4, { kind: 'matchbox', left: 40 }],
+      [1.9, { kind: 'matchbox', left: 15 }],
       [3.4, { kind: 'matchbox', left: 3 }],
       [5.2, { kind: 'strike', catches: false }],
       [6.4, { kind: 'strike', catches: false }],

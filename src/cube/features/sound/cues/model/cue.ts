@@ -4,7 +4,6 @@ import { clamp01 } from '@/scene/shared/lib/ease';
 
 import type { Vec3 } from '@/gpu/shared/view';
 
-import { MATCHES } from '@/cube/shared/backend-protocol';
 import type {
   Ladder,
   Limb,
@@ -72,6 +71,9 @@ type Spatial = Positioned & { muffled: boolean };
 
 type Step = WithFooting & { strength: number };
 
+/** Matches a box holds past which one more is not heard. */
+const PACKED = 40;
+
 /** Something to be heard once, now. */
 export type SoundCue =
   | (Step & { kind: 'step' })
@@ -90,7 +92,7 @@ export type SoundCue =
   | { kind: 'breath'; effort: number }
   | { kind: 'grunt' }
   | { kind: 'shrink' }
-  /** `left`, of the hundred matches a new box holds. */
+  /** `left`, the matches in it. */
   | { kind: 'matchbox'; left: number }
   | { kind: 'strike'; catches: boolean }
   | { kind: 'blow-out' }
@@ -145,7 +147,7 @@ export function samplesOf(
       return shrinking(SHRINK_SECONDS, seed, rate);
     }
     case 'matchbox': {
-      return matchbox(cue.left / MATCHES, seed, rate);
+      return matchbox(cue.left / PACKED, seed, rate);
     }
     case 'strike': {
       return strike(cue.catches, seed, rate);

@@ -1,7 +1,6 @@
 import type { Named } from '@/kernel/shared/typings';
 
 /** The one-shot cues the sound bench listens to, each as it is mixed for a whole body. */
-import { MATCHES } from '@/cube/shared/backend-protocol';
 import { GROUNDS, LADDERS } from '@/cube/shared/lib/acoustics';
 import { samplesOf, type SoundCue, voicedOf } from '@/cube/features/sound';
 import { lineFor, utter, voiceOf } from '@/cube/features/voice';
@@ -25,7 +24,7 @@ const CUES: ReadonlyArray<readonly [string, SoundCue]> = [
     (strength) =>
       [`splash-${String(strength)}`, { kind: 'splash', strength }] as const,
   ),
-  ...[MATCHES, 40, 3].map(
+  ...[40, 15, 3].map(
     (left) => [`matchbox-${String(left)}`, { kind: 'matchbox', left }] as const,
   ),
   ['strike-fails', { kind: 'strike', catches: false }],
