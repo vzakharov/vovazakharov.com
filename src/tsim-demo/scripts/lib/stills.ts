@@ -79,7 +79,7 @@ const SHOTS: readonly Shot[] = [
   },
   {
     name: 'waiting',
-    number: '9',
+    number: '4',
     taste: 'busiest',
     size: [420, 330],
     // Both arcs of the ring in sight: the charge, and what waiting makes up.
@@ -91,7 +91,7 @@ const SHOTS: readonly Shot[] = [
   },
   {
     name: 'wake',
-    number: '6',
+    number: '9',
     taste: 'any',
     size: [420, 330],
     moment: (race) =>

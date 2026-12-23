@@ -4,11 +4,11 @@
   \node[font=\small, above] at (waiting.north) {Waiting};
   \node[font=\small, above] at (wake.north) {Overtaking};
   \begin{scope}[shift={(waiting.north west)}, x={(waiting.north east)}, y={(waiting.south west)}]
-    \draw[rule] (.218,.140) -- (.262,.062) node[right, inner sep=2pt] {charge};
-    \draw[rule] (.146,.124) -- (.108,.062) node[left, inner sep=2pt] {waited};
+    \draw[rule] (.214,.362) -- (.258,.328) node[right, inner sep=2pt] {charge};
+    \draw[rule] (.147,.365) -- (.118,.328) node[left, inner sep=2pt] {waited};
   \end{scope}
   % A second picture's corners count from the first one's, so its axes are differences.
   \begin{scope}[shift={(wake.north west)}, x={($(wake.north east)-(wake.north west)$)}, y={($(wake.south west)-(wake.north west)$)}]
-    \draw[rule] (.160,.550) -- (.185,.584) node[below, inner sep=1pt] {caught};
+    \draw[rule] (.114,.538) -- (.118,.580) node[below, inner sep=1pt] {caught};
   \end{scope}
 \end{tikzpicture}
