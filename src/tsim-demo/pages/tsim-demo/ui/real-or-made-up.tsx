@@ -38,6 +38,10 @@ export function RealOrMadeUp() {
               outruns the others. A real one is used up there, and fresh ones
               leave on every wire
             </li>
+            <li>
+              That a neuron lets you go once you have waited long enough. A real
+              one does nothing until enough has arrived
+            </li>
             <li>Collisions. Real spikes pass each other without noticing</li>
             <li>
               Catching spikes in your wake. The neuron gets the same ones it

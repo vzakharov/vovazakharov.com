@@ -44,9 +44,9 @@ python report.py
 A successful full run replaces `results.jsonl`, and `only=wear,route` reruns
 those scripts alone, replacing their rows.
 
-The `Research runs` workflow spreads the list over GitHub's runners instead of
-one machine's cores. From the repository root, dispatch it and gather what it
-uploaded:
+The `Research runs` workflow spreads the experiments over GitHub's runners
+instead of one machine's cores. From the repository root, dispatch it and gather
+what it uploaded:
 
 ```sh
 gh workflow run research-runs.yml --ref "$(git branch --show-current)" -f only=wear,route

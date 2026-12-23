@@ -1,8 +1,9 @@
 name: Research runs
 run-name: Research runs · ${{ inputs.only || 'all' }}
 
-# The spiking-race paper's experiments, spread over runners by hand. Each part
-# uploads its rows, which `run_all.py rows=<dir>` gathers into results.jsonl.
+# The spiking-race paper's experiments, spread over runners and dispatched by
+# hand. Each part uploads its rows, which `run_all.py rows=<dir>` gathers into
+# results.jsonl.
 on:
   workflow_dispatch:
     inputs:

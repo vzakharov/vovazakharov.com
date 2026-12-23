@@ -28,8 +28,8 @@ export const JUMP_SECONDS = 0.27;
 
 /**
  * The longest a neuron keeps a racer, in seconds. The time spent waiting counts
- * towards its ring for that racer alone, as no charge: the neuron neither fires
- * sooner nor sends anything for it.
+ * towards its ring for that racer alone and adds no charge: the neuron neither
+ * fires sooner nor sends anything for it.
  */
 export const LONGEST_WAIT = 2.5;
 

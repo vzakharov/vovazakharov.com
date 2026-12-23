@@ -64,7 +64,7 @@ function paintNeuron(
     stroke(brush, palette.lost, 3.5);
   }
   // What waiting makes up for comes round the other way to meet the charge,
-  // dotted because it is none.
+  // dotted because it is not charge.
   brush.setLineDash(WAITED_DOTS);
   for (const rider of [friend, you]) {
     if (!waitsAt(rider, column, i)) continue;

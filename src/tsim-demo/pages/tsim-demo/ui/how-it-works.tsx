@@ -28,8 +28,9 @@ export function HowItWorks() {
       <p>
         You can change your mind about the next wire while you wait, and you are
         never kept long. A dotted arc comes round the ring the other way, and
-        when the two meet you go, whether or not the neuron has fired. That arc
-        is your patience and no charge, so the neuron sends nothing for it.
+        when it meets the filled part you go, whether or not the neuron has
+        fired. That arc is your patience and fills the ring for you alone, so the
+        neuron sends nothing for it.
       </p>
     </section>
   );

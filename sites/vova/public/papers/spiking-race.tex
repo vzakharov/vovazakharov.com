@@ -116,8 +116,8 @@
 
 Imagine that a thought is a place, and that you are in it without permission. You
 are an intruder in somebody's brain: one extra spike, one of the short pulses
-that neurons send each other. Unlike the brain's own spikes, you choose where to
-go next, and theirs are in your way. Get to the far side first, and the brain says
+that neurons send each other. The brain's own spikes are in your way, and unlike
+them you choose where to go next. Get to the far side first, and the brain says
 the word you arrived at. The sentence you are writing starts ``There's something
 inside me''.
 
@@ -279,9 +279,9 @@ has arrived. You wait at it while spikes come in (Figure~\ref{fig:riding}, left)
 White ones fill its ring and black ones empty it. When the ring is full, the
 neuron fires, sending a train of one to three spikes down every wire at once, and
 you leave right behind them, on the wire of your choice. It will not keep you for
-long: the time you wait counts towards the ring too, for you alone, and at normal
-speed you never wait more than five and a half seconds. That time is no charge,
-so the neuron does not fire because of it.
+long: the time you wait counts towards the ring too, for you alone, and at the
+demo's normal speed you never wait more than five and a half seconds. That time
+adds no charge to the neuron, so it does not fire because of it.
 
 \paragraph{Spikes are in your way and on your side.}
 You ride about twice as fast as they do. Running into one slows you down, and you
@@ -394,10 +394,11 @@ In the model, the neurons a racer passes are its MLP neurons, which we call
 \emph{gates}, one per layer. A racer's push is a small extra charge at a gate. It
 tips a gate that was close to sending one more spike, plus or minus, and does
 nothing to one that was not. As in the game, the winner of a run picks the next
-word. There is no finish line here to offer a few: a team adds the word it raced
-for, and where nobody aims, the word is drawn from all the model has, bar line
-breaks, markup and characters outside plain English text, each as likely as the
-model finds it with nobody racing. We simulate three kinds of push.
+word. Where the game's finish line offers a few words to pick from, here a team
+adds the word it raced for, and where nobody aims, the word is drawn from all the
+model has, bar line breaks, markup and characters outside plain English text, each
+as likely as the model finds it with nobody racing. We simulate three kinds of
+push.
 \begin{itemize}
   \item \textbf{Well-aimed teams} know which word they want. We take the gradient
     of that word's lead over the likeliest word with respect to every unit's spike
@@ -759,11 +760,10 @@ One small model was tested, with one way of turning it into spikes, on one openi
 phrase and passages of WikiText. Nothing here shows that larger models would
 respond to extra spikes, or be harmed by lessons, in the same way.
 
-All racers are simulated. Nothing narrows the words a simulated winner adds,
-where the game's finish line offers a few. A team writes whatever it raced for,
-and with nobody aiming the word is drawn as the model itself would draw it, while
-people may go out of their way for the odd one.
-Aimless ones choose gates by how close these are to
+All racers are simulated. A simulated winner may add almost any word, where the
+game's finish line offers a few. A team writes whatever it raced for, and with
+nobody aiming the word is drawn as the model itself would draw it, while people
+may go out of their way for the odd one. Aimless racers choose gates by how close these are to
 sending a spike and by how much lessons have strengthened them, which people
 cannot see and may not care about, and people will find ways to win that we have
 not thought of. The learning rate, the push of one racer and the size of the crowd

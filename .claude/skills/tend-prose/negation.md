@@ -62,7 +62,7 @@ result rather than the history.
 
 ## The sweep
 
-Step 3's order runs this lens before the lens that manufactures bears:
+The skill's Step 3 runs this lens before the one that manufactures bears:
 durability's own fix turns "the emoji is no longer parsed" into "nothing parses
 the emoji". So once every fix is applied, grep the **resulting** text of each
 prose line in scope — every added line, plus whatever this lens read outside the
