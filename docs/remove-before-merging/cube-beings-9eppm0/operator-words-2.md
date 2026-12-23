@@ -33,3 +33,8 @@ After more of it:
 With a screenshot of the sign-in dialog over a match:
 
 > small one, but pressing Escape here opens the menu
+
+After a hunt with two players on the preview:
+
+> played with a friend. after eating the friend, the mannequin stayed in spot for
+> a while and then disappeared, instead of walking to its original location
