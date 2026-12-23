@@ -13,6 +13,7 @@ import {
 } from '@/cube-backend/shared/google/index.test-only';
 import { logger } from '@/cube-backend/shared/log';
 import { recorder } from '@/cube-backend/shared/log/index.test-only';
+import { opened } from '@/cube-backend/shared/session';
 import type { AskAccount } from '@/cube-backend/entities/account';
 import {
   type AccountRecord,
@@ -46,6 +47,16 @@ function worker() {
   const records = new Map<string, AccountRecord>();
   const { sink, lines } = recorder();
   const log = logger(sink, { ray: 'r1' });
+  const marks: string[][] = [];
+  /** How many times yet the world is out of the Worker's reach. */
+  const away = { times: 0 };
+  const retire = async (retired: readonly string[]): Promise<void> => {
+    if (away.times > 0) {
+      away.times -= 1;
+      throw new Error('The world answered 500');
+    }
+    await Promise.resolve(marks.push([...retired]));
+  };
   const ask: AskAccount = async (address, command) => {
     const after = answered(records.get(address) ?? EMPTY_RECORD, command);
     records.set(address, after.record);
@@ -62,11 +73,11 @@ function worker() {
         headers: { Origin: origin, 'Content-Type': 'application/json' },
         body: method === 'POST' ? JSON.stringify(body) : null,
       }),
-      { secret: SECRET, ask, now: NOW, log },
+      { secret: SECRET, ask, retire, now: NOW, log },
     );
   const session = async (key: string) =>
     SESSION.parse(await (await call('/session', { token, key })).json());
-  return { records, call, session, lines };
+  return { records, call, session, lines, marks, away };
 }
 
 describe('answer', () => {
@@ -106,6 +117,26 @@ describe('answer', () => {
     const old = await call('/session', { token, key: keyOf(1) });
     assert.deepEqual(REFUSAL.parse(await old.json()), { reason: 'retired' });
     assert.notEqual((await session(keyOf(2))).publicId, before.publicId);
+  });
+
+  it('ends the sessions of the key it forgets, and of no other', async () => {
+    const { call, session, marks } = worker();
+    const markIn = async (key: string) =>
+      (await opened(SECRET, (await session(key)).session, NOW))?.mark;
+    const first = await markIn(keyOf(1));
+    assert.equal(await markIn(keyOf(1)), first);
+    await call('/forget', { token });
+    assert.deepEqual(marks, [[first]]);
+    assert.notEqual(await markIn(keyOf(2)), first);
+  });
+
+  it('ends them on the next try where the world was out of reach', async () => {
+    const { call, session, marks, away } = worker();
+    await session(keyOf(1));
+    away.times = 1;
+    assert.equal((await call('/forget', { token })).status, 500);
+    assert.equal((await call('/forget', { token })).status, 204);
+    assert.equal(marks.flat().length, 1);
   });
 
   it('keeps no Google account ID, only keyed hashes of it', async () => {

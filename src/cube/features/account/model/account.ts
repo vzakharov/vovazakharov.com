@@ -6,7 +6,7 @@ import { forgotten, opened } from './backend';
 import { dropKey, freshKey, keepKey, keptKey } from './drive';
 import { askGoogle } from './google';
 import type { Identity } from './identity';
-import { remember, rememberedIdentity, storage } from './stored';
+import { dropWallets, remember, rememberedIdentity, storage } from './stored';
 
 /** What Google's answer is for: signing in, or deleting the player's data. */
 type Intent = 'enter' | 'erase';
@@ -97,6 +97,7 @@ export function boot(): void {
   booted = true;
   store = storage();
   held = { ...held, storable: store !== null };
+  if (store !== null) dropWallets(store);
   const kept = store === null ? null : rememberedIdentity(store);
   if (kept === null) hold(held);
   else enter(kept);

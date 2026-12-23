@@ -1,1 +1,1 @@
-export { opened, sealed } from './session';
+export { type Bearer, markOf, opened, sealed, SESSION_MS } from './session';

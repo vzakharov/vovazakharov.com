@@ -13,7 +13,9 @@ import {
   type Writing,
 } from '@/cube/shared/backend-protocol';
 
-import { entry, gift, place, waiting } from './table';
+import { SESSION_MS } from '@/cube-backend/shared/session';
+
+import { entry, gift, place, retired, waiting } from './table';
 
 /** What a day's gift is, and the most a player may have and still be given it. */
 const DAILY_GIFT = 100;
@@ -155,6 +157,21 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       db.insert(place)
         .values({ account, ...at })
         .onConflictDoUpdate({ target: place.account, set: at })
+        .run();
+    },
+
+    /** Whether the cube key of `mark` is retired. */
+    isRetired: (mark: string): boolean =>
+      db.select().from(retired).where(eq(retired.mark, mark)).get() !==
+      undefined,
+
+    /** Retires the cube key of `mark`, as of `now`. */
+    retire: (mark: string, now: number): void => {
+      db.delete(retired).where(lte(retired.until, now)).run();
+      const until = now + SESSION_MS;
+      db.insert(retired)
+        .values({ mark, until })
+        .onConflictDoUpdate({ target: retired.mark, set: { until } })
         .run();
     },
 
