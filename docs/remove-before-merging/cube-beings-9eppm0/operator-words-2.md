@@ -164,3 +164,9 @@ are to be safe from them.)
 
 > anther small one: when cubles are spent, there should be some visual
 > indication showing this as usually in games
+
+> > Every hunter already chasing you will stop at once
+>
+> and (before we implement differently), what will they do next? just stop?
+>
+> side question, in "cheated_to" mode, does any of this work?
