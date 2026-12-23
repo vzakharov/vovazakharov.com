@@ -2,15 +2,16 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  arrivedOn,
   decodeAddress,
   encodeAddress,
   planted,
   type Purse,
   roomAt,
 } from '@/cube/entities/world';
-import { arrivedOn, EYE_HEIGHT } from '@/cube/features/player';
+import { EYE_HEIGHT } from '@/cube/features/player';
 
-import { backFrom, carriedTo, nearestRoom, risenFrom } from './rising';
+import { backFrom, carriedTo, homeTo, nearestRoom, risenFrom } from './rising';
 
 const nearest = (from: string, ...rooms: string[]) =>
   nearestRoom(
@@ -54,7 +55,9 @@ describe('risenFrom', () => {
   });
 
   it('stands in the room bought', () => {
-    const { ashore, pose } = risenFrom(roomAt('9/1/1'), purse('8/3/4'));
+    const risen = risenFrom(roomAt('9/1/1'), purse('8/3/4'));
+    const { ashore, pose } = risen;
+    assert.deepEqual(risen, homeTo(roomAt('8/3/4'), MOUNT));
     assert.equal(ashore, null);
     assert.deepEqual([pose.n, pose.x, pose.y], [8, 3n, 4n]);
   });

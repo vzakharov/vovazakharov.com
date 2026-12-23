@@ -207,6 +207,20 @@ export const isHunting = (life: Life): boolean =>
   (life.being.state === 'hunting' || life.being.state === 'lunging') &&
   !isHomeward(life);
 
+/** Whether `life` has its quarry within a lunge at `now`, or is in the middle of one. */
+export function isUpon(life: Life, senses: Senses, now: number): boolean {
+  const { quarry, being, plan } = life;
+  if (!isHunting(life) || quarry === null) return false;
+  if (being.state === 'lunging') return true;
+  const at = sampled(plan.course, now);
+  const gait = { ...gaitOf(life), sidesPerSecond: PACE.lunging };
+  return (
+    isAfoot(at) &&
+    distance(at, quarry) <= LUNGE.from &&
+    closeBy(senses.rolled, at, quarry, gait, now) !== null
+  );
+}
+
 /** `life` with a lunge that lost its quarry given up. */
 const settled = (life: Life, now: number): Life =>
   life.being.state === 'lunging'

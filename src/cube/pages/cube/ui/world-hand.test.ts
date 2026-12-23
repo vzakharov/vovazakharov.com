@@ -1,13 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { matchPriceOf } from '@/cube/entities/world';
-import {
-  type Aim,
-  arrivedOn,
-  type Player,
-  standingAt,
-} from '@/cube/features/player';
+import { arrivedOn, matchPriceOf } from '@/cube/entities/world';
+import { type Aim, type Player, standingAt } from '@/cube/features/player';
 
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import { NOBODY_SIGNED_IN } from '../lib/nobody';

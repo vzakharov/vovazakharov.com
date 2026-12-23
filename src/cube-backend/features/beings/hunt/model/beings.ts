@@ -22,6 +22,7 @@ import {
   isHomeward,
   isHunting,
   isSettling,
+  isUpon,
   type Lit,
   lookedAt,
   toldOf,
@@ -61,6 +62,8 @@ export type Beings = {
   parted: (account: string) => void;
   /** Whether anything hunts `account` now. */
   isHunted: (account: string) => boolean;
+  /** Whether one that hunts `account` is within a lunge of it at `now`, or lunging: a step is the end of them. */
+  isStoodBy: (account: string, now: number) => boolean;
   /**
    * Brings every being to `now` and shows those in sight. The answer is when
    * to call it next at the latest, null for never. Until then only a page
@@ -222,6 +225,12 @@ export function beingsOf({
       whole(() =>
         [...lives.values()].some(
           (life) => life.by === account && isHunting(life),
+        ),
+      ),
+    isStoodBy: (account, now) =>
+      whole(() =>
+        [...lives.values()].some(
+          (life) => life.by === account && isUpon(life, senses, now),
         ),
       ),
     tick: (now) =>

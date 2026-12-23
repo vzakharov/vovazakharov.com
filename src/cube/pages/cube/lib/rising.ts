@@ -1,6 +1,14 @@
 import type { Death, Location } from '@/cube/shared/backend-protocol';
-import { type Purse, type Room, roomAt, roomKey } from '@/cube/entities/world';
-import { arrivedOn, EYE_HEIGHT } from '@/cube/features/player';
+import {
+  arrivedHome,
+  arrivedOn,
+  type Purse,
+  type Room,
+  roomAt,
+  roomKey,
+  type SignMount,
+} from '@/cube/entities/world';
+import { EYE_HEIGHT } from '@/cube/features/player';
 
 import { eyeOf } from './dying';
 import type { Start } from './start';
@@ -46,6 +54,12 @@ export const carriedTo = (room: Room): Start => ({
   ashore: null,
 });
 
+/** A walk that starts in the player's own `room`, before the `board` that says so. */
+export const homeTo = (room: Room, board: SignMount): Start => ({
+  ...carriedTo(room),
+  pose: arrivedHome(room, board),
+});
+
 /** Where a page opened by somebody dead starts: where they died, which no URL is to keep. */
 export function fallenAt(death: Death): Start {
   const pose = eyeOf(death.pose);
@@ -82,10 +96,6 @@ export function risenFrom(room: Room, purse: Purse | null): Start {
   if (nearest === null) {
     return { ...carriedTo(arrivedOn(1)), ashore: 'asleep' };
   }
-  const home = carriedTo(nearest);
-  const board = own.get(roomKey(nearest))?.at;
-  if (board === undefined) return home;
-  const { u, v } = home.pose;
-  const yaw = Math.atan2(board.v - v, board.u - u);
-  return { ...home, pose: { ...home.pose, yaw } };
+  const board = own.get(roomKey(nearest));
+  return board === undefined ? carriedTo(nearest) : homeTo(nearest, board);
 }

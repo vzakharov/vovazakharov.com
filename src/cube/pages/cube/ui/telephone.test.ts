@@ -5,9 +5,9 @@ import { setTimeout as pause } from 'node:timers/promises';
 import { pathHash } from '@/dice/shared/roll';
 
 import type { Rendering } from '@/cube/shared/lib/rendering';
-import { planted, settingOf, traits } from '@/cube/entities/world';
+import { arrivedOn, planted, settingOf, traits } from '@/cube/entities/world';
 import { phoneIn } from '@/cube/features/happenings';
-import { arrivedOn, plantedWalls, standingAt } from '@/cube/features/player';
+import { plantedWalls, standingAt } from '@/cube/features/player';
 import { callFor } from '@/cube/features/voice';
 
 import { telephone } from './telephone';
