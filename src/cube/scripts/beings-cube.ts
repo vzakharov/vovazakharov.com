@@ -33,6 +33,12 @@ import {
   type Someone,
   someoneAt,
 } from '@/cube/features/happenings';
+import {
+  glowOf,
+  handsOf,
+  type Player,
+  standingAt,
+} from '@/cube/features/player';
 
 import {
   type SheetFrame,
@@ -111,6 +117,8 @@ function eyeOn(
 type Shot = Timed & {
   someone: Someone;
   eye: Pose;
+  /** Whether whoever looks holds a match alight. */
+  byMatch?: boolean;
 };
 
 const NOW = FROM * 1000;
@@ -208,6 +216,12 @@ const SHOTS: readonly Shot[] = [
   staged('hunting-side', SERVICE, HUNT, aged('hunting', 9), SIDE),
   staged('hunting-dark', GARAGE, HUNT, aged('hunting', 9)),
   staged('hunting-attic', ATTIC, HUNT, aged('hunting', 9)),
+  staged('attic-lit', ATTIC, RUN, aged('lit', 2)),
+  {
+    ...staged('attic-lit-by-match', ATTIC, RUN, aged('lit', 2)),
+    byMatch: true,
+  },
+  { ...staged('attic-by-match', ATTIC, IDLING, undefined), byMatch: true },
   // As the victim sees it come, in a lit room and in the dark.
   ...[0.7, 0.36, 0.26, 0.22, 0.18].flatMap((away) => {
     const from = { away, aside: 0.01 };
@@ -240,12 +254,24 @@ const SHEETS = [
   phases('phases-hunt', 0.34, 'hunting'),
 ];
 
-const seen = ({ someone, instant, eye }: Shot): SheetFrame['staged'] => {
+const seen = ({
+  someone,
+  instant,
+  eye,
+  byMatch = false,
+}: Shot): SheetFrame['staged'] => {
   const light = firelightOf(someone, instant);
+  const player: Player = {
+    ...standingAt(eye),
+    match: byMatch
+      ? { state: 'lit', stateFor: 2, handsUp: 1, away: false }
+      : null,
+  };
   return [
     eye,
     {
-      moving: someoneAt(someone, instant),
+      moving: [...someoneAt(someone, instant), ...handsOf(player)],
+      handLight: glowOf(player),
       fires: light === null ? [] : [light],
     },
   ];
