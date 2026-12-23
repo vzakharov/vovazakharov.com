@@ -56,12 +56,8 @@ jobs:
           jq -n '{CUBE_SECRET: env.CUBE_SECRET}' > "$secrets"
           pnpm worker:cube --env=preview --secrets-file "$secrets"
 
-      - name: Bake the preview world's ledger
-        if: env.SITE == 'vova'
-        uses: ./.github/actions/bake-cube-ledger
-        with:
-          branch: ledger-preview
-
+      # The cube's ledger is not baked: the preview's world can be reset, and a
+      # page that started from a copy made before would show sold what no longer is.
       - name: Build
         env:
           NEXT_PUBLIC_CUBE_BACKEND: ${{ vars.CUBE_BACKEND_PREVIEW_URL }}
