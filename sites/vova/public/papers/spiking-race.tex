@@ -108,7 +108,7 @@
   writes depends much more on how busy they get than on whether the weights got
   there in big steps or small ones. If every spike in the way costs a racer
   time, those who all take the same routes slow themselves down, and with a high
-  enough price they hardly harm the model any more. A team goes around the
+  enough price they hardly harm the model. A team goes around the
   traffic and ruins the model all the same, even in a crowd of 300 others, unless
   the price is high and it cannot see where the traffic is. In our playable demo,
   on a small made-up network, the busiest way across is the fastest until a few
@@ -184,9 +184,10 @@ model has 3,072. Six findings stand out.
     every spike in the way costs a racer time, routes that everyone takes hold
     back their own racers, and at a high enough price the model writes almost as
     well after 200 words as before. A team that sees the traffic goes around it.
-    Even a price of ten clear neurons a spike only softened the harm, and 300
-    other racers beside the team did not help. In the demo, a busy route is the
-    fastest only until a few finished runs have filled it with spikes.
+    Even making each spike cost as much time as ten silent neurons only softened
+    the harm, and 300 other racers beside the team did not help. In the demo, a
+    busy route is the fastest only until a few finished runs have filled it with
+    spikes.
 \end{itemize}
 
 \section{Background and related work}
@@ -284,10 +285,10 @@ has arrived. You wait at it while spikes come in (Figure~\ref{fig:riding}, left)
 White ones fill its ring and black ones empty it. When the ring is full, the
 neuron fires, sending a train of spikes down every wire at once, and you leave
 right behind them, on the wire of your choice. The busier the neuron and the
-wider the wire, the longer the train. It will not keep you for
-long: the time you wait counts towards the ring too, for you alone, and at the
-demo's normal speed you never wait more than five and a half seconds. That time
-adds no charge to the neuron, so it does not fire because of it.
+wider the wire, the longer the train. No neuron will keep you for long: the time
+you wait counts towards the ring too, for you alone, and at the demo's normal
+speed you never wait more than five and a half seconds. That time adds no charge
+to the neuron, so it does not fire because of it.
 
 \paragraph{Spikes are in your way and on your side.}
 You ride about twice as fast as they do. Running into one slows you down, and you
@@ -437,15 +438,17 @@ gate's own input and state. Nobody passes back an error, and nothing pulls the
 weights back to where they started. We set $\eta$ by hand, to 0.3 and to 0.1.
 
 \paragraph{Collisions.}
-In the experiments so far spikes hold nobody up. In the last ones they do, as in
+In most of the experiments spikes hold nobody up. In the last ones they do, as in
 the game. A gate that sends $n$ spikes for a word takes a racer $1+cn$ times as
 long to get through as one that sends none, whichever sign the spikes have, and
 a run takes as long as its 18 gates together. The penalty $c$ is 0.3, 1, 3 or 10.
 A word lasts as long as the quickest run, so a racer held up to twice that
-finishes on every other word, and teaches half as often. Racers see the traffic
-and avoid it where they can: aimless ones prefer the quicker of two gates that
-are otherwise alike, and a team puts its 400 spikes where they help the most for
-the time they take.
+finishes on every other word, and teaches half as often. When we follow racers
+who all take the same routes, we assume that the quickest run is somebody else's,
+on a route with no spikes in the way. The other racers see the traffic and avoid
+it where they can: aimless ones prefer the quicker of two gates that are
+otherwise alike, and a team puts its 400 spikes where they help the most for the
+time they take.
 
 \paragraph{A team in a crowd.}
 A team that races alone writes every word. In these runs it races beside the 300
@@ -749,8 +752,8 @@ A team is another matter, and first of all a crowd around it does not protect th
 model. With 300 aimless racers beside it and nothing to slow anybody down, either
 team leaves the model at least as badly off as it did alone
 (Table~\ref{tab:wear}), and it makes no clear difference whether it wins half of
-the words or a tenth. The harm is in the lessons, and it gives as many of those
-whatever it wins.
+the words or a tenth. The harm is in the lessons, and it gives about as many of
+those either way.
 
 Collisions wear a team down but do not stop it. At the largest penalty surprise
 ends between 1.66 and 1.86, rather than around 3 with no penalty, and all 24
@@ -759,7 +762,7 @@ gets around the traffic. It is not tied to twenty routes but has 36,864 gates to
 choose from, and plenty of the ones that help are quiet. At the largest penalty,
 where a single spike takes as long as ten clear gates, the new-word team's runs
 still last only one and a half words, and it gives 44,000 lessons where it gave
-64,000. The crowd, which picks its gates with less choice, is held up more, so
+64,000. The crowd, which is less choosy about its gates, is held up more, so
 the team even wins more often: 101 words out of 160, against 81.
 
 What the team sees is what saves it. One that picks its gates as if there were no
@@ -796,7 +799,7 @@ Never jumps & 89 & 77 & 75 \\
 
 In the demo it does, and more the longer the route is used
 (Table~\ref{tab:bots}). At normal traffic, computer players that head for the
-busiest neuron are no faster over a whole race than those that head for the
+busiest neuron are about as fast over a whole race as those that head for the
 quietest, but they do not start out even. A follower of traffic that jumps over
 every spike needs 45 seconds for its first word and 55 for its fourth, and one
 that never jumps needs 66 for its first and 77 for its third. On the quietest
@@ -818,8 +821,8 @@ gets busier because it was used. The place where you did well last time is more
 crowded with spikes when you come back, and they slow you down. In the
 simulations, where a spike costs enough, that alone keeps racers who all take the
 same routes from wrecking the model, since every run they finish there makes the
-next one longer. In the
-demo it takes a busy route about three words to lose its lead.
+next one longer. In the demo it takes a busy route about three words to lose its
+lead.
 
 \paragraph{Who writes the sentences?}
 Most racers only want to get across first, and have no reason to care which word
@@ -836,10 +839,10 @@ aim better than any player could and have no taste at all, so their results are
 close to the worst case for the same number of spikes. What works against them in
 the design is that lessons need finished runs, which take time and skill. Neither
 other players nor collisions stopped a team in our runs, unless it could not see
-the traffic. A player of the demo sees the spikes a layer or two ahead, which is
-less than the one team knows and more than the other. None of this has been tested against
-people who mean it, and keeping a copy of last week's weights to fall back on
-would be sensible all the same.
+the traffic. A player of the demo sees the spikes a layer or two ahead: less than
+the teams that go around the traffic know, and more than the one that cannot see
+it. None of this has been tested against people who mean it, and keeping a copy
+of last week's weights to fall back on would be sensible all the same.
 
 \paragraph{What the demo gets wrong on purpose.}
 The model lights up nearly everywhere within five ticks, and each of its gates
@@ -885,10 +888,11 @@ players are simple. They look one neuron ahead and never hurry or hold back.
 \section{Further work}
 
 \paragraph{What stops a team?}
-Collisions stopped only one that could not see the traffic. Try a team that sees
-one layer ahead, as a player does. Try also limiting how far a gate's weights may
-move from where they started, or how many gates one finished run may teach, and
-count the words each allows before surprise has risen by a tenth of a bit.
+Collisions stopped only a team that could not see the traffic. Try one that sees
+a layer or two ahead, as a player does. Try also limiting how far a gate's
+weights may move from where they started, or how many gates one finished run may
+teach, and count the words each allows before surprise has risen by a tenth of a
+bit.
 
 \paragraph{Does slow forgetting help?}
 Let every weight drift back a little towards where it started, slowly enough that

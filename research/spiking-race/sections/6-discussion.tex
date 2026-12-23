@@ -6,8 +6,8 @@ gets busier because it was used. The place where you did well last time is more
 crowded with spikes when you come back, and they slow you down. In the
 simulations, where a spike costs enough, that alone keeps racers who all take the
 same routes from wrecking the model, since every run they finish there makes the
-next one longer. In the
-demo it takes a busy route about three words to lose its lead.
+next one longer. In the demo it takes a busy route about three words to lose its
+lead.
 
 \paragraph{Who writes the sentences?}
 Most racers only want to get across first, and have no reason to care which word
@@ -24,10 +24,10 @@ aim better than any player could and have no taste at all, so their results are
 close to the worst case for the same number of spikes. What works against them in
 the design is that lessons need finished runs, which take time and skill. Neither
 other players nor collisions stopped a team in our runs, unless it could not see
-the traffic. A player of the demo sees the spikes a layer or two ahead, which is
-less than the one team knows and more than the other. None of this has been tested against
-people who mean it, and keeping a copy of last week's weights to fall back on
-would be sensible all the same.
+the traffic. A player of the demo sees the spikes a layer or two ahead: less than
+the teams that go around the traffic know, and more than the one that cannot see
+it. None of this has been tested against people who mean it, and keeping a copy
+of last week's weights to fall back on would be sensible all the same.
 
 \paragraph{What the demo gets wrong on purpose.}
 The model lights up nearly everywhere within five ticks, and each of its gates
@@ -73,10 +73,11 @@ players are simple. They look one neuron ahead and never hurry or hold back.
 \section{Further work}
 
 \paragraph{What stops a team?}
-Collisions stopped only one that could not see the traffic. Try a team that sees
-one layer ahead, as a player does. Try also limiting how far a gate's weights may
-move from where they started, or how many gates one finished run may teach, and
-count the words each allows before surprise has risen by a tenth of a bit.
+Collisions stopped only a team that could not see the traffic. Try one that sees
+a layer or two ahead, as a player does. Try also limiting how far a gate's
+weights may move from where they started, or how many gates one finished run may
+teach, and count the words each allows before surprise has risen by a tenth of a
+bit.
 
 \paragraph{Does slow forgetting help?}
 Let every weight drift back a little towards where it started, slowly enough that
