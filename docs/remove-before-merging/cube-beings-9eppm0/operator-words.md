@@ -380,3 +380,7 @@ On the preview, before he had found a match:
 > looking. Also: any way to get cubles? :)
 
 > also: are my mutations of the world permanent?
+
+Told that mannequins come and go, so that a link is good for some minutes only:
+
+> I thought they re-appear in more or less the same spots, no?
