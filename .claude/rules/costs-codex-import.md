@@ -7,9 +7,9 @@ paths:
 
 # Import a Codex session
 
-Keep the JSONL export outside git. The importer publishes aggregate counts and
-the description and reasons you supply. Leave private details out of them. Check
-the current roles and grades before writing the estimate.
+Keep the JSONL export outside git. The ledger publishes the subject and staffing
+reasons alongside the counts, so omit private details. Check the current roles
+and grades before estimating.
 
 ```sh
 python3 .claude/costs/ledger.py fetch
@@ -22,16 +22,16 @@ Follow the [human-hour rules](costs-estimates.md) for every thread. The subject
 names the result as a conventional commit in at most 72 characters. Omit a scope
 that would just repeat the branch. For each role and grade, justify the hours,
 specialty and seniority in at most 280 characters. The `added` roles in the
-rates table specify the work and required grade. A task can take several people.
-Count each person's share once across the parent and delegated threads. Size the
-work independently of model speed or retries.
+rates table specify the work and required grade. Count each person's share once
+across the parent and delegated threads. Estimate human effort independently of
+model speed or retries.
 
 ```sh
 python3 .claude/costs/import_codex.py ~/rollout.jsonl \
   --branch codex/island-water --pr 307 \
   --subject "fix: stabilize water reflections at the shore" \
-  --part 2 senior graphics-programmer "Two hours covers tracing the ray cutoff and comparing shader paths at low angles." \
-  --part 1 middle qa "A tester can check the fixed viewpoints and shoreline crossings in an hour."
+  --part 2 senior graphics-programmer "A shader specialist needs two hours to trace the ray cutoff across both rendering paths." \
+  --part 1 middle qa "The fixed viewpoints let one tester verify shoreline crossings on both paths in an hour."
 ```
 
 Check the preview, including `estimate.subjectLine`, `estimate.parts`,
@@ -44,20 +44,20 @@ on the work branch. To check a specific thread after the push, use
   covers only the operator's words. For wrapped messages, delegated tasks or
   counter-only exports, supply `--chat-words N` using the thread's human
   messages and `lib.words.count_words`. Exclude injected context and parent
-  briefs. Use zero only when there were no human words. For exported reviews and
-  board comments, [record the posts](costs-report.md) before the import. Pipe
-  the map of post IDs to bodies to
+  briefs. Use zero only when there were no human words.
+- Before importing, [record human posts](costs-report.md) from exported reviews
+  and board threads. Pipe a JSON map of post IDs to bodies to
   `python3 .claude/costs/post_words.py --session "codex-$thread_id"`, adding
   `--kind thread` for board comments.
 - Import after committing the work. The line count uses the committed diff from
   the merge base with `origin/main`, excluding session copies. From another
   branch or a detached checkout, give `--work-head <commit>` for the session's
   last revision. The original branch name still goes in `--branch`.
-- When scope changes, resubmit the full subject and parts. You can also add
-  missing details to an existing row this way at unchanged usage. Older
-  cost-only commands preserve existing annotations but cannot complete a new
-  row. If usage is unavailable, report the gap and the work estimate separately.
-  Never manufacture counters from a transcript.
+- To revise an estimate or fill missing fields, resubmit the subject and all
+  parts, even at unchanged usage. A cost-only import preserves existing
+  annotations but leaves new rows incomplete. If usage is unavailable, report
+  the gap and the work estimate separately. Never manufacture counters from a
+  transcript.
 
 ## Usage sources
 

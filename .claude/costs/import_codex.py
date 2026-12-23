@@ -164,7 +164,7 @@ def imported(text: str, prices: PriceTable, *, branch: Optional[str] = None,
 
 
 def rollout_words(text: str) -> int:
-    """Count only the human message event, never its response_item copy."""
+    """Run after `imported` validates the payloads. `response_item` repeats the user's message."""
     words = None
     for where, _, record in json_lines(text, "Codex"):
         if record.get("type") not in ("session_meta", "event_msg"):
@@ -185,7 +185,6 @@ def rollout_words(text: str) -> int:
 
 
 def describe_work(row: SessionCost, text: str, args: argparse.Namespace) -> None:
-    """Fill the same estimate and contribution fields the landing check reads."""
     if not args.subject or not args.part:
         raise ShapeError("Give --subject and at least one --part together.")
     parts = parts_of(args.part)
@@ -229,7 +228,7 @@ def reconcile(before: str, incoming: str) -> str:
         return before
     old.prs = prs
     if new.estimate is not None:
-        # A re-import of the same work must not create a timestamp-only commit.
+        # Preserve the timestamp so an identical import leaves the ledger unchanged.
         if old.estimate is None or replace(new.estimate, at=old.estimate.at) != old.estimate:
             old.estimate = latest(old.estimate, new.estimate)
         old.branch_lines = new.branch_lines

@@ -91,7 +91,7 @@ class CodexImport(unittest.TestCase):
             self.assertNotIn("private request", preview.stdout)
             self.assertEqual(clone.git("ls-remote", "origin", "cost-ledger"), "")
 
-            # First annotate an existing cost-only row, then revise the work at identical usage.
+            # Adding an estimate at unchanged usage creates one commit, even if repeated.
             for flags in ([], args, args):
                 result = clone.submit(*flags, "--append")
                 self.assertEqual(result.returncode, 0, result.stderr)
