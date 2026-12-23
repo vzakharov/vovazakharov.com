@@ -41,6 +41,7 @@ export {
   type Death,
   type Denial,
   DENIALS,
+  MATCH_BURNS_FOR,
   NEWS,
   type News,
 } from './world';
