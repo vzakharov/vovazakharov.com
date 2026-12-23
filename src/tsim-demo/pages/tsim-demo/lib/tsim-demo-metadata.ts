@@ -1,3 +1,5 @@
+import 'server-only';
+
 import { PAGE_ROUTES } from '@/kernel/shared/config';
 import { constructMetadata } from '@/kernel/shared/seo/index.server-only';
 

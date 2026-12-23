@@ -26,6 +26,8 @@ export default {
     'src/clip/widgets/meadow-party/index.ts',
     // `src/tsim-demo/scripts/shoot-tsim.ts` does so with the paper's pictures.
     'src/tsim-demo/scripts/lib/stills.ts',
+    // `build-tsim-artifact.ts` bundles it in place of `next/font/google`, by path.
+    'src/tsim-demo/scripts/lib/google-fonts.ts',
     // A branch's one-off scripts, run by hand and swept by `/finalize`.
     'docs/remove-before-merging/**/*.ts',
     // Run by `scripts/vet-test.sh`, which hands node the files rather than a
