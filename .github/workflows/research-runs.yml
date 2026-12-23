@@ -1,5 +1,5 @@
 name: Research runs
-run-name: Research runs · ${{ inputs.only || 'wear,route' }}
+run-name: Research runs · ${{ inputs.only || 'all' }}
 
 # The spiking-race paper's experiments, spread over runners by hand. Each part
 # uploads its rows, which `run_all.py rows=<dir>` gathers into results.jsonl.
@@ -10,10 +10,6 @@ on:
         description: Scripts to rerun, comma-separated; empty runs them all
         type: string
         default: ''
-  # One-shot bootstrap, removed once it has registered the workflow.
-  push:
-    branches: [claude/price-newest-opus-w92ui0]
-    paths: ['.github/workflows/research-runs.yml']
 
 permissions:
   contents: read
@@ -50,13 +46,15 @@ jobs:
 
       - name: Part ${{ matrix.part }} of the experiments
         env:
-          ONLY: ${{ inputs.only || (github.event_name == 'push' && 'wear,route' || '') }}
+          ONLY: ${{ inputs.only }}
           PART: ${{ matrix.part }}/${{ strategy.job-total }}
         run: python "$CODE/run_all.py" 2 "only=$ONLY" "part=$PART" "out=$CODE/rows"
 
+      # A part has nothing to run when `only` names fewer experiments than
+      # there are parts; `run_all.py rows=` counts what it gathers.
       - name: Upload the rows
         uses: actions/upload-artifact@v4
         with:
           name: rows-${{ matrix.part }}
           path: ${{ env.CODE }}/rows
-          if-no-files-found: error
+          if-no-files-found: ignore
