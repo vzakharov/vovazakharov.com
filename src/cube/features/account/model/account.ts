@@ -1,7 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Refusal } from '@/cube/shared/backend-protocol';
-import type { SignMount } from '@/cube/entities/world';
+import type { SignMount, Wallet } from '@/cube/entities/world';
 
 import { forgotten, opened } from './backend';
 import { dropKey, freshKey, keepKey, keptKey } from './drive';
@@ -15,13 +15,7 @@ import {
   storedWallet,
   storeWallet,
 } from './stored';
-import {
-  credited,
-  EMPTY_WALLET,
-  giftOf,
-  type Wallet,
-  withRoom,
-} from './wallet';
+import { credited, EMPTY_WALLET, giftOf, withRoom } from './wallet';
 
 /** What Google's answer is for: signing in, or deleting the player's data. */
 type Intent = 'enter' | 'erase';

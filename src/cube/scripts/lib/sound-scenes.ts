@@ -12,17 +12,19 @@ import {
   type Scene,
 } from '@/cube/features/sound';
 
-/** A stretch of the hour heard along some path, and what it is in words. */
-type Told = Timed & {
+/** What a scene lasts, and what is heard in it, for the report. */
+export type Told = Timed & { told: string };
+
+/** A stretch of the hour heard along some path. */
+type OutsideScene = Told & {
   /** Seconds into the hour it begins. */
   begins: number;
   mixAt: (seconds: number) => OutsideMix;
   /** Where on the island the ear is, or the opening it hears through. */
   earAt: (seconds: number) => Vec2;
-  told: string;
 };
 
-export type Scenes = Record<string, Told>;
+export type Scenes = Record<string, OutsideScene>;
 
 /** Where the bench stands: the cube's middle, the waking spot, the ladder's foot. */
 type Places = Record<'cube' | 'waking' | 'ladder', Vec2>;

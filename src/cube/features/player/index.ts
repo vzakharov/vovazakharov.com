@@ -28,6 +28,7 @@ export {
   STILL,
   swingingOf,
   takenOf,
+  WALK_STRIDE,
 } from './body';
 export { grippingHand } from './hand';
 export { handsOf } from './hands';

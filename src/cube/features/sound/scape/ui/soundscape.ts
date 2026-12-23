@@ -5,87 +5,73 @@ import { pathHash } from '@/dice/shared/roll';
 
 import type { Sound } from '@/cube/shared/lib/acoustics';
 
+import { type Beds, bedsOf } from '../../beds';
+import type { Following } from '../../bodies';
 import { type Mix, samplesOf, type SoundCue, voicedOf } from '../../cues';
-import { type Beds, bedsOf, type OutsideMix } from '../../outdoors';
-import { air, hum, impulse } from '../model/tone';
-import { type Outdoors, outdoorsOf, renderInPieces } from './outdoors';
+import { piecework } from '../../dsp';
+import { type OutsideMix, SOUND_LAYERS } from '../../outdoors';
+import { air, hum, impulse, ROOM_LEVELS } from '../model/tone';
+import { bufferOf } from './buffer';
+import { followerOf } from './follower';
+import { type Outdoors, outdoorsOf } from './outdoors';
 
 /** How `play` places its samples; what is left out is full, centred and dry. */
 type Played = Partial<Mix>;
 
 /** Everything heard in the cube but speech. */
-type Soundscape = CanDispose & {
-  /** From a user gesture: makes the audio context, or resumes it. */
-  unlock: () => void;
-  /**
-   * The floor's sound and the body's scale on it. A different sound
-   * crossfades the room tone and its reverb over a second; the same one is
-   * free, so a frame may call this.
-   */
-  setPlace: (sound: Sound, scale: number) => void;
-  /**
-   * Heard only once unlocked: a cue belongs to its moment and is not kept.
-   * `into` is how many seconds of it went by before the ear came.
-   */
-  cue: (cue: SoundCue, into?: number) => void;
-  /**
-   * What is heard of the outside, `seconds` into the hour, or null where none
-   * of it is. A frame may call this; the first call that is not null starts
-   * making the outside's loops, a little a frame, sounding or not.
-   */
-  setOutside: (mix: OutsideMix | null, seconds: number) => void;
-  /** Samples made elsewhere — the voice's — through this room. */
-  play: (samples: Float32Array, sampleRate: number, how?: Played) => void;
-};
+type Soundscape = CanDispose &
+  Following & {
+    /** From a user gesture: makes the audio context, or resumes it. */
+    unlock: () => void;
+    /**
+     * The floor's sound and the body's scale on it. A different sound
+     * crossfades the room tone and its reverb over a second; the same one is
+     * free, so a frame may call this.
+     */
+    setPlace: (sound: Sound, scale: number) => void;
+    /**
+     * Heard only once unlocked: a cue belongs to its moment and is not kept.
+     * `into` is how many seconds of it went by before the ear came.
+     */
+    cue: (cue: SoundCue, into?: number) => void;
+    /**
+     * What is heard of the outside, `seconds` into the hour, or null where none
+     * of it is. A frame may call this; the first call that is not null starts
+     * making the outside's loops, a little a frame, sounding or not.
+     */
+    setOutside: (mix: OutsideMix | null, seconds: number) => void;
+    /** Samples made elsewhere — the voice's — through this room. */
+    play: (samples: Float32Array, sampleRate: number, how?: Played) => void;
+  };
 
-/** The whole mix's level. */
-const LOUDNESS = 0.8;
-
-/** The room tone's levels: the hum, and the air at `sound.air` of 1. */
-const HUM_LEVEL = 0.05;
-const AIR_LEVEL = 0.16;
-
-/** How much of the room tone goes through the reverb beside its dry self. */
-const TONE_REVERB = 0.5;
-
-/** How loud the reverb's return is. */
-const REVERB_LEVEL = 2.5;
+/** Seconds the room tone takes to close most of the way to a hush. */
+const HUSH_EASE = 0.3;
 
 /** Seconds a change of place takes. */
 const CROSSFADE = 1;
 
 /** A place's room tone and reverb, sounding. */
 type Place = {
-  /** What plays through this room's reverb is connected here. */
+  /** What plays through this room's reverb. */
   send: AudioNode;
   level: GainNode;
+  /** The room tone alone, which a hush takes down. */
+  tone: GainNode;
   loops: AudioBufferSourceNode[];
 };
 
 type Rig = {
   context: AudioContext;
   master: GainNode;
+  /** What goes from here goes through the reverb of whichever place is on. */
+  sends: GainNode;
+  /** The share of the room tone left sounding. */
+  toneLeft: number;
   place: Place | undefined;
 };
 
 /** The dice every sound's seed is drawn from. */
 const word = pathHash('0');
-
-function bufferOf(
-  context: BaseAudioContext,
-  channels: readonly Float32Array[],
-  rate: number,
-): AudioBuffer {
-  const buffer = context.createBuffer(
-    channels.length,
-    channels[0]?.length ?? 1,
-    rate,
-  );
-  for (const [channel, samples] of channels.entries()) {
-    buffer.getChannelData(channel).set(samples);
-  }
-  return buffer;
-}
 
 /** The air's loop, one for every place a context sounds: only its level differs. */
 const airs = new WeakMap<BaseAudioContext, AudioBuffer>();
@@ -103,18 +89,20 @@ function loopInto(
   context: BaseAudioContext,
   buffer: AudioBuffer,
   level: number,
-  outs: readonly AudioNode[],
+  out: AudioNode,
 ): AudioBufferSourceNode {
   const source = new AudioBufferSourceNode(context, { buffer, loop: true });
   const gain = new GainNode(context, { gain: level });
-  source.connect(gain);
-  for (const out of outs) gain.connect(out);
+  source.connect(gain).connect(out);
   source.start();
   return source;
 }
 
 /** `sound`'s room, silent until its level is raised. */
-function placeOf({ context, master }: Rig, sound: Sound): Place {
+function placeOf(
+  { context, master, sends, toneLeft }: Rig,
+  sound: Sound,
+): Place {
   const rate = context.sampleRate;
   const level = new GainNode(context, { gain: 0 });
   level.connect(master);
@@ -128,12 +116,15 @@ function placeOf({ context, master }: Rig, sound: Sound): Place {
       rate,
     ),
   });
-  const returned = new GainNode(context, { gain: REVERB_LEVEL });
+  const returned = new GainNode(context, { gain: ROOM_LEVELS.reverb });
   reverb.connect(returned).connect(level);
-  const toned = new GainNode(context, { gain: TONE_REVERB });
-  toned.connect(reverb);
+  sends.connect(reverb);
+  const tone = new GainNode(context, { gain: toneLeft });
+  tone.connect(level);
+  const toned = new GainNode(context, { gain: ROOM_LEVELS.toneReverb });
+  tone.connect(toned).connect(reverb);
   const loops = [
-    loopInto(context, airOf(context), AIR_LEVEL * sound.air, [level, toned]),
+    loopInto(context, airOf(context), ROOM_LEVELS.air * sound.air, tone),
   ];
   if (sound.hum > 0) {
     loops.push(
@@ -144,12 +135,12 @@ function placeOf({ context, master }: Rig, sound: Sound): Place {
           [hum(sound.hum, word(`hum/${sound.hum}`), rate)],
           rate,
         ),
-        HUM_LEVEL,
-        [level, toned],
+        ROOM_LEVELS.hum,
+        tone,
       ),
     );
   }
-  return { send: reverb, level, loops };
+  return { send: reverb, level, tone, loops };
 }
 
 function fade({ context }: Rig, place: Place, to: number): void {
@@ -164,6 +155,7 @@ function retire(rig: Rig, place: Place): void {
   const [first] = place.loops;
   first?.addEventListener('ended', () => {
     place.level.disconnect();
+    rig.sends.disconnect(place.send);
   });
   for (const loop of place.loops) {
     loop.stop(rig.context.currentTime + CROSSFADE);
@@ -183,8 +175,8 @@ export function createSoundscape(): Soundscape {
   let here: Sound | undefined;
   let size = 1;
   let cues = 0;
+  const works = piecework();
   let beds: Beds | undefined;
-  let stopRendering: (() => void) | undefined;
   let outdoors: Outdoors | undefined;
 
   function settle(): void {
@@ -203,7 +195,7 @@ export function createSoundscape(): Soundscape {
     into = 0,
   ): void {
     if (rig?.context.state !== 'running') return;
-    const { context, master, place } = rig;
+    const { context, master, sends } = rig;
     const source = new AudioBufferSourceNode(context, {
       buffer: bufferOf(context, [samples], rate),
       playbackRate,
@@ -236,7 +228,7 @@ export function createSoundscape(): Soundscape {
     const dry = new GainNode(context, { gain: loudness });
     placed.connect(dry).connect(master);
     const wet = new GainNode(context, { gain: loudness * reverb });
-    if (place !== undefined) placed.connect(wet).connect(place.send);
+    placed.connect(wet).connect(sends);
     source.addEventListener('ended', () => {
       dry.disconnect();
       wet.disconnect();
@@ -249,7 +241,7 @@ export function createSoundscape(): Soundscape {
       if (rig === undefined) {
         if (typeof AudioContext === 'undefined') return;
         const context = new AudioContext();
-        const master = new GainNode(context, { gain: LOUDNESS });
+        const master = new GainNode(context, { gain: ROOM_LEVELS.mix });
         // A landing over a ring over the hum stays under full scale.
         master
           .connect(
@@ -262,7 +254,13 @@ export function createSoundscape(): Soundscape {
             }),
           )
           .connect(context.destination);
-        rig = { context, master, place: undefined };
+        rig = {
+          context,
+          master,
+          sends: new GainNode(context),
+          toneLeft: 1,
+          place: undefined,
+        };
         settle();
       }
       rig.context.resume().catch(reportError);
@@ -291,7 +289,10 @@ export function createSoundscape(): Soundscape {
       }
       if (beds === undefined) {
         beds = bedsOf(word);
-        stopRendering = renderInPieces(beds);
+        // In the layers' order, so the surf is ready first.
+        for (const layer of SOUND_LAYERS) {
+          for (const loop of beds[layer]) works.add(loop);
+        }
       }
       if (rig?.context.state !== 'running') return;
       outdoors ??= outdoorsOf(rig.context, rig.master, beds);
@@ -300,8 +301,19 @@ export function createSoundscape(): Soundscape {
     play(samples, sampleRate, how = {}) {
       emit(samples, sampleRate, how);
     },
+    follow(strands) {
+      if (rig?.context.state !== 'running') return null;
+      const { context, master, sends } = rig;
+      return followerOf(context, { out: master, sends }, strands);
+    },
+    hush(left) {
+      if (rig === undefined || rig.toneLeft === left) return;
+      rig.toneLeft = left;
+      const { context, place } = rig;
+      place?.tone.gain.setTargetAtTime(left, context.currentTime, HUSH_EASE);
+    },
     dispose() {
-      stopRendering?.();
+      works.stop();
       rig?.context.close().catch(reportError);
       rig = undefined;
     },

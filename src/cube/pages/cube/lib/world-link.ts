@@ -1,10 +1,5 @@
-import type {
-  Asked,
-  Death,
-  Denial,
-  Purse,
-} from '@/cube/shared/backend-protocol';
-import type { Altered } from '@/cube/entities/world';
+import type { Asked, Death, Denial } from '@/cube/shared/backend-protocol';
+import type { Altered, Purse } from '@/cube/entities/world';
 
 /**
  * The page's end of the world players share: what it has heard of it, each

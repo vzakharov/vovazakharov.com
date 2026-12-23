@@ -33,6 +33,12 @@ type Timbre = {
   lilt: number;
   /** How unsteady the pitch and loudness are, 0 to 1: 1 is a living throat. */
   unsteady: number;
+  /**
+   * How torn it is, 0 to 1: every second cycle of the folds failing and the
+   * loudness shaking faster than an ear can follow, which is what tells a
+   * scream from a loud note. A voice that says nothing of it is whole.
+   */
+  rough?: number;
 };
 
 export type Voice = Timbre &
@@ -119,6 +125,27 @@ const someone = (n: number, dice: Dice): Timbre => {
     unsteady: 1,
   };
 };
+
+/**
+ * The voice of the mannequin rolled from `seed`, the same on whatever floor it
+ * has run to: a high tight throat, hollow-headed, and torn.
+ */
+export function mannequinVoice(seed: number): Voice {
+  const dice = diceOf(seed);
+  const high = dice('mannequin/pitch');
+  return {
+    source: 'throat',
+    hertz: span(210, 350, high),
+    tract: span(1.05, 1.4, dice('mannequin/tract')),
+    tempo: span(1, 1.2, dice('mannequin/pace')),
+    airy: span(0.05, 0.25, dice('mannequin/breath')),
+    lilt: 1,
+    unsteady: 1,
+    rough: span(0.35, 0.8, dice('mannequin/rough')),
+    piped: false,
+    seed,
+  };
+}
 
 /** Seeds apart from any floor's number, so the voices of a floor differ. */
 const APART = 1000;

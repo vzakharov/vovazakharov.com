@@ -11,19 +11,28 @@ import {
   planted,
   type Pose,
   roomKey,
+  settingOf,
   type Whereabouts,
 } from '@/cube/entities/world';
-import type { Cue } from '@/cube/features/player';
+import { type Cue, plantedWalls } from '@/cube/features/player';
 import {
   BEACH,
   bearingOf,
+  bodiesHeard,
   createSoundscape,
   heardFrom,
   type SoundCue,
   SOUNDING_ISLAND,
 } from '@/cube/features/sound';
-import { lineFor, type Moment, utter, voiceOf } from '@/cube/features/voice';
+import {
+  lineFor,
+  mannequinCries,
+  type Moment,
+  utter,
+  voiceOf,
+} from '@/cube/features/voice';
 
+import { beingHeard, type Body, gaits, showersNear } from '../lib/bodies-near';
 import { FIRST_ROOM } from '../lib/eye-room';
 import { rolledTraits } from './cube-mesh';
 import type { Heard } from './going-on';
@@ -35,8 +44,16 @@ export type Hearing = CanDispose & {
   body: (cues: readonly Cue[], at: Whereabouts) => void;
   /** A frame's share of the outside, for an eye at `at` at `nowMs` since the epoch. */
   outside: (at: Whereabouts, nowMs: number) => void;
-  /** A frame's room sounds, for an ear at `pose` at `nowMs` since the epoch. */
-  rooms: (heard: readonly Heard[], pose: Pose, nowMs: number) => void;
+  /**
+   * A frame's room sounds, for an ear at `pose` at `nowMs` since the epoch: the
+   * rooms' own, the beings' among `bodies`, and the showers', seen or not.
+   */
+  rooms: (
+    heard: readonly Heard[],
+    bodies: readonly Body[],
+    pose: Pose,
+    nowMs: number,
+  ) => void;
 };
 
 /** The rate the voice is said at. */
@@ -50,6 +67,9 @@ const OUTSIDE_EVERY = 50;
 
 /** Seconds a room sound's key is remembered after it began. */
 const KEY_SECONDS = 60;
+
+/** The rooms are out of earshot of the island. */
+const NO_BODIES = { beings: [], showers: [] };
 
 const word = pathHash(planted.seed);
 
@@ -86,6 +106,12 @@ function soundOf(cue: Cue, place: Sound): SoundCue | null {
  */
 export function hear(canvas: HTMLCanvasElement): Hearing {
   const scape = createSoundscape();
+  const following = bodiesHeard(scape, mannequinCries(VOICE_RATE));
+  const walking = gaits();
+  // A shower asks a room for its walls and its word, never for its hole.
+  const showers = showersNear((room) =>
+    settingOf(plantedWalls, rolledTraits, room, null),
+  );
   const unlock = (): void => {
     scape.unlock();
   };
@@ -125,13 +151,14 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
       }
     },
     outside: (at, nowMs) => {
+      if (isOutside(at)) following.hear(NO_BODIES, nowMs);
       const tick = performance.now();
       if (tick - outsideRead < OUTSIDE_EVERY) return;
       outsideRead = tick;
       const { seconds } = clockAt(nowMs);
       scape.setOutside(heardFrom(SOUNDING_ISLAND, at, seconds), seconds);
     },
-    rooms: (heard, pose, nowMs) => {
+    rooms: (heard, bodies, pose, nowMs) => {
       const now = nowMs / 1000;
       for (const [key, began] of played) {
         if (now - began > KEY_SECONDS) played.delete(key);
@@ -155,8 +182,20 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
           Math.max(0, now - sinceEpoch),
         );
       }
+      following.hear(
+        {
+          beings: walking(bodies).map((body) => beingHeard(pose, body)),
+          showers: showers(
+            pose,
+            bodies.map(({ at }) => at),
+            nowMs / 1000,
+          ),
+        },
+        nowMs,
+      );
     },
     dispose: () => {
+      following.dispose();
       canvas.removeEventListener('pointerdown', unlock);
       globalThis.removeEventListener('keydown', unlock);
       scape.dispose();

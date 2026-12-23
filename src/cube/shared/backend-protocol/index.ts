@@ -1,5 +1,16 @@
 export { base64url, base64urlBytes } from './base64url';
 export {
+  type Carries,
+  ENTRIES,
+  ENTRY,
+  type Entry,
+  ITEMS,
+  type Ledger,
+  MOUNT,
+  overlaid,
+  thingOf,
+} from './ledger';
+export {
   BEING,
   type Being,
   BEING_STATES,
@@ -25,25 +36,15 @@ export {
 } from './wire';
 export {
   type Asked,
-  type Carried,
-  CARRIED_ITEM,
-  CHANGE,
-  type Change,
   COMMAND,
   type Command,
   DEATH,
   type Death,
   type Denial,
   DENIALS,
-  ITEMS,
-  LEDGER,
-  type Ledger,
-  MATCHES,
-  MOUNT,
+  MATCH_BURNS_FOR,
   NEWS,
   type News,
-  PURSE,
-  type Purse,
 } from './world';
 
 /** The cube's Worker: the deploy's, or wrangler dev on this machine. */

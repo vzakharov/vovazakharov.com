@@ -1,18 +1,24 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { folded, heardAt, type Loop, turning, whole } from '../../dsp';
 import {
   assertAudible,
   brightness,
   loudness,
   TEST_RATE,
 } from '../../dsp/index.test-only';
+import {
+  gustAt,
+  OPEN_AIR,
+  type OutsideMix,
+  perLayer,
+  SECONDS_AN_HOUR,
+  SOUND_LAYERS,
+} from '../../outdoors';
 import { type Beds, bedsOf, rendered } from './beds';
 import { hum, under } from './hum';
-import { folded, heardAt, type Loop, turning, whole } from './loop';
-import { OPEN_AIR, type OutsideMix, perLayer, SOUND_LAYERS } from './mix';
 import { fizz, hiss, roar, wash } from './surf';
-import { gustAt, SECONDS_AN_HOUR } from './weather';
 import { buffet, wind } from './wind';
 
 /** The greatest step between two neighbouring samples of `loop`. */

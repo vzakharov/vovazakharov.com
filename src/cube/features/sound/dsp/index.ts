@@ -4,6 +4,7 @@ export {
   dying,
   filterOf,
   noiseOf,
+  type Resonant,
   ringing,
   sampled,
   samplesIn,
@@ -11,3 +12,5 @@ export {
   type Struck,
   swell,
 } from './lib/dsp';
+export { folded, heardAt, type Loop, turning, whole } from './lib/loop';
+export { atOnce, isWhole, piecework } from './lib/piecework';

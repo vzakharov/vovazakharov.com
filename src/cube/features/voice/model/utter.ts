@@ -1,3 +1,5 @@
+import type { Rendering } from '@/cube/shared/lib/rendering';
+
 import { diceOf } from './chance';
 import { bandpass, noise, resonator } from './filter';
 import type { Line } from './line';
@@ -124,8 +126,8 @@ const mouthOf = (setting: Setting): Mouth =>
     ? whistling(setting)
     : resonant(setting.voice.source, setting);
 
-/** `samples` with what stands still taken out and its loudest at `PEAK`. */
-function levelled(samples: Float32Array, sampleRate: number): Float32Array {
+/** Takes what stands still out of `samples`, in place, its loudest at `PEAK`. */
+function level(samples: Float32Array, sampleRate: number): void {
   const keep = 1 - (2 * Math.PI * 40) / sampleRate;
   let last = 0;
   let out = 0;
@@ -136,7 +138,10 @@ function levelled(samples: Float32Array, sampleRate: number): Float32Array {
     samples[n] = out;
     peak = Math.max(peak, Math.abs(out));
   }
-  return peak > 0 ? samples.map((sample) => (sample * PEAK) / peak) : samples;
+  if (peak === 0) return;
+  for (const [n, sample] of samples.entries()) {
+    samples[n] = (sample * PEAK) / peak;
+  }
 }
 
 const reader =
@@ -148,8 +153,15 @@ const reader =
     return low + ((values[frame + 1] ?? low) - low) * (at - frame);
   };
 
-/** `line` as it leaves the mouth, before any loudspeaker or levelling. */
-function mouthed(line: Line, voice: Voice, sampleRate: number): Float32Array {
+/**
+ * `line` as `voice`'s mouth says it, before any loudspeaker: a second of it
+ * takes some 15 ms to make.
+ */
+export function uttering(
+  line: Line,
+  voice: Voice,
+  sampleRate: number,
+): Rendering {
   const track = trackOf(line, voice);
   const read = reader(track);
   const samples = new Float32Array(
@@ -161,20 +173,31 @@ function mouthed(line: Line, voice: Voice, sampleRate: number): Float32Array {
   const mouth = mouthOf({ voice, sampling: sampleRate, random });
   const perFrame = FRAME_SECONDS * sampleRate;
   let shaped = -1;
-  for (let n = 0; n < samples.length; n += 1) {
-    const at = n / perFrame;
-    const frame = Math.floor(at);
-    if (frame !== shaped) {
-      mouth.shape((curve) => read(curve, frame), frame * FRAME_SECONDS);
-      shaped = frame;
-    }
-    samples[n] = mouth.sound(
-      read('voicing', at),
-      read('breath', at),
-      read('hiss', at),
-    );
-  }
-  return levelled(samples, sampleRate);
+  let done = 0;
+  return {
+    rate: sampleRate,
+    samples,
+    render: (count) => {
+      if (done === samples.length) return true;
+      const upTo = Math.min(samples.length, done + count);
+      for (; done < upTo; done += 1) {
+        const at = done / perFrame;
+        const frame = Math.floor(at);
+        if (frame !== shaped) {
+          mouth.shape((curve) => read(curve, frame), frame * FRAME_SECONDS);
+          shaped = frame;
+        }
+        samples[done] = mouth.sound(
+          read('voicing', at),
+          read('breath', at),
+          read('hiss', at),
+        );
+      }
+      if (done < samples.length) return false;
+      level(samples, sampleRate);
+      return true;
+    },
+  };
 }
 
 /** How loud the chime is against the announcement after it. */
@@ -190,7 +213,8 @@ export function utter(
   voice: Voice,
   sampleRate: number,
 ): Float32Array {
-  const said = mouthed(line, voice, sampleRate);
+  const { samples: said, render } = uttering(line, voice, sampleRate);
+  render(Number.POSITIVE_INFINITY);
   const rung =
     line.chime === true ? chime(voice.hertz, sampleRate) : new Float32Array(0);
   const whole = new Float32Array(rung.length + said.length);
@@ -199,5 +223,8 @@ export function utter(
     0,
   );
   whole.set(said, rung.length);
-  return voice.piped ? levelled(piped(whole, sampleRate), sampleRate) : whole;
+  if (!voice.piped) return whole;
+  const aloud = piped(whole, sampleRate);
+  level(aloud, sampleRate);
+  return aloud;
 }
