@@ -265,7 +265,15 @@ const seen = ({
   const player: Player = {
     ...standingAt(eye),
     match: byMatch
-      ? { state: 'lit', stateFor: 2, handsUp: 1, away: false }
+      ? {
+          state: 'lit',
+          stateFor: 2,
+          caughtFor: 2,
+          burnt: 0.3,
+          flickedFor: null,
+          handsUp: 1,
+          away: false,
+        }
       : null,
   };
   return [

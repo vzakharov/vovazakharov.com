@@ -1,22 +1,26 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Quad, Vec3 } from '@/cube/entities/world';
+import { MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 
-import {
-  askedOf,
-  type Cue,
-  EYE_HEIGHT,
-  type Find,
-  type Input,
-  type Player,
-  standingAt,
-  STILL,
-} from '../../body';
+import { askedOf, type Find, type Player, standingAt } from '../../body';
 import { type Around, NONE_AROUND, play } from '../../play';
 import { allOpen, FRAME, room, use } from '../../play.test-kit';
+import { glowOf } from './glow';
 import { handsOf } from './hands';
-import { glowOf } from './matches';
+import {
+  acted,
+  beside,
+  cuesOf,
+  held,
+  holds,
+  lastOf,
+  lit,
+  order,
+  struck,
+  through,
+  withMannequin,
+} from './matches.test-kit';
 
 const matchbox: Find = {
   room,
@@ -24,35 +28,6 @@ const matchbox: Find = {
   yaw: 0.4,
   as: 'matchbox',
 };
-const chest: Vec3 = [0.35, 0.235, 0.5];
-
-const beside = standingAt({
-  ...room,
-  u: 0.52,
-  v: 0.52,
-  eyeAbove: EYE_HEIGHT,
-  scale: 1,
-  yaw: Math.PI - 0.4,
-  elevation: 0,
-});
-
-/** Every frame of an act begun by a press with `around` in reach, under what `inputOf` gives each. */
-function acted(
-  around: Around,
-  inputOf: (player: Player) => Partial<Input>,
-  start = beside,
-): Player[] {
-  const played = [play(start, use, FRAME, allOpen, null, around)];
-  for (;;) {
-    const last = played.at(-1);
-    assert.ok(last);
-    if (last.act === null) return played;
-    assert.ok(played.length < 2000, 'never got there');
-    const input = { ...STILL, ...inputOf(last) };
-    played.push(play(last, input, FRAME, allOpen, null, around));
-  }
-}
-
 const stagesOf = (played: readonly Player[]): string[] => {
   const stages = played.flatMap(({ act }) =>
     act !== null && 'stage' in act ? [act.stage] : [],
@@ -60,18 +35,11 @@ const stagesOf = (played: readonly Player[]): string[] => {
   return stages.filter((stage, index) => stage !== stages[index - 1]);
 };
 
-const cuesOf = (played: readonly Player[]): Cue[] =>
-  played.flatMap(({ cues }) => [...cues]);
-
-const holds = (quads: readonly Quad[], surface: Quad['surface']): boolean =>
-  quads.some((quad) => quad.surface === surface);
-
 const withBox: Around = { ...NONE_AROUND, find: matchbox };
 const withMatch: Around = {
   ...NONE_AROUND,
   find: { ...matchbox, as: 'match' },
 };
-const withMannequin: Around = { ...NONE_AROUND, chest };
 
 describe('taking a find', () => {
   it('waits with its hand on the box for the world, then has it', () => {
@@ -127,35 +95,6 @@ describe('taking a find', () => {
   });
 });
 
-const order = (match: Input['match']): Input => ({ ...STILL, match });
-
-/** `player` after `seconds` of `input`, and every frame on the way. */
-function through(
-  player: Player,
-  seconds: number,
-  input: Partial<Input> = {},
-  around: Around = NONE_AROUND,
-): Player[] {
-  const played = [player];
-  for (let t = 0; t < seconds; t += FRAME) {
-    const last = played.at(-1) ?? player;
-    const frame = { ...STILL, ...input };
-    played.push(play(last, frame, FRAME, allOpen, null, around));
-  }
-  return played.slice(1);
-}
-
-const lastOf = (played: readonly Player[]): Player => {
-  const last = played.at(-1);
-  assert.ok(last);
-  return last;
-};
-
-const drawn = play(beside, order('out of the box'), FRAME, allOpen, null);
-const held = lastOf(through(drawn, 1));
-const struck = through(play(held, use, FRAME, allOpen, null), 0.6);
-const lit = lastOf(struck);
-
 describe('a match in the hands', () => {
   it('comes out of the box and is walked about with', () => {
     assert.equal(held.match?.state, 'fresh');
@@ -166,7 +105,7 @@ describe('a match in the hands', () => {
   });
 
   it('goes back unstruck', () => {
-    const back = play(held, order('back in the box'), FRAME, allOpen, null);
+    const back = play(held, order('away'), FRAME, allOpen, null);
     const played = through(back, 1);
     assert.equal(lastOf(played).match, null);
     assert.deepEqual(cuesOf(played), []);
@@ -189,7 +128,7 @@ describe('a match in the hands', () => {
   });
 
   it('gives light while it burns, and only then', () => {
-    const played = through(lit, 20, { walk: 0.2 });
+    const played = through(lit, MATCH_BURNS_FOR, { walk: 0.2 });
     for (const player of [held, ...struck, ...played]) {
       const isLit = player.match?.state === 'lit';
       assert.equal(glowOf(player) !== null, isLit);
@@ -201,13 +140,26 @@ describe('a match in the hands', () => {
       cuesOf(played).filter(({ cue }) => cue === 'match'),
       [{ cue: 'match', does: 'burns down' }],
     );
-    assert.equal(lastOf(played).match, null);
   });
 
-  it('goes out where the world has none', () => {
+  it('gutters low at the last, never brighter from cut to cut than it burnt', () => {
+    const lights = through(lit, MATCH_BURNS_FOR)
+      .map((player) => glowOf(player)?.bright)
+      .filter((bright) => bright !== undefined);
+    const steady = lights.slice(60, 420);
+    const last = lights.slice(-30);
+    assert.ok(Math.min(...steady) > 0.9);
+    assert.ok(Math.max(...last) < 0.8 * Math.min(...steady));
+    assert.ok(Math.min(...last) > 0.1, 'and yet burns');
+  });
+
+  it('goes out where the world has none, and is thrown away', () => {
     const denied = play(lit, order('denied'), FRAME, allOpen, null);
     assert.equal(denied.match?.state, 'out');
     assert.deepEqual(denied.cues, [{ cue: 'match', does: 'goes out' }]);
+    const after = lastOf(through(denied, 1.5));
+    assert.equal(after.match, null);
+    assert.equal(after.thrown?.was.state, 'out');
   });
 
   it('leaves the hands too full to take a thing', () => {
@@ -252,7 +204,7 @@ describe('lighting a mannequin', () => {
     assert.deepEqual(stagesOf(played), ['striking', 'reaching']);
   });
 
-  it('puts the flame to it, asks, and takes it back still burning', () => {
+  it('puts the flame to it, asks, and takes it back still burning, to be thrown away', () => {
     let asked = 0;
     const played = acted(
       withMannequin,
@@ -269,11 +221,21 @@ describe('lighting a mannequin', () => {
       assert.equal(match?.state, 'lit');
       const before = played[index - 1]?.pose ?? lit.pose;
       assert.ok(Math.abs(pose.yaw - before.yaw) < 0.08);
+      const isLast = index === played.length - 1;
+      assert.equal(match.flickedFor !== null, isLast);
     }
+    assert.notEqual(lastOf(through(lastOf(played), 0.5)).thrown, null);
+  });
+
+  it('keeps the match, still burning, where the world refuses', () => {
+    const played = acted(withMannequin, () => ({ told: 'refused' }), lit);
+    const after = lastOf(through(lastOf(played), 0.5));
+    assert.equal(after.match?.state, 'lit');
+    assert.equal(after.thrown, null);
   });
 
   it('never burns out on the way', () => {
-    const late = lastOf(through(lit, 13.9));
+    const late = lastOf(through(lit, MATCH_BURNS_FOR - 1.1));
     const played = acted(withMannequin, () => ({ told: 'refused' }), late);
     assert.ok(played.slice(0, -1).every(({ match }) => match?.state === 'lit'));
   });

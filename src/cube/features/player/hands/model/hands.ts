@@ -13,6 +13,7 @@ import { glimpse, type Look, type Player, viewOf } from '../../body';
 import { hand, inAxes, LOOSE } from '../../hand';
 import { takingHand } from './held';
 import { matchHands, pocketingHand } from './matches';
+import { thrownQuads } from './thrown';
 
 /** Where the wrists are held before the eyes: ahead, to each side, below. */
 const HELD: Vec3 = [0.07, 0.034, -0.04];
@@ -61,14 +62,8 @@ function lookedAt(pose: Pose, look: Look, t: number): Quad[] {
   });
 }
 
-/**
- * The body's hands where it sees them, in the frame of its pose's room, at
- * its own scale: `skin` hands out of `fabric` sleeves. Taking a pill, the one
- * hand that takes it, the pill in it once it is; taking a find, the hands
- * and the find; with a match out, both, the matchbox and the match; in a
- * shrink's look, both, held before the eyes. Empty whenever they are out of sight.
- */
-export function handsOf(player: Player): Quad[] {
+/** The hands of `player` and what is in them, in the frame of its pose's room. */
+function inSight(player: Player): Quad[] {
   const { pose, act, match } = player;
   if (act?.act === 'taking') return takingHand(pose, act);
   if (act?.act === 'pocketing') return pocketingHand(pose, act);
@@ -76,4 +71,21 @@ export function handsOf(player: Player): Quad[] {
     return lookedAt(pose, act.shrinkLook, act.actFor);
   }
   return match === null ? [] : matchHands(player, match);
+}
+
+/**
+ * The body's hands where it sees them, in the frame of its pose's room, at
+ * its own scale: `skin` hands out of `fabric` sleeves. Taking a pill, the one
+ * hand that takes it, the pill in it once it is; taking a find, the hands
+ * and the find; with a match out, both, the matchbox and the match; in a
+ * shrink's look, both, held before the eyes. Empty whenever they are out of
+ * sight, but for a match they have thrown, in the frame of the room it was
+ * thrown in.
+ */
+export function handsOf(player: Player): Quad[] {
+  const { pose, thrown } = player;
+  const hands = inSight(player);
+  return thrown === null
+    ? hands
+    : [...hands, ...thrownQuads(thrown, viewOf(pose))];
 }

@@ -5,6 +5,7 @@ import type COPY from '../config/messages/en.json';
 import type { Selling } from './cube-mesh';
 import type { PillCopy } from './pill-prompt';
 import type { QualityWay } from './quality';
+import { AWAY_KEY } from './use-put-away';
 import type { Way } from './walk-contract';
 
 /** The words of every hint. */
@@ -35,7 +36,11 @@ export function hintsWorded(
   const keyed = {
     ways,
     pill,
-    matches: { ...matches, refused: denials },
+    matches: {
+      ...matches,
+      refused: denials,
+      away: { strike: AWAY_KEY.key, burn: AWAY_KEY.key },
+    },
     door,
     offer,
     atlas,

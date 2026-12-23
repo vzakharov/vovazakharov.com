@@ -29,8 +29,12 @@ export type Said = 'yes' | 'no';
 /** What came of a thing the hands asked of the world. */
 export type Told = 'done' | 'refused';
 
-/** What becomes of the match the hands are to have, or have. */
-export type MatchOrder = 'out of the box' | 'back in the box' | 'denied';
+/**
+ * What becomes of the match the hands are to have, or have: one comes out of
+ * the box; the one there goes away, back in the box while it is fresh and
+ * thrown once it burns; or the world has denied it.
+ */
+export type MatchOrder = 'out of the box' | 'away' | 'denied';
 
 /** The part of a frame's `Input` a finger can give as well as the keys. */
 export type Touched = {
@@ -43,9 +47,9 @@ export type Touched = {
 };
 
 /**
- * What the world and the inventory have for a frame, neither a key's to say:
- * `told`, the world's answer to what the hands ask of it, and `match`, what
- * becomes of the match in the hands; each null while nothing is said.
+ * What the page has for a frame: `told`, the world's answer to what the hands
+ * ask of it, and `match`, what becomes of the match in the hands; each null
+ * while nothing is said.
  */
 export type Answered = { told: Told | null; match: MatchOrder | null };
 

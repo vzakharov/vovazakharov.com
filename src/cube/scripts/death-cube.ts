@@ -55,7 +55,7 @@ function sceneOf({ room, seen, faces }: (typeof DEATHS)[keyof typeof DEATHS]) {
   const killer = { ...at, u: 0.74 };
   const death: Death = { pose, by: killer, at: AT };
   return stagedDeath(death, {
-    eye: eyeOf(death),
+    pose: eyeOf(death),
     pace: [0, 0],
     by: seen
       ? {
@@ -65,7 +65,7 @@ function sceneOf({ room, seen, faces }: (typeof DEATHS)[keyof typeof DEATHS]) {
           since: AT - 400,
         }
       : null,
-    began: AT,
+    epochMs: AT,
     still: false,
   });
 }

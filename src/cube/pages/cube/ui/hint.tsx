@@ -23,6 +23,8 @@ type HintProps = WithCubles &
     /** A question's answers, each named by its key or by what it does. */
     answers: Record<Said, string>;
     onAnswer: (said: Said) => void;
+    /** Hears that the player is done with the match in their hands. */
+    onAway: () => void;
   };
 
 /**
@@ -37,26 +39,25 @@ export function Hint({
   cubles,
   answers,
   onAnswer,
+  onAway,
   children,
 }: HintProps) {
   const { line, tag } = prompt ?? { line: null, tag: null };
-  const answer = (said: Said) => (
-    <button
-      type="button"
-      className={classes['key']}
-      onClick={() => {
-        onAnswer(said);
-      }}
-    >
-      {answers[said]}
+  const key = (name: string, onPress: () => void) => (
+    <button type="button" className={classes['key']} onClick={onPress}>
+      {name}
     </button>
   );
+  const answer = (said: Said) =>
+    key(answers[said], () => {
+      onAnswer(said);
+    });
   const told = (): ReactNode => {
     if (pill === 'ask') {
       return fillSlots(copy.pill.ask, { yes: answer('yes'), no: answer('no') });
     }
     if (line !== null) {
-      return matchesLine(line, copy.matches);
+      return matchesLine(line, copy.matches, (name) => key(name, onAway));
     }
     return pill === null ? children : copy.pill[pill];
   };

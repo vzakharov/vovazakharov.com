@@ -63,3 +63,23 @@ To the same, on copying the preview's ledger to a branch once, as a test:
 And on that one copy being enough, its branch deleted after:
 
 > ah, yes, that's fine
+
+On the preview with the flailing in it, by a mannequin alight on floor 10:
+
+> currently on preview, it runs around the portal and never enters it
+
+> entered finally
+
+> but the portal was open, or was it open to the wrong floor? in that case, I
+> expect it to run at least somewhat here-there, not just in circle on spot
+
+And how that one ended, his verdict on the attack as one motion:
+
+> also, I went to the bathroom floor via another floor and lost track of it
+> (apparently the portal switched or whatever), and then I heard steps, didn't
+> figure out where it was and it lounged and I was scared shitless. Successs, I
+> guess
+
+On the finder's button counting down to its next room:
+
+> what does "next one in..." means? can't it always find it?

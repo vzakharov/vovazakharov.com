@@ -47,15 +47,25 @@ is quoted there, in a commit of its own, before anything changes for it.
   the object samples it every `MOVE_MS` only while somebody watches, and
   otherwise sleeps to an alarm at the course's end. That is what lets it chase
   an offline player for days at no cost.
-- **States**: `lit` (runs at `RUN_SPEED` 0.7, screams, flails) → `doused`
-  (stands under the shower) → `hunting` (0.34; walking is 0.28) → `lunging` (the
-  face, within about a room) → home, as a mannequin settled for good, unburnt.
+- **States**: `lit` (flails on the spot for 4 s, then runs at `RUN_SPEED` 0.7,
+  screaming) → `doused` (stands under the shower) → `hunting` (0.34; walking is
+  0.28) → `lunging` (the face, within about a room, at 1.6: nobody outruns it,
+  though they may go on moving) → `homing`, on foot, the soot fading on the way
+  → a mannequin settled for good where it stood, unburnt.
 - **The brain** looks up to three jumps ahead: the few nearest portals, each
   read at the minute it would be reached (families turn every 60 s and
   `portalTarget` answers for any time), scored by floor — the goal, then a
   multiple of 7 from it, then nearness to one. Within a floor, a bounded A\*
   through passages, gaps and doors. Roaming picks a far room on a persistent
   heading. The goal is the shower's floor while lit, the player's while hunting.
+- **It may wait two minutes at a portal for a better floor behind it.** Going
+  through whatever is open instead takes nearly twice as long to water: a median
+  of 204 s against 118 from floor 7, 225 against 198 from floor 10. A burning
+  one spends the wait dashing to rooms around, for circles before the door
+  looked like a fault to the operator; a hunting one stands.
+- **The attack is one motion.** The dying scene takes the being over from where
+  it is drawn at the contact and brings its face on at the pace it had; a scene
+  with an approach of its own drew it closer, back, and closer again.
 - **Floors 1 to 5 have no portals** (`PORTALS.first` is 6), so there it goes
   through the holes: down through a floor's own, up through its landing room's
   ceiling. Finding a hole there hashes 1024 rooms at most.
@@ -232,13 +242,14 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 So five sessions at once, and a builder may start subagents. `death` and
 `ledger` wait for a session to finish and be archived.
 
-| Package          | Branch                     | Session                            | State                                       |
-| ---------------- | -------------------------- | ---------------------------------- | ------------------------------------------- |
-| world, ledger    | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | ledger merged at `3f3e5322a`; its proof     |
-| brain, rehearsal | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | merged at `ba53a7722`; rehearsal handed out |
-| looks, death     | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived       |
-| hands            | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived             |
-| sound            | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done           |
+| Package          | Branch                     | Session                            | State                                        |
+| ---------------- | -------------------------- | ---------------------------------- | -------------------------------------------- |
+| world, ledger    | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `c0d844900`; archived              |
+| brain, rehearsal | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | the walk home, then the rehearsal's last bit |
+| looks, death     | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived        |
+| hands            | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived              |
+| sound            | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done            |
+| match thrown     | `claude/cube-beings-match` | a subagent of the lead's           | merged at `3203163a6`; gone                  |
 
 ## DRY notes
 
@@ -284,7 +295,15 @@ So five sessions at once, and a builder may start subagents. `death` and
   the run is over before it is looked at. The finder now picks the stretches
   when the nearest is 15 to 30 away; whether the game itself should have showers
   rarer is his to say.
-- In flight: the rehearsal, the ledger's proof, a film of the dying scene.
+- His notes after a second evening's play, all of 23 December: a match is thrown
+  away once it has lit something, and burns out in ten seconds otherwise; four
+  seconds of flailing on the spot; a lunge the player may still walk in; the
+  attack as one motion; Escape in the sign-in dialog leaves the menu shut; the
+  mannequin walks home after a kill.
+- **Rooms are called by words**, a number spelt as the phones spell their names,
+  with `NEXT_PUBLIC_CUBE_ROOMS` to have the numbers back. The preview bakes no
+  ledger into its build, so its world is its server's alone.
+- In flight: the walk home, a film of the new attack.
 - **What comes and goes in a room stays as it is.** A room that kept its
   mannequin was begun on a remark of his and stopped on his word. The mannequins
   standing among the furniture of eleven floors, which no match lights, are his
@@ -299,8 +318,9 @@ So five sessions at once, and a builder may start subagents. `death` and
   (`61d2226be`, the dying scene), each with its frames. The next is his to name,
   or the next thing worth showing.
 - Where to try it: https://claude.ai/artifact/NnLRQiSr3DTssvyaDsCDF2 opens a
-  bathroom of floor 13 with a match, a mannequin and a shower a run away, off a
-  timetable that is made anew on his ask.
+  room of a cheap floor with a match, a mannequin and a portal about to lead to
+  13, off a timetable computed a day ahead by the server's own brain
+  (`tmp/find-runs.ts`), which every change to how a being runs makes stale.
 - Left: the island (second wave), the dying scene's frames on the board, the
   vet, the PR.
 - `check:masd` is red on `happenings/staging`, which waits for his word on a

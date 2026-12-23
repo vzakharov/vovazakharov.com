@@ -40,7 +40,7 @@ export type Asked = Unnumbered<Command>;
 export const RESET_PATH = '/reset';
 
 /** How long a match burns once struck, in seconds. */
-export const MATCH_BURNS_FOR = 15;
+export const MATCH_BURNS_FOR = 10;
 
 /** Why the world did not do what a page asked. */
 const DENIALS = [

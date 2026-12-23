@@ -1,4 +1,5 @@
 import { lerp, ramp, smooth } from '@/scene/shared/lib/ease';
+import type { Scaling } from '@/scene/shared/lib/plane';
 
 import type { Death } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
@@ -63,30 +64,28 @@ const BEAT = 5;
 
 const TURN = 2 * Math.PI;
 
-/** What a death is staged with. */
-type Staging = {
-  eye: Pose;
-  /** The room sides a second, east and south, the body was going at. */
-  pace: readonly [number, number];
-  /** The being, null for one that nobody saw come. */
-  by: Caught | null;
-  /** When the scene starts, in milliseconds since the epoch. */
-  began: number;
-  /** Whether the gaze is cut to the face and driven nowhere. */
-  still: boolean;
-};
+/** What a death is staged with: the eye it is seen by, and when it starts. */
+type Staging = Posed &
+  AtEpoch & {
+    /** The room sides a second, east and south, the body was going at. */
+    pace: readonly [number, number];
+    /** The being, null for one that nobody saw come. */
+    by: Caught | null;
+    /** Whether the gaze is cut to the face and driven nowhere. */
+    still: boolean;
+  };
 
 /** A death staged: whatever its scene is read off at any moment. */
-export type DeathScene = Staging & {
-  /** The seconds in which the mouth is at the eye. */
-  contact: number;
-  /** The way the being is from the eye all along, and how far at first. */
-  way: number;
-  first: number;
-  /** How far the body slides on before it is had, its stride broken off. */
-  slides: readonly [number, number];
-  scale: number;
-};
+export type DeathScene = Staging &
+  Scaling & {
+    /** The seconds in which the mouth is at the eye. */
+    contact: number;
+    /** The way the being is from the eye all along, and how far at first. */
+    comesFrom: number;
+    outset: number;
+    /** How far the body slides on before it is had, its stride broken off. */
+    slides: readonly [number, number];
+  };
 
 /** Where the being of a death stood. */
 export const killerOf = ({ by: { room, ...at } }: Death) => ({
@@ -153,18 +152,18 @@ function rebased({ n, x, y, u, v }: Spotted): Spotted {
  * meanwhile and the body carried on by its own stride.
  */
 export function stagedDeath(death: Death, staging: Staging): DeathScene {
-  const { eye, pace, by, still } = staging;
+  const { pose: eye, pace, by, still } = staging;
   const { scale } = death.by;
   const [du, dv] = offTo(eye, by ?? killerOf(death));
   const came = Math.atan2(dv, du);
-  const way = by === null ? clearWay(eye, came) : came;
-  const first = by === null ? clearFor(eye, way) : Math.hypot(du, dv);
-  const about = Math.abs(shortTurn(way - eye.yaw)) / Math.PI;
+  const comesFrom = by === null ? clearWay(eye, came) : came;
+  const outset = by === null ? clearFor(eye, comesFrom) : Math.hypot(du, dv);
+  const about = Math.abs(shortTurn(comesFrom - eye.yaw)) / Math.PI;
   const { sidesPerSecond, jaws, aboutTurn } = CLOSES;
   const contact = still
     ? HELD
     : jaws +
-      Math.max(0, first - NEAR.there) / sidesPerSecond +
+      Math.max(0, outset - NEAR.there) / sidesPerSecond +
       about * aboutTurn;
   /** Along one axis: half of what the stride would cover, unless a wall is there. */
   const slide = (at: number, speed: number): number => {
@@ -174,23 +173,23 @@ export function stagedDeath(death: Death, staging: Staging): DeathScene {
   return {
     ...staging,
     contact,
-    way,
-    first,
+    comesFrom,
+    outset,
     slides: [slide(eye.u, pace[0]), slide(eye.v, pace[1])],
     scale,
   };
 }
 
 /** How far off the being of `scene` is `t` seconds in. */
-function nearnessAt({ first, contact, still }: DeathScene, t: number): number {
-  if (still) return t < 0 ? first : NEAR.held;
-  const there = Math.min(first, NEAR.there);
-  return lerp(first, there, ramp(t, 0, contact) ** GATHERS);
+function nearnessAt({ outset, contact, still }: DeathScene, t: number): number {
+  if (still) return t < 0 ? outset : NEAR.held;
+  const there = Math.min(outset, NEAR.there);
+  return lerp(outset, there, ramp(t, 0, contact) ** GATHERS);
 }
 
 /** The being of `scene` before its eye at `pose`, `near` it, `t` seconds in. */
 function killerAt(
-  { by, way, scale, began, still }: DeathScene,
+  { by, comesFrom, scale, epochMs: began, still }: DeathScene,
   { eyeAbove, ...pose }: Pose,
   near: number,
   share: number,
@@ -198,11 +197,11 @@ function killerAt(
 ): Someone {
   const { u, v, ...room } = rebased({
     ...pose,
-    u: pose.u + near * Math.cos(way),
-    v: pose.v + near * Math.sin(way),
+    u: pose.u + near * Math.cos(comesFrom),
+    v: pose.v + near * Math.sin(comesFrom),
   });
   const [east, south] = offTo({ ...room, u, v }, pose);
-  const facing = way + Math.PI;
+  const facing = comesFrom + Math.PI;
   const steps = (by?.going.footfalls ?? 0) + BEAT * t;
   return {
     room,
@@ -230,7 +229,15 @@ export function dyingAt(
   scene: DeathScene,
   t: number,
 ): Posed & AtEpoch & { killer: Someone } {
-  const { eye, contact, way, slides, scale, began, still } = scene;
+  const {
+    pose: eye,
+    epochMs,
+    contact,
+    comesFrom,
+    slides,
+    scale,
+    still,
+  } = scene;
   const { u, v, eyeAbove, yaw, elevation } = eye;
   const near = nearnessAt(scene, t);
   const share = still ? Number(t >= 0) : smooth(ramp(t, 0, TURNED * contact));
@@ -241,9 +248,9 @@ export function dyingAt(
   const raised = Math.atan2(FACE * scale - eyeAbove, near) * (1 - taken);
   const pose = {
     ...eye,
-    u: u + slid * slides[0] + into * Math.cos(way),
-    v: v + slid * slides[1] + into * Math.sin(way),
-    yaw: yaw + share * shortTurn(way - yaw) + shivers * Math.sin(43 * t),
+    u: u + slid * slides[0] + into * Math.cos(comesFrom),
+    v: v + slid * slides[1] + into * Math.sin(comesFrom),
+    yaw: yaw + share * shortTurn(comesFrom - yaw) + shivers * Math.sin(43 * t),
     elevation: lerp(elevation, raised, share) + shivers * Math.sin(31 * t),
   };
   // Off the eye before it goes into the mouth, which the being does not back away from.
@@ -251,6 +258,6 @@ export function dyingAt(
   return {
     pose,
     killer: killerAt(scene, stood, near, share, t),
-    epochMs: began + 1000 * t,
+    epochMs: epochMs + 1000 * t,
   };
 }

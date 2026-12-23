@@ -14,6 +14,7 @@ import type { HoldingDoor } from './door';
 import type { Looking } from './look';
 import type { WithMatch } from './match';
 import type { Input } from './step';
+import type { WithThrown } from './thrown';
 
 /** A holed room's hole and shelf, and the look its pill sets off. */
 export type Holed = Looking & InQuarter & { shelf: Shelf };
@@ -65,13 +66,15 @@ type Pocketing = Handling<
 /**
  * A body lighting a mannequin at `to`: `striking` the match where
  * it is not yet lit, `reaching` the mannequin with the flame,
- * `touching` it until the world answers, and `withdrawing`.
+ * `touching` it until the world answers, and `withdrawing`, the mannequin
+ * `caught` or not.
  */
 type Lighting = Handling<
   'lighting',
   'striking' | 'reaching' | 'touching' | 'withdrawing'
 > & {
   to: Vec3;
+  caught: boolean;
 };
 
 /**
@@ -97,11 +100,13 @@ export type Striding = Cued & { strode: number };
  * The body and what it is up to. `act` is null while it stands or walks,
  * whole or shrunk, which its pose's scale tells apart; `pill` is the one off
  * its shelf, in the hand or swallowed and not yet out of sight; `match` the one in the
- * hands, which it may walk about with; `strode` is how
+ * hands, which it may walk about with; `thrown` the last one they threw,
+ * while there is anything of it to see; `strode` is how
  * far it has walked since its last footfall, in its own room sides; `cues` is
  * what happened in the frame that made this player.
  */
 export type Player = WithMatch &
+  WithThrown &
   HoldingDoor &
   Striding & {
     act: Act | null;
@@ -118,6 +123,7 @@ export const standingAt = (pose: Pose): Player => ({
   act: null,
   pill: null,
   match: null,
+  thrown: null,
   door: null,
   strode: 0,
   cues: NO_CUES,

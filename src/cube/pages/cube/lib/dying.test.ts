@@ -24,7 +24,7 @@ const death = (u: number, off: number, v = 0.5) => ({
 });
 type Killed = ReturnType<typeof death>;
 
-const BASE = { pace: [0, 0], began: 9000, still: false } as const;
+const BASE = { pace: [0, 0], epochMs: 9000, still: false } as const;
 
 /** The scene of `killed` for who saw the being come, turned to `yaw`. */
 const seen = (
@@ -34,7 +34,7 @@ const seen = (
 ): DeathScene =>
   stagedDeath(killed, {
     ...BASE,
-    eye: { ...eyeOf(killed), yaw },
+    pose: { ...eyeOf(killed), yaw },
     by: {
       ...killerOf(killed),
       yaw: 1,
@@ -46,7 +46,7 @@ const seen = (
 
 /** The scene of `killed` for who comes back to it. */
 const unseen = (killed: Killed): DeathScene =>
-  stagedDeath(killed, { ...BASE, eye: eyeOf(killed), by: null });
+  stagedDeath(killed, { ...BASE, pose: eyeOf(killed), by: null });
 
 /** From `pose` to `killer`, east and south. */
 const offOf = (pose: Pose, { room, feet: [u, , v] }: Someone) =>
@@ -70,7 +70,7 @@ describe('the scene of a death', () => {
   it('begins as both of them were drawn', () => {
     const scene = seen(death(0.5, 0.4), 2);
     const { pose, killer } = dyingAt(scene, 0);
-    assert.deepEqual(pose, scene.eye);
+    assert.deepEqual(pose, scene.pose);
     assert.ok(Math.abs(killer.feet[0] - 0.9) < 1e-9);
     assert.equal(killer.yaw, 1);
     assert.equal(killer.going.footfalls, 7.5);
@@ -128,7 +128,7 @@ describe('the scene of a death', () => {
       const { pose, killer } = dyingAt(scene, t);
       assert.ok(killer.feet[0] > 0.05 && killer.feet[0] < 0.95);
       assert.equal(killer.being?.state, t < 0 ? 'hunting' : 'lunging');
-      if (t < 0) assert.deepEqual(pose, scene.eye);
+      if (t < 0) assert.deepEqual(pose, scene.pose);
     }
   });
 
