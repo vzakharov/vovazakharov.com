@@ -30,7 +30,9 @@ mlps = [q.mlp for q in layers]
 heard = {}
 for l, q in enumerate(mlps):
     q.register_forward_pre_hook(lambda _, a, l=l: heard.__setitem__(l, a[0][0, -1].detach().clone()))
-lengths = [[w.norm(dim=1) for w in (q.gate_proj.weight, q.up_proj.weight)] for q in mlps]
+# Per layer, the weights a lesson changes.
+incoming = [(q.gate_proj.weight, q.up_proj.weight) for q in mlps]
+lengths = [[w.norm(dim=1) for w in pair] for pair in incoming]
 
 
 def learn(mark, eta):
@@ -52,5 +54,5 @@ def learn(mark, eta):
         step = push[j] / (give[j] + FLOOR * give.mean()) / (x @ x)
         q.gate_proj.weight[j] += (step * slope[j])[:, None] * x
         q.up_proj.weight[j] += (step * open_[j])[:, None] * x
-        for w, length in zip((q.gate_proj.weight, q.up_proj.weight), lengths[l]):
+        for w, length in zip(incoming[l], lengths[l]):
             w[j] *= (length[j] / w[j].norm(dim=1))[:, None]

@@ -8,7 +8,7 @@ measured against the average gate instead, or one spike would shut it.
 
 from lessons import *
 
-weights = [w for q in mlps for w in (q.gate_proj.weight, q.up_proj.weight)]
+weights = [w for pair in incoming for w in pair]
 
 
 def watcher(limit):

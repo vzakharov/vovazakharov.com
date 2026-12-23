@@ -141,9 +141,12 @@ export const neuronAt = (
   return layer === 0 ? null : sure(race.net.layers[layer - 1]?.[i]);
 };
 
+const wornAt = (race: Race, column: number, i: number): number =>
+  neuronAt(race, column, i)?.worn ?? 1;
+
 /** Whether a neuron lets no racer in. Spikes reach it all the same. */
 export const isShut = (race: Race, column: number, i: number): boolean =>
-  (neuronAt(race, column, i)?.worn ?? 1) >= SHUT_AT;
+  wornAt(race, column, i) >= SHUT_AT;
 
 /**
  * The wires a racer may take from a neuron or a word: those that end at an open
@@ -152,13 +155,9 @@ export const isShut = (race: Race, column: number, i: number): boolean =>
  */
 export function waysFrom(race: Race, column: number, source: number): Wire[] {
   const wires = leaving(race, column, source);
-  const open = wires.filter(
-    ({ target }) => !isShut(race, column + 1, target),
-  );
+  const open = wires.filter(({ target }) => !isShut(race, column + 1, target));
   if (open.length > 0 || wires.length === 0) return open;
-  return [
-    most(wires, ({ target }) => -(neuronAt(race, column + 1, target)?.worn ?? 1)),
-  ];
+  return [most(wires, ({ target }) => -wornAt(race, column + 1, target))];
 }
 
 export const thickest = (wires: readonly Wire[]): Wire =>
