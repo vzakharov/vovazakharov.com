@@ -33,7 +33,7 @@ await rehearsed(async (rig) => {
   const stage = stageOf(rig);
   const { shoot, until } = stage;
   await hurry(FROM, 1);
-  const { page } = await lit(stage, 0);
+  const { page } = await lit(stage, 0, 2);
 
   // A room of their own, bought at its sign.
   const { room, sign } = await forSaleOn(FLOOR, 40);

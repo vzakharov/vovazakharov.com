@@ -45,17 +45,18 @@ export type Stage = Rig & {
   until: (at: number) => Promise<void>;
 };
 
-/** Has a new player take a matchbox, strike a match and light a mannequin, the `turn`th of each on the floor; they stand `at` it. */
+/** Has a new player take a matchbox, strike a match and light a mannequin, the `turn`th of each on the floor, the box one of `matches` at least; they stand `at` it. */
 export async function lit(
   { hurry, worldNow, player, shoot, until }: Stage,
   turn: number,
+  matches = 1,
 ): Promise<{ page: PlayerPage; at: Pose }> {
   const page = await player();
   const box = nthIn(
     settings,
     (setting) => {
       const find = findIn(setting, themeOf(FLOOR).decor);
-      return find?.as === 'matchbox' ? find : null;
+      return find?.as === 'matchbox' && find.matches >= matches ? find : null;
     },
     turn,
   );
