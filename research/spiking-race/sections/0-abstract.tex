@@ -6,10 +6,10 @@
   model's layers, and the first across picks the next word of a sentence that
   starts ``There's something inside me''. Every finished run then changes the
   weights of the neurons it passed, so that the model leans that way more
-  readily. What pushes back is the model's own traffic: its spikes get in a
-  racer's way, and a route used again and again grows crowded. We test in
-  simulation how much traffic there is, how far intruders can change what the
-  model says, and how much of that it withstands. A word takes about 107,000
+  readily. What pushes back is the model's own traffic: running into one of its
+  spikes slows a racer down, and a route used again and again grows crowded. We
+  test in simulation how much traffic there is, how far intruders can change what
+  the model says, and how much of that it withstands. A word takes about 107,000
   spikes, half of them canceling the other half. A median of 3.5 well-aimed
   extra ones makes the model say its second-choice word instead, while 10,000
   placed at random change the word in only 38 trials out of 120. After 160 words of 300 racers

@@ -34,13 +34,13 @@ no such score, and only counts each racer's finished runs.
   \centering
   \plot{riding}
   \alttext{Two close-ups. On the left, the orange spark sits inside a neuron whose
-    ring is three quarters full, with orange wires fanning out ahead of it. On the
-    right, the orange spark is in the air just before a neuron, with an
-    orange-filled spike underneath it, and a blue spark is in the air over a white
-    spike on another wire.}
-  \caption{Left: waiting at a neuron. It fires when its ring is full, and the
-    wires you can leave by are lit. Right: a white spike you have jumped over is
-    caught in your wake. It lands when you do and helps to fill the next ring.}
+    ring is a little over half full, with a short dotted arc reaching back from
+    the top of the ring and orange wires fanning out ahead. On the right, the
+    orange spark is in the air, with an orange-filled spike underneath it.}
+  \caption{Left: waiting at a neuron. The solid arc is its charge, the dotted one
+    the time you have waited, and the wires you can leave by are lit. Right: a
+    white spike you have jumped over is caught in your wake. It lands when you do
+    and helps to fill the next ring.}
   \label{fig:riding}
 \end{figure}
 
@@ -49,8 +49,10 @@ Like a ferry that leaves only once it is full, a neuron holds you until enough
 has arrived. You wait at it while spikes come in (Figure~\ref{fig:riding}, left).
 White ones fill its ring and black ones empty it. When the ring is full, the
 neuron fires, sending a train of one to three spikes down every wire at once, and
-you leave right behind them, on the wire of your choice. If a neuron will not
-fill, you can ride back and pick another way.
+you leave right behind them, on the wire of your choice. It will not keep you for
+long: the time you wait counts towards the ring too, for you alone, and at normal
+speed you never wait more than five and a half seconds. That time is no charge,
+so the neuron does not fire because of it.
 
 \paragraph{Spikes are in your way and on your side.}
 You ride about twice as fast as they do. Running into one slows you down, and you
@@ -102,9 +104,11 @@ there are two kinds of spike that cancel each other, spikes move one step at a
 time, a neuron fires once enough have arrived, busy neurons fire several times in
 a row, and which routes are busy changes with use. These are the game's inventions, which the model does not share:
 \begin{itemize}
-  \item A racer. In the model no spike survives a neuron, chooses its way out,
-    overtakes other spikes or turns back: a spike ends at the neuron it reaches,
-    and that neuron sends new ones down every wire.
+  \item A racer. In the model no spike survives a neuron, chooses its way out or
+    overtakes other spikes: a spike ends at the neuron it reaches, and that
+    neuron sends new ones down every wire.
+  \item Patience. In the model a neuron fires on what has arrived, and nothing
+    there moves on because it has waited.
   \item A finish line. That the winner picks the next word is the game's rule. On
     its own the model takes its likeliest one.
   \item Collisions. In the model, spikes pass each other without noticing.

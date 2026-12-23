@@ -94,10 +94,10 @@
   model's layers, and the first across picks the next word of a sentence that
   starts ``There's something inside me''. Every finished run then changes the
   weights of the neurons it passed, so that the model leans that way more
-  readily. What pushes back is the model's own traffic: its spikes get in a
-  racer's way, and a route used again and again grows crowded. We test in
-  simulation how much traffic there is, how far intruders can change what the
-  model says, and how much of that it withstands. A word takes about 107,000
+  readily. What pushes back is the model's own traffic: running into one of its
+  spikes slows a racer down, and a route used again and again grows crowded. We
+  test in simulation how much traffic there is, how far intruders can change what
+  the model says, and how much of that it withstands. A word takes about 107,000
   spikes, half of them canceling the other half. A median of 3.5 well-aimed
   extra ones makes the model say its second-choice word instead, while 10,000
   placed at random change the word in only 38 trials out of 120. After 160 words of 300 racers
@@ -116,9 +116,10 @@
 
 Imagine that a thought is a place, and that you are in it without permission. You
 are an intruder in somebody's brain: one extra spike, one of the short pulses
-that neurons send each other, racing through with the brain's own spikes in your
-way. Get to the far side first, and the brain says the word you arrived at. The
-sentence you are writing starts ``There's something inside me'', and it is right.
+that neurons send each other. Unlike the brain's own spikes, you choose where to
+go next, and theirs are in your way. Get to the far side first, and the brain says
+the word you arrived at. The sentence you are writing starts ``There's something
+inside me''.
 
 The idea behind the game is that playing it should change a neural network's
 weights, while the network resists. Our network is a language model small enough
@@ -126,25 +127,30 @@ to run on a laptop. A language model writes one word at a time: it passes the
 text so far up through a stack of layers of artificial neurons, and out of the
 top comes a guess at which word comes next. We convert one so that its neurons
 signal in spikes. In the game, players race through it, from the first layer to
-the last, once for every word. What each of them wants is to be first, so together
-they write its sentences, mostly without meaning to. Every finished run also
-changes the weights of the neurons it passed, so that they fire that way a little
-more readily. There is one model for all players, and it keeps what it learns, so
-what it says next year depends on where people raced this year.
+the last, once for every word, and whoever arrives first adds the word they
+arrive at. So its sentences come out of the race, with nobody composing them.
+Every finished run also changes the weights of the neurons it passed, so that they
+fire that way a little more readily. There is one model for all players, and it
+keeps what it learns, so what it says next year depends on where people raced
+this year.
 
 The network resists with what it already has, its traffic. In the game, a neuron
-holds a racer until enough spikes have arrived to fill it. Spikes also get in the
-racer's way, and some drain the very neuron the racer is waiting on. A route that
-keeps winning grows more crowded, which should in time close it to whoever found
-it, though neither the demo nor our experiments do that yet.
+holds a racer until enough spikes have arrived to fill it, or until the racer has
+waited long enough. Running into a spike slows the racer down, and some spikes
+drain the very neuron the racer is waiting on. A route that keeps winning grows
+more crowded, which should in time close it to whoever found it, though neither
+the demo nor our experiments do that yet.
 
 That raises three questions that can be tested before anybody builds the whole
 thing. Is there enough traffic inside such a model to race through? How much can
 a racer, or a crowd of them, change what it says? And how long does it keep
 writing sensibly while racers change its weights? We test them in simulation on
 Gemma 3 270M. We also describe the rules of the game and offer a
-\href{https://vovazakharov.com/tsim-demo}{browser demo}, which runs on a small
-made-up network rather than on the model. Six findings stand out.
+\href{https://vovazakharov.com/tsim-demo}{browser demo}. Instead of the model it
+runs a small made-up network that copies its habits: spikes of two kinds that
+cancel each other, and neurons that fire once enough have arrived, the busy ones
+several times in a row. It has six neurons to a layer, wired at random, where the
+model has 3,072. Six findings stand out.
 
 \begin{itemize}
   \item \textbf{There is traffic, and half of it cancels the other half.} One word
@@ -173,8 +179,8 @@ made-up network rather than on the model. Six findings stand out.
     the model could fight back by shutting a route that has grown too busy.
   \item \textbf{The demo does not fight back that way yet.} In it, computer
     players that always head for the busiest neuron and jump over every spike
-    finish a word in 40 seconds, while equally nimble ones that steer clear of the
-    busy neurons take 59. Heading into traffic pays, which is the wrong way round.
+    finish a word in 41 seconds, while equally nimble ones that steer clear of the
+    busy neurons take 53. Heading into traffic pays, which is the wrong way round.
 \end{itemize}
 
 \section{Background and related work}
@@ -257,13 +263,13 @@ no such score, and only counts each racer's finished runs.
   \centering
   \plot{riding}
   \alttext{Two close-ups. On the left, the orange spark sits inside a neuron whose
-    ring is three quarters full, with orange wires fanning out ahead of it. On the
-    right, the orange spark is in the air just before a neuron, with an
-    orange-filled spike underneath it, and a blue spark is in the air over a white
-    spike on another wire.}
-  \caption{Left: waiting at a neuron. It fires when its ring is full, and the
-    wires you can leave by are lit. Right: a white spike you have jumped over is
-    caught in your wake. It lands when you do and helps to fill the next ring.}
+    ring is a little over half full, with a short dotted arc reaching back from
+    the top of the ring and orange wires fanning out ahead. On the right, the
+    orange spark is in the air, with an orange-filled spike underneath it.}
+  \caption{Left: waiting at a neuron. The solid arc is its charge, the dotted one
+    the time you have waited, and the wires you can leave by are lit. Right: a
+    white spike you have jumped over is caught in your wake. It lands when you do
+    and helps to fill the next ring.}
   \label{fig:riding}
 \end{figure}
 
@@ -272,8 +278,10 @@ Like a ferry that leaves only once it is full, a neuron holds you until enough
 has arrived. You wait at it while spikes come in (Figure~\ref{fig:riding}, left).
 White ones fill its ring and black ones empty it. When the ring is full, the
 neuron fires, sending a train of one to three spikes down every wire at once, and
-you leave right behind them, on the wire of your choice. If a neuron will not
-fill, you can ride back and pick another way.
+you leave right behind them, on the wire of your choice. It will not keep you for
+long: the time you wait counts towards the ring too, for you alone, and at normal
+speed you never wait more than five and a half seconds. That time is no charge,
+so the neuron does not fire because of it.
 
 \paragraph{Spikes are in your way and on your side.}
 You ride about twice as fast as they do. Running into one slows you down, and you
@@ -325,9 +333,11 @@ there are two kinds of spike that cancel each other, spikes move one step at a
 time, a neuron fires once enough have arrived, busy neurons fire several times in
 a row, and which routes are busy changes with use. These are the game's inventions, which the model does not share:
 \begin{itemize}
-  \item A racer. In the model no spike survives a neuron, chooses its way out,
-    overtakes other spikes or turns back: a spike ends at the neuron it reaches,
-    and that neuron sends new ones down every wire.
+  \item A racer. In the model no spike survives a neuron, chooses its way out or
+    overtakes other spikes: a spike ends at the neuron it reaches, and that
+    neuron sends new ones down every wire.
+  \item Patience. In the model a neuron fires on what has arrived, and nothing
+    there moves on because it has waited.
   \item A finish line. That the winner picks the next word is the game's rule. On
     its own the model takes its likeliest one.
   \item Collisions. In the model, spikes pass each other without noticing.
@@ -680,13 +690,13 @@ are the ones that fill a route with traffic.
     & Busiest & Any & Quietest \\
     \midrule
     \addlinespace \multicolumn{4}{l}{\emph{Normal traffic}} \\
-Jumps over every spike & 40 & 58 & 59 \\
-Jumps over half & 43 & 66 & 69 \\
-Never jumps & 51 & 73 & 82 \\
+Jumps over every spike & 41 & 52 & 53 \\
+Jumps over half & 45 & 54 & 56 \\
+Never jumps & 49 & 62 & 65 \\
 \addlinespace \multicolumn{4}{l}{\emph{Three times the traffic}} \\
-Jumps over every spike & 41 & 48 & 50 \\
-Jumps over half & 47 & 56 & 57 \\
-Never jumps & 54 & 63 & 67 \\
+Jumps over every spike & 42 & 47 & 47 \\
+Jumps over half & 48 & 55 & 54 \\
+Never jumps & 54 & 61 & 62 \\
 
     \bottomrule
   \end{tabular}
@@ -699,13 +709,14 @@ it. Nobody has to police it. That supposes a racer who is shut out teaches nothi
 and does not simply crowd the next route, which we have not tested.
 
 In the demo this does not happen, because traffic helps rather than hinders
-(Table~\ref{tab:bots}). Computer players that head for the busiest neuron take 40
-to 51 seconds per word at normal traffic, depending on how often they jump over
-spikes. Those that head for the quietest take 59 to 82. Quiet neurons fill slowly,
-so a player that avoids traffic spends 36\% of its time waiting, against 8\% for
-one that follows it. Three times as much traffic everywhere slows the followers by
-a few seconds at most, and speeds up everybody else. Being hit costs too little,
-and waiting costs too much, for a busy route to be worth avoiding.
+(Table~\ref{tab:bots}). Computer players that head for the busiest neuron take 41
+to 49 seconds per word at normal traffic, depending on how often they jump over
+spikes. Those that head for the quietest take 53 to 65. Quiet neurons fill slowly,
+so a player that avoids traffic spends 26\% of its time waiting, against 7\% for
+one that follows it, although no wait lasts more than five and a half seconds.
+Three times as much traffic everywhere slows the followers by five seconds at
+most, and speeds up most of the others. Being hit costs too little, and waiting
+costs too much, for a busy route to be worth avoiding.
 
 \section{Discussion}
 
@@ -771,7 +782,7 @@ with many routes in use at once may behave differently.
 
 The demo is a separate, smaller network with rules of its own, so the computer
 players' times say something about the demo and nothing about the model. Those
-players are simple. They look one neuron ahead, never hurry and never turn back.
+players are simple. They look one neuron ahead and never hurry or hold back.
 
 \section{Further work}
 
