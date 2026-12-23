@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 116,
+    "inputTokens": 129,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 500787,
-    "cacheReadTokens": 12945755,
-    "outputTokens": 135245,
-    "thinkingTokens": 29668,
-    "responses": 58,
-    "costUsd": 9.300811
+    "cacheWrite1hTokens": 525563,
+    "cacheReadTokens": 15025507,
+    "outputTokens": 142205,
+    "thinkingTokens": 30328,
+    "responses": 65,
+    "costUsd": 10.054221399999996
   },
   "estimate": {
     "at": "2026-12-23T13:53:34.699Z",
@@ -52,24 +52,24 @@
   },
   "sessionId": "2f137665-12dd-5078-816d-4b0f817f7312",
   "branch": "claude/cube-beings-sound",
-  "cwd": "/home/user/vovazakharov.com",
+  "cwd": "/home/user/vovazakharov.com/tmp/screams",
   "openingPrompt": "You are the builder of the **sound** package of a larger build run by a lead session (`session_016Z4TKmf9KSe3Ceu91VpVF5`). The operator is Vova; the lead decide…",
   "prs": [],
   "url": "https://claude.ai/code/session_016Z4TKqBvaEqH62j69xb8qc",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-23T13:23:27.599Z",
-  "lastResponseAt": "2026-12-23T13:57:59.613Z",
+  "lastResponseAt": "2026-12-23T14:00:55.511Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 116,
+    "inputTokens": 129,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 500787,
-    "cacheReadTokens": 12945755,
-    "outputTokens": 135245,
-    "thinkingTokens": 29668,
-    "responses": 58,
-    "costUsd": 9.300811
+    "cacheWrite1hTokens": 525563,
+    "cacheReadTokens": 15025507,
+    "outputTokens": 142205,
+    "thinkingTokens": 30328,
+    "responses": 65,
+    "costUsd": 10.054221399999996
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +83,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 116,
+      "inputTokens": 129,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 500787,
-      "cacheReadTokens": 12945755,
-      "outputTokens": 135245,
-      "thinkingTokens": 29668,
-      "responses": 58,
-      "costUsd": 9.300811
+      "cacheWrite1hTokens": 525563,
+      "cacheReadTokens": 15025507,
+      "outputTokens": 142205,
+      "thinkingTokens": 30328,
+      "responses": 65,
+      "costUsd": 10.054221399999996
     }
   },
   "warnings": [],
@@ -127,16 +127,16 @@
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 12,
+    "chat": 45,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 524,
+    ".md": 539,
     ".html": 167,
     ".yaml": 0,
-    ".ts": 3979
+    ".ts": 4004
   }
 }
