@@ -236,7 +236,7 @@ So five sessions at once, and a builder may start subagents. `death` and
 | ---------------- | -------------------------- | ---------------------------------- | ------------------------------------------- |
 | world, ledger    | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | ledger merged at `3f3e5322a`; its proof     |
 | brain, rehearsal | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | merged at `ba53a7722`; rehearsal handed out |
-| looks, death     | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; done           |
+| looks, death     | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived       |
 | hands            | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived             |
 | sound            | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done           |
 
@@ -274,6 +274,16 @@ So five sessions at once, and a builder may start subagents. `death` and
   39-digit room number in three rows, erasing that ends every session.
 - Merged at `50fd1bcec`: the ledger, unproven on GitHub until the preview's
   server answers `GET /ledger`; phones that say your name.
+- **The whole chain has been played live**: the operator lit a mannequin on the
+  preview and was killed by it, on 23 December.
+- On his word after that: a match offers itself to anyone and asks for an
+  account at the press; `cube.resetWorld()` empties the preview's world
+  (`POST /reset`, 404 on the live Worker), which keeps the accounts, so whoever
+  was signed in still is.
+- A shower is usually 3 to 10 seconds' run from a mannequin lit on floor 13, so
+  the run is over before it is looked at. The finder now picks the stretches
+  when the nearest is 15 to 30 away; whether the game itself should have showers
+  rarer is his to say.
 - In flight: the rehearsal, the ledger's proof, a film of the dying scene.
 - **What comes and goes in a room stays as it is.** A room that kept its
   mannequin was begun on a remark of his and stopped on his word. The mannequins
@@ -289,8 +299,8 @@ So five sessions at once, and a builder may start subagents. `death` and
   (`61d2226be`, the dying scene), each with its frames. The next is his to name,
   or the next thing worth showing.
 - Where to try it: https://claude.ai/artifact/NnLRQiSr3DTssvyaDsCDF2 opens a
-  bathroom of floor 13 with a match, a mannequin and a shower, off a timetable
-  that ends on 24 December at 05:57 UTC and is made anew on his ask.
+  bathroom of floor 13 with a match, a mannequin and a shower a run away, off a
+  timetable that is made anew on his ask.
 - Left: the island (second wave), the dying scene's frames on the board, the
   vet, the PR.
 - `check:masd` is red on `happenings/staging`, which waits for his word on a
