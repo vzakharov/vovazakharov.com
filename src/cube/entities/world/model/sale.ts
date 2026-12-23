@@ -128,8 +128,11 @@ export function signsSeen(
   });
 }
 
-/** A sale sign: 1 m wide and 50 cm tall on floor 1, its middle 1.5 m up. */
-const SIGN: BoardShape = { width: 0.2, height: 0.1, hungAt: 0.3 };
+/**
+ * A sale sign: 30 cm wide and 15 cm tall on floor 1, its middle 1.5 m up, so
+ * that a body reads it from close by alone.
+ */
+const SIGN: BoardShape = { width: 0.06, height: 0.03, hungAt: 0.3 };
 
 /** The board of the sign at `mount` in `room`, at `place` in the eye's frame. */
 export const signFacets = (

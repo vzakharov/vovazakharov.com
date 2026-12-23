@@ -66,14 +66,9 @@
   "offer": {
     "signs": {
       "for-sale": "For sale",
-      "buy-more": "Buy more",
-      "yours": "Sold",
-      "theirs": "Sold"
+      "buy-more": "Buy more"
     },
-    "sold": {
-      "yours": "Yours",
-      "theirs": "Not yours"
-    },
+    "owned": "Property of",
     "cubles": "cubles",
     "hint": "Press E to see the offer",
     "hintYours": "Press E to see your room",

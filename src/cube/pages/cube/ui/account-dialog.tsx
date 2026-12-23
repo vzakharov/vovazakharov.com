@@ -29,6 +29,7 @@ import {
 } from '@/cube/features/account';
 
 import type COPY from '../config/messages/en.json';
+import { shownId } from '../lib/public-id';
 import { Cubles } from './cubles-mark';
 import { GoogleButton } from './google-button';
 import { useTold } from './use-world';
@@ -45,9 +46,6 @@ type WithAccount = { account: Held };
 type WithCubles = { cubles: string };
 
 type AccountDialogProps = Openable & WithAccountCopy & WithAccount & WithCubles;
-
-/** How much of a public ID the dialog shows: enough to tell two apart. */
-const SHOWN_ID = 8;
 
 /**
  * Signs out and loads the page afresh at its start menu, whatever address
@@ -77,7 +75,7 @@ function SignedIn({
         </Text>
       )}
       <Text size="xs" c="dimmed">
-        {fillSlots(copy.id, { id: id.slice(0, SHOWN_ID) })}
+        {fillSlots(copy.id, { id: shownId(id) })}
       </Text>
       {!held.storable && (
         <Text size="sm" c="dimmed">

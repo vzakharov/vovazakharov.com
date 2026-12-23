@@ -2,14 +2,14 @@ import { hsl, hueOf, type Rgb } from '@/cube/shared/lib/colour';
 
 /**
  * A sign's board on floor `n`, its ink and its second line's ink: an estate
- * agent's red while the room sells, green once it is the viewer's.
+ * agent's red while the room sells, grey once it is sold.
  */
 export const signOf = (
   n: number,
   sold: boolean,
 ): { board: Rgb; ink: Rgb; price: Rgb } => ({
   board: hsl(hueOf(n), 0.12, 0.95),
-  ink: sold ? hsl(150, 0.6, 0.3) : hsl(355, 0.7, 0.42),
+  ink: sold ? hsl(0, 0, 0.42) : hsl(355, 0.7, 0.42),
   price: hsl(hueOf(n), 0.6, 0.18),
 });
 

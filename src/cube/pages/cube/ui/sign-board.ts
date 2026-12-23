@@ -5,8 +5,7 @@ import { letteredBoard } from './board-canvas';
 
 /**
  * A sign board on floor `n` as a canvas to upload: `title` over `line`, `lead`
- * before it if given, on the floor's board colour, inked as `sold` says, one
- * per floor and kind of sign.
+ * before it if given, on the floor's board colour, inked as `sold` says.
  */
 export function drawBoard(
   n: number,

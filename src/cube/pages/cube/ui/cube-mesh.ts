@@ -53,6 +53,7 @@ import { FAR } from '../lib/camera';
 import { CUBLES_MARK } from '../lib/cubles-mark';
 import { formatCubles } from '../lib/figures';
 import { pack, type RoomLook, type Scenery } from '../lib/mesh';
+import { shownId } from '../lib/public-id';
 import { roomLooks } from '../lib/room-look';
 import type { Rooms } from '../lib/watching';
 import type { Boards } from './board-textures';
@@ -116,17 +117,20 @@ const asPaper = (facets: readonly Facet[], lookOf: LookOf) =>
 
 /**
  * The boards of `signed` in the eye's frame at `pose`, one texture per floor
- * and kind of sign, since a floor's rooms share a price.
+ * and kind of sign, since a floor's rooms share a price, and one per owner of
+ * those `sold`.
  */
 function signBoards(
   pose: Pose,
   signed: readonly Signed[],
-  { signs, sold }: SignCopy,
+  { sold }: Lots,
+  { signs, owned }: SignCopy,
   lookOf: LookOf,
 ): Boards[] {
+  const ownerOf = (room: Room) => sold.get(roomKey(room))?.owner;
   const byBoard = Map.groupBy(
     signed,
-    ({ room, sign }) => `${sign.kind}/${String(room.n)}`,
+    ({ room, sign }) => `${ownerOf(room) ?? sign.kind}/${String(room.n)}`,
   );
   return [...byBoard].flatMap(([id, rooms]) => {
     const [first] = rooms;
@@ -134,7 +138,7 @@ function signBoards(
     const { n } = first.room;
     const { kind } = first.sign;
     const image = isSold(kind)
-      ? () => drawBoard(n, true, signs[kind], sold[kind])
+      ? () => drawBoard(n, true, owned, shownId(ownerOf(first.room) ?? ''))
       : () =>
           drawBoard(
             n,
@@ -267,7 +271,7 @@ export async function build(
         lookOf,
       ),
     boards: [
-      ...signBoards(pose, signed, copy, lookOf),
+      ...signBoards(pose, signed, lots, copy, lookOf),
       ...posterBoards(pose, landingsSeen(walls, full, holeOf), lookOf),
       ...hintBoards(rolled, pose, full, paper),
     ],
