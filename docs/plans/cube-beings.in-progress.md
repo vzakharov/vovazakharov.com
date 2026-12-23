@@ -151,6 +151,22 @@ Then, on being told what was made of it:
 > more "spending" mechanics, the most obvious being providing light for a short
 > time in a dark room)
 
+To the `hands` session, first on whether a matchbox lies in view or is hidden in
+what it is found in, then on what is in it:
+
+> hmmm, I wonder if we want the match to be visible from the outside. there are
+> arguments both pro and con. If visible, it can hypothetically lie on any
+> surface, not just crates
+
+> > and nobody has to open 190 crates
+>
+> well that's part of the "fun". But maybe you're right, at least to start with
+>
+> when taking the matchbox, the player should open it and see just one match
+> inside. From then on (whenever a player has a matchbox), they will be seeing a
+> single match instead of the matchbox, wherever the matchbox would be seen
+> otherwise/for others
+
 On the fine, asked whether 50 is right:
 
 > let's artefact this with some dials; same for room price (all in one artefact)
@@ -167,9 +183,13 @@ So:
   or less, 15 times in any 30 days. Any 30 days and not a calendar month, or
   somebody who starts on the 20th plays four weeks on gifts.
 - **Matches are counted, the box is not looked into**: what a player carries is
-  so many of a thing, matches being the one thing there is; a matchbox found is
-  100 more of them; a strike that lights something spends one. The count stands
-  in the inventory, never in the scene of the strike, where the box is closed.
+  so many of a thing, matches being the one thing there is; a strike that lights
+  something spends one. The count stands in the inventory.
+- **A find is one match.** The first a player takes is a matchbox, opened in the
+  hand on a single match, and the box is theirs from then on; to whoever has a
+  box, every other lies as a single match. So the box is carried beside the
+  matches (`carries: { matchbox: 1, match: 3 }`) and never spent, and what
+  somebody else sees lying there is still a matchbox.
 - **One ledger**: everything held in both places is one kind of entry, overlaid
   one way (§ "Design").
 - **A public ID is pseudonymous, never "anonymous"**, in the copy, the privacy
@@ -219,7 +239,7 @@ from its shower with a player still behind it.
   gift, where they last stood, a death that waits, who a being hunts.
 - **What is carried is a count by kind** (`carries: { match: 87 }`), so that the
   uses to come — a match for light in a dark room — spend the same thing the
-  same way, and another matchbox is 100 more.
+  same way. `take` adds one match, and a matchbox to whoever has none.
 - **`appreciated(base, n)`** in `entities/world` is the one price curve:
   `max(base, round(base · 10⁷ / 8^(n − 2)))`. Room base 100, matchbox 10,
   fine 50. The floor from which it is flat is then 10 for all three.
