@@ -1,0 +1,152 @@
+{
+  "total": {
+    "inputTokens": 37,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 367550,
+    "cacheReadTokens": 3608573,
+    "outputTokens": 62368,
+    "thinkingTokens": 16840,
+    "responses": 20,
+    "costUsd": 4.9096226000000005
+  },
+  "estimate": {
+    "at": "2026-12-23T17:49:20.703Z",
+    "subjectLine": "feat: matchboxes as painted weapons with their own ammunition",
+    "parts": [
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "slots, take-out and put-away, filling, prompts and their server checks cross protocol, body, hands and page"
+      },
+      {
+        "hours": 8.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "a procedural label painter with enough variety that twenty boxes read as a collection, at four scales"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "find split, count odds, limits and refusals decide how scarce light feels"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-23T17:49:06.450Z",
+    "contextTokens": 183056,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 71653,
+      "cacheReadTokens": 287614,
+      "outputTokens": 2732,
+      "thinkingTokens": 86,
+      "responses": 3,
+      "costUsd": 0.6854188
+    }
+  },
+  "sessionId": "4b04ac78-87f2-56e4-8e32-a6dfd583e2c4",
+  "branch": "claude/cube-beings-boxes",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a builder on a team making the WebGPU game `/cube` (`src/cube`, its server `src/cube-backend`). Your package is **matchboxes**. I am the lead, session `…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKpXDAjw8q9uwokudzo",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-23T17:48:35.966Z",
+  "lastResponseAt": "2026-12-23T17:58:41.312Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 37,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 367550,
+    "cacheReadTokens": 3608573,
+    "outputTokens": 62368,
+    "thinkingTokens": 16840,
+    "responses": 20,
+    "costUsd": 4.9096226000000005
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 37,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 367550,
+      "cacheReadTokens": 3608573,
+      "outputTokens": 62368,
+      "thinkingTokens": 16840,
+      "responses": 20,
+      "costUsd": 4.9096226000000005
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-23T17:56:59.793Z",
+      "trigger": "auto",
+      "compactedFrom": 349646,
+      "summaryChars": 18684,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 14,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 77182,
+          "cacheReadTokens": 917676,
+          "outputTokens": 5524,
+          "thinkingTokens": 510,
+          "responses": 8,
+          "costUsd": 0.9115272000000001
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 1012,
+    ".yml": 72,
+    ".prettierignore": 1,
+    ".ts": 23076,
+    ".jsonc": 2,
+    ".html": 167,
+    ".json": 591,
+    ".yaml": 292,
+    ".sh": 93,
+    ".sql": 31,
+    ".js": 14,
+    ".wgsl": 50,
+    ".tsx": 381,
+    ".scss": 85
+  }
+}
