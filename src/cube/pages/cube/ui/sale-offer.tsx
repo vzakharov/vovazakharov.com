@@ -14,13 +14,13 @@ import type COPY from '../config/messages/en.json';
 import { formatLength, type Priced } from '../lib/figures';
 import { calledAs } from '../lib/room-called';
 import { Cubles } from './cubles-mark';
-import type { Purchase } from './use-purchase';
+import type { Asking } from './use-asked';
 
 /** Floor 1's room side, in metres; each floor's is half the one above's. */
 const FLOOR_ONE_SIDE = 5;
 
 /** What the player can pay with, and how they pay. */
-type Paying = Purchase & {
+type Paying = Asking & {
   /** Whether anybody is signed in. */
   known: boolean;
   /** The cubles the player holds; null until the world has said. */

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AUTHOR_URL } from '@/kernel/shared/config';
 import { fillSlots } from '@/kernel/shared/i18n';
 import { cx } from '@/kernel/shared/lib/class-names';
+import { pick } from '@/kernel/shared/lib/collections';
 
 import { signIn } from '@/cube/features/account';
 
@@ -15,6 +16,7 @@ import { onEscape } from './escape';
 import { GoogleButton } from './google-button';
 import classes from './start-menu.module.scss';
 import { useHeld } from './use-account';
+import { useOwnsRooms, type WithTrips, YourRooms } from './your-rooms';
 
 const PRIVACY_PATH = '/legal/privacy';
 
@@ -22,9 +24,9 @@ const PRIVACY_PATH = '/legal/privacy';
 export type WithCopyrightYears = { copyrightYears: string };
 
 type StartMenuProps = WithCopyrightYears &
-  AccountWorded & {
+  AccountWorded &
+  WithTrips & {
     menu: (typeof COPY)['menu'];
-    offer: (typeof COPY)['offer'];
     /** Leaves the menu for the walk: from its waking, or, `awake`, past it. */
     onStart: (awake: boolean) => void;
     /** Given over a walk under way, whose one item goes back to it. */
@@ -40,14 +42,19 @@ type StartMenuProps = WithCopyrightYears &
 export function StartMenu({
   menu: copy,
   account,
-  offer: { cubles },
+  rooms,
+  offer,
+  denials,
   copyrightYears: years,
   onStart,
   onResume,
+  onGone,
 }: StartMenuProps) {
   const held = useHeld();
   const { identity, step } = held;
   const [accountOpen, setAccountOpen] = useState(false);
+  const [roomsOpen, setRoomsOpen] = useState(false);
+  const ownsRooms = useOwnsRooms();
   const aboutRef = useRef<HTMLDialogElement>(null);
 
   // Over a walk, Escape goes back to it.
@@ -80,6 +87,11 @@ export function StartMenu({
           item(copy.continue, onResume)
         )}
         {identity !== null &&
+          ownsRooms &&
+          item(rooms.title, () => {
+            setRoomsOpen(true);
+          })}
+        {identity !== null &&
           item(copy.account, () => {
             setAccountOpen(true);
           })}
@@ -96,11 +108,19 @@ export function StartMenu({
         opened={accountOpen || step.at !== 'idle'}
         account={held}
         copy={account}
-        {...{ cubles }}
+        {...pick(offer, 'cubles')}
         onClose={() => {
           setAccountOpen(false);
         }}
       />
+      {roomsOpen && (
+        <YourRooms
+          {...{ rooms, offer, denials, onGone }}
+          onClose={() => {
+            setRoomsOpen(false);
+          }}
+        />
+      )}
       <button
         type="button"
         className={classes['quiet']}

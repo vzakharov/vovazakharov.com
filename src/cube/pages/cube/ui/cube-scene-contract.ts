@@ -59,9 +59,15 @@ type FrameHook = (pose: Pose, seconds: number, known: Known) => Frame;
 /** Has the room whose phone is in the player's hand, null where none is. */
 export type WithOffHook = { offHook: () => Room | null };
 
+/** What any picture of the rooms is drawn from. */
+export type Depicting = Building &
+  WithAltered & {
+    /** Hears that the browser has no WebGPU; nothing is drawn then. */
+    onUnsupported: () => void;
+  };
+
 /** `onError` hears a device lost or a build that threw. */
-export type CubeOptions = Building &
-  WithAltered &
+export type CubeOptions = Depicting &
   WithOffHook &
   WithVisitors &
   Clocked & {
@@ -72,8 +78,6 @@ export type CubeOptions = Building &
      * where the eye drawn is: the outside eye when it is outside.
      */
     onHeard: (heard: readonly Heard[], at: Whereabouts) => void;
-    /** Hears that the browser has no WebGPU; nothing is drawn then. */
-    onUnsupported: () => void;
   };
 
 /**

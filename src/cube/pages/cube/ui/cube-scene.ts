@@ -27,15 +27,19 @@ import {
 } from '../lib/camera';
 import { FIRST_ROOM, inEyeRoom, standsIn } from '../lib/eye-room';
 import { litFrom } from '../lib/firelight';
-import { floorsIn } from '../lib/mesh';
 import { OUTSIDE_LENS, type OutsideLens } from '../lib/outside-lens';
 import { airAt } from '../lib/palette';
 import { shaderOf } from '../lib/shader';
 import type { HandLit } from '../lib/uniforms';
-import { build, type Finds, type Mesh, NOTHING_KNOWN } from './cube-mesh';
+import { build, type Finds, NOTHING_KNOWN } from './cube-mesh';
 import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
 import { fitCanvas } from './fit-canvas';
-import { goingOn } from './going-on';
+import {
+  floorsFor,
+  type Performed,
+  performedOn,
+  type Played,
+} from './performed';
 import { createPortalView } from './portal-view';
 import { openPortalsNear } from './portals-near';
 import { keyedQuality } from './quality';
@@ -91,9 +95,8 @@ export function mountCube(
   /** The ladder as the frame hook last gave it, and the play hook's. */
   let hookedState: Laddered = {};
   let stagedState: Laddered = {};
-  /** Whether the renderer holds moving quads, to drop once a frame has none. */
-  let movingDrawn = false;
   let renderer: Renderer | null = null;
+  let perform: Performed | null = null;
   const timing = heldTiming(() => renderer);
   /** Counts the world's changes, so a mesh built before one is rebuilt. */
   let generation = 0;
@@ -106,19 +109,12 @@ export function mountCube(
    */
   const meshKey = (target: Pose): string =>
     `${roomKey(target)}#${String(generation)}#${door === null ? '' : `${roomKey(door)}${String(door.isEast)}${leadsAway() ? '>' : ''}`}`;
-  /** The mesh drawn, and `lenses`, the floors whose shaders it prepared. */
-  let built: {
-    key: string;
-    pose: Pose;
-    mesh: Mesh;
-    lenses: ReadonlySet<number>;
-  } | null = null;
+  /** The mesh drawn, and the pose it was built for. */
+  let built: (Played & { key: string; pose: Pose }) | null = null;
   /** The pill taken as the mesh last uploaded draws it. */
   let uploadedTaken = '';
   /** The finds in it. */
   let uploadedFinds: Finds | null = null;
-  /** The plaques the renderer holds, by their key; null for a new mesh's. */
-  let uploadedPlaques: string | null = null;
   let building: { key: string; done: Promise<void> } | null = null;
   let frame = 0;
   let last = performance.now();
@@ -152,17 +148,13 @@ export function mountCube(
     const off = takenKey();
     const lying = findsNow();
     const scenery = mesh.faces(taken, lying);
-    const floors = [
-      ...floorsIn([scenery, ...mesh.boards.map((board) => board.scenery)]),
-      target.n,
-    ];
+    const floors = floorsFor(mesh, scenery, target);
     await Promise.all([
       renderer?.prepare(floors),
       target.n === 1 ? renderer?.prepareOutside() : null,
     ]);
     if (disposed || renderer === null) return;
-    renderer.upload(scenery);
-    uploadedPlaques = null;
+    renderer.own.upload(scenery);
     uploadedTaken = off;
     uploadedFinds = lying;
     built = { key, pose: target, mesh, lenses: new Set(floors) };
@@ -182,7 +174,7 @@ export function mountCube(
   // Until the eye's room has its own mesh, it is drawn in a neighbouring
   // floor's: one being left by a fall shows the floor below through its hole.
   const render = (): void => {
-    if (renderer === null) return;
+    if (renderer === null || perform === null) return;
     const outdoor = stagedEye ?? hooked;
     const at = outdoor === null ? inEyeRoom(pose) : FIRST_ROOM;
     if (built?.key !== meshKey(at)) rebuild(at);
@@ -192,37 +184,25 @@ export function mountCube(
     if (outdoor !== null && !first) return;
     const lying = findsNow();
     if (takenKey() !== uploadedTaken || lying !== uploadedFinds) {
-      renderer.upload(built.mesh.faces(taken, lying));
+      renderer.own.upload(built.mesh.faces(taken, lying));
       uploadedTaken = takenKey();
       uploadedFinds = lying;
     }
     const { lenses, mesh } = built;
     const instant = now();
     const clock = clockAt(instant);
-    const plaques = mesh.plaques(instant);
-    if (plaques.key !== uploadedPlaques) {
-      renderer.uploadBoards([...mesh.boards, ...plaques.boards]);
-      uploadedPlaques = plaques.key;
-    }
     const known = { epochMs: instant, portalNear: search.near };
-    const { quads, heard } = goingOn(mesh, clock, {
-      ...known,
-      world: altered(),
-      offHook: offHook(),
-    });
-    onHeard(heard, outdoor?.outside ?? pose);
     const leaf = mesh.leaf(door);
     const walkers = others?.draw(mesh, lenses, known);
-    const inRooms = [...moving, ...leaf, ...staged, ...quads, ...plaques.cords];
-    const shown = inRooms.filter(({ room }) => lenses.has(room.n));
-    const active = shown.length > 0 || (walkers?.quads.length ?? 0) > 0;
-    if (active || movingDrawn) {
-      renderer.uploadMoving(
-        mesh.stood(shown),
-        mesh.stood(walkers?.quads ?? []),
-      );
-      movingDrawn = active;
-    }
+    const heard = perform(built, {
+      ...known,
+      clock,
+      world: altered(),
+      offHook: offHook(),
+      among: [...moving, ...leaf, ...staged],
+      walkers: walkers?.quads ?? [],
+    });
+    onHeard(heard, outdoor?.outside ?? pose);
     const { width, height } = canvas;
     const { eye, side } =
       outdoor === null
@@ -307,6 +287,7 @@ export function mountCube(
       return;
     }
     renderer = created;
+    perform = performedOn(created.own);
     timing.settle(renderer);
     frame = requestAnimationFrame(tick);
   };

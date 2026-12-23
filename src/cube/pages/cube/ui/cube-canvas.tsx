@@ -18,8 +18,7 @@ import type { InHand } from '@/cube/features/player';
 import type COPY from '../config/messages/en.json';
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import { PLAY_QUERY } from '../lib/play';
-import { backFrom, fallenAt } from '../lib/rising';
-import { type Start, startOf, writeNowhere } from '../lib/start';
+import { writeNowhere } from '../lib/start';
 import { AccountDialog, type AccountWorded } from './account-dialog';
 import classes from './cube.module.scss';
 import { onEscape } from './escape';
@@ -38,6 +37,7 @@ import { useDying } from './use-dying';
 import { useInventory } from './use-inventory';
 import { usePurchase } from './use-purchase';
 import { usePutAway } from './use-put-away';
+import { type Gone, startOfVisit, useVisit } from './use-visit';
 import { useTold, world } from './use-world';
 import { Veil } from './veil';
 import { walk } from './walk';
@@ -50,6 +50,7 @@ const KEYS = { yes: 'Y', no: 'N' };
 const NOTHING_OPEN = (): void => undefined;
 
 type CubeCanvasProps = AccountWorded &
+  Gone &
   HintsCopy & {
     /** The canvas's accessible name. */
     canvas: string;
@@ -86,6 +87,7 @@ export function CubeCanvas({
   controls,
   paused,
   onMenu,
+  gone,
   ...hintsCopy
 }: CubeCanvasProps) {
   const { offer: offerCopy, denials, tapped } = hintsCopy;
@@ -143,11 +145,7 @@ export function CubeCanvas({
   const purchase = usePurchase(denials);
   const sceneRef = useRef<Walk | null>(null);
   const putAway = usePutAway(sceneRef, isHeld);
-  /** The walk under way: from `start`, or, given none, from its URL; `opens`, the page's first. */
-  const [visit, setVisit] = useState<{ start: Start | null; opens: boolean }>({
-    start: null,
-    opens: true,
-  });
+  const [visit, setVisit] = useVisit({ gone });
   // Stable, so the meter's window does not restart on every render here.
   const passTimes = useCallback(
     () => sceneRef.current?.passTimes() ?? null,
@@ -207,16 +205,7 @@ export function CubeCanvas({
     if (canvas === null) return;
     const query = new URLSearchParams(globalThis.location.search);
     let live = true;
-    const starting = async (): Promise<Start | null> => {
-      if (visit.start !== null) return visit.start;
-      const { death, left } = world.told();
-      if (death !== null) return fallenAt(death);
-      const start = await startOf(query, globalThis.location.hash.slice(1));
-      return start === null || left === null || !visit.opens
-        ? start
-        : backFrom(start, left);
-    };
-    starting()
+    startOfVisit(visit, query)
       .then(async (start) => {
         if (!live) return;
         if (start === null) {
@@ -260,18 +249,21 @@ export function CubeCanvas({
         await lift(begun);
       })
       .catch(setFailure);
-    // Back from a portal's far side leads to where the walk went through it.
-    const revisit = (): void => {
-      setVisit({ start: null, opens: false });
-    };
-    globalThis.addEventListener('popstate', revisit);
     return () => {
       live = false;
-      globalThis.removeEventListener('popstate', revisit);
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, [offerCopy, visit, openInventory, openAccount, isHeld, setDying, lift]);
+  }, [
+    offerCopy,
+    visit,
+    setVisit,
+    openInventory,
+    openAccount,
+    isHeld,
+    setDying,
+    lift,
+  ]);
 
   if (lost) return <p className={classes['notice']}>{nowhere}</p>;
   if (missing) return <p className={classes['notice']}>{unsupported}</p>;
