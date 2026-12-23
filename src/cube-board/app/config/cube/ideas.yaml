@@ -185,7 +185,6 @@ items:
     box: [4673, 1630, 244, green]
     icon: 👥
     text: 'Only the opener sees a door swing. If someone steps through it in front of you, the door stays shut on your side. Open it yourself to follow.'
-    fresh: true
   - id: doors-jumpscare
     type: sticky
     updated: [2026-11-14T21:05:00.000Z, agent:cube]

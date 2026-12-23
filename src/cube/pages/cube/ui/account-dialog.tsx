@@ -28,6 +28,7 @@ import {
 } from '@/cube/features/account';
 
 import type COPY from '../config/messages/en.json';
+import { formatDay } from '../lib/figures';
 import { shownId } from '../lib/public-id';
 import { Cubles, type CublesDialog, type WithCubles } from './cubles-mark';
 import { GoogleButton } from './google-button';
@@ -63,12 +64,17 @@ function SignedIn({
   cubles,
   identity: { id },
 }: WithAccountCopy & WithAccount & WithCubles & { identity: Identity }) {
-  const { purse } = useTold();
+  const { purse, giftsFrom } = useTold();
   return (
     <Stack gap="sm">
       {purse !== null && (
         <Text size="xl" fw={700}>
           <Cubles sum={purse.balance} label={cubles} />
+        </Text>
+      )}
+      {giftsFrom !== null && (
+        <Text size="sm" c="dimmed">
+          {fillSlots(copy.giftsFrom, { date: formatDay(giftsFrom) })}
         </Text>
       )}
       <Text size="xs" c="dimmed">

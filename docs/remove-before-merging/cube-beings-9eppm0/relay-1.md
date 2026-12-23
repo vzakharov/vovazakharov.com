@@ -19,6 +19,13 @@
 5. **Operator**, on sessions: five top-level ones at once at most, subagents fine. Then, over several turns, the rules of money and matches: the daily gift, wallets on the server and in the repo by one overlay, matches counted, a find worth one match, striking anywhere from an inventory, a match at 1 cuble. All verbatim in `operator-words.md`; some came through the `hands` session, whose transcript `list_events` reads.
    - **Agent**: the price dials, https://claude.ai/artifact/Q6rTu2Dz134FjB2qhZjDzN (source beside this file, `price-dials.artifact.html`). He answered it: rooms and the fine as built.
 
+6. **Agent**, over two stretches: merged all five packages, wired page, server and brain together, put the wave on preview slot 1 and handed out the second wave. He typed into the child sessions meanwhile (the scream's voice, the run, the face, small signs with an owner's three-syllable ID, room numbers, the phone that can be answered, "Arson", one press to set on fire); all of it is quoted in `operator-words.md`.
+
+7. **Operator**, from the preview: no immolation yet?; a link to a match beside a mannequin; how to get cubles; whether changes to the world last; whether mannequins come back to one place; how rare matches are; whether previews can be kept.
+   - **Agent**: the finder page, `cube.giveCubles(n)`, "they last", "1 room in 60", pre-releases `cube-beings-1` and `-2`. It took the question about mannequins for a wish and had a subagent build rooms that keep theirs; he stopped it: "mate, no. and I never asked to do that". Nothing of it is in the tree.
+8. **Operator**: "Sign in to take it" is to say "take it" and ask for the sign-in at the press. Then: "I got killed, can you believe it? 🙂", with an ask to reset the preview's data and to have the finder pick rooms with the shower half a minute's run away.
+   - **Agent**: both done, the reset as `cube.resetWorld()`.
+
 ## Intent
 
 A mannequin set alight with a match runs, screaming, through portals to a shower on floor 13, then hunts and kills whoever lit it, even offline; the world's lasting changes live in a Durable Object and reach the repo nightly.
@@ -35,14 +42,15 @@ All in the plan, § "Design" and § "Packages", with what each beat.
 ## State
 
 - Lead's branch `claude/cube-beings-9eppm0`, base `origin/main` at `399219295`. No PR yet; the lead opens the one PR with `/pr`.
-- Plan: `docs/plans/cube-beings.in-progress.md`. Foundation: `af7e584c4`.
-- First wave: `claude/cube-beings-sound` is merged; `-world` and `-brain` are pushed and unmerged; `-looks` and `-hands` had pushed nothing by the last look. Sessions, states and the seams left to wire are in the plan's § "Team" and § "Built, in flight, left". Each reports by one message to the lead's session; on another account, read the branch.
-- Gates on the foundation: typecheck, lint, type-overlap, MASD, cycles, poison and the touched tests pass; `knip` names the protocol's exports until the packages read them. No vet run yet.
+- Plan: `docs/plans/cube-beings.in-progress.md`, whose § "Team" and § "Built, in flight, left" say what each branch holds and what is merged.
+- Both waves are merged and wired but for the rehearsal: `-world` at `3f3e5322a` (the ledger), `-sound` at `b6c5b012e` (phones that say your name), `-looks` at `ffe33a9c2` (the dying scene), `-hands` at `80d714178`, `-brain` at `ba53a7722`, its rehearsal still being built.
+- Gates on the wired tree: typecheck, eslint, type-overlap, clusters, cycles, poison, knip and 1,312 tests pass; `check:masd` is red on `features/happenings/staging`, which waits for his yes to a `masd-disable promotion` marker. A vet run on `116eb9243` was red on that line alone.
+- The chain has been played live by the operator, to his death.
 - Estimate: 121.6 senior-hours, whole session.
 
 ### Watches
 
-None yet: the review board is not published.
+None armed: the review board is not published. Comments on the finder page come to this session.
 
 ## Pointers
 
@@ -53,4 +61,6 @@ None yet: the review board is not published.
 
 ## Next step
 
-Merge `world` once its matches are counted, and tell `brain`; merge each package as it lands, wire it, look at its frames; then `death` and `ledger`, each when a session is free; then a preview. Nothing is open with him.
+Merge the rehearsal when `-brain` reports; settle with `-world` how a baked ledger survives a reset of the preview, then its proof on GitHub; the board's cards for the dying scene, the phone and the offline chase; the island for a hunted player; the vet and the PR. Open with him: the `masd-disable promotion` marker on `happenings/staging`; the clip of the phones that say a name; whether showers should be rarer than one in forty rooms, so that the run lasts.
+
+The cube board, rebuilt on this account from the repo: https://claude.ai/artifact/36hwvhrv4tJFqw8GiqGoeC. The main event's zone is `src/cube-board/app/config/cube/beings.yaml`; before the board is updated again, its live edits are synced (`pnpm board sync`).

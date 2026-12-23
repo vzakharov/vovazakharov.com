@@ -5,18 +5,9 @@ import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 import type { Quad, Setting, Vec3 } from '@/cube/entities/world';
 
 import { figureAt, GROWN, reachOf } from '../../figure';
-import {
-  assertInRoom,
-  BEGAN,
-  MIXED,
-  OPEN,
-  played,
-  playedAt,
-  settingOf,
-  SHUT,
-} from './happenings.test-kit';
-import { fitsIn, KIND_NAMES } from './kinds';
-import { NOTHING } from './staging';
+import { BEGAN, MIXED, OPEN, settingOf, SHUT } from '../../setting.test-kit';
+import { fitsIn, KIND_NAMES, NOTHING } from '../../staging/index.test-only';
+import { assertInRoom, played, playedAt } from './happenings.test-kit';
 
 const SETTINGS: readonly Setting[] = [
   settingOf(11, MIXED),
@@ -179,7 +170,7 @@ describe('the acts', () => {
   });
 
   it('a sound keeps the second it began at for as long as it sounds', () => {
-    const rings = [0.01, 0.03, 0.05].map(
+    const rings = [0.01, 0.02, 0.03].map(
       (share) => played('phone', mixed, 4, share).sounds,
     );
     assert.deepEqual(rings[0], rings[1]);

@@ -8,6 +8,8 @@
     "climb": "Press E to climb the ladder",
     "gone": "The ladder is gone",
     "run": "Hold Shift to run, double-tap to keep running",
+    "answer": "Press E to pick up the phone",
+    "hang-up": "Press E to hang up",
     "quality-high": "Quality: high",
     "quality-medium": "Quality: medium",
     "quality-low": "Quality: low"
@@ -20,7 +22,6 @@
     "take": "Press E to take it",
     "strike": "Press E to light the match",
     "light": "Press E to set on fire",
-    "signIn": "Sign in to take it",
     "short": "More than you have",
     "tags": {
       "matchbox": "Matchbox",
@@ -49,7 +50,9 @@
   "tapped": {
     "ways": {
       "wake": "Tap anywhere",
-      "climb": "Tap to climb the ladder"
+      "climb": "Tap to climb the ladder",
+      "answer": "Tap to pick up the phone",
+      "hang-up": "Tap to hang up"
     },
     "pill": {
       "take": "Tap to take the pill",
@@ -100,13 +103,14 @@
       "for-sale": "For sale",
       "buy-more": "Buy more"
     },
+    "called": "Room {room}",
     "owned": "Property of",
     "cubles": "cubles",
     "hint": "Press E to see the offer",
     "hintYours": "Press E to see your room",
     "hintTheirs": "Press E to read the sign",
-    "title": "A room on floor {floor}",
-    "titleYours": "Your room on floor {floor}",
+    "title": "Room {room} on floor {floor}",
+    "titleYours": "Your room {room} on floor {floor}",
     "price": "Price: {price}",
     "paid": "Bought for {price}",
     "size": "{side} m a side, {height} m to the ceiling",
@@ -122,6 +126,7 @@
     "titleOut": "Your account in the cube",
     "why": "Sign in to keep what you change in the world.",
     "unstorable": "This browser keeps nothing: sign in again when you come back.",
+    "giftsFrom": "You have had all the daily cubles there are in 30 days. The next come from {date} on.",
     "id": "Account {id}",
     "logOut": "Sign out",
     "close": "Close",

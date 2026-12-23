@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, lte, max, notLike, or } from 'drizzle-orm';
+import { and, asc, eq, gt, lte, max, notLike, or, type SQL } from 'drizzle-orm';
 import type { DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
 import { createSelectSchema } from 'drizzle-zod';
 import type { z } from 'zod';
@@ -13,7 +13,9 @@ import {
   type Writing,
 } from '@/cube/shared/backend-protocol';
 
-import { entry, gift, place, waiting } from './table';
+import { SESSION_MS } from '@/cube-backend/shared/session';
+
+import { entry, gift, place, retired, waiting } from './table';
 
 /** What a day's gift is, and the most a player may have and still be given it. */
 const DAILY_GIFT = 100;
@@ -79,29 +81,35 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     return own?.about === 'player' ? own : empty;
   };
 
+  const entries = (which?: SQL): Entry[] =>
+    db
+      .select()
+      .from(entry)
+      .where(which)
+      .orderBy(asc(entry.seq))
+      .all()
+      .map((row) => ENTRY.parse(row.entry));
+
   return {
     write,
     pocketOf,
+
+    /** Every entry, oldest first. */
+    all: (): Entry[] => entries(),
 
     /**
      * The entries `account`, null for nobody, is told of having those up to
      * `seq`, oldest first: everyone's written since, and always their own.
      */
     toldTo: (account: string | null, seq: number): Entry[] =>
-      db
-        .select()
-        .from(entry)
-        .where(
-          or(
-            and(gt(entry.seq, seq), notLike(entry.thing, 'player/%')),
-            account === null
-              ? undefined
-              : eq(entry.thing, thingOf(emptyPocket(account))),
-          ),
-        )
-        .orderBy(asc(entry.seq))
-        .all()
-        .map((row) => ENTRY.parse(row.entry)),
+      entries(
+        or(
+          and(gt(entry.seq, seq), notLike(entry.thing, 'player/%')),
+          account === null
+            ? undefined
+            : eq(entry.thing, thingOf(emptyPocket(account))),
+        ),
+      ),
 
     /**
      * Today's gift for `account`, 0 where none is due, and when the next may
@@ -155,6 +163,21 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       db.insert(place)
         .values({ account, ...at })
         .onConflictDoUpdate({ target: place.account, set: at })
+        .run();
+    },
+
+    /** Whether the cube key of `mark` is retired. */
+    isRetired: (mark: string): boolean =>
+      db.select().from(retired).where(eq(retired.mark, mark)).get() !==
+      undefined,
+
+    /** Retires the cube key of `mark`, as of `now`. */
+    retire: (mark: string, now: number): void => {
+      db.delete(retired).where(lte(retired.until, now)).run();
+      const until = now + SESSION_MS;
+      db.insert(retired)
+        .values({ mark, until })
+        .onConflictDoUpdate({ target: retired.mark, set: { until } })
         .run();
     },
 

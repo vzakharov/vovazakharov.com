@@ -18,6 +18,16 @@ export function storage(): Storage | null {
   }
 }
 
+/** Where a browser kept each account's own wallet, whose cubles nobody counts. */
+const WALLET_KEYS = 'cube.wallet.';
+
+/** Clears `store` of the wallets kept in browsers before the world held any. */
+export function dropWallets(store: Storage): void {
+  for (const key of Object.keys(store)) {
+    if (key.startsWith(WALLET_KEYS)) store.removeItem(key);
+  }
+}
+
 /**
  * Who this browser remembers as signed in, if anyone. An identity it kept with
  * no session proves nothing, so whoever it was signs in again.

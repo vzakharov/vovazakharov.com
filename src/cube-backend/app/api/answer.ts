@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 import {
   base64urlBytes,
+  LEDGER_PATH,
+  RESET_PATH,
   SESSION_REQUEST,
   SIGNED,
 } from '@/cube/shared/backend-protocol';
@@ -12,7 +14,7 @@ import {
   verifiedGoogleId,
 } from '@/cube-backend/shared/google';
 import { errorFields, type Logger } from '@/cube-backend/shared/log';
-import { sealed } from '@/cube-backend/shared/session';
+import { markOf, sealed } from '@/cube-backend/shared/session';
 import type { AskAccount } from '@/cube-backend/entities/account';
 
 /** What every end of the Worker works with. */
@@ -28,6 +30,12 @@ export type Serving = {
  */
 export type Answering = Serving & {
   ask: AskAccount;
+  /** The whole ledger, as the JSON of `ENTRIES`. */
+  ledger: () => Promise<string>;
+  /** Ends every session opened with a key of one of `marks`, wherever it is. */
+  retire: (marks: readonly string[]) => Promise<void>;
+  /** Empties the world of all that was done in it; null where it is no preview's. */
+  reset: (() => Promise<void>) | null;
   now: Date;
 };
 
@@ -59,15 +67,19 @@ const addressOf = async (secret: string, googleId: string): Promise<string> =>
  * `POST /session`: admits the cube key at the Google account's record, and
  * answers with the public ID HMAC(S, "id" ‖ googleId ‖ key) and a session.
  */
-async function session(body: unknown, context: Answering): Promise<Response> {
-  const { token, key } = SESSION_REQUEST.parse(body);
+async function session(
+  request: Request,
+  context: Answering,
+): Promise<Response> {
+  const { token, key } = SESSION_REQUEST.parse(await request.json());
   const googleId = await verifiedGoogleId(token);
   const bytes = base64urlBytes(key);
+  const hash = await digest(bytes);
   const { refusal } = await context.ask(
     await addressOf(context.secret, googleId),
     {
       command: 'admit',
-      hash: await digest(bytes),
+      hash,
     },
   );
   if (refusal !== null) {
@@ -77,29 +89,58 @@ async function session(body: unknown, context: Answering): Promise<Response> {
   const publicId = await keyed(context.secret, 'id', googleId, bytes);
   return Response.json({
     publicId,
-    session: await sealed(context.secret, publicId, context.now),
+    session: await sealed(
+      context.secret,
+      { publicId, mark: await markOf(context.secret, hash) },
+      context.now,
+    ),
   });
 }
 
 /**
- * `POST /forget`: retires the key the Google account's record holds. The
- * token alone authorises it, so a player whose key is gone can start over.
+ * `POST /forget`: retires the key the Google account's record holds, and ends
+ * every session opened with it. The token alone authorises it, so a player
+ * whose key is gone can start over.
  */
-async function forget(body: unknown, context: Answering): Promise<Response> {
-  const { token } = SIGNED.parse(body);
+async function forget(request: Request, context: Answering): Promise<Response> {
+  const { token } = SIGNED.parse(await request.json());
   const googleId = await verifiedGoogleId(token);
-  await context.ask(await addressOf(context.secret, googleId), {
+  const { secret } = context;
+  const { retired } = await context.ask(await addressOf(secret, googleId), {
     command: 'retire',
   });
+  await context.retire(
+    await Promise.all(retired.map(async (hash) => markOf(secret, hash))),
+  );
+  return new Response(null, { status: 204 });
+}
+
+/** `GET /ledger`: everything that lasts in the world, for the nightly copy. */
+const ledger = async (_: Request, context: Answering): Promise<Response> =>
+  new Response(await context.ledger(), {
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+/** The answer at an address nothing is at. */
+const missing = (): Response =>
+  Response.json({ error: 'Not found' }, { status: 404 });
+
+/** `POST /reset`: a preview's world as it was before anybody came. */
+async function reset(_: Request, context: Answering): Promise<Response> {
+  if (context.reset === null) return missing();
+  await context.reset();
+  context.log.info('reset');
   return new Response(null, { status: 204 });
 }
 
 const ROUTES: Record<
   string,
-  (body: unknown, context: Answering) => Promise<Response>
+  (request: Request, context: Answering) => Promise<Response>
 > = {
-  '/session': session,
-  '/forget': forget,
+  'POST /session': session,
+  'POST /forget': forget,
+  [`GET ${LEDGER_PATH}`]: ledger,
+  [`POST ${RESET_PATH}`]: reset,
 };
 
 /**
@@ -139,8 +180,8 @@ export async function answer(
   if (request.method === 'OPTIONS')
     return new Response(null, { status: 204, headers: cors });
   const { pathname } = new URL(request.url);
-  const route = ROUTES[pathname];
-  if (route === undefined || request.method !== 'POST') {
+  const route = ROUTES[`${request.method} ${pathname}`];
+  if (route === undefined) {
     return Response.json(
       { error: 'Not found' },
       { status: 404, headers: cors },
@@ -148,7 +189,7 @@ export async function answer(
   }
   const log = context.log.with({ route: pathname });
   try {
-    const response = await route(await request.json(), { ...context, log });
+    const response = await route(request, { ...context, log });
     for (const [name, value] of Object.entries(cors))
       response.headers.set(name, value);
     return response;

@@ -33,8 +33,7 @@ import {
   turned,
   yawTo,
 } from '../../solid';
-import { pick } from '../lib/pick';
-import { type Act, shown, sounding, type Staging } from './staging';
+import { type Act, pick, shown, sounding, type Staging } from '../../staging';
 
 const BALL_PAINTS = [0xc0_28_1e, 0xd9_a4_1c, 0x1e_5a_b4, 0xe8_e4_d8] as const;
 

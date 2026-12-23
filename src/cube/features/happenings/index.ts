@@ -1,14 +1,17 @@
+export { happening, phoneIn } from './act';
+export { type Firelight, firelightOf, type Someone, someoneAt } from './being';
+export { type Gait, IDLING, type StoodIn, type Swift } from './figure';
 export {
-  happening,
   mannequinFeet,
   mannequinIn,
+  mannequinMet,
+  type NearPortals,
   playing,
   POINTS_WITHIN,
   type PortalsNear,
   POSE_HELD,
+  type Ringing,
   type RoomSound,
   SHOWER_FLOOR,
   showerIn,
-} from './act';
-export { type Firelight, firelightOf, type Someone, someoneAt } from './being';
-export { type Gait, IDLING, type StoodIn, type Swift } from './figure';
+} from './staging';

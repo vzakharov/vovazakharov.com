@@ -9,6 +9,7 @@ import { z } from 'zod';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { LEDGER_PATH, RESET_PATH } from '@/cube/shared/backend-protocol';
 import { themeOf } from '@/cube/entities/theme';
 import type { Setting } from '@/cube/entities/world';
 import { matchboxIn } from '@/cube/features/decor';
@@ -17,6 +18,7 @@ import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 import { errorFields, logger } from '@/cube-backend/shared/log';
 import { beingsIn, sensed } from '@/cube-backend/features/beings';
 
+import { PREVIEW, RETIRED_MARKS, RETIRED_PATH } from './asked';
 import migrations from './migrations/migrations';
 import { admit } from './socket';
 import { waker } from './waker';
@@ -27,7 +29,6 @@ declare const WebSocketPair: typeof Pair;
 /** The Worker's bindings the object reads. */
 const ENV = z.object({
   CUBE_SECRET: z.string().min(32),
-  /** `preview` where the world is one to try things in. */
   WORLD: z.string().optional(),
 });
 
@@ -36,6 +37,10 @@ const LOG = logger(console, { object: 'cube' });
 
 const failed = (error: unknown): void => {
   LOG.error('failed', errorFields(error));
+};
+
+const nothing = (): void => {
+  // Never called.
 };
 
 /** Whether a matchbox lies among what stands in `setting`'s room, as the page draws it. */
@@ -51,29 +56,53 @@ type Awake = { world: World; waking: ReturnType<typeof waker> };
  * is in its SQL.
  */
 export class LiveCube {
+  readonly #state: DurableObjectState;
+  readonly #secret: string;
+  readonly #isPreview: boolean;
   /** A migration that failed fails each request. */
-  readonly #awake: Promise<Awake>;
+  #awake: Promise<Awake>;
 
   constructor(state: DurableObjectState, env: unknown) {
     const { CUBE_SECRET: secret, WORLD: kind } = ENV.parse(env);
-    const { storage } = state;
-    this.#awake = state.blockConcurrencyWhile(async () => {
-      const db = drizzle(storage);
-      await migrate(db, migrations);
-      const waking = waker(storage, await storage.getAlarm(), failed);
-      const world = new World({
-        db,
-        secret,
-        beings: beingsIn(await sensed(showerIn, SHOWER_FLOOR)),
-        hasMatchbox,
-        givesFreely: kind === 'preview',
-        log: LOG,
-        clock: () => Date.now(),
-        ...pick(waking, 'wake'),
-      });
-      world.tick();
-      return { world, waking };
+    this.#state = state;
+    this.#secret = secret;
+    this.#isPreview = kind === PREVIEW;
+    this.#awake = state.blockConcurrencyWhile(async () => this.#wake());
+  }
+
+  async #wake(): Promise<Awake> {
+    const { storage } = this.#state;
+    const db = drizzle(storage);
+    await migrate(db, migrations);
+    const waking = waker(storage, await storage.getAlarm(), failed);
+    const world = new World({
+      db,
+      secret: this.#secret,
+      beings: beingsIn(await sensed(showerIn, SHOWER_FLOOR)),
+      hasMatchbox,
+      givesFreely: this.#isPreview,
+      log: LOG,
+      clock: () => Date.now(),
+      ...pick(waking, 'wake'),
     });
+    world.tick();
+    return { world, waking };
+  }
+
+  /**
+   * Forgets all that was ever done in the world. Its pages lose their sockets,
+   * and go on showing what they knew until they are loaded again.
+   */
+  async #reset(): Promise<void> {
+    const { world, waking } = await this.#awake;
+    world.disperse();
+    // Last, since everybody's leaving had the beings look round.
+    waking.wake(null, nothing);
+    this.#awake = this.#state.blockConcurrencyWhile(async () => {
+      await this.#state.storage.deleteAll();
+      return this.#wake();
+    });
+    await this.#awake;
   }
 
   /** The runtime's call when the alarm rings, made again where it throws. */
@@ -83,8 +112,18 @@ export class LiveCube {
     world.tick();
   }
 
-  async fetch(): Promise<Response> {
+  async fetch(request: Request): Promise<Response> {
     const { world } = await this.#awake;
+    const { pathname } = new URL(request.url);
+    if (pathname === LEDGER_PATH) return Response.json(world.entries());
+    if (pathname === RETIRED_PATH) {
+      world.retire(RETIRED_MARKS.parse(await request.json()));
+      return new Response(null, { status: 204 });
+    }
+    if (pathname === RESET_PATH && this.#isPreview) {
+      await this.#reset();
+      return new Response(null, { status: 204 });
+    }
     const { 0: client, 1: socket } = new WebSocketPair();
     socket.accept();
     admit(socket, world, LOG);

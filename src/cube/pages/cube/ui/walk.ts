@@ -30,6 +30,7 @@ import {
 
 import type { Follow } from '../lib/fragment';
 import { NOBODY_SIGNED_IN, NOBODYS_LOTS } from '../lib/nobody';
+import { shownId } from '../lib/public-id';
 import { widerOf } from '../lib/pushed-doors';
 import {
   followPlanted,
@@ -43,16 +44,15 @@ import { mountCube } from './cube-scene';
 import { hear } from './hearing';
 import { pillPromptOf } from './pill-prompt';
 import { QUALITY_KEY } from './quality';
+import { runTold } from './run-told';
 import { scripted } from './scripted';
+import { NO_PHONE } from './telephone';
 import { visitors } from './visitors';
 import type { Hooks, Walk } from './walk-contract';
+import { walkDeath } from './walk-death';
 import { walkOutside } from './walk-outside';
 import type { World } from './world';
 import { worldHand } from './world-hand';
-
-/** From this floor down, the run's key is told `RUN_TOLD_FOR` s a visit. */
-const RUN_TOLD_FROM = 3;
-const RUN_TOLD_FOR = 6;
 
 /**
  * Draws the cube into `canvas` from `start`, walked by the keyboard and
@@ -78,15 +78,29 @@ export function walk(
     openInventory,
     setFree,
     open,
+    signIn,
     offering,
+    ...deathly
   }: Hooks,
 ): Walk {
   const input = play ? null : bindInput(canvas, setFailure);
+  const nameOf = (): string | null => {
+    const { player } = world.told();
+    return player === null ? null : shownId(player);
+  };
   // A script's walk is looked at, not listened to.
-  const hearing = input === null ? null : hear(canvas);
+  const hearing = input === null ? null : hear(canvas, nameOf);
+  const phone = hearing?.phone ?? NO_PHONE;
   const others = hearing === null ? null : visitors(world, hearing.footfall);
   const holedHere = plantedHoled(setFailure);
-  const hand = worldHand(play ? NOBODY_SIGNED_IN : world, setMatches);
+  /** Frees the pointer, so the mouse can reach a dialog's buttons. */
+  const freePointer = (): void => {
+    if (document.pointerLockElement === canvas) document.exitPointerLock();
+  };
+  const hand = worldHand(play ? NOBODY_SIGNED_IN : world, setMatches, () => {
+    signIn();
+    freePointer();
+  });
   /** Whether the walk's address may still be written back. */
   let earned = input !== null && resumable;
   const following = (): Follow => followPlanted(start.n, fallen, setFailure);
@@ -105,8 +119,7 @@ export function walk(
   }
   // The pose is the scene's; the rest of the player rides along with it.
   let player: Player = standingAt(start);
-  /** Seconds the run's key has been told this visit. */
-  let runTold = 0;
+  const tellRun = runTold();
 
   /**
    * Shows the hint for what the hand at `pose` answers, `aim`, of a sign —
@@ -123,8 +136,7 @@ export function walk(
     const { n, x, y } = pose;
     const room: Room = { n, x, y };
     open({ room, sign });
-    // The offer takes the pointer, so the mouse can reach its buttons.
-    if (document.pointerLockElement === canvas) document.exitPointerLock();
+    freePointer();
   };
   const unreach = (): void => {
     setFloor(null);
@@ -146,11 +158,14 @@ export function walk(
   /** What the room of `whose` offers the hand besides its pill and doors. */
   const aroundAt = (whose: Player, known: Known): Around => ({
     sign: known.signOf(whose.pose),
+    phone: phone.ringing(whose.pose, now()),
     ...hand.around(whose, known, now() / 1000),
   });
-  /** What the hand of `whose` answers, among `here`'s shelf, what is `around` and the doors. */
+  /** What the hand of `whose` answers of `here`'s shelf, `around` and the doors: nothing while it has a phone. */
   const aimAt = (whose: Player, here: Holed | null, around: Around) =>
-    aimFor(whose, { ...around, shelf: here?.shelf ?? null, isDoor });
+    phone.offHook() === null
+      ? aimFor(whose, { ...around, shelf: here?.shelf ?? null, isDoor })
+      : null;
   const abroad = walkOutside(input === null ? null : ashore, {
     now,
     woken: () => woken,
@@ -169,6 +184,12 @@ export function walk(
       setFree(isFree);
       setWay(way);
     },
+  });
+
+  const death = walkDeath(world, {
+    ...deathly,
+    taken: (at) => others?.without(at) ?? null,
+    contact: () => hearing?.footfall({ kind: 'kill' }),
   });
 
   /** A frame of the body indoors, `dt` seconds on. */
@@ -193,10 +214,13 @@ export function walk(
     copy,
     lots: play ? () => NOBODYS_LOTS : lots,
     ...pick(hand, 'altered', 'finds'),
+    ...pick(phone, 'offHook'),
     onFrame:
       input === null
         ? script.onFrame
         : (pose, seconds, known) => {
+            const dying = death.frame(pose, seconds, known);
+            if (dying !== null) return { ...dying, taken: null };
             // An open offer holds the body still, its keys read and dropped.
             const read = input.read();
             const controls = offering() ? STILL : read;
@@ -214,17 +238,17 @@ export function walk(
             const was = { ...player, pose };
             const around = aroundAt(was, known);
             const faced = aimAt(was, here, around);
-            // A press answers one thing: the sign here, or what play opens.
+            // A press answers one thing: a phone, the sign here, or what play opens.
+            const pressed = controls.use && !phone.press(was, faced, now());
             const pressedSign =
-              controls.use && faced?.at === 'sign' ? known.signOf(pose) : null;
-            // One the purse does not run to is not answered: its line says why.
-            const permitted =
-              !isStanding(player) || hand.permits(faced, pose.n);
+              pressed && faced?.at === 'sign' ? known.signOf(pose) : null;
+            const use =
+              pressed && (!isStanding(player) || hand.press(faced, pose.n));
             player = playFrame(
               was,
               {
                 ...controls,
-                use: controls.use && permitted,
+                use,
                 ...hand.heard(),
               },
               seconds,
@@ -247,17 +271,14 @@ export function walk(
             const aim = aimAt(player, here, aroundAt(player, known));
             reach(moved, known.signOf(moved), aim);
             hand.follow(player, aim);
+            phone.follow(moved, now());
             setMatch(match?.state ?? null);
             if (pressedSign !== null && standing) offer(pose, pressedSign);
             setPill(pillPromptOf(player, aim));
             setFree(true);
-            const tellsRun =
-              moved.n >= RUN_TOLD_FROM &&
-              !input.shifted() &&
-              runTold < RUN_TOLD_FOR;
-            if (tellsRun) runTold += seconds;
+            const tellsRun = tellRun(moved.n, input.shifted(), seconds);
             // The canvas lets a sign's and a pill's hints take the place first.
-            setWay(tellsRun ? 'run' : null);
+            setWay(phone.way(aim) ?? (tellsRun ? 'run' : null));
             follow?.(moved, standing, seconds, carried);
             return indoorsAt(player, seconds);
           },
@@ -267,6 +288,7 @@ export function walk(
       hearing?.outside(abroad.eye() ?? at, nowMs);
       // The rooms are out of earshot of the island.
       const near = others?.bodies() ?? [];
+      hearing?.gift(world.told().gift !== null);
       if (!abroad.isOut()) hearing?.rooms(heard, near, player.pose, nowMs);
     },
     now,

@@ -1,0 +1,59 @@
+import type { Death } from '@/cube/shared/backend-protocol';
+import { type Purse, type Room, roomAt } from '@/cube/entities/world';
+import { arrivedOn } from '@/cube/features/player';
+
+import { eyeOf } from './dying';
+import type { Start } from './start';
+
+/** Twice where `room`'s middle is along each axis of floor `n`, in its rooms. */
+function middleOn(n: number, room: Room): readonly [bigint, bigint] {
+  const [x, y] = [2n * room.x + 1n, 2n * room.y + 1n];
+  const by = BigInt(Math.abs(n - room.n));
+  return n < room.n ? [x >> by, y >> by] : [x << by, y << by];
+}
+
+/** Which of `rooms` is nearest `from`: by floors first, then by rooms across its own. */
+export function nearestRoom(rooms: Iterable<Room>, from: Room): Room | null {
+  let nearest: { room: Room; floors: number; across: bigint } | null = null;
+  for (const room of rooms) {
+    const floors = Math.abs(room.n - from.n);
+    const [x, y] = middleOn(room.n, from);
+    const [dx, dy] = [2n * room.x + 1n - x, 2n * room.y + 1n - y];
+    const across = dx * dx + dy * dy;
+    if (
+      nearest === null ||
+      floors < nearest.floors ||
+      (floors === nearest.floors && across < nearest.across)
+    ) {
+      nearest = { room, floors, across };
+    }
+  }
+  return nearest?.room ?? null;
+}
+
+/**
+ * A walk that starts in `room` by no hole: as a portal would carry it there
+ * from floor 1, which is an address wherever `room` is.
+ */
+export const carriedTo = (room: Room): Start => ({
+  pose: { ...arrivedOn(room.n), ...room },
+  hatch: null,
+  fell: 1,
+  resumable: true,
+  ashore: null,
+});
+
+/** Where a page opened by somebody dead starts: where they died, which no URL is to keep. */
+export function fallenAt(death: Death): Start {
+  const pose = eyeOf(death);
+  return { ...carriedTo(pose), pose, resumable: false };
+}
+
+/** Where whoever has `purse` and died in `room` comes back: the nearest room they bought, or the shore, asleep. */
+export function risenFrom(room: Room, purse: Purse | null): Start {
+  const own = [...(purse?.holdings.keys() ?? [])].map((key) => roomAt(key));
+  const nearest = nearestRoom(own, room);
+  return nearest === null
+    ? { ...carriedTo(arrivedOn(1)), ashore: 'asleep' }
+    : carriedTo(nearest);
+}

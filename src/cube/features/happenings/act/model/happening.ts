@@ -2,16 +2,26 @@ import type { Clock } from '@/nature/shared/lib/seen';
 
 import type { Altered, Setting } from '@/cube/entities/world';
 
-import { figure, mannequin } from './figures';
+import {
+  type Act,
+  figure,
+  type Happening,
+  type HappeningKind,
+  mannequin,
+  mannequinIn,
+  NOTHING,
+  type Pace,
+  PACES,
+  playing,
+  type PortalsNear,
+  type Ringing,
+  shower,
+} from '../../staging';
 import { corner, door, unfolding } from './fixtures';
-import { type HappeningKind, type Pace, PACES } from './kinds';
 import { balloon, chairs } from './lingering';
 import { ball, cat, paper } from './passing';
-import { mannequinIn, playing } from './schedule';
-import { shower } from './shower';
-import { type Act, type Happening, NOTHING, type PortalsNear } from './staging';
 import { hand, shadow } from './traces';
-import { footsteps, knock, phone } from './unseen';
+import { footsteps, knock, phone, ringOf } from './unseen';
 
 export const ACTS: Readonly<Record<HappeningKind, Act>> = {
   ball,
@@ -48,7 +58,8 @@ export const secondsAt = ({ hour, seconds }: Clock): number =>
  * function of the room, the instant and the `mannequins` players have set
  * loose alone — never of who is there or where they look — so everyone in a
  * place at a moment gets one answer, once `portalNear` has answered for it;
- * nearly always it is `NOTHING` itself.
+ * nearly always it is `NOTHING` itself. Only a viewer with the room's phone
+ * `offHook`, in their own hand, has it otherwise.
  */
 export function happening(
   setting: Setting,
@@ -56,6 +67,7 @@ export function happening(
   clock: Clock,
   portalNear: PortalsNear,
   mannequins: Altered['mannequins'],
+  offHook = false,
 ): Happening {
   const now = secondsAt(clock);
   const others = PACE_NAMES.map((pace) =>
@@ -74,6 +86,7 @@ export function happening(
         age: now - sinceEpoch,
         chance,
         portalNear,
+        offHook,
       }),
     ].filter((act) => act !== NOTHING);
   });
@@ -84,4 +97,17 @@ export function happening(
     quads: played.flatMap(({ quads }) => quads),
     sounds: played.flatMap(({ sounds }) => sounds),
   };
+}
+
+/**
+ * The phone ringing in `setting`'s room on floor `n` at `now`, seconds since
+ * the epoch, if one is; between two rings it still is.
+ */
+export function phoneIn(
+  setting: Setting,
+  n: number,
+  now: number,
+): Ringing | null {
+  const plan = playing(setting, n, 'brief', now);
+  return plan?.kind === 'phone' ? ringOf(plan, now) : null;
 }

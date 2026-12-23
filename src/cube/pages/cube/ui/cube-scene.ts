@@ -57,6 +57,7 @@ export function mountCube(
     finds,
     onFrame,
     onHeard,
+    offHook,
     now,
     onError,
     onUnsupported,
@@ -136,7 +137,7 @@ export function mountCube(
     renderer: () => (disposed ? null : renderer),
   });
 
-  const portalsNear = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
+  const search = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
 
   const takenKey = (): string => (taken === null ? '' : roomKey(taken.room));
 
@@ -203,12 +204,11 @@ export function mountCube(
       renderer.uploadBoards([...mesh.boards, ...plaques.boards]);
       uploadedPlaques = plaques.key;
     }
-    const { quads, heard } = goingOn(
-      mesh,
-      clock,
-      portalsNear.near,
-      altered().mannequins,
-    );
+    const { quads, heard } = goingOn(mesh, clock, {
+      portalNear: search.near,
+      world: altered(),
+      offHook: offHook(),
+    });
     onHeard(heard, outdoor?.outside ?? pose);
     const leaf = mesh.leaf(door);
     const walkers = others?.draw(mesh.rooms, lenses, instant);
@@ -278,11 +278,10 @@ export function mountCube(
   const tick = (time: number): void => {
     const seconds = Math.min((time - last) / 1000, 0.1);
     last = time;
-    const { outside, lens, ladderGone, ...next } = onFrame(
-      pose,
-      seconds,
-      built?.mesh ?? NOTHING_KNOWN,
-    );
+    const { outside, lens, ladderGone, ...next } = onFrame(pose, seconds, {
+      ...(built?.mesh ?? NOTHING_KNOWN),
+      portalNear: search.near,
+    });
     ({ pose, taken, moving } = next);
     door = next.door ?? stagedDoor;
     handLight = next.handLight ?? stagedLight;
@@ -391,7 +390,7 @@ export function mountCube(
       disposed = true;
       cancelAnimationFrame(frame);
       quality.dispose();
-      portalsNear.dispose();
+      search.dispose();
       renderer?.dispose();
     },
   };

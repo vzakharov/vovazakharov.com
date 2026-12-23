@@ -10,9 +10,11 @@ export { doorsAt } from './model/doors';
 export { LIFE, type Life, type Plan } from './model/life';
 export {
   DOUSING,
+  FLAILING,
   HUNTERS_DOOR,
   LUNGE,
   PACE,
+  SEIZES,
   STANDS_OVER,
   TOUCH,
 } from './model/pace';

@@ -5,6 +5,7 @@ import type {
   Pose,
   Posed,
   Quad,
+  Room,
   Whereabouts,
   WithAltered,
 } from '@/cube/entities/world';
@@ -55,9 +56,13 @@ type Frame = Posed &
  */
 type FrameHook = (pose: Pose, seconds: number, known: Known) => Frame;
 
+/** Has the room whose phone is in the player's hand, null where none is. */
+export type WithOffHook = { offHook: () => Room | null };
+
 /** `onError` hears a device lost or a build that threw. */
 export type CubeOptions = Building &
   WithAltered &
+  WithOffHook &
   WithVisitors &
   Clocked & {
     start: Pose;

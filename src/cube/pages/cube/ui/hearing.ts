@@ -10,7 +10,9 @@ import {
   isOutside,
   planted,
   type Pose,
+  type Room,
   roomKey,
+  type Setting,
   settingOf,
   type Whereabouts,
 } from '@/cube/entities/world';
@@ -21,6 +23,7 @@ import {
   bodiesHeard,
   createSoundscape,
   heardFrom,
+  type LetGo,
   type SoundCue,
   SOUNDING_ISLAND,
 } from '@/cube/features/sound';
@@ -37,10 +40,14 @@ import { FIRST_ROOM } from '../lib/eye-room';
 import type { Body } from '../lib/visitors';
 import { rolledTraits } from './cube-mesh';
 import type { Heard } from './going-on';
+import { type Telephone, telephone } from './telephone';
 
 /** What the ear hears: the body's own cues, and the rooms' sounds. */
 export type Hearing = CanDispose & {
+  phone: Telephone;
   footfall: (cue: SoundCue) => void;
+  /** Told every frame whether the page says a gift is in, which chimes once. */
+  gift: (isSaid: boolean) => void;
   /** A frame's cues, of the body now at `at`, at `nowMs` since the epoch. */
   body: (cues: readonly Cue[], at: Whereabouts, nowMs: number) => void;
   /** A frame's share of the outside, for an eye at `at` at `nowMs` since the epoch. */
@@ -68,6 +75,9 @@ const OUTSIDE_EVERY = 50;
 
 /** Seconds a room sound's key is remembered after it began. */
 const KEY_SECONDS = 60;
+
+/** Seconds a ring takes to stop once the phone is picked up. */
+const UNRINGS_IN = 0.02;
 
 /** The rooms are out of earshot of the island. */
 const NO_BODIES = { beings: [], showers: [] };
@@ -115,19 +125,39 @@ function soundOf(cue: Cue, place: Sound): SoundCue | null {
   return { kind: cue.cue };
 }
 
+/** `room` as it stands, but for its hole, which neither a shower nor a phone asks for. */
+const settingAt = (room: Room): Setting =>
+  settingOf(plantedWalls, rolledTraits, room, null);
+
 /**
  * The cube's ear for `canvas`: silent until the first press on it or key
  * anywhere, as browsers ask, then the floor's room tone, the body's own
  * sounds, its voice, and each room sound in view on the eye's floor once,
- * from where it is.
+ * from where it is. `nameOf` is the player's public name, null while they have
+ * none.
  */
-export function hear(canvas: HTMLCanvasElement): Hearing {
+export function hear(
+  canvas: HTMLCanvasElement,
+  nameOf: () => string | null,
+): Hearing {
   const scape = createSoundscape();
   const following = bodiesHeard(scape, mannequinCries(VOICE_RATE));
-  // A shower asks a room for its walls and its word, never for its hole.
-  const showers = showersNear((room) =>
-    settingOf(plantedWalls, rolledTraits, room, null),
-  );
+  const showers = showersNear(settingAt);
+  /** What stops the last ring heard from each room. */
+  const rings = new Map<string, LetGo>();
+  const phone = telephone({
+    scape,
+    settingAt,
+    word,
+    nameOf,
+    rate: VOICE_RATE,
+    clack: () => {
+      scape.cue({ kind: 'pill' });
+    },
+    unring: (room) => {
+      rings.get(roomKey(room))?.(UNRINGS_IN);
+    },
+  });
   const unlock = (): void => {
     scape.unlock();
   };
@@ -139,6 +169,8 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
   let outsideRead = -Infinity;
   /** When the match in hand was lit, null once it is out before its time. */
   let struckAt: number | null = null;
+  /** Whether the gift being said has chimed. */
+  let chimed = false;
   /** Whether the last shrink said was the first. */
   let afterFirst = false;
 
@@ -150,8 +182,17 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
   };
 
   return {
+    phone,
     footfall: (cue) => {
       scape.cue(cue);
+    },
+    gift: (isSaid) => {
+      if (!isSaid) chimed = false;
+      // Waits for the first press, before which nothing is heard.
+      else if (!chimed && scape.isHeard()) {
+        chimed = true;
+        scape.cue({ kind: 'gift' });
+      }
     },
     body: (cues, at, nowMs) => {
       const { sound: place, scale } = placeOf(at);
@@ -173,7 +214,10 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
       }
     },
     outside: (at, nowMs) => {
-      if (isOutside(at)) following.hear({ ...NO_BODIES, struckAt }, nowMs);
+      if (isOutside(at)) {
+        phone.stop();
+        following.hear({ ...NO_BODIES, struckAt }, nowMs);
+      }
       const tick = performance.now();
       if (tick - outsideRead < OUTSIDE_EVERY) return;
       outsideRead = tick;
@@ -194,7 +238,7 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
           u: Number(room.x - pose.x) + source[0],
           v: Number(room.y - pose.y) + source[2],
         };
-        scape.cue(
+        const letGo = scape.cue(
           {
             kind: cue,
             seed: word(key),
@@ -203,6 +247,7 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
           },
           Math.max(0, now - sinceEpoch),
         );
+        if (cue === 'ring' && letGo !== null) rings.set(roomKey(room), letGo);
       }
       following.hear(
         {
@@ -218,6 +263,7 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
       );
     },
     dispose: () => {
+      phone.stop();
       following.dispose();
       canvas.removeEventListener('pointerdown', unlock);
       globalThis.removeEventListener('keydown', unlock);

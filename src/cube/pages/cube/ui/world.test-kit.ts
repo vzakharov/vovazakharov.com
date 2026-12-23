@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { NEWS } from '@/cube/shared/backend-protocol';
+import { type Entry, NEWS, overlaid } from '@/cube/shared/backend-protocol';
 import type { Identity } from '@/cube/features/account';
 
 import { openWorld } from './world';
@@ -53,8 +53,11 @@ class FakeSocket extends EventTarget {
 /** Stands in for the window's own listeners, which nothing here calls. */
 const pageOnly = (): void => undefined;
 
-/** A world over a socket this end of which is the test's, with `identity` signed in. */
-export function stoodUp(identity: Identity | null) {
+/** A world over a socket this end of which is the test's, with `identity` signed in, built with `baked`. */
+export function stoodUp(
+  identity: Identity | null,
+  baked: readonly Entry[] = [],
+) {
   Object.assign(globalThis, {
     WebSocket: FakeSocket,
     addEventListener: pageOnly,
@@ -81,7 +84,7 @@ export function stoodUp(identity: Identity | null) {
         };
       },
     },
-    new Map(),
+    overlaid(new Map(), baked),
   );
   const stop = world.attend();
   world.tend();

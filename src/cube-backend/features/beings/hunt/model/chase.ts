@@ -7,12 +7,14 @@ import {
   endOf,
   feetOf,
   firstOf,
+  FLAILING,
   type Life,
   LUNGE,
   PACE,
   route,
   runsFor,
   sampled,
+  SEIZES,
   type Senses,
   standing,
   STANDS_OVER,
@@ -24,18 +26,18 @@ import { arrived, chosen, gaitOf, rollsOf, type Watched } from '../../mind';
 /** A mannequin just set alight: its room and beat, where it stands, and who lit it. */
 export type Lit = InRoomOf & Counted & { feet: Location; by: string };
 
-/** The being `lit` becomes at `now`, already on its way. */
-export function ignited(lit: Lit, senses: Senses, now: number): Life {
+/** The being `lit` becomes at `now`, which way to run yet to be chosen. */
+export function ignited(lit: Lit, now: number): Life {
   const { room, beat, feet, by } = lit;
   const home = { room: roomKey(room), beat };
   const { heading } = rollsOf(home);
   const id = `being:${home.room}/${beat}`;
-  const life: Life = {
+  return {
     id,
     by,
     home,
     being: { state: 'lit', since: now },
-    plan: { course: standing(feet, now, 0), next: { do: 'look' } },
+    plan: { course: standing(feet, now, FLAILING), next: { do: 'look' } },
     heading,
     legs: 0,
     // Whoever strikes a match stands by, until word comes of them elsewhere.
@@ -44,7 +46,6 @@ export function ignited(lit: Lit, senses: Senses, now: number): Life {
     fallen: null,
     rests: 0,
   };
-  return chosen(life, senses, feet, now);
 }
 
 /** What a look at a being comes to: how it is now, and the death it dealt, if it did. */
@@ -117,7 +118,7 @@ function closing(
     const left = Math.max(0.5, (rests - now) / 1000);
     return { life: stands(life, at, now, left), death: null };
   }
-  if (far <= TOUCH) {
+  if (far <= (lunges && steps.length === 0 ? SEIZES : TOUCH)) {
     const over = {
       ...life,
       being: { state: 'hunting' as const, since: now },

@@ -335,6 +335,16 @@ And on numbering rooms:
 So a room's number is its place on a Hilbert curve through its floor, and a jump
 in the numbers does mark a big cross.
 
+Asked whether every room should then get a number, on a small plate where it has
+no sign, his "yes" was read as every room and the plates were built; on seeing
+them:
+
+> why do we need the upper plaque?
+
+> I must've misexplained: we do NOT want numbers/plaques on non-sellable rooms
+
+So a number stands on a sale sign alone, for sale or sold, and in the offer.
+
 On floors 13 and 43, with the board's grid of floors attached:
 
 > 13/43: so this cube board part is outdated?
@@ -351,3 +361,37 @@ going to 43 for want of its place. So the two trade back: the **bathroom is
 then 6, 20, 27, 34, 41, 48, 55, 62 — 6 being the first floor with portals, where
 random jumping gathers most, so a mannequin lit near the top is one likely jump
 from its shower with a player still behind it.
+
+To the lead, on being told that two cards of the cube board had been brought up
+to date:
+
+> put the interesting stuff on the board
+
+Then, with the names and the phone both on it:
+
+> let's have some of the phones pronounce (in context) our "dahnencoded" name
+
+On the preview, before he had found a match:
+
+> no immolation on preview yet?
+
+> btw, once there is, if you can bruteforce it, give me a link where I can find
+> both a matchbox and a mannequin in a vicinity so I don't have to go around
+> looking. Also: any way to get cubles? :)
+
+> also: are my mutations of the world permanent?
+
+Told that mannequins come and go, so that a link is good for some minutes only:
+
+> I thought they re-appear in more or less the same spots, no?
+
+Told that the preview was up with the dying scene in it:
+
+> lol sounds fun. do you record them, can you keep them as releases or smth?
+
+Told that this had been taken for a wish and was being built, a mannequin coming
+back to the same place:
+
+> mate, no. and I never asked to do that
+
+So a room is rolled afresh every ten minutes, as it was.

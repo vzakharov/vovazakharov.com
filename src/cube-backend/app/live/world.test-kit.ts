@@ -21,7 +21,7 @@ import { mannequinIn } from '@/cube/features/happenings';
 
 import { logger } from '@/cube-backend/shared/log';
 import { recorder } from '@/cube-backend/shared/log/index.test-only';
-import { sealed } from '@/cube-backend/shared/session';
+import { type Bearer, sealed } from '@/cube-backend/shared/session';
 import { migratedDb } from '@/cube-backend/shared/sql/index.test-only';
 import type { Beings, Lit, Reach } from '@/cube-backend/features/beings';
 
@@ -33,6 +33,12 @@ const NOON = Date.UTC(2026, 11, 23, 12);
 /** A player's public ID. */
 export const idOf = (fill: number): string =>
   base64url(new Uint8Array(32).fill(fill));
+
+/** Whom the session of the player of public ID `id` is for. */
+const bearerOf = (publicId: string): Bearer => ({
+  publicId,
+  mark: base64url(new TextEncoder().encode(publicId.slice(0, 32))),
+});
 
 const walls = mazeDoored(maze(planted.seed));
 
@@ -63,9 +69,15 @@ export const within = (room: Room) => ({
  */
 function pageOn(join: World['join']) {
   const told: Array<News | Presence> = [];
-  const guest = join((event) => {
-    told.push(event);
-  });
+  let isOpen = true;
+  const guest = join(
+    (event) => {
+      told.push(event);
+    },
+    () => {
+      isOpen = false;
+    },
+  );
   /** The news of one kind it was told, in order. */
   const news = <Kind extends News['news']>(kind: Kind) =>
     told.filter(
@@ -79,6 +91,8 @@ function pageOn(join: World['join']) {
   let asks = 0;
   return {
     ...guest,
+    /** Whether the world has left its socket open. */
+    isOpen: () => isOpen,
     told,
     news,
     ask: async (asked: Asked): Promise<Denial | null> => {
@@ -143,9 +157,9 @@ export function standing({ isLive = false, inhabited }: Standing = {}) {
       },
     });
   let world = stood();
-  const page = () => pageOn((send) => world.join(send));
+  const page = () => pageOn((...ends) => world.join(...ends));
   const sessionOf = async (id: string, secret = SECRET) =>
-    sealed(secret, id, new Date(clock.now));
+    sealed(secret, bearerOf(id), new Date(clock.now));
   return {
     clock,
     ignited,
@@ -163,6 +177,12 @@ export function standing({ isLive = false, inhabited }: Standing = {}) {
     being: (work: (reach: Reach) => void) => {
       deed = work;
       world.tick();
+    },
+    /** All `GET /ledger` answers with. */
+    entries: () => world.entries(),
+    /** Ends the sessions of whoever `ids` are, as deleting their data does. */
+    retire: (...ids: string[]) => {
+      world.retire(ids.map((id) => bearerOf(id).mark));
     },
     restart: () => {
       world = stood();

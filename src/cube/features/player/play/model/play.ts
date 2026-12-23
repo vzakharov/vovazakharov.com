@@ -221,7 +221,7 @@ function played(
     return pocketing(reachForFind(player, aim.find), input, dt);
   }
   if (act === null && aim?.at === 'mannequin') {
-    return lighting(putTo(player, aim.feet), input, dt);
+    return lighting(putTo(player, aim.chest), input, dt);
   }
   return walk(player, input, dt, walls, here);
 }
@@ -245,7 +245,7 @@ function restocked(player: Player, here: Holed | null): Player {
  * `around` what else its room offers the hand.
  *
  * A press of the hand answers one thing, `aimOf`'s: a pill, a matchbox, which
- * `pocketing` takes, a mannequin, which `lighting` puts a lit match to, a sign — which is
+ * `pocketing` takes, a mannequin, which `lighting` puts the match to, a sign — which is
  * the page's to open — or a door. A whole body using a pill it can take
  * reaches for it, and what follows is `taking`'s; the pill swallowed, it shrinks where it stands, to `SMALL` over
  * `SHRINK_TIME`, its feet rooted and its gaze the look's while that lasts.

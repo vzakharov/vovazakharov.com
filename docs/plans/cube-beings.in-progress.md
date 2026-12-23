@@ -232,13 +232,13 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 So five sessions at once, and a builder may start subagents. `death` and
 `ledger` wait for a session to finish and be archived.
 
-| Package          | Branch                     | Session                            | State                                                         |
-| ---------------- | -------------------------- | ---------------------------------- | ------------------------------------------------------------- |
-| world, ledger    | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `b75320f12`; ledger handed out                      |
-| brain, rehearsal | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | merged at `ba53a7722`; rehearsal handed out                   |
-| looks, death     | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | merged at `d943618bb`; death handed out                       |
-| hands            | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `405918cd0`; looking at its frames                  |
-| sound            | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | merged at `895c6079d`; the phone that can be answered to come |
+| Package          | Branch                     | Session                            | State                                       |
+| ---------------- | -------------------------- | ---------------------------------- | ------------------------------------------- |
+| world, ledger    | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | ledger merged at `3f3e5322a`; its proof     |
+| brain, rehearsal | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | merged at `ba53a7722`; rehearsal handed out |
+| looks, death     | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived       |
+| hands            | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived             |
+| sound            | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done           |
 
 ## DRY notes
 
@@ -260,15 +260,49 @@ So five sessions at once, and a builder may start subagents. `death` and
     the scream and the footsteps are the warning;
   - one room in 60 holds a match, on every floor, five minutes' walk apart: at
     one in 180 nobody would ever see the main event;
+  - a phone that says a name says that of whoever holds the receiver, in one
+    call of five; line, voice and timing are the same for everyone, and signed
+    out there is a hole where the name would be. One fixed name for all would be
+    a stranger's to nearly everybody;
   - every refusal's line is in one place, `denials`, whichever hand it is said
     to;
   - the page keeps a being anywhere within its own floor's reach of the server,
     and a player only in the rooms it watches.
-- In flight: death, ledger, rehearsal, the phone.
-- Until death lands, a player killed stands where they fell and nothing answers
-  them, the server holding them dead.
-- Left: the island (second wave), the board's zones for accounts and presence,
-  `src/cube/CLAUDE.md`'s rules on what changes the world, the vet, the PR.
-- `check:masd` is red on `happenings/act`, which waits for his word on a
+- Merged since, at `470bb8c10`: a room's number on its sale sign; a ringing
+  phone that can be picked up, 147 written lines on it.
+- Merged at `571a50793`, on the preview since `61d2226be`: the dying scene, a
+  39-digit room number in three rows, erasing that ends every session.
+- Merged at `50fd1bcec`: the ledger, unproven on GitHub until the preview's
+  server answers `GET /ledger`; phones that say your name.
+- **The whole chain has been played live**: the operator lit a mannequin on the
+  preview and was killed by it, on 23 December.
+- On his word after that: a match offers itself to anyone and asks for an
+  account at the press; `cube.resetWorld()` empties the preview's world
+  (`POST /reset`, 404 on the live Worker), which keeps the accounts, so whoever
+  was signed in still is.
+- A shower is usually 3 to 10 seconds' run from a mannequin lit on floor 13, so
+  the run is over before it is looked at. The finder now picks the stretches
+  when the nearest is 15 to 30 away; whether the game itself should have showers
+  rarer is his to say.
+- In flight: the rehearsal, the ledger's proof, a film of the dying scene.
+- **What comes and goes in a room stays as it is.** A room that kept its
+  mannequin was begun on a remark of his and stopped on his word. The mannequins
+  standing among the furniture of eleven floors, which no match lights, are his
+  to decide on too.
+- The cube board has a zone for all of it
+  (`src/cube-board/app/config/cube/beings.yaml`) and lives at
+  https://claude.ai/artifact/36hwvhrv4tJFqw8GiqGoeC, the older copy being on an
+  account this one cannot open. New frames go there as they land; its live edits
+  are folded in by `pnpm board sync` before it is updated.
+- A preview worth keeping is a pre-release, since a slot keeps only its last
+  build: `cube-beings-1` (`a34b5d52c`, the fire) and `cube-beings-2`
+  (`61d2226be`, the dying scene), each with its frames. The next is his to name,
+  or the next thing worth showing.
+- Where to try it: https://claude.ai/artifact/NnLRQiSr3DTssvyaDsCDF2 opens a
+  bathroom of floor 13 with a match, a mannequin and a shower a run away, off a
+  timetable that is made anew on his ask.
+- Left: the island (second wave), the dying scene's frames on the board, the
+  vet, the PR.
+- `check:masd` is red on `happenings/staging`, which waits for his word on a
   `masd-disable promotion` marker.
 - The muthur sync offer (one commit behind) has not been made yet.

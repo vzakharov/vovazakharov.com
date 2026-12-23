@@ -9,7 +9,7 @@ import {
   type Room,
   roomKey,
 } from '@/cube/entities/world';
-import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
+import { mannequinMet } from '@/cube/features/happenings';
 import {
   type Aim,
   type Answered,
@@ -38,18 +38,20 @@ function tagOf(aim: Aim | null, n: number): Tag | null {
 }
 
 /** Whether the player holding `purse` can pay `price`. */
-const affords = (purse: Purse | null, price: number): boolean =>
-  purse !== null && purse.balance >= price;
+const affords = (purse: Purse, price: number): boolean =>
+  purse.balance >= price;
 
 /**
  * The hand's dealings with the world of `link`, frame by frame: what lies and
  * stands around it to put itself to, whether a press may, the one question an
- * act asks, its answer, the match that is struck, and what to show; `show`
- * hears of that only when it changes.
+ * act asks, its answer, the match that is struck, and what to show. `show`
+ * hears of that only when it changes, and `signIn` of a press that takes an
+ * account, by a player without one.
  */
 export function worldHand(
   link: WorldLink,
   show: (prompt: MatchesPrompt | null) => void,
+  signIn: () => void,
 ) {
   /** The rooms whose matchbox this hand has, which the world may yet have to say. */
   let granted: ReadonlySet<string> = new Set();
@@ -87,12 +89,15 @@ export function worldHand(
     return lying;
   };
 
+  /** Has the line say `why` for a while. */
+  const refuse = (why: Refusal): void => {
+    refused = { why, until: performance.now() + REFUSED_FOR * 1000 };
+  };
+
   /** Asks `asked` of the world; `answer` hears why not, or null once it is done. */
   const ask = (asked: Asked, answer: (why: Refusal | null) => void): void => {
     const heard = (why: Refusal | null): void => {
-      if (why !== null) {
-        refused = { why, until: performance.now() + REFUSED_FOR * 1000 };
-      }
+      if (why !== null) refuse(why);
       answer(why);
     };
     link.ask(asked).then(heard, () => {
@@ -122,8 +127,9 @@ export function worldHand(
     if (act !== null) return null;
     if (tag !== null) {
       const purse = link.purse();
-      if (purse === null) return { says: 'signIn' };
-      if (!affords(purse, tag.price)) return { says: 'short' };
+      if (purse !== null && !affords(purse, tag.price)) {
+        return { says: 'short' };
+      }
       return { says: tag.on === 'arson' ? 'light' : 'take' };
     }
     return match !== null && isReady(match) && !aimed
@@ -139,8 +145,8 @@ export function worldHand(
     /** What the room of `player` offers the hand, of what the world sells or fines. */
     around: (
       { pose, match }: Player,
-      { lyingIn, settingOf }: Known,
-      seconds: number,
+      { lyingIn, settingOf, portalNear }: Known,
+      epochNow: number,
     ): Priceable => {
       const { mannequins } = altered();
       const { taken: gone, asMatches } = finds();
@@ -148,20 +154,31 @@ export function worldHand(
       const room: Room = { n, x, y };
       const setting = match === null ? null : settingOf(room);
       const lies = gone.has(roomKey(room)) ? null : lyingIn(room);
-      const plan =
-        setting === null ? null : mannequinIn(setting, n, seconds, mannequins);
       return {
         find:
           lies === null
             ? null
             : { ...lies, as: asMatches ? 'match' : 'matchbox' },
-        feet: plan === null ? null : mannequinFeet(plan.chance),
+        chest:
+          setting === null
+            ? null
+            : mannequinMet({ setting, epochNow, portalNear, mannequins }, pose),
       };
     },
-    /** Whether a press at `aim` may go ahead, as far as the player's purse goes. */
-    permits: (aim: Aim | null, n: number): boolean => {
+    /**
+     * Whether a press at `aim` on floor `n` goes ahead. One the purse does not
+     * run to stops there, its line saying why already; where there is no purse
+     * to charge, a player without an account is asked to sign in, and one with
+     * it is told that the world is out of reach.
+     */
+    press: (aim: Aim | null, n: number): boolean => {
       const tag = tagOf(aim, n);
-      return tag === null || affords(link.purse(), tag.price);
+      if (tag === null) return true;
+      const purse = link.purse();
+      if (purse !== null) return affords(purse, tag.price);
+      if (link.isSignedIn()) refuse('away');
+      else signIn();
+      return false;
     },
     /** Has the match in the hands do `next`. */
     order: (next: MatchOrder): void => {

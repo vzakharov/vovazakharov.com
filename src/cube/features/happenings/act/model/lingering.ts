@@ -19,8 +19,7 @@ import {
   turned,
   yawTo,
 } from '../../solid';
-import { pick } from '../lib/pick';
-import { type Act, shown, sounding } from './staging';
+import { type Act, pick, shown, sounding } from '../../staging';
 
 const BALLOON_PAINTS = [
   0xc8_1e_28, 0xe0_b8_1a, 0x1e_62_c0, 0xe6_e2_d6, 0x2a_9a_4a,

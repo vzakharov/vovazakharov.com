@@ -18,8 +18,12 @@ export type WithGift = {
   gift: number | null;
 };
 
+/** When the next gift may come, for a player who has had a month's; else null. */
+type WithGiftsFrom = { giftsFrom: number | null };
+
 /** All a page has been told of the world. */
 export type Told = WithGift &
+  WithGiftsFrom &
   WithDeath & {
     ledger: Ledger;
     /** `ledger` as the world shows it. */
@@ -40,15 +44,16 @@ export const toldFrom = (ledger: Ledger): Told => ({
   purse: null,
   death: null,
   gift: null,
+  giftsFrom: null,
 });
 
 /** `told` once `news` is in; an answer changes nothing by itself. */
 export function telling(told: Told, news: News): Told {
   switch (news.news) {
     case 'welcome': {
-      const { player, body, gift = null } = news;
+      const { player, body, gift = null, giftsFrom = null } = news;
       const purse = purseOf(told.ledger, player);
-      return { ...told, player, body, gift, purse };
+      return { ...told, player, body, gift, giftsFrom, purse };
     }
     case 'entries': {
       const { ledger: before, altered, player } = told;

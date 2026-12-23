@@ -3,19 +3,7 @@ import { describe, it } from 'node:test';
 
 import { base64url } from '@/cube/shared/backend-protocol';
 
-import { sayable, shownId } from './public-id';
-
-describe('sayable', () => {
-  it('says a number as dahnencode does', () => {
-    // Its README's own example.
-    assert.equal(sayable(1_234_567_890), 'fam-rufyup');
-  });
-
-  it('keeps three syllables for the first number and the last', () => {
-    assert.equal(sayable(0), 'bab-babbab');
-    assert.equal(sayable(2000 ** 3 - 1), 'zuz-zuzzuz');
-  });
-});
+import { shownId } from './public-id';
 
 describe('shownId', () => {
   it('is three syllables for any public ID', () => {

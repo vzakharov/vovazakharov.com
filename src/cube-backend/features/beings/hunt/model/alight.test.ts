@@ -1,12 +1,29 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { FLAILING } from '../../course';
 import { NOW, staged, standsIn, ticked } from './beings.test-kit';
 
 /** The most milliseconds a decision may take, some ten times what the slowest takes on an idle machine. */
 const BUDGET_MS = 2500;
 
 describe('a mannequin set alight', () => {
+  it('throws itself about where it stood before it runs', () => {
+    const room = { n: 13, x: 700n, y: 900n };
+    const feet = standsIn(room, 0.3, 0.7);
+    const stage = staged();
+    stage.beings.ignite({ room, beat: 0, feet, by: 'who' }, NOW);
+    const spot = () => {
+      const pose = [...stage.shown.values()][0]?.pose;
+      return [pose?.room, pose?.u, pose?.v];
+    };
+    const runs = NOW + 1000 * FLAILING;
+    ticked(stage, NOW, runs);
+    assert.deepEqual(spot(), [feet.room, feet.u, feet.v]);
+    ticked(stage, runs, runs + 1000);
+    assert.notDeepEqual(spot(), [feet.room, feet.u, feet.v]);
+  });
+
   it('finds water and whoever lit it from any floor, each choice within its budget', () => {
     for (const n of [2, 6, 20, 30]) {
       const across = 1n << BigInt(n - 1);

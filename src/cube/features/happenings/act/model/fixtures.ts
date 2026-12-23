@@ -30,8 +30,14 @@ import {
   spot,
   tilted,
 } from '../../solid';
-import { pick } from '../lib/pick';
-import { type Act, NOTHING, shown, sounding, type Staging } from './staging';
+import {
+  type Act,
+  NOTHING,
+  pick,
+  shown,
+  sounding,
+  type Staging,
+} from '../../staging';
 
 const DOOR_PAINTS = [0x5a_3a_22, 0x7a_7c_78, 0x2e_4a_3a, 0xc8_c2_b0] as const;
 const DARK = 0x01_01_01;

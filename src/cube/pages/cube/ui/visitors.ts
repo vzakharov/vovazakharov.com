@@ -13,6 +13,7 @@ import {
   type Room,
   roomAt,
   roomKey,
+  type Spotted,
 } from '@/cube/entities/world';
 import {
   type Firelight,
@@ -27,9 +28,12 @@ import { doorsKept, pushedOpen } from '../lib/pushed-doors';
 import {
   type Body,
   bodyOn,
+  type Caught,
+  caught,
   footfall,
   MOVE_MS,
   moved,
+  offTo,
   onFloor,
   standing,
   type Track,
@@ -75,6 +79,8 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
   let sent: Movement | null = null;
   let last = 0;
   let epoch = world.epoch();
+  /** Where a being stands that something else draws. */
+  let drawnElsewhere: Spotted | null = null;
 
   /**
    * Whether an ear in `from` keeps track of a body in `room`: a player in a
@@ -86,6 +92,14 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
     return isBeing
       ? isWatched || room.n === from.n
       : isWatched && seesPlayers(from.n, room.n);
+  };
+
+  /** Whether `track` is the being something else draws: the one within a room side of it. */
+  const isElsewhere = ({ to, being }: Track): boolean => {
+    if (drawnElsewhere === null || being === undefined) return false;
+    return (
+      to.n === drawnElsewhere.n && Math.hypot(...offTo(drawnElsewhere, to)) < 1
+    );
   };
 
   /** Keeps the doors of the being `id`, told of with `pushed`. */
@@ -192,6 +206,12 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
       audible = EMPTY;
       send({ pose: locationOf(sill), ashore: true, watch: [], listen: [] });
     },
+    /** Leaves the being that stands `at` to whoever else draws it: as it is drawn till now, null where it is not. */
+    without: (at: Spotted): Caught | null => {
+      drawnElsewhere = at;
+      const track = [...tracks.values()].find((each) => isElsewhere(each));
+      return track === undefined ? null : caught(track, performance.now());
+    },
     /** The door a being throws open before the eye at `epochMs`, if any. */
     ajar: (epochMs: number): Ajar | null =>
       ear === null
@@ -212,6 +232,7 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
       if (ear !== null) players.set(world.told().body ?? '', ear);
       for (const track of tracks.values()) {
         if (!visible.has(track.to.room) || !floors.has(track.to.n)) continue;
+        if (isElsewhere(track)) continue;
         const someone = bodyOn(track, now, players);
         quads.push(...someoneAt(someone, epochMs));
         const light = firelightOf(someone, epochMs);
