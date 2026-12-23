@@ -335,6 +335,16 @@ And on numbering rooms:
 So a room's number is its place on a Hilbert curve through its floor, and a jump
 in the numbers does mark a big cross.
 
+Asked whether every room should then get a number, on a small plate where it has
+no sign, his "yes" was read as every room and the plates were built; on seeing
+them:
+
+> why do we need the upper plaque?
+
+> I must've misexplained: we do NOT want numbers/plaques on non-sellable rooms
+
+So a number stands on a sale sign alone, for sale or sold, and in the offer.
+
 On floors 13 and 43, with the board's grid of floors attached:
 
 > 13/43: so this cube board part is outdated?
