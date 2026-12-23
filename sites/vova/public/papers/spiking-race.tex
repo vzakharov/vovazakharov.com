@@ -459,8 +459,8 @@ From the last word & 173~\textpm~30 & 81.4~\textpm~2.5 & 26 \\
   \centering
   \plot{ticks}
   \alttext{A line chart of spikes per tick over 60 ticks, for four ways of running the
-    clock. Sending as soon as half a spike behind peaks near 35 thousand spikes per
-    tick and never falls below ten thousand. Sending a whole spike behind peaks near
+    clock. Sending as soon as half a spike behind peaks near 36 thousand spikes per
+    tick and is still at about ten thousand at the end. Sending a whole spike behind peaks near
     16 thousand and dies down to a few hundred.}
   \caption{Spikes sent per tick, averaged over eight places in text.}
   \label{fig:ticks}
@@ -478,7 +478,8 @@ ahead, where the slightest change in what reaches it makes it send one back. Ove
 units wait until they are a whole spike behind, the traffic dies down by itself,
 at one and a half times the settled counts (Table~\ref{tab:traffic}).
 
-Three things the game assumes about traffic can be checked here. Busy neurons
+Three things the game assumes about traffic can be checked here, on the runs where
+units wait until they are a whole spike behind. Busy neurons
 fire in trains: this holds, since in runs from silence 57 to 69\% of the spikes of
 the 2,000 busiest gates come on the very next tick after another. A neuron sends
 one kind of spike for each word: this holds only in part, with 78 to 81\% of a
@@ -608,12 +609,14 @@ model becomes.
 
 A team is another matter. It adds 400 well-aimed spikes to every word, and what it
 teaches lands on the gates that matter. If it wants a different word every time,
-it gets it almost every time, surprise goes from 1.07 to 2.74 bits, and what is
+its spikes change the word almost every time, though we did not log how often to the
+one it wanted. Surprise goes from 1.07 to 2.74 bits, and what is
 left is barely language. With a third of the learning rate surprise goes only to
 1.31, and the sentences just hold together. If the team keeps to twenty favorite
 words, the model learns to say them unasked. The team's spikes changed the word
 in only 55 to 70 of the 160 runs, the other words coming out as they would have anyway,
-and in the end the model answers the opening phrase with ``you you you''.
+and in the end the model answers the opening phrase with ``you me you me'' or
+``you you you''.
 
 \subsection{The same routes raced over and over}
 
