@@ -384,3 +384,7 @@ On the preview, before he had found a match:
 Told that mannequins come and go, so that a link is good for some minutes only:
 
 > I thought they re-appear in more or less the same spots, no?
+
+Told that the preview was up with the dying scene in it:
+
+> lol sounds fun. do you record them, can you keep them as releases or smth?
