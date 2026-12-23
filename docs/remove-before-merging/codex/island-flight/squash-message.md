@@ -5,16 +5,16 @@ A remote browser renders Island in Real mode for guests on slower
 devices. The native sender encodes one 720p stream at up to 30 fps
 and sends it to each guest over WebRTC.
 
-Anyone with the link can steer the shared camera, switch worlds
-and scrub time. Guests can reload or rejoin until shutdown without
-interrupting each other. Separate frame rates show where playback
-slows down.
+Guests can share one link, steer together, switch worlds and scrub
+time. They can reload and rejoin until the rental ends. Press F
+for a compact frame rate display in Island or to compare rendering
+and playback rates on a flight.
 
 The owner can launch a Vast container or VM from GitHub Actions.
-Email the invite only after the sender checks a video frame. The
-30-minute clock includes startup. The runner and a Cloudflare alarm
-both check that Vast removes the rental, even if the host never
-connects. The alarm rejects redirects on authenticated requests.
+With the backend on main, launches use the same revision as the
+workflow. Email the link after the sender checks a video frame.
+The 30 minutes include startup. The runner and a Cloudflare alarm
+both check that Vast removes the rental, even if startup fails.
 
 Co-authored-by: Codex <noreply@openai.com>
 ```
