@@ -41,6 +41,8 @@ import type { Heard } from './going-on';
 /** What the ear hears: the body's own cues, and the rooms' sounds. */
 export type Hearing = CanDispose & {
   footfall: (cue: SoundCue) => void;
+  /** Told every frame whether the page says a gift is in, which chimes once. */
+  gift: (isSaid: boolean) => void;
   /** A frame's cues, of the body now at `at`, at `nowMs` since the epoch. */
   body: (cues: readonly Cue[], at: Whereabouts, nowMs: number) => void;
   /** A frame's share of the outside, for an eye at `at` at `nowMs` since the epoch. */
@@ -139,6 +141,8 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
   let outsideRead = -Infinity;
   /** When the match in hand was lit, null once it is out before its time. */
   let struckAt: number | null = null;
+  /** Whether the gift being said has chimed. */
+  let chimed = false;
   /** Whether the last shrink said was the first. */
   let afterFirst = false;
 
@@ -152,6 +156,14 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
   return {
     footfall: (cue) => {
       scape.cue(cue);
+    },
+    gift: (isSaid) => {
+      if (!isSaid) chimed = false;
+      // Waits for the first press, before which nothing is heard.
+      else if (!chimed && scape.isHeard()) {
+        chimed = true;
+        scape.cue({ kind: 'gift' });
+      }
     },
     body: (cues, at, nowMs) => {
       const { sound: place, scale } = placeOf(at);
