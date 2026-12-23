@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 45064,
-    "cacheWrite5mTokens": 666027,
-    "cacheWrite1hTokens": 1534204,
-    "cacheReadTokens": 84787422,
-    "outputTokens": 585881,
-    "thinkingTokens": 302822,
-    "responses": 439,
-    "costUsd": 23.199022620000004
+    "inputTokens": 46123,
+    "cacheWrite5mTokens": 666621,
+    "cacheWrite1hTokens": 1556880,
+    "cacheReadTokens": 87432226,
+    "outputTokens": 592576,
+    "thinkingTokens": 306510,
+    "responses": 452,
+    "costUsd": 23.620475320000008
   },
   "estimate": {
     "at": "2026-12-23T06:36:18.608Z",
@@ -78,18 +78,18 @@
   "url": "https://claude.ai/code/session_01DaohkCPCUa3VCMnPoruUmb",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-23T03:38:07.464Z",
-  "lastResponseAt": "2026-12-23T07:18:50.693Z",
+  "lastResponseAt": "2026-12-23T07:21:32.466Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 624,
+    "inputTokens": 647,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1534204,
-    "cacheReadTokens": 70022076,
-    "outputTokens": 431644,
-    "thinkingTokens": 238835,
-    "responses": 331,
-    "costUsd": 17.456711599999995
+    "cacheWrite1hTokens": 1556880,
+    "cacheReadTokens": 72449449,
+    "outputTokens": 437812,
+    "thinkingTokens": 242523,
+    "responses": 342,
+    "costUsd": 17.851878899999996
   },
   "subagents": {
     "inputTokens": 97,
@@ -103,14 +103,14 @@
   },
   "byRate": {
     "claude-sonnet-5-6/standard": {
-      "inputTokens": 32483,
-      "cacheWrite5mTokens": 397184,
-      "cacheWrite1hTokens": 1534204,
-      "cacheReadTokens": 82007856,
-      "outputTokens": 561582,
-      "thinkingTokens": 297697,
-      "responses": 388,
-      "costUsd": 21.0331606
+      "inputTokens": 33045,
+      "cacheWrite5mTokens": 397778,
+      "cacheWrite1hTokens": 1556880,
+      "cacheReadTokens": 84645650,
+      "outputTokens": 567898,
+      "thinkingTokens": 301385,
+      "responses": 400,
+      "costUsd": 21.454304
     },
     "claude-opus-5-6/standard": {
       "inputTokens": 28,
@@ -123,14 +123,14 @@
       "costUsd": 2.1577018000000003
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 12553,
+      "inputTokens": 13050,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 238392,
-      "outputTokens": 9042,
+      "cacheReadTokens": 245402,
+      "outputTokens": 9421,
       "thinkingTokens": 0,
-      "responses": 36,
-      "costUsd": 0.00816022
+      "responses": 37,
+      "costUsd": 0.00846952
     }
   },
   "warnings": [],
@@ -320,20 +320,20 @@
     }
   ],
   "telemetry": {
-    "events": 439,
-    "matched": 381,
-    "matchedTableUsd": 21.989420300000003,
-    "matchedEventUsd": 21.989420300000003,
+    "events": 452,
+    "matched": 392,
+    "matchedTableUsd": 22.384587600000003,
+    "matchedEventUsd": 22.384587600000003,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 12553,
+        "inputTokens": 13050,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 238392,
-        "outputTokens": 9042,
+        "cacheReadTokens": 245402,
+        "outputTokens": 9421,
         "thinkingTokens": 0,
-        "responses": 36,
-        "costUsd": 0.00816022
+        "responses": 37,
+        "costUsd": 0.00846952
       },
       "compact": {
         "inputTokens": 23705,
@@ -346,19 +346,19 @@
         "costUsd": 0.7619508
       },
       "prompt_suggestion": {
-        "inputTokens": 8085,
-        "cacheWrite5mTokens": 14542,
+        "inputTokens": 8624,
+        "cacheWrite5mTokens": 15136,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 3512333,
-        "outputTokens": 1392,
+        "cacheReadTokens": 3722754,
+        "outputTokens": 1540,
         "thinkingTokens": 0,
-        "responses": 15,
-        "costUsd": 0.43949130000000003
+        "responses": 16,
+        "costUsd": 0.46546740000000003
       }
     }
   },
   "operatorWords": {
-    "chat": 799,
+    "chat": 850,
     "review": 341,
     "threads": 0
   },
