@@ -99,13 +99,104 @@ agent on Opus, readers on Sonnet. No merge to `main`: a preview slot is enough.
 1. **Where the showers are**: the bathroom stood on 43 and the attic on 13 when
    this run began. Answered: on 13 (below).
 2. **Fine**: 50 cubles from floor 10 down, appreciating as rooms do.
-3. **500 is a lifetime total** of showing-up gifts per account.
+3. **The day's gift**: asked as a lifetime total of 500, answered otherwise
+   (below).
 4. **Browser wallets are dropped**, balances and rooms move to the server, and
    `cube.giveCubles()` answers only on the preview Worker.
-5. **The "bug-feature"**: striking needs a matchbox with matches left; the match
-   is in the right hand and the box simply appears in the left.
+5. **The "bug-feature"**: the match is in the right hand and the box simply
+   appears in the left. Asked with "a matchbox with matches left"; answered
+   below.
 
-Answers, so far to the first alone, with the board's grid of floors attached:
+He never saw the first asking, which went out in the middle of a turn: what he
+is to answer goes at a turn's end.
+
+On the money, the wallets and the matches:
+
+> > The 500 cubles of daily gifts is a lifetime total per account, not a cap
+> > that refills as you spend
+>
+> not sure I understand, but I think the mechanics is pretty simple: every new
+> logon on a day, if balance <= 400, balance = balance+100. am I missing smth?
+
+> > Wallets kept in the browser go away. Balances and rooms move to the server,
+>
+> yes; to the server and, on sync, to the repo. The
+> taking-it-from-repo-or-if-overriden-by-server (for any thing held in both)
+> part should be DRY
+
+> > you need a real matchbox with matches left
+>
+> no need for "matches left" -- the matchbox is closed after all
+
+Then, on being told what was made of it:
+
+> > There are plenty of rooms down there, so I see no harm unless you do.
+>
+> yeah, this is, in a way, to encourage building and "expanding" your rooms
+> (buying adjacent ones etc.).
+>
+> we can introduce something like "no more than 15 replenishments a month), so a
+> person who's been playing for two weeks straight is encouraged to top-up for
+> real this time
+
+> > under each player's anonymous ID
+>
+> "pseudonymous", if I remember correctly; your predecessors were quite set on
+> not calling them anonymous :)
+
+> > Matches: there's no count anywhere
+>
+> hm; not, not really. you pick a match, you have exactly one match. You pick
+> 100, you have 100. Every time you spend it, it depletes. (Later on we'll add
+> more "spending" mechanics, the most obvious being providing light for a short
+> time in a dark room)
+
+To the `hands` session, first on whether a matchbox lies in view or is hidden in
+what it is found in, then on what is in it:
+
+> hmmm, I wonder if we want the match to be visible from the outside. there are
+> arguments both pro and con. If visible, it can hypothetically lie on any
+> surface, not just crates
+
+> > and nobody has to open 190 crates
+>
+> well that's part of the "fun". But maybe you're right, at least to start with
+>
+> when taking the matchbox, the player should open it and see just one match
+> inside. From then on (whenever a player has a matchbox), they will be seeing a
+> single match instead of the matchbox, wherever the matchbox would be seen
+> otherwise/for others
+
+On the fine, asked whether 50 is right:
+
+> let's artefact this with some dials; same for room price (all in one artefact)
+
+The page is https://claude.ai/artifact/Q6rTu2Dz134FjB2qhZjDzN, its source
+`docs/remove-before-merging/cube-beings-9eppm0/price-dials.artifact.html`. It
+adds one dial the code has no word for yet: how much of the rooms' rise a fine
+or a matchbox follows. Until he copies a line back, `price.ts` stands as built,
+all three at 100%.
+
+So:
+
+- **The gift**: at the first logon of a UTC day, 100 cubles to a balance of 400
+  or less, 15 times in any 30 days. Any 30 days and not a calendar month, or
+  somebody who starts on the 20th plays four weeks on gifts.
+- **Matches are counted, the box is not looked into**: what a player carries is
+  so many of a thing, matches being the one thing there is; a strike that lights
+  something spends one. The count stands in the inventory.
+- **A find is one match.** The first a player takes is a matchbox, opened in the
+  hand on a single match, and the box is theirs from then on; to whoever has a
+  box, every other lies as a single match. So the box is carried beside the
+  matches (`carries: { matchbox: 1, match: 3 }`) and never spent, and what
+  somebody else sees lying there is still a matchbox.
+- **One ledger**: everything held in both places is one kind of entry, overlaid
+  one way (§ "Design").
+- **A public ID is pseudonymous, never "anonymous"**, in the copy, the privacy
+  policy and here: anonymous is only what is left once a player deletes their
+  key.
+
+On floors 13 and 43, with the board's grid of floors attached:
 
 > 13/43: so this cube board part is outdated?
 
@@ -136,11 +227,19 @@ from its shower with a player still behind it.
 - **The session is kept in the browser**, 30 days, renewed by each hello:
   otherwise nobody returning is known in time to be shown their death. Checked
   with `crypto.subtle.verify`, never `===`.
-- **The world's changes are a log**, each with a growing `seq`: a matchbox
-  taken, a room sold, a mannequin gone from its room, a mannequin settled back
-  for good. The nightly bakes the log into the page as a ledger up to a `seq`;
-  the socket sends what came after. A client folds both into one state, so the
-  world is still a pure function of place, clock and ledger.
+- **One ledger, held in two places.** Everything lasting — a matchbox taken, a
+  room sold and to whom, a mannequin out or settled, a player's balance and what
+  they carry — is an `Entry` about one thing, with a `seq` that grows with every
+  write. The object keeps them in one table by what each is about; the nightly
+  copies them to the repo; a page starts from the repo's and lays the server's
+  over them, and of two entries about one thing the later stands. That is
+  `overlaid`, the only place that rule is written. It beat a log of events
+  folded per kind, which needed a second mechanism for balances and never stops
+  growing. Server-only, because the ledger is public: the day of a player's last
+  gift, where they last stood, a death that waits, who a being hunts.
+- **What is carried is a count by kind** (`carries: { match: 87 }`), so that the
+  uses to come — a match for light in a dark room — spend the same thing the
+  same way. `take` adds one match, and a matchbox to whoever has none.
 - **`appreciated(base, n)`** in `entities/world` is the one price curve:
   `max(base, round(base · 10⁷ / 8^(n − 2)))`. Room base 100, matchbox 10,
   fine 50. The floor from which it is flat is then 10 for all three.
@@ -240,13 +339,14 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 
 ## What already stands for all of them
 
-- `src/cube/shared/backend-protocol/{presence,world}.ts`: `COMMAND`, `DENIALS`,
-  `PURSE`, `CHANGE`, `NEWS`, `DEATH`, `LEDGER`, `BEING` on a `PRESENCE`.
+- `src/cube/shared/backend-protocol/{presence,world,ledger}.ts`: `COMMAND`,
+  `DENIALS`, `NEWS`, `DEATH`; `ENTRY`, `Ledger`, `overlaid`; `BEING` on a
+  `PRESENCE`.
 - `src/cube/pages/cube/lib/world-link.ts`: `WorldLink`, the page's end of it
   all. `world` makes the real one; everyone else takes it, or one of its parts,
   as an argument, and tests against a stand-in.
-- `@/cube/entities/world`: `Altered` / `altered` / `UNALTERED`, `priceOf`,
-  `matchboxPriceOf`, `fineOf`.
+- `@/cube/entities/world`: `Altered` / `alteredBy` / `UNALTERED`, `Purse` /
+  `purseOf`, `priceOf`, `matchboxPriceOf`, `fineOf`.
 - `@/cube/features/happenings`: `mannequinIn` (who stands in a room now, the
   settled ones included, and the `beat` to settle them by), `showerIn`,
   `SHOWER_FLOOR`, and `happening`'s `mannequins`.
@@ -257,14 +357,16 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
   `src/cube/features/account/`, and on the page `ui/use-account.ts`,
   `account-dialog.tsx`, `sale-offer.tsx`, the socket half of `ui/visitors.ts`,
   the copy about money.
-  - The object: `LiveCube` moves to `cube-backend/app`; Drizzle tables for
-    wallets, gifts, holdings, what is carried, the change log, the last
-    whereabouts of a signed-in player and a death that waits; every command one
-    transaction. Sessions of 30 days, verified and renewed at `hello`.
-  - 100 cubles at the first `hello` of a UTC day, 500 in all per account.
+  - The object: `LiveCube` moves to `cube-backend/app`; Drizzle tables for the
+    ledger's entries, the day of the last gift, the last whereabouts of a
+    signed-in player and a death that waits; every command one transaction.
+    Sessions of 30 days, verified and renewed at `hello`.
+  - 100 cubles at the first `hello` of a UTC day to a balance of 400 or less, 15
+    times in any 30 days.
   - `light` checks, in this order: signed in, alive, standing in that room or
-    one next to it, `mannequinIn`, a match left, `fineOf` covered; then it takes
-    the fine and the match, logs `gone`, and calls `Beings.ignite`.
+    one next to it, `mannequinIn`, a match carried, `fineOf` covered; then it
+    takes the fine and the match, writes the room's `mannequin` entry with no
+    beat, and calls `Beings.ignite`.
   - `Rooms` carries beings on every floor and lets a page watch every floor;
     players still see each other from floor 7 and hear from floor 6.
   - The page: one socket from the walk's start, on the island too; `WorldLink`
@@ -304,14 +406,14 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
   match and the strike, the inventory's UI on the page.
 - **sound** — `src/cube/features/{sound,voice}/`, `shared/lib/acoustics.ts`. A
   source that follows a body: the scream and the fire; the shower; the strike,
-  the flare, the denial of a match that is out; the lunge's stinger; running
+  the flare, a match that does not catch; the lunge's stinger; running
   footfalls.
 - **death** — `src/cube/features/player/scene/`, `pages/cube/lib/start.ts`: the
   dying scene, the way back (nearest bought room, else the beach), a death that
   waited. Starts once `looks` has its face and `hands` is out of the player's
   files.
 - **ledger** — `GET /ledger`, the nightly workflow and `ledger` branch, baking,
-  folding, the privacy policy. Starts once `world` has its change log.
+  folding, the privacy policy. Starts once `world` keeps its entries.
 
 ## Team
 
@@ -335,9 +437,9 @@ So five sessions at once, and a builder may start subagents. `death` and
 ## DRY notes
 
 - One price curve for rooms, matchboxes and fines; one presence channel and one
-  track for players and beings; one `figureAt` for every mannequin; one change
-  log read by socket and nightly alike; one schedule for showers, asked by the
-  page for now and by the brain for later.
+  track for players and beings; one `figureAt` for every mannequin; one ledger,
+  overlaid one way, for the repo's and the server's alike; one schedule for
+  showers, asked by the page for now and by the brain for later.
 - Not shared: the brain's A\* and the doorways' breadth-first search, which
   reads native passages only and stops at a dozen steps.
 

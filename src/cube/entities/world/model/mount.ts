@@ -17,8 +17,11 @@ import { opens, type Step, STEPS } from './rooms';
  */
 export type SignMount = WallMounted & { onPost: boolean };
 
+/** Whatever has a board, by where the board hangs. */
+export type Mounted = { mount: SignMount };
+
 /** A room with a board, and where in it the board hangs. */
-export type Hung = InRoomOf & { mount: SignMount };
+export type Hung = InRoomOf & Mounted;
 
 /**
  * A board's size and height, in room sides: its middle `hungAt` over the

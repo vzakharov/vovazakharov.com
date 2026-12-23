@@ -1,5 +1,7 @@
+import type { Wallet } from '@/cube/entities/world';
+
 import { IDENTITY, type Identity } from './identity';
-import { parsed, serialized, type Wallet } from './wallet';
+import { parsed, serialized } from './wallet';
 
 const IDENTITY_KEY = 'cube.player';
 const walletKey = (id: string): string => `cube.wallet.${id}`;

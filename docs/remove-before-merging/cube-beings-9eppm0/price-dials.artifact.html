@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cube price dials</title>
+<meta name="claude:search" content="Dials for the prices in a maze game: what a room, a match and the fine for lighting a mannequin cost on each floor. Moving a slider redraws a floor-by-floor chart on a log scale beside the prices, and shows which floors a player on free gifts can afford. A pricing calculator with presets and a line of settings to copy.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171410);--ink:light-dark(#1b1a17,#f2efe8);--dim:light-dark(#5d5a52,#b5afa2);--line:light-dark(#dcd8ce,#3a352d);--soft:light-dark(#f4f2ec,#211d18);--field:light-dark(#2058b8,#1b3f80);--room:light-dark(#2563c9,#3987e5);--fine:light-dark(#cf2f1b,#e0452f);--box:light-dark(#b98400,#c09417)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
+header,main{padding:clamp(20px,3vw,40px) max(16px,calc((100vw - 1200px)/2))}
+header{background:var(--field);color:#fff}
+h1{margin:0 0 6px;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;text-wrap:balance}
+header p{margin:0;max-width:62ch}
+.reach{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.reach div{border-top:2px solid #ffffff66;padding-top:10px}
+.reach b{display:block;font-size:clamp(22px,4.2vw,42px);line-height:1.1;font-weight:800}
+main{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+h2{margin:0;font-size:19px;line-height:1.25;font-weight:800;display:flex;align-items:center;gap:9px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:16px 0 18px}
+form>fieldset:first-child{border-top:0;padding-top:0}
+legend{float:left;padding:0;margin-bottom:6px}
+label.d{clear:both;display:grid;grid-template-columns:1fr auto;gap:0 10px;padding-top:8px}
+label.d output{font-weight:800;font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:44px;margin:0;appearance:none;background:linear-gradient(90deg,var(--c) var(--v,50%),var(--line) 0) center/100% 6px no-repeat;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--c);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--c)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--c);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--c)}
+.say{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button,.unit span{font:600 15px/1 Overpass,"Segoe UI",sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true],.unit input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.unit{display:flex;border:0;padding:0}.unit label{position:relative}.unit input{position:absolute;opacity:0}
+.unit span{display:flex;align-items:center;border-radius:0}.unit label:first-of-type span{border-radius:6px 0 0 6px}.unit label:last-of-type span{border-radius:0 6px 6px 0;border-left:0}
+:focus-visible,.unit input:focus-visible+span{outline:3px solid var(--room);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:18px}
+.m{flex:none;width:13px;height:13px;background:var(--c);display:inline-block}
+.room{--c:var(--room)}.fine{--c:var(--fine)}.box{--c:var(--box)}
+.fine .m,.fine.m{border-radius:50%}.box .m,.box.m{width:11px;height:11px;transform:rotate(45deg)}
+.f{display:grid;grid-template-columns:92px minmax(90px,1fr) repeat(3,minmax(0,92px));gap:0 12px;align-items:center;min-height:38px;border-bottom:1px solid var(--line)}
+.f:not(.head):hover{background:var(--soft)}
+.f>b{line-height:1.15}.f small{display:block;font-size:13px;font-weight:400;color:var(--dim)}
+.f>span{text-align:right;font-variant-numeric:tabular-nums}.f .low{color:var(--dim)}
+.head{align-items:end;font-size:14px;font-weight:600;min-height:56px}.head>b,.head>span{padding-bottom:6px}
+.head>span{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.t{position:relative;height:38px;margin:0 8px;align-self:stretch}.f:not(.head) .t::before{content:"";position:absolute;inset:50% -8px auto;border-top:1px solid var(--line)}
+.cap{position:absolute;top:0;bottom:0;border-left:2px dashed var(--dim)}
+.t .m{position:absolute;top:50%;margin:-6.5px 0 0 -6.5px;box-shadow:0 0 0 2px var(--bg)}
+.t .box.m{margin:-5.5px 0 0 -5.5px}.t .was{background:none;box-shadow:none;border:1.5px solid var(--c);opacity:.75}
+.head .t{height:auto}.head em{position:absolute;bottom:6px;font-style:normal;white-space:nowrap;line-height:1.5}
+.key{font-size:14px;color:var(--dim);margin:12px 0 0;max-width:68ch}
+.copy{margin-top:22px;background:var(--soft);border-radius:8px;padding:16px;display:grid;gap:12px;justify-items:start}
+.copy p{margin:0;overflow-wrap:anywhere}
+@media(max-width:1000px){.f{grid-template-columns:74px minmax(60px,1fr) repeat(3,minmax(0,78px));gap:0 8px;font-size:15px}main{grid-template-columns:minmax(0,230px) minmax(0,1fr)}}
+@media(max-width:860px){.f{grid-template-columns:74px repeat(3,minmax(0,1fr));padding:4px 0 6px}.f .t{grid-column:2/-1;grid-row:1;height:28px}.cap{bottom:4px}.f>b{grid-row:1/3}.f>span{grid-row:2}.head .t{height:28px}}
+@media(max-width:620px){main{grid-template-columns:minmax(0,1fr)}.reach{gap:10px;font-size:14px;line-height:1.35}}
+</style>
+</head>
+<body>
+<header>
+  <h1>What rooms and matches cost, floor by floor</h1>
+  <p>Gifts bring a player to 500 cubles at most, about $5. Without paying, that reaches:</p>
+  <div class="reach">
+    <div><b id="r-room"></b>to buy a room</div>
+    <div><b id="r-fine"></b>to light a mannequin</div>
+    <div><b id="r-box"></b>to take a match</div>
+  </div>
+</header>
+<main>
+  <form id="dials">
+    <fieldset class="room"><legend><h2><i class="m"></i>Rooms</h2></legend>
+      <label class="d" for="deep">Deep floors <output id="o-deep"></output><input type="range" id="deep" min="10" max="1000" step="10" value="100"></label>
+      <label class="d" for="top">Floor 2 <output id="o-top"></output><input type="range" id="top" min="4" max="11" step="0.05" value="9"></label>
+      <label class="d" for="step">Each floor up costs <output id="o-step"></output><input type="range" id="step" min="2" max="16" step="0.5" value="8"></label>
+      <p class="say" id="s-room"></p>
+    </fieldset>
+    <fieldset class="fine"><legend><h2><i class="m"></i>Fine for lighting a mannequin</h2></legend>
+      <label class="d" for="fine">Deep floors <output id="o-fine"></output><input type="range" id="fine" min="5" max="500" step="5" value="50"></label>
+      <label class="d" for="finerise">Follows the rooms’ rise <output id="o-finerise"></output><input type="range" id="finerise" min="0" max="100" step="5" value="100"></label>
+      <p class="say" id="s-fine"></p>
+    </fieldset>
+    <fieldset class="box"><legend><h2><i class="m"></i>A match, found</h2></legend>
+      <label class="d" for="box">Deep floors <output id="o-box"></output><input type="range" id="box" min="1" max="100" step="1" value="10"></label>
+      <label class="d" for="boxrise">Follows the rooms’ rise <output id="o-boxrise"></output><input type="range" id="boxrise" min="0" max="100" step="5" value="100"></label>
+      <p class="say" id="s-box"></p>
+    </fieldset>
+  </form>
+  <section aria-label="Prices by floor">
+    <div class="bar">
+      <div class="row" id="presets"></div>
+      <fieldset class="unit" aria-label="Unit"><label><input type="radio" name="unit" id="u-cubles" checked><span>Cubles</span></label><label><input type="radio" name="unit" id="u-dollars"><span>Dollars</span></label></fieldset>
+    </div>
+    <div id="floors"></div>
+    <p class="key">The scale is logarithmic. The dashed line is the 500 cubles that gifts stop at. A hollow mark is the price as built, where a dial has moved it.</p>
+    <div class="copy"><p id="line"></p><button type="button" id="copy">Copy for the chat</button></div>
+  </section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id), DEEPEST=66, GIFTS=500, MONTH=1500;
+const BUILT={deep:100,top:9,step:8,fine:50,finerise:100,box:10,boxrise:100};
+const PRESETS=[['As built',{}],['Gentler fine',{finerise:50}],['Flat fine',{finerise:0}],['Rooms from 500',{deep:500}]];
+const NOTES={6:'first portals',13:'showers'};
+const KINDS=[['room','Room'],['fine','Fine'],['box','Match']];
+const ids=Object.keys(BUILT);
+
+/* The game's rule: the deep price, or more where the curve through floor 2 passes above it. */
+const topOf=d=>Number((10**d.top).toPrecision(2));
+const priced=(d,n)=>{
+  const rise=Math.max(1,topOf(d)/d.deep/d.step**(n-2));
+  const at=(base,share)=>Math.max(base,Math.round(base*(share===100?rise:rise**(share/100))));
+  return {room:n<2?null:at(d.deep,100),fine:at(d.fine,d.finerise),box:at(d.box,d.boxrise)};
+};
+const read=()=>Object.fromEntries(ids.map(id=>[id,+$(id).value]));
+const short=v=>v<1e6?Math.round(v).toLocaleString('en-US'):v<1e9?+(v/1e6).toPrecision(3)+'M':v<1e12?+(v/1e9).toPrecision(3)+'B':+(v/1e12).toPrecision(3)+'T';
+const usd=c=>{const v=c/100;return '$'+(v<1000&&v%1?v.toFixed(2):short(v))};
+const money=c=>$('u-dollars').checked?usd(c):short(c);
+const firstWithin=(d,k)=>{for(let n=1;n<=DEEPEST;n++){const p=priced(d,n)[k];if(p!==null&&p<=GIFTS)return n}return 0};
+const reach=n=>n?(n===1?'Every floor':n===DEEPEST?'Floor 66 only':`Floors ${n} to 66`):'Nowhere';
+
+const draw=()=>{
+  const d=read();
+  for(const id of ids) $('o-'+id).textContent=/rise/.test(id)?d[id]+'%':id==='step'?'× '+d.step:money(id==='top'?topOf(d):d[id]);
+  for(const id of ids){const e=$(id);e.style.setProperty('--v',(e.value-e.min)/(e.max-e.min)*100+'%')}
+  for(const [k] of KINDS) $('r-'+k).textContent=reach(firstWithin(d,k));
+  let flat=2; while(flat<DEEPEST&&priced(d,flat).room>d.deep) flat++;
+  $('s-room').textContent=`The lowest price starts on floor ${flat}. ${d.step===8?'×\u00a08 is one price per cubic metre: each floor’s room is an eighth of the one above. ':''}A month of gifts, 1,500 cubles, buys ${Math.floor(MONTH/d.deep)} deep rooms.`;
+  $('s-fine').textContent=`${money(priced(d,6).fine)} on floor 6, where portals start. At 0% the fine is the same on every floor. A month of gifts lights ${Math.floor(MONTH/d.fine)} mannequins on the deep floors.`;
+  $('s-box').textContent=`${money(priced(d,6).box)} on floor 6.`;
+  const last=Math.min(DEEPEST,Math.max(14,flat+1));
+  const rows=[...Array(last)].map((_,i)=>[i+1,priced(d,i+1),priced(BUILT,i+1)]);
+  const decades=Math.max(10,Math.ceil(Math.log10(Math.max(...rows.flatMap(([,p])=>Object.values(p))))));
+  const x=v=>Math.max(0,Math.log10(v))/decades*100;
+  const mark=(k,v,was)=>v===null?'':`<i class="m ${k}${was?' was':''}" style="left:${x(v)}%"></i>`;
+  const head=`<div class="f head"><b>Floor</b><div class="t"><em style="left:0">${money(1)}</em><em style="left:${x(GIFTS)}%;transform:translateX(-50%)">${money(GIFTS)}</em><em style="right:0">${money(10**decades)}</em></div>${KINDS.map(([k,name])=>`<span class="${k}"><i class="m"></i>${name}</span>`).join('')}</div>`;
+  $('floors').innerHTML=head+rows.map(([n,p,b])=>{
+    const was=KINDS.map(([k])=>p[k]===b[k]?'':mark(k,b[k],true)).join(''), now=KINDS.map(([k])=>mark(k,p[k])).join('');
+    const costs=KINDS.map(([k])=>p[k]===null?'<span class="low">not sold</span>':`<span>${money(p[k])}</span>`).join('');
+    return `<div class="f"><b>${n===last&&n<DEEPEST?n+' to 66':n}${NOTES[n]?`<small>${NOTES[n]}</small>`:''}</b><div class="t"><i class="cap" style="left:${x(GIFTS)}%"></i>${was}${now}</div>${costs}</div>`;
+  }).join('');
+  $('presets').innerHTML=PRESETS.map(([name,set],i)=>`<button type="button" data-i="${i}" aria-pressed="${ids.every(id=>d[id]===({...BUILT,...set})[id])}">${name}</button>`).join('');
+  $('line').textContent=`Cube prices, in cubles: a room is ${d.deep.toLocaleString('en-US')} deep and ${topOf(d).toLocaleString('en-US')} on floor 2, × ${d.step} a floor; the fine is ${d.fine} deep, following ${d.finerise}% of the rise; a match is ${d.box} deep, following ${d.boxrise}%.`;
+  try{localStorage.setItem('cube-price-dials',JSON.stringify(d))}catch{}
+};
+try{const kept=JSON.parse(localStorage.getItem('cube-price-dials')||'{}');for(const id of ids)if(Number.isFinite(kept[id]))$(id).value=kept[id]}catch{}
+$('dials').addEventListener('input',draw);
+$('dials').addEventListener('submit',e=>e.preventDefault());
+for(const id of ['u-cubles','u-dollars']) $(id).addEventListener('change',draw);
+$('presets').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const i=b.dataset.i, d={...BUILT,...PRESETS[i][1]};
+  for(const id of ids){$(id).value=d[id];$(id).dispatchEvent(new Event('input',{bubbles:true}))}
+  $('presets').querySelector(`[data-i="${i}"]`).focus();
+});
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('line').textContent);$('copy').textContent='Copied'}catch{$('copy').textContent='Select the line above to copy it'}
+  setTimeout(()=>{$('copy').textContent='Copy for the chat'},2000);
+});
+draw();
+Object.assign(globalThis,{priced,BUILT});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
