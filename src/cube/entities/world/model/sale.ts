@@ -12,6 +12,7 @@ import {
   sidesOf,
   type SignMount,
 } from './mount';
+import { appreciated } from './price';
 import type { Facet, Quad } from './quad';
 import { type InRoomOf, type Room, roomKey } from './room';
 import { stepped, type View } from './rooms';
@@ -32,19 +33,15 @@ export type Signed = InRoomOf & { sign: Sign };
 /** The rooms the viewer bought, by `roomKey`, each where its sign hung. */
 export type Holdings = ReadonlyMap<string, SignMount>;
 
-/** Floor 2's one room for sale, in cubles: the rate every floor's is set by. */
-const FLOOR_TWO_PRICE = 10_000_000;
-
-/** No room sells for less, however small: floor 9's and every one below. */
-const LOWEST_PRICE = 5;
+/** No room sells for less, however small. */
+const LOWEST_PRICE = 100;
 
 /**
  * A room of floor `n`'s price, in whole cubles. Every floor's room is an
  * eighth of the volume of the floor above's, so down to the lowest price this
  * is one price per cubic metre, rounding to the whole cuble aside.
  */
-export const priceOf = (n: number): number =>
-  Math.max(Math.round(FLOOR_TWO_PRICE / 8 ** (n - 2)), LOWEST_PRICE);
+export const priceOf = (n: number): number => appreciated(LOWEST_PRICE, n);
 
 /**
  * `room`'s sign, given the rooms the viewer `bought` and `isEnd`, which says

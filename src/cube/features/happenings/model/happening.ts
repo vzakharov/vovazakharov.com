@@ -1,13 +1,14 @@
 import type { Clock } from '@/nature/shared/lib/seen';
 
-import type { Setting } from '@/cube/entities/world';
+import type { Altered, Setting } from '@/cube/entities/world';
 
 import { figure, mannequin } from './figures';
 import { corner, door, unfolding } from './fixtures';
 import { type HappeningKind, type Pace, PACES } from './kinds';
 import { balloon, chairs } from './lingering';
 import { ball, cat, paper } from './passing';
-import { playing } from './schedule';
+import { mannequinIn, playing } from './schedule';
+import { shower } from './shower';
 import { type Act, type Happening, NOTHING, type PortalsNear } from './staging';
 import { hand, shadow } from './traces';
 import { footsteps, knock, phone } from './unseen';
@@ -28,6 +29,7 @@ export const ACTS: Readonly<Record<HappeningKind, Act>> = {
   balloon,
   chairs,
   mannequin,
+  shower,
 };
 
 const PACE_NAMES = Object.keys(PACES).filter(
@@ -43,19 +45,24 @@ export const secondsAt = ({ hour, seconds }: Clock): number =>
 /**
  * What goes on by itself in `setting`'s room on floor `n` at `clock`: the
  * quads of that instant in the room's frame and the sounds it is making. A
- * function of the room and the instant alone — never of who is there or
- * where they look — so everyone in a place at a moment gets one answer, once
- * `portalNear` has answered for it; nearly always it is `NOTHING` itself.
+ * function of the room, the instant and the `mannequins` players have set
+ * loose alone — never of who is there or where they look — so everyone in a
+ * place at a moment gets one answer, once `portalNear` has answered for it;
+ * nearly always it is `NOTHING` itself.
  */
 export function happening(
   setting: Setting,
   n: number,
   clock: Clock,
   portalNear: PortalsNear,
+  mannequins: Altered['mannequins'],
 ): Happening {
   const now = secondsAt(clock);
-  const played = PACE_NAMES.flatMap((pace) => {
-    const plan = playing(setting, n, pace, now);
+  const others = PACE_NAMES.map((pace) =>
+    playing(setting, n, pace, now),
+  ).filter((plan) => plan?.kind !== 'mannequin');
+  const plans = [...others, mannequinIn(setting, n, now, mannequins)];
+  const played = plans.flatMap((plan) => {
     if (plan === null) return [];
     const { kind, sinceEpoch, lastsFor, chance } = plan;
     return [
@@ -70,9 +77,9 @@ export function happening(
       }),
     ].filter((act) => act !== NOTHING);
   });
-  const [only, ...others] = played;
+  const [only, ...more] = played;
   if (only === undefined) return NOTHING;
-  if (others.length === 0) return only;
+  if (more.length === 0) return only;
   return {
     quads: played.flatMap(({ quads }) => quads),
     sounds: played.flatMap(({ sounds }) => sounds),

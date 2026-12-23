@@ -1,6 +1,6 @@
 import type { Clock } from '@/nature/shared/lib/seen';
 
-import type { InRoomOf, Quad } from '@/cube/entities/world';
+import type { Altered, InRoomOf, Quad } from '@/cube/entities/world';
 import {
   happening,
   type PortalsNear,
@@ -14,19 +14,20 @@ export type Heard = RoomSound & InRoomOf;
 
 /**
  * What goes on by itself in `mesh`'s rooms at `clock`, with the portals
- * `portalNear` has found near them: the quads of that instant, each in its
+ * `portalNear` has found near them and the `mannequins` players have set loose: the quads of that instant, each in its
  * room's frame, and the sounds.
  */
 export function goingOn(
   { settings }: Mesh,
   clock: Clock,
   portalNear: PortalsNear,
+  mannequins: Altered['mannequins'],
 ): { quads: Quad[]; heard: Heard[] } {
   const quads: Quad[] = [];
   const heard: Heard[] = [];
   for (const setting of settings) {
     const { room } = setting;
-    const now = happening(setting, room.n, clock, portalNear);
+    const now = happening(setting, room.n, clock, portalNear, mannequins);
     quads.push(...now.quads);
     for (const sound of now.sounds) heard.push({ ...sound, room });
   }

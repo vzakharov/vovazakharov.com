@@ -14,7 +14,7 @@ export const FIRST_SHARED_FLOOR = 7;
 export const FIRST_AUDIBLE_FLOOR = FIRST_SHARED_FLOOR - 1;
 
 /** Decimal roomKey, including the 65-bit coordinates of floor 66. */
-const ROOM = z.string().refine((key) => {
+export const ROOM_KEY = z.string().refine((key) => {
   const match = /^([1-9]\d?)\/(0|[1-9]\d{0,19})\/(0|[1-9]\d{0,19})$/.exec(key);
   if (match === null) return false;
   const [, floor, x, y] = match;
@@ -24,8 +24,8 @@ const ROOM = z.string().refine((key) => {
 });
 
 const AXIS = z.number().gte(0).lt(1);
-const LOCATION = z.object({
-  room: ROOM,
+export const LOCATION = z.object({
+  room: ROOM_KEY,
   u: AXIS,
   v: AXIS,
   eyeAbove: z.number().min(-0.25).max(0.5),
@@ -39,17 +39,35 @@ export type Location = z.infer<typeof LOCATION>;
 export const MOVEMENT = z.object({
   pose: LOCATION,
   step: z.number().min(0).max(1).optional(),
-  watch: z.array(ROOM).max(1024).optional(),
+  watch: z.array(ROOM_KEY).max(1024).optional(),
   /** Rooms on adjacent floors sending only footsteps. Replaced with `watch`. */
-  listen: z.array(ROOM).max(256).optional(),
+  listen: z.array(ROOM_KEY).max(256).optional(),
 });
 
 export type Movement = z.infer<typeof MOVEMENT>;
 
-/** Footfalls travel with live moves only. A null pose removes the body. */
+/**
+ * What a mannequin set alight is up to: `lit` and running, `doused` under a
+ * shower, `hunting` whoever lit it, or `lunging` at them, its face bared.
+ */
+export const BEING_STATES = ['lit', 'doused', 'hunting', 'lunging'] as const;
+
+/** A being's state, and when it began, in milliseconds since the epoch. */
+export const BEING = z.object({
+  state: z.enum(BEING_STATES),
+  since: z.number(),
+});
+
+export type Being = z.infer<typeof BEING>;
+
+/**
+ * Footfalls travel with live moves only. A null pose removes the body. A body
+ * that is no player's carries the `being` it is.
+ */
 export const PRESENCE = z.object({
   id: z.string(),
   pose: LOCATION.nullable(),
+  being: BEING.optional(),
   step: z.object({ strength: z.number(), count: z.number() }).optional(),
 });
 

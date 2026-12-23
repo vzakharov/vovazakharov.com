@@ -4,6 +4,7 @@ export {
   encodeAddress,
   type Hatched,
 } from './model/address';
+export { type Altered, altered, UNALTERED } from './model/altered';
 export { type Shut, shutOf } from './model/chart';
 export {
   type Ajar,
@@ -71,6 +72,7 @@ export type {
   Standing,
   WallMounted,
 } from './model/pose';
+export { fineOf, matchboxPriceOf } from './model/price';
 export {
   box,
   face,

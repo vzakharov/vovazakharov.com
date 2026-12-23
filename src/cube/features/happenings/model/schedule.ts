@@ -1,6 +1,6 @@
 import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 
-import type { Setting } from '@/cube/entities/world';
+import { type Altered, roomKey, type Setting } from '@/cube/entities/world';
 
 import { SIDES } from '../lib/side';
 import { type HappeningKind, kindAt, lastsOf, type Pace, PACES } from './kinds';
@@ -23,10 +23,13 @@ const Rolls = roll.struct({
   ),
 });
 
-/** The act a beat holds: which, and its run. */
-export type Plan = Run & { kind: HappeningKind };
+/** A stretch of time at one pace, counted from the epoch. */
+type Counted = { beat: number };
 
-type Beat = { beat: number; plan: Plan | null };
+/** The act a beat holds: which, and its run. */
+export type Plan = Run & Counted & { kind: HappeningKind };
+
+type Beat = Counted & { plan: Plan | null };
 
 /** A room's rolls and the last beat planned at each pace. */
 type Kept = { rolled: Rolled<typeof Rolls>; beats: Record<Pace, Beat> };
@@ -89,6 +92,7 @@ function planOf(
   const lastsFor = lastsOf(kind, draws('lasts'));
   const opens = (beat - rolled.phase) * every;
   return {
+    beat,
     kind,
     lastsFor,
     sinceEpoch: opens + draws('start') * (every - lastsFor),
@@ -119,4 +123,26 @@ export function playing(
     now < plan.sinceEpoch + plan.lastsFor
     ? plan
     : null;
+}
+
+/**
+ * The mannequin standing in `setting`'s room on floor `n` at `now`, seconds
+ * since the epoch: the act on show there, or, in a room `mannequins` holds,
+ * the one that stands there for good and none while it is out.
+ */
+export function mannequinIn(
+  setting: Setting,
+  n: number,
+  now: number,
+  mannequins: Altered['mannequins'],
+): Plan | null {
+  const settled =
+    mannequins.size === 0 ? undefined : mannequins.get(roomKey(setting.room));
+  if (settled === null) return null;
+  const plan =
+    settled === undefined
+      ? playing(setting, n, 'lingering', now)
+      : planOf(keptFor(setting, n), setting, n, 'lingering', settled);
+  if (plan?.kind !== 'mannequin') return null;
+  return settled === undefined ? plan : { ...plan, lastsFor: Infinity };
 }

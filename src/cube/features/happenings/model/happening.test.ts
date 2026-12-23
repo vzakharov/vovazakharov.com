@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import type { Clock } from '@/nature/shared/lib/seen';
+
 import { clockAt } from '@/cube/shared/lib/clock';
-import type { Setting } from '@/cube/entities/world';
+import { themeOf } from '@/cube/entities/theme';
+import { type Setting, UNALTERED } from '@/cube/entities/world';
 
 import { happening, secondsAt } from './happening';
 import {
@@ -22,11 +25,16 @@ import {
   type Pace,
   PACES,
   scareShare,
+  SHOWER_FLOOR,
 } from './kinds';
 import { playing } from './schedule';
 import { NOTHING } from './staging';
 
 const ROOMS = 400;
+
+/** `happening` where no portal is near and no player has changed anything. */
+const asRolled = (setting: Setting, n: number, clock: Clock) =>
+  happening(setting, n, clock, NONE_NEAR, UNALTERED.mannequins);
 
 /**
  * Every act of `pace` that begins in `ROOMS` rooms of floor `n` over `beats`
@@ -80,8 +88,8 @@ describe('happening', () => {
     for (let room = 0; room < 200; room += 1) {
       for (let tick = 0; tick < 200; tick += 1) {
         const ms = (BEGAN + tick * 7.3) * 1000;
-        const one = happening(settingOf(room), 12, clockAt(ms), NONE_NEAR);
-        const other = happening(settingOf(room), 12, clockAt(ms), NONE_NEAR);
+        const one = asRolled(settingOf(room), 12, clockAt(ms));
+        const other = asRolled(settingOf(room), 12, clockAt(ms));
         assert.deepEqual(one, other);
       }
     }
@@ -90,7 +98,7 @@ describe('happening', () => {
   it('answers the same whatever it was asked before', () => {
     const setting = settingOf(77);
     const asked = (seconds: number) =>
-      happening(setting, 5, clockAt((BEGAN + seconds) * 1000), NONE_NEAR);
+      asRolled(setting, 5, clockAt((BEGAN + seconds) * 1000));
     const forward = Array.from({ length: 300 }, (_, tick) => asked(tick * 11));
     const backward = Array.from({ length: 300 }, (_, tick) =>
       asked((299 - tick) * 11),
@@ -101,13 +109,8 @@ describe('happening', () => {
   it('counts the clock’s hour and seconds as one instant', () => {
     assert.equal(secondsAt({ hour: 2, seconds: 30.5 }), 7230.5);
     assert.deepEqual(
-      happening(settingOf(5), 3, { hour: 472_222, seconds: 3599.5 }, NONE_NEAR),
-      happening(
-        settingOf(5),
-        3,
-        clockAt((472_222 * 3600 + 3599.5) * 1000),
-        NONE_NEAR,
-      ),
+      asRolled(settingOf(5), 3, { hour: 472_222, seconds: 3599.5 }),
+      asRolled(settingOf(5), 3, clockAt((472_222 * 3600 + 3599.5) * 1000)),
     );
   });
 
@@ -115,12 +118,7 @@ describe('happening', () => {
     let nothing = 0;
     const asked = 20_000;
     for (let room = 0; room < asked; room += 1) {
-      const answer = happening(
-        settingOf(room),
-        9,
-        clockAt(BEGAN * 1000),
-        NONE_NEAR,
-      );
+      const answer = asRolled(settingOf(room), 9, clockAt(BEGAN * 1000));
       if (answer === NOTHING) nothing += 1;
       else assert.ok(answer.quads.length + answer.sounds.length > 0);
     }
@@ -133,11 +131,10 @@ describe('happening', () => {
     for (let room = 0; room < 3000; room += 1) {
       const setting = settingOf(room, room % 2 === 0 ? MIXED : SHUT);
       for (let tick = 0; tick < 6; tick += 1) {
-        const { quads } = happening(
+        const { quads } = asRolled(
           setting,
           1 + (room % 66),
           clockAt((BEGAN + tick * 97) * 1000),
-          NONE_NEAR,
         );
         assertInRoom(setting, quads, `room ${room}`);
         shown += quads.length;
@@ -158,6 +155,7 @@ describe('the rate', () => {
   const top = begun('brief', 1, BEATS.brief);
   const deep = begun('brief', 60, BEATS.brief);
   const lingering = begun('lingering', 20, BEATS.lingering);
+  const bathroom = begun('lingering', SHOWER_FLOOR, BEATS.lingering);
 
   it('is the chance each pace claims for a beat', () => {
     for (const [acts, pace] of [
@@ -196,7 +194,7 @@ describe('the rate', () => {
   });
 
   it('plays every kind somewhere', () => {
-    const played = new Set([...top, ...deep, ...lingering]);
+    const played = new Set([...top, ...deep, ...lingering, ...bathroom]);
     assert.deepEqual(
       KIND_NAMES.filter((kind) => !played.has(kind)),
       [],
@@ -206,6 +204,13 @@ describe('the rate', () => {
   it('keeps the corner whole above floor 30', () => {
     assert.ok(!top.includes('corner'));
     assert.ok(deep.includes('corner'));
+  });
+
+  it('runs showers in the bathroom alone', () => {
+    assert.equal(themeOf(SHOWER_FLOOR).name, 'Bathroom');
+    assert.ok(!lingering.includes('shower'));
+    const showers = bathroom.filter((kind) => kind === 'shower').length;
+    assert.ok(showers > bathroom.length / 3);
   });
 
   it('lets an act run its whole length inside its beat', () => {

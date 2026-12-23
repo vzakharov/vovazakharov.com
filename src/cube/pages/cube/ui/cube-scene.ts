@@ -14,6 +14,7 @@ import {
   type Pose,
   type Quad,
   roomKey,
+  UNALTERED,
 } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
 
@@ -190,7 +191,12 @@ export function mountCube(
       renderer.uploadBoards([...mesh.boards, ...plaques.boards]);
       uploadedPlaques = plaques.key;
     }
-    const { quads, heard } = goingOn(mesh, clock, portalsNear.near);
+    const { quads, heard } = goingOn(
+      mesh,
+      clock,
+      portalsNear.near,
+      UNALTERED.mannequins,
+    );
     onHeard(heard, outdoor?.outside ?? pose);
     const leaf = mesh.leaf(door);
     const walkers = others?.draw(mesh.rooms, lenses, seconds) ?? [];

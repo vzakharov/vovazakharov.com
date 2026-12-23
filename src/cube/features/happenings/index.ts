@@ -5,5 +5,7 @@ export {
   walker,
 } from './model/figures';
 export { happening } from './model/happening';
-export { playing } from './model/schedule';
+export { SHOWER_FLOOR } from './model/kinds';
+export { mannequinIn, playing } from './model/schedule';
+export { type Running, showerIn } from './model/shower';
 export type { PortalsNear, RoomSound } from './model/staging';

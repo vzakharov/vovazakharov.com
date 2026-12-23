@@ -35,10 +35,15 @@ type KindTraits = {
   weight: readonly [top: number, deep: number];
   /** The first floor it happens on; 1 where not given. */
   since?: number;
+  /** The one floor it happens on, where it is not any from `since` down. */
+  only?: number;
   /** The least and the most seconds it lasts. */
   lastsFor: readonly [number, number];
   needs?: keyof typeof NEEDS;
 };
+
+/** The bathroom, and so the one floor with showers. */
+export const SHOWER_FLOOR = 13;
 
 export const HAPPENING_KINDS = {
   ball: { pace: 'brief', scare: false, weight: [5, 2], lastsFor: [7, 7] },
@@ -107,6 +112,14 @@ export const HAPPENING_KINDS = {
     weight: [1.5, 4],
     lastsFor: [180, 300],
   },
+  shower: {
+    pace: 'lingering',
+    scare: false,
+    weight: [12, 12],
+    only: SHOWER_FLOOR,
+    lastsFor: [240, 420],
+    needs: 'wall',
+  },
 } as const satisfies Record<string, KindTraits>;
 
 export type HappeningKind = keyof typeof HAPPENING_KINDS;
@@ -122,8 +135,8 @@ export const kindsOf = (pace: Pace): HappeningKind[] =>
 
 /** How heavily `kind` weighs among its pace's kinds on floor `n`. */
 export function weightOf(kind: HappeningKind, n: number): number {
-  const { weight, since = 1 } = traitsOf(kind);
-  if (n < since) return 0;
+  const { weight, since = 1, only = n } = traitsOf(kind);
+  if (n < since || n !== only) return 0;
   const [top, deep] = weight;
   return lerp(top, deep, Math.min(1, (n - since) / (DEEPEST_FLOOR - since)));
 }
