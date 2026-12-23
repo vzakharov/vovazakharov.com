@@ -29,16 +29,16 @@ import {
 } from '@/cube/features/account';
 
 import type COPY from '../config/messages/en.json';
-import { formatCubles } from '../lib/figures';
 import { Cubles } from './cubles-mark';
 import { GoogleButton } from './google-button';
+import { useTold } from './use-world';
 
 /** The account's words, as the badge, the dialog and the start menu say them. */
 export type AccountWorded = { account: (typeof COPY)['account'] };
 
 type WithAccountCopy = { copy: (typeof COPY)['account'] };
 
-/** What the player holds, as the account feature tells it. */
+/** Who is playing, as the account feature tells it. */
 type WithAccount = { account: Held };
 
 /** The mark's spoken name. */
@@ -59,8 +59,8 @@ const logOutToMenu = (): void => {
 };
 
 /**
- * A signed-in account: what it holds, the start of its public ID, and the
- * ways out — signing out, or deleting the data.
+ * A signed-in account: what it holds, once the world has said, the start of
+ * its public ID, and the ways out — signing out, or deleting the data.
  */
 function SignedIn({
   account: held,
@@ -68,11 +68,14 @@ function SignedIn({
   cubles,
   identity: { id },
 }: WithAccountCopy & WithAccount & WithCubles & { identity: Identity }) {
+  const { purse } = useTold();
   return (
     <Stack gap="sm">
-      <Text size="xl" fw={700}>
-        <Cubles sum={held.wallet.balance} label={cubles} />
-      </Text>
+      {purse !== null && (
+        <Text size="xl" fw={700}>
+          <Cubles sum={purse.balance} label={cubles} />
+        </Text>
+      )}
       <Text size="xs" c="dimmed">
         {fillSlots(copy.id, { id: id.slice(0, SHOWN_ID) })}
       </Text>
@@ -169,7 +172,7 @@ export function AccountDialog({
   cubles,
   onClose,
 }: AccountDialogProps) {
-  const { identity, pending, step } = held;
+  const { identity, step } = held;
   const idle =
     identity === null ? (
       <>
@@ -193,11 +196,6 @@ export function AccountDialog({
         centered
       >
         <Stack gap="sm">
-          {identity === null && pending > 0 && (
-            <Text fw={700}>
-              {fillSlots(copy.pending, { count: formatCubles(pending) })}
-            </Text>
-          )}
           {step.at === 'idle' ? idle : <Stepped {...{ step, copy }} />}
         </Stack>
       </Modal>

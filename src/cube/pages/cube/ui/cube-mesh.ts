@@ -54,7 +54,7 @@ import { CUBLES_MARK } from '../lib/cubles-mark';
 import { formatCubles } from '../lib/figures';
 import { pack, type RoomLook, type Scenery } from '../lib/mesh';
 import { roomLooks } from '../lib/room-look';
-import type { Rooms } from '../lib/visitors';
+import type { Rooms } from '../lib/watching';
 import type { Boards } from './board-textures';
 import { hintBoards } from './hint-board';
 import { type Plaques, plaquesAt } from './plaque-board';

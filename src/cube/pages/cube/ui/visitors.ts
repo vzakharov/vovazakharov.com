@@ -1,175 +1,152 @@
 import {
-  CUBE_BACKEND,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
   type Location,
   type Movement,
-  PRESENCE,
-  PRESENCE_SOCKET,
+  type Presence,
 } from '@/cube/shared/backend-protocol';
 import { type Pose, type Quad, roomKey } from '@/cube/entities/world';
 import type { Player } from '@/cube/features/player';
 import type { SoundCue } from '@/cube/features/sound';
 
 import { inEyeRoom } from '../lib/eye-room';
+import { footfall, MOVE_MS, moved, onFloor, shown } from '../lib/visitors';
 import {
-  footfall,
-  MOVE_MS,
-  moved,
-  nearby,
-  onFloor,
   type Rooms,
-  shown,
+  seesPlayers,
   throughSlabs,
-} from '../lib/visitors';
+  watchedFrom,
+} from '../lib/watching';
+import type { World } from './world';
 
-const PING_MS = 10_000;
-const INITIAL_RETRY_MS = 1000;
 const EMPTY: Rooms = new Map();
 
-/** Connect as soon as footsteps can travel between floors. The walk continues offline. */
-export function visitors(hear: (cue: SoundCue) => void) {
+/** What `pose` tells the world of a body. */
+const locationOf = (pose: Pose): Location => {
+  const { u, v, yaw, eyeAbove, scale } = pose;
+  return { room: roomKey(pose), u, v, yaw, eyeAbove, scale };
+};
+
+const isStill = (was: Location, now: Location): boolean =>
+  was.u === now.u &&
+  was.v === now.v &&
+  was.yaw === now.yaw &&
+  was.eyeAbove === now.eyeAbove &&
+  was.scale === now.scale;
+
+/**
+ * Tells `world` where this page's body is, and keeps the other bodies it hears
+ * of in return, `hear` sounding their footsteps. The walk goes on without it.
+ */
+export function visitors(world: World, hear: (cue: SoundCue) => void) {
   const tracks = new Map<string, ReturnType<typeof moved>>();
-  let socket: WebSocket | null = null;
-  let retry = 0;
-  let delay = INITIAL_RETRY_MS;
-  let ping = 0;
-  let pong = 0;
   let ear: Pose | null = null;
   let rooms = EMPTY;
   let audible = EMPTY;
   let seen = EMPTY;
   let beyond = EMPTY;
   let changed = true;
-  let sent: Location | null = null;
+  let sent: Movement | null = null;
   let last = 0;
+  let epoch = world.epoch();
 
-  const leave = () => {
-    const current = socket;
-    socket = null;
-    current?.close();
+  const follow = ({ id, pose, step, being }: Presence): void => {
+    const room =
+      pose === null
+        ? undefined
+        : (rooms.get(pose.room) ?? audible.get(pose.room));
+    if (pose === null || room === undefined || ear === null) {
+      tracks.delete(id);
+      return;
+    }
+    const at = { ...room, ...pose };
+    const inSight = being !== undefined || seesPlayers(ear.n, room.n);
+    if (inSight && rooms.has(pose.room)) {
+      tracks.set(id, moved(tracks.get(id), at, performance.now()));
+    } else {
+      tracks.delete(id);
+    }
+    if (step !== undefined) {
+      const cue = footfall(
+        ear,
+        at,
+        step.strength,
+        `${id}/${String(step.count)}`,
+      );
+      if (cue !== null) hear(cue);
+    }
+  };
+  const stop = world.onPresence(follow);
+
+  /** Keeps the connection up, and forgets what was heard over the last one. */
+  const tend = (): void => {
+    world.tend();
+    if (world.epoch() === epoch) return;
+    epoch = world.epoch();
     tracks.clear();
     sent = null;
   };
-  const lost = () => {
-    leave();
-    retry = performance.now() + delay;
-    delay = Math.min(delay * 2, 30_000);
+  const send = (movement: Movement): void => {
+    if (!world.move(movement)) return;
+    sent = movement;
+    last = performance.now();
+    changed = false;
   };
-  const connect = (now: number) => {
-    try {
-      const live = new WebSocket(
-        `${CUBE_BACKEND.replace(/^http/, 'ws')}${PRESENCE_SOCKET.path}`,
-      );
-      socket = live;
-      ping = now;
-      pong = now;
-      live.addEventListener('close', () => {
-        if (socket === live) lost();
-      });
-      live.addEventListener('message', ({ data }: MessageEvent<unknown>) => {
-        if (socket !== live || typeof data !== 'string') return;
-        if (data === PRESENCE_SOCKET.pong) {
-          pong = performance.now();
-          delay = INITIAL_RETRY_MS;
-          return;
-        }
-        const { id, pose, step } = PRESENCE.parse(JSON.parse(data));
-        const room =
-          pose === null
-            ? undefined
-            : (rooms.get(pose.room) ?? audible.get(pose.room));
-        if (pose === null || room === undefined) {
-          tracks.delete(id);
-          return;
-        }
-        const at = { ...room, ...pose };
-        if (rooms.has(pose.room)) {
-          tracks.set(id, moved(tracks.get(id), at, performance.now()));
-        } else {
-          tracks.delete(id);
-        }
-        if (step !== undefined && ear !== null) {
-          const cue = footfall(
-            ear,
-            at,
-            step.strength,
-            `${id}/${String(step.count)}`,
-          );
-          if (cue !== null) hear(cue);
-        }
-      });
-    } catch {
-      lost();
-    }
-  };
-
-  const hidden = () => {
-    if (document.hidden) leave();
-  };
-  document.addEventListener('visibilitychange', hidden);
-  globalThis.addEventListener('pagehide', leave);
 
   return {
-    leave,
     view: (near: Rooms, far: Rooms = EMPTY) => {
       if (seen !== near || beyond !== far) changed = true;
       seen = near;
       beyond = far;
     },
     move: (player: Player) => {
+      tend();
       const pose = inEyeRoom(player.pose);
-      if (pose.n < FIRST_AUDIBLE_FLOOR) {
-        if (socket !== null) leave();
-        return;
-      }
-      if (ear?.n !== pose.n && pose.n < FIRST_SHARED_FLOOR) tracks.clear();
       ear = pose;
-      if (document.hidden) return;
-      const now = performance.now();
-      if (socket === null) {
-        if (now >= retry) connect(now);
-        return;
-      }
-      if (now - pong > 2 * PING_MS) {
-        lost();
-        return;
-      }
-      if (socket.readyState !== WebSocket.OPEN) return;
-      if (now - ping >= PING_MS) {
-        socket.send(PRESENCE_SOCKET.ping);
-        ping = now;
-      }
-      const { n, u, v, yaw, eyeAbove, scale } = pose;
-      const step = player.cues.find((cue) => cue.cue === 'step')?.strength;
-      const room = roomKey(pose);
-      const watch = changed || room !== sent?.room;
+      // The dead have no body until they rise.
+      if (world.death() !== null) return;
+      const { n } = pose;
+      const step =
+        n < FIRST_AUDIBLE_FLOOR
+          ? undefined
+          : player.cues.find((cue) => cue.cue === 'step')?.strength;
+      const at = locationOf(pose);
+      const watch =
+        changed ||
+        sent === null ||
+        sent.ashore === true ||
+        at.room !== sent.pose.room;
+      // A signed-in player is followed on every floor, by what hunts them.
+      const followed = n >= FIRST_SHARED_FLOOR || world.purse() !== null;
       if (
         !watch &&
         step === undefined &&
-        (n < FIRST_SHARED_FLOOR ||
-          now - last < MOVE_MS ||
-          (sent?.u === u &&
-            sent.v === v &&
-            sent.yaw === yaw &&
-            sent.eyeAbove === eyeAbove &&
-            sent.scale === scale))
+        (!followed ||
+          performance.now() - last < MOVE_MS ||
+          (sent !== null && isStill(sent.pose, at)))
       )
         return;
-      const movement: Movement = {
-        pose: { room, u, v, yaw, eyeAbove, scale },
-        step,
-      };
-      if (watch) {
-        rooms = nearby(pose, seen, beyond);
-        audible = throughSlabs(pose, rooms);
-        movement.watch = [...rooms.keys()];
-        movement.listen = [...audible.keys()];
-        changed = false;
+      if (!watch) {
+        send({ pose: at, step });
+        return;
       }
-      socket.send(JSON.stringify(movement));
-      sent = movement.pose;
-      last = now;
+      rooms = watchedFrom(pose, seen, beyond);
+      audible = throughSlabs(pose, rooms);
+      send({
+        pose: at,
+        step,
+        watch: [...rooms.keys()],
+        listen: [...audible.keys()],
+      });
+    },
+    /** The body is out on the island, to come back in by the doorway at `sill`. */
+    ashore: (sill: Pose) => {
+      tend();
+      if (sent?.ashore === true || world.death() !== null) return;
+      tracks.clear();
+      rooms = EMPTY;
+      audible = EMPTY;
+      send({ pose: locationOf(sill), ashore: true, watch: [], listen: [] });
     },
     positions: (n: number) => onFloor(tracks.values(), n, performance.now()),
     draw: (visible: Rooms, floors: ReadonlySet<number>, seconds: number) => {
@@ -182,9 +159,8 @@ export function visitors(hear: (cue: SoundCue) => void) {
       return quads;
     },
     dispose: () => {
-      document.removeEventListener('visibilitychange', hidden);
-      globalThis.removeEventListener('pagehide', leave);
-      leave();
+      stop();
+      tracks.clear();
     },
   };
 }

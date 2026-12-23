@@ -6,6 +6,7 @@ import type {
   Posed,
   Quad,
   Whereabouts,
+  WithAltered,
 } from '@/cube/entities/world';
 import type { Charting } from '@/cube/features/atlas';
 
@@ -47,6 +48,7 @@ type FrameHook = (pose: Pose, seconds: number, signOf: SignOf) => Frame;
 
 /** `onError` hears a device lost or a build that threw. */
 export type CubeOptions = Building &
+  WithAltered &
   WithVisitors & {
     start: Pose;
     onFrame: FrameHook;
@@ -63,7 +65,7 @@ export type CubeOptions = Building &
 
 /**
  * The play hook's calls, which the page also drives itself; `refresh`, which
- * rebuilds the mesh once a purchase changes what it draws; the GPU's time per
+ * rebuilds the mesh once the world has changed what it draws; the GPU's time per
  * stage, as the renderer gives it; where the eye is, for its map; and its end.
  */
 export type CubeScene = ScenePlay &

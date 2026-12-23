@@ -9,68 +9,16 @@ import {
 } from '@/cube/shared/backend-protocol';
 import { shortTurn } from '@/cube/shared/lib/turn';
 import { themeOf } from '@/cube/entities/theme';
-import {
-  DEEPEST_FLOOR,
-  isRoom,
-  parent,
-  placed,
-  planted,
-  type Pose,
-  type Room,
-  roomKey,
-} from '@/cube/entities/world';
+import { placed, planted, type Pose, type Room } from '@/cube/entities/world';
 import { walker } from '@/cube/features/happenings';
 import { EYE_HEIGHT } from '@/cube/features/player';
 import { bearingOf, type SoundCue } from '@/cube/features/sound';
 
-export type Rooms = ReadonlyMap<string, Room>;
+import { EARSHOT } from './watching';
 
 /** Interpolate over one send interval. Steps and room changes go out immediately. */
 export const MOVE_MS = 100;
-const EARSHOT = 3;
 const word = pathHash(planted.seed);
-
-/** Include rooms behind walls. Exact distance is measured at each footfall. */
-export function nearby({ n, x, y }: Room, seen: Rooms, beyond?: Rooms): Rooms {
-  const rooms = new Map<string, Room>();
-  if (n < FIRST_SHARED_FLOOR) return rooms;
-  // A hole or portal can look back into a solo floor.
-  for (const [key, room] of [...seen, ...(beyond ?? [])]) {
-    if (room.n >= FIRST_SHARED_FLOOR) rooms.set(key, room);
-  }
-  around(rooms, { n, x, y }, EARSHOT);
-  return rooms;
-}
-
-/** All rooms within reach of any point of a square of width `span`. */
-function around(
-  rooms: Map<string, Room>,
-  { n, x, y }: Room,
-  reach: number,
-  span = 1,
-): void {
-  for (let dx = -reach; dx < span + reach; dx += 1) {
-    for (let dy = -reach; dy < span + reach; dy += 1) {
-      const room = { n, x: x + BigInt(dx), y: y + BigInt(dy) };
-      if (isRoom(n, room.x, room.y)) rooms.set(roomKey(room), room);
-    }
-  }
-}
-
-/** Additional rooms heard through slabs. One room covers four on the floor below. */
-export function throughSlabs(at: Room, watched: Rooms): Rooms {
-  const rooms = new Map<string, Room>();
-  if (at.n < FIRST_AUDIBLE_FLOOR) return rooms;
-  if (at.n > FIRST_AUDIBLE_FLOOR) {
-    around(rooms, parent(at), Math.ceil(EARSHOT / 2));
-  }
-  if (at.n < DEEPEST_FLOOR) {
-    around(rooms, { n: at.n + 1, x: 2n * at.x, y: 2n * at.y }, EARSHOT * 2, 2);
-  }
-  // A room in sight already sends every step with its normal movements.
-  for (const key of watched.keys()) rooms.delete(key);
-  return rooms;
-}
 
 export type Visitor = Room & Location;
 

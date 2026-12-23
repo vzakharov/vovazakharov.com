@@ -1,0 +1,86 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
+import {
+  type Death,
+  type Ledger,
+  type News,
+  overlaid,
+} from '@/cube/shared/backend-protocol';
+import {
+  type Altered,
+  alteredBy,
+  type Purse,
+  purseOf,
+} from '@/cube/entities/world';
+
+export type WithGift = {
+  /** Cubles just given for showing up, until the page has said so; else null. */
+  gift: number | null;
+};
+
+/** All a page has been told of the world. */
+export type Told = WithGift & {
+  ledger: Ledger;
+  /** `ledger` as the world shows it. */
+  altered: Altered;
+  /** The public ID the world knows this page's player by. */
+  player: string | null;
+  purse: Purse | null;
+  death: Death | null;
+};
+
+/** What a page knows before the world has said anything, starting from `ledger`. */
+export const toldFrom = (ledger: Ledger): Told => ({
+  ledger,
+  altered: alteredBy(ledger),
+  player: null,
+  purse: null,
+  death: null,
+  gift: null,
+});
+
+/** `told` once `news` is in; an answer changes nothing by itself. */
+export function telling(told: Told, news: News): Told {
+  switch (news.news) {
+    case 'welcome': {
+      const { player, gift = null } = news;
+      return { ...told, player, gift, purse: purseOf(told.ledger, player) };
+    }
+    case 'entries': {
+      const { ledger: before, altered, player } = told;
+      const ledger = overlaid(before, news.entries);
+      if (ledger === before) return told;
+      return {
+        ...told,
+        ledger,
+        // The mesh is rebuilt when this changes, which no player's entry asks for.
+        altered: news.entries.some(({ about }) => about !== 'player')
+          ? alteredBy(ledger)
+          : altered,
+        purse: player === null ? null : purseOf(ledger, player),
+      };
+    }
+    case 'death': {
+      return { ...told, ...pick(news, 'death') };
+    }
+    case 'answer': {
+      return told;
+    }
+    default: {
+      return news satisfies never;
+    }
+  }
+}
+
+/** `told` with nobody signed in: what one player alone was told is gone. */
+export const signedOut = ({ ledger, altered }: Told): Told => ({
+  ...toldFrom(ledger),
+  altered,
+});
+
+/** The last entry `ledger` has word of. */
+export function lastSeq(ledger: Ledger): number {
+  let last = 0;
+  for (const { seq } of ledger.values()) last = Math.max(last, seq);
+  return last;
+}

@@ -14,7 +14,6 @@ import {
   type Pose,
   type Quad,
   roomKey,
-  UNALTERED,
 } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
 
@@ -48,7 +47,7 @@ const airAt = (depth: number) => between((n) => themeOf(n).air, depth);
 /**
  * Draws the cube into `canvas` every animation frame from `options.start`,
  * moving the eye by `options.onFrame` and rebuilding the mesh whenever the
- * eye's room changes or `refresh` says a purchase has.
+ * eye's room changes or `refresh` says the world has.
  */
 export function mountCube(
   canvas: HTMLCanvasElement,
@@ -57,6 +56,7 @@ export function mountCube(
     others,
     copy,
     lots,
+    altered,
     onFrame,
     onHeard,
     now,
@@ -90,7 +90,7 @@ export function mountCube(
   let movingDrawn = false;
   let renderer: Renderer | null = null;
   const timing = heldTiming(() => renderer);
-  /** Counts purchases, so a mesh built before one is rebuilt. */
+  /** Counts the world's changes, so a mesh built before one is rebuilt. */
   let generation = 0;
   /** Whether the door open shows another floor this instant, not the room behind it. */
   const leadsAway = (): boolean =>
@@ -195,7 +195,7 @@ export function mountCube(
       mesh,
       clock,
       portalsNear.near,
-      UNALTERED.mannequins,
+      altered().mannequins,
     );
     onHeard(heard, outdoor?.outside ?? pose);
     const leaf = mesh.leaf(door);

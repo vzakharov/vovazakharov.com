@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { clockAt } from '@/cube/shared/lib/clock';
 import {
   type Facing,
@@ -8,6 +10,7 @@ import {
   type Sign,
   type Signed,
   type SignKind,
+  UNALTERED,
 } from '@/cube/entities/world';
 import {
   type Abroad,
@@ -63,6 +66,7 @@ import { type PillPrompt, pillPromptOf } from './pill-prompt';
 import { QUALITY_KEY } from './quality';
 import { scripted } from './scripted';
 import { visitors } from './visitors';
+import type { World } from './world';
 
 /**
  * What a press of the hand does where the body stands, a sign aside, what
@@ -97,13 +101,15 @@ export type Hooks = {
 
 /**
  * Draws the cube into `canvas` from `start`, walked by the keyboard and
- * pointer, or by the play hook under `?play`; its `dispose` ends the walk.
+ * pointer, or by the play hook under `?play`, which sees the world as nobody
+ * has changed it; its `dispose` ends the walk.
  */
 export function walk(
   canvas: HTMLCanvasElement,
   { pose: start, resumable, ashore, ...fallen }: Start,
   play: boolean,
-  selling: Selling,
+  { copy, lots }: Selling,
+  world: World,
   {
     setFloor,
     setFailure,
@@ -120,7 +126,7 @@ export function walk(
   const input = play ? null : bindInput(canvas, setFailure);
   // A script's walk is looked at, not listened to.
   const hearing = input === null ? null : hear(canvas);
-  const others = hearing === null ? null : visitors(hearing.footfall);
+  const others = hearing === null ? null : visitors(world, hearing.footfall);
   const holedHere = plantedHoled(setFailure);
   /** Whether the walk's address may still be written back. */
   let earned = input !== null && resumable;
@@ -276,7 +282,9 @@ export function walk(
   const scene = mountCube(canvas, {
     others,
     start,
-    ...selling,
+    copy,
+    lots: play ? () => ({ ...pick(UNALTERED, 'sold'), viewer: null }) : lots,
+    altered: play ? () => UNALTERED : world.altered,
     onFrame:
       input === null
         ? script.onFrame
@@ -287,7 +295,7 @@ export function walk(
             if (out !== null) {
               const inside = outdoors(out, controls, seconds);
               if (inside === null) {
-                others?.leave();
+                others?.ashore(onSill(pose));
                 const { shot } = out;
                 indoors = adapted(indoors, whereOf(shot, INTRO_STAGE), seconds);
                 return {
