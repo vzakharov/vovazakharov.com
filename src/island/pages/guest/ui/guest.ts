@@ -17,6 +17,10 @@ import { bindWorlds } from './worlds';
 
 const flightState = z.object({ world: worldNumber, running: z.boolean() });
 
+/**
+ * The guest page: the lobby an invite opens, then the shared flight itself,
+ * watched and steered until the guest leaves or the GPU's lease runs out.
+ */
 export function mountGuest() {
   const ticket = location.hash.slice(1);
   const key = ticket.replace(/^wait-/, '');
@@ -39,6 +43,7 @@ export function mountGuest() {
   const leaseClock = document.createElement('span');
   leaseClock.className = 'glass';
   leaseClock.id = 'lease';
+  /** Counts the GPU's time down on screen, and ends the flight with it. */
   function lease(until: number) {
     deadline = Math.min(deadline, until);
     clearInterval(countdown);
@@ -58,6 +63,7 @@ export function mountGuest() {
     tick();
   }
 
+  /** Back to the lobby, saying why. */
   function finish(reason: string) {
     worlds.close();
     if (leaseClock.isConnected) document.body.append(leaseClock);
@@ -96,6 +102,7 @@ export function mountGuest() {
     }
   };
 
+  /** Sends the controls every frame, and once a second measures what arrives. */
   function steer(
     channel: RTCDataChannel,
     peer: RTCPeerConnection,

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+/** What the host tells its guests of its own work, once a second. */
 export const hostStats = z.object({
   fps: z.number(),
   capture: z.number().optional(),
@@ -43,6 +44,11 @@ const counters = z.object({
   qualityLimitationReason: z.string().optional(),
 });
 type Counters = z.infer<typeof counters>;
+
+/**
+ * What happened per second between two samples of the same stream, or nothing
+ * where they are too far apart, or not of one stream.
+ */
 export function rates(prev: Counters | undefined, next: Counters) {
   if (
     prev?.id !== next.id ||
@@ -68,6 +74,7 @@ export function rates(prev: Counters | undefined, next: Counters) {
   };
 }
 
+/** Samples a connection's video, each call answering the rates since the last. */
 export function videoRates(
   peer: RTCPeerConnection,
   direction: Counters['type'],

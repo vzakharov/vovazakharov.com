@@ -45,7 +45,12 @@ type Events = {
   ended: (reason: string) => void;
 };
 
-/** A host multiplexes peer negotiations over one socket. A guest has one peer. */
+/**
+ * Joins the room `key` opens, as its host where `events` can `capture` and as a
+ * guest otherwise, and keeps the WebRTC connections that follow. A host
+ * negotiates with every guest over the one socket, a guest has one peer. Answers
+ * a function that leaves; `ended` is told once, whoever ended it.
+ */
 export function connect(key: string, events: Events) {
   const url = new URL(FLIGHT_SIGNAL.path, location.href);
   url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -62,6 +67,7 @@ export function connect(key: string, events: Events) {
     clearTimeout(timers.get(id));
     timers.delete(id);
   }
+  /** Drops one peer, telling the page they have gone. */
   function remove(id: string) {
     const pc = peers.get(id);
     if (!pc) return;
@@ -96,6 +102,7 @@ export function connect(key: string, events: Events) {
         : signal,
     );
   };
+  /** A host loses the one guest `id`; for a guest it is the end. */
   const failed = (id: string, cause?: unknown) => {
     if (done) return;
     if (events.capture && id) {
@@ -114,6 +121,7 @@ export function connect(key: string, events: Events) {
     failed('');
   }, 15_000);
   let deadline = 0;
+  /** Ends the whole session at `until`, in place of any cutoff set before. */
   function setDeadline(until: number, reason = 'Time is up') {
     clearTimeout(timer);
     deadline = until;

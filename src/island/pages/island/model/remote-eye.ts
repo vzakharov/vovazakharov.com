@@ -51,7 +51,12 @@ type Controls = {
 const fresh = (controls: Controls, now: number) =>
   now - controls.received <= 300;
 
-/** Held controls expire independently. Each connection keeps its toggle count until it leaves. */
+/**
+ * Every guest's controls as one pair of hands on the shared eye: the scene
+ * `read`s the sum of what each connection sent. Held controls expire
+ * independently, so a guest who drops out stops steering, while each
+ * connection keeps its toggle count until it leaves.
+ */
 export function remoteEye(setWorld?: (world: string) => void) {
   const peers = new Map<string, Controls>();
   let world = OUR_WORLD;

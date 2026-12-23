@@ -1,5 +1,9 @@
 import { element, worldNumber } from '@/island/features/flight';
 
+/**
+ * The panel that picks a world, telling `choose` which. `showWorld` keeps it on
+ * the one actually flown, which another guest may have picked.
+ */
 export function bindWorlds(
   screen: HTMLVideoElement,
   choose: (value: string) => void,
