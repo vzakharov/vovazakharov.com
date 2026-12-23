@@ -1,8 +1,7 @@
 """Who wrote a post: the login, and whether the agent or a human wrote it.
 
-`$GH_TOKEN` lets agents post under the operator's login. An attribution footer
-is **mandatory** on every agent post because exports count unsigned posts as
-human.
+`$GH_TOKEN` lets agents post under the operator's login. Agents sign comments
+with a footer. The /five-percent review summary carries a commit marker.
 """
 
 from __future__ import annotations
@@ -22,6 +21,10 @@ _ATTRIBUTION_FOOTER = re.compile(
     r"|\[Codex\]\(https://chatgpt\.com/codex/?\)_?)"
     r"\s*\Z"
 )
+_REVIEW_SUMMARY = re.compile(
+    r"\*\*/five-percent\*\*: [0-9]+ proposals?, [0-9]+ critical\r?\n"
+    r"<!-- five-percent: [0-9a-f]{40} -->"
+)
 
 
 def login_of(holder: Any, default: str = "?") -> str:
@@ -30,11 +33,13 @@ def login_of(holder: Any, default: str = "?") -> str:
 
 
 def split_agent_footer(body: str) -> tuple[bool, str]:
-    """Whether the body ends in an attribution footer, and the body without it.
+    """Whether an agent signed the post, and its body without a footer.
 
     Anchored at the end, so a footer quoted mid-post stays prose rather than
     reading as a signature.
     """
+    if _REVIEW_SUMMARY.fullmatch(body.rstrip()):
+        return True, body.rstrip()
     match = _ATTRIBUTION_FOOTER.search(body)
     if not match:
         return False, body.rstrip()
