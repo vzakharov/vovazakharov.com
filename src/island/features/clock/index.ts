@@ -1,1 +1,1 @@
-export { bindTimeKeys, type Scrubbing,type TimeKeys } from './ui/time-keys';
+export { bindTimeKeys, type Scrubbing, type TimeKeys } from './ui/time-keys';

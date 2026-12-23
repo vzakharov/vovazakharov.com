@@ -9,7 +9,7 @@ export type Rental = Labeled & WithDeadline;
 // The alarm runs even if the runner disappears during the create request.
 // Only an exact match for the random label assigned before ordering is ours.
 export async function release(rental: Rental, token: string) {
-  const request = (path: string, method: 'GET' | 'DELETE') =>
+  const request = async (path: string, method: 'GET' | 'DELETE') =>
     fetch(`https://console.vast.ai/api/${path}/`, {
       method,
       headers: { Authorization: `Bearer ${token}` },

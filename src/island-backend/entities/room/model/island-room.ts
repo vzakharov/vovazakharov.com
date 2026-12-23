@@ -1,6 +1,8 @@
 import type * as CF from '@cloudflare/workers-types';
 import { z } from 'zod';
 
+import type { WithId } from '@/kernel/shared/typings';
+
 import { FLIGHT_SIGNAL } from '@/island/shared/flight-protocol';
 
 import { release, type Rental, type WithDeadline } from './rental';
@@ -23,7 +25,7 @@ const duration = 30 * 60_000;
 const { protocol, leave, lost } = FLIGHT_SIGNAL;
 
 // The room assigns peer IDs. Only the host can address a peer by ID.
-type Session = WithDeadline & { id: string; invite: string | null };
+type Session = WithId & WithDeadline & { invite: string | null };
 const directed = z.union([
   z.object({ peer: z.uuid(), signal: z.string() }),
   z.object({ peer: z.uuid(), left: z.literal(true) }),
