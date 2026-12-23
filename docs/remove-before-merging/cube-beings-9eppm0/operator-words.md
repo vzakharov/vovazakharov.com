@@ -218,7 +218,30 @@ To the `sound` session, on hearing the first takes of the scream:
 > actually give me a few options, without the ambience, just the scream itself,
 > so I can pick from
 
-Six options went to him there; the scream stays as first made until he picks.
+Then, over the options he was sent:
+
+> I like man + to throats, and the vowels sound more "o" than "a", so it sounds
+> more like oy / yoyoyo
+
+> is there any way to generate it all randomly/procedurally (with rollWith),
+> without "prerecording"?
+
+> no, I meant _yours_ sounded more "o" than "a"
+
+> no, this is all getty pretty weird. I'm looking for primal, painful screams, if
+> uncanny
+
+> the first is the best, and ideally if it's procedural, so no two screams sound
+> the same
+
+And of the last one:
+
+> yeah that's perfect
+
+So the scream is settled: a gasp and one held cry that tears and breaks, with no
+syllables, every one rolled anew from the mannequin, when it was lit and the
+turn, in a throat that stays the mannequin's own. He has judged it dry, not yet
+in the scene.
 
 On floors 13 and 43, with the board's grid of floors attached:
 
