@@ -1,25 +1,23 @@
 import type { Entry, Item, Ledger } from '@/cube/shared/backend-protocol';
 
-import type { Mounted } from './mount';
-import type { Holdings } from './sale';
-
-/** A room somebody has bought: its sign, and the public ID it went to. */
-type Sold = Mounted & { owner: string };
+import type { Holdings, WithSold } from './sale';
 
 /**
  * What players have changed in the world for good, each by `roomKey`. The
  * world anyone sees is a function of place, clock and this.
  */
-export type Altered = {
+export type Altered = WithSold & {
   /** The rooms whose matchbox somebody has taken. */
   taken: ReadonlySet<string>;
-  sold: ReadonlyMap<string, Sold>;
   /**
    * The rooms no mannequin comes and goes in any more: to the beat of the one
    * standing there for good, or null while it is out.
    */
   mannequins: ReadonlyMap<string, number | null>;
 };
+
+/** Whatever knows the world as it now is. */
+export type WithAltered = { altered: () => Altered };
 
 export const UNALTERED: Altered = {
   taken: new Set(),

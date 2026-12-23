@@ -24,7 +24,7 @@ const Rolls = roll.struct({
 });
 
 /** A stretch of time at one pace, counted from the epoch. */
-type Counted = { beat: number };
+export type Counted = { beat: number };
 
 /** The act a beat holds: which, and its run. */
 export type Plan = Run & Counted & { kind: HappeningKind };

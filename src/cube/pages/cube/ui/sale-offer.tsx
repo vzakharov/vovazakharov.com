@@ -8,7 +8,7 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import type { WithOnClose } from '@/kernel/shared/typings';
 
 import { ROOM_HEIGHT } from '@/cube/shared/lib/room-shape';
-import { priceOf, type Signed } from '@/cube/entities/world';
+import { isSold, priceOf, type Signed } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
 import { formatLength } from '../lib/figures';
@@ -61,7 +61,7 @@ function Purse({ balance, price, onBuy, copy }: PurseProps) {
 /**
  * The offer a room's sign opens: its floor, size and price in cubles, and a
  * Buy button the player's balance allows. A room already bought shows the
- * same facts as the viewer's own.
+ * same facts, whoever it went to.
  */
 export function SaleOffer({
   offer,
@@ -71,21 +71,23 @@ export function SaleOffer({
   copy,
 }: SaleOfferProps) {
   const floor = offer?.room.n ?? null;
-  const yours = offer?.sign.kind === 'yours';
+  const kind = offer?.sign.kind ?? 'for-sale';
   const side = floor === null ? 0 : FLOOR_ONE_SIDE / 2 ** (floor - 1);
   return (
     <MantineProvider forceColorScheme="dark">
       <Modal
         opened={floor !== null}
         {...{ onClose }}
-        title={fillSlots(yours ? copy.titleYours : copy.title, { floor })}
+        title={fillSlots(kind === 'yours' ? copy.titleYours : copy.title, {
+          floor,
+        })}
         closeButtonProps={{ 'aria-label': copy.close }}
         centered
       >
         {floor !== null && (
           <Stack gap="sm">
             <Text size="xl" fw={700}>
-              {fillSlots(yours ? copy.paid : copy.price, {
+              {fillSlots(isSold(kind) ? copy.paid : copy.price, {
                 price: <Cubles sum={priceOf(floor)} label={copy.cubles} />,
               })}
             </Text>
@@ -95,7 +97,7 @@ export function SaleOffer({
                 height: formatLength(side * ROOM_HEIGHT),
               })}
             </Text>
-            {!yours && (
+            {!isSold(kind) && (
               <Purse price={priceOf(floor)} {...{ balance, onBuy, copy }} />
             )}
             <Text size="sm" c="dimmed">

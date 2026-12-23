@@ -31,7 +31,6 @@ export {
 } from './model/player';
 export { canPress } from './model/press';
 export {
-  EYE_HEIGHT,
   type Input,
   RUN_SPEED,
   type Said,
@@ -55,3 +54,4 @@ export {
 } from './model/take';
 export { type View, viewOf } from './model/view';
 export { plantedWalls } from './model/walls';
+export { EYE_HEIGHT } from '@/cube/entities/world';

@@ -1,0 +1,36 @@
+import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+
+import type { Death, Entry, Location } from '@/cube/shared/backend-protocol';
+
+// The tables of the world every player shares, each account named by its
+// public ID. `pnpm db:cube:codegen` writes their migrations from here.
+
+/** The ledger, which is published: one row for each thing it is about. */
+export const entry = sqliteTable('entry', {
+  /** What the row is about, by `thingOf`. */
+  thing: text().primaryKey(),
+  seq: integer().notNull().unique(),
+  entry: text({ mode: 'json' }).$type<Entry>().notNull(),
+});
+
+// What only the server knows of a player.
+
+/** The UTC day each player was last given cubles, in days since the epoch. */
+export const gift = sqliteTable('gift', {
+  account: text().primaryKey(),
+  day: integer().notNull(),
+});
+
+/** Where each signed-in player last was. */
+export const place = sqliteTable('place', {
+  account: text().primaryKey(),
+  pose: text({ mode: 'json' }).$type<Location>().notNull(),
+  /** Out on the island, `pose` being the doorway back in. */
+  ashore: integer({ mode: 'boolean' }).notNull(),
+});
+
+/** The deaths their players have yet to watch through. */
+export const waiting = sqliteTable('waiting', {
+  account: text().primaryKey(),
+  death: text({ mode: 'json' }).$type<Death>().notNull(),
+});

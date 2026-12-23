@@ -1,0 +1,161 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
+import {
+  type Asked,
+  base64url,
+  type Denial,
+  type News,
+  type Presence,
+} from '@/cube/shared/backend-protocol';
+import {
+  holesOf,
+  maze,
+  mazeDoored,
+  planted,
+  type Room,
+  roomKey,
+  settingOf,
+  traits,
+} from '@/cube/entities/world';
+import { mannequinIn } from '@/cube/features/happenings';
+
+import { logger } from '@/cube-backend/shared/log';
+import { recorder } from '@/cube-backend/shared/log/index.test-only';
+import { sealed } from '@/cube-backend/shared/session';
+import { migratedDb } from '@/cube-backend/shared/sql/index.test-only';
+
+import { type Beings, inert, type Lit, type Reach } from './beings';
+import { World } from './world';
+
+const SECRET = 'a-secret-of-at-least-thirty-two-characters';
+const NOON = Date.UTC(2026, 11, 23, 12);
+
+/** A player's public ID. */
+export const idOf = (fill: number): string =>
+  base64url(new Uint8Array(32).fill(fill));
+
+const walls = mazeDoored(maze(planted.seed));
+
+/** A room of floor `n`, and a mannequin that stands in it at some time past noon. */
+export async function mannequinOn(n: number) {
+  const room: Room = { n, x: 3n, y: 3n };
+  const holeOf = await holesOf(planted, [room]);
+  const setting = settingOf(walls, traits(planted.seed), room, holeOf(room));
+  for (let at = NOON; ; at += 60_000) {
+    const plan = mannequinIn(setting, n, at / 1000, new Map());
+    if (plan !== null) return { room, at, ...pick(plan, 'beat') };
+  }
+}
+
+/** A pose in the middle of `room`. */
+export const within = (room: Room) => ({
+  room: roomKey(room),
+  u: 0.5,
+  v: 0.5,
+  eyeAbove: 0.32,
+  scale: 1,
+  yaw: 0,
+});
+
+/**
+ * A page on a socket to the world `join` lets into: all it was `told`, and its
+ * way to `ask` for something and hear what came of it.
+ */
+function pageOn(join: World['join']) {
+  const told: Array<News | Presence> = [];
+  const guest = join((event) => {
+    told.push(event);
+  });
+  /** The news of one kind it was told, in order. */
+  const news = <Kind extends News['news']>(kind: Kind) =>
+    told.filter(
+      (event): event is Extract<News, { news: Kind }> =>
+        'news' in event && event.news === kind,
+    );
+  let asks = 0;
+  return {
+    ...guest,
+    told,
+    news,
+    ask: async (asked: Asked): Promise<Denial | null> => {
+      asks += 1;
+      const own = asks;
+      await guest.hear(JSON.stringify({ ...asked, ask: own }));
+      const answer = news('answer').find(({ ask }) => ask === own);
+      if (answer === undefined) throw new Error('Never answered');
+      return answer.denied ?? null;
+    },
+    stand: async (room: Room): Promise<void> =>
+      guest.hear(JSON.stringify({ pose: within(room) })),
+    /** The cubles it was last told it has. */
+    balance: () =>
+      news('entries')
+        .flatMap(({ entries }) => entries)
+        .findLast((entry) => entry.about === 'player')?.balance,
+  };
+}
+
+/**
+ * A world over SQL in memory, its clock at noon until moved, a matchbox in
+ * every room; its beings only write down what is set alight. `restart` is the
+ * object waking with nothing but its SQL, and `isLive` the world of the site
+ * itself, no preview's.
+ */
+export function standing({ isLive = false } = {}) {
+  const db = migratedDb(new URL('migrations/', import.meta.url));
+  const clock = { now: NOON };
+  const ignited: Lit[] = [];
+  const { sink, lines } = recorder();
+  let deed: ((reach: Reach) => void) | null = null;
+  const beings = (reach: Reach): Beings => ({
+    ...inert(),
+    ignite: (lit) => {
+      ignited.push(lit);
+    },
+    tick: () => {
+      const now = deed;
+      deed = null;
+      now?.(reach);
+      return null;
+    },
+  });
+  const stood = () =>
+    new World({
+      db,
+      secret: SECRET,
+      beings,
+      hasMatchbox: () => true,
+      givesFreely: !isLive,
+      log: logger(sink, {}),
+      clock: () => clock.now,
+      wake: () => {
+        // No test here waits for the object's own alarm.
+      },
+    });
+  let world = stood();
+  const page = () => pageOn((send) => world.join(send));
+  const sessionOf = async (id: string, secret = SECRET) =>
+    sealed(secret, id, new Date(clock.now));
+  return {
+    clock,
+    ignited,
+    lines,
+    page,
+    sessionOf,
+    /** A page that said hello as the player of public ID `id`. */
+    signedIn: async (id: string) => {
+      const mine = page();
+      const session = await sessionOf(id);
+      await mine.ask({ do: 'hello', since: 0, session });
+      return mine;
+    },
+    /** Has the beings do `work` when next they are called on, which is now. */
+    being: (work: (reach: Reach) => void) => {
+      deed = work;
+      world.tick();
+    },
+    restart: () => {
+      world = stood();
+    },
+  };
+}

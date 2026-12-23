@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Pose, Walls } from '@/cube/entities/world';
+import { EYE_HEIGHT, type Pose, type Walls } from '@/cube/entities/world';
 
 import { BODY_RADIUS, closedWalls } from './body';
 import {
-  EYE_HEIGHT,
   type Input,
   MAX_PITCH,
   RUN_SPEED,

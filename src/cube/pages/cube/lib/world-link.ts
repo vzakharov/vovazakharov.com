@@ -1,12 +1,11 @@
 import type { Asked, Death, Denial } from '@/cube/shared/backend-protocol';
-import type { Altered, Purse } from '@/cube/entities/world';
+import type { Purse, WithAltered } from '@/cube/entities/world';
 
 /**
  * The page's end of the world players share: what it has heard of it, each
  * read fresh, and what it asks of it.
  */
-export type WorldLink = {
-  altered: () => Altered;
+export type WorldLink = WithAltered & {
   /** What the signed-in player holds; null while nobody is signed in. */
   purse: () => Purse | null;
   /** The death this player has yet to watch through. */

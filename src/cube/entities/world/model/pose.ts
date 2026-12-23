@@ -41,5 +41,8 @@ export type Pose = Standing &
     eyeAbove: number;
   };
 
+/** How high a standing eye is over its slab, in room sides: 1.6 m on floor 1. */
+export const EYE_HEIGHT = 0.32;
+
 /** Something carrying an eye's pose. */
 export type Posed = { pose: Pose };

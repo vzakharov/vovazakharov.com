@@ -11,6 +11,7 @@ export {
   purseOf,
   UNALTERED,
   type Wallet,
+  type WithAltered,
 } from './model/altered';
 export { type Shut, shutOf } from './model/chart';
 export {
@@ -70,14 +71,15 @@ export {
 } from './model/portal';
 export { doorwayMiddle, portalNear } from './model/portal-near';
 export { portalLaw, portalsOf } from './model/portals';
-export type {
-  Gazing,
-  GroundPose,
-  InRoom,
-  Pose,
-  Posed,
-  Standing,
-  WallMounted,
+export {
+  EYE_HEIGHT,
+  type Gazing,
+  type GroundPose,
+  type InRoom,
+  type Pose,
+  type Posed,
+  type Standing,
+  type WallMounted,
 } from './model/pose';
 export { fineOf, matchboxPriceOf } from './model/price';
 export {
@@ -95,6 +97,7 @@ export {
   type InRoomOf,
   isRoom,
   type Room,
+  roomAt,
   roomKey,
 } from './model/room';
 export {
@@ -110,7 +113,11 @@ export {
   withBelow,
 } from './model/rooms';
 export {
-  type Holdings,
+  endsOf,
+  isSold,
+  isViewers,
+  type Lots,
+  lotSign,
   priceOf,
   type Sign,
   type Signed,

@@ -150,6 +150,43 @@ describe('live rooms', () => {
     assert.deepEqual(after.events, [arrived, { id: 'body', pose: null }]);
   });
 
+  it('shows a being on every floor, where players do not see each other', () => {
+    const rooms = new Rooms();
+    const solo = { ...west, room: '3/0/0' };
+    const other = join(rooms, 'other');
+    const viewer = join(rooms, 'viewer');
+    other.move({ pose: solo });
+    viewer.move({ pose: solo, watch: [solo.room] });
+    const lit = { state: 'lit', since: 5 } as const;
+    rooms.show({ id: 'being', pose: solo, being: lit });
+    assert.deepEqual(viewer.events, [{ id: 'being', pose: solo, being: lit }]);
+    assert.ok(rooms.watched(solo.room));
+    const late = join(rooms, 'late');
+    late.move({ pose: solo, watch: [solo.room] });
+    assert.deepEqual(late.events, viewer.events);
+    rooms.show({ id: 'being', pose: null });
+    assert.deepEqual(viewer.events.at(-1), { id: 'being', pose: null });
+    viewer.close();
+    late.close();
+    assert.ok(!rooms.watched(solo.room));
+  });
+
+  it('keeps the eye of a body taken out of its room', () => {
+    const rooms = new Rooms();
+    const dead = join(rooms, 'dead');
+    const watcher = join(rooms, 'watcher');
+    const watch = [west.room];
+    dead.move({ pose: west, watch });
+    watcher.move({ pose: west, watch });
+    dead.leave();
+    assert.deepEqual(watcher.events.at(-1), { id: 'dead', pose: null });
+    watcher.move({ pose: { ...west, u: 0.2 } });
+    assert.deepEqual(dead.events.at(-1), {
+      id: 'watcher',
+      pose: { ...west, u: 0.2 },
+    });
+  });
+
   it('accepts 65-bit coordinates and rejects invalid positions and oversized subscriptions', () => {
     const last = '66/36893488147419103231/0';
     assert.ok(

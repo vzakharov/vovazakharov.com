@@ -56,7 +56,7 @@ export function mountCube(
     start,
     others,
     copy,
-    bought,
+    lots,
     onFrame,
     onHeard,
     now,
@@ -124,7 +124,7 @@ export function mountCube(
 
   const portals = createPortalView({
     copy,
-    bought,
+    lots,
     onError,
     renderer: () => (disposed ? null : renderer),
   });
@@ -138,7 +138,7 @@ export function mountCube(
     key: string,
     opened: Ajar | null,
   ): Promise<void> => {
-    const mesh = await build(target, copy, bought(), opened, null, leadsAway());
+    const mesh = await build(target, copy, lots(), opened, null, leadsAway());
     const off = takenKey();
     const scenery = mesh.faces(taken);
     const floors = [

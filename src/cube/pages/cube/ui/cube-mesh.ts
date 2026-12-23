@@ -9,7 +9,6 @@ import {
   faces,
   type Facet,
   type Facing,
-  type Holdings,
   type HoleOf,
   holesOf,
   type Hung,
@@ -17,7 +16,10 @@ import {
   type InRoomOf,
   isBeyond,
   isSameWall,
+  isSold,
+  isViewers,
   landingsSeen,
+  type Lots,
   maze,
   mazeDoored,
   parent,
@@ -92,8 +94,8 @@ type SignCopy = (typeof COPY)['offer'];
 /** What the signs say, and which rooms they mark as the viewer's. */
 export type Selling = {
   copy: SignCopy;
-  /** The rooms the viewer bought, read on every mesh build. */
-  bought: () => Holdings;
+  /** The rooms bought, and by whom, read on every mesh build. */
+  lots: () => Lots;
 };
 
 /** What a mesh is built by, and where a failure to build it goes. */
@@ -131,9 +133,8 @@ function signBoards(
     if (first === undefined) return [];
     const { n } = first.room;
     const { kind } = first.sign;
-    const isSold = kind === 'yours';
-    const image = isSold
-      ? () => drawBoard(n, true, signs[kind], sold)
+    const image = isSold(kind)
+      ? () => drawBoard(n, true, signs[kind], sold[kind])
       : () =>
           drawBoard(
             n,
@@ -210,7 +211,7 @@ const pastWall = (far: Facing, quads: readonly Quad[]): Quad[] =>
 export async function build(
   pose: Pose,
   copy: SignCopy,
-  bought: Holdings,
+  lots: Lots,
   opened: Ajar | null,
   through: Facing | null = null,
   elsewhere = false,
@@ -224,13 +225,13 @@ export async function build(
   const holeBelow = await holesOf(planted, full.below);
   const holeOf: HoleOf = (room) =>
     room.n > pose.n ? holeBelow(room) : holeAbove(room);
-  const signed = signsSeen(walls, bought, full, holeOf);
+  const signed = signsSeen(walls, lots, full, holeOf);
   const onFloor = new Map(
     signed
       .filter(({ room }) => room.n === pose.n)
       .map(({ room, sign }) => [roomKey(room), sign]),
   );
-  const owns = (room: Room) => bought.has(roomKey(room));
+  const owns = (room: Room) => isViewers(lots, roomKey(room));
   const posts = signed.flatMap(({ room, sign }) =>
     signPost(sign, room, placed(pose, room)),
   );

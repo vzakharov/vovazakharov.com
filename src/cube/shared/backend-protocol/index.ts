@@ -9,13 +9,16 @@ export {
   MOUNT,
   overlaid,
   thingOf,
+  type Writing,
 } from './ledger';
 export {
   BEING,
   type Being,
   BEING_STATES,
+  type Body,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
+  LOCATION,
   type Location,
   MOVEMENT,
   type Movement,

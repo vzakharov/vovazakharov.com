@@ -1,5 +1,5 @@
 import { positiveTurn } from '@/cube/shared/lib/turn';
-import type { Gazing, Pose } from '@/cube/entities/world';
+import { EYE_HEIGHT, type Gazing, type Pose } from '@/cube/entities/world';
 
 import { walk } from './body';
 import type { Ways } from './door';
@@ -19,9 +19,6 @@ export const WALK_STRIDE = 0.15;
  */
 export const stridesIn = ({ running }: Input): number =>
   running ? RUN_SPEED / WALK_SPEED : 1;
-
-/** Eye height over the slab, in room sides: 1.6 m on floor 1. */
-export const EYE_HEIGHT = 0.32;
 
 export const MAX_PITCH = (89 * Math.PI) / 180;
 

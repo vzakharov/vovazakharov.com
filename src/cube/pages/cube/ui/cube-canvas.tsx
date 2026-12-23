@@ -6,7 +6,7 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
-  type Holdings,
+  type Lots,
   priceOf,
   roomKey,
   type Signed,
@@ -112,8 +112,7 @@ export function CubeCanvas({
     identity,
     wallet: { holdings, balance },
   } = held;
-  /** The rooms the player holds, each where its sign hung, read by every mesh build. */
-  const holdingsRef = useRef<Holdings>(holdings);
+  const lotsRef = useRef<Lots>({ sold: new Map(), viewer: null });
   const sceneRef = useRef<Walk | null>(null);
   /** Counts the browser's steps through history, each a walk from its URL. */
   const [visit, setVisit] = useState(0);
@@ -171,9 +170,18 @@ export function CubeCanvas({
 
   // A login, a logout or a purchase redraws the signs.
   useEffect(() => {
-    holdingsRef.current = holdings;
+    const viewer = identity?.id ?? null;
+    lotsRef.current = {
+      sold: new Map(
+        [...(viewer === null ? [] : holdings)].map(([room, mount]) => [
+          room,
+          { mount, owner: viewer ?? '' },
+        ]),
+      ),
+      viewer,
+    };
     sceneRef.current?.refresh();
-  }, [holdings]);
+  }, [holdings, identity]);
 
   /** A question's answer as a button, named by its key or, on a touch screen, by what it does. */
   const answerKey = (said: Said, key: string) => (
@@ -204,7 +212,7 @@ export function CubeCanvas({
           canvas,
           start,
           query.has(PLAY_QUERY),
-          { copy: offerCopy, bought: () => holdingsRef.current },
+          { copy: offerCopy, lots: () => lotsRef.current },
           {
             setFloor,
             setFailure,
@@ -260,13 +268,15 @@ export function CubeCanvas({
   const pressHint =
     inReach === 'yours'
       ? hints.offer.hintYours
-      : inReach === null
-        ? door
-          ? hints.door.open
-          : way === null
-            ? ''
-            : hints.ways[way]
-        : hints.offer.hint;
+      : inReach === 'theirs'
+        ? hints.offer.hintTheirs
+        : inReach === null
+          ? door
+            ? hints.door.open
+            : way === null
+              ? ''
+              : hints.ways[way]
+          : hints.offer.hint;
   return (
     <>
       <canvas

@@ -37,7 +37,8 @@
     },
     "offer": {
       "hint": "Tap to see the offer",
-      "hintYours": "Tap to see your room"
+      "hintYours": "Tap to see your room",
+      "hintTheirs": "Tap to read the sign"
     },
     "atlas": {
       "corner": "Map of this floor: tap to see all of it"
@@ -66,12 +67,17 @@
     "signs": {
       "for-sale": "For sale",
       "buy-more": "Buy more",
-      "yours": "Sold"
+      "yours": "Sold",
+      "theirs": "Sold"
     },
-    "sold": "Yours",
+    "sold": {
+      "yours": "Yours",
+      "theirs": "Not yours"
+    },
     "cubles": "cubles",
     "hint": "Press E to see the offer",
     "hintYours": "Press E to see your room",
+    "hintTheirs": "Press E to read the sign",
     "title": "A room on floor {floor}",
     "titleYours": "Your room on floor {floor}",
     "price": "Price: {price}",

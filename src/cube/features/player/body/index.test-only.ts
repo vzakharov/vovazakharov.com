@@ -9,5 +9,6 @@ export {
   standingAt,
   takenOf,
 } from './model/player';
-export { EYE_HEIGHT, type Input, STILL } from './model/step';
+export { type Input, STILL } from './model/step';
 export { isInSight } from './model/take';
+export { EYE_HEIGHT } from '@/cube/entities/world';
