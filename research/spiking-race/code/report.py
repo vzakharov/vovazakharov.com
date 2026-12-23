@@ -169,7 +169,7 @@ def collisions():
         print(f"  back at a gate {sum(r['again'] for r in rows) / (400 * 160 * len(rows)):.0%} of the time, then the other way {sum(r['turned'] for r in rows) / sum(r['again'] for r in rows):.0%}; {every(rows, 'spikes')} spikes a word")
         print(f"  gates used 1, 5, 20, 50 times: {column(rows, 'paths')}, spikes from each {column(rows, 'traffic')}, before {column(rows, 'calm')}")
 
-    out, busier = [], []
+    held, out, busier = [], [], []
     for toll in sorted({r["toll"] for r in pick(exp="toll")}):
         label = f"{toll:g}" if toll else "None"
         raced, timed = routes_raced(toll)
@@ -181,7 +181,9 @@ def collisions():
         blind = pick(exp="toll", toll=toll, lap=160, who="strangers", wins=0.5, looks=0 if toll else 1)
         columns = [*beside.values()]
         columns.insert(len(SHARES), blind)
-        out.append(cells(label, *map(surprise, (raced, timed, *columns))))
+        out.append(cells(label, *map(surprise, columns)))
+        length, spent = (mean(r[k] for r in raced) if toll else free for k, free in (("takes", 1), ("time", ROUTE_WORDS)))
+        held.append(cells(label, surprise(raced), f"{length:.1f}", f"{spent:,.0f}", f"{mean(r['raced'] for r in timed):.0f}", surprise(timed)))
         for name, rows in {**beside, "blind": blind}.items():
             tell(f"toll {toll}, {name}", rows)
         alone = pick(exp="toll", who="everyone", toll=toll, wins=0, lap=160) if toll else pick(exp="wear", who="everyone", eta=0.3, lap=160)
@@ -195,6 +197,7 @@ def collisions():
         print(f"widen, toll {toll}, crowd alone: taught {every(widened['everyone'], 'taught')}, {every(widened['everyone'], 'spikes')} spikes a word, says {said(widened['everyone'])}")
         for who in ("strangers", "friends"):
             tell(f"widen, toll {toll}, {who}", widened[who])
+    write("held.tex", held)
     write("collisions.tex", out)
     write("busier.tex", busier)
 

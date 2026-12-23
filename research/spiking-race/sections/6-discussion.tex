@@ -4,10 +4,16 @@
 When a route wins, its gates learn to fire that way by themselves, so the route
 gets busier because it was used. The place where you did well last time is more
 crowded with spikes when you come back, and they slow you down. In the
-simulations, where a spike costs enough, that alone keeps racers who all take the
-same routes from wrecking the model, since every run they finish there makes the
-next one longer. In the demo it takes a busy route about three words to lose its
-lead.
+simulations every run on the same routes makes the next one longer, and at the
+largest penalty racers there have hardly harmed the model by the time they would
+have wrecked it with no spikes in the way. In the demo it takes a busy route about
+three words to lose its lead.
+
+How strongly a network resists like this depends on how surely it gets busier with
+use. Where one lesson can undo another, a team finds quiet gates again and again.
+Where every lesson adds traffic, the team spoils its own routes, and the penalty
+takes away most of the harm. It also has more harm to take away, so a game built
+that way cannot do without collisions.
 
 \paragraph{Who writes the sentences?}
 Most racers only want to get across first, and have no reason to care which word
@@ -59,7 +65,8 @@ would run for years, and 160 words is an evening. The aimless crowd at learning
 rate 0.3 ends slightly worse than it began, and we do not know whether that
 settles or keeps adding up. Three seeds, or the six we gave a team in a crowd,
 are enough to tell a healthy model from a broken one, but not to rank the milder
-kinds of teacher, or to say how badly a team breaks it.
+kinds of teacher, or to say how badly a team breaks it. The same seeds can also
+end elsewhere on another kind of processor.
 
 Surprise on WikiText is a coarse measure of writing, and the continuations are the
 likeliest words only. The match between harm and traffic rests on two learning
@@ -120,7 +127,8 @@ the paper around the game's founding idea and reran its simulations with the
 winner picking each word. The author then asked why nothing penalized a busy
 route, when collisions there should slow its racers down. Claude Opus 5.6 made
 them do so in the demo and added them to the simulations, along with a team that
-races in a crowd.
+races in a crowd. When the author asked why that team's routes did not fill up, it
+added the lessons that only add traffic.
 
 \href{https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-race/transcripts}{Transcripts}
 of both conversations are published with the code. They leave out tool logs and

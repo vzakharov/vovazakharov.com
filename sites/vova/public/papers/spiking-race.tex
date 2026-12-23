@@ -108,12 +108,14 @@
   and how badly the model then writes depends much more on how busy they get
   than on whether the weights got there in big steps or small ones. If every
   spike in the way costs a racer time, those who all take the same routes slow
-  themselves down, and with a high enough price they hardly harm the model. A
-  team goes around the traffic and ruins the model all the same, even in a crowd
-  of 300 others, unless the price is high and it cannot see where the traffic
-  is. In our playable demo, on a small made-up network, the busiest way across
-  is the fastest until a few finished runs have filled it. No person has raced
-  the real model so far.
+  themselves down, and the same words take them up to 35 times as long. A team
+  goes around the traffic and ruins the model all the same, even in a crowd of
+  300 others, unless the price is high and it cannot see where the traffic is.
+  The price does the most where every finished run makes its way busier: a team
+  does far more harm there while spikes cost nothing, and a high price takes
+  most of it away. In our playable demo, on a small made-up network, the busiest
+  way across is the fastest until a few finished runs have filled it. No person
+  has raced the real model so far.
 \end{abstract}
 
 \section{Introduction}
@@ -181,14 +183,15 @@ model has 3,072. Six findings stand out.
     all raced on every word, fire more every time, and the damage to the model's
     writing depends much more on how much they fire than on how fast they got
     there.
-  \item \textbf{Collisions stop a crowd on the same routes, but not a team.} When
+  \item \textbf{Collisions slow the harm down, but do not stop a team.} When
     every spike in the way costs a racer time, routes that everyone takes hold
-    back their own racers, and at a high enough price the model writes almost as
-    well after 200 words as before. A team that sees the traffic goes around it.
-    Even making each spike cost as much time as ten silent neurons only softened
-    the harm, and 300 other racers beside the team did not help. In the demo, a
-    busy route is the fastest only until a few finished runs have filled it with
-    spikes.
+    back their own racers. If a spike costs as much time as ten silent neurons,
+    200 words there take 35 times as long. A team that sees the traffic goes
+    around it, and 300 other racers beside the team do not help. Collisions do
+    the most against a team where every run makes its way busier, as in the
+    demo. They take most of its harm away there, but what is left still ruins
+    the model's speech. In the demo, a busy route is the fastest only until a
+    few finished runs have filled it with spikes.
 \end{itemize}
 
 \section{Background and related work}
@@ -445,13 +448,21 @@ In most of the experiments spikes hold nobody up. In the last ones they do, as i
 the game. A gate that sends $n$ spikes for a word takes a racer $1+cn$ times as
 long to get through as one that sends none, whichever sign the spikes have, and
 a run takes as long as its 18 gates together. The penalty $c$ is 0.3, 1, 3 or 10.
-A word lasts as long as the quickest run, so a racer held up to twice that
-finishes on every other word, and teaches half as often. When we follow racers
-who all take the same routes, we assume that the quickest run is somebody else's,
-on a route with no spikes in the way. The other racers see the traffic and avoid
-it where they can: aimless ones prefer the quicker of two gates that are
-otherwise alike, and a team puts its 400 spikes where they help the most for the
-time they take.
+A word lasts as long as the quickest run on it, so a racer held up to twice that
+finishes on every other word, and teaches half as often. Where everyone takes
+the same routes, the quickest run is on one of those routes as well, so words
+take longer as the routes fill up. Other racers see the traffic and avoid it
+where they can: aimless ones prefer the quicker of two gates that are otherwise
+alike, and a team puts its 400 spikes where they help the most for the time they
+take.
+
+\paragraph{Lessons that only add traffic.}
+A lesson goes the way its racers pushed, so racers who push plus spikes through a
+gate that sends minus ones make it quieter, and two teams of them can undo each
+other's work. In the demo every finished run leaves its way busier. One set of
+runs follows the demo in this: a gate's first lesson goes the way of the spikes it
+sends already, if there are any, and every later one goes the same way as the
+first.
 
 \paragraph{A team in a crowd.}
 A team that races alone writes every word. In these runs it races beside the 300
@@ -717,26 +728,24 @@ are the ones that fill a route with traffic.
 \begin{table}[t]
   \centering
   \small
-  \caption{Surprise, in bits per character, when each spike in the way costs a
-    racer $c$ times as long as a clear gate takes, against 1.07 before the first
-    race. Mean \textpm{} standard deviation at learning rate 0.3. \emph{Same
-    routes} are the twenty of Figure~\ref{fig:route} after 200 words, over three
-    seeds. The teams are those of Table~\ref{tab:wear} after 160 words beside 300
-    aimless racers, over six seeds, and win half of the words or a tenth of them
-    while spikes cost nothing. The \emph{blind} one wins half, and does not see
-    the traffic.}
-  \label{tab:collisions}
-  \setlength{\tabcolsep}{3.4pt}
-  \begin{tabular}{lrrrrrr}
+  \caption{Everyone on the twenty routes of Figure~\ref{fig:route}, when each
+    spike in the way costs a racer $c$ times as long as a clear gate takes. Time is
+    counted in runs through clear gates. \emph{Last run} is how long a run on these
+    routes takes by the end of the 200 words. \emph{In the same time} is where the
+    model stands once the words have taken as long as 200 do with no penalty.
+    Surprise is in bits per character, against 1.07 before the first race. Mean
+    \textpm{} standard deviation over three seeds, at learning rate 0.3.}
+  \label{tab:held}
+  \begin{tabular}{lrrrrr}
     \toprule
-    & & \multicolumn{3}{c}{New-word team} & \multicolumn{2}{c}{Favorites} \\
-    $c$ & Same routes & Half & A tenth & Blind & Half & A tenth \\
+    & \multicolumn{3}{c}{After 200 words} & \multicolumn{2}{c}{In the same time} \\
+    $c$ & Surprise & Last run & Time & Words & Surprise \\
     \midrule
-    None & 2.17~\textpm~0.19 & 3.31~\textpm~0.79 & 3.16~\textpm~0.66 & 3.31~\textpm~0.79 & 2.69~\textpm~0.75 & 2.80~\textpm~0.88 \\
-0.3 & 1.42~\textpm~0.05 & 2.44~\textpm~1.26 & 3.21~\textpm~0.96 & 2.09~\textpm~0.28 & 2.13~\textpm~0.52 & 2.12~\textpm~0.50 \\
-1 & 1.20~\textpm~0.04 & 2.64~\textpm~0.45 & 2.67~\textpm~0.78 & 2.49~\textpm~1.19 & 2.03~\textpm~0.58 & 1.80~\textpm~0.53 \\
-3 & 1.12~\textpm~0.01 & 2.29~\textpm~0.89 & 2.43~\textpm~0.51 & 1.42~\textpm~0.31 & 1.82~\textpm~0.49 & 2.15~\textpm~0.34 \\
-10 & 1.09~\textpm~0.00 & 1.86~\textpm~0.51 & 1.66~\textpm~0.28 & 1.19~\textpm~0.13 & 1.83~\textpm~0.61 & 1.73~\textpm~0.41 \\
+    None & 2.17~\textpm~0.19 & 1.0 & 200 & 200 & 2.17~\textpm~0.19 \\
+0.3 & 1.79~\textpm~0.22 & 4.9 & 459 & 119 & 1.35~\textpm~0.08 \\
+1 & 1.88~\textpm~0.16 & 14.3 & 1,019 & 82 & 1.25~\textpm~0.05 \\
+3 & 1.75~\textpm~0.08 & 39.2 & 2,312 & 55 & 1.13~\textpm~0.01 \\
+10 & 1.56~\textpm~0.07 & 119.0 & 7,044 & 29 & 1.09~\textpm~0.01 \\
 
     \bottomrule
   \end{tabular}
@@ -744,39 +753,117 @@ are the ones that fill a route with traffic.
 
 The idea asks for a network that resists. If the spikes on a busy route slow down
 whoever runs into them, then those who crowd a route pay for it themselves, and
-nobody has to police anything. We ran the races again with such a penalty
-(Table~\ref{tab:collisions}).
+nobody has to police anything. We ran the races again with such a penalty.
 
-Where everyone takes the same routes, it works. The smallest penalty already
-brings surprise after 200 words from 2.17 down to 1.42, and at the largest it ends
-at 1.09, hardly above where it started. The routes hold back their own racers. At
-a penalty of 1 a run on them has come to take 5.6 times as long as a clear one,
-the racers have finished 1,227 runs instead of 4,000, and a gate sends 4.5 spikes
-per word instead of 17.4. From that penalty up, all three seeds still write
-sentences.
+Where everyone takes the same routes, it slows the harm down
+(Table~\ref{tab:held}). What holds the racers up is the spikes their own lessons
+have put there. At a penalty of 1, a run on these routes ends up 14 times as long
+as a clear one, and only 82 words get written in the time that 200 take with
+nothing in the way. Surprise is then 1.25 bits rather than 2.17. At the largest
+penalty it is 29 words and 1.09 bits, hardly above the start.
+
+Given that time, they do much of the harm all the same. The routes fill up
+together, so the quickest of them is slow as well, every word waits for it, and
+at any penalty at least two thirds of the runs are finished. After 200 words
+surprise is between 1.56 and 1.88 bits. At the largest penalty those words take
+35 times as long.
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Surprise, in bits per character, after 160 words of a team beside 300
+    aimless racers, when each spike in the way costs $c$ times as long as a clear
+    gate. The teams are those of Table~\ref{tab:wear}, and win half of the words or
+    a tenth of them while spikes cost nothing. The \emph{blind} one wins half, and
+    does not see the traffic. Mean \textpm{} standard deviation over six seeds.}
+  \label{tab:collisions}
+  \setlength{\tabcolsep}{3.4pt}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    & \multicolumn{3}{c}{New-word team} & \multicolumn{2}{c}{Favorites} \\
+    $c$ & Half & A tenth & Blind & Half & A tenth \\
+    \midrule
+    None & 2.89~\textpm~0.32 & 2.94~\textpm~0.85 & 2.89~\textpm~0.32 & 2.83~\textpm~1.05 & 3.04~\textpm~0.94 \\
+0.3 & 2.50~\textpm~0.63 & 2.94~\textpm~1.46 & 2.55~\textpm~1.08 & 2.03~\textpm~0.36 & 2.47~\textpm~0.62 \\
+1 & 2.34~\textpm~0.64 & 2.64~\textpm~0.62 & 2.21~\textpm~1.27 & 1.97~\textpm~0.67 & 2.26~\textpm~0.79 \\
+3 & 2.67~\textpm~0.38 & 2.52~\textpm~0.62 & 1.43~\textpm~0.32 & 1.94~\textpm~0.55 & 2.26~\textpm~0.50 \\
+10 & 2.28~\textpm~0.26 & 1.77~\textpm~0.23 & 1.23~\textpm~0.15 & 1.49~\textpm~0.43 & 1.77~\textpm~0.43 \\
+
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 A team is another matter, and first of all a crowd around it does not protect the
 model. With 300 aimless racers beside it and nothing to slow anybody down, either
 team leaves the model at least as badly off as it did alone
-(Table~\ref{tab:wear}), and it makes no clear difference whether it wins half of
-the words or a tenth. The harm is in the lessons, and it gives about as many of
-those either way.
+(Tables~\ref{tab:wear} and~\ref{tab:collisions}), and it makes no clear difference
+whether it wins half of the words or a tenth. The harm is in the lessons, and it
+gives about as many of those either way.
 
 Collisions wear a team down but do not stop it. At the largest penalty surprise
-ends between 1.66 and 1.86, rather than around 3 with no penalty, and all 24
-models still go on from the opening phrase in digits or repeated words. The team
-gets around the traffic. It is not tied to twenty routes but has 36,864 gates to
-choose from, and plenty of the ones that help are quiet. At the largest penalty,
-where a single spike takes as long as ten clear gates, the new-word team's runs
-still last only one and a half words, and it gives 44,000 lessons where it gave
-64,000. The crowd, which is less choosy about its gates, is held up more, so
-the team even wins more often: 101 words out of 160, against 81.
+ends between 1.49 and 2.28, rather than around 2.9 with no penalty, and 22 of the
+24 models still go on from the opening phrase in digits or repeated words. A team
+can choose among 36,864 gates, and finds ones that help and have few spikes in the
+way. At the largest penalty, where a single spike takes as long as ten clear gates,
+the new-word team's runs still last only one and a half words, and it gives 44,000
+lessons where it gave 64,000. The crowd, which is less choosy about its gates, is
+held up more, so the team even wins more often: 102 words out of 160, against 81.
 
 What the team sees is what saves it. One that picks its gates as if there were no
 traffic does as much harm as the others at the two smaller penalties, but at the
-larger two surprise ends at 1.42 and 1.19. Its runs then last 3.3 and 10.9 words,
-and at the largest penalty it gives only about 6,000 lessons. The crowd racing
-without a team hardly harms the model at any penalty.
+larger two surprise ends at 1.43 and 1.23. Its runs then last 3.3 and 10.4 words,
+and at the largest penalty it gives only about 6,500 lessons.
+
+\subsection{What if every run makes its way busier?}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Surprise, in bits per character, after 160 words, with lessons that
+    go the way the racers pushed (\emph{either way}) and with ones that only add
+    traffic. Both teams win half of the words while spikes cost nothing. Mean
+    \textpm{} standard deviation over three seeds for the crowd without a team, and
+    six for the teams.}
+  \label{tab:busier}
+  \setlength{\tabcolsep}{3.4pt}
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    & \multicolumn{2}{c}{Crowd alone} & \multicolumn{2}{c}{New-word team} & \multicolumn{2}{c}{Favorites} \\
+    $c$ & Either way & Only add & Either way & Only add & Either way & Only add \\
+    \midrule
+    None & 1.10~\textpm~0.01 & 1.26~\textpm~0.07 & 2.89~\textpm~0.32 & 9.90~\textpm~2.01 & 2.83~\textpm~1.05 & 6.60~\textpm~1.22 \\
+0.3 & 1.12~\textpm~0.04 & 1.31~\textpm~0.22 & 2.50~\textpm~0.63 & 6.35~\textpm~1.34 & 2.03~\textpm~0.36 & 5.58~\textpm~1.48 \\
+1 & 1.09~\textpm~0.00 & 1.18~\textpm~0.03 & 2.34~\textpm~0.64 & 5.73~\textpm~1.50 & 1.97~\textpm~0.67 & 3.30~\textpm~0.40 \\
+3 & 1.10~\textpm~0.02 & 1.14~\textpm~0.03 & 2.67~\textpm~0.38 & 4.30~\textpm~1.28 & 1.94~\textpm~0.55 & 2.65~\textpm~0.49 \\
+10 & 1.08~\textpm~0.00 & 1.09~\textpm~0.00 & 2.28~\textpm~0.26 & 2.54~\textpm~0.17 & 1.49~\textpm~0.43 & 2.33~\textpm~0.89 \\
+
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+In those races a team's routes do not fill up the way the game promises. The
+new-word team does come back to its gates: at least 85\% of its spikes land
+where it has put one before. But half of those push the other way than its last
+one there, since the gate that should send more for one word should send less
+for another, and one lesson undoes the other. With no penalty, the gates it has
+used 20 times or more go from 0.8 spikes on the opening phrase to 1.6.
+
+With lessons that only add traffic, as in the demo, the same gates go from 0.7
+spikes to 7.9. Where spikes cost nothing, that is far worse for the model
+(Table~\ref{tab:busier}). Surprise reaches 9.9 bits with the new-word team and 6.6
+with the favorite words, and what the twelve models write is markup, jumbles of
+symbols or one word over and over.
+
+Here collisions do much of what the idea asks of them. The higher the penalty,
+the less harm either team does, down to 2.5 and 2.3 bits at the largest, because
+the team leaves the gates it has filled. The new-word team ends up with 75 gates
+used 50 times or more, where it had 353, and spreads its spikes over 12,000
+gates rather than 8,200. It gives 38,000 lessons instead of 64,000. The crowd
+without a team ends at 1.09 bits rather than 1.26.
+
+A team still ruins the model, however. At the largest penalty all twelve write
+one word or symbol over and over, and are no better off than with lessons that
+go either way.
 
 \subsection{Does a busy route slow the demo's racers down?}
 
@@ -826,10 +913,16 @@ half seconds.
 When a route wins, its gates learn to fire that way by themselves, so the route
 gets busier because it was used. The place where you did well last time is more
 crowded with spikes when you come back, and they slow you down. In the
-simulations, where a spike costs enough, that alone keeps racers who all take the
-same routes from wrecking the model, since every run they finish there makes the
-next one longer. In the demo it takes a busy route about three words to lose its
-lead.
+simulations every run on the same routes makes the next one longer, and at the
+largest penalty racers there have hardly harmed the model by the time they would
+have wrecked it with no spikes in the way. In the demo it takes a busy route about
+three words to lose its lead.
+
+How strongly a network resists like this depends on how surely it gets busier with
+use. Where one lesson can undo another, a team finds quiet gates again and again.
+Where every lesson adds traffic, the team spoils its own routes, and the penalty
+takes away most of the harm. It also has more harm to take away, so a game built
+that way cannot do without collisions.
 
 \paragraph{Who writes the sentences?}
 Most racers only want to get across first, and have no reason to care which word
@@ -881,7 +974,8 @@ would run for years, and 160 words is an evening. The aimless crowd at learning
 rate 0.3 ends slightly worse than it began, and we do not know whether that
 settles or keeps adding up. Three seeds, or the six we gave a team in a crowd,
 are enough to tell a healthy model from a broken one, but not to rank the milder
-kinds of teacher, or to say how badly a team breaks it.
+kinds of teacher, or to say how badly a team breaks it. The same seeds can also
+end elsewhere on another kind of processor.
 
 Surprise on WikiText is a coarse measure of writing, and the continuations are the
 likeliest words only. The match between harm and traffic rests on two learning
@@ -942,7 +1036,8 @@ the paper around the game's founding idea and reran its simulations with the
 winner picking each word. The author then asked why nothing penalized a busy
 route, when collisions there should slow its racers down. Claude Opus 5.6 made
 them do so in the demo and added them to the simulations, along with a team that
-races in a crowd.
+races in a crowd. When the author asked why that team's routes did not fill up, it
+added the lessons that only add traffic.
 
 \href{https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-race/transcripts}{Transcripts}
 of both conversations are published with the code. They leave out tool logs and
