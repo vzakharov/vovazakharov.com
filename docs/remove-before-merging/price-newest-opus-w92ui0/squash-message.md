@@ -2,9 +2,9 @@ Proposed squash body:
 
 ```
 TSIM ("There's something inside me") is a game in which players are
-intruders, extra spikes racing through a spiking copy of a small language
-model: the first across decides its next word, and playing changes its
-weights while the network resists. Until now it was one
+intruders, extra spikes racing through a spiking copy of a small
+language model: the first across decides its next word, and playing
+changes its weights while the network resists. Until now it was one
 HTML file on a preview slot, resting on numbers measured once and never
 saved.
 
@@ -30,7 +30,9 @@ a flaw. The conversation it all came out of is published beside it.
 A second paper is what makes the first one's preamble, plot style and
 table code shared, under research/shared. A figure can now set a
 screenshot in both color schemes, and vet checks every paper's tables
-against its log.
+against its log. /tend-prose now names the curse of knowledge, prose
+written for someone who sat through the chat, and has a reader with no
+history check what goes outside.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
