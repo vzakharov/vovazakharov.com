@@ -23,7 +23,7 @@ import {
   type Spotted,
   type Vec3,
 } from '@/cube/entities/world';
-import type { Gait, Someone, Swift } from '@/cube/features/happenings';
+import type { Afoot, Someone, Swift } from '@/cube/features/happenings';
 import { WALK_STRIDE } from '@/cube/features/player';
 import type { Gaited, Living, SoundCue } from '@/cube/features/sound';
 
@@ -279,7 +279,7 @@ export function bodyOn(
 }
 
 /** A being as it was drawn when its victim's death took it over, `since` when it lunges, where it was seen to. */
-export type Caught = GroundPose & { going: Gait; since: number | null };
+export type Caught = GroundPose & Afoot & { since: number | null };
 
 /** The being `track` follows as it is drawn at `now`, for whatever draws it from there. */
 export function caught(track: Track, now: number): Caught {

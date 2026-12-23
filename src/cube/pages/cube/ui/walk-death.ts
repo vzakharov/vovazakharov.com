@@ -83,10 +83,10 @@ export function walkDeath(world: World, hooks: DeathHooks): WalkDeath {
     // One who comes back to a death has yet to see where it is.
     const isThere = known.settingOf(from) !== null;
     const scene = stagedDeath(death, {
-      eye: from,
+      pose: from,
       pace: from === eye ? paceTo(eye) : [0, 0],
       by: isThere ? by : null,
-      began: Date.now(),
+      epochMs: Date.now(),
       still: still.matches,
     });
     return { scene, room: roomAt(death.pose.room), t: isThere ? 0 : -UNAWARES };
@@ -101,7 +101,7 @@ export function walkDeath(world: World, hooks: DeathHooks): WalkDeath {
           return null;
         }
         playing = begun(death, eye, known);
-      } else if (known.settingOf(playing.scene.eye) !== null) playing.t += dt;
+      } else if (known.settingOf(playing.scene.pose) !== null) playing.t += dt;
       world.tend();
       const { scene, room, t } = playing;
       const { pose, killer, epochMs } = dyingAt(scene, t);
@@ -125,7 +125,7 @@ export function walkDeath(world: World, hooks: DeathHooks): WalkDeath {
       }
       const isSeen =
         (stage === 'seen' || stage === 'hit') &&
-        known.settingOf(scene.eye) !== null;
+        known.settingOf(scene.pose) !== null;
       hooks.setDying(isSeen ? 'seen' : 'dark');
       return { pose, moving: isSeen ? someoneAt(killer, epochMs) : [] };
     },

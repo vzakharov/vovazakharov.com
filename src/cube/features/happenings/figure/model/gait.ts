@@ -11,6 +11,9 @@ export type Swift = { swiftness: number };
  */
 export type Gait = Swift & { footfalls: number };
 
+/** Whatever gets about, and how. */
+export type Afoot = { going: Gait };
+
 export const IDLING: Gait = { footfalls: 0, swiftness: 0 };
 
 /** The paces between which a walk turns into a run: a hunt's is still a walk. */

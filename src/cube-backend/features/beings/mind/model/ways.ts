@@ -11,6 +11,7 @@ import {
   type Room,
   roomAt,
   roomKey,
+  type Spotted,
   under,
   wayThrough,
 } from '@/cube/entities/world';
@@ -112,60 +113,59 @@ const DARTS = {
   stops: 0.8,
 } as const;
 
-type Dart = { room: Room; to: InRoom };
-
 /** Where the `dart`th dart of one about `home` may go, `heading` being the way of the first, likeliest first. */
-function dartsFrom({ n, x, y }: Room, heading: number, dart: number): Dart[] {
+function dartsFrom(
+  { n, x, y }: Room,
+  heading: number,
+  dart: number,
+): Spotted[] {
   const aways = Array.from({ length: DARTS.ways }, (_, way) => {
     const angle = heading + (dart + way) * DARTS.round;
     return [Math.cos(angle), Math.sin(angle)] as const;
   });
   const rooms = aways.flatMap(([east, south]) =>
     DARTS.far.map((far) => ({
-      room: {
-        n,
-        x: x + BigInt(Math.round(far * east)),
-        y: y + BigInt(Math.round(far * south)),
-      },
-      to: MIDDLE,
+      n,
+      x: x + BigInt(Math.round(far * east)),
+      y: y + BigInt(Math.round(far * south)),
+      ...MIDDLE,
     })),
   );
   const across = aways.map(([east, south]) => ({
-    room: { n, x, y },
-    to: { u: 0.5 + DARTS.across * east, v: 0.5 + DARTS.across * south },
+    n,
+    x,
+    y,
+    u: 0.5 + DARTS.across * east,
+    v: 0.5 + DARTS.across * south,
   }));
-  return [...rooms.filter(({ room }) => isRoom(n, room.x, room.y)), ...across];
+  return [...rooms.filter((spot) => isRoom(n, spot.x, spot.y)), ...across];
 }
 
-/** Dashes here and there about where `going` sets out from, a stop after each, and back to it, for `seconds` or a little less. */
+/** Dashes here and there from its room's middle, where `going` stands, a stop after each, and back there, for `seconds` or a little less. */
 function darting(going: Going, heading: number, seconds: number): Course {
   const { at, sets, senses } = going;
   const { stops, across, most } = DARTS;
   if (seconds < 2 * stops) return standing(at, sets, seconds);
-  const home = roomAt(at.room);
+  const home = { ...roomAt(at.room), ...MIDDLE };
   const until = sets + 1000 * seconds;
-  /** `ran`, and on from its end to `to` in `room`. */
-  const on = (ran: Course, room: Room, to: InRoom): Course => {
+  /** `ran`, and on from its end to `spot`. */
+  const on = (ran: Course, spot: Spotted): Course => {
     const ends = endOf(ran);
     const from = { ...going, at: sampled(ran, ends), sets: ends };
-    const { course } = walkTo(from, room, to, Infinity);
+    const { course } = walkTo(from, spot, spot, Infinity);
     const there = sampled(course, endOf(course));
     return joined(joined(ran, course), standing(there, endOf(course), stops));
   };
   const off = (ran: Course, dart: number): Course => {
     const { room: here, u, v } = sampled(ran, endOf(ran));
-    const isFit = ({ room, to }: Dart): boolean => {
-      const goes = Math.hypot(to.u - u, to.v - v);
-      if (roomKey(room) === here && goes < across) return false;
-      const rooms = roomsTo(senses.rolled, roomAt(here), room, most);
-      return (
-        rooms < Infinity && endOf(on(on(ran, room, to), home, at)) <= until
-      );
+    const isFit = (spot: Spotted): boolean => {
+      const goes = Math.hypot(spot.u - u, spot.v - v);
+      if (roomKey(spot) === here && goes < across) return false;
+      const rooms = roomsTo(senses.rolled, roomAt(here), spot, most);
+      return rooms < Infinity && endOf(on(on(ran, spot), home)) <= until;
     };
-    const next = dartsFrom(home, heading, dart).find((each) => isFit(each));
-    return next === undefined
-      ? on(ran, home, at)
-      : off(on(ran, next.room, next.to), dart + 1);
+    const next = dartsFrom(home, heading, dart).find((spot) => isFit(spot));
+    return next === undefined ? on(ran, home) : off(on(ran, next), dart + 1);
   };
   return off(standing(at, sets, stops), 0);
 }

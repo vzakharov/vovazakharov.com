@@ -14,4 +14,10 @@ export {
   type StoodIn,
   type UpperHalf,
 } from './model/body';
-export { type Gait, IDLING, strideOf, type Swift } from './model/gait';
+export {
+  type Afoot,
+  type Gait,
+  IDLING,
+  strideOf,
+  type Swift,
+} from './model/gait';

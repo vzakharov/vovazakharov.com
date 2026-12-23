@@ -15,10 +15,10 @@ import {
 } from '@/cube/entities/world';
 
 import {
+  type Afoot,
   type Arm,
   bodyOf,
   DUMMY,
-  type Gait,
   GROWN,
   type Joints,
   type Leg,
@@ -42,9 +42,8 @@ import {
 /** Another body in the rooms, a player's or a being's, as it is at an instant. */
 export type Someone = StoodIn &
   Heading &
-  Scaling & {
-    /** How it is getting about. */
-    going: Gait;
+  Scaling &
+  Afoot & {
     /** What it is up to, if it is a being. */
     being?: Being | undefined;
     /** What it keeps its head turned on, in its room's frame. */

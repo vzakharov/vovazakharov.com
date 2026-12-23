@@ -1,6 +1,12 @@
 export { happening, phoneIn } from './act';
 export { type Firelight, firelightOf, type Someone, someoneAt } from './being';
-export { type Gait, IDLING, type StoodIn, type Swift } from './figure';
+export {
+  type Afoot,
+  type Gait,
+  IDLING,
+  type StoodIn,
+  type Swift,
+} from './figure';
 export {
   mannequinFeet,
   mannequinIn,
