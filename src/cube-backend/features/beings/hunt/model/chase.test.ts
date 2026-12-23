@@ -306,6 +306,7 @@ describe('a hunter', () => {
       kill: (account) => {
         deaths.push(account);
       },
+      owes: nothing,
       settle: nothing,
     });
     assert.throws(() => beings.tick(NOW + 5000));

@@ -184,3 +184,35 @@ are to be safe from them.)
 > how far are we wrt the preview?
 
 > will it include more frequent matches?
+
+> nvm my earlier request about appearing amidst a floor after dying -- i just forgot I bought a room
+
+> is other-hunters-keep-hunting-after-death deploy already live?
+
+On rooms to go back to, on 23 December:
+
+> somewhere along the way, let's add "your rooms" to the menu (with live rendered previews of the rooms), so you can switch between them.
+
+> each switch to a room should cost something, suggest what you think is fair
+
+> also, wdyt, do we need to log somewhere the number of "it"s chasing you?
+
+> "sins to atone" lol
+
+> btw, when it's a "sin", as opposed to say just picking a match, let the price tag show differently
+
+To "yours show in brass, others' in pale grey", of bought rooms on the map:
+
+> I somehow think green is a more fitting color
+
+> hm, I did cheated_to, and I think I appeared right on the edge of the box, is that intended?
+
+On a room of one's own as a refuge, on 23 December:
+
+> two more changes wrt rooms:
+>
+> 1- make them border-highlighted the same way they are on the map (green-ish)
+>
+> 2- it's impossible to kill you in the room: the hunter stops in front of it and does nothing (even if you are close to it, its face is not revealed).
+>
+> 3- as you light a match, while it burns, the hunter doesn't approach you (PTSD). this way you can both exit the room (provide you have matches of course), and avoid being attacked by a real hunter if it approached

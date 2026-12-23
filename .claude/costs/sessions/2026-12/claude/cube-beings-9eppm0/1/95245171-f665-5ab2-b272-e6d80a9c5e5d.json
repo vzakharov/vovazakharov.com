@@ -1,41 +1,47 @@
 {
   "total": {
-    "inputTokens": 1720,
-    "cacheWrite5mTokens": 3024653,
-    "cacheWrite1hTokens": 4350976,
-    "cacheReadTokens": 195298204,
-    "outputTokens": 1190028,
-    "thinkingTokens": 383549,
-    "responses": 882,
-    "costUsd": 106.98178220000003
+    "inputTokens": 1827,
+    "cacheWrite5mTokens": 3292230,
+    "cacheWrite1hTokens": 4654861,
+    "cacheReadTokens": 209429982,
+    "outputTokens": 1244019,
+    "thinkingTokens": 399942,
+    "responses": 936,
+    "costUsd": 114.6573508
   },
   "estimate": {
-    "at": "2026-12-23T13:10:17.595Z",
+    "at": "2026-12-23T18:31:40.543Z",
     "subjectLine": "feat: burnable mannequins that hunt, on a server-held cube world",
     "parts": [
       {
-        "hours": 16.0,
+        "hours": 18.0,
         "grade": "senior",
         "role": "producer",
-        "comment": "Seven packages across server, art, sound and play need scoping, briefs, merges and one coherent build."
+        "comment": "Ten packages across server, art, sound and play need scoping, briefs, merges and one coherent build."
       },
       {
-        "hours": 40.0,
+        "hours": 46.0,
         "grade": "senior",
         "role": "gameplay-programmer",
-        "comment": "Pathfinding across a lazily rolled maze with timed portals, a chase, hands, inventory and a death scene need someone fluent in game feel."
+        "comment": "Pathfinding across a lazily rolled maze with timed portals, a chase, hands, matchbox slots, a death scene and trips between one's own rooms need someone fluent in game feel."
       },
       {
-        "hours": 32.0,
+        "hours": 36.0,
         "grade": "senior",
         "role": "developer",
-        "comment": "Money, atomic world changes, sessions and alarms in a Durable Object are durable state where mistakes cost players."
+        "comment": "Money, atomic world changes, sessions, alarms and migrations in a Durable Object are durable state where mistakes cost players."
       },
       {
-        "hours": 20.0,
+        "hours": 26.0,
         "grade": "senior",
         "role": "technical-artist",
-        "comment": "Flames, char, running gait, shower and a frightening face are procedural figures that must read at a glance."
+        "comment": "Flames, char, running gait, shower, a frightening face and rolled matchbox labels are procedural figures that must read at a glance."
+      },
+      {
+        "hours": 6.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "Live pictures of several rooms in a menu need a second small drawing path on one GPU budget."
       },
       {
         "hours": 12.0,
@@ -44,10 +50,10 @@
         "comment": "A looped moving scream from a formant voice, plus struck match, fire and stinger, are synthesis work."
       },
       {
-        "hours": 8.0,
+        "hours": 10.0,
         "grade": "senior",
         "role": "game-designer",
-        "comment": "Prices, fines, the chase's speed and what counts as fair have to be tuned together."
+        "comment": "Prices, fines, fares, the chase's speed and what counts as fair have to be tuned together."
       }
     ],
     "comment": null
@@ -69,46 +75,46 @@
     }
   },
   "sessionId": "95245171-f665-5ab2-b272-e6d80a9c5e5d",
-  "branch": "claude/cube-beings-9eppm0",
+  "branch": "claude/cube-beings-bought-map",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/carte-blanche (but Opus, not Fable -- Fable isn't on 5.6 yet), most of it preparatory for the \"main event\" 1- shower happenings on the bathroom floor (13 -- it…",
   "prs": [],
   "url": "https://claude.ai/code/session_016Z4TKmf9KSe3Ceu91VpVF5",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-23T13:05:18.618Z",
-  "lastResponseAt": "2026-12-23T18:19:55.321Z",
+  "lastResponseAt": "2026-12-23T18:32:53.633Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 1160,
+    "inputTokens": 1237,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 4350976,
-    "cacheReadTokens": 151571380,
-    "outputTokens": 835310,
-    "thinkingTokens": 256970,
-    "responses": 615,
-    "costUsd": 81.83292400000003
+    "cacheWrite1hTokens": 4654861,
+    "cacheReadTokens": 161806975,
+    "outputTokens": 878632,
+    "thinkingTokens": 271108,
+    "responses": 654,
+    "costUsd": 87.17787100000001
   },
   "subagents": {
-    "inputTokens": 560,
-    "cacheWrite5mTokens": 3024653,
+    "inputTokens": 590,
+    "cacheWrite5mTokens": 3292230,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 43726824,
-    "outputTokens": 354718,
-    "thinkingTokens": 126579,
-    "responses": 267,
-    "costUsd": 25.148858200000006
+    "cacheReadTokens": 47623007,
+    "outputTokens": 365387,
+    "thinkingTokens": 128834,
+    "responses": 282,
+    "costUsd": 27.4794798
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 1434,
-      "cacheWrite5mTokens": 1621829,
-      "cacheWrite1hTokens": 4350976,
-      "cacheReadTokens": 180869508,
-      "outputTokens": 1103441,
-      "thinkingTokens": 363785,
-      "responses": 746,
-      "costUsd": 101.16541060000006
+      "inputTokens": 1541,
+      "cacheWrite5mTokens": 1889406,
+      "cacheWrite1hTokens": 4654861,
+      "cacheReadTokens": 195001286,
+      "outputTokens": 1157432,
+      "thinkingTokens": 380178,
+      "responses": 800,
+      "costUsd": 108.84097920000004
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 286,
@@ -581,29 +587,58 @@
         "byTool": {
           "Read": 2
         },
-        "estimatedTokens": 7779,
-        "estimatedUsd": 0.08712479999999999
+        "estimatedTokens": 18302,
+        "estimatedUsd": 0.2533934
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-23T18:27:22.804Z",
+      "trigger": "auto",
+      "compactedFrom": 351155,
+      "summaryChars": 29031,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": ".claude/worktrees/agent-a02de7b3327ba74d6/tmp/msg",
+        "endedAt": "2026-12-23T18:31:35.682Z",
+        "contextTokens": 298290,
+        "spend": {
+          "inputTokens": 24,
+          "cacheWrite5mTokens": 2204,
+          "cacheWrite1hTokens": 170831,
+          "cacheReadTokens": 2491271,
+          "outputTokens": 17502,
+          "thinkingTokens": 8370,
+          "responses": 13,
+          "costUsd": 2.2260581999999998
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 2534,
+    "chat": 2640,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 1071,
+    ".md": 1109,
     ".yml": 72,
     ".prettierignore": 1,
-    ".ts": 24187,
+    ".ts": 24219,
     ".jsonc": 2,
     ".html": 167,
     ".json": 594,
-    ".yaml": 292,
+    ".yaml": 323,
     ".sh": 93,
     ".sql": 31,
     ".js": 14,

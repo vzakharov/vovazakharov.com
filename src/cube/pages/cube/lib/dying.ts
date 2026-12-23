@@ -6,10 +6,13 @@ import { RUN_SPEED } from '@/cube/shared/lib/body';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import { shortTurn } from '@/cube/shared/lib/turn';
 import {
+  type Altered,
   type InRoom,
   type Pose,
   type Posed,
+  type Room,
   roomAt,
+  roomKey,
   type Spotted,
 } from '@/cube/entities/world';
 import { IDLING, type Someone } from '@/cube/features/happenings';
@@ -91,6 +94,15 @@ export type DeathScene = Staging &
 export const killerOf = ({ by: { room, ...at } }: Death) => ({
   ...roomAt(room),
   ...at,
+});
+
+/**
+ * `world` with no mannequin in `room`, where a death is played: the killer may
+ * have walked home to it since, and would be seen there beside itself.
+ */
+export const clearedFor = (world: Altered, room: Room): Altered => ({
+  ...world,
+  mannequins: new Map(world.mannequins).set(roomKey(room), null),
 });
 
 /** The eye of whoever stands at `at`, looking level the way they face. */

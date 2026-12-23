@@ -141,6 +141,7 @@ export function standing({ isLive = false, inhabited }: Standing = {}) {
       // Nor misses whoever leaves.
     },
     isHunted: () => false,
+    sins: () => 0,
     ignite: (lit) => {
       ignited.push(lit);
     },

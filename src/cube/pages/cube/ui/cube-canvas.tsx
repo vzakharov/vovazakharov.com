@@ -5,13 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
-import {
-  isViewers,
-  type Lots,
-  roomKey,
-  type Signed,
-  type SignKind,
-} from '@/cube/entities/world';
+import type { Lots, SignKind } from '@/cube/entities/world';
 import { Atlas } from '@/cube/features/atlas';
 import type { InHand } from '@/cube/features/player';
 
@@ -36,7 +30,7 @@ import { useTouchScreen } from './touch-screen';
 import { useAccount } from './use-account';
 import { useDying } from './use-dying';
 import { useInventory } from './use-inventory';
-import { usePurchase } from './use-purchase';
+import { useOffer } from './use-offer';
 import { usePutAway } from './use-put-away';
 import { useTold, world } from './use-world';
 import { Veil } from './veil';
@@ -129,7 +123,6 @@ export function CubeCanvas({
     close: closeInventory,
     opened: inventoryOpen,
   } = inventory;
-  const [offer, setOffer] = useState<Signed | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const openAccount = useCallback(() => {
     hold(true);
@@ -140,7 +133,9 @@ export function CubeCanvas({
   const { altered, purse, gift } = useTold();
   const { sold } = altered;
   const lotsRef = useRef<Lots>({ sold, viewer });
-  const purchase = usePurchase(denials);
+  const lots = useCallback(() => lotsRef.current, []);
+  const { open: openOffer, sale } = useOffer({ sold, viewer }, denials, hold);
+  const { offer, onClose: closeOffer } = sale;
   const sceneRef = useRef<Walk | null>(null);
   const putAway = usePutAway(sceneRef, isHeld);
   /** The walk under way: from `start`, or, given none, from its URL; `opens`, the page's first. */
@@ -159,12 +154,6 @@ export function CubeCanvas({
   const here = useCallback(() => sceneRef.current?.here() ?? null, []);
   // Thrown while rendering, so the route's error boundary shows it.
   if (failure !== null) throw failure;
-
-  const closeOffer = () => {
-    offeringRef.current = false;
-    setOffer(null);
-    purchase.forget();
-  };
 
   const closeAccount = () => {
     offeringRef.current = false;
@@ -227,7 +216,7 @@ export function CubeCanvas({
           canvas,
           start,
           query.has(PLAY_QUERY),
-          { copy: offerCopy, lots: () => lotsRef.current },
+          { copy: offerCopy, lots },
           world,
           {
             setFloor,
@@ -243,10 +232,7 @@ export function CubeCanvas({
             setMatch,
             openInventory,
             setFree,
-            open: (signed) => {
-              offeringRef.current = true;
-              setOffer(signed);
-            },
+            open: openOffer,
             signIn: openAccount,
             offering: isHeld,
             setDying,
@@ -271,19 +257,21 @@ export function CubeCanvas({
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, [offerCopy, visit, openInventory, openAccount, isHeld, setDying, lift]);
+  }, [
+    offerCopy,
+    lots,
+    visit,
+    openOffer,
+    openInventory,
+    openAccount,
+    isHeld,
+    setDying,
+    lift,
+  ]);
 
   if (lost) return <p className={classes['notice']}>{nowhere}</p>;
   if (missing) return <p className={classes['notice']}>{unsupported}</p>;
   const hints = hintsWorded(touch, hintsCopy);
-  /** The offer as it now stands: its room may have been sold while it is open. */
-  const standing = (): Signed | null => {
-    if (offer === null) return null;
-    const key = roomKey(offer.room);
-    if (!sold.has(key)) return offer;
-    const kind = isViewers({ sold, viewer }, key) ? 'yours' : 'theirs';
-    return { ...offer, sign: { ...offer.sign, kind } };
-  };
   const drawn = (
     <canvas
       ref={canvasRef}
@@ -332,7 +320,7 @@ export function CubeCanvas({
         copy={toldCopy}
         onThanked={world.thanked}
       />
-      <Atlas {...{ here, touch }} copy={hints.atlas} />
+      <Atlas {...{ here, lots, touch }} copy={hints.atlas} />
       <Hint
         prompt={offer === null && !inventoryOpen ? matches : null}
         {...{ pill }}
@@ -356,19 +344,14 @@ export function CubeCanvas({
         />
       )}
       <SaleOffer
-        {...pick(purchase, 'asking', 'refusal')}
-        offer={standing()}
+        {...sale}
         {...pick(denials, 'away')}
         known={viewer !== null}
         balance={purse?.balance ?? null}
-        onBuy={() => {
-          if (offer !== null) purchase.buy(offer);
-        }}
         onSignIn={() => {
           closeOffer();
           openAccount();
         }}
-        onClose={closeOffer}
         copy={offerCopy}
       />
       <Inventory
@@ -377,6 +360,7 @@ export function CubeCanvas({
         {...pick(offerCopy, 'cubles')}
         onClose={closeInventory}
         {...{ match }}
+        {...pick(accountCopy, 'sins')}
         onOrder={(order) => {
           sceneRef.current?.order(order);
           closeInventory();

@@ -69,6 +69,8 @@ export type Stage = {
   shown: Map<string, Shown>;
   rows: Map<string, Life>;
   deaths: Array<{ account: string; death: Death }>;
+  /** How many sins their quarry was told of, each time. */
+  owed: number[];
   settled: string[];
 };
 
@@ -81,6 +83,7 @@ export function staged(
     shown: new Map<string, Shown>(),
     rows: new Map([...rows].map((life) => [life.id, life])),
     deaths: new Array<{ account: string; death: Death }>(),
+    owed: new Array<number>(),
     settled: new Array<string>(),
   };
   const beings = beingsOf({
@@ -102,6 +105,9 @@ export function staged(
     bodyOf: (account) => `body of ${account}`,
     kill: (account, death) => {
       stage.deaths.push({ account, death });
+    },
+    owes: (_account, sins) => {
+      stage.owed.push(sins);
     },
     settle: (room) => {
       stage.settled.push(roomKey(room));

@@ -33,6 +33,7 @@ import type { Beings, Reach } from '@/cube-backend/features/beings';
 
 import type { Serving } from '../api/answer';
 import { type Commits, commitsIn } from './commits';
+import { gifted } from './gift';
 import { type Floor, type Order, readied, type Rules } from './orders';
 
 /** What a page says over its socket, pings aside. */
@@ -115,6 +116,11 @@ export class World {
       bodyOf: (account) => this.#players.get(account)?.mover?.id ?? null,
       kill: (account, death) => {
         this.#kill(account, death);
+      },
+      owes: (account, sins) => {
+        this.#after(() => {
+          this.#tell(this.#guestsOf(account), { news: 'sins', sins });
+        });
       },
       settle: (room, beat) => {
         this.#write({ about: 'mannequin', room: roomKey(room), beat });
@@ -206,21 +212,24 @@ export class World {
 
   #write(writing: Writing): void {
     const entry = this.#ledger.write(writing);
+    const news: News = { news: 'entries', entries: [entry] };
     this.#after(() => {
       if (entry.about === 'player') {
-        this.#tell(this.#players.get(entry.player)?.guests ?? [], entry);
+        this.#tell(this.#guestsOf(entry.player), news);
         return;
       }
       this.#lasting = overlaid(this.#lasting, [entry]);
       this.#altered = alteredBy(this.#lasting);
-      this.#tell(this.#guests, entry);
+      this.#tell(this.#guests, news);
     });
   }
 
-  #tell(guests: Iterable<Guest>, entry: Entry): void {
-    for (const { greeted, send } of guests) {
-      if (greeted) send({ news: 'entries', entries: [entry] });
-    }
+  #guestsOf(account: string): Iterable<Guest> {
+    return this.#players.get(account)?.guests ?? [];
+  }
+
+  #tell(guests: Iterable<Guest>, news: News): void {
+    for (const { greeted, send } of guests) if (greeted) send(news);
   }
 
   #kill(account: string, death: Death): void {
@@ -234,21 +243,6 @@ export class World {
         guest.body.leave();
         guest.send({ news: 'death', death });
       }
-    });
-  }
-
-  /** Gives `account` its cubles for showing up, and answers with what it says of them. */
-  #gift(account: string, at: number): { gift?: number; giftsFrom?: number } {
-    return this.#commit(() => {
-      const { cubles, from } = this.#ledger.giftFor(account, at);
-      if (cubles > 0) {
-        const pocket = this.#ledger.pocketOf(account);
-        this.#write({ ...pocket, balance: pocket.balance + cubles });
-      }
-      return {
-        ...(cubles > 0 && { gift: cubles }),
-        ...(from !== null && { giftsFrom: from }),
-      };
     });
   }
 
@@ -289,7 +283,8 @@ export class World {
         player: account,
         body: guest.id,
         session: renewed,
-        ...this.#gift(account, at),
+        sins: this.#beings.sins(account),
+        ...this.#commit(() => gifted(this.#floor, account, at)),
         ...this.#left(account),
       });
     }
