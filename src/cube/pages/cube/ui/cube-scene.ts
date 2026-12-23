@@ -133,7 +133,7 @@ export function mountCube(
     renderer: () => (disposed ? null : renderer),
   });
 
-  const portalsNear = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
+  const search = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
 
   const takenKey = (): string => (taken === null ? '' : roomKey(taken.room));
 
@@ -204,7 +204,7 @@ export function mountCube(
     const { quads, heard } = goingOn(
       mesh,
       clock,
-      portalsNear.near,
+      search.near,
       altered().mannequins,
     );
     onHeard(heard, outdoor?.outside ?? pose);
@@ -282,11 +282,10 @@ export function mountCube(
   const tick = (time: number): void => {
     const seconds = Math.min((time - last) / 1000, 0.1);
     last = time;
-    const { outside, lens, ladderGone, ...next } = onFrame(
-      pose,
-      seconds,
-      built?.mesh ?? NOTHING_KNOWN,
-    );
+    const { outside, lens, ladderGone, ...next } = onFrame(pose, seconds, {
+      ...(built?.mesh ?? NOTHING_KNOWN),
+      portalNear: search.near,
+    });
     ({ pose, taken, moving } = next);
     door = next.door ?? stagedDoor;
     handLight = next.handLight ?? stagedLight;
@@ -393,7 +392,7 @@ export function mountCube(
       disposed = true;
       cancelAnimationFrame(frame);
       quality.dispose();
-      portalsNear.dispose();
+      search.dispose();
       renderer?.dispose();
     },
   };

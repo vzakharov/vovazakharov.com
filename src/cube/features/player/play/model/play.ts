@@ -221,7 +221,7 @@ function played(
     return pocketing(reachForFind(player, aim.find), input, dt);
   }
   if (act === null && aim?.at === 'mannequin') {
-    return lighting(putTo(player, aim.feet), input, dt);
+    return lighting(putTo(player, aim.chest), input, dt);
   }
   return walk(player, input, dt, walls, here);
 }

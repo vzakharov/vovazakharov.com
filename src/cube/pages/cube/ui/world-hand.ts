@@ -9,7 +9,7 @@ import {
   type Room,
   roomKey,
 } from '@/cube/entities/world';
-import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
+import { mannequinMet } from '@/cube/features/happenings';
 import {
   type Aim,
   type Answered,
@@ -139,8 +139,8 @@ export function worldHand(
     /** What the room of `player` offers the hand, of what the world sells or fines. */
     around: (
       { pose, match }: Player,
-      { lyingIn, settingOf }: Known,
-      seconds: number,
+      { lyingIn, settingOf, portalNear }: Known,
+      epochNow: number,
     ): Priceable => {
       const { mannequins } = altered();
       const { taken: gone, asMatches } = finds();
@@ -148,14 +148,15 @@ export function worldHand(
       const room: Room = { n, x, y };
       const setting = match === null ? null : settingOf(room);
       const lies = gone.has(roomKey(room)) ? null : lyingIn(room);
-      const plan =
-        setting === null ? null : mannequinIn(setting, n, seconds, mannequins);
       return {
         find:
           lies === null
             ? null
             : { ...lies, as: asMatches ? 'match' : 'matchbox' },
-        feet: plan === null ? null : mannequinFeet(plan.chance),
+        chest:
+          setting === null
+            ? null
+            : mannequinMet({ setting, epochNow, portalNear, mannequins }, pose),
       };
     },
     /** Whether a press at `aim` may go ahead, as far as the player's purse goes. */
