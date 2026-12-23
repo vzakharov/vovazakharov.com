@@ -1,0 +1,91 @@
+{
+  "total": {
+    "inputTokens": 4,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 44143,
+    "cacheReadTokens": 158422,
+    "outputTokens": 2159,
+    "thinkingTokens": 1858,
+    "responses": 2,
+    "costUsd": 0.019252520000000002
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-23T12:44:36.670Z",
+    "contextTokens": 103142,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 40428,
+      "cacheReadTokens": 58997,
+      "outputTokens": 1754,
+      "thinkingTokens": 1509,
+      "responses": 1,
+      "costUsd": 0.00955277
+    }
+  },
+  "sessionId": "f2244058-b8ce-54dc-bef3-99d876fd9b2f",
+  "branch": "claude/nice-rubin-hibt6g",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "bla",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKnBH3mRqQpvzxCwozq",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-23T12:44:30.108Z",
+  "lastResponseAt": "2026-12-23T12:44:36.670Z",
+  "pricesAsOf": "2026-11-03",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 4,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 44143,
+    "cacheReadTokens": 158422,
+    "outputTokens": 2159,
+    "thinkingTokens": 1858,
+    "responses": 2,
+    "costUsd": 0.019252520000000002
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 44143,
+      "cacheReadTokens": 158422,
+      "outputTokens": 2159,
+      "thinkingTokens": 1858,
+      "responses": 2,
+      "costUsd": 0.019252520000000002
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 1,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".prettierignore": 5,
+    ".html": 217,
+    ".md": 2405,
+    ".ts": 529,
+    ".json": 29,
+    ".tsx": 506,
+    ".scss": 197
+  }
+}
