@@ -10,7 +10,6 @@ export {
   WALL_Q,
 } from './model/beds';
 export { BEACH, heardFrom, SOUNDING_ISLAND } from './model/island';
-export { type Loop, whole } from './model/loop';
 export {
   indoors,
   type Layer,

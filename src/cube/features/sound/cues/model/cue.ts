@@ -4,6 +4,7 @@ import { clamp01 } from '@/scene/shared/lib/ease';
 
 import type { Vec3 } from '@/gpu/shared/view';
 
+import { MATCHES } from '@/cube/shared/backend-protocol';
 import type {
   Ladder,
   Limb,
@@ -16,10 +17,13 @@ import type { InRoom } from '@/cube/entities/world';
 
 import { breath, grunt, jump, landing, swallow } from './body';
 import { knock, pill, ring, shrinking, stepsAway, thud } from './fixture';
-import { footstep } from './footstep';
+import { kill } from './kill';
 import { rung } from './ladder';
+import { blowOut, matchbox, strike } from './match';
+import { gift } from './reward';
 import { splash } from './splash';
 import { creak, mew, pop, rustle, scrape } from './stirs';
+import { stride } from './stride';
 
 /** How far to an ear's right a sound is. */
 type Sided = {
@@ -83,7 +87,15 @@ export type SoundCue =
   | { kind: 'breath'; effort: number }
   | { kind: 'grunt' }
   | { kind: 'shrink' }
+  /** `left`, of the hundred matches a new box holds. */
+  | { kind: 'matchbox'; left: number }
+  | { kind: 'strike'; catches: boolean }
+  | { kind: 'blow-out' }
+  | { kind: 'gift' }
+  | { kind: 'kill' }
   | (Roomed & { kind: RoomCue });
+
+/** How many matches a new box holds. */
 
 /** Seconds the shrink is heard for. */
 export const SHRINK_SECONDS = 3;
@@ -102,7 +114,7 @@ export function samplesOf(
   switch (cue.kind) {
     case 'step':
     case 'footfall': {
-      return footstep(cue.footing, cue.strength, seed, rate);
+      return stride(cue.footing, cue.strength, seed, rate);
     }
     case 'jump': {
       return jump(seed, rate);
@@ -130,6 +142,21 @@ export function samplesOf(
     }
     case 'shrink': {
       return shrinking(SHRINK_SECONDS, seed, rate);
+    }
+    case 'matchbox': {
+      return matchbox(cue.left / MATCHES, seed, rate);
+    }
+    case 'strike': {
+      return strike(cue.catches, seed, rate);
+    }
+    case 'blow-out': {
+      return blowOut(seed, rate);
+    }
+    case 'gift': {
+      return gift(seed, rate);
+    }
+    case 'kill': {
+      return kill(seed, rate);
     }
     case 'ring': {
       return ring(seed, rate);
@@ -197,6 +224,11 @@ const GAINS: Record<Exclude<SoundCue['kind'], RoomCue | 'footfall'>, number> = {
   breath: 0.35,
   grunt: 0.5,
   shrink: 0.6,
+  matchbox: 0.4,
+  strike: 0.5,
+  'blow-out': 0.35,
+  gift: 0.22,
+  kill: 0.6,
 };
 
 /** Room sides at which a room's sound has lost half its level. */

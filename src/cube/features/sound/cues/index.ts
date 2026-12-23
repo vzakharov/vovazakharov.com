@@ -5,3 +5,4 @@ export {
   type SoundCue,
   voicedOf,
 } from './model/cue';
+export { plasticStep } from './model/stride';

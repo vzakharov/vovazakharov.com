@@ -5,7 +5,7 @@ const WINDOW = 2048;
 const HOP = 512;
 
 /** In-place radix-2 transform of `re`, `im`, whose length is a power of two. */
-function transform(re: Float64Array, im: Float64Array): void {
+export function transform(re: Float64Array, im: Float64Array): void {
   const n = re.length;
   for (let i = 1, j = 0; i < n; i += 1) {
     let bit = n >> 1;

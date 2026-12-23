@@ -1,5 +1,6 @@
 import type { Hushing } from '@/kernel/shared/typings';
 
+import { isWhole, type Loop } from '../../dsp';
 import {
   type Beds,
   EASE,
@@ -7,7 +8,6 @@ import {
   FILTER_EASE,
   HUM_Q,
   type Layer,
-  type Loop,
   MUFFLED,
   OPEN_AIR,
   type OutsideMix,
@@ -15,34 +15,8 @@ import {
   WALL_Q,
 } from '../../outdoors';
 
-/** Milliseconds of a frame the loops' rendering may take, and samples a go. */
-const BUDGET = 4;
-const PIECE = 8192;
-
 /** Seconds a layer takes to come in once its loops are whole, and to go. */
 const FADE = 1.5;
-
-/**
- * Renders `beds` a few milliseconds at a time until every loop is whole, the
- * layers in their order, so the surf is ready first. Returns how to stop.
- */
-export function renderInPieces(beds: Beds): () => void {
-  const waiting = SOUND_LAYERS.flatMap((layer) => beds[layer]);
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const work = (): void => {
-    const until = performance.now() + BUDGET;
-    while (waiting.length > 0 && performance.now() < until) {
-      if (waiting[0]?.render(PIECE) ?? true) waiting.shift();
-    }
-    timer = waiting.length > 0 ? setTimeout(work) : undefined;
-  };
-  work();
-  return () => {
-    clearTimeout(timer);
-  };
-}
-
-const isWhole = (loop: Loop): boolean => loop.render(0);
 
 /** One layer sounding: its level in each ear. */
 type Sounding = {

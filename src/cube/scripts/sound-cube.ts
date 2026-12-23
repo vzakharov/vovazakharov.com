@@ -1,13 +1,13 @@
 /**
- * The sound's test bench: renders what the cube's outside sounds like, and the
- * one-shot cues, to files a person can listen to and pictures and numbers an
+ * The sound's test bench: renders what the cube's outside sounds like, the
+ * bodies in its rooms, and the one-shot cues, to files a person can listen to and pictures and numbers an
  * agent can check — a stereo WAV and a spectrogram for every scene and cue, a
  * plot of each scene's loudness against what the water is doing, and a
  * report of levels printed and written beside them.
  *
  *   pnpm sound:cube                  # into tmp/cube-sound/
  *   pnpm sound:cube --out some/dir
- *   pnpm sound:cube --only waking    # one scene, or `cues`
+ *   pnpm sound:cube --only waking    # one scene, `bodies`, or `cues`
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -34,6 +34,8 @@ import {
   whole,
 } from '@/cube/features/sound';
 
+import { heardIn, MIX_RATE } from './lib/body-mix';
+import { BODY_SCENES } from './lib/body-scenes';
 import { cueTakes } from './lib/cue-takes';
 import { plotPicture, pngOf, spectrogramPicture } from './lib/picture';
 import { type Scenes, scenesOf } from './lib/sound-scenes';
@@ -50,6 +52,7 @@ import {
 import { stereoWavOf } from './lib/stereo-wav';
 
 import { flag } from '@/kernel/scripts/lib/argv';
+import { inTurn } from '@/scene/scripts/lib/in-turn';
 
 const RATE = 32_000;
 
@@ -196,7 +199,41 @@ function take(
   ];
 }
 
-function main(): void {
+/** The scenes of bodies `only` names, rendered, drawn and measured. */
+async function bodies(out: string, only: string | undefined) {
+  const report = ['', '# Bodies'];
+  const names = new Set(only?.split(',') ?? ['bodies']);
+  const asked = Object.entries(BODY_SCENES).filter(
+    ([name]) => names.has('bodies') || names.has(name),
+  );
+  await inTurn(asked, async ([name, scene]) => {
+    const [left, right] = await heardIn(scene);
+    writeFileSync(
+      path.join(out, `${name}.wav`),
+      stereoWavOf(left, right, MIX_RATE),
+    );
+    const both = mid(left, right);
+    writeFileSync(
+      path.join(out, `${name}-spectrum.png`),
+      pngOf(spectrogramPicture(spectrogramOf(both, MIX_RATE), 1200, 420)),
+    );
+    const [l, r, all] = [left, right, both].map((ear) => levelOf(ear));
+    report.push(
+      `- ${name} — ${scene.told}: ${fixed(all?.rms ?? 0)} dBFS rms, peaks ${fixed(l?.peak ?? 0)} and ${fixed(r?.peak ?? 0)}`,
+    );
+  });
+  return report;
+}
+
+/** Whether `only` asks for nothing out of doors. */
+const inBodies = (only: string): boolean =>
+  only
+    .split(',')
+    .every((name) =>
+      ['cues', 'bodies', ...Object.keys(BODY_SCENES)].includes(name),
+    );
+
+async function main(): Promise<void> {
   const out = flag('out') ?? 'tmp/cube-sound';
   const only = flag('only');
   mkdirSync(out, { recursive: true });
@@ -220,7 +257,9 @@ function main(): void {
     }
   }
 
-  if (only !== 'cues') {
+  report.push(...(await bodies(out, only)));
+
+  if (only === undefined || !inBodies(only)) {
     const scene = SOUNDING_ISLAND;
     const beds = bedsOf(pathHash('0'));
     for (const layer of SOUND_LAYERS)
@@ -256,4 +295,4 @@ function main(): void {
   process.stdout.write(text);
 }
 
-main();
+await main();

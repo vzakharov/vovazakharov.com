@@ -1,5 +1,4 @@
-import { CYCLE } from '../../dsp';
-import { type Loop, turning } from './loop';
+import { CYCLE, type Loop, turning } from '../../dsp';
 
 /** Seconds the cube's hum takes to fall an octave: thirty octaves an hour. */
 const FALLS_IN = 120;

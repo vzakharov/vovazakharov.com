@@ -34,6 +34,13 @@ const CUES: readonly SoundCue[] = [
   { kind: 'breath', effort: 0.5 },
   { kind: 'grunt' },
   { kind: 'shrink' },
+  { kind: 'matchbox', left: 100 },
+  { kind: 'matchbox', left: 3 },
+  { kind: 'strike', catches: false },
+  { kind: 'strike', catches: true },
+  { kind: 'blow-out' },
+  { kind: 'gift' },
+  { kind: 'kill' },
   ...ROOM_CUES.map((kind) => ({ kind, from: HERE, loud: 1, seed: 5 })),
 ];
 
