@@ -174,3 +174,7 @@ are to be safe from them.)
 > btw, I just "died", and I don't think the game started, I just popped up in a random location (this is unrelated to cheated_to, I wasn't using it)
 
 > btw, what will happen with already frozen "hunters" (assuming they freeze in spot but remain "beings") once the "keep chasing" deploy rolls out? do they start chasing?
+
+> > a hunter now vanishes about six seconds after death
+>
+> hm, not sure what this means, but they were supposed to walk back to their original positions, no?
