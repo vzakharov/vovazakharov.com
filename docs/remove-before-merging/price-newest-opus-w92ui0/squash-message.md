@@ -25,14 +25,15 @@ aimless intruders hardly harms the model it keeps teaching, while one
 team that aims ruins it, and the damage follows how busy a route has
 become.
 In the demo, following the crowd still pays, which the paper reports as
-a flaw. The conversation it all came out of is published beside it.
+a flaw. The conversations it all came out of are published beside it.
 
 A second paper is what makes the first one's preamble, plot style and
 table code shared, under research/shared. A figure can now set a
 screenshot in both color schemes, and vet checks every paper's tables
 against its log. /tend-prose now names the curse of knowledge, prose
 written for someone who sat through the chat, and has a reader with no
-history check what goes outside.
+history check what goes outside. /justasking marks a question as
+asking for no change.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

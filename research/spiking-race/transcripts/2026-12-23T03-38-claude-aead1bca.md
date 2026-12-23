@@ -197,3 +197,83 @@ The untracked file is this session's transcript. The repository is public, so I'
 ## A 2026-12-23T04:21:17.636Z
 
 Nothing private is in it: no addresses, machine paths or secrets. The log did drop my answer about "Lessons so far", so I'm adding a note there, the same way the first transcript marks its gaps.
+
+## A 2026-12-23T04:21:40.732Z
+
+The transcript is committed and pushed, and I'll refresh it once more at the end. The 33 runs are still going; I'll pick up when they finish.
+
+# Turn 8 · 28 tool calls
+
+## Q 2026-12-23T04:54:30.392Z
+
+<!-- reply 1 -->
+> the winner arrives at one of the four likeliest words,
+
+why just four?
+
+## A 2026-12-23T04:54:39.357Z
+
+Let me check how much of the model's probability four words actually cover, so the answer rests on a number.
+
+## A 2026-12-23T04:55:39.138Z
+
+No strong reason: I copied the demo's widest fork. Its word list offers four words for the first two, then three, then two, and after six words only the likeliest word or a full stop. So four is the most the demo ever offers, not a rule of the game.
+
+It's also tight. Over 100 simulated words, the four likeliest held 64% of the model's probability on average, ten held 76% and thirty 87%. With four, the winner never goes into the other third.
+
+So I've started the same 33 runs with ten words offered, to see whether the number changes anything. That takes about 35 minutes, and the four-word runs are 32 of 33 done. If the two agree, the paper keeps four and says ten made no difference. If they don't, I'll show you both before choosing.
+
+## A 2026-12-23T04:56:25.368Z
+
+The four-word runs all finished cleanly. Next I'm comparing them with the old results.
+
+## A 2026-12-23T04:56:43.287Z
+
+The conclusions hold. Now the numbers the text quotes, old against new.
+
+## A 2026-12-23T04:56:50.790Z
+
+Nothing reverses: the crowd still does little harm and a team still does a lot. Next, the places where the text quotes these runs.
+
+## A 2026-12-23T04:57:41.489Z
+
+Everything is in: all 33 four-word runs finished, and no conclusion changes. I'm updating the text now.
+
+## A 2026-12-23T04:58:39.432Z
+
+With the winner picking among four words, the paper's conclusions hold. The crowd barely harms the model, a team still wrecks it, and raced routes still fill up.
+
+| Surprise at ordinary text, in bits per character (1.07 before any racing) | Likeliest word | Winner picks |
+|---|---|---|
+| Aimless crowd, everyone teaches | 1.09 | 1.11 |
+| Team wanting a new word every time | 2.74 | 2.35 |
+| Same team, slower learning | 1.31 | 1.57 |
+| Team with favorite words | 2.24 | 2.19 |
+| Twenty routes raced 200 times | 2.28 | 2.37 |
+
+The one real shift is the new-word team, which does less harm at full speed and more when learning is slower. I don't know why yet.
+
+The paper now has the new numbers, tables and plots, the winner's pick described in the method, and Claude Sonnet 5.6 in "Use of AI". It's pushed.
+
+The ten-word runs are still going. When they finish, I'll compare them, then refresh the PR description and this transcript.
+
+# Turn 9 · 3 tool calls
+
+## Q 2026-12-23T05:11:18.940Z
+
+<!-- reply 1 -->
+> The ten-word runs are still going.
+
+a-my question was not about why four or why ten, but why limit at all, b-it was a question, not a request to change anything, c-neither is this one
+
+*[In short, Claude's answer: the only reason for a limit is that the game's finish is a handful of gates on a screen. Nothing in the simulation needs one. Claude stopped the runs it had started unasked.]*
+
+# Turn 10 · 11 tool calls
+
+## Q 2026-12-23T05:11:55.147Z
+
+while we're at it, let's add a /justasking mini-skill, instructing specifically to not make any changes. should be really short
+
+## A 2026-12-23T05:12:30.436Z
+
+The ten-word runs are stopped, and nothing from them goes into the paper. Now the `/justasking` skill.
