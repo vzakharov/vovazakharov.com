@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import sys
 from dataclasses import replace
@@ -11,11 +12,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-from lib.ledger_branch import LedgerError, append_row, run
+from estimate import parts_of
+from lib.branch_lines import branch_lines
+from lib.estimate_model import Estimate, checked, latest
+from lib.ledger_branch import REMOTE_REF, append_row, git, ledger_rates, run
 from lib.prices import PriceTable, parse_prices, rate_key
-from lib.rows import SessionCost, parse_session_cost, row_text
+from lib.rows import ROOT, SessionCost, fold_posts, parse_session_cost, read_pending_words, row_text
 from lib.shape import ShapeError, camel, json_lines, read_count, read_object, read_string, required
 from lib.tally import BILLED_AT, Tally, billable_tokens, cost_of
+from lib.words import OperatorWords, count_words
 
 
 def instant(text: Optional[str], where: str) -> str:
@@ -156,6 +161,54 @@ def imported(text: str, prices: PriceTable, *, branch: Optional[str] = None,
     )
 
 
+def rollout_words(text: str) -> int:
+    """Count only the human message event, never its response_item copy."""
+    words = None
+    for where, _, record in json_lines(text, "Codex"):
+        if record.get("type") not in ("session_meta", "event_msg"):
+            continue
+        payload = record["payload"]
+        if record["type"] == "session_meta":
+            source = payload.get("source")
+            if isinstance(source, dict) and "subagent" in source:
+                raise ShapeError("Exclude the parent brief. Supply --chat-words for a subagent.")
+        elif payload.get("type") == "user_message":
+            message = required(read_string, payload, "message", where)
+            if message.lstrip().startswith(("<", "# AGENTS.md instructions")):
+                raise ShapeError("Wrapped message. Supply --chat-words for the operator's own words.")
+            words = (words or 0) + count_words(message)
+    if words is None:
+        raise ShapeError("No user_message events. Supply --chat-words from the thread.")
+    return words
+
+
+def describe_work(row: SessionCost, text: str, args: argparse.Namespace) -> None:
+    """Fill the same estimate and contribution fields the landing check reads."""
+    if not args.subject or not args.part:
+        raise ShapeError("Give --subject and at least one --part together.")
+    parts = parts_of(args.part)
+    if any(not math.isfinite(part.hours) for part in parts):
+        raise ShapeError("Hours must be finite.")
+    if len({(part.grade, part.role) for part in parts}) != len(parts):
+        raise ShapeError("Combine hours for each grade and role in one --part.")
+    row.estimate = checked(Estimate(
+        at=datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        subject_line=args.subject.strip(), parts=parts,
+    ), ledger_rates(REMOTE_REF), "the estimate")
+    chat = args.chat_words if args.chat_words is not None else rollout_words(text)
+    if chat < 0:
+        raise ShapeError("Negative --chat-words")
+    row.operator_words = OperatorWords(chat=chat, review=0)
+    fold_posts(row, "review", read_pending_words("review", row.session_id))
+    fold_posts(row, "thread", read_pending_words("thread", row.session_id))
+    if args.work_head is None and git("branch", "--show-current").strip() != row.branch:
+        raise ShapeError("Different checkout. Supply --work-head with the session's last commit.")
+    head = git("rev-parse", "--verify", "--end-of-options", (args.work_head or "HEAD") + "^{commit}").strip()
+    row.branch_lines = branch_lines(ROOT, head)
+    if row.branch_lines is None:
+        raise ShapeError("Fetch origin/main to count the branch's lines.")
+
+
 def reconcile(before: str, incoming: str) -> str:
     """Retain the ledger's annotations when replacing a thread with a longer export."""
     old, new = parse_session_cost(before), parse_session_cost(incoming)
@@ -170,13 +223,24 @@ def reconcile(before: str, incoming: str) -> str:
     if new.prices_as_of != old.prices_as_of:
         raise ShapeError("A different price table would re-price the existing row")
     prs = sorted(set(old.prs + new.prs))
+    if new.total == old.total and new.estimate is None and prs == old.prs:
+        return before
+    old.prs = prs
+    if new.estimate is not None:
+        # A re-import of the same work must not create a timestamp-only commit.
+        if old.estimate is None or replace(new.estimate, at=old.estimate.at) != old.estimate:
+            old.estimate = latest(old.estimate, new.estimate)
+        old.branch_lines = new.branch_lines
+        old.operator_words = new.operator_words
+        fold_posts(old, "review", old.review_posts, new.review_posts)
+        fold_posts(old, "thread", old.thread_posts, new.thread_posts)
     if new.total == old.total:
-        return before if set(new.prs).issubset(old.prs) else row_text(replace(old, prs=prs))
+        return row_text(old)
     return row_text(replace(
         old, total=new.total, own_turns=new.own_turns, by_rate=new.by_rate,
         first_response_at=min(old.first_response_at, new.first_response_at),
         last_response_at=new.last_response_at, prices_as_of=new.prices_as_of,
-        prs=prs, warnings=new.warnings,
+        warnings=new.warnings,
     ))
 
 
@@ -189,15 +253,23 @@ def main() -> None:
     parser.add_argument("--ttl", choices=["30m", "12h"], default="30m", help="cache write lifetime")
     parser.add_argument("--at", help="fallback timestamp, including UTC offset")
     parser.add_argument("--pr", type=int)
+    parser.add_argument("--subject", help="conventional commit subject for this thread, up to 72 characters")
+    parser.add_argument("--part", nargs=4, action="append", metavar=("HOURS", "GRADE", "ROLE", "WHY"),
+                        help="human work estimate, one part per role and grade")
+    parser.add_argument("--chat-words", type=int, help="operator's words when the rollout cannot count them")
+    parser.add_argument("--work-head", help="commit to measure when importing from another checkout")
     parser.add_argument("--append", action="store_true", help="push this row to origin/cost-ledger")
     args = parser.parse_args()
     try:
         prices = parse_prices(Path(__file__).with_name("prices.json").read_text(encoding="utf-8"))
-        row = imported(args.export.read(), prices, branch=args.branch, model=args.model, speed=args.speed,
+        source = args.export.read()
+        row = imported(source, prices, branch=args.branch, model=args.model, speed=args.speed,
                        ttl=args.ttl, at=args.at, pr=args.pr)
+        if any(value is not None for value in (args.subject, args.part, args.chat_words, args.work_head)):
+            describe_work(row, source, args)
         text = row_text(row)
         print(append_row(text, reconcile=reconcile) if args.append else text, end="\n" if args.append else "")
-    except (ValueError, LedgerError, OSError) as error:
+    except (ValueError, RuntimeError, OSError) as error:
         parser.error(str(error))
 
 

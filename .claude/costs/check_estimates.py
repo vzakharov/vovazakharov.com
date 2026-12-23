@@ -11,8 +11,8 @@ the trunk already carries is left alone, since many predate estimates.
 
 Short means a key the current writer writes that the row lacks, or a null in a
 field `unfilled` names, which an older writer could leave empty.
-`estimate.py set --session` rewrites a row in the current shape, so the fix for
-both is that one command.
+`estimate.py set --session` rewrites a row in the current shape. Missing
+Codex word and line counts need the original export and work revision.
 
 Stdlib only — Python 3.9+.
 """
@@ -108,6 +108,11 @@ def running_estimate(session_id: str) -> Optional[Estimate]:
 
 
 def fix_for(session_id: str, running: Optional[str]) -> str:
+    if session_id.startswith("codex-"):
+        return (
+            "Follow .claude/rules/costs-codex-import.md with the full export for "
+            f"{session_id[6:]}, --subject and --part. Check the word and line counts before --append."
+        )
     named = "" if session_id == running else f" --session {session_id}"
     return (
         'python3 .claude/costs/estimate.py set --subject "<type>: <what the session did>"'
@@ -158,11 +163,12 @@ def main() -> int:
         for session_id, keys in short.items():
             print(f"{PROG}:   {session_id} lacks {', '.join(keys)}:", file=sys.stderr)
             print(f"{PROG}:     {fix_for(session_id, running)}", file=sys.stderr)
-        print(
-            f"{PROG}: `set` rewrites the row in the current shape; give it the parts `estimate.py show --session`"
-            " prints, and a subject where it has none.",
-            file=sys.stderr,
-        )
+        if any(not key.startswith("codex-") for key in short):
+            print(
+                f"{PROG}: `set` rewrites the row in the current shape; give it the parts `estimate.py show --session`"
+                " prints, and a subject where it has none.",
+                file=sys.stderr,
+            )
     if missing:
         print(f"{PROG}: {len(missing)} session(s) on this branch have no human-hour estimate.", file=sys.stderr)
         for session_id, what in missing.items():
