@@ -1,8 +1,8 @@
 /**
  * Plays a mannequin's whole story in the browser, against the cube's Worker
- * on this machine: a matchbox taken and a match of it struck, a mannequin set alight, followed
- * through a portal, put out on the shower floor, hunting and killing whoever
- * lit it; then once more with the page closed for the kill. The clock leaps
+ * on this machine: a matchbox taken and a match of it struck, a mannequin set
+ * alight, followed through a portal, put out on the shower floor, hunting and
+ * killing whoever lit it; then once more with the page closed for the kill. The clock leaps
  * between the scenes and goes slowly in them, since a page with no GPU draws
  * two frames a second and moves a body at most 0.1 s in each.
  *
@@ -162,7 +162,16 @@ async function lit(
   );
   await page.press('Digit1');
   await until(worldNow() + 1000);
+  // The row fades on the page's clock, which nothing slows.
+  await page.evaluate(
+    'for (const told of document.getAnimations()) { told.pause(); told.currentTime = 500; }',
+    z.unknown(),
+  );
   await shoot(page, 'the-row');
+  await page.evaluate(
+    'for (const told of document.getAnimations()) told.play();',
+    z.unknown(),
+  );
   await until(worldNow() + 2500);
   await shoot(page, 'the-mannequin');
   await page.press('KeyE');

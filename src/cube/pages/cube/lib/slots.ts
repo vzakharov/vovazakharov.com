@@ -1,6 +1,6 @@
 import type { Matchbox } from '@/cube/shared/backend-protocol';
 
-/** How many matchboxes have a key: the first a player found, each its number's. */
+/** How many matchboxes have a key: the first a player found. */
 export const SLOTS = 9;
 
 /** The key that takes out the box `index` places after the first, null for one past the keys. */

@@ -72,9 +72,8 @@ function offeredTo(
  * The hand's dealings with the world of `link`, frame by frame: what lies and
  * stands around it to put itself to, whether a press may, the one question an
  * act asks, its answer, the matchbox that is out, the match that is struck, and
- * what to show. `show`
- * hears of that only when it changes, and `signIn` of a press that takes an
- * account, by a player without one.
+ * what to show. `show` hears of that only when it changes, and `signIn` of a
+ * press that takes an account, by a player without one.
  */
 export function worldHand(
   link: WorldLink,

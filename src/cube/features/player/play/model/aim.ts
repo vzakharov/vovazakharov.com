@@ -62,9 +62,9 @@ export const NONE_AROUND: Around = { sign: null, find: null, chest: null };
 export type Pressable = Partial<Doors> & Around & { shelf: Shelf | null };
 
 /**
- * What of `pressable` a body with `match` in its hands, if any, can press: with
- * a box out and none of it struck it takes a find, and nothing else, and only a
- * match it `canLight` with does anything to a mannequin.
+ * What of `pressable` a body with `match` in its hands, if any, can press: a
+ * pill and a phone want both hands free, a find any but a struck match in them,
+ * and a mannequin a match it `canLight` with.
  */
 const pressableWith = (
   match: InHand | null,

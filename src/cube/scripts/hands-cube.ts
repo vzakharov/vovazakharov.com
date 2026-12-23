@@ -1,6 +1,6 @@
 /**
  * Shoots the matchbox and what hands do with it, on the dev server: a box
- * lying on a crate, a barrel and the floor, from across the room and from
+ * lying on a crate, a lab bench and the floor, from across the room and from
  * arm's length; one being taken, as a sheet; a match put to a mannequin, on a
  * light floor and on a dark one, as a sheet and in four frames whole; the same
  * match thrown away; one lit alone in the dark, down to its end; and the
@@ -88,7 +88,7 @@ const COLUMNS = 6;
 /** What lies where, and so what it lies on. */
 const LYING = [
   { what: 'crate', n: 6, up: 0.8 },
-  { what: 'barrel', n: 7, up: 0.88 },
+  { what: 'bench', n: 11, up: 0.9 },
   { what: 'floor', n: 5, up: 0 },
 ] as const;
 
@@ -149,12 +149,15 @@ async function lying({ shoot, prompt }: CubePage): Promise<void> {
   });
 }
 
-/** The frames of a box taken shot whole: seconds from when it left where it lay. */
-const HELD = [
-  { what: 'in-hand', from: 0.5 },
-  { what: 'opening', from: 1.15 },
-  { what: 'open', from: 1.8 },
-] as const;
+/** The frames of a find taken shot whole: seconds from when it left where it lay. */
+const HELD = {
+  matches: [{ what: 'in-hand', from: 0.5 }],
+  matchbox: [
+    { what: 'in-hand', from: 0.5 },
+    { what: 'opening', from: 1.15 },
+    { what: 'open', from: 1.8 },
+  ],
+} as const;
 
 /** Takes `find`, as frames named after `name`. */
 async function taking(
@@ -179,7 +182,7 @@ async function taking(
       }),
     );
   if (SHEETS) await sheet(frame(`${name}.webp`), frames, COLUMNS);
-  await inTurn(HELD, async ({ what, from }) => {
+  await inTurn(HELD[find.as], async ({ what, from }) => {
     const looked = played.find(
       ({ act }) =>
         act?.act === 'pocketing' &&

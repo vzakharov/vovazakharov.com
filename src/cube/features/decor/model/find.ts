@@ -36,13 +36,14 @@ const LEFT_ON: ReadonlySet<Thing> = new Set<Thing>([
 ]);
 
 /**
- * How many rooms there are to one with something to find in it, on
- * every floor: five minutes' walk, at five seconds a room.
+ * How many rooms there are to one with a find in it, on every floor: five
+ * minutes' walk, at five seconds a room.
  */
 export const ONE_ROOM_IN = 60;
 
-/** What share of finds are matchboxes, and the most matches one of either kind is. */
+/** What share of finds are matchboxes. */
 const BOXES = 0.35;
+/** The most matches there are in a find of each kind. */
 const MOST = { matchbox: 10, matches: 3 } as const;
 
 /** How many spots are tried on a room's things, and then on its floor. */
