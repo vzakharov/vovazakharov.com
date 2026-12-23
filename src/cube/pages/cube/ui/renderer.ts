@@ -24,18 +24,17 @@ import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Laddered } from '@/cube/entities/island';
 import { SKY_METRES } from '@/cube/widgets/outdoors';
 
-import type { Scenery } from '../lib/mesh';
 import type { OutsideLens } from '../lib/outside-lens';
 import { createUniforms, type FlameLit, uniformsOf } from '../lib/uniforms';
-import { type Boards, createBoardTextures } from './board-textures';
+import { createBoardTextures } from './board-textures';
 import { watchLoss } from './device-loss';
-import { type Drawn, drawnOf as drawnOn, drawRuns } from './drawn';
 import { FRAME_STAGES, type FrameStage } from './frame-stages';
 import { outsideOnce } from './outside';
 import { createPortalPass, type PortalPass, type Through } from './portal-pass';
 import { createPrograms, type Preparing, type SourceOf } from './programs';
 import { createReflection } from './reflection';
 import { beginScene, type Cleared } from './scene-pass';
+import { createStage, type Stage } from './stage';
 import { createUnderlay } from './underlay';
 
 /** What one frame is seen from and when, and what shows where nothing is. */
@@ -61,6 +60,8 @@ type Shot = SeenAt &
      * does. A drowsy eye sees none.
      */
     through: Through | null;
+    /** The rooms drawn: one that `stage` made, or, where none is given, the renderer's own. */
+    stage?: Stage;
   };
 
 /**
@@ -74,17 +75,12 @@ export type Drawing = CanDispose & Timed<FrameStage>;
 
 export type Renderer = Drawing &
   Preparing & {
-    /** Replaces the rooms drawn. */
-    upload: (scenery: Scenery) => void;
-    /**
-     * Replaces what moves among the rooms, drawn with them; its floors must be
-     * prepared, as an uploaded room's are.
-     */
-    uploadMoving: (scenery: Scenery, walkers: Scenery) => void;
+    /** The rooms drawn where a shot names no others. */
+    own: Stage;
+    /** Another stage, empty, for whoever asks to dispose of. */
+    stage: () => Stage;
     /** Replaces the rooms through a portal door, as `PortalPass.upload` has it. */
     uploadBeyond: PortalPass['upload'];
-    /** Replaces the boards, drawn after the rooms. */
-    uploadBoards: (boards: readonly Boards[]) => void;
     /**
      * Resolves once the outside can be drawn and seen through its own lens;
      * rejects with the compiler's words on a shader that does not compile.
@@ -140,15 +136,13 @@ export async function createRenderer(
     minFilter: 'linear',
   });
 
-  const drawnOf = (
-    scenery: Scenery,
-    kind: 'faces' | 'boards' | 'walkers',
-  ): Drawn | null => drawnOn(device, scenery, (n) => programOf(n)[kind]);
-
-  let rooms: Drawn | null = null;
-  let moving: Drawn | null = null;
-  let walkers: Drawn | null = null;
-  let boards: Array<Drawn & { group: GPUBindGroup }> = [];
+  const stage = (): Stage =>
+    createStage(
+      device,
+      programOf,
+      createBoardTextures(device, layouts.board, sampler),
+    );
+  const own = stage();
   const bloom = createBloom(device);
   /** The scene pass's targets, and the rooms' drawn whole over the outside. */
   const reflection = createReflection(device);
@@ -167,47 +161,13 @@ export async function createRenderer(
     /** The commit the page was built from, telling a tab open since an older deploy apart. */
     build: () => process.env.NEXT_PUBLIC_COMMIT ?? 'dev',
   });
-  const textures = createBoardTextures(device, layouts.board, sampler);
-
-  /** The rooms, what moves in them and the boards, seen through `group`. */
-  const drawRooms = (pass: GPURenderPassEncoder, group: GPUBindGroup) => {
-    pass.setBindGroup(0, group);
-    if (rooms !== null) drawRuns(pass, rooms);
-    if (moving !== null) drawRuns(pass, moving);
-    for (const board of boards) {
-      pass.setBindGroup(1, board.group);
-      drawRuns(pass, board);
-    }
-    if (walkers !== null) drawRuns(pass, walkers);
-  };
 
   return {
     adapter: `${adapter.info.vendor} ${adapter.info.architecture}`.trim(),
     prepare,
-    upload: (scenery) => {
-      const next = drawnOf(scenery, 'faces');
-      rooms?.buffer.destroy();
-      rooms = next;
-    },
-    uploadMoving: (scenery, people) => {
-      const next = drawnOf(scenery, 'faces');
-      moving?.buffer.destroy();
-      moving = next;
-      walkers?.buffer.destroy();
-      walkers = drawnOf(people, 'walkers');
-    },
+    own,
+    stage,
     uploadBeyond: portal.upload,
-    uploadBoards: (next) => {
-      const made = next.flatMap((board) => {
-        const drawn = drawnOf(board.scenery, 'boards');
-        return drawn === null
-          ? []
-          : [{ ...drawn, group: textures.groupOf(board) }];
-      });
-      for (const { buffer } of boards) buffer.destroy();
-      boards = made;
-      textures.keepOnly(new Set(next.map(({ id }) => id)));
-    },
     prepareOutside: outside.prepare,
     draw: ({
       viewProjection,
@@ -222,6 +182,7 @@ export async function createRenderer(
       seconds,
       hour,
       handLight,
+      stage: rooms = own,
     }) => {
       const full = pick(canvas, 'width', 'height');
       // Out of doors the eye wakes on all it sees; indoors only the outside,
@@ -297,7 +258,7 @@ export async function createRenderer(
         const stamp = stamps?.stamp('scene', true);
         const pass = beginScene(encoder, { ...shot, stamp }, repeat);
         layers?.behind(pass);
-        if (!split) drawRooms(pass, sceneGroup);
+        if (!split) rooms.draw(pass, sceneGroup);
         if (through !== null && beyond !== null) {
           portal.lay(pass, beyond, seen.viewProjection, through.opening);
         }
@@ -308,7 +269,7 @@ export async function createRenderer(
         reflection.run(
           encoder,
           seen,
-          walkers !== null,
+          rooms.isWalked(),
           stamps?.stamp('mirrors'),
           repeat,
         ),
@@ -323,12 +284,12 @@ export async function createRenderer(
         ? encodeRepeats(repeats, (repeat) => {
             const pass = beginScene(encoder, { ...sharpShot, clear }, repeat);
             underlay.draw(pass, resolved, whole, full);
-            drawRooms(pass, wholeUniforms.group);
+            rooms.draw(pass, wholeUniforms.group);
             pass.end();
             return sharp.run(
               encoder,
               whole,
-              walkers !== null,
+              rooms.isWalked(),
               undefined,
               repeat,
             );
@@ -367,10 +328,8 @@ export async function createRenderer(
     dispose: () => {
       timer?.dispose();
       outside.dispose();
-      rooms?.buffer.destroy();
-      moving?.buffer.destroy();
+      own.dispose();
       depth.dispose();
-      walkers?.buffer.destroy();
       sharpDepth.dispose();
       reflection.dispose();
       sharp.dispose();
@@ -381,8 +340,6 @@ export async function createRenderer(
       bloom.dispose();
       wholeUniforms.buffer.destroy();
       lowUniforms.buffer.destroy();
-      for (const { buffer } of boards) buffer.destroy();
-      textures.dispose();
       device.destroy();
     },
   };

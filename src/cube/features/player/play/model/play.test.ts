@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  arrivedOn,
   DEEPEST_FLOOR,
   DROP,
   eyeInFrame,
@@ -36,7 +37,7 @@ import {
   use,
 } from '../../play.test-kit';
 import { LAND_AT, LAND_SPEED, LANDING_TIME } from './fall';
-import { arrivedOn, play } from './play';
+import { play } from './play';
 import { SHRINK_TIME, SMALL } from './shrink';
 
 const cuesOf = (played: readonly Player[]): Array<Cue['cue']> =>

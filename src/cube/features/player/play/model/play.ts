@@ -1,6 +1,11 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { DEEPEST_FLOOR, descend, type Pose } from '@/cube/entities/world';
+import {
+  arrivedOn,
+  DEEPEST_FLOOR,
+  descend,
+  type Pose,
+} from '@/cube/entities/world';
 
 import {
   type Acting,
@@ -50,22 +55,6 @@ import {
   onHole,
 } from './fall';
 import { scaleAt, SHRINK_TIME, SMALL } from './shrink';
-
-/**
- * A whole body arriving on floor `n` by no hole: in the middle of its
- * north-west room, looking east.
- */
-export const arrivedOn = (n: number): Pose => ({
-  n,
-  x: 0n,
-  y: 0n,
-  u: 0.5,
-  v: 0.5,
-  eyeAbove: EYE_HEIGHT,
-  scale: 1,
-  yaw: 0,
-  elevation: 0,
-});
 
 /** `pose` standing on the floor below, straight under where it stood, as a body of that floor. */
 const below = (pose: Pose): Pose => ({

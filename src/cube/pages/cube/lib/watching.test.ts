@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { roomKey } from '@/cube/entities/world';
-import { arrivedOn } from '@/cube/features/player';
+import { arrivedOn, roomKey } from '@/cube/entities/world';
 
 import { throughSlabs, watchedFrom } from './watching';
 

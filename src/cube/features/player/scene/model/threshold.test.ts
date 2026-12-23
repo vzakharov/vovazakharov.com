@@ -3,7 +3,12 @@ import { describe, it } from 'node:test';
 
 import { ROOM_DOORWAY, yawToRoom } from '@/cube/shared/cube-boundary';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
-import { isOutside, type Pose, type Walls } from '@/cube/entities/world';
+import {
+  arrivedOn,
+  isOutside,
+  type Pose,
+  type Walls,
+} from '@/cube/entities/world';
 
 import { type Abroad, abroad, steppingOut } from '../../abroad/index.test-only';
 import {
@@ -12,7 +17,6 @@ import {
   STILL,
   walk,
 } from '../../body/index.test-only';
-import { arrivedOn } from '../../play/index.test-only';
 import { INTRO_STAGE } from './intro-stage';
 import { EYE_OVER_SAND, roamingAt } from './roam';
 import { shotOf } from './scenes';
