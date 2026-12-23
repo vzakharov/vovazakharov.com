@@ -1,4 +1,5 @@
 @use '../../../../../styles/unseen';
+@use './lines';
 
 // The cube owns the whole screen, pinned over the page at the dynamic
 // viewport's height, every pointer and touch going to it.
@@ -111,9 +112,10 @@
   bottom: 5%;
 }
 
-// What a press would charge for, on a paper tag clear of the hands: its
-// corners cut on the left, where its string goes through.
+// What a press would charge for, on a paper tag clear of the hands.
 .tag {
+  @include lines.paper;
+
   position: fixed;
   top: 9%;
   left: 50%;
@@ -124,10 +126,8 @@
   background: radial-gradient(
     circle at 13px 50%,
     transparent 3px,
-    #e8d6a4 3.5px
+    lines.$paper 3.5px
   );
-  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 72%, 0 28%);
-  color: #2c1612;
   font:
     600 15px / 1.4 system-ui,
     sans-serif;
@@ -187,23 +187,10 @@
   touch-action: manipulation;
 }
 
-// The day's cubles, told once near the top and gone by itself.
+// A line gone by itself: the day's cubles, or where a death has left the player.
 .told {
-  position: fixed;
-  top: 18%;
-  left: 50%;
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  margin: 0;
-  transform: translateX(-50%);
-  color: rgb(255 255 255 / 92%);
-  text-align: center;
-  font:
-    600 17px / 1.4 system-ui,
-    sans-serif;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
-  pointer-events: none;
-  user-select: none;
+  @include lines.told;
+
   animation: told 7s ease-in-out forwards;
 }
 

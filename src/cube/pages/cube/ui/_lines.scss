@@ -1,0 +1,28 @@
+// What the lines laid over the walk share.
+
+$paper: #e8d6a4;
+
+// A price's paper, its corners cut on the left, where a string goes through.
+@mixin paper {
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 72%, 0 28%);
+  color: #2c1612;
+}
+
+// A line told near the top.
+@mixin told {
+  position: fixed;
+  top: 18%;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  transform: translateX(-50%);
+  color: rgb(255 255 255 / 92%);
+  text-align: center;
+  font:
+    600 17px / 1.4 system-ui,
+    sans-serif;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+  pointer-events: none;
+  user-select: none;
+}

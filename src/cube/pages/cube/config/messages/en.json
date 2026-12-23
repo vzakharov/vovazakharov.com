@@ -175,7 +175,8 @@
   },
   "told": {
     "gift": "{count} cubles for coming by today",
-    "home": "You are back in your own room"
+    "home": "You are back in your own room",
+    "spent": "Cubles spent: {spent}. Left: {left}."
   },
   "denials": {
     "signed-out": "Sign in first.",
