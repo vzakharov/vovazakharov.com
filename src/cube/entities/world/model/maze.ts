@@ -2,6 +2,7 @@ import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
+import { type Memo, memo } from './memo';
 import type { Cell } from './room';
 
 const blockKey = roll.key({
@@ -13,7 +14,7 @@ const blockKey = roll.key({
 
 /** A block's inner walls, named for the half of a midline each one sits in. */
 export const EDGES = ['north', 'east', 'south', 'west'] as const;
-type Edge = (typeof EDGES)[number];
+export type Edge = (typeof EDGES)[number];
 
 const edgeKey = roll.key(EDGES);
 
@@ -173,14 +174,24 @@ export function wallOf(partition: Partition, offset: bigint): Wall {
 export const centreEnd = ({ level, arm }: Partition): bigint =>
   runsOut(arm) ? 0n : halfOf(level) - 1n;
 
-/** The offset of `partition`'s native passage; null on the arm its block omits. */
+const passages = new WeakMap<RolledMaze, Memo<bigint | null>>();
+
+/**
+ * The offset of `partition`'s native passage; null on the arm its block
+ * omits. Kept while it stays in the cache: a doorway's search asks the same
+ * few partitions hundreds of times over.
+ */
 export function passageOf(
   rolled: RolledMaze,
   partition: Partition,
 ): bigint | null {
-  const { omit, door } = rolled.block.at(partition);
-  if (EDGES[omit] === partition.arm) return null;
-  return drawBelow(door.at(partition.arm), halfOf(partition.level));
+  const kept = passages.get(rolled) ?? memo<bigint | null>();
+  passages.set(rolled, kept);
+  return kept(partitionKey(partition), () => {
+    const { omit, door } = rolled.block.at(partition);
+    if (EDGES[omit] === partition.arm) return null;
+    return drawBelow(door.at(partition.arm), halfOf(partition.level));
+  });
 }
 
 const isOpen = (rolled: RolledMaze, { partition, offset }: Spot): boolean =>

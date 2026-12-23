@@ -23,7 +23,7 @@ import { themeOf } from '@/cube/entities/theme';
 import {
   fineOf,
   type Lying,
-  matchboxPriceOf,
+  matchPriceOf,
   maze,
   mazeDoored,
   planted,
@@ -182,12 +182,12 @@ async function lying({ shoot, prompt }: CubePage): Promise<void> {
     await shoot(frame(`lying-${what}-far.jpg`), eyeOn(room, at, 0.45, 0.3));
     await prompt({
       line: { says: 'take' },
-      tag: { on: 'matchbox', price: matchboxPriceOf(n) },
+      tag: { on: 'matchbox', price: matchPriceOf(n) },
     });
     await shoot(frame(`lying-${what}.jpg`), eyeOn(room, at, 0.15, 0.2));
     await prompt({
       line: { says: 'take' },
-      tag: { on: 'match', price: matchboxPriceOf(n) },
+      tag: { on: 'match', price: matchPriceOf(n) },
     });
     await shoot(frame(`lying-${what}-match.jpg`), eyeOn(room, at, 0.15, 0.2), {
       finds: { taken: [], asMatches: true },

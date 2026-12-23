@@ -1,7 +1,7 @@
 // The stuffs things in a room are made of, the same on every floor: a theme
 // draws its own walls, floor and ceiling and hands every other kind here.
 
-import super::core::{Surf, Material, toNearestSide, embossed, polished, matte, PLATE, HANDLE, METAL, WOOD, PLASTIC, FABRIC, GLASS, SCREEN, PAPER, FOLIAGE, RUBBER, SKIN, FLAME};
+import super::core::{Surf, Material, toNearestSide, embossed, polished, matte, glowing, PLATE, HANDLE, METAL, WOOD, PLASTIC, FABRIC, GLASS, SCREEN, PAPER, FOLIAGE, RUBBER, SKIN, FLAME};
 import package::gpu::shared::shader::hash::{valueNoise, fbm, unitOf, hashOf, cellHash};
 
 /// The face's paint, or `fallback` where it carries none.
@@ -82,13 +82,10 @@ fn stuff(s: Surf) -> Material {
         polished(painted(s, vec3f(0.6, 0.4, 0.3)) * (0.95 + 0.08 * fine), 0.2);
     }
     case FLAME: {
-      return
-        Material(
-          vec3f(0.02),
-          painted(s, vec3f(1.0, 0.5, 0.1)) * 1.6,
-          0.0,
-          vec3f(0.0),
-        );
+      // Painted paper lit from within: one flat colour, crumpled a little.
+      let pulp = 0.86 + 0.2 * valueNoise(s.uv * 60.0, 37u);
+      let lit = painted(s, vec3f(0.9, 0.3, 0.03)) * pulp;
+      return glowing(lit * 0.4, lit * 1.5);
     }
     default: {
       return matte(painted(s, vec3f(0.5, 0.5, 0.48)) * (0.92 + 0.1 * fine));

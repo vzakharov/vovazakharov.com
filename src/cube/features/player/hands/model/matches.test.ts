@@ -108,6 +108,7 @@ describe('taking a find', () => {
     assert.deepEqual(stagesOf(played), ['reaching', 'asking', 'raising']);
     assert.ok(played.every((player) => !holds(handsOf(player), 'paper')));
     assert.ok(played.some((player) => holds(handsOf(player), 'wood')));
+    assert.deepEqual(cuesOf(played), [{ cue: 'match', does: 'comes up' }]);
   });
 
   it('comes away empty when refused', () => {
@@ -198,7 +199,7 @@ describe('a match in the hands', () => {
     }
     assert.deepEqual(
       cuesOf(played).filter(({ cue }) => cue === 'match'),
-      [{ cue: 'match', does: 'goes out' }],
+      [{ cue: 'match', does: 'burns down' }],
     );
     assert.equal(lastOf(played).match, null);
   });
@@ -206,6 +207,7 @@ describe('a match in the hands', () => {
   it('goes out where the world has none', () => {
     const denied = play(lit, order('denied'), FRAME, allOpen, null);
     assert.equal(denied.match?.state, 'out');
+    assert.deepEqual(denied.cues, [{ cue: 'match', does: 'goes out' }]);
   });
 
   it('leaves the hands too full to take a thing', () => {

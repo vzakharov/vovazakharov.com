@@ -15,16 +15,16 @@ const CUTS_A_SECOND = 9;
 type Cut = {
   tipLean: number;
   bellyLean: number;
-  rises: number;
+  tallBy: number;
   spreads: number;
 };
 
 const CUTS: readonly [Cut, ...Cut[]] = [
-  { tipLean: 0.02, bellyLean: 0, rises: 1, spreads: 0.25 },
-  { tipLean: -0.16, bellyLean: 0.05, rises: 0.88, spreads: 0.29 },
-  { tipLean: 0.1, bellyLean: -0.05, rises: 1.12, spreads: 0.22 },
-  { tipLean: 0.22, bellyLean: 0.02, rises: 0.94, spreads: 0.27 },
-  { tipLean: -0.06, bellyLean: 0.03, rises: 1.06, spreads: 0.24 },
+  { tipLean: 0.02, bellyLean: 0, tallBy: 1, spreads: 0.25 },
+  { tipLean: -0.16, bellyLean: 0.05, tallBy: 0.88, spreads: 0.29 },
+  { tipLean: 0.1, bellyLean: -0.05, tallBy: 1.12, spreads: 0.22 },
+  { tipLean: 0.22, bellyLean: 0.02, tallBy: 0.94, spreads: 0.27 },
+  { tipLean: -0.06, bellyLean: 0.03, tallBy: 1.06, spreads: 0.24 },
 ];
 
 /** The papers a flame is cut from, back to front, each a share of the whole. */
@@ -68,7 +68,7 @@ const cutAt = (t: number): Cut =>
   CUTS[Math.floor(t * CUTS_A_SECOND) % CUTS.length] ?? CUTS[0];
 
 /** How strong a flame's light is `t` seconds after it caught: it steps as the flame does. */
-export const flickerAt = (t: number): number => 0.4 + 0.6 * cutAt(t).rises;
+export const flickerAt = (t: number): number => 0.4 + 0.6 * cutAt(t).tallBy;
 
 /**
  * A match's flame `high`, in the frame's own length, its foot at `foot`, as it
@@ -82,7 +82,7 @@ export function flameQuads(
 ): Quad[] {
   const cut = cutAt(t);
   return PAPERS.map(({ paint, size }, layer) => {
-    const h = high * size * cut.rises;
+    const h = high * size * cut.tallBy;
     const w = high * size * cut.spreads;
     const lean = cut.bellyLean * h;
     return cutOut(

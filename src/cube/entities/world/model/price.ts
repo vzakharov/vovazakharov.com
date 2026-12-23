@@ -6,9 +6,11 @@ const PER_FLOOR = 8;
 
 /**
  * `price` as a shop would put it: to two figures, and to the ten where that is
- * coarser, less one, so that it ends in nines.
+ * coarser, less one, so that it ends in nines. One under ten is only made
+ * whole: there the one off would be most of it, and off a match all of it.
  */
 function charming(price: number): number {
+  if (price < 10) return Math.round(price);
   const step = Math.max(10, 10 ** (Math.floor(Math.log10(price)) - 1));
   return Math.round(price / step) * step - 1;
 }
@@ -22,12 +24,11 @@ function charming(price: number): number {
 export const appreciated = (base: number, n: number): number =>
   charming(Math.max(base, (base * FLOOR_TWO_TIMES) / PER_FLOOR ** (n - 2)));
 
-const MATCHBOX_PRICE = 10;
+const MATCH_PRICE = 1;
 const LIGHTING_FINE = 50;
 
-/** What taking a matchbox on floor `n` costs, in whole cubles. */
-export const matchboxPriceOf = (n: number): number =>
-  appreciated(MATCHBOX_PRICE, n);
+/** What taking a match on floor `n` costs, in whole cubles, its matchbox included. */
+export const matchPriceOf = (n: number): number => appreciated(MATCH_PRICE, n);
 
 /** What setting a mannequin alight on floor `n` costs, in whole cubles. */
 export const fineOf = (n: number): number => appreciated(LIGHTING_FINE, n);

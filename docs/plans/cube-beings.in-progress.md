@@ -4,194 +4,11 @@ The lead's memory for a `/carte-blanche` run. Lead session
 `session_016Z4TKmf9KSe3Ceu91VpVF5`, branch `claude/cube-beings-9eppm0`, every
 agent on Opus, readers on Sonnet. No merge to `main`: a preview slot is enough.
 
-## The brief, verbatim
+## The operator's words
 
-> (but Opus, not Fable -- Fable isn't on 5.6 yet), most of it preparatory for
-> the "main event"
->
-> 1- shower happenings on the bathroom floor (13 -- it's bathroom right?)
->
-> 2- holdable inventory for logged in users
->
-> 3- one item, a matchbox with 100 matches, found rarely in crates and other
-> such relevant places (see which ones fit)
->
-> 4- the items are seeded like happenings, but they disappear from where they
-> were stored once taken (hence this is the first "player changes the world"
-> thing we're going to have)
->
-> 5- cubles become /100 their current value (i.e. 100 cubles = 1 usd, roughly)
->
-> 6- a logged in user gets 100 cubles at every first showup on a day, summing up
-> to max. 500 total
->
-> 7- taking a matchbox costs 10 cubles on lower floors (beneath the same
-> threshold where we have fixed room cost), more on higher ones. The "top floor
-> stuff more expensive" appreciation mechanic should be abstracted/DRY-ed out.
->
-> 8- riding along, the lowest price of a room falls to 100 cubles (instead of
-> 5=500 currently), but not on the same floor as now, but where the original
-> formula would make it 100.
->
-> 9- the player can die: "dying" brings you to the beginning of the game (from
-> the starting sequence), OR your closest purchased room, if any.
->
-> now, the main event:
->
-> the player can light up a manequin with a match, incurring a fine for this
-> (but the game must check whether their balance is enough, so it's not
-> "post-fine" but "pre-fine", so to speak). The fine amount is to be discussed,
-> but I imagine something like several tens on lower floors, appreciated
-> respectively.
->
-> The lighting-up mechanic should be simple: you see the match, make a
-> scratching motion on a matchbox (the fact that you have never actually picked
-> up a matchbox being an intentional bug-feature).
->
-> The manequin starts burning. Not graphically, I imagine an almost
-> papier-mache-like, discretely-colored flame props on its upper part, not
-> smoothly running but, again, cartoon-like.
->
-> It starts screaming (using our existing voicing mechanics) and flailing its
-> hands in the air, as it starts running (with the same speed as the player).
-> Running is animated (the animation should also be applied to other players'
-> running in multiplayer, which I think is now not, but just faster walking).
->
-> It runs as follows: randomly (but not like Brown's motion) if no open portal
-> is around, to the portal if there is one. The player can follow it (which is
-> part of why one would want to do that at all). Once across the portal, it
-> repeats, and so on, until it finds floor 13, and the shower happening, under
-> which it stands and extinguishes.
->
-> The game must trace several jumps ahead, but not overdoing it, aiming to get
-> either to 13 directly, or to any floor whose difference with 13 is divisible
-> by 7 (cf. jumping probabilities).
->
-> Once this is done, it starts following the player, its upper part
-> non-graphically burnt, at slightly-higher-than-walking speed, until it reaches
-> and kills him. Likewise, it can project several portal jumps ahead, in the
-> same fashion.
->
-> The player being offline doesn't stop them from being chased this way: the
-> being's motions (I suggest reclassifying happenings as "beings" once they
-> become part such, more active, part of the game) are tracked on the server, or
-> rather in a Durable Object, so nothing can stop it (at least for now). Once
-> the player is killed, it returns to its original position as a manequin, and
-> stays there. Its charring doesn't stay (so we don't have to remember this).
->
-> The killing should be scary, with a frightening face appearing on the
-> mannequin's face (which was blank throughout) just moments before it contacts
-> the player.
->
-> If the player is offline at the moment of killing, the first thing they see
-> when they "return" is the dying sequence -- so they can't just sit out the
-> jumpscare.
->
-> The mannequin being turned into a being is the second thing (besides the
-> matches) that change the state of the world. Both have to go through the flow
-> we discussed: first in cloudflare, synced to repo during the nightly.
->
-> Movements etc. of the being should be DRY compared to how we track movements
-> of the player.
-
-## Questions asked, and what is built until he answers
-
-1. **Where the showers are**: the bathroom stood on 43 and the attic on 13 when
-   this run began. Answered: on 13 (below).
-2. **Fine**: 50 cubles from floor 10 down, appreciating as rooms do.
-3. **The day's gift**: asked as a lifetime total of 500, answered otherwise
-   (below).
-4. **Browser wallets are dropped**, balances and rooms move to the server, and
-   `cube.giveCubles()` answers only on the preview Worker.
-5. **The "bug-feature"**: the match is in the right hand and the box simply
-   appears in the left. Asked with "a matchbox with matches left"; answered
-   below.
-
-He never saw the first asking, which went out in the middle of a turn: what he
-is to answer goes at a turn's end.
-
-On the money, the wallets and the matches:
-
-> > The 500 cubles of daily gifts is a lifetime total per account, not a cap
-> > that refills as you spend
->
-> not sure I understand, but I think the mechanics is pretty simple: every new
-> logon on a day, if balance <= 400, balance = balance+100. am I missing smth?
-
-> > Wallets kept in the browser go away. Balances and rooms move to the server,
->
-> yes; to the server and, on sync, to the repo. The
-> taking-it-from-repo-or-if-overriden-by-server (for any thing held in both)
-> part should be DRY
-
-> > you need a real matchbox with matches left
->
-> no need for "matches left" -- the matchbox is closed after all
-
-Then, on being told what was made of it:
-
-> > There are plenty of rooms down there, so I see no harm unless you do.
->
-> yeah, this is, in a way, to encourage building and "expanding" your rooms
-> (buying adjacent ones etc.).
->
-> we can introduce something like "no more than 15 replenishments a month), so a
-> person who's been playing for two weeks straight is encouraged to top-up for
-> real this time
-
-> > under each player's anonymous ID
->
-> "pseudonymous", if I remember correctly; your predecessors were quite set on
-> not calling them anonymous :)
-
-> > Matches: there's no count anywhere
->
-> hm; not, not really. you pick a match, you have exactly one match. You pick
-> 100, you have 100. Every time you spend it, it depletes. (Later on we'll add
-> more "spending" mechanics, the most obvious being providing light for a short
-> time in a dark room)
-
-On the fine, asked whether 50 is right:
-
-> let's artefact this with some dials; same for room price (all in one artefact)
-
-The page is https://claude.ai/artifact/Q6rTu2Dz134FjB2qhZjDzN, its source
-`docs/remove-before-merging/cube-beings-9eppm0/price-dials.artifact.html`. It
-adds one dial the code has no word for yet: how much of the rooms' rise a fine
-or a matchbox follows. Until he copies a line back, `price.ts` stands as built,
-all three at 100%.
-
-So:
-
-- **The gift**: at the first logon of a UTC day, 100 cubles to a balance of 400
-  or less, 15 times in any 30 days. Any 30 days and not a calendar month, or
-  somebody who starts on the 20th plays four weeks on gifts.
-- **Matches are counted, the box is not looked into**: what a player carries is
-  so many of a thing, matches being the one thing there is; a matchbox found is
-  100 more of them; a strike that lights something spends one. The count stands
-  in the inventory, never in the scene of the strike, where the box is closed.
-- **One ledger**: everything held in both places is one kind of entry, overlaid
-  one way (§ "Design").
-- **A public ID is pseudonymous, never "anonymous"**, in the copy, the privacy
-  policy and here: anonymous is only what is left once a player deletes their
-  key.
-
-On floors 13 and 43, with the board's grid of floors attached:
-
-> 13/43: so this cube board part is outdated?
-
-> was there any reasoning for swapping them?
-
-> I feel like floor 13 would make more sense here, symbolically so to speak, you
-> know?
-
-The attic on 13 had been his own pick in the portals' PR, #290 («where what is a
-pity to throw away is carried, over every house on the street»), the bathroom
-going to 43 for want of its place. So the two trade back: the **bathroom is
-13**, the attic 43, the garage stays on 7. The floors a multiple of 7 away are
-then 6, 20, 27, 34, 41, 48, 55, 62 — 6 being the first floor with portals, where
-random jumping gathers most, so a mannequin lit near the top is one likely jump
-from its shower with a player still behind it.
+The brief, the questions asked and answered, and every steer since are verbatim
+in `docs/remove-before-merging/cube-beings-9eppm0/operator-words.md`. A new one
+is quoted there, in a commit of its own, before anything changes for it.
 
 ## Design
 
@@ -219,10 +36,10 @@ from its shower with a player still behind it.
   gift, where they last stood, a death that waits, who a being hunts.
 - **What is carried is a count by kind** (`carries: { match: 87 }`), so that the
   uses to come — a match for light in a dark room — spend the same thing the
-  same way, and another matchbox is 100 more.
+  same way. `take` adds one match, and a matchbox to whoever has none.
 - **`appreciated(base, n)`** in `entities/world` is the one price curve:
-  `max(base, round(base · 10⁷ / 8^(n − 2)))`. Room base 100, matchbox 10,
-  fine 50. The floor from which it is flat is then 10 for all three.
+  `max(base, round(base · 10⁷ / 8^(n − 2)))`. Room base 100, a match 1, fine 50.
+  The floor from which it is flat is then 10 for all three.
 - **A being is an occupant of `Rooms`**, moved by the same `move`, sent as the
   same `Presence`, drawn by the same interpolated track as a player, with an
   optional `being` part (its state and since when). Its **course** — a polyline
@@ -251,8 +68,13 @@ from its shower with a player still behind it.
   it drops to the sand and comes — else `/cube` with no fragment is a refuge.
 - **A balance is never always on screen**: he said that "devaluates the game".
   The inventory opens on `I`, or a button on a touch screen.
-- **The strike**: the hands come up, a quick stroke of the mouse or finger (or
-  `E` again) strikes. The hint names the fine before it.
+- **The strike**: a match picked in the inventory comes up in the hands, and a
+  quick stroke of the mouse or finger (or `E` again) strikes it, anywhere. That
+  spends it (`strike`), and it burns 15 seconds, lighting a dark room a little
+  for whoever holds it. By a mannequin a price tag with the fine appears, and
+  holding the burning match to it is the `light`: the fine alone, for a player
+  whose struck match can still be burning. Two commands and not one, since most
+  matches will light nothing but a room.
 
 Layers: matchbox seeding goes in `features/decor` (it needs the furniture's
 place, and features cannot import each other), read by page and server alike.
@@ -344,8 +166,8 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
   - 100 cubles at the first `hello` of a UTC day to a balance of 400 or less, 15
     times in any 30 days.
   - `light` checks, in this order: signed in, alive, standing in that room or
-    one next to it, `mannequinIn`, a match carried, `fineOf` covered; then it
-    takes the fine and the match, writes the room's `mannequin` entry with no
+    one next to it, `mannequinIn`, a match of theirs still burning, `fineOf`
+    covered; then it takes the fine, writes the room's `mannequin` entry with no
     beat, and calls `Beings.ignite`.
   - `Rooms` carries beings on every floor and lets a page watch every floor;
     players still see each other from floor 7 and hear from floor 6.
@@ -356,24 +178,10 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
     on the preview alone.
 - **brain** — `src/cube-backend/features/beings/`. Pure modules first, then a
   `Beings` that keeps its rows in the object's SQL and plugs into `LiveCube`
-  once `world` is merged. The seam between the two:
-
-  ```ts
-  type Lit = { room: Room; beat: number; feet: Location; by: string };
-  type Beings = {
-    /** Inside `light`'s transaction. */
-    ignite: (lit: Lit, now: number) => void;
-    /** A signed-in player moved, went away or came back. */
-    whereabouts: (account: string, at: Location, now: number) => void;
-    /** On the object's alarm and while anyone watches; when to be called next. */
-    tick: (now: number) => number | null;
-  };
-  ```
-
-  It is given: the SQL, `show(id, Presence)` into `Rooms`, `watched(room)`,
-  `kill(account, Death)`, `settle(room, beat)`, and `showerIn` / the holes and
-  portals of `@/cube/entities/world` (a feature cannot import another app's
-  feature, so `showerIn` is passed in by `app`).
+  once `world` is merged. The seam is `Beings` and `Reach` in
+  `src/cube-backend/app/live/beings.ts`; a feature cannot import from `app`, so
+  it declares its own types, which those satisfy, and takes `showerIn` from
+  `Reach`.
 
 - **looks** — `src/cube/features/happenings/model/{figures,shower}.ts` and new
   files beside them, `src/cube/pages/cube/lib/{figures,visitors}.ts` and the
@@ -388,12 +196,30 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
   source that follows a body: the scream and the fire; the shower; the strike,
   the flare, a match that does not catch; the lunge's stinger; running
   footfalls.
-- **death** — `src/cube/features/player/scene/`, `pages/cube/lib/start.ts`: the
-  dying scene, the way back (nearest bought room, else the beach), a death that
-  waited. Starts once `looks` has its face and `hands` is out of the player's
-  files.
-- **ledger** — `GET /ledger`, the nightly workflow and `ledger` branch, baking,
-  folding, the privacy policy. Starts once `world` keeps its entries.
+- **death** (`looks`' session) — `src/cube/features/player/scene/`,
+  `pages/cube/lib/start.ts`, a new file beside `ui/walk-outside.ts`.
+  - The scene: the being that has hold of the player is in front of the camera
+    whichever way they looked, level, and its open mouth comes on until it fills
+    the frame («zooming maximally»); then black. `kill` is raised at the
+    contact.
+  - The way back: the nearest room they bought, by floor first and then by rooms
+    across it, stood in as `arrivedOn` stands; owning none, the game from its
+    start, asleep on the sand. The URL's address is the new place's, not the
+    place of death. `risen` is sent once the scene has been watched through.
+  - A death that waited is the first thing seen: a browser holding a session
+    waits for its `welcome` before the start menu, no longer than a few seconds,
+    and plays the scene at the death's own pose.
+- **ledger** (`world`'s session, after its three small items) — `GET /ledger`;
+  the nightly workflow, which commits the server's entries to a `ledger` branch
+  and publishes nothing; the build baking that file into the page in place of
+  `NOTHING_CHANGED`; a `hello` that names the baked `seq` and is answered with
+  what is later alone; the privacy policy. The object keeps every entry: a copy
+  in the repo is no reason to forget one, and dropping them would make the
+  repo's branch a database. A `schedule:` runs from the default branch only, so
+  until the merge it is proven by a dispatch.
+- **rehearsal** (`brain`'s session) — the whole chain in a browser against a
+  local Worker, and what it shows to be wrong: whom a being hunts, told to the
+  page so its head follows them, then an evening's play as a script.
 
 ## Team
 
@@ -406,13 +232,13 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 So five sessions at once, and a builder may start subagents. `death` and
 `ledger` wait for a session to finish and be archived.
 
-| Package | Branch                     | Session                            | State     |
-| ------- | -------------------------- | ---------------------------------- | --------- |
-| world   | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | in flight |
-| brain   | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | in flight |
-| looks   | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | in flight |
-| hands   | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | in flight |
-| sound   | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | in flight |
+| Package          | Branch                     | Session                            | State                                                         |
+| ---------------- | -------------------------- | ---------------------------------- | ------------------------------------------------------------- |
+| world, ledger    | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `b75320f12`; ledger handed out                      |
+| brain, rehearsal | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | merged at `ba53a7722`; rehearsal handed out                   |
+| looks, death     | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | merged at `d943618bb`; death handed out                       |
+| hands            | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `405918cd0`; looking at its frames                  |
+| sound            | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | merged at `895c6079d`; the phone that can be answered to come |
 
 ## DRY notes
 
@@ -425,8 +251,24 @@ So five sessions at once, and a builder may start subagents. `death` and
 
 ## Built, in flight, left
 
-- Built: this plan; the foundation (`af7e584c4`); the bathroom on 13, the attic
-  on 43, the board's grid put right.
-- In flight: the first wave — world, brain, looks, hands, sound.
-- Left: death, ledger, then the second wave (the island, the board's zones).
+- Built and wired, on preview slot 1 since `a34b5d52c`: the server holding the
+  world, the gift, finds, the match, the inventory, the fine; the mannequin that
+  burns, runs, is put out on 13, hunts and kills, offline too; its looks, gait,
+  voice and sounds; rooms' numbers.
+- Decided while wiring:
+  - the map shows players and no beings: a hunter on it would be a warning, and
+    the scream and the footsteps are the warning;
+  - one room in 60 holds a match, on every floor, five minutes' walk apart: at
+    one in 180 nobody would ever see the main event;
+  - every refusal's line is in one place, `denials`, whichever hand it is said
+    to;
+  - the page keeps a being anywhere within its own floor's reach of the server,
+    and a player only in the rooms it watches.
+- In flight: death, ledger, rehearsal, the phone.
+- Until death lands, a player killed stands where they fell and nothing answers
+  them, the server holding them dead.
+- Left: the island (second wave), the board's zones for accounts and presence,
+  `src/cube/CLAUDE.md`'s rules on what changes the world, the vet, the PR.
+- `check:masd` is red on `happenings/act`, which waits for his word on a
+  `masd-disable promotion` marker.
 - The muthur sync offer (one commit behind) has not been made yet.

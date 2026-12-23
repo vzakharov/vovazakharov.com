@@ -2,7 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { minus, times, type Vec3 } from '@/cube/entities/world';
 
-import { bearing, footOf, gazeAt, mixed } from './arm';
+import { bearing, footAt, gazeAt, gazeBetween } from './arm';
 import { NO_CUES } from './cue';
 import { rise } from './ease';
 import type { Acting, Player } from './player';
@@ -24,7 +24,7 @@ const SHORT = 0.008;
  */
 export function putTo(player: Player, chest: Vec3): Lighting {
   const { pose, match } = player;
-  const { yaw: way } = bearing(pose, footOf(chest));
+  const { yaw: way } = bearing(pose, footAt(chest));
   const to = minus(chest, times([Math.cos(way), 0, Math.sin(way)], SHORT));
   const { yaw, elevation } = pose;
   return {
@@ -82,7 +82,7 @@ export function lighting(
           : stage;
   const gaze =
     stage === 'striking' || stage === 'reaching'
-      ? mixed({ yaw, elevation }, aim, rise(t, 0, CARRY_TIME))
+      ? gazeBetween({ yaw, elevation }, aim, rise(t, 0, CARRY_TIME))
       : aim;
   const moved = { ...pose, ...gaze };
   return {

@@ -14,7 +14,7 @@ import {
   type Quad,
   roomKey,
 } from '@/cube/entities/world';
-import { POINTS_WITHIN } from '@/cube/features/happenings';
+import { type Firelight, POINTS_WITHIN } from '@/cube/features/happenings';
 
 import {
   acrossOf,
@@ -26,6 +26,7 @@ import {
   viewProjection,
 } from '../lib/camera';
 import { FIRST_ROOM, inEyeRoom, standsIn } from '../lib/eye-room';
+import { litFrom } from '../lib/firelight';
 import { floorsIn } from '../lib/mesh';
 import { OUTSIDE_LENS, type OutsideLens } from '../lib/outside-lens';
 import { airAt } from '../lib/palette';
@@ -33,6 +34,7 @@ import { shaderOf } from '../lib/shader';
 import type { HandLit } from '../lib/uniforms';
 import { build, type Finds, type Mesh, NOTHING_KNOWN } from './cube-mesh';
 import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
+import { fitCanvas } from './fit-canvas';
 import { goingOn } from './going-on';
 import { createPortalView } from './portal-view';
 import { openPortalsNear } from './portals-near';
@@ -42,7 +44,7 @@ import { createRenderer, type Renderer } from './renderer';
 /**
  * Draws the cube into `canvas` every animation frame from `options.start`,
  * moving the eye by `options.onFrame` and rebuilding the mesh whenever the
- * eye's room changes or `refresh` says a purchase has.
+ * eye's room changes or `refresh` says the world has.
  */
 export function mountCube(
   canvas: HTMLCanvasElement,
@@ -50,7 +52,7 @@ export function mountCube(
     start,
     others,
     copy,
-    bought,
+    lots,
     altered,
     finds,
     onFrame,
@@ -66,8 +68,9 @@ export function mountCube(
   let door: Ajar | null = null;
   /** The door the play hook's last call holds open. */
   let stagedDoor: Ajar | null = null;
-  /** What the play hook's last call put in the rooms. */
+  /** What the play hook's last call put in the rooms, and set burning there. */
   let staged: readonly Quad[] = [];
+  let stagedFires: readonly Firelight[] = [];
   /** The pill the play hook's last call took off its shelf. */
   let stagedTaken: InRoomOf | null = null;
   /** The flame in the hand: the play hook's last call's, and this frame's. */
@@ -91,7 +94,7 @@ export function mountCube(
   let movingDrawn = false;
   let renderer: Renderer | null = null;
   const timing = heldTiming(() => renderer);
-  /** Counts purchases, so a mesh built before one is rebuilt. */
+  /** Counts the world's changes, so a mesh built before one is rebuilt. */
   let generation = 0;
   /** Whether the door open shows another floor this instant, not the room behind it. */
   const leadsAway = (): boolean =>
@@ -127,7 +130,7 @@ export function mountCube(
 
   const portals = createPortalView({
     copy,
-    bought,
+    lots,
     finds,
     onError,
     renderer: () => (disposed ? null : renderer),
@@ -144,7 +147,7 @@ export function mountCube(
     key: string,
     opened: Ajar | null,
   ): Promise<void> => {
-    const mesh = await build(target, copy, bought(), opened, null, leadsAway());
+    const mesh = await build(target, copy, lots(), opened, null, leadsAway());
     const off = takenKey();
     const lying = findsNow();
     const scenery = mesh.faces(taken, lying);
@@ -195,7 +198,6 @@ export function mountCube(
     const { lenses, mesh } = built;
     const instant = now();
     const clock = clockAt(instant);
-    const { seconds } = clock;
     const plaques = mesh.plaques(instant);
     if (plaques.key !== uploadedPlaques) {
       renderer.uploadBoards([...mesh.boards, ...plaques.boards]);
@@ -209,12 +211,15 @@ export function mountCube(
     );
     onHeard(heard, outdoor?.outside ?? pose);
     const leaf = mesh.leaf(door);
-    const walkers = others?.draw(mesh.rooms, lenses, seconds) ?? [];
+    const walkers = others?.draw(mesh.rooms, lenses, instant);
     const inRooms = [...moving, ...leaf, ...staged, ...quads, ...plaques.cords];
     const shown = inRooms.filter(({ room }) => lenses.has(room.n));
-    const active = shown.length > 0 || walkers.length > 0;
+    const active = shown.length > 0 || (walkers?.quads.length ?? 0) > 0;
     if (active || movingDrawn) {
-      renderer.uploadMoving(mesh.stood(shown), mesh.stood(walkers));
+      renderer.uploadMoving(
+        mesh.stood(shown),
+        mesh.stood(walkers?.quads ?? []),
+      );
       movingDrawn = active;
     }
     const { width, height } = canvas;
@@ -238,18 +243,14 @@ export function mountCube(
     const glance = { ...seen, door, leaf, at, frame: built.pose, mesh };
     const portal =
       outdoor === null
-        ? portals.through({
-            ...glance,
-            epochMs: instant,
-            others,
-            seconds,
-          })
+        ? portals.through({ ...glance, epochMs: instant, others })
         : null;
     others?.view(mesh.rooms, portal?.rooms);
     renderer.draw({
       ...seen,
       handLight,
       through: portal,
+      fire: litFrom(built.pose, [...stagedFires, ...(walkers?.fires ?? [])]),
       clear: airAt(depth),
       detail: quality.detail(),
       waking: outdoor !== null,
@@ -270,13 +271,8 @@ export function mountCube(
     firstFrame.resolve();
   };
 
-  // Assigning a canvas's size clears it, so only a change is assigned.
   const resize = (): void => {
-    const ratio = quality.ratioFor(outdoorsNext());
-    const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
-    const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
-    if (canvas.width !== width) canvas.width = width;
-    if (canvas.height !== height) canvas.height = height;
+    fitCanvas(canvas, quality.ratioFor(outdoorsNext()));
   };
 
   const tick = (time: number): void => {
@@ -334,6 +330,7 @@ export function mountCube(
       next,
       {
         moving: among = [],
+        fires = [],
         lens = null,
         taken: off = null,
         finds: found = null,
@@ -348,6 +345,7 @@ export function mountCube(
       stagedLight = lit;
       handLight = lit;
       staged = among;
+      stagedFires = fires;
       stagedTaken = off;
       stagedFinds =
         found === null ? null : { ...found, taken: new Set(found.taken) };

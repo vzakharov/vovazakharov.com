@@ -19,6 +19,9 @@ export const parseWorld = (json: unknown): World => worldSchema.parse(json);
 
 export type Quarter = { qx: 0 | 1; qy: 0 | 1 };
 
+/** A thing of one quarter of a room's slab: its hole. */
+export type InQuarter = { quarter: Quarter };
+
 /** The middle of a hole in `quarter`, in its room's frame. */
 export const holeMiddle = ({ qx, qy }: Quarter): InRoom => ({
   u: (qx + 0.5) / 2,

@@ -8,7 +8,7 @@ import {
   unit,
 } from '@/cube/entities/world';
 
-import { canTouch, footOf, gazeAt, mixed } from './arm';
+import { canTouch, footAt, gazeAt, gazeBetween } from './arm';
 import { type Cue, NO_CUES } from './cue';
 import { hump, rise } from './ease';
 import type {
@@ -24,7 +24,7 @@ import { viewOf } from './view';
 
 /** Whether a body at `pose`, in `shelf`'s room, can take its pill. */
 export const canTake = (pose: Pose, shelf: Shelf): boolean =>
-  canTouch(pose, footOf(pillOn(shelf).centre));
+  canTouch(pose, footAt(pillOn(shelf).centre));
 
 /**
  * How far off the gaze, in radians, a shelf must be to be out of the eye's
@@ -133,12 +133,12 @@ function gazeOfTaking(act: Taking & { actFor: number }): Gazing {
   const { stage, actFor: t, aim, yaw, elevation } = act;
   const resting = { yaw, elevation };
   const eyes = { ...aim, elevation: EYES_ELEVATION };
-  if (stage === 'reaching') return mixed(resting, aim, rise(t, 0, 0.4));
+  if (stage === 'reaching') return gazeBetween(resting, aim, rise(t, 0, 0.4));
   if (stage === 'inspecting') {
-    return mixed(aim, eyes, rise(t, 0.05, raiseOf(act)));
+    return gazeBetween(aim, eyes, rise(t, 0.05, raiseOf(act)));
   }
   if (stage === 'swallowing') {
-    const back = mixed(eyes, resting, rise(t, 0, TO_MOUTH));
+    const back = gazeBetween(eyes, resting, rise(t, 0, TO_MOUTH));
     const tilt = hump(t, [
       TO_MOUTH - 0.2,
       TO_MOUTH + 0.05,
@@ -148,8 +148,8 @@ function gazeOfTaking(act: Taking & { actFor: number }): Gazing {
     return { ...back, elevation: back.elevation + HEAD_BACK * tilt };
   }
   return t < PUT_BACK
-    ? mixed(eyes, aim, rise(t, 0, PUT_BACK * 0.8))
-    : mixed(aim, resting, rise(t, PUT_BACK + 0.05, PUT_BACK + COME_AWAY));
+    ? gazeBetween(eyes, aim, rise(t, 0, PUT_BACK * 0.8))
+    : gazeBetween(aim, resting, rise(t, PUT_BACK + 0.05, PUT_BACK + COME_AWAY));
 }
 
 /** Whether `player` holds its pill before its eyes, waiting to be told what to do with it. */

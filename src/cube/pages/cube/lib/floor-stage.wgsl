@@ -44,6 +44,20 @@ fn surfOf(in: Varying) -> Surf {
   return s;
 }
 
+/// What a burning body's fire adds to a point of `albedo`. Nothing shades it,
+/// so past a wall it still reaches what faces it, and it dies out a little
+/// over a room away.
+fn firelight(in: Varying, normal: vec3f, albedo: vec3f) -> vec3f {
+  let to = (uniforms.fire.xyz - in.position) * ROOM.x;
+  let d2 = dot(to, to);
+  let span = max(1.0 - d2 / (1.7 * ROOM.x * ROOM.x), 0.0);
+  let facing = max(dot(normal, to) / sqrt(d2 + 1e-6), 0.0);
+  return
+    albedo
+      * vec3f(2.6, 1.02, 0.2)
+      * (uniforms.fire.w * facing * span * span / (0.6 + 0.35 * d2));
+}
+
 /// A match's light on something white a metre off, facing it.
 const MATCHLIGHT = vec3f(1.0, 0.5, 0.18);
 
@@ -59,6 +73,11 @@ fn matchlit(s: Surf, m: Material) -> vec3f {
   let facing = max(dot(normalize(s.normal + m.relief), to / sqrt(d2)), 0.0);
   // The hands that hold it are too close for the law that lights a room.
   return m.albedo * MATCHLIGHT * (uniforms.glow.w * facing / (0.35 + d2));
+}
+
+/// What the fire near by and the match in hand add to `m` at `s`.
+fn flamelit(in: Varying, s: Surf, m: Material) -> vec3f {
+  return firelight(in, s.normal, m.albedo) + matchlit(s, m);
 }
 
 /// A point as the scene pass writes it: its light and how far off it is,
@@ -87,7 +106,7 @@ fn fragmentMain(in: Varying) -> Scene {
   if (s.kind == OWNED) {
     m = ownedMark(s, m);
   }
-  return sceneOf(s, themeLight(s, m) + matchlit(s, m));
+  return sceneOf(s, themeLight(s, m) + flamelit(in, s, m));
 }
 
 /// A walker leaves the room's light and distance intact behind it. The
@@ -95,7 +114,9 @@ fn fragmentMain(in: Varying) -> Scene {
 @fragment
 fn walkerFragment(in: Varying) -> @location(1) vec4f {
   let s = surfOf(in);
-  return vec4f(themeLight(s, themeMaterial(s)), -s.far);
+  let m = themeMaterial(s);
+  let light = themeLight(s, m) + firelight(in, s.normal, m.albedo);
+  return vec4f(light, -s.far);
 }
 
 @fragment
@@ -103,5 +124,5 @@ fn boardFragment(in: Varying) -> Scene {
   let drawn = textureSample(board, boardSampler, in.tex).rgb;
   let s = surfOf(in);
   let m = matte(pow(drawn, vec3f(2.2)));
-  return sceneOf(s, themeLight(s, m) + matchlit(s, m));
+  return sceneOf(s, themeLight(s, m) + flamelit(in, s, m));
 }

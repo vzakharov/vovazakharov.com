@@ -11,32 +11,50 @@ import {
   planted,
   type Pose,
   roomKey,
+  settingOf,
   type Whereabouts,
 } from '@/cube/entities/world';
-import type { Cue } from '@/cube/features/player';
+import { type Cue, plantedWalls } from '@/cube/features/player';
 import {
   BEACH,
   bearingOf,
+  bodiesHeard,
   createSoundscape,
   heardFrom,
   type SoundCue,
   SOUNDING_ISLAND,
 } from '@/cube/features/sound';
-import { lineFor, type Moment, utter, voiceOf } from '@/cube/features/voice';
+import {
+  lineFor,
+  mannequinCries,
+  type Moment,
+  utter,
+  voiceOf,
+} from '@/cube/features/voice';
 
+import { beingsHeard, showersNear } from '../lib/bodies-near';
 import { FIRST_ROOM } from '../lib/eye-room';
+import type { Body } from '../lib/visitors';
 import { rolledTraits } from './cube-mesh';
 import type { Heard } from './going-on';
 
 /** What the ear hears: the body's own cues, and the rooms' sounds. */
 export type Hearing = CanDispose & {
   footfall: (cue: SoundCue) => void;
-  /** A frame's cues, of the body now at `at`. */
-  body: (cues: readonly Cue[], at: Whereabouts) => void;
+  /** A frame's cues, of the body now at `at`, at `nowMs` since the epoch. */
+  body: (cues: readonly Cue[], at: Whereabouts, nowMs: number) => void;
   /** A frame's share of the outside, for an eye at `at` at `nowMs` since the epoch. */
   outside: (at: Whereabouts, nowMs: number) => void;
-  /** A frame's room sounds, for an ear at `pose` at `nowMs` since the epoch. */
-  rooms: (heard: readonly Heard[], pose: Pose, nowMs: number) => void;
+  /**
+   * A frame's room sounds, for an ear at `pose` at `nowMs` since the epoch: the
+   * rooms' own, the beings' among `bodies`, and the showers', seen or not.
+   */
+  rooms: (
+    heard: readonly Heard[],
+    bodies: readonly Body[],
+    pose: Pose,
+    nowMs: number,
+  ) => void;
 };
 
 /** The rate the voice is said at. */
@@ -51,6 +69,9 @@ const OUTSIDE_EVERY = 50;
 /** Seconds a room sound's key is remembered after it began. */
 const KEY_SECONDS = 60;
 
+/** The rooms are out of earshot of the island. */
+const NO_BODIES = { beings: [], showers: [] };
+
 const word = pathHash(planted.seed);
 
 /** How the place an eye is in sounds, and the body's size in it. */
@@ -60,10 +81,25 @@ function placeOf(at: Whereabouts): { sound: Sound; scale: number } {
   return { sound, ...pick(at, 'scale') };
 }
 
-/** The body's cue as the soundscape plays it, or null where it is said. */
+/**
+ * What each thing a match does sounds like: its strike has the flare in it, and
+ * the flame and its end are the burning match's own.
+ */
+const MATCH_SOUNDS = {
+  'comes up': { kind: 'match-found' },
+  rasps: { kind: 'strike', catches: true },
+  flares: null,
+  'burns down': null,
+  'goes out': { kind: 'blow-out' },
+} as const satisfies Record<
+  Extract<Cue, { cue: 'match' }>['does'],
+  SoundCue | null
+>;
+
+/** The body's cue as the soundscape plays it, or null where it is said, or heard some other way. */
 function soundOf(cue: Cue, place: Sound): SoundCue | null {
-  if (cue.cue === 'say' || cue.cue === 'match') return null;
-  if (cue.cue === 'matchbox') return { kind: 'pill' };
+  if (cue.cue === 'say') return null;
+  if (cue.cue === 'match') return MATCH_SOUNDS[cue.does];
   if (cue.cue === 'step') {
     const { strength, ground } = cue;
     return { kind: 'step', strength, footing: ground ?? place.footing };
@@ -87,6 +123,11 @@ function soundOf(cue: Cue, place: Sound): SoundCue | null {
  */
 export function hear(canvas: HTMLCanvasElement): Hearing {
   const scape = createSoundscape();
+  const following = bodiesHeard(scape, mannequinCries(VOICE_RATE));
+  // A shower asks a room for its walls and its word, never for its hole.
+  const showers = showersNear((room) =>
+    settingOf(plantedWalls, rolledTraits, room, null),
+  );
   const unlock = (): void => {
     scape.unlock();
   };
@@ -96,6 +137,8 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
   const played = new Map<string, number>();
   /** When the outside was last read, on the page's own clock. */
   let outsideRead = -Infinity;
+  /** When the match in hand was lit, null once it is out before its time. */
+  let struckAt: number | null = null;
   /** Whether the last shrink said was the first. */
   let afterFirst = false;
 
@@ -110,12 +153,16 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
     footfall: (cue) => {
       scape.cue(cue);
     },
-    body: (cues, at) => {
+    body: (cues, at, nowMs) => {
       const { sound: place, scale } = placeOf(at);
       scape.setPlace(place, scale);
       for (const cue of cues) {
         const sound = soundOf(cue, place);
         if (sound !== null) scape.cue(sound);
+        if (cue.cue === 'match') {
+          if (cue.does === 'flares') struckAt = nowMs;
+          if (cue.does === 'goes out') struckAt = null;
+        }
         if (cue.cue !== 'say') continue;
         const { moment } = cue;
         // The shrink right after the first is said as the second.
@@ -126,13 +173,14 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
       }
     },
     outside: (at, nowMs) => {
+      if (isOutside(at)) following.hear({ ...NO_BODIES, struckAt }, nowMs);
       const tick = performance.now();
       if (tick - outsideRead < OUTSIDE_EVERY) return;
       outsideRead = tick;
       const { seconds } = clockAt(nowMs);
       scape.setOutside(heardFrom(SOUNDING_ISLAND, at, seconds), seconds);
     },
-    rooms: (heard, pose, nowMs) => {
+    rooms: (heard, bodies, pose, nowMs) => {
       const now = nowMs / 1000;
       for (const [key, began] of played) {
         if (now - began > KEY_SECONDS) played.delete(key);
@@ -156,8 +204,21 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
           Math.max(0, now - sinceEpoch),
         );
       }
+      following.hear(
+        {
+          beings: beingsHeard(pose, bodies),
+          showers: showers(
+            pose,
+            bodies.map(({ at }) => at),
+            nowMs / 1000,
+          ),
+          struckAt,
+        },
+        nowMs,
+      );
     },
     dispose: () => {
+      following.dispose();
       canvas.removeEventListener('pointerdown', unlock);
       globalThis.removeEventListener('keydown', unlock);
       scape.dispose();

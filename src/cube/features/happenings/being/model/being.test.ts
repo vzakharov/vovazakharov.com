@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { BEING_STATES } from '@/cube/shared/backend-protocol';
+import type { Quad, Vec3 } from '@/cube/entities/world';
+
+import { IDLING } from '../../figure';
+import { firelightOf, type Someone, someoneAt } from './being';
+
+const SINCE = 1_800_000_000_000;
+const room = { n: 7, x: 5n, y: 5n };
+const body: Someone = {
+  room,
+  feet: [0.5, 0, 0.5],
+  yaw: 0.4,
+  scale: 1,
+  going: { footfalls: 3.3, swiftness: 0.7 },
+  watches: null,
+};
+
+type State = (typeof BEING_STATES)[number];
+const being = (
+  state: State,
+  age: number,
+  others: Partial<Someone> = {},
+): Quad[] =>
+  someoneAt(
+    { ...body, ...others, being: { state, since: SINCE } },
+    SINCE + 1000 * age,
+  );
+const burnt = (quads: Quad[]) =>
+  quads.filter(({ surface }) => surface === 'flame').length;
+const heights = (quads: Quad[]) =>
+  quads.flatMap(({ corners }) => corners).map(([, up]: Vec3) => up);
+
+/** How near a lunging face comes to its prey's eye `away` from its feet. */
+const nearest = (away: number) => {
+  const eye: Vec3 = [0.5 + away, 0.32, 0.5];
+  const face = being('lunging', 2, { watches: eye })
+    .filter(({ surface }) => surface === 'flame')
+    .flatMap(({ corners }) => corners);
+  return Math.min(
+    ...face.map(([x, y, z]) => Math.hypot(x - eye[0], y - eye[1], z - eye[2])),
+  );
+};
+
+describe('a being', () => {
+  it('is the same for whoever looks at one instant, in every state', () => {
+    for (const state of BEING_STATES) {
+      assert.deepEqual(being(state, 3.21), being(state, 3.21));
+    }
+  });
+
+  it('is a few hundred quads at its most', () => {
+    for (const state of BEING_STATES) {
+      for (let age = 0; age < 30; age += 0.37) {
+        const { length } = being(state, age);
+        assert.ok(length < 700, `${state} at ${age}: ${length} quads`);
+      }
+    }
+  });
+
+  it('burns in poses, still between two of them', () => {
+    const standing = { going: IDLING };
+    const flame = (age: number) =>
+      firelightOf(
+        { ...body, ...standing, being: { state: 'lit', since: SINCE } },
+        SINCE + 1000 * age,
+      )?.shines;
+    const strengths = new Set(
+      Array.from({ length: 100 }, (_, at) => flame(5 + at / 100)),
+    );
+    assert.ok(strengths.size > 2 && strengths.size < 10);
+  });
+
+  it('goes out tongue by tongue under the water, and gives no light after', () => {
+    let last = Infinity;
+    for (let age = 0; age < 12; age += 0.25) {
+      const left = burnt(being('doused', age));
+      assert.ok(left <= last, `${left} flames at ${age} after ${last}`);
+      last = left;
+    }
+    assert.equal(last, 0);
+    const out = { ...body, being: { state: 'doused', since: SINCE } } as const;
+    assert.ok(firelightOf(out, SINCE));
+    assert.equal(firelightOf(out, SINCE + 12_000), null);
+    assert.equal(firelightOf(body, SINCE), null);
+  });
+
+  it('keeps its soot, waist up only, through the hunt', () => {
+    const paints = (state: State, age: number) =>
+      new Set(being(state, age).map(({ paint }) => paint));
+    const soot = paints('hunting', 0);
+    assert.ok(soot.size > 2);
+    assert.deepEqual(paints('hunting', 90), soot);
+    const plain = someoneAt(body, SINCE).slice(0, 6);
+    assert.deepEqual(
+      new Set(
+        being('hunting', 9)
+          .slice(0, 6)
+          .map(({ paint }) => paint),
+      ),
+      new Set(plain.map(({ paint }) => paint)),
+    );
+  });
+
+  it('bares its eyes first, and its mouth only close to its prey', () => {
+    const at = (away: number) =>
+      burnt(being('lunging', 2, { watches: [0.5 + away, 0.32, 0.5] }));
+    assert.equal(burnt(being('hunting', 2)), 0);
+    assert.equal(burnt(being('lunging', 0)), 0);
+    const [eyes, maw] = [at(0.7), at(0.3)];
+    assert.ok(eyes > 0 && maw > eyes);
+  });
+
+  it('throws its head right before its prey’s eyes', () => {
+    assert.ok(nearest(0.4) > 0.25);
+    assert.ok(nearest(0.18) < 0.03);
+  });
+
+  it('keeps a foot on the ground at a walk and leaves it at a run', () => {
+    const lowest = (speed: number) =>
+      Array.from({ length: 40 }, (_, at) =>
+        Math.min(
+          ...heights(
+            someoneAt(
+              { ...body, going: { footfalls: at / 20, swiftness: speed } },
+              SINCE,
+            ),
+          ),
+        ),
+      );
+    for (const speed of [0, 0.1, 0.28, 0.34]) {
+      for (const low of lowest(speed)) {
+        assert.ok(Math.abs(low) < 1e-6, `${low} at ${speed}`);
+      }
+    }
+    const running = lowest(0.7);
+    assert.ok(Math.min(...running) > -1e-6);
+    assert.ok(Math.max(...running) > 0.01);
+  });
+});

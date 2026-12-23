@@ -9,6 +9,7 @@ import type {
   Pose,
   Quad,
 } from '@/cube/entities/world';
+import type { Firelight } from '@/cube/features/happenings';
 
 import type { MatchesPrompt } from './matches-prompt';
 import type { OutsideLens } from './outside-lens';
@@ -44,6 +45,8 @@ type Among = {
 export type InsideSet = Among &
   AtHand & {
     lens?: OutsideLens;
+    /** The fires lighting the rooms. */
+    fires?: readonly Firelight[];
     taken?: InRoomOf | null;
     finds?: { taken: readonly string[]; asMatches: boolean };
   };

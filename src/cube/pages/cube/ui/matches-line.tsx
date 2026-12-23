@@ -4,7 +4,9 @@ import classes from './cube.module.scss';
 import { Cubles, type WithCubles } from './cubles-mark';
 
 /** The lines about matches, and why the world refuses. */
-export type MatchesCopy = (typeof COPY)['matches'];
+export type MatchesCopy = (typeof COPY)['matches'] & {
+  refused: (typeof COPY)['denials'];
+};
 
 /** What `line` says. */
 export const matchesLine = (line: Line, copy: MatchesCopy): string =>

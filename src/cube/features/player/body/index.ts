@@ -1,5 +1,5 @@
-export { canTouch, footOf } from './model/arm';
-export { BODY_RADIUS } from './model/body';
+export { canTouch, footAt } from './model/arm';
+export { radiusAt } from './model/body';
 export { type Cue, type Cued, NO_CUES } from './model/cue';
 export {
   ajarOf,
@@ -44,10 +44,8 @@ export { foundOf, pocketing, reachForFind } from './model/pocket';
 export { canPress } from './model/press';
 export {
   type Answered,
-  EYE_HEIGHT,
   type Input,
   type MatchOrder,
-  RUN_SPEED,
   type Said,
   step,
   STILL,
@@ -56,7 +54,6 @@ export {
   type Told,
   type Touched,
   turned,
-  WALK_SPEED,
   WALK_STRIDE,
 } from './model/step';
 export {
@@ -69,3 +66,4 @@ export {
 } from './model/take';
 export { type View, viewOf } from './model/view';
 export { plantedWalls } from './model/walls';
+export { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';

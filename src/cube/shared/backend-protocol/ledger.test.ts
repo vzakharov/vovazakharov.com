@@ -17,7 +17,7 @@ const SERVER: readonly Entry[] = [
     about: 'player',
     player: PLAYER,
     balance: 40,
-    carries: { match: 100 },
+    carries: { matchbox: 1, match: 1 },
   },
 ];
 const NONE: Ledger = new Map();

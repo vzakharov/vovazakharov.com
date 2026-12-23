@@ -34,6 +34,7 @@ export {
   swingingOf,
   takenOf,
   type Told,
+  WALK_STRIDE,
 } from './body';
 export { grippingHand } from './hand';
 export { type Glow, glowOf, handsOf } from './hands';

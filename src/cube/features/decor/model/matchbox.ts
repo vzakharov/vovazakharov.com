@@ -36,10 +36,10 @@ const LEFT_ON: ReadonlySet<Thing> = new Set<Thing>([
 ]);
 
 /**
- * How many rooms there are to one that holds a matchbox, on every floor: a
- * quarter of an hour's walk, at five seconds a room.
+ * How many rooms there are to one that holds a matchbox, on every floor: five
+ * minutes' walk, at five seconds a room, for the single match in it.
  */
-export const ONE_ROOM_IN = 180;
+export const ONE_ROOM_IN = 60;
 
 /** How many spots are tried on a room's things, and then on its floor. */
 const TRIES = 8;

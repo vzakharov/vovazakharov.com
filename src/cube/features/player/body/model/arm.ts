@@ -11,7 +11,7 @@ export const ARM_REACH = 0.2;
 const TAKE_GAZE = Math.PI / 3;
 
 /** Where on its room's floor a point of the room is over. */
-export const footOf = ([u, , v]: Vec3): InRoom => ({ u, v });
+export const footAt = ([u, , v]: Vec3): InRoom => ({ u, v });
 
 /** The yaw from `pose` to `at`, in its room, and how far off it is across the floor. */
 export function bearing(pose: Pose, at: InRoom) {
@@ -34,7 +34,7 @@ export function canTouch(pose: Pose, at: InRoom): boolean {
 
 /** The gaze of a body at `pose` turned the short way to look at `at`. */
 export function gazeAt(pose: Pose, at: Vec3): Gazing {
-  const { yaw, away } = bearing(pose, footOf(at));
+  const { yaw, away } = bearing(pose, footAt(at));
   return {
     yaw: nearestTurn(pose.yaw, yaw),
     elevation: Math.atan2(at[1] - pose.eyeAbove, away),
@@ -42,7 +42,7 @@ export function gazeAt(pose: Pose, at: Vec3): Gazing {
 }
 
 /** The gaze `share` of the way from `a` to `b`. */
-export const mixed = (a: Gazing, b: Gazing, share: number): Gazing => ({
+export const gazeBetween = (a: Gazing, b: Gazing, share: number): Gazing => ({
   yaw: a.yaw + (b.yaw - a.yaw) * share,
   elevation: a.elevation + (b.elevation - a.elevation) * share,
 });

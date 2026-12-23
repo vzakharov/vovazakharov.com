@@ -1,10 +1,10 @@
 import type {
   Gazing,
+  InQuarter,
   InRoom,
   InRoomOf,
   Lying,
   Pose,
-  Quarter,
   Shelf,
   Vec3,
 } from '@/cube/entities/world';
@@ -16,7 +16,7 @@ import type { WithMatch } from './match';
 import type { Input } from './step';
 
 /** A holed room's hole and shelf, and the look its pill sets off. */
-export type Holed = Looking & { quarter: Quarter; shelf: Shelf };
+export type Holed = Looking & InQuarter & { shelf: Shelf };
 
 /** Where a taking hand is, or is on its way to or from. */
 export type Station = 'down' | 'shelf' | 'eyes' | 'mouth';

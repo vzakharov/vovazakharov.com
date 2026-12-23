@@ -1,0 +1,173 @@
+{
+  "total": {
+    "inputTokens": 194,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 772953,
+    "cacheReadTokens": 23193783,
+    "outputTokens": 204171,
+    "thinkingTokens": 45150,
+    "responses": 100,
+    "costUsd": 14.906576599999994
+  },
+  "estimate": {
+    "at": "2026-12-23T13:53:34.699Z",
+    "subjectLine": "feat: sound the beings, the showers and the match",
+    "parts": [
+      {
+        "hours": 24.0,
+        "grade": "senior",
+        "role": "audio-engineer",
+        "comment": "synthesised screams, fire, water, hunt and match sounds need an ear for voice and mixing, and measured levels"
+      },
+      {
+        "hours": 12.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "moving sources, timelines shared between players, piecewise rendering and an offline bench cross several slices"
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "what a hunter lets the player hear, and from how far, decides whether the hunt is fair"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-23T13:25:18.640Z",
+    "contextTokens": 223730,
+    "spend": {
+      "inputTokens": 11,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 139031,
+      "cacheReadTokens": 574107,
+      "outputTokens": 3407,
+      "thinkingTokens": 16,
+      "responses": 5,
+      "costUsd": 1.2952534
+    }
+  },
+  "sessionId": "2f137665-12dd-5078-816d-4b0f817f7312",
+  "branch": "claude/cube-beings-sound",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are the builder of the **sound** package of a larger build run by a lead session (`session_016Z4TKmf9KSe3Ceu91VpVF5`). The operator is Vova; the lead decide…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKqBvaEqH62j69xb8qc",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-23T13:23:27.599Z",
+  "lastResponseAt": "2026-12-23T14:20:09.735Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 194,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 772953,
+    "cacheReadTokens": 23193783,
+    "outputTokens": 204171,
+    "thinkingTokens": 45150,
+    "responses": 100,
+    "costUsd": 14.906576599999994
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 194,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 772953,
+      "cacheReadTokens": 23193783,
+      "outputTokens": 204171,
+      "thinkingTokens": 45150,
+      "responses": 100,
+      "costUsd": 14.906576599999994
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-23T13:38:07.737Z",
+      "trigger": "auto",
+      "compactedFrom": 358013,
+      "summaryChars": 18101,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-23T13:57:59.613Z",
+        "contextTokens": 286812,
+        "spend": {
+          "inputTokens": 73,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 219564,
+          "cacheReadTokens": 7675889,
+          "outputTokens": 52262,
+          "thinkingTokens": 8584,
+          "responses": 36,
+          "costUsd": 4.337221800000001
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-23T14:04:26.424Z",
+      "trigger": "auto",
+      "compactedFrom": 347235,
+      "summaryChars": 14898,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 52,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 217582,
+          "cacheReadTokens": 5918852,
+          "outputTokens": 47724,
+          "thinkingTokens": 11535,
+          "responses": 28,
+          "costUsd": 3.8791144
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 126,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 544,
+    ".html": 167,
+    ".yaml": 0,
+    ".ts": 4003
+  }
+}

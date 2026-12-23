@@ -26,17 +26,6 @@
       "matchbox": "Matchbox",
       "match": "Match",
       "arson": "Arson"
-    },
-    "refused": {
-      "signed-out": "Sign in to do that",
-      "short": "You don’t have the cubles for it",
-      "sold": "The room is somebody’s now",
-      "nothing-there": "It is gone: somebody was quicker",
-      "no-match": "You are out of matches",
-      "too-far": "It is too far away",
-      "dead": "Not while you are dead",
-      "not-here": "The world has lost sight of you. Try again",
-      "unreachable": "The world does not answer. Try again"
     }
   },
   "inventory": {
@@ -80,7 +69,8 @@
     },
     "offer": {
       "hint": "Tap to see the offer",
-      "hintYours": "Tap to see your room"
+      "hintYours": "Tap to see your room",
+      "hintTheirs": "Tap to read the sign"
     },
     "atlas": {
       "corner": "Map of this floor: tap to see all of it"
@@ -108,13 +98,13 @@
   "offer": {
     "signs": {
       "for-sale": "For sale",
-      "buy-more": "Buy more",
-      "yours": "Sold"
+      "buy-more": "Buy more"
     },
-    "sold": "Yours",
+    "owned": "Property of",
     "cubles": "cubles",
     "hint": "Press E to see the offer",
     "hintYours": "Press E to see your room",
+    "hintTheirs": "Press E to read the sign",
     "title": "A room on floor {floor}",
     "titleYours": "Your room on floor {floor}",
     "price": "Price: {price}",
@@ -122,15 +112,14 @@
     "size": "{side} m a side, {height} m to the ceiling",
     "buy": "Buy",
     "held": "You hold {balance}",
-    "short": "Not enough cubles. Type cube.giveCubles() in the browser’s console for more.",
-    "nobody": "Buying takes cubles. Type cube.giveCubles() in the browser’s console to get some.",
-    "demo": "A demo: cubles are free for now, and they and your rooms live only in this browser.",
-    "close": "Close"
+    "short": "Not enough cubles. You get 100 on every day you come by, for as long as you hold 400 or less.",
+    "nobody": "Buying takes cubles. Sign in, and you get 100 on every day you come by.",
+    "close": "Close",
+    "signIn": "Sign in"
   },
   "account": {
     "titleIn": "Your account",
     "titleOut": "Your account in the cube",
-    "pending": "{count} cubles are waiting for you.",
     "why": "Sign in to keep what you change in the world.",
     "unstorable": "This browser keeps nothing: sign in again when you come back.",
     "id": "Account {id}",
@@ -156,11 +145,23 @@
     "about": "About",
     "aboutText": [
       "The Cube is a game you play in the browser: a cube of rooms, one world for everyone in it — what you see from a spot is what anyone standing there sees at that moment.",
-      "Signing in with Google gives you an account, which keeps the lasting changes you make to the game’s world. For now it keeps them in this browser alone.",
+      "Signing in with Google gives you an account, which keeps the lasting changes you make to the game’s world: a room you buy is yours for everyone who walks in. Rooms cost cubles, and you get 100 of them on every day you come by, for as long as you hold 400 or less.",
       "It needs a browser that draws with WebGPU, such as a recent Chrome, Edge or Safari."
     ],
     "close": "Close",
     "privacy": "Privacy policy",
     "credit": "© Vova Zakharov, {years}"
+  },
+  "gift": "{count} cubles for coming by today",
+  "denials": {
+    "signed-out": "Sign in first.",
+    "short": "Not enough cubles.",
+    "sold": "Somebody has just bought this room.",
+    "nothing-there": "There is nothing here to take.",
+    "no-match": "You have no matches.",
+    "too-far": "That is too far away.",
+    "dead": "You are dead.",
+    "not-here": "Not in this world.",
+    "away": "The world is out of reach. Try again in a moment."
   }
 }

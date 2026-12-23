@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cube price dials</title>
-<meta name="claude:search" content="Dials for the prices in a maze game: what a room, a matchbox and the fine for lighting a mannequin cost on each floor. Moving a slider redraws a floor-by-floor chart on a log scale beside the prices, and shows which floors a player on free gifts can afford. A pricing calculator with presets and a line of settings to copy.">
+<meta name="claude:search" content="Dials for the prices in a maze game: what a room, a match and the fine for lighting a mannequin cost on each floor. Moving a slider redraws a floor-by-floor chart on a log scale beside the prices, and shows which floors a player on free gifts can afford. A pricing calculator with presets and a line of settings to copy.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#171410);--ink:light-dark(#1b1a17,#f2efe8);--dim:light-dark(#5d5a52,#b5afa2);--line:light-dark(#dcd8ce,#3a352d);--soft:light-dark(#f4f2ec,#211d18);--field:light-dark(#2058b8,#1b3f80);--room:light-dark(#2563c9,#3987e5);--fine:light-dark(#cf2f1b,#e0452f);--box:light-dark(#b98400,#c09417)}
@@ -65,7 +65,7 @@ button[aria-pressed=true],.unit input:checked+span{background:var(--ink);color:v
   <div class="reach">
     <div><b id="r-room"></b>to buy a room</div>
     <div><b id="r-fine"></b>to light a mannequin</div>
-    <div><b id="r-box"></b>to take a matchbox</div>
+    <div><b id="r-box"></b>to take a match</div>
   </div>
 </header>
 <main>
@@ -81,8 +81,8 @@ button[aria-pressed=true],.unit input:checked+span{background:var(--ink);color:v
       <label class="d" for="finerise">Follows the rooms’ rise <output id="o-finerise"></output><input type="range" id="finerise" min="0" max="100" step="5" value="100"></label>
       <p class="say" id="s-fine"></p>
     </fieldset>
-    <fieldset class="box"><legend><h2><i class="m"></i>Matchbox, 100 matches</h2></legend>
-      <label class="d" for="box">Deep floors <output id="o-box"></output><input type="range" id="box" min="1" max="100" step="1" value="10"></label>
+    <fieldset class="box"><legend><h2><i class="m"></i>A match, found</h2></legend>
+      <label class="d" for="box">Deep floors <output id="o-box"></output><input type="range" id="box" min="1" max="100" step="1" value="1"></label>
       <label class="d" for="boxrise">Follows the rooms’ rise <output id="o-boxrise"></output><input type="range" id="boxrise" min="0" max="100" step="5" value="100"></label>
       <p class="say" id="s-box"></p>
     </fieldset>
@@ -100,10 +100,10 @@ button[aria-pressed=true],.unit input:checked+span{background:var(--ink);color:v
 <script>
 {
 const $=id=>document.getElementById(id), DEEPEST=66, GIFTS=500, MONTH=1500;
-const BUILT={deep:100,top:9,step:8,fine:50,finerise:100,box:10,boxrise:100};
+const BUILT={deep:100,top:9,step:8,fine:50,finerise:100,box:1,boxrise:100};
 const PRESETS=[['As built',{}],['Gentler fine',{finerise:50}],['Flat fine',{finerise:0}],['Rooms from 500',{deep:500}]];
 const NOTES={6:'first portals',13:'showers'};
-const KINDS=[['room','Room'],['fine','Fine'],['box','Matches']];
+const KINDS=[['room','Room'],['fine','Fine'],['box','Match']];
 const ids=Object.keys(BUILT);
 
 /* The game's rule: the deep price, or more where the curve through floor 2 passes above it. */
@@ -141,7 +141,7 @@ const draw=()=>{
     return `<div class="f"><b>${n===last&&n<DEEPEST?n+' to 66':n}${NOTES[n]?`<small>${NOTES[n]}</small>`:''}</b><div class="t"><i class="cap" style="left:${x(GIFTS)}%"></i>${was}${now}</div>${costs}</div>`;
   }).join('');
   $('presets').innerHTML=PRESETS.map(([name,set],i)=>`<button type="button" data-i="${i}" aria-pressed="${ids.every(id=>d[id]===({...BUILT,...set})[id])}">${name}</button>`).join('');
-  $('line').textContent=`Cube prices, in cubles: a room is ${d.deep.toLocaleString('en-US')} deep and ${topOf(d).toLocaleString('en-US')} on floor 2, × ${d.step} a floor; the fine is ${d.fine} deep, following ${d.finerise}% of the rise; a matchbox is ${d.box} deep, following ${d.boxrise}%.`;
+  $('line').textContent=`Cube prices, in cubles: a room is ${d.deep.toLocaleString('en-US')} deep and ${topOf(d).toLocaleString('en-US')} on floor 2, × ${d.step} a floor; the fine is ${d.fine} deep, following ${d.finerise}% of the rise; a match is ${d.box} deep, following ${d.boxrise}%.`;
   try{localStorage.setItem('cube-price-dials',JSON.stringify(d))}catch{}
 };
 try{const kept=JSON.parse(localStorage.getItem('cube-price-dials')||'{}');for(const id of ids)if(Number.isFinite(kept[id]))$(id).value=kept[id]}catch{}

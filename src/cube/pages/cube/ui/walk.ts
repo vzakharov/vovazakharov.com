@@ -1,54 +1,35 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { clockAt } from '@/cube/shared/lib/clock';
 import {
   type Facing,
   farSideOf,
   type Pose,
-  type Quad,
   type Room,
   type Sign,
 } from '@/cube/entities/world';
 import {
-  type Abroad,
-  abroad,
   type Aim,
   aimFor,
   type Around,
-  asleepOn,
-  awakeOn,
   bindInput,
-  canClimb,
-  findsLadderGone,
   glowOf,
-  handsAbroad,
   handsOf,
   type Holed,
-  type Input,
-  INTRO_STAGE,
   isCarried,
-  isPastSill,
   isStanding,
   onSill,
-  outsideOf,
   plantedHoled,
   plantedWalls,
   play as playFrame,
   type Player,
-  poseWithin,
-  refusedAt,
-  shotWithin,
   standingAt,
-  steppingOut,
   STILL,
   swingingOf,
   takenOf,
-  whereOf,
 } from '@/cube/features/player';
 
-import { adapted, lensAdapted } from '../lib/adaptation';
 import type { Follow } from '../lib/fragment';
-import { lensOf } from '../lib/lit-stage';
+import { NOBODY_SIGNED_IN, NOBODYS_LOTS } from '../lib/nobody';
 import {
   followPlanted,
   pushCheat,
@@ -56,7 +37,6 @@ import {
   writeAwake,
   writeCheat,
 } from '../lib/start';
-import type { WorldLink } from '../lib/world-link';
 import type { Known, Selling } from './cube-mesh';
 import { mountCube } from './cube-scene';
 import { hear } from './hearing';
@@ -65,6 +45,8 @@ import { QUALITY_KEY } from './quality';
 import { scripted } from './scripted';
 import { visitors } from './visitors';
 import type { Hooks, Walk } from './walk-contract';
+import { walkOutside } from './walk-outside';
+import type { World } from './world';
 import { worldHand } from './world-hand';
 
 /** From this floor down, the run's key is told `RUN_TOLD_FOR` s a visit. */
@@ -73,14 +55,15 @@ const RUN_TOLD_FOR = 6;
 
 /**
  * Draws the cube into `canvas` from `start`, walked by the keyboard and
- * pointer, or by the play hook under `?play`; its `dispose` ends the walk.
+ * pointer, or by the play hook under `?play`, which sees the world as nobody
+ * has changed it; its `dispose` ends the walk.
  */
 export function walk(
   canvas: HTMLCanvasElement,
   { pose: start, resumable, ashore, ...fallen }: Start,
   play: boolean,
-  selling: Selling,
-  world: WorldLink,
+  { copy, lots }: Selling,
+  world: World,
   {
     setFloor,
     setFailure,
@@ -100,31 +83,14 @@ export function walk(
   const input = play ? null : bindInput(canvas, setFailure);
   // A script's walk is looked at, not listened to.
   const hearing = input === null ? null : hear(canvas);
-  const others = hearing === null ? null : visitors(hearing.footfall);
+  const others = hearing === null ? null : visitors(world, hearing.footfall);
   const holedHere = plantedHoled(setFailure);
-  const hand = worldHand(world, setMatches);
+  const hand = worldHand(play ? NOBODY_SIGNED_IN : world, setMatches);
   /** Whether the walk's address may still be written back. */
   let earned = input !== null && resumable;
   const following = (): Follow => followPlanted(start.n, fallen, setFailure);
   // A walk that starts on the shore has no address until it climbs in.
   let follow: Follow | null = earned && ashore === null ? following() : null;
-  /** The body while it is out of doors, and what its eye shows there. */
-  let out: Abroad | null =
-    ashore === null || input === null
-      ? null
-      : (ashore === 'asleep' ? asleepOn : awakeOn)(
-          INTRO_STAGE,
-          clockAt(Date.now()).seconds,
-        );
-  /**
-   * Whether the ladder has gone: from the frame the body first comes in by
-   * the doorway, and all along for a walk that starts inside.
-   */
-  let ladderGone = out === null;
-  /** How used the eye is to floor 1's lamps: 0 in daylight, 1 by them. */
-  let indoors = out === null ? 1 : 0;
-  /** The body's hands out of doors, in the frame of floor 1's room. */
-  let body: readonly Quad[] = [];
   /** Whether the player has given the sign the sleeper wakes at. */
   let woken = false;
   // The quality's key changes how the scene is drawn, and leaves it asleep.
@@ -132,20 +98,12 @@ export function walk(
     if (event instanceof KeyboardEvent && event.code === QUALITY_KEY) return;
     woken = true;
   };
-  if (out?.asleep === true) {
+  if (input !== null && ashore === 'asleep') {
     globalThis.addEventListener('keydown', wake);
     canvas.addEventListener('pointerdown', wake, { once: true });
   }
   // The pose is the scene's; the rest of the player rides along with it.
   let player: Player = standingAt(start);
-  /**
-   * The sill's edge: `unseen` until the body first goes past it and looks
-   * for the ladder, `seen` until the keys that took it there are let go,
-   * `free` from then, when going past it steps off.
-   */
-  let sill: 'unseen' | 'seen' | 'free' = 'unseen';
-  /** The player as it went to the sill, while it looks for the ladder. */
-  let saved: Player | null = null;
   /** Seconds the run's key has been told this visit. */
   let runTold = 0;
 
@@ -192,78 +150,47 @@ export function walk(
   /** What the hand of `whose` answers, among `here`'s shelf, what is `around` and the doors. */
   const aimAt = (whose: Player, here: Holed | null, around: Around) =>
     aimFor(whose, { ...around, shelf: here?.shelf ?? null, isDoor });
-  /**
-   * One frame of `abroad` out of doors, `dt` seconds on: the player once a
-   * scene has put the body inside the cube, null while it is still out. A
-   * body back from looking for the ladder is the one that went to the sill,
-   * standing where the scene leaves it; one that climbed in stands whole.
-   */
-  const outdoors = (
-    was: Abroad,
-    controls: Input,
-    dt: number,
-  ): Player | null => {
-    const { seconds } = clockAt(now());
-    const next = abroad(was, controls, dt, seconds, INTRO_STAGE, woken);
-    const { cues, shot, entered, asleep } = next;
-    hearing?.body(cues, outsideOf(shot));
-    if (entered) {
-      out = null;
-      body = [];
-      const inside = poseWithin(shot);
-      if (saved !== null) {
-        const { u, v, yaw, elevation } = inside;
-        const back = {
-          ...saved,
-          pose: { ...saved.pose, u, v, yaw, elevation },
-        };
-        saved = null;
-        return back;
-      }
-      ladderGone = true;
+  const abroad = walkOutside(input === null ? null : ashore, {
+    now,
+    woken: () => woken,
+    sounded: (cues, at) => {
+      hearing?.body(cues, at, now());
+    },
+    awoke: () => {
+      if (earned) writeAwake();
+    },
+    climbedIn: () => {
       if (earned) follow ??= following();
-      return standingAt(inside);
-    }
-    // The waking is the one scene ending on the island with the ladder up.
-    const woke = was.scene !== null && next.scene === null && !next.ladderGone;
-    if (woke && earned) writeAwake();
-    out = next;
-    body = handsAbroad(next, INTRO_STAGE);
-    unreach();
-    setPill(null);
-    setFree(!asleep && next.scene === null);
-    setWay(
-      asleep
-        ? 'wake'
-        : findsLadderGone(next)
-          ? 'gone'
-          : canClimb(next, INTRO_STAGE, seconds)
-            ? 'climb'
-            : null,
-    );
-    return null;
-  };
+    },
+    out: (way, isFree) => {
+      unreach();
+      setPill(null);
+      setFree(isFree);
+      setWay(way);
+    },
+  });
 
-  /** Indoors, the eye gradually adjusts to floor 1's lamps. */
+  /** A frame of the body indoors, `dt` seconds on. */
   const indoorsAt = (inside: Player, dt: number) => {
     const { pose, door } = inside;
     others?.move(inside);
-    indoors = adapted(indoors, pose, dt);
+    const lens = abroad.lensIn(pose, dt);
     const shown = {
       pose,
-      ladderGone,
+      ladderGone: abroad.ladderGone(),
       taken: takenOf(inside),
       moving: handsOf(inside),
       door: swingingOf(door),
       handLight: glowOf(inside),
     };
-    return pose.n === 1 ? { ...shown, lens: lensAdapted(indoors) } : shown;
+    return pose.n === 1 ? { ...shown, lens } : shown;
   };
 
   const scene = mountCube(canvas, {
     others,
     start,
-    ...selling,
+    copy,
+    lots: play ? () => NOBODYS_LOTS : lots,
     ...pick(hand, 'altered', 'finds'),
     onFrame:
       input === null
@@ -272,22 +199,14 @@ export function walk(
             // An open offer holds the body still, its keys read and dropped.
             const read = input.read();
             const controls = offering() ? STILL : read;
-            if (out !== null) {
-              const inside = outdoors(out, controls, seconds);
-              if (inside === null) {
-                others?.leave();
-                const { shot } = out;
-                indoors = adapted(indoors, whereOf(shot, INTRO_STAGE), seconds);
-                return {
-                  pose,
-                  taken: null,
-                  moving: body,
-                  outside: outsideOf(shot),
-                  lens: lensAdapted(indoors, lensOf(shot)),
-                  ladderGone,
-                };
+            if (abroad.isOut()) {
+              const went = abroad.frame(controls, seconds);
+              if (went.inside === null) {
+                others?.ashore(onSill(pose));
+                const ladderGone = abroad.ladderGone();
+                return { pose, taken: null, ladderGone, ...went.shown };
               }
-              player = inside;
+              player = went.inside;
               return indoorsAt(player, seconds);
             }
             const here = holedHere(pose);
@@ -315,11 +234,9 @@ export function walk(
             const carried = isCarried(pose, player);
             // A walk with no address to keep gets its floor's entry.
             if (carried && follow === null) pushCheat(player.pose.n);
-            // Past the sill there is only the drop to the sand.
-            const leaving = isPastSill(player.pose);
-            if (leaving) player = { ...player, pose: onSill(player.pose) };
+            player = abroad.held(player, controls);
             const { pose: moved, cues, match } = player;
-            hearing?.body(cues, moved);
+            hearing?.body(cues, moved, now());
             const standing = isStanding(player);
             if (controls.goTo === moved.n && moved.n !== pose.n) {
               earned = false;
@@ -340,35 +257,16 @@ export function walk(
             if (tellsRun) runTold += seconds;
             // The canvas lets a sign's and a pill's hints take the place first.
             setWay(tellsRun ? 'run' : null);
-            // A key held through the look is not a second try.
-            if (
-              sill === 'seen' &&
-              controls.walk === 0 &&
-              controls.strafe === 0
-            ) {
-              sill = 'free';
-            }
-            if (leaving && sill !== 'seen') {
-              const edge = shotWithin(moved);
-              const at = clockAt(now()).seconds;
-              if (sill === 'unseen') {
-                saved = player;
-                sill = 'seen';
-                out = refusedAt(edge, moved.scale, INTRO_STAGE, at);
-              } else out = steppingOut(edge, moved.scale, INTRO_STAGE, at);
-            }
             follow?.(moved, standing, seconds, carried);
             return indoorsAt(player, seconds);
           },
     onHeard: (heard, at) => {
       const nowMs = now();
       // A scene's eye is inside from the frame it passes the cube's face.
-      hearing?.outside(
-        out === null ? at : whereOf(out.shot, INTRO_STAGE),
-        nowMs,
-      );
+      hearing?.outside(abroad.eye() ?? at, nowMs);
       // The rooms are out of earshot of the island.
-      if (out === null) hearing?.rooms(heard, player.pose, nowMs);
+      const near = others?.bodies() ?? [];
+      if (!abroad.isOut()) hearing?.rooms(heard, near, player.pose, nowMs);
     },
     now,
     onError: setFailure,

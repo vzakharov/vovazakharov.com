@@ -11,7 +11,8 @@ const ASKED = z.object({ ask: z.number().int().nonnegative() });
  * What a page asks of the world. `hello` opens every socket: the session of
  * whoever is signed in, and the last `seq` of the ledger the page starts
  * from. `strike` spends a match, wherever the player is, and `light` puts the
- * one still burning to the room's mannequin. `risen` says the player has watched their death through; `free` gives
+ * one still burning to the room's mannequin. `risen` says the player has
+ * watched their death through; `free` gives
  * cubles, where the server's world is a preview.
  */
 export const COMMAND = z.discriminatedUnion('do', [
@@ -35,8 +36,11 @@ type Unnumbered<Each> = Each extends Command ? Omit<Each, 'ask'> : never;
 /** A command as the page states it, before the socket numbers it. */
 export type Asked = Unnumbered<Command>;
 
+/** How long a match burns once struck, in seconds. */
+export const MATCH_BURNS_FOR = 15;
+
 /** Why the world did not do what a page asked. */
-export const DENIALS = [
+const DENIALS = [
   'signed-out',
   'short',
   'sold',
@@ -60,6 +64,9 @@ export const DEATH = z.object({
 });
 
 export type Death = z.infer<typeof DEATH>;
+
+/** What somebody may have died in. */
+export type WithDeath = { death: Death | null };
 
 /**
  * What the world tells a page, a body's `PRESENCE` aside. `welcome` says who

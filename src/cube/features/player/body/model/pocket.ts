@@ -1,4 +1,4 @@
-import { gazeAt, mixed } from './arm';
+import { gazeAt, gazeBetween } from './arm';
 import { NO_CUES } from './cue';
 import { rise } from './ease';
 import type { Acting, Find, Player } from './player';
@@ -108,15 +108,15 @@ function gazeOfPocketing({
 }: Pocketing['act']) {
   const resting = { yaw, elevation };
   const eyes = { ...aim, elevation: EYES_ELEVATION };
-  if (stage === 'reaching') return mixed(resting, aim, rise(t, 0, 0.4));
+  if (stage === 'reaching') return gazeBetween(resting, aim, rise(t, 0, 0.4));
   if (stage === 'raising') {
     const { downFrom, goneBy } = LOOKED_AT[find.as];
     return t < downFrom
-      ? mixed(aim, eyes, rise(t, 0.05, UP_BY))
-      : mixed(eyes, resting, rise(t, downFrom, goneBy));
+      ? gazeBetween(aim, eyes, rise(t, 0.05, UP_BY))
+      : gazeBetween(eyes, resting, rise(t, downFrom, goneBy));
   }
   return stage === 'withdrawing'
-    ? mixed(aim, resting, rise(t, 0, COME_AWAY))
+    ? gazeBetween(aim, resting, rise(t, 0, COME_AWAY))
     : aim;
 }
 
@@ -144,12 +144,17 @@ export function pocketing(
       stage: told === 'done' ? 'raising' : 'withdrawing',
       actFor: 0,
     };
-    if (told === 'done') cues = [{ cue: 'matchbox' }];
+    if (told === 'done' && act.find.as === 'match') {
+      cues = [{ cue: 'match', does: 'comes up' }];
+    }
   } else if (
     (stage === 'raising' && t >= LOOKED_AT[act.find.as].goneBy) ||
     (stage === 'withdrawing' && t >= COME_AWAY)
   ) {
     return { ...player, pose: { ...pose, yaw, elevation }, act: null, cues };
+  } else if (stage === 'raising' && act.find.as === 'matchbox') {
+    const [opensAt] = DRAWER.opens.moves;
+    if (actFor < opensAt && t >= opensAt) cues = [{ cue: 'matchbox' }];
   }
   return {
     ...player,

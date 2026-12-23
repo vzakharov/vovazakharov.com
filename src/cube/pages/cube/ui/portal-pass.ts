@@ -10,6 +10,7 @@ import {
 import { assemble, type Grouped } from '@/gpu/shared/shader';
 import type { Seen } from '@/gpu/shared/view';
 
+import type { Firelit } from '../lib/firelight';
 import type { Scenery } from '../lib/mesh';
 import { DOORWAY_VERTICES } from '../lib/portal-frame';
 import { createUniforms } from '../lib/uniforms';
@@ -29,7 +30,8 @@ const CORNER_FLOATS = 3;
  * swung past its wall.
  */
 export type Through = {
-  seen: Seen;
+  /** The view, and the fire lighting what it sees. */
+  seen: Seen & Firelit;
   opening: Float32Array<ArrayBuffer>;
   door: Scenery;
   moving: Scenery | null;

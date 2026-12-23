@@ -4,7 +4,7 @@ import type { Asked } from '@/cube/shared/backend-protocol';
 import {
   type Altered,
   fineOf,
-  matchboxPriceOf,
+  matchPriceOf,
   type Purse,
   type Room,
   roomKey,
@@ -33,7 +33,7 @@ const REFUSED_FOR = 4;
 function tagOf(aim: Aim | null, n: number): Tag | null {
   if (aim?.at === 'mannequin') return { on: 'arson', price: fineOf(n) };
   return aim?.at === 'find'
-    ? { on: aim.find.as, price: matchboxPriceOf(n) }
+    ? { on: aim.find.as, price: matchPriceOf(n) }
     : null;
 }
 
@@ -96,7 +96,7 @@ export function worldHand(
       answer(why);
     };
     link.ask(asked).then(heard, () => {
-      heard('unreachable');
+      heard('away');
     });
   };
 

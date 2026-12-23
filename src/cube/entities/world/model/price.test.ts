@@ -19,10 +19,19 @@ describe('appreciated', () => {
     );
   });
 
-  it('ends every price in a nine', () => {
-    for (const base of [10, 50, 100]) {
-      for (let n = 1; n <= 66; n += 1)
-        assert.equal(appreciated(base, n) % 10, 9);
+  it('leaves a match at the one cuble it is, and never pays for one taken', () => {
+    assert.deepEqual(
+      [66, 10, 9, 8, 7, 6].map((n) => appreciated(1, n)),
+      [1, 1, 5, 39, 309, 2399],
+    );
+  });
+
+  it('ends every price in a nine from ten cubles up', () => {
+    for (const base of [1, 50, 100]) {
+      for (let n = 1; n <= 66; n += 1) {
+        const price = appreciated(base, n);
+        assert.ok(price < 10 || price % 10 === 9, String(price));
+      }
     }
   });
 

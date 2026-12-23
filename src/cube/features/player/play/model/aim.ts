@@ -17,7 +17,7 @@ import {
   doorsFaced,
   doorwayAt,
   type Find,
-  footOf,
+  footAt,
   type InHand,
   type OpenDoor,
   type WithMatch,
@@ -94,7 +94,7 @@ export function aimOf(
 ): Aim | null {
   const aims: Array<{ aim: Aim; off: number }> = [];
   const touchable = (aim: Aim, at: Vec3): void => {
-    const foot = footOf(at);
+    const foot = footAt(at);
     if (canTouch(pose, foot)) aims.push({ aim, off: offGaze(pose, foot) });
   };
   if (shelf !== null) touchable({ at: 'pill' }, pillOn(shelf).centre);

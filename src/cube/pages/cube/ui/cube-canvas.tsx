@@ -6,13 +6,12 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
-  type Holdings,
-  priceOf,
+  isViewers,
+  type Lots,
   roomKey,
   type Signed,
   type SignKind,
 } from '@/cube/entities/world';
-import { buy as buyRoom } from '@/cube/features/account';
 import { Atlas, type AtlasCopy } from '@/cube/features/atlas';
 import type { InHand } from '@/cube/features/player';
 
@@ -20,14 +19,13 @@ import type COPY from '../config/messages/en.json';
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import { PLAY_QUERY } from '../lib/play';
 import { startOf } from '../lib/start';
-import type { WorldLink } from '../lib/world-link';
 import { AccountDialog, type AccountWorded } from './account-dialog';
 import classes from './cube.module.scss';
 import type { Selling } from './cube-mesh';
 import { FrameRate } from './frame-rate';
+import { GiftLine } from './gift-line';
 import { Hint } from './hint';
 import { Inventory } from './inventory';
-import type { MatchesCopy } from './matches-line';
 import type { PillCopy, PillPrompt } from './pill-prompt';
 import type { QualityWay } from './quality';
 import { SaleOffer } from './sale-offer';
@@ -35,6 +33,8 @@ import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
 import { useAccount } from './use-account';
 import { useInventory } from './use-inventory';
+import { usePurchase } from './use-purchase';
+import { useTold, world } from './use-world';
 import { walk } from './walk';
 import type { Walk, Way } from './walk-contract';
 
@@ -55,15 +55,17 @@ type CubeCanvasProps = AccountWorded & {
   /** The lines shown by a pill in reach and by one in the hand. */
   pill: PillCopy;
   /** The lines about a matchbox, a mannequin and the match between them. */
-  matches: MatchesCopy;
+  matches: (typeof COPY)['matches'];
   /** The inventory's words. */
   inventory: (typeof COPY)['inventory'];
-  /** The world the players share. */
-  world: WorldLink;
   /** The line shown by a closed door the hand would open. */
   door: (typeof COPY)['door'];
   /** A for-sale room's sign, hint and offer. */
   offer: Selling['copy'];
+  /** The line said when a day's cubles come in. */
+  gift: string;
+  /** Why the world did not do what the player asked. */
+  denials: (typeof COPY)['denials'];
   /** The hints a touch screen words as taps, in place of the keys'. */
   tapped: (typeof COPY)['tapped'];
   /** What each part of a touch screen does, shown a while on one. */
@@ -87,12 +89,13 @@ export function CubeCanvas({
   nowhere,
   ways,
   pill: pillCopy,
-  matches: matchesCopy,
+  matches: matchesLines,
   inventory: inventoryCopy,
-  world,
   door: doorCopy,
   offer: offerCopy,
   account: accountCopy,
+  gift: giftLine,
+  denials,
   tapped,
   controls,
   atlas: atlasCopy,
@@ -130,7 +133,7 @@ export function CubeCanvas({
     () => offeringRef.current || pausedRef.current,
     [],
   );
-  const inventory = useInventory(world, hold, isHeld);
+  const inventory = useInventory(hold, isHeld);
   const {
     openWith: openInventory,
     open: openOwnInventory,
@@ -144,12 +147,11 @@ export function CubeCanvas({
     setAccountOpen(true);
   };
   const held = useAccount(openAccount);
-  const {
-    identity,
-    wallet: { holdings, balance },
-  } = held;
-  /** The rooms the player holds, each where its sign hung, read by every mesh build. */
-  const holdingsRef = useRef<Holdings>(holdings);
+  const viewer = held.identity?.id ?? null;
+  const { altered, purse, gift } = useTold();
+  const { sold } = altered;
+  const lotsRef = useRef<Lots>({ sold, viewer });
+  const purchase = usePurchase(denials);
   const sceneRef = useRef<Walk | null>(null);
   /** Counts the browser's steps through history, each a walk from its URL. */
   const [visit, setVisit] = useState(0);
@@ -168,19 +170,12 @@ export function CubeCanvas({
   const closeOffer = () => {
     offeringRef.current = false;
     setOffer(null);
+    purchase.forget();
   };
 
   const closeAccount = () => {
     offeringRef.current = false;
     setAccountOpen(false);
-  };
-
-  const buy = () => {
-    if (offer === null) return;
-    const { room, sign } = offer;
-    const { at, facing, onPost } = sign;
-    buyRoom(roomKey(room), { at, facing, onPost }, priceOf(room.n));
-    setOffer({ room, sign: { ...sign, kind: 'yours' } });
   };
 
   const onMenuRef = useRef(onMenu);
@@ -204,11 +199,13 @@ export function CubeCanvas({
     };
   }, []);
 
-  // A login, a logout or a purchase redraws the signs.
+  // A login, a logout or anything anybody changed redraws the rooms.
   useEffect(() => {
-    holdingsRef.current = holdings;
+    lotsRef.current = { sold, viewer };
     sceneRef.current?.refresh();
-  }, [holdings]);
+  }, [altered, sold, viewer]);
+
+  useEffect(() => world.attend(), []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -226,7 +223,7 @@ export function CubeCanvas({
           canvas,
           start,
           query.has(PLAY_QUERY),
-          { copy: offerCopy, bought: () => holdingsRef.current },
+          { copy: offerCopy, lots: () => lotsRef.current },
           world,
           {
             setFloor,
@@ -262,10 +259,11 @@ export function CubeCanvas({
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, [offerCopy, visit, world, openInventory, isHeld]);
+  }, [offerCopy, visit, openInventory, isHeld]);
 
   if (lost) return <p className={classes['notice']}>{nowhere}</p>;
   if (missing) return <p className={classes['notice']}>{unsupported}</p>;
+  const matchesCopy = { ...matchesLines, refused: denials };
   // A phone has no Shift, so the run's key goes untold on one.
   const hints = touch
     ? {
@@ -284,17 +282,27 @@ export function CubeCanvas({
         offer: offerCopy,
         atlas: atlasCopy,
       };
+  /** The offer as it now stands: its room may have been sold while it is open. */
+  const standing = (): Signed | null => {
+    if (offer === null) return null;
+    const key = roomKey(offer.room);
+    if (!sold.has(key)) return offer;
+    const kind = isViewers({ sold, viewer }, key) ? 'yours' : 'theirs';
+    return { ...offer, sign: { ...offer.sign, kind } };
+  };
   /** The line for what a press does where no pill is in question. */
   const pressHint =
     inReach === 'yours'
       ? hints.offer.hintYours
-      : inReach === null
-        ? door
-          ? hints.door.open
-          : way === null
-            ? ''
-            : hints.ways[way]
-        : hints.offer.hint;
+      : inReach === 'theirs'
+        ? hints.offer.hintTheirs
+        : inReach === null
+          ? door
+            ? hints.door.open
+            : way === null
+              ? ''
+              : hints.ways[way]
+          : hints.offer.hint;
   return (
     <>
       <canvas
@@ -323,6 +331,7 @@ export function CubeCanvas({
         </div>
       )}
       <FrameRate {...{ passTimes, timing }} />
+      <GiftLine {...{ gift }} copy={giftLine} onSaid={world.thanked} />
       <Atlas {...{ here, touch }} copy={hints.atlas} />
       <Hint
         prompt={offer === null && !inventoryOpen ? matches : null}
@@ -346,9 +355,18 @@ export function CubeCanvas({
         />
       )}
       <SaleOffer
-        {...{ offer }}
-        balance={identity === null ? null : balance}
-        onBuy={buy}
+        {...pick(purchase, 'asking', 'refusal')}
+        offer={standing()}
+        {...pick(denials, 'away')}
+        known={viewer !== null}
+        balance={purse?.balance ?? null}
+        onBuy={() => {
+          if (offer !== null) purchase.buy(offer);
+        }}
+        onSignIn={() => {
+          closeOffer();
+          openAccount();
+        }}
         onClose={closeOffer}
         copy={offerCopy}
       />

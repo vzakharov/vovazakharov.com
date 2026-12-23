@@ -11,7 +11,6 @@ export {
   type Purse,
   purseOf,
   UNALTERED,
-  type Wallet,
   type WithAltered,
 } from './model/altered';
 export { type Shut, shutOf } from './model/chart';
@@ -26,6 +25,7 @@ export {
   leafLine,
 } from './model/door';
 export {
+  type Doored,
   type Doors,
   doorSides,
   EXIT,
@@ -33,7 +33,7 @@ export {
   wallsAround,
   withOpen,
 } from './model/doorway';
-export { eastKind } from './model/doorways';
+export { eastKind, type Opened, openingsOf } from './model/doorways';
 export { descend, DROP, eyeInFrame, type Placed, placed } from './model/frame';
 export { faces, HOLE_SIDE } from './model/geometry';
 export { firstPortal, hintFacets, hintsSeen } from './model/hint';
@@ -43,8 +43,11 @@ export {
   type HoleOf,
   holeQuarter,
   holesOf,
+  type InQuarter,
   type Quarter,
+  under,
 } from './model/hole';
+export { jumpOdds } from './model/jump-odds';
 export { landingsSeen } from './model/landing';
 export { loft, type Ring } from './model/loft';
 export { MATCH, type MatchAt, matchAt, matchQuads } from './model/match';
@@ -54,13 +57,8 @@ export {
   type MatchboxAt,
   matchboxQuads,
 } from './model/matchbox';
-export { DEEPEST_FLOOR, maze, type RolledMaze } from './model/maze';
-export {
-  boardFacets,
-  type BoardShape,
-  type Hung,
-  type SignMount,
-} from './model/mount';
+export { DEEPEST_FLOOR, type Edge, maze, type RolledMaze } from './model/maze';
+export { boardFacets, type BoardShape, type Hung } from './model/mount';
 export { PILL_RADIUS, pillQuads } from './model/pill';
 export { plant } from './model/plant';
 export { planted } from './model/planted';
@@ -77,20 +75,24 @@ export {
   roomBeyond,
   wayThrough,
 } from './model/portal';
-export { doorwayMiddle, portalNear } from './model/portal-near';
+export { PORTALS } from './model/portal-counts';
+export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
 export { portalLaw, portalsOf } from './model/portals';
 export type {
+  EyeRaised,
   Gazing,
   GroundPose,
+  Heading,
   InRoom,
   Located,
   Lying,
   Pose,
   Posed,
+  Spotted,
   Standing,
   WallMounted,
 } from './model/pose';
-export { fineOf, matchboxPriceOf } from './model/price';
+export { fineOf, matchPriceOf } from './model/price';
 export {
   box,
   face,
@@ -106,8 +108,10 @@ export {
   type InRoomOf,
   isRoom,
   type Room,
+  roomAt,
   roomKey,
 } from './model/room';
+export { roomNumber } from './model/room-number';
 export {
   opens,
   parent,
@@ -121,7 +125,11 @@ export {
   withBelow,
 } from './model/rooms';
 export {
-  type Holdings,
+  endsOf,
+  isSold,
+  isViewers,
+  type Lots,
+  lotSign,
   priceOf,
   type Sign,
   type Signed,
