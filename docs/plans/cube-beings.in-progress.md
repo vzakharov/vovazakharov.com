@@ -291,6 +291,14 @@ So five sessions at once, and a builder may start subagents. `death` and
   https://claude.ai/artifact/36hwvhrv4tJFqw8GiqGoeC, the older copy being on an
   account this one cannot open. New frames go there as they land; its live edits
   are folded in by `pnpm board sync` before it is updated.
+- A preview worth keeping is a pre-release, since a slot keeps only its last
+  build: `cube-beings-1` (`a34b5d52c`, the fire) and `cube-beings-2`
+  (`61d2226be`, the dying scene), each with its frames. The next is the ledger's
+  or the haunts', whichever is worth showing.
+- Where to try it: https://claude.ai/artifact/NnLRQiSr3DTssvyaDsCDF2 opens a
+  bathroom of floor 13 with a match, a mannequin and a shower, off a timetable
+  that ends on 24 December at 05:57 UTC and is wrong from the moment the haunts
+  are on the preview: it is made anew then.
 - Left: the island (second wave), the dying scene's frames on the board, the
   vet, the PR.
 - `check:masd` is red on `happenings/staging`, which waits for his word on a
