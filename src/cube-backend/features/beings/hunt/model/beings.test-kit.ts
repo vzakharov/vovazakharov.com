@@ -47,10 +47,13 @@ export const hunterAt = (
   rests: 0,
 });
 
+/** A being as whoever watches its room is told of it. */
+export type Shown = { pose: Location; being: Being };
+
 /** What a stage has seen: each being as last shown and as last stored, the deaths, and who went home. */
 export type Stage = {
   beings: Beings;
-  shown: Map<string, { pose: Location; being: Being }>;
+  shown: Map<string, Shown>;
   rows: Map<string, Life>;
   deaths: Array<{ account: string; death: Death }>;
   settled: string[];
@@ -62,7 +65,7 @@ export function staged(
   watched: (room: string) => boolean = () => true,
 ): Stage {
   const stage = {
-    shown: new Map<string, { pose: Location; being: Being }>(),
+    shown: new Map<string, Shown>(),
     rows: new Map([...rows].map((life) => [life.id, life])),
     deaths: new Array<{ account: string; death: Death }>(),
     settled: new Array<string>(),

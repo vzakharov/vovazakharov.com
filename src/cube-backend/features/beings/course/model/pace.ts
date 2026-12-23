@@ -5,9 +5,12 @@ export const PACE = {
   lit: RUN_SPEED,
   /** A little over a walk, so walking off is no escape and running is. */
   hunting: 0.34,
-  /** Over a run, for as long as `LUNGE.lasts`. */
-  lunging: 0.95,
+  /** Over twice a run: whoever it goes for is had within the second, whichever way they go. */
+  lunging: 1.6,
 } as const;
+
+/** The seconds it throws itself about where it was lit before it runs: time for whoever lit it to see it burn. */
+export const FLAILING = 4;
 
 /** The seconds it stands under the water, going out: the start whoever followed it has. */
 export const DOUSING = 12;
@@ -17,11 +20,7 @@ export const LUNGE = {
   from: 1,
   /** How much longer than the straight line to its quarry its way may be for it to have it in sight. */
   straight: 1.15,
-  /**
-   * The seconds a lunge lasts at most. It gains a quarter of a room side a
-   * second on a runner, so one a room away who runs at the sight of the face
-   * is still out of reach when it is spent; one who walks or stands is not.
-   */
+  /** The seconds a lunge lasts at most: past its reach is only one who went through a portal or down a hole. */
   lasts: 2.4,
   /** The seconds it stands spent after a lunge that missed. */
   rests: 2,
@@ -29,6 +28,13 @@ export const LUNGE = {
 
 /** Room sides between two bodies' middles at which one has hold of the other. */
 export const TOUCH = 0.16;
+
+/**
+ * Room sides at which one that lunges has a player in the same room. Pages see
+ * it a tenth of a second late, so it is still on its way to them there, and
+ * the last of the way is the death scene's.
+ */
+export const SEIZES = 0.34;
 
 /** The seconds it stands over a player it has killed, before it is a mannequin again. */
 export const STANDS_OVER = 6;
