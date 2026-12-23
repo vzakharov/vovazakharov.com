@@ -151,6 +151,10 @@ Then, on being told what was made of it:
 > more "spending" mechanics, the most obvious being providing light for a short
 > time in a dark room)
 
+On the fine, asked whether 50 is right:
+
+> let's artefact this with some dials; same for room price (all in one artefact)
+
 So:
 
 - **The gift**: at the first logon of a UTC day, 100 cubles to a balance of 400
