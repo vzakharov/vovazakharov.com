@@ -207,24 +207,113 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
   Worker refuses; a page-against-Worker test needs port 3000 and `wrangler dev`.
 - A second Drizzle schema needs `migrations-codegen.ts` extended.
 
+## Rules for every builder
+
+- Your branch is your own, off `claude/cube-beings-9eppm0`. Never open a PR,
+  never push to another branch, never edit this file: it is the lead's.
+- Work and write in English. Push every step that passes the quick gates over
+  what you changed: `pnpm lint:files <files>`, `pnpm typecheck`, `pnpm test`,
+  `pnpm type-overlap`, `pnpm check:masd`, `pnpm masd:clusters`,
+  `pnpm check:cycles`, `pnpm check:poison`, `pnpm lint:fsd`,
+  `pnpm format:check`. Run them side by side, one `typecheck` at a time and
+  never beside a build. `knip` names exports waiting for another package until
+  the wave is merged: yours must each name who will read it.
+- Before you report: `/dry`, then `/tend-prose`, over your own diff. Not
+  `/five-percent` or `/finalize`.
+- `src/cube/CLAUDE.md`'s four rules hold: nothing authored, the same for two
+  players at one place and moment, every random number rolled, and the world
+  changed only by purchase.
+- No lint suppression, no outside service, no file over 400 lines.
+- A seam below is a contract. Where it proves wrong, say what you need in a
+  message to the lead's session and go on with your best reading.
+- Anything drawn is looked at before it is called done: frames through a
+  `*:cube` capture script, one round of your own corrections at least, the
+  telling ones committed as JPEGs under
+  `docs/remove-before-merging/frames/<package>/`.
+- **Merged is not wired**: end with your work plugged into the page, or name the
+  exact seam the lead wires.
+- Report once, by `send_message` to `session_016Z4TKmf9KSe3Ceu91VpVF5`: branch,
+  head, what is built, what is left, what you need changed outside your files.
+
+## What already stands for all of them
+
+- `src/cube/shared/backend-protocol/{presence,world}.ts`: `COMMAND`, `DENIALS`,
+  `PURSE`, `CHANGE`, `NEWS`, `DEATH`, `LEDGER`, `BEING` on a `PRESENCE`.
+- `src/cube/pages/cube/lib/world-link.ts`: `WorldLink`, the page's end of it
+  all. `world` makes the real one; everyone else takes it, or one of its parts,
+  as an argument, and tests against a stand-in.
+- `@/cube/entities/world`: `Altered` / `altered` / `UNALTERED`, `priceOf`,
+  `matchboxPriceOf`, `fineOf`.
+- `@/cube/features/happenings`: `mannequinIn` (who stands in a room now, the
+  settled ones included, and the `beat` to settle them by), `showerIn`,
+  `SHOWER_FLOOR`, and `happening`'s `mannequins`.
+
 ## Packages
 
-Foundation first, the lead's: the wire protocol, `appreciated`, the `being` part
-of a location, `SHOWER_FLOOR`. Then in parallel, each a child session on its own
-branch off the lead's:
+- **world** — `src/cube-backend/**` but for `features/beings`, `backends/cube/`,
+  `src/cube/features/account/`, and on the page `ui/use-account.ts`,
+  `account-dialog.tsx`, `sale-offer.tsx`, the socket half of `ui/visitors.ts`,
+  the copy about money.
+  - The object: `LiveCube` moves to `cube-backend/app`; Drizzle tables for
+    wallets, gifts, holdings, what is carried, the change log, the last
+    whereabouts of a signed-in player and a death that waits; every command one
+    transaction. Sessions of 30 days, verified and renewed at `hello`.
+  - 100 cubles at the first `hello` of a UTC day, 500 in all per account.
+  - `light` checks, in this order: signed in, alive, standing in that room or
+    one next to it, `mannequinIn`, a match left, `fineOf` covered; then it takes
+    the fine and the match, logs `gone`, and calls `Beings.ignite`.
+  - `Rooms` carries beings on every floor and lets a page watch every floor;
+    players still see each other from floor 7 and hear from floor 6.
+  - The page: one socket from the walk's start, on the island too; `WorldLink`
+    over it; `Altered` into the mesh (rooms anybody bought), `goingOn` and
+    `lotSign` — a room somebody else bought says so on its board.
+  - `cubles` everywhere at the new rate; `giveCubles` through `free`, answered
+    on the preview alone.
+- **brain** — `src/cube-backend/features/beings/`. Pure modules first, then a
+  `Beings` that keeps its rows in the object's SQL and plugs into `LiveCube`
+  once `world` is merged. The seam between the two:
 
-- **world** — the object's SQL, wallets, rooms, daily gift, inventory, taking,
-  lighting (with a stub being), sessions, the page's account on it, the socket.
+  ```ts
+  type Lit = { room: Room; beat: number; feet: Location; by: string };
+  type Beings = {
+    /** Inside `light`'s transaction. */
+    ignite: (lit: Lit, now: number) => void;
+    /** A signed-in player moved, went away or came back. */
+    whereabouts: (account: string, at: Location, now: number) => void;
+    /** On the object's alarm and while anyone watches; when to be called next. */
+    tick: (now: number) => number | null;
+  };
+  ```
+
+  It is given: the SQL, `show(id, Presence)` into `Rooms`, `watched(room)`,
+  `kill(account, Death)`, `settle(room, beat)`, and `showerIn` / the holes and
+  portals of `@/cube/entities/world` (a feature cannot import another app's
+  feature, so `showerIn` is passed in by `app`).
+
+- **looks** — `src/cube/features/happenings/model/{figures,shower}.ts` and new
+  files beside them, `src/cube/pages/cube/lib/{figures,visitors}.ts` and the
+  drawing half of `ui/visitors.ts`, `src/cube/scripts/` for its captures. The
+  shower; a gait by distance covered, walking and running, for players and
+  beings; flames, flailing, char, steam; the face. One entry for the page: a
+  body's quads from its track, its gait and its `being`.
+- **hands** — `src/cube/features/decor/` for where a matchbox lies,
+  `src/cube/features/player/{play,body,hand,hands,input}/` for taking it, the
+  match and the strike, the inventory's UI on the page.
+- **sound** — `src/cube/features/{sound,voice}/`, `shared/lib/acoustics.ts`. A
+  source that follows a body: the scream and the fire; the shower; the strike,
+  the flare, the denial of a match that is out; the lunge's stinger; running
+  footfalls.
+- **death** — `src/cube/features/player/scene/`, `pages/cube/lib/start.ts`: the
+  dying scene, the way back (nearest bought room, else the beach), a death that
+  waited. Starts once `looks` has its face and `hands` is out of the player's
+  files.
 - **ledger** — `GET /ledger`, the nightly workflow and `ledger` branch, baking,
   folding, the privacy policy. Starts once `world` has its change log.
-- **brain** — courses, roaming, portals ahead, showers, hunting, contact; then
-  its alarms in the object.
-- **looks** — the shower, the running gait for players too, flames, flailing,
-  char, steam, the face.
-- **hands** — the matchbox in its containers, taking it, the inventory, the
-  match and the strike.
-- **sound** — the scream, strike, crackle, shower, stinger, running footfalls.
-- **death** — the dying scene, the way back, a death that waited.
+
+## Team
+
+| Package | Session | Branch | State |
+| ------- | ------- | ------ | ----- |
 
 ## DRY notes
 
@@ -237,7 +326,8 @@ branch off the lead's:
 
 ## Built, in flight, left
 
-- Built: this plan.
-- In flight: the foundation.
-- Left: every package.
+- Built: this plan; the foundation (`af7e584c4`); the bathroom on 13, the attic
+  on 43, the board's grid put right.
+- In flight: the first wave — world, brain, looks, hands, sound.
+- Left: death, ledger, then the second wave (the island, the board's zones).
 - The muthur sync offer (one commit behind) has not been made yet.
