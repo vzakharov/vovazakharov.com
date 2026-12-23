@@ -12,6 +12,7 @@ const CURVES = [
   'voicing',
   'breath',
   'hiss',
+  'crackle',
   'hissCentre',
   'hissWidth',
   'semitones',
@@ -60,24 +61,62 @@ function secondsOf(
 const LEAD = 0.02;
 const TAIL = 0.06;
 
+/** Seconds a name takes at an unhurried pace: slower than the words around it. */
+const NAME = 1.15;
+
+/** A run of `phones` that is one name, from its first to past its last. */
+type Named = { from: number; to: number };
+
+function namesIn(phones: readonly Uttered[]): Named[] {
+  const names: Named[] = [];
+  for (const [n, { named }] of phones.entries()) {
+    if (named === undefined) continue;
+    const last = names.at(-1);
+    if (last?.to === n) last.to = n + 1;
+    else names.push({ from: n, to: n + 1 });
+  }
+  return names;
+}
+
 function placed(line: Line, pace: number): Placed[] {
   const specs = line.phones.map(({ phone }) => SPECS[phone]);
   const lastVowel = specs.findLastIndex(({ manner }) => manner === 'vowel');
+  const lengths = line.phones.map((sound, n) => {
+    const last = lastVowel !== -1 && n >= lastVowel;
+    return secondsOf(sound, specs[n] ?? SPECS.pau, last, specs[n + 1]) / pace;
+  });
+  const madeOf = (n: number): Piece[] => {
+    const spec = specs[n] ?? SPECS.pau;
+    return PIECES[spec.manner](spec, lengths[n] ?? 0, {
+      before: specs[n - 1],
+      after: specs[n + 1],
+    });
+  };
+  for (const name of namesIn(line.phones)) {
+    const own = lengths.slice(name.from, name.to);
+    const held = own.reduce((sum, seconds) => sum + seconds, 0);
+    const whole = own.reduce(
+      (sum, _, n) => sum + lasting(madeOf(name.from + n)),
+      0,
+    );
+    // A stop's burst lasts what it lasts: the rest of the name stretches.
+    const stretch = (NAME / pace - (whole - held)) / held;
+    for (const [n, seconds] of own.entries()) {
+      lengths[name.from + n] = seconds * stretch;
+    }
+  }
   let from = LEAD;
   return line.phones.map((sound, n) => {
     const spec = specs[n] ?? SPECS.pau;
-    const seconds =
-      secondsOf(sound, spec, lastVowel !== -1 && n >= lastVowel, specs[n + 1]) /
-      pace;
-    const { loud = 1, ease = 0 } = sound;
-    const pieces = PIECES[spec.manner](spec, seconds, {
-      before: specs[n - 1],
-      after: specs[n + 1],
-    }).map((piece) => ({
+    const { ease = 0, named } = sound;
+    const lost = named === 'lost';
+    const loud = lost ? 0 : (sound.loud ?? 1);
+    const pieces = madeOf(n).map((piece) => ({
       ...piece,
       voicing: piece.voicing * loud,
       breath: piece.breath * loud,
       hiss: piece.hiss * loud,
+      crackle: lost ? 1 : 0,
       melt: ease,
     }));
     const at = from;
@@ -300,6 +339,7 @@ export function trackOf(line: Line, voice: Voice): Track {
       voicing: level((piece) => piece.voicing, 0),
       breath: level((piece) => piece.breath, 0),
       hiss: level((piece) => piece.hiss, 0),
+      crackle: level((piece) => piece.crackle, 0),
       hissCentre: sampled(
         bandKeys(pieces, (band) => band.core),
         frames,

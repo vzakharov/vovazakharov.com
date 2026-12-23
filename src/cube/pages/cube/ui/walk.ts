@@ -30,6 +30,7 @@ import {
 
 import type { Follow } from '../lib/fragment';
 import { NOBODY_SIGNED_IN, NOBODYS_LOTS } from '../lib/nobody';
+import { shownId } from '../lib/public-id';
 import {
   followPlanted,
   pushCheat,
@@ -79,8 +80,12 @@ export function walk(
   }: Hooks,
 ): Walk {
   const input = play ? null : bindInput(canvas, setFailure);
+  const nameOf = (): string | null => {
+    const { player } = world.told();
+    return player === null ? null : shownId(player);
+  };
   // A script's walk is looked at, not listened to.
-  const hearing = input === null ? null : hear(canvas);
+  const hearing = input === null ? null : hear(canvas, nameOf);
   const phone = hearing?.phone ?? NO_PHONE;
   const others = hearing === null ? null : visitors(world, hearing.footfall);
   const holedHere = plantedHoled(setFailure);

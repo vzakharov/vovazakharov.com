@@ -3,7 +3,7 @@ import type { Seeded } from '@/kernel/shared/typings';
 import type { Rendering } from '@/cube/shared/lib/rendering';
 import type { Floored } from '@/cube/entities/world';
 
-import { CALLS } from './calls';
+import { CALLS, NAMED_CALLS } from './calls';
 import {
   type Dice,
   diceOf,
@@ -59,8 +59,11 @@ export function counted(count: number): string {
   return ones === 0 ? ten : `${ten} ${one}`;
 }
 
-/** How a call is rolled: the listener's floor, the caller's, and its dice. */
-type Calling = Floored & Seeded & { there: number; dice: Dice };
+/** Who hears a call: their public name, null where they have none. */
+type Hearer = { name: string | null };
+
+/** How a call is rolled: the listener and their floor, the caller's, and its dice. */
+type Calling = Floored & Seeded & Hearer & { there: number; dice: Dice };
 
 type Kind = (ringing: Calling) => Said;
 
@@ -74,13 +77,8 @@ const shuffled = <T>(items: readonly T[], dice: Dice): T[] =>
     .toSorted((a, b) => a.rank - b.rank)
     .map(({ item }) => item);
 
-/** One to three lines off one of the catalogue's lists, the longer lists more often. */
-const said: Kind = ({ n, there, seed, dice }) => {
-  const lists = CALLS.filter(({ heardFrom = 1 }) => n >= heardFrom);
-  let left =
-    dice('list') * lists.reduce((sum, { lines }) => sum + lines.length, 0);
-  const { who, lines } =
-    lists.find((list) => (left -= list.lines.length) < 0) ?? CALLS[0];
+/** What says a line of the catalogue on this call, its slots filled. */
+function sayer({ n, there, dice, name }: Calling): (text: string) => Line {
   const numbers: Record<string, number> = {
     here: n,
     // Over the first floor there is only the way in.
@@ -89,13 +87,26 @@ const said: Kind = ({ n, there, seed, dice }) => {
     there,
     count: wholeBetween(2, 99, dice('count')),
   };
-  const line = (text: string): Line =>
+  return (text) =>
     spoken(
-      text.replaceAll(/{(\w+)}/g, (_, slot: string) =>
-        counted(numbers[slot] ?? 0),
-      ),
+      text.replaceAll(/{(\w+)}/g, (whole, slot: string) => {
+        const count = numbers[slot];
+        return count === undefined ? whole : counted(count);
+      }),
       there,
+      { name },
     );
+}
+
+/** One to three lines off one of the catalogue's lists, the longer lists more often. */
+const said: Kind = (ringing) => {
+  const { n, there, seed, dice } = ringing;
+  const lists = CALLS.filter(({ heardFrom = 1 }) => n >= heardFrom);
+  let left =
+    dice('list') * lists.reduce((sum, { lines }) => sum + lines.length, 0);
+  const { who, lines } =
+    lists.find((list) => (left -= list.lines.length) < 0) ?? CALLS[0];
+  const line = sayer(ringing);
   const [first = lines[0], ...others] = shuffled(lines, dice);
   const more = wholeBetween(0, 2, dice('more'));
   const laughs = 10 * dice('laughs') < LAUGHS;
@@ -106,6 +117,21 @@ const said: Kind = ({ n, there, seed, dice }) => {
       ...(laughs ? [lineFor('laugh', there, seed)] : []),
     ],
     voice: callerOf(there, seed, who),
+  };
+};
+
+/** Of ten calls that know the name, how many say a second line with it. */
+const INSISTS = 3;
+
+/** A line or two with the listener's name in them. */
+const naming: Kind = (ringing) => {
+  const { there, seed, dice } = ringing;
+  const line = sayer(ringing);
+  const [first = NAMED_CALLS[0], second = first] = shuffled(NAMED_CALLS, dice);
+  const insists = 10 * dice('insists') < INSISTS;
+  return {
+    lines: [line(first), ...(insists ? [line(second)] : [])],
+    voice: callerOf(there, seed),
   };
 };
 
@@ -151,26 +177,29 @@ const oneself: Kind = ({ n, seed }) => ({
 
 /** Every kind of call, and how many in a hundred are one. */
 const KINDS = [
-  [68, said],
-  [8, numbers],
-  [6, laughter],
-  [8, lullaby],
-  [5, announcement],
+  [54, said],
+  [20, naming],
+  [6, numbers],
+  [5, laughter],
+  [6, lullaby],
+  [4, announcement],
   [5, oneself],
 ] as const;
 
 /**
  * The call a telephone answered on floor `n` has for whoever answers it,
  * rolled from `seed`. It comes from any floor down to `n`, the first ones
- * most, so that deep down there is still English to be heard on the line.
+ * most, so that deep down there is still English to be heard on the line. The
+ * `name` of whoever answers changes nothing but itself: the call is as long,
+ * and says all else at the same moments.
  */
-export function callFor(n: number, seed: number): Call {
+export function callFor(n: number, seed: number, name: string | null): Call {
   const dice = rollsUnder(diceOf(seed), 'call');
   const there = wholeBetween(1, n, dice('from') ** 3);
   let left = 100 * dice('kind');
   const [, kind] = KINDS.find(([share]) => (left -= share) < 0) ?? KINDS[0];
   return {
-    ...kind({ n, there, seed, dice }),
+    ...kind({ n, there, seed, dice, name }),
     pause: span(0.5, 1.5, dice('pause')),
   };
 }

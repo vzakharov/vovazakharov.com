@@ -3,10 +3,16 @@ import type { Timed } from '@/kernel/shared/typings';
 import { type Band, type Manner, type PhoneSpec, SPECS } from './phone';
 
 /**
- * How loud each source is, and how many times wider than a vowel's the
+ * How loud each source is, the line's own crackle among them, and how many times wider than a vowel's the
  * resonances over the first ring: a murmur's are wide, so only the first sounds.
  */
-type Level = { voicing: number; breath: number; hiss: number; damp: number };
+type Level = {
+  voicing: number;
+  breath: number;
+  hiss: number;
+  crackle: number;
+  damp: number;
+};
 
 /**
  * A stretch of a phone over which its levels hold. Two pieces cross over the
@@ -20,7 +26,14 @@ export type Piece = Level &
     band?: Band;
   };
 
-const QUIET = { voicing: 0, breath: 0, hiss: 0, damp: 1, melt: 0 };
+const QUIET = {
+  voicing: 0,
+  breath: 0,
+  hiss: 0,
+  crackle: 0,
+  damp: 1,
+  melt: 0,
+};
 
 type Around = { before?: PhoneSpec; after?: PhoneSpec };
 

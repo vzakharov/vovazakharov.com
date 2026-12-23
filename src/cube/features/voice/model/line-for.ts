@@ -8,6 +8,7 @@ import {
 } from './chance';
 import { worded } from './lexicon';
 import { type Line, PAUSE, type Tune, type Uttered, type Word } from './line';
+import { named } from './name';
 import { isVowel } from './phone';
 import { DIGITS, type Moment, SCRIPT, type Scripted } from './script';
 import { tongueOf } from './tongue';
@@ -22,40 +23,68 @@ import {
   wonder,
 } from './vocal';
 
+/** Where a line says the name of whoever hears it. */
+const NAME_SLOT = '{name}';
+
 /** A word of a line, the punctuation after it, and whether a pause follows. */
 type Token = { word: Word; mark: string; rest: boolean };
 
 const TOKEN = /^(?<letters>[^!,.?]*)(?<mark>[!,.?]*)$/;
 
-const tokens = (text: string): Token[] =>
+const tokens = (text: string, name: string | null): Token[] =>
   text
     .split(/\s+/)
     .filter(Boolean)
     .map((raw) => {
       const { letters = raw, mark = '' } = TOKEN.exec(raw)?.groups ?? {};
-      return { word: worded(letters), mark, rest: mark !== '' };
+      const word = letters === NAME_SLOT ? named(name) : worded(letters);
+      return { word, mark, rest: mark !== '' };
     });
+
+const isName = (token?: Token): boolean =>
+  token?.word.sounds[0]?.named !== undefined;
+
+/** The breath drawn before a name, and the gap that parts one from what follows, in beats. */
+const BEFORE_NAME: Uttered = { ...PAUSE, beats: 0.35 };
+const AFTER_NAME: Uttered = { ...PAUSE, beats: 0.08 };
+
+/** What is not said between `token` and the one `after` it. */
+function between(token: Token, after?: Token): Uttered[] {
+  if (after === undefined) return [];
+  if (token.rest) return [PAUSE];
+  if (isName(after)) return [BEFORE_NAME];
+  return isName(token) ? [AFTER_NAME] : [];
+}
 
 function assembled(said: readonly Token[], tune?: Tune): Line {
   const text = said.map(({ word, mark }) => word.spelling + mark).join(' ');
-  const phones = said.flatMap(({ word, rest }, n) =>
-    rest && n < said.length - 1 ? [...word.sounds, PAUSE] : word.sounds,
-  );
+  const phones = said.flatMap((token, n) => [
+    ...token.word.sounds,
+    ...between(token, said[n + 1]),
+  ]);
   return { text, phones, tune: tune ?? (text.endsWith('?') ? 'rise' : 'fall') };
 }
 
 const inTongue = (said: readonly Token[], n: number): Token[] => {
   const tongue = tongueOf(n);
-  return said.map((token) => ({ ...token, word: tongue(token.word) }));
+  return said.map((token) =>
+    isName(token) ? token : { ...token, word: tongue(token.word) },
+  );
 };
+
+type SpokenOptions = { tune?: Tune; name?: string | null };
 
 /**
  * `text` as floor `n` says it: its words from the lexicon or read off their
  * letters, then through the floor's tongue. A `?` at the end raises the pitch
- * there unless `tune` says otherwise.
+ * there unless `tune` says otherwise. `{name}` is the hearer's own, which no
+ * tongue bends, and a crackle where they have none.
  */
-export const spoken = (text: string, n = 1, tune?: Tune): Line =>
-  assembled(inTongue(tokens(text), n), tune);
+export const spoken = (
+  text: string,
+  n = 1,
+  { tune, name = null }: SpokenOptions = {},
+): Line => assembled(inTongue(tokens(text, name), n), tune);
 
 /** How many of a list a floor draws among. */
 const WINDOW = 4;

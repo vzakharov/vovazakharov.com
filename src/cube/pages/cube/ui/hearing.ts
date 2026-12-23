@@ -133,9 +133,13 @@ const settingAt = (room: Room): Setting =>
  * The cube's ear for `canvas`: silent until the first press on it or key
  * anywhere, as browsers ask, then the floor's room tone, the body's own
  * sounds, its voice, and each room sound in view on the eye's floor once,
- * from where it is.
+ * from where it is. `nameOf` is the player's public name, null while they have
+ * none.
  */
-export function hear(canvas: HTMLCanvasElement): Hearing {
+export function hear(
+  canvas: HTMLCanvasElement,
+  nameOf: () => string | null,
+): Hearing {
   const scape = createSoundscape();
   const following = bodiesHeard(scape, mannequinCries(VOICE_RATE));
   const showers = showersNear(settingAt);
@@ -145,6 +149,7 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
     scape,
     settingAt,
     word,
+    nameOf,
     rate: VOICE_RATE,
     clack: () => {
       scape.cue({ kind: 'pill' });
