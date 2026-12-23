@@ -153,12 +153,13 @@ function closing(
 }
 
 /**
- * How long before a lunge's course ends, which is on the very spot of its
- * quarry, its arm is there, in milliseconds.
+ * How far short of the very spot of its quarry, where its course ends, one has
+ * hold of them, in room sides: a third of a room for a lunge with no wall
+ * between, else an arm's length.
  */
-const REACHES_BEFORE = (900 * TOUCH) / PACE.lunging;
+const HOLDS_AT = [0.9 * SEIZES, 0.9 * TOUCH];
 
-/** What `closing` comes to at the end of the course `life` is on: a death falls at arm's length of it. */
+/** What `closing` comes to at the end of the course `life` is on: a death falls when it first has hold. */
 function closingAtEnd(
   life: Life,
   senses: Senses,
@@ -170,8 +171,12 @@ function closingAtEnd(
     closing(life, senses, sampled(course, then), then, isHeld);
   const met = at(ends);
   if (!met?.death) return met;
-  const reached = at(Math.max(course.starts, ends - REACHES_BEFORE));
-  return reached?.death ? reached : met;
+  const pace = life.being.state === 'lunging' ? PACE.lunging : PACE.hunting;
+  for (const short of HOLDS_AT) {
+    const held = at(Math.max(course.starts, ends - (1000 * short) / pace));
+    if (held?.death) return held;
+  }
+  return met;
 }
 
 /** Whether `life` is over but for its going home. */

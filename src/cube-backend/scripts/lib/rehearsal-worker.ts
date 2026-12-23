@@ -100,12 +100,9 @@ export class LiveCube extends Live {
     this.#sql = state.storage.sql;
   }
 
-  override async fetch(request?: Request): Promise<Response> {
-    if (
-      request === undefined ||
-      new URL(request.url).pathname !== REHEARSAL_PATH
-    ) {
-      return super.fetch();
+  override async fetch(request: Request): Promise<Response> {
+    if (new URL(request.url).pathname !== REHEARSAL_PATH) {
+      return super.fetch(request);
     }
     reset(REHEARSAL_CLOCK.parse(await request.json()));
     await this.alarm();

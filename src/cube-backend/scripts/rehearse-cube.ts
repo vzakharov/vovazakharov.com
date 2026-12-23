@@ -166,9 +166,9 @@ async function lit(
     async () => (await beingSeenBy(page)) !== null,
     'The mannequin never burnt',
   );
-  await until(worldNow() + 250);
+  await until(worldNow() + 1500);
   await shoot(page, 'alight');
-  await until(worldNow() + 450);
+  await until(worldNow() + 3000);
   await shoot(page, 'it-runs');
   return page;
 }
@@ -267,11 +267,12 @@ await rehearsed(async (rig) => {
   const [stands, watches] = [way.at(-1), way.at(-2)];
   assert.ok(stands !== undefined && watches !== undefined);
   await hurry(worldNow(), 0);
+  // With their back to the way it comes.
   await page.standAt(
     eyeOn(stands, 0.5, 0.5, [
-      0.5 + Number(watches.x - stands.x),
+      0.5 - Number(watches.x - stands.x),
       EYE_HEIGHT,
-      0.5 + Number(watches.y - stands.y),
+      0.5 - Number(watches.y - stands.y),
     ]),
   );
   const other = await rig.player();
@@ -297,17 +298,22 @@ await rehearsed(async (rig) => {
     }
     return (await newsOf(page, 'death')).length > 0;
   }, 'It never killed');
-  await shoot(page, 'the-kill');
+  const had = worldNow();
+  await inTurn([0, 120, 240, 360, 480, 600], async (after) => {
+    await until(had + after);
+    await shoot(page, `the-kill-${String(after)}`);
+  });
   await shoot(other, 'the-kill-seen-by-another');
   say(`killed ${((worldNow() - wet) / 1000).toFixed(1)} s after the water`);
-  const [welcome] = await newsOf(page, 'welcome');
+  // A page that opened a socket anew goes by the last it was given.
+  const bodies = (await newsOf(page, 'welcome')).map(({ body }) => body);
   const prey = new Set(
     (await other.heard()).flatMap((said) =>
       'id' in said && said.being?.prey !== undefined ? [said.being.prey] : [],
     ),
   );
   say(
-    `its prey was ${[...prey].join(', ')}, the one it hunted ${String(welcome?.body)}`,
+    `its prey was ${[...prey].join(', ')}, the one it hunted went by ${bodies.join(', then ')}`,
   );
   await other.leave();
   await page.leave();

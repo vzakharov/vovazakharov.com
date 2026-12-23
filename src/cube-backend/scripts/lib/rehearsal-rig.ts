@@ -40,8 +40,12 @@ import {
 /** The one origin of this machine the Worker lets a page of in from. */
 const SITE = 'http://localhost:3000';
 
+/** An ID, a key or a mark of nobody's, as the backend spells one. */
+const anyId = (): string =>
+  base64url(crypto.getRandomValues(new Uint8Array(32)));
+
 /** Known to this run's own Worker alone, so nothing it seals opens anywhere else. */
-const SECRET = base64url(crypto.getRandomValues(new Uint8Array(32)));
+const SECRET = anyId();
 
 const STARTS_IN_MS = 180_000;
 
@@ -110,6 +114,7 @@ export type PlayerPage = ReturnType<typeof playerPage>;
 function playerPage(tab: Tab, id: string, clockNow: () => RehearsalClock) {
   /** What the page runs before its own scripts, each opening's in place of the last. */
   const scripts: string[] = [];
+  const mark = anyId();
   const press = async (code: string, isDown: boolean) =>
     tab.send('Input.dispatchKeyEvent', {
       type: isDown ? 'keyDown' : 'keyUp',
@@ -152,7 +157,11 @@ function playerPage(tab: Tab, id: string, clockNow: () => RehearsalClock) {
     standAt: async (pose: Pose): Promise<void> => {
       const clock = clockNow();
       const now = readAt(clock, Date.now());
-      const session = await sealed(SECRET, id, new Date(now));
+      const session = await sealed(
+        SECRET,
+        { publicId: id, mark },
+        new Date(now),
+      );
       const identity = JSON.stringify({ id, session });
       const last = scripts.pop();
       if (last !== undefined) {
@@ -354,7 +363,7 @@ export async function rehearsed(
             mobile: false,
           });
           tabs.push(tab);
-          const id = base64url(crypto.getRandomValues(new Uint8Array(32)));
+          const id = anyId();
           const page = playerPage(tab, id, () => clock);
           pages.push(page);
           return page;
