@@ -3,6 +3,7 @@ import { lerp } from '@/scene/shared/lib/ease';
 import type { Location } from '@/cube/shared/backend-protocol';
 import {
   DOORWAY_CLEAR,
+  type InRoom,
   type Room,
   roomBeyond,
   roomNamed,
@@ -19,7 +20,7 @@ const DOOR_RUN = 0.1;
 
 /**
  * The least a line keeps off the end of a wall it goes round, and how much
- * more a body may by its own `lane`, so two bodies on one way do not walk
+ * more a body may by its own `berth`, so two bodies on one way do not walk
  * one line. A body's radius is 0.06.
  */
 const OFF_CORNER = { least: 0.15, spread: 0.15 } as const;
@@ -45,17 +46,18 @@ const wallwise = (isEast: boolean, [east, south]: Point): Point =>
   isEast ? [east, south] : [south, east];
 
 /** What `step` holds a line in `frame` to: a wide opening's span, or straight through a door. */
-function stopsOf(frame: Room, step: Passing, lane: number): Stop[] {
-  const { isEast, toward, isDoor } = step;
-  const line = 1 + Number(isEast ? step.x - frame.x : step.y - frame.y);
-  const start = Number(isEast ? step.y - frame.y : step.x - frame.x);
-  if (isDoor) {
+function stopsOf(frame: Room, step: Passing, berth: number): Stop[] {
+  const { x, y, isEast, toward, hasLeaf } = step;
+  const [east, south] = [Number(x - frame.x), Number(y - frame.y)];
+  const line = 1 + (isEast ? east : south);
+  const start = isEast ? south : east;
+  if (hasLeaf) {
     const along = start + DOOR_MIDDLE;
     return [-DOOR_RUN, 0, DOOR_RUN].map((past) => ({
       at: pointOn(isEast, line + toward * past, along),
     }));
   }
-  const off = OFF_CORNER.least + OFF_CORNER.spread * lane;
+  const off = OFF_CORNER.least + OFF_CORNER.spread * berth;
   return [
     {
       isEast,
@@ -147,32 +149,32 @@ function leaving(
   frame: Room,
   from: Point,
   steps: readonly Passing[],
-  lane: number,
+  berth: number,
 ): Stop[] {
-  const [first, ...rest] = steps.map((step) => stopsOf(frame, step, lane));
+  const [first, ...rest] = steps.map((step) => stopsOf(frame, step, berth));
   const step = steps[0];
   if (first === undefined || step === undefined) return squared(from, [0, 0]);
   const wall = 1 + Number(step.isEast ? step.x - frame.x : step.y - frame.y);
   const [across, along] = wallwise(step.isEast, from);
   const isIn =
     Math.abs(across - wall) < DOOR_RUN &&
-    (!step.isDoor || Math.abs(along - DOOR_MIDDLE) < IN_DOOR);
+    (!step.hasLeaf || Math.abs(along - DOOR_MIDDLE) < IN_DOOR);
   return isIn
-    ? [...(step.isDoor ? first.slice(1) : first), ...rest.flat()]
+    ? [...(step.hasLeaf ? first.slice(1) : first), ...rest.flat()]
     : [...squared(from, [0, 0]), ...first, ...rest.flat()];
 }
 
 /** The seconds a body off its feet or its size takes to be back on them. */
 const SETTLES = 0.6;
 
-/** What a course is walked with: its pace in room sides a second, and the body's own lane, 0 to 1. */
-export type Gait = { pace: number; lane: number };
+/** How fast a body goes, in room sides a second. */
+export type AtTempo = { sidesPerSecond: number };
 
-/** A line's end, in the frame of the room the way there ends in. */
-export type Ending = { u: number; v: number; faces?: number };
+/** What a course is walked with: its sidesPerSecond, and how wide the body takes its corners, 0 to 1. */
+export type Gait = AtTempo & { berth: number };
 
 /** The room a walk of `steps` from `room` ends in. */
-export function lastRoom(room: Room, steps: readonly Passing[]): Room {
+function lastRoom(room: Room, steps: readonly Passing[]): Room {
   const last = steps.at(-1);
   return last === undefined ? room : roomBeyond(last);
 }
@@ -186,37 +188,38 @@ export function lastRoom(room: Room, steps: readonly Passing[]): Room {
 export function threaded(
   at: Location,
   steps: readonly Passing[],
-  to: Ending,
-  { pace, lane }: Gait,
+  to: InRoom,
+  { sidesPerSecond, berth }: Gait,
   starts: number,
 ): Course {
-  const frame = roomNamed(at.room);
-  const from: Point = [at.u, at.v];
+  const { room, u, v, scale, yaw } = at;
+  const frame = roomNamed(room);
+  const from: Point = [u, v];
   const { x, y } = lastRoom(frame, steps);
   const corner: Point = [Number(x - frame.x), Number(y - frame.y)];
   const goal: Point = [corner[0] + to.u, corner[1] + to.v];
   const stops = [
-    ...leaving(frame, from, steps, lane),
+    ...leaving(frame, from, steps, berth),
     ...squared(goal, corner),
   ];
   const line = rounded(taut(from, stops, goal));
   const up = feetOf(at);
-  const whole = at.scale === 1 && Math.abs(up) < 1e-9;
+  const whole = scale === 1 && Math.abs(up) < 1e-9;
   const marks: Mark[] = whole
     ? []
-    : [{ t: 0, east: from[0], south: from[1], up, scale: at.scale }];
+    : [{ t: 0, east: from[0], south: from[1], up, scale }];
   let t = whole ? 0 : SETTLES;
   let was = from;
   for (const point of line) {
-    t += apart(was, point) / pace;
+    t += apart(was, point) / sidesPerSecond;
     was = point;
     marks.push({ t, east: point[0], south: point[1], up: 0, scale: 1 });
   }
   return {
-    room: at.room,
+    room,
     starts,
-    yaw: at.yaw,
-    faces: to.faces ?? null,
+    yaw,
+    faces: null,
     marks,
   };
 }
@@ -224,7 +227,5 @@ export function threaded(
 /** How far apart two bodies stand, in room sides; `Infinity` on different floors. */
 export function distance(a: Location, b: Location): number {
   const [here, there] = [roomNamed(a.room), roomNamed(b.room)];
-  return here.n === there.n
-    ? apart([a.u, a.v], pointIn(here, b))
-    : Infinity;
+  return here.n === there.n ? apart([a.u, a.v], pointIn(here, b)) : Infinity;
 }

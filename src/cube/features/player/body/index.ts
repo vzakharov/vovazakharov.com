@@ -1,4 +1,4 @@
-export { BODY_RADIUS } from './model/body';
+export { radiusAt } from './model/body';
 export {
   ajarOf,
   carriedThrough,
@@ -31,9 +31,7 @@ export {
 } from './model/player';
 export { canPress } from './model/press';
 export {
-  EYE_HEIGHT,
   type Input,
-  RUN_SPEED,
   type Said,
   step,
   STILL,
@@ -41,7 +39,6 @@ export {
   stridesIn,
   type Touched,
   turned,
-  WALK_SPEED,
   WALK_STRIDE,
 } from './model/step';
 export {
@@ -55,3 +52,4 @@ export {
 } from './model/take';
 export { type View, viewOf } from './model/view';
 export { plantedWalls } from './model/walls';
+export { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';

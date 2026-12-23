@@ -5,8 +5,6 @@ import type { Gazing, Pose } from '@/cube/entities/world';
 import { walk } from './body';
 import type { Ways } from './door';
 
-export { EYE_HEIGHT, RUN_SPEED, WALK_SPEED };
-
 /** Room sides between a walk's footfalls: 75 cm on floor 1. */
 export const WALK_STRIDE = 0.15;
 

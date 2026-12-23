@@ -12,10 +12,11 @@ import {
 
 import { onWall, type Ways } from './door';
 
-export { BODY_RADIUS };
-
 /** Push-out passes per sub-step; a corner needs two, a wall end three. */
 const PASSES = 4;
+
+/** The radius of a body at `scale`. */
+export const radiusAt = (scale: number): number => BODY_RADIUS * scale;
 
 type Segment = { a: InRoom; b: InRoom };
 
@@ -129,7 +130,7 @@ export function walk<P extends Pose>(
   dv: number,
   walls: Ways,
 ): P {
-  const radius = BODY_RADIUS * pose.scale;
+  const radius = radiusAt(pose.scale);
   const steps = Math.max(1, Math.ceil(Math.hypot(du, dv) / (radius / 2)));
   let { x, y, u, v } = pose;
   let segments = closedWalls(pose, walls);

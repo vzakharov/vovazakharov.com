@@ -4,8 +4,8 @@ import { describe, it } from 'node:test';
 import { jumpOdds } from './jump-odds';
 import { maze } from './maze';
 import { planted } from './planted';
-import { portalNumbered, portalTarget } from './portals';
 import { portalCount, PORTALS } from './portal-counts';
+import { portalNumbered, portalTarget } from './portals';
 
 const rolled = maze(planted.seed);
 
@@ -28,7 +28,10 @@ describe('jumpOdds', () => {
       }
       for (const [m, odds] of jumpOdds(n)) {
         const seen = (led.get(m) ?? 0) / tries;
-        assert.ok(Math.abs(seen - odds) < 0.04, `${n} → ${m}: ${seen}, ${odds}`);
+        assert.ok(
+          Math.abs(seen - odds) < 0.04,
+          `${n} → ${m}: ${seen}, ${odds}`,
+        );
       }
     }
   });

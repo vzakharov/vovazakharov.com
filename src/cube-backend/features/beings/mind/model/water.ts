@@ -1,5 +1,7 @@
 import {
   type Facing,
+  type InRoom,
+  type InRoomOf,
   isPortal,
   isRoom,
   type Room,
@@ -9,8 +11,7 @@ import {
   wallsAround,
 } from '@/cube/entities/world';
 
-import { DOUSING, PACE } from './pace';
-import type { Senses } from './senses';
+import { DOUSING, PACE, type Senses } from '../../course';
 
 /** The rooms looked into for running water at most: one in forty has some. */
 const ROOMS_MOST = 260;
@@ -27,7 +28,7 @@ const opensOnto = ({ walls, rolled }: Senses, wall: Facing): boolean => {
 };
 
 /** The water a being makes for: the room it runs in, and where in it. */
-export type Water = { room: Room; u: number; v: number };
+export type Water = InRoomOf & InRoom;
 
 /**
  * The nearest shower on foot from `from`, a room of the floor that has them,

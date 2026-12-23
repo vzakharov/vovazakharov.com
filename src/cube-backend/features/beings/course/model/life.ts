@@ -18,7 +18,7 @@ const DOOR = z.object({
  * another floor, a place on the floor over or under a hole, the water, the
  * end of the water, or the end of it all.
  */
-const THEN = z.discriminatedUnion('do', [
+const NEXT = z.discriminatedUnion('do', [
   z.object({ do: z.literal('look') }),
   z.object({ do: z.literal('through'), door: DOOR }),
   z.object({ do: z.literal('come-out'), at: LOCATION }),
@@ -27,10 +27,8 @@ const THEN = z.discriminatedUnion('do', [
   z.object({ do: z.literal('home') }),
 ]);
 
-export type Then = z.infer<typeof THEN>;
-
 /** What a being is at: a course, and what it ends in. */
-const PLAN = z.object({ course: COURSE, then: THEN });
+const PLAN = z.object({ course: COURSE, next: NEXT });
 
 export type Plan = z.infer<typeof PLAN>;
 

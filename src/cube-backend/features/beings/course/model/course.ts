@@ -2,10 +2,12 @@ import { z } from 'zod';
 
 import { clamp01, lerp, smooth } from '@/scene/shared/lib/ease';
 
+import { LOCATION, type Location } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { shortTurn } from '@/cube/shared/lib/turn';
-import { type Location, LOCATION } from '@/cube/shared/backend-protocol';
 import { type Room, roomKey, roomNamed } from '@/cube/entities/world';
+
+const { room: ROOM } = LOCATION.shape;
 
 /**
  * A point of a course: `t` seconds into it, `east` and `south` of the
@@ -26,11 +28,11 @@ export type Mark = z.infer<typeof MARK>;
  * A being's way over one floor: where it is at any moment from `starts`, in
  * milliseconds since the epoch, is read off its marks, so nothing moves it
  * between two looks. `room` is the frame its marks are in, `yaw` how it
- * stood when it set out, and `faces` how it stands at the end, null where it
- * keeps the way it came.
+ * stood when it set out, and `faces` how it turns once it has come to a stand
+ * at the end, null where it keeps the way it came.
  */
 export const COURSE = z.object({
-  room: LOCATION.shape.room,
+  room: ROOM,
   starts: z.number(),
   yaw: z.number(),
   faces: z.number().nullable(),
@@ -80,27 +82,46 @@ const LEANS = 0.18;
 const TURNS = 0.4;
 /** How far a body goes in two `LEANS` at the least to have a heading. */
 const STIRS = 1e-3;
+/** How far apart two marks are at the least for a body to go from one to the other. */
+const MOVES = 1e-6;
 
 const towards = (from: number, to: number, k: number): number =>
   from + shortTurn(to - from) * smooth(k);
 
-/** The way a body goes `t` seconds in; null where it stands. */
-function headingAt(course: Course, t: number): number | null {
-  const from = markAt(course, t - LEANS);
-  const to = markAt(course, t + LEANS);
+const headingOf = (from: Mark, to: Mark, least: number): number | null => {
   const [east, south] = [to.east - from.east, to.south - from.south];
-  return Math.hypot(east, south) < STIRS ? null : Math.atan2(south, east);
+  return Math.hypot(east, south) < least ? null : Math.atan2(south, east);
+};
+
+type Stood = { faced: number; ends: number };
+
+/** How a body that `faced` one way as it came to a stand is turned `t` seconds in, on its way round to `next`. */
+const turning = ({ faced, ends }: Stood, next: number, t: number): number =>
+  towards(faced, next, (t - ends - LEANS) / TURNS);
+
+/**
+ * How a body that stands still `t` seconds in is turned: it keeps the way it
+ * came while it turns to the way it goes next, or at the last to `faces`.
+ */
+function stoodAt({ yaw, faces, marks }: Course, t: number): number {
+  let came = { faced: yaw, ends: -LEANS };
+  for (const [index, to] of marks.entries()) {
+    const from = marks[index - 1];
+    const heading = from === undefined ? null : headingOf(from, to, MOVES);
+    if (from === undefined || heading === null) continue;
+    if (to.t > t) return turning(came, heading, t);
+    came = { faced: heading, ends: to.t };
+  }
+  return faces === null ? came.faced : turning(came, faces, t);
 }
 
 function yawAt(course: Course, t: number): number {
-  const { yaw, faces } = course;
-  const runs = runsFor(course);
-  // One that has come to stand keeps the way it came.
-  const last = headingAt(course, runs - LEANS);
-  const going = towards(yaw, headingAt(course, t) ?? last ?? yaw, t / TURNS);
-  return faces === null
-    ? going
-    : towards(going, faces, 1 - (runs - TURNS - t) / TURNS);
+  // Setting out, it turns to one heading, the one it will have by then: to
+  // follow a heading as it swings past its back would turn it about at once.
+  const at = Math.max(t, Math.min(TURNS, runsFor(course)));
+  const [from, to] = [markAt(course, at - LEANS), markAt(course, at + LEANS)];
+  const going = headingOf(from, to, STIRS) ?? stoodAt(course, at);
+  return towards(course.yaw, going, t / TURNS);
 }
 
 /** One coordinate split into rooms and the rest of a room, as `LOCATION` has it. */
@@ -139,10 +160,7 @@ export function sampled(course: Course, now: number): Location {
 export type Point = readonly [east: number, south: number];
 
 /** `at` in the frame of `frame`, a room of its floor. */
-export const pointIn = (
-  frame: Room,
-  at: Pick<Location, 'room' | 'u' | 'v'>,
-): Point => {
+export const pointIn = (frame: Room, at: Location): Point => {
   const { x, y } = roomNamed(at.room);
   return [Number(x - frame.x) + at.u, Number(y - frame.y) + at.v];
 };
@@ -158,16 +176,12 @@ export function standing(
   seconds: number,
   faces: number | null = null,
 ): Course {
-  const mark = {
-    east: at.u,
-    south: at.v,
-    up: feetOf(at),
-    scale: at.scale,
-  };
+  const { room, u, v, scale, yaw } = at;
+  const mark = { east: u, south: v, up: feetOf(at), scale };
   return {
-    room: at.room,
+    room,
     starts,
-    yaw: at.yaw,
+    yaw,
     faces,
     marks: [
       { t: 0, ...mark },

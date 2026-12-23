@@ -1,5 +1,5 @@
-import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import type { Location } from '@/cube/shared/backend-protocol';
+import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
   carried,
   DROP,
@@ -15,12 +15,23 @@ import {
   wayThrough,
 } from '@/cube/entities/world';
 
-import { type Course, endOf, runsFor, sampled, standing } from './course';
-import type { Jump } from './jumps';
-import type { Plan } from './life';
-import { firstOf, roomBefore, route } from './route';
-import type { Hole, Senses } from './senses';
-import { DOOR_MIDDLE, type Ending, type Gait, threaded } from './thread';
+import {
+  type Course,
+  DOOR_MIDDLE,
+  endOf,
+  firstOf,
+  type Gait,
+  type Hole,
+  type Plan,
+  roomBefore,
+  route,
+  runsFor,
+  sampled,
+  standing,
+  threaded,
+  type WithSenses,
+} from '../../course';
+import type { Jump } from '../../jumps';
 
 /** The longest course laid at once, in rooms: at a hunter's pace, some five minutes. */
 const ROOMS_MOST = 96;
@@ -28,36 +39,43 @@ const ROOMS_MOST = 96;
 const MIDDLE = { u: 0.5, v: 0.5 };
 
 /** A walk being laid: from where, when, and with what gait. */
-export type Going = { senses: Senses; at: Location; now: number; gait: Gait };
+export type Going = WithSenses & Gait & { at: Location; sets: number };
 
 /**
  * The course from `at` to `to` in `room` of its floor, or as much of the way
  * as one course holds, `whole` where it is all of it.
  */
 export function walkTo(
-  { senses, at, now, gait }: Going,
+  { senses, at, sets, sidesPerSecond, berth }: Going,
   room: Room,
-  to: Ending,
+  to: InRoom,
   most: number = ROOMS_MOST,
 ): { course: Course; whole: boolean } {
   const from = roomNamed(at.room);
   const way = route(senses.rolled, from.n, from, room);
   const { steps, whole } = firstOf(way, most);
-  const course = threaded(at, steps, whole ? to : MIDDLE, gait, now);
+  const course = threaded(
+    at,
+    steps,
+    whole ? to : MIDDLE,
+    { sidesPerSecond, berth },
+    sets,
+  );
   return { course, whole };
 }
 
 /** `after`, setting out where `before` ends, as one course with it. */
 function joined(before: Course, after: Course): Course {
-  const [from, to] = [roomNamed(before.room), roomNamed(after.room)];
+  const { room, starts, faces, marks } = after;
+  const [from, to] = [roomNamed(before.room), roomNamed(room)];
   const [east, south] = [Number(to.x - from.x), Number(to.y - from.y)];
-  const runs = (after.starts - before.starts) / 1000;
+  const runs = (starts - before.starts) / 1000;
   return {
     ...before,
-    faces: after.faces,
+    faces,
     marks: [
       ...before.marks,
-      ...after.marks.map((mark) => ({
+      ...marks.map((mark) => ({
         ...mark,
         t: mark.t + runs,
         east: mark.east + east,
@@ -73,9 +91,7 @@ const BRINK = 1e-6;
 /** The middle of `door`'s doorway, from the room it is gone through from. */
 function brinkOf({ isEast, toward }: Facing): InRoom {
   const line = toward === 1 ? 1 - BRINK : BRINK;
-  return isEast
-    ? { u: line, v: DOOR_MIDDLE }
-    : { u: DOOR_MIDDLE, v: line };
+  return isEast ? { u: line, v: DOOR_MIDDLE } : { u: DOOR_MIDDLE, v: line };
 }
 
 const waysOf = ({ isEast, toward }: Facing): number =>
@@ -85,15 +101,21 @@ const waysOf = ({ isEast, toward }: Facing): number =>
 const CIRCLE = { round: 0.2, points: 12 } as const;
 
 /** A body running circles about its room's middle for `seconds`, whole ones. */
-function circling(at: Location, now: number, seconds: number, pace: number): Course {
-  const lap = (2 * Math.PI * CIRCLE.round) / pace;
+function circling(
+  at: Location,
+  now: number,
+  seconds: number,
+  sidesPerSecond: number,
+): Course {
+  const lap = (2 * Math.PI * CIRCLE.round) / sidesPerSecond;
   const laps = Math.floor(seconds / lap);
   if (laps === 0) return standing(at, now, seconds);
   const count = laps * CIRCLE.points;
+  const { room, yaw } = at;
   return {
-    room: at.room,
+    room,
     starts: now,
-    yaw: at.yaw,
+    yaw,
     faces: null,
     marks: Array.from({ length: count + 1 }, (_, point) => {
       const angle = (2 * Math.PI * point) / CIRCLE.points;
@@ -113,38 +135,34 @@ const PUNCTUAL = 1;
 
 /**
  * The way to `jump`'s door and through it at its moment. One that is early
- * waits in the room before it: `frantic`, in circles, else still, facing it.
+ * waits in the room before it: `frantic`, in circles, else still.
  */
 export function throughDoor(
   going: Going,
-  { door, at: opens }: Jump,
+  { door, opens }: Jump,
   frantic: boolean,
 ): Plan {
-  const { gait } = going;
   const before = roomBefore(door);
   const { n, x, y, isEast, toward } = door;
-  const then: Plan['then'] = {
+  const next: Plan['next'] = {
     do: 'through',
     door: { room: roomKey({ n, x, y }), isEast, toward },
   };
   const straight = walkTo(going, before, brinkOf(door), Infinity).course;
   if (endOf(straight) >= opens - 1000 * PUNCTUAL) {
-    return { course: delayed(straight, opens), then };
+    return { course: delayed(straight, opens), next };
   }
-  const faces = waysOf(door);
-  const wait = frantic
-    ? { u: 0.5 + CIRCLE.round, v: 0.5 }
-    : { ...MIDDLE, faces };
+  const wait = frantic ? { u: 0.5 + CIRCLE.round, v: 0.5 } : MIDDLE;
   const come = walkTo(going, before, wait, Infinity).course;
   const stood = sampled(come, endOf(come));
-  const goes = (now: number) => threaded(stood, [], brinkOf(door), gait, now);
+  const goes = (now: number) => threaded(stood, [], brinkOf(door), going, now);
   const last = runsFor(goes(0));
   const spare = Math.max(0, (opens - endOf(come)) / 1000 - last);
   const waited = frantic
-    ? circling(stood, endOf(come), spare, gait.pace)
-    : standing(stood, endOf(come), spare, faces);
+    ? circling(stood, endOf(come), spare, going.sidesPerSecond)
+    : standing(stood, endOf(come), spare);
   const course = joined(joined(come, waited), goes(endOf(waited)));
-  return { course: delayed(course, opens), then };
+  return { course: delayed(course, opens), next };
 }
 
 /** `course` ending no sooner than `at`: the body stands at its end till then. */
@@ -155,23 +173,25 @@ function delayed(course: Course, at: number): Course {
   return { ...course, marks: [...course.marks, { ...last, t }] };
 }
 
+/** `w` short of either edge of a room, so that rounding leaves it in the room. */
+const held = (w: number): number => Math.min(1 - BRINK, Math.max(BRINK, w));
+
 /** `at`, on `near`'s brink, as it stands once through it and out of `far`. */
 export function comeOut(at: Location, near: Facing, far: Facing): Location {
   const { n, x, y } = roomNamed(at.room);
-  const { u, v, yaw, eyeAbove, scale } = at;
-  const out = carried(
-    { n, x, y, u, v, yaw, eyeAbove, scale, elevation: 0 },
+  const { eyeAbove, scale } = at;
+  const { u, v, yaw, ...room } = carried(
+    { ...at, n, x, y, elevation: 0 },
     near,
     far,
   );
-  const held = (w: number) => Math.min(1 - BRINK, Math.max(BRINK, w));
   return {
-    room: roomKey(out),
-    u: held(out.u),
-    v: held(out.v),
+    room: roomKey(room),
+    u: held(u),
+    v: held(v),
     eyeAbove,
     scale,
-    yaw: out.yaw,
+    yaw,
   };
 }
 
@@ -196,7 +216,7 @@ export function downHole(going: Going, { room, quarter }: Hole): Plan {
     v: v + Math.sign(0.5 - v) * HOLES.beside,
   };
   const { course, whole } = walkTo(going, room, beside);
-  if (!whole) return { course, then: { do: 'look' } };
+  if (!whole) return { course, next: { do: 'look' } };
   const frame = roomNamed(course.room);
   const [east, south] = [Number(room.x - frame.x), Number(room.y - frame.y)];
   const runs = runsFor(course);
@@ -214,7 +234,7 @@ export function downHole(going: Going, { room, quarter }: Hole): Plan {
         { t: small + HOLES.falls, ...into, up: -DROP },
       ],
     },
-    then: {
+    next: {
       do: 'come-out',
       at: footed(
         { room: roomKey(below), ...MIDDLE, yaw: 0, eyeAbove: 0, scale: 1 },
@@ -231,7 +251,7 @@ const RISEN = 0.18;
 /** The way to the room under `hole`, and up through its ceiling to the floor above. */
 export function upHole(going: Going, { room, quarter }: Hole): Plan {
   const { course, whole } = walkTo(going, under(room, quarter), MIDDLE);
-  if (!whole) return { course, then: { do: 'look' } };
+  if (!whole) return { course, next: { do: 'look' } };
   const last = course.marks.at(-1);
   const t = runsFor(course) + HOLES.rises;
   return {
@@ -242,7 +262,7 @@ export function upHole(going: Going, { room, quarter }: Hole): Plan {
         ...(last === undefined ? [] : [{ ...last, t, up: RISEN }]),
       ],
     },
-    then: {
+    next: {
       do: 'come-out',
       at: footed(
         {
@@ -272,11 +292,11 @@ export function toExit(going: Going, seconds: number): Plan {
     ? { u: line, v: DOOR_MIDDLE }
     : { u: DOOR_MIDDLE, v: line };
   const faces = waysOf(out);
-  const { course } = walkTo(going, inside, { ...spot, faces });
+  const { course } = walkTo(going, inside, spot);
   const there = sampled(course, endOf(course));
   return {
     course: joined(course, standing(there, endOf(course), seconds, faces)),
-    then: { do: 'look' },
+    next: { do: 'look' },
   };
 }
 
@@ -310,5 +330,5 @@ export function roamOn(
       if (whole) return { course, heading: way };
     }
   }
-  return { course: standing(going.at, going.now, 1), heading };
+  return { course: standing(going.at, going.sets, 1), heading };
 }

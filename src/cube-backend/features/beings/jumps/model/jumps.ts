@@ -2,6 +2,7 @@ import {
   type Facing,
   farSideOf,
   fromOtherSide,
+  type InRoomOf,
   PORTALS,
   portalsNear,
   type RolledMaze,
@@ -9,8 +10,8 @@ import {
   roomBeyond,
 } from '@/cube/entities/world';
 
+import { type AtTempo, likelyRooms, roomBefore, roomsTo } from '../../course';
 import { jumpsAhead } from './hopes';
-import { likelyRooms, roomBefore, roomsTo } from './route';
 
 /** How far a being looks for a portal: the rooms each way from its own. */
 export const PORTAL_REACH = 12;
@@ -34,10 +35,9 @@ const LEG = 26;
 const SPARE = { before: 1500, after: 300 } as const;
 
 /** What a being is after, as a choice of doors sees it. */
-export type Errand = {
+export type Errand = AtTempo & {
   /** The floor it is after, one with portals. */
-  goal: number;
-  pace: number;
+  sought: number;
   /**
    * The seconds left once through a door from floor `from` into `room`, where
    * that is known better than by the floor alone; null where it is not.
@@ -46,19 +46,21 @@ export type Errand = {
 };
 
 /** A door to go through at a moment, and the seconds it takes to the errand's end that way. */
-export type Jump = { door: Facing; at: number; costs: number };
+export type Jump = ThroughDoor & { opens: number; costs: number };
 
-type Doorway = { door: Facing; walk: number };
+type ThroughDoor = { door: Facing };
+
+type Doorway = ThroughDoor & { takes: number };
 
 /** The doors of the portals near `from`, each from the side nearer on foot, with the walk to it in seconds. */
 function doorwaysFrom(
   rolled: RolledMaze,
   from: Room,
-  pace: number,
+  sidesPerSecond: number,
   isWalked: boolean,
 ): Doorway[] {
   const near = portalsNear(rolled, from, PORTAL_REACH).slice(0, LOOK.doors);
-  return near.flatMap(({ wall }) => {
+  return near.flatMap((wall) => {
     const sides: Facing[] = [
       { ...wall, toward: 1 },
       { ...wall, toward: -1 },
@@ -68,42 +70,46 @@ function doorwaysFrom(
       const rooms = isWalked
         ? roomsTo(rolled, from, before, LOOK.farthest)
         : likelyRooms(rolled, from.n, from, before);
-      const walk = rooms > LOOK.farthest ? Infinity : (rooms + 0.5) / pace;
-      return { door, walk };
+      const takes =
+        rooms > LOOK.farthest ? Infinity : (rooms + 0.5) / sidesPerSecond;
+      return { door, takes };
     });
-    const nearer = ways.reduce((a, b) => (b.walk < a.walk ? b : a));
-    return Number.isFinite(nearer.walk) ? [nearer] : [];
+    return ways
+      .filter(({ takes }) => Number.isFinite(takes))
+      .toSorted((a, b) => a.takes - b.takes)
+      .slice(0, 1);
   });
 }
 
 /** A jump, the room it lands in, and the first jump of the way that led to it. */
-type Reached = Jump & { room: Room; first: Jump };
+type Reached = Jump & InRoomOf & { first: Jump };
 
 /** Every jump to be had from `from` at `now`, a few minutes waited out among them, unordered. */
 function jumpsFrom(
   rolled: RolledMaze,
   from: Room,
   now: number,
-  { goal, pace, left }: Errand,
+  { sought, sidesPerSecond, left }: Errand,
   waits: number,
   isWalked: boolean,
-): Array<Jump & { room: Room }> {
+): Array<Jump & InRoomOf> {
   const { periodMs } = PORTALS;
-  return doorwaysFrom(rolled, from, pace, isWalked).flatMap(
-    ({ door, walk }) => {
-      const arrives = now + 1000 * walk;
+  return doorwaysFrom(rolled, from, sidesPerSecond, isWalked).flatMap(
+    ({ door, takes }) => {
+      const arrives = now + 1000 * takes;
       const minute = Math.floor((arrives + SPARE.before) / periodMs);
       return Array.from({ length: waits + 1 }, (_, wait) => {
-        const opens = (minute + wait) * periodMs + SPARE.after;
-        const at = Math.max(arrives, opens);
-        const far = farSideOf(door, at, rolled);
+        const turns = (minute + wait) * periodMs + SPARE.after;
+        const opens = Math.max(arrives, turns);
+        const far = farSideOf(door, opens, rolled);
         if (far === null) return null;
         const room = roomBeyond(far);
         const known = left(from.n, room);
         // A door back onto its own floor brings it no nearer another.
         if (known === null && room.n === from.n) return null;
-        const after = known ?? (jumpsAhead(room.n, goal) * LEG) / pace;
-        return { door, at, room, costs: (at - now) / 1000 + after };
+        const after =
+          known ?? (jumpsAhead(room.n, sought) * LEG) / sidesPerSecond;
+        return { door, opens, room, costs: (opens - now) / 1000 + after };
       }).filter((jump) => jump !== null);
     },
   );
@@ -135,31 +141,34 @@ export function bestJump(
     const looked = tips
       .toSorted((a, b) => a.costs - b.costs)
       .slice(0, beyond)
-      .filter(({ room }) => room.n !== errand.goal);
-    tips = looked.flatMap(({ room, at, first }) =>
+      .filter(({ room }) => room.n !== errand.sought);
+    tips = looked.flatMap(({ room, opens, first }) =>
       jumpsFrom(
         rolled,
         room,
-        at,
+        opens,
         errand,
         LOOK.waits[depth + 1] ?? 0,
         false,
       ).map((jump) => ({
         ...jump,
-        costs: (at - now) / 1000 + jump.costs,
+        costs: (opens - now) / 1000 + jump.costs,
         first,
       })),
     );
     ways.push(...tips);
   }
-  if (ways.length === 0) return null;
-  const { first, costs } = ways.reduce((a, b) => (b.costs < a.costs ? b : a));
+  const [best] = ways.toSorted((a, b) => a.costs - b.costs);
+  if (best === undefined) return null;
+  const { first, costs } = best;
   return { ...first, costs };
 }
 
 /**
- * The portal door nearest `room` that a walk of `least` to `most` rooms parts
- * from it, as one coming out of it goes; null where none is near.
+ * The portal door a walk of `least` to `most` rooms parts from `room`, as one
+ * coming out of it goes: the likeliest short of the nearest portals, a wider
+ * square of them read only where the ones close by are walled off. Null where
+ * there is none in the widest.
  */
 export function doorNear(
   rolled: RolledMaze,
@@ -167,14 +176,22 @@ export function doorNear(
   least: number,
   most: number,
 ): Facing | null {
-  for (const reach of [PORTAL_REACH, 2 * PORTAL_REACH]) {
-    for (const { wall } of portalsNear(rolled, room, reach)) {
-      const out: Facing = { ...wall, toward: 1 };
-      for (const far of [out, fromOtherSide(out)]) {
-        const rooms = roomsTo(rolled, roomBeyond(far), room, most);
-        if (rooms >= least && rooms <= most) return far;
-      }
-    }
+  for (const reach of [1, 2, 4].map((wider) => wider * PORTAL_REACH)) {
+    const doors = portalsNear(rolled, room, reach)
+      .flatMap((wall) => {
+        const out: Facing = { ...wall, toward: 1 };
+        return [out, fromOtherSide(out)];
+      })
+      .map((far) => {
+        const from = roomBeyond(far);
+        return { far, from, likely: likelyRooms(rolled, room.n, from, room) };
+      })
+      .toSorted((a, b) => a.likely - b.likely);
+    const door = doors.find(({ from }) => {
+      const rooms = roomsTo(rolled, from, room, most);
+      return rooms >= least && rooms <= most;
+    });
+    if (door !== undefined) return door.far;
   }
   return null;
 }

@@ -41,7 +41,7 @@ function leastOf(
 
 function hopesFor(goal: number): Hopes {
   const odds = new Map(FLOORS.map((n) => [n, [...jumpOdds(n)]] as const));
-  let hopes: Map<number, number> = new Map(
+  let hopes = new Map<number, number>(
     FLOORS.map((n) => [n, n === goal ? 0 : PICKS]),
   );
   for (let pass = 0; pass < PASSES; pass += 1) {

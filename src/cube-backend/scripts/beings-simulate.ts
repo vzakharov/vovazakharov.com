@@ -4,31 +4,29 @@
  * who is offline, stands, walks on or runs, the longest a decision took, and
  * how many were still at it when the simulated days ran out.
  *
- *   pnpm beings:cube [--floors 2,6,13,20,30,45,60] [--each 10] [--days 3] [--as offline]
+ *   pnpm beings:cube [--floors 2,6,13,20,30,45,60] [--each 10] [--days 3]
+ *                    [--as offline,stands,walks,runs] [--seed 0] [--dry] [--trace]
+ *
+ * `--dry` stops at the water; `--trace` prints every course set out on.
  */
 import { parseArgs } from 'node:util';
 
-import { RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import type { Location } from '@/cube/shared/backend-protocol';
+import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import {
-  opens,
-  mazeDoored,
   maze,
+  mazeDoored,
+  opens,
   planted,
   type Room,
   roomKey,
   roomNamed,
-  STEPS,
   stepped,
+  STEPS,
 } from '@/cube/entities/world';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
-import {
-  type Beings,
-  beingsOf,
-  type Life,
-  sensed,
-} from '@/cube-backend/features/beings';
+import { beingsOf, type Life, sensed } from '@/cube-backend/features/beings';
 
 const PLAYERS = ['offline', 'stands', 'walks', 'runs'] as const;
 type Player = (typeof PLAYERS)[number];
@@ -39,8 +37,15 @@ const { values } = parseArgs({
     each: { type: 'string', default: '10' },
     days: { type: 'string', default: '3' },
     as: { type: 'string', default: PLAYERS.join(',') },
+    dry: { type: 'boolean', default: false },
+    trace: { type: 'boolean', default: false },
+    seed: { type: 'string', default: '0' },
   },
 });
+
+const said = (line: string): void => {
+  process.stdout.write(`${line}\n`);
+};
 
 const DAY = 86_400_000;
 const BEGINS = Date.UTC(2026, 11, 23);
@@ -50,7 +55,7 @@ const standsIn = (room: Room): Location => ({
   room: roomKey(room),
   u: 0.5,
   v: 0.5,
-  eyeAbove: 0.32,
+  eyeAbove: EYE_HEIGHT,
   scale: 1,
   yaw: 0,
 });
@@ -60,7 +65,9 @@ function strolled(room: Room, was: Room | null, chance: number): Room {
   const ways = STEPS.filter((step) => opens(walls, room, step)).map((step) =>
     stepped(room, step),
   );
-  const on = ways.filter((next) => was === null || roomKey(next) !== roomKey(was));
+  const on = ways.filter(
+    (way) => was === null || roomKey(way) !== roomKey(was),
+  );
   const from = on.length > 0 ? on : ways;
   return from[Math.floor(chance * from.length)] ?? room;
 }
@@ -74,16 +81,34 @@ function chances(seed: number): () => number {
   };
 }
 
+/** What became of one mannequin, its moments in milliseconds since the epoch. */
 type Run = {
+  ignited: number;
   jumps: number;
   doused: number | null;
   hops: number;
   killed: number | null;
   slowest: number;
-  looks: number;
 };
 
-/** One mannequin of `floor`, lit and followed until it kills or `days` are over. */
+/** Counts into `run` what `life`, just stored, has come to since `was`. */
+function counted(run: Run, was: Life, life: Life): void {
+  const { being, plan } = life;
+  const { course, next } = plan;
+  if (roomNamed(course.room).n !== roomNamed(was.plan.course.room).n) {
+    if (run.doused === null) run.jumps += 1;
+    else run.hops += 1;
+  }
+  if (being.state === 'doused') run.doused ??= being.since;
+  if (values.trace) {
+    const at = ((course.starts - run.ignited) / 1000).toFixed(1);
+    said(`${at} ${being.state} ${course.room} ${next.do}`);
+  }
+}
+
+const nothing = (): void => undefined;
+
+/** One mannequin of `floor`, ignited and followed until it kills or `days` are over. */
 function ran(
   senses: Awaited<ReturnType<typeof sensed>>,
   floor: number,
@@ -92,111 +117,127 @@ function ran(
   days: number,
 ): Run {
   const chance = chances(seed);
-  const across = 2 ** (floor - 1);
-  const pick = () => BigInt(Math.floor(chance() * Math.min(across, 2 ** 52)));
+  const across = Math.min(2 ** (floor - 1), 2 ** 52);
+  const pick = () => BigInt(Math.floor(chance() * across));
   const room = { n: floor, x: pick(), y: pick() };
-  const run: Run = { jumps: 0, doused: null, hops: 0, killed: null, slowest: 0, looks: 0 };
-  let life: Life | null = null;
-  let at = room;
-  let was: Room | null = null;
-  const beings: Beings = beingsOf({
+  const ignited = BEGINS + Math.floor(chance() * DAY);
+  const run: Run = {
+    ignited,
+    jumps: 0,
+    doused: null,
+    hops: 0,
+    killed: null,
+    slowest: 0,
+  };
+  let last: Life | null = null;
+  let [at, was]: [Room, Room | null] = [room, null];
+  const beings = beingsOf({
     senses,
-    kept: {
+    rows: {
       all: () => [],
-      put: (next) => {
-        const from = life === null ? floor : roomNamed(life.plan.course.room).n;
-        if (roomNamed(next.plan.course.room).n !== from) {
-          if (run.doused === null) run.jumps += 1;
-          else run.hops += 1;
-        }
-        if (run.doused === null && next.being.state === 'doused') {
-          run.doused = next.being.since;
-        }
-        life = next;
+      put: (life) => {
+        counted(run, last ?? life, life);
+        last = life;
       },
-      drop: () => {},
+      drop: nothing,
     },
-    show: () => {},
+    show: nothing,
     watched: (key) => player !== 'offline' && key === roomKey(at),
     kill: (_, death) => {
       run.killed = death.at;
     },
-    settle: () => {},
+    settle: nothing,
   });
   const timed = <Answer>(act: () => Answer): Answer => {
     const from = performance.now();
     const answer = act();
     run.slowest = Math.max(run.slowest, performance.now() - from);
-    run.looks += 1;
     return answer;
   };
-  let now = BEGINS + Math.floor(chance() * DAY);
-  const began = now;
+  const tickedAt = (moment: number) => timed(() => beings.tick(moment));
   timed(() => {
-    beings.ignite({ room, beat: 0, feet: standsIn(room), by: 'who' }, now);
+    beings.ignite({ room, beat: 0, feet: standsIn(room), by: 'who' }, ignited);
   });
   const moves = player === 'walks' || player === 'runs';
   const stride = 1000 / (player === 'runs' ? RUN_SPEED : WALK_SPEED);
-  let moved = now;
-  while (run.killed === null && now < began + days * DAY) {
-    const next = timed(() => beings.tick(now));
-    if (next === null) break;
+  const isOver = () =>
+    run.killed !== null || (values.dry && run.doused !== null);
+  let [now, moved] = [ignited, ignited];
+  while (!isOver() && now < ignited + days * DAY) {
+    const due = tickedAt(now);
+    if (due === null) break;
     // A player on the move does so only while hunted: the chase is what is timed.
-    if (moves && run.doused !== null) {
-      now = Math.max(now + 100, Math.min(next, moved + stride));
-      if (now >= moved + stride) {
-        const on = strolled(at, was, chance());
-        [was, at] = [at, on];
-        moved = now;
-        beings.whereabouts('who', standsIn(at), now);
-      }
-    } else {
-      now = Math.max(now + 1, next);
+    if (!moves || run.doused === null) {
+      now = Math.max(now + 1, due);
       moved = now;
+      continue;
+    }
+    now = Math.max(now + 100, Math.min(due, moved + stride));
+    if (now >= moved + stride) {
+      [was, at] = [at, strolled(at, was, chance())];
+      moved = now;
+      beings.whereabouts('who', standsIn(at), now);
     }
   }
-  const minutes = (ms: number | null, since: number) =>
-    ms === null ? null : (ms - since) / 60_000;
-  return {
-    ...run,
-    killed: minutes(run.killed, run.doused ?? began),
-    doused: minutes(run.doused, began),
-  };
+  return run;
 }
 
 const middle = (numbers: readonly number[]): string => {
   const sorted = numbers.toSorted((a, b) => a - b);
   const at = sorted[Math.floor(sorted.length / 2)];
-  const last = sorted.at(-1);
-  return at === undefined || last === undefined
+  const most = sorted.at(-1);
+  return at === undefined || most === undefined
     ? '—'
-    : `${at.toFixed(1)} (${last.toFixed(0)})`;
+    : `${at.toFixed(1)} (${most.toFixed(0)})`;
 };
 
-const known = (numbers: ReadonlyArray<number | null>): number[] =>
-  numbers.filter((number) => number !== null);
+/** The minutes from one moment to another of each run that came to both. */
+const minutes = (
+  runs: readonly Run[],
+  from: (run: Run) => number | null,
+  to: (run: Run) => number | null,
+): number[] =>
+  runs.flatMap((run) => {
+    const [begins, ends] = [from(run), to(run)];
+    return begins === null || ends === null ? [] : [(ends - begins) / 60_000];
+  });
 
 const [each, days] = [Number(values.each), Number(values.days)];
-const isPlayer = (name: string): name is Player =>
-  PLAYERS.some((player) => player === name);
-
+const asked = new Set(values.as.split(','));
 const senses = await sensed(showerIn, SHOWER_FLOOR);
-console.log('median (most); minutes of the world, milliseconds of the machine');
-for (const player of values.as.split(',').filter(isPlayer)) {
+
+said('median (most); minutes of the world, milliseconds of the machine');
+for (const player of PLAYERS.filter((name) => asked.has(name))) {
   for (const floor of values.floors.split(',').map(Number)) {
-    const runs = Array.from({ length: each }, (_, seed) =>
-      ran(senses, floor, player, seed * 7919 + floor, days),
+    const runs = Array.from({ length: each }, (_, at) =>
+      ran(
+        senses,
+        floor,
+        player,
+        (Number(values.seed) + at) * 7919 + floor,
+        days,
+      ),
     );
-    const doused = known(runs.map((run) => run.doused));
-    const killed = known(runs.map((run) => run.killed));
-    console.log(
-      `floor ${floor}, ${player}:`,
-      `jumps ${middle(runs.map((run) => run.jumps))},`,
-      `to water ${middle(doused)} min,`,
-      `then jumps ${middle(runs.map((run) => run.hops))},`,
-      `to the kill ${middle(killed)} min;`,
-      `not doused ${each - doused.length}, not killed ${each - killed.length} of ${each};`,
-      `slowest look ${middle(runs.map((run) => run.slowest))} ms`,
+    const doused = minutes(
+      runs,
+      ({ ignited }) => ignited,
+      (run) => run.doused,
+    );
+    const killed = minutes(
+      runs,
+      (run) => run.doused,
+      (run) => run.killed,
+    );
+    said(
+      [
+        `floor ${floor}, ${player}:`,
+        `jumps ${middle(runs.map(({ jumps }) => jumps))},`,
+        `to water ${middle(doused)} min,`,
+        `then jumps ${middle(runs.map(({ hops }) => hops))},`,
+        `to the kill ${middle(killed)} min;`,
+        `not doused ${each - doused.length}, not killed ${each - killed.length} of ${each};`,
+        `slowest look ${middle(runs.map(({ slowest }) => slowest))} ms`,
+      ].join(' '),
     );
   }
 }

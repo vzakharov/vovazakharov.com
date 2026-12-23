@@ -1,19 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import {
+  BODY_RADIUS,
+  EYE_HEIGHT,
+  RUN_SPEED,
+  WALK_SPEED,
+} from '@/cube/shared/lib/body';
 import type { Pose, Walls } from '@/cube/entities/world';
 
-import { BODY_RADIUS, closedWalls } from './body';
-import {
-  EYE_HEIGHT,
-  type Input,
-  MAX_PITCH,
-  RUN_SPEED,
-  step,
-  TILT_RATE,
-  TURN_RATE,
-  WALK_SPEED,
-} from './step';
+import { closedWalls } from './body';
+import { type Input, MAX_PITCH, step, TILT_RATE, TURN_RATE } from './step';
 import { plantedWalls } from './walls';
 
 const FRAME = 1 / 60;

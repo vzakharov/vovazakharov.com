@@ -17,9 +17,6 @@ export function doorwayMiddle(room: Room, wall: DoorWall): Vec3 {
   return [east + Number(wall.x - room.x), up, south + Number(wall.y - room.y)];
 }
 
-/** A portal door, and how far its doorway is from a room's middle, in room sides. */
-type Near = { wall: DoorWall; far: number };
-
 /**
  * The portal doors among every wall of the rooms within `reach` of `room`
  * each way — a square `2 · reach + 1` rooms a side — nearest `room`'s middle
@@ -30,10 +27,10 @@ export function portalsNear(
   rolled: RolledMaze,
   room: Room,
   reach: number,
-): Near[] {
+): DoorWall[] {
   const { n } = room;
   const span = BigInt(reach);
-  const found: Near[] = [];
+  const found: Array<readonly [far: number, wall: DoorWall]> = [];
   for (let x = room.x - span - 1n; x <= room.x + span; x += 1n) {
     for (let y = room.y - span - 1n; y <= room.y + span; y += 1n) {
       for (const isEast of [true, false]) {
@@ -42,11 +39,11 @@ export function portalsNear(
         const wall = { n, x, y, isEast };
         if (outside || portalAt(rolled, wall) === null) continue;
         const [east, , south] = doorwayMiddle(room, wall);
-        found.push({ wall, far: Math.hypot(east - 0.5, south - 0.5) });
+        found.push([Math.hypot(east - 0.5, south - 0.5), wall]);
       }
     }
   }
-  return found.toSorted((a, b) => a.far - b.far);
+  return found.toSorted(([a], [b]) => a - b).map(([, wall]) => wall);
 }
 
 /** The first of `portalsNear`, or null where none of those walls holds one. */
@@ -54,4 +51,4 @@ export const portalNear = (
   rolled: RolledMaze,
   room: Room,
   reach: number,
-): DoorWall | null => portalsNear(rolled, room, reach)[0]?.wall ?? null;
+): DoorWall | null => portalsNear(rolled, room, reach)[0] ?? null;

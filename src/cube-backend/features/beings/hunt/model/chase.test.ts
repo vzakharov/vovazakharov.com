@@ -1,0 +1,186 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
+import {
+  EXIT,
+  type Room,
+  roomBeyond,
+  roomKey,
+  roomNamed,
+  under,
+  wayThrough,
+} from '@/cube/entities/world';
+
+import {
+  firstOf,
+  LUNGE,
+  type Passing,
+  route,
+  sampled,
+  STANDS_OVER,
+  threaded,
+} from '../../course';
+import {
+  hunterAt,
+  NOW,
+  senses,
+  type Stage,
+  staged,
+  standsIn,
+  ticked,
+} from './beings.test-kit';
+
+const { rolled, holes } = senses;
+
+/** Milliseconds between two words of where a player is. */
+const WORD = 100;
+
+/** Long walks on the shower floor, each from its first room. */
+const WALKS: Array<{ from: Room; steps: Passing[] }> = [
+  [700n, 900n],
+  [1500n, 2100n],
+  [3001n, 77n],
+  [2222n, 3333n],
+].map(([x = 0n, y = 0n]) => {
+  const from = { n: 13, x, y };
+  const to = { x: x + 40n, y: y + 40n };
+  const { steps } = firstOf(route(rolled, 13, from, to), 70);
+  return { from, steps };
+});
+
+/**
+ * A hunter behind a player who goes ahead of it along a walk at `pace`, the
+ * player three rooms on when it starts and breaking off for a run, where
+ * `flees`, `wits` seconds after it lunges.
+ */
+function chased(
+  { from, steps }: (typeof WALKS)[number],
+  pace: number,
+  flees: { wits: number } | null,
+  seconds: number,
+): Stage {
+  const ahead = steps[2];
+  assert.ok(ahead !== undefined);
+  const start = standsIn(roomBeyond(ahead));
+  const stage = staged([hunterAt(standsIn(from), start)]);
+  const goes = (at: typeof start, left: Passing[], fast: number, now: number) =>
+    threaded(
+      at,
+      left,
+      { u: 0.5, v: 0.5 },
+      { sidesPerSecond: fast, berth: 0.5 },
+      now,
+    );
+  let left = steps.slice(3);
+  let course = goes(start, left, Math.max(pace, 1e-6), NOW);
+  let lunged: number | null = null;
+  let runs = false;
+  for (let now = NOW; now < NOW + 1000 * seconds; now += WORD) {
+    const at = sampled(course, now);
+    stage.beings.whereabouts('who', at, now);
+    stage.beings.tick(now);
+    if (stage.deaths.length > 0) break;
+    if (stage.shown.get('one')?.being.state === 'lunging') lunged ??= now;
+    if (flees === null || runs || lunged === null) continue;
+    if (now < lunged + 1000 * flees.wits) continue;
+    runs = true;
+    // The steps still ahead of the room it is in by now.
+    const passed = left.findIndex(
+      (step) => roomKey(roomBeyond(step)) === at.room,
+    );
+    left = left.slice(passed + 1);
+    course = goes(at, left, RUN_SPEED, now);
+  }
+  return stage;
+}
+
+describe('a hunter', () => {
+  it('has a player who stands, and one who walks on', () => {
+    for (const walk of WALKS) {
+      assert.equal(chased(walk, 0, null, 60).deaths.length, 1, 'stands');
+      assert.equal(
+        chased(walk, WALK_SPEED, null, 180).deaths.length,
+        1,
+        'walks',
+      );
+    }
+  });
+
+  it('is outrun by a player who runs at the sight of its face', () => {
+    for (const walk of WALKS) {
+      const { deaths, rows } = chased(walk, WALK_SPEED, { wits: 0.4 }, 75);
+      assert.equal(deaths.length, 0);
+      // It did lunge, and stood spent after.
+      const rests = rows.get('one')?.rests ?? 0;
+      assert.ok(rests > NOW + 1000 * LUNGE.rests);
+    }
+  });
+
+  it('stands over whom it killed, then is a mannequin at home', () => {
+    const at = standsIn({ n: 13, x: 700n, y: 900n });
+    const stage = staged([hunterAt(at, { ...at, u: 0.7 })], () => false);
+    const { now } = ticked(stage, NOW, NOW + 60_000);
+    const [dealt] = stage.deaths;
+    assert.ok(dealt !== undefined);
+    assert.equal(dealt.account, 'who');
+    assert.deepEqual(stage.settled, [at.room]);
+    assert.equal(stage.rows.size, 0);
+    assert.ok(now >= dealt.death.at + 1000 * STANDS_OVER);
+  });
+
+  it('shares its quarry: one lunges, one death is enough for both', () => {
+    const [walk] = WALKS;
+    assert.ok(walk !== undefined);
+    const quarry = standsIn(walk.from);
+    const [first] = walk.steps;
+    assert.ok(first !== undefined);
+    const near = standsIn(roomBeyond(first));
+    const stage = staged([
+      hunterAt(near, quarry, 'one'),
+      hunterAt({ ...near, u: 0.35 }, quarry, 'two'),
+    ]);
+    const lunging = () =>
+      [...stage.shown.values()].filter(({ being }) => being.state === 'lunging')
+        .length;
+    let most = 0;
+    ticked(stage, NOW, NOW + 60_000, () => {
+      most = Math.max(most, lunging());
+      return stage.settled.length === 2;
+    });
+    assert.equal(most, 1);
+    assert.equal(stage.deaths.length, 1);
+  });
+
+  it('goes after a player who dropped down a hole, by the hole', () => {
+    const hole = holes.get(3);
+    assert.ok(hole !== undefined);
+    const { room, quarter } = hole;
+    const above = standsIn(room);
+    const below = under(room, quarter);
+    const stage = staged([hunterAt(standsIn(room, 0.3, 0.3), above)]);
+    stage.beings.whereabouts('who', standsIn(below), NOW);
+    ticked(stage, NOW, NOW + 60_000, () => stage.deaths.length > 0);
+    assert.equal(stage.deaths[0]?.death.by.room, roomKey(below));
+  });
+
+  /** The way out through the cube's one way out, east to south. */
+  const { isEast, toward } = wayThrough(EXIT.wall, { n: 1, x: 0n, y: 0n });
+  const outward = Math.atan2(isEast ? 0 : toward, isEast ? toward : 0);
+
+  it('waits inside the way out for a player on the island, and goes on when they are back', () => {
+    const at = standsIn({ n: 2, x: 1n, y: 1n });
+    const stage = staged([hunterAt(at, at)]);
+    stage.beings.whereabouts('who', null, NOW);
+    const waited = NOW + 120_000;
+    ticked(stage, NOW, waited);
+    const { pose } = stage.shown.get('one') ?? {};
+    assert.ok(pose !== undefined);
+    assert.equal(roomNamed(pose.room).n, 1);
+    assert.ok(Math.abs(pose.yaw - outward) < 1e-6, 'looks out');
+    assert.equal(stage.deaths.length, 0);
+    stage.beings.whereabouts('who', standsIn({ n: 1, x: 0n, y: 0n }), waited);
+    ticked(stage, waited, waited + 30_000, () => stage.deaths.length > 0);
+    assert.equal(stage.deaths.length, 1);
+  });
+});

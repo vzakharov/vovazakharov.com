@@ -35,19 +35,14 @@ export {
   type HoleOf,
   holeQuarter,
   holesOf,
+  type InQuarter,
   type Quarter,
   under,
 } from './model/hole';
 export { jumpOdds } from './model/jump-odds';
 export { landingsSeen } from './model/landing';
 export { loft, type Ring } from './model/loft';
-export {
-  DEEPEST_FLOOR,
-  type Edge,
-  maze,
-  type Partition,
-  type RolledMaze,
-} from './model/maze';
+export { DEEPEST_FLOOR, type Edge, maze, type RolledMaze } from './model/maze';
 export {
   boardFacets,
   type BoardShape,
@@ -70,8 +65,8 @@ export {
   roomBeyond,
   wayThrough,
 } from './model/portal';
-export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
 export { PORTALS } from './model/portal-counts';
+export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
 export { portalLaw, portalsOf } from './model/portals';
 export type {
   Gazing,

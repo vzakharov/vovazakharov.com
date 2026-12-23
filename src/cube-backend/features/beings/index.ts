@@ -1,4 +1,2 @@
-export { type Beings, beingsOf, type Kept, type World } from './model/beings';
-export type { Lit } from './model/chase';
-export { type Life, LIFE } from './model/life';
-export { sensed, type Senses, type ShowerIn } from './model/senses';
+export { LIFE, type Life, sensed, type Senses, type ShowerIn } from './course';
+export { type Beings, beingsOf, type Kept, type Lit, type World } from './hunt';

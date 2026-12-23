@@ -1,10 +1,10 @@
 import type { Ground, Limb } from '@/cube/shared/lib/acoustics';
 import type {
   Gazing,
+  InQuarter,
   InRoom,
   InRoomOf,
   Pose,
-  Quarter,
   Shelf,
 } from '@/cube/entities/world';
 
@@ -13,7 +13,7 @@ import type { Looking, ShrinkMoment } from './look';
 import type { Input } from './step';
 
 /** A holed room's hole and shelf, and the look its pill sets off. */
-export type Holed = Looking & { quarter: Quarter; shelf: Shelf };
+export type Holed = Looking & InQuarter & { shelf: Shelf };
 
 /**
  * One thing that happened to the body in a frame, for whoever makes its

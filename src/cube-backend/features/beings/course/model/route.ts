@@ -10,8 +10,8 @@ import {
   roomBeyond,
 } from '@/cube/entities/world';
 
-/** A step through a wall into the room beyond it, `isDoor` where a leaf opens on the way. */
-export type Passing = Facing & { isDoor: boolean };
+/** A step through a wall into the room beyond it, `hasLeaf` where a leaf opens on the way. */
+export type Passing = Facing & { hasLeaf: boolean };
 
 /**
  * The quadrants of a block in ring order, each by its half east and half
@@ -66,7 +66,7 @@ function through(
     y,
     isEast: across === 'east',
     toward: onward === turn ? 1 : -1,
-    isDoor: kind === 'door',
+    hasLeaf: kind === 'door',
   };
 }
 
@@ -75,7 +75,7 @@ export const roomBefore = (passing: Facing): Room =>
   roomBeyond(fromOtherSide(passing));
 
 /** Crossings in turn, and the room sides between them as the crow walks. */
-type Crossed = { passings: Passing[]; cost: number };
+type Crossed = { passings: Passing[]; crowed: number };
 
 type Chain = Crossed & { at: Cell };
 
@@ -96,7 +96,7 @@ function crossings(
   const [start, goal] = [quadrantOf(from, level), quadrantOf(to, level)];
   let best: Chain | null = null;
   for (const turn of TURNS) {
-    let chains: Chain[] = [{ passings: [], cost: 0, at: from }];
+    let chains: Chain[] = [{ passings: [], crowed: 0, at: from }];
     for (let at = start; at !== goal; at = (at + turn + 4) % 4) {
       const arm = RING[turn === 1 ? at : (at + 3) % 4]?.arm ?? 'north';
       const openings = openingsOf(rolled, { ...block, arm });
@@ -105,15 +105,15 @@ function crossings(
           const passing = through(n, opened, arm, turn);
           return {
             passings: [...chain.passings, passing],
-            cost: chain.cost + between(chain.at, roomBefore(passing)),
+            crowed: chain.crowed + between(chain.at, roomBefore(passing)),
             at: roomBeyond(passing),
           };
         }),
       );
     }
     for (const chain of chains) {
-      const cost = chain.cost + between(chain.at, to);
-      if (best === null || cost < best.cost) best = { ...chain, cost };
+      const crowed = chain.crowed + between(chain.at, to);
+      if (best === null || crowed < best.crowed) best = { ...chain, crowed };
     }
   }
   // Three of a cross's four arms hold a passage, so one way round is open.
@@ -161,9 +161,7 @@ export function likelyRooms(
   to: Cell,
 ): number {
   const level = levelHolding(from, to);
-  return level === 0
-    ? 0
-    : WINDS * crossings(rolled, n, from, to, level).cost;
+  return level === 0 ? 0 : WINDS * crossings(rolled, n, from, to, level).crowed;
 }
 
 /** The first steps of a walk, and whether they are `whole`, all there are. */
@@ -179,13 +177,34 @@ export function firstOf(steps: Iterable<Passing>, most: number): Stretch {
   return { steps: taken, whole: true };
 }
 
-/** How many rooms the walk from `from` to `to` takes; `Infinity` for more than `most`. */
+/**
+ * How many rooms the walk from `from` to `to` takes; `Infinity` for more than
+ * `most`, which is found out at the first cross too far from its openings.
+ */
 export function roomsTo(
   rolled: RolledMaze,
   from: Room,
   to: Cell,
   most: number,
 ): number {
-  const { steps, whole } = firstOf(route(rolled, from.n, from, to), most);
-  return whole ? steps.length : Infinity;
+  const { n } = from;
+  const level = levelHolding(from, to);
+  if (level === 0) return 0;
+  const { passings, crowed } = crossings(rolled, n, from, to, level);
+  let rooms = passings.length;
+  // What the walls inside the quadrants may still add to the crow's walk.
+  let spare = most - crowed - rooms;
+  if (spare < 0) return Infinity;
+  let at = from;
+  const befores = passings.map((passing) => roomBefore(passing));
+  for (const [leg, next] of [...befores, { ...to, n }].entries()) {
+    const crow = between(at, next);
+    const walked = roomsTo(rolled, at, next, crow + spare);
+    if (walked === Infinity) return Infinity;
+    rooms += walked;
+    spare -= walked - crow;
+    const passing = passings[leg];
+    if (passing !== undefined) at = roomBeyond(passing);
+  }
+  return rooms;
 }

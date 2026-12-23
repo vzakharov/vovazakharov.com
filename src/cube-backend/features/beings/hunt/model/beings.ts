@@ -1,7 +1,16 @@
 import type { Death, Location, Presence } from '@/cube/shared/backend-protocol';
 import { roomKey, roomNamed } from '@/cube/entities/world';
 
-import type { Watched } from './brain';
+import {
+  type Course,
+  endOf,
+  type Life,
+  sampled,
+  standing,
+  STANDS_OVER,
+  type WithSenses,
+} from '../../course';
+import type { Watched } from '../../mind';
 import {
   ignited,
   isHomeward,
@@ -10,10 +19,6 @@ import {
   lookedAt,
   toldOf,
 } from './chase';
-import { type Course, endOf, sampled, standing } from './course';
-import type { Life } from './life';
-import { STANDS_OVER } from './pace';
-import type { Senses } from './senses';
 
 /** Where beings are kept while the object sleeps, a row each. */
 export type Kept = {
@@ -23,9 +28,8 @@ export type Kept = {
 };
 
 /** What the world does for its beings. */
-export type World = {
-  senses: Senses;
-  kept: Kept;
+export type World = WithSenses & {
+  rows: Kept;
   /** Puts a being before whoever watches its room, or takes it away with a null pose. */
   show: (id: string, presence: Presence) => void;
   watched: Watched;
@@ -78,19 +82,19 @@ const sated = (life: Life, now: number): Life => ({
   being: { state: 'hunting', since: now },
   plan: {
     course: standing(sampled(life.plan.course, now), now, STANDS_OVER),
-    then: { do: 'home' },
+    next: { do: 'home' },
   },
 });
 
 /** The beings of one world, brought back from where they are kept. */
 export function beingsOf(world: World): Beings {
-  const { senses, kept, show, watched, kill, settle } = world;
-  const lives = new Map(kept.all().map((life) => [life.id, life]));
+  const { senses, rows, show, watched, kill, settle } = world;
+  const lives = new Map(rows.all().map((life) => [life.id, life]));
   const shown = new Set<string>();
 
   const keep = (life: Life): void => {
     lives.set(life.id, life);
-    kept.put(life);
+    rows.put(life);
   };
 
   const hide = (id: string): void => {
@@ -125,13 +129,7 @@ export function beingsOf(world: World): Beings {
 
   /** Brings `was` to `now`; when it is due again, null once it is gone. */
   const bring = (was: Life, now: number): number | null => {
-    const { life, death } = lookedAt(
-      was,
-      senses,
-      now,
-      watched,
-      isHeldFor(was),
-    );
+    const { life, death } = lookedAt(was, senses, now, watched, isHeldFor(was));
     if (life !== was) keep(life);
     if (death !== null) died(life.by, death);
     const ends = endOf(life.plan.course);
@@ -140,7 +138,7 @@ export function beingsOf(world: World): Beings {
       if (isSeen && now < ends + GRACE_MS) return now + SEEN_MS;
       hide(life.id);
       lives.delete(life.id);
-      kept.drop(life.id);
+      rows.drop(life.id);
       settle(life.home.room, life.home.beat);
       return null;
     }

@@ -38,7 +38,7 @@ describe('route', () => {
           if (step.isEast) {
             const kind = eastKind(rolled, n, step.x, step.y);
             assert.notEqual(kind, 'wall');
-            assert.equal(kind === 'door', step.isDoor);
+            assert.equal(kind === 'door', step.hasLeaf);
           }
           at = roomKey(roomBeyond(step));
           assert.ok(!seen.has(at), `${at} entered twice`);

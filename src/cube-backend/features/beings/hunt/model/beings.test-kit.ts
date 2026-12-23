@@ -1,0 +1,113 @@
+import type { Being, Death, Location } from '@/cube/shared/backend-protocol';
+import { EYE_HEIGHT } from '@/cube/shared/lib/body';
+import { type Room, roomKey } from '@/cube/entities/world';
+
+import { type Life, sensed, type ShowerIn, standing } from '../../course';
+import { type Beings, beingsOf } from './beings';
+
+export const SHOWERS = 13;
+
+/** Water in one room of forty, always running. */
+const showerIn: ShowerIn = ({ grain }, n, now) =>
+  n === SHOWERS && grain % 40 === 0
+    ? { foot: [0.5, 0, 0.5], until: now + 60 }
+    : null;
+
+export const senses = await sensed(showerIn, SHOWERS);
+
+export const NOW = Date.UTC(2026, 11, 23, 12);
+
+/** A body standing in the middle of `room`, or at `u`, `v` of it. */
+export const standsIn = (room: Room, u = 0.5, v = 0.5): Location => ({
+  room: roomKey(room),
+  u,
+  v,
+  eyeAbove: EYE_HEIGHT,
+  scale: 1,
+  yaw: 0,
+});
+
+/** One that hunts `who` from `at`, having no way chosen yet. */
+export const hunterAt = (
+  at: Location,
+  quarry: Location,
+  id = 'one',
+  { room } = at,
+): Life => ({
+  id,
+  by: 'who',
+  home: { room, beat: 0 },
+  being: { state: 'hunting', since: NOW },
+  plan: { course: standing(at, NOW, 0), next: { do: 'look' } },
+  heading: 0,
+  legs: 0,
+  quarry,
+  aimed: null,
+  fallen: null,
+  rests: 0,
+});
+
+/** What a stage has seen: each being as last shown and as last stored, the deaths, and who went home. */
+export type Stage = {
+  beings: Beings;
+  shown: Map<string, { pose: Location; being: Being }>;
+  rows: Map<string, Life>;
+  deaths: Array<{ account: string; death: Death }>;
+  settled: string[];
+};
+
+/** Beings brought back from `rows`, before the eyes of whoever `watched` says. */
+export function staged(
+  rows: Iterable<Life> = [],
+  watched: (room: string) => boolean = () => true,
+): Stage {
+  const stage = {
+    shown: new Map<string, { pose: Location; being: Being }>(),
+    rows: new Map([...rows].map((life) => [life.id, life])),
+    deaths: new Array<{ account: string; death: Death }>(),
+    settled: new Array<string>(),
+  };
+  const beings = beingsOf({
+    senses,
+    rows: {
+      all: () => [...stage.rows.values()],
+      put: (life) => {
+        stage.rows.set(life.id, life);
+      },
+      drop: (id) => {
+        stage.rows.delete(id);
+      },
+    },
+    show: (id, { pose, being }) => {
+      if (pose === null || being === undefined) stage.shown.delete(id);
+      else stage.shown.set(id, { pose, being });
+    },
+    watched,
+    kill: (account, death) => {
+      stage.deaths.push({ account, death });
+    },
+    settle: (room) => {
+      stage.settled.push(room);
+    },
+  });
+  return { ...stage, beings };
+}
+
+/** Ticks `beings` whenever they ask to be, from `from`, until `isOver` or `until`; when that was, and the milliseconds the longest of them took. */
+export function ticked(
+  { beings }: Stage,
+  from: number,
+  until: number,
+  isOver: () => boolean = () => false,
+): { now: number; slowest: number } {
+  let now = from;
+  let slowest = 0;
+  while (now < until && !isOver()) {
+    const asked = performance.now();
+    const next = beings.tick(now);
+    slowest = Math.max(slowest, performance.now() - asked);
+    if (next === null) break;
+    now = Math.max(now + 1, next);
+  }
+  return { now, slowest };
+}
