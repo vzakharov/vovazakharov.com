@@ -9,6 +9,13 @@
   --atlas-door: rgb(196 120 52 / 95%);
   --atlas-door-seen: rgb(140 70 25 / 95%);
   --atlas-portal: rgb(52 118 214 / 95%);
+
+  // A room the player bought takes the brass of the line inlaid in its floor;
+  // one somebody else did, the grey edge and pale board of its sign.
+  --atlas-own: rgb(250 208 100);
+  --atlas-own-line: rgb(164 108 16);
+  --atlas-theirs: rgb(228 230 228);
+  --atlas-theirs-line: rgb(118 118 118);
   --atlas-me: rgb(181 63 50);
   --atlas-walker: rgb(47 108 105);
 

@@ -8,6 +8,7 @@ import {
   type MapView,
   MOST_PIXELS,
   panned,
+  resized,
   squareOf,
   wholeFloor,
   zoomed,
@@ -53,6 +54,12 @@ describe('a map view', () => {
     assert.ok(isShown(squareOf(view, SIZE, { x: deep, y: deep }), SIZE));
     assert.ok(!isShown(squareOf(view, SIZE, { x: deep + 9n, y: deep }), SIZE));
     assert.ok(!isShown(squareOf(view, SIZE, { x: 0n, y: deep }), SIZE));
+  });
+
+  it('grows and shrinks a square about its middle', () => {
+    const square = { left: 10, top: 20, side: 8 };
+    assert.deepEqual(resized(square, 4), { left: 12, top: 22, side: 4 });
+    assert.deepEqual(resized(square, 10), { left: 9, top: 19, side: 10 });
   });
 
   it('pans with the drag, the rooms following the pointer', () => {

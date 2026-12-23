@@ -8,9 +8,15 @@ import type { Sized } from '@/kernel/shared/typings';
 import { installConsole } from '@/cube/shared/console';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
 import { storedSwitch } from '@/cube/shared/lib/stored-switch';
-import { farSideOf, isPortal, planted } from '@/cube/entities/world';
+import {
+  farSideOf,
+  isPortal,
+  planted,
+  type WithLots,
+} from '@/cube/entities/world';
 
 import { type Charting, type Players, sighted } from '../../sight';
+import { boughtFrom } from '../model/bought';
 import {
   type Steer,
   type Steered,
@@ -55,11 +61,12 @@ export type AtlasCopy = {
   steer: Record<Steer, string>;
 };
 
-type AtlasProps = Charting & {
-  copy: AtlasCopy;
-  /** Whether to offer a button for the key a touch screen lacks. */
-  touch: boolean;
-};
+type AtlasProps = Charting &
+  WithLots & {
+    copy: AtlasCopy;
+    /** Whether to offer a button for the key a touch screen lacks. */
+    touch: boolean;
+  };
 
 /** `canvas`'s box in CSS pixels, none while it is not drawn. */
 const sizeOf = (canvas: HTMLCanvasElement | null): Sized => ({
@@ -85,7 +92,7 @@ function fitted(canvas: HTMLCanvasElement): Sized {
  * The corner map opens from floor 5. M or a press opens the whole floor.
  * The map records what the eye sees every frame, even when hidden.
  */
-export function Atlas({ here, copy, touch }: AtlasProps) {
+export function Atlas({ here, lots, copy, touch }: AtlasProps) {
   const [showing, setShowing] = useState(false);
   const [whole, setWhole] = useState(false);
   const [forgetful, setForgetful] = useState(false);
@@ -139,6 +146,7 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
         return choice;
       },
     });
+    const boughtOn = boughtFrom(lots);
     const palettes = new WeakMap<HTMLCanvasElement, Palette>();
     const draw = (
       canvas: HTMLCanvasElement | null,
@@ -150,7 +158,8 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
       const palette = palettes.get(canvas) ?? paletteOf(canvas);
       palettes.set(canvas, palette);
       const size = fitted(canvas);
-      paint(context, size, view, store.floor(view.n), players, palette);
+      const known = store.floor(view.n);
+      paint(context, size, view, known, boughtOn(view.n), players, palette);
     };
     let frame = 0;
     /** The corner's room side, which its zoom keys change for the page's life. */
@@ -205,7 +214,7 @@ export function Atlas({ here, copy, touch }: AtlasProps) {
       cancelAnimationFrame(frame);
       installed.dispose();
     };
-  }, [here]);
+  }, [here, lots]);
 
   const handlers = useMemo(
     () =>

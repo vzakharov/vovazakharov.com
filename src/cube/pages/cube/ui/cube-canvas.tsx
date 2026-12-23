@@ -140,6 +140,7 @@ export function CubeCanvas({
   const { altered, purse, gift } = useTold();
   const { sold } = altered;
   const lotsRef = useRef<Lots>({ sold, viewer });
+  const lots = useCallback(() => lotsRef.current, []);
   const purchase = usePurchase(denials);
   const sceneRef = useRef<Walk | null>(null);
   const putAway = usePutAway(sceneRef, isHeld);
@@ -222,7 +223,7 @@ export function CubeCanvas({
           canvas,
           start,
           query.has(PLAY_QUERY),
-          { copy: offerCopy, lots: () => lotsRef.current },
+          { copy: offerCopy, lots },
           world,
           {
             setFloor,
@@ -266,7 +267,16 @@ export function CubeCanvas({
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, [offerCopy, visit, openInventory, openAccount, isHeld, setDying, lift]);
+  }, [
+    offerCopy,
+    lots,
+    visit,
+    openInventory,
+    openAccount,
+    isHeld,
+    setDying,
+    lift,
+  ]);
 
   if (lost) return <p className={classes['notice']}>{nowhere}</p>;
   if (missing) return <p className={classes['notice']}>{unsupported}</p>;
@@ -322,7 +332,7 @@ export function CubeCanvas({
       )}
       <FrameRate {...{ passTimes, timing }} />
       <GiftLine {...{ gift }} copy={giftLine} onSaid={world.thanked} />
-      <Atlas {...{ here, touch }} copy={hints.atlas} />
+      <Atlas {...{ here, lots, touch }} copy={hints.atlas} />
       <Hint
         prompt={offer === null && !inventoryOpen ? matches : null}
         {...{ pill }}
