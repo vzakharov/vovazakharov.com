@@ -43,7 +43,8 @@ python report.py
 
 A successful full run replaces `results.jsonl`, and `only=wear,route` reruns
 those scripts alone, replacing their rows. `only=toll` reruns just the runs that
-set `toll`.
+set `toll`. A choice that brings back fewer rows of an experiment than are
+logged is refused, once its runs are done.
 
 The `Research runs` workflow spreads the experiments over GitHub's runners
 instead of one machine's cores. From the repository root, dispatch it and gather
@@ -89,23 +90,25 @@ what the site serves of the paper.
   which were as silent at the start. `away` is the traffic of the raced gates on
   unrelated text. In a `redrawn route` row, every lesson came in freshly drawn
   directions.
-- In a `toll` row, or a `toll route` one, spikes hold racers up: a gate that
-  sends n of them takes 1 + `toll` × n times as long as a clear one. A `toll`
-  row with `wins` above 0 has a team racing beside everyone, at odds that would
-  win it that share of the words if nothing held anybody up. `won` counts the
-  words it did win, `team_taught` the gates it taught, and `team_took` adds up
-  how many words its runs took, all over the laps so far. `again` counts its
-  spikes on gates where it had put one before, and `turned` those among them
-  that pushed the other way than the last. `paths` counts the gates it has used
-  at least 1, 5, 20 and 50 times, `traffic` is what each of those sends on the
-  opening phrase, and `calm` what it sent there before the first race, while
-  `spikes` is what all units send. In a `widen` row, every lesson pushes a gate
-  the way its first one did, and that one the way it already sent spikes, if
-  any, so that it only gets busier. With `looks` at 0 it does not see the
-  traffic. In a `toll route` row, `lessons` counts the runs finished, and
-  `takes` is how long a run is by then, in runs through clear gates. `time` adds
-  up how long the words lasted, in the same runs, and one more row is logged
-  when it first passes 200.
+- In a `toll`, `widen` or `toll route` row, spikes hold racers up: a gate that
+  sends n of them takes 1 + `toll` × n times as long as a clear one. `time` is
+  how long the words so far have lasted, in runs through clear gates.
+- A `toll` or `widen` row with `wins` above 0 has a team racing beside everyone,
+  at odds that would win it that share of the words if nothing held anybody up.
+  With `looks` at 0 the team does not see the traffic. `won` counts the words it
+  did win, `team_taught` the gates it taught, and `team_took` adds up how many
+  words its runs took, all over the laps so far.
+- In the same rows, `again` counts the team's spikes on gates where it had put
+  one before, and `turned` those among them that pushed the other way than the
+  last. `paths` counts the gates it has used at least 1, 5, 20 and 50 times.
+  `traffic` is how many spikes one of those sends on the opening phrase, `calm`
+  how many it sent there before the first race, and `spikes` how many all units
+  send.
+- In a `widen` row, lessons only make a gate busier, by the rule in `wear.py`'s
+  docstring.
+- In a `toll route` row, `lessons` counts the runs finished, and `takes` is how
+  long a run is by then, in runs through clear gates. One more row is logged
+  when `time` first reaches 200.
 - A run gives the same rows again only on the same kind of processor. On
   another, numbers round differently from the first measurement on and the run
   takes its own path, so compare means over seeds rather than rows.

@@ -80,25 +80,25 @@ gate's own input and state. Nobody passes back an error, and nothing pulls the
 weights back to where they started. We set $\eta$ by hand, to 0.3 and to 0.1.
 
 \paragraph{Collisions.}
-In most of the experiments spikes hold nobody up. In the last ones they do, as in
-the game. A gate that sends $n$ spikes for a word takes a racer $1+cn$ times as
-long to get through as one that sends none, whichever sign the spikes have, and
-a run takes as long as its 18 gates together. The penalty $c$ is 0.3, 1, 3 or 10.
-A word lasts as long as the quickest run on it, so a racer held up to twice that
-finishes on every other word, and teaches half as often. Where everyone takes
-the same routes, the quickest run is on one of those routes as well, so words
-take longer as the routes fill up. Other racers see the traffic and avoid it
-where they can: aimless ones prefer the quicker of two gates that are otherwise
-alike, and a team puts its 400 spikes where they help the most for the time they
-take.
+In most of the experiments spikes hold nobody up. In the last ones they do, as
+in the game. A gate that sends $n$ spikes for a word takes a racer $1+cn$ times
+as long to get through as one that sends none, whichever sign the spikes have,
+and a run takes as long as its 18 gates together. The penalty $c$ is 0.3, 1, 3
+or 10. A word lasts as long as the quickest run on it, so a racer held up to
+twice that finishes on every other word, and teaches half as often. Where
+everyone takes the same routes, the quickest run is on one of those routes as
+well, so words take longer as the routes fill up. Racers who are free to choose
+their gates see the traffic and avoid it where they can: aimless ones prefer the
+quicker of two gates that are otherwise alike, and a team puts its 400 spikes
+where they help the most for the time they take.
 
 \paragraph{Lessons that only add traffic.}
-A lesson goes the way its racers pushed, so racers who push plus spikes through a
-gate that sends minus ones make it quieter, and two teams of them can undo each
-other's work. In the demo every finished run leaves its way busier. One set of
-runs follows the demo in this: a gate's first lesson goes the way of the spikes it
-sends already, if there are any, and every later one goes the same way as the
-first.
+A lesson goes the way its racers pushed, towards plus or towards minus. So
+racers who push plus spikes through a gate that sends minus ones make it
+quieter, and one lesson can undo another. In the demo every finished run leaves
+its route busier. One set of simulations follows the demo in this: a gate's
+first lesson goes the way of the spikes it sends already, if there are any, and
+every later one goes the same way as the first.
 
 \paragraph{A team in a crowd.}
 A team that races alone writes every word. In these runs it races beside the 300

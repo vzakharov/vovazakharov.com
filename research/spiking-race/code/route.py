@@ -8,8 +8,9 @@ freshly drawn directions.
 `toll` is what running into a spike costs, in clear gates' crossing times: a gate
 that sends n spikes takes 1 + toll * n of them, and a run as long as its gates
 together. A word lasts as long as the run on the quickest of the twenty routes,
-and one that takes twice as long teaches on every other word. A row's `time` adds
-up the words so far, in runs through clear gates. options: eta, seed, way, toll.
+and a run that takes twice that teaches on every other word. A row's `time` is how
+long the words so far have lasted, in runs through clear gates. options: eta,
+seed, way, toll.
 """
 
 from lessons import *
@@ -29,7 +30,7 @@ def traffic(places, gates):
 
 
 def finished(x):
-    """Which of the raced gates are on a route whose run ends in this word, 1 or 0, how long a run takes, and how long the quickest."""
+    """Which of the raced gates are on a route whose run ends in this word, 1 or 0, and how long the mean run and the quickest take."""
     takes = crossing(sent(x)[0][raced].abs().view(len(GATES), ROUTES).mean(0), o["toll"])
     word = takes.min()
     return (torch.rand(ROUTES, generator=coin) < word / takes).float().repeat(len(GATES)), takes.mean().item(), word.item()
@@ -52,7 +53,7 @@ m[0, raced] = directions(g)
 x, race, lessons, takes, clock = TITLE, [TITLE], 0, 1.0, 0.0
 late = False
 for t in range(WORDS + 1):
-    # Where spikes hold racers up, also once as much time is gone as all the words take without them.
+    # With a toll, also once the words have lasted as long as all of them do without one.
     if t in (0, 10, 30, 60, 100, 150, WORDS) or clock >= WORDS and not late:
         late = clock >= WORDS
         show(

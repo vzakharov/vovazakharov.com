@@ -249,11 +249,11 @@ as a clear one, and only 82 words get written in the time that 200 take with
 nothing in the way. Surprise is then 1.25 bits rather than 2.17. At the largest
 penalty it is 29 words and 1.09 bits, hardly above the start.
 
-Given that time, they do much of the harm all the same. The routes fill up
-together, so the quickest of them is slow as well, every word waits for it, and
-at any penalty at least two thirds of the runs are finished. After 200 words
-surprise is between 1.56 and 1.88 bits. At the largest penalty those words take
-35 times as long.
+Given the time to write all 200 words, they do much of the harm all the same. The
+routes fill up together, so the quickest of them is slow as well, every word waits
+for it, and at any penalty at least two thirds of the runs are finished. Surprise
+then ends between 1.56 and 1.88 bits. At the largest penalty the 200 words take 35
+times as long as with no penalty.
 
 \begin{table}[t]
   \centering
@@ -296,16 +296,17 @@ traffic does as much harm as the others at the two smaller penalties, but at the
 larger two surprise ends at 1.43 and 1.23. Its runs then last 3.3 and 10.4 words,
 and at the largest penalty it gives only about 6,500 lessons.
 
-\subsection{What if every run makes its way busier?}
+\subsection{What if every run makes its route busier?}
 
 \begin{table}[t]
   \centering
   \small
   \caption{Surprise, in bits per character, after 160 words, with lessons that
     go the way the racers pushed (\emph{either way}) and with ones that only add
-    traffic. Both teams win half of the words while spikes cost nothing. Mean
-    \textpm{} standard deviation over three seeds for the crowd without a team, and
-    six for the teams.}
+    traffic (\emph{only add}). The penalty $c$ is that of
+    Table~\ref{tab:collisions}. Both teams race beside the crowd, and win half
+    of the words while spikes cost nothing. Mean \textpm{} standard deviation
+    over three seeds for the crowd without a team, and six for the teams.}
   \label{tab:busier}
   \setlength{\tabcolsep}{3.4pt}
   \begin{tabular}{lrrrrrr}
@@ -318,18 +319,19 @@ and at the largest penalty it gives only about 6,500 lessons.
   \end{tabular}
 \end{table}
 
-In those races a team's routes do not fill up the way the game promises. The
-new-word team does come back to its gates: at least 85\% of its spikes land
-where it has put one before. But half of those push the other way than its last
-one there, since the gate that should send more for one word should send less
-for another, and one lesson undoes the other. With no penalty, the gates it has
-used 20 times or more go from 0.8 spikes on the opening phrase to 1.6.
+In the races so far, a team's routes do not fill up the way the game promises.
+The new-word team that sees the traffic does come back to its gates: at least
+85\% of its spikes land where it has put one before. But half of those push the
+other way than its last one there, since the gate that should send more for one
+word should send less for another, and one lesson undoes the other. With no
+penalty, the gates it has used 20 times or more go from 0.8 spikes on the opening
+phrase to 1.6.
 
-With lessons that only add traffic, as in the demo, the same gates go from 0.7
-spikes to 7.9. Where spikes cost nothing, that is far worse for the model
+With lessons that only add traffic, as in the demo, gates used that often go from
+0.7 spikes to 7.9. Where spikes cost nothing, that is far worse for the model
 (Table~\ref{tab:busier}). Surprise reaches 9.9 bits with the new-word team and 6.6
-with the favorite words, and what the twelve models write is markup, jumbles of
-symbols or one word over and over.
+with the favorite words. What the twelve models write, six for each team, is
+markup, jumbles of symbols or one word over and over.
 
 Here collisions do much of what the idea asks of them. The higher the penalty,
 the less harm either team does, down to 2.5 and 2.3 bits at the largest, because

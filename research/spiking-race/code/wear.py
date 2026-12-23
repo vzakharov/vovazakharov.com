@@ -126,10 +126,8 @@ def teach(x, m):
 
 back, due = torch.zeros(RACERS), []
 pace = torch.arange(RACERS) % 3 + 1
-# Over all laps so far: how long they lasted, in runs through clear gates, words the team won,
-# gates it taught, how many words its runs took, how many of its spikes went where one had gone
-# before, and how many of those pushed the other way than the last one there.
-tally = dict(time=0.0, won=0, team_taught=0, team_took=0.0, again=0, turned=0)
+# Over all laps so far; README.md says what each one counts.
+tally =dict(time=0.0, won=0, team_taught=0, team_took=0.0, again=0, turned=0)
 # For every gate, the way of its first lesson and of the team's last spike, 0 where there was none,
 # and how many of its spikes the team has put there.
 led, trod, uses = torch.zeros(TOTAL), torch.zeros(TOTAL), torch.zeros(TOTAL)

@@ -152,7 +152,7 @@ def route():
 
 
 def routes_raced(toll):
-    """Rows of the crowded routes after all their words, and once as much time is gone as the words take where spikes cost nothing."""
+    """The same routes' rows after all their words, and once those have lasted as long as all of them do without a toll."""
     if not toll:
         free = pick(exp="route", eta=0.3, raced=ROUTE_WORDS)
         return free, free
