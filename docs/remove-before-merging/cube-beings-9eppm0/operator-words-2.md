@@ -152,3 +152,10 @@ address is what remembers.)
 
 (They can get to 5 today, by the holes; told, and asked whether floors 1 to 5
 are to be safe from them.)
+
+> let's make matches more frequent: they're so hard to spot with naked eye that
+> I guess I"m just missing most. Let's make it once in 16 or so
+
+> another "btw", does deploying a new preview delete existing hunters?
+
+(Answered: no, only a reset of the world does.)
