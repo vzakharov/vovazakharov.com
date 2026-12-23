@@ -1,8 +1,8 @@
 items:
   - id: z-beings
     type: zone
-    updated: [2026-12-23T17:35:00.000Z, agent:cube]
-    box: [10450, 7810, 3306, 2790, orange]
+    updated: [2026-12-23T18:22:01.000Z, agent:cube]
+    box: [10450, 7810, 3306, 3190, orange]
     icon: 🔥
     text: 'Built: the main event. Set a mannequin on fire, and once it has put itself out it comes for you'
   - id: being-img-matchbox
@@ -41,7 +41,6 @@ items:
     box: [10478, 8440, 380, orange]
     icon: 🔥
     text: 'One press of E by a mannequin strikes the match and lights it. It screams and throws its arms about on the spot for 4 seconds, then runs for the shower on floor 13 as fast as you can run. You can follow it through every portal on the way, which is half the reason to do it'
-    fresh: true
   - id: being-prices
     type: sticky
     updated: [2026-12-23T15:25:08.000Z, agent:cube]
@@ -56,10 +55,11 @@ items:
     text: 'Why floor 13: portals favour jumps by 7, so 6, 20, 27, 34 and every seventh floor after that lead there. It looks three portals ahead, reads where each will lead by the time it arrives, and knows which showers will be running'
   - id: being-rare
     type: sticky
-    updated: [2026-12-23T15:25:10.000Z, agent:cube]
+    updated: [2026-12-23T18:22:02.000Z, agent:cube]
     box: [10888, 8690, 380, green]
     icon: 🔍
-    text: 'One room in 60 holds a match, about five minutes’ walk apart. At one in 180 most players would never see a fire. A match somebody takes is gone from that room for everyone'
+    text: 'One room in 16 holds a match. It was one in 60, but they’re so hard to spot that Vova guessed he was “just missing most”. A match somebody takes is gone from that room for everyone'
+    fresh: true
   - id: being-hunt
     type: sticky
     updated: [2026-12-23T15:25:11.000Z, agent:cube]
@@ -78,7 +78,6 @@ items:
     box: [11708, 8440, 380, orange]
     icon: 😱
     text: 'One room away, the face comes out and it lunges, more than twice as fast as you run. You can keep moving, for all the good it does. It’s one movement from wherever it was to your eyes: Vova said that otherwise “the jumpscare doesn’t work”'
-    fresh: true
   - id: being-map
     type: sticky
     updated: [2026-12-23T15:25:14.000Z, agent:cube]
@@ -87,17 +86,17 @@ items:
     text: 'The map doesn’t show it. The scream and the footsteps are your warning'
   - id: being-offline
     type: sticky
-    updated: [2026-12-23T15:25:15.000Z, agent:cube]
+    updated: [2026-12-23T18:22:03.000Z, agent:cube]
     box: [12118, 8440, 380, purple]
     icon: 💤
-    text: 'Closing the tab doesn’t help. The server works out its whole road in advance and sleeps until it arrives, so it can hunt you for days at no cost. If it gets you while you’re away, your death waits for you to come back'
+    text: 'Closing the tab doesn’t help. The server works out its whole road in advance and sleeps until it arrives, so it can come for you for days at no cost. Open the tab again and you’re on the very spot you left, with it standing next to you'
+    fresh: true
   - id: being-phone
     type: sticky
     updated: [2026-12-23T17:35:03.000Z, agent:cube]
     box: [12118, 8690, 380, yellow]
     icon: ☎️
     text: 'The ringing phone can be answered: 147 written lines, lullabies, laughter, somebody reading out numbers. Everyone who picks up during the same ring hears the same call, except that about one call in five says a name, and the name is yours'
-    fresh: true
   - id: being-door
     type: sticky
     updated: [2026-12-23T15:25:17.000Z, agent:cube]
@@ -122,7 +121,6 @@ items:
     box: [12938, 8690, 380, purple]
     icon: 🔢
     text: 'Rooms are numbered along one line that winds through the whole floor, and the number is said as a word: Room baf. So rooms with close names are close. Two neighbours with very different names stand on one of the big crosses that split the floor, where doors are few: a clue, if you notice'
-    fresh: true
   - id: being-scream
     type: sticky
     updated: [2026-12-23T15:25:21.000Z, agent:cube]
@@ -131,10 +129,10 @@ items:
     text: 'No two screams are the same and none is a recording: a gasp, then one held cry that tears. Vova turned down several, asked for “primal, painful screams, if uncanny”, and said of the last one: “yeah that’s perfect”'
   - id: being-left
     type: sticky
-    updated: [2026-12-23T17:35:05.000Z, agent:cube]
+    updated: [2026-12-23T18:22:07.000Z, agent:cube]
     box: [13348, 8690, 380, gray]
     icon: 🛠️
-    text: 'Being built: the walk home. For now, once it has killed you, it stands there and then it’s gone; Vova watched it happen to a friend. Then the island: it still stops in the cube’s doorway and looks out at you'
+    text: 'Being built: matchboxes as weapons, each painted its own way, on keys 1, 2, 3 and 4, with 1 to 10 matches in them. Then the island: it still stops in the cube’s doorway and looks out at you'
     fresh: true
   - id: being-img-lost-grin
     type: image
@@ -196,48 +194,42 @@ items:
     box: [10478, 9820, 626]
     src: images/beings-portal.webp
     text: 'Through the portal, on fire. The door opens on another floor'
-    fresh: true
   - id: being-img-follow
     type: image
     updated: [2026-12-23T17:35:08.000Z, agent:cube]
     box: [11134, 9820, 626]
     src: images/beings-follow.webp
     text: 'After it, and out into floor 28, which is under water. No, that doesn’t help it'
-    fresh: true
   - id: being-img-turn
     type: image
     updated: [2026-12-23T17:35:09.000Z, agent:cube]
     box: [11790, 9820, 626]
     src: images/beings-turn.webp
     text: 'It got here with your back turned. The game turns you round to look'
-    fresh: true
   - id: being-img-had
     type: image
     updated: [2026-12-23T17:35:10.000Z, agent:cube]
     box: [12446, 9820, 626]
     src: images/beings-had.webp
     text: 'An eighth of a second later'
-    fresh: true
   - id: being-img-thrown
     type: image
     updated: [2026-12-23T17:35:11.000Z, agent:cube]
     box: [13102, 9820, 626]
     src: images/beings-thrown.webp
     text: 'The match is thrown away still burning. You have a mannequin to run after'
-    fresh: true
   - id: being-scared
     type: sticky
     updated: [2026-12-23T17:35:12.000Z, agent:cube]
     box: [10478, 10312, 380, yellow]
     icon: 🏆
     text: 'Vova lost it on floor 13, heard steps, couldn’t tell from where. His report: “I was scared shitless. Successs, I guess”'
-    fresh: true
   - id: being-portal-wait
     type: sticky
-    updated: [2026-12-23T17:35:13.000Z, agent:cube]
+    updated: [2026-12-23T18:22:04.000Z, agent:cube]
     box: [10888, 10312, 380, purple]
     icon: ⏳
-    text: 'Every portal leads somewhere new each minute, so it may hold out up to 2 minutes for a better one. From floor 7 that gets it under a shower in 2 minutes instead of three and a half. It used to run in circles while it waited; now it dashes about the rooms nearby and comes back'
+    text: 'Every portal leads somewhere new each minute, so it may hold out up to 2 minutes for a better one. It used to circle the door while it waited, which told you where the portal was. Now it runs about the rooms nearby and gives nothing away'
     fresh: true
   - id: being-back
     type: sticky
@@ -245,27 +237,59 @@ items:
     box: [11298, 10312, 380, purple]
     icon: 🔙
     text: 'Vova: “if I’m standing with my back to it, I won’t even see the jumpscare?” You will'
-    fresh: true
   - id: being-throw
     type: sticky
     updated: [2026-12-23T17:35:15.000Z, agent:cube]
     box: [11708, 10312, 380, green]
     icon: 🧨
     text: 'A match burns for 10 seconds and is thrown away: after a fire at once, else when it goes out. X gets rid of it sooner, or puts an unlit one back in the box'
-    fresh: true
   - id: being-dead
     type: sticky
-    updated: [2026-12-23T17:35:16.000Z, agent:cube]
+    updated: [2026-12-23T18:22:05.000Z, agent:cube]
     box: [12118, 10312, 380, orange]
     icon: 🏖️
-    text: 'Dead, you wake up in the nearest room you own. Own none, and you wake on the beach, at the start of the game'
+    text: 'Dead, you wake up in the nearest room you own, facing the sign that says so. Vova woke up in his and took it for “a random location”. Own none, and you wake on the beach, at the start of the game'
     fresh: true
   - id: being-rehearsal
     type: sticky
-    updated: [2026-12-23T17:35:17.000Z, agent:cube]
+    updated: [2026-12-23T18:22:06.000Z, agent:cube]
     box: [12528, 10312, 380, gray]
     icon: 🎬
-    text: 'A script has played all of it in a real browser and been killed twice, once with the tab open and once with it shut. Of 300 more hunts worked out without a picture, every one ended in a kill'
+    text: 'A script plays all of it in a real browser: the match, the fire, the chase through portals, the kill, and the walk home'
+  - id: being-img-home
+    type: image
+    updated: [2026-12-23T18:22:08.000Z, agent:cube]
+    box: [10478, 10570, 626]
+    src: images/beings-home.webp
+    text: 'Halfway home, half clean. Then a mannequin again, where it always stood'
+    fresh: true
+  - id: being-home
+    type: sticky
+    updated: [2026-12-23T18:22:09.000Z, agent:cube]
+    box: [11134, 10570, 380, purple]
+    icon: 🏠
+    text: 'Once it has killed you, it walks all the way back to its own spot, through portals too, the soot fading as it goes. Any others you lit wander their floors, after nobody, until you’re within their reach again'
+    fresh: true
+  - id: being-still
+    type: sticky
+    updated: [2026-12-23T18:22:10.000Z, agent:cube]
+    box: [11544, 10570, 380, orange]
+    icon: 🧍
+    text: 'Stand still, and it stops just short of you, no face yet, and waits. You can turn your head to look at it. Take one step, and it has you'
+    fresh: true
+  - id: being-comes-back
+    type: sticky
+    updated: [2026-12-23T18:22:11.000Z, agent:cube]
+    box: [11954, 10570, 380, yellow]
+    icon: 🚪
+    text: 'Vova saw it circle a door, guessed it was a portal, went through himself and got away. “BUT IT COMES BACK!”'
+    fresh: true
+  - id: being-monsters
+    type: sticky
+    updated: [2026-12-23T18:22:12.000Z, agent:cube]
+    box: [12364, 10570, 380, yellow]
+    icon: 💭
+    text: 'Vova: “I love how what we created explores the topic of consequences. There are no monsters in the labyrinth (at least not currently) -- but you create ones with your actions”'
     fresh: true
   - id: l-being-jumpscare
     type: line
