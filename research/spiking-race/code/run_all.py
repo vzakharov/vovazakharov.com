@@ -17,6 +17,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -85,6 +86,10 @@ def gather(rows):
     new = [line for p in files for line in p.read_text().splitlines(keepends=True)]
     redone = {experiment(line) for line in new}
     old = RESULTS.read_text().splitlines(keepends=True)
+    # `only` can pick some runs of an experiment, whose other rows would be lost here.
+    counts = lambda lines: Counter(map(experiment, lines))
+    if short := [e for e, n in counts(old).items() if 0 < counts(new)[e] < n]:
+        sys.exit(f"fewer rows than are logged for: {', '.join(sorted(short))}")
     # An experiment with no logged rows yet goes at the end.
     first = next((k for k, line in enumerate(old) if experiment(line) in redone), len(old))
     kept = [line for line in old if experiment(line) not in redone]
