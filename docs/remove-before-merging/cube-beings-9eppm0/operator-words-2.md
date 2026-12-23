@@ -200,3 +200,7 @@ On rooms to go back to, on 23 December:
 > "sins to atone" lol
 
 > btw, when it's a "sin", as opposed to say just picking a match, let the price tag show differently
+
+To "yours show in brass, others' in pale grey", of bought rooms on the map:
+
+> I somehow think green is a more fitting color

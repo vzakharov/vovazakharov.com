@@ -46,6 +46,7 @@ import {
   slabRooms,
   traits,
   withBelow,
+  type WithLots,
   withOpen,
 } from '@/cube/entities/world';
 import { furnish, matchboxIn } from '@/cube/features/decor';
@@ -119,11 +120,7 @@ export type Mesh = RoomsInView &
   };
 
 /** What the signs say, and which rooms they mark as the viewer's. */
-export type Selling = {
-  copy: SignCopy;
-  /** The rooms bought, and by whom, read on every mesh build. */
-  lots: () => Lots;
-};
+export type Selling = WithLots & { copy: SignCopy };
 
 /** What a mesh is built by, and where a failure to build it goes. */
 export type Building = Selling &
