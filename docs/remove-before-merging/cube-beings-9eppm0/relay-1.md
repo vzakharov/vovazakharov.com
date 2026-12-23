@@ -25,6 +25,10 @@
    - **Agent**: the finder page, `cube.giveCubles(n)`, "they last", "1 room in 60", pre-releases `cube-beings-1` and `-2`. It took the question about mannequins for a wish and had a subagent build rooms that keep theirs; he stopped it: "mate, no. and I never asked to do that". Nothing of it is in the tree.
 8. **Operator**: "Sign in to take it" is to say "take it" and ask for the sign-in at the press. Then: "I got killed, can you believe it? 🙂", with an ask to reset the preview's data and to have the finder pick rooms with the shower half a minute's run away.
    - **Agent**: both done, the reset as `cube.resetWorld()`.
+9. **Operator**, after more play, five notes (`operator-words.md`, near its end): throw the match away once it has lit something; let the mannequin flail before it runs; no freeze when it attacks; the attack one single motion; the finder on another floor with a portal to the bathroom near. Then: Escape in the sign-in dialog opens the menu; after a kill the mannequin vanishes and does not walk home.
+   - **Agent**: all but the walk home are merged and on the preview; that is `-brain`'s.
+10. **Operator**: a burning mannequin circled a portal ("I expect it to run at least somewhat here-there"), and his verdict on being killed ("scared shitless. Successs, I guess"). **Agent**: it dashes about the rooms around while it waits; the measured reason it waits at all is in the plan.
+11. **Operator**, on the finder's countdown: "what does "next one in..." means? can't it always find it?" **Agent**: it means a gap in the timetable; the search was widened to six floors of 1024 by 1024 rooms and a day ahead, gaps then filled from two more.
 
 ## Intent
 
@@ -43,8 +47,8 @@ All in the plan, § "Design" and § "Packages", with what each beat.
 
 - Lead's branch `claude/cube-beings-9eppm0`, base `origin/main` at `399219295`. No PR yet; the lead opens the one PR with `/pr`.
 - Plan: `docs/plans/cube-beings.in-progress.md`, whose § "Team" and § "Built, in flight, left" say what each branch holds and what is merged.
-- Both waves are merged and wired but for the rehearsal: `-world` at `3f3e5322a` (the ledger), `-sound` at `b6c5b012e` (phones that say your name), `-looks` at `ffe33a9c2` (the dying scene), `-hands` at `80d714178`, `-brain` at `ba53a7722`, its rehearsal still being built.
-- Gates on the wired tree: typecheck, eslint, type-overlap, clusters, cycles, poison, knip and 1,312 tests pass; `check:masd` is red on `features/happenings/staging`, which waits for his yes to a `masd-disable promotion` marker. A vet run on `116eb9243` was red on that line alone.
+- Everything is merged and wired but the walk home and the end of the rehearsal: `-world` at `c0d844900` (the ledger proven, rooms called by words), `-sound` at `b6c5b012e` (phones that say your name), `-looks` at `ffe33a9c2` (the dying scene), `-hands` at `80d714178`, the thrown match at `3203163a6`; `-brain` (`session_016Z4TKmeT9R8NVbAvJTvmSb`) builds the state `homing` and films the rehearsal.
+- Gates on the wired tree: typecheck, eslint, type-overlap, clusters, cycles, poison, fsd, knip and the branch's 841 tests pass at `7262041a3`; `check:masd` is red on `features/happenings/staging`, which waits for his yes to a `masd-disable promotion` marker. A vet run on `116eb9243` was red on that line alone.
 - The chain has been played live by the operator, to his death.
 - Estimate: 121.6 senior-hours, whole session.
 
@@ -61,6 +65,6 @@ None armed: the review board is not published. Comments on the finder page come 
 
 ## Next step
 
-Merge the rehearsal when `-brain` reports; settle with `-world` how a baked ledger survives a reset of the preview, then its proof on GitHub; the board's cards for the dying scene, the phone and the offline chase; the island for a hunted player; the vet and the PR. Open with him: the `masd-disable promotion` marker on `happenings/staging`; the clip of the phones that say a name; whether showers should be rarer than one in forty rooms, so that the run lasts.
+Merge the walk home when `-brain` reports and republish slot 1; a film of the one-motion attack for a pre-release `cube-beings-3`; the board's cards for the dying scene, the phone and the offline chase; the island for a hunted player; the vet and the PR. Open with him: the `masd-disable promotion` marker on `happenings/staging`; the clip of the phones that say a name; whether showers should be rarer than one in forty rooms, so that the run lasts. His to do: delete the branch `ledger-preview`, which the session's token may not.
 
 The cube board, rebuilt on this account from the repo: https://claude.ai/artifact/36hwvhrv4tJFqw8GiqGoeC. The main event's zone is `src/cube-board/app/config/cube/beings.yaml`; before the board is updated again, its live edits are synced (`pnpm board sync`).

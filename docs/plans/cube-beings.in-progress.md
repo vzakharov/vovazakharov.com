@@ -249,7 +249,7 @@ So five sessions at once, and a builder may start subagents. `death` and
 | looks, death     | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived        |
 | hands            | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived              |
 | sound            | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done            |
-| match thrown     | `claude/cube-beings-match` | a subagent of the lead's           | built, in its last gates                     |
+| match thrown     | `claude/cube-beings-match` | a subagent of the lead's           | merged at `3203163a6`; gone                  |
 
 ## DRY notes
 
@@ -303,7 +303,7 @@ So five sessions at once, and a builder may start subagents. `death` and
 - **Rooms are called by words**, a number spelt as the phones spell their names,
   with `NEXT_PUBLIC_CUBE_ROOMS` to have the numbers back. The preview bakes no
   ledger into its build, so its world is its server's alone.
-- In flight: the walk home, the thrown match, a film of the new attack.
+- In flight: the walk home, a film of the new attack.
 - **What comes and goes in a room stays as it is.** A room that kept its
   mannequin was begun on a remark of his and stopped on his word. The mannequins
   standing among the furniture of eleven floors, which no match lights, are his
