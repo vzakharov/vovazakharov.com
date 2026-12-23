@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 306,
+    "inputTokens": 323,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1291051,
-    "cacheReadTokens": 37548449,
-    "outputTokens": 299446,
-    "thinkingTokens": 68030,
-    "responses": 161,
-    "costUsd": 23.828241799999997
+    "cacheWrite1hTokens": 1309532,
+    "cacheReadTokens": 39887730,
+    "outputTokens": 304052,
+    "thinkingTokens": 68161,
+    "responses": 170,
+    "costUsd": 24.536134
   },
   "estimate": {
     "at": "2026-12-23T14:52:52.163Z",
@@ -58,18 +58,18 @@
   "url": "https://claude.ai/code/session_016Z4TKqBvaEqH62j69xb8qc",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-23T13:23:27.599Z",
-  "lastResponseAt": "2026-12-23T15:04:31.550Z",
+  "lastResponseAt": "2026-12-23T15:13:56.794Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 306,
+    "inputTokens": 323,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1291051,
-    "cacheReadTokens": 37548449,
-    "outputTokens": 299446,
-    "thinkingTokens": 68030,
-    "responses": 161,
-    "costUsd": 23.828241799999997
+    "cacheWrite1hTokens": 1309532,
+    "cacheReadTokens": 39887730,
+    "outputTokens": 304052,
+    "thinkingTokens": 68161,
+    "responses": 170,
+    "costUsd": 24.536134
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +83,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 306,
+      "inputTokens": 323,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1291051,
-      "cacheReadTokens": 37548449,
-      "outputTokens": 299446,
-      "thinkingTokens": 68030,
-      "responses": 161,
-      "costUsd": 23.828241799999997
+      "cacheWrite1hTokens": 1309532,
+      "cacheReadTokens": 39887730,
+      "outputTokens": 304052,
+      "thinkingTokens": 68161,
+      "responses": 170,
+      "costUsd": 24.536134
     }
   },
   "warnings": [],
@@ -224,7 +224,7 @@
   "threadPosts": {},
   "branchLines": {
     ".prettierignore": 1,
-    ".ts": 17330,
+    ".ts": 17585,
     ".jsonc": 2,
     ".md": 708,
     ".html": 167,
