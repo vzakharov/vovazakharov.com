@@ -146,24 +146,26 @@ def route():
 
 
 def collisions():
-    def beside(toll, **want):
-        return pick(exp="toll", toll=toll, lap=160, **want)
-
+    every = lambda rows, k: f"{mean(r[k] for r in rows):.0f}"
+    said = lambda rows: [r["says"][len(OPENING):] for r in rows]
     out = []
     for toll in TOLLS:
         paths = pick(exp="toll route", toll=toll, raced=200) if toll else pick(exp="route", eta=0.3, raced=200)
-        found = [paths, *(beside(toll, who=who, wins=wins, looks=1) for who in ("strangers", "friends") for wins in SHARES)]
-        out.append(cells(f"{toll:g}" if toll else "None", *(spread([r["surprise"] for r in rows], 2) for rows in found)))
-        for who in ("strangers", "friends"):
-            for wins in SHARES:
-                rows = beside(toll, who=who, wins=wins, looks=1)
-                each = lambda k: ", ".join(f"{r[k]:.0f}" for r in rows)
-                print(f"toll {toll}, {who} to win {wins:.0%}: won {each('won')} of 160, taught {each('team_taught')}, fond {[round(r['fond'], 2) for r in rows]}, {mean(r['team_took'] / 160 for r in rows):.1f} words a run, says {[r['says'][len(OPENING):] for r in rows]}")
+        beside = {
+            (who, wins): pick(exp="toll", toll=toll, lap=160, who=who, wins=wins, looks=1)
+            for who in ("strangers", "friends") for wins in SHARES
+        }
+        # Where spikes cost nothing, it is all the same whether a team sees them.
+        blind = pick(exp="toll", toll=toll, lap=160, who="strangers", wins=0.5, looks=0 if toll else 1)
+        columns = [*beside.values()]
+        columns.insert(len(SHARES), blind)
+        out.append(cells(f"{toll:g}" if toll else "None", *(spread([r["surprise"] for r in rows], 2) for rows in (paths, *columns))))
+        for name, rows in {**beside, "blind": blind}.items():
+            print(f"toll {toll}, {name}: won {every(rows, 'won')} of 160, taught {every(rows, 'team_taught')}, {mean(r['team_took'] / 160 for r in rows):.1f} words a run, says {said(rows)}")
         if toll:
-            alone, blind = pick(exp="toll", who="everyone", toll=toll, wins=0, lap=160), beside(toll, who="strangers", wins=0.5, looks=0)
-            print(f"toll {toll}: crowd alone {spread([r['surprise'] for r in alone], 2)}, taught {[r['taught'] for r in alone]}")
-            print(f"toll {toll}: blind team {spread([r['surprise'] for r in blind], 2)}, won {[r['won'] for r in blind]}, taught {[r['team_taught'] for r in blind]}, {mean(r['team_took'] / 160 for r in blind):.1f} words a run")
-            print(f"toll {toll}: routes {[round(r['traffic'], 1) for r in paths]} spikes a gate, runs finished {[r['lessons'] for r in paths]}, take {[round(r['takes'], 1) for r in paths]}, says {[r['says'][len(OPENING):] for r in paths]}")
+            alone = pick(exp="toll", who="everyone", toll=toll, wins=0, lap=160)
+            print(f"toll {toll}, crowd alone: surprise {spread([r['surprise'] for r in alone], 2)}, taught {every(alone, 'taught')}")
+            print(f"toll {toll}, same routes: {mean(r['traffic'] for r in paths):.1f} spikes a gate, {every(paths, 'lessons')} runs finished, {mean(r['takes'] for r in paths):.1f} words a run, says {said(paths)}")
     write("collisions.tex", out)
 
 

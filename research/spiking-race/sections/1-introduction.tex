@@ -23,9 +23,9 @@ this year.
 The network resists with what it already has, its traffic. In the game, a neuron
 holds a racer until enough spikes have arrived to fill it, or until the racer has
 waited long enough. Running into a spike slows the racer down, and some spikes
-drain the very neuron the racer is waiting on. A route that keeps winning grows
-more crowded, and once crowded enough it shuts, so that whoever found it has to
-find another.
+drain the very neuron the racer is waiting on. A route that keeps winning fills
+up with spikes, so it slows down whoever found it, who then has a reason to look
+for another.
 
 That raises three questions that can be tested before anybody builds the whole
 thing. Is there enough traffic inside such a model to race through? How much can
@@ -63,11 +63,11 @@ model has 3,072. Six findings stand out.
     all raced on every word, fire more every time, and the damage to the model's
     writing depends much more on how much they fire than on how fast they got
     there.
-  \item \textbf{Shutting busy neurons helps when all take the same routes, not
-    against a team.} A neuron that shuts to racers once it carries too much
-    traffic keeps much of the damage of crowding the same routes away, whether
-    those shut out give up or move on to other neurons. A team has so many to
-    choose from that our limits delayed it at best. In the demo, computer players
-    that head for busy neurons are still the faster ones, until those neurons
-    shut.
+  \item \textbf{Collisions stop a crowd on the same routes, but not a team.} When
+    every spike in the way costs a racer time, routes that everyone takes hold
+    back their own racers, and at a high enough price the model writes almost as
+    well after 200 words as before. A team that sees the traffic goes around it.
+    Even a price of ten clear neurons a spike only softened the harm, and 300
+    other racers beside the team did not help. In the demo, a busy route is the
+    fastest only until a few finished runs have filled it with spikes.
 \end{itemize}

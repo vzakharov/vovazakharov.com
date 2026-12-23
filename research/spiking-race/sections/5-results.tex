@@ -211,56 +211,66 @@ than 2.17. All three seeds still write English. Most of the harm therefore comes
 not from how much is taught but from lessons that agree with each other, and those
 are the ones that fill a route with traffic.
 
-\subsection{Does closing a busy route save the model?}
+\subsection{Do collisions protect the model?}
 
 \begin{table}[t]
   \centering
   \small
-  \caption{Surprise, in bits per character, with gates shut to racers once their
-    traffic passes $k$ times the usual, against 1.07 before the first race. Mean
-    \textpm{} standard deviation over three seeds, at learning rate 0.3.
-    \emph{Same routes} are the twenty of Figure~\ref{fig:route} after 200 words,
-    where a racer kept out teaches nothing and one that moves on takes another
-    silent gate of its layer for good. The two teams are those of
-    Table~\ref{tab:wear}.}
-  \label{tab:closing}
+  \caption{Surprise, in bits per character, when each spike in the way costs a
+    racer $c$ times as long as a clear gate takes, against 1.07 before the first
+    race. Mean \textpm{} standard deviation at learning rate 0.3. \emph{Same
+    routes} are the twenty of Figure~\ref{fig:route} after 200 words, over three
+    seeds. The teams are those of Table~\ref{tab:wear} after 160 words beside 300
+    aimless racers, over six seeds, and win half of the words or a tenth of them
+    while spikes cost nothing. The \emph{blind} one wins half, and does not see
+    the traffic.}
+  \label{tab:collisions}
   \setlength{\tabcolsep}{3.4pt}
-  \begin{tabular}{lrrrrr}
+  \begin{tabular}{lrrrrrr}
     \toprule
-    & \multicolumn{2}{c}{Same routes} & \multicolumn{2}{c}{New-word team} & Favorites \\
-    $k$ & Kept out & Move on & 80 words & 160 words & 160 words \\
+    & & \multicolumn{3}{c}{New-word team} & \multicolumn{2}{c}{Favorites} \\
+    $c$ & Same routes & Half & A tenth & Blind & Half & A tenth \\
     \midrule
-    \rows{closing}
+    \rows{collisions}
     \bottomrule
   \end{tabular}
 \end{table}
 
-Closing is the resistance the idea asks for. If a busy gate lets nobody through,
-then whoever crowds a route shuts it by using it, and nobody has to police
-anything. We ran the races again with such a limit (Table~\ref{tab:closing}).
+The idea asks for a network that resists. If the spikes on a busy route slow down
+whoever runs into them, then those who crowd a route pay for it themselves, and
+nobody has to police anything. We ran the races again with such a penalty
+(Table~\ref{tab:collisions}).
 
-Where everyone takes the same routes, it helps a lot. With every gate open,
-surprise ends at 2.17. With racers kept out of busy gates it ends between 1.20
-and 1.47, and at twice the usual traffic all three seeds still write sentences.
-The price is that there is less left to play: at that limit 330 of the 360 raced
-gates are shut after 200 words. A racer who is shut out may well not give up but
-crowd the next route. Letting each move on to a fresh silent gate still gives
-1.39 to 1.52, although two of the three seeds now stutter at twice the usual. The
-crowding is spread instead of stopped: at that limit the racers move on 965 times
-and teach far more gates than the 360 they started with. Neither way stops
-surprise from rising. At 1.5 times the usual, surprise goes from 1.17 after 100
-words to 1.20 after 200 with racers kept out, and from 1.21 to 1.39 with racers
-moving on.
+Where everyone takes the same routes, it works. The smallest penalty already
+brings surprise after 200 words from 2.17 down to 1.42, and at the largest it ends
+at 1.09, hardly above where it started. The routes hold back their own racers. At
+a penalty of 1 a run on them has come to take 5.6 times as long as a clear one,
+the racers have finished 1,227 runs instead of 4,000, and a gate sends 4.5 spikes
+per word instead of 17.4. From that penalty up, all three seeds still write
+sentences.
 
-A team is much harder to stop. Against the one with favorite words, closing does
-nothing at any limit. Against the one that wants a new word every time, a limit of
-3 or 1.5 holds surprise to about 1.3 after 80 words, against 1.83 with everything
-open, but a limit of 2 does not, and after 160 words it is 1.8 or more at every
-limit, with seeds that overlap those of the open runs. So closing may delay such a
-team, but does not stop it. A team has 400 spikes to put wherever they help, and
-even at the strictest limit only 1,821 of the model's 36,864 gates are shut after
-160 words, which leaves it plenty to choose from. Three hundred aimless racers
-hardly harm the model, with or without closing.
+A team is another matter, and first of all a crowd around it does not protect the
+model. With 300 aimless racers beside it and nothing to slow anybody down, either
+team leaves the model at least as badly off as it did alone
+(Table~\ref{tab:wear}), and it makes no clear difference whether it wins half of
+the words or a tenth. The harm is in the lessons, and it gives as many of those
+whatever it wins.
+
+Collisions wear a team down but do not stop it. At the largest penalty surprise
+ends between 1.66 and 1.86, rather than around 3 with no penalty, and all 24
+models still go on from the opening phrase in digits or repeated words. The team
+gets around the traffic. It is not tied to twenty routes but has 36,864 gates to
+choose from, and plenty of the ones that help are quiet. At the largest penalty,
+where a single spike takes as long as ten clear gates, the new-word team's runs
+still last only one and a half words, and it gives 44,000 lessons where it gave
+64,000. The crowd, which picks its gates with less choice, is held up more, so
+the team even wins more often: 101 words out of 160, against 81.
+
+What the team sees is what saves it. One that picks its gates as if there were no
+traffic does as much harm as the others at the two smaller penalties, but at the
+larger two surprise ends at 1.42 and 1.19. Its runs then last 3.3 and 10.9 words,
+and at the largest penalty it gives only about 6,000 lessons. The crowd racing
+without a team hardly harms the model at any penalty.
 
 \subsection{Does a busy route slow the demo's racers down?}
 
