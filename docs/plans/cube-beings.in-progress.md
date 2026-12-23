@@ -228,6 +228,21 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 - **rehearsal** (`brain`'s session) — the whole chain in a browser against a
   local Worker, and what it shows to be wrong: whom a being hunts, told to the
   page so its head follows them, then an evening's play as a script.
+- **island** — a hunter follows whoever lit it out of the cube. Starts once the
+  walk home is merged, since both change the same course. Decided:
+  - it drops from the doorway to the sand and walks straight at them, round the
+    cube's shell, at the paces it has indoors, lunge included;
+  - it cannot swim, so it walks on along the bottom, under the water, and comes
+    up from below: deep water is no refuge, and a head going under is worse than
+    one keeping its distance;
+  - a player's move out there carries where they stand on the island, kept in
+    SQL like a room's pose, so the offline chase and the death that waits hold
+    there too;
+  - only beings are sent to an eye on the island, not other players: whoever
+    wakes there wakes alone;
+  - the outdoors gets one layer of figures, lit by the sun and casting on the
+    sand, drawn from the same pieces as indoors, and the dying scene plays on it
+    unchanged; the walk home begins with the climb back in.
 
 ## Team
 
