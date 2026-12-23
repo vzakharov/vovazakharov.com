@@ -42,7 +42,10 @@ const NAMING =
     ),
   ) ?? 0;
 
-type InstalledOptions = { name?: string | null; word?: (path: string) => number };
+type InstalledOptions = {
+  name?: string | null;
+  word?: (path: string) => number;
+};
 
 /** A telephone a body beside the phone may answer, and what is heard of it. */
 function installed({

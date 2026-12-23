@@ -44,11 +44,11 @@ const tokens = (text: string, name: string | null): Token[] =>
 const isName = (token?: Token): boolean =>
   token?.word.sounds[0]?.named !== undefined;
 
-/** The breath drawn before a name, and the gap that parts one from what follows, in beats. */
+/** The pause before a name, and the shorter one after it. */
 const BEFORE_NAME: Uttered = { ...PAUSE, beats: 0.35 };
 const AFTER_NAME: Uttered = { ...PAUSE, beats: 0.08 };
 
-/** What is not said between `token` and the one `after` it. */
+/** The pause between `token` and the one `after` it, where there is one. */
 function between(token: Token, after?: Token): Uttered[] {
   if (after === undefined) return [];
   if (token.rest) return [PAUSE];

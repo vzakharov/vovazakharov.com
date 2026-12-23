@@ -64,16 +64,14 @@ const TAIL = 0.06;
 /** Seconds a name takes at an unhurried pace: slower than the words around it. */
 const NAME = 1.15;
 
-/** A run of `phones` that is one name, from its first to past its last. */
-type Named = { from: number; to: number };
-
-function namesIn(phones: readonly Uttered[]): Named[] {
-  const names: Named[] = [];
+/** The places in `phones` of each name's sounds. */
+function namesIn(phones: readonly Uttered[]): number[][] {
+  const names: number[][] = [];
   for (const [n, { named }] of phones.entries()) {
     if (named === undefined) continue;
     const last = names.at(-1);
-    if (last?.to === n) last.to = n + 1;
-    else names.push({ from: n, to: n + 1 });
+    if (last?.at(-1) === n - 1) last.push(n);
+    else names.push([n]);
   }
   return names;
 }
@@ -93,17 +91,11 @@ function placed(line: Line, pace: number): Placed[] {
     });
   };
   for (const name of namesIn(line.phones)) {
-    const own = lengths.slice(name.from, name.to);
-    const held = own.reduce((sum, seconds) => sum + seconds, 0);
-    const whole = own.reduce(
-      (sum, _, n) => sum + lasting(madeOf(name.from + n)),
-      0,
-    );
+    const held = name.reduce((sum, n) => sum + (lengths[n] ?? 0), 0);
+    const whole = name.reduce((sum, n) => sum + lasting(madeOf(n)), 0);
     // A stop's burst lasts what it lasts: the rest of the name stretches.
     const stretch = (NAME / pace - (whole - held)) / held;
-    for (const [n, seconds] of own.entries()) {
-      lengths[name.from + n] = seconds * stretch;
-    }
+    for (const n of name) lengths[n] = (lengths[n] ?? 0) * stretch;
   }
   let from = LEAD;
   return line.phones.map((sound, n) => {
