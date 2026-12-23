@@ -7,13 +7,16 @@ import {
   ajarOf,
   carriedThrough,
   type Cue,
+  type Cued,
   doorAfter,
   EYE_HEIGHT,
   gazeOf,
   glimpse,
   type Holed,
+  type InHand,
   type Input,
   isInSight,
+  letGoOf,
   lighting,
   matchAfter,
   NO_CUES,
@@ -30,8 +33,10 @@ import {
   stillHeld,
   stridesIn,
   taking,
+  thrownAfter,
   WALK_STRIDE,
   type Ways,
+  type WithThrown,
 } from '../../body';
 import { type Aim, aimFor, type Around, NONE_AROUND } from './aim';
 import {
@@ -239,6 +244,21 @@ function restocked(player: Player, here: Holed | null): Player {
     : { ...player, pill: null };
 }
 
+/** The match `player` has thrown, `dt` seconds on, `letGo` being the one their fingers let go of just now. */
+const flownOn = (
+  { pose, thrown }: Player,
+  letGo: InHand | null,
+  dt: number,
+  walls: Ways,
+  here: Holed | null,
+): Cued & WithThrown =>
+  letGo === null
+    ? thrownAfter(thrown, dt)
+    : {
+        thrown: letGoOf(letGo, pose, walls, here?.quarter ?? null),
+        cues: NO_CUES,
+      };
+
 /**
  * `was` after `dt` seconds of `input` among `walls`, `here` being its
  * room's hole and shelf (null where it has none, or none known yet) and
@@ -265,7 +285,9 @@ function restocked(player: Player, here: Holed | null): Player {
  *
  * A match in the hands is `matchAfter`'s, and walks along; what a press does
  * with one there is `aimFor`'s. Where nothing answers, the press strikes it,
- * and by a mannequin it strikes it and puts it to them, `lighting`.
+ * and by a mannequin it strikes it and puts it to them, `lighting`. One the
+ * hand lets go of flies on from there as `thrownAfter` has it, whatever the
+ * body does.
  */
 export function play(
   was: Player,
@@ -291,10 +313,12 @@ export function play(
     dt,
     act !== null,
   );
+  const flying = flownOn(acted, inHand.letGo, dt, ways, here);
   const moved = {
     ...acted,
     ...pick(inHand, 'match'),
-    cues: [...acted.cues, ...inHand.cues],
+    ...pick(flying, 'thrown'),
+    cues: [...acted.cues, ...inHand.cues, ...flying.cues],
   };
   const through = carriedThrough(pose, moved.pose, moved.door, beyond);
   const next = through === null ? moved : { ...moved, ...through };

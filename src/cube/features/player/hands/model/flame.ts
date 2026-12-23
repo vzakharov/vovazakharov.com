@@ -6,7 +6,8 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-import type { View } from '../../body';
+import { type Burnt, rise, SMOKE_HANGS, type View } from '../../body';
+import { CM } from '../../hand';
 
 /** How many times a second a flame is cut anew: it steps, as if by hand, and never flows. */
 const CUTS_A_SECOND = 9;
@@ -36,8 +37,29 @@ const PAPERS = [
 
 const SMOKE = 0x8c_8c_90;
 
-/** Seconds a dead match smokes for. */
-const SMOKES = 1.1;
+/** How many cuts there are from one puff of smoke to the next. */
+const PUFF_EVERY = 2;
+
+/** How high a match burns, in centimetres, how much higher as it flares, and how much of that is left at the last. */
+const FLAME = { high: 4, flare: 1.1, last: 0.6 };
+
+/** From how far down a match gutters, 0 to 1. */
+const GUTTERS_FROM = 0.77;
+
+/** How much of itself a guttering flame ducks by, cut by cut. */
+const DUCKS = [0, 0.3, 0.1, 0.4, 0.15, 0.35, 0] as const;
+
+/** How bright a flame is, 1 for a match burning. */
+export type Bright = { bright: number };
+
+/** A flame: how high over its foot it `reaches`, in room sides, and its light. */
+export type Flame = Bright & { reaches: number };
+
+/** How high the smoke of a match in the hand puffs: as its flame did. */
+export const PUFF = FLAME.high * CM;
+
+/** A puff of smoke as it is given off: `over` what, and how high its `plume` stands. */
+export type Puff = { over: Vec3; plume: number };
 
 /** What faces the eye of `facing`, in `room`. */
 type Seen = InRoomOf & { facing: View };
@@ -67,8 +89,22 @@ function cutOut(
 const cutAt = (t: number): Cut =>
   CUTS[Math.floor(t * CUTS_A_SECOND) % CUTS.length] ?? CUTS[0];
 
-/** How strong a flame's light is `t` seconds after it caught: it steps as the flame does. */
-export const flickerAt = (t: number): number => 0.4 + 0.6 * cutAt(t).tallBy;
+/**
+ * The flame of a match that caught `t` seconds ago and is `burnt` of the way
+ * down, in the hand of a body at `scale`: it flares, burns, and at the last
+ * gutters low. Its light steps as it does.
+ */
+export function flameOf({ caughtFor: t, burnt }: Burnt, scale: number): Flame {
+  const flaring = FLAME.flare * (rise(t, 0, 0.08) - rise(t, 0.2, 0.5));
+  const ending = rise(burnt, GUTTERS_FROM, 1);
+  const duck = DUCKS[Math.floor(t * CUTS_A_SECOND) % DUCKS.length] ?? 0;
+  const share =
+    (1 + flaring) * (1 - (1 - FLAME.last) * ending) * (1 - duck * ending);
+  return {
+    reaches: FLAME.high * CM * share * scale,
+    bright: (0.4 + 0.6 * cutAt(t).tallBy) * share,
+  };
+}
 
 /**
  * A match's flame `high`, in the frame's own length, its foot at `foot`, as it
@@ -145,27 +181,33 @@ export function sparkQuads(
   );
 }
 
-/** The smoke off a match `t` seconds after it went out at `foot`, a puff `high`. */
+/**
+ * The smoke off a match that has smoked for `t` seconds, each puff left behind
+ * where the match was when it gave it off: `puffAt` has the one of so many
+ * seconds after the first. It gives off none past `until`.
+ */
 export function smokeQuads(
-  foot: Vec3,
-  high: number,
+  puffAt: (since: number) => Puff,
   t: number,
   seen: Seen,
+  until = Infinity,
 ): Quad[] {
-  if (t >= SMOKES) return [];
   const step = Math.floor(t * CUTS_A_SECOND);
-  return [0, 1, 2].flatMap((puff) => {
-    const age = (step - puff * 2) / CUTS_A_SECOND;
-    if (age < 0) return [];
-    const r = high * (0.1 + 0.16 * age) * (1 - age / SMOKES);
-    const side = (puff + step) % 2 === 0 ? 0.08 : -0.08;
-    return [
+  const quads: Quad[] = [];
+  for (let born = 0; born <= step; born += PUFF_EVERY) {
+    const age = (step - born) / CUTS_A_SECOND;
+    const since = born / CUTS_A_SECOND;
+    if (age >= SMOKE_HANGS || since > until) continue;
+    const { over, plume } = puffAt(since);
+    const r = plume * (0.1 + 0.16 * age) * (1 - age / SMOKE_HANGS);
+    const side = (born / PUFF_EVERY + step) % 2 === 0 ? 0.08 : -0.08;
+    quads.push(
       cutOut(
         plus(
-          foot,
+          over,
           plus(
-            times(seen.facing.right, side * high),
-            times(seen.facing.up, (0.15 + 1.5 * age) * high),
+            times(seen.facing.right, side * plume),
+            times(seen.facing.up, (0.15 + 1.5 * age) * plume),
           ),
         ),
         [
@@ -178,6 +220,7 @@ export function smokeQuads(
         SMOKE,
         'paper',
       ),
-    ];
-  });
+    );
+  }
+  return quads;
 }

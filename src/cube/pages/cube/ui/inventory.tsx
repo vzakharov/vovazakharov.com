@@ -120,9 +120,7 @@ export function Inventory({
                         disabled={match !== null && match !== 'fresh'}
                         onClick={() => {
                           onOrder(
-                            match === 'fresh'
-                              ? 'back in the box'
-                              : 'out of the box',
+                            match === 'fresh' ? 'away' : 'out of the box',
                           );
                         }}
                       >

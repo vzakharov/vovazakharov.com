@@ -20,6 +20,7 @@ export {
   type InHand,
   type Input,
   isAsking,
+  isBurning,
   isCarried,
   isReady,
   isStanding,

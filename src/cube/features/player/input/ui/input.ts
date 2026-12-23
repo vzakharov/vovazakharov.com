@@ -210,7 +210,7 @@ export function bindInput(
         use: use || tapped,
         answer,
         goTo,
-        // The world's and the inventory's to say, never a key's.
+        // The page's to say.
         told: null,
         match: null,
       };

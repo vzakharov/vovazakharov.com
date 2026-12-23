@@ -1,4 +1,5 @@
 import {
+  burningAt,
   cross,
   dot,
   lyingAt,
@@ -20,7 +21,7 @@ import {
 
 import {
   type Acting,
-  burntOf,
+  flickOf,
   foundOf,
   type InHand,
   outOf,
@@ -31,7 +32,7 @@ import {
   viewOf,
 } from '../../body';
 import { type Axes, CM, inAxes } from '../../hand';
-import { flameQuads, flickerAt, smokeQuads, sparkQuads } from './flame';
+import { flameOf, flameQuads, PUFF, smokeQuads, sparkQuads } from './flame';
 import { RAISED_ELBOW, SHOULDER } from './held';
 import {
   acrossPinch,
@@ -65,14 +66,24 @@ const LOWERED = 0.1;
 /** Where along the striker, from its middle, a stroke starts, and how far one that lights runs, in cm. */
 const STROKE = { from: -2.8, run: 6 };
 
-/** How high a match burns, in centimetres, and how much higher as it flares. */
-const FLAME = { high: 4, flare: 1.1 };
+/**
+ * Where a flick takes the pinch from where it holds a match up, and the way
+ * the match then points: the wrist cocked, and snapped. Ahead, right and up.
+ */
+const COCKED = {
+  by: [-0.014, -0.012, 0.01],
+  points: [-0.6, -0.25, 0.8],
+} as const;
+const SNAPPED = { by: [0.03, 0.02, -0.006], points: [0.85, 0.4, 0.1] } as const;
 
 /** How far shut a hand is on the box, its lid and floor between the pads. */
 const ON_BOX = shutAround(MATCHBOX.tall / CM);
 
 /** How far up its stick a match is pinched, in room sides. */
 const MATCH_GRIP = 0.0032;
+
+/** Seconds the fingers take to open once they let go of a match. */
+const OPENS = 0.07;
 
 /** How far out of the pinch the box's middle is, along the fingers, in cm. */
 const BOX_OUT = 3.6;
@@ -190,24 +201,24 @@ export function pocketingHand(
 }
 
 /** Where the match in the hands of a body is, and its box, in its room's frame. */
-function matchPlaced({ pose, act }: Player, held: InHand) {
+export function matchPlaced(pose: Pose, act: Player['act'], held: InHand) {
   const { scale } = pose;
   const cm = scale * CM;
   const view = viewOf(pose);
   const from = fromEye(view, scale);
   const out = act?.act === 'lighting' ? outOf(act) : 0;
-  const { state, stateFor: since, handsUp } = held;
+  const { state, caughtFor, handsUp } = held;
   const { poise: towardsBox, drawn } = strokeOf(held);
   const [up, poise] = [rise(handsUp, 0, 1), rise(towardsBox, 0, 1)];
-  const lit = state === 'lit' || state === 'out';
+  const isStruck = state !== 'fresh' && state !== 'struck';
   // The box is done with once the match has flared.
-  const boxUp = lit ? up * (1 - rise(since, 0.35, 0.85)) : up;
+  const boxUp = up * (1 - rise(caughtFor, 0.35, 0.85));
   /** As the eye has it, `share` of the way up from out of sight, at rest under where a match is struck. */
   const low = ([ahead, right, over]: Vec3, share: number): Vec3 =>
     from([
       ahead,
       right,
-      over - (1 - share) * LOWERED - (lit ? 0 : (1 - poise) * RESTS_UNDER),
+      over - (1 - share) * LOWERED - (isStruck ? 0 : (1 - poise) * RESTS_UNDER),
     ]);
 
   // The box, one of its strikers towards the match.
@@ -222,34 +233,51 @@ function matchPlaced({ pose, act }: Player, held: InHand) {
   const striker = times(beside, dot(beside, view.right) < 0 ? -1 : 1);
 
   // The match's head, and the hand that brings it there.
-  const lifted = state === 'lit' ? rise(since, 0.05, 0.35) : lit ? 1 : 0;
+  const lifted = rise(caughtFor, 0.05, 0.35);
   const clear = ((MATCHBOX.wide + MATCH.head) / 2) * scale;
   const onStriker = plus(
     box.centred,
     plus(
-      times(striker, clear + (1 - poise) * (lit ? 0 : CLEAR_OF_BOX) * scale),
+      times(
+        striker,
+        clear + (1 - poise) * (isStruck ? 0 : CLEAR_OF_BOX) * scale,
+      ),
       times(box.lengthwise, (STROKE.from + drawn * STROKE.run) * cm),
     ),
   );
   const burning = low(HEAD_UP, up);
-  const head = blended(
+  const headHeld = blended(
     blended(onStriker, burning, lifted),
     act?.act === 'lighting' ? act.to : burning,
     out,
   );
   /** The way the match points: at the box to be struck, then up to burn. */
-  const points = unit(
+  const heldPointing = unit(
     plus(times(view.up, 0.6 + 0.4 * lifted), times(view.right, lifted - 1)),
   );
   const gripped = (MATCH.long - MATCH_GRIP) * scale;
+  const { cocked, snapped } = flickOf(held);
+  const seenAs = (way: Vec3): Vec3 =>
+    inAxes([view.ahead, view.right, view.up], way);
+  /** What is `still` of the match held up, as the flick has it. */
+  const flickedTo = (still: Vec3, cock: Vec3, snap: Vec3): Vec3 =>
+    blended(blended(still, cock, rise(cocked, 0, 1)), snap, snapped);
+  const points = unit(
+    flickedTo(heldPointing, seenAs(COCKED.points), seenAs(SNAPPED.points)),
+  );
+  const pinchHeld = minus(headHeld, times(heldPointing, gripped));
+  const pinch = plus(
+    pinchHeld,
+    times(flickedTo([0, 0, 0], seenAs(COCKED.by), seenAs(SNAPPED.by)), scale),
+  );
+  const head = plus(pinch, times(points, gripped));
   const coming: Coming = {
-    at: minus(head, times(points, gripped)),
+    at: pinch,
     arm: blended(from([0.035, 0.05, -0.085]), from(SHOULDER), out),
     palm: blended(times(view.right, -1), [0, -1, 0], out * 0.5),
   };
   const along = squared(points, acrossPinch(comingAxes(coming)));
   return {
-    view,
     box: boxUp > 0 ? { coming: boxComing, at: box } : null,
     head,
     match: {
@@ -261,18 +289,15 @@ function matchPlaced({ pose, act }: Player, held: InHand) {
   };
 }
 
-/** How much higher than itself a match burns as it flares, `since` seconds after it lit. */
-const flaring = (since: number): number =>
-  FLAME.flare * (rise(since, 0, 0.08) - rise(since, 0.2, 0.5));
-
 /** Both hands of `player`, a body with the match `held` in them, and what they hold. */
 export function matchHands(player: Player, held: InHand): Quad[] {
-  const { n, x, y, scale } = player.pose;
+  const { pose, act } = player;
+  const { n, x, y, scale } = pose;
   const room = { n, x, y };
-  const cm = scale * CM;
-  const { view, box, head, match, coming, drawn } = matchPlaced(player, held);
-  const { state, stateFor: since } = held;
-  const seen = { facing: view, room };
+  const { box, head, match, coming, drawn } = matchPlaced(pose, act, held);
+  const { state, stateFor: since, caughtFor, burnt } = held;
+  const seen = { facing: viewOf(pose), room };
+  const flameFoot = burningAt(match, scale, burnt);
   return [
     ...(box === null
       ? []
@@ -280,30 +305,25 @@ export function matchHands(player: Player, held: InHand): Quad[] {
           ...pinchingHand(box.coming, ON_BOX, scale, room),
           ...matchboxQuads(box.at, scale, room),
         ]),
-    ...pinchingHand(coming, 1, scale, room),
-    ...matchQuads(match, scale, room, burntOf(held)),
-    ...(drawn > 0 ? sparkQuads(head, drawn * 2.2 * cm, drawn, seen) : []),
-    ...(state === 'lit'
-      ? flameQuads(head, FLAME.high * (1 + flaring(since)) * cm, since, seen)
+    ...pinchingHand(
+      coming,
+      state === 'thrown' ? 1 - rise(since, 0, OPENS) : 1,
+      scale,
+      room,
+    ),
+    ...(state === 'thrown' ? [] : matchQuads(match, scale, room, burnt)),
+    ...(drawn > 0
+      ? sparkQuads(head, drawn * 2.2 * CM * scale, drawn, seen)
       : []),
-    ...(state === 'out' ? smokeQuads(head, FLAME.high * cm, since, seen) : []),
+    ...(state === 'lit'
+      ? flameQuads(flameFoot, flameOf(held, scale).reaches, caughtFor, seen)
+      : []),
+    ...(state === 'out'
+      ? smokeQuads(
+          () => ({ over: flameFoot, plume: PUFF * scale }),
+          since,
+          seen,
+        )
+      : []),
   ];
-}
-
-/**
- * The light of the flame a body holds: where it is from its eye, along its
- * room's axes in room sides, and how bright it is, 1 for a match burning.
- */
-export type Glow = { off: Vec3; bright: number };
-
-/** The `Glow` of the match in `player`'s hands, null where none is lit. */
-export function glowOf(player: Player): Glow | null {
-  const { match, pose } = player;
-  if (match?.state !== 'lit') return null;
-  const { head, view } = matchPlaced(player, match);
-  const flame = plus(head, times(view.up, (FLAME.high / 2) * CM * pose.scale));
-  return {
-    off: minus(flame, view.eye),
-    bright: flickerAt(match.stateFor) * (1 + flaring(match.stateFor)),
-  };
 }

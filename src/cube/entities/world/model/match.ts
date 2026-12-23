@@ -17,11 +17,22 @@ export const MATCH = {
 
 const PAINTS = { stick: 0xd8_b8_80, head: 0xa8_14_10, char: 0x12_10_0e };
 
-/** How much of the stick a match burns down, of its length. */
-const BURNS = 0.3;
+/** How much of the stick a match burns down, of its length: to just over the fingers it is pinched in. */
+const BURNS = 0.45;
 
 /** Where a match is: the tail of its stick, and the way from it to the head, unit. */
 export type MatchAt = { tail: Vec3; pointing: Vec3 };
+
+/** How far up its stick from the tail a match `burnt` of the way down is still whole. */
+const wholeTo = (burnt: number): number =>
+  MATCH.long - MATCH.headLong - burnt * BURNS * MATCH.long;
+
+/** Where the flame of a match `burnt` of the way down sits, a room side `side` long. */
+export const burningAt = (
+  { tail, pointing }: MatchAt,
+  side: number,
+  burnt: number,
+): Vec3 => plus(tail, scaled(pointing, wholeTo(burnt) * side));
 
 /** The match found at `lying`, its middle where a matchbox's would be. */
 export const matchAt = ({ at: [x, y, z], yaw }: Lying): MatchAt => {
@@ -64,7 +75,7 @@ export function matchQuads(
     );
   const { long, thick, head, headLong } = MATCH;
   const neck = long - headLong;
-  const charred = neck - burnt * BURNS * long;
+  const charred = wholeTo(burnt);
   return [
     ...stick(0, charred, thick, PAINTS.stick),
     ...(burnt > 0 ? stick(charred, neck, thick * 0.9, PAINTS.char) : []),

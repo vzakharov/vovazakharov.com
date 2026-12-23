@@ -92,8 +92,9 @@ function placeOf(at: Whereabouts): { sound: Sound; scale: number } {
 }
 
 /**
- * What each thing a match does sounds like: its strike has the flare in it, and
- * the flame and its end are the burning match's own.
+ * What each thing a match does sounds like: its strike has the flare in it, the
+ * flame and its end are the burning match's own, and one ticks on the floor as
+ * it does under the fingers that find it there.
  */
 const MATCH_SOUNDS = {
   'comes up': { kind: 'match-found' },
@@ -101,6 +102,7 @@ const MATCH_SOUNDS = {
   flares: null,
   'burns down': null,
   'goes out': { kind: 'blow-out' },
+  lands: { kind: 'match-found' },
 } as const satisfies Record<
   Extract<Cue, { cue: 'match' }>['does'],
   SoundCue | null
@@ -167,7 +169,7 @@ export function hear(
   const played = new Map<string, number>();
   /** When the outside was last read, on the page's own clock. */
   let outsideRead = -Infinity;
-  /** When the match in hand was lit, null once it is out before its time. */
+  /** When the match was lit, null once it is out before its time or thrown to the floor. */
   let struckAt: number | null = null;
   /** Whether the gift being said has chimed. */
   let chimed = false;
@@ -202,7 +204,7 @@ export function hear(
         if (sound !== null) scape.cue(sound);
         if (cue.cue === 'match') {
           if (cue.does === 'flares') struckAt = nowMs;
-          if (cue.does === 'goes out') struckAt = null;
+          if (cue.does === 'goes out' || cue.does === 'lands') struckAt = null;
         }
         if (cue.cue !== 'say') continue;
         const { moment } = cue;
