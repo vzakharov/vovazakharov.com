@@ -214,13 +214,13 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 So five sessions at once, and a builder may start subagents. `death` and
 `ledger` wait for a session to finish and be archived.
 
-| Package | Branch                     | Session                            | State                                                            |
-| ------- | -------------------------- | ---------------------------------- | ---------------------------------------------------------------- |
-| world   | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | skeleton read at `22dc9d5e5`, unmerged until matches are counted |
-| brain   | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | pure modules pushed, waits for `world`'s skeleton                |
-| looks   | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | in flight                                                        |
-| hands   | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | in flight                                                        |
-| sound   | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | merged at `9efc43adf`; the single match's cues to come           |
+| Package | Branch                     | Session                            | State                                                               |
+| ------- | -------------------------- | ---------------------------------- | ------------------------------------------------------------------- |
+| world   | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | skeleton read at `22dc9d5e5`, unmerged until matches are counted    |
+| brain   | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | pure modules pushed, waits for `world`'s skeleton                   |
+| looks   | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | in flight                                                           |
+| hands   | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | in flight                                                           |
+| sound   | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | merged at `250992a4e`; the scream's voice waits for his pick of six |
 
 ## DRY notes
 
