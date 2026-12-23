@@ -47,14 +47,12 @@ items:
     box: [11708, 6250, 380, green]
     icon: 🧳
     text: 'On the server, under the player’s ID: the balance, the rooms and what the hands hold. A sold room shows as sold to everyone at once. The first sign-in of a day adds 100 cubles. Nothing is paid for yet, and only the preview’s console gives cubles away'
-    fresh: true
   - id: a-shelved
     type: sticky
     updated: [2026-12-23T15:12:01.000Z, agent:cube]
     box: [11708, 6520, 380, yellow]
     icon: 📦
     text: 'Shelved: paying through Polar. The plan waits in docs/cube-payments/. Before it comes the public ledger, a nightly copy of who owns what, by ID and never by name'
-    fresh: true
   - id: a-together
     type: sticky
     updated: [2026-12-17T13:08:58.000Z, agent:cube]

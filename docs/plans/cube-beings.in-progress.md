@@ -78,13 +78,11 @@ is quoted there, in a commit of its own, before anything changes for it.
   it drops to the sand and comes — else `/cube` with no fragment is a refuge.
 - **A balance is never always on screen**: he said that "devaluates the game".
   The inventory opens on `I`, or a button on a touch screen.
-- **The strike**: a match picked in the inventory comes up in the hands, and a
-  quick stroke of the mouse or finger (or `E` again) strikes it, anywhere. That
-  spends it (`strike`), and it burns 15 seconds, lighting a dark room a little
-  for whoever holds it. By a mannequin a price tag with the fine appears, and
-  holding the burning match to it is the `light`: the fine alone, for a player
-  whose struck match can still be burning. Two commands and not one, since most
-  matches will light nothing but a room.
+- **The strike**: one press of `E`. Anywhere it spends the match (`strike`),
+  which burns ten seconds and lights a dark room a little for whoever holds it;
+  by a mannequin, under a price tag with the fine, it sets it alight (`light`)
+  as well. A burning match is thrown away once it has lit something, or at the
+  end of its ten seconds, or with `X`, which puts an unlit one back in the box.
 
 Layers: matchbox seeding goes in `features/decor` (it needs the furniture's
 place, and features cannot import each other), read by page and server alike.
@@ -230,6 +228,45 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 - **rehearsal** (`brain`'s session) — the whole chain in a browser against a
   local Worker, and what it shows to be wrong: whom a being hunts, told to the
   page so its head follows them, then an evening's play as a script.
+- **standing still** (the lead) — on his word of the 23rd, his notes 1 and 2:
+  - one waiting for a portal runs about the rooms around it, neither to its door
+    nor away from it, and goes to it only for its minute, a hunter too;
+  - a hunter does not lunge at a quarry that stands still. It comes to just
+    short of a lunge, in sight where the walls let it, and stands, faceless; the
+    first step they take sets it off. Turning the head is no step: seeing it
+    there and not daring to walk is the point;
+  - so nobody is killed while away but by a lunge that had begun, and whoever
+    comes back with no address in the URL starts where they stood. An address
+    still leads where it says, or no link would work for a hunted player.
+- **matchboxes** — his notes 3 and 4. A matchbox is a thing of its own, a weapon
+  with ammunition:
+  - found with 1 to 10 matches in it; loose matches are found apart, one to
+    three, and go into a box, 40 to a box at most, so without a box they cannot
+    be taken. What lies in a room is the same to everybody;
+  - each is painted by its own roll, named by the room it was found in, and
+    keeps it for good: its room is its identity, so a rarity can be read off it
+    later with nothing stored;
+  - keys 1 to 9 take out the boxes in the order they were found, the same key
+    puts the one in hand away, and `X` goes. The row of them shows at a press
+    and fades; how many matches are left is said in the inventory alone, "the
+    matchbox is closed after all";
+  - an empty box stays, to be filled. A find costs its matches at the price of
+    one each.
+- **island** — a hunter follows whoever lit it out of the cube. Starts once the
+  walk home is merged, since both change the same course. Decided:
+  - it drops from the doorway to the sand and walks straight at them, round the
+    cube's shell, at the paces it has indoors, lunge included;
+  - it cannot swim, so it walks on along the bottom, under the water, and comes
+    up from below: deep water is no refuge, and a head going under is worse than
+    one keeping its distance;
+  - a player's move out there carries where they stand on the island, kept in
+    SQL like a room's pose, so the offline chase and the death that waits hold
+    there too;
+  - only beings are sent to an eye on the island, not other players: whoever
+    wakes there wakes alone;
+  - the outdoors gets one layer of figures, lit by the sun and casting on the
+    sand, drawn from the same pieces as indoors, and the dying scene plays on it
+    unchanged; the walk home begins with the climb back in.
 
 ## Team
 
@@ -303,6 +340,15 @@ So five sessions at once, and a builder may start subagents. `death` and
 - **Rooms are called by words**, a number spelt as the phones spell their names,
   with `NEXT_PUBLIC_CUBE_ROOMS` to have the numbers back. The preview bakes no
   ledger into its build, so its world is its server's alone.
+- **The rehearsal is merged** at `fb8fa0826`: `pnpm rehearse:cube` plays the
+  match, the fire, the run through portals, the shower, the hunt and the kill in
+  a browser against a local Worker, awake and with the tab shut; its frames are
+  in `docs/remove-before-merging/frames/rehearsal/`. 75 hunts a floor, worked
+  out without a picture and before the flail and the faster lunge, all ended in
+  a kill; medians from light to water, then from water to kill, in minutes:
+  floor 6 1.6 and 2.9, floor 10 4.1 and 14.4, floor 20 4.2 and 5.6, floor 30
+  10.6 and 11.4. A follower three seconds late at every door keeps up in 72
+  of 75.
 - In flight: the walk home, a film of the new attack.
 - **What comes and goes in a room stays as it is.** A room that kept its
   mannequin was begun on a remark of his and stopped on his word. The mannequins
@@ -321,8 +367,7 @@ So five sessions at once, and a builder may start subagents. `death` and
   room of a cheap floor with a match, a mannequin and a portal about to lead to
   13, off a timetable computed a day ahead by the server's own brain
   (`tmp/find-runs.ts`), which every change to how a being runs makes stale.
-- Left: the island (second wave), the dying scene's frames on the board, the
-  vet, the PR.
+- Left: the island (second wave), the vet, the PR.
 - `check:masd` is red on `happenings/staging`, which waits for his word on a
   `masd-disable promotion` marker.
 - The muthur sync offer (one commit behind) has not been made yet.

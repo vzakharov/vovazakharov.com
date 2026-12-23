@@ -29,16 +29,21 @@ const HOME: Room = { n: 10, x: 200n, y: 300n };
 
 const [WALL] = portalsNear(senses.rolled, HOME, 40);
 
-/** Every tenth of a second of the way to a door that opens in `WAIT`, of one who `flees` so. */
-function waited(flees: number | null) {
+/** The room `door` is gone through from. */
+function doorway() {
   assert.ok(WALL);
   const door: Facing = { ...WALL, toward: 1 };
-  const from = roomBefore(door);
+  return { door, before: roomBefore(door) };
+}
+
+/** Every tenth of a second of the way to a door that opens in `WAIT`, of one that goes at `pace` and first by `heading`. */
+function waited(heading: number, pace: number) {
+  const { door, before } = doorway();
   const { course } = throughDoor(
     {
       senses,
       at: {
-        room: roomKey({ ...from, x: from.x + 2n }),
+        room: roomKey({ ...before, x: before.x + 2n }),
         u: 0.5,
         v: 0.5,
         eyeAbove: 0.32,
@@ -46,11 +51,11 @@ function waited(flees: number | null) {
         yaw: 0,
       },
       sets: NOW,
-      sidesPerSecond: PACE.lit,
+      sidesPerSecond: pace,
       berth: 0.5,
     },
     { door, opens: NOW + 1000 * WAIT, costs: 0 },
-    flees,
+    heading,
   );
   assert.ok(Math.abs(endOf(course) - NOW - 1000 * WAIT) < 1100);
   return Array.from({ length: (1000 * WAIT) / FRAME }, (_, frame) =>
@@ -58,28 +63,36 @@ function waited(flees: number | null) {
   );
 }
 
+const HEADINGS = [0, 1, 2, 4];
+
 describe('one early at a door', () => {
-  it('runs about the rooms around where it cannot stand still, and is back for its minute', () => {
-    for (const heading of [0, 1, 2, 4]) {
-      const way = waited(heading);
-      const steps = way
-        .slice(1)
-        .map((at, index) => distance(at, way[index] ?? at));
-      let stood = 0;
-      for (const step of steps) {
-        stood = step < 0.001 ? stood + FRAME : 0;
-        assert.ok(stood < 4000, `stands ${stood} ms`);
+  it('goes about the rooms around, never long at a stand', () => {
+    for (const pace of [PACE.lit, PACE.hunting]) {
+      for (const heading of HEADINGS) {
+        const way = waited(heading, pace);
+        const steps = way
+          .slice(1)
+          .map((at, index) => distance(at, way[index] ?? at));
+        let stood = 0;
+        for (const step of steps) {
+          stood = step < 0.001 ? stood + FRAME : 0;
+          assert.ok(stood < 5000, `stands ${stood} ms`);
+        }
+        assert.ok(Math.max(...steps) < (pace * FRAME) / 1000 + 0.01);
+        const rooms = new Set(way.map(({ room }) => room));
+        assert.ok(rooms.size >= 6, `${rooms.size} rooms`);
       }
-      assert.ok(Math.max(...steps) < (PACE.lit * FRAME) / 1000 + 0.01);
-      const rooms = new Set(way.slice(way.length / 2).map(({ room }) => room));
-      assert.ok(rooms.size >= 4, `${rooms.size} rooms`);
     }
   });
 
-  it('else stands before it', () => {
-    const [last] = waited(null).slice(-30);
-    const [before] = waited(null).slice(-60);
-    assert.ok(last && before);
-    assert.ok(distance(last, before) < 1e-9);
+  it('does not keep to the door it waits for', () => {
+    const { before } = doorway();
+    const shares = HEADINGS.map((heading) => {
+      const way = waited(heading, PACE.lit);
+      const by = way.filter(({ room }) => room === roomKey(before));
+      return by.length / way.length;
+    });
+    const share = shares.reduce((sum, part) => sum + part, 0) / shares.length;
+    assert.ok(share < 0.15, `by the door ${share} of the time`);
   });
 });

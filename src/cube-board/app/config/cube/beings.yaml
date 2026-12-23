@@ -1,52 +1,46 @@
 items:
   - id: z-beings
     type: zone
-    updated: [2026-12-23T15:25:01.000Z, agent:cube]
-    box: [10450, 7810, 3306, 2020, orange]
+    updated: [2026-12-23T17:35:00.000Z, agent:cube]
+    box: [10450, 7810, 3306, 2790, orange]
     icon: 🔥
     text: 'Built: the main event. Set a mannequin on fire, and once it has put itself out it comes for you'
-    fresh: true
   - id: being-img-matchbox
     type: image
     updated: [2026-12-23T15:25:02.000Z, agent:cube]
     box: [10478, 7920, 626]
     src: images/beings-matchbox.webp
     text: 'Floor 7. The first one you take is a matchbox with exactly one match in it. From then on every other matchbox looks like a loose match to you, and like a matchbox to everyone who has none'
-    fresh: true
   - id: being-img-strike
     type: image
     updated: [2026-12-23T15:25:03.000Z, agent:cube]
     box: [11134, 7920, 626]
     src: images/beings-strike.webp
     text: 'Floor 14, mid-strike. You see the fine before you pay it'
-    fresh: true
   - id: being-img-alight
     type: image
     updated: [2026-12-23T15:25:04.000Z, agent:cube]
     box: [11790, 7920, 626]
     src: images/beings-alight.webp
     text: 'Floor 7, the garage. The room was dark until now'
-    fresh: true
   - id: being-img-shower
     type: image
     updated: [2026-12-23T15:25:05.000Z, agent:cube]
     box: [12446, 7920, 626]
     src: images/beings-shower.webp
     text: 'Floor 13: the shower it was running for'
-    fresh: true
   - id: being-img-face
     type: image
     updated: [2026-12-23T15:25:06.000Z, agent:cube]
     box: [13102, 7920, 626]
     src: images/beings-face.webp
     text: 'The face it has been keeping to itself'
-    fresh: true
   - id: being-lit
     type: sticky
-    updated: [2026-12-23T15:25:07.000Z, agent:cube]
+    updated: [2026-12-23T17:35:01.000Z, agent:cube]
     box: [10478, 8440, 380, orange]
     icon: 🔥
-    text: 'One press of E by a mannequin strikes the match and lights it. It screams, throws up its arms and runs for the shower on floor 13 as fast as you can run. You can follow it through every portal on the way, which is half the reason to do it'
+    text: 'One press of E by a mannequin strikes the match and lights it. It screams and throws its arms about on the spot for 4 seconds, then runs for the shower on floor 13 as fast as you can run. You can follow it through every portal on the way, which is half the reason to do it'
     fresh: true
   - id: being-prices
     type: sticky
@@ -54,41 +48,36 @@ items:
     box: [10478, 8690, 380, green]
     icon: 🏷️
     text: 'A cuble is worth a cent now. From floor 10 down a room costs 99, arson 49 and a match 1. Each floor up costs about 8 times more, so arson is 979,999 on floor 5 and half a billion on floor 2'
-    fresh: true
   - id: being-thirteen
     type: sticky
     updated: [2026-12-23T15:25:09.000Z, agent:cube]
     box: [10888, 8440, 380, purple]
     icon: 🚿
     text: 'Why floor 13: portals favour jumps by 7, so 6, 20, 27, 34 and every seventh floor after that lead there. It looks three portals ahead, reads where each will lead by the time it arrives, and knows which showers will be running'
-    fresh: true
   - id: being-rare
     type: sticky
     updated: [2026-12-23T15:25:10.000Z, agent:cube]
     box: [10888, 8690, 380, green]
     icon: 🔍
     text: 'One room in 60 holds a match, about five minutes’ walk apart. At one in 180 most players would never see a fire. A match somebody takes is gone from that room for everyone'
-    fresh: true
   - id: being-hunt
     type: sticky
     updated: [2026-12-23T15:25:11.000Z, agent:cube]
     box: [11298, 8440, 380, orange]
     icon: 🚶
     text: 'It stands under the water for 12 seconds, then comes for whoever lit it, a little faster than you walk and half as fast as you run. Walking away doesn’t save you. Running does, until you stop'
-    fresh: true
   - id: being-run
     type: sticky
     updated: [2026-12-23T15:25:12.000Z, agent:cube]
     box: [11298, 8690, 380, green]
     icon: 🦵
     text: 'It runs with its knees up, like a toy, and so does every other player now. Vova asked for “less anatomical”, “more minecraft-y”, and sent a photo of a runner'
-    fresh: true
   - id: being-lunge
     type: sticky
-    updated: [2026-12-23T15:25:13.000Z, agent:cube]
+    updated: [2026-12-23T17:35:02.000Z, agent:cube]
     box: [11708, 8440, 380, orange]
     icon: 😱
-    text: 'One room away, the face comes out and it lunges for 2.4 seconds, faster than a run. Run at first sight and it falls short and stands there spent for 2 seconds. Stop to look and it has you. Then it goes home, a mannequin again, without a scorch on it'
+    text: 'One room away, the face comes out and it lunges, more than twice as fast as you run. You can keep moving, for all the good it does. It’s one movement from wherever it was to your eyes: Vova said that otherwise “the jumpscare doesn’t work”'
     fresh: true
   - id: being-map
     type: sticky
@@ -96,20 +85,18 @@ items:
     box: [11708, 8690, 380, gray]
     icon: 🗺️
     text: 'The map doesn’t show it. The scream and the footsteps are your warning'
-    fresh: true
   - id: being-offline
     type: sticky
     updated: [2026-12-23T15:25:15.000Z, agent:cube]
     box: [12118, 8440, 380, purple]
     icon: 💤
     text: 'Closing the tab doesn’t help. The server works out its whole road in advance and sleeps until it arrives, so it can hunt you for days at no cost. If it gets you while you’re away, your death waits for you to come back'
-    fresh: true
   - id: being-phone
     type: sticky
-    updated: [2026-12-23T15:25:16.000Z, agent:cube]
+    updated: [2026-12-23T17:35:03.000Z, agent:cube]
     box: [12118, 8690, 380, yellow]
     icon: ☎️
-    text: 'The ringing phone can be answered: 147 written lines, lullabies, laughter, somebody reading out numbers. Everyone who picks up during the same ring hears the same call'
+    text: 'The ringing phone can be answered: 147 written lines, lullabies, laughter, somebody reading out numbers. Everyone who picks up during the same ring hears the same call, except that about one call in five says a name, and the name is yours'
     fresh: true
   - id: being-door
     type: sticky
@@ -117,27 +104,24 @@ items:
     box: [12528, 8440, 380, purple]
     icon: 🚪
     text: 'The hunter’s door. Floor 30 would take it fifty years to cross on foot. So a hunter nobody is watching comes out of a portal near you, though never closer than 10 rooms: half a minute’s notice. One that is being watched has to go the honest way'
-    fresh: true
   - id: being-names
     type: sticky
     updated: [2026-12-23T15:25:18.000Z, agent:cube]
     box: [12528, 8690, 380, yellow]
     icon: 🗣️
     text: 'A player’s ID can be said out loud: mey-buzbof. It is spelled in syllables, after Vova’s old dahnencode. Claude offered to filter out the rude ones. Vova: “don’t be that guy :)”'
-    fresh: true
   - id: being-face
     type: sticky
     updated: [2026-12-23T15:25:19.000Z, agent:cube]
     box: [12938, 8440, 380, yellow]
     icon: 😶
     text: 'It has no face at all until the last room. Vova: “no smiling, it makes it look cheap”, then “the opened mouth is good”. The faces that lost hang below'
-    fresh: true
   - id: being-rooms
     type: sticky
-    updated: [2026-12-23T15:25:20.000Z, agent:cube]
+    updated: [2026-12-23T17:35:04.000Z, agent:cube]
     box: [12938, 8690, 380, purple]
     icon: 🔢
-    text: 'Rooms for sale are numbered along one line that winds through the whole floor, so close numbers mean close rooms. Two neighbours with very different numbers stand on one of the big crosses that split the floor, where doors are few: a clue, if you notice'
+    text: 'Rooms are numbered along one line that winds through the whole floor, and the number is said as a word: Room baf. So rooms with close names are close. Two neighbours with very different names stand on one of the big crosses that split the floor, where doors are few: a clue, if you notice'
     fresh: true
   - id: being-scream
     type: sticky
@@ -145,13 +129,12 @@ items:
     box: [13348, 8440, 380, yellow]
     icon: 🎙️
     text: 'No two screams are the same and none is a recording: a gasp, then one held cry that tears. Vova turned down several, asked for “primal, painful screams, if uncanny”, and said of the last one: “yeah that’s perfect”'
-    fresh: true
   - id: being-left
     type: sticky
-    updated: [2026-12-23T15:25:22.000Z, agent:cube]
+    updated: [2026-12-23T17:35:05.000Z, agent:cube]
     box: [13348, 8690, 380, gray]
     icon: 🛠️
-    text: 'Being built: how you die, and the way back, to the nearest room you own or to the beach. Then the island: for now it stops in the cube’s doorway and looks out at you'
+    text: 'Being built: the walk home. For now, once it has killed you, it stands there and then it’s gone; Vova watched it happen to a friend. Then the island: it still stops in the cube’s doorway and looks out at you'
     fresh: true
   - id: being-img-lost-grin
     type: image
@@ -159,84 +142,148 @@ items:
     box: [10478, 8950, 790]
     src: images/beings-lost-grin.webp
     text: 'Lost: the grin. In the dark, and in the light'
-    fresh: true
   - id: being-img-lost-hollow
     type: image
     updated: [2026-12-23T15:25:24.000Z, agent:cube]
     box: [11298, 8950, 790]
     src: images/beings-lost-hollow.webp
     text: 'Lost: the hollow one'
-    fresh: true
   - id: being-img-lost-pressed
     type: image
     updated: [2026-12-23T15:25:25.000Z, agent:cube]
     box: [12118, 8950, 790]
     src: images/beings-lost-pressed.webp
     text: 'Lost: a face pressed through from inside'
-    fresh: true
   - id: being-img-lost-split
     type: image
     updated: [2026-12-23T15:25:26.000Z, agent:cube]
     box: [12938, 8950, 790]
     src: images/beings-lost-split.webp
     text: 'Lost: split down the middle'
-    fresh: true
   - id: being-img-charred
     type: image
     updated: [2026-12-23T15:25:27.000Z, agent:cube]
     box: [10478, 9320, 626]
     src: images/beings-charred.webp
     text: 'Charred above, clean below, and coming your way'
-    fresh: true
   - id: being-img-attic
     type: image
-    updated: [2026-12-23T15:25:28.000Z, agent:cube]
+    updated: [2026-12-23T17:35:06.000Z, agent:cube]
     box: [11134, 9320, 626]
     src: images/beings-attic.webp
-    text: 'A match is also just a light: the attic on floor 43, 15 seconds of it'
-    fresh: true
+    text: 'A match is also just a light: the attic on floor 43, 10 seconds of it'
   - id: being-img-run
     type: image
     updated: [2026-12-23T15:25:29.000Z, agent:cube]
     box: [11790, 9320, 626]
     src: images/beings-run.webp
     text: 'One stride of the run, in eight frames'
-    fresh: true
   - id: being-img-inventory
     type: image
     updated: [2026-12-23T15:25:30.000Z, agent:cube]
     box: [12446, 9320, 626]
     src: images/beings-inventory.webp
     text: 'What you carry, on I. The balance is in here, not on screen all the time'
-    fresh: true
   - id: being-img-sold
     type: image
     updated: [2026-12-23T15:25:31.000Z, agent:cube]
     box: [13102, 9320, 626]
     src: images/beings-sold.webp
     text: 'A sold room says whose it is'
+  - id: being-img-portal
+    type: image
+    updated: [2026-12-23T17:35:07.000Z, agent:cube]
+    box: [10478, 9820, 626]
+    src: images/beings-portal.webp
+    text: 'Through the portal, on fire. The door opens on another floor'
+    fresh: true
+  - id: being-img-follow
+    type: image
+    updated: [2026-12-23T17:35:08.000Z, agent:cube]
+    box: [11134, 9820, 626]
+    src: images/beings-follow.webp
+    text: 'After it, and out into floor 28, which is under water. No, that doesn’t help it'
+    fresh: true
+  - id: being-img-turn
+    type: image
+    updated: [2026-12-23T17:35:09.000Z, agent:cube]
+    box: [11790, 9820, 626]
+    src: images/beings-turn.webp
+    text: 'It got here with your back turned. The game turns you round to look'
+    fresh: true
+  - id: being-img-had
+    type: image
+    updated: [2026-12-23T17:35:10.000Z, agent:cube]
+    box: [12446, 9820, 626]
+    src: images/beings-had.webp
+    text: 'An eighth of a second later'
+    fresh: true
+  - id: being-img-thrown
+    type: image
+    updated: [2026-12-23T17:35:11.000Z, agent:cube]
+    box: [13102, 9820, 626]
+    src: images/beings-thrown.webp
+    text: 'The match is thrown away still burning. You have a mannequin to run after'
+    fresh: true
+  - id: being-scared
+    type: sticky
+    updated: [2026-12-23T17:35:12.000Z, agent:cube]
+    box: [10478, 10312, 380, yellow]
+    icon: 🏆
+    text: 'Vova lost it on floor 13, heard steps, couldn’t tell from where. His report: “I was scared shitless. Successs, I guess”'
+    fresh: true
+  - id: being-portal-wait
+    type: sticky
+    updated: [2026-12-23T17:35:13.000Z, agent:cube]
+    box: [10888, 10312, 380, purple]
+    icon: ⏳
+    text: 'Every portal leads somewhere new each minute, so it may hold out up to 2 minutes for a better one. From floor 7 that gets it under a shower in 2 minutes instead of three and a half. It used to run in circles while it waited; now it dashes about the rooms nearby and comes back'
+    fresh: true
+  - id: being-back
+    type: sticky
+    updated: [2026-12-23T17:35:14.000Z, agent:cube]
+    box: [11298, 10312, 380, purple]
+    icon: 🔙
+    text: 'Vova: “if I’m standing with my back to it, I won’t even see the jumpscare?” You will'
+    fresh: true
+  - id: being-throw
+    type: sticky
+    updated: [2026-12-23T17:35:15.000Z, agent:cube]
+    box: [11708, 10312, 380, green]
+    icon: 🧨
+    text: 'A match burns for 10 seconds and is thrown away: after a fire at once, else when it goes out. X gets rid of it sooner, or puts an unlit one back in the box'
+    fresh: true
+  - id: being-dead
+    type: sticky
+    updated: [2026-12-23T17:35:16.000Z, agent:cube]
+    box: [12118, 10312, 380, orange]
+    icon: 🏖️
+    text: 'Dead, you wake up in the nearest room you own. Own none, and you wake on the beach, at the start of the game'
+    fresh: true
+  - id: being-rehearsal
+    type: sticky
+    updated: [2026-12-23T17:35:17.000Z, agent:cube]
+    box: [12528, 10312, 380, gray]
+    icon: 🎬
+    text: 'A script has played all of it in a real browser and been killed twice, once with the tab open and once with it shut. Of 300 more hunts worked out without a picture, every one ended in a kill'
     fresh: true
   - id: l-being-jumpscare
     type: line
     updated: [2026-12-23T15:25:32.000Z, agent:cube]
     ends: [being-lunge, doors-jumpscare]
     text: 'on purpose this time'
-    fresh: true
   - id: l-being-law
     type: line
     updated: [2026-12-23T15:25:33.000Z, agent:cube]
     ends: [being-thirteen, p-go-magnets]
     text: 'the law it travels by'
-    fresh: true
   - id: l-being-points
     type: line
     updated: [2026-12-23T15:25:34.000Z, agent:cube]
     ends: [being-lit, f-mannequin]
     text: 'the same mannequins'
-    fresh: true
   - id: l-being-players
     type: line
     updated: [2026-12-23T15:25:35.000Z, agent:cube]
     ends: [being-run, presence-body]
     text: 'players run like this too'
-    fresh: true
