@@ -128,10 +128,43 @@ On the money, the wallets and the matches:
 >
 > no need for "matches left" -- the matchbox is closed after all
 
-So: the gift is his rule to the letter, and 401 to 500 gets nothing; everything
-held in both places is one kind of entry, overlaid one way (§ "Design"); and a
-matchbox has no count anywhere — having one is enough, for good, its label's
-"100 matches" being a label.
+Then, on being told what was made of it:
+
+> > There are plenty of rooms down there, so I see no harm unless you do.
+>
+> yeah, this is, in a way, to encourage building and "expanding" your rooms
+> (buying adjacent ones etc.).
+>
+> we can introduce something like "no more than 15 replenishments a month), so a
+> person who's been playing for two weeks straight is encouraged to top-up for
+> real this time
+
+> > under each player's anonymous ID
+>
+> "pseudonymous", if I remember correctly; your predecessors were quite set on
+> not calling them anonymous :)
+
+> > Matches: there's no count anywhere
+>
+> hm; not, not really. you pick a match, you have exactly one match. You pick
+> 100, you have 100. Every time you spend it, it depletes. (Later on we'll add
+> more "spending" mechanics, the most obvious being providing light for a short
+> time in a dark room)
+
+So:
+
+- **The gift**: at the first logon of a UTC day, 100 cubles to a balance of 400
+  or less, 15 times in any 30 days. Any 30 days and not a calendar month, or
+  somebody who starts on the 20th plays four weeks on gifts.
+- **Matches are counted, the box is not looked into**: what a player carries is
+  so many of a thing, matches being the one thing there is; a matchbox found is
+  100 more of them; a strike that lights something spends one. The count stands
+  in the inventory, never in the scene of the strike, where the box is closed.
+- **One ledger**: everything held in both places is one kind of entry, overlaid
+  one way (§ "Design").
+- **A public ID is pseudonymous, never "anonymous"**, in the copy, the privacy
+  policy and here: anonymous is only what is left once a player deletes their
+  key.
 
 On floors 13 and 43, with the board's grid of floors attached:
 
@@ -174,8 +207,9 @@ from its shower with a player still behind it.
   folded per kind, which needed a second mechanism for balances and never stops
   growing. Server-only, because the ledger is public: the day of a player's last
   gift, where they last stood, a death that waits, who a being hunts.
-- **One matchbox a player**: a second would be no use, and would be gone from
-  the world for the next person.
+- **What is carried is a count by kind** (`carries: { match: 87 }`), so that the
+  uses to come — a match for light in a dark room — spend the same thing the
+  same way, and another matchbox is 100 more.
 - **`appreciated(base, n)`** in `entities/world` is the one price curve:
   `max(base, round(base · 10⁷ / 8^(n − 2)))`. Room base 100, matchbox 10,
   fine 50. The floor from which it is flat is then 10 for all three.
@@ -297,11 +331,12 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
     ledger's entries, the day of the last gift, the last whereabouts of a
     signed-in player and a death that waits; every command one transaction.
     Sessions of 30 days, verified and renewed at `hello`.
-  - 100 cubles at the first `hello` of a UTC day to a balance of 400 or less.
+  - 100 cubles at the first `hello` of a UTC day to a balance of 400 or less, 15
+    times in any 30 days.
   - `light` checks, in this order: signed in, alive, standing in that room or
-    one next to it, `mannequinIn`, a matchbox carried, `fineOf` covered; then it
-    takes the fine, writes the room's `mannequin` entry with no beat, and calls
-    `Beings.ignite`.
+    one next to it, `mannequinIn`, a match carried, `fineOf` covered; then it
+    takes the fine and the match, writes the room's `mannequin` entry with no
+    beat, and calls `Beings.ignite`.
   - `Rooms` carries beings on every floor and lets a page watch every floor;
     players still see each other from floor 7 and hear from floor 6.
   - The page: one socket from the walk's start, on the island too; `WorldLink`
