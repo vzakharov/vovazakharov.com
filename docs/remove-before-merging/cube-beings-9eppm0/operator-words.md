@@ -370,3 +370,13 @@ to date:
 Then, with the names and the phone both on it:
 
 > let's have some of the phones pronounce (in context) our "dahnencoded" name
+
+On the preview, before he had found a match:
+
+> no immolation on preview yet?
+
+> btw, once there is, if you can bruteforce it, give me a link where I can find
+> both a matchbox and a mannequin in a vicinity so I don't have to go around
+> looking. Also: any way to get cubles? :)
+
+> also: are my mutations of the world permanent?

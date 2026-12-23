@@ -197,6 +197,15 @@ export function moved(
 /** Where a player is, whoever's eye it is. */
 export type Whoever = Spotted & EyeRaised;
 
+/** From one spot of a floor to another, in room sides east and south. */
+export const offTo = (
+  from: Spotted,
+  to: Spotted,
+): readonly [number, number] => [
+  Number(to.x - from.x) + to.u - from.u,
+  Number(to.y - from.y) + to.v - from.v,
+];
+
 /** How far off a being keeps its eyes on a player, in room sides. */
 const NOTICES = 4;
 
@@ -204,12 +213,12 @@ const NOTICES = 4;
 function nearestTo(at: Visitor, players: Iterable<Whoever>): Vec3 | null {
   let nearest: Vec3 | null = null;
   let least = NOTICES;
-  for (const { n, x, y, u, v, eyeAbove } of players) {
-    if (n !== at.n) continue;
-    const point: Vec3 = [Number(x - at.x) + u, eyeAbove, Number(y - at.y) + v];
-    const away = Math.hypot(point[0] - at.u, point[2] - at.v);
+  for (const player of players) {
+    if (player.n !== at.n) continue;
+    const [du, dv] = offTo(at, player);
+    const away = Math.hypot(du, dv);
     if (away < least) {
-      nearest = point;
+      nearest = [at.u + du, player.eyeAbove, at.v + dv];
       least = away;
     }
   }

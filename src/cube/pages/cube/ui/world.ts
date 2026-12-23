@@ -49,6 +49,8 @@ export type World = WorldLink & {
   epoch: () => number;
   /** Calls `seen` with every body told of; answers with the way to stop. */
   onPresence: (seen: (presence: Presence) => void) => () => void;
+  /** The player has watched their death through: it is told of no more, here or there. */
+  rise: () => void;
   /** The page has said the day's gift is in. */
   thanked: () => void;
   /** Follows the page's account and hides with its tab, until called to stop. */
@@ -64,6 +66,8 @@ export function openWorld(account: Account, baked: Ledger): World {
   let greeted: string | null = null;
   /** How many deaths have been told of. */
   let deaths = 0;
+  /** When the death was that this page watched through last. */
+  let watched: number | null = null;
   let away = false;
   const asked = new Map<number, Settling>();
   const listeners = new Set<() => void>();
@@ -132,13 +136,32 @@ export function openWorld(account: Account, baked: Ledger): World {
     });
   }
 
+  /**
+   * Tells the world the player has risen. Where the connection is lost under
+   * it, the next hello tells of the same death, and is told this again.
+   */
+  function sayRisen(): void {
+    ask({ do: 'risen' })
+      .then((denied) => {
+        // The server took the body out, so it is told of afresh.
+        if (denied === null) epoch += 1;
+      })
+      .catch(() => null);
+  }
+
   function learn(news: News): void {
     if (news.news === 'answer') {
       asked.get(news.ask)?.resolve(news.denied ?? null);
       asked.delete(news.ask);
       return;
     }
-    if (news.news === 'death') deaths += 1;
+    if (news.news === 'death') {
+      deaths += 1;
+      if (news.death.at === watched) {
+        sayRisen();
+        return;
+      }
+    }
     if (news.news === 'welcome') {
       // An account changed since that hello has said another.
       if (news.player !== greeted) return;
@@ -152,15 +175,7 @@ export function openWorld(account: Account, baked: Ledger): World {
     altered: () => told.altered,
     purse: () => told.purse,
     death: () => told.death,
-    ask: async (command) => {
-      const denied = await ask(command);
-      if (command.do === 'risen' && denied === null) {
-        // The server took the body out, so it is told of afresh.
-        epoch += 1;
-        tell({ ...told, death: null });
-      }
-      return denied;
-    },
+    ask,
     onChange: (listener) => {
       listeners.add(listener);
       return () => {
@@ -177,6 +192,12 @@ export function openWorld(account: Account, baked: Ledger): World {
       return () => {
         watchers.delete(seen);
       };
+    },
+    rise: () => {
+      if (told.death === null) return;
+      watched = told.death.at;
+      tell({ ...told, death: null });
+      sayRisen();
     },
     thanked: () => {
       tell({ ...told, gift: null });
