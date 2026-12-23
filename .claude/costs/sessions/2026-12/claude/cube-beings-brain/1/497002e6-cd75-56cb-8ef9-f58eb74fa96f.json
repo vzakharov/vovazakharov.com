@@ -1,0 +1,174 @@
+{
+  "total": {
+    "inputTokens": 158,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 668197,
+    "cacheReadTokens": 20087009,
+    "outputTokens": 179085,
+    "thinkingTokens": 52046,
+    "responses": 84,
+    "costUsd": 12.945309800000004
+  },
+  "estimate": {
+    "at": "2026-12-23T13:29:03.385Z",
+    "subjectLine": "feat: the brain of the cube's mannequins set alight",
+    "parts": [
+      {
+        "hours": 24.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "routing on mazes 2^65 rooms across, courses as pure functions of time, look-ahead over portals, all bounded for one shared object"
+      },
+      {
+        "hours": 8.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "speeds, notice, the lunge, two hunters on one player: a chase tuned fair and frightening by simulation"
+      },
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "qa",
+        "comment": "a fast-clock simulation by floor and kind of player, invariants on walls, budgets and catch-up"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-23T13:27:20.178Z",
+    "contextTokens": 221039,
+    "spend": {
+      "inputTokens": 12,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 142516,
+      "cacheReadTokens": 744056,
+      "outputTokens": 17987,
+      "thinkingTokens": 13279,
+      "responses": 6,
+      "costUsd": 1.6487272000000002
+    }
+  },
+  "sessionId": "497002e6-cd75-56cb-8ef9-f58eb74fa96f",
+  "branch": "claude/cube-beings-brain",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are the builder of the **brain** package of a larger build run by a lead session (`session_016Z4TKmf9KSe3Ceu91VpVF5`). The operator is Vova; the lead decide…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKmeT9R8NVbAvJTvmSb",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-23T13:23:21.672Z",
+  "lastResponseAt": "2026-12-23T14:14:44.531Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 158,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 668197,
+    "cacheReadTokens": 20087009,
+    "outputTokens": 179085,
+    "thinkingTokens": 52046,
+    "responses": 84,
+    "costUsd": 12.945309800000004
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 158,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 668197,
+      "cacheReadTokens": 20087009,
+      "outputTokens": 179085,
+      "thinkingTokens": 52046,
+      "responses": 84,
+      "costUsd": 12.945309800000004
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-23T13:47:46.130Z",
+      "trigger": "auto",
+      "compactedFrom": 351134,
+      "summaryChars": 20266,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/cube-backend/features/beings/model/beings.test-kit.ts",
+        "endedAt": "2026-12-23T13:54:26.903Z",
+        "contextTokens": 181320,
+        "spend": {
+          "inputTokens": 20,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 111401,
+          "cacheReadTokens": 1488268,
+          "outputTokens": 10661,
+          "thinkingTokens": 3188,
+          "responses": 11,
+          "costUsd": 1.4021616000000001
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 1831,
+        "estimatedUsd": 0.031493200000000006
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-23T14:13:42.634Z",
+      "trigger": "auto",
+      "compactedFrom": 353188,
+      "summaryChars": 19024,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-23T14:14:44.531Z",
+        "contextTokens": 163046,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 86497,
+          "cacheReadTokens": 64198,
+          "outputTokens": 1180,
+          "thinkingTokens": 232,
+          "responses": 1,
+          "costUsd": 0.7284236
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 564,
+    ".html": 167,
+    ".json": 1,
+    ".ts": 7275,
+    ".yaml": 0
+  }
+}
