@@ -12,6 +12,7 @@ import {
 import { glimpse, type Look, type Player, viewOf } from '../../body';
 import { hand, inAxes, LOOSE } from '../../hand';
 import { takingHand } from './held';
+import { pocketingHand, strikingHands } from './matches';
 
 /** Where the wrists are held before the eyes: ahead, to each side, below. */
 const HELD: Vec3 = [0.07, 0.034, -0.04];
@@ -63,11 +64,14 @@ function lookedAt(pose: Pose, look: Look, t: number): Quad[] {
 /**
  * The body's hands where it sees them, in the frame of its pose's room, at
  * its own scale: `skin` hands out of `fabric` sleeves. Taking a pill, the one
- * hand that takes it, the pill in it once it is; in a shrink's look, both,
+ * hand that takes it, the pill in it once it is; taking a matchbox, the hand
+ * and the box; striking a match, both, the matchbox and the match; in a shrink's look, both,
  * held before the eyes. Empty whenever they are out of sight.
  */
 export function handsOf({ pose, act }: Player): Quad[] {
   if (act?.act === 'taking') return takingHand(pose, act);
+  if (act?.act === 'pocketing') return pocketingHand(pose, act);
+  if (act?.act === 'striking') return strikingHands(pose, act);
   if (act?.act === 'shrinking') {
     return lookedAt(pose, act.shrinkLook, act.actFor);
   }

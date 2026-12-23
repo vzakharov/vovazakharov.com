@@ -11,7 +11,7 @@ import type { Charting } from '@/cube/features/atlas';
 
 import type { OutsideLens } from '../lib/outside-lens';
 import type { HeldOpen, ScenePlay } from '../lib/play';
-import type { Building, SignOf } from './cube-mesh';
+import type { Building, Known } from './cube-mesh';
 import type { Heard } from './going-on';
 import type { Hinting } from './quality';
 import type { Drawing } from './renderer';
@@ -40,10 +40,10 @@ type Frame = Posed &
 
 /**
  * Moves the eye one frame on: the pose it was at, the seconds since the last
- * frame and the signs around it in, the frame to draw out. Whatever moves the
+ * frame and what the rooms around it hold in, the frame to draw out. Whatever moves the
  * eye — input, collision, a fall — is one of these.
  */
-type FrameHook = (pose: Pose, seconds: number, signOf: SignOf) => Frame;
+type FrameHook = (pose: Pose, seconds: number, known: Known) => Frame;
 
 /** `onError` hears a device lost or a build that threw. */
 export type CubeOptions = Building &

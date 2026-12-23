@@ -1,0 +1,144 @@
+import type { Purse } from '@/cube/shared/backend-protocol';
+import {
+  type Altered,
+  fineOf,
+  matchboxPriceOf,
+  type Pose,
+  type Room,
+  roomKey,
+} from '@/cube/entities/world';
+import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
+import {
+  type Aim,
+  type Around,
+  askedOf,
+  isPoised,
+  isStanding,
+  type Player,
+  type Told,
+} from '@/cube/features/player';
+
+import type { MatchesPrompt, Offered, Refusal } from '../lib/matches-prompt';
+import type { WorldLink } from '../lib/world-link';
+import type { Known } from './cube-mesh';
+
+/** Seconds a refusal stays told. */
+const REFUSED_FOR = 4;
+
+const hasMatch = (purse: Purse | null): boolean =>
+  purse !== null &&
+  purse.carried.some(({ item, left }) => item === 'matchbox' && left > 0);
+
+/** What the hand offers to do at `aim`, on floor `n`, for the player holding `purse`. */
+function offered(
+  aim: Aim | null,
+  n: number,
+  purse: Purse | null,
+): Offered | null {
+  if (aim?.at === 'matchbox') {
+    const price = matchboxPriceOf(n);
+    if (purse === null) return { says: 'takeOut', price };
+    return { says: purse.balance < price ? 'takeShort' : 'take', price };
+  }
+  if (aim?.at === 'mannequin') {
+    const price = fineOf(n);
+    const short = purse === null || purse.balance < price;
+    return { says: short ? 'lightShort' : 'light', price };
+  }
+  return null;
+}
+
+/**
+ * The hand's dealings with the world of `link`, frame by frame: what lies and
+ * stands around it to put itself to, whether a press may, the one question an
+ * act asks, its answer, and the line to show; `show` hears a line only when it
+ * changes.
+ */
+export function worldHand(
+  link: WorldLink,
+  show: (prompt: MatchesPrompt | null) => void,
+) {
+  /** The rooms whose matchbox this hand has, which the world may yet have to say. */
+  let granted: ReadonlySet<string> = new Set();
+  let merged: {
+    of: Altered;
+    granted: ReadonlySet<string>;
+    whole: Altered;
+  } | null = null;
+  /** The question the act under way has put to the world, and its answer. */
+  let question: { told: Told | null } | null = null;
+  let refused: { why: Refusal; until: number } | null = null;
+  let shown = 'null';
+
+  const altered = (): Altered => {
+    const world = link.altered();
+    if (granted.size === 0) return world;
+    if (merged?.of !== world || merged.granted !== granted) {
+      const taken = new Set([...world.taken, ...granted]);
+      merged = { of: world, granted, whole: { ...world, taken } };
+    }
+    return merged.whole;
+  };
+
+  const ask = (does: 'take' | 'light', room: string): void => {
+    const asked: { told: Told | null } = { told: null };
+    question = asked;
+    const answer = (why: Refusal | null): void => {
+      if (why === null && does === 'take')
+        granted = new Set([...granted, room]);
+      asked.told = why === null ? 'done' : 'refused';
+      if (why !== null) {
+        refused = { why, until: performance.now() + REFUSED_FOR * 1000 };
+      }
+    };
+    link.ask({ do: does, room }).then(answer, () => {
+      answer('unreachable');
+    });
+  };
+
+  return {
+    /** The world as this player sees it: what they have just taken is gone. */
+    altered,
+    /** What the room of `pose` offers the hand, of what the world sells or fines. */
+    around: (
+      pose: Pose,
+      { boxOf, settingOf }: Known,
+      seconds: number,
+    ): Omit<Around, 'sign'> => {
+      const { taken, mannequins } = altered();
+      const { n, x, y } = pose;
+      const room: Room = { n, x, y };
+      const setting = hasMatch(link.purse()) ? settingOf(room) : null;
+      const plan =
+        setting === null ? null : mannequinIn(setting, n, seconds, mannequins);
+      return {
+        box: taken.has(roomKey(room)) ? null : boxOf(room),
+        feet: plan === null ? null : mannequinFeet(plan.chance),
+      };
+    },
+    /** Whether a press at `aim` may go ahead, as far as the player's purse goes. */
+    permits: (aim: Aim | null, n: number): boolean => {
+      const offer = offered(aim, n, link.purse());
+      return offer === null || offer.says === 'take' || offer.says === 'light';
+    },
+    /** The world's answer to the act under way. */
+    told: (): Told | null => question?.told ?? null,
+    /** Asks what `player`'s act waits for, once, and shows its line with its hand at `aim`. */
+    follow: (player: Player, aim: Aim | null): void => {
+      const does = askedOf(player);
+      if (does === null) question = null;
+      else if (question === null) ask(does, roomKey(player.pose));
+      if (refused !== null && performance.now() > refused.until) refused = null;
+      const prompt: MatchesPrompt | null = isPoised(player)
+        ? { says: 'strike' }
+        : refused !== null
+          ? { says: 'refused', why: refused.why }
+          : isStanding(player)
+            ? offered(aim, player.pose.n, link.purse())
+            : null;
+      const next = JSON.stringify(prompt);
+      if (next !== shown) show(prompt);
+      shown = next;
+    },
+  };
+}

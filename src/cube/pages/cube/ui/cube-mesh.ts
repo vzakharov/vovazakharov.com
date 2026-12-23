@@ -3,6 +3,7 @@ import type { WithOnError } from '@/kernel/shared/typings';
 import { themeOf } from '@/cube/entities/theme';
 import {
   type Ajar,
+  type Altered,
   boardFacets,
   doorLeaf,
   DOORWAY_DEEP,
@@ -18,6 +19,9 @@ import {
   isBeyond,
   isSameWall,
   landingsSeen,
+  type Lying,
+  lyingAt,
+  matchboxQuads,
   maze,
   mazeDoored,
   parent,
@@ -44,7 +48,7 @@ import {
   withBelow,
   withOpen,
 } from '@/cube/entities/world';
-import { furnish } from '@/cube/features/decor';
+import { furnish, matchboxIn } from '@/cube/features/decor';
 
 import type COPY from '../config/messages/en.json';
 import { FAR } from '../lib/camera';
@@ -67,24 +71,36 @@ type LookOf = (room: Room) => RoomLook;
  */
 export type SignOf = (room: Room) => Sign | null;
 
+/**
+ * What the rooms drawn hold for the hand, each null where a room has none or
+ * the scene has not resolved it yet: its sign, the matchbox lying in it,
+ * taken or not, and its setting.
+ */
+export type Known = {
+  signOf: SignOf;
+  boxOf: (room: Room) => Lying | null;
+  settingOf: (room: Room) => Setting | null;
+};
+
 export type RoomsInView = { rooms: Rooms };
 
 /**
- * One room's view: its faces, the pill taken left off its shelf, its boards,
+ * One room's view: its faces, the pill taken left off its shelf and the
+ * matchboxes of the rooms in `boxesGone` left out, its boards,
  * `stood`, a frame's moving quads where the view has their rooms, `leaf`, the
  * leaf of the door it was built open as a frame's `door` swings it,
  * `plaques`, those hanging at an instant, and the settings of the rooms whose
  * happenings it shows.
  */
-export type Mesh = RoomsInView & {
-  faces: (taken: InRoomOf | null) => Scenery;
-  stood: (moving: readonly Quad[]) => Scenery;
-  leaf: (door: Ajar | null) => Quad[];
-  boards: readonly Boards[];
-  plaques: (epochMs: number) => Plaques;
-  signOf: SignOf;
-  settings: readonly Setting[];
-};
+export type Mesh = RoomsInView &
+  Known & {
+    faces: (taken: InRoomOf | null, boxesGone: Altered['taken']) => Scenery;
+    stood: (moving: readonly Quad[]) => Scenery;
+    leaf: (door: Ajar | null) => Quad[];
+    boards: readonly Boards[];
+    plaques: (epochMs: number) => Plaques;
+    settings: readonly Setting[];
+  };
 
 /** The offer's copy, which holds what each kind of sign says. */
 type SignCopy = (typeof COPY)['offer'];
@@ -97,7 +113,11 @@ export type Selling = {
 };
 
 /** What a mesh is built by, and where a failure to build it goes. */
-export type Building = Selling & WithOnError;
+export type Building = Selling &
+  WithOnError & {
+    /** The world as players have changed it, read on every frame. */
+    altered: () => Altered;
+  };
 
 const rolled = maze(planted.seed);
 const walls = mazeDoored(rolled);
@@ -245,13 +265,31 @@ export async function build(
       placed(pose, setting.room),
     ),
   );
+  const boxes = new Map(
+    settings.flatMap((setting) => {
+      const { room } = setting;
+      const box = matchboxIn(setting, themeOf(room.n).decor);
+      return box === null ? [] : [[roomKey(room), box]];
+    }),
+  );
+  const known = new Map(
+    settings.map((setting) => [roomKey(setting.room), setting]),
+  );
   return {
-    faces: (taken) =>
+    faces: (taken, boxesGone) =>
       pack(
         kept([
           ...faces(rolled, pose, full, holeOf, taken, owns, pillarOf, opened),
           ...posts,
           ...things,
+          ...[...boxes].flatMap(([key, box]) =>
+            boxesGone.has(key)
+              ? []
+              : inPlace(
+                  matchboxQuads(lyingAt(box), 1, box.room),
+                  placed(pose, box.room),
+                ),
+          ),
         ]),
         lookOf,
       ),
@@ -282,6 +320,8 @@ export async function build(
               : { ...opened, angle: 0 },
           ),
     signOf: (room) => onFloor.get(roomKey(room)) ?? null,
+    boxOf: (room) => boxes.get(roomKey(room)) ?? null,
+    settingOf: (room) => known.get(roomKey(room)) ?? null,
     settings,
     rooms: new Map(
       [...full.near, ...full.below, ...full.above].map((room) => [

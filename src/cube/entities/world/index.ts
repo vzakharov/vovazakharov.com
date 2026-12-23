@@ -38,6 +38,13 @@ export {
 } from './model/hole';
 export { landingsSeen } from './model/landing';
 export { loft, type Ring } from './model/loft';
+export {
+  type Lying,
+  lyingAt,
+  MATCHBOX,
+  type MatchboxAt,
+  matchboxQuads,
+} from './model/matchbox';
 export { DEEPEST_FLOOR, maze, type RolledMaze } from './model/maze';
 export {
   boardFacets,

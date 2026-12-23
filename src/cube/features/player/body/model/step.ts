@@ -34,6 +34,9 @@ export const TILT_RATE = Math.PI / 3;
 /** What can be said to a question the body is asked. */
 export type Said = 'yes' | 'no';
 
+/** What came of a thing the hands asked of the world. */
+export type Told = 'done' | 'refused';
+
 /** The part of a frame's `Input` a finger can give as well as the keys. */
 export type Touched = {
   walk: number;
@@ -53,13 +56,15 @@ export type Touched = {
  * walk to a run, indoors and out; `use` is whether what is in reach — a pill,
  * a sign — was asked for
  * since the last frame, `answer` what was said to a question since then, and
- * `goTo` the floor asked for by its number, null when none was.
+ * `goTo` the floor asked for by its number, null when none was. `told` is the
+ * world's answer to what the hands ask of it, null while there is none.
  */
 export type Input = Touched & {
   turnKeys: number;
   tiltKeys: number;
   answer: Said | null;
   goTo: number | null;
+  told: Told | null;
 };
 
 /** A frame of no controls at all. */
@@ -74,6 +79,7 @@ export const STILL: Input = {
   use: false,
   answer: null,
   goTo: null,
+  told: null,
 };
 
 const clamp = (value: number, bound: number): number =>

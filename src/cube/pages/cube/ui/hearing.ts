@@ -62,7 +62,8 @@ function placeOf(at: Whereabouts): { sound: Sound; scale: number } {
 
 /** The body's cue as the soundscape plays it, or null where it is said. */
 function soundOf(cue: Cue, place: Sound): SoundCue | null {
-  if (cue.cue === 'say') return null;
+  if (cue.cue === 'say' || cue.cue === 'match') return null;
+  if (cue.cue === 'matchbox') return { kind: 'pill' };
   if (cue.cue === 'step') {
     const { strength, ground } = cue;
     return { kind: 'step', strength, footing: ground ?? place.footing };

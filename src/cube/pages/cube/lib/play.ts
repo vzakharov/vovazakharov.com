@@ -1,5 +1,6 @@
 import type { Readying } from '@/kernel/shared/typings';
 
+import type { Purse } from '@/cube/shared/backend-protocol';
 import type { Laddered } from '@/cube/entities/island';
 import type {
   Ajar,
@@ -9,6 +10,7 @@ import type {
   Quad,
 } from '@/cube/entities/world';
 
+import type { MatchesPrompt } from './matches-prompt';
 import type { OutsideLens } from './outside-lens';
 
 /** The query that opens `/cube` for a script: no input, the hook installed. */
@@ -33,12 +35,14 @@ type Among = {
  * What a script sets beside a pose: an eye on floor 1 given a `lens` sees
  * through it in its floor's place, which is how a frame is shot as an eye
  * still used to daylight sees the room; the room whose pill is `taken`
- * off its shelf; and the `door` the body holds open, its leaf as it stands.
+ * off its shelf; the rooms, by `roomKey`, whose matchbox is gone;
+ * and the `door` the body holds open, its leaf as it stands.
  */
 export type InsideSet = Among &
   HeldOpen & {
     lens?: OutsideLens;
     taken?: InRoomOf | null;
+    boxesGone?: readonly string[];
   };
 
 /** The door the body holds open, its leaf as it stands, if any. */
@@ -85,6 +89,10 @@ export type CubePlayHook = ScenePlay & {
    * the page has drawn it.
    */
   setPill: (prompt: 'take' | 'ask' | null) => Promise<void>;
+  /** Shows the matches' line `prompt`, or none, as `setPill` does the pill's. */
+  setMatches: (prompt: MatchesPrompt | null) => Promise<void>;
+  /** Opens the inventory of a player holding `purse`; resolves once it is drawn. */
+  openInventory: (purse: Purse | null) => Promise<void>;
   /**
    * Stops the clock at `ms` since the epoch, so every frame from the next is
    * of that instant. A script's page opens stopped at `PLAY_INSTANT`.

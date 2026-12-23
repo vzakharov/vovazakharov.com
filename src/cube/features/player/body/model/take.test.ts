@@ -12,9 +12,10 @@ import {
   use,
 } from '../../play.test-kit';
 import { play } from '../../play/index.test-only';
+import { ARM_REACH } from './arm';
 import { type Cue, isStanding, type Player, takenOf } from './player';
 import { type Input, STILL } from './step';
-import { canTake, isAsking, PILL_REACH } from './take';
+import { canTake, isAsking } from './take';
 
 const [PILL_U, , PILL_V] = pillOn(holed.shelf).centre;
 
@@ -47,7 +48,7 @@ describe('canTake', () => {
     assert.ok(canTake({ ...pose, yaw: Math.PI - 1 }, holed.shelf));
     assert.ok(!canTake({ ...pose, yaw: Math.PI - 1.2 }, holed.shelf));
     assert.ok(!canTake({ ...pose, yaw: 0 }, holed.shelf));
-    const edge = PILL_U + PILL_REACH;
+    const edge = PILL_U + ARM_REACH;
     assert.ok(canTake({ ...pose, u: edge - 0.001, v: PILL_V }, holed.shelf));
     assert.ok(!canTake({ ...pose, u: edge + 0.001, v: PILL_V }, holed.shelf));
   });

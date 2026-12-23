@@ -1,7 +1,5 @@
 import {
-  cross,
   dot,
-  minus,
   pillOn,
   pillQuads,
   plus,
@@ -20,16 +18,14 @@ import {
   type View,
   viewOf,
 } from '../../body';
+import { inAxes } from '../../hand';
 import {
-  type Axes,
-  between,
-  CM,
-  hand,
-  inAxes,
-  LOOSE,
-  padOf,
-  PINCH,
-} from '../../hand';
+  comingAxes,
+  type Coming,
+  partWay,
+  PINCH_AXIS,
+  pinchingHand,
+} from './pinch';
 
 // Where a station has the pill, the elbow or shoulder its arm comes from and
 // the way its palm faces are in the gaze's own axes — ahead, to the right,
@@ -42,14 +38,8 @@ const AT_MOUTH: Vec3 = [0.012, 0, -0.026];
 const HANGING: Vec3 = [0.05, 0.03, -0.11];
 
 /** The shoulder a reaching arm comes from, and the elbow a raised one does. */
-const SHOULDER: Vec3 = [0, 0.036, -0.04];
-const ELBOW: Vec3 = [0.045, 0.032, -0.09];
-
-/** Where the thumb's and the forefinger's pads close, in the hand's axes, in cm. */
-const [FOREFINGER, THUMB] = [padOf(PINCH, 0), padOf(PINCH, 4)];
-const PINCH_AT = times(plus(FOREFINGER, THUMB), 0.5);
-/** The way a pinched pill's length runs: square to the pinch, in the palm's plane. */
-const PINCH_AXIS = unit(cross(minus(THUMB, FOREFINGER), [0, 0, 1]));
+export const SHOULDER: Vec3 = [0, 0.036, -0.04];
+export const ELBOW: Vec3 = [0.045, 0.032, -0.09];
 
 /** Each station's pill, null on the shelf, which has its own, and whether its arm is raised. */
 const STATIONS: Record<Station, { pill: Vec3 | null; raised: boolean }> = {
@@ -58,9 +48,6 @@ const STATIONS: Record<Station, { pill: Vec3 | null; raised: boolean }> = {
   eyes: { pill: BEFORE_EYES, raised: true },
   mouth: { pill: AT_MOUTH, raised: true },
 };
-
-const partWay = (a: Vec3, b: Vec3, share: number): Vec3 =>
-  plus(a, times(minus(b, a), share));
 
 /**
  * A station's hand in the room's frame: where the pill is, where its arm
@@ -83,10 +70,6 @@ function stationed(
   };
 }
 
-/** `way` turned `angle` about `axis`, a unit vector square to it. */
-const about = (way: Vec3, axis: Vec3, angle: number): Vec3 =>
-  plus(times(way, Math.cos(angle)), times(cross(axis, way), Math.sin(angle)));
-
 /**
  * The hand of a body at `pose` taking its room's pill, and the pill once the
  * hand has it: a right hand, pinching, its arm running back out of sight.
@@ -105,22 +88,17 @@ export function takingHand(
     stationed(to, view, onShelf.centre, scale),
   ];
   const pill = partWay(a.pill, b.pill, gone);
-  const arm = partWay(a.arm, b.arm, gone);
-  const along = unit(minus(pill, arm));
-  const facing = partWay(a.palm, b.palm, gone);
-  const palm = unit(minus(facing, times(along, dot(facing, along))));
-  const through = about(palm, along, wristTurn);
-  const axes: Axes = [along, cross(along, through), through];
-  const wrist = minus(pill, times(inAxes(axes, PINCH_AT), scale * CM));
-  const sleeve = Math.hypot(...minus(wrist, arm)) / (scale * CM);
-  const quads = hand(wrist, axes, scale, room, {
-    ...between(LOOSE, PINCH, pinch),
-    sleeve,
-  });
+  const coming: Coming = {
+    at: pill,
+    arm: partWay(a.arm, b.arm, gone),
+    palm: partWay(a.palm, b.palm, gone),
+    wristTurn,
+  };
+  const quads = pinchingHand(coming, pinch, scale, room);
   if (!holds) return quads;
   // The pill lies as the shelf has it while the hand is there, and as the
   // pinch has it away from it.
-  const inHand = inAxes(axes, PINCH_AXIS);
+  const inHand = inAxes(comingAxes(coming), PINCH_AXIS);
   const lying = times(onShelf.axis, dot(onShelf.axis, inHand) < 0 ? -1 : 1);
   const settled =
     from === 'shelf'

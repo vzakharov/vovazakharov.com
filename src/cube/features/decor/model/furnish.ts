@@ -239,7 +239,7 @@ export const standingParts = (
     }));
 
 /** `furnish`'s room as each thing was stood, by name. */
-function stoodIn(
+export function stoodIn(
   setting: Setting,
   decor: readonly Furnishing[],
 ): Array<{ thing: Thing; quads: Quad[] }> {

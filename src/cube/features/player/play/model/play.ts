@@ -1,11 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import {
-  DEEPEST_FLOOR,
-  descend,
-  type Pose,
-  type WallMounted,
-} from '@/cube/entities/world';
+import { DEEPEST_FLOOR, descend, type Pose } from '@/cube/entities/world';
 
 import {
   type Acting,
@@ -22,18 +17,22 @@ import {
   NO_CUES,
   noWalk,
   type Player,
+  pocketing,
   reachFor,
+  reachForBox,
   RUN_SPEED,
   spanOf,
   standingAt,
   step,
   stillHeld,
   stridesIn,
+  strikeAt,
+  striking,
   taking,
   WALK_STRIDE,
   type Ways,
 } from '../../body';
-import { type Aim, aimOf } from './aim';
+import { type Aim, aimOf, type Around, NOTHING } from './aim';
 import {
   dipAt,
   feetAt,
@@ -197,6 +196,8 @@ function played(
 ): Player {
   const { pose, act } = player;
   if (act?.act === 'taking') return taking({ ...player, act }, input, dt);
+  if (act?.act === 'pocketing') return pocketing({ ...player, act }, input, dt);
+  if (act?.act === 'striking') return striking({ ...player, act }, input, dt);
   if (act?.act === 'shrinking') {
     return shrink({ ...player, act }, input, dt, walls);
   }
@@ -214,6 +215,12 @@ function played(
   }
   if (act === null && aim?.at === 'pill' && here !== null) {
     return taking(reachFor(player, here), input, dt);
+  }
+  if (act === null && aim?.at === 'matchbox') {
+    return pocketing(reachForBox(player, aim.box), input, dt);
+  }
+  if (act === null && aim?.at === 'mannequin') {
+    return striking(strikeAt(player, aim.feet), input, dt);
   }
   return walk(player, input, dt, walls, here);
 }
@@ -234,10 +241,11 @@ function restocked(player: Player, here: Holed | null): Player {
 /**
  * `was` after `dt` seconds of `input` among `walls`, `here` being its
  * room's hole and shelf (null where it has none, or none known yet) and
- * `sign` its room's sign (null where it has none).
+ * `around` what else its room offers the hand.
  *
- * A press of the hand answers one thing, `aimOf`'s: a pill, a sign — which
- * is the page's to open — or a door. A whole body using a pill it can take
+ * A press of the hand answers one thing, `aimOf`'s: a pill, a matchbox, which
+ * `pocketing` takes, a mannequin, which `striking` lights, a sign — which is
+ * the page's to open — or a door. A whole body using a pill it can take
  * reaches for it, and what follows is `taking`'s; the pill swallowed, it shrinks where it stands, to `SMALL` over
  * `SHRINK_TIME`, its feet rooted and its gaze the look's while that lasts.
  * Its shelf has a pill again as soon as it looks away from it.
@@ -260,13 +268,13 @@ export function play(
   dt: number,
   walls: Ways,
   here: Holed | null,
-  sign: WallMounted | null = null,
+  around: Around = NOTHING,
 ): Player {
   const { isDoor, beyond } = walls;
   const player = { ...was, door: stillHeld(was.door, isDoor) };
   const { pose, act, door } = player;
   const aim = input.use
-    ? aimOf(pose, { shelf: here?.shelf ?? null, sign, isDoor })
+    ? aimOf(pose, { ...around, shelf: here?.shelf ?? null, isDoor })
     : null;
   const ways = { ...walls, ajar: ajarOf(door) };
   const moved = restocked(played(player, input, dt, ways, here, aim), here);

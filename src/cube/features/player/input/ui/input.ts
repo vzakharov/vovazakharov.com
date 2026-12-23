@@ -210,6 +210,8 @@ export function bindInput(
         use: use || tapped,
         answer,
         goTo,
+        // The world's to say, never a key's.
+        told: null,
       };
       for (const code of held) {
         const { axis, sign } = AXES[code];

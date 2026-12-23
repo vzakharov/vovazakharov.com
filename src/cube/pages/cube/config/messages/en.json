@@ -16,6 +16,38 @@
     "take": "Press E to take the pill",
     "ask": "Press {yes} to swallow, {no} to put down"
   },
+  "matches": {
+    "take": "Press E to take the matchbox: {price}",
+    "takeShort": "The matchbox costs {price}, more than you have",
+    "takeOut": "The matchbox costs {price}. Sign in to take it",
+    "light": "Press E to set the mannequin on fire: a fine of {price}",
+    "lightShort": "The fine for setting it on fire is {price}, more than you have",
+    "strike": "Strike the match: a flick of the mouse, or E",
+    "refused": {
+      "signed-out": "Sign in to do that",
+      "short": "You don’t have the cubles for it",
+      "sold": "The room is somebody’s now",
+      "nothing-there": "It is gone: somebody was quicker",
+      "no-match": "You are out of matches",
+      "too-far": "It is too far away",
+      "dead": "Not while you are dead",
+      "not-here": "The world has lost sight of you. Try again",
+      "unreachable": "The world does not answer. Try again"
+    }
+  },
+  "inventory": {
+    "title": "Inventory",
+    "nobody": "Sign in to carry things.",
+    "empty": "You carry nothing.",
+    "items": {
+      "matchbox": {
+        "name": "Matchbox",
+        "left": "{left} of {whole} matches left"
+      }
+    },
+    "balance": "You have {balance}",
+    "close": "Close"
+  },
   "door": {
     "open": "Press E to open the door"
   },
@@ -27,6 +59,11 @@
     "pill": {
       "take": "Tap to take the pill",
       "ask": "{yes} {no}"
+    },
+    "matches": {
+      "take": "Tap to take the matchbox: {price}",
+      "light": "Tap to set the mannequin on fire: a fine of {price}",
+      "strike": "Strike the match: a flick of the finger"
     },
     "door": {
       "open": "Tap to open the door"

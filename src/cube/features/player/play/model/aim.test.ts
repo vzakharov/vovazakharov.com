@@ -11,7 +11,7 @@ import {
 
 import { EYE_HEIGHT, standingAt, type Ways } from '../../body/index.test-only';
 import { FRAME, use } from '../../play.test-kit';
-import { aimOf, type Pressable } from './aim';
+import { aimOf, NOTHING, type Pressable } from './aim';
 import { play } from './play';
 
 /** The east wall of floor 3's room (1, 2), a door. */
@@ -40,7 +40,7 @@ const at = (u: number, v: number, yaw: number): Pose => ({
   elevation: 0,
 });
 
-const all: Pressable = { shelf: null, sign: SIGN, isDoor };
+const all: Pressable = { ...NOTHING, shelf: null, sign: SIGN, isDoor };
 
 describe('aimOf', () => {
   it('answers the door or the sign, whichever the gaze is nearer', () => {
@@ -64,8 +64,8 @@ describe('aimOf', () => {
   it('opens the door looked at, not the nearer one beside it', () => {
     const south: DoorWall = { ...DOOR, isEast: false };
     const cornered: Pressable = {
+      ...NOTHING,
       shelf: null,
-      sign: null,
       isDoor: (wall) => isDoor(wall) || isSameWall(wall, south),
     };
     const ten = (10 * Math.PI) / 180;
@@ -77,7 +77,7 @@ describe('aimOf', () => {
 
   it('answers nothing out of reach, or with nothing there', () => {
     assert.equal(aimOf(at(0.2, 0.75, 0), all), null);
-    assert.equal(aimOf(at(0.7, 0.75, 0), { shelf: null, sign: null }), null);
+    assert.equal(aimOf(at(0.7, 0.75, 0), { ...NOTHING, shelf: null }), null);
   });
 });
 
@@ -95,7 +95,7 @@ describe('play, pressed by a sign and a door', () => {
       FRAME,
       doored,
       null,
-      SIGN,
+      { ...NOTHING, sign: SIGN },
     );
     assert.ok(toDoor.door !== null);
     const toSign = play(
@@ -104,7 +104,7 @@ describe('play, pressed by a sign and a door', () => {
       FRAME,
       doored,
       null,
-      SIGN,
+      { ...NOTHING, sign: SIGN },
     );
     assert.equal(toSign.door, null);
   });

@@ -50,12 +50,18 @@
   white-space: pre-line;
 }
 
-// A touch screen's way to the menu, which a keyboard reaches by Escape: under
-// the floor, clear of the map's corner across from it.
-.menu {
+// A touch screen's ways to the menu and to what the player carries, which a
+// keyboard reaches by keys: under the floor, clear of the map's corner across
+// from it.
+.corner {
   position: fixed;
   top: 44px;
   left: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.menu {
   padding: 6px 14px;
   border: 1px solid rgb(255 255 255 / 70%);
   border-radius: 4px;

@@ -3,14 +3,17 @@ import type {
   Gazing,
   InRoom,
   InRoomOf,
+  Lying,
   Pose,
   Quarter,
   Shelf,
+  Vec3,
 } from '@/cube/entities/world';
 
 import type { HoldingDoor } from './door';
 import type { Looking, ShrinkMoment } from './look';
 import type { Input } from './step';
+import type { Stroke } from './stroke';
 
 /** A holed room's hole and shelf, and the look its pill sets off. */
 export type Holed = Looking & { quarter: Quarter; shelf: Shelf };
@@ -23,11 +26,14 @@ export type Holed = Looking & { quarter: Quarter; shelf: Shelf };
  * `speed` is in the room sides a second of the floor landed on; a `rung` is a
  * `limb` coming down on the ladder; a `splash` is the body entering or moving
  * through water, its `strength` from 0 (a hand trailed) to 1 (falling in);
- * `say` is a moment the body has something to say about.
+ * `matchbox` is one picked up; a `match` rasps along the striker, flares, or
+ * goes out; `say` is a moment the body has something to say about.
  */
 export type Cue =
   | { cue: 'step'; strength: number; ground?: Ground }
   | { cue: 'pill' }
+  | { cue: 'matchbox' }
+  | { cue: 'match'; does: 'rasps' | 'flares' | 'goes out' }
   | { cue: 'swallow' }
   | { cue: 'rung'; limb: Limb }
   | { cue: 'splash'; strength: number }
@@ -43,31 +49,66 @@ export type Station = 'down' | 'shelf' | 'eyes' | 'mouth';
 export type Carrying = { from: Station; wristTurn: number };
 
 /**
+ * An act of the hands at a `stage` of it. Its own gaze is where the eyes
+ * rested before; `aim` is the gaze that looks at what the hands go to.
+ */
+type Handling<A extends string, S extends string> = Gazing & {
+  act: A;
+  stage: S;
+  aim: Gazing;
+};
+
+/**
  * A body taking the pill of its room, holed as it is: `reaching` for it on
  * the shelf; `inspecting` it before the eyes, in passing unless it `asks`
  * what to do with it, and then until answered; `swallowing` it, or `returning`
- * it to the shelf, the hand `Carrying` it from where it last was. Its own
- * gaze is where the eyes rested before; `aim` is the gaze that looks at the
- * pill on its shelf.
+ * it to the shelf, the hand `Carrying` it from where it last was.
  */
 export type Taking = Holed &
-  Gazing &
-  Carrying & {
-    act: 'taking';
-    stage: 'reaching' | 'inspecting' | 'swallowing' | 'returning';
+  Carrying &
+  Handling<'taking', 'reaching' | 'inspecting' | 'swallowing' | 'returning'> & {
     asks: boolean;
-    aim: Gazing;
   };
 
 /**
+ * A body taking the matchbox `box`: `reaching` for it; `asking` the world for
+ * it, its hand on it; then `raising` it to its eyes and pocketing it, or
+ * `withdrawing` without it.
+ */
+type Pocketing = Handling<
+  'pocketing',
+  'reaching' | 'asking' | 'raising' | 'withdrawing'
+> & { box: Lying };
+
+/**
+ * A body putting a match to a mannequin at `to`: `raising` its hands;
+ * `poised` to strike, the match at some `stroke`, and `walked` seconds
+ * without a stop; the match `flaring`; `carrying` it over; `touching` the
+ * mannequin with it, until the world answers; and `lowering` its hands,
+ * having `reached` the mannequin or not.
+ */
+type Striking = Handling<
+  'striking',
+  'raising' | 'poised' | 'flaring' | 'carrying' | 'touching' | 'lowering'
+> & {
+  to: Vec3;
+  stroke: Stroke;
+  match: 'fresh' | 'lit' | 'out';
+  walked: number;
+  reached: boolean;
+};
+
+/**
  * What the body is in the middle of, for `actFor` seconds: `taking` its
- * room's pill; `shrinking` where it stood when it swallowed, its gaze resting
+ * room's pill; `pocketing` its matchbox; `striking` a match; `shrinking` where it stood when it swallowed, its gaze resting
  * at `yaw` and `elevation` under whatever the look does with it; `falling`
  * from `from` into the shaft at `to`; or `landing`, its knees giving, on the
  * floor below.
  */
 type Act = { actFor: number } & (
   | Taking
+  | Pocketing
+  | Striking
   | (Looking & Gazing & { act: 'shrinking' })
   | { act: 'falling'; from: InRoom; to: InRoom }
   | { act: 'landing' }
@@ -110,6 +151,19 @@ export const standingAt = (pose: Pose): Player => ({
 
 /** Whether `player` stands or walks, rather than takes, shrinks, falls or lands. */
 export const isStanding = ({ act }: Player): boolean => act === null;
+
+/**
+ * What `player` has its hand on and waits to be told of: the matchbox it
+ * takes, or the mannequin it lights, in the room it stands in.
+ */
+export function askedOf({ act }: Player): 'take' | 'light' | null {
+  if (act?.act === 'pocketing' && act.stage === 'asking') return 'take';
+  return act?.act === 'striking' && act.stage === 'touching' ? 'light' : null;
+}
+
+/** Whether `player` holds a match to its box, waiting for the stroke. */
+export const isPoised = ({ act }: Player): boolean =>
+  act?.act === 'striking' && act.stage === 'poised';
 
 /** The pill `player` sees gone from its shelf, if any. */
 export const takenOf = ({ pill }: Player): InRoomOf | null => pill;
