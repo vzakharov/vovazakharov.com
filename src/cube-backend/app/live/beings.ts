@@ -41,7 +41,7 @@ export type Reach = WithDb &
   WithAltered & {
     /** Shows a being, by an id no player has, or takes it away by a null pose. */
     show: (presence: Presence) => void;
-    /** Whether any player's eye is on the room of this `roomKey`. */
+    /** Whether any player sees or may hear into the room of this `roomKey`. */
     watched: (room: string) => boolean;
     /** Has `account` die, now or as soon as they are back; no one dies twice at once. */
     kill: (account: string, death: Death) => void;

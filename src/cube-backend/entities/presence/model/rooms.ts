@@ -5,8 +5,10 @@ import {
   type Body,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
+  type Location,
   type Movement,
   type Presence,
+  SCREAM_CARRIES,
 } from '@/cube/shared/backend-protocol';
 
 type Send = (event: Presence) => void;
@@ -14,8 +16,30 @@ type Send = (event: Presence) => void;
 /** The protocol has validated the decimal floor/x/y key. */
 const floorOf = (key: string) => Number.parseInt(key, 10);
 
-/** One socket's eye: `shares` once its floor is one where players meet. */
-type Viewer = WithId & { send: Send; shares: boolean };
+/** How many rooms lie clear between two on one floor, along either axis. */
+const between = (a = '', b = ''): number =>
+  Math.max(0, Math.abs(Number(BigInt(a) - BigInt(b))) - 1);
+
+/** Whether a scream in the room `from` may carry to somewhere in the room `to`. */
+function carries(from: string, to: string): boolean {
+  const [n, x, y] = from.split('/');
+  const [floor, column, row] = to.split('/');
+  return (
+    n === floor &&
+    Math.hypot(between(x, column), between(y, row)) < SCREAM_CARRIES
+  );
+}
+
+/** One socket's eye and ear. */
+type Viewer = WithId & {
+  send: Send;
+  /** Whether its floor is one where players meet. */
+  shares: boolean;
+  /** The rooms it watches. */
+  watched: ReadonlySet<string>;
+  /** The room it hears from; null before its first move, and on the island. */
+  ear: string | null;
+};
 
 type Room = {
   occupants: Map<string, Body>;
@@ -23,19 +47,29 @@ type Room = {
   listening: Set<Viewer>;
 };
 
-/** A being is seen on every floor, a player only by those who share theirs. */
+/** Players see each other only from the floors they share. */
 const sees = ({ id, shares }: Viewer, body: Body): boolean =>
-  body.id !== id && (shares || body.being !== undefined);
+  body.id !== id && shares;
+
+/** Whether `viewer` is told of a being in `room`: in sight, or in earshot. */
+const follows = ({ watched, ear }: Viewer, room: string): boolean =>
+  watched.has(room) || (ear !== null && carries(room, ear));
+
+/** A being out in the world, and who knows of it. */
+type Out = { event: Presence; room: string; told: Set<Viewer> };
 
 /**
  * Who is in which room, and who watches or listens there. Players stand in
- * rooms from `FIRST_SHARED_FLOOR` down, beings in any. A room is kept while it
- * has occupants or subscribers.
+ * rooms from `FIRST_SHARED_FLOOR` down, and a room is kept while it has
+ * occupants or subscribers. Beings are out on any floor, told of by earshot
+ * as well as by room.
  */
 export class Rooms {
   readonly #rooms = new Map<string, Room>();
   /** The room each body stands in. */
   readonly #stands = new Map<string, string>();
+  readonly #viewers = new Set<Viewer>();
+  readonly #beings = new Map<string, Out>();
 
   #room(key: string): Room {
     const room = this.#rooms.get(key) ?? {
@@ -77,16 +111,48 @@ export class Rooms {
   }
 
   /**
-   * Shows the body of `event` where it now is to all who see it there: a
-   * player's own move, or a being's, whose null pose takes it out of the world.
+   * Shows a being where it now is to all who are to know of it; a null pose
+   * takes it out of the world.
    */
   show(event: Presence): void {
     const { step, ...body } = event;
     const { id, pose } = body;
+    const before = this.#beings.get(id);
     if (pose === null) {
-      this.#leave(id);
+      for (const { send } of before?.told ?? []) send({ id, pose });
+      this.#beings.delete(id);
       return;
     }
+    const { room } = pose;
+    const told = before?.told ?? new Set<Viewer>();
+    this.#beings.set(id, { event: body, room, told });
+    for (const viewer of this.#viewers) {
+      if (follows(viewer, room)) {
+        told.add(viewer);
+        viewer.send(event);
+      } else if (told.delete(viewer)) viewer.send({ id, pose: null });
+    }
+    if (step === undefined) return;
+    for (const viewer of this.#rooms.get(room)?.listening ?? []) {
+      if (!told.has(viewer)) viewer.send(event);
+    }
+  }
+
+  /** Tells `viewer` of the beings that came within its reach, and left it. */
+  #catchUp(viewer: Viewer): void {
+    for (const [id, { event, room, told }] of this.#beings) {
+      if (follows(viewer, room)) {
+        if (told.has(viewer)) continue;
+        told.add(viewer);
+        viewer.send(event);
+      } else if (told.delete(viewer)) viewer.send({ id, pose: null });
+    }
+  }
+
+  /** Shows a player's body where it now is to all who see it there. */
+  #appear(event: Presence, pose: Location): void {
+    const { step, ...body } = event;
+    const { id } = body;
     const room = this.#room(pose.room);
     if (this.#stands.get(id) !== pose.room) this.#leave(id, room);
     this.#stands.set(id, pose.room);
@@ -104,14 +170,21 @@ export class Rooms {
     }
   }
 
-  /** Whether anyone's eye is on the room `key`. */
+  /** Whether anyone is to know of a being in the room `key`. */
   watched(key: string): boolean {
-    return (this.#rooms.get(key)?.watching.size ?? 0) > 0;
+    for (const viewer of this.#viewers) if (follows(viewer, key)) return true;
+    return false;
   }
 
   join(id: string, send: Send) {
-    const viewer: Viewer = { id, send, shares: false };
-    let watched = new Set<string>();
+    const viewer: Viewer = {
+      id,
+      send,
+      shares: false,
+      watched: new Set(),
+      ear: null,
+    };
+    this.#viewers.add(viewer);
     let listening = new Set<string>();
     let count = 0;
     let lastFloor = 0;
@@ -134,7 +207,8 @@ export class Rooms {
     const watch = (next: Set<string>, shares: boolean) => {
       const before = { ...viewer };
       viewer.shares = shares;
-      for (const key of watched) {
+      viewer.watched = next;
+      for (const key of before.watched) {
         const room = this.#room(key);
         for (const body of room.occupants.values()) {
           if (sees(before, body) && !(next.has(key) && sees(viewer, body)))
@@ -148,11 +222,13 @@ export class Rooms {
         const room = this.#room(key);
         room.watching.add(viewer);
         for (const body of room.occupants.values()) {
-          if (sees(viewer, body) && !(watched.has(key) && sees(before, body)))
+          if (
+            sees(viewer, body) &&
+            !(before.watched.has(key) && sees(before, body))
+          )
             send(body);
         }
       }
-      watched = next;
     };
 
     const leave = () => {
@@ -160,7 +236,7 @@ export class Rooms {
     };
 
     return {
-      move: ({ pose, watch: keys, listen: heard, step }: Movement) => {
+      move: ({ pose, watch: keys, listen: heard, step, ashore }: Movement) => {
         const floor = floorOf(pose.room);
         const shares = floor >= FIRST_SHARED_FLOOR;
         if (keys !== undefined || floor !== lastFloor) {
@@ -175,17 +251,26 @@ export class Rooms {
                   other >= FIRST_AUDIBLE_FLOOR &&
                   Math.abs(other - floor) === 1 &&
                   // A player in sight brings their steps along.
-                  !(shares && other >= FIRST_SHARED_FLOOR && watched.has(key))
+                  !(
+                    shares &&
+                    other >= FIRST_SHARED_FLOOR &&
+                    viewer.watched.has(key)
+                  )
                 );
               }),
             ),
           );
         }
+        const ear = ashore === true ? null : pose.room;
+        if (keys !== undefined || ear !== viewer.ear) {
+          viewer.ear = ear;
+          this.#catchUp(viewer);
+        }
         const event: Presence = { id, pose };
         if (step !== undefined && floor >= FIRST_AUDIBLE_FLOOR)
           event.step = { strength: step, count: ++count };
         if (shares) {
-          this.show(event);
+          this.#appear(event, pose);
           return;
         }
         leave();
@@ -199,6 +284,8 @@ export class Rooms {
         leave();
         watch(new Set(), false);
         listen(new Set());
+        this.#viewers.delete(viewer);
+        for (const { told } of this.#beings.values()) told.delete(viewer);
       },
     };
   }

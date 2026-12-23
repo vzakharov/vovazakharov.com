@@ -13,6 +13,12 @@ export const FIRST_SHARED_FLOOR = 7;
 /** One floor earlier, players can hear each other through the slab. */
 export const FIRST_AUDIBLE_FLOOR = FIRST_SHARED_FLOOR - 1;
 
+/**
+ * How far a being's scream carries, in room sides, walls or not: everyone on
+ * its floor within that is told of the being.
+ */
+export const SCREAM_CARRIES = 14;
+
 /** Decimal roomKey, including the 65-bit coordinates of floor 66. */
 export const ROOM_KEY = z.string().refine((key) => {
   const match = /^([1-9]\d?)\/(0|[1-9]\d{0,19})\/(0|[1-9]\d{0,19})$/.exec(key);

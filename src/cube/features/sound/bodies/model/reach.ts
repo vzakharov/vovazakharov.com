@@ -1,5 +1,7 @@
 import { clamp01 } from '@/scene/shared/lib/ease';
 
+import { SCREAM_CARRIES } from '@/cube/shared/backend-protocol';
+
 import type { Positioned } from '../../cues';
 
 /** Where a thing is for an ear. */
@@ -36,7 +38,7 @@ const EDGE = 0.3;
  * stands still.
  */
 export const LAWS = {
-  scream: { close: 0.85, halfAt: 2.6, carries: 14, through: 0.87 },
+  scream: { close: 0.85, halfAt: 2.6, carries: SCREAM_CARRIES, through: 0.87 },
   relief: { close: 0.6, halfAt: 0.9, carries: 5, through: 0.6 },
   ignition: { close: 0.7, halfAt: 0.9, carries: 5, through: 0.6 },
   fire: { close: 0.34, halfAt: 0.5, carries: 2.5, through: 0.4 },

@@ -168,7 +168,39 @@ describe('live rooms', () => {
     assert.deepEqual(viewer.events.at(-1), { id: 'being', pose: null });
     viewer.close();
     late.close();
+    // One who stands there hears it, though they watch no room.
+    assert.ok(rooms.watched(solo.room));
+    other.close();
     assert.ok(!rooms.watched(solo.room));
+  });
+
+  it('tells whoever a scream carries to of a being, walls or not', () => {
+    const rooms = new Rooms();
+    const near = join(rooms, 'near');
+    const far = join(rooms, 'far');
+    const below = join(rooms, 'below');
+    const ashore = join(rooms, 'ashore');
+    near.move({ pose: { ...west, room: '5/14/0' }, watch: [] });
+    far.move({ pose: { ...west, room: '5/11/11' }, watch: [] });
+    below.move({ pose: { ...west, room: '6/0/0' }, watch: [] });
+    ashore.move({ pose: { ...west, room: '5/0/0' }, watch: [], ashore: true });
+    const being = { state: 'lit', since: 5 } as const;
+    const lit = { id: 'being', pose: { ...west, room: '5/0/0' }, being };
+    rooms.show(lit);
+    assert.deepEqual(near.events, [lit]);
+    for (const { events } of [far, below, ashore]) assert.deepEqual(events, []);
+    assert.ok(rooms.watched('5/28/0'));
+    assert.ok(!rooms.watched('5/29/0'));
+
+    // It walks up to one and away from the other, and one follows it.
+    const on = { ...lit, pose: { ...west, room: '5/0/11' } };
+    rooms.show(on);
+    assert.deepEqual(near.events.at(-1), { id: 'being', pose: null });
+    assert.deepEqual(far.events, [on]);
+    near.move({ pose: { ...west, room: '5/9/6' } });
+    assert.deepEqual(near.events.at(-1), on);
+    near.move({ pose: { ...west, room: '5/30/6' } });
+    assert.deepEqual(near.events.slice(2), [on, { id: 'being', pose: null }]);
   });
 
   it('keeps the eye of a body taken out of its room', () => {

@@ -25,6 +25,7 @@ export {
   PRESENCE,
   type Presence,
   PRESENCE_SOCKET,
+  SCREAM_CARRIES,
 } from './presence';
 export {
   BYTES_32,
