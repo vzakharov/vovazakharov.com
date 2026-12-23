@@ -28,6 +28,8 @@ const SECRET = 'a-secret-of-at-least-thirty-two-characters';
 const SITE = 'https://vovazakharov.com';
 const NOW = new Date(Date.UTC(2026, 11, 11));
 
+const ledger = async (): Promise<string> => Response.json([]).text();
+
 /** A logged line's fields that every test reads, the stack left out. */
 const LOGGED = z.object({
   level: z.string(),
@@ -73,7 +75,7 @@ function worker() {
         headers: { Origin: origin, 'Content-Type': 'application/json' },
         body: method === 'POST' ? JSON.stringify(body) : null,
       }),
-      { secret: SECRET, ask, retire, now: NOW, log },
+      { secret: SECRET, ask, ledger, retire, now: NOW, log },
     );
   const session = async (key: string) =>
     SESSION.parse(await (await call('/session', { token, key })).json());
@@ -187,6 +189,16 @@ describe('answer', () => {
     const { call } = worker();
     assert.equal((await call('/session', { token, key: 'short' })).status, 400);
     assert.equal((await call('/elsewhere', {})).status, 404);
+    const read = await call('/session', null, { method: 'GET' });
+    assert.equal(read.status, 404);
+  });
+
+  it('tells the ledger to anybody who asks', async () => {
+    const { call } = worker();
+    const response = await call('/ledger', null, { method: 'GET' });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), []);
+    assert.equal((await call('/ledger', {})).status, 404);
   });
 
   it('lets the site read its answers, and no other page', async () => {

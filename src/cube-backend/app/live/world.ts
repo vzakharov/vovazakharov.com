@@ -149,6 +149,11 @@ export class World {
     };
   }
 
+  /** The whole ledger, which anybody may read. */
+  entries(): Entry[] {
+    return this.#ledger.all();
+  }
+
   /** Ends every session opened with a cube key of one of `marks`. */
   retire(marks: readonly string[]): void {
     this.#commit(() => {

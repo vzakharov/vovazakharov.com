@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import {
   base64urlBytes,
+  LEDGER_PATH,
   SESSION_REQUEST,
   SIGNED,
 } from '@/cube/shared/backend-protocol';
@@ -28,6 +29,8 @@ export type Serving = {
  */
 export type Answering = Serving & {
   ask: AskAccount;
+  /** The whole ledger, as the JSON of `ENTRIES`. */
+  ledger: () => Promise<string>;
   /** Ends every session opened with a key of one of `marks`, wherever it is. */
   retire: (marks: readonly string[]) => Promise<void>;
   now: Date;
@@ -61,8 +64,11 @@ const addressOf = async (secret: string, googleId: string): Promise<string> =>
  * `POST /session`: admits the cube key at the Google account's record, and
  * answers with the public ID HMAC(S, "id" ‖ googleId ‖ key) and a session.
  */
-async function session(body: unknown, context: Answering): Promise<Response> {
-  const { token, key } = SESSION_REQUEST.parse(body);
+async function session(
+  request: Request,
+  context: Answering,
+): Promise<Response> {
+  const { token, key } = SESSION_REQUEST.parse(await request.json());
   const googleId = await verifiedGoogleId(token);
   const bytes = base64urlBytes(key);
   const hash = await digest(bytes);
@@ -93,8 +99,8 @@ async function session(body: unknown, context: Answering): Promise<Response> {
  * every session opened with it. The token alone authorises it, so a player
  * whose key is gone can start over.
  */
-async function forget(body: unknown, context: Answering): Promise<Response> {
-  const { token } = SIGNED.parse(body);
+async function forget(request: Request, context: Answering): Promise<Response> {
+  const { token } = SIGNED.parse(await request.json());
   const googleId = await verifiedGoogleId(token);
   const { secret } = context;
   const { retired } = await context.ask(await addressOf(secret, googleId), {
@@ -106,12 +112,19 @@ async function forget(body: unknown, context: Answering): Promise<Response> {
   return new Response(null, { status: 204 });
 }
 
+/** `GET /ledger`: everything that lasts in the world, for the nightly copy. */
+const ledger = async (_: Request, context: Answering): Promise<Response> =>
+  new Response(await context.ledger(), {
+    headers: { 'Content-Type': 'application/json' },
+  });
+
 const ROUTES: Record<
   string,
-  (body: unknown, context: Answering) => Promise<Response>
+  (request: Request, context: Answering) => Promise<Response>
 > = {
-  '/session': session,
-  '/forget': forget,
+  'POST /session': session,
+  'POST /forget': forget,
+  [`GET ${LEDGER_PATH}`]: ledger,
 };
 
 /**
@@ -151,8 +164,8 @@ export async function answer(
   if (request.method === 'OPTIONS')
     return new Response(null, { status: 204, headers: cors });
   const { pathname } = new URL(request.url);
-  const route = ROUTES[pathname];
-  if (route === undefined || request.method !== 'POST') {
+  const route = ROUTES[`${request.method} ${pathname}`];
+  if (route === undefined) {
     return Response.json(
       { error: 'Not found' },
       { status: 404, headers: cors },
@@ -160,7 +173,7 @@ export async function answer(
   }
   const log = context.log.with({ route: pathname });
   try {
-    const response = await route(await request.json(), { ...context, log });
+    const response = await route(request, { ...context, log });
     for (const [name, value] of Object.entries(cors))
       response.headers.set(name, value);
     return response;

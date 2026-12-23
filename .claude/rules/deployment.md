@@ -74,6 +74,15 @@ nothing in the repository carries it, the PDFs being build artifacts
 (`.claude/rules/content.md` carries the contract). A failed print fails its
 lane, which leaves the previous deploy served rather than a link that 404s.
 
+**vova's lanes build /cube from the repository's copy of its world's ledger**,
+which `.github/actions/bake-cube-ledger` fetches before the build: the branch
+`ledger` in `deploy.yml`, `ledger-preview` in `preview.yml`. A copy that is gone
+or does not read fails the lane rather than showing every sold room for sale.
+`.github/workflows/cube-ledger.yml` writes the first at night, and either when
+dispatched, from the Worker's `GET /ledger`. It publishes nothing, so a purchase
+reaches the pages themselves at the next deploy; `scripts/cube-ledger.sh`
+carries the contract.
+
 **Each custom domain's DNS lives outside the repository**, and without it the
 site is dark whatever CI reports — but it is reachable from here where the
 registrar has an API, and Porkbun, which holds these domains, has one. Two

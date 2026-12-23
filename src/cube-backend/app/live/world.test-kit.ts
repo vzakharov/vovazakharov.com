@@ -178,6 +178,8 @@ export function standing({ isLive = false, inhabited }: Standing = {}) {
       deed = work;
       world.tick();
     },
+    /** All `GET /ledger` answers with. */
+    entries: () => world.entries(),
     /** Ends the sessions of whoever `ids` are, as deleting their data does. */
     retire: (...ids: string[]) => {
       world.retire(ids.map((id) => bearerOf(id).mark));

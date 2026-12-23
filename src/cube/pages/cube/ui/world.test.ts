@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { base64url } from '@/cube/shared/backend-protocol';
+import { base64url, type Entry } from '@/cube/shared/backend-protocol';
 
 import { settled, stoodUp } from './world.test-kit';
 
@@ -10,7 +10,7 @@ const ME = { id: idOf(1), session: 'mine' };
 const YOU = idOf(2);
 
 const MOUNT = { at: { u: 1, v: 0.5 }, facing: { u: -1, v: 0 }, onPost: false };
-const sold = (seq: number, room: string, owner: string) => ({
+const sold = (seq: number, room: string, owner: string): Entry => ({
   about: 'room',
   seq,
   room,
@@ -65,6 +65,15 @@ describe('the page’s end of the world', () => {
     assert.equal(world.told().gift, 100);
     world.thanked();
     assert.equal(world.told().gift, null);
+  });
+
+  it('starts from what it was built with, and asks for what is later', () => {
+    const { world, server } = stoodUp(null, [sold(3, '3/1/1', YOU)]);
+    assert.deepEqual([...world.altered().sold.keys()], ['3/1/1']);
+    server().open();
+    assert.deepEqual(server().said, [{ do: 'hello', ask: 1, since: 3 }]);
+    server().tell({ news: 'entries', entries: [sold(4, '3/0/1', YOU)] });
+    assert.deepEqual([...world.altered().sold.keys()], ['3/1/1', '3/0/1']);
   });
 
   it('keeps the altered world as it was when only a purse changes', async () => {

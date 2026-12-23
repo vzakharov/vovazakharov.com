@@ -64,6 +64,9 @@ type Unnumbered<Each> = Each extends Entry ? Omit<Each, 'seq'> : never;
 /** An entry as it is written, before the ledger numbers it. */
 export type Writing = Unnumbered<Entry>;
 
+/** Where the Worker answers with every entry, to anybody. */
+export const LEDGER_PATH = '/ledger';
+
 /** `GET /ledger`, and the file the nightly run leaves in the repository. */
 export const ENTRIES = z.array(ENTRY);
 
