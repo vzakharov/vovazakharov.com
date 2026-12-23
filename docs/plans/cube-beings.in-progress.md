@@ -97,9 +97,8 @@ preview slot is enough.
 
 ## Questions asked, and what is built until he answers
 
-1. **Bathroom is floor 43; 13 is the Attic.** Built on 43, one constant
-   (`SHOWER_FLOOR`), so floors a multiple of 7 away are 1, 8, 15, 22, 29, 36,
-   50, 57, 64.
+1. **Where the showers are**: the bathroom stood on 43 and the attic on 13 when
+   this run began. Answered: on 13 (below).
 2. **Fine**: 50 cubles from floor 10 down, appreciating as rooms do.
 3. **500 is a lifetime total** of showing-up gifts per account.
 4. **Browser wallets are dropped**, balances and rooms move to the server, and
@@ -111,9 +110,18 @@ Answers, so far to the first alone, with the board's grid of floors attached:
 
 > 13/43: so this cube board part is outdated?
 
-It was: the grid predates the swaps of 7 ↔ 31 and 13 ↔ 43. Told so, and offered
-the bathroom back on 13 as a one-line swap (random jumps gather there, so more
-players would see the shower); 43 stands until he says otherwise.
+> was there any reasoning for swapping them?
+
+> I feel like floor 13 would make more sense here, symbolically so to speak, you
+> know?
+
+The attic on 13 had been his own pick in the portals' PR, #290 («where what is a
+pity to throw away is carried, over every house on the street»), the bathroom
+going to 43 for want of its place. So the two trade back: the **bathroom is
+13**, the attic 43, the garage stays on 7. The floors a multiple of 7 away are
+then 6, 20, 27, 34, 41, 48, 55, 62 — 6 being the first floor with portals, where
+random jumping gathers most, so a mannequin lit near the top is one likely jump
+from its shower with a player still behind it.
 
 ## Design
 
