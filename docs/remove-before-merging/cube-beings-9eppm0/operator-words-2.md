@@ -206,3 +206,13 @@ To "yours show in brass, others' in pale grey", of bought rooms on the map:
 > I somehow think green is a more fitting color
 
 > hm, I did cheated_to, and I think I appeared right on the edge of the box, is that intended?
+
+On a room of one's own as a refuge, on 23 December:
+
+> two more changes wrt rooms:
+>
+> 1- make them border-highlighted the same way they are on the map (green-ish)
+>
+> 2- it's impossible to kill you in the room: the hunter stops in front of it and does nothing (even if you are close to it, its face is not revealed).
+>
+> 3- as you light a match, while it burns, the hunter doesn't approach you (PTSD). this way you can both exit the room (provide you have matches of course), and avoid being attacked by a real hunter if it approached
