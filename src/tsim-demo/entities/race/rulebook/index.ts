@@ -14,7 +14,13 @@ export type {
   Who,
   WithTraffic,
 } from './model/race-state';
-export { heightOf, jump, sharesStrand, waitedShare } from './model/riding';
+export {
+  hasStumbled,
+  heightOf,
+  jump,
+  sharesStrand,
+  waitedShare,
+} from './model/riding';
 export { choiceAhead, steer, wireAhead } from './model/steering';
 export {
   across,

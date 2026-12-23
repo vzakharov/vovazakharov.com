@@ -2,6 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import {
   alongNow,
+  hasStumbled,
   heightOf,
   type Race,
   type Rider,
@@ -32,7 +33,7 @@ export function paintRider(
   left: number,
 ) {
   const { palette, labelFont } = look;
-  const { who, trail, hurt } = rider;
+  const { who, trail } = rider;
   const yours = who === 'you';
   const ink = palette[who];
   const [x, ground] = spotOfRider(race, rider, alongNow(race, rider));
@@ -50,7 +51,7 @@ export function paintRider(
     brush.lineTo(...sure(trail[i]));
     stroke(brush, thin(ink, share * 0.7), share * 6);
   }
-  const hit = yours && hurt > 0.5;
+  const hit = yours && hasStumbled(rider);
   glow(brush, x, y, hit ? 48 : 34, hit ? palette.flash : ink, 0.6);
   circle(brush, x, y, (yours ? 9 : 8) + height * 0.07);
   fill(brush, ink);

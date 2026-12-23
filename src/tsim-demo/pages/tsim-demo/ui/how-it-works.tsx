@@ -26,6 +26,13 @@ export function HowItWorks() {
         neuron fires down every one at once, so look at where they lead.
       </p>
       <p>
+        A busy road is quick but crowded. Every word you finish teaches the
+        neurons on your way to fire more often and in longer trains, so the road
+        you keep to fills up with spikes, and each one you run into holds you
+        up. Jump well and it still pays. Jump badly and you’ll be faster on a
+        road nobody uses.
+      </p>
+      <p>
         You can change your mind about the next wire while you wait, and you are
         never kept long. A dotted arc comes round the ring the other way, and
         when it meets the filled part you go, whether or not the neuron has

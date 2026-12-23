@@ -9,6 +9,7 @@ import {
   TICK,
 } from '../config/settings';
 import { play } from './bot';
+import { sure } from './chance';
 import { type Frame, frameOf } from './frame';
 import { buildNet } from './net';
 import { advance, newRace } from './race';
@@ -16,7 +17,7 @@ import type { Race } from './race-state';
 import { jump, ride } from './riding';
 import { steer, wireAhead } from './steering';
 import { layerOf, leaving, wiresFrom } from './track';
-import { kindAt, land, ringAt } from './traffic';
+import { fill, kindAt, land, neuronAt, ringAt } from './traffic';
 import { endsSentence, exitsAfter, FIRST_WORD } from './words';
 
 const DESK = frameOf(1280, 800, 150, 560);
@@ -37,6 +38,18 @@ function played(number: string, traffic = 1, most = 60_000): Race {
     advance(race, TICK);
   }
   return race;
+}
+
+/** The spikes a layer sends when all of it fires, each of its neurons `worn` that much. */
+function sentBy(worn: number): number {
+  const race = begun(DESK, '21');
+  const column = 2;
+  race.spikes = [];
+  for (let i = 0; i < NEURONS; i += 1) {
+    Object.assign(sure(neuronAt(race, column, i)), { worn });
+    fill(race, column, i, 1);
+  }
+  return race.spikes.length;
 }
 
 /** All of a race that has to be the same for everyone in it. */
@@ -190,6 +203,13 @@ describe('spikes', () => {
     for (const { column, wire, kind } of race.spikes) {
       assert.equal(kind, kindAt(race, column, wire.source));
     }
+  });
+});
+
+describe('a road that is used', () => {
+  it('has more spikes to run into', () => {
+    assert.ok(sentBy(2) > sentBy(1));
+    assert.ok(sentBy(4) > sentBy(2));
   });
 });
 

@@ -1,4 +1,4 @@
-import { clamp01 } from '@/scene/shared/lib/ease';
+import { clamp, clamp01 } from '@/scene/shared/lib/ease';
 
 import {
   BLACK_CHANCE,
@@ -10,12 +10,14 @@ import {
   LEAST_FED,
   LIVE_AHEAD,
   LIVE_BEHIND,
+  LONGEST_TRAIN,
+  LOOSE_TRAIN,
   MOST_OF_A_RING,
-  SHORTEST_TRAIN,
   SHRUG,
   SPIKE_SPEED,
   TICK,
   TOP_SPEED,
+  TRAIN_PER_STRAND,
   USUAL_RATE,
 } from '../config/settings';
 import { sure } from './chance';
@@ -144,11 +146,13 @@ const isLive = ({ you, friend }: Race, column: number): boolean =>
       column <= rider.column + LIVE_AHEAD,
   );
 
-/** The spikes a neuron fires at once: more, the busier it usually is. */
-function trainOf(race: Race, column: number, i: number): number {
-  const neuron = neuronAt(race, column, i);
-  if (!neuron) return SHORTEST_TRAIN + 1;
-  return SHORTEST_TRAIN + Number(neuron.base > 0.5) + Number(neuron.base > 1);
+/** The spikes a neuron sends down a wire at once: more, the wider the wire, and the busier the neuron is by now. */
+function trainOf(race: Race, column: number, { source, strands }: Wire) {
+  const neuron = neuronAt(race, column, source);
+  if (!neuron) return 2;
+  const busy = neuron.base * neuron.worn;
+  const spikes = Math.round(TRAIN_PER_STRAND * strands * busy);
+  return clamp(spikes, 1, LONGEST_TRAIN);
 }
 
 /** Puts a train on a wire: from its neuron at `along` 0, else with its last spike there. */
@@ -161,7 +165,8 @@ function send(
 ) {
   const { spikes } = race;
   const kind = kindAt(race, column, wire.source);
-  const count = trainOf(race, column, wire.source);
+  const count = trainOf(race, column, wire);
+  const closer = Math.min(1, LOOSE_TRAIN / count);
   const speed = TOP_SPEED * (SPIKE_SPEED + train.speed);
   let lead = train.start;
   for (let nth = 0; nth < count; nth += 1) {
@@ -179,7 +184,7 @@ function send(
         speed,
       });
     }
-    lead += gap;
+    lead += gap * closer;
   }
 }
 

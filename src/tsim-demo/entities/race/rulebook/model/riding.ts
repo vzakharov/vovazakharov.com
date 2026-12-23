@@ -1,10 +1,13 @@
 import { clamp } from '@/scene/shared/lib/ease';
 
 import {
+  GRACE_SECONDS,
   HIT_REACH,
   JUMP_SECONDS,
   LAYERS,
   LONGEST_WAIT,
+  STUMBLE_SECONDS,
+  STUMBLE_SPEED,
   TICK,
   TOP_SPEED,
   WAKE_GAP,
@@ -49,6 +52,9 @@ export const heightOf = ({ leap }: Rider): number =>
 
 /** How much of a ring the time a racer has waited makes up for. */
 export const waitedShare = ({ waited }: Rider): number => waited / LONGEST_WAIT;
+
+/** Whether a racer has run into a spike and is still slowed by it. */
+export const hasStumbled = ({ hurt }: Rider): boolean => hurt > GRACE_SECONDS;
 
 /** The next draw a racer decides something by. */
 export function whim(race: Race, rider: Rider): number {
@@ -143,7 +149,7 @@ export function gather(rider: Rider, top: number) {
     rider.leap = JUMP_SECONDS;
     rider.eager = 0;
   }
-  const now = rider.hurt > 0.5 ? TOP_SPEED * 0.12 : top;
+  const now = hasStumbled(rider) ? TOP_SPEED * STUMBLE_SPEED : top;
   rider.speed += (now - rider.speed) * TICK * 8;
 }
 
@@ -187,7 +193,8 @@ export function meetSpikes(race: Race, rider: Rider) {
       rider.eager = 0;
     }
     if (!rider.leap) {
-      rider.hurt = rider.speed > TOP_SPEED * 1.1 ? 1.9 : 1.1;
+      const hurried = rider.speed > TOP_SPEED * 1.1;
+      rider.hurt = STUMBLE_SECONDS * (hurried ? 2 : 1) + GRACE_SECONDS;
       rider.eager = 0;
       for (const caught of caughtBy(race, rider)) caught.caughtBy = null;
       return;

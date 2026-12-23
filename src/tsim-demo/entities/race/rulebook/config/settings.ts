@@ -42,8 +42,19 @@ export const EASIEST = 5;
 /** How often a neuron of base 1 fires at normal traffic, in firings a second. */
 export const USUAL_RATE = 2.6;
 
-/** Spikes in the shortest train a neuron fires. */
-export const SHORTEST_TRAIN = 1;
+/**
+ * Spikes in the train a neuron of base 1 sends down each strand of a wire. A
+ * neuron that runs have come through sends more, so a road grows harder to ride
+ * the more it is used. That fills no ring faster: a train counts for as much
+ * however long it is.
+ */
+export const TRAIN_PER_STRAND = 1.2;
+
+/** The most spikes in a train. */
+export const LONGEST_TRAIN = 16;
+
+/** A train of more spikes than this has them closer together instead of being longer. */
+export const LOOSE_TRAIN = 3;
 
 /** How likely a neuron is to turn black, if that starves no neuron ahead. */
 export const BLACK_CHANCE = 0.8;
@@ -75,6 +86,15 @@ export const LIVE_AHEAD = 3;
 /** How near a spike has to be to hit a racer, and how far apart those in a wake ride, in layers. */
 export const HIT_REACH = 0.026;
 export const WAKE_GAP = 0.034;
+
+/** How long running into a spike slows a racer, in seconds. One that was hurrying is slowed for twice as long. */
+export const STUMBLE_SECONDS = 0.8;
+
+/** How long after that no spike can hit it, so that it has time to jump. */
+export const GRACE_SECONDS = 0.2;
+
+/** How fast a racer that has stumbled moves on, as a share of its speed. */
+export const STUMBLE_SPEED = 0.12;
 
 /** How long a neuron remembers being busy, in seconds. */
 export const HEAT_SECONDS = 8;
