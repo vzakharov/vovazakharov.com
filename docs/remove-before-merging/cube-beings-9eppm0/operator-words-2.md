@@ -204,3 +204,5 @@ On rooms to go back to, on 23 December:
 To "yours show in brass, others' in pale grey", of bought rooms on the map:
 
 > I somehow think green is a more fitting color
+
+> hm, I did cheated_to, and I think I appeared right on the edge of the box, is that intended?
