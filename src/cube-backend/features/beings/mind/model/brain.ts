@@ -1,3 +1,5 @@
+import { lerp } from '@/scene/shared/lib/ease';
+
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import type { Location } from '@/cube/shared/backend-protocol';
@@ -15,10 +17,15 @@ import {
 } from '@/cube/entities/world';
 
 import {
+  brokenOff,
+  closeBy,
+  type Course,
   DOUSING,
   endOf,
+  headingTo,
   type Hole,
   HUNTERS_DOOR,
+  isStill,
   type Life,
   likelyRooms,
   PACE,
@@ -28,6 +35,7 @@ import {
   sampled,
   type Senses,
   standing,
+  STANDS_BY,
 } from '../../course';
 import { bestJump, doorNear, type Errand } from '../../jumps';
 import { waterNear } from './water';
@@ -152,6 +160,38 @@ const quarterOver = ({ x, y }: Room): Quarter => ({
   qy: (y & 1n) === 0n ? 0 : 1,
 });
 
+/** Milliseconds of a way not worth setting out on: the same way measured again comes out as much longer. */
+const A_HAIR = 50;
+
+/**
+ * The way of a hunter on `course` to `quarry`, broken off short of a lunge
+ * where it first has them in sight. One that is there already stands by, or,
+ * where they are on the move out of its sight, goes on a stride at a time.
+ */
+function closingIn(
+  life: Life,
+  { senses, at, sets, sidesPerSecond, berth }: Going,
+  course: Course,
+  quarry: Location,
+): Course {
+  const { far, near, still, stands } = STANDS_BY;
+  const [farthest, nearest] = far;
+  const ends = endOf(course);
+  const shortBy = (sides: number): number =>
+    ends - (1000 * sides) / sidesPerSecond;
+  const first = lerp(farthest, nearest, berth);
+  const seen = [first, (first + near) / 2].find((sides) => {
+    const from = sampled(course, shortBy(sides));
+    const gait = { sidesPerSecond, berth };
+    return closeBy(senses.rolled, from, quarry, gait, sets)?.isSeen === true;
+  });
+  const stops = shortBy(seen ?? near);
+  if (stops > sets + A_HAIR) return brokenOff(course, stops);
+  return isStill(life, sets)
+    ? standing(at, sets, stands, headingTo(at, quarry))
+    : brokenOff(course, Math.min(ends, sets + 1000 * still));
+}
+
 /** The next way of a hunter after `quarry`. */
 function hunting(life: Life, going: Going, quarry: Location): Choice {
   const { senses, at, sets } = going;
@@ -185,8 +225,11 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
     : bestJump(rolled, here, sets, errandTo(senses, there));
   if (jump !== null) return throughDoor(going, jump, heading);
   if (here.n !== there.n) return look(going, heading);
-  const { course } = walkTo(going, there, quarry);
-  return { course, next: { do: 'look' } };
+  const { course, whole } = walkTo(going, there, quarry);
+  return {
+    course: whole ? closingIn(life, going, course, quarry) : course,
+    next: { do: 'look' },
+  };
 }
 
 /** The gait of `life` as it is now. */

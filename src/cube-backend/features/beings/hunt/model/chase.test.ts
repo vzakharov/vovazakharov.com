@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { pick } from '@/kernel/shared/lib/collections';
+
+import type { Location } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import {
   EXIT,
@@ -15,6 +18,7 @@ import {
 import {
   distance,
   firstOf,
+  type Life,
   LUNGE,
   type Passing,
   route,
@@ -25,6 +29,7 @@ import {
 } from '../../course';
 import { beingsOf } from './beings';
 import {
+  fidgeted,
   hunterAt,
   NOW,
   senses,
@@ -32,12 +37,10 @@ import {
   staged,
   standsIn,
   ticked,
+  WORD,
 } from './beings.test-kit';
 
 const { rolled, holes } = senses;
-
-/** Milliseconds between two words of where a player is. */
-const WORD = 100;
 
 /** Long walks on the shower floor, each from its first room. */
 const WALKS: Array<{ from: Room; steps: Passing[] }> = [
@@ -97,18 +100,87 @@ function chased(
   return stage;
 }
 
+/** Where the hunter of `stage` stands, faceless and short of a lunge at `quarry`. */
+function stoodBy(stage: Stage, quarry: Location) {
+  const { pose, being } = stage.shown.get('one') ?? {};
+  assert.ok(pose !== undefined);
+  assert.equal(being?.state, 'hunting', 'faceless');
+  const far = distance(pose, quarry);
+  assert.ok(far > 0.35 && far < LUNGE.from, `${far} off`);
+  return pick(pose, 'room', 'u', 'v');
+}
+
 const nothing = (): void => undefined;
 
 describe('a hunter', () => {
-  it('has a player who stands, and one who walks on', () => {
+  it('has a player who walks on', () => {
     for (const walk of WALKS) {
-      assert.equal(chased(walk, 0, null, 60).deaths.length, 1, 'stands');
-      assert.equal(
-        chased(walk, WALK_SPEED, null, 180).deaths.length,
-        1,
-        'walks',
-      );
+      assert.equal(chased(walk, WALK_SPEED, null, 180).deaths.length, 1);
     }
+  });
+
+  it('comes just short of one who stands still, and has them at their first step', () => {
+    for (const { from, steps } of WALKS) {
+      const [, second, third] = steps;
+      assert.ok(second !== undefined && third !== undefined);
+      const quarry = standsIn(roomBeyond(second));
+      const stage = staged([hunterAt(standsIn(from), quarry)]);
+      ticked(stage, NOW, NOW + 30_000);
+      const stood = stoodBy(stage, quarry);
+      ticked(stage, NOW + 30_000, NOW + 600_000);
+      assert.deepEqual(stoodBy(stage, quarry), stood);
+      assert.equal(stage.deaths.length, 0);
+      const goes = threaded(
+        quarry,
+        [third],
+        { u: 0.5, v: 0.5 },
+        { sidesPerSecond: RUN_SPEED, berth: 0.5 },
+        NOW + 600_000,
+      );
+      for (let now = NOW + 600_000; now < NOW + 610_000; now += WORD) {
+        stage.beings.whereabouts('who', sampled(goes, now), now, false);
+        stage.beings.tick(now);
+      }
+      assert.equal(stage.deaths.length, 1);
+    }
+  });
+
+  it('stands by whom it was after when they left, till they are back and move', () => {
+    const [walk] = WALKS;
+    assert.ok(walk !== undefined);
+    const { from, steps } = walk;
+    const [first, second] = steps;
+    assert.ok(first !== undefined && second !== undefined);
+    const quarry = standsIn(roomBeyond(second));
+    const stage = staged([hunterAt(standsIn(from), quarry)], () => false);
+    // They leave in the middle of a step.
+    stage.beings.whereabouts('who', { ...quarry, u: 0.55 }, NOW, false);
+    stage.beings.parted('who');
+    assert.ok(stage.beings.isHunted('who'));
+    const back = NOW + 3 * 86_400_000;
+    ticked(stage, NOW, back);
+    assert.equal(stage.deaths.length, 0);
+    const kept = staged(stage.rows.values());
+    kept.beings.whereabouts('who', { ...quarry, u: 0.55 }, back, false);
+    ticked(kept, back, back + 60_000);
+    assert.equal(kept.deaths.length, 0);
+    const over = back + 60_000;
+    fidgeted(kept, quarry, over, over + 5000);
+    assert.equal(kept.deaths.length, 1);
+  });
+
+  it('goes to one who moves about behind a door, and on through it', () => {
+    let leaves = 0;
+    for (const { from, steps } of WALKS) {
+      const step = steps.find(({ hasLeaf }) => hasLeaf);
+      if (step === undefined) continue;
+      leaves += 1;
+      const quarry = standsIn(roomBeyond(step));
+      const stage = staged([hunterAt(standsIn(from), quarry)]);
+      fidgeted(stage, quarry, NOW, NOW + 240_000);
+      assert.equal(stage.deaths.length, 1);
+    }
+    assert.ok(leaves > 0);
   });
 
   it('is outrun by a player who runs before it is near enough to go for them', () => {
@@ -129,8 +201,10 @@ describe('a hunter', () => {
 
   it('stands over whom it killed, then is a mannequin at home', () => {
     const at = standsIn({ n: 13, x: 700n, y: 900n });
-    const stage = staged([hunterAt(at, { ...at, u: 0.7 })], () => false);
-    const { now } = ticked(stage, NOW, NOW + 60_000);
+    const quarry = { ...at, u: 0.7 };
+    const stage = staged([hunterAt(at, quarry)], () => false);
+    const killed = fidgeted(stage, quarry, NOW, NOW + 60_000);
+    const { now } = ticked(stage, killed, NOW + 60_000);
     const [dealt] = stage.deaths;
     assert.ok(dealt !== undefined);
     assert.equal(dealt.account, 'who');
@@ -144,7 +218,7 @@ describe('a hunter', () => {
     assert.ok(now >= dealt.death.at + 1000 * STANDS_OVER);
   });
 
-  it('stops short of whom it walked up to unwatched, as of whom it lunged at', () => {
+  it('stops short of whom it lunges at', () => {
     for (const { from, steps } of WALKS) {
       const [first] = steps;
       assert.ok(first !== undefined);
@@ -153,7 +227,7 @@ describe('a hunter', () => {
         [hunterAt(standsIn(roomBeyond(first), 0.3, 0.7), quarry)],
         () => false,
       );
-      ticked(stage, NOW, NOW + 60_000, () => stage.deaths.length > 0);
+      fidgeted(stage, quarry, NOW, NOW + 60_000);
       const [dealt] = stage.deaths;
       assert.ok(dealt !== undefined);
       assert.ok(distance(dealt.death.by, dealt.death.pose) > TOUCH / 2);
@@ -175,10 +249,11 @@ describe('a hunter', () => {
       [...stage.shown.values()].filter(({ being }) => being.state === 'lunging')
         .length;
     let most = 0;
-    ticked(stage, NOW, NOW + 60_000, () => {
+    const killed = fidgeted(stage, quarry, NOW, NOW + 60_000, () => {
       most = Math.max(most, lunging());
-      return stage.settled.length === 2;
+      return stage.deaths.length > 0;
     });
+    ticked(stage, killed, NOW + 120_000, () => stage.settled.length === 2);
     assert.equal(most, 1);
     assert.equal(stage.deaths.length, 1);
   });
@@ -190,8 +265,7 @@ describe('a hunter', () => {
     const above = standsIn(room);
     const below = under(room, quarter);
     const stage = staged([hunterAt(standsIn(room, 0.3, 0.3), above)]);
-    stage.beings.whereabouts('who', standsIn(below), NOW, false);
-    ticked(stage, NOW, NOW + 60_000, () => stage.deaths.length > 0);
+    fidgeted(stage, standsIn(below), NOW, NOW + 60_000);
     assert.equal(stage.deaths[0]?.death.by.room, roomKey(below));
   });
 
@@ -210,21 +284,20 @@ describe('a hunter', () => {
     assert.equal(roomAt(pose.room).n, 1);
     assert.ok(Math.abs(pose.yaw - outward) < 1e-6, 'looks out');
     assert.equal(stage.deaths.length, 0);
-    stage.beings.whereabouts(
-      'who',
-      standsIn({ n: 1, x: 0n, y: 0n }),
-      waited,
-      false,
-    );
-    ticked(stage, waited, waited + 30_000, () => stage.deaths.length > 0);
+    fidgeted(stage, standsIn({ n: 1, x: 0n, y: 0n }), waited, waited + 30_000);
     assert.equal(stage.deaths.length, 1);
   });
 
   it('knows only what its rows do after a call that failed', () => {
     const at = standsIn({ n: 13, x: 700n, y: 900n });
-    const stage = staged([hunterAt(at, { ...at, u: 0.7 })]);
-    const row = stage.rows.get('one');
-    assert.ok(row !== undefined);
+    const quarry = { ...at, u: 0.7 };
+    const deaths = new Array<string>();
+    // A lunge begun, whose death the rows are yet to hear of.
+    const row: Life = {
+      ...hunterAt(at, quarry),
+      being: { state: 'lunging', since: NOW },
+      aimed: quarry,
+    };
     let isBroken = true;
     const beings = beingsOf({
       senses,
@@ -234,16 +307,16 @@ describe('a hunter', () => {
       },
       watched: () => true,
       bodyOf: () => null,
-      kill: (account, death) => {
-        stage.deaths.push({ account, death });
+      kill: (account) => {
+        deaths.push(account);
       },
       settle: nothing,
     });
     assert.throws(() => beings.tick(NOW + 5000));
-    assert.equal(stage.deaths.length, 1);
+    assert.equal(deaths.length, 1);
     isBroken = false;
     // The death was undone with the rest, so it is dealt again.
     beings.tick(NOW + 5000);
-    assert.equal(stage.deaths.length, 2);
+    assert.equal(deaths.length, 2);
   });
 });

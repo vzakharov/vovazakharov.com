@@ -42,6 +42,7 @@ export const hunterAt = (
   heading: 0,
   legs: 0,
   quarry,
+  stirred: 0,
   aimed: null,
   fallen: null,
   rests: 0,
@@ -114,4 +115,25 @@ export function ticked(
     now = Math.max(now + 1, next);
   }
   return { now, slowest };
+}
+
+/** Milliseconds between two words of where a player is. */
+export const WORD = 100;
+
+/** Ticks `stage` with its quarry never still, a step this way and a step back about `at`, until `isOver`, by default until it has them, or `until`; when that was. */
+export function fidgeted(
+  { beings, deaths }: Stage,
+  at: Location,
+  from: number,
+  until: number,
+  isOver: () => boolean = () => deaths.length > 0,
+): number {
+  let now = from;
+  for (let word = 0; now < until && !isOver(); word += 1) {
+    const u = at.u + (word % 2 === 0 ? 0.02 : 0);
+    beings.whereabouts('who', { ...at, u }, now, false);
+    beings.tick(now);
+    now += WORD;
+  }
+  return now;
 }

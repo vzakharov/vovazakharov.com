@@ -339,16 +339,18 @@ export class World {
     if (player.mover === guest) player.mover = null;
     if (player.guests.size > 0) return;
     this.#players.delete(account);
-    if (player.at === null) return;
-    this.#ledger.keepPlace(account, player.at);
-    this.#whereabouts(account, player.at);
+    const { at } = player;
+    if (at === null) return;
+    this.#commit(() => {
+      this.#ledger.keepPlace(account, at);
+      this.#whereabouts(account, at);
+      this.#beings.parted(account);
+    });
     this.tick();
   }
 
   #whereabouts(account: string, { pose, ashore }: Place): void {
-    this.#commit(() => {
-      this.#beings.whereabouts(account, pose, this.#parts.clock(), ashore);
-    });
+    this.#beings.whereabouts(account, pose, this.#parts.clock(), ashore);
   }
 
   #move(guest: Guest, movement: Movement): void {
@@ -364,11 +366,13 @@ export class World {
       player.at = at;
       player.mover = guest;
       const now = this.#parts.clock();
-      if (crossed && now - player.keptAt >= PLACE_KEPT_MS) {
-        player.keptAt = now;
-        this.#ledger.keepPlace(account, at);
-      }
-      this.#whereabouts(account, at);
+      this.#commit(() => {
+        if (crossed && now - player.keptAt >= PLACE_KEPT_MS) {
+          player.keptAt = now;
+          this.#ledger.keepPlace(account, at);
+        }
+        this.#whereabouts(account, at);
+      });
     }
     if (crossed || watch !== undefined) this.tick();
   }

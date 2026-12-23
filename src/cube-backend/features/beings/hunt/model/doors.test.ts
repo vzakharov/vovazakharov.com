@@ -7,12 +7,12 @@ import { roomAt, roomBeyond, roomKey } from '@/cube/entities/world';
 
 import { distance, doorsAt, firstOf, roomBefore, route } from '../../course';
 import {
+  fidgeted,
   hunterAt,
   NOW,
   senses,
   staged,
   standsIn,
-  ticked,
 } from './beings.test-kit';
 
 const { rolled, walls } = senses;
@@ -39,7 +39,7 @@ describe('a hunter at a door', () => {
     const lunged = new Set<string>();
     const inside = new Array<number>();
     let last = NOW;
-    ticked(stage, NOW, NOW + 60_000, () => {
+    fidgeted(stage, quarry, NOW, NOW + 60_000, () => {
       const { pose, being } = stage.shown.get('one') ?? {};
       if (pose === undefined || being === undefined) return false;
       last += 100;

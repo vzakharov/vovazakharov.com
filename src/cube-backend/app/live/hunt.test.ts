@@ -10,7 +10,7 @@ import { idOf, mannequinOn, standing } from './world.test-kit';
 const ANNA = idOf(1);
 const inhabited = beingsIn(await sensed(showerIn, SHOWER_FLOOR));
 
-it('has a mannequin set alight run, hunt and kill whoever lit it, over restarts and with them away', async () => {
+it('has a mannequin set alight run, wait by whoever lit it while they are away, and kill them at a step of theirs, over restarts', async () => {
   const world = standing({ inhabited });
   const { room, at, beat } = await mannequinOn(20);
   world.clock.now = at;
@@ -35,6 +35,11 @@ it('has a mannequin set alight run, hunt and kill whoever lit it, over restarts 
   world.restart();
 
   const back = await world.signedIn(ANNA);
+  await back.stand(room);
+  world.elapse(1);
+  assert.deepEqual(back.news('death'), []);
+  await back.stand(room, 0.6);
+  world.elapse(1);
   const [died] = back.news('death');
   assert.equal(died?.death.pose.room, '20/3/3');
   const entry = back

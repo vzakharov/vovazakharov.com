@@ -55,6 +55,10 @@ export type Beings = {
     now: number,
     ashore: boolean,
   ) => void;
+  /** Tells whoever hunts `account` that it left where it was last told of, and stands there till it is back. */
+  parted: (account: string) => void;
+  /** Whether anything hunts `account` now. */
+  isHunted: (account: string) => boolean;
   /**
    * Brings every being to `now` and shows those in sight. The answer is when
    * to call it next at the latest, null for never. Until then only a page
@@ -203,17 +207,30 @@ export function beingsOf({
         keep(ignited(lit, now));
       });
     },
-    whereabouts: (account, at, _, ashore) => {
+    whereabouts: (account, at, now, ashore) => {
       whole(() => {
         for (const life of lives.values()) {
           if (life.by !== account || isHomeward(life)) continue;
-          const told = toldOf(life, ashore ? null : at);
+          const told = toldOf(life, ashore ? null : at, now);
           // A step within a room is not worth a write: a restart loses a stride.
           if (told.quarry?.room === life.quarry?.room) lives.set(life.id, told);
           else keep(told);
         }
       });
     },
+    parted: (account) => {
+      whole(() => {
+        for (const life of lives.values()) {
+          if (life.by === account) keep({ ...life, stirred: 0 });
+        }
+      });
+    },
+    isHunted: (account) =>
+      whole(() =>
+        [...lives.values()].some(
+          (life) => life.by === account && isHunting(life),
+        ),
+      ),
     tick: (now) =>
       whole(() => {
         const due = [...lives.keys()]
