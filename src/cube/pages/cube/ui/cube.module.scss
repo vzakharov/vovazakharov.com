@@ -133,6 +133,11 @@
     sans-serif;
   pointer-events: none;
   user-select: none;
+
+  // Under the buttons a touch screen has up there.
+  @media (hover: none) {
+    top: 88px;
+  }
 }
 
 // The tag of a sin: the same paper burnt black, its far end torn and still

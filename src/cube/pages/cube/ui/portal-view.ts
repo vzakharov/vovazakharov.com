@@ -24,6 +24,7 @@ import {
   type Building,
   type Emptied,
   type Mesh,
+  type Meshed,
   type RoomsInView,
 } from './cube-mesh';
 import type { Through } from './portal-pass';
@@ -42,15 +43,15 @@ type Showing = Building & {
 type Glance = Seen &
   AtEpoch &
   NearPortals &
+  Meshed &
   WithVisitors & {
     /** The door the body holds open, if any. */
     door: Ajar | null;
     /** The door's leaf as the frame draws it. */
     leaf: readonly Quad[];
-    /** The eye, and the mesh drawn with the pose it was built for. */
+    /** The eye, and the pose the mesh drawn was built for. */
     at: Pose;
     frame: Pose;
-    mesh: Mesh;
   };
 
 export type PortalView = {

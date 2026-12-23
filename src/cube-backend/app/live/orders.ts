@@ -9,7 +9,9 @@ import {
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
+  arrivedHome,
   endsOf,
+  fareOf,
   type Find,
   fineOf,
   holesOf,
@@ -37,8 +39,10 @@ import {
   POINTS_WITHIN,
 } from '@/cube/features/happenings';
 
-import type { ServerLedger, WithPlace } from '@/cube-backend/entities/ledger';
+import type { WithPlace } from '@/cube-backend/entities/ledger';
 import type { Beings } from '@/cube-backend/features/beings';
+
+import type { Carry, WithLedger } from './players';
 
 /** What a signed-in player tells the world to do, a hello aside. */
 export type Order = Exclude<Command, { do: 'hello' }>;
@@ -53,11 +57,13 @@ export type Rules = {
 
 /** The world as an order finds it, and what it may do there. */
 export type Floor = Rules &
-  WithAltered & {
-    ledger: ServerLedger;
+  WithAltered &
+  WithLedger & {
     /** Writes an entry of the ledger, and has whoever it concerns told of it. */
     write: (writing: Writing) => void;
     ignite: Beings['ignite'];
+    isStoodBy: Beings['isStoodBy'];
+    carry: Carry;
     /** The match each account struck last: the box it came out of, and when. */
     struck: Map<string, AtEpoch & { box: string }>;
   };
@@ -202,6 +208,21 @@ async function lighting(
   };
 }
 
+/** Going to a room is a step, so a being that waits for one keeps them where they are. */
+const going =
+  (room: Room, floor: Floor): Ready =>
+  ({ account, epochMs }) => {
+    const key = roomKey(room);
+    const lot = floor.altered().sold.get(key);
+    if (lot?.owner !== account) return 'not-yours';
+    if (floor.isStoodBy(account, epochMs)) return 'stood-by';
+    const denied = charged(floor, account, fareOf(room.n));
+    if (denied !== null) return denied;
+    const { u, v, yaw, eyeAbove, scale } = arrivedHome(room, lot.mount);
+    floor.carry(account, { room: key, u, v, yaw, eyeAbove, scale });
+    return null;
+  };
+
 /** Works out what `order` needs known before it can be carried out on `floor`. */
 export async function readied(order: Order, floor: Floor): Promise<Ready> {
   switch (order.do) {
@@ -213,6 +234,9 @@ export async function readied(order: Order, floor: Floor): Promise<Ready> {
     }
     case 'light': {
       return lighting(order, floor);
+    }
+    case 'go': {
+      return going(roomAt(order.room), floor);
     }
     case 'strike': {
       const { box } = order;

@@ -2,8 +2,10 @@
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
   DOORWAY_CLEAR,
+  endsOf,
   type Facing,
   holesOf,
+  lotSign,
   maze,
   mazeDoored,
   opens,
@@ -14,6 +16,7 @@ import {
   roomKey,
   type Setting,
   settingOf,
+  type Signed,
   stepped,
   STEPS,
   traits,
@@ -52,6 +55,17 @@ export function nthIn<Found>(
   const nth = all[skip];
   if (nth === undefined) throw new Error('No room searched holds it');
   return nth;
+}
+
+/** The rooms for sale among `rooms`, all of one floor, at the world's birth, with their signs. */
+export async function forSaleAmong(rooms: readonly Room[]): Promise<Signed[]> {
+  const over = rooms.map(({ n, x, y }) => ({ n: n - 1, x: x / 2n, y: y / 2n }));
+  const isEnd = endsOf(await holesOf(planted, [...rooms, ...over]));
+  const unsold = { sold: new Map(), viewer: null };
+  return rooms.flatMap((room) => {
+    const sign = lotSign(walls, unsold, room, isEnd);
+    return sign === null ? [] : [{ room, sign }];
+  });
 }
 
 /** An eye in `room` at `u`, `v`, looking at `target` in its frame. */

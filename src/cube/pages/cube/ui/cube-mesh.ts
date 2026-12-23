@@ -116,6 +116,9 @@ export type Mesh = RoomsInView &
     settings: readonly Setting[];
   };
 
+/** Drawn from a mesh. */
+export type Meshed = { mesh: Mesh };
+
 /** What the signs say, and which rooms they mark as the viewer's. */
 export type Selling = WithLots & { copy: SignCopy };
 

@@ -13,6 +13,7 @@ export {
   UNALTERED,
   type WithAltered,
 } from './model/altered';
+export { arrivedHome, arrivedOn } from './model/arrival';
 export { type Shut, shutOf } from './model/chart';
 export {
   type Ajar,
@@ -65,7 +66,12 @@ export {
   matchboxQuads,
 } from './model/matchbox';
 export { DEEPEST_FLOOR, type Edge, maze, type RolledMaze } from './model/maze';
-export { boardFacets, type BoardShape, type Hung } from './model/mount';
+export {
+  boardFacets,
+  type BoardShape,
+  type Hung,
+  type SignMount,
+} from './model/mount';
 export { PILL_RADIUS, pillQuads } from './model/pill';
 export { plant } from './model/plant';
 export { planted } from './model/planted';
@@ -98,7 +104,7 @@ export type {
   Standing,
   WallMounted,
 } from './model/pose';
-export { fineOf, matchesPriceOf } from './model/price';
+export { fareOf, fineOf, matchesPriceOf } from './model/price';
 export {
   box,
   face,

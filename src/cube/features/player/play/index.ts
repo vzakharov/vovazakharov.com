@@ -6,4 +6,4 @@ export {
   NONE_AROUND,
   type Priceable,
 } from './model/aim';
-export { arrivedOn, play } from './model/play';
+export { play } from './model/play';

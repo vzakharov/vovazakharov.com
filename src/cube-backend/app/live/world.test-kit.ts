@@ -150,6 +150,7 @@ export function standing({
       // Nor misses whoever leaves.
     },
     isHunted: () => false,
+    isStoodBy: () => false,
     sins: () => 0,
     ignite: (lit) => {
       ignited.push(lit);
