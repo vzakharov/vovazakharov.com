@@ -12,7 +12,7 @@ import {
   verifiedGoogleId,
 } from '@/cube-backend/shared/google';
 import { errorFields, type Logger } from '@/cube-backend/shared/log';
-import { sealed } from '@/cube-backend/shared/session';
+import { markOf, sealed } from '@/cube-backend/shared/session';
 import type { AskAccount } from '@/cube-backend/entities/account';
 
 /** What every end of the Worker works with. */
@@ -28,6 +28,8 @@ export type Serving = {
  */
 export type Answering = Serving & {
   ask: AskAccount;
+  /** Ends every session opened with a key of one of `marks`, wherever it is. */
+  retire: (marks: readonly string[]) => Promise<void>;
   now: Date;
 };
 
@@ -63,11 +65,12 @@ async function session(body: unknown, context: Answering): Promise<Response> {
   const { token, key } = SESSION_REQUEST.parse(body);
   const googleId = await verifiedGoogleId(token);
   const bytes = base64urlBytes(key);
+  const hash = await digest(bytes);
   const { refusal } = await context.ask(
     await addressOf(context.secret, googleId),
     {
       command: 'admit',
-      hash: await digest(bytes),
+      hash,
     },
   );
   if (refusal !== null) {
@@ -77,20 +80,29 @@ async function session(body: unknown, context: Answering): Promise<Response> {
   const publicId = await keyed(context.secret, 'id', googleId, bytes);
   return Response.json({
     publicId,
-    session: await sealed(context.secret, publicId, context.now),
+    session: await sealed(
+      context.secret,
+      { publicId, mark: await markOf(context.secret, hash) },
+      context.now,
+    ),
   });
 }
 
 /**
- * `POST /forget`: retires the key the Google account's record holds. The
- * token alone authorises it, so a player whose key is gone can start over.
+ * `POST /forget`: retires the key the Google account's record holds, and ends
+ * every session opened with it. The token alone authorises it, so a player
+ * whose key is gone can start over.
  */
 async function forget(body: unknown, context: Answering): Promise<Response> {
   const { token } = SIGNED.parse(body);
   const googleId = await verifiedGoogleId(token);
-  await context.ask(await addressOf(context.secret, googleId), {
+  const { secret } = context;
+  const { retired } = await context.ask(await addressOf(secret, googleId), {
     command: 'retire',
   });
+  await context.retire(
+    await Promise.all(retired.map(async (hash) => markOf(secret, hash))),
+  );
   return new Response(null, { status: 204 });
 }
 

@@ -16,10 +16,15 @@ const MESSAGES_A_SECOND = 30;
  * fall silent, or say too much or what makes no sense.
  */
 export function admit(socket: Socket, world: World, log: Logger): void {
-  const guest = world.join((event) => {
-    if (socket.readyState === WebSocket.OPEN)
-      socket.send(JSON.stringify(event));
-  });
+  const guest = world.join(
+    (event) => {
+      if (socket.readyState === WebSocket.OPEN)
+        socket.send(JSON.stringify(event));
+    },
+    () => {
+      socket.close();
+    },
+  );
   let closed = false;
   let expiry: ReturnType<typeof setTimeout>;
   const close = () => {

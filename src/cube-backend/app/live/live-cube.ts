@@ -17,6 +17,7 @@ import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 import { errorFields, logger } from '@/cube-backend/shared/log';
 import { beingsIn, sensed } from '@/cube-backend/features/beings';
 
+import { RETIRED_MARKS, RETIRED_PATH } from './asked';
 import migrations from './migrations/migrations';
 import { admit } from './socket';
 import { waker } from './waker';
@@ -83,8 +84,12 @@ export class LiveCube {
     world.tick();
   }
 
-  async fetch(): Promise<Response> {
+  async fetch(request: Request): Promise<Response> {
     const { world } = await this.#awake;
+    if (new URL(request.url).pathname === RETIRED_PATH) {
+      world.retire(RETIRED_MARKS.parse(await request.json()));
+      return new Response(null, { status: 204 });
+    }
     const { 0: client, 1: socket } = new WebSocketPair();
     socket.accept();
     admit(socket, world, LOG);

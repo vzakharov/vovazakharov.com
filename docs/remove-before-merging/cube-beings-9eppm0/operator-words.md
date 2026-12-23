@@ -335,6 +335,16 @@ And on numbering rooms:
 So a room's number is its place on a Hilbert curve through its floor, and a jump
 in the numbers does mark a big cross.
 
+Asked whether every room should then get a number, on a small plate where it has
+no sign, his "yes" was read as every room and the plates were built; on seeing
+them:
+
+> why do we need the upper plaque?
+
+> I must've misexplained: we do NOT want numbers/plaques on non-sellable rooms
+
+So a number stands on a sale sign alone, for sale or sold, and in the offer.
+
 On floors 13 and 43, with the board's grid of floors attached:
 
 > 13/43: so this cube board part is outdated?
@@ -351,3 +361,12 @@ going to 43 for want of its place. So the two trade back: the **bathroom is
 then 6, 20, 27, 34, 41, 48, 55, 62 — 6 being the first floor with portals, where
 random jumping gathers most, so a mannequin lit near the top is one likely jump
 from its shower with a player still behind it.
+
+To the lead, on being told that two cards of the cube board had been brought up
+to date:
+
+> put the interesting stuff on the board
+
+Then, with the names and the phone both on it:
+
+> let's have some of the phones pronounce (in context) our "dahnencoded" name

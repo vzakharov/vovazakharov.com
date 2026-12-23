@@ -38,6 +38,13 @@ export const place = sqliteTable('place', {
   ashore: integer({ mode: 'boolean' }).notNull(),
 });
 
+/** The marks of the cube keys retired, each until no session of its can be left. */
+export const retired = sqliteTable('retired', {
+  mark: text().primaryKey(),
+  /** In milliseconds since the epoch. */
+  until: integer().notNull(),
+});
+
 /** The deaths their players have yet to watch through. */
 export const waiting = sqliteTable('waiting', {
   account: text().primaryKey(),

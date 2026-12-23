@@ -9,6 +9,7 @@ import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
 import { logger, rayOf } from '@/cube-backend/shared/log';
 import { durableAccounts } from '@/cube-backend/entities/account';
 
+import { retiresIn } from '../live/asked';
 import { answer, ORIGINS } from './answer';
 
 /** The Worker's bindings: `wrangler.jsonc` and the deploy's secret. */
@@ -45,6 +46,7 @@ export const worker = {
     return answer(request, {
       secret: SECRET.parse(env.CUBE_SECRET),
       ask: durableAccounts(env.ACCOUNT, ray),
+      retire: retiresIn(env.LIVE, ray),
       now: new Date(),
       log: logger(console, { ray }),
     });

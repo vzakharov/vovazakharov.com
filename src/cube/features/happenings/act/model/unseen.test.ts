@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { UNALTERED } from '@/cube/entities/world';
 
 import { BEGAN, NONE_NEAR, settingOf } from '../../setting.test-kit';
-import { playing } from '../../staging';
+import { playing } from '../../staging/index.test-only';
 import { happening, phoneIn } from './happening';
 
 const FLOOR = 4;

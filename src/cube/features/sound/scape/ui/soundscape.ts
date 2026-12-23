@@ -29,6 +29,8 @@ type Soundscape = CanDispose &
      * free, so a frame may call this.
      */
     setPlace: (sound: Sound, scale: number) => void;
+    /** Whether a cue played now is heard. */
+    isHeard: () => boolean;
     /**
      * Heard only once unlocked: a cue belongs to its moment and is not kept.
      * `into` is how many seconds of it went by before the ear came. What lets
@@ -242,7 +244,11 @@ export function createSoundscape(): Soundscape {
     };
   }
 
+  const isHeard = (): boolean =>
+    rig?.context.state === 'running' && here !== undefined;
+
   return {
+    isHeard,
     unlock() {
       if (rig === undefined) {
         if (typeof AudioContext === 'undefined') return;

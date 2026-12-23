@@ -11,15 +11,24 @@ catches a breach of any of them:
   text.
 
 - **The same thing looks and sounds identical to two players at one point at one
-  moment, on any machine.** The world's state is a pure function of place and
-  the shared clock — a wave arrives for everyone at once — and nothing depends
-  on when the page opened. How one player's eye presents it may carry that
-  player's own earlier frames, as the drowsy eye's history does, and what they
-  have: where others see a matchbox lie, whoever has one sees a loose match.
+  moment, on any machine.** The world's state is a pure function of place, the
+  shared clock — a wave arrives for everyone at once — and the ledger, what
+  players have paid to change; nothing depends on when the page opened. How one
+  player's eye presents it may carry that player's own earlier frames, as the
+  drowsy eye's history does, and what they have: where others see a matchbox
+  lie, whoever has one sees a loose match.
 - **Every random number is rolled** — `roll` / `rollWith` from
   `@/dice/shared/roll`, under a named path. A shader keeps only per-pixel noise,
   through `@/gpu/shared/shader/hash.wgsl` salted by a rolled value.
 - **Interactions come at a price.** Nothing one player does changes the state of
   the world — a footprint, a moved object, a ball kicked across a floor — except
-  by purchase. What a player's body does is theirs alone (their pose, their
-  hands, what they swallowed); the world is as it was for whoever comes next.
+  by purchase: a room, a match taken, a mannequin set alight for the fine. What
+  a player's body does is theirs alone (their pose, their hands, what they
+  swallowed); the world is as it was for whoever comes next.
+
+A purchase is an `Entry` of the one ledger
+(`shared/backend-protocol/ledger.ts`), held by the server and copied to the
+repo, and `overlaid` is the only place where the two meet. **The ledger is
+public**, so what would tell on a player — where they stand, a death that waits
+for them, whom a being hunts — stays in the server's own tables and never
+becomes an entry.
