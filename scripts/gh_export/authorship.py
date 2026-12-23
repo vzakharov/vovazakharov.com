@@ -38,11 +38,12 @@ def split_agent_footer(body: str) -> tuple[bool, str]:
     Anchored at the end, so a footer quoted mid-post stays prose rather than
     reading as a signature.
     """
-    if _REVIEW_SUMMARY.fullmatch(body.rstrip()):
-        return True, body.rstrip()
+    body = body.rstrip()
+    if _REVIEW_SUMMARY.fullmatch(body):
+        return True, body
     match = _ATTRIBUTION_FOOTER.search(body)
     if not match:
-        return False, body.rstrip()
+        return False, body
     return True, body[: match.start()].rstrip()
 
 
