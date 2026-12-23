@@ -17,13 +17,20 @@ const sold = (seq: number, room: string, owner: string): Entry => ({
   owner,
   mount: MOUNT,
 });
-const purse = (seq: number, balance: number) => ({
+const purse = (seq: number, balance: number): Entry => ({
   about: 'player',
   seq,
   player: ME.id,
   balance,
   carries: { matchbox: 1, match: 2 },
 });
+const WELCOME = {
+  news: 'welcome',
+  player: ME.id,
+  body: 'me',
+  session: 'renewed',
+  sins: 0,
+};
 const HERE = { room: '3/1/1', u: 0.5, v: 0.5, eyeAbove: 0.2, scale: 1, yaw: 0 };
 const DEATH = { news: 'death', death: { pose: HERE, by: HERE, at: 5 } };
 
@@ -33,14 +40,7 @@ async function welcomed() {
   const server = stood.server();
   server.open();
   const hello = server.said.at(-1);
-  server.tell({
-    news: 'welcome',
-    player: ME.id,
-    body: 'me',
-    session: 'renewed',
-    sins: 0,
-    gift: 100,
-  });
+  server.tell({ ...WELCOME, gift: 100 });
   server.tell({
     news: 'entries',
     entries: [sold(3, '3/1/1', ME.id), sold(4, '3/0/1', YOU), purse(5, 100)],
@@ -84,6 +84,73 @@ describe('the page’s end of the world', () => {
     server.tell({ news: 'entries', entries: [purse(6, 40)] });
     assert.equal(world.purse()?.balance, 40);
     assert.equal(world.altered(), before);
+  });
+
+  it('tells of what is spent until the page has shown it, never of what comes in', async () => {
+    const { world, server } = await welcomed();
+    assert.equal(world.told().spent, null);
+    server.tell({ news: 'entries', entries: [purse(6, 99)] });
+    server.tell({ news: 'entries', entries: [purse(7, 50)] });
+    assert.deepEqual(world.told().spent, { paid: 50, had: 100, has: 50 });
+    world.counted();
+    assert.equal(world.told().spent, null);
+    server.tell({ news: 'entries', entries: [purse(8, 150)] });
+    assert.equal(world.told().spent, null);
+  });
+
+  it('takes the first balance of a sign-in for no payment, whatever the build had', async () => {
+    const { world, server } = stoodUp(ME, [purse(5, 300)]);
+    server().open();
+    server().tell(WELCOME);
+    assert.equal(world.purse()?.balance, 300);
+    server().tell({ news: 'entries', entries: [purse(9, 120)] });
+    server().answer();
+    await settled();
+    assert.equal(world.told().spent, null);
+    server().tell({ news: 'entries', entries: [purse(10, 71)] });
+    assert.deepEqual(world.told().spent, { paid: 49, had: 120, has: 71 });
+  });
+
+  it('tells on coming back only of what was paid meanwhile', async () => {
+    const { world, latest, stop } = await welcomed();
+    const back = async (...entries: object[]) => {
+      stop();
+      world.tend();
+      latest().open();
+      latest().tell(WELCOME);
+      if (entries.length > 0) latest().tell({ news: 'entries', entries });
+      latest().answer();
+      await settled();
+      return world.told().spent;
+    };
+    assert.equal(await back(), null);
+    assert.deepEqual(await back(purse(6, 51)), { paid: 49, had: 100, has: 51 });
+  });
+
+  it('takes another player’s balance for no payment, nor shows them the last one’s', async () => {
+    const { world, server, signIn } = await welcomed();
+    server.tell({ news: 'entries', entries: [purse(6, 51)] });
+    signIn({ id: YOU, session: 'yours' });
+    assert.equal(world.told().spent, null);
+    server.tell({ ...WELCOME, player: YOU, session: 'yours' });
+    const yours = (seq: number, balance: number) => ({
+      news: 'entries',
+      entries: [{ ...purse(seq, balance), player: YOU }],
+    });
+    server.tell(yours(7, 20));
+    server.tell(yours(8, 10));
+    server.answer();
+    await settled();
+    assert.equal(world.told().spent, null);
+    server.tell(yours(9, 9));
+    assert.deepEqual(world.told().spent, { paid: 1, had: 10, has: 9 });
+  });
+
+  it('leaves a payment unshown where its player dies', async () => {
+    const { world, server } = await welcomed();
+    server.tell({ news: 'entries', entries: [purse(6, 51)] });
+    server.tell(DEATH);
+    assert.equal(world.told().spent, null);
   });
 
   it('answers each ask by its own number, with a denial or none', async () => {
@@ -136,21 +203,9 @@ describe('the page’s end of the world', () => {
       session: 'yours',
     });
     // A welcome still under way for the last one changes nothing.
-    server.tell({
-      news: 'welcome',
-      player: ME.id,
-      body: 'me',
-      session: 'late',
-      sins: 0,
-    });
+    server.tell({ ...WELCOME, session: 'late' });
     assert.equal(world.purse(), null);
-    server.tell({
-      news: 'welcome',
-      player: YOU,
-      body: 'me',
-      session: 'yours',
-      sins: 2,
-    });
+    server.tell({ ...WELCOME, player: YOU, session: 'yours', sins: 2 });
     assert.equal(world.told().sins, 2);
     server.tell({ news: 'sins', sins: 1 });
     assert.equal(world.told().sins, 1);

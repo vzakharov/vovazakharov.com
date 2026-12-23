@@ -111,9 +111,18 @@
   bottom: 5%;
 }
 
-// What a press would charge for, on a paper tag clear of the hands: its
-// corners cut on the left, where its string goes through.
+$paper: #e8d6a4;
+
+// A price's paper, its corners cut on the left, where a string goes through.
+%paper {
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 72%, 0 28%);
+  color: #2c1612;
+}
+
+// What a press would charge for, on a paper tag clear of the hands.
 .tag {
+  @extend %paper;
+
   position: fixed;
   top: 9%;
   left: 50%;
@@ -124,10 +133,8 @@
   background: radial-gradient(
     circle at 13px 50%,
     transparent 3px,
-    #e8d6a4 3.5px
+    $paper 3.5px
   );
-  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 72%, 0 28%);
-  color: #2c1612;
   font:
     600 15px / 1.4 system-ui,
     sans-serif;
@@ -187,8 +194,8 @@
   touch-action: manipulation;
 }
 
-// The day's cubles, told once near the top and gone by itself.
-.told {
+// A line told near the top.
+%told {
   position: fixed;
   top: 18%;
   left: 50%;
@@ -204,6 +211,12 @@
   text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
   pointer-events: none;
   user-select: none;
+}
+
+// One gone by itself: the day's cubles, or where a death has left the player.
+.told {
+  @extend %told;
+
   animation: told 7s ease-in-out forwards;
 }
 
@@ -216,6 +229,76 @@
   8%,
   85% {
     opacity: 1;
+  }
+}
+
+// What was just paid and what is left, where the eye read the price a moment
+// ago: a room's is paid with the offer's dialog still open, which this shows
+// over. Clear of a line told meanwhile.
+.spent {
+  @extend %told;
+
+  top: calc(18% + 28px);
+  z-index: calc(var(--mantine-z-index-modal) + 1);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.spentUp {
+  display: block;
+  animation: spent-up 0.2s ease-out;
+}
+
+// The balance over the payment, and both gone at the end.
+.spentHeld {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  animation: spent-gone 0.4s ease-in 2s forwards;
+}
+
+// Backed, so that white on a white wall still reads.
+.spentHas {
+  padding: 0 12px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 45%);
+}
+
+// The payment, on the price tag's paper, dropping off the balance.
+.spentPaid {
+  @extend %paper;
+
+  padding: 1px 12px 1px 16px;
+  background: $paper;
+  font-size: 16px;
+  text-shadow: none;
+  animation: spent-paid 1.7s ease-in forwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes spent-up {
+  0% {
+    opacity: 0;
+  }
+}
+
+@keyframes spent-gone {
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes spent-paid {
+  60% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(2em);
+    opacity: 0;
   }
 }
 

@@ -24,6 +24,7 @@ import { Inventory } from './inventory';
 import type { PillPrompt } from './pill-prompt';
 import type { QualityWay } from './quality';
 import { SaleOffer } from './sale-offer';
+import { SpentLine } from './spent-line';
 import { ToldLine } from './told-line';
 import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
@@ -320,6 +321,7 @@ export function CubeCanvas({
         copy={toldCopy}
         onThanked={world.thanked}
       />
+      {!paused && <SpentLine {...pick(offerCopy, 'cubles')} copy={toldCopy} />}
       <Atlas {...{ here, lots, touch }} copy={hints.atlas} />
       <Hint
         prompt={offer === null && !inventoryOpen ? matches : null}

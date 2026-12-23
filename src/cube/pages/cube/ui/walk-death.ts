@@ -24,10 +24,8 @@ import type { Start } from '../lib/start';
 import { type Caught, offTo } from '../lib/visitors';
 import type { Known } from './cube-mesh';
 import type { Moving } from './cube-scene-contract';
+import { isStillAsked } from './still-asked';
 import type { World } from './world';
-
-/** What a player asks of a page that moves by itself. */
-const STILL_ASKED = '(prefers-reduced-motion: reduce)';
 
 /** Seconds a player first shown the room is left in it before anything turns them round. */
 const UNAWARES = 0.9;
@@ -66,7 +64,6 @@ export type WalkDeath = {
  * in. It runs on frames, so a tab hidden under it finds it where it was left.
  */
 export function walkDeath(world: World, hooks: DeathHooks): WalkDeath {
-  const still = globalThis.matchMedia(STILL_ASKED);
   let playing: { scene: DeathScene; room: Room; t: number } | null = null;
   let stage: 'seen' | 'hit' | 'dark' | 'risen' = 'seen';
   /** The frame before, while the player lived: where the eye was, and the seconds it was there. */
@@ -91,7 +88,7 @@ export function walkDeath(world: World, hooks: DeathHooks): WalkDeath {
       pace: from === eye ? paceTo(eye) : [0, 0],
       by: isThere ? by : null,
       epochMs: Date.now(),
-      still: still.matches,
+      still: isStillAsked(),
     });
     return { scene, room: roomAt(death.pose.room), t: isThere ? 0 : -UNAWARES };
   };
