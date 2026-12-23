@@ -1,15 +1,39 @@
 {
   "total": {
-    "inputTokens": 98,
+    "inputTokens": 106,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 469402,
-    "cacheReadTokens": 10762122,
-    "outputTokens": 125649,
-    "thinkingTokens": 28636,
-    "responses": 50,
-    "costUsd": 8.4210124
+    "cacheWrite1hTokens": 488545,
+    "cacheReadTokens": 11543170,
+    "outputTokens": 130930,
+    "thinkingTokens": 29339,
+    "responses": 53,
+    "costUsd": 8.836018000000001
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-23T13:53:34.699Z",
+    "subjectLine": "feat: sound the beings, the showers and the match",
+    "parts": [
+      {
+        "hours": 24.0,
+        "grade": "senior",
+        "role": "audio-engineer",
+        "comment": "synthesised screams, fire, water, hunt and match sounds need an ear for voice and mixing, and measured levels"
+      },
+      {
+        "hours": 12.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "moving sources, timelines shared between players, piecewise rendering and an offline bench cross several slices"
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "what a hunter lets the player hear, and from how far, decides whether the hunt is fair"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -34,18 +58,18 @@
   "url": "https://claude.ai/code/session_016Z4TKqBvaEqH62j69xb8qc",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-23T13:23:27.599Z",
-  "lastResponseAt": "2026-12-23T13:52:43.413Z",
+  "lastResponseAt": "2026-12-23T13:53:41.654Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 98,
+    "inputTokens": 106,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 469402,
-    "cacheReadTokens": 10762122,
-    "outputTokens": 125649,
-    "thinkingTokens": 28636,
-    "responses": 50,
-    "costUsd": 8.4210124
+    "cacheWrite1hTokens": 488545,
+    "cacheReadTokens": 11543170,
+    "outputTokens": 130930,
+    "thinkingTokens": 29339,
+    "responses": 53,
+    "costUsd": 8.836018000000001
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,14 +83,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 98,
+      "inputTokens": 106,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 469402,
-      "cacheReadTokens": 10762122,
-      "outputTokens": 125649,
-      "thinkingTokens": 28636,
-      "responses": 50,
-      "costUsd": 8.4210124
+      "cacheWrite1hTokens": 488545,
+      "cacheReadTokens": 11543170,
+      "outputTokens": 130930,
+      "thinkingTokens": 29339,
+      "responses": 53,
+      "costUsd": 8.836018000000001
     }
   },
   "warnings": [],
@@ -82,14 +106,14 @@
         "endedAt": null,
         "contextTokens": null,
         "spend": {
-          "inputTokens": 57,
+          "inputTokens": 65,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 189928,
-          "cacheReadTokens": 5777317,
-          "outputTokens": 43101,
-          "thinkingTokens": 7552,
-          "responses": 29,
-          "costUsd": 3.5371354
+          "cacheWrite1hTokens": 209071,
+          "cacheReadTokens": 6558365,
+          "outputTokens": 48382,
+          "thinkingTokens": 8255,
+          "responses": 32,
+          "costUsd": 3.952141
         }
       },
       "rereads": {
@@ -110,8 +134,8 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 403,
+    ".md": 422,
     ".yaml": 0,
-    ".ts": 3751
+    ".ts": 3870
   }
 }

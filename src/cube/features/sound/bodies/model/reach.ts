@@ -31,9 +31,9 @@ const EDGE = 0.3;
 
 /**
  * How each thing about a body or a shower carries. The scream crosses a dozen
- * rooms, so it is followed by ear; a hunter's step not quite three, which at
- * the hunter's pace is some seven seconds' notice to whoever stands still and
- * half a minute's to whoever walks away.
+ * rooms, so it is followed by ear; a hunter's step not quite three, and it
+ * clears a room's hum some five seconds before the hunter reaches whoever
+ * stands still.
  */
 export const LAWS = {
   scream: { close: 0.85, halfAt: 2.6, carries: 14, through: 0.87 },

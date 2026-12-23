@@ -98,8 +98,6 @@ export type SoundCue =
   | { kind: 'kill' }
   | (Roomed & { kind: RoomCue });
 
-/** How many matches a new box holds. */
-
 /** Seconds the shrink is heard for. */
 export const SHRINK_SECONDS = 3;
 

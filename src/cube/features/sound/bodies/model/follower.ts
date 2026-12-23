@@ -3,7 +3,7 @@ import type { Rendering } from '@/cube/shared/lib/rendering';
 import type { Positioned, Reverberant } from '../../cues';
 
 /** Where a source is, and how it is heard there. */
-export type Placing<Strand extends string> = Positioned &
+type Placing<Strand extends string> = Positioned &
   Reverberant & {
     /** The pitch, in hertz, above which it is not heard. */
     dulledAt: number;
