@@ -303,6 +303,15 @@ So five sessions at once, and a builder may start subagents. `death` and
 - **Rooms are called by words**, a number spelt as the phones spell their names,
   with `NEXT_PUBLIC_CUBE_ROOMS` to have the numbers back. The preview bakes no
   ledger into its build, so its world is its server's alone.
+- **The rehearsal is merged** at `fb8fa0826`: `pnpm rehearse:cube` plays the
+  match, the fire, the run through portals, the shower, the hunt and the kill in
+  a browser against a local Worker, awake and with the tab shut; its frames are
+  in `docs/remove-before-merging/frames/rehearsal/`. 75 hunts a floor, worked
+  out without a picture and before the flail and the faster lunge, all ended in
+  a kill; medians from light to water, then from water to kill, in minutes:
+  floor 6 1.6 and 2.9, floor 10 4.1 and 14.4, floor 20 4.2 and 5.6, floor 30
+  10.6 and 11.4. A follower three seconds late at every door keeps up in 72
+  of 75.
 - In flight: the walk home, a film of the new attack.
 - **What comes and goes in a room stays as it is.** A room that kept its
   mannequin was begun on a remark of his and stopped on his word. The mannequins
@@ -321,8 +330,7 @@ So five sessions at once, and a builder may start subagents. `death` and
   room of a cheap floor with a match, a mannequin and a portal about to lead to
   13, off a timetable computed a day ahead by the server's own brain
   (`tmp/find-runs.ts`), which every change to how a being runs makes stale.
-- Left: the island (second wave), the dying scene's frames on the board, the
-  vet, the PR.
+- Left: the island (second wave), the vet, the PR.
 - `check:masd` is red on `happenings/staging`, which waits for his word on a
   `masd-disable promotion` marker.
 - The muthur sync offer (one commit behind) has not been made yet.
