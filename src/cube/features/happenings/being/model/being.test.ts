@@ -118,7 +118,7 @@ describe('a being', () => {
     assert.ok(nearest(0.18) < 0.03);
   });
 
-  it('keeps a foot on the ground at a walk and lands on both together at a run', () => {
+  it('keeps a foot on the ground at a walk and leaves it at a run', () => {
     const lowest = (speed: number) =>
       Array.from({ length: 40 }, (_, at) =>
         Math.min(

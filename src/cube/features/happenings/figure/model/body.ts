@@ -1,5 +1,3 @@
-import { lerp } from '@/scene/shared/lib/ease';
-
 import {
   type InRoomOf,
   minus,
@@ -17,6 +15,7 @@ import {
   bar,
   between,
   block,
+  distance,
   forward,
   heading,
   type Made,
@@ -26,10 +25,18 @@ import {
 } from '../../solid';
 
 /**
- * An arm, one stiff box from the shoulder: swung forward from hanging and
- * spread out from the body, radians, or held at a point of the room's frame.
+ * An arm: swung forward from hanging and spread out from the body, radians,
+ * its forearm bent a further `elbow` forward; or held straight out at a point
+ * of the room's frame.
  */
-export type Arm = { armSwing: number; splayed: number } | { toward: Vec3 };
+export type Arm =
+  | { armSwing: number; splayed: number; elbow?: number }
+  | { toward: Vec3 };
+
+/** A leg: its thigh swung forward from hanging, its shin bent back, radians. */
+export type Leg = { thigh: number; shinBack: number };
+
+const LEG_DOWN: Leg = { thigh: 0, shinBack: 0 };
 
 /** The left one, then the right. */
 type Pair<T> = readonly [left: T, right: T];
@@ -47,13 +54,10 @@ export type Stance = {
   headBack?: number;
   /** The body's lean forward from the hips, radians. */
   bowed: number;
-  /** How far each leg, one stiff box from the hip, is swung forward, radians. */
-  legs?: Pair<number>;
-  /**
-   * How much of their standing height the hips keep as the legs part, 0 to 1:
-   * at 0 they sink and a foot stays down, at 1 both feet leave the ground.
-   */
-  springs?: number;
+  /** Straight down where not given; the hips stand as high as they allow. */
+  legs?: Pair<Leg>;
+  /** How far the lower foot is off the ground, in body heights. */
+  lift?: number;
   /**
    * The head off its neck, `share` of the way to having the point `up` of its
    * face, in halves of its height, right before `at`.
@@ -88,6 +92,8 @@ export const reachOf = (tall: number): number => 0.62 * tall;
 const HIPS = 0.48;
 const REACH = 0.36;
 const LIMB = 0.1;
+/** How much thinner the lower half of a bent limb is, so no two faces meet. */
+const TAPER = 0.004;
 const ARM = 0.08;
 const TRUNK = { long: 0.34, wide: 0.3, deep: 0.14 } as const;
 /** The head from its face back, up, and across. */
@@ -118,9 +124,14 @@ export type Body = UpperHalf & { legs: Quad[] };
 
 const DOWN = times(UP, -1);
 
-/** How far below the hips the foot of a leg `swung` so comes, its edge included, in body heights. */
-const dropOf = (swung: number): number =>
-  HIPS * Math.cos(swung) + (LIMB / 2) * Math.abs(Math.sin(swung));
+/** How far below the hips `leg`'s foot comes, its edge included, in body heights. */
+function dropOf({ thigh, shinBack }: Leg): number {
+  const shin = thigh - shinBack;
+  return (
+    (HIPS / 2) * (Math.cos(thigh) + Math.cos(shin)) +
+    (LIMB / 2) * Math.abs(Math.sin(shin))
+  );
+}
 
 /**
  * A figure of boxes standing at `feet`, looking along `yaw`: two legs, a
@@ -137,27 +148,47 @@ export function bodyOf(
     headTilt = 0,
     headBack = 0,
     bowed,
-    legs = [0, 0],
-    springs = 0,
+    legs = [LEG_DOWN, LEG_DOWN],
+    lift = 0,
     thrown,
   }: Stance,
   { clothes, flesh }: Dress,
 ): Body {
   const ahead = forward(yaw);
   const right = forward(yaw + Math.PI / 2);
-  const sunk = Math.max(...legs.map((swung) => dropOf(swung)));
-  const stands = Math.max(sunk, lerp(sunk, HIPS, springs));
+  const stands = Math.max(...legs.map((leg) => dropOf(leg))) + lift;
   const hips = plus(feet, times(UP, stands * tall));
   const spine = tilted(UP, ahead, bowed);
   const neck = plus(hips, times(spine, TRUNK.long * tall));
-  const limb = (from: Vec3, to: Vec3, wide: number, side: Vec3): Quad[] =>
-    bar(room, [from, to], [wide * tall, wide * tall], side, clothes);
-
-  const leg = (swung: number, side: number): Quad[] => {
-    const hip = plus(hips, times(right, side * 0.075 * tall));
-    const foot = plus(hip, times(tilted(DOWN, ahead, swung), HIPS * tall));
-    return limb(foot, hip, LIMB, right);
+  /** A limb hung at `from`, each half going its `way`: one box while it is straight. */
+  const limb = (
+    from: Vec3,
+    ways: Pair<Vec3>,
+    [long, wide]: readonly [number, number],
+    side: Vec3,
+  ) => {
+    const half = (at: Vec3, way: Vec3) =>
+      plus(at, times(way, (long / 2) * tall));
+    const bend = half(from, ways[0]);
+    const end = half(bend, ways[1]);
+    const boxed = (ends: Pair<Vec3>, thick: number) =>
+      bar(room, ends, [thick * tall, thick * tall], side, clothes);
+    return {
+      end,
+      quads:
+        distance(ways[0], ways[1]) < 1e-3
+          ? boxed([end, from], wide)
+          : [...boxed([bend, from], wide), ...boxed([end, bend], wide - TAPER)],
+    };
   };
+
+  const leg = ({ thigh, shinBack }: Leg, side: number): Quad[] =>
+    limb(
+      plus(hips, times(right, side * 0.075 * tall)),
+      [tilted(DOWN, ahead, thigh), tilted(DOWN, ahead, thigh - shinBack)],
+      [HIPS, LIMB],
+      right,
+    ).quads;
 
   const held = (arm: Arm, side: number) => {
     const out = times(right, side);
@@ -165,15 +196,18 @@ export function bodyOf(
       plus(neck, times(spine, -0.04 * tall)),
       times(out, 0.19 * tall),
     );
-    const along =
-      'toward' in arm
-        ? unit(minus(arm.toward, shoulder))
-        : tilted(tilted(DOWN, ahead, arm.armSwing), out, arm.splayed);
-    const hand = plus(shoulder, times(along, REACH * tall));
-    return {
-      joints: { shoulder, hand },
-      quads: limb(shoulder, hand, ARM, ahead),
+    const reaching = (swing: number, splayed: number) =>
+      tilted(tilted(DOWN, ahead, swing), out, splayed);
+    const ways = (): Pair<Vec3> => {
+      if ('toward' in arm) {
+        const way = unit(minus(arm.toward, shoulder));
+        return [way, way];
+      }
+      const { armSwing, splayed, elbow = 0 } = arm;
+      return [reaching(armSwing, splayed), reaching(armSwing + elbow, splayed)];
     };
+    const { end: hand, quads } = limb(shoulder, ways(), [REACH, ARM], ahead);
+    return { joints: { shoulder, hand }, quads };
   };
   const left = held(arms[0], -1);
   const other = held(arms[1], 1);
