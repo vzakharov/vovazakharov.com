@@ -22,6 +22,7 @@ import { fallenAt } from '../lib/rising';
 import { type Start, startOf, writeNowhere } from '../lib/start';
 import { AccountDialog, type AccountWorded } from './account-dialog';
 import classes from './cube.module.scss';
+import { onEscape } from './escape';
 import { FrameRate } from './frame-rate';
 import { GiftLine } from './gift-line';
 import { Hint } from './hint';
@@ -178,18 +179,15 @@ export function CubeCanvas({
 
   // While the pointer is held, the browser takes Escape to free it, so the
   // menu takes a second one.
-  useEffect(() => {
-    const escape = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape' || event.repeat) return;
-      if (document.pointerLockElement !== null) return;
-      if (isHeld()) return;
-      onMenuRef.current();
-    };
-    globalThis.addEventListener('keydown', escape);
-    return () => {
-      globalThis.removeEventListener('keydown', escape);
-    };
-  }, [isHeld]);
+  useEffect(
+    () =>
+      onEscape(() => {
+        if (document.pointerLockElement !== null) return;
+        if (isHeld()) return;
+        onMenuRef.current();
+      }),
+    [isHeld],
+  );
 
   // A login, a logout or anything anybody changed redraws the rooms.
   useEffect(() => {

@@ -11,14 +11,12 @@ import { signIn } from '@/cube/features/account';
 
 import type COPY from '../config/messages/en.json';
 import { AccountDialog, type AccountWorded } from './account-dialog';
+import { onEscape } from './escape';
 import { GoogleButton } from './google-button';
 import classes from './start-menu.module.scss';
 import { useHeld } from './use-account';
 
 const PRIVACY_PATH = '/legal/privacy';
-
-/** The menu's windows, About and the account's, each holding focus while open. */
-const WINDOWS = 'dialog, [role="dialog"]';
 
 /** The span of years the credit claims, `2026` or `2026–2028`. */
 export type WithCopyrightYears = { copyrightYears: string };
@@ -52,19 +50,9 @@ export function StartMenu({
   const [accountOpen, setAccountOpen] = useState(false);
   const aboutRef = useRef<HTMLDialogElement>(null);
 
-  // Over a walk, Escape goes back to it, unless it is closing a window.
+  // Over a walk, Escape goes back to it.
   useEffect(() => {
-    if (onResume === undefined) return;
-    const escape = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape' || event.repeat) return;
-      const { target } = event;
-      if (target instanceof Element && target.closest(WINDOWS) !== null) return;
-      onResume();
-    };
-    globalThis.addEventListener('keydown', escape);
-    return () => {
-      globalThis.removeEventListener('keydown', escape);
-    };
+    return onResume === undefined ? undefined : onEscape(onResume);
   }, [onResume]);
 
   const item = (label: string, onClick: () => void) => (
