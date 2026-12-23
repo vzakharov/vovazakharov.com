@@ -2,6 +2,8 @@ export {
   happening,
   mannequinFeet,
   mannequinIn,
+  mannequinMet,
+  type NearPortals,
   playing,
   POINTS_WITHIN,
   type PortalsNear,

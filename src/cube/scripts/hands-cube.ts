@@ -1,19 +1,22 @@
 /**
  * Shoots the matchbox and what hands do with it, on the dev server: a box
- * lying on a crate, a barrel and a desk, from across the room and from arm's
- * length; one being taken, as a sheet; a match put to a mannequin,
- * on a light floor and on a dark one, as a sheet and in four frames whole; and the inventory, on a
- * desktop and on a phone. The world's answers are given here, not by a server.
+ * lying on a crate, a barrel and the floor, from across the room and from
+ * arm's length; one being taken, as a sheet; a match put to a mannequin, on a
+ * light floor and on a dark one, as a sheet and in four frames whole; one lit
+ * alone in the dark; and the inventory, on a desktop and on a phone. The
+ * world's answers are given here, not by a server.
  *
  *   pnpm hands:cube                  # all of it, to tmp/cube-hands/
- *   pnpm hands:cube --only strike    # lying, take, strike or inventory, by commas
+ *   pnpm hands:cube --only strike    # or lying, take, alone, inventory, by commas
  *   pnpm hands:cube --out <dir>      # frames there instead
  *   pnpm hands:cube --size 640x400   # that small, and several times as fast
  *   pnpm hands:cube --sheets none    # no sheets
- *   pnpm hands:cube --light 5 --dark 14   # mannequins on those floors
+ *   pnpm hands:cube --light 5 --dark 14 --unlit 43   # on those floors
  */
 
 import path from 'node:path';
+
+import { pick } from '@/kernel/shared/lib/collections';
 
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 import { themeOf } from '@/cube/entities/theme';
@@ -24,6 +27,7 @@ import {
   maze,
   mazeDoored,
   planted,
+  portalNear,
   type Pose,
   type Room,
   roomKey,
@@ -34,7 +38,12 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 import { matchboxIn } from '@/cube/features/decor';
-import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
+import {
+  mannequinFeet,
+  mannequinIn,
+  mannequinMet,
+  POINTS_WITHIN,
+} from '@/cube/features/happenings';
 import {
   type Around,
   askedOf,
@@ -64,7 +73,7 @@ import { inTurn } from '@/scene/scripts/lib/in-turn';
 const FRAMES = path.resolve(
   flag('out') ?? path.join(REPO_ROOT, 'tmp/cube-hands'),
 );
-const ONLY = (flag('only') ?? 'lying,take,strike,inventory').split(',');
+const ONLY = (flag('only') ?? 'lying,take,strike,alone,inventory').split(',');
 
 const frame = (name: string): string => path.join(FRAMES, name);
 
@@ -79,7 +88,8 @@ const FRAME = 1 / 60;
 const EVERY = 6;
 const COLUMNS = 6;
 
-const walls = mazeDoored(maze(planted.seed));
+const rolled = maze(planted.seed);
+const walls = mazeDoored(rolled);
 const roomTraits = traits(planted.seed);
 
 /** How many rooms a side a floor is searched over, at most. */
@@ -231,12 +241,15 @@ async function take({ shoot, sheet }: CubePage): Promise<void> {
 const FROM = 29_000_000 * 60;
 const [STEP, STEPS] = [900, 40];
 
-function mannequinOn(n: number): { room: Room; feet: Vec3; at: number } {
-  for (const { room, setting } of rooms(n)) {
+/** A room of floor `n` with a mannequin in it `at` an instant, and its feet. */
+function mannequinOn(n: number) {
+  for (const { setting } of rooms(n)) {
     for (let step = 0; step < STEPS; step += 1) {
       const at = FROM + step * STEP;
       const plan = mannequinIn(setting, n, at, UNALTERED.mannequins);
-      if (plan !== null) return { room, feet: mannequinFeet(plan.chance), at };
+      if (plan !== null) {
+        return { setting, feet: mannequinFeet(plan.chance), at };
+      }
     }
   }
   throw new Error(`No mannequin on floor ${String(n)}`);
@@ -255,9 +268,12 @@ const LIT = [
   { what: 'dark', n: Number(flag('dark') ?? 14) },
 ] as const;
 
-/** A match out of its box by the mannequin at `feet`, and put to it at a second, every frame of it. */
-function lightingUp(start: Pose, feet: Vec3): Player[] {
-  const around = { ...NONE_AROUND, feet };
+/**
+ * A match out of its box and struck at a second, every frame of it, by the
+ * mannequin a hand meets at `chest` or with none about.
+ */
+function lightingUp(start: Pose, chest: Vec3 | null): Player[] {
+  const around = { ...NONE_AROUND, chest };
   const played = [standingAt(start)];
   for (let frames = 0; frames < 4 / FRAME; frames += 1) {
     const was = played.at(-1) ?? standingAt(start);
@@ -275,10 +291,19 @@ function lightingUp(start: Pose, feet: Vec3): Player[] {
 async function strike(page: CubePage): Promise<void> {
   const { shoot, sheet, setClock, prompt } = page;
   await inTurn(LIT, async ({ what, n }) => {
-    const { room, feet, at } = mannequinOn(n);
+    const { setting, feet, at } = mannequinOn(n);
     await setClock(at * 1000);
-    const start = { ...eyeOn(room, feet, 0.19, 0.3), elevation: 0 };
-    const played = lightingUp(start, feet);
+    const start = { ...eyeOn(setting.room, feet, 0.19, 0.3), elevation: 0 };
+    const chest = mannequinMet(
+      {
+        setting,
+        epochNow: at,
+        portalNear: (room) => portalNear(rolled, room, POINTS_WITHIN),
+        ...pick(UNALTERED, 'mannequins'),
+      },
+      start,
+    );
+    const played = lightingUp(start, chest);
     await inTurn(PHASES, async ({ what: phase, at: when, says }) => {
       const found = played[Math.round(when / FRAME)];
       if (found === undefined) throw new Error(`No ${phase} frame`);
@@ -302,6 +327,43 @@ async function strike(page: CubePage): Promise<void> {
   });
 }
 
+/** A room of floor `n` whose lamps are dead, like those of every room it opens to. */
+function unlitOn(n: number): Room {
+  const isUnlit = (room: Room) =>
+    roomTraits.room.at(room).lamp < themeOf(n).dark;
+  for (const { room, setting } of rooms(n)) {
+    const { x, y } = room;
+    const beside = [
+      { n, x: x + 1n, y },
+      { n, x, y: y + 1n },
+      { n, x: x - 1n, y },
+      { n, x, y: y - 1n },
+    ].filter((_, side) => setting.closed[side] === false);
+    if (isUnlit(room) && beside.every((other) => isUnlit(other))) return room;
+  }
+  throw new Error(`No unlit room on floor ${String(n)}`);
+}
+
+/** An unlit room by what light it has, then by a match's. */
+async function alone({ shoot, prompt }: CubePage): Promise<void> {
+  const n = Number(flag('unlit') ?? 43);
+  const middle: Vec3 = [0.5, EYE_HEIGHT, 0.5];
+  const start = eyeOn(unlitOn(n), middle, 0.2);
+  const played = lightingUp(start, null);
+  await inTurn(
+    [
+      { what: '1-held', at: 0.8 },
+      { what: '2-lit', at: 2.5 },
+    ],
+    async ({ what, at }) => {
+      const found = played[Math.round(at / FRAME)];
+      if (found === undefined) throw new Error(`No ${what} frame`);
+      await prompt(null);
+      await shoot(frame(`alone-${what}.jpg`), ...staged(found));
+    },
+  );
+}
+
 const HAVING: Parameters<CubePage['openInventory']>[0] = {
   balance: 1840,
   carries: { matchbox: 1, match: 1 },
@@ -321,6 +383,7 @@ const PARTS: Record<string, (page: CubePage) => Promise<void>> = {
   lying,
   take,
   strike,
+  alone,
   inventory,
 };
 
