@@ -131,3 +131,9 @@ the one nearest them where nobody watches it go in.)
 > also a thought, for the board maybe: I love how what we created explores the
 > topic of consequences. There are no monsters in the labyrinth (at least not
 > currently) -- but you create ones with your actions.
+
+> oh, one more question: if one hunter kills me, will others (if any) still be
+> following me?
+
+(Answered: no, one death answers for all that hunt; one still burning is not
+hunting yet, and will come.)
