@@ -1,0 +1,169 @@
+{
+  "total": {
+    "inputTokens": 109,
+    "cacheWrite5mTokens": 501952,
+    "cacheWrite1hTokens": 430746,
+    "cacheReadTokens": 7446388,
+    "outputTokens": 98556,
+    "thinkingTokens": 36689,
+    "responses": 52,
+    "costUsd": 7.6106167
+  },
+  "estimate": {
+    "at": "2026-12-23T13:10:17.595Z",
+    "subjectLine": "feat: burnable mannequins that hunt, on a server-held cube world",
+    "parts": [
+      {
+        "hours": 16.0,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "Seven packages across server, art, sound and play need scoping, briefs, merges and one coherent build."
+      },
+      {
+        "hours": 40.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "Pathfinding across a lazily rolled maze with timed portals, a chase, hands, inventory and a death scene need someone fluent in game feel."
+      },
+      {
+        "hours": 32.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Money, atomic world changes, sessions and alarms in a Durable Object are durable state where mistakes cost players."
+      },
+      {
+        "hours": 20.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "Flames, char, running gait, shower and a frightening face are procedural figures that must read at a glance."
+      },
+      {
+        "hours": 12.0,
+        "grade": "senior",
+        "role": "audio-engineer",
+        "comment": "A looped moving scream from a formant voice, plus struck match, fire and stinger, are synthesis work."
+      },
+      {
+        "hours": 8.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "Prices, fines, the chase's speed and what counts as fair have to be tuned together."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-23T13:08:55.256Z",
+    "contextTokens": 314891,
+    "spend": {
+      "inputTokens": 72,
+      "cacheWrite5mTokens": 501952,
+      "cacheWrite1hTokens": 222156,
+      "cacheReadTokens": 3522005,
+      "outputTokens": 54835,
+      "thinkingTokens": 21262,
+      "responses": 33,
+      "costUsd": 4.2824521
+    }
+  },
+  "sessionId": "95245171-f665-5ab2-b272-e6d80a9c5e5d",
+  "branch": "claude/cube-beings-9eppm0",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/carte-blanche (but Opus, not Fable -- Fable isn't on 5.6 yet), most of it preparatory for the \"main event\" 1- shower happenings on the bathroom floor (13 -- it…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKmf9KSe3Ceu91VpVF5",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-23T13:05:18.618Z",
+  "lastResponseAt": "2026-12-23T13:16:10.640Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 51,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 430746,
+    "cacheReadTokens": 5192899,
+    "outputTokens": 65996,
+    "thinkingTokens": 29606,
+    "responses": 28,
+    "costUsd": 5.8046718
+  },
+  "subagents": {
+    "inputTokens": 58,
+    "cacheWrite5mTokens": 501952,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 2253489,
+    "outputTokens": 32560,
+    "thinkingTokens": 7083,
+    "responses": 24,
+    "costUsd": 1.8059449
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 51,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 430746,
+      "cacheReadTokens": 5192899,
+      "outputTokens": 65996,
+      "thinkingTokens": 29606,
+      "responses": 28,
+      "costUsd": 5.8046718
+    },
+    "claude-sonnet-5-6/standard": {
+      "inputTokens": 58,
+      "cacheWrite5mTokens": 501952,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 2253489,
+      "outputTokens": 32560,
+      "thinkingTokens": 7083,
+      "responses": 24,
+      "costUsd": 1.8059449
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-23T13:12:04.774Z",
+      "trigger": "auto",
+      "compactedFrom": 357241,
+      "summaryChars": 19441,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube/entities/world/model/sale.test.ts",
+        "endedAt": "2026-12-23T13:12:06.579Z",
+        "contextTokens": 117909,
+        "spend": {
+          "inputTokens": 0,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 0,
+          "cacheReadTokens": 0,
+          "outputTokens": 0,
+          "thinkingTokens": 0,
+          "responses": 0,
+          "costUsd": 0.0
+        }
+      },
+      "rereads": {
+        "calls": 7,
+        "byTool": {
+          "Read": 7
+        },
+        "estimatedTokens": 15752,
+        "estimatedUsd": 0.1578034
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 768,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 229
+  }
+}

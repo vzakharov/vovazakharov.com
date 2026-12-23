@@ -107,7 +107,13 @@ preview slot is enough.
 5. **The "bug-feature"**: striking needs a matchbox with matches left; the match
    is in the right hand and the box simply appears in the left.
 
-Answers: none yet.
+Answers, so far to the first alone, with the board's grid of floors attached:
+
+> 13/43: so this cube board part is outdated?
+
+It was: the grid predates the swaps of 7 ↔ 31 and 13 ↔ 43. Told so, and offered
+the bathroom back on 13 as a one-line swap (random jumps gather there, so more
+players would see the shower); 43 stands until he says otherwise.
 
 ## Design
 
