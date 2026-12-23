@@ -17,7 +17,6 @@ type MatchesLineProps = {
 /** The line of `prompt`, its price in cubles. */
 export function MatchesLine({ prompt, copy, cubles }: MatchesLineProps) {
   if (prompt.says === 'refused') return copy.refused[prompt.why];
-  if (prompt.says === 'strike') return copy.strike;
   return fillSlots(copy[prompt.says], {
     price: <Cubles sum={prompt.price} label={cubles} />,
   });

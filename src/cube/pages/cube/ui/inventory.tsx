@@ -8,21 +8,11 @@ import type { ReactNode } from 'react';
 import { fillSlots } from '@/kernel/shared/i18n';
 import type { WithOnClose } from '@/kernel/shared/typings';
 
-import {
-  type Carried,
-  MATCHES,
-  type Purse,
-} from '@/cube/shared/backend-protocol';
-
 import type COPY from '../config/messages/en.json';
+import { type Held, matchesOf } from '../lib/carried';
 import { Cubles } from './cubles-mark';
 
-/** How an item looks in the list, and how many it came with. */
-const KINDS: Record<Carried['item'], { mark: ReactNode; whole: number }> = {
-  matchbox: { mark: <MatchboxMark />, whole: MATCHES },
-};
-
-/** A matchbox standing open, a match out of it. */
+/** A matchbox, and a match by it. */
 function MatchboxMark() {
   return (
     <svg width="44" height="36" viewBox="0 0 44 36" aria-hidden>
@@ -38,10 +28,33 @@ function MatchboxMark() {
   );
 }
 
+type ItemProps = {
+  /** The thing drawn. */
+  mark: ReactNode;
+  name: string;
+  /** How much there is of it. */
+  left: ReactNode;
+};
+
+/** One thing carried. */
+function Item({ mark, name, left }: ItemProps) {
+  return (
+    <Group gap="md" wrap="nowrap">
+      {mark}
+      <div>
+        <Text fw={700}>{name}</Text>
+        <Text size="sm" c="dimmed">
+          {left}
+        </Text>
+      </div>
+    </Group>
+  );
+}
+
 type InventoryProps = WithOnClose & {
   opened: boolean;
-  /** What the signed-in player holds; null while nobody is signed in. */
-  purse: Purse | null;
+  /** What the signed-in player has; null while nobody is signed in. */
+  held: Held | null;
   copy: (typeof COPY)['inventory'];
   /** What cubles are called. */
   cubles: string;
@@ -50,11 +63,13 @@ type InventoryProps = WithOnClose & {
 /** What the player carries, each thing with how much of it is left, and their cubles. */
 export function Inventory({
   opened,
-  purse,
+  held,
   copy,
   cubles,
   onClose,
 }: InventoryProps) {
+  const matches = matchesOf(held);
+  const { matchbox } = copy;
   return (
     <MantineProvider forceColorScheme="dark">
       <Modal
@@ -64,32 +79,26 @@ export function Inventory({
         centered
       >
         <Stack gap="md">
-          {purse === null ? (
+          {held === null ? (
             <Text>{copy.nobody}</Text>
           ) : (
             <>
-              {purse.carried.length === 0 && <Text>{copy.empty}</Text>}
-              {purse.carried.map(({ item, left }, index) => {
-                const { mark, whole } = KINDS[item];
-                return (
-                  <Group
-                    key={`${item}/${String(index)}`}
-                    gap="md"
-                    wrap="nowrap"
-                  >
-                    {mark}
-                    <div>
-                      <Text fw={700}>{copy.items[item].name}</Text>
-                      <Text size="sm" c="dimmed">
-                        {fillSlots(copy.items[item].left, { left, whole })}
-                      </Text>
-                    </div>
-                  </Group>
-                );
-              })}
+              {matches === null ? (
+                <Text>{copy.empty}</Text>
+              ) : (
+                <Item
+                  mark={<MatchboxMark />}
+                  name={matchbox.name}
+                  left={
+                    matches === 1
+                      ? matchbox.one
+                      : fillSlots(matchbox.left, { left: matches })
+                  }
+                />
+              )}
               <Text size="sm" c="dimmed">
                 {fillSlots(copy.balance, {
-                  balance: <Cubles sum={purse.balance} label={cubles} />,
+                  balance: <Cubles sum={held.balance} label={cubles} />,
                 })}
               </Text>
             </>

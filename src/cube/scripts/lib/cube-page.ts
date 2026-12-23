@@ -78,9 +78,9 @@ export type CubePage = {
   ) => Promise<void>;
   /** Shows the matches' line `prompt`, or none, until the next call. */
   prompt: (prompt: Parameters<CubePlayHook['setMatches']>[0]) => Promise<void>;
-  /** Opens the inventory of a player holding `purse`. */
+  /** Opens the inventory of a player who has `held`. */
   openInventory: (
-    purse: Parameters<CubePlayHook['openInventory']>[0],
+    held: Parameters<CubePlayHook['openInventory']>[0],
   ) => Promise<void>;
   /** Makes the page a phone's from here on: a small upright touch screen. */
   asPhone: () => Promise<void>;
@@ -222,7 +222,7 @@ export async function withCubePage(
         );
       },
       prompt: async (prompt) => run(call('setMatches', source(prompt))),
-      openInventory: async (purse) => run(call('openInventory', source(purse))),
+      openInventory: async (held) => run(call('openInventory', source(held))),
       asPhone: async () => {
         await tab.send('Emulation.setTouchEmulationEnabled', { enabled: true });
         await tab.send('Emulation.setDeviceMetricsOverride', {

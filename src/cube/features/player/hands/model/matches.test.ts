@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Lying, Quad, Vec3 } from '@/cube/entities/world';
+import type { Quad, Vec3 } from '@/cube/entities/world';
 
 import {
   askedOf,
   type Cue,
   EYE_HEIGHT,
+  type Find,
   type Input,
   isPoised,
   type Player,
@@ -17,7 +18,12 @@ import { type Around, NOTHING, play } from '../../play';
 import { allOpen, FRAME, room, use } from '../../play.test-kit';
 import { handsOf } from './hands';
 
-const box: Lying = { room, at: [0.4, 0.16, 0.5], yaw: 0.4 };
+const matchbox: Find = {
+  room,
+  at: [0.4, 0.16, 0.5],
+  yaw: 0.4,
+  as: 'matchbox',
+};
 const feet: Vec3 = [0.35, 0, 0.5];
 
 const beside = standingAt({
@@ -60,12 +66,16 @@ const cuesOf = (played: readonly Player[]): Cue[] =>
 const holds = (quads: readonly Quad[], surface: Quad['surface']): boolean =>
   quads.some((quad) => quad.surface === surface);
 
-const withBox: Around = { ...NOTHING, box };
+const withBox: Around = { ...NOTHING, find: matchbox };
+const withMatch: Around = {
+  ...NOTHING,
+  find: { ...matchbox, as: 'match' },
+};
 const withMannequin: Around = { ...NOTHING, feet };
 
 const flick: Partial<Input> = { yawBy: 0.08 };
 
-describe('taking a matchbox', () => {
+describe('taking a find', () => {
   it('waits with its hand on the box for the world, then has it', () => {
     let asked = 0;
     const played = acted(withBox, (player) => {
@@ -81,6 +91,25 @@ describe('taking a matchbox', () => {
       assert.equal(holds(handsOf(player), 'paper'), isHeld);
     }
     assert.deepEqual(played.at(-1)?.pose, beside.pose);
+  });
+
+  it('opens it on one match, and shuts it', () => {
+    const played = acted(withBox, () => ({ told: 'done' }));
+    const matchSeen = played.map((player) => holds(handsOf(player), 'wood'));
+    const [first, last] = [
+      matchSeen.indexOf(true),
+      matchSeen.lastIndexOf(true),
+    ];
+    assert.ok((last - first) * FRAME > 1, 'long enough to be seen');
+    assert.ok(matchSeen.slice(first, last).every(Boolean));
+    assert.ok(last < played.length - 10, 'shut before it is put away');
+  });
+
+  it('is of a match alone where the player has a box', () => {
+    const played = acted(withMatch, () => ({ told: 'done' }));
+    assert.deepEqual(stagesOf(played), ['reaching', 'asking', 'raising']);
+    assert.ok(played.every((player) => !holds(handsOf(player), 'paper')));
+    assert.ok(played.some((player) => holds(handsOf(player), 'wood')));
   });
 
   it('comes away empty when refused', () => {

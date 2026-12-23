@@ -20,9 +20,11 @@
     "take": "Press E to take the matchbox: {price}",
     "takeShort": "The matchbox costs {price}, more than you have",
     "takeOut": "The matchbox costs {price}. Sign in to take it",
+    "takeMatch": "Press E to take the match: {price}",
+    "takeMatchShort": "The match costs {price}, more than you have",
     "light": "Press E to set the mannequin on fire: a fine of {price}",
     "lightShort": "The fine for setting it on fire is {price}, more than you have",
-    "strike": "Strike the match: a flick of the mouse, or E",
+    "strike": "Flick the mouse, or press E, to strike. The fine: {price}",
     "refused": {
       "signed-out": "Sign in to do that",
       "short": "You don’t have the cubles for it",
@@ -39,11 +41,10 @@
     "title": "Inventory",
     "nobody": "Sign in to carry things.",
     "empty": "You carry nothing.",
-    "items": {
-      "matchbox": {
-        "name": "Matchbox",
-        "left": "{left} of {whole} matches left"
-      }
+    "matchbox": {
+      "name": "Matchbox",
+      "one": "1 match",
+      "left": "{left} matches"
     },
     "balance": "You have {balance}",
     "close": "Close"
@@ -62,8 +63,9 @@
     },
     "matches": {
       "take": "Tap to take the matchbox: {price}",
+      "takeMatch": "Tap to take the match: {price}",
       "light": "Tap to set the mannequin on fire: a fine of {price}",
-      "strike": "Strike the match: a flick of the finger"
+      "strike": "Flick a finger to strike. The fine: {price}"
     },
     "door": {
       "open": "Tap to open the door"

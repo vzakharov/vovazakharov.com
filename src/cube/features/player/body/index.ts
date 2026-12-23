@@ -19,6 +19,7 @@ export {
   type Acting,
   askedOf,
   type Cue,
+  type Find,
   type Cued,
   type Holed,
   isPoised,
@@ -32,7 +33,7 @@ export {
   takenOf,
   type Taking,
 } from './model/player';
-export { boxedOf, pocketing, reachForBox } from './model/pocket';
+export { foundOf, pocketing, reachForFind } from './model/pocket';
 export { canPress } from './model/press';
 export {
   EYE_HEIGHT,

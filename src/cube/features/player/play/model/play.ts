@@ -19,7 +19,7 @@ import {
   type Player,
   pocketing,
   reachFor,
-  reachForBox,
+  reachForFind,
   RUN_SPEED,
   spanOf,
   standingAt,
@@ -216,8 +216,8 @@ function played(
   if (act === null && aim?.at === 'pill' && here !== null) {
     return taking(reachFor(player, here), input, dt);
   }
-  if (act === null && aim?.at === 'matchbox') {
-    return pocketing(reachForBox(player, aim.box), input, dt);
+  if (act === null && aim?.at === 'find') {
+    return pocketing(reachForFind(player, aim.find), input, dt);
   }
   if (act === null && aim?.at === 'mannequin') {
     return striking(strikeAt(player, aim.feet), input, dt);

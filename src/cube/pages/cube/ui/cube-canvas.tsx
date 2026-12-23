@@ -357,7 +357,7 @@ export function CubeCanvas({
         copy={offerCopy}
       />
       <Inventory
-        {...pick(inventory, 'opened', 'purse')}
+        {...pick(inventory, 'opened', 'held')}
         copy={inventoryCopy}
         {...pick(offerCopy, 'cubles')}
         onClose={inventory.close}

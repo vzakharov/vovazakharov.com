@@ -15,6 +15,7 @@ export {
   canTake,
   type Cue,
   EYE_HEIGHT,
+  type Find,
   type Holed,
   type Input,
   isAsking,

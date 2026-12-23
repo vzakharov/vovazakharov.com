@@ -1,7 +1,6 @@
 import { type RefObject, useCallback, useEffect, useState } from 'react';
 
-import type { Purse } from '@/cube/shared/backend-protocol';
-
+import type { Held } from '../lib/carried';
 import type { WorldLink } from '../lib/world-link';
 
 /** The key that opens what the player carries, by position as the walk's are. */
@@ -18,11 +17,11 @@ export function useInventory(
   paused: RefObject<boolean>,
 ) {
   const [opened, setOpened] = useState(false);
-  const [purse, setPurse] = useState<Purse | null>(null);
+  const [held, setHeld] = useState<Held | null>(null);
 
   const open = useCallback(() => {
     offering.current = true;
-    setPurse(link.purse());
+    setHeld(link.purse());
     setOpened(true);
     // The pointer goes free, so the mouse can reach the way out.
     if (document.pointerLockElement !== null) document.exitPointerLock();
@@ -36,7 +35,7 @@ export function useInventory(
   useEffect(
     () =>
       link.onChange(() => {
-        setPurse(link.purse());
+        setHeld(link.purse());
       }),
     [link],
   );
@@ -54,14 +53,14 @@ export function useInventory(
     };
   }, [opened, open, close, offering, paused]);
 
-  /** Opens it holding `held`, whatever the link has: for a script. */
+  /** Opens it having `having`, whatever the link has: for a script. */
   const openWith = useCallback(
-    (held: Purse | null) => {
+    (having: Held | null) => {
       open();
-      setPurse(held);
+      setHeld(having);
     },
     [open],
   );
 
-  return { opened, purse, open, openWith, close };
+  return { opened, held, open, openWith, close };
 }

@@ -2,7 +2,6 @@ import { shortTurn } from '@/cube/shared/lib/turn';
 import {
   type Doors,
   type InRoom,
-  type Lying,
   pillOn,
   type Pose,
   type Shelf,
@@ -15,33 +14,34 @@ import {
   canTouch,
   doorsFaced,
   doorwayAt,
+  type Find,
   footOf,
   type OpenDoor,
 } from '../../body';
 
 /**
- * What a press of the hand answers: the room's pill, its matchbox, the
+ * What a press of the hand answers: the room's pill, the `Find` in it, the
  * mannequin standing in it, its sign, or a closed door, opened.
  */
 export type Aim =
   | { at: 'pill' }
-  | { at: 'matchbox'; box: Lying }
+  | { at: 'find'; find: Find }
   | { at: 'mannequin'; feet: Vec3 }
   | { at: 'sign' }
   | { at: 'door'; door: OpenDoor };
 
 /**
  * What a room offers the hand besides its pill and its doors, null where it
- * has none: the sign, the matchbox lying in it, and the mannequin standing in
- * it, by its feet.
+ * has none: the sign, the matchbox or match lying in it, and the mannequin
+ * standing in it, by its feet.
  */
 export type Around = {
   sign: WallMounted | null;
-  box: Lying | null;
+  find: Find | null;
   feet: Vec3 | null;
 };
 
-export const NOTHING: Around = { sign: null, box: null, feet: null };
+export const NOTHING: Around = { sign: null, find: null, feet: null };
 
 /**
  * What a body can press in its room: the pill's shelf where the room has one,
@@ -55,12 +55,12 @@ const offGaze = (pose: Pose, { u, v }: InRoom): number =>
 
 /**
  * What a press of the hand by a body at `pose` answers, of the pill it can
- * take, the matchbox and the mannequin it can touch, the sign it can press and the closed doors it faces: the one nearest
+ * take, the find and the mannequin it can touch, the sign it can press and the closed doors it faces: the one nearest
  * its gaze, a tie going in that order; null where it reaches none.
  */
 export function aimOf(
   pose: Pose,
-  { shelf, sign, box, feet, isDoor }: Pressable,
+  { shelf, sign, find, feet, isDoor }: Pressable,
 ): Aim | null {
   const aims: Array<{ aim: Aim; off: number }> = [];
   const touchable = (aim: Aim, at: Vec3): void => {
@@ -68,7 +68,7 @@ export function aimOf(
     if (canTouch(pose, foot)) aims.push({ aim, off: offGaze(pose, foot) });
   };
   if (shelf !== null) touchable({ at: 'pill' }, pillOn(shelf).centre);
-  if (box !== null) touchable({ at: 'matchbox', box }, box.at);
+  if (find !== null) touchable({ at: 'find', find }, find.at);
   if (feet !== null) touchable({ at: 'mannequin', feet }, feet);
   if (sign !== null && canPress(pose, sign)) {
     aims.push({ aim: { at: 'sign' }, off: offGaze(pose, sign.at) });

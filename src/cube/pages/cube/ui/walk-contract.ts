@@ -1,7 +1,7 @@
-import type { Purse } from '@/cube/shared/backend-protocol';
 import type { Signed, SignKind } from '@/cube/entities/world';
 import type { Said } from '@/cube/features/player';
 
+import type { Held } from '../lib/carried';
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import type { CubeScene } from './cube-scene-contract';
 import type { PillPrompt } from './pill-prompt';
@@ -19,7 +19,7 @@ export type Walk = CubeScene & { answer: (said: Said) => void };
 export type Scripted = {
   setPill: (prompt: PillPrompt | null) => void;
   setMatches: (prompt: MatchesPrompt | null) => void;
-  openInventory: (purse: Purse | null) => void;
+  openInventory: (held: Held | null) => void;
 };
 
 /**

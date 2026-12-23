@@ -21,7 +21,9 @@ import {
   landingsSeen,
   type Lying,
   lyingAt,
+  matchAt,
   matchboxQuads,
+  matchQuads,
   maze,
   mazeDoored,
   parent,
@@ -73,20 +75,27 @@ export type SignOf = (room: Room) => Sign | null;
 
 /**
  * What the rooms drawn hold for the hand, each null where a room has none or
- * the scene has not resolved it yet: its sign, the matchbox lying in it,
- * taken or not, and its setting.
+ * the scene has not resolved it yet: its sign, where a matchbox lies in
+ * it, taken or not, and its setting.
  */
 export type Known = {
   signOf: SignOf;
-  boxOf: (room: Room) => Lying | null;
+  lyingIn: (room: Room) => Lying | null;
   settingOf: (room: Room) => Setting | null;
 };
+
+/**
+ * How what lies about for the taking looks to one player: nothing in the rooms
+ * `taken` from, and elsewhere a matchbox, or, to one who has a matchbox
+ * already, a loose match in its place. A new object whenever it changes.
+ */
+export type Finds = { taken: Altered['taken']; asMatches: boolean };
 
 export type RoomsInView = { rooms: Rooms };
 
 /**
- * One room's view: its faces, the pill taken left off its shelf and the
- * matchboxes of the rooms in `boxesGone` left out, its boards,
+ * One room's view: its faces, the pill taken left off its shelf and its
+ * `finds` lying about, its boards,
  * `stood`, a frame's moving quads where the view has their rooms, `leaf`, the
  * leaf of the door it was built open as a frame's `door` swings it,
  * `plaques`, those hanging at an instant, and the settings of the rooms whose
@@ -94,7 +103,7 @@ export type RoomsInView = { rooms: Rooms };
  */
 export type Mesh = RoomsInView &
   Known & {
-    faces: (taken: InRoomOf | null, boxesGone: Altered['taken']) => Scenery;
+    faces: (taken: InRoomOf | null, finds: Finds) => Scenery;
     stood: (moving: readonly Quad[]) => Scenery;
     leaf: (door: Ajar | null) => Quad[];
     boards: readonly Boards[];
@@ -117,6 +126,8 @@ export type Building = Selling &
   WithOnError & {
     /** The world as players have changed it, read on every frame. */
     altered: () => Altered;
+    /** Read on every frame too. */
+    finds: () => Finds;
   };
 
 const rolled = maze(planted.seed);
@@ -276,17 +287,19 @@ export async function build(
     settings.map((setting) => [roomKey(setting.room), setting]),
   );
   return {
-    faces: (taken, boxesGone) =>
+    faces: (taken, finds) =>
       pack(
         kept([
           ...faces(rolled, pose, full, holeOf, taken, owns, pillarOf, opened),
           ...posts,
           ...things,
           ...[...boxes].flatMap(([key, box]) =>
-            boxesGone.has(key)
+            finds.taken.has(key)
               ? []
               : inPlace(
-                  matchboxQuads(lyingAt(box), 1, box.room),
+                  finds.asMatches
+                    ? matchQuads(matchAt(box), 1, box.room)
+                    : matchboxQuads(lyingAt(box), 1, box.room),
                   placed(pose, box.room),
                 ),
           ),
@@ -320,7 +333,7 @@ export async function build(
               : { ...opened, angle: 0 },
           ),
     signOf: (room) => onFloor.get(roomKey(room)) ?? null,
-    boxOf: (room) => boxes.get(roomKey(room)) ?? null,
+    lyingIn: (room) => boxes.get(roomKey(room)) ?? null,
     settingOf: (room) => known.get(roomKey(room)) ?? null,
     settings,
     rooms: new Map(

@@ -26,7 +26,7 @@ export type Holed = Looking & { quarter: Quarter; shelf: Shelf };
  * `speed` is in the room sides a second of the floor landed on; a `rung` is a
  * `limb` coming down on the ladder; a `splash` is the body entering or moving
  * through water, its `strength` from 0 (a hand trailed) to 1 (falling in);
- * `matchbox` is one picked up; a `match` rasps along the striker, flares, or
+ * `matchbox` is one picked up, or a match lying loose; a `match` rasps along the striker, flares, or
  * goes out; `say` is a moment the body has something to say about.
  */
 export type Cue =
@@ -71,14 +71,20 @@ export type Taking = Holed &
   };
 
 /**
- * A body taking the matchbox `box`: `reaching` for it; `asking` the world for
- * it, its hand on it; then `raising` it to its eyes and pocketing it, or
- * `withdrawing` without it.
+ * What lies there for the taking, as whoever comes for it sees it: a
+ * `matchbox`, or, to a player who has one already, a loose `match`.
+ */
+export type Find = Lying & { as: 'matchbox' | 'match' };
+
+/**
+ * A body taking the `find`: `reaching` for it; `asking` the world for it, its
+ * hand on it; then `raising` it to its eyes, a matchbox to be opened there,
+ * and pocketing it, or `withdrawing` without it.
  */
 type Pocketing = Handling<
   'pocketing',
   'reaching' | 'asking' | 'raising' | 'withdrawing'
-> & { box: Lying };
+> & { find: Find };
 
 /**
  * A body putting a match to a mannequin at `to`: `raising` its hands;
@@ -100,7 +106,7 @@ type Striking = Handling<
 
 /**
  * What the body is in the middle of, for `actFor` seconds: `taking` its
- * room's pill; `pocketing` its matchbox; `striking` a match; `shrinking` where it stood when it swallowed, its gaze resting
+ * room's pill; `pocketing` a find; `striking` a match; `shrinking` where it stood when it swallowed, its gaze resting
  * at `yaw` and `elevation` under whatever the look does with it; `falling`
  * from `from` into the shaft at `to`; or `landing`, its knees giving, on the
  * floor below.

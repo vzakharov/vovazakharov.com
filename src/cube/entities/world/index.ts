@@ -52,6 +52,7 @@ export {
   type MatchboxAt,
   matchboxQuads,
 } from './model/matchbox';
+export { MATCH, type MatchAt, matchAt, matchQuads } from './model/match';
 export { DEEPEST_FLOOR, maze, type RolledMaze } from './model/maze';
 export {
   boardFacets,

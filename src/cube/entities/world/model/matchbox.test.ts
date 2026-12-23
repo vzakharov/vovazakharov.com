@@ -3,20 +3,32 @@ import { describe, it } from 'node:test';
 
 import { cross3, dot3, unit3, type Vec3 } from '@/gpu/shared/view';
 
+import { matchQuads } from './match';
 import { MATCHBOX, matchboxQuads } from './matchbox';
 import { minus, UP } from './quad';
 
 const room = { n: 7, x: 1n, y: 2n };
 const centre: Vec3 = [0.4, 0.2, 0.6];
 
+const drawnOut = matchboxQuads(
+  { centre, along: [1, 0, 0], up: UP },
+  1,
+  room,
+  1,
+);
 const lying = matchboxQuads({ centre, along: [1, 0, 0], up: UP }, 1, room);
 
 describe('matchboxQuads', () => {
   it('faces every quad out, its corners the way round its normal says', () => {
-    for (const { corners, normal } of lying) {
+    for (const { corners, normal } of drawnOut) {
       const [a, b, , d] = corners;
       const wound = unit3(cross3(minus(b, a), minus(d, a)));
       assert.ok(dot3(wound, normal) > 0.999);
+    }
+    for (const {
+      corners: [a],
+      normal,
+    } of lying) {
       assert.ok(dot3(minus(a, centre), normal) > 0, 'outwards');
     }
   });
@@ -30,5 +42,15 @@ describe('matchboxQuads', () => {
     assert.ok(Math.abs(spread(0) - MATCHBOX.long) < print);
     assert.ok(Math.abs(spread(1) - MATCHBOX.tall) < print);
     assert.ok(Math.abs(spread(2) - MATCHBOX.wide) < print);
+  });
+
+  it('shows one match, and only with its drawer out', () => {
+    const heads = (quads: typeof lying) =>
+      quads.filter(({ surface }) => surface === 'wood').length;
+    assert.equal(heads(lying), 0);
+    assert.equal(
+      heads(drawnOut),
+      matchQuads({ foot: centre, along: UP }, 1, room).length,
+    );
   });
 });

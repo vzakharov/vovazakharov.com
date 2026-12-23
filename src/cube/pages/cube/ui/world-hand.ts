@@ -1,9 +1,9 @@
-import type { Purse } from '@/cube/shared/backend-protocol';
 import {
   type Altered,
   fineOf,
   matchboxPriceOf,
   type Pose,
+  type Purse,
   type Room,
   roomKey,
 } from '@/cube/entities/world';
@@ -18,16 +18,20 @@ import {
   type Told,
 } from '@/cube/features/player';
 
+import { matchesOf } from '../lib/carried';
 import type { MatchesPrompt, Offered, Refusal } from '../lib/matches-prompt';
 import type { WorldLink } from '../lib/world-link';
-import type { Known } from './cube-mesh';
+import type { Finds, Known } from './cube-mesh';
 
 /** Seconds a refusal stays told. */
 const REFUSED_FOR = 4;
 
-const hasMatch = (purse: Purse | null): boolean =>
-  purse !== null &&
-  purse.carried.some(({ item, left }) => item === 'matchbox' && left > 0);
+/** The offers a press takes up. */
+const ALLOWED: ReadonlySet<Offered['says']> = new Set([
+  'take',
+  'takeMatch',
+  'light',
+]);
 
 /** What the hand offers to do at `aim`, on floor `n`, for the player holding `purse`. */
 function offered(
@@ -35,10 +39,14 @@ function offered(
   n: number,
   purse: Purse | null,
 ): Offered | null {
-  if (aim?.at === 'matchbox') {
+  if (aim?.at === 'find') {
     const price = matchboxPriceOf(n);
     if (purse === null) return { says: 'takeOut', price };
-    return { says: purse.balance < price ? 'takeShort' : 'take', price };
+    const short = purse.balance < price;
+    if (aim.find.as === 'match') {
+      return { says: short ? 'takeMatchShort' : 'takeMatch', price };
+    }
+    return { says: short ? 'takeShort' : 'take', price };
   }
   if (aim?.at === 'mannequin') {
     const price = fineOf(n);
@@ -69,6 +77,7 @@ export function worldHand(
   let question: { told: Told | null } | null = null;
   let refused: { why: Refusal; until: number } | null = null;
   let shown = 'null';
+  let lying: Finds = { taken: new Set(), asMatches: false };
 
   const altered = (): Altered => {
     const world = link.altered();
@@ -78,6 +87,15 @@ export function worldHand(
       merged = { of: world, granted, whole: { ...world, taken } };
     }
     return merged.whole;
+  };
+
+  const finds = (): Finds => {
+    const { taken } = altered();
+    const asMatches = matchesOf(link.purse()) !== null;
+    if (lying.taken !== taken || lying.asMatches !== asMatches) {
+      lying = { taken, asMatches };
+    }
+    return lying;
   };
 
   const ask = (does: 'take' | 'light', room: string): void => {
@@ -99,27 +117,35 @@ export function worldHand(
   return {
     /** The world as this player sees it: what they have just taken is gone. */
     altered,
+    /** How what lies about for the taking looks to this player, the same object until it changes. */
+    finds,
     /** What the room of `pose` offers the hand, of what the world sells or fines. */
     around: (
       pose: Pose,
-      { boxOf, settingOf }: Known,
+      { lyingIn, settingOf }: Known,
       seconds: number,
     ): Omit<Around, 'sign'> => {
-      const { taken, mannequins } = altered();
+      const { mannequins } = altered();
+      const { taken, asMatches } = finds();
       const { n, x, y } = pose;
       const room: Room = { n, x, y };
-      const setting = hasMatch(link.purse()) ? settingOf(room) : null;
+      const hasMatch = (matchesOf(link.purse()) ?? 0) > 0;
+      const setting = hasMatch ? settingOf(room) : null;
+      const lies = taken.has(roomKey(room)) ? null : lyingIn(room);
       const plan =
         setting === null ? null : mannequinIn(setting, n, seconds, mannequins);
       return {
-        box: taken.has(roomKey(room)) ? null : boxOf(room),
+        find:
+          lies === null
+            ? null
+            : { ...lies, as: asMatches ? 'match' : 'matchbox' },
         feet: plan === null ? null : mannequinFeet(plan.chance),
       };
     },
     /** Whether a press at `aim` may go ahead, as far as the player's purse goes. */
     permits: (aim: Aim | null, n: number): boolean => {
       const offer = offered(aim, n, link.purse());
-      return offer === null || offer.says === 'take' || offer.says === 'light';
+      return offer === null || ALLOWED.has(offer.says);
     },
     /** The world's answer to the act under way. */
     told: (): Told | null => question?.told ?? null,
@@ -130,7 +156,7 @@ export function worldHand(
       else if (question === null) ask(does, roomKey(player.pose));
       if (refused !== null && performance.now() > refused.until) refused = null;
       const prompt: MatchesPrompt | null = isPoised(player)
-        ? { says: 'strike' }
+        ? { says: 'strike', price: fineOf(player.pose.n) }
         : refused !== null
           ? { says: 'refused', why: refused.why }
           : isStanding(player)

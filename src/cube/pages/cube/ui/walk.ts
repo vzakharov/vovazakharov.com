@@ -260,6 +260,7 @@ export function walk(
     start,
     ...selling,
     altered: hand.altered,
+    finds: hand.finds,
     onFrame:
       input === null
         ? script.onFrame

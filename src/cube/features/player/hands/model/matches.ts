@@ -1,16 +1,18 @@
 import {
-  box,
   cross,
   dot,
   lyingAt,
+  MATCH,
+  type MatchAt,
+  matchAt,
   MATCHBOX,
   type MatchboxAt,
   matchboxQuads,
+  matchQuads,
   minus,
   plus,
   type Pose,
   type Quad,
-  type Room,
   times,
   unit,
   type Vec3,
@@ -18,7 +20,7 @@ import {
 
 import {
   type Acting,
-  boxedOf,
+  foundOf,
   handsStriking,
   isRasping,
   rise,
@@ -45,6 +47,10 @@ import {
 const BEFORE_EYES: Vec3 = [0.07, 0.004, -0.012];
 const POCKET: Vec3 = [0.045, 0.045, -0.12];
 
+/** Where the left hand comes to a drawer from, and its elbow. */
+const HELPER_FROM: Vec3 = [0.05, -0.09, -0.05];
+const HELPER_ARM: Vec3 = [0.05, -0.1, -0.05];
+
 /** Where the left hand holds the box to be struck. */
 const BOX_AT: Vec3 = [0.074, -0.014, -0.026];
 /** Where the match is held, once it is lit, to burn up. */
@@ -54,15 +60,14 @@ const LOWERED = 0.1;
 /** Where along the striker, from its middle, a stroke starts, and how far one that lights runs, in cm. */
 const STROKE = { from: -2.8, run: 6 };
 
-/** A match, in centimetres: how long, how thick, and its head. */
-const MATCH = { long: 5.4, thick: 0.24, head: 0.42, headLong: 0.7 };
-const PAINTS = { stick: 0xd8_b8_80, head: 0x8a_1a_10, char: 0x12_10_0e };
-
 /** How high a match burns, in centimetres, and how much higher as it flares. */
-const FLAME = { high: 3.4, flare: 1.1 };
+const FLAME = { high: 4, flare: 1.1 };
 
 /** How far shut a hand is on the box, its lid and floor between the pads. */
 const ON_BOX = shutAround(MATCHBOX.tall / CM);
+
+/** How far up its stick a match is pinched, in room sides. */
+const MATCH_GRIP = 0.0032;
 
 /** How far out of the pinch the box's middle is, along the fingers, in cm. */
 const BOX_OUT = 3.6;
@@ -101,8 +106,20 @@ const fromEye =
   (at: Vec3): Vec3 =>
     plus(eye, times(inAxes([ahead, right, up], at), scale));
 
+/** A match from lying as `a` to being held as `b`, `share` of the way. */
+const matchBetween = (a: MatchAt, b: MatchAt, share: number): MatchAt => ({
+  foot: partWay(a.foot, b.foot, share),
+  along: unit(partWay(a.along, b.along, share)),
+});
+
+/** A match pinched at `at` in a hand of `axes`, pointing `way` as nearly as the pinch lets it. */
+function pinched(at: Vec3, axes: Axes, way: Vec3, scale: number): MatchAt {
+  const along = squared(way, acrossPinch(axes));
+  return { foot: minus(at, times(along, MATCH_GRIP * scale)), along };
+}
+
 /**
- * The hand of a body at `pose` taking a matchbox, and the box from when the
+ * The hands of a body at `pose` taking a find, and the find from when the
  * world has let it go.
  */
 export function pocketingHand(
@@ -113,61 +130,51 @@ export function pocketingHand(
   const room = { n, x, y };
   const view = viewOf(pose);
   const from = fromEye(view, scale);
-  const { out, shut, up, down, isHeld } = boxedOf(act);
-  const lying = lyingAt(act.box);
+  const { out, shut, up, down, isHeld, helping, drawn } = foundOf(act);
+  const { find } = act;
+  const isBox = find.as === 'matchbox';
+  const [lyingBox, lyingMatch] = [lyingAt(find), matchAt(find)];
   const shoulder = from(SHOULDER);
-  /** Where the hand holds the box as it lies: its near edge. */
-  const edge = plus(
-    lying.centre,
-    times(squared(minus(shoulder, lying.centre), lying.up), BOX_OUT * CM * 0.8),
-  );
+  /** Where the hand takes hold: a box's near edge, a match's stick by its foot. */
+  const hold = isBox
+    ? plus(
+        lyingBox.centre,
+        times(
+          squared(minus(shoulder, lyingBox.centre), lyingBox.up),
+          BOX_OUT * CM * 0.8,
+        ),
+      )
+    : plus(lyingMatch.foot, times(lyingMatch.along, MATCH_GRIP));
   const raised = partWay(from(BEFORE_EYES), from(POCKET), down);
-  const at = partWay(partWay(from(POCKET), edge, out), raised, up);
+  const at = partWay(partWay(from(POCKET), hold, out), raised, up);
   const coming: Coming = {
     at,
     arm: partWay(shoulder, from(ELBOW), up),
     palm: partWay([0, -1, 0], times(view.right, -1), up),
   };
-  const quads = pinchingHand(coming, shut * ON_BOX, scale, room);
+  const quads = pinchingHand(coming, shut * (isBox ? ON_BOX : 1), scale, room);
   if (!isHeld) return quads;
-  const held = inHand(at, comingAxes(coming), scale, view);
-  return [...quads, ...matchboxQuads(boxBetween(lying, held, up), 1, room)];
-}
-
-/** A match from `foot` up `along` it, whole, burning or burnt, in a hand of a body at `scale`. */
-function matchQuads(
-  foot: Vec3,
-  along: Vec3,
-  burnt: number,
-  scale: number,
-  room: Room,
-): Quad[] {
-  const cm = scale * CM;
-  const p = squared([0.3, 0.1, 1], along);
-  const q = cross(along, p);
-  const stick = (from: number, to: number, thick: number, paint: number) =>
-    box(
-      plus(
-        plus(foot, times(along, from * cm)),
-        times(plus(p, q), (-thick / 2) * cm),
-      ),
-      [
-        times(p, thick * cm),
-        times(q, thick * cm),
-        times(along, (to - from) * cm),
-      ],
-      room,
-      'wood',
-      paint,
-    );
-  const { long, thick, head, headLong } = MATCH;
-  const neck = long - headLong;
-  const charred = neck - burnt * 1.6;
-  return [
-    ...stick(0, charred, thick, PAINTS.stick),
-    ...(burnt > 0 ? stick(charred, neck, thick * 0.9, PAINTS.char) : []),
-    ...stick(neck, long, head, burnt > 0 ? PAINTS.char : PAINTS.head),
-  ];
+  const axes = comingAxes(coming);
+  if (!isBox) {
+    const held = pinched(at, axes, view.up, scale);
+    const shown = matchBetween(lyingMatch, held, up);
+    return [...quads, ...matchQuads(shown, 1, room)];
+  }
+  const shown = boxBetween(lyingBox, inHand(at, axes, scale, view), up);
+  const boxes = matchboxQuads(shown, 1, room, drawn);
+  if (helping === 0) return [...quads, ...boxes];
+  /** The drawer's far end, which the left hand has hold of. */
+  const end = plus(
+    shown.centre,
+    times(shown.along, MATCHBOX.long * (0.46 + 0.88 * drawn)),
+  );
+  const helper: Coming = {
+    at: partWay(from(HELPER_FROM), end, helping),
+    arm: from(HELPER_ARM),
+    palm: times(view.up, -1),
+    side: 'left',
+  };
+  return [...quads, ...boxes, ...pinchingHand(helper, ON_BOX, scale, room)];
 }
 
 /** Both hands of a body at `pose` lighting a mannequin, the matchbox in the left. */
@@ -205,7 +212,7 @@ export function strikingHands(
   const onStriker = plus(
     box.centre,
     plus(
-      times(striker, (MATCHBOX.wide / 2) * scale + (MATCH.head / 2) * cm),
+      times(striker, ((MATCHBOX.wide + MATCH.head) / 2) * scale),
       times(box.along, (STROKE.from + far * STROKE.run) * cm),
     ),
   );
@@ -214,13 +221,14 @@ export function strikingHands(
   const points = unit(
     plus(times(view.up, 0.6 + 0.4 * lifted), times(view.right, lifted - 1)),
   );
+  const gripped = (MATCH.long - MATCH_GRIP) * scale;
   const matchComing: Coming = {
-    at: minus(head, times(points, MATCH.long * cm)),
+    at: minus(head, times(points, gripped)),
     arm: partWay(from([0.035, 0.05, -0.085]), from(SHOULDER), out),
     palm: partWay(times(view.right, -1), [0, -1, 0], out * 0.5),
   };
   const along = squared(points, acrossPinch(comingAxes(matchComing)));
-  const foot = minus(head, times(along, MATCH.long * cm));
+  const foot = minus(head, times(along, MATCH.long * scale));
   const burnt =
     match === 'fresh'
       ? 0
@@ -235,12 +243,12 @@ export function strikingHands(
     ...pinchingHand(boxComing, ON_BOX, scale, room),
     ...matchboxQuads(box, scale, room),
     ...pinchingHand(
-      { ...matchComing, at: plus(foot, times(along, 0.9 * cm)) },
+      { ...matchComing, at: minus(head, times(along, gripped)) },
       1,
       scale,
       room,
     ),
-    ...matchQuads(foot, along, burnt, scale, room),
+    ...matchQuads({ foot, along }, scale, room, burnt),
     ...(stage === 'poised' && isRasping(stroke)
       ? sparkQuads(head, far * 2.2 * cm, matchFor, seen)
       : []),
