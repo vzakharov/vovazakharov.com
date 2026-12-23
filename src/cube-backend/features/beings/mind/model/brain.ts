@@ -183,7 +183,7 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
   const jump = isNear
     ? null
     : bestJump(rolled, here, sets, errandTo(senses, there));
-  if (jump !== null) return throughDoor(going, jump, null);
+  if (jump !== null) return throughDoor(going, jump, heading);
   if (here.n !== there.n) return look(going, heading);
   const { course } = walkTo(going, there, quarry);
   return { course, next: { do: 'look' } };
