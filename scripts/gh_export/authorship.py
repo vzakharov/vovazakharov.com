@@ -33,7 +33,7 @@ def login_of(holder: Any, default: str = "?") -> str:
 
 
 def split_agent_footer(body: str) -> tuple[bool, str]:
-    """Whether an agent signed the post, and its body without a footer.
+    """Flag agent posts and strip the footer. Preserve review summary markers.
 
     Anchored at the end, so a footer quoted mid-post stays prose rather than
     reading as a signature.
