@@ -25,6 +25,7 @@ import subprocess
 import sys
 from typing import Dict, List, Optional, Tuple
 
+from import_codex import CODEX_PREFIX
 from lib.estimate_model import Estimate, latest, shadow_notes
 from lib.ledger_branch import BRANCH, RATES_PATH, REMOTE_REF, LedgerError, fetch, latest_row, ledger_rates, rows_at
 from lib.rows import ROOT, SESSIONS, SessionCost, parse_session_cost, read_pending_estimate, union
@@ -108,10 +109,11 @@ def running_estimate(session_id: str) -> Optional[Estimate]:
 
 
 def fix_for(session_id: str, running: Optional[str]) -> str:
-    if session_id.startswith("codex-"):
+    if session_id.startswith(CODEX_PREFIX):
         return (
             "Follow .claude/rules/costs-codex-import.md with the full export for "
-            f"{session_id[6:]}, --subject and --part. Check the word and line counts before --append."
+            f"{session_id.removeprefix(CODEX_PREFIX)}, --subject and --part. "
+            "Check the word and line counts before --append."
         )
     named = "" if session_id == running else f" --session {session_id}"
     return (
@@ -163,7 +165,7 @@ def main() -> int:
         for session_id, keys in short.items():
             print(f"{PROG}:   {session_id} lacks {', '.join(keys)}:", file=sys.stderr)
             print(f"{PROG}:     {fix_for(session_id, running)}", file=sys.stderr)
-        if any(not key.startswith("codex-") for key in short):
+        if any(not session_id.startswith(CODEX_PREFIX) for session_id in short):
             print(
                 f"{PROG}: `set` rewrites the row in the current shape; give it the parts `estimate.py show --session`"
                 " prints, and a subject where it has none.",

@@ -22,6 +22,8 @@ from lib.shape import ShapeError, camel, json_lines, read_count, read_object, re
 from lib.tally import BILLED_AT, Tally, billable_tokens, cost_of
 from lib.words import OperatorWords, count_words
 
+CODEX_PREFIX = "codex-"
+
 
 def instant(text: Optional[str], where: str) -> str:
     if not text:
@@ -154,7 +156,7 @@ def imported(text: str, prices: PriceTable, *, branch: Optional[str] = None,
     if not branch or branch.startswith("-") or run("check-ref-format", f"refs/heads/{branch}").returncode:
         raise ShapeError("Supply a valid --branch or include session_meta.payload.git.branch")
     return SessionCost(
-        session_id=f"codex-{thread}", branch=branch, cwd=None, opening_prompt=None,
+        session_id=f"{CODEX_PREFIX}{thread}", branch=branch, cwd=None, opening_prompt=None,
         prs=[] if pr is None else [pr], url=None, operator=None, first_response_at=first,
         last_response_at=last, prices_as_of=prices.as_of, claude_code_total_usd=None,
         total=total, own_turns=replace(total), subagents=Tally(), by_rate=by_rate, warnings=sorted(warnings),
