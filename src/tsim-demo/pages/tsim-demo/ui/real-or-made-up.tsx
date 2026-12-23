@@ -34,9 +34,9 @@ export function RealOrMadeUp() {
               the real net has 3,072
             </li>
             <li>
-              You: a spike that survives each neuron, picks its way out, outruns
-              the others and can turn back. A real one is used up there, and
-              fresh ones leave on every wire
+              You: a spike that survives each neuron, picks its way out and
+              outruns the others. A real one is used up there, and fresh ones
+              leave on every wire
             </li>
             <li>Collisions. Real spikes pass each other without noticing</li>
             <li>
