@@ -182,10 +182,15 @@ On the fine, asked whether 50 is right:
 > let's artefact this with some dials; same for room price (all in one artefact)
 
 The page is https://claude.ai/artifact/Q6rTu2Dz134FjB2qhZjDzN, its source
-`docs/remove-before-merging/cube-beings-9eppm0/price-dials.artifact.html`. It
-adds one dial the code has no word for yet: how much of the rooms' rise a fine
-or a matchbox follows. Until he copies a line back, `price.ts` stands as built,
-all three at 100%.
+`docs/remove-before-merging/cube-beings-9eppm0/price-dials.artifact.html`. Its
+answer:
+
+> match: 1 (I forgot I planned a full matchbox first), the rest checks out
+> nicely I think
+
+So a find costs 1 cuble on the deep floors and not 10, that having been a
+hundred matches' price; rooms and the fine stay as built, all three on the whole
+of the one curve, though a fine on half the rise was recommended to him.
 
 So:
 
@@ -251,8 +256,8 @@ from its shower with a player still behind it.
   uses to come — a match for light in a dark room — spend the same thing the
   same way. `take` adds one match, and a matchbox to whoever has none.
 - **`appreciated(base, n)`** in `entities/world` is the one price curve:
-  `max(base, round(base · 10⁷ / 8^(n − 2)))`. Room base 100, matchbox 10,
-  fine 50. The floor from which it is flat is then 10 for all three.
+  `max(base, round(base · 10⁷ / 8^(n − 2)))`. Room base 100, a match 1, fine 50.
+  The floor from which it is flat is then 10 for all three.
 - **A being is an occupant of `Rooms`**, moved by the same `move`, sent as the
   same `Presence`, drawn by the same interpolated track as a player, with an
   optional `being` part (its state and since when). Its **course** — a polyline
