@@ -51,8 +51,8 @@ All in the plan, § "Design" and § "Packages", with what each beat.
 
 - Lead's branch `claude/cube-beings-9eppm0`, base `origin/main` at `399219295`. No PR yet; the lead opens the one PR with `/pr`.
 - Plan: `docs/plans/cube-beings.in-progress.md`, whose § "Team" and § "Built, in flight, left" say what each branch holds and what is merged.
-- Merged and wired: `-world`, `-sound`, `-looks`, `-hands`, `-bought-map`, `-brain` up to `bf8849f9b` (walk home, refuge, lit match, the door that opens near a player who is online). Out: `-boxes` (`session_016Z4TKpXDAjw8q9uwokudzo`, matchboxes; the ledger's new shape comes with a migration, no reset), `-rooms` (`session_016Z4TKp6iWNkAS7mPG2T87q`, "your rooms"), `-brain` (`session_016Z4TKmeT9R8NVbAvJTvmSb`, frames of the refuge, simulations, the rename to "avenger"), and a subagent's `-spent`, which lives in this container until it pushes.
-- Preview slot 1 is being built from `2f29ae926`, page and Worker.
+- Merged and wired: everything but `-brain`'s last package (`session_016Z4TKmeT9R8NVbAvJTvmSb`: frames of the refuge, simulations, the rename to "avenger"). `-boxes`, `-rooms`, `-spent` are in, their sessions archived.
+- Preview slot 1 runs `6ea4fdbdf`, page and Worker, its world migrated and whole.
 - Gates at that head: typecheck, eslint, type-overlap, clusters, cycles, poison, fsd, knip and the tests of what changed pass; `check:masd` is red on `features/happenings/staging`, which waits for his yes to a `masd-disable promotion` marker. No full vet since `116eb9243`.
 - The chain has been played live by the operator, to his death.
 - Estimate: 148.3 senior-hours, whole session.
@@ -70,6 +70,6 @@ None armed: the review board is not published. Comments on the finder page come 
 
 ## Next step
 
-Merge `-spent`, `-boxes`, `-rooms` and the rest of `-brain` as each reports, looking at its frames, and republish slot 1 after each. Once `-boxes` is in, the finder's timetable is computed anew: rooms hold other finds. The island waits for his answer on floors 1 to 5: if no hunter may go there, none ever reaches the beach. Then a film of the attack for a pre-release `cube-beings-3`, the vet and the PR. Open with him: floors 1 to 5; the `masd-disable promotion` marker on `happenings/staging`; whether "Continue" should always lead back to where one stopped; the clip of the phones that say a name; whether showers should be rarer than one in forty rooms. His to do: delete the branch `ledger-preview`, which the session's token may not.
+Merge the rest of `-brain` when it reports, looking at its frames, and republish slot 1. The island waits for his answer on floors 1 to 5: if no hunter may go there, none ever reaches the beach. Then a film of the attack for a pre-release `cube-beings-3`, the vet and the PR. Open with him: floors 1 to 5; the `masd-disable promotion` marker on `happenings/staging`; whether "Continue" should always lead back to where one stopped; the clip of the phones that say a name; whether showers should be rarer than one in forty rooms. His to do: delete the branch `ledger-preview`, which the session's token may not.
 
 The cube board, rebuilt on this account from the repo: https://claude.ai/artifact/36hwvhrv4tJFqw8GiqGoeC. The main event's zone is `src/cube-board/app/config/cube/beings.yaml`; before the board is updated again, its live edits are synced (`pnpm board sync`).
