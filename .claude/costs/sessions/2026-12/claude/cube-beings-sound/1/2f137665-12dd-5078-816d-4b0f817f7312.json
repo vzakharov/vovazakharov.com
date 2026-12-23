@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 129,
+    "inputTokens": 204,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 525563,
-    "cacheReadTokens": 15025507,
-    "outputTokens": 142205,
-    "thinkingTokens": 30328,
-    "responses": 65,
-    "costUsd": 10.054221399999996
+    "cacheWrite1hTokens": 791725,
+    "cacheReadTokens": 24899842,
+    "outputTokens": 210109,
+    "thinkingTokens": 45702,
+    "responses": 106,
+    "costUsd": 15.516764399999994
   },
   "estimate": {
     "at": "2026-12-23T13:53:34.699Z",
@@ -52,24 +52,24 @@
   },
   "sessionId": "2f137665-12dd-5078-816d-4b0f817f7312",
   "branch": "claude/cube-beings-sound",
-  "cwd": "/home/user/vovazakharov.com/tmp/screams",
+  "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "You are the builder of the **sound** package of a larger build run by a lead session (`session_016Z4TKmf9KSe3Ceu91VpVF5`). The operator is Vova; the lead decide…",
   "prs": [],
   "url": "https://claude.ai/code/session_016Z4TKqBvaEqH62j69xb8qc",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-23T13:23:27.599Z",
-  "lastResponseAt": "2026-12-23T14:00:55.511Z",
+  "lastResponseAt": "2026-12-23T14:24:17.401Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 129,
+    "inputTokens": 204,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 525563,
-    "cacheReadTokens": 15025507,
-    "outputTokens": 142205,
-    "thinkingTokens": 30328,
-    "responses": 65,
-    "costUsd": 10.054221399999996
+    "cacheWrite1hTokens": 791725,
+    "cacheReadTokens": 24899842,
+    "outputTokens": 210109,
+    "thinkingTokens": 45702,
+    "responses": 106,
+    "costUsd": 15.516764399999994
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +83,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 129,
+      "inputTokens": 204,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 525563,
-      "cacheReadTokens": 15025507,
-      "outputTokens": 142205,
-      "thinkingTokens": 30328,
-      "responses": 65,
-      "costUsd": 10.054221399999996
+      "cacheWrite1hTokens": 791725,
+      "cacheReadTokens": 24899842,
+      "outputTokens": 210109,
+      "thinkingTokens": 45702,
+      "responses": 106,
+      "costUsd": 15.516764399999994
     }
   },
   "warnings": [],
@@ -123,20 +123,51 @@
         "estimatedUsd": 0.0
       },
       "billedUsd": null
+    },
+    {
+      "at": "2026-12-23T14:04:26.424Z",
+      "trigger": "auto",
+      "compactedFrom": 347235,
+      "summaryChars": 14898,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-23T14:24:17.401Z",
+        "contextTokens": 295436,
+        "spend": {
+          "inputTokens": 60,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 234250,
+          "cacheReadTokens": 7331581,
+          "outputTokens": 52922,
+          "thinkingTokens": 11876,
+          "responses": 33,
+          "costUsd": 4.3989962
+        }
+      },
+      "rereads": {
+        "calls": 1,
+        "byTool": {
+          "Read": 1
+        },
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 45,
+    "chat": 158,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".md": 539,
+    ".md": 566,
     ".html": 167,
     ".yaml": 0,
-    ".ts": 4004
+    ".ts": 4333
   }
 }
