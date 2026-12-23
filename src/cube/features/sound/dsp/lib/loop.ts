@@ -1,20 +1,15 @@
 import type { Timed } from '@/kernel/shared/typings';
 
-import { samplesIn } from '../../dsp';
+import type { Rendering } from '@/cube/shared/lib/rendering';
+
+import { samplesIn } from './dsp';
 
 /**
- * A stretch of sound that repeats with no seam, rendered a piece at a time so
- * that no frame waits for the whole of it. Its `seconds` divide the hour, so
- * a loop started at the clock's own place in it is the same sound for
+ * A stretch of sound that repeats with no seam. Its `seconds` divide the hour,
+ * so a loop started at the clock's own place in it is the same sound for
  * everyone, all hour.
  */
-export type Loop = Timed & {
-  rate: number;
-  /** The loop's samples; silence past what has been rendered. */
-  samples: Float32Array<ArrayBuffer>;
-  /** Renders up to `count` samples more; true once the loop is whole. */
-  render: (count: number) => boolean;
-};
+export type Loop = Timed & Rendering;
 
 /** The sample `i` of a loop `length` long, asked for in order. */
 type Drawn = (i: number, length: number) => number;

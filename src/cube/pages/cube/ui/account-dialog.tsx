@@ -57,8 +57,8 @@ const logOutToMenu = (): void => {
 };
 
 /**
- * A signed-in account: what it holds, once the world has said, the start of
- * its public ID, and the ways out — signing out, or deleting the data.
+ * A signed-in account: what it holds, once the world has said, the name
+ * its public ID is shown by, and the ways out — signing out, or deleting the data.
  */
 function SignedIn({
   account: held,

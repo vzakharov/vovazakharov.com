@@ -6,8 +6,9 @@ CREATE TABLE `entry` (
 --> statement-breakpoint
 CREATE UNIQUE INDEX `entry_seq_unique` ON `entry` (`seq`);--> statement-breakpoint
 CREATE TABLE `gift` (
-	`account` text PRIMARY KEY NOT NULL,
-	`day` integer NOT NULL
+	`account` text NOT NULL,
+	`day` integer NOT NULL,
+	PRIMARY KEY(`account`, `day`)
 );
 --> statement-breakpoint
 CREATE TABLE `place` (

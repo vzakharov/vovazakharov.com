@@ -1,4 +1,5 @@
 import {
+  type Being,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
   type Location,
@@ -9,8 +10,16 @@ import { type Pose, type Quad, roomKey } from '@/cube/entities/world';
 import type { Player } from '@/cube/features/player';
 import type { SoundCue } from '@/cube/features/sound';
 
+import type { Body } from '../lib/bodies-near';
 import { inEyeRoom } from '../lib/eye-room';
-import { footfall, MOVE_MS, moved, onFloor, shown } from '../lib/visitors';
+import {
+  footfall,
+  MOVE_MS,
+  moved,
+  onFloor,
+  shown,
+  standing,
+} from '../lib/visitors';
 import {
   type Rooms,
   seesPlayers,
@@ -40,6 +49,7 @@ const isStill = (was: Location, now: Location): boolean =>
  */
 export function visitors(world: World, hear: (cue: SoundCue) => void) {
   const tracks = new Map<string, ReturnType<typeof moved>>();
+  const beings = new Map<string, Being>();
   let ear: Pose | null = null;
   let rooms = EMPTY;
   let audible = EMPTY;
@@ -51,6 +61,8 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
   let epoch = world.epoch();
 
   const follow = ({ id, pose, step, being }: Presence): void => {
+    if (being === undefined || pose === null) beings.delete(id);
+    else beings.set(id, being);
     const room =
       pose === null
         ? undefined
@@ -84,6 +96,7 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
     if (world.epoch() === epoch) return;
     epoch = world.epoch();
     tracks.clear();
+    beings.clear();
     sent = null;
   };
   const send = (movement: Movement): void => {
@@ -148,6 +161,12 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
       audible = EMPTY;
       send({ pose: locationOf(sill), ashore: true, watch: [], listen: [] });
     },
+    /** Everybody in the rooms watched, where they are drawn. */
+    bodies: (): Body[] =>
+      [...standing(tracks, performance.now())].map((body) => {
+        const being = beings.get(body.id);
+        return being === undefined ? body : { ...body, being };
+      }),
     positions: (n: number) => onFloor(tracks.values(), n, performance.now()),
     draw: (visible: Rooms, floors: ReadonlySet<number>, seconds: number) => {
       const quads: Quad[] = [];

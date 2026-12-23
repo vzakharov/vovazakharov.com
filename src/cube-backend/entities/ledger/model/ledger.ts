@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, max, notLike, or } from 'drizzle-orm';
+import { and, asc, eq, gt, lte, max, notLike, or } from 'drizzle-orm';
 import type { DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
 import { createSelectSchema } from 'drizzle-zod';
 import type { z } from 'zod';
@@ -18,6 +18,9 @@ import { entry, gift, place, waiting } from './table';
 /** What a day's gift is, and the most a player may have and still be given it. */
 const DAILY_GIFT = 100;
 const GIFTED_UP_TO = 400;
+/** A player is given `GIFTS` of them at most in any `GIFT_DAYS` days. */
+const GIFTS = 15;
+const GIFT_DAYS = 30;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -28,7 +31,7 @@ const emptyPocket = (player: string): Pocket => ({
   about: 'player',
   player,
   balance: 0,
-  carries: [],
+  carries: {},
 });
 
 const PLACE = createSelectSchema(place, { pose: LOCATION }).omit({
@@ -100,17 +103,42 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
         .all()
         .map((row) => ENTRY.parse(row.entry)),
 
-    /** Today's gift for `account`: 0 once it was given, or while they have enough. */
-    giftFor: (account: string, now: number): number => {
-      const day = Math.floor(now / DAY_MS);
-      const given = db.select().from(gift).where(eq(gift.account, account));
-      if ((given.get()?.day ?? -1) >= day) return 0;
-      if (pocketOf(account).balance > GIFTED_UP_TO) return 0;
-      db.insert(gift)
-        .values({ account, day })
-        .onConflictDoUpdate({ target: gift.account, set: { day } })
+    /**
+     * Today's gift for `account`, 0 where none is due, and when the next may
+     * come at the earliest, for one who has had as many as they may.
+     */
+    giftFor: (
+      account: string,
+      now: number,
+    ): { cubles: number; from: number | null } => {
+      const today = Math.floor(now / DAY_MS);
+      const own = eq(gift.account, account);
+      db.delete(gift)
+        .where(and(own, lte(gift.day, today - GIFT_DAYS)))
         .run();
-      return DAILY_GIFT;
+      const days = db
+        .select()
+        .from(gift)
+        .where(own)
+        .orderBy(asc(gift.day))
+        .all()
+        .map(({ day }) => day);
+      const isDue =
+        days.length < GIFTS &&
+        !days.includes(today) &&
+        pocketOf(account).balance <= GIFTED_UP_TO;
+      if (isDue) {
+        db.insert(gift).values({ account, day: today }).run();
+        days.push(today);
+      }
+      const [oldest] = days;
+      return {
+        cubles: isDue ? DAILY_GIFT : 0,
+        from:
+          oldest !== undefined && days.length >= GIFTS
+            ? (oldest + GIFT_DAYS) * DAY_MS
+            : null,
+      };
     },
 
     /** Where `account` last was, if it ever was anywhere. */

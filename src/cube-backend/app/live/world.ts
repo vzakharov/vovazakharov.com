@@ -113,6 +113,7 @@ export class World {
       ...pick(reach, 'altered'),
       ...pick(this.#beings, 'ignite'),
       ledger: this.#ledger,
+      struck: new Map(),
       write: (writing) => {
         this.#write(writing);
       },
@@ -207,15 +208,18 @@ export class World {
     });
   }
 
-  /** Gives `account` its cubles for showing up, and answers with how many. */
-  #gift(account: string, at: number): number {
+  /** Gives `account` its cubles for showing up, and answers with what it says of them. */
+  #gift(account: string, at: number): { gift?: number; giftsFrom?: number } {
     return this.#commit(() => {
-      const gift = this.#ledger.giftFor(account, at);
-      if (gift > 0) {
+      const { cubles, from } = this.#ledger.giftFor(account, at);
+      if (cubles > 0) {
         const pocket = this.#ledger.pocketOf(account);
-        this.#write({ ...pocket, balance: pocket.balance + gift });
+        this.#write({ ...pocket, balance: pocket.balance + cubles });
       }
-      return gift;
+      return {
+        ...(cubles > 0 && { gift: cubles }),
+        ...(from !== null && { giftsFrom: from }),
+      };
     });
   }
 
@@ -238,12 +242,11 @@ export class World {
     if (death !== null) guest.send({ news: 'death', death });
     guest.greeted = false;
     if (account !== null && renewed !== null) {
-      const gift = this.#gift(account, at);
       guest.send({
         news: 'welcome',
         player: account,
         session: renewed,
-        ...(gift > 0 && { gift }),
+        ...this.#gift(account, at),
       });
     }
     const entries = this.#ledger.toldTo(account, since);

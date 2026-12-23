@@ -13,12 +13,11 @@ const PER_FLOOR = 8;
 export const appreciated = (base: number, n: number): number =>
   Math.max(base, Math.round((base * FLOOR_TWO_TIMES) / PER_FLOOR ** (n - 2)));
 
-const MATCHBOX_PRICE = 10;
+const MATCH_PRICE = 1;
 const LIGHTING_FINE = 50;
 
-/** What taking a matchbox on floor `n` costs, in whole cubles. */
-export const matchboxPriceOf = (n: number): number =>
-  appreciated(MATCHBOX_PRICE, n);
+/** What taking a match on floor `n` costs, in whole cubles, its matchbox included. */
+export const matchPriceOf = (n: number): number => appreciated(MATCH_PRICE, n);
 
 /** What setting a mannequin alight on floor `n` costs, in whole cubles. */
 export const fineOf = (n: number): number => appreciated(LIGHTING_FINE, n);

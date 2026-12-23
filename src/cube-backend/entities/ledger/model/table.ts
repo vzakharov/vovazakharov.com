@@ -1,4 +1,9 @@
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import {
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+} from 'drizzle-orm/sqlite-core';
 
 import type { Death, Entry, Location } from '@/cube/shared/backend-protocol';
 
@@ -15,11 +20,15 @@ export const entry = sqliteTable('entry', {
 
 // What only the server knows of a player.
 
-/** The UTC day each player was last given cubles, in days since the epoch. */
-export const gift = sqliteTable('gift', {
-  account: text().primaryKey(),
-  day: integer().notNull(),
-});
+/** The UTC days each player was given cubles on lately, in days since the epoch. */
+export const gift = sqliteTable(
+  'gift',
+  {
+    account: text().notNull(),
+    day: integer().notNull(),
+  },
+  ({ account, day }) => [primaryKey({ columns: [account, day] })],
+);
 
 /** Where each signed-in player last was. */
 export const place = sqliteTable('place', {

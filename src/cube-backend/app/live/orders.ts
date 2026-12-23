@@ -1,6 +1,12 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Command, Denial, Writing } from '@/cube/shared/backend-protocol';
+import {
+  type Carries,
+  type Command,
+  type Denial,
+  MATCH_BURNS_FOR,
+  type Writing,
+} from '@/cube/shared/backend-protocol';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   endsOf,
@@ -8,7 +14,7 @@ import {
   fineOf,
   holesOf,
   lotSign,
-  matchboxPriceOf,
+  matchPriceOf,
   maze,
   mazeDoored,
   parent,
@@ -46,7 +52,24 @@ export type Floor = Rules &
     /** Writes an entry of the ledger, and has whoever it concerns told of it. */
     write: (writing: Writing) => void;
     ignite: Beings['ignite'];
+    /** When each account last struck a match, in milliseconds since the epoch. */
+    struck: Map<string, number>;
   };
+
+/** How much later than it burns out a match still lights, for the wire's sake. */
+const WIRE_S = 5;
+
+/** The items that can be spent, and the word for having too few of each. */
+type Item = keyof Carries;
+const SPENT = ['match'] as const satisfies readonly Item[];
+type Spent = (typeof SPENT)[number];
+const OUT_OF: Record<Spent, Denial> = { match: 'no-match' };
+
+/** What something takes from whoever does it. */
+type Cost = {
+  cubles?: number;
+  items?: Partial<Record<Spent, number>>;
+};
 
 /** Who gives an order, from where, and when in milliseconds since the epoch. */
 type Orderer = WithPlace & AtEpoch & { account: string };
@@ -65,16 +88,30 @@ const rolledTraits = traits(planted.seed);
 const settingAt = async (room: Room): Promise<Setting> =>
   settingOf(walls, rolledTraits, room, (await holesOf(planted, [room]))(room));
 
-/** Takes `price` cubles from `account`; false, taking none, where it is short. */
+/** `carries` with `count` more of `item`, or fewer where it is negative. */
+function carrying(carries: Carries, item: Item, count: number): Carries {
+  const { [item]: held = 0, ...others } = carries;
+  const left = held + count;
+  return left > 0 ? { ...others, [item]: left } : others;
+}
+
+/** Takes `cost` from `account` whole, or says what they are short of and takes none. */
 function charged(
   { ledger, write }: Floor,
   account: string,
-  price: number,
-): boolean {
+  { cubles = 0, items = {} }: Cost,
+): Denial | null {
   const pocket = ledger.pocketOf(account);
-  if (pocket.balance < price) return false;
-  write({ ...pocket, balance: pocket.balance - price });
-  return true;
+  const { balance } = pocket;
+  let { carries } = pocket;
+  for (const item of SPENT) {
+    const count = items[item] ?? 0;
+    if ((carries[item] ?? 0) < count) return OUT_OF[item];
+    carries = carrying(carries, item, -count);
+  }
+  if (balance < cubles) return 'short';
+  write({ ...pocket, balance: balance - cubles, carries });
+  return null;
 }
 
 const apart = (a: bigint, b: bigint): bigint => (a > b ? a - b : b - a);
@@ -99,7 +136,8 @@ async function buying(room: Room, floor: Floor): Promise<Ready> {
     if (sold.has(key)) return 'sold';
     const sign = lotSign(walls, { sold, viewer: account }, room, endsOf(known));
     if (sign === null) return 'nothing-there';
-    if (!charged(floor, account, priceOf(room.n))) return 'short';
+    const denied = charged(floor, account, { cubles: priceOf(room.n) });
+    if (denied !== null) return denied;
     // The world's own mount, whatever the page's was worked out from.
     const mount = pick(sign, 'at', 'facing', 'onPost');
     write({ about: 'room', room: key, owner: account, mount });
@@ -115,17 +153,18 @@ async function taking(room: Room, floor: Floor): Promise<Ready> {
     if (!isBy(at, room)) return 'too-far';
     if (altered().taken.has(key) || !hasMatchbox(setting))
       return 'nothing-there';
-    if (ledger.pocketOf(account).carries.includes('matchbox')) return 'has-one';
-    if (!charged(floor, account, matchboxPriceOf(room.n))) return 'short';
+    const denied = charged(floor, account, { cubles: matchPriceOf(room.n) });
+    if (denied !== null) return denied;
     const pocket = ledger.pocketOf(account);
-    write({ ...pocket, carries: [...pocket.carries, 'matchbox'] });
+    const carries = carrying(pocket.carries, 'match', 1);
+    write({ ...pocket, carries: { ...carries, matchbox: 1 } });
     write({ about: 'matchbox', room: key });
     return null;
   };
 }
 
 async function lighting(room: Room, floor: Floor): Promise<Ready> {
-  const { ledger, altered, write, ignite } = floor;
+  const { altered, write, ignite, struck } = floor;
   const key = roomKey(room);
   const setting = await settingAt(room);
   return ({ account, at, epochMs }) => {
@@ -133,9 +172,10 @@ async function lighting(room: Room, floor: Floor): Promise<Ready> {
     const { mannequins } = altered();
     const standing = mannequinIn(setting, room.n, epochMs / 1000, mannequins);
     if (standing === null) return 'nothing-there';
-    if (!ledger.pocketOf(account).carries.includes('matchbox'))
-      return 'no-matchbox';
-    if (!charged(floor, account, fineOf(room.n))) return 'short';
+    const burntFor = (epochMs - (struck.get(account) ?? -Infinity)) / 1000;
+    if (burntFor > MATCH_BURNS_FOR + WIRE_S) return 'no-match';
+    const denied = charged(floor, account, { cubles: fineOf(room.n) });
+    if (denied !== null) return denied;
     write({ about: 'mannequin', room: key, beat: null });
     const { beat, chance } = standing;
     const [u, , v] = mannequinFeet(chance);
@@ -163,6 +203,13 @@ export async function readied(order: Order, floor: Floor): Promise<Ready> {
     }
     case 'light': {
       return lighting(roomAt(order.room), floor);
+    }
+    case 'strike': {
+      return ({ account, epochMs }) => {
+        const denied = charged(floor, account, { items: { match: 1 } });
+        if (denied === null) floor.struck.set(account, epochMs);
+        return denied;
+      };
     }
     case 'risen': {
       return ({ account }) => {

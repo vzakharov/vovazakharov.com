@@ -355,7 +355,8 @@ export function walk(
         nowMs,
       );
       // The rooms are out of earshot of the island.
-      if (out === null) hearing?.rooms(heard, player.pose, nowMs);
+      const near = others?.bodies() ?? [];
+      if (out === null) hearing?.rooms(heard, near, player.pose, nowMs);
     },
     now,
     onError: setFailure,

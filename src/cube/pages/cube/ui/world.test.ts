@@ -22,7 +22,7 @@ const purse = (seq: number, balance: number) => ({
   seq,
   player: ME.id,
   balance,
-  carries: ['matchbox'],
+  carries: { matchbox: 1, match: 2 },
 });
 const HERE = { room: '3/1/1', u: 0.5, v: 0.5, eyeAbove: 0.2, scale: 1, yaw: 0 };
 const DEATH = { news: 'death', death: { pose: HERE, by: HERE, at: 5 } };
@@ -59,7 +59,7 @@ describe('the page’s end of the world', () => {
     });
     assert.deepEqual(identity(), { ...ME, session: 'renewed' });
     assert.equal(world.purse()?.balance, 100);
-    assert.deepEqual(world.purse()?.carries, ['matchbox']);
+    assert.deepEqual(world.purse()?.carries, { matchbox: 1, match: 2 });
     assert.deepEqual([...(world.purse()?.holdings.keys() ?? [])], ['3/1/1']);
     assert.deepEqual([...world.altered().sold.keys()], ['3/1/1', '3/0/1']);
     assert.equal(world.told().gift, 100);
@@ -80,10 +80,10 @@ describe('the page’s end of the world', () => {
     const buying = world.ask({ do: 'buy', room: '3/0/0', mount: MOUNT });
     const taking = world.ask({ do: 'take', room: '3/0/0' });
     const [first, second] = server.said.slice(-2).map(({ ask }) => ask);
-    server.tell({ news: 'answer', ask: second, denied: 'has-one' });
+    server.tell({ news: 'answer', ask: second, denied: 'no-match' });
     server.tell({ news: 'answer', ask: first });
     assert.equal(await buying, null);
-    assert.equal(await taking, 'has-one');
+    assert.equal(await taking, 'no-match');
   });
 
   it('rejects an ask out of reach, and one the connection is lost under', async () => {

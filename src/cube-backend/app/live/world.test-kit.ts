@@ -72,6 +72,10 @@ function pageOn(join: World['join']) {
       (event): event is Extract<News, { news: Kind }> =>
         'news' in event && event.news === kind,
     );
+  const purse = () =>
+    news('entries')
+      .flatMap(({ entries }) => entries)
+      .findLast((entry) => entry.about === 'player');
   let asks = 0;
   return {
     ...guest,
@@ -87,11 +91,9 @@ function pageOn(join: World['join']) {
     },
     stand: async (room: Room): Promise<void> =>
       guest.hear(JSON.stringify({ pose: within(room) })),
-    /** The cubles it was last told it has. */
-    balance: () =>
-      news('entries')
-        .flatMap(({ entries }) => entries)
-        .findLast((entry) => entry.about === 'player')?.balance,
+    /** The cubles it was last told it has, and what it carries. */
+    balance: () => purse()?.balance,
+    carries: () => purse()?.carries,
   };
 }
 

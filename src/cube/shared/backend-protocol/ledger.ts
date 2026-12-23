@@ -3,10 +3,16 @@ import { z } from 'zod';
 import { ROOM_KEY } from './presence';
 import { BYTES_32 } from './wire';
 
-/** What a player can carry, one of each. */
-export const ITEMS = ['matchbox'] as const;
+/**
+ * What a player can carry. A matchbox is the first find's, to strike matches
+ * on: one is enough, and it is never spent. A match is every find's.
+ */
+export const ITEMS = ['matchbox', 'match'] as const;
 
-export type Item = (typeof ITEMS)[number];
+/** How many of each thing a player carries; a thing they are out of is left out. */
+const CARRIES = z.partialRecord(z.enum(ITEMS), z.number().int().positive());
+
+export type Carries = z.infer<typeof CARRIES>;
 
 const POINT = z.object({ u: z.number(), v: z.number() });
 
@@ -47,7 +53,7 @@ export const ENTRY = z.discriminatedUnion('about', [
     about: z.literal('player'),
     player: BYTES_32,
     balance: CUBLES,
-    carries: z.array(z.enum(ITEMS)),
+    carries: CARRIES,
   }),
 ]);
 

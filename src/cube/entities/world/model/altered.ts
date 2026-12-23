@@ -1,4 +1,4 @@
-import type { Entry, Item, Ledger } from '@/cube/shared/backend-protocol';
+import type { Carries, Entry, Ledger } from '@/cube/shared/backend-protocol';
 
 import type { Holdings, WithSold } from './sale';
 
@@ -54,7 +54,7 @@ export function alteredBy(ledger: Ledger): Altered {
 export type Purse = {
   balance: number;
   holdings: Holdings;
-  carries: readonly Item[];
+  carries: Carries;
 };
 
 /** What `ledger` says the player of public ID `player` has. */
@@ -65,7 +65,7 @@ export function purseOf(ledger: Ledger, player: string): Purse {
     .find((entry) => entry.player === player);
   return {
     balance: own?.balance ?? 0,
-    carries: own?.carries ?? [],
+    carries: own?.carries ?? {},
     holdings: new Map(
       entries
         .filter(isAbout('room'))

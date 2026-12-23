@@ -9,11 +9,12 @@ import {
 } from '@/cube/shared/backend-protocol';
 import { shortTurn } from '@/cube/shared/lib/turn';
 import { themeOf } from '@/cube/entities/theme';
-import { placed, planted, type Pose, type Room } from '@/cube/entities/world';
+import { planted, type Pose, type Room } from '@/cube/entities/world';
 import { walker } from '@/cube/features/happenings';
 import { EYE_HEIGHT } from '@/cube/features/player';
-import { bearingOf, type SoundCue } from '@/cube/features/sound';
+import type { SoundCue } from '@/cube/features/sound';
 
+import { heardAt } from './earshot';
 import { EARSHOT } from './watching';
 
 /** Interpolate over one send interval. Steps and room changes go out immediately. */
@@ -28,43 +29,36 @@ export function footfall(
   strength: number,
   key: string,
 ): SoundCue | null {
-  const across = source.n !== ear.n;
+  const { n, u, v, scale } = source;
+  const across = n !== ear.n;
   if (
-    Math.min(source.n, ear.n) < FIRST_AUDIBLE_FLOOR ||
-    Math.abs(source.n - ear.n) > 1 ||
+    Math.min(n, ear.n) < FIRST_AUDIBLE_FLOOR ||
+    Math.abs(n - ear.n) > 1 ||
     (!across && ear.n < FIRST_SHARED_FLOOR)
   )
     return null;
   const {
-    origin: [east, slab, south],
-    roomSide,
-  } = placed(ear, source);
-  const u = east + source.u * roomSide;
-  const v = south + source.v * roomSide;
-  const from = bearingOf(ear, ear.yaw, { u, v });
-  const height = slab - ear.eyeAbove;
-  const distance = across ? Math.hypot(from.roomsAway, height) : from.roomsAway;
+    from,
+    sideThere: side,
+    sidesOff,
+    position,
+  } = heardAt(ear, {
+    room: source,
+    at: [u, 0, v],
+  });
+  const distance = across ? sidesOff : from.roomsAway;
   if (distance >= EARSHOT) return null;
-  // Web Audio looks along negative Z, with X right and Y up.
-  const forward =
-    (u - ear.u) * Math.cos(ear.yaw) + (v - ear.v) * Math.sin(ear.yaw);
-  const tilt = Math.sin(ear.elevation);
-  const level = Math.cos(ear.elevation);
-  const { footing } = themeOf(source.n).sound;
+  const { footing } = themeOf(n).sound;
   return {
     kind: 'footfall',
     strength,
     footing,
-    scale: source.scale * roomSide,
+    scale: scale * side,
     seed: word(key),
     from: { ...from, roomsAway: distance },
     loud: across ? 0.32 : 0.55,
     spatial: {
-      position: [
-        from.rightward * from.roomsAway,
-        height * level - forward * tilt,
-        -forward * level - height * tilt,
-      ],
+      position,
       muffled: across,
     },
   };
@@ -88,6 +82,14 @@ function between({ from, to, receivedAt }: Track, now: number): Visitor {
     eyeAbove: lerp(from.eyeAbove, to.eyeAbove, share),
     scale: lerp(from.scale, to.scale, share),
   };
+}
+
+/** Everybody the page has word of, each where it is drawn. */
+export function* standing(
+  tracks: Iterable<readonly [id: string, track: Track]>,
+  now: number,
+): Generator<{ id: string; at: Visitor }> {
+  for (const [id, track] of tracks) yield { id, at: between(track, now) };
 }
 
 /** Map markers follow the same interpolation as the mannequins. */

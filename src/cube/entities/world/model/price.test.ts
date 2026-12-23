@@ -6,7 +6,7 @@ import { priceOf } from './sale';
 
 describe('appreciated', () => {
   it('charges the base from floor 10 down, whatever the base', () => {
-    for (const base of [10, 50, 100]) {
+    for (const base of [1, 50, 100]) {
       for (const n of [10, 11, 43, 66])
         assert.equal(appreciated(base, n), base);
       assert.ok(appreciated(base, 9) > base);
@@ -20,9 +20,9 @@ describe('appreciated', () => {
     );
   });
 
-  it('keeps a matchbox a tenth of a room, to the whole cuble', () => {
+  it('keeps a match a hundredth of a room, to the whole cuble', () => {
     for (let n = 1; n <= 12; n += 1) {
-      assert.ok(Math.abs(appreciated(10, n) - priceOf(n) / 10) <= 0.5);
+      assert.ok(Math.abs(appreciated(1, n) - priceOf(n) / 100) <= 0.5);
     }
   });
 
