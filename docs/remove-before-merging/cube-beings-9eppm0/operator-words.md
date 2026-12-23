@@ -210,6 +210,16 @@ So:
   policy and here: anonymous is only what is left once a player deletes their
   key.
 
+To the `sound` session, on hearing the first takes of the scream:
+
+> I want less high-pitched sounds; shift the formants too respectively, so it
+> sounds uncannier
+
+> actually give me a few options, without the ambience, just the scream itself,
+> so I can pick from
+
+Six options went to him there; the scream stays as first made until he picks.
+
 On floors 13 and 43, with the board's grid of floors attached:
 
 > 13/43: so this cube board part is outdated?
