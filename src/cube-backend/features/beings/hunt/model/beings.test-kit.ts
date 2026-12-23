@@ -83,6 +83,7 @@ export function staged(
       else stage.shown.set(id, { pose, being });
     },
     watched,
+    bodyOf: (account) => `body of ${account}`,
     kill: (account, death) => {
       stage.deaths.push({ account, death });
     },

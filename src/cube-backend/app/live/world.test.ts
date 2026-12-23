@@ -53,6 +53,7 @@ describe('saying hello', () => {
     const [welcome] = first.news('welcome');
     assert.ok(welcome !== undefined);
     assert.equal(welcome.player, ANNA);
+    assert.notEqual(welcome.body, ANNA);
     clock.now += 2 * DAY;
     const stale = page();
     assert.equal(

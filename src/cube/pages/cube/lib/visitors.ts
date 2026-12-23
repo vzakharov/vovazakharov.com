@@ -209,27 +209,51 @@ export const offTo = (
 /** How far off a being keeps its eyes on a player, in room sides. */
 const NOTICES = 4;
 
+/** `whoever`'s eye in the frame of the room of `at`, on one floor with it. */
+const pointIn = (at: Visitor, whoever: Whoever): Vec3 => {
+  const [du, dv] = offTo(at, whoever);
+  return [at.u + du, whoever.eyeAbove, at.v + dv];
+};
+
 /** Where the nearest of `players` to `at` is, in `at`'s room's frame. */
 function nearestTo(at: Visitor, players: Iterable<Whoever>): Vec3 | null {
   let nearest: Vec3 | null = null;
   let least = NOTICES;
   for (const player of players) {
     if (player.n !== at.n) continue;
-    const [du, dv] = offTo(at, player);
-    const away = Math.hypot(du, dv);
+    const point = pointIn(at, player);
+    const away = Math.hypot(point[0] - at.u, point[2] - at.v);
     if (away < least) {
-      nearest = [at.u + du, player.eyeAbove, at.v + dv];
+      nearest = point;
       least = away;
     }
   }
   return nearest;
 }
 
-/** The body `track` follows at `now`, its head on the nearest of `players` if it is a being. */
+/** Everyone a being may look at, by presence id. */
+export type Players = ReadonlyMap<string, Whoever>;
+
+/**
+ * Where `being` at `at` looks, in its room's frame: at the player it hunts,
+ * however far and whoever is nearer, and at nobody where the page cannot
+ * place them; one that hunts nobody here looks at the nearest.
+ */
+function watchedBy(
+  at: Visitor,
+  { prey }: Being,
+  players: Players,
+): Vec3 | null {
+  if (prey === undefined) return nearestTo(at, players.values());
+  const hunted = players.get(prey);
+  return hunted?.n === at.n ? pointIn(at, hunted) : null;
+}
+
+/** The body `track` follows at `now`, its head on one of `players` if it is a being. */
 export function bodyOn(
   track: Track,
   now: number,
-  players: Iterable<Whoever> = [],
+  players: Players = new Map(),
 ): Someone {
   const pose = between(track, now);
   const { u, v, eyeAbove, scale, yaw } = pose;
@@ -246,6 +270,6 @@ export function bodyOn(
       swiftness: walked.swiftness * ramp(elapsed, 4, 1.5),
     },
     being,
-    watches: being === undefined ? null : nearestTo(pose, players),
+    watches: being === undefined ? null : watchedBy(pose, being, players),
   };
 }

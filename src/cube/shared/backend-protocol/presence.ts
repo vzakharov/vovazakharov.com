@@ -63,10 +63,28 @@ export type Movement = z.infer<typeof MOVEMENT>;
  */
 export const BEING_STATES = ['lit', 'doused', 'hunting', 'lunging'] as const;
 
-/** A being's state, and when it began, in milliseconds since the epoch. */
+/** A way through a door: its wall by the room west or north of it, and into which of its two rooms. */
+export const WAY_THROUGH = z.object({
+  room: ROOM_KEY,
+  isEast: z.boolean(),
+  toward: z.union([z.literal(1), z.literal(-1)]),
+});
+
+/** A door a being goes through, its leaf beginning to swing at `opens`, in milliseconds since the epoch. */
+const PUSHED = WAY_THROUGH.extend({ opens: z.number() });
+
+export type Pushed = z.infer<typeof PUSHED>;
+
+/**
+ * A being's state, and when it began, in milliseconds since the epoch. `prey`
+ * is the presence id of the player it hunts, while that is on its floor;
+ * `doors` are those about to open before it and not yet shut behind it.
+ */
 export const BEING = z.object({
   state: z.enum(BEING_STATES),
   since: z.number(),
+  prey: z.string().optional(),
+  doors: z.array(PUSHED).optional(),
 });
 
 export type Being = z.infer<typeof BEING>;

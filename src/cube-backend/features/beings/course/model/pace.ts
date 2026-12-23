@@ -15,6 +15,8 @@ export const DOUSING = 12;
 export const LUNGE = {
   /** Room sides from its quarry, with at most one wall's opening between them, at which it goes. */
   from: 1,
+  /** How much longer than the straight line to its quarry its way may be for it to have it in sight. */
+  straight: 1.15,
   /**
    * The seconds a lunge lasts at most. It gains a quarter of a room side a
    * second on a runner, so one a room away who runs at the sight of the face

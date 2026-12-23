@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { pick } from '@/kernel/shared/lib/collections';
+import type { WithId } from '@/kernel/shared/typings';
 
 import {
   COMMAND,
@@ -39,22 +40,26 @@ const SAID = z.union([COMMAND, MOVEMENT]);
 const PLACE_KEPT_MS = 10_000;
 
 /** One socket and whoever is on it: `account` null while nobody is signed in. */
-type Guest = WithPlace & {
-  send: (event: News | Presence) => void;
-  /** Closes its socket, once the world is done with it. */
-  leave: () => void;
-  body: ReturnType<Rooms['join']>;
-  /** Whether it said hello, and so is told what changes. */
-  greeted: boolean;
-  account: string | null;
-  /** The mark of the cube key its session was opened with. */
-  mark: string | null;
-  closed: boolean;
-};
+type Guest = WithPlace &
+  WithId & {
+    send: (event: News | Presence) => void;
+    /** Closes its socket, once the world is done with it. */
+    leave: () => void;
+    /** Its body, told of by its `id`. */
+    body: ReturnType<Rooms['join']>;
+    /** Whether it said hello, and so is told what changes. */
+    greeted: boolean;
+    account: string | null;
+    /** The mark of the cube key its session was opened with. */
+    mark: string | null;
+    closed: boolean;
+  };
 
 /** A signed-in player with a socket open, or several. */
 type Player = WithPlace & {
   guests: Set<Guest>;
+  /** The one of them that moved last. */
+  mover: Guest | null;
   /** When the last move of any of them was last written down. */
   keptAt: number;
   /** Whether a death waits for them, their body gone until they rise. */
@@ -102,6 +107,7 @@ export class World {
         });
       },
       watched: (room) => this.#rooms.watched(room),
+      bodyOf: (account) => this.#players.get(account)?.mover?.id ?? null,
       kill: (account, death) => {
         this.#kill(account, death);
       },
@@ -124,10 +130,12 @@ export class World {
 
   /** Has a socket join the world; `hear` takes one message at a time, in order. */
   join(send: Guest['send'], leave: Guest['leave']) {
+    const id = crypto.randomUUID();
     const guest: Guest = {
+      id,
       send,
       leave,
-      body: this.#rooms.join(crypto.randomUUID(), send),
+      body: this.#rooms.join(id, send),
       greeted: false,
       account: null,
       mark: null,
@@ -285,6 +293,7 @@ export class World {
       guest.send({
         news: 'welcome',
         player: account,
+        body: guest.id,
         session: renewed,
         ...this.#gift(account, at),
       });
@@ -308,6 +317,7 @@ export class World {
     const death = this.#ledger.deathOf(account);
     const player = this.#players.get(account) ?? {
       guests: new Set<Guest>(),
+      mover: null,
       at: null,
       keptAt: 0,
       dead: death !== null,
@@ -326,6 +336,7 @@ export class World {
     const player = account === null ? undefined : this.#players.get(account);
     if (account === null || player === undefined) return;
     player.guests.delete(guest);
+    if (player.mover === guest) player.mover = null;
     if (player.guests.size > 0) return;
     this.#players.delete(account);
     if (player.at === null) return;
@@ -351,6 +362,7 @@ export class World {
     guest.at = at;
     if (account !== null && player !== undefined) {
       player.at = at;
+      player.mover = guest;
       const now = this.#parts.clock();
       if (crossed && now - player.keptAt >= PLACE_KEPT_MS) {
         player.keptAt = now;

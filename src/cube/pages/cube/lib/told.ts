@@ -30,6 +30,8 @@ export type Told = WithGift &
     altered: Altered;
     /** The public ID the world knows this page's player by. */
     player: string | null;
+    /** The presence id of this page's body, as a being's `prey` names it. */
+    body: string | null;
     purse: Purse | null;
   };
 
@@ -38,6 +40,7 @@ export const toldFrom = (ledger: Ledger): Told => ({
   ledger,
   altered: alteredBy(ledger),
   player: null,
+  body: null,
   purse: null,
   death: null,
   gift: null,
@@ -48,9 +51,9 @@ export const toldFrom = (ledger: Ledger): Told => ({
 export function telling(told: Told, news: News): Told {
   switch (news.news) {
     case 'welcome': {
-      const { player, gift = null, giftsFrom = null } = news;
+      const { player, body, gift = null, giftsFrom = null } = news;
       const purse = purseOf(told.ledger, player);
-      return { ...told, player, gift, giftsFrom, purse };
+      return { ...told, player, body, gift, giftsFrom, purse };
     }
     case 'entries': {
       const { ledger: before, altered, player } = told;

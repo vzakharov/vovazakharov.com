@@ -5,6 +5,7 @@ import type { WithDb } from '@/cube-backend/shared/sql';
 
 import {
   type Course,
+  doorsAt,
   endOf,
   type Life,
   sampled,
@@ -32,6 +33,8 @@ type Doing = {
   /** Puts a being before whoever watches its room, or takes it away by a null pose. */
   show: (presence: Presence) => void;
   watched: Watched;
+  /** The presence id of the body of a player who is about, else null. */
+  bodyOf: (account: string) => string | null;
   /** Called with the death of a being's quarry, once. */
   kill: (account: string, death: Death) => void;
   /** Called when a being is a mannequin again, in its own room, for good. */
@@ -100,6 +103,7 @@ export function beingsOf({
   rows,
   show,
   watched,
+  bodyOf,
   kill,
   settle,
 }: Doing & WithSenses & { rows: Rows }): Beings {
@@ -116,15 +120,33 @@ export function beingsOf({
     if (shown.delete(id)) show({ id, pose: null });
   };
 
+  /** The presence id of the player `life` hunts, on its floor at `pose`. */
+  const preyOf = (life: Life, pose: Location): string | null => {
+    const { by, quarry } = life;
+    if (!isHunting(life) || quarry === null) return null;
+    return roomAt(quarry.room).n === roomAt(pose.room).n ? bodyOf(by) : null;
+  };
+
   /** Shows `life` where somebody sees it; whether anybody does. */
-  const present = ({ id, being, plan }: Life, now: number): boolean => {
+  const present = (life: Life, now: number): boolean => {
+    const { id, being, plan } = life;
     const pose = sampled(plan.course, now);
     if (!watched(pose.room)) {
       hide(id);
       return false;
     }
     shown.add(id);
-    show({ id, pose, being });
+    const prey = preyOf(life, pose);
+    const doors = doorsAt(plan, senses.walls, now);
+    show({
+      id,
+      pose,
+      being: {
+        ...being,
+        ...(prey !== null && { prey }),
+        ...(doors.length > 0 && { doors }),
+      },
+    });
     return true;
   };
 

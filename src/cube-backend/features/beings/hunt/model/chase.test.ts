@@ -205,6 +205,7 @@ describe('a hunter', () => {
         if (isBroken) throw new Error('No room is shown');
       },
       watched: () => true,
+      bodyOf: () => null,
       kill: (account, death) => {
         stage.deaths.push({ account, death });
       },

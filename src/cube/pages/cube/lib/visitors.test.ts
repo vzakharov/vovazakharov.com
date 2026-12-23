@@ -190,12 +190,30 @@ describe('nearby walkers', () => {
     const being = { state: 'hunting', since: 0 } as const;
     const track = moved(undefined, source, 0, { being });
     const near = { ...ear, x: ear.x + 1n };
-    const { watches } = bodyOn(track, 0, [
-      { ...ear, x: ear.x + 3n },
-      near,
-      { ...source, n: 65 },
+    const players = new Map([
+      ['far', { ...ear, x: ear.x + 3n }],
+      ['near', near],
+      ['under', { ...source, n: 65 }],
     ]);
+    const { watches } = bodyOn(track, 0, players);
     assert.deepEqual(watches, [1 + near.u, near.eyeAbove, near.v - 1]);
-    assert.equal(bodyOn(moved(undefined, source, 0), 0, [near]).watches, null);
+    const player = moved(undefined, source, 0);
+    assert.equal(bodyOn(player, 0, players).watches, null);
+  });
+  it('keeps a hunter’s eyes on its prey alone, near or far', () => {
+    const far = { ...ear, x: ear.x + 9n };
+    const players = new Map([
+      ['near', ear],
+      ['far', far],
+      ['under', { ...source, n: 65 }],
+    ]);
+    const eyesOf = (prey: string) => {
+      const being = { state: 'hunting', since: 0, prey } as const;
+      const hunter = moved(undefined, source, 0, { being });
+      return bodyOn(hunter, 0, players).watches;
+    };
+    assert.deepEqual(eyesOf('far'), [9 + far.u, far.eyeAbove, far.v - 1]);
+    assert.equal(eyesOf('under'), null);
+    assert.equal(eyesOf('nobody the page knows'), null);
   });
 });
