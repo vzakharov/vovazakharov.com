@@ -42,9 +42,10 @@ In the model, the neurons a racer passes are its MLP neurons, which we call
 \emph{gates}, one per layer. A racer's push is a small extra charge at a gate. It
 tips a gate that was close to sending one more spike, plus or minus, and does
 nothing to one that was not. As in the game, the winner of a run picks the next
-word: it arrives at one of the four the model finds likeliest with nobody racing,
-a likelier one more often, and a team takes its own word when it is among them.
-We simulate three kinds of push.
+word. There is no finish line here to offer a few: a team adds the word it raced
+for, and where nobody aims, the word is drawn from all the model has, bar line
+breaks, markup and characters outside plain English text, each as likely as the
+model finds it with nobody racing. We simulate three kinds of push.
 \begin{itemize}
   \item \textbf{Well-aimed teams} know which word they want. We take the gradient
     of that word's lead over the likeliest word with respect to every unit's spike
