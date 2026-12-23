@@ -47,6 +47,7 @@ import { scripted } from './scripted';
 import { NO_PHONE } from './telephone';
 import { visitors } from './visitors';
 import type { Hooks, Walk } from './walk-contract';
+import { walkDeath } from './walk-death';
 import { walkOutside } from './walk-outside';
 import type { World } from './world';
 import { worldHand } from './world-hand';
@@ -76,6 +77,7 @@ export function walk(
     setFree,
     open,
     offering,
+    ...deathly
   }: Hooks,
 ): Walk {
   const input = play ? null : bindInput(canvas, setFailure);
@@ -171,6 +173,12 @@ export function walk(
     },
   });
 
+  const death = walkDeath(world, {
+    ...deathly,
+    taken: (at) => others?.without(at),
+    contact: () => hearing?.footfall({ kind: 'kill' }),
+  });
+
   /** A frame of the body indoors, `dt` seconds on. */
   const indoorsAt = (inside: Player, dt: number) => {
     const { pose, door } = inside;
@@ -198,6 +206,8 @@ export function walk(
       input === null
         ? script.onFrame
         : (pose, seconds, known) => {
+            const dying = death.frame(pose, seconds, known);
+            if (dying !== null) return { ...dying, taken: null };
             // An open offer holds the body still, its keys read and dropped.
             const read = input.read();
             const controls = offering() ? STILL : read;

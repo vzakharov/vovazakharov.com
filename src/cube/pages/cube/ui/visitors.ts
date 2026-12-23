@@ -11,6 +11,7 @@ import {
   type Room,
   roomAt,
   roomKey,
+  type Spotted,
 } from '@/cube/entities/world';
 import {
   type Firelight,
@@ -27,6 +28,7 @@ import {
   footfall,
   MOVE_MS,
   moved,
+  offTo,
   onFloor,
   standing,
   type Track,
@@ -70,6 +72,8 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
   let sent: Movement | null = null;
   let last = 0;
   let epoch = world.epoch();
+  /** Where a being stands that something else draws. */
+  let drawnElsewhere: Spotted | null = null;
 
   /**
    * Whether an ear in `from` keeps track of a body in `room`: a player in a
@@ -81,6 +85,14 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
     return isBeing
       ? isWatched || room.n === from.n
       : isWatched && seesPlayers(from.n, room.n);
+  };
+
+  /** Whether `track` is the being something else draws: the one within a room side of it. */
+  const isElsewhere = ({ to, being }: Track): boolean => {
+    if (drawnElsewhere === null || being === undefined) return false;
+    return (
+      to.n === drawnElsewhere.n && Math.hypot(...offTo(drawnElsewhere, to)) < 1
+    );
   };
 
   const follow = ({ id, pose, step, being }: Presence): void => {
@@ -178,6 +190,10 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
       audible = EMPTY;
       send({ pose: locationOf(sill), ashore: true, watch: [], listen: [] });
     },
+    /** Leaves the being that stands `at` to whoever else draws it. */
+    without: (at: Spotted) => {
+      drawnElsewhere = at;
+    },
     /** Everybody in the rooms watched, where they are drawn. */
     bodies: (): Body[] => [...standing(tracks, performance.now())],
     positions: (n: number) => onFloor(tracks.values(), n, performance.now()),
@@ -192,6 +208,7 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
       if (ear !== null) players.push(ear);
       for (const track of tracks.values()) {
         if (!visible.has(track.to.room) || !floors.has(track.to.n)) continue;
+        if (isElsewhere(track)) continue;
         const someone = bodyOn(track, now, players);
         quads.push(...someoneAt(someone, epochMs));
         const light = firelightOf(someone, epochMs);

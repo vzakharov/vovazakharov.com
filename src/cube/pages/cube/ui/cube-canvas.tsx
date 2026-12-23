@@ -12,74 +12,65 @@ import {
   type Signed,
   type SignKind,
 } from '@/cube/entities/world';
-import { Atlas, type AtlasCopy } from '@/cube/features/atlas';
+import { Atlas } from '@/cube/features/atlas';
 import type { InHand } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import { PLAY_QUERY } from '../lib/play';
-import { startOf } from '../lib/start';
+import { fallenAt } from '../lib/rising';
+import { type Start, startOf, writeNowhere } from '../lib/start';
 import { AccountDialog, type AccountWorded } from './account-dialog';
 import classes from './cube.module.scss';
-import type { Selling } from './cube-mesh';
 import { FrameRate } from './frame-rate';
 import { GiftLine } from './gift-line';
 import { Hint } from './hint';
+import { type HintsCopy, hintsWorded, pressHint } from './hints-worded';
 import { Inventory } from './inventory';
-import type { PillCopy, PillPrompt } from './pill-prompt';
+import type { PillPrompt } from './pill-prompt';
 import type { QualityWay } from './quality';
 import { SaleOffer } from './sale-offer';
 import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
 import { useAccount } from './use-account';
+import { useDying } from './use-dying';
 import { useInventory } from './use-inventory';
 import { usePurchase } from './use-purchase';
 import { useTold, world } from './use-world';
+import { Veil } from './veil';
 import { walk } from './walk';
 import type { Walk, Way } from './walk-contract';
 
 /** What a question's answers are pressed by, off a touch screen. */
 const KEYS = { yes: 'Y', no: 'N' };
 
-type CubeCanvasProps = AccountWorded & {
-  /** The canvas's accessible name. */
-  canvas: string;
-  /** The one line shown where the browser has no WebGPU. */
-  unsupported: string;
-  /** The floor the eye stands on, `{floor}` its number. */
-  floor: string;
-  /** The one line shown when the URL's fragment leads nowhere. */
-  nowhere: string;
-  /** The hint for each way, a sign's and a pill's taking its place first. */
-  ways: Record<Way | QualityWay, string>;
-  /** The lines shown by a pill in reach and by one in the hand. */
-  pill: PillCopy;
-  /** The lines about a matchbox, a mannequin and the match between them. */
-  matches: (typeof COPY)['matches'];
-  /** The inventory's words. */
-  inventory: (typeof COPY)['inventory'];
-  /** The line shown by a closed door the hand would open. */
-  door: (typeof COPY)['door'];
-  /** A for-sale room's sign, hint and offer. */
-  offer: Selling['copy'];
-  /** The line said when a day's cubles come in. */
-  gift: string;
-  /** Why the world did not do what the player asked. */
-  denials: (typeof COPY)['denials'];
-  /** The hints a touch screen words as taps, in place of the keys'. */
-  tapped: (typeof COPY)['tapped'];
-  /** What each part of a touch screen does, shown a while on one. */
-  controls: (typeof COPY)['controls'];
-  /** The map's names and lines. */
-  atlas: AtlasCopy;
-  /** Whether the menu is over the walk, which holds the body still. */
-  paused: boolean;
-  /**
-   * Asks for the menu: Escape pressed with the pointer free and no dialog
-   * open, or, on a touch screen, which has no Escape, its menu button.
-   */
-  onMenu: () => void;
-};
+/** Puts away nothing, before the first render has something to. */
+const NOTHING_OPEN = (): void => undefined;
+
+type CubeCanvasProps = AccountWorded &
+  HintsCopy & {
+    /** The canvas's accessible name. */
+    canvas: string;
+    /** The one line shown where the browser has no WebGPU. */
+    unsupported: string;
+    /** The floor the eye stands on, `{floor}` its number. */
+    floor: string;
+    /** The one line shown when the URL's fragment leads nowhere. */
+    nowhere: string;
+    /** The inventory's words. */
+    inventory: (typeof COPY)['inventory'];
+    /** The line said when a day's cubles come in. */
+    gift: string;
+    /** What each part of a touch screen does, shown a while on one. */
+    controls: (typeof COPY)['controls'];
+    /** Whether the menu is over the walk, which holds the body still. */
+    paused: boolean;
+    /**
+     * Asks for the menu: Escape pressed with the pointer free and no dialog
+     * open, or, on a touch screen, which has no Escape, its menu button.
+     */
+    onMenu: () => void;
+  };
 
 /** The canvas the cube draws into, filling the viewport. */
 export function CubeCanvas({
@@ -87,21 +78,15 @@ export function CubeCanvas({
   unsupported,
   floor: floorLine,
   nowhere,
-  ways,
-  pill: pillCopy,
-  matches: matchesLines,
   inventory: inventoryCopy,
-  door: doorCopy,
-  offer: offerCopy,
   account: accountCopy,
   gift: giftLine,
-  denials,
-  tapped,
   controls,
-  atlas: atlasCopy,
   paused,
   onMenu,
+  ...hintsCopy
 }: CubeCanvasProps) {
+  const { offer: offerCopy, denials, tapped } = hintsCopy;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [failure, setFailure] = useState<Error | null>(null);
   const [missing, setMissing] = useState(false);
@@ -123,6 +108,8 @@ export function CubeCanvas({
   const [toldControls, setToldControls] = useState(false);
   /** Whether the body answers the controls: awake, and no scene playing. */
   const [free, setFree] = useState(false);
+  const putAwayRef = useRef(NOTHING_OPEN);
+  const { dying, setDying, lift, isDyingRef } = useDying(putAwayRef);
   /** Whether a dialog is open, read by every frame. */
   const offeringRef = useRef(false);
   const pausedRef = useRef(paused);
@@ -130,8 +117,8 @@ export function CubeCanvas({
     offeringRef.current = still;
   }, []);
   const isHeld = useCallback(
-    () => offeringRef.current || pausedRef.current,
-    [],
+    () => offeringRef.current || pausedRef.current || isDyingRef.current,
+    [isDyingRef],
   );
   const inventory = useInventory(hold, isHeld);
   const {
@@ -153,8 +140,8 @@ export function CubeCanvas({
   const lotsRef = useRef<Lots>({ sold, viewer });
   const purchase = usePurchase(denials);
   const sceneRef = useRef<Walk | null>(null);
-  /** Counts the browser's steps through history, each a walk from its URL. */
-  const [visit, setVisit] = useState(0);
+  /** The walk under way: from `start`, or, given none, from its URL. */
+  const [visit, setVisit] = useState<{ start: Start | null }>({ start: null });
   // Stable, so the meter's window does not restart on every render here.
   const passTimes = useCallback(
     () => sceneRef.current?.passTimes() ?? null,
@@ -182,6 +169,11 @@ export function CubeCanvas({
   useEffect(() => {
     pausedRef.current = paused;
     onMenuRef.current = onMenu;
+    putAwayRef.current = () => {
+      closeOffer();
+      closeAccount();
+      closeInventory();
+    };
   });
 
   // While the pointer is held, the browser takes Escape to free it, so the
@@ -190,14 +182,14 @@ export function CubeCanvas({
     const escape = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape' || event.repeat) return;
       if (document.pointerLockElement !== null) return;
-      if (offeringRef.current || pausedRef.current) return;
+      if (isHeld()) return;
       onMenuRef.current();
     };
     globalThis.addEventListener('keydown', escape);
     return () => {
       globalThis.removeEventListener('keydown', escape);
     };
-  }, []);
+  }, [isHeld]);
 
   // A login, a logout or anything anybody changed redraws the rooms.
   useEffect(() => {
@@ -212,14 +204,21 @@ export function CubeCanvas({
     if (canvas === null) return;
     const query = new URLSearchParams(globalThis.location.search);
     let live = true;
-    startOf(query, globalThis.location.hash.slice(1))
-      .then((start) => {
+    const starting = async (): Promise<Start | null> => {
+      if (visit.start !== null) return visit.start;
+      const death = world.death();
+      return death === null
+        ? startOf(query, globalThis.location.hash.slice(1))
+        : fallenAt(death);
+    };
+    starting()
+      .then(async (start) => {
         if (!live) return;
         if (start === null) {
           setLost(true);
           return;
         }
-        sceneRef.current = walk(
+        const begun = walk(
           canvas,
           start,
           query.has(PLAY_QUERY),
@@ -244,13 +243,20 @@ export function CubeCanvas({
               setOffer(signed);
             },
             offering: isHeld,
+            setDying,
+            rise: (from) => {
+              writeNowhere();
+              setVisit({ start: from });
+            },
           },
         );
+        sceneRef.current = begun;
+        await lift(begun);
       })
       .catch(setFailure);
     // Back from a portal's far side leads to where the walk went through it.
     const revisit = (): void => {
-      setVisit((count) => count + 1);
+      setVisit({ start: null });
     };
     globalThis.addEventListener('popstate', revisit);
     return () => {
@@ -259,29 +265,11 @@ export function CubeCanvas({
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, [offerCopy, visit, openInventory, isHeld]);
+  }, [offerCopy, visit, openInventory, isHeld, setDying, lift]);
 
   if (lost) return <p className={classes['notice']}>{nowhere}</p>;
   if (missing) return <p className={classes['notice']}>{unsupported}</p>;
-  const matchesCopy = { ...matchesLines, refused: denials };
-  // A phone has no Shift, so the run's key goes untold on one.
-  const hints = touch
-    ? {
-        ways: { ...ways, ...tapped.ways, run: '' },
-        pill: { ...pillCopy, ...tapped.pill },
-        matches: { ...matchesCopy, ...tapped.matches },
-        door: { ...doorCopy, ...tapped.door },
-        offer: { ...offerCopy, ...tapped.offer },
-        atlas: { ...atlasCopy, ...tapped.atlas },
-      }
-    : {
-        ways,
-        pill: pillCopy,
-        matches: matchesCopy,
-        door: doorCopy,
-        offer: offerCopy,
-        atlas: atlasCopy,
-      };
+  const hints = hintsWorded(touch, hintsCopy);
   /** The offer as it now stands: its room may have been sold while it is open. */
   const standing = (): Signed | null => {
     if (offer === null) return null;
@@ -290,27 +278,28 @@ export function CubeCanvas({
     const kind = isViewers({ sold, viewer }, key) ? 'yours' : 'theirs';
     return { ...offer, sign: { ...offer.sign, kind } };
   };
-  /** The line for what a press does where no pill is in question. */
-  const pressHint =
-    inReach === 'yours'
-      ? hints.offer.hintYours
-      : inReach === 'theirs'
-        ? hints.offer.hintTheirs
-        : inReach === null
-          ? door
-            ? hints.door.open
-            : way === null
-              ? ''
-              : hints.ways[way]
-          : hints.offer.hint;
+  const drawn = (
+    <canvas
+      ref={canvasRef}
+      className={classes['cube']}
+      aria-label={label}
+      tabIndex={0}
+    />
+  );
+  const veil = <Veil {...{ dying }} />;
+  // Nothing stands between a player and their death.
+  if (dying === 'seen' || dying === 'dark') {
+    return (
+      <>
+        {drawn}
+        {veil}
+      </>
+    );
+  }
   return (
     <>
-      <canvas
-        ref={canvasRef}
-        className={classes['cube']}
-        aria-label={label}
-        tabIndex={0}
-      />
+      {drawn}
+      {veil}
       {floor !== null && (
         <p className={classes['floor']} aria-live="polite">
           {fillSlots(floorLine, { floor })}
@@ -344,7 +333,7 @@ export function CubeCanvas({
           sceneRef.current?.answer(said);
         }}
       >
-        {offer === null ? pressHint : ''}
+        {offer === null ? pressHint(hints, { inReach, atDoor: door, way }) : ''}
       </Hint>
       {touch && !toldControls && free && (
         <TouchControls

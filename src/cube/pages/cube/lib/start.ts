@@ -37,6 +37,10 @@ export type Start = Posed &
     ashore: 'asleep' | 'awake' | null;
   };
 
+/** Whether a script opened the page, by the URL. */
+export const isScripted = (): boolean =>
+  new URLSearchParams(globalThis.location.search).has(PLAY_QUERY);
+
 /**
  * Whether the URL already says where the walk starts — a script's `?play`, a
  * cheat, or any fragment — so the start menu is passed by.
@@ -118,6 +122,11 @@ export const followPlanted = (
     writeFragment,
     onError,
   );
+
+/** Makes the URL say nothing of where a walk starts, as when the page is first opened. */
+export const writeNowhere = (): void => {
+  globalThis.history.replaceState(null, '', globalThis.location.pathname);
+};
 
 /** Makes the URL say the walk has woken on the island. */
 export const writeAwake = (): void => {
