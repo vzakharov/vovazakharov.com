@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 436,
-    "cacheWrite5mTokens": 501952,
-    "cacheWrite1hTokens": 1656392,
-    "cacheReadTokens": 51048299,
-    "outputTokens": 320831,
-    "thinkingTokens": 89780,
-    "responses": 227,
-    "costUsd": 30.5829749
+    "inputTokens": 539,
+    "cacheWrite5mTokens": 729740,
+    "cacheWrite1hTokens": 1820918,
+    "cacheReadTokens": 58556522,
+    "outputTokens": 360973,
+    "thinkingTokens": 97297,
+    "responses": 277,
+    "costUsd": 34.078043500000014
   },
   "estimate": {
     "at": "2026-12-23T13:10:17.595Z",
@@ -76,49 +76,49 @@
   "url": "https://claude.ai/code/session_016Z4TKmf9KSe3Ceu91VpVF5",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-23T13:05:18.618Z",
-  "lastResponseAt": "2026-12-23T14:48:07.056Z",
+  "lastResponseAt": "2026-12-23T14:52:15.741Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 378,
+    "inputTokens": 405,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1656392,
-    "cacheReadTokens": 48794810,
-    "outputTokens": 288271,
-    "thinkingTokens": 82697,
-    "responses": 203,
-    "costUsd": 28.777030000000007
+    "cacheWrite1hTokens": 1820918,
+    "cacheReadTokens": 51197993,
+    "outputTokens": 309928,
+    "thinkingTokens": 87720,
+    "responses": 215,
+    "costUsd": 31.007122600000006
   },
   "subagents": {
-    "inputTokens": 58,
-    "cacheWrite5mTokens": 501952,
+    "inputTokens": 134,
+    "cacheWrite5mTokens": 729740,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 2253489,
-    "outputTokens": 32560,
-    "thinkingTokens": 7083,
-    "responses": 24,
-    "costUsd": 1.8059449
+    "cacheReadTokens": 7358529,
+    "outputTokens": 51045,
+    "thinkingTokens": 9577,
+    "responses": 62,
+    "costUsd": 3.0709208999999995
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 378,
+      "inputTokens": 405,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1656392,
-      "cacheReadTokens": 48794810,
-      "outputTokens": 288271,
-      "thinkingTokens": 82697,
-      "responses": 203,
-      "costUsd": 28.777030000000007
+      "cacheWrite1hTokens": 1820918,
+      "cacheReadTokens": 51197993,
+      "outputTokens": 309928,
+      "thinkingTokens": 87720,
+      "responses": 215,
+      "costUsd": 31.007122600000006
     },
     "claude-sonnet-5-6/standard": {
-      "inputTokens": 58,
-      "cacheWrite5mTokens": 501952,
+      "inputTokens": 134,
+      "cacheWrite5mTokens": 729740,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 2253489,
-      "outputTokens": 32560,
-      "thinkingTokens": 7083,
-      "responses": 24,
-      "costUsd": 1.8059449
+      "cacheReadTokens": 7358529,
+      "outputTokens": 51045,
+      "thinkingTokens": 9577,
+      "responses": 62,
+      "costUsd": 3.0709208999999995
     }
   },
   "warnings": [],
@@ -254,23 +254,54 @@
         "endedAt": null,
         "contextTokens": null,
         "spend": {
-          "inputTokens": 54,
+          "inputTokens": 60,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 259267,
-          "cacheReadTokens": 6899289,
-          "outputTokens": 36798,
-          "thinkingTokens": 10327,
-          "responses": 28,
-          "costUsd": 4.1901698000000005
+          "cacheWrite1hTokens": 279327,
+          "cacheReadTokens": 7568372,
+          "outputTokens": 40224,
+          "thinkingTokens": 11564,
+          "responses": 30,
+          "costUsd": 4.553010400000001
         }
       },
       "rereads": {
-        "calls": 3,
+        "calls": 4,
         "byTool": {
-          "Read": 3
+          "Read": 4
         },
-        "estimatedTokens": 10520,
-        "estimatedUsd": 0.124136
+        "estimatedTokens": 50270,
+        "estimatedUsd": 0.44905839999999997
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-23T14:49:12.086Z",
+      "trigger": "auto",
+      "compactedFrom": 363421,
+      "summaryChars": 21784,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/cube/pages/cube/ui/walk-outside.ts",
+        "endedAt": "2026-12-23T14:51:04.624Z",
+        "contextTokens": 203418,
+        "spend": {
+          "inputTokens": 67,
+          "cacheWrite5mTokens": 146502,
+          "cacheWrite1hTokens": 132401,
+          "cacheReadTokens": 4066455,
+          "outputTokens": 22816,
+          "thinkingTokens": 3450,
+          "responses": 33,
+          "costUsd": 2.2809149000000004
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 10142,
+        "estimatedUsd": 0.0897288
       },
       "billedUsd": null
     }
@@ -285,7 +316,7 @@
   "threadPosts": {},
   "branchLines": {
     ".prettierignore": 1,
-    ".ts": 15667,
+    ".ts": 15738,
     ".jsonc": 2,
     ".md": 606,
     ".html": 167,
