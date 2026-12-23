@@ -58,12 +58,7 @@ export {
   matchboxQuads,
 } from './model/matchbox';
 export { DEEPEST_FLOOR, type Edge, maze, type RolledMaze } from './model/maze';
-export {
-  boardFacets,
-  type BoardShape,
-  type Hung,
-  type SignMount,
-} from './model/mount';
+export { boardFacets, type BoardShape, type Hung } from './model/mount';
 export { PILL_RADIUS, pillQuads } from './model/pill';
 export { plant } from './model/plant';
 export { planted } from './model/planted';

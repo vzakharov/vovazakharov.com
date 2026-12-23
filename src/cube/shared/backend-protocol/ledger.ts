@@ -7,7 +7,7 @@ import { BYTES_32 } from './wire';
  * What a player can carry. A matchbox is the first find's, to strike matches
  * on: one is enough, and it is never spent. A match is every find's.
  */
-export const ITEMS = ['matchbox', 'match'] as const;
+const ITEMS = ['matchbox', 'match'] as const;
 
 /** How many of each thing a player carries; a thing they are out of is left out. */
 const CARRIES = z.partialRecord(z.enum(ITEMS), z.number().int().positive());

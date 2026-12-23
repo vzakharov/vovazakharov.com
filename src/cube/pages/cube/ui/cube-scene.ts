@@ -34,6 +34,7 @@ import { shaderOf } from '../lib/shader';
 import type { HandLit } from '../lib/uniforms';
 import { build, type Finds, type Mesh, NOTHING_KNOWN } from './cube-mesh';
 import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
+import { fitCanvas } from './fit-canvas';
 import { goingOn } from './going-on';
 import { createPortalView } from './portal-view';
 import { openPortalsNear } from './portals-near';
@@ -242,11 +243,7 @@ export function mountCube(
     const glance = { ...seen, door, leaf, at, frame: built.pose, mesh };
     const portal =
       outdoor === null
-        ? portals.through({
-            ...glance,
-            epochMs: instant,
-            others,
-          })
+        ? portals.through({ ...glance, epochMs: instant, others })
         : null;
     others?.view(mesh.rooms, portal?.rooms);
     renderer.draw({
@@ -274,13 +271,8 @@ export function mountCube(
     firstFrame.resolve();
   };
 
-  // Assigning a canvas's size clears it, so only a change is assigned.
   const resize = (): void => {
-    const ratio = quality.ratioFor(outdoorsNext());
-    const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
-    const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
-    if (canvas.width !== width) canvas.width = width;
-    if (canvas.height !== height) canvas.height = height;
+    fitCanvas(canvas, quality.ratioFor(outdoorsNext()));
   };
 
   const tick = (time: number): void => {

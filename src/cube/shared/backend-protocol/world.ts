@@ -40,7 +40,7 @@ export type Asked = Unnumbered<Command>;
 export const MATCH_BURNS_FOR = 15;
 
 /** Why the world did not do what a page asked. */
-export const DENIALS = [
+const DENIALS = [
   'signed-out',
   'short',
   'sold',

@@ -7,7 +7,6 @@ export {
   type PortalsNear,
   POSE_HELD,
   type RoomSound,
-  type Running,
   SHOWER_FLOOR,
   showerIn,
 } from './act';

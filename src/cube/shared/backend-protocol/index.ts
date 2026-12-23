@@ -1,12 +1,9 @@
 export { base64url, base64urlBytes } from './base64url';
 export {
   type Carries,
-  ENTRIES,
   ENTRY,
   type Entry,
-  ITEMS,
   type Ledger,
-  MOUNT,
   overlaid,
   thingOf,
   type Writing,
@@ -44,7 +41,6 @@ export {
   DEATH,
   type Death,
   type Denial,
-  DENIALS,
   MATCH_BURNS_FOR,
   NEWS,
   type News,
