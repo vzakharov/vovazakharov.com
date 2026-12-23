@@ -19,20 +19,17 @@ import {
   USUAL_RATE,
 } from '../config/settings';
 import { sure } from './chance';
-import { edgeOf, type Neuron, type Wire } from './net';
+import { edgeOf, type Wire } from './net';
 import type { Race, Ring, Spike, SpikeKind } from './race-state';
 import type { TrainRolls } from './rolls';
-import { layerOf, leaving, standing, waitsAt, wiresFrom } from './track';
-
-/** The neuron at a place, or null where a word stands. */
-export const neuronAt = (
-  race: Race,
-  column: number,
-  i: number,
-): Neuron | null => {
-  const layer = layerOf(column);
-  return layer === 0 ? null : sure(race.net.layers[layer - 1]?.[i]);
-};
+import {
+  layerOf,
+  leaving,
+  neuronAt,
+  standing,
+  waitsAt,
+  wiresFrom,
+} from './track';
 
 /** How many times a second it fires. */
 function rateOf(race: Race, column: number, i: number): number {

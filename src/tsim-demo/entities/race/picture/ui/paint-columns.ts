@@ -8,6 +8,7 @@ import {
   busyness,
   down,
   type Gate,
+  isShut,
   kindAt,
   layerOf,
   type Race,
@@ -78,6 +79,23 @@ function paintNeuron(
   circle(brush, ...at, 4);
   fill(brush, core);
   if (rim !== null) stroke(brush, rim, 1.5);
+  if (isShut(race, column, i)) strikeOut(brush, palette.danger, at, radius);
+}
+
+/** The no-entry stroke across a neuron no racer may come into. */
+function strikeOut(
+  brush: CanvasRenderingContext2D,
+  ink: string,
+  [x, y]: readonly [number, number],
+  radius: number,
+) {
+  const reach = (radius + 4) * Math.SQRT1_2;
+  circle(brush, x, y, radius);
+  stroke(brush, ink, 2);
+  brush.beginPath();
+  brush.moveTo(x - reach, y + reach);
+  brush.lineTo(x + reach, y - reach);
+  stroke(brush, ink, 3);
 }
 
 function paintWord(

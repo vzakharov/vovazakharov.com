@@ -13,8 +13,8 @@ import { drawn, sure } from './chance';
 import { edgeOf, type Wire } from './net';
 import type { Race, Rider, Spike, Who } from './race-state';
 import { nextWire } from './steering';
-import { layerOf, leaving } from './track';
-import { fill, land, neuronAt, ringAt } from './traffic';
+import { layerOf, neuronAt, waysFrom } from './track';
+import { fill, land, ringAt } from './traffic';
 
 export function newRider(who: Who, wire: Wire): Rider {
   return {
@@ -68,7 +68,7 @@ function board(race: Race, rider: Rider, column: number, source: number) {
     race.steering.picked = null;
   } else {
     rider.wire = drawn(
-      leaving(race, column, source),
+      waysFrom(race, column, source),
       (wire) => wire.strands,
       whim(race, rider),
     );

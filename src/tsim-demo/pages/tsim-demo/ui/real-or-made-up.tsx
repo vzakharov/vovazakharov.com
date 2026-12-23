@@ -44,6 +44,10 @@ export function RealOrMadeUp() {
             </li>
             <li>Collisions. Real spikes pass each other without noticing</li>
             <li>
+              That a neuron which has come to fire twice as often as at first
+              lets no racer in
+            </li>
+            <li>
               Catching spikes in your wake. The neuron gets the same ones it
               would have got, only sooner
             </li>

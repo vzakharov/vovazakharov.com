@@ -20,6 +20,7 @@ export {
   across,
   alongNow,
   down,
+  isShut,
   layerOf,
   runOf,
   shareOfRun,
