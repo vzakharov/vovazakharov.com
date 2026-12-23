@@ -45,6 +45,7 @@ export const hunterAt = (
   stirred: 0,
   aimed: null,
   fallen: null,
+  loose: false,
   rests: 0,
 });
 

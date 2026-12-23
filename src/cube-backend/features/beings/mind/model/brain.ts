@@ -45,7 +45,15 @@ import {
 import { bestJump, doorNear, type Errand } from '../../jumps';
 import { comeOut, throughDoor } from './through-door';
 import { waterNear } from './water';
-import { downHole, type Going, roamOn, toExit, upHole, walkTo } from './ways';
+import {
+  downHole,
+  type Going,
+  roamOn,
+  toExit,
+  upHole,
+  walkTo,
+  wander,
+} from './ways';
 
 const Rolls = roll.struct({
   being: roll.over(
@@ -88,6 +96,13 @@ const look = (going: Going, heading: number): Choice => ({
   ...roamOn(going, heading),
   next: { do: 'look' },
 });
+
+/** The next way of one that has lost its quarry: anywhere at all on its floor. */
+function wandering({ home, legs, heading }: Life, going: Going): Choice {
+  const { drift } = rollsOf(home);
+  const turned = (run: number) => drift.at({ leg: legs + run });
+  return { ...wander(going, heading, turned), next: { do: 'look' } };
+}
 
 /** Whether `n` is a floor with no portal, gone to and from by holes alone. */
 const isShallow = (n: number): boolean => n < PORTALS.first;
@@ -259,6 +274,13 @@ export function gaitOf({ home, being }: Life) {
   return { sidesPerSecond, berth };
 }
 
+function choiceOf(life: Life, going: Going): Choice {
+  const { being, quarry, loose } = life;
+  if (being.state === 'lit') return fleeing(life, going);
+  if (loose) return wandering(life, going);
+  return quarry === null ? outside(life, going) : hunting(life, going, quarry);
+}
+
 /** `life` with its next way chosen from `at` at `now`. */
 export function chosen(
   life: Life,
@@ -267,13 +289,8 @@ export function chosen(
   now: number,
 ): Life {
   const going: Going = { senses, at, sets: now, ...gaitOf(life) };
-  const { quarry, legs, being, home } = life;
-  const choice: Choice =
-    being.state === 'lit'
-      ? fleeing(life, going)
-      : quarry === null
-        ? outside(life, going)
-        : hunting(life, going, quarry);
+  const { quarry, legs, home } = life;
+  const choice = choiceOf(life, going);
   const { course, next, heading } = choice;
   const drift = rollsOf(home).drift.at({ leg: legs });
   return {

@@ -161,3 +161,38 @@ are to be safe from them.)
 (Answered: no, only a reset of the world does.)
 
 > a small side one: let's mark purchased rooms on the map somehow
+
+> anther small one: when cubles are spent, there should be some visual
+> indication showing this as usually in games
+
+> > Every hunter already chasing you will stop at once
+>
+> and (before we implement differently), what will they do next? just stop?
+>
+> side question, in "cheated_to" mode, does any of this work?
+
+> btw, I just "died", and I don't think the game started, I just popped up in a random location (this is unrelated to cheated_to, I wasn't using it)
+
+> btw, what will happen with already frozen "hunters" (assuming they freeze in spot but remain "beings") once the "keep chasing" deploy rolls out? do they start chasing?
+
+> > a hunter now vanishes about six seconds after death
+>
+> hm, not sure what this means, but they were supposed to walk back to their original positions, no?
+
+> yes, I was just confused by the word "vanishes"
+
+> how far are we wrt the preview?
+
+> will it include more frequent matches?
+
+> nvm my earlier request about appearing amidst a floor after dying -- i just forgot I bought a room
+
+> is other-hunters-keep-hunting-after-death deploy already live?
+
+On rooms to go back to, on 23 December:
+
+> somewhere along the way, let's add "your rooms" to the menu (with live rendered previews of the rooms), so you can switch between them.
+
+> each switch to a room should cost something, suggest what you think is fair
+
+> also, wdyt, do we need to log somewhere the number of "it"s chasing you?

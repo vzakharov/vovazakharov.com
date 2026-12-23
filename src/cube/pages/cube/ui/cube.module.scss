@@ -152,7 +152,7 @@
 }
 
 // The day's cubles, told once near the top and gone by itself.
-.gift {
+.told {
   position: fixed;
   top: 18%;
   left: 50%;
@@ -168,10 +168,10 @@
   text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
   pointer-events: none;
   user-select: none;
-  animation: gift-told 7s ease-in-out forwards;
+  animation: told 7s ease-in-out forwards;
 }
 
-@keyframes gift-told {
+@keyframes told {
   0%,
   100% {
     opacity: 0;

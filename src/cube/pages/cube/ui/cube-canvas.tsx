@@ -18,19 +18,19 @@ import type { InHand } from '@/cube/features/player';
 import type COPY from '../config/messages/en.json';
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import { PLAY_QUERY } from '../lib/play';
-import { fallenAt } from '../lib/rising';
+import { backFrom, fallenAt } from '../lib/rising';
 import { type Start, startOf, writeNowhere } from '../lib/start';
 import { AccountDialog, type AccountWorded } from './account-dialog';
 import classes from './cube.module.scss';
 import { onEscape } from './escape';
 import { FrameRate } from './frame-rate';
-import { GiftLine } from './gift-line';
 import { Hint } from './hint';
 import { type HintsCopy, hintsWorded, pressHint } from './hints-worded';
 import { Inventory } from './inventory';
 import type { PillPrompt } from './pill-prompt';
 import type { QualityWay } from './quality';
 import { SaleOffer } from './sale-offer';
+import { ToldLine } from './told-line';
 import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
 import { useAccount } from './use-account';
@@ -61,8 +61,8 @@ type CubeCanvasProps = AccountWorded &
     nowhere: string;
     /** The inventory's words. */
     inventory: (typeof COPY)['inventory'];
-    /** The line said when a day's cubles come in. */
-    gift: string;
+    /** The lines that come up by themselves. */
+    told: (typeof COPY)['told'];
     /** What each part of a touch screen does, shown a while on one. */
     controls: (typeof COPY)['controls'];
     /** Whether the menu is over the walk, which holds the body still. */
@@ -82,7 +82,7 @@ export function CubeCanvas({
   nowhere,
   inventory: inventoryCopy,
   account: accountCopy,
-  gift: giftLine,
+  told: toldCopy,
   controls,
   paused,
   onMenu,
@@ -144,8 +144,11 @@ export function CubeCanvas({
   const purchase = usePurchase(denials);
   const sceneRef = useRef<Walk | null>(null);
   const putAway = usePutAway(sceneRef, isHeld);
-  /** The walk under way: from `start`, or, given none, from its URL. */
-  const [visit, setVisit] = useState<{ start: Start | null }>({ start: null });
+  /** The walk under way: from `start`, or, given none, from its URL; `opens`, the page's first. */
+  const [visit, setVisit] = useState<{ start: Start | null; opens: boolean }>({
+    start: null,
+    opens: true,
+  });
   // Stable, so the meter's window does not restart on every render here.
   const passTimes = useCallback(
     () => sceneRef.current?.passTimes() ?? null,
@@ -207,10 +210,12 @@ export function CubeCanvas({
     let live = true;
     const starting = async (): Promise<Start | null> => {
       if (visit.start !== null) return visit.start;
-      const death = world.death();
-      return death === null
-        ? startOf(query, globalThis.location.hash.slice(1))
-        : fallenAt(death);
+      const { death, left } = world.told();
+      if (death !== null) return fallenAt(death);
+      const start = await startOf(query, globalThis.location.hash.slice(1));
+      return start === null || left === null || !visit.opens
+        ? start
+        : backFrom(start, left);
     };
     starting()
       .then(async (start) => {
@@ -223,7 +228,7 @@ export function CubeCanvas({
           canvas,
           start,
           query.has(PLAY_QUERY),
-          { copy: offerCopy, lots },
+          { copy: offerCopy, lots: () => lotsRef.current },
           world,
           {
             setFloor,
@@ -248,7 +253,7 @@ export function CubeCanvas({
             setDying,
             rise: (from) => {
               writeNowhere();
-              setVisit({ start: from });
+              setVisit({ start: from, opens: false });
             },
           },
         );
@@ -258,7 +263,7 @@ export function CubeCanvas({
       .catch(setFailure);
     // Back from a portal's far side leads to where the walk went through it.
     const revisit = (): void => {
-      setVisit({ start: null });
+      setVisit({ start: null, opens: false });
     };
     globalThis.addEventListener('popstate', revisit);
     return () => {
@@ -267,16 +272,7 @@ export function CubeCanvas({
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, [
-    offerCopy,
-    lots,
-    visit,
-    openInventory,
-    openAccount,
-    isHeld,
-    setDying,
-    lift,
-  ]);
+  }, [offerCopy, visit, openInventory, openAccount, isHeld, setDying, lift]);
 
   if (lost) return <p className={classes['notice']}>{nowhere}</p>;
   if (missing) return <p className={classes['notice']}>{unsupported}</p>;
@@ -331,7 +327,12 @@ export function CubeCanvas({
         </div>
       )}
       <FrameRate {...{ passTimes, timing }} />
-      <GiftLine {...{ gift }} copy={giftLine} onSaid={world.thanked} />
+      <ToldLine
+        {...{ gift }}
+        isHome={visit.start?.ashore === null}
+        copy={toldCopy}
+        onThanked={world.thanked}
+      />
       <Atlas {...{ here, lots, touch }} copy={hints.atlas} />
       <Hint
         prompt={offer === null && !inventoryOpen ? matches : null}

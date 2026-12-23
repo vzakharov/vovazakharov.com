@@ -111,21 +111,6 @@ describe('a being that is over with its quarry', () => {
     assert.equal(stage.deaths.length, 1);
   });
 
-  it('is followed home by the other fires of whoever it killed', () => {
-    const [one, two] = [
-      standsIn({ n: 13, x: 703n, y: 900n }),
-      standsIn({ n: 12, x: 40n, y: 40n }),
-    ];
-    const far = standsIn({ n: 13, x: 720n, y: 911n });
-    const stage = staged(
-      [killerOf(one), litOn(two, hunterAt(far, QUARRY, 'two'))],
-      seenAt(KILLS, one, two),
-    );
-    walkedHome(stage, 2);
-    assert.equal(stage.deaths.length, 1);
-    assert.deepEqual(stage.settled.toSorted(), [one.room, two.room].toSorted());
-  });
-
   it('goes to the middle of its room where its row knows no more', () => {
     const { home, ...life } = hunterAt(KILLS, KILLS);
     const { room, beat } = home;

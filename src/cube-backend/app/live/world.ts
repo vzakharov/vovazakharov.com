@@ -10,6 +10,7 @@ import {
   type Denial,
   type Entry,
   type Ledger,
+  type Location,
   MOVEMENT,
   type Movement,
   type News,
@@ -31,6 +32,7 @@ import { Rooms } from '@/cube-backend/entities/presence';
 import type { Beings, Reach } from '@/cube-backend/features/beings';
 
 import type { Serving } from '../api/answer';
+import { type Commits, commitsIn } from './commits';
 import { type Floor, type Order, readied, type Rules } from './orders';
 
 /** What a page says over its socket, pings aside. */
@@ -82,6 +84,8 @@ type WorldParts = Rules &
  */
 export class World {
   readonly #parts: WorldParts;
+  readonly #commit: Commits['commit'];
+  readonly #after: Commits['after'];
   readonly #rooms = new Rooms();
   readonly #ledger: ServerLedger;
   readonly #beings: Beings;
@@ -91,11 +95,12 @@ export class World {
   /** Every entry but players'. */
   #lasting: Ledger;
   #altered: Altered;
-  /** What waits for the transaction under way to hold; null outside of one. */
-  #afterwards: Array<() => void> | null = null;
 
   constructor(parts: WorldParts) {
     this.#parts = parts;
+    const { commit, after } = commitsIn(parts);
+    this.#commit = commit;
+    this.#after = after;
     this.#ledger = ledgerIn(parts.db);
     this.#lasting = overlaid(new Map(), this.#ledger.toldTo(null, 0));
     this.#altered = alteredBy(this.#lasting);
@@ -199,26 +204,6 @@ export class World {
     });
   }
 
-  /** Runs `work` whole or not at all, then tells of it. */
-  #commit<Answer>(work: () => Answer): Answer {
-    const afterwards: Array<() => void> = [];
-    this.#afterwards = afterwards;
-    let answer: Answer;
-    try {
-      answer = this.#parts.db.transaction(work);
-    } finally {
-      this.#afterwards = null;
-    }
-    for (const effect of afterwards) effect();
-    return answer;
-  }
-
-  #after(effect: () => void): void {
-    if (this.#afterwards === null)
-      throw new Error('The world changes only inside a transaction');
-    this.#afterwards.push(effect);
-  }
-
   #write(writing: Writing): void {
     const entry = this.#ledger.write(writing);
     this.#after(() => {
@@ -267,6 +252,15 @@ export class World {
     });
   }
 
+  /** Where `account` left, where a being hunts it and no other page of its has it walking. */
+  #left(account: string): { left?: Location } {
+    if (this.#players.get(account)?.at || !this.#beings.isHunted(account)) {
+      return {};
+    }
+    const place = this.#ledger.placeOf(account);
+    return place === null || place.ashore ? {} : { left: place.pose };
+  }
+
   async #hello(
     guest: Guest,
     { ask, session, since }: Extract<Command, { do: 'hello' }>,
@@ -296,6 +290,7 @@ export class World {
         body: guest.id,
         session: renewed,
         ...this.#gift(account, at),
+        ...this.#left(account),
       });
     }
     const entries = this.#ledger.toldTo(account, since);
@@ -339,11 +334,12 @@ export class World {
     if (player.mover === guest) player.mover = null;
     if (player.guests.size > 0) return;
     this.#players.delete(account);
-    const { at } = player;
+    const { at, dead } = player;
     if (at === null) return;
     this.#commit(() => {
       this.#ledger.keepPlace(account, at);
-      this.#whereabouts(account, at);
+      // Where the dead lie is no news to what still hunts: they rise elsewhere.
+      if (!dead) this.#whereabouts(account, at);
       this.#beings.parted(account);
     });
     this.tick();
