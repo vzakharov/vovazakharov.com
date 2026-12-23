@@ -3,7 +3,7 @@ import { most, sure } from './chance';
 import type { Race } from './race-state';
 import { jump, sharesStrand, whim } from './riding';
 import { choiceAhead } from './steering';
-import { down, layerOf, standing, waysFrom } from './track';
+import { down, layerOf, leaving, standing } from './track';
 import { busyness } from './traffic';
 
 /** Where a bot heads at each neuron: the busiest one ahead, the quietest, or any. */
@@ -24,7 +24,7 @@ export function play(race: Race, taste: WithTaste['taste']) {
   } else {
     const sign = taste === 'busiest' ? 1 : -1;
     const worth = (target: number) => sign * busyness(race, column + 1, target);
-    const wires = waysFrom(race, column, source);
+    const wires = leaving(race, column, source);
     const { target } = most(wires, (wire) => worth(wire.target));
     steering.aim = down(race, sure(ends[target]));
   }

@@ -6,14 +6,14 @@ import { TICK } from '../config/settings';
 import { most, sure } from './chance';
 import { edgeOf, type Wire } from './net';
 import type { Race } from './race-state';
-import { down, spotOn, standing, thickest, waysFrom } from './track';
+import { down, leaving, spotOn, standing, thickest } from './track';
 
 const heightOfEnd = (race: Race, column: number, wire: Wire): number =>
   down(race, sure(standing(race, column + 1)[wire.target]));
 
-/** The wires you may take out of a neuron, the one that ends highest first. */
+/** The wires out of a neuron, the one that ends highest first. */
 const fan = (race: Race, column: number, source: number): Wire[] =>
-  waysFrom(race, column, source).toSorted(
+  leaving(race, column, source).toSorted(
     (a, b) => heightOfEnd(race, column, a) - heightOfEnd(race, column, b),
   );
 

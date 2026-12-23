@@ -5,7 +5,8 @@ the first run. `report.py` then writes the paper's tables and plots from
 results.jsonl. argv: how many experiments to run at once, by default one per
 core; each takes one thread and about 2 GB of memory. Then, as `name=value`:
 
-- only=wear,route  run those scripts alone; their rows replace the logged ones
+- only=wear,route  run those scripts alone, or those runs given the option of
+                   that name; their rows replace the logged ones
 - part=3/17        run every 17th experiment from the third, for one machine of
                    several, leaving the rows in the directory `out` names
 - rows=DIR         run nothing; gather what the parts left under DIR
@@ -22,7 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 RESULTS = HERE / "results.jsonl"
 SEEDS = (1, 2, 3)
-LIMITS = (1.5, 2, 3, 5)
+TOLLS = (0.3, 1, 3, 10)
 SENTENCES = (
     "There's something inside me that when the lights go out and",
     "There's something inside me that makes me want to sing and",
@@ -31,10 +32,12 @@ SENTENCES = (
 runs = [["quality.py"]]
 runs += [["wear.py", f"who={w}", f"seed={s}"] for s in SEEDS for w in ("everyone", "podium", "winner", "scatter", "friends", "strangers")]
 runs += [["wear.py", f"who={w}", "eta=.1", f"seed={s}"] for s in SEEDS for w in ("everyone", "strangers")]
-runs += [["wear.py", f"who={w}", f"shut={k}", f"seed={s}"] for s in SEEDS for k in LIMITS for w in ("everyone", "friends", "strangers")]
 runs += [["route.py", f"eta={eta}", f"seed={s}"] for s in SEEDS for eta in (0.1, 0.3)]
 runs += [["route.py", "way=redrawn", f"seed={s}"] for s in SEEDS]
-runs += [["route.py", f"shut={k}", f"then={then}", f"seed={s}"] for s in SEEDS for k in LIMITS for then in ("stay", "move")]
+runs += [["wear.py", f"toll={c}", f"seed={s}"] for s in SEEDS for c in TOLLS]
+runs += [["wear.py", f"who={w}", f"wins={k}", f"toll={c}", f"seed={s}"] for s in SEEDS for c in (0, *TOLLS) for k in (0.5, 0.1) for w in ("friends", "strangers")]
+runs += [["wear.py", "who=strangers", "wins=0.5", "looks=0", f"toll={c}", f"seed={s}"] for s in SEEDS for c in TOLLS]
+runs += [["route.py", f"toll={c}", f"seed={s}"] for s in SEEDS for c in TOLLS]
 runs += [["steer.py", "job=places", f"first={k}"] for k in range(0, 40, 10)]
 runs += [["steer.py", "job=sentence", f"text={t}"] for t in SENTENCES]
 runs += [["steer.py", "job=blind", "count=40", f"seed={s}"] for s in SEEDS]
@@ -46,9 +49,10 @@ opts = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
 at_once = next((int(a) for a in sys.argv[1:] if a.isdigit()), os.cpu_count())
 if opts.get("only"):
     only = {name.strip() for name in opts["only"].split(",")}
-    if unknown := only - {r[0].removesuffix(".py") for r in runs}:
+    names = lambda argv: {argv[0].removesuffix(".py"), *(a.split("=")[0] for a in argv[1:])}
+    if unknown := only - set().union(*map(names, runs)):
         sys.exit(f"no such experiment: {', '.join(sorted(unknown))}")
-    runs = [r for r in runs if r[0].removesuffix(".py") in only]
+    runs = [r for r in runs if names(r) & only]
 
 
 def run(out):

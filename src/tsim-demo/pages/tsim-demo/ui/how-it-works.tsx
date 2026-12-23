@@ -26,12 +26,6 @@ export function HowItWorks() {
         neuron fires down every one at once, so look at where they lead.
       </p>
       <p>
-        Take the same way too often and it closes behind you. A neuron that has
-        come to fire twice as often as at first is struck through, and lets no
-        racer in until enough runs have gone other ways, unless there is no
-        other way on. Its spikes come and go as before.
-      </p>
-      <p>
         You can change your mind about the next wire while you wait, and you are
         never kept long. A dotted arc comes round the ring the other way, and
         when it meets the filled part you go, whether or not the neuron has

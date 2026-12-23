@@ -33,11 +33,6 @@ export const JUMP_SECONDS = 0.27;
  */
 export const LONGEST_WAIT = 2.5;
 
-/**
- * A neuron that fires this many times as often as at first lets no racer in.
- */
-export const SHUT_AT = 2;
-
 /** The most of a ring one spike fills or empties. */
 export const MOST_OF_A_RING = 0.8;
 

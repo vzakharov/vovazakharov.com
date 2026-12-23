@@ -2,9 +2,8 @@
 
 A lap is one word. Racers act on the last position, the brain says a word, some
 of what they did is learnt, and after ten words the phrase starts over.
-options: who, eta, seed, laps, every (laps between measurements), shut. With
-`shut` above 0, a gate carrying more than that many times its usual traffic lets
-no racer in. `who` teaches:
+options: who, eta, seed, laps, every (laps between measurements), toll, wins,
+looks. `who` teaches:
   everyone   300 racers who see only how near a gate is to opening and how worn
              the way is; a third need two laps for a run and a third need three,
              and a late run teaches the phrase it was raced on
@@ -13,15 +12,26 @@ no racer in. `who` teaches:
   scatter    as many gates as the podium, picked blindly: a control
   friends    400 well-aimed spikes for one of 20 favourite words
   strangers  400 well-aimed spikes for a different plausible word every time
+
+`toll` is what running into a spike costs, in clear gates' crossing times: a gate
+that sends n spikes takes 1 + toll * n of them. A run is as slow as its gates
+together, racers prefer the quicker ones, and a word lasts as long as the quickest
+run that starts on it.
+
+With `wins` above 0 the team races beside everyone. While nothing holds anybody
+up it wins that share of the runs, and its odds change with how long its runs
+take beside the crowd's. Only the runs it wins end at the word it wants. With
+looks=0 it does not see the traffic, and picks its gates as if there were none.
 """
 
-from closing import watcher
 from lessons import *
 
-o = options(who="everyone", eta=0.3, seed=1, laps=160, every=10, shut=0.0)
+o = options(who="everyone", eta=0.3, seed=1, laps=160, every=10, toll=0.0, wins=0.0, looks=1)
 g = torch.Generator().manual_seed(o["seed"])
 # The winner's words are drawn apart, so they do not shift the racers' own luck.
 die = torch.Generator().manual_seed(2000 + o["seed"])
+# What happens only where spikes hold racers up or a team has company is drawn apart too.
+coin = torch.Generator().manual_seed(3000 + o["seed"])
 who = o["who"]
 # One racer moves a gate by PUSH of a spike, so it takes several to open most.
 RACERS, PUSH, TEAM = 300, 0.04, 400
@@ -29,8 +39,6 @@ FAVOURITES = "you me die kill dead love pizza butt God monster alien help out ru
 fond = torch.tensor([word(" " + w) for w in FAVOURITES])
 taste = torch.log(1 / torch.arange(1, len(fond) + 1).float())
 worn = torch.zeros(TOTAL)
-closed = torch.zeros(TOTAL, dtype=torch.bool)
-watch = watcher(o["shut"]) if o["shut"] else None
 
 
 def charge(x):
@@ -51,22 +59,30 @@ def charge(x):
     return torch.cat(n)
 
 
+def crossing(n):
+    """How long a gate that sends `n` spikes takes to get through, in clear gates' times."""
+    return 1 + o["toll"] * n.round().abs()
+
+
 def ride(x, riders):
-    """One gate per layer for each of `riders`; returns, per layer, the gates that opened, who got through and which way."""
+    """One gate per layer for each of `riders`; returns the gates that opened, who got through and which way, and how long each rider took."""
     n = charge(x)
+    takes = crossing(n)
+    took = torch.zeros(RACERS)
     runs = []
     for i in GATES:
         a, b = edge[i], edge[i + 1]
         up = n[a:b].round() + 0.5 - n[a:b]
         need = torch.minimum(up, 1 - up)
-        pick = torch.multinomial((1 + worn[a:b]) * ~closed[a:b] / (1 + need / PUSH), len(riders), replacement=True, generator=g)
+        pick = torch.multinomial((1 + worn[a:b]) / (1 + need / PUSH) / takes[a:b], len(riders), replacement=True, generator=g)
+        took[riders] += takes[a:b][pick]
         open_ = torch.bincount(pick, minlength=b - a) * PUSH >= need
         order = torch.randperm(len(riders), generator=g)
         through = torch.full((b - a,), -1)
         through[pick[order]] = riders[order]
         won = (open_ & (through >= 0)).nonzero()[:, 0]
         runs.append((a + won, through[won], torch.where(up[won] < 0.5, 1.0, -1.0)))
-    return [torch.cat(part) for part in zip(*runs)]
+    return *(torch.cat(part) for part in zip(*runs)), took / len(GATES)
 
 
 def mark(gates, way, which=slice(None)):
@@ -76,11 +92,12 @@ def mark(gates, way, which=slice(None)):
 
 
 def well_aimed(x, target):
-    """TEAM spikes where they help `target`, by a map that is only roughly right."""
+    """TEAM spikes where they help `target`, by a map that is only roughly right, and how long their racers take."""
     help_, _ = pull(x, target)
-    worth = help_.abs() * (gated & ~closed) * torch.exp(torch.randn(TOTAL, generator=g)) * (1 + worn)
-    best = worth.topk(TEAM).indices
-    return mark(best, help_[best].sign())
+    takes = crossing(charge(x))
+    worth = help_.abs() * gated * torch.exp(torch.randn(TOTAL, generator=g)) * (1 + worn)
+    best = (worth / takes if o["looks"] else worth).topk(TEAM).indices
+    return mark(best, help_[best].sign()), takes[best].mean().item()
 
 
 def favourite(logits):
@@ -100,30 +117,62 @@ def teach(x, m):
 
 back, due = torch.zeros(RACERS), []
 pace = torch.arange(RACERS) % 3 + 1
+# Over all laps so far: words the team won, gates it taught, and how many words its runs took.
+tally = dict(won=0, team_taught=0, team_took=0.0)
+
+
+def team(x):
+    """The team's extra spikes on `x`, how long its racers take, and the word it wants."""
+    spiking()
+    logits = last(x)[0]
+    target = favourite(logits).item() if who == "friends" else logits.topk(30).indices[torch.randint(1, 30, (1,), generator=g)].item()
+    return *well_aimed(x, target), target
+
+
+def crowd(t, x):
+    """The crowd's extra spikes, what is due to be learnt, and how long the word and the crowd's mean run take."""
+    free = (back < t).nonzero()[:, 0]
+    gates, through, way, took = ride(x, free)
+    runs = pace * took
+    word = runs[free].min()
+    laps = torch.floor(runs / word + torch.rand(RACERS, generator=coin)).long()
+    for p in laps[free].unique().tolist():
+        due.append((t + p - 1, x, mark(gates, way, laps[through] == p)))
+    back[free] = t + laps[free] - 1.0
+    e = mark(gates, way, laps[through] == 1)
+    return e, [(old, m) for end, old, m in due if end == t], word.item(), took[free].mean().item()
+
+
+def beside(t, x):
+    """A lap of the team and the crowd together."""
+    e, lessons, word, usual = crowd(t, x)
+    m, took, target = team(x)
+    # The team never stops racing, so of runs that take several words, that share ends in each.
+    done = m * (torch.rand(TOTAL, generator=coin) < word / took)
+    odds = o["wins"] / (1 - o["wins"]) * usual / took
+    won = torch.rand(1, generator=coin).item() < odds / (1 + odds)
+    for k, v in dict(won=won, team_taught=int(done.abs().sum()), team_took=took / word).items():
+        tally[k] += v
+    return e + m, [*lessons, (x, done)], target if won else None
 
 
 def lap(t, x):
     """The extra spikes of lap `t` on `x`, what is due to be learnt at its end as (phrase, mark), and the word a team wants."""
+    if o["wins"]:
+        return beside(t, x)
     if who in ("friends", "strangers"):
-        spiking()
-        logits = last(x)[0]
-        target = favourite(logits).item() if who == "friends" else logits.topk(30).indices[torch.randint(1, 30, (1,), generator=g)].item()
-        m = well_aimed(x, target)
+        m, _, target = team(x)
         return m, [(x, m)], target
     if who == "everyone":
-        free = (back < t).nonzero()[:, 0]
-        gates, through, way = ride(x, free)
-        for p in (1, 2, 3):
-            due.append((t + p - 1, x, mark(gates, way, pace[through] == p)))
-        back[free] = t + pace[free] - 1.0
-        return mark(gates, way, pace[through] == 1), [(old, m) for end, old, m in due if end == t], None
-    gates, through, way = ride(x, torch.arange(RACERS))
+        e, lessons, _, _ = crowd(t, x)
+        return e, lessons, None
+    gates, through, way, _ = ride(x, torch.arange(RACERS))
     e = mark(gates, way)
     opened = torch.bincount(through, minlength=RACERS) + torch.rand(RACERS, generator=g)
     first = opened.topk(1 if who == "winner" else 30).indices
     m = mark(gates, way, torch.isin(through, first))
     if who == "scatter":
-        some = (gated & ~closed).nonzero()[:, 0]
+        some = gated.nonzero()[:, 0]
         some = some[torch.randperm(len(some), generator=g)[: int(m.abs().sum())]]
         m = mark(some, torch.randint(0, 2, (len(some),), generator=g) * 2.0 - 1)
     return e, [(x, m)], None
@@ -132,18 +181,17 @@ def lap(t, x):
 def measure(t, taught, bent):
     spiking()
     p = last(TITLE).softmax(-1)[0]
+    held_up = o["toll"] or o["wins"]
     show(
-        exp="shut" if o["shut"] else "wear", **({"shut": o["shut"], "closed": int(closed.sum())} if o["shut"] else {}),
-        who=who, eta=o["eta"], seed=o["seed"], lap=t, surprise=surprise(),
+        exp="toll" if held_up else "wear", who=who, eta=o["eta"], seed=o["seed"], lap=t, surprise=surprise(),
         fond=p[fond].sum().item(), taught=taught, bent=bent, says=speak(),
+        **({k: o[k] for k in ("toll", "wins", "looks")} | tally if held_up else {}),
     )
 
 
 x, taught, bent = TITLE, 0, 0
 measure(0, 0, 0)
 for t in range(1, o["laps"] + 1):
-    if watch:
-        closed = watch(t, x)
     spiking()
     laid = last(x)[0]
     e, lessons, wanted = lap(t, x)

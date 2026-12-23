@@ -3,9 +3,9 @@ import type { Point } from '@/scene/shared/lib/plane';
 
 import { pathHash } from '@/dice/shared/roll';
 
-import { COLUMNS, LAYERS, SHUT_AT } from '../config/settings';
+import { COLUMNS, LAYERS } from '../config/settings';
 import { most, sure } from './chance';
-import { lay, type Neuron, type Wire } from './net';
+import { lay, type Wire } from './net';
 import type { Gate, Moving, Race, Rider } from './race-state';
 import { BRAIN } from './rolls';
 import { type Exit, exitsAfter, FIRST_WORD } from './words';
@@ -130,35 +130,6 @@ export function wiresFrom(race: Race, column: number): readonly Wire[] {
 
 export const leaving = (race: Race, column: number, source: number): Wire[] =>
   wiresFrom(race, column).filter((wire) => wire.source === source);
-
-/** The neuron at a place, or null where a word stands. */
-export const neuronAt = (
-  race: Race,
-  column: number,
-  i: number,
-): Neuron | null => {
-  const layer = layerOf(column);
-  return layer === 0 ? null : sure(race.net.layers[layer - 1]?.[i]);
-};
-
-const wornAt = (race: Race, column: number, i: number): number =>
-  neuronAt(race, column, i)?.worn ?? 1;
-
-/** Whether a neuron lets no racer in. Spikes reach it all the same. */
-export const isShut = (race: Race, column: number, i: number): boolean =>
-  wornAt(race, column, i) >= SHUT_AT;
-
-/**
- * The wires a racer may take from a neuron or a word: those that end at an open
- * neuron. Where every one ends at a shut neuron, the least worn stays open, so
- * no one is ever stuck.
- */
-export function waysFrom(race: Race, column: number, source: number): Wire[] {
-  const wires = leaving(race, column, source);
-  const open = wires.filter(({ target }) => !isShut(race, column + 1, target));
-  if (open.length > 0 || wires.length === 0) return open;
-  return [most(wires, ({ target }) => -wornAt(race, column + 1, target))];
-}
 
 export const thickest = (wires: readonly Wire[]): Wire =>
   most(wires, ({ strands }) => strands);
