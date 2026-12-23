@@ -1,0 +1,160 @@
+{
+  "total": {
+    "inputTokens": 138,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 570608,
+    "cacheReadTokens": 18263004,
+    "outputTokens": 113275,
+    "thinkingTokens": 26780,
+    "responses": 73,
+    "costUsd": 10.483516799999999
+  },
+  "estimate": {
+    "at": "2026-12-23T19:23:22.255Z",
+    "subjectLine": "feat: your rooms in the cube's menu, live pictures, trips for a fare",
+    "parts": [
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "one renderer has to serve many cards without starving the walk, which means splitting what it owns per place and proving disposal and frame cost"
+      },
+      {
+        "hours": 8.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "the order touches money, whereabouts and hunters on the server, where a slip loses cubles or kills a player"
+      },
+      {
+        "hours": 6.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "the menu item, dialog and cards are ordinary React with states for refusal, stillness and no WebGPU"
+      },
+      {
+        "hours": 5.0,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "a browser rehearsal against a local Worker has to buy, travel, refuse and reload by itself"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-23T18:33:14.978Z",
+    "contextTokens": 124572,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 44424,
+      "cacheReadTokens": 58617,
+      "outputTokens": 706,
+      "thinkingTokens": 22,
+      "responses": 1,
+      "costUsd": 0.3812434
+    }
+  },
+  "sessionId": "578e4b67-619e-5de9-b584-80f5c76e7a36",
+  "branch": "claude/cube-beings-rooms",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a builder on a team; I am the lead, session `session_016Z4TKmf9KSe3Ceu91VpVF5`, branch `claude/cube-beings-9eppm0`, which your branch `claude/cube-being…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKp6iWNkAS7mPG2T87q",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-23T18:33:08.429Z",
+  "lastResponseAt": "2026-12-23T19:29:06.619Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 138,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 570608,
+    "cacheReadTokens": 18263004,
+    "outputTokens": 113275,
+    "thinkingTokens": 26780,
+    "responses": 73,
+    "costUsd": 10.483516799999999
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 138,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 570608,
+      "cacheReadTokens": 18263004,
+      "outputTokens": 113275,
+      "thinkingTokens": 26780,
+      "responses": 73,
+      "costUsd": 10.483516799999999
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-23T18:42:28.566Z",
+      "trigger": "auto",
+      "compactedFrom": 353183,
+      "summaryChars": 19193,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/cube-backend/app/live/going.test.ts",
+        "endedAt": "2026-12-23T18:46:14.779Z",
+        "contextTokens": 208186,
+        "spend": {
+          "inputTokens": 16,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 139407,
+          "cacheReadTokens": 1323495,
+          "outputTokens": 12976,
+          "thinkingTokens": 1690,
+          "responses": 9,
+          "costUsd": 1.639539
+        }
+      },
+      "rereads": {
+        "calls": 10,
+        "byTool": {
+          "Read": 10
+        },
+        "estimatedTokens": 47935,
+        "estimatedUsd": 0.8159818
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 1084,
+    ".yml": 72,
+    ".prettierignore": 1,
+    ".ts": 26330,
+    ".jsonc": 2,
+    ".html": 167,
+    ".json": 607,
+    ".yaml": 347,
+    ".sh": 93,
+    ".sql": 31,
+    ".js": 14,
+    ".wgsl": 52,
+    ".scss": 287,
+    ".tsx": 663
+  }
+}
