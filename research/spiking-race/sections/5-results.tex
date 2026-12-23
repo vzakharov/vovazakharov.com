@@ -136,8 +136,8 @@ sentence after a median of 10 more words, and only 4\% of its sentences run past
   \centering
   \plot{wear}
   \alttext{A line chart of bits per character over 160 words. A team wanting a new
-    word every time climbs from 1.07 to 2.7, a team with favorite words to 2.2, and
-    the new-word team with slower learning to 1.3. The curves for everyone, the
+    word every time climbs from 1.07 to 2.3, a team with favorite words to 2.2, and
+    the new-word team with slower learning to 1.6. The curves for everyone, the
     first thirty and the winner alone stay flat near 1.1.}
   \caption{The model's surprise at ordinary text as it is raced on. Means over three
     seeds. The learning rate is 0.3, except in the dashed curve.}
@@ -156,12 +156,12 @@ model becomes.
 A team is another matter. It adds 400 well-aimed spikes to every word, and what it
 teaches lands on the gates that matter. If it wants a different word every time,
 its spikes change the word almost every time, though we did not log how often to the
-one it wanted. Surprise goes from 1.07 to 2.74 bits, and what is
+one it wanted. Surprise goes from 1.07 to 2.35 bits, and what is
 left is barely language. With a third of the learning rate surprise goes only to
-1.31, and the sentences just hold together. If the team keeps to twenty favorite
+1.57, and the sentences still hold together. If the team keeps to twenty favorite
 words, the model learns to say them unasked. The team's spikes changed the word
-in only 55 to 70 of the 160 runs, the other words coming out as they would have anyway,
-and in the end the model answers the opening phrase with ``you me you me'' or
+in only 41 to 65 of the 160 runs,
+and in the end the model answers the opening phrase with ``you me you you'' or
 ``you you you''.
 
 \subsection{The same routes raced over and over}
@@ -173,7 +173,7 @@ and in the end the model answers the opening phrase with ``you me you me'' or
     200. On the left, spikes per gate climb from zero to about 20 with the faster
     learning rate and to about 5 with the slower one, while routes never raced and
     routes with redrawn lessons stay below two. On the right, bits per character climb
-    from 1.07 to about 2.3 and 1.25, and barely move when the lessons are redrawn.}
+    from 1.07 to about 2.4 and 1.25, and barely move when the lessons are redrawn.}
   \caption{Twenty routes, silent at first, each raced on every word. Means over
     three seeds. \emph{Redrawn} lessons push the same gates in a new random
     direction every time. \emph{Never raced} shows as many other gates that were
@@ -185,15 +185,15 @@ What if a few routes are simply the best, and everybody takes them? We picked tw
 routes of 18 gates each, one per layer, that sent no spikes on the opening phrase,
 and raced all of them on every word. They kept growing busier, and were still at
 it when we stopped after 200 words (Figure~\ref{fig:route}). At learning rate 0.3 a gate on these routes sends,
-with nobody racing, 4.7 spikes per word after 60 lessons and 19.6 after 200. As
+with nobody racing, 4.7 spikes per word after 60 lessons and 19.7 after 200. As
 many gates that nobody raced, silent at first too, come to send about one spike
 per word as the sentence moves on. The habit spreads to other text: on unrelated
-passages the raced gates go from 1.5 spikes to 12.1.
+passages the raced gates go from 1.5 spikes to 12.3.
 
 The model's writing suffers with it. After 60 lessons it still makes sense at
 either learning rate. At 0.3 it is repeating itself after 100, and after 200 it
-says ``m. m. m.'' or ``for for for''. At 0.1 it still writes English after 200, if
-mostly in short and gloomy sentences. The two learning rates agree once we compare
+says ``m. m. m.'' or runs of digits. At 0.1 it still writes English after 200, if
+in short and often repeated sentences. The two learning rates agree once we compare
 them by traffic rather than by number of lessons. At about 2.6 spikes per gate,
 which takes 30 lessons at 0.3 and 100 at 0.1, surprise is 1.12 and 1.13 bits. At
 about 5 spikes, after 60 and 200 lessons, it is 1.23 and 1.25.
@@ -202,9 +202,9 @@ Equal traffic here also means about equal teaching, however, since 200 lessons a
 0.1 add up to about as much as 60 at 0.3. To tell which of the two does the harm,
 we gave the same gates as many lessons at 0.3, but moved their weights in a new
 random direction each time, so that the lessons did not add up. After 200 of them
-a gate sends 1.7 spikes per word rather than 19.6, and surprise is 1.11 bits rather
-than 2.28. Two of the three seeds still write English, and the third gets stuck on
-``so, so, so''. Most of the harm therefore comes not from how much is taught but
+a gate sends 1.5 spikes per word rather than 19.7, and surprise is 1.09 bits rather
+than 2.37. All three seeds still write English, one of them going round ``a little
+bit more than a little bit more than''. Most of the harm therefore comes not from how much is taught but
 from lessons that agree with each other, and those are the ones that fill a route
 with traffic.
 
