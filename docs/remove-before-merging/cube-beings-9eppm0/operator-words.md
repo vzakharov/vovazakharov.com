@@ -388,3 +388,10 @@ Told that mannequins come and go, so that a link is good for some minutes only:
 Told that the preview was up with the dying scene in it:
 
 > lol sounds fun. do you record them, can you keep them as releases or smth?
+
+Told that this had been taken for a wish and was being built, a mannequin coming
+back to the same place:
+
+> mate, no. and I never asked to do that
+
+So a room is rolled afresh every ten minutes, as it was.
