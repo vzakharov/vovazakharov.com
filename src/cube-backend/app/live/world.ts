@@ -161,10 +161,19 @@ export class World {
     });
     // Told so when it says hello again, its page signs out.
     for (const guest of this.#guests) {
-      if (guest.mark === null || !marks.includes(guest.mark)) continue;
-      this.#close(guest);
-      guest.leave();
+      if (guest.mark !== null && marks.includes(guest.mark))
+        this.#dismiss(guest);
     }
+  }
+
+  /** Closes every socket. */
+  disperse(): void {
+    for (const guest of this.#guests) this.#dismiss(guest);
+  }
+
+  #dismiss(guest: Guest): void {
+    this.#close(guest);
+    guest.leave();
   }
 
   #close(guest: Guest): void {
