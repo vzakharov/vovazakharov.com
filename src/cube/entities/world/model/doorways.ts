@@ -141,7 +141,20 @@ export function unbarred(index: bigint, barred: readonly bigint[]): bigint {
 /** A partition's one doorway: the wall it is cut into, and what it is. */
 type Opening = Along & { isDoor: boolean };
 
+/**
+ * The most steps a walk round any wall of `partition` can take: through its
+ * passage, every room of the two quadrants it parts; where it has none, every
+ * room of its block.
+ */
+function longestRound(rolled: RolledMaze, partition: Partition): number {
+  const { level } = partition;
+  return passageOf(rolled, partition) === null
+    ? 4 ** level - 1
+    : 2 * 4 ** (level - 1) - 1;
+}
+
 function rollOpening(rolled: RolledMaze, partition: Partition): Opening | null {
+  if (longestRound(rolled, partition) < DOORWAYS.threshold) return null;
   const { has, at, kind } = rolled.doorway.at(partition).at(partition.arm);
   if (has >= DOORWAYS.density) return null;
   const barred = barredOf(rolled, partition);
@@ -171,6 +184,28 @@ export const doorwayOf = (
   rolled: RolledMaze,
   partition: Partition,
 ): bigint | null => openingOf(rolled, partition)?.offset ?? null;
+
+/** An opening cut through a partition's walls: the wall, and what stands in it. */
+export type Opened = Wall & { kind: Exclude<WallKind, 'wall'> };
+
+/**
+ * Every way through `partition` a body can take, a door opened on the way
+ * among them: its native passage and its doorway, two at most, whatever its
+ * length. A portal is no way through, for it leads elsewhere.
+ */
+export function openingsOf(rolled: RolledMaze, partition: Partition): Opened[] {
+  const passage = passageOf(rolled, partition);
+  const cut = openingOf(rolled, partition);
+  const found: Opened[] = [];
+  if (passage !== null) {
+    found.push({ ...wallOf(partition, passage), kind: 'passage' });
+  }
+  if (cut !== null) {
+    const kind = cut.isDoor ? 'door' : 'gap';
+    found.push({ ...wallOf(partition, cut.offset), kind });
+  }
+  return found;
+}
 
 function kindOf(rolled: RolledMaze, n: number, wall: Wall): WallKind {
   const { partition, offset } = spotOf(n, wall);

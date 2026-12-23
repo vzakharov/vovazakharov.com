@@ -1,0 +1,46 @@
+import { RUN_SPEED } from '@/cube/shared/lib/body';
+
+/** How a being goes, in room sides a second; a player walks at 0.28 and runs at 0.7. */
+export const PACE = {
+  lit: RUN_SPEED,
+  /** A little over a walk, so walking off is no escape and running is. */
+  hunting: 0.34,
+  /** Over a run, for as long as `LUNGE.lasts`. */
+  lunging: 0.95,
+} as const;
+
+/** The seconds it stands under the water, going out: the start whoever followed it has. */
+export const DOUSING = 12;
+
+export const LUNGE = {
+  /** Room sides from its quarry, with at most one wall's opening between them, at which it goes. */
+  from: 1,
+  /**
+   * The seconds a lunge lasts at most. It gains a quarter of a room side a
+   * second on a runner, so one a room away who runs at the sight of the face
+   * is still out of reach when it is spent; one who walks or stands is not.
+   */
+  lasts: 2.4,
+  /** The seconds it stands spent after a lunge that missed. */
+  rests: 2,
+} as const;
+
+/** Room sides between two bodies' middles at which one has hold of the other. */
+export const TOUCH = 0.16;
+
+/** The seconds it stands over a player it has killed, before it is a mannequin again. */
+export const STANDS_OVER = 6;
+
+/**
+ * The hunter's door. A floor past the first dozen is too wide to cross on
+ * foot: on the thirtieth, a being that came out anywhere would need fifty
+ * years. So a hunter nobody sees leaves a door that brings it to its quarry's
+ * floor by the portal nearest its quarry. One that is seen goes where the
+ * minute leads, as anyone after it would.
+ */
+export const HUNTERS_DOOR = {
+  /** The rooms of walking left, ten minutes of it, up to which it comes out where the minute has it. */
+  honest: 200,
+  /** The rooms at least between where it comes out and its quarry: half a minute's notice. */
+  least: 10,
+} as const;

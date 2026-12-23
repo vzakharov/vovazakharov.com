@@ -24,6 +24,7 @@ export {
   leafLine,
 } from './model/door';
 export {
+  type Doored,
   type Doors,
   doorSides,
   EXIT,
@@ -31,7 +32,7 @@ export {
   wallsAround,
   withOpen,
 } from './model/doorway';
-export { eastKind } from './model/doorways';
+export { eastKind, type Opened, openingsOf } from './model/doorways';
 export { descend, DROP, eyeInFrame, type Placed, placed } from './model/frame';
 export { faces, HOLE_SIDE } from './model/geometry';
 export { firstPortal, hintFacets, hintsSeen } from './model/hint';
@@ -41,11 +42,14 @@ export {
   type HoleOf,
   holeQuarter,
   holesOf,
+  type InQuarter,
   type Quarter,
+  under,
 } from './model/hole';
+export { jumpOdds } from './model/jump-odds';
 export { landingsSeen } from './model/landing';
 export { loft, type Ring } from './model/loft';
-export { DEEPEST_FLOOR, maze, type RolledMaze } from './model/maze';
+export { DEEPEST_FLOOR, type Edge, maze, type RolledMaze } from './model/maze';
 export {
   boardFacets,
   type BoardShape,
@@ -68,7 +72,8 @@ export {
   roomBeyond,
   wayThrough,
 } from './model/portal';
-export { doorwayMiddle, portalNear } from './model/portal-near';
+export { PORTALS } from './model/portal-counts';
+export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
 export { portalLaw, portalsOf } from './model/portals';
 export type {
   Gazing,
@@ -95,6 +100,7 @@ export {
   type InRoomOf,
   isRoom,
   type Room,
+  roomAt,
   roomKey,
 } from './model/room';
 export {

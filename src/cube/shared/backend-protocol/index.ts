@@ -16,6 +16,7 @@ export {
   BEING_STATES,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
+  LOCATION,
   type Location,
   MOVEMENT,
   type Movement,
