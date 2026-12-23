@@ -41,10 +41,14 @@ const PLACE_KEPT_MS = 10_000;
 /** One socket and whoever is on it: `account` null while nobody is signed in. */
 type Guest = WithPlace & {
   send: (event: News | Presence) => void;
+  /** Closes its socket, once the world is done with it. */
+  leave: () => void;
   body: ReturnType<Rooms['join']>;
   /** Whether it said hello, and so is told what changes. */
   greeted: boolean;
   account: string | null;
+  /** The mark of the cube key its session was opened with. */
+  mark: string | null;
   closed: boolean;
 };
 
@@ -119,30 +123,50 @@ export class World {
   }
 
   /** Has a socket join the world; `hear` takes one message at a time, in order. */
-  join(send: Guest['send']) {
+  join(send: Guest['send'], leave: Guest['leave']) {
     const guest: Guest = {
       send,
+      leave,
       body: this.#rooms.join(crypto.randomUUID(), send),
       greeted: false,
       account: null,
+      mark: null,
       at: null,
       closed: false,
     };
     this.#guests.add(guest);
     return {
       hear: async (text: string): Promise<void> => {
+        if (guest.closed) return;
         const said = SAID.parse(JSON.parse(text));
         if (!('do' in said)) this.#move(guest, said);
         else if (said.do === 'hello') await this.#hello(guest, said);
         else await this.#order(guest, said);
       },
       close: () => {
-        guest.closed = true;
-        this.#guests.delete(guest);
-        guest.body.close();
-        this.#part(guest);
+        this.#close(guest);
       },
     };
+  }
+
+  /** Ends every session opened with a cube key of one of `marks`. */
+  retire(marks: readonly string[]): void {
+    this.#commit(() => {
+      for (const mark of marks) this.#ledger.retire(mark, this.#parts.clock());
+    });
+    // Told so when it says hello again, its page signs out.
+    for (const guest of this.#guests) {
+      if (guest.mark === null || !marks.includes(guest.mark)) continue;
+      this.#close(guest);
+      guest.leave();
+    }
+  }
+
+  #close(guest: Guest): void {
+    guest.closed = true;
+    this.#guests.delete(guest);
+    guest.body.close();
+    this.#part(guest);
   }
 
   /** Lets the beings get on with it, and asks to be called when they next need it. */
@@ -227,14 +251,18 @@ export class World {
   ): Promise<void> {
     const { secret, clock } = this.#parts;
     const at = clock();
-    const account =
+    const bearer =
       session === undefined
         ? null
         : await opened(secret, session, new Date(at));
     const renewed =
-      account === null ? null : await sealed(secret, account, new Date(at));
+      bearer === null ? null : await sealed(secret, bearer, new Date(at));
     if (guest.closed) return;
     this.#part(guest);
+    // Asked only now, with nothing left to wait for that a key could go in.
+    const isGood = bearer !== null && !this.#ledger.isRetired(bearer.mark);
+    const account = isGood ? bearer.publicId : null;
+    guest.mark = isGood ? bearer.mark : null;
     const death = account === null ? null : this.#enter(guest, account);
     // A death that waited comes first, so nothing is seen before it.
     if (death !== null) guest.send({ news: 'death', death });
