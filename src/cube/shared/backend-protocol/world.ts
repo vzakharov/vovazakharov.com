@@ -65,6 +65,9 @@ export const DEATH = z.object({
 
 export type Death = z.infer<typeof DEATH>;
 
+/** What somebody may have died in. */
+export type WithDeath = { death: Death | null };
+
 /**
  * What the world tells a page, a body's `PRESENCE` aside. `welcome` says who
  * the session was good for. `entries` are everyone's but for players', which

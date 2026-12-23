@@ -48,6 +48,7 @@ export {
   MATCH_BURNS_FOR,
   NEWS,
   type News,
+  type WithDeath,
 } from './world';
 
 /** The cube's Worker: the deploy's, or wrangler dev on this machine. */

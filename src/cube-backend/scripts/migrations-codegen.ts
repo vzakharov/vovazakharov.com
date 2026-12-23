@@ -21,16 +21,16 @@ const SRC = 'src/cube-backend';
 /**
  * The files declaring each object's tables, and where its migrations go. An
  * object runs one line of migrations, so every slice keeping tables in it is
- * named here. What such a file imports by `@/` is types alone: drizzle-kit
- * runs it, and resolves no alias.
+ * named in its one glob. What such a file imports by `@/` is types alone:
+ * drizzle-kit runs it, and resolves no alias.
  */
 const OBJECTS = [
   {
-    tables: [`${SRC}/entities/account/model/table.ts`],
+    tables: `${SRC}/entities/account/model/table.ts`,
     out: `${SRC}/entities/account/model/migrations`,
   },
   {
-    tables: [`${SRC}/entities/ledger/model/table.ts`],
+    tables: `${SRC}/{entities/ledger,features/beings/rows}/model/table.ts`,
     out: `${SRC}/app/live/migrations`,
   },
 ];
@@ -55,7 +55,7 @@ for (const { tables, out } of OBJECTS) {
       'generate',
       '--dialect=sqlite',
       '--driver=durable-sqlite',
-      `--schema=${tables.join(',')}`,
+      `--schema=${tables}`,
       `--out=${out}`,
       ...process.argv.slice(2),
     ],

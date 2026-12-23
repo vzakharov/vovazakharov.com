@@ -17,12 +17,12 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 import type { Named } from '@/kernel/shared/typings';
 
-import type { Held } from '@/cube/entities/world';
 import type { InHand, MatchOrder } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
 import { matchesOf } from '../lib/carried';
 import { Cubles, type CublesDialog } from './cubles-mark';
+import type { WithHeld } from './use-inventory';
 
 /** A matchbox, and a match by it. */
 function MatchboxMark() {
@@ -65,15 +65,14 @@ function Item({ mark, name, left, action }: ItemProps) {
   );
 }
 
-type InventoryProps = CublesDialog & {
-  /** What the signed-in player has; null while nobody is signed in. */
-  held: Held | null;
-  /** How the match in the player's hands is, null where there is none. */
-  match: InHand['state'] | null;
-  /** Hears what is to become of that match. */
-  onOrder: (order: MatchOrder) => void;
-  copy: (typeof COPY)['inventory'];
-};
+type InventoryProps = CublesDialog &
+  WithHeld & {
+    /** How the match in the player's hands is, null where there is none. */
+    match: InHand['state'] | null;
+    /** Hears what is to become of that match. */
+    onOrder: (order: MatchOrder) => void;
+    copy: (typeof COPY)['inventory'];
+  };
 
 /** What the player carries, each thing with how much of it is left, and their cubles. */
 export function Inventory({

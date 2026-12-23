@@ -23,8 +23,8 @@ import { logger } from '@/cube-backend/shared/log';
 import { recorder } from '@/cube-backend/shared/log/index.test-only';
 import { sealed } from '@/cube-backend/shared/session';
 import { migratedDb } from '@/cube-backend/shared/sql/index.test-only';
+import type { Beings, Lit, Reach } from '@/cube-backend/features/beings';
 
-import { type Beings, inert, type Lit, type Reach } from './beings';
 import { World } from './world';
 
 const SECRET = 'a-secret-of-at-least-thirty-two-characters';
@@ -97,20 +97,28 @@ function pageOn(join: World['join']) {
   };
 }
 
+type Standing = {
+  /** The world of the site itself, no preview's. */
+  isLive?: boolean;
+  /** The beings in it, in place of ones that only write down what is set alight. */
+  inhabited?: (reach: Reach) => Beings;
+};
+
 /**
  * A world over SQL in memory, its clock at noon until moved, a matchbox in
- * every room; its beings only write down what is set alight. `restart` is the
- * object waking with nothing but its SQL, and `isLive` the world of the site
- * itself, no preview's.
+ * every room. `restart` is the object waking with nothing but its SQL.
  */
-export function standing({ isLive = false } = {}) {
+export function standing({ isLive = false, inhabited }: Standing = {}) {
   const db = migratedDb(new URL('migrations/', import.meta.url));
   const clock = { now: NOON };
   const ignited: Lit[] = [];
   const { sink, lines } = recorder();
   let deed: ((reach: Reach) => void) | null = null;
+  let due: number | null = null;
   const beings = (reach: Reach): Beings => ({
-    ...inert(),
+    whereabouts: () => {
+      // No test here has anybody hunted.
+    },
     ignite: (lit) => {
       ignited.push(lit);
     },
@@ -125,13 +133,13 @@ export function standing({ isLive = false } = {}) {
     new World({
       db,
       secret: SECRET,
-      beings,
+      beings: inhabited ?? beings,
       hasMatchbox: () => true,
       givesFreely: !isLive,
       log: logger(sink, {}),
       clock: () => clock.now,
-      wake: () => {
-        // No test here waits for the object's own alarm.
+      wake: (at) => {
+        due = at;
       },
     });
   let world = stood();
@@ -158,6 +166,15 @@ export function standing({ isLive = false } = {}) {
     },
     restart: () => {
       world = stood();
+      world.tick();
+    },
+    /** Rings the object's alarm each time it is due, until `isOver` or `hours` on. */
+    elapse: (hours: number, isOver: () => boolean) => {
+      const until = clock.now + hours * 3_600_000;
+      while (!isOver() && due !== null && due <= until) {
+        clock.now = Math.max(clock.now, due);
+        world.tick();
+      }
     },
   };
 }

@@ -31,8 +31,7 @@ import {
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 
 import type { ServerLedger, WithPlace } from '@/cube-backend/entities/ledger';
-
-import type { Beings } from './beings';
+import type { Beings } from '@/cube-backend/features/beings';
 
 /** What a signed-in player tells the world to do, a hello aside. */
 export type Order = Exclude<Command, { do: 'hello' }>;

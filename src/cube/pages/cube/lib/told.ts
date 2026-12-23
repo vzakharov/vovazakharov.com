@@ -1,10 +1,10 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
-  type Death,
   type Ledger,
   type News,
   overlaid,
+  type WithDeath,
 } from '@/cube/shared/backend-protocol';
 import {
   type Altered,
@@ -19,15 +19,15 @@ export type WithGift = {
 };
 
 /** All a page has been told of the world. */
-export type Told = WithGift & {
-  ledger: Ledger;
-  /** `ledger` as the world shows it. */
-  altered: Altered;
-  /** The public ID the world knows this page's player by. */
-  player: string | null;
-  purse: Purse | null;
-  death: Death | null;
-};
+export type Told = WithGift &
+  WithDeath & {
+    ledger: Ledger;
+    /** `ledger` as the world shows it. */
+    altered: Altered;
+    /** The public ID the world knows this page's player by. */
+    player: string | null;
+    purse: Purse | null;
+  };
 
 /** What a page knows before the world has said anything, starting from `ledger`. */
 export const toldFrom = (ledger: Ledger): Told => ({

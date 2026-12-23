@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { type Asked, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
-import { fineOf, matchPriceOf, type Room } from '@/cube/entities/world';
+import {
+  fineOf,
+  matchPriceOf,
+  priceOf,
+  type Room,
+} from '@/cube/entities/world';
 
 import { idOf, mannequinOn, standing, within } from './world.test-kit';
 
@@ -12,7 +17,7 @@ const BORIS = idOf(2);
 
 /** The planted world's one room for sale on floor 2, and the cheapest it goes for. */
 const LOT: Room = { n: 2, x: 1n, y: 1n };
-const PRICE = 1_000_000_000;
+const PRICE = priceOf(2);
 const MOUNT = {
   at: { u: 0, v: 0 },
   facing: { u: 1, v: 0 },
@@ -280,7 +285,6 @@ describe('setting a mannequin alight', () => {
     const anna = await signedIn(ANNA);
     await anna.stand(room);
     await anna.ask(take);
-    await anna.ask(free(fineOf(20)));
     await anna.ask(strike);
     assert.equal(await anna.ask(light), null);
     stands();

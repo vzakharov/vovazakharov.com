@@ -7,8 +7,8 @@ import { useTold } from './use-world';
 /** The key that opens what the player carries, by position as the walk's are. */
 const KEY = 'KeyI';
 
-/** What a script has the player carry, whatever the world says. */
-type Having = { held: Held | null };
+/** What the signed-in player has; null while nobody is signed in. */
+export type WithHeld = { held: Held | null };
 
 /**
  * What the player carries, and whether it is open. Its key opens and closes
@@ -21,7 +21,8 @@ export function useInventory(
 ) {
   const { purse } = useTold();
   const [opened, setOpened] = useState(false);
-  const [scripted, setScripted] = useState<Having | null>(null);
+  /** What a script has the player hold, whatever the world says. */
+  const [scripted, setScripted] = useState<WithHeld | null>(null);
 
   const open = useCallback(() => {
     hold(true);
