@@ -15,6 +15,7 @@ import {
   feetOf,
   FLAILING,
   isStill,
+  isWary,
   type Life,
   LUNGE,
   PACE,
@@ -25,6 +26,7 @@ import {
   STANDS_BY,
   STANDS_OVER,
   TOUCH,
+  type Ward,
 } from '../../course';
 import {
   arrived,
@@ -32,7 +34,7 @@ import {
   gaitOf,
   homing,
   rollsOf,
-  type Watched,
+  type Seen,
 } from '../../mind';
 
 /** A mannequin just set alight: its room and beat, where it stands, and who lit it. */
@@ -58,6 +60,8 @@ export function ignited(lit: Lit, now: number): Life {
     aimed: null,
     fallen: null,
     loose: false,
+    refuge: false,
+    burns: 0,
     rests: 0,
   };
 }
@@ -110,7 +114,7 @@ function sated(life: Life, now: number): Life {
 /**
  * A hunter at `at` with its quarry at arm's length: it has it, or lunges, or
  * stands spent; null where the quarry is not so near, or stands still, or a
- * wall is between.
+ * wall is between, or a room of their own or a lit match keeps it off.
  */
 function closing(
   life: Life,
@@ -119,11 +123,11 @@ function closing(
   now: number,
   isHeld: boolean,
 ): Looked | null {
-  const { quarry, being, rests, aimed, legs } = life;
+  const { quarry, being, rests, aimed, legs, refuge } = life;
   const lunges = being.state === 'lunging';
-  if (quarry === null || !isAfoot(at)) return null;
+  if (quarry === null || refuge || !isAfoot(at)) return null;
   // A lunge once begun has them, whatever they do.
-  if (!lunges && isStill(life, now)) return null;
+  if (!lunges && (isStill(life, now) || isWary(life, now))) return null;
   const far = distance(at, quarry);
   const spent = lunges && now - being.since >= 1000 * LUNGE.lasts;
   if (spent) {
@@ -233,7 +237,7 @@ export function lookedAt(
   was: Life,
   senses: Senses,
   now: number,
-  watched: Watched,
+  seen: Seen,
   isHeld: boolean,
 ): Looked {
   let life = was;
@@ -242,7 +246,7 @@ export function lookedAt(
     if (ends > now || isSettling(life)) break;
     const met = isHunting(life) ? closingAtEnd(life, senses, isHeld) : null;
     if (met?.death) return met;
-    life = met?.life ?? arrived(settled(life, ends), senses, watched);
+    life = met?.life ?? arrived(settled(life, ends), senses, seen);
   }
   if (!isHunting(life) || endOf(life.plan.course) <= now) {
     return { life, death: null };
@@ -252,6 +256,14 @@ export function lookedAt(
   if (met !== null) return met;
   if (!isAfoot(at) || !isAstray(life, at)) return { life, death: null };
   return { life: chosen(settled(life, now), senses, at, now), death: null };
+}
+
+/** `life` told what keeps it off; it chooses its way anew where that has changed, but no match stops a lunge. */
+export function wardedOff(life: Life, { refuge, burns }: Ward): Life {
+  if (life.refuge === refuge && life.burns === burns) return life;
+  const isUnstopped = life.being.state === 'lunging' && !refuge;
+  const aimed = isUnstopped ? life.aimed : null;
+  return { ...life, refuge, burns, aimed };
 }
 
 /** Whether a `quarry` is within reach of a wanderer: on its own floor, or on any that portals lead to. */

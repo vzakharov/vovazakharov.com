@@ -1,5 +1,3 @@
-import { lerp } from '@/scene/shared/lib/ease';
-
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import {
@@ -22,15 +20,11 @@ import {
 } from '@/cube/entities/world';
 
 import {
-  brokenOff,
-  closeBy,
-  type Course,
   DOUSING,
   endOf,
-  headingTo,
   type Hole,
   HUNTERS_DOOR,
-  isStill,
+  isWary,
   type Life,
   likelyRooms,
   PACE,
@@ -40,9 +34,9 @@ import {
   sampled,
   type Senses,
   standing,
-  STANDS_BY,
 } from '../../course';
 import { bestJump, doorNear, type Errand } from '../../jumps';
+import { closingIn, outsideOf, shyOf, warily } from './keeping-off';
 import { comeOut, throughDoor } from './through-door';
 import { waterNear } from './water';
 import {
@@ -74,8 +68,8 @@ const rolls = rollWith(Rolls, pathHash(planted.seed));
 export const rollsOf = ({ room, beat }: Life['home']) =>
   rolls.being.at({ ...roomAt(room), beat });
 
-/** Who sees what: whether anyone has a room in sight. */
-export type Watched = (room: string) => boolean;
+/** Whether anyone has a room in sight. */
+export type Seen = (room: string) => boolean;
 
 /** Seconds left to a lit being on the floor with showers: one is near anywhere on it. */
 const TO_WATER = 30;
@@ -190,45 +184,13 @@ export const homing = (life: Life, now: number): Life => ({
   fallen: null,
 });
 
-/** Milliseconds of a way not worth setting out on: the same way measured again comes out as much longer. */
-const A_HAIR = 50;
-
-/**
- * The way of a hunter on `course` to `quarry`, broken off short of a lunge
- * where it first has them in sight. One that is there already stands by, or,
- * where they are on the move out of its sight, goes on a stride at a time.
- */
-function closingIn(
-  life: Life,
-  { senses, at, sets, sidesPerSecond, berth }: Going,
-  course: Course,
-  quarry: Location,
-): Course {
-  const { far, near, still, stands } = STANDS_BY;
-  const [farthest, nearest] = far;
-  const ends = endOf(course);
-  const shortBy = (sides: number): number =>
-    ends - (1000 * sides) / sidesPerSecond;
-  const first = lerp(farthest, nearest, berth);
-  const seen = [first, (first + near) / 2].find((sides) => {
-    const from = sampled(course, shortBy(sides));
-    const gait = { sidesPerSecond, berth };
-    return closeBy(senses.rolled, from, quarry, gait, sets)?.isSeen === true;
-  });
-  const stops = shortBy(seen ?? near);
-  if (stops > sets + A_HAIR) return brokenOff(course, stops);
-  return isStill(life, sets)
-    ? standing(at, sets, stands, headingTo(at, quarry))
-    : brokenOff(course, Math.min(ends, sets + 1000 * still));
-}
-
 /** The next way of a hunter after `quarry`, or of one homing to its stand there. */
 function hunting(life: Life, going: Going, quarry: Location): Choice {
   const { senses, at, sets } = going;
   const here = roomAt(at.room);
   const there = roomAt(quarry.room);
   const { rolled } = senses;
-  const { fallen, heading, being } = life;
+  const { fallen, heading, being, refuge } = life;
   if (fallen !== null) {
     const [from, into] = [roomAt(fallen.room), roomAt(fallen.into)];
     const isAfter = from.n === here.n && into.n === there.n;
@@ -259,10 +221,20 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
   if (being.state === 'homing') {
     return { course, next: { do: whole ? 'stand' : 'look' } };
   }
+  const next = { do: 'look' as const };
+  if (whole && refuge) return { course: outsideOf(going, quarry), next };
   return {
     course: whole ? closingIn(life, going, course, quarry) : course,
-    next: { do: 'look' },
+    next,
   };
+}
+
+/** The next way of a hunter after `quarry` with a match of theirs burning. */
+function wary(life: Life, going: Going, quarry: Location): Choice {
+  const course = shyOf(life, going, quarry);
+  return course === null
+    ? warily(hunting(life, going, quarry), going.sets)
+    : { course, next: { do: 'look' } };
 }
 
 /** The gait of `life` as it is now. */
@@ -278,7 +250,9 @@ function choiceOf(life: Life, going: Going): Choice {
   const { being, quarry, loose } = life;
   if (being.state === 'lit') return fleeing(life, going);
   if (loose) return wandering(life, going);
-  return quarry === null ? outside(life, going) : hunting(life, going, quarry);
+  if (quarry === null) return outside(life, going);
+  const isShy = being.state === 'hunting' && isWary(life, going.sets);
+  return (isShy ? wary : hunting)(life, going, quarry);
 }
 
 /** `life` with its next way chosen from `at` at `now`. */
@@ -319,7 +293,7 @@ function farSideFor(
   { rolled }: Senses,
   door: Facing,
   now: number,
-  watched: Watched,
+  seen: Seen,
 ): Facing | null {
   const far = farSideOf(door, now, rolled);
   if (far === null || being.state === 'lit' || quarry === null) return far;
@@ -332,14 +306,14 @@ function farSideFor(
     far.n === there.n &&
     roomsTo(rolled, roomBeyond(far), there, honest) < Infinity;
   if (isNear) return far;
-  if (watched(roomKey(roomBefore(door)))) return far;
-  const bent = doorNear(rolled, there, least, honest);
-  if (bent === null || watched(roomKey(roomBefore(bent)))) return far;
-  return bent;
+  if (seen(roomKey(roomBefore(door)))) return far;
+  const isUnseen = (bent: Facing): boolean =>
+    !seen(roomKey(roomBefore(bent))) && !seen(roomKey(roomBeyond(bent)));
+  return doorNear(rolled, there, least, honest, isUnseen) ?? far;
 }
 
 /** `life` at the end of its course: what the course was for, done, and the next one chosen. */
-export function arrived(life: Life, senses: Senses, watched: Watched): Life {
+export function arrived(life: Life, senses: Senses, seen: Seen): Life {
   const { course, next } = life.plan;
   const now = endOf(course);
   const at = sampled(course, now);
@@ -355,7 +329,7 @@ export function arrived(life: Life, senses: Senses, watched: Watched): Life {
     case 'through': {
       const { room, isEast, toward } = next.door;
       const door = { ...roomAt(room), isEast, toward };
-      const far = farSideFor(life, senses, door, now, watched);
+      const far = farSideFor(life, senses, door, now, seen);
       const out = far === null ? at : comeOut(at, door, far);
       return chosen({ ...life, fallen: null }, senses, out, now);
     }

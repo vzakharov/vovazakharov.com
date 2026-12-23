@@ -14,7 +14,7 @@ import {
   type Senses,
   type WithSenses,
 } from '../../course';
-import type { Watched } from '../../mind';
+import type { Seen } from '../../mind';
 import { type Rows, rowsIn } from '../../rows';
 import {
   bereft,
@@ -25,6 +25,7 @@ import {
   type Lit,
   lookedAt,
   toldOf,
+  wardedOff,
 } from './chase';
 
 /**
@@ -34,9 +35,16 @@ import {
 type Doing = {
   /** Puts a being before whoever watches its room, or takes it away by a null pose. */
   show: (presence: Presence) => void;
-  watched: Watched;
+  /** Whether anybody has a room in sight: no hunter's door opens before them. */
+  seen: Seen;
+  /** Whether anybody is to know of a being in a room, in sight or in earshot. */
+  watched: (room: string) => boolean;
   /** The presence id of the body of a player who is about, else null. */
   bodyOf: (account: string) => string | null;
+  /** Whether `room` is one that `account` bought. */
+  isOwn: (account: string, room: string) => boolean;
+  /** When the match `account` struck last burns out, in milliseconds since the epoch; 0 for none. */
+  burnsUntil: (account: string) => number;
   /** Called with the death of a being's quarry, once. */
   kill: (account: string, death: Death) => void;
   /** Called with a player's `sins`, as `Beings` counts them, whenever they change. */
@@ -77,7 +85,7 @@ export type Beings = {
 const SEEN_MS = 100;
 
 /** When a body on `course` first enters a room somebody watches, else when the course ends. */
-function dueOn(course: Course, now: number, watched: Watched): number {
+function dueOn(course: Course, now: number, watched: Doing['watched']): number {
   const { n, x, y } = roomAt(course.room);
   let was = '';
   for (const { t, east, south } of course.marks) {
@@ -99,8 +107,11 @@ export function beingsOf({
   senses,
   rows,
   show,
+  seen,
   watched,
   bodyOf,
+  isOwn,
+  burnsUntil,
   kill,
   owes,
   settle,
@@ -172,9 +183,25 @@ export function beingsOf({
         other.id !== id && other.by === by && other.being.state === 'lunging',
     );
 
+  /** `life` told what keeps it off its quarry now. */
+  const warded = (life: Life): Life => {
+    const { by, quarry } = life;
+    if (isHomeward(life)) return life;
+    return wardedOff(life, {
+      refuge: quarry !== null && isOwn(by, quarry.room),
+      burns: burnsUntil(by),
+    });
+  };
+
   /** Brings `was` to `now`; when it is due again, null once it is gone. */
   const bring = (was: Life, now: number): number | null => {
-    const { life, death } = lookedAt(was, senses, now, watched, isHeldFor(was));
+    const { life, death } = lookedAt(
+      warded(was),
+      senses,
+      now,
+      seen,
+      isHeldFor(was),
+    );
     if (life !== was) keep(life);
     if (death !== null) died(life, death);
     const ends = endOf(life.plan.course);
@@ -216,7 +243,7 @@ export function beingsOf({
       whole(() => {
         for (const life of lives.values()) {
           if (life.by !== account || isHomeward(life)) continue;
-          const told = toldOf(life, ashore ? null : at, now);
+          const told = warded(toldOf(life, ashore ? null : at, now));
           // A step within a room is not worth a write: a restart loses a stride.
           if (told.quarry?.room === life.quarry?.room) lives.set(life.id, told);
           else keep(told);

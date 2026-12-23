@@ -301,8 +301,11 @@ describe('a hunter', () => {
       show: () => {
         if (isBroken) throw new Error('No room is shown');
       },
+      seen: () => true,
       watched: () => true,
       bodyOf: () => null,
+      isOwn: () => false,
+      burnsUntil: () => 0,
       kill: (account) => {
         deaths.push(account);
       },

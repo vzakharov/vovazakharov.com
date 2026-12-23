@@ -11,6 +11,7 @@ import {
   type Entry,
   type Ledger,
   type Location,
+  MATCH_BURNS_FOR,
   MOVEMENT,
   type Movement,
   type News,
@@ -112,8 +113,14 @@ export class World {
           this.#rooms.show(presence);
         });
       },
+      seen: (room) => this.#rooms.seen(room),
       watched: (room) => this.#rooms.watched(room),
       bodyOf: (account) => this.#players.get(account)?.mover?.id ?? null,
+      isOwn: (account, room) => this.#altered.sold.get(room)?.owner === account,
+      burnsUntil: (account) => {
+        const struck = this.#floor.struck.get(account);
+        return struck === undefined ? 0 : struck + 1000 * MATCH_BURNS_FOR;
+      },
       kill: (account, death) => {
         this.#kill(account, death);
       },
@@ -386,6 +393,7 @@ export class World {
     const player = this.#players.get(account);
     if (order.do === 'risen' && player !== undefined) player.dead = false;
     this.#answer(guest, order.ask, denied);
-    if (order.do === 'light' && denied === null) this.tick();
+    // A fire lit, a room bought, a match struck: each is news to a being.
+    if (denied === null) this.tick();
   }
 }
