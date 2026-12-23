@@ -80,6 +80,12 @@ def experiment(row):
     return json.loads(row)["exp"]
 
 
+def begun(row):
+    """Whether it is the first of those a run logs as it goes on, or of a run that does not go on."""
+    facts = json.loads(row)
+    return facts.get("lap", facts.get("raced", 0)) == 0
+
+
 def gather(rows):
     """Put the rows under `rows` where the logged ones of their experiments were."""
     files = sorted(Path(rows).rglob("*.jsonl"), key=lambda p: p.name)
@@ -88,10 +94,11 @@ def gather(rows):
     new = [line for p in files for line in p.read_text().splitlines(keepends=True)]
     redone = {experiment(line) for line in new}
     old = RESULTS.read_text().splitlines(keepends=True)
-    # `only` can pick some runs of an experiment, whose other rows would be lost here.
-    counts = lambda lines: Counter(map(experiment, lines))
+    # `only` can pick some runs of an experiment, whose other rows would be lost here. Runs are
+    # counted, not rows: how many a run on the same routes logs depends on when its time is up.
+    counts = lambda lines: Counter(map(experiment, filter(begun, lines)))
     if short := [e for e, n in counts(old).items() if 0 < counts(new)[e] < n]:
-        sys.exit(f"fewer rows than are logged for: {', '.join(sorted(short))}")
+        sys.exit(f"fewer runs than are logged for: {', '.join(sorted(short))}")
     # An experiment with no logged rows yet goes at the end.
     first = next((k for k, line in enumerate(old) if experiment(line) in redone), len(old))
     kept = [line for line in old if experiment(line) not in redone]
