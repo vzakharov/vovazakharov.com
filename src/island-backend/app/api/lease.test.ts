@@ -2,6 +2,8 @@ import type * as CF from '@cloudflare/workers-types';
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
+import { FLIGHT_SIGNAL } from '@/island/shared/flight-protocol';
+
 import { IslandRoom } from '@/island-backend/entities/room';
 
 import { worker } from './worker';
@@ -159,7 +161,7 @@ it('isolates signaling while a guest leaves and another keeps flying', () => {
     second = connect();
   const forged = JSON.stringify({ peer: second.id, left: true });
   room.webSocketMessage(first.socket, forged);
-  room.webSocketClose(first.socket, 4000);
+  room.webSocketClose(first.socket, FLIGHT_SIGNAL.leave);
   room.webSocketMessage(second.socket, 'answer');
   room.webSocketError(second.socket);
   assert.deepEqual(host.messages, [

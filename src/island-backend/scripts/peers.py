@@ -130,6 +130,16 @@ async def serve_guest(room, browser, stream, welcome, messages):
             await browser.send(f"remove {key}")
 
 
+def notify(member, data):
+    queue, task = member
+    if "left" in data or queue.full():
+        task.cancel()
+    elif "offline" in data:
+        queue.put_nowait(OFFLINE)
+    elif "signal" in data:
+        queue.put_nowait(data["signal"])
+
+
 class Guests:
     def __init__(self, browser, stream):
         self.browser = browser
@@ -145,13 +155,7 @@ class Guests:
             # A guest can leave before the coroutine even starts.
             task.add_done_callback(lambda _: self.members.pop(key, None))
         elif key in self.members:
-            queue, task = self.members[key]
-            if "left" in data or queue.full():
-                task.cancel()
-            elif "offline" in data:
-                queue.put_nowait(OFFLINE)
-            elif "signal" in data:
-                queue.put_nowait(data["signal"])
+            notify(self.members[key], data)
 
     async def run(self, room, data, queue):
         key = data["peer"]
@@ -166,11 +170,8 @@ class Guests:
                 await room.send(json.dumps({"peer": key, "left": True}))
 
     def offline(self):
-        for queue, task in self.members.values():
-            if queue.full():
-                task.cancel()
-            else:
-                queue.put_nowait(OFFLINE)
+        for member in self.members.values():
+            notify(member, {"offline": True})
 
     async def close(self):
         pending = [task for _, task in self.members.values()]

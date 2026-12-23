@@ -64,12 +64,15 @@ export function connect(key: string, events: Events) {
   function hide() {
     end();
   }
+  function clearNegotiationTimer(id: string) {
+    clearTimeout(timers.get(id));
+    timers.delete(id);
+  }
   function remove(id: string) {
     const pc = peers.get(id);
     if (!pc) return;
     peers.delete(id);
-    clearTimeout(timers.get(id));
-    timers.delete(id);
+    clearNegotiationTimer(id);
     pc.close();
     events.departed?.(id);
   }
@@ -136,8 +139,7 @@ export function connect(key: string, events: Events) {
     channel.addEventListener('open', () => {
       if (done || peers.get(id) !== pc) return;
       connected = true;
-      clearTimeout(timers.get(id));
-      timers.delete(id);
+      clearNegotiationTimer(id);
       events.controls(channel, pc, id);
     });
     channel.addEventListener('close', () => {
@@ -291,7 +293,7 @@ export function connect(key: string, events: Events) {
       Date.now() < deadline &&
       (event.reason === '' ||
         event.reason === 'Session ended' ||
-        event.reason === 'Connection lost')
+        event.reason === FLIGHT_SIGNAL.lost)
     )
       return;
     end(

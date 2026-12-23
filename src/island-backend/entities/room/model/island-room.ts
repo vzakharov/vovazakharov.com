@@ -20,7 +20,7 @@ export type RoomEnv = {
 };
 
 const duration = 30 * 60_000;
-const { protocol, leave } = FLIGHT_SIGNAL;
+const { protocol, leave, lost } = FLIGHT_SIGNAL;
 
 // The room assigns peer IDs. Only the host can address a peer by ID.
 type Session = WithDeadline & { id: string; invite: string | null };
@@ -266,7 +266,7 @@ export class IslandRoom {
     const route = parsed.data;
     const [guest] = this.state.getWebSockets(route.peer);
     if (guest?.readyState !== 1) return;
-    if ('left' in route) guest.close(1000, 'Connection lost');
+    if ('left' in route) guest.close(1000, lost);
     else {
       const { signal } = route;
       guest.send(JSON.stringify({ signal }));
@@ -282,10 +282,7 @@ export class IslandRoom {
       )
         this.state.storage.kv.delete('reservation');
       for (const guest of this.state.getWebSockets('guest'))
-        guest.close(
-          1000,
-          intentional ? 'Host disconnected' : 'Connection lost',
-        );
+        guest.close(1000, intentional ? 'Host disconnected' : lost);
       return;
     }
     this.sendToHost(id, intentional ? { left: true } : { offline: true });
