@@ -31,7 +31,7 @@ it('has a mannequin set alight run, hunt and kill whoever lit it, over restarts 
 
   anna.close();
   world.restart();
-  world.elapse(24, () => false);
+  world.elapse(24);
   world.restart();
 
   const back = await world.signedIn(ANNA);

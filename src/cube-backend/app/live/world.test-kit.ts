@@ -114,7 +114,7 @@ export function standing({ isLive = false, inhabited }: Standing = {}) {
   const ignited: Lit[] = [];
   const { sink, lines } = recorder();
   let deed: ((reach: Reach) => void) | null = null;
-  let due: number | null = null;
+  const alarm: { at: number | null } = { at: null };
   const beings = (reach: Reach): Beings => ({
     whereabouts: () => {
       // No test here has anybody hunted.
@@ -139,7 +139,7 @@ export function standing({ isLive = false, inhabited }: Standing = {}) {
       log: logger(sink, {}),
       clock: () => clock.now,
       wake: (at) => {
-        due = at;
+        alarm.at = at;
       },
     });
   let world = stood();
@@ -168,11 +168,11 @@ export function standing({ isLive = false, inhabited }: Standing = {}) {
       world = stood();
       world.tick();
     },
-    /** Rings the object's alarm each time it is due, until `isOver` or `hours` on. */
-    elapse: (hours: number, isOver: () => boolean) => {
+    /** Rings the object's alarm each time it is due, for `hours`. */
+    elapse: (hours: number) => {
       const until = clock.now + hours * 3_600_000;
-      while (!isOver() && due !== null && due <= until) {
-        clock.now = Math.max(clock.now, due);
+      while (alarm.at !== null && alarm.at <= until) {
+        clock.now = Math.max(clock.now, alarm.at);
         world.tick();
       }
     },
