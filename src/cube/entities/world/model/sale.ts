@@ -33,13 +33,13 @@ export type Signed = InRoomOf & { sign: Sign };
 /** The rooms the viewer bought, by `roomKey`, each where its sign hung. */
 export type Holdings = ReadonlyMap<string, SignMount>;
 
-/** No room sells for less, however small. */
+/** What a room sells for on the deep floors, however small, before its price is rounded. */
 const LOWEST_PRICE = 100;
 
 /**
  * A room of floor `n`'s price, in whole cubles. Every floor's room is an
  * eighth of the volume of the floor above's, so down to the lowest price this
- * is one price per cubic metre, rounding to the whole cuble aside.
+ * is one price per cubic metre, but for the figures a price is rounded to.
  */
 export const priceOf = (n: number): number => appreciated(LOWEST_PRICE, n);
 
