@@ -167,6 +167,16 @@ what it is found in, then on what is in it:
 > single match instead of the matchbox, wherever the matchbox would be seen
 > otherwise/for others
 
+And on how a match is taken out and lit:
+
+> how do you envision the "taking the match out" mechanics to work? also, there
+> should be a clear (but unobtrusive) indication of the "price" somewhere
+
+> no, I think we should have an inventory of sorts. You open it, pick the match,
+> it appears in your hands. You can always light it up (it will slightly light
+> up a dark room, too); but if you're in the vicinity of a mannequin, a price
+> tag appears.
+
 On the fine, asked whether 50 is right:
 
 > let's artefact this with some dials; same for room price (all in one artefact)
@@ -183,8 +193,8 @@ So:
   or less, 15 times in any 30 days. Any 30 days and not a calendar month, or
   somebody who starts on the 20th plays four weeks on gifts.
 - **Matches are counted, the box is not looked into**: what a player carries is
-  so many of a thing, matches being the one thing there is; a strike that lights
-  something spends one. The count stands in the inventory.
+  so many of a thing, matches being the one thing there is; striking one spends
+  it, wherever that is. The count stands in the inventory.
 - **A find is one match.** The first a player takes is a matchbox, opened in the
   hand on a single match, and the box is theirs from then on; to whoever has a
   box, every other lies as a single match. So the box is carried beside the
@@ -271,8 +281,13 @@ from its shower with a player still behind it.
   it drops to the sand and comes — else `/cube` with no fragment is a refuge.
 - **A balance is never always on screen**: he said that "devaluates the game".
   The inventory opens on `I`, or a button on a touch screen.
-- **The strike**: the hands come up, a quick stroke of the mouse or finger (or
-  `E` again) strikes. The hint names the fine before it.
+- **The strike**: a match picked in the inventory comes up in the hands, and a
+  quick stroke of the mouse or finger (or `E` again) strikes it, anywhere. That
+  spends it (`strike`), and it burns 15 seconds, lighting a dark room a little
+  for whoever holds it. By a mannequin a price tag with the fine appears, and
+  holding the burning match to it is the `light`: the fine alone, for a player
+  whose struck match can still be burning. Two commands and not one, since most
+  matches will light nothing but a room.
 
 Layers: matchbox seeding goes in `features/decor` (it needs the furniture's
 place, and features cannot import each other), read by page and server alike.
@@ -364,8 +379,8 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
   - 100 cubles at the first `hello` of a UTC day to a balance of 400 or less, 15
     times in any 30 days.
   - `light` checks, in this order: signed in, alive, standing in that room or
-    one next to it, `mannequinIn`, a match carried, `fineOf` covered; then it
-    takes the fine and the match, writes the room's `mannequin` entry with no
+    one next to it, `mannequinIn`, a match of theirs still burning, `fineOf`
+    covered; then it takes the fine, writes the room's `mannequin` entry with no
     beat, and calls `Beings.ignite`.
   - `Rooms` carries beings on every floor and lets a page watch every floor;
     players still see each other from floor 7 and hear from floor 6.
