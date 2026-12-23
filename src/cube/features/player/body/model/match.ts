@@ -75,37 +75,33 @@ export function matchAfter(
   const handsUp = towards(was.handsUp, was.away ? 0 : 1, dt / UP_TIME);
   const match = { ...was, stateFor, handsUp };
   if (match.away && handsUp === 0) return { match: null, cues: [] };
-  switch (match.state) {
-    case 'fresh': {
-      if (input.match === 'back in the box') {
-        return { match: { ...match, away: true }, cues: [] };
-      }
-      const isStruck = input.use && !busy && isReady(match);
-      return { match: isStruck ? into(match, 'struck') : match, cues: [] };
+  if (match.state === 'fresh') {
+    if (input.match === 'back in the box') {
+      return { match: { ...match, away: true }, cues: [] };
     }
-    case 'struck': {
-      if (stateFor >= POISE_TIME + STROKE_TIME) {
-        return {
-          match: into(match, 'lit'),
-          cues: [{ cue: 'match', does: 'flares' }],
-        };
-      }
-      const rasps = was.stateFor < POISE_TIME && stateFor >= POISE_TIME;
-      return { match, cues: rasps ? [{ cue: 'match', does: 'rasps' }] : [] };
-    }
-    case 'lit': {
-      const burnt = stateFor >= BURNS_FOR && !busy;
-      return burnt || input.match === 'denied'
-        ? {
-            match: into(match, 'out'),
-            cues: [{ cue: 'match', does: 'goes out' }],
-          }
-        : { match, cues: [] };
-    }
-    default: {
-      return { match: { ...match, away: stateFor >= LINGERS }, cues: [] };
-    }
+    const isStruck = input.use && !busy && isReady(match);
+    return { match: isStruck ? into(match, 'struck') : match, cues: [] };
   }
+  if (match.state === 'struck') {
+    if (stateFor >= POISE_TIME + STROKE_TIME) {
+      return {
+        match: into(match, 'lit'),
+        cues: [{ cue: 'match', does: 'flares' }],
+      };
+    }
+    const rasps = was.stateFor < POISE_TIME && stateFor >= POISE_TIME;
+    return { match, cues: rasps ? [{ cue: 'match', does: 'rasps' }] : [] };
+  }
+  if (match.state === 'lit') {
+    const burnt = stateFor >= BURNS_FOR && !busy;
+    return burnt || input.match === 'denied'
+      ? {
+          match: into(match, 'out'),
+          cues: [{ cue: 'match', does: 'goes out' }],
+        }
+      : { match, cues: [] };
+  }
+  return { match: { ...match, away: stateFor >= LINGERS }, cues: [] };
 }
 
 /** How far a match is on its way to its box, and then along the striker, each 0 to 1. */

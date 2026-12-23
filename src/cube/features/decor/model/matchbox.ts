@@ -5,6 +5,8 @@ import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Furnishing, Thing } from '@/cube/shared/lib/thing';
 import {
+  HOLE_SIDE,
+  holeMiddle,
   type Lying,
   MATCHBOX,
   type Quad,
@@ -12,7 +14,7 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-import { type Bounds, boundsOf, overlap } from './clear';
+import { type Bounds, boundsOf, INSIDE, overlap } from './clear';
 import { stoodIn } from './furnish';
 
 /**
@@ -34,14 +36,12 @@ const LEFT_ON: ReadonlySet<Thing> = new Set<Thing>([
 ]);
 
 /**
- * How many rooms are asked before one may hold a matchbox. A room whose
- * things offer no place for it stays without, so two are 200 rooms apart on
- * a floor of stores or desks and 500 on a common one: a quarter of an hour's
- * walk or three, at five seconds a room.
+ * How many rooms there are to one that holds a matchbox, on every floor: a
+ * quarter of an hour's walk, at five seconds a room.
  */
-export const ONE_ROOM_IN = 160;
+export const ONE_ROOM_IN = 180;
 
-/** How many spots are tried before the room goes without. */
+/** How many spots are tried on a room's things, and then on its floor. */
 const TRIES = 8;
 
 /** The highest top a standing eye looks down on. */
@@ -70,7 +70,34 @@ const Rolls = roll.struct({
   }),
 });
 
+/** What a matchbox may lie on, and all that may stand over it there. */
 type Top = { quad: Quad; thing: readonly Quad[] };
+
+/** A room's floor, wall face to wall face, under `over`. */
+function floorUnder({ room }: Setting, over: readonly Quad[]): Top {
+  const [from, to] = [INSIDE.least[0], INSIDE.most[0]];
+  const corners: Quad['corners'] = [
+    [from, 0, from],
+    [from, 0, to],
+    [to, 0, to],
+    [to, 0, from],
+  ];
+  const quad: Quad = {
+    corners,
+    normal: [0, 1, 0],
+    room,
+    surface: 'paper',
+    paint: 0,
+  };
+  return { quad, thing: over };
+}
+
+/** Whether `[x, z]` is a step from `setting`'s hole, or it has none. */
+function isOffHole({ hole }: Setting, [x, , z]: Vec3): boolean {
+  if (hole === null) return true;
+  const { u, v } = holeMiddle(hole);
+  return Math.max(Math.abs(x - u), Math.abs(z - v)) > HOLE_SIDE / 2 + 0.06;
+}
 
 /** Whether `[x, z]` is over the flat, convex `quad`. */
 function isOver({ corners }: Quad, [x, , z]: Vec3): boolean {
@@ -126,7 +153,8 @@ function restsAt({ quad, thing }: Top, at: Vec3, yaw: number): number | null {
 
 /**
  * The matchbox lying in `setting`'s room, stood with `decor` as `furnish`
- * stands it; null in nearly every room. It is the room's own: whether it has
+ * stands it, on one of the things in it or, where none has a place for it, on
+ * the floor; null in nearly every room. It is the room's own: whether it has
  * been taken is the world's to know. The same setting gives the same answer
  * on a page and on the server.
  */
@@ -136,7 +164,8 @@ export function matchboxIn(
 ): Lying | null {
   const { matchbox } = rollWith(Rolls, pathHash(String(setting.grain)));
   if (matchbox.here * ONE_ROOM_IN >= 1) return null;
-  const tops: Top[] = stoodIn(setting, decor)
+  const things = stoodIn(setting, decor);
+  const tops: Top[] = things
     .filter(({ thing }) => LEFT_ON.has(thing))
     .flatMap(({ quads }) =>
       quads
@@ -152,11 +181,18 @@ export function matchboxIn(
           );
         }),
     );
-  for (let t = 0; t < TRIES; t += 1) {
+  const floor = floorUnder(
+    setting,
+    things.flatMap(({ quads }) => quads),
+  );
+  for (let t = 0; t < 2 * TRIES; t += 1) {
     const spot = matchbox.spot.at({ t });
-    const top = tops[Math.floor(spot.top * tops.length)];
-    if (top === undefined) return null;
+    const isOnThing = t < TRIES && tops.length > 0;
+    const top = isOnThing
+      ? (tops[Math.floor(spot.top * tops.length)] ?? floor)
+      : floor;
     const at = pointOn(top.quad, spot.across, spot.along);
+    if (!isOnThing && !isOffHole(setting, at)) continue;
     const y = restsAt(top, at, spot.yaw);
     if (y !== null) {
       return {
