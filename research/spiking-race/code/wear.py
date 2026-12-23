@@ -2,7 +2,9 @@
 
 A lap is one word. Racers act on the last position, the brain says a word, some
 of what they did is learnt, and after ten words the phrase starts over.
-options: who, eta, seed, laps, every (laps between measurements). `who` teaches:
+options: who, eta, seed, laps, every (laps between measurements), shut. With
+`shut` above 0, a gate carrying more than that many times its usual traffic lets
+no racer in. `who` teaches:
   everyone   300 racers who see only how near a gate is to opening and how worn
              the way is; a third need two laps for a run and a third need three,
              and a late run teaches the phrase it was raced on
@@ -15,7 +17,7 @@ options: who, eta, seed, laps, every (laps between measurements). `who` teaches:
 
 from lessons import *
 
-o = options(who="everyone", eta=0.3, seed=1, laps=160, every=20)
+o = options(who="everyone", eta=0.3, seed=1, laps=160, every=10, shut=0.0)
 g = torch.Generator().manual_seed(o["seed"])
 # The winner's words are drawn apart, so they do not shift the racers' own luck.
 die = torch.Generator().manual_seed(2000 + o["seed"])
@@ -26,6 +28,31 @@ FAVOURITES = "you me die kill dead love pizza butt God monster alien help out ru
 fond = torch.tensor([word(" " + w) for w in FAVOURITES])
 taste = torch.log(1 / torch.arange(1, len(fond) + 1).float())
 worn = torch.zeros(TOTAL)
+
+# A gate's traffic is the spikes it sends for a word with nobody racing, and its
+# usual traffic what the untaught brain would send for the same words, each
+# averaged over about the last ten. A gate that usually sends hardly any is
+# measured against the average gate instead, or one spike would shut it.
+closed = torch.zeros(TOTAL, dtype=torch.bool)
+now, usual = torch.zeros(TOTAL), torch.zeros(TOTAL)
+weights = [w for q in mlps for w in (q.gate_proj.weight, q.up_proj.weight)]
+untaught = [w.data.clone() for w in weights]
+
+
+def swap_brains():
+    for i, w in enumerate(weights):
+        w.data, untaught[i] = untaught[i], w.data
+
+
+def watch(t, x):
+    """Shut the gates that are too busy to be raced through on lap `t`."""
+    share = max(0.1, 1 / t)
+    now.lerp_(sent(x)[0].abs(), share)
+    swap_brains()
+    usual.lerp_(sent(x)[0].abs(), share)
+    swap_brains()
+    floor = usual[gated].mean().item()
+    closed.copy_(gated & (now > o["shut"] * usual.clamp_min(floor)))
 
 
 def charge(x):
@@ -54,7 +81,7 @@ def ride(x, riders):
         a, b = edge[i], edge[i + 1]
         up = n[a:b].round() + 0.5 - n[a:b]
         need = torch.minimum(up, 1 - up)
-        pick = torch.multinomial((1 + worn[a:b]) / (1 + need / PUSH), len(riders), replacement=True, generator=g)
+        pick = torch.multinomial((1 + worn[a:b]) * ~closed[a:b] / (1 + need / PUSH), len(riders), replacement=True, generator=g)
         open_ = torch.bincount(pick, minlength=b - a) * PUSH >= need
         order = torch.randperm(len(riders), generator=g)
         through = torch.full((b - a,), -1)
@@ -73,7 +100,7 @@ def mark(gates, way, which=slice(None)):
 def well_aimed(x, target):
     """TEAM spikes where they help `target`, by a map that is only roughly right."""
     help_, _ = pull(x, target)
-    worth = help_.abs() * gated * torch.exp(torch.randn(TOTAL, generator=g)) * (1 + worn)
+    worth = help_.abs() * (gated & ~closed) * torch.exp(torch.randn(TOTAL, generator=g)) * (1 + worn)
     best = worth.topk(TEAM).indices
     return mark(best, help_[best].sign())
 
@@ -118,7 +145,7 @@ def lap(t, x):
     first = opened.topk(1 if who == "winner" else 30).indices
     m = mark(gates, way, torch.isin(through, first))
     if who == "scatter":
-        some = gated.nonzero()[:, 0]
+        some = (gated & ~closed).nonzero()[:, 0]
         some = some[torch.randperm(len(some), generator=g)[: int(m.abs().sum())]]
         m = mark(some, torch.randint(0, 2, (len(some),), generator=g) * 2.0 - 1)
     return e, [(x, m)], None
@@ -128,7 +155,8 @@ def measure(t, taught, bent):
     spiking()
     p = last(TITLE).softmax(-1)[0]
     show(
-        exp="wear", who=who, eta=o["eta"], seed=o["seed"], lap=t, surprise=surprise(),
+        exp="shut" if o["shut"] else "wear", **({"shut": o["shut"], "closed": int(closed.sum())} if o["shut"] else {}),
+        who=who, eta=o["eta"], seed=o["seed"], lap=t, surprise=surprise(),
         fond=p[fond].sum().item(), taught=taught, bent=bent, says=speak(),
     )
 
@@ -136,6 +164,8 @@ def measure(t, taught, bent):
 x, taught, bent = TITLE, 0, 0
 measure(0, 0, 0)
 for t in range(1, o["laps"] + 1):
+    if o["shut"]:
+        watch(t, x)
     spiking()
     laid = last(x)[0]
     e, lessons, wanted = lap(t, x)
