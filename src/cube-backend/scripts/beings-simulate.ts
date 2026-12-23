@@ -186,6 +186,7 @@ function ran(
     kill: (_, death) => {
       run.killed = death.at;
     },
+    owes: nothing,
     settle: nothing,
   });
   const timed = <Answer>(act: () => Answer): Answer => {

@@ -360,6 +360,7 @@ export function CubeCanvas({
         {...pick(offerCopy, 'cubles')}
         onClose={closeInventory}
         {...{ match }}
+        {...pick(accountCopy, 'sins')}
         onOrder={(order) => {
           sceneRef.current?.order(order);
           closeInventory();

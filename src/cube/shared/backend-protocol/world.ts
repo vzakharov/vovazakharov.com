@@ -71,10 +71,13 @@ export type Death = z.infer<typeof DEATH>;
 /** What somebody may have died in. */
 export type WithDeath = { death: Death | null };
 
+/** How many a player set alight that have yet to kill them: a sin each, which a death by it atones for. */
+const SINS = z.object({ sins: z.number().int().nonnegative() });
+
 /**
  * What the world tells a page, a body's `PRESENCE` aside. `welcome` says who
  * the session was good for. `entries` are everyone's but for players', which
- * go to that player alone.
+ * go to that player alone, as do their `sins` whenever those change.
  */
 export const NEWS = z.discriminatedUnion('news', [
   z.object({
@@ -82,7 +85,7 @@ export const NEWS = z.discriminatedUnion('news', [
     ask: z.number(),
     denied: z.enum(DENIALS).optional(),
   }),
-  z.object({
+  SINS.extend({
     news: z.literal('welcome'),
     player: BYTES_32,
     /** The presence id of the page's own body, which a being's `prey` may name. */
@@ -101,6 +104,7 @@ export const NEWS = z.discriminatedUnion('news', [
   }),
   z.object({ news: z.literal('entries'), entries: ENTRIES }),
   z.object({ news: z.literal('death'), death: DEATH }),
+  SINS.extend({ news: z.literal('sins') }),
 ]);
 
 export type News = z.infer<typeof NEWS>;

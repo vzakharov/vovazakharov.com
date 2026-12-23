@@ -39,6 +39,8 @@ type Doing = {
   bodyOf: (account: string) => string | null;
   /** Called with the death of a being's quarry, once. */
   kill: (account: string, death: Death) => void;
+  /** Called with a player's `sins`, as `Beings` counts them, whenever they change. */
+  owes: (account: string, sins: number) => void;
   /** Called when a being is a mannequin again, in its own room, for good. */
   settle: (room: Room, beat: number) => void;
 };
@@ -61,6 +63,8 @@ export type Beings = {
   parted: (account: string) => void;
   /** Whether anything hunts `account` now. */
   isHunted: (account: string) => boolean;
+  /** How many `account` set alight that have yet to kill them, whatever they are at. */
+  sins: (account: string) => number;
   /**
    * Brings every being to `now` and shows those in sight. The answer is when
    * to call it next at the latest, null for never. Until then only a page
@@ -98,6 +102,7 @@ export function beingsOf({
   watched,
   bodyOf,
   kill,
+  owes,
   settle,
 }: Doing & WithSenses & { rows: Rows }): Beings {
   const read = () => new Map(rows.all().map((life) => [life.id, life]));
@@ -146,6 +151,11 @@ export function beingsOf({
     return true;
   };
 
+  const sinsOf = (account: string): number =>
+    [...lives.values()].filter(
+      (life) => life.by === account && !isHomeward(life),
+    ).length;
+
   /** Only the one that had its quarry is over with them: every other fire of theirs is left to wander. */
   const died = ({ id: killer, by }: Life, death: Death): void => {
     kill(by, death);
@@ -153,6 +163,7 @@ export function beingsOf({
       if (life.by !== by || life.id === killer || isHomeward(life)) continue;
       keep(bereft(life, senses, death.at));
     }
+    owes(by, sinsOf(by));
   };
 
   const isHeldFor = ({ id, by }: Life): boolean =>
@@ -198,6 +209,7 @@ export function beingsOf({
     ignite: (lit, now) => {
       whole(() => {
         keep(ignited(lit, now));
+        owes(lit.by, sinsOf(lit.by));
       });
     },
     whereabouts: (account, at, now, ashore) => {
@@ -224,6 +236,7 @@ export function beingsOf({
           (life) => life.by === account && isHunting(life),
         ),
       ),
+    sins: (account) => whole(() => sinsOf(account)),
     tick: (now) =>
       whole(() => {
         const due = [...lives.keys()]
