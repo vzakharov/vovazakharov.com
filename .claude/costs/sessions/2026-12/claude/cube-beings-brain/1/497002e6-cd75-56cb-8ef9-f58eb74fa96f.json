@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 553,
+    "inputTokens": 556,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2224441,
-    "cacheReadTokens": 70641815,
-    "outputTokens": 456902,
-    "thinkingTokens": 135798,
-    "responses": 290,
-    "costUsd": 41.064142999999994
+    "cacheWrite1hTokens": 2230686,
+    "cacheReadTokens": 71278310,
+    "outputTokens": 459473,
+    "thinkingTokens": 136167,
+    "responses": 292,
+    "costUsd": 41.292834
   },
   "estimate": {
     "at": "2026-12-23T13:29:03.385Z",
@@ -58,18 +58,18 @@
   "url": "https://claude.ai/code/session_016Z4TKmeT9R8NVbAvJTvmSb",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-23T13:23:21.672Z",
-  "lastResponseAt": "2026-12-23T23:09:31.706Z",
+  "lastResponseAt": "2026-12-23T23:10:22.465Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 553,
+    "inputTokens": 556,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2224441,
-    "cacheReadTokens": 70641815,
-    "outputTokens": 456902,
-    "thinkingTokens": 135798,
-    "responses": 290,
-    "costUsd": 41.064142999999994
+    "cacheWrite1hTokens": 2230686,
+    "cacheReadTokens": 71278310,
+    "outputTokens": 459473,
+    "thinkingTokens": 136167,
+    "responses": 292,
+    "costUsd": 41.292834
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +83,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 553,
+      "inputTokens": 556,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 2224441,
-      "cacheReadTokens": 70641815,
-      "outputTokens": 456902,
-      "thinkingTokens": 135798,
-      "responses": 290,
-      "costUsd": 41.064142999999994
+      "cacheWrite1hTokens": 2230686,
+      "cacheReadTokens": 71278310,
+      "outputTokens": 459473,
+      "thinkingTokens": 136167,
+      "responses": 292,
+      "costUsd": 41.292834
     }
   },
   "warnings": [],
@@ -310,7 +310,7 @@
           "Bash": 1
         },
         "estimatedTokens": 4977,
-        "estimatedUsd": 0.065475
+        "estimatedUsd": 0.0674658
       },
       "billedUsd": null
     }
@@ -327,7 +327,7 @@
     ".md": 1097,
     ".yml": 72,
     ".prettierignore": 1,
-    ".ts": 29251,
+    ".ts": 29254,
     ".jsonc": 2,
     ".html": 167,
     ".json": 813,
