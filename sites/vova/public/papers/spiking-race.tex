@@ -105,8 +105,8 @@
   as well as before, but one team steering it towards words of its choosing
   ruins it in the same number of words. Racing the same chains of neurons on every
   word makes those neurons fire more and more, and the busier they get, the
-  worse the model writes, whether the weights got there in big steps or small
-  ones. Stopping racers from getting through a route that has grown too busy
+  worse the model writes, with much less depending on whether the weights got
+  there in big steps or small ones. Stopping racers from getting through a route that has grown too busy
   could therefore be how the model fights back. Our playable demo, on a small
   made-up network, does not do that yet: there the busiest way across is still
   the fastest. No person has raced the real model so far.
@@ -175,8 +175,8 @@ model has 3,072. Six findings stand out.
   \item \textbf{Racing the same routes over and over harms the model.} A route is
     a chain of neurons, one in each layer. Twenty routes that start out silent,
     all raced on every word, fire more every time, and the damage to the model's
-    writing depends on how much they fire, hardly on how fast they got there. So
-    the model could fight back by shutting a route that has grown too busy.
+    writing depends much more on how much they fire than on how fast they got
+    there. So the model could fight back by shutting a route that has grown too busy.
   \item \textbf{The demo does not fight back that way yet.} In it, computer
     players that always head for the busiest neuron and jump over every spike
     finish a word in 41 seconds, while equally nimble ones that steer clear of the
@@ -665,8 +665,8 @@ it writes ``from from from'', ``over over over'' or a jumble. At 0.1 it still
 writes English after 200, if in short and often repeated sentences. The two
 learning rates come close once we compare them by traffic rather than by number
 of lessons. At 2.3 spikes per gate, which takes 30 lessons at 0.3 and 100 at 0.1,
-surprise is 1.10 and 1.12 bits. At about 5 spikes, after 60 and 200 lessons, it
-is 1.19 and 1.26.
+surprise is 1.10 and 1.12 bits. At 4.5 and 5.1 spikes, after 60 and 200 lessons,
+it is 1.19 and 1.26.
 
 Equal traffic here also means about equal teaching, however, since 200 lessons at
 0.1 add up to about as much as 60 at 0.3. To tell which of the two does the harm,
