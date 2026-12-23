@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { counted } from './call';
+import { CALLS } from './calls';
 import { sounded, spelt } from './letters';
-import { LEXICON, worded } from './lexicon';
+import { worded } from './lexicon';
 import { isVowel, PHONES, SPECS } from './phone';
+import { LEXICON } from './pronunciations';
 import { DIGITS, SCRIPT } from './script';
 
 const phonesOf = (word: string) =>
@@ -31,9 +34,15 @@ describe('worded', () => {
   });
 
   it('knows every word of the script by heart', () => {
-    const words = [...Object.values(SCRIPT).flat(), ...DIGITS]
+    const words = [
+      ...Object.values(SCRIPT).flat(),
+      ...DIGITS,
+      ...CALLS.flatMap(({ lines }) => lines),
+      ...Array.from({ length: 100 }, (_, count) => counted(count)),
+    ]
       .flatMap((line) => line.split(' '))
-      .map((word) => word.replaceAll(/[!,.?]/g, ''));
+      .map((word) => word.replaceAll(/{\w+}|[!,.?]/g, ''))
+      .filter(Boolean);
     for (const word of words) assert.ok(word in LEXICON, word);
   });
 

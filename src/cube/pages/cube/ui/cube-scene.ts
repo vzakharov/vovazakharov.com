@@ -57,6 +57,7 @@ export function mountCube(
     finds,
     onFrame,
     onHeard,
+    offHook,
     now,
     onError,
     onUnsupported,
@@ -203,12 +204,11 @@ export function mountCube(
       renderer.uploadBoards([...mesh.boards, ...plaques.boards]);
       uploadedPlaques = plaques.key;
     }
-    const { quads, heard } = goingOn(
-      mesh,
-      clock,
-      search.near,
-      altered().mannequins,
-    );
+    const { quads, heard } = goingOn(mesh, clock, {
+      portalNear: search.near,
+      world: altered(),
+      offHook: offHook(),
+    });
     onHeard(heard, outdoor?.outside ?? pose);
     const leaf = mesh.leaf(door);
     const walkers = others?.draw(mesh.rooms, lenses, instant);

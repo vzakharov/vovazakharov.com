@@ -49,7 +49,8 @@ export const HAPPENING_KINDS = {
   ball: { pace: 'brief', scare: false, weight: [5, 2], lastsFor: [7, 7] },
   paper: { pace: 'brief', scare: false, weight: [5, 3], lastsFor: [12, 12] },
   cat: { pace: 'brief', scare: false, weight: [4, 1], lastsFor: [14, 14] },
-  phone: { pace: 'brief', scare: false, weight: [3, 3], lastsFor: [20, 20] },
+  // It stands there after its last ring for as long as a call may take.
+  phone: { pace: 'brief', scare: false, weight: [3, 3], lastsFor: [36, 36] },
   knock: {
     pace: 'brief',
     scare: false,

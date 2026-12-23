@@ -8,6 +8,8 @@
     "climb": "Press E to climb the ladder",
     "gone": "The ladder is gone",
     "run": "Hold Shift to run, double-tap to keep running",
+    "answer": "Press E to pick up the phone",
+    "hang-up": "Press E to hang up",
     "quality-high": "Quality: high",
     "quality-medium": "Quality: medium",
     "quality-low": "Quality: low"
@@ -49,7 +51,9 @@
   "tapped": {
     "ways": {
       "wake": "Tap anywhere",
-      "climb": "Tap to climb the ladder"
+      "climb": "Tap to climb the ladder",
+      "answer": "Tap to pick up the phone",
+      "hang-up": "Tap to hang up"
     },
     "pill": {
       "take": "Tap to take the pill",
