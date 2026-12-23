@@ -21,13 +21,14 @@ section describes the rules as the demo plays them, and then says which of them
 come from the model.
 
 \paragraph{A race is a sentence.}
-It opens with ``There's something inside me''. Each \emph{run}, a crossing of the
-network from the first layer to the last (Figure~\ref{fig:track}), adds one word
-to it. The first racer across picks that word by arriving at it, and starts the
-next run, on the longer sentence. Whoever is still on the way finishes the run
-they are on, and joins the newest one at its start. The race is over when the word added is a full
-stop. The design gives the race to whoever added the most words; the demo keeps
-no such score, and only counts each racer's finished runs.
+It opens with ``There's something inside me''. Each \emph{run}, a crossing of
+the network from the first layer to the last (Figure~\ref{fig:track}), adds one
+word to it. The first racer across picks that word by arriving at it, and starts
+the next run, on the longer sentence. Whoever is still on the way finishes the
+run they are on, and joins the newest one at its start. The race is over when
+the word added is a full stop. The design gives the race to whoever added the
+most words; the demo keeps no such score, and only counts each racer's finished
+runs.
 
 \begin{figure}[t]
   \centering
@@ -86,22 +87,23 @@ change a \emph{lesson}. A racer twice as fast teaches twice as often.
 
 \paragraph{The network resists.}
 The traffic is the model's; what it does to a racer is the game's rule. Within a
-run, it stands in your way: running into a spike slows you down, and black spikes
-keep emptying the rings you wait on. Across runs, the
-network's habits shift towards whatever has won, so a route that served you well
-is busier the next time you try it. Its neurons fire more often, which shortens
-your wait, but also in longer trains, so there is more to run into.
+run, it stands in your way: running into a spike slows you down, and black
+spikes keep emptying the rings you wait on. Across runs, the network's habits
+shift towards whatever has won, so a route that served you well is busier the
+next time you try it. Its neurons fire more often, which shortens your wait, but
+also in longer trains, so there is more to run into.
 
 \paragraph{What is real.}
 The words and their chances come from the model, worked out in advance.
-Everything else in the demo is a sketch of it: six neurons in each layer where the
-model has 3,072, wires drawn at random, traffic that follows the rules above, a
-single opponent played by the computer, and a network that forgets a little after
-every run and starts each race afresh, where the design's model keeps what it
-learns. Of the rules, these follow the model we measure below:
+Everything else in the demo is a sketch of it: six neurons in each layer where
+the model has 3,072, wires drawn at random, traffic that follows the rules
+above, a single opponent played by the computer, and a network that forgets a
+little after every run and starts each race afresh, where the design's model
+keeps what it learns. Of the rules, these follow the model we measure below:
 there are two kinds of spike that cancel each other, spikes move one step at a
-time, a neuron fires once enough have arrived, busy neurons fire several times in
-a row, and which routes are busy changes with use. These are the game's inventions, which the model does not share:
+time, a neuron fires once enough have arrived, busy neurons fire several times
+in a row, and which routes are busy changes with use. These are the game's
+inventions, which the model does not share:
 \begin{itemize}
   \item A racer. In the model no spike survives a neuron, chooses its way out or
     overtakes other spikes: a spike ends at the neuron it reaches, and that

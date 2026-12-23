@@ -22,10 +22,11 @@
 \begin{figure}[t]
   \centering
   \plot{ticks}
-  \alttext{A line chart of spikes per tick over 60 ticks, for four ways of running the
-    clock. Sending as soon as half a spike behind peaks near 36 thousand spikes per
-    tick and is still at about ten thousand at the end. Sending a whole spike behind peaks near
-    16 thousand and dies down to a few hundred.}
+  \alttext{A line chart of spikes per tick over 60 ticks, for four ways of
+    running the clock. Sending as soon as half a spike behind peaks near 36
+    thousand spikes per tick and is still at about ten thousand at the end.
+    Sending a whole spike behind peaks near 16 thousand and dies down to a few
+    hundred.}
   \caption{Spikes sent per tick, averaged over eight places in text.}
   \label{fig:ticks}
 \end{figure}
@@ -42,15 +43,15 @@ ahead, where the slightest change in what reaches it makes it send one back. Ove
 units wait until they are a whole spike behind, the traffic dies down by itself,
 at one and a half times the settled counts (Table~\ref{tab:traffic}).
 
-Three things the game assumes about traffic can be checked here, on the runs where
-units wait until they are a whole spike behind. Busy neurons
-fire in trains: this holds, since in runs from silence 57 to 69\% of the spikes of
-the 2,000 busiest gates come on the very next tick after another. A neuron sends
-one kind of spike for each word: this holds only in part, with 78 to 81\% of a
+Three things the game assumes about traffic can be checked here, on the runs
+where units wait until they are a whole spike behind. Busy neurons fire in
+trains: this holds, since in runs from silence 57 to 69\% of the spikes of the
+2,000 busiest gates come on the very next tick after another. A neuron sends one
+kind of spike for each word: this holds only in part, with 78 to 81\% of a
 unit's spikes of its main kind. Spikes cross the network from left to right, one
-layer after another: this does not hold, and is only how we chose to draw it. In a
-run from silence about 80\% of the units that fire at all have done so by the fifth
-tick, far too early for a wave that moves on by one layer per tick.
+layer after another: this does not hold, and is only how we chose to draw it. In
+a run from silence about 80\% of the units that fire at all have done so by the
+fifth tick, far too early for a wave that moves on by one layer per tick.
 
 The demo is also far too tidy. We took 40 active gates in each of four places and
 counted how many of the strongest connections it takes to bring a gate half of
@@ -64,10 +65,11 @@ that turn a plus into a minus or the other way around.
 \begin{figure}[t]
   \centering
   \plot{teams}
-  \alttext{A step chart of the share of 40 places where the word has been changed,
-    against the number of extra spikes. The curve for the second-choice word passes half
-    at three to four spikes and reaches all places at 37. The curve for a full stop
-    passes half at about fifteen and reaches all places at 126.}
+  \alttext{A step chart of the share of 40 places where the word has been
+    changed, against the number of extra spikes. The curve for the second-choice
+    word passes half at three to four spikes and reaches all places at 37. The
+    curve for a full stop passes half at about fifteen and reaches all places at
+    126.}
   \caption{How many well-aimed extra spikes it takes to change the next word, over
     40 places in text.}
   \label{fig:teams}
@@ -115,13 +117,13 @@ sentence after a median of 10 more words, and only 4\% of its sentences run past
 \begin{table}[t]
   \centering
   \small
-  \caption{The model after 160 words of racing, by who teaches it. \emph{Lessons}
-    are gates taught per word, \emph{changed} counts the words, out of 160, for
-    which the racers' spikes changed the model's likeliest one, and
-    \emph{surprise} is in bits per character,
-    against 1.07 before the first race. Mean \textpm{} standard deviation over
-    three seeds. The last column is how the first of the three goes on from
-    ``There's something inside me'', with line breaks as slashes.}
+  \caption{The model after 160 words of racing, by who teaches it.
+    \emph{Lessons} are gates taught per word, \emph{changed} counts the words,
+    out of 160, for which the racers' spikes changed the model's likeliest one,
+    and \emph{surprise} is in bits per character, against 1.07 before the first
+    race. Mean \textpm{} standard deviation over three seeds. The last column is
+    how the first of the three goes on from ``There's something inside me'',
+    with line breaks as slashes.}
   \label{tab:wear}
   \setlength{\tabcolsep}{3.4pt}
   \begin{tabular}{lrrrl}
@@ -140,19 +142,19 @@ sentence after a median of 10 more words, and only 4\% of its sentences run past
     word every time climbs from 1.07 to 2.3, a team with favorite words to 2.2, and
     the new-word team with slower learning to 1.2. The curves for everyone, the
     first thirty and the winner alone stay flat near 1.1.}
-  \caption{The model's surprise at ordinary text as it is raced on. Means over three
-    seeds. The learning rate is 0.3, except in the dashed curve.}
+  \caption{The model's surprise at ordinary text as it is raced on. Means over
+    three seeds. The learning rate is 0.3, except in the dashed curve.}
   \label{fig:wear}
 \end{figure}
 
 Three hundred aimless racers change the model's likeliest word about one time in
-six, and hardly harm the model at all (Table~\ref{tab:wear}, Figure~\ref{fig:wear}). It makes little
-difference whether everyone who finishes teaches it, only the first thirty, or the
-winner alone, which is why the game can afford to let everybody teach. Gates
-picked at random, as many as the first thirty teach, do about as much harm. A
-racer twice as fast finishes twice as often. With speeds in the ratio of 1 to $1/2$ to $1/3$,
-the lessons divide as 55, 27 and 18\%, and the slow still have a say in what the
-model becomes.
+six, and hardly harm the model at all (Table~\ref{tab:wear},
+Figure~\ref{fig:wear}). It makes little difference whether everyone who finishes
+teaches it, only the first thirty, or the winner alone, which is why the game
+can afford to let everybody teach. Gates picked at random, as many as the first
+thirty teach, do about as much harm. A racer twice as fast finishes twice as
+often. With speeds in the ratio of 1 to $1/2$ to $1/3$, the lessons divide as
+55, 27 and 18\%, and the slow still have a say in what the model becomes.
 
 A team is another matter. It adds 400 well-aimed spikes to every word, and what it
 teaches lands on the gates that matter. If it wants a different word every time,
@@ -172,11 +174,12 @@ the end the model answers the opening phrase with ``you me you me'' or
 \begin{figure}[t]
   \centering
   \plot{route}
-  \alttext{Two line charts against the number of times a route has been raced, from 0 to
-    200. On the left, spikes per gate climb from zero to about 17 with the faster
-    learning rate and to about 5 with the slower one, while routes never raced and
-    routes with redrawn lessons stay below two. On the right, bits per character climb
-    from 1.07 to about 2.2 and 1.24, and barely move when the lessons are redrawn.}
+  \alttext{Two line charts against the number of times a route has been raced,
+    from 0 to 200. On the left, spikes per gate climb from zero to about 17 with
+    the faster learning rate and to about 5 with the slower one, while routes
+    never raced and routes with redrawn lessons stay below two. On the right,
+    bits per character climb from 1.07 to about 2.2 and 1.24, and barely move
+    when the lessons are redrawn.}
   \caption{Twenty routes, silent at first, each raced on every word. Means over
     three seeds. \emph{Redrawn} lessons push the same gates in a new random
     direction every time. \emph{Never raced} shows as many other gates that were
@@ -184,14 +187,15 @@ the end the model answers the opening phrase with ``you me you me'' or
   \label{fig:route}
 \end{figure}
 
-What if a few routes are simply the best, and everybody takes them? We picked twenty
-routes of 18 gates each, one per layer, that sent no spikes on the opening phrase,
-and raced all of them on every word. They kept growing busier, and were still at
-it when we stopped after 200 words (Figure~\ref{fig:route}). At learning rate 0.3 a gate on these routes sends,
-with nobody racing, 4.3 spikes per word after 60 lessons and 17.4 after 200. As
-many gates that nobody raced, silent at first too, come to send about one spike
-per word as the sentence moves on. The habit spreads to other text: on unrelated
-passages the raced gates go from 1.5 spikes to 11.3.
+What if a few routes are simply the best, and everybody takes them? We picked
+twenty routes of 18 gates each, one per layer, that sent no spikes on the
+opening phrase, and raced all of them on every word. They kept growing busier,
+and were still at it when we stopped after 200 words (Figure~\ref{fig:route}).
+At learning rate 0.3 a gate on these routes sends, with nobody racing, 4.3
+spikes per word after 60 lessons and 17.4 after 200. As many gates that nobody
+raced, silent at first too, come to send about one spike per word as the
+sentence moves on. The habit spreads to other text: on unrelated passages the
+raced gates go from 1.5 spikes to 11.3.
 
 The model's writing suffers with it. After 60 lessons it still makes sense at
 either learning rate. At 0.3 it starts repeating itself around 100, and after 200

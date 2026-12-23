@@ -96,23 +96,24 @@
   weights of the neurons it passed, so that the model leans that way more
   readily. What pushes back is the model's own traffic: running into one of its
   spikes slows a racer down, and a route used again and again fills up with
-  them. We test in simulation how much traffic there is, how far intruders
-  can change what the model says, and how much of that it withstands. A word takes about 107,000
-  spikes, half of them canceling the other half. A median of 3.5 well-aimed
-  extra ones makes the model say its second-choice word instead, while 10,000
-  placed at random change the word in only 38 trials out of 120. After 160 words of 300 racers
-  who care only about being first, the model still predicts ordinary text almost
-  as well as before, but one team steering it towards words of its choosing
-  ruins it in the same number of words. Racing the same chains of neurons on every
-  word makes those neurons fire more and more, and how badly the model then
-  writes depends much more on how busy they get than on whether the weights got
-  there in big steps or small ones. If every spike in the way costs a racer
-  time, those who all take the same routes slow themselves down, and with a high
-  enough price they hardly harm the model. A team goes around the
-  traffic and ruins the model all the same, even in a crowd of 300 others, unless
-  the price is high and it cannot see where the traffic is. In our playable demo,
-  on a small made-up network, the busiest way across is the fastest until a few
-  finished runs have filled it. No person has raced the real model so far.
+  them. We test in simulation how much traffic there is, how far intruders can
+  change what the model says, and how much of that it withstands. A word takes
+  about 107,000 spikes, half of them canceling the other half. A median of 3.5
+  well-aimed extra ones makes the model say its second-choice word instead,
+  while 10,000 placed at random change the word in only 38 trials out of 120.
+  After 160 words of 300 racers who care only about being first, the model still
+  predicts ordinary text almost as well as before, but one team steering it
+  towards words of its choosing ruins it in the same number of words. Racing the
+  same chains of neurons on every word makes those neurons fire more and more,
+  and how badly the model then writes depends much more on how busy they get
+  than on whether the weights got there in big steps or small ones. If every
+  spike in the way costs a racer time, those who all take the same routes slow
+  themselves down, and with a high enough price they hardly harm the model. A
+  team goes around the traffic and ruins the model all the same, even in a crowd
+  of 300 others, unless the price is high and it cannot see where the traffic
+  is. In our playable demo, on a small made-up network, the busiest way across
+  is the fastest until a few finished runs have filled it. No person has raced
+  the real model so far.
 \end{abstract}
 
 \section{Introduction}
@@ -257,13 +258,14 @@ section describes the rules as the demo plays them, and then says which of them
 come from the model.
 
 \paragraph{A race is a sentence.}
-It opens with ``There's something inside me''. Each \emph{run}, a crossing of the
-network from the first layer to the last (Figure~\ref{fig:track}), adds one word
-to it. The first racer across picks that word by arriving at it, and starts the
-next run, on the longer sentence. Whoever is still on the way finishes the run
-they are on, and joins the newest one at its start. The race is over when the word added is a full
-stop. The design gives the race to whoever added the most words; the demo keeps
-no such score, and only counts each racer's finished runs.
+It opens with ``There's something inside me''. Each \emph{run}, a crossing of
+the network from the first layer to the last (Figure~\ref{fig:track}), adds one
+word to it. The first racer across picks that word by arriving at it, and starts
+the next run, on the longer sentence. Whoever is still on the way finishes the
+run they are on, and joins the newest one at its start. The race is over when
+the word added is a full stop. The design gives the race to whoever added the
+most words; the demo keeps no such score, and only counts each racer's finished
+runs.
 
 \begin{figure}[t]
   \centering
@@ -322,22 +324,23 @@ change a \emph{lesson}. A racer twice as fast teaches twice as often.
 
 \paragraph{The network resists.}
 The traffic is the model's; what it does to a racer is the game's rule. Within a
-run, it stands in your way: running into a spike slows you down, and black spikes
-keep emptying the rings you wait on. Across runs, the
-network's habits shift towards whatever has won, so a route that served you well
-is busier the next time you try it. Its neurons fire more often, which shortens
-your wait, but also in longer trains, so there is more to run into.
+run, it stands in your way: running into a spike slows you down, and black
+spikes keep emptying the rings you wait on. Across runs, the network's habits
+shift towards whatever has won, so a route that served you well is busier the
+next time you try it. Its neurons fire more often, which shortens your wait, but
+also in longer trains, so there is more to run into.
 
 \paragraph{What is real.}
 The words and their chances come from the model, worked out in advance.
-Everything else in the demo is a sketch of it: six neurons in each layer where the
-model has 3,072, wires drawn at random, traffic that follows the rules above, a
-single opponent played by the computer, and a network that forgets a little after
-every run and starts each race afresh, where the design's model keeps what it
-learns. Of the rules, these follow the model we measure below:
+Everything else in the demo is a sketch of it: six neurons in each layer where
+the model has 3,072, wires drawn at random, traffic that follows the rules
+above, a single opponent played by the computer, and a network that forgets a
+little after every run and starts each race afresh, where the design's model
+keeps what it learns. Of the rules, these follow the model we measure below:
 there are two kinds of spike that cancel each other, spikes move one step at a
-time, a neuron fires once enough have arrived, busy neurons fire several times in
-a row, and which routes are busy changes with use. These are the game's inventions, which the model does not share:
+time, a neuron fires once enough have arrived, busy neurons fire several times
+in a row, and which routes are busy changes with use. These are the game's
+inventions, which the model does not share:
 \begin{itemize}
   \item A racer. In the model no spike survives a neuron, chooses its way out or
     overtakes other spikes: a spike ends at the neuron it reaches, and that
@@ -498,10 +501,11 @@ From the last word & 173~\textpm~30 & 81.4~\textpm~2.5 & 26 \\
 \begin{figure}[t]
   \centering
   \plot{ticks}
-  \alttext{A line chart of spikes per tick over 60 ticks, for four ways of running the
-    clock. Sending as soon as half a spike behind peaks near 36 thousand spikes per
-    tick and is still at about ten thousand at the end. Sending a whole spike behind peaks near
-    16 thousand and dies down to a few hundred.}
+  \alttext{A line chart of spikes per tick over 60 ticks, for four ways of
+    running the clock. Sending as soon as half a spike behind peaks near 36
+    thousand spikes per tick and is still at about ten thousand at the end.
+    Sending a whole spike behind peaks near 16 thousand and dies down to a few
+    hundred.}
   \caption{Spikes sent per tick, averaged over eight places in text.}
   \label{fig:ticks}
 \end{figure}
@@ -518,15 +522,15 @@ ahead, where the slightest change in what reaches it makes it send one back. Ove
 units wait until they are a whole spike behind, the traffic dies down by itself,
 at one and a half times the settled counts (Table~\ref{tab:traffic}).
 
-Three things the game assumes about traffic can be checked here, on the runs where
-units wait until they are a whole spike behind. Busy neurons
-fire in trains: this holds, since in runs from silence 57 to 69\% of the spikes of
-the 2,000 busiest gates come on the very next tick after another. A neuron sends
-one kind of spike for each word: this holds only in part, with 78 to 81\% of a
+Three things the game assumes about traffic can be checked here, on the runs
+where units wait until they are a whole spike behind. Busy neurons fire in
+trains: this holds, since in runs from silence 57 to 69\% of the spikes of the
+2,000 busiest gates come on the very next tick after another. A neuron sends one
+kind of spike for each word: this holds only in part, with 78 to 81\% of a
 unit's spikes of its main kind. Spikes cross the network from left to right, one
-layer after another: this does not hold, and is only how we chose to draw it. In a
-run from silence about 80\% of the units that fire at all have done so by the fifth
-tick, far too early for a wave that moves on by one layer per tick.
+layer after another: this does not hold, and is only how we chose to draw it. In
+a run from silence about 80\% of the units that fire at all have done so by the
+fifth tick, far too early for a wave that moves on by one layer per tick.
 
 The demo is also far too tidy. We took 40 active gates in each of four places and
 counted how many of the strongest connections it takes to bring a gate half of
@@ -540,10 +544,11 @@ that turn a plus into a minus or the other way around.
 \begin{figure}[t]
   \centering
   \plot{teams}
-  \alttext{A step chart of the share of 40 places where the word has been changed,
-    against the number of extra spikes. The curve for the second-choice word passes half
-    at three to four spikes and reaches all places at 37. The curve for a full stop
-    passes half at about fifteen and reaches all places at 126.}
+  \alttext{A step chart of the share of 40 places where the word has been
+    changed, against the number of extra spikes. The curve for the second-choice
+    word passes half at three to four spikes and reaches all places at 37. The
+    curve for a full stop passes half at about fifteen and reaches all places at
+    126.}
   \caption{How many well-aimed extra spikes it takes to change the next word, over
     40 places in text.}
   \label{fig:teams}
@@ -599,13 +604,13 @@ sentence after a median of 10 more words, and only 4\% of its sentences run past
 \begin{table}[t]
   \centering
   \small
-  \caption{The model after 160 words of racing, by who teaches it. \emph{Lessons}
-    are gates taught per word, \emph{changed} counts the words, out of 160, for
-    which the racers' spikes changed the model's likeliest one, and
-    \emph{surprise} is in bits per character,
-    against 1.07 before the first race. Mean \textpm{} standard deviation over
-    three seeds. The last column is how the first of the three goes on from
-    ``There's something inside me'', with line breaks as slashes.}
+  \caption{The model after 160 words of racing, by who teaches it.
+    \emph{Lessons} are gates taught per word, \emph{changed} counts the words,
+    out of 160, for which the racers' spikes changed the model's likeliest one,
+    and \emph{surprise} is in bits per character, against 1.07 before the first
+    race. Mean \textpm{} standard deviation over three seeds. The last column is
+    how the first of the three goes on from ``There's something inside me'',
+    with line breaks as slashes.}
   \label{tab:wear}
   \setlength{\tabcolsep}{3.4pt}
   \begin{tabular}{lrrrl}
@@ -634,19 +639,19 @@ One team, a new word every time & 400 & 159~\textpm~1 & 1.22~\textpm~0.12 & \ldo
     word every time climbs from 1.07 to 2.3, a team with favorite words to 2.2, and
     the new-word team with slower learning to 1.2. The curves for everyone, the
     first thirty and the winner alone stay flat near 1.1.}
-  \caption{The model's surprise at ordinary text as it is raced on. Means over three
-    seeds. The learning rate is 0.3, except in the dashed curve.}
+  \caption{The model's surprise at ordinary text as it is raced on. Means over
+    three seeds. The learning rate is 0.3, except in the dashed curve.}
   \label{fig:wear}
 \end{figure}
 
 Three hundred aimless racers change the model's likeliest word about one time in
-six, and hardly harm the model at all (Table~\ref{tab:wear}, Figure~\ref{fig:wear}). It makes little
-difference whether everyone who finishes teaches it, only the first thirty, or the
-winner alone, which is why the game can afford to let everybody teach. Gates
-picked at random, as many as the first thirty teach, do about as much harm. A
-racer twice as fast finishes twice as often. With speeds in the ratio of 1 to $1/2$ to $1/3$,
-the lessons divide as 55, 27 and 18\%, and the slow still have a say in what the
-model becomes.
+six, and hardly harm the model at all (Table~\ref{tab:wear},
+Figure~\ref{fig:wear}). It makes little difference whether everyone who finishes
+teaches it, only the first thirty, or the winner alone, which is why the game
+can afford to let everybody teach. Gates picked at random, as many as the first
+thirty teach, do about as much harm. A racer twice as fast finishes twice as
+often. With speeds in the ratio of 1 to $1/2$ to $1/3$, the lessons divide as
+55, 27 and 18\%, and the slow still have a say in what the model becomes.
 
 A team is another matter. It adds 400 well-aimed spikes to every word, and what it
 teaches lands on the gates that matter. If it wants a different word every time,
@@ -666,11 +671,12 @@ the end the model answers the opening phrase with ``you me you me'' or
 \begin{figure}[t]
   \centering
   \plot{route}
-  \alttext{Two line charts against the number of times a route has been raced, from 0 to
-    200. On the left, spikes per gate climb from zero to about 17 with the faster
-    learning rate and to about 5 with the slower one, while routes never raced and
-    routes with redrawn lessons stay below two. On the right, bits per character climb
-    from 1.07 to about 2.2 and 1.24, and barely move when the lessons are redrawn.}
+  \alttext{Two line charts against the number of times a route has been raced,
+    from 0 to 200. On the left, spikes per gate climb from zero to about 17 with
+    the faster learning rate and to about 5 with the slower one, while routes
+    never raced and routes with redrawn lessons stay below two. On the right,
+    bits per character climb from 1.07 to about 2.2 and 1.24, and barely move
+    when the lessons are redrawn.}
   \caption{Twenty routes, silent at first, each raced on every word. Means over
     three seeds. \emph{Redrawn} lessons push the same gates in a new random
     direction every time. \emph{Never raced} shows as many other gates that were
@@ -678,14 +684,15 @@ the end the model answers the opening phrase with ``you me you me'' or
   \label{fig:route}
 \end{figure}
 
-What if a few routes are simply the best, and everybody takes them? We picked twenty
-routes of 18 gates each, one per layer, that sent no spikes on the opening phrase,
-and raced all of them on every word. They kept growing busier, and were still at
-it when we stopped after 200 words (Figure~\ref{fig:route}). At learning rate 0.3 a gate on these routes sends,
-with nobody racing, 4.3 spikes per word after 60 lessons and 17.4 after 200. As
-many gates that nobody raced, silent at first too, come to send about one spike
-per word as the sentence moves on. The habit spreads to other text: on unrelated
-passages the raced gates go from 1.5 spikes to 11.3.
+What if a few routes are simply the best, and everybody takes them? We picked
+twenty routes of 18 gates each, one per layer, that sent no spikes on the
+opening phrase, and raced all of them on every word. They kept growing busier,
+and were still at it when we stopped after 200 words (Figure~\ref{fig:route}).
+At learning rate 0.3 a gate on these routes sends, with nobody racing, 4.3
+spikes per word after 60 lessons and 17.4 after 200. As many gates that nobody
+raced, silent at first too, come to send about one spike per word as the
+sentence moves on. The habit spreads to other text: on unrelated passages the
+raced gates go from 1.5 spikes to 11.3.
 
 The model's writing suffers with it. After 60 lessons it still makes sense at
 either learning rate. At 0.3 it starts repeating itself around 100, and after 200
@@ -827,10 +834,10 @@ lead.
 \paragraph{Who writes the sentences?}
 Most racers only want to get across first, and have no reason to care which word
 they arrive at. Yet they decide it, the way a crowd leaving a stadium decides
-which street is busy. The words come from the model and the choice
-between them comes from a race. A player who starts to care has power, since a single
-well-aimed spike can be enough, and has a reason to look for company,
-since a team is stronger still.
+which street is busy. The words come from the model and the choice between them
+comes from a race. A player who starts to care has power, since a single
+well-aimed spike can be enough, and has a reason to look for company, since a
+team is stronger still.
 
 \paragraph{What people might teach it.}
 A public model that learns from its public will be taught something vile sooner or
@@ -860,21 +867,21 @@ respond to extra spikes, or be harmed by lessons, in the same way.
 All racers are simulated. A simulated winner may add almost any word, where the
 game's finish line offers a few. A team writes whatever it raced for, and with
 nobody aiming the word is drawn as the model itself would draw it, while people
-may go out of their way for the odd one. Aimless racers choose gates by how close these are to
-sending a spike and by how much lessons have strengthened them, which people
-cannot see and may not care about, and people will find ways to win that we have
-not thought of. The learning rate, the push of one racer, the size of the crowd
-and the penalties for a spike in the way were set by hand. A simulated racer is
-slowed by every spike a gate sends, where a player can jump, and those who race
-the same routes keep to them however slow they get. The well-aimed teams use
-gradients that no player would have.
+may go out of their way for the odd one. Aimless racers choose gates by how
+close these are to sending a spike and by how much lessons have strengthened
+them, which people cannot see and may not care about, and people will find ways
+to win that we have not thought of. The learning rate, the push of one racer,
+the size of the crowd and the penalties for a spike in the way were set by hand.
+A simulated racer is slowed by every spike a gate sends, where a player can
+jump, and those who race the same routes keep to them however slow they get. The
+well-aimed teams use gradients that no player would have.
 
 The experiments are few and short. A game that keeps learning from its players
-would run for years, and 160 words is an evening. The aimless crowd at learning rate 0.3 ends slightly
-worse than it began, and we do not know whether that settles or keeps adding up.
-Three seeds, or the six we gave a team in a crowd, are enough to tell a healthy
-model from a broken one, but not to rank the milder kinds of teacher, or to say
-how badly a team breaks it.
+would run for years, and 160 words is an evening. The aimless crowd at learning
+rate 0.3 ends slightly worse than it began, and we do not know whether that
+settles or keeps adding up. Three seeds, or the six we gave a team in a crowd,
+are enough to tell a healthy model from a broken one, but not to rank the milder
+kinds of teacher, or to say how badly a team breaks it.
 
 Surprise on WikiText is a coarse measure of writing, and the continuations are the
 likeliest words only. The match between harm and traffic rests on two learning
@@ -909,14 +916,14 @@ simulated crowd before letting anybody teach the model live.
 \section*{Code and data}
 
 Everything behind this paper is in one
-\href{https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-race}{public directory}.
-Its \path{code} folder contains the scripts, instructions, dependency versions
-and logged results, and running \texttt{python report.py} there rebuilds the
-table rows and plot data. The paper itself starts at \path{paper.tex}. The demo's
-source is in the
-\href{https://github.com/vzakharov/vovazakharov.com/tree/main/src/tsim-demo}{same repository},
-and so are the scripts that took this paper's pictures of it and had computer
-players play it.
+\href{https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-race}{public
+directory}. Its \path{code} folder contains the scripts, instructions,
+dependency versions and logged results, and running \texttt{python report.py}
+there rebuilds the table rows and plot data. The paper itself starts at
+\path{paper.tex}. The demo's source is in the
+\href{https://github.com/vzakharov/vovazakharov.com/tree/main/src/tsim-demo}{same
+repository}, and so are the scripts that took this paper's pictures of it and
+had computer players play it.
 
 \section*{Use of AI}
 
