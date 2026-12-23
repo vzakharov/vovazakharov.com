@@ -10,6 +10,8 @@ export default {
     // parse, so no plugin finds them.
     'scripts/*.ts',
     'src/*/scripts/*.ts',
+    // Handed to `wrangler dev` by path, by `rehearse-cube.ts` beside it.
+    'src/cube-backend/scripts/lib/rehearsal-worker.ts',
     // Steiger has no knip plugin.
     'steiger.config.mjs',
     // Each Worker's `main`, named in its `wrangler.jsonc`.

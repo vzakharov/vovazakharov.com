@@ -127,6 +127,8 @@ describe('a hunter', () => {
     const [dealt] = stage.deaths;
     assert.ok(dealt !== undefined);
     assert.equal(dealt.account, 'who');
+    const { pose, by } = dealt.death;
+    assert.ok(Math.hypot(pose.u - by.u, pose.v - by.v) > 0.1, 'by its arm');
     assert.deepEqual(stage.settled, [at.room]);
     assert.equal(stage.rows.size, 0);
     assert.ok(now >= dealt.death.at + 1000 * STANDS_OVER);

@@ -151,6 +151,28 @@ function closing(
   };
 }
 
+/**
+ * How long before a lunge's course ends, which is on the very spot of its
+ * quarry, its arm is there, in milliseconds.
+ */
+const REACHES_BEFORE = (900 * TOUCH) / PACE.lunging;
+
+/** What `closing` comes to at the end of the course `life` is on: a death falls at arm's length of it. */
+function closingAtEnd(
+  life: Life,
+  senses: Senses,
+  isHeld: boolean,
+): Looked | null {
+  const { course } = life.plan;
+  const ends = endOf(course);
+  const at = (then: number) =>
+    closing(life, senses, sampled(course, then), then, isHeld);
+  const met = at(ends);
+  if (!met?.death) return met;
+  const reached = at(Math.max(course.starts, ends - REACHES_BEFORE));
+  return reached?.death ? reached : met;
+}
+
 /** Whether `life` is over but for its going home. */
 export const isHomeward = ({ plan }: Life): boolean => plan.next.do === 'home';
 
@@ -183,9 +205,7 @@ export function lookedAt(
   for (let course = 0; course < CATCH_UP; course += 1) {
     const ends = endOf(life.plan.course);
     if (ends > now || isHomeward(life)) break;
-    const met = isHunting(life)
-      ? closing(life, senses, sampled(life.plan.course, ends), ends, isHeld)
-      : null;
+    const met = isHunting(life) ? closingAtEnd(life, senses, isHeld) : null;
     if (met?.death) return met;
     life = met?.life ?? arrived(settled(life, ends), senses, watched);
   }
