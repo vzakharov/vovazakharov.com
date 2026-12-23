@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { RUN_SPEED } from '@/cube/shared/lib/body';
-import type { Pose } from '@/cube/entities/world';
+import { type Pose, UNALTERED } from '@/cube/entities/world';
 import type { Someone } from '@/cube/features/happenings';
 
 import {
+  clearedFor,
   type DeathScene,
   DYING,
   dyingAt,
@@ -67,6 +68,18 @@ const moments = ({ contact }: DeathScene): number[] =>
   );
 
 describe('the scene of a death', () => {
+  it('has no mannequin in its room, though the killer has gone home to it', () => {
+    const stands = new Map([
+      ['9/4/4', 12],
+      ['9/4/5', 7],
+    ]);
+    const world = { ...UNALTERED, mannequins: stands };
+    const { mannequins } = clearedFor(world, { n: 9, x: 4, y: 4 });
+    assert.equal(mannequins.get('9/4/4'), null);
+    assert.equal(mannequins.get('9/4/5'), 7);
+    assert.equal(stands.get('9/4/4'), 12);
+  });
+
   it('begins as both of them were drawn', () => {
     const scene = seen(death(0.5, 0.4), 2);
     const { pose, killer } = dyingAt(scene, 0);

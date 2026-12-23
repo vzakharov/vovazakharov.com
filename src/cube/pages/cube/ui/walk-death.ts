@@ -1,6 +1,7 @@
 import type { Death } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
 import {
+  type Altered,
   type Pose,
   type Posed,
   type Room,
@@ -10,6 +11,7 @@ import {
 import { someoneAt } from '@/cube/features/happenings';
 
 import {
+  clearedFor,
   type DeathScene,
   DYING,
   dyingAt,
@@ -55,6 +57,8 @@ type DeathHooks = Deathly & {
 export type WalkDeath = {
   /** One frame of the scene, `dt` seconds on; null while the player lives. */
   frame: (eye: Pose, dt: number, known: Known) => (Posed & Moving) | null;
+  /** `world` as the scene shows it, and as it is while the player lives. */
+  seen: (world: Altered) => Altered;
 };
 
 /**
@@ -93,6 +97,8 @@ export function walkDeath(world: World, hooks: DeathHooks): WalkDeath {
   };
 
   return {
+    seen: (whole) =>
+      playing === null ? whole : clearedFor(whole, playing.room),
     frame: (eye, dt, known) => {
       const death = world.death();
       if (playing === null) {
