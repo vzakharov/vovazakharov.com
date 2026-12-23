@@ -2,7 +2,7 @@
  * Plays a mannequin's whole story in the browser, against the cube's Worker
  * on this machine: a match taken and struck, a mannequin set alight, followed
  * through a portal, put out on the shower floor, hunting and killing whoever
- * lit it; then once more with the page closed for the kill. The clock leaps
+ * lit it, and walking home; then once more with the page closed for the kill. The clock leaps
  * between the scenes and goes slowly in them, since a page with no GPU draws
  * two frames a second and moves a body at most 0.1 s in each.
  *
@@ -315,8 +315,37 @@ await rehearsed(async (rig) => {
   say(
     `its prey was ${[...prey].join(', ')}, the one it hunted went by ${bodies.join(', then ')}`,
   );
-  await other.leave();
   await page.leave();
+
+  // Home, its soot going, and a mannequin again.
+  await hurry(had + 18_000, 0);
+  await other.drawn(2);
+  const sooty = await beingSeenBy(other);
+  assert.equal(sooty?.being.state, 'homing');
+  const { pose: walks } = sooty;
+  await other.standAt(
+    eyeBy(roomAt(walks.room), [walks.u, 0.23, walks.v], 0.45),
+  );
+  await hurry(worldNow(), SLOWLY);
+  await shoot(other, 'half-clean');
+  const homing = await onTo(rig, ({ plan }) => plan.next.do === 'stand');
+  const stood = homing?.home.stood;
+  assert.ok(homing && stood);
+  const back = courseEnd(homing);
+  say(`home ${((back - had) / 60_000).toFixed(1)} min after the kill`);
+  await hurry(Math.max(worldNow(), back - 1500), 0);
+  await other.standAt(eyeBy(roomAt(stood.room), [stood.u, 0.23, stood.v], 0.5));
+  await hurry(worldNow(), SLOWLY);
+  await inTurn([-600, 1000, 3000], async (after) => {
+    await until(back + after);
+    await shoot(other, `back-on-its-stand-${String(after)}`);
+  });
+  await once(
+    async () => (await beingSeenBy(other)) === null,
+    'It never was a mannequin again',
+  );
+  await shoot(other, 'the-mannequin-again');
+  await other.leave();
 
   // Once more, the page closed.
   await hurry(worldNow() + 60_000, 1);

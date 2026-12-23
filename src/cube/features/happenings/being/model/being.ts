@@ -1,10 +1,13 @@
 import { clamp01, lerp, ramp, smooth } from '@/scene/shared/lib/ease';
 import type { Scaling } from '@/scene/shared/lib/plane';
 
-import type { Being } from '@/cube/shared/backend-protocol';
+import {
+  type Being,
+  CLEANS_FOR,
+  POSES_FOR,
+} from '@/cube/shared/backend-protocol';
 import { shortTurn } from '@/cube/shared/lib/turn';
 import {
-  type Heading,
   type InRoomOf,
   plus,
   type Quad,
@@ -19,14 +22,15 @@ import {
   type Arm,
   bodyOf,
   DUMMY,
+  type Faced,
   GROWN,
   type Joints,
   type Leg,
   type Stance,
-  type StoodIn,
   strideOf,
 } from '../../figure';
-import { bar, puff, yawTo } from '../../solid';
+import { bar, between, puff, yawTo } from '../../solid';
+import { type OnStand, standPlate } from '../../staging';
 import { type Bared, bared, MOUTH_UP } from './bared';
 import { charred } from './char';
 import {
@@ -40,14 +44,15 @@ import {
 } from './fire';
 
 /** Another body in the rooms, a player's or a being's, as it is at an instant. */
-export type Someone = StoodIn &
-  Heading &
+export type Someone = Faced &
   Scaling &
   Afoot & {
     /** What it is up to, if it is a being. */
     being?: Being | undefined;
     /** What it keeps its head turned on, in its room's frame. */
     watches: Vec3 | null;
+    /** How the mannequin it is about to be stands, on a being that is back where it was lit. */
+    poses?: OnStand | null;
   };
 
 /** How long the body burns before its upper half is all soot, in seconds. */
@@ -70,9 +75,10 @@ const flung = (side: number, seconds: number): Arm => ({
   splayed: 0.42 + 0.4 * Math.sin(7.3 * seconds + 1.3 + 2.4 * side),
 });
 
+/** An arm `share` of the way from one hold to another; one that points is raised to it from hanging. */
 const mixed = (from: Arm, to: Arm, share: number): Arm =>
   'toward' in from || 'toward' in to
-    ? to
+    ? { ...to, ...('toward' in to && { raised: share }) }
     : {
         armSwing: lerp(from.armSwing, to.armSwing, share),
         splayed: lerp(from.splayed, to.splayed, share),
@@ -117,6 +123,17 @@ const writhing = (someone: Someone, seconds: number): number =>
   stuck(someone) *
   (1.1 * Math.sin(2.3 * seconds) + 0.5 * Math.sin(5.9 * seconds + 1));
 
+// Its legs walk; nothing above them moves with them.
+const stalking: Holding = (someone) => {
+  const stiff: Arm = { armSwing: -0.05, splayed: 0.03 };
+  return {
+    arms: [stiff, stiff],
+    headTurn: watching(someone),
+    headTilt: 0.3,
+    bowed: 0.1,
+  };
+};
+
 const HOLDS: Readonly<Record<Being['state'], Holding>> = {
   lit: (someone, { legs, lift, bowed }, seconds) => {
     const { swiftness, beat } = STAMPS;
@@ -148,16 +165,8 @@ const HOLDS: Readonly<Record<Being['state'], Holding>> = {
       bowed: stride.bowed + shivers * Math.sin(37 * seconds) + 0.12 * lowers,
     };
   },
-  // Its legs walk; nothing above them moves with them.
-  hunting: (someone) => {
-    const stiff: Arm = { armSwing: -0.05, splayed: 0.03 };
-    return {
-      arms: [stiff, stiff],
-      headTurn: watching(someone),
-      headTilt: 0.3,
-      bowed: 0.1,
-    };
-  },
+  hunting: stalking,
+  homing: stalking,
   lunging: (someone, _, __, age) => {
     const reaches = smooth(ramp(age, 0.05, 0.4));
     const { watches, feet, scale } = someone;
@@ -200,6 +209,64 @@ function stanceOf(someone: Someone, seconds: number, age: number): Stance {
     ...stride,
     ...HOLDS[being.state](someone, stride, seconds, age),
   };
+}
+
+const still = ({ thigh, shinBack }: Leg, share: number): Leg => ({
+  thigh: lerp(thigh, 0, share),
+  shinBack: lerp(shinBack, 0, share),
+});
+
+/** `from` eased `share` of the way into a mannequin's stance, `to`. */
+function eased(from: Stance, to: Stance, share: number): Stance {
+  if (share === 1) return to;
+  const {
+    arms,
+    legs,
+    headTurn,
+    headTilt = 0,
+    headBack = 0,
+    bowed,
+    lift,
+  } = from;
+  return {
+    arms: [
+      mixed(arms[0], to.arms[0], share),
+      mixed(arms[1], to.arms[1], share),
+    ],
+    ...(legs && { legs: [still(legs[0], share), still(legs[1], share)] }),
+    headTurn: lerp(headTurn, to.headTurn, share),
+    headTilt: lerp(headTilt, 0, share),
+    headBack: lerp(headBack, 0, share),
+    bowed: lerp(bowed, to.bowed, share),
+    lift: lerp(lift ?? 0, 0, share),
+  };
+}
+
+/** How `someone` stands `age` seconds into its state: where, which way, how, and on how much of its stand. */
+function stoodAt(someone: Someone, epochMs: number, age: number) {
+  const { feet, yaw, being, poses } = someone;
+  const seconds = epochMs / 1000;
+  const stance = stanceOf(someone, seconds, age);
+  const share =
+    being?.back === undefined || !poses
+      ? 0
+      : smooth(clamp01((epochMs - being.back.since) / 1000 / POSES_FOR));
+  if (!poses || share === 0) {
+    const writhes = being?.state === 'lit' ? writhing(someone, seconds) : 0;
+    return { feet, yaw: yaw + writhes, stance, share };
+  }
+  return {
+    feet: between(feet, poses.feet, share),
+    yaw: share === 1 ? poses.yaw : yaw + share * shortTurn(poses.yaw - yaw),
+    stance: eased(stance, poses.stance, share),
+    share,
+  };
+}
+
+/** How much soot `being` has on it `age` seconds into its state, 0 to 1. */
+function sootOf({ state }: Being, age: number): number {
+  if (state === 'lit') return clamp01(age / CHARS);
+  return state === 'homing' ? 1 - clamp01(age / CLEANS_FOR) : 1;
 }
 
 /** How far the face has come on a lunging body, `age` seconds in: its eyes at once, its mouth as it nears. */
@@ -257,25 +324,24 @@ const timed = (being: Being | undefined, epochMs: number) => ({
  * soot, steam, a face. The same for every viewer of one instant.
  */
 export function someoneAt(someone: Someone, epochMs: number): Quad[] {
-  const { room, feet, yaw, scale, being, going } = someone;
+  const { room, scale, being, going } = someone;
   const { seconds, age } = timed(being, epochMs);
+  const { feet, yaw, stance, share } = stoodAt(someone, epochMs, age);
   const { legs, joints, ...upper } = bodyOf(
     room,
     feet,
-    yaw + (being?.state === 'lit' ? writhing(someone, seconds) : 0),
+    yaw,
     GROWN * scale,
-    stanceOf(someone, seconds, age),
+    stance,
     DUMMY,
   );
-  if (being === undefined) {
-    return [...legs, ...upper.trunk, ...upper.arms, ...upper.skull];
-  }
+  const soot = being === undefined ? 0 : sootOf(being, age);
+  const { trunk, arms, skull } =
+    soot === 0 ? upper : charred({ ...upper, joints }, soot);
+  if (being === undefined) return [...legs, ...trunk, ...arms, ...skull];
   const { state } = being;
-  const { trunk, arms, skull } = charred(
-    { ...upper, joints },
-    state === 'lit' ? clamp01(age / CHARS) : 1,
-  );
   const quads = [...legs, ...trunk, ...arms, ...skull];
+  if (share > 0) quads.push(standPlate(room, feet, share));
   const burning = fireOf(being, age);
   if (burning !== null) {
     const swept = times(joints.front, -0.9 * Math.min(1, going.swiftness));

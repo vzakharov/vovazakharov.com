@@ -21,7 +21,14 @@ import {
   threaded,
   TOUCH,
 } from '../../course';
-import { arrived, chosen, gaitOf, rollsOf, type Watched } from '../../mind';
+import {
+  arrived,
+  chosen,
+  gaitOf,
+  homing,
+  rollsOf,
+  type Watched,
+} from '../../mind';
 
 /** A mannequin just set alight: its room and beat, where it stands, and who lit it. */
 export type Lit = InRoomOf & Counted & { feet: Location; by: string };
@@ -29,7 +36,7 @@ export type Lit = InRoomOf & Counted & { feet: Location; by: string };
 /** The being `lit` becomes at `now`, which way to run yet to be chosen. */
 export function ignited(lit: Lit, now: number): Life {
   const { room, beat, feet, by } = lit;
-  const home = { room: roomKey(room), beat };
+  const home = { room: roomKey(room), beat, stood: feet };
   const { heading } = rollsOf(home);
   const id = `being:${home.room}/${beat}`;
   return {
@@ -84,6 +91,15 @@ const stands = (life: Life, at: Location, now: number, seconds: number) => ({
   },
 });
 
+/** `life` over with its quarry: it stands a while, or is first out of the hole it is in, then goes home. */
+export function sated(life: Life, now: number): Life {
+  const at = sampled(life.plan.course, now);
+  const over = homing(life, now);
+  if (!isAfoot(at)) return over;
+  const course = standing(at, now, STANDS_OVER);
+  return { ...over, plan: { course, next: { do: 'home' } } };
+}
+
 /**
  * A hunter at `at` with its quarry at arm's length: it has it, or lunges, or
  * stands spent; null where the quarry is not so near, or a wall is between.
@@ -119,15 +135,10 @@ function closing(
     return { life: stands(life, at, now, left), death: null };
   }
   if (far <= (lunges && steps.length === 0 ? SEIZES : TOUCH)) {
-    const over = {
-      ...life,
-      being: { state: 'hunting' as const, since: now },
-      plan: {
-        course: standing(at, now, STANDS_OVER),
-        next: { do: 'home' as const },
-      },
+    return {
+      life: sated(life, now),
+      death: { pose: quarry, by: at, at: now },
     };
-    return { life: over, death: { pose: quarry, by: at, at: now } };
   }
   if (lunges && aimed !== null && distance(aimed, quarry) < STIRRED) {
     return null;
@@ -179,8 +190,13 @@ function closingAtEnd(
   return met;
 }
 
-/** Whether `life` is over but for its going home. */
-export const isHomeward = ({ plan }: Life): boolean => plan.next.do === 'home';
+/** Whether `life` is over but for its going home: a row may say so by its plan alone. */
+export const isHomeward = ({ being, plan }: Life): boolean =>
+  being.state === 'homing' || plan.next.do === 'home';
+
+/** Whether `life` is on its stand for good once its course ends. */
+export const isSettling = ({ plan }: Life): boolean =>
+  plan.next.do === 'settle';
 
 /** Whether `life` is after its quarry now. */
 export const isHunting = (life: Life): boolean =>
@@ -210,7 +226,7 @@ export function lookedAt(
   let life = was;
   for (let course = 0; course < CATCH_UP; course += 1) {
     const ends = endOf(life.plan.course);
-    if (ends > now || isHomeward(life)) break;
+    if (ends > now || isSettling(life)) break;
     const met = isHunting(life) ? closingAtEnd(life, senses, isHeld) : null;
     if (met?.death) return met;
     life = met?.life ?? arrived(settled(life, ends), senses, watched);

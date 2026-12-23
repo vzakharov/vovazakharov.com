@@ -1,10 +1,23 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { BEING_STATES } from '@/cube/shared/backend-protocol';
-import type { Quad, Vec3 } from '@/cube/entities/world';
+import {
+  BEING_STATES,
+  CLEANS_FOR,
+  POSES_FOR,
+} from '@/cube/shared/backend-protocol';
+import {
+  maze,
+  mazeDoored,
+  planted,
+  type Quad,
+  settingOf,
+  traits,
+  type Vec3,
+} from '@/cube/entities/world';
 
 import { IDLING } from '../../figure';
+import { mannequin, onStand } from '../../staging';
 import { firelightOf, type Someone, someoneAt } from './being';
 
 const SINCE = 1_800_000_000_000;
@@ -43,6 +56,18 @@ const nearest = (away: number) => {
     ...face.map(([x, y, z]) => Math.hypot(x - eye[0], y - eye[1], z - eye[2])),
   );
 };
+
+const chance = (): number => 0.3;
+
+/** `quads` as a set to compare, whichever is drawn first. */
+const sorted = (quads: readonly Quad[]): string[] =>
+  quads
+    .map((quad) =>
+      JSON.stringify(quad, (_, value: unknown) =>
+        typeof value === 'bigint' ? String(value) : value,
+      ),
+    )
+    .toSorted();
 
 describe('a being', () => {
   it('is the same for whoever looks at one instant, in every state', () => {
@@ -102,6 +127,46 @@ describe('a being', () => {
       ),
       new Set(plain.map(({ paint }) => paint)),
     );
+  });
+
+  it('loses its soot on the way home, a patch at a time', () => {
+    const clean = new Set(someoneAt(body, SINCE).map(({ paint }) => paint));
+    const sooty = (age: number) =>
+      being('homing', age).filter(({ paint }) => !clean.has(paint)).length;
+    const left = [0, 10, 20, 30, CLEANS_FOR].map((age) => sooty(age));
+    assert.ok((left[0] ?? 0) > 0);
+    assert.deepEqual(
+      left,
+      left.toSorted((a, b) => b - a),
+    );
+    assert.equal(left.at(-1), 0);
+  });
+
+  it('is its mannequin to the last quad once it is posed and clean', () => {
+    const setting = settingOf(
+      mazeDoored(maze(planted.seed)),
+      traits(planted.seed),
+      room,
+      null,
+    );
+    const wall = { ...room, isEast: true };
+    for (const near of [null, wall]) {
+      const run = { setting, chance, age: 95, portalNear: () => near };
+      const poses = onStand(run);
+      assert.ok(poses !== null);
+      const back = { since: SINCE + 1000 * CLEANS_FOR, beat: 1 };
+      const quads = someoneAt(
+        {
+          ...body,
+          going: IDLING,
+          being: { state: 'homing', since: SINCE, back },
+          poses,
+        },
+        back.since + 1000 * POSES_FOR,
+      );
+      const stood = mannequin({ ...run, n: 7, sinceEpoch: 0, lastsFor: 900 });
+      assert.deepEqual(sorted(quads), sorted(stood.quads));
+    }
   });
 
   it('bares its eyes first, and its mouth only close to its prey', () => {

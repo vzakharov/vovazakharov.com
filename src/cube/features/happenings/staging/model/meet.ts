@@ -6,11 +6,12 @@ import {
   minus,
   plus,
   type Quad,
+  roomKey,
   times,
   type Vec3,
 } from '@/cube/entities/world';
 
-import { mannequin, mannequinFeet } from './figures';
+import { mannequin, mannequinFeet, type OnStand, onStand } from './figures';
 import { mannequinIn } from './schedule';
 import type { Staged } from './staging';
 
@@ -38,12 +39,24 @@ function entered({ corners, normal }: Quad, from: Vec3, to: Vec3) {
   return isWithin ? share : null;
 }
 
+/** A room at an instant, `epochNow` seconds since the epoch. */
+type StagedAt = Staged & { epochNow: number };
+
 /** What a mannequin is asked for by: its room, the instant, and what is known of both. */
-type Standing = Staged & {
-  /** Seconds since the epoch. */
-  epochNow: number;
-  mannequins: Altered['mannequins'];
-};
+type Standing = StagedAt & { mannequins: Altered['mannequins'] };
+
+/** How the mannequin of `beat` stands in its room while it is there for good; null until that is known. */
+export function standingOf(
+  { setting, epochNow, portalNear }: StagedAt,
+  beat: number,
+): OnStand | null {
+  const { room } = setting;
+  const kept = new Map([[roomKey(room), beat]]);
+  const plan = mannequinIn(setting, room.n, epochNow, kept);
+  if (plan === null) return null;
+  const { chance, sinceEpoch } = plan;
+  return onStand({ setting, portalNear, chance, age: epochNow - sinceEpoch });
+}
 
 /**
  * Where a hand put out from over `u` and `v` on the same room's floor first

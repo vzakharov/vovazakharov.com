@@ -6,6 +6,7 @@ import {
   type Presence,
   type Pushed,
 } from '@/cube/shared/backend-protocol';
+import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   type Ajar,
   type Pose,
@@ -18,7 +19,9 @@ import {
 import {
   type Firelight,
   firelightOf,
+  type NearPortals,
   someoneAt,
+  standingOf,
 } from '@/cube/features/happenings';
 import type { Player } from '@/cube/features/player';
 import type { SoundCue } from '@/cube/features/sound';
@@ -45,7 +48,11 @@ import {
   throughSlabs,
   watchedFrom,
 } from '../lib/watching';
+import type { RoomsInView, Settings } from './cube-mesh';
 import type { World } from './world';
+
+/** The rooms bodies are drawn in, and what is known of them. */
+type InView = RoomsInView & Settings;
 
 const EMPTY: Rooms = new Map();
 
@@ -220,8 +227,12 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
     /** Everybody in the rooms watched, where they are drawn. */
     bodies: (): Body[] => [...standing(tracks, performance.now())],
     positions: (n: number) => onFloor(tracks.values(), n, performance.now()),
-    /** The other bodies in `visible` rooms on prepared `floors` at `epochMs`, and their fires. */
-    draw: (visible: Rooms, floors: ReadonlySet<number>, epochMs: number) => {
+    /** The other bodies in `rooms` on prepared `floors` at `epochMs`, and their fires. */
+    draw: (
+      { rooms: visible, settingOf }: InView,
+      floors: ReadonlySet<number>,
+      { epochMs, portalNear }: AtEpoch & NearPortals,
+    ) => {
       const quads: Quad[] = [];
       const fires: Firelight[] = [];
       const now = performance.now();
@@ -233,7 +244,16 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
       for (const track of tracks.values()) {
         if (!visible.has(track.to.room) || !floors.has(track.to.n)) continue;
         if (isElsewhere(track)) continue;
-        const someone = bodyOn(track, now, players);
+        const { being, to } = track;
+        const setting = being?.back === undefined ? null : settingOf(to);
+        const poses =
+          being?.back === undefined || setting === null
+            ? null
+            : standingOf(
+                { setting, epochNow: epochMs / 1000, portalNear },
+                being.back.beat,
+              );
+        const someone = { ...bodyOn(track, now, players), poses };
         quads.push(...someoneAt(someone, epochMs));
         const light = firelightOf(someone, epochMs);
         if (light !== null) fires.push(light);

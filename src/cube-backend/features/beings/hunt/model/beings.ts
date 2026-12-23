@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import type { Death, Location, Presence } from '@/cube/shared/backend-protocol';
 import { type Room, roomAt, roomKey } from '@/cube/entities/world';
 
@@ -10,8 +12,6 @@ import {
   type Life,
   sampled,
   type Senses,
-  standing,
-  STANDS_OVER,
   type WithSenses,
 } from '../../course';
 import type { Watched } from '../../mind';
@@ -20,8 +20,10 @@ import {
   ignited,
   isHomeward,
   isHunting,
+  isSettling,
   type Lit,
   lookedAt,
+  sated,
   toldOf,
 } from './chase';
 
@@ -66,9 +68,6 @@ export type Beings = {
 /** Milliseconds between two looks at a being somebody sees. */
 const SEEN_MS = 100;
 
-/** Milliseconds a being that is done waits for its watchers to turn away before it goes home before their eyes. */
-const GRACE_MS = 10_000;
-
 /** When a body on `course` first enters a room somebody watches, else when the course ends. */
 function dueOn(course: Course, now: number, watched: Watched): number {
   const { n, x, y } = roomAt(course.room);
@@ -86,16 +85,6 @@ function dueOn(course: Course, now: number, watched: Watched): number {
   }
   return endOf(course);
 }
-
-/** `life` with nothing left to hunt: it stands a while and goes home. */
-const sated = (life: Life, now: number): Life => ({
-  ...life,
-  being: { state: 'hunting', since: now },
-  plan: {
-    course: standing(sampled(life.plan.course, now), now, STANDS_OVER),
-    next: { do: 'home' },
-  },
-});
 
 /** The beings of one world, brought back from `rows`. */
 export function beingsOf({
@@ -129,7 +118,7 @@ export function beingsOf({
 
   /** Shows `life` where somebody sees it; whether anybody does. */
   const present = (life: Life, now: number): boolean => {
-    const { id, being, plan } = life;
+    const { id, being, plan, home } = life;
     const pose = sampled(plan.course, now);
     if (!watched(pose.room)) {
       hide(id);
@@ -145,6 +134,9 @@ export function beingsOf({
         ...being,
         ...(prey !== null && { prey }),
         ...(doors.length > 0 && { doors }),
+        ...(isSettling(life) && {
+          back: { since: plan.course.starts, ...pick(home, 'beat') },
+        }),
       },
     });
     return true;
@@ -170,15 +162,15 @@ export function beingsOf({
     if (life !== was) keep(life);
     if (death !== null) died(life.by, death);
     const ends = endOf(life.plan.course);
-    const isSeen = present(life, now);
-    if (isHomeward(life) && ends <= now) {
-      if (isSeen && now < ends + GRACE_MS) return now + SEEN_MS;
+    if (isSettling(life) && ends <= now) {
+      // The mannequin first, so no page is without both.
+      settle(roomAt(life.home.room), life.home.beat);
       hide(life.id);
       lives.delete(life.id);
       rows.drop(life.id);
-      settle(roomAt(life.home.room), life.home.beat);
       return null;
     }
+    const isSeen = present(life, now);
     if (ends <= now) return now;
     return isSeen ? now + SEEN_MS : dueOn(life.plan.course, now, watched);
   };

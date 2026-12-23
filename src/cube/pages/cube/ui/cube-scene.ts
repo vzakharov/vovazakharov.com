@@ -204,14 +204,15 @@ export function mountCube(
       renderer.uploadBoards([...mesh.boards, ...plaques.boards]);
       uploadedPlaques = plaques.key;
     }
+    const known = { epochMs: instant, portalNear: search.near };
     const { quads, heard } = goingOn(mesh, clock, {
-      portalNear: search.near,
+      ...known,
       world: altered(),
       offHook: offHook(),
     });
     onHeard(heard, outdoor?.outside ?? pose);
     const leaf = mesh.leaf(door);
-    const walkers = others?.draw(mesh.rooms, lenses, instant);
+    const walkers = others?.draw(mesh, lenses, known);
     const inRooms = [...moving, ...leaf, ...staged, ...quads, ...plaques.cords];
     const shown = inRooms.filter(({ room }) => lenses.has(room.n));
     const active = shown.length > 0 || (walkers?.quads.length ?? 0) > 0;
@@ -243,7 +244,7 @@ export function mountCube(
     const glance = { ...seen, door, leaf, at, frame: built.pose, mesh };
     const portal =
       outdoor === null
-        ? portals.through({ ...glance, epochMs: instant, others })
+        ? portals.through({ ...glance, ...known, others })
         : null;
     others?.view(mesh.rooms, portal?.rooms);
     renderer.draw({

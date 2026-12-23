@@ -4,6 +4,7 @@ export {
   bodyOf,
   type Dress,
   DUMMY,
+  type Faced,
   figureAt,
   GROWN,
   type Joints,

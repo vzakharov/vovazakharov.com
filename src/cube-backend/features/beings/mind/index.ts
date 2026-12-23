@@ -1,1 +1,8 @@
-export { arrived, chosen, gaitOf, rollsOf, type Watched } from './model/brain';
+export {
+  arrived,
+  chosen,
+  gaitOf,
+  homing,
+  rollsOf,
+  type Watched,
+} from './model/brain';

@@ -13,6 +13,7 @@ import {
   roomKey,
   wayThrough,
 } from '@/cube/entities/world';
+import type { NearPortals } from '@/cube/features/happenings';
 
 import { poseIn } from '../lib/eye-room';
 import { litFrom } from '../lib/firelight';
@@ -32,6 +33,7 @@ type Showing = Building & {
 /** One frame's door and the eye that may see through it, at the frame's instant. */
 type Glance = Seen &
   AtEpoch &
+  NearPortals &
   WithVisitors & {
     /** The door the body holds open, if any. */
     door: Ajar | null;
@@ -91,7 +93,8 @@ export function createPortalView({
   };
 
   return {
-    through: ({ door, leaf, at, frame, mesh, epochMs, others, ...seen }) => {
+    through: ({ door, leaf, at, frame, mesh, others, ...glance }) => {
+      const { epochMs, portalNear, ...seen } = glance;
       if (door?.n !== frame.n) return null;
       const way = wayThrough(door, at);
       const far = farSideOf(way, epochMs);
@@ -105,7 +108,7 @@ export function createPortalView({
       const placing = beyondOf(frame, way, shown.far);
       const { mesh: view, floors } = shown;
       const { rooms } = view;
-      const people = others?.draw(rooms, floors, epochMs);
+      const people = others?.draw(view, floors, { epochMs, portalNear });
       return {
         rooms,
         moving:
