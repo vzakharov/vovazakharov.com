@@ -20,21 +20,21 @@ model come first.
 - **Handles:** a unittest suite against a hook written as the contract, in a
   named reference's style, with sound extra cases. Reworking an existing suite
   against two changed hooks, with its fixture split into a shared module, came
-  back clean with nothing to repair. Driving a short review-lane run of the loop
-  itself: a review thread answered with a fix checked against the code, the
-  `/go` checkpoint review run where no hook forced it, a reviewer brief of facts
-  only. A multi-commit vendor sync: verbatim takes byte-exact, conflicts with
-  local additions resolved keeping both, the decline list extended. A plan's
-  shape — every point of the request mapped to a part, DRY notes, a claim
-  settled by a cheap probe rather than assumed. A `revise` of three findings
-  across the PR body, the squash proposal and its comment, and three thread
-  replies, applied whole in one round, the replies opening with the session's
-  words as `CLAUDE.md` asks. Implementing a plan's remaining parts after a relay
-  — a gate moved from session state to git with throwaway-repo tests, a reviewer
-  launched with exactly the one line its skill gives. A batch of review comments
-  on skill prose answered in one round, a renamed commit type followed through
+  back clean. Driving a short review-lane run of the loop itself: a review
+  thread answered with a fix checked against the code, the `/go` checkpoint
+  review run where no hook forced it, a reviewer brief of facts only. A
+  multi-commit vendor sync: verbatim takes byte-exact, conflicts with local
+  additions resolved keeping both, the decline list extended. A plan's shape —
+  every point of the request mapped to a part, DRY notes, a claim settled by a
+  cheap probe. A `revise` of three findings across the PR body, the squash
+  proposal and its comment, and three thread replies, applied whole in one
+  round, the replies opening with the session's words as `CLAUDE.md` asks.
+  Implementing a plan's remaining parts after a relay — a gate moved from
+  session state to git with throwaway-repo tests. A batch of review comments on
+  skill prose answered in one round, a renamed commit type followed through
   every hook, test, catalog entry and skill naming it. A six-part UI plan in one
-  session, green and browser-checked. Retelling a paper for outsiders.
+  session, green and browser-checked. Retelling a paper for outsiders; moving
+  its experiments to a CI matrix, one run repeated locally as the check.
 - **Misses:** a record that lists the files carrying a local difference, when
   the port moves that difference into a file the record does not name yet.
   Planning a reader for an undocumented record format, it drew the shapes from
@@ -63,15 +63,16 @@ model come first.
   stayed marked — and browser-checked the toggle without pressing it twice.
   Under strict index checks it reaches for a cast rather than reshaping the
   code, and keeps dead exports a "port as is" brief covers. Rephrasing measured
-  results, it made a claim stronger than what was logged. Ask it to list every
-  reader of the format, and, for a gate, every commit and session that reaches
-  the guarded command, in the order the skills make them; on a rewrite, to diff
-  the plan against the analysis it carries out; on dropping or renaming a part,
-  to grep every place that describes the change for it; on a refactor, to test
-  each path it moved; on a scale, to run the operator's own example through it;
-  on a polish cut, to check it against the review threads open on those lines;
-  on a vendor port, to name in the record every file a local difference now
-  lives in.
+  results, it claimed more than was logged; after a rerun it updated the numbers
+  but not the summary claims resting on them. It takes a question for a request
+  and acts on it. Ask it to list every reader of the format, and, for a gate,
+  every commit and session that reaches the guarded command, in the order the
+  skills make them; on a rewrite, to diff the plan against the analysis it
+  carries out; on dropping or renaming a part, to grep every place that
+  describes the change for it; on a refactor, to test each path it moved; on a
+  scale, to run the operator's own example through it; on a polish cut, to check
+  it against the review threads open on those lines; on a vendor port, to name
+  in the record every file a local difference now lives in.
 - **Brief:** naming the style reference and the run-until-green command was
   enough; ask for "anything that surprised you" — it reports useful edges.
 - **Cost, by eye:** that suite, a few hundred lines, cost about twice as much
