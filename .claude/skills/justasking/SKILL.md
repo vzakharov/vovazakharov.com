@@ -1,7 +1,7 @@
 ---
 description: >-
   The operator is only asking — answer, and change nothing. Invoke as
-  `/justasking <question>`, or whenever a message carries "justasking".
+  `/justasking <question>`, or whenever a message says "just asking".
 ---
 
 Answer the question and stop. Change nothing: no edits, commits, pushes,
