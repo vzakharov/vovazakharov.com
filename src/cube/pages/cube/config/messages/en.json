@@ -163,7 +163,10 @@
     "privacy": "Privacy policy",
     "credit": "© Vova Zakharov, {years}"
   },
-  "gift": "{count} cubles for coming by today",
+  "told": {
+    "gift": "{count} cubles for coming by today",
+    "home": "You are back in your own room"
+  },
   "denials": {
     "signed-out": "Sign in first.",
     "short": "Not enough cubles.",

@@ -1,5 +1,5 @@
 import type { Death, Location } from '@/cube/shared/backend-protocol';
-import { type Purse, type Room, roomAt } from '@/cube/entities/world';
+import { type Purse, type Room, roomAt, roomKey } from '@/cube/entities/world';
 import { arrivedOn, EYE_HEIGHT } from '@/cube/features/player';
 
 import { eyeOf } from './dying';
@@ -69,11 +69,23 @@ export function backFrom(start: Start, left: Location): Start {
   return isThere ? { ...start, pose } : start;
 }
 
-/** Where whoever has `purse` and died in `room` comes back: the nearest room they bought, or the shore, asleep. */
+/**
+ * Where whoever has `purse` and died in `room` comes back: the nearest room
+ * they bought, before the board that says it is theirs, or the shore, asleep.
+ */
 export function risenFrom(room: Room, purse: Purse | null): Start {
-  const own = [...(purse?.holdings.keys() ?? [])].map((key) => roomAt(key));
-  const nearest = nearestRoom(own, room);
-  return nearest === null
-    ? { ...carriedTo(arrivedOn(1)), ashore: 'asleep' }
-    : carriedTo(nearest);
+  const own: Purse['holdings'] = purse?.holdings ?? new Map();
+  const nearest = nearestRoom(
+    [...own.keys()].map((key) => roomAt(key)),
+    room,
+  );
+  if (nearest === null) {
+    return { ...carriedTo(arrivedOn(1)), ashore: 'asleep' };
+  }
+  const home = carriedTo(nearest);
+  const board = own.get(roomKey(nearest))?.at;
+  if (board === undefined) return home;
+  const { u, v } = home.pose;
+  const yaw = Math.atan2(board.v - v, board.u - u);
+  return { ...home, pose: { ...home.pose, yaw } };
 }
