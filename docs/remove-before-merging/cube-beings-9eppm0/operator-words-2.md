@@ -194,3 +194,5 @@ On rooms to go back to, on 23 December:
 > somewhere along the way, let's add "your rooms" to the menu (with live rendered previews of the rooms), so you can switch between them.
 
 > each switch to a room should cost something, suggest what you think is fair
+
+> also, wdyt, do we need to log somewhere the number of "it"s chasing you?
