@@ -73,7 +73,8 @@ def gather(rows):
     new = [line for p in files for line in p.read_text().splitlines(keepends=True)]
     redone = {experiment(line) for line in new}
     old = RESULTS.read_text().splitlines(keepends=True)
-    first = next(k for k, line in enumerate(old) if experiment(line) in redone)
+    # An experiment with no logged rows yet goes at the end.
+    first = next((k for k, line in enumerate(old) if experiment(line) in redone), len(old))
     kept = [line for line in old if experiment(line) not in redone]
     RESULTS.write_text("".join(kept[:first] + new + kept[first:]))
 
