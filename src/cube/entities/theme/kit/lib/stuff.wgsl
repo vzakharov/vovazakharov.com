@@ -9,16 +9,18 @@ fn painted(s: Surf, fallback: vec3f) -> vec3f {
   return select(fallback, s.paint, dot(s.paint, vec3f(1.0)) > 0.0);
 }
 
-/// A floor the viewer bought: `m` with a brass line inlaid round the room.
+/// A floor the viewer bought: `m` inside a border of the green their map
+/// marks the room in, lit from within so a dark room shows it too.
 fn ownedMark(s: Surf, m: Material) -> Material {
-  let line = 1.0 - smoothstep(0.02, 0.024, abs(toNearestSide(s) - 0.3));
-  let brass =
-    vec3f(0.62, 0.43, 0.14) * (0.85 + 0.3 * valueNoise(s.uv * 200.0, 36u));
+  let off = abs(toNearestSide(s) - 0.16);
+  let line = 1.0 - smoothstep(0.045, 0.05, off);
+  let halo = exp(-off * 9.0);
+  let green = vec3f(0.19, 0.67, 0.16);
   return
     Material(
-      mix(m.albedo, brass, line),
-      m.emission,
-      mix(m.gloss, 0.7, line),
+      mix(m.albedo, green, line),
+      m.emission + green * (0.5 * line + 0.12 * halo),
+      mix(m.gloss, 0.6, line),
       m.relief,
     );
 }
