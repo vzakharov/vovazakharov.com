@@ -15,7 +15,7 @@ import {
 import type { Line } from './line';
 import { lineFor, spoken } from './line-for';
 import { DIGITS, type Moment } from './script';
-import { earpiece, type Paced, inTurn } from './speaker';
+import { earpiece, inTurn, type Paced } from './speaker';
 import { uttering } from './utter';
 import { callerOf, type Voiced, voiceOf } from './voice';
 

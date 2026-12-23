@@ -3,9 +3,8 @@ import { describe, it } from 'node:test';
 
 import { UNALTERED } from '@/cube/entities/world';
 
-import { happening } from './happening';
+import { happening, phoneIn } from './happening';
 import { BEGAN, NONE_NEAR, settingOf } from './happenings.test-kit';
-import { phoneIn } from './phone';
 import { playing } from './schedule';
 
 const FLOOR = 4;

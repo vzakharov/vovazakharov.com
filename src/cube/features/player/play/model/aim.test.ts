@@ -43,6 +43,13 @@ const at = (u: number, v: number, yaw: number): Pose => ({
 const all: Pressable = { ...NONE_AROUND, shelf: null, sign: SIGN, isDoor };
 
 describe('aimOf', () => {
+  it('answers a phone within reach and looked at', () => {
+    const rung = { ...all, sign: null, phone: [0.5, 0, 0.3] as const };
+    assert.equal(aimOf(at(0.35, 0.3, 0), rung)?.at, 'phone');
+    assert.equal(aimOf(at(0.35, 0.3, Math.PI), rung), null);
+    assert.equal(aimOf(at(0.25, 0.3, 0), rung), null);
+  });
+
   it('answers the door or the sign, whichever the gaze is nearer', () => {
     assert.equal(aimOf(at(0.7, 0.75, 0), all)?.at, 'door');
     assert.equal(aimOf(at(0.7, 0.75, -0.35), all)?.at, 'sign');

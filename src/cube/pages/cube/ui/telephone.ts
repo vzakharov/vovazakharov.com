@@ -10,6 +10,7 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 import { phoneIn, type Ringing } from '@/cube/features/happenings';
+import { type Aim, isStanding, type Player } from '@/cube/features/player';
 import {
   type Follower,
   type Following,
@@ -17,6 +18,8 @@ import {
   piecework,
 } from '@/cube/features/sound';
 import { callFor, calling } from '@/cube/features/voice';
+
+import type { Way } from './walk-contract';
 
 /** The phone in the player's hand, and what is on the line. */
 type OffHook = InRoomOf &
@@ -29,21 +32,28 @@ type OffHook = InRoomOf &
     goesAt: number | null;
   };
 
+/** Has the room whose phone is in the player's hand, null where none is. */
+export type WithOffHook = { offHook: () => Room | null };
+
 /**
  * The phones that ring in the rooms, for the one hand that may answer them:
  * the player's own, so that a phone answered goes on ringing for everyone
  * else. The same ring has the same call for whoever answers it.
  */
-export type Telephone = Hushing & {
-  /** Where the phone ringing in the room of a body at `pose` stands, one in hand aside. */
-  ringing: (pose: Pose, nowMs: number) => Vec3 | null;
-  /** Answers what rings there, or hangs up what is in hand. */
-  press: (pose: Pose, nowMs: number) => void;
-  /** A frame of the call: hangs up once it is over, or the cord is out of length. */
-  follow: (pose: Pose, nowMs: number) => void;
-  /** The room whose phone is in hand. */
-  offHook: () => Room | null;
-};
+export type Telephone = Hushing &
+  WithOffHook & {
+    /** Where the phone ringing in the room of a body at `pose` stands. */
+    ringing: (pose: Pose, nowMs: number) => Vec3 | null;
+    /**
+     * Takes a press of the hand of `player` at `aim`, unless it is for something
+     * else: it answers the phone it is at, or hangs up the one in hand.
+     */
+    press: (player: Player, aim: Aim | null, nowMs: number) => boolean;
+    /** What a press at `aim` would do about a phone, if anything. */
+    way: (aim: Aim | null) => Way | null;
+    /** A frame of the call: hangs up once it is over, or the cord is out of length. */
+    follow: (pose: Pose, nowMs: number) => void;
+  };
 
 type TelephoneOptions = Rated & {
   scape: Following;
@@ -72,6 +82,20 @@ const AT_EAR = {
 /** Seconds a call cut short takes to go. */
 const CUT = 0.03;
 
+const nothing = (): void => {
+  // There is no phone.
+};
+
+/** For a walk that hears nothing: no phone rings, so none is answered. */
+export const NO_PHONE: Telephone = {
+  ringing: () => null,
+  press: () => false,
+  way: () => null,
+  follow: nothing,
+  offHook: () => null,
+  stop: nothing,
+};
+
 export function telephone({
   scape,
   clack,
@@ -83,8 +107,14 @@ export function telephone({
   const works = piecework();
   let inHand: OffHook | null = null;
 
-  const ringAt = (pose: Pose, nowMs: number) =>
-    phoneIn(settingAt(pose), pose.n, nowMs / 1000);
+  /** The room last asked about: every frame asks about the same one. */
+  let asked: { key: string; setting: Setting } | null = null;
+
+  const ringAt = (pose: Pose, nowMs: number): Ringing | null => {
+    const key = roomKey(pose);
+    if (asked?.key !== key) asked = { key, setting: settingAt(pose) };
+    return phoneIn(asked.setting, pose.n, nowMs / 1000);
+  };
 
   const hangUp = (): void => {
     works.stop();
@@ -94,15 +124,16 @@ export function telephone({
   };
 
   return {
-    ringing: (pose, nowMs) =>
-      inHand === null ? (ringAt(pose, nowMs)?.phone ?? null) : null,
-    press: (pose, nowMs) => {
+    ringing: (pose, nowMs) => ringAt(pose, nowMs)?.phone ?? null,
+    press: (player, aim, nowMs) => {
       if (inHand !== null) {
         hangUp();
-        return;
+        return true;
       }
-      const ringing = ringAt(pose, nowMs);
-      if (ringing === null) return;
+      const { pose } = player;
+      const ringing =
+        aim?.at === 'phone' && isStanding(player) ? ringAt(pose, nowMs) : null;
+      if (ringing === null) return false;
       const { n, x, y } = pose;
       const room = { n, x, y };
       const seed = word(`phone/${roomKey(room)}/${ringing.ring}`);
@@ -118,7 +149,10 @@ export function telephone({
         ear: null,
         goesAt: null,
       };
+      return true;
     },
+    way: (aim) =>
+      inHand === null ? (aim?.at === 'phone' ? 'answer' : null) : 'hang-up',
     follow: (pose, nowMs) => {
       if (inHand === null) return;
       const now = nowMs / 1000;

@@ -1,5 +1,90 @@
-import { onSide, openSides, shutSides, sideAt } from '../../solid';
-import { type Act, heard, NOTHING, sounding } from './staging';
+import type { Counted } from '@/cube/shared/lib/clock';
+import { plus, type Vec3 } from '@/cube/entities/world';
+
+import {
+  block,
+  heading,
+  inLane,
+  type Made,
+  onSide,
+  openSides,
+  shutSides,
+  sideAt,
+} from '../../solid';
+import { pick } from '../lib/pick';
+import {
+  type Act,
+  heard,
+  NOTHING,
+  type Ringing,
+  type Run,
+  shown,
+  sounding,
+} from './staging';
+
+const PHONE_PAINTS = [0x8a_1f_1a, 0xc8_c0_a8, 0x12_12_14] as const;
+
+/** A ring and the pause after it, and how much of that is ringing, in seconds. */
+const RING = { every: 3, long: 1.3 } as const;
+const RINGS = 6;
+
+/** Where the phone stands, and which way round. */
+const phoneAt = (chance: Run['chance']): Vec3 => [
+  inLane(chance('u')),
+  0,
+  inLane(chance('v')),
+];
+
+/**
+ * A telephone on the floor of an empty room: it rings `RINGS` times and then
+ * stands there. For whoever has it `offHook` it does not ring, and what is on
+ * it is in their hand.
+ */
+export const phone: Act = (staging) => {
+  const { setting, age, chance, offHook } = staging;
+  const made: Made = {
+    stuff: 'plastic',
+    tint: pick(PHONE_PAINTS, chance('paint')),
+  };
+  const at = phoneAt(chance);
+  const turn = heading(2 * Math.PI * chance('yaw'));
+  const cradle = block(
+    setting.room,
+    plus(at, [0, 0.006, 0]),
+    [0.04, 0.012, 0.03],
+    turn,
+    made,
+  );
+  if (offHook === true) return shown(cradle);
+  const ringing = age % RING.every < RING.long && age < RINGS * RING.every;
+  const jolt = ringing ? 0.0015 * Math.sin(age * 60) : 0;
+  return shown(
+    [
+      ...cradle,
+      ...block(
+        setting.room,
+        plus(at, [jolt, 0.017 + Math.abs(jolt), 0]),
+        [0.012, 0.008, 0.045],
+        turn,
+        made,
+      ),
+    ],
+    Array.from({ length: RINGS }, (_, ring) =>
+      sounding(staging, 'ring', at, 0.7, [ring * RING.every, RING.long]),
+    ).flat(),
+  );
+};
+
+/** The ring a phone that began its `run` is on at `now`, if it still rings; between two rings it does. */
+export function ringOf(
+  { beat, sinceEpoch, chance }: Run & Counted,
+  now: number,
+): Ringing | null {
+  const ring = Math.floor((now - sinceEpoch) / RING.every);
+  return ring < RINGS
+    ? { phone: phoneAt(chance), ring: `${String(beat)}/${String(ring)}` }
+    : null;
+}
 
 /** The floor from which a knock comes more often than a hand would knock. */
 const INSISTENT = 20;

@@ -62,14 +62,12 @@ import { mountCube } from './cube-scene';
 import { hear } from './hearing';
 import { pillPromptOf } from './pill-prompt';
 import { QUALITY_KEY } from './quality';
+import { runTold } from './run-told';
 import { scripted } from './scripted';
+import { NO_PHONE } from './telephone';
 import { visitors } from './visitors';
 import type { Hooks, Walk } from './walk-contract';
 import { worldHand } from './world-hand';
-
-/** From this floor down, the run's key is told `RUN_TOLD_FOR` s a visit. */
-const RUN_TOLD_FROM = 3;
-const RUN_TOLD_FOR = 6;
 
 /**
  * Draws the cube into `canvas` from `start`, walked by the keyboard and
@@ -100,6 +98,7 @@ export function walk(
   const input = play ? null : bindInput(canvas, setFailure);
   // A script's walk is looked at, not listened to.
   const hearing = input === null ? null : hear(canvas);
+  const phone = hearing?.phone ?? NO_PHONE;
   const others = hearing === null ? null : visitors(hearing.footfall);
   const holedHere = plantedHoled(setFailure);
   const hand = worldHand(world, setMatches);
@@ -146,8 +145,7 @@ export function walk(
   let sill: 'unseen' | 'seen' | 'free' = 'unseen';
   /** The player as it went to the sill, while it looks for the ladder. */
   let saved: Player | null = null;
-  /** Seconds the run's key has been told this visit. */
-  let runTold = 0;
+  const tellRun = runTold();
 
   /**
    * Shows the hint for what the hand at `pose` answers, `aim`, of a sign —
@@ -187,11 +185,14 @@ export function walk(
   /** What the room of `whose` offers the hand besides its pill and doors. */
   const aroundAt = (whose: Player, known: Known): Around => ({
     sign: known.signOf(whose.pose),
+    phone: phone.ringing(whose.pose, now()),
     ...hand.around(whose, known, now() / 1000),
   });
-  /** What the hand of `whose` answers, among `here`'s shelf, what is `around` and the doors. */
+  /** What the hand of `whose` answers of `here`'s shelf, `around` and the doors: nothing while it has a phone. */
   const aimAt = (whose: Player, here: Holed | null, around: Around) =>
-    aimFor(whose, { ...around, shelf: here?.shelf ?? null, isDoor });
+    phone.offHook() === null
+      ? aimFor(whose, { ...around, shelf: here?.shelf ?? null, isDoor })
+      : null;
   /**
    * One frame of `abroad` out of doors, `dt` seconds on: the player once a
    * scene has put the body inside the cube, null while it is still out. A
@@ -265,6 +266,7 @@ export function walk(
     start,
     ...selling,
     ...pick(hand, 'altered', 'finds'),
+    ...pick(phone, 'offHook'),
     onFrame:
       input === null
         ? script.onFrame
@@ -294,9 +296,10 @@ export function walk(
             const was = { ...player, pose };
             const around = aroundAt(was, known);
             const faced = aimAt(was, here, around);
-            // A press answers one thing: the sign here, or what play opens.
+            // A press answers one thing: a phone, the sign here, or what play opens.
+            const use = controls.use && !phone.press(was, faced, now());
             const pressedSign =
-              controls.use && faced?.at === 'sign' ? known.signOf(pose) : null;
+              use && faced?.at === 'sign' ? known.signOf(pose) : null;
             // One the purse does not run to is not answered: its line says why.
             const permitted =
               !isStanding(player) || hand.permits(faced, pose.n);
@@ -304,7 +307,7 @@ export function walk(
               was,
               {
                 ...controls,
-                use: controls.use && permitted,
+                use: use && permitted,
                 ...hand.heard(),
               },
               seconds,
@@ -329,17 +332,14 @@ export function walk(
             const aim = aimAt(player, here, aroundAt(player, known));
             reach(moved, known.signOf(moved), aim);
             hand.follow(player, aim);
+            phone.follow(moved, now());
             setMatch(match?.state ?? null);
             if (pressedSign !== null && standing) offer(pose, pressedSign);
             setPill(pillPromptOf(player, aim));
             setFree(true);
-            const tellsRun =
-              moved.n >= RUN_TOLD_FROM &&
-              !input.shifted() &&
-              runTold < RUN_TOLD_FOR;
-            if (tellsRun) runTold += seconds;
+            const tellsRun = tellRun(moved.n, input.shifted(), seconds);
             // The canvas lets a sign's and a pill's hints take the place first.
-            setWay(tellsRun ? 'run' : null);
+            setWay(phone.way(aim) ?? (tellsRun ? 'run' : null));
             // A key held through the look is not a second try.
             if (
               sill === 'seen' &&

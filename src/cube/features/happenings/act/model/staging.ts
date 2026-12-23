@@ -74,15 +74,18 @@ export type Run = Begun & {
  */
 export type PortalsNear = (room: Room) => DoorWall | null | undefined;
 
+/** What a search for the portals near a room has found. */
+export type WithPortals = { portalNear: PortalsNear };
+
 /**
  * One act as it stands at an instant: its run, the room it plays in, on floor
  * `n`, how many seconds into the run the instant is, and the portals near.
  */
 export type Staging = Run &
-  Floored & {
+  Floored &
+  WithPortals & {
     setting: Setting;
     age: number;
-    portalNear: PortalsNear;
     /** Whether the viewer has the room's phone in hand. */
     offHook?: boolean;
   };
@@ -115,3 +118,9 @@ export function sounding(
     ? [{ cue, source, loudness, sinceEpoch: sinceEpoch + after }]
     : [];
 }
+
+/**
+ * A phone ringing: where it stands, and which ring it is on, told apart from
+ * every other there ever is in that room.
+ */
+export type Ringing = { phone: Vec3; ring: string };

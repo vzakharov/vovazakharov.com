@@ -7,12 +7,17 @@ import { corner, door, unfolding } from './fixtures';
 import { type HappeningKind, type Pace, PACES } from './kinds';
 import { balloon, chairs } from './lingering';
 import { ball, cat, paper } from './passing';
-import { phone } from './phone';
 import { mannequinIn, playing } from './schedule';
 import { shower } from './shower';
-import { type Act, type Happening, NOTHING, type PortalsNear } from './staging';
+import {
+  type Act,
+  type Happening,
+  NOTHING,
+  type PortalsNear,
+  type Ringing,
+} from './staging';
 import { hand, shadow } from './traces';
-import { footsteps, knock } from './unseen';
+import { footsteps, knock, phone, ringOf } from './unseen';
 
 export const ACTS: Readonly<Record<HappeningKind, Act>> = {
   ball,
@@ -88,4 +93,17 @@ export function happening(
     quads: played.flatMap(({ quads }) => quads),
     sounds: played.flatMap(({ sounds }) => sounds),
   };
+}
+
+/**
+ * The phone ringing in `setting`'s room on floor `n` at `now`, seconds since
+ * the epoch, if one is; between two rings it still is.
+ */
+export function phoneIn(
+  setting: Setting,
+  n: number,
+  now: number,
+): Ringing | null {
+  const plan = playing(setting, n, 'brief', now);
+  return plan?.kind === 'phone' ? ringOf(plan, now) : null;
 }

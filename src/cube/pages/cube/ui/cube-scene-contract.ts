@@ -16,6 +16,7 @@ import type { Building, Known } from './cube-mesh';
 import type { Heard } from './going-on';
 import type { Hinting } from './quality';
 import type { Drawing } from './renderer';
+import type { WithOffHook } from './telephone';
 import type { WithVisitors } from './visitors';
 
 /** An eye outside the cube and the lens it sees through. */
@@ -50,6 +51,7 @@ type FrameHook = (pose: Pose, seconds: number, known: Known) => Frame;
 /** `onError` hears a device lost or a build that threw. */
 export type CubeOptions = Building &
   WithAltered &
+  WithOffHook &
   WithVisitors & {
     start: Pose;
     onFrame: FrameHook;
