@@ -83,3 +83,7 @@ And how that one ended, his verdict on the attack as one motion:
 On the finder's button counting down to its next room:
 
 > what does "next one in..." means? can't it always find it?
+
+To the `brain` session, on being killed from behind:
+
+> if I'm standing with my back to it, I won't even see the jumpscare?
