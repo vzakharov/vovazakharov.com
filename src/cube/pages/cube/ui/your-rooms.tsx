@@ -16,12 +16,13 @@ import type { Start } from '../lib/start';
 import { cover } from './covered';
 import { Cubles } from './cubles-mark';
 import type { RoomPictures } from './room-pictures';
+import { SpentLine, type WithTold } from './spent-line';
 import { type Denials, useAsked } from './use-asked';
 import { useTold, world } from './use-world';
 import classes from './your-rooms.module.scss';
 
 /** What a menu's way to one's rooms is worded by, and where a trip to one of them leads. */
-export type WithTrips = {
+export type WithTrips = WithTold & {
   rooms: (typeof COPY)['rooms'];
   offer: (typeof COPY)['offer'];
   denials: Denials;
@@ -110,6 +111,7 @@ export function YourRooms({
   rooms: copy,
   offer,
   denials,
+  told,
   onGone,
   onClose,
 }: YourRoomsProps) {
@@ -161,6 +163,7 @@ export function YourRooms({
               {fillSlots(offer.held, {
                 balance: <Cubles sum={purse.balance} label={offer.cubles} />,
               })}
+              <SpentLine isBeside {...pick(offer, 'cubles')} {...{ told }} />
             </p>
           )}
         </header>

@@ -6,8 +6,8 @@ import type COPY from '../config/messages/en.json';
 import { formatCubles } from '../lib/figures';
 import { type Run, runAt, type Spent } from '../lib/spent';
 import { stillAsked } from '../lib/still-asked';
-import classes from './cube.module.scss';
 import { Cubles, type WithCubles } from './cubles-mark';
+import classes from './spent-line.module.scss';
 import { useTold, world } from './use-world';
 
 /** `has`, run to from whatever number was up when it changed: `had` at first. */
@@ -34,27 +34,39 @@ function useRunning({ had, has }: Run): number {
   return up;
 }
 
-type FallingProps = WithCubles & { spent: Spent };
+export type WithTold = {
+  /** The lines that come up by themselves. */
+  told: (typeof COPY)['told'];
+};
+
+type Placed = WithCubles & {
+  /** Whether it goes in an element that shows the balance itself, under which what was paid falls. */
+  isBeside?: boolean;
+};
+
+type FallingProps = Placed & { spent: Spent };
 
 /** The balance running down, and what was paid falling off it. */
-function Falling({ spent, cubles: label }: FallingProps) {
+function Falling({ spent, isBeside, cubles: label }: FallingProps) {
   const { paid } = spent;
   const balance = useRunning(spent);
   return (
-    <span className={classes['spentUp']} aria-hidden>
+    <span className={classes['up']} aria-hidden>
       {/* Another payment starts this anew, and the balance runs on. */}
       <span
         key={paid}
-        className={classes['spentHeld']}
+        className={classes['held']}
         onAnimationEnd={({ target, currentTarget }) => {
           // What falls ends its own animation in here first.
           if (target === currentTarget) world.counted();
         }}
       >
-        <span className={classes['spentHas']}>
-          <Cubles sum={balance} {...{ label }} />
-        </span>
-        <span className={classes['spentPaid']}>
+        {isBeside !== true && (
+          <span className={classes['has']}>
+            <Cubles sum={balance} {...{ label }} />
+          </span>
+        )}
+        <span className={classes['paid']}>
           −<Cubles sum={paid} {...{ label }} />
         </span>
       </span>
@@ -62,21 +74,19 @@ function Falling({ spent, cubles: label }: FallingProps) {
   );
 }
 
-type SpentLineProps = WithCubles & { copy: (typeof COPY)['told'] };
-
 /**
  * What the player has just paid and what that leaves them, up under the price
  * tag's place for as long as it takes to read, and gone by itself.
  */
-export function SpentLine({ copy, cubles }: SpentLineProps) {
+export function SpentLine({ told, cubles, isBeside }: Placed & WithTold) {
   const { spent } = useTold();
   return (
-    <output className={classes['spent']}>
+    <output className={classes[isBeside === true ? 'beside' : 'spent']}>
       {spent !== null && (
         <>
-          <Falling {...{ spent, cubles }} />
+          <Falling {...{ spent, cubles, isBeside }} />
           <span className={classes['unseen']}>
-            {fillSlots(copy.spent, {
+            {fillSlots(told.spent, {
               spent: formatCubles(spent.paid),
               left: formatCubles(spent.has),
             })}
