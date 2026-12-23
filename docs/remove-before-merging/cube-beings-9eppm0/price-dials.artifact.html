@@ -82,7 +82,7 @@ button[aria-pressed=true],.unit input:checked+span{background:var(--ink);color:v
       <p class="say" id="s-fine"></p>
     </fieldset>
     <fieldset class="box"><legend><h2><i class="m"></i>A match, found</h2></legend>
-      <label class="d" for="box">Deep floors <output id="o-box"></output><input type="range" id="box" min="1" max="100" step="1" value="10"></label>
+      <label class="d" for="box">Deep floors <output id="o-box"></output><input type="range" id="box" min="1" max="100" step="1" value="1"></label>
       <label class="d" for="boxrise">Follows the rooms’ rise <output id="o-boxrise"></output><input type="range" id="boxrise" min="0" max="100" step="5" value="100"></label>
       <p class="say" id="s-box"></p>
     </fieldset>
@@ -100,7 +100,7 @@ button[aria-pressed=true],.unit input:checked+span{background:var(--ink);color:v
 <script>
 {
 const $=id=>document.getElementById(id), DEEPEST=66, GIFTS=500, MONTH=1500;
-const BUILT={deep:100,top:9,step:8,fine:50,finerise:100,box:10,boxrise:100};
+const BUILT={deep:100,top:9,step:8,fine:50,finerise:100,box:1,boxrise:100};
 const PRESETS=[['As built',{}],['Gentler fine',{finerise:50}],['Flat fine',{finerise:0}],['Rooms from 500',{deep:500}]];
 const NOTES={6:'first portals',13:'showers'};
 const KINDS=[['room','Room'],['fine','Fine'],['box','Match']];
