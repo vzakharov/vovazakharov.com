@@ -1,4 +1,5 @@
 import {
+  type Being,
   CUBE_BACKEND,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
@@ -11,6 +12,7 @@ import { type Pose, type Quad, roomKey } from '@/cube/entities/world';
 import type { Player } from '@/cube/features/player';
 import type { SoundCue } from '@/cube/features/sound';
 
+import type { Body } from '../lib/bodies-near';
 import { inEyeRoom } from '../lib/eye-room';
 import {
   footfall,
@@ -20,6 +22,7 @@ import {
   onFloor,
   type Rooms,
   shown,
+  standing,
   throughSlabs,
 } from '../lib/visitors';
 
@@ -30,6 +33,7 @@ const EMPTY: Rooms = new Map();
 /** Connect as soon as footsteps can travel between floors. The walk continues offline. */
 export function visitors(hear: (cue: SoundCue) => void) {
   const tracks = new Map<string, ReturnType<typeof moved>>();
+  const beings = new Map<string, Being>();
   let socket: WebSocket | null = null;
   let retry = 0;
   let delay = INITIAL_RETRY_MS;
@@ -49,6 +53,7 @@ export function visitors(hear: (cue: SoundCue) => void) {
     socket = null;
     current?.close();
     tracks.clear();
+    beings.clear();
     sent = null;
   };
   const lost = () => {
@@ -74,7 +79,9 @@ export function visitors(hear: (cue: SoundCue) => void) {
           delay = INITIAL_RETRY_MS;
           return;
         }
-        const { id, pose, step } = PRESENCE.parse(JSON.parse(data));
+        const { id, pose, step, being } = PRESENCE.parse(JSON.parse(data));
+        if (being === undefined || pose === null) beings.delete(id);
+        else beings.set(id, being);
         const room =
           pose === null
             ? undefined
@@ -171,6 +178,12 @@ export function visitors(hear: (cue: SoundCue) => void) {
       sent = movement.pose;
       last = now;
     },
+    /** Everybody in the rooms watched, where they are drawn. */
+    bodies: (): Body[] =>
+      [...standing(tracks, performance.now())].map((body) => {
+        const being = beings.get(body.id);
+        return being === undefined ? body : { ...body, being };
+      }),
     positions: (n: number) => onFloor(tracks.values(), n, performance.now()),
     draw: (visible: Rooms, floors: ReadonlySet<number>, seconds: number) => {
       const quads: Quad[] = [];

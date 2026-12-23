@@ -92,7 +92,7 @@ export function sampled(
 export type Struck = { hz: number; dies: number; force: number };
 
 /** Something that rings when struck, in each of its `modes`. */
-type Resonant = { modes: readonly Struck[] };
+export type Resonant = { modes: readonly Struck[] };
 
 /** A blow's whole answer: what rings, and for how long it is heard. */
 export type Sounding = Timed & Resonant;

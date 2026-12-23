@@ -1,5 +1,4 @@
-import { chance, CYCLE, filterOf, noiseOf } from '../../dsp';
-import { folded, type Loop } from './loop';
+import { chance, CYCLE, filterOf, folded, type Loop, noiseOf } from '../../dsp';
 
 /**
  * The break offshore, as it would sound if it never stopped: the low roar of
