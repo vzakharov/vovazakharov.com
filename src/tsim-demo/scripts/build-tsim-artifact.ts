@@ -16,6 +16,7 @@ import { SITE_CONFIG } from '@/kernel/shared/config';
 
 import { tsimDemoMetadata } from '@/tsim-demo/pages/tsim-demo/index.server-only';
 
+import { escapeHtml } from '@/kernel/scripts/lib/og-render';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { bundleStyledEntry, inline } from '@/scene/scripts/lib/bundle';
 
@@ -27,13 +28,6 @@ const OUT = path.resolve(
 const { title, description } = z
   .object({ title: z.string(), description: z.string() })
   .parse(tsimDemoMetadata);
-
-/** An attribute's or an element's text. */
-const escaped = (text: string): string =>
-  text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('"', '&quot;');
 
 const sassModules: Plugin = {
   name: 'sass-modules',
@@ -75,8 +69,8 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escaped(title)}</title>
-<meta name="claude:search" content="${escaped(description)}">
+<title>${escapeHtml(title)}</title>
+<meta name="claude:search" content="${escapeHtml(description)}">
 <style>${style}</style>
 </head>
 <body>

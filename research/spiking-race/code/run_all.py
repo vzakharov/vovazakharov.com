@@ -61,16 +61,20 @@ def run(out):
         return any(list(pool.map(go, list(enumerate(runs))[part - 1 :: parts])))
 
 
+def experiment(row):
+    return json.loads(row)["exp"]
+
+
 def gather(rows):
     """Put the rows under `rows` where the logged ones of their experiments were."""
     files = sorted(Path(rows).rglob("*.jsonl"), key=lambda p: p.name)
     if len(files) != len(runs):
         sys.exit(f"{len(files)} of {len(runs)} experiments left rows under {rows}")
     new = [line for p in files for line in p.read_text().splitlines(keepends=True)]
-    redone = {json.loads(line)["exp"] for line in new}
+    redone = {experiment(line) for line in new}
     old = RESULTS.read_text().splitlines(keepends=True)
-    first = next(k for k, line in enumerate(old) if json.loads(line)["exp"] in redone)
-    kept = [line for line in old if json.loads(line)["exp"] not in redone]
+    first = next(k for k, line in enumerate(old) if experiment(line) in redone)
+    kept = [line for line in old if experiment(line) not in redone]
     RESULTS.write_text("".join(kept[:first] + new + kept[first:]))
 
 
