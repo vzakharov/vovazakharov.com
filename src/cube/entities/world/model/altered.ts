@@ -52,12 +52,11 @@ export function alteredBy(ledger: Ledger): Altered {
   };
 }
 
-/** What a player has: cubles, things in their pockets, and rooms. */
-export type Purse = {
-  balance: number;
-  carries: readonly Item[];
-  holdings: Holdings;
-};
+/** A player's cubles, and the rooms they bought. */
+export type Wallet = { balance: number; holdings: Holdings };
+
+/** All a player has: the wallet, and what they carry. */
+export type Purse = Wallet & { carries: readonly Item[] };
 
 /** What `ledger` says the player of public ID `player` has. */
 export function purseOf(ledger: Ledger, player: string): Purse {

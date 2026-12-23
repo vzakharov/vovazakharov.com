@@ -10,6 +10,7 @@ export {
   type Purse,
   purseOf,
   UNALTERED,
+  type Wallet,
 } from './model/altered';
 export { type Shut, shutOf } from './model/chart';
 export {
