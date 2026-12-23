@@ -170,7 +170,7 @@ const SETTLES = 0.6;
 /** How fast a body goes, in room sides a second. */
 export type AtTempo = { sidesPerSecond: number };
 
-/** What a course is walked with: its sidesPerSecond, and how wide the body takes its corners, 0 to 1. */
+/** How a course is walked: how fast, and by `berth`, 0 to 1, how wide round corners. */
 export type Gait = AtTempo & { berth: number };
 
 /** The room a walk of `steps` from `room` ends in. */

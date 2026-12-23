@@ -202,7 +202,6 @@ export function beingsOf({
   };
 }
 
-/** What makes the beings of a world that knows `senses`, once the world is there to reach. */
 export const beingsIn =
   (senses: Senses) =>
   ({ db, ...doing }: Reach): Beings =>

@@ -119,7 +119,7 @@ function jumpsFrom(
  * The jump to make from `from` at `now` for `errand`: of the nearest portals,
  * each read at the minute it would be reached, the one whose way on takes the
  * least time — looked at three jumps deep along the best few, and past that
- * by how many jumps a floor is from the goal on average. Null where no portal
+ * by how many jumps a floor is from the one sought on average. Null where no portal
  * is near.
  */
 export function bestJump(
