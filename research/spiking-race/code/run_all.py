@@ -42,7 +42,10 @@ runs += [["endings.py", f"seed={s}"] for s in SEEDS]
 opts = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
 at_once = next((int(a) for a in sys.argv[1:] if a.isdigit()), os.cpu_count())
 if opts.get("only"):
-    runs = [r for r in runs if r[0].removesuffix(".py") in opts["only"].split(",")]
+    only = {name.strip() for name in opts["only"].split(",")}
+    if unknown := only - {r[0].removesuffix(".py") for r in runs}:
+        sys.exit(f"no such experiment: {', '.join(sorted(unknown))}")
+    runs = [r for r in runs if r[0].removesuffix(".py") in only]
 
 
 def run(out):
