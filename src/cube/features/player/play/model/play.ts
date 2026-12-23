@@ -1,11 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import {
-  DEEPEST_FLOOR,
-  descend,
-  type Pose,
-  type WallMounted,
-} from '@/cube/entities/world';
+import { DEEPEST_FLOOR, descend, type Pose } from '@/cube/entities/world';
 
 import {
   type Acting,
@@ -19,10 +14,15 @@ import {
   type Holed,
   type Input,
   isInSight,
+  lighting,
+  matchAfter,
   NO_CUES,
   noWalk,
   type Player,
+  pocketing,
+  putTo,
   reachFor,
+  reachForFind,
   RUN_SPEED,
   spanOf,
   standingAt,
@@ -33,7 +33,7 @@ import {
   WALK_STRIDE,
   type Ways,
 } from '../../body';
-import { type Aim, aimOf } from './aim';
+import { type Aim, aimFor, type Around, NONE_AROUND } from './aim';
 import {
   dipAt,
   feetAt,
@@ -197,6 +197,8 @@ function played(
 ): Player {
   const { pose, act } = player;
   if (act?.act === 'taking') return taking({ ...player, act }, input, dt);
+  if (act?.act === 'pocketing') return pocketing({ ...player, act }, input, dt);
+  if (act?.act === 'lighting') return lighting({ ...player, act }, input, dt);
   if (act?.act === 'shrinking') {
     return shrink({ ...player, act }, input, dt, walls);
   }
@@ -214,6 +216,12 @@ function played(
   }
   if (act === null && aim?.at === 'pill' && here !== null) {
     return taking(reachFor(player, here), input, dt);
+  }
+  if (act === null && aim?.at === 'find') {
+    return pocketing(reachForFind(player, aim.find), input, dt);
+  }
+  if (act === null && aim?.at === 'mannequin') {
+    return lighting(putTo(player, aim.feet), input, dt);
   }
   return walk(player, input, dt, walls, here);
 }
@@ -234,10 +242,11 @@ function restocked(player: Player, here: Holed | null): Player {
 /**
  * `was` after `dt` seconds of `input` among `walls`, `here` being its
  * room's hole and shelf (null where it has none, or none known yet) and
- * `sign` its room's sign (null where it has none).
+ * `around` what else its room offers the hand.
  *
- * A press of the hand answers one thing, `aimOf`'s: a pill, a sign — which
- * is the page's to open — or a door. A whole body using a pill it can take
+ * A press of the hand answers one thing, `aimOf`'s: a pill, a matchbox, which
+ * `pocketing` takes, a mannequin, which `lighting` puts a lit match to, a sign — which is
+ * the page's to open — or a door. A whole body using a pill it can take
  * reaches for it, and what follows is `taking`'s; the pill swallowed, it shrinks where it stands, to `SMALL` over
  * `SHRINK_TIME`, its feet rooted and its gaze the look's while that lasts.
  * Its shelf has a pill again as soon as it looks away from it.
@@ -253,6 +262,10 @@ function restocked(player: Player, here: Holed | null): Player {
  * doorway, and its leaf where it has swung to. A step through a door that
  * `walls.beyond` leads elsewhere ends through the door it leads to, that door
  * open behind the body in its place.
+ *
+ * A match in the hands is `matchAfter`'s, and walks along; what a press does
+ * with one there is `aimFor`'s. Where nothing answers, the press strikes it,
+ * and by a mannequin it strikes it and puts it to them, `lighting`.
  */
 export function play(
   was: Player,
@@ -260,16 +273,29 @@ export function play(
   dt: number,
   walls: Ways,
   here: Holed | null,
-  sign: WallMounted | null = null,
+  around: Around = NONE_AROUND,
 ): Player {
   const { isDoor, beyond } = walls;
   const player = { ...was, door: stillHeld(was.door, isDoor) };
   const { pose, act, door } = player;
   const aim = input.use
-    ? aimOf(pose, { shelf: here?.shelf ?? null, sign, isDoor })
+    ? aimFor(player, { ...around, shelf: here?.shelf ?? null, isDoor })
     : null;
   const ways = { ...walls, ajar: ajarOf(door) };
-  const moved = restocked(played(player, input, dt, ways, here, aim), here);
+  const acted = restocked(played(player, input, dt, ways, here, aim), here);
+  // A press that something else in reach has answered is not the match's.
+  const isMatchs = aim === null || aim.at === 'mannequin';
+  const inHand = matchAfter(
+    acted.match,
+    { ...input, use: input.use && isMatchs },
+    dt,
+    act !== null,
+  );
+  const moved = {
+    ...acted,
+    ...pick(inHand, 'match'),
+    cues: [...acted.cues, ...inHand.cues],
+  };
   const through = carriedThrough(pose, moved.pose, moved.door, beyond);
   const next = through === null ? moved : { ...moved, ...through };
   const standing = act === null && next.act === null;

@@ -5,13 +5,24 @@ const FLOOR_TWO_TIMES = 10_000_000;
 const PER_FLOOR = 8;
 
 /**
+ * `price` as a shop would put it: to two figures, and to the ten where that is
+ * coarser, less one, so that it ends in nines. One under ten is only made
+ * whole: there the one off would be most of it, and off a match all of it.
+ */
+function charming(price: number): number {
+  if (price < 10) return Math.round(price);
+  const step = Math.max(10, 10 ** (Math.floor(Math.log10(price)) - 1));
+  return Math.round(price / step) * step - 1;
+}
+
+/**
  * What a thing of `base` cubles costs on floor `n`, in whole cubles: `base`
  * on the deep floors, and `PER_FLOOR` times more for each floor up from where
- * the curve through floor 2 passes it. Every price in the world follows this
- * one curve, so all of them level out on the same floor.
+ * the curve through floor 2 passes it, each `charming`. Every price in the
+ * world follows this one curve, so all of them level out on the same floor.
  */
 export const appreciated = (base: number, n: number): number =>
-  Math.max(base, Math.round((base * FLOOR_TWO_TIMES) / PER_FLOOR ** (n - 2)));
+  charming(Math.max(base, (base * FLOOR_TWO_TIMES) / PER_FLOOR ** (n - 2)));
 
 const MATCH_PRICE = 1;
 const LIGHTING_FINE = 50;

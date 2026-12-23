@@ -41,10 +41,8 @@ import type { Heard } from './going-on';
 /** What the ear hears: the body's own cues, and the rooms' sounds. */
 export type Hearing = CanDispose & {
   footfall: (cue: SoundCue) => void;
-  /** A frame's cues, of the body now at `at`. */
-  body: (cues: readonly Cue[], at: Whereabouts) => void;
-  /** Takes when the match in hand was struck, or null once it is not lit. */
-  match: (at: number | null) => void;
+  /** A frame's cues, of the body now at `at`, at `nowMs` since the epoch. */
+  body: (cues: readonly Cue[], at: Whereabouts, nowMs: number) => void;
   /** A frame's share of the outside, for an eye at `at` at `nowMs` since the epoch. */
   outside: (at: Whereabouts, nowMs: number) => void;
   /**
@@ -83,9 +81,25 @@ function placeOf(at: Whereabouts): { sound: Sound; scale: number } {
   return { sound, ...pick(at, 'scale') };
 }
 
-/** The body's cue as the soundscape plays it, or null where it is said. */
+/**
+ * What each thing a match does sounds like: its strike has the flare in it, and
+ * the flame and its end are the burning match's own.
+ */
+const MATCH_SOUNDS = {
+  'comes up': { kind: 'match-found' },
+  rasps: { kind: 'strike', catches: true },
+  flares: null,
+  'burns down': null,
+  'goes out': { kind: 'blow-out' },
+} as const satisfies Record<
+  Extract<Cue, { cue: 'match' }>['does'],
+  SoundCue | null
+>;
+
+/** The body's cue as the soundscape plays it, or null where it is said, or heard some other way. */
 function soundOf(cue: Cue, place: Sound): SoundCue | null {
   if (cue.cue === 'say') return null;
+  if (cue.cue === 'match') return MATCH_SOUNDS[cue.does];
   if (cue.cue === 'step') {
     const { strength, ground } = cue;
     return { kind: 'step', strength, footing: ground ?? place.footing };
@@ -123,6 +137,7 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
   const played = new Map<string, number>();
   /** When the outside was last read, on the page's own clock. */
   let outsideRead = -Infinity;
+  /** When the match in hand was lit, null once it is out before its time. */
   let struckAt: number | null = null;
   /** Whether the last shrink said was the first. */
   let afterFirst = false;
@@ -138,12 +153,16 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
     footfall: (cue) => {
       scape.cue(cue);
     },
-    body: (cues, at) => {
+    body: (cues, at, nowMs) => {
       const { sound: place, scale } = placeOf(at);
       scape.setPlace(place, scale);
       for (const cue of cues) {
         const sound = soundOf(cue, place);
         if (sound !== null) scape.cue(sound);
+        if (cue.cue === 'match') {
+          if (cue.does === 'flares') struckAt = nowMs;
+          if (cue.does === 'goes out') struckAt = null;
+        }
         if (cue.cue !== 'say') continue;
         const { moment } = cue;
         // The shrink right after the first is said as the second.
@@ -152,9 +171,6 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
           afterFirst = moment === 'first-shrink';
         }
       }
-    },
-    match: (at) => {
-      struckAt = at;
     },
     outside: (at, nowMs) => {
       if (isOutside(at)) following.hear({ ...NO_BODIES, struckAt }, nowMs);

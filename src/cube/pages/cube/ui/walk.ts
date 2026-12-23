@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { clockAt } from '@/cube/shared/lib/clock';
 import {
   type Facing,
@@ -6,19 +8,19 @@ import {
   type Quad,
   type Room,
   type Sign,
-  type Signed,
-  type SignKind,
 } from '@/cube/entities/world';
 import {
   type Abroad,
   abroad,
   type Aim,
-  aimOf,
+  aimFor,
+  type Around,
   asleepOn,
   awakeOn,
   bindInput,
   canClimb,
   findsLadderGone,
+  glowOf,
   handsAbroad,
   handsOf,
   type Holed,
@@ -35,7 +37,6 @@ import {
   type Player,
   poseWithin,
   refusedAt,
-  type Said,
   shotWithin,
   standingAt,
   steppingOut,
@@ -55,45 +56,20 @@ import {
   writeAwake,
   writeCheat,
 } from '../lib/start';
-import type { Selling } from './cube-mesh';
+import type { WorldLink } from '../lib/world-link';
+import type { Known, Selling } from './cube-mesh';
 import { mountCube } from './cube-scene';
-import type { CubeScene } from './cube-scene-contract';
 import { hear } from './hearing';
-import { type PillPrompt, pillPromptOf } from './pill-prompt';
+import { pillPromptOf } from './pill-prompt';
 import { QUALITY_KEY } from './quality';
 import { scripted } from './scripted';
 import { visitors } from './visitors';
-
-/**
- * What a press of the hand does where the body stands, a sign aside, what
- * the body has just found there, or the key that runs.
- */
-export type Way = 'wake' | 'climb' | 'gone' | 'run';
-
-/** The scene walked, which a button on screen can answer a question in. */
-export type Walk = CubeScene & { answer: (said: Said) => void };
+import type { Hooks, Walk } from './walk-contract';
+import { worldHand } from './world-hand';
 
 /** From this floor down, the run's key is told `RUN_TOLD_FOR` s a visit. */
 const RUN_TOLD_FROM = 3;
 const RUN_TOLD_FOR = 6;
-
-/**
- * `open` hears a press on a sign in reach; `offering` whether one is open.
- * `setFloor` takes null out of doors, where no floor is underfoot; `setFree`
- * whether the body answers the controls, neither asleep nor in a scene.
- */
-export type Hooks = {
-  setFloor: (n: number | null) => void;
-  setFailure: (error: Error) => void;
-  setMissing: (missing: boolean) => void;
-  setInReach: (kind: SignKind | null) => void;
-  setDoor: (faced: boolean) => void;
-  setWay: (way: Way | null) => void;
-  setPill: (prompt: PillPrompt | null) => void;
-  setFree: (free: boolean) => void;
-  open: (offer: Signed) => void;
-  offering: () => boolean;
-};
 
 /**
  * Draws the cube into `canvas` from `start`, walked by the keyboard and
@@ -104,6 +80,7 @@ export function walk(
   { pose: start, resumable, ashore, ...fallen }: Start,
   play: boolean,
   selling: Selling,
+  world: WorldLink,
   {
     setFloor,
     setFailure,
@@ -112,6 +89,9 @@ export function walk(
     setDoor,
     setWay,
     setPill,
+    setMatches,
+    setMatch,
+    openInventory,
     setFree,
     open,
     offering,
@@ -122,6 +102,7 @@ export function walk(
   const hearing = input === null ? null : hear(canvas);
   const others = hearing === null ? null : visitors(hearing.footfall);
   const holedHere = plantedHoled(setFailure);
+  const hand = worldHand(world, setMatches);
   /** Whether the walk's address may still be written back. */
   let earned = input !== null && resumable;
   const following = (): Follow => followPlanted(start.n, fallen, setFailure);
@@ -203,9 +184,14 @@ export function walk(
     beyond: (door: Facing) => farSideOf(door, now()),
   };
   const { isDoor } = ways;
-  /** What the hand of a body at `pose` answers, among `here`'s shelf, `sign` and the doors. */
-  const aimAt = (pose: Pose, here: Holed | null, sign: Sign | null) =>
-    aimOf(pose, { shelf: here?.shelf ?? null, sign, isDoor });
+  /** What the room of `whose` offers the hand besides its pill and doors. */
+  const aroundAt = (whose: Player, known: Known): Around => ({
+    sign: known.signOf(whose.pose),
+    ...hand.around(whose, known, now() / 1000),
+  });
+  /** What the hand of `whose` answers, among `here`'s shelf, what is `around` and the doors. */
+  const aimAt = (whose: Player, here: Holed | null, around: Around) =>
+    aimFor(whose, { ...around, shelf: here?.shelf ?? null, isDoor });
   /**
    * One frame of `abroad` out of doors, `dt` seconds on: the player once a
    * scene has put the body inside the cube, null while it is still out. A
@@ -220,7 +206,7 @@ export function walk(
     const { seconds } = clockAt(now());
     const next = abroad(was, controls, dt, seconds, INTRO_STAGE, woken);
     const { cues, shot, entered, asleep } = next;
-    hearing?.body(cues, outsideOf(shot));
+    hearing?.body(cues, outsideOf(shot), now());
     if (entered) {
       out = null;
       body = [];
@@ -269,6 +255,7 @@ export function walk(
       taken: takenOf(inside),
       moving: handsOf(inside),
       door: swingingOf(door),
+      handLight: glowOf(inside),
     };
     return pose.n === 1 ? { ...shown, lens: lensAdapted(indoors) } : shown;
   };
@@ -277,10 +264,11 @@ export function walk(
     others,
     start,
     ...selling,
+    ...pick(hand, 'altered', 'finds'),
     onFrame:
       input === null
         ? script.onFrame
-        : (pose, seconds, signOf) => {
+        : (pose, seconds, known) => {
             // An open offer holds the body still, its keys read and dropped.
             const read = input.read();
             const controls = offering() ? STILL : read;
@@ -303,19 +291,26 @@ export function walk(
               return indoorsAt(player, seconds);
             }
             const here = holedHere(pose);
-            const sign = signOf(pose);
+            const was = { ...player, pose };
+            const around = aroundAt(was, known);
+            const faced = aimAt(was, here, around);
             // A press answers one thing: the sign here, or what play opens.
             const pressedSign =
-              controls.use && aimAt(pose, here, sign)?.at === 'sign'
-                ? sign
-                : null;
+              controls.use && faced?.at === 'sign' ? known.signOf(pose) : null;
+            // One the purse does not run to is not answered: its line says why.
+            const permitted =
+              !isStanding(player) || hand.permits(faced, pose.n);
             player = playFrame(
-              { ...player, pose },
-              controls,
+              was,
+              {
+                ...controls,
+                use: controls.use && permitted,
+                ...hand.heard(),
+              },
               seconds,
               ways,
               here,
-              sign,
+              around,
             );
             const carried = isCarried(pose, player);
             // A walk with no address to keep gets its floor's entry.
@@ -323,17 +318,18 @@ export function walk(
             // Past the sill there is only the drop to the sand.
             const leaving = isPastSill(player.pose);
             if (leaving) player = { ...player, pose: onSill(player.pose) };
-            const { pose: moved, cues } = player;
-            hearing?.body(cues, moved);
+            const { pose: moved, cues, match } = player;
+            hearing?.body(cues, moved, now());
             const standing = isStanding(player);
             if (controls.goTo === moved.n && moved.n !== pose.n) {
               earned = false;
               follow = null;
               writeCheat(moved.n);
             }
-            const signMoved = signOf(moved);
-            const aim = aimAt(moved, here, signMoved);
-            reach(moved, signMoved, aim);
+            const aim = aimAt(player, here, aroundAt(player, known));
+            reach(moved, known.signOf(moved), aim);
+            hand.follow(player, aim);
+            setMatch(match?.state ?? null);
             if (pressedSign !== null && standing) offer(pose, pressedSign);
             setPill(pillPromptOf(player, aim));
             setFree(true);
@@ -381,12 +377,13 @@ export function walk(
       setMissing(true);
     },
   });
-  if (play) script.install(scene, setPill);
+  if (play) script.install(scene, { setPill, setMatches, openInventory });
   return {
     ...scene,
     answer: (said) => {
       input?.say(said);
     },
+    ...pick(hand, 'order'),
     dispose: () => {
       input?.dispose();
       globalThis.removeEventListener('keydown', wake);

@@ -11,7 +11,7 @@ import { ROOM_HEIGHT } from '@/cube/shared/lib/room-shape';
 import { priceOf, type Signed } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
-import { formatLength } from '../lib/figures';
+import { formatLength, type Priced } from '../lib/figures';
 import { Cubles } from './cubles-mark';
 
 /** Floor 1's room side, in metres; each floor's is half the one above's. */
@@ -32,7 +32,7 @@ type SaleOfferProps = WithOnClose &
     offer: Signed | null;
   };
 
-type PurseProps = Paying & { price: number };
+type PurseProps = Paying & Priced;
 
 /** What the player holds against `price`, and the Buy button it allows. */
 function Purse({ balance, price, onBuy, copy }: PurseProps) {

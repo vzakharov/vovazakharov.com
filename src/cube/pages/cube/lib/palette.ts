@@ -1,4 +1,5 @@
 import { hsl, hueOf, type Rgb } from '@/cube/shared/lib/colour';
+import { themeOf } from '@/cube/entities/theme';
 
 /**
  * A sign's board on floor `n`, its ink and its second line's ink: an estate
@@ -32,3 +33,6 @@ export function between(of: (n: number) => Rgb, depth: number): Rgb {
     from[2] + (to[2] - from[2]) * along,
   ];
 }
+
+/** What shows where no face is drawn, for an eye `depth` floors down. */
+export const airAt = (depth: number) => between((n) => themeOf(n).air, depth);

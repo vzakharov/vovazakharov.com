@@ -4,7 +4,8 @@
  * vertex buffer and the shader count by. `owned` is the floor of a room the
  * viewer bought; `trim` is what stands proud of a wall — pillars, posts.
  * From `metal` on are the stuffs things in a room are made of, drawn alike
- * on every floor and tinted by the face's paint.
+ * on every floor and tinted by the face's paint; `flame` is paper cut to a
+ * flame's shape, alight all over in its paint.
  */
 export const SURFACES = [
   'wall',

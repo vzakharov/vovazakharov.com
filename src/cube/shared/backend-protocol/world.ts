@@ -10,8 +10,9 @@ const ASKED = z.object({ ask: z.number().int().nonnegative() });
 /**
  * What a page asks of the world. `hello` opens every socket: the session of
  * whoever is signed in, and the last `seq` of the ledger the page starts
- * from. `strike` spends a match, wherever the player is, and `light` holds the one
- * still burning to a room's mannequin. `risen` says the player has watched their death through; `free` gives
+ * from. `strike` spends a match, wherever the player is, and `light` puts the
+ * one still burning to the room's mannequin. `risen` says the player has
+ * watched their death through; `free` gives
  * cubles, where the server's world is a preview.
  */
 export const COMMAND = z.discriminatedUnion('do', [

@@ -50,12 +50,18 @@
   white-space: pre-line;
 }
 
-// A touch screen's way to the menu, which a keyboard reaches by Escape: under
-// the floor, clear of the map's corner across from it.
-.menu {
+// A touch screen's ways to the menu and to what the player carries, which a
+// keyboard reaches by keys: under the floor, clear of the map's corner across
+// from it.
+.corner {
   position: fixed;
   top: 44px;
   left: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.menu {
   padding: 6px 14px;
   border: 1px solid rgb(255 255 255 / 70%);
   border-radius: 4px;
@@ -96,6 +102,35 @@
     600 15px / 1.4 system-ui,
     sans-serif;
   text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+  pointer-events: none;
+  user-select: none;
+}
+
+// With a match in the hands, under them.
+.hintLow {
+  bottom: 5%;
+}
+
+// What a press would charge for, on a paper tag clear of the hands: its
+// corners cut on the left, where its string goes through.
+.tag {
+  position: fixed;
+  top: 9%;
+  left: 50%;
+  width: max-content;
+  margin: 0;
+  transform: translateX(-50%);
+  padding: 5px 14px 5px 26px;
+  background: radial-gradient(
+    circle at 13px 50%,
+    transparent 3px,
+    #e8d6a4 3.5px
+  );
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 72%, 0 28%);
+  color: #2c1612;
+  font:
+    600 15px / 1.4 system-ui,
+    sans-serif;
   pointer-events: none;
   user-select: none;
 }

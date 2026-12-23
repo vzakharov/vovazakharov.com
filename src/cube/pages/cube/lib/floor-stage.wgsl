@@ -7,7 +7,7 @@
 
 import super::lens_stage::uniforms;
 import super::vertex::Varying;
-import package::cube::entities::theme::kit::lib::core::{OWNED, ROOM, Surf, matte, mirroring};
+import package::cube::entities::theme::kit::lib::core::{Material, OWNED, ROOM, Surf, matte, mirroring};
 import package::cube::entities::theme::kit::lib::stuff::ownedMark;
 
 @group(1) @binding(0) var board: texture_2d<f32>;
@@ -58,6 +58,28 @@ fn firelight(in: Varying, normal: vec3f, albedo: vec3f) -> vec3f {
       * (uniforms.fire.w * facing * span * span / (0.6 + 0.35 * d2));
 }
 
+/// A match's light on something white a metre off, facing it.
+const MATCHLIGHT = vec3f(1.0, 0.5, 0.18);
+
+/// What `m` gives back at `s` of the light of the flame in the viewer's hand:
+/// next to the eye, so whatever the eye sees it lights, with no shadow to be
+/// seen.
+fn matchlit(s: Surf, m: Material) -> vec3f {
+  if (uniforms.glow.w <= 0.0) {
+    return vec3f(0.0);
+  }
+  let to = uniforms.glow.xyz * ROOM.x - s.view * s.far;
+  let d2 = dot(to, to);
+  let facing = max(dot(normalize(s.normal + m.relief), to / sqrt(d2)), 0.0);
+  // The hands that hold it are too close for the law that lights a room.
+  return m.albedo * MATCHLIGHT * (uniforms.glow.w * facing / (0.35 + d2));
+}
+
+/// What the fire near by and the match in hand add to `m` at `s`.
+fn flamelit(in: Varying, s: Surf, m: Material) -> vec3f {
+  return firelight(in, s.normal, m.albedo) + matchlit(s, m);
+}
+
 /// A point as the scene pass writes it: its light and how far off it is,
 /// and its mirror, the share it shows and what the lamps would put there,
 /// then the plane it reflects off and how fast the reflection blurs.
@@ -84,7 +106,7 @@ fn fragmentMain(in: Varying) -> Scene {
   if (s.kind == OWNED) {
     m = ownedMark(s, m);
   }
-  return sceneOf(s, themeLight(s, m) + firelight(in, s.normal, m.albedo));
+  return sceneOf(s, themeLight(s, m) + flamelit(in, s, m));
 }
 
 /// A walker leaves the room's light and distance intact behind it. The
@@ -102,5 +124,5 @@ fn boardFragment(in: Varying) -> Scene {
   let drawn = textureSample(board, boardSampler, in.tex).rgb;
   let s = surfOf(in);
   let m = matte(pow(drawn, vec3f(2.2)));
-  return sceneOf(s, themeLight(s, m) + firelight(in, s.normal, m.albedo));
+  return sceneOf(s, themeLight(s, m) + flamelit(in, s, m));
 }

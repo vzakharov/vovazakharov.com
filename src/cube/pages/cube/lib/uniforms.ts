@@ -3,19 +3,26 @@
 import type { SeenOnScreen } from '@/nature/shared/lib/seen';
 
 import type { Vignetted } from '@/cube/entities/theme';
+import type { Glow } from '@/cube/features/player';
 
 import type { Firelit } from './firelight';
 import type { OutsideLens } from './outside-lens';
 
-/** The floats of `lens-stage.wgsl`'s `Uniforms`: a matrix and five vectors. */
-const UNIFORM_FLOATS = 16 + 4 + 4 + 4 + 4 + 4;
+/** The floats of `lens-stage.wgsl`'s `Uniforms`: a matrix and six vectors. */
+const UNIFORM_FLOATS = 16 + 6 * 4;
+
+/** The flame the viewer holds, by whose light too the frame is seen; null where there is none. */
+export type HandLit = { handLight: Glow | null };
+
+/** Both flames a frame is seen by: the nearest burning body's and the hand's. */
+export type FlameLit = Firelit & HandLit;
 
 /**
  * What one pass's `Uniforms` hold, as `lens-stage.wgsl` lays them out; the
  * vignette is the drowsy eye's.
  */
 type Framing = SeenOnScreen &
-  Firelit &
+  FlameLit &
   Vignetted & {
     /** The outside's lens as set for the frame; null for a floor's. */
     outside: OutsideLens | null;
@@ -32,6 +39,7 @@ export function uniformsOf({
   outside,
   vignette,
   fire,
+  handLight,
 }: Framing): Float32Array<ArrayBuffer> {
   const data = new Float32Array(UNIFORM_FLOATS);
   data.set(viewProjection, 0);
@@ -42,6 +50,7 @@ export function uniformsOf({
   }
   data.set([vignette], 28);
   data.set(fire, 32);
+  if (handLight !== null) data.set([...handLight.off, handLight.bright], 36);
   return data;
 }
 

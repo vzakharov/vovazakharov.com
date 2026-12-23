@@ -22,12 +22,12 @@ const nextFrame = async (): Promise<void> =>
 
 /**
  * `show` for a script to call: over two frames on, when React has committed
- * the line and the page drawn it.
+ * what is shown and the page drawn it.
  */
 export const drawn =
-  (show: (prompt: PillPrompt | null) => void) =>
-  async (prompt: PillPrompt | null): Promise<void> => {
-    show(prompt);
+  <Shown>(show: (shown: Shown) => void) =>
+  async (shown: Shown): Promise<void> => {
+    show(shown);
     await nextFrame();
     await nextFrame();
   };
