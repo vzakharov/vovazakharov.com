@@ -366,3 +366,7 @@ To the lead, on being told that two cards of the cube board had been brought up
 to date:
 
 > put the interesting stuff on the board
+
+Then, with the names and the phone both on it:
+
+> let's have some of the phones pronounce (in context) our "dahnencoded" name
