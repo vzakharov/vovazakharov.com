@@ -38,3 +38,28 @@ After a hunt with two players on the preview:
 
 > played with a friend. after eating the friend, the mannequin stayed in spot for
 > a while and then disappeared, instead of walking to its original location
+
+To the `world` session, on what a room is called:
+
+> just curious, if we were to "dahnencode" room numbers too, what'd we get?
+
+> imagine finding the "mother-fucker" room 🙂 or a room with the same name as you
+> (bug-feature, remember?)
+>
+> but I don't like the numbers-here-words-there dichotomy. either this or that.
+> also, "make that obvious" isn't exactly a value (neither an anti-value).
+
+> let's make it an env switch so we don't have to scratch what we've built
+> currently
+
+> but words by default
+
+To the same, on copying the preview's ledger to a branch once, as a test:
+
+> what's the copy workflow? but yes you may
+
+> hm, so do you want the preview slot to also save to repo?
+
+And on that one copy being enough, its branch deleted after:
+
+> ah, yes, that's fine
