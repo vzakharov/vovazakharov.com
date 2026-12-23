@@ -1,30 +1,36 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Change } from '@/cube/shared/backend-protocol';
+import { type Entry, overlaid } from '@/cube/shared/backend-protocol';
 
-import { altered, UNALTERED } from './altered';
+import { alteredBy, purseOf, UNALTERED } from './altered';
 
+const ME = 'm'.repeat(43);
+const OTHER = 'o'.repeat(43);
 const MOUNT = {
   at: { u: 1, v: 0.5 },
   facing: { u: -1, v: 0 },
   onPost: false,
 };
 
-const LOG: readonly Change[] = [
-  { seq: 1, what: 'taken', room: '9/1/2' },
-  { seq: 2, what: 'sold', room: '9/1/2', mount: MOUNT },
-  { seq: 3, what: 'gone', room: '20/7/7' },
-  { seq: 4, what: 'gone', room: '20/8/7' },
-  { seq: 5, what: 'settled', room: '20/7/7', beat: 41 },
+const ENTRIES: readonly Entry[] = [
+  { seq: 1, about: 'matchbox', room: '9/1/2' },
+  { seq: 2, about: 'room', room: '9/1/2', owner: ME, mount: MOUNT },
+  { seq: 3, about: 'room', room: '9/1/3', owner: OTHER, mount: MOUNT },
+  { seq: 4, about: 'mannequin', room: '20/7/7', beat: 41 },
+  { seq: 5, about: 'mannequin', room: '20/8/7', beat: null },
+  { seq: 6, about: 'player', player: ME, balance: 40, carries: { match: 87 } },
 ];
+const LEDGER = overlaid(new Map(), ENTRIES);
 
-describe('altered', () => {
-  it('folds each kind of change into its own part', () => {
-    assert.deepEqual(altered(UNALTERED, LOG), {
-      seq: 5,
+describe('alteredBy', () => {
+  it('sorts the ledger into what each part of the world reads', () => {
+    assert.deepEqual(alteredBy(LEDGER), {
       taken: new Set(['9/1/2']),
-      sold: new Map([['9/1/2', MOUNT]]),
+      sold: new Map([
+        ['9/1/2', { mount: MOUNT, owner: ME }],
+        ['9/1/3', { mount: MOUNT, owner: OTHER }],
+      ]),
       mannequins: new Map([
         ['20/7/7', 41],
         ['20/8/7', null],
@@ -32,24 +38,25 @@ describe('altered', () => {
     });
   });
 
-  it('answers the same however the log is cut, overlaps included', () => {
-    const whole = altered(UNALTERED, LOG);
-    for (let cut = 0; cut <= LOG.length; cut += 1) {
-      const baked = altered(UNALTERED, LOG.slice(0, cut));
-      assert.deepEqual(altered(baked, LOG), whole);
-    }
+  it('leaves the world as rolled where the ledger is empty', () => {
+    assert.deepEqual(alteredBy(new Map()), UNALTERED);
+  });
+});
+
+describe('purseOf', () => {
+  it('is that player’s cubles, things and rooms', () => {
+    assert.deepEqual(purseOf(LEDGER, ME), {
+      balance: 40,
+      carries: { match: 87 },
+      holdings: new Map([['9/1/2', MOUNT]]),
+    });
   });
 
-  it('is the world it was given where nothing is new', () => {
-    const world = altered(UNALTERED, LOG);
-    assert.equal(altered(world, LOG), world);
-    assert.equal(altered(world, []), world);
-  });
-
-  it('lets a settled mannequin be set alight again', () => {
-    const again = altered(altered(UNALTERED, LOG), [
-      { seq: 6, what: 'gone', room: '20/7/7' },
-    ]);
-    assert.equal(again.mannequins.get('20/7/7'), null);
+  it('is empty for a player with no entry yet', () => {
+    assert.deepEqual(purseOf(new Map(), OTHER), {
+      balance: 0,
+      carries: {},
+      holdings: new Map(),
+    });
   });
 });

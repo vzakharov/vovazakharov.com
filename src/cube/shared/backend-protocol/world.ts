@@ -1,69 +1,17 @@
 import { z } from 'zod';
 
+import { CUBLES, ENTRIES, MOUNT } from './ledger';
 import { LOCATION, ROOM_KEY } from './presence';
-
-/** What a player can carry. */
-export const ITEMS = ['matchbox'] as const;
-
-/** How many matches a matchbox is found with. */
-export const MATCHES = 100;
-
-/** An item carried: which it is, and how much of it is left. */
-export const CARRIED_ITEM = z.object({
-  item: z.enum(ITEMS),
-  left: z.number().int().nonnegative(),
-});
-
-export type Carried = z.infer<typeof CARRIED_ITEM>;
-
-const POINT = z.object({ u: z.number(), v: z.number() });
-
-/** Where a room's sign hung when the room was bought. */
-export const MOUNT = z.object({
-  at: POINT,
-  facing: POINT,
-  onPost: z.boolean(),
-});
-
-const CUBLES = z.number().int().nonnegative();
-
-const CHANGED = z.object({
-  /** Grows with every change, so a page knows which it has. */
-  seq: z.number().int().positive(),
-  room: ROOM_KEY,
-});
-
-/**
- * A lasting change a player made to the world: a matchbox `taken` from a
- * room, a room `sold`, a room's mannequin `gone` running, or `settled` back
- * for good, posed as in the lingering act of that `beat`.
- */
-export const CHANGE = z.discriminatedUnion('what', [
-  CHANGED.extend({ what: z.literal('taken') }),
-  CHANGED.extend({ what: z.literal('sold'), mount: MOUNT }),
-  CHANGED.extend({ what: z.literal('gone') }),
-  CHANGED.extend({ what: z.literal('settled'), beat: z.number().int() }),
-]);
-
-export type Change = z.infer<typeof CHANGE>;
-
-/** What the server holds for the player signed in on this socket. */
-export const PURSE = z.object({
-  balance: CUBLES,
-  holdings: z.array(z.tuple([ROOM_KEY, MOUNT])),
-  carried: z.array(CARRIED_ITEM),
-});
-
-export type Purse = z.infer<typeof PURSE>;
+import { BYTES_32 } from './wire';
 
 /** A command's own number, which its answer carries back. */
 const ASKED = z.object({ ask: z.number().int().nonnegative() });
 
 /**
  * What a page asks of the world. `hello` opens every socket: the session of
- * whoever is signed in, and the last change the page has. `risen` says the
- * player has watched their death through; `free` gives cubles, where the
- * server's world is a preview.
+ * whoever is signed in, and the last `seq` of the ledger the page starts
+ * from. `risen` says the player has watched their death through; `free` gives
+ * cubles, where the server's world is a preview.
  */
 export const COMMAND = z.discriminatedUnion('do', [
   ASKED.extend({
@@ -111,29 +59,32 @@ export const DEATH = z.object({
 
 export type Death = z.infer<typeof DEATH>;
 
-/** What the world tells a page, a body's `PRESENCE` aside. */
+/**
+ * What the world tells a page, a body's `PRESENCE` aside. `welcome` says who
+ * the session was good for. `entries` are everyone's but for players', which
+ * go to that player alone.
+ */
 export const NEWS = z.discriminatedUnion('news', [
   z.object({
     news: z.literal('answer'),
     ask: z.number(),
     denied: z.enum(DENIALS).optional(),
   }),
-  z.object({ news: z.literal('changes'), changes: z.array(CHANGE) }),
   z.object({
-    news: z.literal('purse'),
-    purse: PURSE,
+    news: z.literal('welcome'),
+    player: BYTES_32,
     /** A session to keep in place of the one the page said hello with. */
-    session: z.string().optional(),
+    session: z.string(),
+    /** Cubles given for showing up today, where any were. */
+    gift: CUBLES.optional(),
+    /**
+     * When the next gift may come, in milliseconds since the epoch, for a
+     * player who has had all of a month's.
+     */
+    giftsFrom: z.number().optional(),
   }),
+  z.object({ news: z.literal('entries'), entries: ENTRIES }),
   z.object({ news: z.literal('death'), death: DEATH }),
 ]);
 
 export type News = z.infer<typeof NEWS>;
-
-/** `GET /ledger`: every lasting change, up to and including `seq`. */
-export const LEDGER = z.object({
-  seq: z.number().int().nonnegative(),
-  changes: z.array(CHANGE),
-});
-
-export type Ledger = z.infer<typeof LEDGER>;
