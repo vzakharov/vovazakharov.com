@@ -152,6 +152,33 @@ function closing(
   };
 }
 
+/**
+ * How far short of the very spot of its quarry, where its course ends, one has
+ * hold of them, in room sides: a third of a room for a lunge with no wall
+ * between, else an arm's length.
+ */
+const HOLDS_AT = [0.9 * SEIZES, 0.9 * TOUCH];
+
+/** What `closing` comes to at the end of the course `life` is on: a death falls when it first has hold. */
+function closingAtEnd(
+  life: Life,
+  senses: Senses,
+  isHeld: boolean,
+): Looked | null {
+  const { course } = life.plan;
+  const ends = endOf(course);
+  const at = (then: number) =>
+    closing(life, senses, sampled(course, then), then, isHeld);
+  const met = at(ends);
+  if (!met?.death) return met;
+  const pace = life.being.state === 'lunging' ? PACE.lunging : PACE.hunting;
+  for (const short of HOLDS_AT) {
+    const held = at(Math.max(course.starts, ends - (1000 * short) / pace));
+    if (held?.death) return held;
+  }
+  return met;
+}
+
 /** Whether `life` is over but for its going home. */
 export const isHomeward = ({ plan }: Life): boolean => plan.next.do === 'home';
 
@@ -184,9 +211,7 @@ export function lookedAt(
   for (let course = 0; course < CATCH_UP; course += 1) {
     const ends = endOf(life.plan.course);
     if (ends > now || isHomeward(life)) break;
-    const met = isHunting(life)
-      ? closing(life, senses, sampled(life.plan.course, ends), ends, isHeld)
-      : null;
+    const met = isHunting(life) ? closingAtEnd(life, senses, isHeld) : null;
     if (met?.death) return met;
     life = met?.life ?? arrived(settled(life, ends), senses, watched);
   }

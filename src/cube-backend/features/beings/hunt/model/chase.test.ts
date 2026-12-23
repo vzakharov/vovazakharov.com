@@ -21,6 +21,7 @@ import {
   sampled,
   STANDS_OVER,
   threaded,
+  TOUCH,
 } from '../../course';
 import { beingsOf } from './beings';
 import {
@@ -133,9 +134,30 @@ describe('a hunter', () => {
     const [dealt] = stage.deaths;
     assert.ok(dealt !== undefined);
     assert.equal(dealt.account, 'who');
+    const { pose, by } = dealt.death;
+    assert.ok(
+      Math.hypot(pose.u - by.u, pose.v - by.v) > TOUCH,
+      'before it is on them',
+    );
     assert.deepEqual(stage.settled, [at.room]);
     assert.equal(stage.rows.size, 0);
     assert.ok(now >= dealt.death.at + 1000 * STANDS_OVER);
+  });
+
+  it('stops short of whom it walked up to unwatched, as of whom it lunged at', () => {
+    for (const { from, steps } of WALKS) {
+      const [first] = steps;
+      assert.ok(first !== undefined);
+      const quarry = standsIn(from);
+      const stage = staged(
+        [hunterAt(standsIn(roomBeyond(first), 0.3, 0.7), quarry)],
+        () => false,
+      );
+      ticked(stage, NOW, NOW + 60_000, () => stage.deaths.length > 0);
+      const [dealt] = stage.deaths;
+      assert.ok(dealt !== undefined);
+      assert.ok(distance(dealt.death.by, dealt.death.pose) > TOUCH / 2);
+    }
   });
 
   it('shares its quarry: one lunges, one death is enough for both', () => {
