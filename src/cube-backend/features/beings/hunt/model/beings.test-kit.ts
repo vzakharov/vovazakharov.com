@@ -42,9 +42,24 @@ export const hunterAt = (
   heading: 0,
   legs: 0,
   quarry,
+  stirred: 0,
   aimed: null,
   fallen: null,
+  loose: false,
+  refuge: false,
+  burns: 0,
   rests: 0,
+});
+
+/** One in the middle of a lunge at `quarry`. */
+export const lungingAt = (
+  at: Location,
+  quarry: Location,
+  id?: string,
+): Life => ({
+  ...hunterAt(at, quarry, id),
+  being: { state: 'lunging', since: NOW },
+  aimed: quarry,
 });
 
 /** A being as whoever watches its room is told of it. */
@@ -56,19 +71,29 @@ export type Stage = {
   shown: Map<string, Shown>;
   rows: Map<string, Life>;
   deaths: Array<{ account: string; death: Death }>;
+  /** How many sins their quarry was told of, each time. */
+  owed: number[];
   settled: string[];
+  /** The rooms their quarry has bought, by key. */
+  owned: Set<string>;
+  /** When the match their quarry struck last burns out. */
+  match: { burns: number };
 };
 
-/** Beings brought back from `rows`, before the eyes of whoever `watched` says. */
+/** Beings brought back from `rows`, before whoever `watched` says is to know of them, and by default sees them. */
 export function staged(
   rows: Iterable<Life> = [],
   watched: (room: string) => boolean = () => true,
+  seen = watched,
 ): Stage {
   const stage = {
     shown: new Map<string, Shown>(),
     rows: new Map([...rows].map((life) => [life.id, life])),
     deaths: new Array<{ account: string; death: Death }>(),
+    owed: new Array<number>(),
     settled: new Array<string>(),
+    owned: new Set<string>(),
+    match: { burns: 0 },
   };
   const beings = beingsOf({
     senses,
@@ -85,10 +110,16 @@ export function staged(
       if (pose === null || being === undefined) stage.shown.delete(id);
       else stage.shown.set(id, { pose, being });
     },
+    seen,
     watched,
     bodyOf: (account) => `body of ${account}`,
+    isOwn: (account, room) => account === 'who' && stage.owned.has(room),
+    burnsUntil: () => stage.match.burns,
     kill: (account, death) => {
       stage.deaths.push({ account, death });
+    },
+    owes: (_account, sins) => {
+      stage.owed.push(sins);
     },
     settle: (room) => {
       stage.settled.push(roomKey(room));
@@ -114,4 +145,25 @@ export function ticked(
     now = Math.max(now + 1, next);
   }
   return { now, slowest };
+}
+
+/** Milliseconds between two words of where a player is. */
+export const WORD = 100;
+
+/** Ticks `stage` with its quarry never still, a step this way and a step back about `at`, until `isOver`, by default until it has them, or `until`; when that was. */
+export function fidgeted(
+  { beings, deaths }: Stage,
+  at: Location,
+  from: number,
+  until: number,
+  isOver: () => boolean = () => deaths.length > 0,
+): number {
+  let now = from;
+  for (let word = 0; now < until && !isOver(); word += 1) {
+    const u = at.u + (word % 2 === 0 ? 0.02 : 0);
+    beings.whereabouts('who', { ...at, u }, now, false);
+    beings.tick(now);
+    now += WORD;
+  }
+  return now;
 }

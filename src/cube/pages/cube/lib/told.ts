@@ -2,6 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import {
   type Ledger,
+  type Location,
   type News,
   overlaid,
   type WithDeath,
@@ -33,6 +34,10 @@ export type Told = WithGift &
     /** The presence id of this page's body, as a being's `prey` names it. */
     body: string | null;
     purse: Purse | null;
+    /** How many they set alight that have yet to kill them. */
+    sins: number;
+    /** Where the player left with something hunting them, for a walk to start from; else null. */
+    left: Location | null;
   };
 
 /** What a page knows before the world has said anything, starting from `ledger`. */
@@ -42,18 +47,21 @@ export const toldFrom = (ledger: Ledger): Told => ({
   player: null,
   body: null,
   purse: null,
+  sins: 0,
   death: null,
   gift: null,
   giftsFrom: null,
+  left: null,
 });
 
 /** `told` once `news` is in; an answer changes nothing by itself. */
 export function telling(told: Told, news: News): Told {
   switch (news.news) {
     case 'welcome': {
-      const { player, body, gift = null, giftsFrom = null } = news;
+      const { player, gift = null, giftsFrom = null, left = null } = news;
       const purse = purseOf(told.ledger, player);
-      return { ...told, player, body, gift, giftsFrom, purse };
+      const own = pick(news, 'player', 'body', 'sins');
+      return { ...told, ...own, gift, giftsFrom, purse, left };
     }
     case 'entries': {
       const { ledger: before, altered, player } = told;
@@ -71,6 +79,9 @@ export function telling(told: Told, news: News): Told {
     }
     case 'death': {
       return { ...told, ...pick(news, 'death') };
+    }
+    case 'sins': {
+      return { ...told, ...pick(news, 'sins') };
     }
     case 'answer': {
       return told;

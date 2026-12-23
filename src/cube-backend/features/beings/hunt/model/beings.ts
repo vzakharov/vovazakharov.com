@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import type { Death, Location, Presence } from '@/cube/shared/backend-protocol';
 import { type Room, roomAt, roomKey } from '@/cube/entities/world';
 
@@ -10,19 +12,20 @@ import {
   type Life,
   sampled,
   type Senses,
-  standing,
-  STANDS_OVER,
   type WithSenses,
 } from '../../course';
-import type { Watched } from '../../mind';
+import type { Seen } from '../../mind';
 import { type Rows, rowsIn } from '../../rows';
 import {
+  bereft,
   ignited,
   isHomeward,
   isHunting,
+  isSettling,
   type Lit,
   lookedAt,
   toldOf,
+  wardedOff,
 } from './chase';
 
 /**
@@ -32,11 +35,20 @@ import {
 type Doing = {
   /** Puts a being before whoever watches its room, or takes it away by a null pose. */
   show: (presence: Presence) => void;
-  watched: Watched;
+  /** Whether anybody has a room in sight: no hunter's door opens before them. */
+  seen: Seen;
+  /** Whether anybody is to know of a being in a room, in sight or in earshot. */
+  watched: (room: string) => boolean;
   /** The presence id of the body of a player who is about, else null. */
   bodyOf: (account: string) => string | null;
+  /** Whether `room` is one that `account` bought. */
+  isOwn: (account: string, room: string) => boolean;
+  /** When the match `account` struck last burns out, in milliseconds since the epoch; 0 for none. */
+  burnsUntil: (account: string) => number;
   /** Called with the death of a being's quarry, once. */
   kill: (account: string, death: Death) => void;
+  /** Called with a player's `sins`, as `Beings` counts them, whenever they change. */
+  owes: (account: string, sins: number) => void;
   /** Called when a being is a mannequin again, in its own room, for good. */
   settle: (room: Room, beat: number) => void;
 };
@@ -55,6 +67,12 @@ export type Beings = {
     now: number,
     ashore: boolean,
   ) => void;
+  /** Tells whoever hunts `account` that it left where it was last told of, and stands there till it is back. */
+  parted: (account: string) => void;
+  /** Whether anything hunts `account` now. */
+  isHunted: (account: string) => boolean;
+  /** How many `account` set alight that have yet to kill them, whatever they are at. */
+  sins: (account: string) => number;
   /**
    * Brings every being to `now` and shows those in sight. The answer is when
    * to call it next at the latest, null for never. Until then only a page
@@ -66,11 +84,8 @@ export type Beings = {
 /** Milliseconds between two looks at a being somebody sees. */
 const SEEN_MS = 100;
 
-/** Milliseconds a being that is done waits for its watchers to turn away before it goes home before their eyes. */
-const GRACE_MS = 10_000;
-
 /** When a body on `course` first enters a room somebody watches, else when the course ends. */
-function dueOn(course: Course, now: number, watched: Watched): number {
+function dueOn(course: Course, now: number, watched: Doing['watched']): number {
   const { n, x, y } = roomAt(course.room);
   let was = '';
   for (const { t, east, south } of course.marks) {
@@ -87,24 +102,18 @@ function dueOn(course: Course, now: number, watched: Watched): number {
   return endOf(course);
 }
 
-/** `life` with nothing left to hunt: it stands a while and goes home. */
-const sated = (life: Life, now: number): Life => ({
-  ...life,
-  being: { state: 'hunting', since: now },
-  plan: {
-    course: standing(sampled(life.plan.course, now), now, STANDS_OVER),
-    next: { do: 'home' },
-  },
-});
-
 /** The beings of one world, brought back from `rows`. */
 export function beingsOf({
   senses,
   rows,
   show,
+  seen,
   watched,
   bodyOf,
+  isOwn,
+  burnsUntil,
   kill,
+  owes,
   settle,
 }: Doing & WithSenses & { rows: Rows }): Beings {
   const read = () => new Map(rows.all().map((life) => [life.id, life]));
@@ -129,7 +138,7 @@ export function beingsOf({
 
   /** Shows `life` where somebody sees it; whether anybody does. */
   const present = (life: Life, now: number): boolean => {
-    const { id, being, plan } = life;
+    const { id, being, plan, home } = life;
     const pose = sampled(plan.course, now);
     if (!watched(pose.room)) {
       hide(id);
@@ -145,17 +154,27 @@ export function beingsOf({
         ...being,
         ...(prey !== null && { prey }),
         ...(doors.length > 0 && { doors }),
+        ...(isSettling(life) && {
+          back: { since: plan.course.starts, ...pick(home, 'beat') },
+        }),
       },
     });
     return true;
   };
 
-  /** One death answers for every fire its player lit that is hunting by then. */
-  const died = (account: string, death: Death): void => {
-    kill(account, death);
+  const sinsOf = (account: string): number =>
+    [...lives.values()].filter(
+      (life) => life.by === account && !isHomeward(life),
+    ).length;
+
+  /** Only the one that had its quarry is over with them: every other fire of theirs is left to wander. */
+  const died = ({ id: killer, by }: Life, death: Death): void => {
+    kill(by, death);
     for (const life of lives.values()) {
-      if (life.by === account && isHunting(life)) keep(sated(life, death.at));
+      if (life.by !== by || life.id === killer || isHomeward(life)) continue;
+      keep(bereft(life, senses, death.at));
     }
+    owes(by, sinsOf(by));
   };
 
   const isHeldFor = ({ id, by }: Life): boolean =>
@@ -164,21 +183,37 @@ export function beingsOf({
         other.id !== id && other.by === by && other.being.state === 'lunging',
     );
 
+  /** `life` told what keeps it off its quarry now. */
+  const warded = (life: Life): Life => {
+    const { by, quarry } = life;
+    if (isHomeward(life)) return life;
+    return wardedOff(life, {
+      refuge: quarry !== null && isOwn(by, quarry.room),
+      burns: burnsUntil(by),
+    });
+  };
+
   /** Brings `was` to `now`; when it is due again, null once it is gone. */
   const bring = (was: Life, now: number): number | null => {
-    const { life, death } = lookedAt(was, senses, now, watched, isHeldFor(was));
+    const { life, death } = lookedAt(
+      warded(was),
+      senses,
+      now,
+      seen,
+      isHeldFor(was),
+    );
     if (life !== was) keep(life);
-    if (death !== null) died(life.by, death);
+    if (death !== null) died(life, death);
     const ends = endOf(life.plan.course);
-    const isSeen = present(life, now);
-    if (isHomeward(life) && ends <= now) {
-      if (isSeen && now < ends + GRACE_MS) return now + SEEN_MS;
+    if (isSettling(life) && ends <= now) {
+      // The mannequin first, so no page is without both.
+      settle(roomAt(life.home.room), life.home.beat);
       hide(life.id);
       lives.delete(life.id);
       rows.drop(life.id);
-      settle(roomAt(life.home.room), life.home.beat);
       return null;
     }
+    const isSeen = present(life, now);
     if (ends <= now) return now;
     return isSeen ? now + SEEN_MS : dueOn(life.plan.course, now, watched);
   };
@@ -201,19 +236,34 @@ export function beingsOf({
     ignite: (lit, now) => {
       whole(() => {
         keep(ignited(lit, now));
+        owes(lit.by, sinsOf(lit.by));
       });
     },
-    whereabouts: (account, at, _, ashore) => {
+    whereabouts: (account, at, now, ashore) => {
       whole(() => {
         for (const life of lives.values()) {
           if (life.by !== account || isHomeward(life)) continue;
-          const told = toldOf(life, ashore ? null : at);
+          const told = warded(toldOf(life, ashore ? null : at, now));
           // A step within a room is not worth a write: a restart loses a stride.
           if (told.quarry?.room === life.quarry?.room) lives.set(life.id, told);
           else keep(told);
         }
       });
     },
+    parted: (account) => {
+      whole(() => {
+        for (const life of lives.values()) {
+          if (life.by === account) keep({ ...life, stirred: 0 });
+        }
+      });
+    },
+    isHunted: (account) =>
+      whole(() =>
+        [...lives.values()].some(
+          (life) => life.by === account && isHunting(life),
+        ),
+      ),
+    sins: (account) => whole(() => sinsOf(account)),
     tick: (now) =>
       whole(() => {
         const due = [...lives.keys()]

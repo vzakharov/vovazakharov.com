@@ -15,6 +15,7 @@ import { slotKeyAt } from '../lib/slots';
 import { Cubles, type CublesDialog } from './cubles-mark';
 import { MatchboxLabel } from './matchbox-label';
 import classes from './matchboxes.module.scss';
+import { Sins, type WithSins } from './sins';
 import type { WithHeld } from './use-inventory';
 import type { WithBoxOut } from './use-matchboxes';
 
@@ -69,6 +70,7 @@ function Kept({
 type InventoryProps = CublesDialog &
   WithHeld &
   WithBoxOut &
+  WithSins &
   Ordering & {
     copy: (typeof COPY)['inventory'];
   };
@@ -80,6 +82,7 @@ export function Inventory({
   out,
   copy,
   cubles,
+  sins,
   onClose,
   onOrder,
 }: InventoryProps) {
@@ -118,6 +121,7 @@ export function Inventory({
                   balance: <Cubles sum={held.balance} label={cubles} />,
                 })}
               </Text>
+              <Sins {...{ sins }} />
             </>
           )}
         </Stack>

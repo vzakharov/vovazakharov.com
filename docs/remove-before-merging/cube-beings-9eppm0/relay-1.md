@@ -29,6 +29,10 @@
    - **Agent**: all but the walk home are merged and on the preview; that is `-brain`'s.
 10. **Operator**: a burning mannequin circled a portal ("I expect it to run at least somewhat here-there"), and his verdict on being killed ("scared shitless. Successs, I guess"). **Agent**: it dashes about the rooms around while it waits; the measured reason it waits at all is in the plan.
 11. **Operator**, on the finder's countdown: "what does "next one in..." means? can't it always find it?" **Agent**: it means a gap in the timetable; the search was widened to six floors of 1024 by 1024 rooms and a day ahead, gaps then filled from two more.
+12. **Operator**: "fuuuuck it's so scary (and fun) to play", with four wishes (`operator-words-2.md`): the mannequin gives no portal away; one who stands still is stood by, and doomed at a step, so leaving the page returns you to it; matchboxes as weapons on the number keys; loose matches and painted boxes. **Agent**: the first two built by the lead, the last two by a session of their own.
+13. **Operator**, over the same evening: after a kill the other hunters are to wander "until you're within their reach, e.g. on floor 6 or below (because they can't get to 5)"; a match in one room of 16; bought rooms marked on the map; cubles seen being spent; for the board, that there are no monsters but those you make. **Agent**: the first two are on the preview, the next two with subagents, the board has the last. He was told that hunters do get to floors 1 to 5 today, by the holes; whether they should is still to be asked.
+14. **Operator**: "I just popped up in a random location" after a death; later, "i just forgot I bought a room". **Agent**: had meanwhile made such a waking face the room's own sign, with a line over it, and offered to take it out.
+15. **Operator**: rooms of one's own in the menu, each with a live picture, going to one at a price; how many are after you, "sins to atone"; a price tag of its own for a sin; green for one's own rooms; one's own room as a refuge, a lit match that keeps a hunter off; and hunters are "avengers" from then on. **Agent**: sins, tag, green, refuge and match are merged; the menu of rooms is with a session. It told him the fare (a tenth of the room's price) and that `cheated_to` puts everyone in the north-west corner room, as it always has; he has not answered on either.
 
 ## Intent
 
@@ -47,10 +51,11 @@ All in the plan, § "Design" and § "Packages", with what each beat.
 
 - Lead's branch `claude/cube-beings-9eppm0`, base `origin/main` at `399219295`. No PR yet; the lead opens the one PR with `/pr`.
 - Plan: `docs/plans/cube-beings.in-progress.md`, whose § "Team" and § "Built, in flight, left" say what each branch holds and what is merged.
-- Everything is merged and wired but the walk home and the end of the rehearsal: `-world` at `c0d844900` (the ledger proven, rooms called by words), `-sound` at `b6c5b012e` (phones that say your name), `-looks` at `ffe33a9c2` (the dying scene), `-hands` at `80d714178`, the thrown match at `3203163a6`; `-brain` (`session_016Z4TKmeT9R8NVbAvJTvmSb`) builds the state `homing` and films the rehearsal.
-- Gates on the wired tree: typecheck, eslint, type-overlap, clusters, cycles, poison, fsd, knip and the branch's 841 tests pass at `7262041a3`; `check:masd` is red on `features/happenings/staging`, which waits for his yes to a `masd-disable promotion` marker. A vet run on `116eb9243` was red on that line alone.
+- Merged and wired: `-world`, `-sound`, `-looks`, `-hands`, `-bought-map`, `-brain` up to `bf8849f9b` (walk home, refuge, lit match, the door that opens near a player who is online). Out: `-boxes` (`session_016Z4TKpXDAjw8q9uwokudzo`, matchboxes; the ledger's new shape comes with a migration, no reset), `-rooms` (`session_016Z4TKp6iWNkAS7mPG2T87q`, "your rooms"), `-brain` (`session_016Z4TKmeT9R8NVbAvJTvmSb`, frames of the refuge, simulations, the rename to "avenger"), and a subagent's `-spent`, which lives in this container until it pushes.
+- Preview slot 1 is being built from `2f29ae926`, page and Worker.
+- Gates at that head: typecheck, eslint, type-overlap, clusters, cycles, poison, fsd, knip and the tests of what changed pass; `check:masd` is red on `features/happenings/staging`, which waits for his yes to a `masd-disable promotion` marker. No full vet since `116eb9243`.
 - The chain has been played live by the operator, to his death.
-- Estimate: 121.6 senior-hours, whole session.
+- Estimate: 148.3 senior-hours, whole session.
 
 ### Watches
 
@@ -65,6 +70,6 @@ None armed: the review board is not published. Comments on the finder page come 
 
 ## Next step
 
-Merge the walk home when `-brain` reports and republish slot 1; a film of the one-motion attack for a pre-release `cube-beings-3`; the board's cards for the dying scene, the phone and the offline chase; the island for a hunted player; the vet and the PR. Open with him: the `masd-disable promotion` marker on `happenings/staging`; the clip of the phones that say a name; whether showers should be rarer than one in forty rooms, so that the run lasts. His to do: delete the branch `ledger-preview`, which the session's token may not.
+Merge `-spent`, `-boxes`, `-rooms` and the rest of `-brain` as each reports, looking at its frames, and republish slot 1 after each. Once `-boxes` is in, the finder's timetable is computed anew: rooms hold other finds. The island waits for his answer on floors 1 to 5: if no hunter may go there, none ever reaches the beach. Then a film of the attack for a pre-release `cube-beings-3`, the vet and the PR. Open with him: floors 1 to 5; the `masd-disable promotion` marker on `happenings/staging`; whether "Continue" should always lead back to where one stopped; the clip of the phones that say a name; whether showers should be rarer than one in forty rooms. His to do: delete the branch `ledger-preview`, which the session's token may not.
 
 The cube board, rebuilt on this account from the repo: https://claude.ai/artifact/36hwvhrv4tJFqw8GiqGoeC. The main event's zone is `src/cube-board/app/config/cube/beings.yaml`; before the board is updated again, its live edits are synced (`pnpm board sync`).

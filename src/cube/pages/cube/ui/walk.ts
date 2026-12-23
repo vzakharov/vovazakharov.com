@@ -216,7 +216,7 @@ export function walk(
     start,
     copy,
     lots: play ? () => NOBODYS_LOTS : lots,
-    ...pick(hand, 'altered'),
+    altered: () => death.seen(hand.altered()),
     ...pick(phone, 'offHook'),
     onFrame:
       input === null

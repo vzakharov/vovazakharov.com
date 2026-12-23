@@ -121,3 +121,100 @@ After more play, with the thrown match and the dashing on the preview:
 >
 > implement 1-2 for now, send to preview, and then (without waiting for preview
 > to finish) 3-4
+
+> question: if I'm on the same floor as a hunter, but very far away, will it be
+> going to me on the same floor, or seeking ways via portals?
+
+(Answered: on foot up to 200 rooms' walk, past that by a portal, coming out of
+the one nearest them where nobody watches it go in.)
+
+> also a thought, for the board maybe: I love how what we created explores the
+> topic of consequences. There are no monsters in the labyrinth (at least not
+> currently) -- but you create ones with your actions.
+
+> oh, one more question: if one hunter kills me, will others (if any) still be
+> following me?
+
+(Answered: no, one death answers for all that hunt; one still burning is not
+hunting yet, and will come.)
+
+> side question: on `main`, if I open the game, does "continue" return me to
+> where I've finished?
+
+(Answered: no, it only skips the waking and starts on the beach; the page's
+address is what remembers.)
+
+> > Every hunter already chasing you will stop at once, since one death clears
+> > all debts
+>
+> let's change this; make them wander aimlessly until you're within their reach,
+> e.g. on floor 6 or below (because they can't get to 5)
+
+(They can get to 5 today, by the holes; told, and asked whether floors 1 to 5
+are to be safe from them.)
+
+> let's make matches more frequent: they're so hard to spot with naked eye that
+> I guess I"m just missing most. Let's make it once in 16 or so
+
+> another "btw", does deploying a new preview delete existing hunters?
+
+(Answered: no, only a reset of the world does.)
+
+> a small side one: let's mark purchased rooms on the map somehow
+
+> anther small one: when cubles are spent, there should be some visual
+> indication showing this as usually in games
+
+> > Every hunter already chasing you will stop at once
+>
+> and (before we implement differently), what will they do next? just stop?
+>
+> side question, in "cheated_to" mode, does any of this work?
+
+> btw, I just "died", and I don't think the game started, I just popped up in a random location (this is unrelated to cheated_to, I wasn't using it)
+
+> btw, what will happen with already frozen "hunters" (assuming they freeze in spot but remain "beings") once the "keep chasing" deploy rolls out? do they start chasing?
+
+> > a hunter now vanishes about six seconds after death
+>
+> hm, not sure what this means, but they were supposed to walk back to their original positions, no?
+
+> yes, I was just confused by the word "vanishes"
+
+> how far are we wrt the preview?
+
+> will it include more frequent matches?
+
+> nvm my earlier request about appearing amidst a floor after dying -- i just forgot I bought a room
+
+> is other-hunters-keep-hunting-after-death deploy already live?
+
+On rooms to go back to, on 23 December:
+
+> somewhere along the way, let's add "your rooms" to the menu (with live rendered previews of the rooms), so you can switch between them.
+
+> each switch to a room should cost something, suggest what you think is fair
+
+> also, wdyt, do we need to log somewhere the number of "it"s chasing you?
+
+> "sins to atone" lol
+
+> btw, when it's a "sin", as opposed to say just picking a match, let the price tag show differently
+
+To "yours show in brass, others' in pale grey", of bought rooms on the map:
+
+> I somehow think green is a more fitting color
+
+> hm, I did cheated_to, and I think I appeared right on the edge of the box, is that intended?
+
+On a room of one's own as a refuge, on 23 December:
+
+> two more changes wrt rooms:
+>
+> 1- make them border-highlighted the same way they are on the map (green-ish)
+>
+> 2- it's impossible to kill you in the room: the hunter stops in front of it and does nothing (even if you are close to it, its face is not revealed).
+>
+> 3- as you light a match, while it burns, the hunter doesn't approach you (PTSD). this way you can both exit the room (provide you have matches of course), and avoid being attacked by a real hunter if it approached
+
+> (also let's refer to hunters as "avengers" from now on, it's more fitting right?)

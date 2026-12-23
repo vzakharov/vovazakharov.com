@@ -1,15 +1,18 @@
 import { lerp, ramp, smooth } from '@/scene/shared/lib/ease';
 import type { Scaling } from '@/scene/shared/lib/plane';
 
-import type { Death } from '@/cube/shared/backend-protocol';
+import type { Death, Location } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import { shortTurn } from '@/cube/shared/lib/turn';
 import {
+  type Altered,
   type InRoom,
   type Pose,
   type Posed,
+  type Room,
   roomAt,
+  roomKey,
   type Spotted,
 } from '@/cube/entities/world';
 import { IDLING, type Someone } from '@/cube/features/happenings';
@@ -93,8 +96,17 @@ export const killerOf = ({ by: { room, ...at } }: Death) => ({
   ...at,
 });
 
-/** The eye of whoever died, looking level the way they faced. */
-export const eyeOf = ({ pose: { room, ...at } }: Death): Pose => ({
+/**
+ * `world` with no mannequin in `room`, where a death is played: the killer may
+ * have walked home to it since, and would be seen there beside itself.
+ */
+export const clearedFor = (world: Altered, room: Room): Altered => ({
+  ...world,
+  mannequins: new Map(world.mannequins).set(roomKey(room), null),
+});
+
+/** The eye of whoever stands at `at`, looking level the way they face. */
+export const eyeOf = ({ room, ...at }: Location): Pose => ({
   ...roomAt(room),
   ...at,
   elevation: 0,
@@ -102,7 +114,7 @@ export const eyeOf = ({ pose: { room, ...at } }: Death): Pose => ({
 
 /** `eye` where it still is a step from the place of `death`, else where the world saw it die. */
 export function dyingEye(death: Death, eye: Pose): Pose {
-  const died = eyeOf(death);
+  const died = eyeOf(death.pose);
   const isThere =
     eye.n === died.n && Math.hypot(...offTo(died, eye)) < 1 && eye.eyeAbove > 0;
   return isThere ? eye : died;

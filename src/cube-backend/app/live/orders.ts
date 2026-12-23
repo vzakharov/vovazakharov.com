@@ -20,6 +20,7 @@ import {
   parent,
   planted,
   pocketed,
+  portalNear,
   priceOf,
   type Room,
   roomAt,
@@ -29,7 +30,12 @@ import {
   traits,
   type WithAltered,
 } from '@/cube/entities/world';
-import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
+import {
+  mannequinFeet,
+  mannequinIn,
+  mannequinYaw,
+  POINTS_WITHIN,
+} from '@/cube/features/happenings';
 
 import type { ServerLedger, WithPlace } from '@/cube-backend/entities/ledger';
 import type { Beings } from '@/cube-backend/features/beings';
@@ -167,6 +173,7 @@ async function lighting(
   const { altered, write, ignite, struck } = floor;
   const room = roomAt(key);
   const setting = await settingAt(room);
+  const portal = portalNear(rolled, room, POINTS_WITHIN);
   return ({ account, at, epochMs }) => {
     if (!isBy(at, room)) return 'too-far';
     const { mannequins } = altered();
@@ -188,7 +195,7 @@ async function lighting(
       v,
       eyeAbove: EYE_HEIGHT,
       scale: 1,
-      yaw: 2 * Math.PI * chance('yaw'),
+      yaw: mannequinYaw(room, chance, portal),
     };
     ignite({ room, beat, feet, by: account }, epochMs);
     return null;

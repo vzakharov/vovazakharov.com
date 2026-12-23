@@ -10,6 +10,8 @@ import {
   type Denial,
   type Entry,
   type Ledger,
+  type Location,
+  MATCH_BURNS_FOR,
   MOVEMENT,
   type Movement,
   type News,
@@ -31,6 +33,8 @@ import { Rooms } from '@/cube-backend/entities/presence';
 import type { Beings, Reach } from '@/cube-backend/features/beings';
 
 import type { Serving } from '../api/answer';
+import { type Commits, commitsIn } from './commits';
+import { gifted } from './gift';
 import { type Floor, type Order, readied, type Rules } from './orders';
 
 /** What a page says over its socket, pings aside. */
@@ -82,6 +86,8 @@ type WorldParts = Rules &
  */
 export class World {
   readonly #parts: WorldParts;
+  readonly #commit: Commits['commit'];
+  readonly #after: Commits['after'];
   readonly #rooms = new Rooms();
   readonly #ledger: ServerLedger;
   readonly #beings: Beings;
@@ -91,11 +97,12 @@ export class World {
   /** Every entry but players'. */
   #lasting: Ledger;
   #altered: Altered;
-  /** What waits for the transaction under way to hold; null outside of one. */
-  #afterwards: Array<() => void> | null = null;
 
   constructor(parts: WorldParts) {
     this.#parts = parts;
+    const { commit, after } = commitsIn(parts);
+    this.#commit = commit;
+    this.#after = after;
     this.#ledger = ledgerIn(parts.db);
     this.#lasting = overlaid(new Map(), this.#ledger.toldTo(null, 0));
     this.#altered = alteredBy(this.#lasting);
@@ -106,10 +113,21 @@ export class World {
           this.#rooms.show(presence);
         });
       },
+      seen: (room) => this.#rooms.seen(room),
       watched: (room) => this.#rooms.watched(room),
       bodyOf: (account) => this.#players.get(account)?.mover?.id ?? null,
+      isOwn: (account, room) => this.#altered.sold.get(room)?.owner === account,
+      burnsUntil: (account) => {
+        const struck = this.#floor.struck.get(account)?.epochMs;
+        return struck === undefined ? 0 : struck + 1000 * MATCH_BURNS_FOR;
+      },
       kill: (account, death) => {
         this.#kill(account, death);
+      },
+      owes: (account, sins) => {
+        this.#after(() => {
+          this.#tell(this.#guestsOf(account), { news: 'sins', sins });
+        });
       },
       settle: (room, beat) => {
         this.#write({ about: 'mannequin', room: roomKey(room), beat });
@@ -199,43 +217,26 @@ export class World {
     });
   }
 
-  /** Runs `work` whole or not at all, then tells of it. */
-  #commit<Answer>(work: () => Answer): Answer {
-    const afterwards: Array<() => void> = [];
-    this.#afterwards = afterwards;
-    let answer: Answer;
-    try {
-      answer = this.#parts.db.transaction(work);
-    } finally {
-      this.#afterwards = null;
-    }
-    for (const effect of afterwards) effect();
-    return answer;
-  }
-
-  #after(effect: () => void): void {
-    if (this.#afterwards === null)
-      throw new Error('The world changes only inside a transaction');
-    this.#afterwards.push(effect);
-  }
-
   #write(writing: Writing): void {
     const entry = this.#ledger.write(writing);
+    const news: News = { news: 'entries', entries: [entry] };
     this.#after(() => {
       if (entry.about === 'player') {
-        this.#tell(this.#players.get(entry.player)?.guests ?? [], entry);
+        this.#tell(this.#guestsOf(entry.player), news);
         return;
       }
       this.#lasting = overlaid(this.#lasting, [entry]);
       this.#altered = alteredBy(this.#lasting);
-      this.#tell(this.#guests, entry);
+      this.#tell(this.#guests, news);
     });
   }
 
-  #tell(guests: Iterable<Guest>, entry: Entry): void {
-    for (const { greeted, send } of guests) {
-      if (greeted) send({ news: 'entries', entries: [entry] });
-    }
+  #guestsOf(account: string): Iterable<Guest> {
+    return this.#players.get(account)?.guests ?? [];
+  }
+
+  #tell(guests: Iterable<Guest>, news: News): void {
+    for (const { greeted, send } of guests) if (greeted) send(news);
   }
 
   #kill(account: string, death: Death): void {
@@ -252,19 +253,13 @@ export class World {
     });
   }
 
-  /** Gives `account` its cubles for showing up, and answers with what it says of them. */
-  #gift(account: string, at: number): { gift?: number; giftsFrom?: number } {
-    return this.#commit(() => {
-      const { cubles, from } = this.#ledger.giftFor(account, at);
-      if (cubles > 0) {
-        const pocket = this.#ledger.pocketOf(account);
-        this.#write({ ...pocket, balance: pocket.balance + cubles });
-      }
-      return {
-        ...(cubles > 0 && { gift: cubles }),
-        ...(from !== null && { giftsFrom: from }),
-      };
-    });
+  /** Where `account` left, where a being hunts it and no other page of its has it walking. */
+  #left(account: string): { left?: Location } {
+    if (this.#players.get(account)?.at || !this.#beings.isHunted(account)) {
+      return {};
+    }
+    const place = this.#ledger.placeOf(account);
+    return place === null || place.ashore ? {} : { left: place.pose };
   }
 
   async #hello(
@@ -295,7 +290,9 @@ export class World {
         player: account,
         body: guest.id,
         session: renewed,
-        ...this.#gift(account, at),
+        sins: this.#beings.sins(account),
+        ...this.#commit(() => gifted(this.#floor, account, at)),
+        ...this.#left(account),
       });
     }
     const entries = this.#ledger.toldTo(account, since);
@@ -339,16 +336,19 @@ export class World {
     if (player.mover === guest) player.mover = null;
     if (player.guests.size > 0) return;
     this.#players.delete(account);
-    if (player.at === null) return;
-    this.#ledger.keepPlace(account, player.at);
-    this.#whereabouts(account, player.at);
+    const { at, dead } = player;
+    if (at === null) return;
+    this.#commit(() => {
+      this.#ledger.keepPlace(account, at);
+      // Where the dead lie is no news to what still hunts: they rise elsewhere.
+      if (!dead) this.#whereabouts(account, at);
+      this.#beings.parted(account);
+    });
     this.tick();
   }
 
   #whereabouts(account: string, { pose, ashore }: Place): void {
-    this.#commit(() => {
-      this.#beings.whereabouts(account, pose, this.#parts.clock(), ashore);
-    });
+    this.#beings.whereabouts(account, pose, this.#parts.clock(), ashore);
   }
 
   #move(guest: Guest, movement: Movement): void {
@@ -364,11 +364,13 @@ export class World {
       player.at = at;
       player.mover = guest;
       const now = this.#parts.clock();
-      if (crossed && now - player.keptAt >= PLACE_KEPT_MS) {
-        player.keptAt = now;
-        this.#ledger.keepPlace(account, at);
-      }
-      this.#whereabouts(account, at);
+      this.#commit(() => {
+        if (crossed && now - player.keptAt >= PLACE_KEPT_MS) {
+          player.keptAt = now;
+          this.#ledger.keepPlace(account, at);
+        }
+        this.#whereabouts(account, at);
+      });
     }
     if (crossed || watch !== undefined) this.tick();
   }
@@ -391,6 +393,7 @@ export class World {
     const player = this.#players.get(account);
     if (order.do === 'risen' && player !== undefined) player.dead = false;
     this.#answer(guest, order.ask, denied);
-    if (order.do === 'light' && denied === null) this.tick();
+    // A fire lit, a room bought, a match struck: each is news to a being.
+    if (denied === null) this.tick();
   }
 }

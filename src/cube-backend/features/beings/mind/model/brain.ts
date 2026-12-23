@@ -1,6 +1,11 @@
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import type { Location } from '@/cube/shared/backend-protocol';
+import {
+  CLEANS_FOR,
+  type Location,
+  POSES_FOR,
+} from '@/cube/shared/backend-protocol';
+import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
   type Facing,
   farSideOf,
@@ -19,6 +24,7 @@ import {
   endOf,
   type Hole,
   HUNTERS_DOOR,
+  isWary,
   type Life,
   likelyRooms,
   PACE,
@@ -30,16 +36,17 @@ import {
   standing,
 } from '../../course';
 import { bestJump, doorNear, type Errand } from '../../jumps';
+import { closingIn, outsideOf, shyOf, warily } from './keeping-off';
+import { comeOut, throughDoor } from './through-door';
 import { waterNear } from './water';
 import {
-  comeOut,
   downHole,
   type Going,
   roamOn,
-  throughDoor,
   toExit,
   upHole,
   walkTo,
+  wander,
 } from './ways';
 
 const Rolls = roll.struct({
@@ -61,8 +68,8 @@ const rolls = rollWith(Rolls, pathHash(planted.seed));
 export const rollsOf = ({ room, beat }: Life['home']) =>
   rolls.being.at({ ...roomAt(room), beat });
 
-/** Who sees what: whether anyone has a room in sight. */
-export type Watched = (room: string) => boolean;
+/** Whether anyone has a room in sight. */
+export type Seen = (room: string) => boolean;
 
 /** Seconds left to a lit being on the floor with showers: one is near anywhere on it. */
 const TO_WATER = 30;
@@ -83,6 +90,13 @@ const look = (going: Going, heading: number): Choice => ({
   ...roamOn(going, heading),
   next: { do: 'look' },
 });
+
+/** The next way of one that has lost its quarry: anywhere at all on its floor. */
+function wandering({ home, legs, heading }: Life, going: Going): Choice {
+  const { drift } = rollsOf(home);
+  const turned = (run: number) => drift.at({ leg: legs + run });
+  return { ...wander(going, heading, turned), next: { do: 'look' } };
+}
 
 /** Whether `n` is a floor with no portal, gone to and from by holes alone. */
 const isShallow = (n: number): boolean => n < PORTALS.first;
@@ -152,13 +166,31 @@ const quarterOver = ({ x, y }: Room): Quarter => ({
   qy: (y & 1n) === 0n ? 0 : 1,
 });
 
-/** The next way of a hunter after `quarry`. */
+/** The seconds it stands posed at the least before its mannequin takes its place: a page may be late. */
+const POSED = 1;
+
+/** Where the mannequin of `home` stands. */
+const standOf = ({ room, stood }: Life['home']): Location =>
+  stood ?? { room, u: 0.5, v: 0.5, eyeAbove: EYE_HEIGHT, scale: 1, yaw: 0 };
+
+/** `life` making for its stand, from `now` where it was not yet. */
+export const homing = (life: Life, now: number): Life => ({
+  ...life,
+  being:
+    life.being.state === 'homing'
+      ? life.being
+      : { state: 'homing', since: now },
+  quarry: standOf(life.home),
+  fallen: null,
+});
+
+/** The next way of a hunter after `quarry`, or of one homing to its stand there. */
 function hunting(life: Life, going: Going, quarry: Location): Choice {
   const { senses, at, sets } = going;
   const here = roomAt(at.room);
   const there = roomAt(quarry.room);
   const { rolled } = senses;
-  const { fallen, heading } = life;
+  const { fallen, heading, being, refuge } = life;
   if (fallen !== null) {
     const [from, into] = [roomAt(fallen.room), roomAt(fallen.into)];
     const isAfter = from.n === here.n && into.n === there.n;
@@ -183,18 +215,44 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
   const jump = isNear
     ? null
     : bestJump(rolled, here, sets, errandTo(senses, there));
-  if (jump !== null) return throughDoor(going, jump, null);
+  if (jump !== null) return throughDoor(going, jump, heading);
   if (here.n !== there.n) return look(going, heading);
-  const { course } = walkTo(going, there, quarry);
-  return { course, next: { do: 'look' } };
+  const { course, whole } = walkTo(going, there, quarry);
+  if (being.state === 'homing') {
+    return { course, next: { do: whole ? 'stand' : 'look' } };
+  }
+  const next = { do: 'look' as const };
+  if (whole && refuge) return { course: outsideOf(going, quarry), next };
+  return {
+    course: whole ? closingIn(life, going, course, quarry) : course,
+    next,
+  };
+}
+
+/** The next way of a hunter after `quarry` with a match of theirs burning. */
+function wary(life: Life, going: Going, quarry: Location): Choice {
+  const course = shyOf(life, going, quarry);
+  return course === null
+    ? warily(hunting(life, going, quarry), going.sets)
+    : { course, next: { do: 'look' } };
 }
 
 /** The gait of `life` as it is now. */
 export function gaitOf({ home, being }: Life) {
   const { state } = being;
-  const sidesPerSecond = state === 'doused' ? PACE.hunting : PACE[state];
+  const sidesPerSecond =
+    state === 'doused' || state === 'homing' ? PACE.hunting : PACE[state];
   const { berth } = rollsOf(home);
   return { sidesPerSecond, berth };
+}
+
+function choiceOf(life: Life, going: Going): Choice {
+  const { being, quarry, loose } = life;
+  if (being.state === 'lit') return fleeing(life, going);
+  if (loose) return wandering(life, going);
+  if (quarry === null) return outside(life, going);
+  const isShy = being.state === 'hunting' && isWary(life, going.sets);
+  return (isShy ? wary : hunting)(life, going, quarry);
 }
 
 /** `life` with its next way chosen from `at` at `now`. */
@@ -205,13 +263,8 @@ export function chosen(
   now: number,
 ): Life {
   const going: Going = { senses, at, sets: now, ...gaitOf(life) };
-  const { quarry, legs, being, home } = life;
-  const choice: Choice =
-    being.state === 'lit'
-      ? fleeing(life, going)
-      : quarry === null
-        ? outside(life, going)
-        : hunting(life, going, quarry);
+  const { quarry, legs, home } = life;
+  const choice = choiceOf(life, going);
   const { course, next, heading } = choice;
   const drift = rollsOf(home).drift.at({ leg: legs });
   return {
@@ -240,7 +293,7 @@ function farSideFor(
   { rolled }: Senses,
   door: Facing,
   now: number,
-  watched: Watched,
+  seen: Seen,
 ): Facing | null {
   const far = farSideOf(door, now, rolled);
   if (far === null || being.state === 'lit' || quarry === null) return far;
@@ -253,14 +306,14 @@ function farSideFor(
     far.n === there.n &&
     roomsTo(rolled, roomBeyond(far), there, honest) < Infinity;
   if (isNear) return far;
-  if (watched(roomKey(roomBefore(door)))) return far;
-  const bent = doorNear(rolled, there, least, honest);
-  if (bent === null || watched(roomKey(roomBefore(bent)))) return far;
-  return bent;
+  if (seen(roomKey(roomBefore(door)))) return far;
+  const isUnseen = (bent: Facing): boolean =>
+    !seen(roomKey(roomBefore(bent))) && !seen(roomKey(roomBeyond(bent)));
+  return doorNear(rolled, there, least, honest, isUnseen) ?? far;
 }
 
 /** `life` at the end of its course: what the course was for, done, and the next one chosen. */
-export function arrived(life: Life, senses: Senses, watched: Watched): Life {
+export function arrived(life: Life, senses: Senses, seen: Seen): Life {
   const { course, next } = life.plan;
   const now = endOf(course);
   const at = sampled(course, now);
@@ -276,7 +329,7 @@ export function arrived(life: Life, senses: Senses, watched: Watched): Life {
     case 'through': {
       const { room, isEast, toward } = next.door;
       const door = { ...roomAt(room), isEast, toward };
-      const far = farSideFor(life, senses, door, now, watched);
+      const far = farSideFor(life, senses, door, now, seen);
       const out = far === null ? at : comeOut(at, door, far);
       return chosen({ ...life, fallen: null }, senses, out, now);
     }
@@ -292,6 +345,16 @@ export function arrived(life: Life, senses: Senses, watched: Watched): Life {
       return chosen({ ...life, being }, senses, at, now);
     }
     case 'home': {
+      return chosen(homing(life, now), senses, at, now);
+    }
+    case 'stand': {
+      const { being, home } = life;
+      const clean = CLEANS_FOR - (now - being.since) / 1000;
+      const { yaw } = standOf(home);
+      const stands = standing(at, now, Math.max(POSES_FOR + POSED, clean), yaw);
+      return { ...life, plan: { course: stands, next: { do: 'settle' } } };
+    }
+    case 'settle': {
       return life;
     }
     default: {

@@ -135,6 +135,42 @@
   user-select: none;
 }
 
+// The tag of a sin: the same paper burnt black, its far end torn and still
+// glowing.
+.charred {
+  padding-right: 24px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 64%,
+      rgb(232 72 12 / 45%) 88%,
+      rgb(255 176 72 / 95%)
+    ),
+    linear-gradient(#2a1b14, #120b08);
+  mask: radial-gradient(circle at 13px 50%, transparent 3px, #000 3.5px);
+  clip-path: polygon(
+    10px 0,
+    97% 0,
+    95.5% 14%,
+    99% 24%,
+    96.5% 39%,
+    100% 52%,
+    96% 66%,
+    98.5% 79%,
+    94.5% 88%,
+    96.5% 100%,
+    10px 100%,
+    0 72%,
+    0 28%
+  );
+  color: #f0d9b4;
+}
+
+.sin {
+  margin-left: 4px;
+  color: #ff8d4a;
+}
+
 // A key the hint names, pressable on a screen with no keyboard: the one
 // thing in the hint that takes a pointer.
 .key {
@@ -152,7 +188,7 @@
 }
 
 // The day's cubles, told once near the top and gone by itself.
-.gift {
+.told {
   position: fixed;
   top: 18%;
   left: 50%;
@@ -168,10 +204,10 @@
   text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
   pointer-events: none;
   user-select: none;
-  animation: gift-told 7s ease-in-out forwards;
+  animation: told 7s ease-in-out forwards;
 }
 
-@keyframes gift-told {
+@keyframes told {
   0%,
   100% {
     opacity: 0;

@@ -46,6 +46,7 @@ import {
   slabRooms,
   traits,
   withBelow,
+  type WithLots,
   withOpen,
 } from '@/cube/entities/world';
 import { findIn, furnish } from '@/cube/features/decor';
@@ -70,15 +71,17 @@ type LookOf = (room: Room) => RoomLook;
  */
 type SignOf = (room: Room) => Sign | null;
 
+/** The setting of each room drawn, null where the scene has not resolved it yet. */
+export type Settings = { settingOf: (room: Room) => Setting | null };
+
 /**
  * What the rooms drawn hold for the hand, each null where a room has none or
  * the scene has not resolved it yet: its sign, the find lying in
  * it, taken or not, and its setting.
  */
-type KnownOfRooms = {
+type KnownOfRooms = Settings & {
   signOf: SignOf;
   lyingIn: (room: Room) => Find | null;
-  settingOf: (room: Room) => Setting | null;
 };
 
 /** What a frame knows: of its rooms, and which portals are near them. */
@@ -114,11 +117,7 @@ export type Mesh = RoomsInView &
   };
 
 /** What the signs say, and which rooms they mark as the viewer's. */
-export type Selling = {
-  copy: SignCopy;
-  /** The rooms bought, and by whom, read on every mesh build. */
-  lots: () => Lots;
-};
+export type Selling = WithLots & { copy: SignCopy };
 
 /** What a mesh is built by, and where a failure to build it goes. */
 export type Building = Selling & WithOnError;

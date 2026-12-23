@@ -1,15 +1,24 @@
 import { lerp } from '@/scene/shared/lib/ease';
 
-import { doorwayMiddle, face, type Vec3 } from '@/cube/entities/world';
+import {
+  type DoorWall,
+  doorwayMiddle,
+  face,
+  type Quad,
+  type Room,
+  type Vec3,
+} from '@/cube/entities/world';
 
 import {
   type Arm,
   ARM_DOWN,
   type Dress,
   DUMMY,
+  type Faced,
   figureAt,
   GROWN,
   reachOf,
+  type Stance,
 } from '../../figure';
 import {
   inLane,
@@ -22,7 +31,15 @@ import {
   yawTo,
 } from '../../solid';
 import { pick } from '../lib/pick';
-import { type Act, NOTHING, type Run, shown } from './staging';
+import {
+  type Act,
+  type Aged,
+  type Chanced,
+  NOTHING,
+  type Run,
+  shown,
+  type Staged,
+} from './staging';
 
 const SUIT: Dress = {
   clothes: { stuff: 'fabric', tint: 0x16_16_1a },
@@ -72,42 +89,65 @@ export function mannequinFeet(chance: Run['chance']): Vec3 {
   return [lerp(reach, 1 - reach, chance('u')), 0.004, inLane(chance('v'))];
 }
 
+/** Which way a mannequin in `room` faces: to the `portal` near it, if there is one. */
+export const mannequinYaw = (
+  room: Room,
+  chance: Run['chance'],
+  portal: DoorWall | null,
+): number =>
+  portal === null
+    ? 2 * Math.PI * chance('yaw')
+    : yawTo(mannequinFeet(chance), doorwayMiddle(room, portal));
+
+/** Where a mannequin stands at an instant, which way it faces, and how it holds itself. */
+export type OnStand = Faced & { stance: Stance };
+
 /**
- * A shop mannequin on its stand, in a pose of its own for each minute it is
- * there: nobody sees it move. With a portal door within `POINTS_WITHIN` rooms
- * every pose turns to the door and points the right arm straight at it,
- * through whatever stands between. It is not there until the search for the
- * portal has answered.
+ * A mannequin in a pose of its own for each minute it is there: nobody sees it
+ * move. With a portal door within `POINTS_WITHIN` rooms every pose turns to
+ * the door and points the right arm straight at it, through whatever stands
+ * between. Null until the search for the portal has answered.
  */
-export const mannequin: Act = ({ setting, age, chance, portalNear }) => {
-  const portal = portalNear(setting.room);
-  if (portal === undefined) return NOTHING;
+export function onStand({
+  setting: { room },
+  age,
+  chance,
+  portalNear,
+}: Staged & Aged & Chanced): OnStand | null {
+  const portal = portalNear(room);
+  if (portal === undefined) return null;
   const pose = Math.floor(age / POSE_HELD);
   const arm = (index: number): Arm => ({
     armSwing: 2.6 * chance('raise', 2 * pose + index),
     splayed: 1.2 * chance('spread', 2 * pose + index),
   });
-  const feet = mannequinFeet(chance);
-  const door = portal === null ? null : doorwayMiddle(setting.room, portal);
+  const door = portal === null ? null : doorwayMiddle(room, portal);
+  return {
+    room,
+    feet: mannequinFeet(chance),
+    yaw: mannequinYaw(room, chance, portal),
+    stance: {
+      arms: [arm(0), door === null ? arm(1) : { toward: door }],
+      headTurn: door === null ? 2.4 * (chance('head', pose) - 0.5) : 0,
+      bowed: 0.3 * (chance('lean', pose) - 0.5),
+    },
+  };
+}
+
+/** The plate under a mannequin's `feet`, at `share` of its size. */
+export function standPlate(room: Room, [x, y, z]: Vec3, share = 1): Quad {
+  const side = 0.08 * share;
+  const corner: Vec3 = [x - side / 2, y, z - side / 2];
+  return face(corner, [0, 0, side], [side, 0, 0], room, 'metal');
+}
+
+/** A shop mannequin on its stand. */
+export const mannequin: Act = (staging) => {
+  const stood = onStand(staging);
+  if (stood === null) return NOTHING;
+  const { room, feet, yaw, stance } = stood;
   return shown([
-    face(
-      [feet[0] - 0.04, 0.004, feet[2] - 0.04],
-      [0, 0, 0.08],
-      [0.08, 0, 0],
-      setting.room,
-      'metal',
-    ),
-    ...figureAt(
-      setting.room,
-      feet,
-      door === null ? 2 * Math.PI * chance('yaw') : yawTo(feet, door),
-      GROWN,
-      {
-        arms: [arm(0), door === null ? arm(1) : { toward: door }],
-        headTurn: door === null ? 2.4 * (chance('head', pose) - 0.5) : 0,
-        bowed: 0.3 * (chance('lean', pose) - 0.5),
-      },
-      DUMMY,
-    ),
+    standPlate(room, feet),
+    ...figureAt(room, feet, yaw, GROWN, stance, DUMMY),
   ]);
 };

@@ -59,14 +59,16 @@ export const DRAWS = [
 type Draw = (typeof DRAWS)[number];
 
 /**
- * An act's run: the second since the epoch it began at, how many seconds it
- * lasts, and its own chances, each uniform on `[0, 1)` and the same at every
- * instant of the run, `turn` telling apart the draws of its parts.
+ * An act's own chances, each uniform on `[0, 1)` and the same at every instant
+ * of its run, `turn` telling apart the draws of its parts.
  */
-export type Run = Begun & {
-  lastsFor: number;
-  chance: (draw: Draw, turn?: number) => number;
-};
+export type Chanced = { chance: (draw: Draw, turn?: number) => number };
+
+/** An act's run: the second since the epoch it began at, how many seconds it lasts, and its chances. */
+export type Run = Begun &
+  Chanced & {
+    lastsFor: number;
+  };
 
 /**
  * The portal door within `POINTS_WITHIN` rooms of `room`, null where there is
@@ -80,14 +82,17 @@ export type NearPortals = { portalNear: PortalsNear };
 /** Where an act plays: its room, and the portals near it. */
 export type Staged = NearPortals & { setting: Setting };
 
+/** How many seconds into its run an act is. */
+export type Aged = { age: number };
+
 /**
  * One act as it stands at an instant: its run, the room it plays in, on floor
- * `n`, and how many seconds into the run the instant is.
+ * `n`, and how far into the run the instant is.
  */
 export type Staging = Run &
   Floored &
-  Staged & {
-    age: number;
+  Staged &
+  Aged & {
     /** Whether the viewer has the room's phone in hand. */
     offHook?: boolean;
   };

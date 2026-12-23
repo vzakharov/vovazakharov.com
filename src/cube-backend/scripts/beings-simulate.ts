@@ -1,19 +1,24 @@
 /**
  * Lights mannequins floor by floor with the clock running fast, and says what
- * becomes of them: jumps and minutes to the shower, and from there to a player
- * who is offline, stands, walks on or runs, the longest a decision took, and
- * how many were still at it when the simulated days ran out. For a player who
+ * becomes of them: jumps and minutes to the shower, and from there to where it
+ * stands by a player who is offline or stands, or kills one who walks on or
+ * runs, the longest a decision took, and how many were still at it when the
+ * simulated days ran out. For a player who
  * runs after it to the water, it says how many could have kept behind it by how
  * late they were at its doors, each leading elsewhere once its minute is over.
  *
  *   pnpm beings:simulate [--floors 2,6,13,20,30,45,60] [--each 10] [--days 3]
- *                    [--as offline,stands,walks,runs] [--seed 0] [--dry] [--trace]
+ *                    [--as offline,stands,walks,runs,owns] [--seed 0] [--dry] [--trace]
+ *
+ * One who `owns` the room they lit it in stays there till a minute after it
+ * stands outside, then strikes a match and walks out: no death may come before,
+ * and the seconds from the strike to it are told.
  *
  * `--dry` stops at the water; `--trace` prints every course set out on.
  */
 import { parseArgs } from 'node:util';
 
-import type { Location } from '@/cube/shared/backend-protocol';
+import { type Location, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import {
   type Facing,
@@ -34,7 +39,7 @@ import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 import { Rooms } from '@/cube-backend/entities/presence';
 import { beingsOf, type Life, sensed } from '@/cube-backend/features/beings';
 
-const PLAYERS = ['offline', 'stands', 'walks', 'runs'] as const;
+const PLAYERS = ['offline', 'stands', 'walks', 'runs', 'owns'] as const;
 type Player = (typeof PLAYERS)[number];
 
 const { values } = parseArgs({
@@ -54,6 +59,7 @@ const said = (line: string): void => {
 };
 
 const DAY = 86_400_000;
+const TOLD_MS = 100;
 const BEGINS = Date.UTC(2026, 11, 23);
 const walls = mazeDoored(maze(planted.seed));
 
@@ -65,6 +71,17 @@ const standsIn = (room: Room): Location => ({
   scale: 1,
   yaw: 0,
 });
+
+/** Where one who walks from the middle of `from` to that of `to`, a room next to it, is at `share` of the way. */
+function between(from: Room, to: Room, share: number): Location {
+  const isOver = share >= 0.5;
+  const along = isOver ? share - 1 : share;
+  return {
+    ...standsIn(isOver ? to : from),
+    u: 0.5 + along * Number(to.x - from.x),
+    v: 0.5 + along * Number(to.y - from.y),
+  };
+}
 
 /** The next room of a player who keeps walking, seldom back the way they came. */
 function strolled(room: Room, was: Room | null, chance: number): Room {
@@ -95,6 +112,9 @@ type Run = {
   slack: number;
   doused: number | null;
   hops: number;
+  stoodBy: number | null;
+  /** When a player in a room of their own struck a match to leave it by. */
+  struck: number | null;
   killed: number | null;
   slowest: number;
 };
@@ -132,6 +152,11 @@ function counted(run: Run, was: Life, life: Life): void {
     run.slack = Math.min(run.slack, leadsFor(door, course.starts));
   }
   if (being.state === 'doused') run.doused ??= being.since;
+  const lasts = 1000 * (course.marks.at(-1)?.t ?? 0);
+  // No other course of a hunter takes an hour.
+  if (being.state === 'hunting' && lasts > 3_600_000) {
+    run.stoodBy ??= course.starts;
+  }
   if (values.trace) {
     const at = ((course.starts - run.ignited) / 1000).toFixed(1);
     said(`${at} ${being.state} ${course.room} ${next.do}`);
@@ -140,7 +165,7 @@ function counted(run: Run, was: Life, life: Life): void {
 
 const nothing = (): void => undefined;
 
-/** One mannequin of `floor`, ignited and followed until it kills or `days` are over. */
+/** One mannequin of `floor`, ignited and followed until it kills, or stands by who keeps still, or `days` are over. */
 function ran(
   senses: Awaited<ReturnType<typeof sensed>>,
   floor: number,
@@ -159,17 +184,20 @@ function ran(
     slack: Infinity,
     doused: null,
     hops: 0,
+    stoodBy: null,
+    struck: null,
     killed: null,
     slowest: 0,
   };
   let last: Life | null = null;
+  // On the move, a player is on the way to `at` from `was`.
   let [at, was]: [Room, Room | null] = [room, null];
   const rooms = new Rooms();
   const page = player === 'offline' ? null : rooms.join('who', nothing);
-  const stand = (): void => {
-    page?.move({ pose: standsIn(at), watch: [roomKey(at)] });
+  const stand = (pose: Location): void => {
+    page?.move({ pose, watch: [pose.room] });
   };
-  stand();
+  stand(standsIn(room));
   const beings = beingsOf({
     senses,
     rows: {
@@ -181,11 +209,16 @@ function ran(
       drop: nothing,
     },
     show: nothing,
+    seen: (key) => rooms.seen(key),
     watched: (key) => rooms.watched(key),
     bodyOf: () => null,
+    isOwn: (_, key) => player === 'owns' && key === roomKey(room),
+    burnsUntil: () =>
+      run.struck === null ? 0 : run.struck + 1000 * MATCH_BURNS_FOR,
     kill: (_, death) => {
       run.killed = death.at;
     },
+    owes: nothing,
     settle: nothing,
   });
   const timed = <Answer>(act: () => Answer): Answer => {
@@ -198,27 +231,39 @@ function ran(
   timed(() => {
     beings.ignite({ room, beat: 0, feet: standsIn(room), by: 'who' }, ignited);
   });
-  const moves = player === 'walks' || player === 'runs';
+  const moves = player === 'walks' || player === 'runs' || player === 'owns';
   const stride = 1000 / (player === 'runs' ? RUN_SPEED : WALK_SPEED);
   const isOver = () =>
-    run.killed !== null || (values.dry && run.doused !== null);
+    run.killed !== null ||
+    (!moves && run.stoodBy !== null) ||
+    (values.dry && run.doused !== null);
   let [now, moved] = [ignited, ignited];
   while (!isOver() && now < ignited + days * DAY) {
     const due = tickedAt(now);
     if (due === null) break;
+    const leaves = (run.stoodBy ?? Infinity) + 60_000;
+    if (player === 'owns' && now >= leaves) {
+      run.struck ??= now;
+    }
     // A player on the move does so only while hunted: the chase is what is timed.
-    if (!moves || run.doused === null) {
-      now = Math.max(now + 1, due);
+    if (
+      !moves ||
+      run.doused === null ||
+      (player === 'owns' && run.struck === null)
+    ) {
+      now = Math.max(now + 1, Math.min(due, leaves));
       moved = now;
       continue;
     }
-    now = Math.max(now + 100, Math.min(due, moved + stride));
-    if (now >= moved + stride) {
+    // As a page does, it tells of its way ten times a second.
+    now += TOLD_MS;
+    if (was === null || now >= moved + stride) {
       [was, at] = [at, strolled(at, was, chance())];
       moved = now;
-      stand();
-      beings.whereabouts('who', standsIn(at), now, false);
     }
+    const pose = between(was, at, (now - moved) / stride);
+    stand(pose);
+    beings.whereabouts('who', pose, now, false);
   }
   return run;
 }
@@ -267,10 +312,16 @@ for (const player of PLAYERS.filter((name) => asked.has(name))) {
       ({ ignited }) => ignited,
       (run) => run.doused,
     );
-    const killed = minutes(
+    const isStill = player !== 'walks' && player !== 'runs';
+    const fled = minutes(
+      runs,
+      (run) => run.struck,
+      (run) => run.killed,
+    ).map((lasted) => 60 * lasted);
+    const met = minutes(
       runs,
       (run) => run.doused,
-      (run) => run.killed,
+      (run) => (isStill ? run.stoodBy : run.killed),
     );
     said(
       [
@@ -278,9 +329,14 @@ for (const player of PLAYERS.filter((name) => asked.has(name))) {
         `jumps ${middle(runs.map(({ jumps }) => jumps))},`,
         `to water ${middle(doused)} min,`,
         `then jumps ${middle(runs.map(({ hops }) => hops))},`,
-        `to the kill ${middle(killed)} min;`,
+        `to ${isStill ? 'standing by' : 'the kill'} ${middle(met)} min;`,
+        ...(player === 'owns'
+          ? [
+              `from the match to the kill ${middle(fled)} s, killed before it ${runs.filter(({ struck, killed }) => killed !== null && struck === null).length};`,
+            ]
+          : []),
         `within ${LATE.map((late) => `${late} s ${runs.filter(({ slack }) => slack >= late).length}`).join(', ')} still behind it;`,
-        `not doused ${each - doused.length}, not killed ${each - killed.length} of ${each};`,
+        `not doused ${each - doused.length}, ${isStill ? 'not stood by' : 'not killed'} ${each - met.length} of ${each};`,
         `slowest look ${middle(runs.map(({ slowest }) => slowest))} ms`,
       ].join(' '),
     );

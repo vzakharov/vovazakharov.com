@@ -190,6 +190,7 @@ describe('live rooms', () => {
     assert.deepEqual(near.events, [lit]);
     for (const { events } of [far, below, ashore]) assert.deepEqual(events, []);
     assert.ok(rooms.watched('5/28/0'));
+    assert.ok(!rooms.seen('5/28/0'), 'heard alone');
     assert.ok(!rooms.watched('5/29/0'));
 
     // It walks up to one and away from the other, and one follows it.

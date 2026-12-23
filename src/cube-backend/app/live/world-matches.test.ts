@@ -124,6 +124,28 @@ describe('striking a match', () => {
     assert.deepEqual(anna.matchboxes(), left);
     assert.equal(await boris.ask(strike), 'no-box');
   });
+
+  it('is told to the beings by when it burns out, whichever box it is of', async () => {
+    const { signedIn, being, clock } = standing();
+    const anna = await signedIn(ANNA);
+    await anna.stand(DEEP);
+    const burnsUntil = (): number | undefined => {
+      let until: number | undefined;
+      being((reach) => {
+        until = reach.burnsUntil(ANNA);
+      });
+      return until;
+    };
+    assert.equal(burnsUntil(), 0);
+    const strikes = async (room: string): Promise<void> => {
+      clock.now += 60_000;
+      await anna.ask({ ...take, room });
+      await anna.ask({ do: 'strike', box: room });
+      assert.equal(burnsUntil(), clock.now + 1000 * MATCH_BURNS_FOR);
+    };
+    await strikes(BOX);
+    await strikes(LOOSE);
+  });
 });
 
 describe('setting a mannequin alight', () => {

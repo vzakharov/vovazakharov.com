@@ -59,9 +59,22 @@ export type Movement = z.infer<typeof MOVEMENT>;
 
 /**
  * What a mannequin set alight is up to: `lit` and running, `doused` under a
- * shower, `hunting` whoever lit it, or `lunging` at them, its face bared.
+ * shower, `hunting` whoever lit it, `lunging` at them, its face bared, or
+ * `homing`, over with them and on its way back to its stand.
  */
-export const BEING_STATES = ['lit', 'doused', 'hunting', 'lunging'] as const;
+export const BEING_STATES = [
+  'lit',
+  'doused',
+  'hunting',
+  'lunging',
+  'homing',
+] as const;
+
+/** The seconds a homing being's soot takes to go. */
+export const CLEANS_FOR = 40;
+
+/** The seconds one back on its stand takes to be posed on it as its mannequin is. */
+export const POSES_FOR = 2.5;
 
 /** A way through a door: its wall by the room west or north of it, and into which of its two rooms. */
 export const WAY_THROUGH = z.object({
@@ -79,12 +92,15 @@ export type Pushed = z.infer<typeof PUSHED>;
  * A being's state, and when it began, in milliseconds since the epoch. `prey`
  * is the presence id of the player it hunts, while that is on its floor;
  * `doors` are those about to open before it and not yet shut behind it.
+ * `back` is on one that stands where it was lit: since when, in milliseconds
+ * since the epoch, and the beat of the mannequin it is about to be.
  */
 export const BEING = z.object({
   state: z.enum(BEING_STATES),
   since: z.number(),
   prey: z.string().optional(),
   doors: z.array(PUSHED).optional(),
+  back: z.object({ since: z.number(), beat: z.number().int() }).optional(),
 });
 
 export type Being = z.infer<typeof BEING>;

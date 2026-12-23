@@ -38,6 +38,7 @@ async function welcomed() {
     player: ME.id,
     body: 'me',
     session: 'renewed',
+    sins: 0,
     gift: 100,
   });
   server.tell({
@@ -142,9 +143,19 @@ describe('the page’s end of the world', () => {
       player: ME.id,
       body: 'me',
       session: 'late',
+      sins: 0,
     });
     assert.equal(world.purse(), null);
-    server.tell({ news: 'welcome', player: YOU, body: 'me', session: 'yours' });
+    server.tell({
+      news: 'welcome',
+      player: YOU,
+      body: 'me',
+      session: 'yours',
+      sins: 2,
+    });
+    assert.equal(world.told().sins, 2);
+    server.tell({ news: 'sins', sins: 1 });
+    assert.equal(world.told().sins, 1);
     assert.deepEqual([...(world.purse()?.holdings.keys() ?? [])], ['3/0/1']);
   });
 

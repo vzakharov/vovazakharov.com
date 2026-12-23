@@ -104,8 +104,12 @@ function pageOn(join: World['join']) {
       if (answer === undefined) throw new Error('Never answered');
       return answer.denied ?? null;
     },
-    stand: async (room: Room): Promise<void> =>
-      guest.hear(JSON.stringify({ pose: within(room) })),
+    stand: async (room: Room, u?: number): Promise<void> =>
+      guest.hear(
+        JSON.stringify({
+          pose: { ...within(room), ...(u !== undefined && { u }) },
+        }),
+      ),
     /** The cubles it was last told it has, and its matchboxes. */
     balance: () => purse()?.balance,
     matchboxes: () => purse()?.matchboxes,
@@ -142,6 +146,11 @@ export function standing({
     whereabouts: () => {
       // No test here has anybody hunted.
     },
+    parted: () => {
+      // Nor misses whoever leaves.
+    },
+    isHunted: () => false,
+    sins: () => 0,
     ignite: (lit) => {
       ignited.push(lit);
     },
@@ -209,6 +218,7 @@ export function standing({
         clock.now = Math.max(clock.now, alarm.at);
         world.tick();
       }
+      clock.now = until;
     },
   };
 }

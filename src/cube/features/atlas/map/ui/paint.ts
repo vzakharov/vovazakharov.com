@@ -11,13 +11,16 @@ import {
 } from '@/cube/entities/world';
 
 import type { Players } from '../../sight';
-import { isShown, type MapView, squareOf } from '../model/view';
+import { type Bought, type Plate, platesOf } from '../model/bought';
+import { isShown, type MapView, resized, squareOf } from '../model/view';
 import { floorPlan } from './floor-plan';
-import type { Known } from './store';
+import { type Known, placeOf } from './store';
 
 /**
  * The map's colours, as the stylesheet names them: `floor` a room walked,
- * `seen` one only seen, `door` a door opened, `doorSeen` one only seen.
+ * `seen` one only seen, `door` a door opened, `doorSeen` one only seen, `own`
+ * the plate in a room the player bought and `ownLine` the line round it,
+ * `theirs` and `theirsLine` the same of one somebody else did.
  */
 export type Palette = Record<
   | 'fog'
@@ -27,6 +30,10 @@ export type Palette = Record<
   | 'door'
   | 'doorSeen'
   | 'portal'
+  | 'own'
+  | 'ownLine'
+  | 'theirs'
+  | 'theirsLine'
   | 'me'
   | 'walker',
   string
@@ -45,6 +52,10 @@ export function paletteOf(element: Element): Palette {
     door: read('door'),
     doorSeen: read('door-seen'),
     portal: read('portal'),
+    own: read('own'),
+    ownLine: read('own-line'),
+    theirs: read('theirs'),
+    theirsLine: read('theirs-line'),
     me: read('me'),
     walker: read('walker'),
   };
@@ -133,13 +144,15 @@ const PORTAL_DOT = 3;
 
 /**
  * The floor `view` shows, on a canvas of `size`: the fog, the rooms and walls
- * `known` holds drawn over it, then nearby players and the eye on top.
+ * `known` holds drawn over it, a plate in each of those `bought`, then
+ * nearby players and the eye on top.
  */
 export function paint(
   context: CanvasRenderingContext2D,
   size: Sized,
   view: MapView,
   known: Known,
+  bought: readonly Bought[],
   { pose, walkers, sees }: Players,
   palette: Palette,
 ): void {
@@ -151,6 +164,8 @@ export function paint(
   } else {
     plan(context, size, view, known, palette);
   }
+  const isCharted = (room: Cell) => known.rooms.has(placeOf(room));
+  plates(context, platesOf(bought, view, size, isCharted), palette);
   for (const walker of walkers?.(view.n) ?? []) {
     if (sees(walker)) mark(context, size, view, walker, palette.walker);
   }
@@ -180,14 +195,8 @@ function dots(
   );
   // Whole pixels, so neighbouring rooms meet with no seam between them.
   const dot = (room: Cell, pixels: number) => {
-    const { left, top } = squareOf(view, size, room);
-    const half = (pixels - view.side) / 2;
-    context.fillRect(
-      Math.floor(left - half),
-      Math.floor(top - half),
-      pixels,
-      pixels,
-    );
+    const { left, top } = resized(squareOf(view, size, room), pixels);
+    context.fillRect(Math.floor(left), Math.floor(top), pixels, pixels);
   };
   for (const [room, colour] of roomsOf(known, palette)) {
     context.fillStyle = colour;
@@ -242,6 +251,39 @@ function doorwayOf(
 ): Charted {
   if (portals.has(key)) return 'portal';
   return opened.has(key) ? 'opened' : kind;
+}
+
+/**
+ * `laid` drawn as squares inside a line, the player's own over anybody else's.
+ * All the lines of either go down before its squares, so plates that overlap
+ * where rooms are small join into one shape.
+ */
+function plates(
+  context: CanvasRenderingContext2D,
+  laid: readonly Plate[],
+  { own, ownLine, theirs, theirsLine }: Palette,
+): void {
+  const lay = (whose: readonly Plate[], fill: string, line: string) => {
+    context.strokeStyle = line;
+    for (const { left, top, side: across } of whose) {
+      context.lineWidth = Math.max(2, across / 6);
+      context.strokeRect(left, top, across, across);
+    }
+    context.fillStyle = fill;
+    for (const { left, top, side: across } of whose) {
+      context.fillRect(left, top, across, across);
+    }
+  };
+  lay(
+    laid.filter(({ isOwn }) => !isOwn),
+    theirs,
+    theirsLine,
+  );
+  lay(
+    laid.filter(({ isOwn }) => isOwn),
+    own,
+    ownLine,
+  );
 }
 
 /** A dot where a player stands and a tick the way they look. */
