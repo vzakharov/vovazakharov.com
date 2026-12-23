@@ -55,6 +55,8 @@ export type World = WorldLink & {
   rise: () => void;
   /** The page has said the day's gift is in. */
   thanked: () => void;
+  /** The page has shown what was spent. */
+  counted: () => void;
   /** Follows the page's account and hides with its tab, until called to stop. */
   attend: () => () => void;
 };
@@ -131,6 +133,9 @@ export function openWorld(account: Account, baked: Ledger): World {
     // A death watched through elsewhere is one this hello was not told of.
     if (deaths === before && told.death !== null)
       tell({ ...told, death: null });
+    // Where another account has said its own hello since, that one's answer counts.
+    if (!told.isCaughtUp && told.player === (identity?.id ?? null))
+      tell({ ...told, isCaughtUp: true });
   };
   /** Says hello; one the connection is lost under is said again on the next. */
   function greet(): void {
@@ -209,6 +214,9 @@ export function openWorld(account: Account, baked: Ledger): World {
     },
     thanked: () => {
       tell({ ...told, gift: null });
+    },
+    counted: () => {
+      tell({ ...told, spent: null });
     },
     attend: () => {
       const stop = account.subscribe(() => {

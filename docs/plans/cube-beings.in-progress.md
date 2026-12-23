@@ -245,7 +245,7 @@ So five sessions at once, and a builder may start subagents. `death` and
 | sound                   | `claude/cube-beings-sound`      | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done             |
 | matchboxes              | `claude/cube-beings-boxes`      | `session_016Z4TKpXDAjw8q9uwokudzo` | done at `f8002bd3a`; merging the lead in      |
 | bought rooms on the map | `claude/cube-beings-bought-map` | a subagent of the lead's           | merged at `197dae0c5`                         |
-| cubles being spent      | `claude/cube-beings-spent`      | a subagent of the lead's           | going                                         |
+| cubles being spent      | `claude/cube-beings-spent`      | a subagent of the lead's           | merged at `01580afe8`                         |
 | refuge, the lit match   | `claude/cube-beings-brain`      | brain's                            | merged at `bf8849f9b`; frames to come         |
 | your rooms              | `claude/cube-beings-rooms`      | `session_016Z4TKp6iWNkAS7mPG2T87q` | merged at `487e2a5d9`; session archived       |
 | sins                    | the lead's own                  | the lead                           | merged at `a1685670e`                         |
@@ -324,6 +324,8 @@ So five sessions at once, and a builder may start subagents. `death` and
   mannequin may stand within a tenth of a side of the middle, where one arrives.
   The menu loads the walk's renderer with it (`cube-start.tsx` imports
   `CubeCanvas` outright); a lazy import would lighten it.
+- Since `01580afe8`: what one pays drops off the balance where the price was
+  read; a gain shows nothing, the gift's own line naming it.
 - In flight: the rehearsal brought up to these rules, a film of the new attack,
   the noun "hunter" renamed to "avenger" in the code by `brain`, last.
 - **What comes and goes in a room stays as it is.** A room that kept its

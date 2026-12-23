@@ -23,6 +23,7 @@ import { MatchboxRow } from './matchbox-row';
 import type { PillPrompt } from './pill-prompt';
 import type { QualityWay } from './quality';
 import { SaleOffer } from './sale-offer';
+import { SpentLine, type WithTold } from './spent-line';
 import { ToldLine } from './told-line';
 import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
@@ -45,6 +46,7 @@ const NOTHING_OPEN = (): void => undefined;
 
 type CubeCanvasProps = AccountWorded &
   Gone &
+  WithTold &
   HintsCopy & {
     /** The canvas's accessible name. */
     canvas: string;
@@ -56,8 +58,6 @@ type CubeCanvasProps = AccountWorded &
     nowhere: string;
     /** The inventory's words. */
     inventory: (typeof COPY)['inventory'];
-    /** The lines that come up by themselves. */
-    told: (typeof COPY)['told'];
     /** What each part of a touch screen does, shown a while on one. */
     controls: (typeof COPY)['controls'];
     /** Whether the menu is over the walk, which holds the body still. */
@@ -238,6 +238,7 @@ export function CubeCanvas({
       live = false;
       sceneRef.current?.dispose();
       sceneRef.current = null;
+      setFloor(null);
     };
   }, [
     offerCopy,
@@ -304,6 +305,9 @@ export function CubeCanvas({
         copy={toldCopy}
         onThanked={world.thanked}
       />
+      {floor !== null && !paused && (
+        <SpentLine {...pick(offerCopy, 'cubles')} told={toldCopy} />
+      )}
       <Atlas {...{ here, lots, touch }} copy={hints.atlas} />
       <Hint
         prompt={offer === null && !inventoryOpen ? matches : null}

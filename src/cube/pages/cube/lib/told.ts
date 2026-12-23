@@ -14,6 +14,8 @@ import {
   purseOf,
 } from '@/cube/entities/world';
 
+import { type Spent, spentAfter } from './spent';
+
 export type WithGift = {
   /** Cubles just given for showing up, until the page has said so; else null. */
   gift: number | null;
@@ -38,6 +40,10 @@ export type Told = WithGift &
     sins: number;
     /** Where the player left with something hunting them, for a walk to start from; else null. */
     left: Location | null;
+    /** Whether `purse` is as the server has it: untrue from a sign-in until its hello is answered. */
+    isCaughtUp: boolean;
+    /** What the player has just paid, until the page has shown it; else null. */
+    spent: Spent | null;
   };
 
 /** What a page knows before the world has said anything, starting from `ledger`. */
@@ -48,6 +54,8 @@ export const toldFrom = (ledger: Ledger): Told => ({
   body: null,
   purse: null,
   sins: 0,
+  isCaughtUp: false,
+  spent: null,
   death: null,
   gift: null,
   giftsFrom: null,
@@ -64,9 +72,11 @@ export function telling(told: Told, news: News): Told {
       return { ...told, ...own, gift, giftsFrom, purse, left };
     }
     case 'entries': {
-      const { ledger: before, altered, player } = told;
+      const { ledger: before, altered, player, isCaughtUp, spent } = told;
+      const had = told.purse?.balance ?? null;
       const ledger = overlaid(before, news.entries);
       if (ledger === before) return told;
+      const purse = player === null ? null : purseOf(ledger, player);
       return {
         ...told,
         ledger,
@@ -74,11 +84,14 @@ export function telling(told: Told, news: News): Told {
         altered: news.entries.some(({ about }) => about !== 'player')
           ? alteredBy(ledger)
           : altered,
-        purse: player === null ? null : purseOf(ledger, player),
+        purse,
+        spent: isCaughtUp
+          ? spentAfter(spent, had, purse?.balance ?? null)
+          : null,
       };
     }
     case 'death': {
-      return { ...told, ...pick(news, 'death') };
+      return { ...told, ...pick(news, 'death'), spent: null };
     }
     case 'sins': {
       return { ...told, ...pick(news, 'sins') };

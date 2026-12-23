@@ -46,6 +46,7 @@ export function StartMenu({
   rooms,
   offer,
   denials,
+  told,
   copyrightYears: years,
   onStart,
   onResume,
@@ -117,7 +118,7 @@ export function StartMenu({
       />
       {roomsOpen && (
         <YourRooms
-          {...{ rooms, offer, denials, onGone }}
+          {...{ rooms, offer, denials, told, onGone }}
           onClose={() => {
             setRoomsOpen(false);
           }}

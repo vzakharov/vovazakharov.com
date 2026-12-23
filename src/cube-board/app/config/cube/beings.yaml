@@ -299,6 +299,13 @@ items:
     box: [11148, 11190, 380, orange]
     icon: 🔥
     text: '“Sins to atone”, Vova’s words. The menu and the inventory count everyone you lit who hasn’t killed you yet. They never say where they are. Dying of one atones for it'
+  - id: being-img-spent
+    type: image
+    updated: [2026-12-23T20:08:00.000Z, agent:cube]
+    box: [11558, 11335, 380]
+    src: images/beings-spent.webp
+    text: 'Cubles paid now drop off the balance as you watch, where you’ve just read the price'
+    fresh: true
   - id: being-avengers
     type: sticky
     updated: [2026-12-23T19:08:03.000Z, agent:cube]
