@@ -1,7 +1,9 @@
+import type { Find } from '@/cube/entities/world';
+
 import { gazeAt, gazeBetween } from './arm';
 import { NO_CUES } from './cue';
 import { rise } from './ease';
-import type { Acting, Find, Player } from './player';
+import type { Acting, Player } from './player';
 import type { Input } from './step';
 
 type Pocketing = Acting<'pocketing'>;
@@ -13,7 +15,7 @@ const UP_BY = 0.45;
 /** When it goes down again, in seconds from when it left where it lay, and when it is gone. */
 const LOOKED_AT = {
   matchbox: { downFrom: 2.9, goneBy: 3.35 },
-  match: { downFrom: 0.95, goneBy: 1.4 },
+  matches: { downFrom: 0.95, goneBy: 1.4 },
 } as const;
 /** When the left hand comes to the drawer and goes, twice over, and moves it between. */
 const DRAWER = {
@@ -77,7 +79,7 @@ export function foundOf({ stage, actFor: t, find }: Pocketing['act']) {
       down: rise(t, downFrom, goneBy),
       isHeld: true,
     };
-    if (find.as === 'match') return held;
+    if (find.as === 'matches') return held;
     return {
       ...held,
       helping:
@@ -124,7 +126,7 @@ function gazeOfPocketing({
  * A body taking a find, `dt` seconds on, its feet rooted and its gaze the
  * act's. Its hand closes on the find and stays there until `input` has the
  * world's answer: told it is done, it looks the find over, opening a matchbox
- * on the one match in it, and pockets it; refused, it comes away empty.
+ * on the matches in it, and pockets it; refused, it comes away empty.
  */
 export function pocketing(
   player: Pocketing,
@@ -144,7 +146,7 @@ export function pocketing(
       stage: told === 'done' ? 'raising' : 'withdrawing',
       actFor: 0,
     };
-    if (told === 'done' && act.find.as === 'match') {
+    if (told === 'done' && act.find.as === 'matches') {
       cues = [{ cue: 'match', does: 'comes up' }];
     }
   } else if (

@@ -3,15 +3,15 @@ import { describe, it } from 'node:test';
 
 import type { Furnishing } from '@/cube/shared/lib/thing';
 import {
-  type Lying,
+  type Find,
   lyingAt,
   matchboxQuads,
   type Setting,
 } from '@/cube/entities/world';
 
 import { boundsOf, INSIDE, overlap, within } from './clear';
+import { findIn, ONE_ROOM_IN } from './find';
 import { furnished } from './furnish';
-import { matchboxIn, ONE_ROOM_IN } from './matchbox';
 
 const GRAINS = 40_000;
 
@@ -36,12 +36,12 @@ const OFFICE: readonly Furnishing[] = [
   { thing: 'lab-bench', perRoom: 0.5 },
 ];
 
-type Found = { setting: Setting; decor: readonly Furnishing[]; lying: Lying };
+type Found = { setting: Setting; decor: readonly Furnishing[]; lying: Find };
 
 const search = (decor: readonly Furnishing[]): Found[] =>
   Array.from({ length: GRAINS }, (_, grain) => shut(grain)).flatMap(
     (setting) => {
-      const lying = matchboxIn(setting, decor);
+      const lying = findIn(setting, decor);
       return lying === null ? [] : [{ setting, decor, lying }];
     },
   );
@@ -50,10 +50,12 @@ const stores = search(STORES);
 const bare = search([{ thing: 'locker', perRoom: 2 }]);
 const found = [...stores, ...search(OFFICE), ...bare];
 
-const boxOf = (lying: Lying) =>
-  boundsOf(matchboxQuads(lyingAt(lying), 1, lying.room));
+const boxOf = (lying: Find) =>
+  boundsOf(
+    matchboxQuads(lyingAt(lying), 1, lying.room, { paper: 0, prints: [] }),
+  );
 
-describe('matchboxIn', () => {
+describe('findIn', () => {
   it('lies in about one room in ONE_ROOM_IN, whatever stands there', () => {
     for (const lying of [stores, bare, search([])]) {
       const share = (lying.length / GRAINS) * ONE_ROOM_IN;
@@ -65,7 +67,7 @@ describe('matchboxIn', () => {
     assert.ok(bare.every(({ lying }) => lying.at[1] < 0.001));
     for (const { setting } of bare) {
       const holed: Setting = { ...setting, hole: { qx: 1, qy: 0 } };
-      const at = matchboxIn(holed, [])?.at;
+      const at = findIn(holed, [])?.at;
       assert.ok(
         at && !(Math.abs(at[0] - 0.75) < 0.1 && Math.abs(at[2] - 0.25) < 0.1),
       );
@@ -74,7 +76,7 @@ describe('matchboxIn', () => {
 
   it('is the same for the same setting', () => {
     for (const { setting, decor, lying } of found) {
-      assert.deepEqual(matchboxIn(setting, decor), lying);
+      assert.deepEqual(findIn(setting, decor), lying);
     }
   });
 
@@ -99,6 +101,29 @@ describe('matchboxIn', () => {
       for (const quad of quads) {
         assert.ok(!overlap(boundsOf([quad]), bounds, -1e-6));
       }
+    }
+  });
+
+  it('is a matchbox a third of the time, or else loose matches', () => {
+    const boxes = found.filter(({ lying }) => lying.as === 'matchbox');
+    const share = boxes.length / found.length;
+    assert.ok(share > 0.3 && share < 0.4, String(share));
+  });
+
+  it('is of one to ten matches in a box and of one to three loose, few likelier', () => {
+    for (const [as, most] of [
+      ['matchbox', 10],
+      ['matches', 3],
+    ] as const) {
+      const counts = found
+        .filter(({ lying }) => lying.as === as)
+        .map(({ lying }) => lying.matches);
+      assert.deepEqual(
+        [...new Set(counts)].toSorted((a, b) => a - b),
+        Array.from({ length: most }, (_, i) => i + 1),
+      );
+      const few = counts.filter((count) => count <= most / 2);
+      assert.ok(few.length > counts.length / 2);
     }
   });
 

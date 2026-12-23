@@ -9,19 +9,19 @@ import type { Labeled, WithKey, WithOnClose } from '@/kernel/shared/typings';
 import { fareOf, type InRoomOf, roomAt } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
-import { matchesOf } from '../lib/carried';
 import { homeTo } from '../lib/rising';
 import { calledAs } from '../lib/room-called';
 import type { Start } from '../lib/start';
 import { cover } from './covered';
 import { Cubles } from './cubles-mark';
 import type { RoomPictures } from './room-pictures';
+import { SpentLine, type WithTold } from './spent-line';
 import { type Denials, useAsked } from './use-asked';
 import { useTold, world } from './use-world';
 import classes from './your-rooms.module.scss';
 
 /** What a menu's way to one's rooms is worded by, and where a trip to one of them leads. */
-export type WithTrips = {
+export type WithTrips = WithTold & {
   rooms: (typeof COPY)['rooms'];
   offer: (typeof COPY)['offer'];
   denials: Denials;
@@ -65,10 +65,6 @@ function usePictures(
             ...pick(world.altered(), 'sold'),
             viewer: world.told().player,
           }),
-          finds: () => ({
-            ...pick(world.altered(), 'taken'),
-            asMatches: matchesOf(world.purse()) !== null,
-          }),
           onError: setFailure,
           onUnsupported: () => {
             setPictures('none');
@@ -110,6 +106,7 @@ export function YourRooms({
   rooms: copy,
   offer,
   denials,
+  told,
   onGone,
   onClose,
 }: YourRoomsProps) {
@@ -161,6 +158,7 @@ export function YourRooms({
               {fillSlots(offer.held, {
                 balance: <Cubles sum={purse.balance} label={offer.cubles} />,
               })}
+              <SpentLine isBeside {...pick(offer, 'cubles')} {...{ told }} />
             </p>
           )}
         </header>

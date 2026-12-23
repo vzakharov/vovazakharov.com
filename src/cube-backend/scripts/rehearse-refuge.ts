@@ -13,18 +13,17 @@ import { z } from 'zod';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { roomKey } from '@/cube/entities/world';
 
-import { FROM, newsOf, once, say } from './lib/rehearsal-cues';
+import { FROM, once, say } from './lib/rehearsal-cues';
+import { beingSeenBy, newsOf } from './lib/rehearsal-heard';
 import { eyeBy, eyeOn, forSaleOn, walkFrom } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
 import {
-  beingSeenBy,
   FLOOR,
   isStandingBy,
   lit,
   minuteOn,
   onTo,
   stageOf,
-  tookMatch,
 } from './lib/rehearsal-stage';
 
 import { inTurn } from '@/scene/scripts/lib/in-turn';
@@ -35,7 +34,6 @@ await rehearsed(async (rig) => {
   const { shoot, until } = stage;
   await hurry(FROM, 1);
   const { page } = await lit(stage, 0);
-  await tookMatch(stage, page, 1);
 
   // A room of their own, bought at its sign.
   const { room, sign } = await forSaleOn(FLOOR, 40);
@@ -91,8 +89,7 @@ await rehearsed(async (rig) => {
   assert.equal((await beingSeenBy(page))?.being.state, 'hunting');
 
   // A match lit, and out at it.
-  await page.press('KeyI');
-  await page.click('Take a match');
+  await page.press('Digit1');
   await until(worldNow() + 2500);
   await page.press('KeyE');
   await once(

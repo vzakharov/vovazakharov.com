@@ -1,11 +1,12 @@
 /**
  * Plays a mannequin's whole story in the browser, against the cube's Worker
- * on this machine: a match taken and struck, a mannequin set alight, followed
- * through a portal, put out on the shower floor, standing by whoever lit it
- * while they stand still or are away, killing them at a step, and walking
- * home; then once more with the page closed in the middle of its lunge. The
- * clock leaps between the scenes and goes slowly in them, since a page with no
- * GPU draws two frames a second and moves a body at most 0.1 s in each.
+ * on this machine: a matchbox taken and a match of it struck, a mannequin set
+ * alight, followed through a portal, put out on the shower floor, standing by
+ * whoever lit it while they stand still or are away, killing them at a step,
+ * and walking home; then once more with the page closed in the middle of its
+ * lunge. The clock leaps between the scenes and goes slowly in them, since a
+ * page with no GPU draws two frames a second and moves a body at most 0.1 s in
+ * each.
  *
  *   pnpm rehearse:cube                 # frames to tmp/cube/rehearsal/
  *   pnpm rehearse:cube --out <dir>     # frames there instead
@@ -20,11 +21,11 @@ import assert from 'node:assert/strict';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { type Facing, type Room, roomAt, roomKey } from '@/cube/entities/world';
 
-import { FROM, newsOf, once, say } from './lib/rehearsal-cues';
+import { FROM, once, say } from './lib/rehearsal-cues';
+import { beingSeenBy, newsOf } from './lib/rehearsal-heard';
 import { eyeBefore, eyeBy, eyeOn, walkFrom } from './lib/rehearsal-places';
 import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
 import {
-  beingSeenBy,
   courseEnd,
   isStandingBy,
   lit,

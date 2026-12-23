@@ -3,15 +3,17 @@ import { describe, it } from 'node:test';
 
 import {
   type DoorWall,
+  type Find,
   isSameWall,
   type Pose,
   type Shelf,
   type WallMounted,
 } from '@/cube/entities/world';
 
+import type { InHand } from '../../body';
 import { EYE_HEIGHT, standingAt, type Ways } from '../../body/index.test-only';
 import { FRAME, use } from '../../play.test-kit';
-import { aimOf, NONE_AROUND, type Pressable } from './aim';
+import { aimFor, aimOf, NONE_AROUND, type Pressable } from './aim';
 import { play } from './play';
 
 /** The east wall of floor 3's room (1, 2), a door. */
@@ -88,6 +90,45 @@ describe('aimOf', () => {
       aimOf(at(0.7, 0.75, 0), { ...NONE_AROUND, shelf: null }),
       null,
     );
+  });
+});
+
+describe('aimFor', () => {
+  const pose = at(0.35, 0.3, 0);
+  const spot = [0.5, 0, 0.3] as const;
+  const find: Find = {
+    room: { n: 3, x: 1n, y: 2n },
+    at: spot,
+    yaw: 0,
+    as: 'matches',
+    matches: 2,
+  };
+  const held: InHand = {
+    box: '9/0/1',
+    next: null,
+    state: 'fresh',
+    stateFor: 1,
+    caughtFor: 0,
+    burnt: 0,
+    flickedFor: null,
+    handsUp: 1,
+    away: false,
+  };
+  const around: Pressable = { ...NONE_AROUND, shelf: null };
+
+  it('takes a find with a box out, until its match is struck', () => {
+    const found = { ...around, find };
+    for (const match of [null, held, { ...held, state: 'empty' } as const]) {
+      assert.equal(aimFor({ pose, match }, found)?.at, 'find');
+    }
+    const match = { ...held, state: 'lit' } as const;
+    assert.equal(aimFor({ pose, match }, found), null);
+  });
+
+  it('leaves a ringing phone to a body with nothing in its hands', () => {
+    const rung = { ...around, phone: spot };
+    assert.equal(aimFor({ pose, match: null }, rung)?.at, 'phone');
+    assert.equal(aimFor({ pose, match: held }, rung), null);
   });
 });
 

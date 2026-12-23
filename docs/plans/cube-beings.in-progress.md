@@ -34,9 +34,9 @@ is quoted there, in a commit of its own, before anything changes for it.
   folded per kind, which needed a second mechanism for balances and never stops
   growing. Server-only, because the ledger is public: the day of a player's last
   gift, where they last stood, a death that waits, who a being hunts.
-- **What is carried is a count by kind** (`carries: { match: 87 }`), so that the
-  uses to come — a match for light in a dark room — spend the same thing the
-  same way. `take` adds one match, and a matchbox to whoever has none.
+- **What is carried is a list of matchboxes**, each the room it was found in and
+  how many matches it holds. The room is its name and its paint, and a rarity to
+  come can be read off it with nothing stored.
 - **`appreciated(base, n)`** in `entities/world` is the one price curve:
   `max(base, round(base · 10⁷ / 8^(n − 2)))`. Room base 100, a match 1, fine 50.
   The floor from which it is flat is then 10 for all three.
@@ -88,7 +88,8 @@ is quoted there, in a commit of its own, before anything changes for it.
   which burns ten seconds and lights a dark room a little for whoever holds it;
   by a mannequin, under a price tag with the fine, it sets it alight (`light`)
   as well. A burning match is thrown away once it has lit something, or at the
-  end of its ten seconds, or with `X`, which puts an unlit one back in the box.
+  end of its ten seconds, or with its box's number key, which puts an unlit one
+  away.
 
 Layers: matchbox seeding goes in `features/decor` (it needs the furniture's
 place, and features cannot import each other), read by page and server alike.
@@ -145,7 +146,7 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
   all. `world` makes the real one; everyone else takes it, or one of its parts,
   as an argument, and tests against a stand-in.
 - `@/cube/entities/world`: `Altered` / `alteredBy` / `UNALTERED`, `Purse` /
-  `purseOf`, `priceOf`, `matchboxPriceOf`, `fineOf`.
+  `purseOf`, `priceOf`, `matchesPriceOf`, `fineOf`, `fareOf`, `pocketed`.
 - `@/cube/features/happenings`: `mannequinIn` (who stands in a room now, the
   settled ones included, and the `beat` to settle them by), `showerIn`,
   `SHOWER_FLOOR`, and `happening`'s `mannequins`.
@@ -243,9 +244,9 @@ So five sessions at once, and a builder may start subagents. `death` and
 | looks, death            | `claude/cube-beings-looks`      | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived         |
 | hands                   | `claude/cube-beings-hands`      | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived               |
 | sound                   | `claude/cube-beings-sound`      | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done             |
-| matchboxes              | `claude/cube-beings-boxes`      | `session_016Z4TKpXDAjw8q9uwokudzo` | done at `f8002bd3a`; merging the lead in      |
+| matchboxes              | `claude/cube-beings-boxes`      | `session_016Z4TKpXDAjw8q9uwokudzo` | merged at `6ea4fdbdf`; session archived       |
 | bought rooms on the map | `claude/cube-beings-bought-map` | a subagent of the lead's           | merged at `197dae0c5`                         |
-| cubles being spent      | `claude/cube-beings-spent`      | a subagent of the lead's           | going                                         |
+| cubles being spent      | `claude/cube-beings-spent`      | a subagent of the lead's           | merged at `01580afe8`                         |
 | refuge, the lit match   | `claude/cube-beings-brain`      | brain's                            | merged at `bf8849f9b`; frames to come         |
 | your rooms              | `claude/cube-beings-rooms`      | `session_016Z4TKp6iWNkAS7mPG2T87q` | merged at `487e2a5d9`; session archived       |
 | sins                    | the lead's own                  | the lead                           | merged at `a1685670e`                         |
@@ -324,6 +325,13 @@ So five sessions at once, and a builder may start subagents. `death` and
   mannequin may stand within a tenth of a side of the middle, where one arrives.
   The menu loads the walk's renderer with it (`cube-start.tsx` imports
   `CubeCanvas` outright); a lazy import would lighten it.
+- Since `01580afe8`: what one pays drops off the balance where the price was
+  read; a gain shows nothing, the gift's own line naming it.
+- Since `6ea4fdbdf`: matchboxes of one's own, one to a number key. The preview's
+  36 rows went through the migration whole, tried first on a local Worker woken
+  on a copy of them. Which rooms hold a find, and where, is as it was, so the
+  finder's timetable stands; two in three of them are loose matches, which need
+  a matchbox to be put in.
 - In flight: the rehearsal brought up to these rules, a film of the new attack,
   the noun "hunter" renamed to "avenger" in the code by `brain`, last.
 - **What comes and goes in a room stays as it is.** A room that kept its

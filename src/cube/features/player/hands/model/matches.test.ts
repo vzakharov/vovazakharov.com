@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
+import type { Find } from '@/cube/entities/world';
 
-import { askedOf, type Find, type Player, standingAt } from '../../body';
+import { askedOf, boxOut, type Player, standingAt } from '../../body';
 import { type Around, NONE_AROUND, play } from '../../play';
 import { allOpen, FRAME, room, use } from '../../play.test-kit';
 import { glowOf } from './glow';
@@ -11,12 +12,14 @@ import { handsOf } from './hands';
 import {
   acted,
   beside,
+  BOX,
   cuesOf,
   held,
   holds,
   lastOf,
   lit,
   order,
+  OTHER_BOX,
   struck,
   through,
   withMannequin,
@@ -27,6 +30,7 @@ const matchbox: Find = {
   at: [0.4, 0.16, 0.5],
   yaw: 0.4,
   as: 'matchbox',
+  matches: 2,
 };
 const stagesOf = (played: readonly Player[]): string[] => {
   const stages = played.flatMap(({ act }) =>
@@ -38,7 +42,7 @@ const stagesOf = (played: readonly Player[]): string[] => {
 const withBox: Around = { ...NONE_AROUND, find: matchbox };
 const withMatch: Around = {
   ...NONE_AROUND,
-  find: { ...matchbox, as: 'match' },
+  find: { ...matchbox, as: 'matches' },
 };
 
 describe('taking a find', () => {
@@ -59,7 +63,7 @@ describe('taking a find', () => {
     assert.deepEqual(played.at(-1)?.pose, beside.pose);
   });
 
-  it('opens it on one match, and shuts it', () => {
+  it('opens it on the matches in it, and shuts it', () => {
     const played = acted(withBox, () => ({ told: 'done' }));
     const matchSeen = played.map((player) => holds(handsOf(player), 'wood'));
     const [first, last] = [
@@ -71,7 +75,7 @@ describe('taking a find', () => {
     assert.ok(last < played.length - 10, 'shut before it is put away');
   });
 
-  it('is of a match alone where the player has a box', () => {
+  it('is of loose matches with no box to them', () => {
     const played = acted(withMatch, () => ({ told: 'done' }));
     assert.deepEqual(stagesOf(played), ['reaching', 'asking', 'raising']);
     assert.ok(played.every((player) => !holds(handsOf(player), 'paper')));
@@ -162,9 +166,61 @@ describe('a match in the hands', () => {
     assert.equal(after.thrown?.was.state, 'out');
   });
 
-  it('leaves the hands too full to take a thing', () => {
-    const next = play(held, use, FRAME, allOpen, null, withBox);
+  it('leaves the hands too full to take a thing once struck', () => {
+    const next = play(lit, use, FRAME, allOpen, null, withBox);
     assert.equal(next.act, null);
+  });
+
+  it('lets a find be taken before that, its box out of the way meanwhile', () => {
+    const played = acted(withMatch, () => ({ told: 'done' }), held);
+    assert.deepEqual(stagesOf(played), ['reaching', 'asking', 'raising']);
+    assert.ok(played.some(({ match }) => match?.handsUp === 0));
+    assert.ok(played.every(({ match }) => match?.state === 'fresh'));
+    const after = lastOf(through(lastOf(played), 1));
+    assert.equal(after.match?.handsUp, 1);
+    assert.equal(after.match.box, BOX);
+  });
+});
+
+/** `from` with the box of a key pressed, `seconds` on. */
+const keyed = (from: Player, box: string, seconds = 1.2) =>
+  lastOf(through(play(from, order({ box }), FRAME, allOpen, null), seconds));
+
+describe('one matchbox after another', () => {
+  it('puts the box away at a second press of its key, and swaps it at another’s', () => {
+    assert.equal(keyed(held, BOX).match, null);
+    const swapped = keyed(held, OTHER_BOX);
+    assert.equal(swapped.match?.box, OTHER_BOX);
+    assert.equal(swapped.match.handsUp, 1);
+    assert.equal(swapped.thrown, null);
+  });
+
+  it('throws a burning match first', () => {
+    assert.notEqual(keyed(lit, BOX, 0.4).thrown, null);
+    assert.equal(keyed(lit, BOX).match, null);
+    const swapped = keyed(lit, OTHER_BOX);
+    assert.equal(swapped.match?.box, OTHER_BOX);
+    assert.equal(swapped.match.state, 'fresh');
+  });
+
+  it('keeps a box that is asked for again on its way down', () => {
+    const going = keyed(held, OTHER_BOX, 0.2);
+    assert.equal(boxOut(going.match), OTHER_BOX);
+    const back = keyed(going, BOX);
+    assert.equal(back.match?.box, BOX);
+    assert.equal(back.match.handsUp, 1);
+  });
+
+  it('strikes nothing of an empty one, but slides it open', () => {
+    const none = { isEmpty: true };
+    const empty = lastOf(through(held, 0.1, none));
+    assert.equal(empty.match?.state, 'empty');
+    assert.ok(holds(handsOf(empty), 'paper'));
+    assert.ok(!holds(handsOf(empty), 'wood'));
+    const tried = play(empty, { ...use, ...none }, FRAME, allOpen, null);
+    assert.equal(tried.match?.state, 'empty');
+    assert.deepEqual(tried.cues, [{ cue: 'matchbox' }]);
+    assert.equal(lastOf(through(tried, 0.1)).match?.state, 'fresh', 'filled');
   });
 });
 

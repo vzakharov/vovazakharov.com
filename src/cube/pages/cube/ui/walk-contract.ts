@@ -1,9 +1,10 @@
 import type { Held, Signed, SignKind } from '@/cube/entities/world';
-import type { InHand, MatchOrder, Said } from '@/cube/features/player';
+import type { MatchOrder, Said } from '@/cube/features/player';
 
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import type { CubeScene } from './cube-scene-contract';
 import type { PillPrompt } from './pill-prompt';
+import type { BoxHooks } from './use-matchboxes';
 import type { Deathly } from './walk-death';
 
 /**
@@ -14,7 +15,7 @@ export type Way = 'wake' | 'climb' | 'gone' | 'run' | 'answer' | 'hang-up';
 
 /**
  * The scene walked, which a button on screen can answer a question in, and the
- * page order a match in.
+ * page order a matchbox in.
  */
 export type Walk = CubeScene & {
   answer: (said: Said) => void;
@@ -34,7 +35,8 @@ export type Scripted = {
  * whether the body answers the controls, neither asleep nor in a scene.
  */
 export type Hooks = Scripted &
-  Deathly & {
+  Deathly &
+  BoxHooks & {
     setFloor: (n: number | null) => void;
     setFailure: (error: Error) => void;
     setMissing: (missing: boolean) => void;
@@ -42,8 +44,6 @@ export type Hooks = Scripted &
     setDoor: (faced: boolean) => void;
     setWay: (way: Way | null) => void;
     setFree: (free: boolean) => void;
-    /** Hears how the match in the hands is, null where there is none. */
-    setMatch: (state: InHand['state'] | null) => void;
     open: (offer: Signed) => void;
     /** Hears a press that takes an account, by a player without one. */
     signIn: () => void;

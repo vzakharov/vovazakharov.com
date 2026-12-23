@@ -23,7 +23,7 @@ type HintProps = WithCubles &
     /** A question's answers, each named by its key or by what it does. */
     answers: Record<Said, string>;
     onAnswer: (said: Said) => void;
-    /** Hears that the player is done with the match in their hands. */
+    /** Hears that the player is done with the matchbox in their hands. */
     onAway: () => void;
   };
 

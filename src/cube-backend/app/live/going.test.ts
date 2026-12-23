@@ -113,8 +113,11 @@ async function hunted() {
   world.clock.now = at;
   const anna = await owner(world, 10 * FARE);
   await anna.ask({ do: 'take', room: '20/3/3' });
-  await anna.ask({ do: 'strike' });
-  assert.equal(await anna.ask({ do: 'light', room: '20/3/3' }), null);
+  await anna.ask({ do: 'strike', box: '20/3/3' });
+  assert.equal(
+    await anna.ask({ do: 'light', room: '20/3/3', box: '20/3/3' }),
+    null,
+  );
   return { world, anna };
 }
 
@@ -141,7 +144,7 @@ it('is shut while a hunter stands by, but for a match lit, and asking is no step
   assert.deepEqual(back.news('death'), []);
   // Nor is a step anybody's end by the light of a match.
   assert.equal(await back.ask({ do: 'take', room: '20/4/3' }), null);
-  assert.equal(await back.ask({ do: 'strike' }), null);
+  assert.equal(await back.ask({ do: 'strike', box: '20/4/3' }), null);
   assert.equal(await back.ask(go), null);
 });
 

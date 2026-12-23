@@ -1,8 +1,4 @@
 /** What any rehearsal waits for and says. */
-import type { News } from '@/cube/shared/backend-protocol';
-
-import type { PlayerPage } from './rehearsal-rig';
-
 import { poll } from '@/kernel/scripts/lib/poll';
 
 /** When the world's clock starts in every rehearsal. */
@@ -14,18 +10,6 @@ const SCENE_MS = 180_000;
 export const say = (line: string): void => {
   process.stdout.write(`${line}\n`);
 };
-
-/** All `page` has heard of one kind of news. */
-export async function newsOf<Kind extends News['news']>(
-  page: PlayerPage,
-  kind: Kind,
-) {
-  const heard = await page.heard();
-  return heard.filter(
-    (said): said is Extract<News, { news: Kind }> =>
-      'news' in said && said.news === kind,
-  );
-}
 
 /** Resolves once `isSo`, or fails with `missing`. */
 export const once = async (

@@ -5,15 +5,16 @@ import {
   lyingAt,
   MATCH,
   type MatchAt,
-  matchAt,
   MATCHBOX,
   type MatchboxAt,
   matchboxQuads,
+  matchesAt,
   matchQuads,
   minus,
   plus,
   type Pose,
   type Quad,
+  roomKey,
   times,
   unit,
   type Vec3,
@@ -24,6 +25,7 @@ import {
   flickOf,
   foundOf,
   type InHand,
+  isUnstruck,
   outOf,
   type Player,
   rise,
@@ -34,6 +36,7 @@ import {
 import { type Axes, CM, inAxes } from '../../hand';
 import { flameOf, flameQuads, PUFF, smokeQuads, sparkQuads } from './flame';
 import { RAISED_ELBOW, SHOULDER } from './held';
+import { labelOf } from './label-of';
 import {
   acrossPinch,
   blended,
@@ -81,6 +84,9 @@ const ON_BOX = shutAround(MATCHBOX.tall / CM);
 
 /** How far up its stick a match is pinched, in room sides. */
 const MATCH_GRIP = 0.0032;
+
+/** How far to the side of upright each of several matches held together points past the last. */
+const FANNED = 0.22;
 
 /** Seconds the fingers take to open once they let go of a match. */
 const OPENS = 0.07;
@@ -156,18 +162,20 @@ export function pocketingHand(
   const { out, shut, up, down, isHeld, helping, drawn } = foundOf(act);
   const { find } = act;
   const isBox = find.as === 'matchbox';
-  const [lyingBox, lyingMatch] = [lyingAt(find), matchAt(find)];
+  const [lyingBox, loose] = [lyingAt(find), matchesAt(find, find.matches)];
+  const [lyingMatch] = loose.slice(Math.floor(loose.length / 2));
   const shoulder = from(SHOULDER);
   /** Where the hand takes hold: a box's near edge, a match's stick by its tail. */
-  const hold = isBox
-    ? plus(
-        lyingBox.centred,
-        times(
-          squared(minus(shoulder, lyingBox.centred), lyingBox.labelward),
-          BOX_OUT * CM * 0.8,
-        ),
-      )
-    : plus(lyingMatch.tail, times(lyingMatch.pointing, MATCH_GRIP));
+  const hold =
+    isBox || lyingMatch === undefined
+      ? plus(
+          lyingBox.centred,
+          times(
+            squared(minus(shoulder, lyingBox.centred), lyingBox.labelward),
+            BOX_OUT * CM * 0.8,
+          ),
+        )
+      : plus(lyingMatch.tail, times(lyingMatch.pointing, MATCH_GRIP));
   const raised = blended(from(BEFORE_EYES), from(POCKET), down);
   const at = blended(blended(from(POCKET), hold, out), raised, up);
   const coming: Coming = {
@@ -179,12 +187,18 @@ export function pocketingHand(
   if (!isHeld) return quads;
   const axes = comingAxes(coming);
   if (!isBox) {
-    const held = pinched(at, axes, view.up, scale);
-    const shown = matchBetween(lyingMatch, held, up);
-    return [...quads, ...matchQuads(shown, 1, room)];
+    const fanned = loose.map((lies, i) => {
+      const lean = (i - (loose.length - 1) / 2) * FANNED;
+      const way = plus(view.up, times(view.right, lean));
+      return matchBetween(lies, pinched(at, axes, way, scale), up);
+    });
+    return [...quads, ...fanned.flatMap((each) => matchQuads(each, 1, room))];
   }
   const shown = boxBetween(lyingBox, inHand(at, axes, scale, view), up);
-  const boxes = matchboxQuads(shown, 1, room, drawn);
+  const boxes = matchboxQuads(shown, 1, room, labelOf(roomKey(find.room)), {
+    drawn,
+    holds: find.matches,
+  });
   if (helping === 0) return [...quads, ...boxes];
   /** The drawer's far end, which the left hand has hold of. */
   const end = plus(
@@ -210,7 +224,7 @@ export function matchPlaced(pose: Pose, act: Player['act'], held: InHand) {
   const { state, caughtFor, handsUp } = held;
   const { poise: towardsBox, drawn } = strokeOf(held);
   const [up, poise] = [rise(handsUp, 0, 1), rise(towardsBox, 0, 1)];
-  const isStruck = state !== 'fresh' && state !== 'struck';
+  const isStruck = !isUnstruck(held) && state !== 'struck';
   // The box is done with once the match has flared.
   const boxUp = up * (1 - rise(caughtFor, 0.35, 0.85));
   /** As the eye has it, `share` of the way up from out of sight, at rest under where a match is struck. */
@@ -289,7 +303,7 @@ export function matchPlaced(pose: Pose, act: Player['act'], held: InHand) {
   };
 }
 
-/** Both hands of `player`, a body with the match `held` in them, and what they hold. */
+/** The hands of `player`, a body with the box and the match `held` in them, and what they hold: the left alone, where the box is empty. */
 export function matchHands(player: Player, held: InHand): Quad[] {
   const { pose, act } = player;
   const { n, x, y, scale } = pose;
@@ -298,13 +312,16 @@ export function matchHands(player: Player, held: InHand): Quad[] {
   const { state, stateFor: since, caughtFor, burnt } = held;
   const seen = { facing: viewOf(pose), room };
   const flameFoot = burningAt(match, scale, burnt);
-  return [
-    ...(box === null
+  const boxed =
+    box === null
       ? []
       : [
           ...pinchingHand(box.coming, ON_BOX, scale, room),
-          ...matchboxQuads(box.at, scale, room),
-        ]),
+          ...matchboxQuads(box.at, scale, room, labelOf(held.box)),
+        ];
+  if (state === 'empty') return boxed;
+  return [
+    ...boxed,
     ...pinchingHand(
       coming,
       state === 'thrown' ? 1 - rise(since, 0, OPENS) : 1,

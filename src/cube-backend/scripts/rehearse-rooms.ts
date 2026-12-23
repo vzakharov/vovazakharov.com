@@ -26,7 +26,8 @@ import {
 } from '@/cube/entities/world';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 
-import { FROM, newsOf, once, say } from './lib/rehearsal-cues';
+import { FROM, once, say } from './lib/rehearsal-cues';
+import { newsOf } from './lib/rehearsal-heard';
 import { eyeBy, forSaleAmong, settingsOf } from './lib/rehearsal-places';
 import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
 

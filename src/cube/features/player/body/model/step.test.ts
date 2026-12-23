@@ -39,9 +39,11 @@ const still: Input = {
   running: false,
   use: false,
   answer: null,
+  slot: null,
   goTo: null,
   told: null,
   match: null,
+  isEmpty: false,
 };
 const ahead: Input = { ...still, walk: 1 };
 

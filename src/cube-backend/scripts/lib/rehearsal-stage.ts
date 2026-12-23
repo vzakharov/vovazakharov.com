@@ -3,23 +3,25 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 
-import type { Location } from '@/cube/shared/backend-protocol';
 import { themeOf } from '@/cube/entities/theme';
 import type { Pose } from '@/cube/entities/world';
-import { matchboxIn } from '@/cube/features/decor';
+import { findIn } from '@/cube/features/decor';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
-import type { Living } from '@/cube/features/sound';
 
 import type { Life } from '@/cube-backend/features/beings';
 
-import { newsOf, once, say } from './rehearsal-cues';
+import { once, say } from './rehearsal-cues';
+import { beingSeenBy, newsOf } from './rehearsal-heard';
 import { eyeBy, nthIn, settingsOf } from './rehearsal-places';
 import type { Clocked, PlayerPage, Rig } from './rehearsal-rig';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 
-const FRAMES = path.resolve(REPO_ROOT, flag('out') ?? 'tmp/cube/rehearsal');
+export const STAGE_FRAMES = path.resolve(
+  REPO_ROOT,
+  flag('out') ?? 'tmp/cube/rehearsal',
+);
 export const FLOOR = Number(flag('floor') ?? '20');
 
 /** How fast the clock goes in a scene, against the machine's. */
@@ -36,18 +38,6 @@ export const isStandingBy = (life: Life): boolean =>
   life.being.state === 'hunting' &&
   courseEnd(life) - life.plan.course.starts > 3_600_000;
 
-type Seen = Living & { pose: Location };
-
-/** The being as `page` last heard of it, null while it hears of none. */
-export async function beingSeenBy(page: PlayerPage): Promise<Seen | null> {
-  const last = (await page.heard()).findLast(
-    (said) => 'id' in said && said.id.startsWith('being:'),
-  );
-  if (last === undefined || !('id' in last)) return null;
-  const { pose, being } = last;
-  return pose === null || being === undefined ? null : { pose, being };
-}
-
 /** What the scenes are told with: the rig, and a camera numbering its frames. */
 export type Stage = Rig & {
   shoot: (page: PlayerPage, what: string) => Promise<void>;
@@ -55,15 +45,18 @@ export type Stage = Rig & {
   until: (at: number) => Promise<void>;
 };
 
-/** Has whoever `page` is take the match of the `turn`th box on the floor, given the cubles for that and more. */
-export async function tookMatch(
-  { hurry, worldNow, shoot, until }: Stage,
-  page: PlayerPage,
+/** Has a new player take a matchbox, strike a match and light a mannequin, the `turn`th of each on the floor; they stand `at` it. */
+export async function lit(
+  { hurry, worldNow, player, shoot, until }: Stage,
   turn: number,
-): Promise<void> {
+): Promise<{ page: PlayerPage; at: Pose }> {
+  const page = await player();
   const box = nthIn(
     settings,
-    (setting) => matchboxIn(setting, themeOf(FLOOR).decor),
+    (setting) => {
+      const find = findIn(setting, themeOf(FLOOR).decor);
+      return find?.as === 'matchbox' ? find : null;
+    },
     turn,
   );
   await hurry(worldNow(), SLOWLY);
@@ -80,32 +73,18 @@ export async function tookMatch(
   );
   await page.drawn(2);
   await shoot(page, 'the-matchbox');
-  const heard = (await newsOf(page, 'entries')).length;
   await page.press('KeyE');
   await once(
     async () =>
-      (await newsOf(page, 'entries'))
-        .slice(heard)
-        .some(({ entries }) =>
-          entries.some(
-            (entry) =>
-              entry.about === 'player' && (entry.carries.match ?? 0) > 0,
-          ),
+      (await newsOf(page, 'entries')).some(({ entries }) =>
+        entries.some(
+          (entry) => entry.about === 'player' && entry.matchboxes.length > 0,
         ),
-    'The match was never taken',
+      ),
+    'The matchbox was never taken',
   );
   await until(worldNow() + 700);
-  await shoot(page, 'the-match-taken');
-}
-
-/** Has a new player take a match, strike it and light a mannequin, the `turn`th of each on the floor; they stand `at` it. */
-export async function lit(
-  stage: Stage,
-  turn: number,
-): Promise<{ page: PlayerPage; at: Pose }> {
-  const { worldNow, player, shoot, until } = stage;
-  const page = await player();
-  await tookMatch(stage, page, turn);
+  await shoot(page, 'the-matchbox-taken');
   const mannequin = nthIn(
     settings,
     (setting) => {
@@ -119,8 +98,18 @@ export async function lit(
   const { room, found } = mannequin;
   const at = eyeBy(room, mannequinFeet(found.chance), 0.18);
   await page.standAt(at);
-  await page.press('KeyI');
-  await page.click('Take a match');
+  await page.press('Digit1');
+  await until(worldNow() + 1000);
+  // The row fades on the page's clock, which nothing slows.
+  await page.evaluate(
+    'for (const told of document.getAnimations()) { told.pause(); told.currentTime = 500; }',
+    z.unknown(),
+  );
+  await shoot(page, 'the-row');
+  await page.evaluate(
+    'for (const told of document.getAnimations()) told.play();',
+    z.unknown(),
+  );
   await until(worldNow() + 2500);
   await shoot(page, 'the-mannequin');
   await page.press('KeyE');
@@ -190,7 +179,7 @@ export function stageOf(rig: Rig): Stage {
       await page.drawn(8);
       count += 1;
       const number = String(count).padStart(2, '0');
-      await page.shoot(path.join(FRAMES, `${number}-${what}.jpg`));
+      await page.shoot(path.join(STAGE_FRAMES, `${number}-${what}.jpg`));
       const seen = await beingSeenBy(page);
       say(
         seen === null

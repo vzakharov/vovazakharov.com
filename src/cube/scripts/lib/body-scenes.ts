@@ -165,7 +165,7 @@ export const BODY_SCENES: Record<string, BodyScene> = {
     cues: [[9.6, { kind: 'kill' }]],
   },
   matches: {
-    told: 'the box slid open on its one match, a match picked up, twice; two strikes that fail, one that catches, blown out; the gift of the day',
+    told: 'the box slid open on its matches, a match picked up, twice; two strikes that fail, one that catches, blown out; the gift of the day',
     seconds: 15,
     room: CARPETED,
     at: () => ({ beings: [], showers: [] }),

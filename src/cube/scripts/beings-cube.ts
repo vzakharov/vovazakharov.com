@@ -266,6 +266,8 @@ const seen = ({
     ...standingAt(eye),
     match: byMatch
       ? {
+          box: '9/1/3',
+          next: null,
           state: 'lit',
           stateFor: 2,
           caughtFor: 2,

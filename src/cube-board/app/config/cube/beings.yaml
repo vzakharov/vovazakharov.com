@@ -7,16 +7,18 @@ items:
     text: 'Built: the main event. Set a mannequin on fire, and once it has put itself out it comes for you'
   - id: being-img-matchbox
     type: image
-    updated: [2026-12-23T15:25:02.000Z, agent:cube]
+    updated: [2026-12-23T21:30:01.000Z, agent:cube]
     box: [10478, 7920, 626]
     src: images/beings-matchbox.webp
-    text: 'Floor 7. The first one you take is a matchbox with exactly one match in it. From then on every other matchbox looks like a loose match to you, and like a matchbox to everyone who has none'
+    text: 'Floor 6. About one find in three is a matchbox with 1 to 10 matches in it, the rest are loose matches. You pay for every match, so the price tells you how many are inside'
+    fresh: true
   - id: being-img-strike
     type: image
-    updated: [2026-12-23T15:25:03.000Z, agent:cube]
+    updated: [2026-12-23T21:30:02.000Z, agent:cube]
     box: [11134, 7920, 626]
     src: images/beings-strike.webp
-    text: 'Floor 14, mid-strike. You see the fine before you pay it'
+    text: 'Floor 14, just struck. You see the fine before you pay it, and the box in your hand is the very one you found'
+    fresh: true
   - id: being-img-alight
     type: image
     updated: [2026-12-23T15:25:04.000Z, agent:cube]
@@ -58,7 +60,7 @@ items:
     updated: [2026-12-23T18:22:02.000Z, agent:cube]
     box: [10888, 8690, 380, green]
     icon: 🔍
-    text: 'One room in 16 holds a match. It was one in 60, but they’re so hard to spot that Vova guessed he was “just missing most”. A match somebody takes is gone from that room for everyone'
+    text: 'One room in 16 holds a match or a matchbox. It was one in 60, but they’re so hard to spot that Vova guessed he was “just missing most”. A match somebody takes is gone from that room for everyone'
   - id: being-hunt
     type: sticky
     updated: [2026-12-23T15:25:11.000Z, agent:cube]
@@ -130,7 +132,7 @@ items:
     updated: [2026-12-23T18:22:07.000Z, agent:cube]
     box: [13348, 8690, 380, gray]
     icon: 🛠️
-    text: 'Being built: matchboxes as weapons, each painted its own way, on keys 1, 2, 3 and 4, with 1 to 10 matches in them. Then the island: it still stops in the cube’s doorway and looks out at you'
+    text: 'Not built yet: the island. For now it stops in the cube’s doorway and looks out at you'
   - id: being-img-lost-grin
     type: image
     updated: [2026-12-23T15:25:23.000Z, agent:cube]
@@ -175,10 +177,11 @@ items:
     text: 'One stride of the run, in eight frames'
   - id: being-img-inventory
     type: image
-    updated: [2026-12-23T15:25:30.000Z, agent:cube]
+    updated: [2026-12-23T21:30:03.000Z, agent:cube]
     box: [12446, 9320, 626]
     src: images/beings-inventory.webp
-    text: 'What you carry, on I. The balance is in here, not on screen all the time'
+    text: 'Your inventory is an album of matchboxes. Keys 1 to 9 take them out, and 40 matches fit in each'
+    fresh: true
   - id: being-img-sold
     type: image
     updated: [2026-12-23T15:25:31.000Z, agent:cube]
@@ -238,7 +241,7 @@ items:
     updated: [2026-12-23T17:35:15.000Z, agent:cube]
     box: [11708, 10312, 380, green]
     icon: 🧨
-    text: 'A match burns for 10 seconds and is thrown away: after a fire at once, else when it goes out. X gets rid of it sooner, or puts an unlit one back in the box'
+    text: 'A match burns for 10 seconds and is thrown away: after a fire at once, else when it goes out. The box’s number key gets rid of it sooner'
   - id: being-dead
     type: sticky
     updated: [2026-12-23T18:22:05.000Z, agent:cube]
@@ -283,10 +286,11 @@ items:
     text: 'Vova: “I love how what we created explores the topic of consequences. There are no monsters in the labyrinth (at least not currently) -- but you create ones with your actions”'
   - id: being-img-boxes
     type: image
-    updated: [2026-12-23T18:30:01.000Z, agent:cube]
+    updated: [2026-12-23T21:30:04.000Z, agent:cube]
     box: [12774, 10570, 954]
     src: images/beings-boxes.webp
-    text: 'Coming next: twenty matchboxes from twenty rooms. Each room rolls its own picture, pattern, frame and nonsense name. Nobody drew any of them'
+    text: 'Twenty matchboxes from twenty rooms. Each room rolls its own picture, pattern, frame and nonsense name. Nobody drew any of them'
+    fresh: true
   - id: being-img-sin
     type: image
     updated: [2026-12-23T19:08:01.000Z, agent:cube]
@@ -299,6 +303,12 @@ items:
     box: [11148, 11190, 380, orange]
     icon: 🔥
     text: '“Sins to atone”, Vova’s words. The menu and the inventory count everyone you lit who hasn’t killed you yet. They never say where they are. Dying of one atones for it'
+  - id: being-img-spent
+    type: image
+    updated: [2026-12-23T20:08:00.000Z, agent:cube]
+    box: [11558, 11335, 380]
+    src: images/beings-spent.webp
+    text: 'Cubles paid now drop off the balance as you watch, where you’ve just read the price'
   - id: being-avengers
     type: sticky
     updated: [2026-12-23T19:08:03.000Z, agent:cube]
@@ -317,14 +327,12 @@ items:
     box: [12708, 11190, 380, purple]
     icon: 🛡️
     text: 'Nothing can kill you in a room you own. The avenger waits outside the door. A burning match keeps it off for ten seconds, long enough to slip out past it'
-    fresh: true
   - id: being-img-your-rooms
     type: image
     updated: [2026-12-23T19:35:01.000Z, agent:cube]
     box: [13118, 11190, 590]
     src: images/beings-your-rooms.webp
     text: 'Your rooms, in the menu, each drawn live. Going to one costs a tenth of what a room on its floor does. If there is somebody in it, you see them from here'
-    fresh: true
   - id: l-being-jumpscare
     type: line
     updated: [2026-12-23T15:25:32.000Z, agent:cube]
