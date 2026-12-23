@@ -111,9 +111,9 @@ await rehearsed(async (rig) => {
   await page.release('KeyW');
   assert.deepEqual(await newsOf(page, 'death'), []);
 
-  // The match out, a step sets it off.
+  // The match out, a step at it sets it off.
   await until(struck + 10_500);
-  await page.hold('KeyS');
+  await page.hold('KeyW');
   await once(
     async () => (await beingSeenBy(page))?.being.state === 'lunging',
     'It never lunged',
@@ -121,6 +121,6 @@ await rehearsed(async (rig) => {
   say(
     `it lunged ${((worldNow() - struck) / 1000).toFixed(1)} s after it backed off`,
   );
-  await page.release('KeyS');
+  await page.release('KeyW');
   await shoot(page, 'the-match-out');
 });

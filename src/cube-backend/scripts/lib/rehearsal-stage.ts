@@ -19,9 +19,7 @@ import { flag } from '@/kernel/scripts/lib/argv';
 import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 
-const FRAMES = path.resolve(
-  flag('out') ?? path.join(REPO_ROOT, 'tmp/cube/rehearsal'),
-);
+const FRAMES = path.resolve(REPO_ROOT, flag('out') ?? 'tmp/cube/rehearsal');
 export const FLOOR = Number(flag('floor') ?? '20');
 export const FROM = Date.UTC(2026, 11, 23, 12);
 

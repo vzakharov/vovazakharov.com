@@ -189,7 +189,8 @@ export function beingsOf({
     if (isHomeward(life)) return life;
     return wardedOff(life, {
       refuge: quarry !== null && isOwn(by, quarry.room),
-      burns: burnsUntil(by),
+      // The world forgets a strike when it restarts; the row does not.
+      burns: Math.max(life.burns, burnsUntil(by)),
     });
   };
 
