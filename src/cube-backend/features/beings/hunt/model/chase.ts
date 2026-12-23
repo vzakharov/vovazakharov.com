@@ -1,6 +1,12 @@
 import type { Location, WithDeath } from '@/cube/shared/backend-protocol';
 import type { Counted } from '@/cube/shared/lib/clock';
-import { type InRoomOf, parent, roomAt, roomKey } from '@/cube/entities/world';
+import {
+  type InRoomOf,
+  parent,
+  PORTALS,
+  roomAt,
+  roomKey,
+} from '@/cube/entities/world';
 
 import {
   closeBy,
@@ -51,6 +57,7 @@ export function ignited(lit: Lit, now: number): Life {
     stirred: now,
     aimed: null,
     fallen: null,
+    loose: false,
     rests: 0,
   };
 }
@@ -196,6 +203,7 @@ export const isSettling = ({ plan }: Life): boolean =>
 
 /** Whether `life` is after its quarry now. */
 export const isHunting = (life: Life): boolean =>
+  !life.loose &&
   (life.being.state === 'hunting' || life.being.state === 'lunging') &&
   !isHomeward(life);
 
@@ -204,6 +212,15 @@ const settled = (life: Life, now: number): Life =>
   life.being.state === 'lunging'
     ? { ...life, being: { state: 'hunting', since: now } }
     : life;
+
+/** `life` whose quarry another has had by `now`: a hunter leaves off, and one yet to hunt will not begin. */
+export function bereft(life: Life, senses: Senses, now: number): Life {
+  const loose = { ...settled(life, now), loose: true };
+  const at = sampled(life.plan.course, now);
+  return isHunting(life) && isAfoot(at)
+    ? chosen(loose, senses, at, now)
+    : loose;
+}
 
 /**
  * `life` as it is at `now`: every course that has ended since it was last
@@ -237,12 +254,24 @@ export function lookedAt(
   return { life: chosen(settled(life, now), senses, at, now), death: null };
 }
 
+/** Whether a `quarry` is within reach of a wanderer: on its own floor, or on any that portals lead to. */
+function isInReach({ plan }: Life, quarry: Location, now: number): boolean {
+  const { n } = roomAt(quarry.room);
+  return n >= PORTALS.first || n === roomAt(sampled(plan.course, now).room).n;
+}
+
 /** `life` told at `now` where its quarry is, null for out on the island. */
 export function toldOf(life: Life, quarry: Location | null, now: number): Life {
-  const { quarry: was } = life;
+  const { quarry: was, loose } = life;
   const isStep =
     was === null || quarry === null || distance(was, quarry) >= STANDS_BY.step;
-  const told = { ...life, quarry, ...(isStep && { stirred: now }) };
+  const isFound = loose && quarry !== null && isInReach(life, quarry, now);
+  const told = {
+    ...life,
+    quarry,
+    ...(isStep && { stirred: now }),
+    ...(isFound && { loose: false, aimed: null }),
+  };
   if (was === null || quarry === null || was.room === quarry.room) return told;
   const { room } = was;
   const [from, to] = [roomAt(room), roomAt(quarry.room)];

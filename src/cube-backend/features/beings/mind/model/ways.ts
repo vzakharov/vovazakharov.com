@@ -229,3 +229,25 @@ export function roamOn(
   }
   return { course: standing(going.at, going.sets, 1), heading };
 }
+
+/** The seconds of one course of a being that wanders: one nobody sees is looked at no oftener. */
+const WANDERS_FOR = 300;
+
+/** Runs on along `heading`, turned by `drift` after each, as one course of some `WANDERS_FOR` seconds. */
+export function wander(
+  going: Going,
+  heading: number,
+  drift: (run: number) => number,
+): { course: Course; heading: number } {
+  let on = roamOn(going, heading);
+  for (let run = 1; runsFor(on.course) < WANDERS_FOR; run += 1) {
+    const sets = endOf(on.course);
+    const at = sampled(on.course, sets);
+    const { course, heading: left } = roamOn(
+      { ...going, at, sets },
+      on.heading + drift(run),
+    );
+    on = { course: joined(on.course, course), heading: left };
+  }
+  return on;
+}

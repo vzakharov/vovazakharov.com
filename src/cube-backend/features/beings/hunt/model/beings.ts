@@ -17,13 +17,13 @@ import {
 import type { Watched } from '../../mind';
 import { type Rows, rowsIn } from '../../rows';
 import {
+  bereft,
   ignited,
   isHomeward,
   isHunting,
   isSettling,
   type Lit,
   lookedAt,
-  sated,
   toldOf,
 } from './chase';
 
@@ -146,11 +146,12 @@ export function beingsOf({
     return true;
   };
 
-  /** One death answers for every fire its player lit that is hunting by then. */
-  const died = (account: string, death: Death): void => {
-    kill(account, death);
+  /** Only the one that had its quarry is over with them: every other fire of theirs is left to wander. */
+  const died = ({ id: killer, by }: Life, death: Death): void => {
+    kill(by, death);
     for (const life of lives.values()) {
-      if (life.by === account && isHunting(life)) keep(sated(life, death.at));
+      if (life.by !== by || life.id === killer || isHomeward(life)) continue;
+      keep(bereft(life, senses, death.at));
     }
   };
 
@@ -164,7 +165,7 @@ export function beingsOf({
   const bring = (was: Life, now: number): number | null => {
     const { life, death } = lookedAt(was, senses, now, watched, isHeldFor(was));
     if (life !== was) keep(life);
-    if (death !== null) died(life.by, death);
+    if (death !== null) died(life, death);
     const ends = endOf(life.plan.course);
     if (isSettling(life) && ends <= now) {
       // The mannequin first, so no page is without both.

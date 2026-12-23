@@ -59,6 +59,14 @@ describe('risenFrom', () => {
     assert.deepEqual([pose.n, pose.x, pose.y], [8, 3n, 4n]);
   });
 
+  it('faces the board that says the room is theirs', () => {
+    const { pose } = risenFrom(roomAt('9/1/1'), purse('8/3/4'));
+    const { at } = MOUNT;
+    const way = Math.atan2(at.v - pose.v, at.u - pose.u);
+    assert.ok(Math.abs(Math.sin((pose.yaw - way) / 2)) < 1e-9);
+    assert.equal(pose.elevation, 0);
+  });
+
   it('has an address a page can start from', async () => {
     const { pose, hatch, fell } = carriedTo(roomAt('8/3/4'));
     const at = { ...pose };

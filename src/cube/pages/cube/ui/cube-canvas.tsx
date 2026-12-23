@@ -24,13 +24,13 @@ import { AccountDialog, type AccountWorded } from './account-dialog';
 import classes from './cube.module.scss';
 import { onEscape } from './escape';
 import { FrameRate } from './frame-rate';
-import { GiftLine } from './gift-line';
 import { Hint } from './hint';
 import { type HintsCopy, hintsWorded, pressHint } from './hints-worded';
 import { Inventory } from './inventory';
 import type { PillPrompt } from './pill-prompt';
 import type { QualityWay } from './quality';
 import { SaleOffer } from './sale-offer';
+import { ToldLine } from './told-line';
 import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
 import { useAccount } from './use-account';
@@ -61,8 +61,8 @@ type CubeCanvasProps = AccountWorded &
     nowhere: string;
     /** The inventory's words. */
     inventory: (typeof COPY)['inventory'];
-    /** The line said when a day's cubles come in. */
-    gift: string;
+    /** The lines that come up by themselves. */
+    told: (typeof COPY)['told'];
     /** What each part of a touch screen does, shown a while on one. */
     controls: (typeof COPY)['controls'];
     /** Whether the menu is over the walk, which holds the body still. */
@@ -82,7 +82,7 @@ export function CubeCanvas({
   nowhere,
   inventory: inventoryCopy,
   account: accountCopy,
-  gift: giftLine,
+  told: toldCopy,
   controls,
   paused,
   onMenu,
@@ -326,7 +326,12 @@ export function CubeCanvas({
         </div>
       )}
       <FrameRate {...{ passTimes, timing }} />
-      <GiftLine {...{ gift }} copy={giftLine} onSaid={world.thanked} />
+      <ToldLine
+        {...{ gift }}
+        isHome={visit.start?.ashore === null}
+        copy={toldCopy}
+        onThanked={world.thanked}
+      />
       <Atlas {...{ here, touch }} copy={hints.atlas} />
       <Hint
         prompt={offer === null && !inventoryOpen ? matches : null}

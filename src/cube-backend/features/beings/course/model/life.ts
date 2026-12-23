@@ -56,6 +56,8 @@ export const LIFE = z.object({
   /** Where its quarry was when it last chose its way. */
   aimed: LOCATION.nullable(),
   fallen: FALLEN.nullable(),
+  /** Whether it has lost its quarry to another's kill, and wanders till that is within its reach. */
+  loose: z.boolean().default(false),
   /** No lunge before this moment, in milliseconds since the epoch. */
   rests: z.number(),
 });
