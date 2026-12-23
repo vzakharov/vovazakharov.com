@@ -326,8 +326,8 @@ a row, and which routes are busy changes with use. These are the game's inventio
   \item A racer. In the model no spike survives a neuron, chooses its way out,
     overtakes other spikes or turns back: a spike ends at the neuron it reaches,
     and that neuron sends new ones down every wire.
-  \item Arriving at a word. The model has no finish line: in our experiments it
-    picks its likeliest word with the racers' pushes added.
+  \item A finish line. That the winner picks the next word is the game's rule. On
+    its own the model takes its likeliest one.
   \item Collisions. In the model, spikes pass each other without noticing.
   \item White always fills and black always empties. In the model each connection
     has a sign of its own, which can turn a plus spike into a minus one, so enough
@@ -380,9 +380,9 @@ experiments take each word's settled counts.
 In the model, the neurons a racer passes are its MLP neurons, which we call
 \emph{gates}, one per layer. A racer's push is a small extra charge at a gate. It
 tips a gate that was close to sending one more spike, plus or minus, and does
-nothing to one that was not. No racer in the experiments arrives at a word: the
-model takes its likeliest next word with the racers' pushes added. We simulate
-three kinds of push.
+nothing to one that was not. The experiments leave out the finish: where the game
+lets the winner pick the next word, they add the model's likeliest one, worked
+out with the racers' pushes counted in. We simulate three kinds of push.
 \begin{itemize}
   \item \textbf{Well-aimed teams} know which word they want. We take the gradient
     of that word's lead over the likeliest word with respect to every unit's spike
@@ -739,7 +739,9 @@ One small model was tested, with one way of turning it into spikes, on one openi
 phrase and passages of WikiText. Nothing here shows that larger models would
 respond to extra spikes, or be harmed by lessons, in the same way.
 
-All racers are simulated. Aimless ones choose gates by how close these are to
+All racers are simulated, and none of them picks a word: a simulated sentence
+grows by the model's likeliest one, while a winner in the game may well pick
+another. Aimless ones choose gates by how close these are to
 sending a spike and by how much lessons have strengthened them, which people
 cannot see and may not care about, and people will find ways to win that we have
 not thought of. The learning rate, the push of one racer and the size of the crowd
