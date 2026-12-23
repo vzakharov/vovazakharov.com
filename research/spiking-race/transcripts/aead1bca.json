@@ -1,4 +1,9 @@
 {
   "intro": "The second conversation between Vova Zakharov and Claude behind [There's Something Inside Me](https://github.com/vzakharov/vovazakharov.com/pull/317), started 2026-12-23 at 03:37 UTC. In it the paper was retold after Vova's review, and its simulations were rerun so that the winner of a run picks the word. These are the messages as the session's log holds them, through the last update before this copy was made; the log can miss some of Claude's messages between steps. The transcript omits tool logs and Claude's private reasoning. It also holds some housekeeping that has nothing to do with the paper.",
-  "edits": []
+  "edits": [
+    {
+      "line": "hm, what about \"Lessons so far\"? or is it a different thing?",
+      "note": "*[Claude's answer is missing from the log. In short: yes, a different thing. It counts each player's finished runs, second places included, since those teach the model too.]*"
+    }
+  ]
 }
