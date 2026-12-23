@@ -15,6 +15,7 @@ no racer in. `who` teaches:
   strangers  400 well-aimed spikes for a different plausible word every time
 """
 
+from closing import watcher
 from lessons import *
 
 o = options(who="everyone", eta=0.3, seed=1, laps=160, every=10, shut=0.0)
@@ -28,31 +29,8 @@ FAVOURITES = "you me die kill dead love pizza butt God monster alien help out ru
 fond = torch.tensor([word(" " + w) for w in FAVOURITES])
 taste = torch.log(1 / torch.arange(1, len(fond) + 1).float())
 worn = torch.zeros(TOTAL)
-
-# A gate's traffic is the spikes it sends for a word with nobody racing, and its
-# usual traffic what the untaught brain would send for the same words, each
-# averaged over about the last ten. A gate that usually sends hardly any is
-# measured against the average gate instead, or one spike would shut it.
 closed = torch.zeros(TOTAL, dtype=torch.bool)
-now, usual = torch.zeros(TOTAL), torch.zeros(TOTAL)
-weights = [w for q in mlps for w in (q.gate_proj.weight, q.up_proj.weight)]
-untaught = [w.data.clone() for w in weights]
-
-
-def swap_brains():
-    for i, w in enumerate(weights):
-        w.data, untaught[i] = untaught[i], w.data
-
-
-def watch(t, x):
-    """Shut the gates that are too busy to be raced through on lap `t`."""
-    share = max(0.1, 1 / t)
-    now.lerp_(sent(x)[0].abs(), share)
-    swap_brains()
-    usual.lerp_(sent(x)[0].abs(), share)
-    swap_brains()
-    floor = usual[gated].mean().item()
-    closed.copy_(gated & (now > o["shut"] * usual.clamp_min(floor)))
+watch = watcher(o["shut"]) if o["shut"] else None
 
 
 def charge(x):
@@ -164,8 +142,8 @@ def measure(t, taught, bent):
 x, taught, bent = TITLE, 0, 0
 measure(0, 0, 0)
 for t in range(1, o["laps"] + 1):
-    if o["shut"]:
-        watch(t, x)
+    if watch:
+        closed = watch(t, x)
     spiking()
     laid = last(x)[0]
     e, lessons, wanted = lap(t, x)

@@ -33,6 +33,7 @@ runs += [["wear.py", f"who={w}", "eta=.1", f"seed={s}"] for s in SEEDS for w in 
 runs += [["wear.py", f"who={w}", f"shut={k}", f"seed={s}"] for s in SEEDS for k in (1.5, 2, 3, 5) for w in ("everyone", "friends", "strangers")]
 runs += [["route.py", f"eta={eta}", f"seed={s}"] for s in SEEDS for eta in (0.1, 0.3)]
 runs += [["route.py", "way=redrawn", f"seed={s}"] for s in SEEDS]
+runs += [["route.py", f"shut={k}", f"then={then}", f"seed={s}"] for s in SEEDS for k in (1.5, 2, 3, 5) for then in ("stay", "move")]
 runs += [["steer.py", "job=places", f"first={k}"] for k in range(0, 40, 10)]
 runs += [["steer.py", "job=sentence", f"text={t}"] for t in SENTENCES]
 runs += [["steer.py", "job=blind", "count=40", f"seed={s}"] for s in SEEDS]
