@@ -238,7 +238,7 @@ So five sessions at once, and a builder may start subagents. `death` and
 | brain, rehearsal | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | merged at `ba53a7722`; rehearsal handed out |
 | looks, death     | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | merged at `d943618bb`; death handed out     |
 | hands            | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived             |
-| sound            | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | merged at `3057b65d2`; finished             |
+| sound            | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | merged at `3057b65d2`; names on the phone   |
 
 ## DRY notes
 
@@ -260,13 +260,17 @@ So five sessions at once, and a builder may start subagents. `death` and
     the scream and the footsteps are the warning;
   - one room in 60 holds a match, on every floor, five minutes' walk apart: at
     one in 180 nobody would ever see the main event;
+  - a phone that says a name says that of whoever holds the receiver, in one
+    call of five; line, voice and timing are the same for everyone, and signed
+    out there is a hole where the name would be. One fixed name for all would be
+    a stranger's to nearly everybody;
   - every refusal's line is in one place, `denials`, whichever hand it is said
     to;
   - the page keeps a being anywhere within its own floor's reach of the server,
     and a player only in the rooms it watches.
 - Merged since, at `470bb8c10`: a room's number on its sale sign; a ringing
   phone that can be picked up, 147 written lines on it.
-- In flight: death, ledger, rehearsal.
+- In flight: death, ledger, rehearsal, phones that say your name.
 - Until death lands, a player killed stands where they fell and nothing answers
   them, the server holding them dead.
 - The cube board has a zone for all of it
