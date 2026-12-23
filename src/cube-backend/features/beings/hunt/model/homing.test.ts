@@ -9,6 +9,7 @@ import { roomAt, roomKey } from '@/cube/entities/world';
 import { distance, LIFE, type Life } from '../../course';
 import {
   hunterAt,
+  lungingAt,
   NOW,
   type Shown,
   type Stage,
@@ -22,11 +23,17 @@ const DAY = 24 * 60 * 60 * 1000;
 /** Where every hunter here is with its quarry. */
 const KILLS = standsIn({ n: 13, x: 700n, y: 900n });
 
+const QUARRY = { ...KILLS, u: 0.7 };
+
+/** `life`, had it been lit where it `stood`. */
+const litOn = (stood: Location, life: Life): Life => ({
+  ...life,
+  home: { ...pick(stood, 'room'), beat: 3, stood },
+});
+
 /** One about to have its quarry, lit where it `stood`. */
-function killerOf(stood: Location, id = 'one', at = KILLS): Life {
-  const life = hunterAt(at, { ...KILLS, u: 0.7 }, id);
-  return { ...life, home: { ...pick(stood, 'room'), beat: 3, stood } };
-}
+const killerOf = (stood: Location): Life =>
+  litOn(stood, lungingAt(KILLS, QUARRY));
 
 /** Eyes on the rooms of `places` and no others: one seen all the way would have no hunter's door. */
 const seenAt =
@@ -111,7 +118,7 @@ describe('a being that is over with its quarry', () => {
     ];
     const far = standsIn({ n: 13, x: 720n, y: 911n });
     const stage = staged(
-      [killerOf(one), killerOf(two, 'two', far)],
+      [killerOf(one), litOn(two, hunterAt(far, QUARRY, 'two'))],
       seenAt(KILLS, one, two),
     );
     walkedHome(stage, 2);

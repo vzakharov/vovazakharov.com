@@ -189,3 +189,10 @@ export function standing(
     ],
   };
 }
+
+/** `course` broken off at `at`, a moment of it. */
+export function brokenOff(course: Course, at: number): Course {
+  const t = (at - course.starts) / 1000;
+  const marks = course.marks.filter((mark) => mark.t < t);
+  return { ...course, marks: [...marks, markAt(course, t)] };
+}

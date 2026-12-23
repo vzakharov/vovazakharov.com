@@ -3,22 +3,21 @@ import type { Counted } from '@/cube/shared/lib/clock';
 import { type InRoomOf, parent, roomAt, roomKey } from '@/cube/entities/world';
 
 import {
+  closeBy,
   distance,
   endOf,
   feetOf,
-  firstOf,
   FLAILING,
+  isStill,
   type Life,
   LUNGE,
   PACE,
-  route,
-  runsFor,
   sampled,
   SEIZES,
   type Senses,
   standing,
+  STANDS_BY,
   STANDS_OVER,
-  threaded,
   TOUCH,
 } from '../../course';
 import {
@@ -49,6 +48,7 @@ export function ignited(lit: Lit, now: number): Life {
     legs: 0,
     // Whoever strikes a match stands by, until word comes of them elsewhere.
     quarry: feet,
+    stirred: now,
     aimed: null,
     fallen: null,
     rests: 0,
@@ -102,7 +102,8 @@ export function sated(life: Life, now: number): Life {
 
 /**
  * A hunter at `at` with its quarry at arm's length: it has it, or lunges, or
- * stands spent; null where the quarry is not so near, or a wall is between.
+ * stands spent; null where the quarry is not so near, or stands still, or a
+ * wall is between.
  */
 function closing(
   life: Life,
@@ -112,9 +113,11 @@ function closing(
   isHeld: boolean,
 ): Looked | null {
   const { quarry, being, rests, aimed, legs } = life;
-  if (quarry === null || !isAfoot(at)) return null;
-  const far = distance(at, quarry);
   const lunges = being.state === 'lunging';
+  if (quarry === null || !isAfoot(at)) return null;
+  // A lunge once begun has them, whatever they do.
+  if (!lunges && isStill(life, now)) return null;
+  const far = distance(at, quarry);
   const spent = lunges && now - being.since >= 1000 * LUNGE.lasts;
   if (spent) {
     const calm = {
@@ -125,16 +128,15 @@ function closing(
     return { life: stands(calm, at, now, LUNGE.rests), death: null };
   }
   if (far > LUNGE.from * (lunges ? 1.5 : 1)) return null;
-  const [from, to] = [roomAt(at.room), roomAt(quarry.room)];
-  const { steps, whole } = firstOf(route(senses.rolled, from.n, from, to), 2);
-  const isOpen =
-    whole && steps.length <= (from.x !== to.x && from.y !== to.y ? 2 : 1);
-  if (!isOpen) return null;
+  const gait = { ...gaitOf(life), sidesPerSecond: PACE.lunging };
+  const close = closeBy(senses.rolled, at, quarry, gait, now);
+  if (close === null) return null;
+  const { course, isSeen, isInRoom } = close;
   if (now < rests || isHeld) {
     const left = Math.max(0.5, (rests - now) / 1000);
     return { life: stands(life, at, now, left), death: null };
   }
-  if (far <= (lunges && steps.length === 0 ? SEIZES : TOUCH)) {
+  if (far <= (lunges && isInRoom ? SEIZES : TOUCH)) {
     return {
       life: sated(life, now),
       death: { pose: quarry, by: at, at: now },
@@ -143,13 +145,7 @@ function closing(
   if (lunges && aimed !== null && distance(aimed, quarry) < STIRRED) {
     return null;
   }
-  const gait = { ...gaitOf(life), sidesPerSecond: PACE.lunging };
-  const { u, v } = quarry;
-  const course = threaded(at, steps, { u, v }, gait, now);
   // It bares its face to one it sees; past a leaf or a corner it walks on.
-  const isSeen =
-    steps.every(({ hasLeaf }) => !hasLeaf) &&
-    runsFor(course) * PACE.lunging <= LUNGE.straight * far;
   if (!lunges && !isSeen) return null;
   return {
     life: {
@@ -241,19 +237,19 @@ export function lookedAt(
   return { life: chosen(settled(life, now), senses, at, now), death: null };
 }
 
-/** `life` told where its quarry is now, null for out on the island. */
-export function toldOf(life: Life, quarry: Location | null): Life {
+/** `life` told at `now` where its quarry is, null for out on the island. */
+export function toldOf(life: Life, quarry: Location | null, now: number): Life {
   const { quarry: was } = life;
-  if (was === null || quarry === null || was.room === quarry.room) {
-    return { ...life, quarry };
-  }
+  const isStep =
+    was === null || quarry === null || distance(was, quarry) >= STANDS_BY.step;
+  const told = { ...life, quarry, ...(isStep && { stirred: now }) };
+  if (was === null || quarry === null || was.room === quarry.room) return told;
   const { room } = was;
   const [from, to] = [roomAt(room), roomAt(quarry.room)];
-  if (from.n === to.n) return { ...life, quarry };
+  if (from.n === to.n) return told;
   const fell = to.n > 1 && roomKey(parent(to)) === room;
   return {
-    ...life,
-    quarry,
+    ...told,
     fallen: fell ? { room, into: quarry.room } : null,
   };
 }

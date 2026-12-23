@@ -18,7 +18,7 @@ import type { InHand } from '@/cube/features/player';
 import type COPY from '../config/messages/en.json';
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import { PLAY_QUERY } from '../lib/play';
-import { fallenAt } from '../lib/rising';
+import { backFrom, fallenAt } from '../lib/rising';
 import { type Start, startOf, writeNowhere } from '../lib/start';
 import { AccountDialog, type AccountWorded } from './account-dialog';
 import classes from './cube.module.scss';
@@ -143,8 +143,11 @@ export function CubeCanvas({
   const purchase = usePurchase(denials);
   const sceneRef = useRef<Walk | null>(null);
   const putAway = usePutAway(sceneRef, isHeld);
-  /** The walk under way: from `start`, or, given none, from its URL. */
-  const [visit, setVisit] = useState<{ start: Start | null }>({ start: null });
+  /** The walk under way: from `start`, or, given none, from its URL; `opens`, the page's first. */
+  const [visit, setVisit] = useState<{ start: Start | null; opens: boolean }>({
+    start: null,
+    opens: true,
+  });
   // Stable, so the meter's window does not restart on every render here.
   const passTimes = useCallback(
     () => sceneRef.current?.passTimes() ?? null,
@@ -206,10 +209,12 @@ export function CubeCanvas({
     let live = true;
     const starting = async (): Promise<Start | null> => {
       if (visit.start !== null) return visit.start;
-      const death = world.death();
-      return death === null
-        ? startOf(query, globalThis.location.hash.slice(1))
-        : fallenAt(death);
+      const { death, left } = world.told();
+      if (death !== null) return fallenAt(death);
+      const start = await startOf(query, globalThis.location.hash.slice(1));
+      return start === null || left === null || !visit.opens
+        ? start
+        : backFrom(start, left);
     };
     starting()
       .then(async (start) => {
@@ -247,7 +252,7 @@ export function CubeCanvas({
             setDying,
             rise: (from) => {
               writeNowhere();
-              setVisit({ start: from });
+              setVisit({ start: from, opens: false });
             },
           },
         );
@@ -257,7 +262,7 @@ export function CubeCanvas({
       .catch(setFailure);
     // Back from a portal's far side leads to where the walk went through it.
     const revisit = (): void => {
-      setVisit({ start: null });
+      setVisit({ start: null, opens: false });
     };
     globalThis.addEventListener('popstate', revisit);
     return () => {

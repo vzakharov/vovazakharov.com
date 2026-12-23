@@ -306,8 +306,8 @@ So five sessions at once, and a builder may start subagents. `death` and
 - Decided while wiring:
   - the map shows players and no beings: a hunter on it would be a warning, and
     the scream and the footsteps are the warning;
-  - one room in 60 holds a match, on every floor, five minutes' walk apart: at
-    one in 180 nobody would ever see the main event;
+  - one room in 16 holds a match, on every floor: at one in 60 Vova walked past
+    most without seeing them;
   - a phone that says a name says that of whoever holds the receiver, in one
     call of five; line, voice and timing are the same for everyone, and signed
     out there is a hole where the name would be. One fixed name for all would be

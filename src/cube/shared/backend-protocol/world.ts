@@ -96,6 +96,8 @@ export const NEWS = z.discriminatedUnion('news', [
      * player who has had all of a month's.
      */
     giftsFrom: z.number().optional(),
+    /** Where the player left, where a being that hunts them stands by. */
+    left: LOCATION.optional(),
   }),
   z.object({ news: z.literal('entries'), entries: ENTRIES }),
   z.object({ news: z.literal('death'), death: DEATH }),

@@ -1,4 +1,5 @@
 export {
+  brokenOff,
   type Course,
   endOf,
   feetOf,
@@ -7,7 +8,7 @@ export {
   standing,
 } from './model/course';
 export { doorsAt } from './model/doors';
-export { LIFE, type Life, type Plan } from './model/life';
+export { isStill, LIFE, type Life, type Plan } from './model/life';
 export {
   DOUSING,
   FLAILING,
@@ -15,6 +16,7 @@ export {
   LUNGE,
   PACE,
   SEIZES,
+  STANDS_BY,
   STANDS_OVER,
   TOUCH,
 } from './model/pace';
@@ -33,10 +35,12 @@ export {
   type ShowerIn,
   type WithSenses,
 } from './model/senses';
+export { closeBy } from './model/sight';
 export {
   type AtTempo,
   distance,
   DOOR_MIDDLE,
   type Gait,
+  headingTo,
   threaded,
 } from './model/thread';

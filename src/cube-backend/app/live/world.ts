@@ -10,6 +10,7 @@ import {
   type Denial,
   type Entry,
   type Ledger,
+  type Location,
   MOVEMENT,
   type Movement,
   type News,
@@ -267,6 +268,15 @@ export class World {
     });
   }
 
+  /** Where `account` left, where a being hunts it and no other page of its has it walking. */
+  #left(account: string): { left?: Location } {
+    if (this.#players.get(account)?.at || !this.#beings.isHunted(account)) {
+      return {};
+    }
+    const place = this.#ledger.placeOf(account);
+    return place === null || place.ashore ? {} : { left: place.pose };
+  }
+
   async #hello(
     guest: Guest,
     { ask, session, since }: Extract<Command, { do: 'hello' }>,
@@ -296,6 +306,7 @@ export class World {
         body: guest.id,
         session: renewed,
         ...this.#gift(account, at),
+        ...this.#left(account),
       });
     }
     const entries = this.#ledger.toldTo(account, since);
@@ -339,16 +350,18 @@ export class World {
     if (player.mover === guest) player.mover = null;
     if (player.guests.size > 0) return;
     this.#players.delete(account);
-    if (player.at === null) return;
-    this.#ledger.keepPlace(account, player.at);
-    this.#whereabouts(account, player.at);
+    const { at } = player;
+    if (at === null) return;
+    this.#commit(() => {
+      this.#ledger.keepPlace(account, at);
+      this.#whereabouts(account, at);
+      this.#beings.parted(account);
+    });
     this.tick();
   }
 
   #whereabouts(account: string, { pose, ashore }: Place): void {
-    this.#commit(() => {
-      this.#beings.whereabouts(account, pose, this.#parts.clock(), ashore);
-    });
+    this.#beings.whereabouts(account, pose, this.#parts.clock(), ashore);
   }
 
   #move(guest: Guest, movement: Movement): void {
@@ -364,11 +377,13 @@ export class World {
       player.at = at;
       player.mover = guest;
       const now = this.#parts.clock();
-      if (crossed && now - player.keptAt >= PLACE_KEPT_MS) {
-        player.keptAt = now;
-        this.#ledger.keepPlace(account, at);
-      }
-      this.#whereabouts(account, at);
+      this.#commit(() => {
+        if (crossed && now - player.keptAt >= PLACE_KEPT_MS) {
+          player.keptAt = now;
+          this.#ledger.keepPlace(account, at);
+        }
+        this.#whereabouts(account, at);
+      });
     }
     if (crossed || watch !== undefined) this.tick();
   }

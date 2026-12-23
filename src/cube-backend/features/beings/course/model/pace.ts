@@ -26,6 +26,22 @@ export const LUNGE = {
   rests: 2,
 } as const;
 
+/**
+ * A quarry that stands still is not lunged at: a hunter comes to just short of
+ * a lunge and stands there, until the first step they take.
+ */
+export const STANDS_BY = {
+  /** The seconds without a step that make a quarry still: a walk is told of ten times a second. */
+  still: 0.5,
+  /** Room sides of a step at the least; less is an address rounded, as whoever comes back by one stands. */
+  step: 0.004,
+  /** Room sides from its quarry where it stands: the first of its own, by its berth, that has them in sight, or the `near`. */
+  far: [0.8, 0.55],
+  near: 0.45,
+  /** The seconds it stands before it looks round unprompted. */
+  stands: 86_400,
+} as const;
+
 /** Room sides between two bodies' middles at which one has hold of the other. */
 export const TOUCH = 0.16;
 

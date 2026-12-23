@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { BEING, LOCATION, WAY_THROUGH } from '@/cube/shared/backend-protocol';
 
 import { COURSE } from './course';
+import { STANDS_BY } from './pace';
 
 const { room: ROOM } = LOCATION.shape;
 
@@ -50,6 +51,8 @@ export const LIFE = z.object({
   legs: z.number().int().nonnegative(),
   /** Where its quarry is, null while that is out on the island; its stand once it is homing. */
   quarry: LOCATION.nullable(),
+  /** When its quarry was last heard to have taken a step, in milliseconds since the epoch. */
+  stirred: z.number().default(0),
   /** Where its quarry was when it last chose its way. */
   aimed: LOCATION.nullable(),
   fallen: FALLEN.nullable(),
@@ -58,3 +61,7 @@ export const LIFE = z.object({
 });
 
 export type Life = z.infer<typeof LIFE>;
+
+/** Whether the quarry of `life` stands still at `now`, as far as it has heard. */
+export const isStill = ({ stirred }: Life, now: number): boolean =>
+  now - stirred >= 1000 * STANDS_BY.still;

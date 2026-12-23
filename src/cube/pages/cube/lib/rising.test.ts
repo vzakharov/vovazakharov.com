@@ -8,8 +8,9 @@ import {
   type Purse,
   roomAt,
 } from '@/cube/entities/world';
+import { arrivedOn, EYE_HEIGHT } from '@/cube/features/player';
 
-import { carriedTo, nearestRoom, risenFrom } from './rising';
+import { backFrom, carriedTo, nearestRoom, risenFrom } from './rising';
 
 const nearest = (from: string, ...rooms: string[]) =>
   nearestRoom(
@@ -68,5 +69,58 @@ describe('risenFrom', () => {
     });
     const address = await decodeAddress(planted, fragment);
     assert.deepEqual([address?.at.x, address?.at.y], [3n, 4n]);
+  });
+});
+
+describe('backFrom', () => {
+  const left = {
+    room: '20/300/400',
+    u: 0.31,
+    v: 0.72,
+    yaw: 2,
+    eyeAbove: 0.2,
+    scale: 0.5,
+  };
+  const spot = { u: 0.31, v: 0.72, yaw: 2, eyeAbove: EYE_HEIGHT, scale: 1 };
+
+  it('starts whoever has no address on the spot they left, awake and on their feet', () => {
+    const shore = { ...carriedTo(arrivedOn(1)), ashore: 'awake' as const };
+    const start = backFrom(shore, left);
+    assert.equal(start.ashore, null);
+    assert.deepEqual(start.pose, {
+      n: 20,
+      x: 300n,
+      y: 400n,
+      elevation: 0,
+      ...spot,
+    });
+  });
+
+  it('puts an address that lags a stride behind on the very spot, keeping its hatch', () => {
+    const start = carriedTo({ n: 20, x: 301n, y: 400n });
+    const hatch = { x: 1n, y: 2n };
+    const back = backFrom({ ...start, hatch }, left);
+    assert.equal(back.pose.x, 300n);
+    assert.equal(back.pose.u, 0.31);
+    assert.deepEqual(back.hatch, hatch);
+  });
+
+  it('goes back to the spot of a floor cheated to, and to no other floor of its own accord', () => {
+    const cheated = { hatch: null, resumable: false, ashore: null };
+    const back = backFrom({ ...cheated, pose: arrivedOn(20) }, left);
+    assert.equal(back.pose.x, 300n);
+    assert.equal(back.resumable, false);
+    const other = { ...cheated, pose: arrivedOn(13) };
+    assert.equal(backFrom(other, left), other);
+  });
+
+  it('follows an address that leads elsewhere', () => {
+    for (const room of [
+      { n: 20, x: 320n, y: 400n },
+      { n: 13, x: 300n, y: 400n },
+    ]) {
+      const start = carriedTo(room);
+      assert.equal(backFrom(start, left), start);
+    }
   });
 });

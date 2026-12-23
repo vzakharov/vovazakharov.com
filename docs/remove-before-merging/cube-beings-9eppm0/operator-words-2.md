@@ -127,3 +127,48 @@ After more play, with the thrown match and the dashing on the preview:
 
 (Answered: on foot up to 200 rooms' walk, past that by a portal, coming out of
 the one nearest them where nobody watches it go in.)
+
+> also a thought, for the board maybe: I love how what we created explores the
+> topic of consequences. There are no monsters in the labyrinth (at least not
+> currently) -- but you create ones with your actions.
+
+> oh, one more question: if one hunter kills me, will others (if any) still be
+> following me?
+
+(Answered: no, one death answers for all that hunt; one still burning is not
+hunting yet, and will come.)
+
+> side question: on `main`, if I open the game, does "continue" return me to
+> where I've finished?
+
+(Answered: no, it only skips the waking and starts on the beach; the page's
+address is what remembers.)
+
+> > Every hunter already chasing you will stop at once, since one death clears
+> > all debts
+>
+> let's change this; make them wander aimlessly until you're within their reach,
+> e.g. on floor 6 or below (because they can't get to 5)
+
+(They can get to 5 today, by the holes; told, and asked whether floors 1 to 5
+are to be safe from them.)
+
+> let's make matches more frequent: they're so hard to spot with naked eye that
+> I guess I"m just missing most. Let's make it once in 16 or so
+
+> another "btw", does deploying a new preview delete existing hunters?
+
+(Answered: no, only a reset of the world does.)
+
+> a small side one: let's mark purchased rooms on the map somehow
+
+> anther small one: when cubles are spent, there should be some visual
+> indication showing this as usually in games
+
+> > Every hunter already chasing you will stop at once
+>
+> and (before we implement differently), what will they do next? just stop?
+>
+> side question, in "cheated_to" mode, does any of this work?
+
+> btw, I just "died", and I don't think the game started, I just popped up in a random location (this is unrelated to cheated_to, I wasn't using it)

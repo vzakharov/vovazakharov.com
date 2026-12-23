@@ -36,10 +36,10 @@ const LEFT_ON: ReadonlySet<Thing> = new Set<Thing>([
 ]);
 
 /**
- * How many rooms there are to one that holds a matchbox, on every floor: five
- * minutes' walk, at five seconds a room, for the single match in it.
+ * How many rooms there are to one that holds a matchbox, on every floor. It is
+ * small enough to be missed more often than seen, so few of them are found.
  */
-export const ONE_ROOM_IN = 60;
+export const ONE_ROOM_IN = 16;
 
 /** How many spots are tried on a room's things, and then on its floor. */
 const TRIES = 8;
@@ -52,6 +52,9 @@ const STUCK_ON = 0.004 / ROOM_METRES;
 
 /** How far over what it lies on a matchbox is drawn, clear of depth fighting. */
 const LIFT = 0.0005 / ROOM_METRES;
+
+/** How far off the walls the floor for one ends: its striking sides stand proud of it. */
+const OFF_WALLS = 0.001 / ROOM_METRES;
 
 const unitRoll = roll.uniform(0, 1);
 
@@ -73,9 +76,10 @@ const Rolls = roll.struct({
 /** What a matchbox may lie on, and all that may stand over it there. */
 type Top = { quad: Quad; thing: readonly Quad[] };
 
-/** A room's floor, wall face to wall face, under `over`. */
+/** A room's floor, all but wall face to wall face, under `over`. */
 function floorUnder({ room }: Setting, over: readonly Quad[]): Top {
-  const [from, to] = [INSIDE.least[0], INSIDE.most[0]];
+  const from = INSIDE.least[0] + OFF_WALLS;
+  const to = INSIDE.most[0] - OFF_WALLS;
   const corners: Quad['corners'] = [
     [from, 0, from],
     [from, 0, to],

@@ -229,3 +229,9 @@ export function distance(a: Location, b: Location): number {
   const [here, there] = [roomAt(a.room), roomAt(b.room)];
   return here.n === there.n ? apart([a.u, a.v], pointIn(here, b)) : Infinity;
 }
+
+/** The way from `a` to `b`, two bodies of one floor, in radians east to south. */
+export function headingTo(a: Location, b: Location): number {
+  const [east, south] = pointIn(roomAt(a.room), b);
+  return Math.atan2(south - a.v, east - a.u);
+}
