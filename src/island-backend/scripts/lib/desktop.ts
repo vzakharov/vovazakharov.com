@@ -22,7 +22,7 @@ const stages = new Map([
  * Every IPv4 range that is no machine on the public internet: the runner's own
  * network and its cloud's metadata service, among others. The launcher sends
  * the host key to whatever address Vast's answer names, so an address in here
- * is refused. IANA keeps the list:
+ * is refused. Written out here, since IANA practically never changes the list:
  * https://www.iana.org/assignments/iana-ipv4-special-registry
  */
 const notPublic = new BlockList();
