@@ -30,10 +30,11 @@ a flaw. The conversations it all came out of are published beside it.
 A second paper is what makes the first one's preamble, plot style and
 table code shared, under research/shared. A figure can now set a
 screenshot in both color schemes, and vet checks every paper's tables
-against its log. /tend-prose now names the curse of knowledge, prose
-written for someone who sat through the chat, and has a reader with no
-history check what goes outside. /justasking marks a question as
-asking for no change.
+against its log. A Research runs workflow spreads the experiments over
+CI runners. /tend-prose now names the curse of knowledge, prose written
+for someone who sat through the chat, and has a reader with no history
+check what goes outside. /justasking marks a question as asking for no
+change.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
