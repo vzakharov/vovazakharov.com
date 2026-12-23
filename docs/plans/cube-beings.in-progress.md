@@ -72,8 +72,14 @@ is quoted there, in a commit of its own, before anything changes for it.
 - **Showers are read from the future**: the schedule is deterministic, so the
   brain picks one that will be running when it arrives.
 - **It hunts only who lit it.** An online player's place is their last move; an
-  offline one's is kept in SQL. A kill of an offline player is kept as a pending
-  death with its pose, sent before anything else at their next hello.
+  offline one's is kept in SQL. Nobody away is lunged at, so a death waits only
+  for whoever left in the middle of one: kept with its pose, it is sent before
+  anything else at their next hello.
+- **One death does not clear the others' debts.** The hunter that had its quarry
+  walks home; every other fire of theirs wanders its floor until they are on it,
+  or on any floor portals lead to, which the operator called their reach. He
+  took floors 1 to 5 for out of a hunter's reach, but one already hunting climbs
+  to them by the holes; whether it should is his to say.
 - **The island**: first wave, it waits in the doorway, looking out. Second wave,
   it drops to the sand and comes — else `/cube` with no fragment is a refuge.
 - **A balance is never always on screen**: he said that "devaluates the game".
@@ -228,7 +234,8 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 - **rehearsal** (`brain`'s session) — the whole chain in a browser against a
   local Worker, and what it shows to be wrong: whom a being hunts, told to the
   page so its head follows them, then an evening's play as a script.
-- **standing still** (the lead) — on his word of the 23rd, his notes 1 and 2:
+- **standing still** (the lead, built) — on his word of the 23rd, his notes 1
+  and 2:
   - one waiting for a portal runs about the rooms around it, neither to its door
     nor away from it, and goes to it only for its minute, a hunter too;
   - a hunter does not lunge at a quarry that stands still. It comes to just
@@ -279,14 +286,17 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 So five sessions at once, and a builder may start subagents. `death` and
 `ledger` wait for a session to finish and be archived.
 
-| Package          | Branch                     | Session                            | State                                        |
-| ---------------- | -------------------------- | ---------------------------------- | -------------------------------------------- |
-| world, ledger    | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `c0d844900`; archived              |
-| brain, rehearsal | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | the walk home, then the rehearsal's last bit |
-| looks, death     | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived        |
-| hands            | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived              |
-| sound            | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done            |
-| match thrown     | `claude/cube-beings-match` | a subagent of the lead's           | merged at `3203163a6`; gone                  |
+| Package                 | Branch                          | Session                            | State                                        |
+| ----------------------- | ------------------------------- | ---------------------------------- | -------------------------------------------- |
+| world, ledger           | `claude/cube-beings-world`      | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `c0d844900`; archived              |
+| brain, rehearsal        | `claude/cube-beings-brain`      | `session_016Z4TKmeT9R8NVbAvJTvmSb` | the walk home, then the rehearsal's last bit |
+| looks, death            | `claude/cube-beings-looks`      | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived        |
+| hands                   | `claude/cube-beings-hands`      | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived              |
+| sound                   | `claude/cube-beings-sound`      | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done            |
+| match thrown            | `claude/cube-beings-match`      | a subagent of the lead's           | merged at `3203163a6`; gone                  |
+| matchboxes              | `claude/cube-beings-boxes`      | `session_016Z4TKpXDAjw8q9uwokudzo` | labels pushed at `53191ba16`; going          |
+| bought rooms on the map | `claude/cube-beings-bought-map` | a subagent of the lead's           | going                                        |
+| cubles being spent      | `claude/cube-beings-spent`      | a subagent of the lead's           | going                                        |
 
 ## DRY notes
 
@@ -349,7 +359,11 @@ So five sessions at once, and a builder may start subagents. `death` and
   floor 6 1.6 and 2.9, floor 10 4.1 and 14.4, floor 20 4.2 and 5.6, floor 30
   10.6 and 11.4. A follower three seconds late at every door keeps up in 72
   of 75.
-- In flight: the walk home, a film of the new attack.
+- Since `aa64c2c28`: whoever leaves with a hunter after them comes back to the
+  very spot, whatever floor they cheated to; the other fires wander after a
+  kill; a death that brings one to a room of theirs says so. The operator had
+  taken his own room for a random place.
+- In flight: the rehearsal brought up to these rules, a film of the new attack.
 - **What comes and goes in a room stays as it is.** A room that kept its
   mannequin was begun on a remark of his and stopped on his word. The mannequins
   standing among the furniture of eleven floors, which no match lights, are his

@@ -180,3 +180,7 @@ are to be safe from them.)
 > hm, not sure what this means, but they were supposed to walk back to their original positions, no?
 
 > yes, I was just confused by the word "vanishes"
+
+> how far are we wrt the preview?
+
+> will it include more frequent matches?
