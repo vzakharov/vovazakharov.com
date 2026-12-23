@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, lte, max, notLike, or } from 'drizzle-orm';
+import { and, asc, eq, gt, lte, max, notLike, or, type SQL } from 'drizzle-orm';
 import type { DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
 import { createSelectSchema } from 'drizzle-zod';
 import type { z } from 'zod';
@@ -81,29 +81,35 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     return own?.about === 'player' ? own : empty;
   };
 
+  const entries = (which?: SQL): Entry[] =>
+    db
+      .select()
+      .from(entry)
+      .where(which)
+      .orderBy(asc(entry.seq))
+      .all()
+      .map((row) => ENTRY.parse(row.entry));
+
   return {
     write,
     pocketOf,
+
+    /** Every entry, oldest first. */
+    all: (): Entry[] => entries(),
 
     /**
      * The entries `account`, null for nobody, is told of having those up to
      * `seq`, oldest first: everyone's written since, and always their own.
      */
     toldTo: (account: string | null, seq: number): Entry[] =>
-      db
-        .select()
-        .from(entry)
-        .where(
-          or(
-            and(gt(entry.seq, seq), notLike(entry.thing, 'player/%')),
-            account === null
-              ? undefined
-              : eq(entry.thing, thingOf(emptyPocket(account))),
-          ),
-        )
-        .orderBy(asc(entry.seq))
-        .all()
-        .map((row) => ENTRY.parse(row.entry)),
+      entries(
+        or(
+          and(gt(entry.seq, seq), notLike(entry.thing, 'player/%')),
+          account === null
+            ? undefined
+            : eq(entry.thing, thingOf(emptyPocket(account))),
+        ),
+      ),
 
     /**
      * Today's gift for `account`, 0 where none is due, and when the next may

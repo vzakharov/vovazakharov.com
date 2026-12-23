@@ -56,6 +56,12 @@ jobs:
           jq -n '{CUBE_SECRET: env.CUBE_SECRET}' > "$secrets"
           pnpm worker:cube --env=preview --secrets-file "$secrets"
 
+      - name: Bake the preview world's ledger
+        if: env.SITE == 'vova'
+        uses: ./.github/actions/bake-cube-ledger
+        with:
+          branch: ledger-preview
+
       - name: Build
         env:
           NEXT_PUBLIC_CUBE_BACKEND: ${{ vars.CUBE_BACKEND_PREVIEW_URL }}

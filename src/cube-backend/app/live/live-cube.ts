@@ -9,6 +9,7 @@ import { z } from 'zod';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { LEDGER_PATH } from '@/cube/shared/backend-protocol';
 import { themeOf } from '@/cube/entities/theme';
 import type { Setting } from '@/cube/entities/world';
 import { matchboxIn } from '@/cube/features/decor';
@@ -86,7 +87,9 @@ export class LiveCube {
 
   async fetch(request: Request): Promise<Response> {
     const { world } = await this.#awake;
-    if (new URL(request.url).pathname === RETIRED_PATH) {
+    const { pathname } = new URL(request.url);
+    if (pathname === LEDGER_PATH) return Response.json(world.entries());
+    if (pathname === RETIRED_PATH) {
       world.retire(RETIRED_MARKS.parse(await request.json()));
       return new Response(null, { status: 204 });
     }

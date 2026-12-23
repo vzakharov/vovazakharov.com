@@ -1,7 +1,11 @@
-import type { DurableObjectNamespace } from '@cloudflare/workers-types/index.ts';
+import type {
+  DurableObjectNamespace,
+  RequestInit,
+  Response as WorkerResponse,
+} from '@cloudflare/workers-types/index.ts';
 import { z } from 'zod';
 
-import { BYTES_32 } from '@/cube/shared/backend-protocol';
+import { BYTES_32, LEDGER_PATH } from '@/cube/shared/backend-protocol';
 
 import { rayHeaders } from '@/cube-backend/shared/log';
 
@@ -11,6 +15,25 @@ export const RETIRED_PATH = '/retired';
 /** The marks of the cube keys whose sessions are good no more. */
 export const RETIRED_MARKS = z.array(BYTES_32);
 
+/** The answer of the one world of `namespace` at `path`; one it failed to give throws. */
+async function asked(
+  namespace: DurableObjectNamespace,
+  path: string,
+  init: RequestInit,
+): Promise<WorkerResponse> {
+  const response = await namespace
+    .getByName('cube')
+    .fetch(`https://cube${path}`, init);
+  if (!response.ok) throw new Error(`The world answered ${response.status}`);
+  return response;
+}
+
+/** The whole ledger of the world of `namespace`, as the JSON of `ENTRIES`. */
+export const ledgerOf =
+  (namespace: DurableObjectNamespace, ray: string | null) =>
+  async (): Promise<string> =>
+    (await asked(namespace, LEDGER_PATH, { headers: rayHeaders(ray) })).text();
+
 /**
  * Has the world of `namespace` end every session opened with a key of one of
  * `marks`, on behalf of the request Cloudflare gave `ray`.
@@ -18,12 +41,9 @@ export const RETIRED_MARKS = z.array(BYTES_32);
 export const retiresIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (marks: readonly string[]): Promise<void> => {
-    const response = await namespace
-      .getByName('cube')
-      .fetch(`https://cube${RETIRED_PATH}`, {
-        method: 'POST',
-        headers: rayHeaders(ray),
-        body: JSON.stringify(marks),
-      });
-    if (!response.ok) throw new Error(`The world answered ${response.status}`);
+    await asked(namespace, RETIRED_PATH, {
+      method: 'POST',
+      headers: rayHeaders(ray),
+      body: JSON.stringify(marks),
+    });
   };

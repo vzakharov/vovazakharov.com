@@ -1,0 +1,43 @@
+name: Copy the cube's ledger
+
+# Commits what the cube's server keeps, all of it public, to a branch of its
+# own; scripts/cube-ledger.sh carries the contract. It publishes nothing: a
+# page starts from the copy the next time a site is built. The token is the
+# only credential here, since `GET /ledger` asks for none.
+
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+    inputs:
+      world:
+        description: Whose ledger to copy
+        type: choice
+        options: [preview, live]
+        default: preview
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cube-ledger-${{ inputs.world || 'live' }}
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WORLD: ${{ inputs.world || 'live' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up the toolchain
+        uses: ./.github/actions/setup-toolchain
+
+      - name: Copy the ledger
+        env:
+          BRANCH: ${{ env.WORLD == 'live' && 'ledger' || 'ledger-preview' }}
+          BACKEND: ${{ env.WORLD == 'live' && vars.CUBE_BACKEND_URL || vars.CUBE_BACKEND_PREVIEW_URL }}
+        run: ./scripts/cube-ledger.sh keep "$BRANCH" "${BACKEND:?set the repo variable with the address of the $WORLD Worker}"
