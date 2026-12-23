@@ -293,34 +293,37 @@ items:
     box: [10478, 11190, 640]
     src: images/beings-sin-tag.webp
     text: 'A match costs cubles. Setting somebody on fire costs cubles and a sin, so its price tag comes burnt'
-    fresh: true
   - id: being-sins
     type: sticky
     updated: [2026-12-23T19:08:02.000Z, agent:cube]
     box: [11148, 11190, 380, orange]
     icon: 🔥
     text: '“Sins to atone”, Vova’s words. The menu and the inventory count everyone you lit who hasn’t killed you yet. They never say where they are. Dying of one atones for it'
-    fresh: true
   - id: being-avengers
     type: sticky
     updated: [2026-12-23T19:08:03.000Z, agent:cube]
     box: [11558, 11190, 380, yellow]
     icon: 🗡️
     text: 'Not hunters any more. Vova: “let’s refer to hunters as "avengers" from now on, it’s more fitting right?”'
-    fresh: true
   - id: being-img-own
     type: image
     updated: [2026-12-23T19:08:04.000Z, agent:cube]
     box: [11968, 11190, 710]
     src: images/beings-own-room.webp
     text: 'A room you own has a green border, underfoot and on the map'
-    fresh: true
   - id: being-refuge
     type: sticky
-    updated: [2026-12-23T19:08:05.000Z, agent:cube]
+    updated: [2026-12-23T19:35:00.000Z, agent:cube]
     box: [12708, 11190, 380, purple]
     icon: 🛡️
-    text: 'Coming next: nothing can kill you in a room you own. The avenger waits outside the door. A burning match keeps it off for ten seconds, long enough to slip out past it'
+    text: 'Nothing can kill you in a room you own. The avenger waits outside the door. A burning match keeps it off for ten seconds, long enough to slip out past it'
+    fresh: true
+  - id: being-img-your-rooms
+    type: image
+    updated: [2026-12-23T19:35:01.000Z, agent:cube]
+    box: [13118, 11190, 590]
+    src: images/beings-your-rooms.webp
+    text: 'Your rooms, in the menu, each drawn live. Going to one costs a tenth of what a room on its floor does. If there is somebody in it, you see them from here'
     fresh: true
   - id: l-being-jumpscare
     type: line
