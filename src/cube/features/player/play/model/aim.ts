@@ -11,6 +11,7 @@ import {
 } from '@/cube/entities/world';
 
 import {
+  canLight,
   canPress,
   canTouch,
   doorsFaced,
@@ -18,7 +19,6 @@ import {
   type Find,
   footOf,
   type InHand,
-  isLit,
   type OpenDoor,
   type WithMatch,
 } from '../../body';
@@ -54,8 +54,8 @@ export type Pressable = Partial<Doors> & Around & { shelf: Shelf | null };
 
 /**
  * What of `pressable` a body with `match` in its hands, if any, can press: its
- * hands full, it takes nothing, and only a lit match does anything to a
- * mannequin.
+ * hands full, it takes nothing, and only one it `canLight` with does anything
+ * to a mannequin.
  */
 const pressableWith = (
   match: InHand | null,
@@ -67,7 +67,7 @@ const pressableWith = (
         ...pressable,
         shelf: null,
         find: null,
-        feet: isLit(match) ? pressable.feet : null,
+        feet: canLight(match) ? pressable.feet : null,
       };
 
 type AimForParams = Posed & WithMatch;

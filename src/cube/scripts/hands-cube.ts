@@ -1,8 +1,8 @@
 /**
  * Shoots the matchbox and what hands do with it, on the dev server: a box
  * lying on a crate, a barrel and a desk, from across the room and from arm's
- * length; one being taken, as a sheet; a match struck by a mannequin and put to it,
- * on a light floor and on a dark one, as a sheet and in five frames whole; and the inventory, on a
+ * length; one being taken, as a sheet; a match put to a mannequin,
+ * on a light floor and on a dark one, as a sheet and in four frames whole; and the inventory, on a
  * desktop and on a phone. The world's answers are given here, not by a server.
  *
  *   pnpm hands:cube                  # all of it, to tmp/cube-hands/
@@ -171,13 +171,13 @@ async function lying({ shoot, prompt }: CubePage): Promise<void> {
     const { room, at } = boxOn(n, up);
     await shoot(frame(`lying-${what}-far.jpg`), eyeOn(room, at, 0.45, 0.3));
     await prompt({
-      line: { says: 'take', price: matchboxPriceOf(n) },
-      fine: null,
+      line: { says: 'take' },
+      tag: { on: 'matchbox', price: matchboxPriceOf(n) },
     });
     await shoot(frame(`lying-${what}.jpg`), eyeOn(room, at, 0.15, 0.2));
     await prompt({
-      line: { says: 'takeMatch', price: matchboxPriceOf(n) },
-      fine: null,
+      line: { says: 'take' },
+      tag: { on: 'match', price: matchboxPriceOf(n) },
     });
     await shoot(frame(`lying-${what}-match.jpg`), eyeOn(room, at, 0.15, 0.2), {
       finds: { taken: [], asMatches: true },
@@ -244,11 +244,10 @@ function mannequinOn(n: number): { room: Room; feet: Vec3; at: number } {
 
 /** The frames of a match shot whole: seconds from when it comes out of the box. */
 const PHASES = [
-  { what: '1-held', at: 0.8, says: 'strike' },
-  { what: '2-at-the-box', at: 1.5, says: 'flick' },
-  { what: '3-flaring', at: 1.9, says: null },
-  { what: '4-burning', at: 3, says: 'light' },
-  { what: '5-touching', at: 4.9, says: null },
+  { what: '1-held', at: 0.8, says: 'light' },
+  { what: '2-striking', at: 1.4, says: null },
+  { what: '3-flaring', at: 1.6, says: null },
+  { what: '4-touching', at: 2.5, says: null },
 ] as const;
 
 const LIT = [
@@ -256,25 +255,17 @@ const LIT = [
   { what: 'dark', n: Number(flag('dark') ?? 14) },
 ] as const;
 
-/**
- * A match by the mannequin at `feet`, every frame of it: out of the box, to
- * the striker at a second, flicked half a second on, and at four put to the
- * mannequin.
- */
+/** A match out of its box by the mannequin at `feet`, and put to it at a second, every frame of it. */
 function lightingUp(start: Pose, feet: Vec3): Player[] {
   const around = { ...NONE_AROUND, feet };
   const played = [standingAt(start)];
-  for (let frames = 0; frames < 7 / FRAME; frames += 1) {
-    const t = frames * FRAME;
+  for (let frames = 0; frames < 4 / FRAME; frames += 1) {
     const was = played.at(-1) ?? standingAt(start);
-    const isFlick = t >= 1.6 && t < 1.8;
     const input: Input = {
       ...STILL,
       match: frames === 0 ? 'out of the box' : null,
-      use: frames === Math.round(1 / FRAME) || frames === Math.round(4 / FRAME),
-      yawBy: isFlick ? 0.045 : 0,
-      elevationBy: isFlick ? 0.03 : 0,
-      told: t > 5.2 ? 'done' : null,
+      use: frames === Math.round(1 / FRAME),
+      told: frames * FRAME > 2.8 ? 'done' : null,
     };
     played.push(play(was, input, FRAME, plantedWalls, null, around));
   }
@@ -293,7 +284,7 @@ async function strike(page: CubePage): Promise<void> {
       if (found === undefined) throw new Error(`No ${phase} frame`);
       await prompt({
         line: says === null ? null : { says },
-        fine: fineOf(n),
+        tag: { on: 'arson', price: fineOf(n) },
       });
       await shoot(frame(`strike-${what}-${phase}.jpg`), ...staged(found));
     });

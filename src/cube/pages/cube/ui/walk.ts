@@ -326,10 +326,9 @@ export function walk(
               follow = null;
               writeCheat(moved.n);
             }
-            const by = aroundAt(player, known);
-            const aim = aimAt(player, here, by);
+            const aim = aimAt(player, here, aroundAt(player, known));
             reach(moved, known.signOf(moved), aim);
-            hand.follow(player, aim, by.feet);
+            hand.follow(player, aim);
             setMatch(match?.state ?? null);
             if (pressedSign !== null && standing) offer(pose, pressedSign);
             setPill(pillPromptOf(player, aim));

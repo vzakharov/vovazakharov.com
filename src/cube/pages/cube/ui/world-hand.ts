@@ -8,14 +8,13 @@ import {
   type Purse,
   type Room,
   roomKey,
-  type Vec3,
 } from '@/cube/entities/world';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 import {
   type Aim,
   type Answered,
   askedOf,
-  isLit,
+  isReady,
   type MatchOrder,
   type Player,
   type Priceable,
@@ -23,27 +22,19 @@ import {
 } from '@/cube/features/player';
 
 import { matchesOf } from '../lib/carried';
-import type { MatchesPrompt, Refusal, Taken } from '../lib/matches-prompt';
+import type { Line, MatchesPrompt, Refusal, Tag } from '../lib/matches-prompt';
 import type { WorldLink } from '../lib/world-link';
 import type { Finds, Known } from './cube-mesh';
 
 /** Seconds a refusal stays told. */
 const REFUSED_FOR = 4;
 
-/** The price of the find at `aim`, on floor `n`, and what a press there does for the player holding `purse`. */
-function takingOf(
-  aim: Aim | null,
-  n: number,
-  purse: Purse | null,
-): Taken | null {
-  if (aim?.at !== 'find') return null;
-  const price = matchboxPriceOf(n);
-  if (purse === null) return { says: 'takeOut', price };
-  const short = purse.balance < price;
-  if (aim.find.as === 'match') {
-    return { says: short ? 'takeMatchShort' : 'takeMatch', price };
-  }
-  return { says: short ? 'takeShort' : 'take', price };
+/** The tag on what a press at `aim` on floor `n` would charge for, null where it is free. */
+function tagOf(aim: Aim | null, n: number): Tag | null {
+  if (aim?.at === 'mannequin') return { on: 'arson', price: fineOf(n) };
+  return aim?.at === 'find'
+    ? { on: aim.find.as, price: matchboxPriceOf(n) }
+    : null;
 }
 
 /** Whether the player holding `purse` can pay `price`. */
@@ -71,6 +62,8 @@ export function worldHand(
   let question: { told: Told | null } | null = null;
   let refused: { why: Refusal; until: number } | null = null;
   let shown = 'null';
+  /** The tag last shown. */
+  let tagged: Tag | null = null;
   /** What is to become of the match, which the next frame hears. */
   let order: MatchOrder | null = null;
   let lying: Finds = { taken: new Set(), asMatches: false };
@@ -119,29 +112,21 @@ export function worldHand(
     });
   };
 
-  /** What to say of `player`, its hand at `aim` and a mannequin by it at `feet`. */
-  const promptOf = (
-    { act, match, pose: { n } }: Player,
-    aim: Aim | null,
-    feet: Vec3 | null,
-  ): MatchesPrompt['line'] => {
-    if (match?.poised === true) return { says: 'flick' };
+  /** What to say of `player`, its hand at what has `tag`, if anything does, or `aimed` at anything else. */
+  const lineOf = (
+    { act, match }: Player,
+    tag: Tag | null,
+    aimed: boolean,
+  ): Line | null => {
     if (refused !== null) return { says: 'refused', ...pick(refused, 'why') };
     if (act !== null) return null;
-    const purse = link.purse();
-    if (match === null) return takingOf(aim, n, purse);
-    if (aim?.at === 'mannequin') {
-      return { says: affords(purse, fineOf(n)) ? 'light' : 'lightShort' };
+    if (tag !== null) {
+      const purse = link.purse();
+      if (purse === null) return { says: 'signIn' };
+      if (!affords(purse, tag.price)) return { says: 'short' };
+      return { says: tag.on === 'arson' ? 'light' : 'take' };
     }
-    // Told before it is struck, not after.
-    if (
-      feet !== null &&
-      match.state === 'fresh' &&
-      !affords(purse, fineOf(n))
-    ) {
-      return { says: 'lightShort' };
-    }
-    return match.state === 'fresh' && !match.away && aim === null
+    return match !== null && isReady(match) && !aimed
       ? { says: 'strike' }
       : null;
   };
@@ -175,9 +160,8 @@ export function worldHand(
     },
     /** Whether a press at `aim` may go ahead, as far as the player's purse goes. */
     permits: (aim: Aim | null, n: number): boolean => {
-      const purse = link.purse();
-      if (aim?.at === 'mannequin') return affords(purse, fineOf(n));
-      return aim?.at !== 'find' || affords(purse, matchboxPriceOf(n));
+      const tag = tagOf(aim, n);
+      return tag === null || affords(link.purse(), tag.price);
     },
     /** Has the match in the hands do `next`. */
     order: (next: MatchOrder): void => {
@@ -191,11 +175,10 @@ export function worldHand(
     },
     /**
      * Asks what `player`'s act waits for, once, and for the match it has just
-     * struck, and shows what there is to say of its hand at `aim` and the
-     * mannequin by it at `feet`.
+     * struck, and shows what there is to say of its hand at `aim`.
      */
-    follow: (player: Player, aim: Aim | null, feet: Vec3 | null): void => {
-      const { cues, match, pose } = player;
+    follow: (player: Player, aim: Aim | null): void => {
+      const { cues, act, pose } = player;
       const does = askedOf(player);
       if (does === null) question = null;
       else if (question === null) askFor(does, roomKey(pose));
@@ -205,11 +188,13 @@ export function worldHand(
         });
       }
       if (refused !== null && performance.now() > refused.until) refused = null;
-      const line = promptOf(player, aim, feet);
-      const isTagged =
-        feet !== null && (isLit(match) || match?.state === 'fresh');
-      const fine = isTagged ? fineOf(pose.n) : null;
-      const prompt = line === null && fine === null ? null : { line, fine };
+      // The arson's stays up until its act is over.
+      if (act?.act !== 'lighting') {
+        tagged = act === null ? tagOf(aim, pose.n) : null;
+      }
+      const line = lineOf(player, tagged, aim !== null);
+      const prompt =
+        line === null && tagged === null ? null : { line, tag: tagged };
       const next = JSON.stringify(prompt);
       if (next !== shown) show(prompt);
       shown = next;

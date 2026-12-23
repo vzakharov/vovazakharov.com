@@ -19,10 +19,11 @@ export { lighting, outOf, putTo } from './model/lighting';
 export { gazeOf, glimpse, type Look, spanOf } from './model/look';
 export {
   burntOf,
+  canLight,
   type InHand,
-  isLit,
-  isStruck,
+  isReady,
   matchAfter,
+  strokeOf,
   type WithMatch,
 } from './model/match';
 export {
@@ -58,7 +59,6 @@ export {
   WALK_SPEED,
   WALK_STRIDE,
 } from './model/step';
-export { isRasping, strokeOf } from './model/stroke';
 export {
   canTake,
   graspOf,

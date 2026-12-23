@@ -73,8 +73,6 @@ const withMatch: Around = {
 };
 const withMannequin: Around = { ...NONE_AROUND, feet };
 
-const flick: Partial<Input> = { yawBy: 0.08 };
-
 describe('taking a find', () => {
   it('waits with its hand on the box for the world, then has it', () => {
     let asked = 0;
@@ -154,11 +152,8 @@ const lastOf = (played: readonly Player[]): Player => {
 
 const drawn = play(beside, order('out of the box'), FRAME, allOpen, null);
 const held = lastOf(through(drawn, 1));
-const poised = lastOf(
-  through(play(held, use, FRAME, allOpen, null, withMannequin), 0.4),
-);
-const struck = through(poised, 0.2, flick);
-const lit = lastOf(through(lastOf(struck), 0.5));
+const struck = through(play(held, use, FRAME, allOpen, null), 0.6);
+const lit = lastOf(struck);
 
 describe('a match in the hands', () => {
   it('comes out of the box and is walked about with', () => {
@@ -177,37 +172,28 @@ describe('a match in the hands', () => {
     assert.deepEqual(handsOf(lastOf(played)), []);
   });
 
-  it('is not struck by a look round', () => {
-    const played = through(held, 1, flick);
-    assert.equal(lastOf(played).match?.state, 'fresh');
-    assert.ok(Math.abs(lastOf(played).pose.yaw - held.pose.yaw) > 0.1);
-  });
-
-  it('is struck anywhere, by a press and a flick that turns no eye', () => {
-    assert.equal(poised.match?.poised, true);
-    assert.deepEqual(cuesOf(struck), [
-      { cue: 'match', does: 'rasps' },
-      { cue: 'match', does: 'flares' },
-    ]);
-    const caught = struck.find(({ match }) => match?.state === 'lit');
-    assert.equal(caught?.pose.yaw, held.pose.yaw);
-  });
-
-  it('is struck by the key pressed twice', () => {
-    const pressed = play(poised, use, FRAME, allOpen, null);
-    assert.equal(lastOf(through(pressed, 0.4)).match?.state, 'lit');
-  });
-
-  it('comes off the striker as its body walks off', () => {
-    const { match } = lastOf(through(poised, 1, { walk: 1 }));
-    assert.deepEqual([match?.state, match?.poised], ['fresh', false]);
+  it('is lit anywhere by one press, its body free to walk', () => {
+    const played = through(play(held, use, FRAME, allOpen, null), 0.6, {
+      walk: 1,
+    });
+    assert.deepEqual(
+      cuesOf(played).filter(({ cue }) => cue === 'match'),
+      [
+        { cue: 'match', does: 'rasps' },
+        { cue: 'match', does: 'flares' },
+      ],
+    );
+    assert.ok(lastOf(played).pose.u < held.pose.u - 0.05);
+    assert.equal(lastOf(played).act, null);
   });
 
   it('gives light while it burns, and only then', () => {
-    const played = through(lastOf(struck), 20, { walk: 0.2 });
-    for (const player of [poised, ...played]) {
+    const played = through(lit, 20, { walk: 0.2 });
+    for (const player of [held, ...struck, ...played]) {
       const isLit = player.match?.state === 'lit';
       assert.equal(glowOf(player) !== null, isLit);
+      // A match being struck throws sparks of the flame's own paper.
+      if (player.match?.state === 'struck') continue;
       assert.equal(holds(handsOf(player), 'flame'), isLit);
     }
     assert.deepEqual(
@@ -229,11 +215,39 @@ describe('a match in the hands', () => {
 });
 
 describe('lighting a mannequin', () => {
-  it('takes a lit match', () => {
-    for (const player of [beside, held]) {
-      const next = play(player, use, FRAME, allOpen, null, withMannequin);
-      assert.equal(next.act, null);
+  it('takes a match', () => {
+    const next = play(beside, use, FRAME, allOpen, null, withMannequin);
+    assert.equal(next.act, null);
+  });
+
+  it('is one press, the body rooted until its hand is back', () => {
+    const played = acted(
+      withMannequin,
+      (player) => ({
+        walk: 1,
+        told: askedOf(player) === 'light' ? 'done' : null,
+      }),
+      held,
+    );
+    assert.deepEqual(stagesOf(played), [
+      'striking',
+      'reaching',
+      'touching',
+      'withdrawing',
+    ]);
+    const { u, v } = held.pose;
+    for (const { pose } of played.slice(0, -1)) {
+      assert.deepEqual([pose.u, pose.v], [u, v]);
     }
+  });
+
+  it('is given up where the world has no such match', () => {
+    const played = acted(
+      withMannequin,
+      ({ match }) => ({ match: match?.state === 'lit' ? 'denied' : null }),
+      held,
+    );
+    assert.deepEqual(stagesOf(played), ['striking', 'reaching']);
   });
 
   it('puts the flame to it, asks, and takes it back still burning', () => {

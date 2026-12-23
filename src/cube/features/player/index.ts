@@ -21,7 +21,7 @@ export {
   type Input,
   isAsking,
   isCarried,
-  isLit,
+  isReady,
   isStanding,
   type MatchOrder,
   plantedHoled,

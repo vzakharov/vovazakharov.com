@@ -1,38 +1,29 @@
 import { ramp } from '@/scene/shared/lib/ease';
 
-import type { Cue, Cued } from './cue';
+import type { Cued } from './cue';
 import type { HandsUp } from './look';
 import type { Input } from './step';
-import { hasCaught, isRasping, type Stroke, stroked, UNDRAWN } from './stroke';
 
-/** Seconds a match burns, from the stroke that lights it. */
+/** Seconds a match burns, from when it lights. */
 export const BURNS_FOR = 15;
 
 /** Seconds the hands take to come up, or to go down. */
 const UP_TIME = 0.5;
-/** Seconds the match takes to the striker, or back. */
+/** Seconds a match being struck takes to its box, and then along the striker. */
 const POISE_TIME = 0.25;
+const STROKE_TIME = 0.2;
 /** Seconds a match is looked at once it is out. */
 const LINGERS = 0.8;
-/** Seconds of walking that take a match off the striker unstruck. */
-const WALKS_OFF = 0.35;
-/** Seconds after it lights that the hand which struck it turns no eye. */
-const STRIKES_THROUGH = 0.3;
 
 /**
- * A match in the right hand, `fresh` with the box in the left, `lit` or
- * `out`, for `stateFor` seconds. The hands go down where it is `away`; the match
- * is `poise` of the way to the striker, and goes there where it is `poised`, at
- * some `stroke`, `walkedFor` seconds without a stop.
+ * A match in the right hand: `fresh` with the box in the left, being `struck`,
+ * `lit` or `out`, for `stateFor` seconds. The hands go down where it is
+ * `away`.
  */
 export type InHand = HandsUp & {
-  state: 'fresh' | 'lit' | 'out';
+  state: 'fresh' | 'struck' | 'lit' | 'out';
   stateFor: number;
   away: boolean;
-  poised: boolean;
-  poise: number;
-  stroke: Stroke;
-  walkedFor: number;
 };
 
 /** The match a body has in its hands, null where they are free. */
@@ -43,56 +34,32 @@ const TAKEN_OUT: InHand = {
   stateFor: 0,
   handsUp: 0,
   away: false,
-  poised: false,
-  poise: 0,
-  stroke: UNDRAWN,
-  walkedFor: 0,
 };
 
-/** Whether `match` can be put to something to light it. */
-export const isLit = (match: InHand | null): boolean => match?.state === 'lit';
+/** Whether a press can strike `match`: a fresh one, held up. */
+export const isReady = (match: InHand): boolean =>
+  match.state === 'fresh' && match.handsUp === 1 && !match.away;
 
-/**
- * Whether the hand's turning strikes `match`, and turns no eye: while it is at
- * the striker, and as the stroke that lit it runs out.
- */
-export const isStruck = (match: InHand | null): boolean =>
-  match !== null &&
-  (match.poised || (match.state === 'lit' && match.stateFor < STRIKES_THROUGH));
+/** Whether `match` can be put to something to light it, once struck if it is not lit. */
+export const canLight = (match: InHand | null): boolean =>
+  match !== null && (match.state === 'lit' || isReady(match));
 
 const towards = (from: number, to: 0 | 1, by: number): number =>
   to === 1 ? Math.min(1, from + by) : Math.max(0, from - by);
 
-const walks = ({ walk, strafe }: Input): boolean => walk !== 0 || strafe !== 0;
-
-/** `match` at the striker for `dt` seconds more of `input`. */
-function atStriker(
-  match: InHand,
-  input: Input,
-  dt: number,
-): Cued & { match: InHand } {
-  const walkedFor = walks(input) ? match.walkedFor + dt : 0;
-  if (walkedFor >= WALKS_OFF) {
-    return { match: { ...match, poised: false }, cues: [] };
-  }
-  const stroke = stroked(match.stroke, input, dt);
-  const rasps = isRasping(stroke) && !isRasping(match.stroke);
-  const cues: Cue[] = rasps ? [{ cue: 'match', does: 'rasps' }] : [];
-  if (!hasCaught(stroke))
-    return { match: { ...match, stroke, walkedFor }, cues };
-  return {
-    match: { ...match, stroke, poised: false, state: 'lit', stateFor: 0 },
-    cues: [...cues, { cue: 'match', does: 'flares' }],
-  };
-}
+/** `match` going into `state`. */
+const into = (match: InHand, state: InHand['state']): InHand => ({
+  ...match,
+  state,
+  stateFor: 0,
+});
 
 /**
  * `was`, the match in the hands, `dt` seconds on, and null once there is none.
  * `input.match` takes one out of the box, puts a fresh one back, or says the
- * world knows of no such match, which puts it out. A press, `input.use`, that
- * nothing in reach has answered brings a fresh one to the striker, where it
- * waits for a `stroked` that catches; walking takes it off again. Lit, it burns
- * for `BURNS_FOR`, or on for as long as it is `busy`.
+ * world knows of no such match, which puts it out. A press, `input.use`,
+ * strikes one that `isReady`. Lit, it burns for `BURNS_FOR`, or on for as long
+ * as the body is `busy`.
  */
 export function matchAfter(
   was: InHand | null,
@@ -106,38 +73,56 @@ export function matchAfter(
   }
   const stateFor = was.stateFor + dt;
   const handsUp = towards(was.handsUp, was.away ? 0 : 1, dt / UP_TIME);
-  const poise = towards(was.poise, was.poised ? 1 : 0, dt / POISE_TIME);
-  const match = { ...was, stateFor, handsUp, poise };
+  const match = { ...was, stateFor, handsUp };
   if (match.away && handsUp === 0) return { match: null, cues: [] };
-  if (match.state === 'fresh') {
-    if (input.match === 'back in the box') {
-      return { match: { ...match, away: true, poised: false }, cues: [] };
+  switch (match.state) {
+    case 'fresh': {
+      if (input.match === 'back in the box') {
+        return { match: { ...match, away: true }, cues: [] };
+      }
+      const isStruck = input.use && !busy && isReady(match);
+      return { match: isStruck ? into(match, 'struck') : match, cues: [] };
     }
-    if (match.poised) return atStriker(match, input, dt);
-    const ready = handsUp === 1 && !match.away && !busy;
-    return input.use && ready
-      ? {
-          match: { ...match, poised: true, stroke: UNDRAWN, walkedFor: 0 },
-          cues: [],
-        }
-      : { match, cues: [] };
+    case 'struck': {
+      if (stateFor >= POISE_TIME + STROKE_TIME) {
+        return {
+          match: into(match, 'lit'),
+          cues: [{ cue: 'match', does: 'flares' }],
+        };
+      }
+      const rasps = was.stateFor < POISE_TIME && stateFor >= POISE_TIME;
+      return { match, cues: rasps ? [{ cue: 'match', does: 'rasps' }] : [] };
+    }
+    case 'lit': {
+      const burnt = stateFor >= BURNS_FOR && !busy;
+      return burnt || input.match === 'denied'
+        ? {
+            match: into(match, 'out'),
+            cues: [{ cue: 'match', does: 'goes out' }],
+          }
+        : { match, cues: [] };
+    }
+    default: {
+      return { match: { ...match, away: stateFor >= LINGERS }, cues: [] };
+    }
   }
-  if (match.state === 'lit') {
-    const burnt = stateFor >= BURNS_FOR && !busy;
-    return burnt || input.match === 'denied'
-      ? {
-          match: { ...match, state: 'out', stateFor: 0 },
-          cues: [{ cue: 'match', does: 'goes out' }],
-        }
-      : { match, cues: [] };
-  }
-  return { match: { ...match, away: stateFor >= LINGERS }, cues: [] };
+}
+
+/** How far a match is on its way to its box, and then along the striker, each 0 to 1. */
+export function strokeOf({ state, stateFor }: InHand): {
+  poise: number;
+  drawn: number;
+} {
+  if (state === 'fresh') return { poise: 0, drawn: 0 };
+  if (state !== 'struck') return { poise: 1, drawn: 1 };
+  return {
+    poise: ramp(stateFor, 0, POISE_TIME),
+    drawn: ramp(stateFor, POISE_TIME, POISE_TIME + STROKE_TIME),
+  };
 }
 
 /** How far down a match has burnt, 0 to 1. */
-export const burntOf = ({ state, stateFor }: InHand): number =>
-  state === 'fresh'
-    ? 0
-    : state === 'out'
-      ? 1
-      : 0.1 + 0.9 * ramp(stateFor, 0, BURNS_FOR);
+export function burntOf({ state, stateFor }: InHand): number {
+  if (state === 'out') return 1;
+  return state === 'lit' ? 0.1 + 0.9 * ramp(stateFor, 0, BURNS_FOR) : 0;
+}

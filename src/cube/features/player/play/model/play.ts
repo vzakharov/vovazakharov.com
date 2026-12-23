@@ -14,7 +14,6 @@ import {
   type Holed,
   type Input,
   isInSight,
-  isStruck,
   lighting,
   matchAfter,
   NO_CUES,
@@ -265,8 +264,8 @@ function restocked(player: Player, here: Holed | null): Player {
  * open behind the body in its place.
  *
  * A match in the hands is `matchAfter`'s, and walks along; what a press does
- * with one there is `aimFor`'s, and where nothing answers, the match's own.
- * While it is struck the hand strikes and the eye keeps still.
+ * with one there is `aimFor`'s. Where nothing answers, the press strikes it,
+ * and by a mannequin it strikes it and puts it to them, `lighting`.
  */
 export function play(
   was: Player,
@@ -278,23 +277,19 @@ export function play(
 ): Player {
   const { isDoor, beyond } = walls;
   const player = { ...was, door: stillHeld(was.door, isDoor) };
-  const { pose, act, door, match } = player;
-  const struck = isStruck(match);
-  const aim =
-    input.use && !struck
-      ? aimFor(player, { ...around, shelf: here?.shelf ?? null, isDoor })
-      : null;
+  const { pose, act, door } = player;
+  const aim = input.use
+    ? aimFor(player, { ...around, shelf: here?.shelf ?? null, isDoor })
+    : null;
   const ways = { ...walls, ajar: ajarOf(door) };
-  const body = struck
-    ? { ...input, yawBy: 0, elevationBy: 0, turnKeys: 0, tiltKeys: 0 }
-    : input;
-  const acted = restocked(played(player, body, dt, ways, here, aim), here);
-  // A press something in reach has answered is not the match's.
+  const acted = restocked(played(player, input, dt, ways, here, aim), here);
+  // A press that something else in reach has answered is not the match's.
+  const isMatchs = aim === null || aim.at === 'mannequin';
   const inHand = matchAfter(
     acted.match,
-    { ...input, use: input.use && aim === null },
+    { ...input, use: input.use && isMatchs },
     dt,
-    act !== null || acted.act !== null,
+    act !== null,
   );
   const moved = {
     ...acted,

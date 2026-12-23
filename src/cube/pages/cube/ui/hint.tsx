@@ -9,7 +9,7 @@ import type { Said } from '@/cube/features/player';
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import classes from './cube.module.scss';
 import type { WithCubles } from './cubles-mark';
-import { FineTag, type MatchesCopy, MatchesLine } from './matches-line';
+import { type MatchesCopy, matchesLine, PriceTag } from './matches-line';
 import type { PillCopy, PillPrompt } from './pill-prompt';
 
 type HintProps = WithCubles &
@@ -39,7 +39,7 @@ export function Hint({
   onAnswer,
   children,
 }: HintProps) {
-  const { line, fine } = prompt ?? { line: null, fine: null };
+  const { line, tag } = prompt ?? { line: null, tag: null };
   const answer = (said: Said) => (
     <button
       type="button"
@@ -56,13 +56,13 @@ export function Hint({
       return fillSlots(copy.pill.ask, { yes: answer('yes'), no: answer('no') });
     }
     if (line !== null) {
-      return <MatchesLine {...{ line, cubles }} copy={copy.matches} />;
+      return matchesLine(line, copy.matches);
     }
     return pill === null ? children : copy.pill[pill];
   };
   return (
     <>
-      {fine !== null && <FineTag {...{ fine, cubles }} copy={copy.matches} />}
+      {tag !== null && <PriceTag {...{ tag, cubles }} copy={copy.matches} />}
       <p
         className={cx(
           classes['hint'],

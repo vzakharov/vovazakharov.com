@@ -23,7 +23,6 @@ import {
   burntOf,
   foundOf,
   type InHand,
-  isRasping,
   outOf,
   type Player,
   rise,
@@ -197,9 +196,10 @@ function matchPlaced({ pose, act }: Player, held: InHand) {
   const view = viewOf(pose);
   const from = fromEye(view, scale);
   const out = act?.act === 'lighting' ? outOf(act) : 0;
-  const { state, stateFor: since, handsUp, stroke, poised } = held;
-  const [up, poise] = [rise(handsUp, 0, 1), rise(held.poise, 0, 1)];
-  const lit = state !== 'fresh';
+  const { state, stateFor: since, handsUp } = held;
+  const { poise: towardsBox, drawn } = strokeOf(held);
+  const [up, poise] = [rise(handsUp, 0, 1), rise(towardsBox, 0, 1)];
+  const lit = state === 'lit' || state === 'out';
   // The box is done with once the match has flared.
   const boxUp = lit ? up * (1 - rise(since, 0.35, 0.85)) : up;
   /** As the eye has it, `share` of the way up from out of sight, at rest under where a match is struck. */
@@ -223,13 +223,12 @@ function matchPlaced({ pose, act }: Player, held: InHand) {
 
   // The match's head, and the hand that brings it there.
   const lifted = state === 'lit' ? rise(since, 0.05, 0.35) : lit ? 1 : 0;
-  const far = Math.min(1, strokeOf(stroke));
   const clear = ((MATCHBOX.wide + MATCH.head) / 2) * scale;
   const onStriker = plus(
     box.centred,
     plus(
       times(striker, clear + (1 - poise) * (lit ? 0 : CLEAR_OF_BOX) * scale),
-      times(box.lengthwise, (STROKE.from + far * STROKE.run) * cm),
+      times(box.lengthwise, (STROKE.from + drawn * STROKE.run) * cm),
     ),
   );
   const burning = low(HEAD_UP, up);
@@ -258,7 +257,7 @@ function matchPlaced({ pose, act }: Player, held: InHand) {
       pointing: along,
     },
     coming: { ...coming, at: minus(head, times(along, gripped)) },
-    far: poised ? far : 0,
+    drawn: state === 'struck' ? drawn : 0,
   };
 }
 
@@ -271,8 +270,8 @@ export function matchHands(player: Player, held: InHand): Quad[] {
   const { n, x, y, scale } = player.pose;
   const room = { n, x, y };
   const cm = scale * CM;
-  const { view, box, head, match, coming, far } = matchPlaced(player, held);
-  const { state, stateFor: since, stroke } = held;
+  const { view, box, head, match, coming, drawn } = matchPlaced(player, held);
+  const { state, stateFor: since } = held;
   const seen = { facing: view, room };
   return [
     ...(box === null
@@ -283,9 +282,7 @@ export function matchHands(player: Player, held: InHand): Quad[] {
         ]),
     ...pinchingHand(coming, 1, scale, room),
     ...matchQuads(match, scale, room, burntOf(held)),
-    ...(far > 0 && isRasping(stroke)
-      ? sparkQuads(head, far * 2.2 * cm, far, seen)
-      : []),
+    ...(drawn > 0 ? sparkQuads(head, drawn * 2.2 * cm, drawn, seen) : []),
     ...(state === 'lit'
       ? flameQuads(head, FLAME.high * (1 + flaring(since)) * cm, since, seen)
       : []),

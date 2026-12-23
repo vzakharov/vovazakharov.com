@@ -63,12 +63,13 @@ type Pocketing = Handling<
 > & { find: Find };
 
 /**
- * A body lighting a mannequin at `to`: `reaching` it with the flame,
+ * A body lighting a mannequin at `to`: `striking` the match where
+ * it is not yet lit, `reaching` the mannequin with the flame,
  * `touching` it until the world answers, and `withdrawing`.
  */
 type Lighting = Handling<
   'lighting',
-  'reaching' | 'touching' | 'withdrawing'
+  'striking' | 'reaching' | 'touching' | 'withdrawing'
 > & {
   to: Vec3;
 };
