@@ -89,7 +89,7 @@ export class World {
       bodyOf: (account) => this.#players.get(account)?.mover?.id ?? null,
       isOwn: (account, room) => this.#altered.sold.get(room)?.owner === account,
       burnsUntil: (account) => {
-        const struck = this.#floor.struck.get(account);
+        const struck = this.#floor.struck.get(account)?.epochMs;
         return struck === undefined ? 0 : struck + 1000 * MATCH_BURNS_FOR;
       },
       kill: (account, death) => {
@@ -106,7 +106,7 @@ export class World {
     };
     this.#beings = parts.beings(reach);
     this.#floor = {
-      ...pick(parts, 'hasMatchbox', 'givesFreely'),
+      ...pick(parts, 'lyingIn', 'givesFreely'),
       altered: () => this.#altered,
       ...pick(this.#beings, 'ignite', 'isStoodBy'),
       ledger: this.#ledger,

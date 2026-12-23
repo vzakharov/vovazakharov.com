@@ -11,8 +11,8 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { LEDGER_PATH, RESET_PATH } from '@/cube/shared/backend-protocol';
 import { themeOf } from '@/cube/entities/theme';
-import type { Setting } from '@/cube/entities/world';
-import { matchboxIn } from '@/cube/features/decor';
+import type { Find, Setting } from '@/cube/entities/world';
+import { findIn } from '@/cube/features/decor';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
 import { errorFields, logger } from '@/cube-backend/shared/log';
@@ -43,9 +43,9 @@ const nothing = (): void => {
   // Never called.
 };
 
-/** Whether a matchbox lies among what stands in `setting`'s room, as the page draws it. */
-const hasMatchbox = (setting: Setting): boolean =>
-  matchboxIn(setting, themeOf(setting.room.n).decor) !== null;
+/** What lies for the taking among what stands in `setting`'s room, as the page draws it. */
+const lyingIn = (setting: Setting): Find | null =>
+  findIn(setting, themeOf(setting.room.n).decor);
 
 /** The world, once its tables are migrated, and what wakes it. */
 type Awake = { world: World; waking: ReturnType<typeof waker> };
@@ -79,7 +79,7 @@ export class LiveCube {
       db,
       secret: this.#secret,
       beings: beingsIn(await sensed(showerIn, SHOWER_FLOOR)),
-      hasMatchbox,
+      lyingIn,
       givesFreely: this.#isPreview,
       log: LOG,
       clock: () => Date.now(),

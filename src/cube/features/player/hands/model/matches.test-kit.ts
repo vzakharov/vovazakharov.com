@@ -78,7 +78,11 @@ export const lastOf = (played: readonly Player[]): Player => {
   return last;
 };
 
-const drawn = play(beside, order('out of the box'), FRAME, allOpen, null);
+/** Two rooms' matchboxes. */
+export const BOX = '1/2/3';
+export const OTHER_BOX = '1/4/4';
+
+const drawn = play(beside, order({ box: BOX }), FRAME, allOpen, null);
 export const held = lastOf(through(drawn, 1));
 export const struck = through(play(held, use, FRAME, allOpen, null), 0.6);
 export const lit = lastOf(struck);

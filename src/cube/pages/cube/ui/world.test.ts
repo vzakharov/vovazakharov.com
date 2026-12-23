@@ -22,7 +22,7 @@ const purse = (seq: number, balance: number): Entry => ({
   seq,
   player: ME.id,
   balance,
-  carries: { matchbox: 1, match: 2 },
+  matchboxes: [{ room: '9/1/1', matches: 2 }],
 });
 const WELCOME = {
   news: 'welcome',
@@ -61,7 +61,9 @@ describe('the page’s end of the world', () => {
     });
     assert.deepEqual(identity(), { ...ME, session: 'renewed' });
     assert.equal(world.purse()?.balance, 100);
-    assert.deepEqual(world.purse()?.carries, { matchbox: 1, match: 2 });
+    assert.deepEqual(world.purse()?.matchboxes, [
+      { room: '9/1/1', matches: 2 },
+    ]);
     assert.deepEqual([...(world.purse()?.holdings.keys() ?? [])], ['3/1/1']);
     assert.deepEqual([...world.altered().sold.keys()], ['3/1/1', '3/0/1']);
     assert.equal(world.told().gift, 100);

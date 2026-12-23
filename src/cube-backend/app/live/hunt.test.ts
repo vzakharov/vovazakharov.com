@@ -18,8 +18,11 @@ it('has a mannequin set alight run, wait by whoever lit it while they are away, 
   const anna = await world.signedIn(ANNA);
   await anna.stand(room);
   await anna.ask({ do: 'take', room: '20/3/3' });
-  await anna.ask({ do: 'strike' });
-  assert.equal(await anna.ask({ do: 'light', room: '20/3/3' }), null);
+  await anna.ask({ do: 'strike', box: '20/3/3' });
+  assert.equal(
+    await anna.ask({ do: 'light', room: '20/3/3', box: '20/3/3' }),
+    null,
+  );
   const states = () =>
     new Set(
       anna.told.flatMap((event) =>

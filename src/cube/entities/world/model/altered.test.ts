@@ -14,7 +14,7 @@ const MOUNT = {
 };
 
 const ENTRIES: readonly Entry[] = [
-  { seq: 1, about: 'matchbox', room: '9/1/2' },
+  { seq: 1, about: 'find', room: '9/1/2' },
   { seq: 2, about: 'room', room: '9/1/2', owner: ME, mount: MOUNT },
   { seq: 3, about: 'room', room: '9/1/3', owner: OTHER, mount: MOUNT },
   { seq: 4, about: 'mannequin', room: '20/7/7', beat: 41 },
@@ -24,7 +24,7 @@ const ENTRIES: readonly Entry[] = [
     about: 'player',
     player: ME,
     balance: 40,
-    carries: { matchbox: 1, match: 3 },
+    matchboxes: [{ room: '9/1/2', matches: 3 }],
   },
 ];
 const LEDGER = overlaid(new Map(), ENTRIES);
@@ -53,7 +53,7 @@ describe('purseOf', () => {
   it('is that player’s cubles, things and rooms', () => {
     assert.deepEqual(purseOf(LEDGER, ME), {
       balance: 40,
-      carries: { matchbox: 1, match: 3 },
+      matchboxes: [{ room: '9/1/2', matches: 3 }],
       holdings: new Map([['9/1/2', MOUNT]]),
     });
   });
@@ -61,7 +61,7 @@ describe('purseOf', () => {
   it('is empty for a player with no entry yet', () => {
     assert.deepEqual(purseOf(new Map(), OTHER), {
       balance: 0,
-      carries: {},
+      matchboxes: [],
       holdings: new Map(),
     });
   });

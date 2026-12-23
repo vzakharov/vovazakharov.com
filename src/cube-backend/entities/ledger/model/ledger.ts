@@ -26,14 +26,14 @@ const GIFT_DAYS = 30;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** What a player has to themselves: their cubles, and what they carry. */
+/** What a player has to themselves: their cubles, and their matchboxes. */
 export type Pocket = Extract<Writing, { about: 'player' }>;
 
 const emptyPocket = (player: string): Pocket => ({
   about: 'player',
   player,
   balance: 0,
-  carries: {},
+  matchboxes: [],
 });
 
 const PLACE = createSelectSchema(place, { pose: LOCATION }).omit({

@@ -1,15 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { type Asked, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
-import {
-  fineOf,
-  matchPriceOf,
-  priceOf,
-  type Room,
-} from '@/cube/entities/world';
+import type { Asked } from '@/cube/shared/backend-protocol';
+import { priceOf, type Room } from '@/cube/entities/world';
 
-import { idOf, mannequinOn, standing, within } from './world.test-kit';
+import { idOf, standing, within } from './world.test-kit';
 
 const DAY = 24 * 60 * 60 * 1000;
 const ANNA = idOf(1);
@@ -27,8 +22,8 @@ const buy = { do: 'buy', room: '2/1/1', mount: MOUNT } as const;
 
 const DEEP: Room = { n: 20, x: 3n, y: 3n };
 const take = { do: 'take', room: '20/3/3' } as const;
-const light = { do: 'light', room: '20/3/3' } as const;
-const strike = { do: 'strike' } as const;
+const light = { ...take, do: 'light', box: '20/3/3' } as const;
+const strike = { do: 'strike', box: '20/3/3' } as const;
 const death = { pose: within(DEEP), by: within(DEEP), at: 5 };
 /** Does `work` with each of `items` at once. */
 const each = async <Item>(
@@ -116,7 +111,7 @@ describe('saying hello', () => {
     const [all] = nobody.news('entries');
     assert.deepEqual(
       all?.entries.map(({ about }) => about),
-      ['matchbox'],
+      ['find'],
     );
     const back = page();
     const session = await sessionOf(ANNA);
@@ -216,104 +211,6 @@ describe('buying a room', () => {
     await boris.stand(LOT);
     await boris.ask(free(PRICE));
     assert.equal(await boris.ask(buy), 'sold');
-  });
-});
-
-describe('taking a match', () => {
-  it('gives a find to the first of two, and a box with the first match alone', async () => {
-    const { signedIn } = standing();
-    const [anna, boris] = [await signedIn(ANNA), await signedIn(BORIS)];
-    await anna.stand(DEEP);
-    await boris.stand({ ...DEEP, x: 4n });
-    const answers = await Promise.all([anna.ask(take), boris.ask(take)]);
-    assert.deepEqual(new Set(answers), new Set(['nothing-there', null]));
-    const [taker, other] = answers[0] === null ? [anna, boris] : [boris, anna];
-    assert.equal(taker.balance(), 100 - matchPriceOf(20));
-    assert.deepEqual(taker.carries(), { matchbox: 1, match: 1 });
-    assert.equal(other.balance(), 100);
-    assert.equal(await taker.ask({ ...take, room: '20/4/3' }), null);
-    assert.deepEqual(taker.carries(), { matchbox: 1, match: 2 });
-  });
-});
-
-describe('striking a match', () => {
-  it('spends one wherever the player is, and never the box', async () => {
-    const { signedIn } = standing();
-    const anna = await signedIn(ANNA);
-    assert.equal(await anna.ask(strike), 'no-match');
-    await anna.stand(DEEP);
-    await anna.ask(take);
-    await anna.stand(LOT);
-    assert.equal(await anna.ask(strike), null);
-    assert.deepEqual(anna.carries(), { matchbox: 1 });
-    assert.equal(await anna.ask(strike), 'no-match');
-  });
-});
-
-describe('setting a mannequin alight', () => {
-  it('takes a burning match, the fine and a mannequin, and hands it to the beings', async () => {
-    const { signedIn, clock, ignited } = standing();
-    const { room, at, beat } = await mannequinOn(20);
-    clock.now = at;
-    const [anna, boris] = [await signedIn(ANNA), await signedIn(BORIS)];
-    assert.equal(await anna.ask(light), 'too-far');
-    await anna.stand(room);
-    await boris.stand(room);
-    assert.equal(await anna.ask({ ...light, room: '20/4/3' }), 'nothing-there');
-    await anna.ask(take);
-    assert.equal(await anna.ask(light), 'no-match');
-    await anna.ask(strike);
-    // The match burns in one player's hand.
-    assert.equal(await boris.ask(light), 'no-match');
-    assert.equal(await anna.ask(light), null);
-    assert.equal(anna.balance(), 100 - matchPriceOf(20) - fineOf(20));
-    const [lit] = ignited;
-    assert.ok(lit !== undefined);
-    assert.equal(lit.by, ANNA);
-    assert.equal(lit.beat, beat);
-    assert.equal(await anna.ask(light), 'nothing-there');
-    assert.equal(ignited.length, 1);
-  });
-
-  it('takes a fine for each of two lit by one match, and none it cannot have', async () => {
-    const { signedIn, being, ignited } = standing();
-    const { room, beat } = await mannequinOn(20);
-    const stands = (): void => {
-      being(({ settle }) => {
-        settle(room, beat);
-      });
-    };
-    stands();
-    const anna = await signedIn(ANNA);
-    await anna.stand(room);
-    await anna.ask(take);
-    await anna.ask(strike);
-    assert.equal(await anna.ask(light), null);
-    stands();
-    assert.equal(await anna.ask(light), null);
-    stands();
-    const left = anna.balance();
-    assert.ok(left !== undefined && left < fineOf(20));
-    assert.equal(await anna.ask(light), 'short');
-    assert.equal(anna.balance(), left);
-    assert.equal(ignited.length, 2);
-  });
-
-  it('is too late once the match has burnt out', async () => {
-    const { signedIn, being, clock } = standing();
-    const { room, beat } = await mannequinOn(20);
-    being(({ settle }) => {
-      settle(room, beat);
-    });
-    const anna = await signedIn(ANNA);
-    await anna.stand(room);
-    await anna.ask(take);
-    await anna.ask(strike);
-    // Five seconds of grace for the wire, and a millisecond over them.
-    clock.now += (MATCH_BURNS_FOR + 5) * 1000 + 1;
-    assert.equal(await anna.ask(light), 'no-match');
-    clock.now -= 1;
-    assert.equal(await anna.ask(light), null);
   });
 });
 

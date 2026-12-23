@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { idOf, mannequinOn, standing, within } from './world.test-kit';
 
 describe('what anybody may read of the world', () => {
-  it('is a player’s ID, cubles and what they carry, and nothing else of theirs', async () => {
+  it('is a player’s ID, cubles and matchboxes, and nothing else of theirs', async () => {
     const { signedIn, being, entries } = standing();
     const anna = idOf(1);
     const { room } = await mannequinOn(3);
@@ -16,7 +16,7 @@ describe('what anybody may read of the world', () => {
     page.close();
     assert.equal(page.news('death').length, 1);
     assert.deepEqual(entries(), [
-      { about: 'player', player: anna, balance: 100, carries: {}, seq: 1 },
+      { about: 'player', player: anna, balance: 100, matchboxes: [], seq: 1 },
     ]);
   });
 });

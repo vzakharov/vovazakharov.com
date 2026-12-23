@@ -9,7 +9,6 @@ import type { Labeled, WithKey, WithOnClose } from '@/kernel/shared/typings';
 import { fareOf, type InRoomOf, roomAt } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
-import { matchesOf } from '../lib/carried';
 import { homeTo } from '../lib/rising';
 import { calledAs } from '../lib/room-called';
 import type { Start } from '../lib/start';
@@ -65,10 +64,6 @@ function usePictures(
           lots: () => ({
             ...pick(world.altered(), 'sold'),
             viewer: world.told().player,
-          }),
-          finds: () => ({
-            ...pick(world.altered(), 'taken'),
-            asMatches: matchesOf(world.purse()) !== null,
           }),
           onError: setFailure,
           onUnsupported: () => {

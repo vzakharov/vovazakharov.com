@@ -1,7 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
-  type Carries,
   type Command,
   type Denial,
   MATCH_BURNS_FOR,
@@ -13,14 +12,16 @@ import {
   arrivedHome,
   endsOf,
   fareOf,
+  type Find,
   fineOf,
   holesOf,
   lotSign,
-  matchPriceOf,
+  matchesPriceOf,
   maze,
   mazeDoored,
   parent,
   planted,
+  pocketed,
   portalNear,
   priceOf,
   type Room,
@@ -48,8 +49,8 @@ export type Order = Exclude<Command, { do: 'hello' }>;
 
 /** What holds in this world whatever players do. */
 export type Rules = {
-  /** Whether a matchbox was put in `setting`'s room when the world was made. */
-  hasMatchbox: (setting: Setting) => boolean;
+  /** What lay in `setting`'s room for the taking when the world was made. */
+  lyingIn: (setting: Setting) => Find | null;
   /** Whether cubles are given here for the asking. */
   givesFreely: boolean;
 };
@@ -63,24 +64,12 @@ export type Floor = Rules &
     ignite: Beings['ignite'];
     isStoodBy: Beings['isStoodBy'];
     carry: Carry;
-    /** When each account last struck a match, in milliseconds since the epoch. */
-    struck: Map<string, number>;
+    /** The match each account struck last: the box it came out of, and when. */
+    struck: Map<string, AtEpoch & { box: string }>;
   };
 
 /** How much later than it burns out a match still lights, for the wire's sake. */
 const WIRE_S = 5;
-
-/** The items that can be spent, and the word for having too few of each. */
-type Item = keyof Carries;
-const SPENT = ['match'] as const satisfies readonly Item[];
-type Spent = (typeof SPENT)[number];
-const OUT_OF: Record<Spent, Denial> = { match: 'no-match' };
-
-/** What something takes from whoever does it. */
-type Cost = {
-  cubles?: number;
-  items?: Partial<Record<Spent, number>>;
-};
 
 /** Who gives an order, from where, and when in milliseconds since the epoch. */
 type Orderer = WithPlace & AtEpoch & { account: string };
@@ -99,29 +88,15 @@ const rolledTraits = traits(planted.seed);
 const settingAt = async (room: Room): Promise<Setting> =>
   settingOf(walls, rolledTraits, room, (await holesOf(planted, [room]))(room));
 
-/** `carries` with `count` more of `item`, or fewer where it is negative. */
-function carrying(carries: Carries, item: Item, count: number): Carries {
-  const { [item]: held = 0, ...others } = carries;
-  const left = held + count;
-  return left > 0 ? { ...others, [item]: left } : others;
-}
-
-/** Takes `cost` from `account` whole, or says what they are short of and takes none. */
+/** Takes `cubles` from `account`, or says that they are short of them and takes none. */
 function charged(
   { ledger, write }: Floor,
   account: string,
-  { cubles = 0, items = {} }: Cost,
+  cubles: number,
 ): Denial | null {
   const pocket = ledger.pocketOf(account);
-  const { balance } = pocket;
-  let { carries } = pocket;
-  for (const item of SPENT) {
-    const count = items[item] ?? 0;
-    if ((carries[item] ?? 0) < count) return OUT_OF[item];
-    carries = carrying(carries, item, -count);
-  }
-  if (balance < cubles) return 'short';
-  write({ ...pocket, balance: balance - cubles, carries });
+  if (pocket.balance < cubles) return 'short';
+  write({ ...pocket, balance: pocket.balance - cubles });
   return null;
 }
 
@@ -147,7 +122,7 @@ async function buying(room: Room, floor: Floor): Promise<Ready> {
     if (sold.has(key)) return 'sold';
     const sign = lotSign(walls, { sold, viewer: account }, room, endsOf(known));
     if (sign === null) return 'nothing-there';
-    const denied = charged(floor, account, { cubles: priceOf(room.n) });
+    const denied = charged(floor, account, priceOf(room.n));
     if (denied !== null) return denied;
     // The world's own mount, whatever the page's was worked out from.
     const mount = pick(sign, 'at', 'facing', 'onPost');
@@ -156,27 +131,53 @@ async function buying(room: Room, floor: Floor): Promise<Ready> {
   };
 }
 
-async function taking(room: Room, floor: Floor): Promise<Ready> {
-  const { ledger, altered, write, hasMatchbox } = floor;
-  const key = roomKey(room);
-  const setting = await settingAt(room);
+/** Has a room's find, loose matches going `into` that box where they can. */
+async function taking(
+  { room: key, into }: Extract<Order, { do: 'take' }>,
+  floor: Floor,
+): Promise<Ready> {
+  const { ledger, altered, write, lyingIn } = floor;
+  const room = roomAt(key);
+  const find = lyingIn(await settingAt(room));
   return ({ account, at }) => {
     if (!isBy(at, room)) return 'too-far';
-    if (altered().taken.has(key) || !hasMatchbox(setting))
-      return 'nothing-there';
-    const denied = charged(floor, account, { cubles: matchPriceOf(room.n) });
+    if (find === null || altered().taken.has(key)) return 'nothing-there';
+    const got = pocketed(ledger.pocketOf(account).matchboxes, find, into);
+    if (typeof got === 'string') return got;
+    const { gained, matchboxes } = got;
+    const denied = charged(floor, account, matchesPriceOf(room.n, gained));
     if (denied !== null) return denied;
-    const pocket = ledger.pocketOf(account);
-    const carries = carrying(pocket.carries, 'match', 1);
-    write({ ...pocket, carries: { ...carries, matchbox: 1 } });
-    write({ about: 'matchbox', room: key });
+    write({ ...ledger.pocketOf(account), matchboxes });
+    write({ about: 'find', room: key });
     return null;
   };
 }
 
-async function lighting(room: Room, floor: Floor): Promise<Ready> {
+/** Spends a match of `account`'s `box`, or says why they have none there. */
+function struckFrom(
+  { ledger, write }: Floor,
+  account: string,
+  box: string,
+): Denial | null {
+  const { matchboxes, ...pocket } = ledger.pocketOf(account);
+  const own = matchboxes.find(({ room }) => room === box);
+  if (own === undefined) return 'no-box';
+  if (own.matches === 0) return 'empty';
+  write({
+    ...pocket,
+    matchboxes: matchboxes.map((each) =>
+      each === own ? { ...own, matches: own.matches - 1 } : each,
+    ),
+  });
+  return null;
+}
+
+async function lighting(
+  { room: key, box }: Extract<Order, { do: 'light' }>,
+  floor: Floor,
+): Promise<Ready> {
   const { altered, write, ignite, struck } = floor;
-  const key = roomKey(room);
+  const room = roomAt(key);
   const setting = await settingAt(room);
   const portal = portalNear(rolled, room, POINTS_WITHIN);
   return ({ account, at, epochMs }) => {
@@ -184,9 +185,12 @@ async function lighting(room: Room, floor: Floor): Promise<Ready> {
     const { mannequins } = altered();
     const standing = mannequinIn(setting, room.n, epochMs / 1000, mannequins);
     if (standing === null) return 'nothing-there';
-    const burntFor = (epochMs - (struck.get(account) ?? -Infinity)) / 1000;
-    if (burntFor > MATCH_BURNS_FOR + WIRE_S) return 'no-match';
-    const denied = charged(floor, account, { cubles: fineOf(room.n) });
+    // Its box may be empty by now: this may have been the last match in it.
+    const match = struck.get(account);
+    const burntFor = (epochMs - (match?.epochMs ?? -Infinity)) / 1000;
+    if (match?.box !== box || burntFor > MATCH_BURNS_FOR + WIRE_S)
+      return 'no-match';
+    const denied = charged(floor, account, fineOf(room.n));
     if (denied !== null) return denied;
     write({ about: 'mannequin', room: key, beat: null });
     const { beat, chance } = standing;
@@ -212,7 +216,7 @@ const going =
     const lot = floor.altered().sold.get(key);
     if (lot?.owner !== account) return 'not-yours';
     if (floor.isStoodBy(account, epochMs)) return 'stood-by';
-    const denied = charged(floor, account, { cubles: fareOf(room.n) });
+    const denied = charged(floor, account, fareOf(room.n));
     if (denied !== null) return denied;
     const { u, v, yaw, eyeAbove, scale } = arrivedHome(room, lot.mount);
     floor.carry(account, { room: key, u, v, yaw, eyeAbove, scale });
@@ -226,18 +230,19 @@ export async function readied(order: Order, floor: Floor): Promise<Ready> {
       return buying(roomAt(order.room), floor);
     }
     case 'take': {
-      return taking(roomAt(order.room), floor);
+      return taking(order, floor);
     }
     case 'light': {
-      return lighting(roomAt(order.room), floor);
+      return lighting(order, floor);
     }
     case 'go': {
       return going(roomAt(order.room), floor);
     }
     case 'strike': {
+      const { box } = order;
       return ({ account, epochMs }) => {
-        const denied = charged(floor, account, { items: { match: 1 } });
-        if (denied === null) floor.struck.set(account, epochMs);
+        const denied = struckFrom(floor, account, box);
+        if (denied === null) floor.struck.set(account, { box, epochMs });
         return denied;
       };
     }

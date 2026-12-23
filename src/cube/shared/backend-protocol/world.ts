@@ -10,11 +10,12 @@ const ASKED = z.object({ ask: z.number().int().nonnegative() });
 /**
  * What a page asks of the world. `hello` opens every socket: the session of
  * whoever is signed in, and the last `seq` of the ledger the page starts
- * from. `strike` spends a match, wherever the player is, and `light` puts the
- * one still burning to the room's mannequin. `go` takes the player to a room
- * of theirs, wherever they are. `risen` says the player has
- * watched their death through; `free` gives
- * cubles, where the server's world is a preview.
+ * from. `take` has a room's find, loose matches going `into` the matchbox in
+ * hand where one is. `strike` spends a match of `box`, wherever the player is,
+ * and `light` puts the one still burning to the room's mannequin. `go` takes
+ * the player to a room of theirs, wherever they are. `risen` says the player
+ * has watched their death through; `free` gives cubles, where the server's
+ * world is a preview.
  */
 export const COMMAND = z.discriminatedUnion('do', [
   ASKED.extend({
@@ -23,9 +24,13 @@ export const COMMAND = z.discriminatedUnion('do', [
     since: z.number().int().nonnegative(),
   }),
   ASKED.extend({ do: z.literal('buy'), room: ROOM_KEY, mount: MOUNT }),
-  ASKED.extend({ do: z.literal('take'), room: ROOM_KEY }),
-  ASKED.extend({ do: z.literal('strike') }),
-  ASKED.extend({ do: z.literal('light'), room: ROOM_KEY }),
+  ASKED.extend({
+    do: z.literal('take'),
+    room: ROOM_KEY,
+    into: ROOM_KEY.optional(),
+  }),
+  ASKED.extend({ do: z.literal('strike'), box: ROOM_KEY }),
+  ASKED.extend({ do: z.literal('light'), room: ROOM_KEY, box: ROOM_KEY }),
   ASKED.extend({ do: z.literal('go'), room: ROOM_KEY }),
   ASKED.extend({ do: z.literal('risen') }),
   ASKED.extend({ do: z.literal('free'), count: CUBLES.positive() }),
@@ -51,6 +56,9 @@ const DENIALS = [
   'sold',
   'nothing-there',
   'no-match',
+  'no-box',
+  'full',
+  'empty',
   'too-far',
   'dead',
   'not-yours',

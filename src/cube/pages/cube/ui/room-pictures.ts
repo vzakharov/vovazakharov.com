@@ -65,7 +65,6 @@ export function openRoomPictures({
   copy,
   lots,
   altered,
-  finds,
   onError,
   onUnsupported,
 }: Depicting): RoomPictures {
@@ -91,7 +90,7 @@ export function openRoomPictures({
   ): Promise<void> => {
     const { pose } = picture;
     const mesh = await build(pose, copy, lots(), null);
-    const scenery = mesh.faces(null, finds());
+    const scenery = mesh.faces(null, altered().taken);
     const floors = floorsFor(mesh, scenery, pose);
     await prepare(floors);
     if (isDisposed || !pictures.has(picture)) return;

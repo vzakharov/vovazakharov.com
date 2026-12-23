@@ -35,6 +35,7 @@ export {
   withOpen,
 } from './model/doorway';
 export { eastKind, type Opened, openingsOf } from './model/doorways';
+export { type Find, type Left, pocketed } from './model/find';
 export { descend, DROP, eyeInFrame, type Placed, placed } from './model/frame';
 export { faces, HOLE_SIDE } from './model/geometry';
 export { firstPortal, hintFacets, hintsSeen } from './model/hint';
@@ -55,7 +56,7 @@ export {
   burningAt,
   MATCH,
   type MatchAt,
-  matchAt,
+  matchesAt,
   matchQuads,
 } from './model/match';
 export {
@@ -97,14 +98,13 @@ export type {
   Heading,
   InRoom,
   Located,
-  Lying,
   Pose,
   Posed,
   Spotted,
   Standing,
   WallMounted,
 } from './model/pose';
-export { fareOf, fineOf, matchPriceOf } from './model/price';
+export { fareOf, fineOf, matchesPriceOf } from './model/price';
 export {
   box,
   face,

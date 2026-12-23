@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { arrivedOn, matchPriceOf } from '@/cube/entities/world';
+import { arrivedOn, type Find, matchesPriceOf } from '@/cube/entities/world';
 import { type Aim, type Player, standingAt } from '@/cube/features/player';
 
 import type { MatchesPrompt } from '../lib/matches-prompt';
@@ -11,15 +11,18 @@ import { worldHand } from './world-hand';
 
 const ROOM = { n: 1, x: 0n, y: 0n };
 
+/** More than any find of floor 1 costs. */
+const RICH = 10 * matchesPriceOf(1, 1);
+
 const PLAYER = standingAt(arrivedOn(1));
 
-const AT_MATCHES: Aim = {
+const lies = (as: Find['as'], matches: number): Aim => ({
   at: 'find',
-  find: { room: ROOM, at: [0.5, 0, 0.5], yaw: 0, as: 'matchbox' },
-};
+  find: { room: ROOM, at: [0.5, 0, 0.5], yaw: 0, as, matches },
+});
 
-/** What a hand at a matchbox shows, asks and lets through, over what `link` says. */
-function atMatches(link: Partial<WorldLink>) {
+/** What a hand at `aim`, a matchbox of two, shows, asks and lets through, over what `link` says. */
+function atMatches(link: Partial<WorldLink>, aim = lies('matchbox', 2)) {
   const shown: Array<MatchesPrompt | null> = [];
   let asked = 0;
   const hand = worldHand(
@@ -32,15 +35,27 @@ function atMatches(link: Partial<WorldLink>) {
     },
   );
   const line = () => {
-    hand.follow(PLAYER, AT_MATCHES);
+    hand.follow(PLAYER, aim);
     return shown.at(-1)?.line;
   };
-  return { line, press: () => hand.press(AT_MATCHES, 1), asked: () => asked };
+  return {
+    line,
+    tag: () => shown.at(-1)?.tag,
+    press: () => hand.press(aim, PLAYER),
+    asked: () => asked,
+  };
 }
 
-const holding = (balance: number): Partial<WorldLink> => ({
+const holding = (balance: number, ...counts: number[]): Partial<WorldLink> => ({
   isSignedIn: () => true,
-  purse: () => ({ balance, carries: {}, holdings: new Map() }),
+  purse: () => ({
+    balance,
+    matchboxes: counts.map((matches, i) => ({
+      room: `9/0/${String(i)}`,
+      matches,
+    })),
+    holdings: new Map(),
+  }),
 });
 
 describe('worldHand by a matchbox', () => {
@@ -61,24 +76,54 @@ describe('worldHand by a matchbox', () => {
   });
 
   it('lets a press through that the purse runs to, and says it of no other', () => {
-    const rich = atMatches(holding(matchPriceOf(1)));
+    const rich = atMatches(holding(matchesPriceOf(1, 2)));
     assert.deepEqual(rich.line(), { says: 'take' });
     assert.equal(rich.press(), true);
-    const poor = atMatches(holding(matchPriceOf(1) - 1));
+    const poor = atMatches(holding(matchesPriceOf(1, 2) - 1));
     assert.deepEqual(poor.line(), { says: 'short' });
     assert.equal(poor.press(), false);
     assert.equal(rich.asked() + poor.asked(), 0);
   });
+
+  it('prices the loose matches that fit, and says why where none does', () => {
+    const loose = lies('matches', 3);
+    const fits = atMatches(holding(RICH, 40, 38), loose);
+    assert.deepEqual(fits.line(), { says: 'take' });
+    const price = matchesPriceOf(1, 2);
+    assert.deepEqual(fits.tag(), { on: 'matches', price, count: 2 });
+    for (const [held, why] of [
+      [[], 'no-box'],
+      [[40, 40], 'full'],
+    ] as const) {
+      const none = atMatches(holding(RICH, ...held), loose);
+      assert.deepEqual(none.line(), { says: 'refused', why });
+      assert.equal(none.press(), false);
+    }
+  });
 });
+
+/** A match held up. */
+const FRESH = {
+  box: '9/0/1',
+  next: null,
+  state: 'fresh',
+  stateFor: 1,
+  caughtFor: 0,
+  burnt: 0,
+  flickedFor: null,
+  handsUp: 1,
+  away: false,
+} as const;
 
 /** The line a hand shows with a match `over` a fresh one held up in it, at `aim`. */
 const lineWith = (
   over: Partial<NonNullable<Player['match']>>,
   aim: Aim | null = null,
+  isPressed = false,
 ) => {
   let line: unknown = null;
   const hand = worldHand(
-    { ...NOBODY_SIGNED_IN, ...holding(0) },
+    { ...NOBODY_SIGNED_IN, ...holding(0, 3, 0) },
     (prompt) => {
       line = prompt?.line;
     },
@@ -86,24 +131,48 @@ const lineWith = (
       assert.fail('asked for an account');
     },
   );
-  const match = {
-    state: 'fresh',
-    stateFor: 1,
-    caughtFor: 0,
-    burnt: 0,
-    flickedFor: null,
-    handsUp: 1,
-    away: false,
-    ...over,
-  } as const;
-  hand.follow({ ...PLAYER, match }, aim);
+  const match = { ...FRESH, ...over };
+  const player = { ...PLAYER, match };
+  if (isPressed) assert.equal(hand.press(aim, player), true);
+  hand.follow(player, aim);
   return line;
 };
 
 describe('worldHand with a match in the hands', () => {
   it('says how to strike a fresh one, and how to be done with a burning one', () => {
-    assert.deepEqual(lineWith({}), { says: 'strike' });
-    assert.deepEqual(lineWith({ state: 'lit' }), { says: 'burn' });
+    assert.deepEqual(lineWith({}), { says: 'strike', key: '2' });
+    assert.deepEqual(lineWith({ state: 'lit' }), { says: 'burn', key: '2' });
+    assert.deepEqual(lineWith({ box: '8/0/0' }), { says: 'strike', key: null });
+  });
+
+  it('says a box is empty only once a match is asked of it', () => {
+    const empty = { state: 'empty' } as const;
+    assert.deepEqual(lineWith(empty), { says: 'strike', key: '2' });
+    const tried = lineWith(empty, null, true);
+    assert.deepEqual(tried, { says: 'refused', why: 'empty' });
+  });
+
+  it('takes out the box of a key, and tells the hand whether its own is empty', () => {
+    const link = { ...NOBODY_SIGNED_IN, ...holding(0, 3, 0) };
+    const hand = worldHand(
+      link,
+      () => {
+        assert.fail('showed something unasked');
+      },
+      () => {
+        assert.fail('asked for an account');
+      },
+    );
+    hand.slot(2);
+    assert.deepEqual(hand.heard(PLAYER).match, { box: '9/0/1' });
+    hand.slot(3);
+    assert.equal(hand.heard(PLAYER).match, null);
+    const having = (box: string): Player => ({
+      ...PLAYER,
+      match: { ...FRESH, box },
+    });
+    assert.equal(hand.heard(having('9/0/0')).isEmpty, false);
+    assert.equal(hand.heard(having('9/0/1')).isEmpty, true);
   });
 
   it('says nothing of one on its way out of the hands, or beside a door', () => {

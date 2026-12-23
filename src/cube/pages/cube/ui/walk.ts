@@ -12,6 +12,7 @@ import {
   aimFor,
   type Around,
   bindInput,
+  boxOut,
   glowOf,
   handsOf,
   type Holed,
@@ -74,7 +75,9 @@ export function walk(
     setWay,
     setPill,
     setMatches,
-    setMatch,
+    setHandsUp,
+    setBoxOut,
+    showBoxes,
     openInventory,
     setFree,
     open,
@@ -214,7 +217,6 @@ export function walk(
     copy,
     lots: play ? () => NOBODYS_LOTS : lots,
     altered: () => death.seen(hand.altered()),
-    ...pick(hand, 'finds'),
     ...pick(phone, 'offHook'),
     onFrame:
       input === null
@@ -235,6 +237,10 @@ export function walk(
               player = went.inside;
               return indoorsAt(player, seconds);
             }
+            if (controls.slot !== null) {
+              hand.slot(controls.slot);
+              showBoxes();
+            }
             const here = holedHere(pose);
             const was = { ...player, pose };
             const around = aroundAt(was, known);
@@ -244,13 +250,13 @@ export function walk(
             const pressedSign =
               pressed && faced?.at === 'sign' ? known.signOf(pose) : null;
             const use =
-              pressed && (!isStanding(player) || hand.press(faced, pose.n));
+              pressed && (!isStanding(player) || hand.press(faced, was));
             player = playFrame(
               was,
               {
                 ...controls,
                 use,
-                ...hand.heard(),
+                ...hand.heard(was),
               },
               seconds,
               ways,
@@ -273,7 +279,8 @@ export function walk(
             reach(moved, known.signOf(moved), aim);
             hand.follow(player, aim);
             phone.follow(moved, now());
-            setMatch(match?.state ?? null);
+            setHandsUp(match !== null);
+            setBoxOut(boxOut(match));
             if (pressedSign !== null && standing) offer(pose, pressedSign);
             setPill(pillPromptOf(player, aim));
             setFree(true);

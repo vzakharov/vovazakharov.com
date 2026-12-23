@@ -1,6 +1,7 @@
 import { shortTurn } from '@/cube/shared/lib/turn';
 import {
   type Doors,
+  type Find,
   type InRoom,
   pillOn,
   type Pose,
@@ -16,9 +17,9 @@ import {
   canTouch,
   doorsFaced,
   doorwayAt,
-  type Find,
   footAt,
   type InHand,
+  isUnstruck,
   type OpenDoor,
   type WithMatch,
 } from '../../body';
@@ -38,7 +39,7 @@ export type Aim =
 
 /**
  * What a room offers the hand of what the world prices, null where it has
- * none: the matchbox or match lying in it, and the mannequin standing in it,
+ * none: the find lying in it, and the mannequin standing in it,
  * by where on its chest a hand held out to it meets it.
  */
 export type Priceable = { find: Find | null; chest: Vec3 | null };
@@ -61,9 +62,9 @@ export const NONE_AROUND: Around = { sign: null, find: null, chest: null };
 export type Pressable = Partial<Doors> & Around & { shelf: Shelf | null };
 
 /**
- * What of `pressable` a body with `match` in its hands, if any, can press: its
- * hands full, it takes nothing, and only one it `canLight` with does anything
- * to a mannequin.
+ * What of `pressable` a body with `match` in its hands, if any, can press: a
+ * pill and a phone want both hands free, a find any but a struck match in them,
+ * and a mannequin a match it `canLight` with.
  */
 const pressableWith = (
   match: InHand | null,
@@ -74,7 +75,7 @@ const pressableWith = (
     : {
         ...pressable,
         shelf: null,
-        find: null,
+        find: isUnstruck(match) ? pressable.find : null,
         phone: null,
         chest: canLight(match) ? pressable.chest : null,
       };

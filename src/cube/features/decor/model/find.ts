@@ -5,9 +5,9 @@ import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Furnishing, Thing } from '@/cube/shared/lib/thing';
 import {
+  type Find,
   HOLE_SIDE,
   holeMiddle,
-  type Lying,
   MATCHBOX,
   type Quad,
   type Setting,
@@ -18,7 +18,7 @@ import { type Bounds, boundsOf, INSIDE, overlap } from './clear';
 import { stoodIn } from './furnish';
 
 /**
- * What a matchbox is left on: where goods are stored and where somebody
+ * What a find is left on: where goods are stored and where somebody
  * worked, sat or slept. A locker, a wardrobe and a bookshelf are out because
  * their tops are above the eye and their insides are painted on.
  */
@@ -36,10 +36,15 @@ const LEFT_ON: ReadonlySet<Thing> = new Set<Thing>([
 ]);
 
 /**
- * How many rooms there are to one that holds a matchbox, on every floor. It is
- * small enough to be missed more often than seen, so few of them are found.
+ * How many rooms there are to one with a find in it, on every floor. A find is
+ * small enough to be missed more often than seen, so few of them are taken.
  */
 export const ONE_ROOM_IN = 16;
+
+/** What share of finds are matchboxes. */
+const BOXES = 0.35;
+/** The most matches there are in a find of each kind. */
+const MOST = { matchbox: 10, matches: 3 } as const;
 
 /** How many spots are tried on a room's things, and then on its floor. */
 const TRIES = 8;
@@ -61,6 +66,8 @@ const unitRoll = roll.uniform(0, 1);
 const Rolls = roll.struct({
   matchbox: roll.struct({
     here: unitRoll,
+    kind: unitRoll,
+    count: unitRoll,
     spot: roll.over(
       roll.key({ t: roll.int }),
       roll.struct({
@@ -156,18 +163,21 @@ function restsAt({ quad, thing }: Top, at: Vec3, yaw: number): number | null {
 }
 
 /**
- * The matchbox lying in `setting`'s room, stood with `decor` as `furnish`
+ * The find lying in `setting`'s room, stood with `decor` as `furnish`
  * stands it, on one of the things in it or, where none has a place for it, on
  * the floor; null in nearly every room. It is the room's own: whether it has
  * been taken is the world's to know. The same setting gives the same answer
  * on a page and on the server.
  */
-export function matchboxIn(
+export function findIn(
   setting: Setting,
   decor: readonly Furnishing[],
-): Lying | null {
+): Find | null {
   const { matchbox } = rollWith(Rolls, pathHash(String(setting.grain)));
   if (matchbox.here * ONE_ROOM_IN >= 1) return null;
+  const as = matchbox.kind < BOXES ? 'matchbox' : 'matches';
+  // Squared, so that few matches are likelier than many.
+  const matches = 1 + Math.floor(MOST[as] * matchbox.count ** 2);
   const things = stoodIn(setting, decor);
   const tops: Top[] = things
     .filter(({ thing }) => LEFT_ON.has(thing))
@@ -203,6 +213,8 @@ export function matchboxIn(
         ...pick(setting, 'room'),
         ...pick(spot, 'yaw'),
         at: [at[0], y, at[2]],
+        as,
+        matches,
       };
     }
   }

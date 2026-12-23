@@ -1,11 +1,12 @@
 /**
  * Plays a mannequin's whole story in the browser, against the cube's Worker
- * on this machine: a match taken and struck, a mannequin set alight, followed
- * through a portal, put out on the shower floor, standing by whoever lit it
- * while they stand still or are away, killing them at a step, and walking
- * home; then once more with the page closed in the middle of its lunge. The
- * clock leaps between the scenes and goes slowly in them, since a page with no
- * GPU draws two frames a second and moves a body at most 0.1 s in each.
+ * on this machine: a matchbox taken and a match of it struck, a mannequin set
+ * alight, followed through a portal, put out on the shower floor, standing by
+ * whoever lit it while they stand still or are away, killing them at a step,
+ * and walking home; then once more with the page closed in the middle of its
+ * lunge. The clock leaps between the scenes and goes slowly in them, since a
+ * page with no GPU draws two frames a second and moves a body at most 0.1 s in
+ * each.
  *
  *   pnpm rehearse:cube                 # frames to tmp/cube/rehearsal/
  *   pnpm rehearse:cube --out <dir>     # frames there instead
@@ -20,7 +21,6 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 
-import type { Location, News } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { themeOf } from '@/cube/entities/theme';
 import {
@@ -30,12 +30,12 @@ import {
   roomAt,
   roomKey,
 } from '@/cube/entities/world';
-import { matchboxIn } from '@/cube/features/decor';
+import { findIn } from '@/cube/features/decor';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
-import type { Living } from '@/cube/features/sound';
 
 import type { Life } from '@/cube-backend/features/beings';
 
+import { beingSeenBy, newsOf } from './lib/rehearsal-heard';
 import {
   eyeBefore,
   eyeBy,
@@ -83,27 +83,6 @@ const isStandingBy = (life: Life): boolean =>
   life.being.state === 'hunting' &&
   courseEnd(life) - life.plan.course.starts > 3_600_000;
 
-/** All `page` has heard of one kind of news. */
-async function newsOf<Kind extends News['news']>(page: PlayerPage, kind: Kind) {
-  const heard = await page.heard();
-  return heard.filter(
-    (said): said is Extract<News, { news: Kind }> =>
-      'news' in said && said.news === kind,
-  );
-}
-
-type Seen = Living & { pose: Location };
-
-/** The being as `page` last heard of it, null while it hears of none. */
-async function beingSeenBy(page: PlayerPage): Promise<Seen | null> {
-  const last = (await page.heard()).findLast(
-    (said) => 'id' in said && said.id.startsWith('being:'),
-  );
-  if (last === undefined || !('id' in last)) return null;
-  const { pose, being } = last;
-  return pose === null || being === undefined ? null : { pose, being };
-}
-
 /** Resolves once `isSo`, or fails with `missing`. */
 const once = async (
   isSo: () => Promise<boolean>,
@@ -119,7 +98,7 @@ type Stage = Rig & {
   until: (at: number) => Promise<void>;
 };
 
-/** Has a new player take a match, strike it and light a mannequin, the `turn`th of each on the floor; they stand `at` it. */
+/** Has a new player take a matchbox, strike a match and light a mannequin, the `turn`th of each on the floor; they stand `at` it. */
 async function lit(
   { hurry, worldNow, player, shoot, until }: Stage,
   turn: number,
@@ -127,7 +106,10 @@ async function lit(
   const page = await player();
   const box = nthIn(
     settings,
-    (setting) => matchboxIn(setting, themeOf(FLOOR).decor),
+    (setting) => {
+      const find = findIn(setting, themeOf(FLOOR).decor);
+      return find?.as === 'matchbox' ? find : null;
+    },
     turn,
   );
   await hurry(worldNow(), SLOWLY);
@@ -149,13 +131,13 @@ async function lit(
     async () =>
       (await newsOf(page, 'entries')).some(({ entries }) =>
         entries.some(
-          (entry) => entry.about === 'player' && (entry.carries.match ?? 0) > 0,
+          (entry) => entry.about === 'player' && entry.matchboxes.length > 0,
         ),
       ),
-    'The match was never taken',
+    'The matchbox was never taken',
   );
   await until(worldNow() + 700);
-  await shoot(page, 'the-match-taken');
+  await shoot(page, 'the-matchbox-taken');
   const mannequin = nthIn(
     settings,
     (setting) => {
@@ -169,8 +151,18 @@ async function lit(
   const { room, found } = mannequin;
   const at = eyeBy(room, mannequinFeet(found.chance), 0.18);
   await page.standAt(at);
-  await page.press('KeyI');
-  await page.click('Take a match');
+  await page.press('Digit1');
+  await until(worldNow() + 1000);
+  // The row fades on the page's clock, which nothing slows.
+  await page.evaluate(
+    'for (const told of document.getAnimations()) { told.pause(); told.currentTime = 500; }',
+    z.unknown(),
+  );
+  await shoot(page, 'the-row');
+  await page.evaluate(
+    'for (const told of document.getAnimations()) told.play();',
+    z.unknown(),
+  );
   await until(worldNow() + 2500);
   await shoot(page, 'the-mannequin');
   await page.press('KeyE');

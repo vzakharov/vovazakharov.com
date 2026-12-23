@@ -29,8 +29,9 @@ const LIGHTING_FINE = 50;
 /** A tenth of what a room is bought for. */
 const FARE = 10;
 
-/** What taking a match on floor `n` costs, in whole cubles, its matchbox included. */
-export const matchPriceOf = (n: number): number => appreciated(MATCH_PRICE, n);
+/** What taking `count` matches on floor `n` costs, in whole cubles; a matchbox they come in is free. */
+export const matchesPriceOf = (n: number, count: number): number =>
+  count * appreciated(MATCH_PRICE, n);
 
 /** What setting a mannequin alight on floor `n` costs, in whole cubles. */
 export const fineOf = (n: number): number => appreciated(LIGHTING_FINE, n);
