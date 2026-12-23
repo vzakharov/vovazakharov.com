@@ -96,7 +96,8 @@ def well_aimed(x, target):
     help_, _ = pull(x, target)
     takes = crossing(charge(x))
     worth = help_.abs() * gated * torch.exp(torch.randn(TOTAL, generator=g)) * (1 + worn)
-    best = (worth / takes if o["looks"] else worth).topk(TEAM).indices
+    # Nothing helps a word that is the likeliest already, so its team takes the quickest way.
+    best = ((worth + 1e-12) / takes if o["looks"] else worth).topk(TEAM).indices
     return mark(best, help_[best].sign()), takes[best].mean().item()
 
 

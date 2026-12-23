@@ -23,6 +23,8 @@ from pathlib import Path
 HERE = Path(__file__).parent
 RESULTS = HERE / "results.jsonl"
 SEEDS = (1, 2, 3)
+# Teams end so far apart from seed to seed that three do not tell one toll from the next.
+TEAM_SEEDS = range(1, 7)
 TOLLS = (0.3, 1, 3, 10)
 SENTENCES = (
     "There's something inside me that when the lights go out and",
@@ -35,8 +37,8 @@ runs += [["wear.py", f"who={w}", "eta=.1", f"seed={s}"] for s in SEEDS for w in 
 runs += [["route.py", f"eta={eta}", f"seed={s}"] for s in SEEDS for eta in (0.1, 0.3)]
 runs += [["route.py", "way=redrawn", f"seed={s}"] for s in SEEDS]
 runs += [["wear.py", f"toll={c}", f"seed={s}"] for s in SEEDS for c in TOLLS]
-runs += [["wear.py", f"who={w}", f"wins={k}", f"toll={c}", f"seed={s}"] for s in SEEDS for c in (0, *TOLLS) for k in (0.5, 0.1) for w in ("friends", "strangers")]
-runs += [["wear.py", "who=strangers", "wins=0.5", "looks=0", f"toll={c}", f"seed={s}"] for s in SEEDS for c in TOLLS]
+runs += [["wear.py", f"who={w}", f"wins={k}", f"toll={c}", f"seed={s}"] for s in TEAM_SEEDS for c in (0, *TOLLS) for k in (0.5, 0.1) for w in ("friends", "strangers")]
+runs += [["wear.py", "who=strangers", "wins=0.5", "looks=0", f"toll={c}", f"seed={s}"] for s in TEAM_SEEDS for c in TOLLS]
 runs += [["route.py", f"toll={c}", f"seed={s}"] for s in SEEDS for c in TOLLS]
 runs += [["steer.py", "job=places", f"first={k}"] for k in range(0, 40, 10)]
 runs += [["steer.py", "job=sentence", f"text={t}"] for t in SENTENCES]
