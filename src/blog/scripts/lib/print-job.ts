@@ -96,6 +96,7 @@ export const PRINT_SOURCES = [
  */
 const DOCUMENT_SOURCES = [
   'src/shell/app/styles/prose.scss',
+  'src/shell/app/styles/prose-figures.scss',
   'src/blog/entities/document',
   'src/blog/pages/article',
   'src/blog/shared/ui',

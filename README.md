@@ -60,7 +60,7 @@ only.
 │   │   │   ├── (shell)/        # every page on shell's root layout, with the theme toggle
 │   │   │   │   ├── page.tsx    # → src/vova/pages/home
 │   │   │   │   ├── cv/         # → src/vova/pages/cv
-│   │   │   │   ├── case-studies/ # → src/blog/pages/collection-index, article
+│   │   │   │   ├── case-studies/, papers/ # → src/blog/pages/collection-index, article
 │   │   │   │   └── music/, writing/
 │   │   │   ├── (game)/mushrooms/ # → src/mushrooms/pages/mushrooms, on kernel's root layout
 │   │   │   └── sitemap.ts
@@ -89,6 +89,7 @@ only.
 ├── styles/                     # Shared Sass partials — Mantine mixin counterparts, generated tokens and breakpoints
 ├── eslint/                     # The lint ruleset eslint.config.ts orchestrates
 ├── scripts/                    # vet.sh, the render pipeline, agent-facing tooling
+├── research/                   # What each paper is made from — its TeX, code, data and transcripts
 ├── writing/                    # Drafts for channels the site does not publish
 └── .github/workflows/
     └── deploy.yml              # GitHub Actions deployment workflow
@@ -117,6 +118,9 @@ in the first place.
   a PDF beside it
 - **/case-studies** — long-form prose, served as a page with its `.md` and
   `.pdf` at the same URL
+- **/papers** — experiments written up in TeX, served as a page with the `.tex`
+  and the typeset `.pdf` at the same URL, and a link to what the paper was made
+  from in `research/`
 - **/music** — Spotify embeds for active music projects
 - **/writing** — featured articles from the Glitchporn Substack
 

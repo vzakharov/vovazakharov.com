@@ -190,6 +190,8 @@ source_checks=(
   typography='pnpm check:typography'
   board-language='pnpm check:board-language'
   drawings-maya='pnpm content:drawings maya --check'
+  tex-vova='pnpm content:tex vova --check'
+  swarm-data='python3 research/spiking-swarm/code/report.py --check'
   music-masters='pnpm music:masters check'
   worker-cube='pnpm worker:cube --env="" --dry-run'
   test='scripts/vet-test.sh'

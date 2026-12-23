@@ -1,5 +1,6 @@
 import { Stack, Text, Title } from '@mantine/core';
 
+import { REPOSITORY_URL } from '@/kernel/shared/config';
 import { fillSlots, type WithLocale } from '@/kernel/shared/i18n';
 
 import { ChipNav, localeChips, PageShell, TextLink } from '@/shell/shared/ui';
@@ -48,9 +49,7 @@ export function WhisperPage({ locale }: WithLocale) {
             {fillSlots(copy.bug, {
               count: words.length,
               commit: (
-                <TextLink
-                  href={`https://github.com/vzakharov/vovazakharov.com/tree/${commit}`}
-                >
+                <TextLink href={`${REPOSITORY_URL}/tree/${commit}`}>
                   {commit.slice(0, 7)}
                 </TextLink>
               ),

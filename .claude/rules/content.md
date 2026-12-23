@@ -30,15 +30,15 @@ paths:
 # Content
 
 Long-form writing lives as markdown under a site's `public/<collection>/` —
-`sites/vova/public/case-studies/` and `sites/vova/public/music/songs/` — and
-`next build` renders it once per deploy. **A collection whose site is named for
-it is rooted instead**, its base empty and its directory that site's whole
-`public/`: the Bible is `sites/bible/public/`, and an article is
-`agentic.bible/<slug>` rather than repeating the collection's name after a
-domain that already says it. The pipeline stops at the hast tree and hands it to
-React through `hast-util-to-jsx-runtime`; `ProseContent` (blog's `shared/ui`) is
-where that happens. The paths below are written from the site directory, which
-is where every build and every render script is entered.
+`sites/vova/public/case-studies/`, say — and `next build` renders it once per
+deploy. A paper is TeX, written under `research/` and only served from `public/`
+(`papers.md`). **A collection whose site is named for it is rooted instead**,
+its base empty and its directory that site's whole `public/`: the Bible is
+`sites/bible/public/`, and an article is `agentic.bible/<slug>`, since the
+domain already names the collection. The pipeline stops at the hast tree and
+hands it to React through `hast-util-to-jsx-runtime`; `ProseContent` (blog's
+`shared/ui`) is where that happens. The paths below are written from the site
+directory, which is where every build and every render script is entered.
 
 **A collection belongs to one site**, named in its registry entry, because
 `public/` is per site: every walk over the registry goes through
@@ -121,9 +121,9 @@ fails the build. When a client component needs something the registry owns — a
 route, say — the **server page resolves it and passes it down**; that is what
 `src/vova/pages/cv/sheet/page/ui/cv-page.tsx` does for the CV's case-study link.
 
-The exceptions are the modules a script runs outside any bundler, each saying so
-in its header, and the `index.node-safe.ts` barrel over some of them — hence no
-`server-only`. `collections.ts` qualifies because it is string constants and
+The exceptions are `tex/`, pure and tested outside any bundler, the modules a
+script runs that way, as their headers say, and the `index.node-safe.ts` barrel
+over some of them. `collections.ts` qualifies because it is string constants and
 pure path functions; `documents.ts` keeps `server-only`, and with it the
 invariant that matters — it is the module that pulls in `fs`, `gray-matter` and
 `zod`. The scripts run under `tsx`, reach `src/` by the `@/` alias, and enter

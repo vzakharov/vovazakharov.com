@@ -65,5 +65,9 @@ export default {
     // that ship it download the binary in an install script, which pnpm here
     // does not run.
     'ffmpeg',
+    // `src/blog/scripts/render-tex.ts` typesets with a TeX distribution and
+    // Poppler, on the machine of whoever changed a paper.
+    'latexmk',
+    'pdftocairo',
   ],
 } satisfies KnipConfig;

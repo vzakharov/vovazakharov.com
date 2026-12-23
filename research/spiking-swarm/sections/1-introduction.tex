@@ -1,0 +1,52 @@
+\section{Introduction}
+
+A language model can be free to download and still be out of reach, because the
+largest open models need more memory than any home computer has. Petals
+\citep{borzunov2023} showed one way around this: volunteers each host a run of
+consecutive layers, and activations travel along the chain. We look at a finer
+division, in which each volunteer hosts a bunch of \emph{neurons}, and ask
+whether spiking networks are a good fit for it.
+
+The appeal is that a spiking neuron does not wait for anyone. It sends a click
+when it has something to say, and whoever is listening adds the click up. If a
+language model ran that way, every machine in the swarm could fire and forget.
+The trouble is that a network of volunteers loses messages, that volunteers
+leave without saying so, and that some of them may send nonsense or deliberate
+lies.
+
+Spiking neurons are modeled on the ones in a brain, and a brain also has to work
+with unreliable parts. At individual contacts between
+hippocampal neurons, more than half of the arriving impulses fail to produce any
+response \citep{allen1994}. People also recover considerably better from damage
+that grows slowly than from damage that comes all at once \citep{desmurget2007},
+which leaves the rest of the brain time to adjust. A brain has cells to spare,
+and it adapts. We try both in a trained network: each piece gets several copies,
+and receivers adjust what they hear using local measurements, without labels.
+
+The experiments use GPT-2 small, cut into 720 pieces and run as a simulation on
+one computer. Five findings stand out.
+
+\begin{itemize}
+  \item \textbf{The divisor matters.} With 30\% of machines dead and three
+    copies of everything, only about 3\% of pieces are lost outright. Giving
+    each surviving copy a third of the original weight halves accuracy.
+    Averaging the survivors recovers most of it.
+  \item \textbf{A receiver can do much the same without a list of survivors.}
+    A homeostatic rule that restores each neuron's usual loudness gives
+    33.4\% accuracy here, close to the 34.1\% with a list. The spiking network
+    shows the same pattern. At heavier losses with ordinary activations, the
+    rule gives higher average accuracy in our small sample.
+  \item \textbf{A lost correction can leave a permanent error.} A late spike
+    still counts when it arrives. Losing 10\% of the messages, even with three
+    copies of everything, brings accuracy down to 12.0\%.
+  \item \textbf{The fix changes what a message says.} If a neuron reports its
+    running total (``I am at 14'') instead of an increment (``one more''), each
+    newer total that arrives repairs any earlier loss from that copy.
+    Losing its last message can still leave the receiver behind.
+  \item \textbf{With totals, nobody has to know who is alive.} All copies of
+    a neuron report the same number, so a receiver can keep the newest one from
+    any of them. With 10\% of messages lost and 30\% of machines dead this
+    gives 30.4\% accuracy, level with averaging a known list of survivors and
+    above the 28.6\% of homeostasis. The price is trust, since the receiver
+    believes whichever copy spoke last.
+\end{itemize}
