@@ -8,7 +8,12 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import type { WithOnClose } from '@/kernel/shared/typings';
 
 import { ROOM_HEIGHT } from '@/cube/shared/lib/room-shape';
-import { isSold, priceOf, type Signed } from '@/cube/entities/world';
+import {
+  isSold,
+  priceOf,
+  roomNumber,
+  type Signed,
+} from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
 import { formatLength, type Priced } from '../lib/figures';
@@ -100,9 +105,13 @@ export function SaleOffer({ offer, onClose, copy, ...paying }: SaleOfferProps) {
       <Modal
         opened={floor !== null}
         {...{ onClose }}
-        title={fillSlots(kind === 'yours' ? copy.titleYours : copy.title, {
-          floor,
-        })}
+        title={
+          offer !== null &&
+          fillSlots(kind === 'yours' ? copy.titleYours : copy.title, {
+            floor,
+            number: String(roomNumber(offer.room)),
+          })
+        }
         closeButtonProps={{ 'aria-label': copy.close }}
         centered
       >
