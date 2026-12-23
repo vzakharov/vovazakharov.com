@@ -351,3 +351,8 @@ going to 43 for want of its place. So the two trade back: the **bathroom is
 then 6, 20, 27, 34, 41, 48, 55, 62 — 6 being the first floor with portals, where
 random jumping gathers most, so a mannequin lit near the top is one likely jump
 from its shower with a player still behind it.
+
+To the lead, on being told that two cards of the cube board had been brought up
+to date:
+
+> put the interesting stuff on the board
