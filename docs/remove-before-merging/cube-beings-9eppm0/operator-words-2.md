@@ -137,3 +137,18 @@ the one nearest them where nobody watches it go in.)
 
 (Answered: no, one death answers for all that hunt; one still burning is not
 hunting yet, and will come.)
+
+> side question: on `main`, if I open the game, does "continue" return me to
+> where I've finished?
+
+(Answered: no, it only skips the waking and starts on the beach; the page's
+address is what remembers.)
+
+> > Every hunter already chasing you will stop at once, since one death clears
+> > all debts
+>
+> let's change this; make them wander aimlessly until you're within their reach,
+> e.g. on floor 6 or below (because they can't get to 5)
+
+(They can get to 5 today, by the holes; told, and asked whether floors 1 to 5
+are to be safe from them.)
