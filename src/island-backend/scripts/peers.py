@@ -13,7 +13,7 @@ from aiortc import (
     RTCSessionDescription,
 )
 from aiortc.sdp import candidate_from_sdp
-from sender import Broadcast, Flight, VideoRate, Viewer, configure_sender
+from sender import Broadcast, Flight, Picture, VideoRate, Viewer, configure_sender
 from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed, InvalidStatus
 
@@ -23,7 +23,10 @@ OFFLINE = object()
 
 
 async def keep_connected(channel, deadline):
-    """Only an already authenticated WebRTC flight can outlive signaling."""
+    """
+    Waits for a guest already flying to leave, until `deadline` at the latest.
+    With the room gone, an open data channel is all that says they were let in.
+    """
     if not channel or channel.readyState != "open":
         return
     remaining = deadline / 1000 - time.time()
@@ -40,6 +43,7 @@ async def keep_connected(channel, deadline):
 
 
 async def answer(peer, text):
+    """Applies one signal from the guest: their session answer or a route to them."""
     signal = json.loads(text)
     if signal.get("type") == "answer":
         await peer.setRemoteDescription(RTCSessionDescription(**signal))
@@ -51,6 +55,11 @@ async def answer(peer, text):
 
 
 async def serve_guest(room, browser, stream, welcome, messages):
+    """
+    One guest's connection, from our offer to their leaving: video and stats out,
+    controls in. `messages` brings their signals, `OFFLINE` when the room is lost
+    and `None` when the connection is.
+    """
     key = welcome["peer"]
     deadline = welcome["deadline"]
     ice = [RTCIceServer(**entry) for entry in welcome["ice"]]
@@ -131,6 +140,7 @@ async def serve_guest(room, browser, stream, welcome, messages):
 
 
 def notify(member, data):
+    """Passes a guest's task what the room says of them, or ends it."""
     queue, task = member
     if "left" in data or queue.full():
         task.cancel()
@@ -141,12 +151,15 @@ def notify(member, data):
 
 
 class Guests:
+    """Everyone in the flight, a task for each, which one's failure leaves to the rest."""
+
     def __init__(self, browser, stream):
         self.browser = browser
         self.stream = stream
         self.members = {}
 
     def route(self, room, data):
+        """Hands a room message to the guest it names, starting one who is new."""
         key = data["peer"]
         if "ice" in data and key not in self.members:
             queue = asyncio.Queue(maxsize=64)
@@ -158,6 +171,7 @@ class Guests:
             notify(self.members[key], data)
 
     async def run(self, room, data, queue):
+        """One guest from start to finish, whose failure is theirs alone."""
         key = data["peer"]
         try:
             async with asyncio.timeout(max(0, data["deadline"] / 1000 - time.time())):
@@ -170,6 +184,7 @@ class Guests:
                 await room.send(json.dumps({"peer": key, "left": True}))
 
     def offline(self):
+        """Tells every guest's task that the room is out of reach."""
         for member in self.members.values():
             notify(member, {"offline": True})
 
@@ -181,6 +196,10 @@ class Guests:
 
 
 async def signaling(browser, args, key, guests):
+    """
+    Holds the host's place in the room, taking it again whenever it is lost, until
+    the lease runs out. Guests already flying carry on in between.
+    """
     local = args.origin == DEMO
     deadline = None
     while not deadline or time.time() * 1000 < deadline:
@@ -209,7 +228,9 @@ async def signaling(browser, args, key, guests):
 
 
 async def run_room(browser, args, key):
-    stream = Broadcast(Flight(args.codec, VideoRate(args.bitrate)))
+    """Flies the page's canvas for the room's guests until any part of that ends."""
+    flight = Flight(args.codec, VideoRate(args.bitrate), Picture(args.height))
+    stream = Broadcast(flight)
     guests = Guests(browser, stream)
     await browser.send("start")
     tasks = [

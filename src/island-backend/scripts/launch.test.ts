@@ -34,7 +34,7 @@ const deploy = [
   { invite: null },
 ];
 const offers = { offers: [offer] };
-const armed = { deadline: 2_800_000 };
+const armed = { deadline: 2_800_000, invite: null };
 const boot = [
   ...deploy,
   offers,
@@ -138,13 +138,15 @@ it('blocks deployment when another flight exists', async (t) => {
 it('blocks an incomplete list of instances', async (t) => {
   const f = fixture(t);
   f.responses.push({ ...gone, next_token: 'more' });
-  await assert.rejects(f.run(), /full Vast/);
+  await assert.rejects(f.run(), {
+    message: 'The full Vast instance list answered something unexpected',
+  });
   assert.equal(f.commands.length, 1);
 });
 
 it('does not order without a valid shutdown alarm', async (t) => {
   const f = fixture(t);
-  f.responses.push(...deploy, offers, { deadline: 123 });
+  f.responses.push(...deploy, offers, { ...armed, deadline: 123 });
   await assert.rejects(f.run(), /shutdown time/);
   assert.equal(f.calls.at(-1), 'POST /lease');
   assert.equal(existsSync(f.state), false);
@@ -152,8 +154,8 @@ it('does not order without a valid shutdown alarm', async (t) => {
 
 it('keeps the watchdog armed and never repeats a lost order', async (t) => {
   const f = fixture(t);
-  f.responses.push(...deploy, offers, armed, new Error('lost'));
-  await assert.rejects(f.run(), /lost/);
+  f.responses.push(...deploy, offers, armed, new Error('private'));
+  await assert.rejects(f.run(), { message: 'The Vast order did not answer' });
   assert.equal(f.calls.at(-1), 'PUT /api/v0/asks/17/');
   assert.equal(f.calls.filter((call) => call.startsWith('PUT')).length, 1);
   assert.match(readFileSync(f.state, 'utf8'), /island-88-[\da-f]{24}/);
@@ -161,7 +163,7 @@ it('keeps the watchdog armed and never repeats a lost order', async (t) => {
 
 it('bundles the native sender modules and emails only after readiness, then shuts down', async (t) => {
   const f = fixture(t);
-  f.responses.push(...boot, { invite: null }, { invite }, sent, {});
+  f.responses.push(...boot, armed, { ...armed, invite }, sent, armed);
   await f.run();
   const bundle = f.commands.find(([cmd]) => cmd === 'tar');
   assert.ok(bundle);
@@ -188,9 +190,9 @@ it('closes the lease immediately when mail is rejected', async (t) => {
   const f = fixture(t);
   f.responses.push(
     ...boot,
-    { invite },
+    { ...armed, invite },
     { success: true, result: { queued: [] } },
-    {},
+    armed,
   );
   await assert.rejects(f.run(), /Email was not accepted/);
   assert.equal(f.calls.at(-1), 'DELETE /lease');
@@ -270,10 +272,10 @@ it('starts the full lease after waiting and never retries a lost UK order', asyn
     empty,
     { offers: [uk] },
     gone,
-    { deadline: armed.deadline + 60_000 },
-    new Error('lost'),
+    { ...armed, deadline: armed.deadline + 60_000 },
+    new Error('private'),
   );
-  await assert.rejects(f.run(), /lost/);
+  await assert.rejects(f.run(), { message: 'The Vast order did not answer' });
   assert.deepEqual(f.sleeps, [60_000]);
   assert.deepEqual(f.calls.slice(-4), [
     'POST /api/v0/bundles/',
@@ -310,7 +312,9 @@ for (const mode of ['check', 'launch'])
     f.env['FLIGHT_MODE'] = mode;
     f.responses.push(...deploy);
     if (mode === 'check') f.responses.push(sent);
-    f.responses.push(new Error('API unavailable'));
-    await assert.rejects(f.run(), /API unavailable/);
+    f.responses.push(new Error('private'));
+    await assert.rejects(f.run(), {
+      message: 'The Vast search did not answer',
+    });
     assert.deepEqual(f.sleeps, []);
   });

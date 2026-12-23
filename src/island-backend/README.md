@@ -22,7 +22,8 @@ the [flight feature](../island/features/flight) for WebRTC and statistics.
 ## Launch a flight from GitHub
 
 Sign in as the repository owner. Under **Actions → Island flight → Run
-workflow** choose **main**, a mode and a host, then press **Run workflow**.
+workflow** choose **main** and a mode, then press **Run workflow**. The other
+inputs can stay as they are.
 
 | Mode                 | What happens                                                                                                                      |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -38,18 +39,24 @@ once a minute for up to 30 minutes. Waiting for an offer costs no GPU time.
 Cancel the run to stop searching. The launcher sends at most one order. A lost
 response or failed startup never triggers a second rental.
 
+**Height** is `720` or `1440`, both 16:9 at up to 60 fps. The video may climb to
+7.5 Mbps at 720p and 24 Mbps at 1440p for each viewer, which over a whole rental
+comes to about 1.7 GB or 5.4 GB of billed traffic.
+
+**Ref** is what to fly: empty for main, or a branch, a tag or a full commit SHA.
+The renderer, Worker, guest page and cleanup all come from that one commit,
+linked in the run summary, and later pushes affect only later runs. The workflow
+file itself is always main's. **Whatever the ref names runs with the flight's
+secrets**, and a SHA can also reach a commit from a fork's pull request, so give
+it only code you trust. In `validate`, an empty ref is the branch the run was
+started from.
+
 The separate 30-minute rental clock includes boot time. The notification shows
 the UTC cutoff and approximate minutes remaining. Share the link only with
 people you trust. Everyone with the link sees and controls the same flight
 without an account. Reload, retry or rejoin until shutdown. Leaving only
 disconnects your browser. The owner can choose **Cancel workflow** on the
 running GitHub Action to request early cleanup.
-
-If main lacks `src/island-backend`, the workflow checks out the latest commit on
-`codex/island-flight`. The renderer, Worker, guest page and cleanup all use that
-commit, linked in the run summary. Later pushes affect only future runs.
-Restrict write access to trusted maintainers because the launcher uses flight
-credentials.
 
 Before ordering, the runner records a random label and arms a Cloudflare Durable
 Object alarm. The runner and the alarm independently request removal and verify
@@ -86,9 +93,8 @@ shell command as input.
   of that key to the matching rental.
 
 Run **check** first and confirm delivery. This verifies account access and
-availability at that moment. Only a paid launch exercises SSH and the GPU. The
-target is 720p at up to 30 fps. A successful host check cannot predict the
-guest's network or playback rate.
+availability at that moment. Only a paid launch exercises SSH and the GPU. A
+successful host check cannot predict the guest's network or playback rate.
 
 ### How a container starts
 
@@ -104,8 +110,9 @@ browser cannot render in Real mode, the launcher requests cleanup without
 sending a link.
 
 Before either kind of rental advertises an invite, the native sender captures a
-game frame, encodes it and checks for a visible 1280 × 720 decoded picture. It
-tries NVENC first and falls back to software H.264 on the same host.
+game frame, encodes it and checks for a visible decoded picture of the height
+asked for. It tries NVENC first and falls back to software H.264 on the same
+host.
 
 ## Try on one machine
 
@@ -129,6 +136,9 @@ tries NVENC first and falls back to software H.264 on the same host.
    Press **New invite** on the host page to fly again. You can also bookmark the
    local host page. Stop Wrangler with Ctrl+C. Restart it after editing browser
    source files.
+
+The picture is 720p. Open the host page with
+[`?height=1440`](http://127.0.0.1:8787/host?height=1440) for the larger one.
 
 The launcher enables hosting without a key only on the local demo origin. Anyone
 using this computer can issue an invite there. Keep the dev server on loopback.
@@ -205,7 +215,8 @@ Open the private host URL inside that browser. Keep the desktop session alive
 when disconnecting the viewer. Headless Chrome produced black frames on the
 trial VM even when the frame counter advanced. Direct WebGPU canvas capture also
 lost the GPU device on this setup. The host copies finished frames into a
-separate 1280 × 720 video canvas with at most two pending GPU reads.
+separate video canvas with at most two pending GPU reads. The picture keeps its
+own size whatever the window's.
 
 Keep the host open. Open the guest link on a second machine, press **F** and
 check both frame rates while moving. Set a rental cutoff separately and verify
@@ -216,7 +227,7 @@ removal in Vast after destroying the instance.
 The automated launcher uses the native sender. Both senders use the same guest
 page and invite rules. The renderer sends only the game canvas as video over
 loopback and skips draws while both readback buffers are busy. The encoder takes
-the newest available frame at up to 30 fps. It encodes each frame once. Each
+the newest available frame at up to 60 fps. It encodes each frame once. Each
 viewer has a separate WebRTC connection and adds outbound traffic. The slowest
 connection can lower the shared bitrate. A full viewer queue drops stale frames
 and resumes at a keyframe.
@@ -230,10 +241,10 @@ and resumes at a keyframe.
    the script run `uv run --python 3.12 native.py https://<worker-origin>`. Omit
    the trailing slash. The default `--codec auto` probes the first game frame
    after the browser opens. Force `--codec h264_nvenc` or `--codec libx264` to
-   test one encoder without fallback. The native sender starts at up to 3 Mbps
-   and adjusts the target at 720p. The default ceiling is 5 Mbps. To cap the
-   target at 3 Mbps use `--bitrate 3000000`. The browser sender can also change
-   resolution.
+   test one encoder without fallback. `--height 1440` sends the larger picture.
+   The native sender starts at 3 Mbps for 720p and 9.6 Mbps for 1440p, and
+   adjusts the bitrate but never the size, up to 7.5 and 24 Mbps. To cap it at 3
+   Mbps use `--bitrate 3000000`. The browser sender can also change resolution.
 3. Open the printed loopback URL in Chrome on the VM. Keep this URL and the
    sender log private. Leave port 9710 on loopback. Use **Copy invite** and only
    share the resulting guest URL. Check `nvidia-smi encodersessions` during
@@ -251,9 +262,12 @@ share one room.
 
 **Shift+F** adds capture, encode, send, receive and decode rates. Samples cover
 about one second and can be slightly out of sync. Look for persistent gaps
-during movement. If capture falls behind draws, inspect GPU readback. If
-encoding keeps up but reception falls behind, check packet loss and bitrate. If
-decode or display falls behind receive, check guest playback.
+during movement. If capture falls behind draws, inspect GPU readback and the
+loopback socket: raw 1440p frames are 15 MB each, and copying them in takes the
+sender's one Python thread about 19 ms on a four-core server, so expect it to
+settle below 60 fps there. If encoding keeps up but reception falls behind,
+check packet loss and bitrate. If decode or display falls behind receive, check
+guest playback.
 
 A dash indicates unavailable data. The native sender shows measured H.264
 payload bitrate alongside the next target. Neither includes network overhead.
@@ -281,8 +295,9 @@ for new viewers. It excludes periodic keyframes.
 
 The pinned aiortc version normally handles picture loss requests only for raw
 frames. This sender feeds it compressed packets, so it hooks both the sender's
-keyframe request and the transport's packet scheduler. Check these hooks and the
-H.264 packet size constant before upgrading aiortc.
+keyframe request and the transport's packet scheduler. Check these hooks, and
+the packet size and retransmission history constants `native.py` sets, before
+upgrading aiortc.
 
 Run the sender tests from the project root without a GPU or a rental.
 

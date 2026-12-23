@@ -74,6 +74,8 @@ export type MountIslandSceneParams = WithOnError &
     play: boolean;
     /** A streaming host keeps the Real canvas for the whole connection. */
     flight?: {
+      /** The picture's, which is 16:9 whatever the window is. */
+      height: number;
       controls: EyeControls & { readonly time: TimeKeys };
       canRender: () => boolean;
       /** Copy the finished canvas before WebGPU presents and clears it. */

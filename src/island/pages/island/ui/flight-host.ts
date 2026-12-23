@@ -1,3 +1,4 @@
+import { FLIGHT_FPS, FLIGHT_HEIGHT } from '@/island/shared/flight-protocol';
 import { OUR_WORLD } from '@/island/entities/terrain';
 import {
   connect,
@@ -10,6 +11,10 @@ import { remoteEye } from '../model/remote-eye';
 import { mountIslandScene } from './island-scene';
 import { videoCanvas } from './video-canvas';
 
+/**
+ * The host page: draws the island for everyone and streams it, through the
+ * native sender where that serves the page and through this browser elsewhere.
+ */
 export async function mountHost() {
   const status = element('status');
   const copy = element('copy');
@@ -24,6 +29,7 @@ export async function mountHost() {
   let cleanup = () => {
     eye.dispose();
   };
+  /** Ends the flight, saying why, and offers another. */
   function finish(message: string) {
     const release = cleanup;
     cleanup = eye.dispose;
@@ -37,6 +43,7 @@ export async function mountHost() {
     element('toolbar').hidden = false;
   }
 
+  /** Mounts the scene and flies it. Throws where this browser cannot. */
   async function start() {
     again.hidden = true;
     status.textContent = 'Preparing Island in Real mode…';
@@ -44,6 +51,11 @@ export async function mountHost() {
       status.textContent = 'Open the private host link from the launcher.';
       return;
     }
+    const height = Number(
+      FLIGHT_HEIGHT.parse(
+        new URLSearchParams(location.search).get('height') ?? undefined,
+      ),
+    );
     // Connect before requesting WebGPU so the launcher can distinguish
     // browser startup, adapter selection and scene initialization.
     const bridge =
@@ -84,6 +96,7 @@ export async function mountHost() {
       play: false,
       without: new Set(),
       flight: {
+        height,
         controls: eye,
         canRender: () => output?.available() ?? true,
         capture: () => output?.copy(),
@@ -202,7 +215,7 @@ export async function mountHost() {
       capture() {
         if (shared) return shared;
         output = videoCanvas(canvas, finish);
-        const stream = output.canvas.captureStream(60);
+        const stream = output.canvas.captureStream(FLIGHT_FPS);
         [track] = stream.getVideoTracks();
         if (!track) throw new Error('No video track.');
         track.contentHint = 'motion';

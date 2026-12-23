@@ -16,6 +16,13 @@ export const target = {
 };
 export const recipient = 'guest@example.com';
 
+type Asked = { method: string; body?: string };
+
+/**
+ * A launcher with everything it touches replaced: `responses` are what the APIs
+ * answer in turn, an `Error` for no answer and `'boot'` for a machine running
+ * under the label ordered.
+ */
 export function fixture(t: TestContext) {
   const temp = mkdtempSync(nodePath.join(tmpdir(), 'flight-test-'));
   t.after(() => {
@@ -82,45 +89,52 @@ export function fixture(t: TestContext) {
       }
       return Buffer.from('archive');
     },
-    async api(url, _token, method, body) {
-      const path = new URL(url).pathname;
-      requests.push(body);
-      calls.push(`${method} ${path}`);
-      if (path.endsWith('/bundles/')) {
-        const { geolocation } = z
-          .object({ geolocation: z.object({ in: z.array(z.string()) }) })
-          .parse(body);
-        assert.ok(geolocation.in.includes('GB'));
-      }
-      if (path.endsWith('/send')) messages.push(JSON.stringify(body));
-      if (method === 'PUT')
-        assert.equal(
-          readFileSync(state, 'utf8'),
-          JSON.stringify(z.object({ label: z.string() }).parse(body)),
-        );
-      const reply = responses.shift();
-      if (reply instanceof Error) throw reply;
-      if (reply === 'boot') {
-        const saved = z
-          .object({ label: z.string() })
-          .parse(JSON.parse(await readFile(state, 'utf8')));
-        return {
-          success: true,
-          instances: [
-            {
-              ...target,
-              ...saved,
-              id: 21,
-              actual_status: 'running',
-              dph_total: 0.23,
-            },
-          ],
-        };
-      }
-      assert.notEqual(reply, undefined);
-      return reply;
-    },
   };
+  const answer = async (
+    url: string,
+    { method, body: sent }: Asked,
+  ): Promise<unknown> => {
+    const path = new URL(url).pathname;
+    const body: unknown = sent === undefined ? undefined : JSON.parse(sent);
+    requests.push(body);
+    calls.push(`${method} ${path}`);
+    if (path.endsWith('/bundles/')) {
+      const { geolocation } = z
+        .object({ geolocation: z.object({ in: z.array(z.string()) }) })
+        .parse(body);
+      assert.ok(geolocation.in.includes('GB'));
+    }
+    if (path.endsWith('/send')) messages.push(JSON.stringify(body));
+    if (method === 'PUT')
+      assert.equal(
+        readFileSync(state, 'utf8'),
+        JSON.stringify(z.object({ label: z.string() }).parse(body)),
+      );
+    const reply = responses.shift();
+    if (reply instanceof Error) throw reply;
+    if (reply === 'boot') {
+      const saved = z
+        .object({ label: z.string() })
+        .parse(JSON.parse(await readFile(state, 'utf8')));
+      return {
+        success: true,
+        instances: [
+          {
+            ...target,
+            ...saved,
+            id: 21,
+            actual_status: 'running',
+            dph_total: 0.23,
+          },
+        ],
+      };
+    }
+    assert.notEqual(reply, undefined);
+    return reply;
+  };
+  t.mock.method(globalThis, 'fetch', async (url: string, asked: Asked) =>
+    Response.json(await answer(url, asked)),
+  );
   return {
     env,
     log,

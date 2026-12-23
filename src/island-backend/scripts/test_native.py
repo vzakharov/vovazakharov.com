@@ -1,6 +1,7 @@
 """Run with the native sender's pinned dependencies. No GPU or network needed."""
 
 import asyncio
+import math
 import time
 import unittest
 from types import SimpleNamespace
@@ -10,7 +11,16 @@ import av
 from aiortc import RTCConfiguration, RTCPeerConnection
 from aiortc.rtp import RTCP_PSFB_FIR, RTCP_PSFB_PLI, RtcpPsfbPacket
 from peers import keep_connected
-from sender import FRAME_SIZE, Flight, VideoPacer, VideoRate, configure_sender
+from sender import (
+    CEILINGS,
+    Flight,
+    Picture,
+    VideoPacer,
+    VideoRate,
+    configure_sender,
+)
+
+PICTURE = Picture(720)
 
 
 def report(number, loss=0, rtt=0.1):
@@ -65,17 +75,18 @@ class RateTests(unittest.TestCase):
                 rate.update(report(i, loss=0.5))
             self.assertEqual(rate.target, min(750_000, cap))
         self.assertEqual(VideoRate(5_000_000).target, 3_000_000)
+        self.assertEqual(VideoRate(24_000_000).target, 9_600_000)
         with self.assertRaises(ValueError):
             VideoRate(0)
 
     def test_rate_switch_starts_decodable_frame_with_continuous_timestamps(self):
-        track = Flight("libx264", VideoRate(5_000_000))
+        track = Flight("libx264", VideoRate(5_000_000), PICTURE)
         track.format = "bgra"
-        pixels = bytes(FRAME_SIZE)
+        pixels = bytes(PICTURE.size)
         for i, target in enumerate((3_000_000, 1_800_000, 2_160_000)):
-            (packet,) = track.compress(pixels, i * 3000, target)
+            (packet,) = track.compress(pixels, i * 1500, target)
             self.assertTrue(packet.is_keyframe)
-            self.assertEqual(packet.pts, i * 3000)
+            self.assertEqual(packet.pts, i * 1500)
             self.assertEqual(track.codec.bit_rate, target)
 
 
@@ -96,9 +107,9 @@ class PacerTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(channel.listeners("close"))
 
     async def test_refresh_after_loss_is_independently_decodable(self):
-        track = Flight("libx264", VideoRate(3_000_000))
+        track = Flight("libx264", VideoRate(3_000_000), PICTURE)
         track.format = "bgra"
-        pixels = bytes(FRAME_SIZE)
+        pixels = bytes(PICTURE.size)
 
         async def frame():
             track.frames.put_nowait(pixels)
@@ -147,6 +158,29 @@ class PacerTests(unittest.IsolatedAsyncioTestCase):
             worker.cancel()
             await asyncio.gather(worker, return_exceptions=True)
 
+    async def test_paces_at_the_highest_bitrate_despite_millisecond_sleeps(self):
+        now = 0.0
+        sent = 0
+
+        async def send(data):
+            nonlocal sent
+            sent += (len(data) + 40) * 8
+
+        async def sleep(dt):
+            nonlocal now
+            now += math.ceil(dt * 1000) / 1000 + 0.0001
+
+        for ceiling in CEILINGS.values():
+            rate = VideoRate(ceiling)
+            rate.target = ceiling
+            pace = VideoPacer(rate, send, 1)
+            start, sent = now, 0
+            with patch("sender.time") as clock, patch("sender.asyncio.sleep", sleep):
+                clock.monotonic.side_effect = lambda: now
+                for _ in range(2000):
+                    await pace(bytes([128, 96]) + bytes(1138))
+            self.assertAlmostEqual(sent / (now - start) / ceiling, 1.4, delta=0.03)
+
     async def test_pacing_rtcp_and_idle(self):
         now = 0.0
         sent = []
@@ -182,8 +216,8 @@ class PacerTests(unittest.IsolatedAsyncioTestCase):
 
 class PreflightTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.pixels = bytes([20, 200, 80, 255]) * (FRAME_SIZE // 8) + bytes(
-            FRAME_SIZE // 2
+        self.pixels = bytes([20, 200, 80, 255]) * (PICTURE.size // 8) + bytes(
+            PICTURE.size // 2
         )
 
     def test_auto_decodes_software_video_when_hardware_rejects_the_session(self):
@@ -195,16 +229,25 @@ class PreflightTests(unittest.IsolatedAsyncioTestCase):
             check_frame(name, *args)
 
         with patch("native.check_frame", side_effect=probe):
-            args = (3_000_000, "bgra", self.pixels)
+            args = (3_000_000, PICTURE, "bgra", self.pixels)
             self.assertEqual(select_codec("auto", *args), "libx264")
             with self.assertRaises(av.error.ExternalError):
                 select_codec("h264_nvenc", *args)
+
+    def test_every_height_offered_encodes_to_its_own_size(self):
+        from native import check_frame
+
+        for height, ceiling in CEILINGS.items():
+            picture = Picture(height)
+            pixels = bytes([20, 200, 80, 255]) * (picture.size // 8)
+            pixels += bytes(picture.size // 2)
+            check_frame("libx264", ceiling, picture, "bgra", pixels)
 
     def test_hardware_first_and_both_codecs_failing(self):
         from native import select_codec
 
         with patch("native.check_frame") as probe:
-            args = ("auto", 3_000_000, "rgba", self.pixels)
+            args = ("auto", 3_000_000, PICTURE, "rgba", self.pixels)
             self.assertEqual(select_codec(*args), "h264_nvenc")
             self.assertEqual(probe.call_count, 1)
             probe.side_effect = ValueError("bad frame")
@@ -252,11 +295,11 @@ class PreflightTests(unittest.IsolatedAsyncioTestCase):
         from native import preflight
 
         browser = AsyncMock()
-        black = bytes([0, 0, 0, 255]) * (FRAME_SIZE // 4)
-        solid = bytes([20, 200, 80, 255]) * (FRAME_SIZE // 4)
+        black = bytes([0, 0, 0, 255]) * (PICTURE.size // 4)
+        solid = bytes([20, 200, 80, 255]) * (PICTURE.size // 4)
         browser.recv.side_effect = ["rgba"] + [black, solid] * 45
         with self.assertRaisesRegex(ValueError, "blank"):
-            await preflight(browser, SimpleNamespace())
+            await preflight(browser, SimpleNamespace(height=720))
 
     async def test_reads_real_frame_and_drains_inflight_readback(self):
         from unittest.mock import AsyncMock, call
@@ -266,12 +309,12 @@ class PreflightTests(unittest.IsolatedAsyncioTestCase):
         browser = AsyncMock()
         browser.recv.side_effect = [
             "rgba",
-            bytes(FRAME_SIZE),
+            bytes(PICTURE.size),
             self.pixels,
             self.pixels,
             "paused",
         ]
-        args = SimpleNamespace(codec="libx264", bitrate=3_000_000)
+        args = SimpleNamespace(codec="libx264", bitrate=3_000_000, height=720)
         self.assertEqual(await preflight(browser, args), "libx264")
         self.assertEqual(
             browser.send.await_args_list, [call("probe"), call("ack"), call("pause")]

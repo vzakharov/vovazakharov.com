@@ -3,6 +3,7 @@
 # root-private. Both browsers run as an unprivileged user on a private X server.
 set -euo pipefail
 
+# The system packages, Chrome, and the unprivileged user it runs as.
 install_browser() (
   umask 022
   export DEBIAN_FRONTEND=noninteractive
@@ -16,6 +17,8 @@ install_browser() (
   useradd --create-home --shell /usr/sbin/nologin island
 )
 
+# Vulkan is the graphics API the browser's WebGPU runs on under Linux, so Real
+# mode needs the NVIDIA card reachable through it, and not only through CUDA.
 check_vulkan() {
   nvidia-smi --query-gpu=name --format=csv,noheader | grep NVIDIA >/dev/null
   nvidia_icd=/usr/share/vulkan/icd.d/nvidia_icd.json
@@ -38,13 +41,14 @@ check_vulkan() {
   grep -Eq 'deviceName[[:space:]]*=.*NVIDIA' vulkan.log
 }
 
+# Runs a command as that user, with nothing of root's environment.
 as_player() (
   cd /home/island
   exec runuser -u island -- env -i HOME=/home/island USER=island \
     PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 "$@"
 )
 
-# Try Chrome with its sandbox intact. Some container runtimes block the
+# Picks the browser. Try Chrome with its sandbox intact. Some container runtimes block the
 # namespaces it uses. Firefox has its own Linux sandbox and WebGPU backend.
 container_browser() {
   local profile
@@ -76,6 +80,7 @@ PREFS
   browser=(env "${driver[@]}" XDG_RUNTIME_DIR="$profile" /opt/firefox/firefox --no-remote --profile "$profile")
 }
 
+# Opens the page $1 in it, on a screen of its own, and leaves its pid in $player.
 start_container_browser() {
   if [[ ${browser[0]} = google-chrome ]]; then
     browser+=("--user-data-dir=$(as_player mktemp -d)")

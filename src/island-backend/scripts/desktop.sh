@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Run as root inside a fresh rental. Only the sender reads the host secret.
+# desktop.sh ORIGIN KIND HEIGHT: run as root inside a fresh rental.
+# Only the sender reads the host secret.
 set -euo pipefail
 umask 077
 export PATH="$HOME/.local/bin:$PATH"
 origin=$1
 kind=$2
+height=$3
 # SSH preserves the exit status. Report the failing stage without returning
 # browser logs, connection strings or other private output to GitHub.
 stage=40
@@ -41,12 +43,13 @@ if ! command -v uv >/dev/null; then
 fi
 : >native.log
 HOST_KEY=$(cat hostkey) nohup uv run --python 3.12 native.py "$origin" --codec auto \
+  --height "$height" \
   </dev/null >native.log 2>&1 &
 sender=$!
 for attempt in {1..120}; do
   kill -0 "$sender"
   url=$(awk '/^Open privately on the renderer / { print $NF; exit }' native.log)
-  if [[ "$url" =~ ^http://127\.0\.0\.1:9710/host#[a-f0-9]{64}$ ]]; then
+  if [[ "$url" =~ ^http://127\.0\.0\.1:9710/host\?height=[0-9]+#[a-f0-9]{64}$ ]]; then
     stage=44
     if [[ "$kind" = container ]]; then
       start_container_browser "$url"

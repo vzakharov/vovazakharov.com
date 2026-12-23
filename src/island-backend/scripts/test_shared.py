@@ -8,7 +8,9 @@ from types import SimpleNamespace
 
 from aiortc import RTCConfiguration, RTCPeerConnection, RTCSessionDescription
 from peers import Guests
-from sender import FRAME_SIZE, Broadcast, Flight, VideoRate, Viewer
+from sender import FPS, Broadcast, Flight, Picture, VideoRate, Viewer
+
+PICTURE = Picture(720)
 
 
 class Wire(asyncio.Queue):
@@ -20,7 +22,7 @@ class SharedFlight(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.room = Wire()
         self.browser = Wire()
-        self.source = Flight("libx264", VideoRate(3_000_000))
+        self.source = Flight("libx264", VideoRate(3_000_000), PICTURE)
         self.source.format = "bgra"
         self.stream = Broadcast(self.source)
         self.guests = Guests(self.browser, self.stream)
@@ -50,10 +52,10 @@ class SharedFlight(unittest.IsolatedAsyncioTestCase):
         return await video.get(), await controls.get()
 
     async def feed(self):
-        frame = bytes(FRAME_SIZE)
+        frame = bytes(PICTURE.size)
         while True:
             await self.source.frames.put(frame)
-            await asyncio.sleep(1 / 30)
+            await asyncio.sleep(1 / FPS)
 
     async def test_video_controls_and_rejoining(self):
         async with asyncio.timeout(15):
@@ -94,7 +96,7 @@ class SharedFlight(unittest.IsolatedAsyncioTestCase):
 
     async def test_slow_viewer_recovers_on_a_keyframe(self):
         slow, fast = Viewer(self.source), Viewer(self.source)
-        for index in range(5):
+        for index in range(FPS // 10 + 1):
             packet = SimpleNamespace(is_keyframe=index == 0)
             slow.offer(packet)
             fast.offer(packet)

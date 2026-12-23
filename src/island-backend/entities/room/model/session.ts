@@ -8,20 +8,21 @@ import { WITH_DEADLINE } from './rental';
  * hibernates. The host's carries the flight's invite; a guest's carries null.
  */
 export const SESSION = WITH_DEADLINE.extend({
-  id: z.string(),
-  invite: z.string().nullable(),
+  id: z.uuid(),
+  invite: z.uuid().nullable(),
 });
 
 /** A flight's invite, held for whoever joins first and kept until the cutoff. */
-export const RESERVATION = SESSION.extend({ invite: z.string() });
+export const RESERVATION = SESSION.extend({ invite: z.uuid() });
 
+/** The session a socket was accepted with. */
 export const sessionOf = (socket: CF.WebSocket): z.infer<typeof SESSION> =>
   SESSION.parse(socket.deserializeAttachment());
 
 /** What `/lease` answers the launcher: the armed cutoff, and the invite once the host is in. */
 export const LEASE_STATUS = z.object({
   deadline: z.number().optional(),
-  invite: z.string().nullable(),
+  invite: z.uuid().nullable(),
 });
 
 /** What `/reserve` answers: an invite that works before the host joins. */

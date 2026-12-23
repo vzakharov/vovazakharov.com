@@ -1,3 +1,5 @@
+import { FLIGHT_FPS } from '@/island/shared/flight-protocol';
+
 import { type Pace, paced } from '../lib/pace';
 import type { MountIslandSceneParams } from './island-scene-api';
 
@@ -33,7 +35,7 @@ export function startSceneLoop(
     backup = setInterval(() => {
       const now = performance.now();
       if (live() && now - lastDisplay > 120) advanceFrame(now);
-    }, 1000 / 30);
+    }, 1000 / FLIGHT_FPS);
   }
 
   return {

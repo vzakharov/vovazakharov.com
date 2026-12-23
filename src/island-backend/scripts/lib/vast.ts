@@ -1,8 +1,9 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 
-import { FlightError, type Runtime } from './runtime.ts';
+import { api, FlightError, type Runtime } from './runtime.ts';
 
+/** What each kind of host is rented with: its system image, and its disk in GB. */
 const targets = {
   container: { image: 'nvidia/cuda:12.6.3-base-ubuntu22.04', disk: 24 },
   vm: {
@@ -24,15 +25,22 @@ const gpus = [
 const minPorts = 7;
 const minReliability = 0.98;
 const minContainerCores = 3.5;
+/** The most an hour may cost, in dollars and before traffic. */
 const limit = 0.5;
+/** How long a rental lasts, which its offer must cover. */
 export const seconds = 1800;
 const id = z.number().int().positive();
 export const hourly = z.number().positive().lt(limit);
 
+/** The country code ending Vast's `Germany, DE`. */
 function country(location: string) {
   return location.split(',').at(-1)?.trim() ?? '';
 }
 
+/**
+ * An offer worth renting. The search asks Vast for the same things, and this
+ * holds it to them, since an order spends money on whatever it is given.
+ */
 const eligible = z.object({
   verification: z.literal('verified'),
   rentable: z.literal(true),
@@ -62,6 +70,7 @@ const container = eligible.extend({
 
 export type Offer = z.infer<typeof eligible> & { host: Host };
 
+/** The cheapest eligible offer, one outside the UK if there is any. */
 export function choose(
   offers: unknown[],
   host: Host = 'vm',
@@ -81,37 +90,53 @@ export function choose(
   );
 }
 
-const list = z.object({
-  success: z.literal(true),
+const done = z.object({ success: z.literal(true) });
+/** Every instance the account has: an answer with more pages to come is refused. */
+const list = done.extend({
   next_token: z.literal('').nullish(),
   instances: z.array(z.looseObject({ id, label: z.string().nullable() })),
 });
-const orderResult = z.object({ success: z.literal(true), new_contract: id });
+const orderResult = done.extend({ new_contract: id });
+/** Vast lists what it found, or answers with the only offer itself. */
+const found = z.object({
+  offers: z.union([
+    z.array(z.unknown()),
+    z.looseObject({ id }).transform((offer) => [offer]),
+  ]),
+});
+/** What the runner remembers of its rental, on disk, for the cleanup step. */
+const rental = z.object({ label: z.string() });
 
+/**
+ * The Vast account: `key` opens it, `state` is the file that remembers the
+ * rental between the launch and the cleanup step, and `preference` limits
+ * which kind of host is searched for.
+ */
 export function vast(
   io: Runtime,
   key: string,
   state: string,
   preference: Preference = 'auto',
 ) {
-  const api = async (
-    path: string,
-    method = 'GET',
-    body?: unknown,
-    token = key,
-  ) => io.api(`https://console.vast.ai/api/${path}/`, token, method, body);
+  const root = 'https://console.vast.ai/api';
+
+  /** What the account rents now, as whoever holds `token` sees it. */
   async function instances(token = key) {
-    const result = list.safeParse(
-      await api('v1/instances', 'GET', undefined, token),
+    const { instances: all } = await api(
+      {
+        subject: 'The full Vast instance list',
+        url: `${root}/v1/instances/`,
+        token,
+      },
+      list,
     );
-    if (!result.success)
-      throw new FlightError('Could not verify the full Vast instance list');
-    return result.data.instances;
+    return all;
   }
 
+  /** The best offer of one kind of host. */
   async function query(host: Host) {
     const { disk } = targets[host];
-    const response = await api('v0/bundles', 'POST', {
+    const body = {
       limit: 100,
       type: 'ondemand',
       allocated_storage: disk,
@@ -132,15 +157,21 @@ export function vast(
       reliability: { gte: minReliability },
       dph_total: { lt: limit },
       order: [['dph_total', 'asc']],
-    });
-    const { offers } = z
-      .object({
-        offers: z.union([z.array(z.unknown()), z.looseObject({ id })]),
-      })
-      .parse(response);
-    return choose(Array.isArray(offers) ? offers : [offers], host);
+    };
+    const { offers } = await api(
+      {
+        subject: 'The Vast search',
+        url: `${root}/v0/bundles/`,
+        token: key,
+        method: 'POST',
+        body,
+      },
+      found,
+    );
+    return choose(offers, host);
   }
 
+  /** The offer to rent now, if there is one. */
   async function search() {
     // Stay in the original regions ahead of a UK fallback. A selection is
     // final once the lease is armed, even if an order times out.
@@ -161,13 +192,17 @@ export function vast(
     return offer;
   }
 
+  /**
+   * Rents `offer` under `label`. The label is on disk before the only PUT, so
+   * a lost response leaves something to clean up by, and is never a reason to
+   * order again.
+   */
   async function order(offer: Offer, label: string) {
-    // A lost response must never cause a second order. Persist before the only PUT.
     writeFileSync(state, JSON.stringify({ label }), {
       mode: 0o600,
       flag: 'wx',
     });
-    const response = await api(`v0/asks/${offer.id}`, 'PUT', {
+    const body = {
       ...targets[offer.host],
       ...(offer.host === 'vm'
         ? { vm: true }
@@ -180,24 +215,34 @@ export function vast(
       runtype: 'ssh_direct',
       label,
       cancel_unavail: true,
-    });
-    const result = orderResult.safeParse(response);
-    if (!result.success)
-      throw new FlightError('Order failed or the result was uncertain');
-    return result.data.new_contract;
+    };
+    const { new_contract } = await api(
+      {
+        subject: 'The Vast order',
+        url: `${root}/v0/asks/${offer.id}/`,
+        token: key,
+        method: 'PUT',
+        body,
+      },
+      orderResult,
+    );
+    return new_contract;
   }
 
+  /**
+   * Destroys what run `runId` rented, and fails unless Vast then lists nothing
+   * under its label three times in a row: a lost order can still turn up late.
+   */
   async function cleanup(runId: string) {
     if (!existsSync(state)) return;
-    const { label } = z
-      .object({ label: z.string() })
-      .parse(JSON.parse(readFileSync(state, 'utf8')));
+    const { label } = rental.parse(JSON.parse(readFileSync(state, 'utf8')));
     if (
       !/^island-\d+-[\da-f]{24}$/.test(label) ||
       !label.startsWith(`island-${runId}-`)
     )
       throw new FlightError('Invalid cleanup identity');
 
+    /** Removes and looks again, until `absent` in a row have found nothing. */
     async function verify(attempts: number, absent: number): Promise<void> {
       if (attempts === 0)
         throw new FlightError(
@@ -209,7 +254,17 @@ export function vast(
         if (matches.length === 0) consecutive = absent + 1;
         else
           await Promise.all(
-            matches.map(async (vm) => api(`v0/instances/${vm.id}`, 'DELETE')),
+            matches.map(async (vm) =>
+              api(
+                {
+                  subject: 'The Vast removal',
+                  url: `${root}/v0/instances/${vm.id}/`,
+                  token: key,
+                  method: 'DELETE',
+                },
+                z.unknown(),
+              ),
+            ),
           );
       } catch {
         // A failed list or lost DELETE response requires a fresh confirmation.
@@ -223,16 +278,19 @@ export function vast(
     }
     await verify(12, 0);
   }
+
+  /** Lets the holder of `publicKey` into an instance already running. */
   async function attach(instance: number, publicKey: string) {
-    const result = await io.api(
-      `https://console.vast.ai/api/v0/instances/${instance}/ssh`,
-      key,
-      'POST',
+    await api(
       {
-        ssh_key: publicKey,
+        subject: 'The Vast SSH key',
+        url: `${root}/v0/instances/${instance}/ssh`,
+        token: key,
+        method: 'POST',
+        body: { ssh_key: publicKey },
       },
+      done,
     );
-    z.object({ success: z.literal(true) }).parse(result);
   }
   return { instances, search, order, attach, cleanup };
 }

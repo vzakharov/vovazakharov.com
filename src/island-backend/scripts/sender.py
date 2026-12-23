@@ -3,6 +3,7 @@
 import asyncio
 import json
 import time
+from dataclasses import dataclass
 from fractions import Fraction
 
 import av
@@ -10,19 +11,42 @@ from aiortc import MediaStreamTrack
 from aiortc.rtp import is_rtcp
 
 CLOCK = Fraction(1, 90000)
-WIDTH, HEIGHT = 1280, 720
-FRAME_SIZE = WIDTH * HEIGHT * 4
+# As often as the host page draws: `FLIGHT_FPS` in `src/island/shared/flight-protocol`.
+FPS = 60
+# The bitrate each height of picture may climb to, in bits/s.
+CEILINGS = {720: 7_500_000, 1440: 24_000_000}
+# asyncio wakes up to a millisecond late, and later while a frame is coming in.
+LATENESS = 0.002
+
+
+@dataclass(frozen=True)
+class Picture:
+    """A flight's 16:9 picture, as the page sends it: four bytes a pixel, no padding."""
+
+    height: int
+
+    @property
+    def width(self):
+        return self.height * 16 // 9
+
+    @property
+    def size(self):
+        return self.width * self.height * 4
 
 
 class VideoRate:
-    """Bitrate in bits/s. Consume each receiver report at most once."""
+    """
+    The bitrate one receiver can take, in bits/s: `target`, found by climbing
+    towards `ceiling` while its reports are clean and backing off when they show
+    loss, a growing queue or a guest's own complaint of gaps in playback.
+    """
 
     def __init__(self, ceiling):
         if ceiling <= 0:
             raise ValueError("The bitrate ceiling must be positive")
         self.ceiling = ceiling
         self.floor = min(750_000, ceiling)
-        self.target = min(3_000_000, ceiling)
+        self.target = max(min(3_000_000, ceiling), round(ceiling * 0.4))
         self.last_report = None
         self.base_rtt = None
         self.previous_rtt = None
@@ -31,6 +55,7 @@ class VideoRate:
         self.reason = "starting"
 
     def update(self, report):
+        """Moves `target` on a receiver report, each consumed at most once."""
         if report is None or report.timestamp == self.last_report:
             return
         self.last_report = report.timestamp
@@ -95,10 +120,12 @@ class VideoPacer:
         await self.pace(data)
 
     async def send_repairs(self):
+        """Sends the retransmissions `__call__` set aside, for as long as the peer lives."""
         while True:
             await self.pace(await self.repairs.get())
 
     async def pace(self, data):
+        """Sends one packet once the ones before it have had their time on the wire."""
         # Serialize normal packets and retransmissions. Data channel traffic
         # uses SCTP, so neither inputs nor their echoes wait on this lock.
         async with self.lock:
@@ -106,22 +133,28 @@ class VideoPacer:
             if delay > 0:
                 await asyncio.sleep(delay)
             now = time.monotonic()
-            # Leave room for RTP/SRTP overhead and keyframes. Carry at most
-            # 1 ms of scheduler lateness, never a burst of unused idle credit.
-            spacing = (len(data) + 40) * 8 / (1.4 * self.rate.target)
-            credit = min(0.001, spacing / 2) if delay > 0 else 0
-            self.next_send = max(self.next_send, now - credit) + spacing
+            # Waking late is made up for by the next packets, or a high bitrate,
+            # whose packets are due several a millisecond, would never be
+            # reached. An idle spell is not: it would come out as a burst.
+            if now - self.next_send > LATENESS:
+                self.next_send = now - LATENESS if delay > 0 else now
+            # Leave room for RTP/SRTP overhead and keyframes.
+            self.next_send += (len(data) + 40) * 8 / (1.4 * self.rate.target)
             await self.send(data)
 
 
-def encoder(name, bitrate):
+def encoder(name, bitrate, picture):
+    """
+    An H.264 encoder that answers every frame at once: no B-frames, no lookahead,
+    a tenth of a second of rate buffer, and a keyframe a second.
+    """
     codec = av.CodecContext.create(name, "w")
-    codec.width, codec.height = WIDTH, HEIGHT
+    codec.width, codec.height = picture.width, picture.height
     codec.pix_fmt = "yuv420p"
     codec.bit_rate = bitrate
     codec.time_base = CLOCK
-    codec.framerate = Fraction(30)
-    codec.gop_size = 30
+    codec.framerate = Fraction(FPS)
+    codec.gop_size = FPS
     codec.max_b_frames = 0
     if name == "h264_nvenc":
         codec.options = {
@@ -147,14 +180,20 @@ def encoder(name, bitrate):
 
 
 class Flight(MediaStreamTrack):
+    """
+    The game's canvas as one H.264 track: takes raw frames from the host page,
+    keeps the newest, and encodes it with codec `name` at whatever `rate` says.
+    """
+
     kind = "video"
 
-    def __init__(self, name, rate):
+    def __init__(self, name, rate, picture):
         super().__init__()
         self.name = name
         self.rate = rate
+        self.picture = picture
         self.applied = rate.target
-        self.codec = encoder(name, self.applied)
+        self.codec = encoder(name, self.applied, picture)
         self.frames = asyncio.Queue(maxsize=1)
         self.format = None
         self.fps = self.captured = self.encoded = self.size = 0
@@ -166,14 +205,20 @@ class Flight(MediaStreamTrack):
         self.state = None
 
     def request_keyframe(self):
+        """Makes a coming frame independent of the ones before it."""
         # aiortc's built-in PLI/FIR handler only forces keyframes for raw
         # VideoFrames. We supply pre-encoded packets, so handle it upstream.
         self.refresh_requested = True
 
     async def read_canvas(self, browser):
+        """
+        Takes what the page sends once started: frames, each acknowledged so the
+        page never has more than two on the way, their pixel layout, the frame
+        rate it draws at and the state its guests show.
+        """
         async for message in browser:
             if isinstance(message, bytes):
-                if len(message) != FRAME_SIZE or not self.format:
+                if len(message) != self.picture.size or not self.format:
                     raise ValueError("Invalid game frame")
                 if self.frames.full():
                     self.frames.get_nowait()
@@ -188,12 +233,13 @@ class Flight(MediaStreamTrack):
                 self.fps = int(message)
 
     def compress(self, data, timestamp, target, refresh=False):
+        """The packets for one raw frame. Slow enough to belong in a thread."""
         # Reopen at a frame boundary so both backends apply the new VBV
         # settings and emit an independently decodable frame at the switch.
         if self.applied != target:
-            self.codec = encoder(self.name, target)
+            self.codec = encoder(self.name, target, self.picture)
             self.applied = target
-        frame = av.VideoFrame(WIDTH, HEIGHT, self.format)
+        frame = av.VideoFrame(self.picture.width, self.picture.height, self.format)
         frame.planes[0].update(data)
         frame = frame.reformat(format="yuv420p")
         frame.pts = timestamp
@@ -203,11 +249,12 @@ class Flight(MediaStreamTrack):
         return self.codec.encode(frame)
 
     async def recv(self):
+        """The next encoded frame, `FPS` of them a second at most."""
         while True:
             await asyncio.sleep(max(0, self.next_time - time.monotonic()))
             data = await self.frames.get()
             now = time.monotonic()
-            self.next_time = max(now, self.next_time + 1 / 30)
+            self.next_time = max(now, self.next_time + 1 / FPS)
             # Coalesce repeated PLIs while a recovery frame is in flight.
             refresh = self.refresh_requested and (
                 self.last_keyframe is None or now - self.last_keyframe >= 0.25
@@ -232,6 +279,10 @@ class Flight(MediaStreamTrack):
                 return packet
 
     async def report(self, channel, sender, rate):
+        """
+        Once a second, feeds a guest's receiver report to its `rate`, and tells
+        the guest how the host is doing and what its page last showed.
+        """
         last = time.monotonic()
         sent = 0
         captured, encoded, size = self.captured, self.encoded, self.size
@@ -266,7 +317,10 @@ class Flight(MediaStreamTrack):
 
 
 class Viewer(MediaStreamTrack):
-    """One bounded packet queue per viewer. A gap requires an independent frame."""
+    """
+    One guest's share of a `Flight`, and the bitrate that guest can take. A guest
+    who falls behind loses what was queued and picks up at the next keyframe.
+    """
 
     kind = "video"
 
@@ -274,10 +328,12 @@ class Viewer(MediaStreamTrack):
         super().__init__()
         self.source = source
         self.rate = VideoRate(source.rate.ceiling)
-        self.packets = asyncio.Queue(maxsize=3)
+        # A tenth of a second, which the pacer needs to get a keyframe out.
+        self.packets = asyncio.Queue(maxsize=FPS // 10)
         self.waiting = True
 
     def offer(self, packet):
+        """Queues a frame, unless it needs one this guest never got."""
         if self.packets.full():
             while not self.packets.empty():
                 self.packets.get_nowait()
@@ -311,6 +367,7 @@ class Broadcast:
             self.active.clear()
 
     async def run(self):
+        """Encodes for as long as anyone is watching, and rests otherwise."""
         while True:
             await self.active.wait()
             if not self.viewers:
@@ -323,8 +380,11 @@ class Broadcast:
 
 
 def configure_sender(sender, flight):
-    # aiortc 1.17.2 has no public packet scheduling hook. This
-    # transport belongs to this one video-only peer, never global.
+    """
+    Puts a `VideoPacer` between one peer's sender and its transport, and answers
+    the pacer. aiortc 1.17.2 has no public hook for that, nor for a keyframe
+    request reaching a track that is already encoded, so both are swapped in.
+    """
     transport = sender.transport
     sender._send_keyframe = flight.request_keyframe
     pacer = VideoPacer(flight.rate, transport._send_rtp, sender._rtx_ssrc)

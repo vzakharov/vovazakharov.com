@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { FlightError, type Runtime } from './runtime.ts';
 import { type Host, hourly, type Vast } from './vast.ts';
 
+/** What `desktop.sh` was doing when it failed, by the status it exits with. */
 const stages = new Map([
   [40, 'installing packages or preparing the desktop'],
   [41, 'checking NVIDIA Vulkan support'],
@@ -17,27 +18,35 @@ const stages = new Map([
   [47, 'initializing the Island scene in Real mode'],
 ]);
 
-const reserved = new BlockList();
+/**
+ * Every IPv4 range that is no machine on the public internet: the runner's own
+ * network and its cloud's metadata service, among others. The launcher sends
+ * the host key to whatever address Vast's answer names, so an address in here
+ * is refused. IANA keeps the list, which has no use for updates:
+ * https://www.iana.org/assignments/iana-ipv4-special-registry
+ */
+const notPublic = new BlockList();
 for (const [network, bits] of [
-  ['0.0.0.0', 8],
-  ['10.0.0.0', 8],
-  ['100.64.0.0', 10],
-  ['127.0.0.0', 8],
-  ['169.254.0.0', 16],
-  ['172.16.0.0', 12],
-  ['192.0.0.0', 24],
-  ['192.0.2.0', 24],
-  ['192.88.99.0', 24],
-  ['192.168.0.0', 16],
-  ['198.18.0.0', 15],
-  ['198.51.100.0', 24],
-  ['203.0.113.0', 24],
-  ['224.0.0.0', 3],
+  ['0.0.0.0', 8], // this network
+  ['10.0.0.0', 8], // private
+  ['100.64.0.0', 10], // behind a carrier's NAT
+  ['127.0.0.0', 8], // loopback
+  ['169.254.0.0', 16], // link-local, cloud metadata included
+  ['172.16.0.0', 12], // private
+  ['192.0.0.0', 24], // protocol assignments
+  ['192.0.2.0', 24], // documentation
+  ['192.88.99.0', 24], // retired 6to4 relays
+  ['192.168.0.0', 16], // private
+  ['198.18.0.0', 15], // benchmarks
+  ['198.51.100.0', 24], // documentation
+  ['203.0.113.0', 24], // documentation
+  ['224.0.0.0', 3], // multicast, reserved and broadcast
 ] as const)
-  reserved.addSubnet(network, bits);
+  notPublic.addSubnet(network, bits);
 
+/** How Vast says to reach a rental. A container may be running before it has a port. */
 const address = z.object({
-  public_ipaddr: z.ipv4().refine((ip) => !reserved.check(ip)),
+  public_ipaddr: z.ipv4().refine((ip) => !notPublic.check(ip)),
   ports: z
     .object({
       '22/tcp': z.array(z.object({ HostPort: z.unknown() })).nullish(),
@@ -47,6 +56,11 @@ const address = z.object({
 });
 const portNumber = z.coerce.number().int().min(1).max(65_535);
 
+/**
+ * The `ssh` arguments that reach the rental `item` as root, with the identity
+ * and the known hosts in `directory` and nothing of the runner's own SSH setup.
+ * Throws where Vast gave no port, or an address that is not public.
+ */
 export function sshTarget(item: unknown, directory: string) {
   const { public_ipaddr, ports, machine_dir_ssh_port } = address.parse(item);
   const port = portNumber.parse(
@@ -73,12 +87,22 @@ export function sshTarget(item: unknown, directory: string) {
   ];
 }
 
+/**
+ * The rented machine labelled `label`, from booting to flying. What comes back
+ * is called with the instance and its flight, and resolves once the host page
+ * renders there and a video frame of it has been encoded and decoded.
+ */
 export function desktop(
   io: Runtime,
   provider: Vast,
   directory: string,
   label: string,
 ) {
+  /**
+   * Waits for the machine to boot and let us in, and answers the `ssh`
+   * arguments that do. Fails at once if it is not the machine ordered, at the
+   * price agreed. `attached` says its key was already sent to it by hand.
+   */
   async function connect(
     instance: number,
     until: number,
@@ -139,6 +163,7 @@ export function desktop(
     origin: string,
     hostKey: string,
     host: Host,
+    height: string,
   ) => {
     io.log('Waiting for the desktop and SSH');
     const ssh = await connect(instance, deadline - 600_000, host);
@@ -165,7 +190,7 @@ export function desktop(
       ],
       30_000,
     );
-    const command = `set -eu; umask 077; cd "$(mktemp -d)"; tar xzf -; exec bash desktop.sh ${origin} ${host}`;
+    const command = `set -eu; umask 077; cd "$(mktemp -d)"; tar xzf -; exec bash desktop.sh ${origin} ${host} ${height}`;
     const timeout = Math.min(540_000, deadline - io.now() - 300_000);
     if (timeout <= 0)
       throw new FlightError('Too little time to start the renderer');

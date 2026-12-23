@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { it } from 'node:test';
+
+import { FLIGHT_FPS, FLIGHT_HEIGHT } from '@/island/shared/flight-protocol';
 
 import { fixture } from './launch.fixture.ts';
 import { choose } from './lib/vast.ts';
@@ -35,9 +38,9 @@ const deploy = [
   { success: true, result: { subdomain: 'example' } },
   { invite: null },
 ];
-const armed = { deadline: 2_800_000 };
+const armed = { deadline: 2_800_000, invite: null };
 const ordered = { success: true, new_contract: 21 };
-const ready = { invite: randomUUID() };
+const ready = { ...armed, invite: randomUUID() };
 const sent = { success: true, result: { queued: ['guest@example.com'] } };
 const box = { offers: [gpu] };
 
@@ -59,7 +62,7 @@ it('uses a smaller disk while retaining CPU, GPU, price and trust constraints', 
 it('prefers the nearby container and sends only the renderer bundle', async (t) => {
   const f = fixture(t);
   delete f.env['FLIGHT_HOST'];
-  f.responses.push(...deploy, box, armed, ordered, 'boot', ready, sent, {});
+  f.responses.push(...deploy, box, armed, ordered, 'boot', ready, sent, armed);
   await f.run();
   const search = f.requests[f.calls.indexOf('POST /api/v0/bundles/')];
   assert.ok(
@@ -80,7 +83,7 @@ it('prefers the nearby container and sends only the renderer bundle', async (t) 
   );
   assert.ok(
     f.commands.some(
-      (args) => args.at(-1)?.endsWith('workers.dev container') === true,
+      (args) => args.at(-1)?.endsWith('workers.dev container 720') === true,
     ),
   );
   assert.equal(f.messages.length, 1);
@@ -99,7 +102,7 @@ it('prefers a nearby VM over a UK container and uses its verified disk and VM of
     'boot',
     ready,
     sent,
-    {},
+    armed,
   );
   await f.run();
   const order = f.requests[f.calls.indexOf('PUT /api/v0/asks/75/')];
@@ -137,7 +140,7 @@ it('attaches only a public SSH key to the ordered container after a failed conne
     'boot',
     ready,
     sent,
-    {},
+    armed,
   );
   await f.run();
   assert.deepEqual(
@@ -158,7 +161,7 @@ for (const [status, stage] of [
     const f = fixture(t);
     f.env['FLIGHT_HOST'] = 'auto';
     f.failures.startup = status;
-    f.responses.push(...deploy, box, armed, ordered, 'boot', {});
+    f.responses.push(...deploy, box, armed, ordered, 'boot', armed);
     await assert.rejects(f.run(), {
       message: `Renderer startup failed while ${stage}. No second rental requested.`,
     });
@@ -168,11 +171,33 @@ for (const [status, stage] of [
   });
 }
 
-it('rejects unknown host choices before deployment', async (t) => {
+it('rejects unknown host and height choices before deployment', async (t) => {
   const f = fixture(t);
   f.env['FLIGHT_HOST'] = 'custom';
-  await assert.rejects(f.run(), /FLIGHT_HOST/);
+  f.env['FLIGHT_HEIGHT'] = '1080';
+  await assert.rejects(f.run(), /FLIGHT_HOST, FLIGHT_HEIGHT/);
   assert.deepEqual(f.calls, []);
+});
+
+it('starts the renderer at the height asked for', async (t) => {
+  const f = fixture(t);
+  f.env['FLIGHT_HOST'] = 'container';
+  f.env['FLIGHT_HEIGHT'] = '1440';
+  f.responses.push(...deploy, box, armed, ordered, 'boot', ready, sent, armed);
+  await f.run();
+  assert.ok(
+    f.commands.some(
+      (args) => args.at(-1)?.endsWith(' container 1440') === true,
+    ),
+  );
+});
+
+it('offers only what the sender can send, before a machine is rented to find out', () => {
+  const sender = readFileSync(new URL('sender.py', import.meta.url), 'utf8');
+  const [, ceilings = ''] = /^CEILINGS = {(.*)}$/m.exec(sender) ?? [];
+  const heights = [...ceilings.matchAll(/(\d+):/g)].map(([, height]) => height);
+  assert.deepEqual(heights, FLIGHT_HEIGHT.unwrap().options);
+  assert.match(sender, new RegExp(`^FPS = ${FLIGHT_FPS}$`, 'm'));
 });
 
 it('waits for the SSH service without attaching a key on a refused connection', async (t) => {
@@ -189,7 +214,7 @@ it('waits for the SSH service without attaching a key on a refused connection', 
     'boot',
     ready,
     sent,
-    {},
+    armed,
   );
   await f.run();
   assert.ok(!f.calls.some((c) => c.endsWith('/ssh')));

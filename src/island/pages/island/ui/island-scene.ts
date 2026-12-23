@@ -197,8 +197,8 @@ export function mountIslandScene(
   const resize = () => {
     // A window resize or a Retina display must not resize the live encoder.
     if (flight) {
-      mounted.painter.resize(1280, 720, 1);
       aspect = 16 / 9;
+      mounted.painter.resize(flight.height * aspect, flight.height, 1);
       return;
     }
     const { clientWidth: width, clientHeight: height } = host;

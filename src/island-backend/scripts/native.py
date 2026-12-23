@@ -13,9 +13,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import av
+from aiortc import rtcrtpsender
 from aiortc.codecs import h264
 from peers import DEMO, run_room
-from sender import FRAME_SIZE, HEIGHT, WIDTH, Flight, VideoRate
+from sender import CEILINGS, FPS, Flight, Picture, VideoRate
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
@@ -23,15 +24,15 @@ LOCAL = "http://127.0.0.1:9710"
 OUT = Path(__file__).parent / "out"
 
 
-def check_frame(name, bitrate, layout, pixels):
+def check_frame(name, bitrate, picture, layout, pixels):
     """Test the actual stream settings and a fresh decoder before inviting anyone."""
-    flight = Flight(name, VideoRate(bitrate))
+    flight = Flight(name, VideoRate(bitrate), picture)
     flight.format = layout
     decoder = av.CodecContext.create("h264", "r")
     for step in range(8):
-        for packet in flight.compress(pixels, step * 3000, flight.applied):
+        for packet in flight.compress(pixels, step * 90000 // FPS, flight.applied):
             for frame in decoder.decode(av.Packet(bytes(packet))):
-                if (frame.width, frame.height) != (WIDTH, HEIGHT):
+                if (frame.width, frame.height) != (picture.width, picture.height):
                     raise ValueError("Wrong video dimensions")
                 luma = bytes(frame.planes[0])[::257]
                 if max(luma) > 24 and max(luma) - min(luma) > 4:
@@ -39,15 +40,16 @@ def check_frame(name, bitrate, layout, pixels):
     raise ValueError("No visible H.264 frame")
 
 
-def select_codec(requested, bitrate, layout, pixels):
+def select_codec(requested, *stream):
+    """The codec that proved itself on a real frame, hardware first under "auto"."""
     if requested == "auto":
         try:
-            check_frame("h264_nvenc", bitrate, layout, pixels)
+            check_frame("h264_nvenc", *stream)
             return "h264_nvenc"
         except (av.error.FFmpegError, OSError, ValueError):
             print("NVENC probe failed, checking libx264", flush=True)
         requested = "libx264"
-    check_frame(requested, bitrate, layout, pixels)
+    check_frame(requested, *stream)
     return requested
 
 
@@ -62,13 +64,18 @@ async def wait_for_scene(browser):
 
 
 async def preflight(browser, args):
+    """
+    Has the page send frames until one shows something, and answers the codec that
+    can carry it. The page has stopped sending by the time this returns.
+    """
+    picture = Picture(args.height)
     await browser.send("probe")
     layout = await browser.recv()
     if layout not in ("rgba", "bgra"):
         raise ValueError("Invalid pixel layout")
     for _ in range(90):
         pixels = await browser.recv()
-        if not isinstance(pixels, bytes) or len(pixels) != FRAME_SIZE:
+        if not isinstance(pixels, bytes) or len(pixels) != picture.size:
             raise ValueError("Invalid probe frame")
         # Sample RGB, never alpha. The first few frames can be blank.
         channels = (pixels[c::1028] for c in range(3))
@@ -85,11 +92,16 @@ async def preflight(browser, args):
     if reply != "paused":
         raise ValueError("Renderer did not pause")
     return await asyncio.to_thread(
-        select_codec, args.codec, args.bitrate, layout, pixels
+        select_codec, args.codec, args.bitrate, picture, layout, pixels
     )
 
 
 async def run(args):
+    """
+    Serves the host page on loopback, and flies for the browser that opens it.
+    The page's address carries a token of this run, without which nothing else on
+    the machine can send frames.
+    """
     origin = urlsplit(args.origin)
     if args.origin != DEMO and (
         origin.scheme != "https"
@@ -108,6 +120,7 @@ async def run(args):
     }
 
     def request(ws, req):
+        """Serves the page's files, and lets only the token's holder open `/frames`."""
         if req.headers.get("Host") != "127.0.0.1:9710":
             return ws.respond(403, "Forbidden")
         if req.path == "/frames":
@@ -115,9 +128,10 @@ async def run(args):
             if len(offered) == 2 and secrets.compare_digest(offered[1].strip(), token):
                 return None
             return ws.respond(403, "Forbidden")
-        if req.path not in assets:
+        path = urlsplit(req.path).path
+        if path not in assets:
             return ws.respond(404, "Missing")
-        file = OUT / assets[req.path]
+        file = OUT / assets[path]
         response = ws.respond(200, file.read_text())
         del response.headers["Content-Type"]
         response.headers["Content-Type"] = {
@@ -135,6 +149,7 @@ async def run(args):
         return response
 
     async def host(browser):
+        """Checks that the page renders and encodes here, then flies it."""
         try:
             try:
                 await asyncio.wait_for(wait_for_scene(browser), 85)
@@ -163,10 +178,11 @@ async def run(args):
         compression=None,
         process_request=request,
         subprotocols=["island-frames"],
-        max_size=FRAME_SIZE,
+        max_size=Picture(args.height).size,
         max_queue=2,
     ) as server:
-        print(f"Open privately on the renderer {LOCAL}/host#{token}", flush=True)
+        page = f"{LOCAL}/host?height={args.height}#{token}"
+        print(f"Open privately on the renderer {page}", flush=True)
         await server.serve_forever()
 
 
@@ -174,12 +190,18 @@ if __name__ == "__main__":
     # This dedicated process sends only H.264. Leave room below a 1280-byte
     # path MTU for IPv6, UDP, SRTP, RTP extensions and retransmission headers.
     h264.PACKET_MAX = 1100
+    # What a guest can still ask to have resent. aiortc's 128 packets are 50 ms
+    # of the highest bitrate, gone before a request from another country arrives.
+    rtcrtpsender.RTP_HISTORY_SIZE = 1024
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("origin", help="Worker origin with no trailing slash")
     parser.add_argument(
         "--codec", choices=["auto", "h264_nvenc", "libx264"], default="auto"
     )
+    parser.add_argument("--height", type=int, choices=[*CEILINGS], default=720)
     parser.add_argument(
-        "--bitrate", type=int, default=5_000_000, help="Video bitrate ceiling in bits/s"
+        "--bitrate", type=int, help="Ceiling in bits/s, by default the height's own"
     )
-    asyncio.run(run(parser.parse_args()))
+    args = parser.parse_args()
+    args.bitrate = args.bitrate or CEILINGS[args.height]
+    asyncio.run(run(args))
