@@ -1,5 +1,5 @@
 import { clockAt } from '@/cube/shared/lib/clock';
-import type { Outside, Pose, Quad, Whereabouts } from '@/cube/entities/world';
+import type { Outside, Pose, Whereabouts } from '@/cube/entities/world';
 import {
   type Abroad,
   abroad,
@@ -27,12 +27,11 @@ import { adapted, lensAdapted } from '../lib/adaptation';
 import { lensOf } from '../lib/lit-stage';
 import type { OutsideLens } from '../lib/outside-lens';
 import type { Start } from '../lib/start';
+import type { Clocked, Moving, OutsideEye } from './cube-scene-contract';
 import type { Way } from './walk-contract';
 
 /** What the walk does about the body out of doors, as it happens there. */
-type OutsideHooks = {
-  /** The instant a frame is drawn at. */
-  now: () => number;
+type OutsideHooks = Clocked & {
   /** Whether the player has given the sign the sleeper wakes at. */
   woken: () => boolean;
   /** Hears a frame's cues, of a body whose eye is `at`. */
@@ -43,13 +42,6 @@ type OutsideHooks = {
   climbedIn: () => void;
   /** A frame ends out of doors: what a press does, and whether the body is free. */
   out: (way: Way | null, isFree: boolean) => void;
-};
-
-/** A frame out of doors, as the scene draws it. */
-type OutsideFrame = {
-  outside: Outside;
-  moving: readonly Quad[];
-  lens: OutsideLens;
 };
 
 /**
@@ -69,7 +61,7 @@ export type WalkOutside = {
   frame: (
     controls: Input,
     dt: number,
-  ) => { inside: Player } | { inside: null; shown: OutsideFrame };
+  ) => { inside: Player } | { inside: null; shown: OutsideEye & Moving };
   /** Whether the ladder has gone, for good once the body has been inside. */
   ladderGone: () => boolean;
   /** The lens of an eye that has been at `pose`, indoors, `dt` seconds more. */
