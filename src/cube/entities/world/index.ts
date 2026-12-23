@@ -111,6 +111,7 @@ export {
   roomAt,
   roomKey,
 } from './model/room';
+export { roomNumber } from './model/room-number';
 export {
   opens,
   parent,
