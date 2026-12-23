@@ -14,6 +14,6 @@ page's own compressor is left out. Headphones, in this order:
   three walls.
 - `shower.mp3` — walking up to one; somebody steps under it at 12 s and out at
   16 s.
-- `matches.mp3` — a full box, one a third full, one with three left; two strikes
-  that fail, one that catches, blown out; the gift of the day.
+- `matches.mp3` — the box slid open on its one match, a match picked up, twice;
+  two strikes that fail, one that catches, blown out; the gift of the day.
 - `crowd.mp3` — sixteen on fire at once, the loudest it gets.

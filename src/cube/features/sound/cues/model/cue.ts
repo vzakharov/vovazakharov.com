@@ -19,7 +19,7 @@ import { breath, grunt, jump, landing, swallow } from './body';
 import { knock, pill, ring, shrinking, stepsAway, thud } from './fixture';
 import { kill } from './kill';
 import { rung } from './ladder';
-import { blowOut, matchbox, strike } from './match';
+import { blowOut, matchbox, matchFound, strike } from './match';
 import { gift } from './reward';
 import { splash } from './splash';
 import { creak, mew, pop, rustle, scrape } from './stirs';
@@ -71,9 +71,6 @@ type Spatial = Positioned & { muffled: boolean };
 
 type Step = WithFooting & { strength: number };
 
-/** Matches a box holds past which one more is not heard. */
-const PACKED = 40;
-
 /** Something to be heard once, now. */
 export type SoundCue =
   | (Step & { kind: 'step' })
@@ -92,8 +89,8 @@ export type SoundCue =
   | { kind: 'breath'; effort: number }
   | { kind: 'grunt' }
   | { kind: 'shrink' }
-  /** `left`, the matches in it. */
-  | { kind: 'matchbox'; left: number }
+  | { kind: 'matchbox' }
+  | { kind: 'match-found' }
   | { kind: 'strike'; catches: boolean }
   | { kind: 'blow-out' }
   | { kind: 'gift' }
@@ -147,7 +144,10 @@ export function samplesOf(
       return shrinking(SHRINK_SECONDS, seed, rate);
     }
     case 'matchbox': {
-      return matchbox(cue.left / PACKED, seed, rate);
+      return matchbox(seed, rate);
+    }
+    case 'match-found': {
+      return matchFound(seed, rate);
     }
     case 'strike': {
       return strike(cue.catches, seed, rate);
@@ -229,7 +229,8 @@ const GAINS: Record<Exclude<SoundCue['kind'], RoomCue | 'footfall'>, number> = {
   breath: 0.35,
   grunt: 0.5,
   shrink: 0.6,
-  matchbox: 0.4,
+  matchbox: 0.3,
+  'match-found': 0.25,
   strike: 0.5,
   'blow-out': 0.35,
   gift: 0.22,

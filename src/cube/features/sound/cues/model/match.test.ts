@@ -1,25 +1,23 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { brightness, loudness, TEST_RATE } from '../../dsp/index.test-only';
+import { loudness, TEST_RATE } from '../../dsp/index.test-only';
 import { footstep, plasticStep, stride } from '../../steps';
 import { kill } from './kill';
-import { matchbox, strike } from './match';
-
-const SEEDS = [1, 2, 3, 4, 5, 6];
-const across = (measure: (seed: number) => number): number => {
-  let sum = 0;
-  for (const seed of SEEDS) sum += measure(seed);
-  return sum / SEEDS.length;
-};
-
-const bright = (full: number) =>
-  across((seed) => brightness(matchbox(full, seed, TEST_RATE), 2000));
+import { matchbox, matchFound, strike } from './match';
 
 describe('matchbox', () => {
-  it('rattles duller the fuller it is', () => {
-    assert.ok(bright(1) < bright(0.3));
-    assert.ok(bright(0.3) < bright(0.02));
+  it('slides first and stops last, on the one match in it', () => {
+    const box = matchbox(1, TEST_RATE);
+    const between = (from: number, to: number) =>
+      loudness(box.subarray(from * TEST_RATE, to * TEST_RATE));
+    assert.ok(between(0.34, 0.36) > 2 * between(0.02, 0.08));
+  });
+
+  it('is longer than a match picked up', () => {
+    assert.ok(
+      matchbox(1, TEST_RATE).length > 1.5 * matchFound(1, TEST_RATE).length,
+    );
   });
 });
 
