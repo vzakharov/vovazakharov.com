@@ -129,10 +129,10 @@ export function CubeCanvas({
   } = inventory;
   const [offer, setOffer] = useState<Signed | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
-  const openAccount = () => {
-    offeringRef.current = true;
+  const openAccount = useCallback(() => {
+    hold(true);
     setAccountOpen(true);
-  };
+  }, [hold]);
   const held = useAccount(openAccount);
   const viewer = held.identity?.id ?? null;
   const { altered, purse, gift } = useTold();
@@ -242,6 +242,7 @@ export function CubeCanvas({
               offeringRef.current = true;
               setOffer(signed);
             },
+            signIn: openAccount,
             offering: isHeld,
             setDying,
             rise: (from) => {
@@ -265,7 +266,7 @@ export function CubeCanvas({
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, [offerCopy, visit, openInventory, isHeld, setDying, lift]);
+  }, [offerCopy, visit, openInventory, openAccount, isHeld, setDying, lift]);
 
   if (lost) return <p className={classes['notice']}>{nowhere}</p>;
   if (missing) return <p className={classes['notice']}>{unsupported}</p>;

@@ -77,6 +77,7 @@ export function walk(
     openInventory,
     setFree,
     open,
+    signIn,
     offering,
     ...deathly
   }: Hooks,
@@ -91,7 +92,14 @@ export function walk(
   const phone = hearing?.phone ?? NO_PHONE;
   const others = hearing === null ? null : visitors(world, hearing.footfall);
   const holedHere = plantedHoled(setFailure);
-  const hand = worldHand(play ? NOBODY_SIGNED_IN : world, setMatches);
+  /** Frees the pointer, so the mouse can reach a dialog's buttons. */
+  const freePointer = (): void => {
+    if (document.pointerLockElement === canvas) document.exitPointerLock();
+  };
+  const hand = worldHand(play ? NOBODY_SIGNED_IN : world, setMatches, () => {
+    signIn();
+    freePointer();
+  });
   /** Whether the walk's address may still be written back. */
   let earned = input !== null && resumable;
   const following = (): Follow => followPlanted(start.n, fallen, setFailure);
@@ -127,8 +135,7 @@ export function walk(
     const { n, x, y } = pose;
     const room: Room = { n, x, y };
     open({ room, sign });
-    // The offer takes the pointer, so the mouse can reach its buttons.
-    if (document.pointerLockElement === canvas) document.exitPointerLock();
+    freePointer();
   };
   const unreach = (): void => {
     setFloor(null);
@@ -231,17 +238,16 @@ export function walk(
             const around = aroundAt(was, known);
             const faced = aimAt(was, here, around);
             // A press answers one thing: a phone, the sign here, or what play opens.
-            const use = controls.use && !phone.press(was, faced, now());
+            const pressed = controls.use && !phone.press(was, faced, now());
             const pressedSign =
-              use && faced?.at === 'sign' ? known.signOf(pose) : null;
-            // One the purse does not run to is not answered: its line says why.
-            const permitted =
-              !isStanding(player) || hand.permits(faced, pose.n);
+              pressed && faced?.at === 'sign' ? known.signOf(pose) : null;
+            const use =
+              pressed && (!isStanding(player) || hand.press(faced, pose.n));
             player = playFrame(
               was,
               {
                 ...controls,
-                use: use && permitted,
+                use,
                 ...hand.heard(),
               },
               seconds,

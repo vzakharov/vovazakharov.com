@@ -10,11 +10,11 @@ export type Tag = Priced & { on: 'matchbox' | 'match' | 'arson' };
 
 /**
  * The line under the view. By a find, how to `take` it; with a match in the
- * hands, how to `strike` it or, by a mannequin, to `light` them; where the
- * player may not, `signIn` or that they are `short`; or why the world refused.
+ * hands, how to `strike` it or, by a mannequin, to `light` them; that the
+ * player is `short` of the price; or why the world refused.
  */
 export type Line =
-  | { says: 'take' | 'strike' | 'light' | 'signIn' | 'short' }
+  | { says: 'take' | 'strike' | 'light' | 'short' }
   | { says: 'refused'; why: Refusal };
 
 /** What the page shows about matches: a line, and a tag on what a press would be charged for. */

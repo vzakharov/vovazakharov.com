@@ -6,7 +6,9 @@ import type { Purse, WithAltered } from '@/cube/entities/world';
  * read fresh, and what it asks of it.
  */
 export type WorldLink = WithAltered & {
-  /** What the signed-in player holds; null while nobody is signed in. */
+  /** Whether anybody is signed in on this page. */
+  isSignedIn: () => boolean;
+  /** What the signed-in player holds; null until the world has said. */
   purse: () => Purse | null;
   /** The death this player has yet to watch through. */
   death: () => Death | null;

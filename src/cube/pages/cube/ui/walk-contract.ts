@@ -29,7 +29,7 @@ export type Scripted = {
 };
 
 /**
- * `open` hears a press on a sign in reach; `offering` whether one is open.
+ * `open` hears a press on a sign in reach; `offering` whether a dialog is open.
  * `setFloor` takes null out of doors, where no floor is underfoot; `setFree`
  * whether the body answers the controls, neither asleep nor in a scene.
  */
@@ -45,5 +45,7 @@ export type Hooks = Scripted &
     /** Hears how the match in the hands is, null where there is none. */
     setMatch: (state: InHand['state'] | null) => void;
     open: (offer: Signed) => void;
+    /** Hears a press that takes an account, by a player without one. */
+    signIn: () => void;
     offering: () => boolean;
   };

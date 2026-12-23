@@ -15,6 +15,7 @@ const SIGN_IN_FIRST: Promise<Denial> = Promise.resolve('signed-out');
 /** The world as nobody signed in finds it before anyone has changed it. */
 export const NOBODY_SIGNED_IN: WorldLink = {
   altered: () => UNALTERED,
+  isSignedIn: () => false,
   purse: () => null,
   death: () => null,
   ask: async () => SIGN_IN_FIRST,
