@@ -1,5 +1,4 @@
 import {
-  type Being,
   CUBE_BACKEND,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
@@ -9,21 +8,28 @@ import {
   PRESENCE_SOCKET,
 } from '@/cube/shared/backend-protocol';
 import { type Pose, type Quad, roomKey } from '@/cube/entities/world';
+import {
+  type Firelight,
+  firelightOf,
+  someoneAt,
+} from '@/cube/features/happenings';
 import type { Player } from '@/cube/features/player';
 import type { SoundCue } from '@/cube/features/sound';
 
-import type { Body } from '../lib/bodies-near';
 import { inEyeRoom } from '../lib/eye-room';
 import {
+  type Body,
+  bodyOn,
   footfall,
   MOVE_MS,
   moved,
   nearby,
   onFloor,
   type Rooms,
-  shown,
   standing,
   throughSlabs,
+  type Track,
+  type Whoever,
 } from '../lib/visitors';
 
 const PING_MS = 10_000;
@@ -32,8 +38,7 @@ const EMPTY: Rooms = new Map();
 
 /** Connect as soon as footsteps can travel between floors. The walk continues offline. */
 export function visitors(hear: (cue: SoundCue) => void) {
-  const tracks = new Map<string, ReturnType<typeof moved>>();
-  const beings = new Map<string, Being>();
+  const tracks = new Map<string, Track>();
   let socket: WebSocket | null = null;
   let retry = 0;
   let delay = INITIAL_RETRY_MS;
@@ -53,7 +58,6 @@ export function visitors(hear: (cue: SoundCue) => void) {
     socket = null;
     current?.close();
     tracks.clear();
-    beings.clear();
     sent = null;
   };
   const lost = () => {
@@ -80,8 +84,6 @@ export function visitors(hear: (cue: SoundCue) => void) {
           return;
         }
         const { id, pose, step, being } = PRESENCE.parse(JSON.parse(data));
-        if (being === undefined || pose === null) beings.delete(id);
-        else beings.set(id, being);
         const room =
           pose === null
             ? undefined
@@ -92,7 +94,10 @@ export function visitors(hear: (cue: SoundCue) => void) {
         }
         const at = { ...room, ...pose };
         if (rooms.has(pose.room)) {
-          tracks.set(id, moved(tracks.get(id), at, performance.now()));
+          tracks.set(
+            id,
+            moved(tracks.get(id), at, performance.now(), { step, being }),
+          );
         } else {
           tracks.delete(id);
         }
@@ -179,20 +184,25 @@ export function visitors(hear: (cue: SoundCue) => void) {
       last = now;
     },
     /** Everybody in the rooms watched, where they are drawn. */
-    bodies: (): Body[] =>
-      [...standing(tracks, performance.now())].map((body) => {
-        const being = beings.get(body.id);
-        return being === undefined ? body : { ...body, being };
-      }),
+    bodies: (): Body[] => [...standing(tracks, performance.now())],
     positions: (n: number) => onFloor(tracks.values(), n, performance.now()),
-    draw: (visible: Rooms, floors: ReadonlySet<number>, seconds: number) => {
+    /** The other bodies in `visible` rooms on prepared `floors` at `epochMs`, and their fires. */
+    draw: (visible: Rooms, floors: ReadonlySet<number>, epochMs: number) => {
       const quads: Quad[] = [];
+      const fires: Firelight[] = [];
       const now = performance.now();
+      const players: Whoever[] = [...tracks.values()].flatMap(
+        ({ to, being }) => (being === undefined ? [to] : []),
+      );
+      if (ear !== null) players.push(ear);
       for (const track of tracks.values()) {
-        if (visible.has(track.to.room) && floors.has(track.to.n))
-          quads.push(...shown(track, now, seconds));
+        if (!visible.has(track.to.room) || !floors.has(track.to.n)) continue;
+        const someone = bodyOn(track, now, players);
+        quads.push(...someoneAt(someone, epochMs));
+        const light = firelightOf(someone, epochMs);
+        if (light !== null) fires.push(light);
       }
-      return quads;
+      return { quads, fires };
     },
     dispose: () => {
       document.removeEventListener('visibilitychange', hidden);

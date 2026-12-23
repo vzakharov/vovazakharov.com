@@ -76,11 +76,14 @@ export { PORTALS } from './model/portal-counts';
 export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
 export { portalLaw, portalsOf } from './model/portals';
 export type {
+  EyeRaised,
   Gazing,
   GroundPose,
+  Heading,
   InRoom,
   Pose,
   Posed,
+  Spotted,
   Standing,
   WallMounted,
 } from './model/pose';

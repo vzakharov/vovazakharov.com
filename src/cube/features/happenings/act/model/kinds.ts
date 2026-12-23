@@ -2,7 +2,7 @@ import { lerp } from '@/scene/shared/lib/ease';
 
 import { DEEPEST_FLOOR, type Setting } from '@/cube/entities/world';
 
-import { openSides, shutCorners, shutSides } from '../lib/side';
+import { openSides, shutCorners, shutSides } from '../../solid';
 
 /**
  * The two paces a room keeps. Time is cut into beats `every` seconds long,

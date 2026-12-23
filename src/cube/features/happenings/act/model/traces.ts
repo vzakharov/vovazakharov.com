@@ -2,7 +2,6 @@ import { lerp, ramp, smooth } from '@/scene/shared/lib/ease';
 
 import { box, face, type Quad, times } from '@/cube/entities/world';
 
-import { pick } from '../lib/pick';
 import {
   inLane,
   openSides,
@@ -10,7 +9,8 @@ import {
   sideAt,
   SIDES,
   spot,
-} from '../lib/side';
+} from '../../solid';
+import { pick } from '../lib/pick';
 import { type Act, NOTHING, shown, sounding, type Staging } from './staging';
 
 /** How far over the floor a shadow lies: clear of the floor's own face. */

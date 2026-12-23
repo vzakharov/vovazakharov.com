@@ -1,26 +1,34 @@
-import { clamp01, lerp } from '@/scene/shared/lib/ease';
+import type { WithId } from '@/kernel/shared/typings';
+
+import { clamp01, lerp, ramp } from '@/scene/shared/lib/ease';
 
 import { pathHash } from '@/dice/shared/roll';
 
 import {
+  type Being,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
   type Location,
+  type Presence,
 } from '@/cube/shared/backend-protocol';
+import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import { shortTurn } from '@/cube/shared/lib/turn';
 import { themeOf } from '@/cube/entities/theme';
 import {
   DEEPEST_FLOOR,
+  type EyeRaised,
   isRoom,
   parent,
   planted,
   type Pose,
   type Room,
   roomKey,
+  type Spotted,
+  type Vec3,
 } from '@/cube/entities/world';
-import { walker } from '@/cube/features/happenings';
-import { EYE_HEIGHT } from '@/cube/features/player';
-import type { SoundCue } from '@/cube/features/sound';
+import type { Someone, Swift } from '@/cube/features/happenings';
+import { WALK_STRIDE } from '@/cube/features/player';
+import type { Gaited, Living, SoundCue } from '@/cube/features/sound';
 
 import { heardAt } from './earshot';
 
@@ -116,12 +124,23 @@ export function footfall(
   };
 }
 
-type Track = {
+/** How a body gets about, over one interval: its steps so far and its pace. */
+type Walked = Swift & { started: number; arrived: number };
+
+/**
+ * What is known of another body in the rooms, a player's or a being's: where
+ * it was and is, how it walked between, and, on a being, what it is up to.
+ */
+export type Track = {
   from: Visitor;
   to: Visitor;
   receivedAt: number;
-  strideSwing: number;
+  walked: Walked;
+  being: Being | undefined;
 };
+
+/** What comes with a move: the footfall it made, counted, and the being it is. */
+type Moving = { being?: Presence['being']; step?: Presence['step'] };
 
 function between({ from, to, receivedAt }: Track, now: number): Visitor {
   const share = clamp01((now - receivedAt) / MOVE_MS);
@@ -136,12 +155,24 @@ function between({ from, to, receivedAt }: Track, now: number): Visitor {
   };
 }
 
+/** The footfalls a body has come to by `now`: what its legs show and an ear hears. */
+const footfallsOf = ({ walked, receivedAt }: Track, now: number): number =>
+  lerp(walked.started, walked.arrived, clamp01((now - receivedAt) / MOVE_MS));
+
+/** A body somebody told the page of, at the place it is drawn at. */
+export type Body = WithId & Gaited & Partial<Living> & { at: Visitor };
+
 /** Everybody the page has word of, each where it is drawn. */
 export function* standing(
   tracks: Iterable<readonly [id: string, track: Track]>,
   now: number,
-): Generator<{ id: string; at: Visitor }> {
-  for (const [id, track] of tracks) yield { id, at: between(track, now) };
+): Generator<Body> {
+  for (const [id, track] of tracks) {
+    const { being } = track;
+    const at = between(track, now);
+    const gait = footfallsOf(track, now);
+    yield being === undefined ? { id, at, gait } : { id, at, gait, being };
+  }
 }
 
 /** Map markers follow the same interpolation as the mannequins. */
@@ -151,32 +182,108 @@ export function* onFloor(tracks: Iterable<Track>, n: number, now: number) {
   }
 }
 
+/** Room sides a body at `speed` covers from one footfall to the next, as a player's own does. */
+const strideAt = (speed: number): number =>
+  WALK_STRIDE * Math.max(1, speed / WALK_SPEED);
+
+/** How long a pace takes to be believed, in milliseconds. */
+const SETTLES_MS = 150;
+
+/** `last` a move of `distance` later: the ground covered is what its legs go by. */
+function walking(
+  last: Track,
+  distance: number,
+  now: number,
+  step: Moving['step'],
+): Walked {
+  const { walked, receivedAt } = last;
+  // After a rest the time since the last move says nothing of the pace.
+  const took = Math.min(2 * MOVE_MS, Math.max(MOVE_MS / 4, now - receivedAt));
+  const pace = Math.min(RUN_SPEED, (1000 * distance) / took);
+  const speed = lerp(walked.swiftness, pace, 1 - Math.exp(-took / SETTLES_MS));
+  const before = footfallsOf(last, now);
+  const after = before + distance / strideAt(speed);
+  // A counted footfall lands the same foot for everyone who sees it.
+  const early = step === undefined ? 0 : step.count - after;
+  return {
+    started: before,
+    arrived: after + early - 2 * Math.round(early / 2),
+    swiftness: speed,
+  };
+}
+
 /** Rebase a crossing into the destination room. Snap on portals and falls. */
 export function moved(
   last: Track | undefined,
   to: Visitor,
   now: number,
+  { being, step }: Moving = {},
 ): Track {
-  const still = { from: to, to, receivedAt: now, strideSwing: 0 };
-  if (last?.to.n !== to.n) return still;
+  const snapped = (): Track => {
+    // It keeps its pace, and no foot falls for the ground it skipped.
+    const count = last === undefined ? 0 : footfallsOf(last, now);
+    const swiftness = last?.walked.swiftness ?? 0;
+    const walked = { started: count, arrived: count, swiftness };
+    return { from: to, to, receivedAt: now, walked, being };
+  };
+  if (last?.to.n !== to.n) return snapped();
   const prior = between(last, now);
   const u = Number(prior.x - to.x) + prior.u;
   const v = Number(prior.y - to.y) + prior.v;
   const distance = Math.hypot(u - to.u, v - to.v) / to.scale;
-  if (distance > 0.25) return still;
+  if (distance > 0.25) return snapped();
   return {
     from: { ...prior, u, v },
     to,
     receivedAt: now,
-    strideSwing: clamp01(distance / 0.035),
+    walked: walking(last, distance, now, step),
+    being,
   };
 }
 
-export function shown(track: Track, now: number, seconds: number) {
+/** Where a player is, whoever's eye it is. */
+export type Whoever = Spotted & EyeRaised;
+
+/** How far off a being keeps its eyes on a player, in room sides. */
+const NOTICES = 4;
+
+/** Where the nearest of `players` to `at` is, in `at`'s room's frame. */
+function nearestTo(at: Visitor, players: Iterable<Whoever>): Vec3 | null {
+  let nearest: Vec3 | null = null;
+  let least = NOTICES;
+  for (const { n, x, y, u, v, eyeAbove } of players) {
+    if (n !== at.n) continue;
+    const point: Vec3 = [Number(x - at.x) + u, eyeAbove, Number(y - at.y) + v];
+    const away = Math.hypot(point[0] - at.u, point[2] - at.v);
+    if (away < least) {
+      nearest = point;
+      least = away;
+    }
+  }
+  return nearest;
+}
+
+/** The body `track` follows at `now`, its head on the nearest of `players` if it is a being. */
+export function bodyOn(
+  track: Track,
+  now: number,
+  players: Iterable<Whoever> = [],
+): Someone {
   const pose = between(track, now);
   const { u, v, eyeAbove, scale, yaw } = pose;
-  const feet = eyeAbove - EYE_HEIGHT * scale;
-  const fade = clamp01(2 - (now - track.receivedAt) / MOVE_MS);
-  const swing = Math.sin(seconds * 6) * track.strideSwing * fade;
-  return walker(pose, [u, feet, v], yaw, scale, swing, seconds);
+  const { walked, being, receivedAt } = track;
+  const elapsed = (now - receivedAt) / MOVE_MS;
+  return {
+    room: pose,
+    feet: [u, eyeAbove - EYE_HEIGHT * scale, v],
+    yaw,
+    scale,
+    going: {
+      footfalls: footfallsOf(track, now),
+      // A late move is not a halt until three have not come.
+      swiftness: walked.swiftness * ramp(elapsed, 4, 1.5),
+    },
+    being,
+    watches: being === undefined ? null : nearestTo(pose, players),
+  };
 }

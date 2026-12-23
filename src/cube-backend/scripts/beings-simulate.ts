@@ -4,7 +4,7 @@
  * who is offline, stands, walks on or runs, the longest a decision took, and
  * how many were still at it when the simulated days ran out.
  *
- *   pnpm beings:cube [--floors 2,6,13,20,30,45,60] [--each 10] [--days 3]
+ *   pnpm beings:simulate [--floors 2,6,13,20,30,45,60] [--each 10] [--days 3]
  *                    [--as offline,stands,walks,runs] [--seed 0] [--dry] [--trace]
  *
  * `--dry` stops at the water; `--trace` prints every course set out on.

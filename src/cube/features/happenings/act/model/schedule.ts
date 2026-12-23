@@ -3,7 +3,7 @@ import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 import type { Counted } from '@/cube/shared/lib/clock';
 import { type Altered, roomKey, type Setting } from '@/cube/entities/world';
 
-import { SIDES } from '../lib/side';
+import { SIDES } from '../../solid';
 import { type HappeningKind, kindAt, lastsOf, type Pace, PACES } from './kinds';
 import { DRAWS, type Run } from './staging';
 

@@ -24,6 +24,7 @@ export const SURFACES = [
   'foliage',
   'rubber',
   'skin',
+  'flame',
 ] as const;
 
 export type Surface = (typeof SURFACES)[number];

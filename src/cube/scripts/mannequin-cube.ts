@@ -15,7 +15,6 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import {
   doorwayMiddle,
-  type InRoomOf,
   maze,
   mazeDoored,
   planted,
@@ -33,10 +32,11 @@ import {
   playing,
   POINTS_WITHIN,
   POSE_HELD,
+  type StoodIn,
 } from '@/cube/features/happenings';
 import { EYE_HEIGHT } from '@/cube/features/player';
 
-import { withCubePage } from './lib/cube-page';
+import { type Timed, withCubePage } from './lib/cube-page';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
@@ -74,7 +74,7 @@ const walls = mazeDoored(rolled);
 const roomTraits = traits(planted.seed);
 
 /** A mannequin found: its room, when it came, and where it stands. */
-type Found = InRoomOf & { came: number; feet: Vec3 };
+type Found = StoodIn & { came: number };
 
 /** The first of `rooms` a mannequin stands in during the search. */
 function firstWith(rooms: Iterable<Room>): Found {
@@ -176,7 +176,7 @@ process.stdout.write(
 const SOUTH: Vec3 = [0.5, 0, 2];
 
 /** A frame: its name, the instant, in seconds since the epoch, and the eye. */
-type Shot = Posed & { what: string; instant: number };
+type Shot = Posed & Timed;
 
 const SHOTS: readonly Shot[] = [
   {

@@ -64,6 +64,25 @@ export const yawTo = (from: Vec3, to: Vec3): number =>
 /** What a box is made of. */
 export type Made = { stuff: Surface; tint?: number };
 
+/**
+ * The flat face through `corners`, counter-clockwise from the side it is seen
+ * from; a triangle is one whose last two are the same.
+ */
+export function panel(
+  room: Room,
+  corners: Quad['corners'],
+  { stuff, tint }: Made,
+): Quad {
+  const [a, b, c] = corners;
+  return {
+    corners,
+    normal: unit(cross(minus(b, a), minus(c, a))),
+    room,
+    surface: stuff,
+    ...(tint === undefined ? {} : { paint: tint }),
+  };
+}
+
 /** The box `size` about `centre`, turned by `turn` about its centre. */
 export function block(
   room: Room,

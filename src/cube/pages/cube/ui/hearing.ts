@@ -32,8 +32,9 @@ import {
   voiceOf,
 } from '@/cube/features/voice';
 
-import { beingHeard, type Body, gaits, showersNear } from '../lib/bodies-near';
+import { beingsHeard, showersNear } from '../lib/bodies-near';
 import { FIRST_ROOM } from '../lib/eye-room';
+import type { Body } from '../lib/visitors';
 import { rolledTraits } from './cube-mesh';
 import type { Heard } from './going-on';
 
@@ -109,7 +110,6 @@ function soundOf(cue: Cue, place: Sound): SoundCue | null {
 export function hear(canvas: HTMLCanvasElement): Hearing {
   const scape = createSoundscape();
   const following = bodiesHeard(scape, mannequinCries(VOICE_RATE));
-  const walking = gaits();
   // A shower asks a room for its walls and its word, never for its hole.
   const showers = showersNear((room) =>
     settingOf(plantedWalls, rolledTraits, room, null),
@@ -190,7 +190,7 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
       }
       following.hear(
         {
-          beings: walking(bodies).map((body) => beingHeard(pose, body)),
+          beings: beingsHeard(pose, bodies),
           showers: showers(
             pose,
             bodies.map(({ at }) => at),
