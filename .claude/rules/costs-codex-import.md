@@ -34,10 +34,12 @@ python3 .claude/costs/import_codex.py ~/rollout.jsonl \
   --part 1 middle qa "The fixed viewpoints let one tester verify shoreline crossings on both paths in an hour."
 ```
 
-Check the preview, including `estimate.subjectLine`, `estimate.parts`,
-`operatorWords` and `branchLines`. Add `--append` to that same command to push
-the row to `origin/cost-ledger`. Run `python3 .claude/costs/check_estimates.py`
-on the work branch. To check a specific thread after the push, use
+The preview merges the export with the last fetched copy of
+`origin/cost-ledger`. Check `estimate.subjectLine`, `estimate.parts`,
+`operatorWords` and `branchLines`. Add `--append` to fetch again, merge any
+concurrent changes and push the row. Run
+`python3 .claude/costs/check_estimates.py` on the work branch. To check a
+specific thread after the push, use
 `python3 .claude/costs/estimate.py show --session "codex-$thread_id"`.
 
 - A rollout counts each `event_msg` user message once. Check that the total

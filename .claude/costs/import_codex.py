@@ -15,7 +15,7 @@ from typing import Optional
 from estimate import parts_of
 from lib.branch_lines import branch_lines
 from lib.estimate_model import Estimate, checked, latest
-from lib.ledger_branch import REMOTE_REF, append_row, git, ledger_rates, run
+from lib.ledger_branch import REMOTE_REF, append_row, git, held_paths, ledger_rates, listed_row, run
 from lib.prices import PriceTable, parse_prices, rate_key
 from lib.rows import ROOT, SessionCost, fold_posts, parse_session_cost, read_pending_words, row_text
 from lib.shape import ShapeError, camel, json_lines, read_count, read_object, read_string, required
@@ -269,7 +269,12 @@ def main() -> None:
         if any(value is not None for value in (args.subject, args.part, args.chat_words, args.work_head)):
             describe_work(row, source, args)
         text = row_text(row)
-        print(append_row(text, reconcile=reconcile) if args.append else text, end="\n" if args.append else "")
+        if args.append:
+            print(append_row(text, reconcile=reconcile))
+        else:
+            for path in held_paths(REMOTE_REF, row.session_id):
+                text = reconcile(listed_row(REMOTE_REF, path), text)
+            print(text, end="")
     except (ValueError, RuntimeError, OSError) as error:
         parser.error(str(error))
 

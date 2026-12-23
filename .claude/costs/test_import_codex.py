@@ -97,6 +97,11 @@ class CodexImport(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(clone.git("rev-list", "--count", "origin/cost-ledger"), "2")
             pending.unlink()
+            saved = clone.git("show", "origin/cost-ledger:" + result.stdout.strip())
+            for flags in ([], args):
+                repeated = clone.submit(*flags)
+                self.assertEqual(repeated.returncode, 0, repeated.stderr)
+                self.assertEqual(repeated.stdout.strip(), saved)
             clone.git("checkout", "-q", "main")
             revised = clone.submit(*subject, *parts, "--chat-words", "0", "--work-head", head, "--append")
             self.assertEqual(revised.returncode, 0, revised.stderr)

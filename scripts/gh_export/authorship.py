@@ -1,7 +1,7 @@
 """Who wrote a post: the login, and whether the agent or a human wrote it.
 
 `$GH_TOKEN` is the operator's own identity, so agent replies and human guidance
-arrive under one login and the Claude Code attribution footer is all that
+arrive under one login and the agent's attribution footer is all that
 separates them. The footer is therefore **mandatory** on every agent-authored
 post — read here as a signal, not carried as a courtesy — and a post without one
 exports as a human's.
@@ -19,8 +19,9 @@ _ATTRIBUTION_FOOTER = re.compile(
     r"(?:-{3,}[ \t]*\n\s*)?"  # optional horizontal rule
     r"(?:🤖[ \t]*)?"
     r"_?Generated (?:by|with) "
-    r"\[Claude Code\]\(https://claude\.(?:ai/code|com/claude-code)/?\)_?"
+    r"(?:\[Claude Code\]\(https://claude\.(?:ai/code|com/claude-code)/?\)_?"
     r"(?:\s*https://claude\.ai/code/session_[A-Za-z0-9_-]+)?"
+    r"|\[Codex\]\(https://chatgpt\.com/codex/?\)_?)"
     r"\s*\Z"
 )
 
