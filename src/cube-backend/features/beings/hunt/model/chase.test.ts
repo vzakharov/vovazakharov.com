@@ -13,6 +13,7 @@ import {
 } from '@/cube/entities/world';
 
 import {
+  distance,
   firstOf,
   LUNGE,
   type Passing,
@@ -53,12 +54,12 @@ const WALKS: Array<{ from: Room; steps: Passing[] }> = [
 /**
  * A hunter behind a player who goes ahead of it along a walk at `pace`, the
  * player three rooms on when it starts and breaking off for a run, where
- * `flees`, `wits` seconds after it lunges.
+ * `flees`, once it is `near` room sides from them.
  */
 function chased(
   { from, steps }: (typeof WALKS)[number],
   pace: number,
-  flees: { wits: number } | null,
+  flees: { near: number } | null,
   seconds: number,
 ): Stage {
   const ahead = steps[2];
@@ -75,16 +76,15 @@ function chased(
     );
   let left = steps.slice(3);
   let course = goes(start, left, Math.max(pace, 1e-6), NOW);
-  let lunged: number | null = null;
   let runs = false;
   for (let now = NOW; now < NOW + 1000 * seconds; now += WORD) {
     const at = sampled(course, now);
     stage.beings.whereabouts('who', at, now, false);
     stage.beings.tick(now);
     if (stage.deaths.length > 0) break;
-    if (stage.shown.get('one')?.being.state === 'lunging') lunged ??= now;
-    if (flees === null || runs || lunged === null) continue;
-    if (now < lunged + 1000 * flees.wits) continue;
+    const { pose } = stage.shown.get('one') ?? {};
+    if (flees === null || runs || pose === undefined) continue;
+    if (distance(pose, at) > flees.near) continue;
     runs = true;
     // The steps still ahead of the room it is in by now.
     const passed = left.findIndex(
@@ -110,13 +110,19 @@ describe('a hunter', () => {
     }
   });
 
-  it('is outrun by a player who runs at the sight of its face', () => {
+  it('is outrun by a player who runs before it is near enough to go for them', () => {
     for (const walk of WALKS) {
-      const { deaths, rows } = chased(walk, WALK_SPEED, { wits: 0.4 }, 75);
+      const near = 1.5 * LUNGE.from;
+      const { deaths } = chased(walk, WALK_SPEED, { near }, 75);
       assert.equal(deaths.length, 0);
-      // It did lunge, and stood spent after.
-      const rests = rows.get('one')?.rests ?? 0;
-      assert.ok(rests > NOW + 1000 * LUNGE.rests);
+    }
+  });
+
+  it('has a player who runs only once it goes for them', () => {
+    for (const walk of WALKS) {
+      const near = 0.95 * LUNGE.from;
+      const { deaths } = chased(walk, WALK_SPEED, { near }, 75);
+      assert.equal(deaths.length, 1);
     }
   });
 

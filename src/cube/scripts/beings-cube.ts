@@ -251,6 +251,7 @@ const SHEETS = [
   phases('phases-walk', WALK_SPEED),
   phases('phases-run', RUN_SPEED),
   phases('phases-lit', RUN_SPEED, 'lit'),
+  phases('phases-flailing', 0, 'lit'),
   phases('phases-hunt', 0.34, 'hunting'),
 ];
 

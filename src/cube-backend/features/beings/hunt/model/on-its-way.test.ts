@@ -12,7 +12,14 @@ import {
 } from '@/cube/entities/world';
 
 import { distance, feetOf, PACE } from '../../course';
-import { hunterAt, NOW, senses, staged, standsIn } from './beings.test-kit';
+import {
+  hunterAt,
+  NOW,
+  senses,
+  type Shown,
+  staged,
+  standsIn,
+} from './beings.test-kit';
 
 /** Milliseconds between two samples: a frame of the page. */
 const FRAME = 25;
@@ -36,8 +43,12 @@ function clearOf({ u, v }: Location, wall: Facing): number {
   return inGap < 0 ? off : Math.hypot(off, inGap);
 }
 
-/** Every pose of a being lit in a room of floor `n`, a frame apart, for `seconds`. */
-function* poses(n: number, seed: bigint, seconds: number): Generator<Location> {
+/** The most room sides a second one shown so goes at. */
+const paceOf = ({ being }: Shown): number =>
+  being.state === 'lunging' ? PACE.lunging : PACE.lit;
+
+/** A being lit in a room of floor `n` as it is shown, a frame apart, for `seconds`. */
+function* shown(n: number, seed: bigint, seconds: number): Generator<Shown> {
   const across = 1n << BigInt(n - 1);
   const room = { n, x: (seed * 7919n) % across, y: (seed * 6271n) % across };
   const stage = staged();
@@ -46,7 +57,7 @@ function* poses(n: number, seed: bigint, seconds: number): Generator<Location> {
     stage.beings.tick(NOW + t);
     const [one] = stage.shown.values();
     if (one === undefined) return;
-    yield one.pose;
+    yield one;
   }
 }
 
@@ -54,8 +65,9 @@ describe('a being on its way', () => {
   for (const n of [2, 6, 13, 30]) {
     it(`keeps a body off the walls of floor ${n}, turns and moves like one`, () => {
       for (const seed of [3n, 5n]) {
-        let was: Location | null = null;
-        for (const pose of poses(n, seed, 100)) {
+        let was: Shown | null = null;
+        for (const one of shown(n, seed, 100)) {
+          const { pose } = one;
           const isAfoot = pose.scale === 1 && Math.abs(feetOf(pose)) < 1e-9;
           if (isAfoot) {
             for (const wall of wallsAround(roomAt(pose.room))) {
@@ -67,13 +79,14 @@ describe('a being on its way', () => {
             }
           }
           // Through a portal or a hole it is elsewhere at once.
-          const moved = was === null ? 0 : distance(was, pose);
+          const moved = was === null ? 0 : distance(was.pose, pose);
           if (was !== null && moved < 0.5) {
-            assert.ok(moved <= (PACE.lit * FRAME) / 1000 + 0.02, `${moved}`);
-            const turned = Math.abs(shortTurn(pose.yaw - was.yaw));
+            const pace = Math.max(paceOf(was), paceOf(one));
+            assert.ok(moved <= (pace * FRAME) / 1000 + 0.02, `${moved}`);
+            const turned = Math.abs(shortTurn(pose.yaw - was.pose.yaw));
             assert.ok(turned < 0.6, `${turned} rad in a frame, ${pose.room}`);
           }
-          was = pose;
+          was = one;
         }
       }
     });

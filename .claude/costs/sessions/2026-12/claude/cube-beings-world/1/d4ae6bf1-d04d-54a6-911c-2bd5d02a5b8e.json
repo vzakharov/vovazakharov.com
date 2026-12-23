@@ -1,29 +1,29 @@
 {
   "total": {
-    "inputTokens": 336,
+    "inputTokens": 405,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1574756,
-    "cacheReadTokens": 44117364,
-    "outputTokens": 325572,
-    "thinkingTokens": 85786,
-    "responses": 181,
-    "costUsd": 27.934304799999992
+    "cacheWrite1hTokens": 1641527,
+    "cacheReadTokens": 53858201,
+    "outputTokens": 348322,
+    "thinkingTokens": 90615,
+    "responses": 216,
+    "costUsd": 30.87191619999999
   },
   "estimate": {
-    "at": "2026-12-23T14:24:17.766Z",
+    "at": "2026-12-23T15:36:12.490Z",
     "subjectLine": "feat: one shared world for the cube, its server, purse and page",
     "parts": [
       {
-        "hours": 34.0,
+        "hours": 40.0,
         "grade": "senior",
         "role": "developer",
-        "comment": "transactional orders over SQLite, sealed sessions and a reconnecting socket have to agree on every race two players can cause, which is design work as much as code"
+        "comment": "Transactional orders over SQLite, sealed and revocable sessions, a reconnecting socket and a ledger held by server, repository and page have to agree on every race and every lost copy, which is design as much as code"
       },
       {
         "hours": 6.0,
         "grade": "senior",
         "role": "gameplay-programmer",
-        "comment": "feeding a changing world into a walk that never stops takes knowing the frame loop, the doorway scenes and what a body sends when"
+        "comment": "Feeding a changing world into a walk that never stops takes knowing the frame loop, the doorway scenes and what a body sends when"
       }
     ],
     "comment": null
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_016Z4TKnxLhxiAWGpEr3D5Yy",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-23T13:23:11.704Z",
-  "lastResponseAt": "2026-12-23T15:35:51.857Z",
+  "lastResponseAt": "2026-12-23T16:16:22.702Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 336,
+    "inputTokens": 405,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1574756,
-    "cacheReadTokens": 44117364,
-    "outputTokens": 325572,
-    "thinkingTokens": 85786,
-    "responses": 181,
-    "costUsd": 27.934304799999992
+    "cacheWrite1hTokens": 1641527,
+    "cacheReadTokens": 53858201,
+    "outputTokens": 348322,
+    "thinkingTokens": 90615,
+    "responses": 216,
+    "costUsd": 30.87191619999999
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 336,
+      "inputTokens": 405,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1574756,
-      "cacheReadTokens": 44117364,
-      "outputTokens": 325572,
-      "thinkingTokens": 85786,
-      "responses": 181,
-      "costUsd": 27.934304799999992
+      "cacheWrite1hTokens": 1641527,
+      "cacheReadTokens": 53858201,
+      "outputTokens": 348322,
+      "thinkingTokens": 90615,
+      "responses": 216,
+      "costUsd": 30.87191619999999
     }
   },
   "warnings": [],
@@ -217,53 +217,55 @@
       "compactedFrom": 349859,
       "summaryChars": 15402,
       "reorientation": {
-        "endedBy": null,
+        "endedBy": "end_turn",
         "endedOn": null,
-        "endedAt": null,
-        "contextTokens": null,
+        "endedAt": "2026-12-23T15:36:31.367Z",
+        "contextTokens": 245538,
         "spend": {
-          "inputTokens": 38,
+          "inputTokens": 42,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 176505,
-          "cacheReadTokens": 4028256,
-          "outputTokens": 31095,
-          "thinkingTokens": 8433,
-          "responses": 20,
-          "costUsd": 2.8397432
+          "cacheWrite1hTokens": 179701,
+          "cacheReadTokens": 4269421,
+          "outputTokens": 32253,
+          "thinkingTokens": 8619,
+          "responses": 21,
+          "costUsd": 2.9367202
         }
       },
       "rereads": {
-        "calls": 3,
+        "calls": 5,
         "byTool": {
           "Bash": 1,
-          "Read": 2
+          "Read": 4
         },
-        "estimatedTokens": 13144,
-        "estimatedUsd": 0.1449576
+        "estimatedTokens": 18649,
+        "estimatedUsd": 0.3081008
       },
       "billedUsd": null
     }
   ],
   "telemetry": null,
   "operatorWords": {
-    "chat": 306,
+    "chat": 429,
     "review": 0,
     "threads": 0
   },
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
+    ".md": 820,
+    ".yml": 76,
     ".prettierignore": 1,
-    ".ts": 17935,
+    ".ts": 19868,
     ".jsonc": 2,
-    ".md": 734,
     ".html": 167,
     ".json": 584,
-    ".yaml": 5,
+    ".yaml": 247,
+    ".sh": 93,
     ".sql": 31,
     ".js": 14,
     ".wgsl": 50,
-    ".tsx": 371,
-    ".scss": 67
+    ".tsx": 379,
+    ".scss": 85
   }
 }

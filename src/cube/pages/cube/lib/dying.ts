@@ -1,39 +1,56 @@
 import { lerp, ramp, smooth } from '@/scene/shared/lib/ease';
 
 import type { Death } from '@/cube/shared/backend-protocol';
+import { RUN_SPEED } from '@/cube/shared/lib/body';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import { shortTurn } from '@/cube/shared/lib/turn';
-import { type Pose, type Posed, roomAt, roomKey } from '@/cube/entities/world';
+import {
+  type InRoom,
+  type Pose,
+  type Posed,
+  roomAt,
+  type Spotted,
+} from '@/cube/entities/world';
 import { IDLING, type Someone } from '@/cube/features/happenings';
 
-import { offTo } from './visitors';
+import { type Caught, offTo } from './visitors';
 
-/**
- * The scene of a death, in seconds from its start: the eye is turned on the
- * face as it draws back to look, held there while its mouth opens, and taken.
- */
+/** The end of the scene of a death, in seconds from when the mouth is at the eye. */
 export const DYING = {
-  turned: 0.45,
-  lunges: 1.2,
-  /** The mouth reaches the eye. */
-  contact: 1.5,
   /** The eye is down it, and sees nothing. */
-  dark: 1.8,
+  dark: 0.3,
   /** The dark lasts till here at least. */
-  over: 3.6,
+  over: 2.1,
 } as const;
 
+/** How near the being comes, in room sides, and where it is held for who asks for stillness. */
+const NEAR = { there: 0.18, held: 0.205 } as const;
+
 /**
- * How far off the being hangs, draws near while it looks, and stops, in room
- * sides: near enough all along that there is little but its face to see.
+ * What the seconds till the mouth is at the eye are made of: the room sides a
+ * second the being closes at, as fast as it was coming; what the opening of
+ * the jaws takes; and what turning the eye right round adds, the face being
+ * nothing to one who has not seen it.
  */
-const NEAR = { hangs: 0.24, looks: 0.205, there: 0.18 } as const;
+const CLOSES = { sidesPerSecond: 1.6, jaws: 0.12, aboutTurn: 0.25 } as const;
+
+/** Seconds the face is before the eye of who asks for stillness. */
+const HELD = 0.5;
+
+/** The share of the being's coming in which the eye is turned on it. */
+const TURNED = 0.6;
+
+/** Bends its coming, so that it gathers speed to the last. */
+const GATHERS = 1.3;
 
 /** How far on into the mouth the eye goes, in room sides. */
 const SWALLOWED = 0.011;
 
-/** Room the being takes in front of the eye, and how close to a wall it goes. */
-const CLEARANCE = { ahead: 0.32, wall: 0.08 } as const;
+/**
+ * The room in front of the eye a being nobody saw come needs, the most it
+ * comes from, and how close to a wall it goes.
+ */
+const CLEARANCE = { ahead: 0.32, farthest: 0.8, wall: 0.08 } as const;
 
 /** Directions tried round the eye for one with that room. */
 const WAYS = 24;
@@ -41,10 +58,35 @@ const WAYS = 24;
 /** How high the face is that the eye is turned on, in room sides of the being's own size. */
 const FACE = 0.345;
 
+/** The footfalls a second its last steps are run at. */
+const BEAT = 5;
+
 const TURN = 2 * Math.PI;
 
-/** What a death is staged with: a gaze held `still` is cut to the face and driven nowhere. */
-type Staging = { still: boolean };
+/** What a death is staged with. */
+type Staging = {
+  eye: Pose;
+  /** The room sides a second, east and south, the body was going at. */
+  pace: readonly [number, number];
+  /** The being, null for one that nobody saw come. */
+  by: Caught | null;
+  /** When the scene starts, in milliseconds since the epoch. */
+  began: number;
+  /** Whether the gaze is cut to the face and driven nowhere. */
+  still: boolean;
+};
+
+/** A death staged: whatever its scene is read off at any moment. */
+export type DeathScene = Staging & {
+  /** The seconds in which the mouth is at the eye. */
+  contact: number;
+  /** The way the being is from the eye all along, and how far at first. */
+  way: number;
+  first: number;
+  /** How far the body slides on before it is had, its stride broken off. */
+  slides: readonly [number, number];
+  scale: number;
+};
 
 /** Where the being of a death stood. */
 export const killerOf = ({ by: { room, ...at } }: Death) => ({
@@ -59,78 +101,156 @@ export const eyeOf = ({ pose: { room, ...at } }: Death): Pose => ({
   elevation: 0,
 });
 
-/** `eye` where it still is in the room of `death`, else where the world saw it die. */
-export const dyingEye = (death: Death, eye: Pose): Pose =>
-  roomKey(eye) === death.pose.room && eye.eyeAbove > 0 ? eye : eyeOf(death);
+/** `eye` where it still is a step from the place of `death`, else where the world saw it die. */
+export function dyingEye(death: Death, eye: Pose): Pose {
+  const died = eyeOf(death);
+  const isThere =
+    eye.n === died.n && Math.hypot(...offTo(died, eye)) < 1 && eye.eyeAbove > 0;
+  return isThere ? eye : died;
+}
 
 const isWithin = (at: number): boolean =>
   at >= CLEARANCE.wall && at <= 1 - CLEARANCE.wall;
 
+/** Whether a body `far` from `eye` along `way` is within the walls. */
+const isStandable = ({ u, v }: InRoom, way: number, far: number): boolean =>
+  isWithin(u + far * Math.cos(way)) && isWithin(v + far * Math.sin(way));
+
 /** The way from `eye` nearest to `yaw` that has room for a body within the walls. */
-function clearWay({ u, v }: Pose, yaw: number): number {
+function clearWay(eye: InRoom, yaw: number): number {
   for (let step = 0; step <= WAYS / 2; step += 1) {
     for (const side of [1, -1]) {
       const way = yaw + (side * step * TURN) / WAYS;
-      if (
-        isWithin(u + CLEARANCE.ahead * Math.cos(way)) &&
-        isWithin(v + CLEARANCE.ahead * Math.sin(way))
-      )
-        return way;
+      if (isStandable(eye, way, CLEARANCE.ahead)) return way;
     }
   }
   return yaw;
 }
 
-/** How far off the being is `t` seconds in, from the `first` it took hold at. */
-function nearnessAt(t: number, first: number, still: boolean): number {
-  if (still) return NEAR.looks;
-  const { turned, lunges, contact } = DYING;
-  if (t < turned) return lerp(first, NEAR.hangs, smooth(ramp(t, 0, turned)));
-  if (t < lunges) return lerp(NEAR.hangs, NEAR.looks, ramp(t, turned, lunges));
-  return lerp(NEAR.looks, NEAR.there, ramp(t, lunges, contact) ** 2);
+/** How far off along `way` a being can come at `eye` from. */
+function clearFor(eye: InRoom, way: number): number {
+  const { ahead, farthest } = CLEARANCE;
+  let far: number = ahead;
+  while (far < farthest && isStandable(eye, way, far + 0.04)) far += 0.04;
+  return far;
+}
+
+/** `at`, whose `u` and `v` may lie past its room's walls, in the room it is in. */
+function rebased({ n, x, y, u, v }: Spotted): Spotted {
+  const [east, south] = [Math.floor(u), Math.floor(v)];
+  return {
+    n,
+    x: x + BigInt(east),
+    y: y + BigInt(south),
+    u: u - east,
+    v: v - south,
+  };
 }
 
 /**
- * The scene of `death` `t` seconds in, for an eye that was at `eye`: where it
- * is, and the being before it. The same whichever way the eye was turned.
+ * The scene of `death`. It is one motion whoever saw the being come: from
+ * where it was drawn, straight at the eye and never back, the eye turned on it
+ * meanwhile and the body carried on by its own stride.
+ */
+export function stagedDeath(death: Death, staging: Staging): DeathScene {
+  const { eye, pace, by, still } = staging;
+  const { scale } = death.by;
+  const [du, dv] = offTo(eye, by ?? killerOf(death));
+  const came = Math.atan2(dv, du);
+  const way = by === null ? clearWay(eye, came) : came;
+  const first = by === null ? clearFor(eye, way) : Math.hypot(du, dv);
+  const about = Math.abs(shortTurn(way - eye.yaw)) / Math.PI;
+  const { sidesPerSecond, jaws, aboutTurn } = CLOSES;
+  const contact = still
+    ? HELD
+    : jaws +
+      Math.max(0, first - NEAR.there) / sidesPerSecond +
+      about * aboutTurn;
+  /** Along one axis: half of what the stride would cover, unless a wall is there. */
+  const slide = (at: number, speed: number): number => {
+    const on = still ? 0 : (speed * contact) / 2;
+    return isWithin(at + on) ? on : 0;
+  };
+  return {
+    ...staging,
+    contact,
+    way,
+    first,
+    slides: [slide(eye.u, pace[0]), slide(eye.v, pace[1])],
+    scale,
+  };
+}
+
+/** How far off the being of `scene` is `t` seconds in. */
+function nearnessAt({ first, contact, still }: DeathScene, t: number): number {
+  if (still) return t < 0 ? first : NEAR.held;
+  const there = Math.min(first, NEAR.there);
+  return lerp(first, there, ramp(t, 0, contact) ** GATHERS);
+}
+
+/** The being of `scene` before its eye at `pose`, `near` it, `t` seconds in. */
+function killerAt(
+  { by, way, scale, began, still }: DeathScene,
+  { eyeAbove, ...pose }: Pose,
+  near: number,
+  share: number,
+  t: number,
+): Someone {
+  const { u, v, ...room } = rebased({
+    ...pose,
+    u: pose.u + near * Math.cos(way),
+    v: pose.v + near * Math.sin(way),
+  });
+  const [east, south] = offTo({ ...room, u, v }, pose);
+  const facing = way + Math.PI;
+  const steps = (by?.going.footfalls ?? 0) + BEAT * t;
+  return {
+    room,
+    feet: [u, 0, v],
+    yaw: by === null ? facing : by.yaw + share * shortTurn(facing - by.yaw),
+    scale,
+    going: still || t < 0 ? IDLING : { footfalls: steps, swiftness: RUN_SPEED },
+    // One nobody saw come stands there till it does.
+    being:
+      t < 0
+        ? { state: 'hunting', since: began }
+        : {
+            state: 'lunging',
+            since: by === null && !still ? began : (by?.since ?? began - 1000),
+          },
+    watches: [u + east, eyeAbove, v + south],
+  };
+}
+
+/**
+ * `scene` `t` seconds in, below zero before the being stirs: where the eye is,
+ * and the being before it.
  */
 export function dyingAt(
-  death: Death,
-  eye: Pose,
+  scene: DeathScene,
   t: number,
-  { still }: Staging,
 ): Posed & AtEpoch & { killer: Someone } {
-  const { scale } = death.by;
-  const { n, x, y, u, v, eyeAbove, yaw, elevation } = eye;
-  const [du, dv] = offTo(eye, killerOf(death));
-  const came = Math.atan2(dv, du);
-  const share = still ? 1 : smooth(ramp(t, 0, DYING.turned));
-  const way = came + share * shortTurn(clearWay(eye, came) - came);
-  const near = nearnessAt(t, Math.min(NEAR.hangs, Math.hypot(du, dv)), still);
-  const [east, south] = [Math.cos(way), Math.sin(way)];
-  const taken = ramp(near, NEAR.looks, NEAR.there);
-  const into = still ? 0 : SWALLOWED * ramp(t, DYING.contact, DYING.dark);
+  const { eye, contact, way, slides, scale, began, still } = scene;
+  const { u, v, eyeAbove, yaw, elevation } = eye;
+  const near = nearnessAt(scene, t);
+  const share = still ? Number(t >= 0) : smooth(ramp(t, 0, TURNED * contact));
+  const taken = still ? 0 : ramp(near, NEAR.held, NEAR.there);
+  const into = still ? 0 : SWALLOWED * ramp(t, contact, contact + DYING.dark);
+  const slid = 1 - (1 - ramp(t, 0, contact)) ** 2;
   const shivers = still ? 0 : 0.006 * share * (1 - taken);
   const raised = Math.atan2(FACE * scale - eyeAbove, near) * (1 - taken);
-  const turned = yaw + share * shortTurn(way - yaw);
+  const pose = {
+    ...eye,
+    u: u + slid * slides[0] + into * Math.cos(way),
+    v: v + slid * slides[1] + into * Math.sin(way),
+    yaw: yaw + share * shortTurn(way - yaw) + shivers * Math.sin(43 * t),
+    elevation: lerp(elevation, raised, share) + shivers * Math.sin(31 * t),
+  };
+  // Off the eye before it goes into the mouth, which the being does not back away from.
+  const stood = { ...pose, u: u + slid * slides[0], v: v + slid * slides[1] };
   return {
-    pose: {
-      ...eye,
-      u: u + into * east,
-      v: v + into * south,
-      yaw: turned + shivers * Math.sin(43 * t),
-      elevation: lerp(elevation, raised, share) + shivers * Math.sin(31 * t),
-    },
-    killer: {
-      room: { n, x, y },
-      feet: [u + near * east, 0, v + near * south],
-      yaw: way + Math.PI,
-      scale,
-      going: IDLING,
-      // Long enough into its lunge for its eyes to be open and its arms out.
-      being: { state: 'lunging', since: death.at - 2000 },
-      watches: [u, eyeAbove, v],
-    },
-    epochMs: death.at + 1000 * t,
+    pose,
+    killer: killerAt(scene, stood, near, share, t),
+    epochMs: began + 1000 * t,
   };
 }

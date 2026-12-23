@@ -200,7 +200,7 @@ export function beingsOf({
   return {
     ignite: (lit, now) => {
       whole(() => {
-        keep(ignited(lit, senses, now));
+        keep(ignited(lit, now));
       });
     },
     whereabouts: (account, at, _, ashore) => {

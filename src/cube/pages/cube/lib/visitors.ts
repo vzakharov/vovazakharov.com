@@ -16,13 +16,14 @@ import { shortTurn } from '@/cube/shared/lib/turn';
 import { themeOf } from '@/cube/entities/theme';
 import {
   type EyeRaised,
+  type GroundPose,
   planted,
   type Pose,
   type Room,
   type Spotted,
   type Vec3,
 } from '@/cube/entities/world';
-import type { Someone, Swift } from '@/cube/features/happenings';
+import type { Gait, Someone, Swift } from '@/cube/features/happenings';
 import { WALK_STRIDE } from '@/cube/features/player';
 import type { Gaited, Living, SoundCue } from '@/cube/features/sound';
 
@@ -165,6 +166,9 @@ function walking(
   };
 }
 
+/** Room sides past which a body is not drawn going, but there at once: a lunge covers half of it between two words of it. */
+const LEAPS = 0.4;
+
 /** Rebase a crossing into the destination room. Snap on portals and falls. */
 export function moved(
   last: Track | undefined,
@@ -184,7 +188,7 @@ export function moved(
   const u = Number(prior.x - to.x) + prior.u;
   const v = Number(prior.y - to.y) + prior.v;
   const distance = Math.hypot(u - to.u, v - to.v) / to.scale;
-  if (distance > 0.25) return snapped();
+  if (distance > LEAPS) return snapped();
   return {
     from: { ...prior, u, v },
     to,
@@ -272,4 +276,15 @@ export function bodyOn(
     being,
     watches: being === undefined ? null : watchedBy(pose, being, players),
   };
+}
+
+/** A being as it was drawn when its victim's death took it over, `since` when it lunges, where it was seen to. */
+export type Caught = GroundPose & { going: Gait; since: number | null };
+
+/** The being `track` follows as it is drawn at `now`, for whatever draws it from there. */
+export function caught(track: Track, now: number): Caught {
+  const { yaw, going, being } = bodyOn(track, now);
+  const { n, x, y, u, v } = between(track, now);
+  const since = being?.state === 'lunging' ? being.since : null;
+  return { n, x, y, u, v, yaw, going, since };
 }

@@ -24,6 +24,7 @@ import {
   type Hole,
   type Plan,
   roomBefore,
+  roomsTo,
   route,
   runsFor,
   sampled,
@@ -97,37 +98,76 @@ function brinkOf({ isEast, toward }: Facing): InRoom {
 const waysOf = ({ isEast, toward }: Facing): number =>
   isEast ? (toward === 1 ? 0 : Math.PI) : (toward * Math.PI) / 2;
 
-/** The circles one that cannot stand still runs before a shut door, in room sides. */
-const CIRCLE = { round: 0.2, points: 12 } as const;
+/** How one that cannot stand still runs about: to the rooms around while there is time for one, else across its own. */
+const DARTS = {
+  /** How far off each way the rooms it runs to are, tried in turn, and the most of walking to one. */
+  far: [3, 2, 1],
+  most: 10,
+  /** The ways off tried for each dart, each this much further round than the last, in radians. */
+  ways: 5,
+  round: 2.4,
+  /** How far off its room's middle one across it ends, in room sides. */
+  across: 0.28,
+  /** The seconds it throws itself about at the end of each, time to turn right round in. */
+  stops: 0.8,
+} as const;
 
-/** A body running circles about its room's middle for `seconds`, whole ones. */
-function circling(
-  at: Location,
-  now: number,
-  seconds: number,
-  sidesPerSecond: number,
-): Course {
-  const lap = (2 * Math.PI * CIRCLE.round) / sidesPerSecond;
-  const laps = Math.floor(seconds / lap);
-  if (laps === 0) return standing(at, now, seconds);
-  const count = laps * CIRCLE.points;
-  const { room, yaw } = at;
-  return {
-    room,
-    starts: now,
-    yaw,
-    faces: null,
-    marks: Array.from({ length: count + 1 }, (_, point) => {
-      const angle = (2 * Math.PI * point) / CIRCLE.points;
-      return {
-        t: (seconds * point) / count,
-        east: 0.5 + CIRCLE.round * Math.cos(angle),
-        south: 0.5 + CIRCLE.round * Math.sin(angle),
-        up: 0,
-        scale: 1,
-      };
-    }),
+type Dart = { room: Room; to: InRoom };
+
+/** Where the `dart`th dart of one about `home` may go, `heading` being the way of the first, likeliest first. */
+function dartsFrom({ n, x, y }: Room, heading: number, dart: number): Dart[] {
+  const aways = Array.from({ length: DARTS.ways }, (_, way) => {
+    const angle = heading + (dart + way) * DARTS.round;
+    return [Math.cos(angle), Math.sin(angle)] as const;
+  });
+  const rooms = aways.flatMap(([east, south]) =>
+    DARTS.far.map((far) => ({
+      room: {
+        n,
+        x: x + BigInt(Math.round(far * east)),
+        y: y + BigInt(Math.round(far * south)),
+      },
+      to: MIDDLE,
+    })),
+  );
+  const across = aways.map(([east, south]) => ({
+    room: { n, x, y },
+    to: { u: 0.5 + DARTS.across * east, v: 0.5 + DARTS.across * south },
+  }));
+  return [...rooms.filter(({ room }) => isRoom(n, room.x, room.y)), ...across];
+}
+
+/** Dashes here and there about where `going` sets out from, a stop after each, and back to it, for `seconds` or a little less. */
+function darting(going: Going, heading: number, seconds: number): Course {
+  const { at, sets, senses } = going;
+  const { stops, across, most } = DARTS;
+  if (seconds < 2 * stops) return standing(at, sets, seconds);
+  const home = roomAt(at.room);
+  const until = sets + 1000 * seconds;
+  /** `ran`, and on from its end to `to` in `room`. */
+  const on = (ran: Course, room: Room, to: InRoom): Course => {
+    const ends = endOf(ran);
+    const from = { ...going, at: sampled(ran, ends), sets: ends };
+    const { course } = walkTo(from, room, to, Infinity);
+    const there = sampled(course, endOf(course));
+    return joined(joined(ran, course), standing(there, endOf(course), stops));
   };
+  const off = (ran: Course, dart: number): Course => {
+    const { room: here, u, v } = sampled(ran, endOf(ran));
+    const isFit = ({ room, to }: Dart): boolean => {
+      const goes = Math.hypot(to.u - u, to.v - v);
+      if (roomKey(room) === here && goes < across) return false;
+      const rooms = roomsTo(senses.rolled, roomAt(here), room, most);
+      return (
+        rooms < Infinity && endOf(on(on(ran, room, to), home, at)) <= until
+      );
+    };
+    const next = dartsFrom(home, heading, dart).find((each) => isFit(each));
+    return next === undefined
+      ? on(ran, home, at)
+      : off(on(ran, next.room, next.to), dart + 1);
+  };
+  return off(standing(at, sets, stops), 0);
 }
 
 /** Seconds early at a door under which a body just comes a little late to it. */
@@ -135,12 +175,13 @@ const PUNCTUAL = 1;
 
 /**
  * The way to `jump`'s door and through it at its moment. One that is early
- * waits in the room before it: `frantic`, in circles, else still.
+ * waits still in the room before it, or, where it `flees` by a heading, runs
+ * about it from there.
  */
 export function throughDoor(
   going: Going,
   { door, opens }: Jump,
-  frantic: boolean,
+  flees: number | null,
 ): Plan {
   const before = roomBefore(door);
   const { n, x, y, isEast, toward } = door;
@@ -152,15 +193,16 @@ export function throughDoor(
   if (endOf(straight) >= opens - 1000 * PUNCTUAL) {
     return { course: delayed(straight, opens), next };
   }
-  const wait = frantic ? { u: 0.5 + CIRCLE.round, v: 0.5 } : MIDDLE;
-  const come = walkTo(going, before, wait, Infinity).course;
+  const come = walkTo(going, before, MIDDLE, Infinity).course;
   const stood = sampled(come, endOf(come));
   const goes = (now: number) => threaded(stood, [], brinkOf(door), going, now);
   const last = runsFor(goes(0));
   const spare = Math.max(0, (opens - endOf(come)) / 1000 - last);
-  const waited = frantic
-    ? circling(stood, endOf(come), spare, going.sidesPerSecond)
-    : standing(stood, endOf(come), spare);
+  const waits = { ...going, at: stood, sets: endOf(come) };
+  const waited =
+    flees === null
+      ? standing(stood, waits.sets, spare)
+      : darting(waits, flees, spare);
   const course = joined(joined(come, waited), goes(endOf(waited)));
   return { course: delayed(course, opens), next };
 }

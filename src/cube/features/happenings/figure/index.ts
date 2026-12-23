@@ -7,6 +7,7 @@ export {
   figureAt,
   GROWN,
   type Joints,
+  type Leg,
   reachOf,
   SKULL,
   type Stance,

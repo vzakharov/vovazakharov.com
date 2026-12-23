@@ -1,5 +1,5 @@
 export { adapted, lensAdapted } from './lib/adaptation';
-export { dyingAt, eyeOf } from './lib/dying';
+export { dyingAt, eyeOf, stagedDeath } from './lib/dying';
 export { lensOf } from './lib/lit-stage';
 export {
   outdoorSources,

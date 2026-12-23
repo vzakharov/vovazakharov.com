@@ -1,67 +1,162 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { RUN_SPEED } from '@/cube/shared/lib/body';
 import type { Pose } from '@/cube/entities/world';
+import type { Someone } from '@/cube/features/happenings';
 
-import { DYING, dyingAt, dyingEye, eyeOf } from './dying';
+import {
+  type DeathScene,
+  DYING,
+  dyingAt,
+  dyingEye,
+  eyeOf,
+  killerOf,
+  stagedDeath,
+} from './dying';
+import { offTo } from './visitors';
 
 const AT = { room: '9/4/4', v: 0.5, eyeAbove: 0.32, scale: 1, yaw: 0 };
-const death = (u: number, off: number) => ({
-  pose: { ...AT, u },
-  by: { ...AT, u: u + off },
+const death = (u: number, off: number, v = 0.5) => ({
+  pose: { ...AT, u, v },
+  by: { ...AT, u: u + off, v },
   at: 5000,
 });
+type Killed = ReturnType<typeof death>;
 
-/** How far off its gaze `pose` has the body of a killer at `feet`. */
-const offGaze = ({ u, v, yaw }: Pose, [x, , z]: readonly number[]) => {
-  const turn = Math.atan2((z ?? 0) - v, (x ?? 0) - u) - yaw;
+const BASE = { pace: [0, 0], began: 9000, still: false } as const;
+
+/** The scene of `killed` for who saw the being come, turned to `yaw`. */
+const seen = (
+  killed: Killed,
+  yaw = 0,
+  rest: Partial<Parameters<typeof stagedDeath>[1]> = {},
+): DeathScene =>
+  stagedDeath(killed, {
+    ...BASE,
+    eye: { ...eyeOf(killed), yaw },
+    by: {
+      ...killerOf(killed),
+      yaw: 1,
+      going: { footfalls: 7.5, swiftness: RUN_SPEED },
+      since: 8500,
+    },
+    ...rest,
+  });
+
+/** The scene of `killed` for who comes back to it. */
+const unseen = (killed: Killed): DeathScene =>
+  stagedDeath(killed, { ...BASE, eye: eyeOf(killed), by: null });
+
+/** From `pose` to `killer`, east and south. */
+const offOf = (pose: Pose, { room, feet: [u, , v] }: Someone) =>
+  offTo(pose, { ...room, u, v });
+
+/** How far off its gaze `pose` has the body of `killer`. */
+const offGaze = (pose: Pose, killer: Someone): number => {
+  const [du, dv] = offOf(pose, killer);
+  const turn = Math.atan2(dv, du) - pose.yaw;
   return Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
 };
 
-describe('dyingAt', () => {
-  const sample = Array.from({ length: 13 }, (_, step) => step / 10);
+/** Moments of `scene`, a frame apart, until nothing is seen. */
+const moments = ({ contact }: DeathScene): number[] =>
+  Array.from(
+    { length: Math.ceil((contact + DYING.dark) * 60) },
+    (_, frame) => frame / 60,
+  );
 
-  it('has the eye on the face whichever way it was turned', () => {
+describe('the scene of a death', () => {
+  it('begins as both of them were drawn', () => {
+    const scene = seen(death(0.5, 0.4), 2);
+    const { pose, killer } = dyingAt(scene, 0);
+    assert.deepEqual(pose, scene.eye);
+    assert.ok(Math.abs(killer.feet[0] - 0.9) < 1e-9);
+    assert.equal(killer.yaw, 1);
+    assert.equal(killer.going.footfalls, 7.5);
+    assert.deepEqual(killer.being, { state: 'lunging', since: 8500 });
+  });
+
+  it('is one motion, the being only ever nearer', () => {
+    const came = [0.1, 0.17, 0.3, 0.45, 0.9].flatMap((off) =>
+      [0, 1, Math.PI].map((yaw) => seen(death(0.05, off), yaw)),
+    );
+    const scenes = [
+      ...came,
+      unseen(death(0.5, 0.3)),
+      unseen(death(0.05, -0.04)),
+    ];
+    for (const scene of scenes) {
+      let last = Infinity;
+      for (const t of moments(scene)) {
+        const { pose, killer } = dyingAt(scene, t);
+        const far = Math.hypot(...offOf(pose, killer));
+        assert.ok(far <= last + 1e-9, `${far} after ${last}`);
+        assert.ok(last === Infinity || last - far < 0.04, 'no jump');
+        last = far;
+      }
+      assert.ok(last <= 0.18);
+    }
+  });
+
+  it('has the eye on the face before it is had, whichever way it was turned', () => {
     for (const yaw of [0, 1, Math.PI, -2]) {
-      const killed = death(0.5, -0.16);
-      const eye = { ...eyeOf(killed), yaw };
-      for (const t of sample.filter((at) => at >= DYING.turned)) {
-        const { pose, killer } = dyingAt(killed, eye, t, { still: false });
-        assert.ok(offGaze(pose, killer.feet) < 0.02);
+      const scene = seen(death(0.7, -0.3), yaw);
+      assert.ok(scene.contact < 0.6);
+      for (const t of moments(scene).filter((at) => at > 0.6 * scene.contact)) {
+        const { pose, killer } = dyingAt(scene, t);
+        assert.ok(offGaze(pose, killer) < 0.02);
       }
     }
   });
 
-  it('begins where both of them stood', () => {
-    const killed = death(0.5, -0.16);
-    const eye = { ...eyeOf(killed), yaw: 2 };
-    const { pose, killer } = dyingAt(killed, eye, 0, { still: false });
-    assert.equal(pose.yaw, 2);
-    assert.ok(Math.abs(killer.feet[0] - 0.34) < 1e-9);
+  it('lets the body go on in its stride, short of the walls', () => {
+    const on = (u: number) => {
+      const scene = seen(death(u, -0.3), 0, { pace: [RUN_SPEED, 0] });
+      const slid = moments(scene).map((t) => dyingAt(scene, t).pose.u - u);
+      return slid;
+    };
+    const slid = on(0.5);
+    assert.ok(Math.abs((slid[1] ?? 0) - RUN_SPEED / 60) < 1e-3);
+    assert.ok(Math.max(...slid) > 0.05 && Math.max(...slid) < 0.2);
+    assert.ok(Math.max(...on(0.91)) < 0.02);
   });
 
-  it('keeps the being within the walls of a player in a corner', () => {
-    const killed = death(0.05, -0.04);
-    for (const t of sample.filter((at) => at >= DYING.turned)) {
-      const { killer } = dyingAt(killed, eyeOf(killed), t, { still: false });
+  it('has one nobody saw come stand within the walls till it does', () => {
+    const scene = unseen(death(0.05, -0.04));
+    for (const t of [-0.9, -0.1, ...moments(scene)]) {
+      const { pose, killer } = dyingAt(scene, t);
       assert.ok(killer.feet[0] > 0.05 && killer.feet[0] < 0.95);
+      assert.equal(killer.being?.state, t < 0 ? 'hunting' : 'lunging');
+      if (t < 0) assert.deepEqual(pose, scene.eye);
     }
   });
 
+  it('stands the being in the room its feet are in', () => {
+    const { killer } = dyingAt(seen(death(0.1, -0.3)), 0);
+    assert.equal(killer.room.x, 3n);
+    assert.ok(Math.abs(killer.feet[0] - 0.8) < 1e-9);
+    assert.ok(Math.abs((killer.watches?.[0] ?? 0) - 1.1) < 1e-9);
+  });
+
   it('moves neither the eye nor the face for who asks for stillness', () => {
-    const killed = death(0.5, -0.16);
-    const at = (t: number) =>
-      dyingAt(killed, eyeOf(killed), t, { still: true });
-    assert.deepEqual(at(0).pose, at(DYING.dark).pose);
-    assert.deepEqual(at(0).killer, at(DYING.dark).killer);
+    const scene = seen(death(0.5, -0.16), 0, { still: true });
+    const [first, last] = [0, scene.contact + DYING.dark].map((t) =>
+      dyingAt(scene, t),
+    );
+    assert.deepEqual(first?.pose, last?.pose);
+    assert.deepEqual(first?.killer, last?.killer);
   });
 });
 
 describe('dyingEye', () => {
-  it('is where the player is, unless that is another room', () => {
-    const killed = death(0.5, 0.16);
-    const here = { ...eyeOf(killed), u: 0.52 };
-    assert.equal(dyingEye(killed, here), here);
-    assert.deepEqual(dyingEye(killed, { ...here, x: 5n }), eyeOf(killed));
+  it('is where the player is, a step on or through a door included, unless that is elsewhere', () => {
+    const killed = death(0.95, 0.16);
+    const eye = eyeOf(killed);
+    const on = { ...eye, x: 5n, u: 0.05 };
+    assert.equal(dyingEye(killed, on), on);
+    for (const elsewhere of [{ x: 6n }, { n: 10 }, { eyeAbove: -0.1 }]) {
+      assert.deepEqual(dyingEye(killed, { ...eye, ...elsewhere }), eye);
+    }
   });
 });

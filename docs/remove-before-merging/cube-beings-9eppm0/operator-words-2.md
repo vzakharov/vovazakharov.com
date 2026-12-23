@@ -29,3 +29,53 @@ After more of it:
 > on another floor, but one where a portal to the bathroom is nearby -- this way
 > we can watch the entire sequence of it running. Unless it's exorbitantly hard,
 > of course.
+
+With a screenshot of the sign-in dialog over a match:
+
+> small one, but pressing Escape here opens the menu
+
+After a hunt with two players on the preview:
+
+> played with a friend. after eating the friend, the mannequin stayed in spot for
+> a while and then disappeared, instead of walking to its original location
+
+To the `world` session, on what a room is called:
+
+> just curious, if we were to "dahnencode" room numbers too, what'd we get?
+
+> imagine finding the "mother-fucker" room 🙂 or a room with the same name as you
+> (bug-feature, remember?)
+>
+> but I don't like the numbers-here-words-there dichotomy. either this or that.
+> also, "make that obvious" isn't exactly a value (neither an anti-value).
+
+> let's make it an env switch so we don't have to scratch what we've built
+> currently
+
+> but words by default
+
+To the same, on copying the preview's ledger to a branch once, as a test:
+
+> what's the copy workflow? but yes you may
+
+> hm, so do you want the preview slot to also save to repo?
+
+And on that one copy being enough, its branch deleted after:
+
+> ah, yes, that's fine
+
+On the preview with the flailing in it, by a mannequin alight on floor 10:
+
+> currently on preview, it runs around the portal and never enters it
+
+> entered finally
+
+> but the portal was open, or was it open to the wrong floor? in that case, I
+> expect it to run at least somewhat here-there, not just in circle on spot
+
+And how that one ended, his verdict on the attack as one motion:
+
+> also, I went to the bathroom floor via another floor and lost track of it
+> (apparently the portal switched or whatever), and then I heard steps, didn't
+> figure out where it was and it lounged and I was scared shitless. Successs, I
+> guess

@@ -188,7 +188,7 @@ export function walk(
 
   const death = walkDeath(world, {
     ...deathly,
-    taken: (at) => others?.without(at),
+    taken: (at) => others?.without(at) ?? null,
     contact: () => hearing?.footfall({ kind: 'kill' }),
   });
 

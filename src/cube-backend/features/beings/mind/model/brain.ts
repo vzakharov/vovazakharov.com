@@ -112,7 +112,7 @@ function fleeing(life: Life, going: Going): Choice {
   });
   return jump === null
     ? look(going, life.heading)
-    : throughDoor(going, jump, true);
+    : throughDoor(going, jump, life.heading);
 }
 
 /** What a hunter wants of its doors: the floor its quarry is on, or the first with portals on the way up to it. */
@@ -183,7 +183,7 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
   const jump = isNear
     ? null
     : bestJump(rolled, here, sets, errandTo(senses, there));
-  if (jump !== null) return throughDoor(going, jump, false);
+  if (jump !== null) return throughDoor(going, jump, null);
   if (here.n !== there.n) return look(going, heading);
   const { course } = walkTo(going, there, quarry);
   return { course, next: { do: 'look' } };
