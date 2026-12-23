@@ -178,3 +178,5 @@ are to be safe from them.)
 > > a hunter now vanishes about six seconds after death
 >
 > hm, not sure what this means, but they were supposed to walk back to their original positions, no?
+
+> yes, I was just confused by the word "vanishes"
