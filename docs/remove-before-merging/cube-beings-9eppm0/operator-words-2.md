@@ -184,3 +184,7 @@ are to be safe from them.)
 > how far are we wrt the preview?
 
 > will it include more frequent matches?
+
+> nvm my earlier request about appearing amidst a floor after dying -- i just forgot I bought a room
+
+> is other-hunters-keep-hunting-after-death deploy already live?
