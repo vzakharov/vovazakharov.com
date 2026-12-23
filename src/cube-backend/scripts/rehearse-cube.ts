@@ -124,6 +124,8 @@ await rehearsed(async (rig) => {
   await shoot(other, 'it-stands-by-seen-by-another');
   await page.leave();
   await hurry(worldNow() + 600_000, 0);
+  await minuteOn(rig, [other]);
+  await hurry(worldNow(), 0);
   await page.standAt(spot);
   await hurry(worldNow(), SLOWLY);
   await shoot(page, 'come-back-to-it');
@@ -207,7 +209,7 @@ await rehearsed(async (rig) => {
   await hurry(worldNow(), SLOWLY);
   await absent.standAt(left);
   const opened = worldNow();
-  await inTurn([0, 400, 800, 6000], async (after) => {
+  await inTurn([0, 800, 1600, 2400, 3200, 6000], async (after) => {
     await until(opened + after);
     await shoot(absent, `the-death-that-waited-${String(after)}`);
   });

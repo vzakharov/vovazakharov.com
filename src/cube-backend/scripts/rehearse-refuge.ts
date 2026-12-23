@@ -89,8 +89,13 @@ await rehearsed(async (rig) => {
   assert.equal((await beingSeenBy(page))?.being.state, 'hunting');
 
   // A match lit, and out at it.
+  const isOffered = async (what: string) =>
+    page.evaluate(`document.body.innerText.includes('${what}')`, z.boolean());
   await page.press('Digit1');
-  await until(worldNow() + 2500);
+  await once(
+    async () => isOffered('to light a match'),
+    'No match was ever held up',
+  );
   await page.press('KeyE');
   await once(
     async () => (await beingSeenBy(page))?.pose.u !== seen.pose.u,
@@ -110,11 +115,7 @@ await rehearsed(async (rig) => {
   // The match out, a step at it sets it off. A frame counts for a tenth of a
   // second at most, so drawn this slowly the page's match outlasts the world's.
   await once(
-    async () =>
-      page.evaluate(
-        "!document.body.innerText.includes('to throw it away')",
-        z.boolean(),
-      ),
+    async () => !(await isOffered('to throw it away')),
     'The match never went out',
   );
   await until(struck + 11_500);
