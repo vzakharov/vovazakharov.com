@@ -63,3 +63,9 @@ To the same, on copying the preview's ledger to a branch once, as a test:
 And on that one copy being enough, its branch deleted after:
 
 > ah, yes, that's fine
+
+On the preview with the flailing in it, by a mannequin alight on floor 10:
+
+> currently on preview, it runs around the portal and never enters it
+
+> entered finally
