@@ -31,6 +31,7 @@ import { OUTSIDE_LENS, type OutsideLens } from '../lib/outside-lens';
 import { airAt } from '../lib/palette';
 import { shaderOf } from '../lib/shader';
 import type { HandLit } from '../lib/uniforms';
+import { isCovered } from './covered';
 import { build, type Finds, NOTHING_KNOWN } from './cube-mesh';
 import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
 import { fitCanvas } from './fit-canvas';
@@ -227,6 +228,7 @@ export function mountCube(
         ? portals.through({ ...glance, ...known, others })
         : null;
     others?.view(mesh.rooms, portal?.rooms);
+    if (isCovered()) return;
     renderer.draw({
       ...seen,
       handLight,

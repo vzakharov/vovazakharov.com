@@ -1,5 +1,5 @@
-// The list of one's rooms: the menu's dark over the whole of it, the rooms lit
-// on it as cards.
+// The list of one's rooms: an opaque dark, since the walk behind it is not
+// drawn meanwhile, the rooms lit on it as cards.
 .rooms {
   width: 100%;
   max-width: none;
@@ -7,7 +7,7 @@
   max-height: none;
   padding: 0;
   border: 0;
-  background: rgb(4 5 9 / 88%);
+  background: rgb(4 5 9 / 100%);
   color: rgb(255 255 255 / 92%);
   font:
     15px / 1.5 system-ui,

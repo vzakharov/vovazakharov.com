@@ -13,6 +13,7 @@ import { matchesOf } from '../lib/carried';
 import { homeTo } from '../lib/rising';
 import { calledAs } from '../lib/room-called';
 import type { Start } from '../lib/start';
+import { cover } from './covered';
 import { Cubles } from './cubles-mark';
 import type { RoomPictures } from './room-pictures';
 import { type Denials, useAsked } from './use-asked';
@@ -135,6 +136,7 @@ export function YourRooms({
   const dialogRef = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialogRef.current?.showModal();
+    return cover();
   }, []);
 
   const go = ({ key, start }: Homely): void => {
