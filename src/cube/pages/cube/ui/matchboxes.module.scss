@@ -25,6 +25,11 @@
   pointer-events: none;
   user-select: none;
   animation: row-told 3s ease-in forwards;
+
+  // The tag hangs lower on a touch screen, which may have a keyboard by it.
+  @media (hover: none) {
+    top: 128px;
+  }
 }
 
 .slot {
