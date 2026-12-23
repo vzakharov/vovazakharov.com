@@ -1,9 +1,12 @@
-import type { Death } from '@/cube/shared/backend-protocol';
+import type { Death, Location } from '@/cube/shared/backend-protocol';
 import { type Purse, type Room, roomAt } from '@/cube/entities/world';
-import { arrivedOn } from '@/cube/features/player';
+import { arrivedOn, EYE_HEIGHT } from '@/cube/features/player';
 
 import { eyeOf } from './dying';
 import type { Start } from './start';
+
+/** The rooms along either axis an address written as somebody left may be off from where they did. */
+const LAGS = 1n;
 
 /** Twice where `room`'s middle is along each axis of floor `n`, in its rooms. */
 function middleOn(n: number, room: Room): readonly [bigint, bigint] {
@@ -45,8 +48,25 @@ export const carriedTo = (room: Room): Start => ({
 
 /** Where a page opened by somebody dead starts: where they died, which no URL is to keep. */
 export function fallenAt(death: Death): Start {
-  const pose = eyeOf(death);
+  const pose = eyeOf(death.pose);
   return { ...carriedTo(pose), pose, resumable: false };
+}
+
+const apart = (a: bigint, b: bigint): bigint => (a > b ? a - b : b - a);
+
+/**
+ * Where whoever `left` with a being after them starts, `start` being where
+ * their URL has them: on the very spot, on their feet, since a step off it is
+ * the step that being waits for. A URL that leads elsewhere is followed; that
+ * of a cheated walk names a floor and no place on it.
+ */
+export function backFrom(start: Start, left: Location): Start {
+  const pose = { ...eyeOf(left), eyeAbove: EYE_HEIGHT, scale: 1 };
+  if (start.ashore !== null) return { ...carriedTo(pose), pose };
+  const { n, x, y } = start.pose;
+  const isNear = apart(x, pose.x) <= LAGS && apart(y, pose.y) <= LAGS;
+  const isThere = n === pose.n && (isNear || !start.resumable);
+  return isThere ? { ...start, pose } : start;
 }
 
 /** Where whoever has `purse` and died in `room` comes back: the nearest room they bought, or the shore, asleep. */

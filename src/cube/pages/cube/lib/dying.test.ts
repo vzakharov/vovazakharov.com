@@ -34,7 +34,7 @@ const seen = (
 ): DeathScene =>
   stagedDeath(killed, {
     ...BASE,
-    pose: { ...eyeOf(killed), yaw },
+    pose: { ...eyeOf(killed.pose), yaw },
     by: {
       ...killerOf(killed),
       yaw: 1,
@@ -46,7 +46,7 @@ const seen = (
 
 /** The scene of `killed` for who comes back to it. */
 const unseen = (killed: Killed): DeathScene =>
-  stagedDeath(killed, { ...BASE, pose: eyeOf(killed), by: null });
+  stagedDeath(killed, { ...BASE, pose: eyeOf(killed.pose), by: null });
 
 /** From `pose` to `killer`, east and south. */
 const offOf = (pose: Pose, { room, feet: [u, , v] }: Someone) =>
@@ -152,7 +152,7 @@ describe('the scene of a death', () => {
 describe('dyingEye', () => {
   it('is where the player is, a step on or through a door included, unless that is elsewhere', () => {
     const killed = death(0.95, 0.16);
-    const eye = eyeOf(killed);
+    const eye = eyeOf(killed.pose);
     const on = { ...eye, x: 5n, u: 0.05 };
     assert.equal(dyingEye(killed, on), on);
     for (const elsewhere of [{ x: 6n }, { n: 10 }, { eyeAbove: -0.1 }]) {

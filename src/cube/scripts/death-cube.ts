@@ -55,7 +55,7 @@ function sceneOf({ room, seen, faces }: (typeof DEATHS)[keyof typeof DEATHS]) {
   const killer = { ...at, u: 0.74 };
   const death: Death = { pose, by: killer, at: AT };
   return stagedDeath(death, {
-    pose: eyeOf(death),
+    pose: eyeOf(death.pose),
     pace: [0, 0],
     by: seen
       ? {

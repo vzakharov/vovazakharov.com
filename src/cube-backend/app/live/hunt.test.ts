@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
+import { roomKey } from '@/cube/entities/world';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
 import { beingsIn, sensed } from '@/cube-backend/features/beings';
@@ -35,9 +36,14 @@ it('has a mannequin set alight run, wait by whoever lit it while they are away, 
   world.restart();
 
   const back = await world.signedIn(ANNA);
+  const [welcome] = back.news('welcome');
+  assert.equal(welcome?.left?.room, roomKey(room), 'told where they left');
+  assert.equal(welcome.left.u, 0.5);
   await back.stand(room);
   world.elapse(1);
   assert.deepEqual(back.news('death'), []);
+  const other = await world.signedIn(ANNA);
+  assert.equal(other.news('welcome')[0]?.left, undefined, 'walking elsewhere');
   await back.stand(room, 0.6);
   world.elapse(1);
   const [died] = back.news('death');
