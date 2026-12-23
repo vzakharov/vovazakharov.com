@@ -7,8 +7,9 @@ freshly drawn directions.
 
 `toll` is what running into a spike costs, in clear gates' crossing times: a gate
 that sends n spikes takes 1 + toll * n of them, and a run as long as its gates
-together. Somebody on a clear route says each word, so a run held up to twice its
-time teaches on every other word. options: eta, seed, way, toll.
+together. A word lasts as long as the run on the quickest of the twenty routes,
+and one that takes twice as long teaches on every other word. A row's `time` adds
+up the words so far, in runs through clear gates. options: eta, seed, way, toll.
 """
 
 from lessons import *
@@ -19,7 +20,7 @@ g = torch.Generator().manual_seed(o["seed"])
 redraws = torch.Generator().manual_seed(1000 + o["seed"])
 die = torch.Generator().manual_seed(2000 + o["seed"])
 coin = torch.Generator().manual_seed(3000 + o["seed"])
-ROUTES = 20
+ROUTES, WORDS = 20, 200
 AWAY = [passage(300_000 + 7000 * k, 200) for k in range(10)]
 
 
@@ -28,9 +29,10 @@ def traffic(places, gates):
 
 
 def finished(x):
-    """Which of the raced gates are on a route whose run ends in this word, 1 or 0, and how long a run takes."""
+    """Which of the raced gates are on a route whose run ends in this word, 1 or 0, how long a run takes, and how long the quickest."""
     takes = crossing(sent(x)[0][raced].abs().view(len(GATES), ROUTES).mean(0), o["toll"])
-    return (torch.rand(ROUTES, generator=coin) < 1 / takes).float().repeat(len(GATES)), takes.mean().item()
+    word = takes.min()
+    return (torch.rand(ROUTES, generator=coin) < word / takes).float().repeat(len(GATES)), takes.mean().item(), word.item()
 
 
 def directions(drawn):
@@ -47,19 +49,23 @@ for i in GATES:
 raced, spared = torch.cat(raced), torch.cat(spared)
 m = torch.zeros(1, TOTAL)
 m[0, raced] = directions(g)
-x, race, lessons, takes = TITLE, [TITLE], 0, 1.0
-for t in range(201):
-    if t in (0, 10, 30, 60, 100, 150, 200):
+x, race, lessons, takes, clock = TITLE, [TITLE], 0, 1.0, 0.0
+late = False
+for t in range(WORDS + 1):
+    # Where spikes hold racers up, also once as much time is gone as all the words take without them.
+    if t in (0, 10, 30, 60, 100, 150, WORDS) or clock >= WORDS and not late:
+        late = clock >= WORDS
         show(
             exp=EXPERIMENT, eta=o["eta"], seed=o["seed"], raced=t, traffic=traffic(race, raced), spared=traffic(race, spared),
             away=traffic(AWAY, raced), surprise=surprise(), says=speak(),
-            **({"toll": o["toll"], "lessons": lessons, "takes": takes} if o["toll"] else {}),
+            **({"toll": o["toll"], "lessons": lessons, "takes": takes, "time": clock} if o["toll"] else {}),
         )
     if o["way"] == "redrawn":
         m[0, raced] = directions(redraws)
     laid = m
     if o["toll"]:
-        ended, takes = finished(x)
+        ended, takes, word = finished(x)
+        clock += word
         laid = m.clone()
         laid[0, raced] *= ended
         lessons += int(ended.sum()) // len(GATES)

@@ -3,7 +3,7 @@
 A lap is one word. Racers act on the last position, the brain says a word, some
 of what they did is learnt, and after ten words the phrase starts over.
 options: who, eta, seed, laps, every (laps between measurements), toll, wins,
-looks. `who` teaches:
+looks, widen. `who` teaches:
   everyone   300 racers who see only how near a gate is to opening and how worn
              the way is; a third need two laps for a run and a third need three,
              and a late run teaches the phrase it was raced on
@@ -22,11 +22,17 @@ With `wins` above 0 the team races beside everyone. While nothing holds anybody
 up it wins that share of the runs, and its odds change with how long its runs
 take beside the crowd's. Only the runs it wins end at the word it wants. With
 looks=0 it does not see the traffic, and picks its gates as if there were none.
+
+A lesson pushes a gate the way its racer did, towards plus or minus, so it can
+make the gate quieter. With widen=1 it pushes the gate the way it leans already,
+as in the demo, where every finished run makes its way busier.
 """
+
+import math
 
 from lessons import *
 
-o = options(who="everyone", eta=0.3, seed=1, laps=160, every=10, toll=0.0, wins=0.0, looks=1)
+o = options(who="everyone", eta=0.3, seed=1, laps=160, every=10, toll=0.0, wins=0.0, looks=1, widen=0)
 g = torch.Generator().manual_seed(o["seed"])
 # The winner's words are drawn apart, so they do not shift the racers' own luck.
 die = torch.Generator().manual_seed(2000 + o["seed"])
@@ -104,17 +110,22 @@ def favourite(logits):
 
 def teach(x, m):
     """What was raced on `x` is learnt from `x`, whatever the brain has said since."""
+    lesson = m.abs() * torch.where(charge(x) < 0, -1.0, 1.0) if o["widen"] else m
     spiking(m)
     last(x)
-    learn(m, o["eta"])
+    learn(lesson, o["eta"])
     worn.add_(m[0].abs() * 0.5)
     return int(m.abs().sum())
 
 
 back, due = torch.zeros(RACERS), []
 pace = torch.arange(RACERS) % 3 + 1
-# Over all laps so far: words the team won, gates it taught, and how many words its runs took.
-tally = dict(won=0, team_taught=0, team_took=0.0)
+# Over all laps so far: how long they lasted, in runs through clear gates, words the team won,
+# gates it taught, how many words its runs took, how many of its spikes went where one had gone
+# before, and how many of those pushed the other way than the last one there.
+tally = dict(time=0.0, won=0, team_taught=0, team_took=0.0, again=0, turned=0)
+# The way of the team's last spike on every gate, 0 where there was none.
+trod = torch.zeros(TOTAL)
 
 
 def team(x):
@@ -122,27 +133,39 @@ def team(x):
     spiking()
     logits = last(x)[0]
     target = favourite(logits).item() if who == "friends" else logits.topk(30).indices[torch.randint(1, 30, (1,), generator=g)].item()
-    return *well_aimed(x, target), target
+    m, took = well_aimed(x, target)
+    again = (m[0] != 0) & (trod != 0)
+    tally["again"] += int(again.sum())
+    tally["turned"] += int((again & (m[0] != trod)).sum())
+    trod.copy_(torch.where(m[0] != 0, m[0], trod))
+    return m, took, target
 
 
-def crowd(t, x):
-    """The crowd's extra spikes, what is due to be learnt, and how long the word and the crowd's mean run take."""
+def set_off(t, x):
+    """The crowd's racers that are free on lap `t`, and their ride."""
     free = (back < t).nonzero()[:, 0]
-    gates, through, way, took = ride(x, free)
+    return free, *ride(x, free)
+
+
+def crowd(t, x, rides, rival=math.inf):
+    """The crowd's extra spikes, what is due to be learnt, and how long the word and the crowd's mean run take, beside a run that takes `rival`."""
+    free, gates, through, way, took = rides
     runs = pace * took
-    word = runs[free].min()
+    word = min(runs[free].min().item(), rival)
+    tally["time"] += word
     laps = torch.floor(runs / word + torch.rand(RACERS, generator=coin)).long()
     for p in laps[free].unique().tolist():
         due.append((t + p - 1, x, mark(gates, way, laps[through] == p)))
     back[free] = t + laps[free] - 1.0
     e = mark(gates, way, laps[through] == 1)
-    return e, [(old, m) for end, old, m in due if end == t], word.item(), took[free].mean().item()
+    return e, [(old, m) for end, old, m in due if end == t], word, took[free].mean().item()
 
 
 def beside(t, x):
     """A lap of the team and the crowd together."""
-    e, lessons, word, usual = crowd(t, x)
+    rides = set_off(t, x)
     m, took, target = team(x)
+    e, lessons, word, usual = crowd(t, x, rides, took)
     # The team never stops racing, so of runs that take several words, that share ends in each.
     done = m * (torch.rand(TOTAL, generator=coin) < word / took)
     odds = o["wins"] / (1 - o["wins"]) * usual / took
@@ -160,7 +183,7 @@ def lap(t, x):
         m, _, target = team(x)
         return m, [(x, m)], target
     if who == "everyone":
-        e, lessons, _, _ = crowd(t, x)
+        e, lessons, _, _ = crowd(t, x, set_off(t, x))
         return e, lessons, None
     gates, through, way, _ = ride(x, torch.arange(RACERS))
     e = mark(gates, way)
@@ -175,13 +198,15 @@ def lap(t, x):
 
 
 def measure(t, taught, bent):
+    n, _ = sent(TITLE)
     spiking()
     p = last(TITLE).softmax(-1)[0]
-    held_up = o["toll"] or o["wins"]
+    held_up = o["toll"] or o["wins"] or o["widen"]
+    counted = tally | dict(spikes=n.abs().sum().item(), traffic=n[trod != 0].abs().sum().item() / max(1, int((trod != 0).sum())))
     show(
-        exp="toll" if held_up else "wear", who=who, eta=o["eta"], seed=o["seed"], lap=t, surprise=surprise(),
+        exp="widen" if o["widen"] else "toll" if held_up else "wear", who=who, eta=o["eta"], seed=o["seed"], lap=t, surprise=surprise(),
         fond=p[fond].sum().item(), taught=taught, bent=bent, says=speak(),
-        **({k: o[k] for k in ("toll", "wins", "looks")} | tally if held_up else {}),
+        **({k: o[k] for k in ("toll", "wins", "looks")} | counted if held_up else {}),
     )
 
 
