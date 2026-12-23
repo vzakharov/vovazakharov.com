@@ -62,9 +62,11 @@ model has 3,072. Six findings stand out.
     a chain of neurons, one in each layer. Twenty routes that start out silent,
     all raced on every word, fire more every time, and the damage to the model's
     writing depends much more on how much they fire than on how fast they got
-    there. So the model could fight back by shutting a route that has grown too busy.
-  \item \textbf{The demo does not fight back that way yet.} In it, computer
-    players that always head for the busiest neuron and jump over every spike
-    finish a word in 41 seconds, while equally nimble ones that steer clear of the
-    busy neurons take 53. Heading into traffic pays, which is the wrong way round.
+    there.
+  \item \textbf{Shutting busy routes helps against a crowd, not a team.} A neuron
+    that shuts to racers once it carries too much traffic keeps much of the damage
+    of crowding the same routes away, whether those shut out give up or move on to
+    other neurons. A team has so many to choose from that it is delayed at best.
+    In the demo, players who head for busy neurons are still the faster ones,
+    until those neurons shut.
 \end{itemize}

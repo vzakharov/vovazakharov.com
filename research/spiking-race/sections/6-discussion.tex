@@ -3,9 +3,10 @@
 \paragraph{The opponent is your last success.}
 When a route wins, its gates learn to fire that way by themselves, so the route
 gets busier because it was used. The place where you did well last time is more
-crowded with spikes when you come back. In the demo that crowding still helps a
-racer. Turning it into resistance, by making a busy route something a racer would
-rather avoid, is what remains.
+crowded with spikes when you come back, and once crowded enough it is shut. In
+the simulations that does much to keep a crowd which all takes the same routes
+from wrecking the model. It does little against a team. In the demo a busy route
+still pays until the moment it closes.
 
 \paragraph{Who writes the sentences?}
 Most racers only want to get across first, and have no reason to care which word
@@ -19,12 +20,11 @@ since a team is stronger still.
 A public model that learns from its public will be taught something vile sooner or
 later, and Tay is the usual example \citep{wolf2017}. The teams in our simulation
 aim better than any player could and have no taste at all, so their results are
-close to the worst case for the same number of spikes. Two things in the design work
-against them. Lessons need finished runs, which take time and skill, and a team
-that always wants the same word builds up traffic on its own routes, which would
-close them once busy routes are made to stop racers. Neither has been tested
-against people who mean it. Keeping a copy of last week's weights to fall back on
-would be sensible all the same.
+close to the worst case for the same number of spikes. What works against them in
+the design is that lessons need finished runs, which take time and skill. Closing
+busy gates, the model's own defense, did not stop a team in our runs. None of this
+has been tested against people who mean it, and keeping a copy of last week's
+weights to fall back on would be sensible all the same.
 
 \paragraph{What the demo gets wrong on purpose.}
 The model lights up nearly everywhere within five ticks, and each of its gates
@@ -45,8 +45,11 @@ nobody aiming the word is drawn as the model itself would draw it, while people
 may go out of their way for the odd one. Aimless racers choose gates by how close these are to
 sending a spike and by how much lessons have strengthened them, which people
 cannot see and may not care about, and people will find ways to win that we have
-not thought of. The learning rate, the push of one racer and the size of the crowd
-were set by hand. The well-aimed teams use gradients that no player would have.
+not thought of. The learning rate, the push of one racer, the size of the crowd
+and the limits at which a gate shuts were set by hand. A simulated racer shut out
+of a route either stops teaching or takes a silent gate at random, and people will
+do something cleverer than both. The well-aimed teams use gradients that no player
+would have.
 
 The experiments are few and short. A game that keeps learning from its players
 would run for years, and 160 words is an evening. The aimless crowd at learning rate 0.3 ends slightly
@@ -65,12 +68,12 @@ players are simple. They look one neuron ahead and never hurry or hold back.
 
 \section{Further work}
 
-\paragraph{Does closing a crowded route save the model?}
-Stop racers from getting through a route once its traffic passes a limit, and race
-the simulated crowd and the teams again, with many routes at once. Compare limits
-of two, three and five times the usual traffic, and count the words each allows
-before surprise has risen by a tenth of a bit. In the demo, make being hit
-costlier, or waiting cheaper, until the busiest route stops being the fastest.
+\paragraph{What stops a team?}
+Closing busy gates does not. Try limiting how far a gate's weights may move from
+where they started, or how many gates one finished run may teach, and count the
+words each allows before surprise has risen by a tenth of a bit. In the demo, make
+being hit costlier, or waiting cheaper, until the busiest route stops being the
+fastest even while it is open.
 
 \paragraph{Does slow forgetting help?}
 Let every weight drift back a little towards where it started, slowly enough that
@@ -110,7 +113,8 @@ wrote the demo, drew the figures, searched the literature and drafted the text.
 The author played the demo, and much of what the rules are now comes from what the
 author found wrong with it. After the author's review, Claude Sonnet 5.6 retold
 the paper around the game's founding idea and reran its simulations with the
-winner picking each word.
+winner picking each word. When the author asked why nothing penalized a busy
+route, it added the closing of busy routes to the demo and the simulations.
 
 \href{https://github.com/vzakharov/vovazakharov.com/tree/main/research/spiking-race/transcripts}{Transcripts}
 of both conversations are published with the code. They leave out tool logs and

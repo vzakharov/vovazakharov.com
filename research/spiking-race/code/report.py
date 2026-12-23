@@ -25,6 +25,7 @@ TEACHERS = {
 }
 SLOW_TEACHERS = ("everyone", "strangers")
 ROUTE_COLUMNS = ("traffic", "spared", "away", "surprise")
+LIMITS = (5, 3, 2, 1.5)
 
 
 def cells(*values):
@@ -142,6 +143,33 @@ def route():
             print(f"{r['exp']} {r['eta']} seed {r['seed']} raced {r['raced']}: traffic {r['traffic']:.1f}, away {r['away']:.1f}, surprise {r['surprise']:.2f}, says {r['says']!r}")
 
 
+def closing():
+    """Surprise with busy gates shut to racers, beside the same runs with every gate open."""
+
+    def surprise(**want):
+        return spread([r["surprise"] for r in pick(**want)], 2)
+
+    teams = (("strangers", 80), ("strangers", 160), ("friends", 160))
+    every_gate_open = rf"\multicolumn{{2}}{{c}}{{{surprise(exp='route', eta=0.3, raced=200)}}}"
+    out = [cells("None", every_gate_open, *(surprise(exp="wear", who=who, eta=0.3, lap=lap) for who, lap in teams))]
+    for limit in LIMITS:
+        out.append(cells(
+            str(limit),
+            *(surprise(exp=f"shut route, then {then}", shut=limit, raced=200) for then in ("stay", "move")),
+            *(surprise(exp="shut", who=who, shut=limit, lap=lap) for who, lap in teams),
+        ))
+    write("closing.tex", out)
+    for limit in LIMITS:
+        for then in ("stay", "move"):
+            found = pick(exp=f"shut route, then {then}", shut=limit, raced=200)
+            earlier = pick(exp=f"shut route, then {then}", shut=limit, raced=100)
+            print(f"limit {limit}, then {then}: surprise {mean(r['surprise'] for r in earlier):.2f} after 100 words, {mean(r['surprise'] for r in found):.2f} after 200")
+            print(f"limit {limit}, then {then}:{mean(r['closed'] for r in found):.0f} raced gates shut, {mean(r['moves'] for r in found):.0f} moves, says {[r['says'] for r in found]!r}")
+        for who in ("everyone", "friends", "strangers"):
+            found = pick(exp="shut", who=who, shut=limit, lap=160)
+            print(f"limit {limit}, {who}: {mean(r['closed'] for r in found):.0f} gates shut, surprise {mean(r['surprise'] for r in found):.2f}")
+
+
 def bots():
     tastes = ("busiest", "any", "quietest")
     out = []
@@ -159,5 +187,5 @@ def bots():
         print(f"{taste}: {sum(r['waited'] for r in found) / sum(r['seconds'] for r in found):.0%} of the time spent waiting")
 
 
-for part in (quality, traffic, roads, steering, wear, route, bots):
+for part in (quality, traffic, roads, steering, wear, route, closing, bots):
     part()

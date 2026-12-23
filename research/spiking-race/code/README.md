@@ -88,4 +88,11 @@ what the site serves of the paper.
   which were as silent at the start. `away` is the traffic of the raced gates on
   unrelated text. In a `redrawn route` row, every lesson came in freshly drawn
   directions.
+- A `shut` row, or a `shut route` one, is a run where a gate carrying more than
+  `shut` times its usual traffic lets no racer in (`closing.py`). `closed`
+  counts the shut gates, among the raced ones for a route, and `moves` the times
+  its racers moved on to another gate.
+- A run gives the same rows again only on the same kind of processor. On
+  another, rounding differs from the first measurement and the run takes its own
+  path, so compare means over seeds rather than rows.
 - `seconds` in `bots.jsonl` is race time, not the computer's.

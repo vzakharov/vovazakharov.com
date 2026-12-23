@@ -137,8 +137,8 @@ sentence after a median of 10 more words, and only 4\% of its sentences run past
   \centering
   \plot{wear}
   \alttext{A line chart of bits per character over 160 words. A team wanting a new
-    word every time climbs from 1.07 to 2.5, a team with favorite words to 2.0, and
-    the new-word team with slower learning to 1.3. The curves for everyone, the
+    word every time climbs from 1.07 to 2.3, a team with favorite words to 2.2, and
+    the new-word team with slower learning to 1.2. The curves for everyone, the
     first thirty and the winner alone stay flat near 1.1.}
   \caption{The model's surprise at ordinary text as it is raced on. Means over three
     seeds. The learning rate is 0.3, except in the dashed curve.}
@@ -157,14 +157,15 @@ model becomes.
 A team is another matter. It adds 400 well-aimed spikes to every word, and what it
 teaches lands on the gates that matter. If it wants a different word every time,
 its spikes change the model's likeliest word almost every time, though we did not
-log how often to the one it wanted. Surprise goes from 1.07 to 2.53 bits on
-average, with the three seeds anywhere from 1.5 to 3.6, and after the opening
-phrase all three models write digits or scraps: what is left is barely language.
-With a third of the learning rate surprise goes only to 1.31, and in two of the
-three seeds the sentences still hold together. If the team keeps to twenty
-favorite words, the model learns to say them unasked. The team's spikes changed
-the likeliest word in only 44 to 62 of the 160 runs, and in the end the model
-answers the opening phrase with ``you me you me'' or ``you you you''.
+log how often to the one it wanted. Surprise goes from 1.07 to 2.26 bits on
+average, with the three seeds anywhere from 1.6 to 2.8, and after the opening
+phrase all three models write digits, commas or one word over and over: what is
+left is barely language. With a third of the learning rate surprise goes only to
+1.22, and in two of the three seeds the sentences still hold together. If the
+team keeps to twenty favorite words, the model learns to say them unasked. The
+team's spikes changed the likeliest word in only 50 to 63 of the 160 runs, and in
+the end the model answers the opening phrase with ``you me you me'' or
+``you you you''.
 
 \subsection{The same routes raced over and over}
 
@@ -175,7 +176,7 @@ answers the opening phrase with ``you me you me'' or ``you you you''.
     200. On the left, spikes per gate climb from zero to about 17 with the faster
     learning rate and to about 5 with the slower one, while routes never raced and
     routes with redrawn lessons stay below two. On the right, bits per character climb
-    from 1.07 to about 2.1 and 1.26, and barely move when the lessons are redrawn.}
+    from 1.07 to about 2.2 and 1.24, and barely move when the lessons are redrawn.}
   \caption{Twenty routes, silent at first, each raced on every word. Means over
     three seeds. \emph{Redrawn} lessons push the same gates in a new random
     direction every time. \emph{Never raced} shows as many other gates that were
@@ -187,30 +188,82 @@ What if a few routes are simply the best, and everybody takes them? We picked tw
 routes of 18 gates each, one per layer, that sent no spikes on the opening phrase,
 and raced all of them on every word. They kept growing busier, and were still at
 it when we stopped after 200 words (Figure~\ref{fig:route}). At learning rate 0.3 a gate on these routes sends,
-with nobody racing, 4.5 spikes per word after 60 lessons and 17.4 after 200. As
+with nobody racing, 4.3 spikes per word after 60 lessons and 17.4 after 200. As
 many gates that nobody raced, silent at first too, come to send about one spike
 per word as the sentence moves on. The habit spreads to other text: on unrelated
-passages the raced gates go from 1.4 spikes to 11.8.
+passages the raced gates go from 1.5 spikes to 11.3.
 
 The model's writing suffers with it. After 60 lessons it still makes sense at
 either learning rate. At 0.3 it starts repeating itself around 100, and after 200
-it writes ``from from from'', ``over over over'' or a jumble. At 0.1 it still
+it writes ``m. m. m.'', a run of zeros or a jumble. At 0.1 it still
 writes English after 200, if in short and often repeated sentences. The two
 learning rates come close once we compare them by traffic rather than by number
 of lessons. At 2.3 spikes per gate, which takes 30 lessons at 0.3 and 100 at 0.1,
-surprise is 1.10 and 1.12 bits. At 4.5 and 5.1 spikes, after 60 and 200 lessons,
-it is 1.19 and 1.26.
+surprise is 1.11 and 1.12 bits. At 4.3 and 4.9 spikes, after 60 and 200 lessons,
+it is 1.20 and 1.24.
 
 Equal traffic here also means about equal teaching, however, since 200 lessons at
 0.1 add up to about as much as 60 at 0.3. To tell which of the two does the harm,
 we gave the same gates as many lessons at 0.3, but moved their weights in a new
 random direction each time, so that the lessons did not add up. After 200 of them
-a gate sends 1.5 spikes per word rather than 17.4, and surprise is 1.11 bits rather
-than 2.12. All three seeds still write English. Most of the harm therefore comes
+a gate sends 1.6 spikes per word rather than 17.4, and surprise is 1.11 bits rather
+than 2.17. All three seeds still write English. Most of the harm therefore comes
 not from how much is taught but from lessons that agree with each other, and those
 are the ones that fill a route with traffic.
 
-\subsection{Does a busy route slow racers down?}
+\subsection{Does closing a busy route save the model?}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{Surprise, in bits per character, with gates shut to racers once their
+    traffic passes $k$ times the usual, against 1.07 before the first race. Mean
+    \textpm{} standard deviation over three seeds. \emph{Same routes} are the
+    twenty of Figure~\ref{fig:route} after 200 words at learning rate 0.3, where a
+    racer kept out teaches nothing and one that moves on takes another silent
+    gate of its layer for good. The two teams are those of
+    Table~\ref{tab:wear}.}
+  \label{tab:closing}
+  \setlength{\tabcolsep}{3.4pt}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    & \multicolumn{2}{c}{Same routes} & \multicolumn{2}{c}{New-word team} & Favorites \\
+    $k$ & Kept out & Move on & 80 words & 160 words & 160 words \\
+    \midrule
+    \rows{closing}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Closing is the resistance the idea asks for. If a busy gate lets nobody through,
+then whoever crowds a route shuts it by using it, and nobody has to police
+anything. We ran the races again with such a limit (Table~\ref{tab:closing}).
+
+Where everyone takes the same routes, it helps a lot. With every gate open,
+surprise ends at 2.17 and the model follows the opening phrase with
+``m. m. m. m.'', a run of zeros or a jumble. With racers kept out of busy gates it
+ends between 1.20 and 1.47, and at twice the usual traffic all three seeds still
+write sentences. The price is that there is less left to play: at that limit 330
+of the 360 raced gates are shut after 200 words. A racer who is shut out may well
+not give up but crowd the next route. Letting each move on to a fresh silent gate
+still gives 1.39 to 1.52, although two of the three seeds now stutter at twice the
+usual. The crowding is spread instead of stopped: at that limit the racers move
+on 965 times and bend far more gates than the 360 they started with. Neither way
+stops the climb. At 1.5 times the usual, surprise goes from 1.17 after 100 words
+to 1.20 after 200 with racers kept out, and from 1.21 to 1.39 with racers moving
+on.
+
+A team is much harder to stop. Against the one with favorite words, closing does
+nothing at any limit. Against the one that wants a new word every time, a limit of
+3 or 1.5 holds surprise to about 1.3 after 80 words, against 1.83 with everything
+open, but a limit of 2 does not, and after 160 words it is 1.8 or more at every
+limit, with seeds that overlap those of the open runs. So closing may delay such a
+team, but does not stop it. A team has 400 spikes to put wherever they help, and
+even at the strictest limit only 1,821 of the model's 36,864 gates are shut after
+160 words, which leaves it plenty to choose from. Three hundred aimless racers
+never harmed the model, and closing makes no difference to them.
+
+\subsection{Does a busy route slow the demo's racers down?}
 
 \begin{table}[t]
   \centering
@@ -228,18 +281,14 @@ are the ones that fill a route with traffic.
   \end{tabular}
 \end{table}
 
-The harm a busy route does suggests how the model could defend itself. If a racer
-cannot get through a route once it carries several times the usual traffic, then
-the crowding that would harm the model also shuts that route to whoever is causing
-it. Nobody has to police it. That supposes a racer who is shut out teaches nothing
-and does not simply crowd the next route, which we have not tested.
-
-In the demo this does not happen, because traffic helps rather than hinders
-(Table~\ref{tab:bots}). Computer players that head for the busiest neuron take 41
-to 49 seconds per word at normal traffic, depending on how often they jump over
-spikes. Those that head for the quietest take 53 to 65. Quiet neurons fill slowly,
-so a player that avoids traffic spends 26\% of its time waiting, against 7\% for
-one that follows it, although no wait lasts more than five and a half seconds.
-Three times as much traffic everywhere slows the followers by five seconds at
-most, and speeds up most of the others. Being hit costs too little, and waiting
-costs too much, for a busy route to be worth avoiding.
+The demo shuts a neuron that has come to fire twice as often as at first, yet
+traffic still helps a racer more than it hinders (Table~\ref{tab:bots}).
+Computer players that head for the busiest neuron take 44 to 53 seconds per word
+at normal traffic, depending on how often they jump over spikes. Those that head
+for the quietest take 53 to 66. Quiet neurons fill slowly, so a player that avoids
+traffic spends 26\% of its time waiting, against 14\% for one that follows it,
+although no wait lasts more than five and a half seconds. Three times as much
+traffic everywhere slows the followers by three seconds at most, and speeds up
+most of the others. A busy route closes on whoever keeps using it, but until it
+does, being hit costs too little and waiting too much for it to be worth
+avoiding.
