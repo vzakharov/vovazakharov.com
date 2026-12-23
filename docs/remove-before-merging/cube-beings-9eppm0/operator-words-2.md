@@ -13,3 +13,19 @@ The first death by a mannequin on a live server, on the preview:
 > can try again? Also, let the bathroom finder find spots where the shower is
 > reasonably far away (say within a half-minute's run), so we can watch the
 > animations.
+
+After more of it:
+
+> played some more -- really cool, a few more notes: 1- I'm not sure how to put
+> down the match, but I think it'd make sense for us to throw it away once we've
+> set it on fire (and, when we are just lighting up -- for it to wear out in some
+> reasonable time) 2- once we lit it, it disappears from the view quickly because
+> it starts running right away, give it some time to flail in spot 3- when it
+> starts attacking, we should not freeze in spot, we should be able to keep
+> moving, if for a very short time (because from that point on it moves much
+> faster than us) 4- the animation shouldn't go like "face closer, then retracts,
+> then zooms to completion again" -- it should be a single motion, otherwise the
+> jumpscare doesn't work. 5- for the bathroom finder, let's have it find a spot
+> on another floor, but one where a portal to the bathroom is nearby -- this way
+> we can watch the entire sequence of it running. Unless it's exorbitantly hard,
+> of course.
