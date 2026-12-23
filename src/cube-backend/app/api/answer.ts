@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { errorFields, type Logger } from '@/backend/shared/log';
+
 import {
   base64urlBytes,
   SESSION_REQUEST,
@@ -11,7 +13,6 @@ import {
   UnverifiedError,
   verifiedGoogleId,
 } from '@/cube-backend/shared/google';
-import { errorFields, type Logger } from '@/cube-backend/shared/log';
 import type { AskAccount } from '@/cube-backend/entities/account';
 
 import { sealed } from './sealed';

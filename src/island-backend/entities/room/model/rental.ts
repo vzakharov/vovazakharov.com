@@ -1,38 +1,46 @@
 import { z } from 'zod';
 
-import type { Labeled } from '@/kernel/shared/typings';
+import { fetchOk, fetchParsed } from '@/kernel/shared/http';
+import { errorClass } from '@/kernel/shared/lib/error-class';
 
-/** The cutoff shared by a managed rental and its guest, in Unix milliseconds. */
-export type WithDeadline = { deadline: number };
-export type Rental = Labeled & WithDeadline;
+/** The cutoff a rental and everyone in its flight share, in Unix milliseconds. */
+export const WITH_DEADLINE = z.object({ deadline: z.number() });
 
-// The alarm runs even if the runner disappears during the create request.
-// Only an exact match for the random label assigned before ordering is ours.
-export async function release(rental: Rental, token: string) {
-  const request = async (path: string, method: 'GET' | 'DELETE') =>
-    fetch(`https://console.vast.ai/api/${path}/`, {
-      method,
-      headers: { Authorization: `Bearer ${token}` },
-      redirect: 'error',
-      signal: AbortSignal.timeout(10_000),
-    });
-  const response = await request('v1/instances', 'GET');
-  if (!response.ok) return false;
-  const result = z
-    .object({
-      success: z.literal(true),
-      instances: z.array(
-        z.object({
-          id: z.number().int().positive(),
-          label: z.string().nullable(),
-        }),
-      ),
-      next_token: z.string().nullish(),
-    })
-    .parse(await response.json());
-  const match = result.instances.find((item) => item.label === rental.label);
-  if (!match) return (result.next_token ?? '') === '';
-  await request(`v0/instances/${match.id}`, 'DELETE');
-  // Verify absence on the next alarm even after a successful DELETE.
+/** A GPU ordered for one flight, known at Vast by the random label it was ordered under. */
+export const RENTAL = WITH_DEADLINE.extend({ label: z.string() });
+
+const VastError = errorClass('VastError');
+
+const INSTANCES = z.object({
+  success: z.literal(true),
+  instances: z.array(
+    z.object({ id: z.number().int().positive(), label: z.string().nullable() }),
+  ),
+  next_token: z.string().nullish(),
+});
+
+/**
+ * Has Vast destroy the machine ordered under `label`, and answers whether none
+ * is left. Only that exact label is ours, since the account may hold other
+ * machines. A machine just destroyed still answers false, so that the next
+ * call confirms it is gone.
+ */
+export async function release(label: string, token: string): Promise<boolean> {
+  const asking = (method: 'GET' | 'DELETE'): RequestInit => ({
+    method,
+    headers: { Authorization: `Bearer ${token}` },
+    redirect: 'error',
+    signal: AbortSignal.timeout(10_000),
+  });
+  const api = 'https://console.vast.ai/api';
+  const listed = await fetchParsed(
+    `${api}/v1/instances/`,
+    INSTANCES,
+    VastError,
+    asking('GET'),
+  );
+  const ours = listed.instances.find((instance) => instance.label === label);
+  if (!ours) return (listed.next_token ?? '') === '';
+  await fetchOk(`${api}/v0/instances/${ours.id}/`, VastError, asking('DELETE'));
   return false;
 }

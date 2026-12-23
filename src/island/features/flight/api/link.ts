@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { FLIGHT_SIGNAL } from '@/island/shared/flight-protocol';
+import { FLIGHT_SIGNAL, ICE_SERVERS } from '@/island/shared/flight-protocol';
 
 const welcome = z.union([
   z.object({
@@ -11,13 +11,7 @@ const welcome = z.union([
   z.object({ invite: z.string().uuid(), deadline: z.number() }),
   z.object({
     peer: z.uuid().optional(),
-    ice: z.array(
-      z.object({
-        urls: z.union([z.string(), z.array(z.string())]),
-        username: z.string().optional(),
-        credential: z.string().optional(),
-      }),
-    ),
+    ice: ICE_SERVERS,
     deadline: z.number(),
     lease: z.number().optional(),
   }),

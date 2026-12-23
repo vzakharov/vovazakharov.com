@@ -57,8 +57,8 @@ jobs:
           pnpm stream:island --build
           pnpm exec wrangler deploy --name island-flights --config backends/island/wrangler.jsonc --dry-run
           node --import tsx --test \
-            src/island-backend/scripts/*.test.ts \
-            src/island-backend/app/api/lease.test.ts \
+            'src/backend/**/*.test.ts' \
+            'src/island-backend/**/*.test.ts' \
             src/island/features/flight/model/stats.test.ts \
             src/island/pages/guest/model/commands.test.ts \
             src/island/pages/island/model/remote-eye.test.ts \
@@ -100,7 +100,7 @@ jobs:
       - name: Build and test the launcher before using credentials
         run: |
           pnpm stream:island --build
-          node --import tsx --test src/island-backend/app/api/lease.test.ts src/island-backend/scripts/*.test.ts
+          node --import tsx --test 'src/backend/**/*.test.ts' 'src/island-backend/**/*.test.ts'
           bash -n src/island-backend/scripts/desktop.sh
           bash -n src/island-backend/scripts/container.sh
       - name: Prepare Island and email the private link when ready

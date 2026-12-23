@@ -1,20 +1,44 @@
 {
   "total": {
-    "inputTokens": 16,
+    "inputTokens": 6459,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 90739,
-    "cacheReadTokens": 1131839,
-    "outputTokens": 4764,
-    "thinkingTokens": 998,
-    "responses": 9,
-    "costUsd": 1.0476238000000002
+    "cacheWrite1hTokens": 622882,
+    "cacheReadTokens": 9737248,
+    "outputTokens": 124378,
+    "thinkingTokens": 42677,
+    "responses": 55,
+    "costUsd": 9.413187000000006
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-23T15:07:48.067Z",
+    "subjectLine": "fix: answer the operator's review of the shared flight backend",
+    "parts": [
+      {
+        "hours": 9.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Constant-time auth and a room refactor inside a Durable Object race window, a workerd test, a dispatch ref that runs with secrets, and resolution plumbed across YAML, bash, Python and the browser"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "Lifting 30 fps and adding 1440p moves the readback, encoder, pacer and retransmission budgets together, and each needs measuring rather than guessing"
+      },
+      {
+        "hours": 2.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "A docstring sweep over the launcher, sender and guest files is routine once the contracts are known"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
-    "endedBy": null,
+    "endedBy": "oriented",
     "endedOn": null,
-    "endedAt": null,
-    "contextTokens": null,
+    "endedAt": "2026-12-23T15:04:45.401Z",
+    "contextTokens": 152012,
     "spend": {
       "inputTokens": 16,
       "cacheWrite5mTokens": 0,
@@ -36,18 +60,18 @@
   "url": "https://claude.ai/code/session_01DaohkEh93Wm83p4dxEATWQ",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-23T15:03:37.173Z",
-  "lastResponseAt": "2026-12-23T15:04:38.778Z",
+  "lastResponseAt": "2026-12-23T15:27:54.934Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 16,
+    "inputTokens": 83,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 90739,
-    "cacheReadTokens": 1131839,
-    "outputTokens": 4764,
-    "thinkingTokens": 998,
-    "responses": 9,
-    "costUsd": 1.0476238000000002
+    "cacheWrite1hTokens": 622882,
+    "cacheReadTokens": 9142019,
+    "outputTokens": 104038,
+    "thinkingTokens": 42677,
+    "responses": 48,
+    "costUsd": 8.892551800000003
   },
   "subagents": {
     "inputTokens": 0,
@@ -61,27 +85,121 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 16,
+      "inputTokens": 4992,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 90739,
-      "cacheReadTokens": 1131839,
-      "outputTokens": 4764,
-      "thinkingTokens": 998,
-      "responses": 9,
-      "costUsd": 1.0476238000000002
+      "cacheWrite1hTokens": 622882,
+      "cacheReadTokens": 9706078,
+      "outputTokens": 123400,
+      "thinkingTokens": 42677,
+      "responses": 50,
+      "costUsd": 9.412239600000005
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 1467,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 31170,
+      "outputTokens": 978,
+      "thinkingTokens": 0,
+      "responses": 5,
+      "costUsd": 0.0009474
     }
   },
   "warnings": [],
-  "compactions": [],
+  "compactions": [
+    {
+      "at": "2026-12-23T15:09:15.519Z",
+      "trigger": "auto",
+      "compactedFrom": 317004,
+      "summaryChars": 19422,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/masd.json",
+        "endedAt": "2026-12-23T15:11:45.568Z",
+        "contextTokens": 258717,
+        "spend": {
+          "inputTokens": 10,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 187776,
+          "cacheReadTokens": 879230,
+          "outputTokens": 18584,
+          "thinkingTokens": 10310,
+          "responses": 6,
+          "costUsd": 2.049774
+        }
+      },
+      "rereads": {
+        "calls": 23,
+        "byTool": {
+          "Read": 23
+        },
+        "estimatedTokens": 69192,
+        "estimatedUsd": 0.6813250000000002
+      },
+      "billedUsd": 0.28571219999999997
+    },
+    {
+      "at": "2026-12-23T15:16:36.724Z",
+      "trigger": "auto",
+      "compactedFrom": 310437,
+      "summaryChars": 20680,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/island-backend/app/api/worker.test.ts",
+        "endedAt": "2026-12-23T15:17:09.973Z",
+        "contextTokens": 189016,
+        "spend": {
+          "inputTokens": 6,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 114339,
+          "cacheReadTokens": 364914,
+          "outputTokens": 2981,
+          "thinkingTokens": 1168,
+          "responses": 3,
+          "costUsd": 1.0473388
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 9331,
+        "estimatedUsd": 0.1048174
+      },
+      "billedUsd": 0.23397559999999998
+    }
+  ],
   "telemetry": {
-    "events": 9,
-    "matched": 9,
-    "matchedTableUsd": 1.0476238000000002,
-    "matchedEventUsd": 1.0476238,
-    "unseen": {}
+    "events": 54,
+    "matched": 47,
+    "matchedTableUsd": 8.800340400000003,
+    "matchedEventUsd": 8.800340400000003,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 1467,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 31170,
+        "outputTokens": 978,
+        "thinkingTokens": 0,
+        "responses": 5,
+        "costUsd": 0.0009474
+      },
+      "compact": {
+        "inputTokens": 4909,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 564059,
+        "outputTokens": 19362,
+        "thinkingTokens": 0,
+        "responses": 2,
+        "costUsd": 0.5196877999999999
+      }
+    }
   },
   "operatorWords": {
-    "chat": 32,
+    "chat": 33,
     "review": 751,
     "threads": 0
   },
@@ -112,8 +230,8 @@
     ".gitignore": 3,
     ".ts": 3929,
     ".jsonc": 12,
+    ".md": 805,
     ".json": 4,
-    ".md": 291,
     ".sh": 175,
     ".py": 1129,
     "_headers": 7,
