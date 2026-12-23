@@ -14,7 +14,7 @@ export type Way = 'wake' | 'climb' | 'gone' | 'run' | 'answer' | 'hang-up';
 
 /**
  * The scene walked, which a button on screen can answer a question in, and the
- * inventory order a match in.
+ * page order a match in.
  */
 export type Walk = CubeScene & {
   answer: (said: Said) => void;

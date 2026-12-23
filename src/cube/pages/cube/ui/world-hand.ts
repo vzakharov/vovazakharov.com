@@ -14,6 +14,7 @@ import {
   type Aim,
   type Answered,
   askedOf,
+  isBurning,
   isReady,
   type MatchOrder,
   type Player,
@@ -132,9 +133,9 @@ export function worldHand(
       }
       return { says: tag.on === 'arson' ? 'light' : 'take' };
     }
-    return match !== null && isReady(match) && !aimed
-      ? { says: 'strike' }
-      : null;
+    if (match === null || aimed) return null;
+    if (isReady(match)) return { says: 'strike' };
+    return isBurning(match) ? { says: 'burn' } : null;
   };
 
   return {

@@ -20,7 +20,8 @@
   },
   "matches": {
     "take": "Press E to take it",
-    "strike": "Press E to light the match",
+    "strike": "Press E to light the match, {away} to put it back",
+    "burn": "Press {away} to throw it away",
     "light": "Press E to set on fire",
     "short": "More than you have",
     "tags": {
@@ -61,7 +62,12 @@
     "matches": {
       "take": "Tap to take it",
       "light": "Tap to set on fire",
-      "strike": "Tap to light the match"
+      "strike": "Tap to light the match {away}",
+      "burn": "{away}",
+      "away": {
+        "strike": "Put it back",
+        "burn": "Throw it away"
+      }
     },
     "door": {
       "open": "Tap to open the door"

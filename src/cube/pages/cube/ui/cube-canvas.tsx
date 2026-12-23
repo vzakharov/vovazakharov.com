@@ -36,6 +36,7 @@ import { useAccount } from './use-account';
 import { useDying } from './use-dying';
 import { useInventory } from './use-inventory';
 import { usePurchase } from './use-purchase';
+import { usePutAway } from './use-put-away';
 import { useTold, world } from './use-world';
 import { Veil } from './veil';
 import { walk } from './walk';
@@ -140,6 +141,7 @@ export function CubeCanvas({
   const lotsRef = useRef<Lots>({ sold, viewer });
   const purchase = usePurchase(denials);
   const sceneRef = useRef<Walk | null>(null);
+  const putAway = usePutAway(sceneRef, isHeld);
   /** The walk under way: from `start`, or, given none, from its URL. */
   const [visit, setVisit] = useState<{ start: Start | null }>({ start: null });
   // Stable, so the meter's window does not restart on every render here.
@@ -333,6 +335,7 @@ export function CubeCanvas({
         onAnswer={(said) => {
           sceneRef.current?.answer(said);
         }}
+        onAway={putAway}
       >
         {offer === null ? pressHint(hints, { inReach, atDoor: door, way }) : ''}
       </Hint>

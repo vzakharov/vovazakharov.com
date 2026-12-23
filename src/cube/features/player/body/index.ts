@@ -18,9 +18,11 @@ export { plantedHoled, plantedHoledOf } from './model/holed';
 export { lighting, outOf, putTo } from './model/lighting';
 export { gazeOf, glimpse, type Look, spanOf } from './model/look';
 export {
-  burntOf,
+  type Burnt,
   canLight,
+  flickOf,
   type InHand,
+  isBurning,
   isReady,
   matchAfter,
   strokeOf,
@@ -64,6 +66,15 @@ export {
   reachFor,
   taking,
 } from './model/take';
+export {
+  type Flight,
+  flightOf,
+  letGoOf,
+  SMOKE_HANGS,
+  type Thrown,
+  thrownAfter,
+  type WithThrown,
+} from './model/thrown';
 export { type View, viewOf } from './model/view';
 export { plantedWalls } from './model/walls';
 export { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';

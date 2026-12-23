@@ -5,6 +5,7 @@ import { minus, times, type Vec3 } from '@/cube/entities/world';
 import { bearing, footAt, gazeAt, gazeBetween } from './arm';
 import { NO_CUES } from './cue';
 import { rise } from './ease';
+import { flicked } from './match';
 import type { Acting, Player } from './player';
 import type { Input } from './step';
 
@@ -37,6 +38,7 @@ export function putTo(player: Player, chest: Vec3): Lighting {
       elevation,
       aim: gazeAt(pose, to),
       to,
+      caught: false,
     },
     cues: NO_CUES,
   };
@@ -54,8 +56,9 @@ export function outOf({ stage, actFor: t }: Lighting['act']): number {
  * A body lighting a mannequin, `dt` seconds on, its feet rooted from the press
  * until its hand is back, and its gaze on the mannequin: its match is struck
  * if it was not lit, put to the mannequin and held there until `input` has the
- * world's answer, whatever that is, and taken back. One that goes out on the
- * way, or never lights, is taken back at once.
+ * world's answer, whatever that is, and taken back, to be thrown away once the
+ * mannequin has caught. One that goes out on the way, or never lights, is
+ * taken back at once.
  */
 export function lighting(
   player: Lighting,
@@ -63,13 +66,18 @@ export function lighting(
   dt: number,
 ): Player {
   const { pose, act, match } = player;
-  const { stage, actFor, aim, yaw, elevation } = act;
+  const { stage, actFor, aim, yaw, elevation, caught } = act;
   const t = actFor + dt;
-  if (stage === 'withdrawing' && t >= CARRY_TIME) {
-    return { ...player, act: null, cues: NO_CUES };
-  }
   if (match === null || match.state === 'out') {
     return { ...player, act: null, cues: NO_CUES };
+  }
+  if (stage === 'withdrawing' && t >= CARRY_TIME) {
+    return {
+      ...player,
+      act: null,
+      match: caught ? flicked(match) : match,
+      cues: NO_CUES,
+    };
   }
   const isLit = match.state === 'lit';
   const next =
@@ -96,6 +104,7 @@ export function lighting(
             ...pick(moved, 'yaw', 'elevation'),
             stage: next,
             actFor: 0,
+            caught: next === 'withdrawing' && told === 'done',
           },
     cues: NO_CUES,
   };

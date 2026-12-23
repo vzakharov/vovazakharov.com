@@ -50,7 +50,13 @@ export {
 export { jumpOdds } from './model/jump-odds';
 export { landingsSeen } from './model/landing';
 export { loft, type Ring } from './model/loft';
-export { MATCH, type MatchAt, matchAt, matchQuads } from './model/match';
+export {
+  burningAt,
+  MATCH,
+  type MatchAt,
+  matchAt,
+  matchQuads,
+} from './model/match';
 export {
   lyingAt,
   MATCHBOX,

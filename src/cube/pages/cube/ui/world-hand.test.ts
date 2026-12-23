@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { matchPriceOf } from '@/cube/entities/world';
-import { type Aim, arrivedOn, standingAt } from '@/cube/features/player';
+import {
+  type Aim,
+  arrivedOn,
+  type Player,
+  standingAt,
+} from '@/cube/features/player';
 
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import { NOBODY_SIGNED_IN } from '../lib/nobody';
@@ -68,5 +73,52 @@ describe('worldHand by a matchbox', () => {
     assert.deepEqual(poor.line(), { says: 'short' });
     assert.equal(poor.press(), false);
     assert.equal(rich.asked() + poor.asked(), 0);
+  });
+});
+
+/** The line a hand shows with a match `over` a fresh one held up in it, at `aim`. */
+const lineWith = (
+  over: Partial<NonNullable<Player['match']>>,
+  aim: Aim | null = null,
+) => {
+  let line: unknown = null;
+  const hand = worldHand(
+    { ...NOBODY_SIGNED_IN, ...holding(0) },
+    (prompt) => {
+      line = prompt?.line;
+    },
+    () => {
+      assert.fail('asked for an account');
+    },
+  );
+  const match = {
+    state: 'fresh',
+    stateFor: 1,
+    caughtFor: 0,
+    burnt: 0,
+    flickedFor: null,
+    handsUp: 1,
+    away: false,
+    ...over,
+  } as const;
+  hand.follow({ ...PLAYER, match }, aim);
+  return line;
+};
+
+describe('worldHand with a match in the hands', () => {
+  it('says how to strike a fresh one, and how to be done with a burning one', () => {
+    assert.deepEqual(lineWith({}), { says: 'strike' });
+    assert.deepEqual(lineWith({ state: 'lit' }), { says: 'burn' });
+  });
+
+  it('says nothing of one on its way out of the hands, or beside a door', () => {
+    assert.equal(lineWith({ away: true }), null);
+    assert.equal(lineWith({ state: 'lit', flickedFor: 0.1 }), null);
+    assert.equal(lineWith({ state: 'thrown', away: true }), null);
+    const door: Aim = {
+      at: 'door',
+      door: { ...ROOM, isEast: true, toward: 1, openFor: 0, shutAt: null },
+    };
+    assert.equal(lineWith({ state: 'lit' }, door), null);
   });
 });
