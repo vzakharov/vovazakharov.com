@@ -79,3 +79,7 @@ And how that one ended, his verdict on the attack as one motion:
 > (apparently the portal switched or whatever), and then I heard steps, didn't
 > figure out where it was and it lounged and I was scared shitless. Successs, I
 > guess
+
+On the finder's button counting down to its next room:
+
+> what does "next one in..." means? can't it always find it?
