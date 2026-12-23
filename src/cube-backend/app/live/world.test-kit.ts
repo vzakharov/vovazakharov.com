@@ -35,7 +35,7 @@ export const idOf = (fill: number): string =>
   base64url(new Uint8Array(32).fill(fill));
 
 /** Whom the session of the player of public ID `id` is for. */
-export const bearerOf = (publicId: string): Bearer => ({
+const bearerOf = (publicId: string): Bearer => ({
   publicId,
   mark: base64url(new TextEncoder().encode(publicId.slice(0, 32))),
 });

@@ -19,7 +19,7 @@ export type WithGift = {
 };
 
 /** When the next gift may come, for a player who has had a month's; else null. */
-export type WithGiftsFrom = { giftsFrom: number | null };
+type WithGiftsFrom = { giftsFrom: number | null };
 
 /** All a page has been told of the world. */
 export type Told = WithGift &
