@@ -42,6 +42,8 @@ export type Hearing = CanDispose & {
   footfall: (cue: SoundCue) => void;
   /** A frame's cues, of the body now at `at`. */
   body: (cues: readonly Cue[], at: Whereabouts) => void;
+  /** Takes when the match in hand was struck, or null once it is not lit. */
+  match: (at: number | null) => void;
   /** A frame's share of the outside, for an eye at `at` at `nowMs` since the epoch. */
   outside: (at: Whereabouts, nowMs: number) => void;
   /**
@@ -121,6 +123,7 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
   const played = new Map<string, number>();
   /** When the outside was last read, on the page's own clock. */
   let outsideRead = -Infinity;
+  let struckAt: number | null = null;
   /** Whether the last shrink said was the first. */
   let afterFirst = false;
 
@@ -150,8 +153,11 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
         }
       }
     },
+    match: (at) => {
+      struckAt = at;
+    },
     outside: (at, nowMs) => {
-      if (isOutside(at)) following.hear(NO_BODIES, nowMs);
+      if (isOutside(at)) following.hear({ ...NO_BODIES, struckAt }, nowMs);
       const tick = performance.now();
       if (tick - outsideRead < OUTSIDE_EVERY) return;
       outsideRead = tick;
@@ -190,6 +196,7 @@ export function hear(canvas: HTMLCanvasElement): Hearing {
             bodies.map(({ at }) => at),
             nowMs / 1000,
           ),
+          struckAt,
         },
         nowMs,
       );

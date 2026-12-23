@@ -58,8 +58,6 @@ const ears = (length: number): Ears => [
   new Float32Array(length),
 ];
 
-const NO_BODIES: HeardBodies = { beings: [], showers: [] };
-
 /** `dry` through a room whose answer is `answer`, scaled as a browser scales it. */
 function through(dry: Float32Array, answer: Float32Array): Float32Array {
   const size = 2 ** Math.ceil(Math.log2(dry.length + answer.length));
@@ -261,32 +259,15 @@ export async function heardIn(scene: BodyScene): Promise<Ears> {
   const frames = Math.ceil(scene.seconds * FRAMES);
   const length = frames * step;
   const { out, sends, hushes, following, advance } = mixer(length);
-  let muted = true;
-  const silent = mixer(0).following;
-  const bodies = bodiesHeard(
-    {
-      follow: (strands) => (muted ? silent : following).follow(strands),
-      hush: (left) => {
-        if (!muted) following.hush(left);
-      },
-    },
-    mannequinCries(RATE),
-  );
-  // Once through unheard, so every sound is made; the page makes them as it goes.
+  const bodies = bodiesHeard(following, mannequinCries(RATE));
   await inTurn(
-    Array.from({ length: 4 * scene.seconds }, (_, n) => n / 4),
+    Array.from({ length: frames }, (_, frame) => frame * FRAME),
     async (t) => {
       bodies.hear(scene.at(t), EPOCH + t * 1000);
       await allMade();
+      advance(step);
     },
   );
-  bodies.hear(NO_BODIES, EPOCH);
-  muted = false;
-  for (let frame = 0; frame < frames; frame += 1) {
-    const t = frame * FRAME;
-    bodies.hear(scene.at(t), EPOCH + t * 1000);
-    advance(step);
-  }
   bodies.dispose();
   for (const [at, cue] of scene.cues ?? []) {
     const { loudness, reverb } = voicedOf(cue, 1);

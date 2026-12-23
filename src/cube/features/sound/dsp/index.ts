@@ -8,9 +8,10 @@ export {
   ringing,
   sampled,
   samplesIn,
+  sampling,
   type Sounding,
   type Struck,
   swell,
 } from './lib/dsp';
 export { folded, heardAt, type Loop, turning, whole } from './lib/loop';
-export { atOnce, isWhole, piecework } from './lib/piecework';
+export { atOnce, deferred, isWhole, piecework } from './lib/piecework';

@@ -1,6 +1,6 @@
 import type { Seeded } from '@/kernel/shared/typings';
 
-import { among, type Dice, diceOf, type Some } from './chance';
+import { among, type Dice, diceOf, type Some, span } from './chance';
 
 /**
  * What the sound starts as: a throat's pulses; breath alone; a buzzer's
@@ -54,8 +54,6 @@ export const HUMAN_TO = 49;
 const TIRED_BY = 40;
 
 const INHUMAN: Some<Source> = ['buzz', 'whistle', 'whisper', 'whistle'];
-
-const span = (lo: number, hi: number, draw: number) => lo + (hi - lo) * draw;
 
 /** A voice that was never a throat, rolled for its floor. */
 const inhuman = (dice: Dice): Timbre => ({
@@ -127,21 +125,20 @@ const someone = (n: number, dice: Dice): Timbre => {
 };
 
 /**
- * The voice of the mannequin rolled from `seed`, the same on whatever floor it
- * has run to: a high tight throat, hollow-headed, and torn.
+ * The voice of the mannequin rolled from `seed` when it is not screaming: a
+ * man's, hoarse from it.
  */
 export function mannequinVoice(seed: number): Voice {
   const dice = diceOf(seed);
-  const high = dice('mannequin/pitch');
   return {
     source: 'throat',
-    hertz: span(210, 350, high),
-    tract: span(1.05, 1.4, dice('mannequin/tract')),
+    hertz: span(105, 145, dice('mannequin/pitch')),
+    tract: span(0.94, 1.02, dice('mannequin/tract')),
     tempo: span(1, 1.2, dice('mannequin/pace')),
-    airy: span(0.05, 0.25, dice('mannequin/breath')),
+    airy: span(0.2, 0.45, dice('mannequin/breath')),
     lilt: 1,
     unsteady: 1,
-    rough: span(0.35, 0.8, dice('mannequin/rough')),
+    rough: span(0.15, 0.4, dice('mannequin/rough')),
     piped: false,
     seed,
   };

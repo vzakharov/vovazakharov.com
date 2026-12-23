@@ -167,6 +167,17 @@ export const BODY_SCENES: Record<string, BodyScene> = {
       [12.6, { kind: 'gift' }],
     ],
   },
+  match: {
+    told: 'a match struck, burning its fifteen seconds and going out by itself',
+    seconds: 18,
+    room: CARPETED,
+    at: (t) => ({
+      beings: [],
+      showers: [],
+      struckAt: t < 0.5 ? null : EPOCH + 500,
+    }),
+    cues: [[0.5, { kind: 'strike', catches: true }]],
+  },
   crowd: {
     told: 'sixteen on fire at once, the nearest at arm’s length: the loudest it gets',
     seconds: 8,
