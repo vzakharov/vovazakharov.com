@@ -13,15 +13,13 @@ import {
 import { circle, fill, glow, letter, stroke, thin } from './brush';
 import type { Look } from './look';
 
-/** How long you wait at a neuron before the picture says so, in seconds, and before it says how to get out. */
+/** How long you wait at a neuron before the picture says so, in seconds. */
 const TOLD_AFTER = 0.25;
-const TOLD_THE_WAY_AFTER = 0.9;
 
 /** What stands under a racer: who it is before the race, and what holds you up during it. */
 function captionOf(race: Race, { who, waited, column }: Rider, { says }: Look) {
   if (race.phase === 'ready') return says[who];
   if (who !== 'you') return '';
-  if (waited > TOLD_THE_WAY_AFTER) return says.goBack;
   return waited > TOLD_AFTER && runOf(column) === 0 ? says.waiting : '';
 }
 

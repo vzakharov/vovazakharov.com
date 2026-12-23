@@ -62,7 +62,6 @@ export function mountStage({
     '(pointer: coarse) and (orientation: portrait) and (max-width: 700px)',
   );
   const dark = globalThis.matchMedia('(prefers-color-scheme: dark)');
-  const touch = globalThis.matchMedia('(pointer: coarse)').matches;
   const { fog: fogInk } = PALETTES[onPaper ? 'paper-light' : 'night'];
   const fog = fogInk === null ? null : fogBank(fogInk);
 
@@ -83,7 +82,7 @@ export function mountStage({
     labelFont: getComputedStyle(canvas).fontFamily,
     numbersAt: low.matches ? 32 : 42,
     progressAt: low.matches ? 14 : 20,
-    says: touch ? LETTERING.touch : LETTERING.keys,
+    says: LETTERING,
   });
 
   let race = newRace(measure(), anyRace());

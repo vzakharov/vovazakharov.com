@@ -20,11 +20,10 @@ export {
   setMidway,
   setTraffic,
   shareOfRun,
+  sharesStrand,
   steer,
   TICK,
   type Told,
-  turnBack,
   type WithTaste,
   type WithTraffic,
-  YOUR_PLACE,
 } from './rulebook';

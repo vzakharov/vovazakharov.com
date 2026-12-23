@@ -26,9 +26,10 @@ export function HowItWorks() {
         neuron fires down every one at once, so look at where they lead.
       </p>
       <p>
-        You can change your mind about the next wire while you wait. If you get
-        stuck, press ← or click behind yourself to ride back and pick another
-        way. You don’t queue twice at the same neuron.
+        You can change your mind about the next wire while you wait, and you are
+        never kept long. A dotted arc comes round the ring the other way, and
+        when the two meet you go, whether or not the neuron has fired. That arc
+        is your patience and no charge, so the neuron sends nothing for it.
       </p>
     </section>
   );

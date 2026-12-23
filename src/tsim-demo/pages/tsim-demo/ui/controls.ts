@@ -2,13 +2,7 @@ import type { CanDispose } from '@/kernel/shared/typings';
 
 import type { Ordinate, Point } from '@/scene/shared/lib/plane';
 
-import {
-  jump,
-  type Race,
-  steer,
-  turnBack,
-  YOUR_PLACE,
-} from '@/tsim-demo/entities/race';
+import { jump, type Race, steer } from '@/tsim-demo/entities/race';
 
 export type Steered = {
   /** The race as it now is: a new one takes its place each time you start over. */
@@ -48,13 +42,6 @@ export function bindControls(
   let rested: Point | null = null;
   let press: (Ordinate & { at: number }) | null = null;
 
-  /** While you wait, a click behind you turns you back. Any other click jumps. */
-  const poke = ({ clientX }: PointerEvent) => {
-    const { you, view } = race();
-    const x = clientX - canvas.getBoundingClientRect().left;
-    if (you.waited > 0 && x < view.across * YOUR_PLACE - 14) turnBack(you);
-    else jump(you);
-  };
   const setThrottle = () => {
     const { steering } = race();
     const hurry = down.has('ArrowRight');
@@ -85,7 +72,7 @@ export function bindControls(
     if (race().phase !== 'on') return;
     if (event.pointerType !== 'mouse') {
       press = { at: event.timeStamp, y: event.clientY };
-    } else if (event.button === 0) poke(event);
+    } else if (event.button === 0) jump(race().you);
   };
   const onUp = (event: PointerEvent) => {
     if (
@@ -93,7 +80,7 @@ export function bindControls(
       event.timeStamp - press.at < TAP_MS &&
       Math.abs(event.clientY - press.y) < TAP_PX
     ) {
-      poke(event);
+      jump(race().you);
     }
     press = null;
   };
@@ -123,8 +110,6 @@ export function bindControls(
       steer(race(), step);
     }
     if (key === ' ') jump(you);
-    if (key === 'ArrowLeft') turnBack(you);
-    if (key === 'ArrowRight') you.goingBack = false;
   };
   const onKeyUp = ({ key }: KeyboardEvent) => {
     down.delete(key);

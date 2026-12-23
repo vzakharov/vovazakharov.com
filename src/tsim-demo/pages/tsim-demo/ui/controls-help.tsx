@@ -13,7 +13,7 @@ export function ControlsHelp() {
         <b>Drag</b> to steer and <b>tap</b> to jump over a spike.
       </span>{' '}
       White spikes you jump over help you through the next neuron, black ones
-      hold it shut.
+      keep you there.
     </>
   );
 }

@@ -13,12 +13,16 @@ import {
   type Race,
   ringAt,
   standing,
+  waitedShare,
   waitsAt,
 } from '../../rulebook';
 import { circle, fill, glow, letter, stroke, thin } from './brush';
 import type { Look } from './look';
 
 const FULL_TURN = Math.PI * 2;
+
+/** A dash and a gap, in pixels, which round caps turn into dots. */
+const WAITED_DOTS = [0.5, 6];
 
 /** Part of a ring, from its top on round, as shares of the whole. */
 function arc(
@@ -42,7 +46,7 @@ function paintNeuron(
   i: number,
   at: readonly [number, number],
 ) {
-  const { you } = race;
+  const { you, friend } = race;
   const ring = ringAt(race, column, i);
   const yours = waitsAt(you, column, i);
   const radius = yours ? 17 : 7 + 8 * busyness(race, column, i);
@@ -59,6 +63,15 @@ function paintNeuron(
     arc(brush, at, radius, level, Math.min(1, level + ring.lost));
     stroke(brush, palette.lost, 3.5);
   }
+  // What waiting makes up for comes round the other way to meet the charge,
+  // dotted because it is none.
+  brush.setLineDash(WAITED_DOTS);
+  for (const rider of [friend, you]) {
+    if (!waitsAt(rider, column, i)) continue;
+    arc(brush, at, radius, 1 - Math.min(1, waitedShare(rider)), 1);
+    stroke(brush, palette[rider.who], 3.5);
+  }
+  brush.setLineDash([]);
   if (yours) return;
   const { core, rim } =
     kindAt(race, column, i) > 0 ? palette.white : palette.black;

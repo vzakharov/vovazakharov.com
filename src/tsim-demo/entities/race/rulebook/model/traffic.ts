@@ -244,9 +244,6 @@ export function fill(race: Race, column: number, i: number, much: number) {
   }
 }
 
-/** How far behind the racers the rings and kinds stay as they were, in case one rides back. */
-const KEPT_COLUMNS = 60;
-
 /** A column no spike is ever in, for those that have arrived. */
 const GONE = -9;
 
@@ -309,7 +306,7 @@ export function flow(race: Race) {
     }
   }
   for (const column of race.rings.keys()) {
-    if (column < hidden - KEPT_COLUMNS) {
+    if (column < hidden - 1) {
       race.rings.delete(column);
       race.kinds.delete(column);
     }

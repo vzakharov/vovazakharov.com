@@ -5,14 +5,7 @@ import { sure } from './chance';
 import type { Frame } from './frame';
 import { buildNet } from './net';
 import type { Gate, Race, Rider, Who, WordColumn } from './race-state';
-import {
-  gather,
-  heightOf,
-  meetSpikes,
-  newRider,
-  ride,
-  turnBack,
-} from './riding';
+import { gather, heightOf, meetSpikes, newRider, ride } from './riding';
 import { raceRolls } from './rolls';
 import { changeLane } from './steering';
 import {
@@ -170,7 +163,6 @@ function tick(race: Race) {
 
   const [before] = spotNow(race, you);
   const from = you.column;
-  if (friend.waited > 2 && !friend.shunned) turnBack(friend);
   for (const rider of [you, friend]) {
     ride(race, rider, () => finish(race, rider));
     if (isOver(race)) return;

@@ -1,4 +1,3 @@
-import { pick } from '@/kernel/shared/lib/collections';
 import type { WithColumn, WithSource } from '@/kernel/shared/typings';
 
 import { clamp } from '@/scene/shared/lib/ease';
@@ -21,28 +20,23 @@ const fan = (race: Race, column: number, source: number): Wire[] =>
 /**
  * The wire you will leave a neuron by: the one picked with the keys, else the
  * last one up or down while a key is held, else the one that ends nearest to
- * the pointer, else the thickest. The wire you have just come back on is
- * offered again only if you pick it.
+ * the pointer, else the thickest.
  */
 export function nextWire(
   race: Race,
   column: number,
   source: number,
 ): Wire | null {
-  const { you, steering } = race;
+  const { steering } = race;
   const wires = fan(race, column, source);
   if (wires.length === 0) return null;
   if (steering.picked && wires.includes(steering.picked))
     return steering.picked;
-  const others = wires.filter(
-    (wire) => wire !== you.shunned && !(you.goingBack && wire === you.wire),
-  );
-  const offered = others.length > 0 ? others : wires;
-  if (steering.held !== 0) return sure(offered.at(steering.held < 0 ? 0 : -1));
+  if (steering.held !== 0) return sure(wires.at(steering.held < 0 ? 0 : -1));
   const { aim } = steering;
-  if (aim === null) return thickest(offered);
+  if (aim === null) return thickest(wires);
   return most(
-    offered,
+    wires,
     (wire) => -Math.abs(heightOfEnd(race, column, wire) - aim),
   );
 }
@@ -50,13 +44,11 @@ export function nextWire(
 /** A place where a wire is chosen: a column, and which neuron or word of it. */
 type Choice = WithColumn & WithSource;
 
-/** The neuron you will next choose a wire at, and the wire as it now stands. */
-export function choiceAhead({ you }: Race): Choice {
-  const { column, wire, goingBack } = you;
-  return goingBack
-    ? { column, ...pick(wire, 'source') }
-    : { column: column + 1, source: wire.target };
-}
+/** The neuron you will next choose a wire at: the one your wire ends at. */
+export const choiceAhead = ({ you }: Race): Choice => ({
+  column: you.column + 1,
+  source: you.wire.target,
+});
 
 export function wireAhead(race: Race): Wire | null {
   const { column, source } = choiceAhead(race);

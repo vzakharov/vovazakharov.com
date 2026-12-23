@@ -4,6 +4,7 @@ import {
   HIT_REACH,
   JUMP_SECONDS,
   LAYERS,
+  LONGEST_WAIT,
   TICK,
   TOP_SPEED,
   WAKE_GAP,
@@ -13,7 +14,7 @@ import { edgeOf, type Wire } from './net';
 import type { Race, Rider, Spike, Who } from './race-state';
 import { nextWire } from './steering';
 import { layerOf, leaving } from './track';
-import { fill, land, neuronAt } from './traffic';
+import { fill, land, neuronAt, ringAt } from './traffic';
 
 export function newRider(who: Who, wire: Wire): Rider {
   return {
@@ -33,10 +34,6 @@ export function newRider(who: Who, wire: Wire): Rider {
     eager: 0,
     trail: [],
     passed: [],
-    path: [],
-    goingBack: false,
-    shunned: null,
-    paidAt: '',
     decisions: 0,
   };
 }
@@ -50,14 +47,8 @@ export function jump(rider: Rider) {
 export const heightOf = ({ leap }: Rider): number =>
   leap ? Math.sin(Math.PI * (1 - leap / JUMP_SECONDS)) * 40 : 0;
 
-/** Rides back along the wire it came by, from a neuron that isn't firing. Real spikes only go forward. */
-export function turnBack(rider: Rider) {
-  if (rider.waited === 0) return;
-  rider.goingBack = true;
-  rider.waited = 0;
-  rider.released = false;
-  rider.speed = 0;
-}
+/** How much of a ring the time a racer has waited makes up for. */
+export const waitedShare = ({ waited }: Rider): number => waited / LONGEST_WAIT;
 
 /** The next draw a racer decides something by. */
 export function whim(race: Race, rider: Rider): number {
@@ -66,54 +57,25 @@ export function whim(race: Race, rider: Rider): number {
   return race.rolled.whims.at({ decision });
 }
 
-/** Leaves the neuron it has come to, or, coming back to one, leaves that again. */
-function board(
-  race: Race,
-  rider: Rider,
-  column: number,
-  source: number,
-  again = false,
-) {
-  if (!again) {
-    if (layerOf(column) === 0) rider.path = [];
-    else rider.path.push(rider.wire);
-  }
+/** Leaves the neuron it has come to. */
+function board(race: Race, rider: Rider, column: number, source: number) {
   rider.column = column;
   rider.along = 0.03;
   rider.waited = 0;
   rider.released = false;
-  rider.goingBack = false;
   if (rider.who === 'you') {
     rider.wire = sure(nextWire(race, column, source));
     race.steering.picked = null;
   } else {
     rider.wire = drawn(
       leaving(race, column, source),
-      (wire) => (wire === rider.shunned ? 0.01 : wire.strands),
+      (wire) => wire.strands,
       whim(race, rider),
     );
   }
-  rider.shunned = null;
   const edge = edgeOf(rider.wire);
   rider.steeringTo = clamp(rider.offMiddle, -edge, edge);
   rider.offMiddle = rider.steeringTo;
-}
-
-/** Comes back to the neuron it left. That one has let it through once, so it doesn't queue there again. */
-function comeBack(race: Race, rider: Rider) {
-  const holdingBack = rider.who === 'you' && race.steering.throttle < 0;
-  const before = holdingBack ? rider.path.pop() : undefined;
-  if (before) {
-    rider.wire = before;
-    rider.passed.pop();
-    rider.column -= 1;
-    rider.along = 0.99;
-    rider.steeringTo = 0;
-    rider.offMiddle = 0;
-  } else {
-    rider.shunned = rider.wire;
-    board(race, rider, rider.column, rider.wire.source, true);
-  }
 }
 
 const caughtBy = (race: Race, rider: Rider): Spike[] =>
@@ -124,12 +86,7 @@ function arrive(race: Race, rider: Rider) {
   const column = rider.column + 1;
   const { target, strands } = rider.wire;
   rider.waited = TICK;
-  // It helps to fill the ring once, or rocking back and forth would fire a stuck neuron.
-  const here = `${String(column)}/${String(target)}`;
-  if (rider.paidAt !== here) {
-    rider.paidAt = here;
-    fill(race, column, target, 0.22 + strands * 0.06);
-  }
+  fill(race, column, target, 0.22 + strands * 0.06);
   for (const spike of caughtBy(race, rider)) {
     spike.caughtBy = null;
     spike.along = 1;
@@ -143,13 +100,10 @@ function arrive(race: Race, rider: Rider) {
  */
 export function ride(race: Race, rider: Rider, finish: () => number | null) {
   rider.slide *= 1 - TICK * 7;
-  if (rider.goingBack) {
-    rider.along += rider.speed * TICK;
-    if (rider.along <= 0) comeBack(race, rider);
-    return;
-  }
   if (rider.waited) {
     rider.waited += TICK;
+    const { fullness } = ringAt(race, rider.column + 1, rider.wire.target);
+    if (fullness + waitedShare(rider) >= 1) rider.released = true;
   } else {
     rider.along = Math.max(0.01, rider.along + rider.speed * TICK);
     for (const [i, spike] of caughtBy(race, rider).entries()) {
@@ -189,8 +143,7 @@ export function gather(rider: Rider, top: number) {
     rider.leap = JUMP_SECONDS;
     rider.eager = 0;
   }
-  const goal = rider.goingBack ? -TOP_SPEED * 0.85 : top;
-  const now = rider.hurt > 0.5 ? Math.sign(goal) * TOP_SPEED * 0.12 : goal;
+  const now = rider.hurt > 0.5 ? TOP_SPEED * 0.12 : top;
   rider.speed += (now - rider.speed) * TICK * 8;
 }
 
@@ -202,17 +155,11 @@ export const sharesStrand = (rider: Rider, spike: Spike): boolean =>
   Math.abs(spike.offMiddle - rider.offMiddle) < 0.6;
 
 /** Whether a racer is just now running into a spike on its own strand. */
-function runsInto(rider: Rider, spike: Spike): boolean {
-  if (
-    !sharesStrand(rider, spike) ||
-    Math.abs(spike.along - rider.along) >= HIT_REACH
-  ) {
-    return false;
-  }
-  return rider.speed < 0
-    ? spike.along < rider.along
-    : spike.along > rider.along && spike.speed < rider.speed;
-}
+const runsInto = (rider: Rider, spike: Spike): boolean =>
+  sharesStrand(rider, spike) &&
+  spike.along > rider.along &&
+  spike.along - rider.along < HIT_REACH &&
+  spike.speed < rider.speed;
 
 /**
  * Only a spike on its own strand can hit a racer, and only if it runs into it.
@@ -240,11 +187,11 @@ export function meetSpikes(race: Race, rider: Rider) {
       rider.eager = 0;
     }
     if (!rider.leap) {
-      rider.hurt = Math.abs(rider.speed) > TOP_SPEED * 1.1 ? 1.9 : 1.1;
+      rider.hurt = rider.speed > TOP_SPEED * 1.1 ? 1.9 : 1.1;
       rider.eager = 0;
       for (const caught of caughtBy(race, rider)) caught.caughtBy = null;
       return;
     }
-    if (!rider.goingBack && spike.kind > 0) spike.caughtBy = rider;
+    if (spike.kind > 0) spike.caughtBy = rider;
   }
 }

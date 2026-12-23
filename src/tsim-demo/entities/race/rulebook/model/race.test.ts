@@ -1,13 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { LAYERS, LIVE_AHEAD, NEURONS, TICK } from '../config/settings';
+import {
+  LAYERS,
+  LIVE_AHEAD,
+  LONGEST_WAIT,
+  NEURONS,
+  TICK,
+} from '../config/settings';
 import { play } from './bot';
 import { type Frame, frameOf } from './frame';
 import { buildNet } from './net';
 import { advance, newRace } from './race';
 import type { Race } from './race-state';
-import { jump, turnBack } from './riding';
+import { jump, ride } from './riding';
 import { steer, wireAhead } from './steering';
 import { layerOf, leaving, wiresFrom } from './track';
 import { kindAt, land, ringAt } from './traffic';
@@ -69,7 +75,6 @@ function watched(frame: Frame, number: string, perFrame: number): Race {
     while (ticks < Math.min(last, at + perFrame) && race.phase === 'on') {
       if (ticks % 90 === 0) jump(race.you);
       if (ticks % 400 === 0) steer(race, ticks % 800 === 0 ? 1 : -1);
-      if (ticks % 1100 === 0) turnBack(race.you);
       const step = Math.min(1, at + perFrame - ticks);
       advance(race, step * TICK);
       ticks += step;
@@ -104,17 +109,16 @@ describe('a race', () => {
   it('never jams, however heavy the traffic', () => {
     for (const traffic of [1, 2, 3]) {
       const race = begun(DESK, '8', traffic);
-      let still = 0;
       let longest = 0;
-      let column = 0;
       for (let i = 0; i < 60 / TICK && race.phase === 'on'; i += 1) {
         play(race, 'any');
         advance(race, TICK);
-        still = race.you.column === column ? still + TICK : 0;
-        ({ column } = race.you);
-        longest = Math.max(longest, still);
+        longest = Math.max(longest, race.you.waited, race.friend.waited);
       }
-      assert.ok(longest < 25, `stuck for ${String(longest)} s`);
+      assert.ok(
+        longest <= LONGEST_WAIT + TICK,
+        `waited for ${String(longest)} s`,
+      );
     }
   });
 
@@ -139,20 +143,25 @@ describe('steering', () => {
     while (you.column === from) advance(race, TICK);
     assert.equal(you.wire, picked);
   });
+});
 
-  it('takes you back to the neuron you left, to pick another way', () => {
+describe('waiting', () => {
+  it('lets you go from a neuron no spike reaches, and leaves its charge alone', () => {
     const race = begun(DESK, '11');
     const { you } = race;
     while (you.column < 3 || you.waited === 0) advance(race, TICK);
+    const ring = ringAt(race, you.column + 1, you.wire.target);
+    ring.fullness = 0;
+    const firedBefore = ring.fired;
     const from = you.column;
-    const left = you.wire;
-    turnBack(you);
-    advance(race, TICK);
-    assert.ok(you.goingBack);
-    while (you.goingBack) advance(race, TICK);
-    assert.equal(you.column, from);
-    assert.equal(you.wire.source, left.source);
-    assert.notEqual(you.wire, left);
+    let waited = 0;
+    // Riding alone moves no spike, so nothing but time is on the racer's side.
+    while (you.column === from) {
+      ({ waited } = you);
+      ride(race, you, () => null);
+    }
+    assert.ok(Math.abs(waited - LONGEST_WAIT) <= TICK * 2);
+    assert.deepEqual([ring.fullness, ring.fired], [0, firedBefore]);
   });
 });
 

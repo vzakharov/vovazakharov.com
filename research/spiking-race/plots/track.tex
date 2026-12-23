@@ -2,10 +2,10 @@
   \node[anchor=north west, inner sep=0] (shot) {\includegraphics[width=15.6cm]{shots/track.\scheme.png}};
   % From here on, the picture runs from (0,0) at its top left to (1,1).
   \begin{scope}[shift={(shot.north west)}, x={(shot.north east)}, y={(shot.south west)}]
-    \node[text=second, anchor=west] at (.199,.468) {you};
+    \node[text=second, anchor=north] at (.168,.424) {you};
     \node[text=first, anchor=east] at (.468,.825) {another racer};
-    \draw[rule] (.099,.249) -- (.099,.115) node[above, inner sep=2pt] {a train of white spikes};
-    \draw[rule] (.846,.345) -- (.892,.222) node[above, inner sep=2pt] {a full ring};
-    \draw[rule] (.667,.612) -- (.657,.835) node[below, inner sep=2pt] {black spikes};
+    \draw[rule] (.139,.236) -- (.139,.095) node[above, inner sep=2pt] {a train of white spikes};
+    \draw[rule] (.100,.718) -- (.100,.835) node[below, inner sep=2pt] {a full ring};
+    \draw[rule] (.920,.588) -- (.900,.835) node[below, inner sep=2pt] {black spikes};
   \end{scope}
 \end{tikzpicture}

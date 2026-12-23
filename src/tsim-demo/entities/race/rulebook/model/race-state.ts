@@ -45,7 +45,7 @@ export type Rider = Riding &
     steeringTo: number;
     /** Seconds spent at the neuron ahead, 0 while riding. */
     waited: number;
-    /** The neuron it waits at has fired. */
+    /** The neuron it waits at has let it go. */
     released: boolean;
     /** Seconds left of a jump, of the rest after it, and of a jump asked for too early. */
     leap: number;
@@ -53,14 +53,8 @@ export type Rider = Riding &
     eager: number;
     /** Where it has just been, in pixels. */
     trail: Array<readonly [number, number]>;
-    /** The neurons it has come through on this run, and the wires to ride back on. */
+    /** The neurons it has come through on this run. */
     passed: Worn[];
-    path: Wire[];
-    goingBack: boolean;
-    /** The wire it has just come back from. */
-    shunned: Wire | null;
-    /** The neuron whose ring it has already helped to fill. */
-    paidAt: string;
     /** How many decisions it has made by chance. */
     decisions: number;
   };

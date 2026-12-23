@@ -18,8 +18,6 @@ export type Look = {
 export type Lettering = Record<Who, string> & {
   layer: string;
   waiting: string;
-  /** What gets you out when a neuron keeps you waiting. */
-  goBack: string;
   fullStop: string;
   comma: string;
 };

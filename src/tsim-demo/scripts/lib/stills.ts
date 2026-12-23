@@ -14,6 +14,7 @@ import {
   PALETTES,
   play,
   type Race,
+  sharesStrand,
   type WithTaste,
 } from '@/tsim-demo/entities/race';
 
@@ -51,25 +52,42 @@ const filling = ({ you, rings }: Race): number =>
 const caught = ({ spikes, you }: Race): number =>
   spikes.filter(({ caughtBy }) => caughtBy === you).length;
 
+/** Whether you are in the air over a black spike on your own strand. */
+const overBlack = ({ you, spikes }: Race): boolean =>
+  you.leap > 0.08 &&
+  spikes.some(
+    (spike) =>
+      spike.kind < 0 &&
+      sharesStrand(you, spike) &&
+      Math.abs(spike.along - you.along) < 0.04,
+  );
+
 const SHOTS: readonly Shot[] = [
   {
     name: 'track',
-    number: '11',
+    number: '60',
     taste: 'any',
     size: [900, 420],
     layer: 235,
     moment: (race) =>
       race.you.column > 2 &&
-      midwire(race) &&
-      lead(race) > 0.5 &&
-      lead(race) < 3,
+      race.you.along > 0.25 &&
+      race.you.along < 0.6 &&
+      overBlack(race) &&
+      lead(race) > 0.7 &&
+      lead(race) < 2.5,
   },
   {
     name: 'waiting',
-    number: '1',
+    number: '9',
     taste: 'busiest',
     size: [420, 330],
-    moment: (race) => race.you.waited > 0.4 && filling(race) > 0.45,
+    // Both arcs of the ring in sight: the charge, and what waiting makes up.
+    moment: (race) =>
+      race.you.column > 3 &&
+      race.you.waited > 0.6 &&
+      filling(race) > 0.42 &&
+      filling(race) < 0.6,
   },
   {
     name: 'wake',
@@ -101,7 +119,6 @@ const SAYS: Lettering = {
   friend: 'the other racer',
   layer: 'layer',
   waiting: '',
-  goBack: '',
   fullStop: 'full stop',
   comma: 'comma',
 };

@@ -19,20 +19,20 @@ import type { Look } from './look';
 
 const PIECES = 22;
 
-/** Draws every strand of a wire, from one place along it to another. */
+/** Draws every strand of a wire, from one place along it on. */
 function strands(
   brush: CanvasRenderingContext2D,
   race: Race,
   column: number,
   wire: Wire,
-  { start = 0, end = 1 } = {},
+  start = 0,
 ) {
   brush.beginPath();
   for (let k = 0; k < wire.strands; k += 1) {
     const offset = k - edgeOf(wire);
     brush.moveTo(...spotOn(race, column, wire, start, offset));
     for (let i = 1; i <= PIECES; i += 1) {
-      const along = start + ((end - start) * i) / PIECES;
+      const along = start + ((1 - start) * i) / PIECES;
       brush.lineTo(...spotOn(race, column, wire, along, offset));
     }
   }
@@ -55,14 +55,7 @@ export function paintWires(
   }
   if (race.phase === 'over') return;
   const { you } = race;
-  const along = alongNow(race, you);
-  strands(
-    brush,
-    race,
-    you.column,
-    you.wire,
-    you.goingBack ? { end: along } : { start: along },
-  );
+  strands(brush, race, you.column, you.wire, alongNow(race, you));
   stroke(brush, palette.you, 2);
   const next = wireAhead(race);
   if (next) {
@@ -72,12 +65,8 @@ export function paintWires(
 }
 
 /** Whether you will run into it if you neither jump nor steer away. */
-function inYourWay({ you }: Race, spike: Spike): boolean {
-  return (
-    sharesStrand(you, spike) &&
-    (you.goingBack ? spike.along < you.along : spike.along > you.along)
-  );
-}
+const inYourWay = ({ you }: Race, spike: Spike): boolean =>
+  sharesStrand(you, spike) && spike.along > you.along;
 
 const LONG = 16;
 

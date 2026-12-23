@@ -26,6 +26,13 @@ export const PACE = 0.46;
 /** How long a jump lasts, in seconds. */
 export const JUMP_SECONDS = 0.27;
 
+/**
+ * The longest a neuron keeps a racer, in seconds. The time spent waiting counts
+ * towards its ring for that racer alone, as no charge: the neuron neither fires
+ * sooner nor sends anything for it.
+ */
+export const LONGEST_WAIT = 2.5;
+
 /** The most of a ring one spike fills or empties. */
 export const MOST_OF_A_RING = 0.8;
 
