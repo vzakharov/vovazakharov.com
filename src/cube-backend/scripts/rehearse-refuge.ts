@@ -107,6 +107,7 @@ await rehearsed(async (rig) => {
     await shoot(other, `it-backs-off-${String(after)}-seen-by-another`);
   });
   await page.release('KeyW');
+  await other.leave();
   assert.deepEqual(await newsOf(page, 'death'), []);
 
   // The match out, a step at it sets it off. A frame counts for a tenth of a
@@ -114,7 +115,7 @@ await rehearsed(async (rig) => {
   await once(
     async () =>
       page.evaluate(
-        "!document.body.textContent.includes('to throw it away')",
+        "!document.body.innerText.includes('to throw it away')",
         z.boolean(),
       ),
     'The match never went out',

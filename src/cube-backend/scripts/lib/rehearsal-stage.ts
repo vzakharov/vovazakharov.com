@@ -155,24 +155,24 @@ export async function minuteOn(
   { hurry, worldNow }: Clocked,
   pages: readonly PlayerPage[],
 ): Promise<void> {
-  const heard = await Promise.all(
-    pages.map(async (page) => (await page.heard()).length),
+  const welcomes = await Promise.all(
+    pages.map(async (page) => (await newsOf(page, 'welcome')).length),
   );
   await hurry(worldNow() + 60_000, 1);
   await Promise.all(
     pages.map(async (page, index) =>
-      once(
-        async () =>
-          (await page.heard())
-            .slice(heard[index])
-            .some(
-              (said) =>
-                'id' in said &&
-                said.id.startsWith('being:') &&
-                said.pose !== null,
-            ),
-        'A page never heard of it again',
-      ),
+      once(async () => {
+        const heard = await page.heard();
+        const last = heard.findLastIndex(
+          (said) => 'news' in said && said.news === 'welcome',
+        );
+        return (
+          (await newsOf(page, 'welcome')).length > (welcomes[index] ?? 0) &&
+          heard
+            .slice(last)
+            .some((said) => 'id' in said && said.id.startsWith('being:'))
+        );
+      }, 'A page never heard of it again'),
     ),
   );
   await hurry(worldNow(), SLOWLY);

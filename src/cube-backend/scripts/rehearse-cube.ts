@@ -205,7 +205,11 @@ await rehearsed(async (rig) => {
   );
   await hurry(worldNow(), SLOWLY);
   await absent.standAt(left);
-  await shoot(absent, 'the-death-that-waited');
+  const opened = worldNow();
+  await inTurn([0, 400, 800, 6000], async (after) => {
+    await until(opened + after);
+    await shoot(absent, `the-death-that-waited-${String(after)}`);
+  });
   const [first] = await absent.heard();
   const [death] = await newsOf(absent, 'death');
   say(`first it hears ${JSON.stringify(first)}, then ${JSON.stringify(death)}`);
