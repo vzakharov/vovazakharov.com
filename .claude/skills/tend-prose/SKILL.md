@@ -203,15 +203,28 @@ state of the code — the state before the branch, or a step inside it. Tells:
   the diff.
 
 The test: **would this sentence still be true and useful to someone reading the
-final code a year from now, with no memory of the edit?** If it only informs
-"what changed", it's narration.
+final code a year from now, with no memory of the edit or of the conversation
+behind it?** If it only informs "what changed", it's narration.
 
-**The special case is narration against an intermediate step inside the
+**One special case is narration against an intermediate step inside the
 branch.** In shipped prose it is the same defect as the rest of the lens. It
 earns a name because it is the half that survives in the documents Step 4
 excludes: a commit body is _meant_ to narrate the branch against the state
 before it, and still has no business reporting what a draft became on the way
 there (`@.claude/skills/squash-message/SKILL.md` owns that pass).
+
+**The other is the curse of knowledge: prose written after a long conversation
+that assumes its reader sat through it.** Tells:
+
+- A term used before it is introduced, or one coined in the chat.
+- A verdict missing its object — "protecting the model", from what?
+- A premise the argument runs on and never states.
+- One word carrying two meanings, or two words carrying one.
+
+Read the whole piece for it, since a term's first use may sit in a line the diff
+never touched. Its author cannot see it from inside, so hand a piece outsiders
+will read to a subagent that gets the text and no history, and ask what it could
+not follow.
 
 ### Lens 3 — is it bloat?
 
@@ -315,6 +328,9 @@ result rather than the history.
 - **Keep** genuine forward-references to still-pending work (e.g. "§F2 is
   deferred") and durable rationale phrased in the present ("kept in sync by hand
   because…"). These are contracts, not changelog.
+- **Supply what the reader lacks**, for the curse of knowledge: define the term
+  where it first appears, state the premise, or say what the shorthand stands
+  for.
 
 **Bloat:**
 
