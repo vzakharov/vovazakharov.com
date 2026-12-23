@@ -1,0 +1,304 @@
+{
+  "total": {
+    "inputTokens": 64822,
+    "cacheWrite5mTokens": 351213,
+    "cacheWrite1hTokens": 1000738,
+    "cacheReadTokens": 19140229,
+    "outputTokens": 262024,
+    "thinkingTokens": 95666,
+    "responses": 106,
+    "costUsd": 19.035888019999998
+  },
+  "estimate": {
+    "at": "2026-12-23T15:07:48.067Z",
+    "subjectLine": "fix: answer the operator's review of the shared flight backend",
+    "parts": [
+      {
+        "hours": 9.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Constant-time auth and a room refactor inside a Durable Object race window, a workerd test, a dispatch ref that runs with secrets, and resolution plumbed across YAML, bash, Python and the browser"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "Lifting 30 fps and adding 1440p moves the readback, encoder, pacer and retransmission budgets together, and each needs measuring rather than guessing"
+      },
+      {
+        "hours": 2.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "A docstring sweep over the launcher, sender and guest files is routine once the contracts are known"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-23T15:04:45.401Z",
+    "contextTokens": 152012,
+    "spend": {
+      "inputTokens": 16,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 90739,
+      "cacheReadTokens": 1131839,
+      "outputTokens": 4764,
+      "thinkingTokens": 998,
+      "responses": 9,
+      "costUsd": 1.0476238000000002
+    }
+  },
+  "sessionId": "f06c3164-9ab6-56f6-878a-2027ef12a81c",
+  "branch": "codex/island-flight",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/handle codex/island-flight",
+  "prs": [
+    309
+  ],
+  "url": "https://claude.ai/code/session_01DaohkEh93Wm83p4dxEATWQ",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-23T15:03:37.173Z",
+  "lastResponseAt": "2026-12-23T15:46:37.019Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 144,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 1000738,
+    "cacheReadTokens": 16054696,
+    "outputTokens": 190143,
+    "thinkingTokens": 79183,
+    "responses": 80,
+    "costUsd": 15.020279200000001
+  },
+  "subagents": {
+    "inputTokens": 21,
+    "cacheWrite5mTokens": 351213,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 1683739,
+    "outputTokens": 24554,
+    "thinkingTokens": 16483,
+    "responses": 12,
+    "costUsd": 2.5839767999999994
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 61784,
+      "cacheWrite5mTokens": 351213,
+      "cacheWrite1hTokens": 1000738,
+      "cacheReadTokens": 19083347,
+      "outputTokens": 260422,
+      "thinkingTokens": 95666,
+      "responses": 97,
+      "costUsd": 19.0342144
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 3038,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 56882,
+      "outputTokens": 1602,
+      "thinkingTokens": 0,
+      "responses": 9,
+      "costUsd": 0.00167362
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-23T15:09:15.519Z",
+      "trigger": "auto",
+      "compactedFrom": 317004,
+      "summaryChars": 19422,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/masd.json",
+        "endedAt": "2026-12-23T15:11:45.568Z",
+        "contextTokens": 258717,
+        "spend": {
+          "inputTokens": 10,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 187776,
+          "cacheReadTokens": 879230,
+          "outputTokens": 18584,
+          "thinkingTokens": 10310,
+          "responses": 6,
+          "costUsd": 2.049774
+        }
+      },
+      "rereads": {
+        "calls": 23,
+        "byTool": {
+          "Read": 23
+        },
+        "estimatedTokens": 69192,
+        "estimatedUsd": 0.6813250000000002
+      },
+      "billedUsd": 0.28571219999999997
+    },
+    {
+      "at": "2026-12-23T15:16:36.724Z",
+      "trigger": "auto",
+      "compactedFrom": 310437,
+      "summaryChars": 20680,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/island-backend/app/api/worker.test.ts",
+        "endedAt": "2026-12-23T15:17:09.973Z",
+        "contextTokens": 189016,
+        "spend": {
+          "inputTokens": 6,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 114339,
+          "cacheReadTokens": 364914,
+          "outputTokens": 2981,
+          "thinkingTokens": 1168,
+          "responses": 3,
+          "costUsd": 1.0473388
+        }
+      },
+      "rereads": {
+        "calls": 2,
+        "byTool": {
+          "Read": 2
+        },
+        "estimatedTokens": 9331,
+        "estimatedUsd": 0.11414840000000001
+      },
+      "billedUsd": 0.23397559999999998
+    },
+    {
+      "at": "2026-12-23T15:32:47.897Z",
+      "trigger": "auto",
+      "compactedFrom": 305227,
+      "summaryChars": 23741,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "writing/notes/five-percent-verdicts/codex/island-flight/verdicts.json",
+        "endedAt": "2026-12-23T15:42:39.837Z",
+        "contextTokens": 275567,
+        "spend": {
+          "inputTokens": 32,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 208104,
+          "cacheReadTokens": 3586680,
+          "outputTokens": 45811,
+          "thinkingTokens": 17768,
+          "responses": 17,
+          "costUsd": 3.2985160000000007
+        }
+      },
+      "rereads": {
+        "calls": 13,
+        "byTool": {
+          "Read": 13
+        },
+        "estimatedTokens": 58208,
+        "estimatedUsd": 0.6572875999999999
+      },
+      "billedUsd": 0.3697356
+    },
+    {
+      "at": "2026-12-23T15:45:47.235Z",
+      "trigger": "auto",
+      "compactedFrom": 302859,
+      "summaryChars": 19909,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-23T15:46:37.019Z",
+        "contextTokens": 156078,
+        "spend": {
+          "inputTokens": 12,
+          "cacheWrite5mTokens": 65991,
+          "cacheWrite1hTokens": 88236,
+          "cacheReadTokens": 840848,
+          "outputTokens": 11220,
+          "thinkingTokens": 7344,
+          "responses": 6,
+          "costUsd": 1.4284606
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": 0.540535
+    }
+  ],
+  "telemetry": {
+    "events": 106,
+    "matched": 92,
+    "matchedTableUsd": 17.604256,
+    "matchedEventUsd": 17.604256,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 3038,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 56882,
+        "outputTokens": 1602,
+        "thinkingTokens": 0,
+        "responses": 9,
+        "costUsd": 0.00167362
+      },
+      "compact": {
+        "inputTokens": 61619,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 1344912,
+        "outputTokens": 45725,
+        "thinkingTokens": 0,
+        "responses": 5,
+        "costUsd": 1.4299583999999999
+      }
+    }
+  },
+  "operatorWords": {
+    "chat": 33,
+    "review": 751,
+    "threads": 0
+  },
+  "reviewPosts": {
+    "IC_kwDOQXZBKM8AAAAB0e_-cA": 11,
+    "IC_kwDOQXZBKM8AAAAB3Kp_Mg": 233,
+    "PRR_kwDOQXZBKM8AAAABfoM6pQ": 10,
+    "PRR_kwDOQXZBKM8AAAABftFZvg": 9,
+    "PRRC_kwDOQXZBKM8AAAABKP-RpA": 155,
+    "PRRC_kwDOQXZBKM8AAAABKUC46Q": 180,
+    "PRRC_kwDOQXZBKM8AAAABKUp_wg": 18,
+    "PRRC_kwDOQXZBKM8AAAABKUqIkA": 19,
+    "PRRC_kwDOQXZBKM8AAAABKUqTqA": 5,
+    "PRRC_kwDOQXZBKM8AAAABKUqX6Q": 10,
+    "PRRC_kwDOQXZBKM8AAAABKUqfoQ": 14,
+    "PRRC_kwDOQXZBKM8AAAABKUqzgQ": 16,
+    "PRRC_kwDOQXZBKM8AAAABKUq47w": 9,
+    "PRRC_kwDOQXZBKM8AAAABKUrHJQ": 13,
+    "PRRC_kwDOQXZBKM8AAAABKUrfyA": 8,
+    "PRRC_kwDOQXZBKM8AAAABKUsQNA": 4,
+    "PRRC_kwDOQXZBKM8AAAABKUsYHg": 12,
+    "PRRC_kwDOQXZBKM8AAAABKUszyQ": 14,
+    "PRRC_kwDOQXZBKM8AAAABKVsVTw": 7,
+    "PRRC_kwDOQXZBKM8AAAABLBHKPw": 4
+  },
+  "threadPosts": {},
+  "branchLines": {
+    ".yml": 0,
+    ".gitignore": 3,
+    ".ts": 4747,
+    ".jsonc": 12,
+    ".md": 820,
+    ".json": 22,
+    ".sh": 183,
+    ".py": 1277,
+    "_headers": 7,
+    ".html": 93,
+    ".css": 266,
+    ".tsx": 4,
+    ".scss": 13
+  }
+}
