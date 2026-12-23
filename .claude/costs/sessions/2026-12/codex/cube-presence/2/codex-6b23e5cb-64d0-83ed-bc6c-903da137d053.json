@@ -9,7 +9,25 @@
     "responses": 19,
     "costUsd": 1.2897812
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-23T03:17:50.946Z",
+    "subjectLine": "fix: consolidate sight checks and reproduce a door occlusion bug",
+    "parts": [
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "Reconciling ray sampling with the map visibility test needs shader experience. Ninety minutes allows for a comparison of both implementations and an open-door counterexample."
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "A small fixture with two walkers in one room is enough for a focused visibility check against either side of the door."
+      }
+    ],
+    "comment": null
+  },
   "orientation": null,
   "sessionId": "codex-6b23e5cb-64d0-83ed-bc6c-903da137d053",
   "branch": "codex/cube-presence",
@@ -65,8 +83,20 @@
   ],
   "compactions": [],
   "telemetry": null,
-  "operatorWords": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": null
+  "branchLines": {
+    ".ts": 1379,
+    ".jsonc": 9,
+    ".md": 18,
+    ".yaml": 39,
+    ".scss": 1,
+    ".tsx": 1,
+    ".wgsl": 47
+  }
 }

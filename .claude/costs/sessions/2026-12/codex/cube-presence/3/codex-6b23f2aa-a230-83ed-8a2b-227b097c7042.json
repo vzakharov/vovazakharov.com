@@ -9,7 +9,31 @@
     "responses": 20,
     "costUsd": 1.8504272
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-23T03:17:50.946Z",
+    "subjectLine": "refactor: share cube presence messages and footstep rules",
+    "parts": [
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Duplicated protocol checks span the Worker and browser. A focused review and extraction with compatibility tests takes about ninety minutes."
+      },
+      {
+        "hours": 0.75,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "A short pass over interpolation and pitch must preserve the timing and direction cues at room boundaries."
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "editor",
+        "comment": "A few paragraphs need consistent terms for connection timing, visitors and subscriptions. One edit and comparison with the behavior fits half an hour."
+      }
+    ],
+    "comment": null
+  },
   "orientation": null,
   "sessionId": "codex-6b23f2aa-a230-83ed-8a2b-227b097c7042",
   "branch": "codex/cube-presence",
@@ -65,8 +89,20 @@
   ],
   "compactions": [],
   "telemetry": null,
-  "operatorWords": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": null
+  "branchLines": {
+    ".ts": 1436,
+    ".jsonc": 9,
+    ".md": 18,
+    ".yaml": 39,
+    ".scss": 1,
+    ".tsx": 1,
+    ".wgsl": 47
+  }
 }

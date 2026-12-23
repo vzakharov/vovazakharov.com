@@ -9,7 +9,19 @@
     "responses": 25,
     "costUsd": 1.1368548
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-23T03:17:50.946Z",
+    "subjectLine": "feat: let guests rejoin a flight and switch worlds",
+    "parts": [
+      {
+        "hours": 2.5,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "Reconnects must discard stale callbacks without losing the invitation or extending the lease. Two and a half hours covers retry state, world controls and simulated expiry tests."
+      }
+    ],
+    "comment": null
+  },
   "orientation": null,
   "sessionId": "codex-01a28d6f-a8b4-7e91-b8a0-a1f84a0e41b9",
   "branch": "codex/island-shared-guest",
@@ -59,8 +71,25 @@
   "warnings": [],
   "compactions": [],
   "telemetry": null,
-  "operatorWords": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": null
+  "branchLines": {
+    ".gitignore": 3,
+    ".ts": 3598,
+    ".jsonc": 12,
+    ".md": 321,
+    ".json": 4,
+    ".sh": 175,
+    ".py": 877,
+    "_headers": 7,
+    ".html": 93,
+    ".css": 266,
+    ".tsx": 4,
+    ".scss": 13
+  }
 }

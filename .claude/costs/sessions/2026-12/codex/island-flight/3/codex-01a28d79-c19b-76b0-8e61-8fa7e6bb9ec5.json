@@ -9,7 +9,25 @@
     "responses": 29,
     "costUsd": 2.0051851999999997
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-23T03:17:50.946Z",
+    "subjectLine": "refactor: consolidate flight deadlines and review reconnects",
+    "parts": [
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "The sender, broker and launcher use overlapping deadlines and eligibility rules. Two hours covers the shared definitions and a failure review separating signaling loss from media loss."
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "editor",
+        "comment": "A short pass can align the reconnect and preview instructions with when counters reset and which revision the launcher uses."
+      }
+    ],
+    "comment": null
+  },
   "orientation": null,
   "sessionId": "codex-01a28d79-c19b-76b0-8e61-8fa7e6bb9ec5",
   "branch": "codex/island-flight",
@@ -59,8 +77,26 @@
   "warnings": [],
   "compactions": [],
   "telemetry": null,
-  "operatorWords": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": null
+  "branchLines": {
+    ".yml": 1,
+    ".gitignore": 3,
+    ".ts": 3909,
+    ".jsonc": 12,
+    ".md": 326,
+    ".json": 4,
+    ".sh": 175,
+    ".py": 1121,
+    "_headers": 7,
+    ".html": 93,
+    ".css": 266,
+    ".tsx": 4,
+    ".scss": 13
+  }
 }

@@ -9,7 +9,31 @@
     "responses": 41,
     "costUsd": 3.5901416000000004
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-23T03:17:50.946Z",
+    "subjectLine": "refactor: share reflection bindings and clarify the cost importer",
+    "parts": [
+      {
+        "hours": 1.5,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "The CPU bindings, sampling limits and shader cutoffs must agree across passes. Ninety minutes covers the extraction and shader checks."
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "An hour allows a reviewer to share ledger reads while checking that manual imports preserve dated rates and row annotations."
+      },
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "editor",
+        "comment": "A short edit can make the shader assumptions and the manual import instructions explicit once the contracts are known."
+      }
+    ],
+    "comment": null
+  },
   "orientation": null,
   "sessionId": "codex-6b212f96-4418-83eb-bab9-97418d031075",
   "branch": "codex/island-water",
@@ -65,8 +89,18 @@
   ],
   "compactions": [],
   "telemetry": null,
-  "operatorWords": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": null
+  "branchLines": {
+    ".md": 181,
+    ".py": 356,
+    ".json": 57,
+    ".ts": 585,
+    ".wgsl": 355
+  }
 }

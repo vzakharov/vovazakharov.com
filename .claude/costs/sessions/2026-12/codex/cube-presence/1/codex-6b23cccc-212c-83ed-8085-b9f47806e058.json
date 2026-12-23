@@ -9,7 +9,43 @@
     "responses": 452,
     "costUsd": 38.1177364
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-23T03:17:50.946Z",
+    "subjectLine": "feat: show nearby cube players and localize their footsteps",
+    "parts": [
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "architect",
+        "comment": "Room subscriptions and movement across seams need a visibility model with bounded fan-out. Half a day covers the edge cases and the contract between the Worker and browser."
+      },
+      {
+        "hours": 12.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "The Worker and browser must agree on presence, disconnects and changing rooms. A day and a half allows for socket lifecycle, pruning and both map views."
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "Footstep cues must track movement across room boundaries without doubling sounds. Half a day covers distance, timing and listening from both sides of a seam."
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "Reflected rays must still hit the room behind a nearby player. Three hours covers the shader paths, depth checks and comparison at several angles."
+      },
+      {
+        "hours": 4.0,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "Two controlled clients can exercise doors, floor thresholds, step direction, reconnects and marker sizes in a half-day regression pass."
+      }
+    ],
+    "comment": null
+  },
   "orientation": null,
   "sessionId": "codex-6b23cccc-212c-83ed-8085-b9f47806e058",
   "branch": "codex/cube-presence",
@@ -64,8 +100,19 @@
   ],
   "compactions": [],
   "telemetry": null,
-  "operatorWords": null,
+  "operatorWords": {
+    "chat": 624,
+    "review": 0,
+    "threads": 0
+  },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": null
+  "branchLines": {
+    ".ts": 1448,
+    ".jsonc": 9,
+    ".yaml": 39,
+    ".scss": 1,
+    ".tsx": -37,
+    ".wgsl": 47
+  }
 }

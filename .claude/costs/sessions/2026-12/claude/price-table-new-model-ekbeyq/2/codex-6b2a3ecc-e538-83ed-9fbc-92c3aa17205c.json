@@ -1,0 +1,131 @@
+{
+  "total": {
+    "inputTokens": 521993,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 15699931,
+    "outputTokens": 75010,
+    "thinkingTokens": 16300,
+    "responses": 163,
+    "costUsd": 13.4563164
+  },
+  "estimate": {
+    "at": "2026-12-23T03:17:50.946Z",
+    "subjectLine": "research: test survivor averaging and revise the swarm paper",
+    "parts": [
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "analyst",
+        "comment": "A half day allows a reviewer to separate knowledge of failures from adaptation, check the timing assumptions and compare key claims with the cited experiments."
+      },
+      {
+        "hours": 4.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "The control must reuse each damage mask and preserve existing logs. Half a day covers the paired sweep, table validation and the TeX converter regression."
+      },
+      {
+        "hours": 2.0,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "With pinned dependencies and fixtures, a tester can compare selected traces and check the paper in two themes, narrow and wide layouts, and PDF in two hours."
+      },
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "editor",
+        "comment": "Two hours allows a technical editor to qualify the claims, distinguish the calibration methods and turn the open questions into concrete experiments."
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "A small read-only usage client needs about an hour for thread validation, checkout discovery and a dry run against a temporary ledger."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": null,
+  "sessionId": "codex-6b2a3ecc-e538-83ed-9fbc-92c3aa17205c",
+  "branch": "claude/price-table-new-model-ekbeyq",
+  "cwd": null,
+  "openingPrompt": null,
+  "prs": [
+    316
+  ],
+  "url": null,
+  "operator": null,
+  "firstResponseAt": "2026-12-22T09:12:24.000Z",
+  "lastResponseAt": "2026-12-22T11:48:59.000Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 521993,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 15699931,
+    "outputTokens": 75010,
+    "thinkingTokens": 16300,
+    "responses": 163,
+    "costUsd": 13.4563164
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "gpt-6.3-astra/standard": {
+      "inputTokens": 521993,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 15699931,
+      "outputTokens": 75010,
+      "thinkingTokens": 16300,
+      "responses": 163,
+      "costUsd": 13.4563164
+    }
+  },
+  "warnings": [
+    "ESTIMATED from the Codex transcript. Usage counters were unavailable. All token counts, response counts and USD amounts are estimates. Times use turn boundaries.",
+    "Covers the first five completed turns through 2026-12-22 11:48:59 UTC. Later troubleshooting and ledger work are excluded.",
+    "o200k_base counted approximately 174386 visible input and 58710 visible output tokens. Allowed 800 tokens per image for 9 images and 10000 tokens at the start and after one compaction. Three items were clipped.",
+    "Assumed GPT-6.3 Astra standard rates, 201586 new input tokens, 98% cache reuse of 16020338 repeated tokens and 100 extra output tokens per estimated call. Cache writes priced as ordinary input.",
+    "Modeled context growth across tool actions and turn ends. The same calculation with 95% reuse gives about $17.11."
+  ],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 340,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".json": 38,
+    ".md": 355,
+    ".staged": 434,
+    ".yml": 5,
+    ".gitignore": 3,
+    ".ts": 1718,
+    ".yaml": 277,
+    ".sh": 2,
+    ".tsx": 21,
+    ".tex": 736,
+    ".py": 821,
+    ".txt": 8,
+    ".jsonl": 246,
+    ".svg": 4,
+    ".dat": 108,
+    ".bbl": 196,
+    ".bib": 226,
+    ".scss": 29
+  }
+}
