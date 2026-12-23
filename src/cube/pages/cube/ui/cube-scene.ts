@@ -43,7 +43,7 @@ import { createRenderer, type Renderer } from './renderer';
 /**
  * Draws the cube into `canvas` every animation frame from `options.start`,
  * moving the eye by `options.onFrame` and rebuilding the mesh whenever the
- * eye's room changes or `refresh` says a purchase has.
+ * eye's room changes or `refresh` says the world has.
  */
 export function mountCube(
   canvas: HTMLCanvasElement,
@@ -51,7 +51,7 @@ export function mountCube(
     start,
     others,
     copy,
-    bought,
+    lots,
     altered,
     finds,
     onFrame,
@@ -93,7 +93,7 @@ export function mountCube(
   let movingDrawn = false;
   let renderer: Renderer | null = null;
   const timing = heldTiming(() => renderer);
-  /** Counts purchases, so a mesh built before one is rebuilt. */
+  /** Counts the world's changes, so a mesh built before one is rebuilt. */
   let generation = 0;
   /** Whether the door open shows another floor this instant, not the room behind it. */
   const leadsAway = (): boolean =>
@@ -129,7 +129,7 @@ export function mountCube(
 
   const portals = createPortalView({
     copy,
-    bought,
+    lots,
     finds,
     onError,
     renderer: () => (disposed ? null : renderer),
@@ -146,7 +146,7 @@ export function mountCube(
     key: string,
     opened: Ajar | null,
   ): Promise<void> => {
-    const mesh = await build(target, copy, bought(), opened, null, leadsAway());
+    const mesh = await build(target, copy, lots(), opened, null, leadsAway());
     const off = takenKey();
     const lying = findsNow();
     const scenery = mesh.faces(taken, lying);

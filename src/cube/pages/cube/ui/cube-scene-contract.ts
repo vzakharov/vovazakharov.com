@@ -66,7 +66,7 @@ export type CubeOptions = Building &
 
 /**
  * The play hook's calls, which the page also drives itself; `refresh`, which
- * rebuilds the mesh once a purchase changes what it draws; the GPU's time per
+ * rebuilds the mesh once the world has changed what it draws; the GPU's time per
  * stage, as the renderer gives it; where the eye is, for its map; and its end.
  */
 export type CubeScene = ScenePlay &

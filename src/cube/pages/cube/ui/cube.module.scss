@@ -151,6 +151,38 @@
   touch-action: manipulation;
 }
 
+// The day's cubles, told once near the top and gone by itself.
+.gift {
+  position: fixed;
+  top: 18%;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  transform: translateX(-50%);
+  color: rgb(255 255 255 / 92%);
+  text-align: center;
+  font:
+    600 17px / 1.4 system-ui,
+    sans-serif;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+  pointer-events: none;
+  user-select: none;
+  animation: gift-told 7s ease-in-out forwards;
+}
+
+@keyframes gift-told {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  8%,
+  85% {
+    opacity: 1;
+  }
+}
+
 // The touch screen's controls, laid over the canvas until a drag: two halves,
 // each saying what a drag on it does, letting every touch through.
 .controls {

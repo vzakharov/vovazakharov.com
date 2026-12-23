@@ -10,7 +10,6 @@ import {
   faces,
   type Facet,
   type Facing,
-  type Holdings,
   type HoleOf,
   holesOf,
   type Hung,
@@ -18,7 +17,10 @@ import {
   type InRoomOf,
   isBeyond,
   isSameWall,
+  isSold,
+  isViewers,
   landingsSeen,
+  type Lots,
   type Lying,
   lyingAt,
   matchAt,
@@ -57,8 +59,9 @@ import { FAR } from '../lib/camera';
 import { CUBLES_MARK } from '../lib/cubles-mark';
 import { formatCubles } from '../lib/figures';
 import { pack, type RoomLook, type Scenery } from '../lib/mesh';
+import { shownId } from '../lib/public-id';
 import { roomLooks } from '../lib/room-look';
-import type { Rooms } from '../lib/visitors';
+import type { Rooms } from '../lib/watching';
 import type { Boards } from './board-textures';
 import { hintBoards } from './hint-board';
 import { type Plaques, plaquesAt } from './plaque-board';
@@ -123,8 +126,8 @@ type SignCopy = (typeof COPY)['offer'];
 /** What the signs say, and which rooms they mark as the viewer's. */
 export type Selling = {
   copy: SignCopy;
-  /** The rooms the viewer bought, read on every mesh build. */
-  bought: () => Holdings;
+  /** The rooms bought, and by whom, read on every mesh build. */
+  lots: () => Lots;
 };
 
 /** What a mesh is built by, and where a failure to build it goes. */
@@ -149,26 +152,28 @@ const asPaper = (facets: readonly Facet[], lookOf: LookOf) =>
 
 /**
  * The boards of `signed` in the eye's frame at `pose`, one texture per floor
- * and kind of sign, since a floor's rooms share a price.
+ * and kind of sign, since a floor's rooms share a price, and one per owner of
+ * those `sold`.
  */
 function signBoards(
   pose: Pose,
   signed: readonly Signed[],
-  { signs, sold }: SignCopy,
+  { sold }: Lots,
+  { signs, owned }: SignCopy,
   lookOf: LookOf,
 ): Boards[] {
+  const ownerOf = (room: Room) => sold.get(roomKey(room))?.owner;
   const byBoard = Map.groupBy(
     signed,
-    ({ room, sign }) => `${sign.kind}/${String(room.n)}`,
+    ({ room, sign }) => `${ownerOf(room) ?? sign.kind}/${String(room.n)}`,
   );
   return [...byBoard].flatMap(([id, rooms]) => {
     const [first] = rooms;
     if (first === undefined) return [];
     const { n } = first.room;
     const { kind } = first.sign;
-    const isSold = kind === 'yours';
-    const image = isSold
-      ? () => drawBoard(n, true, signs[kind], sold)
+    const image = isSold(kind)
+      ? () => drawBoard(n, true, owned, shownId(ownerOf(first.room) ?? ''))
       : () =>
           drawBoard(
             n,
@@ -245,7 +250,7 @@ const pastWall = (far: Facing, quads: readonly Quad[]): Quad[] =>
 export async function build(
   pose: Pose,
   copy: SignCopy,
-  bought: Holdings,
+  lots: Lots,
   opened: Ajar | null,
   through: Facing | null = null,
   elsewhere = false,
@@ -259,13 +264,13 @@ export async function build(
   const holeBelow = await holesOf(planted, full.below);
   const holeOf: HoleOf = (room) =>
     room.n > pose.n ? holeBelow(room) : holeAbove(room);
-  const signed = signsSeen(walls, bought, full, holeOf);
+  const signed = signsSeen(walls, lots, full, holeOf);
   const onFloor = new Map(
     signed
       .filter(({ room }) => room.n === pose.n)
       .map(({ room, sign }) => [roomKey(room), sign]),
   );
-  const owns = (room: Room) => bought.has(roomKey(room));
+  const owns = (room: Room) => isViewers(lots, roomKey(room));
   const posts = signed.flatMap(({ room, sign }) =>
     signPost(sign, room, placed(pose, room)),
   );
@@ -321,7 +326,7 @@ export async function build(
         lookOf,
       ),
     boards: [
-      ...signBoards(pose, signed, copy, lookOf),
+      ...signBoards(pose, signed, lots, copy, lookOf),
       ...posterBoards(pose, landingsSeen(walls, full, holeOf), lookOf),
       ...hintBoards(rolled, pose, full, paper),
     ],

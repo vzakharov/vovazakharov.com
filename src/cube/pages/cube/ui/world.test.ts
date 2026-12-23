@@ -1,0 +1,191 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { base64url } from '@/cube/shared/backend-protocol';
+
+import { settled, stoodUp } from './world.test-kit';
+
+const idOf = (byte: number): string => base64url(new Uint8Array(32).fill(byte));
+const ME = { id: idOf(1), session: 'mine' };
+const YOU = idOf(2);
+
+const MOUNT = { at: { u: 1, v: 0.5 }, facing: { u: -1, v: 0 }, onPost: false };
+const sold = (seq: number, room: string, owner: string) => ({
+  about: 'room',
+  seq,
+  room,
+  owner,
+  mount: MOUNT,
+});
+const purse = (seq: number, balance: number) => ({
+  about: 'player',
+  seq,
+  player: ME.id,
+  balance,
+  carries: { matchbox: 1, match: 2 },
+});
+const HERE = { room: '3/1/1', u: 0.5, v: 0.5, eyeAbove: 0.2, scale: 1, yaw: 0 };
+const DEATH = { news: 'death', death: { pose: HERE, by: HERE, at: 5 } };
+
+/** A world whose hello the server has taken. */
+async function welcomed() {
+  const stood = stoodUp(ME);
+  const server = stood.server();
+  server.open();
+  const hello = server.said.at(-1);
+  server.tell({
+    news: 'welcome',
+    player: ME.id,
+    session: 'renewed',
+    gift: 100,
+  });
+  server.tell({
+    news: 'entries',
+    entries: [sold(3, '3/1/1', ME.id), sold(4, '3/0/1', YOU), purse(5, 100)],
+  });
+  server.answer();
+  await settled();
+  return { ...stood, latest: stood.server, server, hello };
+}
+
+describe('the page’s end of the world', () => {
+  it('says hello by its session, keeps the renewed one and reads its purse', async () => {
+    const { world, hello, identity } = await welcomed();
+    assert.deepEqual(hello, {
+      do: 'hello',
+      ask: 1,
+      since: 0,
+      session: 'mine',
+    });
+    assert.deepEqual(identity(), { ...ME, session: 'renewed' });
+    assert.equal(world.purse()?.balance, 100);
+    assert.deepEqual(world.purse()?.carries, { matchbox: 1, match: 2 });
+    assert.deepEqual([...(world.purse()?.holdings.keys() ?? [])], ['3/1/1']);
+    assert.deepEqual([...world.altered().sold.keys()], ['3/1/1', '3/0/1']);
+    assert.equal(world.told().gift, 100);
+    world.thanked();
+    assert.equal(world.told().gift, null);
+  });
+
+  it('keeps the altered world as it was when only a purse changes', async () => {
+    const { world, server } = await welcomed();
+    const before = world.altered();
+    server.tell({ news: 'entries', entries: [purse(6, 40)] });
+    assert.equal(world.purse()?.balance, 40);
+    assert.equal(world.altered(), before);
+  });
+
+  it('answers each ask by its own number, with a denial or none', async () => {
+    const { world, server } = await welcomed();
+    const buying = world.ask({ do: 'buy', room: '3/0/0', mount: MOUNT });
+    const taking = world.ask({ do: 'take', room: '3/0/0' });
+    const [first, second] = server.said.slice(-2).map(({ ask }) => ask);
+    server.tell({ news: 'answer', ask: second, denied: 'no-match' });
+    server.tell({ news: 'answer', ask: first });
+    assert.equal(await buying, null);
+    assert.equal(await taking, 'no-match');
+  });
+
+  it('rejects an ask out of reach, and one the connection is lost under', async () => {
+    const { world } = stoodUp(null);
+    await assert.rejects(world.ask({ do: 'risen' }), /out of reach/);
+    const { world: other, server } = await welcomed();
+    const asking = other.ask({ do: 'take', room: '3/0/0' });
+    server.close();
+    await assert.rejects(asking, /out of reach/);
+  });
+
+  it('refuses to send what is no command', async () => {
+    const {
+      world,
+      server: { said },
+    } = await welcomed();
+    const before = [...said];
+    await assert.rejects(world.ask({ do: 'free', count: 1.5 }));
+    assert.deepEqual(said, before);
+  });
+
+  it('signs out by a session turned away, and knows no purse', async () => {
+    const { world, server, identity } = stoodUp(ME);
+    server().open();
+    server().answer('signed-out');
+    await settled();
+    assert.equal(identity(), null);
+    assert.equal(world.purse(), null);
+  });
+
+  it('says hello again for whoever signs in, dropping the last one’s purse', async () => {
+    const { world, server, signIn } = await welcomed();
+    signIn({ id: YOU, session: 'yours' });
+    assert.equal(world.purse(), null);
+    assert.deepEqual(server.said.at(-1), {
+      do: 'hello',
+      ask: 2,
+      since: 5,
+      session: 'yours',
+    });
+    // A welcome still under way for the last one changes nothing.
+    server.tell({ news: 'welcome', player: ME.id, session: 'late' });
+    assert.equal(world.purse(), null);
+    server.tell({ news: 'welcome', player: YOU, session: 'yours' });
+    assert.deepEqual([...(world.purse()?.holdings.keys() ?? [])], ['3/0/1']);
+  });
+
+  it('holds a death until it is watched through', async () => {
+    const { world, server } = await welcomed();
+    server.tell(DEATH);
+    assert.equal(world.death()?.at, 5);
+    const epoch = world.epoch();
+    const rising = world.ask({ do: 'risen' });
+    server.answer();
+    await rising;
+    assert.equal(world.death(), null);
+    assert.ok(world.epoch() > epoch);
+  });
+
+  it('drops a death no later hello tells of', async () => {
+    const { world, server, latest, stop } = await welcomed();
+    server.tell(DEATH);
+    stop();
+    assert.notEqual(world.death(), null);
+    world.tend();
+    latest().open();
+    latest().answer();
+    await settled();
+    assert.equal(world.death(), null);
+  });
+
+  it('leaves while its tab is hidden, and comes back with it', async () => {
+    const { world, server, sockets } = await welcomed();
+    const count = sockets();
+    Object.assign(document, { hidden: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    assert.equal(server.readyState, 3);
+    world.tend();
+    assert.equal(sockets(), count);
+    Object.assign(document, { hidden: false });
+    document.dispatchEvent(new Event('visibilitychange'));
+    world.tend();
+    assert.equal(sockets(), count + 1);
+  });
+
+  it('waits before it calls again on a server that hung up', async () => {
+    const { world, server, sockets } = await welcomed();
+    const count = sockets();
+    server.close();
+    world.tend();
+    assert.equal(sockets(), count);
+  });
+
+  it('hands on the bodies it hears of', async () => {
+    const { world, server } = await welcomed();
+    const seen: string[] = [];
+    const stop = world.onPresence(({ id }) => {
+      seen.push(id);
+    });
+    server.tell({ id: 'a', pose: HERE });
+    stop();
+    server.tell({ id: 'b', pose: null });
+    assert.deepEqual(seen, ['a']);
+  });
+});

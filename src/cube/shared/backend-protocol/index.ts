@@ -9,11 +9,13 @@ export {
   MOUNT,
   overlaid,
   thingOf,
+  type Writing,
 } from './ledger';
 export {
   BEING,
   type Being,
   BEING_STATES,
+  type Body,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
   LOCATION,
@@ -23,6 +25,7 @@ export {
   PRESENCE,
   type Presence,
   PRESENCE_SOCKET,
+  SCREAM_CARRIES,
 } from './presence';
 export {
   BYTES_32,

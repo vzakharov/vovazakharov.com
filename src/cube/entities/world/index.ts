@@ -11,7 +11,6 @@ export {
   type Purse,
   purseOf,
   UNALTERED,
-  type Wallet,
   type WithAltered,
 } from './model/altered';
 export { type Shut, shutOf } from './model/chart';
@@ -130,7 +129,11 @@ export {
   withBelow,
 } from './model/rooms';
 export {
-  type Holdings,
+  endsOf,
+  isSold,
+  isViewers,
+  type Lots,
+  lotSign,
   priceOf,
   type Sign,
   type Signed,

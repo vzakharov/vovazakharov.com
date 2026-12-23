@@ -1,0 +1,204 @@
+import { z } from 'zod';
+
+import { pick } from '@/kernel/shared/lib/collections';
+
+import {
+  type Asked,
+  COMMAND,
+  type Denial,
+  type Ledger,
+  type Movement,
+  NEWS,
+  type News,
+  PRESENCE,
+  type Presence,
+} from '@/cube/shared/backend-protocol';
+import type { Identity } from '@/cube/features/account';
+
+import { lastSeq, signedOut, telling, type Told, toldFrom } from '../lib/told';
+import type { WorldLink } from '../lib/world-link';
+import { worldSocket } from './world-socket';
+
+/** What the server says over the socket. */
+const HEARD = z.union([NEWS, PRESENCE]);
+
+/** Whoever is signed in on this page, and what becomes of their session. */
+type Account = {
+  identity: () => Identity | null;
+  /** Keeps `session` as the player `id`'s, in place of the one they had. */
+  renew: (identity: Identity) => void;
+  /** Signs out whoever is signed in by `session`, which is good no more. */
+  expire: (session: string) => void;
+  subscribe: (told: () => void) => () => void;
+};
+
+type Settling = PromiseWithResolvers<Denial | null>;
+
+/** The page's one world: its link, and what carries bodies over it. */
+export type World = WorldLink & {
+  /** All the world has told, the same object until it tells more. */
+  told: () => Told;
+  /** Keeps the connection up; called every frame of a walk. */
+  tend: () => void;
+  /** Whether `movement` went out. */
+  move: (movement: Movement) => boolean;
+  /**
+   * Counts the times the server forgot what this page watches, which the next
+   * movement then tells it afresh.
+   */
+  epoch: () => number;
+  /** Calls `seen` with every body told of; answers with the way to stop. */
+  onPresence: (seen: (presence: Presence) => void) => () => void;
+  /** The page has said the day's gift is in. */
+  thanked: () => void;
+  /** Follows the page's account and hides with its tab, until called to stop. */
+  attend: () => () => void;
+};
+
+/** Opens the world for `account`, from what `baked` already says of it. */
+export function openWorld(account: Account, baked: Ledger): World {
+  let told = toldFrom(baked);
+  let epoch = 0;
+  let asks = 0;
+  /** Whom the last hello was said for. */
+  let greeted: string | null = null;
+  /** How many deaths have been told of. */
+  let deaths = 0;
+  let away = false;
+  const asked = new Map<number, Settling>();
+  const listeners = new Set<() => void>();
+  const watchers = new Set<(presence: Presence) => void>();
+
+  const socket = worldSocket({
+    opened: () => {
+      epoch += 1;
+      greet();
+    },
+    heard: (text) => {
+      const said = HEARD.parse(JSON.parse(text));
+      if ('news' in said) learn(said);
+      else for (const seen of watchers) seen(said);
+    },
+    closed: () => {
+      epoch += 1;
+      for (const { reject } of asked.values()) {
+        reject(new Error('The world went out of reach'));
+      }
+      asked.clear();
+    },
+  });
+
+  function tell(next: Told): void {
+    if (next === told) return;
+    told = next;
+    for (const listener of listeners) listener();
+  }
+
+  /** Says `command` and answers once the world has. */
+  const ask = async (command: Asked): Promise<Denial | null> => {
+    asks += 1;
+    const number = asks;
+    const said = COMMAND.parse({ ...command, ask: number });
+    const settling = Promise.withResolvers<Denial | null>();
+    asked.set(number, settling);
+    if (!socket.send(said)) {
+      asked.delete(number);
+      throw new Error('The world is out of reach');
+    }
+    return settling.promise;
+  };
+
+  const hello = async (): Promise<void> => {
+    const identity = account.identity();
+    greeted = identity?.id ?? null;
+    const before = deaths;
+    if (told.player !== greeted) tell(signedOut(told));
+    const denied = await ask({
+      do: 'hello',
+      since: lastSeq(told.ledger),
+      ...(identity !== null && pick(identity, 'session')),
+    });
+    if (denied === 'signed-out' && identity !== null) {
+      account.expire(identity.session);
+    }
+    // A death watched through elsewhere is one this hello was not told of.
+    if (deaths === before && told.death !== null)
+      tell({ ...told, death: null });
+  };
+  /** Says hello; one the connection is lost under is said again on the next. */
+  function greet(): void {
+    hello().catch(() => {
+      greeted = null;
+    });
+  }
+
+  function learn(news: News): void {
+    if (news.news === 'answer') {
+      asked.get(news.ask)?.resolve(news.denied ?? null);
+      asked.delete(news.ask);
+      return;
+    }
+    if (news.news === 'death') deaths += 1;
+    if (news.news === 'welcome') {
+      // An account changed since that hello has said another.
+      if (news.player !== greeted) return;
+      account.renew({ id: news.player, ...pick(news, 'session') });
+    }
+    tell(telling(told, news));
+  }
+
+  return {
+    told: () => told,
+    altered: () => told.altered,
+    purse: () => told.purse,
+    death: () => told.death,
+    ask: async (command) => {
+      const denied = await ask(command);
+      if (command.do === 'risen' && denied === null) {
+        // The server took the body out, so it is told of afresh.
+        epoch += 1;
+        tell({ ...told, death: null });
+      }
+      return denied;
+    },
+    onChange: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    tend: () => {
+      if (!away) socket.tend();
+    },
+    move: (movement) => socket.send(movement),
+    epoch: () => epoch,
+    onPresence: (seen) => {
+      watchers.add(seen);
+      return () => {
+        watchers.delete(seen);
+      };
+    },
+    thanked: () => {
+      tell({ ...told, gift: null });
+    },
+    attend: () => {
+      const stop = account.subscribe(() => {
+        const id = account.identity()?.id ?? null;
+        if (socket.isOpen() && id !== greeted) greet();
+      });
+      const turned = (): void => {
+        away = document.hidden;
+        if (away) socket.leave();
+      };
+      document.addEventListener('visibilitychange', turned);
+      globalThis.addEventListener('pagehide', socket.leave);
+      turned();
+      return () => {
+        stop();
+        document.removeEventListener('visibilitychange', turned);
+        globalThis.removeEventListener('pagehide', socket.leave);
+        socket.leave();
+      };
+    },
+  };
+}

@@ -12,18 +12,23 @@ import {
   verifiedGoogleId,
 } from '@/cube-backend/shared/google';
 import { errorFields, type Logger } from '@/cube-backend/shared/log';
+import { sealed } from '@/cube-backend/shared/session';
 import type { AskAccount } from '@/cube-backend/entities/account';
 
-import { sealed } from './sealed';
-
-/** What answering a request reads beyond the request itself. */
-export type Answering = {
+/** What every end of the Worker works with. */
+export type Serving = {
   /** S, the key every ID and token is made under. */
   secret: string;
+  log: Logger;
+};
+
+/**
+ * What answering a request reads beyond the request itself, its `log` the
+ * request's own, to which answering adds the route.
+ */
+export type Answering = Serving & {
   ask: AskAccount;
   now: Date;
-  /** The request's logger, to which answering adds the route. */
-  log: Logger;
 };
 
 /** The pages that may call the Worker from a browser. */

@@ -1,0 +1,207 @@
+{
+  "total": {
+    "inputTokens": 206,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 1079056,
+    "cacheReadTokens": 27268901,
+    "outputTokens": 223163,
+    "thinkingTokens": 57142,
+    "responses": 111,
+    "costUsd": 18.5503122
+  },
+  "estimate": {
+    "at": "2026-12-23T14:24:17.766Z",
+    "subjectLine": "feat: one shared world for the cube, its server, purse and page",
+    "parts": [
+      {
+        "hours": 34.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "transactional orders over SQLite, sealed sessions and a reconnecting socket have to agree on every race two players can cause, which is design work as much as code"
+      },
+      {
+        "hours": 6.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "feeding a changing world into a walk that never stops takes knowing the frame loop, the doorway scenes and what a body sends when"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-23T13:23:21.705Z",
+    "contextTokens": 127207,
+    "spend": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 44594,
+      "cacheReadTokens": 163566,
+      "outputTokens": 790,
+      "thinkingTokens": 0,
+      "responses": 2,
+      "costUsd": 0.40528120000000006
+    }
+  },
+  "sessionId": "d4ae6bf1-d04d-54a6-911c-2bd5d02a5b8e",
+  "branch": "claude/cube-beings-world",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are the builder of the **world** package of a larger build run by a lead session (`session_016Z4TKmf9KSe3Ceu91VpVF5`). The operator is Vova; the lead decide…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKnxLhxiAWGpEr3D5Yy",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-23T13:23:11.704Z",
+  "lastResponseAt": "2026-12-23T14:36:34.650Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 206,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 1079056,
+    "cacheReadTokens": 27268901,
+    "outputTokens": 223163,
+    "thinkingTokens": 57142,
+    "responses": 111,
+    "costUsd": 18.5503122
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 206,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 1079056,
+      "cacheReadTokens": 27268901,
+      "outputTokens": 223163,
+      "thinkingTokens": 57142,
+      "responses": 111,
+      "costUsd": 18.5503122
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-23T13:33:34.453Z",
+      "trigger": "auto",
+      "compactedFrom": 353748,
+      "summaryChars": 20101,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/cube-backend/entities/ledger/model/table.ts",
+        "endedAt": "2026-12-23T13:34:37.313Z",
+        "contextTokens": 191258,
+        "spend": {
+          "inputTokens": 11,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 117964,
+          "cacheReadTokens": 773153,
+          "outputTokens": 4298,
+          "thinkingTokens": 1771,
+          "responses": 6,
+          "costUsd": 1.1843466
+        }
+      },
+      "rereads": {
+        "calls": 31,
+        "byTool": {
+          "Read": 31
+        },
+        "estimatedTokens": 125627,
+        "estimatedUsd": 1.2219030000000002
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-23T13:51:02.683Z",
+      "trigger": "auto",
+      "compactedFrom": 361862,
+      "summaryChars": 18189,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube/pages/cube/ui/world.test.ts",
+        "endedAt": "2026-12-23T13:58:50.191Z",
+        "contextTokens": 278549,
+        "spend": {
+          "inputTokens": 24,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 204591,
+          "cacheReadTokens": 2794400,
+          "outputTokens": 39168,
+          "thinkingTokens": 9661,
+          "responses": 13,
+          "costUsd": 2.9790640000000006
+        }
+      },
+      "rereads": {
+        "calls": 16,
+        "byTool": {
+          "Read": 16
+        },
+        "estimatedTokens": 52084,
+        "estimatedUsd": 0.7663405999999999
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-23T14:24:19.097Z",
+      "trigger": "auto",
+      "compactedFrom": 348808,
+      "summaryChars": 15565,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-23T14:27:47.972Z",
+        "contextTokens": 222655,
+        "spend": {
+          "inputTokens": 20,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 161977,
+          "cacheReadTokens": 2027149,
+          "outputTokens": 10949,
+          "thinkingTokens": 1837,
+          "responses": 11,
+          "costUsd": 1.9203058000000004
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 3
+        },
+        "estimatedTokens": 8441,
+        "estimatedUsd": 0.1059842
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 156,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".prettierignore": 1,
+    ".ts": 6679,
+    ".jsonc": 2,
+    ".md": 564,
+    ".html": 167,
+    ".json": 169,
+    ".yaml": 12,
+    ".sql": 23,
+    ".js": 10,
+    ".tsx": 61,
+    ".scss": 32
+  }
+}

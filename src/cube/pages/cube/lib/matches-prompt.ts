@@ -3,7 +3,7 @@ import type { Denial } from '@/cube/shared/backend-protocol';
 import type { Priced } from './figures';
 
 /** Why the world did not do what the hand asked: its own denial, or no answer from it at all. */
-export type Refusal = Denial | 'unreachable';
+export type Refusal = Denial | 'away';
 
 /** A price tag: what a press would charge for, and how much. */
 export type Tag = Priced & { on: 'matchbox' | 'match' | 'arson' };
