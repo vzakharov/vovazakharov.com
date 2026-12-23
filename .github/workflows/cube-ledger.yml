@@ -15,12 +15,16 @@ on:
         type: choice
         options: [preview, live]
         default: preview
+  # One-shot, to register the workflow for dispatch from this branch.
+  push:
+    branches: [claude/cube-beings-world]
+    paths: ['.github/workflows/cube-ledger.yml']
 
 permissions:
   contents: write
 
 concurrency:
-  group: cube-ledger-${{ inputs.world || 'live' }}
+  group: cube-ledger-${{ inputs.world || (github.event_name == 'schedule' && 'live' || 'preview') }}
   cancel-in-progress: false
 
 jobs:
@@ -28,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      WORLD: ${{ inputs.world || 'live' }}
+      WORLD: ${{ inputs.world || (github.event_name == 'schedule' && 'live' || 'preview') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
