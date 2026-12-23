@@ -5,7 +5,7 @@ import { type Room, roomKey } from '@/cube/entities/world';
 import { type Life, sensed, type ShowerIn, standing } from '../../course';
 import { type Beings, beingsOf } from './beings';
 
-export const SHOWERS = 13;
+const SHOWERS = 13;
 
 /** Water in one room of forty, always running. */
 const showerIn: ShowerIn = ({ grain }, n, now) =>
@@ -78,7 +78,7 @@ export function staged(
         stage.rows.delete(id);
       },
     },
-    show: (id, { pose, being }) => {
+    show: ({ id, pose, being }) => {
       if (pose === null || being === undefined) stage.shown.delete(id);
       else stage.shown.set(id, { pose, being });
     },
@@ -87,7 +87,7 @@ export function staged(
       stage.deaths.push({ account, death });
     },
     settle: (room) => {
-      stage.settled.push(room);
+      stage.settled.push(roomKey(room));
     },
   });
   return { ...stage, beings };

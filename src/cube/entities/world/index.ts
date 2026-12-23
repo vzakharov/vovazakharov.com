@@ -100,8 +100,8 @@ export {
   type InRoomOf,
   isRoom,
   type Room,
+  roomAt,
   roomKey,
-  roomNamed,
 } from './model/room';
 export {
   opens,

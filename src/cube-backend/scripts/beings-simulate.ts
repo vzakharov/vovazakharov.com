@@ -19,8 +19,8 @@ import {
   opens,
   planted,
   type Room,
+  roomAt,
   roomKey,
-  roomNamed,
   stepped,
   STEPS,
 } from '@/cube/entities/world';
@@ -95,7 +95,7 @@ type Run = {
 function counted(run: Run, was: Life, life: Life): void {
   const { being, plan } = life;
   const { course, next } = plan;
-  if (roomNamed(course.room).n !== roomNamed(was.plan.course.room).n) {
+  if (roomAt(course.room).n !== roomAt(was.plan.course.room).n) {
     if (run.doused === null) run.jumps += 1;
     else run.hops += 1;
   }
@@ -176,7 +176,7 @@ function ran(
     if (now >= moved + stride) {
       [was, at] = [at, strolled(at, was, chance())];
       moved = now;
-      beings.whereabouts('who', standsIn(at), now);
+      beings.whereabouts('who', standsIn(at), now, false);
     }
   }
   return run;

@@ -7,7 +7,7 @@ import { shortTurn } from '@/cube/shared/lib/turn';
 import {
   DOORWAY_CLEAR,
   type Facing,
-  roomNamed,
+  roomAt,
   wallsAround,
 } from '@/cube/entities/world';
 
@@ -58,7 +58,7 @@ describe('a being on its way', () => {
         for (const pose of poses(n, seed, 100)) {
           const isAfoot = pose.scale === 1 && Math.abs(feetOf(pose)) < 1e-9;
           if (isAfoot) {
-            for (const wall of wallsAround(roomNamed(pose.room))) {
+            for (const wall of wallsAround(roomAt(pose.room))) {
               const clear = clearOf(pose, wall);
               assert.ok(
                 clear >= BODY_RADIUS,

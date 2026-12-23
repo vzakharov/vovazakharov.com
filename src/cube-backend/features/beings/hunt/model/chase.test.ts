@@ -5,9 +5,9 @@ import { RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import {
   EXIT,
   type Room,
+  roomAt,
   roomBeyond,
   roomKey,
-  roomNamed,
   under,
   wayThrough,
 } from '@/cube/entities/world';
@@ -21,6 +21,7 @@ import {
   STANDS_OVER,
   threaded,
 } from '../../course';
+import { beingsOf } from './beings';
 import {
   hunterAt,
   NOW,
@@ -78,7 +79,7 @@ function chased(
   let runs = false;
   for (let now = NOW; now < NOW + 1000 * seconds; now += WORD) {
     const at = sampled(course, now);
-    stage.beings.whereabouts('who', at, now);
+    stage.beings.whereabouts('who', at, now, false);
     stage.beings.tick(now);
     if (stage.deaths.length > 0) break;
     if (stage.shown.get('one')?.being.state === 'lunging') lunged ??= now;
@@ -94,6 +95,8 @@ function chased(
   }
   return stage;
 }
+
+const nothing = (): void => undefined;
 
 describe('a hunter', () => {
   it('has a player who stands, and one who walks on', () => {
@@ -159,7 +162,7 @@ describe('a hunter', () => {
     const above = standsIn(room);
     const below = under(room, quarter);
     const stage = staged([hunterAt(standsIn(room, 0.3, 0.3), above)]);
-    stage.beings.whereabouts('who', standsIn(below), NOW);
+    stage.beings.whereabouts('who', standsIn(below), NOW, false);
     ticked(stage, NOW, NOW + 60_000, () => stage.deaths.length > 0);
     assert.equal(stage.deaths[0]?.death.by.room, roomKey(below));
   });
@@ -171,16 +174,47 @@ describe('a hunter', () => {
   it('waits inside the way out for a player on the island, and goes on when they are back', () => {
     const at = standsIn({ n: 2, x: 1n, y: 1n });
     const stage = staged([hunterAt(at, at)]);
-    stage.beings.whereabouts('who', null, NOW);
+    stage.beings.whereabouts('who', at, NOW, true);
     const waited = NOW + 120_000;
     ticked(stage, NOW, waited);
     const { pose } = stage.shown.get('one') ?? {};
     assert.ok(pose !== undefined);
-    assert.equal(roomNamed(pose.room).n, 1);
+    assert.equal(roomAt(pose.room).n, 1);
     assert.ok(Math.abs(pose.yaw - outward) < 1e-6, 'looks out');
     assert.equal(stage.deaths.length, 0);
-    stage.beings.whereabouts('who', standsIn({ n: 1, x: 0n, y: 0n }), waited);
+    stage.beings.whereabouts(
+      'who',
+      standsIn({ n: 1, x: 0n, y: 0n }),
+      waited,
+      false,
+    );
     ticked(stage, waited, waited + 30_000, () => stage.deaths.length > 0);
     assert.equal(stage.deaths.length, 1);
+  });
+
+  it('knows only what its rows do after a call that failed', () => {
+    const at = standsIn({ n: 13, x: 700n, y: 900n });
+    const stage = staged([hunterAt(at, { ...at, u: 0.7 })]);
+    const row = stage.rows.get('one');
+    assert.ok(row !== undefined);
+    let isBroken = true;
+    const beings = beingsOf({
+      senses,
+      rows: { all: () => [row], put: nothing, drop: nothing },
+      show: () => {
+        if (isBroken) throw new Error('No room is shown');
+      },
+      watched: () => true,
+      kill: (account, death) => {
+        stage.deaths.push({ account, death });
+      },
+      settle: nothing,
+    });
+    assert.throws(() => beings.tick(NOW + 5000));
+    assert.equal(stage.deaths.length, 1);
+    isBroken = false;
+    // The death was undone with the rest, so it is dealt again.
+    beings.tick(NOW + 5000);
+    assert.equal(stage.deaths.length, 2);
   });
 });

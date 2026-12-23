@@ -1,16 +1,20 @@
+import type { DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
+
 import type { Death, Location, Presence } from '@/cube/shared/backend-protocol';
-import { roomKey, roomNamed } from '@/cube/entities/world';
+import { type Room, roomAt, roomKey } from '@/cube/entities/world';
 
 import {
   type Course,
   endOf,
   type Life,
   sampled,
+  type Senses,
   standing,
   STANDS_OVER,
   type WithSenses,
 } from '../../course';
 import type { Watched } from '../../mind';
+import { type Rows, rowsIn } from '../../rows';
 import {
   ignited,
   isHomeward,
@@ -20,30 +24,31 @@ import {
   toldOf,
 } from './chase';
 
-/** Where beings are kept while the object sleeps, a row each. */
-export type Kept = {
-  all: () => Life[];
-  put: (life: Life) => void;
-  drop: (id: string) => void;
-};
-
-/** What the world does for its beings. */
-export type World = WithSenses & {
-  rows: Kept;
-  /** Puts a being before whoever watches its room, or takes it away with a null pose. */
-  show: (id: string, presence: Presence) => void;
+/** What the world does for its beings, whatever keeps their rows. */
+type Doing = {
+  /** Puts a being before whoever watches its room, or takes it away by a null pose. */
+  show: (presence: Presence) => void;
   watched: Watched;
   /** Called with the death of a being's quarry, once. */
   kill: (account: string, death: Death) => void;
   /** Called when a being is a mannequin again, in its own room, for good. */
-  settle: (room: string, beat: number) => void;
+  settle: (room: Room, beat: number) => void;
 };
 
+/** What the world hands its beings: what it does for them, and the SQL they keep their rows in. */
+type Reach = Doing & { db: DrizzleSqliteDODatabase };
+
+/** Every call runs inside one transaction of the object that `rows` are in. */
 export type Beings = {
   /** Sets a mannequin running at `now`. */
   ignite: (lit: Lit, now: number) => void;
-  /** Tells whoever hunts `account` where it is: null is out on the island. */
-  whereabouts: (account: string, at: Location | null, now: number) => void;
+  /** Tells whoever hunts `account` where it is; `ashore`, out on the island. */
+  whereabouts: (
+    account: string,
+    at: Location,
+    now: number,
+    ashore: boolean,
+  ) => void;
   /**
    * Brings every being to `now` and shows those in sight. The answer is when
    * to call it next at the latest, null for never. Until then only a page
@@ -60,7 +65,7 @@ const GRACE_MS = 10_000;
 
 /** When a body on `course` first enters a room somebody watches, else when the course ends. */
 function dueOn(course: Course, now: number, watched: Watched): number {
-  const { n, x, y } = roomNamed(course.room);
+  const { n, x, y } = roomAt(course.room);
   let was = '';
   for (const { t, east, south } of course.marks) {
     const at = course.starts + 1000 * t;
@@ -86,10 +91,17 @@ const sated = (life: Life, now: number): Life => ({
   },
 });
 
-/** The beings of one world, brought back from where they are kept. */
-export function beingsOf(world: World): Beings {
-  const { senses, rows, show, watched, kill, settle } = world;
-  const lives = new Map(rows.all().map((life) => [life.id, life]));
+/** The beings of one world, brought back from `rows`. */
+export function beingsOf({
+  senses,
+  rows,
+  show,
+  watched,
+  kill,
+  settle,
+}: Doing & WithSenses & { rows: Rows }): Beings {
+  const read = () => new Map(rows.all().map((life) => [life.id, life]));
+  let lives = read();
   const shown = new Set<string>();
 
   const keep = (life: Life): void => {
@@ -98,7 +110,7 @@ export function beingsOf(world: World): Beings {
   };
 
   const hide = (id: string): void => {
-    if (shown.delete(id)) show(id, { id, pose: null });
+    if (shown.delete(id)) show({ id, pose: null });
   };
 
   /** Shows `life` where somebody sees it; whether anybody does. */
@@ -109,7 +121,7 @@ export function beingsOf(world: World): Beings {
       return false;
     }
     shown.add(id);
-    show(id, { id, pose, being });
+    show({ id, pose, being });
     return true;
   };
 
@@ -139,34 +151,59 @@ export function beingsOf(world: World): Beings {
       hide(life.id);
       lives.delete(life.id);
       rows.drop(life.id);
-      settle(life.home.room, life.home.beat);
+      settle(roomAt(life.home.room), life.home.beat);
       return null;
     }
     if (ends <= now) return now;
     return isSeen ? now + SEEN_MS : dueOn(life.plan.course, now, watched);
   };
 
+  let isStale = false;
+
+  /**
+   * Does `work`. Where it throws, the transaction it is in is undone, so what
+   * is held here is read from the rows again before anything else is done.
+   */
+  const whole = <Answer>(work: () => Answer): Answer => {
+    if (isStale) lives = read();
+    isStale = true;
+    const answer = work();
+    isStale = false;
+    return answer;
+  };
+
   return {
     ignite: (lit, now) => {
-      keep(ignited(lit, senses, now));
+      whole(() => {
+        keep(ignited(lit, senses, now));
+      });
     },
-    whereabouts: (account, at) => {
-      for (const life of lives.values()) {
-        if (life.by !== account || isHomeward(life)) continue;
-        const told = toldOf(life, at);
-        // A step within a room is not worth a write: a restart loses a stride.
-        if (told.quarry?.room === life.quarry?.room) lives.set(life.id, told);
-        else keep(told);
-      }
+    whereabouts: (account, at, _, ashore) => {
+      whole(() => {
+        for (const life of lives.values()) {
+          if (life.by !== account || isHomeward(life)) continue;
+          const told = toldOf(life, ashore ? null : at);
+          // A step within a room is not worth a write: a restart loses a stride.
+          if (told.quarry?.room === life.quarry?.room) lives.set(life.id, told);
+          else keep(told);
+        }
+      });
     },
-    tick: (now) => {
-      const due = [...lives.values()]
-        .map(({ id }) => {
-          const life = lives.get(id);
-          return life === undefined ? null : bring(life, now);
-        })
-        .filter((at) => at !== null);
-      return due.length === 0 ? null : Math.min(...due);
-    },
+    tick: (now) =>
+      whole(() => {
+        const due = [...lives.keys()]
+          .map((id) => {
+            const life = lives.get(id);
+            return life === undefined ? null : bring(life, now);
+          })
+          .filter((at) => at !== null);
+        return due.length === 0 ? null : Math.min(...due);
+      }),
   };
 }
+
+/** What makes the beings of a world that knows `senses`, once the world is there to reach. */
+export const beingsIn =
+  (senses: Senses) =>
+  ({ db, ...doing }: Reach): Beings =>
+    beingsOf({ ...doing, senses, rows: rowsIn(db) });

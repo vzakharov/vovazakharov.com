@@ -5,8 +5,8 @@ import {
   DOORWAY_CLEAR,
   type InRoom,
   type Room,
+  roomAt,
   roomBeyond,
-  roomNamed,
 } from '@/cube/entities/world';
 
 import { type Course, feetOf, type Mark, type Point, pointIn } from './course';
@@ -193,7 +193,7 @@ export function threaded(
   starts: number,
 ): Course {
   const { room, u, v, scale, yaw } = at;
-  const frame = roomNamed(room);
+  const frame = roomAt(room);
   const from: Point = [u, v];
   const { x, y } = lastRoom(frame, steps);
   const corner: Point = [Number(x - frame.x), Number(y - frame.y)];
@@ -226,6 +226,6 @@ export function threaded(
 
 /** How far apart two bodies stand, in room sides; `Infinity` on different floors. */
 export function distance(a: Location, b: Location): number {
-  const [here, there] = [roomNamed(a.room), roomNamed(b.room)];
+  const [here, there] = [roomAt(a.room), roomAt(b.room)];
   return here.n === there.n ? apart([a.u, a.v], pointIn(here, b)) : Infinity;
 }

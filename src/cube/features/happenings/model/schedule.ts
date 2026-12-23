@@ -1,6 +1,6 @@
 import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 
-import type { OnBeat } from '@/cube/shared/lib/beat';
+import type { Counted } from '@/cube/shared/lib/clock';
 import { type Altered, roomKey, type Setting } from '@/cube/entities/world';
 
 import { SIDES } from '../lib/side';
@@ -27,9 +27,9 @@ const Rolls = roll.struct({
 /** A stretch of time at one pace, counted from the epoch. */
 
 /** The act a beat holds: which, and its run. */
-export type Plan = Run & OnBeat & { kind: HappeningKind };
+export type Plan = Run & Counted & { kind: HappeningKind };
 
-type Beat = OnBeat & { plan: Plan | null };
+type Beat = Counted & { plan: Plan | null };
 
 /** A room's rolls and the last beat planned at each pace. */
 type Kept = { rolled: Rolled<typeof Rolls>; beats: Record<Pace, Beat> };

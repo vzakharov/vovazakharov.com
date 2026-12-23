@@ -14,7 +14,7 @@ import { type AtTempo, likelyRooms, roomBefore, roomsTo } from '../../course';
 import { jumpsAhead } from './hopes';
 
 /** How far a being looks for a portal: the rooms each way from its own. */
-export const PORTAL_REACH = 12;
+const PORTAL_REACH = 12;
 
 /** What bounds the search: every number here multiplies the work of one decision. */
 const LOOK = {

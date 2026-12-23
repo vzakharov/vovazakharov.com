@@ -5,7 +5,7 @@ import { clamp01, lerp, smooth } from '@/scene/shared/lib/ease';
 import { LOCATION, type Location } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { shortTurn } from '@/cube/shared/lib/turn';
-import { type Room, roomKey, roomNamed } from '@/cube/entities/world';
+import { type Room, roomAt, roomKey } from '@/cube/entities/world';
 
 const { room: ROOM } = LOCATION.shape;
 
@@ -140,7 +140,7 @@ export function sampled(course: Course, now: number): Location {
     Math.max(0, (now - course.starts) / 1000),
   );
   const { east, south, up, scale } = markAt(course, t);
-  const { n, x, y } = roomNamed(course.room);
+  const { n, x, y } = roomAt(course.room);
   const [roomsEast, u] = split(east);
   const [roomsSouth, v] = split(south);
   return {
@@ -161,7 +161,7 @@ export type Point = readonly [east: number, south: number];
 
 /** `at` in the frame of `frame`, a room of its floor. */
 export const pointIn = (frame: Room, at: Location): Point => {
-  const { x, y } = roomNamed(at.room);
+  const { x, y } = roomAt(at.room);
   return [Number(x - frame.x) + at.u, Number(y - frame.y) + at.v];
 };
 

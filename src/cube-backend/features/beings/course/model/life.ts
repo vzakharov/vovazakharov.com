@@ -35,8 +35,6 @@ export type Plan = z.infer<typeof PLAN>;
 /** The hole its quarry went down last: the room it is in, and the room under it. */
 const FALLEN = z.object({ room: ROOM, into: ROOM });
 
-export type Fallen = z.infer<typeof FALLEN>;
-
 /** Everything a being is between two looks at it: one row of the object's storage. */
 export const LIFE = z.object({
   id: z.string(),

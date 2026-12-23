@@ -1,11 +1,6 @@
 import type { Death, Location } from '@/cube/shared/backend-protocol';
-import type { OnBeat } from '@/cube/shared/lib/beat';
-import {
-  type InRoomOf,
-  parent,
-  roomKey,
-  roomNamed,
-} from '@/cube/entities/world';
+import type { Counted } from '@/cube/shared/lib/clock';
+import { type InRoomOf, parent, roomAt, roomKey } from '@/cube/entities/world';
 
 import {
   distance,
@@ -26,14 +21,14 @@ import {
 import { arrived, chosen, gaitOf, rollsOf, type Watched } from '../../mind';
 
 /** A mannequin just set alight: its room and beat, where it stands, and who lit it. */
-export type Lit = InRoomOf & OnBeat & { feet: Location; by: string };
+export type Lit = InRoomOf & Counted & { feet: Location; by: string };
 
 /** The being `lit` becomes at `now`, already on its way. */
 export function ignited(lit: Lit, senses: Senses, now: number): Life {
   const { room, beat, feet, by } = lit;
   const home = { room: roomKey(room), beat };
   const { heading } = rollsOf(home);
-  const id = `being:${home.room}/${beat}/${now}`;
+  const id = `being:${home.room}/${beat}`;
   const life: Life = {
     id,
     by,
@@ -112,7 +107,7 @@ function closing(
     return { life: stands(calm, at, now, LUNGE.rests), death: null };
   }
   if (far > LUNGE.from * (lunges ? 1.5 : 1)) return null;
-  const [from, to] = [roomNamed(at.room), roomNamed(quarry.room)];
+  const [from, to] = [roomAt(at.room), roomAt(quarry.room)];
   const { steps, whole } = firstOf(route(senses.rolled, from.n, from, to), 2);
   const isOpen =
     whole && steps.length <= (from.x !== to.x && from.y !== to.y ? 2 : 1);
@@ -207,7 +202,7 @@ export function toldOf(life: Life, quarry: Location | null): Life {
     return { ...life, quarry };
   }
   const { room } = was;
-  const [from, to] = [roomNamed(room), roomNamed(quarry.room)];
+  const [from, to] = [roomAt(room), roomAt(quarry.room)];
   if (from.n === to.n) return { ...life, quarry };
   const fell = to.n > 1 && roomKey(parent(to)) === room;
   return {

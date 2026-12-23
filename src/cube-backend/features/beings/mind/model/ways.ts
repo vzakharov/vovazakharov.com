@@ -9,8 +9,8 @@ import {
   type InRoom,
   isRoom,
   type Room,
+  roomAt,
   roomKey,
-  roomNamed,
   under,
   wayThrough,
 } from '@/cube/entities/world';
@@ -51,7 +51,7 @@ export function walkTo(
   to: InRoom,
   most: number = ROOMS_MOST,
 ): { course: Course; whole: boolean } {
-  const from = roomNamed(at.room);
+  const from = roomAt(at.room);
   const way = route(senses.rolled, from.n, from, room);
   const { steps, whole } = firstOf(way, most);
   const course = threaded(
@@ -67,7 +67,7 @@ export function walkTo(
 /** `after`, setting out where `before` ends, as one course with it. */
 function joined(before: Course, after: Course): Course {
   const { room, starts, faces, marks } = after;
-  const [from, to] = [roomNamed(before.room), roomNamed(room)];
+  const [from, to] = [roomAt(before.room), roomAt(room)];
   const [east, south] = [Number(to.x - from.x), Number(to.y - from.y)];
   const runs = (starts - before.starts) / 1000;
   return {
@@ -178,7 +178,7 @@ const held = (w: number): number => Math.min(1 - BRINK, Math.max(BRINK, w));
 
 /** `at`, on `near`'s brink, as it stands once through it and out of `far`. */
 export function comeOut(at: Location, near: Facing, far: Facing): Location {
-  const { n, x, y } = roomNamed(at.room);
+  const { n, x, y } = roomAt(at.room);
   const { eyeAbove, scale } = at;
   const { u, v, yaw, ...room } = carried(
     { ...at, n, x, y, elevation: 0 },
@@ -217,7 +217,7 @@ export function downHole(going: Going, { room, quarter }: Hole): Plan {
   };
   const { course, whole } = walkTo(going, room, beside);
   if (!whole) return { course, next: { do: 'look' } };
-  const frame = roomNamed(course.room);
+  const frame = roomAt(course.room);
   const [east, south] = [Number(room.x - frame.x), Number(room.y - frame.y)];
   const runs = runsFor(course);
   const small = runs + HOLES.shrinks;
@@ -315,7 +315,7 @@ export function roamOn(
   going: Going,
   heading: number,
 ): { course: Course; heading: number } {
-  const here = roomNamed(going.at.room);
+  const here = roomAt(going.at.room);
   const { n, x, y } = here;
   for (const far of ROAMS.far) {
     for (const veer of VEERS) {

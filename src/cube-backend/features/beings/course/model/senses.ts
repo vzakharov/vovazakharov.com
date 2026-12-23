@@ -19,7 +19,7 @@ import {
 export type Hole = InRoomOf & InQuarter;
 
 /** The holes of the floors over the first with portals, by floor. */
-export type ShallowHoles = ReadonlyMap<number, Hole>;
+type ShallowHoles = ReadonlyMap<number, Hole>;
 
 /** The hole of floor `n`, every room of the floor asked for it. */
 async function holeOn(n: number): Promise<Hole> {
@@ -44,7 +44,7 @@ async function holeOn(n: number): Promise<Hole> {
  * Finds the holes a being climbs and drops by where no portal is: 341 rooms
  * asked once, some 70 ms, after which nothing is asked of a hole again.
  */
-export async function shallowHoles(): Promise<ShallowHoles> {
+async function shallowHoles(): Promise<ShallowHoles> {
   const floors = Array.from({ length: PORTALS.first - 1 }, (_, at) => at + 1);
   return new Map(
     await Promise.all(floors.map(async (n) => [n, await holeOn(n)] as const)),

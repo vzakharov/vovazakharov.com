@@ -8,9 +8,9 @@ import {
   PORTALS,
   type Quarter,
   type Room,
+  roomAt,
   roomBeyond,
   roomKey,
-  roomNamed,
   under,
 } from '@/cube/entities/world';
 
@@ -59,7 +59,7 @@ const rolls = rollWith(Rolls, pathHash(planted.seed));
 
 /** The temper of the mannequin of `home`, the same each time it is lit. */
 export const rollsOf = ({ room, beat }: Life['home']) =>
-  rolls.being.at({ ...roomNamed(room), beat });
+  rolls.being.at({ ...roomAt(room), beat });
 
 /** Who sees what: whether anyone has a room in sight. */
 export type Watched = (room: string) => boolean;
@@ -96,7 +96,7 @@ function holeOf({ holes }: Senses, n: number): Hole {
 /** The next way of a burning being: to water, else by the best door near, else on. */
 function fleeing(life: Life, going: Going): Choice {
   const { senses, at, sets } = going;
-  const here = roomNamed(at.room);
+  const here = roomAt(at.room);
   const { rolled, showerFloor } = senses;
   if (here.n === showerFloor) {
     const water = waterNear(senses, here, sets);
@@ -155,12 +155,12 @@ const quarterOver = ({ x, y }: Room): Quarter => ({
 /** The next way of a hunter after `quarry`. */
 function hunting(life: Life, going: Going, quarry: Location): Choice {
   const { senses, at, sets } = going;
-  const here = roomNamed(at.room);
-  const there = roomNamed(quarry.room);
+  const here = roomAt(at.room);
+  const there = roomAt(quarry.room);
   const { rolled } = senses;
   const { fallen, heading } = life;
   if (fallen !== null) {
-    const [from, into] = [roomNamed(fallen.room), roomNamed(fallen.into)];
+    const [from, into] = [roomAt(fallen.room), roomAt(fallen.into)];
     const isAfter = from.n === here.n && into.n === there.n;
     if (isAfter && roomsTo(rolled, here, from, TO_HOLE) < Infinity) {
       return downHole(going, { room: from, quarter: quarterOver(into) });
@@ -225,7 +225,7 @@ export function chosen(
 
 /** The next way of a hunter whose quarry is out on the island: to the doorway out, to wait. */
 function outside(life: Life, going: Going): Choice {
-  if (roomNamed(going.at.room).n === 1) return toExit(going, WAITS_AT_EXIT);
+  if (roomAt(going.at.room).n === 1) return toExit(going, WAITS_AT_EXIT);
   const { room } = holeOf(going.senses, 1);
   return hunting(life, going, { ...going.at, room: roomKey(room) });
 }
@@ -244,7 +244,7 @@ function farSideFor(
 ): Facing | null {
   const far = farSideOf(door, now, rolled);
   if (far === null || being.state === 'lit' || quarry === null) return far;
-  const there = roomNamed(quarry.room);
+  const there = roomAt(quarry.room);
   if (isShallow(there.n) || (far.n !== there.n && door.n !== there.n)) {
     return far;
   }
@@ -275,7 +275,7 @@ export function arrived(life: Life, senses: Senses, watched: Watched): Life {
     }
     case 'through': {
       const { room, isEast, toward } = next.door;
-      const door = { ...roomNamed(room), isEast, toward };
+      const door = { ...roomAt(room), isEast, toward };
       const far = farSideFor(life, senses, door, now, watched);
       const out = far === null ? at : comeOut(at, door, far);
       return chosen({ ...life, fallen: null }, senses, out, now);
