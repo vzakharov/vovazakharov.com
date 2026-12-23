@@ -28,6 +28,8 @@ import { doorsKept, pushedOpen } from '../lib/pushed-doors';
 import {
   type Body,
   bodyOn,
+  type Caught,
+  caught,
   footfall,
   MOVE_MS,
   moved,
@@ -204,9 +206,11 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
       audible = EMPTY;
       send({ pose: locationOf(sill), ashore: true, watch: [], listen: [] });
     },
-    /** Leaves the being that stands `at` to whoever else draws it. */
-    without: (at: Spotted) => {
+    /** Leaves the being that stands `at` to whoever else draws it: as it is drawn till now, null where it is not. */
+    without: (at: Spotted): Caught | null => {
       drawnElsewhere = at;
+      const track = [...tracks.values()].find((each) => isElsewhere(each));
+      return track === undefined ? null : caught(track, performance.now());
     },
     /** The door a being throws open before the eye at `epochMs`, if any. */
     ajar: (epochMs: number): Ajar | null =>

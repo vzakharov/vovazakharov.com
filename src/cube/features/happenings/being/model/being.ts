@@ -21,6 +21,7 @@ import {
   type Gait,
   GROWN,
   type Joints,
+  type Leg,
   type Stance,
   type StoodIn,
   strideOf,
@@ -105,12 +106,36 @@ type Holding = (
 const bothFlung = (seconds: number) =>
   [flung(0, seconds), flung(1, seconds)] as const;
 
+/** How one that burns and gets nowhere stamps: the pace its knees come up as at, and its steps a second. */
+const STAMPS = { swiftness: 0.6, beat: 4.6 } as const;
+
+/** How much `someone` burning is getting nowhere, 0 at a run to 1. */
+const stuck = ({ going }: Someone): number =>
+  1 - smooth(ramp(going.swiftness, 0.1, 0.4));
+
+/** How far round from the way it faces a burning body that gets nowhere throws itself, radians. */
+const writhing = (someone: Someone, seconds: number): number =>
+  stuck(someone) *
+  (1.1 * Math.sin(2.3 * seconds) + 0.5 * Math.sin(5.9 * seconds + 1));
+
 const HOLDS: Readonly<Record<Being['state'], Holding>> = {
-  lit: (_, __, seconds) => ({
-    arms: bothFlung(seconds),
-    headTurn: 0.5 * Math.sin(5.3 * seconds),
-    headBack: 0.3 + 0.2 * Math.sin(8 * seconds),
-  }),
+  lit: (someone, { legs, lift, bowed }, seconds) => {
+    const { swiftness, beat } = STAMPS;
+    const stamped = strideOf({ footfalls: beat * seconds, swiftness });
+    const share = stuck(someone);
+    const leg = (side: 0 | 1): Leg => ({
+      thigh: lerp(legs[side].thigh, stamped.legs[side].thigh, share),
+      shinBack: lerp(legs[side].shinBack, stamped.legs[side].shinBack, share),
+    });
+    return {
+      arms: bothFlung(seconds),
+      legs: [leg(0), leg(1)],
+      lift: lerp(lift, stamped.lift, share),
+      headTurn: 0.5 * Math.sin(5.3 * seconds),
+      headBack: 0.3 + 0.2 * Math.sin(8 * seconds),
+      bowed: bowed + 0.22 * share * Math.sin(3.7 * seconds),
+    };
+  },
   doused: (_, stride, seconds, age) => {
     const calms = smooth(ramp(age, 0.8, DROWNED * 0.6));
     const shivers = (1 - calms) * 0.06 + 0.012;
@@ -135,7 +160,7 @@ const HOLDS: Readonly<Record<Being['state'], Holding>> = {
     };
   },
   lunging: (someone, _, __, age) => {
-    const reaches = smooth(ramp(age, 0.1, 0.7));
+    const reaches = smooth(ramp(age, 0.05, 0.4));
     const { watches, feet, scale } = someone;
     const near = nearness(someone, age);
     // Slow to leave the shoulders, then all at once.
@@ -180,9 +205,9 @@ function stanceOf(someone: Someone, seconds: number, age: number): Stance {
 
 /** How far the face has come on a lunging body, `age` seconds in: its eyes at once, its mouth as it nears. */
 const faceOf = (someone: Someone, age: number): Bared => ({
-  eyes: ramp(age, 0.12, 0.3),
+  eyes: ramp(age, 0.04, 0.16),
   gapes:
-    ramp(age, 0.35, 0.6) *
+    ramp(age, 0.12, 0.32) *
     smooth(ramp(nearness(someone, age), LUNGE.opens, LUNGE.open)),
 });
 
@@ -238,7 +263,7 @@ export function someoneAt(someone: Someone, epochMs: number): Quad[] {
   const { legs, joints, ...upper } = bodyOf(
     room,
     feet,
-    yaw,
+    yaw + (being?.state === 'lit' ? writhing(someone, seconds) : 0),
     GROWN * scale,
     stanceOf(someone, seconds, age),
     DUMMY,
