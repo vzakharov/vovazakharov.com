@@ -48,6 +48,17 @@ export const hunterAt = (
   rests: 0,
 });
 
+/** One in the middle of a lunge at `quarry`. */
+export const lungingAt = (
+  at: Location,
+  quarry: Location,
+  id?: string,
+): Life => ({
+  ...hunterAt(at, quarry, id),
+  being: { state: 'lunging', since: NOW },
+  aimed: quarry,
+});
+
 /** A being as whoever watches its room is told of it. */
 export type Shown = { pose: Location; being: Being };
 

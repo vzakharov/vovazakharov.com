@@ -52,7 +52,7 @@ export const TOUCH = 0.16;
  */
 export const SEIZES = 0.34;
 
-/** The seconds it stands over a player it has killed, before it is a mannequin again. */
+/** The seconds it stands over a player it has killed, before it sets out for home. */
 export const STANDS_OVER = 6;
 
 /**

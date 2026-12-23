@@ -255,6 +255,10 @@ export function bodiesHeard({ follow, hush }: Following, cries: Cries): Bodies {
         once(kept, 'burst', 'stinger', sounds.shot('stinger'), [since, nowMs]);
         return;
       }
+      // It is done with everyone: its steps are all there is to hear.
+      case 'homing': {
+        return;
+      }
       default: {
         throw new TypeError(`Not a state: ${String(state satisfies never)}`);
       }

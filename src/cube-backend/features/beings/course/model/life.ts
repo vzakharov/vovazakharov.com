@@ -10,7 +10,8 @@ const { room: ROOM } = LOCATION.shape;
 /**
  * What a course ends in: a `look` around for the next, a `door` leading to
  * another floor, a place on the floor over or under a hole, the water, the
- * end of the water, or the end of it all.
+ * end of the water, the setting out for `home`, the `stand` it was lit on, or
+ * the end of it all, to `settle` there.
  */
 const NEXT = z.discriminatedUnion('do', [
   z.object({ do: z.literal('look') }),
@@ -19,6 +20,8 @@ const NEXT = z.discriminatedUnion('do', [
   z.object({ do: z.literal('douse') }),
   z.object({ do: z.literal('hunt') }),
   z.object({ do: z.literal('home') }),
+  z.object({ do: z.literal('stand') }),
+  z.object({ do: z.literal('settle') }),
 ]);
 
 /** What a being is at: a course, and what it ends in. */
@@ -34,15 +37,19 @@ export const LIFE = z.object({
   id: z.string(),
   /** The account of whoever lit it. */
   by: z.string(),
-  /** Where it stood as a mannequin, and in which beat. */
-  home: z.object({ room: ROOM, beat: z.number().int() }),
+  /** Where it stood as a mannequin, and in which beat; rows of before `stood` was kept know the room alone. */
+  home: z.object({
+    room: ROOM,
+    beat: z.number().int(),
+    stood: LOCATION.optional(),
+  }),
   being: BEING,
   plan: PLAN,
   /** The way it roams, in radians east to south. */
   heading: z.number(),
   /** How many courses it has set out on, which its rolls are named by. */
   legs: z.number().int().nonnegative(),
-  /** Where its quarry is, null while that is out on the island. */
+  /** Where its quarry is, null while that is out on the island; its stand once it is homing. */
   quarry: LOCATION.nullable(),
   /** When its quarry was last heard to have taken a step, in milliseconds since the epoch. */
   stirred: z.number().default(0),

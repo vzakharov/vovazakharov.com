@@ -69,15 +69,17 @@ type LookOf = (room: Room) => RoomLook;
  */
 type SignOf = (room: Room) => Sign | null;
 
+/** The setting of each room drawn, null where the scene has not resolved it yet. */
+export type Settings = { settingOf: (room: Room) => Setting | null };
+
 /**
  * What the rooms drawn hold for the hand, each null where a room has none or
  * the scene has not resolved it yet: its sign, where a matchbox lies in
  * it, taken or not, and its setting.
  */
-type KnownOfRooms = {
+type KnownOfRooms = Settings & {
   signOf: SignOf;
   lyingIn: (room: Room) => Lying | null;
-  settingOf: (room: Room) => Setting | null;
 };
 
 /** What a frame knows: of its rooms, and which portals are near them. */

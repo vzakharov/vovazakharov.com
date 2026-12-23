@@ -11,6 +11,7 @@ export {
   mannequinFeet,
   mannequinIn,
   mannequinMet,
+  mannequinYaw,
   type NearPortals,
   playing,
   POINTS_WITHIN,
@@ -20,4 +21,5 @@ export {
   type RoomSound,
   SHOWER_FLOOR,
   showerIn,
+  standingOf,
 } from './staging';

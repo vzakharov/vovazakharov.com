@@ -3,8 +3,12 @@ export {
   figure,
   mannequin,
   mannequinFeet,
+  mannequinYaw,
+  type OnStand,
+  onStand,
   POINTS_WITHIN,
   POSE_HELD,
+  standPlate,
 } from './model/figures';
 export {
   type HappeningKind,
@@ -12,7 +16,7 @@ export {
   PACES,
   SHOWER_FLOOR,
 } from './model/kinds';
-export { mannequinMet } from './model/meet';
+export { mannequinMet, standingOf } from './model/meet';
 export { mannequinIn, playing } from './model/schedule';
 export { shower, showerIn } from './model/shower';
 export {

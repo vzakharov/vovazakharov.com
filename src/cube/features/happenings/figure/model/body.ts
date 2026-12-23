@@ -1,4 +1,5 @@
 import {
+  type Heading,
   type InRoomOf,
   minus,
   plus,
@@ -27,11 +28,11 @@ import {
 /**
  * An arm: swung forward from hanging and spread out from the body, radians,
  * its forearm bent a further `elbow` forward; or held straight out at a point
- * of the room's frame.
+ * of the room's frame, or `raised` a share of the way to it from hanging.
  */
 export type Arm =
   | { armSwing: number; splayed: number; elbow?: number }
-  | { toward: Vec3 };
+  | { toward: Vec3; raised?: number };
 
 /** A leg: its thigh swung forward from hanging, its shin bent back, radians. */
 export type Leg = { thigh: number; shinBack: number };
@@ -43,6 +44,9 @@ type Pair<T> = readonly [left: T, right: T];
 
 /** The room a body stands in, and where in its frame. */
 export type StoodIn = InRoomOf & { feet: Vec3 };
+
+/** Where a body stands, and which way it faces. */
+export type Faced = StoodIn & Heading;
 
 /** How a figure holds itself. */
 export type Stance = {
@@ -200,7 +204,8 @@ export function bodyOf(
       tilted(tilted(DOWN, ahead, swing), out, splayed);
     const ways = (): Pair<Vec3> => {
       if ('toward' in arm) {
-        const way = unit(minus(arm.toward, shoulder));
+        const { toward, raised = 1 } = arm;
+        const way = unit(between(DOWN, unit(minus(toward, shoulder)), raised));
         return [way, way];
       }
       const { armSwing, splayed, elbow = 0 } = arm;

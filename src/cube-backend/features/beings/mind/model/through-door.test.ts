@@ -16,7 +16,7 @@ import {
   sampled,
   sensed,
 } from '../../course';
-import { throughDoor } from './ways';
+import { throughDoor } from './through-door';
 
 const senses = await sensed(() => null, 13);
 const NOW = Date.UTC(2026, 11, 23, 12);

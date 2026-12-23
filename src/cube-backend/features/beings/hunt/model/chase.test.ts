@@ -18,7 +18,6 @@ import {
 import {
   distance,
   firstOf,
-  type Life,
   LUNGE,
   type Passing,
   route,
@@ -31,6 +30,7 @@ import { beingsOf } from './beings';
 import {
   fidgeted,
   hunterAt,
+  lungingAt,
   NOW,
   senses,
   type Stage,
@@ -293,11 +293,7 @@ describe('a hunter', () => {
     const quarry = { ...at, u: 0.7 };
     const deaths = new Array<string>();
     // A lunge begun, whose death the rows are yet to hear of.
-    const row: Life = {
-      ...hunterAt(at, quarry),
-      being: { state: 'lunging', since: NOW },
-      aimed: quarry,
-    };
+    const row = lungingAt(at, quarry);
     let isBroken = true;
     const beings = beingsOf({
       senses,

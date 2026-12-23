@@ -2,7 +2,12 @@ import { lerp } from '@/scene/shared/lib/ease';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import type { Location } from '@/cube/shared/backend-protocol';
+import {
+  CLEANS_FOR,
+  type Location,
+  POSES_FOR,
+} from '@/cube/shared/backend-protocol';
+import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
   type Facing,
   farSideOf,
@@ -38,17 +43,9 @@ import {
   STANDS_BY,
 } from '../../course';
 import { bestJump, doorNear, type Errand } from '../../jumps';
+import { comeOut, throughDoor } from './through-door';
 import { waterNear } from './water';
-import {
-  comeOut,
-  downHole,
-  type Going,
-  roamOn,
-  throughDoor,
-  toExit,
-  upHole,
-  walkTo,
-} from './ways';
+import { downHole, type Going, roamOn, toExit, upHole, walkTo } from './ways';
 
 const Rolls = roll.struct({
   being: roll.over(
@@ -160,6 +157,24 @@ const quarterOver = ({ x, y }: Room): Quarter => ({
   qy: (y & 1n) === 0n ? 0 : 1,
 });
 
+/** The seconds it stands posed at the least before its mannequin takes its place: a page may be late. */
+const POSED = 1;
+
+/** Where the mannequin of `home` stands. */
+const standOf = ({ room, stood }: Life['home']): Location =>
+  stood ?? { room, u: 0.5, v: 0.5, eyeAbove: EYE_HEIGHT, scale: 1, yaw: 0 };
+
+/** `life` making for its stand, from `now` where it was not yet. */
+export const homing = (life: Life, now: number): Life => ({
+  ...life,
+  being:
+    life.being.state === 'homing'
+      ? life.being
+      : { state: 'homing', since: now },
+  quarry: standOf(life.home),
+  fallen: null,
+});
+
 /** Milliseconds of a way not worth setting out on: the same way measured again comes out as much longer. */
 const A_HAIR = 50;
 
@@ -192,13 +207,13 @@ function closingIn(
     : brokenOff(course, Math.min(ends, sets + 1000 * still));
 }
 
-/** The next way of a hunter after `quarry`. */
+/** The next way of a hunter after `quarry`, or of one homing to its stand there. */
 function hunting(life: Life, going: Going, quarry: Location): Choice {
   const { senses, at, sets } = going;
   const here = roomAt(at.room);
   const there = roomAt(quarry.room);
   const { rolled } = senses;
-  const { fallen, heading } = life;
+  const { fallen, heading, being } = life;
   if (fallen !== null) {
     const [from, into] = [roomAt(fallen.room), roomAt(fallen.into)];
     const isAfter = from.n === here.n && into.n === there.n;
@@ -226,6 +241,9 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
   if (jump !== null) return throughDoor(going, jump, heading);
   if (here.n !== there.n) return look(going, heading);
   const { course, whole } = walkTo(going, there, quarry);
+  if (being.state === 'homing') {
+    return { course, next: { do: whole ? 'stand' : 'look' } };
+  }
   return {
     course: whole ? closingIn(life, going, course, quarry) : course,
     next: { do: 'look' },
@@ -235,7 +253,8 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
 /** The gait of `life` as it is now. */
 export function gaitOf({ home, being }: Life) {
   const { state } = being;
-  const sidesPerSecond = state === 'doused' ? PACE.hunting : PACE[state];
+  const sidesPerSecond =
+    state === 'doused' || state === 'homing' ? PACE.hunting : PACE[state];
   const { berth } = rollsOf(home);
   return { sidesPerSecond, berth };
 }
@@ -335,6 +354,16 @@ export function arrived(life: Life, senses: Senses, watched: Watched): Life {
       return chosen({ ...life, being }, senses, at, now);
     }
     case 'home': {
+      return chosen(homing(life, now), senses, at, now);
+    }
+    case 'stand': {
+      const { being, home } = life;
+      const clean = CLEANS_FOR - (now - being.since) / 1000;
+      const { yaw } = standOf(home);
+      const stands = standing(at, now, Math.max(POSES_FOR + POSED, clean), yaw);
+      return { ...life, plan: { course: stands, next: { do: 'settle' } } };
+    }
+    case 'settle': {
       return life;
     }
     default: {
