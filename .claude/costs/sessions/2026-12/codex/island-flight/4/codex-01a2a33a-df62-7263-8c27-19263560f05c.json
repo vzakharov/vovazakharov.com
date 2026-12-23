@@ -71,8 +71,26 @@
   "warnings": [],
   "compactions": [],
   "telemetry": null,
-  "operatorWords": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
   "reviewPosts": {},
   "threadPosts": {},
-  "branchLines": null
+  "branchLines": {
+    ".yml": 3,
+    ".gitignore": 3,
+    ".ts": 3927,
+    ".jsonc": 12,
+    ".md": 329,
+    ".json": 4,
+    ".sh": 175,
+    ".py": 1129,
+    "_headers": 7,
+    ".html": 93,
+    ".css": 266,
+    ".tsx": 4,
+    ".scss": 13
+  }
 }
