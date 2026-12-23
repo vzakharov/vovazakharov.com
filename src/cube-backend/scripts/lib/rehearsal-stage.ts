@@ -147,6 +147,37 @@ export const onTo = async (
   return onTo(rig, isIt);
 };
 
+/**
+ * A minute on, once all of `pages` have heard of the being again: a page takes
+ * a leap that long for a dead connection, and opens another.
+ */
+export async function minuteOn(
+  { hurry, worldNow }: Clocked,
+  pages: readonly PlayerPage[],
+): Promise<void> {
+  const heard = await Promise.all(
+    pages.map(async (page) => (await page.heard()).length),
+  );
+  await hurry(worldNow() + 60_000, 1);
+  await Promise.all(
+    pages.map(async (page, index) =>
+      once(
+        async () =>
+          (await page.heard())
+            .slice(heard[index])
+            .some(
+              (said) =>
+                'id' in said &&
+                said.id.startsWith('being:') &&
+                said.pose !== null,
+            ),
+        'A page never heard of it again',
+      ),
+    ),
+  );
+  await hurry(worldNow(), SLOWLY);
+}
+
 /** The stage of `rig`, its frames numbered as they are shot. */
 export function stageOf(rig: Rig): Stage {
   const { hurry, worldNow } = rig;

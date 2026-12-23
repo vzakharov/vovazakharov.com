@@ -28,6 +28,7 @@ import {
   courseEnd,
   isStandingBy,
   lit,
+  minuteOn,
   onTo,
   SLOWLY,
   stageOf,
@@ -117,7 +118,7 @@ await rehearsed(async (rig) => {
   const other = await rig.player();
   await other.standAt(eyeOn(watches, 0.2, 0.2, [0.7, 0.2, 0.7]));
   assert.ok(await onTo(rig, isStandingBy));
-  await hurry(worldNow() + 60_000, SLOWLY);
+  await minuteOn(rig, [page, other]);
   await shoot(page, 'it-stands-by');
   await shoot(other, 'it-stands-by-seen-by-another');
   await page.leave();

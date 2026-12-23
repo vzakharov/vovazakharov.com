@@ -8,6 +8,7 @@
  *   pnpm rehearse:refuge [--out <dir>] [--floor 20]
  */
 import assert from 'node:assert/strict';
+import { z } from 'zod';
 
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { roomKey } from '@/cube/entities/world';
@@ -20,8 +21,8 @@ import {
   FLOOR,
   isStandingBy,
   lit,
+  minuteOn,
   onTo,
-  SLOWLY,
   stageOf,
   tookMatch,
 } from './lib/rehearsal-stage';
@@ -75,7 +76,7 @@ await rehearsed(async (rig) => {
     ),
   );
   assert.ok(await onTo(rig, isStandingBy));
-  await hurry(worldNow() + 60_000, SLOWLY);
+  await minuteOn(rig, [page, other]);
   await shoot(page, 'it-stands-outside');
   await shoot(other, 'it-stands-outside-seen-by-another');
   const seen = await beingSeenBy(page);
@@ -110,7 +111,15 @@ await rehearsed(async (rig) => {
 
   // The match out, a step at it sets it off. A frame counts for a tenth of a
   // second at most, so drawn this slowly the page's match outlasts the world's.
-  await until(struck + 14_000);
+  await once(
+    async () =>
+      page.evaluate(
+        "!document.body.textContent.includes('to throw it away')",
+        z.boolean(),
+      ),
+    'The match never went out',
+  );
+  await until(struck + 11_500);
   await page.hold('KeyW');
   await once(
     async () => (await beingSeenBy(page))?.being.state === 'lunging',
