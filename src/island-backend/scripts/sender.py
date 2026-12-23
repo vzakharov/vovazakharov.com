@@ -10,7 +10,9 @@ import av
 from aiortc import MediaStreamTrack
 from aiortc.rtp import is_rtcp
 
-CLOCK = Fraction(1, 90000)
+# Ticks of the RTP video clock in a second.
+CLOCK_RATE = 90_000
+CLOCK = Fraction(1, CLOCK_RATE)
 # As often as the host page draws: `FLIGHT_FPS` in `src/island/shared/flight-protocol`.
 FPS = 60
 # The bitrate each height of picture may climb to, in bits/s.
@@ -264,7 +266,7 @@ class Flight(MediaStreamTrack):
             packets = await asyncio.to_thread(
                 self.compress,
                 data,
-                int((now - self.start_time) * 90000),
+                int((now - self.start_time) * CLOCK_RATE),
                 self.rate.target,
                 refresh,
             )

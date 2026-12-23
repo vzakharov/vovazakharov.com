@@ -3,7 +3,14 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { it } from 'node:test';
 
-import { fixture, recipient, target } from './launch.fixture.ts';
+import {
+  armed,
+  deploy,
+  fixture,
+  gone,
+  sent,
+  target,
+} from './launch.fixture.ts';
 import { sshTarget } from './lib/desktop.ts';
 import { choose } from './lib/vast.ts';
 
@@ -24,17 +31,9 @@ const offer = {
 };
 const origin = 'https://island-flights.example.workers.dev';
 const invite = randomUUID();
-const gone = { success: true, instances: [] };
 const label = `island-88-${'a'.repeat(24)}`;
 
-const deploy = [
-  gone,
-  gone,
-  { success: true, result: { subdomain: 'example' } },
-  { invite: null },
-];
 const offers = { offers: [offer] };
-const armed = { deadline: 2_800_000, invite: null };
 const boot = [
   ...deploy,
   offers,
@@ -42,7 +41,6 @@ const boot = [
   { success: true, new_contract: 21 },
   'boot',
 ];
-const sent = { success: true, result: { queued: [recipient] } };
 
 it('selects only the cheapest eligible on-demand desktop strictly under the cap', () => {
   for (const bad of [

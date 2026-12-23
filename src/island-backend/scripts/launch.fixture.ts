@@ -14,7 +14,18 @@ export const target = {
   public_ipaddr: '1.1.1.1',
   ports: { '22/tcp': [{ HostPort: '2244' }] },
 };
-export const recipient = 'guest@example.com';
+const recipient = 'guest@example.com';
+
+/** What the APIs answer, for `responses`: `deploy` is all of them up to the search. */
+export const gone = { success: true, instances: [] };
+export const deploy = [
+  gone,
+  gone,
+  { success: true, result: { subdomain: 'example' } },
+  { invite: null },
+];
+export const armed = { deadline: 2_800_000, invite: null };
+export const sent = { success: true, result: { queued: [recipient] } };
 
 type Asked = { method: string; body?: string };
 
@@ -92,10 +103,10 @@ export function fixture(t: TestContext) {
   };
   const answer = async (
     url: string,
-    { method, body: sent }: Asked,
+    { method, body: raw }: Asked,
   ): Promise<unknown> => {
     const path = new URL(url).pathname;
-    const body: unknown = sent === undefined ? undefined : JSON.parse(sent);
+    const body: unknown = raw === undefined ? undefined : JSON.parse(raw);
     requests.push(body);
     calls.push(`${method} ${path}`);
     if (path.endsWith('/bundles/')) {

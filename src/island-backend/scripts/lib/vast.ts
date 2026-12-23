@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 
+import { FLIGHT_MS } from '@/island-backend/entities/room';
+
 import { api, FlightError, type Runtime } from './runtime.ts';
 
 /** What each kind of host is rented with: its system image, and its disk in GB. */
@@ -28,7 +30,7 @@ const minContainerCores = 3.5;
 /** The most an hour may cost, in dollars and before traffic. */
 const limit = 0.5;
 /** How long a rental lasts, which its offer must cover. */
-export const seconds = 1800;
+export const seconds = FLIGHT_MS / 1000;
 const id = z.number().int().positive();
 export const hourly = z.number().positive().lt(limit);
 

@@ -5,7 +5,7 @@ import { it } from 'node:test';
 
 import { FLIGHT_FPS, FLIGHT_HEIGHT } from '@/island/shared/flight-protocol';
 
-import { fixture } from './launch.fixture.ts';
+import { armed, deploy, fixture, sent } from './launch.fixture.ts';
 import { choose } from './lib/vast.ts';
 
 const gpu = {
@@ -31,17 +31,8 @@ const vm = {
   id: 75,
   dph_total: 0.41,
 };
-const gone = { success: true, instances: [] };
-const deploy = [
-  gone,
-  gone,
-  { success: true, result: { subdomain: 'example' } },
-  { invite: null },
-];
-const armed = { deadline: 2_800_000, invite: null };
 const ordered = { success: true, new_contract: 21 };
 const ready = { ...armed, invite: randomUUID() };
-const sent = { success: true, result: { queued: ['guest@example.com'] } };
 const box = { offers: [gpu] };
 
 it('uses a smaller disk while retaining CPU, GPU, price and trust constraints', () => {

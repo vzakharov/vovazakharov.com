@@ -55,6 +55,8 @@ const address = z.object({
   machine_dir_ssh_port: z.unknown().optional(),
 });
 const portNumber = z.coerce.number().int().min(1).max(65_535);
+const sshPort = (at: z.infer<typeof address>) =>
+  at.ports?.['22/tcp']?.[0]?.HostPort ?? at.machine_dir_ssh_port;
 
 /**
  * The `ssh` arguments that reach the rental `item` as root, with the identity
@@ -62,10 +64,8 @@ const portNumber = z.coerce.number().int().min(1).max(65_535);
  * Throws where Vast gave no port, or an address that is not public.
  */
 export function sshTarget(item: unknown, directory: string) {
-  const { public_ipaddr, ports, machine_dir_ssh_port } = address.parse(item);
-  const port = portNumber.parse(
-    ports?.['22/tcp']?.[0]?.HostPort ?? machine_dir_ssh_port,
-  );
+  const at = address.parse(item);
+  const port = portNumber.parse(sshPort(at));
   return [
     '-F',
     '/dev/null',
@@ -83,7 +83,7 @@ export function sshTarget(item: unknown, directory: string) {
     'StrictHostKeyChecking=accept-new',
     '-o',
     `UserKnownHostsFile=${directory}/known_hosts`,
-    `root@${public_ipaddr}`,
+    `root@${at.public_ipaddr}`,
   ];
 }
 
@@ -117,13 +117,10 @@ export function desktop(
     if (vm?.['actual_status'] === 'running') {
       if (vm.label !== label || !hourly.safeParse(vm['dph_total']).success)
         throw new FlightError('Rental identity or rate changed');
-      if (address.safeParse(vm).success) {
+      const at = address.safeParse(vm);
+      if (at.success) {
         // A container can be running before the SSH port mapping is assigned.
-        const target = address.parse(vm);
-        const port =
-          target.ports?.['22/tcp']?.[0]?.HostPort ??
-          target.machine_dir_ssh_port;
-        if (!portNumber.safeParse(port).success)
+        if (!portNumber.safeParse(sshPort(at.data)).success)
           return connect(instance, until, host, attached);
         const ssh = sshTarget(vm, directory);
         try {

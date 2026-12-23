@@ -10,6 +10,7 @@ import { FLIGHT_SIGNAL } from '@/island/shared/flight-protocol';
 import { iceServers, type TurnEnv } from './ice';
 import { release, RENTAL } from './rental';
 import {
+  FLIGHT_MS,
   type LEASE_STATUS,
   RESERVATION,
   type RESERVED,
@@ -28,11 +29,13 @@ export type RoomEnv = TurnEnv & {
   LEASE_END_MS?: string;
 };
 
-const FLIGHT_MS = 30 * 60_000;
 const CLEANUP_RETRY_MS = 30_000;
 const { protocol, leave, lost } = FLIGHT_SIGNAL;
 
 const LOG = logger(console, { object: 'room' });
+
+const isOpen = (socket: CF.WebSocket | undefined): socket is CF.WebSocket =>
+  socket?.readyState === 1;
 
 /** What the host sends about one guest, whom only the host can address. */
 const DIRECTED = z.union([
@@ -117,7 +120,7 @@ export class IslandRoom {
     const deadline = rental?.deadline;
     const host = this.host();
     const flying =
-      deadline !== undefined && deadline > Date.now() && host?.readyState === 1;
+      deadline !== undefined && deadline > Date.now() && isOpen(host);
     return { deadline, invite: flying ? sessionOf(host).invite : null };
   }
 
@@ -192,7 +195,7 @@ export class IslandRoom {
         ? !host && this.isHostKey(key, origin)
         : role === 'guest' &&
           opens(key, this.reservation()?.invite) &&
-          (!host || host.readyState === 1);
+          (!host || isOpen(host));
     if (version !== protocol || !admitted)
       throw new RefusedError(403, 'Unavailable');
 
@@ -227,12 +230,7 @@ export class IslandRoom {
     const { id: peer, deadline } = sessionOf(guest);
     try {
       const ice = await iceServers(this.env);
-      if (
-        host.readyState !== 1 ||
-        guest.readyState !== 1 ||
-        deadline <= Date.now()
-      )
-        return;
+      if (!isOpen(host) || !isOpen(guest) || deadline <= Date.now()) return;
       guest.send(JSON.stringify({ ice, deadline, lease }));
       host.send(JSON.stringify({ peer, ice, deadline, lease }));
     } catch (error) {
@@ -246,7 +244,7 @@ export class IslandRoom {
     data: { signal: string } | { left: true } | { offline: true },
   ) {
     const host = this.host();
-    if (host?.readyState === 1) host.send(JSON.stringify({ peer, ...data }));
+    if (isOpen(host)) host.send(JSON.stringify({ peer, ...data }));
   }
 
   webSocketMessage(socket: CF.WebSocket, message: string | ArrayBuffer) {
@@ -278,7 +276,7 @@ export class IslandRoom {
     if (!parsed.success) return;
     const route = parsed.data;
     const [guest] = this.state.getWebSockets(route.peer);
-    if (guest?.readyState !== 1) return;
+    if (!isOpen(guest)) return;
     if ('left' in route) guest.close(1000, lost);
     else {
       const { signal } = route;

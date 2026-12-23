@@ -27,6 +27,11 @@ def report(number, loss=0, rtt=0.1):
     return SimpleNamespace(timestamp=number, fractionLost=loss, roundTripTime=rtt)
 
 
+def half_lit(picture):
+    half = picture.size // 2
+    return bytes([20, 200, 80, 255]) * (half // 4) + bytes(half)
+
+
 class RateTests(unittest.TestCase):
     def test_playback_feedback_is_consumed_once_and_not_stacked_with_loss(self):
         rate = VideoRate(5_000_000)
@@ -216,9 +221,7 @@ class PacerTests(unittest.IsolatedAsyncioTestCase):
 
 class PreflightTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.pixels = bytes([20, 200, 80, 255]) * (PICTURE.size // 8) + bytes(
-            PICTURE.size // 2
-        )
+        self.pixels = half_lit(PICTURE)
 
     def test_auto_decodes_software_video_when_hardware_rejects_the_session(self):
         from native import check_frame, select_codec
@@ -239,9 +242,7 @@ class PreflightTests(unittest.IsolatedAsyncioTestCase):
 
         for height, ceiling in CEILINGS.items():
             picture = Picture(height)
-            pixels = bytes([20, 200, 80, 255]) * (picture.size // 8)
-            pixels += bytes(picture.size // 2)
-            check_frame("libx264", ceiling, picture, "bgra", pixels)
+            check_frame("libx264", ceiling, picture, "bgra", half_lit(picture))
 
     def test_hardware_first_and_both_codecs_failing(self):
         from native import select_codec

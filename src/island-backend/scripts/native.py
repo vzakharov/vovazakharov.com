@@ -16,7 +16,7 @@ import av
 from aiortc import rtcrtpsender
 from aiortc.codecs import h264
 from peers import DEMO, run_room
-from sender import CEILINGS, FPS, Flight, Picture, VideoRate
+from sender import CEILINGS, CLOCK_RATE, FPS, Flight, Picture, VideoRate
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
@@ -30,7 +30,8 @@ def check_frame(name, bitrate, picture, layout, pixels):
     flight.format = layout
     decoder = av.CodecContext.create("h264", "r")
     for step in range(8):
-        for packet in flight.compress(pixels, step * 90000 // FPS, flight.applied):
+        timestamp = step * CLOCK_RATE // FPS
+        for packet in flight.compress(pixels, timestamp, flight.applied):
             for frame in decoder.decode(av.Packet(bytes(packet))):
                 if (frame.width, frame.height) != (picture.width, picture.height):
                     raise ValueError("Wrong video dimensions")
