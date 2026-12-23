@@ -99,7 +99,7 @@ const stands = (life: Life, at: Location, now: number, seconds: number) => ({
 });
 
 /** `life` over with its quarry: it stands a while, or is first out of the hole it is in, then goes home. */
-export function sated(life: Life, now: number): Life {
+function sated(life: Life, now: number): Life {
   const at = sampled(life.plan.course, now);
   const over = homing(life, now);
   if (!isAfoot(at)) return over;
