@@ -87,3 +87,37 @@ On the finder's button counting down to its next room:
 To the `brain` session, on being killed from behind:
 
 > if I'm standing with my back to it, I won't even see the jumpscare?
+
+After more play, with the thrown match and the dashing on the preview:
+
+> fuuuuck it's so scary (and fun) to play, I even find out new mechanics, like
+> e.g. entering a door the mannequin circles but not enters (knowing that it's a
+> portal), hence separating myself from it.
+>
+> BUT IT COMES BACK!
+>
+> then, for example, you run away but realize you're cornered.
+>
+> some suggestions:
+>
+> 1- the mannequin shouldn't reveal the portal it can't yet enter so overtly,
+> let it run in the vicinity but never approaching intentionally (neither
+> avoiding)
+>
+> 2- figured out a better death mechanics for those who disconnect: if you're
+> still, the mannequin approaches you just enough to not lounge (and not reveal
+> its face); in a way that any further movement makes you doomed. thus, if you
+> disconnect, you just return with the mannequin standing in your vicinity.
+>
+> 3- let's introduce the 1-2-3-4 mechanics for matchboxes, i.e. matchbox is a
+> "weapon". using same key to put down weapons as is usual for the industry
+>
+> 4- let's have macthbox and matches separate, i.e. you can find matchboxes with
+> a different (usually small, 1-10) number of "ammo", and separately matches
+> that you can fill (but not above the limit of 40 per matchboxes). Also let's
+> paint matchboxes differently (in our signature procedural ways); thus you can
+> "collect" matchboxes; later on we'll make some of them "rare", "legenadry",
+> etc.
+>
+> implement 1-2 for now, send to preview, and then (without waiting for preview
+> to finish) 3-4
