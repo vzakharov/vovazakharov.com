@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 132,
+    "inputTokens": 157,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1074797,
-    "cacheReadTokens": 16254518,
-    "outputTokens": 176556,
-    "thinkingTokens": 41053,
-    "responses": 72,
-    "costUsd": 15.380927599999998
+    "cacheWrite1hTokens": 1122505,
+    "cacheReadTokens": 20224441,
+    "outputTokens": 188726,
+    "thinkingTokens": 43662,
+    "responses": 85,
+    "costUsd": 16.800076200000003
   },
   "estimate": {
     "at": "2026-12-23T17:49:20.703Z",
@@ -58,18 +58,18 @@
   "url": "https://claude.ai/code/session_016Z4TKpXDAjw8q9uwokudzo",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-23T17:48:35.966Z",
-  "lastResponseAt": "2026-12-23T19:03:04.062Z",
+  "lastResponseAt": "2026-12-23T19:14:13.386Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 132,
+    "inputTokens": 157,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1074797,
-    "cacheReadTokens": 16254518,
-    "outputTokens": 176556,
-    "thinkingTokens": 41053,
-    "responses": 72,
-    "costUsd": 15.380927599999998
+    "cacheWrite1hTokens": 1122505,
+    "cacheReadTokens": 20224441,
+    "outputTokens": 188726,
+    "thinkingTokens": 43662,
+    "responses": 85,
+    "costUsd": 16.800076200000003
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +83,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 132,
+      "inputTokens": 157,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 1074797,
-      "cacheReadTokens": 16254518,
-      "outputTokens": 176556,
-      "thinkingTokens": 41053,
-      "responses": 72,
-      "costUsd": 15.380927599999998
+      "cacheWrite1hTokens": 1122505,
+      "cacheReadTokens": 20224441,
+      "outputTokens": 188726,
+      "thinkingTokens": 43662,
+      "responses": 85,
+      "costUsd": 16.800076200000003
     }
   },
   "warnings": [],
@@ -163,19 +163,19 @@
       "compactedFrom": 350510,
       "summaryChars": 18771,
       "reorientation": {
-        "endedBy": null,
-        "endedOn": null,
-        "endedAt": null,
-        "contextTokens": null,
+        "endedBy": "Write",
+        "endedOn": "src/cube-backend/app/live/matchboxes-migration.test.ts",
+        "endedAt": "2026-12-23T19:12:17.545Z",
+        "contextTokens": 321041,
         "spend": {
-          "inputTokens": 43,
+          "inputTokens": 58,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 218608,
-          "cacheReadTokens": 4496530,
-          "outputTokens": 14586,
-          "thinkingTokens": 3622,
-          "responses": 21,
-          "costUsd": 2.940062
+          "cacheWrite1hTokens": 253395,
+          "cacheReadTokens": 6845860,
+          "outputTokens": 20192,
+          "thinkingTokens": 5328,
+          "responses": 29,
+          "costUsd": 3.800404
         }
       },
       "rereads": {
@@ -184,7 +184,7 @@
           "Read": 2
         },
         "estimatedTokens": 19757,
-        "estimatedUsd": 0.23313260000000002
+        "estimatedUsd": 0.2845008
       },
       "billedUsd": null
     }
@@ -201,7 +201,7 @@
     ".md": 1011,
     ".yml": 72,
     ".prettierignore": 1,
-    ".ts": 25342,
+    ".ts": 25395,
     ".jsonc": 2,
     ".html": 167,
     ".json": 595,
@@ -211,6 +211,6 @@
     ".js": 14,
     ".wgsl": 50,
     ".tsx": 462,
-    ".scss": 182
+    ".scss": 187
   }
 }
