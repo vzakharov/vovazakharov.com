@@ -3,23 +3,44 @@ import { describe, it } from 'node:test';
 
 import { themeOf } from '@/cube/entities/theme';
 import { roomKey } from '@/cube/entities/world';
+import { someoneAt } from '@/cube/features/happenings';
 import { arrivedOn } from '@/cube/features/player';
 import { samplesOf, voicedOf } from '@/cube/features/sound';
 
 import {
+  bodyOn,
   footfall,
   MOVE_MS,
   moved,
   nearby,
   onFloor,
-  shown,
   throughSlabs,
+  type Track,
 } from './visitors';
 
 const ear = { ...arrivedOn(66), x: 2n ** 64n, y: 2n ** 64n };
+/** The figure `track` draws at `now`, on a clock standing still. */
+const shown = (track: Track, now: number) => someoneAt(bodyOn(track, now), 0);
 const next = { ...ear, y: ear.y + 1n };
 const source = { ...next, room: roomKey(next) };
 
+/** A walker taken south `each` room sides a move for `moves` moves, the last on its `lands`th footfall. */
+const taken = (each: number, moves: number, lands?: number) => {
+  let track = moved(undefined, { ...source, v: 0.02 }, 0);
+  for (let move = 1; move <= moves; move += 1) {
+    const step =
+      move === moves && lands !== undefined
+        ? { step: { count: lands, strength: 1 } }
+        : {};
+    track = moved(
+      track,
+      { ...source, v: 0.02 + each * move },
+      move * MOVE_MS,
+      step,
+    );
+  }
+  return track;
+};
 describe('nearby walkers', () => {
   it('includes rooms in earshot and rooms seen directly or through a portal', () => {
     const far = arrivedOn(7);
@@ -157,16 +178,16 @@ describe('nearby walkers', () => {
     tracks.delete(walking);
     assert.deepEqual(positions(), []);
   });
-  it('walks smoothly across a room boundary and settles in place without a stand', () => {
+  it('walks smoothly across a room boundary and settles in place', () => {
     const before = moved(undefined, { ...ear, room: roomKey(ear), v: 0.98 }, 0);
     const at = { ...source, v: 0.02 };
     const track = moved(before, at, MOVE_MS);
     assert.ok(Math.abs(track.from.v + 0.02) < 1e-8);
-    const walking = shown(track, 1.5 * MOVE_MS, 1);
-    const still = shown(track, 4 * MOVE_MS, 1);
+    const walking = shown(track, 1.5 * MOVE_MS);
+    const still = shown(track, 6 * MOVE_MS);
     assert.equal(still.length, 36);
     assert.notDeepEqual(walking, still);
-    assert.deepEqual(still, shown(moved(undefined, at, 0), 4 * MOVE_MS, 1));
+    assert.deepEqual(still, shown(moved(undefined, at, 0), 6 * MOVE_MS));
     const legs = still.slice(0, 12).flatMap(({ corners }) => corners);
     assert.ok(Math.abs(Math.min(...legs.map((point) => point[1]))) < 1e-8);
     assert.ok(
@@ -174,5 +195,36 @@ describe('nearby walkers', () => {
         legs.reduce((sum, point) => sum + point[2], 0) / legs.length - at.v,
       ) < 1e-8,
     );
+  });
+
+  it('steps by the ground covered, and stands when none is', () => {
+    const phaseOf = (track: Track, now: number) =>
+      bodyOn(track, now).going.footfalls;
+    const walk = taken(0.028, 20);
+    const covered = phaseOf(walk, 21 * MOVE_MS);
+    assert.ok(Math.abs(covered - (0.028 * 20) / 0.15) < 0.1, `${covered}`);
+    assert.equal(phaseOf(walk, 90 * MOVE_MS), covered);
+    assert.equal(bodyOn(walk, 90 * MOVE_MS).going.swiftness, 0);
+    assert.ok(
+      Math.abs(bodyOn(walk, 21 * MOVE_MS).going.swiftness - 0.28) < 0.01,
+    );
+    assert.ok(bodyOn(taken(0.07, 12), 13 * MOVE_MS).going.swiftness > 0.62);
+  });
+  it('lands the foot a counted footfall names', () => {
+    const track = taken(0.028, 20, 7);
+    const { footfalls: phase } = bodyOn(track, 21 * MOVE_MS).going;
+    assert.ok(Math.abs((((phase - 7) % 2) + 2) % 2) < 1e-9, `${phase}`);
+  });
+  it('keeps a being’s eyes on the nearest player on its floor', () => {
+    const being = { state: 'hunting', since: 0 } as const;
+    const track = moved(undefined, source, 0, { being });
+    const near = { ...ear, x: ear.x + 1n };
+    const { watches } = bodyOn(track, 0, [
+      { ...ear, x: ear.x + 3n },
+      near,
+      { ...source, n: 65 },
+    ]);
+    assert.deepEqual(watches, [1 + near.u, near.eyeAbove, near.v - 1]);
+    assert.equal(bodyOn(moved(undefined, source, 0), 0, [near]).watches, null);
   });
 });

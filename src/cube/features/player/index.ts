@@ -23,11 +23,14 @@ export {
   plantedHoledOf,
   plantedWalls,
   type Player,
+  RUN_SPEED,
   type Said,
   standingAt,
   STILL,
   swingingOf,
   takenOf,
+  WALK_SPEED,
+  WALK_STRIDE,
 } from './body';
 export { grippingHand } from './hand';
 export { handsOf } from './hands';

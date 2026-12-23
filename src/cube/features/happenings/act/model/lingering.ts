@@ -10,7 +10,6 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-import { pick } from '../lib/pick';
 import {
   about,
   bar,
@@ -19,7 +18,8 @@ import {
   type Made,
   turned,
   yawTo,
-} from '../lib/solid';
+} from '../../solid';
+import { pick } from '../lib/pick';
 import { type Act, shown, sounding } from './staging';
 
 const BALLOON_PAINTS = [

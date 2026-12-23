@@ -1,0 +1,143 @@
+{
+  "total": {
+    "inputTokens": 132,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 490277,
+    "cacheReadTokens": 16363571,
+    "outputTokens": 133561,
+    "thinkingTokens": 30609,
+    "responses": 69,
+    "costUsd": 9.866678199999994
+  },
+  "estimate": {
+    "at": "2026-12-23T13:26:26.406Z",
+    "subjectLine": "feat: a burning being's gait, flames, char and face, and the shower",
+    "parts": [
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "procedural flames, char, steam, the shower and above all the face need an artist's eye working in code, several versions compared in frames"
+      },
+      {
+        "hours": 8.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "a jointed gait driven by distance covered and blended by speed over interpolated network tracks"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "graphics-programmer",
+        "comment": "an emissive surface and a cheap fire light threaded through every floor's shader"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-23T13:23:50.006Z",
+    "contextTokens": 175243,
+    "spend": {
+      "inputTokens": 7,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 75765,
+      "cacheReadTokens": 402519,
+      "outputTokens": 2994,
+      "thinkingTokens": 63,
+      "responses": 4,
+      "costUsd": 0.7465317999999999
+    }
+  },
+  "sessionId": "cc90a617-4e7f-57fb-bbfa-4098b233e077",
+  "branch": "claude/cube-beings-looks",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are the builder of the **looks** package of a larger build run by a lead session (`session_016Z4TKmf9KSe3Ceu91VpVF5`). The operator is Vova; the lead decide…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKp4TaHfmEx2j7GYVZK",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-23T13:23:24.398Z",
+  "lastResponseAt": "2026-12-23T14:08:14.737Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 132,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 490277,
+    "cacheReadTokens": 16363571,
+    "outputTokens": 133561,
+    "thinkingTokens": 30609,
+    "responses": 69,
+    "costUsd": 9.866678199999994
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 132,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 490277,
+      "cacheReadTokens": 16363571,
+      "outputTokens": 133561,
+      "thinkingTokens": 30609,
+      "responses": 69,
+      "costUsd": 9.866678199999994
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-23T13:49:23.075Z",
+      "trigger": "auto",
+      "compactedFrom": 353521,
+      "summaryChars": 15851,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/cube/features/happenings/model/being.test.ts",
+        "endedAt": "2026-12-23T13:50:00.444Z",
+        "contextTokens": 152073,
+        "spend": {
+          "inputTokens": 7,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 70193,
+          "cacheReadTokens": 443770,
+          "outputTokens": 2998,
+          "thinkingTokens": 783,
+          "responses": 4,
+          "costUsd": 0.710286
+        }
+      },
+      "rereads": {
+        "calls": 4,
+        "byTool": {
+          "Read": 4
+        },
+        "estimatedTokens": 12484,
+        "estimatedUsd": 0.16511599999999999
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 36,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 333,
+    ".yaml": 0,
+    ".ts": 588
+  }
+}

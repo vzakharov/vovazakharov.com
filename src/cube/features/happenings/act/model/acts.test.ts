@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { CEILING_HEIGHT } from '@/cube/shared/lib/room-shape';
 import type { Quad, Setting, Vec3 } from '@/cube/entities/world';
 
-import { figureAt, GROWN, reachOf } from './figures';
+import { figureAt, GROWN, reachOf } from '../../figure';
 import {
   assertInRoom,
   BEGAN,

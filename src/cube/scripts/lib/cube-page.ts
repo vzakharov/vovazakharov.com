@@ -26,7 +26,6 @@ import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 
 /** The page's viewport, which every frame is the size of. */
 export const VIEWPORT = { width: 1280, height: 800 };
-const { width: WIDTH, height: HEIGHT } = VIEWPORT;
 /** How long the page gets to compile, load and install its hook. */
 const HOOK_TIMEOUT_MS = 180_000;
 const POLL_MS = 500;
@@ -57,6 +56,9 @@ async function until(tab: Tab, expression: string) {
     missing: `/cube?${PLAY_QUERY}: ${expression} never held`,
   });
 }
+
+/** What a frame shows, as its file is named, and its instant. */
+export type Timed = { what: string; instant: number };
 
 /** What a script does with `/cube` once its hook is up. */
 export type CubePage = {
@@ -127,10 +129,12 @@ const tiled = (images: readonly string[], columns: number): string => `
 /**
  * Runs `script` against `/cube?play` on the dev server, in a Chromium that
  * draws WebGPU on SwiftShader — so its frames say what the scene draws, not
- * how fast. Prints the adapter, and fails on any error the page reported.
+ * how fast. Prints the adapter, and fails on any error the page reported. A
+ * `viewport` smaller than the usual one draws the faster for it.
  */
 export async function withCubePage(
   script: (page: CubePage) => Promise<void>,
+  viewport = VIEWPORT,
 ): Promise<void> {
   const browser = await launch(WEBGPU_FLAGS);
   // A page that reported an error may never draw the frame the script waits
@@ -190,8 +194,7 @@ export async function withCubePage(
               clip: {
                 x: 0,
                 y: 0,
-                width: WIDTH,
-                height: HEIGHT,
+                ...viewport,
                 scale: SHEET_SCALE,
               },
             }),
@@ -216,8 +219,7 @@ export async function withCubePage(
       const tab = await openTab(browser, report);
       await watchPageErrors(tab, report);
       await tab.send('Emulation.setDeviceMetricsOverride', {
-        width: WIDTH,
-        height: HEIGHT,
+        ...viewport,
         deviceScaleFactor: 1,
         mobile: false,
       });

@@ -28,6 +28,7 @@ import {
   viewProjection,
 } from '../lib/camera';
 import { FIRST_ROOM, inEyeRoom, standsIn } from '../lib/eye-room';
+import { type Fire, litFrom } from '../lib/firelight';
 import { floorsIn } from '../lib/mesh';
 import { OUTSIDE_LENS, type OutsideLens } from '../lib/outside-lens';
 import { between } from '../lib/palette';
@@ -70,8 +71,9 @@ export function mountCube(
   let door: Ajar | null = null;
   /** The door the play hook's last call holds open. */
   let stagedDoor: Ajar | null = null;
-  /** What the play hook's last call put in the rooms. */
+  /** What the play hook's last call put in the rooms, and set burning there. */
   let staged: readonly Quad[] = [];
+  let stagedFires: readonly Fire[] = [];
   /** The pill the play hook's last call took off its shelf. */
   let stagedTaken: InRoomOf | null = null;
   /** The outside eye the frame hook gave, and the one the play hook holds. */
@@ -185,7 +187,6 @@ export function mountCube(
     const { lenses, mesh } = built;
     const instant = now();
     const clock = clockAt(instant);
-    const { seconds } = clock;
     const plaques = mesh.plaques(instant);
     if (plaques.key !== uploadedPlaques) {
       renderer.uploadBoards([...mesh.boards, ...plaques.boards]);
@@ -199,12 +200,15 @@ export function mountCube(
     );
     onHeard(heard, outdoor?.outside ?? pose);
     const leaf = mesh.leaf(door);
-    const walkers = others?.draw(mesh.rooms, lenses, seconds) ?? [];
+    const walkers = others?.draw(mesh.rooms, lenses, instant);
     const inRooms = [...moving, ...leaf, ...staged, ...quads, ...plaques.cords];
     const shown = inRooms.filter(({ room }) => lenses.has(room.n));
-    const active = shown.length > 0 || walkers.length > 0;
+    const active = shown.length > 0 || (walkers?.quads.length ?? 0) > 0;
     if (active || movingDrawn) {
-      renderer.uploadMoving(mesh.stood(shown), mesh.stood(walkers));
+      renderer.uploadMoving(
+        mesh.stood(shown),
+        mesh.stood(walkers?.quads ?? []),
+      );
       movingDrawn = active;
     }
     const { width, height } = canvas;
@@ -232,13 +236,13 @@ export function mountCube(
             ...glance,
             epochMs: instant,
             others,
-            seconds,
           })
         : null;
     others?.view(mesh.rooms, portal?.rooms);
     renderer.draw({
       ...seen,
       through: portal,
+      fire: litFrom(built.pose, [...stagedFires, ...(walkers?.fires ?? [])]),
       clear: airAt(depth),
       detail: quality.detail(),
       waking: outdoor !== null,
@@ -323,6 +327,7 @@ export function mountCube(
       next,
       {
         moving: among = [],
+        fires = [],
         lens = null,
         taken: off = null,
         door: held = null,
@@ -333,6 +338,7 @@ export function mountCube(
       stagedDoor = held;
       door = held;
       staged = among;
+      stagedFires = fires;
       stagedTaken = off;
       taken = off;
       stagedEye = null;

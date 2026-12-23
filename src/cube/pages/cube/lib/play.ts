@@ -9,6 +9,7 @@ import type {
   Quad,
 } from '@/cube/entities/world';
 
+import type { Fire } from './firelight';
 import type { OutsideLens } from './outside-lens';
 
 /** The query that opens `/cube` for a script: no input, the hook installed. */
@@ -38,6 +39,8 @@ type Among = {
 export type InsideSet = Among &
   HeldOpen & {
     lens?: OutsideLens;
+    /** The fires lighting the rooms. */
+    fires?: readonly Fire[];
     taken?: InRoomOf | null;
   };
 

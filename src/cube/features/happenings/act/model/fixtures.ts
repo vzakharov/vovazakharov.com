@@ -15,8 +15,11 @@ import {
   WALL_HALF,
 } from '@/cube/entities/world';
 
-import { pick } from '../lib/pick';
 import {
+  about,
+  bar,
+  block,
+  forward,
   next,
   onSide,
   shutCorners,
@@ -25,8 +28,9 @@ import {
   SIDE_FRAMES,
   sideAt,
   spot,
-} from '../lib/side';
-import { about, bar, block, forward, tilted } from '../lib/solid';
+  tilted,
+} from '../../solid';
+import { pick } from '../lib/pick';
 import { type Act, NOTHING, shown, sounding, type Staging } from './staging';
 
 const DOOR_PAINTS = [0x5a_3a_22, 0x7a_7c_78, 0x2e_4a_3a, 0xc8_c2_b0] as const;

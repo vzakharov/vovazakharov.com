@@ -2,7 +2,7 @@ import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 
 import { type Altered, roomKey, type Setting } from '@/cube/entities/world';
 
-import { SIDES } from '../lib/side';
+import { SIDES } from '../../solid';
 import { type HappeningKind, kindAt, lastsOf, type Pace, PACES } from './kinds';
 import { DRAWS, type Run } from './staging';
 

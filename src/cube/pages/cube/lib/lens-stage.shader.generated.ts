@@ -19,6 +19,9 @@ struct Uniforms {
   lens: vec4f,
   /// How far the drowsy eye darkens the frame's corners, 0 not at all.
   drowsy: vec4f,
+  /// A burning body's fire: where it is in the eye's frame, and in \`w\` how
+  /// strong, 0 where nothing burns.
+  fire: vec4f,
 }
 
 @group(0) @binding(0) var<uniform> uniforms: Uniforms;
