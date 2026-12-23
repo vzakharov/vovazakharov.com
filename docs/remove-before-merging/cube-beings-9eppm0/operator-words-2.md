@@ -159,3 +159,5 @@ are to be safe from them.)
 > another "btw", does deploying a new preview delete existing hunters?
 
 (Answered: no, only a reset of the world does.)
+
+> a small side one: let's mark purchased rooms on the map somehow
