@@ -18,46 +18,67 @@ const STICK: readonly Struck[] = [
   { hz: 3100, dies: 0.009, force: 0.4 },
 ];
 
-/** Seconds of a box being shaken, and the two shakes in them. */
-const SHAKEN = 0.62;
-const SHAKES = [0.06, 0.3] as const;
+/** Seconds a box takes to slide open, and when its one match shifts in it. */
+const SLID = 0.34;
+const OPENED = 0.5;
+const SHIFTS = [
+  { at: 0.19, force: 0.4 },
+  { at: SLID, force: 0.9 },
+  { at: SLID + 0.055, force: 0.35 },
+] as const;
 
 /**
- * A matchbox taken and given a shake, `full` from 0 (the last match) to 1. A
- * full one is one short dull crunch each way, its matches having nowhere to
- * go; an emptier one is fewer of them, each on its own, brighter and longer on
- * the way across.
+ * A matchbox slid open on the single match in it: card rubbing along card to a
+ * soft stop, and the match ticking against the end of its tray.
  */
 export function matchbox(
-  full: number,
   seed: number,
   rate: number,
 ): Float32Array<ArrayBuffer> {
-  const packed = clamp01(full);
   const noise = noiseOf(seed);
-  const count = Math.round(2 + 26 * packed ** 0.7);
-  const spread = 0.17 - 0.11 * packed;
-  const hits = SHAKES.flatMap((shake) =>
-    Array.from({ length: count }, () => ({
-      at: shake + spread * chance(noise) ** 0.8,
-      tune: (0.8 + 0.5 * chance(noise)) * (1.15 - 0.4 * packed),
-      force: (0.5 + 0.5 * chance(noise)) / (1 + 0.07 * count),
-    })),
-  );
-  const card = filterOf('band', rate);
-  const fingers = filterOf('band', rate);
-  return sampled(SHAKEN, rate, (t) => {
-    let sticks = 0;
-    let knocks = 0;
-    for (const { at, tune, force } of hits) {
-      const since = t - at;
-      if (since < 0 || since > 0.05) continue;
-      knocks += force * dying(since, 0.012);
-      for (const mode of STICK) sticks += force * ringing(mode, since, tune);
+  const tune = 0.95 + 0.1 * chance(noise);
+  const rub = filterOf('band', rate);
+  const tray = filterOf('band', rate);
+  return sampled(OPENED, rate, (t) => {
+    const x = clamp01(t / SLID);
+    // Card sticks a little as it goes.
+    const catching = 0.75 + 0.25 * Math.sin(CYCLE * 31 * t);
+    const slide = rub(noise(), tune * (1300 + 900 * x), 0.9) * swell(x);
+    const stop = tray(noise() * dying(t - SLID, 0.025), 620, 1.4);
+    let ticks = 0;
+    for (const { at, force } of SHIFTS) {
+      for (const mode of STICK) ticks += force * ringing(mode, t - at, tune);
     }
-    const box = card(noise() * knocks, 780 - 260 * packed, 1.6);
-    const taken = fingers(noise(), 2600, 0.8) * swell(t / 0.09);
-    return 1.5 * sticks + 2.6 * box + 0.35 * taken;
+    return 0.8 * catching * slide + 2 * stop + 0.8 * ticks;
+  });
+}
+
+/** Seconds of a match being picked up, and when each end of it leaves. */
+const PICKED = 0.24;
+const LIFTS = [
+  { at: 0.02, force: 0.8 },
+  { at: 0.075, force: 0.5 },
+  { at: 0.13, force: 0.9 },
+] as const;
+
+/** A match picked up off a hard surface: rolled against it, nipped and lifted. */
+export function matchFound(
+  seed: number,
+  rate: number,
+): Float32Array<ArrayBuffer> {
+  const noise = noiseOf(seed);
+  const ticks = LIFTS.map(({ at, force }) => ({
+    at: at + 0.012 * chance(noise),
+    tune: 1.2 + 0.4 * chance(noise),
+    force,
+  }));
+  const fingers = filterOf('band', rate);
+  return sampled(PICKED, rate, (t) => {
+    let sticks = 0;
+    for (const { at, tune, force } of ticks) {
+      for (const mode of STICK) sticks += force * ringing(mode, t - at, tune);
+    }
+    return sticks + 0.25 * fingers(noise(), 3000, 0.8) * swell(t / PICKED);
   });
 }
 

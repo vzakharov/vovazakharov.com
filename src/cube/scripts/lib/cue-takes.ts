@@ -24,9 +24,8 @@ const CUES: ReadonlyArray<readonly [string, SoundCue]> = [
     (strength) =>
       [`splash-${String(strength)}`, { kind: 'splash', strength }] as const,
   ),
-  ...[40, 15, 3].map(
-    (left) => [`matchbox-${String(left)}`, { kind: 'matchbox', left }] as const,
-  ),
+  ['matchbox', { kind: 'matchbox' }],
+  ['match-found', { kind: 'match-found' }],
   ['strike-fails', { kind: 'strike', catches: false }],
   ['strike-catches', { kind: 'strike', catches: true }],
   ['blow-out', { kind: 'blow-out' }],
