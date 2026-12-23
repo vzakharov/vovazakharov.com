@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 105210,
-    "cacheWrite5mTokens": 702971,
-    "cacheWrite1hTokens": 1288095,
-    "cacheReadTokens": 37400856,
-    "outputTokens": 368438,
-    "thinkingTokens": 126190,
-    "responses": 207,
-    "costUsd": 28.865483079999983
+    "inputTokens": 106337,
+    "cacheWrite5mTokens": 703316,
+    "cacheWrite1hTokens": 1290855,
+    "cacheReadTokens": 38057331,
+    "outputTokens": 369968,
+    "thinkingTokens": 126314,
+    "responses": 211,
+    "costUsd": 29.048163579999983
   },
   "estimate": {
     "at": "2026-12-23T15:07:48.067Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01DaohkEh93Wm83p4dxEATWQ",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-23T15:03:37.173Z",
-  "lastResponseAt": "2026-12-23T17:02:29.436Z",
+  "lastResponseAt": "2026-12-23T17:11:01.212Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 243,
+    "inputTokens": 247,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 1288095,
-    "cacheReadTokens": 26554269,
-    "outputTokens": 234046,
-    "thinkingTokens": 94430,
-    "responses": 129,
-    "costUsd": 20.2975058
+    "cacheWrite1hTokens": 1290855,
+    "cacheReadTokens": 26988082,
+    "outputTokens": 235255,
+    "thinkingTokens": 94554,
+    "responses": 131,
+    "costUsd": 20.4305444
   },
   "subagents": {
     "inputTokens": 76,
@@ -85,24 +85,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 85709,
-      "cacheWrite5mTokens": 702971,
-      "cacheWrite1hTokens": 1288095,
-      "cacheReadTokens": 37269968,
-      "outputTokens": 361219,
-      "thinkingTokens": 126190,
-      "responses": 185,
-      "costUsd": 28.85861459999999
+      "inputTokens": 86252,
+      "cacheWrite5mTokens": 703316,
+      "cacheWrite1hTokens": 1290855,
+      "cacheReadTokens": 37919433,
+      "outputTokens": 362495,
+      "thinkingTokens": 126314,
+      "responses": 188,
+      "costUsd": 29.041039599999987
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 19501,
+      "inputTokens": 20085,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 130888,
-      "outputTokens": 7219,
+      "cacheReadTokens": 137898,
+      "outputTokens": 7473,
       "thinkingTokens": 0,
-      "responses": 22,
-      "costUsd": 0.00686848
+      "responses": 23,
+      "costUsd": 0.007123979999999999
     }
   },
   "warnings": [],
@@ -259,26 +259,26 @@
           "Read": 1
         },
         "estimatedTokens": 10476,
-        "estimatedUsd": 0.1006584
+        "estimatedUsd": 0.10484879999999999
       },
       "billedUsd": 0.2479616
     }
   ],
   "telemetry": {
-    "events": 207,
-    "matched": 171,
-    "matchedTableUsd": 26.583758199999988,
-    "matchedEventUsd": 26.583758199999988,
+    "events": 210,
+    "matched": 172,
+    "matchedTableUsd": 26.651317599999988,
+    "matchedEventUsd": 26.651317599999988,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 9031,
+        "inputTokens": 9615,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 130888,
-        "outputTokens": 4995,
+        "cacheReadTokens": 137898,
+        "outputTokens": 5249,
         "thinkingTokens": 0,
-        "responses": 20,
-        "costUsd": 0.00470948
+        "responses": 21,
+        "costUsd": 0.00496498
       },
       "compact": {
         "inputTokens": 81617,
@@ -291,14 +291,14 @@
         "costUsd": 1.878861
       },
       "prompt_suggestion": {
-        "inputTokens": 3773,
-        "cacheWrite5mTokens": 5930,
+        "inputTokens": 4312,
+        "cacheWrite5mTokens": 6275,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 1618017,
-        "outputTokens": 493,
+        "cacheReadTokens": 1833669,
+        "outputTokens": 560,
         "thinkingTokens": 0,
-        "responses": 7,
-        "costUsd": 0.39599540000000005
+        "responses": 8,
+        "costUsd": 0.44538180000000005
       },
       "web_fetch_apply": {
         "inputTokens": 10470,
