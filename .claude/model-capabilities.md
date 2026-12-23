@@ -18,8 +18,7 @@ model come first.
 ## sonnet
 
 - **Handles:** a unittest suite against a hook written as the contract, in a
-  named reference's style — needed one rename the brief could not have known;
-  went past the brief with sound extra cases. Reworking an existing suite
+  named reference's style, with sound extra cases. Reworking an existing suite
   against two changed hooks, with its fixture split into a shared module, came
   back clean with nothing to repair. Driving a short review-lane run of the loop
   itself: a review thread answered with a fix checked against the code, the
@@ -35,8 +34,7 @@ model come first.
   launched with exactly the one line its skill gives. A batch of review comments
   on skill prose answered in one round, a renamed commit type followed through
   every hook, test, catalog entry and skill naming it. A six-part UI plan in one
-  session — a stored-doc migration, a top-layer popover, a time-grouped scale —
-  green and browser-checked.
+  session, green and browser-checked. Retelling a paper for outsiders.
 - **Misses:** a record that lists the files carrying a local difference, when
   the port moves that difference into a file the record does not name yet.
   Planning a reader for an undocumented record format, it drew the shapes from
@@ -64,7 +62,8 @@ model come first.
   made unmarking drop only the shown entry, not one carried forward to it, so it
   stayed marked — and browser-checked the toggle without pressing it twice.
   Under strict index checks it reaches for a cast rather than reshaping the
-  code, and keeps dead exports a "port as is" brief covers. Ask it to list every
+  code, and keeps dead exports a "port as is" brief covers. Rephrasing measured
+  results, it made a claim stronger than what was logged. Ask it to list every
   reader of the format, and, for a gate, every commit and session that reaches
   the guarded command, in the order the skills make them; on a rewrite, to diff
   the plan against the analysis it carries out; on dropping or renaming a part,
