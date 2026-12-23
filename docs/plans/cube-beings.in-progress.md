@@ -396,24 +396,10 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
     on the preview alone.
 - **brain** — `src/cube-backend/features/beings/`. Pure modules first, then a
   `Beings` that keeps its rows in the object's SQL and plugs into `LiveCube`
-  once `world` is merged. The seam between the two:
-
-  ```ts
-  type Lit = { room: Room; beat: number; feet: Location; by: string };
-  type Beings = {
-    /** Inside `light`'s transaction. */
-    ignite: (lit: Lit, now: number) => void;
-    /** A signed-in player moved, went away or came back. */
-    whereabouts: (account: string, at: Location, now: number) => void;
-    /** On the object's alarm and while anyone watches; when to be called next. */
-    tick: (now: number) => number | null;
-  };
-  ```
-
-  It is given: the SQL, `show(id, Presence)` into `Rooms`, `watched(room)`,
-  `kill(account, Death)`, `settle(room, beat)`, and `showerIn` / the holes and
-  portals of `@/cube/entities/world` (a feature cannot import another app's
-  feature, so `showerIn` is passed in by `app`).
+  once `world` is merged. The seam is `Beings` and `Reach` in
+  `src/cube-backend/app/live/beings.ts`; a feature cannot import from `app`, so
+  it declares its own types, which those satisfy, and takes `showerIn` from
+  `Reach`.
 
 - **looks** — `src/cube/features/happenings/model/{figures,shower}.ts` and new
   files beside them, `src/cube/pages/cube/lib/{figures,visitors}.ts` and the
@@ -446,13 +432,13 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 So five sessions at once, and a builder may start subagents. `death` and
 `ledger` wait for a session to finish and be archived.
 
-| Package | Branch                     | Session                            | State     |
-| ------- | -------------------------- | ---------------------------------- | --------- |
-| world   | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | in flight |
-| brain   | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | in flight |
-| looks   | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | in flight |
-| hands   | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | in flight |
-| sound   | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | in flight |
+| Package | Branch                     | Session                            | State                                                            |
+| ------- | -------------------------- | ---------------------------------- | ---------------------------------------------------------------- |
+| world   | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | skeleton read at `22dc9d5e5`, unmerged until matches are counted |
+| brain   | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | pure modules pushed, waits for `world`'s skeleton                |
+| looks   | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | in flight                                                        |
+| hands   | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | in flight                                                        |
+| sound   | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | merged at `9efc43adf`; the single match's cues to come           |
 
 ## DRY notes
 
@@ -468,5 +454,16 @@ So five sessions at once, and a builder may start subagents. `death` and
 - Built: this plan; the foundation (`af7e584c4`); the bathroom on 13, the attic
   on 43, the board's grid put right.
 - In flight: the first wave — world, brain, looks, hands, sound.
+- Seams the lead wires, or sees wired:
+  - a being's `id` is stable and made from its home room: its voice is rolled
+    from it;
+  - the scream carries 14 rooms and a page watches 3: a being is sent to
+    everyone on its floor within that reach, which is the server's to say
+    (`Rooms.show`), as a page asking for hundreds of rooms by key would not be;
+  - `looks`' gait takes the place of `gaits()` in
+    `pages/cube/lib/bodies-near.ts`;
+  - `gift` is raised on a `welcome` that has one, `kill` by the dying scene;
+  - `hasMatchbox` in `live-cube.ts` takes `hands`' function;
+  - `pages/cube/ui/walk.ts` is at 399 lines of 400.
 - Left: death, ledger, then the second wave (the island, the board's zones).
 - The muthur sync offer (one commit behind) has not been made yet.
