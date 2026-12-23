@@ -18,7 +18,13 @@ import { poseIn } from '../lib/eye-room';
 import { litFrom } from '../lib/firelight';
 import { floorsIn } from '../lib/mesh';
 import { doorwayOpening, seenBeyond } from '../lib/portal-frame';
-import { build, type Building, type Mesh, type RoomsInView } from './cube-mesh';
+import {
+  build,
+  type Building,
+  type Emptied,
+  type Mesh,
+  type RoomsInView,
+} from './cube-mesh';
 import type { Through } from './portal-pass';
 import type { Renderer } from './renderer';
 import type { WithVisitors } from './visitors';
@@ -27,6 +33,8 @@ import type { WithVisitors } from './visitors';
 type Showing = Building & {
   /** The renderer, null before it is made and once it is disposed. */
   renderer: () => Renderer | null;
+  /** Read whenever rooms are built. */
+  emptied: () => Emptied;
 };
 
 /** One frame's door and the eye that may see through it, at the frame's instant. */
@@ -60,7 +68,7 @@ const wayKey = ({ isEast, toward, ...room }: Facing): string =>
 export function createPortalView({
   copy,
   lots,
-  finds,
+  emptied,
   onError,
   renderer,
 }: Showing): PortalView {
@@ -78,7 +86,7 @@ export function createPortalView({
   const show = async (key: string, way: Facing, far: Facing): Promise<void> => {
     const frame = poseIn(roomBeyond(far));
     const mesh = await build(frame, copy, lots(), null, far);
-    const rooms = mesh.faces(null, finds());
+    const rooms = mesh.faces(null, emptied());
     // The far floor's own shader too, which the eye sees through on arrival.
     const floors = floorsIn([rooms]);
     await Promise.all([

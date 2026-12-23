@@ -1,0 +1,198 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import {
+  MATCH_BURNS_FOR,
+  MATCHBOX_HOLDS,
+} from '@/cube/shared/backend-protocol';
+import {
+  fineOf,
+  type Left,
+  matchesPriceOf,
+  type Room,
+} from '@/cube/entities/world';
+
+import { BOX_OF_TWO, idOf, mannequinOn, standing } from './world.test-kit';
+
+const ANNA = idOf(1);
+const BORIS = idOf(2);
+
+const DEEP: Room = { n: 20, x: 3n, y: 3n };
+const BOX = '20/3/3';
+const take = { do: 'take', room: BOX } as const;
+const light = { do: 'light', room: BOX, box: BOX } as const;
+const strike = { do: 'strike', box: BOX } as const;
+
+/** What `find` says lies in the room of this key, and a box of two in any other. */
+const except =
+  (key: string, as: Left['as'], matches: number) =>
+  ({ n, x, y }: Room): Left =>
+    `${n}/${x}/${y}` === key ? { as, matches } : BOX_OF_TWO;
+
+const LOOSE = '20/4/3';
+const takeLoose = { do: 'take', room: LOOSE } as const;
+
+describe('taking a find', () => {
+  it('gives a matchbox to the first of two, each match in it paid for', async () => {
+    const { signedIn } = standing();
+    const [anna, boris] = [await signedIn(ANNA), await signedIn(BORIS)];
+    await anna.stand(DEEP);
+    await boris.stand({ ...DEEP, x: 4n });
+    const answers = await Promise.all([anna.ask(take), boris.ask(take)]);
+    assert.deepEqual(new Set(answers), new Set(['nothing-there', null]));
+    const [taker, other] = answers[0] === null ? [anna, boris] : [boris, anna];
+    assert.equal(taker.balance(), 100 - matchesPriceOf(20, 2));
+    assert.deepEqual(taker.matchboxes(), [{ room: BOX, matches: 2 }]);
+    assert.equal(other.balance(), 100);
+    assert.equal(await taker.ask({ ...take, room: LOOSE }), null);
+    assert.deepEqual(taker.matchboxes(), [
+      { room: BOX, matches: 2 },
+      { room: LOOSE, matches: 2 },
+    ]);
+  });
+
+  it('puts loose matches in the box in hand, and in none a player has not', async () => {
+    const { signedIn } = standing({ finds: except(LOOSE, 'matches', 3) });
+    const anna = await signedIn(ANNA);
+    await anna.stand(DEEP);
+    const seen = anna.told.length;
+    assert.equal(await anna.ask(takeLoose), 'no-box');
+    assert.equal(anna.told.length, seen + 1, 'told of nothing but the answer');
+    assert.equal(anna.balance(), 100);
+    await anna.ask(take);
+    await anna.ask({ ...take, room: '20/3/4' });
+    assert.equal(await anna.ask({ ...takeLoose, into: '20/3/4' }), null);
+    assert.deepEqual(anna.matchboxes(), [
+      { room: BOX, matches: 2 },
+      { room: '20/3/4', matches: 5 },
+    ]);
+    assert.equal(await anna.ask(takeLoose), 'nothing-there');
+  });
+
+  it('charges only for the matches that fit, and spends the find whole', async () => {
+    const { signedIn } = standing({
+      finds: (room) =>
+        room.x === 4n
+          ? { as: 'matches', matches: 3 }
+          : { as: 'matchbox', matches: MATCHBOX_HOLDS - 1 },
+    });
+    const anna = await signedIn(ANNA);
+    await anna.stand(DEEP);
+    await anna.ask(take);
+    const before = anna.balance() ?? 0;
+    assert.equal(await anna.ask(takeLoose), null);
+    assert.equal(anna.balance(), before - matchesPriceOf(20, 1));
+    const full = [{ room: BOX, matches: MATCHBOX_HOLDS }];
+    assert.deepEqual(anna.matchboxes(), full);
+    await anna.stand({ ...DEEP, x: 4n, y: 4n });
+    const [paid, seen] = [anna.balance(), anna.told.length];
+    assert.equal(await anna.ask({ ...takeLoose, room: '20/4/4' }), 'full');
+    assert.equal(anna.told.length, seen + 1);
+    assert.deepEqual([anna.balance(), anna.matchboxes()], [paid, full]);
+  });
+
+  it('leaves the find to others where its taker is short', async () => {
+    const { signedIn } = standing();
+    const anna = await signedIn(ANNA);
+    const dear: Room = { n: 6, x: 3n, y: 3n };
+    await anna.stand(dear);
+    assert.ok(matchesPriceOf(6, 2) > 100);
+    assert.equal(await anna.ask({ ...take, room: '6/3/3' }), 'short');
+    assert.deepEqual(anna.matchboxes(), []);
+    await anna.ask({ do: 'free', count: matchesPriceOf(6, 2) });
+    assert.equal(await anna.ask({ ...take, room: '6/3/3' }), null);
+  });
+});
+
+describe('striking a match', () => {
+  it('spends one of the box named, wherever the player is, and never the box', async () => {
+    const { signedIn } = standing();
+    const [anna, boris] = [await signedIn(ANNA), await signedIn(BORIS)];
+    assert.equal(await anna.ask(strike), 'no-box');
+    await anna.stand(DEEP);
+    await anna.ask(take);
+    await anna.ask({ ...take, room: LOOSE });
+    await anna.stand({ n: 2, x: 1n, y: 1n });
+    assert.equal(await anna.ask(strike), null);
+    assert.equal(await anna.ask(strike), null);
+    const left = [
+      { room: BOX, matches: 0 },
+      { room: LOOSE, matches: 2 },
+    ];
+    assert.deepEqual(anna.matchboxes(), left);
+    assert.equal(await anna.ask(strike), 'empty');
+    assert.deepEqual(anna.matchboxes(), left);
+    assert.equal(await boris.ask(strike), 'no-box');
+  });
+});
+
+describe('setting a mannequin alight', () => {
+  it('takes a burning match, the fine and a mannequin, and hands it to the beings', async () => {
+    const { signedIn, clock, ignited } = standing();
+    const { room, at, beat } = await mannequinOn(20);
+    clock.now = at;
+    const [anna, boris] = [await signedIn(ANNA), await signedIn(BORIS)];
+    assert.equal(await anna.ask(light), 'too-far');
+    await anna.stand(room);
+    await boris.stand(room);
+    assert.equal(await anna.ask({ ...light, room: LOOSE }), 'nothing-there');
+    await anna.ask(take);
+    assert.equal(await anna.ask(light), 'no-match');
+    await anna.ask(strike);
+    // The match burns in one player's hand, and came out of one box.
+    assert.equal(await boris.ask(light), 'no-match');
+    assert.equal(await anna.ask({ ...light, box: LOOSE }), 'no-match');
+    assert.equal(await anna.ask(light), null);
+    assert.equal(anna.balance(), 100 - matchesPriceOf(20, 2) - fineOf(20));
+    const [lit] = ignited;
+    assert.ok(lit !== undefined);
+    assert.equal(lit.by, ANNA);
+    assert.equal(lit.beat, beat);
+    assert.equal(await anna.ask(light), 'nothing-there');
+    assert.equal(ignited.length, 1);
+  });
+
+  it('takes a fine for each of two lit by the last match of a box, and none it cannot have', async () => {
+    const { signedIn, being, ignited } = standing({
+      finds: () => ({ as: 'matchbox', matches: 1 }),
+    });
+    const { room, beat } = await mannequinOn(20);
+    const stands = (): void => {
+      being(({ settle }) => {
+        settle(room, beat);
+      });
+    };
+    stands();
+    const anna = await signedIn(ANNA);
+    await anna.stand(room);
+    await anna.ask(take);
+    await anna.ask(strike);
+    assert.equal(await anna.ask(light), null);
+    stands();
+    // What is left is under a second fine only after it: 99 less 49 twice.
+    assert.equal(await anna.ask(light), null);
+    stands();
+    const left = anna.balance();
+    assert.ok(left !== undefined && left < fineOf(20));
+    assert.equal(await anna.ask(light), 'short');
+    assert.equal(anna.balance(), left);
+    assert.equal(ignited.length, 2);
+  });
+
+  it('is too late once the match has burnt out', async () => {
+    const { signedIn, being, clock } = standing();
+    const { room, beat } = await mannequinOn(20);
+    being(({ settle }) => {
+      settle(room, beat);
+    });
+    const anna = await signedIn(ANNA);
+    await anna.stand(room);
+    await anna.ask(take);
+    await anna.ask(strike);
+    // Five seconds of grace for the wire, and a millisecond over them.
+    clock.now += (MATCH_BURNS_FOR + 5) * 1000 + 1;
+    assert.equal(await anna.ask(light), 'no-match');
+    clock.now -= 1;
+    assert.equal(await anna.ask(light), null);
+  });
+});

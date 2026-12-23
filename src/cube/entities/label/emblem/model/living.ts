@@ -1,8 +1,7 @@
-import { type Dice, whole } from './dice';
-import type { Emblem } from './emblem';
 import {
   band,
   counted,
+  type Dice,
   disc,
   HALF_TURN,
   lens,
@@ -11,7 +10,9 @@ import {
   set,
   type Shape,
   stroke,
-} from './shapes';
+  whole,
+} from '../../shape';
+import type { Emblem } from './emblem';
 
 export function fish(dice: Dice): Emblem {
   const fat = 0.42 + 0.16 * dice('fat');
@@ -218,7 +219,7 @@ export function flower(dice: Dice): Emblem {
   const petals = whole(dice('petals'), 5, 9);
   const round = (petal: Shape): Shape =>
     counted(petals, (i) =>
-      set(petal, { turn: HALF_TURN * (0.5 + (2 * i) / petals) }),
+      set(petal, { turned: HALF_TURN * (0.5 + (2 * i) / petals) }),
     );
   return {
     figure: round(lens([0.14, 0], [0.98, 0], 1.45 / petals)),

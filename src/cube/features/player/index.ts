@@ -13,16 +13,16 @@ export {
 export {
   type Answered,
   askedOf,
+  boxOut,
   canTake,
   type Cue,
   EYE_HEIGHT,
   type Holed,
-  type InHand,
   type Input,
   isAsking,
   isBurning,
   isCarried,
-  isReady,
+  isHeldUp,
   isStanding,
   type MatchOrder,
   plantedHoled,
@@ -38,7 +38,7 @@ export {
   WALK_STRIDE,
 } from './body';
 export { grippingHand } from './hand';
-export { type Glow, glowOf, handsOf } from './hands';
+export { type Glow, glowOf, handsOf, labelOf } from './hands';
 export { bindInput } from './input';
 export {
   type Aim,

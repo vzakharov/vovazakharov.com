@@ -27,8 +27,9 @@ export const appreciated = (base: number, n: number): number =>
 const MATCH_PRICE = 1;
 const LIGHTING_FINE = 50;
 
-/** What taking a match on floor `n` costs, in whole cubles, its matchbox included. */
-export const matchPriceOf = (n: number): number => appreciated(MATCH_PRICE, n);
+/** What taking `count` matches on floor `n` costs, in whole cubles; a matchbox they come in is free. */
+export const matchesPriceOf = (n: number, count: number): number =>
+  count * appreciated(MATCH_PRICE, n);
 
 /** What setting a mannequin alight on floor `n` costs, in whole cubles. */
 export const fineOf = (n: number): number => appreciated(LIGHTING_FINE, n);

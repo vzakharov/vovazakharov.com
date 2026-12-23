@@ -22,12 +22,12 @@ const SCRIPT = path.join(import.meta.dirname, 'cube-ledger.sh');
 const BRANCH = 'ledger-preview';
 
 const PLAYER = `${'A'.repeat(42)}E`;
-const BOX = { about: 'matchbox', room: '3/1/1', seq: 1 };
+const BOX = { about: 'find', room: '3/1/1', seq: 1 };
 const PURSE = {
   about: 'player',
   player: PLAYER,
   balance: 99,
-  carries: { match: 1 },
+  matchboxes: [{ room: '3/1/1', matches: 1 }],
   seq: 2,
 };
 

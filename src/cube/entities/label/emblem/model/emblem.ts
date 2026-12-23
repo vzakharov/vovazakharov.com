@@ -1,4 +1,4 @@
-import type { Shape } from './shapes';
+import type { Shape } from '../../shape';
 
 /**
  * A picture reaching about 1 each way from its middle, in the three inks it is

@@ -11,6 +11,8 @@ import { flightOf, letGoOf, type Thrown, thrownAfter } from './thrown';
 const FRAME = 1 / 60;
 
 const lit: InHand = {
+  box: '4/1/1',
+  next: null,
   state: 'lit',
   stateFor: 2,
   caughtFor: 2,

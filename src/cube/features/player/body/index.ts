@@ -18,12 +18,14 @@ export { plantedHoled, plantedHoledOf } from './model/holed';
 export { lighting, outOf, putTo } from './model/lighting';
 export { gazeOf, glimpse, type Look, spanOf } from './model/look';
 export {
+  boxOut,
   type Burnt,
   canLight,
   flickOf,
   type InHand,
   isBurning,
-  isReady,
+  isHeldUp,
+  isUnstruck,
   matchAfter,
   strokeOf,
   type WithMatch,
@@ -31,7 +33,6 @@ export {
 export {
   type Acting,
   askedOf,
-  type Find,
   type Holed,
   isStanding,
   noWalk,

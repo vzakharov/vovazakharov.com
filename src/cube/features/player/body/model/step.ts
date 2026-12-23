@@ -30,11 +30,12 @@ export type Said = 'yes' | 'no';
 export type Told = 'done' | 'refused';
 
 /**
- * What becomes of the match the hands are to have, or have: one comes out of
- * the box; the one there goes away, back in the box while it is fresh and
- * thrown once it burns; or the world has denied it.
+ * What becomes of the matchbox in the hands: the one of a room comes out, or
+ * goes away where it is out already; whichever is out goes away; or the world
+ * has denied its match. A box goes away with its match, back in it while that
+ * is fresh and thrown once it burns.
  */
-export type MatchOrder = 'out of the box' | 'away' | 'denied';
+export type MatchOrder = { box: string } | 'away' | 'denied';
 
 /** The part of a frame's `Input` a finger can give as well as the keys. */
 export type Touched = {
@@ -48,10 +49,14 @@ export type Touched = {
 
 /**
  * What the page has for a frame: `told`, the world's answer to what the hands
- * ask of it, and `match`, what becomes of the match in the hands; each null
- * while nothing is said.
+ * ask of it, and `match`, what becomes of the matchbox in them, each null while
+ * nothing is said; and whether that box `isEmpty`.
  */
-export type Answered = { told: Told | null; match: MatchOrder | null };
+export type Answered = {
+  told: Told | null;
+  match: MatchOrder | null;
+  isEmpty: boolean;
+};
 
 /**
  * One frame's controls. `walk` (forward), `strafe` (rightward), `turnKeys`
@@ -61,13 +66,15 @@ export type Answered = { told: Told | null; match: MatchOrder | null };
  * the pose's this frame, whatever its length; `running` quickens the body's
  * walk to a run, indoors and out; `use` is whether what is in reach — a pill,
  * a sign — was asked for since the last frame, `answer` what was said to a
- * question since then, and `goTo` the floor asked for by its number, null when none was.
+ * question since then, `slot` the matchbox asked for by its key, from 1, and
+ * `goTo` the floor asked for by its number, each null when none was.
  */
 export type Input = Touched &
   Answered & {
     turnKeys: number;
     tiltKeys: number;
     answer: Said | null;
+    slot: number | null;
     goTo: number | null;
   };
 
@@ -82,9 +89,11 @@ export const STILL: Input = {
   running: false,
   use: false,
   answer: null,
+  slot: null,
   goTo: null,
   told: null,
   match: null,
+  isEmpty: false,
 };
 
 const clamp = (value: number, bound: number): number =>

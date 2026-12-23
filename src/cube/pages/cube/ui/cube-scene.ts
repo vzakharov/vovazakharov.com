@@ -32,7 +32,7 @@ import { OUTSIDE_LENS, type OutsideLens } from '../lib/outside-lens';
 import { airAt } from '../lib/palette';
 import { shaderOf } from '../lib/shader';
 import type { HandLit } from '../lib/uniforms';
-import { build, type Finds, type Mesh, NOTHING_KNOWN } from './cube-mesh';
+import { build, type Emptied, type Mesh, NOTHING_KNOWN } from './cube-mesh';
 import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
 import { fitCanvas } from './fit-canvas';
 import { goingOn } from './going-on';
@@ -54,7 +54,6 @@ export function mountCube(
     copy,
     lots,
     altered,
-    finds,
     onFrame,
     onHeard,
     offHook,
@@ -77,8 +76,8 @@ export function mountCube(
   /** The flame in the hand: the play hook's last call's, and this frame's. */
   let stagedLight: HandLit['handLight'] = null;
   let handLight: HandLit['handLight'] = null;
-  /** How the play hook's last call wants the finds. */
-  let stagedFinds: Finds | null = null;
+  /** The rooms the play hook's last call wants no finds in. */
+  let stagedEmptied: Emptied | null = null;
   /** The outside eye the frame hook gave, and the one the play hook holds. */
   let hooked: OutsideEye | null = null;
   let stagedEye: OutsideEye | null = null;
@@ -115,8 +114,8 @@ export function mountCube(
   } | null = null;
   /** The pill taken as the mesh last uploaded draws it. */
   let uploadedTaken = '';
-  /** The finds in it. */
-  let uploadedFinds: Finds | null = null;
+  /** The rooms with no find in it. */
+  let uploadedEmptied: Emptied | null = null;
   /** The plaques the renderer holds, by their key; null for a new mesh's. */
   let uploadedPlaques: string | null = null;
   let building: { key: string; done: Promise<void> } | null = null;
@@ -129,10 +128,12 @@ export function mountCube(
   const outdoorsNext = (): boolean =>
     stagedEye !== null || hooked !== null || inEyeRoom(pose).n === 1;
 
+  const emptiedNow = (): Emptied => stagedEmptied ?? altered().taken;
+
   const portals = createPortalView({
     copy,
     lots,
-    finds,
+    emptied: emptiedNow,
     onError,
     renderer: () => (disposed ? null : renderer),
   });
@@ -141,8 +142,6 @@ export function mountCube(
 
   const takenKey = (): string => (taken === null ? '' : roomKey(taken.room));
 
-  const findsNow = () => stagedFinds ?? finds();
-
   const upload = async (
     target: Pose,
     key: string,
@@ -150,8 +149,8 @@ export function mountCube(
   ): Promise<void> => {
     const mesh = await build(target, copy, lots(), opened, null, leadsAway());
     const off = takenKey();
-    const lying = findsNow();
-    const scenery = mesh.faces(taken, lying);
+    const emptied = emptiedNow();
+    const scenery = mesh.faces(taken, emptied);
     const floors = [
       ...floorsIn([scenery, ...mesh.boards.map((board) => board.scenery)]),
       target.n,
@@ -164,7 +163,7 @@ export function mountCube(
     renderer.upload(scenery);
     uploadedPlaques = null;
     uploadedTaken = off;
-    uploadedFinds = lying;
+    uploadedEmptied = emptied;
     built = { key, pose: target, mesh, lenses: new Set(floors) };
   };
 
@@ -190,11 +189,11 @@ export function mountCube(
     // The outside is drawn in floor 1's frame alone, which prepared it.
     const first = built.pose.n === 1;
     if (outdoor !== null && !first) return;
-    const lying = findsNow();
-    if (takenKey() !== uploadedTaken || lying !== uploadedFinds) {
-      renderer.upload(built.mesh.faces(taken, lying));
+    const emptied = emptiedNow();
+    if (takenKey() !== uploadedTaken || emptied !== uploadedEmptied) {
+      renderer.upload(built.mesh.faces(taken, emptied));
       uploadedTaken = takenKey();
-      uploadedFinds = lying;
+      uploadedEmptied = emptied;
     }
     const { lenses, mesh } = built;
     const instant = now();
@@ -333,7 +332,7 @@ export function mountCube(
         fires = [],
         lens = null,
         taken: off = null,
-        finds: found = null,
+        emptied = null,
         door: held = null,
         handLight: lit = null,
       } = {},
@@ -347,8 +346,7 @@ export function mountCube(
       staged = among;
       stagedFires = fires;
       stagedTaken = off;
-      stagedFinds =
-        found === null ? null : { ...found, taken: new Set(found.taken) };
+      stagedEmptied = emptied === null ? null : new Set(emptied);
       taken = off;
       stagedEye = null;
       stagedThrough = lens;

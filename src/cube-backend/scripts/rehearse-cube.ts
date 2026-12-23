@@ -1,6 +1,6 @@
 /**
  * Plays a mannequin's whole story in the browser, against the cube's Worker
- * on this machine: a match taken and struck, a mannequin set alight, followed
+ * on this machine: a matchbox taken and a match of it struck, a mannequin set alight, followed
  * through a portal, put out on the shower floor, hunting and killing whoever
  * lit it; then once more with the page closed for the kill. The clock leaps
  * between the scenes and goes slowly in them, since a page with no GPU draws
@@ -23,7 +23,7 @@ import type { Location, News } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { themeOf } from '@/cube/entities/theme';
 import { type Facing, type Room, roomAt, roomKey } from '@/cube/entities/world';
-import { matchboxIn } from '@/cube/features/decor';
+import { findIn } from '@/cube/features/decor';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 import type { Living } from '@/cube/features/sound';
 
@@ -107,7 +107,7 @@ type Stage = Rig & {
   until: (at: number) => Promise<void>;
 };
 
-/** Has a new player take a match, strike it and light a mannequin: the `turn`th of each on the floor. */
+/** Has a new player take a matchbox, strike a match and light a mannequin: the `turn`th of each on the floor. */
 async function lit(
   { hurry, worldNow, player, shoot, until }: Stage,
   turn: number,
@@ -115,7 +115,10 @@ async function lit(
   const page = await player();
   const box = nthIn(
     settings,
-    (setting) => matchboxIn(setting, themeOf(FLOOR).decor),
+    (setting) => {
+      const find = findIn(setting, themeOf(FLOOR).decor);
+      return find?.as === 'matchbox' ? find : null;
+    },
     turn,
   );
   await hurry(worldNow(), SLOWLY);
@@ -137,13 +140,13 @@ async function lit(
     async () =>
       (await newsOf(page, 'entries')).some(({ entries }) =>
         entries.some(
-          (entry) => entry.about === 'player' && (entry.carries.match ?? 0) > 0,
+          (entry) => entry.about === 'player' && entry.matchboxes.length > 0,
         ),
       ),
-    'The match was never taken',
+    'The matchbox was never taken',
   );
   await until(worldNow() + 700);
-  await shoot(page, 'the-match-taken');
+  await shoot(page, 'the-matchbox-taken');
   const mannequin = nthIn(
     settings,
     (setting) => {
@@ -157,8 +160,9 @@ async function lit(
   await page.standAt(
     eyeBy(mannequin.room, mannequinFeet(mannequin.found.chance), 0.18),
   );
-  await page.press('KeyI');
-  await page.click('Take a match');
+  await page.press('Digit1');
+  await until(worldNow() + 1000);
+  await shoot(page, 'the-row');
   await until(worldNow() + 2500);
   await shoot(page, 'the-mannequin');
   await page.press('KeyE');

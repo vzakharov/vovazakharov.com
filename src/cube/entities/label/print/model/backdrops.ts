@@ -1,16 +1,16 @@
-import type { Spot } from '@/cube/shared/lib/label';
+import type { Spot } from '@/cube/shared/matchbox-label';
 
-import { type Dice, whole } from './dice';
 import {
   band,
   counted,
+  type Dice,
   disc,
-  type Half,
   HALF_TURN,
   polar,
   rect,
   type Shape,
-} from './shapes';
+  whole,
+} from '../../shape';
 
 /** Far enough to be past a label's edge from anywhere on it. */
 const PAST = 4;
@@ -28,18 +28,18 @@ const beams = (from: Spot, count: number): Shape =>
  * What is printed large across a field `half` its size each way, under all
  * else; what reaches past the field is cut off there.
  */
-export type Backdrop = (dice: Dice, half: Half) => Shape;
+export type Backdrop = (dice: Dice, half: Spot) => Shape;
 
 const nothing: Backdrop = () => [];
 
 const burst: Backdrop = (dice) => beams([0, 0], whole(dice('beams'), 8, 20));
 
-const dawn: Backdrop = (dice, { up }) => [
+const dawn: Backdrop = (dice, [, up]) => [
   ...beams([0, -up], 2 * whole(dice('beams'), 7, 13)),
   ...disc([0, -up], 0.5 * up),
 ];
 
-const stripes: Backdrop = (dice, { along }) => {
+const stripes: Backdrop = (dice, [along]) => {
   const count = whole(dice('count'), 4, 8);
   const [wide, lean] = [along / count, dice('lean') < 0.5 ? 0 : 0.7];
   return counted(2 * count, (i) => {
@@ -55,7 +55,7 @@ const stripes: Backdrop = (dice, { along }) => {
   });
 };
 
-const bars: Backdrop = (dice, { along, up }) => {
+const bars: Backdrop = (dice, [along, up]) => {
   const count = whole(dice('count'), 2, 5);
   const high = (2 * up) / (2 * count + 1);
   return counted(count, (i) => {
@@ -64,7 +64,7 @@ const bars: Backdrop = (dice, { along, up }) => {
   });
 };
 
-const chequers: Backdrop = (dice, { along, up }) => {
+const chequers: Backdrop = (dice, [along, up]) => {
   const rows = 2 * whole(dice('count'), 2, 3);
   const side = (2 * up) / rows;
   const columns = Math.ceil((2 * along) / side);
@@ -76,10 +76,10 @@ const chequers: Backdrop = (dice, { along, up }) => {
   });
 };
 
-const halo: Backdrop = (dice, { up }) =>
+const halo: Backdrop = (dice, [, up]) =>
   disc([0, 0], up * (0.84 + 0.12 * dice('wide')));
 
-const rings: Backdrop = (dice, { along }) => {
+const rings: Backdrop = (dice, [along]) => {
   const count = whole(dice('count'), 3, 5);
   const wide = along / count / 2;
   return [
@@ -88,7 +88,7 @@ const rings: Backdrop = (dice, { along }) => {
   ];
 };
 
-const halves: Backdrop = (dice, { along, up }) =>
+const halves: Backdrop = (dice, [along, up]) =>
   dice('way') < 0.5
     ? rect([-along, -up], [along, 0])
     : [
@@ -99,7 +99,7 @@ const halves: Backdrop = (dice, { along, up }) =>
         ],
       ];
 
-const lozenge: Backdrop = (_, { along, up }) => [
+const lozenge: Backdrop = (_, [along, up]) => [
   [
     [0, -up],
     [along, 0],
@@ -108,7 +108,7 @@ const lozenge: Backdrop = (_, { along, up }) => [
   ],
 ];
 
-const dots: Backdrop = (dice, { along, up }) => {
+const dots: Backdrop = (dice, [along, up]) => {
   const rows = whole(dice('count'), 4, 6);
   const apart = (2 * up) / rows;
   const columns = Math.ceil((2 * along) / apart);
@@ -119,7 +119,7 @@ const dots: Backdrop = (dice, { along, up }) => {
   });
 };
 
-const waves: Backdrop = (dice, { along, up }) => {
+const waves: Backdrop = (dice, [along, up]) => {
   const [r, rows] = [0.24, whole(dice('rows'), 2, 5)];
   const columns = Math.ceil(along / r) + 1;
   return counted(rows * columns, (i) => {

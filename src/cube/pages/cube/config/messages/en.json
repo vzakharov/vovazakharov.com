@@ -20,13 +20,15 @@
   },
   "matches": {
     "take": "Press E to take it",
-    "strike": "Press E to light the match, {away} to put it back",
+    "strike": "Press E to light a match, {away} to put the box away",
+    "strikeOnly": "Press E to light a match",
     "burn": "Press {away} to throw it away",
     "light": "Press E to set on fire",
     "short": "More than you have",
     "tags": {
       "matchbox": "Matchbox",
-      "match": "Match",
+      "match": "1 match",
+      "matches": "{count} matches",
       "arson": "Arson"
     }
   },
@@ -35,12 +37,11 @@
     "nobody": "Sign in to carry things.",
     "empty": "You carry nothing.",
     "matchbox": {
-      "name": "Matchbox",
       "one": "1 match",
       "left": "{left} matches",
       "none": "Empty",
-      "takeOut": "Take a match",
-      "putBack": "Put the match back"
+      "takeOut": "Take out",
+      "putBack": "Put away"
     },
     "balance": "You have {balance}",
     "close": "Close"
@@ -62,10 +63,10 @@
     "matches": {
       "take": "Tap to take it",
       "light": "Tap to set on fire",
-      "strike": "Tap to light the match {away}",
+      "strike": "Tap to light a match {away}",
       "burn": "{away}",
       "away": {
-        "strike": "Put it back",
+        "strike": "Put the box away",
         "burn": "Throw it away"
       }
     },
@@ -169,7 +170,10 @@
     "short": "Not enough cubles.",
     "sold": "Somebody has just bought this room.",
     "nothing-there": "There is nothing here to take.",
-    "no-match": "You have no matches.",
+    "no-match": "Your match has gone out.",
+    "no-box": "You need a matchbox to put them in.",
+    "full": "Your matchboxes are full.",
+    "empty": "This matchbox is empty.",
     "too-far": "That is too far away.",
     "dead": "You are dead.",
     "not-here": "Not in this world.",

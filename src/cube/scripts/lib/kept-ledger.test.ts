@@ -14,12 +14,12 @@ const numbered = (seq: number, writing: Writing): Entry => ({
   ...writing,
   seq,
 });
-const box = (seq: number, room: string): Entry =>
-  numbered(seq, { about: 'matchbox', room });
+const find = (seq: number, room: string): Entry =>
+  numbered(seq, { about: 'find', room });
 const purse = (seq: number, balance: number): Entry =>
-  numbered(seq, { about: 'player', player, balance, carries: {} });
+  numbered(seq, { about: 'player', player, balance, matchboxes: [] });
 
-const WORLD = [box(1, '3/1/1'), purse(3, 100), box(2, '2/0/1')];
+const WORLD = [find(1, '3/1/1'), purse(3, 100), find(2, '2/0/1')];
 
 describe('the kept ledger', () => {
   it('is a line an entry, by what each is about, and reads back', () => {
@@ -34,7 +34,7 @@ describe('the kept ledger', () => {
   });
 
   it('follows a server that has gone on', () => {
-    const later = [box(1, '3/1/1'), box(2, '2/0/1'), purse(4, 99)];
+    const later = [find(1, '3/1/1'), find(2, '2/0/1'), purse(4, 99)];
     assert.equal(keeping(WORLD, later), later);
     assert.equal(keeping([], later), later);
   });
@@ -42,7 +42,7 @@ describe('the kept ledger', () => {
   it('is not written over by a server that lost an entry, or went back', () => {
     assert.throws(() => keeping(WORLD, []), /lost 3 of the 3/);
     assert.throws(
-      () => keeping(WORLD, [box(1, '3/1/1'), box(2, '2/0/1'), purse(2, 50)]),
+      () => keeping(WORLD, [find(1, '3/1/1'), find(2, '2/0/1'), purse(2, 50)]),
       /lost 1 of the 3 entries kept, player/,
     );
   });
@@ -50,7 +50,7 @@ describe('the kept ledger', () => {
   it('is baked without anybody’s balance', () => {
     assert.deepEqual(
       bakedFrom(WORLD).map(({ about }) => about),
-      ['matchbox', 'matchbox'],
+      ['find', 'find'],
     );
   });
 

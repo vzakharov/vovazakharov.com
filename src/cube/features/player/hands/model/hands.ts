@@ -66,7 +66,11 @@ function lookedAt(pose: Pose, look: Look, t: number): Quad[] {
 function inSight(player: Player): Quad[] {
   const { pose, act, match } = player;
   if (act?.act === 'taking') return takingHand(pose, act);
-  if (act?.act === 'pocketing') return pocketingHand(pose, act);
+  if (act?.act === 'pocketing') {
+    const tucking =
+      match === null || match.handsUp === 0 ? [] : matchHands(player, match);
+    return [...tucking, ...pocketingHand(pose, act)];
+  }
   if (act?.act === 'shrinking') {
     return lookedAt(pose, act.shrinkLook, act.actFor);
   }
@@ -77,7 +81,8 @@ function inSight(player: Player): Quad[] {
  * The body's hands where it sees them, in the frame of its pose's room, at
  * its own scale: `skin` hands out of `fabric` sleeves. Taking a pill, the one
  * hand that takes it, the pill in it once it is; taking a find, the hands
- * and the find; with a match out, both, the matchbox and the match; in a
+ * and the find, a matchbox that is out on its way down; with a matchbox out,
+ * both, the box and its match, or the left and an empty box; in a
  * shrink's look, both, held before the eyes. Empty whenever they are out of
  * sight, but for a match they have thrown, in the frame of the room it was
  * thrown in.

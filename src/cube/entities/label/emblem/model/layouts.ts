@@ -1,6 +1,14 @@
-import type { Spot } from '@/cube/shared/lib/label';
+import type { Spot } from '@/cube/shared/matchbox-label';
 
-import { type Dice, oneOf, whole } from './dice';
+import {
+  type Dice,
+  disc,
+  ngon,
+  oneOf,
+  set,
+  type Shape,
+  whole,
+} from '../../shape';
 import type { Emblem } from './emblem';
 import { bird, cat, eye, fish, flower, hand, tree } from './living';
 import {
@@ -14,7 +22,6 @@ import {
   tower,
 } from './made';
 import { numeral } from './numeral';
-import { disc, type Half, ngon, set, type Shape } from './shapes';
 import { moon, star, sun } from './sky';
 
 const EMBLEMS: ReadonlyArray<(dice: Dice) => Emblem> = [
@@ -54,16 +61,16 @@ const together = (emblems: readonly Emblem[]): Emblem => ({
 });
 
 /** How a label's `emblem` is set out over a space `half` its size each way. */
-type Layout = (emblem: Emblem, half: Half, dice: Dice) => Emblem;
+type Layout = (emblem: Emblem, half: Spot, dice: Dice) => Emblem;
 
 /** The most of a space's height an emblem takes. */
 const FILLS = 0.94;
 
-const alone: Layout = (emblem, { up }) =>
+const alone: Layout = (emblem, [, up]) =>
   each(emblem, (shape) => set(shape, { size: FILLS * up }));
 
 /** Between two small marks. */
-const flanked: Layout = (emblem, { along, up }, dice) => {
+const flanked: Layout = (emblem, [along, up], dice) => {
   const mark = dice('mark') < 0.5 ? disc([0, 0], 0.11) : ngon([0, 0], 0.17, 4);
   const beside = Math.min(along - 0.2, 1.24);
   const count = whole(dice('marks'), 1, 3);
@@ -74,7 +81,7 @@ const flanked: Layout = (emblem, { along, up }, dice) => {
     [beside, y],
     [-beside, y],
   ]);
-  const { accent, ...rest } = alone(emblem, { along, up }, dice);
+  const { accent, ...rest } = alone(emblem, [along, up], dice);
   return {
     ...rest,
     accent: [...accent, ...spots.flatMap((at) => set(mark, { at }))],
@@ -82,7 +89,7 @@ const flanked: Layout = (emblem, { along, up }, dice) => {
 };
 
 /** Twice, face to face. */
-const twinned: Layout = (emblem, { along, up }) => {
+const twinned: Layout = (emblem, [along, up]) => {
   const size = Math.min(FILLS * up, 0.47 * along);
   return together(
     [false, true].map((mirrored) =>
@@ -97,7 +104,7 @@ const twinned: Layout = (emblem, { along, up }) => {
   );
 };
 
-const thrice: Layout = (emblem, { along, up }) => {
+const thrice: Layout = (emblem, [along, up]) => {
   const size = Math.min(FILLS * up, 0.31 * along);
   return together(
     [-1, 0, 1].map((side) =>
@@ -112,7 +119,7 @@ const thrice: Layout = (emblem, { along, up }) => {
 };
 
 /** Beside a big number. */
-const numbered: Layout = (emblem, { along, up }, dice) => {
+const numbered: Layout = (emblem, [along, up], dice) => {
   const count = whole(dice('number'), 1, 99);
   const size = Math.min(FILLS * up, 0.46 * along);
   const [side, digits] = [
@@ -145,7 +152,7 @@ const LAYOUTS: readonly Layout[] = [
 ];
 
 /** The picture of a label in a space `half` its size each way. */
-export function pictured(dice: Dice, half: Half): Emblem {
+export function pictured(dice: Dice, half: Spot): Emblem {
   const emblem = oneOf(EMBLEMS, dice('emblem'))(dice);
   const facing =
     dice('facing') < 0.5

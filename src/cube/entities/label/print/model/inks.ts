@@ -15,18 +15,17 @@ export const BRIGHT_INKS = [
 ] as const;
 
 /** What a label has to print with, `other` being a second deep ink. */
-type Pots = { paper: number; deep: number; other: number; bright: number };
+type Pots = Record<'paper' | 'deep' | 'other' | 'bright', number>;
 
-/** What each part of a label is printed in. */
-export type Inks = {
-  /** The field all else is on, and what is printed large across it. */
-  ground: number;
-  under: number;
-  /** The emblem, its second ink, and the marks on it. */
-  figure: number;
-  accent: number;
-  detail: number;
-};
+/**
+ * What each part of a label is printed in: the `ground` all else is on, and
+ * what is printed large across it, `under`; the emblem's `figure`, its second
+ * ink or `accent`, and the `detail` marked on it.
+ */
+export type Inks = Record<
+  'ground' | 'under' | 'figure' | 'accent' | 'detail',
+  number
+>;
 
 /**
  * The ways a label's few inks are put to use. In each, the figure stands out

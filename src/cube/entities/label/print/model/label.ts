@@ -1,22 +1,27 @@
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import { type Label, LABEL_LONG } from '@/cube/shared/lib/label';
+import {
+  type Label,
+  LABEL_LONG,
+  type Spot,
+} from '@/cube/shared/matchbox-label';
 
-import { BACKDROPS } from './backdrops';
-import { type Dice, oneOf, whole } from './dice';
-import { BORDERS } from './frames';
-import { BRIGHT_INKS, DEEP_INKS, type Inks, SCHEMES, STOCKS } from './inks';
-import { pictured } from './layouts';
-import { lettering } from './lettering';
+import { pictured } from '../../emblem';
 import {
   cropped,
-  type Half,
+  type Dice,
+  oneOf,
   polar,
   rect,
   set,
   type Shape,
   stroke,
-} from './shapes';
+  whole,
+} from '../../shape';
+import { BACKDROPS } from './backdrops';
+import { BORDERS } from './frames';
+import { BRIGHT_INKS, DEEP_INKS, type Inks, SCHEMES, STOCKS } from './inks';
+import { lettering } from './lettering';
 
 const unit = roll.uniform(0, 1);
 
@@ -32,10 +37,7 @@ const Rolls = roll.struct({
   ),
 });
 
-/** The room a matchbox was found in. */
-type FoundIn = { n: number; x: bigint; y: bigint };
-
-const WHOLE: Half = { along: LABEL_LONG, up: 1 };
+const WHOLE: Spot = [LABEL_LONG, 1];
 
 /** How far off its place an ink may be pressed, each way. */
 const OFF_REGISTER = 0.028;
@@ -69,9 +71,9 @@ function worn(dice: Dice): Shape {
     partOf(dice, String(i)),
   ).flatMap((one) => {
     const isEnd = one('end') < 0.4;
-    const along = (2 * one('along') - 1) * WHOLE.along;
+    const along = (2 * one('along') - 1) * LABEL_LONG;
     const at = isEnd
-      ? ([Math.sign(along) * WHOLE.along, 2 * one('up') - 1] as const)
+      ? ([Math.sign(along) * LABEL_LONG, 2 * one('up') - 1] as const)
       : ([along, one('up') < 0.5 ? -1 : 1] as const);
     const long = 0.04 + 0.09 * one('long');
     const turn = (isEnd ? Math.PI / 2 : 0) + 0.3 * (one('turn') - 0.5);
@@ -84,19 +86,16 @@ function worn(dice: Dice): Shape {
 }
 
 /** A strip of lettering across a field, or none: the strip, its letters, and the space it leaves. */
-function captioned(dice: Dice, field: Half) {
-  const none = { strip: [], letters: [], left: field, shift: 0 };
+function captioned(dice: Dice, [along, up]: Spot) {
+  const none = { strip: [], letters: [], left: [along, up] as const, shift: 0 };
   if (dice('has') > 0.55) return none;
   const high = 0.24 + 0.08 * dice('high');
   const side = dice('side') < 0.7 ? -1 : 1;
-  const middle = side * (field.up - high / 2);
+  const middle = side * (up - high / 2);
   return {
-    strip: rect(
-      [-field.along, middle - high / 2],
-      [field.along, middle + high / 2],
-    ),
-    letters: lettering(dice, 2 * field.along - 0.2, 0.58 * high, middle),
-    left: { ...field, up: field.up - high / 2 },
+    strip: rect([-along, middle - high / 2], [along, middle + high / 2]),
+    letters: lettering(dice, 2 * along - 0.2, 0.58 * high, middle),
+    left: [along, up - high / 2] as const,
     shift: (-side * high) / 2,
   };
 }
@@ -105,13 +104,13 @@ function captioned(dice: Dice, field: Half) {
 function labelled(dice: Dice): Label {
   const paper = oneOf(STOCKS, dice('paper'));
   const inks = inksOf(partOf(dice, 'inks'), paper);
-  const { margin, takes, round } = oneOf(BORDERS, dice('frame'));
-  const field = { along: WHOLE.along - margin, up: WHOLE.up - margin };
-  const room = { along: field.along - takes, up: field.up - takes };
-  const { strip, letters, left, shift } = captioned(
-    partOf(dice, 'caption'),
-    room,
-  );
+  const { margin, roundBy, round } = oneOf(BORDERS, dice('frame'));
+  const [along, up] = [LABEL_LONG - margin, 1 - margin];
+  const field: Spot = [along, up];
+  const { strip, letters, left, shift } = captioned(partOf(dice, 'caption'), [
+    along - roundBy,
+    up - roundBy,
+  ]);
   const picture = pictured(partOf(dice, 'picture'), left);
   const across = oneOf(BACKDROPS, dice('backdrop'));
   const lifted = (shape: Shape) => set(shape, { at: [0, shift] });
@@ -126,10 +125,10 @@ function labelled(dice: Dice): Label {
   };
   return {
     paper,
-    passes: [
+    prints: [
       {
         paint: inks.ground,
-        patches: rect([-field.along, -field.up], [field.along, field.up]),
+        patches: rect([-along, -up], field),
       },
       pressed('under', across(partOf(dice, 'across'), field), field),
       pressed('figure', [...round(field), ...strip, ...lifted(picture.figure)]),
@@ -144,10 +143,12 @@ function labelled(dice: Dice): Label {
  * The labels of all the matchboxes of the world of `seed`, each by the room it
  * was found in, which is all that its paint is rolled from.
  */
-export function labels(seed: string): (foundIn: FoundIn) => Label {
+export function labels(
+  seed: string,
+): (n: number, x: bigint, y: bigint) => Label {
   const { matchbox } = rollWith(Rolls, pathHash(seed));
-  return (foundIn) => {
-    const box = matchbox.at(foundIn);
+  return (n, x, y) => {
+    const box = matchbox.at({ n, x, y });
     return labelled((name) => box.at(name));
   };
 }

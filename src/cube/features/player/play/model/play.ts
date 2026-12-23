@@ -264,7 +264,7 @@ const flownOn = (
  * room's hole and shelf (null where it has none, or none known yet) and
  * `around` what else its room offers the hand.
  *
- * A press of the hand answers one thing, `aimOf`'s: a pill, a matchbox, which
+ * A press of the hand answers one thing, `aimOf`'s: a pill, a find, which
  * `pocketing` takes, a mannequin, which `lighting` puts the match to, a sign — which is
  * the page's to open — or a door. A whole body using a pill it can take
  * reaches for it, and what follows is `taking`'s; the pill swallowed, it shrinks where it stands, to `SMALL` over
@@ -311,7 +311,7 @@ export function play(
     acted.match,
     { ...input, use: input.use && isMatchs },
     dt,
-    act !== null,
+    { busy: act !== null, tucked: acted.act?.act === 'pocketing' },
   );
   const flying = flownOn(acted, inHand.letGo, dt, ways, here);
   const moved = {

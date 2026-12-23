@@ -1,4 +1,4 @@
-import type { Carries, Entry, Ledger } from '@/cube/shared/backend-protocol';
+import type { Entry, Ledger, Matchbox } from '@/cube/shared/backend-protocol';
 
 import type { Holdings, WithSold } from './sale';
 
@@ -7,7 +7,7 @@ import type { Holdings, WithSold } from './sale';
  * world anyone sees is a function of place, clock and this.
  */
 export type Altered = WithSold & {
-  /** The rooms whose matchbox somebody has taken. */
+  /** The rooms whose find somebody has taken. */
   taken: ReadonlySet<string>;
   /**
    * The rooms no mannequin comes and goes in any more: to the beat of the one
@@ -36,7 +36,7 @@ const isAbout =
 export function alteredBy(ledger: Ledger): Altered {
   const entries = [...ledger.values()];
   return {
-    taken: new Set(entries.filter(isAbout('matchbox')).map(({ room }) => room)),
+    taken: new Set(entries.filter(isAbout('find')).map(({ room }) => room)),
     sold: new Map(
       entries
         .filter(isAbout('room'))
@@ -50,8 +50,8 @@ export function alteredBy(ledger: Ledger): Altered {
   };
 }
 
-/** What a player has about them: their cubles, and their things. */
-export type Held = { balance: number; carries: Carries };
+/** What a player has about them: their cubles, and their matchboxes in the order they found them. */
+export type Held = { balance: number; matchboxes: readonly Matchbox[] };
 
 /** All a player has: what they have about them, and the rooms they bought. */
 export type Purse = Held & { holdings: Holdings };
@@ -64,7 +64,7 @@ export function purseOf(ledger: Ledger, player: string): Purse {
     .find((entry) => entry.player === player);
   return {
     balance: own?.balance ?? 0,
-    carries: own?.carries ?? {},
+    matchboxes: own?.matchboxes ?? [],
     holdings: new Map(
       entries
         .filter(isAbout('room'))

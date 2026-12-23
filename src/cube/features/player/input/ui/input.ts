@@ -59,6 +59,19 @@ export function answerOf(key: string, code: string): Input['answer'] {
 const GO_TO =
   /^KeyG KeyO KeyT KeyO (?:Digit|Numpad)(\d) (?:Digit|Numpad)(\d)$/u;
 const GO_TO_KEYS = 6;
+/** That word as it stands before either digit. */
+const GOING = /KeyG KeyO KeyT KeyO(?: (?:Digit|Numpad)\d)?$/u;
+
+/** The keys that take the matchboxes out, by position. */
+const SLOT = /^(?:Digit|Numpad)([1-9])$/u;
+
+/** Which matchbox the key of `code` takes out, from 1; null for none, and for a digit of the cheat being `typed`. */
+export function slotOf(code: string, typed: readonly string[]): number | null {
+  const asked = SLOT.exec(code);
+  return asked === null || GOING.test(typed.join(' '))
+    ? null
+    : Number(asked[1]);
+}
 
 /** The keys that, held, give the body the pace it does not stand at. */
 const SHIFTS = new Set(['ShiftLeft', 'ShiftRight']);
@@ -109,6 +122,7 @@ export function bindInput(
   let tilt = 0;
   let use = false;
   let answer: Input['answer'] = null;
+  let slot: number | null = null;
   let goTo: number | null = null;
   let typed: string[] = [];
   const locked = () => document.pointerLockElement === target;
@@ -140,6 +154,7 @@ export function bindInput(
     } = event;
     const notAMove = isTextField(on) || ctrlKey || metaKey;
     if (type === 'keydown' && !repeat && !notAMove) {
+      slot = slotOf(code, typed) ?? slot;
       typed = [...typed, code].slice(-GO_TO_KEYS);
       const floor = GO_TO.exec(typed.join(' '));
       if (floor !== null) {
@@ -209,10 +224,12 @@ export function bindInput(
         running: running || pace.runsUnheld !== shifts.size > 0,
         use: use || tapped,
         answer,
+        slot,
         goTo,
         // The page's to say.
         told: null,
         match: null,
+        isEmpty: false,
       };
       for (const code of held) {
         const { axis, sign } = AXES[code];
@@ -222,6 +239,7 @@ export function bindInput(
       tilt = 0;
       use = false;
       answer = null;
+      slot = null;
       goTo = null;
       return input;
     },

@@ -1,0 +1,97 @@
+// A matchbox from above: its label, and the striker down its near side.
+.label {
+  display: block;
+  width: 100%;
+  border-bottom: 5px solid #2c1612;
+  border-radius: 2px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 55%);
+}
+
+// The boxes the number keys take out, over the hands, told at a press of one
+// and gone by themselves.
+.row {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  margin: 0;
+  padding: 0;
+  transform: translateX(-50%);
+  list-style: none;
+  pointer-events: none;
+  user-select: none;
+  animation: row-told 3s ease-in forwards;
+}
+
+.slot {
+  width: 84px;
+  min-width: 0;
+  opacity: 0.8;
+  text-align: center;
+  transition: transform 0.15s;
+}
+
+// The one in the hands stands out of the row.
+.slotOut {
+  transform: translateY(-10px) scale(1.1);
+  opacity: 1;
+}
+
+.slotKey {
+  display: block;
+  margin-top: 4px;
+  color: rgb(255 255 255 / 92%);
+  font:
+    600 13px / 1.2 system-ui,
+    sans-serif;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+}
+
+@keyframes row-told {
+  0%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+// The whole collection, as an album lays labels out.
+.album {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 20px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kept {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.keptLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 22px;
+}
+
+.keptKey {
+  min-width: 22px;
+  padding: 0 6px;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 4px;
+  text-align: center;
+  font:
+    600 12px / 20px system-ui,
+    sans-serif;
+}

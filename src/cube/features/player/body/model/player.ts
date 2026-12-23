@@ -1,9 +1,9 @@
 import type {
+  Find,
   Gazing,
   InQuarter,
   InRoom,
   InRoomOf,
-  Lying,
   Pose,
   Shelf,
   Vec3,
@@ -46,12 +46,6 @@ export type Taking = Holed &
   Handling<'taking', 'reaching' | 'inspecting' | 'swallowing' | 'returning'> & {
     asks: boolean;
   };
-
-/**
- * What lies there for the taking, as whoever comes for it sees it: a
- * `matchbox`, or, to a player who has one already, a loose `match`.
- */
-export type Find = Lying & { as: 'matchbox' | 'match' };
 
 /**
  * A body taking the `find`: `reaching` for it; `asking` the world for it, its
@@ -133,7 +127,7 @@ export const standingAt = (pose: Pose): Player => ({
 export const isStanding = ({ act }: Player): boolean => act === null;
 
 /**
- * What `player` has its hand on and waits to be told of: the matchbox it
+ * What `player` has its hand on and waits to be told of: the find it
  * takes, or the mannequin it lights, in the room it stands in.
  */
 export function askedOf({ act }: Player): 'take' | 'light' | null {

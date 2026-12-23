@@ -15,15 +15,14 @@ catches a breach of any of them:
   shared clock — a wave arrives for everyone at once — and the ledger, what
   players have paid to change; nothing depends on when the page opened. How one
   player's eye presents it may carry that player's own earlier frames, as the
-  drowsy eye's history does, what they have — where others see a matchbox lie,
-  whoever has one sees a loose match — and who they are: a phone that says a
-  name says that of whoever holds the receiver.
+  drowsy eye's history does, and who they are: a phone that says a name says
+  that of whoever holds the receiver.
 - **Every random number is rolled** — `roll` / `rollWith` from
   `@/dice/shared/roll`, under a named path. A shader keeps only per-pixel noise,
   through `@/gpu/shared/shader/hash.wgsl` salted by a rolled value.
 - **Interactions come at a price.** Nothing one player does changes the state of
   the world — a footprint, a moved object, a ball kicked across a floor — except
-  by purchase: a room, a match taken, a mannequin set alight for the fine. What
+  by purchase: a room, matches taken, a mannequin set alight for the fine. What
   a player's body does is theirs alone (their pose, their hands, what they
   swallowed); the world is as it was for whoever comes next.
 

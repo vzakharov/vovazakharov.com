@@ -1,6 +1,6 @@
-import type { Spot } from '@/cube/shared/lib/label';
+import type { Spot } from '@/cube/shared/matchbox-label';
 
-import { band, HALF_TURN, set, type Shape, stroke } from './shapes';
+import { band, HALF_TURN, set, type Shape, stroke } from '../../shape';
 
 /** How wide a numeral's stroke is, of a figure 2 high and about 1 wide. */
 const WIDE = 0.27;
@@ -47,7 +47,7 @@ const FIGURES: readonly Shape[] = [
   six,
   [...line([-0.46, 0.81], [0.5, 0.81]), ...line([0.38, 0.78], [-0.16, -0.95])],
   [...bowl([0, 0.44], 0.36, 0, 2), ...bowl([0, -0.41], 0.43, 0, 2)],
-  set(six, { turn: HALF_TURN }),
+  set(six, { turned: HALF_TURN }),
 ];
 
 /** `count` in figures, their middle at the middle, each 2 high. */

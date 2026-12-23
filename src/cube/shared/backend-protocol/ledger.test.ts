@@ -6,8 +6,8 @@ import { type Entry, type Ledger, overlaid, thingOf } from './ledger';
 const PLAYER = 'p'.repeat(43);
 
 const REPO: readonly Entry[] = [
-  { seq: 1, about: 'matchbox', room: '9/1/2' },
-  { seq: 2, about: 'player', player: PLAYER, balance: 90, carries: {} },
+  { seq: 1, about: 'find', room: '9/1/2' },
+  { seq: 2, about: 'player', player: PLAYER, balance: 90, matchboxes: [] },
   { seq: 3, about: 'mannequin', room: '9/1/2', beat: null },
 ];
 const SERVER: readonly Entry[] = [
@@ -17,7 +17,7 @@ const SERVER: readonly Entry[] = [
     about: 'player',
     player: PLAYER,
     balance: 40,
-    carries: { matchbox: 1, match: 1 },
+    matchboxes: [{ room: '9/1/2', matches: 1 }],
   },
 ];
 const NONE: Ledger = new Map();

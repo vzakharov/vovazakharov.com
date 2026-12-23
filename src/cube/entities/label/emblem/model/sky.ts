@@ -1,14 +1,15 @@
-import { type Dice, whole } from './dice';
-import type { Emblem } from './emblem';
 import {
   band,
   counted,
+  type Dice,
   disc,
   HALF_TURN,
   polar,
   set,
   type Shape,
-} from './shapes';
+  whole,
+} from '../../shape';
+import type { Emblem } from './emblem';
 
 export function sun(dice: Dice): Emblem {
   const beams = 2 * whole(dice('beams'), 4, 9);

@@ -1,8 +1,7 @@
-import { type Dice, whole } from './dice';
-import type { Emblem } from './emblem';
 import {
   band,
   counted,
+  type Dice,
   disc,
   HALF_TURN,
   lens,
@@ -12,7 +11,9 @@ import {
   set,
   type Shape,
   stroke,
-} from './shapes';
+  whole,
+} from '../../shape';
+import type { Emblem } from './emblem';
 import { star } from './sky';
 
 export function ship(dice: Dice): Emblem {

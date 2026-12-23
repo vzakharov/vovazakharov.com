@@ -117,7 +117,7 @@ export class World {
     };
     this.#beings = parts.beings(reach);
     this.#floor = {
-      ...pick(parts, 'hasMatchbox', 'givesFreely'),
+      ...pick(parts, 'lyingIn', 'givesFreely'),
       altered: () => this.#altered,
       ...pick(this.#beings, 'ignite'),
       ledger: this.#ledger,

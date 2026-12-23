@@ -1,11 +1,12 @@
 export { base64url, base64urlBytes } from './base64url';
 export {
-  type Carries,
   ENTRIES,
   ENTRY,
   type Entry,
   type Ledger,
   LEDGER_PATH,
+  type Matchbox,
+  MATCHBOX_HOLDS,
   overlaid,
   thingOf,
   type Writing,

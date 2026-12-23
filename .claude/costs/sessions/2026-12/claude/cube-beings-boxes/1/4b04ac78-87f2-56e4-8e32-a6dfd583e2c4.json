@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 37,
+    "inputTokens": 87,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 367550,
-    "cacheReadTokens": 3608573,
-    "outputTokens": 62368,
-    "thinkingTokens": 16840,
-    "responses": 20,
-    "costUsd": 4.9096226000000005
+    "cacheWrite1hTokens": 854301,
+    "cacheReadTokens": 11410677,
+    "outputTokens": 161387,
+    "thinkingTokens": 37431,
+    "responses": 50,
+    "costUsd": 12.344631399999999
   },
   "estimate": {
     "at": "2026-12-23T17:49:20.703Z",
@@ -58,18 +58,18 @@
   "url": "https://claude.ai/code/session_016Z4TKpXDAjw8q9uwokudzo",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-23T17:48:35.966Z",
-  "lastResponseAt": "2026-12-23T17:58:41.312Z",
+  "lastResponseAt": "2026-12-23T18:19:39.960Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 37,
+    "inputTokens": 87,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 367550,
-    "cacheReadTokens": 3608573,
-    "outputTokens": 62368,
-    "thinkingTokens": 16840,
-    "responses": 20,
-    "costUsd": 4.9096226000000005
+    "cacheWrite1hTokens": 854301,
+    "cacheReadTokens": 11410677,
+    "outputTokens": 161387,
+    "thinkingTokens": 37431,
+    "responses": 50,
+    "costUsd": 12.344631399999999
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +83,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 37,
+      "inputTokens": 87,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 367550,
-      "cacheReadTokens": 3608573,
-      "outputTokens": 62368,
-      "thinkingTokens": 16840,
-      "responses": 20,
-      "costUsd": 4.9096226000000005
+      "cacheWrite1hTokens": 854301,
+      "cacheReadTokens": 11410677,
+      "outputTokens": 161387,
+      "thinkingTokens": 37431,
+      "responses": 50,
+      "costUsd": 12.344631399999999
     }
   },
   "warnings": [],
@@ -101,26 +101,59 @@
       "compactedFrom": 349646,
       "summaryChars": 18684,
       "reorientation": {
-        "endedBy": null,
-        "endedOn": null,
-        "endedAt": null,
-        "contextTokens": null,
+        "endedBy": "Write",
+        "endedOn": "src/cube/entities/world/model/find.ts",
+        "endedAt": "2026-12-23T18:02:16.452Z",
+        "contextTokens": 321969,
         "spend": {
-          "inputTokens": 14,
+          "inputTokens": 22,
           "cacheWrite5mTokens": 0,
-          "cacheWrite1hTokens": 77182,
-          "cacheReadTokens": 917676,
-          "outputTokens": 5524,
-          "thinkingTokens": 510,
-          "responses": 8,
-          "costUsd": 0.9115272000000001
+          "cacheWrite1hTokens": 244279,
+          "cacheReadTokens": 1976649,
+          "outputTokens": 27562,
+          "thinkingTokens": 9895,
+          "responses": 14,
+          "costUsd": 2.9008898000000003
         }
       },
       "rereads": {
-        "calls": 0,
-        "byTool": {},
-        "estimatedTokens": 0,
-        "estimatedUsd": 0.0
+        "calls": 31,
+        "byTool": {
+          "Read": 31
+        },
+        "estimatedTokens": 81338,
+        "estimatedUsd": 0.7441594
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-23T18:05:47.691Z",
+      "trigger": "auto",
+      "compactedFrom": 361868,
+      "summaryChars": 23590,
+      "reorientation": {
+        "endedBy": "Write",
+        "endedOn": "src/cube/pages/cube/lib/slots.ts",
+        "endedAt": "2026-12-23T18:07:28.136Z",
+        "contextTokens": 252613,
+        "spend": {
+          "inputTokens": 7,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 165352,
+          "cacheReadTokens": 544984,
+          "outputTokens": 9872,
+          "thinkingTokens": 4968,
+          "responses": 4,
+          "costUsd": 1.6292808
+        }
+      },
+      "rereads": {
+        "calls": 24,
+        "byTool": {
+          "Read": 24
+        },
+        "estimatedTokens": 62405,
+        "estimatedUsd": 0.6906069999999999
       },
       "billedUsd": null
     }
@@ -137,7 +170,7 @@
     ".md": 1012,
     ".yml": 72,
     ".prettierignore": 1,
-    ".ts": 23076,
+    ".ts": 24622,
     ".jsonc": 2,
     ".html": 167,
     ".json": 591,

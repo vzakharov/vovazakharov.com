@@ -1,7 +1,8 @@
+import { type Matchbox, MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 import { themeOf } from '@/cube/entities/theme';
 import {
-  type Lying,
+  type Find,
   maze,
   mazeDoored,
   planted,
@@ -13,7 +14,7 @@ import {
   UNALTERED,
   type Vec3,
 } from '@/cube/entities/world';
-import { matchboxIn } from '@/cube/features/decor';
+import { findIn } from '@/cube/features/decor';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 import { EYE_HEIGHT } from '@/cube/features/player';
 
@@ -35,15 +36,24 @@ function* rooms(n: number): Generator<{ room: Room; setting: Setting }> {
   }
 }
 
-/** A matchbox on floor `n` lying `metres` up, which tells what it lies on. */
-export function boxOn(n: number, metres: number): Lying {
+/** A find on floor `n` that is `as` asked, lying `metres` up, which tells what it lies on. */
+export function findOn(as: Find['as'], n: number, metres: number): Find {
   const { decor } = themeOf(n);
   for (const { setting } of rooms(n)) {
-    const box = matchboxIn(setting, decor);
-    if (box !== null && Math.abs(box.at[1] * 5 - metres) < 0.01) return box;
+    const find = findIn(setting, decor);
+    if (find?.as === as && Math.abs(find.at[1] * 5 - metres) < 0.01) {
+      return find;
+    }
   }
-  throw new Error(`No matchbox ${String(metres)} m up on floor ${String(n)}`);
+  throw new Error(`No ${as} ${String(metres)} m up on floor ${String(n)}`);
 }
+
+/** `count` matchboxes, some full and some empty, as if found on floor 9. */
+export const collection = (count: number): Matchbox[] =>
+  Array.from({ length: count }, (_, i) => ({
+    room: `9/${String(i)}/3`,
+    matches: (i * 7) % (MATCHBOX_HOLDS + 1),
+  }));
 
 /** The eye in `room` `away` from `at` towards the room's middle, looking at it. */
 export function eyeOn(room: Room, at: Vec3, away: number, askew = 0): Pose {

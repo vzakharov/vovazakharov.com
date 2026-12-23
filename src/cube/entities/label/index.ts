@@ -1,1 +1,1 @@
-export { labels } from './model/label';
+export { labels } from './print';

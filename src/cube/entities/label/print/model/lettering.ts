@@ -1,5 +1,4 @@
-import type { Dice } from './dice';
-import { rect, type Shape } from './shapes';
+import { type Dice, rect, type Shape } from '../../shape';
 
 /** A letter's width, its strokes' and the gap after it, of its height. */
 const LETTER = { wide: 0.62, stroke: 0.2, gap: 0.24 };

@@ -1,10 +1,7 @@
-import type { Patch, Spot } from '@/cube/shared/lib/label';
+import type { Patch, Spot } from '@/cube/shared/matchbox-label';
 
 /** Something printed in one ink: convex patches, which may lie over each other. */
 export type Shape = readonly Patch[];
-
-/** Half the length and the height of a label, or of a part of one round its middle. */
-export type Half = { along: number; up: number };
 
 export const HALF_TURN = Math.PI;
 
@@ -89,14 +86,19 @@ export function lens([x0, y0]: Spot, [x1, y1]: Spot, fat: number): Shape {
 }
 
 /** How a shape is set down: its middle, its size, and what it is turned by, once mirrored where it is. */
-type Setting = { at?: Spot; size?: number; turn?: number; mirrored?: boolean };
+type Setting = {
+  at?: Spot;
+  size?: number;
+  turned?: number;
+  mirrored?: boolean;
+};
 
 /** `shape`, drawn about the middle, set down so. */
 export function set(
   shape: Shape,
-  { at: [x, y] = [0, 0], size = 1, turn = 0, mirrored = false }: Setting,
+  { at: [x, y] = [0, 0], size = 1, turned = 0, mirrored = false }: Setting,
 ): Shape {
-  const [cos, sin] = [Math.cos(turn) * size, Math.sin(turn) * size];
+  const [cos, sin] = [Math.cos(turned) * size, Math.sin(turned) * size];
   return shape.map((patch) =>
     patch.map(([along, up]): Spot => {
       const a = mirrored ? -along : along;
@@ -136,8 +138,8 @@ export function areaOf(patch: Patch): number {
 /** The least area worth pressing. */
 const SPECK = 1e-5;
 
-/** `shape` cut off at the edges of a part of a label `half` its size each way, every patch counter-clockwise. */
-export const cropped = (shape: Shape, { along, up }: Half): Shape =>
+/** `shape` cut off at the edges of a field, its far corner given, every patch counter-clockwise. */
+export const cropped = (shape: Shape, [along, up]: Spot): Shape =>
   shape
     .map((patch) => {
       const edges: ReadonlyArray<(spot: Spot) => number> = [

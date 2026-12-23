@@ -9,6 +9,7 @@ import {
 } from '@/cube/shared/backend-protocol';
 import {
   holesOf,
+  type Left,
   maze,
   mazeDoored,
   planted,
@@ -105,24 +106,32 @@ function pageOn(join: World['join']) {
     },
     stand: async (room: Room): Promise<void> =>
       guest.hear(JSON.stringify({ pose: within(room) })),
-    /** The cubles it was last told it has, and what it carries. */
+    /** The cubles it was last told it has, and its matchboxes. */
     balance: () => purse()?.balance,
-    carries: () => purse()?.carries,
+    matchboxes: () => purse()?.matchboxes,
   };
 }
+
+export const BOX_OF_TWO: Left = { as: 'matchbox', matches: 2 };
 
 type Standing = {
   /** The world of the site itself, no preview's. */
   isLive?: boolean;
   /** The beings in it, in place of ones that only write down what is set alight. */
   inhabited?: (reach: Reach) => Beings;
+  /** What lies in each room, in place of a matchbox with two matches. */
+  finds?: (room: Room) => Left;
 };
 
 /**
- * A world over SQL in memory, its clock at noon until moved, a matchbox in
+ * A world over SQL in memory, its clock at noon until moved, a find in
  * every room. `restart` is the object waking with nothing but its SQL.
  */
-export function standing({ isLive = false, inhabited }: Standing = {}) {
+export function standing({
+  isLive = false,
+  inhabited,
+  finds = () => BOX_OF_TWO,
+}: Standing = {}) {
   const db = migratedDb(new URL('migrations/', import.meta.url));
   const clock = { now: NOON };
   const ignited: Lit[] = [];
@@ -148,7 +157,12 @@ export function standing({ isLive = false, inhabited }: Standing = {}) {
       db,
       secret: SECRET,
       beings: inhabited ?? beings,
-      hasMatchbox: () => true,
+      lyingIn: ({ room }) => ({
+        ...finds(room),
+        room,
+        at: [0.5, 0, 0.5],
+        yaw: 0,
+      }),
       givesFreely: !isLive,
       log: logger(sink, {}),
       clock: () => clock.now,

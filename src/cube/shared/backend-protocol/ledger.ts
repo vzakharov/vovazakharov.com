@@ -3,16 +3,16 @@ import { z } from 'zod';
 import { ROOM_KEY } from './presence';
 import { BYTES_32 } from './wire';
 
-/**
- * What a player can carry. A matchbox is the first find's, to strike matches
- * on: one is enough, and it is never spent. A match is every find's.
- */
-const ITEMS = ['matchbox', 'match'] as const;
+/** The most matches a matchbox holds. */
+export const MATCHBOX_HOLDS = 40;
 
-/** How many of each thing a player carries; a thing they are out of is left out. */
-const CARRIES = z.partialRecord(z.enum(ITEMS), z.number().int().positive());
+/** A matchbox a player carries, known by the room it was found in, and how many matches are in it. */
+const CARRIED_BOX = z.object({
+  room: ROOM_KEY,
+  matches: z.number().int().min(0).max(MATCHBOX_HOLDS),
+});
 
-export type Carries = z.infer<typeof CARRIES>;
+export type Matchbox = z.infer<typeof CARRIED_BOX>;
 
 const POINT = z.object({ u: z.number(), v: z.number() });
 
@@ -31,15 +31,15 @@ const WRITTEN = z.object({ seq: z.number().int().positive() });
 const OF_ROOM = WRITTEN.extend({ room: ROOM_KEY });
 
 /**
- * How one lasting thing stands: a room's `matchbox`, once taken; a `room`,
+ * How one lasting thing stands: a room's `find`, once taken; a `room`,
  * once sold, and the public ID it is sold to; a room's `mannequin`, once lit —
  * out, or back for good, posed as in the lingering act of that `beat`; a
- * `player`'s balance and what they carry.
+ * `player`'s balance and their matchboxes, in the order they found them.
  *
  * Every entry is published in the repository.
  */
 export const ENTRY = z.discriminatedUnion('about', [
-  OF_ROOM.extend({ about: z.literal('matchbox') }),
+  OF_ROOM.extend({ about: z.literal('find') }),
   OF_ROOM.extend({
     about: z.literal('room'),
     owner: BYTES_32,
@@ -53,7 +53,7 @@ export const ENTRY = z.discriminatedUnion('about', [
     about: z.literal('player'),
     player: BYTES_32,
     balance: CUBLES,
-    carries: CARRIES,
+    matchboxes: z.array(CARRIED_BOX),
   }),
 ]);
 
