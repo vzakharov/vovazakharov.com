@@ -41,13 +41,13 @@ const SMOKE = 0x8c_8c_90;
 const PUFF_EVERY = 2;
 
 /** How high a match burns, in centimetres, how much higher as it flares, and how much of that is left at the last. */
-const FLAME = { high: 4, flare: 1.1, last: 0.4 };
+const FLAME = { high: 4, flare: 1.1, last: 0.6 };
 
 /** From how far down a match gutters, 0 to 1. */
 const GUTTERS_FROM = 0.77;
 
 /** How much of itself a guttering flame ducks by, cut by cut. */
-const DUCKS = [0, 0.35, 0.1, 0.5, 0.2, 0.42, 0] as const;
+const DUCKS = [0, 0.3, 0.1, 0.4, 0.15, 0.35, 0] as const;
 
 /** How bright a flame is, 1 for a match burning. */
 export type Bright = { bright: number };

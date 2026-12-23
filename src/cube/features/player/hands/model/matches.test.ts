@@ -149,7 +149,7 @@ describe('a match in the hands', () => {
     const steady = lights.slice(60, 420);
     const last = lights.slice(-30);
     assert.ok(Math.min(...steady) > 0.9);
-    assert.ok(Math.max(...last) < 0.6 * Math.min(...steady));
+    assert.ok(Math.max(...last) < 0.8 * Math.min(...steady));
     assert.ok(Math.min(...last) > 0.1, 'and yet burns');
   });
 

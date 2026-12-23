@@ -17,8 +17,8 @@ export const MATCH = {
 
 const PAINTS = { stick: 0xd8_b8_80, head: 0xa8_14_10, char: 0x12_10_0e };
 
-/** How much of the stick a match burns down, of its length: to the fingers it is pinched in. */
-const BURNS = 0.55;
+/** How much of the stick a match burns down, of its length: to just over the fingers it is pinched in. */
+const BURNS = 0.45;
 
 /** Where a match is: the tail of its stick, and the way from it to the head, unit. */
 export type MatchAt = { tail: Vec3; pointing: Vec3 };
