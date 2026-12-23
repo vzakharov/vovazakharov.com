@@ -13,9 +13,10 @@ import {
   type SignKind,
 } from '@/cube/entities/world';
 import { Atlas, type AtlasCopy } from '@/cube/features/atlas';
-import type { Said } from '@/cube/features/player';
+import type { InHand } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
+import type { MatchesPrompt } from '../lib/matches-prompt';
 import { PLAY_QUERY } from '../lib/play';
 import { startOf } from '../lib/start';
 import { AccountDialog, type AccountWorded } from './account-dialog';
@@ -23,16 +24,22 @@ import classes from './cube.module.scss';
 import type { Selling } from './cube-mesh';
 import { FrameRate } from './frame-rate';
 import { GiftLine } from './gift-line';
+import { Hint } from './hint';
+import { Inventory } from './inventory';
 import type { PillCopy, PillPrompt } from './pill-prompt';
 import type { QualityWay } from './quality';
 import { SaleOffer } from './sale-offer';
 import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
 import { useAccount } from './use-account';
+import { useInventory } from './use-inventory';
 import { usePurchase } from './use-purchase';
 import { useTold, world } from './use-world';
-import { type Walk, walk } from './walk';
-import type { Way } from './walk-hooks';
+import { walk } from './walk';
+import type { Walk, Way } from './walk-contract';
+
+/** What a question's answers are pressed by, off a touch screen. */
+const KEYS = { yes: 'Y', no: 'N' };
 
 type CubeCanvasProps = AccountWorded & {
   /** The canvas's accessible name. */
@@ -47,6 +54,10 @@ type CubeCanvasProps = AccountWorded & {
   ways: Record<Way | QualityWay, string>;
   /** The lines shown by a pill in reach and by one in the hand. */
   pill: PillCopy;
+  /** The lines about a matchbox, a mannequin and the match between them. */
+  matches: (typeof COPY)['matches'];
+  /** The inventory's words. */
+  inventory: (typeof COPY)['inventory'];
   /** The line shown by a closed door the hand would open. */
   door: (typeof COPY)['door'];
   /** A for-sale room's sign, hint and offer. */
@@ -78,6 +89,8 @@ export function CubeCanvas({
   nowhere,
   ways,
   pill: pillCopy,
+  matches: matchesLines,
+  inventory: inventoryCopy,
   door: doorCopy,
   offer: offerCopy,
   account: accountCopy,
@@ -103,6 +116,8 @@ export function CubeCanvas({
   /** What a press does where the body stands, a sign in reach aside. */
   const [way, setWay] = useState<Way | QualityWay | null>(null);
   const [pill, setPill] = useState<PillPrompt | null>(null);
+  const [matches, setMatches] = useState<MatchesPrompt | null>(null);
+  const [match, setMatch] = useState<InHand['state'] | null>(null);
   const touch = useTouchScreen();
   /** Whether a touch screen's controls have been shown their while. */
   const [toldControls, setToldControls] = useState(false);
@@ -110,6 +125,21 @@ export function CubeCanvas({
   const [free, setFree] = useState(false);
   /** Whether a dialog is open, read by every frame. */
   const offeringRef = useRef(false);
+  const pausedRef = useRef(paused);
+  const hold = useCallback((still: boolean) => {
+    offeringRef.current = still;
+  }, []);
+  const isHeld = useCallback(
+    () => offeringRef.current || pausedRef.current,
+    [],
+  );
+  const inventory = useInventory(hold, isHeld);
+  const {
+    openWith: openInventory,
+    open: openOwnInventory,
+    close: closeInventory,
+    opened: inventoryOpen,
+  } = inventory;
   const [offer, setOffer] = useState<Signed | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const openAccount = () => {
@@ -148,7 +178,6 @@ export function CubeCanvas({
     setAccountOpen(false);
   };
 
-  const pausedRef = useRef(paused);
   const onMenuRef = useRef(onMenu);
   useEffect(() => {
     pausedRef.current = paused;
@@ -178,19 +207,6 @@ export function CubeCanvas({
 
   useEffect(() => world.attend(), []);
 
-  /** A question's answer as a button, named by its key or, on a touch screen, by what it does. */
-  const answerKey = (said: Said, key: string) => (
-    <button
-      type="button"
-      className={classes['key']}
-      onClick={() => {
-        sceneRef.current?.answer(said);
-      }}
-    >
-      {key}
-    </button>
-  );
-
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas === null) return;
@@ -219,12 +235,15 @@ export function CubeCanvas({
               setWay(sceneRef.current?.hinted(next) ?? next);
             },
             setPill,
+            setMatches,
+            setMatch,
+            openInventory,
             setFree,
             open: (signed) => {
               offeringRef.current = true;
               setOffer(signed);
             },
-            offering: () => offeringRef.current || pausedRef.current,
+            offering: isHeld,
           },
         );
       })
@@ -240,15 +259,17 @@ export function CubeCanvas({
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, [offerCopy, visit]);
+  }, [offerCopy, visit, openInventory, isHeld]);
 
   if (lost) return <p className={classes['notice']}>{nowhere}</p>;
   if (missing) return <p className={classes['notice']}>{unsupported}</p>;
+  const matchesCopy = { ...matchesLines, refused: denials };
   // A phone has no Shift, so the run's key goes untold on one.
   const hints = touch
     ? {
         ways: { ...ways, ...tapped.ways, run: '' },
         pill: { ...pillCopy, ...tapped.pill },
+        matches: { ...matchesCopy, ...tapped.matches },
         door: { ...doorCopy, ...tapped.door },
         offer: { ...offerCopy, ...tapped.offer },
         atlas: { ...atlasCopy, ...tapped.atlas },
@@ -256,6 +277,7 @@ export function CubeCanvas({
     : {
         ways,
         pill: pillCopy,
+        matches: matchesCopy,
         door: doorCopy,
         offer: offerCopy,
         atlas: atlasCopy,
@@ -295,25 +317,35 @@ export function CubeCanvas({
         </p>
       )}
       {touch && free && !paused && (
-        <button type="button" className={classes['menu']} onClick={onMenu}>
-          {tapped.menu}
-        </button>
+        <div className={classes['corner']}>
+          <button type="button" className={classes['menu']} onClick={onMenu}>
+            {tapped.menu}
+          </button>
+          <button
+            type="button"
+            className={classes['menu']}
+            onClick={openOwnInventory}
+          >
+            {inventoryCopy.title}
+          </button>
+        </div>
       )}
       <FrameRate {...{ passTimes, timing }} />
       <GiftLine {...{ gift }} copy={giftLine} onSaid={world.thanked} />
       <Atlas {...{ here, touch }} copy={hints.atlas} />
-      <p className={classes['hint']} aria-live="polite">
-        {pill === 'ask'
-          ? fillSlots(hints.pill.ask, {
-              yes: answerKey('yes', touch ? tapped.answers.yes : 'Y'),
-              no: answerKey('no', touch ? tapped.answers.no : 'N'),
-            })
-          : pill === null
-            ? offer === null
-              ? pressHint
-              : ''
-            : hints.pill[pill]}
-      </p>
+      <Hint
+        prompt={offer === null && !inventoryOpen ? matches : null}
+        {...{ pill }}
+        isHandsUp={match !== null}
+        copy={hints}
+        {...pick(offerCopy, 'cubles')}
+        answers={touch ? tapped.answers : KEYS}
+        onAnswer={(said) => {
+          sceneRef.current?.answer(said);
+        }}
+      >
+        {offer === null ? pressHint : ''}
+      </Hint>
       {touch && !toldControls && free && (
         <TouchControls
           copy={controls}
@@ -337,6 +369,19 @@ export function CubeCanvas({
         }}
         onClose={closeOffer}
         copy={offerCopy}
+      />
+      <Inventory
+        {...pick(inventory, 'opened', 'held')}
+        copy={inventoryCopy}
+        {...pick(offerCopy, 'cubles')}
+        onClose={closeInventory}
+        {...{ match }}
+        onOrder={(order) => {
+          sceneRef.current?.order(order);
+          closeInventory();
+          // A click on the canvas is what takes the pointer back.
+          canvasRef.current?.click();
+        }}
       />
       <AccountDialog
         opened={accountOpen}

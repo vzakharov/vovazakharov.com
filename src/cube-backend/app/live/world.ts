@@ -17,9 +17,9 @@ import {
   type Writing,
 } from '@/cube/shared/backend-protocol';
 import { type Altered, alteredBy, roomKey } from '@/cube/entities/world';
-import { showerIn } from '@/cube/features/happenings';
 
 import { opened, sealed } from '@/cube-backend/shared/session';
+import type { WithDb } from '@/cube-backend/shared/sql';
 import {
   ledgerIn,
   type Place,
@@ -27,9 +27,9 @@ import {
   type WithPlace,
 } from '@/cube-backend/entities/ledger';
 import { Rooms } from '@/cube-backend/entities/presence';
+import type { Beings, Reach } from '@/cube-backend/features/beings';
 
 import type { Serving } from '../api/answer';
-import type { Beings, Reach, WithDb } from './beings';
 import { type Floor, type Order, readied, type Rules } from './orders';
 
 /** What a page says over its socket, pings aside. */
@@ -92,7 +92,6 @@ export class World {
     this.#altered = alteredBy(this.#lasting);
     const reach: Reach = {
       ...pick(parts, 'db'),
-      altered: () => this.#altered,
       show: (presence) => {
         this.#after(() => {
           this.#rooms.show(presence);
@@ -105,12 +104,11 @@ export class World {
       settle: (room, beat) => {
         this.#write({ about: 'mannequin', room: roomKey(room), beat });
       },
-      showerIn,
     };
     this.#beings = parts.beings(reach);
     this.#floor = {
       ...pick(parts, 'hasMatchbox', 'givesFreely'),
-      ...pick(reach, 'altered'),
+      altered: () => this.#altered,
       ...pick(this.#beings, 'ignite'),
       ledger: this.#ledger,
       struck: new Map(),

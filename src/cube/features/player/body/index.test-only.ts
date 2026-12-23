@@ -1,8 +1,8 @@
-export { BODY_RADIUS, walk } from './model/body';
+export { walk } from './model/body';
+export { type Cue } from './model/cue';
 export { type Ways } from './model/door';
 export { FIRST_LOOK, type Look, spanOf } from './model/look';
 export {
-  type Cue,
   type Holed,
   isStanding,
   type Player,
@@ -11,4 +11,4 @@ export {
 } from './model/player';
 export { type Input, STILL } from './model/step';
 export { isInSight } from './model/take';
-export { EYE_HEIGHT } from '@/cube/entities/world';
+export { BODY_RADIUS, EYE_HEIGHT } from '@/cube/shared/lib/body';

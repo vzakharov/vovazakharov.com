@@ -8,14 +8,16 @@ import {
   brightness,
   peak,
 } from '../../dsp/index.test-only';
-import { paperFire, waterOnBody, waterOnTile } from './loops';
-import { hiss, ignition, stinger } from './shots';
+import { matchFlame, paperFire, waterOnBody, waterOnTile } from './loops';
+import { burntDown, hiss, ignition, stinger } from './shots';
 
 const RATE = 32_000;
-const SHOTS = [ignition, hiss, stinger];
+const SHOTS = [ignition, hiss, stinger, burntDown];
 
 const loops = () =>
-  [paperFire, waterOnTile, waterOnBody].map((make) => make(3, RATE));
+  [paperFire, waterOnTile, waterOnBody, matchFlame].map((make) =>
+    make(3, RATE),
+  );
 
 /** The jump from a loop's last sample to its first against its usual ones. */
 function seamOf({ samples }: Loop): number {
@@ -30,11 +32,14 @@ describe('a body’s sounds', () => {
   it('are heard, never clip, and are the same from one seed', () => {
     const sounds = [
       ...loops().map((loop) => whole(loop).samples),
-      ...SHOTS.map((make) => make(3, RATE)),
+      ...SHOTS.map((make) => whole(make(3, RATE)).samples),
     ];
     for (const sound of sounds) assertAudible(sound);
     assertAllDiffer(sounds);
-    assert.deepEqual(hiss(3, RATE), hiss(3, RATE));
+    assert.deepEqual(
+      whole(hiss(3, RATE)).samples,
+      whole(hiss(3, RATE)).samples,
+    );
   });
 
   it('go round with no click at the seam', () => {
@@ -48,7 +53,7 @@ describe('a body’s sounds', () => {
   });
 
   it('strike with the face within a few thousandths of a second', () => {
-    const struck = stinger(3, RATE);
+    const struck = whole(stinger(3, RATE)).samples;
     assert.ok(peak(struck.subarray(0, 0.02 * RATE)) > 0.7 * peak(struck));
   });
 });

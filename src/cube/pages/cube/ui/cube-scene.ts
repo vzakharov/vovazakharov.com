@@ -4,7 +4,6 @@ import { heldTiming } from '@/gpu/shared/frame';
 
 import { clockAt } from '@/cube/shared/lib/clock';
 import { type Laddered, toCube } from '@/cube/entities/island';
-import { themeOf } from '@/cube/entities/theme';
 import {
   type Ajar,
   eyeInFrame,
@@ -15,7 +14,7 @@ import {
   type Quad,
   roomKey,
 } from '@/cube/entities/world';
-import { POINTS_WITHIN } from '@/cube/features/happenings';
+import { type Firelight, POINTS_WITHIN } from '@/cube/features/happenings';
 
 import {
   acrossOf,
@@ -27,22 +26,20 @@ import {
   viewProjection,
 } from '../lib/camera';
 import { FIRST_ROOM, inEyeRoom, standsIn } from '../lib/eye-room';
+import { litFrom } from '../lib/firelight';
 import { floorsIn } from '../lib/mesh';
 import { OUTSIDE_LENS, type OutsideLens } from '../lib/outside-lens';
-import { between } from '../lib/palette';
+import { airAt } from '../lib/palette';
 import { shaderOf } from '../lib/shader';
-import { build, type Mesh, type SignOf } from './cube-mesh';
+import type { HandLit } from '../lib/uniforms';
+import { build, type Finds, type Mesh, NOTHING_KNOWN } from './cube-mesh';
 import type { CubeOptions, CubeScene, OutsideEye } from './cube-scene-contract';
+import { fitCanvas } from './fit-canvas';
 import { goingOn } from './going-on';
 import { createPortalView } from './portal-view';
 import { openPortalsNear } from './portals-near';
 import { keyedQuality } from './quality';
 import { createRenderer, type Renderer } from './renderer';
-
-const noSign: SignOf = () => null;
-
-/** What shows where no face is drawn, for an eye `depth` floors down. */
-const airAt = (depth: number) => between((n) => themeOf(n).air, depth);
 
 /**
  * Draws the cube into `canvas` every animation frame from `options.start`,
@@ -57,6 +54,7 @@ export function mountCube(
     copy,
     lots,
     altered,
+    finds,
     onFrame,
     onHeard,
     now,
@@ -70,10 +68,16 @@ export function mountCube(
   let door: Ajar | null = null;
   /** The door the play hook's last call holds open. */
   let stagedDoor: Ajar | null = null;
-  /** What the play hook's last call put in the rooms. */
+  /** What the play hook's last call put in the rooms, and set burning there. */
   let staged: readonly Quad[] = [];
+  let stagedFires: readonly Firelight[] = [];
   /** The pill the play hook's last call took off its shelf. */
   let stagedTaken: InRoomOf | null = null;
+  /** The flame in the hand: the play hook's last call's, and this frame's. */
+  let stagedLight: HandLit['handLight'] = null;
+  let handLight: HandLit['handLight'] = null;
+  /** How the play hook's last call wants the finds. */
+  let stagedFinds: Finds | null = null;
   /** The outside eye the frame hook gave, and the one the play hook holds. */
   let hooked: OutsideEye | null = null;
   let stagedEye: OutsideEye | null = null;
@@ -110,6 +114,8 @@ export function mountCube(
   } | null = null;
   /** The pill taken as the mesh last uploaded draws it. */
   let uploadedTaken = '';
+  /** The finds in it. */
+  let uploadedFinds: Finds | null = null;
   /** The plaques the renderer holds, by their key; null for a new mesh's. */
   let uploadedPlaques: string | null = null;
   let building: { key: string; done: Promise<void> } | null = null;
@@ -125,6 +131,7 @@ export function mountCube(
   const portals = createPortalView({
     copy,
     lots,
+    finds,
     onError,
     renderer: () => (disposed ? null : renderer),
   });
@@ -133,6 +140,8 @@ export function mountCube(
 
   const takenKey = (): string => (taken === null ? '' : roomKey(taken.room));
 
+  const findsNow = () => stagedFinds ?? finds();
+
   const upload = async (
     target: Pose,
     key: string,
@@ -140,7 +149,8 @@ export function mountCube(
   ): Promise<void> => {
     const mesh = await build(target, copy, lots(), opened, null, leadsAway());
     const off = takenKey();
-    const scenery = mesh.faces(taken);
+    const lying = findsNow();
+    const scenery = mesh.faces(taken, lying);
     const floors = [
       ...floorsIn([scenery, ...mesh.boards.map((board) => board.scenery)]),
       target.n,
@@ -153,6 +163,7 @@ export function mountCube(
     renderer.upload(scenery);
     uploadedPlaques = null;
     uploadedTaken = off;
+    uploadedFinds = lying;
     built = { key, pose: target, mesh, lenses: new Set(floors) };
   };
 
@@ -178,14 +189,15 @@ export function mountCube(
     // The outside is drawn in floor 1's frame alone, which prepared it.
     const first = built.pose.n === 1;
     if (outdoor !== null && !first) return;
-    if (takenKey() !== uploadedTaken) {
-      renderer.upload(built.mesh.faces(taken));
+    const lying = findsNow();
+    if (takenKey() !== uploadedTaken || lying !== uploadedFinds) {
+      renderer.upload(built.mesh.faces(taken, lying));
       uploadedTaken = takenKey();
+      uploadedFinds = lying;
     }
     const { lenses, mesh } = built;
     const instant = now();
     const clock = clockAt(instant);
-    const { seconds } = clock;
     const plaques = mesh.plaques(instant);
     if (plaques.key !== uploadedPlaques) {
       renderer.uploadBoards([...mesh.boards, ...plaques.boards]);
@@ -199,12 +211,15 @@ export function mountCube(
     );
     onHeard(heard, outdoor?.outside ?? pose);
     const leaf = mesh.leaf(door);
-    const walkers = others?.draw(mesh.rooms, lenses, seconds) ?? [];
+    const walkers = others?.draw(mesh.rooms, lenses, instant);
     const inRooms = [...moving, ...leaf, ...staged, ...quads, ...plaques.cords];
     const shown = inRooms.filter(({ room }) => lenses.has(room.n));
-    const active = shown.length > 0 || walkers.length > 0;
+    const active = shown.length > 0 || (walkers?.quads.length ?? 0) > 0;
     if (active || movingDrawn) {
-      renderer.uploadMoving(mesh.stood(shown), mesh.stood(walkers));
+      renderer.uploadMoving(
+        mesh.stood(shown),
+        mesh.stood(walkers?.quads ?? []),
+      );
       movingDrawn = active;
     }
     const { width, height } = canvas;
@@ -228,17 +243,14 @@ export function mountCube(
     const glance = { ...seen, door, leaf, at, frame: built.pose, mesh };
     const portal =
       outdoor === null
-        ? portals.through({
-            ...glance,
-            epochMs: instant,
-            others,
-            seconds,
-          })
+        ? portals.through({ ...glance, epochMs: instant, others })
         : null;
     others?.view(mesh.rooms, portal?.rooms);
     renderer.draw({
       ...seen,
+      handLight,
       through: portal,
+      fire: litFrom(built.pose, [...stagedFires, ...(walkers?.fires ?? [])]),
       clear: airAt(depth),
       detail: quality.detail(),
       waking: outdoor !== null,
@@ -259,13 +271,8 @@ export function mountCube(
     firstFrame.resolve();
   };
 
-  // Assigning a canvas's size clears it, so only a change is assigned.
   const resize = (): void => {
-    const ratio = quality.ratioFor(outdoorsNext());
-    const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
-    const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
-    if (canvas.width !== width) canvas.width = width;
-    if (canvas.height !== height) canvas.height = height;
+    fitCanvas(canvas, quality.ratioFor(outdoorsNext()));
   };
 
   const tick = (time: number): void => {
@@ -274,10 +281,11 @@ export function mountCube(
     const { outside, lens, ladderGone, ...next } = onFrame(
       pose,
       seconds,
-      built?.mesh.signOf ?? noSign,
+      built?.mesh ?? NOTHING_KNOWN,
     );
     ({ pose, taken, moving } = next);
     door = next.door ?? stagedDoor;
+    handLight = next.handLight ?? stagedLight;
     taken ??= stagedTaken;
     hookedState = { ladderGone };
     through = lens ?? null;
@@ -323,17 +331,25 @@ export function mountCube(
       next,
       {
         moving: among = [],
+        fires = [],
         lens = null,
         taken: off = null,
+        finds: found = null,
         door: held = null,
+        handLight: lit = null,
       } = {},
     ) => {
       await firstFrame.promise;
       pose = next;
       stagedDoor = held;
       door = held;
+      stagedLight = lit;
+      handLight = lit;
       staged = among;
+      stagedFires = fires;
       stagedTaken = off;
+      stagedFinds =
+        found === null ? null : { ...found, taken: new Set(found.taken) };
       taken = off;
       stagedEye = null;
       stagedThrough = lens;

@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import type { Furnishing } from '@/cube/shared/lib/thing';
+import {
+  type Lying,
+  lyingAt,
+  matchboxQuads,
+  type Setting,
+} from '@/cube/entities/world';
+
+import { boundsOf, INSIDE, overlap, within } from './clear';
+import { furnished } from './furnish';
+import { matchboxIn, ONE_ROOM_IN } from './matchbox';
+
+const GRAINS = 40_000;
+
+const shut = (grain: number): Setting => ({
+  room: { n: 4, x: 3n, y: 5n },
+  closed: [true, true, true, true],
+  doors: [false, false, false, false],
+  hole: null,
+  grain,
+});
+
+/** Everything a matchbox is left on, one of each to a crowded room. */
+const STORES: readonly Furnishing[] = [
+  { thing: 'crate', perRoom: 1 },
+  { thing: 'cardboard-box', perRoom: 1 },
+  { thing: 'barrel', perRoom: 1 },
+];
+const OFFICE: readonly Furnishing[] = [
+  { thing: 'desk', perRoom: 1 },
+  { thing: 'filing-cabinet', perRoom: 1 },
+  { thing: 'copier', perRoom: 0.5 },
+  { thing: 'lab-bench', perRoom: 0.5 },
+];
+
+type Found = { setting: Setting; decor: readonly Furnishing[]; lying: Lying };
+
+const search = (decor: readonly Furnishing[]): Found[] =>
+  Array.from({ length: GRAINS }, (_, grain) => shut(grain)).flatMap(
+    (setting) => {
+      const lying = matchboxIn(setting, decor);
+      return lying === null ? [] : [{ setting, decor, lying }];
+    },
+  );
+
+const stores = search(STORES);
+const bare = search([{ thing: 'locker', perRoom: 2 }]);
+const found = [...stores, ...search(OFFICE), ...bare];
+
+const boxOf = (lying: Lying) =>
+  boundsOf(matchboxQuads(lyingAt(lying), 1, lying.room));
+
+describe('matchboxIn', () => {
+  it('lies in about one room in ONE_ROOM_IN, whatever stands there', () => {
+    for (const lying of [stores, bare, search([])]) {
+      const share = (lying.length / GRAINS) * ONE_ROOM_IN;
+      assert.ok(share > 0.85 && share < 1.15, String(share));
+    }
+  });
+
+  it('lies on the floor where nothing has a place for it, off the hole', () => {
+    assert.ok(bare.every(({ lying }) => lying.at[1] < 0.001));
+    for (const { setting } of bare) {
+      const holed: Setting = { ...setting, hole: { qx: 1, qy: 0 } };
+      const at = matchboxIn(holed, [])?.at;
+      assert.ok(
+        at && !(Math.abs(at[0] - 0.75) < 0.1 && Math.abs(at[2] - 0.25) < 0.1),
+      );
+    }
+  });
+
+  it('is the same for the same setting', () => {
+    for (const { setting, decor, lying } of found) {
+      assert.deepEqual(matchboxIn(setting, decor), lying);
+    }
+  });
+
+  it('lies inside the room, on top of something or the floor, in nothing', () => {
+    for (const { setting, decor, lying } of found) {
+      const bounds = boxOf(lying);
+      assert.ok(within(bounds, INSIDE));
+      const quads = furnished(setting, decor).flat();
+      const [x, y, z] = lying.at;
+      const under = quads.filter((quad) => {
+        const { least, most } = boundsOf([quad]);
+        return (
+          most[1] <= y &&
+          y - most[1] < 0.001 &&
+          least[0] <= x &&
+          most[0] >= x &&
+          least[2] <= z &&
+          most[2] >= z
+        );
+      });
+      assert.ok(under.length > 0 || y < 0.001, 'something under it');
+      for (const quad of quads) {
+        assert.ok(!overlap(boundsOf([quad]), bounds, -1e-6));
+      }
+    }
+  });
+
+  it('lies under a standing eye', () => {
+    for (const { lying } of found) assert.ok(lying.at[1] < 0.3);
+  });
+});

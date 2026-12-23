@@ -7,10 +7,10 @@ import {
   MATCH_BURNS_FOR,
   type Writing,
 } from '@/cube/shared/backend-protocol';
+import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   endsOf,
-  EYE_HEIGHT,
   fineOf,
   holesOf,
   lotSign,
@@ -31,8 +31,7 @@ import {
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 
 import type { ServerLedger, WithPlace } from '@/cube-backend/entities/ledger';
-
-import type { Beings } from './beings';
+import type { Beings } from '@/cube-backend/features/beings';
 
 /** What a signed-in player tells the world to do, a hello aside. */
 export type Order = Exclude<Command, { do: 'hello' }>;

@@ -2,27 +2,36 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { appreciated } from './price';
-import { priceOf } from './sale';
 
 describe('appreciated', () => {
-  it('charges the base from floor 10 down, whatever the base', () => {
-    for (const base of [1, 50, 100]) {
+  it('charges a cuble short of the base from floor 10 down, whatever the base', () => {
+    for (const base of [10, 50, 100]) {
       for (const n of [10, 11, 43, 66])
-        assert.equal(appreciated(base, n), base);
+        assert.equal(appreciated(base, n), base - 1);
       assert.ok(appreciated(base, 9) > base);
     }
   });
 
-  it('charges eight times more for each floor up', () => {
+  it('charges about eight times more for each floor up, to two figures less a cuble', () => {
     assert.deepEqual(
-      [9, 8, 7, 6].map((n) => appreciated(50, n)),
-      [238, 1907, 15_259, 122_070],
+      [9, 8, 7, 6, 5].map((n) => appreciated(50, n)),
+      [239, 1899, 14_999, 119_999, 979_999],
     );
   });
 
-  it('keeps a match a hundredth of a room, to the whole cuble', () => {
-    for (let n = 1; n <= 12; n += 1) {
-      assert.ok(Math.abs(appreciated(1, n) - priceOf(n) / 100) <= 0.5);
+  it('leaves a match at the one cuble it is, and never pays for one taken', () => {
+    assert.deepEqual(
+      [66, 10, 9, 8, 7, 6].map((n) => appreciated(1, n)),
+      [1, 1, 5, 39, 309, 2399],
+    );
+  });
+
+  it('ends every price in a nine from ten cubles up', () => {
+    for (const base of [1, 50, 100]) {
+      for (let n = 1; n <= 66; n += 1) {
+        const price = appreciated(base, n);
+        assert.ok(price < 10 || price % 10 === 9, String(price));
+      }
     }
   });
 

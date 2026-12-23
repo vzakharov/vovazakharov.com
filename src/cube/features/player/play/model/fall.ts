@@ -6,7 +6,7 @@ import {
   type Quarter,
 } from '@/cube/entities/world';
 
-import { BODY_RADIUS, rise } from '../../body';
+import { radiusAt, rise } from '../../body';
 import { SMALL } from './shrink';
 
 /** The speed a hop leaves the slab at, upward, in room sides a second. */
@@ -32,7 +32,7 @@ export const feetAt = (t: number): number =>
   Math.max(-DROP, HOP_UP * t - (GRAVITY_SIDES / 2) * t * t);
 
 const HALF_HOLE = HOLE_SIDE / 2;
-const SMALL_RADIUS = BODY_RADIUS * SMALL;
+const SMALL_RADIUS = radiusAt(SMALL);
 
 /** How far a shrunk body's middle may be from the shaft's, along each axis. */
 export const SHAFT_STRAY = HALF_HOLE - SMALL_RADIUS;

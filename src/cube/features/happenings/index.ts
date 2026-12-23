@@ -1,11 +1,14 @@
 export {
+  happening,
   mannequinFeet,
+  mannequinIn,
+  playing,
   POINTS_WITHIN,
+  type PortalsNear,
   POSE_HELD,
-  walker,
-} from './model/figures';
-export { happening } from './model/happening';
-export { SHOWER_FLOOR } from './model/kinds';
-export { type Counted, mannequinIn, playing } from './model/schedule';
-export { type Running, showerIn } from './model/shower';
-export type { PortalsNear, RoomSound } from './model/staging';
+  type RoomSound,
+  SHOWER_FLOOR,
+  showerIn,
+} from './act';
+export { type Firelight, firelightOf, type Someone, someoneAt } from './being';
+export { type Gait, IDLING, type StoodIn, type Swift } from './figure';

@@ -210,6 +210,9 @@ export function bindInput(
         use: use || tapped,
         answer,
         goTo,
+        // The world's and the inventory's to say, never a key's.
+        told: null,
+        match: null,
       };
       for (const code of held) {
         const { axis, sign } = AXES[code];

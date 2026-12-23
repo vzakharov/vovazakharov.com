@@ -63,3 +63,6 @@ export function formatLength(metres: number): string {
   assertPositive(metres, 'length');
   return metres >= MILLIMETRE ? significant(metres) : scientific(metres);
 }
+
+/** What a thing costs, in cubles. */
+export type Priced = { price: number };

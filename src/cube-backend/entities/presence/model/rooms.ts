@@ -17,7 +17,7 @@ type Send = (event: Presence) => void;
 const floorOf = (key: string) => Number.parseInt(key, 10);
 
 /** How many rooms lie clear between two on one floor, along either axis. */
-const between = (a = '', b = ''): number =>
+const roomsClear = (a = '', b = ''): number =>
   Math.max(0, Math.abs(Number(BigInt(a) - BigInt(b))) - 1);
 
 /** Whether a scream in the room `from` may carry to somewhere in the room `to`. */
@@ -26,7 +26,7 @@ function carries(from: string, to: string): boolean {
   const [floor, column, row] = to.split('/');
   return (
     n === floor &&
-    Math.hypot(between(x, column), between(y, row)) < SCREAM_CARRIES
+    Math.hypot(roomsClear(x, column), roomsClear(y, row)) < SCREAM_CARRIES
   );
 }
 

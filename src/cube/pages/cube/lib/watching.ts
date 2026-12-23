@@ -15,9 +15,6 @@ export type Rooms = ReadonlyMap<string, Room>;
 /** Within how many room sides a footstep is heard. */
 export const EARSHOT = 3;
 
-/** Within how many rooms, walls or not, a body is followed: a scream carries. */
-const FOLLOWED_WITHIN = 8;
-
 /** All rooms within reach of any point of a square of width `span`. */
 function around(
   rooms: Map<string, Room>,
@@ -35,11 +32,12 @@ function around(
 
 /**
  * The rooms whose bodies the page follows from `at`: those in sight, and those
- * about it, behind walls too. Exact distance is measured at each sound.
+ * within earshot, behind walls too. Exact distance is measured at each sound,
+ * and a being is told of from farther off, unasked.
  */
 export function watchedFrom(at: Room, seen: Rooms, beyond?: Rooms): Rooms {
   const rooms = new Map([...seen, ...(beyond ?? [])]);
-  around(rooms, at, FOLLOWED_WITHIN);
+  around(rooms, at, EARSHOT);
   return rooms;
 }
 

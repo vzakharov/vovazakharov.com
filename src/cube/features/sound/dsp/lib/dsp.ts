@@ -2,6 +2,8 @@ import type { Timed } from '@/kernel/shared/typings';
 
 import { hashOf, unitOf } from '@/gpu/shared/shader';
 
+import type { Rendering } from '@/cube/shared/lib/rendering';
+
 export const CYCLE = 2 * Math.PI;
 
 /** A draw in `[-1, 1)`; the same seed gives the same run of them. */
@@ -68,23 +70,42 @@ export const samplesIn = (seconds: number, rate: number): number =>
 /** Seconds a sound takes to fade at its end. */
 const FADE = 0.004;
 
+/** A sound's sample `i`, `t` seconds into it. */
+type Heard = (t: number, i: number) => number;
+
 /**
- * `seconds` of sound at `rate`: sample `i` is `at(i / rate, i)`, asked in
+ * A sound made piece by piece, of `seconds` at `rate`: sample `i` is `at(i / rate, i)`, asked in
  * order so `at` may keep state, squeezed to stay inside ±1 and faded over its
  * last few milliseconds, so it ends at nothing and never clicks.
  */
-export function sampled(
-  seconds: number,
-  rate: number,
-  at: (t: number, i: number) => number,
-): Float32Array<ArrayBuffer> {
+export function sampling(seconds: number, rate: number, at: Heard): Rendering {
   const length = samplesIn(seconds, rate);
   const fade = Math.max(1, Math.min(length, Math.round(FADE * rate)));
   const samples = new Float32Array(length);
-  for (let i = 0; i < length; i += 1) {
-    samples[i] =
-      Math.tanh(at(i / rate, i)) * Math.min(1, (length - 1 - i) / fade);
-  }
+  let done = 0;
+  return {
+    rate,
+    samples,
+    render: (count) => {
+      const upTo = Math.min(length, done + count);
+      for (; done < upTo; done += 1) {
+        samples[done] =
+          Math.tanh(at(done / rate, done)) *
+          Math.min(1, (length - 1 - done) / fade);
+      }
+      return done === length;
+    },
+  };
+}
+
+/** What `sampling` makes, made in one go. */
+export function sampled(
+  seconds: number,
+  rate: number,
+  at: Heard,
+): Float32Array<ArrayBuffer> {
+  const { samples, render } = sampling(seconds, rate, at);
+  render(Number.POSITIVE_INFINITY);
   return samples;
 }
 

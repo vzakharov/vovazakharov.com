@@ -8,6 +8,7 @@ import type { Rendering } from '@/cube/shared/lib/rendering';
 import { type Cries, repertoire } from '../../repertoire';
 import { beginsAt, cryAt, turnAt } from './cries';
 import type { Follower, Following, LetGo } from './follower';
+import { matchHeard } from './match';
 import {
   cutoffAt,
   hushAt,
@@ -48,6 +49,8 @@ export type HeardShower = OneOfMany & { taken: boolean };
 export type HeardBodies = {
   beings: readonly HeardBeing[];
   showers: readonly HeardShower[];
+  /** When the match in the player's own hand was struck, if one is lit. */
+  struckAt?: number | null;
 };
 
 /** Sources sounding at once, the nearest first. */
@@ -126,7 +129,7 @@ const secondsOf = ({ samples, rate }: Rendering): number =>
   samples.length / rate;
 
 /** The nearest `MOST` of `bodies`, those out of earshot left out. */
-function nearest({ beings, showers }: HeardBodies): HeardBodies {
+function nearest({ beings, showers }: HeardBodies) {
   const near = [
     ...beings.filter((body) => audible(levelsOf(body))),
     ...showers.filter(({ from }) => levelAt(LAWS.water, from) > 0),
@@ -182,6 +185,7 @@ export function bodiesHeard({ follow, hush }: Following, cries: Cries): Bodies {
   const sounds = repertoire(cries);
   const beings = new Map<string, Kept>();
   const showers = new Map<string, KeptShower>();
+  const match = matchHeard(follow, sounds);
   /** Plays `sound`, begun at `began`, from wherever in it `nowMs` is, once. */
   const once = (
     kept: Kept,
@@ -204,10 +208,12 @@ export function bodiesHeard({ follow, hush }: Following, cries: Cries): Bodies {
 
   const scream = (kept: Kept, { being, seed }: HeardBeing, nowMs: number) => {
     const now = turnAt((nowMs - being.since) / 1000);
-    const cry = cryAt(seed, now, cries.screams);
-    const sound = sounds.scream(seed, cry.which, nowMs);
+    const cry = cryAt(seed, now);
+    // Counted from when it was lit, so one lit again screams something new.
+    const which = Math.floor(being.since / 1000) + now;
+    const sound = sounds.scream(seed, which, nowMs);
     // The next one is asked for early, so it is made by its turn.
-    sounds.scream(seed, cryAt(seed, now + 1, cries.screams).which, nowMs);
+    sounds.scream(seed, which + 1, nowMs);
     if (sound === null) return;
     const began = being.since + beginsAt(cry, secondsOf(sound)) * 1000;
     once(kept, 'voice', `cry/${String(now)}`, sound, [began, nowMs]);
@@ -326,6 +332,7 @@ export function bodiesHeard({ follow, hush }: Following, cries: Cries): Bodies {
       prune(beings, near.beings);
       prune(showers, near.showers);
       sounds.forget(nowMs);
+      match.burn(bodies.struckAt ?? null, nowMs);
       const share = sharedBy(near.beings);
       for (const body of near.beings) hearBeing(body, share, nowMs);
       for (const shower of near.showers) hearShower(shower, nowMs);
@@ -338,6 +345,7 @@ export function bodiesHeard({ follow, hush }: Following, cries: Cries): Bodies {
       sounds.stop();
       prune(beings, []);
       prune(showers, []);
+      match.letGo(GONE);
     },
   };
 }

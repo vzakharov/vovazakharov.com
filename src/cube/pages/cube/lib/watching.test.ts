@@ -19,8 +19,8 @@ describe('the rooms a page watches', () => {
     );
     assert.ok(watched.has(roomKey(far)));
     assert.ok(watched.has(roomKey(sight)));
-    assert.ok(watched.has(roomKey({ ...deep, x: deep.x + 8n })));
-    assert.ok(!watched.has(roomKey({ ...deep, x: deep.x + 9n })));
+    assert.ok(watched.has(roomKey({ ...deep, x: deep.x + 3n })));
+    assert.ok(!watched.has(roomKey({ ...deep, x: deep.x + 4n })));
   });
   it('are watched on every floor, for what walks there is seen on any', () => {
     assert.deepEqual(

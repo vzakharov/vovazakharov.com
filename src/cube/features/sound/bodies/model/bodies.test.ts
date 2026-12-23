@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { setTimeout as later } from 'node:timers/promises';
+import { setImmediate as turn } from 'node:timers/promises';
 
 import type { Being } from '@/cube/shared/backend-protocol';
 import type { Rendering } from '@/cube/shared/lib/rendering';
@@ -64,7 +64,6 @@ const saying = (seconds: number): Rendering =>
   atOnce(1000, (rate) => new Float32Array(seconds * rate).fill(0.5));
 
 const CRIES = {
-  screams: 4,
   scream: () => saying(1.5),
   relief: () => saying(1),
 };
@@ -94,6 +93,13 @@ const shower = (taken: boolean): HeardShower => ({
 
 const NOTHING = { beings: [], showers: [] };
 
+/** Resolves once no sound is being made: each piece waits its turn on a timer. */
+async function allMade(): Promise<void> {
+  if (!process.getActiveResourcesInfo().includes('Timeout')) return;
+  await turn();
+  await allMade();
+}
+
 describe('bodiesHeard', () => {
   let standingOne: ReturnType<typeof bodiesHeard> | undefined;
   const standing = (following: Following) => {
@@ -103,15 +109,25 @@ describe('bodiesHeard', () => {
     const settled = async (
       about: HeardBodies,
       nowMs: number,
-      asks = 60,
+      asks = 4,
     ): Promise<void> => {
       if (asks === 0) return;
       bodies.hear(about, nowMs);
-      await later(5);
+      await allMade();
       await settled(about, nowMs, asks - 1);
     };
     return { ...bodies, settled };
   };
+  /** How the scream of one lit at `T` begins for an ear that joins at `nowMs`. */
+  const joining = async (nowMs: number): Promise<Begins | undefined> => {
+    const { sources, following } = noted();
+    const { settled, dispose } = standing(following);
+    await settled({ beings: [being('lit')], showers: [] }, nowMs);
+    dispose();
+    const heard = sources[0]?.heard ?? [];
+    return heard.find(({ strand }) => strand === 'voice')?.begins;
+  };
+
   afterEach(() => {
     standingOne?.dispose();
   });
@@ -132,16 +148,8 @@ describe('bodiesHeard', () => {
   });
 
   it('has an ear that comes late come in on the scream everyone hears', async () => {
-    const [early, late] = await Promise.all(
-      [T + 300, T + 1000].map(async (nowMs) => {
-        const { sources, following } = noted();
-        const { settled, dispose } = standing(following);
-        await settled({ beings: [being('lit')], showers: [] }, nowMs);
-        dispose();
-        const heard = sources[0]?.heard ?? [];
-        return heard.find(({ strand }) => strand === 'voice')?.begins;
-      }),
-    );
+    const early = await joining(T + 300);
+    const late = await joining(T + 1000);
     assert.equal(early?.into, 0);
     assert.ok(Math.abs((late?.into ?? 0) - 0.7) < 1e-6);
   });
@@ -181,7 +189,7 @@ describe('bodiesHeard', () => {
     };
     // Its first steps are asked for as it takes them, and made by the next.
     for (const gait of [0, 1, 2, 3, 4, 5]) walkedTo(gait);
-    await later(400);
+    await allMade();
     const already = walkedTo(5.5);
     assert.deepEqual(
       [6, 6.5, 7, 7.9, 8].map((gait) => walkedTo(gait) - already),
@@ -259,6 +267,22 @@ describe('bodiesHeard', () => {
     hear({ beings: [], showers: [shower(true)] }, T);
     assert.ok(levelOf('tile') < tile);
     assert.ok(levelOf('body') > 0);
+  });
+
+  it('burns a match once, lets it go out by itself, or cuts it blown out', async () => {
+    const { sources, following } = noted();
+    const { hear, settled } = standing(following);
+    await settled({ ...NOTHING, struckAt: T }, T + 2000);
+    const strands = () => sources[0]?.heard.map(({ strand }) => strand);
+    assert.deepEqual(strands(), ['flame']);
+    hear({ ...NOTHING, struckAt: T }, T + 15_010);
+    hear({ ...NOTHING, struckAt: T }, T + 15_030);
+    assert.deepEqual(strands(), ['flame', 'end']);
+    assert.equal(sources[0]?.heard[0]?.ended, true);
+    hear({ ...NOTHING, struckAt: T + 20_000 }, T + 20_010);
+    assert.equal(sources.length, 2);
+    hear(NOTHING, T + 21_000);
+    assert.equal(sources[1]?.gone, true);
   });
 
   it('plays nothing until the page may be heard', () => {

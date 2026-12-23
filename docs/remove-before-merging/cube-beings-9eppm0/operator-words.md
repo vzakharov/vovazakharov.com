@@ -176,6 +176,22 @@ And on how a match is taken out and lit:
 > up a dark room, too); but if you're in the vicinity of a mannequin, a price
 > tag appears.
 
+Then, there too, once he had seen it:
+
+> let's see what using psychological pricing for all amounts would look like
+
+> "Press E to set on fire" (no "the mannequin") should be a single action --
+> there's no "now we strike, then we set on fire". So basically, if no mannequin
+> in vicinity, it's just light up, no fine; if in vicinity, it's set on fire +
+> fine. The setting-on fire sequence freezes the player in spot, so you can't
+> light it up and run away
+
+> Let's not say "Fine" but "Arson": every price tag should mention what it's for
+
+So prices end in nines from 10 cubles up (99 a room, 49 a mannequin, 1 a match),
+one press strikes the match and sets the mannequin on fire, and the tag reads
+"Arson".
+
 On the fine, asked whether 50 is right:
 
 > let's artefact this with some dials; same for room price (all in one artefact)
@@ -218,7 +234,30 @@ To the `sound` session, on hearing the first takes of the scream:
 > actually give me a few options, without the ambience, just the scream itself,
 > so I can pick from
 
-Six options went to him there; the scream stays as first made until he picks.
+Then, over the options he was sent:
+
+> I like man + to throats, and the vowels sound more "o" than "a", so it sounds
+> more like oy / yoyoyo
+
+> is there any way to generate it all randomly/procedurally (with rollWith),
+> without "prerecording"?
+
+> no, I meant _yours_ sounded more "o" than "a"
+
+> no, this is all getty pretty weird. I'm looking for primal, painful screams, if
+> uncanny
+
+> the first is the best, and ideally if it's procedural, so no two screams sound
+> the same
+
+And of the last one:
+
+> yeah that's perfect
+
+So the scream is settled: a gasp and one held cry that tears and breaks, with no
+syllables, every one rolled anew from the mannequin, when it was lit and the
+turn, in a throat that stays the mannequin's own. He has judged it dry, not yet
+in the scene.
 
 On floors 13 and 43, with the board's grid of floors attached:
 

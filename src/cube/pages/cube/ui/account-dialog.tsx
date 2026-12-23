@@ -14,7 +14,6 @@ import type { ReactNode } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
-import type { Openable } from '@/kernel/shared/typings';
 
 import {
   beginErase,
@@ -30,7 +29,7 @@ import {
 
 import type COPY from '../config/messages/en.json';
 import { shownId } from '../lib/public-id';
-import { Cubles } from './cubles-mark';
+import { Cubles, type CublesDialog, type WithCubles } from './cubles-mark';
 import { GoogleButton } from './google-button';
 import { useTold } from './use-world';
 
@@ -43,9 +42,7 @@ type WithAccountCopy = { copy: (typeof COPY)['account'] };
 type WithAccount = { account: Held };
 
 /** The mark's spoken name. */
-type WithCubles = { cubles: string };
-
-type AccountDialogProps = Openable & WithAccountCopy & WithAccount & WithCubles;
+type AccountDialogProps = CublesDialog & WithAccountCopy & WithAccount;
 
 /**
  * Signs out and loads the page afresh at its start menu, whatever address

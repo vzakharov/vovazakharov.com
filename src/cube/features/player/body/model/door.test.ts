@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
+import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
   type DoorWall,
-  EYE_HEIGHT,
   isSameWall,
   leafLine,
   type Pose,

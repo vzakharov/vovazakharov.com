@@ -85,6 +85,12 @@ fn stuff(s: Surf) -> Material {
       return
         polished(painted(s, vec3f(0.6, 0.4, 0.3)) * (0.95 + 0.08 * fine), 0.2);
     }
+    case FLAME: {
+      // Painted paper lit from within: one flat colour, crumpled a little.
+      let pulp = 0.86 + 0.2 * valueNoise(s.uv * 60.0, 37u);
+      let lit = painted(s, vec3f(0.9, 0.3, 0.03)) * pulp;
+      return glowing(lit * 0.4, lit * 1.5);
+    }
     default: {
       return matte(painted(s, vec3f(0.5, 0.5, 0.48)) * (0.92 + 0.1 * fine));
     }

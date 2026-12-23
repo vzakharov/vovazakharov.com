@@ -9,9 +9,14 @@ import { z } from 'zod';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { errorFields, logger } from '@/cube-backend/shared/log';
+import { themeOf } from '@/cube/entities/theme';
+import type { Setting } from '@/cube/entities/world';
+import { matchboxIn } from '@/cube/features/decor';
+import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
-import { inert } from './beings';
+import { errorFields, logger } from '@/cube-backend/shared/log';
+import { beingsIn, sensed } from '@/cube-backend/features/beings';
+
 import migrations from './migrations/migrations';
 import { admit } from './socket';
 import { waker } from './waker';
@@ -32,6 +37,10 @@ const LOG = logger(console, { object: 'cube' });
 const failed = (error: unknown): void => {
   LOG.error('failed', errorFields(error));
 };
+
+/** Whether a matchbox lies among what stands in `setting`'s room, as the page draws it. */
+const hasMatchbox = (setting: Setting): boolean =>
+  matchboxIn(setting, themeOf(setting.room.n).decor) !== null;
 
 /** The world, once its tables are migrated, and what wakes it. */
 type Awake = { world: World; waking: ReturnType<typeof waker> };
@@ -55,8 +64,8 @@ export class LiveCube {
       const world = new World({
         db,
         secret,
-        beings: inert,
-        hasMatchbox: () => false,
+        beings: beingsIn(await sensed(showerIn, SHOWER_FLOOR)),
+        hasMatchbox,
         givesFreely: kind === 'preview',
         log: LOG,
         clock: () => Date.now(),

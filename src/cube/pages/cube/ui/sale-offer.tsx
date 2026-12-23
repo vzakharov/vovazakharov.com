@@ -11,7 +11,7 @@ import { ROOM_HEIGHT } from '@/cube/shared/lib/room-shape';
 import { isSold, priceOf, type Signed } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
-import { formatLength } from '../lib/figures';
+import { formatLength, type Priced } from '../lib/figures';
 import { Cubles } from './cubles-mark';
 import type { Purchase } from './use-purchase';
 
@@ -39,7 +39,7 @@ type SaleOfferProps = WithOnClose &
     offer: Signed | null;
   };
 
-type PurseProps = Paying & { price: number };
+type PurseProps = Paying & Priced;
 
 /** What the player holds against `price`, and the button it allows. */
 function Purse({

@@ -1,5 +1,3 @@
-import type { WithId } from '@/kernel/shared/typings';
-
 import { pathHash } from '@/dice/shared/roll';
 
 import { themeOf } from '@/cube/entities/theme';
@@ -13,72 +11,26 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
-import { EYE_HEIGHT, plantedWalls, WALK_STRIDE } from '@/cube/features/player';
-import type {
-  Gaited,
-  HeardBeing,
-  HeardShower,
-  Living,
-} from '@/cube/features/sound';
+import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
+import type { HeardBeing, HeardShower } from '@/cube/features/sound';
 
 import { reachOf } from './earshot';
-import type { Visitor } from './visitors';
-
-/** A body somebody told the page of, at the place it is drawn at. */
-export type Body = WithId & Partial<Living> & { at: Visitor };
-
-/** A body that is a being, and the footfalls its gait has come to. */
-type Walking = Body & Living & Gaited;
+import type { Body } from './visitors';
 
 const word = pathHash(planted.seed);
 
 /** How far up a body its voice is, as a share of its eye's height. */
 const MOUTH = 0.95;
 
-/** Where `body` is heard from, and doing what, by an ear at `ear`. */
-export function beingHeard(
-  ear: Pose,
-  { id, at, being, gait }: Walking,
-): HeardBeing {
-  const { footing } = themeOf(at.n).sound;
-  const up = at.eyeAbove - (1 - MOUTH) * EYE_HEIGHT * at.scale;
-  return {
-    id,
-    seed: word(id),
-    being,
-    gait,
-    footing,
-    from: reachOf(plantedWalls, ear, { room: at, at: [at.u, up, at.v] }),
-  };
-}
-
-/** Room sides past which a step covered in one frame is a portal or a fall. */
-const LEAP = 0.5;
-
-/**
- * Counts each being's footfalls by the distance it covers, for as long as it
- * is among the bodies counted.
- */
-export function gaits(): (bodies: Iterable<Body>) => Walking[] {
-  let last = new Map<string, Walking>();
-  return (bodies) => {
-    const walking: Walking[] = [];
-    for (const { id, at, being } of bodies) {
-      if (being === undefined) continue;
-      const before = last.get(id);
-      let gait = before?.gait ?? 0;
-      if (before?.at.n === at.n) {
-        const went = Math.hypot(
-          Number(at.x - before.at.x) + at.u - before.at.u,
-          Number(at.y - before.at.y) + at.v - before.at.v,
-        );
-        if (went < LEAP) gait += went / (WALK_STRIDE * at.scale);
-      }
-      walking.push({ id, at, being, gait });
-    }
-    last = new Map(walking.map((body) => [body.id, body]));
-    return walking;
-  };
+/** The beings among `bodies`: where each is heard from, and doing what, by an ear at `ear`. */
+export function beingsHeard(ear: Pose, bodies: readonly Body[]): HeardBeing[] {
+  return bodies.flatMap(({ id, at, being, gait }) => {
+    if (being === undefined) return [];
+    const { footing } = themeOf(at.n).sound;
+    const up = at.eyeAbove - (1 - MOUTH) * EYE_HEIGHT * at.scale;
+    const from = reachOf(plantedWalls, ear, { room: at, at: [at.u, up, at.v] });
+    return [{ id, seed: word(id), being, gait, footing, from }];
+  });
 }
 
 /** Rooms each way a shower is looked for in: as far as one is heard. */

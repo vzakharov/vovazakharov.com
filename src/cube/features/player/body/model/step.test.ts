@@ -1,18 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { EYE_HEIGHT, type Pose, type Walls } from '@/cube/entities/world';
-
-import { BODY_RADIUS, closedWalls } from './body';
 import {
-  type Input,
-  MAX_PITCH,
+  BODY_RADIUS,
+  EYE_HEIGHT,
   RUN_SPEED,
-  step,
-  TILT_RATE,
-  TURN_RATE,
   WALK_SPEED,
-} from './step';
+} from '@/cube/shared/lib/body';
+import type { Pose, Walls } from '@/cube/entities/world';
+
+import { closedWalls } from './body';
+import { type Input, MAX_PITCH, step, TILT_RATE, TURN_RATE } from './step';
 import { plantedWalls } from './walls';
 
 const FRAME = 1 / 60;
@@ -42,6 +40,8 @@ const still: Input = {
   use: false,
   answer: null,
   goTo: null,
+  told: null,
+  match: null,
 };
 const ahead: Input = { ...still, walk: 1 };
 

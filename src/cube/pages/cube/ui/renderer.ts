@@ -26,8 +26,9 @@ import { SKY_METRES } from '@/cube/widgets/outdoors';
 
 import type { Scenery } from '../lib/mesh';
 import type { OutsideLens } from '../lib/outside-lens';
-import { createUniforms, uniformsOf } from '../lib/uniforms';
+import { createUniforms, type FlameLit, uniformsOf } from '../lib/uniforms';
 import { type Boards, createBoardTextures } from './board-textures';
+import { watchLoss } from './device-loss';
 import { type Drawn, drawnOf as drawnOn, drawRuns } from './drawn';
 import { FRAME_STAGES, type FrameStage } from './frame-stages';
 import { outsideOnce } from './outside';
@@ -39,6 +40,7 @@ import { createUnderlay } from './underlay';
 
 /** What one frame is seen from and when, and what shows where nothing is. */
 type Shot = SeenAt &
+  FlameLit &
   Cleared & {
     /**
      * The lens the frame is seen through: a floor's, which must be prepared, or
@@ -61,14 +63,13 @@ type Shot = SeenAt &
     through: Through | null;
   };
 
-/** What draws frames until it is disposed, timing them where the GPU can. */
-
 /**
  * What a low pass draws: the whole frame, or the outside alone, the rooms
  * then drawn whole over its resolve.
  */
 type Drowsing = 'all' | 'outside';
 
+/** What draws frames until it is disposed, timing them where the GPU can. */
 export type Drawing = CanDispose & Timed<FrameStage>;
 
 export type Renderer = Drawing &
@@ -95,17 +96,6 @@ export type Renderer = Drawing &
     /** The adapter's vendor and architecture. */
     readonly adapter: string;
   };
-
-/** Hands `onLost` the device's loss, unless the renderer itself destroyed it. */
-async function watchLoss(
-  device: GPUDevice,
-  onLost: (error: Error) => void,
-): Promise<void> {
-  const lost = await device.lost;
-  if (lost.reason !== 'destroyed') {
-    onLost(new Error(`WebGPU device lost: ${lost.message}`));
-  }
-}
 
 /**
  * A WebGPU renderer over `canvas`, or null where the browser has no WebGPU
@@ -228,8 +218,10 @@ export async function createRenderer(
       detail,
       waking,
       through,
+      fire,
       seconds,
       hour,
+      handLight,
     }) => {
       const full = pick(canvas, 'width', 'height');
       // Out of doors the eye wakes on all it sees; indoors only the outside,
@@ -242,11 +234,8 @@ export async function createRenderer(
       const drawn = low ?? full;
       const shift = (m: Float32Array): Float32Array => low?.shift(m) ?? m;
       const throughFloor = typeof lens === 'number';
-      const framing = {
-        seconds,
-        hour,
-        outside: throughFloor ? null : lens,
-      };
+      const lensOutside = throughFloor ? null : lens;
+      const framing = { fire, handLight, seconds, hour, outside: lensOutside };
       device.queue.writeBuffer(
         wholeUniforms.buffer,
         0,

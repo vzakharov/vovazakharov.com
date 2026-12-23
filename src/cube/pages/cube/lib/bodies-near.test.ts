@@ -11,9 +11,9 @@ import {
   traits,
 } from '@/cube/entities/world';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
-import { WALK_STRIDE } from '@/cube/features/player';
 
-import { beingHeard, type Body, gaits, showersNear } from './bodies-near';
+import { beingsHeard, showersNear } from './bodies-near';
+import type { Body } from './visitors';
 
 const walls = mazeDoored(maze(planted.seed));
 const rolled = traits(planted.seed);
@@ -31,14 +31,15 @@ const poseIn = (room: Room, u: number, v: number): Pose => ({
   scale: 1,
 });
 
-const lit = (u: number, id = 'a', x = 4n): Body => ({
-  id,
+const lit = (x = 4n): Body => ({
+  id: 'a',
+  gait: 0,
   at: {
     n: 9,
     x,
     y: 4n,
     room: `9/${String(x)}/4`,
-    u,
+    u: 0.5,
     v: 0.5,
     yaw: 0,
     eyeAbove: 0.33,
@@ -47,36 +48,20 @@ const lit = (u: number, id = 'a', x = 4n): Body => ({
   being: { state: 'lit', since: SECONDS * 1000 },
 });
 
-describe('gaits', () => {
-  it('counts a footfall a stride, from room to room, and none for a leap', () => {
-    const walking = gaits();
-    const gaitAt = (u: number, x = 4n) => walking([lit(u, 'a', x)])[0]?.gait;
-    assert.equal(gaitAt(0.5), 0);
-    assert.ok(Math.abs((gaitAt(0.8) ?? 0) - 0.3 / WALK_STRIDE) < 1e-9);
-    const before = gaitAt(0.95) ?? 0;
-    const across = gaitAt(0.05, 5n) ?? 0;
-    assert.ok(Math.abs(across - before - 0.1 / WALK_STRIDE) < 1e-9);
-    assert.equal(gaitAt(0.05, 9n), across);
-  });
+describe('beingsHeard', () => {
+  const ear = poseIn({ n: 9, x: 4n, y: 4n }, 0.2, 0.5);
 
-  it('leaves out whoever is a player', () => {
-    const { id, at } = lit(0.5);
-    assert.deepEqual(gaits()([{ id, at }]), []);
-  });
-});
-
-describe('beingHeard', () => {
   it('gives a being one voice wherever it is', () => {
-    const ear = poseIn({ n: 9, x: 4n, y: 4n }, 0.2, 0.5);
-    const [near, sidesOff] = [lit(0.5), lit(0.5, 'a', 6n)].map((body) => {
-      const [walking] = gaits()([body]);
-      assert.ok(walking !== undefined);
-      return beingHeard(ear, walking);
-    });
+    const [near, sidesOff] = beingsHeard(ear, [lit(), lit(6n)]);
     assert.equal(near?.seed, sidesOff?.seed);
     assert.ok(
       (sidesOff?.from.sidesOff ?? 0) > (near?.from.sidesOff ?? 0) + 1.9,
     );
+  });
+
+  it('leaves out whoever is a player', () => {
+    const { id, at, gait } = lit();
+    assert.deepEqual(beingsHeard(ear, [{ id, at, gait }]), []);
   });
 });
 

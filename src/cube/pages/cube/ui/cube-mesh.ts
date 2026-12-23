@@ -3,6 +3,7 @@ import type { WithOnError } from '@/kernel/shared/typings';
 import { themeOf } from '@/cube/entities/theme';
 import {
   type Ajar,
+  type Altered,
   boardFacets,
   doorLeaf,
   DOORWAY_DEEP,
@@ -20,6 +21,11 @@ import {
   isViewers,
   landingsSeen,
   type Lots,
+  type Lying,
+  lyingAt,
+  matchAt,
+  matchboxQuads,
+  matchQuads,
   maze,
   mazeDoored,
   parent,
@@ -46,7 +52,7 @@ import {
   withBelow,
   withOpen,
 } from '@/cube/entities/world';
-import { furnish } from '@/cube/features/decor';
+import { furnish, matchboxIn } from '@/cube/features/decor';
 
 import type COPY from '../config/messages/en.json';
 import { FAR } from '../lib/camera';
@@ -68,26 +74,51 @@ type LookOf = (room: Room) => RoomLook;
  * The sign of a room on the eye's floor, null where the room has none or the
  * scene has not resolved it yet.
  */
-export type SignOf = (room: Room) => Sign | null;
+type SignOf = (room: Room) => Sign | null;
+
+/**
+ * What the rooms drawn hold for the hand, each null where a room has none or
+ * the scene has not resolved it yet: its sign, where a matchbox lies in
+ * it, taken or not, and its setting.
+ */
+export type Known = {
+  signOf: SignOf;
+  lyingIn: (room: Room) => Lying | null;
+  settingOf: (room: Room) => Setting | null;
+};
+
+export const NOTHING_KNOWN: Known = {
+  signOf: () => null,
+  lyingIn: () => null,
+  settingOf: () => null,
+};
+
+/**
+ * How what lies about for the taking looks to one player: nothing in the rooms
+ * `taken` from, and elsewhere a matchbox, or, to one who has a matchbox
+ * already, a loose match in its place. A new object whenever it changes.
+ */
+export type Finds = { taken: Altered['taken']; asMatches: boolean };
 
 export type RoomsInView = { rooms: Rooms };
 
 /**
- * One room's view: its faces, the pill taken left off its shelf, its boards,
+ * One room's view: its faces, the pill taken left off its shelf and its
+ * `finds` lying about, its boards,
  * `stood`, a frame's moving quads where the view has their rooms, `leaf`, the
  * leaf of the door it was built open as a frame's `door` swings it,
  * `plaques`, those hanging at an instant, and the settings of the rooms whose
  * happenings it shows.
  */
-export type Mesh = RoomsInView & {
-  faces: (taken: InRoomOf | null) => Scenery;
-  stood: (moving: readonly Quad[]) => Scenery;
-  leaf: (door: Ajar | null) => Quad[];
-  boards: readonly Boards[];
-  plaques: (epochMs: number) => Plaques;
-  signOf: SignOf;
-  settings: readonly Setting[];
-};
+export type Mesh = RoomsInView &
+  Known & {
+    faces: (taken: InRoomOf | null, finds: Finds) => Scenery;
+    stood: (moving: readonly Quad[]) => Scenery;
+    leaf: (door: Ajar | null) => Quad[];
+    boards: readonly Boards[];
+    plaques: (epochMs: number) => Plaques;
+    settings: readonly Setting[];
+  };
 
 /** The offer's copy, which holds what each kind of sign says. */
 type SignCopy = (typeof COPY)['offer'];
@@ -100,7 +131,11 @@ export type Selling = {
 };
 
 /** What a mesh is built by, and where a failure to build it goes. */
-export type Building = Selling & WithOnError;
+export type Building = Selling &
+  WithOnError & {
+    /** Read on every frame. */
+    finds: () => Finds;
+  };
 
 const rolled = maze(planted.seed);
 const walls = mazeDoored(rolled);
@@ -250,13 +285,33 @@ export async function build(
       placed(pose, setting.room),
     ),
   );
+  const boxes = new Map(
+    settings.flatMap((setting) => {
+      const { room } = setting;
+      const box = matchboxIn(setting, themeOf(room.n).decor);
+      return box === null ? [] : [[roomKey(room), box]];
+    }),
+  );
+  const known = new Map(
+    settings.map((setting) => [roomKey(setting.room), setting]),
+  );
   return {
-    faces: (taken) =>
+    faces: (taken, finds) =>
       pack(
         kept([
           ...faces(rolled, pose, full, holeOf, taken, owns, pillarOf, opened),
           ...posts,
           ...things,
+          ...[...boxes].flatMap(([key, box]) =>
+            finds.taken.has(key)
+              ? []
+              : inPlace(
+                  finds.asMatches
+                    ? matchQuads(matchAt(box), 1, box.room)
+                    : matchboxQuads(lyingAt(box), 1, box.room),
+                  placed(pose, box.room),
+                ),
+          ),
         ]),
         lookOf,
       ),
@@ -287,6 +342,8 @@ export async function build(
               : { ...opened, angle: 0 },
           ),
     signOf: (room) => onFloor.get(roomKey(room)) ?? null,
+    lyingIn: (room) => boxes.get(roomKey(room)) ?? null,
+    settingOf: (room) => known.get(roomKey(room)) ?? null,
     settings,
     rooms: new Map(
       [...full.near, ...full.below, ...full.above].map((room) => [
