@@ -31,7 +31,8 @@ import { useTouchScreen } from './touch-screen';
 import { useAccount } from './use-account';
 import { usePurchase } from './use-purchase';
 import { useTold, world } from './use-world';
-import { type Walk, walk, type Way } from './walk';
+import { type Walk, walk } from './walk';
+import type { Way } from './walk-hooks';
 
 type CubeCanvasProps = AccountWorded & {
   /** The canvas's accessible name. */

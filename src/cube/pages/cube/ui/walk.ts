@@ -8,8 +8,6 @@ import {
   type Quad,
   type Room,
   type Sign,
-  type Signed,
-  type SignKind,
   UNALTERED,
 } from '@/cube/entities/world';
 import {
@@ -62,17 +60,12 @@ import type { Selling } from './cube-mesh';
 import { mountCube } from './cube-scene';
 import type { CubeScene } from './cube-scene-contract';
 import { hear } from './hearing';
-import { type PillPrompt, pillPromptOf } from './pill-prompt';
+import { pillPromptOf } from './pill-prompt';
 import { QUALITY_KEY } from './quality';
 import { scripted } from './scripted';
 import { visitors } from './visitors';
+import type { Hooks } from './walk-hooks';
 import type { World } from './world';
-
-/**
- * What a press of the hand does where the body stands, a sign aside, what
- * the body has just found there, or the key that runs.
- */
-export type Way = 'wake' | 'climb' | 'gone' | 'run';
 
 /** The scene walked, which a button on screen can answer a question in. */
 export type Walk = CubeScene & { answer: (said: Said) => void };
@@ -80,24 +73,6 @@ export type Walk = CubeScene & { answer: (said: Said) => void };
 /** From this floor down, the run's key is told `RUN_TOLD_FOR` s a visit. */
 const RUN_TOLD_FROM = 3;
 const RUN_TOLD_FOR = 6;
-
-/**
- * `open` hears a press on a sign in reach; `offering` whether one is open.
- * `setFloor` takes null out of doors, where no floor is underfoot; `setFree`
- * whether the body answers the controls, neither asleep nor in a scene.
- */
-export type Hooks = {
-  setFloor: (n: number | null) => void;
-  setFailure: (error: Error) => void;
-  setMissing: (missing: boolean) => void;
-  setInReach: (kind: SignKind | null) => void;
-  setDoor: (faced: boolean) => void;
-  setWay: (way: Way | null) => void;
-  setPill: (prompt: PillPrompt | null) => void;
-  setFree: (free: boolean) => void;
-  open: (offer: Signed) => void;
-  offering: () => boolean;
-};
 
 /**
  * Draws the cube into `canvas` from `start`, walked by the keyboard and

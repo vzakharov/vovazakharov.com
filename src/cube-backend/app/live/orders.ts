@@ -49,7 +49,7 @@ export type Floor = Rules &
   };
 
 /** Who gives an order, from where, and when in milliseconds since the epoch. */
-export type Orderer = WithPlace & AtEpoch & { account: string };
+type Orderer = WithPlace & AtEpoch & { account: string };
 
 /**
  * An order with all that must be hashed for it known, so that checking it and

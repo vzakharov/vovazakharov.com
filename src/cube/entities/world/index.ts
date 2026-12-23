@@ -10,7 +10,6 @@ export {
   type Purse,
   purseOf,
   UNALTERED,
-  type Wallet,
   type WithAltered,
 } from './model/altered';
 export { type Shut, shutOf } from './model/chart';
@@ -47,12 +46,7 @@ export {
 export { landingsSeen } from './model/landing';
 export { loft, type Ring } from './model/loft';
 export { DEEPEST_FLOOR, maze, type RolledMaze } from './model/maze';
-export {
-  boardFacets,
-  type BoardShape,
-  type Hung,
-  type SignMount,
-} from './model/mount';
+export { boardFacets, type BoardShape, type Hung } from './model/mount';
 export { PILL_RADIUS, pillQuads } from './model/pill';
 export { plant } from './model/plant';
 export { planted } from './model/planted';
