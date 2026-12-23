@@ -30,6 +30,7 @@ import {
 
 import type { Follow } from '../lib/fragment';
 import { NOBODY_SIGNED_IN, NOBODYS_LOTS } from '../lib/nobody';
+import { shownId } from '../lib/public-id';
 import {
   followPlanted,
   pushCheat,
@@ -47,6 +48,7 @@ import { scripted } from './scripted';
 import { NO_PHONE } from './telephone';
 import { visitors } from './visitors';
 import type { Hooks, Walk } from './walk-contract';
+import { walkDeath } from './walk-death';
 import { walkOutside } from './walk-outside';
 import type { World } from './world';
 import { worldHand } from './world-hand';
@@ -75,16 +77,29 @@ export function walk(
     openInventory,
     setFree,
     open,
+    signIn,
     offering,
+    ...deathly
   }: Hooks,
 ): Walk {
   const input = play ? null : bindInput(canvas, setFailure);
+  const nameOf = (): string | null => {
+    const { player } = world.told();
+    return player === null ? null : shownId(player);
+  };
   // A script's walk is looked at, not listened to.
-  const hearing = input === null ? null : hear(canvas);
+  const hearing = input === null ? null : hear(canvas, nameOf);
   const phone = hearing?.phone ?? NO_PHONE;
   const others = hearing === null ? null : visitors(world, hearing.footfall);
   const holedHere = plantedHoled(setFailure);
-  const hand = worldHand(play ? NOBODY_SIGNED_IN : world, setMatches);
+  /** Frees the pointer, so the mouse can reach a dialog's buttons. */
+  const freePointer = (): void => {
+    if (document.pointerLockElement === canvas) document.exitPointerLock();
+  };
+  const hand = worldHand(play ? NOBODY_SIGNED_IN : world, setMatches, () => {
+    signIn();
+    freePointer();
+  });
   /** Whether the walk's address may still be written back. */
   let earned = input !== null && resumable;
   const following = (): Follow => followPlanted(start.n, fallen, setFailure);
@@ -120,8 +135,7 @@ export function walk(
     const { n, x, y } = pose;
     const room: Room = { n, x, y };
     open({ room, sign });
-    // The offer takes the pointer, so the mouse can reach its buttons.
-    if (document.pointerLockElement === canvas) document.exitPointerLock();
+    freePointer();
   };
   const unreach = (): void => {
     setFloor(null);
@@ -171,6 +185,12 @@ export function walk(
     },
   });
 
+  const death = walkDeath(world, {
+    ...deathly,
+    taken: (at) => others?.without(at),
+    contact: () => hearing?.footfall({ kind: 'kill' }),
+  });
+
   /** A frame of the body indoors, `dt` seconds on. */
   const indoorsAt = (inside: Player, dt: number) => {
     const { pose, door } = inside;
@@ -198,6 +218,8 @@ export function walk(
       input === null
         ? script.onFrame
         : (pose, seconds, known) => {
+            const dying = death.frame(pose, seconds, known);
+            if (dying !== null) return { ...dying, taken: null };
             // An open offer holds the body still, its keys read and dropped.
             const read = input.read();
             const controls = offering() ? STILL : read;
@@ -216,17 +238,16 @@ export function walk(
             const around = aroundAt(was, known);
             const faced = aimAt(was, here, around);
             // A press answers one thing: a phone, the sign here, or what play opens.
-            const use = controls.use && !phone.press(was, faced, now());
+            const pressed = controls.use && !phone.press(was, faced, now());
             const pressedSign =
-              use && faced?.at === 'sign' ? known.signOf(pose) : null;
-            // One the purse does not run to is not answered: its line says why.
-            const permitted =
-              !isStanding(player) || hand.permits(faced, pose.n);
+              pressed && faced?.at === 'sign' ? known.signOf(pose) : null;
+            const use =
+              pressed && (!isStanding(player) || hand.press(faced, pose.n));
             player = playFrame(
               was,
               {
                 ...controls,
-                use: use && permitted,
+                use,
                 ...hand.heard(),
               },
               seconds,

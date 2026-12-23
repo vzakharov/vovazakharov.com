@@ -145,11 +145,23 @@ describe('the page’s end of the world', () => {
     server.tell(DEATH);
     assert.equal(world.death()?.at, 5);
     const epoch = world.epoch();
-    const rising = world.ask({ do: 'risen' });
-    server.answer();
-    await rising;
+    world.rise();
     assert.equal(world.death(), null);
+    server.answer();
+    await settled();
     assert.ok(world.epoch() > epoch);
+  });
+
+  it('says again that it rose where the first word of it was lost', async () => {
+    const { world, server, latest, stop } = await welcomed();
+    server.tell(DEATH);
+    stop();
+    world.rise();
+    world.tend();
+    latest().open();
+    latest().tell(DEATH);
+    assert.equal(world.death(), null);
+    assert.equal(latest().said.at(-1)?.['do'], 'risen');
   });
 
   it('drops a death no later hello tells of', async () => {

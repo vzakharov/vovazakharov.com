@@ -120,7 +120,7 @@ describe('spoken', () => {
   it('raises a question and lets a statement fall', () => {
     assert.equal(spoken('who built this?').tune, 'rise');
     assert.equal(spoken('nice carpet').tune, 'fall');
-    assert.equal(spoken('hello?', 1, 'flat').tune, 'flat');
+    assert.equal(spoken('hello?', 1, { tune: 'flat' }).tune, 'flat');
   });
 
   it('pauses at punctuation inside a line and not at its end', () => {

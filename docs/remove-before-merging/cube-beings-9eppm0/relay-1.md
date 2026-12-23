@@ -57,3 +57,5 @@ None yet: the review board is not published.
 ## Next step
 
 Merge each package as it reports, look at its frames, republish slot 1, archive the session that has nothing left. Then the island for a hunted player, the board's zones for accounts and presence, `src/cube/CLAUDE.md`'s rules on what changes the world, the vet and the PR. Open with him: the `masd-disable promotion` marker on `happenings/staging`, and whether the tag says "Arson" or "Immolate".
+
+The cube board, rebuilt on this account from the repo: https://claude.ai/artifact/36hwvhrv4tJFqw8GiqGoeC. The main event's zone is `src/cube-board/app/config/cube/beings.yaml`; before the board is updated again, its live edits are synced (`pnpm board sync`).

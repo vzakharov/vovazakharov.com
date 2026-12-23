@@ -20,8 +20,8 @@ export type Heard = RoomSound & InRoomOf;
 
 /**
  * What bears on the rooms' goings-on besides the instant: the portals
- * `portalNear` has found near them, the `world` as players have altered it, and the room
- * whose phone is `offHook`, in the viewer's hand.
+ * `portalNear` has found near them, the `world` as players have altered it, and
+ * the room whose phone is `offHook`, in the viewer's hand.
  */
 type Bearing = NearPortals & {
   world: Altered;

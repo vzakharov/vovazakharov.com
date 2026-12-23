@@ -20,6 +20,11 @@ export type Uttered = {
   loud?: number;
   /** Seconds it takes to swell from, and die into, the sounds beside it. */
   ease?: number;
+  /**
+   * Part of a name, all of which takes the same time whichever it is: heard,
+   * or lost in the line's crackle.
+   */
+  named?: 'heard' | 'lost';
 };
 
 const TUNES = ['fall', 'rise', 'flat'] as const;

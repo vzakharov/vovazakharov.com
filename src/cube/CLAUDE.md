@@ -15,8 +15,9 @@ catches a breach of any of them:
   shared clock — a wave arrives for everyone at once — and the ledger, what
   players have paid to change; nothing depends on when the page opened. How one
   player's eye presents it may carry that player's own earlier frames, as the
-  drowsy eye's history does, and what they have: where others see a matchbox
-  lie, whoever has one sees a loose match.
+  drowsy eye's history does, what they have — where others see a matchbox lie,
+  whoever has one sees a loose match — and who they are: a phone that says a
+  name says that of whoever holds the receiver.
 - **Every random number is rolled** — `roll` / `rollWith` from
   `@/dice/shared/roll`, under a named path. A shader keeps only per-pixel noise,
   through `@/gpu/shared/shader/hash.wgsl` salted by a rolled value.

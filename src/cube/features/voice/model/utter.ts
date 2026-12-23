@@ -121,6 +121,29 @@ function whistling(setting: Setting): Mouth {
   };
 }
 
+/** How often the line snaps where it crackles, a second, and how loud. */
+const SNAPS = 90;
+const SNAP = 8;
+/** Hertz a snap is dulled from, and the hiss under the snaps. */
+const SNAP_BRIGHT = 2500;
+const SNAP_HISS = 0.18;
+
+/** A bad line: snaps of any size at any moment, and a hiss under them. */
+function crackling(
+  sampleRate: number,
+  random: () => number,
+): (loud: number) => number {
+  const dull = 1 - Math.exp((-2 * Math.PI * SNAP_BRIGHT) / sampleRate);
+  let left = 0;
+  return (loud) => {
+    if (loud === 0) return 0;
+    const snaps = Math.abs(random()) < SNAPS / sampleRate;
+    const size = random();
+    left += dull * ((snaps ? SNAP * size : 0) - left);
+    return loud * (left + SNAP_HISS * hushOf(sampleRate) * size);
+  };
+}
+
 const mouthOf = (setting: Setting): Mouth =>
   setting.voice.source === 'whistle'
     ? whistling(setting)
@@ -167,9 +190,10 @@ export function uttering(
   const samples = new Float32Array(
     Math.round(track.ticks * FRAME_SECONDS * sampleRate),
   );
-  const random = noise(
-    Math.floor(diceOf(voice.seed)(`utter/${line.text}`) * 2 ** 32),
-  );
+  const noiseOf = (path: string) =>
+    noise(Math.floor(diceOf(voice.seed)(`${path}/${line.text}`) * 2 ** 32));
+  const random = noiseOf('utter');
+  const crackle = crackling(sampleRate, noiseOf('crackle'));
   const mouth = mouthOf({ voice, sampling: sampleRate, random });
   const perFrame = FRAME_SECONDS * sampleRate;
   let shaped = -1;
@@ -187,11 +211,12 @@ export function uttering(
           mouth.shape((curve) => read(curve, frame), frame * FRAME_SECONDS);
           shaped = frame;
         }
-        samples[done] = mouth.sound(
-          read('voicing', at),
-          read('breath', at),
-          read('hiss', at),
-        );
+        samples[done] =
+          mouth.sound(
+            read('voicing', at),
+            read('breath', at),
+            read('hiss', at),
+          ) + crackle(read('crackle', at));
       }
       if (done < samples.length) return false;
       level(samples, sampleRate);

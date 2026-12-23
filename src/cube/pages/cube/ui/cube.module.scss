@@ -259,6 +259,24 @@
   }
 }
 
+// The dark a death ends in, over everything, and off again as its player rises.
+.veil {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+}
+
+.lifting {
+  animation: veil-lift 1.6s ease-in forwards;
+}
+
+@keyframes veil-lift {
+  100% {
+    opacity: 0;
+  }
+}
+
 // The one line shown in the cube's place when it cannot be drawn.
 .notice {
   margin: 0;

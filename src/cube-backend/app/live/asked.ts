@@ -5,9 +5,16 @@ import type {
 } from '@cloudflare/workers-types/index.ts';
 import { z } from 'zod';
 
-import { BYTES_32, LEDGER_PATH } from '@/cube/shared/backend-protocol';
+import {
+  BYTES_32,
+  LEDGER_PATH,
+  RESET_PATH,
+} from '@/cube/shared/backend-protocol';
 
 import { rayHeaders } from '@/cube-backend/shared/log';
+
+/** What the Worker's `WORLD` is where the world is one to try things in. */
+export const PREVIEW = 'preview';
 
 /** Where the world's object is told of the keys retired. */
 export const RETIRED_PATH = '/retired';
@@ -45,5 +52,15 @@ export const retiresIn =
       method: 'POST',
       headers: rayHeaders(ray),
       body: JSON.stringify(marks),
+    });
+  };
+
+/** Empties the world of `namespace`, a preview's, on behalf of the request Cloudflare gave `ray`. */
+export const resetsIn =
+  (namespace: DurableObjectNamespace, ray: string | null) =>
+  async (): Promise<void> => {
+    await asked(namespace, RESET_PATH, {
+      method: 'POST',
+      headers: rayHeaders(ray),
     });
   };

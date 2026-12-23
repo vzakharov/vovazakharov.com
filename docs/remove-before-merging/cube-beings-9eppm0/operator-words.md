@@ -366,3 +366,32 @@ To the lead, on being told that two cards of the cube board had been brought up
 to date:
 
 > put the interesting stuff on the board
+
+Then, with the names and the phone both on it:
+
+> let's have some of the phones pronounce (in context) our "dahnencoded" name
+
+On the preview, before he had found a match:
+
+> no immolation on preview yet?
+
+> btw, once there is, if you can bruteforce it, give me a link where I can find
+> both a matchbox and a mannequin in a vicinity so I don't have to go around
+> looking. Also: any way to get cubles? :)
+
+> also: are my mutations of the world permanent?
+
+Told that mannequins come and go, so that a link is good for some minutes only:
+
+> I thought they re-appear in more or less the same spots, no?
+
+Told that the preview was up with the dying scene in it:
+
+> lol sounds fun. do you record them, can you keep them as releases or smth?
+
+Told that this had been taken for a wish and was being built, a mannequin coming
+back to the same place:
+
+> mate, no. and I never asked to do that
+
+So a room is rolled afresh every ten minutes, as it was.

@@ -36,6 +36,9 @@ type Unnumbered<Each> = Each extends Command ? Omit<Each, 'ask'> : never;
 /** A command as the page states it, before the socket numbers it. */
 export type Asked = Unnumbered<Command>;
 
+/** Where a preview's Worker empties its world, for anybody who asks. */
+export const RESET_PATH = '/reset';
+
 /** How long a match burns once struck, in seconds. */
 export const MATCH_BURNS_FOR = 15;
 

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   base64urlBytes,
   LEDGER_PATH,
+  RESET_PATH,
   SESSION_REQUEST,
   SIGNED,
 } from '@/cube/shared/backend-protocol';
@@ -33,6 +34,8 @@ export type Answering = Serving & {
   ledger: () => Promise<string>;
   /** Ends every session opened with a key of one of `marks`, wherever it is. */
   retire: (marks: readonly string[]) => Promise<void>;
+  /** Empties the world of all that was done in it; null where it is no preview's. */
+  reset: (() => Promise<void>) | null;
   now: Date;
 };
 
@@ -118,6 +121,18 @@ const ledger = async (_: Request, context: Answering): Promise<Response> =>
     headers: { 'Content-Type': 'application/json' },
   });
 
+/** The answer at an address nothing is at. */
+const missing = (): Response =>
+  Response.json({ error: 'Not found' }, { status: 404 });
+
+/** `POST /reset`: a preview's world as it was before anybody came. */
+async function reset(_: Request, context: Answering): Promise<Response> {
+  if (context.reset === null) return missing();
+  await context.reset();
+  context.log.info('reset');
+  return new Response(null, { status: 204 });
+}
+
 const ROUTES: Record<
   string,
   (request: Request, context: Answering) => Promise<Response>
@@ -125,6 +140,7 @@ const ROUTES: Record<
   'POST /session': session,
   'POST /forget': forget,
   [`GET ${LEDGER_PATH}`]: ledger,
+  [`POST ${RESET_PATH}`]: reset,
 };
 
 /**

@@ -9,7 +9,7 @@ import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
 import { logger, rayOf } from '@/cube-backend/shared/log';
 import { durableAccounts } from '@/cube-backend/entities/account';
 
-import { ledgerOf, retiresIn } from '../live/asked';
+import { ledgerOf, PREVIEW, resetsIn, retiresIn } from '../live/asked';
 import { answer, ORIGINS } from './answer';
 
 /** The Worker's bindings: `wrangler.jsonc` and the deploy's secret. */
@@ -17,6 +17,7 @@ type Env = {
   LIVE: DurableObjectNamespace;
   ACCOUNT: DurableObjectNamespace;
   CUBE_SECRET: string;
+  WORLD?: string;
 };
 
 /**
@@ -48,6 +49,7 @@ export const worker = {
       ask: durableAccounts(env.ACCOUNT, ray),
       ledger: ledgerOf(env.LIVE, ray),
       retire: retiresIn(env.LIVE, ray),
+      reset: env.WORLD === PREVIEW ? resetsIn(env.LIVE, ray) : null,
       now: new Date(),
       log: logger(console, { ray }),
     });

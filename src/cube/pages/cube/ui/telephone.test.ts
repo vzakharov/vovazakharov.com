@@ -8,6 +8,7 @@ import type { Rendering } from '@/cube/shared/lib/rendering';
 import { planted, settingOf, traits } from '@/cube/entities/world';
 import { phoneIn } from '@/cube/features/happenings';
 import { arrivedOn, plantedWalls, standingAt } from '@/cube/features/player';
+import { callFor } from '@/cube/features/voice';
 
 import { telephone } from './telephone';
 
@@ -33,8 +34,24 @@ const nothing = (): void => {
   // Not heard of here.
 };
 
+/** The seed of a call that says the name of whoever answers. */
+const NAMING =
+  Array.from({ length: 100 }, (_, seed) => seed).find((seed) =>
+    callFor(ROOM.n, seed, 'mey-buzbof').lines.some(({ text }) =>
+      text.includes('mey-buzbof'),
+    ),
+  ) ?? 0;
+
+type InstalledOptions = {
+  name?: string | null;
+  word?: (path: string) => number;
+};
+
 /** A telephone a body beside the phone may answer, and what is heard of it. */
-function installed() {
+function installed({
+  name = null,
+  word = pathHash(planted.seed),
+}: InstalledOptions = {}) {
   const heard: string[] = [];
   const calls: Rendering[] = [];
   const line = telephone({
@@ -58,7 +75,8 @@ function installed() {
       heard.push('unring');
     },
     settingAt: () => SETTING,
-    word: pathHash(planted.seed),
+    word,
+    nameOf: () => name,
     rate: 8000,
   });
   const player = standingAt({
@@ -106,6 +124,18 @@ describe('telephone', () => {
     );
     assert.deepEqual(mine?.samples, theirs?.samples);
     assert.notDeepEqual(mine?.samples, next?.samples);
+  });
+
+  it('says the name of whoever answers, in as long a call', async () => {
+    const [mine, theirs, nobodys] = await Promise.all(
+      ['mey-buzbof', 'xix-gahvun', null].map(async (name) =>
+        installed({ name, word: () => NAMING }).answer(0.5),
+      ),
+    );
+    assert.equal(mine?.samples.length, theirs?.samples.length);
+    assert.equal(mine?.samples.length, nobodys?.samples.length);
+    assert.notDeepEqual(mine?.samples, theirs?.samples);
+    assert.notDeepEqual(mine?.samples, nobodys?.samples);
   });
 
   it('hangs up once the call is over, and no sooner', async () => {

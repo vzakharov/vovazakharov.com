@@ -45,11 +45,15 @@ const keyOf = (fill: number): string =>
  * A Worker over accounts kept in a map, answering through JSON as the
  * Durable Objects do, a way to call it from `origin`, and what it logged.
  */
-function worker() {
+function worker({ isPreview = false } = {}) {
   const records = new Map<string, AccountRecord>();
   const { sink, lines } = recorder();
   const log = logger(sink, { ray: 'r1' });
   const marks: string[][] = [];
+  const resets = { times: 0 };
+  const reset = async (): Promise<void> => {
+    await Promise.resolve((resets.times += 1));
+  };
   /** How many times yet the world is out of the Worker's reach. */
   const away = { times: 0 };
   const retire = async (retired: readonly string[]): Promise<void> => {
@@ -75,11 +79,19 @@ function worker() {
         headers: { Origin: origin, 'Content-Type': 'application/json' },
         body: method === 'POST' ? JSON.stringify(body) : null,
       }),
-      { secret: SECRET, ask, ledger, retire, now: NOW, log },
+      {
+        secret: SECRET,
+        ask,
+        ledger,
+        retire,
+        now: NOW,
+        log,
+        reset: isPreview ? reset : null,
+      },
     );
   const session = async (key: string) =>
     SESSION.parse(await (await call('/session', { token, key })).json());
-  return { records, call, session, lines, marks, away };
+  return { records, call, session, lines, marks, away, resets };
 }
 
 describe('answer', () => {
@@ -199,6 +211,18 @@ describe('answer', () => {
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), []);
     assert.equal((await call('/ledger', {})).status, 404);
+  });
+
+  it('empties a preview’s world for anybody who asks, and no other', async () => {
+    const live = worker();
+    assert.equal((await live.call('/reset', {})).status, 404);
+    assert.equal(live.resets.times, 0);
+    const preview = worker({ isPreview: true });
+    const read = await preview.call('/reset', null, { method: 'GET' });
+    assert.equal(read.status, 404);
+    assert.equal(preview.resets.times, 0);
+    assert.equal((await preview.call('/reset', {})).status, 204);
+    assert.equal(preview.resets.times, 1);
   });
 
   it('lets the site read its answers, and no other page', async () => {
