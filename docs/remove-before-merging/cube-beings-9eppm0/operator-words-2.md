@@ -188,3 +188,9 @@ are to be safe from them.)
 > nvm my earlier request about appearing amidst a floor after dying -- i just forgot I bought a room
 
 > is other-hunters-keep-hunting-after-death deploy already live?
+
+On rooms to go back to, on 23 December:
+
+> somewhere along the way, let's add "your rooms" to the menu (with live rendered previews of the rooms), so you can switch between them.
+
+> each switch to a room should cost something, suggest what you think is fair

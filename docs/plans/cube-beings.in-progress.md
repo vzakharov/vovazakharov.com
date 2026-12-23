@@ -259,9 +259,9 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
     matchbox is closed after all";
   - an empty box stays, to be filled. A find costs its matches at the price of
     one each;
-  - the ledger's new shape comes with a migration of its rows, not a reset of the
-    preview: a row in the old form stops the server's object from waking at all,
-    `/reset` included, and he keeps his room, his balance and his hunters.
+  - the ledger's new shape comes with a migration of its rows, not a reset of
+    the preview: a row in the old form stops the server's object from waking at
+    all, `/reset` included, and he keeps his room, his balance and his hunters.
 - **island** — a hunter follows whoever lit it out of the cube. Starts once the
   walk home is merged, since both change the same course. Decided:
   - it drops from the doorway to the sand and walks straight at them, round the
@@ -289,17 +289,17 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 So five sessions at once, and a builder may start subagents. `death` and
 `ledger` wait for a session to finish and be archived.
 
-| Package                 | Branch                          | Session                            | State                                        |
-| ----------------------- | ------------------------------- | ---------------------------------- | -------------------------------------------- |
-| world, ledger           | `claude/cube-beings-world`      | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `c0d844900`; archived              |
-| brain, rehearsal        | `claude/cube-beings-brain`      | `session_016Z4TKmeT9R8NVbAvJTvmSb` | walk home merged; simulating the new rules   |
-| looks, death            | `claude/cube-beings-looks`      | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived        |
-| hands                   | `claude/cube-beings-hands`      | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived              |
-| sound                   | `claude/cube-beings-sound`      | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done            |
-| match thrown            | `claude/cube-beings-match`      | a subagent of the lead's           | merged at `3203163a6`; gone                  |
-| matchboxes              | `claude/cube-beings-boxes`      | `session_016Z4TKpXDAjw8q9uwokudzo` | labels pushed at `53191ba16`; going          |
-| bought rooms on the map | `claude/cube-beings-bought-map` | a subagent of the lead's           | going                                        |
-| cubles being spent      | `claude/cube-beings-spent`      | a subagent of the lead's           | going                                        |
+| Package                 | Branch                          | Session                            | State                                      |
+| ----------------------- | ------------------------------- | ---------------------------------- | ------------------------------------------ |
+| world, ledger           | `claude/cube-beings-world`      | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `c0d844900`; archived            |
+| brain, rehearsal        | `claude/cube-beings-brain`      | `session_016Z4TKmeT9R8NVbAvJTvmSb` | walk home merged; simulating the new rules |
+| looks, death            | `claude/cube-beings-looks`      | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived      |
+| hands                   | `claude/cube-beings-hands`      | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived            |
+| sound                   | `claude/cube-beings-sound`      | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done          |
+| match thrown            | `claude/cube-beings-match`      | a subagent of the lead's           | merged at `3203163a6`; gone                |
+| matchboxes              | `claude/cube-beings-boxes`      | `session_016Z4TKpXDAjw8q9uwokudzo` | labels pushed at `53191ba16`; going        |
+| bought rooms on the map | `claude/cube-beings-bought-map` | a subagent of the lead's           | going                                      |
+| cubles being spent      | `claude/cube-beings-spent`      | a subagent of the lead's           | going                                      |
 
 ## DRY notes
 
