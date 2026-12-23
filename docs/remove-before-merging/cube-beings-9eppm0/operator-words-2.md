@@ -72,3 +72,10 @@ On the preview with the flailing in it, by a mannequin alight on floor 10:
 
 > but the portal was open, or was it open to the wrong floor? in that case, I
 > expect it to run at least somewhat here-there, not just in circle on spot
+
+And how that one ended, his verdict on the attack as one motion:
+
+> also, I went to the bathroom floor via another floor and lost track of it
+> (apparently the portal switched or whatever), and then I heard steps, didn't
+> figure out where it was and it lounged and I was scared shitless. Successs, I
+> guess
