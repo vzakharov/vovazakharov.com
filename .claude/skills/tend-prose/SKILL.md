@@ -217,7 +217,7 @@ there (`@.claude/skills/squash-message/SKILL.md` owns that pass).
 that assumes its reader sat through it.** Tells:
 
 - A term used before it is introduced, or one coined in the chat.
-- A verdict missing its object — "protecting the model", from what?
+- A verdict missing its other half — "this is safer", than what, against what?
 - A premise the argument runs on and never states.
 - One word carrying two meanings, or two words carrying one.
 
