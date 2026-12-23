@@ -121,3 +121,9 @@ After more play, with the thrown match and the dashing on the preview:
 >
 > implement 1-2 for now, send to preview, and then (without waiting for preview
 > to finish) 3-4
+
+> question: if I'm on the same floor as a hunter, but very far away, will it be
+> going to me on the same floor, or seeking ways via portals?
+
+(Answered: on foot up to 200 rooms' walk, past that by a portal, coming out of
+the one nearest them where nobody watches it go in.)
