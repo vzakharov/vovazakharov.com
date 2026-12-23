@@ -32,7 +32,6 @@ import {
   placed,
   planted,
   plaquesSeen,
-  platesSeen,
   type Pose,
   type Quad,
   type Room,
@@ -58,7 +57,6 @@ import { roomLooks } from '../lib/room-look';
 import type { Rooms } from '../lib/watching';
 import type { Boards } from './board-textures';
 import { hintBoards } from './hint-board';
-import { numberBoards } from './number-board';
 import { type Plaques, plaquesAt } from './plaque-board';
 import { drawPoster, POSTER } from './poster-board';
 import { signBoards, type SignCopy } from './sign-board';
@@ -219,12 +217,6 @@ export async function build(
       .map(({ room, sign }) => [roomKey(room), sign]),
   );
   const owns = (room: Room) => isViewers(lots, roomKey(room));
-  const plates = platesSeen(
-    walls,
-    full,
-    holeOf,
-    new Set(signed.map(({ room }) => roomKey(room))),
-  );
   const posts = signed.flatMap(({ room, sign }) =>
     signPost(sign, room, placed(pose, room)),
   );
@@ -281,7 +273,6 @@ export async function build(
       ),
     boards: [
       ...signBoards(pose, signed, lots, copy, paper),
-      ...numberBoards(pose, plates, copy.number, paper),
       ...posterBoards(pose, landingsSeen(walls, full, holeOf), lookOf),
       ...hintBoards(rolled, pose, full, paper),
     ],

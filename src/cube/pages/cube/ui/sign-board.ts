@@ -8,6 +8,7 @@ import {
   priceOf,
   type Room,
   roomKey,
+  roomNumber,
   type Signed,
   signFacets,
 } from '@/cube/entities/world';
@@ -16,7 +17,6 @@ import type COPY from '../config/messages/en.json';
 import { CUBLES_MARK } from '../lib/cubles-mark';
 import { formatCubles } from '../lib/figures';
 import type { Scenery } from '../lib/mesh';
-import { numbered } from '../lib/numbered';
 import { signOf } from '../lib/palette';
 import { shownId } from '../lib/public-id';
 import { letteredBoard } from './board-canvas';
@@ -60,7 +60,9 @@ export const signBoards = (
     const { kind } = sign;
     const key = roomKey(room);
     const owner = sold.get(key)?.owner ?? '';
-    const says = numbered(number, room);
+    const says = number
+      .replace('{number}', String(roomNumber(room)))
+      .toUpperCase();
     return {
       id: `sign/${key}/${isSold(kind) ? owner : kind}`,
       image: isSold(kind)
