@@ -267,7 +267,7 @@ function lightingUp(start: Pose, feet: Vec3): Player[] {
   for (let frames = 0; frames < 7 / FRAME; frames += 1) {
     const t = frames * FRAME;
     const was = played.at(-1) ?? standingAt(start);
-    const isFlick = t >= 1.6 && t < 1.7;
+    const isFlick = t >= 1.6 && t < 1.8;
     const input: Input = {
       ...STILL,
       match: frames === 0 ? 'out of the box' : null,

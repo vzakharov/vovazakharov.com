@@ -1,6 +1,7 @@
 import { ramp } from '@/scene/shared/lib/ease';
 
 import type { Cue, Cued } from './cue';
+import type { HandsUp } from './look';
 import type { Input } from './step';
 import { hasCaught, isRasping, type Stroke, stroked, UNDRAWN } from './stroke';
 
@@ -20,15 +21,13 @@ const STRIKES_THROUGH = 0.3;
 
 /**
  * A match in the right hand, `fresh` with the box in the left, `lit` or
- * `out`, for `stateFor` seconds. The hands are `handsUp` of the way before the eyes,
- * and go down where it is `away`; the match is `poise` of the way to the
- * striker, and goes there where it is `poised`, at some `stroke`, `walkedFor`
- * seconds without a stop.
+ * `out`, for `stateFor` seconds. The hands go down where it is `away`; the match
+ * is `poise` of the way to the striker, and goes there where it is `poised`, at
+ * some `stroke`, `walkedFor` seconds without a stop.
  */
-export type InHand = {
+export type InHand = HandsUp & {
   state: 'fresh' | 'lit' | 'out';
   stateFor: number;
-  handsUp: number;
   away: boolean;
   poised: boolean;
   poise: number;

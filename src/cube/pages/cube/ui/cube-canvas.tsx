@@ -14,7 +14,7 @@ import {
 } from '@/cube/entities/world';
 import { buy as buyRoom } from '@/cube/features/account';
 import { Atlas, type AtlasCopy } from '@/cube/features/atlas';
-import type { InHand, Said } from '@/cube/features/player';
+import type { InHand } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
 import type { MatchesPrompt } from '../lib/matches-prompt';
@@ -25,8 +25,9 @@ import { AccountDialog, type AccountWorded } from './account-dialog';
 import classes from './cube.module.scss';
 import type { Selling } from './cube-mesh';
 import { FrameRate } from './frame-rate';
+import { Hint } from './hint';
 import { Inventory } from './inventory';
-import { type MatchesCopy, MatchesLine } from './matches-line';
+import type { MatchesCopy } from './matches-line';
 import type { PillCopy, PillPrompt } from './pill-prompt';
 import type { QualityWay } from './quality';
 import { SaleOffer } from './sale-offer';
@@ -36,6 +37,9 @@ import { useAccount } from './use-account';
 import { useInventory } from './use-inventory';
 import { walk } from './walk';
 import type { Walk, Way } from './walk-contract';
+
+/** What a question's answers are pressed by, off a touch screen. */
+const KEYS = { yes: 'Y', no: 'N' };
 
 type CubeCanvasProps = AccountWorded & {
   /** The canvas's accessible name. */
@@ -206,19 +210,6 @@ export function CubeCanvas({
     sceneRef.current?.refresh();
   }, [holdings]);
 
-  /** A question's answer as a button, named by its key or, on a touch screen, by what it does. */
-  const answerKey = (said: Said, key: string) => (
-    <button
-      type="button"
-      className={classes['key']}
-      onClick={() => {
-        sceneRef.current?.answer(said);
-      }}
-    >
-      {key}
-    </button>
-  );
-
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas === null) return;
@@ -333,28 +324,19 @@ export function CubeCanvas({
       )}
       <FrameRate {...{ passTimes, timing }} />
       <Atlas {...{ here, touch }} copy={hints.atlas} />
-      <p className={classes['hint']} aria-live="polite">
-        {pill === 'ask' ? (
-          fillSlots(hints.pill.ask, {
-            yes: answerKey('yes', touch ? tapped.answers.yes : 'Y'),
-            no: answerKey('no', touch ? tapped.answers.no : 'N'),
-          })
-        ) : matches !== null && offer === null && !inventoryOpen ? (
-          <MatchesLine
-            prompt={matches}
-            copy={hints.matches}
-            {...pick(offerCopy, 'cubles')}
-          />
-        ) : pill === null ? (
-          offer === null ? (
-            pressHint
-          ) : (
-            ''
-          )
-        ) : (
-          hints.pill[pill]
-        )}
-      </p>
+      <Hint
+        prompt={offer === null && !inventoryOpen ? matches : null}
+        {...{ pill }}
+        isHandsUp={match !== null}
+        copy={hints}
+        {...pick(offerCopy, 'cubles')}
+        answers={touch ? tapped.answers : KEYS}
+        onAnswer={(said) => {
+          sceneRef.current?.answer(said);
+        }}
+      >
+        {offer === null ? pressHint : ''}
+      </Hint>
       {touch && !toldControls && free && (
         <TouchControls
           copy={controls}

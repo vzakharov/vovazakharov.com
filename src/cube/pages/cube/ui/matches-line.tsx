@@ -8,34 +8,31 @@ import { Cubles, type WithCubles } from './cubles-mark';
 /** The lines about matches, and why the world refuses. */
 export type MatchesCopy = (typeof COPY)['matches'];
 
-type MatchesLineProps = WithCubles & {
-  prompt: MatchesPrompt;
-  copy: MatchesCopy;
+type WithMatchesCopy = WithCubles & { copy: MatchesCopy };
+
+type MatchesLineProps = WithMatchesCopy & {
+  line: NonNullable<MatchesPrompt['line']>;
 };
 
-/** The line of `prompt`, its price in cubles, under the tag with its fine. */
-export function MatchesLine({
-  prompt: { line, fine },
-  copy,
-  cubles,
-}: MatchesLineProps) {
+/** What `line` says, its price in cubles. */
+export function MatchesLine({ line, copy, cubles }: MatchesLineProps) {
+  if (line.says === 'refused') return copy.refused[line.why];
+  return 'price' in line
+    ? fillSlots(copy[line.says], {
+        price: <Cubles sum={line.price} label={cubles} />,
+      })
+    : copy[line.says];
+}
+
+type FineTagProps = WithMatchesCopy & { fine: number };
+
+/** The price tag of the mannequin by the player. */
+export function FineTag({ fine, copy, cubles }: FineTagProps) {
   return (
-    <>
-      {fine !== null && (
-        <span className={classes['tag']}>
-          {fillSlots(copy.fine, {
-            fine: <Cubles sum={fine} label={cubles} />,
-          })}
-        </span>
-      )}
-      {line !== null &&
-        (line.says === 'refused'
-          ? copy.refused[line.why]
-          : 'price' in line
-            ? fillSlots(copy[line.says], {
-                price: <Cubles sum={line.price} label={cubles} />,
-              })
-            : copy[line.says])}
-    </>
+    <p className={classes['tag']} aria-live="polite">
+      {fillSlots(copy.fine, {
+        fine: <Cubles sum={fine} label={cubles} />,
+      })}
+    </p>
   );
 }
