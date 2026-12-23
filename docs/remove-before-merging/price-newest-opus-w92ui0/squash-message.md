@@ -2,8 +2,9 @@ Proposed squash body:
 
 ```
 TSIM ("There's something inside me") is a game in which players are
-extra spikes racing through a spiking copy of a small language model,
-and the first across decides the model's next word. Until now it was one
+intruders, extra spikes racing through a spiking copy of a small language
+model: the first across decides its next word, and playing changes its
+weights while the network resists. Until now it was one
 HTML file on a preview slot, resting on numbers measured once and never
 saved.
 
@@ -20,8 +21,9 @@ The paper, /papers/spiking-race, reruns the measurements on Gemma 3 270M
 and keeps every result with the code. Half of a word's spikes cancel the
 other half. A handful of well-placed extra ones changes the next word,
 where ten thousand random ones do so in a third of cases. A crowd of
-aimless racers hardly wears a model that is never reset, while one team
-that aims ruins it, and the damage follows how busy a route has become.
+aimless intruders hardly harms the model it keeps teaching, while one
+team that aims ruins it, and the damage follows how busy a route has
+become.
 In the demo, following the crowd still pays, which the paper reports as
 a flaw. The conversation it all came out of is published beside it.
 

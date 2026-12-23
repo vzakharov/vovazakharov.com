@@ -57,9 +57,9 @@ You ride about twice as fast as they do. Running into one slows you down, and yo
 can jump over it. A white spike you jump over is caught in your wake: it arrives
 with you and helps to fill the next ring (Figure~\ref{fig:riding}, right), so
 overtaking pays. The neuron gets the same spikes it would have got anyway, only
-sooner. A black spike you jump over is simply left behind. The exception is the
-train you leave on: a neuron that sends black sends you off with black spikes,
-which arrive with you and empty the ring you are about to wait on.
+sooner. A black spike you jump over is not carried along: it comes on at its own
+pace and empties the ring when it arrives. So does the train of the neuron you
+have just left, if that neuron sends black.
 
 \begin{figure}[t]
   \centering
@@ -83,8 +83,9 @@ passed, so that each fires a little more often from then on. We call one neuron'
 change a \emph{lesson}. A racer twice as fast teaches twice as often.
 
 \paragraph{The network resists.}
-Within a run, the traffic stands in your way: running into a spike slows you
-down, and black spikes keep emptying the rings you wait on. Across runs, the
+The traffic is the model's; what it does to a racer is the game's rule. Within a
+run, it stands in your way: running into a spike slows you down, and black spikes
+keep emptying the rings you wait on. Across runs, the
 network's habits shift towards whatever has won, so a route that served you well
 is busier the next time you try it. The design wants that crowding to end in a
 closed road. Our simulations show how the crowding builds up, but the demo closes
@@ -94,16 +95,19 @@ nothing yet.
 The words and their chances come from the model, worked out in advance.
 Everything else in the demo is a sketch of it: six neurons in each layer where the
 model has 3,072, wires drawn at random, traffic that follows the rules above, a
-single opponent played by the computer, and a brain that slowly forgets and
-starts each race afresh. Of the rules, these follow the model we measure below:
+single opponent played by the computer, and a network that forgets a little after
+every run and starts each race afresh, where the design's model keeps what it
+learns. Of the rules, these follow the model we measure below:
 there are two kinds of spike that cancel each other, spikes move one step at a
 time, a neuron fires once enough have arrived, busy neurons fire several times in
-a row, and which routes are busy changes with use. These we made up:
+a row, and which routes are busy changes with use. These are the game's inventions, which the model does not share:
 \begin{itemize}
-  \item A racer. No spike survives a neuron, chooses its way out, overtakes other
-    spikes or turns back. In the model a spike ends at the neuron it reaches, and
-    that neuron sends new ones down every wire.
-  \item Collisions. Spikes pass each other without noticing.
+  \item A racer. In the model no spike survives a neuron, chooses its way out,
+    overtakes other spikes or turns back: a spike ends at the neuron it reaches,
+    and that neuron sends new ones down every wire.
+  \item Arriving at a word. The model has no finish line: in our experiments it
+    picks its likeliest word with the racers' pushes added.
+  \item Collisions. In the model, spikes pass each other without noticing.
   \item White always fills and black always empties. In the model each connection
     has a sign of its own, which can turn a plus spike into a minus one, so enough
     minus spikes can also make a neuron fire.

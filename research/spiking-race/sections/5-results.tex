@@ -42,12 +42,12 @@ ahead, where the slightest change in what reaches it makes it send one back. Ove
 units wait until they are a whole spike behind, the traffic dies down by itself,
 at one and a half times the settled counts (Table~\ref{tab:traffic}).
 
-Three of the game's claims about traffic can be checked here. The first, that busy
-neurons fire in trains, holds: in runs from silence, 57 to 69\% of the spikes of
-the 2,000 busiest gates come on the very next tick after another. The second, that
-a neuron sends one kind of spike for each word, holds in part: here only 78 to
-81\% of a unit's spikes are of its main kind. The third is only how we chose to
-draw the game. It shows spikes crossing the network from left to right, but in a
+Three things the game assumes about traffic can be checked here. Busy neurons
+fire in trains: this holds, since in runs from silence 57 to 69\% of the spikes of
+the 2,000 busiest gates come on the very next tick after another. A neuron sends
+one kind of spike for each word: this holds only in part, with 78 to 81\% of a
+unit's spikes of its main kind. Spikes cross the network from left to right, one
+layer after another: this does not hold, and is only how we chose to draw it. In a
 run from silence about 80\% of the units that fire at all have done so by the fifth
 tick, far too early for a wave that moves on by one layer per tick.
 
@@ -55,8 +55,8 @@ The demo is also far too tidy. We took 40 active gates in each of four places an
 counted how many of the strongest connections it takes to bring a gate half of
 its incoming traffic within one word. The median is 1,898 and the least 324, where
 a demo neuron has a handful. At each gate, 49\% of the traffic pushes against the
-sign the gate finally sends, and half of it travels over connections that turn a
-plus into a minus or the other way around.
+sign the gate finally sends, and half of all the traffic travels over connections
+that turn a plus into a minus or the other way around.
 
 \subsection{How many spikes change the word}
 
@@ -67,7 +67,7 @@ plus into a minus or the other way around.
     against the number of extra spikes. The curve for the runner-up word passes half
     at three to four spikes and reaches all places at 37. The curve for a full stop
     passes half at about fifteen and reaches all places at 126.}
-  \caption{How many well-placed extra spikes it takes to change the next word, over
+  \caption{How many well-aimed extra spikes it takes to change the next word, over
     40 places in text.}
   \label{fig:teams}
 \end{figure}
@@ -146,11 +146,11 @@ sentence after a median of 10 more words, and only 4\% of its sentences run past
 Three hundred aimless racers change about one word in six, and hardly harm the
 model at all (Table~\ref{tab:wear}, Figure~\ref{fig:wear}). It makes little
 difference whether everyone who finishes teaches it, only the first thirty, or the
-winner alone. Teaching the same number of gates picked at random does about as
-much harm. This is why the game can afford to let everybody teach. A racer twice
+winner alone, which is why the game can afford to let everybody teach. Teaching
+the same number of gates picked at random does about as much harm. A racer twice
 as fast finishes twice as often. With speeds in the ratio of 1 to $1/2$ to $1/3$,
 the lessons divide as 55, 27 and 18\%, and the slow still have a say in what the
-brain becomes.
+model becomes.
 
 A team is another matter. It adds 400 well-aimed spikes to every word, and what it
 teaches lands on the gates that matter. If it wants a different word every time,
@@ -161,7 +161,7 @@ words, the model learns to say them unasked. Its spikes changed the word in only
 55 to 70 of the 160 runs, the other words coming out as they would have anyway,
 and in the end the model answers the opening phrase with ``you you you''.
 
-\subsection{One route raced over and over}
+\subsection{The same routes raced over and over}
 
 \begin{figure}[t]
   \centering
@@ -178,12 +178,13 @@ and in the end the model answers the opening phrase with ``you you you''.
   \label{fig:route}
 \end{figure}
 
-What if one route is simply the best, and everybody takes it? We picked twenty
+What if a few routes are simply the best, and everybody takes them? We picked twenty
 routes of 18 gates each, one per layer, that sent no spikes on the opening phrase,
 and raced all of them on every word. They grew busier without limit
-(Figure~\ref{fig:route}). At learning rate 0.3 a gate on these routes sends 4.7
-spikes per word after 60 lessons and 19.6 after 200, while the gates nobody raced
-stay at about one. The habit spreads to other text: on unrelated passages the same
+(Figure~\ref{fig:route}). At learning rate 0.3 a gate on these routes sends,
+with nobody racing, 4.7 spikes per word after 60 lessons and 19.6 after 200. As
+many gates nobody raced, silent at first too, come to send about one as the
+sentence moves on. The habit spreads to other text: on unrelated passages the same
 gates go from 1.5 spikes to 12.1.
 
 The model's writing suffers with it. After 60 lessons it still makes sense at
@@ -225,7 +226,8 @@ with traffic.
 The harm a busy route does suggests how the model could defend itself. If a racer
 cannot get through a route once it carries several times the usual traffic, then
 the crowding that would harm the model also shuts that route to whoever is causing
-it. Nobody has to police it.
+it. Nobody has to police it. That supposes a racer who is shut out teaches nothing
+and does not simply crowd the next route, which we have not tested.
 
 In the demo this does not happen, because traffic helps rather than hinders
 (Table~\ref{tab:bots}). Computer players that head for the busiest neuron take 40

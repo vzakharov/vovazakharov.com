@@ -6,7 +6,7 @@ Two words are used loosely. A \emph{word} is what the model calls a token, which
 can also be a punctuation mark or a piece of a word, and a \emph{place} is a point
 in a text where the model is about to choose the next one.
 
-\paragraph{The brain.}
+\paragraph{The model.}
 We use Gemma 3 270M \citep{gemma2025}, a model of 18 layers small enough to rerun
 for every word on an ordinary computer. Each of its 2,048 MLP neurons and 1,024
 attention output channels per layer becomes a \emph{unit}, 55,296 in all, that
@@ -32,24 +32,33 @@ now a target, from what had reached it up to the tick before, and sends at most
 one spike towards that target. It does so either as soon as it is half a spike
 behind, which is ordinary rounding, or only once it is a whole spike behind. For
 each word the network starts either from silence or from the counts on which the
-previous word had settled. All earlier words are taken as finished.
+previous word had settled. All earlier words are taken as finished. Only the
+traffic measurements below run on the clock. The steering and learning
+experiments take each word's settled counts.
 
 \paragraph{Racers.}
 In the model, the neurons a racer passes are its MLP neurons, which we call
 \emph{gates}, one per layer. A racer's push is a small extra charge at a gate. It
 tips a gate that was close to sending one more spike, plus or minus, and does
-nothing to one that was not. We simulate three kinds.
+nothing to one that was not. No racer in the experiments arrives at a word: the
+model takes its likeliest next word with the racers' pushes added. We simulate
+three kinds of push.
 \begin{itemize}
   \item \textbf{Well-aimed teams} know which word they want. We take the gradient
     of that word's lead over the likeliest word with respect to every unit's spike
     count, and add spikes where it is largest, growing their number by a fifth at
     each step and recomputing the gradient, until the wanted word is the
-    likeliest.
+    likeliest. A team that teaches the model is instead given 400 spikes on gates
+    for every word, aimed the same way but less exactly, and those gates get its
+    lessons.
   \item \textbf{Aimless racers} know nothing about words and only want to get
     across. In each layer each of 300 picks a gate at random, preferring gates
     that are close to sending a spike and those that earlier lessons have
-    strengthened. A racer supplies 4\% of a spike, so a gate opens when enough of
-    them have picked it. A third of them need two words' time for one run, and a
+    strengthened. A racer supplies 4\% of a spike, far less than the whole spike of
+    the game's story, so it takes several on one gate to tip it. Each tipped gate
+    counts as passed by one of those who picked it. The winner of a run is the
+    racer with the most gates to its name, and the first thirty are the thirty
+    with the most. A third of them need two words' time for one run, and a
     third need three, so they teach less often.
   \item \textbf{Random spikes} are added to random units with random signs, as a
     control.

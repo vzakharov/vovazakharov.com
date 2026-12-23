@@ -98,13 +98,13 @@
   racer's way, and a route used again and again grows crowded. We test in
   simulation how much traffic there is, how far intruders can change what the
   model says, and how much of that it withstands. A word takes about 107,000
-  spikes, half of them canceling the other half. A median of 3.5 well-placed
+  spikes, half of them canceling the other half. A median of 3.5 well-aimed
   extra ones makes the model say its second-choice word instead, while 10,000
   placed at random change the word in only 38 trials out of 120. After 160 words of 300 racers
   who care only about being first, the model still predicts ordinary text almost
   as well as before, but one team steering it towards words of its choosing
-  ruins it in the same number of words. Racing one chain of neurons over and
-  over makes those neurons fire more and more, and the busier they get, the
+  ruins it in the same number of words. Racing the same chains of neurons on every
+  word makes those neurons fire more and more, and the busier they get, the
   worse the model writes, whether the weights got there in big steps or small
   ones. Stopping racers from getting through a route that has grown too busy
   could therefore be how the model fights back. Our playable demo, on a small
@@ -132,9 +132,10 @@ changes the weights of the neurons it passed, so that they fire that way a littl
 more readily. There is one model for all players, and it keeps what it learns, so
 what it says next year depends on where people raced this year.
 
-The network resists with what it already has. Its spikes are in a racer's way,
-some of them drain the very neuron a racer is waiting on, and a route that keeps
-winning grows more crowded, which should close it to whoever found it.
+The network resists with what it already has, its traffic. In the game, spikes
+are in a racer's way, and some drain the very neuron a racer is waiting on. A
+route that keeps winning also grows more crowded, which should in time close it
+to whoever found it, though neither the demo nor our experiments do that yet.
 
 That raises three questions that can be tested before anybody builds the whole
 thing. Is there enough traffic inside such a model to race through? How much can
@@ -147,10 +148,11 @@ made-up network rather than on the model. Six findings stand out.
 \begin{itemize}
   \item \textbf{There is traffic, and half of it cancels the other half.} One word
     takes about 107,000 spikes, half of them plus and half minus, and the two
-    kinds cancel where they meet. If we also simulate when each spike is sent, the
-    total grows by half again, because neurons send too many and then send
-    opposite ones to take them back.
-  \item \textbf{A few spikes in the right place change the word.} A median of 3.5
+    kinds cancel at the neurons they reach. If we also simulate when each spike is
+    sent, the total grows by half again even under the thriftier of the two rules
+    we tried, because neurons send too many and then send opposite ones to take
+    them back.
+  \item \textbf{A few well-aimed spikes change the word.} A median of 3.5
     extra spikes makes the model say its second choice instead of its first, fewer
     than the 18 neurons a racer passes in one run, one per layer. Ten thousand
     spikes dropped at random changed the word in 38 trials out of 120.
@@ -162,11 +164,11 @@ made-up network rather than on the model. Six findings stand out.
     by 300 racers who care only about being first, the model speaks nearly as well
     as before. One team that aims well and wants a different word every time ruins
     its speech in the same number of words.
-  \item \textbf{Racing one route over and over harms the model.} A route is a
-    chain of neurons, one in each layer. A route that starts out silent, raced on
-    every word, fires more every time, and the damage to the model's writing depends on how
-    much it fires, hardly on how fast it got there. So the model could fight back
-    by shutting a route that has grown too busy.
+  \item \textbf{Racing the same routes over and over harms the model.} A route is
+    a chain of neurons, one in each layer. Twenty routes that start out silent,
+    all raced on every word, fire more every time, and the damage to the model's
+    writing depends on how much they fire, hardly on how fast they got there. So
+    the model could fight back by shutting a route that has grown too busy.
   \item \textbf{The demo does not fight back that way yet.} In it, computer
     players that always head for the busiest neuron and jump over every spike
     finish a word in 40 seconds, while equally nimble ones that steer clear of the
@@ -276,9 +278,9 @@ You ride about twice as fast as they do. Running into one slows you down, and yo
 can jump over it. A white spike you jump over is caught in your wake: it arrives
 with you and helps to fill the next ring (Figure~\ref{fig:riding}, right), so
 overtaking pays. The neuron gets the same spikes it would have got anyway, only
-sooner. A black spike you jump over is simply left behind. The exception is the
-train you leave on: a neuron that sends black sends you off with black spikes,
-which arrive with you and empty the ring you are about to wait on.
+sooner. A black spike you jump over is not carried along: it comes on at its own
+pace and empties the ring when it arrives. So does the train of the neuron you
+have just left, if that neuron sends black.
 
 \begin{figure}[t]
   \centering
@@ -302,8 +304,9 @@ passed, so that each fires a little more often from then on. We call one neuron'
 change a \emph{lesson}. A racer twice as fast teaches twice as often.
 
 \paragraph{The network resists.}
-Within a run, the traffic stands in your way: running into a spike slows you
-down, and black spikes keep emptying the rings you wait on. Across runs, the
+The traffic is the model's; what it does to a racer is the game's rule. Within a
+run, it stands in your way: running into a spike slows you down, and black spikes
+keep emptying the rings you wait on. Across runs, the
 network's habits shift towards whatever has won, so a route that served you well
 is busier the next time you try it. The design wants that crowding to end in a
 closed road. Our simulations show how the crowding builds up, but the demo closes
@@ -313,16 +316,19 @@ nothing yet.
 The words and their chances come from the model, worked out in advance.
 Everything else in the demo is a sketch of it: six neurons in each layer where the
 model has 3,072, wires drawn at random, traffic that follows the rules above, a
-single opponent played by the computer, and a brain that slowly forgets and
-starts each race afresh. Of the rules, these follow the model we measure below:
+single opponent played by the computer, and a network that forgets a little after
+every run and starts each race afresh, where the design's model keeps what it
+learns. Of the rules, these follow the model we measure below:
 there are two kinds of spike that cancel each other, spikes move one step at a
 time, a neuron fires once enough have arrived, busy neurons fire several times in
-a row, and which routes are busy changes with use. These we made up:
+a row, and which routes are busy changes with use. These are the game's inventions, which the model does not share:
 \begin{itemize}
-  \item A racer. No spike survives a neuron, chooses its way out, overtakes other
-    spikes or turns back. In the model a spike ends at the neuron it reaches, and
-    that neuron sends new ones down every wire.
-  \item Collisions. Spikes pass each other without noticing.
+  \item A racer. In the model no spike survives a neuron, chooses its way out,
+    overtakes other spikes or turns back: a spike ends at the neuron it reaches,
+    and that neuron sends new ones down every wire.
+  \item Arriving at a word. The model has no finish line: in our experiments it
+    picks its likeliest word with the racers' pushes added.
+  \item Collisions. In the model, spikes pass each other without noticing.
   \item White always fills and black always empties. In the model each connection
     has a sign of its own, which can turn a plus spike into a minus one, so enough
     minus spikes can also make a neuron fire.
@@ -340,7 +346,7 @@ Two words are used loosely. A \emph{word} is what the model calls a token, which
 can also be a punctuation mark or a piece of a word, and a \emph{place} is a point
 in a text where the model is about to choose the next one.
 
-\paragraph{The brain.}
+\paragraph{The model.}
 We use Gemma 3 270M \citep{gemma2025}, a model of 18 layers small enough to rerun
 for every word on an ordinary computer. Each of its 2,048 MLP neurons and 1,024
 attention output channels per layer becomes a \emph{unit}, 55,296 in all, that
@@ -366,24 +372,33 @@ now a target, from what had reached it up to the tick before, and sends at most
 one spike towards that target. It does so either as soon as it is half a spike
 behind, which is ordinary rounding, or only once it is a whole spike behind. For
 each word the network starts either from silence or from the counts on which the
-previous word had settled. All earlier words are taken as finished.
+previous word had settled. All earlier words are taken as finished. Only the
+traffic measurements below run on the clock. The steering and learning
+experiments take each word's settled counts.
 
 \paragraph{Racers.}
 In the model, the neurons a racer passes are its MLP neurons, which we call
 \emph{gates}, one per layer. A racer's push is a small extra charge at a gate. It
 tips a gate that was close to sending one more spike, plus or minus, and does
-nothing to one that was not. We simulate three kinds.
+nothing to one that was not. No racer in the experiments arrives at a word: the
+model takes its likeliest next word with the racers' pushes added. We simulate
+three kinds of push.
 \begin{itemize}
   \item \textbf{Well-aimed teams} know which word they want. We take the gradient
     of that word's lead over the likeliest word with respect to every unit's spike
     count, and add spikes where it is largest, growing their number by a fifth at
     each step and recomputing the gradient, until the wanted word is the
-    likeliest.
+    likeliest. A team that teaches the model is instead given 400 spikes on gates
+    for every word, aimed the same way but less exactly, and those gates get its
+    lessons.
   \item \textbf{Aimless racers} know nothing about words and only want to get
     across. In each layer each of 300 picks a gate at random, preferring gates
     that are close to sending a spike and those that earlier lessons have
-    strengthened. A racer supplies 4\% of a spike, so a gate opens when enough of
-    them have picked it. A third of them need two words' time for one run, and a
+    strengthened. A racer supplies 4\% of a spike, far less than the whole spike of
+    the game's story, so it takes several on one gate to tip it. Each tipped gate
+    counts as passed by one of those who picked it. The winner of a run is the
+    racer with the most gates to its name, and the first thirty are the thirty
+    with the most. A third of them need two words' time for one run, and a
     third need three, so they teach less often.
   \item \textbf{Random spikes} are added to random units with random signs, as a
     control.
@@ -460,12 +475,12 @@ ahead, where the slightest change in what reaches it makes it send one back. Ove
 units wait until they are a whole spike behind, the traffic dies down by itself,
 at one and a half times the settled counts (Table~\ref{tab:traffic}).
 
-Three of the game's claims about traffic can be checked here. The first, that busy
-neurons fire in trains, holds: in runs from silence, 57 to 69\% of the spikes of
-the 2,000 busiest gates come on the very next tick after another. The second, that
-a neuron sends one kind of spike for each word, holds in part: here only 78 to
-81\% of a unit's spikes are of its main kind. The third is only how we chose to
-draw the game. It shows spikes crossing the network from left to right, but in a
+Three things the game assumes about traffic can be checked here. Busy neurons
+fire in trains: this holds, since in runs from silence 57 to 69\% of the spikes of
+the 2,000 busiest gates come on the very next tick after another. A neuron sends
+one kind of spike for each word: this holds only in part, with 78 to 81\% of a
+unit's spikes of its main kind. Spikes cross the network from left to right, one
+layer after another: this does not hold, and is only how we chose to draw it. In a
 run from silence about 80\% of the units that fire at all have done so by the fifth
 tick, far too early for a wave that moves on by one layer per tick.
 
@@ -473,8 +488,8 @@ The demo is also far too tidy. We took 40 active gates in each of four places an
 counted how many of the strongest connections it takes to bring a gate half of
 its incoming traffic within one word. The median is 1,898 and the least 324, where
 a demo neuron has a handful. At each gate, 49\% of the traffic pushes against the
-sign the gate finally sends, and half of it travels over connections that turn a
-plus into a minus or the other way around.
+sign the gate finally sends, and half of all the traffic travels over connections
+that turn a plus into a minus or the other way around.
 
 \subsection{How many spikes change the word}
 
@@ -485,7 +500,7 @@ plus into a minus or the other way around.
     against the number of extra spikes. The curve for the runner-up word passes half
     at three to four spikes and reaches all places at 37. The curve for a full stop
     passes half at about fifteen and reaches all places at 126.}
-  \caption{How many well-placed extra spikes it takes to change the next word, over
+  \caption{How many well-aimed extra spikes it takes to change the next word, over
     40 places in text.}
   \label{fig:teams}
 \end{figure}
@@ -582,11 +597,11 @@ One team, a new word every time & 400 & 159~\textpm~2 & 1.31~\textpm~0.16 & \ldo
 Three hundred aimless racers change about one word in six, and hardly harm the
 model at all (Table~\ref{tab:wear}, Figure~\ref{fig:wear}). It makes little
 difference whether everyone who finishes teaches it, only the first thirty, or the
-winner alone. Teaching the same number of gates picked at random does about as
-much harm. This is why the game can afford to let everybody teach. A racer twice
+winner alone, which is why the game can afford to let everybody teach. Teaching
+the same number of gates picked at random does about as much harm. A racer twice
 as fast finishes twice as often. With speeds in the ratio of 1 to $1/2$ to $1/3$,
 the lessons divide as 55, 27 and 18\%, and the slow still have a say in what the
-brain becomes.
+model becomes.
 
 A team is another matter. It adds 400 well-aimed spikes to every word, and what it
 teaches lands on the gates that matter. If it wants a different word every time,
@@ -597,7 +612,7 @@ words, the model learns to say them unasked. Its spikes changed the word in only
 55 to 70 of the 160 runs, the other words coming out as they would have anyway,
 and in the end the model answers the opening phrase with ``you you you''.
 
-\subsection{One route raced over and over}
+\subsection{The same routes raced over and over}
 
 \begin{figure}[t]
   \centering
@@ -614,12 +629,13 @@ and in the end the model answers the opening phrase with ``you you you''.
   \label{fig:route}
 \end{figure}
 
-What if one route is simply the best, and everybody takes it? We picked twenty
+What if a few routes are simply the best, and everybody takes them? We picked twenty
 routes of 18 gates each, one per layer, that sent no spikes on the opening phrase,
 and raced all of them on every word. They grew busier without limit
-(Figure~\ref{fig:route}). At learning rate 0.3 a gate on these routes sends 4.7
-spikes per word after 60 lessons and 19.6 after 200, while the gates nobody raced
-stay at about one. The habit spreads to other text: on unrelated passages the same
+(Figure~\ref{fig:route}). At learning rate 0.3 a gate on these routes sends,
+with nobody racing, 4.7 spikes per word after 60 lessons and 19.6 after 200. As
+many gates nobody raced, silent at first too, come to send about one as the
+sentence moves on. The habit spreads to other text: on unrelated passages the same
 gates go from 1.5 spikes to 12.1.
 
 The model's writing suffers with it. After 60 lessons it still makes sense at
@@ -669,7 +685,8 @@ Never jumps & 54 & 63 & 67 \\
 The harm a busy route does suggests how the model could defend itself. If a racer
 cannot get through a route once it carries several times the usual traffic, then
 the crowding that would harm the model also shuts that route to whoever is causing
-it. Nobody has to police it.
+it. Nobody has to police it. That supposes a racer who is shut out teaches nothing
+and does not simply crowd the next route, which we have not tested.
 
 In the demo this does not happen, because traffic helps rather than hinders
 (Table~\ref{tab:bots}). Computer players that head for the busiest neuron take 40
@@ -685,16 +702,17 @@ and waiting costs too much, for a busy route to be worth avoiding.
 \paragraph{The opponent is your last success.}
 When a route wins, its gates learn to fire that way by themselves, so the route
 gets busier because it was used. The place where you did well last time is more
-crowded with spikes when you come back. This is the network's resistance, and no
-part of it was built to fight anybody. What remains is to make a busy route
-something a racer would rather avoid.
+crowded with spikes when you come back. No part of the network was built to fight
+anybody, and in the demo the crowding still helps a racer. Turning it into
+resistance, by making a busy route something a racer would rather avoid, is what
+remains.
 
 \paragraph{Who writes the sentences?}
 Nobody in the game is asked to choose a word, and most racers have no reason to
 care which one they arrive at. Yet they decide it, the way a crowd leaving a
 stadium decides which street is busy. The words come from the model and the choice
-between them comes from a race. A player who starts to care has power, since one
-spike in the right place can be enough, and has a reason to look for company,
+between them comes from a race. A player who starts to care has power, since a single
+well-aimed spike can be enough, and has a reason to look for company,
 since a team is stronger still.
 
 \paragraph{What people might teach it.}

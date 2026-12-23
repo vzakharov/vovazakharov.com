@@ -18,9 +18,10 @@ changes the weights of the neurons it passed, so that they fire that way a littl
 more readily. There is one model for all players, and it keeps what it learns, so
 what it says next year depends on where people raced this year.
 
-The network resists with what it already has. Its spikes are in a racer's way,
-some of them drain the very neuron a racer is waiting on, and a route that keeps
-winning grows more crowded, which should close it to whoever found it.
+The network resists with what it already has, its traffic. In the game, spikes
+are in a racer's way, and some drain the very neuron a racer is waiting on. A
+route that keeps winning also grows more crowded, which should in time close it
+to whoever found it, though neither the demo nor our experiments do that yet.
 
 That raises three questions that can be tested before anybody builds the whole
 thing. Is there enough traffic inside such a model to race through? How much can
@@ -33,10 +34,11 @@ made-up network rather than on the model. Six findings stand out.
 \begin{itemize}
   \item \textbf{There is traffic, and half of it cancels the other half.} One word
     takes about 107,000 spikes, half of them plus and half minus, and the two
-    kinds cancel where they meet. If we also simulate when each spike is sent, the
-    total grows by half again, because neurons send too many and then send
-    opposite ones to take them back.
-  \item \textbf{A few spikes in the right place change the word.} A median of 3.5
+    kinds cancel at the neurons they reach. If we also simulate when each spike is
+    sent, the total grows by half again even under the thriftier of the two rules
+    we tried, because neurons send too many and then send opposite ones to take
+    them back.
+  \item \textbf{A few well-aimed spikes change the word.} A median of 3.5
     extra spikes makes the model say its second choice instead of its first, fewer
     than the 18 neurons a racer passes in one run, one per layer. Ten thousand
     spikes dropped at random changed the word in 38 trials out of 120.
@@ -48,11 +50,11 @@ made-up network rather than on the model. Six findings stand out.
     by 300 racers who care only about being first, the model speaks nearly as well
     as before. One team that aims well and wants a different word every time ruins
     its speech in the same number of words.
-  \item \textbf{Racing one route over and over harms the model.} A route is a
-    chain of neurons, one in each layer. A route that starts out silent, raced on
-    every word, fires more every time, and the damage to the model's writing depends on how
-    much it fires, hardly on how fast it got there. So the model could fight back
-    by shutting a route that has grown too busy.
+  \item \textbf{Racing the same routes over and over harms the model.} A route is
+    a chain of neurons, one in each layer. Twenty routes that start out silent,
+    all raced on every word, fire more every time, and the damage to the model's
+    writing depends on how much they fire, hardly on how fast they got there. So
+    the model could fight back by shutting a route that has grown too busy.
   \item \textbf{The demo does not fight back that way yet.} In it, computer
     players that always head for the busiest neuron and jump over every spike
     finish a word in 40 seconds, while equally nimble ones that steer clear of the
