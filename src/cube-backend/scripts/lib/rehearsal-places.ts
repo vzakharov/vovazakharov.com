@@ -76,6 +76,17 @@ export function nthIn<Found>(
   return nth;
 }
 
+/** The rooms for sale among `rooms`, all of one floor, at the world's birth, with their signs. */
+export async function forSaleAmong(rooms: readonly Room[]): Promise<Signed[]> {
+  const over = rooms.map(({ n, x, y }) => ({ n: n - 1, x: x / 2n, y: y / 2n }));
+  const isEnd = endsOf(await holesOf(planted, [...rooms, ...over]));
+  const unsold = { sold: new Map(), viewer: null };
+  return rooms.flatMap((room) => {
+    const sign = lotSign(walls, unsold, room, isEnd);
+    return sign === null ? [] : [{ room, sign }];
+  });
+}
+
 /** An eye in `room` at `u`, `v`, looking at `target` in its frame. */
 export function eyeOn(room: Room, u: number, v: number, target: Vec3): Pose {
   const [du, dv] = [target[0] - u, target[2] - v];

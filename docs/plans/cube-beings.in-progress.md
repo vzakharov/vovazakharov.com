@@ -236,19 +236,19 @@ is merged; what each was asked for is in this file at `b21bc6608`.
 So five sessions at once, and a builder may start subagents. `death` and
 `ledger` wait for a session to finish and be archived.
 
-| Package                 | Branch                          | Session                            | State                                      |
-| ----------------------- | ------------------------------- | ---------------------------------- | ------------------------------------------ |
-| world, ledger           | `claude/cube-beings-world`      | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `c0d844900`; archived            |
-| brain, rehearsal        | `claude/cube-beings-brain`      | `session_016Z4TKmeT9R8NVbAvJTvmSb` | walk home merged; simulating the new rules |
-| looks, death            | `claude/cube-beings-looks`      | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived      |
-| hands                   | `claude/cube-beings-hands`      | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived            |
-| sound                   | `claude/cube-beings-sound`      | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done          |
-| matchboxes              | `claude/cube-beings-boxes`      | `session_016Z4TKpXDAjw8q9uwokudzo` | labels pushed at `53191ba16`; going        |
-| bought rooms on the map | `claude/cube-beings-bought-map` | a subagent of the lead's           | merged at `197dae0c5`                      |
-| cubles being spent      | `claude/cube-beings-spent`      | a subagent of the lead's           | going                                      |
-| refuge, the lit match   | `claude/cube-beings-brain`      | brain's                            | asked on the 23rd                          |
-| your rooms              | `claude/cube-beings-rooms`      | `session_016Z4TKp6iWNkAS7mPG2T87q` | going                                      |
-| sins                    | the lead's own                  | the lead                           | going                                      |
+| Package                 | Branch                          | Session                            | State                                         |
+| ----------------------- | ------------------------------- | ---------------------------------- | --------------------------------------------- |
+| world, ledger           | `claude/cube-beings-world`      | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `c0d844900`; archived               |
+| brain, rehearsal        | `claude/cube-beings-brain`      | `session_016Z4TKmeT9R8NVbAvJTvmSb` | merged at `bf8849f9b`; rehearsing, simulating |
+| looks, death            | `claude/cube-beings-looks`      | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived         |
+| hands                   | `claude/cube-beings-hands`      | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived               |
+| sound                   | `claude/cube-beings-sound`      | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done             |
+| matchboxes              | `claude/cube-beings-boxes`      | `session_016Z4TKpXDAjw8q9uwokudzo` | done at `f8002bd3a`; merging the lead in      |
+| bought rooms on the map | `claude/cube-beings-bought-map` | a subagent of the lead's           | merged at `197dae0c5`                         |
+| cubles being spent      | `claude/cube-beings-spent`      | a subagent of the lead's           | going                                         |
+| refuge, the lit match   | `claude/cube-beings-brain`      | brain's                            | merged at `bf8849f9b`; frames to come         |
+| your rooms              | `claude/cube-beings-rooms`      | `session_016Z4TKp6iWNkAS7mPG2T87q` | merged at `487e2a5d9`; session archived       |
+| sins                    | the lead's own                  | the lead                           | merged at `a1685670e`                         |
 
 ## DRY notes
 
@@ -312,7 +312,20 @@ So five sessions at once, and a builder may start subagents. `death` and
   kill; a death that brings one to a room of theirs says so. The operator had
   taken his own room for a random place. A death that waited shows the killer
   once, though it has gone home to that very room since.
-- In flight: the rehearsal brought up to these rules, a film of the new attack.
+- Since `2f29ae926`: sins counted, the charred tag, the green border, the refuge
+  and the lit match. **An avenger had hardly ever reached a player who was
+  online**: the portal it comes out of near them must be one nobody sees, and it
+  was asked whether anybody hears it, which reaches 14 rooms. From water to
+  standing by on floor 10 took a median of 137 minutes with the page open, 14
+  with it closed; now the two are alike.
+- Since `487e2a5d9`: the player's rooms in the menu, each a live picture on one
+  WebGPU device of its own, the walk undrawn behind them; a trip costs `fareOf`,
+  a tenth of the floor's price, and is refused only where a step would kill. A
+  mannequin may stand within a tenth of a side of the middle, where one arrives.
+  The menu loads the walk's renderer with it (`cube-start.tsx` imports
+  `CubeCanvas` outright); a lazy import would lighten it.
+- In flight: the rehearsal brought up to these rules, a film of the new attack,
+  the noun "hunter" renamed to "avenger" in the code by `brain`, last.
 - **What comes and goes in a room stays as it is.** A room that kept its
   mannequin was begun on a remark of his and stopped on his word. The mannequins
   standing among the furniture of eleven floors, which no match lights, are his

@@ -19,7 +19,13 @@ import { poseIn } from '../lib/eye-room';
 import { litFrom } from '../lib/firelight';
 import { floorsIn } from '../lib/mesh';
 import { doorwayOpening, seenBeyond } from '../lib/portal-frame';
-import { build, type Building, type Mesh, type RoomsInView } from './cube-mesh';
+import {
+  build,
+  type Building,
+  type Mesh,
+  type Meshed,
+  type RoomsInView,
+} from './cube-mesh';
 import type { Through } from './portal-pass';
 import type { Renderer } from './renderer';
 import type { WithVisitors } from './visitors';
@@ -34,15 +40,15 @@ type Showing = Building & {
 type Glance = Seen &
   AtEpoch &
   NearPortals &
+  Meshed &
   WithVisitors & {
     /** The door the body holds open, if any. */
     door: Ajar | null;
     /** The door's leaf as the frame draws it. */
     leaf: readonly Quad[];
-    /** The eye, and the mesh drawn with the pose it was built for. */
+    /** The eye, and the pose the mesh drawn was built for. */
     at: Pose;
     frame: Pose;
-    mesh: Mesh;
   };
 
 export type PortalView = {

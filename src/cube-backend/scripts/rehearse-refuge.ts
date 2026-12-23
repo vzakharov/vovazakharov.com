@@ -12,18 +12,15 @@ import assert from 'node:assert/strict';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { roomKey } from '@/cube/entities/world';
 
+import { FROM, newsOf, once, say } from './lib/rehearsal-cues';
 import { eyeBy, eyeOn, forSaleOn, walkFrom } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
 import {
   beingSeenBy,
   FLOOR,
-  FROM,
   isStandingBy,
   lit,
-  newsOf,
-  once,
   onTo,
-  say,
   SLOWLY,
   stageOf,
   tookMatch,
@@ -111,8 +108,9 @@ await rehearsed(async (rig) => {
   await page.release('KeyW');
   assert.deepEqual(await newsOf(page, 'death'), []);
 
-  // The match out, a step at it sets it off.
-  await until(struck + 10_500);
+  // The match out, a step at it sets it off. A frame counts for a tenth of a
+  // second at most, so drawn this slowly the page's match outlasts the world's.
+  await until(struck + 14_000);
   await page.hold('KeyW');
   await once(
     async () => (await beingSeenBy(page))?.being.state === 'lunging',

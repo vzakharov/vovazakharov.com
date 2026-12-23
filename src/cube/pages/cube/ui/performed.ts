@@ -1,0 +1,63 @@
+import type { Clock } from '@/nature/shared/lib/seen';
+
+import type { AtEpoch } from '@/cube/shared/lib/clock';
+import type { Pose, Quad } from '@/cube/entities/world';
+
+import { floorsIn, type Scenery } from '../lib/mesh';
+import type { Mesh, Meshed } from './cube-mesh';
+import { type Bearing, goingOn, type Heard } from './going-on';
+import type { Stage } from './stage';
+
+/** A mesh uploaded to a stage, and the floors whose shaders are prepared for it. */
+export type Played = Meshed & { lenses: ReadonlySet<number> };
+
+/** One instant of the rooms, and what is in them for it besides their own goings-on. */
+type Instant = Bearing &
+  AtEpoch & {
+    clock: Clock;
+    among: readonly Quad[];
+    walkers: readonly Quad[];
+  };
+
+/** The floors whose shaders `mesh`, its `scenery` packed and seen from `pose`, takes. */
+export const floorsFor = (
+  { boards }: Mesh,
+  scenery: Scenery,
+  { n }: Pose,
+): number[] => [
+  ...floorsIn([scenery, ...boards.map((board) => board.scenery)]),
+  n,
+];
+
+/**
+ * Keeps on `stage` what changes by itself in the rooms uploaded to it: each
+ * call puts there one instant's movers and boards, and answers with its sounds.
+ */
+export function performedOn(stage: Stage) {
+  /** The plaques hung there, by their key, and the mesh they are of. */
+  let hung: { mesh: Mesh; key: string } | null = null;
+  /** Whether it holds moving quads, to drop once an instant has none. */
+  let isMoving = false;
+  return (
+    { mesh, lenses }: Played,
+    { clock, epochMs, among, walkers, ...bearing }: Instant,
+  ): Heard[] => {
+    const { boards, key, cords } = mesh.plaques(epochMs);
+    if (hung?.mesh !== mesh || hung.key !== key) {
+      stage.uploadBoards([...mesh.boards, ...boards]);
+      hung = { mesh, key };
+    }
+    const { quads, heard } = goingOn(mesh, clock, bearing);
+    const shown = [...among, ...quads, ...cords].filter(({ room }) =>
+      lenses.has(room.n),
+    );
+    const moves = shown.length + walkers.length > 0;
+    if (moves || isMoving) {
+      stage.uploadMoving(mesh.stood(shown), mesh.stood(walkers));
+      isMoving = moves;
+    }
+    return heard;
+  };
+}
+
+export type Performed = ReturnType<typeof performedOn>;

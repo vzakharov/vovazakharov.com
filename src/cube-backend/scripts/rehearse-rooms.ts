@@ -1,0 +1,300 @@
+/**
+ * Plays a player going between their rooms in the browser, against the cube's
+ * Worker on this machine: they buy three, on floors 2, 7 and 20, open the list
+ * of them over the walk, watch the pictures, go to one for its fare, are too
+ * poor for the next, and find themselves there again after a reload; then the
+ * list from the menu before a walk, in stillness and with no WebGPU.
+ *
+ *   pnpm rehearse:rooms                 # frames to tmp/cube/rooms/
+ *   pnpm rehearse:rooms --out <dir>     # frames there instead
+ *
+ * It takes ports 3000 and 8787, as `rehearse-cube.ts` does.
+ */
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { z } from 'zod';
+
+import { themeOf } from '@/cube/entities/theme';
+import {
+  fareOf,
+  priceOf,
+  roomKey,
+  type Setting,
+  type Sign,
+  type Signed,
+} from '@/cube/entities/world';
+import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
+
+import { FROM, newsOf, once, say } from './lib/rehearsal-cues';
+import { eyeBy, forSaleAmong, settingsOf } from './lib/rehearsal-places';
+import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
+
+import { flag } from '@/kernel/scripts/lib/argv';
+import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
+import { inTurn } from '@/scene/scripts/lib/in-turn';
+
+const FRAMES = path.resolve(
+  flag('out') ?? path.join(REPO_ROOT, 'tmp/cube/rooms'),
+);
+
+/** When the list is opened over the walk. */
+const LISTED = FROM + 300_000;
+
+/** How high a sign's middle hangs, in room sides. */
+const SIGN_AT = 0.3;
+
+/** Whether a mannequin stands in `setting` while the list is open, where a picture of the room shows it. */
+function isStaffed(setting: Setting, { at }: Sign): boolean {
+  const { room } = setting;
+  return [0, 45, 90].every((after) => {
+    const plan = mannequinIn(setting, room.n, LISTED / 1000 + after, new Map());
+    if (plan === null) return false;
+    const [u, , v] = mannequinFeet(plan.chance);
+    const aside =
+      Math.atan2(v - 0.5, u - 0.5) - Math.atan2(at.v - 0.5, at.u - 0.5);
+    return Math.cos(aside) > 0.6 && Math.hypot(u - 0.5, v - 0.5) > 0.25;
+  });
+}
+
+/** A room for sale on floor `n`, one with a mannequin in its picture where there is one. */
+async function lotOn(n: number, across: number): Promise<Signed> {
+  const settings = await settingsOf(n, across);
+  const lots = await forSaleAmong(settings.map(({ room }) => room));
+  const settingIn = new Map(
+    settings.map((setting) => [roomKey(setting.room), setting]),
+  );
+  const staffed = lots.find(({ room, sign }) => {
+    const setting = settingIn.get(roomKey(room));
+    return setting !== undefined && isStaffed(setting, sign);
+  });
+  const lot = staffed ?? lots[0];
+  if (lot === undefined) throw new Error(`Nothing is for sale on floor ${n}`);
+  say(
+    `${roomKey(lot.room)} in ${themeOf(n).name}, ${staffed === undefined ? 'without' : 'with'} a mannequin`,
+  );
+  return lot;
+}
+
+/** What `page` was last told it holds. */
+async function balanceOf(page: PlayerPage): Promise<number> {
+  const purse = (await newsOf(page, 'entries'))
+    .flatMap(({ entries }) => entries)
+    .findLast(({ about }) => about === 'player');
+  assert.ok(purse?.about === 'player');
+  return purse.balance;
+}
+
+/** Counts in `window.gpu` the devices a page opens from now on, the bytes of their buffers and the frames sent to them. */
+const COUNTS_GPU = `(() => {
+  window.gpu = { opened: 0, ended: 0, bytes: 0, sent: 0 };
+  const { gpu } = window;
+  const counted = (proto, name, count) => {
+    const was = proto[name];
+    proto[name] = function (...given) {
+      count(...given);
+      return was.apply(this, given);
+    };
+  };
+  counted(GPUAdapter.prototype, 'requestDevice', () => { gpu.opened += 1; });
+  counted(GPUDevice.prototype, 'destroy', () => { gpu.ended += 1; });
+  counted(GPUDevice.prototype, 'createBuffer', ({ size }) => { gpu.bytes += size; });
+  counted(CanvasRenderingContext2D.prototype, 'drawImage', () => { gpu.sent += 1; });
+})()`;
+const GPU_COUNTED = z.object({
+  opened: z.number(),
+  ended: z.number(),
+  bytes: z.number(),
+  sent: z.number(),
+});
+
+/** The page's frames a second over `ms`. */
+const pace = async (page: PlayerPage, ms = 8000): Promise<number> =>
+  page.evaluate(
+    `new Promise((done) => {
+      const from = Date.now();
+      let frames = 0;
+      const tick = () => {
+        frames += 1;
+        const ran = Date.now() - from;
+        if (ran < ${String(ms)}) requestAnimationFrame(tick);
+        else done((1000 * frames) / ran);
+      };
+      requestAnimationFrame(tick);
+    })`,
+    z.number(),
+    { awaitPromise: true },
+  );
+
+const isSo = async (page: PlayerPage, expression: string): Promise<boolean> =>
+  page.evaluate(expression, z.boolean());
+
+/** Resolves once no dialog is open. */
+const gone = async (page: PlayerPage): Promise<void> =>
+  once(
+    async () => isSo(page, `document.querySelector('dialog li') === null`),
+    'The list never closed',
+  );
+
+/** Closes the list, and waits for it to be gone. */
+async function unlisted(page: PlayerPage): Promise<void> {
+  await page.click('Close');
+  await gone(page);
+}
+
+/** Opens the list from the menu, and waits for `count` of its pictures. */
+async function listed(page: PlayerPage, count: number): Promise<void> {
+  await page.click('Your rooms');
+  await once(
+    async () =>
+      isSo(
+        page,
+        `document.querySelectorAll('canvas[data-drawn]').length === ${String(count)}`,
+      ),
+    `${String(count)} pictures were never drawn`,
+  );
+}
+
+/** Presses the card of floor `n`. */
+async function pressed(page: PlayerPage, n: number): Promise<void> {
+  await page.evaluate(
+    `[...document.querySelectorAll('dialog[open] li button')]
+      .find(({ textContent }) => textContent.includes('Floor ${String(n)}Go'))
+      .click()`,
+    z.unknown(),
+  );
+}
+
+const lots = await Promise.all([lotOn(2, 2), lotOn(7, 20), lotOn(20, 40)]);
+const [dear, middling] = lots;
+
+await rehearsed(async ({ hurry, player }) => {
+  await hurry(FROM, 1);
+  const page = await player();
+  // Room for a list of three to be seen whole.
+  await page.send('Emulation.setDeviceMetricsOverride', {
+    width: 1100,
+    height: 520,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  const shoot = async (what: string): Promise<void> =>
+    page.shoot(path.join(FRAMES, `${what}.jpg`));
+  const given = async (count: number): Promise<void> => {
+    await page.evaluate(`void cube.giveCubles(${String(count)})`, z.unknown());
+  };
+  const standsOn = async (n: number): Promise<void> => {
+    await gone(page);
+    await once(
+      async () =>
+        isSo(
+          page,
+          `[...document.querySelectorAll('p')].some(({ textContent }) => textContent === 'Floor ${String(n)}')`,
+        ),
+      `Never on floor ${String(n)}`,
+    );
+    await page.shown();
+    await page.drawn(4);
+  };
+
+  await inTurn(lots, async ({ room, sign }) => {
+    await page.standAt(eyeBy(room, [sign.at.u, SIGN_AT, sign.at.v], 0.3));
+    await given(priceOf(room.n));
+    await page.drawn(3);
+    await page.press('KeyE');
+    await page.click('Buy');
+    await once(
+      async () =>
+        (await newsOf(page, 'entries')).some(({ entries }) =>
+          entries.some(
+            (entry) => entry.about === 'room' && entry.room === roomKey(room),
+          ),
+        ),
+      `${roomKey(room)} was never sold`,
+    );
+    say(`bought ${roomKey(room)}`);
+    await page.press('Escape');
+    await once(
+      async () =>
+        isSo(page, `document.querySelector('[role=dialog]') === null`),
+      'The offer never closed',
+    );
+  });
+
+  // The list over a walk: what it costs, and what it leaves behind.
+  await given(fareOf(dear.room.n));
+  await hurry(LISTED, 1);
+  await sleep(500);
+  await page.press('Escape');
+  await page.evaluate(COUNTS_GPU, z.unknown());
+  const menu = await pace(page);
+  await listed(page, lots.length);
+  await shoot('list');
+  const counted = async () => page.evaluate('window.gpu', GPU_COUNTED);
+  const before = await counted();
+  const list = await pace(page);
+  const { opened, bytes, sent } = await counted();
+  say(
+    `${menu.toFixed(1)} frames a second under the menu, ${list.toFixed(1)} under the list, ` +
+      `${String(sent - before.sent)} pictures drawn in 8 s, ${(bytes / 2 ** 20).toFixed(1)} MB of buffers`,
+  );
+  assert.equal(opened, 1, 'one device for all the pictures');
+  await shoot('list-later');
+  await unlisted(page);
+  await once(
+    async () => (await counted()).ended === 1,
+    'The list left its device open',
+  );
+
+  // A trip, and one too many.
+  await listed(page, lots.length);
+  const had = await balanceOf(page);
+  const fare = fareOf(dear.room.n);
+  await pressed(page, dear.room.n);
+  await once(
+    async () => (await balanceOf(page)) === had - fare,
+    'The fare was never taken',
+  );
+  say(`went to ${roomKey(dear.room)} for ${String(fare)}`);
+  await standsOn(dear.room.n);
+  await shoot('arrived');
+  await page.press('Escape');
+  await listed(page, lots.length);
+  await pressed(page, middling.room.n);
+  await once(
+    async () => isSo(page, `document.querySelector('[role=alert]') !== null`),
+    'Nothing was refused',
+  );
+  await shoot('here-and-short');
+
+  await page.evaluate('location.reload()', z.unknown());
+  await sleep(1000);
+  await standsOn(dear.room.n);
+  await shoot('reloaded');
+
+  // From the menu before a walk, for a player who asks for stillness.
+  await page.send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+  });
+  await page.evaluate(`location.href = '/cube'`, z.unknown());
+  await sleep(1000);
+  await listed(page, lots.length);
+  // For the portals near each room, which settle what stands in it.
+  await sleep(5000);
+  await page.evaluate(COUNTS_GPU, z.unknown());
+  await sleep(3000);
+  assert.equal((await counted()).sent, 0, 'still pictures are drawn once');
+  await shoot('before-a-walk');
+  await unlisted(page);
+  await page.evaluate('delete Navigator.prototype.gpu', z.unknown());
+  await page.click('Your rooms');
+  await once(
+    async () =>
+      isSo(
+        page,
+        `document.querySelectorAll('dialog[open] li').length === ${String(lots.length)} && document.querySelector('dialog canvas') === null`,
+      ),
+    'A browser with no WebGPU is promised pictures',
+  );
+  await shoot('no-webgpu');
+});

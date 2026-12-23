@@ -3,7 +3,12 @@
 import { useCallback, useState, useSyncExternalStore } from 'react';
 
 import type COPY from '../config/messages/en.json';
-import { startsItself, writeAwake } from '../lib/start';
+import {
+  type Start,
+  startsItself,
+  writeAwake,
+  writeNowhere,
+} from '../lib/start';
 import { CubeCanvas } from './cube-canvas';
 import { StartMenu, type WithCopyrightYears } from './start-menu';
 import { useDeathFirst } from './use-death-first';
@@ -33,22 +38,31 @@ export function CubeStart(copy: typeof COPY & WithCopyrightYears) {
   const passedBy = useSyncExternalStore(onHashChange, urlStarts, menuFirst);
   const [chosen, setChosen] = useState(false);
   const [paused, setPaused] = useState(false);
+  /** Where the player's last trip to a room of theirs came out. */
+  const [gone, setGone] = useState<Start | null>(null);
+  const isWalking = passedBy || chosen;
   const onDeath = useCallback(() => {
     setChosen(true);
     setPaused(false);
   }, []);
-  const asking = useDeathFirst(onDeath);
+  const asking = useDeathFirst(onDeath, isWalking);
   const onStart = (awake: boolean) => {
     if (awake) writeAwake();
     setChosen(true);
   };
+  const onGone = (start: Start) => {
+    writeNowhere();
+    setGone(start);
+    setChosen(true);
+    setPaused(false);
+  };
   if (asking) return <Veil dying="dark" />;
-  if (!passedBy && !chosen) return <StartMenu {...copy} {...{ onStart }} />;
+  if (!isWalking) return <StartMenu {...copy} {...{ onStart, onGone }} />;
   return (
     <>
       <CubeCanvas
         {...copy}
-        {...{ paused }}
+        {...{ paused, gone }}
         onMenu={() => {
           setPaused(true);
         }}
@@ -56,7 +70,7 @@ export function CubeStart(copy: typeof COPY & WithCopyrightYears) {
       {paused && (
         <StartMenu
           {...copy}
-          {...{ onStart }}
+          {...{ onStart, onGone }}
           onResume={() => {
             setPaused(false);
           }}

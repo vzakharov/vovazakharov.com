@@ -1,8 +1,8 @@
 items:
   - id: z-beings
     type: zone
-    updated: [2026-12-23T18:22:01.000Z, agent:cube]
-    box: [10450, 7810, 3306, 3330, orange]
+    updated: [2026-12-23T19:08:00.000Z, agent:cube]
+    box: [10450, 7810, 3306, 3910, orange]
     icon: 🔥
     text: 'Built: the main event. Set a mannequin on fire, and once it has put itself out it comes for you'
   - id: being-img-matchbox
@@ -59,7 +59,6 @@ items:
     box: [10888, 8690, 380, green]
     icon: 🔍
     text: 'One room in 16 holds a match. It was one in 60, but they’re so hard to spot that Vova guessed he was “just missing most”. A match somebody takes is gone from that room for everyone'
-    fresh: true
   - id: being-hunt
     type: sticky
     updated: [2026-12-23T15:25:11.000Z, agent:cube]
@@ -90,7 +89,6 @@ items:
     box: [12118, 8440, 380, purple]
     icon: 💤
     text: 'Closing the tab doesn’t help. The server works out its whole road in advance and sleeps until it arrives, so it can come for you for days at no cost. Open the tab again and you’re on the very spot you left, with it standing next to you'
-    fresh: true
   - id: being-phone
     type: sticky
     updated: [2026-12-23T17:35:03.000Z, agent:cube]
@@ -102,7 +100,7 @@ items:
     updated: [2026-12-23T15:25:17.000Z, agent:cube]
     box: [12528, 8440, 380, purple]
     icon: 🚪
-    text: 'The hunter’s door. Floor 30 would take it fifty years to cross on foot. So a hunter nobody is watching comes out of a portal near you, though never closer than 10 rooms: half a minute’s notice. One that is being watched has to go the honest way'
+    text: 'The avenger’s door. Floor 30 would take it fifty years to cross on foot. So an avenger nobody is watching comes out of a portal near you, though never closer than 10 rooms: half a minute’s notice. One that is being watched has to go the honest way'
   - id: being-names
     type: sticky
     updated: [2026-12-23T15:25:18.000Z, agent:cube]
@@ -133,7 +131,6 @@ items:
     box: [13348, 8690, 380, gray]
     icon: 🛠️
     text: 'Being built: matchboxes as weapons, each painted its own way, on keys 1, 2, 3 and 4, with 1 to 10 matches in them. Then the island: it still stops in the cube’s doorway and looks out at you'
-    fresh: true
   - id: being-img-lost-grin
     type: image
     updated: [2026-12-23T15:25:23.000Z, agent:cube]
@@ -230,7 +227,6 @@ items:
     box: [10888, 10312, 380, purple]
     icon: ⏳
     text: 'Every portal leads somewhere new each minute, so it may hold out up to 2 minutes for a better one. It used to circle the door while it waited, which told you where the portal was. Now it runs about the rooms nearby and gives nothing away'
-    fresh: true
   - id: being-back
     type: sticky
     updated: [2026-12-23T17:35:14.000Z, agent:cube]
@@ -249,7 +245,6 @@ items:
     box: [12118, 10312, 380, orange]
     icon: 🏖️
     text: 'Dead, you wake up in the nearest room you own, facing the sign that says so. Vova woke up in his and took it for “a random location”. Own none, and you wake on the beach, at the start of the game'
-    fresh: true
   - id: being-rehearsal
     type: sticky
     updated: [2026-12-23T18:22:06.000Z, agent:cube]
@@ -262,41 +257,73 @@ items:
     box: [10478, 10570, 626]
     src: images/beings-home.webp
     text: 'Halfway home, half clean. Then a mannequin again, where it always stood'
-    fresh: true
   - id: being-home
     type: sticky
     updated: [2026-12-23T18:22:09.000Z, agent:cube]
     box: [11134, 10570, 380, purple]
     icon: 🏠
     text: 'Once it has killed you, it walks all the way back to its own spot, through portals too, the soot fading as it goes. Any others you lit wander their floors, after nobody, until you’re within their reach again'
-    fresh: true
   - id: being-still
     type: sticky
     updated: [2026-12-23T18:22:10.000Z, agent:cube]
     box: [11544, 10570, 380, orange]
     icon: 🧍
     text: 'Stand still, and it stops just short of you, no face yet, and waits. You can turn your head to look at it. Take one step, and it has you'
-    fresh: true
   - id: being-comes-back
     type: sticky
     updated: [2026-12-23T18:22:11.000Z, agent:cube]
     box: [11954, 10570, 380, yellow]
     icon: 🚪
     text: 'Vova saw it circle a door, guessed it was a portal, went through himself and got away. “BUT IT COMES BACK!”'
-    fresh: true
   - id: being-monsters
     type: sticky
     updated: [2026-12-23T18:22:12.000Z, agent:cube]
     box: [12364, 10570, 380, yellow]
     icon: 💭
     text: 'Vova: “I love how what we created explores the topic of consequences. There are no monsters in the labyrinth (at least not currently) -- but you create ones with your actions”'
-    fresh: true
   - id: being-img-boxes
     type: image
     updated: [2026-12-23T18:30:01.000Z, agent:cube]
     box: [12774, 10570, 954]
     src: images/beings-boxes.webp
     text: 'Coming next: twenty matchboxes from twenty rooms. Each room rolls its own picture, pattern, frame and nonsense name. Nobody drew any of them'
+  - id: being-img-sin
+    type: image
+    updated: [2026-12-23T19:08:01.000Z, agent:cube]
+    box: [10478, 11190, 640]
+    src: images/beings-sin-tag.webp
+    text: 'A match costs cubles. Setting somebody on fire costs cubles and a sin, so its price tag comes burnt'
+  - id: being-sins
+    type: sticky
+    updated: [2026-12-23T19:08:02.000Z, agent:cube]
+    box: [11148, 11190, 380, orange]
+    icon: 🔥
+    text: '“Sins to atone”, Vova’s words. The menu and the inventory count everyone you lit who hasn’t killed you yet. They never say where they are. Dying of one atones for it'
+  - id: being-avengers
+    type: sticky
+    updated: [2026-12-23T19:08:03.000Z, agent:cube]
+    box: [11558, 11190, 380, yellow]
+    icon: 🗡️
+    text: 'Not hunters any more. Vova: “let’s refer to hunters as "avengers" from now on, it’s more fitting right?”'
+  - id: being-img-own
+    type: image
+    updated: [2026-12-23T19:08:04.000Z, agent:cube]
+    box: [11968, 11190, 710]
+    src: images/beings-own-room.webp
+    text: 'A room you own has a green border, underfoot and on the map'
+  - id: being-refuge
+    type: sticky
+    updated: [2026-12-23T19:35:00.000Z, agent:cube]
+    box: [12708, 11190, 380, purple]
+    icon: 🛡️
+    text: 'Nothing can kill you in a room you own. The avenger waits outside the door. A burning match keeps it off for ten seconds, long enough to slip out past it'
+    fresh: true
+  - id: being-img-your-rooms
+    type: image
+    updated: [2026-12-23T19:35:01.000Z, agent:cube]
+    box: [13118, 11190, 590]
+    src: images/beings-your-rooms.webp
+    text: 'Your rooms, in the menu, each drawn live. Going to one costs a tenth of what a room on its floor does. If there is somebody in it, you see them from here'
     fresh: true
   - id: l-being-jumpscare
     type: line

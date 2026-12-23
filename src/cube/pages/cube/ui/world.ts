@@ -42,6 +42,8 @@ export type World = WorldLink & {
   tend: () => void;
   /** Whether `movement` went out. */
   move: (movement: Movement) => boolean;
+  /** The room this page's body last said it is in; null before it has, and out on the island. */
+  standsIn: () => string | null;
   /**
    * Counts the times the server forgot what this page watches, which the next
    * movement then tells it afresh.
@@ -69,6 +71,7 @@ export function openWorld(account: Account, baked: Ledger): World {
   /** When the death was that this page watched through last. */
   let watched: number | null = null;
   let away = false;
+  let standsIn: string | null = null;
   const asked = new Map<number, Settling>();
   const listeners = new Set<() => void>();
   const watchers = new Set<(presence: Presence) => void>();
@@ -186,7 +189,11 @@ export function openWorld(account: Account, baked: Ledger): World {
     tend: () => {
       if (!away) socket.tend();
     },
-    move: (movement) => socket.send(movement),
+    move: (movement) => {
+      standsIn = movement.ashore === true ? null : movement.pose.room;
+      return socket.send(movement);
+    },
+    standsIn: () => standsIn,
     epoch: () => epoch,
     onPresence: (seen) => {
       watchers.add(seen);

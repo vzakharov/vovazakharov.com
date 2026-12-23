@@ -2,9 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { themeOf } from '@/cube/entities/theme';
-import { roomKey } from '@/cube/entities/world';
+import { arrivedOn, roomKey } from '@/cube/entities/world';
 import { someoneAt } from '@/cube/features/happenings';
-import { arrivedOn } from '@/cube/features/player';
 import { samplesOf, voicedOf } from '@/cube/features/sound';
 
 import {

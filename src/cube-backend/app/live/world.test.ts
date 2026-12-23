@@ -97,6 +97,7 @@ describe('saying hello', () => {
       take,
       strike,
       light,
+      { do: 'go', room: '2/1/1' },
       { do: 'risen' },
       free(1),
     ];

@@ -80,6 +80,7 @@
     "shaders:codegen": "tsx scripts/shaders-codegen.ts",
     "rehearse:cube": "scripts/in-site.sh vova tsx src/cube-backend/scripts/rehearse-cube.ts",
     "rehearse:refuge": "scripts/in-site.sh vova tsx src/cube-backend/scripts/rehearse-refuge.ts",
+    "rehearse:rooms": "scripts/in-site.sh vova tsx src/cube-backend/scripts/rehearse-rooms.ts",
     "beings:simulate": "tsx src/cube-backend/scripts/beings-simulate.ts",
     "db:cube:codegen": "tsx src/cube-backend/scripts/migrations-codegen.ts",
     "costs": "python3 .claude/costs/report.py",

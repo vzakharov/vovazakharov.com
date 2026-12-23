@@ -216,3 +216,5 @@ On a room of one's own as a refuge, on 23 December:
 > 2- it's impossible to kill you in the room: the hunter stops in front of it and does nothing (even if you are close to it, its face is not revealed).
 >
 > 3- as you light a match, while it burns, the hunter doesn't approach you (PTSD). this way you can both exit the room (provide you have matches of course), and avoid being attacked by a real hunter if it approached
+
+> (also let's refer to hunters as "avengers" from now on, it's more fitting right?)

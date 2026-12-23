@@ -22,6 +22,7 @@ import {
   isHomeward,
   isHunting,
   isSettling,
+  isUpon,
   type Lit,
   lookedAt,
   toldOf,
@@ -71,6 +72,8 @@ export type Beings = {
   parted: (account: string) => void;
   /** Whether anything hunts `account` now. */
   isHunted: (account: string) => boolean;
+  /** Whether a being stands so near `account` at `now` that a step is the end of them. */
+  isStoodBy: (account: string, now: number) => boolean;
   /** How many `account` set alight that have yet to kill them, whatever they are at. */
   sins: (account: string) => number;
   /**
@@ -83,6 +86,9 @@ export type Beings = {
 
 /** Milliseconds between two looks at a being somebody sees. */
 const SEEN_MS = 100;
+
+/** How much longer than a match burns it is feared, since a page that stalls draws it burning on. */
+const SHAKEN_MS = 1000;
 
 /** When a body on `course` first enters a room somebody watches, else when the course ends. */
 function dueOn(course: Course, now: number, watched: Doing['watched']): number {
@@ -185,12 +191,12 @@ export function beingsOf({
 
   /** `life` told what keeps it off its quarry now. */
   const warded = (life: Life): Life => {
-    const { by, quarry } = life;
+    const { by, quarry, burns } = life;
     if (isHomeward(life)) return life;
     return wardedOff(life, {
       refuge: quarry !== null && isOwn(by, quarry.room),
       // The world forgets a strike when it restarts; the row does not.
-      burns: Math.max(life.burns, burnsUntil(by)),
+      burns: Math.max(burns, burnsUntil(by) + SHAKEN_MS),
     });
   };
 
@@ -262,6 +268,12 @@ export function beingsOf({
       whole(() =>
         [...lives.values()].some(
           (life) => life.by === account && isHunting(life),
+        ),
+      ),
+    isStoodBy: (account, now) =>
+      whole(() =>
+        [...lives.values()].some(
+          (life) => life.by === account && isUpon(life, senses, now),
         ),
       ),
     sins: (account) => whole(() => sinsOf(account)),

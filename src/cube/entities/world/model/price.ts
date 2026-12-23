@@ -26,9 +26,14 @@ export const appreciated = (base: number, n: number): number =>
 
 const MATCH_PRICE = 1;
 const LIGHTING_FINE = 50;
+/** A tenth of what a room is bought for. */
+const FARE = 10;
 
 /** What taking a match on floor `n` costs, in whole cubles, its matchbox included. */
 export const matchPriceOf = (n: number): number => appreciated(MATCH_PRICE, n);
 
 /** What setting a mannequin alight on floor `n` costs, in whole cubles. */
 export const fineOf = (n: number): number => appreciated(LIGHTING_FINE, n);
+
+/** What going to a room of one's own on floor `n` costs, in whole cubles, wherever from. */
+export const fareOf = (n: number): number => appreciated(FARE, n);

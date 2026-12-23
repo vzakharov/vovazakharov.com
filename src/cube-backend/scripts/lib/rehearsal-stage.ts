@@ -3,7 +3,7 @@ import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { z } from 'zod';
 
-import type { Location, News } from '@/cube/shared/backend-protocol';
+import type { Location } from '@/cube/shared/backend-protocol';
 import { themeOf } from '@/cube/entities/theme';
 import type { Pose } from '@/cube/entities/world';
 import { matchboxIn } from '@/cube/features/decor';
@@ -12,28 +12,20 @@ import type { Living } from '@/cube/features/sound';
 
 import type { Life } from '@/cube-backend/features/beings';
 
+import { newsOf, once, say } from './rehearsal-cues';
 import { eyeBy, nthIn, settingsOf } from './rehearsal-places';
 import type { Clocked, PlayerPage, Rig } from './rehearsal-rig';
 
 import { flag } from '@/kernel/scripts/lib/argv';
-import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 
 const FRAMES = path.resolve(REPO_ROOT, flag('out') ?? 'tmp/cube/rehearsal');
 export const FLOOR = Number(flag('floor') ?? '20');
-export const FROM = Date.UTC(2026, 11, 23, 12);
 
 /** How fast the clock goes in a scene, against the machine's. */
 export const SLOWLY = 0.1;
 
-/** How long a scene is given to come to what it is about, on the machine's clock. */
-const SCENE_MS = 180_000;
-
-export const say = (line: string): void => {
-  process.stdout.write(`${line}\n`);
-};
-
-export const settings = await settingsOf(FLOOR, 40);
+const settings = await settingsOf(FLOOR, 40);
 
 /** When the course a being is on ends. */
 export const courseEnd = ({ plan }: Life): number =>
@@ -43,18 +35,6 @@ export const courseEnd = ({ plan }: Life): number =>
 export const isStandingBy = (life: Life): boolean =>
   life.being.state === 'hunting' &&
   courseEnd(life) - life.plan.course.starts > 3_600_000;
-
-/** All `page` has heard of one kind of news. */
-export async function newsOf<Kind extends News['news']>(
-  page: PlayerPage,
-  kind: Kind,
-) {
-  const heard = await page.heard();
-  return heard.filter(
-    (said): said is Extract<News, { news: Kind }> =>
-      'news' in said && said.news === kind,
-  );
-}
 
 type Seen = Living & { pose: Location };
 
@@ -67,14 +47,6 @@ export async function beingSeenBy(page: PlayerPage): Promise<Seen | null> {
   const { pose, being } = last;
   return pose === null || being === undefined ? null : { pose, being };
 }
-
-/** Resolves once `isSo`, or fails with `missing`. */
-export const once = async (
-  isSo: () => Promise<boolean>,
-  missing: string,
-): Promise<void> => {
-  await poll(isSo, { timeoutMs: SCENE_MS, everyMs: 50, missing });
-};
 
 /** What the scenes are told with: the rig, and a camera numbering its frames. */
 export type Stage = Rig & {

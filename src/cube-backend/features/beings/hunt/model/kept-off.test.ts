@@ -224,7 +224,7 @@ describe('a lit match', () => {
       assert.equal(stage.deaths.length, 0);
       const { pose } = seen(stage);
       assert.ok(Math.cos(pose.yaw - headingTo(pose, at)) > 0, 'faces them');
-      fidgeted(stage, at, lit + BURNS, lit + BURNS + 20_000);
+      fidgeted(stage, at, lit + BURNS, lit + BURNS + 21_000);
       assert.equal(stage.deaths.length, 1);
     }
   });
@@ -264,6 +264,20 @@ describe('a lit match', () => {
       fidgeted(stage, quarry, NOW + 30_000, NOW + 59_000);
       assert.equal(stage.deaths.length, 0);
       assert.equal(seen(stage).pose.u, pose.u, 'stands');
+    }
+  });
+
+  it('is feared on by one brought back from its row, though the world forgot the strike', () => {
+    for (const walk of WALKS) {
+      const quarry = standsIn(roomOf(walk, 2));
+      const burns = NOW + 60_000;
+      const stage = staged([
+        { ...hunterAt(standsIn(walk.from), quarry), burns },
+      ]);
+      fidgeted(stage, quarry, NOW, burns - 1000);
+      assert.equal(stage.deaths.length, 0);
+      fidgeted(stage, quarry, burns, burns + 30_000);
+      assert.equal(stage.deaths.length, 1);
     }
   });
 

@@ -20,18 +20,15 @@ import assert from 'node:assert/strict';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { type Facing, type Room, roomAt, roomKey } from '@/cube/entities/world';
 
+import { FROM, newsOf, once, say } from './lib/rehearsal-cues';
 import { eyeBefore, eyeBy, eyeOn, walkFrom } from './lib/rehearsal-places';
 import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
 import {
   beingSeenBy,
   courseEnd,
-  FROM,
   isStandingBy,
   lit,
-  newsOf,
-  once,
   onTo,
-  say,
   SLOWLY,
   stageOf,
 } from './lib/rehearsal-stage';
