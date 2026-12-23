@@ -8,23 +8,27 @@
     wires from left to right. An orange spark, labeled you, is in the air over a
     black spike, and a blue one, labeled another racer, rides ahead in the lower
     half.}
-  \caption{The track, as the demo draws it for print. Everything moves from left
-    to right. A neuron's ring shows how close it is to firing, and the dot inside
-    shows which kind of spike it will send, white or black. Neurons that fire
-    often are drawn larger, and wires that carry a lot are drawn darker. A spike
-    outlined in purple is about to hit you.}
+  \caption{The track, as the demo draws it. Everything moves from left to right.
+    Circles are neurons: a ring shows how close one is to firing, and the dot
+    inside which kind of spike it will send, white (plus) or black (minus).
+    Neurons that fire often are drawn larger, and wires that carry many spikes
+    darker. The orange spark is you, and a spike outlined in purple is about to
+    hit you.}
   \label{fig:track}
 \end{figure}
 
 A demo runs in the browser at \url{https://vovazakharov.com/tsim-demo}. This
-section describes its rules, and then says which of them come from the network.
+section describes the rules as the demo plays them, and then says which of them
+come from the model.
 
 \paragraph{A race is a sentence.}
-It opens with ``There's something inside me.'' A run crosses the network once,
-from the first layer to the last (Figure~\ref{fig:track}), and ends at a word.
-The first racer across puts that word in the sky and starts the next run, on the
+It opens with ``There's something inside me''. Each \emph{run}, a crossing of the
+network from the first layer to the last (Figure~\ref{fig:track}), adds one word
+to it. The first racer across adds that word and starts the next run, on the
 longer sentence. Whoever is still on the way finishes the run they are on, and
-joins the newest one at its start. The race is over at a full stop.
+joins the newest one at its start. The race is over when the word added is a full
+stop. The design gives the race to whoever added the most words; the demo keeps
+no such score, and only counts each racer's finished runs.
 
 \begin{figure}[t]
   \centering
@@ -41,19 +45,21 @@ joins the newest one at its start. The race is over at a full stop.
 \end{figure}
 
 \paragraph{A neuron is a ferry.}
-You wait at each neuron until enough spikes have come in
-(Figure~\ref{fig:riding}, left). White ones fill its ring and black ones empty
-it. When the ring is full, the neuron fires a train of one to three spikes down
-every wire at once, and you leave right behind them, on the wire of your choice.
-If a neuron will not fill, you can ride back and pick another way.
+Like a ferry that leaves only once it is full, a neuron holds you until enough
+has arrived. You wait at it while spikes come in (Figure~\ref{fig:riding}, left).
+White ones fill its ring and black ones empty it. When the ring is full, the
+neuron fires, sending a train of one to three spikes down every wire at once, and
+you leave right behind them, on the wire of your choice. If a neuron will not
+fill, you can ride back and pick another way.
 
 \paragraph{Spikes are in your way and on your side.}
-You ride about twice as fast as they do. Running into one slows you down, and
-you can jump over it. A white spike you jump over is caught in your wake and
-helps to fill the next ring (Figure~\ref{fig:riding}, right), so overtaking pays.
-The neuron gets the same spikes it would have got, only sooner. A black spike
-stays behind, unless you leave through a neuron that sends black, in which case
-its train arrives with you and empties the ring you wait at.
+You ride about twice as fast as they do. Running into one slows you down, and you
+can jump over it. A white spike you jump over is caught in your wake: it arrives
+with you and helps to fill the next ring (Figure~\ref{fig:riding}, right), so
+overtaking pays. The neuron gets the same spikes it would have got anyway, only
+sooner. A black spike you jump over is simply left behind. The exception is the
+train you leave on: a neuron that sends black sends you off with black spikes,
+which arrive with you and empty the ring you are about to wait on.
 
 \begin{figure}[t]
   \centering
@@ -68,30 +74,41 @@ its train arrives with you and empties the ring you wait at.
 \end{figure}
 
 \paragraph{Racers write, and racers teach.}
-You see the words only when you get near them (Figure~\ref{fig:words}). A likely
-one is easy to reach, and a full stop is often out of the way, which matters to
-a leader who wants the race to end. Each finished run, whoever finishes it and
-however late, makes the neurons it came through fire a little more often from
-then on. A racer twice as fast teaches twice as often.
+At the far end of a run are the words to choose from, the few the model finds
+likeliest at this point, and you see them only as you get near
+(Figure~\ref{fig:words}). A likely one is easy to reach, and a full stop is often
+out of the way, which matters to a racer who is ahead and wants the race to end.
+Each finished run, whoever finishes it and however late, changes the neurons it
+passed, so that each fires a little more often from then on. We call one neuron's
+change a \emph{lesson}. A racer twice as fast teaches twice as often.
+
+\paragraph{The network resists.}
+Within a run, the traffic stands in your way: running into a spike slows you
+down, and black spikes keep emptying the rings you wait on. Across runs, the
+network's habits shift towards whatever has won, so a route that served you well
+is busier the next time you try it. The design wants that crowding to end in a
+closed road. Our simulations show how the crowding builds up, but the demo closes
+nothing yet.
 
 \paragraph{What is real.}
-The words and their chances come from the model, worked out in advance. In the
-demo the rest is a sketch: six neurons in each layer, wires drawn from a random
-number, traffic that follows the rules above, a single opponent played by the
-computer, and a brain that slowly forgets and starts every race afresh. Of the
-rules, these follow the network we measure below: there are two kinds of spike
-that cancel out, spikes move one step at a time, a neuron fires once enough have
-arrived, busy neurons fire several times in a row, and which routes are busy
-shifts with use. These we made up:
+The words and their chances come from the model, worked out in advance.
+Everything else in the demo is a sketch of it: six neurons in each layer where the
+model has 3,072, wires drawn at random, traffic that follows the rules above, a
+single opponent played by the computer, and a brain that slowly forgets and
+starts each race afresh. Of the rules, these follow the model we measure below:
+there are two kinds of spike that cancel each other, spikes move one step at a
+time, a neuron fires once enough have arrived, busy neurons fire several times in
+a row, and which routes are busy changes with use. These we made up:
 \begin{itemize}
-  \item A racer. No spike survives a neuron, chooses its way out, overtakes the
-    others or turns back. Real ones end at the neuron they reach, and fresh ones
-    leave on every wire.
+  \item A racer. No spike survives a neuron, chooses its way out, overtakes other
+    spikes or turns back. In the model a spike ends at the neuron it reaches, and
+    that neuron sends new ones down every wire.
   \item Collisions. Spikes pass each other without noticing.
-  \item White always fills and black always empties. In the network a connection
-    has a sign of its own, and enough minus spikes can make a neuron fire.
-  \item How rare black is: about one neuron in seven sends it, where
-    in the network half of all spikes are minus.
-  \item A neuron that has long been silent fills more easily and shrugs off black.
-    Without that, parts of so small a net go silent for good.
+  \item White always fills and black always empties. In the model each connection
+    has a sign of its own, which can turn a plus spike into a minus one, so enough
+    minus spikes can also make a neuron fire.
+  \item How rare black is: about one neuron in seven sends it in the demo, whereas
+    in the model half of all spikes are minus.
+  \item A neuron that has long been silent fills more easily and ignores black.
+    Without that, parts of so small a network go silent for good.
 \end{itemize}

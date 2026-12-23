@@ -1,19 +1,25 @@
 \begin{abstract}
-  We describe a game in which players race through a language model while it
-  thinks. The model, Gemma 3 270M, is converted so that its neurons exchange
-  spikes, and the players are extra ones. Whoever crosses the network first
-  decides the next word of a sentence that starts ``There's something inside
-  me.'' Every finished run also strengthens the way it took, and the model is
-  never reset. We test in simulation whether such a brain gives a game its
-  traffic, how far racers can steer it, and how long it goes on making sense. A
-  word takes about 107,000 spikes, half of them canceling the other half. A median of
-  3.5 well-placed extra spikes is enough to turn it into the runner-up, while
-  10,000 random ones change it in 38 cases out of 120. After 160 words of
-  lessons from 300 aimless racers the model is nearly as good as new. A single
-  team that aims well ruins it in the same time. A route raced on every word keeps
-  getting busier, and the harm to the model's speech follows how busy the route
-  is and hardly depends on the learning rate. That suggests protecting the model
-  by letting crowded routes close. A playable demo on a simplified net does not
-  do so yet, since bots that follow the crowd in it are the fastest. No person has
-  raced the real model so far.
+  The idea is a game in which playing changes the weights of a neural network,
+  while the network resists. The network here is a small language model, Gemma 3
+  270M, converted so that its artificial neurons signal in spikes, short pulses
+  like a brain's. Each player is an intruder, one extra spike racing through the
+  model's layers, and the first across picks the next word of a sentence that
+  starts ``There's something inside me''. Every finished run then changes the
+  weights of the neurons it passed, so that the model leans that way more
+  readily. What pushes back is the model's own traffic: its spikes get in a
+  racer's way, and a route used again and again grows crowded. We test in
+  simulation how much traffic there is, how far intruders can change what the
+  model says, and how much of that it withstands. A word takes about 107,000
+  spikes, half of them canceling the other half. A median of 3.5 well-placed
+  extra ones makes the model say its second-choice word instead, while 10,000
+  placed at random change the word in only 38 trials out of 120. After 160 words of 300 racers
+  who care only about being first, the model still predicts ordinary text almost
+  as well as before, but one team steering it towards words of its choosing
+  ruins it in the same number of words. Racing one chain of neurons over and
+  over makes those neurons fire more and more, and the busier they get, the
+  worse the model writes, whether the weights got there in big steps or small
+  ones. Stopping racers from getting through a route that has grown too busy
+  could therefore be how the model fights back. Our playable demo, on a small
+  made-up network, does not do that yet: there the busiest way across is still
+  the fastest. No person has raced the real model so far.
 \end{abstract}

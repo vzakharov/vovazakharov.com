@@ -1,13 +1,16 @@
 \section{Setup}
 
-The experiments below are run on the real model, outside the demo. The section on
-the use of AI at the end describes how they were designed, run and checked.
+The experiments below are run on the model itself, outside the demo. The section
+on the use of AI at the end describes how they were designed, run and checked.
+Two words are used loosely. A \emph{word} is what the model calls a token, which
+can also be a punctuation mark or a piece of a word, and a \emph{place} is a point
+in a text where the model is about to choose the next one.
 
 \paragraph{The brain.}
-We use Gemma 3 270M \citep{gemma2025}, a model of 18 layers small enough to
-rerun for every word on an ordinary computer. Each of its 2,048 MLP neurons and
-1,024 attention output channels per layer becomes a \emph{unit}, 55,296 in all,
-that communicates in signed spikes. Let $a$ be a unit's activity, $r$ its mean
+We use Gemma 3 270M \citep{gemma2025}, a model of 18 layers small enough to rerun
+for every word on an ordinary computer. Each of its 2,048 MLP neurons and 1,024
+attention output channels per layer becomes a \emph{unit}, 55,296 in all, that
+communicates in signed spikes. Let $a$ be a unit's activity, $r$ its mean
 activity on ordinary text, and $\theta$ the size of one spike, set so that the
 99.9th percentile of $|a-r|$ is 15 spikes. The unit sends
 \begin{equation}
@@ -15,54 +18,59 @@ activity on ordinary text, and $\theta$ the size of one spike, set so that the
 \end{equation}
 spikes, plus or minus, and everything downstream takes its activity to be
 $r + \theta n$. The arithmetic between units (attention weights, normalization,
-the softmax) stays ordinary. The opening token is left as it is, because its
-activations run far past all others and no race is run on it. The resting levels
-and spike sizes come from five passages of the raw WikiText-2 test split
-\citep{merity2016}, kept apart from the ones we measure on, except that one of the
-40 places where we test steering falls inside them.
+the softmax) stays ordinary. The first token, which only marks the start of a
+text, is left as it is, because its activations run far past all others and no
+racer ever runs on it. The resting levels and spike sizes come from five passages
+of the raw WikiText-2 test split \citep{merity2016}, kept apart from the ones we
+measure on, except that one of the 40 places where we test steering falls inside
+them.
 
 \paragraph{The clock.}
-Counts say how many spikes a word takes, and nothing of when they travel. In the
-timed runs every unit recomputes $n$ at every tick from what had been sent up to
-the tick before, and sends at most one spike toward it. It does so either as soon
-as it is half a spike behind, which is ordinary rounding, or once it is a whole
-spike behind. A run starts from silence or from the counts on which the previous
-word had settled. All earlier words are taken as finished.
+Counting spikes says how many a word takes, but nothing of when they travel. In
+the timed runs, time passes in ticks. At every tick each unit recomputes its $n$,
+now a target, from what had reached it up to the tick before, and sends at most
+one spike towards that target. It does so either as soon as it is half a spike
+behind, which is ordinary rounding, or only once it is a whole spike behind. For
+each word the network starts either from silence or from the counts on which the
+previous word had settled. All earlier words are taken as finished.
 
 \paragraph{Racers.}
-In the real network the \emph{gates} are its MLP neurons, and a racer crosses one
-per layer. A racer's push is a small extra charge. It tips a gate that was close to
-sending one more spike, plus or minus, and does nothing to one that was not. We
-use three kinds.
+In the model, the neurons a racer passes are its MLP neurons, which we call
+\emph{gates}, one per layer. A racer's push is a small extra charge at a gate. It
+tips a gate that was close to sending one more spike, plus or minus, and does
+nothing to one that was not. We simulate three kinds.
 \begin{itemize}
-  \item \textbf{Well-aimed teams} know what they want. We take the gradient of the
-    target word's lead over the likeliest word with respect to every unit's spike
-    count, and add spikes where it is largest, a fifth more at a time,
-    recomputing the gradient after each step.
-  \item \textbf{Ordinary racers} know nothing about words. In each layer each of
-    300 racers picks a gate at random, preferring those close to sending a spike
-    and those worn by earlier runs. A racer supplies 4\% of a spike, so a gate
-    opens when enough of them have picked it. A third of them need two words'
-    time for a run, and a third need three.
-  \item \textbf{Blind spikes} are dropped on random units with random signs, as a
+  \item \textbf{Well-aimed teams} know which word they want. We take the gradient
+    of that word's lead over the likeliest word with respect to every unit's spike
+    count, and add spikes where it is largest, growing their number by a fifth at
+    each step and recomputing the gradient, until the wanted word is the
+    likeliest.
+  \item \textbf{Aimless racers} know nothing about words and only want to get
+    across. In each layer each of 300 picks a gate at random, preferring gates
+    that are close to sending a spike and those that earlier lessons have
+    strengthened. A racer supplies 4\% of a spike, so a gate opens when enough of
+    them have picked it. A third of them need two words' time for one run, and a
+    third need three, so they teach less often.
+  \item \textbf{Random spikes} are added to random units with random signs, as a
     control.
 \end{itemize}
 
 \paragraph{Learning.}
-After each run, the gates its racers came through adjust their own incoming
-weights. If $x$ is the input a gate has just seen, the weights move along $x$ by
-the step that would make the same input send $\eta$ of a spike more of the same
-kind. The step is damped at gates that barely respond to their input. The weights
-are then scaled back to their original length, so a gate learns a direction
-without growing louder, in the spirit of Oja's rule \citep{oja1982}. The rule uses
-nothing but the gate's own input and state. Nobody passes back an error, and
-nothing pulls the weights toward what they used to be. We set $\eta$ by hand, to
-0.3 and to 0.1.
+After a run, every gate its racers came through gets one lesson: it adjusts its
+own incoming weights. If $x$ is the input the gate has just seen, the weights move
+along $x$ by the step that would make the same input send $\eta$ of a spike more
+of the same kind, and $\eta$, the learning rate, sets how big each lesson is. The
+step is damped at gates that barely respond to their input. The weights are then
+scaled back to their original length, so a gate learns a direction without growing
+louder, in the spirit of Oja's rule \citep{oja1982}. The rule uses nothing but the
+gate's own input and state. Nobody passes back an error, and nothing pulls the
+weights back to where they started. We set $\eta$ by hand, to 0.3 and to 0.1.
 
 \paragraph{Measurement.}
-To see what is left of the model's speech, we take its surprise, in bits per
-character, on three held-out passages of WikiText-2 that nobody races on, and let
-it continue the opening phrase with its likeliest words. Before any learning, the
-spiking model scores 1.07 bits per character where the original scores 1.03, and
-picks the same next token 84\% of the time. A lap in the experiments is one word.
-After ten words the phrase starts over, and the weights stay as they are.
+To see how well the model still writes after racing, we take its \emph{surprise},
+in bits per character, at three held-out passages of WikiText-2 that nobody races
+on: the higher, the worse it predicts. We also let it continue the opening phrase
+with its likeliest words. Before any learning, the spiking model scores 1.07 bits
+per character where the original scores 1.03, and picks the same next token 84\%
+of the time. When racers teach the model, as in the game, each run adds one word.
+After ten words the sentence starts over, and the weights stay as they are.

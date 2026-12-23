@@ -70,7 +70,7 @@ export function RealOrMadeUp() {
         spikes. So your lessons change this sketch’s traffic but not its words,
         and every race starts afresh. The paper{' '}
         <a href={PAPER}>There’s Something Inside Me</a> measures what a spiking
-        model does when it’s raced through and never reset.
+        model does when intruders race through it and change its weights.
       </p>
     </section>
   );

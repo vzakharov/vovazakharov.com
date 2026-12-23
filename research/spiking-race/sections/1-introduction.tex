@@ -1,47 +1,60 @@
 \section{Introduction}
 
 Imagine that a thought is a place, and that you are in it without permission. You
-are one extra spike in somebody's brain, moving at speed, with everyone else's
-spikes in your way. If you reach the far side first, the brain says the word you
-came out at. It opens with ``There's something inside me,'' and it is right.
+are an intruder in somebody's brain: one extra spike, one of the short pulses
+that neurons send each other, racing through with the brain's own spikes in your
+way. Get to the far side first, and the brain says the word you arrived at. The
+sentence you are writing starts ``There's something inside me'', and it is right.
 
-The brain here is a language model small enough to run on a laptop, converted so
-that its neurons exchange spikes. Players race through it from the first layer to
-the last, one word per run. Together they write its sentences, mostly without
-meaning to, because what each of them wants is to be first. And every finished
-run leaves the connections it used a little stronger. There is one brain for
-everybody and it is never reset, so what it says next year depends on where
-people raced this year.
+The idea behind the game is that playing it should change a neural network's
+weights, while the network resists. Our network is a language model small enough
+to run on a laptop. A language model writes one word at a time: it passes the
+text so far up through a stack of layers of artificial neurons, and out of the
+top comes a guess at which word comes next. We convert one so that its neurons
+signal in spikes. In the game, players race through it, from the first layer to
+the last, once for every word. What each of them wants is to be first, so together
+they write its sentences, mostly without meaning to. Every finished run also
+changes the weights of the neurons it passed, so that they fire that way a little
+more readily. There is one model for all players, and it keeps what it learns, so
+what it says next year depends on where people raced this year.
 
-That makes for a game with an unusual opponent, and it raises three questions
-that can be tested before anybody builds the whole thing. Does a language model
-turned into spikes have traffic one could race in? How much can a racer, or a
-crowd of them, change what it says? And how long does it keep talking if it
-learns from every run and forgets nothing on purpose? We test them in simulation
-on Gemma 3 270M, and describe the rules of the game, which can be played as a
-\href{https://vovazakharov.com/tsim-demo}{browser demo} on a simplified net. Six
-findings stand out.
+The network resists with what it already has. Its spikes are in a racer's way,
+some of them drain the very neuron a racer is waiting on, and a route that keeps
+winning grows more crowded, which should close it to whoever found it.
+
+That raises three questions that can be tested before anybody builds the whole
+thing. Is there enough traffic inside such a model to race through? How much can
+a racer, or a crowd of them, change what it says? And how long does it keep
+writing sensibly while racers change its weights? We test them in simulation on
+Gemma 3 270M. We also describe the rules of the game and offer a
+\href{https://vovazakharov.com/tsim-demo}{browser demo}, which runs on a small
+made-up network rather than on the model. Six findings stand out.
 
 \begin{itemize}
   \item \textbf{There is traffic, and half of it cancels the other half.} One word
-    takes about 107,000 spikes, as many minus as plus. On a clock it takes half as
-    many again, because neurons overshoot and take spikes back.
-  \item \textbf{A few spikes in the right place change the word.} The runner-up word
-    wins with a median of 3.5 extra spikes, fewer than one racer crosses gates in a
-    single run. Ten thousand spikes dropped at random changed the word in 38 places
-    out of 120.
-  \item \textbf{You cannot end a sentence just anywhere.} Forcing a full stop took no
-    spikes at all after ``wants to run away'' and 181 after ``There's something
-    inside me that.'' Grammar decides when the way out is open.
-  \item \textbf{An aimless crowd is harmless, a team is not.} After 160 words of 300
-    aimless racers teaching it, the model speaks nearly as well as before. One team
-    that aims well and wants a different word every time ruins its speech in the
-    same number of words.
-  \item \textbf{Damage follows traffic.} A silent route raced on every word grows
-    busier every time. What this does to the model's speech depends on how
-    busy the route has become, and hardly on how fast it got there. That suggests
-    a brake for the game: let crowded routes close.
-  \item \textbf{The demo does not have that brake yet.} Bots that always head for
-    the busiest neuron and dodge every spike finish a word in 40 seconds, against
-    59 for equally nimble ones that avoid the crowd. Following the crowd pays, which is the wrong way round.
+    takes about 107,000 spikes, half of them plus and half minus, and the two
+    kinds cancel where they meet. If we also simulate when each spike is sent, the
+    total grows by half again, because neurons send too many and then send
+    opposite ones to take them back.
+  \item \textbf{A few spikes in the right place change the word.} A median of 3.5
+    extra spikes makes the model say its second choice instead of its first, fewer
+    than the 18 neurons a racer passes in one run, one per layer. Ten thousand
+    spikes dropped at random changed the word in 38 trials out of 120.
+  \item \textbf{You cannot end a sentence just anywhere.} A race ends when the
+    model writes a full stop. After ``wants to run away'' it would write one by
+    itself, while after ``There's something inside me that'' forcing one takes 181
+    extra spikes. Grammar decides when the way out is open.
+  \item \textbf{A crowd does little harm, a team a lot.} After 160 words written
+    by 300 racers who care only about being first, the model speaks nearly as well
+    as before. One team that aims well and wants a different word every time ruins
+    its speech in the same number of words.
+  \item \textbf{Racing one route over and over harms the model.} A route is a
+    chain of neurons, one in each layer. A route that starts out silent, raced on
+    every word, fires more every time, and the damage to the model's writing depends on how
+    much it fires, hardly on how fast it got there. So the model could fight back
+    by shutting a route that has grown too busy.
+  \item \textbf{The demo does not fight back that way yet.} In it, computer
+    players that always head for the busiest neuron and jump over every spike
+    finish a word in 40 seconds, while equally nimble ones that steer clear of the
+    busy neurons take 59. Heading into traffic pays, which is the wrong way round.
 \end{itemize}
