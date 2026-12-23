@@ -1,7 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
+import type { WithColumn, WithSource } from '@/kernel/shared/typings';
 
 import { clamp } from '@/scene/shared/lib/ease';
-import type { WithColumn, WithSource } from '@/scene/shared/lib/plane';
 
 import { TICK } from '../config/settings';
 import { most, sure } from './chance';

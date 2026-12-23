@@ -1,9 +1,6 @@
-import type {
-  Point,
-  WithAlong,
-  WithColumn,
-  WithSpeed,
-} from '@/scene/shared/lib/plane';
+import type { WithColumn, WithSpeed } from '@/kernel/shared/typings';
+
+import type { Point, WithAlong } from '@/scene/shared/lib/plane';
 
 import type { Frame } from './frame';
 import type { Net, Wire, WithStrands, Worn } from './net';

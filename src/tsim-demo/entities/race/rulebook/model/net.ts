@@ -1,5 +1,7 @@
+import type { WithSource } from '@/kernel/shared/typings';
+
 import { clamp } from '@/scene/shared/lib/ease';
-import type { Point, WithSource } from '@/scene/shared/lib/plane';
+import type { Point } from '@/scene/shared/lib/plane';
 
 import { LAYERS, NEURONS } from '../config/settings';
 import { sure } from './chance';

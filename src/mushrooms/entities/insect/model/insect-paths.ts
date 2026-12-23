@@ -6,7 +6,9 @@
  * and turns its heading no faster than a body can follow.
  */
 
-import type { Point, WithSpeed } from '@/scene/shared/lib/plane';
+import type { WithSpeed } from '@/kernel/shared/typings';
+
+import type { Point } from '@/scene/shared/lib/plane';
 
 import type { Phased } from '@/mushrooms/shared/lib/motion';
 

@@ -1,4 +1,6 @@
-import type { Point, WithSource } from '@/scene/shared/lib/plane';
+import type { WithSource } from '@/kernel/shared/typings';
+
+import type { Point } from '@/scene/shared/lib/plane';
 
 import type { Looking, TapTimed } from '@/mushrooms/shared/lib/motion';
 import {

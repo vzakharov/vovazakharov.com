@@ -1,4 +1,4 @@
-import type { WithColumn } from '@/scene/shared/lib/plane';
+import type { WithColumn } from '@/kernel/shared/typings';
 
 import {
   at,
