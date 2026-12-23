@@ -26,9 +26,15 @@ function begun(ashore: Start['ashore']) {
   const outside = walkOutside(ashore, {
     now: () => ms,
     woken: () => woken,
-    sounded: () => undefined,
-    awoke: () => told.push('awoke'),
-    climbedIn: () => told.push('climbed in'),
+    sounded: (cues) => {
+      if (cues.some(({ cue }) => cue === 'say')) told.push('said');
+    },
+    awoke: () => {
+      told.push('awoke');
+    },
+    climbedIn: () => {
+      told.push('climbed in');
+    },
     out: (way, isFree) => {
       const now = `${way ?? 'nothing'}, ${isFree ? 'free' : 'held'}`;
       if (told.at(-1) !== now) told.push(now);
@@ -71,7 +77,7 @@ const past = ((): Player => {
     { x, y: y - 1n },
   ]
     .map((room) => ({ ...player.pose, ...room }))
-    .find(isPastSill);
+    .find((pose) => isPastSill(pose));
   assert.ok(beyond !== undefined);
   return { ...player, pose: beyond };
 })();
@@ -89,6 +95,8 @@ describe('walkOutside', () => {
     );
     assert.deepEqual(told, [
       'wake, held',
+      'nothing, held',
+      'said',
       'nothing, held',
       'awoke',
       'nothing, free',

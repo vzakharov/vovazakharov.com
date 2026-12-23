@@ -11,16 +11,16 @@ import {
   shutSides,
   sideAt,
 } from '../../solid';
-import { pick } from '../lib/pick';
 import {
   type Act,
   heard,
   NOTHING,
+  pick,
   type Ringing,
   type Run,
   shown,
   sounding,
-} from './staging';
+} from '../../staging';
 
 const PHONE_PAINTS = [0x8a_1f_1a, 0xc8_c0_a8, 0x12_12_14] as const;
 

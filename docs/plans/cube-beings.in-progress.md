@@ -237,7 +237,7 @@ So five sessions at once, and a builder may start subagents. `death` and
 | world, ledger    | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `b75320f12`; ledger handed out                      |
 | brain, rehearsal | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | merged at `ba53a7722`; rehearsal handed out                   |
 | looks, death     | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | merged at `d943618bb`; death handed out                       |
-| hands            | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `405918cd0`; looking at its frames                  |
+| hands            | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `6b308f461`; finished                               |
 | sound            | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | merged at `895c6079d`; the phone that can be answered to come |
 
 ## DRY notes
@@ -269,6 +269,6 @@ So five sessions at once, and a builder may start subagents. `death` and
   them, the server holding them dead.
 - Left: the island (second wave), the board's zones for accounts and presence,
   `src/cube/CLAUDE.md`'s rules on what changes the world, the vet, the PR.
-- `check:masd` is red on `happenings/act`, which waits for his word on a
+- `check:masd` is red on `happenings/staging`, which waits for his word on a
   `masd-disable promotion` marker.
 - The muthur sync offer (one commit behind) has not been made yet.

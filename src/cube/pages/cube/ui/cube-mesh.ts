@@ -53,6 +53,7 @@ import {
   withOpen,
 } from '@/cube/entities/world';
 import { furnish, matchboxIn } from '@/cube/features/decor';
+import type { NearPortals } from '@/cube/features/happenings';
 
 import type COPY from '../config/messages/en.json';
 import { FAR } from '../lib/camera';
@@ -81,13 +82,16 @@ type SignOf = (room: Room) => Sign | null;
  * the scene has not resolved it yet: its sign, where a matchbox lies in
  * it, taken or not, and its setting.
  */
-export type Known = {
+type KnownOfRooms = {
   signOf: SignOf;
   lyingIn: (room: Room) => Lying | null;
   settingOf: (room: Room) => Setting | null;
 };
 
-export const NOTHING_KNOWN: Known = {
+/** What a frame knows: of its rooms, and which portals are near them. */
+export type Known = KnownOfRooms & NearPortals;
+
+export const NOTHING_KNOWN: KnownOfRooms = {
   signOf: () => null,
   lyingIn: () => null,
   settingOf: () => null,
@@ -111,7 +115,7 @@ export type RoomsInView = { rooms: Rooms };
  * happenings it shows.
  */
 export type Mesh = RoomsInView &
-  Known & {
+  KnownOfRooms & {
     faces: (taken: InRoomOf | null, finds: Finds) => Scenery;
     stood: (moving: readonly Quad[]) => Scenery;
     leaf: (door: Ajar | null) => Quad[];

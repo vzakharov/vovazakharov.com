@@ -24,7 +24,7 @@ const matchbox: Find = {
   yaw: 0.4,
   as: 'matchbox',
 };
-const feet: Vec3 = [0.35, 0, 0.5];
+const chest: Vec3 = [0.35, 0.235, 0.5];
 
 const beside = standingAt({
   ...room,
@@ -71,7 +71,7 @@ const withMatch: Around = {
   ...NONE_AROUND,
   find: { ...matchbox, as: 'match' },
 };
-const withMannequin: Around = { ...NONE_AROUND, feet };
+const withMannequin: Around = { ...NONE_AROUND, chest };
 
 describe('taking a find', () => {
   it('waits with its hand on the box for the world, then has it', () => {

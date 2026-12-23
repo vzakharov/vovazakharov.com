@@ -10,8 +10,14 @@ import {
   SIDES,
   spot,
 } from '../../solid';
-import { pick } from '../lib/pick';
-import { type Act, NOTHING, shown, sounding, type Staging } from './staging';
+import {
+  type Act,
+  NOTHING,
+  pick,
+  shown,
+  sounding,
+  type Staging,
+} from '../../staging';
 
 /** How far over the floor a shadow lies: clear of the floor's own face. */
 const SHADE_LIFT = 0.0015;

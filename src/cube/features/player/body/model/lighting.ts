@@ -15,22 +15,17 @@ const CARRY_TIME = 0.6;
 /** Seconds the flame is held to the mannequin at the least, answered or not. */
 const HELD_TO = 0.5;
 
-/** How high on a mannequin the flame is put, and how far this side of its middle. */
-const CHEST = { up: 0.235, off: 0.03 };
+/** How far short of the mannequin the flame is held, in room sides. */
+const SHORT = 0.008;
 
 /**
- * The `player` putting its match to the mannequin whose feet are at `feet`,
- * once it is lit.
+ * The `player` putting its match to the mannequin a hand held out to it meets
+ * at `chest`, once the match is lit.
  */
-export function putTo(player: Player, feet: Vec3): Lighting {
+export function putTo(player: Player, chest: Vec3): Lighting {
   const { pose, match } = player;
-  const { away } = bearing(pose, footAt(feet));
-  const [east, , south] = minus(feet, [pose.u, 0, pose.v]);
-  const [u, , v] = minus(
-    feet,
-    times([east, 0, south], CHEST.off / Math.max(away, CHEST.off)),
-  );
-  const to: Vec3 = [u, CHEST.up, v];
+  const { yaw: way } = bearing(pose, footAt(chest));
+  const to = minus(chest, times([Math.cos(way), 0, Math.sin(way)], SHORT));
   const { yaw, elevation } = pose;
   return {
     ...player,

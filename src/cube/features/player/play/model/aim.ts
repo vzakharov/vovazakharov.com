@@ -32,16 +32,16 @@ export type Aim =
   | { at: 'pill' }
   | { at: 'find'; find: Find }
   | { at: 'phone' }
-  | { at: 'mannequin'; feet: Vec3 }
+  | { at: 'mannequin'; chest: Vec3 }
   | { at: 'sign' }
   | { at: 'door'; door: OpenDoor };
 
 /**
  * What a room offers the hand of what the world prices, null where it has
  * none: the matchbox or match lying in it, and the mannequin standing in it,
- * by its feet.
+ * by where on its chest a hand held out to it meets it.
  */
-export type Priceable = { find: Find | null; feet: Vec3 | null };
+export type Priceable = { find: Find | null; chest: Vec3 | null };
 
 /**
  * What a room offers the hand besides its pill and its doors: its sign too, and
@@ -52,7 +52,7 @@ export type Around = Priceable & {
   phone?: Vec3 | null;
 };
 
-export const NONE_AROUND: Around = { sign: null, find: null, feet: null };
+export const NONE_AROUND: Around = { sign: null, find: null, chest: null };
 
 /**
  * What a body can press in its room: the pill's shelf where the room has one,
@@ -70,13 +70,13 @@ const pressableWith = (
   pressable: Pressable,
 ): Pressable =>
   match === null
-    ? { ...pressable, feet: null }
+    ? { ...pressable, chest: null }
     : {
         ...pressable,
         shelf: null,
         find: null,
         phone: null,
-        feet: canLight(match) ? pressable.feet : null,
+        chest: canLight(match) ? pressable.chest : null,
       };
 
 type AimForParams = Posed & WithMatch;
@@ -99,7 +99,7 @@ const offGaze = (pose: Pose, { u, v }: InRoom): number =>
  */
 export function aimOf(
   pose: Pose,
-  { shelf, sign, find, phone = null, feet, isDoor }: Pressable,
+  { shelf, sign, find, phone = null, chest, isDoor }: Pressable,
 ): Aim | null {
   const aims: Array<{ aim: Aim; off: number }> = [];
   const touchable = (aim: Aim, at: Vec3): void => {
@@ -109,7 +109,7 @@ export function aimOf(
   if (shelf !== null) touchable({ at: 'pill' }, pillOn(shelf).centre);
   if (find !== null) touchable({ at: 'find', find }, find.at);
   if (phone !== null) touchable({ at: 'phone' }, phone);
-  if (feet !== null) touchable({ at: 'mannequin', feet }, feet);
+  if (chest !== null) touchable({ at: 'mannequin', chest }, chest);
   if (sign !== null && canPress(pose, sign)) {
     aims.push({ aim: { at: 'sign' }, off: offGaze(pose, sign.at) });
   }

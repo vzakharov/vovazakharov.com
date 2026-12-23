@@ -74,17 +74,19 @@ export type Run = Begun & {
  */
 export type PortalsNear = (room: Room) => DoorWall | null | undefined;
 
-/** What a search for the portals near a room has found. */
-export type WithPortals = { portalNear: PortalsNear };
+/** What knows the portals near rooms. */
+export type NearPortals = { portalNear: PortalsNear };
+
+/** Where an act plays: its room, and the portals near it. */
+export type Staged = NearPortals & { setting: Setting };
 
 /**
  * One act as it stands at an instant: its run, the room it plays in, on floor
- * `n`, how many seconds into the run the instant is, and the portals near.
+ * `n`, and how many seconds into the run the instant is.
  */
 export type Staging = Run &
   Floored &
-  WithPortals & {
-    setting: Setting;
+  Staged & {
     age: number;
     /** Whether the viewer has the room's phone in hand. */
     offHook?: boolean;

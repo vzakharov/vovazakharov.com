@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { roomKey, UNALTERED } from '@/cube/entities/world';
 
-import { BEGAN, settingOf } from './happenings.test-kit';
+import { BEGAN, settingOf } from '../../setting.test-kit';
 import { mannequinIn, playing } from './schedule';
 
 const FLOOR = 40;
