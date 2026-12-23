@@ -1,1 +1,1 @@
-export { type FetchFailure, fetchOk, fetchParsed } from './fetch-ok';
+export { fetchOk, fetchParsed } from './fetch-ok';
