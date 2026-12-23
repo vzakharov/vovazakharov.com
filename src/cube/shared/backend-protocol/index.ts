@@ -6,7 +6,6 @@ export {
   type Entry,
   ITEMS,
   type Ledger,
-  MATCHES_IN_BOX,
   MOUNT,
   overlaid,
   thingOf,

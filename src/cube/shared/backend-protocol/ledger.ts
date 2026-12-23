@@ -3,11 +3,11 @@ import { z } from 'zod';
 import { ROOM_KEY } from './presence';
 import { BYTES_32 } from './wire';
 
-/** What a player can carry, and spend one by one. */
-export const ITEMS = ['match'] as const;
-
-/** How many matches there are in a matchbox somebody finds. */
-export const MATCHES_IN_BOX = 100;
+/**
+ * What a player can carry. A matchbox is the first find's, to strike matches
+ * on: one is enough, and it is never spent. A match is every find's.
+ */
+export const ITEMS = ['matchbox', 'match'] as const;
 
 /** How many of each thing a player carries; a thing they are out of is left out. */
 const CARRIES = z.partialRecord(z.enum(ITEMS), z.number().int().positive());
