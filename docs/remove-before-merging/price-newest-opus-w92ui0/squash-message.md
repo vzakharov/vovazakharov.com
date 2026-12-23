@@ -15,7 +15,9 @@ roll and a race moves in fixed ticks, so a race's number and the moves
 made in it give the same spikes on every screen: a multiplayer server
 would have to send moves, never spikes. A second palette draws the game
 for print, and pnpm shoot:tsim plays named races to a chosen moment and
-saves the paper's screenshots.
+saves the paper's screenshots. It plays as the old file did, but a
+neuron now lets a waiting racer go within five and a half seconds,
+without gaining any charge, and riding back is gone.
 
 The paper, /papers/spiking-race, reruns the measurements on Gemma 3 270M
 and keeps every result with the code. Half of a word's spikes cancel the
