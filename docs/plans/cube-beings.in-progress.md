@@ -269,8 +269,13 @@ So five sessions at once, and a builder may start subagents. `death` and
 - In flight: death, ledger, rehearsal.
 - Until death lands, a player killed stands where they fell and nothing answers
   them, the server holding them dead.
-- Left: the island (second wave), the board's zones for accounts and presence,
-  `src/cube/CLAUDE.md`'s rules on what changes the world, the vet, the PR.
+- The cube board has a zone for all of it
+  (`src/cube-board/app/config/cube/beings.yaml`) and lives at
+  https://claude.ai/artifact/36hwvhrv4tJFqw8GiqGoeC, the older copy being on an
+  account this one cannot open. New frames go there as they land; its live edits
+  are folded in by `pnpm board sync` before it is updated.
+- Left: the island (second wave), the dying scene's frames on the board, the
+  vet, the PR.
 - `check:masd` is red on `happenings/staging`, which waits for his word on a
   `masd-disable promotion` marker.
 - The muthur sync offer (one commit behind) has not been made yet.
