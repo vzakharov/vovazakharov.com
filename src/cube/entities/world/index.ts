@@ -79,7 +79,7 @@ export type {
   Standing,
   WallMounted,
 } from './model/pose';
-export { fineOf, matchboxPriceOf } from './model/price';
+export { fineOf, matchPriceOf } from './model/price';
 export {
   box,
   face,
