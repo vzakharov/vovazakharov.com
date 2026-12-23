@@ -275,13 +275,14 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 
 ## What already stands for all of them
 
-- `src/cube/shared/backend-protocol/{presence,world}.ts`: `COMMAND`, `DENIALS`,
-  `PURSE`, `CHANGE`, `NEWS`, `DEATH`, `LEDGER`, `BEING` on a `PRESENCE`.
+- `src/cube/shared/backend-protocol/{presence,world,ledger}.ts`: `COMMAND`,
+  `DENIALS`, `NEWS`, `DEATH`; `ENTRY`, `Ledger`, `overlaid`; `BEING` on a
+  `PRESENCE`.
 - `src/cube/pages/cube/lib/world-link.ts`: `WorldLink`, the page's end of it
   all. `world` makes the real one; everyone else takes it, or one of its parts,
   as an argument, and tests against a stand-in.
-- `@/cube/entities/world`: `Altered` / `altered` / `UNALTERED`, `priceOf`,
-  `matchboxPriceOf`, `fineOf`.
+- `@/cube/entities/world`: `Altered` / `alteredBy` / `UNALTERED`, `Purse` /
+  `purseOf`, `priceOf`, `matchboxPriceOf`, `fineOf`.
 - `@/cube/features/happenings`: `mannequinIn` (who stands in a room now, the
   settled ones included, and the `beat` to settle them by), `showerIn`,
   `SHOWER_FLOOR`, and `happening`'s `mannequins`.
@@ -292,14 +293,15 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
   `src/cube/features/account/`, and on the page `ui/use-account.ts`,
   `account-dialog.tsx`, `sale-offer.tsx`, the socket half of `ui/visitors.ts`,
   the copy about money.
-  - The object: `LiveCube` moves to `cube-backend/app`; Drizzle tables for
-    wallets, gifts, holdings, what is carried, the change log, the last
-    whereabouts of a signed-in player and a death that waits; every command one
-    transaction. Sessions of 30 days, verified and renewed at `hello`.
+  - The object: `LiveCube` moves to `cube-backend/app`; Drizzle tables for the
+    ledger's entries, the day of the last gift, the last whereabouts of a
+    signed-in player and a death that waits; every command one transaction.
+    Sessions of 30 days, verified and renewed at `hello`.
   - 100 cubles at the first `hello` of a UTC day to a balance of 400 or less.
   - `light` checks, in this order: signed in, alive, standing in that room or
-    one next to it, `mannequinIn`, a match left, `fineOf` covered; then it takes
-    the fine and the match, logs `gone`, and calls `Beings.ignite`.
+    one next to it, `mannequinIn`, a matchbox carried, `fineOf` covered; then it
+    takes the fine, writes the room's `mannequin` entry with no beat, and calls
+    `Beings.ignite`.
   - `Rooms` carries beings on every floor and lets a page watch every floor;
     players still see each other from floor 7 and hear from floor 6.
   - The page: one socket from the walk's start, on the island too; `WorldLink`
@@ -339,14 +341,14 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
   match and the strike, the inventory's UI on the page.
 - **sound** — `src/cube/features/{sound,voice}/`, `shared/lib/acoustics.ts`. A
   source that follows a body: the scream and the fire; the shower; the strike,
-  the flare, the denial of a match that is out; the lunge's stinger; running
+  the flare, a match that does not catch; the lunge's stinger; running
   footfalls.
 - **death** — `src/cube/features/player/scene/`, `pages/cube/lib/start.ts`: the
   dying scene, the way back (nearest bought room, else the beach), a death that
   waited. Starts once `looks` has its face and `hands` is out of the player's
   files.
 - **ledger** — `GET /ledger`, the nightly workflow and `ledger` branch, baking,
-  folding, the privacy policy. Starts once `world` has its change log.
+  folding, the privacy policy. Starts once `world` keeps its entries.
 
 ## Team
 

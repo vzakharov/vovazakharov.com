@@ -4,7 +4,13 @@ export {
   encodeAddress,
   type Hatched,
 } from './model/address';
-export { type Altered, altered, UNALTERED } from './model/altered';
+export {
+  type Altered,
+  alteredBy,
+  type Purse,
+  purseOf,
+  UNALTERED,
+} from './model/altered';
 export { type Shut, shutOf } from './model/chart';
 export {
   type Ajar,

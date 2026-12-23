@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
-import type { Holdings, InRoom, SignMount } from '@/cube/entities/world';
+import type { InRoom, Purse, SignMount } from '@/cube/entities/world';
 
 /** What a player holds: their cubles, and the rooms they bought with them. */
-export type Wallet = { balance: number; holdings: Holdings };
+export type Wallet = Omit<Purse, 'carries'>;
 
 export const EMPTY_WALLET: Wallet = { balance: 0, holdings: new Map() };
 
