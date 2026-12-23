@@ -87,10 +87,10 @@ export function folded(
   };
 }
 
-/** `loop`, rendered whole at once: for a test or a script, never a frame. */
-export function whole(loop: Loop): Loop {
-  loop.render(Number.POSITIVE_INFINITY);
-  return loop;
+/** `sound`, rendered whole at once: for a test or a script, never a frame. */
+export function whole<Sound extends Rendering>(sound: Sound): Sound {
+  sound.render(Number.POSITIVE_INFINITY);
+  return sound;
 }
 
 /**

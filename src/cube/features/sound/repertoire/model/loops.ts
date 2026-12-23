@@ -47,6 +47,26 @@ export function paperFire(seed: number, rate: number): Loop {
   });
 }
 
+/** Seconds of a match burning before it comes round. */
+const MATCH_ROUND = 5;
+
+/** A match burning in the fingers: a breath of flame, and hardly a crackle. */
+export function matchFlame(seed: number, rate: number): Loop {
+  const noise = noiseOf(seed);
+  const body = filterOf('low', rate);
+  const slow = filterOf('low', rate);
+  const crisp = filterOf('high', rate);
+  let snap = 0;
+  return folded(MATCH_ROUND, FOLD, rate, () => {
+    if (chance(noise) < 1.6 / rate) snap = 0.3 + 0.5 * chance(noise);
+    snap *= Math.exp(-6.9 / (0.012 * rate));
+    const wavers = 1 + 14 * slow(noise(), 6, 0.7);
+    return (
+      1.4 * body(noise(), 380, 0.7) * wavers + crisp(noise() * snap, 2600, 0.8)
+    );
+  });
+}
+
 /** Something drops of water fall on. */
 type Struckable = Resonant & {
   /** Drops a second heard one by one. */

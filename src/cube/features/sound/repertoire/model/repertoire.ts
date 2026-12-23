@@ -3,18 +3,17 @@ import { pathHash } from '@/dice/shared/roll';
 import type { Underfoot } from '@/cube/shared/lib/acoustics';
 import type { Rendering } from '@/cube/shared/lib/rendering';
 
-import { atOnce, isWhole, piecework } from '../../dsp';
+import { atOnce, deferred, isWhole, piecework } from '../../dsp';
 import { plasticStep } from '../../steps';
-import { paperFire, waterOnBody, waterOnTile } from './loops';
-import { hiss, ignition, stinger } from './shots';
+import { matchFlame, paperFire, waterOnBody, waterOnTile } from './loops';
+import { burntDown, hiss, ignition, stinger } from './shots';
 
 /**
- * A mannequin's voice, which whoever keeps the voices gives: the `which`th of
- * the screams `seed` has in it, `screams` in all, and the sigh it is put out with.
+ * A mannequin's voice, which whoever keeps the voices gives: the scream `seed`
+ * has for each `turn`, and the sigh it is put out with.
  */
 export type Cries = {
-  screams: number;
-  scream: (seed: number, which: number) => Rendering;
+  scream: (seed: number, turn: number) => Rendering;
   relief: (seed: number) => Rendering;
 };
 
@@ -27,11 +26,12 @@ const TREADS_KEPT = 6;
 /** Milliseconds a mannequin's voice is kept after it was last heard. */
 const KEPT = 60_000;
 
-const SHOTS = { ignition, hiss, stinger } as const;
+const SHOTS = { ignition, hiss, stinger, burntDown } as const;
 const LOOPS = {
   fire: paperFire,
   tile: waterOnTile,
   body: waterOnBody,
+  match: matchFlame,
 } as const;
 
 type Sounds = Map<string, Rendering>;
@@ -74,7 +74,7 @@ export function repertoire(cries: Cries) {
   return {
     shot: (name: keyof typeof SHOTS) =>
       made(sounds, name, () =>
-        atOnce(RATE, (rate) => SHOTS[name](word(`bodies/${name}`), rate)),
+        deferred(() => SHOTS[name](word(`bodies/${name}`), RATE)),
       ),
     loop: (name: keyof typeof LOOPS) =>
       made(sounds, name, () => LOOPS[name](word(`bodies/${name}`), RATE)),
@@ -88,10 +88,18 @@ export function repertoire(cries: Cries) {
         ),
       );
     },
-    scream: (seed: number, which: number, nowMs: number) =>
-      made(saidBy(seed, nowMs), String(which), () => cries.scream(seed, which)),
+    /** The scream of a turn, that of two turns ago let go of: none comes back. */
+    scream: (seed: number, turn: number, nowMs: number) => {
+      const said = saidBy(seed, nowMs);
+      said.delete(String(turn - 2));
+      return made(said, String(turn), () =>
+        deferred(() => cries.scream(seed, turn)),
+      );
+    },
     relief: (seed: number, nowMs: number) =>
-      made(saidBy(seed, nowMs), 'relief', () => cries.relief(seed)),
+      made(saidBy(seed, nowMs), 'relief', () =>
+        deferred(() => cries.relief(seed)),
+      ),
     /** Lets go of the voices nobody has heard for a while. */
     forget: (nowMs: number) => {
       for (const [seed, { heardAt }] of voices) {

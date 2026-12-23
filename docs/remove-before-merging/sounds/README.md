@@ -5,7 +5,8 @@ direction a sound comes from and the room's echo are approximated, and the
 page's own compressor is left out. Headphones, in this order:
 
 - `scream-near.mp3` — one mannequin on fire, running round the next room.
-- `scream-voices.mp3` — three mannequins, eight seconds each: a voice apiece.
+- `scream-voices.mp3` — three mannequins, eight seconds each: a voice apiece, no
+  scream of theirs ever the same as another.
 - `fire-to-shower.mp3` — it catches, runs past, reaches the shower and is
   relieved.
 - `hunt.mp3` — **loud at 9 s.** The room's hum sinks as it nears, soft plastic
@@ -16,4 +17,5 @@ page's own compressor is left out. Headphones, in this order:
   16 s.
 - `matches.mp3` — the box slid open on its one match, a match picked up, twice;
   two strikes that fail, one that catches, blown out; the gift of the day.
+- `match.mp3` — a match struck, burning its fifteen seconds, out by itself.
 - `crowd.mp3` — sixteen on fire at once, the loudest it gets.

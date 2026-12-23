@@ -72,9 +72,9 @@ function main(): void {
   );
   const cries = mannequinCries(RATE);
   for (const seed of MANNEQUINS) {
-    const said = Array.from({ length: cries.screams }, (_, which) => ({
-      name: `scream-${padded(which + 1)}`,
-      cry: cries.scream(seed, which),
+    const said = Array.from({ length: 8 }, (_, turn) => ({
+      name: `scream-${padded(turn + 1)}`,
+      cry: cries.scream(seed, turn),
     }));
     for (const { name, cry } of [
       ...said,

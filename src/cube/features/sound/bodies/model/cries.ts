@@ -10,38 +10,20 @@ import { pathHash } from '@/dice/shared/roll';
 const TURN = 2.7;
 const FIRST_CRY = 0.3;
 
-/** A mannequin's turn to scream: which of its screams, and where in the turn. */
+/** A mannequin's turn to scream, and where in it the scream begins. */
 export type Cry = Turned & {
-  which: number;
   /** Where in the turn's spare time it begins, 0 to 1. */
   late: number;
 };
 
-/**
- * The scream the being of `seed` has for `turn`, of the `count` it has in it.
- * Neighbouring turns draw from two halves of them, and a half is gone through
- * in an order of its own each time round before any of it is heard again.
- * Every draw is the being's own, so everyone hears the same one.
- */
-export function cryAt(seed: number, turn: number, count: number): Cry {
-  const word = pathHash(String(seed));
-  const drawn = (name: string): number =>
-    word(`cry/${String(turn)}/${name}`) / 2 ** 32;
-  const half = Math.floor(count / 2);
-  const even = turn % 2 === 0;
-  const pool = even ? count - half : half;
-  const nth = Math.floor(turn / 2);
-  const round = String(Math.floor(nth / pool));
-  const order = Array.from({ length: pool }, (_, cry) => ({
-    cry,
-    drawn: word(`order/${round}/${String(even)}/${String(cry)}`),
-  })).toSorted((a, b) => a.drawn - b.drawn);
-  return {
-    turn,
-    which: 2 * (order[nth % pool]?.cry ?? 0) + (even ? 0 : 1),
-    late: turn === 0 ? 0 : drawn('late'),
-  };
-}
+/** The being of `seed`'s own `turn`, the same for everyone who hears it. */
+export const cryAt = (seed: number, turn: number): Cry => ({
+  turn,
+  late:
+    turn === 0
+      ? 0
+      : pathHash(String(seed))(`cry/${String(turn)}/late`) / 2 ** 32,
+});
 
 /** The turn it is `seconds` after the fire took. */
 export const turnAt = (seconds: number): number =>
