@@ -15,10 +15,6 @@ on:
         type: choice
         options: [preview, live]
         default: preview
-  # One-shot, to register the workflow for dispatch from this branch.
-  push:
-    branches: [claude/cube-beings-world]
-    paths: ['.github/workflows/cube-ledger.yml']
 
 permissions:
   contents: write
