@@ -19,6 +19,8 @@
 5. **Operator**, on sessions: five top-level ones at once at most, subagents fine. Then, over several turns, the rules of money and matches: the daily gift, wallets on the server and in the repo by one overlay, matches counted, a find worth one match, striking anywhere from an inventory, a match at 1 cuble. All verbatim in `operator-words.md`; some came through the `hands` session, whose transcript `list_events` reads.
    - **Agent**: the price dials, https://claude.ai/artifact/Q6rTu2Dz134FjB2qhZjDzN (source beside this file, `price-dials.artifact.html`). He answered it: rooms and the fine as built.
 
+6. **Agent**, over two stretches: merged all five packages, wired page, server and brain together, put the wave on preview slot 1 and handed out the second wave. He typed into the child sessions meanwhile (the scream's voice, the run, the face, small signs with an owner's three-syllable ID, room numbers, the phone that can be answered, "Arson", one press to set on fire); all of it is quoted in `operator-words.md`.
+
 ## Intent
 
 A mannequin set alight with a match runs, screaming, through portals to a shower on floor 13, then hunts and kills whoever lit it, even offline; the world's lasting changes live in a Durable Object and reach the repo nightly.
@@ -35,9 +37,10 @@ All in the plan, § "Design" and § "Packages", with what each beat.
 ## State
 
 - Lead's branch `claude/cube-beings-9eppm0`, base `origin/main` at `399219295`. No PR yet; the lead opens the one PR with `/pr`.
-- Plan: `docs/plans/cube-beings.in-progress.md`. Foundation: `af7e584c4`.
-- First wave: `claude/cube-beings-sound` is merged; `-world` and `-brain` are pushed and unmerged; `-looks` and `-hands` had pushed nothing by the last look. Sessions, states and the seams left to wire are in the plan's § "Team" and § "Built, in flight, left". Each reports by one message to the lead's session; on another account, read the branch.
-- Gates on the foundation: typecheck, lint, type-overlap, MASD, cycles, poison and the touched tests pass; `knip` names the protocol's exports until the packages read them. No vet run yet.
+- Plan: `docs/plans/cube-beings.in-progress.md`, whose § "Team" and § "Built, in flight, left" say what each branch holds and what is merged.
+- First wave merged and wired at `f39d7fa91`: `-world` `b75320f12`, `-brain` `ba53a7722`, `-looks` `d943618bb`, `-hands` `405918cd0`, `-sound` `895c6079d`. Second wave on the same five branches: death on `-looks`, the rooms' signs and the ledger on `-world`, the rehearsal in a browser on `-brain`, the answered phone on `-sound`; `-hands` is only looking at its frames.
+- Gates on the wired tree: typecheck, eslint, type-overlap, clusters, cycles, poison and the cube's tests pass; `check:masd` is red on `features/happenings/act`, which waits for his yes to a `masd-disable promotion` marker; `knip` names `roomNumber` until the signs read it. No vet run yet.
+- Not yet seen: a real hunt in a browser. `src/cube-backend/app/live/hunt.test.ts` proves it on the server, the player offline and the object restarted.
 - Estimate: 121.6 senior-hours, whole session.
 
 ### Watches
@@ -53,4 +56,4 @@ None yet: the review board is not published.
 
 ## Next step
 
-Merge `world` once its matches are counted, and tell `brain`; merge each package as it lands, wire it, look at its frames; then `death` and `ledger`, each when a session is free; then a preview. Nothing is open with him.
+Merge each package as it reports, look at its frames, republish slot 1, archive the session that has nothing left. Then the island for a hunted player, the board's zones for accounts and presence, `src/cube/CLAUDE.md`'s rules on what changes the world, the vet and the PR. Open with him: the `masd-disable promotion` marker on `happenings/act`.
