@@ -29,3 +29,7 @@ After more of it:
 > on another floor, but one where a portal to the bathroom is nearby -- this way
 > we can watch the entire sequence of it running. Unless it's exorbitantly hard,
 > of course.
+
+With a screenshot of the sign-in dialog over a match:
+
+> small one, but pressing Escape here opens the menu
