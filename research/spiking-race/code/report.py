@@ -24,6 +24,9 @@ TEACHERS = {
     "strangers": "One team, a new word every time",
 }
 SLOW_TEACHERS = ("everyone", "strangers")
+# What a spike in the way costs a racer, and what share of the words a team wins while it costs nothing.
+TOLLS = (0, 0.3, 1, 3, 10)
+SHARES = (0.5, 0.1)
 ROUTE_COLUMNS = ("traffic", "spared", "away", "surprise")
 
 
@@ -142,6 +145,28 @@ def route():
             print(f"{r['exp']} {r['eta']} seed {r['seed']} raced {r['raced']}: traffic {r['traffic']:.1f}, away {r['away']:.1f}, surprise {r['surprise']:.2f}, says {r['says']!r}")
 
 
+def collisions():
+    def beside(toll, **want):
+        return pick(exp="toll", toll=toll, lap=160, **want)
+
+    out = []
+    for toll in TOLLS:
+        paths = pick(exp="toll route", toll=toll, raced=200) if toll else pick(exp="route", eta=0.3, raced=200)
+        found = [paths, *(beside(toll, who=who, wins=wins, looks=1) for who in ("strangers", "friends") for wins in SHARES)]
+        out.append(cells(f"{toll:g}" if toll else "None", *(spread([r["surprise"] for r in rows], 2) for rows in found)))
+        for who in ("strangers", "friends"):
+            for wins in SHARES:
+                rows = beside(toll, who=who, wins=wins, looks=1)
+                each = lambda k: ", ".join(f"{r[k]:.0f}" for r in rows)
+                print(f"toll {toll}, {who} to win {wins:.0%}: won {each('won')} of 160, taught {each('team_taught')}, fond {[round(r['fond'], 2) for r in rows]}, {mean(r['team_took'] / 160 for r in rows):.1f} words a run, says {[r['says'][len(OPENING):] for r in rows]}")
+        if toll:
+            alone, blind = pick(exp="toll", who="everyone", toll=toll, wins=0, lap=160), beside(toll, who="strangers", wins=0.5, looks=0)
+            print(f"toll {toll}: crowd alone {spread([r['surprise'] for r in alone], 2)}, taught {[r['taught'] for r in alone]}")
+            print(f"toll {toll}: blind team {spread([r['surprise'] for r in blind], 2)}, won {[r['won'] for r in blind]}, taught {[r['team_taught'] for r in blind]}, {mean(r['team_took'] / 160 for r in blind):.1f} words a run")
+            print(f"toll {toll}: routes {[round(r['traffic'], 1) for r in paths]} spikes a gate, runs finished {[r['lessons'] for r in paths]}, take {[round(r['takes'], 1) for r in paths]}, says {[r['says'][len(OPENING):] for r in paths]}")
+    write("collisions.tex", out)
+
+
 def bots():
     tastes = ("busiest", "any", "quietest")
     out = []
@@ -159,5 +184,5 @@ def bots():
         print(f"{taste}: {sum(r['waited'] for r in found) / sum(r['seconds'] for r in found):.0%} of the time spent waiting")
 
 
-for part in (quality, traffic, roads, steering, wear, route, bots):
+for part in (quality, traffic, roads, steering, wear, route, collisions, bots):
     part()

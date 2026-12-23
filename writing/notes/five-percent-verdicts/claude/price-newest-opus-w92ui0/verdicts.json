@@ -1,0 +1,11 @@
+{
+  "pr": 317,
+  "verdicts": [
+    {
+      "comment": 5029267770,
+      "about": "Race the team beside the crowd, writing the word only in runs it wins",
+      "verdict": 0.9,
+      "why": "Taken as proposed, \"I think this makes sense\", though it left out what the operator cared about most: that a busy route should cost the racers on it. They asked for collisions and a sweep of penalties to be tested together with it."
+    }
+  ]
+}

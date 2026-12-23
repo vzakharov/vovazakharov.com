@@ -42,7 +42,8 @@ python report.py
 ```
 
 A successful full run replaces `results.jsonl`, and `only=wear,route` reruns
-those scripts alone, replacing their rows.
+those scripts alone, replacing their rows. `only=toll` reruns the runs that are
+given that option.
 
 The `Research runs` workflow spreads the experiments over GitHub's runners
 instead of one machine's cores. From the repository root, dispatch it and gather
@@ -88,10 +89,15 @@ what the site serves of the paper.
   which were as silent at the start. `away` is the traffic of the raced gates on
   unrelated text. In a `redrawn route` row, every lesson came in freshly drawn
   directions.
-- A `shut` row, or a `shut route` one, is a run where a gate carrying more than
-  `shut` times its usual traffic lets no racer in (`closing.py`). `closed`
-  counts the shut gates, among the raced ones for a route, and `moves` the times
-  its racers moved on to another gate.
+- In a `toll` row, or a `toll route` one, spikes hold racers up: a gate that
+  sends n of them takes 1 + `toll` × n times as long as a clear one. A `toll`
+  row with `wins` above 0 has a team racing beside everyone, at odds that would
+  win it that share of the words if nothing held anybody up. `won` counts the
+  words it did win, `team_taught` the gates it taught, and `team_took` adds up
+  how many words its runs took, all over the laps so far. With `looks` at 0 it
+  does not see the traffic. In a `toll route` row, `lessons` counts the runs
+  finished, and `takes` is how long a run is by then, in runs through clear
+  gates.
 - A run gives the same rows again only on the same kind of processor. On
   another, numbers round differently from the first measurement on and the run
   takes its own path, so compare means over seeds rather than rows.

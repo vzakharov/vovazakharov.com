@@ -79,15 +79,24 @@ louder, in the spirit of Oja's rule \citep{oja1982}. The rule uses nothing but t
 gate's own input and state. Nobody passes back an error, and nothing pulls the
 weights back to where they started. We set $\eta$ by hand, to 0.3 and to 0.1.
 
-\paragraph{Closing.}
-In some runs a gate that has grown too busy is shut to racers. Its \emph{traffic}
-is the number of spikes it sends for a word with nobody racing, and its usual
-traffic what the model would have sent, untaught, for the same words, both
-averaged over about the last ten words. A gate is shut while its traffic is more
-than $k$ times its usual traffic and also more than $k$ times what the average
-gate usually sends, so that a quiet gate is not shut by a spike or two. No racer
-passes a shut gate, so it gets no lessons, though spikes still reach it. We try
-$k$ of 1.5, 2, 3 and 5.
+\paragraph{Collisions.}
+In the experiments so far spikes hold nobody up. In the last ones they do, as in
+the game. A gate that sends $n$ spikes for a word takes a racer $1+cn$ times as
+long to get through as one that sends none, whichever sign the spikes have, and
+a run takes as long as its 18 gates together. The penalty $c$ is 0.3, 1, 3 or 10.
+A word lasts as long as the quickest run, so a racer held up to twice that
+finishes on every other word, and teaches half as often. Racers see the traffic
+and avoid it where they can: aimless ones prefer the quicker of two gates that
+are otherwise alike, and a team puts its 400 spikes where they help the most for
+the time they take.
+
+\paragraph{A team in a crowd.}
+A team that races alone writes every word. In these runs it races beside the 300
+aimless racers instead, who teach the model too. The team's spikes and lessons
+come on top of theirs, but its word is added only when one of its racers comes
+first, and otherwise the word is drawn as it is for a crowd. We have it win half
+of the words or a tenth of them while spikes cost nothing. With a penalty those
+odds change with how long the team's runs take beside the crowd's.
 
 \paragraph{Measurement.}
 To see how well the model still writes after racing, we take its \emph{surprise},
