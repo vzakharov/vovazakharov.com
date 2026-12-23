@@ -24,14 +24,17 @@ TEACHERS = {
     "strangers": "One team, a new word every time",
 }
 SLOW_TEACHERS = ("everyone", "strangers")
-# What a spike in the way costs a racer, and what share of the words a team wins while it costs nothing.
-TOLLS = (0, 0.3, 1, 3, 10)
+# What share of the words a team wins while a spike in the way costs nothing.
 SHARES = (0.5, 0.1)
 ROUTE_COLUMNS = ("traffic", "spared", "away", "surprise")
 
 
 def cells(*values):
     return " & ".join(values) + r" \\"
+
+
+def surprise(rows):
+    return spread([r["surprise"] for r in rows], 2)
 
 
 def tex(text, room):
@@ -118,7 +121,7 @@ def wear():
             found = pick(exp="wear", who=who, eta=eta, lap=160)
             first = pick(exp="wear", who=who, eta=eta, lap=160, seed=1)[0]
             said = tex(first["says"][len(OPENING):], 27)
-            out.append(cells(label, f"{mean(r['taught'] for r in found) / 160:.0f}", spread([r["bent"] for r in found], 0), spread([r["surprise"] for r in found], 2), rf"\ldots{{}}{said}"))
+            out.append(cells(label, f"{mean(r['taught'] for r in found) / 160:.0f}", spread([r["bent"] for r in found], 0), surprise(found), rf"\ldots{{}}{said}"))
     write("wear.tex", out)
 
     curves = {f"{who}{part}": [mean(r["surprise"] for r in pick(exp="wear", who=who, eta=eta, lap=lap)) for lap in LAPS]
@@ -149,7 +152,7 @@ def collisions():
     every = lambda rows, k: f"{mean(r[k] for r in rows):.0f}"
     said = lambda rows: [r["says"][len(OPENING):] for r in rows]
     out = []
-    for toll in TOLLS:
+    for toll in sorted({r["toll"] for r in pick(exp="toll")}):
         paths = pick(exp="toll route", toll=toll, raced=200) if toll else pick(exp="route", eta=0.3, raced=200)
         beside = {
             (who, wins): pick(exp="toll", toll=toll, lap=160, who=who, wins=wins, looks=1)
@@ -159,12 +162,12 @@ def collisions():
         blind = pick(exp="toll", toll=toll, lap=160, who="strangers", wins=0.5, looks=0 if toll else 1)
         columns = [*beside.values()]
         columns.insert(len(SHARES), blind)
-        out.append(cells(f"{toll:g}" if toll else "None", *(spread([r["surprise"] for r in rows], 2) for rows in (paths, *columns))))
+        out.append(cells(f"{toll:g}" if toll else "None", *map(surprise, (paths, *columns))))
         for name, rows in {**beside, "blind": blind}.items():
             print(f"toll {toll}, {name}: won {every(rows, 'won')} of 160, taught {every(rows, 'team_taught')}, {mean(r['team_took'] / 160 for r in rows):.1f} words a run, says {said(rows)}")
         if toll:
             alone = pick(exp="toll", who="everyone", toll=toll, wins=0, lap=160)
-            print(f"toll {toll}, crowd alone: surprise {spread([r['surprise'] for r in alone], 2)}, taught {every(alone, 'taught')}")
+            print(f"toll {toll}, crowd alone: surprise {surprise(alone)}, taught {every(alone, 'taught')}")
             print(f"toll {toll}, same routes: {mean(r['traffic'] for r in paths):.1f} spikes a gate, {every(paths, 'lessons')} runs finished, {mean(r['takes'] for r in paths):.1f} words a run, says {said(paths)}")
     write("collisions.tex", out)
 

@@ -23,6 +23,11 @@ def arrive(logits, die, wanted=None):
             return drawn
 
 
+def crossing(spikes, toll):
+    """How long a gate sending `spikes` takes to get through, in clear gates' times, if running into one costs `toll` of them."""
+    return 1 + toll * spikes.abs()
+
+
 # A gate whose input barely moves it would need a huge step; this share of its
 # layer's mean responsiveness is the least a step is divided by.
 FLOOR = 0.05

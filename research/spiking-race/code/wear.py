@@ -59,15 +59,10 @@ def charge(x):
     return torch.cat(n)
 
 
-def crossing(n):
-    """How long a gate that sends `n` spikes takes to get through, in clear gates' times."""
-    return 1 + o["toll"] * n.round().abs()
-
-
 def ride(x, riders):
     """One gate per layer for each of `riders`; returns the gates that opened, who got through and which way, and how long each rider took."""
     n = charge(x)
-    takes = crossing(n)
+    takes = crossing(n.round(), o["toll"])
     took = torch.zeros(RACERS)
     runs = []
     for i in GATES:
@@ -94,7 +89,7 @@ def mark(gates, way, which=slice(None)):
 def well_aimed(x, target):
     """TEAM spikes where they help `target`, by a map that is only roughly right, and how long their racers take."""
     help_, _ = pull(x, target)
-    takes = crossing(charge(x))
+    takes = crossing(charge(x).round(), o["toll"])
     worth = help_.abs() * gated * torch.exp(torch.randn(TOTAL, generator=g)) * (1 + worn)
     # Nothing helps a word that is the likeliest already, so its team takes the quickest way.
     best = ((worth + 1e-12) / takes if o["looks"] else worth).topk(TEAM).indices

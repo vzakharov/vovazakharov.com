@@ -29,7 +29,7 @@ def traffic(places, gates):
 
 def finished(x):
     """Which of the raced gates are on a route whose run ends in this word, 1 or 0."""
-    takes = 1 + o["toll"] * sent(x)[0][raced].abs().view(len(GATES), ROUTES).mean(0)
+    takes = crossing(sent(x)[0][raced].abs().view(len(GATES), ROUTES).mean(0), o["toll"])
     return (torch.rand(ROUTES, generator=coin) < 1 / takes).float().repeat(len(GATES)), takes.mean().item()
 
 
