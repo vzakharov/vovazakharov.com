@@ -208,8 +208,10 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 
 ## Rules for every builder
 
-- Start no subagents and no sessions: five sessions at once is the operator's
-  ceiling, and the five of you are it.
+- Start no sessions: five at once is the operator's ceiling, and the five of you
+  are it. Subagents are fine, on Sonnet where the work is simple enough for it
+  (reading, searching, mechanical edits, running gates); name the model in every
+  `Agent` call.
 - Your branch is your own, off `claude/cube-beings-9eppm0`. Never open a PR,
   never push to another branch, never edit this file: it is the lead's.
 - Work and write in English. Push every step that passes the quick gates over
@@ -316,8 +318,11 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 > don't start _too_ many subsessions, ideally 5 is the ceiling, otherwise we'll
 > run out of 5-hour quota too fast
 
-Five at once, builders' own subagents counted: a builder starts none. `death`
-and `ledger` wait for a session to finish and be archived.
+> no, subagents are fine (esp. if they are simple enough to be run on Sonnet), I
+> meant 5 top-level ones
+
+So five sessions at once, and a builder may start subagents. `death` and
+`ledger` wait for a session to finish and be archived.
 
 | Package | Branch                     | Session                            | State     |
 | ------- | -------------------------- | ---------------------------------- | --------- |
