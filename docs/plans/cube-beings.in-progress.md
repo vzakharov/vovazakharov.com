@@ -2,8 +2,7 @@
 
 The lead's memory for a `/carte-blanche` run. Lead session
 `session_016Z4TKmf9KSe3Ceu91VpVF5`, branch `claude/cube-beings-9eppm0`, every
-agent on Opus (`claude-opus-5-6`), readers on Sonnet. No merge to `main`: a
-preview slot is enough.
+agent on Opus, readers on Sonnet. No merge to `main`: a preview slot is enough.
 
 ## The brief, verbatim
 
@@ -312,8 +311,13 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 
 ## Team
 
-| Package | Session | Branch | State |
-| ------- | ------- | ------ | ----- |
+| Package | Branch                     | Session                            | State     |
+| ------- | -------------------------- | ---------------------------------- | --------- |
+| world   | `claude/cube-beings-world` | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | in flight |
+| brain   | `claude/cube-beings-brain` | `session_016Z4TKmeT9R8NVbAvJTvmSb` | in flight |
+| looks   | `claude/cube-beings-looks` | `session_016Z4TKp4TaHfmEx2j7GYVZK` | in flight |
+| hands   | `claude/cube-beings-hands` | `session_016Z4TKpXjewX9qrDK8Msyak` | in flight |
+| sound   | `claude/cube-beings-sound` | `session_016Z4TKqBvaEqH62j69xb8qc` | in flight |
 
 ## DRY notes
 
