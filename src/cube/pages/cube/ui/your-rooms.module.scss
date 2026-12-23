@@ -97,7 +97,7 @@
   // The deep floors' names are long, and one word.
   strong {
     grid-column: 1 / -1;
-    padding: 0 14px;
+    padding: 10px 14px 0;
     font-size: 18px;
     overflow-wrap: anywhere;
   }
@@ -118,7 +118,6 @@
   display: block;
   width: 100%;
   aspect-ratio: 16 / 10;
-  margin-bottom: 10px;
   background: rgb(0 0 0 / 100%);
 
   // It comes up out of the dark once there is something in it.
