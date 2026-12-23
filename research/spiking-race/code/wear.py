@@ -17,6 +17,8 @@ from lessons import *
 
 o = options(who="everyone", eta=0.3, seed=1, laps=160, every=20)
 g = torch.Generator().manual_seed(o["seed"])
+# The winner's words are drawn apart, so they do not shift the racers' own luck.
+die = torch.Generator().manual_seed(2000 + o["seed"])
 who = o["who"]
 # One racer moves a gate by PUSH of a spike, so it takes several to open most.
 RACERS, PUSH, TEAM = 300, 0.04, 400
@@ -96,20 +98,20 @@ pace = torch.arange(RACERS) % 3 + 1
 
 
 def lap(t, x):
-    """The extra spikes of lap `t` on `x`, and what is due to be learnt at its end as (phrase, mark)."""
+    """The extra spikes of lap `t` on `x`, what is due to be learnt at its end as (phrase, mark), and the word a team wants."""
     if who in ("friends", "strangers"):
         spiking()
         logits = last(x)[0]
-        target = favourite(logits) if who == "friends" else logits.topk(30).indices[torch.randint(1, 30, (1,), generator=g)].item()
+        target = favourite(logits).item() if who == "friends" else logits.topk(30).indices[torch.randint(1, 30, (1,), generator=g)].item()
         m = well_aimed(x, target)
-        return m, [(x, m)]
+        return m, [(x, m)], target
     if who == "everyone":
         free = (back < t).nonzero()[:, 0]
         gates, through, way = ride(x, free)
         for p in (1, 2, 3):
             due.append((t + p - 1, x, mark(gates, way, pace[through] == p)))
         back[free] = t + pace[free] - 1.0
-        return mark(gates, way, pace[through] == 1), [(old, m) for end, old, m in due if end == t]
+        return mark(gates, way, pace[through] == 1), [(old, m) for end, old, m in due if end == t], None
     gates, through, way = ride(x, torch.arange(RACERS))
     e = mark(gates, way)
     opened = torch.bincount(through, minlength=RACERS) + torch.rand(RACERS, generator=g)
@@ -119,7 +121,7 @@ def lap(t, x):
         some = gated.nonzero()[:, 0]
         some = some[torch.randperm(len(some), generator=g)[: int(m.abs().sum())]]
         m = mark(some, torch.randint(0, 2, (len(some),), generator=g) * 2.0 - 1)
-    return e, [(x, m)]
+    return e, [(x, m)], None
 
 
 def measure(t, taught, bent):
@@ -135,14 +137,13 @@ x, taught, bent = TITLE, 0, 0
 measure(0, 0, 0)
 for t in range(1, o["laps"] + 1):
     spiking()
-    calm = last(x)[0].argmax()
-    e, lessons = lap(t, x)
+    laid = last(x)[0]
+    e, lessons, wanted = lap(t, x)
     spiking(e)
-    said = last(x)[0].argmax()
-    bent += int(said != calm)
+    bent += int(last(x)[0].argmax() != laid.argmax())
     for old, m in lessons:
         taught += teach(old, m)
-    x = torch.cat([x, said[None, None]], 1)
+    x = torch.cat([x, arrive(laid, die, wanted)[None, None]], 1)
     if x.shape[1] >= TITLE.shape[1] + 10:
         x = TITLE
     if t % o["every"] == 0:

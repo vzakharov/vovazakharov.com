@@ -126,6 +126,11 @@ def last(x):
     return model(x, logits_to_keep=1).logits[:, -1]
 
 
+def unraceable(s):
+    """A token no run ends at: blank, a line break, markup or outside ASCII."""
+    return "\n" in s or not s.strip() or "<" in s or not s.isascii()
+
+
 def sent(x):
     """How many spikes each neuron sends for the word after `x`, and that word."""
     record = []

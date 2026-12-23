@@ -12,6 +12,7 @@ o = options(eta=0.3, seed=1, way="same")
 EXPERIMENT = {"same": "route", "redrawn": "redrawn route"}[o["way"]]
 g = torch.Generator().manual_seed(o["seed"])
 redraws = torch.Generator().manual_seed(1000 + o["seed"])
+die = torch.Generator().manual_seed(2000 + o["seed"])
 ROUTES = 20
 AWAY = [passage(300_000 + 7000 * k, 200) for k in range(10)]
 
@@ -43,10 +44,13 @@ for t in range(201):
         )
     if o["way"] == "redrawn":
         m[0, raced] = directions(redraws)
+    spiking()
+    arrived = arrive(last(x)[0], die)
+    # `learn` reads what the last pass heard, so the raced pass comes after.
     spiking(m)
-    said = last(x)[0].argmax()
+    last(x)
     learn(m, o["eta"])
-    x = torch.cat([x, said[None, None]], 1)
+    x = torch.cat([x, arrived[None, None]], 1)
     if x.shape[1] > TITLE.shape[1] + 10:
         x, race = TITLE, []
     race = (race + [x])[-10:]

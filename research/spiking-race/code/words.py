@@ -17,7 +17,7 @@ from brain import *
 GAME = Path(__file__).parents[3] / "src/tsim-demo/entities/race/rulebook/config/words.json"
 WIDE, LONGEST = [4, 4, 3, 3, 2, 2], 14
 text = [tok.decode([i]) for i in range(model.lm_head.weight.shape[0])]
-odd = torch.tensor(["\n" in s or not s.strip() or "<" in s or not s.isascii() for s in text])
+odd = torch.tensor([unraceable(s) for s in text])
 stop = torch.tensor([s.strip() in (".", "!", "?", "...", '."') for s in text])
 (APOSTROPHE,) = tok("'", add_special_tokens=False).input_ids
 
