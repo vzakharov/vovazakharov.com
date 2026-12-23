@@ -64,7 +64,7 @@ that turn a plus into a minus or the other way around.
   \centering
   \plot{teams}
   \alttext{A step chart of the share of 40 places where the word has been changed,
-    against the number of extra spikes. The curve for the runner-up word passes half
+    against the number of extra spikes. The curve for the second-choice word passes half
     at three to four spikes and reaches all places at 37. The curve for a full stop
     passes half at about fifteen and reaches all places at 126.}
   \caption{How many well-aimed extra spikes it takes to change the next word, over
@@ -98,7 +98,7 @@ trials, a thousand in 28, and ten thousand, nearly a tenth of all the traffic, i
   \end{tabular}
 \end{table}
 
-A full stop is harder to force than the runner-up, with a median of 15, and how
+A full stop is harder to force than the second choice, with a median of 15, and how
 hard depends on where the sentence is. Table~\ref{tab:stops} follows three
 sentences word by word. After ``that'' a full stop takes 181 spikes, while after
 ``wants to run away'' the model would have stopped by itself. In a game that ends
@@ -146,9 +146,9 @@ sentence after a median of 10 more words, and only 4\% of its sentences run past
 Three hundred aimless racers change about one word in six, and hardly harm the
 model at all (Table~\ref{tab:wear}, Figure~\ref{fig:wear}). It makes little
 difference whether everyone who finishes teaches it, only the first thirty, or the
-winner alone, which is why the game can afford to let everybody teach. Teaching
-the same number of gates picked at random does about as much harm. A racer twice
-as fast finishes twice as often. With speeds in the ratio of 1 to $1/2$ to $1/3$,
+winner alone, which is why the game can afford to let everybody teach. Gates
+picked at random, as many as the first thirty teach, do about as much harm. A
+racer twice as fast finishes twice as often. With speeds in the ratio of 1 to $1/2$ to $1/3$,
 the lessons divide as 55, 27 and 18\%, and the slow still have a say in what the
 model becomes.
 
@@ -157,8 +157,8 @@ teaches lands on the gates that matter. If it wants a different word every time,
 it gets it almost every time, surprise goes from 1.07 to 2.74 bits, and what is
 left is barely language. With a third of the learning rate surprise goes only to
 1.31, and the sentences just hold together. If the team keeps to twenty favorite
-words, the model learns to say them unasked. Its spikes changed the word in only
-55 to 70 of the 160 runs, the other words coming out as they would have anyway,
+words, the model learns to say them unasked. The team's spikes changed the word
+in only 55 to 70 of the 160 runs, the other words coming out as they would have anyway,
 and in the end the model answers the opening phrase with ``you you you''.
 
 \subsection{The same routes raced over and over}
@@ -183,9 +183,9 @@ routes of 18 gates each, one per layer, that sent no spikes on the opening phras
 and raced all of them on every word. They grew busier without limit
 (Figure~\ref{fig:route}). At learning rate 0.3 a gate on these routes sends,
 with nobody racing, 4.7 spikes per word after 60 lessons and 19.6 after 200. As
-many gates nobody raced, silent at first too, come to send about one as the
-sentence moves on. The habit spreads to other text: on unrelated passages the same
-gates go from 1.5 spikes to 12.1.
+many gates that nobody raced, silent at first too, come to send about one spike
+per word as the sentence moves on. The habit spreads to other text: on unrelated
+passages the raced gates go from 1.5 spikes to 12.1.
 
 The model's writing suffers with it. After 60 lessons it still makes sense at
 either learning rate. At 0.3 it is repeating itself after 100, and after 200 it
