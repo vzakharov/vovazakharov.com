@@ -280,14 +280,18 @@ hardly harm the model, with or without closing.
   \end{tabular}
 \end{table}
 
-The demo shuts a neuron that has come to fire twice as often as at first, yet
-traffic still helps a racer more than it hinders (Table~\ref{tab:bots}).
-Computer players that head for the busiest neuron take 44 to 53 seconds per word
-at normal traffic, depending on how often they jump over spikes. Those that head
-for the quietest take 53 to 66. Quiet neurons fill slowly, so a player that avoids
-traffic spends 26\% of its time waiting, against 14\% for one that follows it,
-although no wait lasts more than five and a half seconds. Three times as much
-traffic everywhere slows the followers by three seconds at most, and speeds up
-most of the others. A busy route closes on whoever keeps using it, but until it
-does, being hit costs too little and waiting too much for it to be worth
-avoiding.
+In the demo it does, and more the longer the route is used
+(Table~\ref{tab:bots}). At normal traffic, computer players that head for the
+busiest neuron are no faster over a whole race than those that head for the
+quietest, but they do not start out even. A follower of traffic that jumps over
+every spike needs 45 seconds for its first word and 55 for its fourth, and one
+that never jumps needs 66 for its first and 77 for its third. On the quietest
+route the same words take 51 and 52 seconds, and 70 and 72. So a busy route is
+the quicker one until a few finished runs have filled it with spikes. With three
+times the traffic everywhere, it is the slowest of the three for every player,
+however well it jumps.
+
+What makes it quicker at first is the waiting. Quiet neurons fill slowly, so a
+player that avoids traffic spends 25\% of its time at normal traffic waiting,
+against 5\% for one that follows it, although no wait lasts more than five and a
+half seconds.

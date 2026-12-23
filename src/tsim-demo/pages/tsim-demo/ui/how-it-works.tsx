@@ -26,11 +26,11 @@ export function HowItWorks() {
         neuron fires down every one at once, so look at where they lead.
       </p>
       <p>
-        A busy road is quick but crowded. Every word you finish teaches the
-        neurons on your way to fire more often and in longer trains, so the road
-        you keep to fills up with spikes, and each one you run into holds you
-        up. Jump well and it still pays. Jump badly and you’ll be faster on a
-        road nobody uses.
+        Every word you finish teaches the neurons on your way to fire more often
+        and in longer trains, so the road you keep to fills up with spikes, and
+        each one you run into holds you up. A busy road is the quicker one at
+        first. Keep to it for a few words and a quiet one gets you across
+        sooner.
       </p>
       <p>
         You can change your mind about the next wire while you wait, and you are
