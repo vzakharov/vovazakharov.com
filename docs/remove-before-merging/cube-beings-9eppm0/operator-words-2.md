@@ -69,3 +69,6 @@ On the preview with the flailing in it, by a mannequin alight on floor 10:
 > currently on preview, it runs around the portal and never enters it
 
 > entered finally
+
+> but the portal was open, or was it open to the wrong floor? in that case, I
+> expect it to run at least somewhat here-there, not just in circle on spot
