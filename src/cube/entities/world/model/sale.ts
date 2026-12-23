@@ -49,6 +49,9 @@ export type WithSold = { sold: Sold };
 /** The rooms bought, as the player of public ID `viewer` sees them; null for nobody. */
 export type Lots = WithSold & { viewer: string | null };
 
+/** The rooms bought, and by whom, read afresh each time. */
+export type WithLots = { lots: () => Lots };
+
 /** Whether the viewer bought the room of `key`. */
 export const isViewers = ({ sold, viewer }: Lots, key: string): boolean =>
   viewer !== null && sold.get(key)?.owner === viewer;

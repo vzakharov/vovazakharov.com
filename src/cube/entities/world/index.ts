@@ -149,6 +149,7 @@ export {
   type SignKind,
   signPost,
   signsSeen,
+  type WithLots,
 } from './model/sale';
 export { closedSides, inPlace, type Setting, settingOf } from './model/setting';
 export { pillOn, type Shelf, shelfOf } from './model/shelf';

@@ -117,7 +117,8 @@ type Floor = {
   walked: Set<string>;
 };
 
-const placeOf = ({ x, y }: Cell): string => `${String(x)}/${String(y)}`;
+/** The key a floor's map holds `room` by. */
+export const placeOf = ({ x, y }: Cell): string => `${String(x)}/${String(y)}`;
 const sideOf = ({ isEast }: DoorWall): 'east' | 'south' =>
   isEast ? 'east' : 'south';
 const wallKey = (wall: DoorWall): string => `${placeOf(wall)}/${sideOf(wall)}`;

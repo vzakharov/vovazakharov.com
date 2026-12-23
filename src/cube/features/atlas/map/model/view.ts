@@ -69,6 +69,16 @@ export function squareOf(
   };
 }
 
+/** `square` grown or shrunk about its middle to a side of `side`. */
+export const resized = (
+  { left, top, side: was }: Square,
+  side: number,
+): Square => ({
+  left: left - (side - was) / 2,
+  top: top - (side - was) / 2,
+  side,
+});
+
 /** Whether `square` touches a canvas of `size`. */
 export const isShown = (
   { left, top, side }: Square,

@@ -262,6 +262,20 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
   - the ledger's new shape comes with a migration of its rows, not a reset of
     the preview: a row in the old form stops the server's object from waking at
     all, `/reset` included, and he keeps his room, his balance and his hunters.
+- **sins** — his word. Every fire one has lit and not yet died of is a sin to
+  atone, wandering ones included; dying of one atones for it. The server counts
+  them, the menu and the inventory say how many, and nothing says where they
+  are: during a walk the scream and the footsteps stay the only warning. What
+  adds a sin wears a price tag of its own, which names the sin beside the
+  cubles.
+- **your rooms** — the menu lists the rooms one owns, each a live picture drawn
+  by the game's own renderer from where one would arrive, and a press goes
+  there. The fare is a tenth of what that room costs, by the one curve: 9 cubles
+  from floor 10 down. A day's gift buys eleven, a hunter needs minutes to come
+  after, so a trip is worth it and not free of thought. The server charges it,
+  and refuses while a hunter stands by: going is a step, and a step is what it
+  waits for. One flat fare was beaten by floors 6 to 9, where a room is worth
+  thousands.
 - **island** — a hunter follows whoever lit it out of the cube. Starts once the
   walk home is merged, since both change the same course. Decided:
   - it drops from the doorway to the sand and walks straight at them, round the
@@ -296,10 +310,11 @@ So five sessions at once, and a builder may start subagents. `death` and
 | looks, death            | `claude/cube-beings-looks`      | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived      |
 | hands                   | `claude/cube-beings-hands`      | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived            |
 | sound                   | `claude/cube-beings-sound`      | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done          |
-| match thrown            | `claude/cube-beings-match`      | a subagent of the lead's           | merged at `3203163a6`; gone                |
 | matchboxes              | `claude/cube-beings-boxes`      | `session_016Z4TKpXDAjw8q9uwokudzo` | labels pushed at `53191ba16`; going        |
-| bought rooms on the map | `claude/cube-beings-bought-map` | a subagent of the lead's           | going                                      |
+| bought rooms on the map | `claude/cube-beings-bought-map` | a subagent of the lead's           | merged at `197dae0c5`                      |
 | cubles being spent      | `claude/cube-beings-spent`      | a subagent of the lead's           | going                                      |
+| your rooms              | `claude/cube-beings-rooms`      | `session_016Z4TKp6iWNkAS7mPG2T87q` | going                                      |
+| sins                    | the lead's own                  | the lead                           | going                                      |
 
 ## DRY notes
 
@@ -329,12 +344,10 @@ So five sessions at once, and a builder may start subagents. `death` and
     to;
   - the page keeps a being anywhere within its own floor's reach of the server,
     and a player only in the rooms it watches.
-- Merged since, at `470bb8c10`: a room's number on its sale sign; a ringing
-  phone that can be picked up, 147 written lines on it.
-- Merged at `571a50793`, on the preview since `61d2226be`: the dying scene, a
-  39-digit room number in three rows, erasing that ends every session.
-- Merged at `50fd1bcec`: the ledger, unproven on GitHub until the preview's
-  server answers `GET /ledger`; phones that say your name.
+- Merged since: a room's number on its sale sign, in three rows where it is
+  long; a ringing phone that can be picked up and says your name; the dying
+  scene; erasing that ends every session; the nightly ledger, unproven on GitHub
+  until the live server answers `GET /ledger`.
 - **The whole chain has been played live**: the operator lit a mannequin on the
   preview and was killed by it, on 23 December.
 - On his word after that: a match offers itself to anyone and asks for an
@@ -345,11 +358,9 @@ So five sessions at once, and a builder may start subagents. `death` and
   the run is over before it is looked at. The finder now picks the stretches
   when the nearest is 15 to 30 away; whether the game itself should have showers
   rarer is his to say.
-- His notes after a second evening's play, all of 23 December: a match is thrown
-  away once it has lit something, and burns out in ten seconds otherwise; four
-  seconds of flailing on the spot; a lunge the player may still walk in; the
-  attack as one motion; Escape in the sign-in dialog leaves the menu shut; the
-  mannequin walks home after a kill.
+- His notes after a second evening's play are all in: a match thrown away once
+  it has lit something, seconds of flailing on the spot, a lunge one may still
+  walk in, the attack as one motion, the walk home after a kill.
 - **Rooms are called by words**, a number spelt as the phones spell their names,
   with `NEXT_PUBLIC_CUBE_ROOMS` to have the numbers back. The preview bakes no
   ledger into its build, so its world is its server's alone.
