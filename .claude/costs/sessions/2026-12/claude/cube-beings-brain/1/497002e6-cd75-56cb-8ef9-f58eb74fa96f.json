@@ -1,0 +1,111 @@
+{
+  "total": {
+    "inputTokens": 54,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 276646,
+    "cacheReadTokens": 7136557,
+    "outputTokens": 99265,
+    "thinkingTokens": 35222,
+    "responses": 29,
+    "costUsd": 5.625995400000002
+  },
+  "estimate": {
+    "at": "2026-12-23T13:29:03.385Z",
+    "subjectLine": "feat: the brain of the cube's mannequins set alight",
+    "parts": [
+      {
+        "hours": 24.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "routing on mazes 2^65 rooms across, courses as pure functions of time, look-ahead over portals, all bounded for one shared object"
+      },
+      {
+        "hours": 8.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "speeds, notice, the lunge, two hunters on one player: a chase tuned fair and frightening by simulation"
+      },
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "qa",
+        "comment": "a fast-clock simulation by floor and kind of player, invariants on walls, budgets and catch-up"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-23T13:27:20.178Z",
+    "contextTokens": 221039,
+    "spend": {
+      "inputTokens": 12,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 142516,
+      "cacheReadTokens": 744056,
+      "outputTokens": 17987,
+      "thinkingTokens": 13279,
+      "responses": 6,
+      "costUsd": 1.6487272000000002
+    }
+  },
+  "sessionId": "497002e6-cd75-56cb-8ef9-f58eb74fa96f",
+  "branch": "claude/cube-beings-brain",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are the builder of the **brain** package of a larger build run by a lead session (`session_016Z4TKmf9KSe3Ceu91VpVF5`). The operator is Vova; the lead decide…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKmeT9R8NVbAvJTvmSb",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-23T13:23:21.672Z",
+  "lastResponseAt": "2026-12-23T13:42:05.698Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 54,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 276646,
+    "cacheReadTokens": 7136557,
+    "outputTokens": 99265,
+    "thinkingTokens": 35222,
+    "responses": 29,
+    "costUsd": 5.625995400000002
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 54,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 276646,
+      "cacheReadTokens": 7136557,
+      "outputTokens": 99265,
+      "thinkingTokens": 35222,
+      "responses": 29,
+      "costUsd": 5.625995400000002
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 333,
+    ".yaml": 0,
+    ".ts": 588
+  }
+}

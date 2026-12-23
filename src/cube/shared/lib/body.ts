@@ -1,0 +1,19 @@
+/**
+ * What any body on foot is held to, a player's or a being's alike, in room
+ * sides of the floor it stands on.
+ */
+
+/**
+ * The radius of a whole body's collision circle: 0.6 m across on floor 1. A
+ * body's own is this times its `scale`.
+ */
+export const BODY_RADIUS = 0.06;
+
+/** Eye height over the slab: 1.6 m on floor 1. */
+export const EYE_HEIGHT = 0.32;
+
+/** Walking speed in room sides a second: 1.4 m/s on floor 1. */
+export const WALK_SPEED = 0.28;
+
+/** Running speed, the body's pace while it runs: 3.5 m/s on floor 1. */
+export const RUN_SPEED = 0.7;

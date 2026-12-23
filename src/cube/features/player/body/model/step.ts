@@ -1,14 +1,11 @@
+import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import { positiveTurn } from '@/cube/shared/lib/turn';
 import type { Gazing, Pose } from '@/cube/entities/world';
 
 import { walk } from './body';
 import type { Ways } from './door';
 
-/** Walking speed in room sides a second: 1.4 m/s on floor 1. */
-export const WALK_SPEED = 0.28;
-
-/** Running speed, the body's pace while it runs: 3.5 m/s on floor 1. */
-export const RUN_SPEED = 0.7;
+export { EYE_HEIGHT, RUN_SPEED, WALK_SPEED };
 
 /** Room sides between a walk's footfalls: 75 cm on floor 1. */
 export const WALK_STRIDE = 0.15;
@@ -19,9 +16,6 @@ export const WALK_STRIDE = 0.15;
  */
 export const stridesIn = ({ running }: Input): number =>
   running ? RUN_SPEED / WALK_SPEED : 1;
-
-/** Eye height over the slab, in room sides: 1.6 m on floor 1. */
-export const EYE_HEIGHT = 0.32;
 
 export const MAX_PITCH = (89 * Math.PI) / 180;
 

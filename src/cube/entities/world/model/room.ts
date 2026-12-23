@@ -20,3 +20,12 @@ export const isRoom = (n: number, x: bigint, y: bigint): boolean => {
 
 /** A key naming one room, for sets and maps of rooms. */
 export const roomKey = ({ n, x, y }: Room): string => `${n}/${x}/${y}`;
+
+/** The room `key` names: `roomKey`'s inverse. */
+export function roomNamed(key: string): Room {
+  const [n, x, y] = key.split('/');
+  if (n === undefined || x === undefined || y === undefined) {
+    throw new Error(`Not a room's key: ${key}`);
+  }
+  return { n: Number(n), x: BigInt(x), y: BigInt(y) };
+}

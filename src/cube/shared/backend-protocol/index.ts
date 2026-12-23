@@ -6,6 +6,7 @@ export {
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
   type Location,
+  LOCATION,
   MOVEMENT,
   type Movement,
   PRESENCE,

@@ -1,0 +1,199 @@
+import type { Death, Location } from '@/cube/shared/backend-protocol';
+import { parent, type Room, roomKey, roomNamed } from '@/cube/entities/world';
+
+import { arrived, chosen, gaitOf, rollsOf, type Watched } from './brain';
+import { endOf, feetOf, sampled, standing } from './course';
+import type { Life } from './life';
+import { LUNGE, PACE, STANDS_OVER, TOUCH } from './pace';
+import { firstOf, route } from './route';
+import type { Senses } from './senses';
+import { distance, threaded } from './thread';
+
+/** A mannequin just set alight: its room and beat, where it stands, and who lit it. */
+export type Lit = { room: Room; beat: number; feet: Location; by: string };
+
+/** The being `lit` becomes at `now`, already on its way. */
+export function ignited(lit: Lit, senses: Senses, now: number): Life {
+  const { room, beat, feet, by } = lit;
+  const home = { room: roomKey(room), beat };
+  const id = `being:${home.room}/${beat}/${now}`;
+  const life: Life = {
+    id,
+    by,
+    home,
+    being: { state: 'lit', since: now },
+    plan: { course: standing(feet, now, 0), then: { do: 'look' } },
+    heading: rollsOf(home).heading,
+    legs: 0,
+    // Whoever strikes a match stands by, until word comes of them elsewhere.
+    quarry: feet,
+    aimed: null,
+    fallen: null,
+    rests: 0,
+  };
+  return chosen(life, senses, feet, now);
+}
+
+/** What a look at a being comes to: how it is now, and the death it dealt, if it did. */
+export type Looked = { life: Life; death: Death | null };
+
+/** How long a being asleep for days is caught up on in one look, in courses. */
+const CATCH_UP = 12;
+
+/** How far its quarry may have moved, as a share of the way to it, before a hunter aims anew. */
+const ASTRAY = 0.15;
+
+/** Room sides at the least a quarry has to move for a hunter to aim anew. */
+const STIRRED = 0.03;
+
+/** Whether the quarry has left where `life` was going to. */
+function isAstray({ quarry, aimed }: Life, at: Location): boolean {
+  if (quarry === aimed) return false;
+  if (quarry === null || aimed === null) return true;
+  const moved = distance(quarry, aimed);
+  if (moved === Infinity) return true;
+  const far = distance(at, quarry);
+  return far !== Infinity && moved > Math.max(STIRRED, ASTRAY * far);
+}
+
+/** Whether a body is on its feet, whole: one in a hole goes on through it. */
+const isAfoot = (at: Location): boolean =>
+  at.scale === 1 && Math.abs(feetOf(at)) < 1e-9;
+
+/** `life` standing at `at` for `seconds`, looking at its quarry. */
+const stands = (life: Life, at: Location, now: number, seconds: number) => ({
+  ...life,
+  aimed: life.quarry,
+  plan: {
+    course: standing(at, now, seconds),
+    then: { do: 'look' as const },
+  },
+});
+
+/**
+ * A hunter at `at` with its quarry at arm's length: it has it, or lunges, or
+ * stands spent; null where the quarry is not so near, or a wall is between.
+ */
+function closing(
+  life: Life,
+  senses: Senses,
+  at: Location,
+  now: number,
+  isHeld: boolean,
+): Looked | null {
+  const { quarry, being, rests, aimed } = life;
+  if (quarry === null || !isAfoot(at)) return null;
+  const far = distance(at, quarry);
+  const lunges = being.state === 'lunging';
+  const spent = lunges && now - being.since >= 1000 * LUNGE.lasts;
+  if (spent) {
+    const calm = {
+      ...life,
+      being: { state: 'hunting' as const, since: now },
+      rests: now + 1000 * LUNGE.rests,
+    };
+    return { life: stands(calm, at, now, LUNGE.rests), death: null };
+  }
+  if (far > LUNGE.from * (lunges ? 1.5 : 1)) return null;
+  const [from, to] = [roomNamed(at.room), roomNamed(quarry.room)];
+  const { steps, whole } = firstOf(route(senses.rolled, from.n, from, to), 2);
+  const isOpen = whole && steps.length <= (from.x !== to.x && from.y !== to.y ? 2 : 1);
+  if (!isOpen) return null;
+  if (now < rests || isHeld) {
+    const left = Math.max(0.5, (rests - now) / 1000);
+    return { life: stands(life, at, now, left), death: null };
+  }
+  if (far <= TOUCH) {
+    const over = {
+      ...life,
+      being: { state: 'hunting' as const, since: now },
+      plan: {
+        course: standing(at, now, STANDS_OVER),
+        then: { do: 'home' as const },
+      },
+    };
+    return { life: over, death: { pose: quarry, by: at, at: now } };
+  }
+  if (lunges && aimed !== null && distance(aimed, quarry) < STIRRED) {
+    return null;
+  }
+  const gait = { ...gaitOf(life), pace: PACE.lunging };
+  const { u, v } = quarry;
+  return {
+    life: {
+      ...life,
+      being: lunges ? being : { state: 'lunging', since: now },
+      aimed: quarry,
+      legs: life.legs + 1,
+      plan: {
+        course: threaded(at, steps, { u, v }, gait, now),
+        then: { do: 'look' },
+      },
+    },
+    death: null,
+  };
+}
+
+/** Whether `life` is over but for its going home. */
+export const isHomeward = ({ plan }: Life): boolean => plan.then.do === 'home';
+
+/** Whether `life` is after its quarry now. */
+export const isHunting = (life: Life): boolean =>
+  (life.being.state === 'hunting' || life.being.state === 'lunging') &&
+  !isHomeward(life);
+
+/**
+ * `life` as it is at `now`: every course that has ended since it was last
+ * looked at followed by the next, its aim put right where its quarry has
+ * moved, a lunge begun, spent or driven home. `isHeld` keeps it from lunging
+ * while another has the same quarry in its reach. One left far behind is
+ * brought on a dozen courses at a time, so its end may still lie in the past.
+ */
+export function lookedAt(
+  was: Life,
+  senses: Senses,
+  now: number,
+  watched: Watched,
+  isHeld: boolean,
+): Looked {
+  let life = was;
+  for (let course = 0; course < CATCH_UP; course += 1) {
+    const ends = endOf(life.plan.course);
+    if (ends > now || isHomeward(life)) break;
+    const met = isHunting(life)
+      ? closing(life, senses, sampled(life.plan.course, ends), ends, isHeld)
+      : null;
+    if (met?.death) return met;
+    life = met?.life ?? arrived(settled(life, ends), senses, watched);
+  }
+  if (!isHunting(life) || endOf(life.plan.course) <= now) {
+    return { life, death: null };
+  }
+  const at = sampled(life.plan.course, now);
+  const met = closing(life, senses, at, now, isHeld);
+  if (met !== null) return met;
+  if (!isAfoot(at) || !isAstray(life, at)) return { life, death: null };
+  return { life: chosen(settled(life, now), senses, at, now), death: null };
+}
+
+/** `life` with a lunge that lost its quarry given up. */
+const settled = (life: Life, now: number): Life =>
+  life.being.state === 'lunging'
+    ? { ...life, being: { state: 'hunting', since: now } }
+    : life;
+
+/** `life` told where its quarry is now, null for out on the island. */
+export function toldOf(life: Life, quarry: Location | null): Life {
+  const { quarry: was } = life;
+  if (was === null || quarry === null || was.room === quarry.room) {
+    return { ...life, quarry };
+  }
+  const [from, to] = [roomNamed(was.room), roomNamed(quarry.room)];
+  if (from.n === to.n) return { ...life, quarry };
+  const fell = to.n > 1 && roomKey(parent(to)) === was.room;
+  return {
+    ...life,
+    quarry,
+    fallen: fell ? { room: was.room, into: quarry.room } : null,
+  };
+}
