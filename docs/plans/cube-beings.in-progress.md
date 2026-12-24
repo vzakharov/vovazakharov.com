@@ -66,9 +66,12 @@ is quoted there, in a commit of its own, before anything changes for it.
 - **The attack is one motion.** The dying scene takes the being over from where
   it is drawn at the contact and brings its face on at the pace it had; a scene
   with an approach of its own drew it closer, back, and closer again.
-- **Floors 1 to 5 have no portals** (`PORTALS.first` is 6), so there it goes
-  through the holes: down through a floor's own, up through its landing room's
-  ceiling. Finding a hole there hashes 1024 rooms at most.
+- **No being goes through a hole, and none goes above floor 6** (his word).
+  Floors 1 to 5 have no portals (`PORTALS.first` is 6), so one whose quarry is
+  up there, or on the island, wanders its floor until they are on one portals
+  reach. A mannequin of those floors cannot be set alight: it would have no way
+  to water. Making the floors a price's height away was beaten, since a fire
+  that never ends is not one.
 - **Showers are read from the future**: the schedule is deterministic, so the
   brain picks one that will be running when it arrives.
 - **It hunts only who lit it.** An online player's place is their last move; an
@@ -78,18 +81,15 @@ is quoted there, in a commit of its own, before anything changes for it.
 - **One death does not clear the others' debts.** The avenger that had its
   quarry walks home; every other fire of theirs wanders its floor until they are
   on it, or on any floor portals lead to, which the operator called their reach.
-  He took floors 1 to 5 for out of an avenger's reach, but one already hunting
-  climbs to them by the holes; whether it should is his to say.
-- **The island**: first wave, it waits in the doorway, looking out. Second wave,
-  it drops to the sand and comes — else `/cube` with no fragment is a refuge.
 - **A balance is never always on screen**: he said that "devaluates the game".
   The inventory opens on `I`, or a button on a touch screen.
-- **The strike**: one press of `E`. Anywhere it spends the match (`strike`),
-  which burns ten seconds and lights a dark room a little for whoever holds it;
-  by a mannequin, under a price tag with the fine, it sets it alight (`light`)
-  as well. A burning match is thrown away once it has lit something, or at the
-  end of its ten seconds, or with its box's number key, which puts an unlit one
-  away.
+- **Firing has a key of its own, Space** (his word): it strikes a match, and by
+  a mannequin, under a price tag with the fine, sets it alight with the one
+  burning. `E` is left to doors, phones and taking, so a door opens with a match
+  lit. A strike anywhere spends the match, which burns ten seconds and lights a
+  dark room a little for whoever holds it. A burning one is thrown away once it
+  has lit something, at the end of its ten seconds, or with its box's number
+  key, which puts an unlit one away.
 
 Layers: matchbox seeding goes in `features/decor` (it needs the furniture's
 place, and features cannot import each other), read by page and server alike.
@@ -210,21 +210,21 @@ is merged; what each was asked for is in this file at `b21bc6608`.
   and refuses while an avenger stands by, unless one sets out from a room of
   one's own: going is a step, and a step is what it waits for. One flat fare was
   beaten by floors 6 to 9, where a room is worth thousands.
-- **island** — an avenger follows whoever lit it out of the cube. Starts once
-  the walk home is merged, since both change the same course. Decided:
-  - it drops from the doorway to the sand and walks straight at them, round the
-    cube's shell, at the paces it has indoors, lunge included;
-  - it cannot swim, so it walks on along the bottom, under the water, and comes
-    up from below: deep water is no refuge, and a head going under is worse than
-    one keeping its distance;
-  - a player's move out there carries where they stand on the island, kept in
-    SQL like a room's pose, so the offline chase and the death that waits hold
-    there too;
-  - only beings are sent to an eye on the island, not other players: whoever
-    wakes there wakes alone;
-  - the outdoors gets one layer of figures, lit by the sun and casting on the
-    sand, drawn from the same pieces as indoors, and the dying scene plays on it
-    unchanged; the walk home begins with the climb back in.
+- **pack** — avengers, alight or put out, do not horde. A portal one has picked
+  is nobody else's until it is gone through; two after the same player come by
+  different ways and stand by on different sides; from a match they back off in
+  different directions. And no holes, nor floors above 6.
+- **keys** — firing on Space; `V` to look at the box in the hands, which is also
+  what a press on an empty box in the inventory does, the box from before coming
+  back after; only boxes with matches have numbers, the empty ones listed last,
+  and each shows its count; the next box comes up by itself when one empties;
+  one walks on while a find is looked at, and a number key cuts the look short.
+- **welcome** — a first matchbox for everyone, on the first surface past floor
+  1, with the cube's mark, a welcome from its friends at Cubeworks and one
+  match, free of charge. It is each player's own: whether they took it is a
+  property of theirs, no entry of the ledger.
+- **finder** — a button that searches in the browser, in a worker and for a
+  limited time, in place of a timetable worked out beforehand.
 
 ## Team
 
@@ -234,8 +234,7 @@ is merged; what each was asked for is in this file at `b21bc6608`.
 > no, subagents are fine (esp. if they are simple enough to be run on Sonnet), I
 > meant 5 top-level ones
 
-So five sessions at once, and a builder may start subagents. `death` and
-`ledger` wait for a session to finish and be archived.
+So five sessions at once, and a builder may start subagents.
 
 | Package                 | Branch                          | Session                            | State                                   |
 | ----------------------- | ------------------------------- | ---------------------------------- | --------------------------------------- |
@@ -243,13 +242,17 @@ So five sessions at once, and a builder may start subagents. `death` and
 | brain, rehearsal        | `claude/cube-beings-brain`      | `session_016Z4TKmeT9R8NVbAvJTvmSb` | merged at `5168d6e2b`; session archived |
 | looks, death            | `claude/cube-beings-looks`      | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived   |
 | hands                   | `claude/cube-beings-hands`      | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived         |
-| sound                   | `claude/cube-beings-sound`      | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done       |
+| sound                   | `claude/cube-beings-sound`      | `session_016Z4TKqBvaEqH62j69xb8qc` | merged at `b6c5b012e`; session archived |
 | matchboxes              | `claude/cube-beings-boxes`      | `session_016Z4TKpXDAjw8q9uwokudzo` | merged at `6ea4fdbdf`; session archived |
 | bought rooms on the map | `claude/cube-beings-bought-map` | a subagent of the lead's           | merged at `197dae0c5`                   |
 | cubles being spent      | `claude/cube-beings-spent`      | a subagent of the lead's           | merged at `01580afe8`                   |
 | refuge, the lit match   | `claude/cube-beings-brain`      | brain's                            | merged at `bf8849f9b`                   |
 | your rooms              | `claude/cube-beings-rooms`      | `session_016Z4TKp6iWNkAS7mPG2T87q` | merged at `487e2a5d9`; session archived |
 | sins                    | the lead's own                  | the lead                           | merged at `a1685670e`                   |
+| pack                    | `claude/cube-beings-pack`       | its own                            | started 24 December                     |
+| finder                  | `claude/cube-beings-finder`     | its own                            | started 24 December                     |
+| keys, viewing           | `claude/cube-beings-keys`       | its own                            | after the lead's change to finds        |
+| welcome                 | `claude/cube-beings-welcome`    | its own                            | after the lead's change to finds        |
 
 ## DRY notes
 
@@ -355,7 +358,8 @@ So five sessions at once, and a builder may start subagents. `death` and
   13, off a timetable computed a day ahead by the server's own brain
   (`tmp/find-runs.ts`), which every change to how a being runs makes stale.
 - The PR: https://github.com/vzakharov/vovazakharov.com/pull/319, a draft. Left:
-  the island (second wave), the vet on the last head, `/finalize`.
+  the wave of 24 December (§ "Packages": pack, keys, welcome, finder), each part
+  on the preview as it lands, then the vet on the last head and `/finalize`.
 - `check:masd` is red on `happenings/staging`, which waits for his word on a
   `masd-disable promotion` marker.
 - The muthur sync offer (one commit behind) has not been made yet.

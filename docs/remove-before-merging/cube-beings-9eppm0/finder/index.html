@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bathroom fire finder</title>
+<meta name="claude:search" content="A one-button finder for a cube-maze game: it opens a room a few floors above the bathrooms where matches lie and a mannequin stands that, set alight now, runs through a portal to floor 13 and under a shower, chosen for the current minute from a timetable. Shows how long the chance lasts, what a fire costs, and the steps from the match to the chase. Mint tiles, a yellow curtain and a frame from the game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#8fcdb8,#12332b);--ink:light-dark(#10211c,#eaf6f0);--tile:light-dark(#fbfdfb,#1b463b);--fire:#ff5a1f;--sun:#ffd62e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:var(--tile)}
+header img{width:100%;height:100%;min-height:300px;object-fit:cover;object-position:50% 40%;display:block}
+header div{padding:clamp(24px,5vw,56px) max(4vw,16px);align-self:center}
+h1{font-size:clamp(32px,5.4vw,52px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
+h2{font-size:26px;line-height:1.1;margin:0 0 16px}
+p{margin:0 0 14px;max-width:62ch}
+#go{display:block;background:var(--fire);color:#1a0800;font-weight:700;font-size:21px;line-height:1.2;text-align:center;text-decoration:none;padding:20px 22px;border-radius:6px;margin:22px 0 12px}
+#go:hover{background:#ff7a48}
+#go[aria-disabled=true]{opacity:.55;pointer-events:none}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#left{font-size:16px;font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);padding:clamp(28px,5vw,60px) max(5vw,16px);max-width:1240px;margin:auto}
+ol{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:start}
+kbd{font:700 17px/1.2 "Familjen Grotesk",system-ui,sans-serif;background:var(--tile);border-bottom:4px solid color-mix(in srgb,var(--ink) 30%,var(--tile));border-radius:6px;padding:10px 8px;text-align:center}
+aside{background:var(--sun);color:#221b00;padding:24px 22px;border-radius:6px;align-self:start}
+aside b{display:block;font-size:44px;line-height:1;margin-bottom:8px}
+code{font:600 16px/1.4 ui-monospace,Menlo,Consolas,monospace;background:#fff8;padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+button{font:700 16px/1 "Familjen Grotesk",system-ui,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#221b00;color:#ffd62e;cursor:pointer}
+@media(max-width:620px){header,main{grid-template-columns:minmax(0,1fr)}header img{min-height:0;height:250px}li{grid-template-columns:84px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<img src="fire.jpg" alt="A burning mannequin under a shower with a yellow curtain, in a bathroom of mint and white tiles">
+<div>
+<h1>A match, a mannequin and a portal to the showers</h1>
+<p>One room on one of the cheap floors, picked for this very minute. Lit here, the mannequin runs through a portal to floor 13 and gets under a shower. You can follow it all the way.</p>
+<a id="go" href="https://preview.vovazakharov.com/cube" target="_blank" rel="noopener" aria-disabled="true">Finding a room</a>
+<div id="left" role="status" style="padding:0"></div>
+</div>
+</header>
+<main>
+<section>
+<h2>From the match to the shower, and after</h2>
+<ol>
+<li><kbd>Sign in</kbd><span>Taking and burning both need an account. Do it before the clock above runs out: a portal changes its destination every minute, and after that it finds its way to 13 by a longer road.</span></li>
+<li><kbd>E</kbd><span id="find">The find is in front of you, a little lower. Loose matches need a matchbox of yours to go into.</span></li>
+<li><kbd>1 – 9</kbd><span>The matchbox’s number brings it up, <b>E</b> lights a match. It burns for ten seconds, so light it by the mannequin: without one burning, a mannequin offers nothing.</span></li>
+<li><kbd>E</kbd><span>Again, at the mannequin ahead of you, with the match burning. The tag says “Arson” and its price.</span></li>
+<li><kbd>Shift</kbd><span id="water">It flails where it stands for a few seconds, then runs as fast as you do with Shift. Follow it through the portal. Once it is out, it comes for you.</span></li>
+</ol>
+</section>
+<aside>
+<b>From 50 cubles</b>
+<p>1 for each match in the find, 49 for the fire. You get 100 on every day you come by.</p>
+<p>Short? The preview gives them for the asking. In the browser’s console, signed in:</p>
+<p><code id="give">cube.giveCubles(1000)</code></p>
+<button id="copy">Copy the command</button>
+<p style="margin-top:22px">Everything burnt and taken? This empties the preview’s world, for everybody on it, and keeps you signed in:</p>
+<p><code>cube.resetWorld()</code></p>
+</aside>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id),GAME='https://preview.vovazakharov.com/cube#',NEED=50,SOON=75,KEY='fires-used';
+let used=[],fires=[],mine=null;
+try{used=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
+const clock=t=>new Date(t*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const span=s=>s>=60?`${Math.floor(s/60)} min ${String(s%60).padStart(2,'0')} s`:`${s} s`;
+const off=(label,line)=>{$('go').setAttribute('aria-disabled','true');$('go').textContent=label;$('left').textContent=line};
+function tick(){
+  const now=Math.floor(Date.now()/1000);
+  const hasBox=f=>f[7]>0;
+  const isUp=f=>f&&f[0]+3<=now&&f[1]-SOON<=now&&f[2]-NEED>now&&!used.includes(f[3]);
+  if(!isUp(mine))mine=fires.filter(isUp).sort((a,b)=>hasBox(b)-hasBox(a)||b[2]-a[2])[0]||null;
+  if(mine){
+    const[,from,to,at,portal,water,floor,matches]=mine,many=Math.abs(matches);
+    $('go').href=GAME+at;$('go').removeAttribute('aria-disabled');$('go').textContent=`Open this room on floor ${floor}`;
+    $('left').textContent=`Light it by ${clock(to)}: ${span(to-now)} left.`+(from>now+15?` Not in the first ${from-now} seconds, though: the portal still leads elsewhere.`:'');
+    $('find').textContent=matches>0?`A matchbox with ${many} ${many===1?'match':'matches'} lies in front of you, a little lower.`:`${many} loose ${many===1?'match lies':'matches lie'} in front of you, a little lower. Loose ones need a matchbox of yours to go into: without one, wait here for another room.`;
+    $('water').textContent=`It flails where it stands for a few seconds, then runs as fast as you do with Shift. Stay close: about ${portal} seconds from the match it is through a portal, and ${water} more bring it under a shower on 13. Once it is out, it comes for you.`;
+    return;
+  }
+  const next=fires.filter(f=>!used.includes(f[3])).map(f=>Math.max(f[0]+3,f[1]-SOON)).filter(t=>t>now).sort((a,b)=>a-b)[0];
+  if(next)off(`Next one in ${span(next-now)}`,`From ${clock(next)} on.`);
+  else off('The timetable has run out','Ask Claude for the next few days.');
+}
+$('go').addEventListener('click',()=>{if(!mine)return;used.push(mine[3]);try{localStorage.setItem(KEY,JSON.stringify(used.slice(-200)))}catch{}setTimeout(()=>{mine=null;tick()},400)});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('give').textContent);$('copy').textContent='Copied'}catch{$('copy').textContent='Select it above and copy'}setTimeout(()=>{$('copy').textContent='Copy the command'},2500)});
+fetch('fires.json').then(r=>{if(!r.ok)throw new Error(`fires.json: ${r.status}`);return r.json()}).then(all=>{fires=all;tick();setInterval(tick,1000)}).catch(e=>off('The timetable did not load',String(e.message)));
+}
+</script>
+</body>
+</html>
