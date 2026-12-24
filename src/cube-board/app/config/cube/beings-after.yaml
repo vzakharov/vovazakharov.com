@@ -114,7 +114,7 @@ items:
     updated: [2026-12-24T05:24:38.000Z, agent:cube]
     box: [11708, 12460, 380, green]
     icon: 👀
-    text: 'V brings the box up to your eyes and slides the drawer open. You can keep walking while you look, and when you take things too'
+    text: 'V brings the box up to your eyes and turns it about, shut. You can keep walking while you look, and when you take things too'
     fresh: true
   - id: being-box-price
     type: sticky

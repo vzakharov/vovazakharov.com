@@ -191,11 +191,10 @@ const [dear, middling] = lots;
 await rehearsed(async ({ hurry, player }) => {
   await hurry(FROM, 1);
   const page = await player();
-  /** Room for a list of three to be seen whole, `density` pixels to a pixel. */
-  const sized = async (density: number): Promise<void> => {
+  /** Room for a list of three to be seen whole, on a phone where told so, `density` pixels to a pixel. */
+  const sized = async (density: number, onPhone = false): Promise<void> => {
     await page.send('Emulation.setDeviceMetricsOverride', {
-      width: 1100,
-      height: 520,
+      ...(onPhone ? { width: 390, height: 780 } : { width: 1100, height: 520 }),
       deviceScaleFactor: density,
       mobile: false,
     });
@@ -263,20 +262,24 @@ await rehearsed(async ({ hurry, player }) => {
   await sized(2);
   await page.drawn(2);
   await shoot('list');
+  await sized(2, true);
+  await page.drawn(2);
+  await shoot('list-phone');
   await sized(1);
   const counted = async () => page.evaluate('window.gpu', GPU_COUNTED);
   const before = await counted();
   const list = await pace(page);
-  const { opened, bytes, sent } = await counted();
+  const { opened, ended, bytes, sent } = await counted();
   say(
     `${menu.toFixed(1)} frames a second under the menu, ${list.toFixed(1)} under the list, ` +
       `${String(sent - before.sent)} pictures drawn in 8 s, ${(bytes / 2 ** 20).toFixed(1)} MB of buffers`,
   );
-  assert.equal(opened, 1, 'one device for all the pictures');
+  // React mounts everything twice on the dev server, and closes the first at once.
+  assert.equal(opened - ended, 1, 'one device for all the pictures');
   await shoot('list-later');
   await unlisted(page);
   await once(
-    async () => (await counted()).ended === 1,
+    async () => (await counted()).ended === opened,
     'The list left its device open',
   );
 
