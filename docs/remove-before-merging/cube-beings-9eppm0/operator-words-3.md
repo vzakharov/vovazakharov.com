@@ -219,3 +219,7 @@ Of the Hide and seek page:
 Of a picture of himself at a portal on that page:
 
 > let's make reaching the portal count as a "win" for the minigame
+
+Of the same game, a minute later:
+
+> and make matches limited (configurably)
