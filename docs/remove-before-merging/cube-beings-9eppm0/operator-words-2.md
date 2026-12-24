@@ -319,3 +319,6 @@ wall by itself with an orange doorway in it, and no room on either side.)
 Of the rooms in the picker:
 
 > let's also show a small minimap with the room centered at each room
+
+> btw I think the "teleportation tax" and "price to go to the room" can be
+> expressed as just the teleportation tax, halved if the destination is your room?
