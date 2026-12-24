@@ -359,3 +359,26 @@ While those two were being built:
 >
 > 2- do you think "avengers" is a fitting term? I know it must be too late to
 > ask at this point, but I can't keep myself from the Marvel analogy
+
+On the four questions that waited for him. "In the small game, avengers never
+cross each other's way. Should the real game do the same?":
+
+> yep, it worked nicely
+
+"Show me those I can't see", on by default in the small game, which I would have
+turned off for new players:
+
+> let it be on
+
+The CCTV view of the rooms, or the view out of the room again:
+
+> yeah, super-nice, you can make it always on and ditch the env
+
+The branch `ledger-preview`, which GitHub does not let me delete:
+
+> i don't mind its being there
+
+And, on "revenant" as the exact word for an avenger:
+
+> how big a blast radius will it be to change avengers to revenants across the
+> codebase?
