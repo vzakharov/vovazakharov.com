@@ -1,0 +1,42 @@
+@use '../../../../../styles/unseen';
+
+.count {
+  position: fixed;
+  right: 14px;
+
+  // Over the map's corner.
+  bottom: 192px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  color: rgb(255 255 255 / 80%);
+  font:
+    600 17px / 1 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+  pointer-events: none;
+  user-select: none;
+
+  // Over the buttons for the hands, which a touch screen has there.
+  @media (hover: none) {
+    right: 20px;
+    bottom: 282px;
+  }
+}
+
+.match {
+  width: 11px;
+  height: 26px;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 80%));
+}
+
+.left {
+  color: #fff;
+  font-size: 26px;
+}
+
+.unseen {
+  @include unseen.text;
+}

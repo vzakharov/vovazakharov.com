@@ -42,6 +42,7 @@
       "one": "1 match",
       "left": "{left} matches",
       "none": "Empty",
+      "counted": "Matches: {left} in this box, {total} in all",
       "takeOut": "Take out",
       "view": "View",
       "putBack": "Put away"

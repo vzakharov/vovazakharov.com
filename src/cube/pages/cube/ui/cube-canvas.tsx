@@ -20,6 +20,7 @@ import { HandButtons } from './hand-buttons';
 import { Hint } from './hint';
 import { type HintsCopy, hintsWorded, pressHint } from './hints-worded';
 import { Inventory } from './inventory';
+import { MatchCount } from './match-count';
 import { MatchboxRow } from './matchbox-row';
 import type { PillPrompt } from './pill-prompt';
 import type { QualityWay } from './quality';
@@ -264,6 +265,9 @@ export function CubeCanvas({
 
   if (lost) return <p className={classes['notice']}>{nowhere}</p>;
   if (missing) return <p className={classes['notice']}>{unsupported}</p>;
+  /** Whether the hands are the player's to use, with nothing over the walk. */
+  const isPlaying = free && !paused && !inventoryOpen;
+  const boxes = inventory.held?.matchboxes ?? [];
   const hints = hintsWorded(touch, hintsCopy);
   /** Whether what was paid is told over the walk: seen, indoors and with no menu on it. */
   const isRead = isDrawn && floor !== null && !paused;
@@ -334,11 +338,11 @@ export function CubeCanvas({
       >
         {offer === null ? pressHint(hints, { inReach, atDoor: door, way }) : ''}
       </Hint>
-      <MatchboxRow
-        boxes={inventory.held?.matchboxes ?? []}
-        {...{ presses, out }}
-      />
-      {touch && free && !paused && !inventoryOpen && out !== null && (
+      <MatchboxRow {...{ boxes, presses, out }} />
+      {isPlaying && (
+        <MatchCount {...{ boxes, out }} copy={inventoryCopy.matchbox} />
+      )}
+      {touch && isPlaying && out !== null && (
         <HandButtons
           copy={tapped.hands}
           onPress={(what) => {
