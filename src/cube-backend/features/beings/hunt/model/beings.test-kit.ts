@@ -13,7 +13,7 @@ const showerIn: ShowerIn = ({ grain }, n, now) =>
     ? { foot: [0.5, 0, 0.5], until: now + 60 }
     : null;
 
-export const senses = await sensed(showerIn, SHOWERS);
+export const senses = sensed(showerIn, SHOWERS);
 
 export const NOW = Date.UTC(2026, 11, 23, 12);
 
@@ -44,8 +44,6 @@ export const avengerAt = (
   quarry,
   stirred: 0,
   aimed: null,
-  fallen: null,
-  loose: false,
   refuge: false,
   burns: 0,
   rests: 0,

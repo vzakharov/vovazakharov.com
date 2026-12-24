@@ -273,3 +273,20 @@ wall by itself with an orange doorway in it, and no room on either side.)
 > I.e., if I click "back", or just enter a url I know or have bookmarked. If I
 > don't have enough money, I can do that for free, so there should be no
 > "prevention" mechanism
+
+> > in plain words: a checker makes sure our code folders stay tidy. It wants the
+> > file that decides where mannequins and showers are at a given moment moved
+> > into a folder of its own. It can't move, because its neighbours use it and
+> > separate folders there aren't allowed to use each other.
+>
+> I didn't ask in plain words. I came up with MASD so I know how it works :) who's
+> using whom? if it's about that "just this part of this slice is used, move it
+> out" -- then most likely the answer is yes, the rule has to be rethought. if
+> it's another thing, let's think
+>
+> one more request: previews of rooms in the picker must show the view _out_ of
+> the room, not inside it
+>
+> oh, and what currently happens if a buy a room at a moment a hunting avenger is
+> within that room (say, it follows me, I stop at the far side of the room so it
+> can't attack, it approaches within that room, I buy it)?

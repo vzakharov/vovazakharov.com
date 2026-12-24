@@ -9,7 +9,9 @@ import {
   fineOf,
   type Left,
   matchesPriceOf,
+  PORTALS,
   type Room,
+  roomKey,
 } from '@/cube/entities/world';
 
 import { BOX_OF_TWO, idOf, mannequinOn, standing } from './world.test-kit';
@@ -199,6 +201,22 @@ describe('setting a mannequin alight', () => {
     assert.equal(await anna.ask(light), 'short');
     assert.equal(anna.balance(), left);
     assert.equal(ignited.length, 2);
+  });
+
+  it('is refused above the first floor with portals, where one stands all the same', async () => {
+    const { signedIn, clock, ignited } = standing();
+    const { room, at } = await mannequinOn(PORTALS.first - 1);
+    clock.now = at;
+    const anna = await signedIn(ANNA);
+    await anna.stand(DEEP);
+    await anna.ask(take);
+    await anna.ask(strike);
+    const left = anna.balance();
+    await anna.stand(room);
+    const asked = { ...light, room: roomKey(room) };
+    assert.equal(await anna.ask(asked), 'nothing-there');
+    assert.equal(ignited.length, 0);
+    assert.equal(anna.balance(), left);
   });
 
   it('is too late once the match has burnt out', async () => {

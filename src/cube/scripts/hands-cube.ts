@@ -171,7 +171,7 @@ const PHASES = [
 ] as const;
 
 const LIT = [
-  { what: 'light', n: Number(flag('light') ?? 5) },
+  { what: 'light', n: Number(flag('light') ?? 6) },
   { what: 'dark', n: Number(flag('dark') ?? 14) },
 ] as const;
 

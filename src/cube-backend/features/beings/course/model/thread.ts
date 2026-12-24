@@ -9,7 +9,7 @@ import {
   roomBeyond,
 } from '@/cube/entities/world';
 
-import { type Course, feetOf, type Mark, type Point, pointIn } from './course';
+import { type Course, type Mark, type Point, pointIn } from './course';
 import type { Passing } from './route';
 
 /** The middle of a door's way through, along its wall. */
@@ -164,9 +164,6 @@ function leaving(
     : [...squared(from, [0, 0]), ...first, ...rest.flat()];
 }
 
-/** The seconds a body off its feet or its size takes to be back on them. */
-const SETTLES = 0.6;
-
 /** How fast a body goes, in room sides a second. */
 export type AtTempo = { sidesPerSecond: number };
 
@@ -182,8 +179,7 @@ function lastRoom(room: Room, steps: readonly Passing[]): Room {
 /**
  * The course from where a body stands at `at`, through `steps`, to `to` in
  * the room they end in, setting out at `starts`: round corners at a body's
- * distance and square through doors. A body half out of a hole, or shrunk to
- * go in one, stands up whole before it goes.
+ * distance and square through doors.
  */
 export function threaded(
   at: Location,
@@ -192,7 +188,7 @@ export function threaded(
   { sidesPerSecond, berth }: Gait,
   starts: number,
 ): Course {
-  const { room, u, v, scale, yaw } = at;
+  const { room, u, v, yaw } = at;
   const frame = roomAt(room);
   const from: Point = [u, v];
   const { x, y } = lastRoom(frame, steps);
@@ -203,17 +199,13 @@ export function threaded(
     ...squared(goal, corner),
   ];
   const line = rounded(taut(from, stops, goal));
-  const up = feetOf(at);
-  const whole = scale === 1 && Math.abs(up) < 1e-9;
-  const marks: Mark[] = whole
-    ? []
-    : [{ t: 0, east: from[0], south: from[1], up, scale }];
-  let t = whole ? 0 : SETTLES;
+  const marks: Mark[] = [];
+  let t = 0;
   let was = from;
   for (const point of line) {
     t += apart(was, point) / sidesPerSecond;
     was = point;
-    marks.push({ t, east: point[0], south: point[1], up: 0, scale: 1 });
+    marks.push({ t, east: point[0], south: point[1] });
   }
   return {
     room,

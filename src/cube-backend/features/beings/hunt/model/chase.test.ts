@@ -5,15 +5,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Location } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
-import {
-  EXIT,
-  type Room,
-  roomAt,
-  roomBeyond,
-  roomKey,
-  under,
-  wayThrough,
-} from '@/cube/entities/world';
+import { type Room, roomAt, roomBeyond, roomKey } from '@/cube/entities/world';
 
 import {
   distance,
@@ -40,7 +32,7 @@ import {
   WORD,
 } from './beings.test-kit';
 
-const { rolled, holes } = senses;
+const { rolled } = senses;
 
 /** Long walks on the shower floor, each from its first room. */
 const WALKS: Array<{ from: Room; steps: Passing[] }> = [
@@ -111,6 +103,10 @@ function stoodBy(stage: Stage, quarry: Location) {
 }
 
 const nothing = (): void => undefined;
+
+/** How far a body stands from the nearest wall's line east or west of it, and north or south. */
+const onLine = ({ u, v }: Location): number[] =>
+  [u, v].map((w) => Math.min(w, 1 - w));
 
 describe('an avenger', () => {
   it('has a player who walks on', () => {
@@ -261,34 +257,26 @@ describe('an avenger', () => {
     assert.equal(stage.deaths.length, 1);
   });
 
-  it('goes after a player who dropped down a hole, by the hole', () => {
-    const hole = holes.get(3);
-    assert.ok(hole !== undefined);
-    const { room, quarter } = hole;
-    const above = standsIn(room);
-    const below = under(room, quarter);
-    const stage = staged([avengerAt(standsIn(room, 0.3, 0.3), above)]);
-    fidgeted(stage, standsIn(below), NOW, NOW + 60_000);
-    assert.equal(stage.deaths[0]?.death.by.room, roomKey(below));
-  });
-
-  /** The way out through the cube's one way out, east to south. */
-  const { isEast, toward } = wayThrough(EXIT.wall, { n: 1, x: 0n, y: 0n });
-  const outward = Math.atan2(isEast ? 0 : toward, isEast ? toward : 0);
-
-  it('waits inside the way out for a player on the island, and goes on when they are back', () => {
-    const at = standsIn({ n: 2, x: 1n, y: 1n });
-    const stage = staged([avengerAt(at, at)]);
-    stage.beings.whereabouts('who', at, NOW, true);
-    const waited = NOW + 120_000;
-    ticked(stage, NOW, waited);
-    const { pose } = stage.shown.get('one') ?? {};
-    assert.ok(pose !== undefined);
-    assert.equal(roomAt(pose.room).n, 1);
-    assert.ok(Math.abs(pose.yaw - outward) < 1e-6, 'looks out');
-    assert.equal(stage.deaths.length, 0);
-    fidgeted(stage, standsIn({ n: 1, x: 0n, y: 0n }), waited, waited + 30_000);
-    assert.equal(stage.deaths.length, 1);
+  it('goes by portals after a player who dropped down a hole', () => {
+    const above = standsIn({ n: 7, x: 11n, y: 20n });
+    const below = standsIn({ n: 8, x: 22n, y: 41n });
+    const stage = staged([avengerAt({ ...above, u: 0.3 }, above)]);
+    stage.beings.whereabouts('who', below, NOW, false);
+    const poses = new Array<Location>();
+    ticked(stage, NOW, NOW + 3_600_000, () => {
+      const pose = stage.shown.get('one')?.pose;
+      if (pose !== undefined) poses.push(pose);
+      return pose !== undefined && distance(pose, below) < 1;
+    });
+    const last = poses.at(-1);
+    assert.ok(last !== undefined && distance(last, below) < 1, 'never came');
+    for (const [index, pose] of poses.entries()) {
+      const was = poses[index - 1];
+      if (was === undefined || roomAt(was.room).n === roomAt(pose.room).n)
+        continue;
+      // It stood on a wall's line on both sides of its jump: a doorway's.
+      assert.ok(Math.min(...onLine(was), ...onLine(pose)) < 0.1);
+    }
   });
 
   it('knows only what its rows do after a call that failed', () => {

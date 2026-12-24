@@ -2,7 +2,6 @@ export {
   brokenOff,
   type Course,
   endOf,
-  feetOf,
   runsFor,
   sampled,
   standing,
@@ -36,7 +35,6 @@ export {
   route,
 } from './model/route';
 export {
-  type Hole,
   sensed,
   type Senses,
   type ShowerIn,

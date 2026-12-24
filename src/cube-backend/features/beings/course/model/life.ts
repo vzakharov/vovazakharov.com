@@ -9,14 +9,12 @@ const { room: ROOM } = LOCATION.shape;
 
 /**
  * What a course ends in: a `look` around for the next, a `door` leading to
- * another floor, a place on the floor over or under a hole, the water, the
- * end of the water, the setting out for `home`, the `stand` it was lit on, or
- * the end of it all, to `settle` there.
+ * another floor, the water, the end of the water, the setting out for `home`,
+ * the `stand` it was lit on, or the end of it all, to `settle` there.
  */
 const NEXT = z.discriminatedUnion('do', [
   z.object({ do: z.literal('look') }),
   z.object({ do: z.literal('through'), door: WAY_THROUGH }),
-  z.object({ do: z.literal('come-out'), at: LOCATION }),
   z.object({ do: z.literal('douse') }),
   z.object({ do: z.literal('hunt') }),
   z.object({ do: z.literal('home') }),
@@ -28,9 +26,6 @@ const NEXT = z.discriminatedUnion('do', [
 const PLAN = z.object({ course: COURSE, next: NEXT });
 
 export type Plan = z.infer<typeof PLAN>;
-
-/** The hole its quarry went down last: the room it is in, and the room under it. */
-const FALLEN = z.object({ room: ROOM, into: ROOM });
 
 /** What keeps an avenger off its quarry. */
 const WARD = z.object({
@@ -59,15 +54,16 @@ export const LIFE = WARD.extend({
   heading: z.number(),
   /** How many courses it has set out on, which its rolls are named by. */
   legs: z.number().int().nonnegative(),
-  /** Where its quarry is, null while that is out on the island; its stand once it is homing. */
+  /**
+   * Where its quarry is; its stand once it is homing. Null while they are where
+   * it cannot come after them, on the island or a floor without portals, or
+   * dead of another's hand and not yet heard of since: it wanders till then.
+   */
   quarry: LOCATION.nullable(),
   /** When its quarry was last heard to have taken a step, in milliseconds since the epoch. */
   stirred: z.number().default(0),
   /** Where its quarry was when it last chose its way. */
   aimed: LOCATION.nullable(),
-  fallen: FALLEN.nullable(),
-  /** Whether it has lost its quarry to another's kill, and wanders till that is within its reach. */
-  loose: z.boolean().default(false),
   /** No lunge before this moment, in milliseconds since the epoch. */
   rests: z.number(),
 });

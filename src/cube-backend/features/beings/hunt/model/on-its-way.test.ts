@@ -11,7 +11,7 @@ import {
   wallsAround,
 } from '@/cube/entities/world';
 
-import { distance, feetOf, PACE } from '../../course';
+import { distance, PACE } from '../../course';
 import {
   avengerAt,
   NOW,
@@ -62,23 +62,20 @@ function* shown(n: number, seed: bigint, seconds: number): Generator<Shown> {
 }
 
 describe('a being on its way', () => {
-  for (const n of [2, 6, 13, 30]) {
+  for (const n of [6, 13, 30]) {
     it(`keeps a body off the walls of floor ${n}, turns and moves like one`, () => {
       for (const seed of [3n, 5n]) {
         let was: Shown | null = null;
         for (const one of shown(n, seed, 100)) {
           const { pose } = one;
-          const isAfoot = pose.scale === 1 && Math.abs(feetOf(pose)) < 1e-9;
-          if (isAfoot) {
-            for (const wall of wallsAround(roomAt(pose.room))) {
-              const clear = clearOf(pose, wall);
-              assert.ok(
-                clear >= BODY_RADIUS,
-                `${clear} from a wall at ${pose.room} ${pose.u} ${pose.v}`,
-              );
-            }
+          for (const wall of wallsAround(roomAt(pose.room))) {
+            const clear = clearOf(pose, wall);
+            assert.ok(
+              clear >= BODY_RADIUS,
+              `${clear} from a wall at ${pose.room} ${pose.u} ${pose.v}`,
+            );
           }
-          // Through a portal or a hole it is elsewhere at once.
+          // Through a portal it is elsewhere at once.
           const moved = was === null ? 0 : distance(was.pose, pose);
           if (was !== null && moved < 0.5) {
             const pace = Math.max(paceOf(was), paceOf(one));

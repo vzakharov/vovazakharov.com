@@ -57,8 +57,6 @@ export const carrying =
   (account, pose) => {
     const at = { pose, ashore: false };
     ledger.keepPlace(account, at);
-    // Gone and come again: straight from one floor to the next reads as a fall.
-    beings.whereabouts(account, pose, clock(), true);
     beings.whereabouts(account, pose, clock(), false);
     after(() => {
       const player = players.get(account);
