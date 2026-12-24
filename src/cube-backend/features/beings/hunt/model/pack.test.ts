@@ -4,7 +4,17 @@ import { describe, it } from 'node:test';
 import { type Location, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 import { HALF_LOOK } from '@/cube/shared/lib/body';
 import { shortTurn } from '@/cube/shared/lib/turn';
-import { type Room, roomAt, roomKey, seenFrom } from '@/cube/entities/world';
+import {
+  type Facing,
+  farSideOf,
+  fromOtherSide,
+  portalsNear,
+  type Room,
+  roomAt,
+  roomBeyond,
+  roomKey,
+  seenFrom,
+} from '@/cube/entities/world';
 
 import {
   distance,
@@ -104,13 +114,26 @@ function gathered(
 const portalOf = ({ plan: { next } }: Life): string | null =>
   next.do === 'through' ? `${next.door.room} ${next.door.isEast}` : null;
 
-/** The portals the beings make for before `until` holds, asserting that no two ever make for one. */
+/** Milliseconds between two beings through one portal, at the least. */
+const FOLLOWS_MS = 2900;
+
+/** Whether any two of `moments` are that far apart. */
+const areOneByOne = (moments: readonly number[]): boolean =>
+  moments
+    .toSorted((a, b) => a - b)
+    .every((at, index, all) => at - (all[index - 1] ?? 0) >= FOLLOWS_MS);
+
+/** The portals the beings make for before `until` holds, asserting that no two ever go through one together. */
 function followed(stage: Stage, until: () => boolean): Set<string> {
   const made = new Set<string>();
   ticked(stage, NOW, NOW + 24 * HOUR, () => {
-    const doors = livesOf(stage).flatMap((life) => portalOf(life) ?? []);
-    assert.equal(new Set(doors).size, doors.length, doors.join(', '));
-    for (const door of doors) made.add(door);
+    const bound = Map.groupBy(livesOf(stage), (life) => portalOf(life));
+    bound.delete(null);
+    for (const [door, lives] of bound) {
+      if (door !== null) made.add(door);
+      const goes = lives.map(({ plan: { course } }) => endOf(course));
+      assert.ok(areOneByOne(goes), `${door} at ${goes.join(', ')}`);
+    }
     return until();
   });
   assert.ok(until(), 'never got there');
@@ -308,7 +331,7 @@ describe('several avengers of one player', () => {
 describe('a portal one is on its way to', () => {
   const room = { n: 20, x: 300_000n, y: 200_000n };
 
-  it('is nobody else’s, burning or hunting, whoever lit them, and all get where they go', () => {
+  it('is nobody else’s till it is through, burning or hunting, whoever lit them, and all get where they go', () => {
     const quarry = standsIn({ ...room, n: 27 });
     const hunting = ['one', 'two', 'three'].map((id) =>
       avengerAt(standsIn(room), quarry, id),
@@ -326,6 +349,27 @@ describe('a portal one is on its way to', () => {
     }
     const made = followed(stage, () => areStanding(stage));
     assert.ok(made.size > 3);
+  });
+
+  it('brings all of a player’s avengers after them, one by one, by the portal they took', () => {
+    const door = portalsNear(senses.rolled, room, 40)
+      .map((wall): Facing => ({ ...wall, toward: 1 }))
+      .find((facing) => farSideOf(facing, NOW) !== null);
+    assert.ok(door !== undefined);
+    const { stage, now } = gathered(roomBeyond(fromOtherSide(door)), 5);
+    const far = farSideOf(door, now);
+    assert.ok(far !== null && far.n !== door.n);
+    stage.beings.whereabouts('who', standsIn(roomBeyond(far)), now, false);
+    const came = new Map<string, number>();
+    const out = `${roomKey(far)} ${far.isEast}`;
+    ticked(stage, now, now + 60_000, () => {
+      for (const { id, behind, plan } of livesOf(stage))
+        if (`${behind?.room} ${behind?.isEast}` === out)
+          came.set(id, came.get(id) ?? plan.course.starts);
+      return came.size === 5;
+    });
+    assert.equal(came.size, 5);
+    assert.ok(areOneByOne([...came.values()]));
   });
 });
 
