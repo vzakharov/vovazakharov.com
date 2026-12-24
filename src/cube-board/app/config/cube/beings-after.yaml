@@ -148,7 +148,7 @@ items:
     updated: [2026-12-24T09:00:03.000Z, agent:cube]
     box: [11298, 12900, 380, yellow]
     icon: 🧭
-    text: 'Each goes to the nearest free room, on foot, that you can’t see into together with another of them. Nobody told them to surround you. They work it out'
+    text: 'Each goes to the free room nearest to you, on foot, where you won’t see it together with another of them, the long way round if need be. Nobody told them to surround you. They work it out'
   - id: being-img-burns
     type: image
     updated: [2026-12-24T09:00:04.000Z, agent:cube]

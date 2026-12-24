@@ -74,7 +74,7 @@
     "comes": { "name": "The one that hunts you" },
     "hides": {
       "name": "One that hides",
-      "more": "it goes to the free room nearest to you where you won’t see it together with another of them. You may see it on its way there"
+      "more": "going to the free room nearest to you where you won’t see it together with another of them; you may see it on its way there"
     },
     "seen": {
       "name": "What you see",
