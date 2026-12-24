@@ -354,7 +354,8 @@ So five sessions at once, and a builder may start subagents. `death` and
   room of a cheap floor with a match, a mannequin and a portal about to lead to
   13, off a timetable computed a day ahead by the server's own brain
   (`tmp/find-runs.ts`), which every change to how a being runs makes stale.
-- Left: the island (second wave), the vet, the PR.
+- The PR: https://github.com/vzakharov/vovazakharov.com/pull/319, a draft. Left:
+  the island (second wave), the vet on the last head, `/finalize`.
 - `check:masd` is red on `happenings/staging`, which waits for his word on a
   `masd-disable promotion` marker.
 - The muthur sync offer (one commit behind) has not been made yet.

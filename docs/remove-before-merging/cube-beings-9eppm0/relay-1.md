@@ -49,7 +49,7 @@ All in the plan, § "Design" and § "Packages", with what each beat.
 
 ## State
 
-- Lead's branch `claude/cube-beings-9eppm0`, base `origin/main` at `399219295`. No PR yet; the lead opens the one PR with `/pr`.
+- Lead's branch `claude/cube-beings-9eppm0`, base `origin/main` at `399219295`. The one PR: https://github.com/vzakharov/vovazakharov.com/pull/319, a draft, its squash text in `squash-message.md` beside this file.
 - Plan: `docs/plans/cube-beings.in-progress.md`, whose § "Team" and § "Built, in flight, left" say what each branch holds and what is merged.
 - Merged and wired: everything built. The sessions of `-brain`, `-boxes` and `-rooms` are archived; `-sound` is done and kept for his word on the phone clip.
 - Preview slot 1 runs `5168d6e2b`, page and Worker.
@@ -70,6 +70,6 @@ None armed: the review board is not published. Comments on the finder page come 
 
 ## Next step
 
-The island waits for his answer on floors 1 to 5: if no avenger may go there, none ever reaches the beach. Then the vet on the last head and the PR. Open with him: floors 1 to 5; the `masd-disable promotion` marker on `happenings/staging`; whether "Continue" should always lead back to where one stopped; the clip of the phones that say a name; whether showers should be rarer than one in forty rooms. His to do: delete the branch `ledger-preview`, which the session's token may not.
+The island waits for his answer on floors 1 to 5: if no avenger may go there, none ever reaches the beach. Then the vet on the last head and `/finalize`. Open with him: floors 1 to 5; the `masd-disable promotion` marker on `happenings/staging`; whether "Continue" should always lead back to where one stopped; the clip of the phones that say a name; whether showers should be rarer than one in forty rooms. His to do: delete the branch `ledger-preview`, which the session's token may not.
 
 The cube board, rebuilt on this account from the repo: https://claude.ai/artifact/36hwvhrv4tJFqw8GiqGoeC. The main event's zone is `src/cube-board/app/config/cube/beings.yaml`; before the board is updated again, its live edits are synced (`pnpm board sync`).
