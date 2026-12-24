@@ -49,3 +49,10 @@ While the rename was being checked:
 > (a picture of the whole map's foot, the scale over the zoom buttons) let's put
 > it to the left of the button row; also let's make glyphs for the other buttons
 > instead of captions
+
+> \> Eight fit side by side in the drawer
+>
+> alright, then 8 is max per matchbox, and max to find
+
+> for teleportation tax: let's make first one 10, next one 20, and so on until 50
+> (max, counted within the last hour). moving to room is always 10
