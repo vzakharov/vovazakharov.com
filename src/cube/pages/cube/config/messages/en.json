@@ -24,7 +24,7 @@
     "strikeOnly": "Press {Space} to light a match, {V} to look at the box",
     "burn": "Press {away} to throw it away",
     "light": "Press {Space} to set on fire",
-    "short": "More than you have",
+    "short": "Not enough {cubles}",
     "sin": "+ 1 sin",
     "tags": {
       "matchbox": "Matchbox",

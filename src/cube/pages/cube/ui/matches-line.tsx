@@ -4,7 +4,7 @@ import { cx } from '@/kernel/shared/lib/class-names';
 
 import type COPY from '../config/messages/en.json';
 import type { Line, PuttingAway, Tagged } from '../lib/matches-prompt';
-import { Cubles, type WithCubles } from './cubles-mark';
+import { Cubles, CublesMark, type WithCubles } from './cubles-mark';
 import { keyed } from './keyed';
 import classes from './tag.module.scss';
 
@@ -15,12 +15,20 @@ export type MatchesCopy = (typeof COPY)['matches'] & {
   away: Record<PuttingAway, string> | null;
 };
 
+/** What a tag and a line are worded by. */
+export type TagProps = WithCubles & { copy: MatchesCopy };
+
 /** What `line` says, `away` making a button of what being done with the matchbox goes by. */
 export function matchesLine(
   line: Line,
-  copy: MatchesCopy,
+  { copy, cubles }: TagProps,
   away: (name: string) => ReactNode,
 ): ReactNode {
+  if (
+    line.says === 'short' ||
+    (line.says === 'refused' && line.why === 'short')
+  )
+    return keyed(copy.short, { cubles: <CublesMark label={cubles} /> });
   if (line.says === 'refused') return copy.refused[line.why];
   if (line.says !== 'strike' && line.says !== 'burn')
     return keyed(copy[line.says]);
@@ -29,9 +37,6 @@ export function matchesLine(
     return line.says === 'strike' ? keyed(copy.strikeOnly) : null;
   return keyed(copy[line.says], { away: away(name) });
 }
-
-/** What any tag is worded by. */
-export type TagProps = WithCubles & { copy: MatchesCopy };
 
 type PriceTagProps = TagProps &
   Tagged & {

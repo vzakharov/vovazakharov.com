@@ -67,7 +67,9 @@ export function Hint({
       return keyed(copy.pill.ask, { yes: answer('yes'), no: answer('no') });
     }
     if (line !== null) {
-      return matchesLine(line, copy.matches, (name) => key(name, onAway));
+      return matchesLine(line, { copy: copy.matches, cubles }, (name) =>
+        key(name, onAway),
+      );
     }
     return keyed(pill === null ? children : copy.pill[pill]);
   };

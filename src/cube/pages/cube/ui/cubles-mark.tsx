@@ -28,7 +28,7 @@ type CublesProps = Labeled & { sum: number };
  * The cubles mark in text, a cap height tall, inked in the text's colour: the
  * strokes the sign boards letter, as an SVG.
  */
-function CublesMark({ label }: Labeled) {
+export function CublesMark({ label }: Labeled) {
   return (
     <>
       <svg className={classes['cublesMark']} {...{ viewBox }} aria-hidden>
