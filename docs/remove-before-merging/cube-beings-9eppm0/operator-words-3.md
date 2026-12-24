@@ -101,3 +101,11 @@ To the line over the dark while a page loads:
 > "Taking your bearings"? I'd go with a simple "Loading"; the humor in the game
 > should be subtler than just "here's a funny wording for a usual task". (Cf.
 > "Some doors are more equal than the others")
+
+## 24 December, keys drawn as keys
+
+Of a frame of the hint "Press Space to light a match, V to look at the box, [2]
+to put it away":
+
+> btw -- here 2 is shown as a key (which I think helps), while the others (Space
+> and V) are just inline
