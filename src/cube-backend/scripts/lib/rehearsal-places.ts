@@ -102,6 +102,22 @@ export async function forSaleAmong(rooms: readonly Room[]): Promise<Signed[]> {
   });
 }
 
+/** A room that goes on sale to whoever bought that of `lot`, one step from it; null where none does. */
+export async function moreBeside(lot: Signed): Promise<Signed | null> {
+  const beside = STEPS.filter((step) => opens(walls, lot.room, step)).map(
+    (step) => stepped(lot.room, step),
+  );
+  const over = beside.map((room) => parent(room));
+  const isEnd = endsOf(await holesOf(planted, [...beside, ...over]));
+  const owner = 'them';
+  const sold = new Map([[roomKey(lot.room), { mount: lot.sign, owner }]]);
+  for (const room of beside) {
+    const sign = lotSign(walls, { sold, viewer: owner }, room, isEnd);
+    if (sign?.kind === 'buy-more') return { room, sign };
+  }
+  return null;
+}
+
 /** An eye in `room` at `u`, `v`, looking at `target` in its frame. */
 export function eyeOn(room: Room, u: number, v: number, target: Vec3): Pose {
   const [du, dv] = [target[0] - u, target[2] - v];

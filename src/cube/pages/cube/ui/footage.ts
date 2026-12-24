@@ -30,8 +30,8 @@ const { tears } = rollWith(Footage, pathHash(planted.seed));
 
 /** The tear footage has at `epochMs`; null most of the time. */
 export function tornAt(epochMs: number) {
-  const tear = tears.at({ stretch: Math.floor(epochMs / TORN_FOR) });
-  return tear.strike === 0 ? tear : null;
+  const rolled = tears.at({ stretch: Math.floor(epochMs / TORN_FOR) });
+  return rolled.strike === 0 ? rolled : null;
 }
 
 /** Slides the rows torn at `epochMs`, if any are, of the picture `context` holds. */

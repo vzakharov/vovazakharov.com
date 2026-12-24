@@ -1,9 +1,10 @@
 /**
  * Plays a player going between their rooms in the browser, against the cube's
- * Worker on this machine: they buy three, on floors 2, 7 and 20, open the list
- * of them over the walk, watch the picture beside it, go to one for the tax on it, are too
- * poor for the next, and find themselves there again after a reload; then the
- * list from the menu before a walk, in stillness and with no WebGPU.
+ * Worker on this machine: they buy one on floor 2, one on 7 and two that
+ * adjoin on 20, open the list of them over the walk, watch the picture beside
+ * it, go to one for the tax on it, are too poor for the next, and find
+ * themselves there again after a reload; then the list from the menu before a
+ * walk, in stillness and with no WebGPU.
  *
  *   pnpm rehearse:rooms                 # frames to tmp/cube/rooms/
  *   pnpm rehearse:rooms --out <dir>     # frames there instead
@@ -31,6 +32,7 @@ import {
   eyeBy,
   eyeOut,
   forSaleAmong,
+  moreBeside,
   settingsOf,
 } from './lib/rehearsal-places';
 import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
@@ -185,8 +187,26 @@ async function pressed(page: PlayerPage, n: number): Promise<void> {
   );
 }
 
-const lots = await Promise.all([lotOn(2, 2), lotOn(7, 20), lotOn(20, 40)]);
+/** Two rooms for sale on floor `n` one after the other, the second beside the first. */
+async function pairOn(n: number, across: number): Promise<[Signed, Signed]> {
+  const settings = await settingsOf(n, across);
+  const singles = await forSaleAmong(settings.map(({ room }) => room));
+  const pairs = await Promise.all(
+    singles.map(async (lot): Promise<[Signed, Signed] | null> => {
+      const more = await moreBeside(lot);
+      return more === null ? null : [lot, more];
+    }),
+  );
+  const pair = pairs.find((found) => found !== null);
+  if (pair === undefined) throw new Error(`No two adjoin on floor ${n}`);
+  return pair;
+}
+
+const lots = await Promise.all([lotOn(2, 2), lotOn(7, 20)]);
 const [dear, middling] = lots;
+const pair = await pairOn(20, 40);
+/** How many entries the list has: rooms that adjoin are one. */
+const LISTS = lots.length + 1;
 
 await rehearsed(async ({ hurry, player }) => {
   await hurry(FROM, 1);
@@ -219,7 +239,7 @@ await rehearsed(async ({ hurry, player }) => {
     await page.drawn(4);
   };
 
-  await inTurn(lots, async ({ room, sign }) => {
+  await inTurn([...lots, ...pair], async ({ room, sign }) => {
     await page.standAt(eyeBy(room, [sign.at.u, SIGN_AT, sign.at.v], 0.3));
     // To the cuble, the day's gift first, so that one tax is all they have later.
     const short = priceOf(room.n) - (await balanceOf(page));
@@ -258,7 +278,7 @@ await rehearsed(async ({ hurry, player }) => {
   await page.press('Escape');
   await page.evaluate(COUNTS_GPU, z.unknown());
   const menu = await pace(page);
-  await listed(page, lots.length);
+  await listed(page, LISTS);
   await sized(2);
   await page.drawn(2);
   await shoot('list');
@@ -268,6 +288,13 @@ await rehearsed(async ({ hurry, player }) => {
   await sized(1);
   const counted = async () => page.evaluate('window.gpu', GPU_COUNTED);
   const before = await counted();
+  assert.ok(
+    await isSo(
+      page,
+      `[...document.querySelectorAll('dialog li')].filter(({ textContent }) => textContent.includes('2 rooms')).length === 1`,
+    ),
+    'Two rooms that adjoin are one entry',
+  );
   const list = await pace(page);
   const { opened, ended, bytes, sent } = await counted();
   say(
@@ -284,7 +311,7 @@ await rehearsed(async ({ hurry, player }) => {
   );
 
   // A trip, and one too many.
-  await listed(page, lots.length);
+  await listed(page, LISTS);
   const had = await balanceOf(page);
   await pressed(page, dear.room.n);
   await once(
@@ -295,7 +322,7 @@ await rehearsed(async ({ hurry, player }) => {
   await standsOn(dear.room.n);
   await shoot('arrived');
   await page.press('Escape');
-  await listed(page, lots.length);
+  await listed(page, LISTS);
   await pressed(page, middling.room.n);
   await once(
     async () => isSo(page, `document.querySelector('[role=alert]') !== null`),
@@ -314,7 +341,7 @@ await rehearsed(async ({ hurry, player }) => {
   });
   await page.evaluate(`location.href = '/cube'`, z.unknown());
   await sleep(1000);
-  await listed(page, lots.length);
+  await listed(page, LISTS);
   // For the portals near each room, which settle what stands in it.
   await sleep(5000);
   await page.evaluate(COUNTS_GPU, z.unknown());
@@ -328,7 +355,7 @@ await rehearsed(async ({ hurry, player }) => {
     async () =>
       isSo(
         page,
-        `document.querySelectorAll('dialog[open] li').length === ${String(lots.length)} && document.querySelector('dialog canvas') === null`,
+        `document.querySelectorAll('dialog[open] li').length === ${String(LISTS)} && document.querySelector('dialog canvas') === null`,
       ),
     'A browser with no WebGPU is promised pictures',
   );
