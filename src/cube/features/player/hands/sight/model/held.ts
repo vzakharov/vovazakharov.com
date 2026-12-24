@@ -17,18 +17,20 @@ import {
   type Taking,
   type View,
   viewOf,
-} from '../../body';
-import { inAxes } from '../../hand';
+} from '../../../body';
+import { inAxes } from '../../../hand';
 import {
   blended,
   type Coming,
   comingAxes,
   PINCH_AXIS,
   pinchingHand,
-} from './pinch';
+  RAISED_ELBOW,
+  SHOULDER,
+} from '../../hold';
 
-// Where a station has the pill, the elbow or shoulder its arm comes from and
-// the way its palm faces are in the gaze's own axes — ahead, to the right,
+// Where a station has the pill and the way its palm faces are in the gaze's
+// own axes — ahead, to the right,
 // up — in room sides of a whole body, from the eye.
 
 /** Where the pill is held before the eyes, and at the mouth, under them. */
@@ -36,10 +38,6 @@ const BEFORE_EYES: Vec3 = [0.062, 0.006, -0.014];
 const AT_MOUTH: Vec3 = [0.012, 0, -0.026];
 /** Where the hand hangs, out of sight. */
 const HANGING: Vec3 = [0.05, 0.03, -0.11];
-
-/** The shoulder a reaching arm comes from, and the elbow a raised one does. */
-export const SHOULDER: Vec3 = [0, 0.036, -0.04];
-export const RAISED_ELBOW: Vec3 = [0.045, 0.032, -0.09];
 
 /** Each station's pill, null on the shelf, which has its own, and whether its arm is raised. */
 const STATIONS: Record<Station, { pill: Vec3 | null; raised: boolean }> = {

@@ -21,7 +21,7 @@ import {
   padOf,
   PINCH,
   turnedAbout,
-} from '../../hand';
+} from '../../../hand';
 
 /** Where the thumb's and the forefinger's pads are, in a hand's axes, in cm, `shut` of the way closed. */
 function padsAt(shut: number): { thumb: Vec3; forefinger: Vec3 } {
@@ -55,6 +55,13 @@ export function shutAround(apart: number): number {
 
 export const blended = (a: Vec3, b: Vec3, share: number): Vec3 =>
   plus(a, times(minus(b, a), share));
+
+/**
+ * The shoulder a reaching arm comes from, and the elbow a raised one does: in
+ * the gaze's own axes, ahead, to the right, up, in room sides of a whole body.
+ */
+export const SHOULDER: Vec3 = [0, 0.036, -0.04];
+export const RAISED_ELBOW: Vec3 = [0.045, 0.032, -0.09];
 
 /**
  * How a hand comes to what it holds at `at`: its arm from `arm`, an elbow or

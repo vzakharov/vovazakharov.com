@@ -291,9 +291,8 @@ async function view({ shoot, asPhone, prompt }: CubePage): Promise<void> {
     [
       { what: '1-raising', at: 1.2, from: full },
       { what: '2-label', at: 1.6, from: full },
-      { what: '3-opening', at: 2.2, from: full },
-      { what: '4-open', at: 2.8, from: full },
-      { what: '5-empty', at: 1.8, from: empty },
+      { what: '3-turned', at: 2.4, from: full },
+      { what: '4-empty', at: 1.8, from: empty },
     ],
     async ({ what, at: when, from }) => {
       const found = from[Math.round(when / PLAYED_FRAME)];
@@ -302,11 +301,11 @@ async function view({ shoot, asPhone, prompt }: CubePage): Promise<void> {
     },
   );
   await asPhone();
-  const open = full[Math.round(2.8 / PLAYED_FRAME)];
-  if (open === undefined) throw new Error('Never open');
+  const up = full[Math.round(2.4 / PLAYED_FRAME)];
+  if (up === undefined) throw new Error('Never up');
   await shoot(
     frame('view-phone.jpg'),
-    ...stagedHands(open, [], halfAcrossOf(PHONE.width / PHONE.height)),
+    ...stagedHands(up, [], halfAcrossOf(PHONE.width / PHONE.height)),
   );
 }
 

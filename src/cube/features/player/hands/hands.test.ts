@@ -3,9 +3,9 @@ import { describe, it } from 'node:test';
 
 import { cross, dot, minus, type Quad, type Vec3 } from '@/cube/entities/world';
 
-import { FIRST_LOOK, type Player } from '../../body/index.test-only';
-import { beside, holed, room, shrunk } from '../../play.test-kit';
-import { handsOf } from './hands';
+import { FIRST_LOOK, type Player } from '../body/index.test-only';
+import { beside, holed, room, shrunk } from '../play.test-kit';
+import { handsOf } from './sight';
 
 const eyeOf = ({ pose }: Player): Vec3 => [pose.u, pose.eyeAbove, pose.v];
 

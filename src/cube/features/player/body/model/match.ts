@@ -34,7 +34,7 @@ export type Burnt = { caughtFor: number; burnt: number };
  * null while it is held. The hands go down where they are `away`, and come up
  * again with the box that is `next`, if any: itself, where only its match is
  * gone. One fired before it is held up is `isEager`, and struck once it is.
- * The box is held up and opened while there is a `viewing` of it. A `guest` is
+ * The box is held up to the eyes while there is a `viewing` of it. A `guest` is
  * an empty box, by its room, that comes up for one before the `next` does.
  */
 export type InHand = HandsUp &
@@ -231,10 +231,9 @@ export function matchAfter(
   const burnt = was.state === 'lit' ? burntAt(stateFor) : was.burnt;
   const hasCaught = was.state === 'lit' || was.caughtFor > 0;
   const caughtFor = hasCaught ? was.caughtFor + dt : 0;
-  const { viewing, cues } = viewingAfter(
+  const viewing = viewingAfter(
     was.viewing,
     dt,
-    left,
     busy ||
       tucked ||
       isCalled ||
@@ -281,10 +280,11 @@ export function matchAfter(
         !isEager &&
         !busy &&
         !tucked;
-      return held(
-        { ...match, isEager, viewing: isToBeViewed ? viewed(false) : viewing },
-        cues,
-      );
+      return held({
+        ...match,
+        isEager,
+        viewing: isToBeViewed ? viewed(false) : viewing,
+      });
     }
     case 'struck': {
       if (stateFor >= POISE_TIME + STROKE_TIME) {
@@ -308,14 +308,11 @@ export function matchAfter(
     }
     case 'empty': {
       const isSeen = viewing === null || viewing.isOver;
-      return held(
-        {
-          ...match,
-          away: match.away || isSeen,
-          isEager: match.isEager || (fire && !busy),
-        },
-        cues,
-      );
+      return held({
+        ...match,
+        away: match.away || isSeen,
+        isEager: match.isEager || (fire && !busy),
+      });
     }
     case 'thrown': {
       return held(match);

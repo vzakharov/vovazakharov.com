@@ -3,6 +3,8 @@ import {
   looseAt,
   lyingAt,
   type MatchAt,
+  MATCHBOX,
+  type MatchboxAt,
   matchboxQuads,
   matchQuads,
   minus,
@@ -21,29 +23,28 @@ import {
   footAt,
   type Found,
   foundOf,
+  type Helped,
   rise,
   viewOf,
-} from '../../body';
-import { type Axes, CM } from '../../hand';
-import {
-  BOX_OUT,
-  boxBetween,
-  fromEye,
-  inHand,
-  MATCH_GRIP,
-  ON_BOX,
-  squared,
-} from './boxed';
-import { drawerHand } from './drawer-hand';
-import { RAISED_ELBOW, SHOULDER } from './held';
-import { labelOf } from './label-of';
+} from '../../../body';
+import { type Axes, CM } from '../../../hand';
 import {
   acrossPinch,
   blended,
+  BOX_OUT,
+  boxBetween,
   type Coming,
   comingAxes,
+  fromEye,
+  inHand,
+  labelOf,
+  MATCH_GRIP,
+  ON_BOX,
   pinchingHand,
-} from './pinch';
+  RAISED_ELBOW,
+  SHOULDER,
+  squared,
+} from '../../hold';
 
 /** Where a box just taken is looked at, and where a pocketed one goes. */
 const BEFORE_EYES: Vec3 = [0.07, 0.004, -0.012];
@@ -56,6 +57,34 @@ const TRAILS = [1.2 * ARM_REACH, 2 * ARM_REACH] as const;
 function pinched(at: Vec3, axes: Axes, way: Vec3, scale: number): MatchAt {
   const along = squared(way, acrossPinch(axes));
   return { tail: minus(at, times(along, MATCH_GRIP * scale)), pointing: along };
+}
+
+/** Where the left hand comes to a drawer from, and its elbow. */
+const HELPER_FROM: Vec3 = [0.05, -0.09, -0.05];
+const HELPER_ARM: Vec3 = [0.05, -0.1, -0.05];
+
+/** The left hand of a body at `pose` helping with the drawer of `box`. */
+function drawerHand(
+  { centred, lengthwise }: MatchboxAt,
+  { helping, drawn }: Helped,
+  pose: Pose,
+): Quad[] {
+  if (helping === 0) return [];
+  const { n, x, y, scale } = pose;
+  const view = viewOf(pose);
+  const from = fromEye(view, scale);
+  /** The drawer's far end, which the hand has hold of. */
+  const end = plus(
+    centred,
+    times(lengthwise, MATCHBOX.long * (0.46 + 0.88 * drawn) * scale),
+  );
+  const coming: Coming = {
+    at: blended(from(HELPER_FROM), end, helping),
+    arm: from(HELPER_ARM),
+    palm: times(view.up, -1),
+    side: 'left',
+  };
+  return pinchingHand(coming, ON_BOX, scale, { n, x, y });
 }
 
 /** `find` as a body at `pose` has it, in the frame of its own room, null on another floor. */
@@ -139,6 +168,6 @@ export function pocketingHand(pose: Pose, found: Found): Quad[] {
     drawn,
     holds: took.matches,
   });
-  const helper = drawerHand(shown, { helping, drawn }, 'left', pose);
+  const helper = drawerHand(shown, { helping, drawn }, pose);
   return [...quads, ...boxes, ...helper];
 }

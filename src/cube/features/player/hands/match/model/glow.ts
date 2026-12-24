@@ -6,7 +6,7 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-import { type Player, viewOf } from '../../body';
+import { type Player, viewOf } from '../../../body';
 import { type Bright, type Flame, flameOf } from './flame';
 import { matchPlaced } from './matches';
 import { thrownFlame } from './thrown';

@@ -1,3 +1,3 @@
-export { type Glow, glowOf } from './model/glow';
-export { handsOf } from './model/hands';
-export { labelOf, labelWelcome } from './model/label-of';
+export { labelOf, labelWelcome } from './hold';
+export { type Glow, glowOf } from './match';
+export { handsOf } from './sight';

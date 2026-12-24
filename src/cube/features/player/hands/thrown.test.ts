@@ -11,12 +11,12 @@ import {
   type Walls,
 } from '@/cube/entities/world';
 
-import type { Holed, Player } from '../../body';
-import { play } from '../../play';
-import { allOpen, FRAME, holed } from '../../play.test-kit';
-import { glowOf } from './glow';
-import { handsOf } from './hands';
+import type { Holed, Player } from '../body';
+import { play } from '../play';
+import { allOpen, FRAME, holed } from '../play.test-kit';
+import { glowOf } from './match';
 import { cuesOf, holds, lastOf, lit, order, through } from './matches.test-kit';
+import { handsOf } from './sight';
 
 const allShut: Walls = {
   isOpenEast: () => false,

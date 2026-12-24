@@ -9,12 +9,11 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-import { glimpse, type Look, type Player, viewOf } from '../../body';
-import { hand, inAxes, LOOSE } from '../../hand';
+import { glimpse, type Look, type Player, viewOf } from '../../../body';
+import { hand, inAxes, LOOSE } from '../../../hand';
+import { matchHands, thrownQuads } from '../../match';
 import { takingHand } from './held';
-import { matchHands } from './matches';
 import { pocketingHand } from './pocketing';
-import { thrownQuads } from './thrown';
 
 /** Where the wrists are held before the eyes: ahead, to each side, below. */
 const HELD: Vec3 = [0.07, 0.034, -0.04];

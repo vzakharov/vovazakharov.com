@@ -8,14 +8,14 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-import { type View, type Viewing, viewOver } from '../../body';
+import { upToView, type View, type Viewing } from '../../../body';
 import { boxBetween, fromEye, squared } from './boxed';
 import { blended, type Coming } from './pinch';
 
-/** Where the middle of a box looked at is held, a little to the left, its drawer coming out on the right. */
-const LOOKED_AT = { ahead: 0.046, right: -0.009, up: -0.002 } as const;
-/** How far to a side of the eye the box and its open drawer come, and a margin. */
-const ASIDE = 0.023;
+/** Where the middle of a box looked at is held. */
+const LOOKED_AT = { ahead: 0.046, right: 0, up: -0.002 } as const;
+/** How far to a side of the eye the box comes, and a margin. */
+const ASIDE = 0.65 * MATCHBOX.long;
 /** The elbow of the hand that holds it there. */
 const ELBOW: Vec3 = [0.03, -0.045, -0.07];
 /** Where on the box from its middle that hand has it: towards its left end, and its lower edge. */
@@ -40,7 +40,7 @@ export function lookedOver(
   scale: number,
   halfAcross: number,
 ): BoxHeld {
-  const { up } = viewOver(viewing);
+  const up = upToView(viewing);
   const from = fromEye(view, scale);
   const { ahead, right, up: over } = LOOKED_AT;
   const centred = from([Math.max(ahead, ASIDE / halfAcross), right, over]);

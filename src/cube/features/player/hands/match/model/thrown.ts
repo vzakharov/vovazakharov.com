@@ -22,7 +22,7 @@ import {
   rise,
   type Thrown,
   type View,
-} from '../../body';
+} from '../../../body';
 import { flameOf, flameQuads, PUFF, type Puff, smokeQuads } from './flame';
 import { matchPlaced } from './matches';
 

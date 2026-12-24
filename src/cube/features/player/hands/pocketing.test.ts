@@ -3,10 +3,9 @@ import { describe, it } from 'node:test';
 
 import type { Find, Quad } from '@/cube/entities/world';
 
-import { askedOf, type Input, type Player, standingAt } from '../../body';
-import { type Around, NONE_AROUND, play } from '../../play';
-import { allOpen, fire, FRAME, room, use } from '../../play.test-kit';
-import { handsOf } from './hands';
+import { askedOf, type Input, type Player, standingAt } from '../body';
+import { type Around, NONE_AROUND, play } from '../play';
+import { allOpen, fire, FRAME, room, use } from '../play.test-kit';
 import {
   acted,
   allShut,
@@ -21,6 +20,7 @@ import {
   stagesOf,
   through,
 } from './matches.test-kit';
+import { handsOf } from './sight';
 
 const matchbox: Find = {
   room,

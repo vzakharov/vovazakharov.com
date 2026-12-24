@@ -3,11 +3,10 @@ import { describe, it } from 'node:test';
 
 import { MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 
-import { askedOf, boxOut, type Input, type Player } from '../../body';
-import { play } from '../../play';
-import { allOpen, fire, FRAME, use } from '../../play.test-kit';
-import { glowOf } from './glow';
-import { handsOf } from './hands';
+import { askedOf, boxOut, type Input, type Player } from '../body';
+import { play } from '../play';
+import { allOpen, fire, FRAME, use } from '../play.test-kit';
+import { glowOf } from './match';
 import {
   acted,
   allShut,
@@ -25,6 +24,7 @@ import {
   through,
   withMannequin,
 } from './matches.test-kit';
+import { handsOf } from './sight';
 
 describe('a match in the hands', () => {
   it('comes out of the box and is walked about with', () => {

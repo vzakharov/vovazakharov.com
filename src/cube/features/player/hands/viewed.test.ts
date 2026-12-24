@@ -3,11 +3,10 @@ import { describe, it } from 'node:test';
 
 import { dot, minus } from '@/cube/entities/world';
 
-import { boxOut, type Input, type Player, viewOf } from '../../body';
-import { play } from '../../play';
-import { allOpen, fire, FRAME, use, view } from '../../play.test-kit';
-import { handsOf } from './hands';
-import { matchPlaced } from './matches';
+import { boxOut, type Input, type Player, viewOf } from '../body';
+import { play } from '../play';
+import { allOpen, fire, FRAME, use, view } from '../play.test-kit';
+import { matchPlaced } from './match';
 import {
   allShut,
   beside,
@@ -21,11 +20,12 @@ import {
   OTHER_BOX,
   through,
 } from './matches.test-kit';
+import { handsOf } from './sight';
 
 /** Seconds a look at a box takes, and a little over. */
 const LOOK = 3.4;
-/** Seconds into a look when the drawer is open. */
-const OPEN = 1.9;
+/** Seconds into a look when the box is all the way up. */
+const UP = 1.9;
 
 const EMPTY = '1/6/6';
 
@@ -41,17 +41,14 @@ const pressed = (from: Player, input: Input): Player =>
 const looked = (from: Player, input: Input, seconds: number): Player[] =>
   through(pressed(from, input), seconds, told);
 
-const woodOf = (player: Player): number =>
-  handsOf(player).filter(({ surface }) => surface === 'wood').length;
-
 const isLooking = ({ match }: Player): boolean =>
   match !== null && match.viewing !== null;
 
 describe('looking at the box in the hands', () => {
-  it('brings it up, slides it open on its matches, and has it back with its match', () => {
+  it('brings it up shut, and has it back with its match', () => {
     const played = looked(held, view, LOOK);
     assert.ok(played.some((player) => isLooking(player)));
-    assert.deepEqual(cuesOf(played), [{ cue: 'matchbox' }]);
+    assert.deepEqual(cuesOf(played), []);
     const after = lastOf(played);
     assert.ok(!isLooking(after));
     assert.equal(after.match?.state, 'fresh');
@@ -59,26 +56,29 @@ describe('looking at the box in the hands', () => {
     assert.equal(lastOf(looked(after, fire, 0.6)).match?.state, 'lit');
   });
 
-  it('holds its label to the eye, the right way up, with as many matches as there are', () => {
-    const open = lastOf(looked(held, view, OPEN));
-    const { pose, act, match } = open;
+  it('holds its label to the eye, the right way up, and no match with it', () => {
+    const seen = lastOf(looked(held, view, UP));
+    const { pose, act, match } = seen;
     assert.ok(match !== null && match.viewing !== null);
-    assert.equal(match.viewing.holds, 3);
-    const { ahead, right } = viewOf(pose);
+    const { eye, ahead, right, up } = viewOf(pose);
     const box = matchPlaced(pose, act, match).box?.at;
     assert.ok(box !== undefined);
     assert.ok(dot(box.labelward, ahead) < -0.9);
     assert.ok(dot(box.lengthwise, right) > 0.9);
     // Its own match waits out of sight meanwhile.
-    assert.equal(woodOf(open), (3 + 1) * woodOf(held));
+    const wood = handsOf(seen).filter(({ surface }) => surface === 'wood');
+    for (const { corners } of wood) {
+      const to = minus(corners[0], eye);
+      assert.ok(dot(to, ahead) < -dot(to, up));
+    }
   });
 
-  it('is all on the screen of a phone, its drawer open too', () => {
+  it('is all on the screen of a phone', () => {
     const PHONE = 0.32;
-    const open = lastOf(looked(held, view, OPEN));
-    const { eye, ahead, right } = viewOf(open.pose);
-    const seenAside = handsOf(open, PHONE)
-      .filter(({ surface }) => surface === 'paper' || surface === 'wood')
+    const seen = lastOf(looked(held, view, UP));
+    const { eye, ahead, right } = viewOf(seen.pose);
+    const seenAside = handsOf(seen, PHONE)
+      .filter(({ surface }) => surface === 'paper')
       .flatMap(({ corners }) => corners)
       .map((corner) => minus(corner, eye))
       .map((to) => Math.abs(dot(to, right)) / dot(to, ahead));
@@ -92,14 +92,14 @@ describe('looking at the box in the hands', () => {
   });
 
   it('is over at once for firing, a key, a door or the same key again', () => {
-    const open = lastOf(looked(held, view, OPEN));
-    const fired = lastOf(looked(open, fire, 0.8));
+    const seen = lastOf(looked(held, view, UP));
+    const fired = lastOf(looked(seen, fire, 0.8));
     assert.equal(fired.match?.state, 'lit');
-    const swapped = lastOf(looked(open, order({ box: OTHER_BOX }), 1.2));
+    const swapped = lastOf(looked(seen, order({ box: OTHER_BOX }), 1.2));
     assert.equal(swapped.match?.box, OTHER_BOX);
-    assert.ok(!isLooking(lastOf(looked(open, view, 0.4))));
+    assert.ok(!isLooking(lastOf(looked(seen, view, 0.4))));
 
-    const by = { ...open, pose: { ...open.pose, u: 0.75, v: 0.75, yaw: 0 } };
+    const by = { ...seen, pose: { ...seen.pose, u: 0.75, v: 0.75, yaw: 0 } };
     const opened = play(by, use, FRAME, allShut, null);
     assert.notEqual(opened.door, null);
     assert.equal(opened.match?.viewing?.isOver, true);
@@ -121,7 +121,6 @@ describe('looking at an empty box from the inventory', () => {
       boxes.filter((box, i) => box !== boxes[i - 1]),
       [BOX, EMPTY, BOX],
     );
-    assert.deepEqual(cuesOf(played), [{ cue: 'matchbox' }]);
     for (const player of played) assert.equal(boxOut(player.match), BOX);
     const after = lastOf(played).match;
     assert.equal(after?.state, 'fresh');
@@ -129,10 +128,10 @@ describe('looking at an empty box from the inventory', () => {
   });
 
   it('shows no match with it', () => {
-    const open = lastOf(looked(beside, asked, OPEN));
-    assert.equal(open.match?.box, EMPTY);
-    assert.ok(holds(handsOf(open), 'paper'));
-    assert.ok(!holds(handsOf(open), 'wood'));
+    const seen = lastOf(looked(beside, asked, UP));
+    assert.equal(seen.match?.box, EMPTY);
+    assert.ok(holds(handsOf(seen), 'paper'));
+    assert.ok(!holds(handsOf(seen), 'wood'));
   });
 
   it('leaves free hands free after it', () => {
@@ -147,19 +146,19 @@ describe('looking at an empty box from the inventory', () => {
   });
 
   it('makes way at once for the box of a key, the one from before it too', () => {
-    const open = lastOf(looked(held, asked, 0.6 + OPEN));
-    assert.equal(open.match?.box, EMPTY);
+    const seen = lastOf(looked(held, asked, 0.6 + UP));
+    assert.equal(seen.match?.box, EMPTY);
     for (const box of [BOX, OTHER_BOX]) {
-      const after = lastOf(looked(open, order({ box }), 1.2)).match;
+      const after = lastOf(looked(seen, order({ box }), 1.2)).match;
       assert.equal(after?.box, box);
       assert.equal(after.handsUp, 1);
     }
-    assert.equal(lastOf(looked(open, order('away'), 1.2)).match, null);
+    assert.equal(lastOf(looked(seen, order('away'), 1.2)).match, null);
   });
 
   it('makes way for firing, which strikes a match of the box from before it', () => {
-    const open = lastOf(looked(held, asked, 0.6 + OPEN));
-    const after = lastOf(looked(open, fire, 1.8)).match;
+    const seen = lastOf(looked(held, asked, 0.6 + UP));
+    const after = lastOf(looked(seen, fire, 1.8)).match;
     assert.equal(after?.box, BOX);
     assert.equal(after.state, 'lit');
   });

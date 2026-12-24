@@ -11,9 +11,9 @@ import {
   standingAt,
   STILL,
   type Ways,
-} from '../../body';
-import { type Around, NONE_AROUND, play } from '../../play';
-import { allOpen, fire, FRAME, room, use } from '../../play.test-kit';
+} from '../body';
+import { type Around, NONE_AROUND, play } from '../play';
+import { allOpen, fire, FRAME, room, use } from '../play.test-kit';
 
 const chest: Vec3 = [0.35, 0.235, 0.5];
 

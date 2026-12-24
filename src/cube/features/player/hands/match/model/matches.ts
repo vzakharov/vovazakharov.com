@@ -23,23 +23,26 @@ import {
   type Player,
   rise,
   strokeOf,
+  upToView,
   viewOf,
-  viewOver,
-} from '../../body';
-import { CM, inAxes } from '../../hand';
-import { fromEye, inHand, MATCH_GRIP, ON_BOX, squared } from './boxed';
-import { drawerHand } from './drawer-hand';
-import { flameOf, flameQuads, PUFF, smokeQuads, sparkQuads } from './flame';
-import { SHOULDER } from './held';
-import { labelOf } from './label-of';
+} from '../../../body';
+import { CM, inAxes } from '../../../hand';
 import {
   acrossPinch,
   blended,
   type Coming,
   comingAxes,
+  fromEye,
+  inHand,
+  labelOf,
+  lookedOver,
+  MATCH_GRIP,
+  ON_BOX,
   pinchingHand,
-} from './pinch';
-import { lookedOver } from './viewed';
+  SHOULDER,
+  squared,
+} from '../../hold';
+import { flameOf, flameQuads, PUFF, smokeQuads, sparkQuads } from './flame';
 
 // Places are ahead of the eye, to its right and up, in room sides of a whole
 // body, as `held.ts` has them.
@@ -144,7 +147,7 @@ export function matchPlaced(
   );
   const pinchHeld = minus(headHeld, times(heldPointing, gripped));
   /** How far the match is out of the way of a look at its box. */
-  const sunk = viewing === null ? 0 : viewOver(viewing).up * LOWERED;
+  const sunk = upToView(viewing) * LOWERED;
   const pinch = plus(
     pinchHeld,
     times(
@@ -179,7 +182,7 @@ export function matchPlaced(
   };
 }
 
-/** The hands of `player`, a body with the box and the match `held` in them, and what they hold: the left alone, where the box is empty, but for the right one's part in a look at it. */
+/** The hands of `player`, a body with the box and the match `held` in them, and what they hold: the left alone, where the box is empty. */
 export function matchHands(
   player: Player,
   held: InHand,
@@ -194,25 +197,18 @@ export function matchHands(
     held,
     halfAcross,
   );
-  const { state, stateFor: since, caughtFor, burnt, viewing } = held;
+  const { state, stateFor: since, caughtFor, burnt } = held;
   const view = viewOf(pose);
   const seen = { facing: view, room };
-  const { helping, drawn: open } =
-    viewing === null ? { helping: 0, drawn: 0 } : viewOver(viewing);
   const flameFoot = burningAt(match, scale, burnt);
   const boxed =
     box === null
       ? []
       : [
           ...pinchingHand(box.coming, ON_BOX, scale, room),
-          ...matchboxQuads(box.at, scale, room, labelOf(held.box), {
-            drawn: open,
-            holds: viewing?.holds ?? 0,
-          }),
-          ...drawerHand(box.at, { helping, drawn: open }, 'right', pose),
+          ...matchboxQuads(box.at, scale, room, labelOf(held.box)),
         ];
-  // The match is out of sight before the hand that had it comes for the drawer.
-  if (state === 'empty' || helping > 0) return boxed;
+  if (state === 'empty') return boxed;
   return [
     ...boxed,
     ...pinchingHand(

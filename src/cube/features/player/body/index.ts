@@ -78,6 +78,6 @@ export {
   type WithThrown,
 } from './model/thrown';
 export { type View, viewOf } from './model/view';
-export { type Viewing, viewOver } from './model/viewing';
+export { upToView, type Viewing } from './model/viewing';
 export { plantedWalls } from './model/walls';
 export { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';

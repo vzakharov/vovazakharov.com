@@ -6,8 +6,8 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-import { type Burnt, rise, SMOKE_HANGS, type View } from '../../body';
-import { CM } from '../../hand';
+import { type Burnt, rise, SMOKE_HANGS, type View } from '../../../body';
+import { CM } from '../../../hand';
 
 /** How many times a second a flame is cut anew: it steps, as if by hand, and never flows. */
 const CUTS_A_SECOND = 9;
