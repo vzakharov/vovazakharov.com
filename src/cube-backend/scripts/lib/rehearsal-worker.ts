@@ -1,7 +1,7 @@
 /**
- * The cube's Worker as `rehearse-cube.ts` runs it on this machine: the
- * deployed one, on a clock it is told. No `wrangler.jsonc` names it, so
- * no deploy carries it.
+ * The cube's Worker as every rehearsal runs it on this machine: the deployed
+ * one, on a clock it is told. No `wrangler.jsonc` names it, so no deploy carries
+ * it.
  */
 import type { DurableObjectState } from '@cloudflare/workers-types/index.ts';
 import { z } from 'zod';

@@ -69,7 +69,6 @@ export type Fit = Stretch & InRoomOf & Left & { stance: Standing };
 /** How many rooms a search has looked into, how many had a mannequin, and how many of those a find by it. */
 export type Looked = { rooms: number; mannequins: number; finds: number };
 
-/** `things` in an order drawn from `random`. */
 function shuffled<Thing>(things: readonly Thing[], random: () => number) {
   return things
     .map((thing) => ({ thing, at: random() }))
@@ -174,7 +173,6 @@ function standingIn(setting: Setting, now: number): Stood['plan'] | null {
     : null;
 }
 
-/** What lies in `setting`'s room. */
 const lyingIn = (setting: Setting): Find | null =>
   findIn(setting, themeOf(setting.room.n).decor);
 

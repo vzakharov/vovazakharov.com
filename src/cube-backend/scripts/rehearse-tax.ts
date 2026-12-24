@@ -91,7 +91,7 @@ async function taxedFor(
   say(`taxed ${String(tax)} for floor ${String(n)}`);
 }
 
-/** Resolves once `page` has been told, for the `count`th time, that it is to pay, of which it has yet to be told that it is not. */
+/** Resolves once `page` has been told of a tax it owes, the `count`th it has, and shows the way back. */
 async function owedOn(page: PlayerPage, count: number): Promise<void> {
   await once(
     async () => {
@@ -105,7 +105,7 @@ async function owedOn(page: PlayerPage, count: number): Promise<void> {
   await once(async () => isSo(page, OWED), 'No way back was shown');
 }
 
-/** Resolves once `page` has been told that it is to pay nothing, and is where it was. */
+/** Resolves once `page` has been told that it owes nothing, and the way back, gone `by`, is no longer shown. */
 async function forgiven(page: PlayerPage, by: string): Promise<void> {
   await once(
     async () => (await newsOf(page, 'owed')).at(-1)?.owed === null,

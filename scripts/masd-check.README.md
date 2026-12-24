@@ -67,11 +67,11 @@ a `quiz/` that left a wrapper and the router's `metadata` above it).
 A consumer taking one sub-slice alone is a reason to move it out only where it
 can move. A sub-slice that a sibling imports has to land below its own layer,
 and above whatever it imports: in an entity that leaves `shared`, which takes no
-noun, and one with siblings on both sides has nothing left at all. The check
-used to fire there too and ask for a `masd-disable promotion` marker; every
-marker it ever got said this one thing (the clip's `head` and `body`, the cube's
-`land`, and then `happenings/staging`), so the rule now holds it and the marker
-is gone.
+noun, and one with siblings on both sides has nothing left at all. So the check
+asks for a move only where there is one.
+
+**Not left to a marker**: one for each such sub-slice says this same thing every
+time (the clip's `head` and `body`, the cube's `land`, `happenings/staging`).
 
 **Not promoted together with what it imports**: the lower slice they would make
 is again taken by its one part, with the same siblings around it.

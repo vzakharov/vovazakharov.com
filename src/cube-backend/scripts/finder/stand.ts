@@ -58,8 +58,9 @@ function isClear(solid: readonly Quad[], { u, v }: InRoom): boolean {
 }
 
 /**
- * Where to stand in `setting`'s room, one with no hole, and look from, `find` before the eye and
- * the mannequin at `feet` past it; null where nothing leaves room for that.
+ * Where to stand in `setting`'s room, one with no hole, and which way to look,
+ * to have `find` before the eye and the mannequin at `feet` past it; null where
+ * nothing leaves room for that.
  */
 export function standBefore(
   setting: Setting,

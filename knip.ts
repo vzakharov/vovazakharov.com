@@ -10,7 +10,7 @@ export default {
     // parse, so no plugin finds them.
     'scripts/*.ts',
     'src/*/scripts/*.ts',
-    // Handed to `wrangler dev` by path, by `rehearse-cube.ts` beside it.
+    // Handed to `wrangler dev` by path, by `rehearsal-rig.ts` beside it.
     'src/cube-backend/scripts/lib/rehearsal-worker.ts',
     // Handed to esbuild by path, by the `build-*-artifact.ts` above them.
     'src/cube-backend/scripts/finder/{page,worker}.ts',

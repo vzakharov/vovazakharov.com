@@ -11,7 +11,7 @@ export const HUNTED_FLOORS: readonly number[] = Array.from(
   (_, index) => PORTALS.first + index,
 );
 
-/** Whether the game would sell `room`. The one a floor is come down into and the one it is left by would never be, and may pass for others here. */
+/** Whether the game would sell `room`, any but the two a hole of its floor ends in, which pass here too. */
 const isForSale = (room: Room): boolean =>
   lotSign(walls, { sold: new Map(), viewer: null }, room, () => false) !== null;
 

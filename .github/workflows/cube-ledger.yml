@@ -1,9 +1,8 @@
 name: Copy the cube's ledger
 
 # Commits what the cube's server keeps, all of it public, to a branch of its
-# own; scripts/cube-ledger.sh carries the contract. It publishes nothing: a
-# page starts from the copy the next time a site is built. The token is the
-# only credential here, since `GET /ledger` asks for none.
+# own; scripts/cube-ledger.sh carries the contract. The token is the only
+# credential here, since `GET /ledger` asks for none.
 
 on:
   schedule:

@@ -22,7 +22,6 @@ import {
 
 import { say } from '@/kernel/scripts/lib/say';
 
-/** The round `file` holds. */
 function readFrom(file: string): Take {
   const take = readTake(readFileSync(file === '-' ? 0 : file, 'utf8'));
   if (take === null) throw new Error(`${file} holds no whole round`);

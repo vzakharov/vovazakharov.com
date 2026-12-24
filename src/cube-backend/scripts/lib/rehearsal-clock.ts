@@ -24,9 +24,10 @@ export const readAt = (
 ): number => Math.round(world + (now - real) * rate);
 
 /**
- * Page source that has a page's every clock read `clock`, and `window.hurry`
- * give it another, waiting where that is behind what it has read: its dates, what it times its frames by, and the bodies it
- * hears of, which it keeps in `window.told`.
+ * Page source that has a page's dates and what it times its frames by read
+ * `clock`, till `window.hurry` gives it another: where that is behind what they
+ * have read, they wait for it. The page counts its frames in `window.drawn`, and
+ * keeps what it hears from the world in `window.told`.
  */
 export const pageOnClock = (clock: RehearsalClock): string => `(() => {
   const now = Date.now.bind(Date);

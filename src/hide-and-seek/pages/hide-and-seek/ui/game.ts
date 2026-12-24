@@ -32,9 +32,7 @@ import { stroller } from './stroll';
 
 /** The page's switches that change nothing of the round itself. */
 export type Switches = ShowingAll & {
-  /** The page plays by itself. */
   playsItself: boolean;
-  /** The player looks where the mouse is. */
   looksAtMouse: boolean;
 };
 
@@ -76,7 +74,6 @@ export type Game = CanDispose &
     begin: (start: Start) => void;
     /** Has the player start, once the revenants have come and the two clocks agree. */
     setOff: () => void;
-    /** Plays a round back. */
     replay: (take: Take) => void;
     switched: (switches: Switches) => void;
     pause: (isPaused: boolean) => void;

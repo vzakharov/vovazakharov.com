@@ -12,11 +12,14 @@ import type { Moment, Start } from './round';
 /** What the player did from a tick on, till the next change. A match is struck at that tick alone. */
 type Change = { onTick: number; input: Input };
 
-/** A whole round: how it began, how many ticks its player stood in wait before they started, what they did, how many ticks it went on for, the wait among them, and the `fingerprintOf` where it ended. */
+/** A round from its start to where it stands, to be played again. */
 export type Take = Start & {
+  /** The ticks its player stood in wait before they started. */
   waited: number;
   changes: readonly Change[];
+  /** The ticks it went on for, the wait among them. */
   tickCount: number;
+  /** The `fingerprintOf` its last moment. */
   ended: number;
 };
 

@@ -9,7 +9,6 @@ import { IDLE, type Input, WAYS } from './input';
 import { readTake, recorder, type Take, written } from './record';
 import { roundFrom, type Start, TICK_MS } from './round';
 
-/** A moment to begin at. */
 const BEGINS = Date.UTC(2026, 11, 23);
 
 const START: Start = {
