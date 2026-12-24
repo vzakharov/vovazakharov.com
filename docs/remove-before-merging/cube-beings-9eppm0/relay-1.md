@@ -41,6 +41,8 @@
 20. **Operator**, having taken to that page as a game: nobody to cross another's way, as a switch; a start room that could be one's own, closed on three sides; matches that run out; an address of its own for it; no win at a portal, "you just teleport to wherever the portal leads"; the room one is in to be shown, and a whole round to be recorded and replayed. **Agent**: the switch, the start room, the matches and the room are on the page, every floor from 6 to 66 with them; the rest was built by a session on `claude/cube-hide-and-seek-9eppm0` and is merged.
 21. **Operator**, playing on: does a portal keep the game's own time, why does nobody follow by his portal ("i don't think i ever requested this"), what "x coming, y waiting" and "the server’s own avengers" mean. **Agent**: the clock was 150 seconds ahead, now true; revenants wait their turn at a portal three seconds apart, in the game too; the words are changed, and nothing on that page comes from the server.
 
+22. **Operator**, later that day: eight matches to a box, a ladder for the teleportation tax, no count of matches over the open map, the loose corner in the ice rink left alone ("we have more important things this run"); revenants to show on the camera by his door; the box in hand to go down while the map is open; attacks from less far; the tax to be reversible, "or maybe better to make a timer _before_ it is applied?". **Agent**: all built by the lead, the timer in place of the refund.
+
 ## Intent
 
 A mannequin set alight with a match runs, screaming, through portals to a shower on floor 13, then hunts and kills whoever lit it, even offline; the world's lasting changes live in a Durable Object and reach the repo nightly.

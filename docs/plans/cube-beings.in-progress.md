@@ -164,15 +164,14 @@ is merged; what each was asked for is in this file at `b21bc6608`.
     off where they come at it. A lunge once begun is not stopped: the match is
     struck in time or not at all. Thrown away, it still counts its ten seconds,
     since the server hears of the strike alone.
-- **your rooms** — the menu lists the rooms one owns, each a live picture drawn
-  by the game's own renderer of the view out of the room, the way that shows the
-  most rooms on, with what the player's own map has around it in the corner, and
-  a press goes there. It costs the least teleportation tax. A day's gift buys
-  ten, a revenant needs minutes to come after, so a trip is worth it and not
-  free of thought. The server charges it, and refuses while a revenant stands
-  by, unless one sets out from a room of one's own: going is a step, and a step
-  is what it waits for. A tenth of the room's price was beaten by the operator:
-  the top floors' prices are not for travelling there.
+- **your rooms** — the menu lists the rooms one owns, the one picked out in a
+  live picture with the player's own map around it in the corner, and a press
+  goes there. It costs the least teleportation tax. A day's gift buys ten, a
+  revenant needs minutes to come after, so a trip is worth it and not free of
+  thought. The server charges it, and refuses while a revenant stands by, unless
+  one sets out from a room of one's own: going is a step, and a step is what it
+  waits for. A tenth of the room's price was beaten by the operator: the top
+  floors' prices are not for travelling there.
 - **pack** — revenants, alight or put out, do not horde. A portal one has picked
   is the next one's three seconds after it is gone through, and that is waited
   for: shut to all others, it sent four of five elsewhere for minutes, and a
@@ -195,7 +194,12 @@ is merged; what each was asked for is in this file at `b21bc6608`.
   which climbs nothing. One who cannot afford it pays nothing, climbs nothing
   and arrives all the same: it is a tax and no lock. The server judges, by where
   it last knew them to be; its own carrying, a rising after death and a return
-  to where one left off are free of it.
+  to where one left off are free of it. **It waits ten seconds**, his idea, with
+  a way back on its tag and on `B`; the browser's own is as free. It is taken at
+  once from whoever does anything there or turns up elsewhere again, on time
+  with the page shut, and never after a death. His first idea, a refund, was
+  beaten: the public ledger would hold a charge and its reversal, and the hour's
+  count would step back. A world that wakes within the ten seconds forgets it.
 - **resurrection tax** — 50 cubles on every floor, taken as one rises and not as
   one dies: a public balance gone down would tell on a player whose death waits.
   With a match and a sin on the deep floors it makes 100, a day's gift. Whoever
@@ -243,8 +247,13 @@ His words of 24 December, built by the lead:
   bought was beaten: it may end up walled in by the later ones.
 - **A room is shown by a camera that hangs in the room before it**, in the far
   corner by the ceiling, and hangs there in the world too, turning by the shared
-  clock for whoever stands under it. Beaten on his word: the view out of the
-  room, and a picture alone, with nothing hung where it is taken from.
+  clock for whoever stands under it. It shows the beings there, not the players
+  yet. Beaten on his word: the view out of the room, and a picture alone, with
+  nothing hung where it is taken from.
+- **A revenant attacks from 0.6 of a room**, three metres on floor 1, and stands
+  by at 0.5 to 0.38. A whole room was beaten: too far to him, "intuitively".
+- **While the whole map is open the box in the hands is down**, still in hand:
+  Space brings it up, and a burning match stays up.
 - **No two revenants of one player in one look of theirs**, his idea to be rid
   of packs. The one nearest comes as before, and another takes its place only
   when half a room nearer. Each of the rest goes to the room nearest to the
@@ -271,8 +280,7 @@ His words of 24 December, built by the lead:
 - **The game's copy says the usual thing plainly**: "Loading", not a funny way
   to say so. Its humour is in what is true of the world, "Some doors are more
   equal than the others" being his measure.
-- **The box looked at stays shut** and is turned about in a loose figure of
-  eight; the count of matches is at the bottom left.
+- **The box looked at stays shut** and is turned slightly to and fro.
 
 ## Team
 
@@ -301,9 +309,8 @@ words of 24 December are the lead's own.
   - the map shows players and no beings: a revenant on it would be a warning,
     and the scream and the footsteps are the warning;
   - one room in 16 holds a find, on every floor: at one in 60 Vova walked past
-    most without seeing them. Most are single matches; a matchbox lies in about
-    one room in 116, always on a thing and never on the floor, so it follows the
-    furniture: the attic is rich in them and a bathroom has none;
+    most without seeing them. A matchbox lies always on a thing and never on the
+    floor, so the attic is rich in them and a bathroom has none;
   - the map learns of an opened door from the player's own alone. A door a
     revenant throws open is seen through and no more: it went down as the
     player's once, a doorway with no room beside it;
@@ -319,8 +326,6 @@ words of 24 December are the lead's own.
   long; a ringing phone that can be picked up and says your name; the dying
   scene; erasing that ends every session; the nightly ledger, unproven on GitHub
   until the live server answers `GET /ledger`.
-- **The whole chain has been played live**: the operator lit a mannequin on the
-  preview and was killed by it, on 23 December.
 - On his word after that: a match offers itself to anyone and asks for an
   account at the press; `cube.resetWorld()` empties the preview's world
   (`POST /reset`, 404 on the live Worker), which keeps the accounts, so whoever
@@ -328,9 +333,6 @@ words of 24 December are the lead's own.
 - A shower is usually 3 to 10 seconds' run from a mannequin lit on floor 13, so
   the run is over before it is looked at. Whether the game should have showers
   rarer is his to say.
-- His notes after a second evening's play are all in: a match thrown away once
-  it has lit something, seconds of flailing on the spot, a lunge one may still
-  walk in, the attack as one motion, the walk home after a kill.
 - **Rooms are called by their numbers up to 9999**, and by those said aloud past
   it (his last word, 24 December), in the small game too: `calledAs`. The
   preview bakes no ledger into its build, so its world is its server's alone.
@@ -350,14 +352,12 @@ words of 24 December are the lead's own.
   was asked whether anybody hears it, which reaches 14 rooms. From water to
   standing by on floor 10 took a median of 137 minutes with the page open, 14
   with it closed; now the two are alike.
-- Since `487e2a5d9`: the player's rooms in the menu, each a live picture on one
-  WebGPU device of its own, the walk undrawn behind them; a trip costs half the
-  teleportation tax and is refused only where a step would kill. A mannequin may
-  stand within a tenth of a side of the middle, where one arrives. The menu
-  loads the walk's renderer with it (`cube-start.tsx` imports `CubeCanvas`
-  outright); a lazy import would lighten it.
-- Since `01580afe8`: what one pays drops off the balance where the price was
-  read; a gain shows nothing, the gift's own line naming it.
+- Since `487e2a5d9`: the player's rooms in the menu, on one WebGPU device of
+  their own, the walk undrawn behind them; a trip is refused only where a step
+  would kill. A mannequin may stand within a tenth of a side of the middle,
+  where one arrives. The menu loads the walk's renderer with it
+  (`cube-start.tsx` imports `CubeCanvas` outright); a lazy import would lighten
+  it.
 - Since `6ea4fdbdf`: matchboxes of one's own, one to a number key. The preview's
   36 rows went through the migration whole, tried first on a local Worker woken
   on a copy of them.

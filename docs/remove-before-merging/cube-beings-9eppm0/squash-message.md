@@ -16,7 +16,7 @@ nothing, and a death that came meanwhile is played on return. No two of
 one player's revenants come into one look of theirs: the rest wait
 round corners. A room of one's own shelters its owner, a burning match
 keeps a revenant off, and the menu takes one to any room one owns,
-shown by a camera that hangs outside it.
+shown by a camera that hangs outside it, with whoever waits there.
 
 Rooms sold, finds taken, matchboxes, cubles and burnt mannequins are
 entries of one public ledger in a Durable Object, copied nightly to
@@ -26,16 +26,16 @@ Wallets kept in browsers are dropped, and the privacy page says what
 is public. One curve prices matches, the fine and rooms, flat from
 floor 10 down. Arriving where no walk leads costs 10 cubles, and 10
 more each time within an hour, up to 50; a room of one's own is always
-10. Rising from the dead costs 50. The first day gives 400 cubles, a
-later one 100 to whoever holds 300 or less, 15 times a month at most.
+10. It waits ten seconds, in which one may go back for nothing. Rising
+from the dead costs 50. The first day gives 400 cubles, a later one
+100 to whoever holds 300 or less, 15 times a month at most.
 
 Matches are found in one room of 16, in matchboxes each painted by its
 room or loose to fill one's own, eight to a box, and answer to the
-number keys.
-Players run with a gait, phones can be picked up and may say one's
-name, and every room is called by its number on its floor, past 9999
-by a name one can say. The chase is also a small game seen from above,
-/cube/hide-and-seek, run by the same code in the browser.
+number keys. Players run with a gait, phones can be picked up and may
+say one's name, and every room is called by its number on its floor,
+past 9999 by a name one can say. The chase is also a small game seen
+from above, /cube/hide-and-seek, run by the same code in the browser.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
