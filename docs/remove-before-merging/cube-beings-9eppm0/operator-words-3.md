@@ -282,3 +282,7 @@ server's own avengers":
 
 > "the server's own avengers" means these actually come from cloudflare, not
 > calculated here in the browser?
+
+Having played the small game at its own address:
+
+> let's make always-running in the minigame
