@@ -70,6 +70,44 @@ export const stagedHands = (player: Player, taken: readonly string[] = []) =>
 /** The matchbox in the hands of the scenes a match is struck in. */
 const BOX = '9/1/3';
 
+/** `seconds` of a body from `start` given `inputOf` each frame, by its number, every frame of them. */
+function playedOut(
+  start: Pose,
+  seconds: number,
+  inputOf: (frame: number) => Partial<Input>,
+  chest: Vec3 | null = null,
+): Player[] {
+  const around = { ...NONE_AROUND, chest };
+  const played = [standingAt(start)];
+  for (let frames = 0; frames < seconds / PLAYED_FRAME; frames += 1) {
+    const was = played.at(-1) ?? standingAt(start);
+    const input = { ...STILL, ...inputOf(frames) };
+    played.push(play(was, input, PLAYED_FRAME, plantedWalls, null, around));
+  }
+  return played;
+}
+
+/** The number of the frame a second in, by which a box is well up. */
+const A_SECOND_IN = Math.round(1 / PLAYED_FRAME);
+
+/**
+ * The box of `room` with `left` matches in it, out and looked at from a second
+ * in: every frame of it.
+ */
+export const lookedInto = (start: Pose, room: string, left: number): Player[] =>
+  playedOut(start, 5, (frame) => ({
+    match: frame === 0 ? { box: room } : null,
+    view: frame === A_SECOND_IN,
+    left,
+  }));
+
+/** The empty box of `room` looked at with none in the hands, every frame of it. */
+export const lookedOnce = (start: Pose, room: string): Player[] =>
+  playedOut(start, 4, (frame) => ({
+    match: frame === 0 ? { view: room } : null,
+    left: 0,
+  }));
+
 /**
  * A match out of its box and struck at a second, every frame of `seconds` of
  * it, by the mannequin a hand meets at `chest` or with none about.
@@ -79,19 +117,16 @@ export function lightingUp(
   chest: Vec3 | null,
   seconds: number,
 ): Player[] {
-  const around = { ...NONE_AROUND, chest };
-  const played = [standingAt(start)];
-  for (let frames = 0; frames < seconds / PLAYED_FRAME; frames += 1) {
-    const was = played.at(-1) ?? standingAt(start);
-    const input: Input = {
-      ...STILL,
-      match: frames === 0 ? { box: BOX } : null,
-      fire: frames === Math.round(1 / PLAYED_FRAME),
-      told: frames * PLAYED_FRAME > 2.8 ? 'done' : null,
-    };
-    played.push(play(was, input, PLAYED_FRAME, plantedWalls, null, around));
-  }
-  return played;
+  return playedOut(
+    start,
+    seconds,
+    (frame) => ({
+      match: frame === 0 ? { box: BOX } : null,
+      fire: frame === A_SECOND_IN,
+      told: frame * PLAYED_FRAME > 2.8 ? 'done' : null,
+    }),
+    chest,
+  );
 }
 
 /** Every frame of `seconds` of a match put to a mannequin of floor `n`, and the instant they stand there. */

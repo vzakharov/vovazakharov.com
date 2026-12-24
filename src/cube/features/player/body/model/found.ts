@@ -1,8 +1,9 @@
 import type { Find } from '@/cube/entities/world';
 
 import { type Cued, NO_CUES } from './cue';
+import { drawerAt, drawerCues, LOOKED_OVER_BY, UP_BY } from './drawer';
 import { rise } from './ease';
-import type { Told } from './step';
+import type { Told, WithTold } from './step';
 
 /**
  * A `find` a hand has gone to: `reaching` for it; `asking`, the hand on it, for
@@ -10,11 +11,10 @@ import type { Told } from './step';
  * to the eyes, a matchbox to be opened there, and pocketing it, or
  * `withdrawing` without it. The stage has lasted `foundFor` seconds.
  */
-export type Found = {
+export type Found = WithTold & {
   find: Find;
   stage: 'reaching' | 'asking' | 'raising' | 'withdrawing';
   foundFor: number;
-  told: Told | null;
 };
 
 /** The find in a body's hand or on its way there, null where there is none: it walks on meanwhile. */
@@ -22,40 +22,6 @@ export type WithFound = { found: Found | null };
 
 /** Seconds the hand takes to reach the find and close on it. */
 const REACH_TIME = 0.25;
-/** Seconds a matchbox takes up before the eyes. */
-const UP_BY = 0.45;
-
-/** When a matchbox looked at is shut again and goes, in seconds from when it began to come up. */
-const LOOKED_OVER_BY = 2.9;
-
-/** When the other hand comes to the drawer and goes, twice over, and moves it between. */
-const DRAWER = {
-  opens: { comes: [0.6, 0.95], moves: [1, 1.3], goes: [1.35, 1.65] },
-  shuts: { comes: [2, 2.3], moves: [2.35, 2.6], goes: [2.6, LOOKED_OVER_BY] },
-} as const;
-
-/**
- * A matchbox looked at for `t` seconds: the other hand `helping` of the way to
- * its drawer, which is `drawn` of the way out.
- */
-function drawerAt(t: number): { helping: number; drawn: number } {
-  const { opens, shuts } = DRAWER;
-  return {
-    helping:
-      rise(t, ...opens.comes) -
-      rise(t, ...opens.goes) +
-      rise(t, ...shuts.comes) -
-      rise(t, ...shuts.goes),
-    drawn: rise(t, ...opens.moves) - rise(t, ...shuts.moves),
-  };
-}
-
-/** The drawer heard, where it slides open between `before` and `t`. */
-function drawerCues(before: number, t: number): Cued['cues'] {
-  const [opensAt] = DRAWER.opens.moves;
-  return before < opensAt && t >= opensAt ? [{ cue: 'matchbox' }] : NO_CUES;
-}
-
 /** When a find goes down, in seconds from when it left where it lay, and when it is gone. */
 const LOOKED_AT = {
   matchbox: { downFrom: LOOKED_OVER_BY, goneBy: 3.35 },

@@ -195,12 +195,12 @@ function walk(
  */
 const isCalledAway = (
   { act, match }: Player,
-  { fire, match: order }: Input,
+  { fire, view, match: order }: Input,
   aim: Aim | null,
 ): boolean =>
   act !== null ||
   aim !== null ||
-  (fire && match !== null) ||
+  ((fire || view) && match !== null) ||
   (order !== null && order !== 'denied');
 
 function played(
@@ -293,7 +293,8 @@ const flownOn = (
  * over and pockets it, which any other press the hands answer cuts short, the
  * find in the pocket from then.
  *
- * A match in the hands is `matchAfter`'s, and walks along. Firing strikes it,
+ * A match in the hands is `matchAfter`'s, and walks along, as a look at its
+ * box does, which is cut short as a find's is. Firing strikes it,
  * and by `targetOf`'s mannequin puts it to them, `lighting`. One the hand lets
  * go of flies on from there as `thrownAfter` has it, whatever the body does.
  */
@@ -332,6 +333,7 @@ export function play(
     tucked:
       finding.found !== null || doing === 'taking' || doing === 'shrinking',
     isLighting: act?.act === 'lighting',
+    isCalled: aim !== null,
   });
   const flying = flownOn(acted, inHand.letGo, dt, ways, here);
   const moved = {

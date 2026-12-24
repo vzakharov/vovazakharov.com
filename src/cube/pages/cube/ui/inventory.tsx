@@ -38,7 +38,7 @@ function Kept({
   copy,
   onOrder,
 }: KeptProps) {
-  const { none, one, left, takeOut, putBack } = copy;
+  const { none, one, left, takeOut, view, putBack } = copy;
   const isEmpty = matches === 0;
   const count = isEmpty
     ? none
@@ -54,17 +54,15 @@ function Kept({
         </Text>
         {slot !== null && <kbd className={classes['keptKey']}>{slot}</kbd>}
       </div>
-      {(isOut || !isEmpty) && (
-        <Button
-          size="xs"
-          variant={isOut ? 'filled' : 'default'}
-          onClick={() => {
-            onOrder(isOut ? 'away' : { box: room });
-          }}
-        >
-          {isOut ? putBack : takeOut}
-        </Button>
-      )}
+      <Button
+        size="xs"
+        variant={isOut ? 'filled' : 'default'}
+        onClick={() => {
+          onOrder(isOut ? 'away' : isEmpty ? { view: room } : { box: room });
+        }}
+      >
+        {isOut ? putBack : isEmpty ? view : takeOut}
+      </Button>
     </li>
   );
 }

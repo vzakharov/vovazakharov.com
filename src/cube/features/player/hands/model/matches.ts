@@ -24,9 +24,11 @@ import {
   rise,
   strokeOf,
   viewOf,
+  viewOver,
 } from '../../body';
 import { CM, inAxes } from '../../hand';
 import { fromEye, inHand, MATCH_GRIP, ON_BOX, squared } from './boxed';
+import { drawerHand } from './drawer-hand';
 import { flameOf, flameQuads, PUFF, smokeQuads, sparkQuads } from './flame';
 import { SHOULDER } from './held';
 import { labelOf } from './label-of';
@@ -37,6 +39,7 @@ import {
   comingAxes,
   pinchingHand,
 } from './pinch';
+import { lookedOver } from './viewed';
 
 // Places are ahead of the eye, to its right and up, in room sides of a whole
 // body, as `held.ts` has them.
@@ -73,7 +76,7 @@ export function matchPlaced(pose: Pose, act: Player['act'], held: InHand) {
   const view = viewOf(pose);
   const from = fromEye(view, scale);
   const out = act?.act === 'lighting' ? outOf(act) : 0;
-  const { state, caughtFor, handsUp } = held;
+  const { state, caughtFor, handsUp, viewing } = held;
   const { poise: towardsBox, drawn } = strokeOf(held);
   const [up, poise] = [rise(handsUp, 0, 1), rise(towardsBox, 0, 1)];
   const isStruck = !isUnstruck(held) && state !== 'struck';
@@ -132,9 +135,17 @@ export function matchPlaced(pose: Pose, act: Player['act'], held: InHand) {
     flickedTo(heldPointing, seenAs(COCKED.points), seenAs(SNAPPED.points)),
   );
   const pinchHeld = minus(headHeld, times(heldPointing, gripped));
+  /** How far the match is out of the way of a look at its box. */
+  const sunk = viewing === null ? 0 : viewOver(viewing).up * LOWERED;
   const pinch = plus(
     pinchHeld,
-    times(flickedTo([0, 0, 0], seenAs(COCKED.by), seenAs(SNAPPED.by)), scale),
+    times(
+      minus(
+        flickedTo([0, 0, 0], seenAs(COCKED.by), seenAs(SNAPPED.by)),
+        times(view.up, sunk),
+      ),
+      scale,
+    ),
   );
   const head = plus(pinch, times(points, gripped));
   const coming: Coming = {
@@ -143,8 +154,11 @@ export function matchPlaced(pose: Pose, act: Player['act'], held: InHand) {
     palm: blended(times(view.right, -1), [0, -1, 0], out * 0.5),
   };
   const along = squared(points, acrossPinch(comingAxes(coming)));
+  const rest = { coming: boxComing, at: box };
+  const boxHeld =
+    viewing === null ? rest : lookedOver(rest, viewing, view, scale);
   return {
-    box: boxUp > 0 ? { coming: boxComing, at: box } : null,
+    box: boxUp > 0 ? boxHeld : null,
     head,
     match: {
       tail: minus(head, times(along, MATCH.long * scale)),
@@ -155,23 +169,31 @@ export function matchPlaced(pose: Pose, act: Player['act'], held: InHand) {
   };
 }
 
-/** The hands of `player`, a body with the box and the match `held` in them, and what they hold: the left alone, where the box is empty. */
+/** The hands of `player`, a body with the box and the match `held` in them, and what they hold: the left alone, where the box is empty, but for the right one's part in a look at it. */
 export function matchHands(player: Player, held: InHand): Quad[] {
   const { pose, act } = player;
   const { n, x, y, scale } = pose;
   const room = { n, x, y };
   const { box, head, match, coming, drawn } = matchPlaced(pose, act, held);
-  const { state, stateFor: since, caughtFor, burnt } = held;
-  const seen = { facing: viewOf(pose), room };
+  const { state, stateFor: since, caughtFor, burnt, viewing } = held;
+  const view = viewOf(pose);
+  const seen = { facing: view, room };
+  const { helping, drawn: open } =
+    viewing === null ? { helping: 0, drawn: 0 } : viewOver(viewing);
   const flameFoot = burningAt(match, scale, burnt);
   const boxed =
     box === null
       ? []
       : [
           ...pinchingHand(box.coming, ON_BOX, scale, room),
-          ...matchboxQuads(box.at, scale, room, labelOf(held.box)),
+          ...matchboxQuads(box.at, scale, room, labelOf(held.box), {
+            drawn: open,
+            holds: viewing?.holds ?? 0,
+          }),
+          ...drawerHand(box.at, { helping, drawn: open }, 'right', pose),
         ];
-  if (state === 'empty') return boxed;
+  // The match is out of sight before the hand that had it comes for the drawer.
+  if (state === 'empty' || helping > 0) return boxed;
   return [
     ...boxed,
     ...pinchingHand(

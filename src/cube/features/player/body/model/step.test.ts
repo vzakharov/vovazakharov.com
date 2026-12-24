@@ -39,6 +39,7 @@ const still: Input = {
   running: false,
   use: false,
   fire: false,
+  view: false,
   answer: null,
   slot: null,
   goTo: null,

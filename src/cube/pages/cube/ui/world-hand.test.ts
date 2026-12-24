@@ -172,6 +172,8 @@ const FRESH: InHand = {
   handsUp: 1,
   away: false,
   isEager: false,
+  viewing: null,
+  guest: null,
 };
 
 /** A hand over what `link` says, and all it shows. */

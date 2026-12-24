@@ -5,6 +5,7 @@ import { MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 import { type Cued, NO_CUES } from './cue';
 import type { HandsUp } from './look';
 import type { Input, MatchOrder } from './step';
+import { viewed, type Viewing, viewingAfter } from './viewing';
 
 /** Seconds the hands take to come up, or to go down. */
 const UP_TIME = 0.5;
@@ -33,6 +34,8 @@ export type Burnt = { caughtFor: number; burnt: number };
  * null while it is held. The hands go down where they are `away`, and come up
  * again with the box that is `next`, if any: itself, where only its match is
  * gone. One fired before it is held up is `isEager`, and struck once it is.
+ * The box is held up and opened while there is a `viewing` of it. A `guest` is
+ * an empty box, by its room, that comes up for one before the `next` does.
  */
 export type InHand = HandsUp &
   Burnt & {
@@ -43,6 +46,8 @@ export type InHand = HandsUp &
     flickedFor: number | null;
     away: boolean;
     isEager: boolean;
+    viewing: Viewing | null;
+    guest: string | null;
   };
 
 /** The match a body has in its hands, null where they are free. */
@@ -63,19 +68,33 @@ export const takenOut = (box: string, isEager = false): InHand => ({
   handsUp: 0,
   away: false,
   isEager,
+  viewing: null,
+  guest: null,
+});
+
+/** The empty box found in room `box` coming up to be looked at, `next` coming after it. */
+const guestOf = (box: string, next: string | null): InHand => ({
+  ...takenOut(box),
+  next,
+  state: 'empty',
+  viewing: viewed(true),
 });
 
 /** Whether no match has been struck of the box in the hands. */
 export const isUnstruck = ({ state }: InHand): boolean =>
   state === 'fresh' || state === 'empty';
 
-/** Whether `match` can be struck: a fresh one, held up. */
-export const isReady = ({ state, handsUp, away }: InHand): boolean =>
-  state === 'fresh' && handsUp === 1 && !away;
+/** Whether `match` can be struck: a fresh one, held up and its box not looked at. */
+export const isReady = ({ state, handsUp, away, viewing }: InHand): boolean =>
+  state === 'fresh' && handsUp === 1 && !away && viewing === null;
 
 /** Whether the hands are done with `match` and its box. */
-const isLeaving = ({ state, away, flickedFor }: InHand): boolean =>
-  away || flickedFor !== null || state === 'out' || state === 'thrown';
+const isLeaving = ({ state, away, flickedFor, viewing }: InHand): boolean =>
+  away ||
+  flickedFor !== null ||
+  state === 'out' ||
+  state === 'thrown' ||
+  viewing?.isGuest === true;
 
 /** The box that stays in the hands of a body with `match`, or is on its way there; null where they are to be free. */
 export function boxOut(match: InHand | null): string | null {
@@ -117,15 +136,32 @@ const held = (match: InHand | null, cues: Cued['cues'] = NO_CUES): Handled => ({
   letGo: null,
 });
 
+/** `match` making way for a look at the empty box `guest`, whatever was to be in the hands to be there after it. */
+function asGuest(match: InHand, guest: string): InHand {
+  const next = boxOut(match);
+  if (match.state === 'struck') return match;
+  return isUnstruck(match) || isLeaving(match)
+    ? { ...match, guest, next, away: match.away || isUnstruck(match) }
+    : { ...flicked(match, next), guest };
+}
+
 /**
  * `match` as the hands have it once they hear `order`. The box in them goes
  * away, a match burning in the hand thrown first, and where another is ordered
  * that one is next; ordered again while it goes, it stays; the next one's
- * key pressed again calls that one off.
+ * key pressed again calls that one off. A box to `view` comes up in between,
+ * and goes at once for whichever is ordered meanwhile.
  */
-function ordered(match: InHand, order: MatchOrder): InHand {
-  if (order === 'denied') return match;
+function ordered(was: InHand, order: MatchOrder): InHand {
+  if (order === 'denied') return was;
+  if (typeof order === 'object' && 'view' in order) {
+    return asGuest(was, order.view);
+  }
+  const match = { ...was, guest: null };
   const box = order === 'away' ? null : order.box;
+  if (match.viewing?.isGuest === true && !match.away) {
+    return { ...match, away: true, next: box };
+  }
   if (isLeaving(match)) {
     return isUnstruck(match) && box === match.box
       ? { ...match, away: false, next: null }
@@ -149,12 +185,24 @@ function upAfter(match: InHand, { left, successor }: Input): string | null {
   return isUsedUp && !isCalledFor ? successor : next;
 }
 
+/** What comes up in free hands that hear `order`, null for nothing. */
+function comingUp(order: MatchOrder | null): InHand | null {
+  if (order === null || typeof order === 'string') return null;
+  return 'view' in order ? guestOf(order.view, null) : takenOut(order.box);
+}
+
 /**
  * What else the body does: whether it is `busy` with an act, whether it has
- * the hands `tucked` away, and whether, `isLighting`, it puts the match to
- * something, which does not burn out before that is done.
+ * the hands `tucked` away, whether, `isLighting`, it puts the match to
+ * something, which does not burn out before that is done, and whether a hand
+ * `isCalled` to something in reach by this frame's press.
  */
-type Meanwhile = { busy: boolean; tucked: boolean; isLighting: boolean };
+type Meanwhile = {
+  busy: boolean;
+  tucked: boolean;
+  isLighting: boolean;
+  isCalled: boolean;
+};
 
 /**
  * `was`, the box and the match in the hands, `dt` seconds on, and null once
@@ -163,19 +211,18 @@ type Meanwhile = { busy: boolean; tucked: boolean; isLighting: boolean };
  * strikes the match, at once or as soon as it is held up. Lit, it burns for
  * `MATCH_BURNS_FOR`, or on for as long as it is put to something; out, it is
  * thrown, and its box comes up with another match, or, with none `left` in it,
- * goes down for its `successor`.
+ * goes down for its `successor`. `input.view` has the box of a match not yet
+ * struck looked at, until it is seen or the hands are wanted for anything else,
+ * that same key included.
  */
 export function matchAfter(
   was: InHand | null,
   input: Input,
   dt: number,
-  { busy, tucked, isLighting }: Meanwhile,
+  { busy, tucked, isLighting, isCalled }: Meanwhile,
 ): Handled {
-  const { match: order, left, fire } = input;
-  if (was === null) {
-    const box = typeof order === 'object' ? order?.box : undefined;
-    return held(box === undefined || busy ? null : takenOut(box));
-  }
+  const { match: order, left, fire, view } = input;
+  if (was === null) return held(busy ? null : comingUp(order));
   const stateFor = was.stateFor + dt;
   const handsUp = tucked
     ? towards(was.handsUp, 0, dt / TUCK_TIME)
@@ -184,11 +231,33 @@ export function matchAfter(
   const burnt = was.state === 'lit' ? burntAt(stateFor) : was.burnt;
   const hasCaught = was.state === 'lit' || was.caughtFor > 0;
   const caughtFor = hasCaught ? was.caughtFor + dt : 0;
-  const aged = { ...was, stateFor, caughtFor, burnt, handsUp, flickedFor };
+  const { viewing, cues } = viewingAfter(
+    was.viewing,
+    dt,
+    left,
+    busy ||
+      tucked ||
+      isCalled ||
+      fire ||
+      view ||
+      was.away ||
+      (order !== null && order !== 'denied'),
+  );
+  const aged: InHand = {
+    ...was,
+    stateFor,
+    caughtFor,
+    burnt,
+    handsUp,
+    flickedFor,
+    viewing,
+  };
   const match = order === null || busy ? aged : ordered(aged, order);
   if (match.away && handsUp === 0) {
     const up = upAfter(match, input);
-    return held(up === null ? null : takenOut(up, match.isEager));
+    const { guest, isEager } = match;
+    if (guest !== null && !isEager) return held(guestOf(guest, up));
+    return held(up === null ? null : takenOut(up, isEager));
   }
   if (match.state !== 'thrown' && (flickedFor ?? 0) >= COCK_TIME + SNAP_TIME) {
     return {
@@ -202,11 +271,19 @@ export function matchAfter(
         return held({ ...into(match, 'empty'), away: true, next: match.box });
       }
       const isEager = match.isEager || (fire && !busy);
-      const isStruck = isEager && !busy && isReady(match);
+      if (isEager && !busy && isReady(match)) {
+        return held({ ...into(match, 'struck'), isEager: false });
+      }
+      const isToBeViewed =
+        view &&
+        was.viewing === null &&
+        !match.away &&
+        !isEager &&
+        !busy &&
+        !tucked;
       return held(
-        isStruck
-          ? { ...into(match, 'struck'), isEager: false }
-          : { ...match, isEager },
+        { ...match, isEager, viewing: isToBeViewed ? viewed(false) : viewing },
+        cues,
       );
     }
     case 'struck': {
@@ -229,7 +306,17 @@ export function matchAfter(
       const isThrown = stateFor >= LINGERS && !tucked;
       return held(isThrown ? flicked(match, match.next) : match);
     }
-    case 'empty':
+    case 'empty': {
+      const isSeen = viewing === null || viewing.isOver;
+      return held(
+        {
+          ...match,
+          away: match.away || isSeen,
+          isEager: match.isEager || (fire && !busy),
+        },
+        cues,
+      );
+    }
     case 'thrown': {
       return held(match);
     }

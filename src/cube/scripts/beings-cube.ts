@@ -276,6 +276,8 @@ const seen = ({
           handsUp: 1,
           away: false,
           isEager: false,
+          viewing: null,
+          guest: null,
         }
       : null,
   };

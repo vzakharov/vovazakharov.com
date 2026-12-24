@@ -13,6 +13,7 @@ export {
   swingingOf,
   type Ways,
 } from './model/door';
+export type { Helped } from './model/drawer';
 export { rise } from './model/ease';
 export { type Found, foundAfter, foundOf, reachedFor } from './model/found';
 export { plantedHoled, plantedHoledOf } from './model/holed';
@@ -77,5 +78,6 @@ export {
   type WithThrown,
 } from './model/thrown';
 export { type View, viewOf } from './model/view';
+export { type Viewing, viewOver } from './model/viewing';
 export { plantedWalls } from './model/walls';
 export { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';

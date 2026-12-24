@@ -59,6 +59,8 @@ export {
   matchQuads,
 } from './model/match';
 export {
+  type Drawn,
+  type Holding,
   lyingAt,
   MATCHBOX,
   type MatchboxAt,

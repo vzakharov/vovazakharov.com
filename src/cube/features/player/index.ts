@@ -39,7 +39,7 @@ export {
 } from './body';
 export { grippingHand } from './hand';
 export { type Glow, glowOf, handsOf, labelOf } from './hands';
-export { bindInput, type Press } from './input';
+export { bindInput, type Press, type Pressing } from './input';
 export {
   type Aim,
   aimFor,

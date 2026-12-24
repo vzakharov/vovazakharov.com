@@ -3,7 +3,6 @@ import {
   looseAt,
   lyingAt,
   type MatchAt,
-  MATCHBOX,
   matchboxQuads,
   matchQuads,
   minus,
@@ -35,6 +34,7 @@ import {
   ON_BOX,
   squared,
 } from './boxed';
+import { drawerHand } from './drawer-hand';
 import { RAISED_ELBOW, SHOULDER } from './held';
 import { labelOf } from './label-of';
 import {
@@ -48,10 +48,6 @@ import {
 /** Where a box just taken is looked at, and where a pocketed one goes. */
 const BEFORE_EYES: Vec3 = [0.07, 0.004, -0.012];
 const POCKET: Vec3 = [0.045, 0.045, -0.12];
-
-/** Where the left hand comes to a drawer from, and its elbow. */
-const HELPER_FROM: Vec3 = [0.05, -0.09, -0.05];
-const HELPER_ARM: Vec3 = [0.05, -0.1, -0.05];
 
 /** How far from the body a hand on a find lets it trail, and where it has let go, in room sides. */
 const TRAILS = [1.2 * ARM_REACH, 2 * ARM_REACH] as const;
@@ -138,17 +134,6 @@ export function pocketingHand(pose: Pose, found: Found): Quad[] {
     drawn,
     holds: took.matches,
   });
-  if (helping === 0) return [...quads, ...boxes];
-  /** The drawer's far end, which the left hand has hold of. */
-  const end = plus(
-    shown.centred,
-    times(shown.lengthwise, MATCHBOX.long * (0.46 + 0.88 * drawn)),
-  );
-  const helper: Coming = {
-    at: blended(from(HELPER_FROM), end, helping),
-    arm: from(HELPER_ARM),
-    palm: times(view.up, -1),
-    side: 'left',
-  };
-  return [...quads, ...boxes, ...pinchingHand(helper, ON_BOX, scale, room)];
+  const helper = drawerHand(shown, { helping, drawn }, 'left', pose);
+  return [...quads, ...boxes, ...helper];
 }

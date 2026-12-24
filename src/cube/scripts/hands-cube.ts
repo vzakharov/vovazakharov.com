@@ -1,14 +1,15 @@
 /**
  * Shoots the matchbox and what hands do with it, on the dev server: a box
  * lying on a crate, a lab bench and the floor, from across the room and from
- * arm's length; one being taken, as a sheet, and by a body running past; a match put to a mannequin, on a
- * light floor and on a dark one, as a sheet and in four frames whole; the same
- * match thrown away; one lit alone in the dark, down to its end; and the
- * row of matchboxes and the inventory, on a desktop and on a phone. The world's answers are given here,
- * not by a server.
+ * arm's length; one being taken, as a sheet, and by a body running past; a
+ * match put to a mannequin, on a light floor and on a dark one, as a sheet and
+ * in four frames whole; the same match thrown away; one lit alone in the dark,
+ * down to its end; a box in the hands looked at, a full one and an empty; and
+ * the row of matchboxes and the inventory, on a desktop and on a phone. The
+ * world's answers are given here, not by a server.
  *
  *   pnpm hands:cube                  # all of it, to tmp/cube-hands/
- *   pnpm hands:cube --only strike    # or lying, take, run, throw, alone, row, inventory, by commas
+ *   pnpm hands:cube --only strike    # or lying, take, run, throw, alone, view, row, inventory, by commas
  *   pnpm hands:cube --out <dir>      # frames there instead
  *   pnpm hands:cube --size 640x400   # that small, and several times as fast
  *   pnpm hands:cube --sheets none    # no sheets
@@ -35,6 +36,8 @@ import {
 } from './lib/cube-page';
 import {
   lightingUp,
+  lookedInto,
+  lookedOnce,
   PLAYED_FRAME,
   setAlight,
   stagedHands,
@@ -50,7 +53,7 @@ const FRAMES = path.resolve(
   flag('out') ?? path.join(REPO_ROOT, 'tmp/cube-hands'),
 );
 const ONLY = (
-  flag('only') ?? 'lying,take,run,strike,throw,alone,row,inventory'
+  flag('only') ?? 'lying,take,run,strike,throw,alone,view,row,inventory'
 ).split(',');
 
 const frame = (name: string): string => path.join(FRAMES, name);
@@ -267,6 +270,29 @@ async function alone({ shoot, prompt }: CubePage): Promise<void> {
   );
 }
 
+/** A box looked at, from a second in, and an empty one, from the first. */
+async function view({ shoot, prompt }: CubePage): Promise<void> {
+  await prompt(null);
+  const { room, at } = findOn('matchbox', 6, 0.8);
+  const start = eyeOn(room, at, 0.3, 0.2);
+  const full = lookedInto(start, '9/1/3', 11);
+  const empty = lookedOnce(start, '6/2/2');
+  await inTurn(
+    [
+      { what: '1-raising', at: 1.2, from: full },
+      { what: '2-label', at: 1.6, from: full },
+      { what: '3-opening', at: 2.2, from: full },
+      { what: '4-open', at: 2.8, from: full },
+      { what: '5-empty', at: 1.8, from: empty },
+    ],
+    async ({ what, at: when, from }) => {
+      const found = from[Math.round(when / PLAYED_FRAME)];
+      if (found === undefined) throw new Error(`Never ${what}`);
+      await shoot(frame(`view-${what}.jpg`), ...stagedHands(found));
+    },
+  );
+}
+
 const HAVING = {
   balance: 1840,
   matchboxes: collection(20),
@@ -306,6 +332,7 @@ const PARTS: Record<string, (page: CubePage) => Promise<void>> = {
   strike,
   throw: throwAway,
   alone,
+  view,
   row,
   inventory,
 };

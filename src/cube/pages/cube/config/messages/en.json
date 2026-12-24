@@ -20,8 +20,8 @@
   },
   "matches": {
     "take": "Press E to take it",
-    "strike": "Press Space to light a match, {away} to put the box away",
-    "strikeOnly": "Press Space to light a match",
+    "strike": "Press Space to light a match, V to look at the box, {away} to put it away",
+    "strikeOnly": "Press Space to light a match, V to look at the box",
     "burn": "Press {away} to throw it away",
     "light": "Press Space to set on fire",
     "short": "More than you have",
@@ -41,6 +41,7 @@
       "left": "{left} matches",
       "none": "Empty",
       "takeOut": "Take out",
+      "view": "View",
       "putBack": "Put away"
     },
     "balance": "You have {balance}",
@@ -86,7 +87,8 @@
       "corner": "Map of this floor: tap to see all of it"
     },
     "hands": {
-      "fire": "Light a match"
+      "fire": "Light a match",
+      "view": "Look at the box"
     },
     "menu": "Menu"
   },

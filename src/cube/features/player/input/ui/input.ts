@@ -28,16 +28,17 @@ type Code = keyof typeof AXES;
 const isCode = (code: string): code is Code => Object.hasOwn(AXES, code);
 
 /** What a key or a button on screen sets off by one press. */
-export type Press = 'use' | 'fire';
+export type Press = 'use' | 'fire' | 'view';
 
 /**
  * The keys pressed once for one thing, by position as the axes are: what is in
- * reach used, what is in the hands fired.
+ * reach used, what is in the hands fired, or looked at.
  */
-const PRESSES = { KeyE: 'use', Space: 'fire' } as const satisfies Record<
-  string,
-  Press
->;
+const PRESSES = {
+  KeyE: 'use',
+  Space: 'fire',
+  KeyV: 'view',
+} as const satisfies Record<string, Press>;
 
 /**
  * The keys that answer a question, by the letter the question names: the
@@ -96,19 +97,24 @@ const isTextField = (target: EventTarget | null): boolean =>
         target.type,
       )));
 
-export type InputBinding = CanDispose & {
-  /** This frame's input; the look deltas accumulated since the last read. */
-  read: () => Input;
-  /**
-   * Whether a Shift key has been pressed since the binding began, or on an
-   * earlier visit that left its pace stored.
-   */
-  shifted: () => boolean;
-  /** Says `said` to the question, as its key would: for a button on screen. */
-  say: (said: Said) => void;
-  /** Does what the key of `what` does: for a button on screen. */
+/** What a button on screen presses in place of a key. */
+export type Pressing = {
+  /** Does what the key of `what` does. */
   press: (what: Press) => void;
 };
+
+export type InputBinding = CanDispose &
+  Pressing & {
+    /** This frame's input; the look deltas accumulated since the last read. */
+    read: () => Input;
+    /**
+     * Whether a Shift key has been pressed since the binding began, or on an
+     * earlier visit that left its pace stored.
+     */
+    shifted: () => boolean;
+    /** Says `said` to the question, as its key would: for a button on screen. */
+    say: (said: Said) => void;
+  };
 
 /**
  * Keyboard, pointer-lock mouse and fingers bound to `target`. Keys move
@@ -239,6 +245,7 @@ export function bindInput(
         running: running || pace.runsUnheld !== shifts.size > 0,
         use: presses.has('use') || tapped,
         fire: presses.has('fire'),
+        view: presses.has('view'),
         answer,
         slot,
         goTo,
