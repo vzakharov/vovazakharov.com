@@ -63,9 +63,6 @@ import { inTurn } from '@/scene/scripts/lib/in-turn';
 const FRAMES = path.resolve(
   flag('out') ?? path.join(REPO_ROOT, 'tmp/cube-hands'),
 );
-const ONLY = (
-  flag('only') ?? 'lying,take,run,strike,throw,alone,view,row,inventory,welcome'
-).split(',');
 
 const frame = (name: string): string => path.join(FRAMES, name);
 
@@ -368,7 +365,7 @@ const PARTS: Record<string, (page: CubePage) => Promise<void>> = {
 
 await withCubePage(
   async (page) =>
-    inTurn(ONLY, async (name) => {
+    inTurn(flag('only')?.split(',') ?? Object.keys(PARTS), async (name) => {
       const part = PARTS[name];
       if (part === undefined)
         throw new Error(`Nothing to shoot called ${name}`);

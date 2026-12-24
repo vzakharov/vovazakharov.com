@@ -145,7 +145,7 @@ function howling(
   };
 }
 
-/** The throat of the mannequin rolled from `seed`, the same all its life. */
+/** The throat a mannequin has all its life: its `dice` know nothing of the turn. */
 function screamerOf(dice: Dice): Screamer {
   return {
     screamsAt: span(245, 330, dice('pitch')),

@@ -26,9 +26,8 @@ import { lettering } from './lettering';
 const unit = roll.uniform(0, 1);
 
 /**
- * What is rolled for the matchbox found in each room, by name. How rare a box
- * is would be one more name here: it moves no other draw, so every box keeps
- * its paint.
+ * What is rolled for the matchbox found in each room, by name: a name added
+ * moves no other draw, so every box keeps its paint.
  */
 const Rolls = roll.struct({
   matchbox: roll.over(
@@ -48,7 +47,6 @@ const partOf =
   (name) =>
     dice(`${part}/${name}`);
 
-/** The inks of a label on `paper`. */
 function inksOf(dice: Dice, paper: number): Inks {
   const deep = whole(dice('deep'), 0, DEEP_INKS.length - 1);
   // Any deep ink but that one.

@@ -10,7 +10,7 @@ const COIN: readonly Struck[] = [
 /** Seconds from the coin's first touch on the others to its settling. */
 const SETTLES = 0.075;
 
-/** The day's cubles: one coin dropped on a few others, and nothing more. */
+/** The day's cubles: one coin dropped on a few others. */
 export function gift(seed: number, rate: number): Float32Array<ArrayBuffer> {
   const noise = noiseOf(seed);
   const tune = 1 + 0.04 * noise();

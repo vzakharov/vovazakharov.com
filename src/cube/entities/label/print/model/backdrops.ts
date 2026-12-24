@@ -134,7 +134,6 @@ const waves: Backdrop = (dice, [along, up]) => {
   });
 };
 
-/** Every backdrop there is, the plain field once among them. */
 export const BACKDROPS: readonly Backdrop[] = [
   nothing,
   burst,

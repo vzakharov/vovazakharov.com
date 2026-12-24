@@ -16,8 +16,8 @@ const PARTS = [
 ] as const;
 
 /**
- * A line of capitals `high`, no longer than `long`, its middle at `up`: they
- * are of no alphabet, and there is nothing to read in them.
+ * A line of capitals of no alphabet, `high`, no longer than `long`, its middle
+ * at `up`.
  */
 export function lettering(
   dice: Dice,

@@ -63,7 +63,7 @@ const DOORWAY_COLOURS: Record<
   portal: ({ portal }) => portal,
 };
 
-/** A wall's two stroke along the square of the room west or north of it. */
+/** A wall's two ends along the square of the room west or north of it. */
 const EAST_ENDS = [1, 0, 1, 1] as const;
 const SOUTH_ENDS = [0, 1, 1, 1] as const;
 
@@ -109,8 +109,8 @@ const PORTAL_DOT = 3;
 
 /**
  * The floor `view` shows, on a canvas of `size`: the fog, the rooms and walls
- * `known` holds drawn over it, the borders of those `bought`, then
- * nearby players and the eye on top, where there are any to show.
+ * `known` holds drawn over it, the borders of those `bought`, then nearby
+ * players and the eye on top, where there are any to show.
  */
 function paint(
   context: CanvasRenderingContext2D,

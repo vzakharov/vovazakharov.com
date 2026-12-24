@@ -3,8 +3,9 @@ import type { Timed } from '@/kernel/shared/typings';
 import { type Band, type Manner, type PhoneSpec, SPECS } from './phone';
 
 /**
- * How loud each source is, the line's own crackle among them, and how many times wider than a vowel's the
- * resonances over the first ring: a murmur's are wide, so only the first sounds.
+ * How loud each source is, `crackle` being the telephone line's own, and how
+ * many times wider than a vowel's the resonances over the first ring: a
+ * murmur's are wide, so only the first sounds.
  */
 type Level = {
   voicing: number;

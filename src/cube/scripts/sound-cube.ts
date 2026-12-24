@@ -1,9 +1,9 @@
 /**
  * The sound's test bench: renders what the cube's outside sounds like, the
  * bodies in its rooms, and the one-shot cues, to files a person can listen to
- * and pictures and numbers an agent can check — a stereo WAV and a spectrogram for every scene and cue, a
- * plot of each scene's loudness against what the water is doing, and a
- * report of levels printed and written beside them.
+ * and pictures and numbers an agent can check — a stereo WAV and a spectrogram
+ * for every scene and cue, a plot of each outside scene's loudness against what
+ * the water is doing, and a report of levels printed and written beside them.
  *
  *   pnpm sound:cube                  # into tmp/cube-sound/
  *   pnpm sound:cube --out some/dir

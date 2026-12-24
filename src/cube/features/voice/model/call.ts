@@ -70,7 +70,6 @@ type Kind = (ringing: Calling) => Said;
 /** Of ten calls that say something, how many end in a laugh. */
 const LAUGHS = 1;
 
-/** `items` in the order the dice put them. */
 const shuffled = <T>(items: readonly T[], dice: Dice): T[] =>
   items
     .map((item, at) => ({ item, rank: dice(`rank/${at}`) }))

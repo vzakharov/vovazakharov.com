@@ -24,7 +24,7 @@ import {
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 
-/** The page's viewport, which every frame is the size of. */
+/** The page's viewport, and so a frame's size, where a script names no other. */
 export const VIEWPORT = { width: 1280, height: 800 };
 /** The viewport of a phone held upright. */
 export const PHONE = { width: 390, height: 780 };
@@ -64,9 +64,7 @@ export type Timed = { what: string; instant: number };
 
 /** What a script does with `/cube` once its hook is up. */
 export type CubePage = {
-  /**
-   * Stages a frame and saves it as `file`, a JPEG by its name or a PNG.
-   */
+  /** Stages a frame and saves it as `file`, a JPEG by its name or a PNG. */
   shoot: (file: string, ...staged: Staged) => Promise<void>;
   /**
    * Puts the eye outside the cube at `eye`, seeing through `lens` — the

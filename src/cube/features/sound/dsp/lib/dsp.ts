@@ -78,9 +78,9 @@ const FADE = 0.004;
 type Heard = (t: number, i: number) => number;
 
 /**
- * A sound made piece by piece, of `seconds` at `rate`: sample `i` is `at(i / rate, i)`, asked in
- * order so `at` may keep state, squeezed to stay inside ±1 and faded over its
- * last few milliseconds, so it ends at nothing and never clicks.
+ * A sound made piece by piece, of `seconds` at `rate`: sample `i` is
+ * `at(i / rate, i)`, asked in order so `at` may keep state, squeezed to stay
+ * inside ±1 and faded over its last few milliseconds, so it never clicks.
  */
 export function sampling(seconds: number, rate: number, at: Heard): Rendering {
   const length = samplesIn(seconds, rate);

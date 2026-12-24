@@ -30,7 +30,6 @@ function edged([along, up]: Spot, apart: number, each: Shape): Shape {
   });
 }
 
-/** `shape` in each corner of `half`. */
 const cornered = ([along, up]: Spot, shape: Shape): Shape =>
   [1, -1].flatMap((x) =>
     [1, -1].flatMap((y) => set(shape, { at: [x * along, y * up] })),

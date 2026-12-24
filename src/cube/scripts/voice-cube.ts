@@ -1,7 +1,7 @@
 /**
- * Writes what the cube's voices say as WAV files to listen to, with a
- * `manifest.json` beside them naming each file's set, floor, speaker and line
- * as written, and every scream of three mannequins beside them.
+ * Writes what the cube's voices say, and the screams of three mannequins, as
+ * WAV files to listen to, with a `manifest.json` beside them naming each file's
+ * set, floor, speaker and line as written.
  *
  *   pnpm voice:cube                  # into tmp/cube-voice/
  *   pnpm voice:cube --out some/dir
@@ -51,7 +51,7 @@ const SETS = {
   somewhere: takes('somewhere', ['hello', 'numbers', 'laugh', 'lullaby'], DOWN),
 };
 
-/** The mannequins on fire: by whose room's roll each is somebody else. */
+/** The mannequins on fire, by their seeds, each in a voice of its own. */
 const MANNEQUINS = [11, 12, 14] as const;
 
 const padded = (n: number) => String(n).padStart(2, '0');
