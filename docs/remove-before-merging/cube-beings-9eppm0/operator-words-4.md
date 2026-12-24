@@ -20,3 +20,5 @@ everywhere, the two lines players see included:
 While the rename was being checked:
 
 > can we ship what we have now, after the changes, to preview?
+
+> it seems I can no longer open a door with E when the (big) map is open
