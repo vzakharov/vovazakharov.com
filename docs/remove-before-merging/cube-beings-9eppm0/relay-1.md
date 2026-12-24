@@ -62,7 +62,7 @@ All in the plan, § "Design" and § "Packages", with what each beat.
 - Preview slot 1 is dispatched after every visible push; the commit it serves is in `gh api repos/vzakharov/preview.vovazakharov.com/commits/gh-pages --jq .commit.message`.
 - The last full vet that passed was at `c612504f0`, which the preview serves.
 - The chain has been played live by the operator, to his death.
-- Estimate: 161.15 senior-hours, whole session.
+- Estimate: 160.65 senior-hours, whole session.
 
 ### Watches
 
