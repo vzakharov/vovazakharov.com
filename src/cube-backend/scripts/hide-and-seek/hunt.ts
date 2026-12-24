@@ -29,18 +29,18 @@ import { walk } from '@/cube/features/player/index.node-safe';
 import { beingsOf, type Life, sampled } from '@/cube-backend/features/beings';
 
 import { idle, senses, standsIn, TOLD_MS } from '../lib/simulated';
-import { type Level, levelAbout, SEEN_WITHIN } from './level';
+import { type Level, levelAbout, SEEN_WITHIN, sightAlong } from './level';
 
 /** How a round is played: with how many avengers, and whether all but one of them hide. */
 export type Rules = { pack: number; isHiding: boolean };
 
-/** Where a player is headed, 0 to 1 each way, and whether at a run. */
-export type Steer = Eastward & { isRunning: boolean };
+/** Where a player is headed, 0 to 1 each way, whether at a run, and where they look, null for the way they go. */
+export type Steer = Eastward & { isRunning: boolean; looks: number | null };
 
 /** An avenger as it is at a moment: where it stands, how it is turned, and the rest of its way. */
 export type Avenger = WithId &
+  Point &
   Heading & {
-    spot: Point;
     state: Being['state'];
     hides: boolean;
     way: Point[];
@@ -163,6 +163,14 @@ function doorwayOn(level: Level, wall: DoorWall): Point {
   return level.spotOf(room, isEast ? 1 : middle, isEast ? middle : 1);
 }
 
+/** The way out of an eye at `from` that it sees farthest along, of the four. */
+const outlookOf = (level: Level, from: Point): number =>
+  [0, 1, 2, 3]
+    .map((quarter) => (quarter * Math.PI) / 2)
+    .toSorted(
+      (a, b) => sightAlong(level, from, b, []) - sightAlong(level, from, a, []),
+    )[0] ?? 0;
+
 /** A round begun in the middle of `home` at `starts`, its avengers already come as near as they come to one who stands there. */
 export function roundIn(
   home: Room,
@@ -177,7 +185,7 @@ export function roundIn(
     ...home,
     u: 0.5,
     v: 0.5,
-    yaw: 0,
+    yaw: outlookOf(level, level.spotOf(home, 0.5, 0.5)),
     elevation: 0,
     eyeAbove,
     scale,
@@ -258,6 +266,7 @@ export function roundIn(
   };
 
   const move = (seconds: number, steer: Steer): void => {
+    if (steer.looks !== null) pose = { ...pose, yaw: steer.looks };
     if (Math.hypot(steer.east, steer.south) > 0.05) {
       const pushes = pushedAt(pose, steer);
       const { east, south, isRunning } = pushes?.goes ?? steer;
@@ -271,7 +280,7 @@ export function roundIn(
           ...senses.walls,
           ajar: leaf,
         }),
-        yaw: Math.atan2(south, east),
+        yaw: steer.looks ?? Math.atan2(south, east),
       };
     }
     if (door === null) return;
@@ -298,7 +307,7 @@ export function roundIn(
         const frame = roomAt(course.room);
         return {
           id,
-          spot: level.spotOf(roomAt(room), u, v),
+          ...level.spotOf(roomAt(room), u, v),
           yaw,
           state,
           hides,

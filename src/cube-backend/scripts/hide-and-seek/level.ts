@@ -2,8 +2,11 @@
 import type { Point } from '@/scene/shared/lib/plane';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
+import { HALF_LOOK } from '@/cube/shared/lib/body';
+import { shortTurn } from '@/cube/shared/lib/turn';
 import {
   type DoorWall,
+  type Heading,
   isPortal,
   isRoom,
   isSameWall,
@@ -113,20 +116,22 @@ export function sightAlong(
 /** Half a body's width, by which it shows round a corner. */
 const HALF = 0.05;
 
-/** Whether an eye at `from` sees any of a body at `to`. */
+/** Whether an eye at `from`, turned to `yaw`, sees any of a body at `to`. */
 export function isInView(
   level: Level,
-  from: Point,
+  from: Point & Heading,
   to: Point,
   ajar: readonly DoorWall[],
 ): boolean {
   const [east, south] = [to.x - from.x, to.y - from.y];
   const far = Math.hypot(east, south);
   if (far < HALF) return true;
-  return [-HALF, 0, HALF].some((aside) => {
+  const aside = shortTurn(Math.atan2(south, east) - from.yaw);
+  if (Math.abs(aside) > HALF_LOOK) return false;
+  return [-HALF, 0, HALF].some((off) => {
     const angle = Math.atan2(
-      south + (aside * east) / far,
-      east - (aside * south) / far,
+      south + (off * east) / far,
+      east - (off * south) / far,
     );
     return sightAlong(level, from, angle, ajar) >= far;
   });

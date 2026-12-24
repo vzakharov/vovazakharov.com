@@ -12,6 +12,12 @@ export const BODY_RADIUS = 0.06;
 /** Eye height over the slab: 1.6 m on floor 1. */
 export const EYE_HEIGHT = 0.32;
 
+/** The eye's vertical field of view, in radians. */
+export const FOV_Y = (70 * Math.PI) / 180;
+
+/** How far to either side of where it looks an eye sees on a screen of 16 by 9, in radians. */
+export const HALF_LOOK = Math.atan((Math.tan(FOV_Y / 2) * 16) / 9);
+
 /** Walking speed in room sides a second: 1.4 m/s on floor 1. */
 export const WALK_SPEED = 0.28;
 

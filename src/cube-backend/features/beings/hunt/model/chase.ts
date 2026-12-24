@@ -32,6 +32,7 @@ import {
   chosen,
   gaitOf,
   homing,
+  isToMove,
   type Knowing,
   rollsOf,
 } from '../../mind';
@@ -253,7 +254,9 @@ export function lookedAt(was: Life, knowing: Knowing, now: number): Looked {
   const at = sampled(life.plan.course, now);
   const met = closing(life, senses, at, now, isHeld);
   if (met !== null) return met;
-  if (!isAstray(life, at)) return { life, death: null };
+  if (!isAstray(life, at) && !isToMove(life, knowing, now)) {
+    return { life, death: null };
+  }
   return { life: chosen(settled(life, now), knowing, at, now), death: null };
 }
 

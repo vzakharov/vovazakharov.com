@@ -1,3 +1,4 @@
+import { FOV_Y } from '@/cube/shared/lib/body';
 import {
   lookingOut,
   type Pose,
@@ -7,7 +8,6 @@ import {
 import { cctvEye, cctvOver } from '@/cube/features/decor';
 import { plantedWalls } from '@/cube/features/player';
 
-import { FOV_Y } from './camera';
 import { isOnCctv } from './on-cctv';
 
 /**

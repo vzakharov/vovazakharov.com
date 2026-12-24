@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { type Location, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
+import { HALF_LOOK } from '@/cube/shared/lib/body';
+import { shortTurn } from '@/cube/shared/lib/turn';
 import { type Room, roomAt, roomKey, seenFrom } from '@/cube/entities/world';
 
 import {
@@ -10,6 +12,7 @@ import {
   headingTo,
   type Life,
   LUNGE,
+  outward,
   sampled,
 } from '../../course';
 import {
@@ -114,14 +117,36 @@ function followed(stage: Stage, until: () => boolean): Set<string> {
   return made;
 }
 
+/** The rooms whoever is at `quarry` sees into from somewhere in theirs, by key. */
+const seenBy = ({ room }: Location): Set<string> =>
+  new Set(
+    seenFrom(roomAt(room), 24, senses.walls).map((other) => roomKey(other)),
+  );
+
 /** Those of `bodies` that whoever is at `quarry` has in sight from somewhere in their room. */
 function shownTo(quarry: Location, bodies: readonly Location[]): Location[] {
-  const seen = new Set(
-    seenFrom(roomAt(quarry.room), 24, senses.walls).map((room) =>
-      roomKey(room),
+  const seen = seenBy(quarry);
+  return bodies.filter(({ room }) => seen.has(room));
+}
+
+/** The rooms within `most` rooms of walking from `room`, without going through `barred`, by key, and how many each is off. */
+function onFoot(room: string, most: number, barred = ''): Map<string, number> {
+  const rings = [...outward(senses, roomAt(room), barred).take(most)];
+  return new Map(
+    rings.flatMap((ring, off) =>
+      ring.map((met): [string, number] => [roomKey(met.room), off]),
     ),
   );
-  return bodies.filter(({ room }) => seen.has(room));
+}
+
+/** The least turn of an eye at `quarry` from one of those it has in sight to another, in radians. */
+function leastTurn(quarry: Location, bodies: readonly Location[]): number {
+  const ways = shownTo(quarry, bodies).map((body) => headingTo(quarry, body));
+  return Math.min(
+    ...ways.flatMap((way, index) =>
+      ways.slice(index + 1).map((other) => Math.abs(shortTurn(way - other))),
+    ),
+  );
 }
 
 /** Each hunts a player of its own, all of whom stand together. */
@@ -160,7 +185,7 @@ describe('avengers of several players who stand together', () => {
 });
 
 describe('several avengers of one player', () => {
-  it('show one of them, the rest each in a room of its own out of sight', () => {
+  it('stand each in a room of its own, no two in one look', () => {
     const shown: number[] = [];
     for (const room of PLACES) {
       for (const many of [2, 5, 10]) {
@@ -170,15 +195,35 @@ describe('several avengers of one player', () => {
           const what = `${many} at ${quarry.room}, own ${isOwn}`;
           const rooms = new Set(bodies.map((body) => body.room));
           shown.push(shownTo(quarry, bodies).length);
-          assert.ok((shown.at(-1) ?? 0) <= 1, what);
+          assert.ok(leastTurn(quarry, bodies) >= HALF_LOOK, what);
           assert.equal(rooms.size, many, what);
           assert.ok(!isOwn || !rooms.has(quarry.room), what);
         }
       }
     }
-    // A door between keeps the one out of sight too.
-    const times = shown.filter((count) => count === 1).length;
-    assert.ok(times > 0.75 * shown.length, `${times} of ${shown.length}`);
+    // Hiding is no bar to standing all about: more than one side has its own.
+    const about = shown.filter((count) => count > 1).length;
+    assert.ok(about > 0.5 * shown.length, shown.join(' '));
+  });
+
+  it('leave no free room out of sight that is nearer on foot', () => {
+    for (const room of PLACES) {
+      const { stage, quarry, now } = gathered(room, 5);
+      const near = onFoot(quarry.room, 8);
+      const taken = new Set(placesAt(stage, now).map((body) => body.room));
+      const free = [...near].filter(
+        ([other]) => !taken.has(other) && !seenBy(quarry).has(other),
+      );
+      for (const { hides, plan } of livesOf(stage)) {
+        const at = sampled(plan.course, now).room;
+        const off = near.get(at) ?? Infinity;
+        const reached = onFoot(at, 20, quarry.room);
+        const nearer = free.filter(
+          ([other, its]) => hides && its < off && reached.has(other),
+        );
+        assert.deepEqual(nearer, [], `${off} off ${quarry.room}`);
+      }
+    }
   });
 
   it('hide on while the one that shows itself backs off from a match', () => {
@@ -188,7 +233,7 @@ describe('several avengers of one player', () => {
       fidgeted(stage, quarry, now, now + 8000);
       assert.equal(stage.deaths.length, 0);
       const bodies = placesAt(stage, now + 8000);
-      assert.ok(shownTo(quarry, bodies).length <= 1, quarry.room);
+      assert.ok(leastTurn(quarry, bodies) >= HALF_LOOK, quarry.room);
     }
   });
 

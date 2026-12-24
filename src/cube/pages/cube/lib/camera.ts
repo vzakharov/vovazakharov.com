@@ -7,12 +7,11 @@ import {
 } from '@/gpu/shared/view';
 
 import { CUBE_METRES, yawToRoom } from '@/cube/shared/cube-boundary';
+import { FOV_Y } from '@/cube/shared/lib/body';
 import { toCube, toWorld } from '@/cube/entities/island';
 import type { Gazing, Outside } from '@/cube/entities/world';
 import { FAR_METRES } from '@/cube/widgets/outdoors';
 
-/** The eye's vertical field of view, in radians. */
-export const FOV_Y = (70 * Math.PI) / 180;
 /**
  * Clip planes in room sides of a whole person's floor: nearer than a hole's
  * side, and as far as the eye's sight reaches, which builds no room past

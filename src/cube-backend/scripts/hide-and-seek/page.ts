@@ -113,6 +113,8 @@ const WAYS: Readonly<Record<string, readonly [number, number]>> = {
 };
 /** Where on the map a finger or a mouse is held, in pixels from its middle. */
 let pointed: { x: number; y: number } | null = null;
+/** Which way a mouse is from the middle of the map, null while it is off it. */
+let looks: number | null = null;
 let isRunning = false;
 
 /** The room the page walks to by itself, and the one it came from. */
@@ -135,13 +137,17 @@ function strolling(): Steer {
   const isNear = round
     .avengers()
     .some(
-      ({ spot, hides }) =>
-        !hides && Math.hypot(spot.x - player.x, spot.y - player.y) < NEAR,
+      ({ x, y, hides }) =>
+        !hides && Math.hypot(x - player.x, y - player.y) < NEAR,
     );
   if (isNear) round.strike();
-  return far === 0
-    ? { east, south, isRunning: false }
-    : { east: east / far, south: south / far, isRunning: false };
+  const paces = far === 0 ? 1 : far;
+  return {
+    east: east / paces,
+    south: south / paces,
+    isRunning: false,
+    looks: null,
+  };
 }
 
 function steered(): Steer {
@@ -154,7 +160,7 @@ function steered(): Steer {
   if (keys.length > 0) {
     const east = keys.reduce((sum, [x]) => sum + x, 0);
     const south = keys.reduce((sum, [, y]) => sum + y, 0);
-    return { east, south, isRunning: isFast };
+    return { east, south, isRunning: isFast, looks };
   }
   if (pointed !== null) {
     const far = Math.hypot(pointed.x, pointed.y);
@@ -163,11 +169,12 @@ function steered(): Steer {
       east: isFar ? pointed.x / far : 0,
       south: isFar ? pointed.y / far : 0,
       isRunning: isFast,
+      looks: isFar ? null : looks,
     };
   }
   return page.walks.checked
     ? strolling()
-    : { east: 0, south: 0, isRunning: false };
+    : { east: 0, south: 0, isRunning: false, looks };
 }
 
 function stopStrolling(): void {
@@ -206,9 +213,11 @@ function frame(at: number): void {
   const inSight = drawn(view, round);
   const hunting = round.avengers().filter(({ state }) => state !== 'homing');
   page.inSight.textContent = String(inSight.length);
-  page.hiding.textContent = page.hides.checked
-    ? `${hunting.filter(({ hides }) => hides).length} of ${hunting.length} hide now`
-    : `${hunting.length} are after you, each on its own`;
+  const waiting = hunting.filter(({ hides }) => hides).length;
+  page.hiding.textContent =
+    waiting === 0
+      ? `${hunting.length} coming for you`
+      : `${hunting.length - waiting} coming for you, ${waiting} waiting`;
   if (isTold) {
     const tally = tallies[ruleOf()];
     tally.looks += 1;
@@ -265,15 +274,21 @@ addEventListener('blur', () => {
   pointed = null;
 });
 
-const pointedAt = ({ offsetX, offsetY }: PointerEvent): void => {
-  pointed = { x: offsetX - view.width / 2, y: offsetY - view.height / 2 };
-};
+const fromMiddle = ({ offsetX, offsetY }: PointerEvent) => ({
+  x: offsetX - view.width / 2,
+  y: offsetY - view.height / 2,
+});
 page.map.addEventListener('pointerdown', (event) => {
   page.map.setPointerCapture(event.pointerId);
-  pointedAt(event);
+  pointed = fromMiddle(event);
 });
 page.map.addEventListener('pointermove', (event) => {
-  if (pointed !== null) pointedAt(event);
+  const at = fromMiddle(event);
+  if (event.pointerType === 'mouse') looks = Math.atan2(at.y, at.x);
+  if (pointed !== null) pointed = at;
+});
+page.map.addEventListener('pointerleave', () => {
+  looks = null;
 });
 const letGo = (): void => {
   pointed = null;

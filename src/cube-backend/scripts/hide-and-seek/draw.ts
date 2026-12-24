@@ -4,6 +4,7 @@ import type { Sized } from '@/kernel/shared/typings';
 import type { Point, Wide } from '@/scene/shared/lib/plane';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
+import { HALF_LOOK } from '@/cube/shared/lib/body';
 
 import type { Avenger, Round } from './hunt';
 import { isInView, sightAlong, standsOpen } from './level';
@@ -42,8 +43,8 @@ export type View = Sized &
 const BODY = 2.1;
 /** Half a body across the shoulders, in room sides. */
 const SHOULDERS = 0.06 * BODY;
-/** Rays an eye's sight is drawn with. */
-const RAYS = 1440;
+/** Rays a look is drawn with. */
+const RAYS = 480;
 
 const circle = (
   context: CanvasRenderingContext2D,
@@ -89,12 +90,12 @@ function body(
 
 function drawAvenger(
   { context, paints }: View,
-  { spot, yaw, state, hides }: Avenger,
+  { x, y, yaw, state, hides }: Avenger,
   isInSight: boolean,
 ): void {
   const s = SHOULDERS;
   context.save();
-  context.translate(spot.x, spot.y);
+  context.translate(x, y);
   context.globalAlpha = isInSight ? 1 : 0.8;
   if (state !== 'homing') disc(context, hides ? paints.hides : paints.comes);
   context.rotate(yaw);
@@ -117,7 +118,7 @@ function drawAvenger(
 /** The rest of the way of one on the move, dotted. */
 function drawWay(
   { context, paints }: View,
-  { spot, way, hides }: Avenger,
+  { x, y, way, hides }: Avenger,
 ): void {
   const last = way.at(-1);
   if (last === undefined) return;
@@ -127,8 +128,8 @@ function drawWay(
   context.lineCap = 'round';
   context.setLineDash([0.001, 0.14]);
   context.beginPath();
-  context.moveTo(spot.x, spot.y);
-  for (const { x, y } of way) context.lineTo(x, y);
+  context.moveTo(x, y);
+  for (const next of way) context.lineTo(next.x, next.y);
   context.stroke();
   context.restore();
 }
@@ -138,8 +139,9 @@ function drawSight({ context, paints }: View, round: Round): void {
   const { level, player } = round;
   const ajar = round.ajar();
   context.beginPath();
-  for (let ray = 0; ray < RAYS; ray += 1) {
-    const angle = (2 * Math.PI * ray) / RAYS;
+  context.moveTo(player.x, player.y);
+  for (let ray = 0; ray <= RAYS; ray += 1) {
+    const angle = player.yaw + HALF_LOOK * ((2 * ray) / RAYS - 1);
     const far = sightAlong(level, player, angle, ajar);
     context.lineTo(
       player.x + far * Math.cos(angle),
@@ -241,7 +243,9 @@ export function drawn(view: View, round: Round): Avenger[] {
 
   const ajar = round.ajar();
   const all = round.avengers();
-  const inSight = all.filter(({ spot }) => isInView(level, player, spot, ajar));
+  const inSight = all.filter((avenger) =>
+    isInView(level, player, avenger, ajar),
+  );
   if (showsAll) for (const avenger of all) drawWay(view, avenger);
   for (const avenger of showsAll ? all : inSight)
     drawAvenger(view, avenger, inSight.includes(avenger));
