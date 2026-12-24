@@ -875,9 +875,9 @@ which street is busy. The words come from the model and the choice between them
 comes from a race. A player who starts to care has power, since a single
 well-aimed spike can be enough, and has a reason to look for company, since a
 team can have the model saying its favorite words within an evening. A player
-could also care about the sentences themselves, whether they hold together, rather
-than about any word of their own. Further work asks whether that could make the
-model better.
+could also care how the network itself fares, rather than about any word. Further
+work asks whether such a player could make the model better without knowing what
+its words mean.
 
 \paragraph{What people might teach it.}
 A public model that learns from its public will be taught something vile sooner or
@@ -965,26 +965,28 @@ three times as many lessons at a third of the rate did about a third of the harm
 or less.
 
 \paragraph{Can racers make the model better?}
-The opposite question is whether racers could improve the model, knowing only what
-a racer knows: the track, the words on offer and the races they remember, with no
-text to copy and no answers to check against. That cannot teach the model anything
-it does not know. It might still teach it to say its best more often, if the model
-can tell a good sentence better than it can write one. AlphaZero learned its games
-from their rules and its own play alone. Looking ahead made it play better than its
-instinct did, and it trained the instinct on what the lookahead found
-\citep{silver2018}. Language models get better at reasoning problems by answering
-each one many times and training on the answer they gave most often
-\citep{huang2023}. A racer's lookahead is memory: which words at this point have led
-to sentences that held together, and which to ones that went round in circles.
+The opposite question is whether racers could improve the model knowing only what
+a racer knows: the crossroads, the traffic and the races they remember, and nothing
+of what the words at the end of the track mean. That cannot teach the model anything
+it does not know. It might still teach it to say its best more often, if what the
+network does after a word tells more about that word than the model knew when it
+picked it. AlphaZero learned its games from their rules and its own play alone.
+Looking ahead made it play better than its instinct did, and it trained the
+instinct on what the lookahead found \citep{silver2018}. Language models get better
+at reasoning problems by answering each one many times and training on the answer
+they gave most often \citep{huang2023}. A racer's lookahead is memory of what the
+network did next. A sentence that goes round in circles should show from inside as
+the same traffic coming back word after word, where an ordinary one brings new
+traffic with every word.
 
 The trap is the model's own taste. Text chosen for being likely ends up repeating
-itself \citep{holtzman2020}, so teaching the model what it finds likeliest may well
-end in ``all all all all'' too. A racer needs another sense of what is good. It might
-arrive at words about as surprising as the model expects at that point, as the
-words of people's writing tend to be \citep{meister2023}. It might take words the
-network reaches with little fighting inside it, where plus and minus spikes do not
-cancel at every gate. Or it might keep teaching the model what it said before the
-races wore it down. Our runs give one fixed point: arriving at words as often as the
+itself \citep{holtzman2020}, so racers who keep to the exits with the most wires may
+well end in ``all all all all'' too. A racer needs another sense of what is good. It
+might pass over both the best-wired exit and the faintest ones, much as the words of
+people's writing are seldom the likeliest and seldom rare \citep{meister2023}. It
+might take exits the network reaches with little fighting inside it, where white and
+black spikes do not cancel at every gate. Or it might lead the network back along
+the roads it took before the races wore it down. Our runs give one fixed point: arriving at words as often as the
 model finds them likely changes little, and picking more evenly than that ruins the
 model. Arriving at the likeliest words more often than that has not been tried. The
 judge, as before, is surprise at ordinary text, which no racer sees.
@@ -1023,8 +1025,8 @@ network both are lessons. We would like to think that people always can. If a ru
 is ever found that lets a network keep the one and shrug off the other, it will
 prove nothing about people, but it may be worth trying on ourselves.
 
-The hopeful half is in Further work too: whether racers who know nothing the model
-does not could still leave it better, by showing it its own best sentences. In a
+The hopeful half is in Further work too: whether racers who know the network only
+from inside, and nothing of what its words mean, could still leave it better. In a
 person that might be called reflection, and it has the same trap. A mind that keeps
 choosing what it already finds likeliest ends up saying one thing over and over,
 too.
