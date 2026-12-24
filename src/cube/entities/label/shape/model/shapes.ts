@@ -125,6 +125,14 @@ function cut(patch: Patch, over: (spot: Spot) => number): Patch {
   });
 }
 
+/** A rule `wide` across just inside the edges of `half`. */
+export const rule = ([along, up]: Spot, wide: number): Shape => [
+  ...rect([-along, up - wide], [along, up]),
+  ...rect([-along, -up], [along, wide - up]),
+  ...rect([-along, -up], [wide - along, up]),
+  ...rect([along - wide, -up], [along, up]),
+];
+
 /** The area of `patch`, negative where its corners run clockwise. */
 export function areaOf(patch: Patch): number {
   let area = 0;

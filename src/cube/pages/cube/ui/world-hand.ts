@@ -3,8 +3,8 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { Asked, Denial } from '@/cube/shared/backend-protocol';
 import {
   type Altered,
+  chargeFor,
   fineOf,
-  matchesPriceOf,
   pocketed,
   type Purse,
   type Room,
@@ -56,7 +56,8 @@ function offeredTo(
   if (aim?.at !== 'find') return null;
   const { find } = aim;
   const tagged = (count: number): Tag => {
-    const price = matchesPriceOf(n, count);
+    const price = chargeFor(find, count);
+    if (find.isWelcome === true) return { on: 'welcome', price };
     return find.as === 'matchbox'
       ? { on: find.as, price }
       : { on: find.as, price, count };
@@ -82,11 +83,7 @@ export function worldHand(
 ) {
   /** The rooms whose find this hand has, which the world may yet have to say. */
   let granted: ReadonlySet<string> = new Set();
-  let merged: {
-    of: Altered;
-    granted: ReadonlySet<string>;
-    whole: Altered;
-  } | null = null;
+  let merged: { of: Altered; own: string; whole: Altered } | null = null;
   /** The question the act under way has put to the world, and its answer. */
   let question: { told: Told | null } | null = null;
   let refused: { why: Refusal; until: number } | null = null;
@@ -96,17 +93,20 @@ export function worldHand(
   /** What is to become of the matchbox, which the next frame hears. */
   let order: MatchOrder | null = null;
 
+  const boxes = () => link.purse()?.matchboxes ?? [];
+
   const altered = (): Altered => {
     const world = link.altered();
-    if (granted.size === 0) return world;
-    if (merged?.of !== world || merged.granted !== granted) {
-      const taken = new Set([...world.taken, ...granted]);
-      merged = { of: world, granted, whole: { ...world, taken } };
+    // A welcome is gone for whoever has it, and the world says so of no room.
+    const own = [...granted, ...boxes().map(({ room }) => room)];
+    if (own.length === 0) return world;
+    const key = own.join(' ');
+    if (merged?.of !== world || merged.own !== key) {
+      const taken = new Set([...world.taken, ...own]);
+      merged = { of: world, own: key, whole: { ...world, taken } };
     }
     return merged.whole;
   };
-
-  const boxes = () => link.purse()?.matchboxes ?? [];
 
   /** Has the next frame hear `next`, unless it has a match to hear denied. */
   const command = (next: MatchOrder): void => {

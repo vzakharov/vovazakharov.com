@@ -8,15 +8,16 @@ import {
   planted,
   type Pose,
   type Room,
+  roomKey,
   type Setting,
   settingOf,
   traits,
   UNALTERED,
   type Vec3,
 } from '@/cube/entities/world';
-import { findIn } from '@/cube/features/decor';
+import { findIn, welcomeIn } from '@/cube/features/decor';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
-import { EYE_HEIGHT } from '@/cube/features/player';
+import { EYE_HEIGHT, labelWelcome } from '@/cube/features/player';
 
 export const rolledMaze = maze(planted.seed);
 const walls = mazeDoored(rolledMaze);
@@ -46,6 +47,13 @@ export function findOn(as: Find['as'], n: number, metres: number): Find {
     }
   }
   throw new Error(`No ${as} ${String(metres)} m up on floor ${String(n)}`);
+}
+
+/** The matchbox each player is welcomed with, its label known to the hands from here on. */
+export async function welcomed(): Promise<Find> {
+  const welcome = await welcomeIn(planted);
+  labelWelcome(roomKey(welcome.room));
+  return welcome;
 }
 
 /** `count` matchboxes, some full and some empty, as if found on floor 9. */
