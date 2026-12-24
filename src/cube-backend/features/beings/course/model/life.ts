@@ -4,6 +4,7 @@ import { BEING, LOCATION, WAY_THROUGH } from '@/cube/shared/backend-protocol';
 
 import { COURSE } from './course';
 import { STANDS_BY } from './pace';
+import type { WithSenses } from './senses';
 
 const { room: ROOM } = LOCATION.shape;
 
@@ -69,6 +70,19 @@ export const LIFE = WARD.extend({
 });
 
 export type Life = z.infer<typeof LIFE>;
+
+/** A thing done by one among `others`, every being of the world but itself. */
+export type Amid = WithSenses & { others: readonly Life[] };
+
+/** Whether `life` is over but for its going home: a row may say so by its plan alone. */
+export const isHomeward = ({ being, plan }: Life): boolean =>
+  being.state === 'homing' || plan.next.do === 'home';
+
+/** Whether `life` is after its quarry now. */
+export const isHunting = (life: Life): boolean =>
+  life.quarry !== null &&
+  (life.being.state === 'hunting' || life.being.state === 'lunging') &&
+  !isHomeward(life);
 
 /** Whether the quarry of `life` stands still at `now`, as far as it has heard. */
 export const isStill = ({ stirred }: Life, now: number): boolean =>

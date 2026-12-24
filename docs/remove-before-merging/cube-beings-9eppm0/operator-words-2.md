@@ -340,3 +340,8 @@ Of the first frame of the maps in the picker, 84 pixels a side:
 >
 > (I thought using distances instead of times, but that would confuse because
 > there are "real" distances and "player-sized" distances)
+
+Of a picture of the corner map with two of one's own rooms side by side, each in
+an outline of its own:
+
+> several adjacent rooms should coalesce into one bordered area
