@@ -75,3 +75,10 @@ It had: both files the console names went with the build before.
 > list with fixed images on the left, hovering on any shows its bigger preview
 > on the right, moving as they do now. Imagine a "load saved game" dialogue from
 > a usual game
+
+## 24 December, how a box is looked at
+
+Of a frame of the box held shut before the eyes:
+
+> will the hand move/rotate it slightly hereto-thereto, for a more interesting
+> view animation?
