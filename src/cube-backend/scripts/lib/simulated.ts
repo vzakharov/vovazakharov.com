@@ -77,6 +77,13 @@ export function anyRoom(floor: number, chance: () => number): Room {
   return { n: floor, x: pick(), y: pick() };
 }
 
+/** What came of a hunt: when it stood by its quarry and killed them, in milliseconds since the epoch, and the milliseconds of its slowest look. */
+export type Hunted = {
+  stoodBy: number | null;
+  killed: number | null;
+  slowest: number;
+};
+
 /** The middle one of `numbers`, and the greatest in brackets. */
 export const middle = (numbers: readonly number[]): string => {
   const sorted = numbers.toSorted((a, b) => a - b);

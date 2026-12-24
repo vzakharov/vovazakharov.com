@@ -43,6 +43,7 @@ import {
   between,
   chances,
   DAY,
+  type Hunted,
   idle,
   middle,
   said,
@@ -69,18 +70,15 @@ const { values } = parseArgs({
 });
 
 /** What became of one mannequin, its moments in milliseconds since the epoch. */
-type Run = {
+type Run = Hunted & {
   ignited: number;
   jumps: number;
   /** The seconds after it a player may be at every door on its way to the water and still follow. */
   slack: number;
   doused: number | null;
   hops: number;
-  stoodBy: number | null;
   /** When a player in a room of their own struck a match to leave it by. */
   struck: number | null;
-  killed: number | null;
-  slowest: number;
 };
 
 const isSameWay = (a: Facing | null, b: Facing | null): boolean =>
@@ -243,7 +241,7 @@ const seeded = Number(seed);
 const asked = new Set(pack === undefined ? values.as.split(',') : []);
 for (const many of pack?.split(',').map(Number) ?? []) {
   for (const floor of floors) {
-    packed({ many, floor, each, days, seed: seeded });
+    packed({ many, onFloor: floor, each, days, seed: seeded });
   }
 }
 

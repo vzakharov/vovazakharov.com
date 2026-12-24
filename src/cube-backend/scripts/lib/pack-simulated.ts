@@ -7,6 +7,8 @@
  * player with none of them in it, before a match and as it burns: of three
  * spread evenly, 120 degrees.
  */
+import type { Seeded } from '@/kernel/shared/typings';
+
 import { type Location, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 import { BODY_RADIUS, WALK_SPEED } from '@/cube/shared/lib/body';
 import {
@@ -37,6 +39,7 @@ import {
   between,
   chances,
   DAY,
+  type Hunted,
   idle,
   middle,
   said,
@@ -46,20 +49,18 @@ import {
   TOLD_MS,
 } from './simulated';
 
-type Packed = {
+type Packed = Seeded & {
   many: number;
-  floor: number;
+  onFloor: number;
   each: number;
   days: number;
-  seed: number;
 };
 
 /** What came of one pack. */
-type Told = {
+type Told = Hunted & {
   doused: number;
-  stoodBy: number | null;
-  /** Milliseconds from the first step after the match to the kill. */
-  killed: number | null;
+  /** Seconds from the first step after the match to the kill. */
+  lasted: number;
   /** Deaths dealt while the match burnt, or in the player's own room. */
   wrongly: number;
   /** Hunts going on after the kill. */
@@ -73,11 +74,11 @@ type Told = {
   cameBy: number;
   ways: number;
   /** Room sides between the two that stand nearest each other. */
-  apart: number;
-  arc: number;
-  arcLit: number;
+  nearestTwo: number;
+  /** The widest arc about the player with none of them in it, in degrees, and the same as a match burns. */
+  openArc: number;
+  openArcLit: number;
   nearestLit: number;
-  slowest: number;
 };
 
 /** The rooms around `room` that open into it. */
@@ -124,12 +125,12 @@ const nearestTo = (at: Location, bodies: readonly Location[]): number =>
 const IN_SIGHT = 4;
 
 function ran(
-  { many, floor, days }: Packed,
+  { many, onFloor, days }: Packed,
   seed: number,
   isOwner: boolean,
 ): Told {
   const chance = chances(seed);
-  const room = anyRoom(floor, chance);
+  const room = anyRoom(onFloor, chance);
   const begins = BEGINS + Math.floor(chance() * DAY);
   const told: Told = {
     doused: 0,
@@ -142,9 +143,10 @@ function ran(
     shared: 0,
     cameBy: 0,
     ways: around(room).length,
-    apart: Infinity,
-    arc: 360,
-    arcLit: 360,
+    nearestTwo: Infinity,
+    openArc: 360,
+    openArcLit: 360,
+    lasted: 0,
     nearestLit: Infinity,
     slowest: 0,
   };
@@ -257,12 +259,12 @@ function ran(
   for (const body of standing) {
     if (body.room === pose.room) continue;
     const here = roomAt(body.room);
-    const last = [...route(senses.rolled, floor, here, room)].at(-1);
+    const last = [...route(senses.rolled, onFloor, here, room)].at(-1);
     if (last !== undefined) cameBy.add(roomKey(roomBefore(last)));
   }
   told.cameBy = cameBy.size;
-  told.apart = leastApart(standing);
-  told.arc = widestArc(pose, standing);
+  told.nearestTwo = leastApart(standing);
+  told.openArc = widestArc(pose, standing);
 
   // The match, struck by one who stands two seconds and then walks off.
   burns = now + 1000 * MATCH_BURNS_FOR;
@@ -277,7 +279,7 @@ function ran(
     looked(now);
     if (now === walks - TOLD_MS) {
       const lit = near(now);
-      told.arcLit = widestArc(pose, lit);
+      told.openArcLit = widestArc(pose, lit);
       told.nearestLit = nearestTo(pose, lit);
     }
     now += TOLD_MS;
@@ -290,7 +292,7 @@ function ran(
     stepsAt(now);
   }
   if (told.killed !== null) {
-    told.killed -= walks;
+    told.lasted = (told.killed - walks) / 1000;
     told.onwards = [...lives.values()].filter(
       ({ being, quarry, plan }) =>
         quarry !== null && being.state !== 'homing' && plan.next.do !== 'home',
@@ -308,23 +310,23 @@ const sum = (numbers: readonly number[]): number =>
 
 /** Runs `each` packs of `many` on `floor` and says what came of them, of a player in a room of their own and of one in anyone's. */
 export function packed(asked: Packed): void {
-  const { many, floor, each, seed } = asked;
+  const { many, onFloor, each, seed } = asked;
   for (const isOwner of [false, true]) {
     const runs = Array.from({ length: each }, (_, at) =>
-      ran(asked, (seed + at) * 7919 + floor, isOwner),
+      ran(asked, (seed + at) * 7919 + onFloor, isOwner),
     );
     const stood = runs.filter(({ stoodBy }) => stoodBy !== null);
     said(
       [
-        `floor ${floor}, ${many} after one who ${isOwner ? 'owns the room' : 'stands'}:`,
+        `floor ${onFloor}, ${many} after one who ${isOwner ? 'owns the room' : 'stands'}:`,
         `all put out ${runs.filter(({ doused }) => doused === many).length}, all stood by ${stood.length}, killed ${runs.filter(({ killed }) => killed !== null).length} of ${each};`,
         `killed wrongly ${sum(runs.map(({ wrongly }) => wrongly))}, hunting on ${sum(runs.map(({ onwards }) => onwards))};`,
         `portals shared ${sum(runs.map(({ shared }) => shared))};`,
         `two in one place in ${sum(runs.map(({ crowded }) => crowded))} looks of ${sum(runs.map(({ looks }) => looks))};`,
         `came by ${middleOf(stood, ({ cameBy }) => cameBy)} of ${middleOf(stood, ({ ways }) => ways)} ways;`,
-        `apart ${stood.map(({ apart }) => apart.toFixed(2)).join(' ')};`,
-        `widest arc ${middleOf(stood, ({ arc }) => arc)}, from a match ${middleOf(stood, ({ arcLit }) => arcLit)}, nearest then ${stood.map(({ nearestLit }) => nearestLit.toFixed(2)).join(' ')};`,
-        `to the kill ${middleOf(stood, ({ killed }) => (killed ?? 0) / 1000)} s;`,
+        `apart ${stood.map(({ nearestTwo }) => nearestTwo.toFixed(2)).join(' ')};`,
+        `widest arc ${middleOf(stood, ({ openArc }) => openArc)}, from a match ${middleOf(stood, ({ openArcLit }) => openArcLit)}, nearest then ${stood.map(({ nearestLit }) => nearestLit.toFixed(2)).join(' ')};`,
+        `to the kill ${middleOf(stood, ({ lasted }) => lasted)} s;`,
         `slowest look ${middle(runs.map(({ slowest }) => slowest))} ms`,
       ].join(' '),
     );
