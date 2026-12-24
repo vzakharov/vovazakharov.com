@@ -39,3 +39,10 @@ also picked the first of the six welcome labels there.
 With a picture of two avengers side by side, burnt alike to the last patch:
 
 > let's make the charring randomized, so they dno't look all the same
+
+## 24 December, where the counter stands
+
+With the desktop frame, the counter above the map:
+
+> let's put the"ammo" on bottom left instead, otherwise too much vertical space
+> is taken
