@@ -344,8 +344,8 @@ await rehearsed(async ({ hurry, player }) => {
   await sleep(5000);
   await page.evaluate(COUNTS_GPU, z.unknown());
   await sleep(3000);
-  const { sent } = await counted();
-  assert.ok(sent <= 8, `the one that lives is drawn once a second: ${sent}`);
+  const { sent: drawn } = await counted();
+  assert.ok(drawn <= 8, `the one that lives is drawn once a second: ${drawn}`);
   await shoot('before-a-walk');
   await unlisted(page);
   await page.evaluate('delete Navigator.prototype.gpu', z.unknown());
