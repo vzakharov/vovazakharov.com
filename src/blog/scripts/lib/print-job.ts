@@ -31,7 +31,6 @@
    the `--check` staleness report, and the prune log are what a human runs it
    for. The rule stays `error` in the app, where a stray log ships to a user. */
 
-import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -48,6 +47,7 @@ import {
   contentFiles,
   PRINTABLE_CONTENT_DIRS,
 } from './content-tree.ts';
+import { runHeadless } from './headless-run.ts';
 import { sameRender } from './same-render.ts';
 
 import { flag, given } from '@/kernel/scripts/lib/argv';
@@ -117,16 +117,13 @@ const SEAL_SOURCES = (() => {
 })();
 
 /** How long one print gets, the route's first compile included. */
-const PRINT_TIMEOUT_MS = 180_000;
+const PRINT_TIMEOUT_MS = 60_000;
 
 /**
  * How many pages print at once. Each print is a Chromium of its own, and they
  * share one server, so a collection of any size stays within this.
  */
 const PRINT_WORKERS = Math.min(4, os.availableParallelism());
-
-/** Generous for Chromium's chatter, so a noisy page fails on its content rather than its buffer. */
-const PRINT_OUTPUT_LIMIT = 8 * 1024 * 1024;
 
 /**
  * Hashes a file set by path and content, so a rename counts as a change. The
@@ -255,33 +252,6 @@ async function drain(
 }
 
 /**
- * One Chromium, run to completion. Its output is buffered rather than
- * inherited: several prints share this stdout, and interleaved chatter names no
- * route. A failure carries the whole command line, the page's URL included, so
- * the buffer is worth reading only when there is one.
- */
-async function headless(chromium: string, args: string[]): Promise<void> {
-  return new Promise((resolve, reject) => {
-    execFile(
-      chromium,
-      args,
-      { timeout: PRINT_TIMEOUT_MS, maxBuffer: PRINT_OUTPUT_LIMIT },
-      (error) => {
-        if (error === null) {
-          resolve();
-          return;
-        }
-
-        // `ExecFileException` is an `Error` by shape and not by construction,
-        // so it is rewrapped for callers that expect a real one. Its message
-        // already carries the command line and Chromium's stderr.
-        reject(new Error(error.message, { cause: error }));
-      },
-    );
-  });
-}
-
-/**
  * `--no-pdf-header-footer` is deliberate. Chrome's default footer prints the
  * URL it fetched — the server's `localhost` — and the CLI cannot override it,
  * since `footerTemplate` belongs to the DevTools protocol rather than the flag
@@ -299,17 +269,26 @@ async function printRoute(
     ? fs.readFileSync(outputPath)
     : undefined;
 
-  await headless(chromium, [
-    '--headless',
-    '--disable-gpu',
-    '--no-sandbox',
-    '--hide-scrollbars',
-    '--no-pdf-header-footer',
-    // Without it the print can fire before the page's images have painted.
-    '--virtual-time-budget=20000',
-    `--print-to-pdf=${outputPath}`,
-    `${origin}${route}`,
-  ]);
+  await runHeadless({
+    chromium,
+    args: [
+      '--headless',
+      '--disable-gpu',
+      '--no-sandbox',
+      '--hide-scrollbars',
+      '--no-pdf-header-footer',
+      // Without it the print can fire before the page's images have painted.
+      '--virtual-time-budget=20000',
+      // The print waits for every request the page makes, so a host that takes
+      // the connection and never answers would hold it to the limit. Every page
+      // names one, the analytics tracker's, and nothing that prints is off-site.
+      `--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE ${new URL(origin).hostname}`,
+      `--print-to-pdf=${outputPath}`,
+      `${origin}${route}`,
+    ],
+    task: `Printing ${route}`,
+    limitMs: PRINT_TIMEOUT_MS,
+  });
 
   // Chromium does not always exit non-zero on a page it could not print, and
   // an unwritten file would otherwise pass as a render and ship as a 404.
