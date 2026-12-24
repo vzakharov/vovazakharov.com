@@ -23,7 +23,10 @@ import { mannequinIn } from '@/cube/features/happenings';
 import { logger } from '@/cube-backend/shared/log';
 import { recorder } from '@/cube-backend/shared/log/index.test-only';
 import { type Bearer, sealed } from '@/cube-backend/shared/session';
-import { migratedDb } from '@/cube-backend/shared/sql/index.test-only';
+import {
+  migratedDb,
+  type Old,
+} from '@/cube-backend/shared/sql/index.test-only';
 import type { Beings, Lit, Reach } from '@/cube-backend/features/beings';
 
 import { World } from './world';
@@ -125,6 +128,8 @@ type Standing = {
   inhabited?: (reach: Reach) => Beings;
   /** What lies in each room, in place of a matchbox with two matches. */
   finds?: (room: Room) => Left;
+  /** What its SQL held before a migration of it. */
+  old?: Old;
 };
 
 /**
@@ -135,8 +140,9 @@ export function standing({
   isLive = false,
   inhabited,
   finds = () => BOX_OF_TWO,
+  old,
 }: Standing = {}) {
-  const db = migratedDb(new URL('migrations/', import.meta.url));
+  const db = migratedDb(new URL('migrations/', import.meta.url), old);
   const clock = { now: NOON };
   const ignited: Lit[] = [];
   const { sink, lines } = recorder();

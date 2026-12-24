@@ -12,7 +12,7 @@ import {
 } from '@/cube/entities/world';
 
 import { mannequin, mannequinFeet, type OnStand, onStand } from './figures';
-import { mannequinIn } from './schedule';
+import { lightableIn, mannequinIn } from './schedule';
 import type { Staged } from './staging';
 
 /** How high on a mannequin a hand is put, in room sides. */
@@ -61,14 +61,14 @@ export function standingOf(
 /**
  * Where a hand put out from over `u` and `v` on the same room's floor first
  * meets the mannequin standing there, at its chest: on its near side, however
- * it has turned and leant. Null where none stands.
+ * it has turned and leant. Null where none stands that a match may light.
  */
 export function mannequinMet(
   { setting, epochNow, portalNear, mannequins }: Standing,
   { u, v }: InRoom,
 ): Vec3 | null {
   const { n } = setting.room;
-  const plan = mannequinIn(setting, n, epochNow, mannequins);
+  const plan = lightableIn(setting, n, epochNow, mannequins);
   if (plan === null) return null;
   const age = epochNow - plan.sinceEpoch;
   const { quads } = mannequin({ ...plan, setting, n, age, portalNear });

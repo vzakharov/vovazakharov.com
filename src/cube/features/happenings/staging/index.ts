@@ -17,7 +17,7 @@ export {
   SHOWER_FLOOR,
 } from './model/kinds';
 export { mannequinMet, standingOf } from './model/meet';
-export { mannequinIn, playing } from './model/schedule';
+export { lightableIn, mannequinIn, playing } from './model/schedule';
 export { shower, showerIn } from './model/shower';
 export {
   type Act,

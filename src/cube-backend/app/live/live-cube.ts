@@ -74,7 +74,7 @@ export class LiveCube {
     const world = new World({
       db,
       secret: this.#secret,
-      beings: beingsIn(await sensed(showerIn, SHOWER_FLOOR)),
+      beings: beingsIn(sensed(showerIn, SHOWER_FLOOR)),
       lyingIn: (setting) => lyingIn(setting, welcome),
       givesFreely: this.#isPreview,
       log: LOG,

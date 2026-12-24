@@ -89,7 +89,7 @@ export {
   roomBeyond,
   wayThrough,
 } from './model/portal';
-export { PORTALS } from './model/portal-counts';
+export { hasPortals, PORTALS } from './model/portal-counts';
 export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
 export { portalLaw, portalsOf } from './model/portals';
 export type {

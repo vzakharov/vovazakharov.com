@@ -33,8 +33,8 @@ import {
   type WithAltered,
 } from '@/cube/entities/world';
 import {
+  lightableIn,
   mannequinFeet,
-  mannequinIn,
   mannequinYaw,
   POINTS_WITHIN,
 } from '@/cube/features/happenings';
@@ -193,7 +193,7 @@ async function lighting(
   return ({ account, at, epochMs }) => {
     if (!isBy(at, room)) return 'too-far';
     const { mannequins } = altered();
-    const standing = mannequinIn(setting, room.n, epochMs / 1000, mannequins);
+    const standing = lightableIn(setting, room.n, epochMs / 1000, mannequins);
     if (standing === null) return 'nothing-there';
     // Its box may be empty by now: this may have been the last match in it.
     const match = struck.get(account);

@@ -1,7 +1,12 @@
 import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 
 import type { Counted } from '@/cube/shared/lib/clock';
-import { type Altered, roomKey, type Setting } from '@/cube/entities/world';
+import {
+  type Altered,
+  hasPortals,
+  roomKey,
+  type Setting,
+} from '@/cube/entities/world';
 
 import { SIDES } from '../../solid';
 import { type HappeningKind, kindAt, lastsOf, type Pace, PACES } from './kinds';
@@ -146,3 +151,10 @@ export function mannequinIn(
   if (plan?.kind !== 'mannequin') return null;
   return settled === undefined ? plan : { ...plan, lastsFor: Infinity };
 }
+
+/**
+ * The mannequin of `mannequinIn` that a match may set alight: none on a floor
+ * without portals, where a burning one would have no way to water.
+ */
+export const lightableIn: typeof mannequinIn = (setting, n, now, mannequins) =>
+  hasPortals(n) ? mannequinIn(setting, n, now, mannequins) : null;
