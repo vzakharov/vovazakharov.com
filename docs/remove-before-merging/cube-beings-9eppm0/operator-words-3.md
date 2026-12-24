@@ -95,3 +95,9 @@ Of a frame of the box held shut before the eyes:
 > room" green border are, so it's empty first, and then they appear on top. If
 > it's easy to fix, I'd add a loading screen that doesn't show anything until
 > everything is ready
+
+To the line over the dark while a page loads:
+
+> "Taking your bearings"? I'd go with a simple "Loading"; the humor in the game
+> should be subtler than just "here's a funny wording for a usual task". (Cf.
+> "Some doors are more equal than the others")
