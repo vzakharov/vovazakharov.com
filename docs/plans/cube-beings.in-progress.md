@@ -223,6 +223,12 @@ is merged; what each was asked for is in this file at `b21bc6608`.
   1, with the cube's mark, a welcome from its friends at Cubeworks and one
   match, free of charge. It is each player's own: whether they took it is a
   property of theirs, no entry of the ledger.
+- **tax** — whoever arrives where walking, a hole or a portal could not have
+  brought them (an address typed, bookmarked or gone back to, a cheat) pays
+  twice the fare to a room of that floor. One who cannot afford it pays nothing
+  and arrives all the same: it is a tax and no lock. The server judges, by where
+  it last knew them to be; its own carrying, a rising after death and a return
+  to where one left off are free.
 - **finder** — a button that searches in the browser, in a worker and for a
   limited time, in place of a timetable worked out beforehand.
 
@@ -251,8 +257,8 @@ So five sessions at once, and a builder may start subagents.
 | sins                    | the lead's own                  | the lead                           | merged at `a1685670e`                   |
 | pack                    | `claude/cube-beings-pack`       | its own                            | started 24 December                     |
 | finder                  | `claude/cube-beings-finder`     | its own                            | started 24 December                     |
-| keys, viewing           | `claude/cube-beings-keys`       | its own                            | after the lead's change to finds        |
-| welcome                 | `claude/cube-beings-welcome`    | its own                            | after the lead's change to finds        |
+| keys, viewing           | `claude/cube-beings-keys`       | its own                            | started 24 December                     |
+| welcome, then tax       | `claude/cube-beings-welcome`    | its own                            | started 24 December                     |
 
 ## DRY notes
 
@@ -272,8 +278,13 @@ So five sessions at once, and a builder may start subagents.
 - Decided while wiring:
   - the map shows players and no beings: an avenger on it would be a warning,
     and the scream and the footsteps are the warning;
-  - one room in 16 holds a match, on every floor: at one in 60 Vova walked past
-    most without seeing them;
+  - one room in 16 holds a find, on every floor: at one in 60 Vova walked past
+    most without seeing them. Most are single matches; a matchbox lies in about
+    one room in 116, always on a thing and never on the floor, so it follows the
+    furniture: the attic is rich in them and a bathroom has none;
+  - the map learns of an opened door from the player's own alone. A door an
+    avenger throws open is seen through and no more: it went down as the
+    player's once, a doorway with no room beside it;
   - a phone that says a name says that of whoever holds the receiver, in one
     call of five; line, voice and timing are the same for everyone, and signed
     out there is a hole where the name would be. One fixed name for all would be
@@ -299,9 +310,10 @@ So five sessions at once, and a builder may start subagents.
 - His notes after a second evening's play are all in: a match thrown away once
   it has lit something, seconds of flailing on the spot, a lunge one may still
   walk in, the attack as one motion, the walk home after a kill.
-- **Rooms are called by words**, a number spelt as the phones spell their names,
-  with `NEXT_PUBLIC_CUBE_ROOMS` to have the numbers back. The preview bakes no
-  ledger into its build, so its world is its server's alone.
+- **Rooms are called by their numbers** (his last word, 24 December), with
+  `NEXT_PUBLIC_CUBE_ROOMS=words` for the words phones spell their names with.
+  The preview bakes no ledger into its build, so its world is its server's
+  alone.
 - **The rehearsal**: `pnpm rehearse:cube` plays the match, the fire, the run
   through portals, the shower, the hunt and the kill in a browser against a
   local Worker, awake and with the tab shut; its frames are in
