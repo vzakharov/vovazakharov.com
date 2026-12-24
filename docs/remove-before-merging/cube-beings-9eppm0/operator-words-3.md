@@ -349,3 +349,13 @@ have them go only half as far down and come up to its face once it catches:
 > 3- as I exited my space, it attacked
 >
 > 3 is understandable, but 2 is a bug.
+
+While those two were being built:
+
+> btw:
+>
+> 1- can avengers not enter only the room of their avengee, or any purchased
+> room?
+>
+> 2- do you think "avengers" is a fitting term? I know it must be too late to
+> ask at this point, but I can't keep myself from the Marvel analogy
