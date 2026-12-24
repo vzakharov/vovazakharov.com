@@ -237,3 +237,13 @@ To "Any floor from 6 to 66 will work", in place of the win:
 
 > okay, then no "win for portal", you just teleport to wherever the portal leads
 > (I understand this is all calculable from the browser?)
+
+Of a picture of floor 8, begun in room #6,517, with two free rooms next to his
+circled in green, the one west of him and the one south of him, behind the red
+one:
+
+> I don't understand why in this configuration no one when to be here and there
+> (green circles) They are not in my sight, and they are unoccupied (btw it would
+> help if _current_ room number showed somewhere, so I could share it with you for
+> simulations; probably you could even "record" the entire path somehow so you
+> could replay it entirely)
