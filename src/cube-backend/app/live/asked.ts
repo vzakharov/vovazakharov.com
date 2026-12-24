@@ -33,7 +33,10 @@ export const CUBE_SECRET = z.string().min(32);
 export const worldOf = (namespace: DurableObjectNamespace): DurableObjectStub =>
   namespace.getByName('cube');
 
-/** The answer of the world of `namespace` at `path`, on behalf of the request Cloudflare gave `ray`; one it failed to give throws. */
+/**
+ * The answer of the world of `namespace` at `path`, for the request Cloudflare
+ * gave `ray`; one it failed to give throws.
+ */
 async function asked(
   namespace: DurableObjectNamespace,
   ray: string | null,

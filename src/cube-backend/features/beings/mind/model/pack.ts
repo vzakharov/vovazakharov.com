@@ -34,7 +34,10 @@ export const endsAt = ({ plan: { course } }: Life): Location =>
 /** Milliseconds between one being and the next through one portal. */
 const FOLLOWS_MS = 3000;
 
-/** When a portal is there for one more being: whoever picks one has it till it is through or thinks better of it, and the next comes a while after. */
+/**
+ * When a portal is there for one more being: whoever picks one has it till it
+ * is through or thinks better of it, and the next comes `FOLLOWS_MS` after.
+ */
 export function freeFrom({ others }: Going): FreeFrom {
   const taken = others.flatMap(({ plan: { course, next } }) =>
     next.do === 'through' ? [{ ...next.door, goes: endOf(course) }] : [],

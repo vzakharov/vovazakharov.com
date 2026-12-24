@@ -24,7 +24,7 @@ export const entryOn = ({ isOwn }: Owning, steps: readonly Passing[]): number =>
 /** The seconds one that is to leave keeps to what it has chosen. */
 const SETTLES = 1;
 
-/** Whether `life` stands at `now` in a room its quarry has bought, where it is to walk out: they bought it round it, say. */
+/** Whether `life` stands at `now` in a room its quarry has bought, maybe round it, and is to walk out. */
 export function isTrespassing(
   life: Life,
   { isOwn }: Owning,

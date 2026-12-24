@@ -78,7 +78,7 @@ function ahead({ plan: { course } }: Life, now: number): string[] {
 
 const everywhere = (): boolean => true;
 
-/** The share of looks at five that come to hide from whoever stands in one of `PLACES` that find two with a room of their ways in common. */
+/** Of looks at five that come to hide about one of `PLACES`, the share where two have a room of their ways in common. */
 function crossed(mayCross: boolean): number {
   const looks = PLACES.flatMap((room) => {
     const quarry = standsIn(room, 0.55, 0.45);

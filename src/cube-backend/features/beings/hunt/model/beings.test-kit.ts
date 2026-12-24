@@ -141,7 +141,7 @@ export function staged(
   return { ...stage, beings };
 }
 
-/** Ticks `beings` whenever they ask to be, from `from`, until `isOver` or `until`; when that was, and the milliseconds the longest of them took. */
+/** Ticks `beings` whenever they ask to be, till `isOver` or `until`; when that was, and the milliseconds of the slowest tick. */
 export function ticked(
   { beings }: Stage,
   from: number,
@@ -160,7 +160,10 @@ export function ticked(
   return { now, slowest };
 }
 
-/** How many portals the one being of `stage` goes `through` in `state`, and how many of them straight `back` into the one it came out of last. */
+/**
+ * How many portals the one being of `stage` goes `through` in `state`, and how
+ * many of them straight `back` into the one it came out of last.
+ */
 export function passed(
   stage: Stage,
   state: Being['state'],
@@ -190,7 +193,11 @@ export function passed(
 /** Milliseconds between two words of where a player is. */
 export const WORD = 100;
 
-/** Ticks `stage` with its quarry never still, a step this way and a step back about `at`, until `isOver`, by default until it has them, or `until`; when that was. */
+/**
+ * Ticks `stage` with its quarry never still, a step this way and a step back
+ * about `at`, till `isOver`, or by default their death, or `until`; when that
+ * was.
+ */
 export function fidgeted(
   { beings, deaths }: Stage,
   at: Location,

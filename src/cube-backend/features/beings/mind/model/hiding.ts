@@ -241,7 +241,10 @@ function coming(
     : along(going, steps.slice(0, free + 1), ROOM_MIDDLE).course;
 }
 
-/** Whether a body in the middle of a room would be in one look of `quarry`'s with one of `pack`: anywhere in sight, once `life` has seen a match lit. */
+/**
+ * Whether a body in the middle of a room would be in one look of `quarry`'s
+ * with one of `pack`; while a match of theirs burns, anywhere in sight is.
+ */
 function shownIn(
   life: Life,
   { senses, sets }: Going,
@@ -272,9 +275,9 @@ function shownIn(
  * nearest to `quarry`, in rooms of walking, that no other is in or bound for,
  * where no look of theirs takes in it and another, and that it gets to
  * without going through theirs or any of `ways`; to stand there turned to
- * them, outside every room of their own. So several come to stand all about one at a crossroad, and a corridor
- * holds one either way. One far off comes near first. Null for one in a look
- * with another and with nowhere to go.
+ * them, outside every room of their own. So several come to stand all about
+ * one at a crossroad, and a corridor holds one either way. One far off comes
+ * near first. Null for one in a look with another and with nowhere to go.
  */
 function hidingBy(
   life: Life,

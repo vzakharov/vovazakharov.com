@@ -43,7 +43,7 @@ const CORNERS: readonly InRoom[] = [0.15, 0.85].flatMap((u) =>
   [0.15, 0.85].map((v) => ({ u, v })),
 );
 
-/** What a side room further from their quarry is worth to one of several backing off, in degrees of the turn from it to the next of them. */
+/** What a room side farther from their quarry is worth to one of several backing off, in `asideOf`'s degrees. */
 const FARTHER = 20;
 
 /**

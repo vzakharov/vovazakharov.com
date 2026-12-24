@@ -72,7 +72,7 @@ const toldOf = ({ price, epochMs, back }: Due, now: number): Owed => ({
   back: back.ashore ? null : back.pose,
 });
 
-/** What `account` is to pay for where it has turned up, as a page that says hello at `now` hears of it; null for nothing. */
+/** What `account` is to pay for where it has turned up, as a page that says hello at `now` is told. */
 export function owedBy(
   { owed }: Floor,
   account: string,
@@ -87,7 +87,7 @@ function forgiven({ owed, tell }: Floor, account: string): void {
   if (owed.delete(account)) tell(account, { news: 'owed', owed: null });
 }
 
-/** Has `account` pay at `now` what it is to pay, if anything; one who has come to be short of it pays none of it. */
+/** Has `account` pay at `now` what it is to pay, if anything: nothing, once it is short of it. */
 function settled(floor: Floor, account: string, now: number): void {
   const { owed, ledger, tell } = floor;
   const due = owed.get(account);
@@ -112,19 +112,11 @@ export function settledBy(floor: Floor, now: number): number | null {
  * Has `account` owe the tax on turning up in the room of `key` by its address,
  * which is taken `TAX_WAITS` later: until then they may go back.
  *
- * A page says itself that a walk began at an address, and in which room: its
- * first load, a step back or forward in its history, an address put into it,
- * and a floor gone to by number. It says so once, on the first movement of
- * that walk that goes out, and so a socket opened again, a sign-in, a fall, a
- * portal, a trip to a room of one's own and a rising after a death are never
- * taken for one. Of the walks it does name, free are those to floor 1, which
- * is where the game begins, those of a player never seen before, and those
- * from about where they were last known. One to about where they came from the
- * last time is a way back, and that time is free as well; any other has them
- * pay for the last time at once. Whoever is short of the tax owes none
- * of it, and is where they are all the same. It climbs with each one paid in
- * the hour before `now`, but for coming to a room of one's own, which costs
- * the least there is and has none after it cost more.
+ * It is the page that says a walk began at an address, once, on the first
+ * movement of it that goes out, so a socket opened again, a sign-in, a fall, a
+ * portal, a trip home and a rising are never taken for one. A walk to about
+ * where they came from the last time is a way back, and that time is free as
+ * well; any other has them pay for the last time at once.
  */
 export function arrived(
   floor: Floor,

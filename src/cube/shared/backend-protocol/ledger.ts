@@ -8,7 +8,8 @@ export const MATCHBOX_HOLDS = 8;
 
 /**
  * A matchbox a player carries, known by the room it was found in, and how many
- * matches are in it: over `MATCHBOX_HOLDS` in one filled when boxes held more.
+ * matches are in it: with no upper bound, as a ledger may hold a box of more
+ * than `MATCHBOX_HOLDS`, and an entry that does not parse is an error.
  */
 const CARRIED_BOX = z.object({
   room: ROOM_KEY,

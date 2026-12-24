@@ -45,7 +45,7 @@ export const LIFE = WARD.extend({
   id: z.string(),
   /** The account of whoever lit it. */
   by: z.string(),
-  /** Where it stood as a mannequin, and in which beat; rows of before `stood` was kept know the room alone. */
+  /** Where it stood as a mannequin, and in which beat; a row may know its room alone. */
   home: z.object({
     room: ROOM,
     beat: z.number().int(),

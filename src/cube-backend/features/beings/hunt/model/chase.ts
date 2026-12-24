@@ -212,7 +212,10 @@ export function isUpon(life: Life, senses: Senses, now: number): boolean {
   );
 }
 
-/** `life` with no quarry to be had from `now` on: a revenant stops where it is, to choose anew at the next look, and one yet to hunt will not begin. */
+/**
+ * `life` with no quarry to be had from `now` on: a revenant stops where it is,
+ * to choose anew at the next look, and one yet to hunt will not begin.
+ */
 export function bereft(life: Life, now: number): Life {
   const lost = { ...settled(life, now), quarry: null };
   if (!isHunting(life)) return lost;
@@ -224,8 +227,8 @@ export function bereft(life: Life, now: number): Life {
  * `life` as it is at `now`: every course that has ended since it was last
  * looked at followed by the next, its aim put right where its quarry has
  * moved, a lunge begun, spent or driven home. It does not lunge while another
- * has the same quarry in its reach. One left far behind is
- * brought on a dozen courses at a time, so its end may still lie in the past.
+ * is in a lunge at the same quarry. One left far behind is brought on
+ * `CATCH_UP` courses at a time, so its end may still lie in the past.
  */
 export function lookedAt(was: Life, knowing: Knowing, now: number): Looked {
   const { senses, others } = knowing;
