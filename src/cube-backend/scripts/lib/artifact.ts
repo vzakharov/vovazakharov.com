@@ -5,8 +5,20 @@ import path from 'node:path';
 
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 
-/** Where a page has its code go. */
-const SLOT = '<!-- scripts -->';
+/** Where a page has its code go, and its `page.css`. */
+const SLOTS = {
+  scripts: '<!-- scripts -->',
+  styles: '<link rel="stylesheet" href="page.css" />',
+} as const;
+
+/** `page` holding `text` in place of `slot`. */
+function filled(page: string, slot: string, text: string): string {
+  const [before, after, ...more] = page.split(slot);
+  if (before === undefined || after === undefined || more.length > 0) {
+    throw new Error(`index.html has to hold ${slot} once`);
+  }
+  return `${before}${text}${after}`;
+}
 
 /** The bundle of `entry` as text a script tag can hold. */
 export async function bundled(entry: string): Promise<string> {
@@ -28,18 +40,18 @@ export async function bundled(entry: string): Promise<string> {
   return script.text.replaceAll('</script', String.raw`<\/script`);
 }
 
-/** Writes `out`/index.html: the one in `sources`, holding `scripts` where it says. */
+/** Writes `out`/index.html: the one in `sources`, holding `scripts` and the styles beside it where it says. */
 export async function written(
   sources: string,
   scripts: string,
   out: string,
 ): Promise<void> {
-  const template = await readFile(path.join(sources, 'index.html'), 'utf8');
-  const [before, after, ...more] = template.split(SLOT);
-  if (before === undefined || after === undefined || more.length > 0) {
-    throw new Error(`index.html has to hold ${SLOT} once`);
-  }
-  const html = `${before}${scripts}${after}`;
+  const [template, styles] = await Promise.all([
+    readFile(path.join(sources, 'index.html'), 'utf8'),
+    readFile(path.join(sources, 'page.css'), 'utf8'),
+  ]);
+  const styled = filled(template, SLOTS.styles, `<style>\n${styles}</style>`);
+  const html = filled(styled, SLOTS.scripts, scripts);
   await mkdir(out, { recursive: true });
   await writeFile(path.join(out, 'index.html'), html);
   process.stdout.write(
