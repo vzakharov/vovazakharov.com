@@ -2,13 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  it,
-  type TestContext,
-} from 'node:test';
+import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { asError } from '@/kernel/shared/lib/error-class';
 
@@ -38,7 +32,7 @@ describe('runHeadless', () => {
   });
 
   /** Runs a stand-in whose body sees its own attempt's number as `$attempt`. */
-  async function run(t: TestContext, body: string) {
+  async function run(body: string) {
     const chromium = path.join(dir, 'chromium');
     const attempts = path.join(dir, 'attempts');
 
@@ -49,59 +43,62 @@ describe('runHeadless', () => {
       { mode: 0o755 },
     );
 
-    const logged: string[] = [];
-    t.mock.method(console, 'warn', (line: string) => {
-      logged.push(line);
-    });
-
+    const retried: string[] = [];
     const outcome = await runHeadless({
       chromium,
       args: [],
       task: 'Printing /cv/dev/ru',
       limitMs: LIMIT_MS,
+      onRetry: (timeout) => {
+        retried.push(timeout);
+      },
     }).then(
-      () => 'finished',
-      (error: unknown) => asError(error).message,
+      () => ({ outcome: 'finished' }),
+      (error: unknown) => {
+        const { message, cause } = asError(error);
+
+        return { outcome: message, cause };
+      },
     );
 
     return {
-      outcome,
+      ...outcome,
       attempts: fs.readFileSync(attempts, 'utf8').trim().split('\n').length,
-      logged,
+      retried,
     };
   }
 
-  it('finishes on the first try without a word', async (t) => {
-    assert.deepEqual(await run(t, 'exit 0'), {
+  it('finishes on the first try without a word', async () => {
+    assert.deepEqual(await run('exit 0'), {
       outcome: 'finished',
       attempts: 1,
-      logged: [],
+      retried: [],
     });
   });
 
-  it('retries one hang and logs it', async (t) => {
-    assert.deepEqual(await run(t, `[ "$attempt" -gt 1 ] && exit 0\n${HANG}`), {
+  it('retries one hang and says so', async () => {
+    assert.deepEqual(await run(`[ "$attempt" -gt 1 ] && exit 0\n${HANG}`), {
       outcome: 'finished',
       attempts: 2,
-      logged: [`  ${TIMED_OUT} Trying once more.`],
+      retried: [TIMED_OUT],
     });
   });
 
-  it('reports a second hang as a timeout, never as a finished run', async (t) => {
-    assert.deepEqual(await run(t, HANG), {
+  it('reports a second hang as a timeout, with what Chromium said', async () => {
+    assert.deepEqual(await run(`echo "still waiting" >&2\n${HANG}`), {
       outcome: TIMED_OUT,
+      cause: 'still waiting\n',
       attempts: 2,
-      logged: [`  ${TIMED_OUT} Trying once more.`],
+      retried: [TIMED_OUT],
     });
   });
 
-  it('fails on any other error at once, with what Chromium said', async (t) => {
-    const { outcome, attempts, logged } = await run(
-      t,
+  it('fails on any other error at once, with what Chromium said', async () => {
+    const { outcome, attempts, retried } = await run(
       'echo "no such page" >&2\nexit 1',
     );
 
     assert.match(outcome, /Command failed:[^]*no such page/);
-    assert.deepEqual({ attempts, logged }, { attempts: 1, logged: [] });
+    assert.deepEqual({ attempts, retried }, { attempts: 1, retried: [] });
   });
 });

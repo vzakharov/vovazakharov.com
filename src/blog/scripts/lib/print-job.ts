@@ -288,6 +288,9 @@ async function printRoute(
     ],
     task: `Printing ${route}`,
     limitMs: PRINT_TIMEOUT_MS,
+    onRetry: (timeout) => {
+      console.warn(`  ${timeout} Trying once more.`);
+    },
   });
 
   // Chromium does not always exit non-zero on a page it could not print, and
