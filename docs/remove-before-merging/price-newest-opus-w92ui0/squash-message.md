@@ -24,11 +24,12 @@ spikes changes the next word, where ten thousand random ones do so in a
 third of cases. Every finished run teaches the model its word by one
 step of ordinary training. A crowd that follows the model's own odds
 leaves it writing sentences, and the same crowd, giving as many lessons,
-ruins it by picking evenly from the four likeliest words. The road to a
-word hardly fills up as the model learns the word. Collisions slow down
-a crowd, but not a team that sees the traffic. The figures read in gray
-as well as in color, and the conversations the paper came out of are
-published beside it.
+ruins it by picking evenly from the four likeliest words. When only the
+winner of each word teaches, the model stays healthy either way. The
+road to a word hardly fills up as the model learns the word. Collisions
+slow down a crowd, but not a team that sees the traffic. The figures
+read in gray as well as in color, and the conversations the paper came
+out of are published beside it.
 
 Two papers now share a preamble, plot style and table code, under
 research/shared, and vet checks every paper's tables against its log. A

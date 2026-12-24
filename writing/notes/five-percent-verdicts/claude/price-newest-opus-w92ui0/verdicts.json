@@ -18,6 +18,12 @@
       "about": "Teach by the game's rule throughout, with two-way lessons as a comparison",
       "verdict": 0.3,
       "why": "The point behind it was taken, one rule for the game and the simulations alike. The rule it proposed was not: the operator asked why a lesson should depend on the spikes ridden at all, and chose plain backprop on the chosen word, dropping both rules."
+    },
+    {
+      "comment": 5044052134,
+      "about": "Try both ways of picking with all three groups of teachers, reword the claim",
+      "verdict": 0.8,
+      "why": "Taken whole, with a \"yes if you think it's worth it\": the operator left the worth of the extra runs to the agent, being wary of more experiments, and did not argue with the finding."
     }
   ]
 }

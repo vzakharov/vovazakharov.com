@@ -148,7 +148,7 @@ sentence after a median of 10 more words, and only 4\% of its sentences run past
   \label{fig:wear}
 \end{figure}
 
-What the model is taught matters more than how much (Table~\ref{tab:wear},
+Ruining the model takes many lessons that lean the same way (Table~\ref{tab:wear},
 Figure~\ref{fig:wear}). The crowd gives it 183 lessons per word, 29,300 in all.
 When its racers pick evenly from the four likeliest words, surprise reaches 1.90,
 and all three models end up saying one word over and over. When they arrive at
@@ -159,9 +159,13 @@ of the pulls cancel. Picking evenly tilts every word the same way, towards the
 choices the model ranked second to fourth.
 
 They do not cancel entirely, since surprise is still rising after 160 words. At a
-third of the learning rate it ends at 1.08. It also hardly moves if only the first
-thirty teach, or the winner alone. They too arrive at words by the model's odds,
-though, and we did not try thirty racers, or one, who pick evenly.
+third of the learning rate it ends at 1.08.
+
+Fewer lessons do less harm. If only the first thirty teach, and pick evenly,
+surprise reaches 1.40, and the models begin to repeat themselves. If only the
+winner does, it stays at 1.08. That is a mere 160 lessons, though, so a longer
+race may do the same harm more slowly. With words picked by the model's odds,
+neither thirty teachers nor one move it by more than a hundredth of a bit.
 
 A team needs far fewer lessons, 22 per word. If it wants a different word every
 time, surprise reaches 1.49 after 3,520 of them, and all three models soon repeat
