@@ -315,3 +315,7 @@ wall by itself with an orange doorway in it, and no room on either side.)
 >
 > I don't mind putting F elsewhere if it's usually used for viewing -- although V
 > for View does seem to make sense
+
+Of the rooms in the picker:
+
+> let's also show a small minimap with the room centered at each room
