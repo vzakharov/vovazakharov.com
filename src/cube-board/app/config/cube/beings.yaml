@@ -7,10 +7,10 @@ items:
     text: 'Built: the main event. Set a mannequin on fire, and once it has put itself out it comes for you'
   - id: being-img-matchbox
     type: image
-    updated: [2026-12-24T05:24:10.000Z, agent:cube]
+    updated: [2026-12-24T15:30:01.000Z, agent:cube]
     box: [10478, 7920, 626]
     src: images/beings-matchbox.webp
-    text: 'Floor 6. About one find in seven is a matchbox with 1 to 10 matches in it, the rest are loose matches. You pay for the box and for every match, so the price tells you how many are inside'
+    text: 'Floor 6. About one find in seven is a matchbox with 1 to 8 matches in it, the rest are loose matches. You pay for the box and for every match, so the price tells you how many are inside'
   - id: being-img-strike
     type: image
     updated: [2026-12-23T21:30:02.000Z, agent:cube]
@@ -73,10 +73,10 @@ items:
     text: 'It runs with its knees up, like a toy, and so does every other player now. Vova asked for “less anatomical”, “more minecraft-y”, and sent a photo of a runner'
   - id: being-lunge
     type: sticky
-    updated: [2026-12-23T17:35:02.000Z, agent:cube]
+    updated: [2026-12-24T15:30:02.000Z, agent:cube]
     box: [11708, 8440, 380, orange]
     icon: 😱
-    text: 'One room away, the face comes out and it lunges, more than twice as fast as you run. You can keep moving, for all the good it does. It’s one movement from wherever it was to your eyes: Vova said that otherwise “the jumpscare doesn’t work”'
+    text: 'Three metres away, the face comes out and it lunges, more than twice as fast as you run. You can keep moving, for all the good it does. It’s one movement from wherever it was to your eyes: Vova said that otherwise “the jumpscare doesn’t work”'
   - id: being-map
     type: sticky
     updated: [2026-12-23T15:25:14.000Z, agent:cube]
