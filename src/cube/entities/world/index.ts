@@ -35,7 +35,7 @@ export {
   withOpen,
 } from './model/doorway';
 export { eastKind, type Opened, openingsOf } from './model/doorways';
-export { type Find, type Left, pocketed } from './model/find';
+export { chargeFor, type Find, type Left, pocketed } from './model/find';
 export { descend, DROP, eyeInFrame, type Placed, placed } from './model/frame';
 export { faces, HOLE_SIDE } from './model/geometry';
 export { firstPortal, hintFacets, hintsSeen } from './model/hint';
@@ -48,6 +48,7 @@ export {
   type InQuarter,
   type Quarter,
   under,
+  type World,
 } from './model/hole';
 export { jumpOdds } from './model/jump-odds';
 export { landingsSeen } from './model/landing';
@@ -127,6 +128,7 @@ export { roomNumber } from './model/room-number';
 export {
   opens,
   parent,
+  ringsFrom,
   type Sight,
   sight,
   slabRooms,

@@ -104,6 +104,52 @@ describe('taking a find', () => {
   });
 });
 
+const welcoming = () =>
+  standing({
+    finds: ({ n }) =>
+      n === 2
+        ? { as: 'matchbox', matches: 1, isWelcome: true }
+        : { as: 'matches', matches: 1 },
+  });
+
+describe('taking the welcome matchbox', () => {
+  const FIRST: Room = { n: 2, x: 0n, y: 1n };
+  const gift = { do: 'take', room: '2/0/1' } as const;
+
+  it('gives each player one of their own, for nothing, once', async () => {
+    const { signedIn, entries } = welcoming();
+    const welcomed = async (id: string): Promise<void> => {
+      const player = await signedIn(id);
+      assert.equal(await player.ask(gift), 'too-far');
+      await player.stand(FIRST);
+      assert.equal(await player.ask(gift), null);
+      assert.equal(player.balance(), 100);
+      assert.deepEqual(player.matchboxes(), [{ room: '2/0/1', matches: 1 }]);
+      assert.equal(await player.ask(gift), 'nothing-there');
+      await player.ask({ do: 'strike', box: '2/0/1' });
+      assert.equal(await player.ask(gift), 'nothing-there', 'empty, still had');
+      assert.deepEqual(player.matchboxes(), [{ room: '2/0/1', matches: 0 }]);
+    };
+    await welcomed(ANNA);
+    await welcomed(BORIS);
+    assert.ok(entries().every(({ about }) => about === 'player'));
+  });
+
+  it('is still had once the object has woken anew, and holds loose matches', async () => {
+    const { signedIn, restart } = welcoming();
+    const anna = await signedIn(ANNA);
+    await anna.stand(FIRST);
+    await anna.ask(gift);
+    restart();
+    const again = await signedIn(ANNA);
+    await again.stand(FIRST);
+    assert.equal(await again.ask(gift), 'nothing-there');
+    await again.stand(DEEP);
+    assert.equal(await again.ask(take), null);
+    assert.deepEqual(again.matchboxes(), [{ room: '2/0/1', matches: 2 }]);
+  });
+});
+
 describe('striking a match', () => {
   it('spends one of the box named, wherever the player is, and never the box', async () => {
     const { signedIn } = standing();

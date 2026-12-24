@@ -196,10 +196,30 @@ export function seenFrom(seat: Room, far: number, walls: Walls): Room[] {
 }
 
 /** The rooms `room` opens into on its floor. */
-export const openNeighbours = (walls: Walls, room: Room): Room[] =>
+const openNeighbours = (walls: Walls, room: Room): Room[] =>
   STEPS.filter((step) => opens(walls, room, step)).map((step) =>
     stepped(room, step),
   );
+
+/**
+ * The rooms of `from`'s floor by how few steps through open walls lead there:
+ * itself, then ring by ring.
+ */
+export function* ringsFrom(walls: Walls, from: Room): Generator<Room[]> {
+  const seen = new Set([roomKey(from)]);
+  let ring = [from];
+  while (ring.length > 0) {
+    yield ring;
+    ring = ring.flatMap((room) =>
+      openNeighbours(walls, room).filter((next) => {
+        const key = roomKey(next);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }),
+    );
+  }
+}
 
 /**
  * What an eye at `pose` sees on its floor and up: floor `n`'s rooms some line

@@ -28,6 +28,7 @@
     "sin": "+ 1 sin",
     "tags": {
       "matchbox": "Matchbox",
+      "welcome": "Matchbox, a gift",
       "match": "1 match",
       "matches": "{count} matches",
       "arson": "Arson"

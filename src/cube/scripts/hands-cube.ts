@@ -1,14 +1,14 @@
 /**
  * Shoots the matchbox and what hands do with it, on the dev server: a box
  * lying on a crate, a lab bench and the floor, from across the room and from
- * arm's length; one being taken, as a sheet; a match put to a mannequin, on a
- * light floor and on a dark one, as a sheet and in four frames whole; the same
- * match thrown away; one lit alone in the dark, down to its end; and the
- * inventory, on a desktop and on a phone. The world's answers are given here,
- * not by a server.
+ * arm's length; one being taken, as a sheet; the welcome matchbox in all these
+ * ways; a match put to a mannequin, on a light floor and on a dark one, as a
+ * sheet and in four frames whole; the same match thrown away; one lit alone in
+ * the dark, down to its end; and the inventory, on a desktop and on a phone.
+ * The world's answers are given here, not by a server.
  *
  *   pnpm hands:cube                  # all of it, to tmp/cube-hands/
- *   pnpm hands:cube --only strike    # or lying, take, throw, alone, inventory, by commas
+ *   pnpm hands:cube --only strike    # or lying, take, throw, alone, inventory, welcome, by commas
  *   pnpm hands:cube --out <dir>      # frames there instead
  *   pnpm hands:cube --size 640x400   # that small, and several times as fast
  *   pnpm hands:cube --sheets none    # no sheets
@@ -59,6 +59,7 @@ import {
   mannequinOn,
   rolledMaze,
   unlitOn,
+  welcomed,
 } from './lib/hands-stage';
 
 import { flag } from '@/kernel/scripts/lib/argv';
@@ -68,9 +69,9 @@ import { inTurn } from '@/scene/scripts/lib/in-turn';
 const FRAMES = path.resolve(
   flag('out') ?? path.join(REPO_ROOT, 'tmp/cube-hands'),
 );
-const ONLY = (flag('only') ?? 'lying,take,strike,throw,alone,inventory').split(
-  ',',
-);
+const ONLY = (
+  flag('only') ?? 'lying,take,strike,throw,alone,inventory,welcome'
+).split(',');
 
 const frame = (name: string): string => path.join(FRAMES, name);
 
@@ -344,7 +345,7 @@ async function alone({ shoot, prompt }: CubePage): Promise<void> {
   );
 }
 
-const HAVING: Parameters<CubePage['openInventory']>[0] = {
+const HAVING = {
   balance: 1840,
   matchboxes: collection(20),
 };
@@ -359,6 +360,22 @@ async function inventory(page: CubePage): Promise<void> {
   await shoot(frame('inventory-phone.jpg'), pose);
 }
 
+/** Where it lies, as one comes upon it; taken; and among the player's others. */
+async function welcome(page: CubePage): Promise<void> {
+  const { shoot, prompt, openInventory } = page;
+  const find = await welcomed();
+  const { room, at } = find;
+  await shoot(frame('welcome-far.jpg'), eyeOn(room, at, 0.42, 0.2));
+  await prompt({ line: { says: 'take' }, tag: { on: 'welcome', price: 0 } });
+  await shoot(frame('welcome-near.jpg'), eyeOn(room, at, 0.14));
+  await prompt(null);
+  await taking(page, 'welcome', find);
+  const first = { room: roomKey(room), matches: 1 };
+  const matchboxes = [first, ...HAVING.matchboxes.slice(0, 5)];
+  await openInventory({ ...HAVING, matchboxes });
+  await shoot(frame('welcome-inventory.jpg'), eyeOn(room, at, 0.3));
+}
+
 const PARTS: Record<string, (page: CubePage) => Promise<void>> = {
   lying,
   take,
@@ -366,6 +383,7 @@ const PARTS: Record<string, (page: CubePage) => Promise<void>> = {
   throw: throwAway,
   alone,
   inventory,
+  welcome,
 };
 
 await withCubePage(

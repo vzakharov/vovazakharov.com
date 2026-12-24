@@ -48,7 +48,13 @@ export function PriceTag({ tag, copy, cubles }: PriceTagProps) {
       className={cx(classes['tag'], isSin && classes['charred'])}
       aria-live="polite"
     >
-      {tagged(tag, copy)} <Cubles sum={tag.price} label={cubles} />
+      {tagged(tag, copy)}
+      {tag.on !== 'welcome' && (
+        <>
+          {' '}
+          <Cubles sum={tag.price} label={cubles} />
+        </>
+      )}
       {isSin && <span className={classes['sin']}> {copy.sin}</span>}
     </p>
   );

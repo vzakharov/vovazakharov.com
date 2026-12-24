@@ -10,9 +10,8 @@ import { z } from 'zod';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { LEDGER_PATH, RESET_PATH } from '@/cube/shared/backend-protocol';
-import { themeOf } from '@/cube/entities/theme';
-import type { Find, Setting } from '@/cube/entities/world';
-import { findIn } from '@/cube/features/decor';
+import { planted } from '@/cube/entities/world';
+import { lyingIn, welcomeIn } from '@/cube/features/decor';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
 import { errorFields, logger } from '@/cube-backend/shared/log';
@@ -43,10 +42,6 @@ const nothing = (): void => {
   // Never called.
 };
 
-/** What lies for the taking among what stands in `setting`'s room, as the page draws it. */
-const lyingIn = (setting: Setting): Find | null =>
-  findIn(setting, themeOf(setting.room.n).decor);
-
 /** The world, once its tables are migrated, and what wakes it. */
 type Awake = { world: World; waking: ReturnType<typeof waker> };
 
@@ -75,11 +70,12 @@ export class LiveCube {
     const db = drizzle(storage);
     await migrate(db, migrations);
     const waking = waker(storage, await storage.getAlarm(), failed);
+    const welcome = await welcomeIn(planted);
     const world = new World({
       db,
       secret: this.#secret,
       beings: beingsIn(await sensed(showerIn, SHOWER_FLOOR)),
-      lyingIn,
+      lyingIn: (setting) => lyingIn(setting, welcome),
       givesFreely: this.#isPreview,
       log: LOG,
       clock: () => Date.now(),
