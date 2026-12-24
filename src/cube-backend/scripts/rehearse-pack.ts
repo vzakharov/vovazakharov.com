@@ -1,8 +1,8 @@
 /**
  * Plays, in the browser and against the cube's Worker on this machine, three
  * avengers of one player: how they stand round them, how they back off from a
- * lit match, and what is left of the player when it is out. Two others look on
- * from corners of the room. What `rehearse-cube.ts` says of the clock, the
+ * lit match, and what is left of the player when it is out. Another
+ * looks on from a corner of the room. What `rehearse-cube.ts` says of the clock, the
  * ports and the flags holds here.
  *
  *   pnpm rehearse:pack [--out <dir>] [--floor 20]
@@ -45,14 +45,13 @@ await rehearsed(async (rig) => {
 
   const room = openestOn(FLOOR, 40);
   const pose = eyeOn(room, 0.5, 0.5, [1, 0.25, 0.7]);
-  // Slowly rather than stopped: a page tries its connection again by this clock.
-  await hurry(worldNow(), SLOWLY);
+  await hurry(worldNow(), 0);
   await page.standAt(pose);
-  const [one, other] = [await rig.player(), await rig.player()];
-  await one.standAt(eyeOn(room, 0.09, 0.09, [0.5, 0.2, 0.5]));
-  await other.standAt(eyeOn(room, 0.91, 0.91, [0.5, 0.2, 0.5]));
+  // One alone: with no GPU, a third page is never drawn in time.
+  const other = await rig.player();
+  await other.standAt(eyeOn(room, 0.09, 0.09, [0.5, 0.2, 0.5]));
 
-  /** Shoots what each of the three sees, and says where the avengers are. */
+  /** Shoots what both see, and says where the avengers are. */
   const shotBy = async (what: string): Promise<Location[]> => {
     const now = worldNow();
     const lives: Life[] = await hurry(now, 0);
@@ -70,13 +69,12 @@ await rehearsed(async (rig) => {
     }
     await hurry(now, SLOWLY);
     await shoot(page, what);
-    await shoot(one, `${what}-from-one-corner`);
-    await shoot(other, `${what}-from-the-other`);
+    await shoot(other, `${what}-seen-by-another`);
     return bodies;
   };
 
   await onToAll(rig);
-  await minuteOn(rig, [page, one, other]);
+  await minuteOn(rig, [page, other]);
   const stood = await shotBy('three-stand-round');
   assert.equal(stood.length, 3);
   for (const [nth, body] of stood.entries()) {
