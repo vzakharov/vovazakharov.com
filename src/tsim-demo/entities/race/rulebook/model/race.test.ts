@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  COLUMNS,
   LAYERS,
   LIVE_AHEAD,
   LONGEST_WAIT,
@@ -9,15 +10,15 @@ import {
   TICK,
 } from '../config/settings';
 import { play } from './bot';
+import { brainAfter, changesOn } from './brain';
 import { sure } from './chance';
 import { type Frame, frameOf } from './frame';
-import { buildNet } from './net';
 import { advance, newRace } from './race';
 import type { Race } from './race-state';
 import { jump, ride } from './riding';
 import { steer, wireAhead } from './steering';
-import { layerOf, leaving, wiresFrom } from './track';
-import { fill, kindAt, land, neuronAt, ringAt } from './traffic';
+import { goneFrom, leaving, wiresFrom } from './track';
+import { fill, kindAt, land, ringAt } from './traffic';
 import { endsSentence, exitsAfter, FIRST_WORD } from './words';
 
 const DESK = frameOf(1280, 800, 150, 560);
@@ -40,27 +41,51 @@ function played(number: string, traffic = 1, most = 60_000): Race {
   return race;
 }
 
-/** The spikes a layer sends when all of it fires, each of its neurons `worn` that much. */
-function sentBy(worn: number): number {
+/** The spikes the game's neurons of a layer send when all of them fire, each standing for a real one that sends `real`. */
+function sentBy(real: number): number {
   const race = begun(DESK, '21');
   const column = 2;
   race.spikes = [];
-  for (let i = 0; i < NEURONS; i += 1) {
-    Object.assign(sure(neuronAt(race, column, i)), { worn });
-    fill(race, column, i, 1);
-  }
+  sure(race.runs[0]).stretch.sends[column - 1] = Array.from(
+    { length: NEURONS },
+    () => real,
+  );
+  for (let i = 0; i < NEURONS; i += 1) fill(race, column, i, 1);
   return race.spikes.length;
 }
 
+/** Plays until somebody has said a word. */
+function oneWordLater(number: string): Race {
+  const race = begun(DESK, number);
+  while (race.runs.length === 1) {
+    play(race, 'busiest');
+    advance(race, TICK);
+  }
+  return race;
+}
+
+/** Every word a race can come to that another one follows. */
+function placesWithWordsAfter(): Set<number> {
+  const seen = new Set<number>();
+  const todo = [FIRST_WORD];
+  for (let place = todo.pop(); place !== undefined; place = todo.pop()) {
+    if (seen.has(place)) continue;
+    seen.add(place);
+    for (const exit of exitsAfter(place)) {
+      if (!endsSentence(exit)) todo.push(exit.place);
+    }
+  }
+  return seen;
+}
+
 /** All of a race that has to be the same for everyone in it. */
-const shared = ({ spikes, rings, kinds, you, friend, sky, net }: Race) => ({
+const shared = ({ spikes, rings, you, friend, sky, runs }: Race) => ({
   spikes: spikes.map(({ caughtBy, wire, ...spike }) => ({
     ...spike,
     ...wire,
     caughtBy: caughtBy?.who,
   })),
   rings,
-  kinds,
   riders: [you, friend].map(
     ({ column, wire, along, offMiddle, hurt, leap }) => ({
       column,
@@ -72,7 +97,7 @@ const shared = ({ spikes, rings, kinds, you, friend, sky, net }: Race) => ({
     }),
   ),
   sky,
-  worn: net.layers.flat().map(({ worn, heat }) => ({ worn, heat })),
+  runs,
 });
 
 /**
@@ -101,7 +126,7 @@ describe('a race', () => {
     const onDesk = watched(DESK, '1234567890123', 4);
     const onPhone = watched(PHONE, '1234567890123', 0.5);
     assert.ok(onDesk.spikes.length > 100);
-    assert.ok(onDesk.lessons.friend > 0);
+    assert.ok(onDesk.lessons.you + onDesk.lessons.friend > 0);
     assert.deepEqual(shared(onPhone), shared(onDesk));
   });
 
@@ -135,14 +160,20 @@ describe('a race', () => {
     }
   });
 
-  it('teaches the brain the way a finished run took, and no other', () => {
-    const race = begun(DESK, '3');
-    while (race.lessons.you + race.lessons.friend === 0) {
-      play(race, 'busiest');
-      advance(race, TICK);
-    }
-    const taught = race.net.layers.flat().filter(({ worn }) => worn > 1);
-    assert.equal(taught.length, LAYERS);
+  it('teaches the brain each word somebody says, and starts from it anew', () => {
+    const race = oneWordLater('3');
+    const [first, second] = race.runs;
+    const said = sure(sure(first).gates[sure(sure(first).said)]);
+    assert.equal(race.sky, said.word);
+    assert.equal(race.lessons.you + race.lessons.friend, 1);
+    assert.deepEqual(sure(second).stretch, brainAfter(said.place));
+    assert.deepEqual(race.changes, changesOn(sure(second).stretch));
+  });
+
+  it('puts spikes on the wires of a run as soon as its first word is said', () => {
+    const race = oneWordLater('3');
+    advance(race, TICK);
+    assert.ok(race.spikes.some(({ column }) => column > COLUMNS));
   });
 });
 
@@ -206,47 +237,69 @@ describe('spikes', () => {
   });
 });
 
-describe('a road that is used', () => {
-  it('has more spikes to run into', () => {
-    assert.ok(sentBy(2) > sentBy(1));
-    assert.ok(sentBy(4) > sentBy(2));
+describe('a neuron that sends more in the real net', () => {
+  it('sends longer trains, black or white', () => {
+    assert.ok(sentBy(16) > sentBy(4));
+    assert.ok(sentBy(45) > sentBy(16));
+    assert.equal(sentBy(-16), sentBy(16));
   });
 });
 
-describe('the net', () => {
-  it('has a way into and out of every neuron, on to the last layer', () => {
-    const race = begun(DESK, '1');
-    for (let column = 0; column < LAYERS; column += 1) {
-      const into = new Set(wiresFrom(race, column).map((wire) => wire.target));
-      assert.equal(into.size, NEURONS);
-      if (layerOf(column) > 0) {
+describe('the brain', () => {
+  const taught = Array.from(placesWithWordsAfter(), (place) => ({
+    place,
+    ...brainAfter(place),
+  }));
+
+  it('has two ways out of every neuron, and one into it, on every run', () => {
+    for (const { place, wiring, gone } of taught) {
+      assert.equal(wiring.length, LAYERS - 1);
+      for (const [layer, wires] of wiring.entries()) {
         for (let i = 0; i < NEURONS; i += 1) {
-          assert.ok(leaving(race, column, i).length > 0);
+          const where = `after ${String(place)}, layer ${String(layer + 1)}, neuron ${String(i)}`;
+          assert.ok(wires.filter((w) => w.source === i).length > 1, where);
+          assert.ok(
+            wires.some((w) => w.target === i),
+            where,
+          );
+        }
+        for (const { strands, untaught } of [...wires, ...sure(gone[layer])]) {
+          assert.ok(strands <= 5 && untaught <= 5 && strands + untaught > 0);
         }
       }
     }
   });
 
-  it('is one and the same in every race', () => {
-    assert.deepEqual(buildNet(), buildNet());
-    assert.notDeepEqual(buildNet(), buildNet('24'));
+  it('has a kind and a number of spikes for every neuron', () => {
+    for (const { sends } of taught) {
+      assert.equal(sends.length, LAYERS);
+      for (const layer of sends) {
+        assert.equal(layer.length, NEURONS);
+        assert.ok(layer.every((n) => Number.isInteger(n) && Math.abs(n) <= 45));
+      }
+    }
+  });
+
+  it('starts every race untaught', () => {
+    const untaught = changesOn(brainAfter(FIRST_WORD));
+    assert.deepEqual(untaught, { added: 0, removed: 0 });
+    const race = begun(DESK, '1');
+    for (let column = 0; column <= LAYERS; column += 1) {
+      assert.deepEqual(goneFrom(race, column), []);
+      assert.ok(leaving(race, column, 0).length > 0);
+      assert.ok(wiresFrom(race, column).every((w) => w.strands === w.untaught));
+    }
   });
 });
 
 describe('the words', () => {
   it('lead on from each to the next until the sentence ends', () => {
-    const seen = new Set<number>();
-    const todo = [FIRST_WORD];
-    for (let place = todo.pop(); place !== undefined; place = todo.pop()) {
-      if (seen.has(place)) continue;
-      seen.add(place);
+    const places = placesWithWordsAfter();
+    for (const place of places) {
       const exits = exitsAfter(place);
       assert.ok(exits.length > 0);
-      for (const exit of exits) {
-        assert.ok(exit.chance > 0 && exit.chance <= 100);
-        if (!endsSentence(exit)) todo.push(exit.place);
-      }
+      for (const { chance } of exits) assert.ok(chance > 0 && chance <= 100);
     }
-    assert.ok(seen.size > 10);
+    assert.ok(places.size > 10);
   });
 });

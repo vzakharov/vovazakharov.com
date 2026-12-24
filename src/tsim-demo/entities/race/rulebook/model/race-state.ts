@@ -2,8 +2,9 @@ import type { WithColumn, WithSpeed } from '@/kernel/shared/typings';
 
 import type { Point, WithAlong } from '@/scene/shared/lib/plane';
 
+import type { Changes, Stretch } from './brain';
 import type { Frame } from './frame';
-import type { Net, Wire, WithStrands, Worn } from './net';
+import type { Wire, WithStrands } from './net';
 import type { RaceRolls } from './rolls';
 import type { Exit, WithWord } from './words';
 
@@ -53,15 +54,16 @@ export type Rider = Riding &
     eager: number;
     /** Where it has just been, in pixels. */
     trail: Array<readonly [number, number]>;
-    /** The neurons it has come through on this run. */
-    passed: Worn[];
     /** How many decisions it has made by chance. */
     decisions: number;
   };
 
-/** The words the brain may say next, laid out as a column of the track. */
+/** A word the brain may say next, with its place in its column of the track. */
 export type Gate = Point & Exit & WithStrands;
-export type WordColumn = {
+
+/** One crossing of the brain: what it is like on the way, and the words at its end. */
+export type Run = {
+  stretch: Stretch;
   gates: Gate[];
   /** The one the first racer got to. */
   said: number | null;
@@ -93,14 +95,20 @@ type PlayerSteering = {
   throttle: -1 | 0 | 1;
 };
 
+/** What the brain has been taught in a race. */
+export type Taught = {
+  /** How many words each racer has said, every one of them a lesson to the brain. */
+  lessons: Record<Who, number>;
+  /** What all of those have changed on the newest run. */
+  changes: Changes;
+};
+
 /** What there is to tell of a race outside its picture. */
-export type Told = {
+export type Told = Taught & {
   phase: 'ready' | 'on' | 'paused' | 'over';
   /** What has been said after "There's something inside me". */
   sky: string;
   news: News | null;
-  /** How many runs each racer has finished, each of which teaches the brain. */
-  lessons: Record<Who, number>;
 };
 
 export type WithTraffic = {
@@ -116,13 +124,11 @@ export type Race = Told &
     view: Frame;
     /** Seconds that have passed since the last tick. */
     owed: number;
-    net: Net;
-    /** One column of words per run, and which run is the newest. */
-    words: WordColumn[];
+    /** The runs so far, and which of them is the newest. */
+    runs: Run[];
     newest: number;
-    /** The wires in and out of the words, and what each neuron sends and holds, by column. */
+    /** The wires in and out of the words, and the neurons' rings, by column. */
     wordWires: Map<number, Wire[]>;
-    kinds: Map<number, SpikeKind[]>;
     rings: Map<number, Ring[]>;
     you: Rider;
     friend: Rider;

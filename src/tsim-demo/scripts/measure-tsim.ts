@@ -73,16 +73,17 @@ function raced({ taste, skill, traffic }: Bot, number: string) {
     met += 1;
     return share.decode(hash(`bot/${String(met)}`)) < skill;
   });
-  const { you, lessons } = race;
+  const { you } = race;
   let steps = 0;
   let waiting = 0;
-  /** The step each word was finished at. */
-  const finished: number[] = [];
+  let crossed = 0;
   while (steps * TICK < LONG && isOn(race)) {
+    const before = shareOfRun(you);
     ride();
     steps += 1;
     waiting += you.waited > 0 ? 1 : 0;
-    if (lessons.you > finished.length) finished.push(steps);
+    // A racer is only ever set back by starting on the next run.
+    crossed += shareOfRun(you) < before ? 1 : 0;
   }
   // As long as it takes on the screen, whose clock is the slower one.
   const seconds = (count: number) => (count * TICK) / PACE;
@@ -93,10 +94,9 @@ function raced({ taste, skill, traffic }: Bot, number: string) {
     skill,
     traffic,
     race: number,
-    words: lessons.you + shareOfRun(you),
+    words: crossed + shareOfRun(you),
     seconds: seconds(steps),
     waited: seconds(waiting),
-    each: finished.map((step, i) => seconds(step - (finished[i - 1] ?? 0))),
     met,
   };
 }

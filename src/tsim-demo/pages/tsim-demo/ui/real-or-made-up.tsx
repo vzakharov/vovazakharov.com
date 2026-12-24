@@ -23,15 +23,28 @@ export function RealOrMadeUp() {
             <li>
               Busy neurons fire many spikes in a row, so traffic comes in trains
             </li>
-            <li>A route that is used a lot gets busier</li>
+            <li>
+              The wires between neurons and how many strands each has, worked
+              out anew for every word
+            </li>
+            <li>How many spikes each neuron sends, and of which kind</li>
+            <li>
+              What a lesson does. The model was trained on every word on the way
+              to where you are, and these are its connections after that
+            </li>
           </ul>
         </div>
         <div>
           <h2>Made up for the game</h2>
           <ul>
             <li>
-              The wires, and how few there are: 6 neurons in each layer where
-              the real net has 3,072
+              How little of the net there is: in each layer 6 neurons of the
+              3,072, picked for sending each other the most, and wires only from
+              one layer to the next
+            </li>
+            <li>
+              The wires at the words: the likelier the brain finds a word, the
+              more of them lead there
             </li>
             <li>
               You: a spike that survives each neuron, picks its way out and
@@ -57,10 +70,6 @@ export function RealOrMadeUp() {
               black ones make a neuron fire too
             </li>
             <li>
-              How few black ones there are: about one in seven here, half in the
-              net
-            </li>
-            <li>
               That a neuron which has just fired is hard to fill, and one that
               has long been silent fills easily and shrugs off black. Otherwise
               parts of this small net fall silent for good
@@ -70,9 +79,9 @@ export function RealOrMadeUp() {
         </div>
       </div>
       <p className={classes['source']}>
-        The words were worked out in advance, from Gemma 3 270M converted to
-        spikes. So your lessons change this sketch’s traffic but not its words,
-        and every race starts afresh. The paper{' '}
+        All of it was worked out in advance on Gemma 3 270M converted to spikes,
+        for every sentence a race can make, and every race starts from the
+        untaught model. The paper{' '}
         <a href={PAPER}>There’s Something Inside Me</a> measures what a spiking
         model does when intruders race through it and change its weights.
       </p>

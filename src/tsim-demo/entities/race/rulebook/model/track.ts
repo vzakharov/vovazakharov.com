@@ -4,11 +4,12 @@ import type { Point } from '@/scene/shared/lib/plane';
 import { pathHash } from '@/dice/shared/roll';
 
 import { COLUMNS, LAYERS } from '../config/settings';
+import { brainAfter } from './brain';
 import { most, sure } from './chance';
-import { lay, type Wire } from './net';
-import type { Gate, Moving, Race, Rider } from './race-state';
+import { lay, NEURON_PLACES, type Wire } from './net';
+import type { Gate, Moving, Race, Rider, Run } from './race-state';
 import { BRAIN } from './rolls';
-import { type Exit, exitsAfter, FIRST_WORD } from './words';
+import { endsSentence, type Exit, exitsAfter, FIRST_WORD } from './words';
 
 /** The layer a column is, from 1, or 0 for a column of words. */
 export const layerOf = (column: number): number => column % COLUMNS;
@@ -28,6 +29,9 @@ export const waitsAt = (
 ): boolean => waited > 0 && from + 1 === column && wire.target === i;
 
 const LIKELIEST_STRANDS = 5;
+
+/** The strands of each wire out of a word. */
+const WORD_STRANDS = [3, 2, 1];
 
 export const START: readonly Gate[] = [
   {
@@ -59,13 +63,17 @@ export function gatesAfter(place: number): Gate[] {
   }));
 }
 
+/** The run a column is part of, or null while the word it starts from isn't known. */
+export const runAt = ({ runs }: Race, column: number): Run | null =>
+  runs[runOf(column)] ?? null;
+
 const gatesAt = (race: Race, column: number): readonly Gate[] =>
-  column === 0 ? START : (race.words[runOf(column) - 1]?.gates ?? []);
+  column === 0 ? START : (race.runs[runOf(column) - 1]?.gates ?? []);
 
 /** What stands in a column: neurons or words. Nothing yet, where the word before it isn't known. */
 export function standing(race: Race, column: number): readonly Point[] {
   const layer = layerOf(column);
-  return layer === 0 ? gatesAt(race, column) : sure(race.net.layers[layer - 1]);
+  return layer === 0 ? gatesAt(race, column) : sure(NEURON_PLACES[layer - 1]);
 }
 
 /** The places in `list`, the nearest to the height `y` first. */
@@ -92,41 +100,42 @@ function wiresIntoWords(from: readonly Point[], gates: readonly Gate[]) {
   return wires;
 }
 
-/** The wires out of the words: up to four each, and at least one into every neuron. */
-function wiresOutOfWords(gates: readonly Point[], into: readonly Point[]) {
-  const wires = gates.flatMap((gate, source) =>
-    nearest(into, gate.y)
-      .slice(0, 4)
-      .map((target, i) => ({ source, target, strands: i < 2 ? 2 : 1 })),
-  );
-  for (const [target, neuron] of into.entries()) {
-    if (!wires.some((w) => w.target === target)) {
-      const source = sure(nearest(gates, neuron.y)[0]);
-      wires.push({ source, target, strands: 1 });
+/** The wires out of the words: each goes to the neurons that would send the most after it, the most first. */
+function wiresOutOfWords(gates: readonly Gate[]) {
+  const wires: Wire[] = [];
+  for (const [source, gate] of gates.entries()) {
+    if (endsSentence(gate)) continue;
+    const sent = sure(brainAfter(gate.place).sends[0]).map((n) => Math.abs(n));
+    const targets = [...sent.keys()].toSorted(
+      (a, b) => sure(sent[b]) - sure(sent[a]),
+    );
+    for (const [i, strands] of WORD_STRANDS.entries()) {
+      lay(wires, source, sure(targets[i]), strands);
     }
   }
   return wires;
 }
 
-/** The wires from `column` to the next one. */
+/** The wires from `column` to the next one, as far as they are known by now. */
 export function wiresFrom(race: Race, column: number): readonly Wire[] {
   const layer = layerOf(column);
-  if (layer > 0 && layer < LAYERS) return sure(race.net.wiring[layer - 1]);
+  if (layer > 0 && layer < LAYERS)
+    return runAt(race, column)?.stretch.wiring[layer - 1] ?? [];
   const known = race.wordWires.get(column);
   if (known) return known;
-  const from = standing(race, column);
-  if (layer === 0) {
-    if (from.length === 0) return [];
-    const wires = wiresOutOfWords(from, standing(race, column + 1));
-    race.wordWires.set(column, wires);
-    return wires;
-  }
-  const gates = gatesAt(race, column + 1);
+  const gates = gatesAt(race, layer === 0 ? column : column + 1);
   if (gates.length === 0) return [];
-  const wires = wiresIntoWords(from, gates);
+  const wires =
+    layer === 0
+      ? wiresOutOfWords(gates)
+      : wiresIntoWords(standing(race, column), gates);
   race.wordWires.set(column, wires);
   return wires;
 }
+
+/** The wires there would be out of `column` if the race had taught the brain nothing, and are not. */
+export const goneFrom = (race: Race, column: number): readonly Wire[] =>
+  runAt(race, column)?.stretch.gone[layerOf(column) - 1] ?? [];
 
 export const leaving = (race: Race, column: number, source: number): Wire[] =>
   wiresFrom(race, column).filter((wire) => wire.source === source);

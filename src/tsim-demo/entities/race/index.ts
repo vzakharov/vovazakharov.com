@@ -22,6 +22,7 @@ export {
   shareOfRun,
   sharesStrand,
   steer,
+  type Taught,
   TICK,
   type Told,
   type WithTaste,

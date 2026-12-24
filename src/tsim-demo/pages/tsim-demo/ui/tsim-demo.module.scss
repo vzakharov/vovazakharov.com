@@ -130,8 +130,16 @@ body:has(.page) {
     color: #fff;
   }
 
+  .added {
+    color: $added;
+  }
+
+  .gone {
+    color: $gone;
+  }
+
   [data-paper] &,
-  [data-paper] & b {
+  [data-paper] & :is(b, .added, .gone) {
     color: inherit;
   }
 

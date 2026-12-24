@@ -17,7 +17,7 @@ import { edgeOf, type Wire } from './net';
 import type { Race, Rider, Spike, Who } from './race-state';
 import { nextWire } from './steering';
 import { layerOf, leaving } from './track';
-import { fill, land, neuronAt, ringAt } from './traffic';
+import { fill, land, ringAt } from './traffic';
 
 export function newRider(who: Who, wire: Wire): Rider {
   return {
@@ -36,7 +36,6 @@ export function newRider(who: Who, wire: Wire): Rider {
     rest: 0,
     eager: 0,
     trail: [],
-    passed: [],
     decisions: 0,
   };
 }
@@ -128,10 +127,7 @@ export function ride(race: Race, rider: Rider, finish: () => number | null) {
     arrive(race, rider);
   }
   if (rider.released) {
-    const column = rider.column + 1;
-    const { target } = rider.wire;
-    rider.passed.push(sure(neuronAt(race, column, target)));
-    board(race, rider, column, target);
+    board(race, rider, rider.column + 1, rider.wire.target);
   }
 }
 

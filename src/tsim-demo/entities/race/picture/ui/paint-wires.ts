@@ -6,6 +6,7 @@ import {
   busyness,
   choiceAhead,
   edgeOf,
+  goneFrom,
   type Race,
   sharesStrand,
   type Spike,
@@ -19,16 +20,20 @@ import type { Look } from './look';
 
 const PIECES = 22;
 
-/** Draws every strand of a wire, from one place along it on. */
+/** Which strands of a wire to draw, `from` one up to but without another, and from how far along it on. */
+type Part = Ranged & { start?: number };
+
+/** Draws strands of a wire: all it has, unless told which. */
 function strands(
   brush: CanvasRenderingContext2D,
   race: Race,
   column: number,
   wire: Wire,
-  start = 0,
+  part?: Part,
 ) {
+  const { from, to, start = 0 } = part ?? { from: 0, to: wire.strands };
   brush.beginPath();
-  for (let k = 0; k < wire.strands; k += 1) {
+  for (let k = from; k < to; k += 1) {
     const offset = k - edgeOf(wire);
     brush.moveTo(...spotOn(race, column, wire, start, offset));
     for (let i = 1; i <= PIECES; i += 1) {
@@ -38,7 +43,38 @@ function strands(
   }
 }
 
-/** All wires, the busier the brighter, and your way in the colour that is yours. */
+/** Dots a lost strand is drawn in: a dash and a gap, in pixels, which round caps turn into dots. */
+const LOST_DOTS = [0.5, 7];
+
+/** All wires of a column, the busier the brighter, with the strands the lessons have added and taken away. */
+function paintGap(
+  brush: CanvasRenderingContext2D,
+  race: Race,
+  { palette }: Look,
+  column: number,
+) {
+  for (const wire of wiresFrom(race, column)) {
+    const { source, strands: to, untaught } = wire;
+    const busy = busyness(race, column, source);
+    const width = 0.9 + 1.7 * busy;
+    strands(brush, race, column, wire, { from: 0, to: Math.min(to, untaught) });
+    stroke(brush, thin(palette.wire, 0.18 + 0.67 * busy), width);
+    if (to > untaught) {
+      strands(brush, race, column, wire, { from: untaught, to });
+      stroke(brush, thin(palette.added, 0.45 + 0.5 * busy), width);
+    }
+  }
+  brush.setLineDash(LOST_DOTS);
+  for (const wire of [...wiresFrom(race, column), ...goneFrom(race, column)]) {
+    const { strands: from, untaught: to } = wire;
+    if (to <= from) continue;
+    strands(brush, race, column, wire, { from, to });
+    stroke(brush, thin(palette.gone, 0.7), 2);
+  }
+  brush.setLineDash([]);
+}
+
+/** All wires, and your way in the colour that is yours. */
 export function paintWires(
   brush: CanvasRenderingContext2D,
   race: Race,
@@ -46,16 +82,17 @@ export function paintWires(
   { from, to }: Ranged,
 ) {
   const { palette } = look;
-  for (let column = from; column <= to; column += 1) {
-    for (const wire of wiresFrom(race, column)) {
-      const busy = busyness(race, column, wire.source);
-      strands(brush, race, column, wire);
-      stroke(brush, thin(palette.wire, 0.18 + 0.67 * busy), 0.9 + 1.7 * busy);
-    }
+  for (let gap = from; gap <= to; gap += 1) {
+    paintGap(brush, race, look, gap);
   }
   if (race.phase === 'over') return;
   const { you } = race;
-  strands(brush, race, you.column, you.wire, alongNow(race, you));
+  const { column, wire } = you;
+  strands(brush, race, column, wire, {
+    from: 0,
+    to: wire.strands,
+    start: alongNow(race, you),
+  });
   stroke(brush, palette.you, 2);
   const next = wireAhead(race);
   if (next) {

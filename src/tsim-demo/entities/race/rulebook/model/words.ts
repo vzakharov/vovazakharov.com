@@ -29,5 +29,9 @@ export function exitsAfter(place: number): Exit[] {
   }));
 }
 
-export const endsSentence = (exit: Exit): boolean =>
-  sure(words.exits[exit.place]) === 0;
+/** Whether nothing follows, for every place. */
+export const endsAt: readonly boolean[] = words.exits.map(
+  (exits) => exits === 0,
+);
+
+export const endsSentence = ({ place }: Exit): boolean => sure(endsAt[place]);

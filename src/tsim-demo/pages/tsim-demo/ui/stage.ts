@@ -96,8 +96,8 @@ export function mountStage({
     paintRace(brush, race, look);
   };
   const show = () => {
-    const { phase, sky, news, lessons } = race;
-    onShow({ phase, sky, news, lessons: { ...lessons } });
+    const { phase, sky, news, lessons, changes } = race;
+    onShow({ phase, sky, news, lessons: { ...lessons }, changes });
   };
   const size = () => {
     const sharp = Math.min(2, globalThis.devicePixelRatio || 1);

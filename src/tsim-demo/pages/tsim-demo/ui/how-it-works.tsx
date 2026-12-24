@@ -20,17 +20,20 @@ export function HowItWorks() {
         behind. Fall, and you let go of all of them.
       </p>
       <p>
-        The brighter a wire and the bigger a neuron, the more spikes have come
-        through lately. Big neurons fire often, so you won’t wait there for
-        long. All the wires you can choose from look equally bright, because a
-        neuron fires down every one at once, so look at where they lead.
+        The bigger a neuron and the brighter its wires, the more spikes it sends
+        for the coming word. Big neurons fire often, so you won’t wait there for
+        long, but in longer trains, so there is more to run into. All the wires
+        you can choose from look equally bright, because a neuron fires down
+        every one at once, so look at where they lead.
       </p>
       <p>
-        Every word you finish teaches the neurons on your way to fire more often
-        and in longer trains, so the road you keep to fills up with spikes, and
-        each one you run into holds you up. A busy road is the quicker one at
-        first. Keep to it for a few words and a quiet one gets you across
-        sooner.
+        Every word that makes it into the sky is a lesson. The brain takes one
+        step of its ordinary training on it, and nearly all its connections
+        shift a little. Then the wires ahead are drawn for the next word: a{' '}
+        <span className={classes['added']}>green strand</span> is there only
+        because of what this race has taught, and a{' '}
+        <span className={classes['gone']}>dotted pink one</span> is gone because
+        of it.
       </p>
       <p>
         You can change your mind about the next wire while you wait, and you are

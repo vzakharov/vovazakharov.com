@@ -18,6 +18,9 @@ export type Palette = Edged &
     /** What the far end of the track fades into. */
     veil: string | null;
     wire: string;
+    /** A strand the race's lessons have added, and one they have taken away. */
+    added: string;
+    gone: string;
     /** Inside a neuron. */
     inside: string;
     /** The full part of a neuron's ring, and what black spikes have just emptied. */
@@ -37,6 +40,8 @@ const NIGHT: Palette = {
   fog: '#b0c7c8',
   veil: '#3a4e55',
   wire: '#cddddb',
+  added: '#7df0a8',
+  gone: '#f0a3d8',
   edge: '#121c21',
   inside: '#1b2930',
   full: '#ffffff',
@@ -64,6 +69,8 @@ const ON_PAPER = {
 const PAPER_LIGHT: Palette = {
   ...ON_PAPER,
   wire: '#666666',
+  added: '#138a4b',
+  gone: '#b8388f',
   full: '#000000',
   lost: '#a3a3a3',
   flash: '#a3a3a3',
@@ -79,6 +86,8 @@ const PAPER_LIGHT: Palette = {
 const PAPER_DARK: Palette = {
   ...ON_PAPER,
   wire: '#a3a3a3',
+  added: '#4fd187',
+  gone: '#e28bc8',
   full: '#ededed',
   lost: '#6b6b6b',
   flash: '#6b6b6b',

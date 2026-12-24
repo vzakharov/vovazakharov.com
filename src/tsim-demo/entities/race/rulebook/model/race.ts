@@ -1,10 +1,10 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { COLUMNS, SPIKE_SPEED, TICK, TOP_SPEED } from '../config/settings';
+import { brainAfter, changesOn } from './brain';
 import { sure } from './chance';
 import type { Frame } from './frame';
-import { buildNet } from './net';
-import type { Gate, Race, Rider, Who, WordColumn } from './race-state';
+import type { Gate, Race, Rider, Run, Who } from './race-state';
 import { gather, heightOf, meetSpikes, newRider, ride } from './riding';
 import { raceRolls } from './rolls';
 import { changeLane } from './steering';
@@ -20,25 +20,24 @@ import {
 import { crowdAnew, fade, flow } from './traffic';
 import { endsSentence } from './words';
 
-const wordsAfter = (place: number): WordColumn => ({
+const runAfter = (place: number): Run => ({
+  stretch: brainAfter(place),
   gates: gatesAfter(place),
   said: null,
 });
 
 /** A race by its number, a decimal one of any length. The same number and the same moves give the same race. */
 export function newRace(frame: Frame, number: string, traffic = 1): Race {
-  const wire = { source: 0, target: 0, strands: 1 };
+  const wire = { source: 0, target: 0, strands: 1, untaught: 1 };
   const race: Race = {
     rolled: raceRolls(number),
     phase: 'ready',
     view: frame,
     owed: 0,
-    net: buildNet(),
     traffic,
-    words: [wordsAfter(sure(START[0]).place)],
+    runs: [runAfter(sure(START[0]).place)],
     newest: 0,
     wordWires: new Map(),
-    kinds: new Map(),
     rings: new Map(),
     you: newRider('you', wire),
     friend: newRider('friend', wire),
@@ -46,6 +45,7 @@ export function newRace(frame: Frame, number: string, traffic = 1): Race {
     filled: 0,
     steering: { aim: null, picked: null, held: 0, throttle: 0 },
     lessons: { you: 0, friend: 0 },
+    changes: { added: 0, removed: 0 },
     sky: '',
     news: null,
     ridden: 0,
@@ -77,64 +77,57 @@ export function setTraffic(race: Race, traffic: number) {
   if (race.phase === 'ready') crowdAnew(race);
 }
 
-/** The brain learns the way a finished run took: its neurons fire more often, and all others slowly go back to normal. */
-function wear(race: Race, rider: Rider) {
-  for (const neuron of race.net.layers.flat()) {
-    neuron.worn = Math.max(1, neuron.worn - 0.12);
-  }
-  for (const neuron of rider.passed) {
-    neuron.worn = Math.min(3.5, neuron.worn + 0.45);
-  }
-  rider.passed = [];
-}
-
 /**
  * A racer reaches a word. The first one there puts it in the sky and starts the
- * next run. Anyone later still teaches the brain, and joins the newest run.
- * Returns the gate it goes on from, or null if the sentence has ended.
+ * next run, which anyone later joins. Returns the gate it goes on from, or null
+ * if the sentence has ended.
  */
 function finish(race: Race, rider: Rider): number | null {
-  const { words, newest, lessons } = race;
+  const { runs, newest } = race;
   const run = runOf(rider.column);
-  const { gates } = sure(words[run]);
+  const { gates } = sure(runs[run]);
   const { who, wire } = rider;
   const { target } = wire;
   const gate = sure(gates[target]);
-  lessons[who] += 1;
-  wear(race, rider);
   return run === newest
     ? sayWord(race, who, gate, target)
     : joinNewest(race, rider, gate);
 }
 
-/** Puts the word of `gate` in the sky, and lays out the words after it unless it ends the sentence. */
+/** Puts the word of `gate` in the sky, teaches it to the brain, and lays out the run after it unless it ends the sentence. */
 function sayWord(
   race: Race,
   who: Who,
   gate: Gate,
   target: number,
 ): number | null {
-  const { words, newest } = race;
+  const { runs, newest, lessons, filled } = race;
   const { word, place } = gate;
   const over = endsSentence(gate);
-  sure(words[newest]).said = target;
-  race.newest = newest + 1;
+  sure(runs[newest]).said = target;
+  lessons[who] += 1;
+  const following = newest + 1;
+  race.newest = following;
   race.sky += word;
   race.news = { kind: over ? 'ended' : 'said', who, word };
   if (over) {
     race.phase = 'over';
     return null;
   }
-  words.push(wordsAfter(place));
+  const next = runAfter(place);
+  runs.push(next);
+  race.changes = changesOn(next.stretch);
+  // Its wires were not known until now, so nothing rides them yet.
+  race.filled = Math.min(filled, following * COLUMNS - 1);
   return target;
 }
 
 /** Moves a late racer to where the newest run starts, and returns the gate it starts from. */
 function joinNewest(race: Race, rider: Rider, gate: Gate): number {
-  const { words, newest } = race;
+  const { runs, newest } = race;
   const { who } = rider;
   race.news = { kind: 'late', who, ...pick(gate, 'word') };
-  const latest = sure(words[newest - 1]);
+  const latest = sure(runs[newest - 1]);
   const said = sure(latest.said);
   rider.slide = down(race, gate) - down(race, sure(latest.gates[said]));
   rider.column = newest * COLUMNS - 1;

@@ -8,13 +8,14 @@ import {
   useSyncExternalStore,
 } from 'react';
 
+import { pick } from '@/kernel/shared/lib/collections';
 import { asError } from '@/kernel/shared/lib/error-class';
 import type { Labeled } from '@/kernel/shared/typings';
 
 import type { Told } from '@/tsim-demo/entities/race';
 
-import { toldAs } from '../config/copy';
 import { ControlsHelp } from './controls-help';
+import { RaceNews } from './race-news';
 import { mountStage, type Stage } from './stage';
 import classes from './tsim-demo.module.scss';
 
@@ -49,6 +50,7 @@ const BEFORE: Told = {
   sky: '',
   news: null,
   lessons: { you: 0, friend: 0 },
+  changes: { added: 0, removed: 0 },
 };
 
 /** The race itself: the picture, the sentence over it and what you can set. */
@@ -63,7 +65,7 @@ export function RaceStage({ label }: Labeled) {
   const id = useId();
   const [speed, setSpeed] = useState(1);
   const [traffic, setTraffic] = useState(1);
-  const { phase, sky, news, lessons } = shown;
+  const { phase, sky, news } = shown;
   const racing = phase === 'on';
 
   useEffect(() => {
@@ -109,7 +111,7 @@ export function RaceStage({ label }: Labeled) {
           {news === null ? (
             <ControlsHelp />
           ) : (
-            `${toldAs(news)} Lessons so far: you ${String(lessons.you)}, your friend ${String(lessons.friend)}.`
+            <RaceNews {...pick(shown, 'lessons', 'changes')} {...{ news }} />
           )}
         </p>
         <p className={classes['upright']}>

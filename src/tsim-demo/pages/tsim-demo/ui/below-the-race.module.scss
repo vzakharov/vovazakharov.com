@@ -20,6 +20,14 @@
     padding-right: max(0px, 100% - 66ch);
     margin-block: 0 14px;
   }
+
+  .added {
+    color: $added;
+  }
+
+  .gone {
+    color: $gone;
+  }
 }
 
 .real {

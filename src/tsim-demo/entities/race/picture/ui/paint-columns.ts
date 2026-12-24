@@ -12,6 +12,7 @@ import {
   layerOf,
   type Race,
   ringAt,
+  sendsAt,
   standing,
   waitedShare,
   waitsAt,
@@ -37,7 +38,11 @@ function arc(
   brush.arc(x, y, radius, top + start * FULL_TURN, top + end * FULL_TURN);
 }
 
-/** A neuron: its ring, and a dot of the kind it sends, which you cover while you wait there. */
+/**
+ * A neuron: its ring, and a dot of the kind it sends, which you cover while you
+ * wait there. One that nobody can say anything of yet, before the word it is to
+ * work on is known, is bare.
+ */
 function paintNeuron(
   brush: CanvasRenderingContext2D,
   race: Race,
@@ -46,6 +51,12 @@ function paintNeuron(
   i: number,
   at: readonly [number, number],
 ) {
+  if (sendsAt(race, column, i) === null) {
+    circle(brush, ...at, 7);
+    fill(brush, palette.inside);
+    stroke(brush, thin(palette.wire, 0.32), 3.5);
+    return;
+  }
   const { you, friend } = race;
   const ring = ringAt(race, column, i);
   const yours = waitsAt(you, column, i);

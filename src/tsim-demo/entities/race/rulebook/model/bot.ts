@@ -25,8 +25,11 @@ export function play(race: Race, taste: WithTaste['taste']) {
     const sign = taste === 'busiest' ? 1 : -1;
     const worth = (target: number) => sign * busyness(race, column + 1, target);
     const wires = leaving(race, column, source);
-    const { target } = most(wires, (wire) => worth(wire.target));
-    steering.aim = down(race, sure(ends[target]));
+    // Nothing leads on from a full stop.
+    if (wires.length > 0) {
+      const { target } = most(wires, (wire) => worth(wire.target));
+      steering.aim = down(race, sure(ends[target]));
+    }
   }
   const near = spikes.some((spike) => {
     const gap = spike.along - you.along;

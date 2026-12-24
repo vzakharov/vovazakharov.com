@@ -10,6 +10,7 @@ export type {
   Race,
   Rider,
   Spike,
+  Taught,
   Told,
   Who,
   WithTraffic,
@@ -26,6 +27,7 @@ export {
   across,
   alongNow,
   down,
+  goneFrom,
   layerOf,
   runOf,
   shareOfRun,
@@ -35,4 +37,4 @@ export {
   waitsAt,
   wiresFrom,
 } from './model/track';
-export { busyness, kindAt, ringAt } from './model/traffic';
+export { busyness, kindAt, ringAt, sendsAt } from './model/traffic';

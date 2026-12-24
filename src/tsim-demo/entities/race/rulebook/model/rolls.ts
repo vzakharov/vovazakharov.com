@@ -26,11 +26,6 @@ const TRAIN = roll.struct({
 });
 
 const RACE = roll.struct({
-  /** Which neurons turn black, and the order they are asked in. */
-  kinds: roll.over(
-    roll.key({ column: roll.int, neuron: roll.int }),
-    roll.struct({ turn: SHARE, chance: SHARE }),
-  ),
   /** How full a ring already is when a racer first comes near. */
   rings: roll.over(
     roll.key({ column: roll.int, neuron: roll.int }),
@@ -68,26 +63,13 @@ const NET = roll.struct({
       y: roll.uniform(-0.045, 0.045),
     }),
   ),
-  /** Whether a road goes up, straight on or down after each layer. */
-  roads: roll.over(
-    roll.key(['main', 'side']),
-    roll.over(roll.key({ layer: roll.int }), roll.pick(3)),
-  ),
-  wires: roll.over(
-    roll.key({ layer: roll.int, neuron: roll.int }),
-    roll.struct({
-      near: roll.over(roll.key({ target: roll.int }), SHARE),
-      thick: SHARE,
-      far: SHARE,
-    }),
-  ),
 });
 
 export type RaceRolls = Rolled<typeof RACE>;
 export type TrainRolls = Rolled<typeof TRAIN>;
 export type NetRolls = Rolled<typeof NET>;
 
-/** The number the brain is drawn from. Every race is run through the same one. */
+/** The number the brain's picture is laid out by. Every race is run through the same one. */
 export const BRAIN = '23';
 
 /** What chance decides in the race numbered `race`, a decimal number of any length. */

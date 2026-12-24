@@ -1,13 +1,11 @@
 import { clamp, clamp01 } from '@/scene/shared/lib/ease';
 
 import {
-  BLACK_CHANCE,
   BLACK_WEIGHT,
   COLUMNS_AHEAD,
   COLUMNS_BEHIND,
   EASIEST,
-  HEAT_SECONDS,
-  LEAST_FED,
+  LEAST_BUSY,
   LIVE_AHEAD,
   LIVE_BEHIND,
   LONGEST_TRAIN,
@@ -19,99 +17,79 @@ import {
   TOP_SPEED,
   TRAIN_PER_STRAND,
   USUAL_RATE,
+  USUAL_SPIKES,
 } from '../config/settings';
 import { sure } from './chance';
-import { edgeOf, type Neuron, type Wire } from './net';
+import { edgeOf, type Wire } from './net';
 import type { Race, Ring, Spike, SpikeKind } from './race-state';
 import type { TrainRolls } from './rolls';
-import { layerOf, leaving, standing, waitsAt, wiresFrom } from './track';
+import {
+  layerOf,
+  leaving,
+  runAt,
+  runOf,
+  standing,
+  waitsAt,
+  wiresFrom,
+} from './track';
 
-/** The neuron at a place, or null where a word stands. */
-export const neuronAt = (
-  race: Race,
-  column: number,
-  i: number,
-): Neuron | null => {
-  const layer = layerOf(column);
-  return layer === 0 ? null : sure(race.net.layers[layer - 1]?.[i]);
-};
+/** How many spikes the neuron at a place sends for the word ahead, or null where a word stands or that isn't known yet. */
+export const sendsAt = (race: Race, column: number, i: number): number | null =>
+  runAt(race, column)?.stretch.sends[layerOf(column) - 1]?.[i] ?? null;
+
+/** Which kind a neuron sends, on every wire. */
+export const kindAt = (race: Race, column: number, i: number): SpikeKind =>
+  (sendsAt(race, column, i) ?? 0) < 0 ? -1 : 1;
+
+/**
+ * How busy a neuron is, against the usual. The busier one is, the more often it
+ * fires and the longer its trains, so it takes the root of what the real neuron
+ * sends for the two together to send as much.
+ */
+const busyAt = (sends: number): number =>
+  Math.max(LEAST_BUSY, Math.sqrt(Math.abs(sends) / USUAL_SPIKES));
+
+/** How much a word sends, against a usual neuron: once one is said, the others at its gates fall silent. */
+function wordSends(race: Race, column: number, i: number): number {
+  const said = race.runs[runOf(column) - 1]?.said ?? null;
+  if (column === 0 || said === i) return 1.4;
+  return said === null ? 1.4 / standing(race, column).length : 0;
+}
 
 /** How many times a second it fires. */
 function rateOf(race: Race, column: number, i: number): number {
-  const neuron = neuronAt(race, column, i);
-  const share = neuron
-    ? neuron.base * neuron.worn
-    : 1.4 / standing(race, column).length;
+  if (layerOf(column) > 0 && runAt(race, column) === null) return 0;
+  const sends = sendsAt(race, column, i);
+  const share = sends === null ? wordSends(race, column, i) : busyAt(sends);
   return Math.min(16, race.traffic * USUAL_RATE * share);
 }
 
 /** What reaches a neuron in a second: all of it, and what is left once black has cancelled white. */
-function fed(
-  race: Race,
-  column: number,
-  i: number,
-  kindOf: (source: number) => SpikeKind,
-) {
+function fed(race: Race, column: number, i: number) {
   let all = 0;
   let net = 0;
   for (const wire of wiresFrom(race, column - 1)) {
     if (wire.target === i) {
       const sent = wire.strands * rateOf(race, column - 1, wire.source);
       all += sent;
-      net += sent * (kindOf(wire.source) > 0 ? 1 : -BLACK_WEIGHT);
+      net +=
+        sent * (kindAt(race, column - 1, wire.source) > 0 ? 1 : -BLACK_WEIGHT);
     }
   }
   return { all, net };
 }
 
-/**
- * Which kind a neuron sends, on every wire, drawn anew for every word. A neuron
- * never sends black if that would leave one ahead with far too little white.
- */
-export function kindAt(race: Race, column: number, i: number): SpikeKind {
-  if (layerOf(column) === 0) return 1;
-  const known = race.kinds.get(column) ?? drawKinds(race, column);
-  return sure(known[i]);
-}
-
-function drawKinds(race: Race, column: number): SpikeKind[] {
-  const kinds = standing(race, column).map((): SpikeKind => 1);
-  const starves = ({ target }: Wire) => {
-    const { all, net } = fed(race, column + 1, target, (i) => sure(kinds[i]));
-    return net < all * LEAST_FED;
-  };
-  const draws = kinds.map((_, neuron) => ({
-    neuron,
-    ...race.rolled.kinds.at({ column, neuron }),
-  }));
-  for (const { neuron: i, chance } of draws.toSorted(
-    (a, b) => a.turn - b.turn,
-  )) {
-    kinds[i] = -1;
-    if (
-      chance > BLACK_CHANCE ||
-      leaving(race, column, i).some((wire) => starves(wire))
-    ) {
-      kinds[i] = 1;
-    }
-  }
-  race.kinds.set(column, kinds);
-  return kinds;
-}
-
 /** How far one strand's spike moves a ring, so that its neuron fires at about its own rate. 0 if nothing feeds it. */
 function pushOf(race: Race, column: number, i: number): number {
   if (column === 0) return 0;
-  const { all, net } = fed(race, column, i, (source) =>
-    kindAt(race, column - 1, source),
-  );
+  const { all, net } = fed(race, column, i);
   return all && rateOf(race, column, i) / Math.max(net, all * 0.2);
 }
 
-/** How busy a neuron has lately been, 0 to 1. Its wires have been just as busy, because it fires on all of them at once. */
+/** How busy a neuron looks, 0 to 1. Its wires look just as busy, because it fires on all of them at once. */
 export function busyness(race: Race, column: number, i: number): number {
-  const neuron = neuronAt(race, column, i);
-  return neuron ? clamp01((neuron.heat - 0.25) / 0.9) : 0.5;
+  const sends = sendsAt(race, column, i);
+  return sends === null ? 0.5 : clamp01((busyAt(sends) - LEAST_BUSY) / 0.9);
 }
 
 export function ringAt(race: Race, column: number, i: number): Ring {
@@ -146,12 +124,11 @@ const isLive = ({ you, friend }: Race, column: number): boolean =>
       column <= rider.column + LIVE_AHEAD,
   );
 
-/** The spikes a neuron sends down a wire at once: more, the wider the wire, and the busier the neuron is by now. */
+/** The spikes a neuron sends down a wire at once: more, the wider the wire and the busier the neuron. */
 function trainOf(race: Race, column: number, { source, strands }: Wire) {
-  const neuron = neuronAt(race, column, source);
-  if (!neuron) return 2;
-  const busy = neuron.base * neuron.worn;
-  const spikes = Math.round(TRAIN_PER_STRAND * strands * busy);
+  const sends = sendsAt(race, column, source);
+  if (sends === null) return 2;
+  const spikes = Math.round(TRAIN_PER_STRAND * strands * busyAt(sends));
   return clamp(spikes, 1, LONGEST_TRAIN);
 }
 
@@ -231,8 +208,6 @@ export function fill(race: Race, column: number, i: number, much: number) {
   const firing = ring.fired;
   ring.fired += 1;
   if (column >= leftBehind(race) - 1 && column <= race.filled) {
-    const neuron = neuronAt(race, column, i);
-    if (neuron) neuron.heat += 1 / (HEAT_SECONDS * race.traffic * USUAL_RATE);
     for (const wire of leaving(race, column, i)) {
       const { source, target } = wire;
       send(
@@ -281,7 +256,6 @@ export function land(race: Race, spike: Spike) {
 
 /** What is left after a tick of something that fades `rate` times over in a second. */
 const kept = (rate: number): number => 1 - TICK * rate;
-const HEAT_KEPT = kept(1 / HEAT_SECONDS);
 const DART_KEPT = kept(30);
 const FLASH_KEPT = kept(5);
 const LOST_KEPT = kept(6);
@@ -303,18 +277,13 @@ export function flow(race: Race) {
   ) {
     const live = isLive(race, column);
     for (const i of standing(race, column).keys()) {
-      const neuron = neuronAt(race, column, i);
-      if (neuron) neuron.heat *= HEAT_KEPT;
       if (!live || pushOf(race, column, i) === 0) {
         fill(race, column, i, TICK * rateOf(race, column, i));
       } else ringAt(race, column, i).silent += TICK;
     }
   }
   for (const column of race.rings.keys()) {
-    if (column < hidden - 1) {
-      race.rings.delete(column);
-      race.kinds.delete(column);
-    }
+    if (column < hidden - 1) race.rings.delete(column);
   }
   race.spikes = race.spikes.filter(
     (spike) => spike.column >= 0 && spike.column >= hidden - 1,

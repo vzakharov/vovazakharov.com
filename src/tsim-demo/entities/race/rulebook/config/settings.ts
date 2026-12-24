@@ -39,14 +39,19 @@ export const MOST_OF_A_RING = 0.8;
 /** How many times over a spike counts at a neuron that has long been silent. */
 export const EASIEST = 5;
 
-/** How often a neuron of base 1 fires at normal traffic, in firings a second. */
+/** The spikes the real net's neuron sends for a word where the game's is as busy as usual. */
+export const USUAL_SPIKES = 16;
+
+/** How busy a neuron is at the least, against the usual, so that none shuts the way. */
+export const LEAST_BUSY = 0.3;
+
+/** How often a usual neuron fires at normal traffic, in firings a second. */
 export const USUAL_RATE = 2.6;
 
 /**
- * Spikes in the train a neuron of base 1 sends down each strand of a wire. A
- * neuron that runs have come through sends more, so a road grows harder to ride
- * the more it is used. That fills no ring faster: a train counts for as much
- * however long it is.
+ * Spikes in the train a usual neuron sends down each strand of a wire. A busier
+ * one sends more, which makes its wires harder to ride but fills no ring
+ * faster: a train counts for as much however long it is.
  */
 export const TRAIN_PER_STRAND = 1.2;
 
@@ -55,15 +60,6 @@ export const LONGEST_TRAIN = 16;
 
 /** A train of more spikes than this has them closer together instead of being longer. */
 export const LOOSE_TRAIN = 3;
-
-/** How likely a neuron is to turn black, if that starves no neuron ahead. */
-export const BLACK_CHANCE = 0.8;
-
-/**
- * The least a neuron may be fed once black has cancelled white, as a share of
- * all that reaches it. Below zero, so a neuron may be fed more black than white.
- */
-export const LEAST_FED = -0.1;
 
 /** How much of a ring a black spike empties, against what a white one fills. */
 export const BLACK_WEIGHT = 0.5;
@@ -95,6 +91,3 @@ export const GRACE_SECONDS = 0.2;
 
 /** How fast a racer that has stumbled moves on, as a share of its speed. */
 export const STUMBLE_SPEED = 0.12;
-
-/** How long a neuron remembers being busy, in seconds. */
-export const HEAT_SECONDS = 8;
