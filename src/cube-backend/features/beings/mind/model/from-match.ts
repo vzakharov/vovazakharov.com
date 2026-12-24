@@ -1,5 +1,10 @@
 import type { Location } from '@/cube/shared/backend-protocol';
-import { type InRoom, roomAt } from '@/cube/entities/world';
+import {
+  type InRoom,
+  roomAt,
+  roomBeyond,
+  roomKey,
+} from '@/cube/entities/world';
 
 import {
   brokenOff,
@@ -16,6 +21,7 @@ import {
   stepsFrom,
 } from '../../course';
 import { asideOf, restsBy } from './pack';
+import { refugeOf } from './refuge';
 import { nearestOn, SPOTS } from './standing-by';
 import { along, type Going, ROOM_MIDDLE } from './ways';
 
@@ -48,9 +54,15 @@ const FARTHER = 20;
 /**
  * The way off from `quarry`, walked backwards, that does not lead past them:
  * the one that ends farthest from them, or, where others stand about them, on
- * a side that none of those has. Null for one cornered.
+ * a side that none of those has, and, for one that `isOut` of the rooms `own`,
+ * not into those. Null for one cornered.
  */
-function backing(going: Going, quarry: Location, isOut: boolean) {
+function backing(
+  going: Going,
+  quarry: Location,
+  own: ReadonlySet<string>,
+  isOut: boolean,
+) {
   const { senses, at } = going;
   const here = roomAt(at.room);
   const far = distance(at, quarry);
@@ -59,9 +71,9 @@ function backing(going: Going, quarry: Location, isOut: boolean) {
   const rests = restsBy(going, quarry);
   const spots = rests.length === 0 ? [ROOM_MIDDLE] : [ROOM_MIDDLE, ...SPOTS];
   const goals = [
-    ...stepsFrom(senses, here).flatMap((step) =>
-      spots.map((to) => ({ steps: [step], to })),
-    ),
+    ...stepsFrom(senses, here)
+      .filter((step) => !isOut || !own.has(roomKey(roomBeyond(step))))
+      .flatMap((step) => spots.map((to) => ({ steps: [step], to }))),
     ...(isOut ? CORNERS.map((to) => ({ steps: [], to })) : []),
   ];
   const [best] = goals
@@ -94,16 +106,17 @@ export function shyOf(
   quarry: Location,
 ): Course | null {
   const { senses, at, sets } = going;
-  const { burns, refuge, plan } = life;
+  const { burns, plan } = life;
   const [here, there] = [roomAt(at.room), roomAt(quarry.room)];
   if (here.n !== there.n) return null;
   if (roomsTo(senses.rolled, here, there, WARY.rooms) === Infinity) return null;
-  const isOut = !refuge || at.room !== quarry.room;
+  const own = refugeOf(life, going, quarry);
+  const isOut = !own.has(at.room);
   const keeps = plan.course.isBackwards === true ? WARY.to : WARY.from;
   const off =
     isOut && distance(at, quarry) >= keeps
       ? null
-      : backing(going, quarry, isOut);
+      : backing(going, quarry, own, isOut);
   const left = (burns - sets) / 1000;
   if (off === null) return standing(at, sets, left, headingTo(at, quarry));
   return endOf(off) > burns ? brokenOff(off, burns) : off;

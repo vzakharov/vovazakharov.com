@@ -40,6 +40,7 @@ import { shyOf, warily } from './from-match';
 import { hiding } from './hiding';
 import { outsideOf } from './outside';
 import { freeFrom, hasBather, wayTo } from './pack';
+import { refugeOf } from './refuge';
 import { closingIn } from './standing-by';
 import { comeOut, throughDoor } from './through-door';
 import { waterNear } from './water';
@@ -203,7 +204,7 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
   if (!way.whole) return { course, next };
   return {
     course: refuge
-      ? outsideOf(going, way.steps, quarry)
+      ? outsideOf(going, way.steps, quarry, refugeOf(life, going, quarry))
       : closingIn(life, going, way.steps, course, quarry),
     next,
   };

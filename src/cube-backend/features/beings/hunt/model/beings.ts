@@ -171,11 +171,12 @@ export function beingsOf({
     return true;
   };
 
-  /** What the being `id` reckons with as it chooses its way. */
-  const knownTo = (id: string): Knowing => ({
+  /** What a being reckons with as it chooses its way. */
+  const knownTo = ({ id, by }: Life): Knowing => ({
     senses,
     seen,
     isApart,
+    isOwn: (room) => isOwn(by, room),
     others: [...lives.values()].filter((other) => other.id !== id),
   });
 
@@ -211,7 +212,7 @@ export function beingsOf({
   const bring = (was: Life, now: number, hides: boolean): number | null => {
     const { life, death } = lookedAt(
       warded(was, now, hides),
-      knownTo(was.id),
+      knownTo(was),
       now,
     );
     if (life !== was) keep(life);

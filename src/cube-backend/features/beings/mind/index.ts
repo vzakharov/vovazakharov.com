@@ -8,3 +8,4 @@ export {
   type WithSeen,
 } from './model/brain';
 export { hidersOf, isToMove } from './model/hiding';
+export { isTrespassing } from './model/refuge';

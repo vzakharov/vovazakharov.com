@@ -31,6 +31,7 @@ import {
   wayToMet,
 } from '../../course';
 import { endsAt, wayTo } from './pack';
+import { refugeOf } from './refuge';
 import { along, COURSE_ROOMS, type Going, ROOM_MIDDLE } from './ways';
 
 /** Rooms of walking past which how far off a quarry is is told by the crow. */
@@ -272,7 +273,7 @@ function shownIn(
  * nearest to `quarry`, in rooms of walking, that no other is in or bound for,
  * where no look of theirs takes in it and another, and that it gets to
  * without going through theirs or any of `ways`; to stand there turned to
- * them. So several come to stand all about one at a crossroad, and a corridor
+ * them, outside whatever refuge they are in. So several come to stand all about one at a crossroad, and a corridor
  * holds one either way. One far off comes near first. Null for one in a look
  * with another and with nowhere to go.
  */
@@ -287,26 +288,29 @@ function hidingBy(
   const isShown = shownIn(life, going, quarry, pack);
   const taken = new Set(pack.map((other) => endsAt(other).room));
   const near = about(senses, quarry.room);
+  const own = refugeOf(life, going, quarry);
+  const isInside = own.has(at.room);
   const best = placeFor(
     senses,
     at.room,
-    [quarry.room, ...ways],
+    [quarry.room, ...(isInside ? [] : own), ...ways],
     near,
-    (room) => !taken.has(room) && !isShown(room),
+    (room) => !taken.has(room) && !own.has(room) && !isShown(room),
   );
   const isShownHere = isShown(at.room);
-  if (!isShownHere && (best === null || !near.has(roomKey(best.room)))) {
+  const isToLeave = isShownHere || isInside;
+  if (!isToLeave && (best === null || !near.has(roomKey(best.room)))) {
     const comes = coming(
       life,
       going,
       quarry,
       (room) => near.has(room),
-      (room) => isShown(room) || ways.has(room),
+      (room) => isShown(room) || ways.has(room) || own.has(room),
       (room) => taken.has(room),
     );
     if (comes !== null) return comes;
   }
-  if (best === null && isShownHere) return null;
+  if (best === null && isToLeave) return null;
   if (best === null || roomKey(best.room) === at.room) {
     const stands = isWary(life, sets)
       ? (life.burns - sets) / 1000

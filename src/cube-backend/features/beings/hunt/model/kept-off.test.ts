@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { type Location, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 import { WALK_SPEED } from '@/cube/shared/lib/body';
-import { type Room, roomBeyond, roomKey } from '@/cube/entities/world';
+import { type Room, roomAt, roomBeyond, roomKey } from '@/cube/entities/world';
 
 import {
   distance,
@@ -143,6 +143,64 @@ describe('a room of their own', () => {
       fidgeted(stage, quarry, now, now + 10_000);
       assert.equal(stage.deaths.length, 0);
       standsOutside(stage, quarry);
+    }
+  });
+
+  it('is one with those that adjoin it: an avenger stays out of them all', () => {
+    for (const walk of WALKS) {
+      const own = [4, 5, 6].map((at) => roomKey(roomOf(walk, at)));
+      const quarry = standsIn(roomOf(walk, 6));
+      const comes = staged([avengerAt(standsIn(walk.from), quarry)]);
+      const waits = staged([avengerAt(standsIn(roomOf(walk, 5)), quarry)]);
+      for (const stage of [comes, waits]) {
+        for (const room of own) stage.owned.add(room);
+        fidgeted(stage, quarry, NOW, NOW + 40_000);
+        const { pose, being } = seen(stage);
+        assert.equal(being.state, 'hunting', 'faceless');
+        assert.ok(!own.includes(pose.room), `stands in ${pose.room}`);
+        const beside = own.map((room) =>
+          distance(pose, standsIn(roomAt(room))),
+        );
+        assert.ok(Math.min(...beside) < 0.75, 'by a doorway');
+        assert.equal(stage.deaths.length, 0);
+      }
+    }
+  });
+
+  it('is left by several at once, whether a match burns or not, for places outside of their own', () => {
+    for (const walk of WALKS) {
+      const own = [4, 5, 6].map((at) => roomKey(roomOf(walk, at)));
+      const quarry = standsIn(roomOf(walk, 6));
+      const stage = staged(
+        [4, 5, 0, 1].map((at) =>
+          avengerAt(standsIn(roomOf(walk, at), 0.4), quarry, `${at}`),
+        ),
+      );
+      for (const room of own) stage.owned.add(room);
+      stage.match.burns = NOW + BURNS;
+      fidgeted(stage, quarry, NOW, NOW + 60_000);
+      const poses = [...stage.shown.values()].map(({ pose }) => pose);
+      assert.equal(poses.length, 4);
+      for (const { room } of poses) assert.ok(!own.includes(room), room);
+      for (const [i, a] of poses.entries()) {
+        for (const b of poses.slice(i + 1)) assert.ok(distance(a, b) > 0.2);
+      }
+      assert.equal(stage.deaths.length, 0);
+    }
+  });
+
+  it('is left by one that stands in the room next to it when that is bought too', () => {
+    for (const walk of WALKS) {
+      const quarry = standsIn(roomOf(walk, 6));
+      const stage = staged([avengerAt(standsIn(walk.from), quarry)]);
+      stage.owned.add(quarry.room);
+      const now = fidgeted(stage, quarry, NOW, NOW + 40_000);
+      const { room } = seen(stage).pose;
+      stage.owned.add(room);
+      // Nobody stirs: it is not a step of theirs that sends it off.
+      ticked(stage, now, now + 20_000);
+      assert.ok(!stage.owned.has(seen(stage).pose.room));
+      assert.equal(stage.deaths.length, 0);
     }
   });
 

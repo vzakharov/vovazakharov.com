@@ -16,6 +16,7 @@ export {
   isWary,
   LIFE,
   type Life,
+  type Owning,
   type Parting,
   type Plan,
   type Ward,

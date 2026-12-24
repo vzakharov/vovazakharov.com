@@ -157,7 +157,7 @@ is merged; what each was asked for is in this file at `b21bc6608`.
     outside and shows no face, however near they come. One that is inside when
     they buy the room, or run into it, walks out: a room bought in time is a way
     out of a chase. Somebody else's room shelters nobody, and their own is only
-    a room to an avenger while they are elsewhere;
+    a room to an avenger while they are elsewhere. Rooms that adjoin are one;
   - the room's border glows green underfoot, the map's green;
   - while a match of theirs burns, ten seconds from the strike, an avenger that
     sees them comes no nearer and does not lunge, though they walk, and backs
