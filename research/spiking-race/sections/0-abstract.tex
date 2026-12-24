@@ -4,29 +4,24 @@
   270M, converted so that its artificial neurons signal in spikes, short pulses
   like a brain's. Each player is an intruder, one extra spike racing through the
   model's layers, and the first across picks the next word of a sentence that
-  starts ``There's something inside me''. Every finished run then changes the
-  weights of the neurons it passed, so that the model leans that way more
-  readily. What pushes back is the model's own traffic: running into one of its
-  spikes slows a racer down, and a route used again and again fills up with
-  them. We test in simulation how much traffic there is, how far intruders can
+  starts ``There's something inside me''. Every finished run then teaches the
+  model the word it arrived at, by one step of ordinary training. What pushes
+  back is the model's own traffic: running into one of its spikes slows a racer
+  down. We test in simulation how much traffic there is, how far intruders can
   change what the model says, and how much of that it withstands. A word takes
   about 107,000 spikes, half of them canceling the other half. A median of 3.5
   well-aimed extra ones makes the model say its second-choice word instead,
   while 10,000 placed at random change the word in only 38 trials out of 120.
-  After 160 words of 300 racers who care only about being first, the model still
-  predicts ordinary text almost as well as before, but one team steering it
-  towards words of its choosing ruins it in the same number of words. Racing the
-  same chains of neurons on every word makes those neurons fire more and more,
-  and how badly the model then writes depends much more on how busy they get
-  than on whether the weights got there in big steps or small ones. If every
-  spike in the way costs a racer time, those who all take the same routes slow
-  themselves down, and as many words take them up to 35 times as long. A team
-  goes around the traffic and ruins the model all the same, even in a crowd of
-  300 others, unless the price is high and it cannot see where the traffic is.
-  In those simulations a run can also make a neuron quieter, so a team's routes
-  hardly fill up. If every run makes its route busier instead, a team does far
-  more harm while spikes cost nothing, and a high price takes most of that harm
-  away, though not enough to save the model. In our playable demo, on a small
-  made-up network, the busiest way across is the fastest until a few finished
-  runs have filled it. No person has raced the real model so far.
+  What the model is taught matters far more than how much. After 160 words of
+  300 racers who arrive at words as often as the model finds them likely, it
+  still writes sentences. If the same racers pick evenly from the four likeliest
+  words, as many lessons ruin it. A team steering the model towards words of its
+  choosing does harm with an eighth of the lessons, or has it repeating the
+  team's favorite words. The neurons on the way to a word hardly get busier as
+  the model learns the word, even after a hundred lessons. If every spike in the
+  way costs a racer time, a crowd teaches less and does less harm, and so does a
+  team that cannot see the traffic. A team that sees it goes around. In our
+  playable demo, on neurons and lessons recorded from the model, every word adds
+  and removes connections on the road ahead. No person has raced the whole model
+  so far.
 \end{abstract}

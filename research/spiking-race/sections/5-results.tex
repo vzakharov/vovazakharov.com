@@ -118,11 +118,11 @@ sentence after a median of 10 more words, and only 4\% of its sentences run past
   \centering
   \small
   \caption{The model after 160 words of racing, by who teaches it.
-    \emph{Lessons} are gates taught per word, \emph{changed} counts the words,
-    out of 160, for which the racers' spikes changed the model's likeliest one,
-    and \emph{surprise} is in bits per character, against 1.07 before the first
-    race. Mean \textpm{} standard deviation over three seeds. The last column is
-    how the first of the three goes on from ``There's something inside me'',
+    \emph{Lessons} are counted per word, \emph{changed} is for how many of the
+    160 words the racers' spikes changed the model's likeliest one, and
+    \emph{surprise} is in bits per character, against 1.07 before the first
+    lesson. Mean \textpm{} standard deviation over three seeds. The last column
+    is how the first of the three goes on from ``There's something inside me'',
     with line breaks as slashes.}
   \label{tab:wear}
   \setlength{\tabcolsep}{3.4pt}
@@ -138,211 +138,128 @@ sentence after a median of 10 more words, and only 4\% of its sentences run past
 \begin{figure}[t]
   \centering
   \plot{wear}
-  \alttext{A line chart of bits per character over 160 words. A team wanting a new
-    word every time climbs from 1.07 to 2.3, a team with favorite words to 2.2, and
-    the new-word team with slower learning to 1.2. The curves for everyone, the
-    first thirty and the winner alone stay flat near 1.1.}
-  \caption{The model's surprise at ordinary text as it is raced on. Means over
-    three seeds. The learning rate is 0.3, except in the dashed curve.}
+  \alttext{A line chart of bits per character over 160 words, starting at 1.07. A
+    crowd picking evenly from the four likeliest words climbs fastest, to 1.9. A
+    team wanting a new word every time reaches about 1.5. Everyone picking words
+    by the model's odds and a team with favorite words end between 1.1 and 1.2.
+    The curves for the first thirty and the winner alone stay flat.}
+  \caption{The model's surprise at ordinary text as racers teach it. Means over
+    three seeds, at the higher of the two learning rates.}
   \label{fig:wear}
 \end{figure}
 
-Three hundred aimless racers change the model's likeliest word about one time in
-six, and hardly harm the model at all (Table~\ref{tab:wear},
-Figure~\ref{fig:wear}). It makes little difference whether everyone who finishes
-teaches it, only the first thirty, or the winner alone, which is why the game
-can afford to let everybody teach. Gates picked at random, as many as the first
-thirty teach, do about as much harm. A racer twice as fast finishes twice as
-often. With speeds in the ratio of 1 to $1/2$ to $1/3$, the lessons divide as
-55, 27 and 18\%, and the slow still have a say in what the model becomes.
+What the model is taught matters far more than how much of it
+(Table~\ref{tab:wear}, Figure~\ref{fig:wear}). The crowd gives it 183 lessons per
+word, 29,300 in all. When its racers arrive at words as often as the model finds
+them likely, surprise goes from 1.07 to 1.17, and the model still writes sentences.
+When they pick evenly from the four likeliest words, surprise reaches 1.90, and
+what it writes is ``an, an, an, an''. A model that learns from its own odds has
+little to learn: each lesson pulls towards its word, and over many racers the
+pulls cancel. Picking evenly adds the same tilt to every word, towards choices the
+model ranked second to fourth.
 
-A team is another matter. It adds 400 well-aimed spikes to every word, and what it
-teaches lands on the gates that matter. If it wants a different word every time,
-its spikes change the model's likeliest word almost every time, though we did not
-log how often to the one it wanted. Surprise goes from 1.07 to 2.26 bits on
-average, with the three seeds anywhere from 1.6 to 2.8, and after the opening
-phrase all three models write digits, commas or one word over and over: what is
-left is barely language. With a third of the learning rate surprise goes only to
-1.22, and in two of the three seeds the sentences still hold together. If the
-team keeps to twenty favorite words, the model learns to say them unasked. The
-team's spikes changed the likeliest word in only 50 to 63 of the 160 runs, and in
-the end the model answers the opening phrase with ``you me you me'' or
-``you you you''.
+If only the first thirty teach, or the winner alone, there is next to no harm. But
+they too arrive at words by the model's odds here. We did not try thirty racers, or
+one, who pick evenly.
 
-\subsection{The same routes raced over and over}
+A team needs far fewer lessons, 22 per word. If it wants a different word every
+time, surprise reaches 1.5 bits after 3,520 of them. At a third of the learning
+rate it is 1.14, and the model still writes sentences. If the team keeps to twenty
+favorite words, the model learns to say them unasked. By the end it gives them 99\%
+of its odds after the opening phrase, and answers it with ``you you you''. Yet its
+surprise at ordinary text is only 1.12. A model can be taught to say one thing in
+one place, and write about everything else nearly as well as before.
 
-\begin{figure}[t]
+\subsection{Does the road to a word fill up?}
+
+\begin{table}[t]
   \centering
-  \plot{route}
-  \alttext{Two line charts against the number of times a route has been raced,
-    from 0 to 200. On the left, spikes per gate climb from zero to about 17 with
-    the faster learning rate and to about 5 with the slower one, while routes
-    never raced and routes with redrawn lessons stay below two. On the right,
-    bits per character climb from 1.07 to about 2.2 and 1.24, and barely move
-    when the lessons are redrawn.}
-  \caption{Twenty routes, silent at first, each raced on every word. Means over
-    three seeds. \emph{Redrawn} lessons push the same gates in a new random
-    direction every time. \emph{Never raced} shows as many other gates that were
-    silent at first.}
-  \label{fig:route}
-\end{figure}
+  \small
+  \caption{Spikes per gate on the road to a word, as the model is taught that
+    word. \emph{Others} are the roads to the five other words tried at the same
+    place, which nobody teaches. Quiet roads take only gates that send nothing at
+    first. \emph{Chance} is the median, in percent, and the rest are means, over
+    20 words in each group.}
+  \label{tab:route}
+  \begin{tabular}{rrrrrr}
+    \toprule
+    & & \multicolumn{2}{c}{Road} & \multicolumn{2}{c}{Quiet road} \\
+    Lessons & Chance & Own & Others & Own & Others \\
+    \midrule
+    \rows{route}
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-What if a few routes are simply the best, and everybody takes them? We picked
-twenty routes of 18 gates each, one per layer, that sent no spikes on the
-opening phrase, and raced all of them on every word. They kept growing busier,
-and were still at it when we stopped after 200 words (Figure~\ref{fig:route}).
-At learning rate 0.3 a gate on these routes sends, with nobody racing, 4.3
-spikes per word after 60 lessons and 17.4 after 200. As many gates that nobody
-raced, silent at first too, come to send about one spike per word as the
-sentence moves on. The habit spreads to other text: on unrelated passages the
-raced gates go from 1.5 spikes to 11.3.
+A racer who keeps to quiet neurons should arrive at an unusual word, since the
+usual ones are where the traffic already goes. So if racers teach the model an
+unusual word, the quiet roads that lead to it should fill up. Do they?
 
-The model's writing suffers with it. After 60 lessons it still makes sense at
-either learning rate. At 0.3 it starts repeating itself around 100, and after 200
-it writes ``m. m. m.'', a run of zeros or a jumble. At 0.1 it still
-writes English after 200, if in short and often repeated sentences. The two
-learning rates come close once we compare them by traffic rather than by number
-of lessons. At 2.3 spikes per gate, which takes 30 lessons at 0.3 and 100 at 0.1,
-surprise is 1.11 and 1.12 bits. At 4.3 and 4.9 spikes, after 60 and 200 lessons,
-it is 1.20 and 1.24.
+By the \emph{road} to a word we mean the gates a team would take to it: in every
+layer, the 22 where one more spike helps the word most. A \emph{quiet road} is
+chosen in the same way, but only from gates that send nothing at first. At each of
+ten places we took six words, two from each of three stretches of the model's own
+ranking, taught the model one of them up to 100 times, and counted the spikes on
+all six roads.
 
-Equal traffic here also means about equal teaching, however, since 200 lessons at
-0.1 add up to about as much as 60 at 0.3. To tell which of the two does the harm,
-we gave the same gates as many lessons at 0.3, but moved their weights in a new
-random direction each time, so that the lessons did not add up. After 200 of them
-a gate sends 1.6 spikes per word rather than 17.4, and surprise is 1.11 bits rather
-than 2.17. All three seeds still write English. Most of the harm therefore comes
-not from how much is taught but from lessons that agree with each other, and those
-are the ones that fill a route with traffic.
+They do, a little (Table~\ref{tab:route}). Before any lesson the road to an
+unusual word is slightly quieter than the others. Then a hundred lessons take a
+word ranked below the thousandth from a chance of a few in a million to 97\%. Its
+road goes from 0.98 spikes per gate to 1.14, while the other roads hardly change,
+and its quiet road from none to 0.25. Most of that last rise is not the word's own,
+however. Gates picked for sending nothing can only send more, and the quiet roads to
+the other words, which nobody taught, end at 0.21. Nor is it special to unusual
+words, since the roads to likely ones fill just as much.
+
+So the model learns the word long before its road is busy. A lesson moves nearly
+all of the model's weights by a little, and the word becomes likelier through all of
+those changes together. Even the model's whole traffic grows by only about 6\%. A
+hundred lessons on one word after one text is also far more than a race gives,
+where each run is on a new text.
 
 \subsection{Do collisions protect the model?}
 
 \begin{table}[t]
   \centering
   \small
-  \caption{Everyone on the twenty routes of Figure~\ref{fig:route}, when each
-    spike in the way costs a racer $c$ times as long as a clear gate takes. Time is
-    counted in runs through clear gates. \emph{Last run} is how long a run on these
-    routes takes by the end of the 200 words. \emph{In the same time} is where the
-    model stands once the words have taken as long as 200 do with no penalty.
-    Surprise is in bits per character, against 1.07 before the first race. Mean
-    \textpm{} standard deviation over three seeds, at learning rate 0.3.}
-  \label{tab:held}
-  \begin{tabular}{lrrrrr}
-    \toprule
-    & \multicolumn{3}{c}{After 200 words} & \multicolumn{2}{c}{In the same time} \\
-    $c$ & Surprise & Last run & Time & Words & Surprise \\
-    \midrule
-    \rows{held}
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-The idea asks for a network that resists. If the spikes on a busy route slow down
-whoever runs into them, then those who crowd a route pay for it themselves, and
-nobody has to police anything. We ran the races again with such a penalty.
-
-Where everyone takes the same routes, it slows the harm down
-(Table~\ref{tab:held}). What holds the racers up is the spikes their own lessons
-have put there. At a penalty of 1, a run on these routes ends up 14 times as long
-as a clear one, and only 82 words get written in the time that 200 take with
-nothing in the way. Surprise is then 1.25 bits rather than 2.17. At the largest
-penalty it is 29 words and 1.09 bits, hardly above the start.
-
-Given the time to write all 200 words, they do much of the harm all the same. The
-routes fill up together, so the quickest of them is slow as well, every word waits
-for it, and at any penalty at least two thirds of the runs are finished. Surprise
-then ends between 1.56 and 1.88 bits. At the largest penalty the 200 words take 35
-times as long as with no penalty.
-
-\begin{table}[t]
-  \centering
-  \small
-  \caption{Surprise, in bits per character, after 160 words of a team beside 300
-    aimless racers, when each spike in the way costs $c$ times as long as a clear
-    gate. The teams are those of Table~\ref{tab:wear}, and win half of the words or
-    a tenth of them while spikes cost nothing. The \emph{blind} one wins half, and
-    does not see the traffic. Mean \textpm{} standard deviation over six seeds.}
+  \caption{Surprise, in bits per character, after 160 words, when each spike in the
+    way costs a racer $c$ times as long as a clear gate takes. The crowd is
+    everyone, arriving at words by the model's odds. The teams race beside it, and
+    win half of the words while spikes cost nothing. The \emph{blind} one does not
+    see the traffic. Mean \textpm{} standard deviation over three seeds for the
+    crowd alone, and six for the teams.}
   \label{tab:collisions}
-  \setlength{\tabcolsep}{3.4pt}
-  \begin{tabular}{lrrrrr}
+  \begin{tabular}{lrrrr}
     \toprule
-    & \multicolumn{3}{c}{New-word team} & \multicolumn{2}{c}{Favorites} \\
-    $c$ & Half & A tenth & Blind & Half & A tenth \\
+    & & \multicolumn{2}{c}{New-word team} & \\
+    $c$ & Crowd alone & Sees & Blind & Favorites \\
     \midrule
     \rows{collisions}
     \bottomrule
   \end{tabular}
 \end{table}
 
-A team is another matter, and first of all a crowd around it does not protect the
-model. With 300 aimless racers beside it and nothing to slow anybody down, either
-team leaves the model at least as badly off as it did alone
-(Tables~\ref{tab:wear} and~\ref{tab:collisions}), and it makes no clear difference
-whether it wins half of the words or a tenth. The harm is in the lessons, and it
-gives about as many of those either way.
+The idea asks for a network that resists. If the spikes on a busy road slow down
+whoever runs into them, nobody has to police anything. We ran the races again with
+such a penalty.
 
-Collisions wear a team down but do not stop it. At the largest penalty surprise
-ends between 1.49 and 2.28, rather than around 2.9 with no penalty, and 22 of the
-24 models still go on from the opening phrase in digits or repeated words. A team
-can choose among 36,864 gates, and finds ones that help and have few spikes in the
-way. At the largest penalty, where a single spike takes as long as ten clear gates,
-the new-word team's runs still last only one and a half words, and it gives 44,000
-lessons where it gave 64,000. The crowd, which is less choosy about its gates, is
-held up more, so the team even wins more often: 102 words out of 160, against 81.
+It does hold the crowd back (Table~\ref{tab:collisions}). At the largest penalty
+300 racers finish so few runs that they give 10,700 lessons rather than 29,300, and
+surprise ends at 1.11.
+
+A team that sees the traffic is hardly slowed at all. It can choose among 36,864
+gates, and finds ones that help and have few spikes in the way. At the largest
+penalty, where a single spike takes as long as ten clear gates, the new-word team
+still gives 3,365 lessons, against 3,520 with nothing in the way. The crowd is less
+choosy about its gates and is held up more, so the team even wins more often: 118
+words out of 160, against 86. Surprise ends between 1.29 and 1.43 at every penalty,
+in no particular order. The team with favorite words gets the model to say them at
+any penalty too.
 
 What the team sees is what saves it. One that picks its gates as if there were no
-traffic does as much harm as the others at the two smaller penalties, but at the
-larger two surprise ends at 1.43 and 1.23. Its runs then last 3.3 and 10.4 words,
-and at the largest penalty it gives only about 6,500 lessons.
-
-\subsection{What if every run makes its route busier?}
-
-\begin{table}[t]
-  \centering
-  \small
-  \caption{Surprise, in bits per character, after 160 words, with lessons that
-    go the way the racers pushed (\emph{either way}) and with ones that only add
-    traffic (\emph{only add}). The penalty $c$ is that of
-    Table~\ref{tab:collisions}. Both teams race beside the crowd, and win half
-    of the words while spikes cost nothing. Mean \textpm{} standard deviation
-    over three seeds for the crowd without a team, and six for the teams.}
-  \label{tab:busier}
-  \setlength{\tabcolsep}{3.4pt}
-  \begin{tabular}{lrrrrrr}
-    \toprule
-    & \multicolumn{2}{c}{Crowd alone} & \multicolumn{2}{c}{New-word team} & \multicolumn{2}{c}{Favorites} \\
-    $c$ & Either way & Only add & Either way & Only add & Either way & Only add \\
-    \midrule
-    \rows{busier}
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-In the races so far, a team's routes do not fill up the way the game promises.
-The new-word team that sees the traffic does come back to its gates: at least
-85\% of its spikes land where it has put one before. But half of those push the
-other way than its last one there, since the gate that should send more for one
-word should send less for another, and one lesson undoes the other. With no
-penalty, the gates it has used 20 times or more go from 0.8 spikes on the opening
-phrase to 1.6.
-
-With lessons that only add traffic, as in the demo, gates used that often go from
-0.7 spikes to 7.9. Where spikes cost nothing, that is far worse for the model
-(Table~\ref{tab:busier}). Surprise reaches 9.9 bits with the new-word team and 6.6
-with the favorite words. What the twelve models write, six for each team, is
-markup, jumbles of symbols or one word over and over.
-
-Here collisions do much of what the idea asks of them. The higher the penalty,
-the less harm either team does, down to 2.5 and 2.3 bits at the largest, because
-the team leaves the gates it has filled. The new-word team ends up with 75 gates
-used 50 times or more, where it had 353, and spreads its spikes over 12,000
-gates rather than 8,200. It gives 38,000 lessons instead of 64,000. The crowd
-without a team ends at 1.09 bits rather than 1.26.
-
-A team still ruins the model, however. At the largest penalty all twelve write
-one word or symbol over and over, and are no better off than with lessons that
-go either way.
+traffic does less harm the higher the penalty. At the largest its runs last almost
+twelve words each, it gives 318 lessons, and the model ends up hardly worse than
+with the crowd alone.
 
 \subsection{Does a busy route slow the demo's racers down?}
 
