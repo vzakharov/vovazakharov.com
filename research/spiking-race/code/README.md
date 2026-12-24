@@ -72,7 +72,10 @@ pnpm shoot:tsim
 retakes the pictures in `../shots`. Finally, `pnpm content:tex vova` rebuilds
 what the site serves of the paper.
 
-`words.py` is no measurement. It writes the word list the demo races for.
+`words.py` and `paths.py` are no measurements. They write what the demo races
+through: the words, then the neurons, spikes and wires for every sentence those
+make, with the lessons taught on the way. The second takes about half an hour,
+and is run again whenever the first changes the words.
 
 ## Reading the results
 

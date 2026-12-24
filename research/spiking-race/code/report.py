@@ -191,10 +191,6 @@ def bots():
     for taste in tastes:
         found = pick(exp="bots", taste=taste, traffic=1)
         print(f"{taste}: {sum(r['waited'] for r in found) / sum(r['seconds'] for r in found):.0%} of the time spent waiting")
-        for skill in (1, 0.5, 0):
-            # Only the words every race got to: the quicker races alone go further.
-            words = zip(*(r["each"] for r in pick(exp="bots", taste=taste, skill=skill, traffic=1)))
-            print(f"{taste}, jumps over {skill:.0%}: seconds for each word {[round(mean(w)) for w in words]}")
 
 
 for part in (quality, traffic, roads, steering, wear, route, collisions, bots):
