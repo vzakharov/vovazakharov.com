@@ -12,7 +12,7 @@
 
 import { execFile } from 'node:child_process';
 
-import { errorClass } from '@/kernel/shared/lib/error-class';
+import { asError, errorClass } from '@/kernel/shared/lib/error-class';
 
 type HeadlessRun = {
   chromium: string;
@@ -64,10 +64,7 @@ async function attempt({
           return;
         }
 
-        // `ExecFileException` is an `Error` by shape and not by construction,
-        // so it is rewrapped for callers that expect a real one. Its message
-        // already carries the command line and Chromium's stderr.
-        reject(new Error(error.message, { cause: error }));
+        reject(asError(error));
       },
     );
   });
