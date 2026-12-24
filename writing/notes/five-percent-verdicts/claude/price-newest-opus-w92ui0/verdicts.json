@@ -24,6 +24,18 @@
       "about": "Try both ways of picking with all three groups of teachers, reword the claim",
       "verdict": 0.8,
       "why": "Taken whole, with a \"yes if you think it's worth it\": the operator left the worth of the extra runs to the agent, being wary of more experiments, and did not argue with the finding."
+    },
+    {
+      "comment": 5045814999,
+      "about": "Judge a defense by surprise and by how sure the model is of a team's words",
+      "verdict": 0.8,
+      "why": "Taken whole, in one answer with the other optional proposal: \"would you agree? if yes, let's do\". The operator left the judgment to the agent and did not argue with the frame."
+    },
+    {
+      "comment": 5045815011,
+      "about": "Measure whether a looping sentence shows in the traffic instead of guessing",
+      "verdict": 0.8,
+      "why": "Taken whole, in one answer with the other optional proposal: \"would you agree? if yes, let's do\". The operator left the judgment to the agent and did not argue with the frame."
     }
   ]
 }

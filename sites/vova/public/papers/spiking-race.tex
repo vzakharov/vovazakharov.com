@@ -643,6 +643,7 @@ One team, favorite words & 22 & 20~\textpm~8 & 1.12~\textpm~0.02 & \ldots{}you y
 One team, a new word every time & 22 & 152~\textpm~8 & 1.49~\textpm~0.18 & \ldots{}is one of my favourite \\
 \addlinespace \multicolumn{5}{l}{\emph{Learning rate a third of that}} \\
 Everyone who finishes & 183 & 21~\textpm~3 & 1.08~\textpm~0.00 & \ldots{}that I've been waiting for \\
+One team, favorite words & 22 & 23~\textpm~2 & 1.08~\textpm~0.01 & \ldots{}you you you you you you you \\
 One team, a new word every time & 22 & 159~\textpm~1 & 1.14~\textpm~0.05 & \ldots{}to say that I love this \\
 
     \bottomrule
@@ -690,8 +691,10 @@ themselves: ``just come through just come through''. At a third of the learning
 rate it reaches 1.14, and the model still writes sentences. If the team keeps to
 twenty favorite words, the model learns to say them unasked. By the end it gives
 them over 99\% of its odds after the opening phrase, and answers it with ``you you
-you''. Yet its surprise at ordinary text is only 1.12. A model can be taught to say
-one thing in one place, and write about everything else nearly as well as before.
+you''. Yet its surprise at ordinary text is only 1.12. At a third of the learning
+rate surprise stops at 1.08, and the favorites still get 97\% of the odds. A model
+can be taught to say one thing in one place, and write about everything else nearly
+as well as before.
 
 \subsection{Does the road to a word fill up?}
 
@@ -960,9 +963,15 @@ lean the same way are also what being taught something true looks like. So while
 the crowd and the teams race, teach the model something useful as well, such as a
 book it has never read. The yardstick is plain slow learning. Lower the learning
 rate until the model learns the book no better than it does under the rule, and see
-which of the two the racers have harmed less. It will be hard to beat: in our runs,
-three times as many lessons at a third of the rate did about a third of the harm,
-or less.
+which of the two the racers have harmed less.
+
+Judge the harm by two numbers: surprise, and how sure the model has become of a
+team's favorite words, which surprise hardly notices. By the first, slow learning
+will be hard to beat. In our runs, three times as many lessons at a third of the
+rate raised surprise less than half as much, whichever of three kinds of teacher
+gave them. By the second it only bought time. After 20 words the favorites had
+45\% of the odds instead of 98\%, but after as hard a push in all they had 97\%
+instead of 98.5\%.
 
 \paragraph{Can racers make the model better?}
 The opposite question is whether racers could improve the model knowing only what
@@ -970,14 +979,20 @@ a racer knows: the crossroads at every neuron, the traffic and the races they
 remember, and nothing of what the words at the end of the track mean. That cannot
 teach the model anything it does not know. It might still teach it to say its best
 more often, if what the network does after a word tells more about that word than
-the model knew when it picked it. AlphaZero learned its games from their rules and its own play alone.
-Looking ahead made it play better than its instinct did, and it trained the
-instinct on what the lookahead found \citep{silver2018}. Language models get better
-at reasoning problems by answering each one many times and training on the answer
-they gave most often \citep{huang2023}. A racer's lookahead is memory of what the
-network did next. A sentence that goes round in circles should show from inside as
-the same traffic coming back word after word, where an ordinary one brings new
-traffic with every word.
+the model knew when it picked it. AlphaZero learned its games from their rules and
+its own play alone. Looking ahead made it play better than its instinct did, and it
+trained the instinct on what the lookahead found \citep{silver2018}. Language models
+get better at reasoning problems by answering each one many times and training on
+the answer they gave most often \citep{huang2023}.
+
+A racer's lookahead is memory of what the network did next, and a sentence that
+goes round in circles does show there: the same traffic keeps coming back. We had
+the crowd that picks evenly and the new-word team ruin three models each, let all
+six go on by themselves from the opening phrase, and compared the spikes the gates
+sent for each word with those for every earlier one. The closest match had a cosine
+similarity of 0.96 to 0.99, averaged over the last 20 of 40 words, where 1 would be
+the same traffic again. In ordinary text that the same models read, it was 0.32 to
+0.53. This counts every gate, though, and one racer sees only a few of them.
 
 The trap is the model's own taste. Text chosen for being likely ends up repeating
 itself \citep{holtzman2020}, and the likelier a word is, the more wires lead to it.
