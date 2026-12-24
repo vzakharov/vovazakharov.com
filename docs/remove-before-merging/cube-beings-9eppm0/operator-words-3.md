@@ -382,3 +382,9 @@ And, on "revenant" as the exact word for an avenger:
 
 > how big a blast radius will it be to change avengers to revenants across the
 > codebase?
+
+On my saying that they walk through his own rooms while he is out, and that I
+would keep it so, "otherwise any friend's room would be a free shelter":
+
+> the second part yes, but I don't understand why they have to be allowed to
+> walk inside mine at all
