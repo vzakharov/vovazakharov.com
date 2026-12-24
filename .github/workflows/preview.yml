@@ -61,7 +61,7 @@ jobs:
       - name: Build
         env:
           NEXT_PUBLIC_CUBE_BACKEND: ${{ vars.CUBE_BACKEND_PREVIEW_URL }}
-          NEXT_PUBLIC_CUBE_ROOMS: ${{ vars.CUBE_ROOMS || 'words' }}
+          NEXT_PUBLIC_CUBE_ROOMS: ${{ vars.CUBE_ROOMS || 'numbers' }}
         run: |
           [ "$SITE" != vova ] || : "${NEXT_PUBLIC_CUBE_BACKEND:?set the repo variable CUBE_BACKEND_PREVIEW_URL to the address of the preview Worker}"
           pnpm build "$SITE"

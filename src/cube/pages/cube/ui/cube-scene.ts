@@ -29,6 +29,7 @@ import { FIRST_ROOM, inEyeRoom, standsIn } from '../lib/eye-room';
 import { litFrom } from '../lib/firelight';
 import { OUTSIDE_LENS, type OutsideLens } from '../lib/outside-lens';
 import { airAt } from '../lib/palette';
+import { widerOf } from '../lib/pushed-doors';
 import { shaderOf } from '../lib/shader';
 import type { HandLit } from '../lib/uniforms';
 import { isCovered } from './covered';
@@ -70,6 +71,8 @@ export function mountCube(
   let pose = start;
   let taken: InRoomOf | null = null;
   let moving: readonly Quad[] = [];
+  /** The door the body holds open, and the one the eye sees open: that, or one a being has thrown. */
+  let ownDoor: Ajar | null = null;
   let door: Ajar | null = null;
   /** The door the play hook's last call holds open. */
   let stagedDoor: Ajar | null = null;
@@ -265,7 +268,8 @@ export function mountCube(
       portalNear: search.near,
     });
     ({ pose, taken, moving } = next);
-    door = next.door ?? stagedDoor;
+    ownDoor = next.door ?? stagedDoor;
+    door = widerOf(ownDoor, next.pushed ?? null);
     handLight = next.handLight ?? stagedLight;
     taken ??= stagedTaken;
     hookedState = { ladderGone };
@@ -324,6 +328,7 @@ export function mountCube(
       await firstFrame.promise;
       pose = next;
       stagedDoor = held;
+      ownDoor = held;
       door = held;
       stagedLight = lit;
       handLight = lit;
@@ -357,7 +362,8 @@ export function mountCube(
         pose,
         across,
         reach,
-        opened: door,
+        opened: ownDoor,
+        ajar: door,
         epochMs: now(),
         walkers: others?.positions,
       };

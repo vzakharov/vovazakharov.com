@@ -258,3 +258,35 @@ On 24 December, after more play and the draft PR:
 > P.S. oh, and "sins to atone" should be "sins to atone for", right? going forward, tell me if the copy I suggest in the game has to be improved, i'm not a native English speaker.
 
 > oh; in inventory, each matchbox should show the count of matches inside
+
+> oh, and let's get back to numeric room numbers
+
+> oh, and there was this bug. could be that I'm seeing rooms that an avenger has
+> seen?
+
+(With a screenshot of the map: north of the rooms he had been in, a piece of
+wall by itself with an orange doorway in it, and no room on either side.)
+
+> oh, and let's introduce a "teleportation tax" (2x the price of moving to a
+> different room) whenever a (signed-up) player arrives at a location they
+> couldn't possible arrive at by normal walking/moving through holes/portal.
+> I.e., if I click "back", or just enter a url I know or have bookmarked. If I
+> don't have enough money, I can do that for free, so there should be no
+> "prevention" mechanism
+
+> > in plain words: a checker makes sure our code folders stay tidy. It wants the
+> > file that decides where mannequins and showers are at a given moment moved
+> > into a folder of its own. It can't move, because its neighbours use it and
+> > separate folders there aren't allowed to use each other.
+>
+> I didn't ask in plain words. I came up with MASD so I know how it works :) who's
+> using whom? if it's about that "just this part of this slice is used, move it
+> out" -- then most likely the answer is yes, the rule has to be rethought. if
+> it's another thing, let's think
+>
+> one more request: previews of rooms in the picker must show the view _out_ of
+> the room, not inside it
+>
+> oh, and what currently happens if a buy a room at a moment a hunting avenger is
+> within that room (say, it follows me, I stop at the far side of the room so it
+> can't attack, it approaches within that room, I buy it)?

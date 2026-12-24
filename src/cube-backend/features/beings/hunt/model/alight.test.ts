@@ -25,7 +25,7 @@ describe('a mannequin set alight', () => {
   });
 
   it('finds water and whoever lit it from any floor, each choice within its budget, and waits for a step of theirs', () => {
-    for (const n of [2, 6, 20, 30]) {
+    for (const n of [6, 9, 20, 30]) {
       const across = 1n << BigInt(n - 1);
       const room = { n, x: 7919n ** 8n % across, y: 6271n ** 8n % across };
       const stage = staged([], () => false);
