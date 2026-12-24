@@ -2,8 +2,6 @@ import type { Seeded, WithId } from '@/kernel/shared/typings';
 
 import { clamp01, lerp, ramp } from '@/scene/shared/lib/ease';
 
-import { pathHash } from '@/dice/shared/roll';
-
 import {
   type Being,
   FIRST_AUDIBLE_FLOOR,
@@ -17,7 +15,6 @@ import { themeOf } from '@/cube/entities/theme';
 import {
   type EyeRaised,
   type GroundPose,
-  planted,
   type Pose,
   type Room,
   roomAt,
@@ -35,14 +32,14 @@ import { WALK_STRIDE } from '@/cube/features/player';
 import type { Gaited, Living, SoundCue } from '@/cube/features/sound';
 
 import { heardAt } from './earshot';
+import { plantedWord } from './planted-word';
 import { EARSHOT } from './watching';
 
 /** Interpolate over one send interval. Steps and room changes go out immediately. */
 export const MOVE_MS = 100;
-const word = pathHash(planted.seed);
 
 /** The seed of all that is the own of the body told of as `id`: its voice, its burns. */
-export const seedOf = (id: string): number => word(id);
+export const seedOf = (id: string): number => plantedWord(id);
 
 export type Visitor = Room & Location;
 
@@ -83,7 +80,7 @@ export function footfall(
     strength,
     footing,
     scale: scale * side,
-    seed: word(key),
+    seed: plantedWord(key),
     from: { ...from, roomsAway: distance },
     loud: across ? 0.32 : 0.55,
     spatial: {
@@ -212,6 +209,19 @@ export function moved(
     walked: walking(last, distance, now, step),
     being,
   };
+}
+
+/** Keeps in `tracks` the body a word of the world is about, now `at` where it says. */
+export function keepTrack(
+  tracks: Map<string, Track>,
+  { id, step, being }: Presence,
+  at: Visitor,
+): void {
+  const individual = being && { ...being, seed: seedOf(id) };
+  tracks.set(
+    id,
+    moved(tracks.get(id), at, performance.now(), { step, being: individual }),
+  );
 }
 
 /** Where a player is, whoever's eye it is. */

@@ -1,7 +1,7 @@
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import type { NearPortals } from '@/cube/features/happenings';
 
-import { moved, seedOf, type Track, visitorAt } from '../lib/visitors';
+import { keepTrack, type Track, visitorAt } from '../lib/visitors';
 import type { Rooms } from '../lib/watching';
 import { bodiesDrawn, type InView } from './bodies-drawn';
 import type { World } from './world';
@@ -17,19 +17,10 @@ export function filmed(world: World) {
   let epoch = world.epoch();
   /** The rooms the world knows to be shown. */
   let asked: Rooms | null = null;
-  const stop = world.onPresence(({ id, pose, step, being: told }) => {
-    if (pose === null) {
-      tracks.delete(id);
-      return;
-    }
-    const being = told && { ...told, seed: seedOf(id) };
-    tracks.set(
-      id,
-      moved(tracks.get(id), visitorAt(pose), performance.now(), {
-        step,
-        being,
-      }),
-    );
+  const stop = world.onPresence((presence) => {
+    const { id, pose } = presence;
+    if (pose === null) tracks.delete(id);
+    else keepTrack(tracks, presence, visitorAt(pose));
   });
   return {
     /** The beings in `view` on prepared `floors`, and their fires; the first of a new view waits for word of them. */

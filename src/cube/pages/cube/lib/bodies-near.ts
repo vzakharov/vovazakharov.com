@@ -1,9 +1,5 @@
-import { pathHash } from '@/dice/shared/roll';
-
 import { themeOf } from '@/cube/entities/theme';
 import {
-  isRoom,
-  planted,
   type Pose,
   type Room,
   roomKey,
@@ -15,9 +11,9 @@ import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
 import type { HeardBeing, HeardShower } from '@/cube/features/sound';
 
 import { reachOf } from './earshot';
+import { plantedWord } from './planted-word';
 import { type Body, seedOf } from './visitors';
-
-const word = pathHash(planted.seed);
+import { around } from './watching';
 
 /** How far up a body its voice is, as a share of its eye's height. */
 const MOUTH = 0.95;
@@ -56,16 +52,13 @@ export type ShowersNear = (
 export function showersNear(settingAt: (room: Room) => Setting): ShowersNear {
   let looked = '';
   let running: Array<{ room: Room; foot: Vec3; until: number }> = [];
-  const look = ({ n, x, y }: Room, now: number): void => {
-    running = [];
-    for (let dx = -SHOWERS_WITHIN; dx <= SHOWERS_WITHIN; dx += 1) {
-      for (let dy = -SHOWERS_WITHIN; dy <= SHOWERS_WITHIN; dy += 1) {
-        const room = { n, x: x + BigInt(dx), y: y + BigInt(dy) };
-        if (!isRoom(n, room.x, room.y)) continue;
-        const shower = showerIn(settingAt(room), n, now);
-        if (shower !== null) running.push({ room, ...shower });
-      }
-    }
+  const look = (at: Room, now: number): void => {
+    const near = new Map<string, Room>();
+    around(near, at, SHOWERS_WITHIN);
+    running = [...near.values()].flatMap((room) => {
+      const shower = showerIn(settingAt(room), room.n, now);
+      return shower === null ? [] : [{ room, ...shower }];
+    });
   };
   return (ear, bodies, now) => {
     if (ear.n !== SHOWER_FLOOR) return [];
@@ -79,7 +72,7 @@ export function showersNear(settingAt: (room: Room) => Setting): ShowersNear {
       .filter(({ until }) => now < until)
       .map(({ room, foot: [u, up, v] }) => ({
         id: roomKey(room),
-        seed: word(`shower/${roomKey(room)}`),
+        seed: plantedWord(`shower/${roomKey(room)}`),
         from: reachOf(plantedWalls, ear, {
           room,
           at: [u, up + SPLASHES_AT, v],

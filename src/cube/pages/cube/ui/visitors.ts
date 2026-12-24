@@ -25,11 +25,10 @@ import {
   type Caught,
   caught,
   footfall,
+  keepTrack,
   MOVE_MS,
-  moved,
   offTo,
   onFloor,
-  seedOf,
   standing,
   type Track,
   visitorAt,
@@ -113,17 +112,16 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
     else doors.set(id, kept);
   };
 
-  const follow = ({ id, pose, step, being: told }: Presence): void => {
-    swing(id, told?.doors ?? []);
+  const follow = (presence: Presence): void => {
+    const { id, pose, step, being } = presence;
+    swing(id, being?.doors ?? []);
     if (pose === null || ear === null) {
       tracks.delete(id);
       return;
     }
     const at = visitorAt(pose);
-    const being = told && { ...told, seed: seedOf(id) };
     if (isTracked(ear, at, being !== undefined)) {
-      const now = performance.now();
-      tracks.set(id, moved(tracks.get(id), at, now, { step, being }));
+      keepTrack(tracks, presence, at);
     } else {
       tracks.delete(id);
     }

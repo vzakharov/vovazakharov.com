@@ -1,14 +1,11 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose } from '@/kernel/shared/typings';
 
-import { pathHash } from '@/dice/shared/roll';
-
 import { LADDER_MATERIAL, type Sound } from '@/cube/shared/lib/acoustics';
 import { clockAt } from '@/cube/shared/lib/clock';
 import { themeOf } from '@/cube/entities/theme';
 import {
   isOutside,
-  planted,
   type Pose,
   type Room,
   roomKey,
@@ -37,6 +34,7 @@ import {
 
 import { beingsHeard, showersNear } from '../lib/bodies-near';
 import { FIRST_ROOM } from '../lib/eye-room';
+import { plantedWord } from '../lib/planted-word';
 import type { Body } from '../lib/visitors';
 import { rolledTraits } from './cube-mesh';
 import type { Heard } from './going-on';
@@ -81,8 +79,6 @@ const UNRINGS_IN = 0.02;
 
 /** The rooms are out of earshot of the island. */
 const NO_BODIES = { beings: [], showers: [] };
-
-const word = pathHash(planted.seed);
 
 /** How the place an eye is in sounds, and the body's size in it. */
 function placeOf(at: Whereabouts): { sound: Sound; scale: number } {
@@ -150,7 +146,7 @@ export function hear(
   const phone = telephone({
     scape,
     settingAt,
-    word,
+    word: plantedWord,
     nameOf,
     rate: VOICE_RATE,
     clack: () => {
@@ -243,7 +239,7 @@ export function hear(
         const letGo = scape.cue(
           {
             kind: cue,
-            seed: word(key),
+            seed: plantedWord(key),
             from: bearingOf(pose, pose.yaw, at),
             loud: loudness,
           },
@@ -257,7 +253,7 @@ export function hear(
           showers: showers(
             pose,
             bodies.map(({ at }) => at),
-            nowMs / 1000,
+            now,
           ),
           struckAt,
         },

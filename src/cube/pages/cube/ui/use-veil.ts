@@ -21,7 +21,10 @@ const COMING_OFF = {
   seen: 'lifting',
 } as const;
 
-const isOff = (veiled: Veiling['veiled']): boolean =>
+/** Whether nothing is over the page to stay: it is bare, or its dark is coming off. */
+export const isOff = (
+  veiled: Veiling['veiled'],
+): veiled is 'clearing' | 'lifting' | null =>
   veiled === null || veiled === 'clearing' || veiled === 'lifting';
 
 /** What the page is under as it opens; a script's page under nothing, its frames being all it is for. */

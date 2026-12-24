@@ -90,21 +90,10 @@
 
 // The sign's hint, under the crosshair's place, letting pointers through.
 .hint {
-  position: fixed;
+  @include lines.line;
+
   bottom: 18%;
-  left: 50%;
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  margin: 0;
-  transform: translateX(-50%);
-  color: rgb(255 255 255 / 92%);
-  text-align: center;
-  font:
-    600 15px / 1.4 system-ui,
-    sans-serif;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
-  pointer-events: none;
-  user-select: none;
+  font-size: 15px;
 }
 
 // With a matchbox in the hands, under them.

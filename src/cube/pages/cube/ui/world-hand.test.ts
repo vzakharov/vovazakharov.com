@@ -196,7 +196,7 @@ function handOf(link: Partial<WorldLink>) {
 
 /** The line a hand shows with a match `over` a fresh one held up in it, at `aim`. */
 const lineWith = (
-  over: Partial<NonNullable<Player['match']>>,
+  over: Partial<InHand>,
   aim: Aim | null = null,
   target: Vec3 | null = null,
 ) => {

@@ -2,14 +2,13 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { setTimeout as pause } from 'node:timers/promises';
 
-import { pathHash } from '@/dice/shared/roll';
-
 import type { Rendering } from '@/cube/shared/lib/rendering';
 import { arrivedOn, planted, settingOf, traits } from '@/cube/entities/world';
 import { phoneIn } from '@/cube/features/happenings';
 import { plantedWalls, standingAt } from '@/cube/features/player';
 import { callFor } from '@/cube/features/voice';
 
+import { plantedWord } from '../lib/planted-word';
 import { telephone } from './telephone';
 
 const rolled = traits(planted.seed);
@@ -48,10 +47,7 @@ type InstalledOptions = {
 };
 
 /** A telephone a body beside the phone may answer, and what is heard of it. */
-function installed({
-  name = null,
-  word = pathHash(planted.seed),
-}: InstalledOptions = {}) {
+function installed({ name = null, word = plantedWord }: InstalledOptions = {}) {
   const heard: string[] = [];
   const calls: Rendering[] = [];
   const line = telephone({

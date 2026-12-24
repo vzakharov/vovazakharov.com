@@ -7,6 +7,7 @@ import {
   type Signed,
 } from '@/cube/entities/world';
 
+import type { Denials } from './use-asked';
 import { usePurchase } from './use-purchase';
 
 /** `offer` as it now stands: its room may have been sold while it is open. */
@@ -24,7 +25,7 @@ function standing(offer: Signed, lots: Lots): Signed {
  */
 export function useOffer(
   lots: Lots,
-  denials: Parameters<typeof usePurchase>[0],
+  denials: Denials,
   hold: (still: boolean) => void,
 ) {
   const [pressed, setPressed] = useState<Signed | null>(null);

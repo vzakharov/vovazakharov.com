@@ -13,6 +13,7 @@ import { shaderOf } from '../lib/shader';
 import { stillAsked } from '../lib/still-asked';
 import { build, type Building } from './cube-mesh';
 import { filmed } from './filmed';
+import { fitCanvas, pixelsOf } from './fit-canvas';
 import { CCTV_FOV, FOOTAGE_DETAIL, FOOTAGE_EVERY, tear } from './footage';
 import {
   floorsFor,
@@ -55,22 +56,13 @@ export type RoomPictures = CanDispose & {
   hang: (canvas: HTMLCanvasElement, take: Take, isLive: boolean) => () => void;
 };
 
-/** The pixels of the screen `canvas` takes. */
-const pixelsOf = ({ clientWidth, clientHeight }: HTMLCanvasElement) => {
-  const ratio = globalThis.devicePixelRatio;
-  return {
-    width: Math.max(1, Math.round(clientWidth * ratio)),
-    height: Math.max(1, Math.round(clientHeight * ratio)),
-  };
-};
-
 /**
- * Pictures of rooms and of what goes on there by itself, no player in any and
- * beings, as `world` tells of them, in the live one alone, all drawn by one renderer, one of them a
- * frame, and copied out to each one's canvas; the rooms are built one at a
- * time, the live one first. Those out of view are not drawn. For a player who
- * asks for no motion the live one's camera rests, and it is drawn once in
- * `STILL_EVERY`. Null in a browser with no WebGPU.
+ * Pictures of rooms and of what goes on there by itself: no player in any, and
+ * beings, as `world` tells of them, in the live one alone. One renderer draws
+ * them all, one a frame, and each is copied out to its canvas; the rooms are
+ * built one at a time, the live one first. Those out of view are not drawn.
+ * For a player who asks for no motion the live one's camera rests, and it is
+ * drawn once in `STILL_EVERY`. Null in a browser with no WebGPU.
  */
 export async function openRoomPictures(
   { copy, lots, onError }: Building,
@@ -168,12 +160,10 @@ export async function openRoomPictures(
       outdoors: null,
       ...clock,
     });
-    const { width, height } = pixelsOf(canvas);
-    if (canvas.width !== width) canvas.width = width;
-    if (canvas.height !== height) canvas.height = height;
+    fitCanvas(canvas);
     context.imageSmoothingQuality = 'high';
     // In the task that drew it, before the page takes the frame away.
-    context.drawImage(drawnOn, 0, 0, width, height);
+    context.drawImage(drawnOn, 0, 0, canvas.width, canvas.height);
     if (isMoving) tear(context, epochMs);
     canvas.dataset['drawn'] = '';
     picture.drawn = search.near(pose) === undefined ? 'early' : 'whole';

@@ -8,10 +8,9 @@ $paper: #e8d6a4;
   color: #2c1612;
 }
 
-// A line told near the top.
-@mixin told {
+// A line across the middle, how high up being its own to say.
+@mixin line {
   position: fixed;
-  top: 18%;
   left: 50%;
   width: max-content;
   max-width: calc(100vw - 32px);
@@ -25,6 +24,13 @@ $paper: #e8d6a4;
   text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
   pointer-events: none;
   user-select: none;
+}
+
+// A line told near the top.
+@mixin told {
+  @include line;
+
+  top: 18%;
 }
 
 // The keyframes of what shows for as long as it takes to read.

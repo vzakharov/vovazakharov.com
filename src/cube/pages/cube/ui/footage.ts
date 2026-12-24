@@ -1,6 +1,6 @@
-import { pathHash, roll, rollWith } from '@/dice/shared/roll';
+import { roll, rollWith } from '@/dice/shared/roll';
 
-import { planted } from '@/cube/entities/world';
+import { plantedWord } from '../lib/planted-word';
 
 /** How much a camera sees from top to bottom, in radians: more than an eye does. */
 export const CCTV_FOV = (84 * Math.PI) / 180;
@@ -29,7 +29,7 @@ const Footage = roll.struct({
   ),
 });
 
-const { tears } = rollWith(Footage, pathHash(planted.seed));
+const { tears } = rollWith(Footage, plantedWord);
 
 /** The tear footage has at `epochMs`; null most of the time. */
 export function tornAt(epochMs: number) {

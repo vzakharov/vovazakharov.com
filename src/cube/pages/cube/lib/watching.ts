@@ -15,8 +15,8 @@ export type Rooms = ReadonlyMap<string, Room>;
 /** Within how many room sides a footstep is heard. */
 export const EARSHOT = 3;
 
-/** All rooms within reach of any point of a square of width `span`. */
-function around(
+/** Adds to `rooms` all within reach of any point of a square of width `span`. */
+export function around(
   rooms: Map<string, Room>,
   { n, x, y }: Room,
   reach: number,
