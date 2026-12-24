@@ -31,7 +31,8 @@ import {
   migratedDb,
   type Old,
 } from '@/cube-backend/shared/sql/index.test-only';
-import type { Beings, Lit, Reach } from '@/cube-backend/features/beings';
+import type { Beings, Lit } from '@/cube-backend/features/beings';
+import type { Reach } from '@/cube-backend/features/beings/index.no-browser';
 
 import { World } from './world';
 

@@ -4,7 +4,8 @@ import { it } from 'node:test';
 import { roomKey } from '@/cube/entities/world';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
-import { beingsIn, sensed } from '@/cube-backend/features/beings';
+import { sensed } from '@/cube-backend/features/beings';
+import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
 
 import { idOf, mannequinOn, standing } from './world.test-kit';
 

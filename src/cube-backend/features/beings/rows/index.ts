@@ -1,1 +1,1 @@
-export { type Rows, rowsIn } from './model/rows';
+export type { Rows } from './model/rows';

@@ -27,7 +27,8 @@ import {
   type ServerLedger,
 } from '@/cube-backend/entities/ledger';
 import { Rooms } from '@/cube-backend/entities/presence';
-import type { Beings, Reach } from '@/cube-backend/features/beings';
+import type { Beings } from '@/cube-backend/features/beings';
+import type { Reach } from '@/cube-backend/features/beings/index.no-browser';
 
 import type { Serving } from '../api/answer';
 import { isKept, taxed } from './arriving';

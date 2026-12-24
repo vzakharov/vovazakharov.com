@@ -4,7 +4,8 @@ import { it } from 'node:test';
 import { type Room, TELEPORT_TAX } from '@/cube/entities/world';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
-import { type Beings, beingsIn, sensed } from '@/cube-backend/features/beings';
+import { type Beings, sensed } from '@/cube-backend/features/beings';
+import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
 
 import {
   FIRST_GIFT,

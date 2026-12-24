@@ -15,7 +15,8 @@ import { lyingIn, welcomeIn } from '@/cube/features/decor';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
 import { errorFields, logger } from '@/cube-backend/shared/log';
-import { beingsIn, sensed } from '@/cube-backend/features/beings';
+import { sensed } from '@/cube-backend/features/beings';
+import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
 
 import { PREVIEW, RETIRED_MARKS, RETIRED_PATH } from './asked';
 import migrations from './migrations/migrations';
