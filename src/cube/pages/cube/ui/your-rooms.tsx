@@ -23,7 +23,7 @@ import { calledAs } from '../lib/room-called';
 import type { Start } from '../lib/start';
 import { cover } from './covered';
 import { Cubles } from './cubles-mark';
-import type { RoomPictures } from './room-pictures';
+import { openRoomPictures, type RoomPictures } from './room-pictures';
 import { SpentLine, type WithTold } from './spent-line';
 import { type Denials, useAsked } from './use-asked';
 import { useTold, world } from './use-world';
@@ -57,8 +57,8 @@ const lots = (): Lots => ({
 });
 
 /**
- * The pictures of the rooms, opened once their code has come: null until then,
- * and `none` in a browser that draws none.
+ * The pictures of the rooms: null until they are opened, and `none` in a
+ * browser that draws none.
  */
 function usePictures(
   copy: YourRoomsProps['offer'],
@@ -70,19 +70,19 @@ function usePictures(
   useEffect(() => {
     let opened: RoomPictures | null = null;
     let isLeft = false;
-    import('./room-pictures')
-      .then(({ openRoomPictures }) => {
-        if (isLeft) return;
-        opened = openRoomPictures({
-          copy,
-          ...pick(world, 'altered'),
-          lots,
-          onError: setFailure,
-          onUnsupported: () => {
-            setPictures('none');
-          },
-        });
-        setPictures(opened);
+    openRoomPictures({
+      copy,
+      ...pick(world, 'altered'),
+      lots,
+      onError: setFailure,
+    })
+      .then((pictured) => {
+        if (isLeft) {
+          pictured?.dispose();
+          return;
+        }
+        opened = pictured;
+        setPictures(pictured ?? 'none');
       })
       .catch(setFailure);
     return () => {

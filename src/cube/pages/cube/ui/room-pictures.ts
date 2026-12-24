@@ -59,20 +59,20 @@ const lookingRound = (pose: Pose, seconds: number): Pose => ({
  * Live pictures of rooms, of what goes on there by itself and nobody in it,
  * all drawn by one renderer, one of them a frame in turn, and copied out to
  * each one's canvas. Those out of view are not drawn. For a player who asks for
- * no motion each is drawn once.
+ * no motion each is drawn once. Null in a browser with no WebGPU.
  */
-export function openRoomPictures({
+export async function openRoomPictures({
   copy,
   lots,
   altered,
   onError,
-  onUnsupported,
-}: Depicting): RoomPictures {
+}: Depicting): Promise<RoomPictures | null> {
   const drawnOn = document.createElement('canvas');
+  const renderer = await createRenderer(drawnOn, shaderOf, onError);
+  if (renderer === null) return null;
   const still = stillAsked();
   const pictures = new Set<Picture>();
   const search = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
-  let renderer: Renderer | null = null;
   let isDisposed = false;
   let frame = 0;
 
@@ -160,7 +160,6 @@ export function openRoomPictures({
   /** The next picture due, the one drawn last going to the back of the queue. */
   const tick = (): void => {
     frame = requestAnimationFrame(tick);
-    if (renderer === null) return;
     for (const picture of pictures) {
       const { isInView, staged, isBuilding, isTaken } = picture;
       if (!isInView) continue;
@@ -178,20 +177,7 @@ export function openRoomPictures({
     }
   };
 
-  createRenderer(drawnOn, shaderOf, onError)
-    .then((created) => {
-      if (isDisposed) {
-        created?.dispose();
-        return;
-      }
-      if (created === null) {
-        onUnsupported();
-        return;
-      }
-      renderer = created;
-      frame = requestAnimationFrame(tick);
-    })
-    .catch(onError);
+  frame = requestAnimationFrame(tick);
 
   return {
     hang: (canvas, pose) => {
@@ -218,7 +204,7 @@ export function openRoomPictures({
       search.dispose();
       for (const { staged } of pictures) staged?.dispose();
       pictures.clear();
-      renderer?.dispose();
+      renderer.dispose();
     },
   };
 }

@@ -62,11 +62,7 @@ type FrameHook = (pose: Pose, seconds: number, known: Known) => Frame;
 export type WithOffHook = { offHook: () => Room | null };
 
 /** What any picture of the rooms is drawn from. */
-export type Depicting = Building &
-  WithAltered & {
-    /** Hears that the browser has no WebGPU; nothing is drawn then. */
-    onUnsupported: () => void;
-  };
+export type Depicting = Building & WithAltered;
 
 /** `onError` hears a device lost or a build that threw. */
 export type CubeOptions = Depicting &
@@ -75,6 +71,8 @@ export type CubeOptions = Depicting &
   Clocked & {
     start: Pose;
     onFrame: FrameHook;
+    /** Hears that the browser has no WebGPU; nothing is drawn then. */
+    onUnsupported: () => void;
     /**
      * Every frame, what the rooms in view are sounding at its instant, and
      * where the eye drawn is: the outside eye when it is outside.
