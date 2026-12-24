@@ -185,3 +185,8 @@ Of a picture of the old rule, taken to compare, where four crowd into one room:
 
 > this does not seem to be the closest room -- remember, we're measuring walking
 > distance, not crow-flies one
+
+Of the picture of the rule at its work, five about a room of theirs, one coming
+from the west and three waiting north, east and south:
+
+> without knowing context, this seems to be the best example so far
