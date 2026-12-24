@@ -114,6 +114,31 @@ which of the two the racers have harmed less. It will be hard to beat: in our ru
 three times as many lessons at a third of the rate did about a third of the harm,
 or less.
 
+\paragraph{Can racers make the model better?}
+The opposite question is whether racers could improve the model, knowing only what
+a racer knows: the track, the words on offer and the races they remember, with no
+text to copy and no answers to check against. That cannot teach the model anything
+it does not know. It might still teach it to say its best more often, if the model
+can tell a good sentence better than it can write one. AlphaZero learned its games
+from their rules and its own play alone. Looking ahead made it play better than its
+instinct did, and it trained the instinct on what the lookahead found
+\citep{silver2018}. Language models get better at reasoning problems by answering
+each one many times and training on the answer they gave most often
+\citep{huang2023}. A racer's lookahead is memory: which words at this point have led
+to sentences that held together, and which to ones that went round in circles.
+
+The trap is the model's own taste. Text chosen for being likely ends up repeating
+itself \citep{holtzman2020}, so teaching the model what it finds likeliest may well
+end in ``all all all all'' too. A racer needs another sense of what is good. It might
+arrive at words about as surprising as the model expects at that point, as the
+words of people's writing tend to be \citep{meister2023}. It might take words the
+network reaches with little fighting inside it, where plus and minus spikes do not
+cancel at every gate. Or it might keep teaching the model what it said before the
+races wore it down. Our runs give one fixed point: arriving at words as often as the
+model finds them likely changes little, and picking more evenly than that ruins the
+model. Arriving at the likeliest words more often than that has not been tried. The
+judge, as before, is surprise at ordinary text, which no racer sees.
+
 \paragraph{How far does a team have to see?}
 Collisions stopped only a team that could not see the traffic. Try one that sees
 a layer or two ahead, as a player does.
@@ -175,7 +200,9 @@ it, spikes as moving obstacles, a resistance that comes from the network's own
 traffic, neurons as ferries, and jumping. It was also the author who asked that a
 run teach its word by ordinary training, whatever spikes it rode, who guessed that
 the quiet roads to an unusual word would then fill up, who wanted a network that
-resists by rules of its own, and who thought of propaganda on seeing the results.
+resists by rules of its own, who asked whether racers could make the model better
+knowing only what a racer knows, and who thought of propaganda on seeing the
+results.
 Claude proposed other rules, such as catching in your wake the spikes you jump
 over. It also designed, wrote and ran the experiments, wrote the demo, drew the
 figures, searched the literature and drafted the text. The author played the demo,
