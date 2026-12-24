@@ -243,6 +243,18 @@ His words of 24 December, built by the lead:
   the shared clock for whoever stands under it. `?no_cctv` shows the view out of
   the room and takes the cameras down. A picture alone, with nothing in the
   world where it is taken from, was beaten on his word.
+- **No two avengers of one player in one look of theirs**, his idea to be rid of
+  packs. The one nearest comes as before, and another takes its place only when
+  half a room nearer. Each of the rest goes to the room nearest to the player on
+  foot that none other has taken and that no look takes in along with another of
+  them, and looks again whenever another has set out. One the player comes upon
+  needs 1.2 seconds before it lunges, time to turn and run. The page to try it
+  on, real floors from above: https://claude.ai/artifact/WR7DQ1gBz2HinTQrjZoMsz
+  (`pnpm artifact:hide-and-seek`). Beaten:
+  - a side given to each, on his word: down each arm of a crossroad, ahead and
+    behind in a corridor, all come out of the one rule;
+  - out of sight altogether, built first: it left one arm of a T manned;
+  - off the screen as it is this moment: four would queue behind one's back.
 - **The game's copy says the usual thing plainly**: "Loading", not a funny way
   to say so. Its humour is in what is true of the world, "Some doors are more
   equal than the others" being his measure.
@@ -259,23 +271,10 @@ His words of 24 December, built by the lead:
 
 So five sessions at once, and a builder may start subagents.
 
-| Package                 | Branch                          | Session                            | State                                   |
-| ----------------------- | ------------------------------- | ---------------------------------- | --------------------------------------- |
-| world, ledger           | `claude/cube-beings-world`      | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `c0d844900`; archived         |
-| brain, rehearsal        | `claude/cube-beings-brain`      | `session_016Z4TKmeT9R8NVbAvJTvmSb` | merged at `5168d6e2b`; session archived |
-| looks, death            | `claude/cube-beings-looks`      | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived   |
-| hands                   | `claude/cube-beings-hands`      | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived         |
-| sound                   | `claude/cube-beings-sound`      | `session_016Z4TKqBvaEqH62j69xb8qc` | merged at `b6c5b012e`; session archived |
-| matchboxes              | `claude/cube-beings-boxes`      | `session_016Z4TKpXDAjw8q9uwokudzo` | merged at `6ea4fdbdf`; session archived |
-| bought rooms on the map | `claude/cube-beings-bought-map` | a subagent of the lead's           | merged at `197dae0c5`                   |
-| cubles being spent      | `claude/cube-beings-spent`      | a subagent of the lead's           | merged at `01580afe8`                   |
-| refuge, the lit match   | `claude/cube-beings-brain`      | brain's                            | merged at `bf8849f9b`                   |
-| your rooms              | `claude/cube-beings-rooms`      | `session_016Z4TKp6iWNkAS7mPG2T87q` | merged at `487e2a5d9`; session archived |
-| sins                    | the lead's own                  | the lead                           | merged at `a1685670e`                   |
-| pack                    | `claude/cube-beings-pack`       | `session_016Z4TKnajghxTVqAZVssUTM` | merged at `4d2585f2d`; session archived |
-| finder                  | `claude/cube-beings-finder`     | its own                            | merged; session archived                |
-| keys, viewing           | `claude/cube-beings-keys`       | `session_016Z4TKmx4oea7S7F6W53xFH` | merged at `4d2585f2d`; session archived |
-| welcome, then tax       | `claude/cube-beings-welcome`    | `session_016Z4TKobWrES7QebEg51sLz` | merged at `20f4bed58`; session archived |
+Merged whole, their sessions archived, none running: `claude/cube-beings-` with
+`world`, `brain`, `looks`, `hands`, `sound`, `boxes`, `bought-map`, `spent`,
+`rooms`, `pack`, `finder`, `keys` and `welcome`. Sins and all that follows his
+words of 24 December are the lead's own.
 
 ## DRY notes
 
