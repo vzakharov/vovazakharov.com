@@ -62,7 +62,7 @@ All in the plan, § "Design" and § "Packages", with what each beat.
 - Preview slot 1 is dispatched after every visible push; the commit it serves is in `gh api repos/vzakharov/preview.vovazakharov.com/commits/gh-pages --jq .commit.message`.
 - The last full vet that passed was at `c10342a27`. The one before it, at `07161a3b8`, failed on `cv-pages` alone: Chrome printed no `/cv/cto/ru` there, once.
 - The small game's artifact, https://claude.ai/artifact/WR7DQ1gBz2HinTQrjZoMsz, is the site's page in one file: `pnpm artifact:hide-and-seek` builds it, and on the operator's word it is updated with every change to that page or to how avengers hunt, as the preview is.
-- One that hides now looks 40 rooms' walk about itself for a place, not 20 (`c10342a27`): the operator's round, `round-south.txt` beside this file, which only `c612504f0` can read, had nobody behind him. His word with it: seen on the way is no matter, only where one ends up is to be hidden.
+- One that hides now looks 40 rooms' walk about itself for a place, not 20 (`ce1c53a70`): the operator's round, `round-south.txt` beside this file, which only `c612504f0` can read, had nobody behind him. His word with it: seen on the way is no matter, only where one ends up is to be hidden.
 - The chain has been played live by the operator, to his death.
 - Estimate: 160.65 senior-hours, whole session.
 
