@@ -61,3 +61,5 @@ While the rename was being checked:
 
 (On the picture of the loose corner on the rink, floor 51: the block as it is,
 and the corner itself come away with its trim.)
+
+> maybe we don't need ammo on the map at all, and move scale back to bottom left?
