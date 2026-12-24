@@ -303,3 +303,7 @@ While I was measuring his round:
 >
 > but I didn't mean that I shouldn't be able to see them at all, I meant that
 > they should end up in a place that I don't see
+
+On "They now look 40 rooms out, which is about two minutes of their walking":
+
+> how far ahead do they look in the game?
