@@ -13,20 +13,22 @@ apart from its picture and tested. It keeps the name "demo" because TSIM
 proper will be a different game. Its neurons, spike counts, connections
 and lessons are recorded from the model for every sentence a race can
 write, so the wires show which strands each word has added and taken
-away. A race's number and the moves made in it give the same spikes on
-every screen, so a multiplayer server would have to send moves, never
-spikes. pnpm artifact:tsim packs the demo into one page.
+away, though most of those are whole spikes tipping over rather than
+anything learned. A race's number and the moves made in it give the same
+spikes on every screen, so a multiplayer server would have to send
+moves, never spikes. pnpm artifact:tsim packs the demo into one page.
 
 The paper, /papers/spiking-race, reruns the measurements on Gemma 3 270M
 and keeps every result with the code. A handful of well-placed extra
 spikes changes the next word, where ten thousand random ones do so in a
 third of cases. Every finished run teaches the model its word by one
-step of ordinary training, and what is taught matters more than how
-much: a crowd that follows the model's own odds leaves it writing
-sentences, and the same crowd picking evenly from the four likeliest
-words ruins it. The road to a word hardly fills up as the model learns
-the word. Collisions slow down a crowd, but not a team that sees the
-traffic. The conversations it came out of are published beside it.
+step of ordinary training. A crowd that follows the model's own odds
+leaves it writing sentences, and the same crowd, giving as many lessons,
+ruins it by picking evenly from the four likeliest words. The road to a
+word hardly fills up as the model learns the word. Collisions slow down
+a crowd, but not a team that sees the traffic. The figures read in gray
+as well as in color, and the conversations the paper came out of are
+published beside it.
 
 Two papers now share a preamble, plot style and table code, under
 research/shared, and vet checks every paper's tables against its log. A
