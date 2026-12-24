@@ -293,3 +293,13 @@ is free. He has drawn a way there in green, from the one that hides to the
 north-west, round the outside:
 
 > why did none of them go here?
+
+While I was measuring his round:
+
+> I suspect the reason might be that it needs to path through the light-red
+> square, and it says "One that hides, going from one hiding place to the next
+> as you move: the nearest free room you can’t see into together with another of
+> them"
+>
+> but I didn't mean that I shouldn't be able to see them at all, I meant that
+> they should end up in a place that I don't see
