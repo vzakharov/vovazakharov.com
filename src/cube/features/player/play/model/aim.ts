@@ -96,8 +96,9 @@ const offGaze = (pose: Pose, { u, v }: InRoom): number =>
 
 /**
  * What a press of the hand by a body at `pose` answers, of the pill it can
- * take, the find and the phone it can touch, the sign it can press and the closed doors it faces: the one nearest its gaze, a tie going in
- * that order; null where it reaches none.
+ * take, the find and the phone it can touch, the sign it can press and the
+ * closed doors it faces: the one nearest its gaze, a tie going in that order;
+ * null where it reaches none.
  */
 export function aimOf(
   pose: Pose,

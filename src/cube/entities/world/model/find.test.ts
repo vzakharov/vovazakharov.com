@@ -47,8 +47,11 @@ describe('pocketed', () => {
 
   it('refills an empty box once the others are full, and has it follow them', () => {
     const [first, second] = [box('9/0/0', 0), box('9/0/1', 0)];
-    // Filled when boxes held more.
-    const full = [box('9/0/2', MATCHBOX_HOLDS), box('9/0/3', 40)];
+    // A box with more in it than it holds is full too.
+    const full = [
+      box('9/0/2', MATCHBOX_HOLDS),
+      box('9/0/3', MATCHBOX_HOLDS + 1),
+    ];
     assert.deepEqual(pocketed([first, second, ...full], loose(1)), {
       matchboxes: [...full, box('9/0/0', 1), second],
       gained: 1,

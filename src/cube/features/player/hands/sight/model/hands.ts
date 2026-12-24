@@ -86,10 +86,10 @@ function inSight(player: Player, halfAcross: number): Quad[] {
  * hand that takes it, the pill in it once it is; taking a find, the hands
  * and the find; in a shrink's look, both, held before the eyes. With a
  * matchbox out, both, the box and its match, or the left and an empty box, on
- * their way down where the hands are wanted for any of those. Empty whenever they are out of
- * sight, but for a match they have thrown, in the frame of the room it was
- * thrown in. `halfAcross` is how much the screen shows to each side per unit
- * ahead: what is held up to be looked at stays on it.
+ * their way down where the hands are wanted for any of those. Empty whenever
+ * they are out of sight, but for a match they have thrown, in the frame of the
+ * room it was thrown in. `halfAcross` is how much the screen shows to each side
+ * per unit ahead: what is held up to be looked at stays on it.
  */
 export function handsOf(player: Player, halfAcross = Infinity): Quad[] {
   const { pose, thrown } = player;

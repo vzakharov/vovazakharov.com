@@ -15,8 +15,8 @@ import { box, forward, plus, type Quad, UP } from './quad';
 import type { Room } from './room';
 
 /**
- * The household box matches come in, in room sides of the floor it
- * lies on: 11 by 6.4 by 2.4 cm on floor 1.
+ * The household box matches come in, in room sides of the floor it lies on: 11
+ * by 6.4 by 2.4 cm on floor 1.
  */
 export const MATCHBOX = { long: 0.022, wide: 0.0128, tall: 0.0048 } as const;
 

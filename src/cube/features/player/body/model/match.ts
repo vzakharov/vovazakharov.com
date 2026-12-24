@@ -148,9 +148,9 @@ function asGuest(match: InHand, guest: string): InHand {
 /**
  * `match` as the hands have it once they hear `order`. The box in them goes
  * away, a match burning in the hand thrown first, and where another is ordered
- * that one is next; ordered again while it goes, it stays; the next one's
- * key pressed again calls that one off. A box to `view` comes up in between,
- * and goes at once for whichever is ordered meanwhile.
+ * that one is next; ordered again while it goes, it stays; the next one's key
+ * pressed again calls that one off. A box to `view` comes up in between, and
+ * goes at once for whichever is ordered meanwhile.
  */
 function ordered(was: InHand, order: MatchOrder): InHand {
   if (order === 'denied') return was;

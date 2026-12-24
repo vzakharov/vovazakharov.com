@@ -59,7 +59,7 @@ function aheadBy(elevation: number): number {
 /**
  * The match `was` as a body at `from` throws it, ahead and to its right, among
  * `walls`, `hole` being its room's: it comes down where a body walking there
- * would come to stand, so no wall is flown through and it lies clear of them all.
+ * would come to stand, so it flies through no wall and lies clear of them all.
  */
 export function letGoOf(
   was: InHand,

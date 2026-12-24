@@ -271,16 +271,16 @@ const flownOn = (
  * room's hole and shelf (null where it has none, or none known yet) and
  * `around` what else its room offers the hand.
  *
- * A press of the hand answers one thing, `aimOf`'s: a pill, a find, a sign — which is
- * the page's to open — or a door. A whole body using a pill it can take
- * reaches for it, and what follows is `taking`'s; the pill swallowed, it shrinks where it stands, to `SMALL` over
- * `SHRINK_TIME`, its feet rooted and its gaze the look's while that lasts.
- * Its shelf has a pill again as soon as it looks away from it.
- * Shrunk, it walks its floor at its own size; walking onto any hole it hops
- * in, falls `DROP` and lands a whole body of the floor below, its knees
- * giving for `LANDING_TIME`. A whole body walks over a hole. A standing body
- * that asks to go to a floor the cube has arrives on it that same frame, as
- * `arrivedOn` has it, keeping its gaze.
+ * A press of the hand answers one thing, `aimFor`'s: a pill, a find, a door,
+ * or a phone or a sign, which are the page's to answer. A whole body using a
+ * pill it can take reaches for it, and what follows is `taking`'s; the pill
+ * swallowed, it shrinks where it stands, to `SMALL` over `SHRINK_TIME`, its
+ * feet rooted and its gaze the look's while that lasts. Its shelf has a pill
+ * again as soon as it looks away from it. Shrunk, it walks its floor at its
+ * own size; walking onto any hole it hops in, falls `DROP` and lands a whole
+ * body of the floor below, its knees giving for `LANDING_TIME`. A whole body
+ * walks over a hole. A standing body that asks to go to a floor the cube has
+ * arrives on it that same frame, as `arrivedOn` has it, keeping its gaze.
  *
  * A standing body using the hand on a closed door opens it, and it swings
  * away from the body and shuts once it is out of reach, or once its wall
@@ -290,13 +290,13 @@ const flownOn = (
  * open behind the body in its place.
  *
  * A find is `foundAfter`'s: the body walks on while a hand takes it, looks it
- * over and pockets it, which any other press the hands answer cuts short, the
+ * over and pockets it. Any other press the hands answer cuts that short, the
  * find in the pocket from then.
  *
  * A match in the hands is `matchAfter`'s, and walks along, as a look at its
- * box does, which is cut short as a find's is. Firing strikes it,
- * and by `targetOf`'s mannequin puts it to them, `lighting`. One the hand lets
- * go of flies on from there as `thrownAfter` has it, whatever the body does.
+ * box does, cut short as a find's is. Firing strikes it, and by `targetOf`'s
+ * mannequin puts it to them, `lighting`. One the hand lets go of flies on from
+ * there as `thrownAfter` has it, whatever the body does.
  */
 export function play(
   was: Player,

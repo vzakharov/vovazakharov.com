@@ -29,9 +29,8 @@ import {
   SHOULDER,
 } from '../../hold';
 
-// Where a station has the pill and the way its palm faces are in the gaze's
-// own axes — ahead, to the right,
-// up — in room sides of a whole body, from the eye.
+// Where a station has the pill and the way its palm faces are in the gaze's own
+// axes — ahead, to the right, up — in room sides of a whole body, from the eye.
 
 /** Where the pill is held before the eyes, and at the mouth, under them. */
 const BEFORE_EYES: Vec3 = [0.062, 0.006, -0.014];

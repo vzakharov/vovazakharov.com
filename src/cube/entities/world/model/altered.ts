@@ -10,8 +10,8 @@ export type Altered = WithSold & {
   /** The rooms whose find somebody has taken. */
   taken: ReadonlySet<string>;
   /**
-   * The rooms no mannequin comes and goes in any more: to the beat of the one
-   * standing there for good, or null while it is out.
+   * The rooms whose mannequin somebody has set alight: to the beat of the one
+   * standing there for good since, or null while it is out.
    */
   mannequins: ReadonlyMap<string, number | null>;
 };

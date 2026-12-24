@@ -32,7 +32,8 @@ const HOP = 0.014;
 
 /**
  * How many half turns a match makes in the air, how far round it swings, in
- * radians, to lie across the way it came, and the share of both left for its hop.
+ * radians, to lie across the way it came, and the share of both left for its
+ * hop.
  */
 const HALF_TURNS = 3;
 const SWINGS = 1.1;

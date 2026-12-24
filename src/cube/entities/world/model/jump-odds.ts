@@ -24,9 +24,9 @@ function ledTo(h: number): Map<number, number> {
 
 /**
  * The odds that a portal of floor `n`, any of them at any minute, leads to
- * each floor it can: read off how the floors' families are dealt out, so
- * nothing is sampled. What is missing from 1 is the odds that it is shut or,
- * for a head, leads to its own floor.
+ * each floor it can, read off how the floors' families are dealt out. What is
+ * missing from 1 is the odds that it is shut or, for a head, leads to its own
+ * floor.
  */
 export function jumpOdds(n: number): ReadonlyMap<number, number> {
   const portals = Number(portalCount(n));
