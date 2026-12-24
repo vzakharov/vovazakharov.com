@@ -26,3 +26,8 @@ also picked the first of the six welcome labels there.
 > let's not use exponential notation after all. E.g. on floor 65 the smallest
 > scale is 100,000,000,000 -- which is readable (on 66 it would be twice as
 > large if I understand correctly) (use the decimal separators though)
+
+## 24 December, what a matchbox costs
+
+> do matchboxes cost the same as matches? should be proportionally (to their
+> probability) higher
