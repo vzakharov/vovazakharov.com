@@ -98,7 +98,8 @@ function stoodBy(stage: Stage, quarry: Location) {
   assert.ok(pose !== undefined);
   assert.equal(being?.state, 'hunting', 'faceless');
   const far = distance(pose, quarry);
-  assert.ok(far > 0.35 && far < LUNGE.from, `${far} off`);
+  // Nor does the first tenth of a second of a run take them out of its reach.
+  assert.ok(far > 0.35 && far + 0.1 * RUN_SPEED < LUNGE.from, `${far} off`);
   return pick(pose, 'room', 'u', 'v');
 }
 

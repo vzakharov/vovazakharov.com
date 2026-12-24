@@ -3,10 +3,11 @@ import { describe, it } from 'node:test';
 
 import { type Location, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 import { HALF_LOOK } from '@/cube/shared/lib/body';
-import { shortTurn } from '@/cube/shared/lib/turn';
+import { positiveTurn, shortTurn } from '@/cube/shared/lib/turn';
 import { roomAt, roomKey, seenFrom } from '@/cube/entities/world';
 
 import {
+  distance,
   endOf,
   headingTo,
   type Life,
@@ -43,6 +44,10 @@ function shownTo(quarry: Location, bodies: readonly Location[]): Location[] {
   const seen = seenBy(quarry);
   return bodies.filter(({ room }) => seen.has(room));
 }
+
+/** Which of four sides `heading` is nearest to pointing at. */
+const quarterOf = (heading: number): number =>
+  Math.round(positiveTurn(heading) / (Math.PI / 2)) % 4;
 
 /** The rooms within `most` rooms of walking from `room`, without going through `barred`, by key, and how many each is off. */
 function onFoot(
@@ -143,7 +148,7 @@ describe('several revenants of one player', () => {
     }
   });
 
-  it('go the long way round, seen or not, to the one side of them that is free', () => {
+  it('go the long way round, seen or not, for one to stand on each side of them', () => {
     const [x, y] = [307_724n, 355_023n];
     const quarry = standsIn({ n: 20, x, y }, 0.53, 0.45);
     // The rooms about a crossroad but for the one behind, 28 rooms' walk away.
@@ -162,10 +167,11 @@ describe('several revenants of one player', () => {
       ),
     );
     const stage = staged(pack);
-    const behind = roomKey({ n: 20, x, y: y + 1n });
-    const isBehind = ({ room }: Location): boolean => room === behind;
     const { now } = ticked(stage, NOW, NOW + 180_000);
-    assert.ok(placesAt(stage, now).some((body) => isBehind(body)));
+    const quarters = placesAt(stage, now)
+      .filter((body) => distance(body, quarry) < 1.5)
+      .map((body) => quarterOf(headingTo(quarry, body)));
+    assert.deepEqual(new Set(quarters), new Set([0, 1, 2, 3]));
   });
 
   it('keep off each other’s ways but where they may cross', () => {

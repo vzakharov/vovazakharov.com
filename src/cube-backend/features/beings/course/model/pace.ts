@@ -17,7 +17,7 @@ export const DOUSING = 12;
 
 export const LUNGE = {
   /** Room sides from its quarry, with at most one wall's opening between them, at which it goes. */
-  from: 1,
+  from: 0.6,
   /** How much longer than the straight line to its quarry its way may be for it to have it in sight. */
   straight: 1.15,
   /** The seconds a lunge lasts at most: past its reach is only one who went through a portal. */
@@ -37,9 +37,13 @@ export const STANDS_BY = {
   still: 0.5,
   /** Room sides of a step at the least; less is an address rounded, as whoever comes back by one stands. */
   step: 0.004,
-  /** Room sides from its quarry where it stands: the first of its own, by its berth, that has them in sight, or the `near`. */
-  far: [0.8, 0.55],
-  near: 0.45,
+  /**
+   * Room sides from its quarry where it stands: the first of its own, by its
+   * berth, that has them in sight, or the `near`. A run's first step away, a
+   * tenth of a second of it, is still in a lunge's reach from any of them.
+   */
+  far: [0.5, 0.42],
+  near: 0.38,
   /** The seconds it stands before it looks round unprompted. */
   stands: 86_400,
 } as const;
