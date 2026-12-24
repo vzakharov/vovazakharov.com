@@ -249,9 +249,9 @@ His words of 24 December, built by the lead:
   packs. The one nearest comes as before, and another takes its place only when
   half a room nearer. Each of the rest goes to the room nearest to the player on
   foot that none other has taken and that no look takes in along with another of
-  them, and looks again whenever another has set out. One the player comes upon
-  needs 1.2 seconds before it lunges, time to turn and run. The small game shows
-  it from above. Beaten:
+  them, up to 40 rooms' walk away and seen on the way or not, and looks again
+  whenever another has set out. One the player comes upon needs 1.2 seconds
+  before it lunges, time to turn and run. Beaten:
   - a side given to each, on his word: down each arm of a crossroad, ahead and
     behind in a corridor, all come out of the one rule;
   - out of sight altogether, built first: it left one arm of a T manned;

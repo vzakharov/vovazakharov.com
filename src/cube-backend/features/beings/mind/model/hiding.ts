@@ -167,27 +167,53 @@ export function isToMove(
   return isYielding && seenBy(senses, quarry.room).has(at.room);
 }
 
-/** Rooms of walking about its quarry within which one that hides looks for a room, and about itself. */
-const LOOKS = { near: 8, far: 20 } as const;
+/**
+ * Rooms of walking about its quarry within which one that hides looks for a
+ * room, and about itself: two minutes of its walk, as the way round to behind
+ * a quarry whose own room it may not cross is often a long one.
+ */
+const LOOKS = { near: 8, far: 40 } as const;
 
-/** The rooms longer that a way counts for each on it that shows it in one look with another. */
-const SHOWN = 2;
-
-/** The rooms within `most` of walking from `room`, without going through `barred`, by key, and how many steps lead to each. */
-function about(
-  senses: Senses,
-  room: string,
-  barred: readonly string[],
-  most: number,
-) {
-  const found = new Map<string, Met & { far: number }>();
+/** The rooms within `LOOKS.near` of walking from `room`, by key, and how many steps lead to each. */
+function about(senses: Senses, room: string): ReadonlyMap<string, number> {
+  const found = new Map<string, number>();
   let far = 0;
-  for (const ring of outward(senses, roomAt(room), barred)) {
-    for (const met of ring) found.set(roomKey(met.room), { ...met, far });
+  for (const ring of outward(senses, roomAt(room), [])) {
+    for (const met of ring) found.set(roomKey(met.room), far);
     far += 1;
-    if (far > most) break;
+    if (far > LOOKS.near) break;
   }
   return found;
+}
+
+/**
+ * The room nearest to a quarry, `near` being the rooms about them, that is a
+ * place to hide in, and to which a way leads from `from` through no room
+ * `barred`; of two as near, the one with the shorter way. What the quarry sees
+ * of the way is no matter: only where it ends is hidden.
+ */
+function placeFor(
+  senses: Senses,
+  from: string,
+  barred: readonly string[],
+  near: ReadonlyMap<string, number>,
+  isPlace: (room: string) => boolean,
+): Met | null {
+  const offs = [...near].flatMap(([key, off]) => (isPlace(key) ? [off] : []));
+  const least = Math.min(...offs);
+  let best: Met | null = null;
+  let nearest = Infinity;
+  let far = 0;
+  for (const ring of outward(senses, roomAt(from), barred)) {
+    for (const met of ring) {
+      const key = roomKey(met.room);
+      const off = near.get(key) ?? LOOKS.near + 1;
+      if (off < nearest && isPlace(key)) [best, nearest] = [met, off];
+    }
+    far += 1;
+    if (nearest <= least || far > LOOKS.far) break;
+  }
+  return best;
 }
 
 /**
@@ -260,19 +286,16 @@ function hidingBy(
   const pack = packOf(life, others);
   const isShown = shownIn(life, going, quarry, pack);
   const taken = new Set(pack.map((other) => endsAt(other).room));
-  const near = about(senses, quarry.room, [], LOOKS.near);
-  const [best] = [...about(senses, at.room, [quarry.room, ...ways], LOOKS.far)]
-    .flatMap(([key, met]) => {
-      if (isShown(key) || taken.has(key)) return [];
-      const off = near.get(key)?.far ?? LOOKS.near + 1;
-      const steps = wayToMet(met);
-      const shows = steps.filter((step) => isShown(roomKey(roomBeyond(step))));
-      const walk = steps.length + SHOWN * shows.length;
-      return [{ key, steps, off, walk }];
-    })
-    .toSorted((a, b) => a.off - b.off || a.walk - b.walk);
+  const near = about(senses, quarry.room);
+  const best = placeFor(
+    senses,
+    at.room,
+    [quarry.room, ...ways],
+    near,
+    (room) => !taken.has(room) && !isShown(room),
+  );
   const isShownHere = isShown(at.room);
-  if (!isShownHere && (best === undefined || best.off > LOOKS.near)) {
+  if (!isShownHere && (best === null || !near.has(roomKey(best.room)))) {
     const comes = coming(
       life,
       going,
@@ -283,15 +306,16 @@ function hidingBy(
     );
     if (comes !== null) return comes;
   }
-  if (best === undefined && isShownHere) return null;
-  if (best === undefined || best.key === at.room) {
+  if (best === null && isShownHere) return null;
+  if (best === null || roomKey(best.room) === at.room) {
     const stands = isWary(life, sets)
       ? (life.burns - sets) / 1000
       : STANDS_BY.stands;
     return standing(at, sets, stands, headingTo(at, quarry));
   }
   const sidesPerSecond = isShownHere ? PACE.lit : going.sidesPerSecond;
-  return along({ ...going, sidesPerSecond }, best.steps, ROOM_MIDDLE).course;
+  return along({ ...going, sidesPerSecond }, wayToMet(best), ROOM_MIDDLE)
+    .course;
 }
 
 /** The seconds one that others' ways hold up stands before it looks for a way again. */
