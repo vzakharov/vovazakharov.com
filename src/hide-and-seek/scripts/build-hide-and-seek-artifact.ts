@@ -18,24 +18,19 @@ import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 const SOURCES = path.join(import.meta.dirname, 'artifact');
 const OUT = path.resolve(REPO_ROOT, process.argv[2] ?? 'tmp/hide-and-seek');
 
-/** What Next hands a page and esbuild does not: its font, which `index.html` links, and nothing in place of `server-only`. */
-const STANDS_IN: Readonly<Record<string, string>> = {
-  'next/font/google': "export const Gabarito = () => ({ className: '' });",
-  'server-only': '',
-};
+/** What stands in for the font Next hands a page, which `index.html` links. */
+const NO_FONT = "export const Gabarito = () => ({ className: '' });";
 
 /** Reads what the page imports as Next does. */
 const asNext: Plugin = {
   name: 'as-next',
   setup(context) {
     const namespace = 'stands-in';
-    context.onResolve(
-      { filter: /^(next\/font\/google|server-only)$/ },
-      (at) => ({ ...pick(at, 'path'), namespace }),
-    );
-    context.onLoad({ filter: /./, namespace }, (at) => ({
-      contents: STANDS_IN[at.path] ?? '',
+    context.onResolve({ filter: /^next\/font\/google$/ }, (at) => ({
+      ...pick(at, 'path'),
+      namespace,
     }));
+    context.onLoad({ filter: /./, namespace }, () => ({ contents: NO_FONT }));
     context.onLoad({ filter: /\.module\.scss$/ }, async (at) => ({
       contents: (await compileAsync(at.path)).css,
       loader: 'local-css',

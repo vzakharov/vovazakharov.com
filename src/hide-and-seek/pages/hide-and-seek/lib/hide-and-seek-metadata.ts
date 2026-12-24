@@ -1,3 +1,5 @@
+import 'server-only';
+
 import { constructMetadata } from '@/kernel/shared/seo/index.server-only';
 
 import COPY from '../config/messages/en.json';
