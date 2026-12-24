@@ -42,7 +42,14 @@ export {
 } from './model/doorway';
 export { eastKind, type Opened, openingsOf } from './model/doorways';
 export { chargeFor, type Find, type Left, pocketed } from './model/find';
-export { descend, DROP, eyeInFrame, type Placed, placed } from './model/frame';
+export {
+  descend,
+  DROP,
+  type Eastward,
+  eyeInFrame,
+  type Placed,
+  placed,
+} from './model/frame';
 export { faces, HOLE_SIDE } from './model/geometry';
 export { firstPortal, hintFacets, hintsSeen } from './model/hint';
 export {

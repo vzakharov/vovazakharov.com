@@ -8,8 +8,11 @@ import type { Room } from './room';
 /** A room's side in the eye's frame, in the eye room's sides. */
 type Sided = { roomSide: number };
 
+/** So far each way along a floor, in room sides or shares of a stride. */
+export type Eastward = { east: number; south: number };
+
 /** A room's footprint in the eye's frame: its north-west corner and side. */
-export type Footprint = Sided & { east: number; south: number };
+export type Footprint = Sided & Eastward;
 
 /**
  * The eye's frame: floor `n`'s room sides, origin at the north-west corner of

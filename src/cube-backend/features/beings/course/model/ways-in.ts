@@ -1,4 +1,5 @@
 import {
+  type InRoomOf,
   isPortal,
   isRoom,
   opens,
@@ -33,7 +34,7 @@ export function stepsFrom({ walls, rolled }: Senses, room: Room): Passing[] {
 }
 
 /** A room met searching outward from another: the step into it, from the room met before it; null for the first. */
-export type Met = { room: Room; came: { by: Passing; from: Met } | null };
+export type Met = InRoomOf & { came: { by: Passing; from: Met } | null };
 
 /** The rooms `from` can be walked to from without going through the room `barred`, by how few steps: itself, then ring by ring. */
 export function* outward(
