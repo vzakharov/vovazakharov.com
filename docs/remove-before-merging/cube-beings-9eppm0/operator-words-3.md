@@ -325,3 +325,8 @@ going round behind its upper and its lower edge:
 
 > let's make the "view box" animation simpler: slightly here-there (not an
 > "eight")
+
+While that was on its way:
+
+> one more thing: when you light up a mannequin, it seems you are looking
+> diagonally down, is that so, if yes then why/
