@@ -27,6 +27,7 @@ export function IslandCanvas({ label }: Labeled) {
   const [failure, setFailure] = useState<Error | null>(null);
   const [hint, setHint] = useState<HintShowing | undefined>();
   const [panel, setPanel] = useState<Panel | null>(null);
+  const [rate, setRate] = useState<string | null>(null);
   const [look, setLook] = useState<Look>('plain');
   /** The scene's `stepLook` once mounted, and never under play, whose frames must not carry the button. */
   const [stepLook, setStepLook] = useState<(() => void) | null>(null);
@@ -59,11 +60,13 @@ export function IslandCanvas({ label }: Labeled) {
       if (next.pose !== undefined) scene.placeAt(next.pose);
     };
     globalThis.addEventListener('hashchange', onHashChange);
-    const uninstallDiagnostics = installDiagnostics(scene, element, setPanel);
+    const uninstallDiagnostics = play
+      ? null
+      : installDiagnostics(scene, element, setPanel, setRate);
     const uninstallPlay = play ? installPlayHook(scene) : null;
     return () => {
       globalThis.removeEventListener('hashchange', onHashChange);
-      uninstallDiagnostics();
+      uninstallDiagnostics?.();
       uninstallPlay?.();
       setStepLook(null);
       scene.dispose();
@@ -99,6 +102,7 @@ export function IslandCanvas({ label }: Labeled) {
         )}
       </output>
       {panel === null ? null : <DiagnosticsPanel {...panel} />}
+      {rate === null ? null : <p className={classes['frameRate']}>{rate}</p>}
       {stepLook === null ? null : (
         <LookButton {...{ look }} onStep={stepLook} />
       )}

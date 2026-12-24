@@ -1,5 +1,5 @@
 name: Island flight
-run-name: Island flight · ${{ inputs.mode }}
+run-name: Island flight · ${{ inputs.mode }}${{ inputs.ref && format(' · {0}', inputs.ref) }}
 
 on:
   workflow_dispatch:
@@ -16,11 +16,16 @@ on:
         options: [auto, container, vm]
         default: auto
         required: false
-
-# The launcher runs with secrets. Keep its preview ref fixed here,
-# independent of dispatch inputs.
-env:
-  ISLAND_PREVIEW_REF: 'refs/heads/codex/island-flight'
+      height:
+        description: Picture height, at up to 60 fps. 1440 takes about three times the traffic.
+        type: choice
+        options: ['720', '1440']
+        default: '720'
+        required: false
+      ref:
+        description: Branch, tag or full commit SHA to fly. Empty flies main. Its code runs with the flight's secrets.
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -35,15 +40,12 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.mode == 'validate'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - &island-preview
-        name: Use the Island branch while the backend is absent
-        if: hashFiles('src/island-backend/**') == ''
+      # An empty ref is the one this run was dispatched from, which the flight
+      # job holds to main. This file always comes from there, whatever ref says.
+      - &island-checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ env.ISLAND_PREVIEW_REF }}
+          ref: ${{ inputs.ref }}
           persist-credentials: false
       - &island-revision
         name: Record the Island revision
@@ -57,8 +59,8 @@ jobs:
           pnpm stream:island --build
           pnpm exec wrangler deploy --name island-flights --config backends/island/wrangler.jsonc --dry-run
           node --import tsx --test \
-            src/island-backend/scripts/*.test.ts \
-            src/island-backend/app/api/lease.test.ts \
+            'src/backend/**/*.test.ts' \
+            'src/island-backend/**/*.test.ts' \
             src/island/features/flight/model/stats.test.ts \
             src/island/pages/guest/model/commands.test.ts \
             src/island/pages/island/model/remote-eye.test.ts \
@@ -91,22 +93,20 @@ jobs:
         run: |
           created=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
           test -n "$created" && test "$(( $(date +%s) - $(date -d "$created" +%s) ))" -lt 300
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - *island-preview
+      - *island-checkout
       - *island-revision
       - uses: ./.github/actions/setup-toolchain
       - name: Build and test the launcher before using credentials
         run: |
           pnpm stream:island --build
-          node --import tsx --test src/island-backend/app/api/lease.test.ts src/island-backend/scripts/*.test.ts
+          node --import tsx --test 'src/backend/**/*.test.ts' 'src/island-backend/**/*.test.ts'
           bash -n src/island-backend/scripts/desktop.sh
           bash -n src/island-backend/scripts/container.sh
       - name: Prepare Island and email the private link when ready
         env:
           FLIGHT_MODE: ${{ inputs.mode }}
           FLIGHT_HOST: ${{ inputs.host || 'auto' }}
+          FLIGHT_HEIGHT: ${{ inputs.height || '720' }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ISLAND_EMAIL_TOKEN: ${{ secrets.ISLAND_EMAIL_TOKEN }}

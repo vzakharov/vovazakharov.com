@@ -45,7 +45,7 @@ export function errorFields(
 }
 
 /** The header carrying the ray ID from the Worker to its Durable Objects. */
-const RAY_HEADER = 'X-Cube-Ray';
+const RAY_HEADER = 'X-Worker-Ray';
 
 /**
  * The ray ID Cloudflare gave the request that reached the Worker: its own

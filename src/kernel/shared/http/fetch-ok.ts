@@ -1,4 +1,6 @@
-import { withCause } from './error-class';
+import type { z } from 'zod';
+
+import { withCause } from '../lib/error-class';
 
 /** The error a fetch fails with, its class naming what was being fetched. */
 export type FetchFailure = new (
@@ -28,4 +30,23 @@ export async function fetchOk(
   }
 
   return response;
+}
+
+/**
+ * The JSON `url` answers with, parsed by `schema`: `fetchOk`, rejecting with
+ * `Failure` also where the body is not JSON or not the shape asked for.
+ */
+export async function fetchParsed<T>(
+  url: string,
+  schema: z.ZodType<T>,
+  Failure: FetchFailure,
+  init?: RequestInit,
+): Promise<T> {
+  const response = await fetchOk(url, Failure, init);
+
+  try {
+    return schema.parse(await response.json());
+  } catch (error) {
+    throw new Failure(`${url} answered something unexpected`, withCause(error));
+  }
 }
