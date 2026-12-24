@@ -174,7 +174,9 @@ is merged; what each was asked for is in this file at `b21bc6608`.
   is what it waits for. A tenth of the room's price was beaten by the operator:
   the top floors' prices are not for travelling there.
 - **pack** — avengers, alight or put out, do not horde. A portal one has picked
-  is nobody else's until it is gone through; two after the same player come by
+  is the next one's three seconds after it is gone through, and that is waited
+  for: shut to all others, it sent four of five elsewhere for minutes, and a
+  player's own portal looked barred to them. Two after one player come by
   different ways and stand by on different sides; from a match they back off in
   different directions. And no holes, nor floors above 6.
 - **keys** — firing on Space; `V` to look at the box in the hands, which is also

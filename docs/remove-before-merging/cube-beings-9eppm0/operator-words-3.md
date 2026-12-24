@@ -257,3 +257,28 @@ On the portals, once they led somewhere on that page:
 Of a picture of that page's map, the box in its corner covering two rooms:
 
 > the legend part could be smaller
+
+Of the words in that box:
+
+> not quite understand what "x coming, y waiting" means; looked like all were
+> coming
+
+Told that they mostly come through his portal, one at a time:
+
+> also, is it intended that they do not go through the same portal as me? i don't
+> think i ever requested this
+
+Of a picture of the small game with nobody near him:
+
+> what do the light purple (or whatever that color's called) squares represent?
+
+On being told that he had asked for one portal to be one avenger's at a time:
+
+> hmm, I asked that they do not go through the same portal two times in a row;
+> where exactly did I request for them not to use ones _I_ went through?
+
+Of the small game's first line, "A real floor of the game from above, and the
+server's own avengers":
+
+> "the server's own avengers" means these actually come from cloudflare, not
+> calculated here in the browser?

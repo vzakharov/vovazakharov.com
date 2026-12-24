@@ -20,21 +20,30 @@ import {
   type WayIn,
   waysIn,
 } from '../../course';
-import type { Free } from '../../jumps';
+import type { FreeFrom } from '../../jumps';
 import { along, COURSE_ROOMS, type Going } from './ways';
 
 /** Where the course of `life` leaves it. */
 export const endsAt = ({ plan: { course } }: Life): Location =>
   sampled(course, endOf(course));
 
-/** Whether a portal is one that no other being is on its way to: whoever picks one has it till it is through or thinks better of it. */
-export function isFree({ others }: Going): Free {
-  const taken = others.flatMap(({ plan: { next } }) =>
-    next.do === 'through' ? [next.door] : [],
+/** Milliseconds between one being and the next through one portal. */
+const FOLLOWS_MS = 3000;
+
+/** When a portal is there for one more being: whoever picks one has it till it is through or thinks better of it, and the next comes a while after. */
+export function freeFrom({ others }: Going): FreeFrom {
+  const taken = others.flatMap(({ plan: { course, next } }) =>
+    next.do === 'through' ? [{ ...next.door, goes: endOf(course) }] : [],
   );
   return (wall) =>
-    !taken.some(
-      ({ room, isEast }) => isEast === wall.isEast && room === roomKey(wall),
+    Math.max(
+      0,
+      ...taken
+        .filter(
+          ({ room, isEast }) =>
+            isEast === wall.isEast && room === roomKey(wall),
+        )
+        .map(({ goes }) => goes + FOLLOWS_MS),
     );
 }
 

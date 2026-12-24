@@ -2,7 +2,7 @@ export {
   bestJump,
   doorNear,
   type Errand,
-  type Free,
+  type FreeFrom,
   type Jump,
   type Leaving,
 } from './model/jumps';

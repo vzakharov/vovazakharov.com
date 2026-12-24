@@ -39,7 +39,7 @@ import { bestJump, doorNear, type Errand, type Leaving } from '../../jumps';
 import { shyOf, warily } from './from-match';
 import { hiding } from './hiding';
 import { outsideOf } from './outside';
-import { hasBather, isFree, wayTo } from './pack';
+import { freeFrom, hasBather, wayTo } from './pack';
 import { closingIn } from './standing-by';
 import { comeOut, throughDoor } from './through-door';
 import { waterNear } from './water';
@@ -123,7 +123,7 @@ function fleeing(life: Life, going: Going): Choice {
     const { course, whole } = walkTo(going, water.room, water);
     return { course, next: whole ? { do: 'douse' } : { do: 'look' } };
   }
-  const jump = bestJump(rolled, here, sets, isFree(going), {
+  const jump = bestJump(rolled, here, sets, freeFrom(going), {
     sought: showerFloor,
     sidesPerSecond: PACE.lit,
     left: (_, room) => (room.n === showerFloor ? TO_WATER : null),
@@ -186,7 +186,7 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
         rolled,
         here,
         sets,
-        isFree(going),
+        freeFrom(going),
         errandTo(senses, life, there),
       );
   if (jump !== null) return throughDoor(going, jump, heading);
