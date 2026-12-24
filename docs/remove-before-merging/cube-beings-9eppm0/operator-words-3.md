@@ -180,3 +180,8 @@ On the page to try them on, of a picture where what the player sees is lit on
 all sides of them:
 
 > seems like your "sight" works backwards too -- it shouldn't
+
+Of a picture of the old rule, taken to compare, where four crowd into one room:
+
+> this does not seem to be the closest room -- remember, we're measuring walking
+> distance, not crow-flies one
