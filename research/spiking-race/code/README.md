@@ -43,7 +43,7 @@ python report.py
 
 A successful full run replaces `results.jsonl`, and `only=wear,route` reruns
 those scripts alone, replacing their rows. `only=toll` reruns just the runs that
-set `toll`. A choice that brings back fewer runs of an experiment than are
+set `toll`. A choice that brings back fewer rows of an experiment than are
 logged is refused, once its runs are done.
 
 The `Research runs` workflow spreads the experiments over GitHub's runners

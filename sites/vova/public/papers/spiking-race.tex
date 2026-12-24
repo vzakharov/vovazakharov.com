@@ -269,9 +269,8 @@ the word added is a full stop, and goes to whoever has added the most words.
     orange spark is in the air, trailing an orange-filled spike.}
   \caption{Left: waiting at a neuron. The solid arc is its charge, the dotted one
     the time you have waited, and the thick wire is the one you have picked to
-    leave by. Right: a
-    white spike you have jumped over is caught in your wake. It lands when you do
-    and helps to fill the next ring.}
+    leave by. Right: a white spike you have jumped over is caught in your wake.
+    It lands when you do and helps to fill the next ring.}
   \label{fig:riding}
 \end{figure}
 
@@ -299,7 +298,9 @@ have just left, if that neuron sends black.
   \centering
   \plot{words}
   \alttext{The last two layers of a run. Wires lead from the neurons of layer 18
-    to four open circles, labeled with a full stop, a comma, when and that. The circle for that is the largest and has the most wires running into it.}
+    to four open circles, labeled with a full stop, a comma, and the words when
+    and that. The last one named is the largest and has the most wires running
+    into it.}
   \caption{The end of a run. The words are the ones the converted model finds
     likeliest at this point of the sentence, and the likelier a word is, the
     more wires lead to it.}
@@ -543,9 +544,9 @@ fifth tick, far too early for a wave that moves on by one layer per tick.
 The demo is also far too tidy. We took 40 active gates in each of four places and
 counted how many of the strongest connections it takes to bring a gate half of
 its incoming traffic within one word. The median is 1,898 and the least 324, where
-a demo neuron hears from six others at most. At each gate, 49\% of the traffic pushes against the
-sign the gate finally sends, and half of all the traffic travels over connections
-that turn a plus into a minus or the other way around.
+a demo neuron hears from six others at most. At each gate, 49\% of the traffic
+pushes against the sign the gate finally sends, and half of all the traffic
+travels over connections that turn a plus into a minus or the other way around.
 
 \subsection{How many spikes change the word}
 
@@ -836,21 +837,21 @@ A racer meets two kinds of resistance here. One is traffic, and it is there
 whether or not anybody has raced before: every word fills the network with spikes
 of its own, and they cost a racer time. The other is the model's own sense of what
 comes next: as long as racers agree with it, most of their lessons cancel out.
-What the network does not do is close a road behind whoever took it. A lesson is
-spread over nearly all of its weights, so a word can become almost certain while
-the gates on the way to it send only about a seventh more spikes. A designer who
-wants the road to a word to fill up as it is used has to add that rule, or teach
-the model in some other way.
+Racing itself adds little to the traffic. A lesson is spread over nearly all of the
+model's weights, so a word can become almost certain while the gates on the way to
+it send only about a seventh more spikes. A designer who wants the road to a word
+to fill up as it is used has to teach the model in some other way.
 
 \paragraph{The finish line decides more than the race.}
 What harms the model most is being taught words far more often than it would have
 said them. The same crowd, giving the same number of lessons, leaves it writing
 English when it arrives at words as often as the model finds them likely, and
-wrecks it when it picks evenly from the four words on offer. Nobody in that crowd means any harm. People at a
-finish line will not follow the model's odds of their own accord, so the game has
-to see to it. The demo makes a likely word easier to reach. Teaching only the
-winner's word helps as well, since it cuts the lessons from about 180 per word to
-one, though we tried that only with racers who keep to the model's odds.
+wrecks it when it picks evenly from the four words on offer. Nobody in that crowd
+means any harm. People at a finish line will not follow the model's odds of their
+own accord, so the game has to see to it. The demo makes a likely word easier to
+reach. Teaching only the winner's word helps as well, since it cuts the lessons
+from about 180 per word to one, though we tried that only with racers who keep to
+the model's odds.
 
 \paragraph{Who writes the sentences?}
 Most racers only want to get across first, and have no reason to care which word

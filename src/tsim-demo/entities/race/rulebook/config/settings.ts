@@ -42,7 +42,7 @@ export const EASIEST = 5;
 /** The spikes the real net's neuron sends for a word where the game's is as busy as usual. */
 export const USUAL_SPIKES = 16;
 
-/** How busy a neuron is at the least, against the usual, so that none shuts the way. */
+/** How busy a neuron is at the least, against the usual: one that sends nothing in the net still fires now and then. */
 export const LEAST_BUSY = 0.3;
 
 /** How often a usual neuron fires at normal traffic, in firings a second. */
