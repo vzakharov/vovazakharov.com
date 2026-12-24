@@ -205,12 +205,12 @@ is merged; what each was asked for is in this file at `b21bc6608`.
 - **your rooms** — the menu lists the rooms one owns, each a live picture drawn
   by the game's own renderer of the view out of the room, the way that shows the
   most rooms on, with what the player's own map has around it in the corner, and
-  a press goes there. It costs half the teleportation tax. A
-  day's gift buys ten, an avenger needs minutes to come after, so a trip is
-  worth it and not free of thought. The server charges it, and refuses while an
-  avenger stands by, unless one sets out from a room of one's own: going is a
-  step, and a step is what it waits for. A tenth of the room's price was beaten
-  by the operator: the top floors' prices are not for travelling there.
+  a press goes there. It costs half the teleportation tax. A day's gift buys
+  ten, an avenger needs minutes to come after, so a trip is worth it and not
+  free of thought. The server charges it, and refuses while an avenger stands
+  by, unless one sets out from a room of one's own: going is a step, and a step
+  is what it waits for. A tenth of the room's price was beaten by the operator:
+  the top floors' prices are not for travelling there.
 - **pack** — avengers, alight or put out, do not horde. A portal one has picked
   is nobody else's until it is gone through; two after the same player come by
   different ways and stand by on different sides; from a match they back off in
