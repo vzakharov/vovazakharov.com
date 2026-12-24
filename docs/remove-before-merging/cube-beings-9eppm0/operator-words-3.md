@@ -46,3 +46,11 @@ With the desktop frame, the counter above the map:
 
 > let's put the"ammo" on bottom left instead, otherwise too much vertical space
 > is taken
+
+## 24 December, a page that would not load
+
+With Next's own "This page couldn’t load" on the preview, and a console telling
+of a worker's script and a stylesheet the server no longer has:
+
+> at some point -- not really sure which one (once happened while viewing rooms,
+> not it happned while I was away)
