@@ -114,8 +114,24 @@
   }
 }
 
-.picture {
+.view {
   grid-column: 1 / -1;
+  position: relative;
+}
+
+// Where the walk has its corner map, in the picture's corner.
+.map {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 4px;
+}
+
+.picture {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 10;

@@ -20,14 +20,14 @@ type Whose = {
 /** A room of one floor somebody bought. */
 export type Bought = Cell & Whose;
 
-/** What marks a bought room: a square of the canvas in the room's middle. */
+/** What outlines a bought room: a square of the canvas about the room's middle. */
 export type Plate = Square & Whose;
 
 /** The share of a room's side its plate takes, clear of the walls. */
 const PLATED = 0.72;
 
 /** The fewest pixels a plate's side takes, however small its room. */
-const LEAST = { own: 9, theirs: 5 };
+const LEAST = { own: 7, theirs: 5 };
 
 /** The rooms of `lots`, by floor. */
 function byFloor(lots: Lots): ReadonlyMap<number, readonly Bought[]> {

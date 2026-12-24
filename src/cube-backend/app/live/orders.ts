@@ -11,7 +11,6 @@ import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   arrivedHome,
   endsOf,
-  fareOf,
   type Find,
   fineOf,
   holesOf,
@@ -29,6 +28,7 @@ import {
   roomKey,
   type Setting,
   settingOf,
+  TELEPORT_TAX,
   traits,
   type WithAltered,
 } from '@/cube/entities/world';
@@ -216,7 +216,7 @@ const going =
     const lot = floor.altered().sold.get(key);
     if (lot?.owner !== account) return 'not-yours';
     if (floor.isStoodBy(account, epochMs)) return 'stood-by';
-    const denied = charged(floor, account, fareOf(room.n));
+    const denied = charged(floor, account, TELEPORT_TAX.home);
     if (denied !== null) return denied;
     const { u, v, yaw, eyeAbove, scale } = arrivedHome(room, lot.mount);
     floor.carry(account, { room: key, u, v, yaw, eyeAbove, scale });

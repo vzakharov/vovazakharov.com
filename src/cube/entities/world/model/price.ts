@@ -26,8 +26,14 @@ export const appreciated = (base: number, n: number): number =>
 
 const MATCH_PRICE = 1;
 const LIGHTING_FINE = 50;
-/** A tenth of what a room is bought for. */
-const FARE = 10;
+
+const TAX = 20;
+
+/**
+ * What arriving where no walk, hole or portal could have brought one costs, in
+ * whole cubles, the same on every floor: `home` where the room is one's own.
+ */
+export const TELEPORT_TAX = { anywhere: TAX, home: TAX / 2 } as const;
 
 /** What taking `count` matches on floor `n` costs, in whole cubles; a matchbox they come in is free. */
 export const matchesPriceOf = (n: number, count: number): number =>
@@ -35,6 +41,3 @@ export const matchesPriceOf = (n: number, count: number): number =>
 
 /** What setting a mannequin alight on floor `n` costs, in whole cubles. */
 export const fineOf = (n: number): number => appreciated(LIGHTING_FINE, n);
-
-/** What going to a room of one's own on floor `n` costs, in whole cubles, wherever from. */
-export const fareOf = (n: number): number => appreciated(FARE, n);

@@ -6,7 +6,16 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
 import type { Labeled, WithKey, WithOnClose } from '@/kernel/shared/typings';
 
-import { fareOf, type InRoomOf, roomAt } from '@/cube/entities/world';
+import {
+  type InRoomOf,
+  lookingOut,
+  type Lots,
+  type Posed,
+  roomAt,
+  TELEPORT_TAX,
+} from '@/cube/entities/world';
+import { RoomMap } from '@/cube/features/atlas';
+import { plantedWalls } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
 import { homeTo } from '../lib/rising';
@@ -34,12 +43,18 @@ type YourRoomsProps = WithTrips & WithOnClose;
 /** Where a walk that arrives somewhere starts. */
 type Started = { start: Start };
 
-/** One room as the list has it: where one arrives there, and what that takes. */
-type Homely = Started & WithKey & InRoomOf;
+/** One room as the list has it: where one arrives there, and the `pose` its picture is taken from. */
+type Homely = Started & Posed & WithKey & InRoomOf;
 
 /** By floor, then by where they are on it. */
 const inOrder = ({ room: a }: Homely, { room: b }: Homely): number =>
   a.n - b.n || Number(a.y - b.y) || Number(a.x - b.x);
+
+/** Who has bought which room, as the world has told this page. */
+const lots = (): Lots => ({
+  ...pick(world.altered(), 'sold'),
+  viewer: world.told().player,
+});
 
 /**
  * The pictures of the rooms, opened once their code has come: null until then,
@@ -61,10 +76,7 @@ function usePictures(
         opened = openRoomPictures({
           copy,
           ...pick(world, 'altered'),
-          lots: () => ({
-            ...pick(world.altered(), 'sold'),
-            viewer: world.told().player,
-          }),
+          lots,
           onError: setFailure,
           onUnsupported: () => {
             setPictures('none');
@@ -81,12 +93,12 @@ function usePictures(
   return pictures;
 }
 
-/** The live picture of the room `start` leads to. */
+/** The live picture of what `pose` sees. */
 function Picture({
   pictures,
   label,
-  start: { pose },
-}: Started & Labeled & { pictures: RoomPictures | null }) {
+  pose,
+}: Posed & Labeled & { pictures: RoomPictures | null }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -100,7 +112,7 @@ function Picture({
 
 /**
  * The rooms the player owns, each a live picture and a press that goes there
- * for its fare; the one they stand in says so.
+ * for the tax on it; the one they stand in says so.
  */
 export function YourRooms({
   rooms: copy,
@@ -126,7 +138,14 @@ export function YourRooms({
     const known = new Map(homes.all.map((home) => [home.key, home]));
     const all = [...(holdings ?? [])].map(([key, board]) => {
       const room = roomAt(key);
-      return known.get(key) ?? { key, room, start: homeTo(room, board) };
+      return (
+        known.get(key) ?? {
+          key,
+          room,
+          start: homeTo(room, board),
+          pose: lookingOut(plantedWalls, room),
+        }
+      );
     });
     setHomes({ of: holdings, all: all.toSorted(inOrder) });
   }
@@ -164,7 +183,7 @@ export function YourRooms({
         </header>
         <ul className={classes['cards']}>
           {homes.all.map((home) => {
-            const { key, room, start } = home;
+            const { key, room, pose } = home;
             const isHere = key === here;
             return (
               <li key={key}>
@@ -178,7 +197,12 @@ export function YourRooms({
                   }}
                 >
                   {pictures !== 'none' && (
-                    <Picture label={copy.picture} {...{ pictures, start }} />
+                    <div className={classes['view']}>
+                      <Picture label={copy.picture} {...{ pictures, pose }} />
+                      <div className={classes['map']}>
+                        <RoomMap label={copy.map} {...{ room, lots }} />
+                      </div>
+                    </div>
                   )}
                   <strong>
                     {fillSlots(offer.called, { room: calledAs(room) })}
@@ -188,8 +212,11 @@ export function YourRooms({
                     {isHere
                       ? copy.here
                       : fillSlots(copy.go, {
-                          fare: (
-                            <Cubles sum={fareOf(room.n)} label={offer.cubles} />
+                          tax: (
+                            <Cubles
+                              sum={TELEPORT_TAX.home}
+                              label={offer.cubles}
+                            />
                           ),
                         })}
                   </span>
