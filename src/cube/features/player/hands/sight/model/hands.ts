@@ -4,6 +4,7 @@ import {
   plus,
   type Pose,
   type Quad,
+  squared,
   times,
   unit,
   type Vec3,
@@ -43,7 +44,7 @@ function lookedAt(pose: Pose, look: Look, t: number): Quad[] {
     // faces the eye, which is how the hands come up.
     const along = unit(inAxes(view, [0.9, -0.3, 0.45]));
     const outward = view[1];
-    const across = unit(plus(outward, times(along, -dot(outward, along))));
+    const across = squared(outward, along);
     const square = cross(along, across);
     const through = dot(square, ahead) < 0 ? square : times(square, -1);
     const angle = turned * Math.PI;

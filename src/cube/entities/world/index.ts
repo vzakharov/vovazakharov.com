@@ -54,6 +54,7 @@ export { faces, HOLE_SIDE } from './model/geometry';
 export { firstPortal, hintFacets, hintsSeen } from './model/hint';
 export {
   floorsOf,
+  fromHole,
   holeMiddle,
   type HoleOf,
   holeQuarter,
@@ -129,12 +130,15 @@ export {
   teleportTaxAfter,
 } from './model/price';
 export {
+  blended,
   box,
   face,
   type Facet,
+  forward,
   minus,
   plus,
   type Quad,
+  squared,
   UP,
 } from './model/quad';
 export {

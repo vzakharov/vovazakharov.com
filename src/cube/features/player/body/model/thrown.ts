@@ -2,8 +2,8 @@ import { ramp } from '@/scene/shared/lib/ease';
 
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
+  fromHole,
   HOLE_SIDE,
-  holeMiddle,
   type InRoom,
   isRoom,
   type Pose,
@@ -49,14 +49,6 @@ export type Thrown = {
 /** The match a body has thrown, null once there is nothing left of it to see. */
 export type WithThrown = { thrown: Thrown | null };
 
-/** Whether `at`, in its own room's frame, is over the hole in `quarter` of it. */
-function isOverHole({ u, v }: InRoom, quarter: Quarter): boolean {
-  const middle = holeMiddle(quarter);
-  return (
-    Math.max(Math.abs(u - middle.u), Math.abs(v - middle.v)) < HOLE_SIDE / 2
-  );
-}
-
 /** How far ahead of a body looking up by `elevation` its match comes down: in sight of it, where it can be. */
 function aheadBy(elevation: number): number {
   const { near, far, under } = THROWN;
@@ -93,7 +85,7 @@ export function letGoOf(
     landing: { u: at.u + east, v: at.v + south },
     plunging:
       !isRoom(at.n, at.x, at.y) ||
-      (isHere && hole !== null && isOverHole(at, hole)),
+      (isHere && hole !== null && fromHole(at, hole) < HOLE_SIDE / 2),
     thrownFor: 0,
   };
 }

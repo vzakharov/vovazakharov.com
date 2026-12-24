@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
   cross,
+  forward,
   minus,
   type Quad,
   type Room,
@@ -11,7 +12,7 @@ import {
 } from '@/cube/entities/world';
 
 import { next, SIDE_FRAMES, SIDES } from './side';
-import { about, bar, block, forward, heading, turned, yawTo } from './solid';
+import { about, bar, block, heading, turned, yawTo } from './solid';
 
 const ROOM: Room = { n: 3, x: 1n, y: 2n };
 const WOOD = { stuff: 'wood' } as const;

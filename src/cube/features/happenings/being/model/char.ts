@@ -4,6 +4,7 @@ import { memo } from '@/dice/shared/lib/memo';
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import {
+  blended,
   dot,
   minus,
   plus,
@@ -13,7 +14,7 @@ import {
 } from '@/cube/entities/world';
 
 import type { UpperHalf } from '../../figure';
-import { between, distance, panel } from '../../solid';
+import { distance, panel } from '../../solid';
 
 /** What burnt plastic is left as: soot, blistered black, and two of ash. */
 const BURNT = [
@@ -113,7 +114,7 @@ export function charred(
       const strays = rolledAt(i, j);
       const x = strayed(i, wide, strays?.across);
       const y = strayed(j, long, strays?.along);
-      return between(between(a, b, x), between(d, c, x), y);
+      return blended(blended(a, b, x), blended(d, c, x), y);
     };
     return Array.from({ length: wide * long }, (_, cell) => {
       const [i, j] = [cell % wide, Math.floor(cell / wide)];

@@ -28,6 +28,12 @@ export const holeMiddle = ({ qx, qy }: Quarter): InRoom => ({
   v: (qy + 0.5) / 2,
 });
 
+/** How far `at` is from the middle of the hole in `quarter` of its room, along whichever axis it is farther. */
+export function fromHole({ u, v }: InRoom, quarter: Quarter): number {
+  const middle = holeMiddle(quarter);
+  return Math.max(Math.abs(u - middle.u), Math.abs(v - middle.v));
+}
+
 export const QUARTERS: readonly Quarter[] = [
   { qx: 0, qy: 0 },
   { qx: 1, qy: 0 },

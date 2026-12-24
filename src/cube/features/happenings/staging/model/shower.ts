@@ -20,11 +20,11 @@ import {
   type Made,
   onSide,
   panel,
-  puff,
   shutSides,
   type Side,
   SIDE_FRAMES,
   sideAt,
+  wisps,
 } from '../../solid';
 import { pick } from '../lib/pick';
 import { playing } from './schedule';
@@ -242,25 +242,15 @@ function falling(room: Room, foot: Vec3, age: number): Quad[] {
   }).flat();
 }
 
-const WISPS = 6;
-/** Seconds a wisp of steam lasts. */
-const WISP_LASTS = 3.6;
-
-/** Steam off the tray, one wisp after another. */
-function steam(room: Room, foot: Vec3, age: number): Quad[] {
-  return Array.from({ length: WISPS }, (_, wisp) => {
-    const turn = age / WISP_LASTS + wisp / WISPS;
-    const life = Math.floor(turn);
-    return puff(
-      room,
-      plus(foot, [0, 0.06, 0]),
-      { rises: 0.3, drifts: 0.09, swells: 0.026 },
-      wisp + WISPS * life,
-      turn - life,
-      WISP_LASTS,
-    );
-  }).flat();
-}
+/** Steam off the tray. */
+const steam = (room: Room, foot: Vec3, age: number): Quad[] =>
+  wisps(
+    room,
+    plus(foot, [0, 0.06, 0]),
+    { rises: 0.3, drifts: 0.09, swells: 0.026 },
+    { count: 6, lasts: 3.6 },
+    age,
+  );
 
 /**
  * A shower left running: a tray with the water standing in it, a pipe and

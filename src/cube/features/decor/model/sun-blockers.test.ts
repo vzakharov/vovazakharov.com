@@ -10,17 +10,10 @@ import {
 } from '@/cube/shared/cube-boundary';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import { themeOf } from '@/cube/entities/theme';
-import {
-  holesOf,
-  maze,
-  mazeDoored,
-  planted,
-  type Room,
-  settingOf,
-  traits,
-} from '@/cube/entities/world';
+import type { Room } from '@/cube/entities/world';
 
 import { standingParts } from './furnish';
+import { plantedSetting } from './planted.test-kit';
 import { sunBlockers } from './sun-blockers';
 
 const FLOOR_ONE: Room = { n: 1, x: 0n, y: 0n };
@@ -34,17 +27,6 @@ function inShell({ min, max }: Box): Box {
     min: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.min(a[2], b[2])],
     max: [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.max(a[2], b[2])],
   };
-}
-
-/** The planted world's setting of `room`. */
-async function plantedSetting(room: Room) {
-  const holeOf = await holesOf(planted, [room]);
-  return settingOf(
-    mazeDoored(maze(planted.seed)),
-    traits(planted.seed),
-    room,
-    holeOf(room),
-  );
 }
 
 describe('sunBlockers, in the planted world', () => {

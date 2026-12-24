@@ -1,7 +1,7 @@
-import { cross3, dot3, scaled, unit3, type Vec3 } from '@/gpu/shared/view';
+import { cross3, scaled, type Vec3 } from '@/gpu/shared/view';
 
 import type { Lying } from './pose';
-import { box, minus, plus, type Quad } from './quad';
+import { box, forward, minus, plus, type Quad, squared } from './quad';
 import type { Room } from './room';
 
 /**
@@ -36,7 +36,7 @@ export const burningAt = (
 
 /** A loose match found at `lying`, where a matchbox would lie. */
 export function looseAt({ at: [x, y, z], yaw }: Lying): MatchAt {
-  const pointing: Vec3 = [Math.cos(yaw), 0, Math.sin(yaw)];
+  const pointing = forward(yaw);
   const middle: Vec3 = [x, y + MATCH.head / 2, z];
   return { tail: minus(middle, scaled(pointing, MATCH.long / 2)), pointing };
 }
@@ -53,7 +53,7 @@ export function matchQuads(
 ): Quad[] {
   // Any way but its own to square its sides by.
   const aside: Vec3 = Math.abs(along[1]) < 0.7 ? [0, 1, 0] : [0.3, 0, 1];
-  const p = unit3(minus(aside, scaled(along, dot3(aside, along))));
+  const p = squared(aside, along);
   const q = cross3(along, p);
   const stick = (from: number, to: number, thick: number, paint: number) =>
     box(

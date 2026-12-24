@@ -2,6 +2,7 @@ import { dot3 } from '@/gpu/shared/view';
 
 import {
   type Altered,
+  blended,
   type InRoom,
   minus,
   plus,
@@ -84,5 +85,5 @@ export function mannequinMet(
   const shares = quads.flatMap((quad) => entered(quad, from, middle) ?? []);
   // A body standing in the mannequin has no near side to meet.
   const share = Math.min(1, ...shares);
-  return plus(from, times(minus(middle, from), share));
+  return blended(from, middle, share);
 }

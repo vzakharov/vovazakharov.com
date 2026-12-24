@@ -1,9 +1,10 @@
 import {
+  blended,
   dot,
   MATCHBOX,
   type MatchboxAt,
-  minus,
   plus,
+  squared,
   times,
   unit,
   type Vec3,
@@ -11,7 +12,7 @@ import {
 
 import type { View } from '../../../body';
 import { type Axes, CM, inAxes } from '../../../hand';
-import { acrossPinch, blended, shutAround } from './pinch';
+import { acrossPinch, shutAround } from './pinch';
 
 /** How far shut a hand is on the box, its lid and floor between the pads. */
 export const ON_BOX = shutAround(MATCHBOX.tall / CM);
@@ -21,10 +22,6 @@ export const MATCH_GRIP = 0.0032;
 
 /** How far out of the pinch the box's middle is, along the fingers, in cm. */
 export const BOX_OUT = 3.6;
-
-/** The unit part of `way` square to `to`. */
-export const squared = (way: Vec3, to: Vec3): Vec3 =>
-  unit(minus(way, times(to, dot(way, to))));
 
 /**
  * How the box stands in a hand of `axes`, pinched at `at` by its lid and

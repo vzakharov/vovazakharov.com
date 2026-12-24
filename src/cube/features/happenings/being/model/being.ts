@@ -10,6 +10,7 @@ import {
 } from '@/cube/shared/backend-protocol';
 import { shortTurn } from '@/cube/shared/lib/turn';
 import {
+  blended,
   type InRoomOf,
   plus,
   type Quad,
@@ -31,7 +32,7 @@ import {
   type Stance,
   strideOf,
 } from '../../figure';
-import { bar, between, puff, yawTo } from '../../solid';
+import { bar, puff, wisps, yawTo } from '../../solid';
 import { type OnStand, standPlate } from '../../staging';
 import { type Bared, bared, MOUTH_UP } from './bared';
 import { charred } from './char';
@@ -263,7 +264,7 @@ function stoodAt(someone: Someone, epochMs: number, age: number) {
     return { feet, yaw: yaw + writhes, stance, share };
   }
   return {
-    feet: between(feet, poses.feet, share),
+    feet: blended(feet, poses.feet, share),
     yaw: share === 1 ? poses.yaw : yaw + share * shortTurn(poses.yaw - yaw),
     stance: eased(stance, poses.stance, share),
     share,
@@ -304,19 +305,17 @@ function steamed(room: Room, joints: Joints, age: number, seconds: number) {
       lasts,
     ),
   );
-  const wisps = [0, 1, 2].flatMap((index) => {
-    const turn = seconds / 2.2 + index / 3;
-    const share = turn - Math.floor(turn);
-    return puff(
+  if (age <= DROWNED * 0.4) return off;
+  return [
+    ...off,
+    ...wisps(
       room,
       plus(neck, times(UP, 0.06 * tall)),
       { rises: 0.3 * tall, drifts: 0.2 * tall, swells: 0.05 * tall },
-      16 + index + 3 * Math.floor(turn),
-      share,
-      2.2,
-    );
-  });
-  return [...off, ...(age > DROWNED * 0.4 ? wisps : [])];
+      { count: 3, lasts: 2.2, first: 16 },
+      seconds,
+    ),
+  ];
 }
 
 /** `epochMs` in seconds, and how many of them `being` has been in its state. */
@@ -347,9 +346,9 @@ export function someoneAt(someone: Someone, epochMs: number): Quad[] {
     being === undefined || soot === 0
       ? upper
       : charred({ ...upper, joints }, soot, being.seed);
-  if (being === undefined) return [...legs, ...trunk, ...arms, ...skull];
-  const { state } = being;
   const quads = [...legs, ...trunk, ...arms, ...skull];
+  if (being === undefined) return quads;
+  const { state } = being;
   if (share > 0) quads.push(standPlate(room, feet, share));
   const burning = fireOf(being, age);
   if (burning !== null) {

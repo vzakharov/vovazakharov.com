@@ -1,5 +1,6 @@
 import {
   DROP,
+  fromHole,
   HOLE_SIDE,
   holeMiddle,
   type InRoom,
@@ -44,13 +45,8 @@ export const SHAFT_STRAY = HALF_HOLE - SMALL_RADIUS;
 const HOP_STRAY = HALF_HOLE + SMALL_RADIUS / 2;
 
 /** Whether a shrunk body at `at` has walked onto the hole in `quarter`. */
-export function onHole(at: InRoom, quarter: Quarter): boolean {
-  const middle = holeMiddle(quarter);
-  return (
-    Math.abs(at.u - middle.u) < HOP_STRAY &&
-    Math.abs(at.v - middle.v) < HOP_STRAY
-  );
-}
+export const onHole = (at: InRoom, quarter: Quarter): boolean =>
+  fromHole(at, quarter) < HOP_STRAY;
 
 const confine = (value: number, middle: number): number =>
   Math.min(middle + SHAFT_STRAY, Math.max(middle - SHAFT_STRAY, value));

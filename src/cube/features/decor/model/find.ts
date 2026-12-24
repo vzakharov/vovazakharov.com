@@ -7,8 +7,8 @@ import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Furnishing, Thing } from '@/cube/shared/lib/thing';
 import {
   type Find,
+  fromHole,
   HOLE_SIDE,
-  holeMiddle,
   MATCHBOX,
   type Quad,
   type Setting,
@@ -116,11 +116,8 @@ function floorUnder({ room }: Setting, over: readonly Quad[]): Top {
 }
 
 /** Whether `[x, z]` is a step from `setting`'s hole, or it has none. */
-function isOffHole({ hole }: Setting, [x, , z]: Vec3): boolean {
-  if (hole === null) return true;
-  const { u, v } = holeMiddle(hole);
-  return Math.max(Math.abs(x - u), Math.abs(z - v)) > HOLE_SIDE / 2 + 0.06;
-}
+const isOffHole = ({ hole }: Setting, [u, , v]: Vec3): boolean =>
+  hole === null || fromHole({ u, v }, hole) > HOLE_SIDE / 2 + 0.06;
 
 /** Whether `[x, z]` is over the flat, convex `quad`. */
 function isOver({ corners }: Quad, [x, , z]: Vec3): boolean {

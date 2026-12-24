@@ -53,6 +53,15 @@ export const holds = (
   surface: Quad['surface'],
 ): boolean => quads.some((quad) => quad.surface === surface);
 
+/** The corners of what is `surface` among `quads`. */
+export const cornersOf = (
+  quads: readonly Quad[],
+  surface: Quad['surface'],
+): Vec3[] =>
+  quads
+    .filter((quad) => quad.surface === surface)
+    .flatMap(({ corners }) => corners);
+
 export const withMannequin: Around = { ...NONE_AROUND, chest };
 
 export const order = (match: Input['match']): Input => ({ ...STILL, match });

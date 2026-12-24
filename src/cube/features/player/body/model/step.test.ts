@@ -10,7 +10,14 @@ import {
 import type { Pose, Walls } from '@/cube/entities/world';
 
 import { closedWalls } from './body';
-import { type Input, MAX_PITCH, step, TILT_RATE, TURN_RATE } from './step';
+import {
+  type Input,
+  MAX_PITCH,
+  step,
+  STILL,
+  TILT_RATE,
+  TURN_RATE,
+} from './step';
 import { plantedWalls } from './walls';
 
 const FRAME = 1 / 60;
@@ -29,27 +36,7 @@ const pose = (over: Partial<Pose> = {}): Pose => ({
   ...over,
 });
 
-const still: Input = {
-  walk: 0,
-  strafe: 0,
-  turnKeys: 0,
-  tiltKeys: 0,
-  yawBy: 0,
-  elevationBy: 0,
-  running: false,
-  use: false,
-  fire: false,
-  view: false,
-  answer: null,
-  slot: null,
-  goTo: null,
-  isLowered: false,
-  told: null,
-  match: null,
-  left: null,
-  successor: null,
-};
-const ahead: Input = { ...still, walk: 1 };
+const ahead: Input = { ...STILL, walk: 1 };
 
 /** Walls of a 4 × 4 floor, open exactly where `open` lists `E x y` / `S x y`. */
 const wallsOf = (...open: string[]): Walls => ({
@@ -145,11 +132,11 @@ describe('step against walls', () => {
 describe('step controls', () => {
   it('clamps elevation to ±89°', () => {
     assert.equal(
-      step(pose(), { ...still, elevationBy: 10 }, FRAME, allOpen).elevation,
+      step(pose(), { ...STILL, elevationBy: 10 }, FRAME, allOpen).elevation,
       MAX_PITCH,
     );
     assert.equal(
-      step(pose(), { ...still, elevationBy: -10 }, FRAME, allOpen).elevation,
+      step(pose(), { ...STILL, elevationBy: -10 }, FRAME, allOpen).elevation,
       -MAX_PITCH,
     );
   });
@@ -159,31 +146,31 @@ describe('step controls', () => {
     for (const dt of [FRAME, 0.1]) {
       const turned = step(
         start,
-        { ...still, turnKeys: 1, tiltKeys: -1 },
+        { ...STILL, turnKeys: 1, tiltKeys: -1 },
         dt,
         allOpen,
       );
       assert.ok(Math.abs(turned.yaw - (1 + TURN_RATE * dt)) < NEAR);
       assert.ok(Math.abs(turned.elevation - (0.1 - TILT_RATE * dt)) < NEAR);
     }
-    const back = step(start, { ...still, turnKeys: -1 }, 0.1, allOpen);
+    const back = step(start, { ...STILL, turnKeys: -1 }, 0.1, allOpen);
     assert.ok(Math.abs(back.yaw - (1 - TURN_RATE * 0.1)) < NEAR);
   });
 
   it('clamps a held tilt to ±89°', () => {
     assert.equal(
-      step(pose(), { ...still, tiltKeys: 1 }, 10, allOpen).elevation,
+      step(pose(), { ...STILL, tiltKeys: 1 }, 10, allOpen).elevation,
       MAX_PITCH,
     );
     assert.equal(
-      step(pose(), { ...still, tiltKeys: -1 }, 10, allOpen).elevation,
+      step(pose(), { ...STILL, tiltKeys: -1 }, 10, allOpen).elevation,
       -MAX_PITCH,
     );
   });
 
   it('walks a diagonal at walking speed', () => {
     const dt = 0.1;
-    const end = step(pose(), { ...still, walk: 1, strafe: 1 }, dt, allOpen);
+    const end = step(pose(), { ...STILL, walk: 1, strafe: 1 }, dt, allOpen);
     const moved = Math.hypot(end.u - 0.5, end.v - 0.5);
     assert.ok(Math.abs(moved - WALK_SPEED * dt) < NEAR);
     assert.ok(end.v > 0.5, 'right of east is south');
@@ -214,12 +201,12 @@ describe('a long random walk on floor 3', () => {
     const next = stream(3);
     const rooms = 4n;
     let current = pose();
-    let input = still;
+    let input = STILL;
     const visited = new Set<string>();
     for (let frame = 0; frame < 20_000; frame += 1) {
       if (frame % 20 === 0) {
         input = {
-          ...still,
+          ...STILL,
           walk: Math.round(next() * 2 - 0.3),
           strafe: Math.round(next() * 2 - 1),
           yawBy: (next() - 0.5) * 0.6,

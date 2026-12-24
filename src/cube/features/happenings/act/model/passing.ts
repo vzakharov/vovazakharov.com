@@ -1,7 +1,9 @@
 import { lerp, ramp, smooth } from '@/scene/shared/lib/ease';
 
 import {
+  blended,
   cross,
+  forward,
   type Located,
   plus,
   type Quad,
@@ -14,11 +16,9 @@ import {
 import {
   about,
   bar,
-  between,
   block,
   distance,
   facing,
-  forward,
   heading,
   inLane,
   inset,
@@ -115,7 +115,7 @@ export const paper: Act = (staging) => {
   const from: Vec3 = [inLane(chance('u')), 0, 0.2 + 0.6 * chance('v')];
   const to: Vec3 = [inLane(chance('spot')), 0, 0.2 + 0.6 * chance('way')];
   const lift = 0.002 + 0.008 * Math.sin(Math.PI * blown);
-  const at = plus(between(from, to, slid), times(UP, lift));
+  const at = plus(blended(from, to, slid), times(UP, lift));
   const yaw = 2 * Math.PI * chance('yaw') + 2.5 * slid;
   return shown(
     block(setting.room, at, SHEET, heading(yaw), { stuff: 'paper' }),
@@ -179,7 +179,7 @@ function catAt(
     }),
   );
   const sway = 0.012 * Math.sin(walked * 40);
-  const tip = between(
+  const tip = blended(
     plus(
       rear,
       plus(plus(times(ahead, -0.02), times(UP, 0.05)), times(right, sway)),
@@ -227,7 +227,7 @@ export const cat: Act = (staging) => {
   const pose: CatPose =
     age < comes
       ? {
-          at: between(enters, seat, age / comes),
+          at: blended(enters, seat, age / comes),
           facingYaw: inward,
           sat: 0,
           trod: age * CAT_PACE,
@@ -244,7 +244,7 @@ export const cat: Act = (staging) => {
             trod: 0,
           }
         : {
-            at: between(seat, leaves, ramp(age, goes, lastsFor)),
+            at: blended(seat, leaves, ramp(age, goes, lastsFor)),
             facingYaw: outward,
             sat: 0,
             trod: (age - goes) * CAT_PACE,

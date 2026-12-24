@@ -11,7 +11,7 @@ import {
 
 import { MATCH, matchQuads } from './match';
 import type { Lying } from './pose';
-import { box, plus, type Quad, UP } from './quad';
+import { box, forward, plus, type Quad, UP } from './quad';
 import type { Room } from './room';
 
 /**
@@ -56,7 +56,7 @@ export type MatchboxAt = { centred: Vec3; lengthwise: Vec3; labelward: Vec3 };
 
 export const lyingAt = ({ at, yaw }: Lying): MatchboxAt => ({
   centred: plus(at, scaled(UP, MATCHBOX.tall / 2)),
-  lengthwise: [Math.cos(yaw), 0, Math.sin(yaw)],
+  lengthwise: forward(yaw),
   labelward: UP,
 });
 

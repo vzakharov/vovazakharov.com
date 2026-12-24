@@ -3,6 +3,7 @@ import { ramp } from '@/scene/shared/lib/ease';
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import {
+  blended,
   cross,
   plus,
   type Quad,
@@ -13,8 +14,8 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-import { type Joints, SKULL } from '../../figure';
-import { between, panel } from '../../solid';
+import { type Joints, onSkull } from '../../figure';
+import { panel } from '../../solid';
 
 /** How many times a second a flame takes another pose. */
 const POSES_A_SECOND = 7;
@@ -52,26 +53,20 @@ type Tongue = {
 const onArm =
   (arm: 0 | 1, along: number) =>
   ({ arms }: Joints): Vec3 =>
-    between(arms[arm].shoulder, arms[arm].hand, along);
+    blended(arms[arm].shoulder, arms[arm].hand, along);
 
 /** A point of the head, in head's halves: to its face, up, and to its right. */
 const onHead =
   (face: number, up: number, right: number) =>
-  ({ skull, stature }: Joints): Vec3 =>
-    plus(
-      skull.middle,
-      times(
-        skull.turn([SKULL.deep * face, SKULL.tall * up, SKULL.wide * right]),
-        stature / 2,
-      ),
-    );
+  (joints: Joints): Vec3 =>
+    onSkull(joints, [face, up, right]);
 
 /** A point of the trunk: up the spine, and out of its middle in body heights. */
 const onTrunk =
   (up: number, right: number, ahead: number) =>
   (joints: Joints): Vec3 =>
     plus(
-      between(joints.hips, joints.neck, up),
+      blended(joints.hips, joints.neck, up),
       plus(
         times(joints.side, joints.stature * right),
         times(joints.front, joints.stature * ahead),
@@ -228,9 +223,13 @@ export type Burning = (tongue: { index: number; goes: number }) => number;
 const CATCHES = 1.6;
 /** Seconds under the water until the first tongue goes, and between two. */
 const DROWNS = { from: 0.8, each: 0.36, takes: 0.45 } as const;
+
+/** When the tongue going out in turn `goes` is out, in seconds under the water. */
+const outAt = (goes: number): number =>
+  DROWNS.from + DROWNS.each * goes + DROWNS.takes;
+
 /** Seconds under the water until the fire is out. */
-export const DROWNED =
-  DROWNS.from + DROWNS.each * (TONGUES.length - 1) + DROWNS.takes;
+export const DROWNED = outAt(TONGUES.length - 1);
 
 /** A fire `age` seconds after the match, the last to go the first to catch. */
 export const catching =
@@ -239,10 +238,6 @@ export const catching =
     const late = (1 - goes / (TONGUES.length - 1)) * (CATCHES - 0.4);
     return ramp(age, late, late + 0.4);
   };
-
-/** When the tongue going out in turn `goes` is out, in seconds under the water. */
-const outAt = (goes: number): number =>
-  DROWNS.from + DROWNS.each * goes + DROWNS.takes;
 
 /** A fire `age` seconds under the shower: its tongues go out one by one. */
 export const drowning =

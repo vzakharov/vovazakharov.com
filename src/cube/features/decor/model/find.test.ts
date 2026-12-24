@@ -3,16 +3,12 @@ import { describe, it } from 'node:test';
 
 import { MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 import type { Furnishing } from '@/cube/shared/lib/thing';
-import {
-  type Find,
-  lyingAt,
-  matchboxQuads,
-  type Setting,
-} from '@/cube/entities/world';
+import type { Find, Setting } from '@/cube/entities/world';
 
 import { boundsOf, INSIDE, overlap, within } from './clear';
 import { findIn, ONE_ROOM_IN } from './find';
 import { furnished } from './furnish';
+import { boxOf } from './planted.test-kit';
 
 const GRAINS = 40_000;
 
@@ -56,11 +52,6 @@ const countsOf = (as: Find['as']): number[] =>
   found
     .filter(({ lying }) => lying.as === as)
     .map(({ lying }) => lying.matches);
-
-const boxOf = (lying: Find) =>
-  boundsOf(
-    matchboxQuads(lyingAt(lying), 1, lying.room, { paper: 0, prints: [] }),
-  );
 
 describe('findIn', () => {
   it('lies in about one room in ONE_ROOM_IN, whatever stands there', () => {

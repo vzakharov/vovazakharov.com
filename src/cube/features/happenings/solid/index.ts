@@ -16,10 +16,8 @@ export {
 export {
   about,
   bar,
-  between,
   block,
   distance,
-  forward,
   heading,
   type Made,
   panel,
@@ -28,4 +26,4 @@ export {
   turned,
   yawTo,
 } from './lib/solid';
-export { puff } from './model/steam';
+export { puff, wisps } from './model/steam';

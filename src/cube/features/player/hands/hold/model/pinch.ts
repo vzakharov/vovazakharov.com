@@ -1,11 +1,11 @@
 import {
   cross,
-  dot,
   type Located,
   minus,
   plus,
   type Quad,
   type Room,
+  squared,
   times,
   unit,
   type Vec3,
@@ -53,9 +53,6 @@ export function shutAround(apart: number): number {
   return shut;
 }
 
-export const blended = (a: Vec3, b: Vec3, share: number): Vec3 =>
-  plus(a, times(minus(b, a), share));
-
 /**
  * The shoulder a reaching arm comes from, and the elbow a raised one does: in
  * the gaze's own axes, ahead, to the right, up, in room sides of a whole body.
@@ -84,7 +81,7 @@ export function comingAxes({
   side = 'right',
 }: Coming): Axes {
   const along = unit(minus(at, arm));
-  const palm = unit(minus(facing, times(along, dot(facing, along))));
+  const palm = squared(facing, along);
   const through = turnedAbout(palm, along, wristTurn);
   return [
     along,

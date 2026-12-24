@@ -1,4 +1,6 @@
 import {
+  blended,
+  forward,
   type Heading,
   type InRoomOf,
   minus,
@@ -14,10 +16,8 @@ import {
 import {
   about,
   bar,
-  between,
   block,
   distance,
-  forward,
   heading,
   type Made,
   tilted,
@@ -101,7 +101,7 @@ const TAPER = 0.004;
 const ARM = 0.08;
 const TRUNK = { long: 0.34, wide: 0.3, deep: 0.14 } as const;
 /** The head from its face back, up, and across. */
-export const SKULL = { deep: 0.13, tall: 0.14, wide: 0.12 } as const;
+const SKULL = { deep: 0.13, tall: 0.14, wide: 0.12 } as const;
 
 /** Where a figure's joints are, in its room's frame, and which way it faces. */
 export type Joints = {
@@ -117,6 +117,19 @@ export type Joints = {
   /** The head's middle, and the turn a thing built looking east takes with it. */
   skull: { middle: Vec3; turn: Turn };
 };
+
+/** The point of a head's skin `ahead`, `up` and `right` of its middle, in halves of its sides. */
+export const onSkull = (
+  { skull, stature }: Joints,
+  [ahead, up, right]: Vec3,
+): Vec3 =>
+  plus(
+    skull.middle,
+    times(
+      skull.turn([SKULL.deep * ahead, SKULL.tall * up, SKULL.wide * right]),
+      stature / 2,
+    ),
+  );
 
 /** A figure's boxes from the hips up, by what they are, and the joints they hang on. */
 export type UpperHalf = Record<'trunk' | 'arms' | 'skull', Quad[]> & {
@@ -205,7 +218,7 @@ export function bodyOf(
     const ways = (): Pair<Vec3> => {
       if ('toward' in arm) {
         const { toward, raised = 1 } = arm;
-        const way = unit(between(DOWN, unit(minus(toward, shoulder)), raised));
+        const way = unit(blended(DOWN, unit(minus(toward, shoulder)), raised));
         return [way, way];
       }
       const { armSwing, splayed, elbow = 0 } = arm;
@@ -226,7 +239,7 @@ export function bodyOf(
   const middle =
     thrown === undefined
       ? seated
-      : between(
+      : blended(
           seated,
           minus(
             thrown.at,

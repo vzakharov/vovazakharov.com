@@ -1,6 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { minus, times, type Vec3 } from '@/cube/entities/world';
+import { forward, minus, times, type Vec3 } from '@/cube/entities/world';
 
 import { bearing, footAt, gazeAt, gazeBetween } from './arm';
 import { NO_CUES } from './cue';
@@ -31,8 +31,8 @@ const SHORT = 0.008;
  */
 export function putTo(player: Player, chest: Vec3): Lighting {
   const { pose, match } = player;
-  const { yaw: way } = bearing(pose, footAt(chest));
-  const to = minus(chest, times([Math.cos(way), 0, Math.sin(way)], SHORT));
+  const way = forward(bearing(pose, footAt(chest)).yaw);
+  const to = minus(chest, times(way, SHORT));
   const { yaw, elevation } = pose;
   const flame = gazeAt(pose, to);
   return {

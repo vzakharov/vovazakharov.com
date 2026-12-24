@@ -5,31 +5,18 @@ import { themeOf } from '@/cube/entities/theme';
 import {
   type Find,
   holesOf,
-  lyingAt,
-  matchboxQuads,
-  maze,
-  mazeDoored,
   planted,
   type Room,
   roomKey,
-  settingOf,
-  traits,
   under,
 } from '@/cube/entities/world';
 
 import { boundsOf, INSIDE, overlap, within } from './clear';
 import { furnish } from './furnish';
+import { boxOf, plantedSetting } from './planted.test-kit';
 import { lyingIn, welcomeIn } from './welcome';
 
 const welcome = await welcomeIn(planted);
-
-const settingAt = async (room: Room) =>
-  settingOf(
-    mazeDoored(maze(planted.seed)),
-    traits(planted.seed),
-    room,
-    (await holesOf(planted, [room]))(room),
-  );
 
 describe('welcomeIn', () => {
   it('is one match in a box, the same whoever works it out', async () => {
@@ -46,13 +33,8 @@ describe('welcomeIn', () => {
   });
 
   it('lies on a thing under a standing eye, in nothing', async () => {
-    const setting = await settingAt(welcome.room);
-    const bounds = boundsOf(
-      matchboxQuads(lyingAt(welcome), 1, welcome.room, {
-        paper: 0,
-        prints: [],
-      }),
-    );
+    const setting = await plantedSetting(welcome.room);
+    const bounds = boxOf(welcome);
     assert.ok(within(bounds, INSIDE));
     const [x, y, z] = welcome.at;
     assert.ok(y > 0.05 && y < 0.3);
@@ -75,8 +57,9 @@ describe('welcomeIn', () => {
 
 describe('lyingIn', () => {
   it('is the welcome in its room, and in no other', async () => {
-    assert.equal(lyingIn(await settingAt(welcome.room), welcome), welcome);
+    const setting = await plantedSetting(welcome.room);
+    assert.equal(lyingIn(setting, welcome), welcome);
     const elsewhere: Find = { ...welcome, room: { n: 2, x: 1n, y: 0n } };
-    assert.equal(lyingIn(await settingAt(welcome.room), elsewhere), null);
+    assert.equal(lyingIn(setting, elsewhere), null);
   });
 });

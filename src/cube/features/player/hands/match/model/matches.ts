@@ -1,4 +1,5 @@
 import {
+  blended,
   burningAt,
   cross,
   dot,
@@ -10,6 +11,7 @@ import {
   plus,
   type Pose,
   type Quad,
+  squared,
   times,
   unit,
   type Vec3,
@@ -29,7 +31,6 @@ import {
 import { CM, inAxes } from '../../../hand';
 import {
   acrossPinch,
-  blended,
   type Coming,
   comingAxes,
   fromEye,
@@ -40,7 +41,6 @@ import {
   ON_BOX,
   pinchingHand,
   SHOULDER,
-  squared,
 } from '../../hold';
 import { flameOf, flameQuads, PUFF, smokeQuads, sparkQuads } from './flame';
 

@@ -11,6 +11,7 @@ import {
   allShut,
   beside,
   BOX,
+  cornersOf,
   cuesOf,
   held,
   holds,
@@ -81,9 +82,7 @@ describe('looking at the box in the hands', () => {
     assert.ok(looks.length > 30);
     for (const seen of looks) {
       const { eye, ahead, right } = viewOf(seen.pose);
-      const seenAside = handsOf(seen, PHONE)
-        .filter(({ surface }) => surface === 'paper')
-        .flatMap(({ corners }) => corners)
+      const seenAside = cornersOf(handsOf(seen, PHONE), 'paper')
         .map((corner) => minus(corner, eye))
         .map((to) => Math.abs(dot(to, right)) / dot(to, ahead));
       assert.ok(Math.max(...seenAside) < PHONE);

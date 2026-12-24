@@ -1,4 +1,5 @@
 import {
+  blended,
   type Find,
   looseAt,
   lyingAt,
@@ -12,6 +13,7 @@ import {
   type Pose,
   type Quad,
   roomKey,
+  squared,
   times,
   unit,
   type Vec3,
@@ -30,7 +32,6 @@ import {
 import { type Axes, CM } from '../../../hand';
 import {
   acrossPinch,
-  blended,
   BOX_OUT,
   boxBetween,
   type Coming,
@@ -43,7 +44,6 @@ import {
   pinchingHand,
   RAISED_ELBOW,
   SHOULDER,
-  squared,
 } from '../../hold';
 
 /** Where a box just taken is looked at, and where a pocketed one goes. */

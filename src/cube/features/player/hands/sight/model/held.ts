@@ -1,8 +1,8 @@
 import {
+  blended,
   dot,
   pillOn,
   pillQuads,
-  plus,
   type Pose,
   type Quad,
   times,
@@ -20,9 +20,9 @@ import {
 } from '../../../body';
 import { inAxes } from '../../../hand';
 import {
-  blended,
   type Coming,
   comingAxes,
+  fromEye,
   PINCH_AXIS,
   pinchingHand,
   RAISED_ELBOW,
@@ -54,17 +54,16 @@ const STATIONS: Record<Station, { pill: Vec3 | null; raised: boolean }> = {
  */
 function stationed(
   station: Station,
-  { eye, ahead, right, up }: View,
+  view: View,
   shelfAt: Vec3,
   scale: number,
 ): { pill: Vec3; arm: Vec3; palm: Vec3 } {
-  const view = [ahead, right, up] as const;
-  const from = (at: Vec3): Vec3 => plus(eye, times(inAxes(view, at), scale));
+  const from = fromEye(view, scale);
   const { pill, raised } = STATIONS[station];
   return {
     pill: pill === null ? shelfAt : from(pill),
     arm: from(raised ? RAISED_ELBOW : SHOULDER),
-    palm: raised ? times(ahead, -1) : [0, -1, 0],
+    palm: raised ? times(view.ahead, -1) : [0, -1, 0],
   };
 }
 

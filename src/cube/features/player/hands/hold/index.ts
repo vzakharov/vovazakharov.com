@@ -5,12 +5,10 @@ export {
   inHand,
   MATCH_GRIP,
   ON_BOX,
-  squared,
 } from './model/boxed';
 export { labelOf, labelWelcome } from './model/label-of';
 export {
   acrossPinch,
-  blended,
   type Coming,
   comingAxes,
   PINCH_AXIS,

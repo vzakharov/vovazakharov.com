@@ -15,13 +15,17 @@ import type { Holed, Player } from '../body';
 import { play } from '../play';
 import { allOpen, FRAME, holed } from '../play.test-kit';
 import { glowOf } from './match';
-import { cuesOf, holds, lastOf, lit, order, through } from './matches.test-kit';
+import {
+  allShut,
+  cornersOf,
+  cuesOf,
+  holds,
+  lastOf,
+  lit,
+  order,
+  through,
+} from './matches.test-kit';
 import { handsOf } from './sight';
-
-const allShut: Walls = {
-  isOpenEast: () => false,
-  isOpenSouth: () => false,
-};
 
 /** Every frame of `lit`'s match thrown by a body moved `over`, until nothing is left of it. */
 function thrown(
@@ -37,14 +41,12 @@ function thrown(
 }
 
 /** The corners of the match `player` holds or has thrown, the one thing of wood there is. */
-const cornersOf = (player: Player): Vec3[] =>
-  handsOf(player)
-    .filter(({ surface }) => surface === 'wood')
-    .flatMap(({ corners }) => corners);
+const matchCorners = (player: Player): Vec3[] =>
+  cornersOf(handsOf(player), 'wood');
 
 /** Where the middle of that match is, null where there is none. */
 function middleOf(player: Player): Vec3 | null {
-  const corners = cornersOf(player);
+  const corners = matchCorners(player);
   let sum: Vec3 = [0, 0, 0];
   for (const at of corners) sum = plus(sum, at);
   return corners.length === 0 ? null : times(sum, 1 / corners.length);
@@ -77,7 +79,7 @@ describe('a match thrown away', () => {
           const played = flying(thrown({ u, v: 0.3, yaw, scale }, allShut));
           const seen = played
             .filter((_, index) => index % 5 === 0)
-            .map((player) => cornersOf(player));
+            .map((player) => matchCorners(player));
           for (const [x, y, z] of seen.flat()) {
             assert.ok(x > 0 && x < 1 && z > 0 && z < 1 && y > -1e-3);
           }
@@ -100,7 +102,7 @@ describe('a match thrown away', () => {
     );
     assert.ok(still && walked);
     assert.notDeepEqual(still.pose, walked.pose);
-    assert.deepEqual(cornersOf(still), cornersOf(walked));
+    assert.deepEqual(matchCorners(still), matchCorners(walked));
   });
 
   it('falls into the hole in the floor', () => {

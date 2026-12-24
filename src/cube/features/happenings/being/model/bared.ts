@@ -1,14 +1,12 @@
 import {
   dot,
   minus,
-  plus,
   type Quad,
   type Room,
-  times,
   type Vec3,
 } from '@/cube/entities/world';
 
-import { type Joints, SKULL } from '../../figure';
+import { type Joints, onSkull } from '../../figure';
 import { type Made, panel } from '../../solid';
 
 const VOID: Made = { stuff: 'fabric', tint: 0x01_01_01 };
@@ -30,20 +28,14 @@ type Four = readonly [Spot, Spot, Spot, Spot];
 const CLEAR = 0.03;
 
 /** What draws on the head's skin, and what it has drawn. */
-function skinOf(room: Room, { skull, stature }: Joints) {
+function skinOf(room: Room, joints: Joints) {
   const quads: Quad[] = [];
-  const half = stature / 2;
   const at = ([right, up, out = 0]: Spot): Vec3 => {
     const proud = 1 + CLEAR + out;
     const past = Math.abs(right) - 1;
     const [ahead, aside] =
       past > 0 ? [1 - past, Math.sign(right) * proud] : [proud, right];
-    const local: Vec3 = [
-      SKULL.deep * ahead,
-      SKULL.tall * up,
-      SKULL.wide * aside,
-    ];
-    return plus(skull.middle, times(skull.turn(local), half));
+    return onSkull(joints, [ahead, up, aside]);
   };
   /** The face through `spots`, whichever way round, seen from `outward` of it. */
   const flat = ([a, b, c, d]: Four, made: Made, outward: Vec3) => {

@@ -17,10 +17,6 @@ const lengthOf = ([x, y, z]: Vec3): number => Math.hypot(x, y, z);
 
 export const distance = (a: Vec3, b: Vec3): number => lengthOf(minus(b, a));
 
-/** The point `share` of the way from `a` to `b`. */
-export const between = (a: Vec3, b: Vec3, share: number): Vec3 =>
-  plus(a, times(minus(b, a), share));
-
 /** `from` turned by `angle` towards `towards`: both of length 1, square to each other. */
 export const tilted = (from: Vec3, towards: Vec3, angle: number): Vec3 =>
   plus(times(from, Math.cos(angle)), times(towards, Math.sin(angle)));
@@ -53,9 +49,6 @@ export const turned =
  * right — to look along `yaw`: 0 east, π/2 south, as a pose's yaw counts.
  */
 export const heading = (yaw: number): Turn => about(UP, -yaw);
-
-/** The direction `yaw` looks along, of length 1. */
-export const forward = (yaw: number): Vec3 => [Math.cos(yaw), 0, Math.sin(yaw)];
 
 /** The yaw looking from `from` towards `to`, both on one level. */
 export const yawTo = (from: Vec3, to: Vec3): number =>

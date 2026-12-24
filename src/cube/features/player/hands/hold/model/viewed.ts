@@ -1,9 +1,11 @@
 import {
+  blended,
   cross,
   MATCHBOX,
   type MatchboxAt,
   minus,
   plus,
+  squared,
   times,
   unit,
   type Vec3,
@@ -15,8 +17,8 @@ import {
   type View,
   type Viewing,
 } from '../../../body';
-import { boxBetween, fromEye, squared } from './boxed';
-import { blended, type Coming } from './pinch';
+import { boxBetween, fromEye } from './boxed';
+import type { Coming } from './pinch';
 
 /** Where the middle of a box looked at is held. */
 const LOOKED_AT = { ahead: 0.046, right: 0, up: -0.002 } as const;

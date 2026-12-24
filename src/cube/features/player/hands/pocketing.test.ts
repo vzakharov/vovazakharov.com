@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Find, Quad } from '@/cube/entities/world';
+import type { Find } from '@/cube/entities/world';
 
 import { askedOf, type Input, type Player, standingAt } from '../body';
 import { type Around, NONE_AROUND, play } from '../play';
@@ -11,6 +11,7 @@ import {
   allShut,
   beside,
   BOX,
+  cornersOf,
   cuesOf,
   held,
   holds,
@@ -34,12 +35,6 @@ const withMatch: Around = {
   ...NONE_AROUND,
   find: { ...matchbox, as: 'matches', matches: 1 },
 };
-
-/** The corners of what is `surface` among `quads`. */
-const cornersOf = (quads: readonly Quad[], surface: Quad['surface']) =>
-  quads
-    .filter((quad) => quad.surface === surface)
-    .flatMap(({ corners }) => corners);
 
 describe('taking a find', () => {
   it('waits with its hand on the box for the world, then has it', () => {
