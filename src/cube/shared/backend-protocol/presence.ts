@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { roomsAcross } from '../lib/room-shape';
+import { NUMBERED } from './wire';
 
 export const PRESENCE_SOCKET = {
   path: '/presence',
@@ -41,8 +42,12 @@ export const LOCATION = z.object({
 
 export type Location = z.infer<typeof LOCATION>;
 
-/** One socket owns one body. Omit both lists to keep the same subscriptions on a floor. */
-export const MOVEMENT = z.object({
+/**
+ * One socket owns one body. Omit both lists to keep the same subscriptions on a
+ * floor. One with a number is answered once everybody in the rooms it watches
+ * has been told of.
+ */
+export const MOVEMENT = NUMBERED.partial().extend({
   pose: LOCATION,
   step: z.number().min(0).max(1).optional(),
   watch: z.array(ROOM_KEY).max(1024).optional(),

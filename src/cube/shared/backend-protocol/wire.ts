@@ -8,6 +8,9 @@ import { z } from 'zod';
 export const GOOGLE_CLIENT_ID =
   '18246550828-o6nqegsrcase97uu6v1hmcb24ogim57n.apps.googleusercontent.com';
 
+/** The number of what a page asks over the socket, which its answer carries back. */
+export const NUMBERED = z.object({ ask: z.number().int().nonnegative() });
+
 /** 32 bytes in base64url, unpadded: the player's cube key and the IDs made from it. */
 export const BYTES_32 = z.string().regex(/^[\w-]{43}$/);
 

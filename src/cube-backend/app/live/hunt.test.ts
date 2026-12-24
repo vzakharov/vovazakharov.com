@@ -45,7 +45,13 @@ it('has a mannequin set alight run, wait by whoever lit it while they are away, 
   assert.equal(welcome?.left?.room, roomKey(room), 'told where they left');
   assert.equal(welcome.left.u, 0.5);
   assert.equal(welcome.sins, 1);
-  await back.stand(room);
+  await back.watch(room);
+  const last = back.told.at(-1);
+  assert.ok(last !== undefined && 'news' in last && last.news === 'answer');
+  assert.ok(
+    back.told.some((event) => 'being' in event),
+    'told who waits there before the answer',
+  );
   world.elapse(1);
   assert.deepEqual(back.news('death'), []);
   const other = await world.signedIn(ANNA);

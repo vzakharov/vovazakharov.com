@@ -56,7 +56,7 @@ export function CubeStart(copy: typeof COPY & WithCopyrightYears) {
     setChosen(true);
     setPaused(false);
   };
-  if (asking) return <Veil dying="dark" />;
+  if (asking) return <Veil veiled="loading" copy={copy.veil} />;
   if (!isWalking) return <StartMenu {...copy} {...{ onStart, onGone }} />;
   return (
     <>

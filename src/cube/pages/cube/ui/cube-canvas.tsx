@@ -30,10 +30,10 @@ import { ToldLine } from './told-line';
 import { TouchControls } from './touch-controls';
 import { useTouchScreen } from './touch-screen';
 import { useAccount } from './use-account';
-import { useDying } from './use-dying';
 import { useInventory } from './use-inventory';
 import { useMatchboxes } from './use-matchboxes';
 import { useOffer } from './use-offer';
+import { useVeil } from './use-veil';
 import { type Gone, startOfVisit, useVisit } from './use-visit';
 import { useTold, world } from './use-world';
 import { Veil } from './veil';
@@ -60,6 +60,8 @@ type CubeCanvasProps = AccountWorded &
     nowhere: string;
     /** The inventory's words. */
     inventory: (typeof COPY)['inventory'];
+    /** What is said over the dark before a walk is drawn. */
+    veil: (typeof COPY)['veil'];
     /** What each part of a touch screen does, shown a while on one. */
     controls: (typeof COPY)['controls'];
     /** Whether the menu is over the walk, which holds the body still. */
@@ -84,6 +86,7 @@ export function CubeCanvas({
   paused,
   onMenu,
   gone,
+  veil: veilCopy,
   ...hintsCopy
 }: CubeCanvasProps) {
   const { offer: offerCopy, denials, tapped } = hintsCopy;
@@ -94,8 +97,6 @@ export function CubeCanvas({
   // Set every frame, which re-renders only on a new floor or reach: React
   // drops a set to the value the state already holds.
   const [floor, setFloor] = useState<number | null>(null);
-  /** Whether the walk has drawn a frame: what a player is to read waits for that. */
-  const [isDrawn, setIsDrawn] = useState(false);
   /** The kind of the sign in reach, if one is. */
   const [inReach, setInReach] = useState<SignKind | null>(null);
   /** Whether the hand would open a closed door. */
@@ -111,7 +112,8 @@ export function CubeCanvas({
   /** Whether the body answers the controls: awake, and no scene playing. */
   const [free, setFree] = useState(false);
   const putAwayRef = useRef(NOTHING_OPEN);
-  const { dying, setDying, lift, isDyingRef } = useDying(putAwayRef);
+  const { veiled, isVeiled, isVeiledRef, setDying, cover, lift } =
+    useVeil(putAwayRef);
   /** Whether a dialog is open, read by every frame. */
   const offeringRef = useRef(false);
   const pausedRef = useRef(paused);
@@ -119,8 +121,8 @@ export function CubeCanvas({
     offeringRef.current = still;
   }, []);
   const isHeld = useCallback(
-    () => offeringRef.current || pausedRef.current || isDyingRef.current,
-    [isDyingRef],
+    () => offeringRef.current || pausedRef.current || isVeiledRef.current,
+    [isVeiledRef],
   );
   const inventory = useInventory(hold, isHeld);
   const {
@@ -238,7 +240,6 @@ export function CubeCanvas({
         );
         sceneRef.current = begun;
         await lift(begun);
-        if (sceneRef.current === begun) setIsDrawn(true);
       })
       .catch(setFailure);
     return () => {
@@ -246,7 +247,7 @@ export function CubeCanvas({
       sceneRef.current?.dispose();
       sceneRef.current = null;
       setFloor(null);
-      setIsDrawn(false);
+      cover();
     };
   }, [
     offerCopy,
@@ -259,6 +260,7 @@ export function CubeCanvas({
     openAccount,
     isHeld,
     setDying,
+    cover,
     lift,
     boxHooks,
   ]);
@@ -270,7 +272,7 @@ export function CubeCanvas({
   const boxes = inventory.held?.matchboxes ?? [];
   const hints = hintsWorded(touch, hintsCopy);
   /** Whether what was paid is told over the walk: seen, indoors and with no menu on it. */
-  const isRead = isDrawn && floor !== null && !paused;
+  const isRead = floor !== null && !paused;
   const drawn = (
     <canvas
       ref={canvasRef}
@@ -279,9 +281,9 @@ export function CubeCanvas({
       tabIndex={0}
     />
   );
-  const veil = <Veil {...{ dying }} />;
-  // Nothing stands between a player and their death.
-  if (dying === 'seen' || dying === 'dark') {
+  const veil = <Veil {...{ veiled }} copy={veilCopy} />;
+  // Nothing stands between a player and their death, or over what is yet to be drawn.
+  if (isVeiled) {
     return (
       <>
         {drawn}

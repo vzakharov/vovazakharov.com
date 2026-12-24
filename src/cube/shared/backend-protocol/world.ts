@@ -2,10 +2,7 @@ import { z } from 'zod';
 
 import { CUBLES, ENTRIES, MOUNT } from './ledger';
 import { LOCATION, ROOM_KEY } from './presence';
-import { BYTES_32 } from './wire';
-
-/** A command's own number, which its answer carries back. */
-const ASKED = z.object({ ask: z.number().int().nonnegative() });
+import { BYTES_32, NUMBERED } from './wire';
 
 /**
  * What a page asks of the world. `hello` opens every socket: the session of
@@ -18,22 +15,22 @@ const ASKED = z.object({ ask: z.number().int().nonnegative() });
  * world is a preview.
  */
 export const COMMAND = z.discriminatedUnion('do', [
-  ASKED.extend({
+  NUMBERED.extend({
     do: z.literal('hello'),
     session: z.string().optional(),
     since: z.number().int().nonnegative(),
   }),
-  ASKED.extend({ do: z.literal('buy'), room: ROOM_KEY, mount: MOUNT }),
-  ASKED.extend({
+  NUMBERED.extend({ do: z.literal('buy'), room: ROOM_KEY, mount: MOUNT }),
+  NUMBERED.extend({
     do: z.literal('take'),
     room: ROOM_KEY,
     into: ROOM_KEY.optional(),
   }),
-  ASKED.extend({ do: z.literal('strike'), box: ROOM_KEY }),
-  ASKED.extend({ do: z.literal('light'), room: ROOM_KEY, box: ROOM_KEY }),
-  ASKED.extend({ do: z.literal('go'), room: ROOM_KEY }),
-  ASKED.extend({ do: z.literal('risen') }),
-  ASKED.extend({ do: z.literal('free'), count: CUBLES.positive() }),
+  NUMBERED.extend({ do: z.literal('strike'), box: ROOM_KEY }),
+  NUMBERED.extend({ do: z.literal('light'), room: ROOM_KEY, box: ROOM_KEY }),
+  NUMBERED.extend({ do: z.literal('go'), room: ROOM_KEY }),
+  NUMBERED.extend({ do: z.literal('risen') }),
+  NUMBERED.extend({ do: z.literal('free'), count: CUBLES.positive() }),
 ]);
 
 export type Command = z.infer<typeof COMMAND>;

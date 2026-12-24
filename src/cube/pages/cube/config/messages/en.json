@@ -184,6 +184,9 @@
     "here": "You are here",
     "close": "Close"
   },
+  "veil": {
+    "loading": "Taking your bearings…"
+  },
   "told": {
     "firstGift": "{count} cubles to start you off",
     "gift": "{count} cubles for coming by today",

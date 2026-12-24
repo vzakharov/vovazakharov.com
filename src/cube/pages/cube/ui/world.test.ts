@@ -188,6 +188,25 @@ describe('the page’s end of the world', () => {
     await assert.rejects(asking, /out of reach/);
   });
 
+  it('hears that everybody around a movement has been told of, unless the connection is lost first', async () => {
+    const { world, server } = await welcomed();
+    let met = 0;
+    const onMet = (): void => {
+      met += 1;
+    };
+    assert.ok(world.move({ pose: HERE, watch: ['3/1/1'] }, onMet));
+    await settled();
+    assert.equal(met, 0);
+    server.answer();
+    await settled();
+    assert.equal(met, 1);
+    world.move({ pose: HERE, watch: ['3/1/1'] }, onMet);
+    server.close();
+    await settled();
+    assert.equal(met, 1);
+    assert.ok(!world.move({ pose: HERE }, onMet));
+  });
+
   it('refuses to send what is no command', async () => {
     const {
       world,

@@ -117,6 +117,12 @@ function pageOn(join: World['join']) {
           pose: { ...within(room), ...(u !== undefined && { u }) },
         }),
       ),
+    /** Watches `room` from where it is, and is told once everybody in it has been told of. */
+    watch: async (room: Room): Promise<void> => {
+      asks += 1;
+      const watched = { pose: within(room), watch: [roomKey(room)], ask: asks };
+      await guest.hear(JSON.stringify(watched));
+    },
     /** The first movement of a walk begun by the address of `begunIn`, by now in `room`. */
     arrive: async (room: Room, begunIn = room): Promise<void> =>
       guest.hear(

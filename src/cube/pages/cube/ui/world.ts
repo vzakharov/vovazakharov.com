@@ -40,8 +40,11 @@ export type World = WorldLink & {
   told: () => Told;
   /** Keeps the connection up; called every frame of a walk. */
   tend: () => void;
-  /** Whether `movement` went out. */
-  move: (movement: Movement) => boolean;
+  /**
+   * Whether `movement` went out; `onMet` is called once the world has told of
+   * everybody in the rooms it watches, unless the connection is lost first.
+   */
+  move: (movement: Movement, onMet?: () => void) => boolean;
   /** The room this page's body last said it is in; null before it has, and out on the island. */
   standsIn: () => string | null;
   /**
@@ -196,9 +199,18 @@ export function openWorld(account: Account, baked: Ledger): World {
     tend: () => {
       if (!away) socket.tend();
     },
-    move: (movement) => {
+    move: (movement, onMet) => {
       standsIn = movement.ashore === true ? null : movement.pose.room;
-      return socket.send(movement);
+      if (onMet === undefined) return socket.send(movement);
+      asks += 1;
+      const isOut = socket.send({ ...movement, ask: asks });
+      if (isOut) {
+        const settling = Promise.withResolvers<Denial | null>();
+        asked.set(asks, settling);
+        // Lost with the connection, it is asked again on the next.
+        settling.promise.then(onMet).catch(() => null);
+      }
+      return isOut;
     },
     standsIn: () => standsIn,
     epoch: () => epoch,

@@ -1,0 +1,78 @@
+import { type RefObject, useCallback, useRef, useState } from 'react';
+
+import type { Readying } from '@/kernel/shared/typings';
+
+import { isScripted } from '../lib/start';
+import { world } from './use-world';
+import type { Dying } from './walk-death';
+
+/**
+ * What is over the page: `loading`, the dark before a walk's rooms and all who
+ * are in them are drawn, and `clearing`, that dark coming off; a death, its
+ * scene or its dark, and `lifting`, its dark coming off. Null for nothing.
+ */
+export type Veiling = {
+  veiled: Dying | 'loading' | 'clearing' | 'lifting' | null;
+};
+
+const COMING_OFF = {
+  loading: 'clearing',
+  dark: 'lifting',
+  seen: 'lifting',
+} as const;
+
+const isOff = (veiled: Veiling['veiled']): boolean =>
+  veiled === null || veiled === 'clearing' || veiled === 'lifting';
+
+/** What the page is under as it opens; a script's page under nothing, its frames being all it is for. */
+function atFirst(): Veiling['veiled'] {
+  if (isScripted()) return null;
+  return world.death() === null ? 'loading' : 'dark';
+}
+
+/**
+ * What the page is under, and what puts it there and lifts it. `isVeiledRef`
+ * is for every frame to read; `onTaken` hears of a death's beginning, to put
+ * away what stands in front of it.
+ */
+export function useVeil(onTaken: RefObject<() => void>) {
+  const [veiled, setVeiled] = useState(atFirst);
+  const isVeiledRef = useRef(veiled !== null);
+
+  const setDying = useCallback(
+    (next: Dying) => {
+      if (!isVeiledRef.current) onTaken.current();
+      isVeiledRef.current = true;
+      setVeiled(next);
+    },
+    [onTaken],
+  );
+
+  /** Covers the page till the next walk is there, unless a death has it. */
+  const cover = useCallback(() => {
+    if (isScripted()) return;
+    isVeiledRef.current = true;
+    setVeiled((was) => (isOff(was) ? 'loading' : was));
+  }, []);
+
+  /** Uncovers the page, once `scene` has drawn a whole frame of a player who lives. */
+  const lift = useCallback(async ({ ready }: Readying) => {
+    await ready();
+    if (world.death() !== null) return;
+    isVeiledRef.current = false;
+    setVeiled((was) =>
+      was === 'loading' || was === 'dark' || was === 'seen'
+        ? COMING_OFF[was]
+        : was,
+    );
+  }, []);
+
+  return {
+    veiled,
+    isVeiled: !isOff(veiled),
+    setDying,
+    cover,
+    lift,
+    isVeiledRef,
+  };
+}

@@ -57,6 +57,9 @@ type InView = RoomsInView & Settings;
 
 const EMPTY: Rooms = new Map();
 
+/** How long after the rooms are first seen the world is given to tell who is in them, in milliseconds. */
+const MET_WITHIN = 3000;
+
 /** What `pose` tells the world of a body. */
 const locationOf = (pose: Pose): Location => {
   const { u, v, yaw, eyeAbove, scale } = pose;
@@ -89,6 +92,9 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
   /** The room of an arrival the world has yet to hear of. */
   let arrived: string | null = null;
   let epoch = world.epoch();
+  /** When rooms were first seen, and whether everybody in them has been told of since. */
+  let sawAt: number | null = null;
+  let isMet = false;
   /** Where a being stands that something else draws. */
   let drawnElsewhere: Spotted | null = null;
 
@@ -157,7 +163,11 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
   };
   const send = (movement: Movement): void => {
     const said = arrived === null ? movement : { ...movement, arrived };
-    if (!world.move(said)) return;
+    const asks = !isMet && seen !== EMPTY && movement.watch !== undefined;
+    const onMet = (): void => {
+      isMet = true;
+    };
+    if (!world.move(said, asks ? onMet : undefined)) return;
     arrived = null;
     sent = movement;
     last = performance.now();
@@ -171,9 +181,19 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
     },
     view: (near: Rooms, far: Rooms = EMPTY) => {
       if (seen !== near || beyond !== far) changed = true;
+      sawAt ??= performance.now();
       seen = near;
       beyond = far;
     },
+    /**
+     * Whether everybody in the rooms first seen is there to be drawn, or not to
+     * be waited for: nobody is out on the island, nor beside the dead.
+     */
+    met: (): boolean =>
+      isMet ||
+      sent?.ashore === true ||
+      world.death() !== null ||
+      (sawAt !== null && performance.now() - sawAt > MET_WITHIN),
     move: (player: Player) => {
       tend();
       const pose = inEyeRoom(player.pose);

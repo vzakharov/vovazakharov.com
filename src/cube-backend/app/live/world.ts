@@ -144,8 +144,10 @@ export class World {
       hear: async (text: string): Promise<void> => {
         if (guest.closed) return;
         const said = SAID.parse(JSON.parse(text));
-        if (!('do' in said)) this.#move(guest, said);
-        else if (said.do === 'hello') await this.#hello(guest, said);
+        if (!('do' in said)) {
+          this.#move(guest, said);
+          if (said.ask !== undefined) this.#answer(guest, said.ask, null);
+        } else if (said.do === 'hello') await this.#hello(guest, said);
         else await this.#order(guest, said);
       },
       close: () => {

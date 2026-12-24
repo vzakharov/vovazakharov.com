@@ -122,6 +122,7 @@ export function mountCube(
   let frame = 0;
   let last = performance.now();
   let disposed = false;
+  /** The first frame with nothing yet to come into it. */
   const firstFrame = Promise.withResolvers<void>();
   const { hinted, ...quality } = keyedQuality();
   /** Whether the next frame draws the outside: the island's, or floor 1's. */
@@ -191,7 +192,7 @@ export function mountCube(
       uploadedTaken = takenKey();
       uploadedEmptied = emptied;
     }
-    const { lenses, mesh } = built;
+    const { key, lenses, mesh } = built;
     const instant = now();
     const clock = clockAt(instant);
     const known = { epochMs: instant, portalNear: search.near };
@@ -253,7 +254,10 @@ export function mountCube(
         : null,
       ...clock,
     });
-    firstFrame.resolve();
+    // Of the world as told so far, with everybody who is in it.
+    if (key === meshKey(at) && (others?.met() ?? true)) {
+      firstFrame.resolve();
+    }
   };
 
   const resize = (): void => {
