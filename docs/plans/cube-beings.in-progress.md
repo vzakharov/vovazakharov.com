@@ -237,19 +237,19 @@ is merged; what each was asked for is in this file at `b21bc6608`.
 So five sessions at once, and a builder may start subagents. `death` and
 `ledger` wait for a session to finish and be archived.
 
-| Package                 | Branch                          | Session                            | State                                         |
-| ----------------------- | ------------------------------- | ---------------------------------- | --------------------------------------------- |
-| world, ledger           | `claude/cube-beings-world`      | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `c0d844900`; archived               |
-| brain, rehearsal        | `claude/cube-beings-brain`      | `session_016Z4TKmeT9R8NVbAvJTvmSb` | merged at `bf8849f9b`; rehearsing, simulating |
-| looks, death            | `claude/cube-beings-looks`      | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived         |
-| hands                   | `claude/cube-beings-hands`      | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived               |
-| sound                   | `claude/cube-beings-sound`      | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done             |
-| matchboxes              | `claude/cube-beings-boxes`      | `session_016Z4TKpXDAjw8q9uwokudzo` | merged at `6ea4fdbdf`; session archived       |
-| bought rooms on the map | `claude/cube-beings-bought-map` | a subagent of the lead's           | merged at `197dae0c5`                         |
-| cubles being spent      | `claude/cube-beings-spent`      | a subagent of the lead's           | merged at `01580afe8`                         |
-| refuge, the lit match   | `claude/cube-beings-brain`      | brain's                            | merged at `bf8849f9b`; frames to come         |
-| your rooms              | `claude/cube-beings-rooms`      | `session_016Z4TKp6iWNkAS7mPG2T87q` | merged at `487e2a5d9`; session archived       |
-| sins                    | the lead's own                  | the lead                           | merged at `a1685670e`                         |
+| Package                 | Branch                          | Session                            | State                                   |
+| ----------------------- | ------------------------------- | ---------------------------------- | --------------------------------------- |
+| world, ledger           | `claude/cube-beings-world`      | `session_016Z4TKnxLhxiAWGpEr3D5Yy` | merged at `c0d844900`; archived         |
+| brain, rehearsal        | `claude/cube-beings-brain`      | `session_016Z4TKmeT9R8NVbAvJTvmSb` | merged at `5168d6e2b`; session archived |
+| looks, death            | `claude/cube-beings-looks`      | `session_016Z4TKp4TaHfmEx2j7GYVZK` | death merged at `ffe33a9c2`; archived   |
+| hands                   | `claude/cube-beings-hands`      | `session_016Z4TKpXjewX9qrDK8Msyak` | merged at `80d714178`; archived         |
+| sound                   | `claude/cube-beings-sound`      | `session_016Z4TKqBvaEqH62j69xb8qc` | names merged at `b6c5b012e`; done       |
+| matchboxes              | `claude/cube-beings-boxes`      | `session_016Z4TKpXDAjw8q9uwokudzo` | merged at `6ea4fdbdf`; session archived |
+| bought rooms on the map | `claude/cube-beings-bought-map` | a subagent of the lead's           | merged at `197dae0c5`                   |
+| cubles being spent      | `claude/cube-beings-spent`      | a subagent of the lead's           | merged at `01580afe8`                   |
+| refuge, the lit match   | `claude/cube-beings-brain`      | brain's                            | merged at `bf8849f9b`                   |
+| your rooms              | `claude/cube-beings-rooms`      | `session_016Z4TKp6iWNkAS7mPG2T87q` | merged at `487e2a5d9`; session archived |
+| sins                    | the lead's own                  | the lead                           | merged at `a1685670e`                   |
 
 ## DRY notes
 
@@ -299,15 +299,11 @@ So five sessions at once, and a builder may start subagents. `death` and
 - **Rooms are called by words**, a number spelt as the phones spell their names,
   with `NEXT_PUBLIC_CUBE_ROOMS` to have the numbers back. The preview bakes no
   ledger into its build, so its world is its server's alone.
-- **The rehearsal is merged** at `fb8fa0826`: `pnpm rehearse:cube` plays the
-  match, the fire, the run through portals, the shower, the hunt and the kill in
-  a browser against a local Worker, awake and with the tab shut; its frames are
-  in `docs/remove-before-merging/frames/rehearsal/`. 75 hunts a floor, worked
-  out without a picture and before the flail and the faster lunge, all ended in
-  a kill; medians from light to water, then from water to kill, in minutes:
-  floor 6 1.6 and 2.9, floor 10 4.1 and 14.4, floor 20 4.2 and 5.6, floor 30
-  10.6 and 11.4. A follower three seconds late at every door keeps up in 72
-  of 75.
+- **The rehearsal**: `pnpm rehearse:cube` plays the match, the fire, the run
+  through portals, the shower, the hunt and the kill in a browser against a
+  local Worker, awake and with the tab shut; its frames are in
+  `docs/remove-before-merging/frames/rehearsal/`. A follower three seconds late
+  at every door keeps up with a burning one in 72 runs of 75.
 - Since `aa64c2c28`: whoever leaves with an avenger after them comes back to the
   very spot, whatever floor they cheated to; the other fires wander after a
   kill; a death that brings one to a room of theirs says so. The operator had
@@ -332,8 +328,15 @@ So five sessions at once, and a builder may start subagents. `death` and
   on a copy of them. Which rooms hold a find, and where, is as it was, so the
   finder's timetable stands; two in three of them are loose matches, which need
   a matchbox to be put in.
-- In flight: the rehearsal brought up to these rules, a film of the new attack,
-  the noun "hunter" renamed to "avenger" in the code by `brain`, last.
+- Since `5168d6e2b`: the refuge and the lit match played through in a browser
+  (`frames/refuge/`, `pnpm rehearse:refuge`), and "avenger" in all the code. One
+  that fears a match backs off from somebody standing still too, or it could bar
+  their doorway, and fears it a second longer than it burns: a stalling page's
+  flame outlasts the world's. 1,200 hunts without a picture all ended in a kill,
+  none in the player's own room or by a burning match; medians in minutes from
+  light to water, then to standing by: floor 6 1.8 and 3, floor 10 4.4 and 14.4,
+  floor 20 4.1 and 5.6, floor 30 10.8 and 11.7, the same with the page closed.
+  The slowest hunt took an hour.
 - **What comes and goes in a room stays as it is.** A room that kept its
   mannequin was begun on a remark of his and stopped on his word. The mannequins
   standing among the furniture of eleven floors, which no match lights, are his
