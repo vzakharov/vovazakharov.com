@@ -56,6 +56,43 @@ const farthest = (from: Location, rooms: Iterable<string>): number => {
   return Math.max(...far);
 };
 
+/** On floor 5, where no portal leads. */
+const SHALLOW = standsIn({ n: 5, x: 3n, y: 3n });
+
+describe('an avenger whose quarry is out of its reach', () => {
+  for (const [where, at, ashore] of [
+    ['on a floor no portal leads to', SHALLOW, false],
+    ['on the island', standsIn({ n: 1, x: 0n, y: 0n }), true],
+  ] as const) {
+    it(`wanders its floor while they are ${where}, and is after them on their return`, () => {
+      const stage = staged([avengerAt(FAR, QUARRY, 'two')]);
+      ticked(stage, NOW, NOW + 5000);
+      stage.beings.whereabouts('who', at, NOW + 5000, ashore);
+      stage.beings.parted('who');
+      assert.equal(stage.beings.isHunted('who'), false);
+      assert.equal(stage.beings.sins('who'), 1);
+      const kept = staged(stage.rows.values());
+      kept.beings.tick(NOW + 5000);
+      const rooms = wandered(kept, NOW + 5000);
+      assert.deepEqual(
+        [...new Set([...rooms].map((key) => roomAt(key).n))],
+        [13],
+      );
+      const back = NOW + 2 * HOUR;
+      fidgeted(kept, QUARRY, back, back + HOUR);
+      assert.equal(kept.deaths.length, 1);
+    });
+  }
+
+  it('gives up a lunge as they go there', () => {
+    const stage = staged([lungingAt({ ...KILLS, u: 0.1 }, FAR, 'two')]);
+    stage.beings.whereabouts('who', SHALLOW, NOW, false);
+    stage.beings.tick(NOW);
+    wandered(stage, NOW);
+    assert.equal(stage.deaths.length, 0);
+  });
+});
+
 describe('an avenger whose quarry another has killed', () => {
   it('wanders its floor, settled nowhere and after nobody', () => {
     const { stage, now } = killed();
@@ -78,9 +115,8 @@ describe('an avenger whose quarry another has killed', () => {
 
   it('wanders on while its quarry is on the island, or on a floor no portal leads to', () => {
     const { stage, now } = killed();
-    const shallow = standsIn({ n: 5, x: 3n, y: 3n });
-    stage.beings.whereabouts('who', shallow, now, true);
-    stage.beings.whereabouts('who', shallow, now + 1, false);
+    stage.beings.whereabouts('who', SHALLOW, now, true);
+    stage.beings.whereabouts('who', SHALLOW, now + 1, false);
     assert.equal(stage.beings.isHunted('who'), false);
     wandered(stage, now + 2);
   });
@@ -92,14 +128,6 @@ describe('an avenger whose quarry another has killed', () => {
     assert.equal(stage.beings.isHunted('who'), true);
     fidgeted(stage, back, now, now + HOUR, () => stage.deaths.length > 1);
     assert.equal(stage.deaths.length, 2);
-  });
-
-  it('is after one that comes to the very floor it wanders, a portal to it or none', () => {
-    const at = standsIn({ n: 4, x: 1n, y: 1n });
-    const { stage, now } = killed(avengerAt(at, QUARRY, 'two'));
-    const { room } = standsIn({ n: 4, x: 6n, y: 6n });
-    stage.beings.whereabouts('who', { ...at, room }, now, false);
-    assert.equal(stage.beings.isHunted('who'), true);
   });
 
   it('will not begin where it burned at the time', () => {

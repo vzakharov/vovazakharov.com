@@ -78,7 +78,7 @@ it('takes nobody a cuble short, and nobody dead', async () => {
   assert.equal(anna.balance(), 0);
 });
 
-it('is no fall to the beings, who are told the player went out and came in', async () => {
+it('tells the beings once where the player is now, at the board of their room', async () => {
   const heard: Array<Parameters<Beings['whereabouts']>> = [];
   const world = standing({
     inhabited: () => ({
@@ -97,17 +97,22 @@ it('is no fall to the beings, who are told the player went out and came in', asy
   heard.length = 0;
   await anna.ask(go);
   assert.deepEqual(
-    heard.map(([account, { room }, , ashore]) => [account, room, ashore]),
+    heard.map(([account, { room, u, v, yaw }, , ashore]) => [
+      [account, room, ashore],
+      [u, v, yaw],
+    ]),
     [
-      [ANNA, '2/1/1', true],
-      [ANNA, '2/1/1', false],
+      [
+        [ANNA, '2/1/1', false],
+        [0.5, 0.5, 0],
+      ],
     ],
   );
 });
 
 /** A world where the owner of `LOT` has set the mannequin of `ELSEWHERE` alight, and stands there yet. */
 async function hunted() {
-  const inhabited = beingsIn(await sensed(showerIn, SHOWER_FLOOR));
+  const inhabited = beingsIn(sensed(showerIn, SHOWER_FLOOR));
   const world = standing({ inhabited });
   const { at } = await mannequinOn(20);
   world.clock.now = at;
@@ -152,7 +157,7 @@ it('is open to one hunted from afar, and out of a room of their own', async () =
   const { world, anna } = await hunted();
   assert.equal(await anna.ask(go), null);
   const { back, left } = await backIn({ world, anna }, LOT);
-  assert.equal(left?.room, '2/1/1', 'told of the room they went to');
-  assert.deepEqual([left.u, left.v, left.yaw], [0.5, 0.5, 0], 'at its board');
+  assert.equal(left, undefined, 'after nobody on a floor without portals');
+  assert.equal(back.news('welcome')[0]?.sins, 1);
   assert.equal(await back.ask(go), null, 'nothing comes in');
 });

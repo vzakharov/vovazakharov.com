@@ -9,7 +9,7 @@ import { beingsIn, sensed } from '@/cube-backend/features/beings';
 import { idOf, mannequinOn, standing } from './world.test-kit';
 
 const ANNA = idOf(1);
-const inhabited = beingsIn(await sensed(showerIn, SHOWER_FLOOR));
+const inhabited = beingsIn(sensed(showerIn, SHOWER_FLOOR));
 
 it('has a mannequin set alight run, wait by whoever lit it while they are away, and kill them at a step of theirs, over restarts', async () => {
   const world = standing({ inhabited });

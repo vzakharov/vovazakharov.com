@@ -7,7 +7,7 @@
  * runs after it to the water, it says how many could have kept behind it by how
  * late they were at its doors, each leading elsewhere once its minute is over.
  *
- *   pnpm beings:simulate [--floors 2,6,13,20,30,45,60] [--each 10] [--days 3]
+ *   pnpm beings:simulate [--floors 6,13,20,30,45,60] [--each 10] [--days 3]
  *                    [--as offline,stands,walks,runs,owns] [--seed 0] [--dry] [--trace]
  *
  * One who `owns` the room they lit it in stays there till a minute after it
@@ -44,7 +44,7 @@ type Player = (typeof PLAYERS)[number];
 
 const { values } = parseArgs({
   options: {
-    floors: { type: 'string', default: '2,6,9,13,20,30,45,60' },
+    floors: { type: 'string', default: '6,9,13,20,30,45,60' },
     each: { type: 'string', default: '10' },
     days: { type: 'string', default: '3' },
     as: { type: 'string', default: PLAYERS.join(',') },
@@ -167,7 +167,7 @@ const nothing = (): void => undefined;
 
 /** One mannequin of `floor`, ignited and followed until it kills, or stands by who keeps still, or `days` are over. */
 function ran(
-  senses: Awaited<ReturnType<typeof sensed>>,
+  senses: ReturnType<typeof sensed>,
   floor: number,
   player: Player,
   seed: number,
@@ -293,7 +293,7 @@ const minutes = (
 
 const [each, days] = [Number(values.each), Number(values.days)];
 const asked = new Set(values.as.split(','));
-const senses = await sensed(showerIn, SHOWER_FLOOR);
+const senses = sensed(showerIn, SHOWER_FLOOR);
 
 said('median (most); minutes of the world, milliseconds of the machine');
 for (const player of PLAYERS.filter((name) => asked.has(name))) {

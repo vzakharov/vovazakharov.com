@@ -72,7 +72,7 @@ describe('an avenger at a door', () => {
           ? { t: 0, east: door.toward === 1 ? 1e-6 : 1 - 1e-6, south: 0.5 }
           : { t: 0, east: 0.5, south: door.toward === 1 ? 1e-6 : 1 - 1e-6 },
         { t: 2, east: 0.5, south: 0.5 },
-      ].map((mark) => ({ ...mark, up: 0, scale: 1 })),
+      ],
     };
     const plan = { course, next: { do: 'look' as const } };
     const [told, ...rest] = doorsAt(plan, walls, NOW + 50);
