@@ -61,7 +61,9 @@ function paintGap(
     stroke(brush, thin(palette.wire, 0.18 + 0.67 * busy), width);
     if (to > untaught) {
       strands(brush, race, column, wire, { from: untaught, to });
+      brush.setLineDash(palette.addedDash);
       stroke(brush, thin(palette.added, 0.45 + 0.5 * busy), width);
+      brush.setLineDash([]);
     }
   }
   brush.setLineDash(LOST_DOTS);
@@ -74,6 +76,13 @@ function paintGap(
   brush.setLineDash([]);
 }
 
+/** Draws the strands just laid out as your way. */
+function strokeWay(brush: CanvasRenderingContext2D, { palette }: Look) {
+  const { width, clear } = palette.way;
+  if (clear > 0) stroke(brush, palette.edge, width + clear * 2);
+  stroke(brush, palette.you, width);
+}
+
 /** All wires, and your way in the colour that is yours. */
 export function paintWires(
   brush: CanvasRenderingContext2D,
@@ -81,7 +90,6 @@ export function paintWires(
   look: Look,
   { from, to }: Ranged,
 ) {
-  const { palette } = look;
   for (let gap = from; gap <= to; gap += 1) {
     paintGap(brush, race, look, gap);
   }
@@ -93,11 +101,11 @@ export function paintWires(
     to: wire.strands,
     start: alongNow(race, you),
   });
-  stroke(brush, palette.you, 2);
+  strokeWay(brush, look);
   const next = wireAhead(race);
   if (next) {
     strands(brush, race, choiceAhead(race).column, next);
-    stroke(brush, palette.you, 2);
+    strokeWay(brush, look);
   }
 }
 
@@ -137,7 +145,12 @@ function dashes(
     rim === null ? 9 : 12,
   );
   const around = tintsCore ? rim : (tint ?? rim);
-  if (around !== null) stroke(brush, around, 9.5);
+  if (around !== null) {
+    // A line the kind does not have needs a gap to be told from the core.
+    const gap = rim === null;
+    stroke(brush, around, gap ? 13 : 9.5);
+    if (gap) stroke(brush, palette.edge, 9);
+  }
   stroke(brush, tintsCore ? (tint ?? core) : core, 5.5);
 }
 

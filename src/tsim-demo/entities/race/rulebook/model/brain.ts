@@ -74,11 +74,9 @@ const sum = (list: readonly number[]): number =>
 
 /** How many strands the race's lessons have added to a stretch, and how many they have taken away. */
 export function changesOn({ wiring, gone }: Stretch): Changes {
-  const grown = [...wiring, ...gone]
-    .flat()
-    .map(({ strands, untaught }) => strands - untaught);
+  const wires = [...wiring, ...gone].flat();
   return {
-    added: sum(grown.filter((by) => by > 0)),
-    removed: -sum(grown.filter((by) => by < 0)),
+    added: sum(wires.map((w) => Math.max(w.strands - w.untaught, 0))),
+    removed: sum(wires.map((w) => Math.max(w.untaught - w.strands, 0))),
   };
 }

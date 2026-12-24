@@ -65,7 +65,7 @@ const overBlack = ({ you, spikes }: Race): boolean =>
 const SHOTS: readonly Shot[] = [
   {
     name: 'track',
-    number: '60',
+    number: '40',
     taste: 'any',
     size: [900, 420],
     layer: 235,
@@ -79,7 +79,7 @@ const SHOTS: readonly Shot[] = [
   },
   {
     name: 'waiting',
-    number: '4',
+    number: '9',
     taste: 'busiest',
     size: [420, 330],
     // Both arcs of the ring in sight: the charge, and what waiting makes up.
@@ -91,7 +91,7 @@ const SHOTS: readonly Shot[] = [
   },
   {
     name: 'wake',
-    number: '9',
+    number: '4',
     taste: 'any',
     size: [420, 330],
     moment: (race) =>
@@ -119,8 +119,6 @@ const SAYS: Lettering = {
   friend: 'the other racer',
   layer: 'layer',
   waiting: '',
-  fullStop: 'full stop',
-  comma: 'comma',
 };
 
 function reached({

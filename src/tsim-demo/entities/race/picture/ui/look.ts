@@ -18,6 +18,4 @@ export type Look = {
 export type Lettering = Record<Who, string> & {
   layer: string;
   waiting: string;
-  fullStop: string;
-  comma: string;
 };

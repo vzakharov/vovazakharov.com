@@ -6,6 +6,4 @@ export const LETTERING: Lettering = {
   friend: 'your friend',
   layer: 'layer',
   waiting: 'waiting',
-  fullStop: 'full stop',
-  comma: 'comma',
 };

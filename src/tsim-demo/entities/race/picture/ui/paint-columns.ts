@@ -22,6 +22,9 @@ import type { Look } from './look';
 
 const FULL_TURN = Math.PI * 2;
 
+/** What a word has and a punctuation mark has not. */
+const LETTER = /\p{L}/u;
+
 /** A dash and a gap, in pixels, which round caps turn into dots. */
 const WAITED_DOTS = [0.5, 6];
 
@@ -93,7 +96,7 @@ function paintNeuron(
 
 function paintWord(
   brush: CanvasRenderingContext2D,
-  { palette, wordFont, says }: Look,
+  { palette, wordFont }: Look,
   { word, strands }: Gate,
   [x, y]: readonly [number, number],
 ) {
@@ -101,9 +104,10 @@ function paintWord(
   fill(brush, palette.inside);
   stroke(brush, palette.wordInk, 2);
   const text = word.trim();
-  const named = { '.': says.fullStop, ',': says.comma }[text] ?? text;
-  letter(brush, named, x, y - 26, {
-    font: `italic 500 25px ${wordFont}`,
+  // At the size of a word, a dot over its circle would pass for a speck.
+  const size = LETTER.test(text) ? 25 : 42;
+  letter(brush, text, x, y - 26, {
+    font: `italic 500 ${String(size)}px ${wordFont}`,
     letterInk: palette.wordInk,
     ...pick(palette, 'edge'),
   });

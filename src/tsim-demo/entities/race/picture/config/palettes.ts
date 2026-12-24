@@ -9,8 +9,19 @@ type SpikeInk = { core: string; rim: string | null };
 /** What sets a thing off from what is under it: a spike from the wires, and lettering likewise. */
 export type Edged = { edge: string };
 
+/** What tells things apart where their colours do not come through, as on a page printed in gray. */
+type Shaped = {
+  /** How thick your way ahead is, in pixels, and how much is left clear on either side of it. */
+  way: { width: number; clear: number };
+  /** Dashes and gaps an added strand is drawn in, in pixels, or none. */
+  addedDash: readonly number[];
+  /** Whether the other racer is a ring, where you are a disc. */
+  friendOpen: boolean;
+};
+
 /** The colours of a race, each six hex digits after a `#`, or `BARE`. */
 export type Palette = Edged &
+  Shaped &
   Record<Who, string> & {
     /** The dark behind everything, from its top over its middle to its bottom. */
     backdrop: readonly [string, string, string] | null;
@@ -54,15 +65,21 @@ const NIGHT: Palette = {
   friend: '#a9c8ff',
   labelInk: '#cddddb',
   wordInk: '#ffffff',
+  way: { width: 2, clear: 0 },
+  addedDash: [],
+  friendOpen: false,
 };
 
-/** What a figure is printed on is not known here, so it stays bare. */
+/** What a figure is printed on is not known here, so it stays bare, nor is it known to be in colour. */
 const ON_PAPER = {
   backdrop: null,
   fog: null,
   veil: null,
   edge: BARE,
   inside: BARE,
+  way: { width: 4, clear: 3 },
+  addedDash: [9, 6],
+  friendOpen: true,
 } as const;
 
 /** The colours of the papers' plots, for a figure among them. */

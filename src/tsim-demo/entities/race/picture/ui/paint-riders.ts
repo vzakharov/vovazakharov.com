@@ -54,8 +54,13 @@ export function paintRider(
   const hit = yours && hasStumbled(rider);
   glow(brush, x, y, hit ? 48 : 34, hit ? palette.flash : ink, 0.6);
   circle(brush, x, y, (yours ? 9 : 8) + height * 0.07);
-  fill(brush, ink);
-  stroke(brush, palette.edge, 2);
+  if (palette.friendOpen && !yours) {
+    fill(brush, palette.inside);
+    stroke(brush, ink, 4);
+  } else {
+    fill(brush, ink);
+    stroke(brush, palette.edge, 2);
+  }
   const caption = captionOf(race, rider, look);
   if (!caption) return;
   const font = `700 15px ${labelFont}`;

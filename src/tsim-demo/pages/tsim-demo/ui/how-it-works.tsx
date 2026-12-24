@@ -33,7 +33,9 @@ export function HowItWorks() {
         <span className={classes['added']}>green strand</span> is there only
         because of what this race has taught, and a{' '}
         <span className={classes['gone']}>dotted pink one</span> is gone because
-        of it.
+        of it. Don’t read much into any single strand, though. A neuron sends a
+        spike or it doesn’t, so the slightest push tips some of them over, and a
+        lesson a hundred times weaker would redraw three quarters as many.
       </p>
       <p>
         You can change your mind about the next wire while you wait, and you are
