@@ -68,13 +68,20 @@
   touch-action: manipulation;
 }
 
-.close {
+// A button that is its glyph alone.
+%glyph {
   @extend %button;
+
+  padding: 8px;
 }
 
-// The whole floor's controls and its scale under them, both to the right: the
-// left corner is where the walk counts the matches, which only the scale is
-// narrow enough to stand beside on a phone. A pan goes through between them.
+.close {
+  @extend %glyph;
+}
+
+// What is said of the map, and under it the whole floor's scale and controls, in
+// the right corner: the walk counts the matches in the left. A pan goes through
+// between them.
 .bar {
   position: fixed;
   right: 12px;
@@ -87,33 +94,21 @@
   pointer-events: none;
 }
 
-// The whole floor's zoom and centre.
-.steers {
+.foot {
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
-  justify-content: flex-end;
+  align-items: center;
+}
+
+// The whole floor's zoom and centre.
+.steer {
+  @extend %glyph;
+
+  position: static;
   pointer-events: auto;
 
   @media (width < 380px) {
-    gap: 4px;
-  }
-}
-
-.steer {
-  @extend %button;
-
-  position: static;
-  min-width: 36px;
-  white-space: nowrap;
-
-  @media (width < 540px) {
-    padding-inline: 8px;
-  }
-
-  @media (width < 380px) {
-    padding-inline: 6px;
-    font-size: 13px;
+    padding: 5px;
   }
 
   // A switch that is on: centre while the view follows the player.

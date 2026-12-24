@@ -30,6 +30,7 @@ import {
 } from '../model/steer';
 import classes from './atlas.module.scss';
 import { gestures } from './gestures';
+import { Glyph } from './glyph';
 
 /** The key that switches between the corner map and the whole floor. */
 const SWITCH = 'KeyM';
@@ -230,28 +231,35 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
       {showing && whole && (
         <dialog open className={classes['whole']} aria-label={copy.whole}>
           <MapCanvas ref={wholeRef} {...handlers.pointer} />
-          <button type="button" className={classes['close']} onClick={close}>
-            {copy.close}
+          <button
+            type="button"
+            className={classes['close']}
+            title={copy.close}
+            aria-label={copy.close}
+            onClick={close}
+          >
+            <Glyph of="close" />
           </button>
           <div className={classes['bar']}>
             {forgetful && <p className={classes['note']}>{copy.forgetful}</p>}
-            <div className={classes['steers']}>
+            <div className={classes['foot']}>
+              {secondsAPixel !== null && (
+                <ScaleBar {...{ secondsAPixel }} label={copy.scale} />
+              )}
               {STEERS.map((how) => (
                 <button
                   key={how}
                   type="button"
                   className={classes['steer']}
                   title={`${copy.steer[how]} (${STEER_KEYS[how].key})`}
+                  aria-label={copy.steer[how]}
                   aria-pressed={how === 'centre' ? following : undefined}
                   onClick={steers[how]}
                 >
-                  {copy.steer[how]}
+                  <Glyph of={how} />
                 </button>
               ))}
             </div>
-            {secondsAPixel !== null && (
-              <ScaleBar {...{ secondsAPixel }} label={copy.scale} />
-            )}
           </div>
         </dialog>
       )}
