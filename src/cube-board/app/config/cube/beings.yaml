@@ -2,15 +2,15 @@ items:
   - id: z-beings
     type: zone
     updated: [2026-12-23T19:08:00.000Z, agent:cube]
-    box: [10450, 7810, 3306, 3910, orange]
+    box: [10450, 7810, 3306, 3360, orange]
     icon: 🔥
     text: 'Built: the main event. Set a mannequin on fire, and once it has put itself out it comes for you'
   - id: being-img-matchbox
     type: image
-    updated: [2026-12-23T21:30:01.000Z, agent:cube]
+    updated: [2026-12-24T05:24:10.000Z, agent:cube]
     box: [10478, 7920, 626]
     src: images/beings-matchbox.webp
-    text: 'Floor 6. About one find in three is a matchbox with 1 to 10 matches in it, the rest are loose matches. You pay for every match, so the price tells you how many are inside'
+    text: 'Floor 6. About one find in seven is a matchbox with 1 to 10 matches in it, the rest are loose matches. You pay for the box and for every match, so the price tells you how many are inside'
   - id: being-img-strike
     type: image
     updated: [2026-12-23T21:30:02.000Z, agent:cube]
@@ -37,10 +37,10 @@ items:
     text: 'The face it has been keeping to itself'
   - id: being-lit
     type: sticky
-    updated: [2026-12-23T17:35:01.000Z, agent:cube]
+    updated: [2026-12-24T05:24:11.000Z, agent:cube]
     box: [10478, 8440, 380, orange]
     icon: 🔥
-    text: 'One press of E by a mannequin strikes the match and lights it. It screams and throws its arms about on the spot for 4 seconds, then runs for the shower on floor 13 as fast as you can run. You can follow it through every portal on the way, which is half the reason to do it'
+    text: 'Space by a mannequin strikes the match and lights it. It screams and throws its arms about on the spot for 4 seconds, then runs for the shower on floor 13 as fast as you can run. You can follow it through every portal on the way, which is half the reason to do it'
   - id: being-prices
     type: sticky
     updated: [2026-12-23T15:25:08.000Z, agent:cube]
@@ -55,10 +55,10 @@ items:
     text: 'Why floor 13: portals favour jumps by 7, so 6, 20, 27, 34 and every seventh floor after that lead there. It looks three portals ahead, reads where each will lead by the time it arrives, and knows which showers will be running'
   - id: being-rare
     type: sticky
-    updated: [2026-12-23T18:22:02.000Z, agent:cube]
+    updated: [2026-12-24T05:24:12.000Z, agent:cube]
     box: [10888, 8690, 380, green]
     icon: 🔍
-    text: 'One room in 16 holds a match or a matchbox. It was one in 60, but they’re so hard to spot that Vova guessed he was “just missing most”. A match somebody takes is gone from that room for everyone'
+    text: 'One room in 16 holds a match or a matchbox. It was one in 60, but they’re so hard to spot that Vova guessed he was “just missing most”. Boxes are the rare ones, one room in 118, and always on a thing, never on the floor. A match somebody takes is gone for everyone'
   - id: being-hunt
     type: sticky
     updated: [2026-12-23T15:25:11.000Z, agent:cube]
@@ -115,10 +115,10 @@ items:
     text: 'It has no face at all until the last room. Vova: “no smiling, it makes it look cheap”, then “the opened mouth is good”. The faces that lost hang below'
   - id: being-rooms
     type: sticky
-    updated: [2026-12-23T17:35:04.000Z, agent:cube]
+    updated: [2026-12-24T05:24:14.000Z, agent:cube]
     box: [12938, 8690, 380, purple]
     icon: 🔢
-    text: 'Rooms are numbered along one line that winds through the whole floor, and the number is said as a word: Room baf. So rooms with close names are close. Two neighbours with very different names stand on one of the big crosses that split the floor, where doors are few: a clue, if you notice'
+    text: 'Rooms are numbered along one line that winds through the whole floor, so rooms with close numbers are close. Two neighbours with very different numbers stand on one of the big crosses that split the floor, where doors are few: a clue, if you notice'
   - id: being-scream
     type: sticky
     updated: [2026-12-23T15:25:21.000Z, agent:cube]
@@ -287,55 +287,6 @@ items:
     box: [12774, 10570, 954]
     src: images/beings-boxes.webp
     text: 'Twenty matchboxes from twenty rooms. Each room rolls its own picture, pattern, frame and nonsense name. Nobody drew any of them'
-  - id: being-img-sin
-    type: image
-    updated: [2026-12-23T19:08:01.000Z, agent:cube]
-    box: [10478, 11190, 640]
-    src: images/beings-sin-tag.webp
-    text: 'A match costs cubles. Setting somebody on fire costs cubles and a sin, so its price tag comes burnt'
-  - id: being-sins
-    type: sticky
-    updated: [2026-12-23T19:08:02.000Z, agent:cube]
-    box: [11148, 11190, 380, orange]
-    icon: 🔥
-    text: '“Sins to atone”, Vova’s words. The menu and the inventory count everyone you lit who hasn’t killed you yet. They never say where they are. Dying of one atones for it'
-  - id: being-img-spent
-    type: image
-    updated: [2026-12-23T20:08:00.000Z, agent:cube]
-    box: [11558, 11335, 380]
-    src: images/beings-spent.webp
-    text: 'Cubles paid now drop off the balance as you watch, where you’ve just read the price'
-  - id: being-avengers
-    type: sticky
-    updated: [2026-12-23T19:08:03.000Z, agent:cube]
-    box: [11558, 11190, 380, yellow]
-    icon: 🗡️
-    text: 'Not hunters any more. Vova: “let’s refer to hunters as "avengers" from now on, it’s more fitting right?”'
-  - id: being-img-own
-    type: image
-    updated: [2026-12-23T19:08:04.000Z, agent:cube]
-    box: [11968, 11190, 710]
-    src: images/beings-own-room.webp
-    text: 'A room you own has a green border, underfoot and on the map'
-  - id: being-refuge
-    type: sticky
-    updated: [2026-12-23T19:35:00.000Z, agent:cube]
-    box: [12708, 11190, 380, purple]
-    icon: 🛡️
-    text: 'Nothing can kill you in a room you own. The avenger waits outside the door. A burning match makes it back away and go round you for ten seconds, long enough to slip out past it'
-  - id: being-img-refuge
-    type: image
-    updated: [2026-12-24T00:50:00.000Z, agent:cube]
-    box: [12708, 11372, 380]
-    src: images/beings-refuge.webp
-    text: 'Yours ends at the green line, and it knows. The white one is only a mannequin. For now'
-    fresh: true
-  - id: being-img-your-rooms
-    type: image
-    updated: [2026-12-23T19:35:01.000Z, agent:cube]
-    box: [13118, 11190, 590]
-    src: images/beings-your-rooms.webp
-    text: 'Your rooms, in the menu, each drawn live. Going to one costs a tenth of what a room on its floor does. If there is somebody in it, you see them from here'
   - id: l-being-jumpscare
     type: line
     updated: [2026-12-23T15:25:32.000Z, agent:cube]
