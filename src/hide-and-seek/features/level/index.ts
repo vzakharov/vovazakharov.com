@@ -2,7 +2,6 @@ export {
   isInView,
   type Level,
   levelAbout,
-  SEEN_WITHIN,
   sightAlong,
   standsOpen,
   walls,

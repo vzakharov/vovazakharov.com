@@ -3,7 +3,7 @@ import type { WithId } from '@/kernel/shared/typings';
 import { type Memo, memo } from '@/dice/shared/lib/memo';
 
 import type { Location } from '@/cube/shared/backend-protocol';
-import { HALF_LOOK } from '@/cube/shared/lib/body';
+import { HALF_LOOK, SIGHT } from '@/cube/shared/lib/body';
 import { shortTurn } from '@/cube/shared/lib/turn';
 import { roomAt, roomBeyond, roomKey, seenFrom } from '@/cube/entities/world';
 
@@ -78,9 +78,6 @@ export function hidersOf(
   );
 }
 
-/** Room sides an eye sees along a floor. */
-const SEES = 24;
-
 /** The rooms it is kept of what is seen from them. */
 const PLACES = 64;
 
@@ -94,7 +91,7 @@ function seenBy(senses: Senses, room: string): ReadonlySet<string> {
     room,
     () =>
       new Set(
-        seenFrom(roomAt(room), SEES, senses.walls).map((other) =>
+        seenFrom(roomAt(room), SIGHT, senses.walls).map((other) =>
           roomKey(other),
         ),
       ),

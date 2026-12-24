@@ -14,7 +14,7 @@ import {
   MATCH_BURNS_FOR,
   type Pushed,
 } from '@/cube/shared/backend-protocol';
-import { EYE_HEIGHT } from '@/cube/shared/lib/body';
+import { EYE_HEIGHT, SIGHT } from '@/cube/shared/lib/body';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import { type Room, roomAt, roomKey, seenFrom } from '@/cube/entities/world';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
@@ -29,7 +29,6 @@ import {
 import {
   type Level,
   levelAbout,
-  SEEN_WITHIN,
   sightAlong,
   walls,
 } from '@/hide-and-seek/features/level';
@@ -101,7 +100,7 @@ export function lookout(): (from: Room) => {
   return (from) => {
     const key = roomKey(from);
     if (key !== was) {
-      const rooms = [...seenFrom(roomAt(key), SEEN_WITHIN, walls)];
+      const rooms = [...seenFrom(roomAt(key), SIGHT, walls)];
       seen = { rooms, keys: new Set(rooms.map((room) => roomKey(room))) };
       was = key;
     }

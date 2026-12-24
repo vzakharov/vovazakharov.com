@@ -1,6 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { pathHash, roll, rollWith } from '@/dice/shared/roll';
+import { roll, rollWith } from '@/dice/shared/roll';
 
 import {
   CLEANS_FOR,
@@ -11,7 +11,7 @@ import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
   type Facing,
   farSideOf,
-  planted,
+  plantedWord,
   type Room,
   roomAt,
   roomBeyond,
@@ -67,7 +67,7 @@ const Rolls = roll.struct({
   ),
 });
 
-const rolls = rollWith(Rolls, pathHash(planted.seed));
+const rolls = rollWith(Rolls, plantedWord);
 
 /** The temper of the mannequin of `home`, the same each time it is lit. */
 export const rollsOf = ({ room, beat }: Life['home']) =>

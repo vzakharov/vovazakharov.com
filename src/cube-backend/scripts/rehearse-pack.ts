@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { z } from 'zod';
 
 import type { Location } from '@/cube/shared/backend-protocol';
-import { HALF_LOOK } from '@/cube/shared/lib/body';
+import { HALF_LOOK, SIGHT } from '@/cube/shared/lib/body';
 import { shortTurn } from '@/cube/shared/lib/turn';
 import { decodeAddress, planted, roomAt } from '@/cube/entities/world';
 
@@ -51,7 +51,7 @@ await rehearsed(async (rig) => {
   await ignited(stage, page, 2);
 
   const room = openestOn(FLOOR, 40);
-  const seen = inSightOf(room, 24);
+  const seen = inSightOf(room, SIGHT);
   const isShown = ({ room: key }: Location): boolean => seen.has(key);
   const pose = eyeOn(room, 0.5, 0.5, [1, 0.25, 0.7]);
   await hurry(worldNow(), 0);

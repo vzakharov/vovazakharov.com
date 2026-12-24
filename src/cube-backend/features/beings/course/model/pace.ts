@@ -1,10 +1,9 @@
-import { RUN_SPEED } from '@/cube/shared/lib/body';
+import { HUNT_SPEED, RUN_SPEED } from '@/cube/shared/lib/body';
 
-/** How a being goes, in room sides a second; a player walks at 0.28 and runs at 0.7. */
+/** How a being goes, in room sides a second. */
 export const PACE = {
   lit: RUN_SPEED,
-  /** A little over a walk, so walking off is no escape and running is. */
-  hunting: 0.34,
+  hunting: HUNT_SPEED,
   /** Over twice a run: whoever it goes for is had within the second, whichever way they go. */
   lunging: 1.6,
 } as const;

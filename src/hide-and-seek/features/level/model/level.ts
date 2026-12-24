@@ -2,7 +2,7 @@
 import type { Point } from '@/scene/shared/lib/plane';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
-import { HALF_LOOK } from '@/cube/shared/lib/body';
+import { HALF_LOOK, SIGHT } from '@/cube/shared/lib/body';
 import { shortTurn } from '@/cube/shared/lib/turn';
 import {
   type DoorWall,
@@ -80,9 +80,6 @@ export function levelAbout(first: Room): Level {
   };
 }
 
-/** Room sides an eye sees along a floor. */
-export const SEEN_WITHIN = 24;
-
 /** Whether `door` is one of those `ajar`. */
 export const standsOpen = (ajar: readonly DoorWall[], door: DoorWall) =>
   ajar.some((other) => isSameWall(other, door));
@@ -97,7 +94,7 @@ export function sightAlong(
   const [east, south] = [Math.cos(angle), Math.sin(angle)];
   let [x, y] = [Math.floor(from.x), Math.floor(from.y)];
   let far = 0;
-  while (far < SEEN_WITHIN) {
+  while (far < SIGHT) {
     const toEast =
       east === 0 ? Infinity : (x + (east > 0 ? 1 : 0) - from.x) / east;
     const toSouth =
@@ -120,7 +117,7 @@ export function sightAlong(
     if (isEast) x += Math.sign(east);
     else y += Math.sign(south);
   }
-  return SEEN_WITHIN;
+  return SIGHT;
 }
 
 /** Half a body's width, by which it shows round a corner. */
