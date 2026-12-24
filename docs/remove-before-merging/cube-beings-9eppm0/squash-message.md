@@ -32,9 +32,9 @@ month at most.
 Matches are found in one room of 16, in matchboxes each painted by its
 room or loose to fill one's own, and answer to the number keys.
 Players run with a gait, phones can be picked up and may say one's
-name, and every room is called by its number on its floor. The chase
-is also a small game seen from above, /cube/hide-and-seek, run by the
-same code in the browser.
+name, and every room is called by its number on its floor, past 9999
+by a name one can say. The chase is also a small game seen from above,
+/cube/hide-and-seek, run by the same code in the browser.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
