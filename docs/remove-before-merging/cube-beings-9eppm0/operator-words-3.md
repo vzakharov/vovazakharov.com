@@ -163,4 +163,8 @@ To the word that his avenger idea is being built:
 
 While the page to try them on was being built:
 
-> one case to consider: if you stay on a T-shaped crossroad, it *should* be possible for them to stay on each side of you (as long as you don't see the other two when you look at one)
+> one case to consider: if you stay on a T-shaped crossroad, it _should_ be possible for them to stay on each side of you (as long as you don't see the other two when you look at one)
+
+And right after:
+
+> i.e. hiding shouldn't prevent circling
