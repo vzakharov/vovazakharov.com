@@ -266,3 +266,10 @@ On 24 December, after more play and the draft PR:
 
 (With a screenshot of the map: north of the rooms he had been in, a piece of
 wall by itself with an orange doorway in it, and no room on either side.)
+
+> oh, and let's introduce a "teleportation tax" (2x the price of moving to a
+> different room) whenever a (signed-up) player arrives at a location they
+> couldn't possible arrive at by normal walking/moving through holes/portal.
+> I.e., if I click "back", or just enter a url I know or have bookmarked. If I
+> don't have enough money, I can do that for free, so there should be no
+> "prevention" mechanism
