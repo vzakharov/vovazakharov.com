@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 232178,
+    "inputTokens": 232180,
     "cacheWrite5mTokens": 1047937,
-    "cacheWrite1hTokens": 2275325,
-    "cacheReadTokens": 99711582,
-    "outputTokens": 644862,
+    "cacheWrite1hTokens": 2276794,
+    "cacheReadTokens": 99936848,
+    "outputTokens": 645134,
     "thinkingTokens": 214575,
-    "responses": 545,
-    "costUsd": 54.82654059999996
+    "responses": 546,
+    "costUsd": 54.88879379999996
   },
   "estimate": {
     "at": "2026-12-24T09:59:55.880Z",
@@ -72,18 +72,18 @@
   "url": "https://claude.ai/code/session_01DaohkCtaa9fQSkmTLXacf7",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-24T04:14:34.768Z",
-  "lastResponseAt": "2026-12-24T11:22:08.394Z",
+  "lastResponseAt": "2026-12-24T11:22:21.560Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 597,
+    "inputTokens": 599,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 2275325,
-    "cacheReadTokens": 71617688,
-    "outputTokens": 453064,
+    "cacheWrite1hTokens": 2276794,
+    "cacheReadTokens": 71842954,
+    "outputTokens": 453336,
     "thinkingTokens": 187421,
-    "responses": 320,
-    "costUsd": 41.58980560000001
+    "responses": 321,
+    "costUsd": 41.65205880000001
   },
   "subagents": {
     "inputTokens": 230,
@@ -107,14 +107,14 @@
       "costUsd": 50.253150399999996
     },
     "claude-opus-5-5/standard": {
-      "inputTokens": 1710,
+      "inputTokens": 1712,
       "cacheWrite5mTokens": 9286,
-      "cacheWrite1hTokens": 109152,
-      "cacheReadTokens": 6354130,
-      "outputTokens": 35157,
+      "cacheWrite1hTokens": 110621,
+      "cacheReadTokens": 6579396,
+      "outputTokens": 35429,
       "thinkingTokens": 19295,
-      "responses": 34,
-      "costUsd": 2.92831
+      "responses": 35,
+      "costUsd": 2.9905632
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 154,
@@ -428,10 +428,10 @@
     }
   ],
   "telemetry": {
-    "events": 544,
-    "matched": 438,
-    "matchedTableUsd": 49.93598679999997,
-    "matchedEventUsd": 49.93598679999996,
+    "events": 545,
+    "matched": 439,
+    "matchedTableUsd": 50.00242099999997,
+    "matchedEventUsd": 50.00242099999996,
     "unseen": {
       "agent_classifier": {
         "inputTokens": 25611,
@@ -507,7 +507,7 @@
     ".md": 5264,
     ".yml": 83,
     ".ts": 3721,
-    ".tex": 2374,
+    ".tex": 2378,
     ".py": 1359,
     ".jsonl": 2780,
     ".txt": 7,
