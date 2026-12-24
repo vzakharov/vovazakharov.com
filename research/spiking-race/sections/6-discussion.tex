@@ -4,16 +4,16 @@
 A racer meets two kinds of resistance here. One is traffic, and it is there
 whether or not anybody has raced before: every word fills the network with spikes
 of its own, and they cost a racer time. The other is the model's own sense of what
-comes next. Lessons that agree with it change little, however many there are.
+comes next: as long as racers agree with it, most of their lessons cancel out.
 What the network does not do is close a road behind whoever took it. A lesson is
 spread over nearly all of its weights, so a word can become almost certain while
-the gates on the way to it send only about a sixth more spikes. A designer who
+the gates on the way to it send only about a seventh more spikes. A designer who
 wants the road to a word to fill up as it is used has to add that rule, or teach
 the model in some other way.
 
 \paragraph{The finish line decides more than the race.}
-What harms the model is being taught words it would not have said. The same crowd,
-giving the same number of lessons, leaves it writing English when it arrives at
+What harms the model most is being taught words far more often than it would have
+said them. The same crowd, giving the same number of lessons, leaves it writing English when it arrives at
 words as often as the model finds them likely, and wrecks it when it picks evenly
 from the four words on offer. Nobody in that crowd means any harm. People at a
 finish line will not follow the model's odds of their own accord, so the game has
@@ -65,12 +65,11 @@ player would have. The learning rate, the push of one racer, the size of the
 crowd and the penalties for a spike in the way were set by hand.
 
 The experiments are few and short. A game that keeps learning from its players
-would run for years, and 160 words is an evening. Even the crowd that keeps to the
-model's odds leaves it slightly worse than it was, and we do not know whether that
-settles or keeps adding up. Three seeds, or the six we gave a team in a crowd,
-are enough to tell a healthy model from a broken one, but not to rank the milder
-kinds of teacher. The same seeds can also end elsewhere on another kind of
-processor.
+would run for years, and 160 words is an evening. Even with the crowd that keeps to
+the model's odds the harm was still growing when we stopped, and we do not know
+where it ends. Three seeds, or the six we gave a team in a crowd, are enough to tell
+a healthy model from a broken one, but not to rank the milder kinds of teacher. The
+same seeds can also end elsewhere on another kind of processor.
 
 Surprise on WikiText is a coarse measure of writing, and misses harm that stays
 near the opening phrase. The continuations are the likeliest words only. How busy

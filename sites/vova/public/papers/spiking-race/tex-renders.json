@@ -1,16 +1,14 @@
 {
-  "riding.dark.svg": "66bba3816dd4",
-  "riding.light.svg": "a056b65d21a8",
-  "route.dark.svg": "b4e0d920eff0",
-  "route.light.svg": "b20976eb974a",
-  "teams.dark.svg": "7ac7217f5fea",
-  "teams.light.svg": "b0fe3ca95a48",
-  "ticks.dark.svg": "066a20234f37",
-  "ticks.light.svg": "d3366f68ce0e",
-  "track.dark.svg": "fd41abb1fb6d",
-  "track.light.svg": "1f62061cd222",
-  "wear.dark.svg": "7f89ad3eaedb",
-  "wear.light.svg": "1b15a8556825",
-  "words.dark.svg": "3f01f65e2788",
-  "words.light.svg": "4c436e750d45"
+  "riding.dark.svg": "f8951c23f983",
+  "riding.light.svg": "62a4211fc48d",
+  "teams.dark.svg": "2b225b96b848",
+  "teams.light.svg": "27be346f18cc",
+  "ticks.dark.svg": "a7362e025eeb",
+  "ticks.light.svg": "d47585483edd",
+  "track.dark.svg": "14bd41cdb0a1",
+  "track.light.svg": "384c22035e10",
+  "wear.dark.svg": "ff9db75da212",
+  "wear.light.svg": "55639e29d9ba",
+  "words.dark.svg": "600e28baaec7",
+  "words.light.svg": "f5e273b53bce"
 }

@@ -140,35 +140,37 @@ sentence after a median of 10 more words, and only 4\% of its sentences run past
   \plot{wear}
   \alttext{A line chart of bits per character over 160 words, starting at 1.07. A
     crowd picking evenly from the four likeliest words climbs fastest, to 1.9. A
-    team wanting a new word every time reaches about 1.5. Everyone picking words
-    by the model's odds and a team with favorite words end between 1.1 and 1.2.
-    The curves for the first thirty and the winner alone stay flat.}
+    team wanting a new word every time reaches 1.5, a crowd picking words by the
+    model's odds 1.2, and a team with favorite words 1.1. The curves for the
+    first thirty and the winner alone stay flat.}
   \caption{The model's surprise at ordinary text as racers teach it. Means over
     three seeds, at the higher of the two learning rates.}
   \label{fig:wear}
 \end{figure}
 
-What the model is taught matters far more than how much of it
-(Table~\ref{tab:wear}, Figure~\ref{fig:wear}). The crowd gives it 183 lessons per
-word, 29,300 in all. When its racers arrive at words as often as the model finds
-them likely, surprise goes from 1.07 to 1.17, and the model still writes sentences.
-When they pick evenly from the four likeliest words, surprise reaches 1.90, and
-what it writes is ``an, an, an, an''. A model that learns from its own odds has
-little to learn: each lesson pulls towards its word, and over many racers the
-pulls cancel. Picking evenly adds the same tilt to every word, towards choices the
-model ranked second to fourth.
+What the model is taught matters more than how much (Table~\ref{tab:wear},
+Figure~\ref{fig:wear}). The crowd gives it 183 lessons per word, 29,300 in all.
+When its racers pick evenly from the four likeliest words, surprise reaches 1.90,
+and all three models end up saying one word over and over. When they arrive at
+words as often as the model finds them likely, surprise reaches 1.20, and all three
+still write sentences, if repetitive ones. A model that learns from its own odds
+has little to learn: each lesson pulls towards its word, and over many racers most
+of the pulls cancel. Picking evenly tilts every word the same way, towards the
+choices the model ranked second to fourth.
 
-If only the first thirty teach, or the winner alone, there is next to no harm. But
-they too arrive at words by the model's odds here. We did not try thirty racers, or
-one, who pick evenly.
+They do not cancel entirely, since surprise is still rising after 160 words. At a
+third of the learning rate it ends at 1.08. It also hardly moves if only the first
+thirty teach, or the winner alone. They too arrive at words by the model's odds,
+though, and we did not try thirty racers, or one, who pick evenly.
 
 A team needs far fewer lessons, 22 per word. If it wants a different word every
-time, surprise reaches 1.5 bits after 3,520 of them. At a third of the learning
-rate it is 1.14, and the model still writes sentences. If the team keeps to twenty
-favorite words, the model learns to say them unasked. By the end it gives them 99\%
-of its odds after the opening phrase, and answers it with ``you you you''. Yet its
-surprise at ordinary text is only 1.12. A model can be taught to say one thing in
-one place, and write about everything else nearly as well as before.
+time, surprise reaches 1.49 after 3,520 of them, and all three models soon repeat
+themselves: ``just come through just come through''. At a third of the learning
+rate it reaches 1.14, and the model still writes sentences. If the team keeps to
+twenty favorite words, the model learns to say them unasked. By the end it gives
+them over 99\% of its odds after the opening phrase, and answers it with ``you you
+you''. Yet its surprise at ordinary text is only 1.12. A model can be taught to say
+one thing in one place, and write about everything else nearly as well as before.
 
 \subsection{Does the road to a word fill up?}
 
@@ -202,20 +204,23 @@ ten places we took six words, two from each of three stretches of the model's ow
 ranking, taught the model one of them up to 100 times, and counted the spikes on
 all six roads.
 
-They do, a little (Table~\ref{tab:route}). Before any lesson the road to an
-unusual word is slightly quieter than the others. Then a hundred lessons take a
-word ranked below the thousandth from a chance of a few in a million to 97\%. Its
-road goes from 0.98 spikes per gate to 1.14, while the other roads hardly change,
-and its quiet road from none to 0.25. Most of that last rise is not the word's own,
-however. Gates picked for sending nothing can only send more, and the quiet roads to
-the other words, which nobody taught, end at 0.21. Nor is it special to unusual
-words, since the roads to likely ones fill just as much.
+They do, a little (Table~\ref{tab:route}). Before any lesson, the roads to words
+ranked below the thousandth are quieter than those to the likeliest ones at nine of
+the ten places, by 0.15 spikes per gate on average. A hundred lessons then take
+such a word from a chance of five in a million to 97\%. Its road goes from 0.98
+spikes per gate to 1.12, and at nine places out of ten that is a bigger rise than on
+the other roads. Its quiet road goes from none to 0.24. Most of this last rise is
+not the word's own, however: gates picked for sending nothing can only send more,
+and the quiet roads to the other words end at 0.20. Nor is any of it special to
+unusual words, since the roads to likely ones fill just as much.
 
-So the model learns the word long before its road is busy. A lesson moves nearly
-all of the model's weights by a little, and the word becomes likelier through all of
-those changes together. Even the model's whole traffic grows by only about 6\%. A
-hundred lessons on one word after one text is also far more than a race gives,
-where each run is on a new text.
+So the model learns a word long before the road to it is busy. A lesson moves nearly
+all of the model's weights by a little, and what makes the word likelier is all of
+those changes together. The traffic of the whole model grows by about 6\% over the
+hundred lessons. That is also far more than one word gets in a game, where every run
+is on a new text. In the races above, the new-word team came back to some 300 gates
+20 times or more, and after 160 words these send 0.65 spikes on the opening phrase,
+against 0.52 before the first.
 
 \subsection{Do collisions protect the model?}
 
@@ -245,21 +250,22 @@ such a penalty.
 
 It does hold the crowd back (Table~\ref{tab:collisions}). At the largest penalty
 300 racers finish so few runs that they give 10,700 lessons rather than 29,300, and
-surprise ends at 1.11.
+surprise ends at 1.11 rather than 1.20.
 
 A team that sees the traffic is hardly slowed at all. It can choose among 36,864
 gates, and finds ones that help and have few spikes in the way. At the largest
 penalty, where a single spike takes as long as ten clear gates, the new-word team
-still gives 3,365 lessons, against 3,520 with nothing in the way. The crowd is less
-choosy about its gates and is held up more, so the team even wins more often: 118
-words out of 160, against 86. Surprise ends between 1.29 and 1.43 at every penalty,
-in no particular order. The team with favorite words gets the model to say them at
-any penalty too.
+still gives 3,370 lessons, against 3,520 with nothing in the way. The crowd is less
+choosy about its gates and is held up more, so the team even wins more often: 116
+words out of 160, against 86. With any penalty surprise ends somewhat lower than
+the 1.43 it reaches without one, but no lower at the largest than at the smallest.
+The team with favorite words gets the model to say them at every penalty: by the
+end they have between 49 and 87\% of its odds after the opening phrase.
 
 What the team sees is what saves it. One that picks its gates as if there were no
 traffic does less harm the higher the penalty. At the largest its runs last almost
-twelve words each, it gives 318 lessons, and the model ends up hardly worse than
-with the crowd alone.
+twelve words each, it gives 315 lessons, and surprise ends at 1.13, hardly above the
+crowd's own 1.11.
 
 \subsection{Does a busy route slow the demo's racers down?}
 
