@@ -286,3 +286,10 @@ server's own avengers":
 Having played the small game at its own address:
 
 > let's make always-running in the minigame
+
+With a round of the small game copied as text, and a picture of its end: four
+hide around him at a crossroad, one hunts from the north, the room to the south
+is free. He has drawn a way there in green, from the one that hides to the
+north-west, round the outside:
+
+> why did none of them go here?
