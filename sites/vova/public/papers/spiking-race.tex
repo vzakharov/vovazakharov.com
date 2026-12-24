@@ -100,16 +100,17 @@
   about 107,000 spikes, half of them canceling the other half. A median of 3.5
   well-aimed extra ones makes the model say its second-choice word instead,
   while 10,000 placed at random change the word in only 38 trials out of 120.
-  What the model is taught matters far more than how much. After 160 words of
+  Ruining the model takes many lessons that lean the same way. After 160 words of
   300 racers who arrive at words as often as the model finds them likely, it
   still writes sentences. If the same racers pick evenly from the four likeliest
-  words, as many lessons ruin it. A team steering the model towards words of its
-  choosing does harm with an eighth of the lessons, or has it repeating the
-  team's favorite words. The neurons on the way to a word hardly get busier as
-  the model learns the word, even after a hundred lessons. If every spike in the
-  way costs a racer time, a crowd teaches less and does less harm, and so does a
-  team that cannot see the traffic. A team that sees it goes around. In our
-  playable demo, on neurons and lessons recorded from the model, every word
+  words, as many lessons ruin it, but when only the winner of each word teaches,
+  even picking leaves it healthy. A team steering the model towards words of its
+  choosing does harm with an eighth of the crowd's lessons, or has it repeating
+  the team's favorite words. The neurons on the way to a word hardly get busier
+  as the model learns the word, even after a hundred lessons. If every spike in
+  the way costs a racer time, a crowd teaches less and does less harm, and so
+  does a team that cannot see the traffic. A team that sees it goes around. In
+  our playable demo, on neurons and lessons recorded from the model, every word
   redraws part of the road ahead. No person has raced the whole model so far.
 \end{abstract}
 
@@ -167,11 +168,12 @@ sentences we recorded. Six findings stand out.
     run away'' the model would write one by itself, while after ``There's something
     inside me that'' forcing one takes 181 extra spikes. Grammar decides when the
     way out is open.
-  \item \textbf{What racers teach matters more than how much.} Three hundred
-    racers who arrive at words as often as the model finds them likely can teach
-    it 29,000 lessons, and it still writes sentences. The same racers, giving the
-    same number of lessons, ruin it if they pick evenly from the four likeliest
-    words.
+  \item \textbf{Ruining the model takes many lessons that lean the same way.}
+    Three hundred racers who arrive at words as often as the model finds them
+    likely can teach it 29,000 lessons, and it still writes sentences. The same
+    racers, giving the same number of lessons, ruin it if they pick evenly from
+    the four likeliest words. When only the winner of each word teaches, the model
+    stays healthy for the 160 words we tried, however the winner picks.
   \item \textbf{The road to a word hardly fills up.} The road to an unlikely word
     starts a little quieter than one to a likely word, and does get busier as the
     model learns the word. But a hundred lessons, enough to make the word nearly
@@ -240,11 +242,12 @@ they teach it stays there for the next race.
   \caption{The track, as the demo draws it. Everything moves from left to right.
     Circles are neurons: a ring shows how close one is to firing, and the dot
     inside which kind of spike it will send, white (plus) or black (minus).
-    Neurons that send many spikes are drawn larger, and their wires bolder. This
-    race's lessons have added the dashed green strands and taken away the dotted
-    pink ones. You are the solid orange spark, and the other racer is the open
-    blue one. The thick orange line is the way you have picked, and the black
-    spikes with a purple outline are about to hit you.}
+    Neurons that send many spikes are drawn larger, and their wires bolder. The
+    dashed green strands are there only because of the words taught since the race
+    began, and the dotted pink ones are gone because of them. You are the solid
+    orange spark, and the other racer is the open blue one. The thick orange line
+    is the way you have picked, and the black spikes with a purple outline are
+    about to hit you.}
   \label{fig:track}
 \end{figure}
 
@@ -617,7 +620,9 @@ sentence after a median of 10 more words, and only 4\% of its sentences run past
     \emph{Lessons} are counted per word, \emph{changed} is for how many of the
     160 words the racers' spikes changed the model's likeliest one, and
     \emph{surprise} is in bits per character, against 1.07 before the first
-    lesson. Mean \textpm{} standard deviation over three seeds. The last column
+    lesson. Racers marked \emph{evenly from four} pick evenly from the four
+    likeliest words, and other crowds go by the model's odds.
+    Mean \textpm{} standard deviation over three seeds. The last column
     is how the first of the three goes on from ``There's something inside me'',
     with line breaks as slashes.}
   \label{tab:wear}
@@ -630,7 +635,9 @@ sentence after a median of 10 more words, and only 4\% of its sentences run past
 Everyone who finishes & 183 & 21~\textpm~1 & 1.20~\textpm~0.02 & \ldots{}and I'm not sure I'm gonna \\
 First thirty & 30 & 26~\textpm~5 & 1.08~\textpm~0.01 & \ldots{}that I've always wondered \\
 Winner only & 1 & 27~\textpm~3 & 1.07~\textpm~0.00 & \ldots{}that I've been wanting to \\
-Everyone, from the likeliest four & 183 & 23~\textpm~2 & 1.90~\textpm~0.11 & \ldots{}. A good person is an, an, \\
+Everyone, evenly from four & 183 & 22~\textpm~2 & 1.78~\textpm~0.11 & \ldots{}. A good person is an, an, \\
+First thirty, evenly from four & 30 & 31~\textpm~6 & 1.50~\textpm~0.22 & \ldots{}. It seems as the world is \\
+Winner only, evenly from four & 1 & 28~\textpm~5 & 1.08~\textpm~0.00 & \ldots{}that I've been wanting to \\
 One team, favorite words & 22 & 20~\textpm~8 & 1.12~\textpm~0.02 & \ldots{}you you you you you you you \\
 One team, a new word every time & 22 & 152~\textpm~8 & 1.49~\textpm~0.18 & \ldots{}is one of my favourite \\
 \addlinespace \multicolumn{5}{l}{\emph{Learning rate a third of that}} \\
@@ -645,31 +652,38 @@ One team, a new word every time & 22 & 159~\textpm~1 & 1.14~\textpm~0.05 & \ldot
   \centering
   \plot{wear}
   \alttext{A line chart of bits per character over 160 words, starting at 1.07. A
-    crowd picking evenly from the four likeliest words climbs fastest, to 1.9. A
-    team wanting a new word every time reaches 1.5, a crowd picking words by the
-    model's odds 1.2, and a team with favorite words 1.1. The curves for the
-    first thirty and the winner alone stay flat.}
+    crowd picking evenly from the four likeliest words climbs fastest, to 1.8.
+    The first thirty of such a crowd and a team wanting a new word every time both
+    reach 1.5, a crowd picking words by the model's odds 1.2, and a team with
+    favorite words 1.1. The curves for the first thirty by the model's odds, and
+    for the winner alone either way, stay flat.}
   \caption{The model's surprise at ordinary text as racers teach it. Means over
     three seeds, at the higher of the two learning rates.}
   \label{fig:wear}
 \end{figure}
 
-What the model is taught matters more than how much (Table~\ref{tab:wear},
+Ruining the model takes many lessons that lean the same way (Table~\ref{tab:wear},
 Figure~\ref{fig:wear}). The crowd gives it 183 lessons per word, 29,300 in all.
-When its racers pick evenly from the four likeliest words, surprise reaches 1.90,
-and all three models end up saying one word over and over. When they arrive at
-words as often as the model finds them likely, surprise reaches 1.20, and all three
-still write sentences, if repetitive ones. A model that learns from its own odds
-has little to learn: each lesson pulls towards its word, and over many racers most
-of the pulls cancel. Picking evenly tilts every word the same way, towards the
-choices the model ranked second to fourth.
+When its racers pick evenly from the four likeliest words, surprise reaches 1.78,
+and all three models end up going round in circles, one of them saying nothing but
+``all all all all''. When they arrive at words as often as the model finds them
+likely, surprise reaches 1.20, and all three still write sentences, if repetitive
+ones. A model that learns from its own odds has little to learn: each lesson pulls
+towards its word, and over many racers most of the pulls cancel. Picking evenly
+tilts every word the same way, towards the choices the model ranked second to
+fourth.
 
 They do not cancel entirely, since surprise is still rising after 160 words. At a
-third of the learning rate it ends at 1.08. It also hardly moves if only the first
-thirty teach, or the winner alone. They too arrive at words by the model's odds,
-though, and we did not try thirty racers, or one, who pick evenly.
+third of the learning rate it ends at 1.08.
 
-A team needs far fewer lessons, 22 per word. If it wants a different word every
+Fewer lessons do less harm. If only the first thirty of the even pickers teach,
+surprise reaches 1.50, and the models repeat themselves too. If only the winner
+does, it ends at 1.08, and all three write ordinary sentences. That is a mere 160
+lessons, though, so a longer race may do the same harm more slowly. With words
+picked by the model's odds, thirty teachers leave surprise within a hundredth of a
+bit of where it began, and so does one.
+
+A team does its harm with 22 lessons per word. If it wants a different word every
 time, surprise reaches 1.49 after 3,520 of them, and all three models soon repeat
 themselves: ``just come through just come through''. At a third of the learning
 rate it reaches 1.14, and the model still writes sentences. If the team keeps to
@@ -850,8 +864,8 @@ wrecks it when it picks evenly from the four words on offer. Nobody in that crow
 means any harm. People at a finish line will not follow the model's odds of their
 own accord, so the game has to see to it. The demo makes a likely word easier to
 reach. Teaching only the winner's word helps as well, since it cuts the lessons
-from about 180 per word to one, though we tried that only with racers who keep to
-the model's odds.
+from about 180 per word to one, and for 160 words that kept the model healthy
+even when the winner picked evenly.
 
 \paragraph{Who writes the sentences?}
 Most racers only want to get across first, and have no reason to care which word

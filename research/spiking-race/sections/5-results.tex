@@ -121,7 +121,9 @@ sentence after a median of 10 more words, and only 4\% of its sentences run past
     \emph{Lessons} are counted per word, \emph{changed} is for how many of the
     160 words the racers' spikes changed the model's likeliest one, and
     \emph{surprise} is in bits per character, against 1.07 before the first
-    lesson. Mean \textpm{} standard deviation over three seeds. The last column
+    lesson. Racers marked \emph{evenly from four} pick evenly from the four
+    likeliest words, and other crowds go by the model's odds.
+    Mean \textpm{} standard deviation over three seeds. The last column
     is how the first of the three goes on from ``There's something inside me'',
     with line breaks as slashes.}
   \label{tab:wear}
@@ -139,10 +141,11 @@ sentence after a median of 10 more words, and only 4\% of its sentences run past
   \centering
   \plot{wear}
   \alttext{A line chart of bits per character over 160 words, starting at 1.07. A
-    crowd picking evenly from the four likeliest words climbs fastest, to 1.9. A
-    team wanting a new word every time reaches 1.5, a crowd picking words by the
-    model's odds 1.2, and a team with favorite words 1.1. The curves for the
-    first thirty and the winner alone stay flat.}
+    crowd picking evenly from the four likeliest words climbs fastest, to 1.8.
+    The first thirty of such a crowd and a team wanting a new word every time both
+    reach 1.5, a crowd picking words by the model's odds 1.2, and a team with
+    favorite words 1.1. The curves for the first thirty by the model's odds, and
+    for the winner alone either way, stay flat.}
   \caption{The model's surprise at ordinary text as racers teach it. Means over
     three seeds, at the higher of the two learning rates.}
   \label{fig:wear}
@@ -150,24 +153,26 @@ sentence after a median of 10 more words, and only 4\% of its sentences run past
 
 Ruining the model takes many lessons that lean the same way (Table~\ref{tab:wear},
 Figure~\ref{fig:wear}). The crowd gives it 183 lessons per word, 29,300 in all.
-When its racers pick evenly from the four likeliest words, surprise reaches 1.90,
-and all three models end up saying one word over and over. When they arrive at
-words as often as the model finds them likely, surprise reaches 1.20, and all three
-still write sentences, if repetitive ones. A model that learns from its own odds
-has little to learn: each lesson pulls towards its word, and over many racers most
-of the pulls cancel. Picking evenly tilts every word the same way, towards the
-choices the model ranked second to fourth.
+When its racers pick evenly from the four likeliest words, surprise reaches 1.78,
+and all three models end up going round in circles, one of them saying nothing but
+``all all all all''. When they arrive at words as often as the model finds them
+likely, surprise reaches 1.20, and all three still write sentences, if repetitive
+ones. A model that learns from its own odds has little to learn: each lesson pulls
+towards its word, and over many racers most of the pulls cancel. Picking evenly
+tilts every word the same way, towards the choices the model ranked second to
+fourth.
 
 They do not cancel entirely, since surprise is still rising after 160 words. At a
 third of the learning rate it ends at 1.08.
 
-Fewer lessons do less harm. If only the first thirty teach, and pick evenly,
-surprise reaches 1.40, and the models begin to repeat themselves. If only the
-winner does, it stays at 1.08. That is a mere 160 lessons, though, so a longer
-race may do the same harm more slowly. With words picked by the model's odds,
-neither thirty teachers nor one move it by more than a hundredth of a bit.
+Fewer lessons do less harm. If only the first thirty of the even pickers teach,
+surprise reaches 1.50, and the models repeat themselves too. If only the winner
+does, it ends at 1.08, and all three write ordinary sentences. That is a mere 160
+lessons, though, so a longer race may do the same harm more slowly. With words
+picked by the model's odds, thirty teachers leave surprise within a hundredth of a
+bit of where it began, and so does one.
 
-A team needs far fewer lessons, 22 per word. If it wants a different word every
+A team does its harm with 22 lessons per word. If it wants a different word every
 time, surprise reaches 1.49 after 3,520 of them, and all three models soon repeat
 themselves: ``just come through just come through''. At a third of the learning
 rate it reaches 1.14, and the model still writes sentences. If the team keeps to
