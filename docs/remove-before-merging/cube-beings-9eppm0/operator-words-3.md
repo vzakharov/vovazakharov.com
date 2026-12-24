@@ -232,3 +232,8 @@ a click whose release the browser's menu swallows, for which one plain click):
 
 > also I clicked something, and now my mouse works as the direction setter, how
 > do I turn it off?
+
+To "Any floor from 6 to 66 will work", in place of the win:
+
+> okay, then no "win for portal", you just teleport to wherever the portal leads
+> (I understand this is all calculable from the browser?)
