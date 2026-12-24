@@ -21,9 +21,13 @@ const FOV_Y = (70 * Math.PI) / 180;
 const NEAR = 0.004;
 export const FAR = 24;
 
+/** How much a screen `aspect` wide per unit of height shows to each side, per unit ahead. */
+export const halfAcrossOf = (aspect: number): number =>
+  Math.tan(FOV_Y / 2) * aspect;
+
 /** The field of view across a screen `aspect` wide per unit of height, in radians. */
 export const acrossOf = (aspect: number): number =>
-  2 * Math.atan(Math.tan(FOV_Y / 2) * aspect);
+  2 * Math.atan(halfAcrossOf(aspect));
 
 /** Where the eye looks: yaw from east towards south, pitch up. */
 export function forward({ yaw, elevation: pitch }: Gazing): Vec3 {

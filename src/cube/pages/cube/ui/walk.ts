@@ -30,6 +30,7 @@ import {
   targetOf,
 } from '@/cube/features/player';
 
+import { halfAcrossOf } from '../lib/camera';
 import type { Follow } from '../lib/fragment';
 import { NOBODY_SIGNED_IN, NOBODYS_LOTS } from '../lib/nobody';
 import { shownId } from '../lib/public-id';
@@ -212,7 +213,10 @@ export function walk(
       pose,
       ladderGone: abroad.ladderGone(),
       taken: takenOf(inside),
-      moving: handsOf(inside),
+      moving: handsOf(
+        inside,
+        halfAcrossOf(canvas.clientWidth / canvas.clientHeight),
+      ),
       door: swingingOf(door),
       pushed: others?.ajar(now()) ?? null,
       handLight: glowOf(inside),
