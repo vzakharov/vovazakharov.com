@@ -35,22 +35,24 @@ import {
 
 import { Rooms } from '@/cube-backend/entities/presence';
 import { beingsOf, type Life } from '@/cube-backend/features/beings';
+import {
+  anyRoom,
+  chances,
+  standsIn,
+  strolled,
+  TOLD_MS,
+} from '@/cube-backend/features/simulated-player';
 
 import { packed } from './lib/pack-simulated';
 import {
-  anyRoom,
   BEGINS,
   between,
-  chances,
   DAY,
   type Hunted,
   idle,
   middle,
   said,
   senses,
-  standsIn,
-  strolled,
-  TOLD_MS,
 } from './lib/simulated';
 
 const PLAYERS = ['offline', 'stands', 'walks', 'runs', 'owns'] as const;

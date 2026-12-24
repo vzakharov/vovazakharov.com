@@ -1,0 +1,91 @@
+{
+  "name": "Hide and seek",
+  "about": "Charred avengers hunt you across a floor of the cube. They come one at a time, and the rest hide. Do not get caught.",
+  "map": "The floor from above, with you in the middle",
+  "start": {
+    "touch": "Hold a finger on the map where you want to go.",
+    "keys": "Hold the mouse where you want to go, or use WASD or the arrow keys. Shift runs, Space strikes a match.",
+    "match": "A burning match keeps them away.",
+    "start": "Start"
+  },
+  "coming": "They are finding their way to you",
+  "settings": "Settings",
+  "close": "Back to the game",
+  "sight": {
+    "inSight": "{count} in your sight",
+    "coming": "{count} coming for you",
+    "waiting": "{count} waiting",
+    "elsewhere": "{count} on another floor",
+    "room": "Room #{room}, floor {floor}"
+  },
+  "hands": {
+    "strike": "Strike a match ({count} left)",
+    "burns": "Burns {count} s",
+    "none": "No matches left",
+    "run": "Run"
+  },
+  "over": {
+    "caught": "Caught after {time}",
+    "again": "Play again",
+    "watch": "Watch the replay"
+  },
+  "playback": {
+    "play": "Play",
+    "pause": "Pause",
+    "at": "Where in the round",
+    "passed": "{passed} of {whole}",
+    "reading": "Loading, {read} of {whole}",
+    "leave": "Play yourself",
+    "untrue": "The game has changed since this round was played, so it ends differently."
+  },
+  "rules": {
+    "title": "Time with two or more in sight",
+    "hides": "They come one at a time",
+    "comes": "They all come at once",
+    "share": "{share}% of {time}",
+    "unplayed": "Not played yet",
+    "apart": "Nobody crosses another’s way"
+  },
+  "dials": {
+    "pack": "Avengers: {count}",
+    "matchbox": "Matches: {count}",
+    "from": "You started in room #{room}, floor {floor}",
+    "floor": "Floor {floor}",
+    "floors": "Floor",
+    "another": "Another room"
+  },
+  "switches": {
+    "isOwned": "I start in a room of my own, where nobody comes in",
+    "showsAll": "Show me those I can’t see, and where they are going",
+    "walks": "Walk for me, with a match whenever one comes near",
+    "looksAtMouse": "I look where the mouse is"
+  },
+  "text": {
+    "title": "A round as text",
+    "about": "Copy the round you have just played, to keep it or to send it to somebody. Paste one here to watch it.",
+    "copy": "Copy this round",
+    "watch": "Watch this one",
+    "copied": "Copied",
+    "refused": "Copy it from the box",
+    "broken": "That is not a whole round"
+  },
+  "legend": {
+    "you": { "name": "You" },
+    "comes": { "name": "The one that comes" },
+    "hides": {
+      "name": "One that hides",
+      "more": "in the free room nearest to you that no look of yours takes in along with another of them"
+    },
+    "seen": {
+      "name": "What you see",
+      "more": "reddish where you would see if you turned, or stepped about your room"
+    },
+    "own": { "name": "The room you started in" },
+    "door": { "name": "A door", "more": "opens as you walk into it" },
+    "portal": {
+      "name": "A portal",
+      "more": "leads to another one, mostly on another floor, and each minute to a different one"
+    },
+    "shut": { "name": "A portal that is shut this minute" }
+  }
+}
