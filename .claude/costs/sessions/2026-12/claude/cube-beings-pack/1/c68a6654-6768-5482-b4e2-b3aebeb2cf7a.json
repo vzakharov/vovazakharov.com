@@ -1,0 +1,179 @@
+{
+  "total": {
+    "inputTokens": 185,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 814609,
+    "cacheReadTokens": 24999015,
+    "outputTokens": 150579,
+    "thinkingTokens": 46485,
+    "responses": 97,
+    "costUsd": 14.528995000000002
+  },
+  "estimate": {
+    "at": "2026-12-24T03:27:30.850Z",
+    "subjectLine": "feat: avengers keep to portals and no longer horde",
+    "parts": [
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "pursuit logic across many bodies on a server clock: door claims, split approaches, scatter, a stored-shape migration, and timing measured in the object"
+      },
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "game-designer",
+        "comment": "how a pack should circle, stand and scatter so that it is fair and frightening, judged from simulated hunts and frames"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-24T03:12:25.388Z",
+    "contextTokens": 127335,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 44425,
+      "cacheReadTokens": 58617,
+      "outputTokens": 665,
+      "thinkingTokens": 25,
+      "responses": 1,
+      "costUsd": 0.3804314
+    }
+  },
+  "sessionId": "c68a6654-6768-5482-b4e2-b3aebeb2cf7a",
+  "branch": "claude/cube-beings-pack",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a builder on a game, `/cube` (`src/cube`, its server in `src/cube-backend`), working for a lead session (`session_016Z4TKmf9KSe3Ceu91VpVF5`). Your branc…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKnajghxTVqAZVssUTM",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-24T03:12:14.821Z",
+  "lastResponseAt": "2026-12-24T04:35:48.631Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 185,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 814609,
+    "cacheReadTokens": 24999015,
+    "outputTokens": 150579,
+    "thinkingTokens": 46485,
+    "responses": 97,
+    "costUsd": 14.528995000000002
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 185,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 814609,
+      "cacheReadTokens": 24999015,
+      "outputTokens": 150579,
+      "thinkingTokens": 46485,
+      "responses": 97,
+      "costUsd": 14.528995000000002
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-24T03:24:16.870Z",
+      "trigger": "auto",
+      "compactedFrom": 357117,
+      "summaryChars": 17803,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "src/cube-backend/app/live/portals-only-migration.test.ts",
+        "endedAt": "2026-12-24T03:27:08.521Z",
+        "contextTokens": 160529,
+        "spend": {
+          "inputTokens": 4,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 93815,
+          "cacheReadTokens": 192064,
+          "outputTokens": 2142,
+          "thinkingTokens": 118,
+          "responses": 2,
+          "costUsd": 0.8317888
+        }
+      },
+      "rereads": {
+        "calls": 21,
+        "byTool": {
+          "Read": 21
+        },
+        "estimatedTokens": 74614,
+        "estimatedUsd": 0.9466857999999999
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-24T03:49:03.682Z",
+      "trigger": "auto",
+      "compactedFrom": 351427,
+      "summaryChars": 16425,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-24T04:34:57.780Z",
+        "contextTokens": 306649,
+        "spend": {
+          "inputTokens": 86,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 241256,
+          "cacheReadTokens": 11106668,
+          "outputTokens": 33604,
+          "thinkingTokens": 6520,
+          "responses": 45,
+          "costUsd": 4.8238056
+        }
+      },
+      "rereads": {
+        "calls": 8,
+        "byTool": {
+          "Read": 8
+        },
+        "estimatedTokens": 27265,
+        "estimatedUsd": 0.463657
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 12,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 1183,
+    ".yml": 72,
+    ".prettierignore": 1,
+    ".ts": 30608,
+    ".jsonc": 2,
+    ".html": 265,
+    ".json": 1013,
+    ".yaml": 361,
+    ".sh": 93,
+    ".sql": 99,
+    ".js": 18,
+    ".wgsl": 52,
+    ".scss": 502,
+    ".tsx": 837
+  }
+}
