@@ -179,8 +179,10 @@ is merged; what each was asked for is in this file at `b21bc6608`.
     puts the one in hand away, and `X` goes. The row of them shows at a press
     and fades; how many matches are left is said in the inventory alone, "the
     matchbox is closed after all";
-  - an empty box stays, to be filled. A find costs its matches at the price of
-    one each;
+  - an empty box stays, to be filled. A matchbox costs six matches by itself and
+    each match in it one, on his word that the price should follow the rarity: a
+    box lies in one room of 118 and a loose match in one of 18. Six for the
+    whole of it was beaten: a full box would cost less than its matches;
   - the ledger's new shape comes with a migration of its rows, not a reset of
     the preview: a row in the old form stops the server's object from waking at
     all, `/reset` included, and he keeps his room, his balance and his avengers.
@@ -269,10 +271,10 @@ So five sessions at once, and a builder may start subagents.
 | refuge, the lit match   | `claude/cube-beings-brain`      | brain's                            | merged at `bf8849f9b`                   |
 | your rooms              | `claude/cube-beings-rooms`      | `session_016Z4TKp6iWNkAS7mPG2T87q` | merged at `487e2a5d9`; session archived |
 | sins                    | the lead's own                  | the lead                           | merged at `a1685670e`                   |
-| pack                    | `claude/cube-beings-pack`       | its own                            | started 24 December                     |
-| finder                  | `claude/cube-beings-finder`     | its own                            | started 24 December                     |
-| keys, viewing           | `claude/cube-beings-keys`       | its own                            | started 24 December                     |
-| welcome, then tax       | `claude/cube-beings-welcome`    | its own                            | started 24 December                     |
+| pack                    | `claude/cube-beings-pack`       | `session_016Z4TKnajghxTVqAZVssUTM` | merged but for its rehearsal            |
+| finder                  | `claude/cube-beings-finder`     | its own                            | merged; session archived                |
+| keys, viewing           | `claude/cube-beings-keys`       | `session_016Z4TKmx4oea7S7F6W53xFH` | merged but for the count of matches     |
+| welcome, then tax       | `claude/cube-beings-welcome`    | `session_016Z4TKobWrES7QebEg51sLz` | merged at `20f4bed58`; session archived |
 
 ## DRY notes
 
@@ -318,8 +320,7 @@ So five sessions at once, and a builder may start subagents.
   (`POST /reset`, 404 on the live Worker), which keeps the accounts, so whoever
   was signed in still is.
 - A shower is usually 3 to 10 seconds' run from a mannequin lit on floor 13, so
-  the run is over before it is looked at. The finder now picks the stretches
-  when the nearest is 15 to 30 away; whether the game itself should have showers
+  the run is over before it is looked at. Whether the game should have showers
   rarer is his to say.
 - His notes after a second evening's play are all in: a match thrown away once
   it has lit something, seconds of flailing on the spot, a lunge one may still
@@ -354,9 +355,7 @@ So five sessions at once, and a builder may start subagents.
   read; a gain shows nothing, the gift's own line naming it.
 - Since `6ea4fdbdf`: matchboxes of one's own, one to a number key. The preview's
   36 rows went through the migration whole, tried first on a local Worker woken
-  on a copy of them. Which rooms hold a find, and where, is as it was, so the
-  finder's timetable stands; two in three of them are loose matches, which need
-  a matchbox to be put in.
+  on a copy of them.
 - Since `5168d6e2b`: the refuge and the lit match played through in a browser
   (`frames/refuge/`, `pnpm rehearse:refuge`), and "avenger" in all the code. One
   that fears a match backs off from somebody standing still too, or it could bar
@@ -379,10 +378,11 @@ So five sessions at once, and a builder may start subagents.
   build: `cube-beings-1` (`a34b5d52c`, the fire), `cube-beings-2` (`61d2226be`,
   the dying scene) and `cube-beings-3` (`5168d6e2b`, the avenger that waits,
   with a film of its attack).
-- Where to try it: https://claude.ai/artifact/NnLRQiSr3DTssvyaDsCDF2 opens a
-  room of a cheap floor with a match, a mannequin and a portal about to lead to
-  13, off a timetable computed a day ahead by the server's own brain
-  (`tmp/find-runs.ts`), which every change to how a being runs makes stale.
+- Where to try it: https://claude.ai/artifact/NnLRQiSr3DTssvyaDsCDF2 searches in
+  the browser, with the server's own brain, for a room with a match, a mannequin
+  and a portal about to lead to 13 (`pnpm artifact:finder`). The brain is
+  bundled as it is built, so a change to how a being runs, to finds or to
+  portals calls for building it again.
 - The PR: https://github.com/vzakharov/vovazakharov.com/pull/319, a draft. Left:
   the wave of 24 December (§ "Packages": pack, keys, welcome, finder), each part
   on the preview as it lands, then the vet on the last head and `/finalize`.
