@@ -8,7 +8,7 @@ import {
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { PORTALS, type Room } from '@/cube/entities/world';
+import type { Room } from '@/cube/entities/world';
 
 import {
   homeOn,
@@ -48,8 +48,8 @@ const COUNTED_BY = ['pack', 'isApart'] as const;
 /** The widest page the settings cover the map of. */
 const NARROW = '(width <= 48em)';
 
-/** The minute `at` is in, for as long as a portal leads to one place. */
-const minuteOf = (at: number): number => Math.floor(at / PORTALS.periodMs);
+/** How long the player may stand in wait, in milliseconds: a replay has to go through it all before it can show anything. */
+const WAITS_MS = 120_000;
 
 const startOf = (home: Room, settings: Settings): Start => ({
   home,
@@ -80,7 +80,8 @@ export function useGame(mapRef: RefObject<HTMLCanvasElement | null>) {
     if (elsewhere || homeRef.current === null)
       homeRef.current = somewhere(next);
     gameRef.current?.begin(startOf(homeRef.current, next));
-    gameRef.current?.pause(!isStarted || panel === 'over');
+    gameRef.current?.pause(panel === 'over');
+    if (isStarted) gameRef.current?.setOff();
   };
   const switchTo = (some: Partial<Switches>): void => {
     const next = { ...switches, ...some };
@@ -90,8 +91,9 @@ export function useGame(mapRef: RefObject<HTMLCanvasElement | null>) {
   const start = (): void => {
     setIsStarted(true);
     const laid = gameRef.current?.take()?.movesFrom ?? 0;
-    // Read for long, the start card would leave the portals behind the game's own.
-    if (minuteOf(laid) !== minuteOf(Date.now())) begin(settings);
+    const isStale = Date.now() - laid > WAITS_MS || told?.isCaught === true;
+    if (!isStarted && isStale) begin(settings);
+    gameRef.current?.setOff();
     gameRef.current?.pause(false);
     focus();
   };
@@ -102,8 +104,8 @@ export function useGame(mapRef: RefObject<HTMLCanvasElement | null>) {
 
   const onTold = useEffectEvent((is: Told): void => {
     setTold(is);
-    const { playing, isCaught, isReady, inSight } = is;
-    if (playing !== null || isCaught || !isReady || !isStarted) return;
+    const { playing, isCaught, isGoing, inSight } = is;
+    if (playing !== null || isCaught || !isGoing || !isStarted) return;
     const rule = settings.isHiding ? 'hides' : 'comes';
     setTallies((was) => counted(was, rule, inSight));
   });
@@ -160,7 +162,7 @@ export function useGame(mapRef: RefObject<HTMLCanvasElement | null>) {
       const next = panel === 'shut' ? opened : 'shut';
       setPanel(next);
       const isCovering = [panel, next].includes('over');
-      if (isStarted && isCovering) gameRef.current?.pause(next === 'over');
+      if (isCovering) gameRef.current?.pause(next === 'over');
       if (next === 'shut') focus();
     },
     take: (): Take | null => gameRef.current?.take() ?? null,

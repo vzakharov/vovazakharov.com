@@ -31,6 +31,8 @@ function readFrom(file: string): Take {
 
 const [file = '-', from = '0', to = 'Infinity'] = process.argv.slice(2);
 const round = readFrom(file);
+/** When its player started. */
+const startedAt = round.movesFrom + round.waited * TICK_MS;
 
 /** `room` as the page names it, and as the code does. */
 const named = (room: Room): string =>
@@ -69,7 +71,7 @@ function second({
   burnsOut,
   matchesLeft,
 }: Moment): string[] {
-  const at = (epochMs - round.movesFrom) / 1000;
+  const at = (epochMs - startedAt) / 1000;
   const match =
     burnsOut > epochMs
       ? `burns ${((burnsOut - epochMs) / 1000).toFixed(0)} s`
@@ -83,10 +85,10 @@ function second({
 const film = filmOf(round);
 film.run(Infinity);
 said(
-  `Began in ${named(round.home)} at ${new Date(round.movesFrom).toISOString()}: ${JSON.stringify(round.rules)}`,
+  `Began in ${named(round.home)} at ${new Date(startedAt).toISOString()}: ${JSON.stringify(round.rules)}`,
 );
 for (const [tick, moment] of film.moments.entries()) {
-  const at = (tick * TICK_MS) / 1000;
+  const at = ((tick - round.waited) * TICK_MS) / 1000;
   if (Number.isInteger(at) && at >= Number(from) && at <= Number(to))
     said(second(moment).join('\n'));
 }
@@ -94,7 +96,7 @@ const last = film.moments.at(-1);
 said(
   last?.diedAt === null
     ? 'The player was alive at the end'
-    : `Caught after ${(((last?.diedAt ?? 0) - round.movesFrom) / 1000).toFixed(1)} s`,
+    : `Caught after ${(((last?.diedAt ?? 0) - startedAt) / 1000).toFixed(1)} s`,
 );
 if (!film.isTrue())
   said('NOT the round that was played: somebody ended in another room');

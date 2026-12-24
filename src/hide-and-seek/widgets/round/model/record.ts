@@ -12,8 +12,9 @@ import type { Moment, Start } from './round';
 /** What the player did from a tick on, till the next change. A match is struck at that tick alone. */
 type Change = { onTick: number; input: Input };
 
-/** A whole round: how it began, what was done in it, how many ticks it went on for, and the `fingerprintOf` where it ended. */
+/** A whole round: how it began, how many ticks its player stood in wait before they started, what they did, how many ticks it went on for, the wait among them, and the `fingerprintOf` where it ended. */
 export type Take = Start & {
+  waited: number;
   changes: readonly Change[];
   tickCount: number;
   ended: number;
@@ -38,7 +39,7 @@ export function fingerprintOf({ pose, lives, diedAt }: Moment): number {
 const LETTERS =
   'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
-const NAME = 'hs1';
+const NAME = 'hs2';
 
 /** What a change holds, a bit each. A way follows in a letter of its own, `go` before `look`. */
 const HAS = {
@@ -73,7 +74,8 @@ function changed(was: Input, is: Input): string {
 }
 
 export function written(take: Take): string {
-  const { home, rules, seed, movesFrom, changes, tickCount, ended } = take;
+  const { home, rules, seed, movesFrom, waited } = take;
+  const { changes, tickCount, ended } = take;
   const { pack, matchbox, isHiding, isApart, isOwned } = rules;
   let [was, at] = [IDLE, 0];
   const done = changes.map(({ onTick, input }) => {
@@ -87,7 +89,9 @@ export function written(take: Take): string {
     pack,
     matchbox,
     [isHiding, isApart, isOwned].map(Number).join(''),
-    ...[seed, movesFrom, tickCount, ended].map((number) => number.toString(36)),
+    ...[seed, movesFrom, waited, tickCount, ended].map((number) =>
+      number.toString(36),
+    ),
     done.join(''),
   ].join('.');
 }
@@ -111,6 +115,7 @@ const HEADER = z.tuple([
   z.coerce.number().int().min(1).max(MOST.pack),
   z.coerce.number().int().min(0).max(MOST.matches),
   z.string().regex(/^[01]{3}$/),
+  NUMBER,
   NUMBER,
   NUMBER,
   NUMBER,
@@ -175,13 +180,14 @@ export function readTake(text: string): Take | null {
     flags,
     seed,
     movesFrom,
+    waited,
     tickCount,
     ended,
     done,
   ] = header.data;
   const changes = changesIn(done);
-  if (changes === null || (changes.at(-1)?.onTick ?? 0) > tickCount)
-    return null;
+  if (changes === null) return null;
+  if (Math.max(waited, changes.at(-1)?.onTick ?? 0) > tickCount) return null;
   const [isHiding, isApart, isOwned] = [0, 1, 2].map(
     (at) => flags.charAt(at) === '1',
   );
@@ -192,7 +198,16 @@ export function readTake(text: string): Take | null {
     isApart: isApart === true,
     isOwned: isOwned === true,
   };
-  return { home, rules, seed, movesFrom, changes, tickCount, ended };
+  return {
+    home,
+    rules,
+    seed,
+    movesFrom,
+    waited,
+    changes,
+    tickCount,
+    ended,
+  };
 }
 
 const isSame = (a: Input, b: Input): boolean =>
@@ -205,8 +220,15 @@ const isSame = (a: Input, b: Input): boolean =>
 export function recorder(start: Start) {
   const changes: Change[] = [];
   let ticks = 0;
+  let waited: number | null = null;
   let last = IDLE;
   return {
+    /** The player, who has stood till now, starts. */
+    starts: (): void => {
+      waited = ticks;
+    },
+    /** How many ticks the player has stood in wait. */
+    waited: (): number => waited ?? ticks,
     /** The player did `input` at the next tick. */
     did: (input: Input): void => {
       ticks += 1;
@@ -217,6 +239,7 @@ export function recorder(start: Start) {
     /** The round so far, which stands at `moment`. */
     take: (moment: Moment): Take => ({
       ...start,
+      waited: waited ?? ticks,
       changes: [...changes],
       tickCount: ticks,
       ended: fingerprintOf(moment),

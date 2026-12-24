@@ -19,6 +19,9 @@ const START: Start = {
   movesFrom: BEGINS + 17,
 };
 
+/** Ticks the player stands before they start. */
+const WAITED = 730;
+
 /** A player who turns another way every so often, looks about, runs at times and strikes a match now and then. */
 function wandering(seed: number): () => Input {
   const chance = chances(seed);
@@ -43,6 +46,11 @@ function played(seconds: number): { take: Take; ends: string } {
   const record = recorder(START);
   const next = wandering(9);
   let moment = round.moment();
+  for (let tick = 0; tick < WAITED; tick += 1) {
+    moment = round.tick(IDLE);
+    record.did(IDLE);
+  }
+  record.starts();
   for (let at = 0; at < 1000 * seconds; at += TICK_MS) {
     const input = next();
     moment = round.tick(input);
@@ -54,6 +62,11 @@ function played(seconds: number): { take: Take; ends: string } {
 describe('a round written down', () => {
   const { take, ends } = played(20);
   const text = written(take);
+
+  it('holds how long its player stood before they started', () => {
+    assert.equal(take.waited, WAITED);
+    assert.equal(take.tickCount, WAITED + 2000);
+  });
 
   it('reads back as it was, its lines broken or not', () => {
     assert.deepEqual(readTake(text), take);
@@ -79,9 +92,9 @@ describe('a round written down', () => {
     const { length } = START.home.x.toString();
     assert.equal(readTake(''), null);
     assert.equal(readTake(text.slice(0, 30)), null);
-    assert.equal(readTake(text.replace('hs1.20/', 'hs1.3/')), null);
+    assert.equal(readTake(text.replace('hs2.20/', 'hs2.3/')), null);
     assert.equal(
-      readTake(text.replace('hs1.20/', `hs1.20/${'9'.repeat(length)}`)),
+      readTake(text.replace('hs2.20/', `hs2.20/${'9'.repeat(length)}`)),
       null,
     );
   });

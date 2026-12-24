@@ -20,7 +20,13 @@ import { type Life, sampled } from '@/cube-backend/features/beings';
 
 import { type Level, levelAbout } from '@/hide-and-seek/features/level';
 
-import { lookout, type Moment, type Start, type WithMatchbox } from './round';
+import {
+  lookout,
+  type Moment,
+  type Start,
+  TICK_MS,
+  type WithMatchbox,
+} from './round';
 
 /** An avenger as it is at a moment: where it stands, how it is turned, and the rest of its way. */
 export type Avenger = WithId &
@@ -31,7 +37,7 @@ export type Avenger = WithId &
     way: Point[];
   };
 
-/** Has gone on for so many seconds since the player could first move, till they died. */
+/** Has gone on for so many seconds since the player started, till they died. */
 export type Lasting = { lastedFor: number };
 
 /** How a round goes for its player at a moment, `room` being the one they are in. */
@@ -62,8 +68,10 @@ export type Scene = Going & {
   avengers: Avenger[];
 };
 
-/** Lays out the moments of the round from `start`, whatever their order. */
-export function scenesOf(start: Start): (moment: Moment) => Scene {
+/** Lays out the moments of the round from `start`, whatever their order, each with how many ticks its player had `waited` to start. */
+export function scenesOf(
+  start: Start,
+): (moment: Moment, waited: number) => Scene {
   const { home, movesFrom } = start;
   const seenAt = lookout();
   let level = levelAbout(home);
@@ -87,16 +95,10 @@ export function scenesOf(start: Start): (moment: Moment) => Scene {
     };
   };
 
-  return ({
-    pose,
-    epochMs,
-    door,
-    lives,
-    pushed,
-    burnsOut,
-    matchesLeft,
-    diedAt,
-  }) => {
+  return (
+    { pose, epochMs, door, lives, pushed, burnsOut, matchesLeft, diedAt },
+    waited,
+  ) => {
     if (!level.holds(pose)) level = levelAbout(pose);
     const { n, u, v, yaw } = pose;
     const isHere = ({ plan }: Life): boolean =>
@@ -118,7 +120,10 @@ export function scenesOf(start: Start): (moment: Moment) => Scene {
       elsewhere: lives.filter(
         (life) => !isHere(life) && life.being.state !== 'homing',
       ).length,
-      lastedFor: Math.max(0, ((diedAt ?? epochMs) - movesFrom) / 1000),
+      lastedFor: Math.max(
+        0,
+        ((diedAt ?? epochMs) - movesFrom - waited * TICK_MS) / 1000,
+      ),
       isCaught: diedAt !== null,
       burns: Math.max(0, (burnsOut - epochMs) / 1000),
       matchesLeft,

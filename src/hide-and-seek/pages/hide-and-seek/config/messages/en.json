@@ -13,8 +13,8 @@
   "close": "Back to the game",
   "sight": {
     "inSight": "in your sight",
-    "coming": "{count} coming",
-    "waiting": "{count} waiting",
+    "hunting": "{count} hunting",
+    "hiding": "{count} hiding",
     "elsewhere": "{count} on another floor",
     "room": "Room #{room}, floor {floor}"
   },
@@ -71,10 +71,10 @@
   },
   "legend": {
     "you": { "name": "You" },
-    "comes": { "name": "The one that comes" },
+    "comes": { "name": "The one that hunts you" },
     "hides": {
       "name": "One that hides",
-      "more": "in the free room nearest to you that no look of yours takes in along with another of them"
+      "more": "going from one hiding place to the next as you move: the nearest free room you can’t see into together with another of them"
     },
     "seen": {
       "name": "What you see",

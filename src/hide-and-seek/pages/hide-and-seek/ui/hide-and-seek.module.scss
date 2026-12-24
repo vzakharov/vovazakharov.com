@@ -107,6 +107,20 @@
   }
 }
 
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  border-radius: 50%;
+}
+
 .opens {
   position: absolute;
   top: 16px;

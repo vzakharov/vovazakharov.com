@@ -56,7 +56,7 @@ export function HideAndSeekGame(copy: typeof COPY) {
             {copy.settings}
           </button>
         )}
-        {isPlayed && told?.isReady === false && (
+        {isPlayed && told?.isGoing === false && (
           <p className={classes['coming']}>{copy.coming}</p>
         )}
         {isPlayed && !isOver && (

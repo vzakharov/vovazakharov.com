@@ -53,10 +53,12 @@ export type Playing = {
 export type Told = Going &
   WithHome & {
     inSight: number;
-    coming: number;
-    waiting: number;
-    /** Whether the avengers have come as near as they come. */
-    isReady: boolean;
+    /** Those on the player's floor that hunt them. */
+    hunting: number;
+    /** Those on it that hide from them. */
+    hiding: number;
+    /** Whether the player has started. */
+    isGoing: boolean;
     /** Null while it is played by hand. */
     playing: Playing | null;
   };
@@ -71,8 +73,10 @@ type Hooks = {
 
 export type Game = CanDispose &
   Striking & {
-    /** Lays out a round and has its avengers come, a little at every frame. Its player moves only while it is not paused. */
+    /** Lays out a round and has its avengers come, a little at every frame; its player then stands in wait, the round's clock running along with the real one. */
     begin: (start: Start) => void;
+    /** Has the player start, once the avengers have come and the two clocks agree. */
+    setOff: () => void;
     /** Plays a round back. */
     replay: (take: Take) => void;
     switched: (switches: Switches) => void;
@@ -87,9 +91,9 @@ export type Game = CanDispose &
 const TOLD_TICKS = 10;
 /** The most a frame moves a round on by, in milliseconds, so that a page left alone does not catch up. */
 const MOST_MS = 100;
-/** Milliseconds of each frame that go into having the avengers come, or into reading on a round to be played back. */
+/** Milliseconds of each frame that go into having the avengers come, into the wait of the player, or into reading on a round to be played back. */
 const READS_MS = 9;
-/** The same, while the player waits for the avengers to come. */
+/** The same, while the one at the page waits for it. */
 const WAITS_MS = 60;
 /** The rooms across the shorter side of the map, at the least and the most. */
 const ACROSS = { least: 4, first: 9, most: 24 } as const;
@@ -98,14 +102,20 @@ const TURNS_MS = 70;
 
 const inSeconds = (ticks: number): number => (ticks * TICK_MS) / 1000;
 
+/** Whether a round that stands so has a tick to go to be where the real clock is. */
+const isBehind = ({ diedAt, epochMs }: Moment): boolean =>
+  diedAt === null && epochMs + TICK_MS <= Date.now();
+
 /** A round on the map, wherever its moments come from. */
 type Shown = Ongoing & {
   /** `ms` later; how many ticks it moved by. */
   pass: (ms: number, held: Held, scene: Scene) => number;
   take: () => Take;
   playing: () => Playing | null;
-  isReady: () => boolean;
-  scenes: (moment: Moment) => Scene;
+  /** How many ticks the player stood in wait. */
+  waited: () => number;
+  isGoing: () => boolean;
+  scenes: ReturnType<typeof scenesOf>;
 };
 
 export function gameOn(
@@ -126,7 +136,8 @@ export function gameOn(
   let switches = first;
   let shown: Shown | null = null;
   let film: { of: Film; at: number } | null = null;
-  let isPaused = true;
+  let isPaused = false;
+  let isAsked = false;
   let isStriking = false;
   let strolls = stroller();
   let yaw: number | null = null;
@@ -166,17 +177,33 @@ export function gameOn(
 
   const byHand = (round: Round, start: Start): Shown => {
     const record = recorder(start);
-    let [due, did, isReady] = [0, IDLE, false];
+    let [due, did, hasCome, isGoing] = [0, IDLE, false, false];
     let last = round.moment();
+    /** Lets the player stand till the round's clock has come up with the real one, and start there if they are asked to; how many ticks that took. */
+    const stood = (): number => {
+      const was = record.waited();
+      const till = performance.now() + READS_MS;
+      while (isBehind(last) && performance.now() < till) {
+        last = round.tick(IDLE);
+        record.did(IDLE);
+      }
+      const ticks = record.waited() - was;
+      if (isAsked && !isBehind(last)) {
+        [isGoing, isStriking] = [true, false];
+        record.starts();
+      }
+      return ticks;
+    };
     return {
       ...pick(round, 'moment'),
       pass: (ms, held, scene) => {
-        if (!isReady) {
-          isReady = round.settle(isPaused ? READS_MS : WAITS_MS);
+        if (!hasCome) {
+          hasCome = round.settle(isAsked ? WAITS_MS : READS_MS);
           last = round.moment();
           return 1;
         }
         if (isPaused) return 0;
+        if (!isGoing) return stood();
         due += Math.min(MOST_MS, ms);
         const ticks = Math.floor(due / TICK_MS);
         due -= ticks * TICK_MS;
@@ -197,7 +224,8 @@ export function gameOn(
       },
       take: () => record.take(last),
       playing: () => null,
-      isReady: () => isReady,
+      ...pick(record, 'waited'),
+      isGoing: () => isGoing,
       scenes: scenesOf(start),
     };
   };
@@ -207,21 +235,21 @@ export function gameOn(
     isPaused = false;
     film = playing;
     const { moment, moments, run, isTrue } = playing.of;
-    const at = (): number =>
-      Math.max(
-        0,
-        Math.min(moments.length - 1, Math.floor(playing.at / TICK_MS)),
-      );
+    const { waited, tickCount } = take;
+    /** The last tick read on to, from the player's start on. */
+    const read = (): number => Math.max(0, moments.length - 1 - waited);
+    const at = (): number => Math.min(read(), Math.floor(playing.at / TICK_MS));
     return {
-      moment: () => moments[at()] ?? moment(),
+      moment: () => moments[waited + at()] ?? moment(),
       pass: (ms) => {
-        run(READS_MS);
-        if (moments.length === 0) return 1;
+        const isGoing = moments.length > waited;
+        run(isGoing ? READS_MS : WAITS_MS);
+        if (!isGoing) return 1;
         const was = at();
         if (!isPaused) {
-          const most = (moments.length - 1) * TICK_MS;
+          const most = read() * TICK_MS;
           playing.at = Math.min(most, playing.at + Math.min(MOST_MS, ms));
-          if (at() >= take.tickCount) isPaused = true;
+          if (at() >= tickCount - waited) isPaused = true;
         }
         return Math.abs(at() - was);
       },
@@ -229,22 +257,23 @@ export function gameOn(
       playing: () => ({
         passed: inSeconds(at()),
         isPaused,
-        read: inSeconds(Math.max(0, moments.length - 1)),
-        whole: inSeconds(take.tickCount),
+        read: inSeconds(read()),
+        whole: inSeconds(tickCount - waited),
         isTrue: isTrue(),
       }),
-      isReady: () => moments.length > 0,
+      waited: () => waited,
+      isGoing: () => moments.length > waited,
       scenes: scenesOf(take),
     };
   };
 
   /** The scene of now, the player turned as smoothly as they turn, whatever was written of it. */
   const sceneOf = (
-    { moment, scenes, playing }: Shown,
+    { moment, scenes, waited, playing }: Shown,
     look: number | null,
     ms: number,
   ): Scene => {
-    const scene = scenes(moment());
+    const scene = scenes(moment(), waited());
     const { player, isCaught } = scene;
     const isByHand = playing() === null;
     if (isByHand && look !== null && !isCaught) yaw = look;
@@ -256,10 +285,10 @@ export function gameOn(
   const told = (
     scene: Scene,
     inSight: number,
-    { playing, isReady, take }: Shown,
+    { playing, isGoing, take }: Shown,
   ): Told => {
-    const hunting = scene.avengers.filter(({ state }) => state !== 'homing');
-    const waiting = hunting.filter(({ hides }) => hides).length;
+    const about = scene.avengers.filter(({ state }) => state !== 'homing');
+    const hiding = about.filter(({ hides }) => hides).length;
     return {
       ...pick(
         scene,
@@ -271,10 +300,10 @@ export function gameOn(
         'elsewhere',
       ),
       inSight,
-      coming: hunting.length - waiting,
-      waiting,
+      hunting: about.length - hiding,
+      hiding,
       ...pick(take(), 'home'),
-      isReady: isReady(),
+      isGoing: isGoing(),
       playing: playing(),
     };
   };
@@ -318,7 +347,11 @@ export function gameOn(
   return {
     begin: (start) => {
       film = null;
+      [isAsked, isPaused] = [false, false];
       show(byHand(roundFrom(start), start));
+    },
+    setOff: () => {
+      isAsked = true;
     },
     replay: (take) => {
       show(playedBack(take));
@@ -332,8 +365,8 @@ export function gameOn(
     pause: (next) => {
       isPaused = next;
       if (film === null) return;
-      const { moments } = film.of;
-      const isAtEnd = film.at >= (moments.length - 1) * TICK_MS;
+      const { passed, whole } = shown?.playing() ?? { passed: 0, whole: 1 };
+      const isAtEnd = passed >= whole;
       if (!next && isAtEnd) film.at = 0;
     },
     goTo: (seconds) => {

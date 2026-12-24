@@ -48,7 +48,7 @@ const SETTLES_MS = 150_000;
 /** What has a room it began in. */
 export type WithHome = { home: Room };
 
-/** All that a round is but for what its player does: the room it begins in, its rules, the seed of its chance, and the moment its player can first move, in milliseconds since the epoch. */
+/** All that a round is but for what its player does: the room it begins in, its rules, the seed of its chance, and the moment its player can first move, in milliseconds since the epoch, from which on they may stand in wait. */
 export type Start = Seeded & WithHome & { rules: Rules; movesFrom: number };
 
 export type WithMatchbox = {
