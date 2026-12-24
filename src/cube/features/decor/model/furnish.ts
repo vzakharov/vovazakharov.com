@@ -5,14 +5,10 @@ import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 import type { Box } from '@/cube/shared/cube-boundary';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import { type Furnishing, type Thing, THINGS } from '@/cube/shared/lib/thing';
-import {
-  type Quad,
-  type Setting,
-  type Vec3,
-  WALL_HALF,
-} from '@/cube/entities/world';
+import { type Quad, type Setting, WALL_HALF } from '@/cube/entities/world';
 
 import { RECIPES } from '../config/recipes';
+import { carriedQuads, yawed } from '../lib/carry';
 import { spun } from '../lib/spin';
 import { type Recipe, toolsFor } from '../lib/tools';
 import {
@@ -73,28 +69,6 @@ const Decor = roll.struct({
   ),
 });
 
-type Mapping = (at: Vec3) => Vec3;
-
-const carried = (
-  quads: readonly Quad[],
-  point: Mapping,
-  direction: Mapping,
-): Quad[] =>
-  quads.map((quad) => {
-    const [a, b, c, d] = quad.corners;
-    return {
-      ...quad,
-      corners: [point(a), point(b), point(c), point(d)],
-      normal: direction(quad.normal),
-    };
-  });
-
-/** A thing's own frame turned by `angle` about the upright. */
-const yawed = (angle: number): Mapping => {
-  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
-  return ([x, y, z]) => [x * cos + z * sin, y, z * cos - x * sin];
-};
-
 /**
  * `quads` without the faces nobody can see: those lying on the floor, and,
  * of a thing `flush` to its wall, those of its back.
@@ -121,7 +95,7 @@ function make(setting: Setting, recipe: Recipe, draw: Draw): Made {
   const turn = yawed((recipe.turn ?? 0) * draw.turn);
   const [least, most] = recipe.gap ?? [0, 0];
   return {
-    quads: carried(seen(built, flush), turn, turn),
+    quads: carriedQuads(seen(built, flush), turn, turn),
     off: OFF_WALL + (least + draw.gap * (most - least)) / ROOM_METRES,
   };
 }
@@ -189,7 +163,7 @@ function stood(
       : along(runs, spot.along);
   if (start === null) return null;
   const about = spun(side, 0.5);
-  return carried(
+  return carriedQuads(
     quads,
     ([x, y, z]) =>
       about([

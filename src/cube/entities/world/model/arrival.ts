@@ -3,8 +3,9 @@ import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { type Doored, doorSides } from './doorway';
 import type { SignMount } from './mount';
 import type { Pose } from './pose';
-import type { Room } from './room';
-import { opens, type Step, stepped, STEPS } from './rooms';
+import { type InRoomOf, type Room, roomKey } from './room';
+import { opens, type Sided, type Step, stepped, STEPS } from './rooms';
+import type { Suite } from './suite';
 
 /**
  * A whole body arriving on floor `n` by no hole: in the middle of its
@@ -40,16 +41,34 @@ function openAhead(walls: Doored, room: Room, step: Step): number {
   return rooms;
 }
 
+/** The room of a suite one goes out of it by, and the side of that room. */
+export type WayOut = InRoomOf & Sided;
+
 /**
- * A whole body in the middle of `room`, looking out of it: the way it sees the
- * most rooms on, or, with every side of it shut, at a door.
+ * The way out of `suite` that sees the most rooms on, or, with every side of
+ * it shut, that has a door.
  */
-export function lookingOut(walls: Doored, room: Room): Pose {
-  const doors = doorSides(walls, room);
-  const seen = STEPS.map(
-    (step, side) =>
-      openAhead(walls, room, step) + (doors[side] === true ? 0.5 : 0),
-  );
-  const [east, south] = STEPS[seen.indexOf(Math.max(...seen))] ?? STEPS[0];
+export function wayOut(walls: Doored, suite: Suite): WayOut {
+  const own = new Set(suite.map((room) => roomKey(room)));
+  let best: WayOut = { room: suite[0], step: STEPS[0] };
+  let most = -1;
+  for (const room of suite) {
+    const doors = doorSides(walls, room);
+    for (const [side, step] of STEPS.entries()) {
+      if (own.has(roomKey(stepped(room, step)))) continue;
+      const seen =
+        openAhead(walls, room, step) + (doors[side] === true ? 0.5 : 0);
+      if (seen <= most) continue;
+      most = seen;
+      best = { room, step };
+    }
+  }
+  return best;
+}
+
+/** A whole body in the middle of the room `suite` is left by, looking the `wayOut` of it. */
+export function lookingOut(walls: Doored, suite: Suite): Pose {
+  const { room, step } = wayOut(walls, suite);
+  const [east, south] = step;
   return { ...arrivedOn(room.n), ...room, yaw: Math.atan2(south, east) };
 }

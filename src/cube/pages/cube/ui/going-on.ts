@@ -7,6 +7,7 @@ import {
   type Room,
   roomKey,
 } from '@/cube/entities/world';
+import { cctvQuads } from '@/cube/features/decor';
 import {
   happening,
   type NearPortals,
@@ -33,7 +34,7 @@ export type Bearing = NearPortals & {
  * instant, each in its room's frame, and the sounds.
  */
 export function goingOn(
-  { settings }: Mesh,
+  { settings, cctvs }: Mesh,
   clock: Clock,
   { portalNear, world, offHook }: Bearing,
 ): { quads: Quad[]; heard: Heard[] } {
@@ -53,5 +54,7 @@ export function goingOn(
     quads.push(...now.quads);
     for (const sound of now.sounds) heard.push({ ...sound, room });
   }
+  const seconds = clock.hour * 3600 + clock.seconds;
+  quads.push(...cctvs.flatMap((cctv) => cctvQuads(cctv, seconds)));
   return { quads, heard };
 }

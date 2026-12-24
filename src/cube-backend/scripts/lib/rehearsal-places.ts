@@ -30,7 +30,7 @@ const walls = mazeDoored(maze(planted.seed));
 const roomTraits = traits(planted.seed);
 
 /** A pose in the middle of `room`, looking out of it. */
-export const eyeOut = (room: Room): Pose => lookingOut(walls, room);
+export const eyeOut = (room: Room): Pose => lookingOut(walls, [room]);
 
 /** The rooms of a corner of floor `n`, `across` a side. */
 const cornerOf = (n: number, across: number): Room[] =>

@@ -13,7 +13,13 @@ export {
   UNALTERED,
   type WithAltered,
 } from './model/altered';
-export { arrivedHome, arrivedOn, lookingOut } from './model/arrival';
+export {
+  arrivedHome,
+  arrivedOn,
+  lookingOut,
+  type WayOut,
+  wayOut,
+} from './model/arrival';
 export { type Shut, shutOf } from './model/chart';
 export {
   type Ajar,
@@ -104,6 +110,7 @@ export type {
   Posed,
   Spotted,
   Standing,
+  Stationed,
   WallMounted,
 } from './model/pose';
 export {
@@ -148,6 +155,7 @@ export {
 } from './model/rooms';
 export {
   endsOf,
+  type Holdings,
   isSold,
   isViewers,
   type Lots,
@@ -163,6 +171,7 @@ export {
 } from './model/sale';
 export { closedSides, inPlace, type Setting, settingOf } from './model/setting';
 export { pillOn, type Shelf, shelfOf } from './model/shelf';
+export { type Suite, suiteOf, suitesOf } from './model/suite';
 export { type RolledTraits, traits } from './model/traits';
 export { type DoorWall, isSameWall } from './model/wall-frame';
 export { mazeWalls, type Walls } from './model/walls';

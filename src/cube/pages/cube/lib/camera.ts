@@ -11,8 +11,8 @@ import { toCube, toWorld } from '@/cube/entities/island';
 import type { Gazing, Outside } from '@/cube/entities/world';
 import { FAR_METRES } from '@/cube/widgets/outdoors';
 
-/** Vertical field of view, in radians. */
-const FOV_Y = (70 * Math.PI) / 180;
+/** The eye's vertical field of view, in radians. */
+export const FOV_Y = (70 * Math.PI) / 180;
 /**
  * Clip planes in room sides of a whole person's floor: nearer than a hole's
  * side, and as far as the eye's sight reaches, which builds no room past
@@ -39,9 +39,9 @@ export function forward({ yaw, elevation: pitch }: Gazing): Vec3 {
  * The view-projection of an eye at `eye` in the frame the mesh was built in,
  * looking where `gaze` looks, onto a screen `aspect` wide per unit of height;
  * `unit` is a whole person's room side in that frame times the eye's scale.
- * `roll` is radians the head is tipped clockwise about its gaze, and `far`
- * the far plane in the frame's units, where sight alone is too near. Depth is
- * reversed, which keeps its precision where a floor's slab meets the tops of
+ * `roll` is radians the head is tipped clockwise about its gaze, `far` the far
+ * plane in the frame's units, where sight alone is too near, and `fov` the
+ * vertical field of view, where it is not the eye's. Depth is reversed, which keeps its precision where a floor's slab meets the tops of
  * the walls beneath it, rooms away.
  */
 export const viewProjection = (
@@ -49,10 +49,10 @@ export const viewProjection = (
   eye: Vec3,
   aspect: number,
   unit: number,
-  { roll = 0, far = FAR * unit } = {},
+  { roll = 0, far = FAR * unit, fov = FOV_Y } = {},
 ): Float32Array =>
   multiply(
-    perspective(FOV_Y, aspect, NEAR * unit, far),
+    perspective(fov, aspect, NEAR * unit, far),
     lookAlong(eye, forward(gaze), roll),
   );
 

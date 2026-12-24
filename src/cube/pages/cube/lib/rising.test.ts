@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  arrivedHome,
   arrivedOn,
   decodeAddress,
   encodeAddress,
@@ -11,7 +12,7 @@ import {
 } from '@/cube/entities/world';
 import { EYE_HEIGHT } from '@/cube/features/player';
 
-import { backFrom, carriedTo, homeTo, nearestRoom, risenFrom } from './rising';
+import { backFrom, carriedTo, nearestRoom, risenFrom } from './rising';
 
 const nearest = (from: string, ...rooms: string[]) =>
   nearestRoom(
@@ -57,7 +58,7 @@ describe('risenFrom', () => {
   it('stands in the room bought', () => {
     const risen = risenFrom(roomAt('9/1/1'), purse('8/3/4'));
     const { ashore, pose } = risen;
-    assert.deepEqual(risen, homeTo(roomAt('8/3/4'), MOUNT));
+    assert.deepEqual(pose, arrivedHome(roomAt('8/3/4'), MOUNT));
     assert.equal(ashore, null);
     assert.deepEqual([pose.n, pose.x, pose.y], [8, 3n, 4n]);
   });
@@ -68,6 +69,15 @@ describe('risenFrom', () => {
     const way = Math.atan2(at.v - pose.v, at.u - pose.u);
     assert.ok(Math.abs(Math.sin((pose.yaw - way) / 2)) < 1e-9);
     assert.equal(pose.elevation, 0);
+  });
+
+  it('stands in the same room of a suite whichever of it is nearest', () => {
+    const own = purse('9/40/40', '9/41/40', '9/42/40', '9/200/200');
+    const near = (room: string) => risenFrom(roomAt(room), own).pose;
+    const { n, y } = near('9/0/40');
+    assert.deepEqual([n, y], [9, 40n]);
+    assert.deepEqual(near('9/0/40'), near('9/80/40'));
+    assert.equal(near('9/210/200').x, 200n);
   });
 
   it('has an address a page can start from', async () => {

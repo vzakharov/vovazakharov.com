@@ -1,0 +1,82 @@
+// A camera's footage: its lines over the picture, a band of brighter ones
+// going down it, and what the recorder writes in its corners.
+.marks {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 10px 12px;
+  overflow: hidden;
+  background: repeating-linear-gradient(
+    rgb(0 0 0 / 20%) 0 1px,
+    transparent 1px 3px
+  );
+  color: rgb(255 255 255 / 88%);
+  font:
+    600 13px / 1.2 ui-monospace,
+    monospace;
+  text-shadow: 0 0 3px rgb(0 0 0 / 90%);
+  pointer-events: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 22%;
+    background: linear-gradient(
+      transparent,
+      rgb(255 255 255 / 5%),
+      transparent
+    );
+    animation: roll 7s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      content: none;
+    }
+  }
+}
+
+.rec {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  letter-spacing: 0.08em;
+
+  &::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff3420;
+    animation: blink 2s steps(2, jump-none) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      animation: none;
+    }
+  }
+}
+
+@keyframes roll {
+  0% {
+    transform: translateY(-100%);
+  }
+
+  100% {
+    transform: translateY(560%);
+  }
+}
+
+@keyframes blink {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.15;
+  }
+}

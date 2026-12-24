@@ -49,12 +49,13 @@ import {
   type WithLots,
   withOpen,
 } from '@/cube/entities/world';
-import { furnish, lyingIn } from '@/cube/features/decor';
+import { type Cctv, cctvsIn, furnish, lyingIn } from '@/cube/features/decor';
 import type { NearPortals } from '@/cube/features/happenings';
 import { labelOf } from '@/cube/features/player';
 
 import { FAR } from '../lib/camera';
 import { pack, type RoomLook, type Scenery } from '../lib/mesh';
+import { isOnCctv } from '../lib/on-cctv';
 import { roomLooks } from '../lib/room-look';
 import type { Rooms } from '../lib/watching';
 import { plantedWelcome } from '../lib/welcome';
@@ -104,8 +105,8 @@ export type RoomsInView = { rooms: Rooms };
  * finds lying in the rooms not `emptied`, its boards,
  * `stood`, a frame's moving quads where the view has their rooms, `leaf`, the
  * leaf of the door it was built open as a frame's `door` swings it,
- * `plaques`, those hanging at an instant, and the settings of the rooms whose
- * happenings it shows.
+ * `plaques`, those hanging at an instant, the settings of the rooms whose
+ * happenings it shows, and the cameras hung in them.
  */
 export type Mesh = RoomsInView &
   KnownOfRooms & {
@@ -115,6 +116,7 @@ export type Mesh = RoomsInView &
     boards: readonly Boards[];
     plaques: (epochMs: number) => Plaques;
     settings: readonly Setting[];
+    cctvs: readonly Cctv[];
   };
 
 /** Drawn from a mesh. */
@@ -288,6 +290,7 @@ export async function build(
     lyingIn: (room) => finds.get(roomKey(room)) ?? null,
     settingOf: (room) => known.get(roomKey(room)) ?? null,
     settings,
+    cctvs: isOnCctv() ? cctvsIn(walls, lots, full.near) : [],
     rooms: new Map(
       [...full.near, ...full.below, ...full.above].map((room) => [
         roomKey(room),

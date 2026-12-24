@@ -68,6 +68,8 @@ export const STEPS = [
   [0, -1],
 ] as const;
 export type Step = (typeof STEPS)[number];
+/** Something on one side of a room. */
+export type Sided = { step: Step };
 
 /**
  * The arc whose normals `n` keep `n · w ≥ 0`, within `arc`; null once none do.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
-import { lookingOut } from './arrival';
+import { lookingOut, wayOut } from './arrival';
 import { type Doored, mazeDoored } from './doorway';
 import { maze } from './maze';
 import { planted } from './planted';
@@ -12,7 +12,7 @@ const walls = mazeDoored(maze(planted.seed));
 
 /** The side of `STEPS` one looks at from `room`. */
 const sideOf = (from: Doored, room: Room): number =>
-  Math.round(lookingOut(from, room).yaw / (Math.PI / 2) + 4) % 4;
+  Math.round(lookingOut(from, [room]).yaw / (Math.PI / 2) + 4) % 4;
 
 it('looks through an opening of the room wherever it has one, else at a door', () => {
   for (const n of [2, 7, 20]) {
@@ -38,4 +38,22 @@ it('looks the way that shows the most rooms', () => {
   assert.equal(sideOf(row, { n: 9, x: 5n, y: 2n }), 0);
   assert.equal(sideOf(row, { n: 9, x: 7n, y: 2n }), 2);
   assert.equal(sideOf(row, { n: 9, x: 20n, y: 2n }), 1);
+});
+
+/** A room of the row the walls below open along. */
+const at = (x: bigint): Room => ({ n: 9, x, y: 2n });
+
+it('leaves a suite by an opening out of it, never by one between its rooms', () => {
+  // Open all along the row from 5 to 8.
+  const row: Doored = {
+    isOpenEast: (_n, x) => x >= 5n && x < 8n,
+    isOpenSouth: () => false,
+    isDoor: () => false,
+  };
+  assert.deepEqual(wayOut(row, [at(5n), at(6n), at(7n)]), {
+    room: at(7n),
+    step: STEPS[0],
+  });
+  const { x, yaw } = lookingOut(row, [at(7n), at(8n)]);
+  assert.deepEqual([x, yaw], [7n, Math.PI]);
 });

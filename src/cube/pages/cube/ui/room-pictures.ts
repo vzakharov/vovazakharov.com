@@ -2,21 +2,18 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose } from '@/kernel/shared/typings';
 
 import { clockAt } from '@/cube/shared/lib/clock';
-import {
-  eyeInFrame,
-  planted,
-  type Pose,
-  type Posed,
-} from '@/cube/entities/world';
+import { eyeInFrame, planted } from '@/cube/entities/world';
 import { POINTS_WITHIN } from '@/cube/features/happenings';
 
 import { viewProjection } from '../lib/camera';
 import { litFrom } from '../lib/firelight';
 import { airAt } from '../lib/palette';
+import type { Take, Taken } from '../lib/room-take';
 import { shaderOf } from '../lib/shader';
 import { stillAsked } from '../lib/still-asked';
 import { build } from './cube-mesh';
 import type { Depicting } from './cube-scene-contract';
+import { FOOTAGE_DETAIL, FOOTAGE_EVERY, tear } from './footage';
 import {
   floorsFor,
   type Performed,
@@ -27,13 +24,8 @@ import { openPortalsNear } from './portals-near';
 import { createRenderer } from './renderer';
 import type { Stage } from './stage';
 
-/** How far to either side of its way out the eye turns, in radians: the opening stays in the picture. */
-const TURNS = 0.35;
-/** The seconds it takes there and back. */
-const TURNS_IN = 28;
-
-/** One picture: where it is drawn, and the eye that looks out of the room. */
-type Picture = Posed & {
+/** One picture: where it is drawn, and how it is taken. */
+type Picture = Taken & {
   canvas: HTMLCanvasElement;
   /** Whether it is drawn over and over, and not but once. */
   isLive: boolean;
@@ -41,6 +33,8 @@ type Picture = Posed & {
   isInView: boolean;
   /** How far it has been drawn: `early` before the portals near it were known, on which what stands in a room turns. */
   drawn: 'not' | 'early' | 'whole';
+  /** When it was drawn last. */
+  shotAt: number;
 };
 
 /** A room on the GPU. */
@@ -48,17 +42,11 @@ type Staged = Played & CanDispose & { stage: Stage; perform: Performed };
 
 export type RoomPictures = CanDispose & {
   /**
-   * Draws the room at `pose` into `canvas` until the answer is called, over and
-   * over where the picture `isLive`. One is, and the rest are drawn at its size.
+   * Draws `take` into `canvas` until the answer is called, over and over where
+   * the picture `isLive`. One is, and the rest are drawn at its size.
    */
-  hang: (canvas: HTMLCanvasElement, pose: Pose, isLive: boolean) => () => void;
+  hang: (canvas: HTMLCanvasElement, take: Take, isLive: boolean) => () => void;
 };
-
-/** `pose` as the eye that looks round has it `seconds` past the epoch. */
-const lookingRound = (pose: Pose, seconds: number): Pose => ({
-  ...pose,
-  yaw: pose.yaw + TURNS * Math.sin((2 * Math.PI * seconds) / TURNS_IN),
-});
 
 /** The pixels of the screen `canvas` takes. */
 const pixelsOf = ({ clientWidth, clientHeight }: HTMLCanvasElement) => {
@@ -87,8 +75,8 @@ export async function openRoomPictures({
   if (renderer === null) return null;
   const still = stillAsked();
   const pictures = new Set<Picture>();
-  /** The rooms built so far, by the pose each is seen from; null the one under way. */
-  const rooms = new Map<Pose, Staged | null>();
+  /** The rooms built so far, by the take each is for; null the one under way. */
+  const rooms = new Map<Take, Staged | null>();
   const search = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
   let isDisposed = false;
   let frame = 0;
@@ -101,8 +89,9 @@ export async function openRoomPictures({
     }
   });
 
-  const stageFor = async (pose: Pose): Promise<void> => {
-    rooms.set(pose, null);
+  const stageFor = async (take: Take): Promise<void> => {
+    const { pose } = take;
+    rooms.set(take, null);
     const mesh = await build(pose, copy, lots(), null);
     const scenery = mesh.faces(null, altered().taken);
     const floors = floorsFor(mesh, scenery, pose);
@@ -110,7 +99,7 @@ export async function openRoomPictures({
     if (isDisposed) return;
     const stage = renderer.stage();
     stage.upload(scenery);
-    rooms.set(pose, {
+    rooms.set(take, {
       mesh,
       lenses: new Set(floors),
       stage,
@@ -123,12 +112,18 @@ export async function openRoomPictures({
   const fit = (picture: Picture): void => {
     const live = [...pictures].find(({ isLive }) => isLive) ?? picture;
     const { width, height } = pixelsOf(live.canvas);
-    if (Math.abs(drawnOn.width - width) > 1) drawnOn.width = width;
-    if (Math.abs(drawnOn.height - height) > 1) drawnOn.height = height;
+    const detail = live.take.isFootage ? FOOTAGE_DETAIL : 1;
+    const [across, down] = [width, height].map((side) =>
+      Math.ceil(side * detail),
+    );
+    if (across === undefined || down === undefined) return;
+    if (Math.abs(drawnOn.width - across) > 1) drawnOn.width = across;
+    if (Math.abs(drawnOn.height - down) > 1) drawnOn.height = down;
   };
 
   const draw = (picture: Picture, staged: Staged): void => {
-    const { canvas, pose, isLive } = picture;
+    const { canvas, take, isLive } = picture;
+    const { pose, fov, isFootage } = take;
     const context = canvas.getContext('2d');
     if (context === null) return;
     const epochMs = Date.now();
@@ -144,12 +139,12 @@ export async function openRoomPictures({
       walkers: [],
     });
     fit(picture);
-    const isTurning = isLive && !still.matches;
-    const at = isTurning ? lookingRound(pose, epochMs / 1000) : pose;
+    const isMoving = isLive && !still.matches;
+    const at = isMoving ? take.turned(epochMs / 1000) : pose;
     const { eye } = eyeInFrame(pose, at);
     const across = drawnOn.width / drawnOn.height;
     renderer.draw({
-      viewProjection: viewProjection(at, eye, across, at.scale),
+      viewProjection: viewProjection(at, eye, across, at.scale, { fov }),
       eye,
       stage,
       handLight: null,
@@ -168,17 +163,22 @@ export async function openRoomPictures({
     context.imageSmoothingQuality = 'high';
     // In the task that drew it, before the page takes the frame away.
     context.drawImage(drawnOn, 0, 0, width, height);
+    if (isMoving && isFootage) tear(context, epochMs);
     canvas.dataset['drawn'] = '';
     picture.drawn = search.near(pose) === undefined ? 'early' : 'whole';
+    picture.shotAt = epochMs;
   };
 
   const isDue = (picture: Picture): boolean => {
-    const { canvas, pose, isLive, isInView, drawn } = picture;
+    const { canvas, take, isLive, isInView, drawn, shotAt } = picture;
     if (!isInView) return false;
-    if (drawn === 'not' || (isLive && !still.matches)) return true;
+    if (drawn === 'not') return true;
+    if (isLive && !still.matches) {
+      return !take.isFootage || Date.now() - shotAt >= FOOTAGE_EVERY;
+    }
     // The page has been zoomed since.
     if (canvas.width !== pixelsOf(canvas).width) return true;
-    return drawn === 'early' && search.near(pose) !== undefined;
+    return drawn === 'early' && search.near(take.pose) !== undefined;
   };
 
   /** Has the next room built, and draws the next picture: the live one, where no other is due. */
@@ -189,12 +189,12 @@ export async function openRoomPictures({
       due.filter(({ isLive }) => isLive),
       due.filter(({ isLive }) => !isLive),
     ];
-    const unbuilt = [...live, ...others].find(({ pose }) => !rooms.has(pose));
+    const unbuilt = [...live, ...others].find(({ take }) => !rooms.has(take));
     if (unbuilt !== undefined && ![...rooms.values()].includes(null)) {
-      stageFor(unbuilt.pose).catch(onError);
+      stageFor(unbuilt.take).catch(onError);
     }
     for (const picture of [...others, ...live]) {
-      const staged = rooms.get(picture.pose) ?? null;
+      const staged = rooms.get(picture.take) ?? null;
       if (staged === null) continue;
       draw(picture, staged);
       return;
@@ -204,16 +204,17 @@ export async function openRoomPictures({
   frame = requestAnimationFrame(tick);
 
   return {
-    hang: (canvas, pose, isLive) => {
+    hang: (canvas, take, isLive) => {
       const picture: Picture = {
         canvas,
-        pose,
+        take,
         isLive,
         isInView: false,
         drawn: 'not',
+        shotAt: 0,
       };
       // Rather nothing than the room before, while this one is built.
-      if ((rooms.get(pose) ?? null) === null) delete canvas.dataset['drawn'];
+      if ((rooms.get(take) ?? null) === null) delete canvas.dataset['drawn'];
       pictures.add(picture);
       seen.observe(canvas);
       return () => {

@@ -7,8 +7,11 @@ import {
   roomAt,
   roomKey,
   type SignMount,
+  type Suite,
+  suiteOf,
+  wayOut,
 } from '@/cube/entities/world';
-import { EYE_HEIGHT } from '@/cube/features/player';
+import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
 
 import { eyeOf } from './dying';
 import type { Start } from './start';
@@ -55,7 +58,7 @@ export const carriedTo = (room: Room): Start => ({
 });
 
 /** A walk that starts in the player's own `room`, before the `board` that says so. */
-export const homeTo = (room: Room, board: SignMount): Start => ({
+const homeTo = (room: Room, board: SignMount): Start => ({
   ...carriedTo(room),
   pose: arrivedHome(room, board),
 });
@@ -84,8 +87,18 @@ export function backFrom(start: Start, left: Location): Start {
 }
 
 /**
- * Where whoever has `purse` and died in `room` comes back: the nearest room
- * they bought, before the board that says it is theirs, or the shore, asleep.
+ * A walk that starts in `suite`, of the rooms `own`: in the room of it one
+ * leaves it by, wherever in it they were last.
+ */
+export function backIn(suite: Suite, own: Purse['holdings']): Start {
+  const { room } = wayOut(plantedWalls, suite);
+  const board = own.get(roomKey(room));
+  return board === undefined ? carriedTo(room) : homeTo(room, board);
+}
+
+/**
+ * Where whoever has `purse` and died in `room` comes back: the suite of theirs
+ * whose room is nearest, or the shore, asleep.
  */
 export function risenFrom(room: Room, purse: Purse | null): Start {
   const own: Purse['holdings'] = purse?.holdings ?? new Map();
@@ -96,6 +109,8 @@ export function risenFrom(room: Room, purse: Purse | null): Start {
   if (nearest === null) {
     return { ...carriedTo(arrivedOn(1)), ashore: 'asleep' };
   }
-  const board = own.get(roomKey(nearest));
-  return board === undefined ? carriedTo(nearest) : homeTo(nearest, board);
+  return backIn(
+    suiteOf(nearest, (key) => own.has(key)),
+    own,
+  );
 }

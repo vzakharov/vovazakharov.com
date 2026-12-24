@@ -7,44 +7,52 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { WithKey, WithOnClose } from '@/kernel/shared/typings';
 
 import {
+  type Holdings,
   type InRoomOf,
-  lookingOut,
   type Lots,
-  type Posed,
   roomAt,
+  roomKey,
+  type Suite,
+  suitesOf,
   TELEPORT_TAX,
 } from '@/cube/entities/world';
 import { RoomMap } from '@/cube/features/atlas';
-import { plantedWalls } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
-import { homeTo } from '../lib/rising';
+import { backIn } from '../lib/rising';
 import { calledAs } from '../lib/room-called';
+import { type Taken, takeOf } from '../lib/room-take';
 import type { Start } from '../lib/start';
 import { cover } from './covered';
 import { Cubles } from './cubles-mark';
+import { FootageMarks } from './footage-marks';
 import { RoomPicture, usePictures } from './room-picture';
 import { SpentLine, type WithTold } from './spent-line';
 import { type Denials, useAsked } from './use-asked';
 import { useTold, world } from './use-world';
 import classes from './your-rooms.module.scss';
 
+type WithOffer = { offer: (typeof COPY)['offer'] };
+
 /** What a menu's way to one's rooms is worded by, and where a trip to one of them leads. */
-export type WithTrips = WithTold & {
-  rooms: (typeof COPY)['rooms'];
-  offer: (typeof COPY)['offer'];
-  denials: Denials;
-  /** The world has taken the player to a room of theirs, for a walk to start there. */
-  onGone: (start: Start) => void;
-};
+export type WithTrips = WithTold &
+  WithOffer & {
+    rooms: (typeof COPY)['rooms'];
+    denials: Denials;
+    /** The world has taken the player to a room of theirs, for a walk to start there. */
+    onGone: (start: Start) => void;
+  };
 
 type YourRoomsProps = WithTrips & WithOnClose;
 
 /** Where a walk that arrives somewhere starts. */
 type Started = { start: Start };
 
-/** One room as the list has it: where one arrives there, and the `pose` its picture is taken from. */
-type Homely = Started & Posed & WithKey & InRoomOf;
+/**
+ * One suite as the list has it: by the room of it one arrives in, with how many
+ * rooms it has, and how its picture is taken.
+ */
+type Homely = Started & WithKey & InRoomOf & Taken & { suite: Suite };
 
 /** By floor, then by where they are on it. */
 const inOrder = ({ room: a }: Homely, { room: b }: Homely): number =>
@@ -56,7 +64,11 @@ const lots = (): Lots => ({
   viewer: world.told().player,
 });
 
-/** The rooms the player owns, each the same object while they own it. */
+/** Whether `suite` has the room of `key`. */
+const holds = ({ suite }: Homely, key: string | null): boolean =>
+  suite.some((room) => roomKey(room) === key);
+
+/** The suites the player owns, each the same object until a room joins it. */
 function useHomes(): readonly Homely[] {
   const holdings = useTold().purse?.holdings;
   const [homes, setHomes] = useState<{
@@ -65,28 +77,48 @@ function useHomes(): readonly Homely[] {
   }>({ of: undefined, all: [] });
   // A sum changed is a new purse; the rooms in it are the same until one is bought.
   if (holdings !== homes.of) {
-    const known = new Map(homes.all.map((home) => [home.key, home]));
-    const all = [...(holdings ?? [])].map(([key, board]) => {
-      const room = roomAt(key);
-      return (
-        known.get(key) ?? {
-          key,
-          room,
-          start: homeTo(room, board),
-          pose: lookingOut(plantedWalls, room),
-        }
-      );
-    });
+    const own: Holdings = holdings ?? new Map();
+    const all = suitesOf([...own.keys()].map((key) => roomAt(key))).map(
+      (suite): Homely => {
+        const known = homes.all.find(
+          (home) =>
+            home.suite.length === suite.length &&
+            holds(home, roomKey(suite[0])),
+        );
+        if (known !== undefined) return known;
+        const start = backIn(suite, own);
+        const room = pick(start.pose, 'n', 'x', 'y');
+        return { key: roomKey(room), room, suite, start, take: takeOf(suite) };
+      },
+    );
     setHomes({ of: holdings, all: all.toSorted(inOrder) });
   }
   return homes.all;
 }
 
+type CalledProps = WithOffer & {
+  home: Homely;
+  copy: WithTrips['rooms'];
+};
+
+/** What a suite is called: by the room one arrives in, its floor, and how many more go with it. */
+function Called({ home: { room, suite }, copy, offer }: CalledProps) {
+  return (
+    <>
+      <strong>{fillSlots(offer.called, { room: calledAs(room) })}</strong>
+      <span>{fillSlots(copy.floor, { floor: room.n })}</span>
+      {suite.length > 1 && (
+        <span>{fillSlots(copy.suite, { rooms: suite.length })}</span>
+      )}
+    </>
+  );
+}
+
 /**
- * The rooms the player owns, as a game lists what it has saved: a still of
- * each, and beside them the one pointed at, live, which a press goes to for
- * the tax on it. A finger, which points at nothing before it presses, picks a
- * room by its first press.
+ * The rooms the player owns, as a game lists what it has saved, those that
+ * adjoin being one: a still of each, and beside them the one pointed at, live,
+ * which a press goes to for the tax on it. A finger, which points at nothing
+ * before it presses, picks one by its first press.
  */
 export function YourRooms({
   rooms: copy,
@@ -104,7 +136,7 @@ export function YourRooms({
   /** The room the player's body is in: nothing moves it while this is open. */
   const [here] = useState(world.standsIn);
   const shown =
-    homes.find(({ key }) => key === (picked ?? here)) ?? homes[0] ?? null;
+    homes.find((home) => holds(home, picked ?? here)) ?? homes[0] ?? null;
   const dialogRef = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialogRef.current?.showModal();
@@ -116,8 +148,9 @@ export function YourRooms({
     forget();
     setPicked(key);
   };
-  const go = ({ key, start }: Homely): void => {
-    if (asking || key === here) return;
+  const go = (home: Homely): void => {
+    const { key, start } = home;
+    if (asking || holds(home, here)) return;
     ask({ do: 'go', room: key }, () => {
       onGone(start);
     });
@@ -145,7 +178,7 @@ export function YourRooms({
         <div className={classes['load']}>
           <ul className={classes['list']}>
             {homes.map((home) => {
-              const { key, room, pose } = home;
+              const { key, take } = home;
               return (
                 <li key={key}>
                   <button
@@ -164,13 +197,10 @@ export function YourRooms({
                       else pickOut(home);
                     }}
                   >
-                    <RoomPicture label={copy.still} {...{ pictures, pose }} />
+                    <RoomPicture label={copy.still} {...{ pictures, take }} />
                     <span className={classes['named']}>
-                      <strong>
-                        {fillSlots(offer.called, { room: calledAs(room) })}
-                      </strong>
-                      <span>{fillSlots(copy.floor, { floor: room.n })}</span>
-                      {key === here && <span>{copy.here}</span>}
+                      <Called {...{ home, copy, offer }} />
+                      {holds(home, here) && <span>{copy.here}</span>}
                     </span>
                   </button>
                 </li>
@@ -185,8 +215,11 @@ export function YourRooms({
                     isLive
                     label={copy.picture}
                     {...{ pictures }}
-                    {...pick(shown, 'pose')}
+                    {...pick(shown, 'take')}
                   />
+                  {shown.take.isFootage && (
+                    <FootageMarks {...pick(copy, 'rec')} />
+                  )}
                   <div className={classes['map']}>
                     <RoomMap
                       label={copy.map}
@@ -198,12 +231,9 @@ export function YourRooms({
               )}
               <div className={classes['way']}>
                 <p className={classes['named']}>
-                  <strong>
-                    {fillSlots(offer.called, { room: calledAs(shown.room) })}
-                  </strong>
-                  <span>{fillSlots(copy.floor, { floor: shown.room.n })}</span>
+                  <Called home={shown} {...{ copy, offer }} />
                 </p>
-                {shown.key === here ? (
+                {holds(shown, here) ? (
                   <p>{copy.here}</p>
                 ) : (
                   <button

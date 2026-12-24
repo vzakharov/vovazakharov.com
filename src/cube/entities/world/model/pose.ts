@@ -22,11 +22,14 @@ export type Heading = {
 /** Where a thing is, in its room's frame. */
 export type Located = { at: Vec3 };
 
+/** A thing at a point of some room. */
+export type Stationed = InRoomOf & Located;
+
 /**
  * A small thing left lying in its room: the middle of its underside, and
  * which way its length points.
  */
-export type Lying = InRoomOf & Located & Heading;
+export type Lying = Stationed & Heading;
 
 /** Where an eye looks. */
 export type Gazing = Heading & {

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { cx } from '@/kernel/shared/lib/class-names';
 import { pick } from '@/kernel/shared/lib/collections';
 import type { Labeled } from '@/kernel/shared/typings';
 
-import type { Lots, Posed } from '@/cube/entities/world';
+import type { Lots } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
+import type { Taken } from '../lib/room-take';
 import { openRoomPictures, type RoomPictures } from './room-pictures';
 import { world } from './use-world';
 import classes from './your-rooms.module.scss';
@@ -51,21 +53,25 @@ export function usePictures(
   return pictures;
 }
 
-/** The picture of what `pose` sees, moving where it `isLive`. */
+/** The picture of `take`, moving where it `isLive`. */
 export function RoomPicture({
   pictures,
   label,
-  pose,
+  take,
   isLive = false,
-}: Posed & Labeled & WithPictures & { isLive?: boolean }) {
+}: Labeled & WithPictures & Taken & { isLive?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas === null || pictures === null || pictures === 'none') return;
-    return pictures.hang(canvas, pose, isLive);
-  }, [pictures, pose, isLive]);
+    return pictures.hang(canvas, take, isLive);
+  }, [pictures, take, isLive]);
   if (pictures === 'none') return null;
   return (
-    <canvas ref={canvasRef} className={classes['picture']} aria-label={label} />
+    <canvas
+      ref={canvasRef}
+      className={cx(classes['picture'], take.isFootage && classes['footage'])}
+      aria-label={label}
+    />
   );
 }

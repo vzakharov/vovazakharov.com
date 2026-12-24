@@ -178,9 +178,11 @@
   "rooms": {
     "title": "Your rooms",
     "floor": "Floor {floor}",
+    "suite": "{rooms} rooms",
     "go": "Go there for {tax}",
-    "picture": "The view out of the room now",
-    "still": "The view out of the room",
+    "picture": "The room now",
+    "still": "The room",
+    "rec": "REC",
     "map": "Your map around the room",
     "here": "You are here",
     "close": "Close"

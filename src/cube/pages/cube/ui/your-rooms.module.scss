@@ -228,6 +228,11 @@ $narrow: 760px;
   }
 }
 
+// What a cheap camera makes of the colours.
+.footage {
+  filter: saturate(45%) contrast(112%) brightness(118%);
+}
+
 .refusal {
   width: 100%;
 }
