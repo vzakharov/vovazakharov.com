@@ -1,15 +1,33 @@
 {
   "total": {
-    "inputTokens": 469,
-    "cacheWrite5mTokens": 89277,
-    "cacheWrite1hTokens": 107327,
-    "cacheReadTokens": 1213111,
-    "outputTokens": 6276,
-    "thinkingTokens": 1058,
-    "responses": 13,
-    "costUsd": 1.66295954
+    "inputTokens": 19967,
+    "cacheWrite5mTokens": 687551,
+    "cacheWrite1hTokens": 143948,
+    "cacheReadTokens": 8458440,
+    "outputTokens": 63227,
+    "thinkingTokens": 24523,
+    "responses": 51,
+    "costUsd": 7.613375339999998
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-24T11:47:08.191Z",
+    "subjectLine": "chore: finalize the TSIM demo and the spiking race paper",
+    "parts": [
+      {
+        "hours": 1.5,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "bringing the base in, settling one config conflict, running the checks twice and writing the verification record is routine release work, but takes someone who knows the repo's gates"
+      },
+      {
+        "hours": 1.0,
+        "grade": "senior",
+        "role": "editor",
+        "comment": "the last read of a paper's prose and of the permanent record needs judgement about what a stranger would miss"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "end_turn",
     "endedOn": null,
@@ -30,43 +48,45 @@
   "branch": "claude/price-newest-opus-w92ui0",
   "cwd": "/home/user/vovazakharov.com",
   "openingPrompt": "/finalize claude/price-newest-opus-w92ui0",
-  "prs": [],
+  "prs": [
+    317
+  ],
   "url": "https://claude.ai/code/session_01DaohkFFf8iW69YwerBBHD8",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-24T11:24:12.111Z",
-  "lastResponseAt": "2026-12-24T11:27:05.410Z",
+  "lastResponseAt": "2026-12-24T11:47:30.837Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 18,
+    "inputTokens": 31,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 107327,
-    "cacheReadTokens": 1120165,
-    "outputTokens": 5241,
-    "thinkingTokens": 1009,
-    "responses": 9,
-    "costUsd": 1.187541
+    "cacheWrite1hTokens": 143948,
+    "cacheReadTokens": 2218764,
+    "outputTokens": 8467,
+    "thinkingTokens": 1803,
+    "responses": 15,
+    "costUsd": 1.7648008
   },
   "subagents": {
-    "inputTokens": 4,
-    "cacheWrite5mTokens": 89277,
+    "inputTokens": 63,
+    "cacheWrite5mTokens": 687551,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 79702,
-    "outputTokens": 635,
-    "thinkingTokens": 49,
-    "responses": 2,
-    "costUsd": 0.47504139999999995
+    "cacheReadTokens": 5958294,
+    "outputTokens": 48172,
+    "thinkingTokens": 22720,
+    "responses": 33,
+    "costUsd": 5.5931058
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 22,
-      "cacheWrite5mTokens": 89277,
-      "cacheWrite1hTokens": 107327,
-      "cacheReadTokens": 1199867,
-      "outputTokens": 5876,
-      "thinkingTokens": 1058,
-      "responses": 11,
-      "costUsd": 1.6625824
+      "inputTokens": 19520,
+      "cacheWrite5mTokens": 687551,
+      "cacheWrite1hTokens": 143948,
+      "cacheReadTokens": 8445196,
+      "outputTokens": 62827,
+      "thinkingTokens": 24523,
+      "responses": 49,
+      "costUsd": 7.612998199999998
     },
     "claude-haiku-5-5/standard": {
       "inputTokens": 447,
@@ -82,10 +102,10 @@
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 13,
-    "matched": 11,
-    "matchedTableUsd": 1.6625824,
-    "matchedEventUsd": 1.6625824,
+    "events": 51,
+    "matched": 48,
+    "matchedTableUsd": 7.357906599999998,
+    "matchedEventUsd": 7.357906599999999,
     "unseen": {
       "agent_classifier": {
         "inputTokens": 447,
@@ -96,6 +116,16 @@
         "thinkingTokens": 0,
         "responses": 2,
         "costUsd": 0.00037714
+      },
+      "compact": {
+        "inputTokens": 19426,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 268138,
+        "outputTokens": 6188,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.2550916
       }
     }
   },
@@ -111,8 +141,8 @@
     ".md": 5295,
     ".yml": 83,
     ".ts": 3721,
-    ".tex": 2378,
-    ".py": 1359,
+    ".tex": 2380,
+    ".py": 1360,
     ".jsonl": 2780,
     ".txt": 7,
     ".dat": 97,
