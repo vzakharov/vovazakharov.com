@@ -56,6 +56,9 @@ describe('roomNumber', () => {
 describe('calledAs', () => {
   it('is the number in figures up to 9999, and said aloud past it', () => {
     const rooms = numbered(8).slice(9998, 10_000);
-    assert.deepEqual(rooms.map((room) => calledAs(room)), ['#9999', 'bahbab']);
+    assert.deepEqual(
+      rooms.map((room) => calledAs(room)),
+      ['#9999', 'bahbab'],
+    );
   });
 });
