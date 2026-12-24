@@ -255,6 +255,14 @@ His words of 24 December, built by the lead:
     behind in a corridor, all come out of the one rule;
   - out of sight altogether, built first: it left one arm of a T manned;
   - off the screen as it is this moment: four would queue behind one's back.
+- **On trial: nobody crosses another's way**, off in the game (`isApart`) and a
+  switch on that page. One that hides walks through no room another has yet to,
+  and waits for a way to come free, but never in a look with another. Of those
+  on the move, 54–88% had a room in common with another's way, now 6–17%, and
+  hunts last as long. Beaten: such rooms merely made dear, which left half.
+- **That page becomes a small game of its own**, on his word: at an address of
+  its own beside `/cube`, a portal leading wherever it leads that minute, a
+  round one can hand over to be replayed. No winning, matches that run out.
 - **The game's copy says the usual thing plainly**: "Loading", not a funny way
   to say so. Its humour is in what is true of the world, "Some doors are more
   equal than the others" being his measure.
@@ -263,13 +271,8 @@ His words of 24 December, built by the lead:
 
 ## Team
 
-> don't start _too_ many subsessions, ideally 5 is the ceiling, otherwise we'll
-> run out of 5-hour quota too fast
-
-> no, subagents are fine (esp. if they are simple enough to be run on Sonnet), I
-> meant 5 top-level ones
-
-So five sessions at once, and a builder may start subagents.
+Five top-level sessions at once at the most (his word), and a builder may start
+subagents. Running: `claude/cube-hide-and-seek-9eppm0`, the small game.
 
 Merged whole, their sessions archived, none running: `claude/cube-beings-` with
 `world`, `brain`, `looks`, `hands`, `sound`, `boxes`, `bought-map`, `spent`,
