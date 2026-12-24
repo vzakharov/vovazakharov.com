@@ -175,3 +175,8 @@ a side of their own hide":
 > I don't think we should hardcode this though. "Walking to the closest square
 > that's not occupied and not in the player's line of sight" seemingly works
 > here. might be mistaken
+
+On the page to try them on, of a picture where what the player sees is lit on
+all sides of them:
+
+> seems like your "sight" works backwards too -- it shouldn't
