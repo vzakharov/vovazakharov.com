@@ -262,3 +262,12 @@ Of the words in that box:
 
 > not quite understand what "x coming, y waiting" means; looked like all were
 > coming
+
+Told that they mostly come through his portal, one at a time:
+
+> also, is it intended that they do not go through the same portal as me? i don't
+> think i ever requested this
+
+Of a picture of the small game with nobody near him:
+
+> what do the light purple (or whatever that color's called) squares represent?
