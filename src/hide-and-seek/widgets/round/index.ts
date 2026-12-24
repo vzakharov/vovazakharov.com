@@ -5,7 +5,6 @@ export type { Rules } from './model/pack';
 export { MOST, readTake, recorder, type Take, written } from './model/record';
 export {
   type Moment,
-  movesFrom,
   type Ongoing,
   type Round,
   roundFrom,

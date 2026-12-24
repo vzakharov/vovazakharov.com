@@ -8,6 +8,7 @@ import type { Being } from '@/cube/shared/backend-protocol';
 import {
   type DoorWall,
   type Facing,
+  farSideOf,
   type Heading,
   type InRoomOf,
   type Room,
@@ -19,14 +20,7 @@ import { type Life, sampled } from '@/cube-backend/features/beings';
 
 import { type Level, levelAbout } from '@/hide-and-seek/features/level';
 
-import {
-  lookout,
-  type Moment,
-  movesFrom,
-  type Start,
-  type WithMatchbox,
-} from './round';
-import { isShutPortal } from './stride';
+import { lookout, type Moment, type Start, type WithMatchbox } from './round';
 
 /** An avenger as it is at a moment: where it stands, how it is turned, and the rest of its way. */
 export type Avenger = WithId &
@@ -62,7 +56,7 @@ export type Scene = Going & {
   ajar: Facing[];
   /** The rooms the player sees anything of from anywhere in theirs, by which the avengers reckon. */
   seen: readonly Room[];
-  /** Whether a portal in `wall` leads nowhere this minute. */
+  /** Whether a portal in `wall` is shut this minute, a door into the room behind it. */
   isShut: (wall: DoorWall) => boolean;
   /** Those on the player's floor. */
   avengers: Avenger[];
@@ -70,8 +64,7 @@ export type Scene = Going & {
 
 /** Lays out the moments of the round from `start`, whatever their order. */
 export function scenesOf(start: Start): (moment: Moment) => Scene {
-  const { home } = start;
-  const begins = movesFrom(start);
+  const { home, movesFrom } = start;
   const seenAt = lookout();
   let level = levelAbout(home);
 
@@ -118,14 +111,14 @@ export function scenesOf(start: Start): (moment: Moment) => Scene {
       room: roomAt(roomKey(pose)),
       ajar: door === null ? open : [door, ...open],
       seen: seenAt(pose).rooms,
-      isShut: (wall) => isShutPortal(wall, epochMs),
+      isShut: (wall) => farSideOf({ ...wall, toward: 1 }, epochMs) === null,
       avengers: lives
         .filter((life) => isHere(life))
         .map((life) => avengerOf(life, epochMs)),
       elsewhere: lives.filter(
         (life) => !isHere(life) && life.being.state !== 'homing',
       ).length,
-      lastedFor: Math.max(0, ((diedAt ?? epochMs) - begins) / 1000),
+      lastedFor: Math.max(0, ((diedAt ?? epochMs) - movesFrom) / 1000),
       isCaught: diedAt !== null,
       burns: Math.max(0, (burnsOut - epochMs) / 1000),
       matchesLeft,

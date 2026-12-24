@@ -12,8 +12,8 @@
   "settings": "Settings",
   "close": "Back to the game",
   "sight": {
-    "inSight": "{count} in your sight",
-    "coming": "{count} coming for you",
+    "inSight": "in your sight",
+    "coming": "{count} coming",
     "waiting": "{count} waiting",
     "elsewhere": "{count} on another floor",
     "room": "Room #{room}, floor {floor}"
@@ -84,8 +84,11 @@
     "door": { "name": "A door", "more": "opens as you walk into it" },
     "portal": {
       "name": "A portal",
-      "more": "leads to another one, mostly on another floor, and each minute to a different one"
+      "more": "leads to a new place every minute, as it does in the game"
     },
-    "shut": { "name": "A portal that is shut this minute" }
+    "shut": {
+      "name": "A portal shut this minute",
+      "more": "no more than a door into the next room"
+    }
   }
 }

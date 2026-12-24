@@ -89,26 +89,22 @@
 
 .sight {
   position: absolute;
-  top: 16px;
-  left: 16px;
+  top: 8px;
+  left: 8px;
   max-width: calc(100% - 132px);
-  padding: 10px 16px 12px;
-  border-radius: 10px;
+  padding: 5px 9px 6px;
+  border-radius: 8px;
   background: var(--ground);
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
+  line-height: 1.35;
   pointer-events: none;
 
-  @media (width <= 48em) {
-    left: 12px;
-    padding-inline: 12px;
-    font-size: 15px;
+  b {
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1;
   }
-}
-
-.inSight {
-  font-size: 22px;
-  font-weight: 800;
-  line-height: 1.2;
 }
 
 .opens {

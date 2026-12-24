@@ -48,8 +48,8 @@ const SETTLES_MS = 150_000;
 /** What has a room it began in. */
 export type WithHome = { home: Room };
 
-/** All that a round is but for what its player does: the room it begins in, its rules, the seed of its chance, and the moment, in milliseconds since the epoch. */
-export type Start = Seeded & WithHome & { rules: Rules; begunAt: number };
+/** All that a round is but for what its player does: the room it begins in, its rules, the seed of its chance, and the moment its player can first move, in milliseconds since the epoch. */
+export type Start = Seeded & WithHome & { rules: Rules; movesFrom: number };
 
 export type WithMatchbox = {
   /** The matches left, the one in hand not among them. */
@@ -79,9 +79,6 @@ export type Round = Ongoing & {
   tick: (input: Input) => Moment;
 };
 
-/** When the player of a round from a start can first move. */
-export const movesFrom = ({ begunAt }: Start): number => begunAt + SETTLES_MS;
-
 /** The way out of an eye at `from` that it sees farthest along, of the four. */
 const outlookOf = (level: Level, from: Point): number =>
   [0, 1, 2, 3]
@@ -110,13 +107,13 @@ export function lookout(): (from: Room) => {
 
 /** A round from `start`, its player in the middle of `home` and its avengers yet to come to them, as `settle` has them do. */
 export function roundFrom(start: Start): Round {
-  const { home, rules, seed, begunAt } = start;
+  const { home, rules, seed, movesFrom } = start;
   const { eyeAbove, scale, u, v } = standsIn(home);
   const level = levelAbout(home);
   const yaw = outlookOf(level, level.spotOf(home, u, v));
   let is: Moment = {
     pose: { ...home, u, v, yaw, elevation: 0, eyeAbove, scale },
-    epochMs: begunAt,
+    epochMs: movesFrom - SETTLES_MS,
     door: null,
     lives: [],
     pushed: [],
@@ -132,9 +129,13 @@ export function roundFrom(start: Start): Round {
   });
   const seenAt = lookout();
   const lives = new Map(
-    packAbout(home, whereabouts(), rules, chances(seed), begunAt).map(
-      (life) => [life.id, life],
-    ),
+    packAbout(
+      home,
+      whereabouts(),
+      rules,
+      chances(seed),
+      movesFrom - SETTLES_MS,
+    ).map((life) => [life.id, life]),
   );
   const accounts = new Set([...lives.values()].map(({ by }) => by));
   const pushed = new Map<string, NonNullable<Being['doors']>>();
@@ -180,18 +181,17 @@ export function roundFrom(start: Start): Round {
   };
 
   tell();
-  const begins = movesFrom(start);
   /** Runs their coming on by one look; whether they have come. */
   const come = (): boolean => {
-    if (is.epochMs >= begins) return true;
+    if (is.epochMs >= movesFrom) return true;
     const isDead = is.diedAt !== null;
-    const due = isDead ? begins : (beings.tick(is.epochMs) ?? begins);
+    const due = isDead ? movesFrom : (beings.tick(is.epochMs) ?? movesFrom);
     is = {
       ...is,
-      epochMs: Math.min(begins, Math.max(is.epochMs + 1, due)),
+      epochMs: Math.min(movesFrom, Math.max(is.epochMs + 1, due)),
       lives: [...lives.values()],
     };
-    if (is.epochMs < begins) return false;
+    if (is.epochMs < movesFrom) return false;
     tell();
     return true;
   };
@@ -218,7 +218,7 @@ export function roundFrom(start: Start): Round {
         const went = strode(is, steerOf(input), TICK_MS / 1000, is.epochMs);
         is = { ...is, ...went };
       }
-      if ((is.epochMs - begins) % TOLD_MS === 0) tell();
+      if ((is.epochMs - movesFrom) % TOLD_MS === 0) tell();
       return is;
     },
   };

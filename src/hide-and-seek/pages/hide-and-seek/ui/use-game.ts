@@ -8,7 +8,7 @@ import {
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import type { Room } from '@/cube/entities/world';
+import { PORTALS, type Room } from '@/cube/entities/world';
 
 import {
   homeOn,
@@ -48,11 +48,14 @@ const COUNTED_BY = ['pack', 'isApart'] as const;
 /** The widest page the settings cover the map of. */
 const NARROW = '(width <= 48em)';
 
+/** The minute `at` is in, for as long as a portal leads to one place. */
+const minuteOf = (at: number): number => Math.floor(at / PORTALS.periodMs);
+
 const startOf = (home: Room, settings: Settings): Start => ({
   home,
   rules: pick(settings, 'pack', 'matchbox', 'isHiding', 'isApart', 'isOwned'),
   seed: Math.floor(Math.random() * 2 ** 31),
-  begunAt: Date.now(),
+  movesFrom: Date.now(),
 });
 
 const somewhere = ({ startsOn, isOwned }: Settings): Room =>
@@ -86,6 +89,9 @@ export function useGame(mapRef: RefObject<HTMLCanvasElement | null>) {
   };
   const start = (): void => {
     setIsStarted(true);
+    const laid = gameRef.current?.take()?.movesFrom ?? 0;
+    // Read for long, the start card would leave the portals behind the game's own.
+    if (minuteOf(laid) !== minuteOf(Date.now())) begin(settings);
     gameRef.current?.pause(false);
     focus();
   };

@@ -7,15 +7,14 @@ import {
   maze,
   planted,
   portalsOf,
-  type Pose,
-  type Room,
+  type Posed,
   roomBeyond,
   roomKey,
 } from '@/cube/entities/world';
 
 import { standsIn } from '@/cube-backend/features/simulated-player';
 
-import { isShutPortal, type Steer, strode } from './stride';
+import { type Steer, strode } from './stride';
 
 /** A moment to begin at. */
 const BEGINS = Date.UTC(2026, 11, 23);
@@ -23,7 +22,7 @@ const BEGINS = Date.UTC(2026, 11, 23);
 const portals = portalsOf(maze(planted.seed), 8).map(({ wall }) => wall);
 
 /** One who stands in the room before `door`, and walks at it for five seconds. */
-function walkedAt(door: Facing): { pose: Pose; before: Room } {
+function walkedAt(door: Facing): Posed {
   const { toward, isEast } = door;
   const before = roomBeyond({ ...door, toward: toward === 1 ? -1 : 1 });
   const { u, v, eyeAbove, scale } = standsIn(before);
@@ -39,7 +38,7 @@ function walkedAt(door: Facing): { pose: Pose; before: Room } {
     body = strode(body, steer, 1 / 60, BEGINS);
     if (roomKey(body.pose) !== roomKey(before)) break;
   }
-  return { ...body, before };
+  return body;
 }
 
 describe('strode', () => {
@@ -57,12 +56,11 @@ describe('strode', () => {
     assert.ok(went > 0);
   });
 
-  it('stays before a portal shut that minute', () => {
-    const shut = portals.filter((wall) => isShutPortal(wall, BEGINS));
+  it('goes through a portal shut that minute into the room behind it', () => {
+    const doors = portals.map((wall) => ({ ...wall, toward: 1 }) as const);
+    const shut = doors.filter((door) => farSideOf(door, BEGINS) === null);
     assert.ok(shut.length > 0);
-    for (const wall of shut) {
-      const { pose, before } = walkedAt({ ...wall, toward: 1 });
-      assert.equal(roomKey(pose), roomKey(before));
-    }
+    for (const door of shut)
+      assert.equal(roomKey(walkedAt(door).pose), roomKey(roomBeyond(door)));
   });
 });

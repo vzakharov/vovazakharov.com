@@ -15,7 +15,6 @@ import { endOf, type Life, sampled } from '@/cube-backend/features/beings';
 import {
   filmOf,
   type Moment,
-  movesFrom,
   readTake,
   type Take,
   TICK_MS,
@@ -70,7 +69,7 @@ function second({
   burnsOut,
   matchesLeft,
 }: Moment): string[] {
-  const at = (epochMs - movesFrom(round)) / 1000;
+  const at = (epochMs - round.movesFrom) / 1000;
   const match =
     burnsOut > epochMs
       ? `burns ${((burnsOut - epochMs) / 1000).toFixed(0)} s`
@@ -84,7 +83,7 @@ function second({
 const film = filmOf(round);
 film.run(Infinity);
 said(
-  `Began in ${named(round.home)} at ${new Date(round.begunAt).toISOString()}: ${JSON.stringify(round.rules)}`,
+  `Began in ${named(round.home)} at ${new Date(round.movesFrom).toISOString()}: ${JSON.stringify(round.rules)}`,
 );
 for (const [tick, moment] of film.moments.entries()) {
   const at = (tick * TICK_MS) / 1000;
@@ -95,7 +94,7 @@ const last = film.moments.at(-1);
 said(
   last?.diedAt === null
     ? 'The player was alive at the end'
-    : `Caught after ${(((last?.diedAt ?? 0) - movesFrom(round)) / 1000).toFixed(1)} s`,
+    : `Caught after ${(((last?.diedAt ?? 0) - round.movesFrom) / 1000).toFixed(1)} s`,
 );
 if (!film.isTrue())
   said('NOT the round that was played: somebody ended in another room');

@@ -15,8 +15,8 @@ export function Sight({ told, copy }: SightProps) {
   ];
   return (
     <div className={classes['sight']}>
-      <p className={classes['inSight']}>
-        {filled(copy.inSight, { count: inSight })}
+      <p>
+        <b>{inSight}</b> {copy.inSight}
       </p>
       <p>{others.join(', ')}</p>
       <p>{filled(copy.room, calledBy(room))}</p>

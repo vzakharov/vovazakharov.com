@@ -16,7 +16,7 @@ const START: Start = {
   home: homeOn(20, true, chances(5)),
   rules: { pack: 4, matchbox: 3, isHiding: true, isApart: true, isOwned: true },
   seed: 1234,
-  begunAt: BEGINS + 17,
+  movesFrom: BEGINS + 17,
 };
 
 /** A player who turns another way every so often, looks about, runs at times and strikes a match now and then. */

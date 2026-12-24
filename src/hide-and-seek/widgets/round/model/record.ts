@@ -73,7 +73,7 @@ function changed(was: Input, is: Input): string {
 }
 
 export function written(take: Take): string {
-  const { home, rules, seed, begunAt, changes, tickCount, ended } = take;
+  const { home, rules, seed, movesFrom, changes, tickCount, ended } = take;
   const { pack, matchbox, isHiding, isApart, isOwned } = rules;
   let [was, at] = [IDLE, 0];
   const done = changes.map(({ onTick, input }) => {
@@ -87,7 +87,7 @@ export function written(take: Take): string {
     pack,
     matchbox,
     [isHiding, isApart, isOwned].map(Number).join(''),
-    ...[seed, begunAt, tickCount, ended].map((number) => number.toString(36)),
+    ...[seed, movesFrom, tickCount, ended].map((number) => number.toString(36)),
     done.join(''),
   ].join('.');
 }
@@ -167,8 +167,18 @@ function changesIn(text: string): Change[] | null {
 export function readTake(text: string): Take | null {
   const header = HEADER.safeParse(text.replaceAll(/\s/g, '').split('.'));
   if (!header.success) return null;
-  const [, home, pack, matchbox, flags, seed, begunAt, tickCount, ended, done] =
-    header.data;
+  const [
+    ,
+    home,
+    pack,
+    matchbox,
+    flags,
+    seed,
+    movesFrom,
+    tickCount,
+    ended,
+    done,
+  ] = header.data;
   const changes = changesIn(done);
   if (changes === null || (changes.at(-1)?.onTick ?? 0) > tickCount)
     return null;
@@ -182,7 +192,7 @@ export function readTake(text: string): Take | null {
     isApart: isApart === true,
     isOwned: isOwned === true,
   };
-  return { home, rules, seed, begunAt, changes, tickCount, ended };
+  return { home, rules, seed, movesFrom, changes, tickCount, ended };
 }
 
 const isSame = (a: Input, b: Input): boolean =>
