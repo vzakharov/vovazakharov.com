@@ -62,7 +62,7 @@ All in the plan, § "Design" and § "Packages", with what each beat.
 - Plan: `docs/plans/cube-beings.in-progress.md`, whose § "Team" and § "Built, in flight, left" say what each branch holds and what is merged.
 - All is merged and wired, `/cube/hide-and-seek` too, and no child runs. On his word ways never cross in the game too, and the camera over his rooms stays for good, its switch gone, and no revenant goes into a room of whoever it is after, home or away. The muthur sync offer (one commit behind, and the promotion rule belongs upstream) has not been made. The plan, § "Built, in flight, left", has the known flaws.
 - Preview slot 1 is dispatched after every visible push; the commit it serves is in `gh api repos/vzakharov/preview.vovazakharov.com/commits/gh-pages --jq .commit.message`.
-- The last full vet that passed was at `c1ab50888`. An earlier one, at `07161a3b8`, failed on `cv-pages` alone: Chrome printed no `/cv/cto/ru` there, once.
+- The last full vet that passed was at `e4dcf0de2`, the game's last change with it. An earlier one, at `07161a3b8`, failed on `cv-pages` alone: Chrome printed no `/cv/cto/ru` there, once.
 - The small game's artifact, https://claude.ai/artifact/WR7DQ1gBz2HinTQrjZoMsz, is the site's page in one file: `pnpm artifact:hide-and-seek` builds it, and on the operator's word it is updated with every change to that page or to how revenants hunt, as the preview is.
 - One that hides now looks 40 rooms' walk about itself for a place, not 20 (`ce1c53a70`): the operator's round, `round-south.txt` beside this file, which only `c612504f0` can read, had nobody behind him. His word with it: seen on the way is no matter, only where one ends up is to be hidden.
 - The chain has been played live by the operator, to his death.
@@ -81,6 +81,6 @@ None armed: the review board is not published. Comments on the finder page come 
 
 ## Next step
 
-The board and PR 319's body brought up to the last changes, the vet on the last head, `/finalize`; the merge is his word. Open with him: whether "Continue" should always lead back to where one stopped; whether showers should be rarer; whether the furniture mannequins of eleven floors should burn. His to do: delete the branch `ledger-preview`, which the session's token may not.
+`/finalize`, when he has nothing more to add; the merge is his word. The board, PR 319's body and the preview are up to the last changes. Open with him: whether "Continue" should always lead back to where one stopped; whether showers should be rarer; whether the furniture mannequins of eleven floors should burn.
 
 The cube board: https://claude.ai/artifact/36hwvhrv4tJFqw8GiqGoeC, its zones for all this `src/cube-board/app/config/cube/beings.yaml` and `beings-after.yaml`; before it is updated, its live edits are synced (`pnpm board sync`). The finder: https://claude.ai/artifact/NnLRQiSr3DTssvyaDsCDF2, built again whenever a being's running, finds or portals change (`pnpm artifact:finder`).
