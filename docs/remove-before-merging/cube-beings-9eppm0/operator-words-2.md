@@ -322,3 +322,9 @@ Of the rooms in the picker:
 
 > btw I think the "teleportation tax" and "price to go to the room" can be
 > expressed as just the teleportation tax, halved if the destination is your room?
+
+Of the first frame of the maps in the picker, 84 pixels a side:
+
+> these maps are way too large -- should be half in size, and the scale should be
+> even less than the rightmost one; also ofc the known rooms around should be
+> visible as usual (I'm assuming there's just none in this preview)
