@@ -271,3 +271,8 @@ Told that they mostly come through his portal, one at a time:
 Of a picture of the small game with nobody near him:
 
 > what do the light purple (or whatever that color's called) squares represent?
+
+On being told that he had asked for one portal to be one avenger's at a time:
+
+> hmm, I asked that they do not go through the same portal two times in a row;
+> where exactly did I request for them not to use ones _I_ went through?
