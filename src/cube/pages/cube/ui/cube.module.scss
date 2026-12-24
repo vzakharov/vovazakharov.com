@@ -140,6 +140,11 @@
   }
 }
 
+// The tag of what has been charged already, up for as long as it takes to read.
+.passing {
+  animation: told 5s ease-in-out forwards;
+}
+
 // The tag of a sin: the same paper burnt black, its far end torn and still
 // glowing.
 .charred {

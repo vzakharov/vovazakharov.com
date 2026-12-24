@@ -31,11 +31,12 @@ export type Told = 'done' | 'refused';
 
 /**
  * What becomes of the matchbox in the hands: the one of a room comes out, or
- * goes away where it is out already; whichever is out goes away; or the world
+ * goes away where it is out already; an empty one of a room comes up for a
+ * `view`, and gives its place back; whichever is out goes away; or the world
  * has denied its match. A box goes away with its match, back in it while that
  * is fresh and thrown once it burns.
  */
-export type MatchOrder = { box: string } | 'away' | 'denied';
+export type MatchOrder = { box: string } | { view: string } | 'away' | 'denied';
 
 /** The part of a frame's `Input` a finger can give as well as the keys. */
 export type Touched = {
@@ -47,15 +48,20 @@ export type Touched = {
   use: boolean;
 };
 
+/** The world's answer to what the hands ask of it, null while it has none. */
+export type WithTold = { told: Told | null };
+
 /**
  * What the page has for a frame: `told`, the world's answer to what the hands
  * ask of it, and `match`, what becomes of the matchbox in them, each null while
- * nothing is said; and whether that box `isEmpty`.
+ * nothing is said; how many matches are `left` in that box, null where nobody
+ * says; and its `successor`, the box to come up in its place once it is empty,
+ * null where there is none.
  */
-export type Answered = {
-  told: Told | null;
+export type Answered = WithTold & {
   match: MatchOrder | null;
-  isEmpty: boolean;
+  left: number | null;
+  successor: string | null;
 };
 
 /**
@@ -65,14 +71,18 @@ export type Answered = {
  * their rates over the frame; `yawBy` and `elevationBy` are radians to add to
  * the pose's this frame, whatever its length; `running` quickens the body's
  * walk to a run, indoors and out; `use` is whether what is in reach — a pill,
- * a sign — was asked for since the last frame, `answer` what was said to a
- * question since then, `slot` the matchbox asked for by its key, from 1, and
- * `goTo` the floor asked for by its number, each null when none was.
+ * a sign — was asked for since the last frame, `fire` whether what is in the
+ * hands was set off since then, `view` whether its box was to be looked at,
+ * `answer` what was said to a question, `slot` the matchbox asked for by its
+ * key, from 1, and `goTo` the floor asked for by its number, each null when
+ * none was.
  */
 export type Input = Touched &
   Answered & {
     turnKeys: number;
     tiltKeys: number;
+    fire: boolean;
+    view: boolean;
     answer: Said | null;
     slot: number | null;
     goTo: number | null;
@@ -88,12 +98,15 @@ export const STILL: Input = {
   elevationBy: 0,
   running: false,
   use: false,
+  fire: false,
+  view: false,
   answer: null,
   slot: null,
   goTo: null,
   told: null,
   match: null,
-  isEmpty: false,
+  left: null,
+  successor: null,
 };
 
 const clamp = (value: number, bound: number): number =>

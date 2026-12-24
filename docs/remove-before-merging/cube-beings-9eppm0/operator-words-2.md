@@ -258,3 +258,97 @@ On 24 December, after more play and the draft PR:
 > P.S. oh, and "sins to atone" should be "sins to atone for", right? going forward, tell me if the copy I suggest in the game has to be improved, i'm not a native English speaker.
 
 > oh; in inventory, each matchbox should show the count of matches inside
+
+> oh, and let's get back to numeric room numbers
+
+> oh, and there was this bug. could be that I'm seeing rooms that an avenger has
+> seen?
+
+(With a screenshot of the map: north of the rooms he had been in, a piece of
+wall by itself with an orange doorway in it, and no room on either side.)
+
+> oh, and let's introduce a "teleportation tax" (2x the price of moving to a
+> different room) whenever a (signed-up) player arrives at a location they
+> couldn't possible arrive at by normal walking/moving through holes/portal.
+> I.e., if I click "back", or just enter a url I know or have bookmarked. If I
+> don't have enough money, I can do that for free, so there should be no
+> "prevention" mechanism
+
+> > in plain words: a checker makes sure our code folders stay tidy. It wants the
+> > file that decides where mannequins and showers are at a given moment moved
+> > into a folder of its own. It can't move, because its neighbours use it and
+> > separate folders there aren't allowed to use each other.
+>
+> I didn't ask in plain words. I came up with MASD so I know how it works :) who's
+> using whom? if it's about that "just this part of this slice is used, move it
+> out" -- then most likely the answer is yes, the rule has to be rethought. if
+> it's another thing, let's think
+>
+> one more request: previews of rooms in the picker must show the view _out_ of
+> the room, not inside it
+>
+> oh, and what currently happens if a buy a room at a moment a hunting avenger is
+> within that room (say, it follows me, I stop at the far side of the room so it
+> can't attack, it approaches within that room, I buy it)?
+
+> > On your copy: "welcome / your friends at cubeworks" reads as an order to
+> > welcome your friends
+>
+> I meant "your friends" as a signature, you know?
+>
+> > The tax will be 20 cubles from floor 10 down.
+>
+> hm, I'm not sure we want "from floor 10 down" (i.e. appreciation for top floors)
+> to apply in this case, neither for traveling to said rooms, wdyt?
+
+> > If you meant something else, tell me.
+>
+> no that's ok, didn't realize that. I think what we want to do is also show some
+> counter the way they do with ammo in games (match symbol, X/Y for current
+> matchbox/total)
+>
+> > that searches in your browser for 20 seconds at most.
+>
+> can artifacts use workers?
+>
+> > V is for viewing, since F already shows the frame rate.
+>
+> I don't mind putting F elsewhere if it's usually used for viewing -- although V
+> for View does seem to make sense
+
+Of the rooms in the picker:
+
+> let's also show a small minimap with the room centered at each room
+
+> btw I think the "teleportation tax" and "price to go to the room" can be
+> expressed as just the teleportation tax, halved if the destination is your room?
+
+Of the first frame of the maps in the picker, 84 pixels a side:
+
+> these maps are way too large -- should be half in size, and the scale should be
+> even less than the rightmost one; also ofc the known rooms around should be
+> visible as usual (I'm assuming there's just none in this preview)
+
+> btw, on the map, let's make the rooms bordered green not filled green, otherwise
+> it looks a bit too screamy
+
+> lest I forget: let's add a scale indicator to the (big) map like they do on
+> usual maps; it shows a 1 cm-ish length and undersigns it with the time it takes
+> to traverse such a distance (in a straight line), using the appropriate unit
+> (minutes/hours/days/weeks/months/years, exponential notation for the last one if
+> too large)
+>
+> (I thought using distances instead of times, but that would confuse because
+> there are "real" distances and "player-sized" distances)
+
+Of a picture of the corner map with two of one's own rooms side by side, each in
+an outline of its own:
+
+> several adjacent rooms should coalesce into one bordered area
+
+> is the new finder artifact live?
+
+Of a frame of the walk with a box in the hands and eight in the top row:
+
+> idk if this is being fixed already, but here the top row doesn't show match
+> count

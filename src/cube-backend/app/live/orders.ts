@@ -4,19 +4,20 @@ import {
   type Command,
   type Denial,
   MATCH_BURNS_FOR,
+  type News,
+  type Taxed,
   type Writing,
 } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   arrivedHome,
+  chargeFor,
   endsOf,
-  fareOf,
   type Find,
   fineOf,
   holesOf,
   lotSign,
-  matchesPriceOf,
   maze,
   mazeDoored,
   parent,
@@ -24,11 +25,14 @@ import {
   pocketed,
   portalNear,
   priceOf,
+  RESURRECTION_TAX,
   type Room,
   roomAt,
   roomKey,
   type Setting,
   settingOf,
+  straightSteps,
+  TELEPORT_TAX,
   traits,
   type WithAltered,
 } from '@/cube/entities/world';
@@ -61,6 +65,8 @@ export type Floor = Rules &
   WithLedger & {
     /** Writes an entry of the ledger, and has whoever it concerns told of it. */
     write: (writing: Writing) => void;
+    /** Tells every page of a player's once what is being done has held. */
+    tell: (account: string, news: News) => void;
     ignite: Beings['ignite'];
     isStoodBy: Beings['isStoodBy'];
     carry: Carry;
@@ -100,13 +106,28 @@ function charged(
   return null;
 }
 
-const apart = (a: bigint, b: bigint): bigint => (a > b ? a - b : b - a);
+/** Has `account` pay a tax, and be told so; one who is short of it pays none of it, and nothing is held up. */
+export function levied(floor: Floor, account: string, tax: Taxed): void {
+  if (charged(floor, account, tax.price) === null) {
+    floor.tell(account, { news: 'taxed', ...tax });
+  }
+}
+
+/** What the teleportation tax on coming to the room of `key` is for `account`, who may own it. */
+export const taxOf = (
+  { altered }: Floor,
+  account: string,
+  key: string,
+): number =>
+  TELEPORT_TAX[
+    altered().sold.get(key)?.owner === account ? 'home' : 'anywhere'
+  ];
 
 /** Whether a body at `at` stands in `room` or one that shares a wall with it. */
 function isBy(at: WithPlace['at'], room: Room): boolean {
   if (at === null || at.ashore) return false;
-  const { n, x, y } = roomAt(at.pose.room);
-  return n === room.n && apart(x, room.x) + apart(y, room.y) <= 1n;
+  const stood = roomAt(at.pose.room);
+  return stood.n === room.n && straightSteps(stood, room) <= 1n;
 }
 
 async function buying(room: Room, floor: Floor): Promise<Ready> {
@@ -131,7 +152,11 @@ async function buying(room: Room, floor: Floor): Promise<Ready> {
   };
 }
 
-/** Has a room's find, loose matches going `into` that box where they can. */
+/**
+ * Has a room's find, loose matches going `into` that box where they can. Each
+ * player takes the welcome matchbox for themselves, and nothing but the box they
+ * then have says that they did: the ledger's `find` would tell of everyone's.
+ */
 async function taking(
   { room: key, into }: Extract<Order, { do: 'take' }>,
   floor: Floor,
@@ -141,14 +166,20 @@ async function taking(
   const find = lyingIn(await settingAt(room));
   return ({ account, at }) => {
     if (!isBy(at, room)) return 'too-far';
-    if (find === null || altered().taken.has(key)) return 'nothing-there';
-    const got = pocketed(ledger.pocketOf(account).matchboxes, find, into);
+    if (find === null) return 'nothing-there';
+    const had = ledger.pocketOf(account).matchboxes;
+    const isWelcome = find.isWelcome === true;
+    const isTaken = isWelcome
+      ? had.some((box) => box.room === key)
+      : altered().taken.has(key);
+    if (isTaken) return 'nothing-there';
+    const got = pocketed(had, find, into);
     if (typeof got === 'string') return got;
     const { gained, matchboxes } = got;
-    const denied = charged(floor, account, matchesPriceOf(room.n, gained));
+    const denied = charged(floor, account, chargeFor(find, gained));
     if (denied !== null) return denied;
     write({ ...ledger.pocketOf(account), matchboxes });
-    write({ about: 'find', room: key });
+    if (!isWelcome) write({ about: 'find', room: key });
     return null;
   };
 }
@@ -216,7 +247,7 @@ const going =
     const lot = floor.altered().sold.get(key);
     if (lot?.owner !== account) return 'not-yours';
     if (floor.isStoodBy(account, epochMs)) return 'stood-by';
-    const denied = charged(floor, account, fareOf(room.n));
+    const denied = charged(floor, account, taxOf(floor, account, key));
     if (denied !== null) return denied;
     const { u, v, yaw, eyeAbove, scale } = arrivedHome(room, lot.mount);
     floor.carry(account, { room: key, u, v, yaw, eyeAbove, scale });
@@ -248,7 +279,10 @@ export async function readied(order: Order, floor: Floor): Promise<Ready> {
     }
     case 'risen': {
       return ({ account }) => {
+        // Said by every page it was watched on, and paid for once.
+        if (floor.ledger.deathOf(account) === null) return null;
         floor.ledger.rise(account);
+        levied(floor, account, { on: 'resurrection', price: RESURRECTION_TAX });
         return null;
       };
     }

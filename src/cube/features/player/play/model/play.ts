@@ -15,6 +15,7 @@ import {
   type Cued,
   doorAfter,
   EYE_HEIGHT,
+  foundAfter,
   gazeOf,
   glimpse,
   type Holed,
@@ -27,10 +28,9 @@ import {
   NO_CUES,
   noWalk,
   type Player,
-  pocketing,
   putTo,
+  reachedFor,
   reachFor,
-  reachForFind,
   RUN_SPEED,
   spanOf,
   standingAt,
@@ -43,7 +43,14 @@ import {
   type Ways,
   type WithThrown,
 } from '../../body';
-import { type Aim, aimFor, type Around, NONE_AROUND } from './aim';
+import {
+  type Aim,
+  aimFor,
+  type Around,
+  NONE_AROUND,
+  type Pressed,
+  targetOf,
+} from './aim';
 import {
   dipAt,
   feetAt,
@@ -109,6 +116,7 @@ function fall(
   if (t >= LAND_AT) {
     return {
       ...standingAt(below({ ...turned, ...act.to })),
+      ...pick(player, 'match'),
       act: { act: 'landing', actFor: 0 },
       cues: [
         { cue: 'landing', speed: LAND_SPEED / SMALL },
@@ -181,17 +189,30 @@ function walk(
   return { ...walking, act: null, cues: steps };
 }
 
+/**
+ * Whether the hands of `player`, busy with a find, have a press to answer
+ * instead: any that does something, `aim` being what the hand's answers.
+ */
+const isCalledAway = (
+  { act, match }: Player,
+  { fire, view, match: order }: Input,
+  aim: Aim | null,
+): boolean =>
+  act !== null ||
+  aim !== null ||
+  ((fire || view) && match !== null) ||
+  (order !== null && order !== 'denied');
+
 function played(
   player: Player,
   input: Input,
   dt: number,
   walls: Ways,
   here: Holed | null,
-  aim: Aim | null,
+  { aim, target }: Pressed,
 ): Player {
   const { pose, act } = player;
   if (act?.act === 'taking') return taking({ ...player, act }, input, dt);
-  if (act?.act === 'pocketing') return pocketing({ ...player, act }, input, dt);
   if (act?.act === 'lighting') return lighting({ ...player, act }, input, dt);
   if (act?.act === 'shrinking') {
     return shrink({ ...player, act }, input, dt, walls);
@@ -211,11 +232,8 @@ function played(
   if (act === null && aim?.at === 'pill' && here !== null) {
     return taking(reachFor(player, here), input, dt);
   }
-  if (act === null && aim?.at === 'find') {
-    return pocketing(reachForFind(player, aim.find), input, dt);
-  }
-  if (act === null && aim?.at === 'mannequin') {
-    return lighting(putTo(player, aim.chest), input, dt);
+  if (act === null && target !== null) {
+    return lighting(putTo(player, target), input, dt);
   }
   return walk(player, input, dt, walls, here);
 }
@@ -253,8 +271,7 @@ const flownOn = (
  * room's hole and shelf (null where it has none, or none known yet) and
  * `around` what else its room offers the hand.
  *
- * A press of the hand answers one thing, `aimOf`'s: a pill, a find, which
- * `pocketing` takes, a mannequin, which `lighting` puts the match to, a sign — which is
+ * A press of the hand answers one thing, `aimOf`'s: a pill, a find, a sign — which is
  * the page's to open — or a door. A whole body using a pill it can take
  * reaches for it, and what follows is `taking`'s; the pill swallowed, it shrinks where it stands, to `SMALL` over
  * `SHRINK_TIME`, its feet rooted and its gaze the look's while that lasts.
@@ -272,11 +289,14 @@ const flownOn = (
  * `walls.beyond` leads elsewhere ends through the door it leads to, that door
  * open behind the body in its place.
  *
- * A match in the hands is `matchAfter`'s, and walks along; what a press does
- * with one there is `aimFor`'s. Where nothing answers, the press strikes it,
- * and by a mannequin it strikes it and puts it to them, `lighting`. One the
- * hand lets go of flies on from there as `thrownAfter` has it, whatever the
- * body does.
+ * A find is `foundAfter`'s: the body walks on while a hand takes it, looks it
+ * over and pockets it, which any other press the hands answer cuts short, the
+ * find in the pocket from then.
+ *
+ * A match in the hands is `matchAfter`'s, and walks along, as a look at its
+ * box does, which is cut short as a find's is. Firing strikes it,
+ * and by `targetOf`'s mannequin puts it to them, `lighting`. One the hand lets
+ * go of flies on from there as `thrownAfter` has it, whatever the body does.
  */
 export function play(
   was: Player,
@@ -288,26 +308,40 @@ export function play(
 ): Player {
   const { isDoor, beyond } = walls;
   const player = { ...was, door: stillHeld(was.door, isDoor) };
-  const { pose, act, door } = player;
+  const { pose, act, door, found } = player;
   const aim = input.use
     ? aimFor(player, { ...around, shelf: here?.shelf ?? null, isDoor })
     : null;
+  const target = input.fire ? targetOf(player, around) : null;
   const ways = { ...walls, ajar: ajarOf(door) };
-  const acted = restocked(played(player, input, dt, ways, here, aim), here);
-  // A press that something else in reach has answered is not the match's.
-  const isMatchs = aim === null || aim.at === 'mannequin';
-  const inHand = matchAfter(
-    acted.match,
-    { ...input, use: input.use && isMatchs },
+  const pressed = { aim, target };
+  const acted = restocked(played(player, input, dt, ways, here, pressed), here);
+  const doing = acted.act?.act;
+  const isReaching = act === null && aim?.at === 'find';
+  const finding = foundAfter(
+    isReaching
+      ? reachedFor(aim.find)
+      : isCalledAway(player, input, aim)
+        ? null
+        : found,
+    // What is told in the frame of the press is of another question.
+    isReaching ? null : input.told,
     dt,
-    { busy: act !== null, tucked: acted.act?.act === 'pocketing' },
   );
+  const inHand = matchAfter(acted.match, input, dt, {
+    busy: act !== null,
+    tucked:
+      finding.found !== null || doing === 'taking' || doing === 'shrinking',
+    isLighting: act?.act === 'lighting',
+    isCalled: aim !== null,
+  });
   const flying = flownOn(acted, inHand.letGo, dt, ways, here);
   const moved = {
     ...acted,
     ...pick(inHand, 'match'),
+    ...pick(finding, 'found'),
     ...pick(flying, 'thrown'),
-    cues: [...acted.cues, ...inHand.cues, ...flying.cues],
+    cues: [...acted.cues, ...finding.cues, ...inHand.cues, ...flying.cues],
   };
   const through = carriedThrough(pose, moved.pose, moved.door, beyond);
   const next = through === null ? moved : { ...moved, ...through };

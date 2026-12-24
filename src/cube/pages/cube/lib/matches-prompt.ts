@@ -1,13 +1,17 @@
-import type { Denial } from '@/cube/shared/backend-protocol';
+import type { Denial, Taxed } from '@/cube/shared/backend-protocol';
 
 import type { Priced } from './figures';
 
 /** Why the world did not do what the hand asked: its own denial, or no answer from it at all. */
 export type Refusal = Denial | 'away';
 
-/** A price tag: what a press would charge for, and how much. */
-export type Tag = Priced &
-  ({ on: 'matchbox' | 'arson' } | { on: 'matches'; count: number });
+/**
+ * A price tag: what a press would charge for, and how much, or a tax just paid.
+ * The `welcome`'s says it is a gift.
+ */
+export type Tag =
+  | (Priced & { on: 'matchbox' | 'match' | 'welcome' | 'arson' })
+  | Taxed;
 
 export type Tagged = { tag: Tag };
 

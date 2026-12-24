@@ -1,10 +1,12 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
+  type Gift,
   type Ledger,
   type Location,
   type News,
   overlaid,
+  type Taxed,
   type WithDeath,
 } from '@/cube/shared/backend-protocol';
 import {
@@ -17,8 +19,13 @@ import {
 import { type Spent, spentAfter } from './spent';
 
 export type WithGift = {
-  /** Cubles just given for showing up, until the page has said so; else null. */
-  gift: number | null;
+  /** What was just given for showing up, until the page has said so; else null. */
+  gift: Gift | null;
+};
+
+export type WithTax = {
+  /** The tax the player has just paid, until the page has shown it; else null. */
+  tax: Taxed | null;
 };
 
 /** When the next gift may come, for a player who has had a month's; else null. */
@@ -26,6 +33,7 @@ type WithGiftsFrom = { giftsFrom: number | null };
 
 /** All a page has been told of the world. */
 export type Told = WithGift &
+  WithTax &
   WithGiftsFrom &
   WithDeath & {
     ledger: Ledger;
@@ -56,6 +64,7 @@ export const toldFrom = (ledger: Ledger): Told => ({
   sins: 0,
   isCaughtUp: false,
   spent: null,
+  tax: null,
   death: null,
   gift: null,
   giftsFrom: null,
@@ -91,10 +100,13 @@ export function telling(told: Told, news: News): Told {
       };
     }
     case 'death': {
-      return { ...told, ...pick(news, 'death'), spent: null };
+      return { ...told, ...pick(news, 'death'), spent: null, tax: null };
     }
     case 'sins': {
       return { ...told, ...pick(news, 'sins') };
+    }
+    case 'taxed': {
+      return { ...told, tax: pick(news, 'on', 'price') };
     }
     case 'answer': {
       return told;

@@ -18,7 +18,9 @@ export const ToldLine = ({ gift, isHome, copy, onThanked }: ToldLineProps) => {
   if (gift !== null) {
     return (
       <output key="gift" className={classes['told']} onAnimationEnd={onThanked}>
-        {fillSlots(copy.gift, { count: formatCubles(gift) })}
+        {fillSlots(gift.isFirst ? copy.firstGift : copy.gift, {
+          count: formatCubles(gift.cubles),
+        })}
       </output>
     );
   }

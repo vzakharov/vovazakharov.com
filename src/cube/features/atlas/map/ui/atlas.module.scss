@@ -1,29 +1,5 @@
 @use '../../../../../../styles/unseen';
 
-// The map's colours, read by its painter off whichever canvas it draws.
-.canvas {
-  --atlas-fog: rgb(0 0 0 / 55%);
-  --atlas-floor: rgb(235 228 210 / 85%);
-  --atlas-seen: rgb(150 144 128 / 85%);
-  --atlas-wall: rgb(40 36 30 / 95%);
-  --atlas-door: rgb(196 120 52 / 95%);
-  --atlas-door-seen: rgb(140 70 25 / 95%);
-  --atlas-portal: rgb(52 118 214 / 95%);
-
-  // A room the player bought is green; one somebody else did takes the grey
-  // edge and pale board of its sign.
-  --atlas-own: rgb(120 214 112);
-  --atlas-own-line: rgb(24 98 44);
-  --atlas-theirs: rgb(228 230 228);
-  --atlas-theirs-line: rgb(118 118 118);
-  --atlas-me: rgb(181 63 50);
-  --atlas-walker: rgb(47 108 105);
-
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 // The corner map, bottom right, out of the way of the floor's line and the
 // hint: a press on it opens the floor.
 .corner {
@@ -96,13 +72,27 @@
   @extend %button;
 }
 
-// The whole floor's zoom and centre.
-.steers {
+// The whole floor's scale and its controls, one over the other where there is
+// no room for both abreast. A pan goes through between them.
+.bar {
   position: fixed;
   right: 12px;
   bottom: 12px;
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+// The whole floor's zoom and centre.
+.steers {
   display: flex;
   gap: 6px;
+  margin-left: auto;
+  pointer-events: auto;
 }
 
 .steer {
@@ -141,11 +131,16 @@
   text-align: left;
 
   .whole & {
-    position: fixed;
-    right: auto;
-    bottom: 12px;
-    left: 12px;
+    position: static;
     border-radius: 4px;
     font-size: 13px;
   }
+}
+
+// The whole floor's scale, over what is said of the map.
+.foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }

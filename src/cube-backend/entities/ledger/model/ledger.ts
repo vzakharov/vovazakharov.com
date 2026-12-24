@@ -8,6 +8,7 @@ import {
   type Death,
   ENTRY,
   type Entry,
+  type Gift,
   LOCATION,
   thingOf,
   type Writing,
@@ -17,9 +18,11 @@ import { SESSION_MS } from '@/cube-backend/shared/session';
 
 import { entry, gift, place, retired, waiting } from './table';
 
-/** What a day's gift is, and the most a player may have and still be given it. */
+/** What a player is given on the first day ever, and on a later one. */
+const FIRST_GIFT = 400;
 const DAILY_GIFT = 100;
-const GIFTED_UP_TO = 400;
+/** The most a gift may leave a player with: short of any room above floor 10. */
+const GIFTED_TO = 400;
 /** A player is given `GIFTS` of them at most in any `GIFT_DAYS` days. */
 const GIFTS = 15;
 const GIFT_DAYS = 30;
@@ -70,16 +73,19 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
   };
 
   /** What `account` has: nothing, where the ledger never heard of it. */
-  const pocketOf = (account: string): Pocket => {
-    const empty = emptyPocket(account);
+  /** The pocket of `account`, null for one who has never had anything. */
+  const pocketHeld = (account: string): Pocket | null => {
     const row = db
       .select()
       .from(entry)
-      .where(eq(entry.thing, thingOf(empty)))
+      .where(eq(entry.thing, thingOf(emptyPocket(account))))
       .get();
     const own = row === undefined ? undefined : ENTRY.parse(row.entry);
-    return own?.about === 'player' ? own : empty;
+    return own?.about === 'player' ? own : null;
   };
+
+  const pocketOf = (account: string): Pocket =>
+    pocketHeld(account) ?? emptyPocket(account);
 
   const entries = (which?: SQL): Entry[] =>
     db
@@ -112,13 +118,13 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       ),
 
     /**
-     * Today's gift for `account`, 0 where none is due, and when the next may
+     * Today's gift for `account`, null where none is due, and when the next may
      * come at the earliest, for one who has had as many as they may.
      */
     giftFor: (
       account: string,
       now: number,
-    ): { cubles: number; from: number | null } => {
+    ): { gift: Gift | null; from: number | null } => {
       const today = Math.floor(now / DAY_MS);
       const own = eq(gift.account, account);
       db.delete(gift)
@@ -131,17 +137,20 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
         .orderBy(asc(gift.day))
         .all()
         .map(({ day }) => day);
+      const held = pocketHeld(account);
+      const isFirst = held === null;
+      const cubles = isFirst ? FIRST_GIFT : DAILY_GIFT;
       const isDue =
         days.length < GIFTS &&
         !days.includes(today) &&
-        pocketOf(account).balance <= GIFTED_UP_TO;
+        (held?.balance ?? 0) + cubles <= GIFTED_TO;
       if (isDue) {
         db.insert(gift).values({ account, day: today }).run();
         days.push(today);
       }
       const [oldest] = days;
       return {
-        cubles: isDue ? DAILY_GIFT : 0,
+        gift: isDue ? { cubles, isFirst } : null,
         from:
           oldest !== undefined && days.length >= GIFTS
             ? (oldest + GIFT_DAYS) * DAY_MS

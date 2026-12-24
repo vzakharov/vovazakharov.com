@@ -53,6 +53,11 @@ export const MOVEMENT = z.object({
    * would come back in by.
    */
   ashore: z.boolean().optional(),
+  /**
+   * The room the walk began in, where it began at an address rather than where
+   * another left off: said on the first movement of that walk alone.
+   */
+  arrived: ROOM_KEY.optional(),
 });
 
 export type Movement = z.infer<typeof MOVEMENT>;

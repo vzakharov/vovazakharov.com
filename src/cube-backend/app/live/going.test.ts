@@ -1,72 +1,63 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
-import {
-  fareOf,
-  priceOf,
-  type Room,
-  type SignMount,
-} from '@/cube/entities/world';
+import { type Room, TELEPORT_TAX } from '@/cube/entities/world';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
 import { type Beings, beingsIn, sensed } from '@/cube-backend/features/beings';
 
-import { idOf, mannequinOn, standing, within } from './world.test-kit';
+import {
+  FIRST_GIFT,
+  idOf,
+  LOT,
+  mannequinOn,
+  ownerOf,
+  standing,
+  within,
+} from './world.test-kit';
 
 const ANNA = idOf(1);
 const BORIS = idOf(2);
 
-/** The planted world's one room for sale on floor 2, its board in the middle of its east wall. */
-const LOT: Room = { n: 2, x: 1n, y: 1n };
-const MOUNT: SignMount = {
-  at: { u: 1, v: 0.5 },
-  facing: { u: -1, v: 0 },
-  onPost: false,
-};
 const ELSEWHERE: Room = { n: 20, x: 3n, y: 3n };
 const go = { do: 'go', room: '2/1/1' } as const;
-const FARE = fareOf(2);
+
+const { home: TAX } = TELEPORT_TAX;
 
 const nothing = (): void => undefined;
 
-/** Signs in a player who buys `LOT` and walks off, `extra` cubles left. */
-async function owner({ signedIn }: ReturnType<typeof standing>, extra: number) {
-  const anna = await signedIn(ANNA);
-  await anna.stand(LOT);
-  await anna.ask({ do: 'free', count: priceOf(2) - 100 + extra });
-  assert.equal(
-    await anna.ask({ do: 'buy', room: '2/1/1', mount: MOUNT }),
-    null,
-  );
+/** A player who owns `LOT` and has walked off, `left` cubles in hand. */
+async function owner(world: ReturnType<typeof standing>, left: number) {
+  const anna = await ownerOf(world, ANNA, left);
   await anna.stand(ELSEWHERE);
   return anna;
 }
 
-it('takes the fare each time, from wherever the player is', async () => {
-  const anna = await owner(standing(), 2 * FARE + 7);
+it('takes the tax each time, from wherever the player is', async () => {
+  const anna = await owner(standing(), 2 * TAX + 7);
   assert.equal(await anna.ask(go), null);
-  assert.equal(anna.balance(), FARE + 7);
+  assert.equal(anna.balance(), TAX + 7);
   await anna.stand({ n: 7, x: 5n, y: 5n });
   assert.equal(await anna.ask(go), null);
   assert.equal(anna.balance(), 7);
 });
 
-it('takes nobody to a room that is not theirs, nor a fare for it', async () => {
+it('takes nobody to a room that is not theirs, nor a tax for it', async () => {
   const world = standing();
-  const anna = await owner(world, FARE);
+  const anna = await owner(world, TAX);
   const boris = await world.signedIn(BORIS);
-  await boris.ask({ do: 'free', count: FARE });
+  await boris.ask({ do: 'free', count: TAX });
   assert.equal(await boris.ask(go), 'not-yours');
-  assert.equal(boris.balance(), FARE + 100);
+  assert.equal(boris.balance(), TAX + FIRST_GIFT);
   assert.equal(await anna.ask({ ...go, room: '2/0/0' }), 'not-yours');
-  assert.equal(anna.balance(), FARE);
+  assert.equal(anna.balance(), TAX);
 });
 
 it('takes nobody a cuble short, and nobody dead', async () => {
   const world = standing();
-  const anna = await owner(world, FARE - 1);
+  const anna = await owner(world, TAX - 1);
   assert.equal(await anna.ask(go), 'short');
-  assert.equal(anna.balance(), FARE - 1);
+  assert.equal(anna.balance(), TAX - 1);
   await anna.ask({ do: 'free', count: 1 });
   const pose = within(ELSEWHERE);
   world.being(({ kill }) => {
@@ -93,7 +84,7 @@ it('tells the beings once where the player is now, at the board of their room', 
       tick: () => null,
     }),
   });
-  const anna = await owner(world, FARE);
+  const anna = await owner(world, TAX);
   heard.length = 0;
   await anna.ask(go);
   assert.deepEqual(
@@ -116,7 +107,7 @@ async function hunted() {
   const world = standing({ inhabited });
   const { at } = await mannequinOn(20);
   world.clock.now = at;
-  const anna = await owner(world, 10 * FARE);
+  const anna = await owner(world, 10 * TAX);
   await anna.ask({ do: 'take', room: '20/3/3' });
   await anna.ask({ do: 'strike', box: '20/3/3' });
   assert.equal(

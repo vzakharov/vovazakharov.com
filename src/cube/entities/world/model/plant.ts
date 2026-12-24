@@ -1,7 +1,7 @@
 import type { World } from './hole';
 import { maze } from './maze';
 import { type Cell, type Room, roomKey } from './room';
-import { openNeighbours } from './rooms';
+import { ringsFrom } from './rooms';
 import { seals } from './seals';
 import { mazeWalls, type Walls } from './walls';
 
@@ -22,18 +22,10 @@ const SEED_BITS = 64;
 
 /** Steps through open walls from `from` to `to`, both on one small floor. */
 export function steps(walls: Walls, from: Room, to: Room): number {
-  const seen = new Set([roomKey(from)]);
-  let ring = [from];
-  for (let step = 0; ring.length > 0; step += 1) {
+  let step = 0;
+  for (const ring of ringsFrom(walls, from)) {
     if (ring.some((room) => roomKey(room) === roomKey(to))) return step;
-    ring = ring.flatMap((room) =>
-      openNeighbours(walls, room).filter((next) => {
-        const key = roomKey(next);
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      }),
-    );
+    step += 1;
   }
   throw new Error(`${roomKey(to)} is not reachable from ${roomKey(from)}`);
 }

@@ -1,6 +1,6 @@
 import type { Spot } from '@/cube/shared/matchbox-label';
 
-import { counted, disc, rect, set, type Shape } from '../../shape';
+import { counted, disc, rect, rule, set, type Shape } from '../../shape';
 
 /**
  * A label's border: how far in from the paper's edge the field starts, and
@@ -12,14 +12,6 @@ export type Frame = {
   roundBy: number;
   round: (half: Spot) => Shape;
 };
-
-/** A rule `wide` across just inside the edges of `half`. */
-const rule = ([along, up]: Spot, wide: number): Shape => [
-  ...rect([-along, up - wide], [along, up]),
-  ...rect([-along, -up], [along, wide - up]),
-  ...rect([-along, -up], [wide - along, up]),
-  ...rect([along - wide, -up], [along, up]),
-];
 
 const framed = ([along, up]: Spot, by: number): Spot => [along - by, up - by];
 

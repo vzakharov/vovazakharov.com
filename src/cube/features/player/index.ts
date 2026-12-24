@@ -22,7 +22,7 @@ export {
   isAsking,
   isBurning,
   isCarried,
-  isHeldUp,
+  isReady,
   isStanding,
   type MatchOrder,
   plantedHoled,
@@ -38,8 +38,8 @@ export {
   WALK_STRIDE,
 } from './body';
 export { grippingHand } from './hand';
-export { type Glow, glowOf, handsOf, labelOf } from './hands';
-export { bindInput } from './input';
+export { type Glow, glowOf, handsOf, labelOf, labelWelcome } from './hands';
+export { bindInput, type Press, type Pressing } from './input';
 export {
   type Aim,
   aimFor,
@@ -47,7 +47,9 @@ export {
   type Around,
   NONE_AROUND,
   play,
+  type Pressed,
   type Priceable,
+  targetOf,
 } from './play';
 export {
   INTRO_STAGE,

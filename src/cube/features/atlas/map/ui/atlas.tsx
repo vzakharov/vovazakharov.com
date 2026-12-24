@@ -3,20 +3,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { pick } from '@/kernel/shared/lib/collections';
-import type { Sized } from '@/kernel/shared/typings';
 
 import { installConsole } from '@/cube/shared/console';
+import { WALK_SPEED } from '@/cube/shared/lib/body';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
 import { storedSwitch } from '@/cube/shared/lib/stored-switch';
-import {
-  farSideOf,
-  isPortal,
-  planted,
-  type WithLots,
-} from '@/cube/entities/world';
+import { farSideOf, isPortal, type WithLots } from '@/cube/entities/world';
 
-import { type Charting, type Players, sighted } from '../../sight';
-import { boughtFrom } from '../model/bought';
+import { MapCanvas, sizeOf } from '../../canvas';
+import {
+  centredOn,
+  floorPlan,
+  mapEnabled,
+  plantedAtlas,
+  sideWithin,
+} from '../../chart';
+import { drawingOf } from '../../drawing';
+import { ScaleBar } from '../../scale';
+import { type Charting, sighted } from '../../sight';
 import {
   type Steer,
   type Steered,
@@ -24,12 +28,8 @@ import {
   STEERS,
   zoomedSide,
 } from '../model/steer';
-import { centredOn, mapEnabled, type MapView, sideWithin } from '../model/view';
 import classes from './atlas.module.scss';
-import { floorPlan } from './floor-plan';
 import { gestures } from './gestures';
-import { paint, type Palette, paletteOf } from './paint';
-import { openAtlas } from './store';
 
 /** The key that switches between the corner map and the whole floor. */
 const SWITCH = 'KeyM';
@@ -59,6 +59,8 @@ export type AtlasCopy = {
   /** The touch screen's button that switches between the corner and the whole floor. */
   toggle: string;
   steer: Record<Steer, string>;
+  /** What the whole floor's scale counts. */
+  scale: string;
 };
 
 type AtlasProps = Charting &
@@ -67,26 +69,6 @@ type AtlasProps = Charting &
     /** Whether to offer a button for the key a touch screen lacks. */
     touch: boolean;
   };
-
-/** `canvas`'s box in CSS pixels, none while it is not drawn. */
-const sizeOf = (canvas: HTMLCanvasElement | null): Sized => ({
-  width: canvas?.clientWidth ?? 0,
-  height: canvas?.clientHeight ?? 0,
-});
-
-/** `canvas` sized to its box at the screen's density, and its size in CSS pixels. */
-function fitted(canvas: HTMLCanvasElement): Sized {
-  const ratio = globalThis.devicePixelRatio;
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
-  const across = Math.max(1, Math.round(width * ratio));
-  const down = Math.max(1, Math.round(height * ratio));
-  // Assigning a canvas's size clears it, so only a change is assigned.
-  if (canvas.width !== across) canvas.width = across;
-  if (canvas.height !== down) canvas.height = down;
-  canvas.getContext('2d')?.setTransform(ratio, 0, 0, ratio, 0, 0);
-  return { width, height };
-}
 
 /**
  * The corner map opens from floor 5. M or a press opens the whole floor.
@@ -98,6 +80,8 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
   const [forgetful, setForgetful] = useState(false);
   /** The view's `followsEye`, as state, so `centre` shows it pressed. */
   const [following, setFollowing] = useState(true);
+  /** How long the player walks a pixel of the whole floor. */
+  const [secondsAPixel, setSecondsAPixel] = useState<number | null>(null);
   const cornerRef = useRef<HTMLCanvasElement>(null);
   const wholeRef = useRef<HTMLCanvasElement>(null);
   /** The whole floor's view, null while it is shut. */
@@ -135,7 +119,7 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
   }, [whole]);
 
   useEffect(() => {
-    const store = openAtlas(planted.seed);
+    const store = plantedAtlas();
     let choice = SHOWING.read();
     let floor = 0;
     const installed = installConsole({
@@ -146,21 +130,7 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
         return choice;
       },
     });
-    const boughtOn = boughtFrom(lots);
-    const palettes = new WeakMap<HTMLCanvasElement, Palette>();
-    const draw = (
-      canvas: HTMLCanvasElement | null,
-      players: Players,
-      view: MapView,
-    ) => {
-      const context = canvas?.getContext('2d');
-      if (canvas === null || context === undefined || context === null) return;
-      const palette = palettes.get(canvas) ?? paletteOf(canvas);
-      palettes.set(canvas, palette);
-      const size = fitted(canvas);
-      const known = store.floor(view.n);
-      paint(context, size, view, known, boughtOn(view.n), players, palette);
-    };
+    const draw = drawingOf(store, lots);
     let frame = 0;
     /** The corner's room side, which its zoom keys change for the page's life. */
     let cornerSide = CORNER_SIDE;
@@ -174,12 +144,10 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
       const asked = steerRef.current.splice(0);
       const wholeCanvas = wholeRef.current;
       if (now !== null) {
-        const { pose, opened, epochMs, walkers } = now;
+        const { pose, opened, ajar, epochMs, walkers } = now;
         // An open portal's doorway shows another floor; a shut one's, the room behind.
         const behind =
-          opened !== null && farSideOf(opened, epochMs) === null
-            ? opened
-            : null;
+          ajar !== null && farSideOf(ajar, epochMs) === null ? ajar : null;
         const { sees, ...charted } = sighted(floorPlan, pose, now, behind);
         store.remember(pose.n, charted);
         store.walk(pose);
@@ -204,6 +172,8 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
           for (const how of asked) shown = step(shown, how);
           steeredRef.current = shown;
           setFollowing(shown.followsEye);
+          const pace = shown.view.side * WALK_SPEED * pose.scale;
+          setSecondsAPixel(1 / pace);
           draw(wholeCanvas, players, shown.view);
         }
       }
@@ -244,11 +214,7 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
       )}
       {showing && !whole && (
         <div className={classes['corner']}>
-          <canvas
-            ref={cornerRef}
-            className={classes['canvas']}
-            aria-label={copy.whole}
-          />
+          <MapCanvas ref={cornerRef} aria-label={copy.whole} />
           <button
             type="button"
             className={classes['press']}
@@ -263,29 +229,32 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
       )}
       {showing && whole && (
         <dialog open className={classes['whole']} aria-label={copy.whole}>
-          <canvas
-            ref={wholeRef}
-            className={classes['canvas']}
-            {...handlers.pointer}
-          />
+          <MapCanvas ref={wholeRef} {...handlers.pointer} />
           <button type="button" className={classes['close']} onClick={close}>
             {copy.close}
           </button>
-          <div className={classes['steers']}>
-            {STEERS.map((how) => (
-              <button
-                key={how}
-                type="button"
-                className={classes['steer']}
-                title={`${copy.steer[how]} (${STEER_KEYS[how].key})`}
-                aria-pressed={how === 'centre' ? following : undefined}
-                onClick={steers[how]}
-              >
-                {copy.steer[how]}
-              </button>
-            ))}
+          <div className={classes['bar']}>
+            <div className={classes['foot']}>
+              {secondsAPixel !== null && (
+                <ScaleBar {...{ secondsAPixel }} label={copy.scale} />
+              )}
+              {forgetful && <p className={classes['note']}>{copy.forgetful}</p>}
+            </div>
+            <div className={classes['steers']}>
+              {STEERS.map((how) => (
+                <button
+                  key={how}
+                  type="button"
+                  className={classes['steer']}
+                  title={`${copy.steer[how]} (${STEER_KEYS[how].key})`}
+                  aria-pressed={how === 'centre' ? following : undefined}
+                  onClick={steers[how]}
+                >
+                  {copy.steer[how]}
+                </button>
+              ))}
+            </div>
           </div>
-          {forgetful && <p className={classes['note']}>{copy.forgetful}</p>}
         </dialog>
       )}
     </>

@@ -27,8 +27,18 @@ type Code = keyof typeof AXES;
 
 const isCode = (code: string): code is Code => Object.hasOwn(AXES, code);
 
-/** The key that takes a pill or presses a sign, by position as the axes are. */
-const USE = 'KeyE';
+/** What a key or a button on screen sets off by one press. */
+export type Press = 'use' | 'fire' | 'view';
+
+/**
+ * The keys pressed once for one thing, by position as the axes are: what is in
+ * reach used, what is in the hands fired, or looked at.
+ */
+const PRESSES = {
+  KeyE: 'use',
+  Space: 'fire',
+  KeyV: 'view',
+} as const satisfies Record<string, Press>;
 
 /**
  * The keys that answer a question, by the letter the question names: the
@@ -87,17 +97,24 @@ const isTextField = (target: EventTarget | null): boolean =>
         target.type,
       )));
 
-export type InputBinding = CanDispose & {
-  /** This frame's input; the look deltas accumulated since the last read. */
-  read: () => Input;
-  /**
-   * Whether a Shift key has been pressed since the binding began, or on an
-   * earlier visit that left its pace stored.
-   */
-  shifted: () => boolean;
-  /** Says `said` to the question, as its key would: for a button on screen. */
-  say: (said: Said) => void;
+/** What a button on screen presses in place of a key. */
+export type Pressing = {
+  /** Does what the key of `what` does. */
+  press: (what: Press) => void;
 };
+
+export type InputBinding = CanDispose &
+  Pressing & {
+    /** This frame's input; the look deltas accumulated since the last read. */
+    read: () => Input;
+    /**
+     * Whether a Shift key has been pressed since the binding began, or on an
+     * earlier visit that left its pace stored.
+     */
+    shifted: () => boolean;
+    /** Says `said` to the question, as its key would: for a button on screen. */
+    say: (said: Said) => void;
+  };
 
 /**
  * Keyboard, pointer-lock mouse and fingers bound to `target`. Keys move
@@ -107,11 +124,14 @@ export type InputBinding = CanDispose & {
  * has none to give, and the fingers walk and look as `bindTouch` reads them.
  * The body walks at first; Shift held gives it the other pace, and a double
  * press of Shift makes that pace the one it stands at, kept for the browser's
- * next visit.
+ * next visit. These presses are the walk's alone, Space scrolling nothing and
+ * pressing no button that has the focus, unless something `isHeld` before the
+ * walk: a dialog, whose keys they then are.
  */
 export function bindInput(
   target: HTMLElement,
   onError: (error: Error) => void,
+  isHeld: () => boolean,
 ): InputBinding {
   const held = new Set<Code>();
   const shifts = new Set<string>();
@@ -120,7 +140,7 @@ export function bindInput(
   let shifted = stored !== null;
   let turn = 0;
   let tilt = 0;
-  let use = false;
+  const presses = new Set<Press>();
   let answer: Input['answer'] = null;
   let slot: number | null = null;
   let goTo: number | null = null;
@@ -165,10 +185,11 @@ export function bindInput(
     if (type === 'keydown' && !repeat && !notAMove) {
       answer = answerOf(key, code) ?? answer;
     }
-    if (code === USE && type === 'keydown' && !repeat) {
-      if (notAMove) return;
+    if (isIn(PRESSES, code)) {
+      if (notAMove || isHeld()) return;
+      // A held Space scrolls at each repeat, and presses a button once let go.
       event.preventDefault();
-      use = true;
+      if (type === 'keydown' && !repeat) presses.add(PRESSES[code]);
       return;
     }
     if (SHIFTS.has(code)) {
@@ -222,14 +243,17 @@ export function bindInput(
         yawBy: turn + yawBy,
         elevationBy: tilt + elevationBy,
         running: running || pace.runsUnheld !== shifts.size > 0,
-        use: use || tapped,
+        use: presses.has('use') || tapped,
+        fire: presses.has('fire'),
+        view: presses.has('view'),
         answer,
         slot,
         goTo,
         // The page's to say.
         told: null,
         match: null,
-        isEmpty: false,
+        left: null,
+        successor: null,
       };
       for (const code of held) {
         const { axis, sign } = AXES[code];
@@ -237,7 +261,7 @@ export function bindInput(
       }
       turn = 0;
       tilt = 0;
-      use = false;
+      presses.clear();
       answer = null;
       slot = null;
       goTo = null;
@@ -246,6 +270,9 @@ export function bindInput(
     shifted: () => shifted,
     say: (said) => {
       answer = said;
+    },
+    press: (what) => {
+      presses.add(what);
     },
     dispose() {
       touch.dispose();

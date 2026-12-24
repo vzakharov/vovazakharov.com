@@ -96,7 +96,7 @@ await rehearsed(async (rig) => {
     async () => isOffered('to light a match'),
     'No match was ever held up',
   );
-  await page.press('KeyE');
+  await page.press('Space');
   await once(
     async () => (await beingSeenBy(page))?.pose.u !== seen.pose.u,
     'It never backed off',

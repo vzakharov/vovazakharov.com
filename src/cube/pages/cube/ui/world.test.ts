@@ -31,6 +31,8 @@ const WELCOME = {
   session: 'renewed',
   sins: 0,
 };
+const GIFT = { cubles: 100, isFirst: false };
+const TAX = { on: 'teleportation', price: 18 };
 const HERE = { room: '3/1/1', u: 0.5, v: 0.5, eyeAbove: 0.2, scale: 1, yaw: 0 };
 const DEATH = { news: 'death', death: { pose: HERE, by: HERE, at: 5 } };
 
@@ -40,7 +42,7 @@ async function welcomed() {
   const server = stood.server();
   server.open();
   const hello = server.said.at(-1);
-  server.tell({ ...WELCOME, gift: 100 });
+  server.tell({ ...WELCOME, gift: GIFT });
   server.tell({
     news: 'entries',
     entries: [sold(3, '3/1/1', ME.id), sold(4, '3/0/1', YOU), purse(5, 100)],
@@ -66,7 +68,7 @@ describe('the page’s end of the world', () => {
     ]);
     assert.deepEqual([...(world.purse()?.holdings.keys() ?? [])], ['3/1/1']);
     assert.deepEqual([...world.altered().sold.keys()], ['3/1/1', '3/0/1']);
-    assert.equal(world.told().gift, 100);
+    assert.deepEqual(world.told().gift, GIFT);
     world.thanked();
     assert.equal(world.told().gift, null);
   });
@@ -153,6 +155,17 @@ describe('the page’s end of the world', () => {
     server.tell({ news: 'entries', entries: [purse(6, 51)] });
     server.tell(DEATH);
     assert.equal(world.told().spent, null);
+  });
+
+  it('tells of a tax until the page has shown it, or its player dies', async () => {
+    const { world, server } = await welcomed();
+    server.tell({ news: 'taxed', ...TAX });
+    assert.deepEqual(world.told().tax, TAX);
+    world.taxShown();
+    assert.equal(world.told().tax, null);
+    server.tell({ news: 'taxed', ...TAX });
+    server.tell(DEATH);
+    assert.equal(world.told().tax, null);
   });
 
   it('answers each ask by its own number, with a denial or none', async () => {

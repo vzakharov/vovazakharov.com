@@ -30,6 +30,7 @@ import { Rooms } from '@/cube-backend/entities/presence';
 import type { Beings, Reach } from '@/cube-backend/features/beings';
 
 import type { Serving } from '../api/answer';
+import { isKept, taxed } from './arriving';
 import { type Commits, commitsIn } from './commits';
 import { gifted } from './gift';
 import { type Floor, type Order, readied, type Rules } from './orders';
@@ -37,9 +38,6 @@ import { carrying, type Guest, type Player, type WithClock } from './players';
 
 /** What a page says over its socket, pings aside. */
 const SAID = z.union([COMMAND, MOVEMENT]);
-
-/** How often a player on the move has their place written down, at most. */
-const PLACE_KEPT_MS = 10_000;
 
 type WorldParts = Rules &
   Serving &
@@ -96,9 +94,7 @@ export class World {
         this.#kill(account, death);
       },
       owes: (account, sins) => {
-        this.#after(() => {
-          this.#tell(this.#guestsOf(account), { news: 'sins', sins });
-        });
+        this.#floor.tell(account, { news: 'sins', sins });
       },
       settle: (room, beat) => {
         this.#write({ about: 'mannequin', room: roomKey(room), beat });
@@ -113,6 +109,11 @@ export class World {
       struck: new Map(),
       write: (writing) => {
         this.#write(writing);
+      },
+      tell: (account, news) => {
+        this.#after(() => {
+          this.#tell(this.#guestsOf(account), news);
+        });
       },
       carry: carrying({
         ...pick(parts, 'clock'),
@@ -334,16 +335,22 @@ export class World {
     const player = account === null ? undefined : this.#players.get(account);
     if (player?.dead === true) return;
     body.move(movement);
-    const { pose, ashore = false, watch } = movement;
+    const { pose, ashore = false, watch, arrived } = movement;
     const at = { pose, ashore };
     const crossed = before?.pose.room !== pose.room;
     guest.at = at;
     if (account !== null && player !== undefined) {
+      const was = player.at ?? this.#ledger.placeOf(account);
       player.at = at;
       player.mover = guest;
       const now = this.#parts.clock();
       this.#commit(() => {
-        if (crossed && now - player.keptAt >= PLACE_KEPT_MS) {
+        if (arrived !== undefined) taxed(this.#floor, account, was, arrived);
+        // An arrival is judged but once, so wherever it leads is known from now on.
+        if (
+          arrived !== undefined ||
+          isKept(was?.pose, pose, now - player.keptAt)
+        ) {
           player.keptAt = now;
           this.#ledger.keepPlace(account, at);
         }

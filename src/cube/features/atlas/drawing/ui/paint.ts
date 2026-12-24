@@ -8,58 +8,23 @@ import {
   type GroundPose,
   type Shut,
   shutOf,
+  type WithLots,
 } from '@/cube/entities/world';
 
+import { fitted, type Palette, paletteOf } from '../../canvas';
+import {
+  type Atlas,
+  floorPlan,
+  isShown,
+  type Known,
+  type MapView,
+  placeOf,
+  resized,
+  squareOf,
+} from '../../chart';
 import type { Players } from '../../sight';
-import { type Bought, type Plate, platesOf } from '../model/bought';
-import { isShown, type MapView, resized, squareOf } from '../model/view';
-import { floorPlan } from './floor-plan';
-import { type Known, placeOf } from './store';
-
-/**
- * The map's colours, as the stylesheet names them: `floor` a room walked,
- * `seen` one only seen, `door` a door opened, `doorSeen` one only seen, `own`
- * the plate in a room the player bought and `ownLine` the line round it,
- * `theirs` and `theirsLine` the same of one somebody else did.
- */
-export type Palette = Record<
-  | 'fog'
-  | 'floor'
-  | 'seen'
-  | 'wall'
-  | 'door'
-  | 'doorSeen'
-  | 'portal'
-  | 'own'
-  | 'ownLine'
-  | 'theirs'
-  | 'theirsLine'
-  | 'me'
-  | 'walker',
-  string
->;
-
-/** `element`'s palette, read off its `--atlas-<name>` properties. */
-export function paletteOf(element: Element): Palette {
-  const style = getComputedStyle(element);
-  const read = (name: string) =>
-    style.getPropertyValue(`--atlas-${name}`).trim();
-  return {
-    fog: read('fog'),
-    floor: read('floor'),
-    seen: read('seen'),
-    wall: read('wall'),
-    door: read('door'),
-    doorSeen: read('door-seen'),
-    portal: read('portal'),
-    own: read('own'),
-    ownLine: read('own-line'),
-    theirs: read('theirs'),
-    theirsLine: read('theirs-line'),
-    me: read('me'),
-    walker: read('walker'),
-  };
-}
+import { type Border, bordersOf } from '../model/borders';
+import { type Bought, boughtFrom } from '../model/bought';
 
 /** Each room of `known` with the colour it takes, the rooms walked last. */
 function* roomsOf(
@@ -98,7 +63,7 @@ const DOORWAY_COLOURS: Record<
   portal: ({ portal }) => portal,
 };
 
-/** A wall's two ends along the square of the room west or north of it. */
+/** A wall's two stroke along the square of the room west or north of it. */
 const EAST_ENDS = [1, 0, 1, 1] as const;
 const SOUTH_ENDS = [0, 1, 1, 1] as const;
 
@@ -144,16 +109,16 @@ const PORTAL_DOT = 3;
 
 /**
  * The floor `view` shows, on a canvas of `size`: the fog, the rooms and walls
- * `known` holds drawn over it, a plate in each of those `bought`, then
- * nearby players and the eye on top.
+ * `known` holds drawn over it, the borders of those `bought`, then
+ * nearby players and the eye on top, where there are any to show.
  */
-export function paint(
+function paint(
   context: CanvasRenderingContext2D,
   size: Sized,
   view: MapView,
   known: Known,
   bought: readonly Bought[],
-  { pose, walkers, sees }: Players,
+  players: Players | null,
   palette: Palette,
 ): void {
   context.fillStyle = palette.fog;
@@ -165,7 +130,9 @@ export function paint(
     plan(context, size, view, known, palette);
   }
   const isCharted = (room: Cell) => known.rooms.has(placeOf(room));
-  plates(context, platesOf(bought, view, size, isCharted), palette);
+  borders(context, bordersOf(bought, view, size, isCharted), palette);
+  if (players === null) return;
+  const { pose, walkers, sees } = players;
   for (const walker of walkers?.(view.n) ?? []) {
     if (sees(walker)) mark(context, size, view, walker, palette.walker);
   }
@@ -253,37 +220,25 @@ function doorwayOf(
   return opened.has(key) ? 'opened' : kind;
 }
 
-/**
- * `laid` drawn as squares inside a line, the player's own over anybody else's.
- * All the lines of either go down before its squares, so plates that overlap
- * where rooms are small join into one shape.
- */
-function plates(
+/** `lines` drawn, the player's own over anybody else's. */
+function borders(
   context: CanvasRenderingContext2D,
-  laid: readonly Plate[],
-  { own, ownLine, theirs, theirsLine }: Palette,
+  lines: readonly Border[],
+  { own, theirs }: Palette,
 ): void {
-  const lay = (whose: readonly Plate[], fill: string, line: string) => {
-    context.strokeStyle = line;
-    for (const { left, top, side: across } of whose) {
-      context.lineWidth = Math.max(2, across / 6);
-      context.strokeRect(left, top, across, across);
+  context.lineCap = 'square';
+  for (const isTurnOfOwn of [false, true]) {
+    context.strokeStyle = isTurnOfOwn ? own : theirs;
+    for (const { isOwn, width, stroke } of lines) {
+      if (isOwn !== isTurnOfOwn) continue;
+      const [from, to] = stroke;
+      context.lineWidth = width;
+      context.beginPath();
+      context.moveTo(from.x, from.y);
+      context.lineTo(to.x, to.y);
+      context.stroke();
     }
-    context.fillStyle = fill;
-    for (const { left, top, side: across } of whose) {
-      context.fillRect(left, top, across, across);
-    }
-  };
-  lay(
-    laid.filter(({ isOwn }) => !isOwn),
-    theirs,
-    theirsLine,
-  );
-  lay(
-    laid.filter(({ isOwn }) => isOwn),
-    own,
-    ownLine,
-  );
+  }
 }
 
 /** A dot where a player stands and a tick the way they look. */
@@ -311,4 +266,26 @@ function mark(
     cy + Math.sin(yaw) * radius * 2.6,
   );
   context.stroke();
+}
+
+/** Draws a view of the map `atlas` keeps on a canvas, with the rooms bought and, where given, the players. */
+export function drawingOf(
+  atlas: Atlas,
+  lots: WithLots['lots'],
+): (
+  canvas: HTMLCanvasElement | null,
+  players: Players | null,
+  view: MapView,
+) => void {
+  const boughtOn = boughtFrom(lots);
+  const palettes = new WeakMap<HTMLCanvasElement, Palette>();
+  return (canvas, players, view) => {
+    const context = canvas?.getContext('2d');
+    if (canvas === null || context === undefined || context === null) return;
+    const palette = palettes.get(canvas) ?? paletteOf(canvas);
+    palettes.set(canvas, palette);
+    const size = fitted(canvas);
+    const known = atlas.floor(view.n);
+    paint(context, size, view, known, boughtOn(view.n), players, palette);
+  };
 }

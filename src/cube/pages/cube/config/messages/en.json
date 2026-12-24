@@ -20,17 +20,19 @@
   },
   "matches": {
     "take": "Press E to take it",
-    "strike": "Press E to light a match, {away} to put the box away",
-    "strikeOnly": "Press E to light a match",
+    "strike": "Press Space to light a match, V to look at the box, {away} to put it away",
+    "strikeOnly": "Press Space to light a match, V to look at the box",
     "burn": "Press {away} to throw it away",
-    "light": "Press E to set on fire",
+    "light": "Press Space to set on fire",
     "short": "More than you have",
     "sin": "+ 1 sin",
     "tags": {
       "matchbox": "Matchbox",
+      "welcome": "Matchbox, a gift",
       "match": "1 match",
-      "matches": "{count} matches",
-      "arson": "Arson"
+      "arson": "Arson",
+      "teleportation": "Teleportation tax",
+      "resurrection": "Resurrection tax"
     }
   },
   "inventory": {
@@ -42,6 +44,7 @@
       "left": "{left} matches",
       "none": "Empty",
       "takeOut": "Take out",
+      "view": "View",
       "putBack": "Put away"
     },
     "balance": "You have {balance}",
@@ -63,8 +66,8 @@
     },
     "matches": {
       "take": "Tap to take it",
-      "light": "Tap to set on fire",
-      "strike": "Tap to light a match {away}",
+      "light": "Tap the flame to set on fire",
+      "strike": "Tap the flame to light a match {away}",
       "burn": "{away}",
       "away": {
         "strike": "Put the box away",
@@ -86,6 +89,10 @@
     "atlas": {
       "corner": "Map of this floor: tap to see all of it"
     },
+    "hands": {
+      "fire": "Light a match",
+      "view": "Look at the box"
+    },
     "menu": "Menu"
   },
   "atlas": {
@@ -99,7 +106,8 @@
       "out": "Zoom out",
       "in": "Zoom in",
       "centre": "Centre"
-    }
+    },
+    "scale": "How long you would walk this far in a straight line"
   },
   "controls": {
     "walk": "Drag here to walk, further to run",
@@ -124,13 +132,13 @@
     "size": "{side} m a side, {height} m to the ceiling",
     "buy": "Buy",
     "held": "You hold {balance}",
-    "short": "Not enough cubles. You get 100 on every day you come by, for as long as you hold 400 or less.",
-    "nobody": "Buying takes cubles. Sign in, and you get 100 on every day you come by.",
+    "short": "Not enough cubles. You get 100 on every day you come by with 300 or less.",
+    "nobody": "Buying takes cubles. Sign in, and you get 400 to start with.",
     "close": "Close",
     "signIn": "Sign in"
   },
   "account": {
-    "sins": "Sins to atone: {sins}",
+    "sins": "Sins to atone for: {sins}",
     "titleIn": "Your account",
     "titleOut": "Your account in the cube",
     "why": "Sign in to keep what you change in the world.",
@@ -159,7 +167,7 @@
     "about": "About",
     "aboutText": [
       "The Cube is a game you play in the browser: a cube of rooms, one world for everyone in it — what you see from a spot is what anyone standing there sees at that moment.",
-      "Signing in with Google gives you an account, which keeps the lasting changes you make to the game’s world: a room you buy is yours for everyone who walks in. Rooms cost cubles, and you get 100 of them on every day you come by, for as long as you hold 400 or less.",
+      "Signing in with Google gives you an account, which keeps the lasting changes you make to the game’s world: a room you buy is yours for everyone who walks in. Rooms cost cubles: you get 400 to start with, and 100 more on every day you come by with 300 or less.",
       "It needs a browser that draws with WebGPU, such as a recent Chrome, Edge or Safari."
     ],
     "close": "Close",
@@ -169,12 +177,14 @@
   "rooms": {
     "title": "Your rooms",
     "floor": "Floor {floor}",
-    "go": "Go there for {fare}",
-    "picture": "The room as it is now",
+    "go": "Go there for {tax}",
+    "picture": "The view out of the room now",
+    "map": "Your map around the room",
     "here": "You are here",
     "close": "Close"
   },
   "told": {
+    "firstGift": "{count} cubles to start you off",
     "gift": "{count} cubles for coming by today",
     "home": "You are back in your own room",
     "spent": "Cubles spent: {spent}. Left: {left}."

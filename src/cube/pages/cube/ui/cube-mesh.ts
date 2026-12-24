@@ -20,10 +20,10 @@ import {
   isSameWall,
   isViewers,
   landingsSeen,
+  looseAt,
   type Lots,
   lyingAt,
   matchboxQuads,
-  matchesAt,
   matchQuads,
   maze,
   mazeDoored,
@@ -49,7 +49,7 @@ import {
   type WithLots,
   withOpen,
 } from '@/cube/entities/world';
-import { findIn, furnish } from '@/cube/features/decor';
+import { furnish, lyingIn } from '@/cube/features/decor';
 import type { NearPortals } from '@/cube/features/happenings';
 import { labelOf } from '@/cube/features/player';
 
@@ -57,6 +57,7 @@ import { FAR } from '../lib/camera';
 import { pack, type RoomLook, type Scenery } from '../lib/mesh';
 import { roomLooks } from '../lib/room-look';
 import type { Rooms } from '../lib/watching';
+import { plantedWelcome } from '../lib/welcome';
 import type { Boards } from './board-textures';
 import { hintBoards } from './hint-board';
 import { type Plaques, plaquesAt } from './plaque-board';
@@ -182,9 +183,7 @@ const pastWall = (far: Facing, quads: readonly Quad[]): Quad[] =>
 const lyingQuads = (find: Find): Quad[] =>
   find.as === 'matchbox'
     ? matchboxQuads(lyingAt(find), 1, find.room, labelOf(roomKey(find.room)))
-    : matchesAt(find, find.matches).flatMap((match) =>
-        matchQuads(match, 1, find.room),
-      );
+    : matchQuads(looseAt(find), 1, find.room);
 
 /**
  * The mesh for an eye at `pose`, seeing through the door `opened` as its
@@ -234,11 +233,11 @@ export async function build(
       placed(pose, setting.room),
     ),
   );
+  const welcome = await plantedWelcome();
   const finds = new Map(
     settings.flatMap((setting) => {
-      const { room } = setting;
-      const find = findIn(setting, themeOf(room.n).decor);
-      return find === null ? [] : [[roomKey(room), find]];
+      const find = lyingIn(setting, welcome);
+      return find === null ? [] : [[roomKey(setting.room), find]];
     }),
   );
   const known = new Map(

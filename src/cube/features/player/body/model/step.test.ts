@@ -38,12 +38,15 @@ const still: Input = {
   elevationBy: 0,
   running: false,
   use: false,
+  fire: false,
+  view: false,
   answer: null,
   slot: null,
   goTo: null,
   told: null,
   match: null,
-  isEmpty: false,
+  left: null,
+  successor: null,
 };
 const ahead: Input = { ...still, walk: 1 };
 

@@ -146,7 +146,7 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
   all. `world` makes the real one; everyone else takes it, or one of its parts,
   as an argument, and tests against a stand-in.
 - `@/cube/entities/world`: `Altered` / `alteredBy` / `UNALTERED`, `Purse` /
-  `purseOf`, `priceOf`, `matchesPriceOf`, `fineOf`, `fareOf`, `pocketed`.
+  `purseOf`, `priceOf`, `matchesPriceOf`, `fineOf`, `TELEPORT_TAX`, `pocketed`.
 - `@/cube/features/happenings`: `mannequinIn` (who stands in a room now, the
   settled ones included, and the `beat` to settle them by), `showerIn`,
   `SHOWER_FLOOR`, and `happening`'s `mannequins`.
@@ -203,13 +203,14 @@ is merged; what each was asked for is in this file at `b21bc6608`.
     struck in time or not at all. Thrown away, it still counts its ten seconds,
     since the server hears of the strike alone.
 - **your rooms** — the menu lists the rooms one owns, each a live picture drawn
-  by the game's own renderer from where one would arrive, and a press goes
-  there. The fare is a tenth of what that room costs, by the one curve: 9 cubles
-  from floor 10 down. A day's gift buys eleven, an avenger needs minutes to come
-  after, so a trip is worth it and not free of thought. The server charges it,
-  and refuses while an avenger stands by, unless one sets out from a room of
-  one's own: going is a step, and a step is what it waits for. One flat fare was
-  beaten by floors 6 to 9, where a room is worth thousands.
+  by the game's own renderer of the view out of the room, the way that shows the
+  most rooms on, with what the player's own map has around it in the corner, and
+  a press goes there. It costs half the teleportation tax. A day's gift buys
+  ten, an avenger needs minutes to come after, so a trip is worth it and not
+  free of thought. The server charges it, and refuses while an avenger stands
+  by, unless one sets out from a room of one's own: going is a step, and a step
+  is what it waits for. A tenth of the room's price was beaten by the operator:
+  the top floors' prices are not for travelling there.
 - **pack** — avengers, alight or put out, do not horde. A portal one has picked
   is nobody else's until it is gone through; two after the same player come by
   different ways and stand by on different sides; from a match they back off in
@@ -223,6 +224,25 @@ is merged; what each was asked for is in this file at `b21bc6608`.
   1, with the cube's mark, a welcome from its friends at Cubeworks and one
   match, free of charge. It is each player's own: whether they took it is a
   property of theirs, no entry of the ledger.
+- **tax** — whoever arrives where walking, a hole or a portal could not have
+  brought them (an address typed, bookmarked or gone back to, a cheat, a trip
+  out of the menu) pays 20 cubles, on every floor, and half for a room of their
+  own: one tax in place of a tax and a fare, his idea. One who cannot afford it
+  pays nothing and arrives all the same: it is a tax and no lock. The server
+  judges, by where it last knew them to be; its own carrying, a rising after
+  death and a return to where one left off are free of it.
+- **resurrection tax** — 50 cubles on every floor, taken as one rises and not as
+  one dies: a public balance gone down would tell on a player whose death waits.
+  With a match and a sin on the deep floors it makes 100, a day's gift. Whoever
+  is short of it rises for nothing.
+- **gifts** — 400 on the first day ever, 100 on a later one, and none that would
+  leave more than 400: enough for a room and a few sins, and short of a room on
+  floor 9 (479) without paying real money, his reasons. The first is told by the
+  player having no entry in the ledger yet.
+- **maps** — rooms bought are outlined, neighbours of one owner in one border
+  whatever wall is between them, the player's in green; the whole floor has a
+  scale in walking time, since lengths there are of two kinds, the cube's and
+  the player's own.
 - **finder** — a button that searches in the browser, in a worker and for a
   limited time, in place of a timetable worked out beforehand.
 
@@ -251,8 +271,8 @@ So five sessions at once, and a builder may start subagents.
 | sins                    | the lead's own                  | the lead                           | merged at `a1685670e`                   |
 | pack                    | `claude/cube-beings-pack`       | its own                            | started 24 December                     |
 | finder                  | `claude/cube-beings-finder`     | its own                            | started 24 December                     |
-| keys, viewing           | `claude/cube-beings-keys`       | its own                            | after the lead's change to finds        |
-| welcome                 | `claude/cube-beings-welcome`    | its own                            | after the lead's change to finds        |
+| keys, viewing           | `claude/cube-beings-keys`       | its own                            | started 24 December                     |
+| welcome, then tax       | `claude/cube-beings-welcome`    | its own                            | started 24 December                     |
 
 ## DRY notes
 
@@ -272,8 +292,13 @@ So five sessions at once, and a builder may start subagents.
 - Decided while wiring:
   - the map shows players and no beings: an avenger on it would be a warning,
     and the scream and the footsteps are the warning;
-  - one room in 16 holds a match, on every floor: at one in 60 Vova walked past
-    most without seeing them;
+  - one room in 16 holds a find, on every floor: at one in 60 Vova walked past
+    most without seeing them. Most are single matches; a matchbox lies in about
+    one room in 116, always on a thing and never on the floor, so it follows the
+    furniture: the attic is rich in them and a bathroom has none;
+  - the map learns of an opened door from the player's own alone. A door an
+    avenger throws open is seen through and no more: it went down as the
+    player's once, a doorway with no room beside it;
   - a phone that says a name says that of whoever holds the receiver, in one
     call of five; line, voice and timing are the same for everyone, and signed
     out there is a hole where the name would be. One fixed name for all would be
@@ -299,9 +324,10 @@ So five sessions at once, and a builder may start subagents.
 - His notes after a second evening's play are all in: a match thrown away once
   it has lit something, seconds of flailing on the spot, a lunge one may still
   walk in, the attack as one motion, the walk home after a kill.
-- **Rooms are called by words**, a number spelt as the phones spell their names,
-  with `NEXT_PUBLIC_CUBE_ROOMS` to have the numbers back. The preview bakes no
-  ledger into its build, so its world is its server's alone.
+- **Rooms are called by their numbers** (his last word, 24 December), with
+  `NEXT_PUBLIC_CUBE_ROOMS=words` for the words phones spell their names with.
+  The preview bakes no ledger into its build, so its world is its server's
+  alone.
 - **The rehearsal**: `pnpm rehearse:cube` plays the match, the fire, the run
   through portals, the shower, the hunt and the kill in a browser against a
   local Worker, awake and with the tab shut; its frames are in
@@ -319,11 +345,11 @@ So five sessions at once, and a builder may start subagents.
   standing by on floor 10 took a median of 137 minutes with the page open, 14
   with it closed; now the two are alike.
 - Since `487e2a5d9`: the player's rooms in the menu, each a live picture on one
-  WebGPU device of its own, the walk undrawn behind them; a trip costs `fareOf`,
-  a tenth of the floor's price, and is refused only where a step would kill. A
-  mannequin may stand within a tenth of a side of the middle, where one arrives.
-  The menu loads the walk's renderer with it (`cube-start.tsx` imports
-  `CubeCanvas` outright); a lazy import would lighten it.
+  WebGPU device of its own, the walk undrawn behind them; a trip costs half the
+  teleportation tax and is refused only where a step would kill. A mannequin may
+  stand within a tenth of a side of the middle, where one arrives. The menu
+  loads the walk's renderer with it (`cube-start.tsx` imports `CubeCanvas`
+  outright); a lazy import would lighten it.
 - Since `01580afe8`: what one pays drops off the balance where the price was
   read; a gain shows nothing, the gift's own line naming it.
 - Since `6ea4fdbdf`: matchboxes of one's own, one to a number key. The preview's
@@ -360,6 +386,7 @@ So five sessions at once, and a builder may start subagents.
 - The PR: https://github.com/vzakharov/vovazakharov.com/pull/319, a draft. Left:
   the wave of 24 December (§ "Packages": pack, keys, welcome, finder), each part
   on the preview as it lands, then the vet on the last head and `/finalize`.
-- `check:masd` is red on `happenings/staging`, which waits for his word on a
-  `masd-disable promotion` marker.
+- `check:masd` calls for a promotion only where a sliced layer could take the
+  sub-slice, on his word that the rule was to be rethought; `happenings/staging`
+  has siblings above and below it.
 - The muthur sync offer (one commit behind) has not been made yet.

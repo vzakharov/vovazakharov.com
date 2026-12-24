@@ -83,13 +83,27 @@ export type Death = z.infer<typeof DEATH>;
 /** What somebody may have died in. */
 export type WithDeath = { death: Death | null };
 
+/** What a player pays for with no press of theirs: turning up by an address, and coming back from a death. */
+const TAXES = ['teleportation', 'resurrection'] as const;
+
+const TAXED = z.object({ on: z.enum(TAXES), price: CUBLES.positive() });
+
+/** A tax just paid. */
+export type Taxed = z.infer<typeof TAXED>;
+
+const GIFT = z.object({ cubles: CUBLES.positive(), isFirst: z.boolean() });
+
+/** Cubles given for showing up, `isFirst` where it was the first time ever. */
+export type Gift = z.infer<typeof GIFT>;
+
 /** How many a player set alight that have yet to kill them: a sin each, which a death by it atones for. */
 const SINS = z.object({ sins: z.number().int().nonnegative() });
 
 /**
  * What the world tells a page, a body's `PRESENCE` aside. `welcome` says who
  * the session was good for. `entries` are everyone's but for players', which
- * go to that player alone, as do their `sins` whenever those change.
+ * go to that player alone, as do their `sins` whenever those change and any
+ * tax they have paid.
  */
 export const NEWS = z.discriminatedUnion('news', [
   z.object({
@@ -104,8 +118,8 @@ export const NEWS = z.discriminatedUnion('news', [
     body: z.string(),
     /** A session to keep in place of the one the page said hello with. */
     session: z.string(),
-    /** Cubles given for showing up today, where any were. */
-    gift: CUBLES.optional(),
+    /** What was given for showing up today, where anything was. */
+    gift: GIFT.optional(),
     /**
      * When the next gift may come, in milliseconds since the epoch, for a
      * player who has had all of a month's.
@@ -117,6 +131,7 @@ export const NEWS = z.discriminatedUnion('news', [
   z.object({ news: z.literal('entries'), entries: ENTRIES }),
   z.object({ news: z.literal('death'), death: DEATH }),
   SINS.extend({ news: z.literal('sins') }),
+  TAXED.extend({ news: z.literal('taxed') }),
 ]);
 
 export type News = z.infer<typeof NEWS>;

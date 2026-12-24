@@ -1,7 +1,9 @@
+import type { Gift } from '@/cube/shared/backend-protocol';
+
 import type { Floor } from './orders';
 
-/** What a day's gift has a player told: the cubles, where any were given, and when more may come. */
-type Gifted = { gift?: number; giftsFrom?: number };
+/** What a day's gift has a player told: itself, where one was given, and when more may come. */
+type Gifted = { gift?: Gift; giftsFrom?: number };
 
 /** Gives `account` its cubles for showing up at `at`, and answers with what it says of them. */
 export function gifted(
@@ -9,13 +11,13 @@ export function gifted(
   account: string,
   at: number,
 ): Gifted {
-  const { cubles, from } = ledger.giftFor(account, at);
-  if (cubles > 0) {
+  const { gift, from } = ledger.giftFor(account, at);
+  if (gift !== null) {
     const pocket = ledger.pocketOf(account);
-    write({ ...pocket, balance: pocket.balance + cubles });
+    write({ ...pocket, balance: pocket.balance + gift.cubles });
   }
   return {
-    ...(cubles > 0 && { gift: cubles }),
+    ...(gift !== null && { gift }),
     ...(from !== null && { giftsFrom: from }),
   };
 }
