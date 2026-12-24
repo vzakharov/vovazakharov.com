@@ -40,7 +40,7 @@ const [HOME, FAR] = [placeOn(20), placeOn(30)];
 
 /** What `page` has been told it paid for turning up, since it was last loaded. */
 const taxes = async (page: PlayerPage): Promise<number[]> =>
-  (await newsOf(page, 'taxed')).map(({ tax }) => tax);
+  (await newsOf(page, 'taxed')).map(({ price }) => price);
 
 /** Whether `page` shows the tag of a tax. */
 const isTagged = async (page: PlayerPage): Promise<boolean> =>

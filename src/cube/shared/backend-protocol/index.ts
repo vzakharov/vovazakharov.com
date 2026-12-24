@@ -48,10 +48,12 @@ export {
   DEATH,
   type Death,
   type Denial,
+  type Gift,
   MATCH_BURNS_FOR,
   NEWS,
   type News,
   RESET_PATH,
+  type Taxed,
   type WithDeath,
 } from './world';
 

@@ -94,9 +94,7 @@ export class World {
         this.#kill(account, death);
       },
       owes: (account, sins) => {
-        this.#after(() => {
-          this.#tell(this.#guestsOf(account), { news: 'sins', sins });
-        });
+        this.#floor.tell(account, { news: 'sins', sins });
       },
       settle: (room, beat) => {
         this.#write({ about: 'mannequin', room: roomKey(room), beat });
@@ -111,6 +109,11 @@ export class World {
       struck: new Map(),
       write: (writing) => {
         this.#write(writing);
+      },
+      tell: (account, news) => {
+        this.#after(() => {
+          this.#tell(this.#guestsOf(account), news);
+        });
       },
       carry: carrying({
         ...pick(parts, 'clock'),
@@ -342,13 +345,7 @@ export class World {
       player.mover = guest;
       const now = this.#parts.clock();
       this.#commit(() => {
-        const tax =
-          arrived === undefined ? 0 : taxed(this.#floor, account, was, arrived);
-        if (tax > 0) {
-          this.#after(() => {
-            guest.send({ news: 'taxed', tax });
-          });
-        }
+        if (arrived !== undefined) taxed(this.#floor, account, was, arrived);
         // An arrival is judged but once, so wherever it leads is known from now on.
         if (
           arrived !== undefined ||

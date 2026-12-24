@@ -9,7 +9,7 @@ import {
 
 import type { Place } from '@/cube-backend/entities/ledger';
 
-import { charged, type Floor, taxOf } from './orders';
+import { type Floor, levied, taxOf } from './orders';
 
 /** How often a player on the move has their place written down, at most, in milliseconds. */
 const KEPT_MS = 10_000;
@@ -50,8 +50,7 @@ function isStray(was: Room, room: Room): boolean {
 }
 
 /**
- * Has `account` pay for turning up in the room of `key` by its address, and
- * answers with the cubles taken, if any.
+ * Has `account` pay for turning up in the room of `key` by its address.
  *
  * A page says itself that a walk began at an address, and in which room: its
  * first load, a step back or forward in its history, an address put into it,
@@ -68,10 +67,10 @@ export function taxed(
   account: string,
   was: Place | null,
   key: string,
-): number {
+): void {
   const room = roomAt(key);
-  if (room.n === 1 || was === null) return 0;
-  if (isStray(roomAt(was.pose.room), room)) return 0;
-  const tax = taxOf(floor, account, key);
-  return charged(floor, account, tax) === null ? tax : 0;
+  if (room.n === 1 || was === null) return;
+  if (isStray(roomAt(was.pose.room), room)) return;
+  const price = taxOf(floor, account, key);
+  levied(floor, account, { on: 'teleportation', price });
 }

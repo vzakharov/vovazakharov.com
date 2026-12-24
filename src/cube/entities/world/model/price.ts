@@ -35,6 +35,14 @@ const TAX = 20;
  */
 export const TELEPORT_TAX = { anywhere: TAX, home: TAX / 2 } as const;
 
+/**
+ * What coming back from a death costs, in whole cubles, the same on every
+ * floor. With a match and a mannequin set alight on the deep floors it makes a
+ * day's gift, and it is over the teleportation tax, or dying would be the
+ * cheapest way home.
+ */
+export const RESURRECTION_TAX = 50;
+
 /** What taking `count` matches on floor `n` costs, in whole cubles; a matchbox they come in is free. */
 export const matchesPriceOf = (n: number, count: number): number =>
   count * appreciated(MATCH_PRICE, n);

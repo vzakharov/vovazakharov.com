@@ -1,4 +1,4 @@
-import type { Denial } from '@/cube/shared/backend-protocol';
+import type { Denial, Taxed } from '@/cube/shared/backend-protocol';
 
 import type { Priced } from './figures';
 
@@ -6,12 +6,12 @@ import type { Priced } from './figures';
 export type Refusal = Denial | 'away';
 
 /**
- * A price tag: what a press would charge for, and how much; the `tax`'s, what
- * turning up here has. The `welcome`'s says it is a gift.
+ * A price tag: what a press would charge for, and how much, or a tax just paid.
+ * The `welcome`'s says it is a gift.
  */
-export type Tag = Priced & {
-  on: 'matchbox' | 'match' | 'welcome' | 'arson' | 'tax';
-};
+export type Tag =
+  | (Priced & { on: 'matchbox' | 'match' | 'welcome' | 'arson' })
+  | Taxed;
 
 export type Tagged = { tag: Tag };
 

@@ -230,7 +230,15 @@ is merged; what each was asked for is in this file at `b21bc6608`.
   own: one tax in place of a tax and a fare, his idea. One who cannot afford it
   pays nothing and arrives all the same: it is a tax and no lock. The server
   judges, by where it last knew them to be; its own carrying, a rising after
-  death and a return to where one left off are free.
+  death and a return to where one left off are free of it.
+- **resurrection tax** — 50 cubles on every floor, taken as one rises and not as
+  one dies: a public balance gone down would tell on a player whose death waits.
+  With a match and a sin on the deep floors it makes 100, a day's gift. Whoever
+  is short of it rises for nothing.
+- **gifts** — 400 on the first day ever, 100 on a later one, and none that would
+  leave more than 400: enough for a room and a few sins, and short of a room on
+  floor 9 (479) without paying real money, his reasons. The first is told by the
+  player having no entry in the ledger yet.
 - **maps** — rooms bought are outlined, neighbours of one owner in one border
   whatever wall is between them, the player's in green; the whole floor has a
   scale in walking time, since lengths there are of two kinds, the cube's and

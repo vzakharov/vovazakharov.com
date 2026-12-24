@@ -28,28 +28,27 @@ export function matchesLine(
   return fillSlots(copy[line.says], { away: away(name) });
 }
 
-/** What a price tag takes of whatever shows it. */
-export type Tagging = WithCubles & {
-  /** Hears that a tax's tag has been up its while. */
-  onTaxShown: () => void;
-};
-
-type PriceTagProps = Tagging & Tagged & { copy: MatchesCopy };
+type PriceTagProps = WithCubles &
+  Tagged & {
+    copy: MatchesCopy;
+    /** Hears that the tag has been up its while: one with this goes by itself. */
+    onShown?: () => void;
+  };
 
 /**
  * `tag` on paper: what it is for, and its price. Fire's is charred, a sin being
- * part of what it costs, and a tax's goes by itself.
+ * part of what it costs.
  */
-export function PriceTag({ tag, copy, cubles, onTaxShown }: PriceTagProps) {
+export function PriceTag({ tag, copy, cubles, onShown }: PriceTagProps) {
   const isSin = tag.on === 'arson';
   return (
     <p
       className={cx(
         classes['tag'],
         isSin && classes['charred'],
-        tag.on === 'tax' && classes['taxed'],
+        onShown !== undefined && classes['passing'],
       )}
-      onAnimationEnd={onTaxShown}
+      onAnimationEnd={onShown}
       aria-live="polite"
     >
       {copy.tags[tag.on]}

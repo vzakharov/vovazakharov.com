@@ -2,17 +2,22 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { Asked } from '@/cube/shared/backend-protocol';
-import { priceOf, type Room } from '@/cube/entities/world';
+import { priceOf, RESURRECTION_TAX, type Room } from '@/cube/entities/world';
 
-import { idOf, standing, within } from './world.test-kit';
+import {
+  FIRST_GIFT,
+  idOf,
+  LOT,
+  ownerOf,
+  standing,
+  within,
+} from './world.test-kit';
 
 const DAY = 24 * 60 * 60 * 1000;
 const ANNA = idOf(1);
 const BORIS = idOf(2);
 
-/** The planted world's one room for sale on floor 2, and the cheapest it goes for. */
-const LOT: Room = { n: 2, x: 1n, y: 1n };
-const PRICE = priceOf(2);
+const PRICE = priceOf(LOT.n);
 const MOUNT = {
   at: { u: 0, v: 0 },
   facing: { u: 1, v: 0 },
@@ -126,32 +131,44 @@ describe('saying hello', () => {
 });
 
 describe('the day’s gift', () => {
-  it('is 100 cubles the first time on a UTC day', async () => {
+  it('is 400 cubles the first time ever, and never so many again', async () => {
     const { signedIn, clock } = standing();
     const first = await signedIn(ANNA);
-    assert.equal(first.news('welcome')[0]?.gift, 100);
-    assert.equal(first.balance(), 100);
-    const again = await signedIn(ANNA);
-    assert.equal(again.news('welcome')[0]?.gift, undefined);
-    assert.equal(again.balance(), 100);
-    // Noon to a millisecond short of midnight, and over it.
-    clock.now += DAY / 2 - 1;
-    assert.equal((await signedIn(ANNA)).balance(), 100);
-    clock.now += 1;
-    assert.equal((await signedIn(ANNA)).balance(), 200);
+    const gift = { cubles: FIRST_GIFT, isFirst: true };
+    assert.deepEqual(first.news('welcome')[0]?.gift, gift);
+    assert.equal(first.balance(), FIRST_GIFT);
+    clock.now += 365 * DAY;
+    const later = await signedIn(ANNA);
+    assert.equal(later.news('welcome')[0]?.gift, undefined);
+    assert.equal(later.balance(), FIRST_GIFT);
   });
 
-  it('stops over a balance of 400, and is back at 400', async () => {
-    const { signedIn, clock } = standing();
-    const anna = await signedIn(ANNA);
-    await anna.ask(free(300));
+  it('is 100 the first time on a UTC day after that', async () => {
+    const world = standing();
+    const { signedIn, clock } = world;
+    await ownerOf(world, ANNA, 150);
+    const again = await signedIn(ANNA);
+    assert.equal(again.news('welcome')[0]?.gift, undefined);
+    // Noon to a millisecond short of midnight, and over it.
+    clock.now += DAY / 2 - 1;
+    assert.equal((await signedIn(ANNA)).balance(), 150);
+    clock.now += 1;
+    const next = await signedIn(ANNA);
+    const gift = { cubles: 100, isFirst: false };
+    assert.deepEqual(next.news('welcome')[0]?.gift, gift);
+    assert.equal(next.balance(), 250);
+  });
+
+  it('leaves nobody with more than 400', async () => {
+    const world = standing();
+    const { signedIn, clock } = world;
+    const anna = await ownerOf(world, ANNA, 301);
     clock.now += DAY;
-    const at400 = await signedIn(ANNA);
-    assert.equal(at400.balance(), 500);
+    assert.equal((await signedIn(ANNA)).balance(), 301);
+    await anna.stand(DEEP);
+    await anna.ask(take);
     clock.now += DAY;
-    const at500 = await signedIn(ANNA);
-    assert.equal(at500.news('welcome')[0]?.gift, undefined);
-    assert.equal(at500.balance(), 500);
+    assert.equal((await signedIn(ANNA)).balance(), 399);
   });
 });
 
@@ -172,7 +189,7 @@ describe('buying a room', () => {
     assert.deepEqual(new Set(answers), new Set([null, 'sold']));
     assert.deepEqual(
       new Set([anna.balance(), boris.balance()]),
-      new Set([100, PRICE + 100]),
+      new Set([FIRST_GIFT, PRICE + FIRST_GIFT]),
     );
     const [heard] = nobody.news('entries');
     const [sale] = heard?.entries ?? [];
@@ -191,7 +208,7 @@ describe('buying a room', () => {
     assert.equal(await anna.ask(buy), 'too-far');
     await anna.stand(LOT);
     assert.equal(await anna.ask(buy), 'short');
-    await anna.ask(free(PRICE - 101));
+    await anna.ask(free(PRICE - FIRST_GIFT - 1));
     assert.equal(await anna.ask(buy), 'short');
     assert.equal(anna.balance(), PRICE - 1);
     assert.equal(await anna.ask({ ...buy, room: '2/0/1' }), 'nothing-there');
@@ -242,6 +259,34 @@ describe('a death', () => {
     await anna.ask({ do: 'risen' });
     assert.deepEqual((await signedIn(ANNA)).news('death'), []);
   });
+
+  it('is taxed once risen from, on every page of the player’s', async () => {
+    const { signedIn, being } = standing();
+    const [anna, other] = [await signedIn(ANNA), await signedIn(ANNA)];
+    being(({ kill }) => {
+      kill(ANNA, death);
+    });
+    assert.equal(anna.balance(), FIRST_GIFT);
+    await anna.ask({ do: 'risen' });
+    await other.ask({ do: 'risen' });
+    const told = { news: 'taxed', on: 'resurrection', price: RESURRECTION_TAX };
+    assert.deepEqual(
+      [anna, other].map((page) => page.news('taxed')),
+      [[told], [told]],
+    );
+    assert.equal(other.balance(), FIRST_GIFT - RESURRECTION_TAX);
+  });
+
+  it('is risen from for nothing by whoever is short of the tax', async () => {
+    const world = standing();
+    const anna = await ownerOf(world, ANNA, RESURRECTION_TAX - 1);
+    world.being(({ kill }) => {
+      kill(ANNA, death);
+    });
+    assert.equal(await anna.ask({ do: 'risen' }), null);
+    assert.equal(anna.balance(), RESURRECTION_TAX - 1);
+    assert.deepEqual(anna.news('taxed'), []);
+  });
 });
 
 describe('the world', () => {
@@ -249,7 +294,7 @@ describe('the world', () => {
     const { signedIn } = standing({ isLive: true });
     const anna = await signedIn(ANNA);
     assert.equal(await anna.ask(free(5)), 'not-here');
-    assert.equal(anna.balance(), 100);
+    assert.equal(anna.balance(), FIRST_GIFT);
   });
 
   it('tells nobody of what was thrown out of, and keeps none of it', async () => {
