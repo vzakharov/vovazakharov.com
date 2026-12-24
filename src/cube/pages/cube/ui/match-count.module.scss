@@ -2,10 +2,8 @@
 
 .count {
   position: fixed;
-  right: 14px;
-
-  // Over the map's corner.
-  bottom: 192px;
+  bottom: 12px;
+  left: 16px;
   display: flex;
   gap: 8px;
   align-items: center;
@@ -18,12 +16,6 @@
   text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
   pointer-events: none;
   user-select: none;
-
-  // Over the buttons for the hands, which a touch screen has there.
-  @media (hover: none) {
-    right: 20px;
-    bottom: 282px;
-  }
 }
 
 .match {
