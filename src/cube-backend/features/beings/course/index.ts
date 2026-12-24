@@ -57,6 +57,7 @@ export {
   threaded,
 } from './model/thread';
 export {
+  type Entrance,
   type Met,
   outward,
   stepsFrom,

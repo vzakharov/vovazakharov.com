@@ -11,6 +11,7 @@ import {
   type Course,
   distance,
   DOOR_MIDDLE,
+  type Entrance,
   headingTo,
   outward,
   type Passing,
@@ -40,25 +41,25 @@ const placed = (at: Location, room: Room, spot: InRoom): Location => ({
   ...spot,
 });
 
-/** A way in to rooms, and the walk to the spot `before` it. */
-type Entrance = { into: Passing; before: readonly Passing[] };
+/** The walk to the spot `before` a way in. */
+type Approach = Entrance & { before: readonly Passing[] };
 
-/** The entrance to the rooms `own` that a walk of `steps` comes in by, if it does. */
-function entranceOn(
+/** The approach to the rooms `own` that a walk of `steps` comes in by, if it does. */
+function approachOn(
   steps: readonly Passing[],
   own: ReadonlySet<string>,
-): Entrance[] {
+): Approach[] {
   const at = steps.findIndex((step) => own.has(roomKey(roomBeyond(step))));
   const into = steps[at];
   return into === undefined ? [] : [{ into, before: steps.slice(0, at) }];
 }
 
-/** The entrances to the rooms `own` as one inside leaves them, the nearest first. */
-function entrancesFrom(
+/** The approaches to the rooms `own` as one inside leaves them, the nearest first. */
+function approachesFrom(
   { senses, at }: Going,
   own: ReadonlySet<string>,
-): Entrance[] {
-  const found: Entrance[] = [];
+): Approach[] {
+  const found: Approach[] = [];
   let far = 0;
   for (const ring of outward(senses, roomAt(at.room), [])) {
     for (const met of ring) {
@@ -94,12 +95,12 @@ export function outsideOf(
     placed(at, roomBefore(into), spotBefore(into));
   const isInside = own.has(at.room);
   const ways = isInside
-    ? entrancesFrom(going, own).toSorted(
+    ? approachesFrom(going, own).toSorted(
         (a, b) =>
           a.before.length - b.before.length ||
           distance(at, spotOf(a.into)) - distance(at, spotOf(b.into)),
       )
-    : entranceOn(steps, own);
+    : approachOn(steps, own);
   const [way] = ways;
   if (way === undefined) return stays;
   const { into, before } = way;

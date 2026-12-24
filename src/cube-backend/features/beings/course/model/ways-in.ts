@@ -68,8 +68,11 @@ export function wayToMet({ came }: Met): Passing[] {
 /** How many rooms round a room are looked through for a way to another of its sides. */
 const AROUND = 20;
 
+/** What is entered by the one step `into` it. */
+export type Entrance = { into: Passing };
+
 /** A walk into a room by the last of its `steps`. */
-export type WayIn = { into: Passing; steps: readonly Passing[] };
+export type WayIn = Entrance & { steps: readonly Passing[] };
 
 /**
  * `walk`, from `from` into `room`, ending by the way `into` it instead: left
