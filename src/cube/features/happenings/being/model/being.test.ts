@@ -21,6 +21,7 @@ import { mannequin, onStand } from '../../staging';
 import { firelightOf, type Someone, someoneAt } from './being';
 
 const SINCE = 1_800_000_000_000;
+const SEED = 1;
 const room = { n: 7, x: 5n, y: 5n };
 const body: Someone = {
   room,
@@ -38,13 +39,19 @@ const being = (
   others: Partial<Someone> = {},
 ): Quad[] =>
   someoneAt(
-    { ...body, ...others, being: { state, since: SINCE } },
+    { ...body, ...others, being: { state, since: SINCE, seed: SEED } },
     SINCE + 1000 * age,
   );
 const burnt = (quads: Quad[]) =>
   quads.filter(({ surface }) => surface === 'flame').length;
 const heights = (quads: Quad[]) =>
   quads.flatMap(({ corners }) => corners).map(([, up]: Vec3) => up);
+
+/** What a being of `seed` is left painted as, patch by patch. */
+const burnsOf = (seed: number, state: State = 'hunting') =>
+  someoneAt({ ...body, being: { state, since: SINCE, seed } }, SINCE)
+    .map(({ paint }) => paint)
+    .join('/');
 
 /** How near a lunging face comes to its prey's eye `away` from its feet. */
 const nearest = (away: number) => {
@@ -89,7 +96,11 @@ describe('a being', () => {
     const standing = { going: IDLING };
     const flame = (age: number) =>
       firelightOf(
-        { ...body, ...standing, being: { state: 'lit', since: SINCE } },
+        {
+          ...body,
+          ...standing,
+          being: { state: 'lit', since: SINCE, seed: SEED },
+        },
         SINCE + 1000 * age,
       )?.shines;
     const strengths = new Set(
@@ -106,10 +117,34 @@ describe('a being', () => {
       last = left;
     }
     assert.equal(last, 0);
-    const out = { ...body, being: { state: 'doused', since: SINCE } } as const;
+    const out = {
+      ...body,
+      being: { state: 'doused', since: SINCE, seed: SEED },
+    } as const;
     assert.ok(firelightOf(out, SINCE));
     assert.equal(firelightOf(out, SINCE + 12_000), null);
     assert.equal(firelightOf(body, SINCE), null);
+  });
+
+  it('leaves each its own burns, the same in every state', () => {
+    const seeds = Array.from({ length: 50 }, (_, seed) => seed);
+    assert.equal(new Set(seeds.map((seed) => burnsOf(seed))).size, 50);
+    assert.equal(burnsOf(7, 'homing'), burnsOf(7));
+  });
+
+  it('leaves nothing of any head unburnt', () => {
+    const [plain] = someoneAt(body, SINCE);
+    for (let seed = 0; seed < 50; seed += 1) {
+      const quads = someoneAt(
+        { ...body, being: { state: 'hunting', since: SINCE, seed } },
+        SINCE,
+      );
+      const head = quads.filter(({ corners }) =>
+        corners.every(([, up]) => up > 0.31),
+      );
+      assert.ok(head.length > 6);
+      assert.ok(head.every(({ paint }) => paint !== plain?.paint));
+    }
   });
 
   it('keeps its soot, waist up only, through the hunt', () => {
@@ -159,7 +194,7 @@ describe('a being', () => {
         {
           ...body,
           going: IDLING,
-          being: { state: 'homing', since: SINCE, back },
+          being: { state: 'homing', since: SINCE, seed: SEED, back },
           poses,
         },
         back.since + 1000 * POSES_FOR,

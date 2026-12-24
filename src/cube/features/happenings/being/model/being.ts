@@ -1,3 +1,5 @@
+import type { Seeded } from '@/kernel/shared/typings';
+
 import { clamp01, lerp, ramp, smooth } from '@/scene/shared/lib/ease';
 import type { Scaling } from '@/scene/shared/lib/plane';
 
@@ -43,12 +45,17 @@ import {
   hissing,
 } from './fire';
 
+/** One being out of all of them: what it is up to, and the seed of what is its alone. */
+export type Individual = Being & Seeded;
+
+/** What a body is up to, if it is a being. */
+export type WithBeing = { being?: Individual | undefined };
+
 /** Another body in the rooms, a player's or a being's, as it is at an instant. */
 export type Someone = Faced &
   Scaling &
-  Afoot & {
-    /** What it is up to, if it is a being. */
-    being?: Being | undefined;
+  Afoot &
+  WithBeing & {
     /** What it keeps its head turned on, in its room's frame. */
     watches: Vec3 | null;
     /** How the mannequin it is about to be stands, on a being that is back where it was lit. */
@@ -337,7 +344,9 @@ export function someoneAt(someone: Someone, epochMs: number): Quad[] {
   );
   const soot = being === undefined ? 0 : sootOf(being, age);
   const { trunk, arms, skull } =
-    soot === 0 ? upper : charred({ ...upper, joints }, soot);
+    being === undefined || soot === 0
+      ? upper
+      : charred({ ...upper, joints }, soot, being.seed);
   if (being === undefined) return [...legs, ...trunk, ...arms, ...skull];
   const { state } = being;
   const quads = [...legs, ...trunk, ...arms, ...skull];

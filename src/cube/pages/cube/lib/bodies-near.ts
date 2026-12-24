@@ -15,7 +15,7 @@ import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
 import type { HeardBeing, HeardShower } from '@/cube/features/sound';
 
 import { reachOf } from './earshot';
-import type { Body } from './visitors';
+import { type Body, seedOf } from './visitors';
 
 const word = pathHash(planted.seed);
 
@@ -29,7 +29,7 @@ export function beingsHeard(ear: Pose, bodies: readonly Body[]): HeardBeing[] {
     const { footing } = themeOf(at.n).sound;
     const up = at.eyeAbove - (1 - MOUTH) * EYE_HEIGHT * at.scale;
     const from = reachOf(plantedWalls, ear, { room: at, at: [at.u, up, at.v] });
-    return [{ id, seed: word(id), being, gait, footing, from }];
+    return [{ id, seed: seedOf(id), being, gait, footing, from }];
   });
 }
 

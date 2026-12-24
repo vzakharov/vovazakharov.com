@@ -41,6 +41,7 @@ const seen = (
       yaw: 1,
       going: { footfalls: 7.5, swiftness: RUN_SPEED },
       since: 8500,
+      seed: 11,
     },
     ...rest,
   });
@@ -80,14 +81,18 @@ describe('the scene of a death', () => {
     assert.equal(stands.get('9/4/4'), 12);
   });
 
-  it('begins as both of them were drawn', () => {
+  it('begins as both of them were drawn, burns and all', () => {
     const scene = seen(death(0.5, 0.4), 2);
     const { pose, killer } = dyingAt(scene, 0);
     assert.deepEqual(pose, scene.pose);
     assert.ok(Math.abs(killer.feet[0] - 0.9) < 1e-9);
     assert.equal(killer.yaw, 1);
     assert.equal(killer.going.footfalls, 7.5);
-    assert.deepEqual(killer.being, { state: 'lunging', since: 8500 });
+    assert.deepEqual(killer.being, {
+      state: 'lunging',
+      since: 8500,
+      seed: 11,
+    });
   });
 
   it('is one motion, the being only ever nearer', () => {

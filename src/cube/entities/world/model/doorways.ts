@@ -1,3 +1,5 @@
+import { type Memo, memo } from '@/dice/shared/lib/memo';
+
 import {
   type Along,
   centreEnd,
@@ -13,7 +15,6 @@ import {
   type Wall,
   wallOf,
 } from './maze';
-import { type Memo, memo } from './memo';
 import { type Cell, isRoom } from './room';
 
 /**

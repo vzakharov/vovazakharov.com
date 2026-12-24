@@ -1,8 +1,8 @@
+import { type Memo, memo } from '@/dice/shared/lib/memo';
 import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
 
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
 
-import { type Memo, memo } from './memo';
 import type { Cell } from './room';
 
 const blockKey = roll.key({

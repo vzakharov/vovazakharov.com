@@ -127,7 +127,7 @@ describe('nearby walkers', () => {
     const prior = moved(undefined, { ...source, u: 0.4 }, 0);
     const walking = moved(prior, { ...source, u: 0.6 }, MOVE_MS);
     const below = moved(undefined, { ...source, n: 65 }, 0);
-    const being = { state: 'hunting', since: 0 } as const;
+    const being = { state: 'hunting', since: 0, seed: 1 } as const;
     const avenger = moved(undefined, source, 0, { being });
     const tracks = new Set([walking, below, avenger]);
     const positions = () => [...onFloor(tracks, ear.n, 1.5 * MOVE_MS)];
@@ -186,7 +186,7 @@ describe('nearby walkers', () => {
     assert.ok(Math.abs((((phase - 7) % 2) + 2) % 2) < 1e-9, `${phase}`);
   });
   it('keeps a being’s eyes on the nearest player on its floor', () => {
-    const being = { state: 'hunting', since: 0 } as const;
+    const being = { state: 'hunting', since: 0, seed: 1 } as const;
     const track = moved(undefined, source, 0, { being });
     const near = { ...ear, x: ear.x + 1n };
     const players = new Map([
@@ -207,7 +207,7 @@ describe('nearby walkers', () => {
       ['under', { ...source, n: 65 }],
     ]);
     const eyesOf = (prey: string) => {
-      const being = { state: 'hunting', since: 0, prey } as const;
+      const being = { state: 'hunting', since: 0, seed: 1, prey } as const;
       const avenger = moved(undefined, source, 0, { being });
       return bodyOn(avenger, 0, players).watches;
     };

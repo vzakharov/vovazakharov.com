@@ -28,6 +28,7 @@ import {
   firelightOf,
   type Gait,
   IDLING,
+  type Individual,
   SHOWER_FLOOR,
   showerIn,
   type Someone,
@@ -124,8 +125,9 @@ type Shot = Timed & {
 const NOW = FROM * 1000;
 
 /** `state`, `age` seconds into it at `NOW`. */
-const aged = (state: Being['state'], age: number): Being => ({
+const aged = (state: Being['state'], age: number, seed = 1): Individual => ({
   state,
+  seed,
   since: NOW - age * 1000,
 });
 
@@ -136,7 +138,7 @@ function staged(
   what: string,
   n: number,
   gait: Gait,
-  being: Being | undefined,
+  being: Individual | undefined,
   { away, aside }: Record<'away' | 'aside', number> = FRONT,
   looksAt = 0.24,
 ): Shot {
@@ -197,7 +199,7 @@ function underShower(what: string, age: number, near = 1): Shot {
       yaw,
       scale: 1,
       going: IDLING,
-      being: { state: 'doused', since: instant - age * 1000 },
+      being: { state: 'doused', since: instant - age * 1000, seed: 1 },
       watches: null,
     },
   };
@@ -247,7 +249,15 @@ const phases = (what: string, speed: number, being?: Being['state']) => ({
     return { ...shot, instant: NOW + step * 60 };
   }),
 });
+/** Eight beings after their fires, from the front. */
+const BURNS = {
+  what: 'burns',
+  shots: Array.from({ length: 8 }, (_, seed) =>
+    staged('burns', SERVICE, HUNT, aged('hunting', 9, seed), FRONT, 0.2),
+  ),
+};
 const SHEETS = [
+  BURNS,
   phases('phases-walk', WALK_SPEED),
   phases('phases-run', RUN_SPEED),
   phases('phases-lit', RUN_SPEED, 'lit'),

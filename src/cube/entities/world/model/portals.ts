@@ -1,3 +1,5 @@
+import { type Memo, memo } from '@/dice/shared/lib/memo';
+
 import { ascending, doorwayOf, unbarred } from './doorways';
 import {
   drawBelow,
@@ -11,7 +13,6 @@ import {
   wallOf,
   WIDE_BITS,
 } from './maze';
-import { type Memo, memo } from './memo';
 import {
   hasPortals,
   type Head,

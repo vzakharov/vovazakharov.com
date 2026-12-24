@@ -1,3 +1,5 @@
+import type { Seeded } from '@/kernel/shared/typings';
+
 import { lerp, ramp, smooth } from '@/scene/shared/lib/ease';
 import type { Scaling } from '@/scene/shared/lib/plane';
 
@@ -17,7 +19,7 @@ import {
 } from '@/cube/entities/world';
 import { IDLING, type Someone } from '@/cube/features/happenings';
 
-import { type Caught, offTo } from './visitors';
+import { type Caught, offTo, seedOf } from './visitors';
 
 /** The end of the scene of a death, in seconds from when the mouth is at the eye. */
 export const DYING = {
@@ -80,7 +82,8 @@ type Staging = Posed &
 
 /** A death staged: whatever its scene is read off at any moment. */
 export type DeathScene = Staging &
-  Scaling & {
+  Scaling &
+  Seeded & {
     /** The seconds in which the mouth is at the eye. */
     contact: number;
     /** The way the being is from the eye all along, and how far at first. */
@@ -189,6 +192,8 @@ export function stagedDeath(death: Death, staging: Staging): DeathScene {
     outset,
     slides: [slide(eye.u, pace[0]), slide(eye.v, pace[1])],
     scale,
+    // Whoever comes back to a death never saw whose it was.
+    seed: by?.seed ?? seedOf(`death/${String(death.at)}`),
   };
 }
 
@@ -201,7 +206,7 @@ function nearnessAt({ outset, contact, still }: DeathScene, t: number): number {
 
 /** The being of `scene` before its eye at `pose`, `near` it, `t` seconds in. */
 function killerAt(
-  { by, comesFrom, scale, epochMs: began, still }: DeathScene,
+  { by, comesFrom, scale, seed, epochMs: began, still }: DeathScene,
   { eyeAbove, ...pose }: Pose,
   near: number,
   share: number,
@@ -224,9 +229,10 @@ function killerAt(
     // One nobody saw come stands there till it does.
     being:
       t < 0
-        ? { state: 'hunting', since: began }
+        ? { state: 'hunting', since: began, seed }
         : {
             state: 'lunging',
+            seed,
             since: by === null && !still ? began : (by?.since ?? began - 1000),
           },
     watches: [u + east, eyeAbove, v + south],

@@ -1,4 +1,4 @@
-import type { WithId } from '@/kernel/shared/typings';
+import type { Seeded, WithId } from '@/kernel/shared/typings';
 
 import { clamp01, lerp, ramp } from '@/scene/shared/lib/ease';
 
@@ -23,7 +23,13 @@ import {
   type Spotted,
   type Vec3,
 } from '@/cube/entities/world';
-import type { Afoot, Someone, Swift } from '@/cube/features/happenings';
+import type {
+  Afoot,
+  Individual,
+  Someone,
+  Swift,
+  WithBeing,
+} from '@/cube/features/happenings';
 import { WALK_STRIDE } from '@/cube/features/player';
 import type { Gaited, Living, SoundCue } from '@/cube/features/sound';
 
@@ -33,6 +39,9 @@ import { EARSHOT } from './watching';
 /** Interpolate over one send interval. Steps and room changes go out immediately. */
 export const MOVE_MS = 100;
 const word = pathHash(planted.seed);
+
+/** The seed of all that is the own of the body told of as `id`: its voice, its burns. */
+export const seedOf = (id: string): number => word(id);
 
 export type Visitor = Room & Location;
 
@@ -89,11 +98,11 @@ export type Track = {
   to: Visitor;
   receivedAt: number;
   walked: Walked;
-  being: Being | undefined;
+  being: Individual | undefined;
 };
 
 /** What comes with a move: the footfall it made, counted, and the being it is. */
-type Moving = { being?: Presence['being']; step?: Presence['step'] };
+type Moving = WithBeing & { step?: Presence['step'] };
 
 function between({ from, to, receivedAt }: Track, now: number): Visitor {
   const share = clamp01((now - receivedAt) / MOVE_MS);
@@ -279,12 +288,15 @@ export function bodyOn(
 }
 
 /** A being as it was drawn when its victim's death took it over, `since` when it lunges, where it was seen to. */
-export type Caught = GroundPose & Afoot & { since: number | null };
+export type Caught = GroundPose &
+  Afoot &
+  Partial<Seeded> & { since: number | null };
 
 /** The being `track` follows as it is drawn at `now`, for whatever draws it from there. */
 export function caught(track: Track, now: number): Caught {
   const { yaw, going, being } = bodyOn(track, now);
   const { n, x, y, u, v } = between(track, now);
   const since = being?.state === 'lunging' ? being.since : null;
-  return { n, x, y, u, v, yaw, going, since };
+  const { seed } = being ?? {};
+  return { n, x, y, u, v, yaw, going, since, seed };
 }

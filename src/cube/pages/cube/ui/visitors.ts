@@ -38,6 +38,7 @@ import {
   moved,
   offTo,
   onFloor,
+  seedOf,
   standing,
   type Track,
   type Whoever,
@@ -118,14 +119,15 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
     else doors.set(id, kept);
   };
 
-  const follow = ({ id, pose, step, being }: Presence): void => {
-    swing(id, being?.doors ?? []);
+  const follow = ({ id, pose, step, being: told }: Presence): void => {
+    swing(id, told?.doors ?? []);
     if (pose === null || ear === null) {
       tracks.delete(id);
       return;
     }
     const room = roomAt(pose.room);
     const at = { ...room, ...pose };
+    const being = told && { ...told, seed: seedOf(id) };
     if (isTracked(ear, room, being !== undefined)) {
       const now = performance.now();
       tracks.set(id, moved(tracks.get(id), at, now, { step, being }));
