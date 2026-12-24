@@ -60,3 +60,18 @@ of a worker's script and a stylesheet the server no longer has:
 It had: both files the console names went with the build before.
 
 > small one: when "viewing the matchbox", no need to open it
+
+## 24 December, no door twice
+
+> can mannequins on fire use the same portal twice? I'd rather them not
+
+> same for those who already killed a player
+
+> when I say "same", I mean same door, regardless of where it leads
+
+## 24 December, "your rooms" as a list of saved games
+
+> also: with 12 rooms bought, the rendering of all is visibly laggy. I suggest a
+> list with fixed images on the left, hovering on any shows its bigger preview
+> on the right, moving as they do now. Imagine a "load saved game" dialogue from
+> a usual game
