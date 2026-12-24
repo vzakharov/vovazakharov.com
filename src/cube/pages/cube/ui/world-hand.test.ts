@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { setImmediate } from 'node:timers/promises';
 
-import { arrivedOn, type Find, matchesPriceOf } from '@/cube/entities/world';
+import {
+  arrivedOn,
+  type Find,
+  fineOf,
+  matchesPriceOf,
+  roomKey,
+  type Vec3,
+} from '@/cube/entities/world';
 import { type Aim, type Player, standingAt } from '@/cube/features/player';
 
 import type { MatchesPrompt } from '../lib/matches-prompt';
@@ -35,7 +43,7 @@ function atMatches(link: Partial<WorldLink>, aim = lies('matchbox', 2)) {
     },
   );
   const line = () => {
-    hand.follow(PLAYER, aim);
+    hand.follow(PLAYER, { aim, target: null });
     return shown.at(-1)?.line;
   };
   return {
@@ -85,12 +93,11 @@ describe('worldHand by a matchbox', () => {
     assert.equal(rich.asked() + poor.asked(), 0);
   });
 
-  it('prices the loose matches that fit, and says why where none does', () => {
-    const loose = lies('matches', 3);
+  it('prices a loose match that fits, and says why where none does', () => {
+    const loose = lies('matches', 1);
     const fits = atMatches(holding(RICH, 40, 38), loose);
     assert.deepEqual(fits.line(), { says: 'take' });
-    const price = matchesPriceOf(1, 2);
-    assert.deepEqual(fits.tag(), { on: 'matches', price, count: 2 });
+    assert.deepEqual(fits.tag(), { on: 'match', price: matchesPriceOf(1, 1) });
     for (const [held, why] of [
       [[], 'no-box'],
       [[40, 40], 'full'],
@@ -100,10 +107,61 @@ describe('worldHand by a matchbox', () => {
       assert.equal(none.press(), false);
     }
   });
+
+  it('asks for a find from the press on, by the room it lies in, and offers it no more', async () => {
+    const answer = Promise.withResolvers<null>();
+    const asked: unknown[] = [];
+    const hand = worldHand(
+      {
+        ...NOBODY_SIGNED_IN,
+        ...holding(RICH),
+        ask: async (what) => {
+          asked.push(what);
+          return answer.promise;
+        },
+      },
+      () => {
+        assert.fail('showed something unasked');
+      },
+      () => {
+        assert.fail('asked for an account');
+      },
+    );
+    const aim = lies('matchbox', 2);
+    assert.ok(aim.at === 'find');
+    const { find } = aim;
+    const known = {
+      lyingIn: () => find,
+      settingOf: () => assert.fail('looked for a mannequin'),
+      portalNear: () => null,
+      signOf: () => null,
+    };
+    const lying = () => hand.around(PLAYER, known, 0).find;
+    assert.equal(lying(), find);
+    const taking: Player = {
+      ...PLAYER,
+      pose: { ...PLAYER.pose, x: 1n },
+      found: { find, stage: 'reaching', foundFor: 0, told: null },
+    };
+    const nothing = { aim: null, target: null };
+    hand.follow(taking, nothing);
+    hand.follow(taking, nothing);
+    assert.deepEqual(asked, [
+      { do: 'take', room: roomKey(ROOM), into: undefined },
+    ]);
+    assert.equal(lying(), null);
+    assert.equal(hand.heard(taking).told, null);
+    answer.resolve(null);
+    await setImmediate();
+    assert.equal(hand.heard(taking).told, 'done');
+    assert.equal(lying(), null);
+  });
 });
 
+type InHand = NonNullable<Player['match']>;
+
 /** A match held up. */
-const FRESH = {
+const FRESH: InHand = {
   box: '9/0/1',
   next: null,
   state: 'fresh',
@@ -113,29 +171,35 @@ const FRESH = {
   flickedFor: null,
   handsUp: 1,
   away: false,
-} as const;
+  isEager: false,
+};
 
-/** The line a hand shows with a match `over` a fresh one held up in it, at `aim`. */
-const lineWith = (
-  over: Partial<NonNullable<Player['match']>>,
-  aim: Aim | null = null,
-  isPressed = false,
-) => {
-  let line: unknown = null;
+/** A hand over what `link` says, and all it shows. */
+function handOf(link: Partial<WorldLink>) {
+  const prompts: Array<MatchesPrompt | null> = [];
   const hand = worldHand(
-    { ...NOBODY_SIGNED_IN, ...holding(0, 3, 0) },
+    { ...NOBODY_SIGNED_IN, ...link },
     (prompt) => {
-      line = prompt?.line;
+      prompts.push(prompt);
     },
     () => {
       assert.fail('asked for an account');
     },
   );
+  return { hand, prompts };
+}
+
+/** The line a hand shows with a match `over` a fresh one held up in it, at `aim`. */
+const lineWith = (
+  over: Partial<NonNullable<Player['match']>>,
+  aim: Aim | null = null,
+  target: Vec3 | null = null,
+) => {
+  const { hand, prompts } = handOf(holding(0, 3, 0));
   const match = { ...FRESH, ...over };
   const player = { ...PLAYER, match };
-  if (isPressed) assert.equal(hand.press(aim, player), true);
-  hand.follow(player, aim);
-  return line;
+  hand.follow(player, { aim, target });
+  return prompts.at(-1)?.line ?? null;
 };
 
 describe('worldHand with a match in the hands', () => {
@@ -145,34 +209,49 @@ describe('worldHand with a match in the hands', () => {
     assert.deepEqual(lineWith({ box: '8/0/0' }), { says: 'strike', key: null });
   });
 
-  it('says a box is empty only once a match is asked of it', () => {
-    const empty = { state: 'empty' } as const;
-    assert.deepEqual(lineWith(empty), { says: 'strike', key: '2' });
-    const tried = lineWith(empty, null, true);
-    assert.deepEqual(tried, { says: 'refused', why: 'empty' });
+  it('says how to set a mannequin alight, or that it costs more than there is', () => {
+    const chest: Vec3 = [0.5, 0.2, 0.5];
+    assert.deepEqual(lineWith({}, null, chest), { says: 'short' });
+    assert.deepEqual(lineWith({ state: 'lit' }, null, chest), {
+      says: 'short',
+    });
+    const { hand, prompts } = handOf(holding(fineOf(1), 3));
+    const player = { ...PLAYER, match: FRESH };
+    assert.equal(hand.fire(chest, player), true);
+    assert.equal(hand.fire(null, player), true);
+    hand.follow(player, { aim: null, target: chest });
+    assert.deepEqual(prompts.at(-1), {
+      line: { says: 'light' },
+      tag: { on: 'arson', price: fineOf(1) },
+    });
+    const poor = handOf(holding(fineOf(1) - 1, 3)).hand;
+    assert.equal(poor.fire(chest, player), false);
   });
 
-  it('takes out the box of a key, and tells the hand whether its own is empty', () => {
-    const link = { ...NOBODY_SIGNED_IN, ...holding(0, 3, 0) };
-    const hand = worldHand(
-      link,
-      () => {
-        assert.fail('showed something unasked');
-      },
-      () => {
-        assert.fail('asked for an account');
-      },
-    );
-    hand.slot(2);
-    assert.deepEqual(hand.heard(PLAYER).match, { box: '9/0/1' });
-    hand.slot(3);
+  it('takes out the box of a key, passing the empties by', () => {
+    const { hand } = handOf(holding(0, 3, 0, 7));
+    hand.slot(2, null);
+    assert.deepEqual(hand.heard(PLAYER).match, { box: '9/0/2' });
+    hand.slot(3, null);
     assert.equal(hand.heard(PLAYER).match, null);
-    const having = (box: string): Player => ({
-      ...PLAYER,
-      match: { ...FRESH, box },
-    });
-    assert.equal(hand.heard(having('9/0/0')).isEmpty, false);
-    assert.equal(hand.heard(having('9/0/1')).isEmpty, true);
+    // The box in the hands keeps its key while the last of its matches burns.
+    hand.slot(2, { ...FRESH, state: 'lit' });
+    assert.deepEqual(hand.heard(PLAYER).match, { box: '9/0/1' });
+  });
+
+  it('tells the hands how many are left in their box, and what comes after it', () => {
+    const { hand } = handOf(holding(0, 3, 0, 7));
+    const heardWith = (box: string) => {
+      const { left, successor } = hand.heard({
+        ...PLAYER,
+        match: { ...FRESH, box },
+      });
+      return { left, successor };
+    };
+    assert.deepEqual(heardWith('9/0/0'), { left: 3, successor: '9/0/2' });
+    assert.deepEqual(heardWith('9/0/1'), { left: 0, successor: '9/0/2' });
+    assert.deepEqual(heardWith('9/0/2'), { left: 7, successor: '9/0/0' });
+    assert.equal(heardWith('8/0/0').left, null);
   });
 
   it('says nothing of one on its way out of the hands, or beside a door', () => {

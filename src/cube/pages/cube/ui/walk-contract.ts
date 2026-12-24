@@ -1,10 +1,11 @@
 import type { Held, Signed, SignKind } from '@/cube/entities/world';
-import type { MatchOrder, Said } from '@/cube/features/player';
+import type { MatchOrder, Press, Said } from '@/cube/features/player';
 
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import type { CubeScene } from './cube-scene-contract';
 import type { PillPrompt } from './pill-prompt';
-import type { BoxHooks } from './use-matchboxes';
+import type { WithHeld } from './use-inventory';
+import type { BoxHooks, WithBoxOut } from './use-matchboxes';
 import type { Deathly } from './walk-death';
 
 /**
@@ -14,19 +15,24 @@ import type { Deathly } from './walk-death';
 export type Way = 'wake' | 'climb' | 'gone' | 'run' | 'answer' | 'hang-up';
 
 /**
- * The scene walked, which a button on screen can answer a question in, and the
- * page order a matchbox in.
+ * The scene walked, which a button on screen can answer a question and
+ * do as a key does in, and the page order a matchbox in.
  */
 export type Walk = CubeScene & {
   answer: (said: Said) => void;
+  press: (what: Press) => void;
   order: (order: MatchOrder) => void;
 };
+
+/** What a player has, and which matchbox of it is in their hands. */
+export type Carried = WithHeld & WithBoxOut;
 
 /** What a script shows by itself, which a walk or a key does otherwise. */
 export type Scripted = {
   setPill: (prompt: PillPrompt | null) => void;
   setMatches: (prompt: MatchesPrompt | null) => void;
   openInventory: (held: Held | null) => void;
+  carry: (carried: Carried) => void;
 };
 
 /**

@@ -5,19 +5,19 @@ import './mantine-sheets';
 import { Button, MantineProvider, Modal, Stack, Text } from '@mantine/core';
 
 import { fillSlots } from '@/kernel/shared/i18n';
+import { cx } from '@/kernel/shared/lib/class-names';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Matchbox } from '@/cube/shared/backend-protocol';
 import type { MatchOrder } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
-import { slotKeyAt } from '../lib/slots';
+import { laidOut, slotKeyOf } from '../lib/slots';
 import { Cubles, type CublesDialog } from './cubles-mark';
 import { MatchboxLabel } from './matchbox-label';
 import classes from './matchboxes.module.scss';
 import { Sins, type WithSins } from './sins';
-import type { WithHeld } from './use-inventory';
-import type { WithBoxOut } from './use-matchboxes';
+import type { Carried } from './walk-contract';
 
 /** Hears what is to become of a matchbox. */
 type Ordering = { onOrder: (order: MatchOrder) => void };
@@ -39,43 +39,44 @@ function Kept({
   onOrder,
 }: KeptProps) {
   const { none, one, left, takeOut, putBack } = copy;
-  const count =
-    matches === 0
-      ? none
-      : matches === 1
-        ? one
-        : fillSlots(left, { left: matches });
+  const isEmpty = matches === 0;
+  const count = isEmpty
+    ? none
+    : matches === 1
+      ? one
+      : fillSlots(left, { left: matches });
   return (
-    <li className={classes['kept']}>
+    <li className={cx(classes['kept'], isEmpty && classes['keptEmpty'])}>
       <MatchboxLabel foundIn={room} className={classes['label']} />
       <div className={classes['keptLine']}>
-        <Text size="sm" {...(matches === 0 && { c: 'dimmed' })}>
+        <Text size="sm" {...(isEmpty && { c: 'dimmed' })}>
           {count}
         </Text>
         {slot !== null && <kbd className={classes['keptKey']}>{slot}</kbd>}
       </div>
-      <Button
-        size="xs"
-        variant={isOut ? 'filled' : 'default'}
-        onClick={() => {
-          onOrder(isOut ? 'away' : { box: room });
-        }}
-      >
-        {isOut ? putBack : takeOut}
-      </Button>
+      {(isOut || !isEmpty) && (
+        <Button
+          size="xs"
+          variant={isOut ? 'filled' : 'default'}
+          onClick={() => {
+            onOrder(isOut ? 'away' : { box: room });
+          }}
+        >
+          {isOut ? putBack : takeOut}
+        </Button>
+      )}
     </li>
   );
 }
 
 type InventoryProps = CublesDialog &
-  WithHeld &
-  WithBoxOut &
+  Carried &
   WithSins &
   Ordering & {
     copy: (typeof COPY)['inventory'];
   };
 
-/** What the player carries: every matchbox they found, with how many matches are in it, and their cubles. */
+/** What the player carries: every matchbox they found, with how many matches are in it, the empty ones last, and their cubles. */
 export function Inventory({
   opened,
   held,
@@ -105,11 +106,11 @@ export function Inventory({
                 <Text>{empty}</Text>
               ) : (
                 <ol className={classes['album']}>
-                  {held.matchboxes.map((box, i) => (
+                  {laidOut(held.matchboxes, out).map((box) => (
                     <Kept
                       key={box.room}
                       {...{ box, onOrder }}
-                      slot={slotKeyAt(i)}
+                      slot={slotKeyOf(held.matchboxes, box.room, out)}
                       isOut={box.room === out}
                       copy={matchbox}
                     />

@@ -4,7 +4,7 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { cx } from '@/kernel/shared/lib/class-names';
 
 import type COPY from '../config/messages/en.json';
-import type { Line, PuttingAway, Tag, Tagged } from '../lib/matches-prompt';
+import type { Line, PuttingAway, Tagged } from '../lib/matches-prompt';
 import classes from './cube.module.scss';
 import { Cubles, type WithCubles } from './cubles-mark';
 
@@ -28,13 +28,6 @@ export function matchesLine(
   return fillSlots(copy[line.says], { away: away(name) });
 }
 
-/** What `tag` is for. */
-function tagged(tag: Tag, { tags }: MatchesCopy): ReactNode {
-  if (tag.on !== 'matches') return tags[tag.on];
-  const { count } = tag;
-  return count === 1 ? tags.match : fillSlots(tags.matches, { count });
-}
-
 type PriceTagProps = WithCubles & Tagged & { copy: MatchesCopy };
 
 /**
@@ -48,7 +41,7 @@ export function PriceTag({ tag, copy, cubles }: PriceTagProps) {
       className={cx(classes['tag'], isSin && classes['charred'])}
       aria-live="polite"
     >
-      {tagged(tag, copy)} <Cubles sum={tag.price} label={cubles} />
+      {copy.tags[tag.on]} <Cubles sum={tag.price} label={cubles} />
       {isSin && <span className={classes['sin']}> {copy.sin}</span>}
     </p>
   );

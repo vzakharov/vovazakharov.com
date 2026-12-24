@@ -11,9 +11,14 @@ import {
 } from '@/cube/entities/world';
 
 import type { InHand } from '../../body';
-import { EYE_HEIGHT, standingAt, type Ways } from '../../body/index.test-only';
+import {
+  EYE_HEIGHT,
+  standingAt,
+  takenOut,
+  type Ways,
+} from '../../body/index.test-only';
 import { FRAME, use } from '../../play.test-kit';
-import { aimFor, aimOf, NONE_AROUND, type Pressable } from './aim';
+import { aimFor, aimOf, NONE_AROUND, type Pressable, targetOf } from './aim';
 import { play } from './play';
 
 /** The east wall of floor 3's room (1, 2), a door. */
@@ -101,34 +106,43 @@ describe('aimFor', () => {
     at: spot,
     yaw: 0,
     as: 'matches',
-    matches: 2,
+    matches: 1,
   };
-  const held: InHand = {
-    box: '9/0/1',
-    next: null,
-    state: 'fresh',
-    stateFor: 1,
-    caughtFor: 0,
-    burnt: 0,
-    flickedFor: null,
-    handsUp: 1,
-    away: false,
-  };
+  const held: InHand = { ...takenOut('9/0/1'), handsUp: 1 };
+  const lit: InHand = { ...held, state: 'lit' };
   const around: Pressable = { ...NONE_AROUND, shelf: null };
 
-  it('takes a find with a box out, until its match is struck', () => {
-    const found = { ...around, find };
-    for (const match of [null, held, { ...held, state: 'empty' } as const]) {
-      assert.equal(aimFor({ pose, match }, found)?.at, 'find');
+  it('takes a find and answers a phone whatever is in the hands, a lit match too', () => {
+    for (const match of [null, held, lit]) {
+      const body = { pose, match };
+      assert.equal(aimFor(body, { ...around, find })?.at, 'find');
+      assert.equal(aimFor(body, { ...around, phone: spot })?.at, 'phone');
     }
-    const match = { ...held, state: 'lit' } as const;
-    assert.equal(aimFor({ pose, match }, found), null);
   });
 
-  it('leaves a ringing phone to a body with nothing in its hands', () => {
-    const rung = { ...around, phone: spot };
-    assert.equal(aimFor({ pose, match: null }, rung)?.at, 'phone');
-    assert.equal(aimFor({ pose, match: held }, rung), null);
+  it('leaves a find by a mannequin alone while a match is to be put to them', () => {
+    const both = { ...around, find, chest: spot };
+    assert.equal(aimFor({ pose, match: lit }, both), null);
+    assert.equal(aimFor({ pose, match: null }, both)?.at, 'find');
+  });
+});
+
+describe('targetOf', () => {
+  const pose = at(0.35, 0.3, 0);
+  const chest = [0.5, 0.2, 0.3] as const;
+  const held: InHand = { ...takenOut('9/0/1'), handsUp: 1 };
+
+  it('is a mannequin within reach, for a match lit or ready to be', () => {
+    assert.equal(targetOf({ pose, match: held }, { chest }), chest);
+    const match = { ...held, state: 'lit' } as const;
+    assert.equal(targetOf({ pose, match }, { chest }), chest);
+    assert.equal(targetOf({ pose: at(0.2, 0.3, 0), match }, { chest }), null);
+  });
+
+  it('is nothing with no match, or one not held up yet', () => {
+    assert.equal(targetOf({ pose, match: null }, { chest }), null);
+    const match = { ...held, handsUp: 0.5 };
+    assert.equal(targetOf({ pose, match }, { chest }), null);
   });
 });
 

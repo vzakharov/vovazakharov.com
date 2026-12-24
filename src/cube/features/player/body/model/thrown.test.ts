@@ -5,21 +5,19 @@ import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import type { Walls } from '@/cube/entities/world';
 
 import type { Cue } from './cue';
-import type { InHand } from './match';
+import { type InHand, takenOut } from './match';
 import { flightOf, letGoOf, type Thrown, thrownAfter } from './thrown';
 
 const FRAME = 1 / 60;
 
 const lit: InHand = {
-  box: '4/1/1',
-  next: null,
+  ...takenOut('4/1/1'),
   state: 'lit',
   stateFor: 2,
   caughtFor: 2,
   burnt: 0.3,
   flickedFor: 0.25,
   handsUp: 1,
-  away: false,
 };
 
 const standing = {

@@ -1,0 +1,31 @@
+.hands {
+  position: fixed;
+  right: 20px;
+
+  // Over the map's corner.
+  bottom: 196px;
+}
+
+.fire {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 45%);
+  color: #ffb45a;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+
+  &:active {
+    background: rgb(255 150 60 / 45%);
+  }
+
+  svg {
+    width: 34px;
+    height: 34px;
+  }
+}

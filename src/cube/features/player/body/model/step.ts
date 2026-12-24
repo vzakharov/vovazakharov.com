@@ -50,12 +50,15 @@ export type Touched = {
 /**
  * What the page has for a frame: `told`, the world's answer to what the hands
  * ask of it, and `match`, what becomes of the matchbox in them, each null while
- * nothing is said; and whether that box `isEmpty`.
+ * nothing is said; how many matches are `left` in that box, null where nobody
+ * says; and its `successor`, the box to come up in its place once it is empty,
+ * null where there is none.
  */
 export type Answered = {
   told: Told | null;
   match: MatchOrder | null;
-  isEmpty: boolean;
+  left: number | null;
+  successor: string | null;
 };
 
 /**
@@ -65,14 +68,15 @@ export type Answered = {
  * their rates over the frame; `yawBy` and `elevationBy` are radians to add to
  * the pose's this frame, whatever its length; `running` quickens the body's
  * walk to a run, indoors and out; `use` is whether what is in reach — a pill,
- * a sign — was asked for since the last frame, `answer` what was said to a
- * question since then, `slot` the matchbox asked for by its key, from 1, and
+ * a sign — was asked for since the last frame, `fire` whether what is in the
+ * hands was set off since then, `answer` what was said to a question, `slot` the matchbox asked for by its key, from 1, and
  * `goTo` the floor asked for by its number, each null when none was.
  */
 export type Input = Touched &
   Answered & {
     turnKeys: number;
     tiltKeys: number;
+    fire: boolean;
     answer: Said | null;
     slot: number | null;
     goTo: number | null;
@@ -88,12 +92,14 @@ export const STILL: Input = {
   elevationBy: 0,
   running: false,
   use: false,
+  fire: false,
   answer: null,
   slot: null,
   goTo: null,
   told: null,
   match: null,
-  isEmpty: false,
+  left: null,
+  successor: null,
 };
 
 const clamp = (value: number, bound: number): number =>

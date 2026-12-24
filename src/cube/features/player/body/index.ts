@@ -1,4 +1,4 @@
-export { canTouch, footAt } from './model/arm';
+export { ARM_REACH, bearing, canTouch, footAt } from './model/arm';
 export { radiusAt } from './model/body';
 export { type Cue, type Cued, NO_CUES } from './model/cue';
 export {
@@ -14,6 +14,7 @@ export {
   type Ways,
 } from './model/door';
 export { rise } from './model/ease';
+export { type Found, foundAfter, foundOf, reachedFor } from './model/found';
 export { plantedHoled, plantedHoledOf } from './model/holed';
 export { lighting, outOf, putTo } from './model/lighting';
 export { gazeOf, glimpse, type Look, spanOf } from './model/look';
@@ -24,7 +25,7 @@ export {
   flickOf,
   type InHand,
   isBurning,
-  isHeldUp,
+  isReady,
   isUnstruck,
   matchAfter,
   strokeOf,
@@ -43,7 +44,6 @@ export {
   takenOf,
   type Taking,
 } from './model/player';
-export { foundOf, pocketing, reachForFind } from './model/pocket';
 export { canPress } from './model/press';
 export {
   type Answered,

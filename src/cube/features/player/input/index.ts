@@ -1,1 +1,1 @@
-export { bindInput } from './ui/input';
+export { bindInput, type Press } from './ui/input';

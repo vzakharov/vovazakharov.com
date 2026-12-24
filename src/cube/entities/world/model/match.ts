@@ -34,29 +34,12 @@ export const burningAt = (
   burnt: number,
 ): Vec3 => plus(tail, scaled(pointing, wholeTo(burnt) * side));
 
-/** How far apart loose matches lie, and how much further round each points than the last. */
-const SCATTER = { apart: 0.0034, turned: 0.13 };
-
-/** `count` loose matches found at `lying`, side by side where a matchbox would lie. */
-export const matchesAt = (
-  { at: [x, y, z], yaw }: Lying,
-  count: number,
-): MatchAt[] =>
-  Array.from({ length: count }, (_, i) => {
-    const off = i - (count - 1) / 2;
-    const aside = off * SCATTER.apart;
-    const turn = yaw + off * SCATTER.turned;
-    const along: Vec3 = [Math.cos(turn), 0, Math.sin(turn)];
-    const middle: Vec3 = [
-      x - aside * Math.sin(yaw),
-      y + MATCH.head / 2,
-      z + aside * Math.cos(yaw),
-    ];
-    return {
-      tail: minus(middle, scaled(along, MATCH.long / 2)),
-      pointing: along,
-    };
-  });
+/** A loose match found at `lying`, where a matchbox would lie. */
+export function looseAt({ at: [x, y, z], yaw }: Lying): MatchAt {
+  const pointing: Vec3 = [Math.cos(yaw), 0, Math.sin(yaw)];
+  const middle: Vec3 = [x, y + MATCH.head / 2, z];
+  return { tail: minus(middle, scaled(pointing, MATCH.long / 2)), pointing };
+}
 
 /**
  * A match's quads in a frame where a room side is `side` long, `burnt` of the

@@ -33,6 +33,7 @@
 }
 
 .slot {
+  position: relative;
   width: 84px;
   min-width: 0;
   opacity: 0.8;
@@ -54,6 +55,33 @@
     600 13px / 1.2 system-ui,
     sans-serif;
   text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+}
+
+// How many matches are in it, over a corner of whatever its label shows.
+.slotCount {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 22px;
+  padding: 0 6px;
+  border: 1px solid rgb(255 255 255 / 80%);
+  border-radius: 11px;
+  background: rgb(0 0 0 / 82%);
+  color: #fff;
+  font:
+    700 12px / 20px system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+
+  // Nine boxes across a phone are too small to give up a corner that big.
+  @media (width <= 600px) {
+    top: -8px;
+    right: -5px;
+    min-width: 16px;
+    padding: 0 3px;
+    font-size: 10px;
+    line-height: 14px;
+  }
 }
 
 @keyframes row-told {
@@ -81,6 +109,11 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+// An empty box, among those with matches in them.
+.keptEmpty .label {
+  opacity: 0.45;
 }
 
 .keptLine {

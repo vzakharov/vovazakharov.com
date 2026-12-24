@@ -20,10 +20,10 @@ import {
   isSameWall,
   isViewers,
   landingsSeen,
+  looseAt,
   type Lots,
   lyingAt,
   matchboxQuads,
-  matchesAt,
   matchQuads,
   maze,
   mazeDoored,
@@ -182,9 +182,7 @@ const pastWall = (far: Facing, quads: readonly Quad[]): Quad[] =>
 const lyingQuads = (find: Find): Quad[] =>
   find.as === 'matchbox'
     ? matchboxQuads(lyingAt(find), 1, find.room, labelOf(roomKey(find.room)))
-    : matchesAt(find, find.matches).flatMap((match) =>
-        matchQuads(match, 1, find.room),
-      );
+    : matchQuads(looseAt(find), 1, find.room);
 
 /**
  * The mesh for an eye at `pose`, seeing through the door `opened` as its

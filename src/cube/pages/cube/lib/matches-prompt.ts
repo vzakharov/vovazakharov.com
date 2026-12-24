@@ -6,8 +6,7 @@ import type { Priced } from './figures';
 export type Refusal = Denial | 'away';
 
 /** A price tag: what a press would charge for, and how much. */
-export type Tag = Priced &
-  ({ on: 'matchbox' | 'arson' } | { on: 'matches'; count: number });
+export type Tag = Priced & { on: 'matchbox' | 'match' | 'arson' };
 
 export type Tagged = { tag: Tag };
 
