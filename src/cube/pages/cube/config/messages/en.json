@@ -130,7 +130,7 @@
     "signIn": "Sign in"
   },
   "account": {
-    "sins": "Sins to atone: {sins}",
+    "sins": "Sins to atone for: {sins}",
     "titleIn": "Your account",
     "titleOut": "Your account in the cube",
     "why": "Sign in to keep what you change in the world.",
