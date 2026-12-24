@@ -27,9 +27,10 @@ leaves it writing sentences, and the same crowd, giving as many lessons,
 ruins it by picking evenly from the four likeliest words. When only the
 winner of each word teaches, the model stays healthy either way. The
 road to a word hardly fills up as the model learns the word. Collisions
-slow down a crowd, but not a team that sees the traffic. The figures
-read in gray as well as in color, and the conversations the paper came
-out of are published beside it.
+slow down a crowd, but not a team that sees the traffic. The paper ends
+by asking how the network could resist by rules of its own, and whether
+racers could make the model better. The conversations it came out of
+are published beside it.
 
 Two papers now share a preamble, plot style and table code, under
 research/shared, and vet checks every paper's tables against its log. A
