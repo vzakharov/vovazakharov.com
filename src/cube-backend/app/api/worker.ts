@@ -2,11 +2,13 @@ import type {
   DurableObjectNamespace,
   Response as WorkerResponse,
 } from '@cloudflare/workers-types/index.ts';
-import { z } from 'zod';
+
+import { SECRET } from '@/backend/shared/auth';
+import { socketRefusal } from '@/backend/shared/http';
+import { logger, rayOf } from '@/backend/shared/log';
 
 import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
 
-import { logger, rayOf } from '@/cube-backend/shared/log';
 import { durableAccounts } from '@/cube-backend/entities/account';
 
 import { answer, ORIGINS } from './answer';
@@ -18,31 +20,22 @@ type Env = {
   CUBE_SECRET: string;
 };
 
-/**
- * S as the deploy put it. Checked, because an absent secret would key every
- * ID with the text "undefined", which anyone can guess.
- */
-const SECRET = z.string().min(32);
-
 export const worker = {
   fetch: async (
     request: Request,
     env: Env,
   ): Promise<Response | WorkerResponse> => {
     if (new URL(request.url).pathname === PRESENCE_SOCKET.path) {
-      if (!ORIGINS.has(request.headers.get('Origin') ?? ''))
-        return new Response(null, { status: 403 });
-      if (
-        request.method !== 'GET' ||
-        request.headers.get('Upgrade')?.toLowerCase() !== 'websocket'
-      )
-        return new Response(null, { status: 426 });
+      const status = socketRefusal(request, ORIGINS);
+      if (status !== undefined) return new Response(null, { status });
       return env.LIVE.getByName('cube').fetch(request.url, {
         headers: [...request.headers],
       });
     }
     const ray = rayOf(request);
     return answer(request, {
+      // Checked, because an absent secret would key every ID with the text
+      // "undefined", which anyone can guess.
       secret: SECRET.parse(env.CUBE_SECRET),
       ask: durableAccounts(env.ACCOUNT, ray),
       now: new Date(),
