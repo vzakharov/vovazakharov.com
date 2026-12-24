@@ -9,7 +9,19 @@
     "responses": 11,
     "costUsd": 1.4733298
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-24T09:07:54.597Z",
+    "subjectLine": "chore: find the lead session alive, and leave the branch to it",
+    "parts": [
+      {
+        "hours": 0.1,
+        "grade": "senior",
+        "role": "producer",
+        "comment": "Telling whether the run's lead still works, so that two never push to one branch, takes whoever runs the team a few minutes of looking."
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "end_turn",
     "endedOn": null,
