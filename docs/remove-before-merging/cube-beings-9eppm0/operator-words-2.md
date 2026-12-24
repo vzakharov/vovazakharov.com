@@ -290,3 +290,13 @@ wall by itself with an orange doorway in it, and no room on either side.)
 > oh, and what currently happens if a buy a room at a moment a hunting avenger is
 > within that room (say, it follows me, I stop at the far side of the room so it
 > can't attack, it approaches within that room, I buy it)?
+
+> > On your copy: "welcome / your friends at cubeworks" reads as an order to
+> > welcome your friends
+>
+> I meant "your friends" as a signature, you know?
+>
+> > The tax will be 20 cubles from floor 10 down.
+>
+> hm, I'm not sure we want "from floor 10 down" (i.e. appreciation for top floors)
+> to apply in this case, neither for traveling to said rooms, wdyt?
