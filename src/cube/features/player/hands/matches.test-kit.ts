@@ -15,7 +15,7 @@ import {
 import { type Around, NONE_AROUND, play } from '../play';
 import { allOpen, fire, FRAME, room, use } from '../play.test-kit';
 
-const chest: Vec3 = [0.35, 0.235, 0.5];
+const chest: Vec3 = [0.35, 0.27, 0.5];
 
 export const beside = standingAt({
   ...room,

@@ -216,6 +216,16 @@ describe('lighting a mannequin', () => {
     }
   });
 
+  it('turns the eyes to it all but level, the flame held out before them', () => {
+    const played = acted(withMannequin, () => ({ told: 'done' }), held, fire);
+    const degreesDown = played.map(
+      ({ pose }) => ((held.pose.elevation - pose.elevation) * 180) / Math.PI,
+    );
+    assert.ok(Math.max(...degreesDown) > 0.5);
+    assert.ok(Math.max(...degreesDown) < 4);
+    assert.ok(Math.abs(lastOf(played).pose.yaw - Math.PI) < 0.2);
+  });
+
   it('is given up where the world has no such match', () => {
     const played = acted(
       withMannequin,

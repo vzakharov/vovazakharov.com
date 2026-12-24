@@ -43,7 +43,7 @@ describe('mannequinMet', () => {
       });
     });
     // From half the body's depth, less its lean, to an arm held straight out.
-    assert.ok(Math.min(...offs) > 0.012, String(Math.min(...offs)));
+    assert.ok(Math.min(...offs) > 0.01, String(Math.min(...offs)));
     assert.ok(Math.max(...offs) < 0.22, String(Math.max(...offs)));
     assert.ok(Math.max(...offs) > 0.05, 'farther out side-on');
   });

@@ -16,6 +16,12 @@ const CARRY_TIME = 0.6;
 /** Seconds the flame is held to the mannequin at the least, answered or not. */
 const HELD_TO = 0.5;
 
+/**
+ * The share of the way down to the flame that the eyes follow it: it is held
+ * out before them, and the face over it stays in sight.
+ */
+const DIPS = 0.1;
+
 /** How far short of the mannequin the flame is held, in room sides. */
 const SHORT = 0.008;
 
@@ -28,6 +34,7 @@ export function putTo(player: Player, chest: Vec3): Lighting {
   const { yaw: way } = bearing(pose, footAt(chest));
   const to = minus(chest, times([Math.cos(way), 0, Math.sin(way)], SHORT));
   const { yaw, elevation } = pose;
+  const flame = gazeAt(pose, to);
   return {
     ...player,
     act: {
@@ -36,7 +43,10 @@ export function putTo(player: Player, chest: Vec3): Lighting {
       actFor: 0,
       yaw,
       elevation,
-      aim: gazeAt(pose, to),
+      aim: {
+        ...gazeBetween({ yaw, elevation }, flame, DIPS),
+        ...pick(flame, 'yaw'),
+      },
       to,
       caught: false,
     },

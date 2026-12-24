@@ -15,8 +15,11 @@ import { mannequin, mannequinFeet, type OnStand, onStand } from './figures';
 import { lightableIn, mannequinIn } from './schedule';
 import type { Staged } from './staging';
 
-/** How high on a mannequin a hand is put, in room sides. */
-const CHEST = 0.235;
+/**
+ * How high on a mannequin a hand is put, in room sides: right under its neck,
+ * where whoever looks it in the face sees the hand.
+ */
+const CHEST = 0.27;
 
 /**
  * The share of the way from `from` to `to` at which it goes in through
