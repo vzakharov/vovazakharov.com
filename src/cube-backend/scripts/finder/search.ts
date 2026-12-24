@@ -20,8 +20,8 @@ import {
 } from '@/cube/entities/world';
 import { findIn } from '@/cube/features/decor';
 import {
+  lightableIn,
   mannequinFeet,
-  mannequinIn,
   SHOWER_FLOOR,
 } from '@/cube/features/happenings';
 
@@ -175,7 +175,7 @@ const walledRound = ({ looks }: Senses, room: Room): Setting => ({
 /** The act by which a mannequin stands in `setting`'s room at `now`, and will while somebody comes to light it. */
 function standingIn(setting: Setting, now: number): Stood['plan'] | null {
   const { n } = setting.room;
-  const plan = mannequinIn(setting, n, now, UNALTERED.mannequins);
+  const plan = lightableIn(setting, n, now, UNALTERED.mannequins);
   return plan !== null && plan.sinceEpoch + plan.lastsFor > now + LEFT
     ? plan
     : null;

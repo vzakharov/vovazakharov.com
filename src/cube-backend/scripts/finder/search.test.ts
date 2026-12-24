@@ -13,8 +13,8 @@ import {
 } from '@/cube/entities/world';
 import { findIn } from '@/cube/features/decor';
 import {
+  lightableIn,
   mannequinFeet,
-  mannequinIn,
   SHOWER_FLOOR,
   showerIn,
 } from '@/cube/features/happenings';
@@ -96,7 +96,7 @@ assert.ok(found, 'a room is found');
 const { room, as, matches, from, to, run, address } = found;
 const setting = settingOf(senses.walls, senses.looks, room, null);
 const standing = (at: number) =>
-  mannequinIn(setting, room.n, at, UNALTERED.mannequins);
+  lightableIn(setting, room.n, at, UNALTERED.mannequins);
 
 describe('searched', () => {
   it('returns a room with the find it names', () => {

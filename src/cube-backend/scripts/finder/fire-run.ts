@@ -7,8 +7,8 @@ import {
   roomKey,
 } from '@/cube/entities/world';
 import {
+  type lightableIn,
   mannequinFeet,
-  type mannequinIn,
   mannequinYaw,
   POINTS_WITHIN,
   SHOWER_FLOOR,
@@ -26,7 +26,7 @@ export type Senses = ReturnType<typeof sensed>;
 
 /** A mannequin on its stand: its room, and the act it is there by. */
 export type Stood = InRoomOf & {
-  plan: NonNullable<ReturnType<typeof mannequinIn>>;
+  plan: NonNullable<ReturnType<typeof lightableIn>>;
 };
 
 /** What a fire comes to: the seconds from the match to the portal, and from there to the water. */

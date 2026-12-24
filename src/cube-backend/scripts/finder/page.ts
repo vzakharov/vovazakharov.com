@@ -181,9 +181,20 @@ async function ask(worker: Worker): Promise<void> {
   worker.postMessage(asked, []);
 }
 
+/** A worker with the search's code; null, and the page says so, where the browser refuses one. */
+function started(): Worker | null {
+  try {
+    return new Worker(searchUrl);
+  } catch (error) {
+    broke(asError(error).message);
+    return null;
+  }
+}
+
 function look(): void {
   if (search !== null) return;
-  const worker = new Worker(searchUrl);
+  const worker = started();
+  if (worker === null) return;
   const failed = (error: unknown): void => {
     if (search?.worker === worker) broke(asError(error).message);
   };
