@@ -1,8 +1,3 @@
-/**
- * What becomes of a Chromium that hangs, against a stand-in that takes SIGTERM
- * the way headless Chromium does: by exiting 0.
- */
-
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -22,7 +17,10 @@ import { runHeadless } from './headless-run.ts';
 /** Roomy for a stand-in that finishes, on a machine running every other check beside it. */
 const LIMIT_MS = 1000;
 
-/** Polls in short sleeps, so the shell reaches its trap rather than sitting out one long child. */
+/**
+ * Exits 0 on SIGTERM, as headless Chromium does. The sleeps are short because
+ * the shell reaches its trap only between them.
+ */
 const HANG = "trap 'exit 0' TERM\nwhile :; do sleep 0.02; done";
 
 const TIMED_OUT =

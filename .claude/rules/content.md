@@ -292,11 +292,11 @@ collections' documents; the rest is held by reading.
 - **Every asset a document points at lives under `assets/`, never off-site.** A
   `github.com/user-attachments/…` URL is what a drag-and-drop into an issue
   leaves behind, and it holds up in a browser — but the PDF run's Chromium
-  resolves no host but the one it prints from, so that one silent server cannot
-  hang a print, and an image from anywhere else becomes a broken-image icon in a
-  PDF the run still exits 0 on. Self-hosting also buys the typable URL the trap
-  above wants. `scripts/export-github-item.py`'s fetch ladder downloads an
-  attachment the agent proxy refuses, by falling back to a direct connection.
+  resolves no host but the one it prints from, so an image from anywhere else
+  becomes a broken-image icon in a PDF the run still exits 0 on. Self-hosting
+  also buys the typable URL the trap above wants.
+  `scripts/export-github-item.py`'s fetch ladder downloads an attachment the
+  agent proxy refuses, by falling back to a direct connection.
 - **A tall image is capped twice, and for the same reason each time.** Scaled to
   the column, a portrait screenshot outgrows the page box, and a replaced
   element does not paginate — so uncapped it prints straight through the

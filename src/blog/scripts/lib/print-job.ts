@@ -116,7 +116,7 @@ const SEAL_SOURCES = (() => {
     : [path.relative(REPO_ROOT, path.join(PUBLIC_DIR, seal.path))];
 })();
 
-/** How long one print gets, the route's first compile included. */
+/** How long one try at a print gets, the route's first compile included. */
 const PRINT_TIMEOUT_MS = 60_000;
 
 /**
@@ -279,9 +279,9 @@ async function printRoute(
       '--no-pdf-header-footer',
       // Without it the print can fire before the page's images have painted.
       '--virtual-time-budget=20000',
-      // The print waits for every request the page makes, so a host that takes
-      // the connection and never answers would hold it to the limit. Every page
-      // names one, the analytics tracker's, and nothing that prints is off-site.
+      // The print waits for every request the page makes, the analytics
+      // tracker's included, so a host that never answers would hang it. Nothing
+      // that prints comes from off-site.
       `--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE ${new URL(origin).hostname}`,
       `--print-to-pdf=${outputPath}`,
       `${origin}${route}`,

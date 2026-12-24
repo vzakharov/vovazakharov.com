@@ -1,11 +1,3 @@
-/**
- * One headless Chromium, run to completion inside a time limit.
- *
- * **A Chromium stopped at its limit exits 0**, because it takes `execFile`'s
- * SIGTERM as a request to shut down cleanly. The exit code therefore reads as a
- * finished run, and only `child.killed` tells a hang from one.
- */
-
 /* eslint-disable no-console -- the calling script's output is its interface,
    and a retried hang is what a human reads a green run's log for. The rule
    stays `error` in the app, where a stray log ships to a user. */
@@ -17,7 +9,7 @@ import { asError, errorClass } from '@/kernel/shared/lib/error-class';
 type HeadlessRun = {
   chromium: string;
   args: string[];
-  /** What the run is doing, as its failure opens: `Printing /cv/cto/en`. */
+  /** Opens the timeout's message: `Printing /cv/cto/en`. */
   task: string;
   limitMs: number;
 };
@@ -28,10 +20,9 @@ const OUTPUT_LIMIT = 8 * 1024 * 1024;
 const HeadlessTimeoutError = errorClass('HeadlessTimeoutError');
 
 /**
- * Its output is buffered rather than inherited: several runs share this stdout,
- * and interleaved chatter names no page. A failure carries the whole command
- * line, the page's URL included, so the buffer is worth reading only when there
- * is one.
+ * Chromium's output is buffered rather than inherited, because several runs
+ * share this stdout and interleaved chatter names no page. A failed exit's
+ * message carries its stderr, under the command line with the page's URL.
  */
 async function attempt({
   chromium,
@@ -45,7 +36,9 @@ async function attempt({
       args,
       { timeout: limitMs, maxBuffer: OUTPUT_LIMIT },
       (error) => {
-        // Overflowing the buffer kills the child too, under a code of its own.
+        // Chromium takes the limit's SIGTERM as a request to quit and exits 0,
+        // so only `killed` tells a hang from a finished run. Overflowing the
+        // buffer kills it too, under a code of its own.
         if (
           child.killed &&
           error?.code !== 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER'
@@ -71,8 +64,8 @@ async function attempt({
 }
 
 /**
- * Runs Chromium, and once more if it hangs. Only a hang earns the second try,
- * and a second hang rejects: any other failure would fail the same way again.
+ * Runs Chromium to completion, and once more if it hangs past `limitMs`. Any
+ * other failure would only repeat itself, so it rejects at once.
  */
 export async function runHeadless(run: HeadlessRun): Promise<void> {
   try {
