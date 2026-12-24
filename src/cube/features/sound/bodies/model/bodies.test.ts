@@ -198,7 +198,7 @@ describe('bodiesHeard', () => {
     assert.equal(walkedTo(90) - already, 3, 'one lost and found has not run');
   });
 
-  it('hushes the room for a hunter in it and for nobody else', () => {
+  it('hushes the room for an avenger in it and for nobody else', () => {
     const { hushes, following } = noted();
     const { hear } = standing(following);
     hear({ beings: [being('hunting', 0.5)], showers: [] }, T);

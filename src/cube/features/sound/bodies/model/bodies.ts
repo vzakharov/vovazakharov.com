@@ -340,10 +340,10 @@ export function bodiesHeard({ follow, hush }: Following, cries: Cries): Bodies {
       const share = sharedBy(near.beings);
       for (const body of near.beings) hearBeing(body, share, nowMs);
       for (const shower of near.showers) hearShower(shower, nowMs);
-      const hunters = near.beings.filter(
+      const avengers = near.beings.filter(
         ({ being: { state } }) => state === 'hunting' || state === 'lunging',
       );
-      hush(Math.min(1, ...hunters.map(({ from }) => hushAt(from))));
+      hush(Math.min(1, ...avengers.map(({ from }) => hushAt(from))));
     },
     dispose: () => {
       sounds.stop();

@@ -26,28 +26,24 @@ import {
 } from '@/cube/entities/world';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 
+import { FROM, once, say } from './lib/rehearsal-cues';
+import { newsOf } from './lib/rehearsal-heard';
 import { eyeBy, forSaleAmong, settingsOf } from './lib/rehearsal-places';
 import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
 
 import { flag } from '@/kernel/scripts/lib/argv';
-import { poll } from '@/kernel/scripts/lib/poll';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
 const FRAMES = path.resolve(
   flag('out') ?? path.join(REPO_ROOT, 'tmp/cube/rooms'),
 );
-const FROM = Date.UTC(2026, 11, 23, 12);
 
 /** When the list is opened over the walk. */
 const LISTED = FROM + 300_000;
 
 /** How high a sign's middle hangs, in room sides. */
 const SIGN_AT = 0.3;
-
-const say = (line: string): void => {
-  process.stdout.write(`${line}\n`);
-};
 
 /** Whether a mannequin stands in `setting` while the list is open, where a picture of the room shows it. */
 function isStaffed(setting: Setting, { at }: Sign): boolean {
@@ -83,22 +79,12 @@ async function lotOn(n: number, across: number): Promise<Signed> {
 
 /** What `page` was last told it holds. */
 async function balanceOf(page: PlayerPage): Promise<number> {
-  const heard = await page.heard();
-  const purse = heard
-    .flatMap((said) =>
-      'news' in said && said.news === 'entries' ? said.entries : [],
-    )
+  const purse = (await newsOf(page, 'entries'))
+    .flatMap(({ entries }) => entries)
     .findLast(({ about }) => about === 'player');
   assert.ok(purse?.about === 'player');
   return purse.balance;
 }
-
-const once = async (
-  isSo: () => Promise<boolean>,
-  missing: string,
-): Promise<void> => {
-  await poll(isSo, { timeoutMs: 120_000, everyMs: 200, missing });
-};
 
 /** Counts in `window.gpu` the devices a page opens from now on, the bytes of their buffers and the frames sent to them. */
 const COUNTS_GPU = `(() => {
@@ -220,13 +206,10 @@ await rehearsed(async ({ hurry, player }) => {
     await page.click('Buy');
     await once(
       async () =>
-        (await page.heard()).some(
-          (said) =>
-            'news' in said &&
-            said.news === 'entries' &&
-            said.entries.some(
-              (entry) => entry.about === 'room' && entry.room === roomKey(room),
-            ),
+        (await newsOf(page, 'entries')).some(({ entries }) =>
+          entries.some(
+            (entry) => entry.about === 'room' && entry.room === roomKey(room),
+          ),
         ),
       `${roomKey(room)} was never sold`,
     );

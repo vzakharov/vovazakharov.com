@@ -20,10 +20,10 @@ import {
 } from '@/cube/entities/world';
 
 import {
+  AVENGERS_DOOR,
   DOUSING,
   endOf,
   type Hole,
-  HUNTERS_DOOR,
   isWary,
   type Life,
   likelyRooms,
@@ -74,13 +74,13 @@ export type Seen = (room: string) => boolean;
 /** Seconds left to a lit being on the floor with showers: one is near anywhere on it. */
 const TO_WATER = 30;
 
-/** Seconds a hunter's door leaves it with: to walk to a door, and from the far one. */
-const BY_HUNTERS_DOOR = 110;
+/** Seconds an avenger's door leaves it with: to walk to a door, and from the far one. */
+const BY_AVENGERS_DOOR = 110;
 
 /** The seconds one waiting in the exit's doorway stands there before it looks round. */
 const WAITS_AT_EXIT = 3600;
 
-/** The rooms a hunter will walk to the hole its quarry went down. */
+/** The rooms an avenger will walk to the hole its quarry went down. */
 const TO_HOLE = 50;
 
 /** What a being does next, and the heading it leaves with, where it roams. */
@@ -129,7 +129,7 @@ function fleeing(life: Life, going: Going): Choice {
     : throughDoor(going, jump, life.heading);
 }
 
-/** What a hunter wants of its doors: the floor its quarry is on, or the first with portals on the way up to it. */
+/** What an avenger wants of its doors: the floor its quarry is on, or the first with portals on the way up to it. */
 function errandTo(senses: Senses, quarry: Room): Errand {
   const { rolled } = senses;
   const sidesPerSecond = PACE.hunting;
@@ -154,8 +154,8 @@ function errandTo(senses: Senses, quarry: Room): Errand {
         room.n === sought
           ? likelyRooms(rolled, sought, room, quarry)
           : Infinity;
-      if (rooms <= HUNTERS_DOOR.honest) return rooms / sidesPerSecond;
-      return room.n === sought || from === sought ? BY_HUNTERS_DOOR : null;
+      if (rooms <= AVENGERS_DOOR.honest) return rooms / sidesPerSecond;
+      return room.n === sought || from === sought ? BY_AVENGERS_DOOR : null;
     },
   };
 }
@@ -184,7 +184,7 @@ export const homing = (life: Life, now: number): Life => ({
   fallen: null,
 });
 
-/** The next way of a hunter after `quarry`, or of one homing to its stand there. */
+/** The next way of an avenger after `quarry`, or of one homing to its stand there. */
 function hunting(life: Life, going: Going, quarry: Location): Choice {
   const { senses, at, sets } = going;
   const here = roomAt(at.room);
@@ -211,7 +211,7 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
   const isNear =
     here.n === there.n &&
     (isShallow(here.n) ||
-      roomsTo(rolled, here, there, HUNTERS_DOOR.honest) < Infinity);
+      roomsTo(rolled, here, there, AVENGERS_DOOR.honest) < Infinity);
   const jump = isNear
     ? null
     : bestJump(rolled, here, sets, errandTo(senses, there));
@@ -229,7 +229,7 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
   };
 }
 
-/** The next way of a hunter after `quarry` with a match of theirs burning. */
+/** The next way of an avenger after `quarry` with a match of theirs burning. */
 function wary(life: Life, going: Going, quarry: Location): Choice {
   const course = shyOf(life, going, quarry);
   return course === null
@@ -276,7 +276,7 @@ export function chosen(
   };
 }
 
-/** The next way of a hunter whose quarry is out on the island: to the doorway out, to wait. */
+/** The next way of an avenger whose quarry is out on the island: to the doorway out, to wait. */
 function outside(life: Life, going: Going): Choice {
   if (roomAt(going.at.room).n === 1) return toExit(going, WAITS_AT_EXIT);
   const { room } = holeOf(going.senses, 1);
@@ -285,7 +285,7 @@ function outside(life: Life, going: Going): Choice {
 
 /**
  * Where a being on `door`'s brink comes out: where the minute has the door
- * lead; or, for a hunter nobody sees whose quarry's floor is too wide to
+ * lead; or, for an avenger nobody sees whose quarry's floor is too wide to
  * cross on foot, out of the portal nearest its quarry. Null where it is shut.
  */
 function farSideFor(
@@ -301,7 +301,7 @@ function farSideFor(
   if (isShallow(there.n) || (far.n !== there.n && door.n !== there.n)) {
     return far;
   }
-  const { honest, least } = HUNTERS_DOOR;
+  const { honest, least } = AVENGERS_DOOR;
   const isNear =
     far.n === there.n &&
     roomsTo(rolled, roomBeyond(far), there, honest) < Infinity;

@@ -72,10 +72,10 @@ export type Looked = WithDeath & { life: Life };
 /** How long a being asleep for days is caught up on in one look, in courses. */
 const CATCH_UP = 12;
 
-/** How far its quarry may have moved, as a share of the way to it, before a hunter aims anew. */
+/** How far its quarry may have moved, as a share of the way to it, before an avenger aims anew. */
 const ASTRAY = 0.15;
 
-/** Room sides at the least a quarry has to move for a hunter to aim anew. */
+/** Room sides at the least a quarry has to move for an avenger to aim anew. */
 const STIRRED = 0.03;
 
 /** Whether the quarry has left where `life` was going to. */
@@ -112,7 +112,7 @@ function sated(life: Life, now: number): Life {
 }
 
 /**
- * A hunter at `at` with its quarry at arm's length: it has it, or lunges, or
+ * An avenger at `at` with its quarry at arm's length: it has it, or lunges, or
  * stands spent; null where the quarry is not so near, or stands still, or a
  * wall is between, or a room of their own or a lit match keeps it off.
  */
@@ -235,7 +235,7 @@ const settled = (life: Life, now: number): Life =>
     ? { ...life, being: { state: 'hunting', since: now } }
     : life;
 
-/** `life` whose quarry another has had by `now`: a hunter leaves off, and one yet to hunt will not begin. */
+/** `life` whose quarry another has had by `now`: an avenger leaves off, and one yet to hunt will not begin. */
 export function bereft(life: Life, senses: Senses, now: number): Life {
   const loose = { ...settled(life, now), loose: true };
   const at = sampled(life.plan.course, now);

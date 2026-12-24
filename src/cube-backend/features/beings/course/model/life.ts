@@ -32,7 +32,7 @@ export type Plan = z.infer<typeof PLAN>;
 /** The hole its quarry went down last: the room it is in, and the room under it. */
 const FALLEN = z.object({ room: ROOM, into: ROOM });
 
-/** What keeps a hunter off its quarry. */
+/** What keeps an avenger off its quarry. */
 const WARD = z.object({
   /** Whether its quarry is in a room of their own, where nothing has them. */
   refuge: z.boolean().default(false),

@@ -7,8 +7,8 @@ import { roomAt, roomBeyond, roomKey } from '@/cube/entities/world';
 
 import { distance, doorsAt, firstOf, roomBefore, route } from '../../course';
 import {
+  avengerAt,
   fidgeted,
-  hunterAt,
   NOW,
   senses,
   staged,
@@ -29,13 +29,13 @@ function aDoor() {
   return door;
 }
 
-describe('a hunter at a door', () => {
+describe('an avenger at a door', () => {
   const door = aDoor();
   const quarry = standsIn(roomBeyond(door));
   const pushed = { room: roomKey(door), ...pick(door, 'isEast', 'toward') };
 
   it('has it open before it goes through, and lunges only once it is in', () => {
-    const stage = staged([hunterAt(standsIn(roomBefore(door)), quarry)]);
+    const stage = staged([avengerAt(standsIn(roomBefore(door)), quarry)]);
     const opened = new Set<number>();
     const lunged = new Set<string>();
     const inside = new Array<number>();
@@ -86,7 +86,7 @@ describe('a hunter at a door', () => {
   it('comes out by the portal nearest a player who may hear it, so long as nobody sees that', () => {
     const listener = standsIn({ n: 20, x: 300_000n, y: 200_000n });
     const from = standsIn({ n: 20, x: 9000n, y: 400_000n });
-    const stage = staged([hunterAt(from, listener)], undefined, () => false);
+    const stage = staged([avengerAt(from, listener)], undefined, () => false);
     const isBy = () => {
       const pose = stage.shown.get('one')?.pose;
       return pose !== undefined && distance(pose, listener) < 1;
@@ -96,7 +96,7 @@ describe('a hunter at a door', () => {
   });
 
   it('names its prey by the body others see, and only on the prey’s floor', () => {
-    const near = staged([hunterAt(standsIn(roomBefore(door)), quarry)]);
+    const near = staged([avengerAt(standsIn(roomBefore(door)), quarry)]);
     near.beings.tick(NOW);
     const { pose, being } = near.shown.get('one') ?? {};
     assert.ok(pose !== undefined && being !== undefined);
@@ -104,7 +104,7 @@ describe('a hunter at a door', () => {
     assert.equal(being.prey, 'body of who');
     const { x, y } = roomAt(quarry.room);
     const below = standsIn({ n: 14, x, y });
-    const far = staged([hunterAt(quarry, below)]);
+    const far = staged([avengerAt(quarry, below)]);
     far.beings.tick(NOW);
     assert.equal(far.shown.get('one')?.being.prey, undefined);
   });

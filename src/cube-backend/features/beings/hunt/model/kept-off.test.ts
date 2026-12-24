@@ -15,8 +15,8 @@ import {
   threaded,
 } from '../../course';
 import {
+  avengerAt,
   fidgeted,
-  hunterAt,
   NOW,
   senses,
   type Stage,
@@ -54,7 +54,7 @@ const seen = (stage: Stage) => {
   return shown;
 };
 
-/** The hunter of `stage` stands just outside the room of `quarry`, faceless, looking at them. */
+/** The avenger of `stage` stands just outside the room of `quarry`, faceless, looking at them. */
 function standsOutside(stage: Stage, quarry: Location): void {
   const { pose, being } = seen(stage);
   assert.equal(being.state, 'hunting', 'faceless');
@@ -84,9 +84,9 @@ function walked(
   return sampled(goes, from + ms);
 }
 
-/** A hunter come from `from` that has just begun its lunge at `quarry`, and when. */
+/** An avenger come from `from` that has just begun its lunge at `quarry`, and when. */
 function lunging(from: Room, quarry: Location) {
-  const stage = staged([hunterAt(standsIn(from, 0.2), quarry)]);
+  const stage = staged([avengerAt(standsIn(from, 0.2), quarry)]);
   const now = fidgeted(
     stage,
     quarry,
@@ -100,10 +100,10 @@ function lunging(from: Room, quarry: Location) {
 }
 
 describe('a room of their own', () => {
-  it('keeps a hunter outside, looking in, however near they come', () => {
+  it('keeps an avenger outside, looking in, however near they come', () => {
     for (const walk of WALKS) {
       const quarry = standsIn(roomOf(walk, 4));
-      const stage = staged([hunterAt(standsIn(walk.from), quarry)]);
+      const stage = staged([avengerAt(standsIn(walk.from), quarry)]);
       stage.owned.add(quarry.room);
       const now = fidgeted(stage, quarry, NOW, NOW + 40_000);
       standsOutside(stage, quarry);
@@ -126,7 +126,7 @@ describe('a room of their own', () => {
     for (const walk of WALKS) {
       const quarry = standsIn(roomOf(walk, 2), 0.8, 0.8);
       const inside = { ...quarry, u: 0.3, v: 0.3 };
-      const stage = staged([hunterAt(inside, quarry)]);
+      const stage = staged([avengerAt(inside, quarry)]);
       ticked(stage, NOW, NOW + 3000);
       stage.owned.add(quarry.room);
       fidgeted(stage, quarry, NOW + 3000, NOW + 20_000);
@@ -150,7 +150,7 @@ describe('a room of their own', () => {
     const [walk] = WALKS;
     assert.ok(walk !== undefined);
     const quarry = standsIn(roomOf(walk, 2));
-    const life = { ...hunterAt(standsIn(walk.from), quarry), by: 'other' };
+    const life = { ...avengerAt(standsIn(walk.from), quarry), by: 'other' };
     const stage = staged([life]);
     stage.owned.add(quarry.room);
     for (let now = NOW; now < NOW + 30_000; now += WORD) {
@@ -164,7 +164,7 @@ describe('a room of their own', () => {
   it('is gone through like any other while they are elsewhere', () => {
     for (const walk of WALKS) {
       const quarry = standsIn(roomOf(walk, 5));
-      const stage = staged([hunterAt(standsIn(walk.from), quarry)]);
+      const stage = staged([avengerAt(standsIn(walk.from), quarry)]);
       stage.owned.add(roomKey(roomOf(walk, 2)));
       const through = new Set<string>();
       fidgeted(stage, quarry, NOW, NOW + 60_000, () => {
@@ -181,7 +181,7 @@ describe('a room of their own', () => {
     for (const walk of WALKS) {
       const quarry = standsIn(roomOf(walk, 4));
       const stage = staged(
-        [hunterAt(standsIn(walk.from), quarry)],
+        [avengerAt(standsIn(walk.from), quarry)],
         () => false,
       );
       stage.owned.add(quarry.room);
@@ -206,7 +206,7 @@ describe('a lit match', () => {
   it('keeps off one that stands by, which backs from whoever walks at it, facing them, till it is out', () => {
     for (const walk of WALKS) {
       const quarry = standsIn(roomOf(walk, 5));
-      const stage = staged([hunterAt(standsIn(walk.from), quarry)]);
+      const stage = staged([avengerAt(standsIn(walk.from), quarry)]);
       ticked(stage, NOW, NOW + 60_000);
       const lit = NOW + 60_000;
       stage.match.burns = lit + BURNS;
@@ -224,7 +224,7 @@ describe('a lit match', () => {
       assert.equal(stage.deaths.length, 0);
       const { pose } = seen(stage);
       assert.ok(Math.cos(pose.yaw - headingTo(pose, at)) > 0, 'faces them');
-      fidgeted(stage, at, lit + BURNS, lit + BURNS + 20_000);
+      fidgeted(stage, at, lit + BURNS, lit + BURNS + 21_000);
       assert.equal(stage.deaths.length, 1);
     }
   });
@@ -232,7 +232,7 @@ describe('a lit match', () => {
   it('lets them out of a room of their own', () => {
     for (const walk of WALKS) {
       const quarry = standsIn(roomOf(walk, 4));
-      const stage = staged([hunterAt(standsIn(walk.from), quarry)]);
+      const stage = staged([avengerAt(standsIn(walk.from), quarry)]);
       stage.owned.add(quarry.room);
       ticked(stage, NOW, NOW + 60_000);
       standsOutside(stage, quarry);
@@ -251,7 +251,7 @@ describe('a lit match', () => {
   it('is no news to one far off, which comes on and stops a few rooms short', () => {
     for (const walk of WALKS) {
       const quarry = standsIn(roomOf(walk, 7));
-      const stage = staged([hunterAt(standsIn(walk.from), quarry)]);
+      const stage = staged([avengerAt(standsIn(walk.from), quarry)]);
       stage.match.burns = NOW + 60_000;
       const far = distance(standsIn(walk.from), quarry);
       fidgeted(stage, quarry, NOW, NOW + 30_000);
@@ -264,6 +264,20 @@ describe('a lit match', () => {
       fidgeted(stage, quarry, NOW + 30_000, NOW + 59_000);
       assert.equal(stage.deaths.length, 0);
       assert.equal(seen(stage).pose.u, pose.u, 'stands');
+    }
+  });
+
+  it('is feared on by one brought back from its row, though the world forgot the strike', () => {
+    for (const walk of WALKS) {
+      const quarry = standsIn(roomOf(walk, 2));
+      const burns = NOW + 60_000;
+      const stage = staged([
+        { ...avengerAt(standsIn(walk.from), quarry), burns },
+      ]);
+      fidgeted(stage, quarry, NOW, burns - 1000);
+      assert.equal(stage.deaths.length, 0);
+      fidgeted(stage, quarry, burns, burns + 30_000);
+      assert.equal(stage.deaths.length, 1);
     }
   });
 

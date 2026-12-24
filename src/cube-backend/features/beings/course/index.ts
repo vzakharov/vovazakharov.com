@@ -17,9 +17,9 @@ export {
   type Ward,
 } from './model/life';
 export {
+  AVENGERS_DOOR,
   DOUSING,
   FLAILING,
-  HUNTERS_DOOR,
   LUNGE,
   PACE,
   SEIZES,

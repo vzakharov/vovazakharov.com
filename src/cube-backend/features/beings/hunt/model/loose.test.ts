@@ -6,8 +6,8 @@ import { roomAt } from '@/cube/entities/world';
 
 import { endOf, type Life } from '../../course';
 import {
+  avengerAt,
   fidgeted,
-  hunterAt,
   lungingAt,
   NOW,
   type Stage,
@@ -18,12 +18,12 @@ import {
 
 const HOUR = 60 * 60 * 1000;
 
-/** Where a hunter has its quarry in every test here. */
+/** Where an avenger has its quarry in every test here. */
 const KILLS = standsIn({ n: 13, x: 700n, y: 900n });
 const QUARRY = { ...KILLS, u: 0.7 };
 const FAR = standsIn({ n: 13, x: 720n, y: 911n });
 
-const OTHER = hunterAt(FAR, QUARRY, 'two');
+const OTHER = avengerAt(FAR, QUARRY, 'two');
 
 /** A stage on which one has just killed the quarry `other` is after as well; and when. */
 function killed(other: Life = OTHER, isUnseen = false) {
@@ -56,7 +56,7 @@ const farthest = (from: Location, rooms: Iterable<string>): number => {
   return Math.max(...far);
 };
 
-describe('a hunter whose quarry another has killed', () => {
+describe('an avenger whose quarry another has killed', () => {
   it('wanders its floor, settled nowhere and after nobody', () => {
     const { stage, now } = killed();
     const rooms = wandered(stage, now);
@@ -96,7 +96,7 @@ describe('a hunter whose quarry another has killed', () => {
 
   it('is after one that comes to the very floor it wanders, a portal to it or none', () => {
     const at = standsIn({ n: 4, x: 1n, y: 1n });
-    const { stage, now } = killed(hunterAt(at, QUARRY, 'two'));
+    const { stage, now } = killed(avengerAt(at, QUARRY, 'two'));
     const { room } = standsIn({ n: 4, x: 6n, y: 6n });
     stage.beings.whereabouts('who', { ...at, room }, now, false);
     assert.equal(stage.beings.isHunted('who'), true);

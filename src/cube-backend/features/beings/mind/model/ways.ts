@@ -30,7 +30,7 @@ import {
   type WithSenses,
 } from '../../course';
 
-/** The longest course laid at once, in rooms: at a hunter's pace, some five minutes. */
+/** The longest course laid at once, in rooms: at an avenger's pace, some five minutes. */
 const ROOMS_MOST = 96;
 
 /** The middle of a room. */
