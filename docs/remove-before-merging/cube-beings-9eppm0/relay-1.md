@@ -34,6 +34,9 @@
 14. **Operator**: "I just popped up in a random location" after a death; later, "i just forgot I bought a room". **Agent**: had meanwhile made such a waking face the room's own sign, with a line over it, and offered to take it out.
 15. **Operator**: rooms of one's own in the menu, each with a live picture, going to one at a price; how many are after you, "sins to atone"; a price tag of its own for a sin; green for one's own rooms; one's own room as a refuge, a lit match that keeps a hunter off; and hunters are "avengers" from then on. **Agent**: sins, tag, green, refuge and match are merged; the menu of rooms is with a session. It told him the fare (a tenth of the room's price) and that `cheated_to` puts everyone in the north-west corner room, as it always has; he has not answered on either.
 
+16. **Operator**, 24 December: ten changes (`operator-words-2.md`, its end), then a day of small ones (`operator-words-3.md`): taxes on arriving and on rising, gifts of 400 and 100, numbers for rooms, outlines and a scale on the map, small maps by the room pictures. **Agent**: four child sessions built the ten, the lead the rest; all merged, all four archived.
+17. **Operator**: no two avengers burnt alike; the count of matches at the bottom left; "This page couldn't load"; the box looked at stays shut; not the same portal door twice in a row ("I didn't mean not using the same portal door _at all_"); his rooms as a "load saved game" list; nothing shown before everything is there, with a plain "Loading" over it ("the humor in the game should be subtler"). **Agent**: all built by the lead, each on the preview as it landed.
+
 ## Intent
 
 A mannequin set alight with a match runs, screaming, through portals to a shower on floor 13, then hunts and kills whoever lit it, even offline; the world's lasting changes live in a Durable Object and reach the repo nightly.
@@ -51,9 +54,9 @@ All in the plan, § "Design" and § "Packages", with what each beat.
 
 - Lead's branch `claude/cube-beings-9eppm0`, base `origin/main` at `399219295`. The one PR: https://github.com/vzakharov/vovazakharov.com/pull/319, a draft, its squash text in `squash-message.md` beside this file.
 - Plan: `docs/plans/cube-beings.in-progress.md`, whose § "Team" and § "Built, in flight, left" say what each branch holds and what is merged.
-- Merged and wired: everything of the first waves. The wave of 24 December (his words at the end of `operator-words-2.md`) is out with four child sessions, each on its own branch, reporting stage by stage: `-pack` (`session_016Z4TKnajghxTVqAZVssUTM`: no holes, nothing above floor 6, then no hordes), `-finder` (`session_016Z4TKn5EuJ2e3gpbEoipTx`: a button that searches in the browser), `-keys` (`session_016Z4TKmx4oea7S7F6W53xFH`: Space, viewing, empties), `-welcome` (`session_016Z4TKobWrES7QebEg51sLz`: the gift box, then the teleportation tax).
-- Preview slot 1 runs `61289fb0c`: boxes on things only and rarer, single matches, numbers for rooms, the map's stray doorway. Each stage a child reports is merged, checked, pushed and put there at once.
-- Full vet at `fc8a37a9f`: all green but `check:masd`, red on `features/happenings/staging`, which waits for his yes to a `masd-disable promotion` marker (asked). Typecheck, eslint and the tests of cube and cube-backend pass at `5168d6e2b`.
+- Everything asked for is merged and wired; no child session runs. The plan, § "Built, in flight, left", has the known flaws.
+- Preview slot 1 is dispatched after every visible push; the commit it serves is in `gh api repos/vzakharov/preview.vovazakharov.com/commits/gh-pages --jq .commit.message`.
+- The last full vet was at `fc8a37a9f`; one on the last head is still to be run.
 - The chain has been played live by the operator, to his death.
 - Estimate: 148.3 senior-hours, whole session.
 
@@ -70,6 +73,6 @@ None armed: the review board is not published. Comments on the finder page come 
 
 ## Next step
 
-Merge each stage as it is reported, look at its frames, push, put it on slot 1, tell him what changed. When all four are in: the board, PR 319's body, title and squash text, the vet on the last head, `/finalize`. Open with him: the `masd-disable promotion` marker on `happenings/staging`; whether "Continue" should always lead back to where one stopped; the clip of the phones that say a name; whether showers should be rarer than one in forty rooms. His to do: delete the branch `ledger-preview`, which the session's token may not.
+The board and PR 319's body brought up to the last changes, the vet on the last head, `/finalize`; the merge is his word. Open with him: whether "Continue" should always lead back to where one stopped; whether showers should be rarer; whether the furniture mannequins of eleven floors should burn. His to do: delete the branch `ledger-preview`, which the session's token may not.
 
-The cube board, rebuilt on this account from the repo: https://claude.ai/artifact/36hwvhrv4tJFqw8GiqGoeC. The main event's zone is `src/cube-board/app/config/cube/beings.yaml`; before the board is updated again, its live edits are synced (`pnpm board sync`).
+The cube board: https://claude.ai/artifact/36hwvhrv4tJFqw8GiqGoeC, its zones for all this `src/cube-board/app/config/cube/beings.yaml` and `beings-after.yaml`; before it is updated, its live edits are synced (`pnpm board sync`). The finder: https://claude.ai/artifact/NnLRQiSr3DTssvyaDsCDF2, built again whenever a being's running, finds or portals change (`pnpm artifact:finder`).
