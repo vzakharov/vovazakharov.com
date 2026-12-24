@@ -45,3 +45,7 @@ While the rename was being checked:
 > \> shall I make the trim break off with the loose corner
 >
 > show me how it'll look
+
+> (a picture of the whole map's foot, the scale over the zoom buttons) let's put
+> it to the left of the button row; also let's make glyphs for the other buttons
+> instead of captions
