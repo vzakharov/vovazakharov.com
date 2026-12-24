@@ -79,3 +79,9 @@ and the corner itself come away with its trim.)
 > from what distance do revenants attack? I feel it's too far away, intuitively
 
 > let's make teleportation tax reversible: you can click a glyph on the tag (idk if a button/button combination makes sense too), and you're brought back where you should be, and the tax is reversed. / or maybe better to make a timer _before_ it is applied?
+
+> let's finalize
+
+> i logged out and logged in from another account, and I see the map that the other one had -- I suppose it's because we're not storing them with google drive? no need to fix here, just to understand.
+>
+> also for future (maybe after merging this one): let's keep figures of signed out players at the spot where they signed out
