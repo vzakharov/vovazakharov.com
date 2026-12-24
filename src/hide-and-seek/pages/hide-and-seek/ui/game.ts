@@ -186,7 +186,7 @@ export function gameOn(
       }
       const ticks = record.waited() - was;
       if (isAsked && !isBehind(last)) {
-        [isGoing, isStriking] = [true, false];
+        isGoing = true;
         record.starts();
       }
       return ticks;
@@ -348,7 +348,8 @@ export function gameOn(
       show(byHand(roundFrom(start), start));
     },
     setOff: () => {
-      isAsked = true;
+      // A match asked for from here on is struck as the round begins.
+      [isAsked, isStriking] = [true, false];
     },
     replay: (take) => {
       show(playedBack(take));
