@@ -215,3 +215,7 @@ Of the Hide and seek page:
 
 > once done can you publish the minigame at its own subroute? it's hella fun to
 > play (perhaps with a subsession to not get distracted from main work, if any)
+
+Of a picture of himself at a portal on that page:
+
+> let's make reaching the portal count as a "win" for the minigame
