@@ -11,51 +11,20 @@ import {
   type WithLots,
 } from '@/cube/entities/world';
 
+import { fitted, type Palette, paletteOf } from '../../canvas';
+import {
+  type Atlas,
+  floorPlan,
+  isShown,
+  type Known,
+  type MapView,
+  placeOf,
+  resized,
+  squareOf,
+} from '../../chart';
 import type { Players } from '../../sight';
-import { type Bought, boughtFrom, type Plate, platesOf } from '../model/bought';
-import { isShown, type MapView, resized, squareOf } from '../model/view';
-import { floorPlan } from './floor-plan';
-import { type Atlas, type Known, placeOf } from './store';
-
-/**
- * The map's colours, as the stylesheet names them: `floor` a room walked,
- * `seen` one only seen, `door` a door opened, `doorSeen` one only seen, `own`
- * the outline in a room the player bought, `theirs` in one somebody else did.
- */
-type Palette = Record<
-  | 'fog'
-  | 'floor'
-  | 'seen'
-  | 'wall'
-  | 'door'
-  | 'doorSeen'
-  | 'portal'
-  | 'own'
-  | 'theirs'
-  | 'me'
-  | 'walker',
-  string
->;
-
-/** `element`'s palette, read off its `--atlas-<name>` properties. */
-function paletteOf(element: Element): Palette {
-  const style = getComputedStyle(element);
-  const read = (name: string) =>
-    style.getPropertyValue(`--atlas-${name}`).trim();
-  return {
-    fog: read('fog'),
-    floor: read('floor'),
-    seen: read('seen'),
-    wall: read('wall'),
-    door: read('door'),
-    doorSeen: read('door-seen'),
-    portal: read('portal'),
-    own: read('own'),
-    theirs: read('theirs'),
-    me: read('me'),
-    walker: read('walker'),
-  };
-}
+import { type Border, bordersOf } from '../model/borders';
+import { type Bought, boughtFrom } from '../model/bought';
 
 /** Each room of `known` with the colour it takes, the rooms walked last. */
 function* roomsOf(
@@ -140,7 +109,7 @@ const PORTAL_DOT = 3;
 
 /**
  * The floor `view` shows, on a canvas of `size`: the fog, the rooms and walls
- * `known` holds drawn over it, a plate in each of those `bought`, then
+ * `known` holds drawn over it, the borders of those `bought`, then
  * nearby players and the eye on top, where there are any to show.
  */
 function paint(
@@ -161,7 +130,7 @@ function paint(
     plan(context, size, view, known, palette);
   }
   const isCharted = (room: Cell) => known.rooms.has(placeOf(room));
-  plates(context, platesOf(bought, view, size, isCharted), palette);
+  borders(context, bordersOf(bought, view, size, isCharted), palette);
   if (players === null) return;
   const { pose, walkers, sees } = players;
   for (const walker of walkers?.(view.n) ?? []) {
@@ -251,18 +220,23 @@ function doorwayOf(
   return opened.has(key) ? 'opened' : kind;
 }
 
-/** `laid` drawn as outlines, the player's own over anybody else's. */
-function plates(
+/** `lines` drawn, the player's own over anybody else's. */
+function borders(
   context: CanvasRenderingContext2D,
-  laid: readonly Plate[],
+  lines: readonly Border[],
   { own, theirs }: Palette,
 ): void {
+  context.lineCap = 'square';
   for (const isTurnOfOwn of [false, true]) {
     context.strokeStyle = isTurnOfOwn ? own : theirs;
-    for (const { left, top, side: across, isOwn } of laid) {
+    for (const { isOwn, width, ends } of lines) {
       if (isOwn !== isTurnOfOwn) continue;
-      context.lineWidth = Math.max(1.5, across / 7);
-      context.strokeRect(left, top, across, across);
+      const [from, to] = ends;
+      context.lineWidth = width;
+      context.beginPath();
+      context.moveTo(from.x, from.y);
+      context.lineTo(to.x, to.y);
+      context.stroke();
     }
   }
 }
@@ -292,25 +266,6 @@ function mark(
     cy + Math.sin(yaw) * radius * 2.6,
   );
   context.stroke();
-}
-
-/** `canvas`'s box in CSS pixels, none while it is not drawn. */
-export const sizeOf = (canvas: HTMLCanvasElement | null): Sized => ({
-  width: canvas?.clientWidth ?? 0,
-  height: canvas?.clientHeight ?? 0,
-});
-
-/** `canvas` sized to its box at the screen's density, and its size in CSS pixels. */
-function fitted(canvas: HTMLCanvasElement): Sized {
-  const ratio = globalThis.devicePixelRatio;
-  const { width, height } = sizeOf(canvas);
-  const across = Math.max(1, Math.round(width * ratio));
-  const down = Math.max(1, Math.round(height * ratio));
-  // Assigning a canvas's size clears it, so only a change is assigned.
-  if (canvas.width !== across) canvas.width = across;
-  if (canvas.height !== down) canvas.height = down;
-  canvas.getContext('2d')?.setTransform(ratio, 0, 0, ratio, 0, 0);
-  return { width, height };
 }
 
 /** Draws a view of the map `atlas` keeps on a canvas, with the rooms bought and, where given, the players. */

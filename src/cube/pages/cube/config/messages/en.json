@@ -100,7 +100,8 @@
       "out": "Zoom out",
       "in": "Zoom in",
       "centre": "Centre"
-    }
+    },
+    "scale": "How long you would walk this far in a straight line"
   },
   "controls": {
     "walk": "Drag here to walk, further to run",

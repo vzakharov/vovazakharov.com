@@ -1,0 +1,19 @@
+// A length of the map between two ticks, and under it the time it takes.
+.scale {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 45%);
+  color: rgb(255 255 255 / 92%);
+  font:
+    600 13px / 1.3 system-ui,
+    sans-serif;
+}
+
+.length {
+  display: block;
+  height: 6px;
+  margin-bottom: 4px;
+  border: 2px solid currentcolor;
+  border-top: 0;
+}

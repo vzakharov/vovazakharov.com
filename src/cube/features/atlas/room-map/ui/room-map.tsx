@@ -2,15 +2,13 @@
 
 import { useEffect, useRef } from 'react';
 
-import { cx } from '@/kernel/shared/lib/class-names';
 import type { Labeled } from '@/kernel/shared/typings';
 
 import type { InRoomOf, WithLots } from '@/cube/entities/world';
 
-import { centredOn } from '../model/view';
-import classes from './atlas.module.scss';
-import { drawingOf } from './paint';
-import { plantedAtlas } from './planted-atlas';
+import { MapCanvas } from '../../canvas';
+import { centredOn, plantedAtlas } from '../../chart';
+import { drawingOf } from '../../drawing';
 
 /** The pixels a room's side takes, on every floor: a third of the corner map's. */
 const SIDE = 6;
@@ -36,11 +34,5 @@ export function RoomMap({ room, lots, label }: InRoomOf & WithLots & Labeled) {
       observer.disconnect();
     };
   }, [room, lots]);
-  return (
-    <canvas
-      ref={canvasRef}
-      className={cx(classes['canvas'], classes['inset'])}
-      aria-label={label}
-    />
-  );
+  return <MapCanvas ref={canvasRef} isInset aria-label={label} />;
 }

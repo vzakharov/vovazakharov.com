@@ -5,10 +5,21 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { installConsole } from '@/cube/shared/console';
+import { WALK_SPEED } from '@/cube/shared/lib/body';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
 import { storedSwitch } from '@/cube/shared/lib/stored-switch';
 import { farSideOf, isPortal, type WithLots } from '@/cube/entities/world';
 
+import { MapCanvas, sizeOf } from '../../canvas';
+import {
+  centredOn,
+  floorPlan,
+  mapEnabled,
+  plantedAtlas,
+  sideWithin,
+} from '../../chart';
+import { drawingOf } from '../../drawing';
+import { ScaleBar } from '../../scale';
 import { type Charting, sighted } from '../../sight';
 import {
   type Steer,
@@ -17,12 +28,8 @@ import {
   STEERS,
   zoomedSide,
 } from '../model/steer';
-import { centredOn, mapEnabled, sideWithin } from '../model/view';
 import classes from './atlas.module.scss';
-import { floorPlan } from './floor-plan';
 import { gestures } from './gestures';
-import { drawingOf, sizeOf } from './paint';
-import { plantedAtlas } from './planted-atlas';
 
 /** The key that switches between the corner map and the whole floor. */
 const SWITCH = 'KeyM';
@@ -52,6 +59,8 @@ export type AtlasCopy = {
   /** The touch screen's button that switches between the corner and the whole floor. */
   toggle: string;
   steer: Record<Steer, string>;
+  /** What the whole floor's scale counts. */
+  scale: string;
 };
 
 type AtlasProps = Charting &
@@ -71,6 +80,8 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
   const [forgetful, setForgetful] = useState(false);
   /** The view's `followsEye`, as state, so `centre` shows it pressed. */
   const [following, setFollowing] = useState(true);
+  /** How long the player walks a pixel of the whole floor. */
+  const [secondsAPixel, setSecondsAPixel] = useState<number | null>(null);
   const cornerRef = useRef<HTMLCanvasElement>(null);
   const wholeRef = useRef<HTMLCanvasElement>(null);
   /** The whole floor's view, null while it is shut. */
@@ -161,6 +172,8 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
           for (const how of asked) shown = step(shown, how);
           steeredRef.current = shown;
           setFollowing(shown.followsEye);
+          const pace = shown.view.side * WALK_SPEED * pose.scale;
+          setSecondsAPixel(1 / pace);
           draw(wholeCanvas, players, shown.view);
         }
       }
@@ -201,11 +214,7 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
       )}
       {showing && !whole && (
         <div className={classes['corner']}>
-          <canvas
-            ref={cornerRef}
-            className={classes['canvas']}
-            aria-label={copy.whole}
-          />
+          <MapCanvas ref={cornerRef} aria-label={copy.whole} />
           <button
             type="button"
             className={classes['press']}
@@ -220,11 +229,7 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
       )}
       {showing && whole && (
         <dialog open className={classes['whole']} aria-label={copy.whole}>
-          <canvas
-            ref={wholeRef}
-            className={classes['canvas']}
-            {...handlers.pointer}
-          />
+          <MapCanvas ref={wholeRef} {...handlers.pointer} />
           <button type="button" className={classes['close']} onClick={close}>
             {copy.close}
           </button>
@@ -242,7 +247,12 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
               </button>
             ))}
           </div>
-          {forgetful && <p className={classes['note']}>{copy.forgetful}</p>}
+          <div className={classes['foot']}>
+            {secondsAPixel !== null && (
+              <ScaleBar {...{ secondsAPixel }} label={copy.scale} />
+            )}
+            {forgetful && <p className={classes['note']}>{copy.forgetful}</p>}
+          </div>
         </dialog>
       )}
     </>
