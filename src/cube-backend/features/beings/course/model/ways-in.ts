@@ -32,6 +32,38 @@ export function stepsFrom({ walls, rolled }: Senses, room: Room): Passing[] {
   });
 }
 
+/** A room met searching outward from another: the step into it, from the room met before it; null for the first. */
+export type Met = { room: Room; came: { by: Passing; from: Met } | null };
+
+/** The rooms `from` can be walked to from without going through the room `barred`, by how few steps: itself, then ring by ring. */
+export function* outward(
+  senses: Senses,
+  from: Room,
+  barred: string,
+): Generator<Met[]> {
+  const met = new Set([barred, roomKey(from)]);
+  let ring: Met[] = [{ room: from, came: null }];
+  while (ring.length > 0) {
+    yield ring;
+    ring = ring.flatMap((before) =>
+      stepsFrom(senses, before.room).flatMap((by): Met[] => {
+        const room = roomBeyond(by);
+        const key = roomKey(room);
+        if (met.has(key)) return [];
+        met.add(key);
+        return [{ room, came: { by, from: before } }];
+      }),
+    );
+  }
+}
+
+/** The walk to a room met, from the one the search set out from. */
+export function wayToMet({ came }: Met): Passing[] {
+  const steps: Passing[] = [];
+  for (let on = came; on !== null; on = on.from.came) steps.push(on.by);
+  return steps.toReversed();
+}
+
 /** How many rooms round a room are looked through for a way to another of its sides. */
 const AROUND = 20;
 
@@ -55,37 +87,23 @@ function roundTo(
       (room, index) => [roomKey(room), index],
     ),
   );
-  // The step toward the goal from each room met, searching outward from it.
-  const onward = new Map<string, Passing>([[roomKey(goal), into]]);
-  const barred = roomKey(roomBeyond(into));
-  let best: { room: Room; index: number; rooms: number } | null = null;
-  let edge = [goal];
-  for (let far = 0; far <= AROUND; far += 1) {
-    for (const room of edge) {
-      const index = passed.get(roomKey(room));
+  let best: { met: Met; index: number; rooms: number } | null = null;
+  let far = 0;
+  for (const ring of outward(senses, goal, roomKey(roomBeyond(into)))) {
+    for (const met of ring) {
+      const index = passed.get(roomKey(met.room));
       if (index === undefined) continue;
       const rooms = index + far;
-      if (best === null || rooms < best.rooms) best = { room, index, rooms };
+      if (best === null || rooms < best.rooms) best = { met, index, rooms };
     }
-    if (best !== null && best.rooms <= far + 1) break;
-    edge = edge.flatMap((room) =>
-      stepsFrom(senses, room).flatMap((out) => {
-        const next = roomBeyond(out);
-        const key = roomKey(next);
-        if (key === barred || onward.has(key)) return [];
-        onward.set(key, wayBack(out));
-        return [next];
-      }),
-    );
+    if (far === AROUND || (best !== null && best.rooms <= far + 1)) break;
+    far += 1;
   }
   if (best === null) return null;
-  const steps = walk.slice(0, best.index);
-  let on = onward.get(roomKey(best.room));
-  while (on !== undefined && on !== into) {
-    steps.push(on);
-    on = onward.get(roomKey(roomBeyond(on)));
-  }
-  return { into, steps: [...steps, into] };
+  const back = wayToMet(best.met)
+    .toReversed()
+    .map((step) => wayBack(step));
+  return { into, steps: [...walk.slice(0, best.index), ...back, into] };
 }
 
 /** `walk`, from `from` into another room, brought round to each way into that room, by the fewest rooms found. */

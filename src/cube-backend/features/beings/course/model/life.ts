@@ -34,6 +34,8 @@ const WARD = z.object({
   refuge: z.boolean().default(false),
   /** When the match its quarry struck last burns out, in milliseconds since the epoch. */
   burns: z.number().default(0),
+  /** Whether another after the same player is nearer to them, so that this one keeps out of their sight. */
+  hides: z.boolean().default(false),
 });
 
 export type Ward = z.infer<typeof WARD>;

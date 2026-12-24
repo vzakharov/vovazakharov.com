@@ -59,6 +59,7 @@ export function ignited(lit: Lit, now: number): Life {
     aimed: null,
     refuge: false,
     burns: 0,
+    hides: false,
     rests: 0,
     behind: null,
   };
@@ -76,10 +77,11 @@ const ASTRAY = 0.15;
 /** Room sides at the least a quarry has to move for an avenger to aim anew. */
 const STIRRED = 0.03;
 
-/** Whether the quarry has left where `life` was going to. */
-function isAstray({ quarry, aimed }: Life, at: Location): boolean {
+/** Whether the quarry has left where `life` was going to: for one that hides, the room it hides from. */
+function isAstray({ quarry, aimed, hides }: Life, at: Location): boolean {
   if (quarry === aimed) return false;
   if (quarry === null || aimed === null) return true;
+  if (hides && quarry.room === aimed.room) return false;
   const moved = distance(quarry, aimed);
   if (moved === Infinity) return true;
   const far = distance(at, quarry);
@@ -106,7 +108,8 @@ function sated(life: Life, now: number): Life {
 /**
  * An avenger at `at` with its quarry at arm's length: it has it, or lunges, or
  * stands spent; null where the quarry is not so near, or stands still, or a
- * wall is between, or a room of their own or a lit match keeps it off.
+ * wall is between, or a room of their own, a lit match or a nearer one keeps
+ * it off.
  */
 function closing(
   life: Life,
@@ -115,9 +118,9 @@ function closing(
   now: number,
   isHeld: boolean,
 ): Looked | null {
-  const { quarry, being, rests, aimed, legs, refuge } = life;
+  const { quarry, being, rests, aimed, legs, refuge, hides } = life;
   const lunges = being.state === 'lunging';
-  if (quarry === null || refuge) return null;
+  if (quarry === null || refuge || hides) return null;
   // A lunge once begun has them, whatever they do.
   if (!lunges && (isStill(life, now) || isWary(life, now))) return null;
   const far = distance(at, quarry);
@@ -198,8 +201,8 @@ export const isSettling = ({ plan }: Life): boolean =>
  * within a lunge, or is in the middle of one, and nothing keeps it off.
  */
 export function isUpon(life: Life, senses: Senses, now: number): boolean {
-  const { quarry, being, plan, refuge } = life;
-  if (!isHunting(life) || quarry === null || refuge) return false;
+  const { quarry, being, plan, refuge, hides } = life;
+  if (!isHunting(life) || quarry === null || refuge || hides) return false;
   if (being.state === 'lunging') return true;
   if (isWary(life, now)) return false;
   const at = sampled(plan.course, now);
@@ -254,12 +257,20 @@ export function lookedAt(was: Life, knowing: Knowing, now: number): Looked {
   return { life: chosen(settled(life, now), knowing, at, now), death: null };
 }
 
-/** `life` told what keeps it off; it chooses its way anew where that has changed, but no match stops a lunge. */
-export function wardedOff(life: Life, { refuge, burns }: Ward): Life {
-  if (life.refuge === refuge && life.burns === burns) return life;
+/** `life` told at `now` what keeps it off; it chooses its way anew where that has changed, but no match stops a lunge. */
+export function wardedOff(life: Life, ward: Ward, now: number): Life {
+  const { refuge, burns, hides } = ward;
+  const isComeUpon = life.hides && !hides;
+  if (life.refuge === refuge && life.burns === burns && life.hides === hides) {
+    return life;
+  }
   const isUnstopped = life.being.state === 'lunging' && !refuge;
-  const aimed = isUnstopped ? life.aimed : null;
-  return { ...life, refuge, burns, aimed };
+  return {
+    ...life,
+    ...ward,
+    aimed: isUnstopped ? life.aimed : null,
+    rests: isComeUpon ? now + 1000 * LUNGE.startles : life.rests,
+  };
 }
 
 /**

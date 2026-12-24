@@ -46,6 +46,7 @@ export const avengerAt = (
   aimed: null,
   refuge: false,
   burns: 0,
+  hides: false,
   rests: 0,
   behind: null,
 });

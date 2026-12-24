@@ -1,8 +1,9 @@
 /**
  * Plays, in the browser and against the cube's Worker on this machine, three
- * avengers of one player: how they stand round them, and how they back off
- * from a lit match, seen by the player and from a corner of the room. What
- * `rehearse-cube.ts` says of the clock, the ports and the flags holds here.
+ * avengers of one player: the one that shows itself and backs off from a lit
+ * match, seen by the player, and one of the two that hide the while, seen by
+ * somebody in the room it hides in. What `rehearse-cube.ts` says of the clock,
+ * the ports and the flags holds here.
  *
  *   pnpm rehearse:pack [--out <dir>] [--floor 20]
  */
@@ -10,9 +11,16 @@ import assert from 'node:assert/strict';
 import { z } from 'zod';
 
 import type { Location } from '@/cube/shared/backend-protocol';
-import { roomAt } from '@/cube/entities/world';
+import {
+  maze,
+  mazeDoored,
+  planted,
+  roomAt,
+  roomKey,
+  seenFrom,
+} from '@/cube/entities/world';
 
-import { distance, type Life, sampled } from '@/cube-backend/features/beings';
+import { type Life, sampled } from '@/cube-backend/features/beings';
 
 import { FROM, once, say } from './lib/rehearsal-cues';
 import { newsOf } from './lib/rehearsal-heard';
@@ -43,18 +51,23 @@ await rehearsed(async (rig) => {
   await ignited(stage, page, 2);
 
   const room = openestOn(FLOOR, 40);
+  const seen = new Set(
+    seenFrom(room, 24, mazeDoored(maze(planted.seed))).map((one) =>
+      roomKey(one),
+    ),
+  );
+  const isShown = ({ room: key }: Location): boolean => seen.has(key);
   const pose = eyeOn(room, 0.5, 0.5, [1, 0.25, 0.7]);
   await hurry(worldNow(), 0);
   await page.standAt(pose);
-  // One alone: with no GPU, a third page is never drawn in time.
-  const other = await rig.player();
-  await other.standAt(eyeOn(room, 0.09, 0.09, [0.5, 0.2, 0.5]));
 
-  /** Shoots what both see, and says where the avengers are. */
-  const shotBy = async (what: string): Promise<Location[]> => {
+  /** Where the avengers are now, no more than one of them where the player sees into. */
+  const stood = async (): Promise<Location[]> => {
     const now = worldNow();
     const lives: Life[] = await hurry(now, 0);
     const bodies = lives.map(({ plan }) => sampled(plan.course, now));
+    assert.equal(bodies.length, 3);
+    assert.ok(bodies.filter((body) => isShown(body)).length <= 1);
     const { n, x, y } = room;
     for (const { room: key, u, v } of bodies) {
       const at = roomAt(key);
@@ -67,20 +80,29 @@ await rehearsed(async (rig) => {
       );
     }
     await hurry(now, SLOWLY);
-    await shoot(page, what);
-    await shoot(other, `${what}-seen-by-another`);
     return bodies;
   };
 
   await onToAll(rig);
-  await minuteOn(rig, [page, other]);
-  const stood = await shotBy('three-stand-round');
-  assert.equal(stood.length, 3);
-  for (const [nth, body] of stood.entries()) {
-    for (const next of stood.slice(nth + 1)) {
-      assert.ok(distance(body, next) > 0.29, 'Two stand in one place');
-    }
-  }
+  await minuteOn(rig, [page]);
+  const bodies = await stood();
+  const shows = bodies.find((body) => isShown(body));
+  const hides = bodies.find((body) => !isShown(body));
+  assert.ok(shows !== undefined && hides !== undefined);
+  const { n, x, y } = roomAt(shows.room);
+  await page.standAt(
+    eyeOn(room, 0.5, 0.5, [
+      Number(x - room.x) + shows.u,
+      0.25,
+      Number(y - room.y) + shows.v,
+    ]),
+  );
+  assert.equal(n, room.n);
+  await shoot(page, 'one-shows-itself');
+  // One alone: with no GPU, a third page is never drawn in time.
+  const other = await rig.player();
+  await other.standAt(eyeOn(roomAt(hides.room), 0.12, 0.12, [0.5, 0.2, 0.5]));
+  await shoot(other, 'another-hides');
 
   // The match, held up by one who does not stir.
   await page.press('Digit1');
@@ -96,7 +118,8 @@ await rehearsed(async (rig) => {
   const struck = worldNow();
   await inTurn([900, 2500, 6000], async (after) => {
     await until(struck + after);
-    await shotBy(`they-back-off-${String(after)}`);
+    await stood();
+    await shoot(page, `it-backs-off-${String(after)}`);
   });
   assert.deepEqual(await newsOf(page, 'death'), []);
 });

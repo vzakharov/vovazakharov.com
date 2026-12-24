@@ -143,6 +143,7 @@ export {
   opens,
   parent,
   ringsFrom,
+  seenFrom,
   type Sight,
   sight,
   slabRooms,

@@ -7,3 +7,4 @@ export {
   rollsOf,
   type WithSeen,
 } from './model/brain';
+export { hidersOf } from './model/hiding';

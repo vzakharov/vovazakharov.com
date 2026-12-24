@@ -24,7 +24,7 @@ import type { Free } from '../../jumps';
 import { along, COURSE_ROOMS, type Going } from './ways';
 
 /** Where the course of `life` leaves it. */
-const endsAt = ({ plan: { course } }: Life): Location =>
+export const endsAt = ({ plan: { course } }: Life): Location =>
   sampled(course, endOf(course));
 
 /** Whether a portal is one that no other being is on its way to: whoever picks one has it till it is through or thinks better of it. */
@@ -144,9 +144,10 @@ export function wayTo(
 /** How near `place`, in room sides, a body's stand has to do with whoever stands there. */
 const ABOUT = 3;
 
-/** Where the others about `place` come to a stand, or stand. */
+/** Where the others about `place` come to a stand, or stand, but for those that keep out of its sight. */
 export const restsBy = ({ others }: Going, place: Location): Location[] =>
   others
+    .filter(({ hides }) => !hides)
     .map((other) => endsAt(other))
     .filter((rest) => distance(rest, place) < ABOUT);
 

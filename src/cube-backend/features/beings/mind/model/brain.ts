@@ -37,6 +37,7 @@ import {
 } from '../../course';
 import { bestJump, doorNear, type Errand, type Leaving } from '../../jumps';
 import { shyOf, warily } from './from-match';
+import { hiding } from './hiding';
 import { outsideOf } from './outside';
 import { hasBather, isFree, wayTo } from './pack';
 import { closingIn } from './standing-by';
@@ -175,7 +176,7 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
   const here = roomAt(at.room);
   const there = roomAt(quarry.room);
   const { rolled } = senses;
-  const { heading, being, refuge } = life;
+  const { heading, being, refuge, hides } = life;
   const isNear =
     here.n === there.n &&
     roomsTo(rolled, here, there, AVENGERS_DOOR.honest) < Infinity;
@@ -194,6 +195,8 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
     const { course, whole } = walkTo(going, there, quarry);
     return { course, next: { do: whole ? 'stand' : 'look' } };
   }
+  const hidden = hides ? hiding(life, going, quarry) : null;
+  if (hidden !== null) return { course: hidden, next: { do: 'look' } };
   const way = firstOf(wayTo(life, going, quarry), COURSE_ROOMS);
   const { course } = along(going, way.steps, way.whole ? quarry : ROOM_MIDDLE);
   const next = { do: 'look' as const };
@@ -208,7 +211,9 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
 
 /** The next way of an avenger after `quarry` with a match of theirs burning. */
 function wary(life: Life, going: Going, quarry: Location): Choice {
-  const course = shyOf(life, going, quarry);
+  const course =
+    (life.hides ? hiding(life, going, quarry) : null) ??
+    shyOf(life, going, quarry);
   return course === null
     ? warily(hunting(life, going, quarry), going.sets)
     : { course, next: { do: 'look' } };

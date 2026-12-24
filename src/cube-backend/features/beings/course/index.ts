@@ -52,4 +52,12 @@ export {
   headingTo,
   threaded,
 } from './model/thread';
-export { stepsFrom, wayBack, type WayIn, waysIn } from './model/ways-in';
+export {
+  type Met,
+  outward,
+  stepsFrom,
+  wayBack,
+  type WayIn,
+  waysIn,
+  wayToMet,
+} from './model/ways-in';

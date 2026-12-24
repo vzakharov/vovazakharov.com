@@ -16,7 +16,7 @@ import {
   type Senses,
   type WithSenses,
 } from '../../course';
-import type { Knowing, WithSeen } from '../../mind';
+import { hidersOf, type Knowing, type WithSeen } from '../../mind';
 import { type Rows, rowsIn } from '../../rows';
 import {
   bereft,
@@ -197,20 +197,26 @@ export function beingsOf({
     owes(by, sinsOf(by));
   };
 
-  /** `life` told what keeps it off its quarry now. */
-  const warded = (life: Life): Life => {
+  /** `life` told what keeps it off its quarry at `now`. */
+  const warded = (life: Life, now: number, hides = life.hides): Life => {
     const { by, quarry, burns } = life;
     if (isHomeward(life)) return life;
-    return wardedOff(life, {
+    const ward = {
       refuge: quarry !== null && isOwn(by, quarry.room),
       // The world forgets a strike when it restarts; the row does not.
       burns: Math.max(burns, burnsUntil(by) + SHAKEN_MS),
-    });
+      hides,
+    };
+    return wardedOff(life, ward, now);
   };
 
   /** Brings `was` to `now`; when it is due again, null once it is gone. */
-  const bring = (was: Life, now: number): number | null => {
-    const { life, death } = lookedAt(warded(was), knownTo(was.id), now);
+  const bring = (was: Life, now: number, hides: boolean): number | null => {
+    const { life, death } = lookedAt(
+      warded(was, now, hides),
+      knownTo(was.id),
+      now,
+    );
     if (life !== was) keep(life);
     if (death !== null) died(life, death);
     const ends = endOf(life.plan.course);
@@ -223,7 +229,8 @@ export function beingsOf({
       return null;
     }
     const isSeen = present(life, now);
-    if (ends <= now) return now;
+    // Whoever another has come out for, or hides from, is to hear of it at once.
+    if (ends <= now || life.hides !== was.hides) return now;
     return isSeen ? now + SEEN_MS : dueOn(life.plan.course, now, watched);
   };
 
@@ -252,7 +259,7 @@ export function beingsOf({
       whole(() => {
         for (const life of lives.values()) {
           if (life.by !== account || isHomeward(life)) continue;
-          const told = warded(toldOf(life, ashore ? null : at, now));
+          const told = warded(toldOf(life, ashore ? null : at, now), now);
           // A step within a room is not worth a write: a restart loses a stride.
           if (told.quarry?.room === life.quarry?.room) lives.set(life.id, told);
           else keep(told);
@@ -282,6 +289,7 @@ export function beingsOf({
     tick: (now) =>
       whole(() => {
         let chose = 0;
+        const hiders = hidersOf(senses, lives.values(), now);
         const due = [...lives.keys()]
           .map((id) => {
             const life = lives.get(id);
@@ -290,7 +298,7 @@ export function beingsOf({
               present(life, now);
               return now;
             }
-            const at = bring(life, now);
+            const at = bring(life, now, hiders.has(id));
             const is = lives.get(id);
             if (is !== undefined && is.legs !== life.legs) {
               chose += is.plan.next.do === 'through' ? CHOOSE : 1;

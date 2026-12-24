@@ -24,6 +24,8 @@ export const LUNGE = {
   lasts: 2.4,
   /** The seconds it stands spent after a lunge that missed. */
   rests: 2,
+  /** The seconds it needs to collect itself where its quarry has come upon it in hiding: time to turn and run. */
+  startles: 1.2,
 } as const;
 
 /**

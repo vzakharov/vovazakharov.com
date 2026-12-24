@@ -2,12 +2,21 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { type Location, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
-import type { Room } from '@/cube/entities/world';
+import { type Room, roomAt, roomKey, seenFrom } from '@/cube/entities/world';
 
-import { distance, endOf, headingTo, type Life, sampled } from '../../course';
+import {
+  distance,
+  endOf,
+  headingTo,
+  type Life,
+  LUNGE,
+  sampled,
+} from '../../course';
 import {
   avengerAt,
+  fidgeted,
   NOW,
+  senses,
   type Stage,
   staged,
   standsIn,
@@ -26,15 +35,23 @@ const PLACES: Room[] = [1n, 2n, 5n, 8n, 13n, 20n].map((at) => ({
   y: 900n + at * 53n,
 }));
 
-/** `many` that hunt `quarry` from rooms about theirs. */
-const packAbout = ({ n, x, y }: Room, quarry: Location, many: number) =>
+/** `many` that hunt `quarry` from rooms about theirs, each one's player `byOf` its number. */
+const packAbout = (
+  { n, x, y }: Room,
+  quarry: Location,
+  many: number,
+  byOf: (index: number) => string,
+) =>
   Array.from({ length: many }, (_, index) => {
     const [east, south] = [
       ((index * 7 + 2) % 9) - 4,
       ((index * 5 + 7) % 9) - 4,
     ];
     const from = { n, x: x + BigInt(east), y: y + BigInt(south) };
-    return avengerAt(standsIn(from), quarry, `being ${index}`);
+    return {
+      ...avengerAt(standsIn(from), quarry, `being ${index}`),
+      by: byOf(index),
+    };
   });
 
 const livesOf = ({ rows }: Stage): Life[] => [...rows.values()];
@@ -66,10 +83,14 @@ function widestArc(quarry: Location, bodies: readonly Location[]): number {
   );
 }
 
-/** `many` come to a stand about whoever stands in `room`, and when. */
-function gathered(room: Room, many: number, isOwn = false) {
+/** `many` come to a stand about whoever stands in `room`, and when: all theirs, but for what `byOf` says. */
+function gathered(
+  room: Room,
+  many: number,
+  { isOwn = false, byOf = (_: number): string => 'who' } = {},
+) {
   const quarry = standsIn(room, 0.55, 0.45);
-  const stage = staged(packAbout(room, quarry, many));
+  const stage = staged(packAbout(room, quarry, many, byOf));
   if (isOwn) stage.owned.add(quarry.room);
   const { now } = ticked(stage, NOW, NOW + HOUR, () => areStanding(stage));
   assert.ok(areStanding(stage), `${many} never came to rest by ${quarry.room}`);
@@ -93,11 +114,24 @@ function followed(stage: Stage, until: () => boolean): Set<string> {
   return made;
 }
 
-describe('several avengers of one player', () => {
+/** Those of `bodies` that whoever is at `quarry` has in sight from somewhere in their room. */
+function shownTo(quarry: Location, bodies: readonly Location[]): Location[] {
+  const seen = new Set(
+    seenFrom(roomAt(quarry.room), 24, senses.walls).map((room) =>
+      roomKey(room),
+    ),
+  );
+  return bodies.filter(({ room }) => seen.has(room));
+}
+
+/** Each hunts a player of its own, all of whom stand together. */
+const byOf = (index: number): string => `player ${index}`;
+
+describe('avengers of several players who stand together', () => {
   it('stand apart from each other, however many', () => {
     for (const room of PLACES) {
       for (const many of [2, 5, 10]) {
-        const { stage, now } = gathered(room, many);
+        const { stage, now } = gathered(room, many, { byOf });
         const least = leastApart(placesAt(stage, now));
         assert.ok(least > APART, `${many} at ${room.x}: ${least}`);
       }
@@ -106,31 +140,69 @@ describe('several avengers of one player', () => {
 
   it('stand on different sides, three leaving no half of the way round open', () => {
     const arcs = PLACES.map((room) => {
-      const { stage, quarry, now } = gathered(room, 3);
+      const { stage, quarry, now } = gathered(room, 3, { byOf });
       return widestArc(quarry, placesAt(stage, now));
     }).toSorted((a, b) => a - b);
     assert.ok((arcs[3] ?? 360) < 180, arcs.join(' '));
     assert.ok((arcs.at(-1) ?? 360) < 270, arcs.join(' '));
   });
 
-  it('wait outside a room of the player’s own, none in another', () => {
+  it('back off from a match apart', () => {
     for (const room of PLACES) {
-      const { stage, quarry, now } = gathered(room, 4, true);
-      const bodies = placesAt(stage, now);
-      assert.ok(leastApart(bodies) > APART);
-      assert.ok(bodies.every((body) => body.room !== quarry.room));
-    }
-  });
-
-  it('back off from a match apart, and none has the player while it burns', () => {
-    for (const room of PLACES) {
-      const { stage, quarry, now } = gathered(room, 3);
+      const { stage, quarry, now } = gathered(room, 3, { byOf });
       stage.match.burns = now + 1000 * MATCH_BURNS_FOR;
       ticked(stage, now, now + 5000);
       const bodies = placesAt(stage, now + 5000);
-      assert.equal(stage.deaths.length, 0);
       assert.ok(leastApart(bodies) > APART);
       assert.ok(widestArc(quarry, bodies) < 300);
+    }
+  });
+});
+
+describe('several avengers of one player', () => {
+  it('show one of them, the rest each in a room of its own out of sight', () => {
+    const shown: number[] = [];
+    for (const room of PLACES) {
+      for (const many of [2, 5, 10]) {
+        for (const isOwn of [false, true]) {
+          const { stage, quarry, now } = gathered(room, many, { isOwn });
+          const bodies = placesAt(stage, now);
+          const what = `${many} at ${quarry.room}, own ${isOwn}`;
+          const rooms = new Set(bodies.map((body) => body.room));
+          shown.push(shownTo(quarry, bodies).length);
+          assert.ok((shown.at(-1) ?? 0) <= 1, what);
+          assert.equal(rooms.size, many, what);
+          assert.ok(!isOwn || !rooms.has(quarry.room), what);
+        }
+      }
+    }
+    // A door between keeps the one out of sight too.
+    const times = shown.filter((count) => count === 1).length;
+    assert.ok(times > 0.75 * shown.length, `${times} of ${shown.length}`);
+  });
+
+  it('hide on while the one that shows itself backs off from a match', () => {
+    for (const room of PLACES) {
+      const { stage, quarry, now } = gathered(room, 5);
+      stage.match.burns = now + 1000 * MATCH_BURNS_FOR;
+      fidgeted(stage, quarry, now, now + 8000);
+      assert.equal(stage.deaths.length, 0);
+      const bodies = placesAt(stage, now + 8000);
+      assert.ok(shownTo(quarry, bodies).length <= 1, quarry.room);
+    }
+  });
+
+  it('are startled where the player comes upon one, and then lunge', () => {
+    for (const room of PLACES) {
+      const { stage, now } = gathered(room, 4);
+      const hider = livesOf(stage).find(({ hides }) => hides);
+      assert.ok(hider !== undefined);
+      const found = sampled(hider.plan.course, now);
+      const beside = { ...found, u: found.u + 0.3 };
+      const died = fidgeted(stage, beside, now, now + 20_000);
+      assert.equal(stage.deaths.length, 1);
+      assert.ok(died - now > 1000 * LUNGE.startles, `${died - now} ms`);
+      assert.ok(died - now < 4000, `${died - now} ms`);
     }
   });
 
