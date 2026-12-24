@@ -77,3 +77,5 @@ and the corner itself come away with its trim.)
 > let's also auto-lower "weapon" when in map mode, if we're hiding ammo anyway
 
 > from what distance do revenants attack? I feel it's too far away, intuitively
+
+> let's make teleportation tax reversible: you can click a glyph on the tag (idk if a button/button combination makes sense too), and you're brought back where you should be, and the tax is reversed. / or maybe better to make a timer _before_ it is applied?
