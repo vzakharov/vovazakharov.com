@@ -73,3 +73,5 @@ and the corner itself come away with its trim.)
 > it, and the room menu's footage of the same spot, empty) I don't see the being
 > standing in front of my door on the cctv (I don't see me either, but we won't
 > be fixing that now)
+
+> let's also auto-lower "weapon" when in map mode, if we're hiding ammo anyway
