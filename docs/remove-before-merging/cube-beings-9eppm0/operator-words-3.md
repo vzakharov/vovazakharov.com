@@ -54,3 +54,9 @@ of a worker's script and a stylesheet the server no longer has:
 
 > at some point -- not really sure which one (once happened while viewing rooms,
 > not it happned while I was away)
+
+> maybe just preview updated
+
+It had: both files the console names went with the build before.
+
+> small one: when "viewing the matchbox", no need to open it
