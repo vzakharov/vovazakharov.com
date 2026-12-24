@@ -14,7 +14,6 @@ import {
   SLICED_LAYERS,
 } from "../../../eslint/masd-graph.ts";
 import { resolveImport, sourceFile } from "../import-graph.ts";
-import { carriesMarker } from "../masd-marker.ts";
 import { sliceOf, subSlicesOf, unitsOf, within } from "../slice-graph.ts";
 import { reaches, type Siblings } from "./siblings.ts";
 
@@ -157,10 +156,21 @@ function destinations(
 }
 
 /**
+ * Whether siblings of `sub` import it and it imports siblings of its own: out
+ * of their unit, it and the unit would import each other.
+ */
+const isBetween = (sub: string, graph: Siblings | undefined): boolean =>
+  graph !== undefined &&
+  (graph.get(sub)?.size ?? 0) > 0 &&
+  [...graph.values()].some((targets) => targets.has(sub));
+
+/**
  * Consumers that take from a slice or a sub-slice only what one of its
  * sub-slices exports: that sub-slice belongs one level out, where both can
  * import it — a slice of its own, on a layer `destinations` lists, or a
- * sub-slice beside the one it sits in. One that imports every sibling,
+ * sub-slice beside the one it sits in. One with no such place stays where it
+ * is, the unit's barrel its only door; `shared` alone is none, since it takes
+ * no noun and a sub-slice is named for one. One that imports every sibling,
  * directly or not, is the unit's head, and a consumer of the head needs the
  * whole unit.
  */
@@ -224,22 +234,19 @@ export function promotions(
     if (sub === undefined || others.length > 0 || isHead(sub, target)) {
       return [];
     }
-    const barrel = path.join(sub, "index.ts");
-    if (carriesMarker(barrel, "promotion")) {
-      return [];
+    const found = `${consumer} takes from ${target} only its sub-slice "${path.basename(sub)}"`;
+    if (parent !== undefined) {
+      return isBetween(sub, graphs.get(target))
+        ? []
+        : [
+            `${found}: move it up into ${parent}, beside "${path.basename(target)}", so both import it from there.`,
+          ];
     }
-    const layers =
-      parent === undefined
-        ? destinations(sub, target, takers.get(sub) ?? new Set(), imports)
-        : [];
-    const remedy =
-      parent === undefined
-        ? layers.length === 0
-          ? "promote it to a slice of its own that both can import, though no layer of its app lies below what imports it and above what it imports"
-          : `promote it to a slice of its own that both can import, on ${layers.map((layer) => `"${layer}"`).join(" or ")} — whichever names what it is`
-        : `move it up into ${parent}, beside "${path.basename(target)}", so both import it from there`;
-    return [
-      `${consumer} takes from ${target} only its sub-slice "${path.basename(sub)}": ${remedy}. Where the import rules leave it nowhere to go, ask the operator, and on their yes put "// masd-disable promotion -- <why it cannot move>" in ${barrel}.`,
-    ];
+    const layers = destinations(sub, target, takers.get(sub) ?? new Set(), imports);
+    return layers.every((layer) => layer === "shared")
+      ? []
+      : [
+          `${found}: promote it to a slice of its own that both can import, on ${layers.map((layer) => `"${layer}"`).join(" or ")} — whichever names what it is.`,
+        ];
   });
 }
