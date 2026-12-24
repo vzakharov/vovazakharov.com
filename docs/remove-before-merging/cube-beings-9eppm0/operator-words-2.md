@@ -331,3 +331,12 @@ Of the first frame of the maps in the picker, 84 pixels a side:
 
 > btw, on the map, let's make the rooms bordered green not filled green, otherwise
 > it looks a bit too screamy
+
+> lest I forget: let's add a scale indicator to the (big) map like they do on
+> usual maps; it shows a 1 cm-ish length and undersigns it with the time it takes
+> to traverse such a distance (in a straight line), using the appropriate unit
+> (minutes/hours/days/weeks/months/years, exponential notation for the last one if
+> too large)
+>
+> (I thought using distances instead of times, but that would confuse because
+> there are "real" distances and "player-sized" distances)
