@@ -32,7 +32,6 @@ import {
 import type { Follow } from '../lib/fragment';
 import { NOBODY_SIGNED_IN, NOBODYS_LOTS } from '../lib/nobody';
 import { shownId } from '../lib/public-id';
-import { widerOf } from '../lib/pushed-doors';
 import {
   followPlanted,
   pushCheat,
@@ -205,7 +204,8 @@ export function walk(
       ladderGone: abroad.ladderGone(),
       taken: takenOf(inside),
       moving: handsOf(inside),
-      door: widerOf(swingingOf(door), others?.ajar(now()) ?? null),
+      door: swingingOf(door),
+      pushed: others?.ajar(now()) ?? null,
       handLight: glowOf(inside),
     };
     return pose.n === 1 ? { ...shown, lens } : shown;

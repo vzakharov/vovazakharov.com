@@ -1,5 +1,6 @@
 import type { Laddered } from '@/cube/entities/island';
 import type {
+  Ajar,
   InRoomOf,
   Outside,
   Pose,
@@ -38,8 +39,8 @@ export type Clocked = {
  * An eye on floor 1 given a `lens` sees through it too, in its floor's
  * place: the eye getting used to the doorway's light. The ladder stands at
  * the doorway until `ladderGone` is true. `door` is the one the body holds
- * open, which the eye sees through until it has swung shut, and `handLight` the
- * flame in its hand.
+ * open, which the eye sees through until it has swung shut, `pushed` one a
+ * being has thrown open in its sight, and `handLight` the flame in its hand.
  */
 type Frame = Posed &
   Partial<OutsideEye> &
@@ -47,6 +48,7 @@ type Frame = Posed &
   AtHand &
   Moving & {
     taken: InRoomOf | null;
+    pushed?: Ajar | null;
   };
 
 /**

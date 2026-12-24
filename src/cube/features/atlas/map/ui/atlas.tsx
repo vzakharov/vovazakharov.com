@@ -174,12 +174,10 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
       const asked = steerRef.current.splice(0);
       const wholeCanvas = wholeRef.current;
       if (now !== null) {
-        const { pose, opened, epochMs, walkers } = now;
+        const { pose, opened, ajar, epochMs, walkers } = now;
         // An open portal's doorway shows another floor; a shut one's, the room behind.
         const behind =
-          opened !== null && farSideOf(opened, epochMs) === null
-            ? opened
-            : null;
+          ajar !== null && farSideOf(ajar, epochMs) === null ? ajar : null;
         const { sees, ...charted } = sighted(floorPlan, pose, now, behind);
         store.remember(pose.n, charted);
         store.walk(pose);
