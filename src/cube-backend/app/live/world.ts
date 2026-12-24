@@ -30,6 +30,7 @@ import { Rooms } from '@/cube-backend/entities/presence';
 import type { Beings, Reach } from '@/cube-backend/features/beings';
 
 import type { Serving } from '../api/answer';
+import { isKept, taxed } from './arriving';
 import { type Commits, commitsIn } from './commits';
 import { gifted } from './gift';
 import { type Floor, type Order, readied, type Rules } from './orders';
@@ -37,9 +38,6 @@ import { carrying, type Guest, type Player, type WithClock } from './players';
 
 /** What a page says over its socket, pings aside. */
 const SAID = z.union([COMMAND, MOVEMENT]);
-
-/** How often a player on the move has their place written down, at most. */
-const PLACE_KEPT_MS = 10_000;
 
 type WorldParts = Rules &
   Serving &
@@ -334,16 +332,28 @@ export class World {
     const player = account === null ? undefined : this.#players.get(account);
     if (player?.dead === true) return;
     body.move(movement);
-    const { pose, ashore = false, watch } = movement;
+    const { pose, ashore = false, watch, arrived } = movement;
     const at = { pose, ashore };
     const crossed = before?.pose.room !== pose.room;
     guest.at = at;
     if (account !== null && player !== undefined) {
+      const was = player.at ?? this.#ledger.placeOf(account);
       player.at = at;
       player.mover = guest;
       const now = this.#parts.clock();
       this.#commit(() => {
-        if (crossed && now - player.keptAt >= PLACE_KEPT_MS) {
+        const tax =
+          arrived === undefined ? 0 : taxed(this.#floor, account, was, arrived);
+        if (tax > 0) {
+          this.#after(() => {
+            guest.send({ news: 'taxed', tax });
+          });
+        }
+        // An arrival is judged but once, so wherever it leads is known from now on.
+        if (
+          arrived !== undefined ||
+          isKept(was?.pose, pose, now - player.keptAt)
+        ) {
           player.keptAt = now;
           this.#ledger.keepPlace(account, at);
         }

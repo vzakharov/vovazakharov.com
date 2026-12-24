@@ -155,6 +155,17 @@ describe('the page’s end of the world', () => {
     assert.equal(world.told().spent, null);
   });
 
+  it('tells of a tax until the page has shown it, or its player dies', async () => {
+    const { world, server } = await welcomed();
+    server.tell({ news: 'taxed', tax: 18 });
+    assert.equal(world.told().tax, 18);
+    world.taxShown();
+    assert.equal(world.told().tax, null);
+    server.tell({ news: 'taxed', tax: 18 });
+    server.tell(DEATH);
+    assert.equal(world.told().tax, null);
+  });
+
   it('answers each ask by its own number, with a denial or none', async () => {
     const { world, server } = await welcomed();
     const buying = world.ask({ do: 'buy', room: '3/0/0', mount: MOUNT });

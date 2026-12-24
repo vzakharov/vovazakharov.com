@@ -13,6 +13,12 @@ export type Gone = {
   gone: Start | null;
 };
 
+/** Whether the page was only loaded again where it was. */
+const isReloaded = (): boolean =>
+  performance
+    .getEntriesByType('navigation')
+    .some((entry) => 'type' in entry && entry.type === 'reload');
+
 /** Where `visit` starts: null for a URL that leads nowhere. */
 export async function startOfVisit(
   { start: given, opens }: Visit,
@@ -22,9 +28,9 @@ export async function startOfVisit(
   const { death, left } = world.told();
   if (death !== null) return fallenAt(death);
   const start = await startOf(query, globalThis.location.hash.slice(1));
-  return start === null || left === null || !opens
-    ? start
-    : backFrom(start, left);
+  if (start === null) return null;
+  const from = left === null || !opens ? start : backFrom(start, left);
+  return opens && isReloaded() ? from : { ...from, isArrival: true };
 }
 
 /** The walk under way, and the way to start another; each new `gone` starts one there. */

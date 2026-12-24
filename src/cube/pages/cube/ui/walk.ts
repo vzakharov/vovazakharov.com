@@ -66,7 +66,7 @@ const isMapOpen = (): boolean =>
  */
 export function walk(
   canvas: HTMLCanvasElement,
-  { pose: start, resumable, ashore, ...fallen }: Start,
+  { pose: start, resumable, ashore, isArrival, ...fallen }: Start,
   play: boolean,
   { copy, lots }: Selling,
   world: World,
@@ -102,6 +102,7 @@ export function walk(
   const hearing = input === null ? null : hear(canvas, nameOf);
   const phone = hearing?.phone ?? NO_PHONE;
   const others = hearing === null ? null : visitors(world, hearing.footfall);
+  if (isArrival === true) others?.arrive(start);
   const holedHere = plantedHoled(setFailure);
   /** Frees the pointer, so the mouse can reach a dialog's buttons. */
   const freePointer = (): void => {
@@ -286,6 +287,7 @@ export function walk(
               earned = false;
               follow = null;
               writeCheat(moved.n);
+              others?.arrive(moved);
             }
             const next = aroundAt(player, known);
             const aim = aimAt(player, here, next);

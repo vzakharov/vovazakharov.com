@@ -85,6 +85,8 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
   let changed = true;
   let sent: Movement | null = null;
   let last = 0;
+  /** The room of an arrival the world has yet to hear of. */
+  let arrived: string | null = null;
   let epoch = world.epoch();
   /** Where a being stands that something else draws. */
   let drawnElsewhere: Spotted | null = null;
@@ -152,13 +154,19 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
     sent = null;
   };
   const send = (movement: Movement): void => {
-    if (!world.move(movement)) return;
+    const said = arrived === null ? movement : { ...movement, arrived };
+    if (!world.move(said)) return;
+    arrived = null;
     sent = movement;
     last = performance.now();
     changed = false;
   };
 
   return {
+    /** The walk goes on in `room` by its address: the next word of it says so. */
+    arrive: (room: Room) => {
+      arrived = roomKey(room);
+    },
     view: (near: Rooms, far: Rooms = EMPTY) => {
       if (seen !== near || beyond !== far) changed = true;
       seen = near;

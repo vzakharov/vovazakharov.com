@@ -93,6 +93,8 @@ export function CubeCanvas({
   // Set every frame, which re-renders only on a new floor or reach: React
   // drops a set to the value the state already holds.
   const [floor, setFloor] = useState<number | null>(null);
+  /** Whether the walk has drawn a frame: what a player is to read waits for that. */
+  const [isDrawn, setIsDrawn] = useState(false);
   /** The kind of the sign in reach, if one is. */
   const [inReach, setInReach] = useState<SignKind | null>(null);
   /** Whether the hand would open a closed door. */
@@ -134,7 +136,7 @@ export function CubeCanvas({
   }, [hold]);
   const held = useAccount(openAccount);
   const viewer = held.identity?.id ?? null;
-  const { altered, purse, gift } = useTold();
+  const { altered, purse, gift, tax } = useTold();
   const { sold } = altered;
   const lotsRef = useRef<Lots>({ sold, viewer });
   const lots = useCallback(() => lotsRef.current, []);
@@ -235,6 +237,7 @@ export function CubeCanvas({
         );
         sceneRef.current = begun;
         await lift(begun);
+        if (sceneRef.current === begun) setIsDrawn(true);
       })
       .catch(setFailure);
     return () => {
@@ -242,6 +245,7 @@ export function CubeCanvas({
       sceneRef.current?.dispose();
       sceneRef.current = null;
       setFloor(null);
+      setIsDrawn(false);
     };
   }, [
     offerCopy,
@@ -261,6 +265,8 @@ export function CubeCanvas({
   if (lost) return <p className={classes['notice']}>{nowhere}</p>;
   if (missing) return <p className={classes['notice']}>{unsupported}</p>;
   const hints = hintsWorded(touch, hintsCopy);
+  /** Whether what was paid is told over the walk: seen, indoors and with no menu on it. */
+  const isRead = isDrawn && floor !== null && !paused;
   const drawn = (
     <canvas
       ref={canvasRef}
@@ -309,12 +315,12 @@ export function CubeCanvas({
         copy={toldCopy}
         onThanked={world.thanked}
       />
-      {floor !== null && !paused && (
-        <SpentLine {...pick(offerCopy, 'cubles')} told={toldCopy} />
-      )}
+      {isRead && <SpentLine {...pick(offerCopy, 'cubles')} told={toldCopy} />}
       <Atlas {...{ here, lots, touch }} copy={hints.atlas} />
       <Hint
         prompt={offer === null && !inventoryOpen ? matches : null}
+        tax={isRead ? tax : null}
+        onTaxShown={world.taxShown}
         {...{ pill, isHandsUp }}
         copy={hints}
         {...pick(offerCopy, 'cubles')}

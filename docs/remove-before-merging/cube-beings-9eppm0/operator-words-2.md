@@ -345,3 +345,10 @@ Of a picture of the corner map with two of one's own rooms side by side, each in
 an outline of its own:
 
 > several adjacent rooms should coalesce into one bordered area
+
+> is the new finder artifact live?
+
+Of a frame of the walk with a box in the hands and eight in the top row:
+
+> idk if this is being fixed already, but here the top row doesn't show match
+> count
