@@ -275,7 +275,11 @@ export function createSoundscape(): Soundscape {
         };
         settle();
       }
-      rig.context.resume().catch(reportError);
+      const { context } = rig;
+      context.resume().catch((error: unknown) => {
+        // Left before the browser let it sound.
+        if (context.state !== 'closed') reportError(error);
+      });
     },
     setPlace(sound, scale) {
       size = scale;
