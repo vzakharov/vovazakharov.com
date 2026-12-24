@@ -129,6 +129,7 @@ describe('insignificantApps', () => {
           'island',
           'cube',
           'clip',
+          'tsim-demo',
           'bible',
           'basilisk',
           'maya',

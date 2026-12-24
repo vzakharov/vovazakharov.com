@@ -1,0 +1,15 @@
+\begin{tikzpicture}[font=\footnotesize, text=heading]
+  \node[anchor=north west, inner sep=0] (waiting) {\includegraphics[width=7.6cm]{shots/waiting.\scheme.png}};
+  \node[anchor=north west, inner sep=0] (wake) at (8cm,0) {\includegraphics[width=7.6cm]{shots/wake.\scheme.png}};
+  \node[font=\small, above] at (waiting.north) {Waiting};
+  \node[font=\small, above] at (wake.north) {Overtaking};
+  \begin{scope}[shift={(waiting.north west)}, x={(waiting.north east)}, y={(waiting.south west)}]
+    \draw[rule] (.212,.775) -- (.250,.830) node[right, inner sep=2pt] {charge};
+    \draw[rule] (.138,.745) -- (.100,.830) node[below, inner sep=2pt] {waited};
+    \draw[rule] (.560,.800) -- (.560,.830) node[below, inner sep=2pt] {your way out};
+  \end{scope}
+  % A second picture's corners count from the first one's, so its axes are differences.
+  \begin{scope}[shift={(wake.north west)}, x={($(wake.north east)-(wake.north west)$)}, y={($(wake.south west)-(wake.north west)$)}]
+    \draw[rule] (.110,.310) -- (.075,.130) node[above, inner sep=1pt] {caught};
+  \end{scope}
+\end{tikzpicture}

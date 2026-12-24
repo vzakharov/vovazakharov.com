@@ -1,12 +1,15 @@
-% What every plot is drawn with, both in the paper and as an image for the web
-% page, whose dark version `pnpm content:tex` asks for by defining \darkscheme.
+% What every paper's plots are drawn with, both in the paper and as an image for
+% the web page, whose dark version `pnpm content:tex` asks for by defining
+% \darkscheme. A picture with a version of each is shots/<name>.\scheme.png.
 \usepackage{xcolor}
+\usepackage{graphicx}
 \usepackage{pgfplots}
 \usepgfplotslibrary{groupplots}
 \usetikzlibrary{calc}
 \pgfplotsset{compat=1.18}
 
 \ifdefined\darkscheme
+  \newcommand{\scheme}{dark}
   \definecolor{first}{HTML}{4A97F0}
   \definecolor{second}{HTML}{F47230}
   \definecolor{third}{HTML}{00B894}
@@ -16,6 +19,7 @@
   \definecolor{faint}{HTML}{303030}
   \definecolor{rule}{HTML}{6B6B6B}
 \else
+  \newcommand{\scheme}{light}
   \definecolor{first}{HTML}{257DE0}
   \definecolor{second}{HTML}{F47230}
   \definecolor{third}{HTML}{00B894}

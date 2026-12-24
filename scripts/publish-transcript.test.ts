@@ -12,6 +12,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
+import { LIMIT } from './line-limit';
+
 const SCRIPT = path.resolve(import.meta.dirname, 'publish-transcript.py');
 const SESSION = '0a1b2c3d-0000-4000-8000-000000000000';
 const PUBLISHED = '2026-01-02T03-04-claude-0a1b2c3d.md';
@@ -35,11 +37,18 @@ type PublishParams = {
   answer: string;
   edits?: Array<Record<string, string>>;
   paper?: string;
+  /** How many times over the question is asked and answered. */
+  turns?: number;
 };
 
-const publish = ({ answer, edits = [], paper = 'swarm' }: PublishParams) => {
+const publish = ({
+  answer,
+  edits = [],
+  paper = 'swarm',
+  turns = 1,
+}: PublishParams) => {
   const transcript = path.join(root, `${SESSION}.jsonl`);
-  const records = [
+  const records = Array.from({ length: turns }, () => [
     {
       type: 'user',
       origin: { kind: 'human' },
@@ -51,7 +60,7 @@ const publish = ({ answer, edits = [], paper = 'swarm' }: PublishParams) => {
       timestamp: '2026-01-02T03:04:09.000Z',
       message: { content: [{ type: 'text', text: answer }] },
     },
-  ];
+  ]).flat();
   writeFileSync(
     transcript,
     records.map((record) => JSON.stringify(record)).join('\n'),
@@ -91,6 +100,18 @@ describe('publish-transcript', () => {
       readFileSync(path.join(out, PUBLISHED), 'utf8'),
       /Name: \*\[omitted]\*\n\nSlowly\.\n\n\*\[The rest was withheld\.]\*\n$/,
     );
+  });
+
+  it('keeps every part within the line limit, the introduction included', () => {
+    // Two turns of 199 lines, which with the header fill one part to the limit.
+    const answer = Array.from({ length: 190 }).fill('Slowly.').join('\n');
+    assert.equal(publish({ answer, turns: 2 }).status, 0);
+    assert.equal(published().length, 2);
+    const lengths = published().map(
+      (name) =>
+        readFileSync(path.join(out, name), 'utf8').split('\n').length - 1,
+    );
+    assert.ok(Math.max(...lengths) <= LIMIT, String(lengths));
   });
 
   it('fails on an edit whose line is gone or not the only one', () => {

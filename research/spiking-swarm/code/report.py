@@ -1,33 +1,17 @@
 """Turn results.jsonl into the paper's table bodies and plot data, in ../generated/."""
 
-import argparse
-import json
+import sys
 from pathlib import Path
 from statistics import mean, stdev
 
 from masks import SHARES, mask_seeds
 
-HERE = Path(__file__).parent
-OUT = HERE.parent / "generated"
-parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--check", action="store_true", help="compare without writing")
-check = parser.parse_args().check
-rows = [json.loads(line) for line in (HERE / "results.jsonl").read_text().splitlines()]
+sys.path.append(str(Path(__file__).resolve().parents[2] / "shared"))
+from tables import Report, heading, spread
 
-
-def pick(**want):
-    """The rows whose facts include every one of `want`; undamaged runs only when asked for."""
-    want = {"healthy": 0, "known": 0, "newest": 0} | want
-    found = [r for r in rows if all(r.get(k, 0) == v for k, v in want.items())]
-    if not found:
-        raise ValueError(f"No measurements for {want}")
-    return found
-
-
-def spread(values, digits=1):
-    """Mean and standard deviation, or the one value every draw gave."""
-    mid = f"{mean(values):.{digits}f}"
-    return f"{mid}~\\textpm~{stdev(values):.{digits}f}" if len(set(values)) > 1 else mid
+# Damaged runs, and those told who survived or taking the newest total, only when asked for.
+report = Report(__file__, __doc__, healthy=0, known=0, newest=0)
+pick, write = report.pick, report.write
 
 
 def line(label, found, *more):
@@ -35,21 +19,6 @@ def line(label, found, *more):
     cells = [spread([100 * r[k] for r in found]) for k in ("right", "same")]
     cells += [spread([r[k] for r in found], digits) for k, digits in more]
     return " & ".join([label, *cells, str(len(found))]) + r" \\"
-
-
-def heading(text, columns):
-    text = text.replace("%", r"\%")
-    return rf"\addlinespace \multicolumn{{{columns}}}{{l}}{{\emph{{{text}}}}} \\"
-
-
-def write(name, lines):
-    path = OUT / name
-    content = "\n".join(lines) + "\n"
-    if check:
-        if not path.is_file() or path.read_text() != content:
-            raise SystemExit(f"Stale {path}. Run {HERE / 'report.py'} to regenerate.")
-    else:
-        path.write_text(content)
 
 
 def live(share):
@@ -159,8 +128,6 @@ def course():
     write("course.dat", out)
 
 
-if not check:
-    OUT.mkdir(exist_ok=True)
 for part in (ordinary, settled, swarms, sweep, course):
     part()
 for key in SWARMS:

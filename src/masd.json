@@ -23,5 +23,6 @@
   "cube": ["scene", "gpu", "dice", "nature"],
   "cube-backend": ["cube", "backend"],
   "clip": ["scene", "music"],
-  "vova": ["blog", "music", "mushrooms", "island", "cube", "clip"]
+  "tsim-demo": ["scene", "dice"],
+  "vova": ["blog", "music", "mushrooms", "island", "cube", "clip", "tsim-demo"]
 }

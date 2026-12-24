@@ -27,7 +27,7 @@ export const CANVAS_BACKGROUND = '#ffffff';
 export const INK = '#0b0b0b';
 export const INK_DIM = '#52514e';
 
-/** For copy spliced into a generated card's HTML. */
+/** For copy spliced into generated HTML. */
 export function escapeHtml(text: string): string {
   return text
     .replaceAll('&', '&amp;')

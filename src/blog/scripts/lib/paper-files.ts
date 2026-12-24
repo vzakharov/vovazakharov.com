@@ -3,14 +3,27 @@
  * is where it compiles.
  */
 
+import path from 'node:path';
+
 /** The file the rest is pulled in from. */
 export const PAPER_FILE = 'paper.tex';
 
-/** The packages and colours every plot is drawn with. */
-export const PLOT_STYLE = 'plot-style.tex';
+/** What every paper is typeset with, and the packages and colours every plot is drawn with. */
+export const PREAMBLE = '../shared/preamble.tex';
+export const PLOT_STYLE = '../shared/plot-style.tex';
 
 /** Where the paper's scripts write its table bodies and plot data. */
 export const DATA_DIR = 'generated';
+
+/** Where a paper keeps the pictures its plots set, one per colour scheme. */
+export const SHOTS_DIR = 'shots';
+
+/** Whether the plot drawn by `source` sets the picture at `file`, `<name>.<scheme>.png`. */
+export function setsShot(source: string, file: string): boolean {
+  const [name = ''] = path.basename(file).split('.');
+
+  return source.includes(`${SHOTS_DIR}/${name}.`);
+}
 
 /** The TeX a `\plot{name}` draws. */
 export function plotSource(name: string): string {

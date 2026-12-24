@@ -1,6 +1,7 @@
 import type { CanDispose } from '@/kernel/shared/typings';
 
-import { clamp } from '../model/clamp';
+import { clamp } from '@/scene/shared/lib/ease';
+
 import type { Intent, Vec2 } from '../model/eye';
 import { groundPerScreen } from '../model/pose';
 import { shortest } from '../model/turns';
