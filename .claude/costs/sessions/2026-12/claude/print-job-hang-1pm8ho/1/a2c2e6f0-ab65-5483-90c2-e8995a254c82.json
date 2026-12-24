@@ -1,0 +1,131 @@
+{
+  "total": {
+    "inputTokens": 1582,
+    "cacheWrite5mTokens": 174838,
+    "cacheWrite1hTokens": 181627,
+    "cacheReadTokens": 5315811,
+    "outputTokens": 45693,
+    "thinkingTokens": 18248,
+    "responses": 34,
+    "costUsd": 4.288186079999999
+  },
+  "estimate": {
+    "at": "2026-12-24T06:28:47.034Z",
+    "subjectLine": "chore: report, retry and prevent a hung Chromium in the PDF print",
+    "parts": [
+      {
+        "hours": 3.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "An intermittent CI hang reported as a missing file: finding the unanswered request takes knowing how headless Chromium waits on the network and exits on SIGTERM, then a small module and its retry"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "Reproducing the hang on demand, comparing every printed page of three sites before and after, and timing a cold dev server to set the limit"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-24T06:17:46.892Z",
+    "contextTokens": 162495,
+    "spend": {
+      "inputTokens": 7,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 91704,
+      "cacheReadTokens": 306881,
+      "outputTokens": 2220,
+      "thinkingTokens": 227,
+      "responses": 3,
+      "costUsd": 0.8394362000000001
+    }
+  },
+  "sessionId": "a2c2e6f0-ab65-5483-90c2-e8995a254c82",
+  "branch": "claude/print-job-hang-1pm8ho",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "The PDF print job occasionally fails the vet run on branches that never touch the CV. Fix how `src/blog/scripts/lib/print-job.ts` handles a Chromium that hangs.…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkD3QtAcXq2Zc9PiAth",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-24T06:17:22.973Z",
+  "lastResponseAt": "2026-12-24T06:32:30.171Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 41,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 181627,
+    "cacheReadTokens": 4035243,
+    "outputTokens": 32058,
+    "thinkingTokens": 12051,
+    "responses": 21,
+    "costUsd": 2.9013885999999993
+  },
+  "subagents": {
+    "inputTokens": 19,
+    "cacheWrite5mTokens": 174838,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 1261090,
+    "outputTokens": 12982,
+    "thinkingTokens": 6197,
+    "responses": 10,
+    "costUsd": 1.3861240000000001
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 60,
+      "cacheWrite5mTokens": 174838,
+      "cacheWrite1hTokens": 181627,
+      "cacheReadTokens": 5296333,
+      "outputTokens": 45040,
+      "thinkingTokens": 18248,
+      "responses": 31,
+      "costUsd": 4.2875125999999995
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 1522,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 19478,
+      "outputTokens": 653,
+      "thinkingTokens": 0,
+      "responses": 3,
+      "costUsd": 0.00067348
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 34,
+    "matched": 31,
+    "matchedTableUsd": 4.2875125999999995,
+    "matchedEventUsd": 4.2875125999999995,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 1522,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 19478,
+        "outputTokens": 653,
+        "thinkingTokens": 0,
+        "responses": 3,
+        "costUsd": 0.00067348
+      }
+    }
+  },
+  "operatorWords": {
+    "chat": 396,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 0,
+    ".ts": 174
+  }
+}
