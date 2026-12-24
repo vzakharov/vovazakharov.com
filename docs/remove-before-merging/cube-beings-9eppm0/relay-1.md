@@ -51,8 +51,8 @@ All in the plan, § "Design" and § "Packages", with what each beat.
 
 - Lead's branch `claude/cube-beings-9eppm0`, base `origin/main` at `399219295`. The one PR: https://github.com/vzakharov/vovazakharov.com/pull/319, a draft, its squash text in `squash-message.md` beside this file.
 - Plan: `docs/plans/cube-beings.in-progress.md`, whose § "Team" and § "Built, in flight, left" say what each branch holds and what is merged.
-- Merged and wired: everything built. The sessions of `-brain`, `-boxes` and `-rooms` are archived; `-sound` is done and kept for his word on the phone clip.
-- Preview slot 1 runs `5168d6e2b`, page and Worker.
+- Merged and wired: everything of the first waves. The wave of 24 December (his words at the end of `operator-words-2.md`) is out with four child sessions, each on its own branch, reporting stage by stage: `-pack` (`session_016Z4TKnajghxTVqAZVssUTM`: no holes, nothing above floor 6, then no hordes), `-finder` (`session_016Z4TKn5EuJ2e3gpbEoipTx`: a button that searches in the browser), `-keys` (`session_016Z4TKmx4oea7S7F6W53xFH`: Space, viewing, empties), `-welcome` (`session_016Z4TKobWrES7QebEg51sLz`: the gift box, then the teleportation tax).
+- Preview slot 1 runs `61289fb0c`: boxes on things only and rarer, single matches, numbers for rooms, the map's stray doorway. Each stage a child reports is merged, checked, pushed and put there at once.
 - Full vet at `fc8a37a9f`: all green but `check:masd`, red on `features/happenings/staging`, which waits for his yes to a `masd-disable promotion` marker (asked). Typecheck, eslint and the tests of cube and cube-backend pass at `5168d6e2b`.
 - The chain has been played live by the operator, to his death.
 - Estimate: 148.3 senior-hours, whole session.
@@ -70,6 +70,6 @@ None armed: the review board is not published. Comments on the finder page come 
 
 ## Next step
 
-The island waits for his answer on floors 1 to 5: if no avenger may go there, none ever reaches the beach. Then the vet on the last head and `/finalize`. Open with him: floors 1 to 5; the `masd-disable promotion` marker on `happenings/staging`; whether "Continue" should always lead back to where one stopped; the clip of the phones that say a name; whether showers should be rarer than one in forty rooms. His to do: delete the branch `ledger-preview`, which the session's token may not.
+Merge each stage as it is reported, look at its frames, push, put it on slot 1, tell him what changed. When all four are in: the board, PR 319's body, title and squash text, the vet on the last head, `/finalize`. Open with him: the `masd-disable promotion` marker on `happenings/staging`; whether "Continue" should always lead back to where one stopped; the clip of the phones that say a name; whether showers should be rarer than one in forty rooms. His to do: delete the branch `ledger-preview`, which the session's token may not.
 
 The cube board, rebuilt on this account from the repo: https://claude.ai/artifact/36hwvhrv4tJFqw8GiqGoeC. The main event's zone is `src/cube-board/app/config/cube/beings.yaml`; before the board is updated again, its live edits are synced (`pnpm board sync`).
