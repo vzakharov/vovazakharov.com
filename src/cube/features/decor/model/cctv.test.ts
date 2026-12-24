@@ -1,33 +1,42 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { cross3, dot3, moved, type Vec3 } from '@/gpu/shared/view';
+
+import { METRE } from '@/cube/shared/lib/room-shape';
+import { themeOf } from '@/cube/entities/theme';
 import {
+  holesOf,
   type Lots,
   maze,
   mazeDoored,
   opens,
   planted,
+  type Quad,
   type Room,
   roomKey,
+  settingOf,
   stepped,
   STEPS,
   suiteOf,
+  traits,
   wayOut,
 } from '@/cube/entities/world';
 
 import { cctvEye, cctvOver, cctvsIn } from './cctv';
+import { furnish } from './furnish';
 
 const walls = mazeDoored(maze(planted.seed));
 
-const OPEN: readonly Room[] = [9, 20, 40]
-  .flatMap((n) =>
-    Array.from({ length: 60 }, (_, at) => ({
-      n,
-      x: BigInt(100 + (at % 10)),
-      y: BigInt(100 + Math.floor(at / 10)),
-    })),
-  )
-  .filter((room) => STEPS.some((step) => opens(walls, room, step)));
+/** Some rooms of floor `n` that open on a side. */
+const roomsOf = (n: number): Room[] =>
+  Array.from({ length: 60 }, (_, at) => ({
+    n,
+    x: BigInt(100 + (at % 10)),
+    y: BigInt(100 + Math.floor(at / 10)),
+  })).filter((room) => STEPS.some((step) => opens(walls, room, step)));
+
+const OPEN: readonly Room[] = [9, 20, 40].flatMap((n) => roomsOf(n));
 
 const MOUNT = { at: { u: 0, v: 0.5 }, facing: { u: 1, v: 0 }, onPost: false };
 
@@ -37,6 +46,23 @@ const soldTo = (owned: ReadonlyArray<readonly [string, Room]>): Lots => ({
   ),
   viewer: null,
 });
+
+const less = (a: Vec3, b: Vec3): Vec3 => moved(a, b, -1);
+
+/** Whether the way from `from` to `to` goes through `quad`. */
+function isThrough({ corners, normal }: Quad, from: Vec3, to: Vec3): boolean {
+  const [before, past] = [
+    dot3(normal, less(from, corners[0])),
+    dot3(normal, less(to, corners[0])),
+  ];
+  if (before * past >= 0) return false;
+  const at = moved(from, less(to, from), before / (before - past));
+  const sides = corners.map((corner, index) => {
+    const next = corners[(index + 1) % 4] ?? corners[0];
+    return dot3(normal, cross3(less(next, corner), less(at, corner)));
+  });
+  return sides.every((side) => side >= 0) || sides.every((side) => side <= 0);
+}
 
 const around = (room: Room): Room[] => STEPS.map((step) => stepped(room, step));
 
@@ -53,6 +79,31 @@ describe('cctvOver', () => {
       const far = y / Math.tan(-cctv.elevation);
       assert.ok(Math.abs(x + far * Math.cos(cctv.yaw) - 0.5 + step[0]) < 1e-9);
       assert.ok(Math.abs(z + far * Math.sin(cctv.yaw) - 0.5 + step[1]) < 1e-9);
+    }
+  });
+
+  it('has nothing that stands in its room at its glass', async () => {
+    const roomTraits = traits(planted.seed);
+    // Floors of tall things, which stand in the corners.
+    const cctvs = [11, 36, 38, 46, 56].flatMap((n) =>
+      roomsOf(n).flatMap((room) => cctvOver(walls, [room]) ?? []),
+    );
+    const holeOf = await holesOf(
+      planted,
+      cctvs.map(({ room }) => room),
+    );
+    for (const cctv of cctvs) {
+      const { room, yaw, elevation } = cctv;
+      const setting = settingOf(walls, roomTraits, room, holeOf(room));
+      const { u, eyeAbove, v } = cctvEye(cctv, 0);
+      // Two metres down its gaze.
+      const [along, down] = [Math.cos(elevation), Math.sin(elevation)];
+      const gaze: Vec3 = [along * Math.cos(yaw), down, along * Math.sin(yaw)];
+      const to = moved([u, eyeAbove, v], gaze, 2 * METRE);
+      const isShut = furnish(setting, themeOf(room.n).decor).some((quad) =>
+        isThrough(quad, [u, eyeAbove, v], to),
+      );
+      assert.ok(!isShut, roomKey(room));
     }
   });
 

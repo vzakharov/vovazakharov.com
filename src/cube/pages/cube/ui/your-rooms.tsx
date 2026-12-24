@@ -25,7 +25,7 @@ import { type Taken, takeOf } from '../lib/room-take';
 import type { Start } from '../lib/start';
 import { cover } from './covered';
 import { Cubles } from './cubles-mark';
-import { FootageMarks } from './footage-marks';
+import footage from './footage.module.scss';
 import { RoomPicture, usePictures } from './room-picture';
 import { SpentLine, type WithTold } from './spent-line';
 import { type Denials, useAsked } from './use-asked';
@@ -218,7 +218,9 @@ export function YourRooms({
                     {...pick(shown, 'take')}
                   />
                   {shown.take.isFootage && (
-                    <FootageMarks {...pick(copy, 'rec')} />
+                    <p className={footage['marks']} aria-hidden>
+                      {copy.rec}
+                    </p>
                   )}
                   <div className={classes['map']}>
                     <RoomMap

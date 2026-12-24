@@ -27,10 +27,11 @@ export type Cctv = Stationed & Gazing;
 
 /**
  * How far it hangs from the walls of its corner, in room sides: the one across
- * from the room it watches, and the one beside. They differ, so that two in
- * one corner, each over a room of its own, hang apart.
+ * from the room it watches, and the one beside. Both clear what stands against
+ * them, tall enough on some floors to fill the picture, and they differ, so
+ * that two in one corner, each over a room of its own, hang apart.
  */
-const OFF = { across: 0.1, beside: 0.18 };
+const OFF = { across: 0.24, beside: 0.32 };
 /** How far under the ceiling it turns, in metres. */
 const UNDER = 0.25;
 const HUNG_AT = CEILING_HEIGHT - UNDER * METRE;
