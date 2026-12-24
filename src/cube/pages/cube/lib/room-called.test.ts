@@ -4,10 +4,10 @@ import { describe, it } from 'node:test';
 import { calledAs, rowsOf } from './room-called';
 
 describe('calledAs', () => {
-  it('is the number said aloud, or in figures', () => {
+  it('is the number in figures, or said aloud', () => {
     const room = { n: 2, x: 1n, y: 1n };
-    assert.equal(calledAs(room), 'baf');
-    assert.equal(calledAs(room, 'numbers'), '#3');
+    assert.equal(calledAs(room), '#3');
+    assert.equal(calledAs(room, 'words'), 'baf');
   });
 });
 

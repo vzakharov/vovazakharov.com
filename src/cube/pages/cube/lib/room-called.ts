@@ -4,18 +4,18 @@ import { type Room, roomNumber } from '@/cube/entities/world';
 
 import { sayable } from './sayable';
 
-const WAYS = ['words', 'numbers'] as const;
+const WAYS = ['numbers', 'words'] as const;
 type Way = (typeof WAYS)[number];
 
 /** How this build calls every room of every floor. */
 const WAY = z
   .enum(WAYS)
-  .default('words')
+  .default('numbers')
   .parse(process.env.NEXT_PUBLIC_CUBE_ROOMS);
 
 /**
  * What `room` is called on its floor, where no two are called alike: its
- * `roomNumber` said aloud, `dey`, or in figures, `#238`.
+ * `roomNumber` in figures, `#238`, or said aloud, `dey`.
  */
 export function calledAs(room: Room, way: Way = WAY): string {
   const number = roomNumber(room);

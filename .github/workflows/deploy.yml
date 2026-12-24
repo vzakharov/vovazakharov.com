@@ -229,7 +229,7 @@ jobs:
       - name: Build
         env:
           NEXT_PUBLIC_CUBE_BACKEND: ${{ vars.CUBE_BACKEND_URL }}
-          NEXT_PUBLIC_CUBE_ROOMS: ${{ vars.CUBE_ROOMS || 'words' }}
+          NEXT_PUBLIC_CUBE_ROOMS: ${{ vars.CUBE_ROOMS || 'numbers' }}
         run: |
           : "${NEXT_PUBLIC_CUBE_BACKEND:?set the repo variable CUBE_BACKEND_URL to the address of the cube Worker}"
           pnpm build vova
