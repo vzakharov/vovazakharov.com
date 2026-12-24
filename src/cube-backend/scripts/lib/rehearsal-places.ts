@@ -60,6 +60,17 @@ export async function forSaleOn(n: number, across: number): Promise<Signed> {
   throw new Error('No room searched is for sale');
 }
 
+/** The room open to the most of those round it in a corner of floor `n`, `across` a side. */
+export function openestOn(n: number, across: number): Room {
+  const openings = (room: Room) =>
+    STEPS.filter((step) => opens(walls, room, step)).length;
+  const [room] = cornerOf(n, across).toSorted(
+    (a, b) => openings(b) - openings(a),
+  );
+  if (room === undefined) throw new Error('No room was searched');
+  return room;
+}
+
 /** The `skip`th of `settings` that `find` finds anything in, and what it finds. */
 export function nthIn<Found>(
   settings: readonly Setting[],
