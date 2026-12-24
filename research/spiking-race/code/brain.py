@@ -172,11 +172,16 @@ def surprise(spikes=True):
     return nats / 0.693147 / (1500 * len(HELD))
 
 
-def speak(x=TITLE, n=16):
+def go_on(x, n):
+    """`x` and the `n` words the brain says after it, each the likeliest."""
     spiking()
     for _ in range(n):
         x = torch.cat([x, last(x).argmax(-1)[None]], 1)
-    return tok.decode(x[0, 1:])
+    return x
+
+
+def speak(x=TITLE, n=16):
+    return tok.decode(go_on(x, n)[0, 1:])
 
 
 def show(**row):

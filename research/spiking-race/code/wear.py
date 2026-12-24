@@ -3,7 +3,7 @@
 A lap is one word. Racers set off from the text so far, each arrives at a word
 and teaches it, the winner's is added, and after ten words the phrase starts over.
 options: who, eta, seed, laps, every (laps between measurements), evenly, toll,
-wins, looks. `who` races:
+wins, looks, circles. `who` races:
   everyone   300 racers who see only how near a gate is to opening, and arrive at
              any word, each as likely as the brain finds it; a third need two laps
              for a run and a third need three, and a late run teaches its word
@@ -25,13 +25,17 @@ With `wins` above 0 the team races beside everyone. While nothing holds anybody
 up it wins that share of the runs, and its odds change with how long its runs
 take beside the crowd's. With looks=0 it does not see the traffic, and picks its
 gates as if there were none.
+
+With `circles` it measures something else: whether a sentence that goes round in
+circles can be told by its traffic alone, in what the raced brain says by itself
+and in ordinary text that it reads.
 """
 
 import math
 
 from lessons import *
 
-o = options(who="everyone", eta=3e-6, seed=1, laps=160, every=10, evenly=0, toll=0.0, wins=0.0, looks=1)
+o = options(who="everyone", eta=3e-6, seed=1, laps=160, every=10, evenly=0, toll=0.0, wins=0.0, looks=1, circles=0)
 g = torch.Generator().manual_seed(o["seed"])
 # The words racers arrive at are drawn apart, so they do not shift the racers' own luck.
 die = torch.Generator().manual_seed(2000 + o["seed"])
@@ -56,13 +60,13 @@ def arrive(logits, racers):
 
 
 def charge(x):
-    """How far every neuron is from rest, in spikes, before it is rounded."""
+    """How far every neuron is from rest at each word of `x`, in spikes, before it is rounded."""
     n = [None] * len(sites)
 
     def site(i):
         def send(a):
             v = (a - rest[i]) / theta[i]
-            n[i] = v[0, -1].clone()
+            n[i] = v[0].clone()
             return torch.cat([a[:, :1], (rest[i] + theta[i] * v.round())[:, 1:]], 1)
 
         return send
@@ -70,7 +74,7 @@ def charge(x):
     for i in range(len(sites)):
         hooks[i] = site(i)
     last(x)
-    return torch.cat(n)
+    return torch.cat(n, 1)
 
 
 def crossing(spikes):
@@ -162,7 +166,7 @@ def crowd(t, x, laid, n, rival=math.inf):
 def lap(t, x):
     """The extra spikes of lap `t` on `x`, what its runs teach as (phrase, words), the word that is added, and the one a team wants."""
     spiking()
-    laid, n = last(x)[0], charge(x)
+    laid, n = last(x)[0], charge(x)[-1]
     wanted = None
     if who in ("friends", "strangers"):
         e, took, wanted = team(x, laid, n)
@@ -200,9 +204,30 @@ def measure(t):
     )
 
 
+# How many words a sentence runs on past the opening phrase, and how many of its last are compared.
+LONG, COMPARED = 40, 20
+
+
+def circling(x):
+    """How alike the gates' spikes for a word are to the most alike earlier word's, as a cosine, over the last words of `x`."""
+    n = charge(x)[1:, gated].round()
+    n = n / n.norm(dim=1, keepdim=True)
+    return (n @ n.T).tril(-1)[-COMPARED:].max(1).values.mean().item()
+
+
+def circles(t):
+    own = go_on(TITLE, LONG)
+    ordinary = [passage(700_000 + 40_000 * i, 1500)[:, : own.shape[1]] for i in range(6)]
+    show(
+        exp="circles", who=who, eta=o["eta"], seed=o["seed"], lap=t, evenly=o["evenly"],
+        own=circling(own), ordinary=[circling(text) for text in ordinary], says=tok.decode(own[0, 1:]),
+    )
+
+
+look = circles if o["circles"] else measure
 x = TITLE
 calm = sent(TITLE)[0].abs()
-measure(0)
+look(0)
 for t in range(1, o["laps"] + 1):
     laid, e, runs, added, wanted = lap(t, x)
     spiking(e)
@@ -218,4 +243,4 @@ for t in range(1, o["laps"] + 1):
     if x.shape[1] >= TITLE.shape[1] + 10:
         x = TITLE
     if t % o["every"] == 0:
-        measure(t)
+        look(t)
