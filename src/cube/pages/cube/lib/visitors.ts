@@ -20,6 +20,7 @@ import {
   planted,
   type Pose,
   type Room,
+  roomAt,
   type Spotted,
   type Vec3,
 } from '@/cube/entities/world';
@@ -44,6 +45,12 @@ const word = pathHash(planted.seed);
 export const seedOf = (id: string): number => word(id);
 
 export type Visitor = Room & Location;
+
+/** Whoever is at `pose`, with the room it names. */
+export const visitorAt = (pose: Location): Visitor => ({
+  ...roomAt(pose.room),
+  ...pose,
+});
 
 export function footfall(
   ear: Pose,

@@ -8,6 +8,7 @@ import {
   type Death,
   type Denial,
   type Entry,
+  FILMING,
   type Ledger,
   type Location,
   MATCH_BURNS_FOR,
@@ -38,7 +39,7 @@ import { type Floor, type Order, readied, type Rules } from './orders';
 import { carrying, type Guest, type Player, type WithClock } from './players';
 
 /** What a page says over its socket, pings aside. */
-const SAID = z.union([COMMAND, MOVEMENT]);
+const SAID = z.union([COMMAND, MOVEMENT, FILMING]);
 
 type WorldParts = Rules &
   Serving &
@@ -145,7 +146,10 @@ export class World {
       hear: async (text: string): Promise<void> => {
         if (guest.closed) return;
         const said = SAID.parse(JSON.parse(text));
-        if (!('do' in said)) {
+        if ('film' in said) {
+          guest.body.film(said);
+          this.tick();
+        } else if (!('do' in said)) {
           this.#move(guest, said);
           if (said.ask !== undefined) this.#answer(guest, said.ask, null);
         } else if (said.do === 'hello') await this.#hello(guest, said);

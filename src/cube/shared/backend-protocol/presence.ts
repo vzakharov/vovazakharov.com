@@ -68,6 +68,14 @@ export const MOVEMENT = NUMBERED.partial().extend({
 export type Movement = z.infer<typeof MOVEMENT>;
 
 /**
+ * The rooms the page's pictures show, in place of those they showed: it is told
+ * of every being there, and of no player.
+ */
+export const FILMING = z.object({ film: z.array(ROOM_KEY).max(1024) });
+
+export type Filming = z.infer<typeof FILMING>;
+
+/**
  * What a mannequin set alight is up to: `lit` and running, `doused` under a
  * shower, `hunting` whoever lit it, `lunging` at them, its face bared, or
  * `homing`, over with them and on its way back to its stand.

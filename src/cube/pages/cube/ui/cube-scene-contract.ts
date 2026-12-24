@@ -61,11 +61,9 @@ type FrameHook = (pose: Pose, seconds: number, known: Known) => Frame;
 /** Has the room whose phone is in the player's hand, null where none is. */
 export type WithOffHook = { offHook: () => Room | null };
 
-/** What any picture of the rooms is drawn from. */
-export type Depicting = Building & WithAltered;
-
 /** `onError` hears a device lost or a build that threw. */
-export type CubeOptions = Depicting &
+export type CubeOptions = Building &
+  WithAltered &
   WithOffHook &
   WithVisitors &
   Clocked & {

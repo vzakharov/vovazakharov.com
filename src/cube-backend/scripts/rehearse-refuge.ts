@@ -1,7 +1,8 @@
 /**
  * Plays, in the browser and against the cube's Worker on this machine, the two
  * things that keep a revenant off: whoever lit it buys a room and stands in it,
- * the revenant outside, then walks out at it with a lit match, till that is out.
+ * the revenant outside, on the room's camera too, then walks out at it with a
+ * lit match, till that is out.
  * What `rehearse-cube.ts` says of the clock, the ports and the flags holds
  * here.
  *
@@ -79,6 +80,23 @@ await rehearsed(async (rig) => {
   await shoot(other, 'it-stands-outside-seen-by-another');
   const seen = await beingSeenBy(page);
   assert.equal(seen?.pose.room, roomKey(outside));
+
+  // What the camera over the room shows of it.
+  await page.press('Escape');
+  await page.click('Your rooms');
+  await once(
+    async () =>
+      page.evaluate(
+        `document.querySelector('section canvas[data-drawn]') !== null`,
+        z.boolean(),
+      ),
+    'The camera showed nothing',
+  );
+  // The clock stands still for a frame shot, and the camera takes one so often.
+  await until(worldNow() + 500);
+  await shoot(page, 'it-stands-outside-on-camera');
+  await page.click('Close');
+  await page.press('Escape');
 
   // Up to it, and it does nothing.
   await page.hold('KeyW');

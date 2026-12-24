@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { pick } from '@/kernel/shared/lib/collections';
 import type { Labeled } from '@/kernel/shared/typings';
 
 import type { Lots } from '@/cube/entities/world';
@@ -29,12 +28,14 @@ export function usePictures(
   useEffect(() => {
     let opened: RoomPictures | null = null;
     let isLeft = false;
-    openRoomPictures({
-      copy,
-      ...pick(world, 'altered'),
-      lots,
-      onError: setFailure,
-    })
+    openRoomPictures(
+      {
+        copy,
+        lots,
+        onError: setFailure,
+      },
+      world,
+    )
       .then((pictured) => {
         if (isLeft) {
           pictured?.dispose();

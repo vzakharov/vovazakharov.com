@@ -5,7 +5,7 @@ import type { Identity } from '@/cube/features/account';
 
 import { openWorld } from './world';
 
-const SAID = z.looseObject({ ask: z.number() });
+const SAID = z.looseObject({ ask: z.number().optional() });
 
 /** The server's end of the socket the page last opened. */
 class FakeSocket extends EventTarget {

@@ -304,13 +304,13 @@ describe('the page’s end of the world', () => {
     assert.equal(sockets(), count);
   });
 
-  it('knows the room its body is in, and none out on the island', () => {
+  it('knows where its body is, and nowhere out on the island', () => {
     const { world } = stoodUp(ME);
-    assert.equal(world.standsIn(), null);
+    assert.equal(world.standsAt(), null);
     world.move({ pose: HERE });
-    assert.equal(world.standsIn(), '3/1/1');
+    assert.deepEqual(world.standsAt(), HERE);
     world.move({ pose: HERE, ashore: true });
-    assert.equal(world.standsIn(), null);
+    assert.equal(world.standsAt(), null);
   });
 
   it('hands on the bodies it hears of', async () => {

@@ -35,7 +35,7 @@ import {
 export type Doing = WithSeen & {
   /** Puts a being before whoever watches its room, or takes it away by a null pose. */
   show: (presence: Presence) => void;
-  /** Whether anybody is to know of a being in a room, in sight or in earshot. */
+  /** Whether anybody is to know of a being in a room: in sight, in a picture or in earshot. */
   watched: (room: string) => boolean;
   /** The presence id of the body of a player who is about, else null. */
   bodyOf: (account: string) => string | null;

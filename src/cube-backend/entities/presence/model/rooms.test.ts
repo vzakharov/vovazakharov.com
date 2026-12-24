@@ -204,6 +204,31 @@ describe('live rooms', () => {
     assert.deepEqual(near.events.slice(2), [on, { id: 'being', pose: null }]);
   });
 
+  it('tells whoever films a room of the beings in it, and of no player', () => {
+    const rooms = new Rooms();
+    const { events, move, film } = join(rooms, 'films');
+    const lit = { state: 'lit', since: 5 } as const;
+    const being = { id: 'being', pose: west, being: lit };
+    const player = join(rooms, 'player');
+    player.move({ pose: west });
+    rooms.show(being);
+    // With no body anywhere, as from the menu before a walk.
+    film({ film: [west.room, east.room] });
+    assert.deepEqual(events, [being]);
+    // Nobody is left there to hear it.
+    player.close();
+    assert.ok(rooms.watched(east.room));
+    assert.ok(!rooms.seen(west.room), 'no eye is on it');
+    // The body moves on without the pictures changing.
+    move({ pose: { ...west, room: '9/200/200' }, watch: [] });
+    const on = { ...being, pose: east };
+    rooms.show(on);
+    assert.deepEqual(events, [being, on]);
+    film({ film: [] });
+    assert.deepEqual(events.at(-1), { id: 'being', pose: null });
+    assert.ok(!rooms.watched(east.room));
+  });
+
   it('keeps the eye of a body taken out of its room', () => {
     const rooms = new Rooms();
     const dead = join(rooms, 'dead');

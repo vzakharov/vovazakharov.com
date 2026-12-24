@@ -6,7 +6,9 @@ import {
   type Asked,
   COMMAND,
   type Denial,
+  type Filming,
   type Ledger,
+  type Location,
   type Movement,
   NEWS,
   type News,
@@ -45,11 +47,13 @@ export type World = WorldLink & {
    * everybody in the rooms it watches, unless the connection is lost first.
    */
   move: (movement: Movement, onMet?: () => void) => boolean;
-  /** The room this page's body last said it is in; null before it has, and out on the island. */
-  standsIn: () => string | null;
+  /** Whether word went out of the rooms the page's pictures show: the world tells of the beings there. */
+  film: (rooms: Filming['film']) => boolean;
+  /** Where this page's body last said it is; null before it has, and out on the island. */
+  standsAt: () => Location | null;
   /**
-   * Counts the times the server forgot what this page watches, which the next
-   * movement then tells it afresh.
+   * Counts the times the server forgot what this page watches and films, to be
+   * told it afresh.
    */
   epoch: () => number;
   /** Calls `seen` with every body told of; answers with the way to stop. */
@@ -78,7 +82,7 @@ export function openWorld(account: Account, baked: Ledger): World {
   /** When the death was that this page watched through last. */
   let watched: number | null = null;
   let away = false;
-  let standsIn: string | null = null;
+  let standsAt: Location | null = null;
   const asked = new Map<number, Settling>();
   const listeners = new Set<() => void>();
   const watchers = new Set<(presence: Presence) => void>();
@@ -200,7 +204,7 @@ export function openWorld(account: Account, baked: Ledger): World {
       if (!away) socket.tend();
     },
     move: (movement, onMet) => {
-      standsIn = movement.ashore === true ? null : movement.pose.room;
+      standsAt = movement.ashore === true ? null : movement.pose;
       if (onMet === undefined) return socket.send(movement);
       asks += 1;
       const isOut = socket.send({ ...movement, ask: asks });
@@ -212,7 +216,8 @@ export function openWorld(account: Account, baked: Ledger): World {
       }
       return isOut;
     },
-    standsIn: () => standsIn,
+    film: (film) => socket.send({ film }),
+    standsAt: () => standsAt,
     epoch: () => epoch,
     onPresence: (seen) => {
       watchers.add(seen);

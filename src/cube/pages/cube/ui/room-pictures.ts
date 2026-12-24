@@ -11,8 +11,8 @@ import { airAt } from '../lib/palette';
 import type { Take, Taken } from '../lib/room-take';
 import { shaderOf } from '../lib/shader';
 import { stillAsked } from '../lib/still-asked';
-import { build } from './cube-mesh';
-import type { Depicting } from './cube-scene-contract';
+import { build, type Building } from './cube-mesh';
+import { filmed } from './filmed';
 import { CCTV_FOV, FOOTAGE_DETAIL, FOOTAGE_EVERY, tear } from './footage';
 import {
   floorsFor,
@@ -23,6 +23,7 @@ import {
 import { openPortalsNear } from './portals-near';
 import { createRenderer } from './renderer';
 import type { Stage } from './stage';
+import type { World } from './world';
 
 /** One picture: where it is drawn, and how it is taken. */
 type Picture = Taken & {
@@ -36,6 +37,12 @@ type Picture = Taken & {
   /** When it was drawn last. */
   shotAt: number;
 };
+
+/** The least time between two frames of the live picture for a player who asks for no motion, in ms. */
+const STILL_EVERY = 1000;
+
+/** What a still has of beings. */
+const NO_BEINGS = { quads: [], fires: [] };
 
 /** A room on the GPU. */
 type Staged = Played & CanDispose & { stage: Stage; perform: Performed };
@@ -58,18 +65,17 @@ const pixelsOf = ({ clientWidth, clientHeight }: HTMLCanvasElement) => {
 };
 
 /**
- * Pictures of rooms, of what goes on there by itself and nobody in it, all
- * drawn by one renderer, one of them a frame, and copied out to each one's
- * canvas; the rooms are built one at a time, the live one first. Those out of
- * view are not drawn. For a player who asks for no motion the live one is
- * drawn once too. Null in a browser with no WebGPU.
+ * Pictures of rooms and of what goes on there by itself, no player in any and
+ * beings, as `world` tells of them, in the live one alone, all drawn by one renderer, one of them a
+ * frame, and copied out to each one's canvas; the rooms are built one at a
+ * time, the live one first. Those out of view are not drawn. For a player who
+ * asks for no motion the live one's camera rests, and it is drawn once in
+ * `STILL_EVERY`. Null in a browser with no WebGPU.
  */
-export async function openRoomPictures({
-  copy,
-  lots,
-  altered,
-  onError,
-}: Depicting): Promise<RoomPictures | null> {
+export async function openRoomPictures(
+  { copy, lots, onError }: Building,
+  world: World,
+): Promise<RoomPictures | null> {
   const drawnOn = document.createElement('canvas');
   const renderer = await createRenderer(drawnOn, shaderOf, onError);
   if (renderer === null) return null;
@@ -78,6 +84,7 @@ export async function openRoomPictures({
   /** The rooms built so far, by the take each is for; null the one under way. */
   const rooms = new Map<Take, Staged | null>();
   const search = openPortalsNear(planted.seed, POINTS_WITHIN, onError);
+  const beings = filmed(world);
   let isDisposed = false;
   let frame = 0;
 
@@ -93,7 +100,7 @@ export async function openRoomPictures({
     const { pose } = take;
     rooms.set(take, null);
     const mesh = await build(pose, copy, lots(), null);
-    const scenery = mesh.faces(null, altered().taken);
+    const scenery = mesh.faces(null, world.altered().taken);
     const floors = floorsFor(mesh, scenery, pose);
     await renderer.prepare(floors);
     if (isDisposed) return;
@@ -127,15 +134,18 @@ export async function openRoomPictures({
     if (context === null) return;
     const epochMs = Date.now();
     const clock = clockAt(epochMs);
-    const { stage, perform } = staged;
+    const { mesh, lenses, stage, perform } = staged;
+    const known = { epochMs, portalNear: search.near };
+    const { quads: walkers, fires } = isLive
+      ? beings.draw(mesh, lenses, known)
+      : NO_BEINGS;
     perform(staged, {
+      ...known,
       clock,
-      epochMs,
-      portalNear: search.near,
-      world: altered(),
+      world: world.altered(),
       offHook: null,
       among: [],
-      walkers: [],
+      walkers,
     });
     fit(picture);
     const isMoving = isLive && !still.matches;
@@ -150,7 +160,7 @@ export async function openRoomPictures({
       stage,
       handLight: null,
       through: null,
-      fire: litFrom(pose, []),
+      fire: litFrom(pose, fires),
       clear: airAt(pose.n),
       detail: 1,
       waking: false,
@@ -174,7 +184,10 @@ export async function openRoomPictures({
     const { canvas, take, isLive, isInView, drawn, shotAt } = picture;
     if (!isInView) return false;
     if (drawn === 'not') return true;
-    if (isLive && !still.matches) return Date.now() - shotAt >= FOOTAGE_EVERY;
+    if (isLive) {
+      const every = still.matches ? STILL_EVERY : FOOTAGE_EVERY;
+      return Date.now() - shotAt >= every;
+    }
     // The page has been zoomed since.
     if (canvas.width !== pixelsOf(canvas).width) return true;
     return drawn === 'early' && search.near(take.pose) !== undefined;
@@ -226,6 +239,7 @@ export async function openRoomPictures({
       cancelAnimationFrame(frame);
       seen.disconnect();
       search.dispose();
+      beings.dispose();
       for (const staged of rooms.values()) staged?.dispose();
       pictures.clear();
       renderer.dispose();

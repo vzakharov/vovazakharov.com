@@ -10,19 +10,11 @@ import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   type Ajar,
   type Pose,
-  type Quad,
   type Room,
-  roomAt,
   roomKey,
   type Spotted,
 } from '@/cube/entities/world';
-import {
-  type Firelight,
-  firelightOf,
-  type NearPortals,
-  someoneAt,
-  standingOf,
-} from '@/cube/features/happenings';
+import type { NearPortals } from '@/cube/features/happenings';
 import type { Player } from '@/cube/features/player';
 import type { SoundCue } from '@/cube/features/sound';
 
@@ -30,7 +22,6 @@ import { inEyeRoom } from '../lib/eye-room';
 import { doorsKept, pushedOpen } from '../lib/pushed-doors';
 import {
   type Body,
-  bodyOn,
   type Caught,
   caught,
   footfall,
@@ -41,7 +32,7 @@ import {
   seedOf,
   standing,
   type Track,
-  type Whoever,
+  visitorAt,
 } from '../lib/visitors';
 import {
   type Rooms,
@@ -49,11 +40,8 @@ import {
   throughSlabs,
   watchedFrom,
 } from '../lib/watching';
-import type { RoomsInView, Settings } from './cube-mesh';
+import { bodiesDrawn, type InView } from './bodies-drawn';
 import type { World } from './world';
-
-/** The rooms bodies are drawn in, and what is known of them. */
-type InView = RoomsInView & Settings;
 
 const EMPTY: Rooms = new Map();
 
@@ -131,10 +119,9 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
       tracks.delete(id);
       return;
     }
-    const room = roomAt(pose.room);
-    const at = { ...room, ...pose };
+    const at = visitorAt(pose);
     const being = told && { ...told, seed: seedOf(id) };
-    if (isTracked(ear, room, being !== undefined)) {
+    if (isTracked(ear, at, being !== undefined)) {
       const now = performance.now();
       tracks.set(id, moved(tracks.get(id), at, now, { step, being }));
     } else {
@@ -259,37 +246,20 @@ export function visitors(world: World, hear: (cue: SoundCue) => void) {
     positions: (n: number) => onFloor(tracks.values(), n, performance.now()),
     /** The other bodies in `rooms` on prepared `floors` at `epochMs`, and their fires. */
     draw: (
-      { rooms: visible, settingOf }: InView,
+      view: InView,
       floors: ReadonlySet<number>,
-      { epochMs, portalNear }: AtEpoch & NearPortals,
-    ) => {
-      const quads: Quad[] = [];
-      const fires: Firelight[] = [];
-      const now = performance.now();
-      const players = new Map<string, Whoever>();
-      for (const [id, { to, being }] of tracks) {
-        if (being === undefined) players.set(id, to);
-      }
-      if (ear !== null) players.set(world.told().body ?? '', ear);
-      for (const track of tracks.values()) {
-        if (!visible.has(track.to.room) || !floors.has(track.to.n)) continue;
-        if (isElsewhere(track)) continue;
-        const { being, to } = track;
-        const setting = being?.back === undefined ? null : settingOf(to);
-        const poses =
-          being?.back === undefined || setting === null
-            ? null
-            : standingOf(
-                { setting, epochNow: epochMs / 1000, portalNear },
-                being.back.beat,
-              );
-        const someone = { ...bodyOn(track, now, players), poses };
-        quads.push(...someoneAt(someone, epochMs));
-        const light = firelightOf(someone, epochMs);
-        if (light !== null) fires.push(light);
-      }
-      return { quads, fires };
-    },
+      instant: AtEpoch & NearPortals,
+    ) =>
+      bodiesDrawn(
+        tracks,
+        {
+          own: ear && { id: world.told().body ?? '', at: ear },
+          shows: (track) => !isElsewhere(track),
+        },
+        view,
+        floors,
+        instant,
+      ),
     dispose: () => {
       stop();
       tracks.clear();

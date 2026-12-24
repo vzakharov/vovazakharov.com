@@ -134,7 +134,7 @@ export function YourRooms({
   const { asking, refusal, ask, forget } = useAsked(denials);
   const [picked, setPicked] = useState<string | null>(null);
   /** The room the player's body is in: nothing moves it while this is open. */
-  const [here] = useState(world.standsIn);
+  const [here] = useState(() => world.standsAt()?.room ?? null);
   const shown =
     homes.find((home) => holds(home, picked ?? here)) ?? homes[0] ?? null;
   const dialogRef = useRef<HTMLDialogElement>(null);

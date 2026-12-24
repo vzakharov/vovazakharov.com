@@ -17,6 +17,8 @@ export {
   BEING_STATES,
   type Body,
   CLEANS_FOR,
+  FILMING,
+  type Filming,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
   LOCATION,

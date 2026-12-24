@@ -204,8 +204,8 @@ $narrow: 760px;
 // Where the walk has its corner map, in the picture's corner.
 .map {
   position: absolute;
+  top: 10px;
   right: 10px;
-  bottom: 10px;
   width: 96px;
   height: 96px;
   overflow: hidden;

@@ -3,6 +3,7 @@ import type { WithId } from '@/kernel/shared/typings';
 
 import {
   type Body,
+  type Filming,
   FIRST_AUDIBLE_FLOOR,
   FIRST_SHARED_FLOOR,
   type Location,
@@ -37,6 +38,8 @@ type Viewer = WithId & {
   shares: boolean;
   /** The rooms it watches. */
   watched: ReadonlySet<string>;
+  /** The rooms its pictures show. */
+  filmed: ReadonlySet<string>;
   /** The room it hears from; null before its first move, and on the island. */
   ear: string | null;
 };
@@ -51,9 +54,9 @@ type Room = {
 const sees = ({ id, shares }: Viewer, body: Body): boolean =>
   body.id !== id && shares;
 
-/** Whether `viewer` is told of a being in `room`: in sight, or in earshot. */
-const follows = ({ watched, ear }: Viewer, room: string): boolean =>
-  watched.has(room) || (ear !== null && carries(room, ear));
+/** Whether `viewer` is told of a being in `room`: in sight, in a picture, or in earshot. */
+const follows = ({ watched, filmed, ear }: Viewer, room: string): boolean =>
+  watched.has(room) || filmed.has(room) || (ear !== null && carries(room, ear));
 
 /** A being out in the world, and who knows of it. */
 type Out = { event: Presence; room: string; told: Set<Viewer> };
@@ -175,7 +178,7 @@ export class Rooms {
     return (this.#rooms.get(key)?.watching.size ?? 0) > 0;
   }
 
-  /** Whether anyone is to know of a being in the room `key`, in sight or in earshot. */
+  /** Whether anyone is to know of a being in the room `key`: in sight, in a picture or in earshot. */
   watched(key: string): boolean {
     for (const viewer of this.#viewers) if (follows(viewer, key)) return true;
     return false;
@@ -187,6 +190,7 @@ export class Rooms {
       send,
       shares: false,
       watched: new Set(),
+      filmed: new Set(),
       ear: null,
     };
     this.#viewers.add(viewer);
@@ -282,6 +286,11 @@ export class Rooms {
         const room = this.#rooms.get(pose.room);
         if (event.step !== undefined && room !== undefined)
           this.#tread(room, event);
+      },
+      /** Has the page's pictures show the rooms `film` and no others. */
+      film: ({ film }: Filming) => {
+        viewer.filmed = new Set(film);
+        this.#catchUp(viewer);
       },
       /** Takes the body out of its room, its eye staying on what it watches. */
       leave,
