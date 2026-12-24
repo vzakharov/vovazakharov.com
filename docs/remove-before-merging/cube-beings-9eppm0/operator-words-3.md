@@ -160,3 +160,7 @@ To the picture of two adjoining rooms on floor 33, a green line between them:
 To the word that his avenger idea is being built:
 
 > can we build an artifact testing this idea on some real level map(s)?
+
+While the page to try them on was being built:
+
+> one case to consider: if you stay on a T-shaped crossroad, it *should* be possible for them to stay on each side of you (as long as you don't see the other two when you look at one)
