@@ -1,5 +1,6 @@
 import { cross3, scaled, type Vec3 } from '@/gpu/shared/view';
 
+import { MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 import type { Surface } from '@/cube/shared/lib/surface';
 import {
   type Label,
@@ -30,10 +31,6 @@ const PAPER = {
 
 /** How much of its length the drawer comes out by, all the way out. */
 const DRAWN = 0.88;
-
-/** How many matches lie side by side in the drawer, and how many of a box's a drawer shows at most. */
-const ABREAST = 8;
-const SHOWN = 2 * ABREAST;
 
 /** How far out a matchbox's drawer is, 0 to 1. */
 export type Drawn = { drawn: number };
@@ -117,12 +114,12 @@ export function matchboxQuads(
       paint,
     );
   const [deep, broad, wall] = [0.8 * h, 0.94 * w, 0.06 * w];
-  /** Where match `i` of the drawer's has its tail: in rows, one over another. */
+  /** Where match `i` of the drawer's row has its tail. */
   const lies = (i: number): Vec3 =>
     at(
       l + out - 2 * wall - MATCH.long * side,
-      wall - deep + (Math.floor(i / ABREAST) + 0.5) * MATCH.head * side,
-      (((i % ABREAST) + 0.5) / ABREAST - 0.5) * 2 * (broad - 1.5 * wall),
+      wall - deep + 0.5 * MATCH.head * side,
+      ((i + 0.5) / MATCHBOX_HOLDS - 0.5) * 2 * (broad - 1.5 * wall),
     );
   const drawer =
     out === 0
@@ -144,7 +141,7 @@ export function matchboxQuads(
             [l + out, deep, broad],
             PAPER.card,
           ),
-          ...Array.from({ length: Math.min(holds, SHOWN) }, (_, i) =>
+          ...Array.from({ length: Math.min(holds, MATCHBOX_HOLDS) }, (_, i) =>
             matchQuads({ tail: lies(i), pointing: along }, side, room),
           ).flat(),
         ];

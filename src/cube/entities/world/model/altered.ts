@@ -50,7 +50,7 @@ export function alteredBy(ledger: Ledger): Altered {
   };
 }
 
-/** What a player has about them: their cubles, and their matchboxes in the order they found them. */
+/** What a player has about them: their cubles, and their matchboxes in the order they found or refilled them. */
 export type Held = { balance: number; matchboxes: readonly Matchbox[] };
 
 /** All a player has: what they have about them, and the rooms they bought. */

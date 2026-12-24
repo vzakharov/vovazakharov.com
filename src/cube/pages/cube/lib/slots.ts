@@ -1,6 +1,6 @@
 import type { Matchbox } from '@/cube/shared/backend-protocol';
 
-/** How many matchboxes have a key: the first a player found, of those with matches in them. */
+/** How many matchboxes have a key: the first of those with matches in them. */
 export const SLOTS = 9;
 
 /** The key that takes out the box `index` places after the first, null for one past the keys. */
@@ -8,7 +8,7 @@ export const slotKeyAt = (index: number): string | null =>
   index >= 0 && index < SLOTS ? String(index + 1) : null;
 
 /**
- * The boxes the keys number, in the order they were found: those of `boxes`
+ * The boxes the keys number, in the order they were found or refilled: those of `boxes`
  * with a match in them, and the one that is `out`, whose last may be burning.
  */
 export const keyed = (

@@ -61,7 +61,7 @@ describe('taking a find', () => {
     ]);
   });
 
-  it('puts loose matches in the box in hand, and in none a player has not', async () => {
+  it('puts loose matches in the first box with room, and in none a player has not', async () => {
     const { signedIn } = standing({ finds: except(LOOSE, 'matches', 3) });
     const anna = await signedIn(ANNA);
     await anna.stand(DEEP);
@@ -71,10 +71,10 @@ describe('taking a find', () => {
     assert.equal(anna.balance(), FIRST_GIFT);
     await anna.ask(take);
     await anna.ask({ ...take, room: '20/3/4' });
-    assert.equal(await anna.ask({ ...takeLoose, into: '20/3/4' }), null);
+    assert.equal(await anna.ask(takeLoose), null);
     assert.deepEqual(anna.matchboxes(), [
-      { room: BOX, matches: 2 },
-      { room: '20/3/4', matches: 5 },
+      { room: BOX, matches: 5 },
+      { room: '20/3/4', matches: 2 },
     ]);
     assert.equal(await anna.ask(takeLoose), 'nothing-there');
   });

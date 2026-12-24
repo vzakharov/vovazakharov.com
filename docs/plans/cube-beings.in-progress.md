@@ -129,16 +129,15 @@ is merged; what each was asked for is in this file at `b21bc6608`.
     still leads where it says, or no link would work for a hunted player.
 - **matchboxes** — his notes 3 and 4. A matchbox is a thing of its own, a weapon
   with ammunition:
-  - found with 1 to 10 matches in it; loose matches are found apart, one to
-    three, and go into a box, 40 to a box at most, so without a box they cannot
-    be taken. What lies in a room is the same to everybody;
+  - found with 1 to 8 matches in it and filled to 8, one row of them (his word,
+    24 December). Loose ones, found singly, fill the first box with matches and
+    room, then an empty one; with no box or no room they cannot be taken. What
+    lies in a room is the same to everybody;
   - each is painted by its own roll, named by the room it was found in, and
     keeps it for good: its room is its identity, so a rarity can be read off it
     later with nothing stored;
-  - keys 1 to 9 take out the boxes in the order they were found, the same key
-    puts the one in hand away, and `X` goes. The row of them shows at a press
-    and fades; how many matches are left is said in the inventory alone, "the
-    matchbox is closed after all";
+  - keys 1 to 9 take out the boxes in the order they were found or refilled, and
+    the same key puts the one in hand away. The row shows at a press and fades;
   - an empty box stays, to be filled. A matchbox costs six matches by itself and
     each match in it one, on his word that the price should follow the rarity: a
     box lies in one room of 118 and a loose match in one of 18. Six for the

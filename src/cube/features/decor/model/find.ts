@@ -2,6 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
+import { MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 import { ROOM_METRES } from '@/cube/shared/lib/room-shape';
 import type { Furnishing, Thing } from '@/cube/shared/lib/thing';
 import {
@@ -56,8 +57,6 @@ export const ONE_ROOM_IN = 16;
  * match by itself.
  */
 const BOXES = 0.35;
-/** The most matches there are in a matchbox. */
-const MOST_IN_BOX = 10;
 
 /** How many spots are tried on a room's things, and then on its floor. */
 const TRIES = 8;
@@ -234,7 +233,7 @@ export function findIn(
       at: [at[0], y, at[2]],
       as: isBox ? 'matchbox' : 'matches',
       // Squared, so that few matches are likelier than many.
-      matches: isBox ? 1 + Math.floor(MOST_IN_BOX * matchbox.count ** 2) : 1,
+      matches: isBox ? 1 + Math.floor(MATCHBOX_HOLDS * matchbox.count ** 2) : 1,
     };
   }
   return null;

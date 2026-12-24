@@ -3,13 +3,16 @@ import { z } from 'zod';
 import { ROOM_KEY } from './presence';
 import { BYTES_32 } from './wire';
 
-/** The most matches a matchbox holds. */
-export const MATCHBOX_HOLDS = 40;
+/** The most matches a matchbox is found with or filled to: one row of them, side by side in its drawer. */
+export const MATCHBOX_HOLDS = 8;
 
-/** A matchbox a player carries, known by the room it was found in, and how many matches are in it. */
+/**
+ * A matchbox a player carries, known by the room it was found in, and how many
+ * matches are in it: over `MATCHBOX_HOLDS` in one filled when boxes held more.
+ */
 const CARRIED_BOX = z.object({
   room: ROOM_KEY,
-  matches: z.number().int().min(0).max(MATCHBOX_HOLDS),
+  matches: z.number().int().min(0),
 });
 
 export type Matchbox = z.infer<typeof CARRIED_BOX>;
@@ -34,7 +37,8 @@ const OF_ROOM = WRITTEN.extend({ room: ROOM_KEY });
  * How one lasting thing stands: a room's `find`, once taken; a `room`,
  * once sold, and the public ID it is sold to; a room's `mannequin`, once lit —
  * out, or back for good, posed as in the lingering act of that `beat`; a
- * `player`'s balance and their matchboxes, in the order they found them.
+ * `player`'s balance and their matchboxes, in the order they found or refilled
+ * them.
  *
  * Every entry is published in the repository.
  */

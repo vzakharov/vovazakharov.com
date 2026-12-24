@@ -21,11 +21,7 @@ export const COMMAND = z.discriminatedUnion('do', [
     since: z.number().int().nonnegative(),
   }),
   NUMBERED.extend({ do: z.literal('buy'), room: ROOM_KEY, mount: MOUNT }),
-  NUMBERED.extend({
-    do: z.literal('take'),
-    room: ROOM_KEY,
-    into: ROOM_KEY.optional(),
-  }),
+  NUMBERED.extend({ do: z.literal('take'), room: ROOM_KEY }),
   NUMBERED.extend({ do: z.literal('strike'), box: ROOM_KEY }),
   NUMBERED.extend({ do: z.literal('light'), room: ROOM_KEY, box: ROOM_KEY }),
   NUMBERED.extend({ do: z.literal('go'), room: ROOM_KEY }),

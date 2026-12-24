@@ -33,27 +33,30 @@ type Pocketed = { matchboxes: Matchbox[]; gained: number };
 
 /**
  * What taking `find` makes of a player's `matchboxes`, or why they cannot. A
- * matchbox joins them; loose matches go into the box `inHand` where it has
- * room, or else into the first that has, as many of them as fit.
+ * matchbox joins them. Loose matches go into the first with room among those
+ * with matches, and, once all of these are full, into the first empty one,
+ * which then comes after them: as many as fit.
  */
 export function pocketed(
   matchboxes: readonly Matchbox[],
   { room: at, as, matches }: Find,
-  inHand?: string,
 ): Pocketed | 'no-box' | 'full' {
   if (as === 'matchbox') {
     const found = { room: roomKey(at), matches };
     return { matchboxes: [...matchboxes, found], gained: matches };
   }
   if (matchboxes.length === 0) return 'no-box';
-  const roomy = matchboxes.filter((box) => box.matches < MATCHBOX_HOLDS);
-  const into = roomy.find(({ room }) => room === inHand) ?? roomy[0];
+  const filled = matchboxes.filter((box) => box.matches > 0);
+  const [firstEmpty, ...empty] = matchboxes.filter((box) => box.matches === 0);
+  const into = filled.find((box) => box.matches < MATCHBOX_HOLDS) ?? firstEmpty;
   if (into === undefined) return 'full';
   const gained = Math.min(matches, MATCHBOX_HOLDS - into.matches);
+  const topped = { ...into, matches: into.matches + gained };
   return {
-    matchboxes: matchboxes.map((box) =>
-      box === into ? { ...box, matches: box.matches + gained } : box,
-    ),
+    matchboxes:
+      into === firstEmpty
+        ? [...filled, topped, ...empty]
+        : matchboxes.map((box) => (box === into ? topped : box)),
     gained,
   };
 }

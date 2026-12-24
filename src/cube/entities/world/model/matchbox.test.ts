@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import { cross3, dot3, unit3, type Vec3 } from '@/gpu/shared/view';
 
+import { MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 import type { Label } from '@/cube/shared/matchbox-label';
 
 import { matchQuads } from './match';
@@ -98,7 +99,8 @@ describe('matchboxQuads', () => {
     assert.equal(heads(lying), 0);
     assert.equal(
       heads(drawnOut),
-      10 * matchQuads({ tail: centre, pointing: UP }, 1, room).length,
+      MATCHBOX_HOLDS *
+        matchQuads({ tail: centre, pointing: UP }, 1, room).length,
     );
   });
 });

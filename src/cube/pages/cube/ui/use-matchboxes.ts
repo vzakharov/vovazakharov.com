@@ -5,7 +5,7 @@ import type { Matchbox } from '@/cube/shared/backend-protocol';
 /** The room of the matchbox in the player's hands, null where there is none. */
 export type WithBoxOut = { out: string | null };
 
-/** The player's matchboxes, in the order they found them, and which is out. */
+/** The player's matchboxes, in the order they found or refilled them, and which is out. */
 export type WithBoxes = WithBoxOut & { boxes: readonly Matchbox[] };
 
 /** What a walk tells of the matchbox in the hands. */

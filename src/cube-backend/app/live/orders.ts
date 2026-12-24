@@ -153,12 +153,12 @@ async function buying(room: Room, floor: Floor): Promise<Ready> {
 }
 
 /**
- * Has a room's find, loose matches going `into` that box where they can. Each
- * player takes the welcome matchbox for themselves, and nothing but the box they
- * then have says that they did: the ledger's `find` would tell of everyone's.
+ * Has a room's find. Each player takes the welcome matchbox for themselves, and
+ * nothing but the box they then have says that they did: the ledger's `find`
+ * would tell of everyone's.
  */
 async function taking(
-  { room: key, into }: Extract<Order, { do: 'take' }>,
+  { room: key }: Extract<Order, { do: 'take' }>,
   floor: Floor,
 ): Promise<Ready> {
   const { ledger, altered, write, lyingIn } = floor;
@@ -173,7 +173,7 @@ async function taking(
       ? had.some((box) => box.room === key)
       : altered().taken.has(key);
     if (isTaken) return 'nothing-there';
-    const got = pocketed(had, find, into);
+    const got = pocketed(had, find);
     if (typeof got === 'string') return got;
     const { gained, matchboxes } = got;
     const denied = charged(floor, account, chargeFor(find, gained));

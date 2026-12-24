@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 import type { Furnishing } from '@/cube/shared/lib/thing';
 import {
   type Find,
@@ -120,13 +121,13 @@ describe('findIn', () => {
     assert.ok(share > 0.3 && share < 0.4, String(share));
   });
 
-  it('is of one to ten matches in a box, few likelier, and of one loose', () => {
+  it('is of one match to a full row in a box, few likelier, and of one loose', () => {
     const inBoxes = countsOf('matchbox');
     assert.deepEqual(
       [...new Set(inBoxes)].toSorted((a, b) => a - b),
-      Array.from({ length: 10 }, (_, i) => i + 1),
+      Array.from({ length: MATCHBOX_HOLDS }, (_, i) => i + 1),
     );
-    const few = inBoxes.filter((count) => count <= 5);
+    const few = inBoxes.filter((count) => count <= MATCHBOX_HOLDS / 2);
     assert.ok(few.length > inBoxes.length / 2);
     assert.deepEqual([...new Set(countsOf('matches'))], [1]);
   });

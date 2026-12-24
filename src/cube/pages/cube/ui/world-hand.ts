@@ -47,7 +47,7 @@ type Offered = Tagged & {
 
 /** What `player`'s hands, `at` what they are, are offered by the world, null where they ask nothing of it. */
 function offeredTo(
-  { pose: { n }, match }: Player,
+  { pose: { n } }: Player,
   { aim, target }: Pressed,
   purse: Purse | null,
 ): Offered | null {
@@ -67,8 +67,7 @@ function offeredTo(
           : 'match',
     price: chargeFor(find, count),
   });
-  const got =
-    purse === null ? null : pocketed(purse.matchboxes, find, match?.box);
+  const got = purse === null ? null : pocketed(purse.matchboxes, find);
   return typeof got === 'string'
     ? { tag: tagged(find.matches), why: got }
     : priced(tagged(got?.gained ?? find.matches));
@@ -80,7 +79,7 @@ const askedBy = (player: Player): Asked | null => {
   const does = askedOf(player);
   if (does === null) return null;
   if (does === 'take' && found !== null) {
-    return { do: does, room: roomKey(found.find.room), into: match?.box };
+    return { do: does, room: roomKey(found.find.room) };
   }
   if (match === null) {
     throw new Error('A mannequin is lit with no match in the hand');

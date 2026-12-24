@@ -178,7 +178,7 @@ items:
     updated: [2026-12-23T21:30:03.000Z, agent:cube]
     box: [12446, 9320, 626]
     src: images/beings-inventory.webp
-    text: 'Your inventory is an album of matchboxes. Keys 1 to 9 take them out, and 40 matches fit in each'
+    text: 'Your inventory is an album of matchboxes. Keys 1 to 9 take them out, and 8 matches fit in each'
   - id: being-img-sold
     type: image
     updated: [2026-12-23T15:25:31.000Z, agent:cube]

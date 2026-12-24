@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 
+import { MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 import {
   arrivedOn,
   type Find,
@@ -96,12 +97,15 @@ describe('worldHand by a matchbox', () => {
 
   it('prices a loose match that fits, and says why where none does', () => {
     const loose = lies('matches', 1);
-    const fits = atMatches(holding(RICH, 40, 38), loose);
+    const fits = atMatches(
+      holding(RICH, MATCHBOX_HOLDS, MATCHBOX_HOLDS - 2),
+      loose,
+    );
     assert.deepEqual(fits.line(), { says: 'take' });
     assert.deepEqual(fits.tag(), { on: 'match', price: matchesPriceOf(1, 1) });
     for (const [held, why] of [
       [[], 'no-box'],
-      [[40, 40], 'full'],
+      [[MATCHBOX_HOLDS, MATCHBOX_HOLDS], 'full'],
     ] as const) {
       const none = atMatches(holding(RICH, ...held), loose);
       assert.deepEqual(none.line(), { says: 'refused', why });
@@ -147,9 +151,7 @@ describe('worldHand by a matchbox', () => {
     const nothing = { aim: null, target: null };
     hand.follow(taking, nothing);
     hand.follow(taking, nothing);
-    assert.deepEqual(asked, [
-      { do: 'take', room: roomKey(ROOM), into: undefined },
-    ]);
+    assert.deepEqual(asked, [{ do: 'take', room: roomKey(ROOM) }]);
     assert.equal(lying(), null);
     assert.equal(hand.heard(taking).told, null);
     answer.resolve(null);
