@@ -16,3 +16,7 @@ saved to change, and on my asking whether to rename avengers to revenants
 everywhere, the two lines players see included:
 
 > yes pls
+
+While the rename was being checked:
+
+> can we ship what we have now, after the changes, to preview?
