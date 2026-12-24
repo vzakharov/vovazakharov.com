@@ -55,6 +55,7 @@
     border-left: 2px dashed rgb(0 0 0 / 35%);
     background: none;
     color: inherit;
+    white-space: nowrap;
     font: inherit;
     cursor: pointer;
     pointer-events: auto;
@@ -66,6 +67,7 @@
   }
 
   svg {
+    flex-shrink: 0;
     width: 16px;
     height: 16px;
   }
@@ -86,8 +88,9 @@
 
 // As wide with one figure as with two, so that the stub stays put.
 .countdown {
-  min-width: 2.9em;
+  min-width: 3.3em;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   opacity: 0.7;
 }
 
