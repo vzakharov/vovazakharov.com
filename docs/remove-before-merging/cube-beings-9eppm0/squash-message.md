@@ -12,9 +12,11 @@ screaming through the portals to a shower on floor 13, traded back
 with the attic on 43, and once put out it is an avenger. It follows
 its culprit between floors, stands by until they take a step, kills
 them and walks home. The server walks it, so leaving the page stops
-nothing, and a death that came meanwhile is played on return. A room
-of one's own shelters its owner, a burning match keeps an avenger off,
-and the menu takes one to any room one owns.
+nothing, and a death that came meanwhile is played on return. No two of
+one player's avengers come into one look of theirs: the rest wait
+round corners. A room of one's own shelters its owner, a burning match
+keeps an avenger off, and the menu takes one to any room one owns,
+shown by a camera that hangs outside it.
 
 Rooms sold, finds taken, matchboxes, cubles and burnt mannequins are
 entries of one public ledger in a Durable Object, copied nightly to

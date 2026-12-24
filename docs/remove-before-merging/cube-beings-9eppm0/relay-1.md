@@ -36,6 +36,8 @@
 
 16. **Operator**, 24 December: ten changes (`operator-words-2.md`, its end), then a day of small ones (`operator-words-3.md`): taxes on arriving and on rising, gifts of 400 and 100, numbers for rooms, outlines and a scale on the map, small maps by the room pictures. **Agent**: four child sessions built the ten, the lead the rest; all merged, all four archived.
 17. **Operator**: no two avengers burnt alike; the count of matches at the bottom left; "This page couldn't load"; the box looked at stays shut; not the same portal door twice in a row ("I didn't mean not using the same portal door _at all_"); his rooms as a "load saved game" list; nothing shown before everything is there, with a plain "Loading" over it ("the humor in the game should be subtler"). **Agent**: all built by the lead, each on the preview as it landed.
+18. **Operator**: his rooms shown "as if shot from this point … imagine a cctv placed there", on trial behind a flag, with no dates on the footage; adjoining rooms to count as one, on the map, on the floor and in the list. **Agent**: built, the camera hanging in the world too, `?no_cctv` the way back.
+19. **Operator**: "no two avengers can be in your line of sight at once", an artifact to try it on, then, on what he saw there: at a T they may stand on each side, with no side laid down ("I don't think we should hardcode this"), sight looks ahead alone, near is told by walking, and no two in one room. **Agent**: one rule for all of it, no two in one look, in the plan § "Design" with what it beat; the page is https://claude.ai/artifact/WR7DQ1gBz2HinTQrjZoMsz.
 
 ## Intent
 
