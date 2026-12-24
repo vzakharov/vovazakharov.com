@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { appreciated, fareOf } from './price';
+import { appreciated } from './price';
 
 describe('appreciated', () => {
   it('charges a cuble short of the base from floor 10 down, whatever the base', () => {
@@ -32,17 +32,6 @@ describe('appreciated', () => {
         const price = appreciated(base, n);
         assert.ok(price < 10 || price % 10 === 9, String(price));
       }
-    }
-  });
-
-  it('has a trip to a room cost about a tenth of the room', () => {
-    assert.deepEqual(
-      [66, 10, 9].map((n) => fareOf(n)),
-      [9, 9, 49],
-    );
-    for (let n = 2; n <= 66; n += 1) {
-      const share = fareOf(n) / appreciated(100, n);
-      assert.ok(share > 0.08 && share < 0.12, `${share} on floor ${n}`);
     }
   });
 

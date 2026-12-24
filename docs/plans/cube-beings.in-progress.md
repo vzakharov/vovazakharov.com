@@ -146,7 +146,7 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
   all. `world` makes the real one; everyone else takes it, or one of its parts,
   as an argument, and tests against a stand-in.
 - `@/cube/entities/world`: `Altered` / `alteredBy` / `UNALTERED`, `Purse` /
-  `purseOf`, `priceOf`, `matchesPriceOf`, `fineOf`, `fareOf`, `pocketed`.
+  `purseOf`, `priceOf`, `matchesPriceOf`, `fineOf`, `TELEPORT_TAX`, `pocketed`.
 - `@/cube/features/happenings`: `mannequinIn` (who stands in a room now, the
   settled ones included, and the `beat` to settle them by), `showerIn`,
   `SHOWER_FLOOR`, and `happening`'s `mannequins`.
@@ -203,13 +203,13 @@ is merged; what each was asked for is in this file at `b21bc6608`.
     struck in time or not at all. Thrown away, it still counts its ten seconds,
     since the server hears of the strike alone.
 - **your rooms** — the menu lists the rooms one owns, each a live picture drawn
-  by the game's own renderer from where one would arrive, and a press goes
-  there. The fare is a tenth of what that room costs, by the one curve: 9 cubles
-  from floor 10 down. A day's gift buys eleven, an avenger needs minutes to come
-  after, so a trip is worth it and not free of thought. The server charges it,
-  and refuses while an avenger stands by, unless one sets out from a room of
-  one's own: going is a step, and a step is what it waits for. One flat fare was
-  beaten by floors 6 to 9, where a room is worth thousands.
+  by the game's own renderer of the view out of the room, the way that shows the
+  most rooms on, and a press goes there. It costs half the teleportation tax. A
+  day's gift buys ten, an avenger needs minutes to come after, so a trip is
+  worth it and not free of thought. The server charges it, and refuses while an
+  avenger stands by, unless one sets out from a room of one's own: going is a
+  step, and a step is what it waits for. A tenth of the room's price was beaten
+  by the operator: the top floors' prices are not for travelling there.
 - **pack** — avengers, alight or put out, do not horde. A portal one has picked
   is nobody else's until it is gone through; two after the same player come by
   different ways and stand by on different sides; from a match they back off in
@@ -224,11 +224,12 @@ is merged; what each was asked for is in this file at `b21bc6608`.
   match, free of charge. It is each player's own: whether they took it is a
   property of theirs, no entry of the ledger.
 - **tax** — whoever arrives where walking, a hole or a portal could not have
-  brought them (an address typed, bookmarked or gone back to, a cheat) pays
-  twice the fare to a room of that floor. One who cannot afford it pays nothing
-  and arrives all the same: it is a tax and no lock. The server judges, by where
-  it last knew them to be; its own carrying, a rising after death and a return
-  to where one left off are free.
+  brought them (an address typed, bookmarked or gone back to, a cheat, a trip
+  out of the menu) pays 20 cubles, on every floor, and half for a room of their
+  own: one tax in place of a tax and a fare, his idea. One who cannot afford it
+  pays nothing and arrives all the same: it is a tax and no lock. The server
+  judges, by where it last knew them to be; its own carrying, a rising after
+  death and a return to where one left off are free.
 - **finder** — a button that searches in the browser, in a worker and for a
   limited time, in place of a timetable worked out beforehand.
 
@@ -331,11 +332,11 @@ So five sessions at once, and a builder may start subagents.
   standing by on floor 10 took a median of 137 minutes with the page open, 14
   with it closed; now the two are alike.
 - Since `487e2a5d9`: the player's rooms in the menu, each a live picture on one
-  WebGPU device of its own, the walk undrawn behind them; a trip costs `fareOf`,
-  a tenth of the floor's price, and is refused only where a step would kill. A
-  mannequin may stand within a tenth of a side of the middle, where one arrives.
-  The menu loads the walk's renderer with it (`cube-start.tsx` imports
-  `CubeCanvas` outright); a lazy import would lighten it.
+  WebGPU device of its own, the walk undrawn behind them; a trip costs half the
+  teleportation tax and is refused only where a step would kill. A mannequin may
+  stand within a tenth of a side of the middle, where one arrives. The menu
+  loads the walk's renderer with it (`cube-start.tsx` imports `CubeCanvas`
+  outright); a lazy import would lighten it.
 - Since `01580afe8`: what one pays drops off the balance where the price was
   read; a gain shows nothing, the gift's own line naming it.
 - Since `6ea4fdbdf`: matchboxes of one's own, one to a number key. The preview's
@@ -372,6 +373,7 @@ So five sessions at once, and a builder may start subagents.
 - The PR: https://github.com/vzakharov/vovazakharov.com/pull/319, a draft. Left:
   the wave of 24 December (§ "Packages": pack, keys, welcome, finder), each part
   on the preview as it lands, then the vet on the last head and `/finalize`.
-- `check:masd` is red on `happenings/staging`, which waits for his word on a
-  `masd-disable promotion` marker.
+- `check:masd` calls for a promotion only where a sliced layer could take the
+  sub-slice, on his word that the rule was to be rethought; `happenings/staging`
+  has siblings above and below it.
 - The muthur sync offer (one commit behind) has not been made yet.

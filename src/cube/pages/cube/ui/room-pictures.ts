@@ -27,12 +27,12 @@ import { openPortalsNear } from './portals-near';
 import { createRenderer, type Renderer } from './renderer';
 import type { Stage } from './stage';
 
-/** How far to either side of where one arrives looking the eye turns, in radians. */
-const TURNS = 0.55;
+/** How far to either side of its way out the eye turns, in radians: the opening stays in the picture. */
+const TURNS = 0.35;
 /** The seconds it takes there and back. */
 const TURNS_IN = 28;
 
-/** One picture: where it is drawn, and the eye as one arrives in the room. */
+/** One picture: where it is drawn, and the eye that looks out of the room. */
 type Picture = Posed & {
   canvas: HTMLCanvasElement;
   /** Whether it is in view on the page. */

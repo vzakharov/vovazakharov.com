@@ -170,8 +170,9 @@
   "rooms": {
     "title": "Your rooms",
     "floor": "Floor {floor}",
-    "go": "Go there for {fare}",
-    "picture": "The room as it is now",
+    "go": "Go there for {tax}",
+    "picture": "The view out of the room now",
+    "map": "Your map around the room",
     "here": "You are here",
     "close": "Close"
   },

@@ -10,18 +10,21 @@
   --atlas-door-seen: rgb(140 70 25 / 95%);
   --atlas-portal: rgb(52 118 214 / 95%);
 
-  // A room the player bought is green; one somebody else did takes the grey
-  // edge and pale board of its sign.
-  --atlas-own: rgb(120 214 112);
-  --atlas-own-line: rgb(24 98 44);
-  --atlas-theirs: rgb(228 230 228);
-  --atlas-theirs-line: rgb(118 118 118);
+  // A room the player bought is outlined in green, one somebody else did in the
+  // grey of its sign's edge.
+  --atlas-own: rgb(58 170 78);
+  --atlas-theirs: rgb(108 112 118);
   --atlas-me: rgb(181 63 50);
   --atlas-walker: rgb(47 108 105);
 
   display: block;
   width: 100%;
   height: 100%;
+}
+
+// Over a picture of a room, whose lights would shine through the walk's fog.
+.inset {
+  --atlas-fog: rgb(4 5 9 / 80%);
 }
 
 // The corner map, bottom right, out of the way of the floor's line and the

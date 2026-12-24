@@ -1,7 +1,7 @@
 /**
  * Plays a player going between their rooms in the browser, against the cube's
  * Worker on this machine: they buy three, on floors 2, 7 and 20, open the list
- * of them over the walk, watch the pictures, go to one for its fare, are too
+ * of them over the walk, watch the pictures, go to one for the tax on it, are too
  * poor for the next, and find themselves there again after a reload; then the
  * list from the menu before a walk, in stillness and with no WebGPU.
  *
@@ -17,18 +17,22 @@ import { z } from 'zod';
 
 import { themeOf } from '@/cube/entities/theme';
 import {
-  fareOf,
   priceOf,
   roomKey,
   type Setting,
-  type Sign,
   type Signed,
+  TELEPORT_TAX,
 } from '@/cube/entities/world';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 
 import { FROM, once, say } from './lib/rehearsal-cues';
 import { newsOf } from './lib/rehearsal-heard';
-import { eyeBy, forSaleAmong, settingsOf } from './lib/rehearsal-places';
+import {
+  eyeBy,
+  eyeOut,
+  forSaleAmong,
+  settingsOf,
+} from './lib/rehearsal-places';
 import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
 
 import { flag } from '@/kernel/scripts/lib/argv';
@@ -39,6 +43,8 @@ const FRAMES = path.resolve(
   flag('out') ?? path.join(REPO_ROOT, 'tmp/cube/rooms'),
 );
 
+const { home: TAX } = TELEPORT_TAX;
+
 /** When the list is opened over the walk. */
 const LISTED = FROM + 300_000;
 
@@ -46,14 +52,14 @@ const LISTED = FROM + 300_000;
 const SIGN_AT = 0.3;
 
 /** Whether a mannequin stands in `setting` while the list is open, where a picture of the room shows it. */
-function isStaffed(setting: Setting, { at }: Sign): boolean {
+function isStaffed(setting: Setting): boolean {
   const { room } = setting;
+  const { yaw } = eyeOut(room);
   return [0, 45, 90].every((after) => {
     const plan = mannequinIn(setting, room.n, LISTED / 1000 + after, new Map());
     if (plan === null) return false;
     const [u, , v] = mannequinFeet(plan.chance);
-    const aside =
-      Math.atan2(v - 0.5, u - 0.5) - Math.atan2(at.v - 0.5, at.u - 0.5);
+    const aside = Math.atan2(v - 0.5, u - 0.5) - yaw;
     return Math.cos(aside) > 0.6 && Math.hypot(u - 0.5, v - 0.5) > 0.25;
   });
 }
@@ -65,9 +71,9 @@ async function lotOn(n: number, across: number): Promise<Signed> {
   const settingIn = new Map(
     settings.map((setting) => [roomKey(setting.room), setting]),
   );
-  const staffed = lots.find(({ room, sign }) => {
+  const staffed = lots.find(({ room }) => {
     const setting = settingIn.get(roomKey(room));
-    return setting !== undefined && isStaffed(setting, sign);
+    return setting !== undefined && isStaffed(setting);
   });
   const lot = staffed ?? lots[0];
   if (lot === undefined) throw new Error(`Nothing is for sale on floor ${n}`);
@@ -172,13 +178,16 @@ const [dear, middling] = lots;
 await rehearsed(async ({ hurry, player }) => {
   await hurry(FROM, 1);
   const page = await player();
-  // Room for a list of three to be seen whole.
-  await page.send('Emulation.setDeviceMetricsOverride', {
-    width: 1100,
-    height: 520,
-    deviceScaleFactor: 1,
-    mobile: false,
-  });
+  /** Room for a list of three to be seen whole, `density` pixels to a pixel. */
+  const sized = async (density: number): Promise<void> => {
+    await page.send('Emulation.setDeviceMetricsOverride', {
+      width: 1100,
+      height: 520,
+      deviceScaleFactor: density,
+      mobile: false,
+    });
+  };
+  await sized(1);
   const shoot = async (what: string): Promise<void> =>
     page.shoot(path.join(FRAMES, `${what}.jpg`));
   const given = async (count: number): Promise<void> => {
@@ -200,7 +209,9 @@ await rehearsed(async ({ hurry, player }) => {
 
   await inTurn(lots, async ({ room, sign }) => {
     await page.standAt(eyeBy(room, [sign.at.u, SIGN_AT, sign.at.v], 0.3));
-    await given(priceOf(room.n));
+    // To the cuble, the day's gift first, so that one tax is all they have later.
+    const short = priceOf(room.n) - (await balanceOf(page));
+    if (short > 0) await given(short);
     await page.drawn(3);
     await page.press('KeyE');
     await page.click('Buy');
@@ -220,17 +231,26 @@ await rehearsed(async ({ hurry, player }) => {
         isSo(page, `document.querySelector('[role=dialog]') === null`),
       'The offer never closed',
     );
+    // A look about, for the map of each room to have something on it.
+    const out = eyeOut(room);
+    await inTurn([out, { ...out, yaw: out.yaw + Math.PI }], async (pose) => {
+      await page.standAt(pose);
+      await page.drawn(3);
+    });
   });
 
   // The list over a walk: what it costs, and what it leaves behind.
-  await given(fareOf(dear.room.n));
+  await given(TAX);
   await hurry(LISTED, 1);
   await sleep(500);
   await page.press('Escape');
   await page.evaluate(COUNTS_GPU, z.unknown());
   const menu = await pace(page);
   await listed(page, lots.length);
+  await sized(2);
+  await page.drawn(2);
   await shoot('list');
+  await sized(1);
   const counted = async () => page.evaluate('window.gpu', GPU_COUNTED);
   const before = await counted();
   const list = await pace(page);
@@ -250,13 +270,12 @@ await rehearsed(async ({ hurry, player }) => {
   // A trip, and one too many.
   await listed(page, lots.length);
   const had = await balanceOf(page);
-  const fare = fareOf(dear.room.n);
   await pressed(page, dear.room.n);
   await once(
-    async () => (await balanceOf(page)) === had - fare,
-    'The fare was never taken',
+    async () => (await balanceOf(page)) === had - TAX,
+    'The tax was never taken',
   );
-  say(`went to ${roomKey(dear.room)} for ${String(fare)}`);
+  say(`went to ${roomKey(dear.room)} for ${String(TAX)}`);
   await standsOn(dear.room.n);
   await shoot('arrived');
   await page.press('Escape');

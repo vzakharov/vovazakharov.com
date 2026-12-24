@@ -3,20 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { pick } from '@/kernel/shared/lib/collections';
-import type { Sized } from '@/kernel/shared/typings';
 
 import { installConsole } from '@/cube/shared/console';
 import { useKeyPress } from '@/cube/shared/lib/key-press';
 import { storedSwitch } from '@/cube/shared/lib/stored-switch';
-import {
-  farSideOf,
-  isPortal,
-  planted,
-  type WithLots,
-} from '@/cube/entities/world';
+import { farSideOf, isPortal, type WithLots } from '@/cube/entities/world';
 
-import { type Charting, type Players, sighted } from '../../sight';
-import { boughtFrom } from '../model/bought';
+import { type Charting, sighted } from '../../sight';
 import {
   type Steer,
   type Steered,
@@ -24,12 +17,12 @@ import {
   STEERS,
   zoomedSide,
 } from '../model/steer';
-import { centredOn, mapEnabled, type MapView, sideWithin } from '../model/view';
+import { centredOn, mapEnabled, sideWithin } from '../model/view';
 import classes from './atlas.module.scss';
 import { floorPlan } from './floor-plan';
 import { gestures } from './gestures';
-import { paint, type Palette, paletteOf } from './paint';
-import { openAtlas } from './store';
+import { drawingOf, sizeOf } from './paint';
+import { plantedAtlas } from './planted-atlas';
 
 /** The key that switches between the corner map and the whole floor. */
 const SWITCH = 'KeyM';
@@ -67,26 +60,6 @@ type AtlasProps = Charting &
     /** Whether to offer a button for the key a touch screen lacks. */
     touch: boolean;
   };
-
-/** `canvas`'s box in CSS pixels, none while it is not drawn. */
-const sizeOf = (canvas: HTMLCanvasElement | null): Sized => ({
-  width: canvas?.clientWidth ?? 0,
-  height: canvas?.clientHeight ?? 0,
-});
-
-/** `canvas` sized to its box at the screen's density, and its size in CSS pixels. */
-function fitted(canvas: HTMLCanvasElement): Sized {
-  const ratio = globalThis.devicePixelRatio;
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
-  const across = Math.max(1, Math.round(width * ratio));
-  const down = Math.max(1, Math.round(height * ratio));
-  // Assigning a canvas's size clears it, so only a change is assigned.
-  if (canvas.width !== across) canvas.width = across;
-  if (canvas.height !== down) canvas.height = down;
-  canvas.getContext('2d')?.setTransform(ratio, 0, 0, ratio, 0, 0);
-  return { width, height };
-}
 
 /**
  * The corner map opens from floor 5. M or a press opens the whole floor.
@@ -135,7 +108,7 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
   }, [whole]);
 
   useEffect(() => {
-    const store = openAtlas(planted.seed);
+    const store = plantedAtlas();
     let choice = SHOWING.read();
     let floor = 0;
     const installed = installConsole({
@@ -146,21 +119,7 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
         return choice;
       },
     });
-    const boughtOn = boughtFrom(lots);
-    const palettes = new WeakMap<HTMLCanvasElement, Palette>();
-    const draw = (
-      canvas: HTMLCanvasElement | null,
-      players: Players,
-      view: MapView,
-    ) => {
-      const context = canvas?.getContext('2d');
-      if (canvas === null || context === undefined || context === null) return;
-      const palette = palettes.get(canvas) ?? paletteOf(canvas);
-      palettes.set(canvas, palette);
-      const size = fitted(canvas);
-      const known = store.floor(view.n);
-      paint(context, size, view, known, boughtOn(view.n), players, palette);
-    };
+    const draw = drawingOf(store, lots);
     let frame = 0;
     /** The corner's room side, which its zoom keys change for the page's life. */
     let cornerSide = CORNER_SIDE;

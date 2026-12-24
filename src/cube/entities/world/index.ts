@@ -13,7 +13,7 @@ export {
   UNALTERED,
   type WithAltered,
 } from './model/altered';
-export { arrivedHome, arrivedOn } from './model/arrival';
+export { arrivedHome, arrivedOn, lookingOut } from './model/arrival';
 export { type Shut, shutOf } from './model/chart';
 export {
   type Ajar,
@@ -105,7 +105,7 @@ export type {
   Standing,
   WallMounted,
 } from './model/pose';
-export { fareOf, fineOf, matchesPriceOf } from './model/price';
+export { fineOf, matchesPriceOf, TELEPORT_TAX } from './model/price';
 export {
   box,
   face,
