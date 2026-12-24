@@ -250,21 +250,23 @@ His words of 24 December, built by the lead:
   half a room nearer. Each of the rest goes to the room nearest to the player on
   foot that none other has taken and that no look takes in along with another of
   them, and looks again whenever another has set out. One the player comes upon
-  needs 1.2 seconds before it lunges, time to turn and run. The page to try it
-  on, real floors from above: https://claude.ai/artifact/WR7DQ1gBz2HinTQrjZoMsz
-  (`pnpm artifact:hide-and-seek`). Beaten:
+  needs 1.2 seconds before it lunges, time to turn and run. The small game shows
+  it from above. Beaten:
   - a side given to each, on his word: down each arm of a crossroad, ahead and
     behind in a corridor, all come out of the one rule;
   - out of sight altogether, built first: it left one arm of a T manned;
   - off the screen as it is this moment: four would queue behind one's back.
 - **On trial: nobody crosses another's way**, off in the game (`isApart`) and a
-  switch on that page. One that hides walks through no room another has yet to,
-  and waits for a way to come free, but never in a look with another. Of those
-  on the move, 54–88% had a room in common with another's way, now 6–17%, and
-  hunts last as long. Beaten: such rooms merely made dear, which left half.
-- **That page becomes a small game of its own**, on his word: at an address of
-  its own beside `/cube`, a portal leading wherever it leads that minute, a
-  round one can hand over to be replayed. No winning, matches that run out.
+  switch in the small one. One that hides walks through no room another has yet
+  to, and waits for a way to come free, but never in a look with another. Of
+  those on the move, 54–88% had a room in common with another's way, now 6–17%,
+  and hunts last as long. Beaten: such rooms merely made dear, which left half.
+- **The small game, `/cube/hide-and-seek`**, on his word: that brain on real
+  floors from above, bundled into the page, so nothing comes from the server. A
+  portal leads wherever it leads that minute, matches run out, nobody wins, and
+  a round copies as text that `pnpm hide-and-seek:told` reads out. An app of its
+  own, `src/hide-and-seek`; a slice of `cube` was beaten, as only `cube-backend`
+  knows the brain.
 - **The game's copy says the usual thing plainly**: "Loading", not a funny way
   to say so. Its humour is in what is true of the world, "Some doors are more
   equal than the others" being his measure.
@@ -274,12 +276,10 @@ His words of 24 December, built by the lead:
 ## Team
 
 Five top-level sessions at once at the most (his word), and a builder may start
-subagents. Running: `claude/cube-hide-and-seek-9eppm0`, the small game.
-
-Merged whole, their sessions archived, none running: `claude/cube-beings-` with
-`world`, `brain`, `looks`, `hands`, `sound`, `boxes`, `bought-map`, `spent`,
-`rooms`, `pack`, `finder`, `keys` and `welcome`. Sins and all that follows his
-words of 24 December are the lead's own.
+subagents. Merged whole, none running: `claude/cube-hide-and-seek-9eppm0`, and
+`claude/cube-beings-` with `world`, `brain`, `looks`, `hands`, `sound`, `boxes`,
+`bought-map`, `spent`, `rooms`, `pack`, `finder`, `keys` and `welcome`. Sins and
+all that follows his words of 24 December are the lead's own.
 
 ## DRY notes
 

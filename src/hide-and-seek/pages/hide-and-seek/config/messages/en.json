@@ -6,6 +6,7 @@
     "touch": "Hold a finger on the map where you want to go.",
     "keys": "Hold the mouse where you want to go, or use WASD or the arrow keys. Shift runs, Space strikes a match.",
     "match": "A burning match keeps them away.",
+    "home": "Nobody comes into the room you start in. Strike a match before you walk out of it: they keep away while it burns.",
     "start": "Start"
   },
   "coming": "They are finding their way to you",

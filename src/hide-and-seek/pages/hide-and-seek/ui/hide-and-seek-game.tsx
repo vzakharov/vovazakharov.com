@@ -19,7 +19,7 @@ import { useGame } from './use-game';
 export function HideAndSeekGame(copy: typeof COPY) {
   const mapRef = useRef<HTMLCanvasElement>(null);
   const played = useGame(mapRef);
-  const { told, switches, isStarted, panel } = played;
+  const { told, settings, switches, isStarted, panel } = played;
   const { togglePanel, strike, toggleRunning, start } = played;
   const playing = told?.playing ?? null;
   const isPlayed = isStarted && playing === null;
@@ -86,7 +86,7 @@ export function HideAndSeekGame(copy: typeof COPY) {
           <Over {...{ played }} {...pick(told, 'lastedFor')} copy={copy.over} />
         )}
         {!isStarted && playing === null && (
-          <StartCard {...{ copy }} onStart={start} />
+          <StartCard {...{ copy }} isSafe={settings.isOwned} onStart={start} />
         )}
       </main>
       {isOpen && (

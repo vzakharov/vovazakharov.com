@@ -2,7 +2,7 @@ items:
   - id: z-beings-after
     type: zone
     updated: [2026-12-24T05:24:30.000Z, agent:cube]
-    box: [10450, 11270, 3306, 2090, orange]
+    box: [10450, 11270, 3306, 2740, orange]
     icon: 🗡️
     text: 'Built: life after the first fire. What it costs, and what keeps them off you'
   - id: being-img-sin
@@ -53,14 +53,12 @@ items:
     box: [13118, 11380, 590]
     src: images/beings-your-rooms.webp
     text: 'Your rooms, in the menu, live from a security camera. Rooms next to each other count as one. Going to one costs 10 cubles'
-    fresh: true
   - id: being-img-three
     type: image
     updated: [2026-12-24T09:20:01.000Z, agent:cube]
     box: [10478, 11940, 626]
     src: images/beings-three.webp
     text: 'You have three avengers after you and can see one. This is round the corner, where you can’t'
-    fresh: true
   - id: being-img-counter
     type: image
     updated: [2026-12-24T09:20:02.000Z, agent:cube]
@@ -139,46 +137,74 @@ items:
     box: [10478, 12690, 790]
     src: images/beings-one-look.webp
     text: 'Five avengers, and you in the middle, in a room of your own. The red one has come. The others wait where you can’t see two of them in one look'
-    fresh: true
   - id: being-one-look
     type: sticky
     updated: [2026-12-24T09:00:02.000Z, agent:cube]
     box: [11298, 12690, 380, purple]
     icon: 🙈
     text: 'Vova: “As I scare the first one away with a match, I start running, but others are around the corner, behind the door, god knows where”'
-    fresh: true
   - id: being-one-look-rule
     type: sticky
     updated: [2026-12-24T09:00:03.000Z, agent:cube]
     box: [11298, 12900, 380, yellow]
     icon: 🧭
     text: 'Each goes to the nearest free room, on foot, that you can’t see into together with another of them. Nobody told them to surround you. They work it out'
-    fresh: true
   - id: being-img-burns
     type: image
     updated: [2026-12-24T09:00:04.000Z, agent:cube]
     box: [11708, 12690, 790]
     src: images/beings-burns.webp
     text: 'No two burn alike now. Which bits are charred is rolled for each of them, so everyone who meets one sees the same burns'
-    fresh: true
   - id: being-img-cctv
     type: image
     updated: [2026-12-24T09:00:05.000Z, agent:cube]
     box: [12528, 12690, 790]
     src: images/beings-cctv.webp
     text: 'Buy a room, and a camera goes up outside it. It’s really there: it turns, and that’s where the picture in the menu comes from'
-    fresh: true
   - id: being-doors
     type: sticky
     updated: [2026-12-24T09:00:06.000Z, agent:cube]
     box: [13348, 12690, 380, orange]
     icon: 🚪
     text: 'One on fire never goes straight back through the portal it came out of. Half of all their trips used to, and now they find the shower sooner'
-    fresh: true
   - id: being-loading
     type: sticky
     updated: [2026-12-24T09:00:07.000Z, agent:cube]
     box: [13348, 12900, 380, green]
     icon: 🎭
     text: 'Vova, on a clever name for the loading screen: “the humor in the game should be subtler than just "here’s a funny wording for a usual task"”. So it says Loading'
+  - id: being-img-small-game
+    type: image
+    updated: [2026-12-24T11:00:01.000Z, agent:cube]
+    box: [10478, 13400, 790]
+    src: images/beings-small-game.webp
+    text: 'The chase from above, as a small game of its own. You are the teal one, the red one hunts you, and the purple ones would rather you didn’t see them'
+    fresh: true
+  - id: being-small-game
+    type: sticky
+    updated: [2026-12-24T11:00:02.000Z, agent:cube]
+    box: [11298, 13400, 380, purple]
+    icon: 🕹️
+    text: 'It was a page for testing how avengers hide. Then Vova wrote: “it’s hella fun to play”. Now it has a Start button'
+    fresh: true
+  - id: being-small-game-rounds
+    type: sticky
+    updated: [2026-12-24T11:00:03.000Z, agent:cube]
+    box: [11298, 13610, 380, yellow]
+    icon: 📼
+    text: 'A round can be copied as a line of text. Paste it back, and you watch every step of it again, the last one included'
+    fresh: true
+  - id: being-small-game-real
+    type: sticky
+    updated: [2026-12-24T11:00:04.000Z, agent:cube]
+    box: [11708, 13400, 380, green]
+    icon: 🗺️
+    text: 'The floors are the real ones, any from 6 to 66. A portal leads where it leads in the cube that very minute'
+    fresh: true
+  - id: being-queue
+    type: sticky
+    updated: [2026-12-24T11:00:05.000Z, agent:cube]
+    box: [11708, 13610, 380, orange]
+    icon: 🚶
+    text: 'Run through a portal, and they all come after you through that same portal. One at a time, three seconds apart. They queue'
     fresh: true
