@@ -1,7 +1,7 @@
 /**
  * Plays a player going between their rooms in the browser, against the cube's
  * Worker on this machine: they buy three, on floors 2, 7 and 20, open the list
- * of them over the walk, watch the pictures, go to one for the tax on it, are too
+ * of them over the walk, watch the picture beside it, go to one for the tax on it, are too
  * poor for the next, and find themselves there again after a reload; then the
  * list from the menu before a walk, in stillness and with no WebGPU.
  *
@@ -149,25 +149,38 @@ async function unlisted(page: PlayerPage): Promise<void> {
   await gone(page);
 }
 
-/** Opens the list from the menu, and waits for `count` of its pictures. */
+/** Opens the list from the menu, and waits for `count` stills and the live picture. */
 async function listed(page: PlayerPage, count: number): Promise<void> {
   await page.click('Your rooms');
   await once(
     async () =>
       isSo(
         page,
-        `document.querySelectorAll('canvas[data-drawn]').length === ${String(count)}`,
+        `document.querySelectorAll('li canvas[data-drawn]').length === ${String(count)} &&
+          document.querySelector('section canvas[data-drawn]') !== null`,
       ),
     `${String(count)} pictures were never drawn`,
   );
 }
 
-/** Presses the card of floor `n`. */
+/** Picks out the room of floor `n`, and goes there. */
 async function pressed(page: PlayerPage, n: number): Promise<void> {
   await page.evaluate(
-    `[...document.querySelectorAll('dialog[open] li button')]
-      .find(({ textContent }) => textContent.includes('Floor ${String(n)}Go'))
+    String.raw`[...document.querySelectorAll('dialog[open] li button')]
+      .find(({ textContent }) => /Floor ${String(n)}(?!\d)/.test(textContent))
       .click()`,
+    z.unknown(),
+  );
+  await once(
+    async () =>
+      isSo(
+        page,
+        `document.querySelector('section')?.textContent.includes('Floor ${String(n)}Go') === true`,
+      ),
+    `The room of floor ${String(n)} was never picked out`,
+  );
+  await page.evaluate(
+    `document.querySelector('section button').click()`,
     z.unknown(),
   );
 }

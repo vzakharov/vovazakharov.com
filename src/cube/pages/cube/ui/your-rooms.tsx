@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { fillSlots } from '@/kernel/shared/i18n';
 import { pick } from '@/kernel/shared/lib/collections';
-import type { Labeled, WithKey, WithOnClose } from '@/kernel/shared/typings';
+import type { WithKey, WithOnClose } from '@/kernel/shared/typings';
 
 import {
   type InRoomOf,
@@ -23,7 +23,7 @@ import { calledAs } from '../lib/room-called';
 import type { Start } from '../lib/start';
 import { cover } from './covered';
 import { Cubles } from './cubles-mark';
-import { openRoomPictures, type RoomPictures } from './room-pictures';
+import { RoomPicture, usePictures } from './room-picture';
 import { SpentLine, type WithTold } from './spent-line';
 import { type Denials, useAsked } from './use-asked';
 import { useTold, world } from './use-world';
@@ -56,79 +56,9 @@ const lots = (): Lots => ({
   viewer: world.told().player,
 });
 
-/**
- * The pictures of the rooms: null until they are opened, and `none` in a
- * browser that draws none.
- */
-function usePictures(
-  copy: YourRoomsProps['offer'],
-): RoomPictures | 'none' | null {
-  const [pictures, setPictures] = useState<RoomPictures | 'none' | null>(null);
-  const [failure, setFailure] = useState<Error | null>(null);
-  // Thrown while rendering, so the route's error boundary shows it.
-  if (failure !== null) throw failure;
-  useEffect(() => {
-    let opened: RoomPictures | null = null;
-    let isLeft = false;
-    openRoomPictures({
-      copy,
-      ...pick(world, 'altered'),
-      lots,
-      onError: setFailure,
-    })
-      .then((pictured) => {
-        if (isLeft) {
-          pictured?.dispose();
-          return;
-        }
-        opened = pictured;
-        setPictures(pictured ?? 'none');
-      })
-      .catch(setFailure);
-    return () => {
-      isLeft = true;
-      opened?.dispose();
-    };
-  }, [copy]);
-  return pictures;
-}
-
-/** The live picture of what `pose` sees. */
-function Picture({
-  pictures,
-  label,
-  pose,
-}: Posed & Labeled & { pictures: RoomPictures | null }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (canvas === null || pictures === null) return;
-    return pictures.hang(canvas, pose);
-  }, [pictures, pose]);
-  return (
-    <canvas ref={canvasRef} className={classes['picture']} aria-label={label} />
-  );
-}
-
-/**
- * The rooms the player owns, each a live picture and a press that goes there
- * for the tax on it; the one they stand in says so.
- */
-export function YourRooms({
-  rooms: copy,
-  offer,
-  denials,
-  told,
-  onGone,
-  onClose,
-}: YourRoomsProps) {
-  const { purse } = useTold();
-  const holdings = purse?.holdings;
-  const pictures = usePictures(offer);
-  const { asking, refusal, ask } = useAsked(denials);
-  const [chosen, setChosen] = useState<string | null>(null);
-  /** The room the player's body is in: nothing moves it while this is open. */
-  const [here] = useState(world.standsIn);
+/** The rooms the player owns, each the same object while they own it. */
+function useHomes(): readonly Homely[] {
+  const holdings = useTold().purse?.holdings;
   const [homes, setHomes] = useState<{
     of: typeof holdings;
     all: readonly Homely[];
@@ -149,14 +79,45 @@ export function YourRooms({
     });
     setHomes({ of: holdings, all: all.toSorted(inOrder) });
   }
+  return homes.all;
+}
+
+/**
+ * The rooms the player owns, as a game lists what it has saved: a still of
+ * each, and beside them the one pointed at, live, which a press goes to for
+ * the tax on it. A finger, which points at nothing before it presses, picks a
+ * room by its first press.
+ */
+export function YourRooms({
+  rooms: copy,
+  offer,
+  denials,
+  told,
+  onGone,
+  onClose,
+}: YourRoomsProps) {
+  const { purse } = useTold();
+  const homes = useHomes();
+  const pictures = usePictures(offer, lots);
+  const { asking, refusal, ask, forget } = useAsked(denials);
+  const [picked, setPicked] = useState<string | null>(null);
+  /** The room the player's body is in: nothing moves it while this is open. */
+  const [here] = useState(world.standsIn);
+  const shown =
+    homes.find(({ key }) => key === (picked ?? here)) ?? homes[0] ?? null;
   const dialogRef = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialogRef.current?.showModal();
     return cover();
   }, []);
 
+  const pickOut = ({ key }: Homely): void => {
+    if (asking || key === shown?.key) return;
+    forget();
+    setPicked(key);
+  };
   const go = ({ key, start }: Homely): void => {
-    setChosen(key);
+    if (asking || key === here) return;
     ask({ do: 'go', room: key }, () => {
       onGone(start);
     });
@@ -181,55 +142,95 @@ export function YourRooms({
             </p>
           )}
         </header>
-        <ul className={classes['cards']}>
-          {homes.all.map((home) => {
-            const { key, room, pose } = home;
-            const isHere = key === here;
-            return (
-              <li key={key}>
-                <button
-                  type="button"
-                  className={classes['card']}
-                  disabled={isHere || asking}
-                  aria-busy={asking && key === chosen}
-                  onClick={() => {
-                    go(home);
-                  }}
-                >
-                  {pictures !== 'none' && (
-                    <div className={classes['view']}>
-                      <Picture label={copy.picture} {...{ pictures, pose }} />
-                      <div className={classes['map']}>
-                        <RoomMap label={copy.map} {...{ room, lots }} />
-                      </div>
-                    </div>
-                  )}
+        <div className={classes['load']}>
+          <ul className={classes['list']}>
+            {homes.map((home) => {
+              const { key, room, pose } = home;
+              return (
+                <li key={key}>
+                  <button
+                    type="button"
+                    className={classes['row']}
+                    aria-current={home === shown}
+                    onPointerEnter={({ pointerType }) => {
+                      if (pointerType !== 'touch') pickOut(home);
+                    }}
+                    onFocus={({ currentTarget }) => {
+                      if (currentTarget.matches(':focus-visible'))
+                        pickOut(home);
+                    }}
+                    onClick={() => {
+                      if (home === shown) go(home);
+                      else pickOut(home);
+                    }}
+                  >
+                    <RoomPicture label={copy.still} {...{ pictures, pose }} />
+                    <span className={classes['named']}>
+                      <strong>
+                        {fillSlots(offer.called, { room: calledAs(room) })}
+                      </strong>
+                      <span>{fillSlots(copy.floor, { floor: room.n })}</span>
+                      {key === here && <span>{copy.here}</span>}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {shown !== null && (
+            <section className={classes['shown']}>
+              {pictures !== 'none' && (
+                <div className={classes['view']}>
+                  <RoomPicture
+                    isLive
+                    label={copy.picture}
+                    {...{ pictures }}
+                    {...pick(shown, 'pose')}
+                  />
+                  <div className={classes['map']}>
+                    <RoomMap
+                      label={copy.map}
+                      {...{ lots }}
+                      {...pick(shown, 'room')}
+                    />
+                  </div>
+                </div>
+              )}
+              <div className={classes['way']}>
+                <p className={classes['named']}>
                   <strong>
-                    {fillSlots(offer.called, { room: calledAs(room) })}
+                    {fillSlots(offer.called, { room: calledAs(shown.room) })}
                   </strong>
-                  <span>{fillSlots(copy.floor, { floor: room.n })}</span>
-                  <span>
-                    {isHere
-                      ? copy.here
-                      : fillSlots(copy.go, {
-                          tax: (
-                            <Cubles
-                              sum={TELEPORT_TAX.home}
-                              label={offer.cubles}
-                            />
-                          ),
-                        })}
-                  </span>
-                </button>
-                {key === chosen && refusal !== null && (
+                  <span>{fillSlots(copy.floor, { floor: shown.room.n })}</span>
+                </p>
+                {shown.key === here ? (
+                  <p>{copy.here}</p>
+                ) : (
+                  <button
+                    type="button"
+                    className={classes['go']}
+                    disabled={asking}
+                    aria-busy={asking}
+                    onClick={() => {
+                      go(shown);
+                    }}
+                  >
+                    {fillSlots(copy.go, {
+                      tax: (
+                        <Cubles sum={TELEPORT_TAX.home} label={offer.cubles} />
+                      ),
+                    })}
+                  </button>
+                )}
+                {refusal !== null && (
                   <p className={classes['refusal']} role="alert">
                     {refusal}
                   </p>
                 )}
-              </li>
-            );
-          })}
-        </ul>
+              </div>
+            </section>
+          )}
+        </div>
         <form method="dialog">
           <button type="submit" className={classes['close']}>
             {copy.close}

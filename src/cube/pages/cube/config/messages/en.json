@@ -180,6 +180,7 @@
     "floor": "Floor {floor}",
     "go": "Go there for {tax}",
     "picture": "The view out of the room now",
+    "still": "The view out of the room",
     "map": "Your map around the room",
     "here": "You are here",
     "close": "Close"
