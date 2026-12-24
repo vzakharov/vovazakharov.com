@@ -42,42 +42,46 @@ In the model, the neurons a racer passes are its MLP neurons, which we call
 \emph{gates}, one per layer. A racer's push is a small extra charge at a gate. It
 tips a gate that was close to sending one more spike, plus or minus, and does
 nothing to one that was not. As in the game, the winner of a run picks the next
-word. Where the game's finish line offers a few words to pick from, here a team
-adds the word it raced for, and where nobody aims, the word is drawn from all the
-model has, bar line breaks, markup and characters outside plain English text, each
-as likely as the model finds it with nobody racing. We simulate three kinds of
-push.
+word: a team adds the word it raced for, and any other winner the word it arrived
+at. We simulate three kinds of push.
 \begin{itemize}
-  \item \textbf{Well-aimed teams} know which word they want. We take the gradient
+  \item \textbf{Well-aimed racers} know which word they want. We take the gradient
     of that word's lead over the likeliest word with respect to every unit's spike
     count, and add spikes where it is largest, growing their number by a fifth at
     each step and recomputing the gradient, until the wanted word is the
-    likeliest. A team that teaches the model is instead given 400 spikes on gates
-    for every word, aimed the same way but less exactly, and those gates get its
-    lessons.
+    likeliest. A \emph{team} that teaches the model has 22 such racers, and their
+    aim is less exact. In every layer they take the 22 gates that seem to help
+    most, and each adds a whole spike at its own.
   \item \textbf{Aimless racers} know nothing about words and only want to get
     across. In each layer each of 300 picks a gate at random, preferring gates
-    that are close to sending a spike and those that earlier lessons have
-    strengthened. A racer supplies 4\% of a spike, far less than the whole spike of
-    the game's story, so it takes several on one gate to tip it. Each tipped gate
-    counts as passed by one of those who picked it. The winner of a run is the
-    racer with the most gates to its name, and the first thirty are the thirty
-    with the most. A third of them need two words' time for one run, and a
-    third need three, so they teach less often.
+    that are close to sending a spike. A racer supplies 4\% of a spike, so it takes
+    several on one gate to tip it. The word a racer arrives at is drawn from all
+    the model has, bar line breaks, markup and characters outside plain English
+    text, each as likely as the model finds it with nobody racing. In some runs we
+    let them pick evenly among the four likeliest words instead, as many as the
+    demo's finish line offers at the start of a sentence. A third of the racers
+    need two words' time for one run, and a third need three.
   \item \textbf{Random spikes} are added to random units with random signs, as a
     control.
 \end{itemize}
 
 \paragraph{Learning.}
-After a run, every gate its racers came through gets one lesson: it adjusts its
-own incoming weights. If $x$ is the input the gate has just seen, the weights move
-along $x$ by the step that would make the same input send $\eta$ of a spike more
-of the same kind, and $\eta$, the learning rate, sets how big each lesson is. The
-step is damped at gates that barely respond to their input. The weights are then
-scaled back to their original length, so a gate learns a direction without growing
-louder, in the spirit of Oja's rule \citep{oja1982}. The rule uses nothing but the
-gate's own input and state. Nobody passes back an error, and nothing pulls the
-weights back to where they started. We set $\eta$ by hand, to 0.3 and to 0.1.
+A finished run teaches the model the word its racer arrived at, the way language
+models are usually trained. The model is given the text the run set off from, and
+every weight is moved a little in the direction that makes that word likelier to
+come next. We call this one step a \emph{lesson}. Backpropagation finds the
+direction: it passes the error back from the word through every layer, here as if
+the counts had never been rounded to whole spikes \citep{bengio2013}, which is
+also how many spiking networks are trained \citep{neftci2019}. What a run teaches
+therefore depends on its word alone, not on the gates it came through. A late run
+teaches its word all the same, after the text it was raced on.
+
+How far one step goes is the learning rate, $3\times10^{-6}$ in most runs. We chose
+it so that one lesson roughly doubles the chance of its word, and also tried a
+third of it. Lessons on the same text are taken up to 22 at a time in one step.
+One part of the model is left as it is: the table that turns words into numbers
+and back, which holds 168 million of its 268 million weights. Nothing pulls the
+others back to where they started.
 
 \paragraph{Collisions.}
 In most of the experiments spikes hold nobody up. In the last ones they do, as
@@ -85,28 +89,17 @@ in the game. A gate that sends $n$ spikes for a word takes a racer $1+cn$ times
 as long to get through as one that sends none, whichever sign the spikes have,
 and a run takes as long as its 18 gates together. The penalty $c$ is 0.3, 1, 3
 or 10. A word lasts as long as the quickest run on it, so a racer held up to
-twice that finishes on every other word, and teaches half as often. Where
-everyone takes the same routes, the quickest run is on one of those routes as
-well, so words take longer as the routes fill up. Racers who are free to choose
-their gates see the traffic and avoid it where they can: aimless ones prefer the
-quicker of two gates that are otherwise alike, and a team puts its 400 spikes
-where they help the most for the time they take.
-
-\paragraph{Lessons that only add traffic.}
-A lesson goes the way its racers pushed, towards plus or towards minus. So
-racers who push plus spikes through a gate that sends minus ones make it
-quieter, and one lesson can undo another. In the demo every finished run leaves
-its route busier. One set of simulations follows the demo in this: a gate's
-first lesson goes the way of the spikes it sends already, if there are any, and
-every later one goes the same way as the first.
+twice that finishes on every other word, and teaches half as often. Racers see
+the traffic and avoid it where they can: aimless ones prefer the quicker of two
+gates that are otherwise alike, and a team takes the gates that help most for the
+time they take.
 
 \paragraph{A team in a crowd.}
 A team that races alone writes every word. In these runs it races beside the 300
-aimless racers instead, who teach the model too. The team's spikes and lessons
-come on top of theirs, but its word is added only when one of its racers comes
-first, and otherwise the word is drawn as it is for a crowd. We have it win half
-of the words or a tenth of them while spikes cost nothing. With a penalty those
-odds change with how long the team's runs take beside the crowd's.
+aimless racers instead, and everyone who finishes teaches the word they arrived
+at. The team's word is added only when one of its racers comes first. We have it
+win half of the words while spikes cost nothing. With a penalty those odds change
+with how long the team's runs take beside the crowd's.
 
 \paragraph{Measurement.}
 To see how well the model still writes after racing, we take its \emph{surprise},

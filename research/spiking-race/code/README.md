@@ -83,32 +83,28 @@ what the site serves of the paper.
   sends, in spikes.
 - `steer.py` logs the smallest `team` that works, in extra spikes. In a `stops`
   row, `after` is the word the full stop would follow.
-- `bent` counts the laps on which racers changed the word, and `taught` the
-  gates taught over all laps so far. `fond` is the chance that the word after
-  the opening phrase is one of the friends' favorites.
-- `route.py` compares gates that are raced on every lap with `spared` ones,
-  which were as silent at the start. `away` is the traffic of the raced gates on
-  unrelated text. In a `redrawn route` row, every lesson came in freshly drawn
-  directions.
-- In a `toll`, `widen` or `toll route` row, spikes hold racers up: a gate that
-  sends n of them takes 1 + `toll` × n times as long as a clear one. `time` is
-  how long the words so far have lasted, in runs through clear gates.
-- A `toll` or `widen` row with `wins` above 0 has a team racing beside everyone,
-  at odds that would win it that share of the words if nothing held anybody up.
-  With `looks` at 0 the team does not see the traffic. `won` counts the words it
-  did win, `team_taught` the gates it taught, and `team_took` adds up how many
-  words its runs took, all over the laps so far.
-- In the same rows, `again` counts the team's spikes on gates where it had put
-  one before, and `turned` those among them that pushed the other way than the
-  last. `paths` counts the gates it has used at least 1, 5, 20 and 50 times.
-  `traffic` is how many spikes one of those sends on the opening phrase, `calm`
-  how many it sent there before the first race, and `spikes` how many all units
-  send.
-- In a `widen` row, lessons only make a gate busier, by the rule in `wear.py`'s
-  docstring.
-- In a `toll route` row, `lessons` counts the runs finished, and `takes` is how
-  long a run is by then, in runs through clear gates. One more row is logged
-  when `time` first reaches 200.
+- `bent` counts the laps on which racers changed the word, `reached` those on
+  which the word a team wanted became the likeliest, and `taught` the lessons
+  over all laps so far. `fond` is the chance that the word after the opening
+  phrase is one of the friends' favorites.
+- In a team's row, `paths` counts the gates it has used at least 1, 5, 20 and 50
+  times. `traffic` is how many spikes one of those sends on the opening phrase,
+  `calm` how many it sent there before the first race, and `spikes` how many all
+  units send.
+- `route.py` teaches one word over and over, and `chance` is how likely it has
+  become. `road` is how many spikes each of the gates sends that would help the
+  word most, and `quiet` the same for those that sent none at the start.
+  `road_else` and `quiet_else` are what the best gates for the other words in
+  the run send, which nobody taught the model. `ranks` is the stretch of the
+  model's list of likeliest words that the word was drawn from.
+- In a `toll` row, spikes hold racers up: a gate that sends n of them takes 1 +
+  `toll` × n times as long as a clear one. `time` is how long the words so far
+  have lasted, in runs through clear gates.
+- A `toll` row with `wins` above 0 has a team racing beside everyone, at odds
+  that would win it that share of the words if nothing held anybody up. With
+  `looks` at 0 the team does not see the traffic. `won` counts the words it did
+  win, `team_taught` the lessons it gave, and `team_took` adds up how many
+  words' time its runs took, all over the laps so far.
 - A run gives the same rows again only on the same kind of processor. On
   another, numbers round differently from the first measurement on and the run
   takes its own path, so compare means over seeds rather than rows.

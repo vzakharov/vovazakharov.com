@@ -81,17 +81,20 @@ At the far end of a run are the words to choose from, the few the model finds
 likeliest at this point, and you see them only as you get near
 (Figure~\ref{fig:words}). A likely one is easy to reach, and a full stop is often
 out of the way, which matters to a racer who is ahead and wants the race to end.
-Each finished run, whoever finishes it and however late, changes the neurons it
-passed, so that each fires a little more often from then on. We call one neuron's
-change a \emph{lesson}. A racer twice as fast teaches twice as often.
+Each finished run, whoever finishes it and however late, teaches the model the
+word it arrived at. The model takes one step of its ordinary training, after
+which that word is a little likelier to follow the same text. We call such a step
+a \emph{lesson}. A racer twice as fast teaches twice as often. The demo carries no
+model to train, so there a finished run makes the neurons it passed fire a
+little more often instead.
 
 \paragraph{The network resists.}
 The traffic is the model's; what it does to a racer is the game's rule. Within a
 run, it stands in your way: running into a spike slows you down, and black
-spikes keep emptying the rings you wait on. Across runs, the network's habits
-shift towards whatever has won, so a route that served you well is busier the
-next time you try it. Its neurons fire more often, which shortens your wait, but
-also in longer trains, so there is more to run into.
+spikes keep emptying the rings you wait on. In the demo it also builds up from one
+run to the next. A route that served you well is busier when you come back to it.
+Its neurons fire more often, which shortens your wait, but also in longer trains,
+so there is more to run into.
 
 \paragraph{What is real.}
 The words and their chances come from the model, worked out in advance.

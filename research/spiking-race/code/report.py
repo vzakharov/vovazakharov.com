@@ -14,22 +14,20 @@ from tables import Report, heading, spread
 report = Report(__file__, __doc__, logs=("results.jsonl", "bots.jsonl"))
 pick, write = report.pick, report.write
 OPENING = "There's something inside me"
-# How many words wear.py and route.py race for by default, and how many spikes wear.py's team adds to each.
-WEAR_WORDS, ROUTE_WORDS, TEAM = 160, 200, 400
+# How many words wear.py races for by default, and how large one lesson is there.
+WEAR_WORDS, ETA, SLOW_ETA = 160, 3e-6, 1e-6
 LAPS = range(0, WEAR_WORDS + 1, 20)
 TEACHERS = {
     "everyone": "Everyone who finishes",
     "podium": "First thirty",
     "winner": "Winner only",
-    "scatter": "As many, picked at random",
+    "choosers": "Everyone, from the likeliest four",
     "friends": "One team, favorite words",
     "strangers": "One team, a new word every time",
 }
 SLOW_TEACHERS = ("everyone", "strangers")
 TEAMS = ("strangers", "friends")
-# What share of the words a team wins while a spike in the way costs nothing.
-SHARES = (0.5, 0.1)
-ROUTE_COLUMNS = ("traffic", "spared", "away", "surprise")
+STRETCHES = {(1, 10): "2nd to 10th", (100, 300): "101st to 300th", (1000, 3000): "1,001st to 3,000th"}
 
 
 def cells(*values):
@@ -116,90 +114,66 @@ def steering():
 
 def wear():
     out = []
-    for eta in (0.3, 0.1):
-        out.append(heading(f"Learning rate {eta}", 5))
-        for who, label in TEACHERS.items():
-            if eta == 0.1 and who not in SLOW_TEACHERS:
+    for eta, label in ((ETA, r"$3\times10^{-6}$"), (SLOW_ETA, "a third of that")):
+        out.append(heading(f"Learning rate {label}", 5))
+        for who, name in TEACHERS.items():
+            if eta == SLOW_ETA and who not in SLOW_TEACHERS:
                 continue
             found = pick(exp="wear", who=who, eta=eta, lap=WEAR_WORDS)
             first = pick(exp="wear", who=who, eta=eta, lap=WEAR_WORDS, seed=1)[0]
             said = tex(first["says"][len(OPENING):], 27)
-            out.append(cells(label, f"{mean(r['taught'] for r in found) / WEAR_WORDS:.0f}", spread([r["bent"] for r in found], 0), surprise(found), rf"\ldots{{}}{said}"))
+            out.append(cells(name, f"{mean(r['taught'] for r in found) / WEAR_WORDS:.0f}", spread([r["bent"] for r in found], 0), surprise(found), rf"\ldots{{}}{said}"))
     write("wear.tex", out)
 
     curves = {f"{who}{part}": [mean(r["surprise"] for r in pick(exp="wear", who=who, eta=eta, lap=lap)) for lap in LAPS]
-              for eta, part, whose in ((0.3, "", TEACHERS), (0.1, "slow", SLOW_TEACHERS)) for who in whose}
+              for eta, part, whose in ((ETA, "", TEACHERS), (SLOW_ETA, "slow", SLOW_TEACHERS)) for who in whose}
     out = ["lap " + " ".join(curves)]
     out += [f"{lap} " + " ".join(f"{c[i]:.4f}" for c in curves.values()) for i, lap in enumerate(LAPS)]
     write("wear.dat", out)
     for r in pick(exp="wear", lap=WEAR_WORDS):
-        print(f"{r['who']} {r['eta']} seed {r['seed']}: surprise {r['surprise']:.3f}, favorites {r['fond']:.1%}, bent {r['bent']}, says {r['says']!r}")
+        print(f"{r['who']} {r['eta']} seed {r['seed']}: surprise {r['surprise']:.3f}, favorites {r['fond']:.1%}, bent {r['bent']}, reached {r['reached']}, says {r['says']!r}")
+    for who in TEAMS:
+        used("alone", pick(exp="wear", who=who, eta=ETA, lap=WEAR_WORDS))
+
+
+def used(name, rows):
+    """How busy the gates are that a team used at least 1, 5, 20 and 50 times."""
+    column = lambda k: [round(mean(t), 2) for t in zip(*(r[k] for r in rows))]
+    print(f"{name}, {rows[0]['who']}: gates used 1, 5, 20, 50 times {column('paths')}, spikes from each {column('traffic')}, before {column('calm')}, {mean(r['spikes'] for r in rows):.0f} spikes a word")
 
 
 def route():
-    kinds = {"slow": ("route", 0.1), "fast": ("route", 0.3), "redrawn": ("redrawn route", 0.3)}
-    out = ["raced " + " ".join(f"{k}{name}" for name in kinds for k in ROUTE_COLUMNS)]
-    for t in sorted({r["raced"] for r in pick(exp="route")}):
-        row = [str(t)]
-        for exp, eta in kinds.values():
-            found = pick(exp=exp, eta=eta, raced=t)
-            row += [f"{mean(r[k] for r in found):.3f}" for k in ROUTE_COLUMNS]
-        out.append(" ".join(row))
-    write("route.dat", out)
-    for r in [*pick(exp="route"), *pick(exp="redrawn route")]:
-        if r["raced"] in (60, 100, 150, ROUTE_WORDS):
-            print(f"{r['exp']} {r['eta']} seed {r['seed']} raced {r['raced']}: traffic {r['traffic']:.1f}, away {r['away']:.1f}, surprise {r['surprise']:.2f}, says {r['says']!r}")
-
-
-def routes_raced(toll):
-    """The same routes' rows after all their words, and once those have lasted as long as all of them do without a toll."""
-    if not toll:
-        free = pick(exp="route", eta=0.3, raced=ROUTE_WORDS)
-        return free, free
-    rows = pick(exp="toll route", toll=toll)
-    late = [r for r in rows if r["time"] >= ROUTE_WORDS]
-    return [r for r in rows if r["raced"] == ROUTE_WORDS], [min((r for r in late if r["seed"] == s), key=lambda r: r["raced"]) for s in sorted({r["seed"] for r in late})]
+    steps = sorted({r["lessons"] for r in pick(exp="route")})
+    out = []
+    for ranks, name in STRETCHES.items():
+        out.append(heading(name, 6))
+        for n in (0, 1, 10, 100):
+            found = pick(exp="route", ranks=list(ranks), lessons=n)
+            out.append(cells(str(n), f"{100 * median(r['chance'] for r in found):.2g}", *(f"{mean(r[k] for r in found):.2f}" for k in ("road", "road_else", "quiet", "quiet_else"))))
+    write("route.tex", out)
+    for ranks, name in STRETCHES.items():
+        for n in steps:
+            found = pick(exp="route", ranks=list(ranks), lessons=n)
+            print(f"{name}, {n} lessons, {len(found)} words: chance {median(r['chance'] for r in found):.3%}, road {spread([r['road'] for r in found], 2)}, quiet {spread([r['quiet'] for r in found], 2)}, surprise {surprise(found)}")
+    before, after = ({(r["place"], r["word"]): r["chance"] for r in pick(exp="route", lessons=n)} for n in (0, 1))
+    print(f"one lesson makes its word {median(after[k] / before[k] for k in before):.1f} times as likely")
 
 
 def collisions():
     every = lambda rows, k: f"{mean(r[k] for r in rows):.0f}"
-    said = lambda rows: [r["says"][len(OPENING):] for r in rows]
-    column = lambda rows, k: [round(mean(t), 2) for t in zip(*(r[k] for r in rows))]
-
-    def tell(name, rows):
-        print(f"{name}: surprise {surprise(rows)}, won {every(rows, 'won')} of {WEAR_WORDS} words, which took {every(rows, 'time')}, taught {every(rows, 'team_taught')}, {mean(r['team_took'] / WEAR_WORDS for r in rows):.1f} words a run, says {said(rows)}")
-        print(f"  back at a gate {sum(r['again'] for r in rows) / (TEAM * WEAR_WORDS * len(rows)):.0%} of the time, then the other way {sum(r['turned'] for r in rows) / sum(r['again'] for r in rows):.0%}; {every(rows, 'spikes')} spikes a word")
-        print(f"  gates used 1, 5, 20, 50 times: {column(rows, 'paths')}, spikes from each {column(rows, 'traffic')}, before {column(rows, 'calm')}")
-
-    held, out, busier = [], [], []
+    out = []
     for toll in sorted({r["toll"] for r in pick(exp="toll")}):
-        label = f"{toll:g}" if toll else "None"
-        raced, timed = routes_raced(toll)
         ended = lambda exp, **want: pick(exp=exp, toll=toll, lap=WEAR_WORDS, **want)
-        beside = {(who, wins): ended("toll", who=who, wins=wins, looks=1) for who in TEAMS for wins in SHARES}
+        alone = ended("toll" if toll else "wear", who="everyone", wins=0, eta=ETA)
         # Where spikes cost nothing, it is all the same whether a team sees them.
-        blind = ended("toll", who="strangers", wins=0.5, looks=0 if toll else 1)
-        columns = [*beside.values()]
-        columns.insert(len(SHARES), blind)
-        out.append(cells(label, *map(surprise, columns)))
-        length, spent = (mean(r[k] for r in raced) if toll else free for k, free in (("takes", 1), ("time", ROUTE_WORDS)))
-        held.append(cells(label, surprise(raced), f"{length:.1f}", f"{spent:,.0f}", f"{mean(r['raced'] for r in timed):.0f}", surprise(timed)))
-        for name, rows in {**beside, "blind": blind}.items():
-            tell(f"toll {toll}, {name}", rows)
-        alone = ended("toll" if toll else "wear", who="everyone", wins=0, eta=0.3)
-        print(f"toll {toll}, crowd alone: surprise {surprise(alone)}, taught {every(alone, 'taught')}")
-        if toll:
-            print(f"toll {toll}, same routes: {mean(r['traffic'] for r in raced):.1f} spikes a gate, {every(raced, 'lessons')} runs finished, {mean(r['takes'] for r in raced):.1f} clear runs each, {every(raced, 'time')} for all words, says {said(raced)}")
-            print(f"toll {toll}, same routes in the same time: {[r['raced'] for r in timed]} words, says {said(timed)}")
-
-        widened = {who: ended("widen", who=who) for who in ("everyone", *TEAMS)}
-        busier.append(cells(label, *map(surprise, (alone, widened["everyone"], beside["strangers", 0.5], widened["strangers"], beside["friends", 0.5], widened["friends"]))))
-        print(f"widen, toll {toll}, crowd alone: taught {every(widened['everyone'], 'taught')}, {every(widened['everyone'], 'spikes')} spikes a word, says {said(widened['everyone'])}")
-        for who in TEAMS:
-            tell(f"widen, toll {toll}, {who}", widened[who])
-    write("held.tex", held)
+        teams = {who: ended("toll", who=who, looks=1, wins=0.5) for who in TEAMS}
+        teams["blind"] = ended("toll", who="strangers", looks=0) if toll else teams["strangers"]
+        out.append(cells(f"{toll:g}" if toll else "None", *map(surprise, (alone, teams["strangers"], teams["blind"], teams["friends"]))))
+        print(f"toll {toll}, crowd alone: surprise {surprise(alone)}, taught {every(alone, 'taught')}, {every(alone, 'time')} for all words")
+        for name, rows in teams.items():
+            print(f"toll {toll}, {name}: surprise {surprise(rows)}, won {every(rows, 'won')} of {WEAR_WORDS} words, which took {every(rows, 'time')}, taught {every(rows, 'team_taught')} of {every(rows, 'taught')}, {mean(r['team_took'] / WEAR_WORDS for r in rows):.1f} words a run, favorites {mean(r['fond'] for r in rows):.0%}, says {[r['says'][len(OPENING):] for r in rows]}")
+            used(f"  toll {toll}, {name}", rows)
     write("collisions.tex", out)
-    write("busier.tex", busier)
 
 
 def bots():

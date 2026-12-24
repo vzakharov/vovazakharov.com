@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 11866,
+    "inputTokens": 13934,
     "cacheWrite5mTokens": 175393,
-    "cacheWrite1hTokens": 442131,
-    "cacheReadTokens": 20009457,
-    "outputTokens": 116129,
-    "thinkingTokens": 47584,
-    "responses": 143,
-    "costUsd": 9.176814679999994
+    "cacheWrite1hTokens": 562714,
+    "cacheReadTokens": 23224015,
+    "outputTokens": 137673,
+    "thinkingTokens": 50930,
+    "responses": 156,
+    "costUsd": 11.22354228
   },
   "estimate": {
     "at": "2026-12-24T06:07:38.009Z",
@@ -52,7 +52,7 @@
   },
   "sessionId": "5601de36-1f88-5a67-8bc3-cfce9cff506e",
   "branch": "claude/price-newest-opus-w92ui0",
-  "cwd": "/home/user/vovazakharov.com",
+  "cwd": "/home/user/vovazakharov.com/research/spiking-race",
   "openingPrompt": "/revive claude/price-newest-opus-w92ui0",
   "prs": [
     317
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01DaohkCtaa9fQSkmTLXacf7",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-24T04:14:34.768Z",
-  "lastResponseAt": "2026-12-24T06:24:59.925Z",
+  "lastResponseAt": "2026-12-24T06:27:41.742Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 85,
+    "inputTokens": 106,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 442131,
-    "cacheReadTokens": 9040916,
-    "outputTokens": 85817,
-    "thinkingTokens": 44532,
-    "responses": 45,
-    "costUsd": 7.0619112
+    "cacheWrite1hTokens": 562714,
+    "cacheReadTokens": 11977129,
+    "outputTokens": 100627,
+    "thinkingTokens": 47878,
+    "responses": 57,
+    "costUsd": 8.9101018
   },
   "subagents": {
     "inputTokens": 154,
@@ -85,14 +85,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 5753,
+      "inputTokens": 7821,
       "cacheWrite5mTokens": 10120,
-      "cacheWrite1hTokens": 442131,
-      "cacheReadTokens": 10969624,
-      "outputTokens": 90695,
-      "thinkingTokens": 44532,
-      "responses": 53,
-      "costUsd": 7.648844799999999
+      "cacheWrite1hTokens": 562714,
+      "cacheReadTokens": 14184182,
+      "outputTokens": 112239,
+      "thinkingTokens": 47878,
+      "responses": 66,
+      "costUsd": 9.695572400000001
     },
     "claude-sonnet-5-6/standard": {
       "inputTokens": 154,
@@ -144,16 +144,45 @@
           "Bash": 1
         },
         "estimatedTokens": 334,
-        "estimatedUsd": 0.003006
+        "estimatedUsd": 0.0036072
       },
       "billedUsd": 0.1585094
+    },
+    {
+      "at": "2026-12-24T06:27:10.291Z",
+      "trigger": "auto",
+      "compactedFrom": 304955,
+      "summaryChars": 18478,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 5,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 94091,
+          "cacheReadTokens": 360620,
+          "outputTokens": 2928,
+          "thinkingTokens": 795,
+          "responses": 3,
+          "costUsd": 0.8834320000000001
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": 0.19853700000000002
     }
   ],
   "telemetry": {
-    "events": 142,
-    "matched": 121,
-    "matchedTableUsd": 8.487177999999997,
-    "matchedEventUsd": 8.487177999999997,
+    "events": 156,
+    "matched": 134,
+    "matchedTableUsd": 10.4346858,
+    "matchedEventUsd": 10.434685800000002,
     "unseen": {
       "agent_classifier": {
         "inputTokens": 5959,
@@ -176,14 +205,14 @@
         "costUsd": 0.4284242000000001
       },
       "compact": {
-        "inputTokens": 1895,
+        "inputTokens": 3942,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 283747,
-        "outputTokens": 4709,
+        "cacheReadTokens": 562092,
+        "outputTokens": 11443,
         "thinkingTokens": 0,
-        "responses": 1,
-        "costUsd": 0.1585094
+        "responses": 2,
+        "costUsd": 0.3570464
       }
     }
   },
@@ -200,7 +229,7 @@
     ".yml": 83,
     ".ts": 3585,
     ".tex": 2289,
-    ".py": 1241,
+    ".py": 1148,
     ".jsonl": 4769,
     ".txt": 7,
     ".dat": 105,
