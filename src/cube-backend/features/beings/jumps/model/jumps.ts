@@ -4,6 +4,7 @@ import {
   farSideOf,
   fromOtherSide,
   type InRoomOf,
+  isSameWall,
   PORTALS,
   portalsNear,
   type RolledMaze,
@@ -35,16 +36,26 @@ const LEG = 26;
 /** Milliseconds a being leaves itself before a door's minute turns, and after. */
 const SPARE = { before: 1500, after: 300 } as const;
 
-/** What a being is after, as a choice of doors sees it. */
-export type Errand = AtTempo & {
-  /** The floor it is after, one with portals. */
-  sought: number;
-  /**
-   * The seconds left once through a door from floor `from` into `room`, where
-   * that is known better than by the floor alone; null where it is not.
-   */
-  left: (from: number, room: Room) => number | null;
+/** The portal a being came out of last, null before it has been through one. */
+type WithBehind = { behind: DoorWall | null };
+
+/** How a being goes on from where it came out. */
+export type Leaving = WithBehind & {
+  /** Whether it goes straight back into that portal, once it leads elsewhere. */
+  turnsBack: boolean;
 };
+
+/** What a being is after, as a choice of doors sees it. */
+export type Errand = AtTempo &
+  Leaving & {
+    /** The floor it is after, one with portals. */
+    sought: number;
+    /**
+     * The seconds left once through a door from floor `from` into `room`, where
+     * that is known better than by the floor alone; null where it is not.
+     */
+    left: (from: number, room: Room) => number | null;
+  };
 
 /** A door to go through at a moment, and the seconds it takes to the errand's end that way. */
 export type Jump = ThroughDoor & { opens: number; costs: number };
@@ -90,21 +101,26 @@ function doorwaysFrom(
   });
 }
 
-/** A jump, the room it lands in, and the first jump of the way that led to it. */
-type Reached = Jump & InRoomOf & { first: Jump };
+/** A jump, the portal it comes out of and the room it lands in. */
+type Landing = Jump & WithBehind & InRoomOf;
+
+/** A landing, and the first jump of the way that led to it. */
+type Reached = Landing & { first: Jump };
 
 /** Every jump to be had from `from` at `now`, a few minutes waited out among them, unordered. */
 function jumpsFrom(
   rolled: RolledMaze,
   from: Room,
   now: number,
-  { sought, sidesPerSecond, left }: Errand,
+  { sought, sidesPerSecond, left, behind, turnsBack }: Errand,
   waits: number,
   isWalked: boolean,
   isFree = ANY,
-): Array<Jump & InRoomOf> {
+): Landing[] {
   const { periodMs } = PORTALS;
-  return doorwaysFrom(rolled, from, sidesPerSecond, isWalked, isFree).flatMap(
+  const isOpen: Free = (wall) =>
+    (turnsBack || behind === null || !isSameWall(behind, wall)) && isFree(wall);
+  return doorwaysFrom(rolled, from, sidesPerSecond, isWalked, isOpen).flatMap(
     ({ door, takes }) => {
       const arrives = now + 1000 * takes;
       const minute = Math.floor((arrives + SPARE.before) / periodMs);
@@ -119,7 +135,8 @@ function jumpsFrom(
         if (known === null && room.n === from.n) return null;
         const after =
           known ?? (jumpsAhead(room.n, sought) * LEG) / sidesPerSecond;
-        return { door, opens, room, costs: (opens - now) / 1000 + after };
+        const costs = (opens - now) / 1000 + after;
+        return { door, opens, behind: far, room, costs };
       }).filter((jump) => jump !== null);
     },
   );
@@ -154,12 +171,12 @@ export function bestJump(
       .toSorted((a, b) => a.costs - b.costs)
       .slice(0, beyond)
       .filter(({ room }) => room.n !== errand.sought);
-    tips = looked.flatMap(({ room, opens, first }) =>
+    tips = looked.flatMap(({ room, opens, first, behind }) =>
       jumpsFrom(
         rolled,
         room,
         opens,
-        errand,
+        { ...errand, behind },
         LOOK.waits[depth + 1] ?? 0,
         false,
       ).map((jump) => ({

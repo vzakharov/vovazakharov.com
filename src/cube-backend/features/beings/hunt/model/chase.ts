@@ -60,6 +60,7 @@ export function ignited(lit: Lit, now: number): Life {
     refuge: false,
     burns: 0,
     rests: 0,
+    behind: null,
   };
 }
 

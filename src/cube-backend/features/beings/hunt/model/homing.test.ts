@@ -11,6 +11,7 @@ import {
   avengerAt,
   lungingAt,
   NOW,
+  passed,
   type Shown,
   type Stage,
   staged,
@@ -51,9 +52,12 @@ function walkedHome(stage: Stage, beings: number) {
   return { last, now };
 }
 
+/** Room sides that an instant in milliseconds since the epoch is out by, rounded, times any pace. */
+const ROUNDED = 1e-7;
+
 const isOn = (at: Location, stood: Location): void => {
   assert.equal(at.room, stood.room);
-  assert.ok(distance(at, stood) < 1e-9);
+  assert.ok(distance(at, stood) < ROUNDED);
   assert.equal(at.scale, stood.scale);
   assert.ok(Math.abs(Math.sin((at.yaw - stood.yaw) / 2)) < 1e-9, 'its facing');
 };
@@ -82,6 +86,16 @@ describe('a being that is over with its quarry', () => {
     const stage = staged([killerOf(stood)], () => false);
     walkedHome(stage, 1);
     assert.deepEqual(stage.settled, [stood.room]);
+  });
+
+  it('goes back into no portal it has just come out of', () => {
+    for (const x of [1_000_000n, 3_000_000n, 9_000_000n]) {
+      const stood = standsIn({ n: 27, x, y: 77n });
+      const stage = staged([killerOf(stood)], () => false);
+      const { through, back } = passed(stage, 'homing');
+      assert.ok(through > 1);
+      assert.equal(back, 0);
+    }
   });
 
   it('stays on its stand until it is clean', () => {

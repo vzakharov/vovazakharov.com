@@ -47,6 +47,7 @@ export const avengerAt = (
   refuge: false,
   burns: 0,
   rests: 0,
+  behind: null,
 });
 
 /** One in the middle of a lunge at `quarry`. */
@@ -143,6 +144,33 @@ export function ticked(
     now = Math.max(now + 1, next);
   }
   return { now, slowest };
+}
+
+/** How many portals the one being of `stage` goes `through` in `state`, and how many of them straight `back` into the one it came out of last. */
+export function passed(
+  stage: Stage,
+  state: Being['state'],
+): { through: number; back: number } {
+  let [through, back] = [0, 0];
+  let was: Life | undefined;
+  ticked(stage, NOW, NOW + 86_400_000, () => {
+    const [life] = stage.rows.values();
+    const isOut = life?.behind !== was?.behind;
+    if (life?.being.state === state && was?.being.state === state && isOut) {
+      through += 1;
+      const { next } = was.plan;
+      const { room, isEast } = was.behind ?? {};
+      if (
+        next.do === 'through' &&
+        next.door.room === room &&
+        next.door.isEast === isEast
+      )
+        back += 1;
+    }
+    was = life;
+    return life === undefined || (through > 0 && life.being.state !== state);
+  });
+  return { through, back };
 }
 
 /** Milliseconds between two words of where a player is. */

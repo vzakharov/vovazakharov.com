@@ -67,6 +67,8 @@ export const LIFE = WARD.extend({
   aimed: LOCATION.nullable(),
   /** No lunge before this moment, in milliseconds since the epoch. */
   rests: z.number(),
+  /** The portal it came out of last, whichever way; null before it has been through one. */
+  behind: WAY_THROUGH.omit({ toward: true }).nullable().default(null),
 });
 
 export type Life = z.infer<typeof LIFE>;

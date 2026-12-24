@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import {
@@ -33,7 +35,7 @@ import {
   type Senses,
   standing,
 } from '../../course';
-import { bestJump, doorNear, type Errand } from '../../jumps';
+import { bestJump, doorNear, type Errand, type Leaving } from '../../jumps';
 import { shyOf, warily } from './from-match';
 import { outsideOf } from './outside';
 import { hasBather, isFree, wayTo } from './pack';
@@ -81,6 +83,19 @@ const TO_WATER = 30;
 /** Seconds an avenger's door leaves it with: to walk to a door, and from the far one. */
 const BY_AVENGERS_DOOR = 110;
 
+/**
+ * The portal `life` came out of, and whether it goes straight back in: one
+ * that hunts does, as its quarry may; one that burns or is on its way home
+ * goes by another first.
+ */
+const leaving = ({ being: { state }, behind }: Life): Leaving => ({
+  behind:
+    behind === null
+      ? null
+      : { ...roomAt(behind.room), ...pick(behind, 'isEast') },
+  turnsBack: state !== 'lit' && state !== 'homing',
+});
+
 /** What a being does next, and the heading it leaves with, where it roams. */
 type Choice = Plan & { heading?: number };
 
@@ -111,6 +126,7 @@ function fleeing(life: Life, going: Going): Choice {
     sought: showerFloor,
     sidesPerSecond: PACE.lit,
     left: (_, room) => (room.n === showerFloor ? TO_WATER : null),
+    ...leaving(life),
   });
   return jump === null
     ? look(going, life.heading)
@@ -118,12 +134,13 @@ function fleeing(life: Life, going: Going): Choice {
 }
 
 /** What an avenger wants of its doors: the floor its quarry is on. */
-function errandTo({ rolled }: Senses, quarry: Room): Errand {
+function errandTo({ rolled }: Senses, life: Life, quarry: Room): Errand {
   const sidesPerSecond = PACE.hunting;
   const sought = quarry.n;
   return {
     sought,
     sidesPerSecond,
+    ...leaving(life),
     left: (from, room) => {
       const rooms =
         room.n === sought
@@ -164,7 +181,13 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
     roomsTo(rolled, here, there, AVENGERS_DOOR.honest) < Infinity;
   const jump = isNear
     ? null
-    : bestJump(rolled, here, sets, isFree(going), errandTo(senses, there));
+    : bestJump(
+        rolled,
+        here,
+        sets,
+        isFree(going),
+        errandTo(senses, life, there),
+      );
   if (jump !== null) return throughDoor(going, jump, heading);
   if (here.n !== there.n) return look(going, heading);
   if (being.state === 'homing') {
@@ -268,8 +291,10 @@ export function arrived(life: Life, knowing: Knowing): Life {
       const { room, isEast, toward } = next.door;
       const door = { ...roomAt(room), isEast, toward };
       const far = farSideFor(life, knowing, door, now);
-      const out = far === null ? at : comeOut(at, door, far);
-      return chosen(life, knowing, out, now);
+      if (far === null) return chosen(life, knowing, at, now);
+      const behind = { room: roomKey(far), ...pick(far, 'isEast') };
+      const out = comeOut(at, door, far);
+      return chosen({ ...life, behind }, knowing, out, now);
     }
     case 'douse': {
       return {
