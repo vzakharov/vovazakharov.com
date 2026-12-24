@@ -6,8 +6,8 @@ import type { Point, Wide } from '@/scene/shared/lib/plane';
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { HALF_LOOK } from '@/cube/shared/lib/body';
 
-import type { Avenger, Round } from './hunt';
 import { isInView, sightAlong, standsOpen } from './level';
+import type { Avenger, Scene } from './scene';
 
 /** The page's colours by what they paint, read off its style sheet once. */
 export function paintsOf(element: Element) {
@@ -32,13 +32,27 @@ export function paintsOf(element: Element) {
 
 type Paints = ReturnType<typeof paintsOf>;
 
-/** What a drawing is made with. `across` rooms fit the shorter side; `showsAll` draws those out of sight too. */
+/** Whether those out of sight are drawn too, and where they are going. */
+export type ShowingAll = { showsAll: boolean };
+
+/** What a drawing is made with. `across` rooms fit the shorter side. */
 export type View = Sized &
-  Wide & {
+  Wide &
+  ShowingAll & {
     context: CanvasRenderingContext2D;
-    showsAll: boolean;
     paints: Paints;
   };
+
+/** Fits `map` to where it is laid out, and `view` to it. */
+export function fitted(map: HTMLCanvasElement, view: View): void {
+  const { width, height } = map.getBoundingClientRect();
+  const dense = Math.min(2, devicePixelRatio);
+  map.width = Math.round(width * dense);
+  map.height = Math.round(height * dense);
+  view.context.setTransform(dense, 0, 0, dense, 0, 0);
+  view.width = width;
+  view.height = height;
+}
 
 /** How many times its true size a body is drawn, so it can be made out. */
 const BODY = 2.1;
@@ -136,9 +150,10 @@ function drawWay(
 }
 
 /** Everything the player's eye sees from where it is, as one shape. */
-function drawSight({ context, paints }: View, round: Round): void {
-  const { level, player } = round;
-  const ajar = round.ajar();
+function drawSight(
+  { context, paints }: View,
+  { level, player, ajar }: Scene,
+): void {
   context.beginPath();
   context.moveTo(player.x, player.y);
   for (let ray = 0; ray <= RAYS; ray += 1) {
@@ -157,11 +172,10 @@ function drawSight({ context, paints }: View, round: Round): void {
 /** The walls from `least` to `most`, with their doors. */
 function drawWalls(
   { context, paints }: View,
-  { level, ajar, isShut }: Round,
+  { level, ajar, isShut }: Scene,
   least: Point,
   most: Point,
 ): void {
-  const open = ajar();
   const line = (from: Point, to: Point): void => {
     context.moveTo(from.x, from.y);
     context.lineTo(to.x, to.y);
@@ -194,7 +208,7 @@ function drawWalls(
         const { from, to } = DOORWAY_CUT;
         paths.wall.push([at(0), at(from)], [at(to), at(1)]);
         const wall = level.wallAt(x, y, isEast);
-        const isOpen = standsOpen(open, wall);
+        const isOpen = standsOpen(ajar, wall);
         paths[is === 'portal' && isShut(wall) ? 'shut' : is].push([
           at(from),
           isOpen ? at(from, to - from) : at(to),
@@ -212,10 +226,10 @@ function drawWalls(
   }
 }
 
-/** Draws `round` as it is now; which avengers the player sees. */
-export function drawn(view: View, round: Round): Avenger[] {
+/** Draws `scene`; which avengers the player sees. */
+export function drawn(view: View, scene: Scene): Avenger[] {
   const { context, width, height, across, showsAll, paints } = view;
-  const { level, player, home } = round;
+  const { level, player, home, avengers, ajar, seen, burns } = scene;
   const side = Math.min(width, height) / across;
   const [wide, high] = [width / side / 2 + 1, height / side / 2 + 1];
   const least = {
@@ -235,27 +249,24 @@ export function drawn(view: View, round: Round): Avenger[] {
     for (let y = least.y; y <= most.y; y += 1)
       if (level.isIn(x, y)) context.fillRect(x, y, 1.01, 1.01);
   context.fillStyle = paints.near;
-  for (const room of round.seen()) {
+  for (const room of seen) {
     const { x, y } = level.spotOf(room, 0, 0);
     context.fillRect(x, y, 1.01, 1.01);
   }
-  drawSight(view, round);
+  drawSight(view, scene);
 
-  if (home.n === round.room().n) {
-    const own = level.spotOf(home, 0, 0);
+  if (home !== null) {
     context.strokeStyle = paints.own;
     context.lineWidth = 0.05;
-    context.strokeRect(own.x + 0.1, own.y + 0.1, 0.8, 0.8);
+    context.strokeRect(home.x + 0.1, home.y + 0.1, 0.8, 0.8);
   }
-  drawWalls(view, round, least, most);
+  drawWalls(view, scene, least, most);
 
-  const ajar = round.ajar();
-  const all = round.avengers();
-  const inSight = all.filter((avenger) =>
+  const inSight = avengers.filter((avenger) =>
     isInView(level, player, avenger, ajar),
   );
-  if (showsAll) for (const avenger of all) drawWay(view, avenger);
-  for (const avenger of showsAll ? all : inSight)
+  if (showsAll) for (const avenger of avengers) drawWay(view, avenger);
+  for (const avenger of showsAll ? avengers : inSight)
     drawAvenger(view, avenger, inSight.includes(avenger));
 
   context.save();
@@ -264,7 +275,6 @@ export function drawn(view: View, round: Round): Avenger[] {
   context.rotate(player.yaw);
   body(context, paints.char, paints.cream, 0.5);
   context.restore();
-  const burns = round.burns();
   if (burns > 0) {
     context.fillStyle = paints.door;
     circle(

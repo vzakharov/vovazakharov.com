@@ -18,11 +18,14 @@ import {
 
 import { senses } from '../lib/simulated';
 
+/** Whether one goes at a run. */
+export type Running = { isRunning: boolean };
+
 /** Where a player is headed, 0 to 1 each way, whether at a run, and where they look, null for the way they go. */
-export type Steer = Eastward & { isRunning: boolean; looks: number | null };
+export type Steer = Eastward & Running & { looks: number | null };
 
 /** A body where it stands, and the door it holds open. */
-type Body = Posed & { door: Facing | null };
+export type Body = Posed & { door: Facing | null };
 
 /** Room sides from the middle of a doorway at which a body pushes its door, and from which it lets it go. */
 const DOOR = { opens: 0.3, shuts: 0.7 } as const;

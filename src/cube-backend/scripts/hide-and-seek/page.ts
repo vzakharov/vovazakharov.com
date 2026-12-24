@@ -1,11 +1,10 @@
 /** The page: its map, its dials, and what is counted of the rounds played on it. */
 import { type Room, roomNumber } from '@/cube/entities/world';
 
-import { strolled } from '../lib/simulated';
-import { drawn, paintsOf, type View } from './draw';
+import { type Game, gameOn, type Playing, type Told } from './game';
 import { homeOn, HUNTED_FLOORS } from './home';
-import { type Round, roundIn } from './hunt';
-import type { Steer } from './stride';
+import { readTake, written } from './record';
+import type { Start } from './round';
 
 function byId<Kind extends HTMLElement>(
   id: string,
@@ -41,6 +40,17 @@ const page = {
   over: byId('over', HTMLElement),
   lasted: byId('lasted', HTMLElement),
   again: byId('again', HTMLButtonElement),
+  hands: byId('hands', HTMLElement),
+  player: byId('player', HTMLElement),
+  pause: byId('pause', HTMLButtonElement),
+  at: byId('at', HTMLInputElement),
+  atIs: byId('at-is', HTMLOutputElement),
+  leave: byId('leave', HTMLButtonElement),
+  untrue: byId('untrue', HTMLElement),
+  round: byId('round', HTMLTextAreaElement),
+  copy: byId('copy', HTMLButtonElement),
+  replay: byId('replay', HTMLButtonElement),
+  said: byId('said', HTMLElement),
   tallies: {
     hides: {
       bar: byId('hides-bar', HTMLElement),
@@ -51,17 +61,6 @@ const page = {
       is: byId('comes-is', HTMLElement),
     },
   },
-};
-
-const canvas = page.map.getContext('2d');
-if (canvas === null) throw new Error('No canvas to draw on');
-const view: View = {
-  context: canvas,
-  width: 1,
-  height: 1,
-  across: 9,
-  showsAll: true,
-  paints: paintsOf(page.map),
 };
 
 /** Looks at the avengers under each rule, and those of them with two or more in sight. */
@@ -85,24 +84,20 @@ const somewhere = (): Room =>
   homeOn(Number(page.floor.value), page.own.checked, Math.random);
 
 let home = somewhere();
-let round = begun();
+let isRunning = false;
 
-function begun(): Round {
-  page.over.hidden = true;
-  page.wait.hidden = true;
-  page.manyIs.textContent = page.many.value;
-  page.matchesAre.textContent = page.matches.value;
-  page.apart.disabled = !page.hides.checked;
-  page.where.textContent = `Started in ${named(home).toLowerCase()}`;
-  const rules = {
+const startOf = (): Start => ({
+  home,
+  rules: {
     pack: Number(page.many.value),
     isHiding: page.hides.checked,
     isApart: page.apart.checked,
     isOwned: page.own.checked,
     matchbox: Number(page.matches.value),
-  };
-  return roundIn(home, rules, Math.random, Date.now());
-}
+  },
+  seed: Math.floor(Math.random() * 2 ** 31),
+  begunAt: Date.now(),
+});
 
 const clock = (seconds: number): string =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
@@ -121,98 +116,87 @@ function tell(): void {
   }
 }
 
-const held = new Set<string>();
-const WAYS: Readonly<Record<string, readonly [number, number]>> = {
-  ArrowUp: [0, -1],
-  KeyW: [0, -1],
-  ArrowDown: [0, 1],
-  KeyS: [0, 1],
-  ArrowLeft: [-1, 0],
-  KeyA: [-1, 0],
-  ArrowRight: [1, 0],
-  KeyD: [1, 0],
-};
-/** Where on the map a finger or a mouse is held, in pixels from its middle. */
-let pointed: { x: number; y: number } | null = null;
-/** Which way a mouse is from the middle of the map, null while it is off it. */
-let looks: number | null = null;
-let isRunning = false;
-
-/** The room the page walks to by itself, and the one it came from. */
-let stroll: { to: Room; from: Room } | null = null;
-
-/** Rooms off at which one that comes has the page strike a match as it walks by itself. */
-const NEAR = 1.3;
-
-function strolling(): Steer {
-  const { level, player } = round;
-  stroll ??= { to: round.room(), from: round.room() };
-  const middle = level.spotOf(stroll.to, 0.5, 0.5);
-  let [east, south] = [middle.x - player.x, middle.y - player.y];
-  if (Math.hypot(east, south) < 0.05) {
-    const { to, from } = stroll;
-    stroll = { to: strolled(to, from, Math.random()), from: to };
-    [east, south] = [0, 0];
-  }
-  const far = Math.hypot(east, south);
-  const isNear = round
-    .avengers()
-    .some(
-      ({ x, y, hides }) =>
-        !hides && Math.hypot(x - player.x, y - player.y) < NEAR,
-    );
-  if (isNear) round.strike();
-  const paces = far === 0 ? 1 : far;
-  return {
-    east: east / paces,
-    south: south / paces,
-    isRunning: false,
-    looks: null,
-  };
+function tellPlaying(playing: Playing | null): void {
+  page.player.hidden = playing === null;
+  page.hands.hidden = playing !== null;
+  if (playing === null) return;
+  const { passed, read, whole, isPaused, isTrue } = playing;
+  page.pause.textContent = isPaused ? 'Play' : 'Pause';
+  page.pause.dataset['paused'] = String(isPaused);
+  page.at.max = String(whole);
+  page.at.value = String(passed);
+  page.atIs.textContent =
+    read < whole && passed >= read
+      ? `Reading on, ${clock(read)} of ${clock(whole)}`
+      : `${clock(passed)} of ${clock(whole)}`;
+  page.untrue.hidden = isTrue;
 }
 
-function steered(): Steer {
-  const isFast = isRunning || held.has('ShiftLeft') || held.has('ShiftRight');
-  const keys = [...held].flatMap((key) => {
-    const way = WAYS[key];
-    return way === undefined ? [] : [way];
-  });
-  if (keys.length > 0 || pointed !== null) stopStrolling();
-  if (keys.length > 0) {
-    const east = keys.reduce((sum, [x]) => sum + x, 0);
-    const south = keys.reduce((sum, [, y]) => sum + y, 0);
-    return { east, south, isRunning: isFast, looks };
-  }
-  if (pointed !== null) {
-    const far = Math.hypot(pointed.x, pointed.y);
-    const isFar = far > 12;
-    return {
-      east: isFar ? pointed.x / far : 0,
-      south: isFar ? pointed.y / far : 0,
-      isRunning: isFast,
-      looks: isFar ? null : looks,
-    };
-  }
-  return page.walks.checked
-    ? strolling()
-    : { east: 0, south: 0, isRunning: false, looks };
+function told(is: Told): void {
+  const { inSight, coming, waiting, elsewhere, burns, matchesLeft, playing } =
+    is;
+  const { room, lastedFor, isCaught } = is;
+  page.inSight.textContent = String(inSight);
+  page.hiding.textContent = [
+    `${coming} coming for you`,
+    ...(waiting === 0 ? [] : [`${waiting} waiting`]),
+    ...(elsewhere === 0 ? [] : [`${elsewhere} on another floor`]),
+  ].join(', ');
+  page.here.textContent = named(room);
+  const strikes =
+    matchesLeft === 0
+      ? 'No matches left'
+      : `Strike a match (${matchesLeft} left)`;
+  page.match.textContent = burns > 0 ? `Burns ${Math.ceil(burns)} s` : strikes;
+  page.match.disabled = burns > 0 || matchesLeft === 0;
+  page.lasted.textContent = `It got you after ${clock(lastedFor)}`;
+  page.over.hidden = !isCaught || playing !== null;
+  tellPlaying(playing);
+  if (playing !== null || isCaught) return;
+  const tally = tallies[ruleOf()];
+  tally.looks += 1;
+  if (inSight > 1) tally.two += 1;
+  tell();
 }
 
-function stopStrolling(): void {
-  page.walks.checked = false;
-  stroll = null;
-}
+const switches = () => ({
+  showsAll: page.all.checked,
+  walks: page.walks.checked,
+  looksAtMouse: page.looks.checked,
+  isRunning,
+});
 
-/** Begins a round anew, which takes a second or so, once the page has said that they are on their way. */
-function begin(): void {
+const game: Game = gameOn(page.map, switches(), {
+  onTold: told,
+  onTakenOver: () => {
+    page.walks.checked = false;
+    game.switched(switches());
+  },
+  onAgain: () => {
+    if (!page.over.hidden) begin();
+  },
+});
+
+/** Does `work`, which holds the page up for a second or so, once the page has said that they are on their way. */
+function waited(work: () => void): void {
   page.wait.hidden = false;
   page.over.hidden = true;
   requestAnimationFrame(() => {
     setTimeout(() => {
-      stroll = null;
-      round = begun();
+      work();
+      page.wait.hidden = true;
       page.map.focus({ preventScroll: true });
     });
+  });
+}
+
+function begin(): void {
+  page.manyIs.textContent = page.many.value;
+  page.matchesAre.textContent = page.matches.value;
+  page.apart.disabled = !page.hides.checked;
+  page.where.textContent = `Started in ${named(home).toLowerCase()}`;
+  waited(() => {
+    game.begin(startOf());
   });
 }
 
@@ -223,126 +207,14 @@ function newTallies(): void {
   }
 }
 
-let was = performance.now();
-let isOver = false;
-
-function frame(at: number): void {
-  const seconds = Math.min(0.1, (at - was) / 1000);
-  was = at;
-  const isTold = round.step(seconds, steered());
-  view.showsAll = page.all.checked;
-  const inSight = drawn(view, round);
-  const hunting = round.avengers().filter(({ state }) => state !== 'homing');
-  page.inSight.textContent = String(inSight.length);
-  const waiting = hunting.filter(({ hides }) => hides).length;
-  const elsewhere = round.elsewhere();
-  page.hiding.textContent = [
-    `${hunting.length - waiting} coming for you`,
-    ...(waiting === 0 ? [] : [`${waiting} waiting`]),
-    ...(elsewhere === 0 ? [] : [`${elsewhere} on another floor`]),
-  ].join(', ');
-  if (isTold) {
-    page.here.textContent = named(round.room());
-    const tally = tallies[ruleOf()];
-    tally.looks += 1;
-    if (inSight.length > 1) tally.two += 1;
-    tell();
-  }
-  const burns = round.burns();
-  const matches = round.matches();
-  const strikes =
-    matches === 0 ? 'No matches left' : `Strike a match (${matches} left)`;
-  page.match.textContent = burns > 0 ? `Burns ${Math.ceil(burns)} s` : strikes;
-  page.match.disabled = burns > 0 || matches === 0;
-  if (round.isOver() && !isOver) {
-    page.lasted.textContent = `It got you after ${clock(Math.max(0, round.lasts()))}`;
-    page.over.hidden = false;
-  }
-  isOver = round.isOver();
-  requestAnimationFrame(frame);
-}
-
-function fit(): void {
-  const { width, height } = page.map.getBoundingClientRect();
-  const dense = Math.min(2, devicePixelRatio);
-  page.map.width = Math.round(width * dense);
-  page.map.height = Math.round(height * dense);
-  view.context.setTransform(dense, 0, 0, dense, 0, 0);
-  view.width = width;
-  view.height = height;
-}
-
-const sizes = new ResizeObserver(fit);
-sizes.observe(page.map);
-
-/** Whether a key pressed on `target` is that control's own. */
-const isTaken = (target: EventTarget | null): boolean =>
-  target instanceof HTMLInputElement ||
-  target instanceof HTMLSelectElement ||
-  target instanceof HTMLButtonElement;
-
-addEventListener('keydown', (event) => {
-  if (isTaken(event.target)) return;
-  if (event.code === 'Space') {
-    event.preventDefault();
-    round.strike();
-  } else if (event.code === 'Enter' && round.isOver()) begin();
-  else if (event.code in WAYS || event.code.startsWith('Shift')) {
-    event.preventDefault();
-    held.add(event.code);
-  }
-});
-addEventListener('keyup', ({ code }) => {
-  held.delete(code);
-});
-addEventListener('blur', () => {
-  held.clear();
-  pointed = null;
-});
-
-const fromMiddle = ({ offsetX, offsetY }: PointerEvent) => ({
-  x: offsetX - view.width / 2,
-  y: offsetY - view.height / 2,
-});
-page.map.addEventListener('pointerdown', (event) => {
-  // Any other button opens the browser's menu, which swallows its release.
-  if (event.button !== 0 || event.ctrlKey) return;
-  page.map.setPointerCapture(event.pointerId);
-  pointed = fromMiddle(event);
-});
-page.map.addEventListener('pointermove', (event) => {
-  const at = fromMiddle(event);
-  if (event.pointerType === 'mouse')
-    looks = page.looks.checked ? Math.atan2(at.y, at.x) : null;
-  if (pointed !== null) pointed = event.buttons === 0 ? null : at;
-});
-page.map.addEventListener('pointerleave', () => {
-  looks = null;
-});
-const letGo = (): void => {
-  pointed = null;
-};
-page.map.addEventListener('pointerup', letGo);
-page.map.addEventListener('pointercancel', letGo);
-page.map.addEventListener(
-  'wheel',
-  (event) => {
-    event.preventDefault();
-    view.across = Math.min(
-      24,
-      Math.max(4, view.across * Math.exp(event.deltaY / 600)),
-    );
-  },
-  { passive: false },
-);
-
 page.run.addEventListener('click', () => {
   isRunning = !isRunning;
   page.run.setAttribute('aria-pressed', String(isRunning));
+  game.switched(switches());
   page.map.focus({ preventScroll: true });
 });
 page.match.addEventListener('click', () => {
-  round.strike();
+  game.strike();
   page.map.focus({ preventScroll: true });
 });
 page.again.addEventListener('click', begin);
@@ -375,10 +247,46 @@ page.matches.addEventListener('input', () => {
   page.matchesAre.textContent = page.matches.value;
 });
 page.matches.addEventListener('change', begin);
-page.looks.addEventListener('change', () => {
-  looks = null;
+for (const box of [page.all, page.walks, page.looks])
+  box.addEventListener('change', () => {
+    game.switched(switches());
+  });
+page.pause.addEventListener('click', () => {
+  game.pause(page.pause.dataset['paused'] !== 'true');
+});
+page.at.addEventListener('input', () => {
+  game.pause(true);
+  game.goTo(Number(page.at.value));
+});
+page.leave.addEventListener('click', begin);
+
+const answer = (what: string): void => {
+  page.said.textContent = what;
+};
+
+page.copy.addEventListener('click', () => {
+  const take = game.take();
+  if (take === null) return;
+  // It stays in the box, to be copied by hand where the clipboard is refused.
+  page.round.value = written(take);
+  page.round.select();
+  navigator.clipboard.writeText(page.round.value).then(
+    () => {
+      answer('Copied');
+    },
+    () => {
+      answer('Copy it out of the box');
+    },
+  );
+});
+page.replay.addEventListener('click', () => {
+  const take = readTake(page.round.value);
+  answer(take === null ? 'That is not a whole round' : '');
+  if (take === null) return;
+  waited(() => {
+    game.replay(take);
+  });
 });
 
-fit();
 tell();
-requestAnimationFrame(frame);
+begin();

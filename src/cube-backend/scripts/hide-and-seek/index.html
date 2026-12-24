@@ -30,6 +30,23 @@
         <button id="match" type="button">Strike a match</button>
         <button id="run" type="button" aria-pressed="false">Run</button>
       </div>
+      <div id="player" hidden>
+        <button id="pause" type="button">Pause</button>
+        <input
+          id="at"
+          type="range"
+          min="0"
+          step="0.1"
+          value="0"
+          aria-label="Where in the round"
+        />
+        <output id="at-is" for="at"></output>
+        <button id="leave" type="button">Play yourself</button>
+        <p id="untrue" hidden>
+          They hunt otherwise now than when this round was played, so it ends
+          differently
+        </p>
+      </div>
       <p id="wait">They are finding their way to you</p>
       <div id="over" role="alert" hidden>
         <p id="lasted"></p>
@@ -106,6 +123,19 @@
             >I look where the mouse is</span
           ></label
         >
+      </div>
+      <div>
+        <label class="title" for="round">A round as text</label>
+        <p>
+          Copy the round you have just played, to keep it or to send it to
+          somebody. Paste one here to watch it.
+        </p>
+        <textarea id="round" rows="3" spellcheck="false"></textarea>
+        <div class="place">
+          <button id="copy" type="button">Copy this round</button>
+          <button id="replay" type="button">Watch this one</button>
+        </div>
+        <p id="said" role="status"></p>
       </div>
       <ul>
         <li><i style="background: var(--comes)"></i>The one that comes</li>

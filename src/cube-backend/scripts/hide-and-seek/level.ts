@@ -30,11 +30,13 @@ export type Level = {
   /** The wall east or south of the room at `x`, `y`. */
   wallAt: (x: number, y: number, isEast: boolean) => DoorWall;
   isIn: (x: number, y: number) => boolean;
+  /** Whether `room` can be laid out on it: one of its floor, and not too far. */
+  holds: (room: Room) => boolean;
   /** Where `u`, `v` of `room` is. */
   spotOf: (room: Room, u: number, v: number) => Point;
 };
 
-/** How far a level is ever asked about, either way: more than anyone walks before they reload the page. */
+/** How far a level is ever asked about, either way. */
 const FAR = 1 << 15;
 
 export function levelAbout(first: Room): Level {
@@ -62,6 +64,10 @@ export function levelAbout(first: Room): Level {
     isIn: (x, y) => {
       const room = wallAt(x, y, true);
       return isRoom(n, room.x, room.y);
+    },
+    holds: (room) => {
+      const [x, y] = [Number(room.x - east), Number(room.y - south)];
+      return room.n === n && Math.max(Math.abs(x), Math.abs(y)) < FAR / 2;
     },
     spotOf: (room, u, v) => ({
       x: Number(room.x - east) + u,

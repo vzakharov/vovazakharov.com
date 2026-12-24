@@ -114,9 +114,54 @@ button:disabled {
   cursor: default;
 }
 
-:is(button, input, select):focus-visible {
+:is(button, input, select, textarea):focus-visible {
   outline: 3px solid var(--you);
   outline-offset: 2px;
+}
+
+#player:not([hidden]) {
+  position: absolute;
+  inset: auto 16px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--ground);
+}
+
+#player input {
+  flex: 1 1 120px;
+  accent-color: var(--lit);
+}
+
+#player output {
+  font-variant-numeric: tabular-nums;
+}
+
+#player p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+#hands[hidden] {
+  display: none;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: #fbe0ab;
+  color: var(--ink);
+  font:
+    14px/1.35 ui-monospace,
+    monospace;
+  resize: vertical;
 }
 
 #over:not([hidden]) {
