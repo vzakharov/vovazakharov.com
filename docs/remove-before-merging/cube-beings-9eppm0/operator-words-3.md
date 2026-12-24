@@ -311,3 +311,10 @@ On "They now look 40 rooms out, which is about two minutes of their walking":
 On "Always running is on the preview now", with the page's address:
 
 > keep updating the artifact too though. they're DRY are they?
+
+With a picture from the preview: he stands in his own room, an avenger outside,
+nothing in his hand, and the hint reads "Press Space to light a match, V to look
+at the box, 1 to put it away":
+
+> now and then (not always) this shows even when there's no matchbox in my hand
+> (pressing said buttons does nothing in this case)
