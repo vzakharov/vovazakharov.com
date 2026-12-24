@@ -131,6 +131,7 @@ describe('insignificantApps', () => {
           'cube-backend',
           'hide-and-seek',
           'clip',
+          'tsim-demo',
           'bible',
           'basilisk',
           'maya',

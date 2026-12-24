@@ -29,6 +29,12 @@ export default {
     // and `draw-cover.ts` the single's cover.
     'src/clip/pages/horowo-clip/index.node-safe.ts',
     'src/clip/widgets/meadow-party/index.ts',
+    // `src/tsim-demo/scripts/shoot-tsim.ts` does so with the paper's pictures.
+    'src/tsim-demo/scripts/lib/stills.ts',
+    // `build-tsim-artifact.ts` bundles it in place of `next/font/google`, by path.
+    'src/tsim-demo/scripts/lib/google-fonts.ts',
+    // Standalone browser entries bundled for the Island flight Worker.
+    'src/island/app/flight/{host,guest}.ts',
     // A branch's one-off scripts, run by hand and swept by `/finalize`.
     'docs/remove-before-merging/**/*.ts',
     // Run by `scripts/vet-test.sh`, which hands node the files rather than a
@@ -69,8 +75,10 @@ export default {
     // does not run.
     'ffmpeg',
     // `src/blog/scripts/render-tex.ts` typesets with a TeX distribution and
-    // Poppler, on the machine of whoever changed a paper.
+    // Poppler, on the machine of whoever changed a paper, and `shoot-tsim.ts`
+    // borrows the distribution's font.
     'latexmk',
+    'kpsewhich',
     'pdftocairo',
   ],
 } satisfies KnipConfig;

@@ -4,7 +4,8 @@ agent said back, from its transcript, in order.
 
 Usage:
   python3 scripts/session-qa.py [--transcript PATH | --session ID] [--since COMMIT]
-                                [--tools] [--turns | --turn N | --dump DIR [--part-chars N]]
+                                [--tools]
+                                [--turns | --turn N | --dump DIR [--part-chars N] [--spare-lines N]]
   python3 scripts/session-qa.py [--transcript PATH | --session ID] --call TOOL_USE_ID
   python3 scripts/session-qa.py [--transcript PATH] --predecessors [--any-branch]
 
@@ -190,12 +191,11 @@ def render(found: List[Entry], tools: bool, turns: bool, only: Optional[int]) ->
             yield f"## {entry.kind} {entry.stamp}\n\n{entry.text}\n"
 
 
-def dump(found: List[Entry], session: str, directory: Path, limit: int) -> Iterator[str]:
+def dump(found: List[Entry], session: str, directory: Path, limit: int, spare: int) -> Iterator[str]:
     """The `--turns` text in parts of at most `limit` characters and
-    `DUMP_PART_LINES` lines, cut between turns, a longer turn being a part of
-    its own. A part is named by the
-    session's first timestamp so the files sort in time, and a re-dump replaces
-    the session's earlier parts."""
+    `DUMP_PART_LINES` lines less `spare`, cut between turns, a longer turn being
+    a part of its own. A part is named by the session's first timestamp so the
+    files sort in time, and a re-dump replaces the session's earlier parts."""
     if not found:
         _die(f"nothing to dump for session {session}")
     turns = ["".join(c + "\n" for c in render(list(group), False, True, None)) for _, group in groupby(found, key=lambda e: e.turn)]
@@ -204,7 +204,7 @@ def dump(found: List[Entry], session: str, directory: Path, limit: int) -> Itera
         if (
             parts
             and len(parts[-1]) + len(text) <= limit
-            and parts[-1].count("\n") + text.count("\n") <= DUMP_PART_LINES
+            and parts[-1].count("\n") + text.count("\n") <= DUMP_PART_LINES - spare
         ):
             parts[-1] += text
         else:
@@ -333,6 +333,13 @@ def main() -> int:
         metavar="N",
         help=f"with --dump, the most characters a part holds (default {DUMP_PART_CHARS})",
     )
+    parser.add_argument(
+        "--spare-lines",
+        type=int,
+        default=0,
+        metavar="N",
+        help="with --dump, lines each part leaves free for what the caller adds to it (default 0)",
+    )
     mode.add_argument(
         "--predecessors", action="store_true", help="list the other sessions' transcripts beside this one"
     )
@@ -358,7 +365,7 @@ def main() -> int:
             since = commit_time(args.since) if args.since else None
             found = list(entries(transcript, since))
             if args.dump:
-                out = dump(found, transcript.stem, args.dump, args.part_chars)
+                out = dump(found, transcript.stem, args.dump, args.part_chars, args.spare_lines)
             else:
                 turns = args.turns or args.turn is not None
                 out = render(found, args.tools or args.turn is not None, turns, args.turn)

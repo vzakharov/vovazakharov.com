@@ -1,4 +1,7 @@
-export const clamp01 = (t: number): number => Math.min(1, Math.max(0, t));
+export const clamp = (value: number, low: number, high: number): number =>
+  Math.min(high, Math.max(low, value));
+
+export const clamp01 = (t: number): number => clamp(t, 0, 1);
 
 /** How far `t` is from `from` to `to`, held to `[0, 1]`. */
 export const ramp = (t: number, from: number, to: number): number =>

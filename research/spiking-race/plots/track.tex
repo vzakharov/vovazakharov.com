@@ -1,0 +1,13 @@
+\begin{tikzpicture}[font=\footnotesize, text=heading]
+  \node[anchor=north west, inner sep=0] (shot) {\includegraphics[width=15.6cm]{shots/track.\scheme.png}};
+  % From here on, the picture runs from (0,0) at its top left to (1,1).
+  \begin{scope}[shift={(shot.north west)}, x={(shot.north east)}, y={(shot.south west)}]
+    \node[text=second, anchor=north east] at (.155,.225) {you};
+    \node[text=first, anchor=south east] at (.575,.205) {another racer};
+    \draw[rule] (.073,.095) -- (.073,.065) node[above, inner sep=2pt] {a ring nearly full};
+    \draw[rule] (.228,.205) -- (.228,.065) node[above right, inner sep=2pt] {a train of black spikes};
+    \draw[rule] (.697,.215) -- (.697,.065) node[above, inner sep=2pt] {a white spike};
+    \node[rule, anchor=north west] at (.365,.405) {a lost strand};
+    \draw[rule] (.721,.815) -- (.721,.845) node[below, inner sep=2pt] {a new strand};
+  \end{scope}
+\end{tikzpicture}

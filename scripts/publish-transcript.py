@@ -120,7 +120,11 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory() as tmp:
         export = [sys.executable, str(Path(__file__).with_name("session-qa.py")), "--transcript", str(transcript)]
-        ran = subprocess.run([*export, "--dump", tmp], stdout=subprocess.DEVNULL, check=False)
+        # The introduction and each note come with an empty line, all of them in one part at worst.
+        added = 2 * (1 + sum("note" in edit for edit in said["edits"]))
+        ran = subprocess.run(
+            [*export, "--dump", tmp, "--spare-lines", str(added)], stdout=subprocess.DEVNULL, check=False
+        )
         if ran.returncode != 0:
             return ran.returncode
         parts = {

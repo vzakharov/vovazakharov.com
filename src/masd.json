@@ -9,6 +9,7 @@
   "maya": ["blog"],
   "scene": ["kernel"],
   "gpu": ["kernel"],
+  "backend": ["kernel"],
   "mushrooms": ["scene"],
   "origami": ["scene"],
   "board": ["scene"],
@@ -17,8 +18,10 @@
   "dice": [],
   "nature": ["scene", "gpu", "dice"],
   "island": ["scene", "gpu", "dice", "nature"],
+  "island-backend": ["island", "backend"],
   "unsquatted": ["shell"],
   "cube": ["scene", "gpu", "dice", "nature"],
+<<<<<<< HEAD
   "cube-backend": ["cube"],
   "hide-and-seek": ["cube-backend"],
   "clip": ["scene", "music"],
@@ -31,4 +34,10 @@
     "hide-and-seek",
     "clip"
   ]
+=======
+  "cube-backend": ["cube", "backend"],
+  "clip": ["scene", "music"],
+  "tsim-demo": ["scene", "dice"],
+  "vova": ["blog", "music", "mushrooms", "island", "cube", "clip", "tsim-demo"]
+>>>>>>> origin/main
 }

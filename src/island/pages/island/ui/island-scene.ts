@@ -1,6 +1,7 @@
 import { length, sub } from '@/island/shared/globe';
 import { type Look, LOOKS, nextLook, THREE_LOOKS } from '@/island/shared/play';
 import type { CoastDistance } from '@/island/entities/terrain';
+import { bindTimeKeys } from '@/island/features/clock';
 import {
   bindEyeControls,
   type Eye,
@@ -27,7 +28,6 @@ import {
   solarHours,
 } from '../lib/day';
 import { eyeOfPose, placeOfEye } from '../lib/eye-pose';
-import { type Pace, paced } from '../lib/pace';
 import type { Pose } from '../lib/place-hash';
 import { startTilePool, type TilePool } from '../lib/tile-pool';
 import type { FilledTile } from '../lib/tile-protocol';
@@ -37,8 +37,8 @@ import type { IslandScene, MountIslandSceneParams } from './island-scene-api';
 import { bindLookKeys } from './look-key';
 import { type Mounted, mountPainter, unmount } from './mounted-painter';
 import type { Land } from './painter';
+import { startSceneLoop } from './scene-loop';
 import { tileView } from './tile-view';
-import { bindTimeKeys } from './time-keys';
 import { worldBelts } from './world-belts';
 
 const DEGREE = Math.PI / 180;
@@ -56,6 +56,7 @@ export function mountIslandScene(
     world: firstWorld,
     pose: firstPose,
     play,
+    flight,
     without,
     onError,
     onLookHint,
@@ -66,14 +67,14 @@ export function mountIslandScene(
   const offered: readonly Look[] = 'gpu' in navigator ? LOOKS : THREE_LOOKS;
   let dropping = without;
   const dropped: Dropped = { has: (cost) => dropping.has(cost) };
-  let shown: Look = 'plain';
+  let shown: Look = flight ? 'real' : 'plain';
   let world = firstWorld;
   /** The canvas's width over its height. */
   let aspect = 1;
 
-  const controls = bindEyeControls(host);
+  const controls = flight?.controls ?? bindEyeControls(host);
   // Under play the clock moves only by `setTime`.
-  const timeKeys = play ? null : bindTimeKeys(host);
+  const timeKeys = play ? null : (flight?.controls.time ?? bindTimeKeys(host));
   let clock = OPENING_CLOCK;
 
   let eye: Eye | null = null;
@@ -173,6 +174,7 @@ export function mountIslandScene(
       heavens: heavensAt(openingOf(Number(world)), clock.hours),
       stepped,
     });
+    flight?.capture();
   }
 
   /** Whether all the eye selects is in hand: its tiles, and the belts a painter colours them by. */
@@ -193,6 +195,12 @@ export function mountIslandScene(
   }
 
   const resize = () => {
+    // A window resize or a Retina display must not resize the live encoder.
+    if (flight) {
+      aspect = 16 / 9;
+      mounted.painter.resize(flight.height * aspect, flight.height, 1);
+      return;
+    }
     const { clientWidth: width, clientHeight: height } = host;
     mounted.painter.resize(width, height, window.devicePixelRatio);
     aspect = width / Math.max(1, height);
@@ -239,9 +247,8 @@ export function mountIslandScene(
     belts.give(pool, mounted.painter);
     if (focused) mounted.canvas.focus();
   };
-  const lookKeys = play
-    ? null
-    : bindLookKeys(host, () => shown, setLook, offered);
+  const lookKeys =
+    play || flight ? null : bindLookKeys(host, () => shown, setLook, offered);
 
   const observer = new ResizeObserver(resize);
   observer.observe(host);
@@ -266,16 +273,7 @@ export function mountIslandScene(
     return length(sub(pointOf(eye), pointOf(from)));
   };
 
-  let loop = 0;
-  let last = 0;
-  let pace: Pace | undefined;
-  const tick = (now: number) => {
-    const seconds = Math.min(0.1, (now - last) / 1000);
-    pace = paced(pace, { ms: now - last, metres: frame(seconds), seconds });
-    last = now;
-    loop = requestAnimationFrame(tick);
-  };
-
+  let loop: ReturnType<typeof startSceneLoop> | undefined;
   const ready = (async () => {
     await Promise.all([landed.promise, mounted.painter.ready]);
     if (!live()) return;
@@ -285,10 +283,7 @@ export function mountIslandScene(
         : eyeOfPose(pending, groundAt);
     resize();
     render();
-    if (!play) {
-      last = performance.now();
-      loop = requestAnimationFrame(tick);
-    }
+    if (!play) loop = startSceneLoop(frame, flight, live);
   })();
   ready.catch(fail);
 
@@ -384,10 +379,10 @@ export function mountIslandScene(
         tiles: mounted.view.levels(eye.at),
       };
     },
-    pace: () => pace,
+    pace: () => loop?.pace(),
     dispose: () => {
       disposed = true;
-      cancelAnimationFrame(loop);
+      loop?.dispose();
       observer.disconnect();
       controls.dispose();
       timeKeys?.dispose();

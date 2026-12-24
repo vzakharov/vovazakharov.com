@@ -6,6 +6,8 @@
  * and turns its heading no faster than a body can follow.
  */
 
+import type { WithSpeed } from '@/kernel/shared/typings';
+
 import type { Point } from '@/scene/shared/lib/plane';
 
 import type { Phased } from '@/mushrooms/shared/lib/motion';
@@ -22,7 +24,7 @@ import type { InsectKind, Kinded } from './insect';
  * flight short flies on rather than setting off from still; `drink`, how far
  * into a drink it was, so a drink cut short curls up rather than vanishing.
  */
-export type Carried = { launch: number; speed: number; drink: number };
+export type Carried = WithSpeed & { launch: number; drink: number };
 /** What a leg carries over from the one before (`Carried`). */
 export type CarryingOver = { carried: Carried };
 

@@ -31,9 +31,13 @@
     "voice:cube": "tsx src/cube/scripts/voice-cube.ts",
     "sound:cube": "tsx src/cube/scripts/sound-cube.ts",
     "play:island": "tsx src/island/scripts/play-island.ts",
+    "stream:island": "tsx src/island-backend/scripts/build.ts",
+    "stream:reserve": "tsx src/island-backend/scripts/reserve.ts",
     "shoot:air": "tsx src/nature/scripts/air-frames.ts",
     "rivers:island": "tsx src/island/scripts/river-maps.ts",
     "shoot:island": "tsx src/island/scripts/shoot-island.ts",
+    "shoot:tsim": "scripts/in-site.sh vova tsx --conditions=react-server src/tsim-demo/scripts/shoot-tsim.ts",
+    "measure:tsim": "scripts/in-site.sh vova tsx --conditions=react-server src/tsim-demo/scripts/measure-tsim.ts",
     "spectrum:island": "tsx src/island/scripts/earth-spectrum.ts",
     "play:mushrooms": "tsx src/mushrooms/scripts/play-mushrooms.ts",
     "sweep:mushrooms": "tsx src/mushrooms/scripts/sweep-mushrooms.ts",
@@ -88,9 +92,13 @@
     "db:cube:codegen": "tsx src/cube-backend/scripts/migrations-codegen.ts",
     "costs": "python3 .claude/costs/report.py",
     "artifact:mushrooms": "tsx src/mushrooms/scripts/build-mushroom-artifact.ts",
+<<<<<<< HEAD
     "artifact:finder": "tsx src/cube-backend/scripts/build-finder-artifact.ts",
     "artifact:hide-and-seek": "tsx src/hide-and-seek/scripts/build-hide-and-seek-artifact.ts",
     "hide-and-seek:told": "tsx src/hide-and-seek/scripts/told-round.ts",
+=======
+    "artifact:tsim": "scripts/in-site.sh vova tsx --conditions=react-server src/tsim-demo/scripts/build-tsim-artifact.ts",
+>>>>>>> origin/main
     "board": "tsx src/board/scripts/board.ts",
     "contribution": "tsx scripts/contribution/contribution.ts",
     "origami": "tsx src/origami/scripts/fold-model.ts",

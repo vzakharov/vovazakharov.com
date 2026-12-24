@@ -19,6 +19,7 @@
         "does": "look: plain, swift, fine (sky, clouds, a living sea; heavy), real (needs WebGPU)"
       },
       { "keys": "1 2 3 4", "does": "plain, swift, fine, real look" },
+      { "keys": "F", "does": "show or hide fps" },
       { "keys": "I", "does": "diagnostics, and a link to this view" }
     ],
     "touch": [

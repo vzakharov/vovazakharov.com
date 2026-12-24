@@ -42,7 +42,10 @@ import {
   PLOT_STYLE,
   plotNames,
   plotSource,
+  PREAMBLE,
   servedPaper,
+  setsShot,
+  SHOTS_DIR,
 } from '@/blog/scripts/lib/paper-files';
 import {
   type Renderable,
@@ -51,8 +54,15 @@ import {
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 import { filesUnder, RENDERED_SITE } from '@/kernel/scripts/lib/site-tree';
 
+/**
+ * A file of a paper's. One that is not there fails the TeX run before anything
+ * is written, so here it is read as empty.
+ */
+const readOrNothing = (file: string): string =>
+  fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+
 /** What a paper is typeset from; its scripts sit beside it and shape nothing directly. */
-const SOURCE_EXTENSIONS = new Set(['.tex', '.bib', '.dat']);
+const SOURCE_EXTENSIONS = new Set(['.tex', '.bib', '.dat', '.png']);
 
 const RESEARCH = path.join(REPO_ROOT, RESEARCH_DIR);
 
@@ -147,7 +157,8 @@ function hashOf(dir: string, files: string[], ...rest: string[]): string {
   const contents = files
     .toSorted()
     .map(
-      (file) => `${path.relative(dir, file)}\n${fs.readFileSync(file, 'utf8')}`,
+      (file) =>
+        `${path.relative(dir, file)}\n${fs.readFileSync(file, path.extname(file) === '.png' ? 'base64' : 'utf8')}`,
     );
 
   return contentHash([...contents, ...rest].join('\n'));
@@ -158,17 +169,24 @@ function paperRenders(served: string, slug: string): TexRender[] {
   const dir = path.join(RESEARCH, slug);
   const at = (relativePath: string) => path.join(dir, relativePath);
   const isSource = (file: string) => SOURCE_EXTENSIONS.has(path.extname(file));
+  const sourcesUnder = (name: string) =>
+    fs.existsSync(at(name))
+      ? filesUnder(at(name)).filter((file) => isSource(file))
+      : [];
   // Named outright, since a walk of the tree passes over generated files.
-  const data = [at(DATA_DIR)]
-    .filter((name) => fs.existsSync(name))
-    .flatMap((name) => filesUnder(name))
-    .filter((file) => isSource(file));
+  const data = sourcesUnder(DATA_DIR);
+  const shots = sourcesUnder(SHOTS_DIR);
   const text = paperText(at);
   const paper = {
     job: slug,
     sourceHash: hashOf(
       dir,
-      [...filesUnder(dir).filter((file) => isSource(file)), ...data],
+      [
+        ...filesUnder(dir).filter((file) => isSource(file)),
+        ...data,
+        at(PREAMBLE),
+        at(PLOT_STYLE),
+      ],
       servedPaper(text, researchUrl(slug)),
     ),
     run: () => {
@@ -183,8 +201,10 @@ function paperRenders(served: string, slug: string): TexRender[] {
       );
     },
   };
-  const plots = plotNames(text).flatMap((name) =>
-    COLOR_SCHEMES.map((scheme) => {
+  const plots = plotNames(text).flatMap((name) => {
+    const source = readOrNothing(at(plotSource(name)));
+
+    return COLOR_SCHEMES.map((scheme) => {
       const outputPath = path.join(served, plotRender(slug, name, scheme));
       const document = plotDocument(name, scheme);
 
@@ -197,6 +217,10 @@ function paperRenders(served: string, slug: string): TexRender[] {
             at(plotSource(name)),
             at(PLOT_STYLE),
             ...data.filter((file) => path.extname(file) === '.dat'),
+            ...shots.filter(
+              (file) =>
+                file.endsWith(`.${scheme}.png`) && setsShot(source, file),
+            ),
           ],
           document,
           String(PIXELS_PER_POINT),
@@ -219,8 +243,8 @@ function paperRenders(served: string, slug: string): TexRender[] {
           fs.writeFileSync(outputPath, pageSvg(svg));
         },
       };
-    }),
-  );
+    });
+  });
 
   return [
     ...['pdf', 'tex'].map((extension) => ({
@@ -231,13 +255,9 @@ function paperRenders(served: string, slug: string): TexRender[] {
   ];
 }
 
-/**
- * The paper as one text. A file it pulls in that is not there fails the TeX run
- * before anything is written, so here it is read as empty.
- */
+/** The paper as one text. */
 function paperText(at: (relativePath: string) => string, references = '') {
-  const read = (name: string) =>
-    fs.existsSync(at(name)) ? fs.readFileSync(at(name), 'utf8') : '';
+  const read = (name: string) => readOrNothing(at(name));
 
   return inlinePaper(read(PAPER_FILE), { references, read });
 }

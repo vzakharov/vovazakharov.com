@@ -10,7 +10,7 @@ import { migrate } from 'drizzle-orm/durable-sqlite/migrator';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { logger, rayHeaders, rayOf } from '@/cube-backend/shared/log';
+import { logger, rayHeaders, rayOf } from '@/backend/shared/log';
 
 import { ACCOUNT_COMMAND, ANSWER, answered, type AskAccount } from './command';
 import migrations from './migrations/migrations';

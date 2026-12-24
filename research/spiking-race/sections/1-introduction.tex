@@ -1,0 +1,70 @@
+\section{Introduction}
+
+Imagine a thought is a place, and you are in it without permission. You are an
+intruder in somebody's brain: one extra spike, one of the short pulses that
+neurons send each other. The brain's own spikes are in your way, and unlike them
+you choose where to go next. Get to the far side first, and the brain says the
+word you arrived at. The sentence you are writing starts ``There's something
+inside me''.
+
+The idea behind the game is that playing it should change a neural network's
+weights, while the network resists. Our network is a language model small enough
+to run on a laptop. A language model writes one word at a time: it passes the
+text so far up through a stack of layers of artificial neurons, and out of the
+top comes a guess at which word comes next. We convert one so that its neurons
+signal in spikes. In the game, players race through it, from the first layer to
+the last, once for every word, and whoever arrives first adds the word they
+arrive at. So its sentences come out of the race, with nobody composing them.
+Every finished run also teaches the model its word, by one step of the ordinary
+training that made the model in the first place. The weights of its connections
+move a little, and the word becomes likelier to follow the same text. There is one
+model for all players, and it keeps what it learns, so what it says next year
+depends on the words people raced to this year: for worse, which most of this
+paper measures, or perhaps, as we ask at the end, for better.
+
+The network resists with what it already has, its traffic. In the game, a neuron
+holds a racer until enough spikes have arrived to fill it, or until the racer has
+waited long enough. Running into a spike slows the racer down, and some spikes
+drain the very neuron the racer is waiting on.
+
+That raises three questions that can be tested before anybody builds the whole
+thing. Is there enough traffic inside such a model to race through? How much can
+a racer, or a crowd of them, change what it says? And how long does it keep
+writing sensibly while racers teach it? We test them in simulation on Gemma 3
+270M. We also describe the rules of the game and offer a
+\href{https://vovazakharov.com/tsim-demo}{browser demo}. Its neurons, spikes,
+connections and lessons were recorded from the model in advance. It shows six
+neurons of each layer, where the model has 3,072, and can write only the
+sentences we recorded. Six findings stand out.
+
+\begin{itemize}
+  \item \textbf{There is traffic, and half of it cancels the other half.} One word
+    takes about 107,000 spikes, half of them plus and half minus, and the two
+    kinds cancel at the neurons they reach. If we also simulate when each spike is
+    sent, the total grows by half again or more, depending on how readily a neuron
+    sends, because neurons send too many and then send opposite ones to take them
+    back.
+  \item \textbf{A few well-aimed spikes change the word.} A median of 3.5
+    extra spikes makes the model say its second choice instead of its first, fewer
+    than the 18 neurons a racer passes in one run, one per layer. Ten thousand
+    spikes dropped at random changed the word in 38 trials out of 120.
+  \item \textbf{You cannot end a sentence just anywhere.} A race ends when the
+    sentence gets a full stop. After ``There's something inside me that wants to
+    run away'' the model would write one by itself, while after ``There's something
+    inside me that'' forcing one takes 181 extra spikes. Grammar decides when the
+    way out is open.
+  \item \textbf{Ruining the model takes many lessons that lean the same way.}
+    Three hundred racers who arrive at words as often as the model finds them
+    likely can teach it 29,000 lessons, and it still writes sentences. The same
+    racers, giving the same number of lessons, ruin it if they pick evenly from
+    the four likeliest words. When only the winner of each word teaches, the model
+    stays healthy for the 160 words we tried, however the winner picks.
+  \item \textbf{The road to a word hardly fills up.} The road to an unlikely word
+    starts a little quieter than one to a likely word, and does get busier as the
+    model learns the word. But a hundred lessons, enough to make the word nearly
+    certain, add only about one spike for every seven neurons along it.
+  \item \textbf{Collisions hold back whoever cannot see them coming.} When every
+    spike in the way costs a racer time, a crowd finishes fewer runs, and a team
+    that cannot see the traffic does little harm. A team that sees it goes
+    around, and still does most of its harm.
+\end{itemize}
