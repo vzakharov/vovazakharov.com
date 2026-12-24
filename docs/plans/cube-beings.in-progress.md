@@ -233,6 +233,9 @@ His words of 24 December, built by the lead:
 - **One's rooms are a list of stills with one live picture beside it**, as games
   list what they have saved. Twelve live pictures took turns at one frame each,
   so each had five a second; the one picked out now has nearly all of them.
+- **The game's copy says the usual thing plainly**: "Loading", not a funny way
+  to say so. Its humour is in what is true of the world, "Some doors are more
+  equal than the others" being his measure.
 - **The box looked at stays shut** and is turned about in a loose figure of
   eight; the count of matches is at the bottom left.
 
