@@ -276,3 +276,9 @@ On being told that he had asked for one portal to be one avenger's at a time:
 
 > hmm, I asked that they do not go through the same portal two times in a row;
 > where exactly did I request for them not to use ones _I_ went through?
+
+Of the small game's first line, "A real floor of the game from above, and the
+server's own avengers":
+
+> "the server's own avengers" means these actually come from cloudflare, not
+> calculated here in the browser?
