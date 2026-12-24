@@ -52,12 +52,6 @@ const POCKET: Vec3 = [0.045, 0.045, -0.12];
 /** How far from the body a hand on a find lets it trail, and where it has let go, in room sides. */
 const TRAILS = [1.2 * ARM_REACH, 2 * ARM_REACH] as const;
 
-/** A match from lying as `a` to being held as `b`, `share` of the way. */
-const matchBetween = (a: MatchAt, b: MatchAt, share: number): MatchAt => ({
-  tail: blended(a.tail, b.tail, share),
-  pointing: unit(blended(a.pointing, b.pointing, share)),
-});
-
 /** A match pinched at `at` in a hand of `axes`, pointing `way` as nearly as the pinch lets it. */
 function pinched(at: Vec3, axes: Axes, way: Vec3, scale: number): MatchAt {
   const along = squared(way, acrossPinch(axes));
@@ -120,16 +114,27 @@ export function pocketingHand(pose: Pose, found: Found): Quad[] {
   const axes = comingAxes(coming);
   /** How much of its way from where it lay to the hand's hold the find has come. */
   const come = stage === 'raising' ? Math.max(up, 1 - within) : 0;
+  /** A place on the find, as it `lay` and as the pinch has it `held`: it leaves with the hand, wherever that goes. */
+  const carried = (lay: Vec3, held: Vec3): Vec3 =>
+    plus(at, blended(minus(lay, hold), minus(held, at), come));
   if (!isBox) {
     const inPinch = pinched(at, axes, view.up, scale);
-    const match =
-      lying === null
-        ? inPinch
-        : matchBetween(looseAt(lying.find), inPinch, come);
+    if (lying === null) return [...quads, ...matchQuads(inPinch, 1, room)];
+    const { tail, pointing } = looseAt(lying.find);
+    const match: MatchAt = {
+      tail: carried(tail, inPinch.tail),
+      pointing: unit(blended(pointing, inPinch.pointing, come)),
+    };
     return [...quads, ...matchQuads(match, 1, room)];
   }
   const inPinch = inHand(at, axes, scale, view);
-  const shown = lying === null ? inPinch : boxBetween(lying.box, inPinch, come);
+  const shown =
+    lying === null
+      ? inPinch
+      : {
+          ...boxBetween(lying.box, inPinch, come),
+          centred: carried(lying.box.centred, inPinch.centred),
+        };
   const boxes = matchboxQuads(shown, 1, room, labelOf(roomKey(took.room)), {
     drawn,
     holds: took.matches,
