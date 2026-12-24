@@ -4,7 +4,8 @@ import { type Room, roomNumber } from '@/cube/entities/world';
 import { strolled } from '../lib/simulated';
 import { drawn, paintsOf, type View } from './draw';
 import { homeOn, HUNTED_FLOORS } from './home';
-import { type Round, roundIn, type Steer } from './hunt';
+import { type Round, roundIn } from './hunt';
+import type { Steer } from './stride';
 
 function byId<Kind extends HTMLElement>(
   id: string,
@@ -145,7 +146,7 @@ const NEAR = 1.3;
 
 function strolling(): Steer {
   const { level, player } = round;
-  stroll ??= { to: home, from: home };
+  stroll ??= { to: round.room(), from: round.room() };
   const middle = level.spotOf(stroll.to, 0.5, 0.5);
   let [east, south] = [middle.x - player.x, middle.y - player.y];
   if (Math.hypot(east, south) < 0.05) {
@@ -234,10 +235,12 @@ function frame(at: number): void {
   const hunting = round.avengers().filter(({ state }) => state !== 'homing');
   page.inSight.textContent = String(inSight.length);
   const waiting = hunting.filter(({ hides }) => hides).length;
-  page.hiding.textContent =
-    waiting === 0
-      ? `${hunting.length} coming for you`
-      : `${hunting.length - waiting} coming for you, ${waiting} waiting`;
+  const elsewhere = round.elsewhere();
+  page.hiding.textContent = [
+    `${hunting.length - waiting} coming for you`,
+    ...(waiting === 0 ? [] : [`${waiting} waiting`]),
+    ...(elsewhere === 0 ? [] : [`${elsewhere} on another floor`]),
+  ].join(', ');
   if (isTold) {
     page.here.textContent = named(round.room());
     const tally = tallies[ruleOf()];

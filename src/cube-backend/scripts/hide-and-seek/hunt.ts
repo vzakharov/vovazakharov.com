@@ -9,15 +9,11 @@ import {
   type Location,
   MATCH_BURNS_FOR,
 } from '@/cube/shared/backend-protocol';
-import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
-import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
+import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
-  type Ajar,
   type DoorWall,
-  type Eastward,
   type Facing,
   type Heading,
-  isPortal,
   isRoom,
   type Pose,
   type Room,
@@ -25,7 +21,6 @@ import {
   roomKey,
   seenFrom,
 } from '@/cube/entities/world';
-import { walk } from '@/cube/features/player/index.node-safe';
 
 import {
   beingsOf,
@@ -36,6 +31,7 @@ import {
 
 import { idle, senses, standsIn, TOLD_MS } from '../lib/simulated';
 import { type Level, levelAbout, SEEN_WITHIN, sightAlong } from './level';
+import { isShutPortal, type Steer, strode } from './stride';
 
 /**
  * How a round is played: with how many avengers, whether all but one of them
@@ -49,9 +45,6 @@ export type Rules = Parting & {
   matchbox: number;
 };
 
-/** Where a player is headed, 0 to 1 each way, whether at a run, and where they look, null for the way they go. */
-export type Steer = Eastward & { isRunning: boolean; looks: number | null };
-
 /** An avenger as it is at a moment: where it stands, how it is turned, and the rest of its way. */
 export type Avenger = WithId &
   Point &
@@ -62,6 +55,7 @@ export type Avenger = WithId &
   };
 
 export type Round = {
+  /** The floor the player is on, laid out anew each time a portal takes them elsewhere. */
   level: Level;
   /** The room the round began in. */
   home: Room;
@@ -72,7 +66,12 @@ export type Round = {
   ajar: () => Facing[];
   /** The rooms the player sees anything of from anywhere in theirs, by which the avengers reckon. */
   seen: () => readonly Room[];
+  /** Whether a portal in `wall` leads nowhere this minute. */
+  isShut: (wall: DoorWall) => boolean;
+  /** Those on the player's floor. */
   avengers: () => Avenger[];
+  /** How many hunt from another floor. */
+  elsewhere: () => number;
   /** Seconds since the player could first move. */
   lasts: () => number;
   isOver: () => boolean;
@@ -89,10 +88,6 @@ export type Round = {
 const STARTS = { least: 3, most: 7 } as const;
 /** Milliseconds they are given to come before the player can move. */
 const SETTLES_MS = 150_000;
-/** Room sides from the middle of a doorway at which a body pushes its door, and from which it lets it go. */
-const DOOR = { opens: 0.3, shuts: 0.7 } as const;
-/** How far to the side of a doorway's middle a body that walks at its wall still finds it. */
-const BESIDE = 0.4;
 /** A `pack` that hunts already, each of it somewhere about `home`, by `chance`. Where they hide, all are after one player; else each is after one of its own. */
 function packAbout(
   home: Room,
@@ -144,41 +139,9 @@ function packAbout(
   return lives;
 }
 
-/** The door a body at `pose` pushes as it goes `east` and `south`, swung away from it, and the way it goes to be through it. */
-function pushedAt(
-  { n, x, y, u, v }: Pose,
-  steer: Steer,
-): { door: Facing; goes: Steer } | null {
-  const { east, south } = steer;
-  const sides = [
-    { off: 1 - u, along: v, goes: east, at: { x, y }, isEast: true },
-    { off: u, along: v, goes: -east, at: { x: x - 1n, y }, isEast: true },
-    { off: 1 - v, along: u, goes: south, at: { x, y }, isEast: false },
-    { off: v, along: u, goes: -south, at: { x, y: y - 1n }, isEast: false },
-  ];
-  const side = sides.find(
-    ({ off, along, goes, at, isEast }) =>
-      off < DOOR.opens &&
-      goes > 0.5 &&
-      Math.abs(along - DOORWAY_CUT.middle) < BESIDE &&
-      senses.walls.isDoor({ n, ...at, isEast }) &&
-      !isPortal({ n, ...at, isEast }),
-  );
-  if (side === undefined) return null;
-  const { along, at, isEast } = side;
-  const aside = Math.max(-1, Math.min(1, 20 * (DOORWAY_CUT.middle - along)));
-  return {
-    door: { n, ...at, isEast, toward: at.x === x && at.y === y ? 1 : -1 },
-    goes: { ...steer, ...(isEast ? { south: aside } : { east: aside }) },
-  };
-}
-
-/** The middle of `wall`'s doorway on `level`. */
-function doorwayOn(level: Level, wall: DoorWall): Point {
-  const { isEast, ...room } = wall;
-  const { middle } = DOORWAY_CUT;
-  return level.spotOf(room, isEast ? 1 : middle, isEast ? middle : 1);
-}
+/** Whether `a` is `b` or touches it, on one floor. */
+const isNextTo = (a: Room, b: Room): boolean =>
+  a.n === b.n && [a.x - b.x, a.y - b.y].every((off) => off >= -1n && off <= 1n);
 
 /** The way out of an eye at `from` that it sees farthest along, of the four. */
 const outlookOf = (level: Level, from: Point): number =>
@@ -195,7 +158,7 @@ export function roundIn(
   chance: () => number,
   starts: number,
 ): Round {
-  const level = levelAbout(home);
+  let level = levelAbout(home);
   const { eyeAbove, scale } = standsIn(home);
   let pose: Pose = {
     ...home,
@@ -281,32 +244,19 @@ export function roundIn(
     return door === null ? theirs : [door, ...theirs];
   };
 
+  const isHere = ({ plan }: Life): boolean =>
+    roomAt(plan.course.room).n === pose.n;
+
   const move = (seconds: number, steer: Steer): void => {
-    if (steer.looks !== null) pose = { ...pose, yaw: steer.looks };
-    if (Math.hypot(steer.east, steer.south) > 0.05) {
-      const pushes = pushedAt(pose, steer);
-      const { east, south, isRunning } = pushes?.goes ?? steer;
-      const pace = isRunning ? RUN_SPEED : WALK_SPEED;
-      const step = (pace * seconds) / Math.max(1, Math.hypot(east, south));
-      door = pushes?.door ?? door;
-      const leaf: Ajar | null =
-        door === null ? null : { ...door, angle: Math.PI / 2 };
-      pose = {
-        ...walk(pose, east * step, south * step, {
-          ...senses.walls,
-          ajar: leaf,
-        }),
-        yaw: steer.looks ?? Math.atan2(south, east),
-      };
-    }
-    if (door === null) return;
-    const at = doorwayOn(level, door);
-    const { x, y } = level.spotOf(pose, pose.u, pose.v);
-    if (Math.hypot(at.x - x, at.y - y) > DOOR.shuts) door = null;
+    const was = pose;
+    ({ pose, door } = strode({ pose, door }, steer, seconds, now));
+    if (!isNextTo(was, pose)) level = levelAbout(pose);
   };
 
   return {
-    level,
+    get level() {
+      return level;
+    },
     home,
     get player() {
       const { u, v, yaw } = pose;
@@ -315,24 +265,31 @@ export function roundIn(
     room: () => roomAt(roomKey(pose)),
     ajar,
     seen: () => look().rooms,
+    isShut: (wall) => isShutPortal(wall, now),
+    elsewhere: () =>
+      [...lives.values()].filter(
+        (life) => !isHere(life) && life.being.state !== 'homing',
+      ).length,
     avengers: () =>
-      [...lives.values()].map((life) => {
-        const { id, hides, plan, being } = life;
-        const { state } = being;
-        const { course } = plan;
-        const { room, u, v, yaw } = sampled(course, now);
-        const frame = roomAt(course.room);
-        return {
-          id,
-          ...level.spotOf(roomAt(room), u, v),
-          yaw,
-          state,
-          hides,
-          way: course.marks
-            .filter(({ t }) => course.starts + 1000 * t > now)
-            .map(({ east, south }) => level.spotOf(frame, east, south)),
-        };
-      }),
+      [...lives.values()]
+        .filter((life) => isHere(life))
+        .map((life) => {
+          const { id, hides, plan, being } = life;
+          const { state } = being;
+          const { course } = plan;
+          const { room, u, v, yaw } = sampled(course, now);
+          const frame = roomAt(course.room);
+          return {
+            id,
+            ...level.spotOf(roomAt(room), u, v),
+            yaw,
+            state,
+            hides,
+            way: course.marks
+              .filter(({ t }) => course.starts + 1000 * t > now)
+              .map(({ east, south }) => level.spotOf(frame, east, south)),
+          };
+        }),
     lasts: () => ((diedAt === 0 ? now : diedAt) - begins) / 1000,
     isOver: isDead,
     matches: () => matches,

@@ -20,6 +20,7 @@ export function paintsOf(element: Element) {
     wall: read('wall'),
     door: read('door'),
     portal: read('portal'),
+    shut: read('shut'),
     own: read('own'),
     you: read('you'),
     comes: read('comes'),
@@ -156,7 +157,7 @@ function drawSight({ context, paints }: View, round: Round): void {
 /** The walls from `least` to `most`, with their doors. */
 function drawWalls(
   { context, paints }: View,
-  { level, ajar }: Round,
+  { level, ajar, isShut }: Round,
   least: Point,
   most: Point,
 ): void {
@@ -165,11 +166,12 @@ function drawWalls(
     context.moveTo(from.x, from.y);
     context.lineTo(to.x, to.y);
   };
-  const strokes = { wall: 0.08, door: 0.13, portal: 0.13 } as const;
+  const strokes = { wall: 0.08, door: 0.13, portal: 0.13, shut: 0.13 } as const;
   const paths = {
     wall: new Array<[Point, Point]>(),
     door: new Array<[Point, Point]>(),
     portal: new Array<[Point, Point]>(),
+    shut: new Array<[Point, Point]>(),
   };
   for (let x = least.x - 1; x <= most.x; x += 1) {
     for (let y = least.y - 1; y <= most.y; y += 1) {
@@ -191,12 +193,16 @@ function drawWalls(
         }
         const { from, to } = DOORWAY_CUT;
         paths.wall.push([at(0), at(from)], [at(to), at(1)]);
-        const isOpen = standsOpen(open, level.wallAt(x, y, isEast));
-        paths[is].push([at(from), isOpen ? at(from, to - from) : at(to)]);
+        const wall = level.wallAt(x, y, isEast);
+        const isOpen = standsOpen(open, wall);
+        paths[is === 'portal' && isShut(wall) ? 'shut' : is].push([
+          at(from),
+          isOpen ? at(from, to - from) : at(to),
+        ]);
       }
     }
   }
-  for (const is of ['wall', 'door', 'portal'] as const) {
+  for (const is of ['wall', 'door', 'portal', 'shut'] as const) {
     context.lineCap = is === 'wall' ? 'round' : 'butt';
     context.strokeStyle = paints[is];
     context.lineWidth = strokes[is];
@@ -235,10 +241,12 @@ export function drawn(view: View, round: Round): Avenger[] {
   }
   drawSight(view, round);
 
-  const own = level.spotOf(home, 0, 0);
-  context.strokeStyle = paints.own;
-  context.lineWidth = 0.05;
-  context.strokeRect(own.x + 0.1, own.y + 0.1, 0.8, 0.8);
+  if (home.n === round.room().n) {
+    const own = level.spotOf(home, 0, 0);
+    context.strokeStyle = paints.own;
+    context.lineWidth = 0.05;
+    context.strokeRect(own.x + 0.1, own.y + 0.1, 0.8, 0.8);
+  }
   drawWalls(view, round, least, most);
 
   const ajar = round.ajar();

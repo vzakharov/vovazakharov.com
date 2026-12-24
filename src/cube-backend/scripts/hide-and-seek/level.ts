@@ -16,7 +16,7 @@ import {
 
 import { senses } from '../lib/simulated';
 
-/** What stands between two rooms side by side. A portal leads off the floor, so here it stays shut. */
+/** What stands between two rooms side by side. A portal leads elsewhere, so no eye is followed through one. */
 type Between = 'open' | 'door' | 'portal' | 'wall';
 
 /**
