@@ -223,3 +223,12 @@ Of a picture of himself at a portal on that page:
 Of the same game, a minute later:
 
 > and make matches limited (configurably)
+
+Playing it on, two questions, answered in chat (any floor with portals would do;
+a click whose release the browser's menu swallows, for which one plain click):
+
+> have you counted only the said bunch of floors in the minigame, or can we
+> hypothetically use one of them?
+
+> also I clicked something, and now my mouse works as the direction setter, how
+> do I turn it off?
