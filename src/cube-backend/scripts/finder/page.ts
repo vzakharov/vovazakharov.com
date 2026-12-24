@@ -1,4 +1,6 @@
 /** The finder's page: a button that has a worker look for a room, then that room and its clock. */
+import './page.css';
+
 import { asError } from '@/kernel/shared/lib/error-class';
 
 import { type Found, openable, roomsAt } from './address';

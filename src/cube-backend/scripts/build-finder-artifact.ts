@@ -26,8 +26,8 @@ const [search, page] = await Promise.all([
   bundled(path.join(SOURCES, 'page.ts')),
 ]);
 // Of a type no browser runs: the page starts its worker from this text.
-const scripts = `<script id="search" type="text/plain">${search}</script>
-<script>${page}</script>`;
+const scripts = `<script id="search" type="text/plain">${search.script}</script>
+<script>${page.script}</script>`;
 
-await written(SOURCES, scripts, OUT);
+await written(SOURCES, scripts, page.styles, OUT);
 await copyFile(path.join(SOURCES, 'fire.jpg'), path.join(OUT, 'fire.jpg'));

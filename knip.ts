@@ -14,6 +14,7 @@ export default {
     'src/cube-backend/scripts/lib/rehearsal-worker.ts',
     // Handed to esbuild by path, by the `build-*-artifact.ts` above them.
     'src/cube-backend/scripts/finder/{page,worker}.ts',
+    'src/hide-and-seek/scripts/artifact/page.tsx',
     // Steiger has no knip plugin.
     'steiger.config.mjs',
     // Each Worker's `main`, named in its `wrangler.jsonc`.

@@ -266,7 +266,8 @@ His words of 24 December, built by the lead:
   portal leads wherever it leads that minute, one always runs, matches run out,
   nobody wins, and a round copies as text that `pnpm hide-and-seek:told` reads
   out. An app of its own, `src/hide-and-seek`; a slice of `cube` was beaten, as
-  only `cube-backend` knows the brain.
+  only `cube-backend` knows the brain. Its artifact is that page in one file,
+  `pnpm artifact:hide-and-seek`, updated with every change to either.
 - **The game's copy says the usual thing plainly**: "Loading", not a funny way
   to say so. Its humour is in what is true of the world, "Some doors are more
   equal than the others" being his measure.
@@ -275,11 +276,11 @@ His words of 24 December, built by the lead:
 
 ## Team
 
-Five top-level sessions at once at the most (his word), and a builder may start
-subagents. Merged whole, none running: `claude/cube-hide-and-seek-9eppm0`, and
-`claude/cube-beings-` with `world`, `brain`, `looks`, `hands`, `sound`, `boxes`,
-`bought-map`, `spent`, `rooms`, `pack`, `finder`, `keys` and `welcome`. Sins and
-all that follows his words of 24 December are the lead's own.
+Five top-level sessions at once at the most (his word). Merged whole, none
+running: `claude/cube-hide-and-seek-9eppm0`, and `claude/cube-beings-` with
+`world`, `brain`, `looks`, `hands`, `sound`, `boxes`, `bought-map`, `spent`,
+`rooms`, `pack`, `finder`, `keys` and `welcome`. Sins and all that follows his
+words of 24 December are the lead's own.
 
 ## DRY notes
 
