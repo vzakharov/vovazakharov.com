@@ -340,7 +340,10 @@ export function CubeCanvas({
       </Hint>
       <MatchboxRow {...{ boxes, presses, out }} />
       {isPlaying && (
-        <MatchCount {...{ boxes, out }} copy={inventoryCopy.matchbox} />
+        <MatchCount
+          {...{ boxes, out }}
+          spoken={inventoryCopy.matchbox.counted}
+        />
       )}
       {touch && isPlaying && out !== null && (
         <HandButtons

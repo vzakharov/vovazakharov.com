@@ -1,19 +1,16 @@
 import { fillSlots } from '@/kernel/shared/i18n';
 
-import type { Matchbox } from '@/cube/shared/backend-protocol';
-
-import type COPY from '../config/messages/en.json';
 import { matchesLeft } from '../lib/slots';
 import classes from './match-count.module.scss';
-import type { WithBoxOut } from './use-matchboxes';
+import type { WithBoxes } from './use-matchboxes';
 
-type MatchCountProps = WithBoxOut & {
-  boxes: readonly Matchbox[];
-  copy: (typeof COPY)['inventory']['matchbox'];
+type MatchCountProps = WithBoxes & {
+  /** The count for a screen reader, `{left}` and `{total}` in it. */
+  spoken: string;
 };
 
 /** The matches in the box in the hands, over all the player has, as a shooter tells rounds. */
-export function MatchCount({ boxes, out, copy }: MatchCountProps) {
+export function MatchCount({ boxes, out, spoken }: MatchCountProps) {
   const count = matchesLeft(boxes, out);
   if (count === null) return null;
   const { left, total } = count;
@@ -35,7 +32,7 @@ export function MatchCount({ boxes, out, copy }: MatchCountProps) {
         <span className={classes['left']}>{left}</span>/{total}
       </span>
       <span className={classes['unseen']}>
-        {fillSlots(copy.counted, { left, total })}
+        {fillSlots(spoken, { left, total })}
       </span>
     </p>
   );

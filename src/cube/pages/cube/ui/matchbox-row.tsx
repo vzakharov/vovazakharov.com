@@ -1,15 +1,11 @@
 import { cx } from '@/kernel/shared/lib/class-names';
 
-import type { Matchbox } from '@/cube/shared/backend-protocol';
-
 import { keyed, slotKeyAt, SLOTS } from '../lib/slots';
 import { MatchboxLabel } from './matchbox-label';
 import classes from './matchboxes.module.scss';
-import type { WithBoxOut } from './use-matchboxes';
+import type { WithBoxes } from './use-matchboxes';
 
-type MatchboxRowProps = WithBoxOut & {
-  /** The player's matchboxes, in the order they found them. */
-  boxes: readonly Matchbox[];
+type MatchboxRowProps = WithBoxes & {
   /** How many times a key was pressed for one, each showing the row anew. */
   presses: number;
 };
