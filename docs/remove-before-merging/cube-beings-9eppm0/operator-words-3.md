@@ -257,3 +257,8 @@ On the portals, once they led somewhere on that page:
 Of a picture of that page's map, the box in its corner covering two rooms:
 
 > the legend part could be smaller
+
+Of the words in that box:
+
+> not quite understand what "x coming, y waiting" means; looked like all were
+> coming
