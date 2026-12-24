@@ -176,10 +176,6 @@ await rehearsed(async ({ hurry, player }) => {
 
   await goHome();
   await owedOn(page, 1);
-  await shoot('owed');
-  // The picture may have taken all the time there was to go back.
-  const isTaken = (await taxes(page)).length > 0;
-  assert.equal(isTaken, false, 'the picture took longer than the tax waits');
   await page.press('KeyB');
   await forgiven(page, 'the tag');
   await once(async () => isOn(FAR), 'The walk never went on where it was');
@@ -194,4 +190,12 @@ await rehearsed(async ({ hurry, player }) => {
   await taxedFor(page, HOME, 1, 1);
   await page.evaluate(HOLDS_TAG, z.unknown(), { awaitPromise: true });
   await shoot('tag');
+
+  // Last, since a slow machine may take all the time there is to go back for it.
+  await page.evaluate(
+    `document.getAnimations().forEach((each) => each.play()); history.back()`,
+    z.unknown(),
+  );
+  await owedOn(page, 4);
+  await shoot('owed');
 });

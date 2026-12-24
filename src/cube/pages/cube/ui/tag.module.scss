@@ -64,12 +64,12 @@
     &:disabled {
       opacity: 0.5;
     }
-  }
 
-  svg {
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
+    svg {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+    }
   }
 
   kbd {
