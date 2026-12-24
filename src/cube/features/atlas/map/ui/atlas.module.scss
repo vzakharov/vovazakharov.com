@@ -72,26 +72,31 @@
   @extend %button;
 }
 
-// The whole floor's scale and its controls, one over the other where there is
-// no room for both abreast. A pan goes through between them.
+// The whole floor's scale over its controls, on the right: the walk counts the
+// player's matches in the left corner, and both stand above those where the
+// controls reach as far. A pan goes through beside them.
 .bar {
   position: fixed;
   right: 12px;
   bottom: 12px;
   left: 12px;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: flex-end;
-  justify-content: space-between;
   gap: 8px;
   pointer-events: none;
+
+  @media (width < 540px) {
+    bottom: 48px;
+  }
 }
 
 // The whole floor's zoom and centre.
 .steers {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  margin-left: auto;
+  justify-content: flex-end;
   pointer-events: auto;
 }
 
@@ -100,6 +105,11 @@
 
   position: static;
   min-width: 36px;
+  white-space: nowrap;
+
+  @media (width < 540px) {
+    padding-inline: 8px;
+  }
 
   // A switch that is on: centre while the view follows the player.
   &[aria-pressed='true'] {
@@ -141,6 +151,6 @@
 .foot {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 8px;
 }
