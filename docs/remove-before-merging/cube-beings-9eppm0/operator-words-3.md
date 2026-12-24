@@ -109,3 +109,21 @@ to put it away":
 
 > btw -- here 2 is shown as a key (which I think helps), while the others (Space
 > and V) are just inline
+
+## 24 December, a camera on one's rooms
+
+On the live picture out of a room, a figure drawn by the far wall of the room in
+front of it, looking back:
+
+> let's try (currently under a flag, to be able to revert) show the rooms from
+> the outside, as if shot from this point, with a slightly wider angle? imagine
+> a cctv placed there. this will allow us to see both the room itself and its
+> surroundings, in a way. having a "rec" label and slight artefacts (as in
+> actual cctv footage) is a bonus.
+>
+> actually placing a camera in the spot where it is "shooting" from is a double
+> bonus.
+>
+> (any purchased rooms are bound to have an empty room in front of them, if I
+> understand correctly, so picking a place for the camera should be
+> deterministically simple -- might be mistaken though)
