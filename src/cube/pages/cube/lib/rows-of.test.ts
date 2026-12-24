@@ -1,15 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { calledAs, rowsOf } from './room-called';
-
-describe('calledAs', () => {
-  it('is the number in figures, or said aloud', () => {
-    const room = { n: 2, x: 1n, y: 1n };
-    assert.equal(calledAs(room), '#3');
-    assert.equal(calledAs(room, 'words'), 'baf');
-  });
-});
+import { rowsOf } from './rows-of';
 
 describe('rowsOf', () => {
   it('leaves a short name in one row', () => {
@@ -21,14 +13,6 @@ describe('rowsOf', () => {
       'ROOM COKFAK-ZUXXUG-',
       'YEQTUQ-REPNAR-',
       'ZEMZID-CAHTIW',
-    ]);
-  });
-
-  it('breaks the longest number evenly', () => {
-    assert.deepEqual(rowsOf(`ROOM #${'7'.repeat(39)}`), [
-      `ROOM #${'7'.repeat(9)}`,
-      '7'.repeat(15),
-      '7'.repeat(15),
     ]);
   });
 });

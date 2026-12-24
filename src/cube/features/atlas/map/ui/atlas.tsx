@@ -234,12 +234,7 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
             {copy.close}
           </button>
           <div className={classes['bar']}>
-            <div className={classes['foot']}>
-              {secondsAPixel !== null && (
-                <ScaleBar {...{ secondsAPixel }} label={copy.scale} />
-              )}
-              {forgetful && <p className={classes['note']}>{copy.forgetful}</p>}
-            </div>
+            {forgetful && <p className={classes['note']}>{copy.forgetful}</p>}
             <div className={classes['steers']}>
               {STEERS.map((how) => (
                 <button
@@ -254,6 +249,9 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
                 </button>
               ))}
             </div>
+            {secondsAPixel !== null && (
+              <ScaleBar {...{ secondsAPixel }} label={copy.scale} />
+            )}
           </div>
         </dialog>
       )}

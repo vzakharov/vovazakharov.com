@@ -1,5 +1,6 @@
 import type { Glyph } from '@/cube/shared/lettering';
 import {
+  calledAs,
   type Facet,
   isSold,
   type Lots,
@@ -18,7 +19,7 @@ import { formatCubles } from '../lib/figures';
 import type { Scenery } from '../lib/mesh';
 import { signOf } from '../lib/palette';
 import { shownId } from '../lib/public-id';
-import { calledAs, rowsOf } from '../lib/room-called';
+import { rowsOf } from '../lib/rows-of';
 import { letteredBoard } from './board-canvas';
 import type { Boards } from './board-textures';
 

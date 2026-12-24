@@ -7,6 +7,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { WithKey, WithOnClose } from '@/kernel/shared/typings';
 
 import {
+  calledAs,
   type Holdings,
   type InRoomOf,
   type Lots,
@@ -20,7 +21,6 @@ import { RoomMap } from '@/cube/features/atlas';
 
 import type COPY from '../config/messages/en.json';
 import { backIn } from '../lib/rising';
-import { calledAs } from '../lib/room-called';
 import { type Taken, takeOf } from '../lib/room-take';
 import type { Start } from '../lib/start';
 import { cover } from './covered';

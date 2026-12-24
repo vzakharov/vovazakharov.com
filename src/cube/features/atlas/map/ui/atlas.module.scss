@@ -72,9 +72,9 @@
   @extend %button;
 }
 
-// The whole floor's scale over its controls, on the right: the walk counts the
-// player's matches in the left corner, and both stand above those where the
-// controls reach as far. A pan goes through beside them.
+// The whole floor's controls and its scale under them, both to the right: the
+// left corner is where the walk counts the matches, which only the scale is
+// narrow enough to stand beside on a phone. A pan goes through between them.
 .bar {
   position: fixed;
   right: 12px;
@@ -85,10 +85,6 @@
   align-items: flex-end;
   gap: 8px;
   pointer-events: none;
-
-  @media (width < 540px) {
-    bottom: 48px;
-  }
 }
 
 // The whole floor's zoom and centre.
@@ -98,6 +94,10 @@
   gap: 6px;
   justify-content: flex-end;
   pointer-events: auto;
+
+  @media (width < 380px) {
+    gap: 4px;
+  }
 }
 
 .steer {
@@ -109,6 +109,11 @@
 
   @media (width < 540px) {
     padding-inline: 8px;
+  }
+
+  @media (width < 380px) {
+    padding-inline: 6px;
+    font-size: 13px;
   }
 
   // A switch that is on: centre while the view follows the player.
@@ -145,12 +150,4 @@
     border-radius: 4px;
     font-size: 13px;
   }
-}
-
-// The whole floor's scale, over what is said of the map.
-.foot {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
 }

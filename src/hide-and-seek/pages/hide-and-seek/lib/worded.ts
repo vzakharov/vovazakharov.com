@@ -1,4 +1,4 @@
-import { type Room, roomNumber } from '@/cube/entities/world';
+import { calledAs, type Room } from '@/cube/entities/world';
 
 /** `message` with each of its `{places}` filled from `values`. */
 export const filled = (
@@ -13,8 +13,8 @@ export const filled = (
 export const clock = (seconds: number): string =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
-/** The number and the floor `room` is called by in the game. */
+/** What `room` is called in the game, and its floor. */
 export const calledBy = (room: Room) => ({
-  room: roomNumber(room).toLocaleString('en'),
+  room: calledAs(room),
   floor: room.n,
 });

@@ -17,7 +17,7 @@
     "hunting": "{count} hunting",
     "hiding": "{count} hiding",
     "elsewhere": "{count} on another floor",
-    "room": "Room #{room}, floor {floor}"
+    "room": "Room {room}, floor {floor}"
   },
   "hands": {
     "strike": "Strike a match ({count} left)",
@@ -49,7 +49,7 @@
   "dials": {
     "pack": "Revenants: {count}",
     "matchbox": "Matches: {count}",
-    "from": "You started in room #{room}, floor {floor}",
+    "from": "You started in room {room}, floor {floor}",
     "floor": "Floor {floor}",
     "floors": "Floor",
     "another": "Another room"

@@ -8,7 +8,7 @@
  */
 import { readFileSync } from 'node:fs';
 
-import { type Room, roomAt, roomKey, roomNumber } from '@/cube/entities/world';
+import { calledAs, type Room, roomAt, roomKey } from '@/cube/entities/world';
 
 import { endOf, type Life, sampled } from '@/cube-backend/features/beings';
 
@@ -36,7 +36,7 @@ const startedAt = round.movesFrom + round.waited * TICK_MS;
 
 /** `room` as the page names it, and as the code does. */
 const named = (room: Room): string =>
-  `#${roomNumber(room).toLocaleString('en')} on ${room.n} (${roomKey(room)})`;
+  `${calledAs(room)} on ${room.n} (${roomKey(room)})`;
 
 /** Seconds longer than which a being is only waiting for its player to move. */
 const LONG = 3600;

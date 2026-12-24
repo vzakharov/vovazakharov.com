@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { DEEPEST_FLOOR } from './maze';
 import type { Room } from './room';
-import { roomNumber } from './room-number';
+import { calledAs, roomNumber } from './room-number';
 import { parent } from './rooms';
 
 /** Every room of floor `n`, in the order of their numbers. */
@@ -50,5 +50,12 @@ describe('roomNumber', () => {
       roomNumber({ n: DEEPEST_FLOOR, x: last, y: 0n }),
       4n ** BigInt(DEEPEST_FLOOR - 1),
     );
+  });
+});
+
+describe('calledAs', () => {
+  it('is the number in figures up to 9999, and said aloud past it', () => {
+    const rooms = numbered(8).slice(9998, 10_000);
+    assert.deepEqual(rooms.map((room) => calledAs(room)), ['#9999', 'bahbab']);
   });
 });

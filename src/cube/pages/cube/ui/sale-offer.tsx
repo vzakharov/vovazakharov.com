@@ -8,11 +8,10 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import type { WithOnClose } from '@/kernel/shared/typings';
 
 import { ROOM_HEIGHT } from '@/cube/shared/lib/room-shape';
-import { isSold, priceOf, type Signed } from '@/cube/entities/world';
+import { calledAs, isSold, priceOf, type Signed } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
 import { formatLength, type Priced } from '../lib/figures';
-import { calledAs } from '../lib/room-called';
 import { Cubles } from './cubles-mark';
 import type { Asking } from './use-asked';
 

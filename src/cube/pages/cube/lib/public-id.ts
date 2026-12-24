@@ -1,6 +1,5 @@
 import { base64urlBytes } from '@/cube/shared/backend-protocol';
-
-import { sayable, SYLLABLES } from './sayable';
+import { sayable, SYLLABLES } from '@/cube/shared/sayable';
 
 const NAME_SYLLABLES = 3;
 

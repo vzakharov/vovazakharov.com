@@ -1,4 +1,5 @@
 import { roomsAcross } from '@/cube/shared/lib/room-shape';
+import { sayable } from '@/cube/shared/sayable';
 
 import type { Room } from './room';
 
@@ -21,4 +22,17 @@ export function roomNumber({ n, ...room }: Room): bigint {
     [x, y] = [y, x];
   }
   return before + 1n;
+}
+
+/** The highest number a room is called by in figures. */
+const LAST_IN_FIGURES = 9999n;
+
+/**
+ * What `room` is called on its floor, where no two are called alike: its
+ * `roomNumber`, in figures as far as `LAST_IN_FIGURES`, `#238`, and said aloud
+ * past it, `bahbab`.
+ */
+export function calledAs(room: Room): string {
+  const number = roomNumber(room);
+  return number > LAST_IN_FIGURES ? sayable(number) : `#${number}`;
 }

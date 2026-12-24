@@ -331,10 +331,9 @@ words of 24 December are the lead's own.
 - His notes after a second evening's play are all in: a match thrown away once
   it has lit something, seconds of flailing on the spot, a lunge one may still
   walk in, the attack as one motion, the walk home after a kill.
-- **Rooms are called by their numbers** (his last word, 24 December), with
-  `NEXT_PUBLIC_CUBE_ROOMS=words` for the words phones spell their names with.
-  The preview bakes no ledger into its build, so its world is its server's
-  alone.
+- **Rooms are called by their numbers up to 9999**, and by those said aloud past
+  it (his last word, 24 December), in the small game too: `calledAs`. The
+  preview bakes no ledger into its build, so its world is its server's alone.
 - **The rehearsal**: `pnpm rehearse:cube` plays the match, the fire, the run
   through portals, the shower, the hunt and the kill in a browser against a
   local Worker, awake and with the tab shut; its frames are in
