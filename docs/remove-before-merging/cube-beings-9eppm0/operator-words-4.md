@@ -22,3 +22,5 @@ While the rename was being checked:
 > can we ship what we have now, after the changes, to preview?
 
 > it seems I can no longer open a door with E when the (big) map is open
+
+> and, as we're talking about terminology anyway, does "Arson" fit as a tag?
