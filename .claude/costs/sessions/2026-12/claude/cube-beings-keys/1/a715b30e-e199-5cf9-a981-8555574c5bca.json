@@ -1,0 +1,185 @@
+{
+  "total": {
+    "inputTokens": 190,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 832305,
+    "cacheReadTokens": 25533493,
+    "outputTokens": 162335,
+    "thinkingTokens": 46174,
+    "responses": 100,
+    "costUsd": 15.012598600000004
+  },
+  "estimate": {
+    "at": "2026-12-24T04:02:20.287Z",
+    "subjectLine": "feat: firing, taking on the move, and matchboxes in the hands",
+    "parts": [
+      {
+        "hours": 14.0,
+        "grade": "senior",
+        "role": "gameplay-programmer",
+        "comment": "Input, state machines of the hands and their edge cases across server answers need someone who has tuned game feel; each cut-short path has to be thought through and tested."
+      },
+      {
+        "hours": 5.0,
+        "grade": "senior",
+        "role": "technical-artist",
+        "comment": "Posing two procedural hands, a turning box and a sliding drawer on a moving body, and judging it frame by frame."
+      },
+      {
+        "hours": 5.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "The row, the inventory, touch buttons, copy and shooting scripts are routine React and SCSS."
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-24T03:22:51.591Z",
+    "contextTokens": 275865,
+    "spend": {
+      "inputTokens": 8,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 202114,
+      "cacheReadTokens": 484147,
+      "outputTokens": 6443,
+      "thinkingTokens": 196,
+      "responses": 4,
+      "costUsd": 1.8426334
+    }
+  },
+  "sessionId": "a715b30e-e199-5cf9-a981-8555574c5bca",
+  "branch": "claude/cube-beings-keys",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "You are a builder on a game, `/cube` (`src/cube`, its server in `src/cube-backend`), working for a lead session (`session_016Z4TKmf9KSe3Ceu91VpVF5`). Your branc…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKmx4oea7S7F6W53xFH",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-24T03:21:58.181Z",
+  "lastResponseAt": "2026-12-24T04:45:08.584Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 190,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 832305,
+    "cacheReadTokens": 25533493,
+    "outputTokens": 162335,
+    "thinkingTokens": 46174,
+    "responses": 100,
+    "costUsd": 15.012598600000004
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 190,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 832305,
+      "cacheReadTokens": 25533493,
+      "outputTokens": 162335,
+      "thinkingTokens": 46174,
+      "responses": 100,
+      "costUsd": 15.012598600000004
+    }
+  },
+  "warnings": [],
+  "compactions": [
+    {
+      "at": "2026-12-24T03:29:20.764Z",
+      "trigger": "auto",
+      "compactedFrom": 354963,
+      "summaryChars": 20319,
+      "reorientation": {
+        "endedBy": null,
+        "endedOn": null,
+        "endedAt": null,
+        "contextTokens": null,
+        "spend": {
+          "inputTokens": 65,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 282207,
+          "cacheReadTokens": 9362911,
+          "outputTokens": 74225,
+          "thinkingTokens": 14997,
+          "responses": 35,
+          "costUsd": 5.614998199999999
+        }
+      },
+      "rereads": {
+        "calls": 15,
+        "byTool": {
+          "Read": 15
+        },
+        "estimatedTokens": 59826,
+        "estimatedUsd": 0.8650707999999998
+      },
+      "billedUsd": null
+    },
+    {
+      "at": "2026-12-24T04:08:24.852Z",
+      "trigger": "auto",
+      "compactedFrom": 352221,
+      "summaryChars": 18570,
+      "reorientation": {
+        "endedBy": "end_turn",
+        "endedOn": null,
+        "endedAt": "2026-12-24T04:44:56.453Z",
+        "contextTokens": 325608,
+        "spend": {
+          "inputTokens": 96,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 260481,
+          "cacheReadTokens": 12541183,
+          "outputTokens": 41969,
+          "thinkingTokens": 7946,
+          "responses": 51,
+          "costUsd": 5.431848600000002
+        }
+      },
+      "rereads": {
+        "calls": 3,
+        "byTool": {
+          "Read": 3
+        },
+        "estimatedTokens": 16672,
+        "estimatedUsd": 0.2977354
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 0,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".ts": 33998,
+    ".md": 1351,
+    ".yml": 72,
+    ".prettierignore": 1,
+    ".jsonc": 2,
+    ".html": 501,
+    ".json": 1022,
+    ".yaml": 361,
+    ".sh": 93,
+    ".sql": 99,
+    ".js": 18,
+    ".wgsl": 52,
+    ".scss": 633,
+    ".tsx": 999
+  }
+}
