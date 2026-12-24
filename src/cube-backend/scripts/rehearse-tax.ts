@@ -42,12 +42,18 @@ const [HOME, FAR] = [placeOn(20), placeOn(30)];
 const taxes = async (page: PlayerPage): Promise<number[]> =>
   (await newsOf(page, 'taxed')).map(({ price }) => price);
 
-/** Whether `page` shows the tag of a tax. */
-const isTagged = async (page: PlayerPage): Promise<boolean> =>
-  page.evaluate(
-    `[...document.querySelectorAll('p')].some(({ textContent }) => textContent.startsWith('Teleportation tax'))`,
-    z.boolean(),
-  );
+/** Page source for whether the tag of a tax is up. */
+const TAGGED = `[...document.querySelectorAll('p')].some(({ textContent }) => textContent.startsWith('Teleportation tax'))`;
+
+/**
+ * Has the page note by itself that the tag of a tax came up, as `window.tagged`:
+ * it stays for seconds, which a slow machine takes between two questions.
+ */
+const NOTES_TAG = `(() => {
+  const note = () => { window.tagged ||= ${TAGGED}; };
+  note();
+  new MutationObserver(note).observe(document.body, { childList: true, subtree: true });
+})()`;
 
 /** Stops the tag of a tax and what falls under it when both are up: a slow machine takes its picture long after. */
 const HOLDS_TAG = `new Promise((done) => {
@@ -100,12 +106,22 @@ await rehearsed(async ({ hurry, player }) => {
   assert.deepEqual(await taxes(page), [], 'the first place ever is free');
 
   await page.standAt(FAR);
+  await page.evaluate(NOTES_TAG, z.unknown());
   await taxedFor(page, FAR, 1, 0);
-  await once(async () => isTagged(page), 'The tax was never shown');
-  await once(async () => !(await isTagged(page)), 'The tag never went');
+  const answers = async (question: string): Promise<boolean> =>
+    page.evaluate(question, z.boolean());
+  await once(async () => answers('window.tagged'), 'The tax was never shown');
+  await once(async () => answers(`!${TAGGED}`), 'The tag never went');
 
-  await page.evaluate('location.reload()', z.unknown());
+  await page.evaluate('window.isLeft = true; location.reload()', z.unknown());
   await sleep(1000);
+  await once(
+    async () =>
+      answers(
+        `window.isLeft === undefined && document.readyState === 'complete'`,
+      ),
+    'The page never loaded again',
+  );
   await page.shown();
   await settled();
   assert.deepEqual(await taxes(page), [], 'loading the page again is free');
