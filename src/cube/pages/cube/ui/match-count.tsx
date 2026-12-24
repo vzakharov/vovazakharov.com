@@ -5,12 +5,12 @@ import classes from './match-count.module.scss';
 import type { WithBoxes } from './use-matchboxes';
 
 type MatchCountProps = WithBoxes & {
-  /** The count for a screen reader, `{left}` and `{total}` in it. */
-  spoken: string;
+  /** `counted` is the count for a screen reader, `{left}` and `{total}` in it. */
+  copy: { counted: string };
 };
 
 /** The matches in the box in the hands, over all the player has, as a shooter tells rounds. */
-export function MatchCount({ boxes, out, spoken }: MatchCountProps) {
+export function MatchCount({ boxes, out, copy }: MatchCountProps) {
   const count = matchesLeft(boxes, out);
   if (count === null) return null;
   const { left, total } = count;
@@ -32,7 +32,7 @@ export function MatchCount({ boxes, out, spoken }: MatchCountProps) {
         <span className={classes['left']}>{left}</span>/{total}
       </span>
       <span className={classes['unseen']}>
-        {fillSlots(spoken, { left, total })}
+        {fillSlots(copy.counted, { left, total })}
       </span>
     </p>
   );

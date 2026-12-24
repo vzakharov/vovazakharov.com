@@ -322,7 +322,11 @@ export function CubeCanvas({
         onThanked={world.thanked}
       />
       {isRead && <SpentLine {...pick(offerCopy, 'cubles')} told={toldCopy} />}
-      <Atlas {...{ here, lots, touch }} copy={hints.atlas} />
+      <Atlas {...{ here, lots, touch }} copy={hints.atlas}>
+        {isPlaying && (
+          <MatchCount {...{ boxes, out }} copy={inventoryCopy.matchbox} />
+        )}
+      </Atlas>
       <Hint
         prompt={offer === null && !inventoryOpen ? matches : null}
         tax={isRead ? tax : null}
@@ -341,12 +345,6 @@ export function CubeCanvas({
         {offer === null ? pressHint(hints, { inReach, atDoor: door, way }) : ''}
       </Hint>
       <MatchboxRow {...{ boxes, presses, out }} />
-      {isPlaying && (
-        <MatchCount
-          {...{ boxes, out }}
-          spoken={inventoryCopy.matchbox.counted}
-        />
-      )}
       {touch && isPlaying && out !== null && (
         <HandButtons
           copy={tapped.hands}

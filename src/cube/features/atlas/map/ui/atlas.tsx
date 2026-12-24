@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { pick } from '@/kernel/shared/lib/collections';
+import type { WithChildren } from '@/kernel/shared/typings';
 
 import { installConsole } from '@/cube/shared/console';
 import { WALK_SPEED } from '@/cube/shared/lib/body';
@@ -65,7 +66,8 @@ export type AtlasCopy = {
 };
 
 type AtlasProps = Charting &
-  WithLots & {
+  WithLots &
+  WithChildren & {
     copy: AtlasCopy;
     /** Whether to offer a button for the key a touch screen lacks. */
     touch: boolean;
@@ -73,9 +75,10 @@ type AtlasProps = Charting &
 
 /**
  * The corner map opens from floor 5. M or a press opens the whole floor.
- * The map records what the eye sees every frame, even when hidden.
+ * The map records what the eye sees every frame, even when hidden. `children`
+ * is what the open whole floor takes the place of.
  */
-export function Atlas({ here, lots, copy, touch }: AtlasProps) {
+export function Atlas({ here, lots, copy, touch, children }: AtlasProps) {
   const [showing, setShowing] = useState(false);
   const [whole, setWhole] = useState(false);
   const [forgetful, setForgetful] = useState(false);
@@ -228,7 +231,7 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
           {forgetful && <p className={classes['note']}>{copy.forgetful}</p>}
         </div>
       )}
-      {showing && whole && (
+      {showing && whole ? (
         <dialog open className={classes['whole']} aria-label={copy.whole}>
           <MapCanvas ref={wholeRef} {...handlers.pointer} />
           <button
@@ -243,9 +246,11 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
           <div className={classes['bar']}>
             {forgetful && <p className={classes['note']}>{copy.forgetful}</p>}
             <div className={classes['foot']}>
-              {secondsAPixel !== null && (
-                <ScaleBar {...{ secondsAPixel }} label={copy.scale} />
-              )}
+              <div className={classes['scale']}>
+                {secondsAPixel !== null && (
+                  <ScaleBar {...{ secondsAPixel }} label={copy.scale} />
+                )}
+              </div>
               {STEERS.map((how) => (
                 <button
                   key={how}
@@ -262,6 +267,8 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
             </div>
           </div>
         </dialog>
+      ) : (
+        children
       )}
     </>
   );
