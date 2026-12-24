@@ -26,8 +26,8 @@ import {
 } from '@/cube/entities/world';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 
-import { FROM, once, say } from './lib/rehearsal-cues';
-import { newsOf } from './lib/rehearsal-heard';
+import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
+import { entriesOf, sold } from './lib/rehearsal-heard';
 import {
   eyeBy,
   eyeOut,
@@ -37,13 +37,10 @@ import {
 } from './lib/rehearsal-places';
 import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
 
-import { flag } from '@/kernel/scripts/lib/argv';
-import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
+import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
-const FRAMES = path.resolve(
-  flag('out') ?? path.join(REPO_ROOT, 'tmp/cube/rooms'),
-);
+const FRAMES = framesIn('rooms');
 
 /** When the list is opened over the walk. */
 const LISTED = FROM + 300_000;
@@ -85,9 +82,9 @@ async function lotOn(n: number, across: number): Promise<Signed> {
 
 /** What `page` was last told it holds. */
 async function balanceOf(page: PlayerPage): Promise<number> {
-  const purse = (await newsOf(page, 'entries'))
-    .flatMap(({ entries }) => entries)
-    .findLast(({ about }) => about === 'player');
+  const purse = (await entriesOf(page)).findLast(
+    ({ about }) => about === 'player',
+  );
   assert.ok(purse?.about === 'player');
   return purse.balance;
 }
@@ -132,9 +129,6 @@ const pace = async (page: PlayerPage, ms = 8000): Promise<number> =>
     z.number(),
     { awaitPromise: true },
   );
-
-const isSo = async (page: PlayerPage, expression: string): Promise<boolean> =>
-  page.evaluate(expression, z.boolean());
 
 /** Resolves once no dialog is open. */
 const gone = async (page: PlayerPage): Promise<void> =>
@@ -245,15 +239,7 @@ await rehearsed(async ({ hurry, player }) => {
     await page.drawn(3);
     await page.press('KeyE');
     await page.click('Buy');
-    await once(
-      async () =>
-        (await newsOf(page, 'entries')).some(({ entries }) =>
-          entries.some(
-            (entry) => entry.about === 'room' && entry.room === roomKey(room),
-          ),
-        ),
-      `${roomKey(room)} was never sold`,
-    );
+    await sold(page, roomKey(room));
     say(`bought ${roomKey(room)}`);
     await page.press('Escape');
     await once(

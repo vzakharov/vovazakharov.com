@@ -1,14 +1,15 @@
 /**
  * Lights mannequins floor by floor with the clock running fast, and says what
- * becomes of them: jumps and minutes to the shower, and from there to where it
+ * becomes of them: jumps and minutes to the shower, and from there to where one
  * stands by a player who is offline or stands, or kills one who walks on or
  * runs, the longest a decision took, and how many were still at it when the
- * simulated days ran out. For a player who
- * runs after it to the water, it says how many could have kept behind it by how
- * late they were at its doors, each leading elsewhere once its minute is over.
+ * simulated days ran out. It says too how many a player running after them to
+ * the water could have kept behind, by how late they were at each door, which
+ * leads elsewhere once its minute is over.
  *
- *   pnpm beings:simulate [--floors 6,13,20,30,45,60] [--each 10] [--days 3]
- *                    [--pack 1,3,5,10] [--as offline,stands,walks,runs,owns] [--seed 0] [--dry] [--trace]
+ *   pnpm beings:simulate [--floors 6,9,13,20,30,45,60] [--each 10] [--days 3]
+ *                    [--pack 1,3,5,10] [--as offline,stands,walks,runs,owns]
+ *                    [--seed 0] [--dry] [--trace]
  *
  * One who `owns` the room they lit it in stays there till a minute after it
  * stands outside, then strikes a match and walks out: no death may come before,
@@ -51,9 +52,13 @@ import {
   type Hunted,
   idle,
   middle,
-  said,
+  repeated,
   senses,
+  timing,
 } from './lib/simulated';
+import { isStandingBy } from './lib/standing-by';
+
+import { say } from '@/kernel/scripts/lib/say';
 
 const PLAYERS = ['offline', 'stands', 'walks', 'runs', 'owns'] as const;
 type Player = (typeof PLAYERS)[number];
@@ -116,14 +121,10 @@ function counted(run: Run, was: Life, life: Life): void {
     run.slack = Math.min(run.slack, leadsFor(door, course.starts));
   }
   if (being.state === 'doused') run.doused ??= being.since;
-  const lasts = 1000 * (course.marks.at(-1)?.t ?? 0);
-  // No other course of a revenant takes an hour.
-  if (being.state === 'hunting' && lasts > 3_600_000) {
-    run.stoodBy ??= course.starts;
-  }
+  if (isStandingBy(life)) run.stoodBy ??= course.starts;
   if (values.trace) {
     const at = ((course.starts - run.ignited) / 1000).toFixed(1);
-    said(`${at} ${being.state} ${course.room} ${next.do}`);
+    say(`${at} ${being.state} ${course.room} ${next.do}`);
   }
 }
 
@@ -175,12 +176,7 @@ function ran(floor: number, player: Player, seed: number, days: number): Run {
     owes: idle,
     settle: idle,
   });
-  const timed = <Answer>(act: () => Answer): Answer => {
-    const from = performance.now();
-    const answer = act();
-    run.slowest = Math.max(run.slowest, performance.now() - from);
-    return answer;
-  };
+  const timed = timing(run);
   const tickedAt = (moment: number) => timed(() => beings.tick(moment));
   timed(() => {
     beings.ignite({ room, beat: 0, feet: standsIn(room), by: 'who' }, ignited);
@@ -237,21 +233,21 @@ const minutes = (
   });
 
 const [each, days] = [Number(values.each), Number(values.days)];
-const { pack, seed } = values;
+const { pack } = values;
+const seed = Number(values.seed);
 const floors = values.floors.split(',').map(Number);
-const seeded = Number(seed);
 const asked = new Set(pack === undefined ? values.as.split(',') : []);
 for (const many of pack?.split(',').map(Number) ?? []) {
   for (const floor of floors) {
-    packed({ many, onFloor: floor, each, days, seed: seeded });
+    packed({ many, onFloor: floor, each, days, seed });
   }
 }
 
-said('median (most); minutes of the world, milliseconds of the machine');
+say('median (most); minutes of the world, milliseconds of the machine');
 for (const player of PLAYERS.filter((name) => asked.has(name))) {
   for (const floor of floors) {
-    const runs = Array.from({ length: each }, (_, at) =>
-      ran(floor, player, (seeded + at) * 7919 + floor, days),
+    const runs = repeated({ each, seed }, floor, (from) =>
+      ran(floor, player, from, days),
     );
     const doused = minutes(
       runs,
@@ -269,7 +265,7 @@ for (const player of PLAYERS.filter((name) => asked.has(name))) {
       (run) => run.doused,
       (run) => (isStill ? run.stoodBy : run.killed),
     );
-    said(
+    say(
       [
         `floor ${floor}, ${player}:`,
         `jumps ${middle(runs.map(({ jumps }) => jumps))},`,

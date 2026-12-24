@@ -20,7 +20,7 @@ export type Take = Start & {
   ended: number;
 };
 
-/** The most of either a page lets one ask for. */
+/** The most of either a player may ask for. */
 export const MOST = { pack: 10, matches: 20 } as const;
 
 /** Where everybody is at a moment, down to the room, as one number. */
@@ -216,13 +216,14 @@ export function recorder(start: Start) {
   let ticks = 0;
   let waited: number | null = null;
   let last = IDLE;
+  const stood = (): number => waited ?? ticks;
   return {
     /** The player, who has stood till now, starts. */
     starts: (): void => {
       waited = ticks;
     },
     /** How many ticks the player has stood in wait. */
-    waited: (): number => waited ?? ticks,
+    waited: stood,
     /** The player did `input` at the next tick. */
     did: (input: Input): void => {
       ticks += 1;
@@ -233,7 +234,7 @@ export function recorder(start: Start) {
     /** The round so far, which stands at `moment`. */
     take: (moment: Moment): Take => ({
       ...start,
-      waited: waited ?? ticks,
+      waited: stood(),
       changes: [...changes],
       tickCount: ticks,
       ended: fingerprintOf(moment),

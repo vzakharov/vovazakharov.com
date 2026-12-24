@@ -20,7 +20,7 @@ import {
   TICK_MS,
 } from '@/hide-and-seek/widgets/round';
 
-import { said } from '@/cube-backend/scripts/lib/simulated';
+import { say } from '@/kernel/scripts/lib/say';
 
 /** The round `file` holds. */
 function readFrom(file: string): Take {
@@ -84,19 +84,19 @@ function second({
 
 const film = filmOf(round);
 film.run(Infinity);
-said(
+say(
   `Began in ${named(round.home)} at ${new Date(startedAt).toISOString()}: ${JSON.stringify(round.rules)}`,
 );
 for (const [tick, moment] of film.moments.entries()) {
   const at = ((tick - round.waited) * TICK_MS) / 1000;
   if (Number.isInteger(at) && at >= Number(from) && at <= Number(to))
-    said(second(moment).join('\n'));
+    say(second(moment).join('\n'));
 }
 const last = film.moments.at(-1);
-said(
+say(
   last?.diedAt === null
     ? 'The player was alive at the end'
     : `Caught after ${(((last?.diedAt ?? 0) - startedAt) / 1000).toFixed(1)} s`,
 );
 if (!film.isTrue())
-  said('NOT the round that was played: somebody ended in another room');
+  say('NOT the round that was played: somebody ended in another room');

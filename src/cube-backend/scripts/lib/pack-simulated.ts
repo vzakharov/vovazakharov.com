@@ -7,8 +7,6 @@
  * player with none of them in it, before a match and as it burns: of three
  * spread evenly, 120 degrees.
  */
-import type { Seeded } from '@/kernel/shared/typings';
-
 import { type Location, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 import { BODY_RADIUS, WALK_SPEED } from '@/cube/shared/lib/body';
 import {
@@ -47,14 +45,17 @@ import {
   type Hunted,
   idle,
   middle,
-  said,
+  type Repeated,
+  repeated,
   senses,
+  timing,
 } from './simulated';
 
-type Packed = Seeded & {
+import { say } from '@/kernel/scripts/lib/say';
+
+type Packed = Repeated & {
   many: number;
   onFloor: number;
-  each: number;
   days: number;
 };
 
@@ -190,12 +191,7 @@ function ran(
     owes: idle,
     settle: idle,
   });
-  const timed = <Answer>(act: () => Answer): Answer => {
-    const from = performance.now();
-    const answer = act();
-    told.slowest = Math.max(told.slowest, performance.now() - from);
-    return answer;
-  };
+  const timed = timing(told);
   const tickedAt = (moment: number) => timed(() => beings.tick(moment));
   const near = (now: number, isIt = (_: Life): boolean => true): Location[] =>
     [...lives.values()]
@@ -310,15 +306,13 @@ const middleOf = (runs: readonly Told[], read: (run: Told) => number) =>
 const sum = (numbers: readonly number[]): number =>
   numbers.reduce((all, one) => all + one, 0);
 
-/** Runs `each` packs of `many` on `floor` and says what came of them, of a player in a room of their own and of one in anyone's. */
+/** Runs the packs `asked` for and says what came of them, for a player in anyone's room and for one in their own. */
 export function packed(asked: Packed): void {
-  const { many, onFloor, each, seed } = asked;
+  const { many, onFloor, each } = asked;
   for (const isOwner of [false, true]) {
-    const runs = Array.from({ length: each }, (_, at) =>
-      ran(asked, (seed + at) * 7919 + onFloor, isOwner),
-    );
+    const runs = repeated(asked, onFloor, (seed) => ran(asked, seed, isOwner));
     const stood = runs.filter(({ stoodBy }) => stoodBy !== null);
-    said(
+    say(
       [
         `floor ${onFloor}, ${many} after one who ${isOwner ? 'owns the room' : 'stands'}:`,
         `all put out ${runs.filter(({ doused }) => doused === many).length}, all stood by ${stood.length}, killed ${runs.filter(({ killed }) => killed !== null).length} of ${each};`,

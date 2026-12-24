@@ -13,24 +13,17 @@ import { z } from 'zod';
 import type { Location } from '@/cube/shared/backend-protocol';
 import { HALF_LOOK } from '@/cube/shared/lib/body';
 import { shortTurn } from '@/cube/shared/lib/turn';
-import {
-  decodeAddress,
-  maze,
-  mazeDoored,
-  planted,
-  roomAt,
-  roomKey,
-  seenFrom,
-} from '@/cube/entities/world';
+import { decodeAddress, planted, roomAt } from '@/cube/entities/world';
 
 import { type Life, sampled } from '@/cube-backend/features/beings';
 
-import { FROM, once, say } from './lib/rehearsal-cues';
+import { FROM, once } from './lib/rehearsal-cues';
 import { newsOf } from './lib/rehearsal-heard';
-import { eyeOn, openestOn } from './lib/rehearsal-places';
+import { eyeOn, inSightOf, openestOn } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
 import {
   FLOOR,
+  heldUp,
   ignited,
   lit,
   minuteOn,
@@ -39,6 +32,7 @@ import {
   stageOf,
 } from './lib/rehearsal-stage';
 
+import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
 /** How near a revenant's way the player's look has to come, in radians. */
@@ -57,11 +51,7 @@ await rehearsed(async (rig) => {
   await ignited(stage, page, 2);
 
   const room = openestOn(FLOOR, 40);
-  const seen = new Set(
-    seenFrom(room, 24, mazeDoored(maze(planted.seed))).map((one) =>
-      roomKey(one),
-    ),
-  );
+  const seen = inSightOf(room, 24);
   const isShown = ({ room: key }: Location): boolean => seen.has(key);
   const pose = eyeOn(room, 0.5, 0.5, [1, 0.25, 0.7]);
   await hurry(worldNow(), 0);
@@ -148,15 +138,7 @@ await rehearsed(async (rig) => {
   }
 
   // The match, held up by one who does not stir.
-  await page.press('Digit1');
-  await once(
-    async () =>
-      page.evaluate(
-        `document.body.innerText.includes('to light a match')`,
-        z.boolean(),
-      ),
-    'No match was ever held up',
-  );
+  await heldUp(page);
   await faced(nearest);
   await page.press('Space');
   const struck = worldNow();

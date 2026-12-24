@@ -20,6 +20,7 @@ import {
 } from '@/cube/features/happenings';
 
 import { beingsOf, type Lit, sensed } from '@/cube-backend/features/beings';
+import { chances } from '@/cube-backend/features/simulated-player';
 
 import { openable, roomsAt } from './address';
 import { litFrom } from './fire-run';
@@ -27,15 +28,6 @@ import { searched } from './search';
 
 const NOW = Date.UTC(2026, 11, 24, 12);
 const senses = sensed(showerIn, SHOWER_FLOOR);
-
-/** A small generator, so that a search can be made again. */
-function chances(seed: number): () => number {
-  let state = seed;
-  return () => {
-    state = (state * 1_103_515_245 + 12_345) % 2 ** 31;
-    return state / 2 ** 31;
-  };
-}
 
 /** A search on a clock that moves by a millisecond each time it is read, so it goes the same on any machine. */
 async function looked(passed: readonly string[] = [], lastsMs = 900_000) {

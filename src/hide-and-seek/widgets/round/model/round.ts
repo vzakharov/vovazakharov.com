@@ -40,7 +40,6 @@ import { type Body, strode } from './stride';
 
 const senses = sensed(showerIn, SHOWER_FLOOR);
 
-/** Milliseconds a tick takes. */
 export const TICK_MS = 10;
 /** Milliseconds the revenants are given to come before the player can move. */
 const SETTLES_MS = 150_000;
@@ -108,12 +107,13 @@ export function lookout(): (from: Room) => {
 /** A round from `start`, its player in the middle of `home` and its revenants yet to come to them, as `settle` has them do. */
 export function roundFrom(start: Start): Round {
   const { home, rules, seed, movesFrom } = start;
+  const begins = movesFrom - SETTLES_MS;
   const { eyeAbove, scale, u, v } = standsIn(home);
   const level = levelAbout(home);
   const yaw = outlookOf(level, level.spotOf(home, u, v));
   let is: Moment = {
     pose: { ...home, u, v, yaw, elevation: 0, eyeAbove, scale },
-    epochMs: movesFrom - SETTLES_MS,
+    epochMs: begins,
     door: null,
     lives: [],
     pushed: [],
@@ -129,13 +129,10 @@ export function roundFrom(start: Start): Round {
   });
   const seenAt = lookout();
   const lives = new Map(
-    packAbout(
-      home,
-      whereabouts(),
-      rules,
-      chances(seed),
-      movesFrom - SETTLES_MS,
-    ).map((life) => [life.id, life]),
+    packAbout(home, whereabouts(), rules, chances(seed), begins).map((life) => [
+      life.id,
+      life,
+    ]),
   );
   const accounts = new Set([...lives.values()].map(({ by }) => by));
   const pushed = new Map<string, NonNullable<Being['doors']>>();

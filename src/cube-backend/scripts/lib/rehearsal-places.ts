@@ -16,6 +16,7 @@ import {
   type Room,
   roomBeyond,
   roomKey,
+  seenFrom,
   type Setting,
   settingOf,
   type Signed,
@@ -50,20 +51,6 @@ export async function settingsOf(
   return rooms.map((room) => settingOf(walls, roomTraits, room, holeOf(room)));
 }
 
-/** The first room for sale in a corner of floor `n`, `across` a side, at the world's birth, and its sign. */
-export async function forSaleOn(n: number, across: number): Promise<Signed> {
-  const rooms = cornerOf(n, across);
-  const isEnd = endsOf(
-    await holesOf(planted, [...rooms, ...rooms.map((room) => parent(room))]),
-  );
-  const lots = { sold: new Map(), viewer: null };
-  for (const room of rooms) {
-    const sign = lotSign(walls, lots, room, isEnd);
-    if (sign !== null) return { room, sign };
-  }
-  throw new Error('No room searched is for sale');
-}
-
 /** The room open to the most of those round it in a corner of floor `n`, `across` a side. */
 export function openestOn(n: number, across: number): Room {
   const openings = (room: Room) =>
@@ -74,6 +61,10 @@ export function openestOn(n: number, across: number): Room {
   if (room === undefined) throw new Error('No room was searched');
   return room;
 }
+
+/** The rooms an eye in `room` sees into, no farther than `reach`, by key. */
+export const inSightOf = (room: Room, reach: number): ReadonlySet<string> =>
+  new Set(seenFrom(room, reach, walls).map((one) => roomKey(one)));
 
 /** The `skip`th of `settings` that `find` finds anything in, and what it finds. */
 export function nthIn<Found>(
@@ -91,10 +82,15 @@ export function nthIn<Found>(
   return nth;
 }
 
+/** The ends `lotSign` asks of `rooms`, at the world's birth. */
+const endsAmong = async (rooms: readonly Room[]) =>
+  endsOf(
+    await holesOf(planted, [...rooms, ...rooms.map((room) => parent(room))]),
+  );
+
 /** The rooms for sale among `rooms`, all of one floor, at the world's birth, with their signs. */
 export async function forSaleAmong(rooms: readonly Room[]): Promise<Signed[]> {
-  const over = rooms.map(({ n, x, y }) => ({ n: n - 1, x: x / 2n, y: y / 2n }));
-  const isEnd = endsOf(await holesOf(planted, [...rooms, ...over]));
+  const isEnd = await endsAmong(rooms);
   const unsold = { sold: new Map(), viewer: null };
   return rooms.flatMap((room) => {
     const sign = lotSign(walls, unsold, room, isEnd);
@@ -102,13 +98,19 @@ export async function forSaleAmong(rooms: readonly Room[]): Promise<Signed[]> {
   });
 }
 
+/** The first room for sale in a corner of floor `n`, `across` a side, at the world's birth, and its sign. */
+export async function forSaleOn(n: number, across: number): Promise<Signed> {
+  const [first] = await forSaleAmong(cornerOf(n, across));
+  if (first === undefined) throw new Error('No room searched is for sale');
+  return first;
+}
+
 /** A room that goes on sale to whoever bought that of `lot`, one step from it; null where none does. */
 export async function moreBeside(lot: Signed): Promise<Signed | null> {
   const beside = STEPS.filter((step) => opens(walls, lot.room, step)).map(
     (step) => stepped(lot.room, step),
   );
-  const over = beside.map((room) => parent(room));
-  const isEnd = endsOf(await holesOf(planted, [...beside, ...over]));
+  const isEnd = await endsAmong(beside);
   const owner = 'them';
   const sold = new Map([[roomKey(lot.room), { mount: lot.sign, owner }]]);
   for (const room of beside) {
@@ -130,6 +132,16 @@ export function eyeOn(room: Room, u: number, v: number, target: Vec3): Pose {
     yaw: Math.atan2(dv, du),
     elevation: Math.atan2(target[1] - EYE_HEIGHT, Math.hypot(du, dv)),
   };
+}
+
+/** An eye in `room`, `back` behind its middle, looking into `next`, a room beside it. */
+export function eyeToward(room: Room, next: Room, back = 0): Pose {
+  const [east, south] = [Number(next.x - room.x), Number(next.y - room.y)];
+  return eyeOn(room, 0.5 - back * east, 0.5 - back * south, [
+    0.5 + east,
+    0.9 * EYE_HEIGHT,
+    0.5 + south,
+  ]);
 }
 
 /** An eye `away` from `target`, on the side of the room's middle. */

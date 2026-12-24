@@ -18,23 +18,24 @@
  */
 import assert from 'node:assert/strict';
 
-import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { type Facing, type Room, roomAt, roomKey } from '@/cube/entities/world';
 
-import { FROM, once, say } from './lib/rehearsal-cues';
-import { beingSeenBy, newsOf } from './lib/rehearsal-heard';
-import { eyeBefore, eyeBy, eyeOn, walkFrom } from './lib/rehearsal-places';
-import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
-import {
-  courseEnd,
-  isStandingBy,
-  lit,
-  minuteOn,
-  onTo,
-  SLOWLY,
-  stageOf,
-} from './lib/rehearsal-stage';
+import { endOf } from '@/cube-backend/features/beings';
 
+import { FROM, once } from './lib/rehearsal-cues';
+import { beingSeenBy, newsOf } from './lib/rehearsal-heard';
+import {
+  eyeBefore,
+  eyeBy,
+  eyeOn,
+  eyeToward,
+  walkFrom,
+} from './lib/rehearsal-places';
+import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
+import { lit, minuteOn, onTo, SLOWLY, stageOf } from './lib/rehearsal-stage';
+import { isStandingBy } from './lib/standing-by';
+
+import { say } from '@/kernel/scripts/lib/say';
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
 /** Has whoever stands on `page` step back, until the being that stands by them lunges. */
@@ -61,7 +62,7 @@ await rehearsed(async (rig) => {
   assert.ok(leaving && next?.do === 'through');
   const { room, isEast, toward } = next.door;
   const door: Facing = { ...roomAt(room), isEast, toward };
-  const through = courseEnd(leaving);
+  const through = endOf(leaving.plan.course);
   say(`through ${room}, ${((through - began) / 1000).toFixed(1)} s after`);
   await hurry(Math.max(worldNow(), through - 3000), 0);
   await page.standAt(eyeBefore(door, 0.42));
@@ -81,8 +82,8 @@ await rehearsed(async (rig) => {
   // Onto the shower floor, and out.
   const bathing = await onTo(rig, ({ plan }) => plan.next.do === 'douse');
   assert.ok(bathing);
-  const wet = courseEnd(bathing);
   const { course } = bathing.plan;
+  const wet = endOf(course);
   const last = course.marks.at(-1);
   assert.ok(last);
   const { n, x, y } = roomAt(course.room);
@@ -110,11 +111,7 @@ await rehearsed(async (rig) => {
   const [stands, watches] = [way.at(-1), way.at(-2)];
   assert.ok(stands !== undefined && watches !== undefined);
   await hurry(worldNow(), 0);
-  const spot = eyeOn(stands, 0.5, 0.5, [
-    0.5 + Number(watches.x - stands.x),
-    0.9 * EYE_HEIGHT,
-    0.5 + Number(watches.y - stands.y),
-  ]);
+  const spot = eyeToward(stands, watches);
   await page.standAt(spot);
   const other = await rig.player();
   await other.standAt(eyeOn(watches, 0.2, 0.2, [0.7, 0.2, 0.7]));
@@ -173,7 +170,7 @@ await rehearsed(async (rig) => {
   const homing = await onTo(rig, ({ plan }) => plan.next.do === 'stand');
   const stood = homing?.home.stood;
   assert.ok(homing && stood);
-  const back = courseEnd(homing);
+  const back = endOf(homing.plan.course);
   say(`home ${((back - had) / 60_000).toFixed(1)} min after the kill`);
   await hurry(Math.max(worldNow(), back - 1500), 0);
   await other.standAt(eyeBy(roomAt(stood.room), [stood.u, 0.23, stood.v], 0.5));

@@ -7,6 +7,7 @@ import {
   farSideOf,
   type Find,
   type InRoomOf,
+  isRoom,
   isSameWall,
   type Left,
   PORTALS,
@@ -24,6 +25,8 @@ import {
   mannequinFeet,
   SHOWER_FLOOR,
 } from '@/cube/features/happenings';
+
+import { anyRoom } from '@/cube-backend/features/simulated-player';
 
 import { litFrom, type Run, runOf, type Senses, type Stood } from './fire-run';
 import { standBefore } from './stand';
@@ -74,13 +77,6 @@ function shuffled<Thing>(things: readonly Thing[], random: () => number) {
     .map(({ thing }) => thing);
 }
 
-/** A room of floor `n`, any of them as likely. */
-function roomOn(n: number, random: () => number): Room {
-  const across = 2 ** (n - 1);
-  const drawn = () => BigInt(Math.floor(random() * across));
-  return { n, x: drawn(), y: drawn() };
-}
-
 /** Whether `wall`'s portal leads to the showers in any of `MINUTES` at `now`. */
 const leadsToWater = ({ rolled }: Senses, wall: DoorWall, now: number) =>
   MINUTES.some((minutes) => {
@@ -100,7 +96,7 @@ function portalsToWater(
   random: () => number,
 ): DoorWall[] {
   const { rolled } = senses;
-  const near = portalsNear(rolled, roomOn(SHOWER_FLOOR, random), REACH);
+  const near = portalsNear(rolled, anyRoom(SHOWER_FLOOR, random), REACH);
   const led = near.flatMap((wall) =>
     Array.from({ length: LED }, (_, minutes) => {
       const at = 1000 * now - minutes * PORTALS.periodMs;
@@ -119,15 +115,12 @@ function portalsToWater(
 
 /** The rooms within `REACH` of `wall`. */
 function roomsBy({ n, x, y }: DoorWall): Room[] {
-  const across = 2n ** BigInt(n - 1);
   const offs = Array.from({ length: 2 * REACH + 1 }, (_, i) =>
     BigInt(i - REACH),
   );
   return offs
     .flatMap((east) => offs.map((south) => ({ n, x: x + east, y: y + south })))
-    .filter((room) =>
-      [room.x, room.y].every((along) => along >= 0n && along < across),
-    );
+    .filter((room) => isRoom(room.n, room.x, room.y));
 }
 
 /** The longest stretch of moments from `now` on at which `stood`, lit, runs as `runOf` asks. */

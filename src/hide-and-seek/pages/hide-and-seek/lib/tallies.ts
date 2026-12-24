@@ -1,4 +1,7 @@
-/** The looks `taken` at the revenants, ten a second, and those of them with two or more in sight. */
+/** How often a page tells how its round goes, each telling a look at the revenants. */
+export const LOOKS_A_SECOND = 10;
+
+/** The looks `taken` at the revenants, and those of them with two or more in sight. */
 export type Tally = { taken: number; two: number };
 
 /** What is counted of the rounds played under each of the two rules. */

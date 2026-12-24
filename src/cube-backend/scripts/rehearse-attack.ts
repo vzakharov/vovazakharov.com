@@ -11,23 +11,17 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 
-import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import { roomAt } from '@/cube/entities/world';
 
-import type { Life } from '@/cube-backend/features/beings';
+import { endOf, type Life } from '@/cube-backend/features/beings';
 
-import { FROM, say } from './lib/rehearsal-cues';
+import { FROM } from './lib/rehearsal-cues';
 import { newsOf } from './lib/rehearsal-heard';
-import { eyeOn, forSaleOn, walkFrom } from './lib/rehearsal-places';
+import { eyeToward, forSaleOn, walkFrom } from './lib/rehearsal-places';
 import { rehearsed } from './lib/rehearsal-rig';
-import {
-  courseEnd,
-  FLOOR,
-  lit,
-  onTo,
-  STAGE_FRAMES,
-  stageOf,
-} from './lib/rehearsal-stage';
+import { FLOOR, lit, onTo, STAGE_FRAMES, stageOf } from './lib/rehearsal-stage';
+
+import { say } from '@/kernel/scripts/lib/say';
 
 const FPS = 25;
 
@@ -49,18 +43,8 @@ await rehearsed(async (rig) => {
   const { room } = await forSaleOn(FLOOR, 40);
   const [, outside] = walkFrom(room, 1);
   assert.ok(outside !== undefined);
-  const [east, south] = [
-    Number(outside.x - room.x),
-    Number(outside.y - room.y),
-  ];
   await hurry(worldNow(), 0);
-  await page.standAt(
-    eyeOn(room, 0.5 - 0.2 * east, 0.5 - 0.2 * south, [
-      0.5 + east,
-      0.9 * EYE_HEIGHT,
-      0.5 + south,
-    ]),
-  );
+  await page.standAt(eyeToward(room, outside, 0.2));
 
   let count = 0;
   /** Films until `isOver`, for `most` seconds at the most. */
@@ -80,7 +64,8 @@ await rehearsed(async (rig) => {
 
   const arriving = await onTo(rig, isArriving);
   assert.ok(arriving);
-  await hurry(Math.max(worldNow(), courseEnd(arriving) - 5000), 0);
+  const { course } = arriving.plan;
+  await hurry(Math.max(worldNow(), endOf(course) - 5000), 0);
   await page.drawn(8);
   await film(6, hasDied);
   say(`${String(count)} frames of it coming`);

@@ -1,7 +1,7 @@
 import { useId } from 'react';
 
 import type COPY from '../config/messages/en.json';
-import type { Tallies, Tally } from '../lib/tallies';
+import { LOOKS_A_SECOND, type Tallies, type Tally } from '../lib/tallies';
 import { clock, filled } from '../lib/worded';
 import { Check } from './check';
 import classes from './settings.module.scss';
@@ -12,9 +12,6 @@ type RulesProps = WithPlayed & { copy: (typeof COPY)['rules'] };
 const RULES = ['hides', 'comes'] as const satisfies ReadonlyArray<
   keyof Tallies
 >;
-
-/** How many looks at the revenants are counted in a second. */
-const LOOKS = 10;
 
 const shareOf = ({ taken, two }: Tally): number =>
   taken === 0 ? 0 : (100 * two) / taken;
@@ -29,7 +26,7 @@ export function Rules({ played, copy }: RulesProps) {
       ? copy.unplayed
       : filled(copy.share, {
           share: share.toFixed(share > 0 && share < 10 ? 1 : 0),
-          time: clock(tally.taken / LOOKS),
+          time: clock(tally.taken / LOOKS_A_SECOND),
         });
   };
   return (

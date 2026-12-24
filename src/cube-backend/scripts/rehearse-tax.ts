@@ -23,16 +23,13 @@ import {
   teleportTaxAfter,
 } from '@/cube/entities/world';
 
-import { FROM, once, say } from './lib/rehearsal-cues';
+import { framesIn, FROM, isSo, once } from './lib/rehearsal-cues';
 import { newsOf } from './lib/rehearsal-heard';
 import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
 
-import { flag } from '@/kernel/scripts/lib/argv';
-import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
+import { say } from '@/kernel/scripts/lib/say';
 
-const FRAMES = path.resolve(
-  flag('out') ?? path.join(REPO_ROOT, 'tmp/cube/tax'),
-);
+const FRAMES = framesIn('tax');
 
 /** A place on floor `n`, far from any other floor's. */
 const placeOn = (n: number): Pose => ({ ...arrivedOn(n), x: 40n, y: 40n });
@@ -105,10 +102,7 @@ async function owedOn(page: PlayerPage, count: number): Promise<void> {
     },
     `Nothing was owed for the ${String(count)}. time`,
   );
-  await once(
-    async () => page.evaluate(OWED, z.boolean()),
-    'No way back was shown',
-  );
+  await once(async () => isSo(page, OWED), 'No way back was shown');
 }
 
 /** Resolves once `page` has been told that it is to pay nothing, and is where it was. */
@@ -117,10 +111,7 @@ async function forgiven(page: PlayerPage, by: string): Promise<void> {
     async () => (await newsOf(page, 'owed')).at(-1)?.owed === null,
     `The tax was not forgiven by ${by}`,
   );
-  await once(
-    async () => page.evaluate(`!(${OWED})`, z.boolean()),
-    'The way back never went',
-  );
+  await once(async () => isSo(page, `!(${OWED})`), 'The way back never went');
   say(`back by ${by}, for nothing`);
 }
 
@@ -142,16 +133,18 @@ await rehearsed(async ({ hurry, player }) => {
   await page.standAt(FAR);
   await page.evaluate(NOTES_TAG, z.unknown());
   await taxedFor(page, FAR, 1, 0);
-  const answers = async (question: string): Promise<boolean> =>
-    page.evaluate(question, z.boolean());
-  await once(async () => answers('window.tagged'), 'The tax was never shown');
-  await once(async () => answers(`!${TAGGED}`), 'The tag never went');
+  await once(
+    async () => isSo(page, 'window.tagged'),
+    'The tax was never shown',
+  );
+  await once(async () => isSo(page, `!${TAGGED}`), 'The tag never went');
 
   await page.evaluate('window.isLeft = true; location.reload()', z.unknown());
   await sleep(1000);
   await once(
     async () =>
-      answers(
+      isSo(
+        page,
         `window.isLeft === undefined && document.readyState === 'complete'`,
       ),
     'The page never loaded again',
@@ -170,7 +163,8 @@ await rehearsed(async ({ hurry, player }) => {
     page.evaluate(`location.hash = '${home}'`, z.unknown());
   /** Whether the line that says the floor says that of `at`. */
   const isOn = async ({ n }: Pose): Promise<boolean> =>
-    answers(
+    isSo(
+      page,
       `[...document.querySelectorAll('p[aria-live]')].some(({ textContent }) => textContent.includes('${String(n)}'))`,
     );
 

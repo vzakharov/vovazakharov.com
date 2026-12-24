@@ -25,6 +25,7 @@ import {
   type WithHome,
 } from '@/hide-and-seek/widgets/round';
 
+import { LOOKS_A_SECOND } from '../lib/tallies';
 import { controlsOf, type Held, type Striking } from './controls';
 import { drawn, fitted, paintsOf, type ShowingAll, type View } from './draw';
 import { stroller } from './stroll';
@@ -47,7 +48,7 @@ export type Playing = {
   isTrue: boolean;
 };
 
-/** How the round goes, as said ten times a second. */
+/** How the round goes, as the page is told. */
 export type Told = Going &
   WithHome & {
     inSight: number;
@@ -86,7 +87,7 @@ export type Game = CanDispose &
   };
 
 /** How many ticks lie between two tellings. */
-const TOLD_TICKS = 10;
+const TOLD_TICKS = 1000 / (TICK_MS * LOOKS_A_SECOND);
 /** The most a frame moves a round on by, in milliseconds, so that a page left alone does not catch up. */
 const MOST_MS = 100;
 /** Milliseconds of each frame that go into having the revenants come, into the wait of the player, or into reading on a round to be played back. */
