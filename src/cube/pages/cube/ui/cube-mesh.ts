@@ -55,7 +55,6 @@ import { labelOf } from '@/cube/features/player';
 
 import { FAR } from '../lib/camera';
 import { pack, type RoomLook, type Scenery } from '../lib/mesh';
-import { isOnCctv } from '../lib/on-cctv';
 import { roomLooks } from '../lib/room-look';
 import type { Rooms } from '../lib/watching';
 import { plantedWelcome } from '../lib/welcome';
@@ -291,7 +290,7 @@ export async function build(
     lyingIn: (room) => finds.get(roomKey(room)) ?? null,
     settingOf: (room) => known.get(roomKey(room)) ?? null,
     settings,
-    cctvs: isOnCctv() ? cctvsIn(walls, lots, full.near) : [],
+    cctvs: cctvsIn(walls, lots, full.near),
     rooms: new Map(
       [...full.near, ...full.below, ...full.above].map((room) => [
         roomKey(room),

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { cx } from '@/kernel/shared/lib/class-names';
 import { pick } from '@/kernel/shared/lib/collections';
 import type { Labeled } from '@/kernel/shared/typings';
 
@@ -68,10 +67,6 @@ export function RoomPicture({
   }, [pictures, take, isLive]);
   if (pictures === 'none') return null;
   return (
-    <canvas
-      ref={canvasRef}
-      className={cx(classes['picture'], take.isFootage && classes['footage'])}
-      aria-label={label}
-    />
+    <canvas ref={canvasRef} className={classes['picture']} aria-label={label} />
   );
 }

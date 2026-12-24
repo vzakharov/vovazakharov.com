@@ -2,6 +2,9 @@ import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 import { planted } from '@/cube/entities/world';
 
+/** How much a camera sees from top to bottom, in radians: more than an eye does. */
+export const CCTV_FOV = (84 * Math.PI) / 180;
+
 /** The least time between two frames of footage, in ms. */
 export const FOOTAGE_EVERY = 80;
 /** How much of the detail of the screen it is shown on footage has, each way. */

@@ -217,11 +217,9 @@ export function YourRooms({
                     {...{ pictures }}
                     {...pick(shown, 'take')}
                   />
-                  {shown.take.isFootage && (
-                    <p className={footage['marks']} aria-hidden>
-                      {copy.rec}
-                    </p>
-                  )}
+                  <p className={footage['marks']} aria-hidden>
+                    {copy.rec}
+                  </p>
                   <div className={classes['map']}>
                     <RoomMap
                       label={copy.map}

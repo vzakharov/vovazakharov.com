@@ -13,7 +13,7 @@ import { shaderOf } from '../lib/shader';
 import { stillAsked } from '../lib/still-asked';
 import { build } from './cube-mesh';
 import type { Depicting } from './cube-scene-contract';
-import { FOOTAGE_DETAIL, FOOTAGE_EVERY, tear } from './footage';
+import { CCTV_FOV, FOOTAGE_DETAIL, FOOTAGE_EVERY, tear } from './footage';
 import {
   floorsFor,
   type Performed,
@@ -112,9 +112,8 @@ export async function openRoomPictures({
   const fit = (picture: Picture): void => {
     const live = [...pictures].find(({ isLive }) => isLive) ?? picture;
     const { width, height } = pixelsOf(live.canvas);
-    const detail = live.take.isFootage ? FOOTAGE_DETAIL : 1;
     const [across, down] = [width, height].map((side) =>
-      Math.ceil(side * detail),
+      Math.ceil(side * FOOTAGE_DETAIL),
     );
     if (across === undefined || down === undefined) return;
     if (Math.abs(drawnOn.width - across) > 1) drawnOn.width = across;
@@ -123,7 +122,7 @@ export async function openRoomPictures({
 
   const draw = (picture: Picture, staged: Staged): void => {
     const { canvas, take, isLive } = picture;
-    const { pose, fov, isFootage } = take;
+    const { pose } = take;
     const context = canvas.getContext('2d');
     if (context === null) return;
     const epochMs = Date.now();
@@ -144,7 +143,9 @@ export async function openRoomPictures({
     const { eye } = eyeInFrame(pose, at);
     const across = drawnOn.width / drawnOn.height;
     renderer.draw({
-      viewProjection: viewProjection(at, eye, across, at.scale, { fov }),
+      viewProjection: viewProjection(at, eye, across, at.scale, {
+        fov: CCTV_FOV,
+      }),
       eye,
       stage,
       handLight: null,
@@ -163,7 +164,7 @@ export async function openRoomPictures({
     context.imageSmoothingQuality = 'high';
     // In the task that drew it, before the page takes the frame away.
     context.drawImage(drawnOn, 0, 0, width, height);
-    if (isMoving && isFootage) tear(context, epochMs);
+    if (isMoving) tear(context, epochMs);
     canvas.dataset['drawn'] = '';
     picture.drawn = search.near(pose) === undefined ? 'early' : 'whole';
     picture.shotAt = epochMs;
@@ -173,9 +174,7 @@ export async function openRoomPictures({
     const { canvas, take, isLive, isInView, drawn, shotAt } = picture;
     if (!isInView) return false;
     if (drawn === 'not') return true;
-    if (isLive && !still.matches) {
-      return !take.isFootage || Date.now() - shotAt >= FOOTAGE_EVERY;
-    }
+    if (isLive && !still.matches) return Date.now() - shotAt >= FOOTAGE_EVERY;
     // The page has been zoomed since.
     if (canvas.width !== pixelsOf(canvas).width) return true;
     return drawn === 'early' && search.near(take.pose) !== undefined;

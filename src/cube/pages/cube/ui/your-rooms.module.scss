@@ -219,6 +219,9 @@ $narrow: 760px;
   aspect-ratio: 16 / 10;
   background: rgb(0 0 0 / 100%);
 
+  // What a cheap camera makes of the colours.
+  filter: saturate(45%) contrast(112%) brightness(118%);
+
   // It comes up out of the dark once there is something in it.
   opacity: 0;
   transition: opacity 400ms;
@@ -226,11 +229,6 @@ $narrow: 760px;
   &[data-drawn] {
     opacity: 1;
   }
-}
-
-// What a cheap camera makes of the colours.
-.footage {
-  filter: saturate(45%) contrast(112%) brightness(118%);
 }
 
 .refusal {
