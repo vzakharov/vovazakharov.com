@@ -22,7 +22,7 @@ const START: Start = {
 /** Ticks the player stands before they start. */
 const WAITED = 730;
 
-/** A player who turns another way every so often, looks about, runs at times and strikes a match now and then. */
+/** A player who turns another way every so often, looks about and strikes a match now and then. */
 function wandering(seed: number): () => Input {
   const chance = chances(seed);
   const any = (): number => Math.floor(chance() * WAYS);
@@ -30,7 +30,7 @@ function wandering(seed: number): () => Input {
   return () => {
     const odds = chance();
     is = { ...is, strikes: odds > 0.999 };
-    if (odds < 0.02) is = { ...is, go: any(), isRunning: chance() < 0.3 };
+    if (odds < 0.02) is = { ...is, go: any() };
     else if (odds < 0.05) is = { ...is, look: any() };
     else if (odds < 0.055) is = { ...is, go: null, look: null };
     return is;
@@ -92,9 +92,9 @@ describe('a round written down', () => {
     const { length } = START.home.x.toString();
     assert.equal(readTake(''), null);
     assert.equal(readTake(text.slice(0, 30)), null);
-    assert.equal(readTake(text.replace('hs2.20/', 'hs2.3/')), null);
+    assert.equal(readTake(text.replace('hs3.20/', 'hs3.3/')), null);
     assert.equal(
-      readTake(text.replace('hs2.20/', `hs2.20/${'9'.repeat(length)}`)),
+      readTake(text.replace('hs3.20/', `hs3.20/${'9'.repeat(length)}`)),
       null,
     );
   });

@@ -1,7 +1,7 @@
 /** What a player does at one tick of a round, as coarse as it is written down. */
 import { shortTurn } from '@/cube/shared/lib/turn';
 
-import type { Running, Steer } from './stride';
+import type { Steer } from './stride';
 
 /** The ways one may go or look, a full turn of them, so that each is one letter of a round written down. */
 export const WAYS = 64;
@@ -9,13 +9,12 @@ export const WAYS = 64;
 /** A way to go and one to look, each null for none. */
 export type Ways = { go: number | null; look: number | null };
 
-/** The ways of a tick, each one of `WAYS`, whether at a run, and whether a match is struck. */
-export type Input = Running & Ways & { strikes: boolean };
+/** The ways of a tick, each one of `WAYS`, and whether a match is struck. */
+export type Input = Ways & { strikes: boolean };
 
 export const IDLE: Input = {
   go: null,
   look: null,
-  isRunning: false,
   strikes: false,
 };
 
@@ -40,9 +39,8 @@ export function wayOf(
   return isNear ? was : ((Math.round(angle / STEP) % WAYS) + WAYS) % WAYS;
 }
 
-export const steerOf = ({ go, look, isRunning }: Input): Steer => ({
+export const steerOf = ({ go, look }: Input): Steer => ({
   east: go === null ? 0 : Math.cos(go * STEP),
   south: go === null ? 0 : Math.sin(go * STEP),
-  isRunning,
   looks: look === null ? null : look * STEP,
 });

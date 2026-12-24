@@ -37,9 +37,8 @@ const SETTINGS: Settings = {
 
 const SWITCHES: Switches = {
   showsAll: true,
-  walks: false,
+  playsItself: false,
   looksAtMouse: true,
-  isRunning: false,
 };
 
 /** The settings whose change makes what was counted before it tell of another game. */
@@ -110,7 +109,7 @@ export function useGame(mapRef: RefObject<HTMLCanvasElement | null>) {
     setTallies((was) => counted(was, rule, inSight));
   });
   const onTakenOver = useEffectEvent((): void => {
-    switchTo({ walks: false });
+    switchTo({ playsItself: false });
   });
   const onAgain = useEffectEvent((): void => {
     if (told?.playing !== null) return;
@@ -141,10 +140,6 @@ export function useGame(mapRef: RefObject<HTMLCanvasElement | null>) {
     switchTo,
     strike: (): void => {
       gameRef.current?.strike();
-      focus();
-    },
-    toggleRunning: (): void => {
-      switchTo({ isRunning: !switches.isRunning });
       focus();
     },
     set: (some: Partial<Settings>): void => {

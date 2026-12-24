@@ -39,16 +39,15 @@ export function fingerprintOf({ pose, lives, diedAt }: Moment): number {
 const LETTERS =
   'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
-const NAME = 'hs2';
+const NAME = 'hs3';
 
 /** What a change holds, a bit each. A way follows in a letter of its own, `go` before `look`. */
 const HAS = {
   go: 1,
   stops: 2,
-  run: 4,
-  look: 8,
-  looksAhead: 16,
-  strikes: 32,
+  look: 4,
+  looksAhead: 8,
+  strikes: 16,
 } as const;
 
 /** `count` in letters of five bits, the least first, every one but the last marked by the sixth. */
@@ -63,7 +62,6 @@ function changed(was: Input, is: Input): string {
   const isLook = is.look !== was.look;
   const bits = [
     isGo && (is.go === null ? HAS.stops : HAS.go),
-    is.isRunning !== was.isRunning && HAS.run,
     isLook && (is.look === null ? HAS.looksAhead : HAS.look),
     is.strikes && HAS.strikes,
   ].reduce<number>((sum, bit) => sum + Number(bit), 0);
@@ -160,7 +158,6 @@ function changesIn(text: string): Change[] | null {
     input = {
       go: has(bits, HAS.stops) ? null : go,
       look: has(bits, HAS.looksAhead) ? null : look,
-      isRunning: input.isRunning !== has(bits, HAS.run),
       strikes: has(bits, HAS.strikes),
     };
     changes.push({ onTick: tick, input });
@@ -211,10 +208,7 @@ export function readTake(text: string): Take | null {
 }
 
 const isSame = (a: Input, b: Input): boolean =>
-  !b.strikes &&
-  a.go === b.go &&
-  a.look === b.look &&
-  a.isRunning === b.isRunning;
+  !b.strikes && a.go === b.go && a.look === b.look;
 
 /** Keeps what is done in the round from `start`, tick by tick, till its player dies. */
 export function recorder(start: Start) {

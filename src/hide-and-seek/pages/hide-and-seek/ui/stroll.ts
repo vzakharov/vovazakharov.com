@@ -1,4 +1,4 @@
-/** The page walking by itself. */
+/** The page playing by itself. */
 import type { Room } from '@/cube/entities/world';
 
 import { strolled } from '@/cube-backend/features/simulated-player';

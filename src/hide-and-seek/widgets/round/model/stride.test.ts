@@ -21,8 +21,8 @@ const BEGINS = Date.UTC(2026, 11, 23);
 
 const portals = portalsOf(maze(planted.seed), 8).map(({ wall }) => wall);
 
-/** One who stands in the room before `door`, and walks at it for five seconds. */
-function walkedAt(door: Facing): Posed {
+/** One who stands in the room before `door`, and runs at it for five seconds. */
+function ranAt(door: Facing): Posed {
   const { toward, isEast } = door;
   const before = roomBeyond({ ...door, toward: toward === 1 ? -1 : 1 });
   const { u, v, eyeAbove, scale } = standsIn(before);
@@ -30,7 +30,6 @@ function walkedAt(door: Facing): Posed {
   const steer: Steer = {
     east: isEast ? toward : 0,
     south: isEast ? 0 : toward,
-    isRunning: false,
     looks: null,
   };
   let body: Parameters<typeof strode>[0] = { pose, door: null };
@@ -50,7 +49,7 @@ describe('strode', () => {
         const far = farSideOf(door, BEGINS);
         if (far === null) continue;
         went += 1;
-        const { pose } = walkedAt(door);
+        const { pose } = ranAt(door);
         assert.equal(roomKey(pose), roomKey(roomBeyond(far)));
       }
     assert.ok(went > 0);
@@ -61,6 +60,6 @@ describe('strode', () => {
     const shut = doors.filter((door) => farSideOf(door, BEGINS) === null);
     assert.ok(shut.length > 0);
     for (const door of shut)
-      assert.equal(roomKey(walkedAt(door).pose), roomKey(roomBeyond(door)));
+      assert.equal(roomKey(ranAt(door).pose), roomKey(roomBeyond(door)));
   });
 });

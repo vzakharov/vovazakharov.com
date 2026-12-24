@@ -21,8 +21,8 @@ const KEYS: Readonly<Record<string, Eastward>> = {
 /** Pixels from the player within which a finger held has them stand. */
 const STANDS = 12;
 
-/** What the player asks for by hand: where to go and to look, as angles, and whether to run. `isIdle`, nothing is held. */
-export type Held = Ways & { isFast: boolean; isIdle: boolean };
+/** What the player asks for by hand: where to go and to look, as angles. `isIdle`, nothing is held. */
+export type Held = Ways & { isIdle: boolean };
 
 export type Controls = CanDispose & { read: () => Held };
 
@@ -76,7 +76,7 @@ export function controlsOf(
       else if (code === 'Space') {
         event.preventDefault();
         if (!repeat) strike();
-      } else if (code in KEYS || code.startsWith('Shift')) {
+      } else if (code in KEYS) {
         event.preventDefault();
         held.add(code);
       }
@@ -146,21 +146,18 @@ export function controlsOf(
 
   return {
     read: () => {
-      const isFast = held.has('ShiftLeft') || held.has('ShiftRight');
       const keys = keyed();
       if (keys !== null) {
         const { east, south } = keys;
         const isStill = east === 0 && south === 0;
         const go = isStill ? null : Math.atan2(south, east);
-        return { go, look, isFast, isIdle: false };
+        return { go, look, isIdle: false };
       }
-      if (pointed === null)
-        return { go: null, look, isFast: false, isIdle: true };
+      if (pointed === null) return { go: null, look, isIdle: true };
       const isFar = Math.hypot(pointed.x, pointed.y) > STANDS;
       return {
         go: isFar ? angleOf(pointed) : null,
         look: isFar ? null : look,
-        isFast,
         isIdle: false,
       };
     },

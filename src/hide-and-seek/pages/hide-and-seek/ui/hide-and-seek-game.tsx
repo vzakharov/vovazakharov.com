@@ -19,8 +19,8 @@ import { useGame } from './use-game';
 export function HideAndSeekGame(copy: typeof COPY) {
   const mapRef = useRef<HTMLCanvasElement>(null);
   const played = useGame(mapRef);
-  const { told, settings, switches, isStarted, panel } = played;
-  const { togglePanel, strike, toggleRunning, start } = played;
+  const { told, settings, isStarted, panel } = played;
+  const { togglePanel, strike, start } = played;
   const playing = told?.playing ?? null;
   const isPlayed = isStarted && playing === null;
   const isOpen = panel !== 'shut';
@@ -68,14 +68,6 @@ export function HideAndSeekGame(copy: typeof COPY) {
               onClick={strike}
             >
               {strikes()}
-            </button>
-            <button
-              type="button"
-              className={classes['button']}
-              aria-pressed={switches.isRunning}
-              onClick={toggleRunning}
-            >
-              {copy.hands.run}
             </button>
           </div>
         )}

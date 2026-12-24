@@ -19,4 +19,3 @@ export {
   type Scene,
   scenesOf,
 } from './model/scene';
-export type { Running } from './model/stride';

@@ -263,10 +263,10 @@ His words of 24 December, built by the lead:
   and hunts last as long. Beaten: such rooms merely made dear, which left half.
 - **The small game, `/cube/hide-and-seek`**, on his word: that brain on real
   floors from above, bundled into the page, so nothing comes from the server. A
-  portal leads wherever it leads that minute, matches run out, nobody wins, and
-  a round copies as text that `pnpm hide-and-seek:told` reads out. An app of its
-  own, `src/hide-and-seek`; a slice of `cube` was beaten, as only `cube-backend`
-  knows the brain.
+  portal leads wherever it leads that minute, one always runs, matches run out,
+  nobody wins, and a round copies as text that `pnpm hide-and-seek:told` reads
+  out. An app of its own, `src/hide-and-seek`; a slice of `cube` was beaten, as
+  only `cube-backend` knows the brain.
 - **The game's copy says the usual thing plainly**: "Loading", not a funny way
   to say so. Its humour is in what is true of the world, "Some doors are more
   equal than the others" being his measure.

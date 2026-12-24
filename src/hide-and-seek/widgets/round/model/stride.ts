@@ -1,6 +1,6 @@
 /** How the player's body goes over a floor, through its doors and its portals. */
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
-import { RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
+import { RUN_SPEED } from '@/cube/shared/lib/body';
 import {
   type Eastward,
   type Facing,
@@ -15,18 +15,15 @@ import {
 
 import { walls } from '@/hide-and-seek/features/level';
 
-/** Whether one goes at a run. */
-export type Running = { isRunning: boolean };
-
-/** Where a player is headed, 0 to 1 each way, whether at a run, and where they look, null for the way they go. */
-export type Steer = Eastward & Running & { looks: number | null };
+/** Where a player is headed, 0 to 1 each way, always at a run, and where they look, null for the way they go. */
+export type Steer = Eastward & { looks: number | null };
 
 /** A body where it stands, and the door it holds open. */
 export type Body = Posed & { door: Facing | null };
 
 /** Room sides from the middle of a doorway at which a body pushes its door, and from which it lets it go. */
 const DOOR = { opens: 0.3, shuts: 0.7 } as const;
-/** How far to the side of a doorway's middle a body that walks at its wall still finds it. */
+/** How far to the side of a doorway's middle a body that runs at its wall still finds it. */
 const BESIDE = 0.4;
 
 /** The door a body at `pose` pushes as it goes `east` and `south`, swung away from it, and the way it goes to be through it. */
@@ -75,9 +72,8 @@ export function strode(
   if (steer.looks !== null) pose = { ...pose, yaw: steer.looks };
   if (Math.hypot(steer.east, steer.south) > 0.05) {
     const pushes = pushedAt(pose, steer);
-    const { east, south, isRunning } = pushes?.goes ?? steer;
-    const pace = isRunning ? RUN_SPEED : WALK_SPEED;
-    const step = (pace * seconds) / Math.max(1, Math.hypot(east, south));
+    const { east, south } = pushes?.goes ?? steer;
+    const step = (RUN_SPEED * seconds) / Math.max(1, Math.hypot(east, south));
     door = pushes?.door ?? door;
     const from = { ...pose, yaw: steer.looks ?? Math.atan2(south, east) };
     pose = walk(from, east * step, south * step, {

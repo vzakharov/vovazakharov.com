@@ -15,7 +15,6 @@ import {
   recorder,
   type Round,
   roundFrom,
-  type Running,
   type Scene,
   scenesOf,
   type Start,
@@ -31,13 +30,12 @@ import { drawn, fitted, paintsOf, type ShowingAll, type View } from './draw';
 import { stroller } from './stroll';
 
 /** The page's switches that change nothing of the round itself. */
-export type Switches = ShowingAll &
-  Running & {
-    /** The page walks by itself. */
-    walks: boolean;
-    /** The player looks where the mouse is. */
-    looksAtMouse: boolean;
-  };
+export type Switches = ShowingAll & {
+  /** The page plays by itself. */
+  playsItself: boolean;
+  /** The player looks where the mouse is. */
+  looksAtMouse: boolean;
+};
 
 /** How far a round played back has come, in seconds, and how much of it can be looked at yet. */
 export type Playing = {
@@ -65,7 +63,7 @@ export type Told = Going &
 
 type Hooks = {
   onTold: (told: Told) => void;
-  /** Called when the player takes over from the page walking by itself. */
+  /** Called when the player takes over from the page playing by itself. */
   onTakenOver: () => void;
   /** Enter pressed on the map. */
   onAgain: () => void;
@@ -154,20 +152,19 @@ export function gameOn(
     },
   });
 
-  /** What the player does now: by hand, or as the page walks for them. */
+  /** What the player does now: by hand, or as the page plays for them. */
   const inputOf = (
-    { go, look, isFast, isIdle }: Held,
+    { go, look, isIdle }: Held,
     scene: Scene,
     did: Input,
   ): Input => {
-    const { walks, isRunning } = switches;
-    if (!isIdle && walks) onTakenOver();
-    const stroll = isIdle && walks ? strolls(scene) : null;
+    const { playsItself } = switches;
+    if (!isIdle && playsItself) onTakenOver();
+    const stroll = isIdle && playsItself ? strolls(scene) : null;
     const [goes, looks] = stroll === null ? [go, look] : [stroll.go, null];
     return {
       go: wayOf(goes, did.go, TREMBLES.go),
       look: wayOf(looks, did.look, TREMBLES.look),
-      isRunning: goes !== null && stroll === null && (isRunning || isFast),
       strikes:
         scene.burns === 0 &&
         scene.matchesLeft > 0 &&
@@ -315,8 +312,8 @@ export function gameOn(
     const read = controls.read();
     const held = switches.looksAtMouse ? read : { ...read, look: null };
     if (scene !== null) since += shown.pass(ms, held, scene);
-    const isWalked = switches.walks && held.isIdle;
-    scene = sceneOf(shown, isWalked ? null : held.look, ms);
+    const isByItself = switches.playsItself && held.isIdle;
+    scene = sceneOf(shown, isByItself ? null : held.look, ms);
     const { length } = drawn(view, scene);
     if (since < TOLD_TICKS && shown.playing()?.isPaused !== true) return;
     since %= TOLD_TICKS;
@@ -357,7 +354,7 @@ export function gameOn(
       show(playedBack(take));
     },
     switched: (next) => {
-      if (next.walks && !switches.walks) strolls = stroller();
+      if (next.playsItself && !switches.playsItself) strolls = stroller();
       switches = next;
       view.showsAll = next.showsAll;
     },

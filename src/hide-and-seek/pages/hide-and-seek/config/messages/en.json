@@ -4,9 +4,9 @@
   "map": "The floor from above, with you in the middle",
   "start": {
     "touch": "Hold a finger on the map where you want to go.",
-    "keys": "Hold the mouse where you want to go, or use WASD or the arrow keys. Shift runs, Space strikes a match.",
+    "keys": "Hold the mouse where you want to go, or use WASD or the arrow keys. Space strikes a match.",
     "match": "A burning match keeps them away.",
-    "home": "Nobody comes into the room you start in. Strike a match before you walk out of it: they keep away while it burns.",
+    "home": "Nobody comes into the room you start in. Strike a match before you leave it: they keep away while it burns.",
     "start": "Start"
   },
   "coming": "They are finding their way to you",
@@ -22,8 +22,7 @@
   "hands": {
     "strike": "Strike a match ({count} left)",
     "burns": "Burns {count} s",
-    "none": "No matches left",
-    "run": "Run"
+    "none": "No matches left"
   },
   "over": {
     "caught": "Caught after {time}",
@@ -58,7 +57,7 @@
   "switches": {
     "isOwned": "I start in a room of my own, where nobody comes in",
     "showsAll": "Show me those I can’t see, and where they are going",
-    "walks": "Walk for me, with a match whenever one comes near",
+    "playsItself": "Run for me, with a match whenever one comes near",
     "looksAtMouse": "I look where the mouse is"
   },
   "text": {
@@ -82,7 +81,7 @@
       "more": "reddish where you would see if you turned, or stepped about your room"
     },
     "own": { "name": "The room you started in" },
-    "door": { "name": "A door", "more": "opens as you walk into it" },
+    "door": { "name": "A door", "more": "opens as you run into it" },
     "portal": {
       "name": "A portal",
       "more": "leads to a new place every minute, as it does in the game"

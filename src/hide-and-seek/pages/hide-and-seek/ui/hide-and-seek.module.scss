@@ -71,11 +71,6 @@
   font-weight: 700;
   cursor: pointer;
 
-  &[aria-pressed='true'] {
-    background: var(--you);
-    color: #fff;
-  }
-
   &:disabled {
     background: var(--door);
     cursor: default;

@@ -16,7 +16,7 @@ import type { WithPlayed } from './use-game';
 /** What there may be of each, at the least and the most. */
 const DIALS = { pack: [1, MOST.pack], matchbox: [0, MOST.matches] } as const;
 
-const SWITCHES = ['showsAll', 'walks', 'looksAtMouse'] as const;
+const SWITCHES = ['showsAll', 'playsItself', 'looksAtMouse'] as const;
 
 type SettingsPanelProps = WithPlayed &
   WithCopy & {
