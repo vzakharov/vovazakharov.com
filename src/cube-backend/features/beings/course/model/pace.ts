@@ -44,6 +44,9 @@ export const STANDS_BY = {
   stands: 86_400,
 } as const;
 
+/** Room sides at the least a quarry has to move for an avenger to aim anew. */
+export const STIRRED = 0.03;
+
 /** Room sides between two bodies' middles at which one has hold of the other. */
 export const TOUCH = 0.16;
 

@@ -130,13 +130,48 @@ function shownTo(quarry: Location, bodies: readonly Location[]): Location[] {
 }
 
 /** The rooms within `most` rooms of walking from `room`, without going through `barred`, by key, and how many each is off. */
-function onFoot(room: string, most: number, barred = ''): Map<string, number> {
+function onFoot(
+  room: string,
+  most: number,
+  ...barred: string[]
+): Map<string, number> {
   const rings = [...outward(senses, roomAt(room), barred).take(most)];
   return new Map(
     rings.flatMap((ring, off) =>
       ring.map((met): [string, number] => [roomKey(met.room), off]),
     ),
   );
+}
+
+/** The rooms `life` comes through after `now`, but for the one it is in. */
+function ahead({ plan: { course } }: Life, now: number): string[] {
+  const seconds = Math.max(0, Math.min(HOUR, endOf(course) - now)) / 1000;
+  const rooms = Array.from(
+    { length: Math.min(400, Math.ceil(5 * seconds)) },
+    (_, step) => sampled(course, now + 200 * (step + 1)).room,
+  );
+  const here = sampled(course, now).room;
+  return [...new Set(rooms)].filter((room) => room !== here);
+}
+
+const everywhere = (): boolean => true;
+
+/** The share of looks at five that come to hide from whoever stands in one of `PLACES` that find two with a room of their ways in common. */
+function crossed(isApart: boolean): number {
+  const looks = PLACES.flatMap((room) => {
+    const quarry = standsIn(room, 0.55, 0.45);
+    const pack = packAbout(room, quarry, 5, () => 'who');
+    const stage = staged(pack, everywhere, everywhere, isApart);
+    return Array.from({ length: 80 }, (_, second) => {
+      const now = NOW + 1000 * second;
+      ticked(stage, now, now + 1000);
+      const ways = livesOf(stage)
+        .filter(({ hides }) => hides)
+        .flatMap((life) => ahead(life, now + 1000));
+      return new Set(ways).size < ways.length;
+    });
+  });
+  return looks.filter(Boolean).length / looks.length;
 }
 
 /** The least turn of an eye at `quarry` from one of those it has in sight to another, in radians. */
@@ -224,6 +259,12 @@ describe('several avengers of one player', () => {
         assert.deepEqual(nearer, [], `${off} off ${quarry.room}`);
       }
     }
+  });
+
+  it('keep off each other’s ways where they are to, and only there', () => {
+    const [apart, together] = [crossed(true), crossed(false)];
+    assert.ok(apart < 0.02, `${apart}`);
+    assert.ok(together > 5 * apart && together > 0.1, `${together}`);
   });
 
   it('hide on while the one that shows itself backs off from a match', () => {

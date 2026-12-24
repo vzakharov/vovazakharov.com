@@ -1,8 +1,9 @@
 /** The page: its map, its dials, and what is counted of the rounds played on it. */
 import { type Room, roomNumber } from '@/cube/entities/world';
 
-import { anyRoom, strolled } from '../lib/simulated';
+import { strolled } from '../lib/simulated';
 import { drawn, paintsOf, type View } from './draw';
+import { homeOn, HUNTED_FLOORS } from './home';
 import { type Round, roundIn, type Steer } from './hunt';
 
 function byId<Kind extends HTMLElement>(
@@ -18,16 +19,21 @@ const page = {
   map: byId('map', HTMLCanvasElement),
   inSight: byId('in-sight', HTMLElement),
   hiding: byId('hiding', HTMLElement),
+  here: byId('here', HTMLElement),
   where: byId('where', HTMLElement),
   hides: byId('rule-hides', HTMLInputElement),
   comes: byId('rule-comes', HTMLInputElement),
+  apart: byId('apart', HTMLInputElement),
   many: byId('many', HTMLInputElement),
   manyIs: byId('many-is', HTMLOutputElement),
+  matches: byId('matches', HTMLInputElement),
+  matchesAre: byId('matches-are', HTMLOutputElement),
   floor: byId('floor', HTMLSelectElement),
   another: byId('another', HTMLButtonElement),
   own: byId('own', HTMLInputElement),
   all: byId('all', HTMLInputElement),
   walks: byId('walks', HTMLInputElement),
+  looks: byId('looks', HTMLInputElement),
   run: byId('run', HTMLButtonElement),
   match: byId('match', HTMLButtonElement),
   wait: byId('wait', HTMLElement),
@@ -63,9 +69,19 @@ const tallies = {
   comes: { looks: 0, two: 0 },
 };
 
+/** A room as the game names it. */
+const named = (room: Room): string =>
+  `Room #${roomNumber(room).toLocaleString('en')}, floor ${room.n}`;
+
 const ruleOf = () => (page.hides.checked ? 'hides' : 'comes');
 
-const somewhere = (): Room => anyRoom(Number(page.floor.value), Math.random);
+for (const floor of HUNTED_FLOORS)
+  page.floor.add(
+    new Option(`Floor ${floor}`, String(floor), floor === 20, floor === 20),
+  );
+
+const somewhere = (): Room =>
+  homeOn(Number(page.floor.value), page.own.checked, Math.random);
 
 let home = somewhere();
 let round = begun();
@@ -74,13 +90,17 @@ function begun(): Round {
   page.over.hidden = true;
   page.wait.hidden = true;
   page.manyIs.textContent = page.many.value;
-  const { n } = home;
-  page.where.textContent = `Room #${roomNumber(home).toLocaleString('en')}, floor ${n}`;
+  page.matchesAre.textContent = page.matches.value;
+  page.apart.disabled = !page.hides.checked;
+  page.where.textContent = `Started in ${named(home).toLowerCase()}`;
   const rules = {
     pack: Number(page.many.value),
     isHiding: page.hides.checked,
+    isApart: page.apart.checked,
+    isOwned: page.own.checked,
+    matchbox: Number(page.matches.value),
   };
-  return roundIn(home, rules, page.own.checked, Math.random, Date.now());
+  return roundIn(home, rules, Math.random, Date.now());
 }
 
 const clock = (seconds: number): string =>
@@ -219,15 +239,18 @@ function frame(at: number): void {
       ? `${hunting.length} coming for you`
       : `${hunting.length - waiting} coming for you, ${waiting} waiting`;
   if (isTold) {
+    page.here.textContent = named(round.room());
     const tally = tallies[ruleOf()];
     tally.looks += 1;
     if (inSight.length > 1) tally.two += 1;
     tell();
   }
   const burns = round.burns();
-  page.match.textContent =
-    burns > 0 ? `Burns ${Math.ceil(burns)} s` : 'Strike a match';
-  page.match.disabled = burns > 0;
+  const matches = round.matches();
+  const strikes =
+    matches === 0 ? 'No matches left' : `Strike a match (${matches} left)`;
+  page.match.textContent = burns > 0 ? `Burns ${Math.ceil(burns)} s` : strikes;
+  page.match.disabled = burns > 0 || matches === 0;
   if (round.isOver() && !isOver) {
     page.lasted.textContent = `It got you after ${clock(Math.max(0, round.lasts()))}`;
     page.over.hidden = false;
@@ -279,13 +302,16 @@ const fromMiddle = ({ offsetX, offsetY }: PointerEvent) => ({
   y: offsetY - view.height / 2,
 });
 page.map.addEventListener('pointerdown', (event) => {
+  // Any other button opens the browser's menu, which swallows its release.
+  if (event.button !== 0 || event.ctrlKey) return;
   page.map.setPointerCapture(event.pointerId);
   pointed = fromMiddle(event);
 });
 page.map.addEventListener('pointermove', (event) => {
   const at = fromMiddle(event);
-  if (event.pointerType === 'mouse') looks = Math.atan2(at.y, at.x);
-  if (pointed !== null) pointed = at;
+  if (event.pointerType === 'mouse')
+    looks = page.looks.checked ? Math.atan2(at.y, at.x) : null;
+  if (pointed !== null) pointed = event.buttons === 0 ? null : at;
 });
 page.map.addEventListener('pointerleave', () => {
   looks = null;
@@ -335,7 +361,19 @@ page.another.addEventListener('click', () => {
   begin();
 });
 page.own.addEventListener('change', () => {
-  round.owns(page.own.checked);
+  home = somewhere();
+  begin();
+});
+page.apart.addEventListener('change', () => {
+  newTallies();
+  begin();
+});
+page.matches.addEventListener('input', () => {
+  page.matchesAre.textContent = page.matches.value;
+});
+page.matches.addEventListener('change', begin);
+page.looks.addEventListener('change', () => {
+  looks = null;
 });
 
 fit();

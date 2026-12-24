@@ -239,11 +239,11 @@ function choiceOf(life: Life, going: Going): Choice {
 /** `life` with its next way chosen from `at` at `now`. */
 export function chosen(
   life: Life,
-  { senses, others }: Amid,
+  amid: Amid,
   at: Location,
   now: number,
 ): Life {
-  const going: Going = { senses, others, at, sets: now, ...gaitOf(life) };
+  const going: Going = { ...amid, at, sets: now, ...gaitOf(life) };
   const { quarry, legs, home } = life;
   const choice = choiceOf(life, going);
   const { course, next, heading } = choice;

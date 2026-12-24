@@ -85,6 +85,7 @@ export function staged(
   rows: Iterable<Life> = [],
   watched: (room: string) => boolean = () => true,
   seen = watched,
+  isApart = false,
 ): Stage {
   const stage = {
     shown: new Map<string, Shown>(),
@@ -121,6 +122,7 @@ export function staged(
     owes: (_account, sins) => {
       stage.owed.push(sins);
     },
+    isApart,
     settle: (room) => {
       stage.settled.push(roomKey(room));
     },

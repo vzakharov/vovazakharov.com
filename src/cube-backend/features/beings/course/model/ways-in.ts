@@ -36,13 +36,13 @@ export function stepsFrom({ walls, rolled }: Senses, room: Room): Passing[] {
 /** A room met searching outward from another: the step into it, from the room met before it; null for the first. */
 export type Met = InRoomOf & { came: { by: Passing; from: Met } | null };
 
-/** The rooms `from` can be walked to from without going through the room `barred`, by how few steps: itself, then ring by ring. */
+/** The rooms `from` can be walked to from without going through a room `barred`, by how few steps: itself, then ring by ring. */
 export function* outward(
   senses: Senses,
   from: Room,
-  barred: string,
+  barred: readonly string[],
 ): Generator<Met[]> {
-  const met = new Set([barred, roomKey(from)]);
+  const met = new Set([...barred, roomKey(from)]);
   let ring: Met[] = [{ room: from, came: null }];
   while (ring.length > 0) {
     yield ring;
@@ -90,7 +90,7 @@ function roundTo(
   );
   let best: { met: Met; index: number; rooms: number } | null = null;
   let far = 0;
-  for (const ring of outward(senses, goal, roomKey(roomBeyond(into)))) {
+  for (const ring of outward(senses, goal, [roomKey(roomBeyond(into))])) {
     for (const met of ring) {
       const index = passed.get(roomKey(met.room));
       if (index === undefined) continue;

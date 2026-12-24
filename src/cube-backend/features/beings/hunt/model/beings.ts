@@ -12,6 +12,7 @@ import {
   isHomeward,
   isHunting,
   type Life,
+  type Parting,
   sampled,
   type Senses,
   type WithSenses,
@@ -128,7 +129,8 @@ export function beingsOf({
   kill,
   owes,
   settle,
-}: Doing & WithSenses & { rows: Rows }): Beings {
+  isApart = false,
+}: Doing & WithSenses & Partial<Parting> & { rows: Rows }): Beings {
   const read = () => new Map(rows.all().map((life) => [life.id, life]));
   let lives = read();
   const shown = new Set<string>();
@@ -179,6 +181,7 @@ export function beingsOf({
   const knownTo = (id: string): Knowing => ({
     senses,
     seen,
+    isApart,
     others: [...lives.values()].filter((other) => other.id !== id),
   });
 

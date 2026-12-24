@@ -5,6 +5,7 @@ export {
   headingTo,
   LIFE,
   type Life,
+  type Parting,
   roomBefore,
   route,
   sampled,

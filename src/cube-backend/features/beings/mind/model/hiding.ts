@@ -14,7 +14,9 @@ import {
   endOf,
   firstOf,
   headingTo,
+  isCrossed,
   isHunting,
+  isWalk,
   isWary,
   type Life,
   type Met,
@@ -25,6 +27,7 @@ import {
   type Senses,
   standing,
   STANDS_BY,
+  waysOf,
   wayToMet,
 } from '../../course';
 import { endsAt, wayTo } from './pack';
@@ -130,20 +133,16 @@ const packOf = (life: Life, others: readonly Life[]): Life[] =>
 /** The seconds one that hides keeps to what it has chosen, whatever the others do. */
 const SETTLES = 1;
 
-/** Whether `life` is on its way to another place, or was. */
-const isWalk = (life: Life): boolean =>
-  distance(sampled(life.plan.course, life.plan.course.starts), endsAt(life)) >
-  0;
-
 /**
  * Whether `life`, which hides, is at `now` to choose its room anew: where it
  * has come to share a look of its quarry's with the one that shows itself, or
  * with another that hides nearer to them; or, once it stands, where another
- * has set out since, so that a room nearer to them may be free.
+ * has set out since, so that a room nearer to them may be free; or, where they
+ * keep apart, where the one that shows itself has come to cross its way.
  */
 export function isToMove(
   life: Life,
-  { senses, others }: Amid,
+  { senses, others, isApart }: Amid,
   now: number,
 ): boolean {
   const { quarry, hides, plan, id } = life;
@@ -151,9 +150,11 @@ export function isToMove(
   if (!hides || quarry === null || now < starts + 1000 * SETTLES) return false;
   const pack = packOf(life, others);
   const isOutdated =
-    !isWalk(life) &&
-    pack.some((other) => other.plan.course.starts > starts && isWalk(other));
-  if (isOutdated) return true;
+    !isWalk(plan.course) &&
+    pack.some(
+      (other) => other.plan.course.starts > starts && isWalk(other.plan.course),
+    );
+  if (isOutdated || (isApart && isCrossed(life, pack, now))) return true;
   const at = sideOf(life, quarry);
   const far = distance(at, quarry);
   const isYielding = pack.some((other) => {
@@ -173,7 +174,12 @@ const LOOKS = { near: 8, far: 20 } as const;
 const SHOWN = 2;
 
 /** The rooms within `most` of walking from `room`, without going through `barred`, by key, and how many steps lead to each. */
-function about(senses: Senses, room: string, barred: string, most: number) {
+function about(
+  senses: Senses,
+  room: string,
+  barred: readonly string[],
+  most: number,
+) {
   const found = new Map<string, Met & { far: number }>();
   let far = 0;
   for (const ring of outward(senses, roomAt(room), barred)) {
@@ -186,23 +192,23 @@ function about(senses: Senses, room: string, barred: string, most: number) {
 
 /**
  * The course of one that has yet to come near `quarry`, to as near as `isNear`
- * has it or the last room before one that shows it, or to the last one free on
- * the way there. Null where none is.
+ * has it or the last room before one that `isShut` to it, or to the last one
+ * free on the way there. Null where none is.
  */
 function coming(
   life: Life,
   going: Going,
   quarry: Location,
   isNear: (room: string) => boolean,
-  isShown: (room: string) => boolean,
+  isShut: (room: string) => boolean,
   isTaken: (room: string) => boolean,
 ): Course | null {
   const { steps } = firstOf(wayTo(life, going, quarry), COURSE_ROOMS);
   const rooms = steps.map((step) => roomKey(roomBeyond(step)));
-  const first = rooms.findIndex((room) => isShown(room) || isNear(room));
+  const first = rooms.findIndex((room) => isShut(room) || isNear(room));
   const last = rooms[first];
   if (last === undefined) return along(going, steps, ROOM_MIDDLE).course;
-  const short = isShown(last) ? first : first + 1;
+  const short = isShut(last) ? first : first + 1;
   const free = rooms.slice(0, short).findLastIndex((room) => !isTaken(room));
   return free === -1
     ? null
@@ -239,22 +245,23 @@ function shownIn(
  * The next way of one that another shows itself in place of: to the room
  * nearest to `quarry`, in rooms of walking, that no other is in or bound for,
  * where no look of theirs takes in it and another, and that it gets to
- * without going through theirs; to stand there turned to them. So several
- * come to stand all about one at a crossroad, and a corridor holds one either
- * way. One far off comes near first. Null for one in a look with another and
- * with nowhere to go.
+ * without going through theirs or any of `ways`; to stand there turned to
+ * them. So several come to stand all about one at a crossroad, and a corridor
+ * holds one either way. One far off comes near first. Null for one in a look
+ * with another and with nowhere to go.
  */
-export function hiding(
+function hidingBy(
   life: Life,
   going: Going,
   quarry: Location,
+  ways: ReadonlySet<string>,
 ): Course | null {
   const { senses, at, sets, others } = going;
   const pack = packOf(life, others);
   const isShown = shownIn(life, going, quarry, pack);
   const taken = new Set(pack.map((other) => endsAt(other).room));
-  const near = about(senses, quarry.room, '', LOOKS.near);
-  const [best] = [...about(senses, at.room, quarry.room, LOOKS.far)]
+  const near = about(senses, quarry.room, [], LOOKS.near);
+  const [best] = [...about(senses, at.room, [quarry.room, ...ways], LOOKS.far)]
     .flatMap(([key, met]) => {
       if (isShown(key) || taken.has(key)) return [];
       const off = near.get(key)?.far ?? LOOKS.near + 1;
@@ -271,7 +278,7 @@ export function hiding(
       going,
       quarry,
       (room) => near.has(room),
-      isShown,
+      (room) => isShown(room) || ways.has(room),
       (room) => taken.has(room),
     );
     if (comes !== null) return comes;
@@ -285,4 +292,29 @@ export function hiding(
   }
   const sidesPerSecond = isShownHere ? PACE.lit : going.sidesPerSecond;
   return along({ ...going, sidesPerSecond }, best.steps, ROOM_MIDDLE).course;
+}
+
+/** The seconds one that others' ways hold up stands before it looks for a way again. */
+const WAITS = 2;
+
+const NO_WAYS: ReadonlySet<string> = new Set();
+
+/**
+ * The next way of one that another shows itself in place of, as `hidingBy` has
+ * it. Where they keep apart, it goes through no room that another has yet to,
+ * and stands till a way comes free; but it never stays in a look with another
+ * for that.
+ */
+export function hiding(
+  life: Life,
+  going: Going,
+  quarry: Location,
+): Course | null {
+  const { at, sets, others, isApart } = going;
+  const ways = isApart ? waysOf(packOf(life, others), sets) : NO_WAYS;
+  const course = hidingBy(life, going, quarry, ways);
+  if (ways.size === 0 || (course !== null && isWalk(course))) return course;
+  const free = hidingBy(life, going, quarry, NO_WAYS);
+  if (course === null || free === null || !isWalk(free)) return free;
+  return standing(at, sets, WAITS, headingTo(at, quarry));
 }

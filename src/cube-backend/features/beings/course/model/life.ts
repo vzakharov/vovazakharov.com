@@ -75,8 +75,11 @@ export const LIFE = WARD.extend({
 
 export type Life = z.infer<typeof LIFE>;
 
+/** Whether an avenger that hides goes through no room that another after the same player has yet to. */
+export type Parting = { isApart: boolean };
+
 /** A thing done by one among `others`, every being of the world but itself. */
-export type Amid = WithSenses & { others: readonly Life[] };
+export type Amid = WithSenses & Parting & { others: readonly Life[] };
 
 /** Whether `life` is over but for its going home: a row may say so by its plan alone. */
 export const isHomeward = ({ being, plan }: Life): boolean =>

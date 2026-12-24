@@ -24,6 +24,7 @@
       <div id="hud">
         <p><b id="in-sight">0</b>in your sight</p>
         <p id="hiding"></p>
+        <p id="here"></p>
       </div>
       <div id="hands">
         <button id="match" type="button">Strike a match</button>
@@ -59,6 +60,11 @@
           ><span class="track"><i id="comes-bar"></i></span
           ><small id="comes-is"></small
         ></label>
+        <label class="check" for="apart"
+          ><input id="apart" type="checkbox" checked /><span
+            >Nobody crosses another’s way</span
+          ></label
+        >
       </fieldset>
       <div>
         <label class="title" for="many"
@@ -67,24 +73,22 @@
         <input id="many" type="range" min="1" max="10" value="5" />
       </div>
       <div>
+        <label class="title" for="matches"
+          >Matches: <output id="matches-are" for="matches">5</output></label
+        >
+        <input id="matches" type="range" min="0" max="20" value="5" />
+      </div>
+      <div>
         <p class="title" id="where"></p>
         <div class="place">
-          <select id="floor" aria-label="Floor">
-            <option value="8">Floor 8</option>
-            <option value="9">Floor 9</option>
-            <option value="13">Floor 13</option>
-            <option value="20" selected>Floor 20</option>
-            <option value="33">Floor 33</option>
-            <option value="47">Floor 47</option>
-            <option value="66">Floor 66</option>
-          </select>
+          <select id="floor" aria-label="Floor"></select>
           <button id="another" type="button">Another room</button>
         </div>
       </div>
       <div>
         <label class="check" for="own"
           ><input id="own" type="checkbox" checked /><span
-            >The room I start in is mine, so nobody comes in</span
+            >I start in a room of my own, where nobody comes in</span
           ></label
         >
         <label class="check" for="all"
@@ -95,6 +99,11 @@
         <label class="check" for="walks"
           ><input id="walks" type="checkbox" /><span
             >Walk for me, with a match whenever one comes near</span
+          ></label
+        >
+        <label class="check" for="looks"
+          ><input id="looks" type="checkbox" checked /><span
+            >I look where the mouse is</span
           ></label
         >
       </div>

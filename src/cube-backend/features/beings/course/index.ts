@@ -1,3 +1,4 @@
+export { isAstray, isCrossed, isWalk, waysOf } from './model/apart';
 export {
   brokenOff,
   type Course,
@@ -15,6 +16,7 @@ export {
   isWary,
   LIFE,
   type Life,
+  type Parting,
   type Plan,
   type Ward,
 } from './model/life';
@@ -27,6 +29,7 @@ export {
   SEIZES,
   STANDS_BY,
   STANDS_OVER,
+  STIRRED,
   TOUCH,
 } from './model/pace';
 export {

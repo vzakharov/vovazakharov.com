@@ -1,4 +1,5 @@
 /** One round: a player on a real floor, and the server's own beings after them. */
+import { pick } from '@/kernel/shared/lib/collections';
 import type { WithId } from '@/kernel/shared/typings';
 
 import type { Point } from '@/scene/shared/lib/plane';
@@ -26,13 +27,27 @@ import {
 } from '@/cube/entities/world';
 import { walk } from '@/cube/features/player/index.node-safe';
 
-import { beingsOf, type Life, sampled } from '@/cube-backend/features/beings';
+import {
+  beingsOf,
+  type Life,
+  type Parting,
+  sampled,
+} from '@/cube-backend/features/beings';
 
 import { idle, senses, standsIn, TOLD_MS } from '../lib/simulated';
 import { type Level, levelAbout, SEEN_WITHIN, sightAlong } from './level';
 
-/** How a round is played: with how many avengers, and whether all but one of them hide. */
-export type Rules = { pack: number; isHiding: boolean };
+/**
+ * How a round is played: with how many avengers, whether all but one of them
+ * hide, whether those keep off each other's ways, whether nobody comes into
+ * the room it begins in, and with how many matches.
+ */
+export type Rules = Parting & {
+  pack: number;
+  isHiding: boolean;
+  isOwned: boolean;
+  matchbox: number;
+};
 
 /** Where a player is headed, 0 to 1 each way, whether at a run, and where they look, null for the way they go. */
 export type Steer = Eastward & { isRunning: boolean; looks: number | null };
@@ -51,6 +66,8 @@ export type Round = {
   /** The room the round began in. */
   home: Room;
   player: Point & Heading;
+  /** The room the player is in. */
+  room: () => Room;
   /** The doors that stand open. */
   ajar: () => Facing[];
   /** The rooms the player sees anything of from anywhere in theirs, by which the avengers reckon. */
@@ -61,9 +78,9 @@ export type Round = {
   isOver: () => boolean;
   /** Seconds the match in hand still burns. */
   burns: () => number;
+  /** The matches left, the one in hand not among them. */
+  matches: () => number;
   strike: () => void;
-  /** Whether nobody comes into the home room. */
-  owns: (isOwn: boolean) => void;
   /** Moves the world on by `seconds`; whether the server heard of the player meanwhile. */
   step: (seconds: number, steer: Steer) => boolean;
 };
@@ -175,7 +192,6 @@ const outlookOf = (level: Level, from: Point): number =>
 export function roundIn(
   home: Room,
   rules: Rules,
-  isOwned: boolean,
   chance: () => number,
   starts: number,
 ): Round {
@@ -194,9 +210,8 @@ export function roundIn(
     const { u, v, yaw } = pose;
     return { room: roomKey(pose), u, v, yaw, scale, eyeAbove: EYE_HEIGHT };
   };
-  let isOwn = isOwned;
   let now = starts;
-  let [burnsOut, diedAt, toldAt] = [0, 0, 0];
+  let [burnsOut, diedAt, toldAt, matches] = [0, 0, 0, rules.matchbox];
   let door: Facing | null = null;
   let seen = { from: '', rooms: new Array<Room>(), keys: new Set<string>() };
   const look = () => {
@@ -233,13 +248,14 @@ export function roundIn(
     seen: (key) => look().keys.has(key),
     watched: () => true,
     bodyOf: () => null,
-    isOwn: (_, key) => isOwn && key === roomKey(home),
+    isOwn: (_, key) => rules.isOwned && key === roomKey(home),
     burnsUntil: () => burnsOut,
     kill: (_, { at }) => {
       if (diedAt === 0) diedAt = at;
     },
     owes: idle,
     settle: idle,
+    ...pick(rules, 'isApart'),
   });
   const tell = () => {
     for (const account of accounts)
@@ -296,6 +312,7 @@ export function roundIn(
       const { u, v, yaw } = pose;
       return { ...level.spotOf(pose, u, v), yaw };
     },
+    room: () => roomAt(roomKey(pose)),
     ajar,
     seen: () => look().rooms,
     avengers: () =>
@@ -318,12 +335,12 @@ export function roundIn(
       }),
     lasts: () => ((diedAt === 0 ? now : diedAt) - begins) / 1000,
     isOver: isDead,
+    matches: () => matches,
     burns: () => Math.max(0, (burnsOut - now) / 1000),
     strike: () => {
-      if (burnsOut <= now) burnsOut = now + 1000 * MATCH_BURNS_FOR;
-    },
-    owns: (is) => {
-      isOwn = is;
+      if (burnsOut > now || matches === 0) return;
+      burnsOut = now + 1000 * MATCH_BURNS_FOR;
+      matches -= 1;
     },
     step: (seconds, steer) => {
       now += 1000 * seconds;

@@ -12,6 +12,7 @@ import {
   distance,
   endOf,
   FLAILING,
+  isAstray,
   isHunting,
   isStill,
   isWary,
@@ -24,6 +25,7 @@ import {
   standing,
   STANDS_BY,
   STANDS_OVER,
+  STIRRED,
   TOUCH,
   type Ward,
 } from '../../course';
@@ -71,23 +73,6 @@ export type Looked = WithDeath & { life: Life };
 
 /** How long a being asleep for days is caught up on in one look, in courses. */
 const CATCH_UP = 12;
-
-/** How far its quarry may have moved, as a share of the way to it, before an avenger aims anew. */
-const ASTRAY = 0.15;
-
-/** Room sides at the least a quarry has to move for an avenger to aim anew. */
-const STIRRED = 0.03;
-
-/** Whether the quarry has left where `life` was going to: for one that hides, the room it hides from. */
-function isAstray({ quarry, aimed, hides }: Life, at: Location): boolean {
-  if (quarry === aimed) return false;
-  if (quarry === null || aimed === null) return true;
-  if (hides && quarry.room === aimed.room) return false;
-  const moved = distance(quarry, aimed);
-  if (moved === Infinity) return true;
-  const far = distance(at, quarry);
-  return far !== Infinity && moved > Math.max(STIRRED, ASTRAY * far);
-}
 
 /** `life` standing at `at` for `seconds`, looking at its quarry. */
 const stands = (life: Life, at: Location, now: number, seconds: number) => ({
