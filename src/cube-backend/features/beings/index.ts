@@ -11,4 +11,4 @@ export {
   sampled,
   sensed,
 } from './course';
-export { type Beings, beingsIn, beingsOf, type Lit, type Reach } from './hunt';
+export { type Beings, beingsOf, type Lit } from './hunt';

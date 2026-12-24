@@ -3,8 +3,6 @@ import { pick } from '@/kernel/shared/lib/collections';
 import type { Death, Location, Presence } from '@/cube/shared/backend-protocol';
 import { type Room, roomAt, roomKey } from '@/cube/entities/world';
 
-import type { WithDb } from '@/cube-backend/shared/sql';
-
 import {
   type Course,
   doorsAt,
@@ -14,11 +12,10 @@ import {
   type Life,
   type Parting,
   sampled,
-  type Senses,
   type WithSenses,
 } from '../../course';
 import { hidersOf, type Knowing, type WithSeen } from '../../mind';
-import { type Rows, rowsIn } from '../../rows';
+import type { Rows } from '../../rows';
 import {
   bereft,
   ignited,
@@ -35,7 +32,7 @@ import {
  * told of it once the transaction it is done in has held. No avenger's door
  * opens before whoever has its room `seen`.
  */
-type Doing = WithSeen & {
+export type Doing = WithSeen & {
   /** Puts a being before whoever watches its room, or takes it away by a null pose. */
   show: (presence: Presence) => void;
   /** Whether anybody is to know of a being in a room, in sight or in earshot. */
@@ -53,9 +50,6 @@ type Doing = WithSeen & {
   /** Called when a being is a mannequin again, in its own room, for good. */
   settle: (room: Room, beat: number) => void;
 };
-
-/** What the world hands its beings: what it does for them, and the SQL they keep their rows in. */
-export type Reach = Doing & WithDb;
 
 /** Every call runs inside one transaction of the object that `rows` are in. */
 export type Beings = {
@@ -313,9 +307,3 @@ export function beingsOf({
       }),
   };
 }
-
-/** The beings of a world that hands them its `Reach`, knowing it by `senses`. */
-export const beingsIn =
-  (senses: Senses) =>
-  ({ db, ...doing }: Reach): Beings =>
-    beingsOf({ ...doing, senses, rows: rowsIn(db) });

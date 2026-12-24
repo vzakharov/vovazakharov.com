@@ -10,11 +10,15 @@ import {
   isPortal,
   isRoom,
   isSameWall,
+  maze,
+  mazeDoored,
+  planted,
   type Room,
   shutOf,
 } from '@/cube/entities/world';
 
-import { senses } from '../lib/simulated';
+/** The walls and the doors of every floor. */
+export const walls = mazeDoored(maze(planted.seed));
 
 /** What stands between two rooms side by side. A portal leads elsewhere, so no eye is followed through one. */
 type Between = 'open' | 'door' | 'portal' | 'wall';
@@ -30,11 +34,13 @@ export type Level = {
   /** The wall east or south of the room at `x`, `y`. */
   wallAt: (x: number, y: number, isEast: boolean) => DoorWall;
   isIn: (x: number, y: number) => boolean;
+  /** Whether `room` can be laid out on it: one of its floor, and not too far. */
+  holds: (room: Room) => boolean;
   /** Where `u`, `v` of `room` is. */
   spotOf: (room: Room, u: number, v: number) => Point;
 };
 
-/** How far a level is ever asked about, either way: more than anyone walks before they reload the page. */
+/** How far a level is ever asked about, either way. */
 const FAR = 1 << 15;
 
 export function levelAbout(first: Room): Level {
@@ -47,7 +53,7 @@ export function levelAbout(first: Room): Level {
     isEast,
   });
   const read = (wall: DoorWall): Between => {
-    const shut = shutOf(senses.walls, wall);
+    const shut = shutOf(walls, wall);
     if (shut === null) return 'open';
     return shut === 'door' && isPortal(wall) ? 'portal' : shut;
   };
@@ -62,6 +68,10 @@ export function levelAbout(first: Room): Level {
     isIn: (x, y) => {
       const room = wallAt(x, y, true);
       return isRoom(n, room.x, room.y);
+    },
+    holds: (room) => {
+      const [x, y] = [Number(room.x - east), Number(room.y - south)];
+      return room.n === n && Math.max(Math.abs(x), Math.abs(y)) < FAR / 2;
     },
     spotOf: (room, u, v) => ({
       x: Number(room.x - east) + u,

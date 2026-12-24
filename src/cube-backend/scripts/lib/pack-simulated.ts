@@ -32,21 +32,23 @@ import {
   route,
   sampled,
 } from '@/cube-backend/features/beings';
-
 import {
   anyRoom,
+  chances,
+  standsIn,
+  strolled,
+  TOLD_MS,
+} from '@/cube-backend/features/simulated-player';
+
+import {
   BEGINS,
   between,
-  chances,
   DAY,
   type Hunted,
   idle,
   middle,
   said,
   senses,
-  standsIn,
-  strolled,
-  TOLD_MS,
 } from './simulated';
 
 type Packed = Seeded & {

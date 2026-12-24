@@ -12,8 +12,12 @@ import {
   roomKey,
 } from '@/cube/entities/world';
 
-import { BEGINS, standsIn } from '../lib/simulated';
+import { standsIn } from '@/cube-backend/features/simulated-player';
+
 import { type Steer, strode } from './stride';
+
+/** A moment to begin at. */
+const BEGINS = Date.UTC(2026, 11, 23);
 
 const portals = portalsOf(maze(planted.seed), 8).map(({ wall }) => wall);
 

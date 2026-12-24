@@ -13,13 +13,16 @@ import {
   walk,
 } from '@/cube/features/player/index.node-safe';
 
-import { senses } from '../lib/simulated';
+import { walls } from '@/hide-and-seek/features/level';
+
+/** Whether one goes at a run. */
+export type Running = { isRunning: boolean };
 
 /** Where a player is headed, 0 to 1 each way, whether at a run, and where they look, null for the way they go. */
-export type Steer = Eastward & { isRunning: boolean; looks: number | null };
+export type Steer = Eastward & Running & { looks: number | null };
 
 /** A body where it stands, and the door it holds open. */
-type Body = Posed & { door: Facing | null };
+export type Body = Posed & { door: Facing | null };
 
 /** Room sides from the middle of a doorway at which a body pushes its door, and from which it lets it go. */
 const DOOR = { opens: 0.3, shuts: 0.7 } as const;
@@ -53,7 +56,7 @@ function pushedAt(
       goes > 0.5 &&
       Math.abs(along - DOORWAY_CUT.middle) < BESIDE;
     const door = { n, ...wall };
-    if (!isAt || !senses.walls.isDoor(door)) continue;
+    if (!isAt || !walls.isDoor(door)) continue;
     const aside = Math.max(-1, Math.min(1, 20 * (DOORWAY_CUT.middle - along)));
     const straight = door.isEast ? { south: aside } : { east: aside };
     return { door, goes: { ...steer, ...straight } };
@@ -78,7 +81,7 @@ export function strode(
     door = pushes?.door ?? door;
     const from = { ...pose, yaw: steer.looks ?? Math.atan2(south, east) };
     pose = walk(from, east * step, south * step, {
-      ...senses.walls,
+      ...walls,
       ajar: door === null ? null : { ...door, angle: Math.PI / 2 },
     });
     const through = carriedThrough(from, pose, door, (gone) =>

@@ -1,0 +1,263 @@
+// The map, and what lies over it. The colours of the map are here too, since
+// the canvas reads them off itself.
+.page {
+  --ground: #2c0a16;
+  --dim: #4e1529;
+  --near: #7d2c3c;
+  --lit: #f4c77c;
+  --wall: #17040b;
+  --door: #ff8f3f;
+  --portal: #3f9fe0;
+  --shut: #566676;
+  --own: #3fbf7f;
+  --you: #0d8f8b;
+  --comes: #f0341f;
+  --hides: #c3a1e8;
+  --char: #1a0d0b;
+  --cream: #fff0d8;
+  --ink: #2c0a16;
+  --pale: #fbe0ab;
+
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--ground);
+  color: var(--cream);
+  color-scheme: dark;
+  font-size: 16px;
+  line-height: 1.45;
+
+  * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  :where(p) {
+    margin: 0;
+  }
+}
+
+.wide {
+  grid-template-columns: minmax(0, 1fr) 348px;
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+}
+
+.map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+
+  // Its keys are heard wherever the focus is, so it is no stop of its own.
+  outline: none;
+}
+
+.button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--lit);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    background: var(--you);
+    color: #fff;
+  }
+
+  &:disabled {
+    background: var(--door);
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--you);
+    outline-offset: 2px;
+  }
+}
+
+.sight {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  max-width: calc(100% - 132px);
+  padding: 5px 9px 6px;
+  border-radius: 8px;
+  background: var(--ground);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  pointer-events: none;
+
+  b {
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1;
+  }
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  border-radius: 50%;
+}
+
+.opens {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  box-shadow: 0 0 0 3px var(--ground);
+}
+
+%along-bottom {
+  position: absolute;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 16px;
+  display: flex;
+}
+
+.hands {
+  @extend %along-bottom;
+
+  gap: 10px;
+  justify-content: center;
+  pointer-events: none;
+
+  .button {
+    min-width: 120px;
+    box-shadow: 0 0 0 3px var(--ground);
+    pointer-events: auto;
+  }
+}
+
+.playback {
+  @extend %along-bottom;
+
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--ground);
+
+  input {
+    flex: 1 1 120px;
+    height: 32px;
+    margin: 0;
+    accent-color: var(--lit);
+  }
+
+  output {
+    font-variant-numeric: tabular-nums;
+  }
+
+  p {
+    flex-basis: 100%;
+  }
+}
+
+.coming {
+  position: absolute;
+  top: 25%;
+  right: 16px;
+  left: 16px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin-inline: auto;
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: var(--ground);
+  font-weight: 700;
+}
+
+.over {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 18px;
+  place-content: center;
+  justify-items: center;
+  padding: 16px;
+  background: rgb(44 10 22 / 85%);
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.start {
+  position: absolute;
+  bottom: 32px;
+  left: 32px;
+  display: grid;
+  gap: 12px;
+  width: 400px;
+  max-height: calc(100% - 64px);
+  padding: 24px;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: var(--ground);
+
+  h1 {
+    margin: 0;
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.02;
+  }
+
+  .button {
+    margin-top: 4px;
+  }
+
+  @media (width <= 48em) {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: 12px;
+    gap: 10px;
+    width: auto;
+    max-height: calc(100% - 84px);
+    padding: 18px;
+  }
+}
+
+.byTouch {
+  @media (hover: hover) {
+    display: none;
+  }
+}
+
+.byKeys {
+  @media (hover: none) {
+    display: none;
+  }
+}
