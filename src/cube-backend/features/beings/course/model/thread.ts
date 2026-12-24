@@ -1,4 +1,4 @@
-import { lerp } from '@/scene/shared/lib/ease';
+import { clamp, lerp } from '@/scene/shared/lib/ease';
 
 import type { Location } from '@/cube/shared/backend-protocol';
 import {
@@ -81,7 +81,7 @@ function crossing(stop: Stop, a: Point, b: Point): Point {
   // Both on the line itself: anywhere between them will do.
   const share = near + far === 0 ? 0.5 : near / (near + far);
   const met = lerp(alongA, alongB, share);
-  return pointOn(isEast, line, Math.min(to, Math.max(from, met)));
+  return pointOn(isEast, line, clamp(met, from, to));
 }
 
 /** The taut line from `from` by `stops` to `to`. */
@@ -123,8 +123,7 @@ function rounded(line: readonly Point[]): Point[] {
   });
 }
 
-const inward = (w: number): number =>
-  Math.min(1 - DOOR_RUN, Math.max(DOOR_RUN, w));
+const inward = (w: number): number => clamp(w, DOOR_RUN, 1 - DOOR_RUN);
 
 /**
  * The stop that brings a body straight off a wall's line, or square to one,

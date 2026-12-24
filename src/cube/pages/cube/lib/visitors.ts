@@ -1,6 +1,6 @@
 import type { Seeded, WithId } from '@/kernel/shared/typings';
 
-import { clamp01, lerp, ramp } from '@/scene/shared/lib/ease';
+import { clamp, clamp01, lerp, ramp } from '@/scene/shared/lib/ease';
 
 import {
   type Being,
@@ -166,7 +166,7 @@ function walking(
 ): Walked {
   const { walked, receivedAt } = last;
   // After a rest the time since the last move says nothing of the pace.
-  const took = Math.min(2 * MOVE_MS, Math.max(MOVE_MS / 4, now - receivedAt));
+  const took = clamp(now - receivedAt, MOVE_MS / 4, 2 * MOVE_MS);
   const pace = Math.min(RUN_SPEED, (1000 * distance) / took);
   const speed = lerp(walked.swiftness, pace, 1 - Math.exp(-took / SETTLES_MS));
   const before = footfallsOf(last, now);

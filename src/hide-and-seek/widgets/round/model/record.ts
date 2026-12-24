@@ -15,7 +15,7 @@ type Change = { onTick: number; input: Input };
 /** A round from its start to where it stands, to be played again. */
 export type Take = Start & {
   /** The ticks its player stood in wait before they started. */
-  waited: number;
+  idled: number;
   changes: readonly Change[];
   /** The ticks it went on for, the wait among them. */
   tickCount: number;
@@ -75,7 +75,7 @@ function changed(was: Input, is: Input): string {
 }
 
 export function written(take: Take): string {
-  const { home, rules, seed, movesFrom, waited } = take;
+  const { home, rules, seed, movesFrom, idled } = take;
   const { changes, tickCount, ended } = take;
   const { pack, matchbox, isHiding, isApart, isOwned } = rules;
   let [was, at] = [IDLE, 0];
@@ -90,7 +90,7 @@ export function written(take: Take): string {
     pack,
     matchbox,
     [isHiding, isApart, isOwned].map(Number).join(''),
-    ...[seed, movesFrom, waited, tickCount, ended].map((number) =>
+    ...[seed, movesFrom, idled, tickCount, ended].map((number) =>
       number.toString(36),
     ),
     done.join(''),
@@ -180,14 +180,14 @@ export function readTake(text: string): Take | null {
     flags,
     seed,
     movesFrom,
-    waited,
+    idled,
     tickCount,
     ended,
     done,
   ] = header.data;
   const changes = changesIn(done);
   if (changes === null) return null;
-  if (Math.max(waited, changes.at(-1)?.onTick ?? 0) > tickCount) return null;
+  if (Math.max(idled, changes.at(-1)?.onTick ?? 0) > tickCount) return null;
   const [isHiding, isApart, isOwned] = [0, 1, 2].map(
     (at) => flags.charAt(at) === '1',
   );
@@ -203,7 +203,7 @@ export function readTake(text: string): Take | null {
     rules,
     seed,
     movesFrom,
-    waited,
+    idled,
     changes,
     tickCount,
     ended,
@@ -217,16 +217,16 @@ const isSame = (a: Input, b: Input): boolean =>
 export function recorder(start: Start) {
   const changes: Change[] = [];
   let ticks = 0;
-  let waited: number | null = null;
+  let idled: number | null = null;
   let last = IDLE;
-  const stood = (): number => waited ?? ticks;
+  const stood = (): number => idled ?? ticks;
   return {
     /** The player, who has stood till now, starts. */
     starts: (): void => {
-      waited = ticks;
+      idled = ticks;
     },
     /** How many ticks the player has stood in wait. */
-    waited: stood,
+    idled: stood,
     /** The player did `input` at the next tick. */
     did: (input: Input): void => {
       ticks += 1;
@@ -237,7 +237,7 @@ export function recorder(start: Start) {
     /** The round so far, which stands at `moment`. */
     take: (moment: Moment): Take => ({
       ...start,
-      waited: stood(),
+      idled: stood(),
       changes: [...changes],
       tickCount: ticks,
       ended: fingerprintOf(moment),

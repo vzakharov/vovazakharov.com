@@ -1,5 +1,5 @@
 import { pick } from '@/kernel/shared/lib/collections';
-import type { CanDispose } from '@/kernel/shared/typings';
+import type { CanDispose, WithCanvas } from '@/kernel/shared/typings';
 
 import { clockAt } from '@/cube/shared/lib/clock';
 import { eyeInFrame, planted } from '@/cube/entities/world';
@@ -27,17 +27,17 @@ import type { Stage } from './stage';
 import type { World } from './world';
 
 /** One picture: where it is drawn, and how it is taken. */
-type Picture = Taken & {
-  canvas: HTMLCanvasElement;
-  /** Whether it is drawn over and over, and not but once. */
-  isLive: boolean;
-  /** Whether it is in view on the page. */
-  isInView: boolean;
-  /** How far it has been drawn: `early` before the portals near it were known, on which what stands in a room turns. */
-  drawn: 'not' | 'early' | 'whole';
-  /** When it was drawn last. */
-  shotAt: number;
-};
+type Picture = Taken &
+  WithCanvas & {
+    /** Whether it is drawn over and over, and not but once. */
+    isLive: boolean;
+    /** Whether it is in view on the page. */
+    isInView: boolean;
+    /** How far it has been drawn: `early` before the portals near it were known, on which what stands in a room turns. */
+    drawn: 'not' | 'early' | 'whole';
+    /** When it was drawn last. */
+    shotAt: number;
+  };
 
 /** The least time between two frames of the live picture for a player who asks for no motion, in ms. */
 const STILL_EVERY = 1000;

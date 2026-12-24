@@ -68,10 +68,10 @@ export type Scene = Going & {
   revenants: Revenant[];
 };
 
-/** Lays out the moments of the round from `start`, whatever their order, each with how many ticks its player had `waited` to start. */
+/** Lays out the moments of the round from `start`, whatever their order, each with the ticks its player stood idle, `idled`, before they started. */
 export function scenesOf(
   start: Start,
-): (moment: Moment, waited: number) => Scene {
+): (moment: Moment, idled: number) => Scene {
   const { home, movesFrom } = start;
   const seenAt = lookout();
   let level = levelAbout(home);
@@ -97,7 +97,7 @@ export function scenesOf(
 
   return (
     { pose, epochMs, door, lives, pushed, burnsOut, matchesLeft, diedAt },
-    waited,
+    idled,
   ) => {
     if (!level.holds(pose)) level = levelAbout(pose);
     const { n, u, v, yaw } = pose;
@@ -122,7 +122,7 @@ export function scenesOf(
       ).length,
       lastedFor: Math.max(
         0,
-        ((diedAt ?? epochMs) - movesFrom - waited * TICK_MS) / 1000,
+        ((diedAt ?? epochMs) - movesFrom - idled * TICK_MS) / 1000,
       ),
       isCaught: diedAt !== null,
       burns: Math.max(0, (burnsOut - epochMs) / 1000),

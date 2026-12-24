@@ -63,7 +63,7 @@ describe('a round written down', () => {
   const text = written(take);
 
   it('holds how long its player stood before they started', () => {
-    assert.equal(take.waited, WAITED);
+    assert.equal(take.idled, WAITED);
     assert.equal(take.tickCount, WAITED + 2000);
   });
 

@@ -1,3 +1,5 @@
+import { clamp } from '@/scene/shared/lib/ease';
+
 import { CEILING_HEIGHT, METRE } from '@/cube/shared/lib/room-shape';
 import {
   type Doored,
@@ -106,7 +108,7 @@ export const cctvsIn = (
 /** Where `cctv` looks `seconds` past the epoch: at rest at 0. */
 function gazeOf({ yaw, elevation }: Cctv, seconds: number): Gazing {
   const strained = STRAINS * Math.sin((2 * Math.PI * seconds) / TURNS_IN);
-  const turned = TURNS * Math.max(-1, Math.min(1, strained));
+  const turned = TURNS * clamp(strained, -1, 1);
   return { yaw: yaw + turned, elevation };
 }
 

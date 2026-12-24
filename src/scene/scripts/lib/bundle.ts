@@ -3,6 +3,9 @@ import path from 'node:path';
 
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
 
+/** What a page's own packing adds: stand-ins for modules, plugins, values known at the build. */
+type Packing = Pick<BuildOptions, 'alias' | 'define' | 'plugins'>;
+
 async function bundled(entry: string, options?: BuildOptions) {
   const result = await esbuild({
     stdin: {
@@ -29,8 +32,11 @@ function textOf(file: OutputFile | undefined): string {
 }
 
 /** `entry`, a module's source, bundled from `src/` into one minified script a page can inline. */
-export async function bundleEntry(entry: string): Promise<string> {
-  const [script] = await bundled(entry);
+export async function bundleEntry(
+  entry: string,
+  options?: Packing,
+): Promise<string> {
+  const [script] = await bundled(entry, options);
   return textOf(script);
 }
 
@@ -40,7 +46,7 @@ export async function bundleEntry(entry: string): Promise<string> {
  */
 export async function bundleStyledEntry(
   entry: string,
-  options: Pick<BuildOptions, 'alias' | 'plugins'>,
+  options: Packing,
 ): Promise<{ script: string; style: string }> {
   // Never written: the name is what lets esbuild put the CSS in a file of its own.
   const files = await bundled(entry, { ...options, outfile: 'page.js' });

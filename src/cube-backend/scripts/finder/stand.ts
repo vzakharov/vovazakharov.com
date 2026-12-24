@@ -1,3 +1,5 @@
+import { clamp } from '@/scene/shared/lib/ease';
+
 import { BODY_RADIUS, EYE_HEIGHT } from '@/cube/shared/lib/body';
 import type { Furnishing } from '@/cube/shared/lib/thing';
 import { shortTurn } from '@/cube/shared/lib/turn';
@@ -89,7 +91,7 @@ export function standBefore(
       return {
         ...setting.room,
         ...spot,
-        yaw: toFind + Math.max(-LEANS, Math.min(LEANS, lean)),
+        yaw: toFind + clamp(lean, -LEANS, LEANS),
         elevation: -Math.min(LOWEST, Math.atan2(EYE_HEIGHT - y, away)),
       };
     }

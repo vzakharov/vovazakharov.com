@@ -1,4 +1,6 @@
 /** How the player's body goes over a floor, through its doors and its portals. */
+import { clamp } from '@/scene/shared/lib/ease';
+
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
 import {
@@ -54,7 +56,7 @@ function pushedAt(
       Math.abs(along - DOORWAY_CUT.middle) < BESIDE;
     const door = { n, ...wall };
     if (!isAt || !walls.isDoor(door)) continue;
-    const aside = Math.max(-1, Math.min(1, 20 * (DOORWAY_CUT.middle - along)));
+    const aside = clamp(20 * (DOORWAY_CUT.middle - along), -1, 1);
     const straight = door.isEast ? { south: aside } : { east: aside };
     return { door, goes: { ...steer, ...straight } };
   }

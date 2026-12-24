@@ -14,20 +14,28 @@
 import { copyFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { bundled, written } from './lib/artifact';
+import { SERVERLESS, written } from './lib/artifact';
 
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
+import {
+  bundleEntry,
+  bundleStyledEntry,
+  inline,
+} from '@/scene/scripts/lib/bundle';
 
 const SOURCES = path.resolve(REPO_ROOT, 'src/cube-backend/scripts/finder');
 const OUT = path.resolve(REPO_ROOT, process.argv[2] ?? 'tmp/finder');
 
+const sourceOf = (file: string): string =>
+  `import ${JSON.stringify(path.join(SOURCES, file))};`;
+
 const [search, page] = await Promise.all([
-  bundled(path.join(SOURCES, 'worker.ts')),
-  bundled(path.join(SOURCES, 'page.ts')),
+  bundleEntry(sourceOf('worker.ts'), { define: SERVERLESS }),
+  bundleStyledEntry(sourceOf('page.ts'), { define: SERVERLESS }),
 ]);
 // Of a type no browser runs: the page starts its worker from this text.
-const scripts = `<script id="search" type="text/plain">${search.script}</script>
-<script>${page.script}</script>`;
+const scripts = `<script id="search" type="text/plain">${inline(search)}</script>
+<script>${inline(page.script)}</script>`;
 
-await written(SOURCES, scripts, page.styles, OUT);
+await written(SOURCES, scripts, page.style, OUT);
 await copyFile(path.join(SOURCES, 'fire.jpg'), path.join(OUT, 'fire.jpg'));

@@ -31,7 +31,7 @@ function readFrom(file: string): Take {
 const [file = '-', from = '0', to = 'Infinity'] = process.argv.slice(2);
 const round = readFrom(file);
 /** When its player started. */
-const startedAt = round.movesFrom + round.waited * TICK_MS;
+const startedAt = round.movesFrom + round.idled * TICK_MS;
 
 /** `room` as the page names it, and as the code does. */
 const named = (room: Room): string =>
@@ -87,7 +87,7 @@ say(
   `Began in ${named(round.home)} at ${new Date(startedAt).toISOString()}: ${JSON.stringify(round.rules)}`,
 );
 for (const [tick, moment] of film.moments.entries()) {
-  const at = ((tick - round.waited) * TICK_MS) / 1000;
+  const at = ((tick - round.idled) * TICK_MS) / 1000;
   if (Number.isInteger(at) && at >= Number(from) && at <= Number(to))
     say(second(moment).join('\n'));
 }

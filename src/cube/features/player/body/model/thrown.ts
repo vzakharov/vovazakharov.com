@@ -1,4 +1,4 @@
-import { ramp } from '@/scene/shared/lib/ease';
+import { clamp, ramp } from '@/scene/shared/lib/ease';
 
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
@@ -53,7 +53,7 @@ export type WithThrown = { thrown: Thrown | null };
 function aheadBy(elevation: number): number {
   const { near, far, under } = THROWN;
   const seenAt = EYE_HEIGHT / Math.tan(Math.max(0.01, under - elevation));
-  return Math.min(far, Math.max(near, seenAt));
+  return clamp(seenAt, near, far);
 }
 
 /**

@@ -1,6 +1,6 @@
 import type { Seeded } from '@/kernel/shared/typings';
 
-import { clamp01, lerp, ramp, smooth } from '@/scene/shared/lib/ease';
+import { clamp, clamp01, lerp, ramp, smooth } from '@/scene/shared/lib/ease';
 import type { Scaling } from '@/scene/shared/lib/plane';
 
 import {
@@ -96,7 +96,7 @@ const mixed = (from: Arm, to: Arm, share: number): Arm =>
 function watching({ feet, yaw, watches }: Someone): number {
   if (watches === null) return 0;
   const turn = shortTurn(yawTo(feet, watches) - yaw);
-  return Math.min(TURNS, Math.max(-TURNS, turn));
+  return clamp(turn, -TURNS, TURNS);
 }
 
 /** How near `someone` `age` seconds into its lunge is to its prey, or would be to one it cannot see. */

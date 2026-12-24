@@ -2,6 +2,8 @@
 import { pick } from '@/kernel/shared/lib/collections';
 import type { CanDispose } from '@/kernel/shared/typings';
 
+import { clamp } from '@/scene/shared/lib/ease';
+
 import { shortTurn } from '@/cube/shared/lib/turn';
 
 import {
@@ -109,7 +111,7 @@ type Shown = Ongoing & {
   take: () => Take;
   playing: () => Playing | null;
   /** How many ticks the player stood in wait. */
-  waited: () => number;
+  idled: () => number;
   isGoing: () => boolean;
   scenes: ReturnType<typeof scenesOf>;
 };
@@ -146,7 +148,7 @@ export function gameOn(
     again: onAgain,
     zoom: (by) => {
       const { least, most } = ACROSS;
-      view.across = Math.min(most, Math.max(least, view.across * by));
+      view.across = clamp(view.across * by, least, most);
     },
   });
 
@@ -176,13 +178,13 @@ export function gameOn(
     let last = round.moment();
     /** Lets the player stand till the round's clock has come up with the real one, and start there if they are asked to; how many ticks that took. */
     const stood = (): number => {
-      const was = record.waited();
+      const was = record.idled();
       const till = performance.now() + READS_MS;
       while (isBehind(last) && performance.now() < till) {
         last = round.tick(IDLE);
         record.did(IDLE);
       }
-      const ticks = record.waited() - was;
+      const ticks = record.idled() - was;
       if (isAsked && !isBehind(last)) {
         isGoing = true;
         record.starts();
@@ -219,7 +221,7 @@ export function gameOn(
       },
       take: () => record.take(last),
       playing: () => null,
-      ...pick(record, 'waited'),
+      ...pick(record, 'idled'),
       isGoing: () => isGoing,
       scenes: scenesOf(start),
     };
@@ -230,21 +232,21 @@ export function gameOn(
     isPaused = false;
     film = playing;
     const { moment, moments, run, isTrue } = playing.of;
-    const { waited, tickCount } = take;
+    const { idled, tickCount } = take;
     /** The last tick read on to, from the player's start on. */
-    const read = (): number => Math.max(0, moments.length - 1 - waited);
+    const read = (): number => Math.max(0, moments.length - 1 - idled);
     const at = (): number => Math.min(read(), Math.floor(playing.at / TICK_MS));
     return {
-      moment: () => moments[waited + at()] ?? moment(),
+      moment: () => moments[idled + at()] ?? moment(),
       pass: (ms) => {
-        const isGoing = moments.length > waited;
+        const isGoing = moments.length > idled;
         run(isGoing ? READS_MS : WAITS_MS);
         if (!isGoing) return 1;
         const was = at();
         if (!isPaused) {
           const most = read() * TICK_MS;
           playing.at = Math.min(most, playing.at + Math.min(MOST_MS, ms));
-          if (at() >= tickCount - waited) isPaused = true;
+          if (at() >= tickCount - idled) isPaused = true;
         }
         return Math.abs(at() - was);
       },
@@ -253,22 +255,22 @@ export function gameOn(
         passed: inSeconds(at()),
         isPaused,
         read: inSeconds(read()),
-        whole: inSeconds(tickCount - waited),
+        whole: inSeconds(tickCount - idled),
         isTrue: isTrue(),
       }),
-      waited: () => waited,
-      isGoing: () => moments.length > waited,
+      idled: () => idled,
+      isGoing: () => moments.length > idled,
       scenes: scenesOf(take),
     };
   };
 
   /** The scene of now, the player turned as smoothly as they turn, whatever was written of it. */
   const sceneOf = (
-    { moment, scenes, waited, playing }: Shown,
+    { moment, scenes, idled, playing }: Shown,
     look: number | null,
     ms: number,
   ): Scene => {
-    const scene = scenes(moment(), waited());
+    const scene = scenes(moment(), idled());
     const { player, isCaught } = scene;
     const isByHand = playing() === null;
     if (isByHand && look !== null && !isCaught) yaw = look;

@@ -1,3 +1,5 @@
+import { clamp } from '@/scene/shared/lib/ease';
+
 import type { Location } from '@/cube/shared/backend-protocol';
 import {
   carried,
@@ -169,7 +171,7 @@ function delayed(course: Course, at: number): Course {
 }
 
 /** `w` short of either edge of a room, so that rounding leaves it in the room. */
-const held = (w: number): number => Math.min(1 - BRINK, Math.max(BRINK, w));
+const held = (w: number): number => clamp(w, BRINK, 1 - BRINK);
 
 /** `at`, on `near`'s brink, as it stands once through it and out of `far`. */
 export function comeOut(at: Location, near: Facing, far: Facing): Location {

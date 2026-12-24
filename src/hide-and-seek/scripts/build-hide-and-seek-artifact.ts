@@ -12,8 +12,9 @@ import { compileAsync } from 'sass';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { bundled, written } from '@/cube-backend/scripts/lib/artifact';
+import { SERVERLESS, written } from '@/cube-backend/scripts/lib/artifact';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
+import { bundleStyledEntry, inline } from '@/scene/scripts/lib/bundle';
 
 const SOURCES = path.join(import.meta.dirname, 'artifact');
 const OUT = path.resolve(REPO_ROOT, process.argv[2] ?? 'tmp/hide-and-seek');
@@ -38,8 +39,11 @@ const asNext: Plugin = {
   },
 };
 
-const { script, styles } = await bundled(path.join(SOURCES, 'page.tsx'), {
-  plugins: [asNext],
-  define: { 'process.env.NEXT_PUBLIC_SITE': '"vova"' },
-});
-await written(SOURCES, `<script>${script}</script>`, styles, OUT);
+const { script, style } = await bundleStyledEntry(
+  `import ${JSON.stringify(path.join(SOURCES, 'page.tsx'))};`,
+  {
+    plugins: [asNext],
+    define: { ...SERVERLESS, 'process.env.NEXT_PUBLIC_SITE': '"vova"' },
+  },
+);
+await written(SOURCES, `<script>${inline(script)}</script>`, style, OUT);

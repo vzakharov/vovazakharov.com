@@ -1,4 +1,4 @@
-import { clamp01, lerp } from '@/scene/shared/lib/ease';
+import { clamp, clamp01, lerp } from '@/scene/shared/lib/ease';
 
 import { memo } from '@/dice/shared/lib/memo';
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
@@ -77,7 +77,7 @@ const kept = memo<ReturnType<typeof rolledFor>>(64);
 
 /** How many patches go along a side `long` body heights, `most` at the most. */
 const cutsOf = (long: number, most: number): number =>
-  Math.min(most, Math.max(1, Math.round(long / PATCH)));
+  clamp(Math.round(long / PATCH), 1, most);
 
 /** How far along `of` patches the corner `step` is, off its lattice `by` only inside the face. */
 const strayed = (step: number, of: number, by = 0): number =>
