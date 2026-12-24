@@ -68,3 +68,8 @@ and the corner itself come away with its trim.)
 > just wouldn't touch it as we have more important things this run :)
 
 > btw when was the last time we updated the board?
+
+> (two pictures: a revenant outside his door on floor 37 with the camera behind
+> it, and the room menu's footage of the same spot, empty) I don't see the being
+> standing in front of my door on the cctv (I don't see me either, but we won't
+> be fixing that now)
