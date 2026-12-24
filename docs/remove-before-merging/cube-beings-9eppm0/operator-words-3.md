@@ -318,3 +318,10 @@ at the box, 1 to put it away":
 
 > now and then (not always) this shows even when there's no matchbox in my hand
 > (pressing said buttons does nothing in this case)
+
+With a picture of the shut box held up before the eyes, and a line drawn over
+it in green: down the front of the box, an arrowhead at either end, the ends
+going round behind its upper and its lower edge:
+
+> let's make the "view box" animation simpler: slightly here-there (not an
+> "eight")
