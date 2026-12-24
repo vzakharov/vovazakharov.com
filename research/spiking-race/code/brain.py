@@ -162,7 +162,12 @@ def aimed(worth):
     return torch.cat([edge[i] + worth[edge[i] : edge[i + 1]].topk(TEAM).indices for i in GATES])
 
 
-HELD = [passage(700_000 + 40_000 * i, 1500) for i in range(3)]
+def held_out(n):
+    """The first `n` passages of those that no race, lesson or calibration reads."""
+    return [passage(700_000 + 40_000 * i, 1500) for i in range(n)]
+
+
+HELD = held_out(3)
 
 
 def surprise(spikes=True):

@@ -217,7 +217,7 @@ def circling(x):
 
 def circles(t):
     own = go_on(TITLE, LONG)
-    ordinary = [passage(700_000 + 40_000 * i, 1500)[:, : own.shape[1]] for i in range(6)]
+    ordinary = [text[:, : own.shape[1]] for text in held_out(6)]
     show(
         exp="circles", who=who, eta=o["eta"], seed=o["seed"], lap=t, evenly=o["evenly"],
         own=circling(own), ordinary=[circling(text) for text in ordinary], says=tok.decode(own[0, 1:]),

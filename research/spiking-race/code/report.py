@@ -153,11 +153,12 @@ def wear():
 
 def circles():
     span = lambda values: f"{min(values):.2f} to {max(values):.2f}"
-    found = pick(exp="circles")
-    for r in found:
+    for r in pick(exp="circles"):
         print(f"{r['who']}, evenly from {r['evenly']}, seed {r['seed']}, word {r['lap']}: each word's traffic is {r['own']:.2f} like an earlier word's in {r['says']!r}, and {span(r['ordinary'])} in ordinary text")
-    for name, rows in (("before", [r for r in found if not r["lap"]]), ("after", [r for r in found if r["lap"]])):
-        print(f"{name} the races: own words {span([r['own'] for r in rows])}, ordinary text {span([v for r in rows for v in r['ordinary']])}, mean {mean(v for r in rows for v in r['ordinary']):.2f}")
+    for name, lap in (("before", 0), ("after", WEAR_WORDS)):
+        rows = pick(exp="circles", lap=lap)
+        read = [v for r in rows for v in r["ordinary"]]
+        print(f"{name} the races: own words {span([r['own'] for r in rows])}, ordinary text {span(read)}, mean {mean(read):.2f}")
 
 
 def used(name, rows):
