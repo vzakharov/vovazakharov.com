@@ -300,3 +300,18 @@ wall by itself with an orange doorway in it, and no room on either side.)
 >
 > hm, I'm not sure we want "from floor 10 down" (i.e. appreciation for top floors)
 > to apply in this case, neither for traveling to said rooms, wdyt?
+
+> > If you meant something else, tell me.
+>
+> no that's ok, didn't realize that. I think what we want to do is also show some
+> counter the way they do with ammo in games (match symbol, X/Y for current
+> matchbox/total)
+>
+> > that searches in your browser for 20 seconds at most.
+>
+> can artifacts use workers?
+>
+> > V is for viewing, since F already shows the frame rate.
+>
+> I don't mind putting F elsewhere if it's usually used for viewing -- although V
+> for View does seem to make sense
