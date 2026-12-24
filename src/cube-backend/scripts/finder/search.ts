@@ -2,18 +2,12 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { themeOf } from '@/cube/entities/theme';
 import {
-  decodeAddress,
   type DoorWall,
-  encodeAddress,
   farSideOf,
   type Find,
-  fineOf,
-  holesOf,
   type InRoomOf,
   isSameWall,
   type Left,
-  matchesPriceOf,
-  planted,
   PORTALS,
   portalsNear,
   type Room,
@@ -48,7 +42,7 @@ const STEP = 5;
 /** Seconds the moments that will do span at the least. */
 const SPANS = 35;
 /** Seconds from now to the last of them at the least. */
-export const LEFT = 60;
+const LEFT = 60;
 
 /** Rooms each way from a portal among which a mannequin is looked for, and from a room on 13 a portal. */
 const REACH = 9;
@@ -65,14 +59,8 @@ const WORD_MS = 200;
 /** The moments, in seconds since the epoch, from the first to the last at which a fire lit runs its `run`. */
 type Stretch = { from: number; to: number; run: Run };
 
-/** A room that will do: its find, and when to light who stands there. */
-type Fit = Stretch & InRoomOf & Left;
-
-/** One with where to stand in it, and look from. */
-type Sited = Fit & { at: Standing };
-
-/** A room to open: its address, and what taking its find and burning cost together. */
-export type Found = Fit & { address: string; cost: number };
+/** A room that will do: its find, when to light who stands there, and where to stand in it and look from. */
+export type Fit = Stretch & InRoomOf & Left & { at: Standing };
 
 /** How many rooms a search has looked into, how many had a mannequin, and how many of those a find by it. */
 export type Looked = { rooms: number; mannequins: number; finds: number };
@@ -142,11 +130,7 @@ function roomsBy({ n, x, y }: DoorWall): Room[] {
 }
 
 /** The longest stretch of moments from `now` on at which `stood`, lit, runs as `runOf` asks. */
-export function stretchOf(
-  senses: Senses,
-  stood: Stood,
-  now: number,
-): Stretch | null {
+function stretchOf(senses: Senses, stood: Stood, now: number): Stretch | null {
   const { sinceEpoch, lastsFor } = stood.plan;
   const lit = litFrom(stood, senses);
   const soonest = Math.ceil(now) + LIT.soonest;
@@ -206,7 +190,7 @@ function fitted(
   room: Room,
   now: number,
   looked: Looked,
-): Sited | null {
+): Fit | null {
   const glimpse = walledRound(senses, room);
   looked.rooms += 1;
   if (standingIn(glimpse, now) === null) return null;
@@ -225,8 +209,10 @@ function fitted(
   return { ...stretch, room, ...pick(find, 'as', 'matches'), at };
 }
 
-type Looking = {
+type Search = {
   senses: Senses;
+  /** The rooms to pass over, by key. */
+  passed: ReadonlySet<string>;
   /** When to give up, in milliseconds since the epoch. */
   until: number;
   /** Called with how it goes, now and then. */
@@ -236,76 +222,46 @@ type Looking = {
   clock?: () => number;
 };
 
-/** `opened` holds the rooms to pass over, by key. */
-type Fresh = Looking & { opened: ReadonlySet<string> };
+/** The better room to be sent to first: a matchbox needs none of one's own, and then the more time the better. */
+const byWorth = (a: Fit, b: Fit): number =>
+  Number(b.as === 'matchbox') - Number(a.as === 'matchbox') || b.to - a.to;
 
-/** `passed` are the addresses whose rooms to pass over. */
-type Search = Looking & { passed: readonly string[] };
-
-/** The first room that will do and those that come up soon after it, looked for in an order drawn at random. */
-function fits({
+/**
+ * Rooms where a match lies and a mannequin stands that, set alight a little
+ * from now, runs through a portal to the showers, the best first: the first to
+ * come up and those that do soon after it, looked for in an order drawn at
+ * random. None where none has come up by `until`.
+ *
+ * Each is looked at as a room with no hole in its floor, which moves what
+ * stands in a room, and so what lies on it: `openable` leaves out one that has.
+ */
+export function searched({
   senses,
-  opened,
+  passed,
   until,
   tell,
   random = Math.random,
   clock = Date.now,
-}: Fresh): Sited[] {
+}: Search): Fit[] {
   const looked: Looked = { rooms: 0, mannequins: 0, finds: 0 };
-  const found: Sited[] = [];
+  const found: Fit[] = [];
   let ends = until;
   let told = 0;
   while (clock() < ends) {
     for (const wall of portalsToWater(senses, clock() / 1000, random)) {
       for (const room of shuffled(roomsBy(wall), random)) {
         const now = clock();
-        if (now >= ends) return found;
+        if (now >= ends) break;
         if (now >= told + WORD_MS) {
           tell?.({ ...looked });
           told = now;
         }
         const fit = fitted(senses, room, now / 1000, looked);
-        if (fit === null || opened.has(roomKey(room))) continue;
+        if (fit === null || passed.has(roomKey(room))) continue;
         if (found.length === 0) ends = Math.min(until, clock() + BETTER_MS);
         found.push(fit);
       }
     }
   }
-  return found;
-}
-
-/** The better room to be sent to first: a matchbox needs none of one's own, and then the more time the better. */
-const byWorth = (a: Fit, b: Fit): number =>
-  Number(b.as === 'matchbox') - Number(a.as === 'matchbox') || b.to - a.to;
-
-/**
- * A room where a match lies and a mannequin stands that, set alight a little
- * from now, runs through a portal to the showers: the best of those that come
- * up soon after the first. Null where none has come up by `until`.
- */
-export async function searched({
-  passed,
-  ...search
-}: Search): Promise<Found | null> {
-  const places = await Promise.all(
-    passed.map(async (address) => decodeAddress(planted, address)),
-  );
-  const opened = new Set(
-    places.filter((place) => place !== null).map(({ at }) => roomKey(at)),
-  );
-  const found = fits({ ...search, opened }).toSorted(byWorth);
-  // A hole moves what stands in a room, and so what lies on it: a room with one was looked at wrong.
-  const holeOf = await holesOf(
-    planted,
-    found.map(({ room }) => room),
-  );
-  const best = found.find(({ room }) => holeOf(room) === null);
-  if (best === undefined) return null;
-  const { at, ...fit } = best;
-  const { room, matches } = fit;
-  return {
-    ...fit,
-    address: await encodeAddress(planted, { hatch: null, fell: 1, at }),
-    cost: matchesPriceOf(room.n, matches) + fineOf(room.n),
-  };
+  return found.toSorted(byWorth);
 }

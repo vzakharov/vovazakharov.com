@@ -22,7 +22,7 @@ import {
 } from '@/cube-backend/features/beings';
 
 /** What the beings know of the world. */
-export type Senses = Awaited<ReturnType<typeof sensed>>;
+export type Senses = ReturnType<typeof sensed>;
 
 /** A mannequin on its stand: its room, and the act it is there by. */
 export type Stood = InRoomOf & {

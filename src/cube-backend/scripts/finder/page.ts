@@ -1,6 +1,9 @@
 /** The finder's page: a button that has a worker look for a room, then that room and its clock. */
+import { asError } from '@/kernel/shared/lib/error-class';
+
+import { type Found, openable, roomsAt } from './address';
 import type { Asked, Word } from './protocol';
-import type { Found, Looked } from './search';
+import type { Looked } from './search';
 
 const GAME = 'https://preview.vovazakharov.com/cube#';
 
@@ -156,27 +159,44 @@ function over(found: Found | null, line: string): void {
   if (room !== null) page.go.focus();
 }
 
-function heard(word: Word): void {
-  if ('looked' in word) page.looked.textContent = progressOf(word.looked);
-  else if ('found' in word) over(word.found, NOTHING);
-  else over(null, `The search broke: ${word.failed}`);
+function broke(why: string): void {
+  over(null, `The search broke: ${why}`);
+}
+
+/** Puts up the word of the search in `worker`, unless that is over. */
+async function heard(worker: Worker, word: Word): Promise<void> {
+  if ('failed' in word) throw new Error(word.failed);
+  if ('looked' in word) {
+    page.looked.textContent = progressOf(word.looked);
+    return;
+  }
+  const found = await openable(word.found);
+  if (search?.worker === worker) over(found, NOTHING);
+}
+
+/** Asks `worker` for a room, once it is known which to pass over. */
+async function ask(worker: Worker): Promise<void> {
+  const { lastsMs } = SEARCH;
+  const asked: Asked = { passed: await roomsAt([...opened]), lastsMs };
+  worker.postMessage(asked, []);
 }
 
 function look(): void {
   if (search !== null) return;
   const worker = new Worker(searchUrl);
+  const failed = (error: unknown): void => {
+    if (search?.worker === worker) broke(asError(error).message);
+  };
   worker.addEventListener('message', ({ data }: MessageEvent<Word>) => {
-    heard(data);
+    heard(worker, data).catch(failed);
   });
   worker.addEventListener('error', ({ message }) => {
-    over(null, `The search broke: ${message || 'its worker did not start'}`);
+    broke(message || 'its worker did not start');
   });
-  const { lastsMs } = SEARCH;
-  const asked: Asked = { passed: [...opened], lastsMs };
-  worker.postMessage(asked, []);
   room = null;
   search = { worker, began: Date.now() };
   show('');
+  ask(worker).catch(failed);
 }
 
 /** Moves the clock on: the search's, which is stopped where it is late, or the room's. */

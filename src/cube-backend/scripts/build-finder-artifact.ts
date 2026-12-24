@@ -33,6 +33,8 @@ async function bundled(entry: string): Promise<string> {
     target: 'es2022',
     minify: true,
     tsconfig: path.resolve(REPO_ROOT, 'tsconfig.json'),
+    // The game's address of its server, which the page never calls.
+    define: { 'process.env.NEXT_PUBLIC_CUBE_BACKEND': 'undefined' },
     logLevel: 'warning',
   });
   const [script] = outputFiles;

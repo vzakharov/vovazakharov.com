@@ -1,10 +1,10 @@
-import type { Found, Looked } from './search';
+import type { Fit, Looked } from './search';
 
-/** What the page asks of the search: a room that is none of `passed`, addresses it has opened, within `lastsMs`. */
+/** What the page asks of the search: rooms that are none of `passed`, by key, within `lastsMs`. */
 export type Asked = { passed: readonly string[]; lastsMs: number };
 
-/** What the search answers: how it goes, any number of times, then the room or null, or why it `failed`. */
+/** What the search answers: how it goes, any number of times, then the rooms it `found`, or why it `failed`. */
 export type Word =
   | { looked: Looked }
-  | { found: Found | null }
+  | { found: readonly Fit[] }
   | { failed: string };
