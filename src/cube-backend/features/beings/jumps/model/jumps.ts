@@ -1,4 +1,5 @@
 import {
+  type DoorWall,
   type Facing,
   farSideOf,
   fromOtherSide,
@@ -48,6 +49,11 @@ export type Errand = AtTempo & {
 /** A door to go through at a moment, and the seconds it takes to the errand's end that way. */
 export type Jump = ThroughDoor & { opens: number; costs: number };
 
+/** Whether nobody else is on their way to a portal. */
+export type Free = (wall: DoorWall) => boolean;
+
+const ANY: Free = () => true;
+
 type ThroughDoor = { door: Facing };
 
 type Doorway = ThroughDoor & { takes: number };
@@ -58,8 +64,11 @@ function doorwaysFrom(
   from: Room,
   sidesPerSecond: number,
   isWalked: boolean,
+  isFree: Free,
 ): Doorway[] {
-  const near = portalsNear(rolled, from, PORTAL_REACH).slice(0, LOOK.doors);
+  const near = portalsNear(rolled, from, PORTAL_REACH)
+    .filter((wall) => isFree(wall))
+    .slice(0, LOOK.doors);
   return near.flatMap((wall) => {
     const sides: Facing[] = [
       { ...wall, toward: 1 },
@@ -92,9 +101,10 @@ function jumpsFrom(
   { sought, sidesPerSecond, left }: Errand,
   waits: number,
   isWalked: boolean,
+  isFree = ANY,
 ): Array<Jump & InRoomOf> {
   const { periodMs } = PORTALS;
-  return doorwaysFrom(rolled, from, sidesPerSecond, isWalked).flatMap(
+  return doorwaysFrom(rolled, from, sidesPerSecond, isWalked, isFree).flatMap(
     ({ door, takes }) => {
       const arrives = now + 1000 * takes;
       const minute = Math.floor((arrives + SPARE.before) / periodMs);
@@ -116,7 +126,7 @@ function jumpsFrom(
 }
 
 /**
- * The jump to make from `from` at `now` for `errand`: of the nearest portals,
+ * The jump to make from `from` at `now` for `errand`: of the nearest portals that are `isFree`,
  * each read at the minute it would be reached, the one whose way on takes the
  * least time — looked at three jumps deep along the best few, and past that
  * by how many jumps a floor is from the one sought on average. Null where no portal
@@ -126,6 +136,7 @@ export function bestJump(
   rolled: RolledMaze,
   from: Room,
   now: number,
+  isFree: Free,
   errand: Errand,
 ): Jump | null {
   const ways: Reached[] = jumpsFrom(
@@ -135,6 +146,7 @@ export function bestJump(
     errand,
     LOOK.waits[0],
     true,
+    isFree,
   ).map((jump) => ({ ...jump, first: jump }));
   let tips = ways;
   for (const [depth, beyond] of LOOK.beyond.entries()) {
