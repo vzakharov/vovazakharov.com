@@ -82,3 +82,11 @@ Of a frame of the box held shut before the eyes:
 
 > will the hand move/rotate it slightly hereto-thereto, for a more interesting
 > view animation?
+
+## 24 December, nothing shown before everything is there
+
+> small one, but: when you open the page (say you're in your room), the
+> surroundings are rendered before avengers (waiting "at the door") or "your
+> room" green border are, so it's empty first, and then they appear on top. If
+> it's easy to fix, I'd add a loading screen that doesn't show anything until
+> everything is ready
