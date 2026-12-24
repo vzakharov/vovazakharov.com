@@ -9,16 +9,18 @@ import { z } from 'zod';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { SECRET } from '@/backend/shared/auth';
+import { errorFields, logger } from '@/backend/shared/log';
+
 import { LEDGER_PATH, RESET_PATH } from '@/cube/shared/backend-protocol';
 import { planted } from '@/cube/entities/world';
 import { lyingIn, welcomeIn } from '@/cube/features/decor';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
-import { errorFields, logger } from '@/cube-backend/shared/log';
 import { sensed } from '@/cube-backend/features/beings';
 import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
 
-import { CUBE_SECRET, PREVIEW, RETIRED_MARKS, RETIRED_PATH } from './asked';
+import { PREVIEW, RETIRED_MARKS, RETIRED_PATH } from './asked';
 import migrations from './migrations/migrations';
 import { admit } from './socket';
 import { waker } from './waker';
@@ -28,7 +30,7 @@ declare const WebSocketPair: typeof Pair;
 
 /** The Worker's bindings the object reads. */
 const ENV = z.object({
-  CUBE_SECRET,
+  CUBE_SECRET: SECRET,
   WORLD: z.string().optional(),
 });
 

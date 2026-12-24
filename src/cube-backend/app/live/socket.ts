@@ -1,9 +1,9 @@
 import type { WebSocket as Socket } from '@cloudflare/workers-types/index.ts';
 import { z } from 'zod';
 
-import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
+import { errorFields, type Logger } from '@/backend/shared/log';
 
-import { errorFields, type Logger } from '@/cube-backend/shared/log';
+import { PRESENCE_SOCKET } from '@/cube/shared/backend-protocol';
 
 import type { World } from './world';
 

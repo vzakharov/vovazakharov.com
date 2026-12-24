@@ -6,13 +6,13 @@ import type {
 } from '@cloudflare/workers-types/index.ts';
 import { z } from 'zod';
 
+import { rayHeaders } from '@/backend/shared/log';
+
 import {
   BYTES_32,
   LEDGER_PATH,
   RESET_PATH,
 } from '@/cube/shared/backend-protocol';
-
-import { rayHeaders } from '@/cube-backend/shared/log';
 
 /** What the Worker's `WORLD` is where the world is one to try things in. */
 export const PREVIEW = 'preview';
@@ -22,12 +22,6 @@ export const RETIRED_PATH = '/retired';
 
 /** The marks of the cube keys whose sessions are good no more. */
 export const RETIRED_MARKS = z.array(BYTES_32);
-
-/**
- * S as the deploy put it. Checked, because an absent secret would key every
- * ID with the text "undefined", which anyone can guess.
- */
-export const CUBE_SECRET = z.string().min(32);
 
 /** The one world of `namespace`. */
 export const worldOf = (namespace: DurableObjectNamespace): DurableObjectStub =>

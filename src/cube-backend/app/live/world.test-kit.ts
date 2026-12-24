@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 
 import { pick } from '@/kernel/shared/lib/collections';
 
+import { logger } from '@/backend/shared/log';
+import { recorder } from '@/backend/shared/log/index.test-only';
+
 import {
   type Asked,
   base64url,
@@ -29,8 +32,6 @@ import {
   showerIn,
 } from '@/cube/features/happenings';
 
-import { logger } from '@/cube-backend/shared/log';
-import { recorder } from '@/cube-backend/shared/log/index.test-only';
 import { type Bearer, sealed } from '@/cube-backend/shared/session';
 import {
   migratedDb,

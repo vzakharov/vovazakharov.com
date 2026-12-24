@@ -21,10 +21,10 @@
   "island-backend": ["island", "backend"],
   "unsquatted": ["shell"],
   "cube": ["scene", "gpu", "dice", "nature"],
-<<<<<<< HEAD
-  "cube-backend": ["cube"],
+  "cube-backend": ["cube", "backend"],
   "hide-and-seek": ["cube-backend"],
   "clip": ["scene", "music"],
+  "tsim-demo": ["scene", "dice"],
   "vova": [
     "blog",
     "music",
@@ -32,12 +32,7 @@
     "island",
     "cube",
     "hide-and-seek",
-    "clip"
+    "clip",
+    "tsim-demo"
   ]
-=======
-  "cube-backend": ["cube", "backend"],
-  "clip": ["scene", "music"],
-  "tsim-demo": ["scene", "dice"],
-  "vova": ["blog", "music", "mushrooms", "island", "cube", "clip", "tsim-demo"]
->>>>>>> origin/main
 }
