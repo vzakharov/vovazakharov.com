@@ -14,21 +14,23 @@ its culprit between floors, stands by until they take a step, kills
 them and walks home. The server walks it, so leaving the page stops
 nothing, and a death that came meanwhile is played on return. A room
 of one's own shelters its owner, a burning match keeps an avenger off,
-and the menu takes one to any room one owns for a fare.
+and the menu takes one to any room one owns.
 
 Rooms sold, finds taken, matchboxes, cubles and burnt mannequins are
 entries of one public ledger in a Durable Object, copied nightly to
 the branch `ledger`, which the production build starts from. Who is
 hunted and where a player was last stay in the server's own tables.
 Wallets kept in browsers are dropped, and the privacy page says what
-is public. One curve prices matches, the fine, fares and rooms, flat
-from floor 10 down; 100 cubles come a day to whoever holds 400 or
-less, 15 times a month at most.
+is public. One curve prices matches, the fine and rooms, flat from
+floor 10 down. Arriving where no walk leads costs 20 cubles, half to
+a room of one's own, and rising from the dead 50. The first day gives
+400 cubles, a later one 100 to whoever holds 300 or less, 15 times a
+month at most.
 
 Matches are found in one room of 16, in matchboxes each painted by its
 room or loose to fill one's own, and answer to the number keys.
 Players run with a gait, phones can be picked up and may say one's
-name, and rooms are called by words.
+name, and every room is called by its number on its floor.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

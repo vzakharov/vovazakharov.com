@@ -7,8 +7,9 @@ agent on Opus, readers on Sonnet. No merge to `main`: a preview slot is enough.
 ## The operator's words
 
 The brief, the questions asked and answered, and every steer since are verbatim
-in `docs/remove-before-merging/cube-beings-9eppm0/operator-words.md`. A new one
-is quoted there, in a commit of its own, before anything changes for it.
+in `docs/remove-before-merging/cube-beings-9eppm0/`: `operator-words.md`, then
+`-2` and `-3`. A new one is quoted in the last, in a commit of its own, before
+anything changes for it.
 
 ## Design
 
@@ -105,51 +106,10 @@ Mannequin looks stay in `features/happenings` beside `figureAt`. The brain is
 - Capture scripts run their own `next dev` on a free port, whose origin the
   Worker refuses; a page-against-Worker test needs port 3000 and `wrangler dev`.
 
-## Rules for every builder
+## If another builder is started
 
-- Start no sessions: five at once is the operator's ceiling, and the five of you
-  are it. Subagents are fine, on Sonnet where the work is simple enough for it
-  (reading, searching, mechanical edits, running gates); name the model in every
-  `Agent` call.
-- Your branch is your own, off `claude/cube-beings-9eppm0`. Never open a PR,
-  never push to another branch, never edit this file: it is the lead's.
-- Work and write in English. Push every step that passes the quick gates over
-  what you changed: `pnpm lint:files <files>`, `pnpm typecheck`, `pnpm test`,
-  `pnpm type-overlap`, `pnpm check:masd`, `pnpm masd:clusters`,
-  `pnpm check:cycles`, `pnpm check:poison`, `pnpm lint:fsd`,
-  `pnpm format:check`. Run them side by side, one `typecheck` at a time and
-  never beside a build. `knip` names exports waiting for another package until
-  the wave is merged: yours must each name who will read it.
-- Before you report: `/dry`, then `/tend-prose`, over your own diff. Not
-  `/five-percent` or `/finalize`.
-- `src/cube/CLAUDE.md`'s four rules hold: nothing authored, the same for two
-  players at one place and moment, every random number rolled, and the world
-  changed only by purchase.
-- No lint suppression, no outside service, no file over 400 lines.
-- A seam below is a contract. Where it proves wrong, say what you need in a
-  message to the lead's session and go on with your best reading.
-- Anything drawn is looked at before it is called done: frames through a
-  `*:cube` capture script, one round of your own corrections at least, the
-  telling ones committed as JPEGs under
-  `docs/remove-before-merging/frames/<package>/`.
-- **Merged is not wired**: end with your work plugged into the page, or name the
-  exact seam the lead wires.
-- Report once, by `send_message` to `session_016Z4TKmf9KSe3Ceu91VpVF5`: branch,
-  head, what is built, what is left, what you need changed outside your files.
-
-## What already stands for all of them
-
-- `src/cube/shared/backend-protocol/{presence,world,ledger}.ts`: `COMMAND`,
-  `DENIALS`, `NEWS`, `DEATH`; `ENTRY`, `Ledger`, `overlaid`; `BEING` on a
-  `PRESENCE`.
-- `src/cube/pages/cube/lib/world-link.ts`: `WorldLink`, the page's end of it
-  all. `world` makes the real one; everyone else takes it, or one of its parts,
-  as an argument, and tests against a stand-in.
-- `@/cube/entities/world`: `Altered` / `alteredBy` / `UNALTERED`, `Purse` /
-  `purseOf`, `priceOf`, `matchesPriceOf`, `fineOf`, `TELEPORT_TAX`, `pocketed`.
-- `@/cube/features/happenings`: `mannequinIn` (who stands in a room now, the
-  settled ones included, and the `beat` to settle them by), `showerIn`,
-  `SHOWER_FLOOR`, and `happening`'s `mannequins`.
+The rules every one of them was given, and the seams that stood for all, are in
+this file at `bf19ab763`, § "Rules for every builder" and the section after it.
 
 ## Packages
 
@@ -248,6 +208,34 @@ is merged; what each was asked for is in this file at `b21bc6608`.
 - **finder** — a button that searches in the browser, in a worker and for a
   limited time, in place of a timetable worked out beforehand.
 
+His words of 24 December, built by the lead:
+
+- **No two burn alike**: what is charred, and how far, is rolled from the
+  being's id, which every player has, so it is the same for all. What was rolled
+  is remembered by `memo` in the `dice` app, whose rolls it saves.
+- **Not the same portal twice running.** The door a being came out of is the
+  nearest it has, and leads elsewhere a minute later, so half of all trips went
+  back through it (389 of 791). One that burns or is on its way home goes by
+  another first; one that hunts may turn back, or its quarry would shake it off
+  by doing so. Never the same door again at all was built first and beaten by
+  his word, "just not in a row". Water comes sooner for it: 7.0 minutes at the
+  median in place of 8.2, 35 at the worst in place of 53.
+- **The page loads what it will need as it opens**: the portals' worker is one
+  for the whole page and the rooms' pictures come with it. A preview rebuilt
+  under an open page takes the old files off the server, so whatever was asked
+  for later failed the page. Keeping old files there was beaten: the slot is
+  force-pushed whole.
+- **Nothing is shown until everything is there.** The first movement that
+  watches rooms carries a number, the server answers it once it has told of
+  everybody in them, and the dark lifts with the next whole frame, or after
+  three seconds. A fixed wait was beaten: too long for most and too short for
+  some.
+- **One's rooms are a list of stills with one live picture beside it**, as games
+  list what they have saved. Twelve live pictures took turns at one frame each,
+  so each had five a second; the one picked out now has nearly all of them.
+- **The box looked at stays shut** and is turned about in a loose figure of
+  eight; the count of matches is at the bottom left.
+
 ## Team
 
 > don't start _too_ many subsessions, ideally 5 is the ceiling, otherwise we'll
@@ -271,9 +259,9 @@ So five sessions at once, and a builder may start subagents.
 | refuge, the lit match   | `claude/cube-beings-brain`      | brain's                            | merged at `bf8849f9b`                   |
 | your rooms              | `claude/cube-beings-rooms`      | `session_016Z4TKp6iWNkAS7mPG2T87q` | merged at `487e2a5d9`; session archived |
 | sins                    | the lead's own                  | the lead                           | merged at `a1685670e`                   |
-| pack                    | `claude/cube-beings-pack`       | `session_016Z4TKnajghxTVqAZVssUTM` | merged but for its rehearsal            |
+| pack                    | `claude/cube-beings-pack`       | `session_016Z4TKnajghxTVqAZVssUTM` | merged at `4d2585f2d`; session archived |
 | finder                  | `claude/cube-beings-finder`     | its own                            | merged; session archived                |
-| keys, viewing           | `claude/cube-beings-keys`       | `session_016Z4TKmx4oea7S7F6W53xFH` | merged but for the count of matches     |
+| keys, viewing           | `claude/cube-beings-keys`       | `session_016Z4TKmx4oea7S7F6W53xFH` | merged at `4d2585f2d`; session archived |
 | welcome, then tax       | `claude/cube-beings-welcome`    | `session_016Z4TKobWrES7QebEg51sLz` | merged at `20f4bed58`; session archived |
 
 ## DRY notes
@@ -383,9 +371,12 @@ So five sessions at once, and a builder may start subagents.
   and a portal about to lead to 13 (`pnpm artifact:finder`). The brain is
   bundled as it is built, so a change to how a being runs, to finds or to
   portals calls for building it again.
-- The PR: https://github.com/vzakharov/vovazakharov.com/pull/319, a draft. Left:
-  the wave of 24 December (§ "Packages": pack, keys, welcome, finder), each part
-  on the preview as it lands, then the vet on the last head and `/finalize`.
+- The PR: https://github.com/vzakharov/vovazakharov.com/pull/319, a draft. No
+  child session runs. Left: the vet on the last head and `/finalize`, the merge
+  being his word.
+- Flaws known and left: with one's nose to a wall the box in the hands sinks
+  into it; ten avengers at once brush past each other; arriving by a trip faces
+  a wall. Never seen working: a real GPU's pace, and the sounds by ear.
 - `check:masd` calls for a promotion only where a sliced layer could take the
   sub-slice, on his word that the rule was to be rethought; `happenings/staging`
   has siblings above and below it.
