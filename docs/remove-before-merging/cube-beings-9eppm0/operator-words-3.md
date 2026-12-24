@@ -195,3 +195,11 @@ Of the same picture of the old rule, with its four in one room:
 
 > also, re this, they shouldn't all aim for the _same_ hidden room -- if one is
 > taken by one, another should take another
+
+Of a picture of the Hide and seek page, seven of them in a line behind the one
+that comes, their ways parting only at the end:
+
+> if you look here, you see that they are still following the same-ish path,
+> diverging only closer to the endpoint. Is there a way to make it so no one can
+> cross another's currently calculated path (as a switch for now, because idk if
+> it will work)
