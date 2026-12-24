@@ -190,3 +190,8 @@ Of the picture of the rule at its work, five about a room of theirs, one coming
 from the west and three waiting north, east and south:
 
 > without knowing context, this seems to be the best example so far
+
+Of the same picture of the old rule, with its four in one room:
+
+> also, re this, they shouldn't all aim for the _same_ hidden room -- if one is
+> taken by one, another should take another
