@@ -13,9 +13,9 @@ import { boxBetween, fromEye, squared } from './boxed';
 import { blended, type Coming } from './pinch';
 
 /** Where the middle of a box looked at is held, a little to the left, its drawer coming out on the right. */
-const LOOKED_AT: Vec3 = [0.066, -0.008, -0.004];
+const LOOKED_AT: Vec3 = [0.046, -0.009, -0.002];
 /** The elbow of the hand that holds it there. */
-const ELBOW: Vec3 = [0.04, -0.045, -0.075];
+const ELBOW: Vec3 = [0.03, -0.045, -0.07];
 /** Where on the box from its middle that hand has it: towards its left end, and its lower edge. */
 const HOLD = { left: 0.42 * MATCHBOX.long, down: 0.3 * MATCHBOX.wide } as const;
 

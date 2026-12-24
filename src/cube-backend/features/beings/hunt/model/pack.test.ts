@@ -80,7 +80,7 @@ function gathered(room: Room, many: number, isOwn = false) {
 const portalOf = ({ plan: { next } }: Life): string | null =>
   next.do === 'through' ? `${next.door.room} ${next.door.isEast}` : null;
 
-/** The portals made for till it is `until`, no two at once for the same one. */
+/** The portals the beings make for before `until` holds, asserting that no two ever make for one. */
 function followed(stage: Stage, until: () => boolean): Set<string> {
   const made = new Set<string>();
   ticked(stage, NOW, NOW + 24 * HOUR, () => {

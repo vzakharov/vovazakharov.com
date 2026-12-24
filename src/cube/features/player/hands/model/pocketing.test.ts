@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Find } from '@/cube/entities/world';
+import type { Find, Quad } from '@/cube/entities/world';
 
 import { askedOf, type Input, type Player, standingAt } from '../../body';
 import { type Around, NONE_AROUND, play } from '../../play';
@@ -34,6 +34,12 @@ const withMatch: Around = {
   ...NONE_AROUND,
   find: { ...matchbox, as: 'matches', matches: 1 },
 };
+
+/** The corners of what is `surface` among `quads`. */
+const cornersOf = (quads: readonly Quad[], surface: Quad['surface']) =>
+  quads
+    .filter((quad) => quad.surface === surface)
+    .flatMap(({ corners }) => corners);
 
 describe('taking a find', () => {
   it('waits with its hand on the box for the world, then has it', () => {
@@ -132,6 +138,23 @@ describe('taking a find on the move', () => {
           );
         }
       }
+    }
+  });
+
+  it('has it in the hand from when the world gives it, however far the body runs meanwhile', () => {
+    const played = acted(withBox, () => ({ ...told, ...run }));
+    for (const player of played.filter((_, frame) => frame % 6 === 0)) {
+      const quads = handsOf(player);
+      const [box, skin] = [cornersOf(quads, 'paper'), cornersOf(quads, 'skin')];
+      if (box.length === 0) continue;
+      let apart = Infinity;
+      for (const a of box) {
+        for (const b of skin) {
+          const [east, up, south] = [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+          apart = Math.min(apart, Math.hypot(east, up, south));
+        }
+      }
+      assert.ok(apart < 0.002, `apart by ${String(apart)}`);
     }
   });
 

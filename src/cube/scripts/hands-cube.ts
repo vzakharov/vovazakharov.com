@@ -162,7 +162,7 @@ async function running({ shoot, prompt }: CubePage): Promise<void> {
   await prompt(null);
   const find = findOn('matchbox', 6, 0.8);
   const start = eyeOn(find.room, find.at, 0.19, 0.2);
-  const by = { ...start, yaw: start.yaw + 0.8, elevation: -0.25 };
+  const by = { ...start, yaw: start.yaw + 0.35 };
   const played = takenFind(by, find, { walk: 1, running: true });
   await inTurn(RUNNING, async ({ what, at }) => {
     const found = played[Math.round(at / PLAYED_FRAME)];
