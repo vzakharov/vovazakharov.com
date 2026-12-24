@@ -218,3 +218,41 @@ On a room of one's own as a refuge, on 23 December:
 > 3- as you light a match, while it burns, the hunter doesn't approach you (PTSD). this way you can both exit the room (provide you have matches of course), and avoid being attacked by a real hunter if it approached
 
 > (also let's refer to hunters as "avengers" from now on, it's more fitting right?)
+
+On 24 December, after more play and the draft PR:
+
+> > You thought they couldn't get above floor 6, but today they can, through the holes.
+>
+> hm, how do they grow? but no, I'd say we don't want them, neither to go through holes, nor to follow above floor 6
+
+> > Can I add the exemption comment to src/cube/features/happenings/staging/index.ts?
+>
+> exemption from what?
+
+> a few modifications:
+>
+> 1- matchboxes are way too frequent; let's make them at least twice less so. to make sure anyone has a matchbox, let's pre-seed the first, "welcome" one, at the first available surface on floor >1. It should have the cube logo, the words "welcome / your friends at cubeworks" (see if we can manage to make it fit), and one match inside. as floors below 6 (?) are non-multiplayer, this one matchbox's availability is not written anywhere in the ledger and instead just remembered as a player's property (or in another similar manner you might find fit)
+>
+> 2- let's make them also only appear on surfaces (not on the floor), unlike matches
+>
+> 3- matches cannot appear in groups
+>
+> 4- an empty matchbox doesn't attach itself to numeric keys; it still shows up in the inventory, but after ones that have matches
+>
+> 5- once a matchbox empties (after its last match is used), it is automatically replaced with the next non-empty one
+>
+> 6- the button for lighting a match (and generally, going forward, "firing"), should be different -- otherwise it's impossible to open doors with a lit match. I suggest space on the keyboard, and idk about mobile (not that anyone would play it on mobile given how much of a battery hog it is, but anyway)
+>
+> 7- once you pick up a matchbox, you must be able to continue moving (while the animation is playing), so that you can keep running away from an avenger. clicking a numeric key (to get a matchbox) in the meantime should quickly stop the animation and come into effect.
+>
+> 8- there should be a button for "viewing" the matchbox (think "view weapon" in games); the same animation should work when you click on an empty matchbox from inventory (but then switched to the pre-animation matchbox/weapon in hand)
+>
+> 9- avengers should not horde (whether on fire or extinguished): if one has picked a portal to go through, said portal should become unavailable for another one (until it's used). when following on the floor, they should not pick the same route to the player (bonus: it will allow them to "circle" you). when they try to avoid a match, make them move in different directions, (thus making it harder to choose an escape path when there's many of them)
+>
+> 10- for the finder, do you really need to pre-calculate all of it? won't just having a "find a room" button in the artifact itself, with an in-browser calculation, work (make sure it's either non-blocking or time-limited though)?
+>
+> ship improvements to preview as they arrive, don't wait for them all to be done before shipping.
+>
+> all in all, this is super-fun, and I get scared every time even when I know it's coming.
+>
+> P.S. oh, and "sins to atone" should be "sins to atone for", right? going forward, tell me if the copy I suggest in the game has to be improved, i'm not a native English speaker.
