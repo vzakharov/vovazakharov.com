@@ -127,3 +127,7 @@ front of it, looking back:
 > (any purchased rooms are bound to have an empty room in front of them, if I
 > understand correctly, so picking a place for the camera should be
 > deterministically simple -- might be mistaken though)
+
+To "there's always a neighbour in front of it, even if you own that one too":
+
+> "coalesced" rooms should count as one room in terms of savings/returnings-to
