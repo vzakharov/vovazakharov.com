@@ -33,16 +33,12 @@ SENTENCES = (
     "There's something inside me that wants to run away and",
 )
 runs = [["quality.py"]]
-runs += [["wear.py", f"who={w}", f"seed={s}"] for s in SEEDS for w in ("everyone", "podium", "winner", "scatter", "friends", "strangers")]
-runs += [["wear.py", f"who={w}", "eta=.1", f"seed={s}"] for s in SEEDS for w in ("everyone", "strangers")]
-runs += [["route.py", f"eta={eta}", f"seed={s}"] for s in SEEDS for eta in (0.1, 0.3)]
-runs += [["route.py", "way=redrawn", f"seed={s}"] for s in SEEDS]
+runs += [["wear.py", f"who={w}", f"seed={s}"] for s in SEEDS for w in ("everyone", "choosers", "podium", "winner", "friends", "strangers")]
+runs += [["wear.py", f"who={w}", "eta=1e-6", f"seed={s}"] for s in SEEDS for w in ("everyone", "strangers")]
+runs += [["route.py", f"place={k}"] for k in range(10)]
 runs += [["wear.py", f"toll={c}", f"seed={s}"] for s in SEEDS for c in TOLLS]
-runs += [["wear.py", f"who={w}", f"wins={k}", f"toll={c}", f"seed={s}"] for s in TEAM_SEEDS for c in (0, *TOLLS) for k in (0.5, 0.1) for w in ("friends", "strangers")]
+runs += [["wear.py", f"who={w}", "wins=0.5", f"toll={c}", f"seed={s}"] for s in TEAM_SEEDS for c in (0, *TOLLS) for w in ("friends", "strangers")]
 runs += [["wear.py", "who=strangers", "wins=0.5", "looks=0", f"toll={c}", f"seed={s}"] for s in TEAM_SEEDS for c in TOLLS]
-runs += [["wear.py", "widen=1", f"toll={c}", f"seed={s}"] for s in SEEDS for c in (0, *TOLLS)]
-runs += [["wear.py", "widen=1", f"who={w}", "wins=0.5", f"toll={c}", f"seed={s}"] for s in TEAM_SEEDS for c in (0, *TOLLS) for w in ("friends", "strangers")]
-runs += [["route.py", f"toll={c}", f"seed={s}"] for s in SEEDS for c in TOLLS]
 runs += [["steer.py", "job=places", f"first={k}"] for k in range(0, 40, 10)]
 runs += [["steer.py", "job=sentence", f"text={t}"] for t in SENTENCES]
 runs += [["steer.py", "job=blind", "count=40", f"seed={s}"] for s in SEEDS]
@@ -80,12 +76,6 @@ def experiment(row):
     return json.loads(row)["exp"]
 
 
-def begun(row):
-    """Whether it is the first of those a run logs as it goes on, or of a run that does not go on."""
-    facts = json.loads(row)
-    return facts.get("lap", facts.get("raced", 0)) == 0
-
-
 def gather(rows):
     """Put the rows under `rows` where the logged ones of their experiments were."""
     files = sorted(Path(rows).rglob("*.jsonl"), key=lambda p: p.name)
@@ -94,11 +84,10 @@ def gather(rows):
     new = [line for p in files for line in p.read_text().splitlines(keepends=True)]
     redone = {experiment(line) for line in new}
     old = RESULTS.read_text().splitlines(keepends=True)
-    # `only` can pick some runs of an experiment, whose other rows would be lost here. Runs are
-    # counted, not rows: how many a run on the same routes logs depends on when its time is up.
-    counts = lambda lines: Counter(map(experiment, filter(begun, lines)))
+    # `only` can pick some runs of an experiment, whose other rows would be lost here.
+    counts = lambda lines: Counter(map(experiment, lines))
     if short := [e for e, n in counts(old).items() if 0 < counts(new)[e] < n]:
-        sys.exit(f"fewer runs than are logged for: {', '.join(sorted(short))}")
+        sys.exit(f"fewer rows than are logged for: {', '.join(sorted(short))}")
     # An experiment with no logged rows yet goes at the end.
     first = next((k for k, line in enumerate(old) if experiment(line) in redone), len(old))
     kept = [line for line in old if experiment(line) not in redone]

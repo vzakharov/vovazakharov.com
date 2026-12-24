@@ -145,8 +145,8 @@ def pull(x, target, extra=None):
         slack = torch.zeros(1, TOTAL, requires_grad=True)
         spiking(extra, slack)
         logits = last(x)[0]
-        (logits[target] - logits.max()).backward()
-    return slack.grad[0], logits.detach()
+        (help_,) = torch.autograd.grad(logits[target] - logits.max(), slack)
+    return help_[0], logits.detach()
 
 
 HELD = [passage(700_000 + 40_000 * i, 1500) for i in range(3)]

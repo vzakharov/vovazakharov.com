@@ -71,7 +71,7 @@ jobs:
         env:
           ONLY: ${{ inputs.only }}
           PART: ${{ matrix.part }}/${{ strategy.job-total }}
-        run: python "$CODE/run_all.py" 2 "only=$ONLY" "part=$PART" "out=$CODE/rows"
+        run: python "$CODE/run_all.py" 3 "only=$ONLY" "part=$PART" "out=$CODE/rows"
 
       # A part has nothing to run when `only` names fewer experiments than
       # there are parts; `run_all.py rows=` counts what it gathers.
