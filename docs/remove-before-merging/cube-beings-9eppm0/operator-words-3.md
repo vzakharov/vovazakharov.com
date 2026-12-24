@@ -210,3 +210,8 @@ Of the same page, where the room it starts in is his and open on two sides:
 > to be closed on three sides (with no doors inside, too); ofc we can reproduce a
 > "user logged on" mechanics even when they logged on other to their own room, but
 > a checkbox to switch on off would help
+
+Of the Hide and seek page:
+
+> once done can you publish the minigame at its own subroute? it's hella fun to
+> play (perhaps with a subsession to not get distracted from main work, if any)
