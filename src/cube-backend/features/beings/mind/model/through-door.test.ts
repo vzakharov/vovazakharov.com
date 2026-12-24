@@ -43,7 +43,7 @@ function waited(heading: number, pace: number) {
     {
       senses,
       others: [],
-      isApart: false,
+      mayCross: true,
       isOwn: () => false,
       at: {
         room: roomKey({ ...before, x: before.x + 2n }),

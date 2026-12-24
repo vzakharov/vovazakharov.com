@@ -50,7 +50,9 @@ function onFoot(
   most: number,
   ...barred: string[]
 ): Map<string, number> {
-  const rings = [...outward(senses, roomAt(room), barred).take(most)];
+  const rings = [
+    ...outward(senses, roomAt(room), (key) => barred.includes(key)).take(most),
+  ];
   return new Map(
     rings.flatMap((ring, off) =>
       ring.map((met): [string, number] => [roomKey(met.room), off]),
@@ -72,11 +74,11 @@ function ahead({ plan: { course } }: Life, now: number): string[] {
 const everywhere = (): boolean => true;
 
 /** The share of looks at five that come to hide from whoever stands in one of `PLACES` that find two with a room of their ways in common. */
-function crossed(isApart: boolean): number {
+function crossed(mayCross: boolean): number {
   const looks = PLACES.flatMap((room) => {
     const quarry = standsIn(room, 0.55, 0.45);
     const pack = packAbout(room, quarry, 5, () => 'who');
-    const stage = staged(pack, everywhere, everywhere, isApart);
+    const stage = staged(pack, everywhere, everywhere, mayCross);
     return Array.from({ length: 80 }, (_, second) => {
       const now = NOW + 1000 * second;
       ticked(stage, now, now + 1000);
@@ -166,8 +168,8 @@ describe('several avengers of one player', () => {
     assert.ok(placesAt(stage, now).some((body) => isBehind(body)));
   });
 
-  it('keep off each other’s ways where they are to, and only there', () => {
-    const [apart, together] = [crossed(true), crossed(false)];
+  it('keep off each other’s ways but where they may cross', () => {
+    const [apart, together] = [crossed(false), crossed(true)];
     assert.ok(apart < 0.02, `${apart}`);
     assert.ok(together > 5 * apart && together > 0.1, `${together}`);
   });

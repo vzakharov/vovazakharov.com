@@ -2,18 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { type Location, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
-import { WALK_SPEED } from '@/cube/shared/lib/body';
 import { type Room, roomAt, roomBeyond, roomKey } from '@/cube/entities/world';
 
-import {
-  distance,
-  firstOf,
-  headingTo,
-  type Passing,
-  route,
-  sampled,
-  threaded,
-} from '../../course';
+import { distance, firstOf, headingTo, route } from '../../course';
 import {
   avengerAt,
   fidgeted,
@@ -23,6 +14,7 @@ import {
   staged,
   standsIn,
   ticked,
+  walked,
   WORD,
 } from './beings.test-kit';
 
@@ -61,27 +53,6 @@ function standsOutside(stage: Stage, quarry: Location): void {
   assert.notEqual(pose.room, quarry.room);
   assert.ok(distance(pose, { ...quarry, ...MIDDLE }) < 0.75, 'by the doorway');
   assert.ok(Math.cos(pose.yaw - headingTo(pose, quarry)) > 0.99, 'looks in');
-}
-
-/** Walks the quarry of `stage` from `at` through `steps`, from `from` for `ms`, `sees` called at every word. */
-function walked(
-  stage: Stage,
-  at: Location,
-  steps: readonly Passing[],
-  from: number,
-  ms: number,
-  sees?: (at: Location) => void,
-): Location {
-  const gait = { sidesPerSecond: WALK_SPEED, berth: 0.5 };
-  const goes = threaded(at, steps, MIDDLE, gait, from);
-  for (let now = from; now < from + ms; now += WORD) {
-    const is = sampled(goes, now);
-    stage.beings.whereabouts('who', is, now, false);
-    stage.beings.tick(now);
-    if (stage.deaths.length > 0) break;
-    sees?.(is);
-  }
-  return sampled(goes, from + ms);
 }
 
 /** An avenger come from `from` that has just begun its lunge at `quarry`, and when. */
@@ -219,22 +190,6 @@ describe('a room of their own', () => {
     assert.equal(stage.deaths.length, 1);
   });
 
-  it('is gone through like any other while they are elsewhere', () => {
-    for (const walk of WALKS) {
-      const quarry = standsIn(roomOf(walk, 5));
-      const stage = staged([avengerAt(standsIn(walk.from), quarry)]);
-      stage.owned.add(roomKey(roomOf(walk, 2)));
-      const through = new Set<string>();
-      fidgeted(stage, quarry, NOW, NOW + 60_000, () => {
-        const pose = stage.shown.get('one')?.pose;
-        if (pose !== undefined) through.add(pose.room);
-        return stage.deaths.length > 0;
-      });
-      assert.ok(through.has(roomKey(roomOf(walk, 2))));
-      assert.equal(stage.deaths.length, 1);
-    }
-  });
-
   it('keeps whoever left in it, and nobody once they step out', () => {
     for (const walk of WALKS) {
       const quarry = standsIn(roomOf(walk, 4));
@@ -252,9 +207,9 @@ describe('a room of their own', () => {
       kept.owned.add(quarry.room);
       fidgeted(kept, quarry, back, back + 1000);
       standsOutside(kept, quarry);
-      const step = walk.steps[4];
-      assert.ok(step !== undefined);
-      walked(kept, quarry, [step], back + 1000, 10_000);
+      const [from, to] = [roomOf(walk, 4), roomOf(walk, 3)];
+      const { steps } = firstOf(route(senses.rolled, from.n, from, to), 1);
+      walked(kept, quarry, steps, back + 1000, 10_000);
       assert.equal(kept.deaths.length, 1);
     }
   });

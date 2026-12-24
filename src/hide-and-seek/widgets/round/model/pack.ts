@@ -2,16 +2,17 @@
 import type { Location } from '@/cube/shared/backend-protocol';
 import { isRoom, type Room, roomKey } from '@/cube/entities/world';
 
-import type { Life, Parting } from '@/cube-backend/features/beings';
+import type { Life } from '@/cube-backend/features/beings';
 
 /**
  * How a round is played: with how many avengers, whether all but one of them
  * hide, whether those keep off each other's ways, whether nobody comes into
  * the room it begins in, and with how many matches.
  */
-export type Rules = Parting & {
+export type Rules = {
   pack: number;
   isHiding: boolean;
+  isApart: boolean;
   isOwned: boolean;
   matchbox: number;
 };

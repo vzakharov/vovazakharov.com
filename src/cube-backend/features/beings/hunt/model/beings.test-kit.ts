@@ -1,8 +1,16 @@
 import type { Being, Death, Location } from '@/cube/shared/backend-protocol';
-import { EYE_HEIGHT } from '@/cube/shared/lib/body';
+import { EYE_HEIGHT, WALK_SPEED } from '@/cube/shared/lib/body';
 import { type Room, roomKey } from '@/cube/entities/world';
 
-import { type Life, sensed, type ShowerIn, standing } from '../../course';
+import {
+  type Life,
+  type Passing,
+  sampled,
+  sensed,
+  type ShowerIn,
+  standing,
+  threaded,
+} from '../../course';
 import { type Beings, beingsOf } from './beings';
 
 const SHOWERS = 13;
@@ -85,7 +93,7 @@ export function staged(
   rows: Iterable<Life> = [],
   watched: (room: string) => boolean = () => true,
   seen = watched,
-  isApart = false,
+  mayCross = false,
 ): Stage {
   const stage = {
     shown: new Map<string, Shown>(),
@@ -122,7 +130,7 @@ export function staged(
     owes: (_account, sins) => {
       stage.owed.push(sins);
     },
-    isApart,
+    mayCross,
     settle: (room) => {
       stage.settled.push(roomKey(room));
     },
@@ -195,4 +203,25 @@ export function fidgeted(
     now += WORD;
   }
   return now;
+}
+
+/** Walks the quarry of `stage` from `at` through `steps`, from `from` for `ms`, `sees` called at every word. */
+export function walked(
+  stage: Stage,
+  at: Location,
+  steps: readonly Passing[],
+  from: number,
+  ms: number,
+  sees?: (at: Location) => void,
+): Location {
+  const gait = { sidesPerSecond: WALK_SPEED, berth: 0.5 };
+  const goes = threaded(at, steps, { u: 0.5, v: 0.5 }, gait, from);
+  for (let now = from; now < from + ms; now += WORD) {
+    const is = sampled(goes, now);
+    stage.beings.whereabouts('who', is, now, false);
+    stage.beings.tick(now);
+    if (stage.deaths.length > 0) break;
+    sees?.(is);
+  }
+  return sampled(goes, from + ms);
 }

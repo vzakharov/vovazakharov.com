@@ -1,11 +1,5 @@
 import type { Location } from '@/cube/shared/backend-protocol';
-import {
-  type InRoom,
-  type Room,
-  roomAt,
-  roomBeyond,
-  roomKey,
-} from '@/cube/entities/world';
+import { type InRoom, type Room, roomAt, roomKey } from '@/cube/entities/world';
 
 import {
   type Course,
@@ -13,6 +7,7 @@ import {
   DOOR_MIDDLE,
   type Entrance,
   headingTo,
+  type Met,
   outward,
   type Passing,
   roomBefore,
@@ -22,6 +17,7 @@ import {
   wayToMet,
 } from '../../course';
 import { restsBy, SAME } from './pack';
+import { entryOn } from './refuge';
 import { apartFrom, spotsBy } from './standing-by';
 import { along, type Going } from './ways';
 
@@ -44,63 +40,50 @@ const placed = (at: Location, room: Room, spot: InRoom): Location => ({
 /** The walk to the spot `before` a way in. */
 type Approach = Entrance & { before: readonly Passing[] };
 
-/** The approach to the rooms `own` that a walk of `steps` comes in by, if it does. */
-function approachOn(
-  steps: readonly Passing[],
-  own: ReadonlySet<string>,
-): Approach[] {
-  const at = steps.findIndex((step) => own.has(roomKey(roomBeyond(step))));
+/** The approach to a room of the quarry's own that a walk of `steps` comes to, if it does. */
+function approachOn(going: Going, steps: readonly Passing[]): Approach[] {
+  const at = entryOn(going, steps);
   const into = steps[at];
   return into === undefined ? [] : [{ into, before: steps.slice(0, at) }];
 }
 
-/** The approaches to the rooms `own` as one inside leaves them, the nearest first. */
-function approachesFrom(
-  { senses, at }: Going,
-  own: ReadonlySet<string>,
-): Approach[] {
+/** The approaches to the quarry's own rooms as one inside leaves them, the nearest first. */
+function approachesFrom({ senses, at, isOwn }: Going): Approach[] {
   const found: Approach[] = [];
-  let far = 0;
-  for (const ring of outward(senses, roomAt(at.room), [])) {
+  const isOut = ({ room }: Met): boolean => !isOwn(roomKey(room));
+  for (const ring of outward(senses, roomAt(at.room))) {
     for (const met of ring) {
-      const before = wayToMet(met);
-      const past = before.findIndex(
-        (step) => !own.has(roomKey(roomBeyond(step))),
-      );
-      const out = before.at(-1);
-      if (out !== undefined && past === before.length - 1) {
-        found.push({ into: wayBack(out), before });
-      }
+      const { came } = met;
+      if (came === null || !isOut(met) || isOut(came.from)) continue;
+      found.push({ into: wayBack(came.by), before: wayToMet(met) });
     }
-    far += 1;
-    if (far > own.size) break;
+    if (ring.every((met) => isOut(met))) break;
   }
   return found;
 }
 
 /**
- * The next way of an avenger whose quarry is in one of the rooms `own`, a walk
- * of `steps` away: to just outside the way in it comes to, or, for one inside,
- * the nearest, to stand there looking in, beside whoever stands there already.
+ * The next way of an avenger whose walk of `steps` to `quarry` comes to a room
+ * of their own: to just outside the way in, or, for one inside, the nearest,
+ * to stand there turned to them, beside whoever stands there already.
  */
 export function outsideOf(
   going: Going,
   steps: readonly Passing[],
   quarry: Location,
-  own: ReadonlySet<string>,
 ): Course {
   const { at, sets } = going;
   const stays = standing(at, sets, STANDS_BY.stands, headingTo(at, quarry));
   const spotOf = (into: Passing) =>
     placed(at, roomBefore(into), spotBefore(into));
-  const isInside = own.has(at.room);
+  const isInside = going.isOwn(at.room);
   const ways = isInside
-    ? approachesFrom(going, own).toSorted(
+    ? approachesFrom(going).toSorted(
         (a, b) =>
           a.before.length - b.before.length ||
           distance(at, spotOf(a.into)) - distance(at, spotOf(b.into)),
       )
-    : approachOn(steps, own);
+    : approachOn(going, steps);
   const [way] = ways;
   if (way === undefined) return stays;
   const { into, before } = way;

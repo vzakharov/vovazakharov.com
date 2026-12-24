@@ -5,12 +5,12 @@ import { type Room, roomAt, roomKey } from '@/cube/entities/world';
 
 import {
   type Course,
+  type Crossing,
   doorsAt,
   endOf,
   isHomeward,
   isHunting,
   type Life,
-  type Parting,
   sampled,
   type WithSenses,
 } from '../../course';
@@ -123,8 +123,8 @@ export function beingsOf({
   kill,
   owes,
   settle,
-  isApart = false,
-}: Doing & WithSenses & Partial<Parting> & { rows: Rows }): Beings {
+  mayCross = false,
+}: Doing & WithSenses & Partial<Crossing> & { rows: Rows }): Beings {
   const read = () => new Map(rows.all().map((life) => [life.id, life]));
   let lives = read();
   const shown = new Set<string>();
@@ -175,7 +175,7 @@ export function beingsOf({
   const knownTo = ({ id, by }: Life): Knowing => ({
     senses,
     seen,
-    isApart,
+    mayCross,
     isOwn: (room) => isOwn(by, room),
     others: [...lives.values()].filter((other) => other.id !== id),
   });

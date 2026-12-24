@@ -20,6 +20,7 @@ import {
   stepsFrom,
 } from '../../course';
 import { asideOf, restsBy } from './pack';
+import { entryOn } from './refuge';
 import { along, type Going, joined, ROOM_MIDDLE } from './ways';
 
 /** Milliseconds of a way not worth setting out on: the same way measured again comes out as much longer. */
@@ -202,7 +203,9 @@ export function closingIn(
     (_, step) => stops - (1000 * SHORT.by * (step + 1)) / sidesPerSecond,
   ).filter((moment) => moment > sets + A_HAIR);
   const about = isNear
-    ? [[], ...stepsFrom(senses, roomAt(at.room)).map((out) => [out])]
+    ? [[], ...stepsFrom(senses, roomAt(at.room)).map((out) => [out])].filter(
+        (way) => entryOn(going, way) === -1,
+      )
     : [];
   return (
     apartFrom(rests, going, quarry, isNear ? [own, stays] : [own], [

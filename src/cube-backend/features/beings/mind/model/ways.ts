@@ -1,5 +1,11 @@
 import type { Location } from '@/cube/shared/backend-protocol';
-import { type InRoom, isRoom, type Room, roomAt } from '@/cube/entities/world';
+import {
+  type InRoom,
+  isRoom,
+  type Room,
+  roomAt,
+  roomKey,
+} from '@/cube/entities/world';
 
 import {
   type Amid,
@@ -14,6 +20,7 @@ import {
   standing,
   threaded,
 } from '../../course';
+import { entryOn } from './refuge';
 
 /** The longest course laid at once, in rooms: at an avenger's pace, some five minutes. */
 export const COURSE_ROOMS = 96;
@@ -98,7 +105,8 @@ const VEERS = [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2] as const;
 /**
  * A run on along `heading`, to a room some way off, and the heading it leaves
  * the being with: the same where the walls and the floor's edge let it, else
- * the least turn off it that leads anywhere on foot.
+ * the least turn off it that leads anywhere on foot, by no room of its
+ * quarry's own.
  */
 export function roamOn(
   going: Going,
@@ -110,8 +118,14 @@ export function roamOn(
       const way = heading + (veer * Math.PI) / 2;
       const room = offFrom(here, way, far);
       if (!isRoom(room.n, room.x, room.y)) continue;
-      const { course, whole } = walkTo(going, room, ROOM_MIDDLE, ROAMS.most);
-      if (whole) return { course, heading: way };
+      if (going.isOwn(roomKey(room))) continue;
+      const { steps, whole } = firstOf(
+        route(going.senses.rolled, here.n, here, room),
+        ROAMS.most,
+      );
+      if (!whole || entryOn(going, steps) !== -1) continue;
+      const { course } = along(going, steps, ROOM_MIDDLE);
+      return { course, heading: way };
     }
   }
   return { course: standing(going.at, going.sets, 1), heading };

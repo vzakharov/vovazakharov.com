@@ -10,6 +10,7 @@ export {
 export { doorsAt } from './model/doors';
 export {
   type Amid,
+  type Crossing,
   isHomeward,
   isHunting,
   isStill,
@@ -17,7 +18,6 @@ export {
   LIFE,
   type Life,
   type Owning,
-  type Parting,
   type Plan,
   type Ward,
 } from './model/life';

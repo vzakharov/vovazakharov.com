@@ -40,7 +40,7 @@ import { shyOf, warily } from './from-match';
 import { hiding } from './hiding';
 import { outsideOf } from './outside';
 import { freeFrom, hasBather, wayTo } from './pack';
-import { refugeOf } from './refuge';
+import { entryOn } from './refuge';
 import { closingIn } from './standing-by';
 import { comeOut, throughDoor } from './through-door';
 import { waterNear } from './water';
@@ -177,7 +177,7 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
   const here = roomAt(at.room);
   const there = roomAt(quarry.room);
   const { rolled } = senses;
-  const { heading, being, refuge, hides } = life;
+  const { heading, being, hides } = life;
   const isNear =
     here.n === there.n &&
     roomsTo(rolled, here, there, AVENGERS_DOOR.honest) < Infinity;
@@ -198,14 +198,14 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
   }
   const hidden = hides ? hiding(life, going, quarry) : null;
   if (hidden !== null) return { course: hidden, next: { do: 'look' } };
-  const way = firstOf(wayTo(life, going, quarry), COURSE_ROOMS);
-  const { course } = along(going, way.steps, way.whole ? quarry : ROOM_MIDDLE);
+  const { steps, whole } = firstOf(wayTo(life, going, quarry), COURSE_ROOMS);
   const next = { do: 'look' as const };
-  if (!way.whole) return { course, next };
+  if (going.isOwn(at.room) || entryOn(going, steps) !== -1) {
+    return { course: outsideOf(going, steps, quarry), next };
+  }
+  const { course } = along(going, steps, whole ? quarry : ROOM_MIDDLE);
   return {
-    course: refuge
-      ? outsideOf(going, way.steps, quarry, refugeOf(life, going, quarry))
-      : closingIn(life, going, way.steps, course, quarry),
+    course: whole ? closingIn(life, going, steps, course, quarry) : course,
     next,
   };
 }

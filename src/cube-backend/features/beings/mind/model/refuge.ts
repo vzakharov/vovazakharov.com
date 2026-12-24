@@ -1,39 +1,37 @@
-import type { Location } from '@/cube/shared/backend-protocol';
-import { roomAt, roomKey, suiteOf } from '@/cube/entities/world';
+import { roomBeyond, roomKey } from '@/cube/entities/world';
 
 import {
-  type Amid,
   isHunting,
   isWalk,
   isWary,
   type Life,
   type Owning,
+  type Passing,
+  roomBefore,
   sampled,
 } from '../../course';
 
-const NONE: ReadonlySet<string> = new Set();
-
 /**
- * The rooms, by key, that `life` keeps out of while `quarry` is in one of
- * their own: that one and all of theirs that adjoin it. None while they are
- * elsewhere, where a room of theirs is a room like any other.
+ * Which of `steps` is the first to go into a room its quarry has bought from
+ * one they have not, where an avenger is to stop; -1 for none.
  */
-export function refugeOf(
-  { refuge }: Life,
-  { isOwn }: Owning,
-  quarry: Location,
-): ReadonlySet<string> {
-  if (!refuge) return NONE;
-  return new Set(
-    suiteOf(roomAt(quarry.room), isOwn).map((room) => roomKey(room)),
+export const entryOn = ({ isOwn }: Owning, steps: readonly Passing[]): number =>
+  steps.findIndex(
+    (step) =>
+      isOwn(roomKey(roomBeyond(step))) && !isOwn(roomKey(roomBefore(step))),
   );
-}
 
-/** Whether `life` stands at `now` in its quarry's refuge, where it is to walk out: they bought the room it stood in, say. */
-export function isTrespassing(life: Life, amid: Amid, now: number): boolean {
-  const { quarry, plan } = life;
-  if (quarry === null || !isHunting(life) || isWary(life, now)) return false;
-  if (isWalk(plan.course)) return false;
-  const { room } = sampled(plan.course, now);
-  return amid.isOwn(room) && refugeOf(life, amid, quarry).has(room);
+/** The seconds one that is to leave keeps to what it has chosen. */
+const SETTLES = 1;
+
+/** Whether `life` stands at `now` in a room its quarry has bought, where it is to walk out: they bought it round it, say. */
+export function isTrespassing(
+  life: Life,
+  { isOwn }: Owning,
+  now: number,
+): boolean {
+  const { course } = life.plan;
+  if (!isHunting(life) || isWary(life, now) || isWalk(course)) return false;
+  if (now < course.starts + 1000 * SETTLES) return false;
+  return isOwn(sampled(course, now).room);
 }

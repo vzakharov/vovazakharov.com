@@ -31,7 +31,6 @@ import {
   wayToMet,
 } from '../../course';
 import { endsAt, wayTo } from './pack';
-import { refugeOf } from './refuge';
 import { along, COURSE_ROOMS, type Going, ROOM_MIDDLE } from './ways';
 
 /** Rooms of walking past which how far off a quarry is is told by the crow. */
@@ -143,7 +142,7 @@ const SETTLES = 1;
  */
 export function isToMove(
   life: Life,
-  { senses, others, isApart }: Amid,
+  { senses, others, mayCross }: Amid,
   now: number,
 ): boolean {
   const { quarry, hides, plan, id } = life;
@@ -155,7 +154,7 @@ export function isToMove(
     pack.some(
       (other) => other.plan.course.starts > starts && isWalk(other.plan.course),
     );
-  if (isOutdated || (isApart && isCrossed(life, pack, now))) return true;
+  if (isOutdated || (!mayCross && isCrossed(life, pack, now))) return true;
   const at = sideOf(life, quarry);
   const far = distance(at, quarry);
   const isYielding = pack.some((other) => {
@@ -179,7 +178,7 @@ const LOOKS = { near: 8, far: 40 } as const;
 function about(senses: Senses, room: string): ReadonlyMap<string, number> {
   const found = new Map<string, number>();
   let far = 0;
-  for (const ring of outward(senses, roomAt(room), [])) {
+  for (const ring of outward(senses, roomAt(room))) {
     for (const met of ring) found.set(roomKey(met.room), far);
     far += 1;
     if (far > LOOKS.near) break;
@@ -189,14 +188,14 @@ function about(senses: Senses, room: string): ReadonlyMap<string, number> {
 
 /**
  * The room nearest to a quarry, `near` being the rooms about them, that is a
- * place to hide in, and to which a way leads from `from` through no room
- * `barred`; of two as near, the one with the shorter way. What the quarry sees
+ * place to hide in, and to which a way leads from `from` through no room that
+ * `isBarred`; of two as near, the one with the shorter way. What the quarry sees
  * of the way is no matter: only where it ends is hidden.
  */
 function placeFor(
   senses: Senses,
   from: string,
-  barred: readonly string[],
+  isBarred: (room: string) => boolean,
   near: ReadonlyMap<string, number>,
   isPlace: (room: string) => boolean,
 ): Met | null {
@@ -205,7 +204,7 @@ function placeFor(
   let best: Met | null = null;
   let nearest = Infinity;
   let far = 0;
-  for (const ring of outward(senses, roomAt(from), barred)) {
+  for (const ring of outward(senses, roomAt(from), isBarred)) {
     for (const met of ring) {
       const key = roomKey(met.room);
       const off = near.get(key) ?? LOOKS.near + 1;
@@ -273,7 +272,7 @@ function shownIn(
  * nearest to `quarry`, in rooms of walking, that no other is in or bound for,
  * where no look of theirs takes in it and another, and that it gets to
  * without going through theirs or any of `ways`; to stand there turned to
- * them, outside whatever refuge they are in. So several come to stand all about one at a crossroad, and a corridor
+ * them, outside every room of their own. So several come to stand all about one at a crossroad, and a corridor
  * holds one either way. One far off comes near first. Null for one in a look
  * with another and with nowhere to go.
  */
@@ -283,19 +282,19 @@ function hidingBy(
   quarry: Location,
   ways: ReadonlySet<string>,
 ): Course | null {
-  const { senses, at, sets, others } = going;
+  const { senses, at, sets, others, isOwn } = going;
   const pack = packOf(life, others);
   const isShown = shownIn(life, going, quarry, pack);
   const taken = new Set(pack.map((other) => endsAt(other).room));
   const near = about(senses, quarry.room);
-  const own = refugeOf(life, going, quarry);
-  const isInside = own.has(at.room);
+  const isInside = isOwn(at.room);
   const best = placeFor(
     senses,
     at.room,
-    [quarry.room, ...(isInside ? [] : own), ...ways],
+    (room) =>
+      room === quarry.room || ways.has(room) || (!isInside && isOwn(room)),
     near,
-    (room) => !taken.has(room) && !own.has(room) && !isShown(room),
+    (room) => !taken.has(room) && !isOwn(room) && !isShown(room),
   );
   const isShownHere = isShown(at.room);
   const isToLeave = isShownHere || isInside;
@@ -305,7 +304,7 @@ function hidingBy(
       going,
       quarry,
       (room) => near.has(room),
-      (room) => isShown(room) || ways.has(room) || own.has(room),
+      (room) => isShown(room) || ways.has(room) || isOwn(room),
       (room) => taken.has(room),
     );
     if (comes !== null) return comes;
@@ -338,8 +337,8 @@ export function hiding(
   going: Going,
   quarry: Location,
 ): Course | null {
-  const { at, sets, others, isApart } = going;
-  const ways = isApart ? waysOf(packOf(life, others), sets) : NO_WAYS;
+  const { at, sets, others, mayCross } = going;
+  const ways = mayCross ? NO_WAYS : waysOf(packOf(life, others), sets);
   const course = hidingBy(life, going, quarry, ways);
   if (ways.size === 0 || (course !== null && isWalk(course))) return course;
   const free = hidingBy(life, going, quarry, NO_WAYS);

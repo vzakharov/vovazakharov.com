@@ -156,8 +156,9 @@ is merged; what each was asked for is in this file at `b21bc6608`.
   - while its owner is in it, an avenger of theirs comes to the doorway, stands
     outside and shows no face, however near they come. One that is inside when
     they buy the room, or run into it, walks out: a room bought in time is a way
-    out of a chase. Somebody else's room shelters nobody, and their own is only
-    a room to an avenger while they are elsewhere. Rooms that adjoin are one;
+    out of a chase. Somebody else's room shelters nobody. Into theirs none of
+    their own avengers goes, though they be out: they have one way out at most,
+    so no walk leads through them. Rooms that adjoin are one;
   - the room's border glows green underfoot, the map's green;
   - while a match of theirs burns, ten seconds from the strike, an avenger that
     sees them comes no nearer and does not lunge, though they walk, and backs
@@ -240,11 +241,10 @@ His words of 24 December, built by the lead:
   after a death, one camera. That room is the one the suite is left by, a
   function of the rooms alone, so every page finds the same. The first room
   bought was beaten: it may end up walled in by the later ones.
-- **On trial: a room is shown by a camera that hangs in the room before it**, in
-  the far corner by the ceiling, and hangs there in the world too, turning by
-  the shared clock for whoever stands under it. `?no_cctv` shows the view out of
-  the room and takes the cameras down. A picture alone, with nothing in the
-  world where it is taken from, was beaten on his word.
+- **A room is shown by a camera that hangs in the room before it**, in the far
+  corner by the ceiling, and hangs there in the world too, turning by the shared
+  clock for whoever stands under it. Beaten on his word: the view out of the
+  room, and a picture alone, with nothing hung where it is taken from.
 - **No two avengers of one player in one look of theirs**, his idea to be rid of
   packs. The one nearest comes as before, and another takes its place only when
   half a room nearer. Each of the rest goes to the room nearest to the player on
@@ -256,11 +256,12 @@ His words of 24 December, built by the lead:
     behind in a corridor, all come out of the one rule;
   - out of sight altogether, built first: it left one arm of a T manned;
   - off the screen as it is this moment: four would queue behind one's back.
-- **On trial: nobody crosses another's way**, off in the game (`isApart`) and a
-  switch in the small one. One that hides walks through no room another has yet
-  to, and waits for a way to come free, but never in a look with another. Of
-  those on the move, 54–88% had a room in common with another's way, now 6–17%,
-  and hunts last as long. Beaten: such rooms merely made dear, which left half.
+- **Nobody crosses another's way**, tried in the small game, where it is a
+  switch still (`isApart`), and taken into the game on his word. One that hides
+  walks through no room another has yet to, and waits for a way to come free,
+  but never in a look with another. Of those on the move, 54–88% had a room in
+  common with another's way, now 6–17%, and hunts last as long. Beaten: such
+  rooms merely made dear, which left half.
 - **The small game, `/cube/hide-and-seek`**, on his word: that brain on real
   floors from above, bundled into the page, so nothing comes from the server. A
   portal leads wherever it does that minute, one always runs, nobody wins, and a
@@ -397,4 +398,3 @@ words of 24 December are the lead's own.
 - `check:masd` calls for a promotion only where a sliced layer could take the
   sub-slice, on his word that the rule was to be rethought; `happenings/staging`
   has siblings above and below it.
-- The muthur sync offer (one commit behind) has not been made yet.

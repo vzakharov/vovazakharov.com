@@ -167,7 +167,7 @@ export function roundFrom(start: Start): Round {
     settle: () => {
       // Nothing outlives the page.
     },
-    ...pick(rules, 'isApart'),
+    mayCross: !rules.isApart,
   });
   const tell = (): void => {
     for (const account of accounts)
