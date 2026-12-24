@@ -1,9 +1,9 @@
 /**
  * Plays, in the browser and against the cube's Worker on this machine, three
- * avengers of one player: the one that shows itself and backs off from a lit
- * match, seen by the player, and one of the two that hide the while, seen by
- * somebody in the room it hides in. What `rehearse-cube.ts` says of the clock,
- * the ports and the flags holds here.
+ * avengers of one player: the player turns to each they have in sight, no two
+ * of them in one look, then keeps them off with a lit match; one that is out
+ * of sight is seen by somebody in the room it hides in. What
+ * `rehearse-cube.ts` says of the clock, the ports and the flags holds here.
  *
  *   pnpm rehearse:pack [--out <dir>] [--floor 20]
  */
@@ -11,6 +11,8 @@ import assert from 'node:assert/strict';
 import { z } from 'zod';
 
 import type { Location } from '@/cube/shared/backend-protocol';
+import { HALF_LOOK } from '@/cube/shared/lib/body';
+import { shortTurn } from '@/cube/shared/lib/turn';
 import {
   maze,
   mazeDoored,
@@ -61,24 +63,35 @@ await rehearsed(async (rig) => {
   await hurry(worldNow(), 0);
   await page.standAt(pose);
 
-  /** Where the avengers are now, no more than one of them where the player sees into. */
+  /** Where `at` is from the player, in room sides east and south. */
+  const offFrom = ({ room: key, u, v }: Location): [number, number] => {
+    const { x, y } = roomAt(key);
+    return [Number(x - room.x) + u - 0.5, Number(y - room.y) + v - 0.5];
+  };
+
+  /** Where the avengers are now, no two of those where the player sees into in one look of theirs. */
   const stood = async (): Promise<Location[]> => {
     const now = worldNow();
     const lives: Life[] = await hurry(now, 0);
     const bodies = lives.map(({ plan }) => sampled(plan.course, now));
     assert.equal(bodies.length, 3);
-    assert.ok(bodies.filter((body) => isShown(body)).length <= 1);
-    const { n, x, y } = room;
-    for (const { room: key, u, v } of bodies) {
-      const at = roomAt(key);
-      const east = Number(at.x - x) + u - 0.5;
-      const south = Number(at.y - y) + v - 0.5;
+    for (const body of bodies) {
+      assert.equal(roomAt(body.room).n, room.n);
+      const [east, south] = offFrom(body);
+      const isIn = isShown(body) ? 'in' : 'out of';
       say(
-        at.n === n
-          ? `  one ${east.toFixed(2)} east, ${south.toFixed(2)} south of them`
-          : `  one on floor ${String(at.n)}`,
+        `  one ${east.toFixed(2)} east, ${south.toFixed(2)} south of them, ${isIn} sight`,
       );
     }
+    const ways = bodies
+      .filter((body) => isShown(body))
+      .map((body) => {
+        const [east, south] = offFrom(body);
+        return Math.atan2(south, east);
+      });
+    for (const [index, way] of ways.entries())
+      for (const other of ways.slice(index + 1))
+        assert.ok(Math.abs(shortTurn(way - other)) >= HALF_LOOK);
     await hurry(now, SLOWLY);
     return bodies;
   };
@@ -86,23 +99,20 @@ await rehearsed(async (rig) => {
   await onToAll(rig);
   await minuteOn(rig, [page]);
   const bodies = await stood();
-  const shows = bodies.find((body) => isShown(body));
+  const shown = bodies.filter((body) => isShown(body));
+  assert.ok(shown.length > 0);
+  await inTurn(shown, async (body) => {
+    const [east, south] = offFrom(body);
+    await page.standAt(eyeOn(room, 0.5, 0.5, [0.5 + east, 0.25, 0.5 + south]));
+    await shoot(page, 'one-in-sight');
+  });
   const hides = bodies.find((body) => !isShown(body));
-  assert.ok(shows !== undefined && hides !== undefined);
-  const { n, x, y } = roomAt(shows.room);
-  await page.standAt(
-    eyeOn(room, 0.5, 0.5, [
-      Number(x - room.x) + shows.u,
-      0.25,
-      Number(y - room.y) + shows.v,
-    ]),
-  );
-  assert.equal(n, room.n);
-  await shoot(page, 'one-shows-itself');
-  // One alone: with no GPU, a third page is never drawn in time.
-  const other = await rig.player();
-  await other.standAt(eyeOn(roomAt(hides.room), 0.12, 0.12, [0.5, 0.2, 0.5]));
-  await shoot(other, 'another-hides');
+  if (hides !== undefined) {
+    // One alone: with no GPU, a third page is never drawn in time.
+    const other = await rig.player();
+    await other.standAt(eyeOn(roomAt(hides.room), 0.12, 0.12, [0.5, 0.2, 0.5]));
+    await shoot(other, 'another-hides');
+  }
 
   // The match, held up by one who does not stir.
   await page.press('Digit1');
