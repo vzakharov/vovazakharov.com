@@ -33,3 +33,9 @@ also picked the first of the six welcome labels there.
 > probability) higher
 
 > add matchbox price to the price dials artifact pls
+
+## 24 December, every avenger burnt its own way
+
+With a picture of two avengers side by side, burnt alike to the last patch:
+
+> let's make the charring randomized, so they dno't look all the same
