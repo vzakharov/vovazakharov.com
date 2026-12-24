@@ -9,10 +9,17 @@ import {
   planted,
   type Purse,
   roomAt,
+  roomKey,
 } from '@/cube/entities/world';
 import { EYE_HEIGHT } from '@/cube/features/player';
 
-import { backFrom, carriedTo, nearestRoom, risenFrom } from './rising';
+import {
+  backFrom,
+  backWhere,
+  carriedTo,
+  nearestRoom,
+  risenFrom,
+} from './rising';
 
 const nearest = (from: string, ...rooms: string[]) =>
   nearestRoom(
@@ -93,15 +100,34 @@ describe('risenFrom', () => {
   });
 });
 
+const left = {
+  room: '20/300/400',
+  u: 0.31,
+  v: 0.72,
+  yaw: 2,
+  eyeAbove: 0.2,
+  scale: 0.5,
+};
+
+describe('backWhere', () => {
+  it('goes on from the very spot, on their feet and indoors', () => {
+    const { pose, ashore } = backWhere(left);
+    assert.equal(roomKey(pose), left.room);
+    assert.deepEqual(
+      [pose.u, pose.v, pose.yaw, pose.eyeAbove, pose.scale],
+      [0.31, 0.72, 2, EYE_HEIGHT, 1],
+    );
+    assert.equal(ashore, null);
+  });
+
+  it('goes on from the island, awake, for whoever was there', () => {
+    const { pose, ashore } = backWhere(null);
+    assert.equal(pose.n, 1);
+    assert.equal(ashore, 'awake');
+  });
+});
+
 describe('backFrom', () => {
-  const left = {
-    room: '20/300/400',
-    u: 0.31,
-    v: 0.72,
-    yaw: 2,
-    eyeAbove: 0.2,
-    scale: 0.5,
-  };
   const spot = { u: 0.31, v: 0.72, yaw: 2, eyeAbove: EYE_HEIGHT, scale: 1 };
 
   it('starts whoever has no address on the spot they left, awake and on their feet', () => {

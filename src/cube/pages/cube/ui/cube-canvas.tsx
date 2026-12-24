@@ -11,7 +11,6 @@ import { Atlas } from '@/cube/features/atlas';
 import type COPY from '../config/messages/en.json';
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import { PLAY_QUERY } from '../lib/play';
-import { writeNowhere } from '../lib/start';
 import { AccountDialog, type AccountWorded } from './account-dialog';
 import classes from './cube.module.scss';
 import { onEscape } from './escape';
@@ -139,14 +138,14 @@ export function CubeCanvas({
   }, [hold]);
   const held = useAccount(openAccount);
   const viewer = held.identity?.id ?? null;
-  const { altered, purse, gift, tax } = useTold();
+  const { altered, purse, gift } = useTold();
   const { sold } = altered;
   const lotsRef = useRef<Lots>({ sold, viewer });
   const lots = useCallback(() => lotsRef.current, []);
   const { open: openOffer, sale } = useOffer({ sold, viewer }, denials, hold);
   const { offer, onClose: closeOffer } = sale;
   const sceneRef = useRef<Walk | null>(null);
-  const [visit, setVisit] = useVisit({ gone });
+  const { visit, goOn } = useVisit({ gone });
   // Stable, so the meter's window does not restart on every render here.
   const passTimes = useCallback(
     () => sceneRef.current?.passTimes() ?? null,
@@ -232,10 +231,7 @@ export function CubeCanvas({
             signIn: openAccount,
             offering: isHeld,
             setDying,
-            rise: (from) => {
-              writeNowhere();
-              setVisit({ start: from, opens: false });
-            },
+            rise: goOn,
           },
         );
         sceneRef.current = begun;
@@ -253,7 +249,7 @@ export function CubeCanvas({
     offerCopy,
     lots,
     visit,
-    setVisit,
+    goOn,
     openOffer,
     openInventory,
     carry,
@@ -337,8 +333,8 @@ export function CubeCanvas({
       </Atlas>
       <Hint
         prompt={offer === null && !inventoryOpen ? matches : null}
-        tax={isRead ? tax : null}
-        onTaxShown={world.taxShown}
+        isTaxRead={isRead && offer === null && !inventoryOpen}
+        onBack={goOn}
         {...{ pill, isHandsUp }}
         copy={hints}
         {...pick(offerCopy, 'cubles')}

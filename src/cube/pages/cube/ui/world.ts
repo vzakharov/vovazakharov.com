@@ -64,7 +64,7 @@ export type World = WorldLink & {
   thanked: () => void;
   /** The page has shown what was spent. */
   counted: () => void;
-  /** The page has shown what turning up here cost. */
+  /** The page has shown what turning up here cost, or never heard whether it did. */
   taxShown: () => void;
   /** Follows the page's account and hides with its tab, until called to stop. */
   attend: () => () => void;
@@ -238,7 +238,7 @@ export function openWorld(account: Account, baked: Ledger): World {
       tell({ ...told, spent: null });
     },
     taxShown: () => {
-      tell({ ...told, tax: null });
+      tell({ ...told, tax: null, owed: null });
     },
     attend: () => {
       const stop = account.subscribe(() => {

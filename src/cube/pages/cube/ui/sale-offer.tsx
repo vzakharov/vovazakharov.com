@@ -7,11 +7,12 @@ import { Button, MantineProvider, Modal, Stack, Text } from '@mantine/core';
 import { fillSlots } from '@/kernel/shared/i18n';
 import type { WithOnClose } from '@/kernel/shared/typings';
 
+import type { Priced } from '@/cube/shared/backend-protocol';
 import { ROOM_HEIGHT } from '@/cube/shared/lib/room-shape';
 import { calledAs, isSold, priceOf, type Signed } from '@/cube/entities/world';
 
 import type COPY from '../config/messages/en.json';
-import { formatLength, type Priced } from '../lib/figures';
+import { formatLength } from '../lib/figures';
 import { Cubles } from './cubles-mark';
 import type { Asking } from './use-asked';
 

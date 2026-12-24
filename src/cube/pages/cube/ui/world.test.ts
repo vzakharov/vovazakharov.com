@@ -168,6 +168,28 @@ describe('the page’s end of the world', () => {
     assert.equal(world.told().tax, null);
   });
 
+  it('tells of a tax owed and when it falls due, until it is taken, forgiven or died of', async () => {
+    const { world, server } = await welcomed();
+    const owed = { ...TAX, waitsMs: 4000, back: HERE };
+    const owe = { news: 'owed', owed };
+    const before = performance.now();
+    server.tell({ news: 'taxed', ...TAX });
+    server.tell(owe);
+    const { falls = 0, ...told } = world.told().owed ?? {};
+    assert.deepEqual(told, owed);
+    assert.ok(falls >= before + 4000 && falls <= performance.now() + 4000);
+    assert.equal(world.told().tax, null);
+    server.tell({ news: 'taxed', ...TAX });
+    assert.equal(world.told().owed, null);
+    assert.deepEqual(world.told().tax, TAX);
+    server.tell(owe);
+    server.tell({ news: 'owed', owed: null });
+    assert.equal(world.told().owed, null);
+    server.tell(owe);
+    server.tell(DEATH);
+    assert.equal(world.told().owed, null);
+  });
+
   it('answers each ask by its own number, with a denial or none', async () => {
     const { world, server } = await welcomed();
     const buying = world.ask({ do: 'buy', room: '3/0/0', mount: MOUNT });

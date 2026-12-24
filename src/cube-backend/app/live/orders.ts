@@ -5,6 +5,7 @@ import {
   type Denial,
   MATCH_BURNS_FOR,
   type News,
+  type Priced,
   type Taxed,
   type Writing,
 } from '@/cube/shared/backend-protocol';
@@ -43,13 +44,16 @@ import {
   POINTS_WITHIN,
 } from '@/cube/features/happenings';
 
-import type { WithPlace } from '@/cube-backend/entities/ledger';
+import type { Place, WithPlace } from '@/cube-backend/entities/ledger';
 import type { Beings } from '@/cube-backend/features/beings';
 
 import type { Carry, WithLedger } from './players';
 
 /** What a signed-in player tells the world to do, a hello aside. */
 export type Order = Exclude<Command, { do: 'hello' }>;
+
+/** A tax that falls due at `epochMs`: whether the next `climbs` for it, and where its player may go back to instead. */
+export type Due = Priced & AtEpoch & { climbs: boolean; back: Place };
 
 /** What holds in this world whatever players do. */
 export type Rules = {
@@ -72,6 +76,8 @@ export type Floor = Rules &
     carry: Carry;
     /** The match each account struck last: the box it came out of, and when. */
     struck: Map<string, AtEpoch & { box: string }>;
+    /** What each account is to pay for where it has turned up. */
+    owed: Map<string, Due>;
   };
 
 /** How much later than it burns out a match still lights, for the wire's sake. */
@@ -248,7 +254,10 @@ const going =
   };
 
 /** Works out what `order` needs known before it can be carried out on `floor`. */
-export async function readied(order: Order, floor: Floor): Promise<Ready> {
+export async function readied(
+  order: Exclude<Order, { do: 'back' }>,
+  floor: Floor,
+): Promise<Ready> {
   switch (order.do) {
     case 'buy': {
       return buying(roomAt(order.room), floor);

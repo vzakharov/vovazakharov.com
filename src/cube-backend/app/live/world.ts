@@ -32,10 +32,10 @@ import type { Beings } from '@/cube-backend/features/beings';
 import type { Reach } from '@/cube-backend/features/beings/index.no-browser';
 
 import type { Serving } from '../api/answer';
-import { isKept, taxed } from './arriving';
+import { arrived, isKept, owedBy, readiedWhere, settledBy } from './arriving';
 import { type Commits, commitsIn } from './commits';
 import { gifted } from './gift';
-import { type Floor, type Order, readied, type Rules } from './orders';
+import type { Floor, Order, Rules } from './orders';
 import { carrying, type Guest, type Player, type WithClock } from './players';
 
 /** What a page says over its socket, pings aside. */
@@ -109,6 +109,7 @@ export class World {
       ...pick(this.#beings, 'ignite', 'isStoodBy'),
       ledger: this.#ledger,
       struck: new Map(),
+      owed: new Map(),
       write: (writing) => {
         this.#write(writing);
       },
@@ -195,10 +196,14 @@ export class World {
     this.#part(guest);
   }
 
-  /** Lets the beings get on with it, and asks to be called when they next need it. */
+  /** Lets the beings get on with it and takes what has fallen due, and asks to be called for the next of either. */
   tick(): void {
-    const next = this.#commit(() => this.#beings.tick(this.#parts.clock()));
-    this.#parts.wake(next, () => {
+    const now = this.#parts.clock();
+    const next = this.#commit(() => {
+      const due = settledBy(this.#floor, now) ?? Infinity;
+      return Math.min(this.#beings.tick(now) ?? Infinity, due);
+    });
+    this.#parts.wake(next === Infinity ? null : next, () => {
       this.tick();
     });
   }
@@ -228,6 +233,7 @@ export class World {
   #kill(account: string, death: Death): void {
     if (this.#ledger.deathOf(account) !== null) return;
     this.#ledger.die(account, death);
+    this.#floor.owed.delete(account);
     this.#after(() => {
       const player = this.#players.get(account);
       if (player === undefined) return;
@@ -280,6 +286,8 @@ export class World {
         ...this.#commit(() => gifted(this.#floor, account, at)),
         ...this.#left(account),
       });
+      const owed = owedBy(this.#floor, account, at);
+      if (owed !== null) guest.send({ news: 'owed', owed });
     }
     const entries = this.#ledger.toldTo(account, since);
     if (entries.length > 0) guest.send({ news: 'entries', entries });
@@ -342,7 +350,7 @@ export class World {
     const player = account === null ? undefined : this.#players.get(account);
     if (player?.dead === true) return;
     body.move(movement);
-    const { pose, ashore = false, watch, arrived } = movement;
+    const { pose, ashore = false, watch, arrived: begunIn } = movement;
     const at = { pose, ashore };
     const crossed = before?.pose.room !== pose.room;
     guest.at = at;
@@ -352,11 +360,11 @@ export class World {
       player.mover = guest;
       const now = this.#parts.clock();
       this.#commit(() => {
-        if (arrived !== undefined)
-          taxed(this.#floor, account, was, arrived, now);
+        if (begunIn !== undefined)
+          arrived(this.#floor, account, was, begunIn, now);
         // An arrival is judged but once, so wherever it leads is known from now on.
         if (
-          arrived !== undefined ||
+          begunIn !== undefined ||
           isKept(was?.pose, pose, now - player.keptAt)
         ) {
           player.keptAt = now;
@@ -374,7 +382,7 @@ export class World {
       this.#answer(guest, order.ask, 'signed-out');
       return;
     }
-    const ready = await readied(order, this.#floor);
+    const ready = await readiedWhere(order, this.#floor);
     const { account, at, closed } = guest;
     if (closed || account === null) return;
     const denied = this.#commit(() =>

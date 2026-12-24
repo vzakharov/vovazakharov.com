@@ -1,8 +1,9 @@
 /**
  * Plays a player turning up in places in the browser, against the cube's
  * Worker on this machine: by an address far from where they were, which is
- * taxed, by loading the page again, which is not, and by an address put into
- * the open page and the browser's own way back from it, which both are.
+ * taxed once it has waited, by loading the page again, which is not, and by an
+ * address put into the open page, from which they go back by the tag, then by
+ * the browser, neither of them taxed, and where they then stay.
  *
  *   pnpm rehearse:tax                 # frames to tmp/cube/tax/
  *   pnpm rehearse:tax --out <dir>     # frames there instead
@@ -42,8 +43,11 @@ const [HOME, FAR] = [placeOn(20), placeOn(30)];
 const taxes = async (page: PlayerPage): Promise<number[]> =>
   (await newsOf(page, 'taxed')).map(({ price }) => price);
 
-/** Page source for whether the tag of a tax is up. */
+/** Page source for whether the tag of a tax that has been taken is up. */
 const TAGGED = `[...document.querySelectorAll('p')].some(({ textContent }) => textContent.startsWith('Teleportation tax'))`;
+
+/** Page source for whether the tag of one yet to be taken is. */
+const OWED = `[...document.querySelectorAll('button')].some(({ textContent }) => textContent.startsWith('Go back'))`;
 
 /**
  * Has the page note by itself that the tag of a tax came up, as `window.tagged`:
@@ -90,6 +94,36 @@ async function taxedFor(
   say(`taxed ${String(tax)} for floor ${String(n)}`);
 }
 
+/** Resolves once `page` has been told, for the `count`th time, that it is to pay, of which it has yet to be told that it is not. */
+async function owedOn(page: PlayerPage, count: number): Promise<void> {
+  await once(
+    async () => {
+      const told = (await newsOf(page, 'owed')).map(
+        ({ owed }) => owed !== null,
+      );
+      return told.at(-1) === true && told.filter(Boolean).length === count;
+    },
+    `Nothing was owed for the ${String(count)}. time`,
+  );
+  await once(
+    async () => page.evaluate(OWED, z.boolean()),
+    'No way back was shown',
+  );
+}
+
+/** Resolves once `page` has been told that it is to pay nothing, and is where it was. */
+async function forgiven(page: PlayerPage, by: string): Promise<void> {
+  await once(
+    async () => (await newsOf(page, 'owed')).at(-1)?.owed === null,
+    `The tax was not forgiven by ${by}`,
+  );
+  await once(
+    async () => page.evaluate(`!(${OWED})`, z.boolean()),
+    'The way back never went',
+  );
+  say(`back by ${by}, for nothing`);
+}
+
 await rehearsed(async ({ hurry, player }) => {
   await hurry(FROM, 1);
   const page = await player();
@@ -126,19 +160,38 @@ await rehearsed(async ({ hurry, player }) => {
   await settled();
   assert.deepEqual(await taxes(page), [], 'loading the page again is free');
 
-  // An address put into the open page, and the way back from it.
+  // An address put into the open page, and the ways back from it.
   const home = await encodeAddress(planted, {
     hatch: null,
     fell: 1,
     at: HOME,
   });
-  await page.evaluate(`location.hash = '${home}'`, z.unknown());
+  const goHome = async (): Promise<unknown> =>
+    page.evaluate(`location.hash = '${home}'`, z.unknown());
+  /** Whether the line that says the floor says that of `at`. */
+  const isOn = async ({ n }: Pose): Promise<boolean> =>
+    answers(
+      `[...document.querySelectorAll('p[aria-live]')].some(({ textContent }) => textContent.includes('${String(n)}'))`,
+    );
+
+  await goHome();
+  await owedOn(page, 1);
+  await shoot('owed');
+  // The picture may have taken all the time there was to go back.
+  const isTaken = (await taxes(page)).length > 0;
+  assert.equal(isTaken, false, 'the picture took longer than the tax waits');
+  await page.press('KeyB');
+  await forgiven(page, 'the tag');
+  await once(async () => isOn(FAR), 'The walk never went on where it was');
+
+  await goHome();
+  await owedOn(page, 2);
+  await page.evaluate('history.back()', z.unknown());
+  await forgiven(page, 'the browser');
+  assert.deepEqual(await taxes(page), [], 'going back is free');
+
+  await goHome();
   await taxedFor(page, HOME, 1, 1);
   await page.evaluate(HOLDS_TAG, z.unknown(), { awaitPromise: true });
   await shoot('tag');
-  await page.evaluate(
-    `document.getAnimations().forEach((each) => each.play()); history.back()`,
-    z.unknown(),
-  );
-  await taxedFor(page, FAR, 2, 2);
 });

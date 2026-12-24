@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { backFrom, fallenAt } from '../lib/rising';
-import { type Start, startOf } from '../lib/start';
+import { type Start, startOf, writeNowhere } from '../lib/start';
 import { world } from './use-world';
 
 /** A walk: from `start`, or, given none, from its URL; `opens`, the page's first. */
@@ -51,5 +51,10 @@ export function useVisit({ gone }: Gone) {
       globalThis.removeEventListener('popstate', revisit);
     };
   }, []);
-  return [visit, setVisit] as const;
+  /** Has the walk go on from `start`, wherever its URL has it. */
+  const goOn = useCallback((start: Start): void => {
+    writeNowhere();
+    setVisit({ start, opens: false });
+  }, []);
+  return { visit, goOn };
 }

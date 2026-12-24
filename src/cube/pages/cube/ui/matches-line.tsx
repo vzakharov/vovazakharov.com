@@ -4,9 +4,9 @@ import { cx } from '@/kernel/shared/lib/class-names';
 
 import type COPY from '../config/messages/en.json';
 import type { Line, PuttingAway, Tagged } from '../lib/matches-prompt';
-import classes from './cube.module.scss';
 import { Cubles, type WithCubles } from './cubles-mark';
 import { keyed } from './keyed';
+import classes from './tag.module.scss';
 
 /** The lines about matches, why the world refuses, and what being done with a match goes by. */
 export type MatchesCopy = (typeof COPY)['matches'] & {
@@ -30,9 +30,11 @@ export function matchesLine(
   return keyed(copy[line.says], { away: away(name) });
 }
 
-type PriceTagProps = WithCubles &
+/** What any tag is worded by. */
+export type TagProps = WithCubles & { copy: MatchesCopy };
+
+type PriceTagProps = TagProps &
   Tagged & {
-    copy: MatchesCopy;
     /** Hears that the tag has been up its while: one with this goes by itself. */
     onShown?: () => void;
   };

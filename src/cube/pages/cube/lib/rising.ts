@@ -69,6 +69,18 @@ export function fallenAt(death: Death): Start {
   return { ...carriedTo(pose), pose, resumable: false };
 }
 
+/** A walk on from `left`, somebody's place in the world, on their feet. */
+function onFrom(left: Location): Start {
+  const pose = { ...eyeOf(left), eyeAbove: EYE_HEIGHT, scale: 1 };
+  return { ...carriedTo(pose), pose };
+}
+
+/** Where whoever would rather not pay for turning up somewhere goes on: at `back`, where they were, or, null, on the island. */
+export const backWhere = (back: Location | null): Start =>
+  back === null
+    ? { ...carriedTo(arrivedOn(1)), ashore: 'awake' }
+    : onFrom(back);
+
 const apart = (a: bigint, b: bigint): bigint => (a > b ? a - b : b - a);
 
 /**
@@ -78,8 +90,9 @@ const apart = (a: bigint, b: bigint): bigint => (a > b ? a - b : b - a);
  * of a cheated walk names a floor and no place on it.
  */
 export function backFrom(start: Start, left: Location): Start {
-  const pose = { ...eyeOf(left), eyeAbove: EYE_HEIGHT, scale: 1 };
-  if (start.ashore !== null) return { ...carriedTo(pose), pose };
+  const on = onFrom(left);
+  if (start.ashore !== null) return on;
+  const { pose } = on;
   const { n, x, y } = start.pose;
   const isNear = apart(x, pose.x) <= LAGS && apart(y, pose.y) <= LAGS;
   const isThere = n === pose.n && (isNear || !start.resumable);

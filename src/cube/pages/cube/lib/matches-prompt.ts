@@ -1,6 +1,4 @@
-import type { Denial, Taxed } from '@/cube/shared/backend-protocol';
-
-import type { Priced } from './figures';
+import type { Denial, Priced, Taxed } from '@/cube/shared/backend-protocol';
 
 /** Why the world did not do what the hand asked: its own denial, or no answer from it at all. */
 export type Refusal = Denial | 'away';

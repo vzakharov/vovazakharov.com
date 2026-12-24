@@ -33,6 +33,10 @@
       "arson": "Arson",
       "teleportation": "Teleportation tax",
       "resurrection": "Resurrection tax"
+    },
+    "owed": {
+      "in": "in {seconds} s",
+      "back": "Go back {B}"
     }
   },
   "inventory": {
@@ -70,6 +74,10 @@
       "light": "Tap the flame to set on fire",
       "strike": "Tap the flame to light a match {away}",
       "burn": "{away}",
+      "owed": {
+        "in": "in {seconds} s",
+        "back": "Go back"
+      },
       "away": {
         "strike": "Put the box away",
         "burn": "Throw it away"

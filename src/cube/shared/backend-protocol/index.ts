@@ -54,7 +54,10 @@ export {
   MATCH_BURNS_FOR,
   NEWS,
   type News,
+  type Owed,
+  type Priced,
   RESET_PATH,
+  TAX_WAITS,
   type Taxed,
   type WithDeath,
 } from './world';

@@ -6,6 +6,7 @@ import {
   type Location,
   type News,
   overlaid,
+  type Owed,
   type Taxed,
   type WithDeath,
 } from '@/cube/shared/backend-protocol';
@@ -23,10 +24,16 @@ export type WithGift = {
   gift: Gift | null;
 };
 
-export type WithTax = {
+type WithTax = {
   /** The tax the player has just paid, until the page has shown it; else null. */
   tax: Taxed | null;
 };
+
+/** A tax yet to be taken, and the instant it is, by the page's own clock, in milliseconds. */
+export type Owing = Owed & { falls: number };
+
+/** What the player is to pay for where they have turned up, while they may still go back; else null. */
+type WithOwed = { owed: Owing | null };
 
 /** When the next gift may come, for a player who has had a month's; else null. */
 type WithGiftsFrom = { giftsFrom: number | null };
@@ -34,6 +41,7 @@ type WithGiftsFrom = { giftsFrom: number | null };
 /** All a page has been told of the world. */
 export type Told = WithGift &
   WithTax &
+  WithOwed &
   WithGiftsFrom &
   WithDeath & {
     ledger: Ledger;
@@ -65,6 +73,7 @@ export const toldFrom = (ledger: Ledger): Told => ({
   isCaughtUp: false,
   spent: null,
   tax: null,
+  owed: null,
   death: null,
   gift: null,
   giftsFrom: null,
@@ -78,7 +87,8 @@ export function telling(told: Told, news: News): Told {
       const { player, gift = null, giftsFrom = null, left = null } = news;
       const purse = purseOf(told.ledger, player);
       const own = pick(news, 'player', 'body', 'sins');
-      return { ...told, ...own, gift, giftsFrom, purse, left };
+      // What is owed is told of next, where anything still is.
+      return { ...told, ...own, gift, giftsFrom, purse, left, owed: null };
     }
     case 'entries': {
       const { ledger: before, altered, player, isCaughtUp, spent } = told;
@@ -100,13 +110,20 @@ export function telling(told: Told, news: News): Told {
       };
     }
     case 'death': {
-      return { ...told, ...pick(news, 'death'), spent: null, tax: null };
+      const { death } = news;
+      return { ...told, death, spent: null, tax: null, owed: null };
     }
     case 'sins': {
       return { ...told, ...pick(news, 'sins') };
     }
+    case 'owed': {
+      const { owed } = news;
+      if (owed === null) return { ...told, owed };
+      const falls = performance.now() + owed.waitsMs;
+      return { ...told, tax: null, owed: { ...owed, falls } };
+    }
     case 'taxed': {
-      return { ...told, tax: pick(news, 'on', 'price') };
+      return { ...told, tax: pick(news, 'on', 'price'), owed: null };
     }
     case 'answer': {
       return told;

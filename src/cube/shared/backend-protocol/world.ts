@@ -25,6 +25,7 @@ export const COMMAND = z.discriminatedUnion('do', [
   NUMBERED.extend({ do: z.literal('strike'), box: ROOM_KEY }),
   NUMBERED.extend({ do: z.literal('light'), room: ROOM_KEY, box: ROOM_KEY }),
   NUMBERED.extend({ do: z.literal('go'), room: ROOM_KEY }),
+  NUMBERED.extend({ do: z.literal('back') }),
   NUMBERED.extend({ do: z.literal('risen') }),
   NUMBERED.extend({ do: z.literal('free'), count: CUBLES.positive() }),
 ]);
@@ -79,10 +80,28 @@ export type WithDeath = { death: Death | null };
 /** What a player pays for with no press of theirs: turning up by an address, and coming back from a death. */
 const TAXES = ['teleportation', 'resurrection'] as const;
 
-const TAXED = z.object({ on: z.enum(TAXES), price: CUBLES.positive() });
+const PRICED = z.object({ price: CUBLES.positive() });
+
+/** What something costs, in cubles. */
+export type Priced = z.infer<typeof PRICED>;
+
+const TAXED = PRICED.extend({ on: z.enum(TAXES) });
 
 /** A tax just paid. */
 export type Taxed = z.infer<typeof TAXED>;
+
+/** How long one who has turned up somewhere may still go back, before the tax on it is taken, in seconds. */
+export const TAX_WAITS = 10;
+
+const OWED = TAXED.extend({
+  /** How long it still waits, in milliseconds. */
+  waitsMs: z.number().nonnegative(),
+  /** Where the player is brought back to if they would rather not pay; null for the island. */
+  back: LOCATION.nullable(),
+});
+
+/** A tax that is yet to be taken. */
+export type Owed = z.infer<typeof OWED>;
 
 const GIFT = z.object({ cubles: CUBLES.positive(), isFirst: z.boolean() });
 
@@ -95,8 +114,8 @@ const SINS = z.object({ sins: z.number().int().nonnegative() });
 /**
  * What the world tells a page, a body's `PRESENCE` aside. `welcome` says who
  * the session was good for. `entries` are everyone's but for players', which
- * go to that player alone, as do their `sins` whenever those change and any
- * tax they have paid.
+ * go to that player alone, as do their `sins` whenever those change, any tax
+ * they have paid, and the one they are `owed` for, null once it is not to be.
  */
 export const NEWS = z.discriminatedUnion('news', [
   z.object({
@@ -124,6 +143,7 @@ export const NEWS = z.discriminatedUnion('news', [
   z.object({ news: z.literal('entries'), entries: ENTRIES }),
   z.object({ news: z.literal('death'), death: DEATH }),
   SINS.extend({ news: z.literal('sins') }),
+  z.object({ news: z.literal('owed'), owed: OWED.nullable() }),
   TAXED.extend({ news: z.literal('taxed') }),
 ]);
 
