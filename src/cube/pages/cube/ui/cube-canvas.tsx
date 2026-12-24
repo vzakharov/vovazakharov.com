@@ -16,6 +16,7 @@ import { AccountDialog, type AccountWorded } from './account-dialog';
 import classes from './cube.module.scss';
 import { onEscape } from './escape';
 import { FrameRate } from './frame-rate';
+import { HandButtons } from './hand-buttons';
 import { Hint } from './hint';
 import { type HintsCopy, hintsWorded, pressHint } from './hints-worded';
 import { Inventory } from './inventory';
@@ -121,6 +122,7 @@ export function CubeCanvas({
   const inventory = useInventory(hold, isHeld);
   const {
     openWith: openInventory,
+    carry,
     open: openOwnInventory,
     close: closeInventory,
     opened: inventoryOpen,
@@ -219,6 +221,7 @@ export function CubeCanvas({
             setMatches,
             ...boxHooks,
             openInventory,
+            carry,
             setFree,
             open: openOffer,
             signIn: openAccount,
@@ -247,6 +250,7 @@ export function CubeCanvas({
     setVisit,
     openOffer,
     openInventory,
+    carry,
     openAccount,
     isHeld,
     setDying,
@@ -324,7 +328,18 @@ export function CubeCanvas({
       >
         {offer === null ? pressHint(hints, { inReach, atDoor: door, way }) : ''}
       </Hint>
-      <MatchboxRow boxes={purse?.matchboxes ?? []} {...{ presses, out }} />
+      <MatchboxRow
+        boxes={inventory.held?.matchboxes ?? []}
+        {...{ presses, out }}
+      />
+      {touch && free && !paused && !inventoryOpen && out !== null && (
+        <HandButtons
+          copy={tapped.hands}
+          onPress={(what) => {
+            sceneRef.current?.press(what);
+          }}
+        />
+      )}
       {touch && !toldControls && free && (
         <TouchControls
           copy={controls}

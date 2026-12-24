@@ -1,0 +1,48 @@
+.hands {
+  position: fixed;
+  right: 20px;
+
+  // Over the map's corner.
+  bottom: 196px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 45%);
+  color: rgb(255 255 255 / 85%);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+
+  &:active {
+    background: rgb(255 150 60 / 45%);
+  }
+}
+
+.view {
+  width: 48px;
+  height: 48px;
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.fire {
+  width: 72px;
+  height: 72px;
+  color: #ffb45a;
+
+  svg {
+    width: 34px;
+    height: 34px;
+  }
+}

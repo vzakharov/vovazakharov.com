@@ -1,5 +1,4 @@
 import type {
-  Find,
   Gazing,
   InQuarter,
   InRoom,
@@ -11,6 +10,7 @@ import type {
 
 import { type Cued, NO_CUES } from './cue';
 import type { HoldingDoor } from './door';
+import type { WithFound } from './found';
 import type { Looking } from './look';
 import type { WithMatch } from './match';
 import type { Input } from './step';
@@ -48,16 +48,6 @@ export type Taking = Holed &
   };
 
 /**
- * A body taking the `find`: `reaching` for it; `asking` the world for it, its
- * hand on it; then `raising` it to its eyes, a matchbox to be opened there,
- * and pocketing it, or `withdrawing` without it.
- */
-type Pocketing = Handling<
-  'pocketing',
-  'reaching' | 'asking' | 'raising' | 'withdrawing'
-> & { find: Find };
-
-/**
  * A body lighting a mannequin at `to`: `striking` the match where
  * it is not yet lit, `reaching` the mannequin with the flame,
  * `touching` it until the world answers, and `withdrawing`, the mannequin
@@ -73,14 +63,13 @@ type Lighting = Handling<
 
 /**
  * What the body is in the middle of, for `actFor` seconds: `taking` its
- * room's pill; `pocketing` a find; `lighting` a mannequin; `shrinking` where it stood when it swallowed, its gaze resting
+ * room's pill; `lighting` a mannequin; `shrinking` where it stood when it swallowed, its gaze resting
  * at `yaw` and `elevation` under whatever the look does with it; `falling`
  * from `from` into the shaft at `to`; or `landing`, its knees giving, on the
  * floor below.
  */
 type Act = { actFor: number } & (
   | Taking
-  | Pocketing
   | Lighting
   | (Looking & Gazing & { act: 'shrinking' })
   | { act: 'falling'; from: InRoom; to: InRoom }
@@ -94,12 +83,14 @@ export type Striding = Cued & { strode: number };
  * The body and what it is up to. `act` is null while it stands or walks,
  * whole or shrunk, which its pose's scale tells apart; `pill` is the one off
  * its shelf, in the hand or swallowed and not yet out of sight; `match` the one in the
- * hands, which it may walk about with; `thrown` the last one they threw,
+ * hands, and `found` the find a hand has gone to, either of which it may walk
+ * about with; `thrown` the last one they threw,
  * while there is anything of it to see; `strode` is how
  * far it has walked since its last footfall, in its own room sides; `cues` is
  * what happened in the frame that made this player.
  */
 export type Player = WithMatch &
+  WithFound &
   WithThrown &
   HoldingDoor &
   Striding & {
@@ -117,6 +108,7 @@ export const standingAt = (pose: Pose): Player => ({
   act: null,
   pill: null,
   match: null,
+  found: null,
   thrown: null,
   door: null,
   strode: 0,
@@ -127,11 +119,11 @@ export const standingAt = (pose: Pose): Player => ({
 export const isStanding = ({ act }: Player): boolean => act === null;
 
 /**
- * What `player` has its hand on and waits to be told of: the find it
- * takes, or the mannequin it lights, in the room it stands in.
+ * What `player` waits to be told of: the find it reaches for, from the
+ * moment it does, or the mannequin its hand is on.
  */
-export function askedOf({ act }: Player): 'take' | 'light' | null {
-  if (act?.act === 'pocketing' && act.stage === 'asking') return 'take';
+export function askedOf({ act, found }: Player): 'take' | 'light' | null {
+  if (found?.told === null) return 'take';
   return act?.act === 'lighting' && act.stage === 'touching' ? 'light' : null;
 }
 

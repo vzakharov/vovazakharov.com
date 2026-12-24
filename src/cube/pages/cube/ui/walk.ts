@@ -27,6 +27,7 @@ import {
   STILL,
   swingingOf,
   takenOf,
+  targetOf,
 } from '@/cube/features/player';
 
 import type { Follow } from '../lib/fragment';
@@ -54,6 +55,10 @@ import { walkOutside } from './walk-outside';
 import type { World } from './world';
 import { worldHand } from './world-hand';
 
+/** Whether a dialog that no `offering` tells of is open: the map, seen whole. */
+const isMapOpen = (): boolean =>
+  document.querySelector('dialog[open]') !== null;
+
 /**
  * Draws the cube into `canvas` from `start`, walked by the keyboard and
  * pointer, or by the play hook under `?play`, which sees the world as nobody
@@ -78,6 +83,7 @@ export function walk(
     setBoxOut,
     showBoxes,
     openInventory,
+    carry,
     setFree,
     open,
     signIn,
@@ -85,7 +91,9 @@ export function walk(
     ...deathly
   }: Hooks,
 ): Walk {
-  const input = play ? null : bindInput(canvas, setFailure);
+  const input = play
+    ? null
+    : bindInput(canvas, setFailure, () => offering() || isMapOpen());
   const nameOf = (): string | null => {
     const { player } = world.told();
     return player === null ? null : shownId(player);
@@ -238,7 +246,7 @@ export function walk(
               return indoorsAt(player, seconds);
             }
             if (controls.slot !== null) {
-              hand.slot(controls.slot);
+              hand.slot(controls.slot, player.match);
               showBoxes();
             }
             const here = holedHere(pose);
@@ -251,11 +259,15 @@ export function walk(
               pressed && faced?.at === 'sign' ? known.signOf(pose) : null;
             const use =
               pressed && (!isStanding(player) || hand.press(faced, was));
+            const fire =
+              controls.fire &&
+              (!isStanding(player) || hand.fire(targetOf(was, around), was));
             player = playFrame(
               was,
               {
                 ...controls,
                 use,
+                fire,
                 ...hand.heard(was),
               },
               seconds,
@@ -267,7 +279,7 @@ export function walk(
             // A walk with no address to keep gets its floor's entry.
             if (carried && follow === null) pushCheat(player.pose.n);
             player = abroad.held(player, controls);
-            const { pose: moved, cues, match } = player;
+            const { pose: moved, cues, match, found } = player;
             hearing?.body(cues, moved, now());
             const standing = isStanding(player);
             if (controls.goTo === moved.n && moved.n !== pose.n) {
@@ -275,11 +287,12 @@ export function walk(
               follow = null;
               writeCheat(moved.n);
             }
-            const aim = aimAt(player, here, aroundAt(player, known));
+            const next = aroundAt(player, known);
+            const aim = aimAt(player, here, next);
             reach(moved, known.signOf(moved), aim);
-            hand.follow(player, aim);
+            hand.follow(player, { aim, target: targetOf(player, next) });
             phone.follow(moved, now());
-            setHandsUp(match !== null);
+            setHandsUp(match !== null || found !== null);
             setBoxOut(boxOut(match));
             if (pressedSign !== null && standing) offer(pose, pressedSign);
             setPill(pillPromptOf(player, aim));
@@ -305,11 +318,26 @@ export function walk(
       setMissing(true);
     },
   });
-  if (play) script.install(scene, { setPill, setMatches, openInventory });
+  if (play) {
+    script.install(scene, {
+      setPill,
+      setMatches,
+      openInventory,
+      carry: (carried) => {
+        carry(carried);
+        setBoxOut(carried.out);
+        showBoxes();
+        setFree(true);
+      },
+    });
+  }
   return {
     ...scene,
     answer: (said) => {
       input?.say(said);
+    },
+    press: (what) => {
+      input?.press(what);
     },
     ...pick(hand, 'order'),
     dispose: () => {

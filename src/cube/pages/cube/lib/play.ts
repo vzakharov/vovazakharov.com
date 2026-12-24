@@ -102,6 +102,12 @@ export type CubePlayHook = ScenePlay & {
   /** Opens the inventory of a player who has `held`; resolves once it is drawn. */
   openInventory: (held: Held | null) => Promise<void>;
   /**
+   * Shows the row of matchboxes of a player who has `held`, the one found in
+   * the room `out` in their hands, and on a touch screen its buttons; resolves
+   * once they are drawn.
+   */
+  carry: (carried: { held: Held | null; out: string | null }) => Promise<void>;
+  /**
    * Stops the clock at `ms` since the epoch, so every frame from the next is
    * of that instant. A script's page opens stopped at `PLAY_INSTANT`.
    */

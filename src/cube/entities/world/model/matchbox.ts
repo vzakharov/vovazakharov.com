@@ -35,8 +35,13 @@ const DRAWN = 0.88;
 const ABREAST = 8;
 const SHOWN = 2 * ABREAST;
 
-/** A drawer `drawn` of the way out, 0 to 1, with `holds` matches in it. */
-export type Drawer = { drawn: number; holds: number };
+/** How far out a matchbox's drawer is, 0 to 1. */
+export type Drawn = { drawn: number };
+
+/** How many matches a matchbox holds. */
+export type Holding = { holds: number };
+
+type Drawer = Drawn & Holding;
 
 const SHUT: Drawer = { drawn: 0, holds: 0 };
 

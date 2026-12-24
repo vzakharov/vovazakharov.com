@@ -59,5 +59,5 @@ export function useInventory(
   );
 
   const { held } = scripted ?? { held: purse };
-  return { opened, held, open, openWith, close };
+  return { opened, held, open, openWith, carry: setScripted, close };
 }

@@ -9,16 +9,19 @@ import {
   type Purse,
   type Room,
   roomKey,
+  type Vec3,
 } from '@/cube/entities/world';
 import { mannequinMet } from '@/cube/features/happenings';
 import {
   type Aim,
   type Answered,
   askedOf,
+  boxOut,
   isBurning,
-  isHeldUp,
+  isReady,
   type MatchOrder,
   type Player,
+  type Pressed,
   type Priceable,
   type Told,
 } from '@/cube/features/player';
@@ -30,44 +33,60 @@ import type {
   Tag,
   Tagged,
 } from '../lib/matches-prompt';
-import { slotKeyOf } from '../lib/slots';
+import { keyed, slotKeyOf, successorOf } from '../lib/slots';
 import type { WorldLink } from '../lib/world-link';
 import type { Known } from './cube-mesh';
 
 /** Seconds a refusal stays told. */
 const REFUSED_FOR = 4;
 
-/** What a press would take or set alight, and why it would not, if anything stands in its way. */
+/** What a press would take, or a match set alight, and why it would not, if anything stands in its way. */
 type Offered = Tagged & {
   why: Extract<Denial, 'short' | 'no-box' | 'full'> | null;
 };
 
-/** What a press of `player` at `aim` is offered by the world, null where it asks nothing of it. */
+/** What `player`'s hands, `at` what they are, are offered by the world, null where they ask nothing of it. */
 function offeredTo(
   { pose: { n }, match }: Player,
-  aim: Aim | null,
+  { aim, target }: Pressed,
   purse: Purse | null,
 ): Offered | null {
   const priced = (tag: Tag): Offered => {
     const isShort = purse !== null && purse.balance < tag.price;
     return { tag, why: isShort ? 'short' : null };
   };
-  if (aim?.at === 'mannequin') return priced({ on: 'arson', price: fineOf(n) });
+  if (target !== null) return priced({ on: 'arson', price: fineOf(n) });
   if (aim?.at !== 'find') return null;
   const { find } = aim;
-  const tagged = (count: number): Tag => {
-    const price = chargeFor(find, count);
-    if (find.isWelcome === true) return { on: 'welcome', price };
-    return find.as === 'matchbox'
-      ? { on: find.as, price }
-      : { on: find.as, price, count };
-  };
+  const tagged = (count: number): Tag => ({
+    on:
+      find.isWelcome === true
+        ? 'welcome'
+        : find.as === 'matchbox'
+          ? 'matchbox'
+          : 'match',
+    price: chargeFor(find, count),
+  });
   const got =
     purse === null ? null : pocketed(purse.matchboxes, find, match?.box);
   return typeof got === 'string'
     ? { tag: tagged(find.matches), why: got }
     : priced(tagged(got?.gained ?? find.matches));
 }
+
+/** What `player` waits to be told of, as it is asked of the world; null where it waits for nothing. */
+const askedBy = (player: Player): Asked | null => {
+  const { pose, match, found } = player;
+  const does = askedOf(player);
+  if (does === null) return null;
+  if (does === 'take' && found !== null) {
+    return { do: does, room: roomKey(found.find.room), into: match?.box };
+  }
+  if (match === null) {
+    throw new Error('A mannequin is lit with no match in the hand');
+  }
+  return { do: 'light', room: roomKey(pose), ...pick(match, 'box') };
+};
 
 /**
  * The hand's dealings with the world of `link`, frame by frame: what lies and
@@ -84,8 +103,10 @@ export function worldHand(
   /** The rooms whose find this hand has, which the world may yet have to say. */
   let granted: ReadonlySet<string> = new Set();
   let merged: { of: Altered; own: string; whole: Altered } | null = null;
-  /** The question the act under way has put to the world, and its answer. */
-  let question: { told: Told | null } | null = null;
+  /** The rooms whose find it has asked for and not been told of. */
+  const awaited = new Set<string>();
+  /** The question `player` waits to be told of, by what it is about, and its answer. */
+  let question: { about: string; told: Told | null } | null = null;
   let refused: { why: Refusal; until: number } | null = null;
   let shown = 'null';
   /** What the hand was last shown to be offered. */
@@ -129,25 +150,42 @@ export function worldHand(
     });
   };
 
-  /** Puts the question of an act that `does` something in `room`. */
-  const askFor = (does: 'take' | 'light', { pose, match }: Player): void => {
-    const asked: { told: Told | null } = { told: null };
-    question = asked;
-    const room = roomKey(pose);
-    const box = match?.box;
-    if (does === 'light' && box === undefined) {
-      throw new Error('A mannequin is lit with no match in the hand');
+  /** Asks what `player` waits to be told of, once. */
+  const askFor = (player: Player): void => {
+    const put = askedBy(player);
+    if (put === null) {
+      question = null;
+      return;
     }
-    const put: Asked =
-      does === 'light' && box !== undefined
-        ? { do: 'light', room, box }
-        : { do: 'take', room, into: box };
+    const about = JSON.stringify(put);
+    if (question?.about === about) return;
+    const asked: typeof question = { about, told: null };
+    question = asked;
+    const taken = put.do === 'take' ? put.room : null;
+    if (taken !== null) awaited.add(taken);
     ask(put, (why) => {
-      if (why === null && does === 'take') {
-        granted = new Set([...granted, room]);
+      if (taken !== null) {
+        awaited.delete(taken);
+        if (why === null) granted = new Set([...granted, taken]);
       }
       asked.told = why === null ? 'done' : 'refused';
     });
+  };
+
+  /**
+   * Whether `player`'s hands go ahead with what they are `at`. What something
+   * stands in the way of stops there, its line saying why already; where there
+   * is no purse to charge, a player without an account is asked to sign in,
+   * and one with it is told that the world is out of reach.
+   */
+  const goesAhead = (at: Pressed, player: Player): boolean => {
+    const purse = link.purse();
+    const asked = offeredTo(player, at, purse);
+    if (asked === null) return true;
+    if (purse !== null) return asked.why === null;
+    if (link.isSignedIn()) refuse('away');
+    else signIn();
+    return false;
   };
 
   /** What to say of `player`, its hand at what it is `offered`, if anything, or `aimed` at anything else. */
@@ -161,8 +199,8 @@ export function worldHand(
       return { says: tag.on === 'arson' ? 'light' : 'take' };
     }
     if (match === null || aimed) return null;
-    const key = slotKeyOf(boxes(), match.box);
-    if (isHeldUp(match)) return { says: 'strike', key };
+    const key = slotKeyOf(boxes(), match.box, match.box);
+    if (isReady(match)) return { says: 'strike', key };
     return isBurning(match) ? { says: 'burn', key } : null;
   };
 
@@ -179,41 +217,26 @@ export function worldHand(
       const { n, x, y } = pose;
       const room: Room = { n, x, y };
       const setting = match === null ? null : settingOf(room);
+      const isGone = taken.has(roomKey(room)) || awaited.has(roomKey(room));
       return {
-        find: taken.has(roomKey(room)) ? null : lyingIn(room),
+        find: isGone ? null : lyingIn(room),
         chest:
           setting === null
             ? null
             : mannequinMet({ setting, epochNow, portalNear, mannequins }, pose),
       };
     },
-    /**
-     * Whether a press of `player` at `aim` goes ahead. One that something
-     * stands in the way of stops there, its line saying why already; where
-     * there is no purse to charge, a player without an account is asked to sign
-     * in, and one with it is told that the world is out of reach. A press that
-     * asks a match of an empty box goes ahead, to find it so.
-     */
-    press: (aim: Aim | null, player: Player): boolean => {
-      const purse = link.purse();
-      const asked = offeredTo(player, aim, purse);
-      if (asked === null) {
-        const { match } = player;
-        if (aim === null && match?.state === 'empty' && isHeldUp(match)) {
-          refuse('empty');
-        }
-        return true;
-      }
-      if (purse !== null) return asked.why === null;
-      if (link.isSignedIn()) refuse('away');
-      else signIn();
-      return false;
-    },
+    /** Whether a press of `player` at `aim` goes ahead, as `goesAhead` has it. */
+    press: (aim: Aim | null, player: Player): boolean =>
+      goesAhead({ aim, target: null }, player),
+    /** Whether `player` firing at `target` goes ahead, as `goesAhead` has it. */
+    fire: (target: Vec3 | null, player: Player): boolean =>
+      goesAhead({ aim: null, target }, player),
     /** Has the matchbox in the hands, or another, do `next`. */
     order: command,
-    /** Has the matchbox of key `slot` come out, or go away where it is out. */
-    slot: (slot: number): void => {
-      const box = boxes()[slot - 1]?.room;
+    /** Has the matchbox of key `slot` come out with `match` in the hands, or go away where it is out. */
+    slot: (slot: number, match: Player['match']): void => {
+      const box = keyed(boxes(), boxOut(match))[slot - 1]?.room;
       if (box !== undefined) command({ box });
     },
     /** What the world, the keys and the inventory have to say to the next frame of `player`, once. */
@@ -224,18 +247,17 @@ export function worldHand(
       return {
         told: question?.told ?? null,
         match: next,
-        isEmpty: (inHand?.matches ?? 0) === 0,
+        left: inHand?.matches ?? null,
+        successor: match === null ? null : successorOf(boxes(), match.box),
       };
     },
     /**
-     * Asks what `player`'s act waits for, once, and for the match it has just
-     * struck, and shows what there is to say of its hand at `aim`.
+     * Asks what `player` waits for, once, and for the match it has just
+     * struck, and shows what there is to say of its hands `at` what they are.
      */
-    follow: (player: Player, aim: Aim | null): void => {
+    follow: (player: Player, at: Pressed): void => {
       const { cues, act, match } = player;
-      const does = askedOf(player);
-      if (does === null) question = null;
-      else if (question === null) askFor(does, player);
+      askFor(player);
       const flares = cues.some(
         (cue) => cue.cue === 'match' && cue.does === 'flares',
       );
@@ -247,9 +269,9 @@ export function worldHand(
       if (refused !== null && performance.now() > refused.until) refused = null;
       // The arson's stays up until its act is over.
       if (act?.act !== 'lighting') {
-        offered = act === null ? offeredTo(player, aim, link.purse()) : null;
+        offered = act === null ? offeredTo(player, at, link.purse()) : null;
       }
-      const line = lineOf(player, aim !== null);
+      const line = lineOf(player, at.aim !== null);
       const tag = offered?.tag ?? null;
       const prompt = line === null && tag === null ? null : { line, tag };
       const next = JSON.stringify(prompt);

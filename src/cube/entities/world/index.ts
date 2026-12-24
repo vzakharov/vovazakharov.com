@@ -55,12 +55,14 @@ export { landingsSeen } from './model/landing';
 export { loft, type Ring } from './model/loft';
 export {
   burningAt,
+  looseAt,
   MATCH,
   type MatchAt,
-  matchesAt,
   matchQuads,
 } from './model/match';
 export {
+  type Drawn,
+  type Holding,
   lyingAt,
   MATCHBOX,
   type MatchboxAt,

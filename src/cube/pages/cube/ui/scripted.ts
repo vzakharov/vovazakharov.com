@@ -47,7 +47,7 @@ export function scripted({ reach, unreach, offer }: Reaching) {
     /** Hands `scene` to scripts as the play hook. */
     install: (
       { ready, setPose, setEye, adapter }: CubeScene,
-      { setPill, setMatches, openInventory }: Scripted,
+      { setPill, setMatches, openInventory, carry }: Scripted,
     ): void => {
       const hook: CubePlayHook = {
         ready,
@@ -62,6 +62,7 @@ export function scripted({ reach, unreach, offer }: Reaching) {
         setPill: drawn(setPill),
         setMatches: drawn(setMatches),
         openInventory: drawn(openInventory),
+        carry: drawn(carry),
         adapter,
         setClock: (ms) => {
           frozen = ms;
