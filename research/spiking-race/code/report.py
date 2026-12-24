@@ -14,8 +14,8 @@ from tables import Report, heading, spread
 report = Report(__file__, __doc__, logs=("results.jsonl", "bots.jsonl"))
 pick, write = report.pick, report.write
 OPENING = "There's something inside me"
-# How many words wear.py races for by default, and how large one lesson is there.
-WEAR_WORDS, ETA, SLOW_ETA = 160, 3e-6, 1e-6
+# How many words wear.py races for by default and how many apart it measures, and how large one lesson is there.
+WEAR_WORDS, APART, ETA, SLOW_ETA = 160, 10, 3e-6, 1e-6
 LAPS = range(0, WEAR_WORDS + 1, 20)
 # Which runs each kind of teacher is logged under, and who races in them.
 TEACHERS = {
@@ -128,7 +128,8 @@ def wear():
             out.append(cells(name, f"{mean(r['taught'] for r in found) / WEAR_WORDS:.0f}", spread([r["bent"] for r in found], 0), surprise(found), rf"\ldots{{}}{said}"))
     write("wear.tex", out)
 
-    curves = {f"{who}{part or exp.removeprefix('wear')}": [mean(r["surprise"] for r in pick(exp=exp, who=who, eta=eta, lap=lap)) for lap in LAPS]
+    level = lambda exp, who, eta, lap: mean(r["surprise"] for r in pick(exp=exp, who=who, eta=eta, lap=lap))
+    curves = {f"{who}{part or exp.removeprefix('wear')}": [level(exp, who, eta, lap) for lap in LAPS]
               for eta, part, whose in ((ETA, "", TEACHERS), (SLOW_ETA, "slow", SLOW_TEACHERS)) for exp, who in whose}
     out = ["lap " + " ".join(curves)]
     out += [f"{lap} " + " ".join(f"{c[i]:.4f}" for c in curves.values()) for i, lap in enumerate(LAPS)]
@@ -136,11 +137,11 @@ def wear():
     for r in pick(exp="wear", lap=WEAR_WORDS) + pick(exp="evenly", lap=WEAR_WORDS):
         print(f"{r['exp']} {r['who']} {r['eta']} seed {r['seed']}: surprise {r['surprise']:.3f}, favorites {r['fond']:.1%}, bent {r['bent']}, reached {r['reached']}, says {r['says']!r}")
     for exp, who in SLOW_TEACHERS:
-        harm = lambda eta, lap: mean(r["surprise"] for r in pick(exp=exp, who=who, eta=eta, lap=lap)) - mean(r["surprise"] for r in pick(exp=exp, who=who, eta=eta, lap=0))
+        harm = lambda eta, lap: level(exp, who, eta, lap) - level(exp, who, eta, 0)
         # The slow lessons have pushed as hard in all as the fast ones had by this word, between two measurements.
         word = WEAR_WORDS * SLOW_ETA / ETA
-        before = int(word // 10 * 10)
-        fast = harm(ETA, before) + (word - before) / 10 * (harm(ETA, before + 10) - harm(ETA, before))
+        before = int(word // APART * APART)
+        fast = harm(ETA, before) + (word - before) / APART * (harm(ETA, before + APART) - harm(ETA, before))
         print(f"{who}: surprise up {fast:.3f} by word {word:.0f}, and {harm(SLOW_ETA, WEAR_WORDS):.3f} from as hard a push at a third of the rate")
     for who in TEAMS:
         used("alone", pick(exp="wear", who=who, eta=ETA, lap=WEAR_WORDS))
