@@ -135,6 +135,13 @@ def wear():
     write("wear.dat", out)
     for r in pick(exp="wear", lap=WEAR_WORDS) + pick(exp="evenly", lap=WEAR_WORDS):
         print(f"{r['exp']} {r['who']} {r['eta']} seed {r['seed']}: surprise {r['surprise']:.3f}, favorites {r['fond']:.1%}, bent {r['bent']}, reached {r['reached']}, says {r['says']!r}")
+    for exp, who in SLOW_TEACHERS:
+        harm = lambda eta, lap: mean(r["surprise"] for r in pick(exp=exp, who=who, eta=eta, lap=lap)) - mean(r["surprise"] for r in pick(exp=exp, who=who, eta=eta, lap=0))
+        # The slow lessons have pushed as hard in all as the fast ones had by this word, between two measurements.
+        word = WEAR_WORDS * SLOW_ETA / ETA
+        before = int(word // 10 * 10)
+        fast = harm(ETA, before) + (word - before) / 10 * (harm(ETA, before + 10) - harm(ETA, before))
+        print(f"{who}: surprise up {fast:.3f} by word {word:.0f}, and {harm(SLOW_ETA, WEAR_WORDS):.3f} from as hard a push at a third of the rate")
     for who in TEAMS:
         used("alone", pick(exp="wear", who=who, eta=ETA, lap=WEAR_WORDS))
 

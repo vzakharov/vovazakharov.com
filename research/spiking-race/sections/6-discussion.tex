@@ -105,11 +105,14 @@ Three to try:
   \item \textbf{Slow forgetting.} Every weight drifts back a little towards where it
     started, slowly enough that a week of racing still shows.
 \end{itemize}
-Any of these might work by keeping the network from learning at all. Many lessons
-that lean the same way are also what being taught something true looks like. So
-while the crowd and the teams race, teach the model something useful as well, such
-as a book it has never read. A good rule keeps surprise at ordinary text down and
-still lets surprise at the book fall.
+Any of these might work only by making the network learn less. Many lessons that
+lean the same way are also what being taught something true looks like. So while
+the crowd and the teams race, teach the model something useful as well, such as a
+book it has never read. The yardstick is plain slow learning. Lower the learning
+rate until the model learns the book no better than it does under the rule, and see
+which of the two the racers have harmed less. It will be hard to beat: in our runs,
+three times as many lessons at a third of the rate did about a third of the harm,
+or less.
 
 \paragraph{How far does a team have to see?}
 Collisions stopped only a team that could not see the traffic. Try one that sees
