@@ -40,11 +40,22 @@ $font:
   color: rgb(255 255 255 / 92%);
   text-align: center;
   font: $font;
+
+  // Out of the dark, and not at once: it is the page's static HTML, which a
+  // URL that starts a walk shows till the page's code is there to pass it by.
+  animation: menu-up 0.5s 0.3s ease-out backwards;
 }
 
 // Over a walk under way, the paused world shows through the menu's dark.
 .over {
   background: rgb(4 5 9 / 72%);
+  animation: none;
+}
+
+@keyframes menu-up {
+  0% {
+    filter: brightness(0);
+  }
 }
 
 .title {
