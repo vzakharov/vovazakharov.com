@@ -131,3 +131,17 @@ front of it, looking back:
 To "there's always a neighbour in front of it, even if you own that one too":
 
 > "coalesced" rooms should count as one room in terms of savings/returnings-to
+
+> another idea re. avoiding packs of avengers: no two avengers can be in your
+> line of sight at once. At any given moment, we figure out which rooms I can
+> see; if there are several avengers in any of them, the closest one continues
+> as usual while others calculate the path to the closest (in the walking sense,
+> not crow-flies sense) room to me that is out of my sight (this can be behind a
+> wall, behind a door, etc.)
+>
+> what I hope this would lead to: after loading in my room, I only see one
+> avenger, others are hidden. As I scare the first one away with a match, I
+> start running, but others are around the corner, behind the door, god knows
+> where.
+>
+> but I might be missing some edge (or even non-edge) cases. wdyt?
