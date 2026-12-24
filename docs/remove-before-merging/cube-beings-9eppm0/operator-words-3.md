@@ -253,3 +253,7 @@ On the portals, once they led somewhere on that page:
 > do portals work the same exact way as they do in the game for that timestamp?
 
 > also didn't quite underestand "The avengers come after you through portals of their own"
+
+Of a picture of that page's map, the box in its corner covering two rooms:
+
+> the legend part could be smaller
