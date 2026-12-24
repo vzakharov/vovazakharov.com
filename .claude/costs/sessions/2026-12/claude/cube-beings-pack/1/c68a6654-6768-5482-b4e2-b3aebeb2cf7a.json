@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 196,
+    "inputTokens": 202,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 824229,
-    "cacheReadTokens": 26874509,
-    "outputTokens": 152396,
+    "cacheWrite1hTokens": 824775,
+    "cacheReadTokens": 27510870,
+    "outputTokens": 152610,
     "thinkingTokens": 47019,
-    "responses": 103,
-    "costUsd": 15.017437800000002
+    "responses": 105,
+    "costUsd": 15.153382
   },
   "estimate": {
     "at": "2026-12-24T03:27:30.850Z",
@@ -52,18 +52,18 @@
   "url": "https://claude.ai/code/session_016Z4TKnajghxTVqAZVssUTM",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-24T03:12:14.821Z",
-  "lastResponseAt": "2026-12-24T04:39:29.458Z",
+  "lastResponseAt": "2026-12-24T04:39:41.764Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 196,
+    "inputTokens": 202,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 824229,
-    "cacheReadTokens": 26874509,
-    "outputTokens": 152396,
+    "cacheWrite1hTokens": 824775,
+    "cacheReadTokens": 27510870,
+    "outputTokens": 152610,
     "thinkingTokens": 47019,
-    "responses": 103,
-    "costUsd": 15.017437800000002
+    "responses": 105,
+    "costUsd": 15.153382
   },
   "subagents": {
     "inputTokens": 0,
@@ -77,14 +77,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 196,
+      "inputTokens": 202,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 824229,
-      "cacheReadTokens": 26874509,
-      "outputTokens": 152396,
+      "cacheWrite1hTokens": 824775,
+      "cacheReadTokens": 27510870,
+      "outputTokens": 152610,
       "thinkingTokens": 47019,
-      "responses": 103,
-      "costUsd": 15.017437800000002
+      "responses": 105,
+      "costUsd": 15.153382
     }
   },
   "warnings": [],
@@ -147,7 +147,7 @@
           "Read": 8
         },
         "estimatedTokens": 27265,
-        "estimatedUsd": 0.49637500000000007
+        "estimatedUsd": 0.507281
       },
       "billedUsd": null
     }
@@ -164,7 +164,7 @@
     ".md": 1183,
     ".yml": 72,
     ".prettierignore": 1,
-    ".ts": 30608,
+    ".ts": 30609,
     ".jsonc": 2,
     ".html": 265,
     ".json": 1013,
