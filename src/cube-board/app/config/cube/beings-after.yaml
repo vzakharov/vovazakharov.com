@@ -56,13 +56,14 @@ items:
     fresh: true
   - id: being-img-three
     type: image
-    updated: [2026-12-24T05:24:30.000Z, agent:cube]
+    updated: [2026-12-24T09:20:01.000Z, agent:cube]
     box: [10478, 11940, 626]
     src: images/beings-three.webp
-    text: 'Three avengers and one of you. Each takes a side of its own, so whichever one you look at, there’s another behind you'
+    text: 'You have three avengers after you and can see one. This is round the corner, where you can’t'
+    fresh: true
   - id: being-img-counter
     type: image
-    updated: [2026-12-24T05:24:31.000Z, agent:cube]
+    updated: [2026-12-24T09:20:02.000Z, agent:cube]
     box: [11134, 11940, 626]
     src: images/beings-counter.webp
     text: '14 matches in this box, 346 in all of them, told the way shooters tell ammo'

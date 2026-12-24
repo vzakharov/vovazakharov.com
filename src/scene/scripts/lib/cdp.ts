@@ -137,6 +137,14 @@ export async function openTab(
   });
   await send('Runtime.enable');
   await send('Page.enable');
+  // Next's own badge, which a dev server lays over a corner of every page.
+  await send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `{
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync('nextjs-portal { display: none }');
+      document.adoptedStyleSheets.push(sheet);
+    }`,
+  });
   return {
     contextId,
     send,
