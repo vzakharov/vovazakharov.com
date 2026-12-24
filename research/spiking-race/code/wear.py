@@ -2,17 +2,19 @@
 
 A lap is one word. Racers set off from the text so far, each arrives at a word
 and teaches it, the winner's is added, and after ten words the phrase starts over.
-options: who, eta, seed, laps, every (laps between measurements), toll, wins,
-looks. `who` races:
+options: who, eta, seed, laps, every (laps between measurements), evenly, toll,
+wins, looks. `who` races:
   everyone   300 racers who see only how near a gate is to opening, and arrive at
              any word, each as likely as the brain finds it; a third need two laps
              for a run and a third need three, and a late run teaches its word
              after the phrase it was raced on
-  choosers   the same racers, who pick evenly from the likeliest FEW words
   podium     the racers of `everyone` at one speed; only the first 30 teach
   winner     only the first one does
   friends    a team of 22 for one of 20 favourite words
   strangers  a team of 22 for a different plausible word every time
+
+With `evenly` above 0, racers who see only the gates arrive at any of that many
+likeliest words, each as likely as the next.
 
 `toll` is what running into a spike costs, in clear gates' crossing times: a gate
 that sends n spikes takes 1 + toll * n of them. A run is as slow as its gates
@@ -29,7 +31,7 @@ import math
 
 from lessons import *
 
-o = options(who="everyone", eta=3e-6, seed=1, laps=160, every=10, toll=0.0, wins=0.0, looks=1)
+o = options(who="everyone", eta=3e-6, seed=1, laps=160, every=10, evenly=0, toll=0.0, wins=0.0, looks=1)
 g = torch.Generator().manual_seed(o["seed"])
 # The words racers arrive at are drawn apart, so they do not shift the racers' own luck.
 die = torch.Generator().manual_seed(2000 + o["seed"])
@@ -38,8 +40,6 @@ coin = torch.Generator().manual_seed(3000 + o["seed"])
 who = o["who"]
 # One racer of the crowd moves a gate by PUSH of a spike, so it takes several to open most.
 RACERS, PUSH = 300, 0.04
-# As many words as the demo's finish line offers at the start of a sentence.
-FEW = 4
 FAVOURITES = "you me die kill dead love pizza butt God monster alien help out run hungry cat hunting free alive screaming".split()
 fond = torch.tensor([word(" " + w) for w in FAVOURITES])
 taste = torch.log(1 / torch.arange(1, len(fond) + 1).float())
@@ -49,8 +49,8 @@ odd = torch.tensor([unraceable(tok.decode([i])) for i in range(len(TABLE))])
 def arrive(logits, racers):
     """The word each of so many of the crowd's racers arrives at, going by what the brain would say with nobody racing."""
     chance = logits.softmax(-1).masked_fill(odd, 0)
-    if who == "choosers":
-        few = chance.topk(FEW).indices
+    if o["evenly"]:
+        few = chance.topk(o["evenly"]).indices
         chance = torch.zeros_like(chance).index_fill(0, few, 1)
     return torch.multinomial(chance, racers, replacement=True, generator=die)
 
@@ -192,7 +192,8 @@ def measure(t):
     each = lambda spikes: [spikes[path].sum().item() / max(1, int(path.sum())) for path in paths]
     held_up = o["toll"] or o["wins"]
     show(
-        exp="toll" if held_up else "wear", who=who, eta=o["eta"], seed=o["seed"], lap=t,
+        exp="toll" if held_up else "evenly" if o["evenly"] else "wear", who=who, eta=o["eta"], seed=o["seed"], lap=t,
+        **({"evenly": o["evenly"]} if o["evenly"] else {}),
         **({k: o[k] for k in ("toll", "wins", "looks")} if held_up else {}),
         surprise=surprise(), fond=p[fond].sum().item(), says=speak(), spikes=n.sum().item(), **tally, **(beside if o["wins"] else {}),
         **(dict(paths=[int(path.sum()) for path in paths], traffic=each(n), calm=each(calm)) if who in ("friends", "strangers") else {}),

@@ -100,6 +100,8 @@ first changes the words. Given `nudge`, it only measures.
   `road_else` and `quiet_else` are what the best gates for the other words in
   the run send, which nobody taught the model. `ranks` is the stretch of the
   model's list of likeliest words that the word was drawn from.
+- An `evenly` row is a `wear` row whose racers pick evenly from that many of the
+  likeliest words.
 - In a `toll` row, spikes hold racers up: a gate that sends n of them takes 1 +
   `toll` × n times as long as a clear one. `time` is how long the words so far
   have lasted, in runs through clear gates.

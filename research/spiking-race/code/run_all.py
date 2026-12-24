@@ -27,13 +27,16 @@ SEEDS = (1, 2, 3)
 # Teams end so far apart from seed to seed that three do not tell one toll from the next.
 TEAM_SEEDS = range(1, 7)
 TOLLS = (0.3, 1, 3, 10)
+# As many words as the demo's finish line offers at the start of a sentence.
+OFFERED = 4
 SENTENCES = (
     "There's something inside me that when the lights go out and",
     "There's something inside me that makes me want to sing and",
     "There's something inside me that wants to run away and",
 )
 runs = [["quality.py"]]
-runs += [["wear.py", f"who={w}", f"seed={s}"] for s in SEEDS for w in ("everyone", "choosers", "podium", "winner", "friends", "strangers")]
+runs += [["wear.py", f"who={w}", f"seed={s}"] for s in SEEDS for w in ("everyone", "podium", "winner", "friends", "strangers")]
+runs += [["wear.py", f"who={w}", f"evenly={OFFERED}", f"seed={s}"] for s in SEEDS for w in ("everyone", "podium", "winner")]
 runs += [["wear.py", f"who={w}", "eta=1e-6", f"seed={s}"] for s in SEEDS for w in ("everyone", "strangers")]
 runs += [["route.py", f"place={k}"] for k in range(10)]
 runs += [["wear.py", f"toll={c}", f"seed={s}"] for s in SEEDS for c in TOLLS]

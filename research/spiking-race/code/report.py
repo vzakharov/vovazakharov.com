@@ -17,15 +17,18 @@ OPENING = "There's something inside me"
 # How many words wear.py races for by default, and how large one lesson is there.
 WEAR_WORDS, ETA, SLOW_ETA = 160, 3e-6, 1e-6
 LAPS = range(0, WEAR_WORDS + 1, 20)
+# Which runs each kind of teacher is logged under, and who races in them.
 TEACHERS = {
-    "everyone": "Everyone who finishes",
-    "podium": "First thirty",
-    "winner": "Winner only",
-    "choosers": "Everyone, from the likeliest four",
-    "friends": "One team, favorite words",
-    "strangers": "One team, a new word every time",
+    ("wear", "everyone"): "Everyone who finishes",
+    ("wear", "podium"): "First thirty",
+    ("wear", "winner"): "Winner only",
+    ("evenly", "everyone"): "Everyone, evenly from four",
+    ("evenly", "podium"): "First thirty, evenly from four",
+    ("evenly", "winner"): "Winner only, evenly from four",
+    ("wear", "friends"): "One team, favorite words",
+    ("wear", "strangers"): "One team, a new word every time",
 }
-SLOW_TEACHERS = ("everyone", "strangers")
+SLOW_TEACHERS = (("wear", "everyone"), ("wear", "strangers"))
 TEAMS = ("strangers", "friends")
 STRETCHES = {(1, 10): "2nd to 10th", (100, 300): "101st to 300th", (1000, 3000): "1,001st to 3,000th"}
 
@@ -116,22 +119,22 @@ def wear():
     out = []
     for eta, label in ((ETA, r"$3\times10^{-6}$"), (SLOW_ETA, "a third of that")):
         out.append(heading(f"Learning rate {label}", 5))
-        for who, name in TEACHERS.items():
-            if eta == SLOW_ETA and who not in SLOW_TEACHERS:
+        for (exp, who), name in TEACHERS.items():
+            if eta == SLOW_ETA and (exp, who) not in SLOW_TEACHERS:
                 continue
-            found = pick(exp="wear", who=who, eta=eta, lap=WEAR_WORDS)
-            first = pick(exp="wear", who=who, eta=eta, lap=WEAR_WORDS, seed=1)[0]
+            found = pick(exp=exp, who=who, eta=eta, lap=WEAR_WORDS)
+            first = pick(exp=exp, who=who, eta=eta, lap=WEAR_WORDS, seed=1)[0]
             said = tex(first["says"][len(OPENING):], 27)
             out.append(cells(name, f"{mean(r['taught'] for r in found) / WEAR_WORDS:.0f}", spread([r["bent"] for r in found], 0), surprise(found), rf"\ldots{{}}{said}"))
     write("wear.tex", out)
 
-    curves = {f"{who}{part}": [mean(r["surprise"] for r in pick(exp="wear", who=who, eta=eta, lap=lap)) for lap in LAPS]
-              for eta, part, whose in ((ETA, "", TEACHERS), (SLOW_ETA, "slow", SLOW_TEACHERS)) for who in whose}
+    curves = {f"{who}{part or exp.removeprefix('wear')}": [mean(r["surprise"] for r in pick(exp=exp, who=who, eta=eta, lap=lap)) for lap in LAPS]
+              for eta, part, whose in ((ETA, "", TEACHERS), (SLOW_ETA, "slow", SLOW_TEACHERS)) for exp, who in whose}
     out = ["lap " + " ".join(curves)]
     out += [f"{lap} " + " ".join(f"{c[i]:.4f}" for c in curves.values()) for i, lap in enumerate(LAPS)]
     write("wear.dat", out)
-    for r in pick(exp="wear", lap=WEAR_WORDS):
-        print(f"{r['who']} {r['eta']} seed {r['seed']}: surprise {r['surprise']:.3f}, favorites {r['fond']:.1%}, bent {r['bent']}, reached {r['reached']}, says {r['says']!r}")
+    for r in pick(exp="wear", lap=WEAR_WORDS) + pick(exp="evenly", lap=WEAR_WORDS):
+        print(f"{r['exp']} {r['who']} {r['eta']} seed {r['seed']}: surprise {r['surprise']:.3f}, favorites {r['fond']:.1%}, bent {r['bent']}, reached {r['reached']}, says {r['says']!r}")
     for who in TEAMS:
         used("alone", pick(exp="wear", who=who, eta=ETA, lap=WEAR_WORDS))
 
