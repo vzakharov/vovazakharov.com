@@ -156,3 +156,7 @@ To the picture of two adjoining rooms on floor 33, a green line between them:
 > here the borders seem to be indicating two adjacent rooms -- if that's the
 > case, the borders should coalesce the same way they do on the map (I wonder if
 > this can be DRY too)
+
+To the word that his avenger idea is being built:
+
+> can we build an artifact testing this idea on some real level map(s)?
