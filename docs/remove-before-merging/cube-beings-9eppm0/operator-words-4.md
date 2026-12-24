@@ -24,3 +24,6 @@ While the rename was being checked:
 > it seems I can no longer open a door with E when the (big) map is open
 
 > and, as we're talking about terminology anyway, does "Arson" fit as a tag?
+
+> (a picture of the whole map's bottom left corner, the count of matches drawn
+> over its scale) map scale overlays ammo
