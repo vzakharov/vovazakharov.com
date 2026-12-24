@@ -69,6 +69,11 @@ It had: both files the console names went with the build before.
 
 > when I say "same", I mean same door, regardless of where it leads
 
+And to the count of doors used again at any time before the water:
+
+> just to be clear, I didn't mean not using the same portal door _at all_, just
+> not in a row
+
 ## 24 December, "your rooms" as a list of saved games
 
 > also: with 12 rooms bought, the rendering of all is visibly laggy. I suggest a
