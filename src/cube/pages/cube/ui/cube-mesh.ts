@@ -220,11 +220,12 @@ export async function build(
       .filter(({ room }) => room.n === pose.n)
       .map(({ room, sign }) => [roomKey(room), sign]),
   );
-  const owns = (room: Room) => isViewers(lots, roomKey(room));
+  const isOwn = (key: string) => isViewers(lots, key);
+  const owns = (room: Room) => isOwn(roomKey(room));
   const posts = signed.flatMap(({ room, sign }) =>
     signPost(sign, room, placed(pose, room)),
   );
-  const lookOf = roomLooks(pose, walls, rolledTraits);
+  const lookOf = roomLooks(pose, walls, rolledTraits, isOwn);
   const paper = (facets: readonly Facet[]) => asPaper(facets, lookOf);
   const settings = [...full.near, ...full.below].map((room) =>
     settingOf(walls, rolledTraits, room, holeOf(room)),

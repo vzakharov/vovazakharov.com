@@ -1,7 +1,9 @@
-import type { Sides } from '@/cube/shared/lib/sides';
+import { bitsOf, type Sides } from '@/cube/shared/lib/sides';
 import { roomFlags, themeOf } from '@/cube/entities/theme';
 import {
   closedSides,
+  type Joined,
+  joinedTo,
   placed,
   type RolledTraits,
   type Room,
@@ -24,15 +26,21 @@ const CELL_MASK = (1n << CELL_BITS) - 1n;
 export const cellOf = ({ x, y }: Room): number =>
   Number(x & CELL_MASK) | (Number(y & CELL_MASK) << 8);
 
+/** Which of the rooms around one are its suite's, as a vertex holds it: by side, then by corner. */
+const joinedBits = ({ beside, across }: Joined): number =>
+  bitsOf(beside) | (bitsOf(across) << 4);
+
 /**
  * Each room's look for an eye in room `eye`, resolved once per room: where it
- * stands, its own word, and its flags — what `roomStateOf` says of it, its
- * lamps working unless they are among its floor's failed ones.
+ * stands, its own word, its flags — what `roomStateOf` says of it, its lamps
+ * working unless they are among its floor's failed ones — and how a suite of
+ * the rooms whose keys `has` goes on around it.
  */
 export function roomLooks(
   eye: Room,
   walls: Walls,
   rolled: RolledTraits,
+  has: (key: string) => boolean,
 ): (room: Room) => RoomLook {
   const known = new Map<string, RoomLook>();
   const lit = (room: Room): boolean =>
@@ -48,7 +56,7 @@ export function roomLooks(
     ...placed(eye, room),
     seed: rolled.room.at(room).grain,
     flags: roomFlags(roomStateOf(room, closedOf, lit)),
-    cell: cellOf(room),
+    cell: cellOf(room) | (joinedBits(joinedTo(room, has)) << 16),
   });
   return (room) => {
     const key = roomKey(room);

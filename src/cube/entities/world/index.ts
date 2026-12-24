@@ -171,7 +171,13 @@ export {
 } from './model/sale';
 export { closedSides, inPlace, type Setting, settingOf } from './model/setting';
 export { pillOn, type Shelf, shelfOf } from './model/shelf';
-export { type Suite, suiteOf, suitesOf } from './model/suite';
+export {
+  type Joined,
+  joinedTo,
+  type Suite,
+  suiteOf,
+  suitesOf,
+} from './model/suite';
 export { type RolledTraits, traits } from './model/traits';
 export { type DoorWall, isSameWall } from './model/wall-frame';
 export { mazeWalls, type Walls } from './model/walls';

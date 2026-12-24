@@ -105,7 +105,7 @@ fn fragmentMain(in: Varying) -> Scene {
   let s = surfOf(in);
   var m = themeMaterial(s);
   if (s.kind == OWNED) {
-    m = ownedMark(s, m);
+    m = ownedMark(s, in.cell >> 16u, m);
   }
   return sceneOf(s, themeLight(s, m) + flamelit(in, s, m));
 }

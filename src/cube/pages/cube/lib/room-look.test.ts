@@ -28,7 +28,8 @@ describe('cellOf', () => {
 
 describe('roomLooks', () => {
   const eye: Room = { n: 4, x: 2n, y: 5n };
-  const lookOf = roomLooks(eye, walls, rolled);
+  const own = new Set(['4/2/5', '4/3/5', '4/2/6']);
+  const lookOf = roomLooks(eye, walls, rolled, (key) => own.has(key));
 
   it('stands a room where the eye’s frame has it', () => {
     assert.deepEqual(lookOf(eye).origin, [0, 0, 0]);
@@ -46,6 +47,12 @@ describe('roomLooks', () => {
     assert.notEqual(lookOf(eye).seed, lookOf({ n: 4, x: 3n, y: 5n }).seed);
   });
 
+  it('has which rooms around it are of its suite over where it stands', () => {
+    assert.equal(lookOf(eye).cell, 0b0000_0011_0000_0101_0000_0010);
+    const east = lookOf({ n: 4, x: 3n, y: 5n });
+    assert.equal(east.cell >> 16, 0b0010_0100);
+  });
+
   it('flags the walls the maze closes', () => {
     const closed = STEPS.reduce(
       (bits, step, side) => bits | (opens(walls, eye, step) ? 0 : 1 << side),
@@ -56,7 +63,7 @@ describe('roomLooks', () => {
 
   it('lights the one room of a floor none of whose lamps fail', () => {
     assert.equal(themeOf(1).dark, 0);
-    const whole = roomLooks({ n: 1, x: 0n, y: 0n }, walls, rolled);
+    const whole = roomLooks({ n: 1, x: 0n, y: 0n }, walls, rolled, () => false);
     assert.equal(
       whole({ n: 1, x: 0n, y: 0n }).flags,
       roomFlags({

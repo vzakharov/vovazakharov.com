@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { type Room, roomAt, roomKey } from './room';
-import { suiteOf, suitesOf } from './suite';
+import { joinedTo, suiteOf, suitesOf } from './suite';
 
 const keysOf = (rooms: readonly Room[]): string[] =>
   rooms.map((room) => roomKey(room));
@@ -32,5 +32,19 @@ describe('suiteOf', () => {
       const suite = suiteOf(roomAt(key), (beside) => keys.includes(beside));
       assert.deepEqual(keysOf(suite), keys);
     }
+  });
+});
+
+describe('joinedTo', () => {
+  it('tells the rooms of the suite around one, by its sides and its corners', () => {
+    const keys = new Set(['9/5/5', '9/6/5', '9/5/6', '9/4/4']);
+    const [none, all] = [false, true];
+    assert.deepEqual(
+      joinedTo(roomAt('9/5/5'), (key) => keys.has(key)),
+      {
+        beside: [all, all, none, none],
+        across: [none, none, all, none],
+      },
+    );
   });
 });
