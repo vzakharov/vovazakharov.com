@@ -59,6 +59,10 @@ export function filterOf(pass: 'low' | 'band' | 'high', rate: number): Filter {
 export const dying = (t: number, dies: number): number =>
   t < 0 ? 0 : Math.exp((-6.9 * t) / dies);
 
+/** What is left, a sample on, of a level `dying` over `dies` seconds. */
+export const dyingEach = (dies: number, rate: number): number =>
+  Math.exp(-6.9 / (dies * rate));
+
 /** A rise and fall, 0 outside `x` in `[0, 1]` and 1 at the middle. */
 export const swell = (x: number): number =>
   x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x) ** 2;

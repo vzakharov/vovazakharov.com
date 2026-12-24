@@ -1,17 +1,11 @@
 import { type Matchbox, MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
-import { roomsAcross } from '@/cube/shared/lib/room-shape';
 import { themeOf } from '@/cube/entities/theme';
 import {
   type Find,
-  maze,
-  mazeDoored,
   planted,
   type Pose,
   type Room,
   roomKey,
-  type Setting,
-  settingOf,
-  traits,
   UNALTERED,
   type Vec3,
 } from '@/cube/entities/world';
@@ -19,28 +13,15 @@ import { findIn, welcomeIn } from '@/cube/features/decor';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 import { EYE_HEIGHT, labelWelcome } from '@/cube/features/player';
 
-export const rolledMaze = maze(planted.seed);
-const walls = mazeDoored(rolledMaze);
-const roomTraits = traits(planted.seed);
+import { roomTraits, SEARCHED_FROM, settingsOn } from './planted-rooms';
 
 /** How many rooms a side a floor is searched over, at most. */
 const SEARCHED = 60;
 
-function* rooms(n: number): Generator<{ room: Room; setting: Setting }> {
-  const across = roomsAcross(n);
-  const side = BigInt(Math.min(Number(across), SEARCHED));
-  for (let x = 0n; x < side; x += 1n) {
-    for (let y = 0n; y < side; y += 1n) {
-      const room = { n, x, y };
-      yield { room, setting: settingOf(walls, roomTraits, room, null) };
-    }
-  }
-}
-
 /** A find on floor `n` that is `as` asked, lying `metres` up, which tells what it lies on. */
 export function findOn(as: Find['as'], n: number, metres: number): Find {
   const { decor } = themeOf(n);
-  for (const { setting } of rooms(n)) {
+  for (const setting of settingsOn(n, SEARCHED)) {
     const find = findIn(setting, decor);
     if (find?.as === as && Math.abs(find.at[1] * 5 - metres) < 0.01) {
       return find;
@@ -81,15 +62,14 @@ export function eyeOn(room: Room, at: Vec3, away: number, askew = 0): Pose {
   };
 }
 
-/** The instant the search for a mannequin starts at, and how it steps, in seconds since the epoch. */
-const FROM = 29_000_000 * 60;
+/** How the search for a mannequin steps on from `SEARCHED_FROM`, in seconds, and how often. */
 const [STEP, STEPS] = [900, 40];
 
 /** A room of floor `n` with a mannequin in it `at` an instant, and its feet. */
 export function mannequinOn(n: number) {
-  for (const { setting } of rooms(n)) {
+  for (const setting of settingsOn(n, SEARCHED)) {
     for (let step = 0; step < STEPS; step += 1) {
-      const at = FROM + step * STEP;
+      const at = SEARCHED_FROM + step * STEP;
       const plan = mannequinIn(setting, n, at, UNALTERED.mannequins);
       if (plan !== null) {
         return { setting, feet: mannequinFeet(plan.chance), at };
@@ -103,14 +83,14 @@ export function mannequinOn(n: number) {
 export function unlitOn(n: number): Room {
   const isUnlit = (room: Room) =>
     roomTraits.room.at(room).lamp < themeOf(n).dark;
-  for (const { room, setting } of rooms(n)) {
+  for (const { room, closed } of settingsOn(n, SEARCHED)) {
     const { x, y } = room;
     const beside = [
       { n, x: x + 1n, y },
       { n, x, y: y + 1n },
       { n, x: x - 1n, y },
       { n, x, y: y - 1n },
-    ].filter((_, side) => setting.closed[side] === false);
+    ].filter((_, side) => closed[side] === false);
     if (isUnlit(room) && beside.every((other) => isUnlit(other))) return room;
   }
   throw new Error(`No unlit room on floor ${String(n)}`);

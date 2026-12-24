@@ -2,6 +2,7 @@ export {
   chance,
   CYCLE,
   dying,
+  dyingEach,
   filterOf,
   noiseOf,
   type Resonant,

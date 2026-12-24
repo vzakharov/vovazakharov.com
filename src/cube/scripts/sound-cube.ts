@@ -27,6 +27,7 @@ import {
   outsideMix,
   perLayer,
   rendered,
+  ROOM_LEVELS,
   type Scene,
   SOUND_LAYERS,
   SOUNDING_ISLAND,
@@ -66,9 +67,6 @@ const PLACES = {
   ],
 } as const;
 
-/** The mixer's own level, which everything heard goes through. */
-const MASTER = 0.8;
-
 /** The parts of the spectrum a scene is measured in, in hertz. */
 const BANDS = {
   hum: [30, 320],
@@ -99,6 +97,22 @@ const kept = (
   ),
 });
 
+/** Writes what the two ears heard as `name`, to listen to and to look at. */
+function written(
+  out: string,
+  name: string,
+  [left, right]: readonly [Float32Array, Float32Array],
+  rate: number,
+): Spectrogram {
+  writeFileSync(path.join(out, `${name}.wav`), stereoWavOf(left, right, rate));
+  const heard = spectrogramOf(mid(left, right), rate);
+  writeFileSync(
+    path.join(out, `${name}-spectrum.png`),
+    pngOf(spectrogramPicture(heard, 1200, 420)),
+  );
+  return heard;
+}
+
 /** One scene rendered, drawn and measured; returns its lines of the report. */
 function take(
   out: string,
@@ -108,22 +122,17 @@ function take(
   scene: Scene,
 ): string[] {
   const [left, right] = rendered(beds, mixAt, from, seconds, RATE).map((ear) =>
-    amplified(ear, MASTER),
+    amplified(ear, ROOM_LEVELS.mix),
   );
   if (left === undefined || right === undefined) return [];
-  writeFileSync(path.join(out, `${name}.wav`), stereoWavOf(left, right, RATE));
-  const heard = spectrogramOf(mid(left, right), RATE);
-  writeFileSync(
-    path.join(out, `${name}-spectrum.png`),
-    pngOf(spectrogramPicture(heard, 1200, 420)),
-  );
+  const heard = written(out, name, [left, right], RATE);
 
   // The hum by itself and everything else by itself: the mix is their sum.
   const alone = (keep: (layer: Layer) => boolean): Spectrogram =>
     spectrogramOf(
       amplified(
         rendered(beds, (t) => kept(mixAt(t), keep), from, seconds, RATE)[0],
-        MASTER,
+        ROOM_LEVELS.mix,
       ),
       RATE,
     );
@@ -208,16 +217,10 @@ async function bodies(out: string, only: string | undefined) {
   );
   await inTurn(asked, async ([name, scene]) => {
     const [left, right] = await heardIn(scene);
-    writeFileSync(
-      path.join(out, `${name}.wav`),
-      stereoWavOf(left, right, MIX_RATE),
+    written(out, name, [left, right], MIX_RATE);
+    const [l, r, all] = [left, right, mid(left, right)].map((ear) =>
+      levelOf(ear),
     );
-    const both = mid(left, right);
-    writeFileSync(
-      path.join(out, `${name}-spectrum.png`),
-      pngOf(spectrogramPicture(spectrogramOf(both, MIX_RATE), 1200, 420)),
-    );
-    const [l, r, all] = [left, right, both].map((ear) => levelOf(ear));
     report.push(
       `- ${name} — ${scene.told}: ${fixed(all?.rms ?? 0)} dBFS rms, peaks ${fixed(l?.peak ?? 0)} and ${fixed(r?.peak ?? 0)}`,
     );

@@ -1,4 +1,12 @@
-import { chance, CYCLE, filterOf, folded, type Loop, noiseOf } from '../../dsp';
+import {
+  chance,
+  CYCLE,
+  dyingEach,
+  filterOf,
+  folded,
+  type Loop,
+  noiseOf,
+} from '../../dsp';
 
 /**
  * The break offshore, as it would sound if it never stopped: the low roar of
@@ -58,7 +66,7 @@ export function fizz(seed: number, rate: number): Loop {
   const burst = noiseOf(seed + 1);
   const drag = filterOf('band', rate);
   const air = filterOf('high', rate);
-  const fading = Math.exp(-6.9 / (BURST_DIES * rate));
+  const fading = dyingEach(BURST_DIES, rate);
   const turns = new Float64Array(RINGING);
   const steps = new Float64Array(RINGING);
   const louds = new Float64Array(RINGING);

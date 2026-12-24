@@ -6,6 +6,7 @@ import {
   chance,
   CYCLE,
   dying,
+  dyingEach,
   filterOf,
   noiseOf,
   sampling,
@@ -48,7 +49,7 @@ export function hiss(seed: number, rate: number): Rendering {
     // It gutters in steps, as the flames themselves are drawn.
     if (i % Math.round(rate / 11) === 0) gutter = 1 - 0.75 * chance(noise) * x;
     if (chance(noise) < (22 * (1 - x) ** 2) / rate) spat = 1;
-    spat *= Math.exp(-6.9 / (0.03 * rate));
+    spat *= dyingEach(0.03, rate);
     const rise = Math.min(1, t / 0.02);
     return (
       rise *

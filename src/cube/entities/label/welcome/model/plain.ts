@@ -5,6 +5,7 @@ import {
   type Polyline,
   strokes,
 } from '@/cube/shared/lettering';
+import { shortTurn } from '@/cube/shared/lib/turn';
 import type { Spot } from '@/cube/shared/matchbox-label';
 
 import { disc, polar, set, type Shape, stroke } from '../../shape';
@@ -20,7 +21,7 @@ const wayOf = ([x0, y0]: Spot, [x1, y1]: Spot): number =>
 
 /** How far off straight ahead a line coming by `before` goes on by `after`, 0 to half a turn. */
 const turnOf = (before: number, after: number): number =>
-  Math.abs(Math.atan2(Math.sin(after - before), Math.cos(after - before)));
+  Math.abs(shortTurn(after - before));
 
 /** `line` by the points it turns at alone, a curve by as few as still look round. */
 function cornered(line: Polyline): Polyline {

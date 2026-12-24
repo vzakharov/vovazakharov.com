@@ -21,10 +21,22 @@ import {
   STILL,
 } from '@/cube/features/player';
 
-import { eyeOn, mannequinOn, rolledMaze } from './hands-stage';
+import { eyeOn, mannequinOn } from './hands-stage';
+import { rolledMaze } from './planted-rooms';
 
 /** Seconds of a frame of what is played. */
 export const PLAYED_FRAME = 1 / 60;
+
+/** The frame of `played` at second `at`, wanted for the picture `what`. */
+export function frameAt(
+  played: readonly Player[],
+  at: number,
+  what: string,
+): Player {
+  const found = played[Math.round(at / PLAYED_FRAME)];
+  if (found === undefined) throw new Error(`Never ${what}`);
+  return found;
+}
 
 /**
  * The `find` taken by a body at `pose`, every frame of it: the hand pressed,

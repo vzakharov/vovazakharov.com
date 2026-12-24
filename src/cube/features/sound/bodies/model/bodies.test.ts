@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { setImmediate as turn } from 'node:timers/promises';
 
-import type { Being } from '@/cube/shared/backend-protocol';
+import { type Being, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 import type { Rendering } from '@/cube/shared/lib/rendering';
 
 import { atOnce } from '../../dsp';
@@ -275,8 +275,9 @@ describe('bodiesHeard', () => {
     await settled({ ...NOTHING, struckAt: T }, T + 2000);
     const strands = () => sources[0]?.heard.map(({ strand }) => strand);
     assert.deepEqual(strands(), ['flame']);
-    hear({ ...NOTHING, struckAt: T }, T + 15_010);
-    hear({ ...NOTHING, struckAt: T }, T + 15_030);
+    const burnt = T + MATCH_BURNS_FOR * 1000;
+    hear({ ...NOTHING, struckAt: T }, burnt + 10);
+    hear({ ...NOTHING, struckAt: T }, burnt + 30);
     assert.deepEqual(strands(), ['flame', 'end']);
     assert.equal(sources[0]?.heard[0]?.ended, true);
     hear({ ...NOTHING, struckAt: T + 20_000 }, T + 20_010);

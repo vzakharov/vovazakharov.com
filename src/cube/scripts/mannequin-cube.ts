@@ -15,16 +15,11 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import {
   doorwayMiddle,
-  maze,
-  mazeDoored,
-  planted,
   portalNear,
   portalsOf,
   type Pose,
   type Posed,
   type Room,
-  settingOf,
-  traits,
   type Vec3,
 } from '@/cube/entities/world';
 import {
@@ -37,6 +32,7 @@ import {
 import { EYE_HEIGHT } from '@/cube/features/player';
 
 import { type Timed, withCubePage } from './lib/cube-page';
+import { plantedSetting, rolledMaze, SEARCHED_FROM } from './lib/planted-rooms';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
@@ -48,10 +44,7 @@ const FRAMES = path.resolve(
 
 const FLOOR = Number(flag('floor') ?? '12');
 
-/** The instant the search starts at, in seconds since the epoch. */
-const FROM = 29_000_000 * 60;
-
-/** How far on from `FROM` a mannequin is looked for, in seconds. */
+/** How far on from `SEARCHED_FROM` a mannequin is looked for, in seconds. */
 const SEARCH = 7 * 24 * 3600;
 
 /** How often in that span the search looks, in seconds: shorter than any mannequin stays. */
@@ -69,18 +62,14 @@ const WALL_GAP = 0.04;
 /** How long the page gets to hear back from its portal worker, in milliseconds. */
 const ANSWER_MS = 2000;
 
-const rolled = maze(planted.seed);
-const walls = mazeDoored(rolled);
-const roomTraits = traits(planted.seed);
-
 /** A mannequin found: its room, when it came, and where it stands. */
 type Found = StoodIn & { came: number };
 
 /** The first of `rooms` a mannequin stands in during the search. */
 function firstWith(rooms: Iterable<Room>): Found {
   for (const room of rooms) {
-    const setting = settingOf(walls, roomTraits, room, null);
-    for (let at = FROM; at < FROM + SEARCH; at += STEP) {
+    const setting = plantedSetting(room);
+    for (let at = SEARCHED_FROM; at < SEARCHED_FROM + SEARCH; at += STEP) {
       const plan = playing(setting, room.n, 'lingering', at);
       if (plan?.kind === 'mannequin') {
         return {
@@ -98,7 +87,7 @@ function firstWith(rooms: Iterable<Room>): Found {
 
 /** The rooms within `POINTS_WITHIN` of floor `FLOOR`'s portals. */
 function* nearPortals(): Generator<Room> {
-  for (const { wall } of portalsOf(rolled, FLOOR)) {
+  for (const { wall } of portalsOf(rolledMaze, FLOOR)) {
     for (let dx = -POINTS_WITHIN; dx <= POINTS_WITHIN; dx += 1) {
       for (let dy = -POINTS_WITHIN; dy <= POINTS_WITHIN; dy += 1) {
         yield { n: FLOOR, x: wall.x + BigInt(dx), y: wall.y + BigInt(dy) };
@@ -112,7 +101,7 @@ function* farFromPortals(): Generator<Room> {
   for (let x = 0n; x < 64n; x += 1n) {
     for (let y = 0n; y < 64n; y += 1n) {
       const room = { n: FLOOR, x, y };
-      if (portalNear(rolled, room, POINTS_WITHIN) === null) yield room;
+      if (portalNear(rolledMaze, room, POINTS_WITHIN) === null) yield room;
     }
   }
 }
@@ -160,7 +149,7 @@ function behind(room: Room, feet: Vec3, toward: Vec3): Pose {
 }
 
 const pointing = firstWith(nearPortals());
-const pointedAt = portalNear(rolled, pointing.room, POINTS_WITHIN);
+const pointedAt = portalNear(rolledMaze, pointing.room, POINTS_WITHIN);
 if (pointedAt === null) throw new Error('The room found has no portal near');
 const doorway = doorwayMiddle(pointing.room, pointedAt);
 const posing = firstWith(farFromPortals());

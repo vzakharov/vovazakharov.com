@@ -1,16 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { sayable, SYLLABLES } from '@/cube/shared/sayable';
+
 import { named, syllabled } from './name';
 import { isVowel } from './phone';
 import { FRAME_SECONDS, trackOf } from './track';
 import { callerOf } from './voice';
 
-const CONSONANTS = 'b c d f g h k l m n p q r s t v w x y z'.split(' ');
-const MIDDLES = 'a e i o u'.split(' ');
-const SYLLABLES = CONSONANTS.flatMap((onset) =>
-  MIDDLES.flatMap((vowel) => CONSONANTS.map((coda) => onset + vowel + coda)),
-);
+/** Every syllable a player's name is made of. */
+const EVERY = Array.from({ length: SYLLABLES }, (_, i) => sayable(BigInt(i)));
 
 /** Seconds of a name at an unhurried pace, and of the hush around a line. */
 const LASTS = 1.15;
@@ -18,15 +17,14 @@ const EDGES = 0.08;
 
 describe('syllabled', () => {
   it('says every syllable there is around one vowel', () => {
-    assert.equal(SYLLABLES.length, 2000);
-    for (const syllable of SYLLABLES) {
+    for (const syllable of EVERY) {
       const vowels = syllabled(syllable).filter((phone) => isVowel(phone));
       assert.equal(vowels.length, 1, syllable);
     }
   });
 
   it('starts every syllable on a consonant', () => {
-    for (const syllable of SYLLABLES) {
+    for (const syllable of EVERY) {
       const [first = 'pau'] = syllabled(syllable);
       assert.ok(!isVowel(first), syllable);
     }
@@ -59,7 +57,7 @@ describe('named', () => {
 
   it('lasts as long whichever syllables it is of', () => {
     const voice = callerOf(1, 1);
-    for (const syllable of SYLLABLES) {
+    for (const syllable of EVERY) {
       const name = `${syllable}-${syllable}${syllable}`;
       const { sounds } = named(name);
       const line = { text: name, phones: sounds, tune: 'fall' } as const;

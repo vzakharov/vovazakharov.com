@@ -225,12 +225,13 @@ export function bodiesHeard({ follow, hush }: Following, cries: Cries): Bodies {
       seed,
       being: { state, since },
     } = body;
+    /** The sound `state` begins with. */
+    const burst = (name: Parameters<typeof sounds.shot>[0]): void => {
+      once(kept, 'burst', name, sounds.shot(name), [since, nowMs]);
+    };
     switch (state) {
       case 'lit': {
-        once(kept, 'burst', 'ignition', sounds.shot('ignition'), [
-          since,
-          nowMs,
-        ]);
+        burst('ignition');
         scream(kept, body, nowMs);
         const fire = sounds.loop('fire');
         if (fire !== null)
@@ -239,7 +240,7 @@ export function bodiesHeard({ follow, hush }: Following, cries: Cries): Bodies {
         return;
       }
       case 'doused': {
-        once(kept, 'burst', 'hiss', sounds.shot('hiss'), [since, nowMs]);
+        burst('hiss');
         const relief = sounds.relief(seed, nowMs);
         const began = since + RELIEVED * 1000;
         once(kept, 'voice', 'relief', relief, [began, nowMs]);
@@ -252,7 +253,7 @@ export function bodiesHeard({ follow, hush }: Following, cries: Cries): Bodies {
         return;
       }
       case 'lunging': {
-        once(kept, 'burst', 'stinger', sounds.shot('stinger'), [since, nowMs]);
+        burst('stinger');
         return;
       }
       // It is done with everyone: its steps are all there is to hear.

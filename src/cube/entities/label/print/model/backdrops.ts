@@ -24,6 +24,14 @@ const beams = (from: Spot, count: number): Shape =>
     ],
   ]);
 
+/** What `each` prints in every place of a grid. */
+const gridded = (
+  rows: number,
+  columns: number,
+  each: (row: number, column: number) => Shape,
+): Shape =>
+  counted(rows * columns, (i) => each(Math.floor(i / columns), i % columns));
+
 /**
  * What is printed large across a field `half` its size each way, under all
  * else; what reaches past the field is cut off there.
@@ -68,8 +76,7 @@ const chequers: Backdrop = (dice, [along, up]) => {
   const rows = 2 * whole(dice('count'), 2, 3);
   const side = (2 * up) / rows;
   const columns = Math.ceil((2 * along) / side);
-  return counted(rows * columns, (i) => {
-    const [row, column] = [Math.floor(i / columns), i % columns];
+  return gridded(rows, columns, (row, column) => {
     if ((row + column) % 2 === 1) return [];
     const [x, y] = [(column - columns / 2) * side, -up + row * side];
     return rect([x, y], [x + side, y + side]);
@@ -112,8 +119,7 @@ const dots: Backdrop = (dice, [along, up]) => {
   const rows = whole(dice('count'), 4, 6);
   const apart = (2 * up) / rows;
   const columns = Math.ceil((2 * along) / apart);
-  return counted(rows * columns, (i) => {
-    const [row, column] = [Math.floor(i / columns), i % columns];
+  return gridded(rows, columns, (row, column) => {
     const x = (column - (columns - 1) / 2 + (row % 2) / 2 - 0.25) * apart;
     return disc([x, -up + (row + 0.5) * apart], 0.26 * apart);
   });
@@ -122,8 +128,7 @@ const dots: Backdrop = (dice, [along, up]) => {
 const waves: Backdrop = (dice, [along, up]) => {
   const [r, rows] = [0.24, whole(dice('rows'), 2, 5)];
   const columns = Math.ceil(along / r) + 1;
-  return counted(rows * columns, (i) => {
-    const [row, column] = [Math.floor(i / columns), i % columns];
+  return gridded(rows, columns, (row, column) => {
     const x = (2 * column - columns + 1 + (row % 2)) * r;
     return band([x, -up + row * 0.27], r, 0.09, 0, HALF_TURN);
   });

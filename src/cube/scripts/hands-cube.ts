@@ -39,6 +39,7 @@ import {
   withCubePage,
 } from './lib/cube-page';
 import {
+  frameAt,
   lightingUp,
   lookedInto,
   lookedOnce,
@@ -168,8 +169,7 @@ async function running({ shoot, prompt }: CubePage): Promise<void> {
   const by = { ...start, yaw: start.yaw + 0.35 };
   const played = takenFind(by, find, { walk: 1, running: true });
   await inTurn(RUNNING, async ({ what, at }) => {
-    const found = played[Math.round(at / PLAYED_FRAME)];
-    if (found === undefined) throw new Error(`Never ${what}`);
+    const found = frameAt(played, at, what);
     const gone = found.found?.told === 'done' ? [roomKey(find.room)] : [];
     await shoot(frame(`run-${what}.jpg`), ...stagedHands(found, gone));
   });
@@ -230,8 +230,7 @@ async function strike(page: CubePage): Promise<void> {
     const { played, at } = setAlight(n, 4);
     await setClock(at * 1000);
     await inTurn(PHASES, async ({ what: phase, at: when, says }) => {
-      const found = played[Math.round(when / PLAYED_FRAME)];
-      if (found === undefined) throw new Error(`No ${phase} frame`);
+      const found = frameAt(played, when, phase);
       await prompt({
         line: says === null ? null : { says },
         tag: { on: 'arson', price: fineOf(n) },
@@ -270,8 +269,7 @@ async function alone({ shoot, prompt }: CubePage): Promise<void> {
       { what: '5-out', at: MATCH_BURNS_FOR + 1.8, says: null },
     ] as const,
     async ({ what, at, says }) => {
-      const found = played[Math.round(at / PLAYED_FRAME)];
-      if (found === undefined) throw new Error(`No ${what} frame`);
+      const found = frameAt(played, at, what);
       await prompt(
         says === null ? null : { line: { says, key: '1' }, tag: null },
       );
@@ -295,14 +293,12 @@ async function view({ shoot, asPhone, prompt }: CubePage): Promise<void> {
       { what: '4-empty', at: 1.8, from: empty },
     ],
     async ({ what, at: when, from }) => {
-      const found = from[Math.round(when / PLAYED_FRAME)];
-      if (found === undefined) throw new Error(`Never ${what}`);
+      const found = frameAt(from, when, what);
       await shoot(frame(`view-${what}.jpg`), ...stagedHands(found));
     },
   );
   await asPhone();
-  const up = full[Math.round(2.4 / PLAYED_FRAME)];
-  if (up === undefined) throw new Error('Never up');
+  const up = frameAt(full, 2.4, 'up');
   await shoot(
     frame('view-phone.jpg'),
     ...stagedHands(up, [], halfAcrossOf(PHONE.width / PHONE.height)),

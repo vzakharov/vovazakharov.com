@@ -13,17 +13,7 @@ import path from 'node:path';
 
 import type { Being } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
-import {
-  maze,
-  mazeDoored,
-  planted,
-  type Pose,
-  type Room,
-  type Setting,
-  settingOf,
-  traits,
-  type Vec3,
-} from '@/cube/entities/world';
+import type { Pose, Room, Setting, Vec3 } from '@/cube/entities/world';
 import {
   firelightOf,
   type Gait,
@@ -47,6 +37,7 @@ import {
   VIEWPORT,
   withCubePage,
 } from './lib/cube-page';
+import { SEARCHED_FROM, settingsOn } from './lib/planted-rooms';
 
 import { flag } from '@/kernel/scripts/lib/argv';
 import { REPO_ROOT } from '@/kernel/scripts/lib/repo-root';
@@ -59,26 +50,8 @@ const ONLY = flag('only')?.split(',') ?? [''];
 const wanted = (what: string): boolean =>
   ONLY.some((part) => what.includes(part));
 
-/** The instant every search starts at, in seconds since the epoch. */
-const FROM = 29_000_000 * 60;
-
-const walls = mazeDoored(maze(planted.seed));
-const roomTraits = traits(planted.seed);
-
-/** The settings of floor `n`'s first rooms, their holes left out. */
-function* roomsOf(n: number): Generator<Setting> {
-  const across = Math.min(2 ** (n - 1), 32);
-  for (let x = 0; x < across; x += 1) {
-    for (let y = 0; y < across; y += 1) {
-      yield settingOf(
-        walls,
-        roomTraits,
-        { n, x: BigInt(x), y: BigInt(y) },
-        null,
-      );
-    }
-  }
-}
+/** How many rooms a side a floor is searched over, at most. */
+const SEARCHED = 32;
 
 /** The first of `rooms` that `fits`. */
 function firstOf<T>(rooms: Iterable<Setting>, fits: (at: Setting) => T | null) {
@@ -91,7 +64,7 @@ function firstOf<T>(rooms: Iterable<Setting>, fits: (at: Setting) => T | null) {
 
 /** A room of floor `n` open to the west, where the eye stands, and shut behind the body. */
 const stageOf = (n: number): Room =>
-  firstOf(roomsOf(n), ({ closed: [east, , west] }) =>
+  firstOf(settingsOn(n, SEARCHED), ({ closed: [east, , west] }) =>
     east && !west ? true : null,
   ).setting.room;
 
@@ -122,7 +95,7 @@ type Shot = Timed & {
   byMatch?: boolean;
 };
 
-const NOW = FROM * 1000;
+const NOW = SEARCHED_FROM * 1000;
 
 /** `state`, `age` seconds into it at `NOW`. */
 const aged = (state: Being['state'], age: number, seed = 1): Individual => ({
@@ -167,8 +140,8 @@ const SIDE = { away: 0.02, aside: 0.46 } as const;
 const [SERVICE, GARAGE, ATTIC] = [6, 7, 43];
 
 /** A shower running, a while in, and the eye on it. */
-const showering = firstOf(roomsOf(SHOWER_FLOOR), (setting) => {
-  for (let at = FROM; at < FROM + 6 * 3600; at += 60) {
+const showering = firstOf(settingsOn(SHOWER_FLOOR, SEARCHED), (setting) => {
+  for (let at = SEARCHED_FROM; at < SEARCHED_FROM + 6 * 3600; at += 60) {
     const running = showerIn(setting, SHOWER_FLOOR, at);
     if (running !== null && running.until > at + 40) {
       return { at: at + 5, ...running };
@@ -262,7 +235,7 @@ const SHEETS = [
   phases('phases-run', RUN_SPEED),
   phases('phases-lit', RUN_SPEED, 'lit'),
   phases('phases-flailing', 0, 'lit'),
-  phases('phases-hunt', 0.34, 'hunting'),
+  phases('phases-hunt', HUNT.swiftness, 'hunting'),
 ];
 
 const seen = ({

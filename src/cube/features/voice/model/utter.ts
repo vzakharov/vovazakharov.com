@@ -1,7 +1,7 @@
 import type { Rendering } from '@/cube/shared/lib/rendering';
 
 import { diceOf } from './chance';
-import { bandpass, noise, resonator } from './filter';
+import { bandpass, noise, resonator, share } from './filter';
 import type { Line } from './line';
 import { EXCITERS, type Setting } from './source';
 import { chime, piped } from './speaker';
@@ -133,7 +133,7 @@ function crackling(
   sampleRate: number,
   random: () => number,
 ): (loud: number) => number {
-  const dull = 1 - Math.exp((-2 * Math.PI * SNAP_BRIGHT) / sampleRate);
+  const dull = share(SNAP_BRIGHT, sampleRate);
   let left = 0;
   return (loud) => {
     if (loud === 0) return 0;

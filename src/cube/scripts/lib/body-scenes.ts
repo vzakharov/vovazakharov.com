@@ -1,6 +1,6 @@
 import type { Seeded } from '@/kernel/shared/typings';
 
-import type { Being } from '@/cube/shared/backend-protocol';
+import { type Being, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 import type { Sound, WithFooting } from '@/cube/shared/lib/acoustics';
 import type { HeardBeing, HeardShower, Reach } from '@/cube/features/sound';
 
@@ -181,8 +181,8 @@ export const BODY_SCENES: Record<string, BodyScene> = {
     ],
   },
   match: {
-    told: 'a match struck, burning its fifteen seconds and going out by itself',
-    seconds: 18,
+    told: `a match struck, burning its ${String(MATCH_BURNS_FOR)} seconds and going out by itself`,
+    seconds: MATCH_BURNS_FOR + 3,
     room: CARPETED,
     at: (t) => ({
       beings: [],

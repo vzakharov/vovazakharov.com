@@ -1,5 +1,7 @@
 import type { Rated, Rendering } from '@/cube/shared/lib/rendering';
 
+import { share } from './filter';
+
 /** The hertz a loudspeaker in a ceiling lets through. */
 const LOW = 380;
 const HIGH = 3200;
@@ -16,10 +18,6 @@ const ECHOES = [
 
 /** Seconds the room goes on answering after the speaker stops. */
 const RING = 0.45;
-
-/** A one-pole filter's share of the way to its input each sample. */
-const share = (hertz: number, sampleRate: number) =>
-  1 - Math.exp((-2 * Math.PI * hertz) / sampleRate);
 
 /** A small loudspeaker's band, a sample at a time: only its middle, twice over at each end. */
 function banded(sampleRate: number): (sample: number) => number {
