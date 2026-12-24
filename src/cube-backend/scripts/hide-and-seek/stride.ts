@@ -2,12 +2,9 @@
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import {
-  type DoorWall,
   type Eastward,
   type Facing,
   farSideOf,
-  fromOtherSide,
-  isPortal,
   type Posed,
 } from '@/cube/entities/world';
 import {
@@ -29,19 +26,10 @@ const DOOR = { opens: 0.3, shuts: 0.7 } as const;
 /** How far to the side of a doorway's middle a body that walks at its wall still finds it. */
 const BESIDE = 0.4;
 
-/** Whether `wall` is a portal that leads nowhere at `now`, which this page keeps shut. */
-export const isShutPortal = (wall: DoorWall, now: number): boolean =>
-  isPortal(wall) && farSideOf({ ...wall, toward: 1 }, now) === null;
-
-/** Where `door` leads at `now`, null for the room behind it. A portal that shut around a body turns it back. */
-const beyondAt = (door: Facing, now: number): Facing | null =>
-  farSideOf(door, now) ?? (isPortal(door) ? fromOtherSide(door) : null);
-
 /** The door a body at `pose` pushes as it goes `east` and `south`, swung away from it, and the way it goes to be through it. */
 function pushedAt(
   { n, x, y, u, v }: Body['pose'],
   steer: Steer,
-  now: number,
 ): { door: Facing; goes: Steer } | null {
   const { east, south } = steer;
   const [out, back] = [1, -1] as const;
@@ -65,8 +53,7 @@ function pushedAt(
       goes > 0.5 &&
       Math.abs(along - DOORWAY_CUT.middle) < BESIDE;
     const door = { n, ...wall };
-    if (!isAt || !senses.walls.isDoor(door) || isShutPortal(door, now))
-      continue;
+    if (!isAt || !senses.walls.isDoor(door)) continue;
     const aside = Math.max(-1, Math.min(1, 20 * (DOORWAY_CUT.middle - along)));
     const straight = door.isEast ? { south: aside } : { east: aside };
     return { door, goes: { ...steer, ...straight } };
@@ -84,7 +71,7 @@ export function strode(
   let { pose, door } = body;
   if (steer.looks !== null) pose = { ...pose, yaw: steer.looks };
   if (Math.hypot(steer.east, steer.south) > 0.05) {
-    const pushes = pushedAt(pose, steer, now);
+    const pushes = pushedAt(pose, steer);
     const { east, south, isRunning } = pushes?.goes ?? steer;
     const pace = isRunning ? RUN_SPEED : WALK_SPEED;
     const step = (pace * seconds) / Math.max(1, Math.hypot(east, south));
@@ -95,7 +82,7 @@ export function strode(
       ajar: door === null ? null : { ...door, angle: Math.PI / 2 },
     });
     const through = carriedThrough(from, pose, door, (gone) =>
-      beyondAt(gone, now),
+      farSideOf(gone, now),
     );
     if (through !== null) ({ pose, door } = through);
   }

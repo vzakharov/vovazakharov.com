@@ -237,7 +237,7 @@ function frame(at: number): void {
   const waiting = hunting.filter(({ hides }) => hides).length;
   const elsewhere = round.elsewhere();
   page.hiding.textContent = [
-    `${hunting.length - waiting} coming for you`,
+    `${hunting.length - waiting} coming`,
     ...(waiting === 0 ? [] : [`${waiting} waiting`]),
     ...(elsewhere === 0 ? [] : [`${elsewhere} on another floor`]),
   ].join(', ');

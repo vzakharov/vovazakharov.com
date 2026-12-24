@@ -60,18 +60,20 @@ canvas:focus-visible {
 
 #hud {
   position: absolute;
-  inset: 16px auto auto 16px;
+  inset: 8px auto auto 8px;
   background: var(--ground);
-  border-radius: 10px;
-  padding: 10px 16px 12px;
+  border-radius: 8px;
+  padding: 5px 9px 6px;
+  font-size: 12px;
+  line-height: 1.35;
   pointer-events: none;
 }
 
 #hud b {
-  font-size: 44px;
+  font-size: 18px;
   line-height: 1;
   font-weight: 800;
-  margin-inline-end: 8px;
+  margin-inline-end: 4px;
   font-variant-numeric: tabular-nums;
 }
 

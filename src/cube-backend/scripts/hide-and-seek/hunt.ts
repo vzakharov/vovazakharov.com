@@ -13,6 +13,7 @@ import { EYE_HEIGHT } from '@/cube/shared/lib/body';
 import {
   type DoorWall,
   type Facing,
+  farSideOf,
   type Heading,
   isRoom,
   type Pose,
@@ -31,7 +32,7 @@ import {
 
 import { idle, senses, standsIn, TOLD_MS } from '../lib/simulated';
 import { type Level, levelAbout, SEEN_WITHIN, sightAlong } from './level';
-import { isShutPortal, type Steer, strode } from './stride';
+import { type Steer, strode } from './stride';
 
 /**
  * How a round is played: with how many avengers, whether all but one of them
@@ -66,7 +67,7 @@ export type Round = {
   ajar: () => Facing[];
   /** The rooms the player sees anything of from anywhere in theirs, by which the avengers reckon. */
   seen: () => readonly Room[];
-  /** Whether a portal in `wall` leads nowhere this minute. */
+  /** Whether a portal in `wall` is shut this minute, a door into the room behind it. */
   isShut: (wall: DoorWall) => boolean;
   /** Those on the player's floor. */
   avengers: () => Avenger[];
@@ -151,12 +152,12 @@ const outlookOf = (level: Level, from: Point): number =>
       (a, b) => sightAlong(level, from, b, []) - sightAlong(level, from, a, []),
     )[0] ?? 0;
 
-/** A round begun in the middle of `home` at `starts`, its avengers already come as near as they come to one who stands there. */
+/** A round begun in the middle of `home`, whose player can first move at `begins`, its avengers already come as near as they come to one who stands there. */
 export function roundIn(
   home: Room,
   rules: Rules,
   chance: () => number,
-  starts: number,
+  begins: number,
 ): Round {
   let level = levelAbout(home);
   const { eyeAbove, scale } = standsIn(home);
@@ -173,7 +174,7 @@ export function roundIn(
     const { u, v, yaw } = pose;
     return { room: roomKey(pose), u, v, yaw, scale, eyeAbove: EYE_HEIGHT };
   };
-  let now = starts;
+  let now = begins - SETTLES_MS;
   let [burnsOut, diedAt, toldAt, matches] = [0, 0, 0, rules.matchbox];
   let door: Facing | null = null;
   let seen = { from: '', rooms: new Array<Room>(), keys: new Set<string>() };
@@ -228,7 +229,6 @@ export function roundIn(
   };
 
   tell();
-  const begins = starts + SETTLES_MS;
   const isDead = (): boolean => diedAt !== 0;
   while (now < begins && !isDead())
     now = Math.min(begins, Math.max(now + 1, beings.tick(now) ?? begins));
@@ -265,7 +265,7 @@ export function roundIn(
     room: () => roomAt(roomKey(pose)),
     ajar,
     seen: () => look().rooms,
-    isShut: (wall) => isShutPortal(wall, now),
+    isShut: (wall) => farSideOf({ ...wall, toward: 1 }, now) === null,
     elsewhere: () =>
       [...lives.values()].filter(
         (life) => !isHere(life) && life.being.state !== 'homing',
