@@ -56,10 +56,6 @@ import { walkOutside } from './walk-outside';
 import type { World } from './world';
 import { worldHand } from './world-hand';
 
-/** Whether a dialog that no `offering` tells of is open: the map, seen whole. */
-const isMapOpen = (): boolean =>
-  document.querySelector('dialog[open]') !== null;
-
 /**
  * Draws the cube into `canvas` from `start`, walked by the keyboard and
  * pointer, or by the play hook under `?play`, which sees the world as nobody
@@ -92,9 +88,7 @@ export function walk(
     ...deathly
   }: Hooks,
 ): Walk {
-  const input = play
-    ? null
-    : bindInput(canvas, setFailure, () => offering() || isMapOpen());
+  const input = play ? null : bindInput(canvas, setFailure, offering);
   const nameOf = (): string | null => {
     const { player } = world.told();
     return player === null ? null : shownId(player);

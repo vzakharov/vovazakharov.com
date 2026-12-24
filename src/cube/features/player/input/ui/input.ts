@@ -126,7 +126,8 @@ export type InputBinding = CanDispose &
  * press of Shift makes that pace the one it stands at, kept for the browser's
  * next visit. These presses are the walk's alone, Space scrolling nothing and
  * pressing no button that has the focus, unless something `isHeld` before the
- * walk: a dialog, whose keys they then are.
+ * walk: a dialog that stops it, whose keys they then are. The map, seen whole,
+ * stops nothing, so doors open and matches are lit under it.
  */
 export function bindInput(
   target: HTMLElement,
