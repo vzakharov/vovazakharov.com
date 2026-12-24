@@ -28,7 +28,7 @@ TEACHERS = {
     ("wear", "friends"): "One team, favorite words",
     ("wear", "strangers"): "One team, a new word every time",
 }
-SLOW_TEACHERS = (("wear", "everyone"), ("wear", "strangers"))
+SLOW_TEACHERS = (("wear", "everyone"), ("wear", "friends"), ("wear", "strangers"))
 TEAMS = ("strangers", "friends")
 STRETCHES = {(1, 10): "2nd to 10th", (100, 300): "101st to 300th", (1000, 3000): "1,001st to 3,000th"}
 
@@ -128,7 +128,7 @@ def wear():
             out.append(cells(name, f"{mean(r['taught'] for r in found) / WEAR_WORDS:.0f}", spread([r["bent"] for r in found], 0), surprise(found), rf"\ldots{{}}{said}"))
     write("wear.tex", out)
 
-    level = lambda exp, who, eta, lap: mean(r["surprise"] for r in pick(exp=exp, who=who, eta=eta, lap=lap))
+    level = lambda exp, who, eta, lap, k="surprise": mean(r[k] for r in pick(exp=exp, who=who, eta=eta, lap=lap))
     curves = {f"{who}{part or exp.removeprefix('wear')}": [level(exp, who, eta, lap) for lap in LAPS]
               for eta, part, whose in ((ETA, "", TEACHERS), (SLOW_ETA, "slow", SLOW_TEACHERS)) for exp, who in whose}
     out = ["lap " + " ".join(curves)]
@@ -136,15 +136,28 @@ def wear():
     write("wear.dat", out)
     for r in pick(exp="wear", lap=WEAR_WORDS) + pick(exp="evenly", lap=WEAR_WORDS):
         print(f"{r['exp']} {r['who']} {r['eta']} seed {r['seed']}: surprise {r['surprise']:.3f}, favorites {r['fond']:.1%}, bent {r['bent']}, reached {r['reached']}, says {r['says']!r}")
+    # The slow lessons have pushed as hard in all as the fast ones had by this word, between two measurements.
+    word = WEAR_WORDS * SLOW_ETA / ETA
+    before = int(word // APART * APART)
     for exp, who in SLOW_TEACHERS:
-        harm = lambda eta, lap: level(exp, who, eta, lap) - level(exp, who, eta, 0)
-        # The slow lessons have pushed as hard in all as the fast ones had by this word, between two measurements.
-        word = WEAR_WORDS * SLOW_ETA / ETA
-        before = int(word // APART * APART)
-        fast = harm(ETA, before) + (word - before) / APART * (harm(ETA, before + APART) - harm(ETA, before))
-        print(f"{who}: surprise up {fast:.3f} by word {word:.0f}, and {harm(SLOW_ETA, WEAR_WORDS):.3f} from as hard a push at a third of the rate")
+        at_word = lambda k: level(exp, who, ETA, before, k) + (word - before) / APART * (level(exp, who, ETA, before + APART, k) - level(exp, who, ETA, before, k))
+        fast = at_word("surprise") - level(exp, who, ETA, 0)
+        slow = level(exp, who, SLOW_ETA, WEAR_WORDS) - level(exp, who, SLOW_ETA, 0)
+        print(f"{who}: surprise up {fast:.3f} by word {word:.0f}, and {slow:.3f} from as hard a push at a third of the rate")
+        print(f"  favorites {at_word('fond'):.1%} by word {word:.0f}, and {level(exp, who, SLOW_ETA, WEAR_WORDS, 'fond'):.1%} from as hard a push at a third of the rate")
+    for eta in (ETA, SLOW_ETA):
+        print(f"favorites at {eta}, by word:", {lap: f"{level('wear', 'friends', eta, lap, 'fond'):.1%}" for lap in LAPS})
     for who in TEAMS:
         used("alone", pick(exp="wear", who=who, eta=ETA, lap=WEAR_WORDS))
+
+
+def circles():
+    span = lambda values: f"{min(values):.2f} to {max(values):.2f}"
+    found = pick(exp="circles")
+    for r in found:
+        print(f"{r['who']}, evenly from {r['evenly']}, seed {r['seed']}, word {r['lap']}: each word's traffic is {r['own']:.2f} like an earlier word's in {r['says']!r}, and {span(r['ordinary'])} in ordinary text")
+    for name, rows in (("before", [r for r in found if not r["lap"]]), ("after", [r for r in found if r["lap"]])):
+        print(f"{name} the races: own words {span([r['own'] for r in rows])}, ordinary text {span([v for r in rows for v in r['ordinary']])}, mean {mean(v for r in rows for v in r['ordinary']):.2f}")
 
 
 def used(name, rows):
@@ -218,5 +231,5 @@ def bots():
         print(f"{taste}: {sum(r['waited'] for r in found) / sum(r['seconds'] for r in found):.0%} of the time spent waiting")
 
 
-for part in (quality, traffic, roads, steering, wear, route, collisions, nudges, bots):
+for part in (quality, traffic, roads, steering, wear, circles, route, collisions, nudges, bots):
     part()
