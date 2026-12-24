@@ -330,3 +330,22 @@ While that was on its way:
 
 > one more thing: when you light up a mannequin, it seems you are looking
 > diagonally down, is that so, if yes then why/
+
+On my answer that the eyes are turned to the flame at its chest, and my offer to
+have them go only half as far down and come up to its face once it catches:
+
+> I don't see a reason for dipping at all? it's like, you can light a match
+> while holding it in front of you? or at least make the dip much subtler (let's
+> try say 10%)
+>
+> also, now came across a weird bug, too bad I didn't record it:
+>
+> 1- logged on to my "big" room (I bought four rooms around
+> `qwGKe5zhIgx3BX5EUzBd3GgoYH4AAw`), the mannequin was standing there, waiting
+>
+> 2- I tried moving here-there while inside my space, it started walking towards
+> me (inside the room), and stopped in one spot (without attacking)
+>
+> 3- as I exited my space, it attacked
+>
+> 3 is understandable, but 2 is a bug.
