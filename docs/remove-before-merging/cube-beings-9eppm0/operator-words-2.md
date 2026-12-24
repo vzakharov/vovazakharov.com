@@ -258,3 +258,5 @@ On 24 December, after more play and the draft PR:
 > P.S. oh, and "sins to atone" should be "sins to atone for", right? going forward, tell me if the copy I suggest in the game has to be improved, i'm not a native English speaker.
 
 > oh; in inventory, each matchbox should show the count of matches inside
+
+> oh, and let's get back to numeric room numbers
