@@ -145,3 +145,8 @@ To "there's always a neighbour in front of it, even if you own that one too":
 > where.
 >
 > but I might be missing some edge (or even non-edge) cases. wdyt?
+
+To a frame of the camera's footage, stamped "2026-12-24 07:14:38":
+
+> no real dates pls, better yet no dates (until we've figured out how time works
+> in this weird world)
