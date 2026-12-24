@@ -29,9 +29,11 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 import { EYE_HEIGHT, type Player } from '@/cube/features/player';
+import { halfAcrossOf } from '@/cube/pages/cube/index.node-safe';
 
 import {
   type CubePage,
+  PHONE,
   type SheetFrame,
   VIEWPORT,
   withCubePage,
@@ -278,8 +280,8 @@ async function alone({ shoot, prompt }: CubePage): Promise<void> {
   );
 }
 
-/** A box looked at, from a second in, and an empty one, from the first. */
-async function view({ shoot, prompt }: CubePage): Promise<void> {
+/** A box looked at, from a second in, and an empty one, from the first; and the first again on a phone. */
+async function view({ shoot, asPhone, prompt }: CubePage): Promise<void> {
   await prompt(null);
   const { room, at } = findOn('matchbox', 6, 0.8);
   const start = eyeOn(room, at, 0.3, 0.2);
@@ -298,6 +300,13 @@ async function view({ shoot, prompt }: CubePage): Promise<void> {
       if (found === undefined) throw new Error(`Never ${what}`);
       await shoot(frame(`view-${what}.jpg`), ...stagedHands(found));
     },
+  );
+  await asPhone();
+  const open = full[Math.round(2.8 / PLAYED_FRAME)];
+  if (open === undefined) throw new Error('Never open');
+  await shoot(
+    frame('view-phone.jpg'),
+    ...stagedHands(open, [], halfAcrossOf(PHONE.width / PHONE.height)),
   );
 }
 

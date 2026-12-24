@@ -13,7 +13,9 @@ import { boxBetween, fromEye, squared } from './boxed';
 import { blended, type Coming } from './pinch';
 
 /** Where the middle of a box looked at is held, a little to the left, its drawer coming out on the right. */
-const LOOKED_AT: Vec3 = [0.046, -0.009, -0.002];
+const LOOKED_AT = { ahead: 0.046, right: -0.009, up: -0.002 } as const;
+/** How far to a side of the eye the box and its open drawer come, and a margin. */
+const ASIDE = 0.023;
 /** The elbow of the hand that holds it there. */
 const ELBOW: Vec3 = [0.03, -0.045, -0.07];
 /** Where on the box from its middle that hand has it: towards its left end, and its lower edge. */
@@ -28,17 +30,20 @@ type BoxHeld = { coming: Coming; at: MatchboxAt };
 /**
  * The box that rests in the left hand as `rest`, of a body at `scale` that sees
  * by `view`, on its way up to where it is looked at: square to the eye, its
- * label the right way up.
+ * label the right way up, and as far off as it takes for all of it to be on a
+ * screen that shows `halfAcross` to each side per unit ahead.
  */
 export function lookedOver(
   { coming, at }: BoxHeld,
   viewing: Viewing,
   view: View,
   scale: number,
+  halfAcross: number,
 ): BoxHeld {
   const { up } = viewOver(viewing);
   const from = fromEye(view, scale);
-  const centred = from(LOOKED_AT);
+  const { ahead, right, up: over } = LOOKED_AT;
+  const centred = from([Math.max(ahead, ASIDE / halfAcross), right, over]);
   const turn = TURNED.by * Math.sin(viewing.viewedFor * TURNED.pace);
   const labelward = unit(
     plus(unit(minus(view.eye, centred)), times(view.right, turn)),

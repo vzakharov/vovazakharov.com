@@ -69,8 +69,16 @@ const SNAPPED = { by: [0.03, 0.02, -0.006], points: [0.85, 0.4, 0.1] } as const;
 /** Seconds the fingers take to open once they let go of a match. */
 const OPENS = 0.07;
 
-/** Where the match in the hands of a body is, and its box, in its room's frame. */
-export function matchPlaced(pose: Pose, act: Player['act'], held: InHand) {
+/**
+ * Where the match in the hands of a body is, and its box, in its room's frame.
+ * `halfAcross` matters to a box looked at alone, as `lookedOver` has it.
+ */
+export function matchPlaced(
+  pose: Pose,
+  act: Player['act'],
+  held: InHand,
+  halfAcross = Infinity,
+) {
   const { scale } = pose;
   const cm = scale * CM;
   const view = viewOf(pose);
@@ -156,7 +164,9 @@ export function matchPlaced(pose: Pose, act: Player['act'], held: InHand) {
   const along = squared(points, acrossPinch(comingAxes(coming)));
   const rest = { coming: boxComing, at: box };
   const boxHeld =
-    viewing === null ? rest : lookedOver(rest, viewing, view, scale);
+    viewing === null
+      ? rest
+      : lookedOver(rest, viewing, view, scale, halfAcross);
   return {
     box: boxUp > 0 ? boxHeld : null,
     head,
@@ -170,11 +180,20 @@ export function matchPlaced(pose: Pose, act: Player['act'], held: InHand) {
 }
 
 /** The hands of `player`, a body with the box and the match `held` in them, and what they hold: the left alone, where the box is empty, but for the right one's part in a look at it. */
-export function matchHands(player: Player, held: InHand): Quad[] {
+export function matchHands(
+  player: Player,
+  held: InHand,
+  halfAcross: number,
+): Quad[] {
   const { pose, act } = player;
   const { n, x, y, scale } = pose;
   const room = { n, x, y };
-  const { box, head, match, coming, drawn } = matchPlaced(pose, act, held);
+  const { box, head, match, coming, drawn } = matchPlaced(
+    pose,
+    act,
+    held,
+    halfAcross,
+  );
   const { state, stateFor: since, caughtFor, burnt, viewing } = held;
   const view = viewOf(pose);
   const seen = { facing: view, room };

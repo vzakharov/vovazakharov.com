@@ -64,7 +64,7 @@ function lookedAt(pose: Pose, look: Look, t: number): Quad[] {
 }
 
 /** The hands of `player` and what is in them, in the frame of its pose's room. */
-function inSight(player: Player): Quad[] {
+function inSight(player: Player, halfAcross: number): Quad[] {
   const { pose, act, match, found } = player;
   const taking =
     act?.act === 'taking'
@@ -75,7 +75,9 @@ function inSight(player: Player): Quad[] {
           ? []
           : pocketingHand(pose, found);
   const isMatchSeen = match !== null && match.handsUp > 0;
-  return isMatchSeen ? [...taking, ...matchHands(player, match)] : taking;
+  return isMatchSeen
+    ? [...taking, ...matchHands(player, match, halfAcross)]
+    : taking;
 }
 
 /**
@@ -86,11 +88,12 @@ function inSight(player: Player): Quad[] {
  * matchbox out, both, the box and its match, or the left and an empty box, on
  * their way down where the hands are wanted for any of those. Empty whenever they are out of
  * sight, but for a match they have thrown, in the frame of the room it was
- * thrown in.
+ * thrown in. `halfAcross` is how much the screen shows to each side per unit
+ * ahead: what is held up to be looked at stays on it.
  */
-export function handsOf(player: Player): Quad[] {
+export function handsOf(player: Player, halfAcross = Infinity): Quad[] {
   const { pose, thrown } = player;
-  const hands = inSight(player);
+  const hands = inSight(player, halfAcross);
   return thrown === null
     ? hands
     : [...hands, ...thrownQuads(thrown, viewOf(pose))];

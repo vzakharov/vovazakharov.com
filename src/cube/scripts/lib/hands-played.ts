@@ -57,11 +57,15 @@ export function takenFind(
   return played;
 }
 
-export const stagedHands = (player: Player, taken: readonly string[] = []) =>
+export const stagedHands = (
+  player: Player,
+  taken: readonly string[] = [],
+  halfAcross?: number,
+) =>
   [
     player.pose,
     {
-      moving: handsOf(player),
+      moving: handsOf(player, halfAcross),
       emptied: taken,
       handLight: glowOf(player),
     },

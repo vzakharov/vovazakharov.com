@@ -27,7 +27,7 @@ import { watchPageErrors } from '@/scene/scripts/lib/page-errors';
 /** The page's viewport, which every frame is the size of. */
 export const VIEWPORT = { width: 1280, height: 800 };
 /** The viewport of a phone held upright. */
-const PHONE = { width: 390, height: 780 };
+export const PHONE = { width: 390, height: 780 };
 /** How long the page gets to compile, load and install its hook. */
 const HOOK_TIMEOUT_MS = 180_000;
 const POLL_MS = 500;

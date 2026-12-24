@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { dot } from '@/cube/entities/world';
+import { dot, minus } from '@/cube/entities/world';
 
 import { boxOut, type Input, type Player, viewOf } from '../../body';
 import { play } from '../../play';
@@ -71,6 +71,18 @@ describe('looking at the box in the hands', () => {
     assert.ok(dot(box.lengthwise, right) > 0.9);
     // Its own match waits out of sight meanwhile.
     assert.equal(woodOf(open), (3 + 1) * woodOf(held));
+  });
+
+  it('is all on the screen of a phone, its drawer open too', () => {
+    const PHONE = 0.32;
+    const open = lastOf(looked(held, view, OPEN));
+    const { eye, ahead, right } = viewOf(open.pose);
+    const seenAside = handsOf(open, PHONE)
+      .filter(({ surface }) => surface === 'paper' || surface === 'wood')
+      .flatMap(({ corners }) => corners)
+      .map((corner) => minus(corner, eye))
+      .map((to) => Math.abs(dot(to, right)) / dot(to, ahead));
+    assert.ok(Math.max(...seenAside) < PHONE);
   });
 
   it('leaves the feet to walk on', () => {
