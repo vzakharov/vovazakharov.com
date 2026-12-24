@@ -21,8 +21,13 @@ const ELBOW: Vec3 = [0.03, -0.045, -0.07];
 /** Where on the box from its middle that hand has it: towards its left end, and its lower edge. */
 const HOLD = { left: 0.42 * MATCHBOX.long, down: 0.3 * MATCHBOX.wide } as const;
 
-/** How far the box is turned about, side to side, for the light to run over its label, and how fast. */
-const TURNED = { by: 0.24, pace: 2.4 } as const;
+/**
+ * How the box is turned about while it is up: swaying side to side at `pace`,
+ * nodding twice to each sway, which makes a loose figure of eight of it, and
+ * rolled in the hand after the sway. The light runs over its label, and its
+ * striking side comes into sight and goes again.
+ */
+const TURNED = { sway: 0.34, nod: 0.2, roll: 0.1, pace: 2.5 } as const;
 
 /** A matchbox, and the hand that has hold of it. */
 type BoxHeld = { coming: Coming; at: MatchboxAt };
@@ -44,11 +49,20 @@ export function lookedOver(
   const from = fromEye(view, scale);
   const { ahead, right, up: over } = LOOKED_AT;
   const centred = from([Math.max(ahead, ASIDE / halfAcross), right, over]);
-  const turn = TURNED.by * Math.sin(viewing.viewedFor * TURNED.pace);
+  const t = viewing.viewedFor * TURNED.pace;
   const labelward = unit(
-    plus(unit(minus(view.eye, centred)), times(view.right, turn)),
+    plus(
+      unit(minus(view.eye, centred)),
+      plus(
+        times(view.right, TURNED.sway * Math.sin(t)),
+        times(view.up, TURNED.nod * Math.sin(2 * t)),
+      ),
+    ),
   );
-  const lengthwise = squared(view.right, labelward);
+  const lengthwise = squared(
+    plus(view.right, times(view.up, TURNED.roll * Math.sin(t - 0.6))),
+    labelward,
+  );
   const hold = plus(
     centred,
     times(

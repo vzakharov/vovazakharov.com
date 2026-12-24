@@ -73,16 +73,38 @@ describe('looking at the box in the hands', () => {
     }
   });
 
-  it('is all on the screen of a phone', () => {
+  it('is all on the screen of a phone, however it is turned', () => {
     const PHONE = 0.32;
-    const seen = lastOf(looked(held, view, UP));
-    const { eye, ahead, right } = viewOf(seen.pose);
-    const seenAside = handsOf(seen, PHONE)
-      .filter(({ surface }) => surface === 'paper')
-      .flatMap(({ corners }) => corners)
-      .map((corner) => minus(corner, eye))
-      .map((to) => Math.abs(dot(to, right)) / dot(to, ahead));
-    assert.ok(Math.max(...seenAside) < PHONE);
+    const looks = looked(held, view, LOOK).filter(
+      ({ match }) => match?.viewing?.broughtUp === 1,
+    );
+    assert.ok(looks.length > 30);
+    for (const seen of looks) {
+      const { eye, ahead, right } = viewOf(seen.pose);
+      const seenAside = handsOf(seen, PHONE)
+        .filter(({ surface }) => surface === 'paper')
+        .flatMap(({ corners }) => corners)
+        .map((corner) => minus(corner, eye))
+        .map((to) => Math.abs(dot(to, right)) / dot(to, ahead));
+      assert.ok(Math.max(...seenAside) < PHONE);
+    }
+  });
+
+  it('turns it about in the hand, both ways', () => {
+    const labels = looked(held, view, LOOK)
+      .filter(({ match }) => match?.viewing?.broughtUp === 1)
+      .map(({ pose, act, match }) => {
+        assert.ok(match !== null);
+        const { right, up } = viewOf(pose);
+        const { labelward } = matchPlaced(pose, act, match).box?.at ?? {};
+        assert.ok(labelward !== undefined);
+        return { aside: dot(labelward, right), over: dot(labelward, up) };
+      });
+    for (const way of ['aside', 'over'] as const) {
+      const turned = labels.map((label) => label[way]);
+      assert.ok(Math.max(...turned) > 0.1, way);
+      assert.ok(Math.min(...turned) < -0.1, way);
+    }
   });
 
   it('leaves the feet to walk on', () => {
