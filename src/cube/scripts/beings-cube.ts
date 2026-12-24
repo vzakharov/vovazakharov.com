@@ -275,6 +275,7 @@ const seen = ({
           flickedFor: null,
           handsUp: 1,
           away: false,
+          isEager: false,
         }
       : null,
   };

@@ -113,7 +113,7 @@ export async function lit(
   );
   await until(worldNow() + 2500);
   await shoot(page, 'the-mannequin');
-  await page.press('KeyE');
+  await page.press('Space');
   await once(
     async () => (await beingSeenBy(page)) !== null,
     'The mannequin never burnt',

@@ -85,6 +85,8 @@ export type CubePage = {
   openInventory: (
     held: Parameters<CubePlayHook['openInventory']>[0],
   ) => Promise<void>;
+  /** Shows the row of matchboxes of a player who has `held`, and is held still there, one of them `out`. */
+  carry: (carried: Parameters<CubePlayHook['carry']>[0]) => Promise<void>;
   /** Makes the page a phone's from here on: a small upright touch screen. */
   asPhone: () => Promise<void>;
   /** Stops the page's clock at `ms` since the epoch. */
@@ -226,6 +228,13 @@ export async function withCubePage(
       },
       prompt: async (prompt) => run(call('setMatches', source(prompt))),
       openInventory: async (held) => run(call('openInventory', source(held))),
+      carry: async (carried) => {
+        await run(call('carry', source(carried)));
+        // The row fades on the page's clock, which a slow frame outlasts.
+        await run(
+          "for (const told of document.getAnimations()) if (told.animationName?.includes('row-told')) { told.pause(); told.currentTime = 500; }",
+        );
+      },
       asPhone: async () => {
         await tab.send('Emulation.setTouchEmulationEnabled', { enabled: true });
         await tab.send('Emulation.setDeviceMetricsOverride', {
