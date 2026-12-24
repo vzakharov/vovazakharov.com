@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 59837,
-    "cacheWrite5mTokens": 690275,
-    "cacheWrite1hTokens": 380322,
-    "cacheReadTokens": 17391614,
-    "outputTokens": 122637,
-    "thinkingTokens": 46342,
-    "responses": 99,
-    "costUsd": 12.61454278
+    "inputTokens": 60568,
+    "cacheWrite5mTokens": 690354,
+    "cacheWrite1hTokens": 383773,
+    "cacheReadTokens": 18236115,
+    "outputTokens": 123951,
+    "thinkingTokens": 46382,
+    "responses": 104,
+    "costUsd": 12.83521828
   },
   "estimate": {
     "at": "2026-12-24T12:25:49.434Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01DaohkFFf8iW69YwerBBHD8",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-24T11:24:12.111Z",
-  "lastResponseAt": "2026-12-24T12:26:37.084Z",
+  "lastResponseAt": "2026-12-24T12:34:04.558Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 104,
+    "inputTokens": 109,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 380322,
-    "cacheReadTokens": 10214756,
-    "outputTokens": 57528,
-    "thinkingTokens": 23622,
-    "responses": 53,
-    "costUsd": 6.2365032000000005
+    "cacheWrite1hTokens": 383773,
+    "cacheReadTokens": 10844151,
+    "outputTokens": 58645,
+    "thinkingTokens": 23662,
+    "responses": 56,
+    "costUsd": 6.4123502000000006
   },
   "subagents": {
     "inputTokens": 63,
@@ -85,24 +85,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 57229,
-      "cacheWrite5mTokens": 690275,
-      "cacheWrite1hTokens": 380322,
-      "cacheReadTokens": 17337086,
-      "outputTokens": 120716,
-      "thinkingTokens": 46342,
-      "responses": 91,
-      "costUsd": 12.612776200000003
+      "inputTokens": 57773,
+      "cacheWrite5mTokens": 690354,
+      "cacheWrite1hTokens": 383773,
+      "cacheReadTokens": 18174577,
+      "outputTokens": 121845,
+      "thinkingTokens": 46382,
+      "responses": 95,
+      "costUsd": 12.833270400000002
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 2608,
+      "inputTokens": 2795,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 54528,
-      "outputTokens": 1921,
+      "cacheReadTokens": 61538,
+      "outputTokens": 2106,
       "thinkingTokens": 0,
-      "responses": 8,
-      "costUsd": 0.0017665800000000002
+      "responses": 9,
+      "costUsd": 0.0019478800000000001
     }
   },
   "warnings": [],
@@ -134,26 +134,26 @@
           "Read": 6
         },
         "estimatedTokens": 29242,
-        "estimatedUsd": 0.2986336
+        "estimatedUsd": 0.31617880000000004
       },
       "billedUsd": 0.6166794
     }
   ],
   "telemetry": {
-    "events": 99,
-    "matched": 86,
-    "matchedTableUsd": 11.829609000000001,
-    "matchedEventUsd": 11.829609000000001,
+    "events": 104,
+    "matched": 89,
+    "matchedTableUsd": 12.005456,
+    "matchedEventUsd": 12.005456,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 2608,
+        "inputTokens": 2795,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 54528,
-        "outputTokens": 1921,
+        "cacheReadTokens": 61538,
+        "outputTokens": 2106,
         "thinkingTokens": 0,
-        "responses": 8,
-        "costUsd": 0.0017665800000000002
+        "responses": 9,
+        "costUsd": 0.0019478800000000001
       },
       "compact": {
         "inputTokens": 55445,
@@ -166,14 +166,14 @@
         "costUsd": 0.6166794
       },
       "prompt_suggestion": {
-        "inputTokens": 1617,
-        "cacheWrite5mTokens": 2724,
+        "inputTokens": 2156,
+        "cacheWrite5mTokens": 2803,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 654339,
-        "outputTokens": 368,
+        "cacheReadTokens": 862435,
+        "outputTokens": 380,
         "thinkingTokens": 0,
-        "responses": 3,
-        "costUsd": 0.16648780000000002
+        "responses": 4,
+        "costUsd": 0.21113500000000002
       }
     }
   },
@@ -191,7 +191,7 @@
     ".ts": 3721,
     ".tex": 2388,
     ".py": 1404,
-    ".jsonl": 2780,
+    ".jsonl": 2831,
     ".txt": 7,
     ".dat": 97,
     ".bib": 209,
