@@ -260,3 +260,9 @@ On 24 December, after more play and the draft PR:
 > oh; in inventory, each matchbox should show the count of matches inside
 
 > oh, and let's get back to numeric room numbers
+
+> oh, and there was this bug. could be that I'm seeing rooms that an avenger has
+> seen?
+
+(With a screenshot of the map: north of the rooms he had been in, a piece of
+wall by itself with an orange doorway in it, and no room on either side.)
