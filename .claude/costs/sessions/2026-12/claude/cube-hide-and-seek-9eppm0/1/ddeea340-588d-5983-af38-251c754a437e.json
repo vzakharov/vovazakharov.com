@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 136,
+    "inputTokens": 153,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 469879,
-    "cacheReadTokens": 14954993,
-    "outputTokens": 136687,
-    "thinkingTokens": 31582,
-    "responses": 68,
-    "costUsd": 9.484314600000003
+    "cacheWrite1hTokens": 495914,
+    "cacheReadTokens": 17268291,
+    "outputTokens": 143797,
+    "thinkingTokens": 32697,
+    "responses": 77,
+    "costUsd": 10.297522200000005
   },
   "estimate": {
     "at": "2026-12-24T09:52:19.804Z",
@@ -58,18 +58,18 @@
   "url": "https://claude.ai/code/session_016Z4TKmkxa7u1dn3ETtFAMe",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-24T09:44:34.682Z",
-  "lastResponseAt": "2026-12-24T10:35:32.483Z",
+  "lastResponseAt": "2026-12-24T10:44:44.418Z",
   "pricesAsOf": "2026-12-15",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 136,
+    "inputTokens": 153,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 469879,
-    "cacheReadTokens": 14954993,
-    "outputTokens": 136687,
-    "thinkingTokens": 31582,
-    "responses": 68,
-    "costUsd": 9.484314600000003
+    "cacheWrite1hTokens": 495914,
+    "cacheReadTokens": 17268291,
+    "outputTokens": 143797,
+    "thinkingTokens": 32697,
+    "responses": 77,
+    "costUsd": 10.297522200000005
   },
   "subagents": {
     "inputTokens": 0,
@@ -83,14 +83,14 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 136,
+      "inputTokens": 153,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 469879,
-      "cacheReadTokens": 14954993,
-      "outputTokens": 136687,
-      "thinkingTokens": 31582,
-      "responses": 68,
-      "costUsd": 9.484314600000003
+      "cacheWrite1hTokens": 495914,
+      "cacheReadTokens": 17268291,
+      "outputTokens": 143797,
+      "thinkingTokens": 32697,
+      "responses": 77,
+      "costUsd": 10.297522200000005
     }
   },
   "warnings": [],
@@ -134,13 +134,13 @@
   "reviewPosts": {},
   "threadPosts": {},
   "branchLines": {
-    ".ts": 38702,
-    ".md": 1600,
+    ".ts": 38695,
+    ".md": 1610,
     ".yml": 72,
     ".prettierignore": 1,
     ".jsonc": 2,
     ".html": 296,
-    ".json": 1133,
+    ".json": 1136,
     ".yaml": 496,
     ".sh": 93,
     ".tsx": 1770,
@@ -148,6 +148,6 @@
     ".js": 18,
     ".css": 244,
     ".wgsl": 73,
-    ".scss": 1387
+    ".scss": 1383
   }
 }
