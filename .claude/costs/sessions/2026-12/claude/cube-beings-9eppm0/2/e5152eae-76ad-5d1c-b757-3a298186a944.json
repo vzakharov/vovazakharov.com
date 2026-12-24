@@ -1,0 +1,98 @@
+{
+  "total": {
+    "inputTokens": 18,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 120077,
+    "cacheReadTokens": 1354684,
+    "outputTokens": 8848,
+    "thinkingTokens": 3323,
+    "responses": 10,
+    "costUsd": 1.4085847999999999
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-24T02:46:18.601Z",
+    "contextTokens": 180486,
+    "spend": {
+      "inputTokens": 17,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 112125,
+      "cacheReadTokens": 1182151,
+      "outputTokens": 6934,
+      "thinkingTokens": 2119,
+      "responses": 9,
+      "costUsd": 1.2721782
+    }
+  },
+  "sessionId": "e5152eae-76ad-5d1c-b757-3a298186a944",
+  "branch": "claude/cube-beings-9eppm0",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/revive claude/cube-beings-9eppm0",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKo3SXkRngtkphGdBS6",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-24T02:44:51.276Z",
+  "lastResponseAt": "2026-12-24T02:46:18.601Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 18,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 120077,
+    "cacheReadTokens": 1354684,
+    "outputTokens": 8848,
+    "thinkingTokens": 3323,
+    "responses": 10,
+    "costUsd": 1.4085847999999999
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 18,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 120077,
+      "cacheReadTokens": 1354684,
+      "outputTokens": 8848,
+      "thinkingTokens": 3323,
+      "responses": 10,
+      "costUsd": 1.4085847999999999
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null,
+  "operatorWords": {
+    "chat": 18,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 1139,
+    ".yml": 72,
+    ".prettierignore": 1,
+    ".ts": 29255,
+    ".jsonc": 2,
+    ".html": 167,
+    ".json": 813,
+    ".yaml": 361,
+    ".sh": 93,
+    ".sql": 61,
+    ".js": 16,
+    ".wgsl": 52,
+    ".scss": 502,
+    ".tsx": 837
+  }
+}
