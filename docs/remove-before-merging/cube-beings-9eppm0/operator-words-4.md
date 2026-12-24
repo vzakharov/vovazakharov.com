@@ -56,3 +56,8 @@ While the rename was being checked:
 
 > for teleportation tax: let's make first one 10, next one 20, and so on until 50
 > (max, counted within the last hour). moving to room is always 10
+
+> frankly my mind doesn't process either, maybe try other, more norma rooms? :)
+
+(On the picture of the loose corner on the rink, floor 51: the block as it is,
+and the corner itself come away with its trim.)
