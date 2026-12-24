@@ -72,13 +72,27 @@
   @extend %button;
 }
 
-// The whole floor's zoom and centre.
-.steers {
+// The whole floor's scale and its controls, one over the other where there is
+// no room for both abreast. A pan goes through between them.
+.bar {
   position: fixed;
   right: 12px;
   bottom: 12px;
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+// The whole floor's zoom and centre.
+.steers {
   display: flex;
   gap: 6px;
+  margin-left: auto;
+  pointer-events: auto;
 }
 
 .steer {
@@ -125,9 +139,6 @@
 
 // The whole floor's scale, over what is said of the map.
 .foot {
-  position: fixed;
-  bottom: 12px;
-  left: 12px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;

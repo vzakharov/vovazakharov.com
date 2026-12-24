@@ -18,8 +18,8 @@ describe('a map’s scale', () => {
     assert.equal(across(1e-8).walk, '500 years');
   });
 
-  it('spells years past the million in scientific form', () => {
-    assert.equal(across(800 / 2 ** 65).walk, '2 × 10¹¹ years');
+  it('writes the most years there are out in full', () => {
+    assert.equal(across(800 / 2 ** 65).walk, '200,000,000,000 years');
   });
 
   it('is about a centimetre long at every zoom', () => {

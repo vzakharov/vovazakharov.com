@@ -1,7 +1,5 @@
 import type { WithWidth } from '@/kernel/shared/typings';
 
-import { scientific } from '@/cube/shared/lib/scientific';
-
 const DAY = 24 * 60 * 60;
 const YEAR = 365.25 * DAY;
 
@@ -18,20 +16,8 @@ const ROUND = [
 /** The pixels a scale takes at most: a centimetre and a half. */
 const LONGEST = 57;
 
-/** The years from which their count is spelt in scientific form. */
-const VAST = 1e6;
-
 const worded = (unit: string): Intl.NumberFormat =>
   new Intl.NumberFormat('en-US', { style: 'unit', unit, unitDisplay: 'long' });
-
-const YEARS = worded('year');
-
-const yearsWorded = (years: number): string =>
-  YEARS.formatToParts(years < VAST ? years : 2)
-    .map(({ type, value }) =>
-      type === 'integer' && years >= VAST ? scientific(years) : value,
-    )
-    .join('');
 
 /** The most years no more than `years` that read 1, 2 or 5 and noughts. */
 function roundYears(years: number): number {
@@ -50,7 +36,10 @@ export function scaleOf(secondsAPixel: number): Scale {
   const longest = LONGEST * secondsAPixel;
   if (longest >= YEAR) {
     const years = roundYears(longest / YEAR);
-    return { width: (years * YEAR) / secondsAPixel, walk: yearsWorded(years) };
+    return {
+      width: (years * YEAR) / secondsAPixel,
+      walk: worded('year').format(years),
+    };
   }
   const times = ROUND.flatMap(({ unit, lasts, counts }) =>
     counts.map((count) => ({ unit, count, seconds: count * lasts })),
