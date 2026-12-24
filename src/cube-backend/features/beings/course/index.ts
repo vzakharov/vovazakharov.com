@@ -3,6 +3,7 @@ export {
   brokenOff,
   type Course,
   endOf,
+  roomUnder,
   runsFor,
   sampled,
   standing,

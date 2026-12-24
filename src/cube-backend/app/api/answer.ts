@@ -122,8 +122,8 @@ const ledger = async (_: Request, context: Answering): Promise<Response> =>
   });
 
 /** The answer at an address nothing is at. */
-const missing = (): Response =>
-  Response.json({ error: 'Not found' }, { status: 404 });
+const missing = (headers: Record<string, string> = {}): Response =>
+  Response.json({ error: 'Not found' }, { status: 404, headers });
 
 /** `POST /reset`: a preview's world as it was before anybody came. */
 async function reset(_: Request, context: Answering): Promise<Response> {
@@ -181,12 +181,7 @@ export async function answer(
     return new Response(null, { status: 204, headers: cors });
   const { pathname } = new URL(request.url);
   const route = ROUTES[`${request.method} ${pathname}`];
-  if (route === undefined) {
-    return Response.json(
-      { error: 'Not found' },
-      { status: 404, headers: cors },
-    );
-  }
+  if (route === undefined) return missing(cors);
   const log = context.log.with({ route: pathname });
   try {
     const response = await route(request, { ...context, log });

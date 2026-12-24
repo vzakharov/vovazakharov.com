@@ -2,28 +2,18 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
 import { roomKey } from '@/cube/entities/world';
-import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
-import { sensed } from '@/cube-backend/features/beings';
-import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
-
-import { idOf, mannequinOn, standing } from './world.test-kit';
+import { burns, idOf, living, mannequinOn, standing } from './world.test-kit';
 
 const ANNA = idOf(1);
-const inhabited = beingsIn(sensed(showerIn, SHOWER_FLOOR));
 
 it('has a mannequin set alight run, wait by whoever lit it while they are away, and kill them at a step of theirs, over restarts', async () => {
-  const world = standing({ inhabited });
+  const world = standing({ inhabited: living });
   const { room, at, beat } = await mannequinOn(20);
   world.clock.now = at;
   const anna = await world.signedIn(ANNA);
   await anna.stand(room);
-  await anna.ask({ do: 'take', room: '20/3/3' });
-  await anna.ask({ do: 'strike', box: '20/3/3' });
-  assert.equal(
-    await anna.ask({ do: 'light', room: '20/3/3', box: '20/3/3' }),
-    null,
-  );
+  await burns(anna);
   const states = () =>
     new Set(
       anna.told.flatMap((event) =>
@@ -60,7 +50,7 @@ it('has a mannequin set alight run, wait by whoever lit it while they are away, 
   await back.stand(room, 0.6);
   world.elapse(1);
   const [died] = back.news('death');
-  assert.equal(died?.death.pose.room, '20/3/3');
+  assert.equal(died?.death.pose.room, roomKey(room));
   assert.deepEqual(back.news('sins'), [{ news: 'sins', sins: 0 }]);
   const entry = back
     .news('entries')

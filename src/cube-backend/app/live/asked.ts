@@ -1,5 +1,6 @@
 import type {
   DurableObjectNamespace,
+  DurableObjectStub,
   RequestInit,
   Response as WorkerResponse,
 } from '@cloudflare/workers-types/index.ts';
@@ -22,15 +23,27 @@ export const RETIRED_PATH = '/retired';
 /** The marks of the cube keys whose sessions are good no more. */
 export const RETIRED_MARKS = z.array(BYTES_32);
 
-/** The answer of the one world of `namespace` at `path`; one it failed to give throws. */
+/**
+ * S as the deploy put it. Checked, because an absent secret would key every
+ * ID with the text "undefined", which anyone can guess.
+ */
+export const CUBE_SECRET = z.string().min(32);
+
+/** The one world of `namespace`. */
+export const worldOf = (namespace: DurableObjectNamespace): DurableObjectStub =>
+  namespace.getByName('cube');
+
+/** The answer of the world of `namespace` at `path`, on behalf of the request Cloudflare gave `ray`; one it failed to give throws. */
 async function asked(
   namespace: DurableObjectNamespace,
+  ray: string | null,
   path: string,
-  init: RequestInit,
+  init: Omit<RequestInit, 'headers'> = {},
 ): Promise<WorkerResponse> {
-  const response = await namespace
-    .getByName('cube')
-    .fetch(`https://cube${path}`, init);
+  const response = await worldOf(namespace).fetch(`https://cube${path}`, {
+    ...init,
+    headers: rayHeaders(ray),
+  });
   if (!response.ok) throw new Error(`The world answered ${response.status}`);
   return response;
 }
@@ -39,28 +52,21 @@ async function asked(
 export const ledgerOf =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (): Promise<string> =>
-    (await asked(namespace, LEDGER_PATH, { headers: rayHeaders(ray) })).text();
+    (await asked(namespace, ray, LEDGER_PATH)).text();
 
-/**
- * Has the world of `namespace` end every session opened with a key of one of
- * `marks`, on behalf of the request Cloudflare gave `ray`.
- */
+/** Has the world of `namespace` end every session opened with a key of one of `marks`. */
 export const retiresIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (marks: readonly string[]): Promise<void> => {
-    await asked(namespace, RETIRED_PATH, {
+    await asked(namespace, ray, RETIRED_PATH, {
       method: 'POST',
-      headers: rayHeaders(ray),
       body: JSON.stringify(marks),
     });
   };
 
-/** Empties the world of `namespace`, a preview's, on behalf of the request Cloudflare gave `ray`. */
+/** Empties the world of `namespace`, a preview's. */
 export const resetsIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (): Promise<void> => {
-    await asked(namespace, RESET_PATH, {
-      method: 'POST',
-      headers: rayHeaders(ray),
-    });
+    await asked(namespace, ray, RESET_PATH, { method: 'POST' });
   };

@@ -159,7 +159,7 @@ const POSED = 1;
 
 /** Where the mannequin of `home` stands. */
 const standOf = ({ room, stood }: Life['home']): Location =>
-  stood ?? { room, u: 0.5, v: 0.5, eyeAbove: EYE_HEIGHT, scale: 1, yaw: 0 };
+  stood ?? { room, ...ROOM_MIDDLE, eyeAbove: EYE_HEIGHT, scale: 1, yaw: 0 };
 
 /** `life` making for its stand, from `now` where it was not yet. */
 export const homing = (life: Life, now: number): Life => ({
@@ -171,20 +171,21 @@ export const homing = (life: Life, now: number): Life => ({
   quarry: standOf(life.home),
 });
 
+/** Whether a revenant in `from` goes to `to` on foot rather than by a door. */
+const isAfoot = ({ rolled }: Senses, from: Room, to: Room): boolean =>
+  from.n === to.n &&
+  roomsTo(rolled, from, to, REVENANTS_DOOR.honest) < Infinity;
+
 /** The next way of a revenant after `quarry`, or of one homing to its stand there. */
 function hunting(life: Life, going: Going, quarry: Location): Choice {
   const { senses, at, sets } = going;
   const here = roomAt(at.room);
   const there = roomAt(quarry.room);
-  const { rolled } = senses;
   const { heading, being, hides } = life;
-  const isNear =
-    here.n === there.n &&
-    roomsTo(rolled, here, there, REVENANTS_DOOR.honest) < Infinity;
-  const jump = isNear
+  const jump = isAfoot(senses, here, there)
     ? null
     : bestJump(
-        rolled,
+        senses.rolled,
         here,
         sets,
         freeFrom(going),
@@ -265,22 +266,20 @@ export function chosen(
  */
 function farSideFor(
   { being, quarry }: Life,
-  { senses: { rolled }, seen }: Knowing,
+  { senses, seen }: Knowing,
   door: Facing,
   now: number,
 ): Facing | null {
+  const { rolled } = senses;
   const far = farSideOf(door, now, rolled);
   if (far === null || being.state === 'lit' || quarry === null) return far;
   const there = roomAt(quarry.room);
   if (far.n !== there.n && door.n !== there.n) return far;
-  const { honest, least } = REVENANTS_DOOR;
-  const isNear =
-    far.n === there.n &&
-    roomsTo(rolled, roomBeyond(far), there, honest) < Infinity;
-  if (isNear) return far;
+  if (isAfoot(senses, roomBeyond(far), there)) return far;
   if (seen(roomKey(roomBefore(door)))) return far;
   const isUnseen = (bent: Facing): boolean =>
     !seen(roomKey(roomBefore(bent))) && !seen(roomKey(roomBeyond(bent)));
+  const { honest, least } = REVENANTS_DOOR;
   return doorNear(rolled, there, least, honest, isUnseen) ?? far;
 }
 

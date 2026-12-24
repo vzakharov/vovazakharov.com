@@ -21,7 +21,11 @@ import {
   waysIn,
 } from '../../course';
 import type { FreeFrom } from '../../jumps';
-import { along, COURSE_ROOMS, type Going } from './ways';
+import { along, COURSE_ROOMS, type Going, ROOM_MIDDLE } from './ways';
+
+/** Those of `others` that hunt the player `life` does. */
+export const packOf = (life: Life, others: readonly Life[]): Life[] =>
+  others.filter((other) => other.by === life.by && isHunting(other));
 
 /** Where the course of `life` leaves it. */
 export const endsAt = ({ plan: { course } }: Life): Location =>
@@ -98,8 +102,7 @@ function sideOf(senses: Senses, life: Life, room: Room): string | null {
   const middleOf = (out: Passing): Location => ({
     ...ends,
     room: roomKey(roomBeyond(out)),
-    u: 0.5,
-    v: 0.5,
+    ...ROOM_MIDDLE,
   });
   const [nearest] = stepsFrom(senses, room)
     .map((out) => middleOf(out))
@@ -120,11 +123,8 @@ export function wayTo(
   const { senses, at, sets, others, sidesPerSecond } = going;
   const [here, there] = [roomAt(at.room), roomAt(quarry.room)];
   const shortest = () => route(senses.rolled, here.n, here, there);
-  const rivals = others.filter(
-    (other) =>
-      other.by === life.by &&
-      isHunting(other) &&
-      roomAt(other.plan.course.room).n === here.n,
+  const rivals = packOf(life, others).filter(
+    ({ plan: { course } }) => roomAt(course.room).n === here.n,
   );
   if (rivals.length === 0 || at.room === quarry.room) return shortest();
   const { steps, whole } = firstOf(shortest(), COURSE_ROOMS);

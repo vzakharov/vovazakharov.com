@@ -130,33 +130,6 @@ function yawAt(course: Course, t: number): number {
   return towards(course.yaw, going, t / TURNS);
 }
 
-/** One coordinate split into rooms and the rest of a room, as `LOCATION` has it. */
-function split(w: number): [bigint, number] {
-  const rooms = Math.floor(w);
-  // `w - rooms` rounds to 1 for a `w` a hair under a room's edge.
-  return [BigInt(rooms), Math.min(w - rooms, 1 - Number.EPSILON)];
-}
-
-/** Where the body of `course` is at `now`, before its start or past its end at either's mark. */
-export function sampled(course: Course, now: number): Location {
-  const t = Math.min(
-    runsFor(course),
-    Math.max(0, (now - course.starts) / 1000),
-  );
-  const { east, south } = markAt(course, t);
-  const { n, x, y } = roomAt(course.room);
-  const [roomsEast, u] = split(east);
-  const [roomsSouth, v] = split(south);
-  return {
-    room: roomKey({ n, x: x + roomsEast, y: y + roomsSouth }),
-    u,
-    v,
-    eyeAbove: EYE_HEIGHT,
-    scale: 1,
-    yaw: yawAt(course, t),
-  };
-}
-
 /** A place on a floor, `east` and `south` of the corner of its `room`. */
 export type Point = readonly [east: number, south: number];
 
@@ -165,6 +138,36 @@ export const pointIn = (frame: Room, at: Location): Point => {
   const { x, y } = roomAt(at.room);
   return [Number(x - frame.x) + at.u, Number(y - frame.y) + at.v];
 };
+
+/** The room a point in the frame of `frame` lies in, by key. */
+export const roomUnder = ({ n, x, y }: Room, [east, south]: Point): string =>
+  roomKey({
+    n,
+    x: x + BigInt(Math.floor(east)),
+    y: y + BigInt(Math.floor(south)),
+  });
+
+/** What is left of one coordinate past whole rooms, as `LOCATION` has it. */
+const pastRooms = (w: number): number =>
+  // The difference rounds to 1 for a `w` a hair under a room's edge.
+  Math.min(w - Math.floor(w), 1 - Number.EPSILON);
+
+/** Where the body of `course` is at `now`, before its start or past its end at either's mark. */
+export function sampled(course: Course, now: number): Location {
+  const t = Math.min(
+    runsFor(course),
+    Math.max(0, (now - course.starts) / 1000),
+  );
+  const { east, south } = markAt(course, t);
+  return {
+    room: roomUnder(roomAt(course.room), [east, south]),
+    u: pastRooms(east),
+    v: pastRooms(south),
+    eyeAbove: EYE_HEIGHT,
+    scale: 1,
+    yaw: yawAt(course, t),
+  };
+}
 
 /** A course that stands at `at` for `seconds`, turned to `faces`. */
 export function standing(

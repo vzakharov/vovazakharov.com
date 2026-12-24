@@ -1,25 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
+import { roomAt } from '@/cube/entities/world';
 
-import { sensed } from '@/cube-backend/features/beings';
-import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
-
-import { idOf, standing } from './world.test-kit';
+import { idOf, living, NOON, standing, within } from './world.test-kit';
 
 const ANNA = idOf(1);
-const inhabited = beingsIn(sensed(showerIn, SHOWER_FLOOR));
-const NOON = Date.UTC(2026, 11, 23, 12);
 
-const placeIn = (room: string) => ({
-  room,
-  u: 0.5,
-  v: 0.5,
-  eyeAbove: 0.32,
-  scale: 1,
-  yaw: 0,
-});
+const placeIn = (room: string) => within(roomAt(room));
 
 /** What a row the migration meets says of a being of Anna's. */
 type Row = {
@@ -71,7 +59,7 @@ const lifeOf = (
 function woken(...rows: Row[]) {
   const lives = rows.map((row, beat) => lifeOf(row, beat));
   return standing({
-    inhabited,
+    inhabited: living,
     old: {
       before: '0004_portals-only',
       fill: (database) => {

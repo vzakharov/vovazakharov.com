@@ -16,28 +16,27 @@ import {
 } from '@/cube/entities/world';
 
 import {
+  BOX,
   BOX_OF_TWO,
+  DEEP,
   FIRST_GIFT,
   idOf,
+  light,
   mannequinOn,
   ownerOf,
   standing,
+  strike,
+  take,
 } from './world.test-kit';
 
 const ANNA = idOf(1);
 const BORIS = idOf(2);
 
-const DEEP: Room = { n: 20, x: 3n, y: 3n };
-const BOX = '20/3/3';
-const take = { do: 'take', room: BOX } as const;
-const light = { do: 'light', room: BOX, box: BOX } as const;
-const strike = { do: 'strike', box: BOX } as const;
-
 /** What `find` says lies in the room of this key, and a box of two in any other. */
 const except =
   (key: string, as: Left['as'], matches: number) =>
-  ({ n, x, y }: Room): Left =>
-    `${n}/${x}/${y}` === key ? { as, matches } : BOX_OF_TWO;
+  (room: Room): Left =>
+    roomKey(room) === key ? { as, matches } : BOX_OF_TWO;
 
 const LOOSE = '20/4/3';
 const takeLoose = { do: 'take', room: LOOSE } as const;

@@ -7,18 +7,19 @@ import {
   ANNA,
   FAR,
   known,
+  lands,
   LEFT,
   paidBy,
+  stays,
   TAX,
   waited,
 } from './arriving.test-kit';
-import { standing, within } from './world.test-kit';
+import { deathIn, type Page, standing, within } from './world.test-kit';
 
 const SECOND = 1000;
 
 /** The tax `page` was told last that it is to pay; undefined where it never was. */
-const owedBy = (page: Awaited<ReturnType<typeof known>>['anna']) =>
-  page.news('owed').at(-1)?.owed;
+const owedBy = (page: Page) => page.news('owed').at(-1)?.owed;
 
 describe('the time to go back before the tax is taken', () => {
   it('is told of at once, with the price and the place gone back to', async () => {
@@ -61,8 +62,7 @@ describe('the time to go back before the tax is taken', () => {
     const world = standing();
     const { anna, had } = await known(world);
     assert.equal(await anna.ask({ do: 'back' }), 'nothing-there');
-    await anna.arrive(FAR);
-    waited(world);
+    await stays(world, anna, FAR);
     assert.equal(await anna.ask({ do: 'back' }), 'nothing-there');
     assert.equal(anna.balance(), had - TAX);
   });
@@ -120,7 +120,7 @@ describe('the time to go back before the tax is taken', () => {
     const { anna } = await known(world);
     await anna.arrive(FAR);
     world.being((reach) => {
-      reach.kill(ANNA, { pose: within(FAR), by: within(FAR), at: 5 });
+      reach.kill(ANNA, deathIn(FAR));
     });
     await anna.ask({ do: 'risen' });
     waited(world);
@@ -133,10 +133,7 @@ describe('the time to go back before the tax is taken', () => {
   it('leads whoever was on the island back onto it', async () => {
     const world = standing();
     const { anna } = await known(world);
-    const first: Room = { n: 1, x: 0n, y: 0n };
-    await anna.hear(
-      JSON.stringify({ pose: within(first), ashore: true, arrived: '1/0/0' }),
-    );
+    await lands(anna);
     await anna.arrive(FAR);
     assert.equal(owedBy(anna)?.back, null);
   });

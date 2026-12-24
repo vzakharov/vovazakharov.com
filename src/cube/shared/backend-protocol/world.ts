@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { CUBLES, ENTRIES, MOUNT } from './ledger';
 import { LOCATION, ROOM_KEY } from './presence';
-import { BYTES_32, NUMBERED } from './wire';
+import { BYTES_32, NUMBERED, type Unnumbered } from './wire';
 
 /**
  * What a page asks of the world. `hello` opens every socket: the session of
@@ -32,10 +32,8 @@ export const COMMAND = z.discriminatedUnion('do', [
 
 export type Command = z.infer<typeof COMMAND>;
 
-type Unnumbered<Each> = Each extends Command ? Omit<Each, 'ask'> : never;
-
 /** A command as the page states it, before the socket numbers it. */
-export type Asked = Unnumbered<Command>;
+export type Asked = Unnumbered<Command, 'ask'>;
 
 /** Where a preview's Worker empties its world, for anybody who asks. */
 export const RESET_PATH = '/reset';

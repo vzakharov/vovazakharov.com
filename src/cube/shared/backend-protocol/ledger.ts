@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { ROOM_KEY } from './presence';
-import { BYTES_32 } from './wire';
+import { BYTES_32, type Unnumbered } from './wire';
 
 /** The most matches a matchbox is found with or filled to: one row of them, side by side in its drawer. */
 export const MATCHBOX_HOLDS = 8;
@@ -63,10 +63,8 @@ export const ENTRY = z.discriminatedUnion('about', [
 
 export type Entry = z.infer<typeof ENTRY>;
 
-type Unnumbered<Each> = Each extends Entry ? Omit<Each, 'seq'> : never;
-
 /** An entry as it is written, before the ledger numbers it. */
-export type Writing = Unnumbered<Entry>;
+export type Writing = Unnumbered<Entry, 'seq'>;
 
 /** Where the Worker answers with every entry, to anybody. */
 export const LEDGER_PATH = '/ledger';

@@ -18,7 +18,7 @@ import { errorFields, logger } from '@/cube-backend/shared/log';
 import { sensed } from '@/cube-backend/features/beings';
 import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
 
-import { PREVIEW, RETIRED_MARKS, RETIRED_PATH } from './asked';
+import { CUBE_SECRET, PREVIEW, RETIRED_MARKS, RETIRED_PATH } from './asked';
 import migrations from './migrations/migrations';
 import { admit } from './socket';
 import { waker } from './waker';
@@ -28,7 +28,7 @@ declare const WebSocketPair: typeof Pair;
 
 /** The Worker's bindings the object reads. */
 const ENV = z.object({
-  CUBE_SECRET: z.string().min(32),
+  CUBE_SECRET,
   WORLD: z.string().optional(),
 });
 

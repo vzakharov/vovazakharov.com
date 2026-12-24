@@ -5,19 +5,9 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Location } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
-import { type Room, roomAt, roomBeyond, roomKey } from '@/cube/entities/world';
+import { roomAt, roomBeyond, roomKey } from '@/cube/entities/world';
 
-import {
-  distance,
-  firstOf,
-  LUNGE,
-  type Passing,
-  route,
-  sampled,
-  STANDS_OVER,
-  threaded,
-  TOUCH,
-} from '../../course';
+import { distance, LUNGE, sampled, STANDS_OVER, TOUCH } from '../../course';
 import { beingsOf } from './beings';
 import {
   fidgeted,
@@ -28,24 +18,12 @@ import {
   type Stage,
   staged,
   standsIn,
+  strolling,
   ticked,
+  type Walk,
+  WALKS,
   WORD,
 } from './beings.test-kit';
-
-const { rolled } = senses;
-
-/** Long walks on the shower floor, each from its first room. */
-const WALKS: Array<{ from: Room; steps: Passing[] }> = [
-  [700n, 900n],
-  [1500n, 2100n],
-  [3001n, 77n],
-  [2222n, 3333n],
-].map(([x = 0n, y = 0n]) => {
-  const from = { n: 13, x, y };
-  const to = { x: x + 40n, y: y + 40n };
-  const { steps } = firstOf(route(rolled, 13, from, to), 70);
-  return { from, steps };
-});
 
 /**
  * A revenant behind a player who goes ahead of it along a walk at `pace`, the
@@ -53,7 +31,7 @@ const WALKS: Array<{ from: Room; steps: Passing[] }> = [
  * `flees`, once it is `near` room sides from them.
  */
 function chased(
-  { from, steps }: (typeof WALKS)[number],
+  { from, steps }: Walk,
   pace: number,
   flees: { near: number } | null,
   seconds: number,
@@ -62,16 +40,8 @@ function chased(
   assert.ok(ahead !== undefined);
   const start = standsIn(roomBeyond(ahead));
   const stage = staged([revenantAt(standsIn(from), start)]);
-  const goes = (at: typeof start, left: Passing[], fast: number, now: number) =>
-    threaded(
-      at,
-      left,
-      { u: 0.5, v: 0.5 },
-      { sidesPerSecond: fast, berth: 0.5 },
-      now,
-    );
   let left = steps.slice(3);
-  let course = goes(start, left, Math.max(pace, 1e-6), NOW);
+  let course = strolling(start, left, Math.max(pace, 1e-6), NOW);
   let runs = false;
   for (let now = NOW; now < NOW + 1000 * seconds; now += WORD) {
     const at = sampled(course, now);
@@ -87,7 +57,7 @@ function chased(
       (step) => roomKey(roomBeyond(step)) === at.room,
     );
     left = left.slice(passed + 1);
-    course = goes(at, left, RUN_SPEED, now);
+    course = strolling(at, left, RUN_SPEED, now);
   }
   return stage;
 }
@@ -130,13 +100,7 @@ describe('a revenant', () => {
       ticked(stage, NOW + 30_000, NOW + 600_000);
       assert.deepEqual(stoodBy(stage, quarry), stood);
       assert.equal(stage.deaths.length, 0);
-      const goes = threaded(
-        quarry,
-        [third],
-        { u: 0.5, v: 0.5 },
-        { sidesPerSecond: RUN_SPEED, berth: 0.5 },
-        NOW + 600_000,
-      );
+      const goes = strolling(quarry, [third], RUN_SPEED, NOW + 600_000);
       for (let now = NOW + 600_000; now < NOW + 610_000; now += WORD) {
         stage.beings.whereabouts('who', sampled(goes, now), now, false);
         stage.beings.tick(now);

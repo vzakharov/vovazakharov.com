@@ -5,6 +5,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 import {
   type Asked,
   base64url,
+  type Death,
   type Denial,
   type News,
   type Presence,
@@ -22,7 +23,11 @@ import {
   type SignMount,
   traits,
 } from '@/cube/entities/world';
-import { mannequinIn } from '@/cube/features/happenings';
+import {
+  mannequinIn,
+  SHOWER_FLOOR,
+  showerIn,
+} from '@/cube/features/happenings';
 
 import { logger } from '@/cube-backend/shared/log';
 import { recorder } from '@/cube-backend/shared/log/index.test-only';
@@ -31,13 +36,16 @@ import {
   migratedDb,
   type Old,
 } from '@/cube-backend/shared/sql/index.test-only';
-import type { Beings, Lit } from '@/cube-backend/features/beings';
-import type { Reach } from '@/cube-backend/features/beings/index.no-browser';
+import { type Beings, type Lit, sensed } from '@/cube-backend/features/beings';
+import {
+  beingsIn,
+  type Reach,
+} from '@/cube-backend/features/beings/index.no-browser';
 
 import { World } from './world';
 
 const SECRET = 'a-secret-of-at-least-thirty-two-characters';
-const NOON = Date.UTC(2026, 11, 23, 12);
+export const NOON = Date.UTC(2026, 11, 23, 12);
 
 /** A player's public ID. */
 export const idOf = (fill: number): string =>
@@ -71,6 +79,20 @@ export const within = (room: Room) => ({
   scale: 1,
   yaw: 0,
 });
+
+/** The death of somebody who stood in `room`. */
+export const deathIn = (room: Room): Death => ({
+  pose: within(room),
+  by: within(room),
+  at: 5,
+});
+
+/** A room with a mannequin to burn, and with a matchbox in it to burn it by, which goes by the room's key. */
+export const DEEP: Room = { n: 20, x: 3n, y: 3n };
+export const BOX = roomKey(DEEP);
+export const take = { do: 'take', room: BOX } as const;
+export const strike = { do: 'strike', box: BOX } as const;
+export const light = { do: 'light', room: BOX, box: BOX } as const;
 
 /**
  * A page on a socket to the world `join` lets into: all it was `told`, and its
@@ -135,10 +157,35 @@ function pageOn(join: World['join']) {
   };
 }
 
+export type Page = ReturnType<typeof pageOn>;
+
+/** Has the player of `page`, who stands in `DEEP`, set its mannequin alight. */
+export async function burns(page: Page): Promise<void> {
+  await page.ask(take);
+  await page.ask(strike);
+  assert.equal(await page.ask(light), null);
+}
+
 /** The cubles a player who has never been here before is given. */
 export const FIRST_GIFT = 400;
 
 export const BOX_OF_TWO: Left = { as: 'matchbox', matches: 2 };
+
+/** The beings of the world itself, for a `Standing` to be `inhabited` by. */
+export const living = beingsIn(sensed(showerIn, SHOWER_FLOOR));
+
+const nothing = (): void => undefined;
+
+/** Beings that do nothing and hunt nobody. */
+export const IDLE: Beings = {
+  whereabouts: nothing,
+  parted: nothing,
+  isHunted: () => false,
+  isStoodBy: () => false,
+  sins: () => 0,
+  ignite: nothing,
+  tick: () => null,
+};
 
 type Standing = {
   /** The world of the site itself, no preview's. */
@@ -168,15 +215,7 @@ export function standing({
   let deed: ((reach: Reach) => void) | null = null;
   const alarm: { at: number | null } = { at: null };
   const beings = (reach: Reach): Beings => ({
-    whereabouts: () => {
-      // No test here has anybody hunted.
-    },
-    parted: () => {
-      // Nor misses whoever leaves.
-    },
-    isHunted: () => false,
-    isStoodBy: () => false,
-    sins: () => 0,
+    ...IDLE,
     ignite: (lit) => {
       ignited.push(lit);
     },

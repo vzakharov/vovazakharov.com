@@ -92,6 +92,24 @@ function sated(life: Life, now: number): Life {
   return { ...homing(life, now), plan: { course, next: { do: 'home' } } };
 }
 
+/** `life` with a lunge that lost its quarry given up. */
+const settled = (life: Life, now: number): Life =>
+  life.being.state === 'lunging'
+    ? { ...life, being: { state: 'hunting', since: now } }
+    : life;
+
+/** The lunge of `life` at `quarry` from `at`, if they are close enough for one. */
+const lungeOf = (
+  life: Life,
+  { rolled }: Senses,
+  at: Location,
+  quarry: Location,
+  now: number,
+) => {
+  const gait = { ...gaitOf(life), sidesPerSecond: PACE.lunging };
+  return closeBy(rolled, at, quarry, gait, now);
+};
+
 /**
  * A revenant at `at` with its quarry at arm's length: it has it, or lunges, or
  * stands spent; null where the quarry is not so near, or stands still, or a
@@ -113,16 +131,11 @@ function closing(
   const far = distance(at, quarry);
   const spent = lunges && now - being.since >= 1000 * LUNGE.lasts;
   if (spent) {
-    const calm = {
-      ...life,
-      being: { state: 'hunting' as const, since: now },
-      rests: now + 1000 * LUNGE.rests,
-    };
+    const calm = { ...settled(life, now), rests: now + 1000 * LUNGE.rests };
     return { life: stands(calm, at, now, LUNGE.rests), death: null };
   }
   if (far > LUNGE.from * (lunges ? 1.5 : 1)) return null;
-  const gait = { ...gaitOf(life), sidesPerSecond: PACE.lunging };
-  const close = closeBy(senses.rolled, at, quarry, gait, now);
+  const close = lungeOf(life, senses, at, quarry, now);
   if (close === null) return null;
   const { course, isSeen, isInRoom } = close;
   if (now < rests || isHeld) {
@@ -193,18 +206,11 @@ export function isUpon(life: Life, senses: Senses, now: number): boolean {
   if (being.state === 'lunging') return true;
   if (isWary(life, now)) return false;
   const at = sampled(plan.course, now);
-  const gait = { ...gaitOf(life), sidesPerSecond: PACE.lunging };
   return (
     distance(at, quarry) <= LUNGE.from &&
-    closeBy(senses.rolled, at, quarry, gait, now) !== null
+    lungeOf(life, senses, at, quarry, now) !== null
   );
 }
-
-/** `life` with a lunge that lost its quarry given up. */
-const settled = (life: Life, now: number): Life =>
-  life.being.state === 'lunging'
-    ? { ...life, being: { state: 'hunting', since: now } }
-    : life;
 
 /** `life` with no quarry to be had from `now` on: a revenant stops where it is, to choose anew at the next look, and one yet to hunt will not begin. */
 export function bereft(life: Life, now: number): Life {

@@ -12,21 +12,23 @@ import {
 import {
   ANNA,
   FAR,
+  FIRST,
   known,
+  lands,
   LEFT,
   paidBy,
+  stays,
   TAX,
   waited,
 } from './arriving.test-kit';
-import { LOT, ownerOf, standing, within } from './world.test-kit';
+import { deathIn, LOT, ownerOf, standing } from './world.test-kit';
 
 /** What a new page of the same player's has paid for beginning in `room`. */
 async function comingTo(world: ReturnType<typeof standing>, room: Room) {
   const { anna, had } = await known(world);
   anna.close();
   const again = await world.signedIn(ANNA);
-  await again.arrive(room);
-  waited(world);
+  await stays(world, again, room);
   return {
     paid: had - (again.balance() ?? 0),
     told: paidBy(again),
@@ -52,34 +54,28 @@ describe('the tax on turning up somewhere', () => {
     const world = standing();
     const { anna, had } = await known(world);
     await anna.stand({ n: 7, x: 4n, y: 4n });
-    await anna.arrive(LEFT);
-    waited(world);
+    await stays(world, anna, LEFT);
     assert.equal(anna.balance(), had - TAX);
   });
 
   it('is taken once, however often the page says so and whatever is said between', async () => {
     const world = standing();
     const { anna, had } = await known(world);
-    await anna.arrive(FAR);
-    waited(world);
-    await anna.arrive(FAR);
-    waited(world);
+    await stays(world, anna, FAR);
+    await stays(world, anna, FAR);
     await anna.stand({ ...FAR, x: FAR.x + 1n });
-    await anna.arrive(FAR);
-    waited(world);
+    await stays(world, anna, FAR);
     await anna.ask({
       do: 'hello',
       since: 0,
       session: await world.sessionOf(ANNA),
     });
-    await anna.arrive(FAR);
-    waited(world);
+    await stays(world, anna, FAR);
     const other = await world.signedIn(ANNA);
     await other.arrive(FAR);
     world.restart();
     const later = await world.signedIn(ANNA);
-    await later.arrive(FAR);
-    waited(world);
+    await stays(world, later, FAR);
     assert.equal(later.balance(), had - TAX);
   });
 
@@ -87,14 +83,12 @@ describe('the tax on turning up somewhere', () => {
     const world = standing();
     const anna = await ownerOf(world, ANNA, TAX - 1);
     await anna.stand(LEFT);
-    await anna.arrive(FAR);
-    waited(world);
+    await stays(world, anna, FAR);
     assert.equal(anna.balance(), TAX - 1);
     assert.deepEqual(anna.news('taxed'), []);
     // They are there: rich now, they pay nothing for being where they were.
     await anna.ask({ do: 'free', count: TAX });
-    await anna.arrive(FAR);
-    waited(world);
+    await stays(world, anna, FAR);
     assert.equal(anna.balance(), 2 * TAX - 1);
     assert.equal(await anna.ask({ do: 'take', room: roomKey(FAR) }), null);
   });
@@ -103,8 +97,7 @@ describe('the tax on turning up somewhere', () => {
     const world = standing();
     const anna = await ownerOf(world, ANNA, 2 * HOME_TAX);
     await anna.stand(LEFT);
-    await anna.arrive(LOT);
-    waited(world);
+    await stays(world, anna, LOT);
     assert.equal(anna.balance(), HOME_TAX);
     assert.deepEqual(anna.news('taxed'), [
       { news: 'taxed', on: 'teleportation', price: HOME_TAX },
@@ -117,8 +110,7 @@ describe('the tax on turning up somewhere', () => {
   it('is taken by where a walk began, not by where it has got to since', async () => {
     const world = standing();
     const { anna, had } = await known(world);
-    await anna.arrive(FAR, LEFT);
-    waited(world);
+    await stays(world, anna, FAR, LEFT);
     assert.equal(anna.balance(), had);
   });
 });
@@ -129,41 +121,30 @@ describe('the tax on turning up again within the hour', () => {
   it('climbs with each paid, up to a most', async () => {
     const world = standing();
     const { anna } = await known(world);
-    await anna.arrive(FAR);
-    waited(world);
-    await anna.arrive(LEFT);
-    waited(world);
-    await anna.arrive(FAR);
-    waited(world);
-    await anna.arrive(LEFT);
-    waited(world);
-    await anna.arrive(FAR);
-    waited(world);
-    await anna.arrive(LEFT);
-    waited(world);
+    await stays(world, anna, FAR);
+    await stays(world, anna, LEFT);
+    await stays(world, anna, FAR);
+    await stays(world, anna, LEFT);
+    await stays(world, anna, FAR);
+    await stays(world, anna, LEFT);
     assert.deepEqual(paidBy(anna), [10, 20, 30, 40, 50, 50]);
   });
 
   it('forgets each an hour after it, and none for the world’s waking anew', async () => {
     const world = standing();
     const { anna } = await known(world);
-    await anna.arrive(FAR);
-    waited(world);
+    await stays(world, anna, FAR);
     world.clock.now += 30 * MINUTE_MS;
-    await anna.arrive(LEFT);
-    waited(world);
+    await stays(world, anna, LEFT);
     world.restart();
     // The first was taken only once it had waited.
     world.clock.now += 30 * MINUTE_MS - 1000 * TAX_WAITS - 1;
     const again = await world.signedIn(ANNA);
-    await again.arrive(FAR);
-    waited(world);
+    await stays(world, again, FAR);
     world.clock.now += 1;
-    await again.arrive(LEFT);
-    waited(world);
+    await stays(world, again, LEFT);
     world.clock.now += 60 * MINUTE_MS;
-    await again.arrive(FAR);
-    waited(world);
+    await stays(world, again, FAR);
     assert.deepEqual(paidBy(anna), [10, 20]);
     assert.deepEqual(paidBy(again), [30, 30, 10]);
   });
@@ -172,17 +153,13 @@ describe('the tax on turning up again within the hour', () => {
     const world = standing();
     const anna = await ownerOf(world, ANNA, 1000);
     await anna.stand(LEFT);
-    await anna.arrive(FAR);
-    waited(world);
-    await anna.arrive(LOT);
-    waited(world);
-    await anna.arrive(LEFT);
-    waited(world);
+    await stays(world, anna, FAR);
+    await stays(world, anna, LOT);
+    await stays(world, anna, LEFT);
     const had = anna.balance() ?? 0;
     assert.equal(await anna.ask({ do: 'go', room: roomKey(LOT) }), null);
     assert.equal(anna.balance(), had - HOME_TAX);
-    await anna.arrive(LEFT);
-    waited(world);
+    await stays(world, anna, LEFT);
     assert.deepEqual(paidBy(anna), [10, HOME_TAX, 20, 30]);
   });
 
@@ -190,14 +167,11 @@ describe('the tax on turning up again within the hour', () => {
     const world = standing();
     const anna = await ownerOf(world, ANNA, 25);
     await anna.stand(LEFT);
-    await anna.arrive(FAR);
-    waited(world);
-    await anna.arrive(LEFT);
-    waited(world);
+    await stays(world, anna, FAR);
+    await stays(world, anna, LEFT);
     assert.equal(anna.balance(), 15);
     await anna.ask({ do: 'free', count: 5 });
-    await anna.arrive(FAR);
-    waited(world);
+    await stays(world, anna, FAR);
     assert.deepEqual(paidBy(anna), [10, 20]);
     assert.equal(anna.balance(), 0);
   });
@@ -222,19 +196,15 @@ describe('what is free of the tax', () => {
     const anna = await world.signedIn(ANNA);
     await anna.ask({ do: 'free', count: TAX });
     const had = anna.balance();
-    await anna.arrive(FAR);
-    waited(world);
+    await stays(world, anna, FAR);
     assert.equal(anna.balance(), had);
   });
 
   it('is the beginning of the game, on floor 1 and on the island', async () => {
-    const first: Room = { n: 1, x: 0n, y: 0n };
-    assert.deepEqual(await comingTo(standing(), first), FREE);
+    assert.deepEqual(await comingTo(standing(), FIRST), FREE);
     const world = standing();
     const { anna, had } = await known(world);
-    await anna.hear(
-      JSON.stringify({ pose: within(first), ashore: true, arrived: '1/0/0' }),
-    );
+    await lands(anna);
     waited(world);
     assert.equal(anna.balance(), had);
   });
@@ -257,8 +227,7 @@ describe('what is free of the tax', () => {
     anna.close();
     const page = world.page();
     await page.ask({ do: 'hello', since: 0 });
-    await page.arrive(FAR);
-    waited(world);
+    await stays(world, page, FAR);
     const session = await world.sessionOf(ANNA);
     await page.ask({ do: 'hello', since: 0, session });
     await page.stand(FAR);
@@ -272,8 +241,7 @@ describe('what is free of the tax', () => {
     assert.equal(await anna.ask({ do: 'go', room: roomKey(LOT) }), null);
     const had = anna.balance();
     await anna.stand(LOT);
-    await anna.arrive(LOT);
-    waited(world);
+    await stays(world, anna, LOT);
     assert.equal(anna.balance(), had);
   });
 
@@ -281,11 +249,10 @@ describe('what is free of the tax', () => {
     const world = standing();
     const { anna, had } = await known(world);
     world.being((reach) => {
-      reach.kill(ANNA, { pose: within(LEFT), by: within(LEFT), at: 5 });
+      reach.kill(ANNA, deathIn(LEFT));
     });
     // Nor is a page taxed that is opened on a death yet to be watched.
-    await anna.arrive(FAR);
-    waited(world);
+    await stays(world, anna, FAR);
     await anna.ask({ do: 'risen' });
     await anna.stand(FAR);
     assert.equal(anna.balance(), had - RESURRECTION_TAX);
@@ -302,8 +269,7 @@ describe('where a player was last known', () => {
     await anna.stand(twice);
     world.restart();
     const again = await world.signedIn(ANNA);
-    await again.arrive(twice);
-    waited(world);
+    await stays(world, again, twice);
     assert.equal(again.balance(), had);
   });
 
@@ -331,8 +297,7 @@ describe('where a player was last known', () => {
     );
     world.restart();
     const again = await world.signedIn(ANNA);
-    await again.arrive(run.at(-1) ?? room);
-    waited(world);
+    await stays(world, again, run.at(-1) ?? room);
     assert.equal(again.balance(), had);
   });
 });

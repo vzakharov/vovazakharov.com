@@ -1,10 +1,13 @@
 import type { Being, Death, Location } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT, WALK_SPEED } from '@/cube/shared/lib/body';
-import { type Room, roomKey } from '@/cube/entities/world';
+import { type Room, roomBeyond, roomKey } from '@/cube/entities/world';
 
 import {
+  type Course,
+  firstOf,
   type Life,
   type Passing,
+  route,
   sampled,
   sensed,
   type ShowerIn,
@@ -205,6 +208,30 @@ export function fidgeted(
   return now;
 }
 
+/** Long walks on the shower floor, by their steps and by the rooms they go through, the first of those where each is `from`. */
+export const WALKS = [
+  [700n, 900n],
+  [1500n, 2100n],
+  [3001n, 77n],
+  [2222n, 3333n],
+].map(([x = 0n, y = 0n]) => {
+  const from: Room = { n: SHOWERS, x, y };
+  const to = { x: x + 40n, y: y + 40n };
+  const { steps } = firstOf(route(senses.rolled, SHOWERS, from, to), 70);
+  return { from, steps, rooms: [from, ...steps.map((on) => roomBeyond(on))] };
+});
+
+export type Walk = (typeof WALKS)[number];
+
+/** The course of a player from `at` through `steps`, `sidesPerSecond` fast. */
+export const strolling = (
+  at: Location,
+  steps: readonly Passing[],
+  sidesPerSecond: number,
+  now: number,
+): Course =>
+  threaded(at, steps, { u: 0.5, v: 0.5 }, { sidesPerSecond, berth: 0.5 }, now);
+
 /** Walks the quarry of `stage` from `at` through `steps`, from `from` for `ms`, `sees` called at every word. */
 export function walked(
   stage: Stage,
@@ -214,8 +241,7 @@ export function walked(
   ms: number,
   sees?: (at: Location) => void,
 ): Location {
-  const gait = { sidesPerSecond: WALK_SPEED, berth: 0.5 };
-  const goes = threaded(at, steps, { u: 0.5, v: 0.5 }, gait, from);
+  const goes = strolling(at, steps, WALK_SPEED, from);
   for (let now = from; now < from + ms; now += WORD) {
     const is = sampled(goes, now);
     stage.beings.whereabouts('who', is, now, false);

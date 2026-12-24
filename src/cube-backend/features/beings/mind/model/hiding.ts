@@ -30,7 +30,7 @@ import {
   waysOf,
   wayToMet,
 } from '../../course';
-import { endsAt, wayTo } from './pack';
+import { endsAt, packOf, wayTo } from './pack';
 import { along, COURSE_ROOMS, type Going, ROOM_MIDDLE } from './ways';
 
 /** Rooms of walking past which how far off a quarry is is told by the crow. */
@@ -129,10 +129,6 @@ function sideOf({ hides, plan: { course } }: Life, quarry: Location): Location {
 /** Whether an eye at `from` that looks at `a` has `b` within `turn` of it. */
 const isBeside = (from: Location, a: Location, b: Location, turn: number) =>
   Math.abs(shortTurn(headingTo(from, a) - headingTo(from, b))) < turn;
-
-/** Those of `others` that hunt the player `life` does. */
-const packOf = (life: Life, others: readonly Life[]): Life[] =>
-  others.filter((other) => other.by === life.by && isHunting(other));
 
 /** The seconds one that hides keeps to what it has chosen, whatever the others do. */
 const SETTLES = 1;

@@ -1,7 +1,7 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Death, Location, Presence } from '@/cube/shared/backend-protocol';
-import { type Room, roomAt, roomKey } from '@/cube/entities/world';
+import { type Room, roomAt } from '@/cube/entities/world';
 
 import {
   type Course,
@@ -11,6 +11,7 @@ import {
   isHomeward,
   isHunting,
   type Life,
+  roomUnder,
   sampled,
   type WithSenses,
 } from '../../course';
@@ -94,16 +95,12 @@ const SHAKEN_MS = 1000;
 
 /** When a body on `course` first enters a room somebody watches, else when the course ends. */
 function dueOn(course: Course, now: number, watched: Doing['watched']): number {
-  const { n, x, y } = roomAt(course.room);
+  const frame = roomAt(course.room);
   let was = '';
   for (const { t, east, south } of course.marks) {
     const at = course.starts + 1000 * t;
     if (at <= now) continue;
-    const key = roomKey({
-      n,
-      x: x + BigInt(Math.floor(east)),
-      y: y + BigInt(Math.floor(south)),
-    });
+    const key = roomUnder(frame, [east, south]);
     if (key !== was && watched(key)) return at;
     was = key;
   }

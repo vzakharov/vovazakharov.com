@@ -21,7 +21,7 @@ import {
 } from '../../course';
 import { asideOf, restsBy } from './pack';
 import { entryOn } from './refuge';
-import { along, type Going, joined, ROOM_MIDDLE } from './ways';
+import { along, type Going, goingOn, joined, ROOM_MIDDLE } from './ways';
 
 /** Milliseconds of a way not worth setting out on: the same way measured again comes out as much longer. */
 const A_HAIR = 50;
@@ -76,9 +76,7 @@ function roundBy(
     let on = first;
     for (let hop = 1; hop < SPOTS.length; hop += 1) {
       const spot = SPOTS.at((index + turn * hop) % SPOTS.length) ?? ROOM_MIDDLE;
-      const sets = endOf(on);
-      const from = { ...going, at: sampled(on, sets), sets };
-      const { course } = along(from, [], spot);
+      const { course } = along(goingOn(going, on), [], spot);
       if (nearestOn(course, quarry) < near) break;
       on = joined(on, course);
       ways.push(on);

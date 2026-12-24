@@ -64,6 +64,12 @@ export function walkTo(
   return along(going, route(senses.rolled, from.n, from, room), to, most);
 }
 
+/** `going` as it goes on from the end of `course`. */
+export function goingOn(going: Going, course: Course): Going {
+  const sets = endOf(course);
+  return { ...going, at: sampled(course, sets), sets };
+}
+
 /** `after`, setting out where `before` ends, as one course with it. */
 export function joined(before: Course, after: Course): Course {
   const { room, starts, faces, marks } = after;
@@ -142,10 +148,8 @@ export function wander(
 ): { course: Course; heading: number } {
   let on = roamOn(going, heading);
   for (let run = 1; runsFor(on.course) < WANDERS_FOR; run += 1) {
-    const sets = endOf(on.course);
-    const at = sampled(on.course, sets);
     const { course, heading: left } = roamOn(
-      { ...going, at, sets },
+      goingOn(going, on.course),
       on.heading + drift(run),
     );
     on = { course: joined(on.course, course), heading: left };

@@ -1,7 +1,7 @@
 import type { Location } from '@/cube/shared/backend-protocol';
-import { roomAt, roomKey } from '@/cube/entities/world';
+import { roomAt } from '@/cube/entities/world';
 
-import { type Course, endOf, sampled } from './course';
+import { type Course, endOf, roomUnder, sampled } from './course';
 import type { Life } from './life';
 import { STIRRED } from './pace';
 import { distance } from './thread';
@@ -32,17 +32,12 @@ function roomsAhead(life: Life, now: number): string[] {
   const { course } = life.plan;
   const { room, starts, marks } = course;
   if (!isWalk(course)) return [];
-  const { n, x, y } = roomAt(room);
+  const frame = roomAt(room);
   return marks.flatMap(({ t, east, south }, index) => {
     if (starts + 1000 * t <= now) return [];
     // A mark may lie on a wall's line; between two of them is one room.
     const was = marks[index - 1] ?? { east, south };
-    const [across, down] = [(was.east + east) / 2, (was.south + south) / 2];
-    return roomKey({
-      n,
-      x: x + BigInt(Math.floor(across)),
-      y: y + BigInt(Math.floor(down)),
-    });
+    return roomUnder(frame, [(was.east + east) / 2, (was.south + south) / 2]);
   });
 }
 

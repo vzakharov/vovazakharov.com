@@ -11,6 +11,11 @@ export const GOOGLE_CLIENT_ID =
 /** The number of what a page asks over the socket, which its answer carries back. */
 export const NUMBERED = z.object({ ask: z.number().int().nonnegative() });
 
+/** Each of the union `Each` before it is numbered, its number being its `Key`. */
+export type Unnumbered<Each, Key extends PropertyKey> = Each extends unknown
+  ? Omit<Each, Key>
+  : never;
+
 /** 32 bytes in base64url, unpadded: the player's cube key and the IDs made from it. */
 export const BYTES_32 = z.string().regex(/^[\w-]{43}$/);
 

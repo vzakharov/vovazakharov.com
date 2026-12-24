@@ -17,11 +17,17 @@ import {
   type Plan,
   roomBefore,
   roomsTo,
-  sampled,
   standing,
 } from '../../course';
 import type { Jump } from '../../jumps';
-import { type Going, joined, offFrom, ROOM_MIDDLE, walkTo } from './ways';
+import {
+  type Going,
+  goingOn,
+  joined,
+  offFrom,
+  ROOM_MIDDLE,
+  walkTo,
+} from './ways';
 
 /** How one that waits for a door's minute goes about the rooms around it, giving away neither which door nor that it waits. */
 const PROWLS = {
@@ -82,23 +88,19 @@ function prowling(
 ): Course {
   const { rolled } = going.senses;
   const { stops, across, most } = PROWLS;
-  const endsOf = (ran: Course): Going => {
-    const ends = endOf(ran);
-    return { ...going, at: sampled(ran, ends), sets: ends };
-  };
   /** The seconds left once it has gone from the end of `ran`. */
   const spareAfter = (ran: Course): number =>
-    (opens - endOf(goes(endsOf(ran)))) / 1000;
+    (opens - endOf(goes(goingOn(going, ran)))) / 1000;
   const stood = (ran: Course, seconds: number): Course => {
-    const { at, sets } = endsOf(ran);
+    const { at, sets } = goingOn(going, ran);
     return joined(ran, standing(at, sets, seconds));
   };
   const on = (ran: Course, spot: Spotted): Course => {
-    const { course } = walkTo(endsOf(ran), spot, spot, Infinity);
+    const { course } = walkTo(goingOn(going, ran), spot, spot, Infinity);
     return stood(joined(ran, course), stops);
   };
   const off = (ran: Course, leg: number): Course => {
-    const { room, u, v } = endsOf(ran).at;
+    const { room, u, v } = goingOn(going, ran).at;
     const here = roomAt(room);
     const reach = most + roomsTo(rolled, here, home, Infinity);
     const isFit = (spot: Spotted): boolean => {
@@ -154,8 +156,7 @@ export function throughDoor(
     return { course: delayed(straight, opens), next };
   }
   const waited = prowling(going, before, heading, goes, opens);
-  const ends = endOf(waited);
-  const way = goes({ ...going, at: sampled(waited, ends), sets: ends });
+  const way = goes(goingOn(going, waited));
   return { course: delayed(joined(waited, way), opens), next };
 }
 

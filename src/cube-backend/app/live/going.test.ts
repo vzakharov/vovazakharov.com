@@ -2,33 +2,32 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
 import { HOME_TAX as TAX, type Room } from '@/cube/entities/world';
-import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
-import { type Beings, sensed } from '@/cube-backend/features/beings';
-import { beingsIn } from '@/cube-backend/features/beings/index.no-browser';
+import type { Beings } from '@/cube-backend/features/beings';
 
 import {
+  burns,
+  deathIn,
+  DEEP,
   FIRST_GIFT,
+  IDLE,
   idOf,
+  living,
   LOT,
   mannequinOn,
   ownerOf,
   standing,
-  within,
 } from './world.test-kit';
 
 const ANNA = idOf(1);
 const BORIS = idOf(2);
 
-const ELSEWHERE: Room = { n: 20, x: 3n, y: 3n };
 const go = { do: 'go', room: '2/1/1' } as const;
 
-const nothing = (): void => undefined;
-
-/** A player who owns `LOT` and has walked off, `left` cubles in hand. */
+/** A player who owns `LOT` and has walked off to `DEEP`, `left` cubles in hand. */
 async function owner(world: ReturnType<typeof standing>, left: number) {
   const anna = await ownerOf(world, ANNA, left);
-  await anna.stand(ELSEWHERE);
+  await anna.stand(DEEP);
   return anna;
 }
 
@@ -58,9 +57,8 @@ it('takes nobody a cuble short, and nobody dead', async () => {
   assert.equal(await anna.ask(go), 'short');
   assert.equal(anna.balance(), TAX - 1);
   await anna.ask({ do: 'free', count: 1 });
-  const pose = within(ELSEWHERE);
   world.being(({ kill }) => {
-    kill(ANNA, { pose, by: pose, at: 5 });
+    kill(ANNA, deathIn(DEEP));
   });
   assert.equal(await anna.ask(go), 'dead');
   await anna.ask({ do: 'risen' });
@@ -72,15 +70,10 @@ it('tells the beings once where the player is now, at the board of their room', 
   const heard: Array<Parameters<Beings['whereabouts']>> = [];
   const world = standing({
     inhabited: () => ({
+      ...IDLE,
       whereabouts: (...where) => {
         heard.push(where);
       },
-      parted: nothing,
-      isHunted: () => false,
-      isStoodBy: () => false,
-      sins: () => 0,
-      ignite: nothing,
-      tick: () => null,
     }),
   });
   const anna = await owner(world, TAX);
@@ -100,19 +93,13 @@ it('tells the beings once where the player is now, at the board of their room', 
   );
 });
 
-/** A world where the owner of `LOT` has set the mannequin of `ELSEWHERE` alight, and stands there yet. */
+/** A world where the owner of `LOT` has set the mannequin of `DEEP` alight, and stands there yet. */
 async function hunted() {
-  const inhabited = beingsIn(sensed(showerIn, SHOWER_FLOOR));
-  const world = standing({ inhabited });
+  const world = standing({ inhabited: living });
   const { at } = await mannequinOn(20);
   world.clock.now = at;
   const anna = await owner(world, 10 * TAX);
-  await anna.ask({ do: 'take', room: '20/3/3' });
-  await anna.ask({ do: 'strike', box: '20/3/3' });
-  assert.equal(
-    await anna.ask({ do: 'light', room: '20/3/3', box: '20/3/3' }),
-    null,
-  );
+  await burns(anna);
   return { world, anna };
 }
 
@@ -131,7 +118,7 @@ async function backIn(
 
 it('is shut while a revenant stands by, but for a match lit, and asking is no step', async () => {
   const { world, anna } = await hunted();
-  const { back } = await backIn({ world, anna }, ELSEWHERE);
+  const { back } = await backIn({ world, anna }, DEEP);
   const had = back.balance();
   assert.equal(await back.ask(go), 'stood-by');
   assert.equal(back.balance(), had);

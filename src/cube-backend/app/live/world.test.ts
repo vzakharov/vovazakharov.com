@@ -6,16 +6,20 @@ import {
   matchboxPriceOf,
   priceOf,
   RESURRECTION_TAX,
-  type Room,
 } from '@/cube/entities/world';
 
 import {
   BOX_OF_TWO,
+  deathIn,
+  DEEP,
   FIRST_GIFT,
   idOf,
+  light,
   LOT,
   ownerOf,
   standing,
+  strike,
+  take,
   within,
 } from './world.test-kit';
 
@@ -31,11 +35,8 @@ const MOUNT = {
 };
 const buy = { do: 'buy', room: '2/1/1', mount: MOUNT } as const;
 
-const DEEP: Room = { n: 20, x: 3n, y: 3n };
-const take = { do: 'take', room: '20/3/3' } as const;
-const light = { ...take, do: 'light', box: '20/3/3' } as const;
-const strike = { do: 'strike', box: '20/3/3' } as const;
-const death = { pose: within(DEEP), by: within(DEEP), at: 5 };
+const death = deathIn(DEEP);
+
 /** Does `work` with each of `items` at once. */
 const each = async <Item>(
   items: readonly Item[],
