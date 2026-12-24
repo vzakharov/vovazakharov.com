@@ -45,7 +45,8 @@ await rehearsed(async (rig) => {
 
   const room = openestOn(FLOOR, 40);
   const pose = eyeOn(room, 0.5, 0.5, [1, 0.25, 0.7]);
-  await hurry(worldNow(), 0);
+  // Slowly rather than stopped: a page tries its connection again by this clock.
+  await hurry(worldNow(), SLOWLY);
   await page.standAt(pose);
   const [one, other] = [await rig.player(), await rig.player()];
   await one.standAt(eyeOn(room, 0.09, 0.09, [0.5, 0.2, 0.5]));
