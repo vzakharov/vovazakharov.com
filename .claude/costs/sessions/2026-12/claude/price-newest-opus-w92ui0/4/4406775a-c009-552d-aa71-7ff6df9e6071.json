@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 73625,
-    "cacheWrite5mTokens": 1102749,
-    "cacheWrite1hTokens": 640866,
-    "cacheReadTokens": 34387543,
-    "outputTokens": 194758,
-    "thinkingTokens": 70920,
-    "responses": 189,
-    "costUsd": 21.579129520000006
+    "inputTokens": 74718,
+    "cacheWrite5mTokens": 1103086,
+    "cacheWrite1hTokens": 661157,
+    "cacheReadTokens": 35866856,
+    "outputTokens": 197734,
+    "thinkingTokens": 71296,
+    "responses": 196,
+    "costUsd": 22.096461020000003
   },
   "estimate": {
     "at": "2026-12-24T14:26:20.669Z",
@@ -60,18 +60,18 @@
   "url": "https://claude.ai/code/session_01DaohkFFf8iW69YwerBBHD8",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-24T11:24:12.111Z",
-  "lastResponseAt": "2026-12-24T14:26:49.638Z",
+  "lastResponseAt": "2026-12-24T14:38:52.344Z",
   "pricesAsOf": "2026-12-22",
   "claudeCodeTotalUsd": 19.32217360000001,
   "ownTurns": {
-    "inputTokens": 199,
+    "inputTokens": 210,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 640866,
-    "cacheReadTokens": 21315485,
-    "outputTokens": 95667,
-    "thinkingTokens": 36663,
-    "responses": 101,
-    "costUsd": 11.304161
+    "cacheWrite1hTokens": 661157,
+    "cacheReadTokens": 22547430,
+    "outputTokens": 98428,
+    "thinkingTokens": 37039,
+    "responses": 106,
+    "costUsd": 11.768142
   },
   "subagents": {
     "inputTokens": 100,
@@ -85,24 +85,24 @@
   },
   "byRate": {
     "claude-opus-5-6/standard": {
-      "inputTokens": 66318,
-      "cacheWrite5mTokens": 1102749,
-      "cacheWrite1hTokens": 640866,
-      "cacheReadTokens": 34256681,
-      "outputTokens": 189358,
-      "thinkingTokens": 70920,
-      "responses": 170,
-      "costUsd": 21.574390200000007
+      "inputTokens": 66868,
+      "cacheWrite5mTokens": 1103086,
+      "cacheWrite1hTokens": 661157,
+      "cacheReadTokens": 35728984,
+      "outputTokens": 192129,
+      "thinkingTokens": 71296,
+      "responses": 176,
+      "costUsd": 22.091494800000003
     },
     "claude-haiku-5-5/standard": {
-      "inputTokens": 7307,
+      "inputTokens": 7850,
       "cacheWrite5mTokens": 0,
       "cacheWrite1hTokens": 0,
-      "cacheReadTokens": 130862,
-      "outputTokens": 5400,
+      "cacheReadTokens": 137872,
+      "outputTokens": 5605,
       "thinkingTokens": 0,
-      "responses": 19,
-      "costUsd": 0.004739320000000001
+      "responses": 20,
+      "costUsd": 0.004966220000000001
     }
   },
   "warnings": [],
@@ -167,26 +167,26 @@
           "Read": 1
         },
         "estimatedTokens": 2075,
-        "estimatedUsd": 0.021958
+        "estimatedUsd": 0.024033000000000002
       },
       "billedUsd": null
     }
   ],
   "telemetry": {
-    "events": 189,
-    "matched": 153,
-    "matchedTableUsd": 19.936725000000006,
-    "matchedEventUsd": 19.936725000000006,
+    "events": 196,
+    "matched": 158,
+    "matchedTableUsd": 20.400706000000003,
+    "matchedEventUsd": 20.400706000000003,
     "unseen": {
       "agent_classifier": {
-        "inputTokens": 7307,
+        "inputTokens": 7850,
         "cacheWrite5mTokens": 0,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 130862,
-        "outputTokens": 5400,
+        "cacheReadTokens": 137872,
+        "outputTokens": 5605,
         "thinkingTokens": 0,
-        "responses": 19,
-        "costUsd": 0.004739320000000001
+        "responses": 20,
+        "costUsd": 0.004966220000000001
       },
       "compact": {
         "inputTokens": 58473,
@@ -199,14 +199,14 @@
         "costUsd": 0.8064439999999999
       },
       "prompt_suggestion": {
-        "inputTokens": 7546,
-        "cacheWrite5mTokens": 9983,
+        "inputTokens": 8085,
+        "cacheWrite5mTokens": 10320,
         "cacheWrite1hTokens": 0,
-        "cacheReadTokens": 3491166,
-        "outputTokens": 1147,
+        "cacheReadTokens": 3731524,
+        "outputTokens": 1157,
         "thinkingTokens": 0,
-        "responses": 14,
-        "costUsd": 0.8312212000000001
+        "responses": 15,
+        "costUsd": 0.8843448
       }
     }
   },
