@@ -168,3 +168,10 @@ While the page to try them on was being built:
 And right after:
 
 > i.e. hiding shouldn't prevent circling
+
+To the answer "they circle as before, one to a side, and only those left without
+a side of their own hide":
+
+> I don't think we should hardcode this though. "Walking to the closest square
+> that's not occupied and not in the player's line of sight" seemingly works
+> here. might be mistaken
