@@ -3,6 +3,7 @@ export {
   chosen,
   gaitOf,
   homing,
+  type Knowing,
   rollsOf,
-  type Seen,
+  type WithSeen,
 } from './model/brain';

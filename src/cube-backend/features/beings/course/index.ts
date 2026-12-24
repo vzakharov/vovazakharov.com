@@ -8,6 +8,9 @@ export {
 } from './model/course';
 export { doorsAt } from './model/doors';
 export {
+  type Amid,
+  isHomeward,
+  isHunting,
   isStill,
   isWary,
   LIFE,
@@ -49,3 +52,4 @@ export {
   headingTo,
   threaded,
 } from './model/thread';
+export { stepsFrom, wayBack, type WayIn, waysIn } from './model/ways-in';
