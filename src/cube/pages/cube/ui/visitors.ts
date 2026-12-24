@@ -9,6 +9,7 @@ import {
 import type { AtEpoch } from '@/cube/shared/lib/clock';
 import {
   type Ajar,
+  offTo,
   type Pose,
   type Room,
   roomKey,
@@ -27,7 +28,6 @@ import {
   footfall,
   keepTrack,
   MOVE_MS,
-  offTo,
   onFloor,
   standing,
   type Track,

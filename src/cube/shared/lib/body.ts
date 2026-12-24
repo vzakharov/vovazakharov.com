@@ -23,3 +23,6 @@ export const WALK_SPEED = 0.28;
 
 /** Running speed, the body's pace while it runs: 3.5 m/s on floor 1. */
 export const RUN_SPEED = 0.7;
+
+/** A revenant's pace on the hunt: a little over a walk, so walking off is no escape and running is. */
+export const HUNT_SPEED = 0.34;

@@ -3,12 +3,17 @@ import { describe, it } from 'node:test';
 import { setTimeout as pause } from 'node:timers/promises';
 
 import type { Rendering } from '@/cube/shared/lib/rendering';
-import { arrivedOn, planted, settingOf, traits } from '@/cube/entities/world';
+import {
+  arrivedOn,
+  planted,
+  plantedWord,
+  settingOf,
+  traits,
+} from '@/cube/entities/world';
 import { phoneIn } from '@/cube/features/happenings';
 import { plantedWalls, standingAt } from '@/cube/features/player';
 import { callFor } from '@/cube/features/voice';
 
-import { plantedWord } from '../lib/planted-word';
 import { telephone } from './telephone';
 
 const rolled = traits(planted.seed);

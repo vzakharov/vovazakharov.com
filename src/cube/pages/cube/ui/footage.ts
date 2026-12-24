@@ -1,6 +1,6 @@
 import { roll, rollWith } from '@/dice/shared/roll';
 
-import { plantedWord } from '../lib/planted-word';
+import { plantedWord } from '@/cube/entities/world';
 
 /** How much a camera sees from top to bottom, in radians: more than an eye does. */
 export const CCTV_FOV = (84 * Math.PI) / 180;

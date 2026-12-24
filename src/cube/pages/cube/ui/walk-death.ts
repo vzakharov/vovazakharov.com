@@ -2,6 +2,7 @@ import type { Death } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
 import {
   type Altered,
+  offTo,
   type Pose,
   type Posed,
   type Room,
@@ -22,7 +23,7 @@ import {
 import { risenFrom } from '../lib/rising';
 import type { Start } from '../lib/start';
 import { stillAsked } from '../lib/still-asked';
-import { type Caught, offTo } from '../lib/visitors';
+import type { Caught } from '../lib/visitors';
 import type { Known } from './cube-mesh';
 import type { Moving } from './cube-scene-contract';
 import type { World } from './world';

@@ -15,6 +15,8 @@ import { themeOf } from '@/cube/entities/theme';
 import {
   type EyeRaised,
   type GroundPose,
+  offTo,
+  plantedWord,
   type Pose,
   type Room,
   roomAt,
@@ -32,7 +34,6 @@ import { WALK_STRIDE } from '@/cube/features/player';
 import type { Gaited, Living, SoundCue } from '@/cube/features/sound';
 
 import { heardAt } from './earshot';
-import { plantedWord } from './planted-word';
 import { EARSHOT } from './watching';
 
 /** Interpolate over one send interval. Steps and room changes go out immediately. */
@@ -226,15 +227,6 @@ export function keepTrack(
 
 /** Where a player is, whoever's eye it is. */
 export type Whoever = Spotted & EyeRaised;
-
-/** From one spot of a floor to another, in room sides east and south. */
-export const offTo = (
-  from: Spotted,
-  to: Spotted,
-): readonly [number, number] => [
-  Number(to.x - from.x) + to.u - from.u,
-  Number(to.y - from.y) + to.v - from.v,
-];
 
 /** How far off a being keeps its eyes on a player, in room sides. */
 const NOTICES = 4;

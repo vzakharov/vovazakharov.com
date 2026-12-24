@@ -2,6 +2,7 @@ import type { Seeded } from '@/kernel/shared/typings';
 
 import { type Being, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 import type { Sound, WithFooting } from '@/cube/shared/lib/acoustics';
+import { HUNT_SPEED } from '@/cube/shared/lib/body';
 import type { HeardBeing, HeardShower, Reach } from '@/cube/features/sound';
 
 import { type BodyScene, EPOCH } from './body-mix';
@@ -45,7 +46,6 @@ const showering = (from: Reach, taken: boolean): HeardShower => ({
 });
 
 const RUNS = 1.1;
-const HUNTS = 0.34;
 
 /** A mannequin running round and round a room, `off` room sides away. */
 const circling = (t: number, sidesOff: number, walls: number): Reach =>
@@ -141,7 +141,7 @@ export const BODY_SCENES: Record<string, BodyScene> = {
     seconds: 13,
     room: CARPETED,
     at: (t) => {
-      const sidesOff = Math.max(0.35, 3.4 - HUNTS * t);
+      const sidesOff = Math.max(0.35, 3.4 - HUNT_SPEED * t);
       const lunged = 9;
       return {
         beings:
@@ -155,7 +155,7 @@ export const BODY_SCENES: Record<string, BodyScene> = {
                     0.86 * sidesOff,
                     sidesOff > 1.6 ? 1 : 0,
                   ),
-                  HUNTS * t,
+                  HUNT_SPEED * t,
                   { footing: 'carpet' },
                 ),
               ],

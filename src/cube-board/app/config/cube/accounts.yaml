@@ -52,7 +52,7 @@ items:
     updated: [2026-12-23T15:12:01.000Z, agent:cube]
     box: [11708, 6520, 380, yellow]
     icon: 📦
-    text: 'Shelved: paying through Polar. The plan waits in docs/cube-payments/. Before it comes the public ledger, a nightly copy of who owns what, by ID and never by name'
+    text: 'Shelved: paying through Polar. The plan waits in docs/cube-payments/. The public ledger it needed is here: a nightly copy of who owns what, by ID and never by name'
   - id: a-together
     type: sticky
     updated: [2026-12-17T13:08:58.000Z, agent:cube]

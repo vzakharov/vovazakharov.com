@@ -312,7 +312,7 @@ function steamed(room: Room, joints: Joints, age: number, seconds: number) {
       room,
       plus(neck, times(UP, 0.06 * tall)),
       { rises: 0.3 * tall, drifts: 0.2 * tall, swells: 0.05 * tall },
-      { count: 3, lasts: 2.2, first: 16 },
+      { atOnce: 3, goneIn: 2.2, first: 16 },
       seconds,
     ),
   ];

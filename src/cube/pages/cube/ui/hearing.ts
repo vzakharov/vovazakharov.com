@@ -6,6 +6,7 @@ import { clockAt } from '@/cube/shared/lib/clock';
 import { themeOf } from '@/cube/entities/theme';
 import {
   isOutside,
+  plantedWord,
   type Pose,
   type Room,
   roomKey,
@@ -34,7 +35,6 @@ import {
 
 import { beingsHeard, showersNear } from '../lib/bodies-near';
 import { FIRST_ROOM } from '../lib/eye-room';
-import { plantedWord } from '../lib/planted-word';
 import type { Body } from '../lib/visitors';
 import { rolledTraits } from './cube-mesh';
 import type { Heard } from './going-on';

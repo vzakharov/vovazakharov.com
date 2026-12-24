@@ -12,7 +12,12 @@
 import path from 'node:path';
 
 import type { Being } from '@/cube/shared/backend-protocol';
-import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
+import {
+  EYE_HEIGHT,
+  HUNT_SPEED,
+  RUN_SPEED,
+  WALK_SPEED,
+} from '@/cube/shared/lib/body';
 import type { Pose, Room, Setting, Vec3 } from '@/cube/entities/world';
 import {
   firelightOf,
@@ -135,7 +140,7 @@ function staged(
 }
 
 const RUN: Gait = { footfalls: 0.7, swiftness: RUN_SPEED };
-const HUNT: Gait = { footfalls: 0.1, swiftness: 0.34 };
+const HUNT: Gait = { footfalls: 0.1, swiftness: HUNT_SPEED };
 const SIDE = { away: 0.02, aside: 0.46 } as const;
 const [SERVICE, GARAGE, ATTIC] = [6, 7, 43];
 

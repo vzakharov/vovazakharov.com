@@ -2,7 +2,7 @@ import type { Vec3 } from '@/gpu/shared/view';
 
 import { ROOM_HEIGHT } from '@/cube/shared/lib/room-shape';
 
-import type { Pose } from './pose';
+import type { Pose, Spotted } from './pose';
 import type { Room } from './room';
 
 /** A room's side in the eye's frame, in the eye room's sides. */
@@ -38,6 +38,15 @@ export function footprint(eye: Room, room: Room): Footprint {
     roomSide: Number(k),
   };
 }
+
+/** From one spot of a floor to another, in room sides east and south. */
+export const offTo = (
+  from: Spotted,
+  to: Spotted,
+): readonly [east: number, south: number] => [
+  Number(to.x - from.x) + to.u - from.u,
+  Number(to.y - from.y) + to.v - from.v,
+];
 
 /** Floor `m`'s slab height in the frame of an eye on floor `n`. */
 export const slabHeight = (n: number, m: number): number =>

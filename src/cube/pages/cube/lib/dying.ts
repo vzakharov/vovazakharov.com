@@ -10,6 +10,7 @@ import { shortTurn } from '@/cube/shared/lib/turn';
 import {
   type Altered,
   type InRoom,
+  offTo,
   type Pose,
   type Posed,
   type Room,
@@ -19,7 +20,7 @@ import {
 } from '@/cube/entities/world';
 import { IDLING, type Someone } from '@/cube/features/happenings';
 
-import { type Caught, offTo, seedOf } from './visitors';
+import { type Caught, seedOf } from './visitors';
 
 /** The end of the scene of a death, in seconds from when the mouth is at the eye. */
 export const DYING = {

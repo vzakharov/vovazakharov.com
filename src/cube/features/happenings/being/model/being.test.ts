@@ -6,6 +6,7 @@ import {
   CLEANS_FOR,
   POSES_FOR,
 } from '@/cube/shared/backend-protocol';
+import { HUNT_SPEED, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import {
   maze,
   mazeDoored,
@@ -230,12 +231,12 @@ describe('a being', () => {
           ),
         ),
       );
-    for (const speed of [0, 0.1, 0.28, 0.34]) {
+    for (const speed of [0, 0.1, WALK_SPEED, HUNT_SPEED]) {
       for (const low of lowest(speed)) {
         assert.ok(Math.abs(low) < 1e-6, `${low} at ${speed}`);
       }
     }
-    const running = lowest(0.7);
+    const running = lowest(RUN_SPEED);
     assert.ok(Math.min(...running) > -1e-6);
     assert.ok(Math.max(...running) > 0.01);
   });

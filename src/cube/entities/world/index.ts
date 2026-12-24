@@ -47,6 +47,7 @@ export {
   DROP,
   type Eastward,
   eyeInFrame,
+  offTo,
   type Placed,
   placed,
 } from './model/frame';
@@ -90,7 +91,7 @@ export {
 } from './model/mount';
 export { PILL_RADIUS, pillQuads } from './model/pill';
 export { plant } from './model/plant';
-export { planted } from './model/planted';
+export { planted, plantedWord } from './model/planted';
 export { type Plaque, plaqueQuads, plaquesSeen } from './model/plaque';
 export {
   type Beyond,

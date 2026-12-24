@@ -248,7 +248,7 @@ const steam = (room: Room, foot: Vec3, age: number): Quad[] =>
     room,
     plus(foot, [0, 0.06, 0]),
     { rises: 0.3, drifts: 0.09, swells: 0.026 },
-    { count: 6, lasts: 3.6 },
+    { atOnce: 6, goneIn: 3.6 },
     age,
   );
 

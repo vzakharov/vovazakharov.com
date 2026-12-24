@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { RUN_SPEED } from '@/cube/shared/lib/body';
-import { type Pose, UNALTERED } from '@/cube/entities/world';
+import { offTo, type Pose, UNALTERED } from '@/cube/entities/world';
 import type { Someone } from '@/cube/features/happenings';
 
 import {
@@ -15,7 +15,6 @@ import {
   killerOf,
   stagedDeath,
 } from './dying';
-import { offTo } from './visitors';
 
 const AT = { room: '9/4/4', v: 0.5, eyeAbove: 0.32, scale: 1, yaw: 0 };
 const death = (u: number, off: number, v = 0.5) => ({

@@ -38,8 +38,8 @@ const SHAPES = Array.from({ length: PUFFS }, (_, nth) => {
 /** How a puff goes: how high it rises, how far it drifts and how big it grows, in room sides. */
 export type Puffing = { rises: number; drifts: number; swells: number };
 
-/** `count` wisps in the air at once, each gone in `lasts` seconds and followed by another, their shapes counted on from `first`. */
-type Wisping = { count: number; lasts: number; first?: number };
+/** The wisps in the air at once, the seconds each is gone in, and the shape the first takes. */
+type Wisping = { atOnce: number; goneIn: number; first?: number };
 
 /**
  * A puff of steam from `at`, `share` of the way through its life: a folded
@@ -88,18 +88,18 @@ export const wisps = (
   room: Room,
   at: Vec3,
   puffing: Puffing,
-  { count, lasts, first = 0 }: Wisping,
+  { atOnce, goneIn, first = 0 }: Wisping,
   seconds: number,
 ): Quad[] =>
-  Array.from({ length: count }, (_, wisp) => {
-    const turn = seconds / lasts + wisp / count;
+  Array.from({ length: atOnce }, (_, wisp) => {
+    const turn = seconds / goneIn + wisp / atOnce;
     const life = Math.floor(turn);
     return puff(
       room,
       at,
       puffing,
-      first + wisp + count * life,
+      first + wisp + atOnce * life,
       turn - life,
-      lasts,
+      goneIn,
     );
   }).flat();

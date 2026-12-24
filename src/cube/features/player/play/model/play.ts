@@ -4,6 +4,7 @@ import {
   arrivedOn,
   DEEPEST_FLOOR,
   descend,
+  offTo,
   type Pose,
 } from '@/cube/entities/world';
 
@@ -137,11 +138,7 @@ function fall(
 }
 
 /** How far `to` is from `from`, in `from`'s room sides, across rooms. */
-const walked = (from: Pose, to: Pose): number =>
-  Math.hypot(
-    Number(to.x - from.x) + to.u - from.u,
-    Number(to.y - from.y) + to.v - from.v,
-  );
+const walked = (from: Pose, to: Pose): number => Math.hypot(...offTo(from, to));
 
 /** A body on its feet `dt` seconds on: walking, its footfalls, a hop into a hole. */
 function walk(

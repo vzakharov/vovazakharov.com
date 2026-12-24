@@ -2,14 +2,14 @@ import type { Angled } from '@/kernel/shared/typings';
 
 import { scaled as times, type Vec3 } from '@/gpu/shared/view';
 
-import { pathHash, roll, rollWith } from '@/dice/shared/roll';
+import { roll, rollWith } from '@/dice/shared/roll';
 
 import { DOORWAY_CUT } from '@/cube/shared/cube-boundary';
 import { METRE, WALL_HALF } from '@/cube/shared/lib/room-shape';
 import type { Surface } from '@/cube/shared/lib/surface';
 
 import { maze } from './maze';
-import { planted } from './planted';
+import { planted, plantedWord } from './planted';
 import { familyOf, portalAt } from './portals';
 import { plus, type Quad } from './quad';
 import { type DoorWall, leaning, solid, wallFrame } from './wall-frame';
@@ -65,7 +65,7 @@ const Looks = roll.struct({
   ),
 });
 
-const looks = rollWith(Looks, pathHash(planted.seed));
+const looks = rollWith(Looks, plantedWord);
 
 const rolled = maze(planted.seed);
 

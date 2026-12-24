@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { HUNT_SPEED } from '@/cube/shared/lib/body';
+
 import { cutoffAt, hushAt, LAWS, levelAt, type Reach } from './reach';
 
 const at = (sidesOff: number, walls = 0): Reach => ({
@@ -33,11 +35,10 @@ describe('levelAt', () => {
   });
 
   it('gives whoever stands still some seconds of a revenant’s steps', () => {
-    const HUNTS = 0.34;
     const heardFrom = [2.4, 2.2, 2, 1.8].find(
       (sidesOff) => levelAt(LAWS.hunting, at(sidesOff)) > 0.005,
     );
-    assert.ok((heardFrom ?? 0) / HUNTS > 5);
+    assert.ok((heardFrom ?? 0) / HUNT_SPEED > 5);
   });
 });
 

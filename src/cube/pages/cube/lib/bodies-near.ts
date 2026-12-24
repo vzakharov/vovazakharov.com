@@ -1,5 +1,6 @@
 import { themeOf } from '@/cube/entities/theme';
 import {
+  plantedWord,
   type Pose,
   type Room,
   roomKey,
@@ -11,7 +12,6 @@ import { EYE_HEIGHT, plantedWalls } from '@/cube/features/player';
 import type { HeardBeing, HeardShower } from '@/cube/features/sound';
 
 import { reachOf } from './earshot';
-import { plantedWord } from './planted-word';
 import { type Body, seedOf } from './visitors';
 import { around } from './watching';
 
