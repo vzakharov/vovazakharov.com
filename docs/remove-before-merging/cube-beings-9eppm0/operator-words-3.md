@@ -17,3 +17,8 @@ To the welcome session, on one tax for arrivals and trips:
 
 So a trip out of the menu still answers "short" to one who cannot pay it. He
 also picked the first of the six welcome labels there.
+
+> btw, let's make "sign up bonus" 400 not 100, and the max 400 not 500 too, so
+> that (a) you have more money to play around with once you sign up (buy a room,
+> lit up a couple poor souls), while (b) it's not enough to buy you a room on
+> floor 9 (477) without ever topping up with real money.
