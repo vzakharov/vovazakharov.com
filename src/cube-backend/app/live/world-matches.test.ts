@@ -8,6 +8,7 @@ import {
 import {
   fineOf,
   type Left,
+  matchboxPriceOf,
   matchesPriceOf,
   PORTALS,
   type Room,
@@ -42,7 +43,7 @@ const LOOSE = '20/4/3';
 const takeLoose = { do: 'take', room: LOOSE } as const;
 
 describe('taking a find', () => {
-  it('gives a matchbox to the first of two, each match in it paid for', async () => {
+  it('gives a matchbox to the first of two, for the price of it and its matches', async () => {
     const { signedIn } = standing();
     const [anna, boris] = [await signedIn(ANNA), await signedIn(BORIS)];
     await anna.stand(DEEP);
@@ -50,7 +51,7 @@ describe('taking a find', () => {
     const answers = await Promise.all([anna.ask(take), boris.ask(take)]);
     assert.deepEqual(new Set(answers), new Set(['nothing-there', null]));
     const [taker, other] = answers[0] === null ? [anna, boris] : [boris, anna];
-    assert.equal(taker.balance(), FIRST_GIFT - matchesPriceOf(20, 2));
+    assert.equal(taker.balance(), FIRST_GIFT - matchboxPriceOf(20, 2));
     assert.deepEqual(taker.matchboxes(), [{ room: BOX, matches: 2 }]);
     assert.equal(other.balance(), FIRST_GIFT);
     assert.equal(await taker.ask({ ...take, room: LOOSE }), null);
@@ -105,10 +106,10 @@ describe('taking a find', () => {
     const anna = await signedIn(ANNA);
     const dear: Room = { n: 6, x: 3n, y: 3n };
     await anna.stand(dear);
-    assert.ok(matchesPriceOf(6, 2) > FIRST_GIFT);
+    assert.ok(matchboxPriceOf(6, 2) > FIRST_GIFT);
     assert.equal(await anna.ask({ ...take, room: '6/3/3' }), 'short');
     assert.deepEqual(anna.matchboxes(), []);
-    await anna.ask({ do: 'free', count: matchesPriceOf(6, 2) });
+    await anna.ask({ do: 'free', count: matchboxPriceOf(6, 2) });
     assert.equal(await anna.ask({ ...take, room: '6/3/3' }), null);
   });
 });
@@ -222,7 +223,7 @@ describe('setting a mannequin alight', () => {
     assert.equal(await anna.ask(light), null);
     assert.equal(
       anna.balance(),
-      FIRST_GIFT - matchesPriceOf(20, 2) - fineOf(20),
+      FIRST_GIFT - matchboxPriceOf(20, 2) - fineOf(20),
     );
     const [lit] = ignited;
     assert.ok(lit !== undefined);
@@ -242,7 +243,11 @@ describe('setting a mannequin alight', () => {
       });
     };
     stands();
-    const anna = await ownerOf(world, ANNA, 1 + 2 * fineOf(20));
+    const anna = await ownerOf(
+      world,
+      ANNA,
+      matchboxPriceOf(20, 1) + 2 * fineOf(20),
+    );
     await anna.stand(room);
     await anna.ask(take);
     await anna.ask(strike);

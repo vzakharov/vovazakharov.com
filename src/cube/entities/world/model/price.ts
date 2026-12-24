@@ -25,6 +25,13 @@ export const appreciated = (base: number, n: number): number =>
   charming(Math.max(base, (base * FLOOR_TWO_TIMES) / PER_FLOOR ** (n - 2)));
 
 const MATCH_PRICE = 1;
+
+/**
+ * How many matches a matchbox costs by itself: about as many loose ones lie in
+ * the world to every box.
+ */
+const BOX_IN_MATCHES = 6;
+
 const LIGHTING_FINE = 50;
 
 const TAX = 20;
@@ -43,9 +50,13 @@ export const TELEPORT_TAX = { anywhere: TAX, home: TAX / 2 } as const;
  */
 export const RESURRECTION_TAX = 50;
 
-/** What taking `count` matches on floor `n` costs, in whole cubles; a matchbox they come in is free. */
+/** What taking `count` loose matches on floor `n` costs, in whole cubles. */
 export const matchesPriceOf = (n: number, count: number): number =>
   count * appreciated(MATCH_PRICE, n);
+
+/** What taking a matchbox on floor `n` costs with `count` matches in it, in whole cubles. */
+export const matchboxPriceOf = (n: number, count: number): number =>
+  matchesPriceOf(n, BOX_IN_MATCHES + count);
 
 /** What setting a mannequin alight on floor `n` costs, in whole cubles. */
 export const fineOf = (n: number): number => appreciated(LIGHTING_FINE, n);

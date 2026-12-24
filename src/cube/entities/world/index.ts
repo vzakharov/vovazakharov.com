@@ -109,6 +109,7 @@ export type {
 } from './model/pose';
 export {
   fineOf,
+  matchboxPriceOf,
   matchesPriceOf,
   RESURRECTION_TAX,
   TELEPORT_TAX,

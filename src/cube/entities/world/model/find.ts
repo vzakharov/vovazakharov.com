@@ -1,8 +1,8 @@
 import { type Matchbox, MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 
 import type { Lying } from './pose';
-import { matchesPriceOf } from './price';
-import { roomKey } from './room';
+import { matchboxPriceOf, matchesPriceOf } from './price';
+import { type InRoomOf, roomKey } from './room';
 
 /**
  * What lies there for the taking: a `matchbox` with `matches` in it, or as many
@@ -18,9 +18,15 @@ export type Left = {
 /** What was `Left` for the taking, where it lies. */
 export type Find = Lying & Left;
 
-/** What taking `count` matches of a find costs, in whole cubles. */
-export const chargeFor = ({ room, isWelcome }: Find, count: number): number =>
-  isWelcome === true ? 0 : matchesPriceOf(room.n, count);
+/** What taking `count` matches of a find costs, with the matchbox they come in, in whole cubles. */
+export function chargeFor(
+  { room, as, isWelcome }: InRoomOf & Left,
+  count: number,
+): number {
+  if (isWelcome === true) return 0;
+  const priceOf = as === 'matchbox' ? matchboxPriceOf : matchesPriceOf;
+  return priceOf(room.n, count);
+}
 
 /** A player's matchboxes once a find is in them, and the matches they `gained`. */
 type Pocketed = { matchboxes: Matchbox[]; gained: number };

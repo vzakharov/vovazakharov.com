@@ -2,9 +2,15 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { Asked } from '@/cube/shared/backend-protocol';
-import { priceOf, RESURRECTION_TAX, type Room } from '@/cube/entities/world';
+import {
+  matchboxPriceOf,
+  priceOf,
+  RESURRECTION_TAX,
+  type Room,
+} from '@/cube/entities/world';
 
 import {
+  BOX_OF_TWO,
   FIRST_GIFT,
   idOf,
   LOT,
@@ -162,13 +168,14 @@ describe('the day’s gift', () => {
   it('leaves nobody with more than 400', async () => {
     const world = standing();
     const { signedIn, clock } = world;
-    const anna = await ownerOf(world, ANNA, 301);
+    const box = matchboxPriceOf(DEEP.n, BOX_OF_TWO.matches);
+    const anna = await ownerOf(world, ANNA, 300 + box);
     clock.now += DAY;
-    assert.equal((await signedIn(ANNA)).balance(), 301);
+    assert.equal((await signedIn(ANNA)).balance(), 300 + box);
     await anna.stand(DEEP);
     await anna.ask(take);
     clock.now += DAY;
-    assert.equal((await signedIn(ANNA)).balance(), 399);
+    assert.equal((await signedIn(ANNA)).balance(), 400);
   });
 });
 

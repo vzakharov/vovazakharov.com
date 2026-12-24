@@ -3,11 +3,11 @@
  * worker made of a blob has none where the frame is of an opaque origin.
  */
 import {
+  chargeFor,
   decodeAddress,
   encodeAddress,
   fineOf,
   holesOf,
-  matchesPriceOf,
   planted,
   roomKey,
 } from '@/cube/entities/world';
@@ -33,7 +33,7 @@ export async function openable(fits: readonly Fit[]): Promise<Found | null> {
       fell: 1,
       at: stance,
     }),
-    cubles: matchesPriceOf(room.n, matches) + fineOf(room.n),
+    cubles: chargeFor(best, matches) + fineOf(room.n),
   };
 }
 

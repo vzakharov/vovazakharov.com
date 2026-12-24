@@ -23,6 +23,7 @@ import { MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 import {
   type Find,
   fineOf,
+  matchboxPriceOf,
   matchesPriceOf,
   roomKey,
   type Vec3,
@@ -91,7 +92,7 @@ async function lying({ shoot, prompt }: CubePage): Promise<void> {
     );
     await prompt({
       line: { says: 'take' },
-      tag: { on: 'matchbox', price: matchesPriceOf(n, box.matches) },
+      tag: { on: 'matchbox', price: matchboxPriceOf(n, box.matches) },
     });
     await shoot(frame(`lying-${what}.jpg`), eyeOn(box.room, box.at, 0.15, 0.2));
     const { room, at } = findOn('matches', n, up);

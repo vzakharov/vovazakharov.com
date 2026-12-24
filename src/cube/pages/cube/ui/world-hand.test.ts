@@ -6,6 +6,7 @@ import {
   arrivedOn,
   type Find,
   fineOf,
+  matchboxPriceOf,
   matchesPriceOf,
   roomKey,
   type Vec3,
@@ -20,7 +21,7 @@ import { worldHand } from './world-hand';
 const ROOM = { n: 1, x: 0n, y: 0n };
 
 /** More than any find of floor 1 costs. */
-const RICH = 10 * matchesPriceOf(1, 1);
+const RICH = 10 * matchboxPriceOf(1, 1);
 
 const PLAYER = standingAt(arrivedOn(1));
 
@@ -84,10 +85,10 @@ describe('worldHand by a matchbox', () => {
   });
 
   it('lets a press through that the purse runs to, and says it of no other', () => {
-    const rich = atMatches(holding(matchesPriceOf(1, 2)));
+    const rich = atMatches(holding(matchboxPriceOf(1, 2)));
     assert.deepEqual(rich.line(), { says: 'take' });
     assert.equal(rich.press(), true);
-    const poor = atMatches(holding(matchesPriceOf(1, 2) - 1));
+    const poor = atMatches(holding(matchboxPriceOf(1, 2) - 1));
     assert.deepEqual(poor.line(), { says: 'short' });
     assert.equal(poor.press(), false);
     assert.equal(rich.asked() + poor.asked(), 0);

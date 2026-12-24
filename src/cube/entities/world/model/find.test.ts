@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { MATCHBOX_HOLDS } from '@/cube/shared/backend-protocol';
 
-import { type Find, pocketed } from './find';
+import { chargeFor, type Find, pocketed } from './find';
 
 const loose = (matches: number): Find => ({
   room: { n: 9, x: 1n, y: 2n },
@@ -13,6 +13,15 @@ const loose = (matches: number): Find => ({
   matches,
 });
 const box = (room: string, matches: number) => ({ room, matches });
+
+describe('chargeFor', () => {
+  it('takes six matches more for a matchbox than for as many loose ones', () => {
+    assert.equal(chargeFor(loose(4), 4), 5 * 4);
+    const find: Find = { ...loose(4), as: 'matchbox' };
+    assert.equal(chargeFor(find, 4), 5 * (6 + 4));
+    assert.equal(chargeFor({ ...find, isWelcome: true }, 4), 0);
+  });
+});
 
 describe('pocketed', () => {
   it('has a matchbox join the others last, known by its room', () => {
