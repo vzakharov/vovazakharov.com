@@ -29,3 +29,7 @@ While the rename was being checked:
 > over its scale) map scale overlays ammo
 
 > let's make numeric room ids until 9999, and dahnencoded ones afterwards
+
+> (a picture of an ice rink's room, a piece of its corner under the ceiling
+> hanging loose before a door) what is this? some kind of a happening or a bug?
+> :)
