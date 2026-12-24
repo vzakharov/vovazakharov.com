@@ -5,25 +5,25 @@
   "nowhere": "This address leads nowhere in the cube.",
   "ways": {
     "wake": "Press any key",
-    "climb": "Press E to climb the ladder",
+    "climb": "Press {E} to climb the ladder",
     "gone": "The ladder is gone",
-    "run": "Hold Shift to run, double-tap to keep running",
-    "answer": "Press E to pick up the phone",
-    "hang-up": "Press E to hang up",
+    "run": "Hold {Shift} to run, double-tap to keep running",
+    "answer": "Press {E} to pick up the phone",
+    "hang-up": "Press {E} to hang up",
     "quality-high": "Quality: high",
     "quality-medium": "Quality: medium",
     "quality-low": "Quality: low"
   },
   "pill": {
-    "take": "Press E to take the pill",
+    "take": "Press {E} to take the pill",
     "ask": "Press {yes} to swallow, {no} to put down"
   },
   "matches": {
-    "take": "Press E to take it",
-    "strike": "Press Space to light a match, V to look at the box, {away} to put it away",
-    "strikeOnly": "Press Space to light a match, V to look at the box",
+    "take": "Press {E} to take it",
+    "strike": "Press {Space} to light a match, {V} to look at the box, {away} to put it away",
+    "strikeOnly": "Press {Space} to light a match, {V} to look at the box",
     "burn": "Press {away} to throw it away",
-    "light": "Press Space to set on fire",
+    "light": "Press {Space} to set on fire",
     "short": "More than you have",
     "sin": "+ 1 sin",
     "tags": {
@@ -52,7 +52,7 @@
     "close": "Close"
   },
   "door": {
-    "open": "Press E to open the door"
+    "open": "Press {E} to open the door"
   },
   "tapped": {
     "ways": {
@@ -123,9 +123,9 @@
     "called": "Room {room}",
     "owned": "Property of",
     "cubles": "cubles",
-    "hint": "Press E to see the offer",
-    "hintYours": "Press E to see your room",
-    "hintTheirs": "Press E to read the sign",
+    "hint": "Press {E} to see the offer",
+    "hintYours": "Press {E} to see your room",
+    "hintTheirs": "Press {E} to read the sign",
     "title": "Room {room} on floor {floor}",
     "titleYours": "Your room {room} on floor {floor}",
     "price": "Price: {price}",

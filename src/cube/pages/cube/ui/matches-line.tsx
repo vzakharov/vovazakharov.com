@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 
-import { fillSlots } from '@/kernel/shared/i18n';
 import { cx } from '@/kernel/shared/lib/class-names';
 
 import type COPY from '../config/messages/en.json';
 import type { Line, PuttingAway, Tagged } from '../lib/matches-prompt';
 import classes from './cube.module.scss';
 import { Cubles, type WithCubles } from './cubles-mark';
+import { keyed } from './keyed';
 
 /** The lines about matches, why the world refuses, and what being done with a match goes by. */
 export type MatchesCopy = (typeof COPY)['matches'] & {
@@ -22,10 +22,12 @@ export function matchesLine(
   away: (name: string) => ReactNode,
 ): ReactNode {
   if (line.says === 'refused') return copy.refused[line.why];
-  if (line.says !== 'strike' && line.says !== 'burn') return copy[line.says];
+  if (line.says !== 'strike' && line.says !== 'burn')
+    return keyed(copy[line.says]);
   const name = copy.away?.[line.says] ?? line.key;
-  if (name === null) return line.says === 'strike' ? copy.strikeOnly : null;
-  return fillSlots(copy[line.says], { away: away(name) });
+  if (name === null)
+    return line.says === 'strike' ? keyed(copy.strikeOnly) : null;
+  return keyed(copy[line.says], { away: away(name) });
 }
 
 type PriceTagProps = WithCubles &

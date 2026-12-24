@@ -14,6 +14,7 @@ $narrow: 760px;
   font:
     15px / 1.5 system-ui,
     sans-serif;
+  text-align: start;
 
   &::backdrop {
     background: none;
@@ -63,10 +64,14 @@ $narrow: 760px;
   }
 }
 
+// The picture, whose shape is fixed, as wide as leaves room for the way below
+// it, and the list the rest.
 .load {
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+  grid-template-columns:
+    minmax(250px, 1fr)
+    minmax(0, calc((100dvh - 250px) * 1.6));
   gap: 24px;
   min-height: 0;
 
@@ -139,16 +144,12 @@ $narrow: 760px;
   }
 }
 
-// As wide as leaves its picture, whose shape is fixed, room for the way below.
 .shown {
-  width: min(100%, (100dvh - 250px) * 1.6);
-
   @media (width <= #{$narrow}) {
     position: sticky;
     z-index: 1;
     top: 0;
     order: -1;
-    width: 100%;
     padding-bottom: 12px;
     background: rgb(4 5 9 / 100%);
   }

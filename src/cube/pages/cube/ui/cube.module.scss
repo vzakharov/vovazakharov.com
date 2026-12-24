@@ -181,20 +181,34 @@
   color: #ff8d4a;
 }
 
-// A key the hint names, pressable on a screen with no keyboard: the one
-// thing in the hint that takes a pointer.
-.key {
+// A key the hint names, drawn as one.
+%keycap {
   margin: 0 4px;
-  padding: 6px 14px;
+  padding: 3px 10px;
   border: 1px solid rgb(255 255 255 / 70%);
   border-radius: 4px;
   background: rgb(0 0 0 / 35%);
   color: inherit;
   font: inherit;
   text-shadow: inherit;
+}
+
+.keycap {
+  @extend %keycap;
+}
+
+// The same, pressable, on a screen with no keyboard above all: the one thing
+// in the hint that takes a pointer.
+.key {
+  @extend %keycap;
+
   cursor: pointer;
   pointer-events: auto;
   touch-action: manipulation;
+
+  @media (hover: none) {
+    padding: 6px 14px;
+  }
 }
 
 // A line gone by itself: the day's cubles, or where a death has left the player.

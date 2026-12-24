@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { fillSlots } from '@/kernel/shared/i18n';
 import { cx } from '@/kernel/shared/lib/class-names';
-import type { WithChildren } from '@/kernel/shared/typings';
 
 import type { Said } from '@/cube/features/player';
 
@@ -10,12 +8,12 @@ import type { MatchesPrompt } from '../lib/matches-prompt';
 import type { WithTax } from '../lib/told';
 import classes from './cube.module.scss';
 import type { WithCubles } from './cubles-mark';
+import { keyed } from './keyed';
 import { type MatchesCopy, matchesLine, PriceTag } from './matches-line';
 import type { PillCopy, PillPrompt } from './pill-prompt';
 
 type HintProps = WithCubles &
-  WithTax &
-  WithChildren & {
+  WithTax & {
     /** What there is to show of matches, null where there is nothing. */
     prompt: MatchesPrompt | null;
     /** Hears that the tag of the `tax` has been up its while. */
@@ -29,6 +27,7 @@ type HintProps = WithCubles &
     onAnswer: (said: Said) => void;
     /** Hears that the player is done with the matchbox in their hands. */
     onAway: () => void;
+    children: string;
   };
 
 /**
@@ -61,12 +60,12 @@ export function Hint({
     });
   const told = (): ReactNode => {
     if (pill === 'ask') {
-      return fillSlots(copy.pill.ask, { yes: answer('yes'), no: answer('no') });
+      return keyed(copy.pill.ask, { yes: answer('yes'), no: answer('no') });
     }
     if (line !== null) {
       return matchesLine(line, copy.matches, (name) => key(name, onAway));
     }
-    return pill === null ? children : copy.pill[pill];
+    return keyed(pill === null ? children : copy.pill[pill]);
   };
   return (
     <>

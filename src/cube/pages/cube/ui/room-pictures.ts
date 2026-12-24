@@ -172,9 +172,12 @@ export async function openRoomPictures({
     picture.drawn = search.near(pose) === undefined ? 'early' : 'whole';
   };
 
-  const isDue = ({ pose, isLive, isInView, drawn }: Picture): boolean => {
+  const isDue = (picture: Picture): boolean => {
+    const { canvas, pose, isLive, isInView, drawn } = picture;
     if (!isInView) return false;
     if (drawn === 'not' || (isLive && !still.matches)) return true;
+    // The page has been zoomed since.
+    if (canvas.width !== pixelsOf(canvas).width) return true;
     return drawn === 'early' && search.near(pose) !== undefined;
   };
 
