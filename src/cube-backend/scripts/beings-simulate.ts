@@ -8,36 +8,49 @@
  * late they were at its doors, each leading elsewhere once its minute is over.
  *
  *   pnpm beings:simulate [--floors 6,13,20,30,45,60] [--each 10] [--days 3]
- *                    [--as offline,stands,walks,runs,owns] [--seed 0] [--dry] [--trace]
+ *                    [--pack 1,3,5,10] [--as offline,stands,walks,runs,owns] [--seed 0] [--dry] [--trace]
  *
  * One who `owns` the room they lit it in stays there till a minute after it
  * stands outside, then strikes a match and walks out: no death may come before,
  * and the seconds from the strike to it are told.
+ *
+ * With `--pack 1,3,5,10`, that many are lit at once by one player instead, who
+ * stands, or stands in a room of theirs, till all stand by, strikes a match and
+ * then walks off: `lib/pack-simulated.ts` says what is told of them.
  *
  * `--dry` stops at the water; `--trace` prints every course set out on.
  */
 import { parseArgs } from 'node:util';
 
 import { type Location, MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
-import { EYE_HEIGHT, RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
+import { RUN_SPEED, WALK_SPEED } from '@/cube/shared/lib/body';
 import {
   type Facing,
   farSideOf,
-  maze,
-  mazeDoored,
-  opens,
-  planted,
   PORTALS,
   type Room,
   roomAt,
   roomKey,
-  stepped,
-  STEPS,
 } from '@/cube/entities/world';
-import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
 import { Rooms } from '@/cube-backend/entities/presence';
-import { beingsOf, type Life, sensed } from '@/cube-backend/features/beings';
+import { beingsOf, type Life } from '@/cube-backend/features/beings';
+
+import { packed } from './lib/pack-simulated';
+import {
+  anyRoom,
+  BEGINS,
+  between,
+  chances,
+  DAY,
+  idle,
+  middle,
+  said,
+  senses,
+  standsIn,
+  strolled,
+  TOLD_MS,
+} from './lib/simulated';
 
 const PLAYERS = ['offline', 'stands', 'walks', 'runs', 'owns'] as const;
 type Player = (typeof PLAYERS)[number];
@@ -51,58 +64,9 @@ const { values } = parseArgs({
     dry: { type: 'boolean', default: false },
     trace: { type: 'boolean', default: false },
     seed: { type: 'string', default: '0' },
+    pack: { type: 'string' },
   },
 });
-
-const said = (line: string): void => {
-  process.stdout.write(`${line}\n`);
-};
-
-const DAY = 86_400_000;
-const TOLD_MS = 100;
-const BEGINS = Date.UTC(2026, 11, 23);
-const walls = mazeDoored(maze(planted.seed));
-
-const standsIn = (room: Room): Location => ({
-  room: roomKey(room),
-  u: 0.5,
-  v: 0.5,
-  eyeAbove: EYE_HEIGHT,
-  scale: 1,
-  yaw: 0,
-});
-
-/** Where one who walks from the middle of `from` to that of `to`, a room next to it, is at `share` of the way. */
-function between(from: Room, to: Room, share: number): Location {
-  const isOver = share >= 0.5;
-  const along = isOver ? share - 1 : share;
-  return {
-    ...standsIn(isOver ? to : from),
-    u: 0.5 + along * Number(to.x - from.x),
-    v: 0.5 + along * Number(to.y - from.y),
-  };
-}
-
-/** The next room of a player who keeps walking, seldom back the way they came. */
-function strolled(room: Room, was: Room | null, chance: number): Room {
-  const ways = STEPS.filter((step) => opens(walls, room, step)).map((step) =>
-    stepped(room, step),
-  );
-  const on = ways.filter(
-    (way) => was === null || roomKey(way) !== roomKey(was),
-  );
-  const from = on.length > 0 ? on : ways;
-  return from[Math.floor(chance * from.length)] ?? room;
-}
-
-/** A small generator, so a run can be run again. */
-function chances(seed: number): () => number {
-  let state = seed;
-  return () => {
-    state = (state * 1_103_515_245 + 12_345) % 2 ** 31;
-    return state / 2 ** 31;
-  };
-}
 
 /** What became of one mannequin, its moments in milliseconds since the epoch. */
 type Run = {
@@ -163,20 +127,10 @@ function counted(run: Run, was: Life, life: Life): void {
   }
 }
 
-const nothing = (): void => undefined;
-
 /** One mannequin of `floor`, ignited and followed until it kills, or stands by who keeps still, or `days` are over. */
-function ran(
-  senses: ReturnType<typeof sensed>,
-  floor: number,
-  player: Player,
-  seed: number,
-  days: number,
-): Run {
+function ran(floor: number, player: Player, seed: number, days: number): Run {
   const chance = chances(seed);
-  const across = Math.min(2 ** (floor - 1), 2 ** 52);
-  const pick = () => BigInt(Math.floor(chance() * across));
-  const room = { n: floor, x: pick(), y: pick() };
+  const room = anyRoom(floor, chance);
   const ignited = BEGINS + Math.floor(chance() * DAY);
   const run: Run = {
     ignited,
@@ -193,7 +147,7 @@ function ran(
   // On the move, a player is on the way to `at` from `was`.
   let [at, was]: [Room, Room | null] = [room, null];
   const rooms = new Rooms();
-  const page = player === 'offline' ? null : rooms.join('who', nothing);
+  const page = player === 'offline' ? null : rooms.join('who', idle);
   const stand = (pose: Location): void => {
     page?.move({ pose, watch: [pose.room] });
   };
@@ -206,9 +160,9 @@ function ran(
         counted(run, last ?? life, life);
         last = life;
       },
-      drop: nothing,
+      drop: idle,
     },
-    show: nothing,
+    show: idle,
     seen: (key) => rooms.seen(key),
     watched: (key) => rooms.watched(key),
     bodyOf: () => null,
@@ -218,8 +172,8 @@ function ran(
     kill: (_, death) => {
       run.killed = death.at;
     },
-    owes: nothing,
-    settle: nothing,
+    owes: idle,
+    settle: idle,
   });
   const timed = <Answer>(act: () => Answer): Answer => {
     const from = performance.now();
@@ -271,15 +225,6 @@ function ran(
 /** How late at a door, in seconds, a player running after a being may be. */
 const LATE = [1, 3, 6, 12, 25];
 
-const middle = (numbers: readonly number[]): string => {
-  const sorted = numbers.toSorted((a, b) => a - b);
-  const at = sorted[Math.floor(sorted.length / 2)];
-  const most = sorted.at(-1);
-  return at === undefined || most === undefined
-    ? '—'
-    : `${at.toFixed(1)} (${most.toFixed(0)})`;
-};
-
 /** The minutes from one moment to another of each run that came to both. */
 const minutes = (
   runs: readonly Run[],
@@ -292,20 +237,21 @@ const minutes = (
   });
 
 const [each, days] = [Number(values.each), Number(values.days)];
-const asked = new Set(values.as.split(','));
-const senses = sensed(showerIn, SHOWER_FLOOR);
+const { pack, seed } = values;
+const floors = values.floors.split(',').map(Number);
+const seeded = Number(seed);
+const asked = new Set(pack === undefined ? values.as.split(',') : []);
+for (const many of pack?.split(',').map(Number) ?? []) {
+  for (const floor of floors) {
+    packed({ many, floor, each, days, seed: seeded });
+  }
+}
 
 said('median (most); minutes of the world, milliseconds of the machine');
 for (const player of PLAYERS.filter((name) => asked.has(name))) {
-  for (const floor of values.floors.split(',').map(Number)) {
+  for (const floor of floors) {
     const runs = Array.from({ length: each }, (_, at) =>
-      ran(
-        senses,
-        floor,
-        player,
-        (Number(values.seed) + at) * 7919 + floor,
-        days,
-      ),
+      ran(floor, player, (seeded + at) * 7919 + floor, days),
     );
     const doused = minutes(
       runs,

@@ -84,7 +84,7 @@ function runOf({ room, feet: [u, v] }: Fire, lit: number): Run | null {
   for (let step = 0; step < 8; step += 1) {
     const ends = endOf(life.plan.course) / 1000 - lit;
     if (ends > WHOLE) return null;
-    life = arrived(life, senses, () => false);
+    life = arrived(life, { senses, seen: () => false, others: [] });
     if (life.being.state === 'doused') return portal === null ? null : { portal, water: ends - portal };
     const { n } = roomAt(life.plan.course.room);
     if (n === room.n) continue;
