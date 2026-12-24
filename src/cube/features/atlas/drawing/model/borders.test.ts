@@ -26,9 +26,9 @@ type Borders = ReturnType<typeof bordersOf>;
 
 /** The box all of `borders` lie in. */
 const boxOf = (borders: Borders) => {
-  const ends = borders.flatMap((border) => border.ends);
-  const xs = ends.map(({ x }) => x);
-  const ys = ends.map(({ y }) => y);
+  const stroke = borders.flatMap((border) => border.stroke);
+  const xs = stroke.map(({ x }) => x);
+  const ys = stroke.map(({ y }) => y);
   return {
     left: Math.min(...xs),
     right: Math.max(...xs),
@@ -40,7 +40,7 @@ const boxOf = (borders: Borders) => {
 /** Asserts that every end of `borders` meets exactly one other, so they close. */
 function assertClosed(borders: Borders): void {
   const met = new Map<string, number>();
-  for (const { x, y } of borders.flatMap((border) => border.ends)) {
+  for (const { x, y } of borders.flatMap((border) => border.stroke)) {
     const point = `${x.toFixed(6)},${y.toFixed(6)}`;
     met.set(point, (met.get(point) ?? 0) + 1);
   }
@@ -49,7 +49,7 @@ function assertClosed(borders: Borders): void {
 
 const lengthOf = (borders: Borders): number =>
   borders.reduce(
-    (sum, { ends: [from, to] }) =>
+    (sum, { stroke: [from, to] }) =>
       sum + Math.hypot(to.x - from.x, to.y - from.y),
     0,
   );

@@ -28,6 +28,7 @@ import {
   roomKey,
   type Setting,
   settingOf,
+  straightSteps,
   TELEPORT_TAX,
   traits,
   type WithAltered,
@@ -89,7 +90,7 @@ const settingAt = async (room: Room): Promise<Setting> =>
   settingOf(walls, rolledTraits, room, (await holesOf(planted, [room]))(room));
 
 /** Takes `cubles` from `account`, or says that they are short of them and takes none. */
-function charged(
+export function charged(
   { ledger, write }: Floor,
   account: string,
   cubles: number,
@@ -100,13 +101,21 @@ function charged(
   return null;
 }
 
-const apart = (a: bigint, b: bigint): bigint => (a > b ? a - b : b - a);
+/** What the teleportation tax on coming to the room of `key` is for `account`, who may own it. */
+export const taxOf = (
+  { altered }: Floor,
+  account: string,
+  key: string,
+): number =>
+  TELEPORT_TAX[
+    altered().sold.get(key)?.owner === account ? 'home' : 'anywhere'
+  ];
 
 /** Whether a body at `at` stands in `room` or one that shares a wall with it. */
 function isBy(at: WithPlace['at'], room: Room): boolean {
   if (at === null || at.ashore) return false;
-  const { n, x, y } = roomAt(at.pose.room);
-  return n === room.n && apart(x, room.x) + apart(y, room.y) <= 1n;
+  const stood = roomAt(at.pose.room);
+  return stood.n === room.n && straightSteps(stood, room) <= 1n;
 }
 
 async function buying(room: Room, floor: Floor): Promise<Ready> {
@@ -226,7 +235,7 @@ const going =
     const lot = floor.altered().sold.get(key);
     if (lot?.owner !== account) return 'not-yours';
     if (floor.isStoodBy(account, epochMs)) return 'stood-by';
-    const denied = charged(floor, account, TELEPORT_TAX.home);
+    const denied = charged(floor, account, taxOf(floor, account, key));
     if (denied !== null) return denied;
     const { u, v, yaw, eyeAbove, scale } = arrivedHome(room, lot.mount);
     floor.carry(account, { room: key, u, v, yaw, eyeAbove, scale });

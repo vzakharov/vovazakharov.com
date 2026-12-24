@@ -14,7 +14,7 @@ import { isShown, type MapView, resized, squareOf } from '../../chart';
 import type { Bought, Whose } from './bought';
 
 /** Half a side of the line about rooms bought side by side by one player, from its middle. */
-export type Border = Whose & WithWidth & { ends: readonly [Point, Point] };
+export type Border = Whose & WithWidth & { stroke: readonly [Point, Point] };
 
 /** The share of a lone room's side its border takes, clear of the walls. */
 const BORDERED = 0.72;
@@ -67,7 +67,7 @@ export function bordersOf(
         return {
           isOwn,
           width: Math.max(1.5, across / 7),
-          ends: [at(out, way, 0), at(out, way, reach)] as const,
+          stroke: [at(out, way, 0), at(out, way, reach)] as const,
         };
       }),
     );

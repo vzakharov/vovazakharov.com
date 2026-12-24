@@ -63,7 +63,7 @@ const DOORWAY_COLOURS: Record<
   portal: ({ portal }) => portal,
 };
 
-/** A wall's two ends along the square of the room west or north of it. */
+/** A wall's two stroke along the square of the room west or north of it. */
 const EAST_ENDS = [1, 0, 1, 1] as const;
 const SOUTH_ENDS = [0, 1, 1, 1] as const;
 
@@ -229,9 +229,9 @@ function borders(
   context.lineCap = 'square';
   for (const isTurnOfOwn of [false, true]) {
     context.strokeStyle = isTurnOfOwn ? own : theirs;
-    for (const { isOwn, width, ends } of lines) {
+    for (const { isOwn, width, stroke } of lines) {
       if (isOwn !== isTurnOfOwn) continue;
-      const [from, to] = ends;
+      const [from, to] = stroke;
       context.lineWidth = width;
       context.beginPath();
       context.moveTo(from.x, from.y);
