@@ -100,7 +100,7 @@ items:
     updated: [2026-12-23T15:25:17.000Z, agent:cube]
     box: [12528, 8440, 380, purple]
     icon: 🚪
-    text: 'The avenger’s door. Floor 30 would take it fifty years to cross on foot. So an avenger nobody is watching comes out of a portal near you, though never closer than 10 rooms: half a minute’s notice. One that is being watched has to go the honest way'
+    text: 'The revenant’s door. Floor 30 would take it fifty years to cross on foot. So a revenant nobody is watching comes out of a portal near you, though never closer than 10 rooms: half a minute’s notice. One that is being watched has to go the honest way'
   - id: being-names
     type: sticky
     updated: [2026-12-23T15:25:18.000Z, agent:cube]

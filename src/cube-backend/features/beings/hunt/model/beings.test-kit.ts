@@ -36,7 +36,7 @@ export const standsIn = (room: Room, u = 0.5, v = 0.5): Location => ({
 });
 
 /** One that hunts `who` from `at`, having no way chosen yet. */
-export const avengerAt = (
+export const revenantAt = (
   at: Location,
   quarry: Location,
   id = 'one',
@@ -65,7 +65,7 @@ export const lungingAt = (
   quarry: Location,
   id?: string,
 ): Life => ({
-  ...avengerAt(at, quarry, id),
+  ...revenantAt(at, quarry, id),
   being: { state: 'lunging', since: NOW },
   aimed: quarry,
 });

@@ -1,4 +1,4 @@
-/** The looks `taken` at the avengers, ten a second, and those of them with two or more in sight. */
+/** The looks `taken` at the revenants, ten a second, and those of them with two or more in sight. */
 export type Tally = { taken: number; two: number };
 
 /** What is counted of the rounds played under each of the two rules. */
@@ -8,7 +8,7 @@ const NONE: Tally = { taken: 0, two: 0 };
 
 export const NO_TALLIES: Tallies = { hides: NONE, comes: NONE };
 
-/** `tallies` after one more look, with `inSight` avengers in it. */
+/** `tallies` after one more look, with `inSight` revenants in it. */
 export function counted(
   tallies: Tallies,
   rule: keyof Tallies,

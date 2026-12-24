@@ -131,7 +131,7 @@ async function backIn(
   return { back, left: back.news('welcome')[0]?.left };
 }
 
-it('is shut while an avenger stands by, but for a match lit, and asking is no step', async () => {
+it('is shut while a revenant stands by, but for a match lit, and asking is no step', async () => {
   const { world, anna } = await hunted();
   const { back } = await backIn({ world, anna }, ELSEWHERE);
   const had = back.balance();

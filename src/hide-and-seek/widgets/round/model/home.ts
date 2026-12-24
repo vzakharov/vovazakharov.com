@@ -5,7 +5,7 @@ import { anyRoom } from '@/cube-backend/features/simulated-player';
 
 import { walls } from '@/hide-and-seek/features/level';
 
-/** The floors with portals, which are those avengers live on. */
+/** The floors with portals, which are those revenants live on. */
 export const HUNTED_FLOORS: readonly number[] = Array.from(
   { length: PORTALS.last - PORTALS.first + 1 },
   (_, index) => PORTALS.first + index,

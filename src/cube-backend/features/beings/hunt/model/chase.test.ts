@@ -20,10 +20,10 @@ import {
 } from '../../course';
 import { beingsOf } from './beings';
 import {
-  avengerAt,
   fidgeted,
   lungingAt,
   NOW,
+  revenantAt,
   senses,
   type Stage,
   staged,
@@ -48,7 +48,7 @@ const WALKS: Array<{ from: Room; steps: Passing[] }> = [
 });
 
 /**
- * An avenger behind a player who goes ahead of it along a walk at `pace`, the
+ * A revenant behind a player who goes ahead of it along a walk at `pace`, the
  * player three rooms on when it starts and breaking off for a run, where
  * `flees`, once it is `near` room sides from them.
  */
@@ -61,7 +61,7 @@ function chased(
   const ahead = steps[2];
   assert.ok(ahead !== undefined);
   const start = standsIn(roomBeyond(ahead));
-  const stage = staged([avengerAt(standsIn(from), start)]);
+  const stage = staged([revenantAt(standsIn(from), start)]);
   const goes = (at: typeof start, left: Passing[], fast: number, now: number) =>
     threaded(
       at,
@@ -92,7 +92,7 @@ function chased(
   return stage;
 }
 
-/** Where the avenger of `stage` stands, faceless and short of a lunge at `quarry`. */
+/** Where the revenant of `stage` stands, faceless and short of a lunge at `quarry`. */
 function stoodBy(stage: Stage, quarry: Location) {
   const { pose, being } = stage.shown.get('one') ?? {};
   assert.ok(pose !== undefined);
@@ -108,7 +108,7 @@ const nothing = (): void => undefined;
 const onLine = ({ u, v }: Location): number[] =>
   [u, v].map((w) => Math.min(w, 1 - w));
 
-describe('an avenger', () => {
+describe('a revenant', () => {
   it('has a player who walks on', () => {
     for (const walk of WALKS) {
       assert.equal(chased(walk, WALK_SPEED, null, 180).deaths.length, 1);
@@ -120,7 +120,7 @@ describe('an avenger', () => {
       const [, second, third] = steps;
       assert.ok(second !== undefined && third !== undefined);
       const quarry = standsIn(roomBeyond(second));
-      const stage = staged([avengerAt(standsIn(from), quarry)]);
+      const stage = staged([revenantAt(standsIn(from), quarry)]);
       assert.ok(!stage.beings.isStoodBy('who', NOW), 'two rooms off');
       ticked(stage, NOW, NOW + 30_000);
       const stood = stoodBy(stage, quarry);
@@ -151,7 +151,7 @@ describe('an avenger', () => {
     const [first, second] = steps;
     assert.ok(first !== undefined && second !== undefined);
     const quarry = standsIn(roomBeyond(second));
-    const stage = staged([avengerAt(standsIn(from), quarry)], () => false);
+    const stage = staged([revenantAt(standsIn(from), quarry)], () => false);
     // They leave in the middle of a step.
     stage.beings.whereabouts('who', { ...quarry, u: 0.55 }, NOW, false);
     stage.beings.parted('who');
@@ -175,7 +175,7 @@ describe('an avenger', () => {
       if (step === undefined) continue;
       leaves += 1;
       const quarry = standsIn(roomBeyond(step));
-      const stage = staged([avengerAt(standsIn(from), quarry)]);
+      const stage = staged([revenantAt(standsIn(from), quarry)]);
       fidgeted(stage, quarry, NOW, NOW + 240_000);
       assert.equal(stage.deaths.length, 1);
     }
@@ -201,7 +201,7 @@ describe('an avenger', () => {
   it('stands over whom it killed, then is a mannequin at home', () => {
     const at = standsIn({ n: 13, x: 700n, y: 900n });
     const quarry = { ...at, u: 0.7 };
-    const stage = staged([avengerAt(at, quarry)], () => false);
+    const stage = staged([revenantAt(at, quarry)], () => false);
     const killed = fidgeted(stage, quarry, NOW, NOW + 60_000);
     const { now } = ticked(stage, killed, NOW + 60_000);
     const [dealt] = stage.deaths;
@@ -223,7 +223,7 @@ describe('an avenger', () => {
       assert.ok(first !== undefined);
       const quarry = standsIn(from);
       const stage = staged(
-        [avengerAt(standsIn(roomBeyond(first), 0.3, 0.7), quarry)],
+        [revenantAt(standsIn(roomBeyond(first), 0.3, 0.7), quarry)],
         () => false,
       );
       fidgeted(stage, quarry, NOW, NOW + 60_000);
@@ -241,8 +241,8 @@ describe('an avenger', () => {
     assert.ok(first !== undefined);
     const near = standsIn(roomBeyond(first));
     const stage = staged([
-      avengerAt(near, quarry, 'one'),
-      avengerAt({ ...near, u: 0.35 }, quarry, 'two'),
+      revenantAt(near, quarry, 'one'),
+      revenantAt({ ...near, u: 0.35 }, quarry, 'two'),
     ]);
     const lunging = () =>
       [...stage.shown.values()].filter(({ being }) => being.state === 'lunging')
@@ -260,7 +260,7 @@ describe('an avenger', () => {
   it('goes by portals after a player who dropped down a hole', () => {
     const above = standsIn({ n: 7, x: 11n, y: 20n });
     const below = standsIn({ n: 8, x: 22n, y: 41n });
-    const stage = staged([avengerAt({ ...above, u: 0.3 }, above)]);
+    const stage = staged([revenantAt({ ...above, u: 0.3 }, above)]);
     stage.beings.whereabouts('who', below, NOW, false);
     const poses = new Array<Location>();
     ticked(stage, NOW, NOW + 3_600_000, () => {

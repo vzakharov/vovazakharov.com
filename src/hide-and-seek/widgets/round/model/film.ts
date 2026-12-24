@@ -5,11 +5,11 @@ import { fingerprintOf, playedBack, type Take } from './record';
 import { type Moment, type Ongoing, roundFrom } from './round';
 
 export type Film = Ongoing & {
-  /** Every tick there is so far, the start first; none while the avengers are still coming. */
+  /** Every tick there is so far, the start first; none while the revenants are still coming. */
   moments: readonly Moment[];
   /** Runs on for `ms` milliseconds at the most; whether it has come to the end. */
   run: (ms: number) => boolean;
-  /** Whether it ended where the round did; true till it has ended. The avengers of another version of the game may go another way. */
+  /** Whether it ended where the round did; true till it has ended. The revenants of another version of the game may go another way. */
   isTrue: () => boolean;
 };
 

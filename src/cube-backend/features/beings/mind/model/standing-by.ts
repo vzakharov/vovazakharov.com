@@ -157,7 +157,7 @@ const CHOOSES = { near: 3.5, short: 5 } as const;
 const SHORT = { by: 0.3, times: 8 } as const;
 
 /**
- * The way of an avenger on `course` through `steps` to `quarry`, broken off short of a lunge
+ * The way of a revenant on `course` through `steps` to `quarry`, broken off short of a lunge
  * where it first has them in sight, or, where others stand about them, where
  * it has a side of them for itself. One that is there already stands by, or,
  * where they are on the move out of its sight, goes on a stride at a time.

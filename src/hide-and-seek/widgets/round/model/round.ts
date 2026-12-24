@@ -42,7 +42,7 @@ const senses = sensed(showerIn, SHOWER_FLOOR);
 
 /** Milliseconds a tick takes. */
 export const TICK_MS = 10;
-/** Milliseconds the avengers are given to come before the player can move. */
+/** Milliseconds the revenants are given to come before the player can move. */
 const SETTLES_MS = 150_000;
 
 /** What has a room it began in. */
@@ -61,7 +61,7 @@ export type Moment = Body &
   AtEpoch &
   WithMatchbox & {
     lives: readonly Life[];
-    /** The doors the avengers push. */
+    /** The doors the revenants push. */
     pushed: readonly Pushed[];
     /** When the match in hand burns out. */
     burnsOut: number;
@@ -73,7 +73,7 @@ export type Moment = Body &
 export type Ongoing = { moment: () => Moment };
 
 export type Round = Ongoing & {
-  /** Has the avengers come, for `ms` milliseconds at the most; whether they are as near as they come. */
+  /** Has the revenants come, for `ms` milliseconds at the most; whether they are as near as they come. */
   settle: (ms: number) => boolean;
   /** One tick on, the player doing `input`, once they have. */
   tick: (input: Input) => Moment;
@@ -105,7 +105,7 @@ export function lookout(): (from: Room) => {
   };
 }
 
-/** A round from `start`, its player in the middle of `home` and its avengers yet to come to them, as `settle` has them do. */
+/** A round from `start`, its player in the middle of `home` and its revenants yet to come to them, as `settle` has them do. */
 export function roundFrom(start: Start): Round {
   const { home, rules, seed, movesFrom } = start;
   const { eyeAbove, scale, u, v } = standsIn(home);

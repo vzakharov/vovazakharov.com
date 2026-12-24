@@ -13,13 +13,13 @@ const RULES = ['hides', 'comes'] as const satisfies ReadonlyArray<
   keyof Tallies
 >;
 
-/** How many looks at the avengers are counted in a second. */
+/** How many looks at the revenants are counted in a second. */
 const LOOKS = 10;
 
 const shareOf = ({ taken, two }: Tally): number =>
   taken === 0 ? 0 : (100 * two) / taken;
 
-/** The two ways the avengers may hunt, each with how often it had two of them in sight. */
+/** The two ways the revenants may hunt, each with how often it had two of them in sight. */
 export function Rules({ played, copy }: RulesProps) {
   const { settings, tallies, set } = played;
   const id = useId();

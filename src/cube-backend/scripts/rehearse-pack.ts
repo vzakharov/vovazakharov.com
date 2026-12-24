@@ -1,6 +1,6 @@
 /**
  * Plays, in the browser and against the cube's Worker on this machine, three
- * avengers of one player: the player turns to each they have in sight, no two
+ * revenants of one player: the player turns to each they have in sight, no two
  * of them in one look, then keeps them off with a lit match; one that is out
  * of sight is seen by somebody in the room it hides in. What
  * `rehearse-cube.ts` says of the clock, the ports and the flags holds here.
@@ -41,7 +41,7 @@ import {
 
 import { inTurn } from '@/scene/scripts/lib/in-turn';
 
-/** How near an avenger's way the player's look has to come, in radians. */
+/** How near a revenant's way the player's look has to come, in radians. */
 const CLOSE = 0.3;
 
 /** Matches in the box: one for each mannequin, one to keep them off, one over. */
@@ -74,7 +74,7 @@ await rehearsed(async (rig) => {
   };
 
   /**
-   * Stops the clock and says where the avengers are, no two of those where the
+   * Stops the clock and says where the revenants are, no two of those where the
    * player sees into in one look of theirs.
    */
   const stood = async (): Promise<Location[]> => {
@@ -103,7 +103,7 @@ await rehearsed(async (rig) => {
   };
 
   /**
-   * Turns the player to an avenger, the `which`th, by the keys: whoever opens
+   * Turns the player to a revenant, the `which`th, by the keys: whoever opens
    * the page again with one after them stands as they stood.
    */
   const faced = async (which: number): Promise<void> =>

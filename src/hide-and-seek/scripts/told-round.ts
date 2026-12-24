@@ -1,6 +1,6 @@
 /**
  * Plays a round of "Hide and seek" again from its text, and says second by
- * second where its player was and what each avenger did: the room it was in,
+ * second where its player was and what each revenant did: the room it was in,
  * whether it came or hid, and where it was going. A door ahead of it is the
  * one it means to leave its floor by.
  *

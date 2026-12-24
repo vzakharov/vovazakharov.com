@@ -23,7 +23,7 @@ const STEP = (2 * Math.PI) / WAYS;
 /**
  * How far off the last way, in steps, a new one is still taken for it, so that
  * a hand between two of them does not fill a round with its trembling. A look
- * is written the coarser: no avenger goes by it.
+ * is written the coarser: no revenant goes by it.
  */
 export const TREMBLES = { go: 0.8, look: 2 } as const;
 

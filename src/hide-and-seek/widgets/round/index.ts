@@ -13,9 +13,9 @@ export {
   type WithHome,
 } from './model/round';
 export {
-  type Avenger,
   type Going,
   type Lasting,
+  type Revenant,
   type Scene,
   scenesOf,
 } from './model/scene';

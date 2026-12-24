@@ -33,8 +33,8 @@ const EDGE = 0.3;
 
 /**
  * How each thing about a body or a shower carries. The scream crosses a dozen
- * rooms, so it is followed by ear; an avenger's step not quite three, and it
- * clears a room's hum some five seconds before the avenger reaches whoever
+ * rooms, so it is followed by ear; a revenant's step not quite three, and it
+ * clears a room's hum some five seconds before the revenant reaches whoever
  * stands still.
  */
 export const LAWS = {
@@ -74,14 +74,14 @@ export const cutoffAt = ({ sidesOff, walls }: Reach): number =>
 export const reverbAt = ({ sidesOff }: Reach): number =>
   clamp01(0.3 + 0.35 * sidesOff);
 
-/** From how far off an avenger hushes the room, in room sides, and how far down. */
+/** From how far off a revenant hushes the room, in room sides, and how far down. */
 const HUSHED_FROM = 2.2;
 const HUSHED_TO = 0.3;
 
 /**
- * What is left of a room's own hum and air with an avenger at `from`: nothing is
+ * What is left of a room's own hum and air with a revenant at `from`: nothing is
  * heard coming so much as the room is heard to stop. Not through a wall, which
- * is what tells an avenger in the room from one beside it.
+ * is what tells a revenant in the room from one beside it.
  */
 export const hushAt = ({ sidesOff, walls }: Reach): number =>
   walls > 0

@@ -13,7 +13,7 @@ import {
 
 /**
  * Which of `steps` is the first to go into a room its quarry has bought from
- * one they have not, where an avenger is to stop; -1 for none.
+ * one they have not, where a revenant is to stop; -1 for none.
  */
 export const entryOn = ({ isOwn }: Owning, steps: readonly Passing[]): number =>
   steps.findIndex(

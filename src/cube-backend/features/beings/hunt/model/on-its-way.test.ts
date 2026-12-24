@@ -13,8 +13,8 @@ import {
 
 import { distance, PACE } from '../../course';
 import {
-  avengerAt,
   NOW,
+  revenantAt,
   senses,
   type Shown,
   staged,
@@ -92,7 +92,7 @@ describe('a being on its way', () => {
   it('is where the same being is after a restart', () => {
     const at = standsIn({ n: 13, x: 900n, y: 900n });
     const quarry = standsIn({ n: 13, x: 912n, y: 905n });
-    const [one, other] = [0, 1].map(() => staged([avengerAt(at, quarry)]));
+    const [one, other] = [0, 1].map(() => staged([revenantAt(at, quarry)]));
     assert.ok(one && other);
     for (let t = 0; t < 20_000; t += 100) one.beings.tick(NOW + t);
     // Asleep all the while, then woken from its row.

@@ -29,7 +29,7 @@ import {
 
 /**
  * What the world does for its beings, whatever keeps their rows; players are
- * told of it once the transaction it is done in has held. No avenger's door
+ * told of it once the transaction it is done in has held. No revenant's door
  * opens before whoever has its room `seen`.
  */
 export type Doing = WithSeen & {

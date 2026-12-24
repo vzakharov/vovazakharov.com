@@ -28,7 +28,7 @@ const PLAN = z.object({ course: COURSE, next: NEXT });
 
 export type Plan = z.infer<typeof PLAN>;
 
-/** What keeps an avenger off its quarry. */
+/** What keeps a revenant off its quarry. */
 const WARD = z.object({
   /** Whether its quarry is in a room of their own, where nothing has them. */
   refuge: z.boolean().default(false),
@@ -75,10 +75,10 @@ export const LIFE = WARD.extend({
 
 export type Life = z.infer<typeof LIFE>;
 
-/** Whether an avenger that hides may go through a room that another after the same player has yet to. */
+/** Whether a revenant that hides may go through a room that another after the same player has yet to. */
 export type Crossing = { mayCross: boolean };
 
-/** Which rooms a being's quarry has bought, by key: an avenger of theirs keeps out of them, whether they are in or not. */
+/** Which rooms a being's quarry has bought, by key: a revenant of theirs keeps out of them, whether they are in or not. */
 export type Owning = { isOwn: (room: string) => boolean };
 
 /** A thing done by one among `others`, every being of the world but itself. */

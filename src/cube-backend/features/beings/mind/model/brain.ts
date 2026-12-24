@@ -20,7 +20,6 @@ import {
 
 import {
   type Amid,
-  AVENGERS_DOOR,
   DOUSING,
   endOf,
   firstOf,
@@ -29,6 +28,7 @@ import {
   likelyRooms,
   PACE,
   type Plan,
+  REVENANTS_DOOR,
   roomBefore,
   roomsTo,
   sampled,
@@ -82,8 +82,8 @@ export type Knowing = Amid & WithSeen;
 /** Seconds left to a lit being on the floor with showers: one is near anywhere on it. */
 const TO_WATER = 30;
 
-/** Seconds an avenger's door leaves it with: to walk to a door, and from the far one. */
-const BY_AVENGERS_DOOR = 110;
+/** Seconds a revenant's door leaves it with: to walk to a door, and from the far one. */
+const BY_REVENANTS_DOOR = 110;
 
 /**
  * The portal `life` came out of, and whether it goes straight back in: one
@@ -135,7 +135,7 @@ function fleeing(life: Life, going: Going): Choice {
     : throughDoor(going, jump, life.heading);
 }
 
-/** What an avenger wants of its doors: the floor its quarry is on. */
+/** What a revenant wants of its doors: the floor its quarry is on. */
 function errandTo({ rolled }: Senses, life: Life, quarry: Room): Errand {
   const sidesPerSecond = PACE.hunting;
   const sought = quarry.n;
@@ -148,8 +148,8 @@ function errandTo({ rolled }: Senses, life: Life, quarry: Room): Errand {
         room.n === sought
           ? likelyRooms(rolled, sought, room, quarry)
           : Infinity;
-      if (rooms <= AVENGERS_DOOR.honest) return rooms / sidesPerSecond;
-      return room.n === sought || from === sought ? BY_AVENGERS_DOOR : null;
+      if (rooms <= REVENANTS_DOOR.honest) return rooms / sidesPerSecond;
+      return room.n === sought || from === sought ? BY_REVENANTS_DOOR : null;
     },
   };
 }
@@ -171,7 +171,7 @@ export const homing = (life: Life, now: number): Life => ({
   quarry: standOf(life.home),
 });
 
-/** The next way of an avenger after `quarry`, or of one homing to its stand there. */
+/** The next way of a revenant after `quarry`, or of one homing to its stand there. */
 function hunting(life: Life, going: Going, quarry: Location): Choice {
   const { senses, at, sets } = going;
   const here = roomAt(at.room);
@@ -180,7 +180,7 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
   const { heading, being, hides } = life;
   const isNear =
     here.n === there.n &&
-    roomsTo(rolled, here, there, AVENGERS_DOOR.honest) < Infinity;
+    roomsTo(rolled, here, there, REVENANTS_DOOR.honest) < Infinity;
   const jump = isNear
     ? null
     : bestJump(
@@ -210,7 +210,7 @@ function hunting(life: Life, going: Going, quarry: Location): Choice {
   };
 }
 
-/** The next way of an avenger after `quarry` with a match of theirs burning. */
+/** The next way of a revenant after `quarry` with a match of theirs burning. */
 function wary(life: Life, going: Going, quarry: Location): Choice {
   const course =
     (life.hides ? hiding(life, going, quarry) : null) ??
@@ -260,7 +260,7 @@ export function chosen(
 
 /**
  * Where a being on `door`'s brink comes out: where the minute has the door
- * lead; or, for an avenger nobody sees whose quarry's floor is too wide to
+ * lead; or, for a revenant nobody sees whose quarry's floor is too wide to
  * cross on foot, out of the portal nearest its quarry. Null where it is shut.
  */
 function farSideFor(
@@ -273,7 +273,7 @@ function farSideFor(
   if (far === null || being.state === 'lit' || quarry === null) return far;
   const there = roomAt(quarry.room);
   if (far.n !== there.n && door.n !== there.n) return far;
-  const { honest, least } = AVENGERS_DOOR;
+  const { honest, least } = REVENANTS_DOOR;
   const isNear =
     far.n === there.n &&
     roomsTo(rolled, roomBeyond(far), there, honest) < Infinity;

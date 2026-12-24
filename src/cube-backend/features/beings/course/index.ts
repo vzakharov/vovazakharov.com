@@ -22,11 +22,11 @@ export {
   type Ward,
 } from './model/life';
 export {
-  AVENGERS_DOOR,
   DOUSING,
   FLAILING,
   LUNGE,
   PACE,
+  REVENANTS_DOOR,
   SEIZES,
   STANDS_BY,
   STANDS_OVER,

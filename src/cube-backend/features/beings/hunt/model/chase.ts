@@ -93,7 +93,7 @@ function sated(life: Life, now: number): Life {
 }
 
 /**
- * An avenger at `at` with its quarry at arm's length: it has it, or lunges, or
+ * A revenant at `at` with its quarry at arm's length: it has it, or lunges, or
  * stands spent; null where the quarry is not so near, or stands still, or a
  * wall is between, or a room of their own, a lit match or a nearer one keeps
  * it off.
@@ -206,7 +206,7 @@ const settled = (life: Life, now: number): Life =>
     ? { ...life, being: { state: 'hunting', since: now } }
     : life;
 
-/** `life` with no quarry to be had from `now` on: an avenger stops where it is, to choose anew at the next look, and one yet to hunt will not begin. */
+/** `life` with no quarry to be had from `now` on: a revenant stops where it is, to choose anew at the next look, and one yet to hunt will not begin. */
 export function bereft(life: Life, now: number): Life {
   const lost = { ...settled(life, now), quarry: null };
   if (!isHunting(life)) return lost;

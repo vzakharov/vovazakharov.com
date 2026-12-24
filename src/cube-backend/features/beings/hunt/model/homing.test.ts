@@ -8,10 +8,10 @@ import { roomAt, roomKey } from '@/cube/entities/world';
 
 import { distance, LIFE, type Life } from '../../course';
 import {
-  avengerAt,
   lungingAt,
   NOW,
   passed,
+  revenantAt,
   type Shown,
   type Stage,
   staged,
@@ -21,7 +21,7 @@ import {
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** Where every avenger here is with its quarry. */
+/** Where every revenant here is with its quarry. */
 const KILLS = standsIn({ n: 13, x: 700n, y: 900n });
 
 const QUARRY = { ...KILLS, u: 0.7 };
@@ -36,7 +36,7 @@ const litOn = (stood: Location, life: Life): Life => ({
 const killerOf = (stood: Location): Life =>
   litOn(stood, lungingAt(KILLS, QUARRY));
 
-/** Eyes on the rooms of `places` and no others: one seen all the way would have no avenger's door. */
+/** Eyes on the rooms of `places` and no others: one seen all the way would have no revenant's door. */
 const seenAt =
   (...places: Location[]) =>
   (room: string): boolean =>
@@ -126,7 +126,7 @@ describe('a being that is over with its quarry', () => {
   });
 
   it('goes to the middle of its room where its row knows no more', () => {
-    const { home, ...life } = avengerAt(KILLS, KILLS);
+    const { home, ...life } = revenantAt(KILLS, KILLS);
     const { room, beat } = home;
     const row = LIFE.parse({
       ...life,

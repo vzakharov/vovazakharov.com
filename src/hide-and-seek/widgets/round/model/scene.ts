@@ -28,8 +28,8 @@ import {
   type WithMatchbox,
 } from './round';
 
-/** An avenger as it is at a moment: where it stands, how it is turned, and the rest of its way. */
-export type Avenger = WithId &
+/** A revenant as it is at a moment: where it stands, how it is turned, and the rest of its way. */
+export type Revenant = WithId &
   Point &
   Heading & {
     state: Being['state'];
@@ -60,12 +60,12 @@ export type Scene = Going & {
   player: Point & Heading;
   /** The doors that stand open. */
   ajar: Facing[];
-  /** The rooms the player sees anything of from anywhere in theirs, by which the avengers reckon. */
+  /** The rooms the player sees anything of from anywhere in theirs, by which the revenants reckon. */
   seen: readonly Room[];
   /** Whether a portal in `wall` is shut this minute, a door into the room behind it. */
   isShut: (wall: DoorWall) => boolean;
   /** Those on the player's floor. */
-  avengers: Avenger[];
+  revenants: Revenant[];
 };
 
 /** Lays out the moments of the round from `start`, whatever their order, each with how many ticks its player had `waited` to start. */
@@ -76,10 +76,10 @@ export function scenesOf(
   const seenAt = lookout();
   let level = levelAbout(home);
 
-  const avengerOf = (
+  const revenantOf = (
     { id, hides, plan, being }: Life,
     now: number,
-  ): Avenger => {
+  ): Revenant => {
     const { course } = plan;
     const { room, u, v, yaw } = sampled(course, now);
     const frame = roomAt(course.room);
@@ -114,9 +114,9 @@ export function scenesOf(
       ajar: door === null ? open : [door, ...open],
       seen: seenAt(pose).rooms,
       isShut: (wall) => farSideOf({ ...wall, toward: 1 }, epochMs) === null,
-      avengers: lives
+      revenants: lives
         .filter((life) => isHere(life))
-        .map((life) => avengerOf(life, epochMs)),
+        .map((life) => revenantOf(life, epochMs)),
       elsewhere: lives.filter(
         (life) => !isHere(life) && life.being.state !== 'homing',
       ).length,

@@ -6,7 +6,7 @@ import type { Life } from './life';
 import { STIRRED } from './pace';
 import { distance } from './thread';
 
-/** How far its quarry may have moved, as a share of the way to it, before an avenger aims anew. */
+/** How far its quarry may have moved, as a share of the way to it, before a revenant aims anew. */
 const ASTRAY = 0.15;
 
 /** Whether the quarry has left where `life`, now `at`, was going to: for one that hides, the room it hides from. */

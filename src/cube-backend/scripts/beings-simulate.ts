@@ -117,7 +117,7 @@ function counted(run: Run, was: Life, life: Life): void {
   }
   if (being.state === 'doused') run.doused ??= being.since;
   const lasts = 1000 * (course.marks.at(-1)?.t ?? 0);
-  // No other course of an avenger takes an hour.
+  // No other course of a revenant takes an hour.
   if (being.state === 'hunting' && lasts > 3_600_000) {
     run.stoodBy ??= course.starts;
   }

@@ -15,9 +15,9 @@ import {
   sampled,
 } from '../../course';
 import {
-  avengerAt,
   fidgeted,
   NOW,
+  revenantAt,
   senses,
   staged,
   standsIn,
@@ -101,7 +101,7 @@ function leastTurn(quarry: Location, bodies: readonly Location[]): number {
   );
 }
 
-describe('several avengers of one player', () => {
+describe('several revenants of one player', () => {
   it('stand each in a room of its own, no two in one look', () => {
     const shown: number[] = [];
     for (const room of PLACES) {
@@ -155,7 +155,7 @@ describe('several avengers of one player', () => {
       [1n, -2n],
     ];
     const pack = from.map(([east, south], index) =>
-      avengerAt(
+      revenantAt(
         standsIn({ n: 20, x: x + east, y: y + south }),
         quarry,
         `being ${index}`,

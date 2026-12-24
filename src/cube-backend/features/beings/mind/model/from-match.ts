@@ -23,7 +23,7 @@ import { along, type Going, ROOM_MIDDLE } from './ways';
 /** Room sides farther off that a way off leads at the least. */
 const THERE = 0.02;
 
-/** What an avenger that has seen a lit match keeps to, in room sides unless said. */
+/** What a revenant that has seen a lit match keeps to, in room sides unless said. */
 const WARY = {
   /** The rooms of walking within which it comes no nearer. */
   rooms: 4,
@@ -34,7 +34,7 @@ const WARY = {
   runs: 0.7,
   /** How much nearer to them its way off may take it, as a share of how far they are. */
   past: 0.85,
-  /** The seconds of one course of an avenger still coming, so that it stops in time. */
+  /** The seconds of one course of a revenant still coming, so that it stops in time. */
   looks: 1,
 } as const;
 
@@ -86,7 +86,7 @@ function backing(going: Going, quarry: Location, isOut: boolean) {
 }
 
 /**
- * The next way of an avenger near a `quarry` whose match burns: it stands till
+ * The next way of a revenant near a `quarry` whose match burns: it stands till
  * the match is out, and backs off facing them where they are too near. Null
  * for one too far off to have seen it.
  */

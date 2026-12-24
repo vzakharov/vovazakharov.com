@@ -71,9 +71,9 @@ type Hooks = {
 
 export type Game = CanDispose &
   Striking & {
-    /** Lays out a round and has its avengers come, a little at every frame; its player then stands in wait, the round's clock running along with the real one. */
+    /** Lays out a round and has its revenants come, a little at every frame; its player then stands in wait, the round's clock running along with the real one. */
     begin: (start: Start) => void;
-    /** Has the player start, once the avengers have come and the two clocks agree. */
+    /** Has the player start, once the revenants have come and the two clocks agree. */
     setOff: () => void;
     /** Plays a round back. */
     replay: (take: Take) => void;
@@ -89,7 +89,7 @@ export type Game = CanDispose &
 const TOLD_TICKS = 10;
 /** The most a frame moves a round on by, in milliseconds, so that a page left alone does not catch up. */
 const MOST_MS = 100;
-/** Milliseconds of each frame that go into having the avengers come, into the wait of the player, or into reading on a round to be played back. */
+/** Milliseconds of each frame that go into having the revenants come, into the wait of the player, or into reading on a round to be played back. */
 const READS_MS = 9;
 /** The same, while the one at the page waits for it. */
 const WAITS_MS = 60;
@@ -284,7 +284,7 @@ export function gameOn(
     inSight: number,
     { playing, isGoing, take }: Shown,
   ): Told => {
-    const about = scene.avengers.filter(({ state }) => state !== 'homing');
+    const about = scene.revenants.filter(({ state }) => state !== 'homing');
     const hiding = about.filter(({ hides }) => hides).length;
     return {
       ...pick(

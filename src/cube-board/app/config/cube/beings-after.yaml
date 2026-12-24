@@ -28,7 +28,7 @@ items:
     updated: [2026-12-23T19:08:03.000Z, agent:cube]
     box: [11558, 11380, 380, yellow]
     icon: 🗡️
-    text: 'Not hunters any more. Vova: “let’s refer to hunters as "avengers" from now on, it’s more fitting right?”'
+    text: 'They were hunters, then avengers. Then Vova: “I can’t keep myself from the Marvel analogy”. So now they’re revenants: back from the dead, and after whoever did it'
   - id: being-img-own
     type: image
     updated: [2026-12-23T19:08:04.000Z, agent:cube]
@@ -40,7 +40,7 @@ items:
     updated: [2026-12-23T19:35:00.000Z, agent:cube]
     box: [12708, 11380, 380, purple]
     icon: 🛡️
-    text: 'Nothing can kill you in a room you own. The avenger waits outside the door. A burning match makes it back away and go round you for ten seconds, long enough to slip out past it'
+    text: 'Nothing can kill you in a room you own. The revenant waits outside the door. A burning match makes it back away and go round you for ten seconds, long enough to slip out past it'
   - id: being-img-refuge
     type: image
     updated: [2026-12-24T00:50:00.000Z, agent:cube]
@@ -58,7 +58,7 @@ items:
     updated: [2026-12-24T09:20:01.000Z, agent:cube]
     box: [10478, 11940, 626]
     src: images/beings-three.webp
-    text: 'You have three avengers after you and can see one. This is round the corner, where you can’t'
+    text: 'You have three revenants after you and can see one. This is round the corner, where you can’t'
   - id: being-img-counter
     type: image
     updated: [2026-12-24T09:20:02.000Z, agent:cube]
@@ -94,7 +94,7 @@ items:
     updated: [2026-12-24T05:24:36.000Z, agent:cube]
     box: [10888, 12460, 380, purple]
     icon: 🐺
-    text: 'Avengers used to come in a crowd, all through one portal. Now a portal one of them has picked is taken, and the rest go round. Light a match, and the one you see backs away while the rest keep out of sight'
+    text: 'Revenants used to come in a crowd, all through one portal. Now a portal one of them has picked is taken, and the rest go round. Light a match, and the one you see backs away while the rest keep out of sight'
   - id: being-space
     type: sticky
     updated: [2026-12-24T05:24:37.000Z, agent:cube]
@@ -136,7 +136,7 @@ items:
     updated: [2026-12-24T09:00:01.000Z, agent:cube]
     box: [10478, 12690, 790]
     src: images/beings-one-look.webp
-    text: 'Five avengers, and you in the middle, in a room of your own. The red one has come. The others wait where you can’t see two of them in one look'
+    text: 'Five revenants, and you in the middle, in a room of your own. The red one has come. The others wait where you can’t see two of them in one look'
   - id: being-one-look
     type: sticky
     updated: [2026-12-24T09:00:02.000Z, agent:cube]
@@ -185,7 +185,7 @@ items:
     updated: [2026-12-24T11:00:02.000Z, agent:cube]
     box: [11298, 13400, 380, purple]
     icon: 🕹️
-    text: 'It was a page for testing how avengers hide. Then Vova wrote: “it’s hella fun to play”. Now it has a Start button'
+    text: 'It was a page for testing how revenants hide. Then Vova wrote: “it’s hella fun to play”. Now it has a Start button'
     fresh: true
   - id: being-small-game-rounds
     type: sticky

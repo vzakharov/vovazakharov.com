@@ -6,10 +6,10 @@ import { roomAt } from '@/cube/entities/world';
 
 import { endOf, type Life } from '../../course';
 import {
-  avengerAt,
   fidgeted,
   lungingAt,
   NOW,
+  revenantAt,
   type Stage,
   staged,
   standsIn,
@@ -18,12 +18,12 @@ import {
 
 const HOUR = 60 * 60 * 1000;
 
-/** Where an avenger has its quarry in every test here. */
+/** Where a revenant has its quarry in every test here. */
 const KILLS = standsIn({ n: 13, x: 700n, y: 900n });
 const QUARRY = { ...KILLS, u: 0.7 };
 const FAR = standsIn({ n: 13, x: 720n, y: 911n });
 
-const OTHER = avengerAt(FAR, QUARRY, 'two');
+const OTHER = revenantAt(FAR, QUARRY, 'two');
 
 /** A stage on which one has just killed the quarry `other` is after as well; and when. */
 function killed(other: Life = OTHER, isUnseen = false) {
@@ -59,13 +59,13 @@ const farthest = (from: Location, rooms: Iterable<string>): number => {
 /** On floor 5, where no portal leads. */
 const SHALLOW = standsIn({ n: 5, x: 3n, y: 3n });
 
-describe('an avenger whose quarry is out of its reach', () => {
+describe('a revenant whose quarry is out of its reach', () => {
   for (const [where, at, ashore] of [
     ['on a floor no portal leads to', SHALLOW, false],
     ['on the island', standsIn({ n: 1, x: 0n, y: 0n }), true],
   ] as const) {
     it(`wanders its floor while they are ${where}, and is after them on their return`, () => {
-      const stage = staged([avengerAt(FAR, QUARRY, 'two')]);
+      const stage = staged([revenantAt(FAR, QUARRY, 'two')]);
       ticked(stage, NOW, NOW + 5000);
       stage.beings.whereabouts('who', at, NOW + 5000, ashore);
       stage.beings.parted('who');
@@ -93,7 +93,7 @@ describe('an avenger whose quarry is out of its reach', () => {
   });
 });
 
-describe('an avenger whose quarry another has killed', () => {
+describe('a revenant whose quarry another has killed', () => {
   it('wanders its floor, settled nowhere and after nobody', () => {
     const { stage, now } = killed();
     const rooms = wandered(stage, now);

@@ -64,7 +64,7 @@ export type Someone = Faced &
 
 /** How long the body burns before its upper half is all soot, in seconds. */
 const CHARS = 25;
-/** How far round an avenger's head goes: farther than a neck does. */
+/** How far round a revenant's head goes: farther than a neck does. */
 const TURNS = 2.6;
 /**
  * How near its prey a lunging body's mouth starts to open and is wide open,

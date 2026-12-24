@@ -1,6 +1,6 @@
 {
   "name": "Hide and seek",
-  "about": "Charred avengers hunt you across a floor of the cube. They come one at a time, and the rest hide. Do not get caught.",
+  "about": "Charred revenants hunt you across a floor of the cube. They come one at a time, and the rest hide. Do not get caught.",
   "map": "The floor from above, with you in the middle",
   "start": {
     "touch": "Hold a finger on the map where you want to go.",
@@ -47,7 +47,7 @@
     "apart": "Nobody crosses another’s way"
   },
   "dials": {
-    "pack": "Avengers: {count}",
+    "pack": "Revenants: {count}",
     "matchbox": "Matches: {count}",
     "from": "You started in room #{room}, floor {floor}",
     "floor": "Floor {floor}",

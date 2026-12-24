@@ -22,7 +22,7 @@ import {
 } from '../../course';
 import { entryOn } from './refuge';
 
-/** The longest course laid at once, in rooms: at an avenger's pace, some five minutes. */
+/** The longest course laid at once, in rooms: at a revenant's pace, some five minutes. */
 export const COURSE_ROOMS = 96;
 
 /** The middle of a room. */

@@ -11,7 +11,7 @@ import {
   sightAlong,
   standsOpen,
 } from '@/hide-and-seek/features/level';
-import type { Avenger, Scene } from '@/hide-and-seek/widgets/round';
+import type { Revenant, Scene } from '@/hide-and-seek/widgets/round';
 
 /** The page's colours by what they paint, read off its style sheet once. */
 export function paintsOf(element: Element) {
@@ -107,9 +107,9 @@ function body(
   context.fill();
 }
 
-function drawAvenger(
+function drawRevenant(
   { context, paints }: View,
-  { x, y, yaw, state, hides }: Avenger,
+  { x, y, yaw, state, hides }: Revenant,
   isInSight: boolean,
 ): void {
   const s = SHOULDERS;
@@ -137,7 +137,7 @@ function drawAvenger(
 /** The rest of the way of one on the move, dotted. */
 function drawWay(
   { context, paints }: View,
-  { x, y, way, hides }: Avenger,
+  { x, y, way, hides }: Revenant,
 ): void {
   const last = way.at(-1);
   if (last === undefined) return;
@@ -230,10 +230,10 @@ function drawWalls(
   }
 }
 
-/** Draws `scene`; which avengers the player sees. */
-export function drawn(view: View, scene: Scene): Avenger[] {
+/** Draws `scene`; which revenants the player sees. */
+export function drawn(view: View, scene: Scene): Revenant[] {
   const { context, width, height, across, showsAll, paints } = view;
-  const { level, player, home, avengers, ajar, seen, burns } = scene;
+  const { level, player, home, revenants, ajar, seen, burns } = scene;
   const side = Math.min(width, height) / across;
   const [wide, high] = [width / side / 2 + 1, height / side / 2 + 1];
   const least = {
@@ -266,12 +266,12 @@ export function drawn(view: View, scene: Scene): Avenger[] {
   }
   drawWalls(view, scene, least, most);
 
-  const inSight = avengers.filter((avenger) =>
-    isInView(level, player, avenger, ajar),
+  const inSight = revenants.filter((revenant) =>
+    isInView(level, player, revenant, ajar),
   );
-  if (showsAll) for (const avenger of avengers) drawWay(view, avenger);
-  for (const avenger of showsAll ? avengers : inSight)
-    drawAvenger(view, avenger, inSight.includes(avenger));
+  if (showsAll) for (const revenant of revenants) drawWay(view, revenant);
+  for (const revenant of showsAll ? revenants : inSight)
+    drawRevenant(view, revenant, inSight.includes(revenant));
 
   context.save();
   context.translate(player.x, player.y);

@@ -12,8 +12,8 @@ import {
 
 import { endOf, type Life } from '../../course';
 import {
-  avengerAt,
   NOW,
+  revenantAt,
   senses,
   type Stage,
   staged,
@@ -58,12 +58,12 @@ describe('a portal one is on its way to', () => {
   it('is nobody else’s till it is through, burning or hunting, whoever lit them, and all get where they go', () => {
     const quarry = standsIn({ ...room, n: 27 });
     const hunting = ['one', 'two', 'three'].map((id) =>
-      avengerAt(standsIn(room), quarry, id),
+      revenantAt(standsIn(room), quarry, id),
     );
     const stage = staged(
       [
         ...hunting,
-        { ...avengerAt(standsIn(room), quarry, 'four'), by: 'other' },
+        { ...revenantAt(standsIn(room), quarry, 'four'), by: 'other' },
       ],
       () => false,
     );
@@ -75,7 +75,7 @@ describe('a portal one is on its way to', () => {
     assert.ok(made.size > 3);
   });
 
-  it('brings all of a player’s avengers after them, one by one, by the portal they took', () => {
+  it('brings all of a player’s revenants after them, one by one, by the portal they took', () => {
     const door = portalsNear(senses.rolled, room, 40)
       .map((wall): Facing => ({ ...wall, toward: 1 }))
       .find((facing) => farSideOf(facing, NOW) !== null);

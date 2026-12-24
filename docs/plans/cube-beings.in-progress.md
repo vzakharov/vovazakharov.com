@@ -79,7 +79,7 @@ anything changes for it.
   offline one's is kept in SQL. Nobody away is lunged at, so a death waits only
   for whoever left in the middle of one: kept with its pose, it is sent before
   anything else at their next hello.
-- **One death does not clear the others' debts.** The avenger that had its
+- **One death does not clear the others' debts.** The revenant that had its
   quarry walks home; every other fire of theirs wanders its floor until they are
   on it, or on any floor portals lead to, which the operator called their reach.
 - **A balance is never always on screen**: he said that "devaluates the game".
@@ -119,8 +119,8 @@ is merged; what each was asked for is in this file at `b21bc6608`.
 - **standing still** (the lead, built) — on his word of the 23rd, his notes 1
   and 2:
   - one waiting for a portal runs about the rooms around it, neither to its door
-    nor away from it, and goes to it only for its minute, an avenger too;
-  - an avenger does not lunge at a quarry that stands still. It comes to just
+    nor away from it, and goes to it only for its minute, a revenant too;
+  - a revenant does not lunge at a quarry that stands still. It comes to just
     short of a lunge, in sight where the walls let it, and stands, faceless; the
     first step they take sets it off. Turning the head is no step: seeing it
     there and not daring to walk is the point;
@@ -145,7 +145,7 @@ is merged; what each was asked for is in this file at `b21bc6608`.
     whole of it was beaten: a full box would cost less than its matches;
   - the ledger's new shape comes with a migration of its rows, not a reset of
     the preview: a row in the old form stops the server's object from waking at
-    all, `/reset` included, and he keeps his room, his balance and his avengers.
+    all, `/reset` included; he keeps his room, balance and revenants.
 - **sins** — his word. Every fire one has lit and not yet died of is a sin to
   atone, wandering ones included; dying of one atones for it. The server counts
   them, the menu and the inventory say how many, and nothing says where they
@@ -153,14 +153,14 @@ is merged; what each was asked for is in this file at `b21bc6608`.
   adds a sin wears a price tag of its own, which names the sin beside the
   cubles.
 - **refuge** (`brain`'s session) — his word on rooms of one's own:
-  - while its owner is in it, an avenger of theirs comes to the doorway, stands
+  - while its owner is in it, a revenant of theirs comes to the doorway, stands
     outside and shows no face, however near they come. One that is inside when
     they buy the room, or run into it, walks out: a room bought in time is a way
     out of a chase. Somebody else's room shelters nobody. Into theirs none of
-    their own avengers goes, though they be out: they have one way out at most,
+    their own revenants goes, though they be out: they have one way out at most,
     so no walk leads through them. Rooms that adjoin are one;
   - the room's border glows green underfoot, the map's green;
-  - while a match of theirs burns, ten seconds from the strike, an avenger that
+  - while a match of theirs burns, ten seconds from the strike, a revenant that
     sees them comes no nearer and does not lunge, though they walk, and backs
     off where they come at it. A lunge once begun is not stopped: the match is
     struck in time or not at all. Thrown away, it still counts its ten seconds,
@@ -169,12 +169,12 @@ is merged; what each was asked for is in this file at `b21bc6608`.
   by the game's own renderer of the view out of the room, the way that shows the
   most rooms on, with what the player's own map has around it in the corner, and
   a press goes there. It costs half the teleportation tax. A day's gift buys
-  ten, an avenger needs minutes to come after, so a trip is worth it and not
-  free of thought. The server charges it, and refuses while an avenger stands
+  ten, a revenant needs minutes to come after, so a trip is worth it and not
+  free of thought. The server charges it, and refuses while a revenant stands
   by, unless one sets out from a room of one's own: going is a step, and a step
   is what it waits for. A tenth of the room's price was beaten by the operator:
   the top floors' prices are not for travelling there.
-- **pack** — avengers, alight or put out, do not horde. A portal one has picked
+- **pack** — revenants, alight or put out, do not horde. A portal one has picked
   is the next one's three seconds after it is gone through, and that is waited
   for: shut to all others, it sent four of five elsewhere for minutes, and a
   player's own portal looked barred to them. Two after one player come by
@@ -245,13 +245,13 @@ His words of 24 December, built by the lead:
   corner by the ceiling, and hangs there in the world too, turning by the shared
   clock for whoever stands under it. Beaten on his word: the view out of the
   room, and a picture alone, with nothing hung where it is taken from.
-- **No two avengers of one player in one look of theirs**, his idea to be rid of
-  packs. The one nearest comes as before, and another takes its place only when
-  half a room nearer. Each of the rest goes to the room nearest to the player on
-  foot that none other has taken and that no look takes in along with another of
-  them, up to 40 rooms' walk away and seen on the way or not, and looks again
-  whenever another has set out. One the player comes upon needs 1.2 seconds
-  before it lunges, time to turn and run. Beaten:
+- **No two revenants of one player in one look of theirs**, his idea to be rid
+  of packs. The one nearest comes as before, and another takes its place only
+  when half a room nearer. Each of the rest goes to the room nearest to the
+  player on foot that none other has taken and that no look takes in along with
+  another of them, up to 40 rooms' walk away, seen on the way or not, and looks
+  again whenever another has set out. One the player comes upon needs 1.2
+  seconds before it lunges, time to turn and run. Beaten:
   - a side given to each, on his word: down each arm of a crossroad, ahead and
     behind in a corridor, all come out of the one rule;
   - out of sight altogether, built first: it left one arm of a T manned;
@@ -298,14 +298,14 @@ words of 24 December are the lead's own.
   burns, runs, is put out on 13, hunts and kills, offline too; its looks, gait,
   voice and sounds; rooms' numbers.
 - Decided while wiring:
-  - the map shows players and no beings: an avenger on it would be a warning,
+  - the map shows players and no beings: a revenant on it would be a warning,
     and the scream and the footsteps are the warning;
   - one room in 16 holds a find, on every floor: at one in 60 Vova walked past
     most without seeing them. Most are single matches; a matchbox lies in about
     one room in 116, always on a thing and never on the floor, so it follows the
     furniture: the attic is rich in them and a bathroom has none;
-  - the map learns of an opened door from the player's own alone. A door an
-    avenger throws open is seen through and no more: it went down as the
+  - the map learns of an opened door from the player's own alone. A door a
+    revenant throws open is seen through and no more: it went down as the
     player's once, a doorway with no room beside it;
   - a phone that says a name says that of whoever holds the receiver, in one
     call of five; line, voice and timing are the same for everyone, and signed
@@ -340,13 +340,13 @@ words of 24 December are the lead's own.
   local Worker, awake and with the tab shut; its frames are in
   `docs/remove-before-merging/frames/rehearsal/`. A follower three seconds late
   at every door keeps up with a burning one in 72 runs of 75.
-- Since `aa64c2c28`: whoever leaves with an avenger after them comes back to the
+- Since `aa64c2c28`: whoever leaves with a revenant after them comes back to the
   very spot, whatever floor they cheated to; the other fires wander after a
   kill; a death that brings one to a room of theirs says so. The operator had
   taken his own room for a random place. A death that waited shows the killer
   once, though it has gone home to that very room since.
 - Since `2f29ae926`: sins counted, the charred tag, the green border, the refuge
-  and the lit match. **An avenger had hardly ever reached a player who was
+  and the lit match. **A revenant had hardly ever reached a player who was
   online**: the portal it comes out of near them must be one nobody sees, and it
   was asked whether anybody hears it, which reaches 14 rooms. From water to
   standing by on floor 10 took a median of 137 minutes with the page open, 14
@@ -363,14 +363,14 @@ words of 24 December are the lead's own.
   36 rows went through the migration whole, tried first on a local Worker woken
   on a copy of them.
 - Since `5168d6e2b`: the refuge and the lit match played through in a browser
-  (`frames/refuge/`, `pnpm rehearse:refuge`), and "avenger" in all the code. One
-  that fears a match backs off from somebody standing still too, or it could bar
-  their doorway, and fears it a second longer than it burns: a stalling page's
-  flame outlasts the world's. 1,200 hunts without a picture all ended in a kill,
-  none in the player's own room or by a burning match; medians in minutes from
-  light to water, then to standing by: floor 6 1.8 and 3, floor 10 4.4 and 14.4,
-  floor 20 4.1 and 5.6, floor 30 10.8 and 11.7, the same with the page closed.
-  The slowest hunt took an hour.
+  (`frames/refuge/`, `pnpm rehearse:refuge`), and one name for them in all the
+  code: revenants, once hunters, then avengers. One that fears a match backs off
+  from somebody standing still too, or it could bar their doorway, and fears it
+  a second longer than it burns: a stalling page's flame outlasts the world's.
+  1,200 hunts without a picture all ended in a kill, none in the player's own
+  room or by a burning match; medians in minutes from light to water, then to
+  standing by: floor 6 1.8 and 3, floor 10 4.4 and 14.4, floor 20 4.1 and 5.6,
+  floor 30 10.8 and 11.7, the same with the page closed. The slowest: an hour.
 - **What comes and goes in a room stays as it is.** A room that kept its
   mannequin was begun on a remark of his and stopped on his word. The mannequins
   standing among the furniture of eleven floors, which no match lights, are his
@@ -382,7 +382,7 @@ words of 24 December are the lead's own.
   are folded in by `pnpm board sync` before it is updated.
 - A preview worth keeping is a pre-release, since a slot keeps only its last
   build: `cube-beings-1` (`a34b5d52c`, the fire), `cube-beings-2` (`61d2226be`,
-  the dying scene) and `cube-beings-3` (`5168d6e2b`, the avenger that waits,
+  the dying scene) and `cube-beings-3` (`5168d6e2b`, the revenant that waits,
   with a film of its attack).
 - Where to try it: https://claude.ai/artifact/NnLRQiSr3DTssvyaDsCDF2 searches in
   the browser, with the server's own brain, for a room with a match, a mannequin
@@ -393,7 +393,7 @@ words of 24 December are the lead's own.
   child session runs. Left: the vet on the last head and `/finalize`, the merge
   being his word.
 - Flaws known and left: with one's nose to a wall the box in the hands sinks
-  into it; ten avengers at once brush past each other; arriving by a trip faces
+  into it; ten revenants at once brush past each other; arriving by a trip faces
   a wall. Never seen working: a real GPU's pace, and the sounds by ear.
 - `check:masd` calls for a promotion only where a sliced layer could take the
   sub-slice, on his word that the rule was to be rethought; `happenings/staging`

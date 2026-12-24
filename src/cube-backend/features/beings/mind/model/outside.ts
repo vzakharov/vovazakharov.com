@@ -21,7 +21,7 @@ import { entryOn } from './refuge';
 import { apartFrom, spotsBy } from './standing-by';
 import { along, type Going } from './ways';
 
-/** Room sides short of the wall of its quarry's own room at which an avenger stands, clear of the jambs. */
+/** Room sides short of the wall of its quarry's own room at which a revenant stands, clear of the jambs. */
 const OUTSIDE = 0.2;
 
 /** The spot just outside the way in that `into` is, in the frame of the room it is gone through from. */
@@ -63,7 +63,7 @@ function approachesFrom({ senses, at, isOwn }: Going): Approach[] {
 }
 
 /**
- * The next way of an avenger whose walk of `steps` to `quarry` comes to a room
+ * The next way of a revenant whose walk of `steps` to `quarry` comes to a room
  * of their own: to just outside the way in, or, for one inside, the nearest,
  * to stand there turned to them, beside whoever stands there already.
  */

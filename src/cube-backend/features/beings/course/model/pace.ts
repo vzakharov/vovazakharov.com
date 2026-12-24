@@ -29,7 +29,7 @@ export const LUNGE = {
 } as const;
 
 /**
- * A quarry that stands still is not lunged at: an avenger comes to just short of
+ * A quarry that stands still is not lunged at: a revenant comes to just short of
  * a lunge and stands there, until the first step they take.
  */
 export const STANDS_BY = {
@@ -44,7 +44,7 @@ export const STANDS_BY = {
   stands: 86_400,
 } as const;
 
-/** Room sides at the least a quarry has to move for an avenger to aim anew. */
+/** Room sides at the least a quarry has to move for a revenant to aim anew. */
 export const STIRRED = 0.03;
 
 /** Room sides between two bodies' middles at which one has hold of the other. */
@@ -61,13 +61,13 @@ export const SEIZES = 0.34;
 export const STANDS_OVER = 6;
 
 /**
- * The avenger's door. A floor past the first dozen is too wide to cross on
+ * The revenant's door. A floor past the first dozen is too wide to cross on
  * foot: on the thirtieth, a being that came out anywhere would need fifty
- * years. So an avenger nobody sees leaves a door that brings it to its quarry's
+ * years. So a revenant nobody sees leaves a door that brings it to its quarry's
  * floor by the portal nearest its quarry. One that is seen goes where the
  * minute leads, as anyone after it would.
  */
-export const AVENGERS_DOOR = {
+export const REVENANTS_DOOR = {
   /** The rooms of walking left, ten minutes of it, up to which it comes out where the minute has it. */
   honest: 200,
   /** The rooms at least between where it comes out and its quarry: half a minute's notice. */

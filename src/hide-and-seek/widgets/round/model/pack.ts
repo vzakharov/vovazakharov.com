@@ -1,11 +1,11 @@
-/** The avengers a round begins with. */
+/** The revenants a round begins with. */
 import type { Location } from '@/cube/shared/backend-protocol';
 import { isRoom, type Room, roomKey } from '@/cube/entities/world';
 
 import type { Life } from '@/cube-backend/features/beings';
 
 /**
- * How a round is played: with how many avengers, whether all but one of them
+ * How a round is played: with how many revenants, whether all but one of them
  * hide, whether those keep off each other's ways, whether nobody comes into
  * the room it begins in, and with how many matches.
  */
@@ -17,7 +17,7 @@ export type Rules = {
   matchbox: number;
 };
 
-/** How far off the avengers start, in rooms either way. */
+/** How far off the revenants start, in rooms either way. */
 const STARTS = { least: 3, most: 7 } as const;
 
 /** A `pack` that hunts already, each of it somewhere about `home`, by `chance`. Where they hide, all are after one player; else each is after one of its own. */
@@ -39,7 +39,7 @@ export function packAbout(
       Math.max(Math.abs(Number(east)), Math.abs(Number(south))) < STARTS.least;
     const room = { ...home, x: home.x + east, y: home.y + south };
     if (isNear || !isRoom(room.n, room.x, room.y)) continue;
-    const id = `avenger-${lives.length}`;
+    const id = `revenant-${lives.length}`;
     const key = roomKey(room);
     lives.push({
       id,

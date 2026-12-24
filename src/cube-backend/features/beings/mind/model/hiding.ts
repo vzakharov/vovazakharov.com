@@ -108,7 +108,7 @@ function seenBy(senses: Senses, room: string): ReadonlySet<string> {
  */
 const LOOK = { holds: HALF_LOOK, spares: 1.4 * HALF_LOOK };
 
-/** Room sides from its quarry outside which the last of an avenger's way tells the side it comes by. */
+/** Room sides from its quarry outside which the last of a revenant's way tells the side it comes by. */
 const COMES_BY = 0.5;
 
 /** Where `other` stands in its quarry's sight, or comes into it by. */

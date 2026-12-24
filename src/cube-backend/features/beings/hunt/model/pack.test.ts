@@ -31,7 +31,7 @@ function widestArc(quarry: Location, bodies: readonly Location[]): number {
 /** Each hunts a player of its own, all of whom stand together. */
 const byOf = (index: number): string => `player ${index}`;
 
-describe('avengers of several players who stand together', () => {
+describe('revenants of several players who stand together', () => {
   it('stand apart from each other, however many', () => {
     for (const room of PLACES) {
       for (const many of [2, 5, 10]) {

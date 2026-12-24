@@ -1,7 +1,7 @@
 /**
  * Builds "Hide and seek", the site's own page of that name, as one file to
  * publish as an Artifact. **The published page plays as the code did at the
- * build**, so a change to the page or to how avengers hunt is built and
+ * build**, so a change to the page or to how revenants hunt is built and
  * published again.
  *
  * Usage: pnpm artifact:hide-and-seek [<out dir>]  (default tmp/hide-and-seek)

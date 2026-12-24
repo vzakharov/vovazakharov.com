@@ -5,8 +5,8 @@ import type { Room } from '@/cube/entities/world';
 
 import { endOf, type Life, sampled } from '../../course';
 import {
-  avengerAt,
   NOW,
+  revenantAt,
   type Stage,
   staged,
   standsIn,
@@ -36,7 +36,7 @@ export const packAbout = (
     ];
     const from = { n, x: x + BigInt(east), y: y + BigInt(south) };
     return {
-      ...avengerAt(standsIn(from), quarry, `being ${index}`),
+      ...revenantAt(standsIn(from), quarry, `being ${index}`),
       by: byOf(index),
     };
   });

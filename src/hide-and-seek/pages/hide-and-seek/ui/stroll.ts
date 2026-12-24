@@ -16,7 +16,7 @@ export function stroller(): (scene: Scene) => {
   strikes: boolean;
 } {
   let way: { to: Room; from: Room } | null = null;
-  return ({ level, player, room, avengers }) => {
+  return ({ level, player, room, revenants }) => {
     if (way?.to.n !== room.n) way = { to: room, from: room };
     const middle = level.spotOf(way.to, 0.5, 0.5);
     const [east, south] = [middle.x - player.x, middle.y - player.y];
@@ -27,7 +27,7 @@ export function stroller(): (scene: Scene) => {
     }
     return {
       go: isThere ? null : Math.atan2(south, east),
-      strikes: avengers.some(
+      strikes: revenants.some(
         ({ x, y, hides }) =>
           !hides && Math.hypot(x - player.x, y - player.y) < NEAR,
       ),

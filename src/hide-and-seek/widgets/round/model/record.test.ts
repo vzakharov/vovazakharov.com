@@ -73,7 +73,7 @@ describe('a round written down', () => {
     assert.deepEqual(readTake(` ${text.replaceAll(/(.{40})/g, '$1\n')}`), take);
   });
 
-  it('plays again with every avenger and the player in the same place', () => {
+  it('plays again with every revenant and the player in the same place', () => {
     const read = readTake(text);
     assert.ok(read !== null);
     const film = filmOf(read);

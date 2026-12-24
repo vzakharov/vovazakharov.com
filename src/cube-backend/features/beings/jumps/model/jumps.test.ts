@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { maze, planted, type Room, roomBeyond } from '@/cube/entities/world';
 
-import { AVENGERS_DOOR, roomsTo } from '../../course';
+import { REVENANTS_DOOR, roomsTo } from '../../course';
 import { jumpsAhead } from './hopes';
 import { doorNear } from './jumps';
 
@@ -29,7 +29,7 @@ describe('jumpsAhead', () => {
 
 describe('doorNear', () => {
   it('finds a door a fair walk from any room', () => {
-    const { least, honest } = AVENGERS_DOOR;
+    const { least, honest } = REVENANTS_DOOR;
     for (const n of [12, 45, 60]) {
       for (const room of strewn(n, 6)) {
         const door = doorNear(rolled, room, least, honest);

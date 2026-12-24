@@ -6,9 +6,9 @@ import { type Room, roomKey } from '@/cube/entities/world';
 
 import { firstOf, type Passing, route } from '../../course';
 import {
-  avengerAt,
   fidgeted,
   NOW,
+  revenantAt,
   senses,
   type Stage,
   staged,
@@ -62,7 +62,7 @@ describe('rooms of their own', () => {
     const about = [...through(HOME), ...through([...HOME].toReversed())];
     for (const waits of [...HOME, BEFORE]) {
       let quarry: Location = standsIn(at(1n, 0n), 0.3, 0.3);
-      const stage = homely([avengerAt(standsIn(waits, 0.7, 0.7), quarry)]);
+      const stage = homely([revenantAt(standsIn(waits, 0.7, 0.7), quarry)]);
       let now = NOW;
       for (let round = 0; round < 3; round += 1) {
         quarry = walked(stage, quarry, about, now, 30_000, () => {
@@ -84,7 +84,7 @@ describe('rooms of their own', () => {
       const quarry = standsIn(BEFORE);
       const stage = homely(
         Array.from({ length: many }, (_, index) =>
-          avengerAt(
+          revenantAt(
             standsIn(at(BigInt(index) - 2n, -4n)),
             quarry,
             `being ${String(index)}`,
@@ -104,7 +104,7 @@ describe('rooms of their own', () => {
 
   it('are no place to wander into, or to stay in, while nobody is to be had', () => {
     for (const waits of [...HOME, BEFORE]) {
-      const stage = homely([avengerAt(standsIn(waits), standsIn(BEFORE))]);
+      const stage = homely([revenantAt(standsIn(waits), standsIn(BEFORE))]);
       stage.beings.whereabouts('who', standsIn(BEFORE), NOW, true);
       ticked(stage, NOW, NOW + 60_000);
       for (let now = NOW + 60_000; now < NOW + 600_000; now += 500) {
@@ -114,9 +114,9 @@ describe('rooms of their own', () => {
     }
   });
 
-  it('shut an avenger out of what lies past them', () => {
+  it('shut a revenant out of what lies past them', () => {
     const past = standsIn(at(1n, 1n));
-    const stage = staged([avengerAt(standsIn(at(0n, -3n)), past)]);
+    const stage = staged([revenantAt(standsIn(at(0n, -3n)), past)]);
     stage.owned.add(roomKey(DOOR));
     fidgeted(stage, past, NOW, NOW + 60_000);
     assert.equal(stage.shown.get('one')?.pose.room, roomKey(BEFORE));
