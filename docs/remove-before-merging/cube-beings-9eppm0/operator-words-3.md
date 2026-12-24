@@ -31,3 +31,5 @@ also picked the first of the six welcome labels there.
 
 > do matchboxes cost the same as matches? should be proportionally (to their
 > probability) higher
+
+> add matchbox price to the price dials artifact pls
