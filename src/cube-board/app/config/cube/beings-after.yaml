@@ -2,7 +2,7 @@ items:
   - id: z-beings-after
     type: zone
     updated: [2026-12-24T05:24:30.000Z, agent:cube]
-    box: [10450, 11270, 3306, 1446, orange]
+    box: [10450, 11270, 3306, 2090, orange]
     icon: 🗡️
     text: 'Built: life after the first fire. What it costs, and what keeps them off you'
   - id: being-img-sin
@@ -49,98 +49,135 @@ items:
     text: 'Yours ends at the green line, and it knows. The white one is only a mannequin. For now'
   - id: being-img-your-rooms
     type: image
-    updated: [2026-12-24T05:24:15.000Z, agent:cube]
+    updated: [2026-12-24T09:00:00.000Z, agent:cube]
     box: [13118, 11380, 590]
     src: images/beings-your-rooms.webp
-    text: 'Your rooms, in the menu, each a live view out of the room with a small map in the corner. Going to one costs 10 cubles'
+    text: 'Your rooms, in the menu, live from a security camera. Rooms next to each other count as one. Going to one costs 10 cubles'
+    fresh: true
   - id: being-img-three
     type: image
     updated: [2026-12-24T05:24:30.000Z, agent:cube]
     box: [10478, 11940, 626]
     src: images/beings-three.webp
     text: 'Three avengers and one of you. Each takes a side of its own, so whichever one you look at, there’s another behind you'
-    fresh: true
   - id: being-img-counter
     type: image
     updated: [2026-12-24T05:24:31.000Z, agent:cube]
     box: [11134, 11940, 626]
     src: images/beings-counter.webp
     text: '14 matches in this box, 346 in all of them, told the way shooters tell ammo'
-    fresh: true
   - id: being-img-welcome
     type: image
     updated: [2026-12-24T05:24:32.000Z, agent:cube]
     box: [11790, 11940, 626]
     src: images/beings-welcome.webp
     text: 'Everyone’s first matchbox waits on floor 2, with one match in it. It’s free, from your friends at Cubeworks'
-    fresh: true
   - id: being-img-tax
     type: image
     updated: [2026-12-24T05:24:33.000Z, agent:cube]
     box: [12446, 11940, 626]
     src: images/beings-tax.webp
     text: 'Turn up where you couldn’t have walked, and you pay a teleportation tax: 20 cubles, or 10 if the room is yours. If you can’t afford it, you get in for free'
-    fresh: true
   - id: being-img-years
     type: image
     updated: [2026-12-24T05:24:34.000Z, agent:cube]
     box: [13102, 11940, 626]
     src: images/beings-years.webp
     text: 'The map has a scale now, in walking time. On floor 66 that little bar is 200,000,000,000 years'
-    fresh: true
   - id: being-fun
     type: sticky
     updated: [2026-12-24T05:24:35.000Z, agent:cube]
     box: [10478, 12460, 380, yellow]
     icon: 🎢
     text: 'Vova: “all in all, this is super-fun, and I get scared every time even when I know it’s coming”'
-    fresh: true
   - id: being-pack
     type: sticky
     updated: [2026-12-24T05:24:36.000Z, agent:cube]
     box: [10888, 12460, 380, purple]
     icon: 🐺
-    text: 'Avengers used to come in a crowd, all through one portal. Now a portal one of them has picked is taken, and the rest go round. Light a match, and they back off in different directions'
-    fresh: true
+    text: 'Avengers used to come in a crowd, all through one portal. Now a portal one of them has picked is taken, and the rest go round. Light a match, and the one you see backs away while the rest keep out of sight'
   - id: being-space
     type: sticky
     updated: [2026-12-24T05:24:37.000Z, agent:cube]
     box: [11298, 12460, 380, orange]
     icon: ⌨️
     text: 'Space lights matches and people. E does everything polite'
-    fresh: true
   - id: being-look
     type: sticky
     updated: [2026-12-24T05:24:38.000Z, agent:cube]
     box: [11708, 12460, 380, green]
     icon: 👀
     text: 'V brings the box up to your eyes and turns it about, shut. You can keep walking while you look, and when you take things too'
-    fresh: true
   - id: being-box-price
     type: sticky
     updated: [2026-12-24T05:24:39.000Z, agent:cube]
     box: [12118, 12460, 380, green]
     icon: 📦
     text: 'A matchbox costs six matches, plus the ones inside. Boxes are about six times rarer than loose matches, and Vova wanted the price to follow the odds'
-    fresh: true
   - id: being-gifts
     type: sticky
     updated: [2026-12-24T05:24:40.000Z, agent:cube]
     box: [12528, 12460, 380, green]
     icon: 🎁
     text: 'You start with 400 cubles, and get 100 on any day you come by with 300 or less. That’s a room and a few sins, but never a room on floor 9, which costs 479. For that one you’d need real money'
-    fresh: true
   - id: being-resurrection
     type: sticky
     updated: [2026-12-24T05:24:41.000Z, agent:cube]
     box: [12938, 12460, 380, orange]
     icon: ⚰️
     text: 'Dying costs 50 cubles, the resurrection tax, and you pay it as you wake up. A match, a fire and a death come to 100: exactly one day’s gift'
-    fresh: true
   - id: being-empties
     type: sticky
     updated: [2026-12-24T05:24:42.000Z, agent:cube]
     box: [13348, 12460, 380, gray]
     icon: 🗃️
     text: 'When a box runs out, the next one comes up by itself. The empty one loses its number and goes to the back of the album'
+  - id: being-img-one-look
+    type: image
+    updated: [2026-12-24T09:00:01.000Z, agent:cube]
+    box: [10478, 12690, 790]
+    src: images/beings-one-look.webp
+    text: 'Five avengers, and you in the middle, in a room of your own. The red one has come. The others wait where you can’t see two of them in one look'
+    fresh: true
+  - id: being-one-look
+    type: sticky
+    updated: [2026-12-24T09:00:02.000Z, agent:cube]
+    box: [11298, 12690, 380, purple]
+    icon: 🙈
+    text: 'Vova: “As I scare the first one away with a match, I start running, but others are around the corner, behind the door, god knows where”'
+    fresh: true
+  - id: being-one-look-rule
+    type: sticky
+    updated: [2026-12-24T09:00:03.000Z, agent:cube]
+    box: [11298, 12900, 380, yellow]
+    icon: 🧭
+    text: 'Each goes to the nearest free room, on foot, that you can’t see into together with another of them. Nobody told them to surround you. They work it out'
+    fresh: true
+  - id: being-img-burns
+    type: image
+    updated: [2026-12-24T09:00:04.000Z, agent:cube]
+    box: [11708, 12690, 790]
+    src: images/beings-burns.webp
+    text: 'No two burn alike now. Which bits are charred is rolled for each of them, so everyone who meets one sees the same burns'
+    fresh: true
+  - id: being-img-cctv
+    type: image
+    updated: [2026-12-24T09:00:05.000Z, agent:cube]
+    box: [12528, 12690, 790]
+    src: images/beings-cctv.webp
+    text: 'Buy a room, and a camera goes up outside it. It’s really there: it turns, and that’s where the picture in the menu comes from'
+    fresh: true
+  - id: being-doors
+    type: sticky
+    updated: [2026-12-24T09:00:06.000Z, agent:cube]
+    box: [13348, 12690, 380, orange]
+    icon: 🚪
+    text: 'One on fire never goes straight back through the portal it came out of. Half of all their trips used to, and now they find the shower sooner'
+    fresh: true
+  - id: being-loading
+    type: sticky
+    updated: [2026-12-24T09:00:07.000Z, agent:cube]
+    box: [13348, 12900, 380, green]
+    icon: 🎭
+    text: 'Vova, on a clever name for the loading screen: “the humor in the game should be subtler than just "here’s a funny wording for a usual task"”. So it says Loading'
     fresh: true
