@@ -38,6 +38,7 @@
 17. **Operator**: no two avengers burnt alike; the count of matches at the bottom left; "This page couldn't load"; the box looked at stays shut; not the same portal door twice in a row ("I didn't mean not using the same portal door _at all_"); his rooms as a "load saved game" list; nothing shown before everything is there, with a plain "Loading" over it ("the humor in the game should be subtler"). **Agent**: all built by the lead, each on the preview as it landed.
 18. **Operator**: his rooms shown "as if shot from this point … imagine a cctv placed there", on trial behind a flag, with no dates on the footage; adjoining rooms to count as one, on the map, on the floor and in the list. **Agent**: built, the camera hanging in the world too, `?no_cctv` the way back.
 19. **Operator**: "no two avengers can be in your line of sight at once", an artifact to try it on, then, on what he saw there: at a T they may stand on each side, with no side laid down ("I don't think we should hardcode this"), sight looks ahead alone, near is told by walking, and no two in one room. **Agent**: one rule for all of it, no two in one look, in the plan § "Design" with what it beat; the page is https://claude.ai/artifact/WR7DQ1gBz2HinTQrjZoMsz.
+20. **Operator**, having taken to that page as a game: nobody to cross another's way, as a switch; a start room that could be one's own, closed on three sides; matches that run out; an address of its own for it; no win at a portal, "you just teleport to wherever the portal leads"; the room one is in to be shown, and a whole round to be recorded and replayed. **Agent**: the switch, the start room, the matches and the room are on the page, every floor from 6 to 66 with them; the rest is with the one session running, on `claude/cube-hide-and-seek-9eppm0`.
 
 ## Intent
 
@@ -56,11 +57,11 @@ All in the plan, § "Design" and § "Packages", with what each beat.
 
 - Lead's branch `claude/cube-beings-9eppm0`, base `origin/main` at `399219295`. The one PR: https://github.com/vzakharov/vovazakharov.com/pull/319, a draft, its squash text in `squash-message.md` beside this file.
 - Plan: `docs/plans/cube-beings.in-progress.md`, whose § "Team" and § "Built, in flight, left" say what each branch holds and what is merged.
-- Everything asked for is merged and wired; no child session runs. The plan, § "Built, in flight, left", has the known flaws.
+- In the game all is merged and wired. One child runs, `claude/cube-hide-and-seek-9eppm0` (session_016Z4TKmkxa7u1dn3ETtFAMe): portals that lead somewhere, a round that can be replayed, `/cube/hide-and-seek`; it reports by `send_message`. Whether ways that never cross come into the game (`isApart` in `beingsIn`) waits for his verdict. The plan, § "Built, in flight, left", has the known flaws.
 - Preview slot 1 is dispatched after every visible push; the commit it serves is in `gh api repos/vzakharov/preview.vovazakharov.com/commits/gh-pages --jq .commit.message`.
-- The last full vet was at `fc8a37a9f`; one on the last head is still to be run.
+- The last full vet that passed was at `766129fdb`.
 - The chain has been played live by the operator, to his death.
-- Estimate: 148.3 senior-hours, whole session.
+- Estimate: 151.15 senior-hours, whole session.
 
 ### Watches
 
