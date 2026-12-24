@@ -40,8 +40,9 @@ export function forward({ yaw, elevation: pitch }: Gazing): Vec3 {
  * `unit` is a whole person's room side in that frame times the eye's scale.
  * `roll` is radians the head is tipped clockwise about its gaze, `far` the far
  * plane in the frame's units, where sight alone is too near, and `fov` the
- * vertical field of view, where it is not the eye's. Depth is reversed, which keeps its precision where a floor's slab meets the tops of
- * the walls beneath it, rooms away.
+ * vertical field of view, where it is not the eye's. Depth is reversed, which
+ * keeps its precision where a floor's slab meets the tops of the walls beneath
+ * it, rooms away.
  */
 export const viewProjection = (
   gaze: Gazing,

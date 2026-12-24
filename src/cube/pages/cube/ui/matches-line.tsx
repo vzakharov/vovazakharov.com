@@ -8,10 +8,10 @@ import { Cubles, type WithCubles } from './cubles-mark';
 import { keyed } from './keyed';
 import classes from './tag.module.scss';
 
-/** The lines about matches, why the world refuses, and what being done with a match goes by. */
+/** The lines about matches, and why the world refuses. */
 export type MatchesCopy = (typeof COPY)['matches'] & {
   refused: (typeof COPY)['denials'];
-  /** What being done with it goes by, null where that is the matchbox's key. */
+  /** What being done with a match goes by, null where that is the matchbox's key. */
   away: Record<PuttingAway, string> | null;
 };
 

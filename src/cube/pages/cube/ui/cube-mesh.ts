@@ -77,8 +77,8 @@ export type Settings = { settingOf: (room: Room) => Setting | null };
 
 /**
  * What the rooms drawn hold for the hand, each null where a room has none or
- * the scene has not resolved it yet: its sign, the find lying in
- * it, taken or not, and its setting.
+ * the scene has not resolved it yet: its sign, the find lying in it, taken or
+ * not, and its setting.
  */
 type KnownOfRooms = Settings & {
   signOf: SignOf;
@@ -100,12 +100,12 @@ export type Emptied = Altered['taken'];
 export type RoomsInView = { rooms: Rooms };
 
 /**
- * One room's view: its faces, the pill taken left off its shelf and the
- * finds lying in the rooms not `emptied`, its boards,
- * `stood`, a frame's moving quads where the view has their rooms, `leaf`, the
- * leaf of the door it was built open as a frame's `door` swings it,
- * `plaques`, those hanging at an instant, the settings of the rooms whose
- * happenings it shows, and the cameras hung in them.
+ * One room's view: its faces, the pill taken left off its shelf and the finds
+ * lying in the rooms not `emptied`, its boards, `stood`, a frame's moving quads
+ * where the view has their rooms, `leaf`, the leaf of the door it was built
+ * open as a frame's `door` swings it, `plaques`, those hanging at an instant,
+ * the settings of the rooms whose happenings it shows, and the cameras hung in
+ * them.
  */
 export type Mesh = RoomsInView &
   KnownOfRooms & {
@@ -190,11 +190,11 @@ const lyingQuads = (find: Find): Quad[] =>
  * The mesh for an eye at `pose`, seeing through the door `opened` as its
  * opener alone does, into the room behind it unless it leads `elsewhere`;
  * given `through`, a portal's far side, only what lies past that wall, and
- * `pose` must be in the room past it. Its floor's holes
- * are resolved first, since they decide which rooms of the floor below it
- * sees, and only then those rooms' own; which rooms sell is read off the
- * same answers. What it awaits is resolved once per room, so a pill taken
- * re-packs the faces without resolving the holes again.
+ * `pose` must be in the room past it. Its floor's holes are resolved first,
+ * since they decide which rooms of the floor below it sees, and only then those
+ * rooms' own; which rooms sell is read off the same answers. What it awaits is
+ * resolved once per room, so a pill taken re-packs the faces without resolving
+ * the holes again.
  */
 export async function build(
   pose: Pose,

@@ -29,17 +29,17 @@ export const PLAY_INSTANT = Date.UTC(2026, 10, 1, 12);
 
 /** What a script puts in the rooms until its next call. */
 type Among = {
-  /** Quads drawn until the next call, each in its own room's frame. */
+  /** Quads, each in its own room's frame. */
   moving?: readonly Quad[];
 };
 
 /**
  * What a script sets beside a pose: an eye on floor 1 given a `lens` sees
  * through it in its floor's place, which is how a frame is shot as an eye
- * still used to daylight sees the room; the room whose pill is `taken`
- * off its shelf; the rooms, by `roomKey`, `emptied` of their finds;
- * the `door` the body holds open, its leaf as it stands; and the `handLight` of the
- * flame in its hand.
+ * still used to daylight sees the room; the room whose pill is `taken` off its
+ * shelf; the rooms, by `roomKey`, `emptied` of their finds; the `door` the body
+ * holds open, its leaf as it stands; and the `handLight` of the flame in its
+ * hand.
  */
 export type InsideSet = Among &
   AtHand & {

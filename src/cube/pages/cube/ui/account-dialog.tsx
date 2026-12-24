@@ -42,7 +42,6 @@ type WithAccountCopy = { copy: (typeof COPY)['account'] };
 /** Who is playing, as the account feature tells it. */
 type WithAccount = { account: Held };
 
-/** The mark's spoken name. */
 type AccountDialogProps = CublesDialog & WithAccountCopy & WithAccount;
 
 /**
@@ -55,8 +54,8 @@ const logOutToMenu = (): void => {
 };
 
 /**
- * A signed-in account: what it holds, once the world has said, the name
- * its public ID is shown by, and the ways out — signing out, or deleting the data.
+ * A signed-in account: what it holds, once the world has said, the name its
+ * public ID is shown by, and the ways out — signing out, or deleting the data.
  */
 function SignedIn({
   account: held,

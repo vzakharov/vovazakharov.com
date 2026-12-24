@@ -36,16 +36,17 @@ type OffHook = InRoomOf &
 /**
  * The phones that ring in the rooms, for the one hand that may answer them:
  * the player's own, so that a phone answered goes on ringing for everyone
- * else. The same ring has the same call for whoever
- * answers it, but for their own name in it.
+ * else. The same ring has the same call for whoever answers it, but for their
+ * own name in it.
  */
 export type Telephone = Hushing &
   WithOffHook & {
     /** Where the phone ringing in the room of a body at `pose` stands. */
     ringing: (pose: Pose, nowMs: number) => Vec3 | null;
     /**
-     * Takes a press of the hand of `player` at `aim`, unless it is for something
-     * else: it answers the phone it is at, or hangs up the one in hand.
+     * Takes a press of the hand of `player` at `aim`, unless it is for
+     * something else: it answers the phone it is at, or hangs up the one in
+     * hand.
      */
     press: (player: Player, aim: Aim | null, nowMs: number) => boolean;
     /** What a press at `aim` would do about a phone, if anything. */

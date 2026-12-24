@@ -33,7 +33,8 @@ type HintProps = WithCubles &
 
 /**
  * The line under the view that says what a press does, and the price tag over
- * it, that of a tax before any other; `children` is the line where neither a pill nor a match has a say.
+ * it, that of a tax before any other; `children` is the line where neither a
+ * pill nor a match has a say.
  */
 export function Hint({
   prompt,

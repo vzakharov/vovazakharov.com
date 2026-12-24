@@ -33,14 +33,14 @@ export type Clocked = {
 };
 
 /**
- * What one frame draws: the eye's pose, the pill taken, if any, and
- * what moves in the rooms. An eye outside the cube is `outside`, its pose then kept for
- * its return, and sees through `lens`, `OUTSIDE_LENS` where none is given.
- * An eye on floor 1 given a `lens` sees through it too, in its floor's
- * place: the eye getting used to the doorway's light. The ladder stands at
- * the doorway until `ladderGone` is true. `door` is the one the body holds
- * open, which the eye sees through until it has swung shut, `pushed` one a
- * being has thrown open in its sight, and `handLight` the flame in its hand.
+ * What one frame draws: the eye's pose, the pill taken, if any, and what moves
+ * in the rooms. An eye outside the cube is `outside`, its pose then kept for
+ * its return, and sees through `lens`, `OUTSIDE_LENS` where none is given. An
+ * eye on floor 1 given a `lens` sees through it too, in its floor's place: the
+ * eye getting used to the doorway's light. The ladder stands at the doorway
+ * until `ladderGone` is true. `door` is the one the body holds open, which the
+ * eye sees through until it has swung shut, `pushed` one a being has thrown
+ * open in its sight, and `handLight` the flame in its hand.
  */
 type Frame = Posed &
   Partial<OutsideEye> &
@@ -53,8 +53,8 @@ type Frame = Posed &
 
 /**
  * Moves the eye one frame on: the pose it was at, the seconds since the last
- * frame and what the rooms around it hold in, the frame to draw out. Whatever moves the
- * eye — input, collision, a fall — is one of these.
+ * frame and what the rooms around it hold in, the frame to draw out. Whatever
+ * moves the eye — input, collision, a fall — is one of these.
  */
 type FrameHook = (pose: Pose, seconds: number, known: Known) => Frame;
 
@@ -80,8 +80,9 @@ export type CubeOptions = Building &
 
 /**
  * The play hook's calls, which the page also drives itself; `refresh`, which
- * rebuilds the mesh once the world has changed what it draws; the GPU's time per
- * stage, as the renderer gives it; where the eye is, for its map; and its end.
+ * rebuilds the mesh once the world has changed what it draws; the GPU's time
+ * per stage, as the renderer gives it; where the eye is, for its map; and its
+ * end.
  */
 export type CubeScene = ScenePlay &
   Drawing &

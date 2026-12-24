@@ -129,8 +129,8 @@ export function walk(
   const tellRun = runTold();
 
   /**
-   * Shows the hint for what the hand at `pose` answers, `aim`, of a sign —
-   * its room's, `sign` — or a door; the pill's is `setPill`'s.
+   * Shows the hint for `aim`, what the hand at `pose` answers, where that is a
+   * door or the room's `sign`; the pill's is `setPill`'s.
    */
   const reach = (pose: Pose, sign: Sign | null, aim: Aim | null): void => {
     setFloor(pose.n);
@@ -313,7 +313,6 @@ export function walk(
       const nowMs = now();
       // A scene's eye is inside from the frame it passes the cube's face.
       hearing?.outside(abroad.eye() ?? at, nowMs);
-      // The rooms are out of earshot of the island.
       const near = others?.bodies() ?? [];
       hearing?.gift(world.told().gift !== null);
       if (!abroad.isOut()) hearing?.rooms(heard, near, player.pose, nowMs);

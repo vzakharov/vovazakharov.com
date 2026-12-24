@@ -8,7 +8,7 @@ $paper: #e8d6a4;
   color: #2c1612;
 }
 
-// A line across the middle, how high up being its own to say.
+// A line across the middle, at a height for whatever includes it to say.
 @mixin line {
   position: fixed;
   left: 50%;

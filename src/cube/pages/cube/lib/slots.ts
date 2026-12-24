@@ -8,8 +8,8 @@ export const slotKeyAt = (index: number): string | null =>
   index >= 0 && index < SLOTS ? String(index + 1) : null;
 
 /**
- * The boxes the keys number, in the order they were found or refilled: those of `boxes`
- * with a match in them, and the one that is `out`, whose last may be burning.
+ * The boxes the keys number, in the order they were found or refilled: those of
+ * `boxes` with a match in them, and the one `out`, whose last may be burning.
  */
 export const keyed = (
   boxes: readonly Matchbox[],

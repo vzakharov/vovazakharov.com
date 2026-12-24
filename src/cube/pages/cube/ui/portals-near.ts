@@ -73,9 +73,9 @@ const theSearcher = (): Worker =>
  * memory, else from the browser's IndexedDB under `[world, reach, n, x, y]`,
  * `world` kept as the seed and its `portalLaw` together, else searched for in
  * a worker and kept — so one browser searches around a room once, and a
- * re-planted world or a changed law starts blank. A room
- * is unknown until its answer is in. A browser that keeps nothing searches
- * again on each page load; `onError` hears a search that failed.
+ * re-planted world or a changed law starts blank. A room is unknown until its
+ * answer is in. A browser that keeps nothing searches again on each page load;
+ * `onError` hears a search that failed.
  */
 export function openPortalsNear(
   world: string,

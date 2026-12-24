@@ -34,8 +34,8 @@ const CAP = 0.68;
 
 /**
  * `room`'s sign as a canvas to upload: what it is `called`, in rows where a
- * deep floor's is long, then `title` and `line`, `lead` before that if given, on the floor's
- * board colour, inked as `sold` says.
+ * deep floor's is long, then `title`, then `line` after its `lead`, if any, on
+ * the floor's board colour, inked as `sold` says.
  */
 function drawBoard(
   room: Room,

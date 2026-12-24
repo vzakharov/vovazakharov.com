@@ -22,8 +22,8 @@ export function useDeathFirst(
   const { identity } = useHeld();
   const { player } = useTold();
   const [late, setLate] = useState(false);
-  // A death is told just before the welcome, and hanging up between them would lose it.
   const isKnown = identity !== null && !isScripted();
+  // Till the welcome, just before which a death is told: hanging up between them would lose it.
   const asking = isKnown && player === null && !late;
   const attends = isKnown && (asking || !isWalking);
 
