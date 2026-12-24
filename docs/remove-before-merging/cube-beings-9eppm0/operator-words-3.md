@@ -203,3 +203,10 @@ that comes, their ways parting only at the end:
 > diverging only closer to the endpoint. Is there a way to make it so no one can
 > cross another's currently calculated path (as a switch for now, because idk if
 > it will work)
+
+Of the same page, where the room it starts in is his and open on two sides:
+
+> also, a small one but still: owned rooms can't be located like this, they need
+> to be closed on three sides (with no doors inside, too); ofc we can reproduce a
+> "user logged on" mechanics even when they logged on other to their own room, but
+> a checkbox to switch on off would help
