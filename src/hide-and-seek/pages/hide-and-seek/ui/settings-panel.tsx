@@ -7,11 +7,11 @@ import { HUNTED_FLOORS, MOST } from '@/hide-and-seek/widgets/round';
 import { calledBy, filled } from '../lib/worded';
 import { Check } from './check';
 import { Legend } from './legend';
-import type { WithPlayed } from './over';
 import { RoundAsText } from './round-as-text';
 import { Rules } from './rules';
 import classes from './settings.module.scss';
 import type { WithCopy } from './start-card';
+import type { WithPlayed } from './use-game';
 
 /** What there may be of each, at the least and the most. */
 const DIALS = { pack: [1, MOST.pack], matchbox: [0, MOST.matches] } as const;

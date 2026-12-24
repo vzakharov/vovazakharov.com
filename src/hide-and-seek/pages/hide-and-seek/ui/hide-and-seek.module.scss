@@ -119,12 +119,17 @@
   box-shadow: 0 0 0 3px var(--ground);
 }
 
-.hands {
+%along-bottom {
   position: absolute;
   right: 16px;
   bottom: calc(16px + env(safe-area-inset-bottom));
   left: 16px;
   display: flex;
+}
+
+.hands {
+  @extend %along-bottom;
+
   gap: 10px;
   justify-content: center;
   pointer-events: none;
@@ -137,11 +142,8 @@
 }
 
 .playback {
-  position: absolute;
-  right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  left: 16px;
-  display: flex;
+  @extend %along-bottom;
+
   flex-wrap: wrap;
   gap: 6px 12px;
   align-items: center;

@@ -4,8 +4,8 @@ import type COPY from '../config/messages/en.json';
 import type { Tallies, Tally } from '../lib/tallies';
 import { clock, filled } from '../lib/worded';
 import { Check } from './check';
-import type { WithPlayed } from './over';
 import classes from './settings.module.scss';
+import type { WithPlayed } from './use-game';
 
 type RulesProps = WithPlayed & { copy: (typeof COPY)['rules'] };
 

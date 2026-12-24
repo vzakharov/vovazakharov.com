@@ -3,9 +3,7 @@ import type { Lasting } from '@/hide-and-seek/widgets/round';
 import type COPY from '../config/messages/en.json';
 import { clock, filled } from '../lib/worded';
 import classes from './hide-and-seek.module.scss';
-import type { Played } from './use-game';
-
-export type WithPlayed = { played: Played };
+import type { WithPlayed } from './use-game';
 
 type OverProps = WithPlayed &
   Lasting & {

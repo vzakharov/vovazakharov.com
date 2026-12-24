@@ -3,8 +3,8 @@ import { useId, useRef, useState } from 'react';
 import { readTake, written } from '@/hide-and-seek/widgets/round';
 
 import type COPY from '../config/messages/en.json';
-import type { WithPlayed } from './over';
 import classes from './settings.module.scss';
+import type { WithPlayed } from './use-game';
 
 type RoundAsTextProps = WithPlayed & { copy: (typeof COPY)['text'] };
 

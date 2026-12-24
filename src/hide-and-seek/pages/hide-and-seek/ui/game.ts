@@ -71,7 +71,7 @@ type Hooks = {
 
 export type Game = CanDispose &
   Striking & {
-    /** Lays out a round and has its avengers come, a little at every frame. Its player moves once it is no longer paused. */
+    /** Lays out a round and has its avengers come, a little at every frame. Its player moves only while it is not paused. */
     begin: (start: Start) => void;
     /** Plays a round back. */
     replay: (take: Take) => void;

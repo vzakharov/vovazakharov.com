@@ -172,4 +172,4 @@ export function useGame(mapRef: RefObject<HTMLCanvasElement | null>) {
   };
 }
 
-export type Played = ReturnType<typeof useGame>;
+export type WithPlayed = { played: ReturnType<typeof useGame> };

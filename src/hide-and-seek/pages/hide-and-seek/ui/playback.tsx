@@ -2,7 +2,7 @@ import type COPY from '../config/messages/en.json';
 import { clock, filled } from '../lib/worded';
 import type { Playing } from './game';
 import classes from './hide-and-seek.module.scss';
-import type { WithPlayed } from './over';
+import type { WithPlayed } from './use-game';
 
 type PlaybackProps = WithPlayed & {
   playing: Playing;
