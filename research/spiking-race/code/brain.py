@@ -32,6 +32,8 @@ TOTAL = edge[-1]
 # The gates: the MLP neurons, one site per layer, which is what racers cross.
 GATES = range(1, len(sites), 2)
 gated = torch.cat([torch.full((w,), i in GATES) for i, w in enumerate(width)])
+# How many race together for one word.
+TEAM = 22
 started = time.time()
 
 
@@ -126,6 +128,12 @@ def last(x):
     return model(x, logits_to_keep=1).logits[:, -1]
 
 
+def chances(x):
+    """How likely every token is after `x`, with nobody racing."""
+    spiking()
+    return last(x)[0].softmax(-1)
+
+
 def unraceable(s):
     """A token no run ends at: blank, a line break, markup or outside ASCII."""
     return "\n" in s or not s.strip() or "<" in s or not s.isascii()
@@ -147,6 +155,11 @@ def pull(x, target, extra=None):
         logits = last(x)[0]
         (help_,) = torch.autograd.grad(logits[target] - logits.max(), slack)
     return help_[0], logits.detach()
+
+
+def aimed(worth):
+    """Where a team rides: in every layer, its racers at the gates of the most `worth`, one at each."""
+    return torch.cat([edge[i] + worth[edge[i] : edge[i + 1]].topk(TEAM).indices for i in GATES])
 
 
 HELD = [passage(700_000 + 40_000 * i, 1500) for i in range(3)]

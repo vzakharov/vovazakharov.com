@@ -14,24 +14,14 @@ eta, seed.
 from lessons import *
 
 o = options(place=0, eta=3e-6, seed=1)
-TEAM, EACH = 22, 2
+EACH = 2
 STRETCHES = ((1, 10), (100, 300), (1000, 3000))
 g = torch.Generator().manual_seed(1000 * o["seed"] + o["place"])
 x = passage(50_000 + 9_000 * (o["place"] - 1), 160) if o["place"] else TITLE
 first = [p.detach().clone() for p in taught]
 
-
-def chances():
-    spiking()
-    return last(x)[0].softmax(-1)
-
-
-def aimed(worth):
-    return torch.cat([edge[i] + worth[edge[i] : edge[i + 1]].topk(TEAM).indices for i in GATES])
-
-
 calm, _ = sent(x)
-likely = chances().argsort(descending=True).tolist()
+likely = chances(x).argsort(descending=True).tolist()
 goals = [(low, high, likely[low:high][k]) for low, high in STRETCHES for k in torch.randperm(high - low, generator=g)[:EACH].tolist()]
 help_ = [pull(x, w)[0].abs() for *_, w in goals]
 roads = dict(road=[aimed(h) for h in help_], quiet=[aimed(h * (calm == 0)) for h in help_])
@@ -46,7 +36,7 @@ for mine, (low, high, w) in enumerate(goals):
         now = sent(x)[0].abs()
         busy = {k: [now[road].mean().item() for road in every] for k, every in roads.items()}
         show(
-            exp="route", place=o["place"], eta=o["eta"], seed=o["seed"], ranks=[low, high], word=tok.decode([w]), lessons=lessons, chance=chances()[w].item(),
+            exp="route", place=o["place"], eta=o["eta"], seed=o["seed"], ranks=[low, high], word=tok.decode([w]), lessons=lessons, chance=chances(x)[w].item(),
             **{k: b[mine] for k, b in busy.items()}, **{f"{k}_else": (sum(b) - b[mine]) / (len(b) - 1) for k, b in busy.items()},
             spikes=now.sum().item(), surprise=surprise(),
         )

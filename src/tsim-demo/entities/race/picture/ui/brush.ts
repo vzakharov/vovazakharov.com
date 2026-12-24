@@ -31,15 +31,22 @@ function inked(
   brush.restore();
 }
 
+/** A dash and a gap, in pixels, which round caps turn into dots `gap` apart. */
+export const dots = (gap: number): readonly number[] => [0.5, gap];
+
 export function stroke(
   brush: CanvasRenderingContext2D,
   ink: string,
   width: number,
+  dash: readonly number[] = [],
 ) {
   inked(brush, ink, (style) => {
     brush.strokeStyle = style;
     brush.lineWidth = width;
+    brush.setLineDash(dash);
     brush.stroke();
+    // Lettering has its edge stroked too, and would come out dashed.
+    brush.setLineDash([]);
   });
 }
 

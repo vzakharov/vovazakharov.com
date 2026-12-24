@@ -144,27 +144,28 @@ def used(name, rows):
 
 def route():
     steps = sorted({r["lessons"] for r in pick(exp="route")})
+    after = lambda ranks, n, **want: pick(exp="route", ranks=list(ranks), lessons=n, **want)
     out = []
     for ranks, name in STRETCHES.items():
         out.append(heading(name, 6))
         for n in (0, 1, 10, 100):
-            found = pick(exp="route", ranks=list(ranks), lessons=n)
+            found = after(ranks, n)
             out.append(cells(str(n), f"{100 * median(r['chance'] for r in found):.2g}", *(f"{mean(r[k] for r in found):.2f}" for k in ("road", "road_else", "quiet", "quiet_else"))))
     write("route.tex", out)
     for ranks, name in STRETCHES.items():
         for n in steps:
-            found = pick(exp="route", ranks=list(ranks), lessons=n)
+            found = after(ranks, n)
             print(f"{name}, {n} lessons, {len(found)} words: chance {median(r['chance'] for r in found):.5%}, road {spread([r['road'] for r in found], 2)}, quiet {spread([r['quiet'] for r in found], 2)}, surprise {surprise(found)}, {mean(r['spikes'] for r in found):.0f} spikes a word")
     places = sorted({r["place"] for r in pick(exp="route")})
-    sends = lambda k, ranks, n, place: mean(r[k] for r in pick(exp="route", ranks=list(ranks), lessons=n, place=place))
+    sends = lambda k, ranks, n, place: mean(r[k] for r in after(ranks, n, place=place))
     likely, *_, unusual = STRETCHES
     print(f"the road to an unusual word starts quieter than to a likely one at {sum(sends('road', unusual, 0, p) < sends('road', likely, 0, p) for p in places)} of {len(places)} places")
     for ranks, name in STRETCHES.items():
         for k in ("road", "quiet"):
             rise = lambda k, p: sends(k, ranks, steps[-1], p) - sends(k, ranks, 0, p)
             print(f"{name}: the {k} fills more than the others at {sum(rise(k, p) > rise(k + '_else', p) for p in places)} of {len(places)} places")
-    before, after = ({(r["place"], r["word"]): r["chance"] for r in pick(exp="route", lessons=n)} for n in (0, 1))
-    print(f"one lesson makes its word {median(after[k] / before[k] for k in before):.1f} times as likely")
+    untaught, taught = ({(r["place"], r["word"]): r["chance"] for r in pick(exp="route", lessons=n)} for n in (0, 1))
+    print(f"one lesson makes its word {median(taught[k] / untaught[k] for k in untaught):.1f} times as likely")
 
 
 def collisions():

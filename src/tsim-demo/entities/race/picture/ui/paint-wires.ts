@@ -15,7 +15,7 @@ import {
   wireAhead,
   wiresFrom,
 } from '../../rulebook';
-import { stroke, thin } from './brush';
+import { dots, stroke, thin } from './brush';
 import type { Look } from './look';
 
 const PIECES = 22;
@@ -43,8 +43,7 @@ function strands(
   }
 }
 
-/** Dots a lost strand is drawn in: a dash and a gap, in pixels, which round caps turn into dots. */
-const LOST_DOTS = [0.5, 7];
+const LOST_DOTS = dots(7);
 
 /** All wires of a column, the busier the brighter, with the strands the lessons have added and taken away. */
 function paintGap(
@@ -61,19 +60,20 @@ function paintGap(
     stroke(brush, thin(palette.wire, 0.18 + 0.67 * busy), width);
     if (to > untaught) {
       strands(brush, race, column, wire, { from: untaught, to });
-      brush.setLineDash(palette.addedDash);
-      stroke(brush, thin(palette.added, 0.45 + 0.5 * busy), width);
-      brush.setLineDash([]);
+      stroke(
+        brush,
+        thin(palette.added, 0.45 + 0.5 * busy),
+        width,
+        palette.addedDash,
+      );
     }
   }
-  brush.setLineDash(LOST_DOTS);
   for (const wire of [...wiresFrom(race, column), ...goneFrom(race, column)]) {
     const { strands: from, untaught: to } = wire;
     if (to <= from) continue;
     strands(brush, race, column, wire, { from, to });
-    stroke(brush, thin(palette.gone, 0.7), 2);
+    stroke(brush, thin(palette.gone, 0.7), 2, LOST_DOTS);
   }
-  brush.setLineDash([]);
 }
 
 /** Draws the strands just laid out as your way. */

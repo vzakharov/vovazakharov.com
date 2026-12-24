@@ -17,7 +17,7 @@ import {
   waitedShare,
   waitsAt,
 } from '../../rulebook';
-import { circle, fill, glow, letter, stroke, thin } from './brush';
+import { circle, dots, fill, glow, letter, stroke, thin } from './brush';
 import type { Look } from './look';
 
 const FULL_TURN = Math.PI * 2;
@@ -25,8 +25,7 @@ const FULL_TURN = Math.PI * 2;
 /** What a word has and a punctuation mark has not. */
 const LETTER = /\p{L}/u;
 
-/** A dash and a gap, in pixels, which round caps turn into dots. */
-const WAITED_DOTS = [0.5, 6];
+const WAITED_DOTS = dots(6);
 
 /** Part of a ring, from its top on round, as shares of the whole. */
 function arc(
@@ -79,13 +78,11 @@ function paintNeuron(
   }
   // What waiting makes up for comes round the other way to meet the charge,
   // dotted because it is not charge.
-  brush.setLineDash(WAITED_DOTS);
   for (const rider of [friend, you]) {
     if (!waitsAt(rider, column, i)) continue;
     arc(brush, at, radius, 1 - Math.min(1, waitedShare(rider)), 1);
-    stroke(brush, palette[rider.who], 3.5);
+    stroke(brush, palette[rider.who], 3.5, WAITED_DOTS);
   }
-  brush.setLineDash([]);
   if (yours) return;
   const { core, rim } =
     kindAt(race, column, i) > 0 ? palette.white : palette.black;

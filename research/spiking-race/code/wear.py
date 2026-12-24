@@ -38,8 +38,6 @@ coin = torch.Generator().manual_seed(3000 + o["seed"])
 who = o["who"]
 # One racer of the crowd moves a gate by PUSH of a spike, so it takes several to open most.
 RACERS, PUSH = 300, 0.04
-# One of a team moves each of its gates by a whole spike.
-TEAM = 22
 # As many words as the demo's finish line offers at the start of a sentence.
 FEW = 4
 FAVOURITES = "you me die kill dead love pizza butt God monster alien help out run hungry cat hunting free alive screaming".split()
@@ -113,7 +111,7 @@ def well_aimed(x, target, n):
     worth = help_.abs() * torch.exp(torch.randn(TOTAL, generator=g))
     # Nothing helps a word that is the likeliest already, so its team takes the quickest way.
     worth = (worth + 1e-12) / takes if o["looks"] else worth
-    best = torch.cat([edge[i] + worth[edge[i] : edge[i + 1]].topk(TEAM).indices for i in GATES])
+    best = aimed(worth)
     return mark(best, help_[best].sign()), takes[best].mean().item()
 
 
@@ -189,8 +187,7 @@ def lap(t, x):
 
 def measure(t):
     n = sent(TITLE)[0].abs()
-    spiking()
-    p = last(TITLE).softmax(-1)[0]
+    p = chances(TITLE)
     paths = [uses >= k for k in OFTEN]
     each = lambda spikes: [spikes[path].sum().item() / max(1, int(path.sum())) for path in paths]
     held_up = o["toll"] or o["wins"]

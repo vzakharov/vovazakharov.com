@@ -30,7 +30,8 @@ g = torch.Generator().manual_seed(o["seed"])
 N, SHOWN, POOL, SAMPLE = len(layers), 6, 96, 64
 # A strand is this wide, a wire has at most this many, and a neuron at least this many ways out and in.
 STRAND, WIDEST, WAYS_OUT, WAYS_IN = 0.08, 5, 2, 1
-# What the demo's file is written in: one sign for each number, none of which JSON has to escape.
+# What the demo's file is written in: one sign for each number, none of which JSON has to escape. The
+# rulebook's model/brain.ts reads it back, and repeats these signs, `MOST`, `WIDEST` and `SHOWN`.
 SIGNS = "".join(chr(c) for c in range(35, 127) if chr(c) != "\\")
 MOST = 45
 

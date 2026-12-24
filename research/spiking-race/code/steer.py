@@ -29,11 +29,6 @@ def team(x, target):
     return None
 
 
-def chances(x):
-    spiking()
-    return last(x)[0].softmax(-1)
-
-
 places = [passage(50_000 + 9_000 * k, 160) for k in range(o["first"], o["first"] + o["count"])]
 if o["job"] == "places":
     for k, x in enumerate(places, o["first"]):
