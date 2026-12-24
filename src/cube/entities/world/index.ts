@@ -135,6 +135,7 @@ export {
   type Step,
   stepped,
   STEPS,
+  straightSteps,
   type View,
   withBelow,
 } from './model/rooms';

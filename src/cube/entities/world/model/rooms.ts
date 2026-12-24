@@ -32,6 +32,12 @@ export const parent = ({ n, x, y }: Room): Room => ({
   y: y >> 1n,
 });
 
+const across = (a: bigint, b: bigint): bigint => (a > b ? a - b : b - a);
+
+/** How many rooms on from `a` its floor's room `b` is, going straight whatever stands between. */
+export const straightSteps = (a: Room, b: Room): bigint =>
+  across(a.x, b.x) + across(a.y, b.y);
+
 const children = ({ n, x, y }: Room): Room[] =>
   [0n, 1n].flatMap((j) =>
     [0n, 1n].map((i) => ({ n: n + 1, x: 2n * x + i, y: 2n * y + j })),

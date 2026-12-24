@@ -61,7 +61,7 @@ import { worldHand } from './world-hand';
  */
 export function walk(
   canvas: HTMLCanvasElement,
-  { pose: start, resumable, ashore, ...fallen }: Start,
+  { pose: start, resumable, ashore, isArrival, ...fallen }: Start,
   play: boolean,
   { copy, lots }: Selling,
   world: World,
@@ -94,6 +94,7 @@ export function walk(
   const hearing = input === null ? null : hear(canvas, nameOf);
   const phone = hearing?.phone ?? NO_PHONE;
   const others = hearing === null ? null : visitors(world, hearing.footfall);
+  if (isArrival === true) others?.arrive(start);
   const holedHere = plantedHoled(setFailure);
   /** Frees the pointer, so the mouse can reach a dialog's buttons. */
   const freePointer = (): void => {
@@ -274,6 +275,7 @@ export function walk(
               earned = false;
               follow = null;
               writeCheat(moved.n);
+              others?.arrive(moved);
             }
             const aim = aimAt(player, here, aroundAt(player, known));
             reach(moved, known.signOf(moved), aim);

@@ -21,11 +21,17 @@ export type WithGift = {
   gift: number | null;
 };
 
+export type WithTax = {
+  /** What the player has just paid for turning up by an address, until the page has shown it; else null. */
+  tax: number | null;
+};
+
 /** When the next gift may come, for a player who has had a month's; else null. */
 type WithGiftsFrom = { giftsFrom: number | null };
 
 /** All a page has been told of the world. */
 export type Told = WithGift &
+  WithTax &
   WithGiftsFrom &
   WithDeath & {
     ledger: Ledger;
@@ -56,6 +62,7 @@ export const toldFrom = (ledger: Ledger): Told => ({
   sins: 0,
   isCaughtUp: false,
   spent: null,
+  tax: null,
   death: null,
   gift: null,
   giftsFrom: null,
@@ -91,10 +98,13 @@ export function telling(told: Told, news: News): Told {
       };
     }
     case 'death': {
-      return { ...told, ...pick(news, 'death'), spent: null };
+      return { ...told, ...pick(news, 'death'), spent: null, tax: null };
     }
     case 'sins': {
       return { ...told, ...pick(news, 'sins') };
+    }
+    case 'taxed': {
+      return { ...told, ...pick(news, 'tax') };
     }
     case 'answer': {
       return told;

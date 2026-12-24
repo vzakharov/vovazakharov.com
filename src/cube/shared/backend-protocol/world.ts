@@ -117,6 +117,8 @@ export const NEWS = z.discriminatedUnion('news', [
   z.object({ news: z.literal('entries'), entries: ENTRIES }),
   z.object({ news: z.literal('death'), death: DEATH }),
   SINS.extend({ news: z.literal('sins') }),
+  /** What the page's player has just paid for turning up by an address. */
+  z.object({ news: z.literal('taxed'), tax: CUBLES.positive() }),
 ]);
 
 export type News = z.infer<typeof NEWS>;

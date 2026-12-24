@@ -35,17 +35,28 @@ function tagged(tag: Tag, { tags }: MatchesCopy): ReactNode {
   return count === 1 ? tags.match : fillSlots(tags.matches, { count });
 }
 
-type PriceTagProps = WithCubles & Tagged & { copy: MatchesCopy };
+/** What a price tag takes of whatever shows it. */
+export type Tagging = WithCubles & {
+  /** Hears that a tax's tag has been up its while. */
+  onTaxShown: () => void;
+};
+
+type PriceTagProps = Tagging & Tagged & { copy: MatchesCopy };
 
 /**
  * `tag` on paper: what it is for, and its price. Fire's is charred, a sin being
- * part of what it costs.
+ * part of what it costs, and a tax's goes by itself.
  */
-export function PriceTag({ tag, copy, cubles }: PriceTagProps) {
+export function PriceTag({ tag, copy, cubles, onTaxShown }: PriceTagProps) {
   const isSin = tag.on === 'arson';
   return (
     <p
-      className={cx(classes['tag'], isSin && classes['charred'])}
+      className={cx(
+        classes['tag'],
+        isSin && classes['charred'],
+        tag.on === 'tax' && classes['taxed'],
+      )}
+      onAnimationEnd={onTaxShown}
       aria-live="polite"
     >
       {tagged(tag, copy)}

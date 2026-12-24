@@ -31,7 +31,8 @@
       "welcome": "Matchbox, a gift",
       "match": "1 match",
       "matches": "{count} matches",
-      "arson": "Arson"
+      "arson": "Arson",
+      "tax": "Teleportation tax"
     }
   },
   "inventory": {

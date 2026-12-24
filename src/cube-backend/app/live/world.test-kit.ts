@@ -113,6 +113,11 @@ function pageOn(join: World['join']) {
           pose: { ...within(room), ...(u !== undefined && { u }) },
         }),
       ),
+    /** The first movement of a walk begun by the address of `begunIn`, by now in `room`. */
+    arrive: async (room: Room, begunIn = room): Promise<void> =>
+      guest.hear(
+        JSON.stringify({ pose: within(room), arrived: roomKey(begunIn) }),
+      ),
     /** The cubles it was last told it has, and its matchboxes. */
     balance: () => purse()?.balance,
     matchboxes: () => purse()?.matchboxes,
