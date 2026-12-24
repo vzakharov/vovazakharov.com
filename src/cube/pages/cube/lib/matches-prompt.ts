@@ -5,8 +5,8 @@ import type { Priced } from './figures';
 /** Why the world did not do what the hand asked: its own denial, or no answer from it at all. */
 export type Refusal = Denial | 'away';
 
-/** A price tag: what a press would charge for, and how much. */
-export type Tag = Priced & { on: 'matchbox' | 'match' | 'arson' };
+/** A price tag: what a press would charge for, and how much. The `welcome`'s says it is a gift. */
+export type Tag = Priced & { on: 'matchbox' | 'match' | 'welcome' | 'arson' };
 
 export type Tagged = { tag: Tag };
 

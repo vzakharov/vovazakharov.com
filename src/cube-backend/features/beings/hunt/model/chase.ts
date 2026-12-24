@@ -12,6 +12,7 @@ import {
   distance,
   endOf,
   FLAILING,
+  isHunting,
   isStill,
   isWary,
   type Life,
@@ -31,8 +32,8 @@ import {
   chosen,
   gaitOf,
   homing,
+  type Knowing,
   rollsOf,
-  type Seen,
 } from '../../mind';
 
 /** A mannequin just set alight: its room and beat, where it stands, and who lit it. */
@@ -187,19 +188,9 @@ function closingAtEnd(
   return met;
 }
 
-/** Whether `life` is over but for its going home: a row may say so by its plan alone. */
-export const isHomeward = ({ being, plan }: Life): boolean =>
-  being.state === 'homing' || plan.next.do === 'home';
-
 /** Whether `life` is on its stand for good once its course ends. */
 export const isSettling = ({ plan }: Life): boolean =>
   plan.next.do === 'settle';
-
-/** Whether `life` is after its quarry now. */
-export const isHunting = (life: Life): boolean =>
-  life.quarry !== null &&
-  (life.being.state === 'hunting' || life.being.state === 'lunging') &&
-  !isHomeward(life);
 
 /**
  * Whether a step of its quarry's at `now` is the end of them: `life` has them
@@ -224,35 +215,33 @@ const settled = (life: Life, now: number): Life =>
     ? { ...life, being: { state: 'hunting', since: now } }
     : life;
 
-/** `life` with no quarry to be had from `now` on: an avenger leaves off, and one yet to hunt will not begin. */
-export function bereft(life: Life, senses: Senses, now: number): Life {
+/** `life` with no quarry to be had from `now` on: an avenger stops where it is, to choose anew at the next look, and one yet to hunt will not begin. */
+export function bereft(life: Life, now: number): Life {
   const lost = { ...settled(life, now), quarry: null };
-  return isHunting(life)
-    ? chosen(lost, senses, sampled(life.plan.course, now), now)
-    : lost;
+  if (!isHunting(life)) return lost;
+  const course = standing(sampled(life.plan.course, now), now, 0);
+  return { ...lost, plan: { course, next: { do: 'look' } } };
 }
 
 /**
  * `life` as it is at `now`: every course that has ended since it was last
  * looked at followed by the next, its aim put right where its quarry has
- * moved, a lunge begun, spent or driven home. `isHeld` keeps it from lunging
- * while another has the same quarry in its reach. One left far behind is
+ * moved, a lunge begun, spent or driven home. It does not lunge while another
+ * has the same quarry in its reach. One left far behind is
  * brought on a dozen courses at a time, so its end may still lie in the past.
  */
-export function lookedAt(
-  was: Life,
-  senses: Senses,
-  now: number,
-  seen: Seen,
-  isHeld: boolean,
-): Looked {
+export function lookedAt(was: Life, knowing: Knowing, now: number): Looked {
+  const { senses, others } = knowing;
+  const isHeld = others.some(
+    ({ by, being }) => by === was.by && being.state === 'lunging',
+  );
   let life = was;
   for (let course = 0; course < CATCH_UP; course += 1) {
     const ends = endOf(life.plan.course);
     if (ends > now || isSettling(life)) break;
     const met = isHunting(life) ? closingAtEnd(life, senses, isHeld) : null;
     if (met?.death) return met;
-    life = met?.life ?? arrived(settled(life, ends), senses, seen);
+    life = met?.life ?? arrived(settled(life, ends), knowing);
   }
   if (!isHunting(life) || endOf(life.plan.course) <= now) {
     return { life, death: null };
@@ -261,7 +250,7 @@ export function lookedAt(
   const met = closing(life, senses, at, now, isHeld);
   if (met !== null) return met;
   if (!isAstray(life, at)) return { life, death: null };
-  return { life: chosen(settled(life, now), senses, at, now), death: null };
+  return { life: chosen(settled(life, now), knowing, at, now), death: null };
 }
 
 /** `life` told what keeps it off; it chooses its way anew where that has changed, but no match stops a lunge. */
@@ -276,15 +265,10 @@ export function wardedOff(life: Life, { refuge, burns }: Ward): Life {
  * `life` told at `now` where its quarry is, null for out on the island: it
  * wanders while they are there, or on a floor without portals.
  */
-export function toldOf(
-  life: Life,
-  senses: Senses,
-  quarry: Location | null,
-  now: number,
-): Life {
+export function toldOf(life: Life, quarry: Location | null, now: number): Life {
   const { quarry: was } = life;
   if (quarry === null || !hasPortals(roomAt(quarry.room).n)) {
-    return was === null ? life : bereft(life, senses, now);
+    return was === null ? life : bereft(life, now);
   }
   const isStep = was === null || distance(was, quarry) >= STANDS_BY.step;
   return { ...life, quarry, ...(isStep && { stirred: now }) };

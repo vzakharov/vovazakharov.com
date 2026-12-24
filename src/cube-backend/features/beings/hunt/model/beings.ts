@@ -9,18 +9,18 @@ import {
   type Course,
   doorsAt,
   endOf,
+  isHomeward,
+  isHunting,
   type Life,
   sampled,
   type Senses,
   type WithSenses,
 } from '../../course';
-import type { Seen } from '../../mind';
+import type { Knowing, WithSeen } from '../../mind';
 import { type Rows, rowsIn } from '../../rows';
 import {
   bereft,
   ignited,
-  isHomeward,
-  isHunting,
   isSettling,
   isUpon,
   type Lit,
@@ -31,13 +31,12 @@ import {
 
 /**
  * What the world does for its beings, whatever keeps their rows; players are
- * told of it once the transaction it is done in has held.
+ * told of it once the transaction it is done in has held. No avenger's door
+ * opens before whoever has its room `seen`.
  */
-type Doing = {
+type Doing = WithSeen & {
   /** Puts a being before whoever watches its room, or takes it away by a null pose. */
   show: (presence: Presence) => void;
-  /** Whether anybody has a room in sight: no avenger's door opens before them. */
-  seen: Seen;
   /** Whether anybody is to know of a being in a room, in sight or in earshot. */
   watched: (room: string) => boolean;
   /** The presence id of the body of a player who is about, else null. */
@@ -83,6 +82,14 @@ export type Beings = {
    */
   tick: (now: number) => number | null;
 };
+
+/**
+ * The beings that choose their ways in one call at the most, and one that
+ * chooses a door is the last: that takes a tenth of a second, and whatever
+ * else the object does waits for it. The rest choose in the next call, which
+ * is due at once.
+ */
+const CHOOSE = 3;
 
 /** Milliseconds between two looks at a being somebody sees. */
 const SEEN_MS = 100;
@@ -168,6 +175,13 @@ export function beingsOf({
     return true;
   };
 
+  /** What the being `id` reckons with as it chooses its way. */
+  const knownTo = (id: string): Knowing => ({
+    senses,
+    seen,
+    others: [...lives.values()].filter((other) => other.id !== id),
+  });
+
   const sinsOf = (account: string): number =>
     [...lives.values()].filter(
       (life) => life.by === account && !isHomeward(life),
@@ -178,16 +192,10 @@ export function beingsOf({
     kill(by, death);
     for (const life of lives.values()) {
       if (life.by !== by || life.id === killer || isHomeward(life)) continue;
-      keep(bereft(life, senses, death.at));
+      keep(bereft(life, death.at));
     }
     owes(by, sinsOf(by));
   };
-
-  const isHeldFor = ({ id, by }: Life): boolean =>
-    [...lives.values()].some(
-      (other) =>
-        other.id !== id && other.by === by && other.being.state === 'lunging',
-    );
 
   /** `life` told what keeps it off its quarry now. */
   const warded = (life: Life): Life => {
@@ -202,13 +210,7 @@ export function beingsOf({
 
   /** Brings `was` to `now`; when it is due again, null once it is gone. */
   const bring = (was: Life, now: number): number | null => {
-    const { life, death } = lookedAt(
-      warded(was),
-      senses,
-      now,
-      seen,
-      isHeldFor(was),
-    );
+    const { life, death } = lookedAt(warded(was), knownTo(was.id), now);
     if (life !== was) keep(life);
     if (death !== null) died(life, death);
     const ends = endOf(life.plan.course);
@@ -250,7 +252,7 @@ export function beingsOf({
       whole(() => {
         for (const life of lives.values()) {
           if (life.by !== account || isHomeward(life)) continue;
-          const told = warded(toldOf(life, senses, ashore ? null : at, now));
+          const told = warded(toldOf(life, ashore ? null : at, now));
           // A step within a room is not worth a write: a restart loses a stride.
           if (told.quarry?.room === life.quarry?.room) lives.set(life.id, told);
           else keep(told);
@@ -279,10 +281,21 @@ export function beingsOf({
     sins: (account) => whole(() => sinsOf(account)),
     tick: (now) =>
       whole(() => {
+        let chose = 0;
         const due = [...lives.keys()]
           .map((id) => {
             const life = lives.get(id);
-            return life === undefined ? null : bring(life, now);
+            if (life === undefined) return null;
+            if (chose >= CHOOSE) {
+              present(life, now);
+              return now;
+            }
+            const at = bring(life, now);
+            const is = lives.get(id);
+            if (is !== undefined && is.legs !== life.legs) {
+              chose += is.plan.next.do === 'through' ? CHOOSE : 1;
+            }
+            return at;
           })
           .filter((at) => at !== null);
         return due.length === 0 ? null : Math.min(...due);

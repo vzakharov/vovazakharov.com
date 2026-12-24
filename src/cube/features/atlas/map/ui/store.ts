@@ -57,6 +57,8 @@ const wallOf = (door: DoorWall): DoorWall =>
 export type Atlas = {
   /** Floor `n` as seen so far, asked for on the first call; empty until read. */
   floor: (n: number) => Known;
+  /** Resolves once `floor` has all the browser keeps of floor `n`. */
+  read: (n: number) => Promise<void>;
   /** Takes in a look at floor `n`. */
   remember: (n: number, sighting: Sighting) => void;
   /** Takes in a door opened. */
@@ -148,7 +150,7 @@ function foundOf(n: number, rows: readonly Row[]): Found {
 /** The map of `world`, the planted seed it was seen under. */
 export function openAtlas(world: string): Atlas {
   const floors = new Map<number, Floor>();
-  const asked = new Set<number>();
+  const reads = new Map<number, Promise<void>>();
   let remembers = true;
   const database = openKept(DATABASE, (opened) => {
     opened.createObjectStore(SEEN, {
@@ -241,9 +243,14 @@ export function openAtlas(world: string): Atlas {
     return z.array(recordSchema).parse(await answer(store.getAll(range)));
   };
 
-  const read = async (n: number): Promise<void> => {
+  const takeKept = async (n: number): Promise<void> => {
     const range = IDBKeyRange.bound([world, n], [world, n + 1], false, true);
     known(n, foundOf(n, await keptRows(range)));
+  };
+  const read = async (n: number): Promise<void> => {
+    const reading = reads.get(n) ?? takeKept(n);
+    reads.set(n, reading);
+    return reading;
   };
 
   /** The open database, or the refusal a console call reads. */
@@ -270,12 +277,10 @@ export function openAtlas(world: string): Atlas {
 
   return {
     floor: (n) => {
-      if (!asked.has(n)) {
-        asked.add(n);
-        read(n).catch(refused);
-      }
+      read(n).catch(refused);
       return floorOf(n);
     },
+    read,
     remember: (n, sighting) => {
       take(n, { ...FOUND_NONE, ...sighting });
     },

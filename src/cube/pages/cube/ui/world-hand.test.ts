@@ -204,6 +204,51 @@ const lineWith = (
   return prompts.at(-1)?.line ?? null;
 };
 
+describe('worldHand by the welcome matchbox', () => {
+  const welcome: Aim = {
+    at: 'find',
+    find: {
+      room: ROOM,
+      at: [0.5, 0, 0.5],
+      yaw: 0,
+      as: 'matchbox',
+      matches: 1,
+      isWelcome: true,
+    },
+  };
+
+  it('is a gift, to a player with no cubles too', () => {
+    const { line, tag, press } = atMatches(holding(0), welcome);
+    assert.deepEqual(line(), { says: 'take' });
+    assert.deepEqual(tag(), { on: 'welcome', price: 0 });
+    assert.equal(press(), true);
+  });
+
+  it('asks for an account at the press', () => {
+    const { press, asked } = atMatches({}, welcome);
+    assert.equal(press(), false);
+    assert.equal(asked(), 1);
+  });
+
+  it('is gone from its room for whoever has a box from there, and no one else', () => {
+    const seenBy = (link: Partial<WorldLink>) =>
+      worldHand(
+        { ...NOBODY_SIGNED_IN, ...link },
+        () => {
+          assert.fail('showed something unasked');
+        },
+        () => {
+          assert.fail('asked for an account');
+        },
+      );
+    assert.equal(seenBy({}).altered().taken.has('9/0/0'), false);
+    const theirs = seenBy(holding(0, 1));
+    assert.equal(theirs.altered().taken.has('9/0/0'), true);
+    // The mesh is packed anew whenever this is another object.
+    assert.equal(theirs.altered(), theirs.altered());
+  });
+});
+
 describe('worldHand with a match in the hands', () => {
   it('says how to strike a fresh one, and how to be done with a burning one', () => {
     assert.deepEqual(lineWith({}), { says: 'strike', key: '2' });

@@ -13,7 +13,7 @@ export {
   UNALTERED,
   type WithAltered,
 } from './model/altered';
-export { arrivedHome, arrivedOn } from './model/arrival';
+export { arrivedHome, arrivedOn, lookingOut } from './model/arrival';
 export { type Shut, shutOf } from './model/chart';
 export {
   type Ajar,
@@ -35,7 +35,7 @@ export {
   withOpen,
 } from './model/doorway';
 export { eastKind, type Opened, openingsOf } from './model/doorways';
-export { type Find, type Left, pocketed } from './model/find';
+export { chargeFor, type Find, type Left, pocketed } from './model/find';
 export { descend, DROP, eyeInFrame, type Placed, placed } from './model/frame';
 export { faces, HOLE_SIDE } from './model/geometry';
 export { firstPortal, hintFacets, hintsSeen } from './model/hint';
@@ -47,6 +47,8 @@ export {
   holesOf,
   type InQuarter,
   type Quarter,
+  under,
+  type World,
 } from './model/hole';
 export { jumpOdds } from './model/jump-odds';
 export { landingsSeen } from './model/landing';
@@ -105,7 +107,7 @@ export type {
   Standing,
   WallMounted,
 } from './model/pose';
-export { fareOf, fineOf, matchesPriceOf } from './model/price';
+export { fineOf, matchesPriceOf, TELEPORT_TAX } from './model/price';
 export {
   box,
   face,
@@ -128,6 +130,7 @@ export { roomNumber } from './model/room-number';
 export {
   opens,
   parent,
+  ringsFrom,
   type Sight,
   sight,
   slabRooms,

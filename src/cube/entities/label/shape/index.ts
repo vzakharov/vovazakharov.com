@@ -10,6 +10,7 @@ export {
   ngon,
   polar,
   rect,
+  rule,
   set,
   type Shape,
   stroke,

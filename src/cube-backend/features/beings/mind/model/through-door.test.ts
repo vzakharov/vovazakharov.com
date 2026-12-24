@@ -42,6 +42,7 @@ function waited(heading: number, pace: number) {
   const { course } = throughDoor(
     {
       senses,
+      others: [],
       at: {
         room: roomKey({ ...before, x: before.x + 2n }),
         u: 0.5,

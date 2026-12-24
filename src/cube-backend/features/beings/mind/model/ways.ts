@@ -2,39 +2,38 @@ import type { Location } from '@/cube/shared/backend-protocol';
 import { type InRoom, isRoom, type Room, roomAt } from '@/cube/entities/world';
 
 import {
+  type Amid,
   type Course,
   endOf,
   firstOf,
   type Gait,
+  type Passing,
   route,
   runsFor,
   sampled,
   standing,
   threaded,
-  type WithSenses,
 } from '../../course';
 
 /** The longest course laid at once, in rooms: at an avenger's pace, some five minutes. */
-const ROOMS_MOST = 96;
+export const COURSE_ROOMS = 96;
 
 /** The middle of a room. */
 export const ROOM_MIDDLE = { u: 0.5, v: 0.5 };
 
 /** A walk being laid: from where, when, and with what gait. */
-export type Going = WithSenses & Gait & { at: Location; sets: number };
+export type Going = Amid & Gait & { at: Location; sets: number };
 
 /**
- * The course from `at` to `to` in `room` of its floor, or as much of the way
- * as one course holds, `whole` where it is all of it.
+ * The course from `at` by `way` to `to` in the room it ends in, or as much of
+ * the way as one course holds, `whole` where it is all of it.
  */
-export function walkTo(
-  { senses, at, sets, sidesPerSecond, berth }: Going,
-  room: Room,
+export function along(
+  { at, sets, sidesPerSecond, berth }: Going,
+  way: Iterable<Passing>,
   to: InRoom,
-  most: number = ROOMS_MOST,
+  most: number = COURSE_ROOMS,
 ): { course: Course; whole: boolean } {
-  const from = roomAt(at.room);
-  const way = route(senses.rolled, from.n, from, room);
   const { steps, whole } = firstOf(way, most);
   const course = threaded(
     at,
@@ -44,6 +43,18 @@ export function walkTo(
     sets,
   );
   return { course, whole };
+}
+
+/** The course `along` the shortest way from `at` to `to` in `room` of its floor. */
+export function walkTo(
+  going: Going,
+  room: Room,
+  to: InRoom,
+  most?: number,
+): { course: Course; whole: boolean } {
+  const { senses, at } = going;
+  const from = roomAt(at.room);
+  return along(going, route(senses.rolled, from.n, from, room), to, most);
 }
 
 /** `after`, setting out where `before` ends, as one course with it. */

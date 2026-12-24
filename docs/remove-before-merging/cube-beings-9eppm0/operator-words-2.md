@@ -290,3 +290,58 @@ wall by itself with an orange doorway in it, and no room on either side.)
 > oh, and what currently happens if a buy a room at a moment a hunting avenger is
 > within that room (say, it follows me, I stop at the far side of the room so it
 > can't attack, it approaches within that room, I buy it)?
+
+> > On your copy: "welcome / your friends at cubeworks" reads as an order to
+> > welcome your friends
+>
+> I meant "your friends" as a signature, you know?
+>
+> > The tax will be 20 cubles from floor 10 down.
+>
+> hm, I'm not sure we want "from floor 10 down" (i.e. appreciation for top floors)
+> to apply in this case, neither for traveling to said rooms, wdyt?
+
+> > If you meant something else, tell me.
+>
+> no that's ok, didn't realize that. I think what we want to do is also show some
+> counter the way they do with ammo in games (match symbol, X/Y for current
+> matchbox/total)
+>
+> > that searches in your browser for 20 seconds at most.
+>
+> can artifacts use workers?
+>
+> > V is for viewing, since F already shows the frame rate.
+>
+> I don't mind putting F elsewhere if it's usually used for viewing -- although V
+> for View does seem to make sense
+
+Of the rooms in the picker:
+
+> let's also show a small minimap with the room centered at each room
+
+> btw I think the "teleportation tax" and "price to go to the room" can be
+> expressed as just the teleportation tax, halved if the destination is your room?
+
+Of the first frame of the maps in the picker, 84 pixels a side:
+
+> these maps are way too large -- should be half in size, and the scale should be
+> even less than the rightmost one; also ofc the known rooms around should be
+> visible as usual (I'm assuming there's just none in this preview)
+
+> btw, on the map, let's make the rooms bordered green not filled green, otherwise
+> it looks a bit too screamy
+
+> lest I forget: let's add a scale indicator to the (big) map like they do on
+> usual maps; it shows a 1 cm-ish length and undersigns it with the time it takes
+> to traverse such a distance (in a straight line), using the appropriate unit
+> (minutes/hours/days/weeks/months/years, exponential notation for the last one if
+> too large)
+>
+> (I thought using distances instead of times, but that would confuse because
+> there are "real" distances and "player-sized" distances)
+
+Of a picture of the corner map with two of one's own rooms side by side, each in
+an outline of its own:
+
+> several adjacent rooms should coalesce into one bordered area
