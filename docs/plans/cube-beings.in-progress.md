@@ -233,6 +233,16 @@ His words of 24 December, built by the lead:
 - **One's rooms are a list of stills with one live picture beside it**, as games
   list what they have saved. Twelve live pictures took turns at one frame each,
   so each had five a second; the one picked out now has nearly all of them.
+- **Rooms that adjoin count as one**, on the map's own rule, sharing a side
+  whatever wall is between: one entry in the list, one room to come back to
+  after a death, one camera. That room is the one the suite is left by, a
+  function of the rooms alone, so every page finds the same. The first room
+  bought was beaten: it may end up walled in by the later ones.
+- **On trial: a room is shown by a camera that hangs in the room before it**, in
+  the far corner by the ceiling, and hangs there in the world too, turning by
+  the shared clock for whoever stands under it. `?no_cctv` shows the view out of
+  the room and takes the cameras down. A picture alone, with nothing in the
+  world where it is taken from, was beaten on his word.
 - **The game's copy says the usual thing plainly**: "Loading", not a funny way
   to say so. Its humour is in what is true of the world, "Some doors are more
   equal than the others" being his measure.

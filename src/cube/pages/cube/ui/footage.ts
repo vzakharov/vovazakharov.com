@@ -11,41 +11,37 @@ export const FOOTAGE_DETAIL = 0.6;
 const TORN_FOR = 160;
 const TORN_ONCE_IN = 30;
 
-const unit = roll.uniform(0, 1);
-
 /** The tears of the footage, by the stretch of the shared clock. */
-const Tears = roll.over(
-  roll.key({ stretch: roll.int }),
-  roll.struct({
-    strike: roll.pick(TORN_ONCE_IN),
-    /** Where it starts, down the picture, and how much of that it takes. */
-    top: unit,
-    tall: roll.uniform(0.02, 0.12),
-    /** How far its rows slide, of the picture's width. */
-    aside: roll.uniform(-0.04, 0.04),
-  }),
-);
+const Footage = roll.struct({
+  tears: roll.over(
+    roll.key({ stretch: roll.int }),
+    roll.struct({
+      strike: roll.pick(TORN_ONCE_IN),
+      /** Where it starts, down the picture, and how much of that it takes. */
+      top: roll.uniform(0, 1),
+      tall: roll.uniform(0.02, 0.12),
+      /** How far its rows slide, of the picture's width. */
+      aside: roll.uniform(-0.04, 0.04),
+    }),
+  ),
+});
 
-const tears = rollWith(Tears, pathHash(`${planted.seed}/footage`));
+const { tears } = rollWith(Footage, pathHash(planted.seed));
 
-/** Slides a few rows of the picture `context` holds aside, now and then, as `epochMs` has it. */
+/** The tear footage has at `epochMs`; null most of the time. */
+export function tornAt(epochMs: number) {
+  const tear = tears.at({ stretch: Math.floor(epochMs / TORN_FOR) });
+  return tear.strike === 0 ? tear : null;
+}
+
+/** Slides the rows torn at `epochMs`, if any are, of the picture `context` holds. */
 export function tear(context: CanvasRenderingContext2D, epochMs: number): void {
-  const { strike, top, tall, aside } = tears.at({
-    stretch: Math.floor(epochMs / TORN_FOR),
-  });
-  if (strike !== 0) return;
+  const torn = tornAt(epochMs);
+  if (torn === null) return;
   const { canvas } = context;
   const { width, height } = canvas;
-  const [from, rows] = [Math.floor(top * height), Math.ceil(tall * height)];
-  context.drawImage(
-    canvas,
-    0,
-    from,
-    width,
-    rows,
-    aside * width,
-    from,
-    width,
-    rows,
-  );
+  const from = Math.floor(torn.top * height);
+  const rows = Math.ceil(torn.tall * height);
+  const slid = torn.aside * width;
+  context.drawImage(canvas, 0, from, width, rows, slid, from, width, rows);
 }

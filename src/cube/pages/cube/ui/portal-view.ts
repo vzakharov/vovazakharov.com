@@ -27,6 +27,7 @@ import {
   type Meshed,
   type RoomsInView,
 } from './cube-mesh';
+import { cctvQuadsIn } from './going-on';
 import type { Through } from './portal-pass';
 import type { Renderer } from './renderer';
 import type { WithVisitors } from './visitors';
@@ -118,12 +119,13 @@ export function createPortalView({
       const { mesh: view, floors } = shown;
       const { rooms } = view;
       const people = others?.draw(view, floors, { epochMs, portalNear });
+      const moving = [
+        ...(people?.quads ?? []),
+        ...cctvQuadsIn(view, epochMs / 1000),
+      ];
       return {
         rooms,
-        moving:
-          people === undefined || people.quads.length === 0
-            ? null
-            : view.stood(people.quads),
+        moving: moving.length === 0 ? null : view.stood(moving),
         seen: {
           ...seenBeyond(placing, seen),
           fire: litFrom(roomBeyond(shown.far), people?.fires ?? []),

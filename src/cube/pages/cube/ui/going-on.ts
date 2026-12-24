@@ -29,19 +29,23 @@ export type Bearing = NearPortals & {
   offHook: Room | null;
 };
 
+/** The cameras hung in `mesh`'s rooms as they are turned `seconds` past the epoch. */
+export const cctvQuadsIn = ({ cctvs }: Mesh, seconds: number): Quad[] =>
+  cctvs.flatMap((cctv) => cctvQuads(cctv, seconds));
+
 /**
  * What goes on by itself in `mesh`'s rooms at `clock`: the quads of that
  * instant, each in its room's frame, and the sounds.
  */
 export function goingOn(
-  { settings, cctvs }: Mesh,
+  mesh: Mesh,
   clock: Clock,
   { portalNear, world, offHook }: Bearing,
 ): { quads: Quad[]; heard: Heard[] } {
   const held = offHook === null ? null : roomKey(offHook);
   const quads: Quad[] = [];
   const heard: Heard[] = [];
-  for (const setting of settings) {
+  for (const setting of mesh.settings) {
     const { room } = setting;
     const now = happening(
       setting,
@@ -54,7 +58,6 @@ export function goingOn(
     quads.push(...now.quads);
     for (const sound of now.sounds) heard.push({ ...sound, room });
   }
-  const seconds = clock.hour * 3600 + clock.seconds;
-  quads.push(...cctvs.flatMap((cctv) => cctvQuads(cctv, seconds)));
+  quads.push(...cctvQuadsIn(mesh, clock.hour * 3600 + clock.seconds));
   return { quads, heard };
 }
