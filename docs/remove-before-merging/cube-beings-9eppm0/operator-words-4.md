@@ -10,3 +10,9 @@ On my saying that one failing test left a bought room by a second way out:
 
 Answered: it cannot; the test had marked a corridor's room as bought, and now
 leaves by the one door.
+
+On my answer that "revenant" is the better word, the rename small, with nothing
+saved to change, and on my asking whether to rename avengers to revenants
+everywhere, the two lines players see included:
+
+> yes pls
