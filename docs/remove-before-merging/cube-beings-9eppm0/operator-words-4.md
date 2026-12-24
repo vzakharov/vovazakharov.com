@@ -27,3 +27,5 @@ While the rename was being checked:
 
 > (a picture of the whole map's bottom left corner, the count of matches drawn
 > over its scale) map scale overlays ammo
+
+> let's make numeric room ids until 9999, and dahnencoded ones afterwards
