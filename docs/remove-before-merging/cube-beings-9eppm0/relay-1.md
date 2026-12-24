@@ -60,9 +60,9 @@ All in the plan, § "Design" and § "Packages", with what each beat.
 - Plan: `docs/plans/cube-beings.in-progress.md`, whose § "Team" and § "Built, in flight, left" say what each branch holds and what is merged.
 - All is merged and wired, `/cube/hide-and-seek` too, and no child runs. Whether ways that never cross come into the game (`isApart` in `beingsIn`) waits for his verdict. The plan, § "Built, in flight, left", has the known flaws.
 - Preview slot 1 is dispatched after every visible push; the commit it serves is in `gh api repos/vzakharov/preview.vovazakharov.com/commits/gh-pages --jq .commit.message`.
-- The last full vet that passed was at `30cfe678e`.
+- The last full vet that passed was at `c612504f0`, which the preview serves.
 - The chain has been played live by the operator, to his death.
-- Estimate: 151.15 senior-hours, whole session.
+- Estimate: 161.15 senior-hours, whole session.
 
 ### Watches
 
