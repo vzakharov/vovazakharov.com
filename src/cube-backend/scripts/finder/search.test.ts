@@ -40,10 +40,9 @@ function chances(seed: number): () => number {
 /** A search on a clock that moves by a millisecond each time it is read, so it goes the same on any machine. */
 async function looked(passed: readonly string[] = [], lastsMs = 900_000) {
   let now = NOW;
-  const fits = searched({
-    senses,
+  const fits = searched(senses, {
     passed: new Set(await roomsAt(passed)),
-    until: NOW + lastsMs,
+    endsMs: NOW + lastsMs,
     random: chances(1),
     clock: () => (now += 1),
   });

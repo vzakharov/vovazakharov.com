@@ -108,7 +108,7 @@ function show(line: string): void {
     page.cost.textContent = usual.cost;
     return;
   }
-  const { address, as, matches, cost, run } = room;
+  const { address, as, matches, cubles, run } = room;
   page.go.href = GAME + address;
   page.go.textContent = `Open this room on floor ${room.room.n}`;
   page.lies.textContent =
@@ -116,7 +116,7 @@ function show(line: string): void {
       ? `Takes the find. In this room it is a matchbox with ${count(matches, 'match', 'matches')} in it, in front of you, a little lower.`
       : `Takes the find. In this room it is ${count(matches, 'loose match', 'loose matches')}, in front of you, a little lower. ${matches === 1 ? 'It needs' : 'They need'} a matchbox of yours to go into: without one, find another room.`;
   page.runs.textContent = `Runs. It flails where it stands for a few seconds, then goes as fast as you do with Shift, so stay close: about ${Math.round(run.portal)} seconds from the match it is through a portal, and ${Math.round(run.water)} more bring it under a shower on 13. Once it is out, it comes for you.`;
-  page.cost.textContent = `${count(cost, 'cuble')} in this room`;
+  page.cost.textContent = `${count(cubles, 'cuble')} in this room`;
 }
 
 const progressOf = ({ rooms, mannequins, finds }: Looked): string =>

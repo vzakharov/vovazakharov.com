@@ -1,4 +1,5 @@
 import { pick } from '@/kernel/shared/lib/collections';
+import type { Ranged } from '@/kernel/shared/typings';
 
 import { themeOf } from '@/cube/entities/theme';
 import {
@@ -57,10 +58,10 @@ const BETTER_MS = 2500;
 const WORD_MS = 200;
 
 /** The moments, in seconds since the epoch, from the first to the last at which a fire lit runs its `run`. */
-type Stretch = { from: number; to: number; run: Run };
+type Stretch = Ranged & { run: Run };
 
 /** A room that will do: its find, when to light who stands there, and where to stand in it and look from. */
-export type Fit = Stretch & InRoomOf & Left & { at: Standing };
+export type Fit = Stretch & InRoomOf & Left & { stance: Standing };
 
 /** How many rooms a search has looked into, how many had a mannequin, and how many of those a find by it. */
 export type Looked = { rooms: number; mannequins: number; finds: number };
@@ -202,19 +203,18 @@ function fitted(
   if (plan === null || find === null) return null;
   looked.finds += 1;
   const [u, , v] = mannequinFeet(plan.chance);
-  const at = standBefore(setting, themeOf(room.n).decor, find, { u, v });
-  if (at === null) return null;
+  const stance = standBefore(setting, themeOf(room.n).decor, find, { u, v });
+  if (stance === null) return null;
   const stretch = stretchOf(senses, { room, plan }, now);
   if (stretch === null) return null;
-  return { ...stretch, room, ...pick(find, 'as', 'matches'), at };
+  return { ...stretch, room, ...pick(find, 'as', 'matches'), stance };
 }
 
 type Search = {
-  senses: Senses;
   /** The rooms to pass over, by key. */
   passed: ReadonlySet<string>;
   /** When to give up, in milliseconds since the epoch. */
-  until: number;
+  endsMs: number;
   /** Called with how it goes, now and then. */
   tell?: (looked: Looked) => void;
   random?: () => number;
@@ -230,22 +230,18 @@ const byWorth = (a: Fit, b: Fit): number =>
  * Rooms where a match lies and a mannequin stands that, set alight a little
  * from now, runs through a portal to the showers, the best first: the first to
  * come up and those that do soon after it, looked for in an order drawn at
- * random. None where none has come up by `until`.
+ * random. None where none has come up by `endsMs`.
  *
  * Each is looked at as a room with no hole in its floor, which moves what
  * stands in a room, and so what lies on it: `openable` leaves out one that has.
  */
-export function searched({
-  senses,
-  passed,
-  until,
-  tell,
-  random = Math.random,
-  clock = Date.now,
-}: Search): Fit[] {
+export function searched(
+  senses: Senses,
+  { passed, endsMs, tell, random = Math.random, clock = Date.now }: Search,
+): Fit[] {
   const looked: Looked = { rooms: 0, mannequins: 0, finds: 0 };
   const found: Fit[] = [];
-  let ends = until;
+  let ends = endsMs;
   let told = 0;
   while (clock() < ends) {
     for (const wall of portalsToWater(senses, clock() / 1000, random)) {
@@ -258,7 +254,7 @@ export function searched({
         }
         const fit = fitted(senses, room, now / 1000, looked);
         if (fit === null || passed.has(roomKey(room))) continue;
-        if (found.length === 0) ends = Math.min(until, clock() + BETTER_MS);
+        if (found.length === 0) ends = Math.min(endsMs, clock() + BETTER_MS);
         found.push(fit);
       }
     }

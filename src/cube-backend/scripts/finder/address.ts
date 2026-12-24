@@ -14,8 +14,8 @@ import {
 
 import type { Fit } from './search';
 
-/** A room to open: its address, and what taking its find and burning cost together. */
-export type Found = Fit & { address: string; cost: number };
+/** A room to open: its address, and what taking its find and burning come to together. */
+export type Found = Fit & { address: string; cubles: number };
 
 /** The first of `fits` with no hole in its floor, as a room to open. */
 export async function openable(fits: readonly Fit[]): Promise<Found | null> {
@@ -25,11 +25,15 @@ export async function openable(fits: readonly Fit[]): Promise<Found | null> {
   );
   const best = fits.find(({ room }) => holeOf(room) === null);
   if (best === undefined) return null;
-  const { at, room, matches } = best;
+  const { stance, room, matches } = best;
   return {
     ...best,
-    address: await encodeAddress(planted, { hatch: null, fell: 1, at }),
-    cost: matchesPriceOf(room.n, matches) + fineOf(room.n),
+    address: await encodeAddress(planted, {
+      hatch: null,
+      fell: 1,
+      at: stance,
+    }),
+    cubles: matchesPriceOf(room.n, matches) + fineOf(room.n),
   };
 }
 

@@ -14,12 +14,11 @@ const reply = (word: Word): void => {
 
 addEventListener('message', ({ data }: MessageEvent<Asked>) => {
   const { passed, lastsMs } = data;
-  const until = Date.now() + lastsMs;
+  const endsMs = Date.now() + lastsMs;
   try {
-    const found = searched({
-      senses: sensed(showerIn, SHOWER_FLOOR),
+    const found = searched(sensed(showerIn, SHOWER_FLOOR), {
       passed: new Set(passed),
-      until,
+      endsMs,
       tell: (looked) => {
         reply({ looked });
       },
