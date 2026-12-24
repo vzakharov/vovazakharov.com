@@ -94,8 +94,9 @@ alts with no quota to tune).
   in `cube.json` in the app folder; `backend.ts` posts to the Worker at the
   build-time `NEXT_PUBLIC_CUBE_BACKEND` (`localhost:8787` when unset). The
   account's ID is the public ID, kept under `cube.player` with the
-  session, which lasts 30 days past the last visit. The account dialog walks the steps, offers "Delete my data" (Drive
-  file, then `/forget`), and on `other`/`retired` offers to start over.
+  session, which lasts 30 days past the last visit. The account dialog walks the
+  steps, offers "Delete my data" (Drive file, then `/forget`), and on
+  `other`/`retired` offers to start over.
 - **Deploy**: `deploy.yml`'s `deploy-cube-worker` job, gated with vova and run
   before its build, deploys the Worker with `CUBE_SECRET` through
   `--secrets-file`, unless its bundle's hash matches the live one's, kept in the
