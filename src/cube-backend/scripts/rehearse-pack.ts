@@ -1,9 +1,8 @@
 /**
  * Plays, in the browser and against the cube's Worker on this machine, three
- * avengers of one player: how they stand round them, how they back off from a
- * lit match, and what is left of the player when it is out. Another
- * looks on from a corner of the room. What `rehearse-cube.ts` says of the clock, the
- * ports and the flags holds here.
+ * avengers of one player: how they stand round them, and how they back off
+ * from a lit match, seen by the player and from a corner of the room. What
+ * `rehearse-cube.ts` says of the clock, the ports and the flags holds here.
  *
  *   pnpm rehearse:pack [--out <dir>] [--floor 20]
  */
