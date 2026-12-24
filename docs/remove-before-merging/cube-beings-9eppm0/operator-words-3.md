@@ -150,3 +150,9 @@ To a frame of the camera's footage, stamped "2026-12-24 07:14:38":
 
 > no real dates pls, better yet no dates (until we've figured out how time works
 > in this weird world)
+
+To the picture of two adjoining rooms on floor 33, a green line between them:
+
+> here the borders seem to be indicating two adjacent rooms -- if that's the
+> case, the borders should coalesce the same way they do on the map (I wonder if
+> this can be DRY too)
