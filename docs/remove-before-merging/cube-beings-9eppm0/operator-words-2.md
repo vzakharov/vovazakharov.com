@@ -328,3 +328,6 @@ Of the first frame of the maps in the picker, 84 pixels a side:
 > these maps are way too large -- should be half in size, and the scale should be
 > even less than the rightmost one; also ofc the known rooms around should be
 > visible as usual (I'm assuming there's just none in this preview)
+
+> btw, on the map, let's make the rooms bordered green not filled green, otherwise
+> it looks a bit too screamy
