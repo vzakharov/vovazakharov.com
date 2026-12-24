@@ -35,3 +35,13 @@ While the rename was being checked:
 > :)
 
 > what's max matches/matchbox right now?
+
+> \> 40 is the most a matchbox can hold, and 10 the most you'll find in one.
+>
+> how much fit (visually) in a single row? I'd make this the maximum; this'll
+> also make sense if your matchboxes empty, this will refill them (once all
+> previous are full); if ALL matchboxes are full, you can't take another match
+>
+> \> shall I make the trim break off with the loose corner
+>
+> show me how it'll look
