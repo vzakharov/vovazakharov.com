@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  HOME_TAX,
   RESURRECTION_TAX,
   type Room,
   roomKey,
-  TELEPORT_TAX,
+  teleportTaxAfter,
 } from '@/cube/entities/world';
 
 import { idOf, LOT, ownerOf, standing, within } from './world.test-kit';
@@ -14,9 +15,14 @@ const ANNA = idOf(1);
 
 const LEFT: Room = { n: 20, x: 300n, y: 300n };
 const FAR: Room = { n: 20, x: 340n, y: 300n };
-const { anywhere: TAX, home: HOME_TAX } = TELEPORT_TAX;
+/** What the first one of an hour costs. */
+const TAX = teleportTaxAfter(0);
 
 type World = ReturnType<typeof standing>;
+
+/** What `page` was told of paying, each time it was. */
+const paidBy = (page: Awaited<ReturnType<World['signedIn']>>): number[] =>
+  page.news('taxed').map(({ price }) => price);
 
 /** A player on a page of `world` with `extra` cubles more than the tax, last known in `LEFT`. */
 async function known(world: World, extra = 1000) {
@@ -34,7 +40,7 @@ async function comingTo(world: World, room: Room) {
   await again.arrive(room);
   return {
     paid: had - (again.balance() ?? 0),
-    told: again.news('taxed').map(({ price }) => price),
+    told: paidBy(again),
   };
 }
 
@@ -94,7 +100,7 @@ describe('the tax on turning up somewhere', () => {
     assert.equal(await anna.ask({ do: 'take', room: roomKey(FAR) }), null);
   });
 
-  it('is halved where the room is one’s own, as a trip there is', async () => {
+  it('is the least there is where the room is one’s own, as a trip there is', async () => {
     const anna = await ownerOf(standing(), ANNA, 2 * HOME_TAX);
     await anna.stand(LEFT);
     await anna.arrive(LOT);
@@ -111,6 +117,64 @@ describe('the tax on turning up somewhere', () => {
     const { anna, had } = await known(standing());
     await anna.arrive(FAR, LEFT);
     assert.equal(anna.balance(), had);
+  });
+});
+
+describe('the tax on turning up again within the hour', () => {
+  const MINUTE_MS = 60_000;
+
+  it('climbs with each paid, up to a most', async () => {
+    const { anna } = await known(standing());
+    await anna.arrive(FAR);
+    await anna.arrive(LEFT);
+    await anna.arrive(FAR);
+    await anna.arrive(LEFT);
+    await anna.arrive(FAR);
+    await anna.arrive(LEFT);
+    assert.deepEqual(paidBy(anna), [10, 20, 30, 40, 50, 50]);
+  });
+
+  it('forgets each an hour after it, and none for the world’s waking anew', async () => {
+    const world = standing();
+    const { anna } = await known(world);
+    await anna.arrive(FAR);
+    world.clock.now += 30 * MINUTE_MS;
+    await anna.arrive(LEFT);
+    world.restart();
+    world.clock.now += 30 * MINUTE_MS - 1;
+    const again = await world.signedIn(ANNA);
+    await again.arrive(FAR);
+    world.clock.now += 1;
+    await again.arrive(LEFT);
+    world.clock.now += 60 * MINUTE_MS;
+    await again.arrive(FAR);
+    assert.deepEqual(paidBy(anna), [10, 20]);
+    assert.deepEqual(paidBy(again), [30, 30, 10]);
+  });
+
+  it('is as low as ever for a room of one’s own, which has none after it cost more', async () => {
+    const anna = await ownerOf(standing(), ANNA, 1000);
+    await anna.stand(LEFT);
+    await anna.arrive(FAR);
+    await anna.arrive(LOT);
+    await anna.arrive(LEFT);
+    const had = anna.balance() ?? 0;
+    assert.equal(await anna.ask({ do: 'go', room: roomKey(LOT) }), null);
+    assert.equal(anna.balance(), had - HOME_TAX);
+    await anna.arrive(LEFT);
+    assert.deepEqual(paidBy(anna), [10, HOME_TAX, 20, 30]);
+  });
+
+  it('does not climb for one that nobody could pay', async () => {
+    const anna = await ownerOf(standing(), ANNA, 25);
+    await anna.stand(LEFT);
+    await anna.arrive(FAR);
+    await anna.arrive(LEFT);
+    assert.equal(anna.balance(), 15);
+    await anna.ask({ do: 'free', count: 5 });
+    await anna.arrive(FAR);
+    assert.deepEqual(paidBy(anna), [10, 20]);
+    assert.equal(anna.balance(), 0);
   });
 });
 

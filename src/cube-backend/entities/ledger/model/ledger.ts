@@ -1,7 +1,7 @@
 import { and, asc, eq, gt, lte, max, notLike, or, type SQL } from 'drizzle-orm';
 import type { DrizzleSqliteDODatabase } from 'drizzle-orm/durable-sqlite';
 import { createSelectSchema } from 'drizzle-zod';
-import type { z } from 'zod';
+import { z } from 'zod';
 
 import {
   DEATH,
@@ -16,7 +16,7 @@ import {
 
 import { SESSION_MS } from '@/cube-backend/shared/session';
 
-import { entry, gift, place, retired, waiting } from './table';
+import { entry, gift, place, retired, taxed, waiting } from './table';
 
 /** What a player is given on the first day ever, and on a later one. */
 const FIRST_GIFT = 400;
@@ -27,7 +27,8 @@ const GIFTED_TO = 400;
 const GIFTS = 15;
 const GIFT_DAYS = 30;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
 
 /** What a player has to themselves: their cubles, and their matchboxes. */
 export type Pocket = Extract<Writing, { about: 'player' }>;
@@ -42,6 +43,8 @@ const emptyPocket = (player: string): Pocket => ({
 const PLACE = createSelectSchema(place, { pose: LOCATION }).omit({
   account: true,
 });
+
+const TAXED = createSelectSchema(taxed, { at: z.number().array() });
 
 /** Where a player is: their pose, and whether they are out on the island. */
 export type Place = z.infer<typeof PLACE>;
@@ -72,7 +75,6 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     return written;
   };
 
-  /** What `account` has: nothing, where the ledger never heard of it. */
   /** The pocket of `account`, null for one who has never had anything. */
   const pocketHeld = (account: string): Pocket | null => {
     const row = db
@@ -84,8 +86,17 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
     return own?.about === 'player' ? own : null;
   };
 
+  /** What `account` has: nothing, where the ledger never heard of it. */
   const pocketOf = (account: string): Pocket =>
     pocketHeld(account) ?? emptyPocket(account);
+
+  /** When `account` paid the climbing tax in the hour before `now`, oldest first. */
+  const taxedAt = (account: string, now: number): number[] => {
+    const own = eq(taxed.account, account);
+    const row = db.select().from(taxed).where(own).get();
+    if (row === undefined) return [];
+    return TAXED.parse(row).at.filter((at) => at > now - HOUR_MS);
+  };
 
   const entries = (which?: SQL): Entry[] =>
     db
@@ -156,6 +167,19 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
             ? (oldest + GIFT_DAYS) * DAY_MS
             : null,
       };
+    },
+
+    /** How many times `account` paid the climbing tax in the hour before `now`. */
+    taxesPaid: (account: string, now: number): number =>
+      taxedAt(account, now).length,
+
+    /** Has `account` have paid the climbing tax once more, at `now`. */
+    keepTax: (account: string, now: number): void => {
+      const at = [...taxedAt(account, now), now];
+      db.insert(taxed)
+        .values({ account, at })
+        .onConflictDoUpdate({ target: taxed.account, set: { at } })
+        .run();
     },
 
     /** Where `account` last was, if it ever was anywhere. */

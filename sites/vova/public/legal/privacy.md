@@ -36,7 +36,7 @@ The cube’s account window shows you your player ID. While you are in the cube,
 
 The cube is one world for everybody, so what lasts in it is public: your player ID, how many cubles you have, what you carry, and the rooms you bought, with your ID on their signs. The server tells it to anyone who asks, and once a night a copy goes into [this site’s repository](https://github.com/vzakharov/vovazakharov.com), which is public and keeps its earlier versions. So somebody comparing two nights could see that a balance changed between them. If you tell people which player ID is yours, they can look all of this up.
 
-The server keeps a few more things about your ID and publishes none of them: the days you were given cubles for coming by, where in the cube you last were, whether you died there and have yet to see it, and whether something in there is after you.
+The server keeps a few more things about your ID and publishes none of them: the days you were given cubles for coming by, where in the cube you last were, when you last paid the tax on teleporting, whether you died there and have yet to see it, and whether something in there is after you.
 
 The cube’s server runs on [Cloudflare Workers](https://www.cloudflare.com/privacypolicy/), and the account record is stored there. Cloudflare also keeps a log of each request your browser makes to that server, your IP address included, for up to 7 days, so that when something breaks I can see what happened.
 

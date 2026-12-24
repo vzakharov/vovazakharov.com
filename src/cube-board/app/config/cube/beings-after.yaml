@@ -76,7 +76,7 @@ items:
     updated: [2026-12-24T05:24:33.000Z, agent:cube]
     box: [12446, 11940, 626]
     src: images/beings-tax.webp
-    text: 'Turn up where you couldn’t have walked, and you pay a teleportation tax: 20 cubles, or 10 if the room is yours. If you can’t afford it, you get in for free'
+    text: 'Turn up where you couldn’t have walked, and you pay a teleportation tax: 10 cubles, then 20, then 30, up to 50 if you keep doing it within the hour. Your own room is always 10. If you can’t afford it, you get in for free'
   - id: being-img-years
     type: image
     updated: [2026-12-24T05:24:34.000Z, agent:cube]

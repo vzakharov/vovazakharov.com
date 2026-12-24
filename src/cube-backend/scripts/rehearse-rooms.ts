@@ -18,11 +18,11 @@ import { z } from 'zod';
 
 import { themeOf } from '@/cube/entities/theme';
 import {
+  HOME_TAX as TAX,
   priceOf,
   roomKey,
   type Setting,
   type Signed,
-  TELEPORT_TAX,
 } from '@/cube/entities/world';
 import { mannequinFeet, mannequinIn } from '@/cube/features/happenings';
 
@@ -44,8 +44,6 @@ import { inTurn } from '@/scene/scripts/lib/in-turn';
 const FRAMES = path.resolve(
   flag('out') ?? path.join(REPO_ROOT, 'tmp/cube/rooms'),
 );
-
-const { home: TAX } = TELEPORT_TAX;
 
 /** When the list is opened over the walk. */
 const LISTED = FROM + 300_000;

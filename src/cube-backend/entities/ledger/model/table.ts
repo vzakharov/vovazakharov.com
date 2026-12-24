@@ -30,6 +30,12 @@ export const gift = sqliteTable(
   ({ account, day }) => [primaryKey({ columns: [account, day] })],
 );
 
+/** When each player paid the climbing teleportation tax lately, in milliseconds since the epoch, oldest first. */
+export const taxed = sqliteTable('taxed', {
+  account: text().primaryKey(),
+  at: text({ mode: 'json' }).$type<number[]>().notNull(),
+});
+
 /** Where each signed-in player last was. */
 export const place = sqliteTable('place', {
   account: text().primaryKey(),

@@ -34,19 +34,24 @@ const BOX_IN_MATCHES = 6;
 
 const LIGHTING_FINE = 50;
 
-const TAX = 20;
+/** The teleportation tax on coming to a room of one's own, in whole cubles, the same on every floor. */
+export const HOME_TAX = 10;
+
+const MOST_TAX = 50;
 
 /**
- * What arriving where no walk, hole or portal could have brought one costs, in
- * whole cubles, the same on every floor: `home` where the room is one's own.
+ * The teleportation tax on coming anywhere else that no walk, hole or portal
+ * could have brought one, in whole cubles, the same on every floor: higher by
+ * a trip home for each of the `paid` paid lately.
  */
-export const TELEPORT_TAX = { anywhere: TAX, home: TAX / 2 } as const;
+export const teleportTaxAfter = (paid: number): number =>
+  Math.min(HOME_TAX * (paid + 1), MOST_TAX);
 
 /**
  * What coming back from a death costs, in whole cubles, the same on every
  * floor. With a match and a mannequin set alight on the deep floors it makes a
- * day's gift, and it is over the teleportation tax, or dying would be the
- * cheapest way home.
+ * day's gift, and it is over `HOME_TAX`, or dying would be the cheapest way
+ * home.
  */
 export const RESURRECTION_TAX = 50;
 

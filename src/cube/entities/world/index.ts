@@ -122,10 +122,11 @@ export type {
 } from './model/pose';
 export {
   fineOf,
+  HOME_TAX,
   matchboxPriceOf,
   matchesPriceOf,
   RESURRECTION_TAX,
-  TELEPORT_TAX,
+  teleportTaxAfter,
 } from './model/price';
 export {
   box,

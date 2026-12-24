@@ -167,7 +167,7 @@ is merged; what each was asked for is in this file at `b21bc6608`.
 - **your rooms** — the menu lists the rooms one owns, each a live picture drawn
   by the game's own renderer of the view out of the room, the way that shows the
   most rooms on, with what the player's own map has around it in the corner, and
-  a press goes there. It costs half the teleportation tax. A day's gift buys
+  a press goes there. It costs the least teleportation tax. A day's gift buys
   ten, a revenant needs minutes to come after, so a trip is worth it and not
   free of thought. The server charges it, and refuses while a revenant stands
   by, unless one sets out from a room of one's own: going is a step, and a step
@@ -190,11 +190,12 @@ is merged; what each was asked for is in this file at `b21bc6608`.
   property of theirs, no entry of the ledger.
 - **tax** — whoever arrives where walking, a hole or a portal could not have
   brought them (an address typed, bookmarked or gone back to, a cheat, a trip
-  out of the menu) pays 20 cubles, on every floor, and half for a room of their
-  own: one tax in place of a tax and a fare, his idea. One who cannot afford it
-  pays nothing and arrives all the same: it is a tax and no lock. The server
-  judges, by where it last knew them to be; its own carrying, a rising after
-  death and a return to where one left off are free of it.
+  out of the menu) pays 10 cubles the first time within an hour, 10 more each
+  time after, 50 at most (his ladder), and always 10 to a room of their own,
+  which climbs nothing. One who cannot afford it pays nothing, climbs nothing
+  and arrives all the same: it is a tax and no lock. The server judges, by where
+  it last knew them to be; its own carrying, a rising after death and a return
+  to where one left off are free of it.
 - **resurrection tax** — 50 cubles on every floor, taken as one rises and not as
   one dies: a public balance gone down would tell on a player whose death waits.
   With a match and a sin on the deep floors it makes 100, a day's gift. Whoever

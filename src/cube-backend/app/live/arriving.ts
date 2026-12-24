@@ -1,15 +1,17 @@
 import type { Location } from '@/cube/shared/backend-protocol';
 import { RUN_SPEED } from '@/cube/shared/lib/body';
 import {
+  HOME_TAX,
   parent,
   type Room,
   roomAt,
   straightSteps,
+  teleportTaxAfter,
 } from '@/cube/entities/world';
 
 import type { Place } from '@/cube-backend/entities/ledger';
 
-import { type Floor, levied, taxOf } from './orders';
+import { type Floor, levied } from './orders';
 
 /** How often a player on the move has their place written down, at most, in milliseconds. */
 const KEPT_MS = 10_000;
@@ -60,17 +62,25 @@ function isStray(was: Room, room: Room): boolean {
  * taken for one. Of the walks it does name, free are those to floor 1, which
  * is where the game begins, those of a player never seen before, and those
  * from about where they were last known. Whoever is short of the tax pays none
- * of it, and is where they are all the same.
+ * of it, and is where they are all the same. It climbs with each one paid in
+ * the hour before `now`, but for coming to a room of one's own, which costs
+ * the least there is and has none after it cost more.
  */
 export function taxed(
   floor: Floor,
   account: string,
   was: Place | null,
   key: string,
+  now: number,
 ): void {
+  const { ledger, altered } = floor;
   const room = roomAt(key);
   if (room.n === 1 || was === null) return;
   if (isStray(roomAt(was.pose.room), room)) return;
-  const price = taxOf(floor, account, key);
-  levied(floor, account, { on: 'teleportation', price });
+  const isHome = altered().sold.get(key)?.owner === account;
+  const price = isHome
+    ? HOME_TAX
+    : teleportTaxAfter(ledger.taxesPaid(account, now));
+  const isPaid = levied(floor, account, { on: 'teleportation', price });
+  if (isPaid && !isHome) ledger.keepTax(account, now);
 }

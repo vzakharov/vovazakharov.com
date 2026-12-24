@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
-import { type Room, TELEPORT_TAX } from '@/cube/entities/world';
+import { HOME_TAX as TAX, type Room } from '@/cube/entities/world';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
 import { type Beings, sensed } from '@/cube-backend/features/beings';
@@ -22,8 +22,6 @@ const BORIS = idOf(2);
 
 const ELSEWHERE: Room = { n: 20, x: 3n, y: 3n };
 const go = { do: 'go', room: '2/1/1' } as const;
-
-const { home: TAX } = TELEPORT_TAX;
 
 const nothing = (): void => undefined;
 

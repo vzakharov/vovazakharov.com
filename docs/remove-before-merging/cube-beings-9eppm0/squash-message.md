@@ -24,13 +24,14 @@ the branch `ledger`, which the production build starts from. Who is
 hunted and where a player was last stay in the server's own tables.
 Wallets kept in browsers are dropped, and the privacy page says what
 is public. One curve prices matches, the fine and rooms, flat from
-floor 10 down. Arriving where no walk leads costs 20 cubles, half to
-a room of one's own, and rising from the dead 50. The first day gives
-400 cubles, a later one 100 to whoever holds 300 or less, 15 times a
-month at most.
+floor 10 down. Arriving where no walk leads costs 10 cubles, and 10
+more each time within an hour, up to 50; a room of one's own is always
+10. Rising from the dead costs 50. The first day gives 400 cubles, a
+later one 100 to whoever holds 300 or less, 15 times a month at most.
 
 Matches are found in one room of 16, in matchboxes each painted by its
-room or loose to fill one's own, and answer to the number keys.
+room or loose to fill one's own, eight to a box, and answer to the
+number keys.
 Players run with a gait, phones can be picked up and may say one's
 name, and every room is called by its number on its floor, past 9999
 by a name one can say. The chase is also a small game seen from above,

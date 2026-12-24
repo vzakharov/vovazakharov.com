@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { appreciated } from './price';
+import { appreciated, HOME_TAX, teleportTaxAfter } from './price';
 
 describe('appreciated', () => {
   it('charges a cuble short of the base from floor 10 down, whatever the base', () => {
@@ -37,5 +37,14 @@ describe('appreciated', () => {
 
   it('stays a safe whole number on the dearest floor', () => {
     assert.ok(Number.isSafeInteger(appreciated(100, 1)));
+  });
+});
+
+describe('teleportTaxAfter', () => {
+  it('climbs from what a trip home costs to the most there is, and stays', () => {
+    assert.deepEqual(
+      [0, 1, 2, 3, 4, 5, 60].map((paid) => teleportTaxAfter(paid)),
+      [HOME_TAX, 20, 30, 40, 50, 50, 50],
+    );
   });
 });

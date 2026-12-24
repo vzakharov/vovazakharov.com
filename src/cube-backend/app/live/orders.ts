@@ -17,6 +17,7 @@ import {
   type Find,
   fineOf,
   holesOf,
+  HOME_TAX,
   lotSign,
   maze,
   mazeDoored,
@@ -32,7 +33,6 @@ import {
   type Setting,
   settingOf,
   straightSteps,
-  TELEPORT_TAX,
   traits,
   type WithAltered,
 } from '@/cube/entities/world';
@@ -106,22 +106,15 @@ function charged(
   return null;
 }
 
-/** Has `account` pay a tax, and be told so; one who is short of it pays none of it, and nothing is held up. */
-export function levied(floor: Floor, account: string, tax: Taxed): void {
-  if (charged(floor, account, tax.price) === null) {
-    floor.tell(account, { news: 'taxed', ...tax });
-  }
+/**
+ * Has `account` pay a tax, and be told so; one who is short of it pays none of
+ * it, and nothing is held up. The answer is whether it was paid.
+ */
+export function levied(floor: Floor, account: string, tax: Taxed): boolean {
+  if (charged(floor, account, tax.price) !== null) return false;
+  floor.tell(account, { news: 'taxed', ...tax });
+  return true;
 }
-
-/** What the teleportation tax on coming to the room of `key` is for `account`, who may own it. */
-export const taxOf = (
-  { altered }: Floor,
-  account: string,
-  key: string,
-): number =>
-  TELEPORT_TAX[
-    altered().sold.get(key)?.owner === account ? 'home' : 'anywhere'
-  ];
 
 /** Whether a body at `at` stands in `room` or one that shares a wall with it. */
 function isBy(at: WithPlace['at'], room: Room): boolean {
@@ -247,7 +240,7 @@ const going =
     const lot = floor.altered().sold.get(key);
     if (lot?.owner !== account) return 'not-yours';
     if (floor.isStoodBy(account, epochMs)) return 'stood-by';
-    const denied = charged(floor, account, taxOf(floor, account, key));
+    const denied = charged(floor, account, HOME_TAX);
     if (denied !== null) return denied;
     const { u, v, yaw, eyeAbove, scale } = arrivedHome(room, lot.mount);
     floor.carry(account, { room: key, u, v, yaw, eyeAbove, scale });

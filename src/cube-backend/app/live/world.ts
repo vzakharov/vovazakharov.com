@@ -348,7 +348,8 @@ export class World {
       player.mover = guest;
       const now = this.#parts.clock();
       this.#commit(() => {
-        if (arrived !== undefined) taxed(this.#floor, account, was, arrived);
+        if (arrived !== undefined)
+          taxed(this.#floor, account, was, arrived, now);
         // An arrival is judged but once, so wherever it leads is known from now on.
         if (
           arrived !== undefined ||

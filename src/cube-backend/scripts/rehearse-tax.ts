@@ -19,7 +19,7 @@ import {
   encodeAddress,
   planted,
   type Pose,
-  TELEPORT_TAX,
+  teleportTaxAfter,
 } from '@/cube/entities/world';
 
 import { FROM, once, say } from './lib/rehearsal-cues';
@@ -65,18 +65,22 @@ const HOLDS_TAG = `new Promise((done) => {
   look();
 })`;
 
-/** Resolves once `page` has been told of `count` taxes, the last for coming to floor `n`. */
+/**
+ * Resolves once `page` has been told of `count` taxes, the last for coming to
+ * floor `n`, after `paid` others.
+ */
 async function taxedFor(
   page: PlayerPage,
   { n }: Pose,
   count: number,
+  paid: number,
 ): Promise<void> {
   await once(
     async () => (await taxes(page)).length === count,
     `No tax for floor ${String(n)}`,
   );
   const tax = (await taxes(page)).at(-1);
-  assert.equal(tax, TELEPORT_TAX.anywhere);
+  assert.equal(tax, teleportTaxAfter(paid));
   say(`taxed ${String(tax)} for floor ${String(n)}`);
 }
 
@@ -96,7 +100,7 @@ await rehearsed(async ({ hurry, player }) => {
   assert.deepEqual(await taxes(page), [], 'the first place ever is free');
 
   await page.standAt(FAR);
-  await taxedFor(page, FAR, 1);
+  await taxedFor(page, FAR, 1, 0);
   await once(async () => isTagged(page), 'The tax was never shown');
   await once(async () => !(await isTagged(page)), 'The tag never went');
 
@@ -113,12 +117,12 @@ await rehearsed(async ({ hurry, player }) => {
     at: HOME,
   });
   await page.evaluate(`location.hash = '${home}'`, z.unknown());
-  await taxedFor(page, HOME, 1);
+  await taxedFor(page, HOME, 1, 1);
   await page.evaluate(HOLDS_TAG, z.unknown(), { awaitPromise: true });
   await shoot('tag');
   await page.evaluate(
     `document.getAnimations().forEach((each) => each.play()); history.back()`,
     z.unknown(),
   );
-  await taxedFor(page, FAR, 2);
+  await taxedFor(page, FAR, 2, 2);
 });
