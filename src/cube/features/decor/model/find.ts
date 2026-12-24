@@ -18,9 +18,10 @@ import { type Bounds, boundsOf, INSIDE, overlap } from './clear';
 import { stoodIn } from './furnish';
 
 /**
- * What a find is left on: where goods are stored and where somebody
- * worked, sat or slept. A locker, a wardrobe and a bookshelf are out because
- * their tops are above the eye and their insides are painted on.
+ * What a find is left on: where goods are stored, where somebody worked, sat
+ * or slept, and what stands by a wall with a top to put things on. A locker, a
+ * wardrobe and a bookshelf are out because their tops are above the eye and
+ * their insides are painted on.
  */
 const LEFT_ON: ReadonlySet<Thing> = new Set<Thing>([
   'crate',
@@ -33,6 +34,14 @@ const LEFT_ON: ReadonlySet<Thing> = new Set<Thing>([
   'tv',
   'bench',
   'mattress',
+  'sofa',
+  'armchair',
+  'bed',
+  'office-chair',
+  'chair-stack',
+  'radiator',
+  'cable-reel',
+  'staircase',
 ]);
 
 /**
@@ -41,10 +50,14 @@ const LEFT_ON: ReadonlySet<Thing> = new Set<Thing>([
  */
 export const ONE_ROOM_IN = 16;
 
-/** What share of finds are matchboxes. */
+/**
+ * What share of finds are matchboxes where a thing has a place for one. A
+ * matchbox is never left on the floor: a find that comes to lie there is a
+ * match by itself.
+ */
 const BOXES = 0.35;
-/** The most matches there are in a find of each kind. */
-const MOST = { matchbox: 10, matches: 3 } as const;
+/** The most matches there are in a matchbox. */
+const MOST_IN_BOX = 10;
 
 /** How many spots are tried on a room's things, and then on its floor. */
 const TRIES = 8;
@@ -175,9 +188,6 @@ export function findIn(
 ): Find | null {
   const { matchbox } = rollWith(Rolls, pathHash(String(setting.grain)));
   if (matchbox.here * ONE_ROOM_IN >= 1) return null;
-  const as = matchbox.kind < BOXES ? 'matchbox' : 'matches';
-  // Squared, so that few matches are likelier than many.
-  const matches = 1 + Math.floor(MOST[as] * matchbox.count ** 2);
   const things = stoodIn(setting, decor);
   const tops: Top[] = things
     .filter(({ thing }) => LEFT_ON.has(thing))
@@ -208,15 +218,16 @@ export function findIn(
     const at = pointOn(top.quad, spot.across, spot.along);
     if (!isOnThing && !isOffHole(setting, at)) continue;
     const y = restsAt(top, at, spot.yaw);
-    if (y !== null) {
-      return {
-        ...pick(setting, 'room'),
-        ...pick(spot, 'yaw'),
-        at: [at[0], y, at[2]],
-        as,
-        matches,
-      };
-    }
+    if (y === null) continue;
+    const isBox = isOnThing && matchbox.kind < BOXES;
+    return {
+      ...pick(setting, 'room'),
+      ...pick(spot, 'yaw'),
+      at: [at[0], y, at[2]],
+      as: isBox ? 'matchbox' : 'matches',
+      // Squared, so that few matches are likelier than many.
+      matches: isBox ? 1 + Math.floor(MOST_IN_BOX * matchbox.count ** 2) : 1,
+    };
   }
   return null;
 }

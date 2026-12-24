@@ -50,6 +50,12 @@ const stores = search(STORES);
 const bare = search([{ thing: 'locker', perRoom: 2 }]);
 const found = [...stores, ...search(OFFICE), ...bare];
 
+/** How many matches there are in each find of this kind. */
+const countsOf = (as: Find['as']): number[] =>
+  found
+    .filter(({ lying }) => lying.as === as)
+    .map(({ lying }) => lying.matches);
+
 const boxOf = (lying: Find) =>
   boundsOf(
     matchboxQuads(lyingAt(lying), 1, lying.room, { paper: 0, prints: [] }),
@@ -104,27 +110,25 @@ describe('findIn', () => {
     }
   });
 
-  it('is a matchbox a third of the time, or else loose matches', () => {
-    const boxes = found.filter(({ lying }) => lying.as === 'matchbox');
-    const share = boxes.length / found.length;
+  it('is a matchbox on things alone, a third of the finds there', () => {
+    const [boxes, onThings] = [
+      found.filter(({ lying }) => lying.as === 'matchbox'),
+      found.filter(({ lying }) => lying.at[1] > 0.001),
+    ];
+    assert.ok(boxes.every(({ lying }) => lying.at[1] > 0.001));
+    const share = boxes.length / onThings.length;
     assert.ok(share > 0.3 && share < 0.4, String(share));
   });
 
-  it('is of one to ten matches in a box and of one to three loose, few likelier', () => {
-    for (const [as, most] of [
-      ['matchbox', 10],
-      ['matches', 3],
-    ] as const) {
-      const counts = found
-        .filter(({ lying }) => lying.as === as)
-        .map(({ lying }) => lying.matches);
-      assert.deepEqual(
-        [...new Set(counts)].toSorted((a, b) => a - b),
-        Array.from({ length: most }, (_, i) => i + 1),
-      );
-      const few = counts.filter((count) => count <= most / 2);
-      assert.ok(few.length > counts.length / 2);
-    }
+  it('is of one to ten matches in a box, few likelier, and of one loose', () => {
+    const inBoxes = countsOf('matchbox');
+    assert.deepEqual(
+      [...new Set(inBoxes)].toSorted((a, b) => a - b),
+      Array.from({ length: 10 }, (_, i) => i + 1),
+    );
+    const few = inBoxes.filter((count) => count <= 5);
+    assert.ok(few.length > inBoxes.length / 2);
+    assert.deepEqual([...new Set(countsOf('matches'))], [1]);
   });
 
   it('lies under a standing eye', () => {
