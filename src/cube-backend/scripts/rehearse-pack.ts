@@ -14,6 +14,7 @@ import type { Location } from '@/cube/shared/backend-protocol';
 import { HALF_LOOK } from '@/cube/shared/lib/body';
 import { shortTurn } from '@/cube/shared/lib/turn';
 import {
+  decodeAddress,
   maze,
   mazeDoored,
   planted,
@@ -39,6 +40,9 @@ import {
 } from './lib/rehearsal-stage';
 
 import { inTurn } from '@/scene/scripts/lib/in-turn';
+
+/** How near an avenger's way the player's look has to come, in radians. */
+const CLOSE = 0.3;
 
 /** Matches in the box: one for each mannequin, one to keep them off, one over. */
 const MATCHES = 5;
@@ -69,7 +73,10 @@ await rehearsed(async (rig) => {
     return [Number(x - room.x) + u - 0.5, Number(y - room.y) + v - 0.5];
   };
 
-  /** Where the avengers are now, no two of those where the player sees into in one look of theirs. */
+  /**
+   * Stops the clock and says where the avengers are, no two of those where the
+   * player sees into in one look of theirs.
+   */
   const stood = async (): Promise<Location[]> => {
     const now = worldNow();
     const lives: Life[] = await hurry(now, 0);
@@ -92,18 +99,43 @@ await rehearsed(async (rig) => {
     for (const [index, way] of ways.entries())
       for (const other of ways.slice(index + 1))
         assert.ok(Math.abs(shortTurn(way - other)) >= HALF_LOOK);
-    await hurry(now, SLOWLY);
     return bodies;
   };
+
+  /**
+   * Turns the player to an avenger, the `which`th, by the keys: whoever opens
+   * the page again with one after them stands as they stood.
+   */
+  const faced = async (which: number): Promise<void> =>
+    once(async () => {
+      const fragment = await page.evaluate(
+        'location.hash.slice(1)',
+        z.string(),
+      );
+      const address = await decodeAddress(planted, fragment);
+      const life = (await hurry(worldNow(), SLOWLY))[which];
+      assert.ok(address !== null && life !== undefined);
+      const [east, south] = offFrom(sampled(life.plan.course, worldNow()));
+      const off = shortTurn(Math.atan2(south, east) - address.at.yaw);
+      if (Math.abs(off) < CLOSE) return true;
+      const key = off > 0 ? 'ArrowRight' : 'ArrowLeft';
+      await page.hold(key);
+      await until(worldNow() + 250);
+      await page.release(key);
+      // The URL says where they look once they have come to a stand.
+      await page.drawn(4);
+      return false;
+    }, 'The player never turned to it');
 
   await onToAll(rig);
   await minuteOn(rig, [page]);
   const bodies = await stood();
-  const shown = bodies.filter((body) => isShown(body));
-  assert.ok(shown.length > 0);
-  await inTurn(shown, async (body) => {
-    const [east, south] = offFrom(body);
-    await page.standAt(eyeOn(room, 0.5, 0.5, [0.5 + east, 0.25, 0.5 + south]));
+  const shown = bodies.flatMap((body, which) => (isShown(body) ? [which] : []));
+  const [nearest] = shown;
+  assert.ok(nearest !== undefined);
+  await hurry(worldNow(), SLOWLY);
+  await inTurn(shown, async (which) => {
+    await faced(which);
     await shoot(page, 'one-in-sight');
   });
   const hides = bodies.find((body) => !isShown(body));
@@ -112,6 +144,7 @@ await rehearsed(async (rig) => {
     const other = await rig.player();
     await other.standAt(eyeOn(roomAt(hides.room), 0.12, 0.12, [0.5, 0.2, 0.5]));
     await shoot(other, 'another-hides');
+    await other.leave();
   }
 
   // The match, held up by one who does not stir.
@@ -124,12 +157,14 @@ await rehearsed(async (rig) => {
       ),
     'No match was ever held up',
   );
-  await page.press('KeyE');
+  await faced(nearest);
+  await page.press('Space');
   const struck = worldNow();
   await inTurn([900, 2500, 6000], async (after) => {
     await until(struck + after);
     await stood();
     await shoot(page, `it-backs-off-${String(after)}`);
+    await hurry(worldNow(), SLOWLY);
   });
   assert.deepEqual(await newsOf(page, 'death'), []);
 });
