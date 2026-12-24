@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { laidOut, slotKeyOf, successorOf } from './slots';
+import { laidOut, matchesLeft, slotKeyOf, successorOf } from './slots';
 
 /** Boxes with so many matches in each, found in rooms numbered from 0. */
 const found = (...counts: number[]) =>
@@ -47,5 +47,18 @@ describe('successorOf', () => {
   it('is nothing where no other has any', () => {
     assert.equal(successorOf(found(0, 2, 0), '9/0/1'), null);
     assert.equal(successorOf([], '9/0/1'), null);
+  });
+});
+
+describe('matchesLeft', () => {
+  it('is what the box in the hands has, and what all of them do', () => {
+    const boxes = found(4, 0, 2);
+    assert.deepEqual(matchesLeft(boxes, '9/0/2'), { left: 2, total: 6 });
+    assert.deepEqual(matchesLeft(boxes, '9/0/1'), { left: 0, total: 6 });
+  });
+
+  it('is nothing with no box in the hands, or one the player has not got', () => {
+    assert.equal(matchesLeft(found(4), null), null);
+    assert.equal(matchesLeft(found(4), '1/1/1'), null);
   });
 });

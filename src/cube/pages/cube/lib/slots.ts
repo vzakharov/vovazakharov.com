@@ -46,3 +46,19 @@ export function successorOf(
   const after = [...boxes.slice(at + 1), ...boxes.slice(0, Math.max(at, 0))];
   return after.find(({ matches }) => matches > 0)?.room ?? null;
 }
+
+/**
+ * How many matches are left in the box `out` in the hands, and how many in all
+ * of `boxes`, that one included; null where the player has no such box.
+ */
+export function matchesLeft(
+  boxes: readonly Matchbox[],
+  out: string | null,
+): { left: number; total: number } | null {
+  const inHand = boxes.find(({ room }) => room === out);
+  if (inHand === undefined) return null;
+  return {
+    left: inHand.matches,
+    total: boxes.reduce((sum, { matches }) => sum + matches, 0),
+  };
+}
