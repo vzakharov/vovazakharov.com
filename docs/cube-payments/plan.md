@@ -93,10 +93,9 @@ alts with no quota to tune).
 - **The browser** (`cube/features/account`): `drive.ts` reads or makes the key
   in `cube.json` in the app folder; `backend.ts` posts to the Worker at the
   build-time `NEXT_PUBLIC_CUBE_BACKEND` (`localhost:8787` when unset). The
-  account's ID is the public ID, kept under `cube.player`; the session is not
-  kept. The wallet stays in `localStorage` by public ID. The account dialog
-  walks the steps, offers "Delete my data" (Drive file, then `/forget`, then the
-  local wallet), and on `other`/`retired` offers to start over.
+  account's ID is the public ID, kept under `cube.player` with the
+  session, which lasts 30 days past the last visit. The account dialog walks the steps, offers "Delete my data" (Drive
+  file, then `/forget`), and on `other`/`retired` offers to start over.
 - **Deploy**: `deploy.yml`'s `deploy-cube-worker` job, gated with vova and run
   before its build, deploys the Worker with `CUBE_SECRET` through
   `--secrets-file`, unless its bundle's hash matches the live one's, kept in the
@@ -156,30 +155,21 @@ alts with no quota to tune).
 
 ## Rest of the elephant
 
-Shelved when #291 merges, to be built after it in PRs of its own, on the
-accounts, Durable Objects and logging #291 lands. In order:
+The accounts, the world that holds balances and rooms, and the public ledger are
+built. What is left, each a PR of its own:
 
-- **Wallets in the world** — the world's Durable Object holds balances and
-  rooms; buying is atomic there; demo cubles are granted by the server; a room
-  sold shows to every player at once, over a WebSocket. The browser keeps the
-  session in memory and sends it; the Worker checks it with
-  `crypto.subtle.verify`, which compares the MAC in constant time, never with
-  `===`. The wallet's model moves to `cube/entities/wallet`; the policy's line
-  that the wallet stays in the browser goes.
-- **The public ledger** — the nightly snapshot from the world to the `ledger`
-  branch; a scheduled site build that bakes it in; the deploy gate's rule for a
-  run with no squash subject.
 - **Paying with Polar** — checkout carrying R, the webhook crediting the
   balance, the R table, refunds and chargebacks (the first ban), sandbox then
-  production, the privacy policy and terms. Free cubles end in production here:
-  `cube.giveCubles()` and the server's demo grant go, or answer only in the
-  preview world, since a free mint beside a paid one lets a script buy every
-  room. Until then a free cuble costs nobody anything, the wallet being the
-  browser's own.
-
-Later and unplanned: presence (one avatar online per Google account) — the
-operator's next idea is players who "see" each other by where they are in the
-cube, on the same server — and the edit-tolerant data in Drive.
+  production, the privacy policy and terms. The gifts stay: the first of 400
+  cubles and the daily ones fall short of a room on floor 9, on purpose.
+- **The map in Drive** — the walked map lies in the browser's IndexedDB by the
+  world's seed alone (`src/cube/features/atlas/chart/api/store.ts`), so whoever
+  signs in there next sees the last one's, and the same player elsewhere sees
+  none. Filed by player first, then kept in `cube.json`'s folder beside the key.
+- **Figures of those who are away** — on the operator's word: "let's keep
+  figures of signed out players at the spot where they signed out". The server
+  already knows where each stands and hunts them there; what a passer-by may
+  learn of who it is, and whether a page merely shut counts, is still to settle.
 
 ### Resuming
 
@@ -216,8 +206,6 @@ it was.
   derivation is a label, not a function.
 - **Google vouches for the token itself**, through `tokeninfo` and Drive's
   `about`.
-- **The wallet's pure model stays in the browser** until the world's Durable
-  Object becomes its second consumer.
 
 ## Risks
 
