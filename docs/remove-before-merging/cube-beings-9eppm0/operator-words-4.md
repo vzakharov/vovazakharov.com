@@ -75,3 +75,5 @@ and the corner itself come away with its trim.)
 > be fixing that now)
 
 > let's also auto-lower "weapon" when in map mode, if we're hiding ammo anyway
+
+> from what distance do revenants attack? I feel it's too far away, intuitively
