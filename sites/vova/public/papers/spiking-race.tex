@@ -932,17 +932,34 @@ spiking model by a rule of that kind, in which a run changes the connections it
 rode along. Measure whether its road gets busier, and whether the word at the end
 of it still becomes likelier.
 
-\paragraph{What stops a team?}
-Collisions stopped only a team that could not see the traffic. Try one that sees
-a layer or two ahead, as a player does. Try also limiting how far the weights may
-move from where they started, or how much one racer may teach in a day, and count
-the words each allows before surprise has risen by a tenth of a bit.
+\paragraph{Can the network resist by rules of its own?}
+The obvious defense is to find the team and throw it out. It would have missed the
+worst harm in our runs, which came from a crowd with no team in it. It would also
+need somebody to watch the races, and a network has nobody. So look for rules it
+could follow by itself: the same rule at every neuron or connection, knowing only
+its own spikes and weights, and nothing of racers, teams or what a word means.
+Three to try:
+\begin{itemize}
+  \item \textbf{Tired neurons.} A neuron that has fired more than usual lately
+    needs more charge to fire again, as many real ones do \citep{benda2003}. A
+    team that keeps to its best road would wear it out. A crowd that spreads out
+    would hardly notice.
+  \item \textbf{Stiff connections.} The longer lessons have pushed a weight the same
+    way, the less the next such push moves it, whoever is behind it. Lessons that
+    cancel cost nothing. Synapses, too, change more or less readily depending on
+    what they have been through \citep{abraham1996}.
+  \item \textbf{Slow forgetting.} Every weight drifts back a little towards where it
+    started, slowly enough that a week of racing still shows.
+\end{itemize}
+Any of these might work by keeping the network from learning at all. Many lessons
+that lean the same way are also what being taught something true looks like. So
+while the crowd and the teams race, teach the model something useful as well, such
+as a book it has never read. A good rule keeps surprise at ordinary text down and
+still lets surprise at the book fall.
 
-\paragraph{Does slow forgetting help?}
-Let every weight drift back a little towards where it started, slowly enough that
-a week of racing still shows. Measure how much of what a crowd has taught the
-model is left after a month without races, and whether a team can still ruin it by
-teaching faster than it forgets.
+\paragraph{How far does a team have to see?}
+Collisions stopped only a team that could not see the traffic. Try one that sees
+a layer or two ahead, as a player does.
 
 \paragraph{What do people do?}
 Log every finished run of real players: which word they arrived at and which
@@ -950,6 +967,29 @@ others were on offer, which gates they passed, and how long each kept them
 waiting. Replay those runs as lessons for the real model offline, and compare the
 harm with that of our simulated crowds before letting anybody teach the model
 live.
+
+\section*{An afterthought}
+
+Nothing in this section is a finding. But it is hard to watch a model being talked
+into things and not think of people.
+
+It took no conspiracy to ruin ours. Three hundred racers who never spoke to each
+other did it, because four words were equally easy to reach. Perhaps people, too,
+are moved less by a plot than by a shared tilt, and whoever arranges what is on
+offer does more than whoever shouts. Giving four options equal time sounds fair,
+but the model had not found them equally likely. And a model that had learned a
+team's favorite words by heart was nearly as sensible as ever about everything
+else, which may remind the reader of a relative.
+
+The likeness only goes so far. Our model cannot distrust a source, get annoyed or
+leave the room, and every lesson lands on it with the same force. Nor does it come
+out a believer: it says ``all all all all'', though some propaganda does sound like
+that, with the name of an enemy at the end.
+
+It also cannot tell being taught from being talked into something, since to the
+network both are lessons. We would like to think that people always can. If a rule
+is ever found that lets a network keep the one and shrug off the other, it will
+prove nothing about people, but it may be worth trying on ourselves.
 
 \section*{Code and data}
 
@@ -972,11 +1012,12 @@ resists you, players who are intruders in it, a sentence that grows with every r
 and gives the game its name, a model that keeps what players teach it, spikes as
 moving obstacles, a resistance that comes from the network's own traffic, neurons
 as ferries, and jumping. It was also the author who asked that a run teach its
-word by ordinary training, whatever spikes it rode, and who guessed that the
-quiet roads to an unusual word would then fill up. Claude proposed other rules,
-such as catching in your wake the spikes you jump over. It also designed, wrote
-and ran the experiments, wrote the demo, drew the figures, searched the
-literature and drafted the text. The author played the demo, and much of what the
+word by ordinary training, whatever spikes it rode, who guessed that the quiet
+roads to an unusual word would then fill up, who wanted a network that resists by
+rules of its own, and who thought of propaganda on seeing the results. Claude
+proposed other rules, such as catching in your wake the spikes you jump over. It
+also designed, wrote and ran the experiments, wrote the demo, drew the figures,
+searched the literature and drafted the text. The author played the demo, and much of what the
 rules are now comes from what the author found wrong with it. After the author's
 review, Claude Sonnet 5.6 retold the paper around the game's founding idea.
 
@@ -993,7 +1034,7 @@ and not listed as an author, and responsibility for the contents is the author's
 \bibliographystyle{unsrtnat}
 \setlength{\bibsep}{3pt}
 \small
-\begin{thebibliography}{19}
+\begin{thebibliography}{21}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -1127,6 +1168,18 @@ Guo-qiang Bi and Mu-ming Poo.
   spike timing, synaptic strength, and postsynaptic cell type.
 \newblock \emph{The Journal of Neuroscience}, 18\penalty0 (24):\penalty0
   10464--10472, 1998.
+
+\bibitem[Benda and Herz(2003)]{benda2003}
+Jan Benda and Andreas V.~M. Herz.
+\newblock A universal model for spike-frequency adaptation.
+\newblock \emph{Neural Computation}, 15\penalty0 (11):\penalty0 2523--2564,
+  2003.
+
+\bibitem[Abraham and Bear(1996)]{abraham1996}
+Wickliffe~C. Abraham and Mark~F. Bear.
+\newblock Metaplasticity: The plasticity of synaptic plasticity.
+\newblock \emph{Trends in Neurosciences}, 19\penalty0 (4):\penalty0 126--130,
+  1996.
 
 \end{thebibliography}
 
