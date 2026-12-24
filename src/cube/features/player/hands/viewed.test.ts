@@ -90,21 +90,25 @@ describe('looking at the box in the hands', () => {
     }
   });
 
-  it('turns it about in the hand, both ways', () => {
-    const labels = looked(held, view, LOOK)
+  it('rocks it about its long axis alone, once back and once forth', () => {
+    const leans = looked(held, view, LOOK)
       .filter(({ match }) => match?.viewing?.broughtUp === 1)
       .map(({ pose, act, match }) => {
         assert.ok(match !== null);
         const { right, up } = viewOf(pose);
-        const { labelward } = matchPlaced(pose, act, match).box?.at ?? {};
-        assert.ok(labelward !== undefined);
-        return { aside: dot(labelward, right), over: dot(labelward, up) };
+        const box = matchPlaced(pose, act, match).box?.at;
+        assert.ok(box !== undefined);
+        assert.ok(Math.abs(dot(box.labelward, right)) < 0.01);
+        assert.ok(dot(box.lengthwise, right) > 0.999);
+        return dot(box.labelward, up);
       });
-    for (const way of ['aside', 'over'] as const) {
-      const turned = labels.map((label) => label[way]);
-      assert.ok(Math.max(...turned) > 0.1, way);
-      assert.ok(Math.min(...turned) < -0.1, way);
-    }
+    assert.ok(Math.max(...leans) > 0.2);
+    assert.ok(Math.min(...leans) < -0.2);
+    const isRising = leans.slice(1).map((lean, i) => lean > (leans[i] ?? lean));
+    const turns = isRising.filter(
+      (rises, i) => i > 0 && rises !== isRising[i - 1],
+    );
+    assert.equal(turns.length, 2);
   });
 
   it('leaves the feet to walk on', () => {

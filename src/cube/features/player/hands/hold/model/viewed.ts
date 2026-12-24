@@ -1,4 +1,5 @@
 import {
+  cross,
   MATCHBOX,
   type MatchboxAt,
   minus,
@@ -8,7 +9,12 @@ import {
   type Vec3,
 } from '@/cube/entities/world';
 
-import { upToView, type View, type Viewing } from '../../../body';
+import {
+  LOOKED_OVER_BY,
+  upToView,
+  type View,
+  type Viewing,
+} from '../../../body';
 import { boxBetween, fromEye, squared } from './boxed';
 import { blended, type Coming } from './pinch';
 
@@ -22,12 +28,11 @@ const ELBOW: Vec3 = [0.03, -0.045, -0.07];
 const HOLD = { left: 0.42 * MATCHBOX.long, down: 0.3 * MATCHBOX.wide } as const;
 
 /**
- * How the box is turned about while it is up: swaying side to side at `pace`,
- * nodding twice to each sway, which makes a loose figure of eight of it, and
- * rolled in the hand after the sway. The light runs over its label, and its
- * striking side comes into sight and goes again.
+ * How far the box is rocked about its long axis while it is up, as the tangent
+ * of the lean: once back and once forth, so the one striking side and then the
+ * other comes into sight, and the light runs over its label.
  */
-const TURNED = { sway: 0.34, nod: 0.2, roll: 0.1, pace: 2.5 } as const;
+const ROCKED = 0.28;
 
 /** A matchbox, and the hand that has hold of it. */
 type BoxHeld = { coming: Coming; at: MatchboxAt };
@@ -49,26 +54,16 @@ export function lookedOver(
   const from = fromEye(view, scale);
   const { ahead, right, up: over } = LOOKED_AT;
   const centred = from([Math.max(ahead, ASIDE / halfAcross), right, over]);
-  const t = viewing.viewedFor * TURNED.pace;
+  const lean =
+    ROCKED * Math.sin((2 * Math.PI * viewing.viewedFor) / LOOKED_OVER_BY);
   const labelward = unit(
-    plus(
-      unit(minus(view.eye, centred)),
-      plus(
-        times(view.right, TURNED.sway * Math.sin(t)),
-        times(view.up, TURNED.nod * Math.sin(2 * t)),
-      ),
-    ),
+    plus(unit(minus(view.eye, centred)), times(view.up, lean)),
   );
-  const lengthwise = squared(
-    plus(view.right, times(view.up, TURNED.roll * Math.sin(t - 0.6))),
-    labelward,
-  );
+  const lengthwise = squared(view.right, labelward);
+  const upward = cross(labelward, lengthwise);
   const hold = plus(
     centred,
-    times(
-      plus(times(lengthwise, HOLD.left), times(view.up, HOLD.down)),
-      -scale,
-    ),
+    times(plus(times(lengthwise, HOLD.left), times(upward, HOLD.down)), -scale),
   );
   return {
     coming: {

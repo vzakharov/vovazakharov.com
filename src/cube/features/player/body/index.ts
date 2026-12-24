@@ -13,7 +13,7 @@ export {
   swingingOf,
   type Ways,
 } from './model/door';
-export type { Helped } from './model/drawer';
+export { type Helped, LOOKED_OVER_BY } from './model/drawer';
 export { rise } from './model/ease';
 export { type Found, foundAfter, foundOf, reachedFor } from './model/found';
 export { plantedHoled, plantedHoledOf } from './model/holed';
