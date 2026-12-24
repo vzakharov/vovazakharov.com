@@ -192,6 +192,10 @@ export function walk(
     },
     out: (way, isFree) => {
       unreach();
+      // Nobody has anything in their hands out there, whatever they died with.
+      hand.rest();
+      setHandsUp(false);
+      setBoxOut(null);
       setPill(null);
       setFree(isFree);
       setWay(way);

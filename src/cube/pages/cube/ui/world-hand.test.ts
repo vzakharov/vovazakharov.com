@@ -121,8 +121,8 @@ describe('worldHand by a matchbox', () => {
           return answer.promise;
         },
       },
-      () => {
-        assert.fail('showed something unasked');
+      (prompt) => {
+        assert.equal(prompt, null);
       },
       () => {
         assert.fail('asked for an account');
@@ -255,6 +255,23 @@ describe('worldHand with a match in the hands', () => {
     assert.deepEqual(lineWith({}), { says: 'strike', key: '2' });
     assert.deepEqual(lineWith({ state: 'lit' }), { says: 'burn', key: '2' });
     assert.deepEqual(lineWith({ box: '8/0/0' }), { says: 'strike', key: null });
+  });
+
+  it('is spoken of no more once it is not there: in a new walk or outdoors', () => {
+    const nothing = { aim: null, target: null };
+    // The page is shown it still, by the hand of the walk before.
+    const anew = handOf(holding(0, 3));
+    anew.hand.follow(PLAYER, nothing);
+    assert.deepEqual(anew.prompts, [null]);
+
+    const { hand, prompts } = handOf(holding(0, 3));
+    const player = { ...PLAYER, match: FRESH };
+    hand.follow(player, nothing);
+    hand.rest();
+    hand.rest();
+    hand.follow(player, nothing);
+    const says = prompts.map((prompt) => prompt?.line?.says ?? null);
+    assert.deepEqual(says, ['strike', null, 'strike']);
   });
 
   it('says how to set a mannequin alight, or that it costs more than there is', () => {

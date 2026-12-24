@@ -92,8 +92,9 @@ const askedBy = (player: Player): Asked | null => {
  * The hand's dealings with the world of `link`, frame by frame: what lies and
  * stands around it to put itself to, whether a press may, the one question an
  * act asks, its answer, the matchbox that is out, the match that is struck, and
- * what to show. `show` hears of that only when it changes, and `signIn` of a
- * press that takes an account, by a player without one.
+ * what to show. `show` hears of that at the first frame and then only when it
+ * changes, and `signIn` of a press that takes an account, by a player without
+ * one.
  */
 export function worldHand(
   link: WorldLink,
@@ -108,11 +109,18 @@ export function worldHand(
   /** The question `player` waits to be told of, by what it is about, and its answer. */
   let question: { about: string; told: Told | null } | null = null;
   let refused: { why: Refusal; until: number } | null = null;
-  let shown = 'null';
+  /** What was last shown; null before the first frame, when what the last walk's hand had is on the page yet. */
+  let shown: string | null = null;
   /** What the hand was last shown to be offered. */
   let offered: Offered | null = null;
   /** What is to become of the matchbox, which the next frame hears. */
   let order: MatchOrder | null = null;
+
+  const tell = (prompt: MatchesPrompt | null): void => {
+    const next = JSON.stringify(prompt);
+    if (next !== shown) show(prompt);
+    shown = next;
+  };
 
   const boxes = () => link.purse()?.matchboxes ?? [];
 
@@ -273,10 +281,11 @@ export function worldHand(
       }
       const line = lineOf(player, at.aim !== null);
       const tag = offered?.tag ?? null;
-      const prompt = line === null && tag === null ? null : { line, tag };
-      const next = JSON.stringify(prompt);
-      if (next !== shown) show(prompt);
-      shown = next;
+      tell(line === null && tag === null ? null : { line, tag });
+    },
+    /** Shows nothing, for a body with no hands before it: one outdoors. */
+    rest: (): void => {
+      tell(null);
     },
   };
 }
