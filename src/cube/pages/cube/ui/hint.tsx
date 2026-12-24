@@ -6,22 +6,20 @@ import type { WithChildren } from '@/kernel/shared/typings';
 
 import type { Said } from '@/cube/features/player';
 
-import type { MatchesPrompt, Tag } from '../lib/matches-prompt';
+import type { MatchesPrompt } from '../lib/matches-prompt';
 import type { WithTax } from '../lib/told';
 import classes from './cube.module.scss';
-import {
-  type MatchesCopy,
-  matchesLine,
-  PriceTag,
-  type Tagging,
-} from './matches-line';
+import type { WithCubles } from './cubles-mark';
+import { type MatchesCopy, matchesLine, PriceTag } from './matches-line';
 import type { PillCopy, PillPrompt } from './pill-prompt';
 
-type HintProps = Tagging &
+type HintProps = WithCubles &
   WithTax &
   WithChildren & {
     /** What there is to show of matches, null where there is nothing. */
     prompt: MatchesPrompt | null;
+    /** Hears that the tag of the `tax` has been up its while. */
+    onTaxShown: () => void;
     pill: PillPrompt | null;
     /** Whether the hands are before the eyes, which the line then goes under. */
     isHandsUp: boolean;
@@ -51,7 +49,7 @@ export function Hint({
   children,
 }: HintProps) {
   const { line, tag: found } = prompt ?? { line: null, tag: null };
-  const tag: Tag | null = tax === null ? found : { on: 'tax', price: tax };
+  const tag = tax ?? found;
   const key = (name: string, onPress: () => void) => (
     <button type="button" className={classes['key']} onClick={onPress}>
       {name}
@@ -74,9 +72,10 @@ export function Hint({
     <>
       {tag !== null && (
         <PriceTag
-          key={tag.on === 'tax' ? 'tax' : 'price'}
-          {...{ tag, cubles, onTaxShown }}
+          key={tax === null ? 'price' : tax.on}
+          {...{ tag, cubles }}
           copy={copy.matches}
+          onShown={tax === null ? undefined : onTaxShown}
         />
       )}
       <p

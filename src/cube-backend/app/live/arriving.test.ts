@@ -2,28 +2,19 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  priceOf,
+  RESURRECTION_TAX,
   type Room,
   roomKey,
-  type SignMount,
   TELEPORT_TAX,
 } from '@/cube/entities/world';
 
-import { idOf, standing, within } from './world.test-kit';
+import { idOf, LOT, ownerOf, standing, within } from './world.test-kit';
 
 const ANNA = idOf(1);
 
 const LEFT: Room = { n: 20, x: 300n, y: 300n };
 const FAR: Room = { n: 20, x: 340n, y: 300n };
 const { anywhere: TAX, home: HOME_TAX } = TELEPORT_TAX;
-
-/** A room that is for sale, and the board it is sold by. */
-const LOT: Room = { n: 2, x: 1n, y: 1n };
-const MOUNT: SignMount = {
-  at: { u: 1, v: 0.5 },
-  facing: { u: -1, v: 0 },
-  onPost: false,
-};
 
 type World = ReturnType<typeof standing>;
 
@@ -35,18 +26,6 @@ async function known(world: World, extra = 1000) {
   return { anna, had: anna.balance() ?? 0 };
 }
 
-/** A player who owns `LOT`, on a page there, with `left` cubles. */
-async function owner(world: World, left: number) {
-  const anna = await world.signedIn(ANNA);
-  await anna.stand(LOT);
-  const count = priceOf(LOT.n) + left - (anna.balance() ?? 0);
-  await anna.ask({ do: 'free', count });
-  const room = roomKey(LOT);
-  assert.equal(await anna.ask({ do: 'buy', room, mount: MOUNT }), null);
-  assert.equal(anna.balance(), left);
-  return anna;
-}
-
 /** What a new page of the same player's has paid for beginning in `room`. */
 async function comingTo(world: World, room: Room) {
   const { anna, had } = await known(world);
@@ -55,7 +34,7 @@ async function comingTo(world: World, room: Room) {
   await again.arrive(room);
   return {
     paid: had - (again.balance() ?? 0),
-    told: again.news('taxed').map(({ tax }) => tax),
+    told: again.news('taxed').map(({ price }) => price),
   };
 }
 
@@ -103,7 +82,7 @@ describe('the tax on turning up somewhere', () => {
   });
 
   it('is nothing at all for whoever is short of it, who arrives all the same', async () => {
-    const anna = await owner(standing(), TAX - 1);
+    const anna = await ownerOf(standing(), ANNA, TAX - 1);
     await anna.stand(LEFT);
     await anna.arrive(FAR);
     assert.equal(anna.balance(), TAX - 1);
@@ -116,11 +95,13 @@ describe('the tax on turning up somewhere', () => {
   });
 
   it('is halved where the room is one’s own, as a trip there is', async () => {
-    const anna = await owner(standing(), 2 * HOME_TAX);
+    const anna = await ownerOf(standing(), ANNA, 2 * HOME_TAX);
     await anna.stand(LEFT);
     await anna.arrive(LOT);
     assert.equal(anna.balance(), HOME_TAX);
-    assert.deepEqual(anna.news('taxed'), [{ news: 'taxed', tax: HOME_TAX }]);
+    assert.deepEqual(anna.news('taxed'), [
+      { news: 'taxed', on: 'teleportation', price: HOME_TAX },
+    ]);
     await anna.stand(LEFT);
     assert.equal(await anna.ask({ do: 'go', room: roomKey(LOT) }), null);
     assert.equal(anna.balance(), 0);
@@ -191,7 +172,7 @@ describe('what is free of the tax', () => {
   });
 
   it('is a trip to one’s own room once it is paid, and a page opened there after', async () => {
-    const anna = await owner(standing(), 10 * TAX);
+    const anna = await ownerOf(standing(), ANNA, 10 * TAX);
     await anna.stand(LEFT);
     assert.equal(await anna.ask({ do: 'go', room: roomKey(LOT) }), null);
     const had = anna.balance();
@@ -210,7 +191,7 @@ describe('what is free of the tax', () => {
     await anna.arrive(FAR);
     await anna.ask({ do: 'risen' });
     await anna.stand(FAR);
-    assert.equal(anna.balance(), had);
+    assert.equal(anna.balance(), had - RESURRECTION_TAX);
   });
 });
 

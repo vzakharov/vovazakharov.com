@@ -22,3 +22,7 @@ also picked the first of the six welcome labels there.
 > that (a) you have more money to play around with once you sign up (buy a room,
 > lit up a couple poor souls), while (b) it's not enough to buy you a room on
 > floor 9 (477) without ever topping up with real money.
+
+> let's not use exponential notation after all. E.g. on floor 65 the smallest
+> scale is 100,000,000,000 -- which is readable (on 66 it would be twice as
+> large if I understand correctly) (use the decimal separators though)

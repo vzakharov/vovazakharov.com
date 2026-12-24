@@ -1,28 +1,24 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
-import {
-  priceOf,
-  type Room,
-  type SignMount,
-  TELEPORT_TAX,
-} from '@/cube/entities/world';
+import { type Room, TELEPORT_TAX } from '@/cube/entities/world';
 import { SHOWER_FLOOR, showerIn } from '@/cube/features/happenings';
 
 import { type Beings, beingsIn, sensed } from '@/cube-backend/features/beings';
 
-import { idOf, mannequinOn, standing, within } from './world.test-kit';
+import {
+  FIRST_GIFT,
+  idOf,
+  LOT,
+  mannequinOn,
+  ownerOf,
+  standing,
+  within,
+} from './world.test-kit';
 
 const ANNA = idOf(1);
 const BORIS = idOf(2);
 
-/** The planted world's one room for sale on floor 2, its board in the middle of its east wall. */
-const LOT: Room = { n: 2, x: 1n, y: 1n };
-const MOUNT: SignMount = {
-  at: { u: 1, v: 0.5 },
-  facing: { u: -1, v: 0 },
-  onPost: false,
-};
 const ELSEWHERE: Room = { n: 20, x: 3n, y: 3n };
 const go = { do: 'go', room: '2/1/1' } as const;
 
@@ -30,15 +26,9 @@ const { home: TAX } = TELEPORT_TAX;
 
 const nothing = (): void => undefined;
 
-/** Signs in a player who buys `LOT` and walks off, `extra` cubles left. */
-async function owner({ signedIn }: ReturnType<typeof standing>, extra: number) {
-  const anna = await signedIn(ANNA);
-  await anna.stand(LOT);
-  await anna.ask({ do: 'free', count: priceOf(2) - 100 + extra });
-  assert.equal(
-    await anna.ask({ do: 'buy', room: '2/1/1', mount: MOUNT }),
-    null,
-  );
+/** A player who owns `LOT` and has walked off, `left` cubles in hand. */
+async function owner(world: ReturnType<typeof standing>, left: number) {
+  const anna = await ownerOf(world, ANNA, left);
   await anna.stand(ELSEWHERE);
   return anna;
 }
@@ -58,7 +48,7 @@ it('takes nobody to a room that is not theirs, nor a tax for it', async () => {
   const boris = await world.signedIn(BORIS);
   await boris.ask({ do: 'free', count: TAX });
   assert.equal(await boris.ask(go), 'not-yours');
-  assert.equal(boris.balance(), TAX + 100);
+  assert.equal(boris.balance(), TAX + FIRST_GIFT);
   assert.equal(await anna.ask({ ...go, room: '2/0/0' }), 'not-yours');
   assert.equal(anna.balance(), TAX);
 });

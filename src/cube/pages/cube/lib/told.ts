@@ -1,10 +1,12 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
+  type Gift,
   type Ledger,
   type Location,
   type News,
   overlaid,
+  type Taxed,
   type WithDeath,
 } from '@/cube/shared/backend-protocol';
 import {
@@ -17,13 +19,13 @@ import {
 import { type Spent, spentAfter } from './spent';
 
 export type WithGift = {
-  /** Cubles just given for showing up, until the page has said so; else null. */
-  gift: number | null;
+  /** What was just given for showing up, until the page has said so; else null. */
+  gift: Gift | null;
 };
 
 export type WithTax = {
-  /** What the player has just paid for turning up by an address, until the page has shown it; else null. */
-  tax: number | null;
+  /** The tax the player has just paid, until the page has shown it; else null. */
+  tax: Taxed | null;
 };
 
 /** When the next gift may come, for a player who has had a month's; else null. */
@@ -104,7 +106,7 @@ export function telling(told: Told, news: News): Told {
       return { ...told, ...pick(news, 'sins') };
     }
     case 'taxed': {
-      return { ...told, ...pick(news, 'tax') };
+      return { ...told, tax: pick(news, 'on', 'price') };
     }
     case 'answer': {
       return told;

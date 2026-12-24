@@ -107,7 +107,12 @@ export type {
   Standing,
   WallMounted,
 } from './model/pose';
-export { fineOf, matchesPriceOf, TELEPORT_TAX } from './model/price';
+export {
+  fineOf,
+  matchesPriceOf,
+  RESURRECTION_TAX,
+  TELEPORT_TAX,
+} from './model/price';
 export {
   box,
   face,

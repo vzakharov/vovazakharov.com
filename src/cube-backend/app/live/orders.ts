@@ -4,6 +4,8 @@ import {
   type Command,
   type Denial,
   MATCH_BURNS_FOR,
+  type News,
+  type Taxed,
   type Writing,
 } from '@/cube/shared/backend-protocol';
 import { EYE_HEIGHT } from '@/cube/shared/lib/body';
@@ -23,6 +25,7 @@ import {
   pocketed,
   portalNear,
   priceOf,
+  RESURRECTION_TAX,
   type Room,
   roomAt,
   roomKey,
@@ -62,6 +65,8 @@ export type Floor = Rules &
   WithLedger & {
     /** Writes an entry of the ledger, and has whoever it concerns told of it. */
     write: (writing: Writing) => void;
+    /** Tells every page of a player's once what is being done has held. */
+    tell: (account: string, news: News) => void;
     ignite: Beings['ignite'];
     isStoodBy: Beings['isStoodBy'];
     carry: Carry;
@@ -90,7 +95,7 @@ const settingAt = async (room: Room): Promise<Setting> =>
   settingOf(walls, rolledTraits, room, (await holesOf(planted, [room]))(room));
 
 /** Takes `cubles` from `account`, or says that they are short of them and takes none. */
-export function charged(
+function charged(
   { ledger, write }: Floor,
   account: string,
   cubles: number,
@@ -99,6 +104,13 @@ export function charged(
   if (pocket.balance < cubles) return 'short';
   write({ ...pocket, balance: pocket.balance - cubles });
   return null;
+}
+
+/** Has `account` pay a tax, and be told so; one who is short of it pays none of it, and nothing is held up. */
+export function levied(floor: Floor, account: string, tax: Taxed): void {
+  if (charged(floor, account, tax.price) === null) {
+    floor.tell(account, { news: 'taxed', ...tax });
+  }
 }
 
 /** What the teleportation tax on coming to the room of `key` is for `account`, who may own it. */
@@ -267,7 +279,10 @@ export async function readied(order: Order, floor: Floor): Promise<Ready> {
     }
     case 'risen': {
       return ({ account }) => {
+        // Said by every page it was watched on, and paid for once.
+        if (floor.ledger.deathOf(account) === null) return null;
         floor.ledger.rise(account);
+        levied(floor, account, { on: 'resurrection', price: RESURRECTION_TAX });
         return null;
       };
     }

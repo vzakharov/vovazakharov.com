@@ -233,25 +233,27 @@ export function Atlas({ here, lots, copy, touch }: AtlasProps) {
           <button type="button" className={classes['close']} onClick={close}>
             {copy.close}
           </button>
-          <div className={classes['steers']}>
-            {STEERS.map((how) => (
-              <button
-                key={how}
-                type="button"
-                className={classes['steer']}
-                title={`${copy.steer[how]} (${STEER_KEYS[how].key})`}
-                aria-pressed={how === 'centre' ? following : undefined}
-                onClick={steers[how]}
-              >
-                {copy.steer[how]}
-              </button>
-            ))}
-          </div>
-          <div className={classes['foot']}>
-            {secondsAPixel !== null && (
-              <ScaleBar {...{ secondsAPixel }} label={copy.scale} />
-            )}
-            {forgetful && <p className={classes['note']}>{copy.forgetful}</p>}
+          <div className={classes['bar']}>
+            <div className={classes['foot']}>
+              {secondsAPixel !== null && (
+                <ScaleBar {...{ secondsAPixel }} label={copy.scale} />
+              )}
+              {forgetful && <p className={classes['note']}>{copy.forgetful}</p>}
+            </div>
+            <div className={classes['steers']}>
+              {STEERS.map((how) => (
+                <button
+                  key={how}
+                  type="button"
+                  className={classes['steer']}
+                  title={`${copy.steer[how]} (${STEER_KEYS[how].key})`}
+                  aria-pressed={how === 'centre' ? following : undefined}
+                  onClick={steers[how]}
+                >
+                  {copy.steer[how]}
+                </button>
+              ))}
+            </div>
           </div>
         </dialog>
       )}

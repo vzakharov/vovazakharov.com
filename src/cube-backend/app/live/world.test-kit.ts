@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict';
+
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
@@ -13,9 +15,11 @@ import {
   maze,
   mazeDoored,
   planted,
+  priceOf,
   type Room,
   roomKey,
   settingOf,
+  type SignMount,
   traits,
 } from '@/cube/entities/world';
 import { mannequinIn } from '@/cube/features/happenings';
@@ -123,6 +127,9 @@ function pageOn(join: World['join']) {
     matchboxes: () => purse()?.matchboxes,
   };
 }
+
+/** The cubles a player who has never been here before is given. */
+export const FIRST_GIFT = 400;
 
 export const BOX_OF_TWO: Left = { as: 'matchbox', matches: 2 };
 
@@ -233,4 +240,27 @@ export function standing({
       clock.now = until;
     },
   };
+}
+
+/** The planted world's one room for sale on floor 2, and the board it is sold by. */
+export const LOT: Room = { n: 2, x: 1n, y: 1n };
+const MOUNT: SignMount = {
+  at: { u: 1, v: 0.5 },
+  facing: { u: -1, v: 0 },
+  onPost: false,
+};
+
+/** A page of the player of public ID `id`, new here, who has just bought `LOT` and has `left` cubles. */
+export async function ownerOf(
+  { signedIn }: ReturnType<typeof standing>,
+  id: string,
+  left: number,
+) {
+  const page = await signedIn(id);
+  await page.stand(LOT);
+  await page.ask({ do: 'free', count: priceOf(LOT.n) - FIRST_GIFT + left });
+  const room = roomKey(LOT);
+  assert.equal(await page.ask({ do: 'buy', room, mount: MOUNT }), null);
+  assert.equal(page.balance(), left);
+  return page;
 }

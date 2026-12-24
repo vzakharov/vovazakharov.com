@@ -45,12 +45,12 @@ export type Stage = Rig & {
   until: (at: number) => Promise<void>;
 };
 
-/** Has a new player take a matchbox, strike a match and light a mannequin, the `turn`th of each on the floor, the box one of `matches` at least; they stand `at` it. */
-export async function lit(
+/** Has a new player take the `turn`th matchbox on the floor of `matches` at least. */
+async function boxed(
   { hurry, worldNow, player, shoot, until }: Stage,
   turn: number,
-  matches = 1,
-): Promise<{ page: PlayerPage; at: Pose }> {
+  matches: number,
+): Promise<PlayerPage> {
   const page = await player();
   const box = nthIn(
     settings,
@@ -86,6 +86,15 @@ export async function lit(
   );
   await until(worldNow() + 700);
   await shoot(page, 'the-matchbox-taken');
+  return page;
+}
+
+/** Has the player of `page` strike a match and light the `turn`th mannequin on the floor, which they stand `at`. */
+export async function ignited(
+  { worldNow, shoot, until }: Stage,
+  page: PlayerPage,
+  turn: number,
+): Promise<Pose> {
   const mannequin = nthIn(
     settings,
     (setting) => {
@@ -122,7 +131,17 @@ export async function lit(
   await shoot(page, 'alight');
   await until(worldNow() + 3000);
   await shoot(page, 'it-runs');
-  return { page, at };
+  return at;
+}
+
+/** Has a new player take a matchbox and light a mannequin, the `turn`th of each on the floor, the box one of `matches` at least; they stand `at` it. */
+export async function lit(
+  stage: Stage,
+  turn: number,
+  matches = 1,
+): Promise<{ page: PlayerPage; at: Pose }> {
+  const page = await boxed(stage, turn, matches);
+  return { page, at: await ignited(stage, page, turn) };
 }
 
 /** Hurries the being on, a course at a time, until `isIt`, and stops the clock; null once it is gone. */
@@ -135,6 +154,18 @@ export const onTo = async (
   if (life === undefined || isIt(life)) return life ?? null;
   await hurry(Math.max(worldNow(), courseEnd(life)) + 1, 0);
   return onTo(rig, isIt);
+};
+
+/** Hurries the beings on, a course at a time, until all stand by, and stops the clock. */
+export const onToAll = async (rig: Clocked): Promise<Life[]> => {
+  const { hurry, worldNow } = rig;
+  const lives = await hurry(worldNow(), 0);
+  if (lives.length > 0 && lives.every((life) => isStandingBy(life))) {
+    return lives;
+  }
+  const due = Math.min(...lives.map((life) => courseEnd(life)));
+  await hurry(Math.max(worldNow(), due) + 1, 0);
+  return onToAll(rig);
 };
 
 /**
