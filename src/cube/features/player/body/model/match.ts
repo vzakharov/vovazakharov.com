@@ -213,7 +213,8 @@ type Meanwhile = {
  * thrown, and its box comes up with another match, or, with none `left` in it,
  * goes down for its `successor`. `input.view` has the box of a match not yet
  * struck looked at, until it is seen or the hands are wanted for anything else,
- * that same key included.
+ * that same key included. `input.isLowered` keeps the hands down for as long as
+ * no match of theirs is struck or about to be.
  */
 export function matchAfter(
   was: InHand | null,
@@ -221,12 +222,13 @@ export function matchAfter(
   dt: number,
   { busy, tucked, isLighting, isCalled }: Meanwhile,
 ): Handled {
-  const { match: order, left, fire, view } = input;
+  const { match: order, left, fire, view, isLowered } = input;
   if (was === null) return held(busy ? null : comingUp(order));
+  const isDown = isLowered && was.state === 'fresh' && !was.isEager;
   const stateFor = was.stateFor + dt;
   const handsUp = tucked
     ? towards(was.handsUp, 0, dt / TUCK_TIME)
-    : towards(was.handsUp, was.away ? 0 : 1, dt / UP_TIME);
+    : towards(was.handsUp, was.away || isDown ? 0 : 1, dt / UP_TIME);
   const flickedFor = was.flickedFor === null ? null : was.flickedFor + dt;
   const burnt = was.state === 'lit' ? burntAt(stateFor) : was.burnt;
   const hasCaught = was.state === 'lit' || was.caughtFor > 0;
@@ -236,6 +238,7 @@ export function matchAfter(
     dt,
     busy ||
       tucked ||
+      isDown ||
       isCalled ||
       fire ||
       view ||
@@ -279,7 +282,8 @@ export function matchAfter(
         !match.away &&
         !isEager &&
         !busy &&
-        !tucked;
+        !tucked &&
+        !isDown;
       return held({
         ...match,
         isEager,

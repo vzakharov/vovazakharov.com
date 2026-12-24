@@ -251,6 +251,7 @@ export function bindInput(
         slot,
         goTo,
         // The page's to say.
+        isLowered: false,
         told: null,
         match: null,
         left: null,

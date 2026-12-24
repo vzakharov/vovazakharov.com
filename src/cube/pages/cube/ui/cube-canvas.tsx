@@ -105,7 +105,7 @@ export function CubeCanvas({
   const [way, setWay] = useState<Way | QualityWay | null>(null);
   const [pill, setPill] = useState<PillPrompt | null>(null);
   const [matches, setMatches] = useState<MatchesPrompt | null>(null);
-  const { isHandsUp, out, presses, hooks: boxHooks } = useMatchboxes();
+  const { isHandsUp, out, presses, lower, hooks: boxHooks } = useMatchboxes();
   const touch = useTouchScreen();
   /** Whether a touch screen's controls have been shown their while. */
   const [toldControls, setToldControls] = useState(false);
@@ -322,9 +322,17 @@ export function CubeCanvas({
         onThanked={world.thanked}
       />
       {isRead && <SpentLine {...pick(offerCopy, 'cubles')} told={toldCopy} />}
-      <Atlas {...{ here, lots, touch }} copy={hints.atlas}>
+      <Atlas {...{ here, lots, touch }} copy={hints.atlas} onWhole={lower}>
         {isPlaying && (
           <MatchCount {...{ boxes, out }} copy={inventoryCopy.matchbox} />
+        )}
+        {touch && isPlaying && out !== null && (
+          <HandButtons
+            copy={tapped.hands}
+            onPress={(what) => {
+              sceneRef.current?.press(what);
+            }}
+          />
         )}
       </Atlas>
       <Hint
@@ -345,14 +353,6 @@ export function CubeCanvas({
         {offer === null ? pressHint(hints, { inReach, atDoor: door, way }) : ''}
       </Hint>
       <MatchboxRow {...{ boxes, presses, out }} />
-      {touch && isPlaying && out !== null && (
-        <HandButtons
-          copy={tapped.hands}
-          onPress={(what) => {
-            sceneRef.current?.press(what);
-          }}
-        />
-      )}
       {touch && !toldControls && free && (
         <TouchControls
           copy={controls}

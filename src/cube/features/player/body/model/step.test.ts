@@ -43,6 +43,7 @@ const still: Input = {
   answer: null,
   slot: null,
   goTo: null,
+  isLowered: false,
   told: null,
   match: null,
   left: null,

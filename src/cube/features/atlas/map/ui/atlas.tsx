@@ -71,6 +71,8 @@ type AtlasProps = Charting &
     copy: AtlasCopy;
     /** Whether to offer a button for the key a touch screen lacks. */
     touch: boolean;
+    /** Hears whether the whole floor is open, once it is or no longer is. */
+    onWhole: (isWhole: boolean) => void;
   };
 
 /**
@@ -78,10 +80,18 @@ type AtlasProps = Charting &
  * The map records what the eye sees every frame, even when hidden. `children`
  * is what the open whole floor takes the place of.
  */
-export function Atlas({ here, lots, copy, touch, children }: AtlasProps) {
+export function Atlas({
+  here,
+  lots,
+  copy,
+  touch,
+  onWhole,
+  children,
+}: AtlasProps) {
   const [showing, setShowing] = useState(false);
   const [whole, setWhole] = useState(false);
   const [forgetful, setForgetful] = useState(false);
+  const isWhole = showing && whole;
   /** The view's `followsEye`, as state, so `centre` shows it pressed. */
   const [following, setFollowing] = useState(true);
   /** How long the player walks a pixel of the whole floor. */
@@ -115,6 +125,14 @@ export function Atlas({ here, lots, copy, touch, children }: AtlasProps) {
   useKeyPress(STEER_KEYS.out.code, steers.out);
   useKeyPress(STEER_KEYS.in.code, steers.in);
   useKeyPress(STEER_KEYS.centre.code, steers.centre);
+
+  useEffect(() => {
+    if (!isWhole) return;
+    onWhole(true);
+    return () => {
+      onWhole(false);
+    };
+  }, [isWhole, onWhole]);
 
   // Each opening of the whole floor starts at the eye.
   useEffect(() => {
@@ -205,9 +223,9 @@ export function Atlas({ here, lots, copy, touch, children }: AtlasProps) {
   // The whole floor's canvas mounts with it, and takes the wheel and pinch while it lives.
   useEffect(() => {
     const canvas = wholeRef.current;
-    if (!showing || !whole || canvas === null) return;
+    if (!isWhole || canvas === null) return;
     return handlers.bind(canvas);
-  }, [handlers, showing, whole]);
+  }, [handlers, isWhole]);
 
   return (
     <>
@@ -231,7 +249,7 @@ export function Atlas({ here, lots, copy, touch, children }: AtlasProps) {
           {forgetful && <p className={classes['note']}>{copy.forgetful}</p>}
         </div>
       )}
-      {showing && whole ? (
+      {isWhole ? (
         <dialog open className={classes['whole']} aria-label={copy.whole}>
           <MapCanvas ref={wholeRef} {...handlers.pointer} />
           <button

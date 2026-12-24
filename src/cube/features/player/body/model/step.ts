@@ -75,7 +75,8 @@ export type Answered = WithTold & {
  * hands was set off since then, `view` whether its box was to be looked at,
  * `answer` what was said to a question, `slot` the matchbox asked for by its
  * key, from 1, and `goTo` the floor asked for by its number, each null when
- * none was.
+ * none was. `isLowered` is whether a matchbox in the hands is to be out of the
+ * way of what the page shows over the walk.
  */
 export type Input = Touched &
   Answered & {
@@ -86,6 +87,7 @@ export type Input = Touched &
     answer: Said | null;
     slot: number | null;
     goTo: number | null;
+    isLowered: boolean;
   };
 
 /** A frame of no controls at all. */
@@ -103,6 +105,7 @@ export const STILL: Input = {
   answer: null,
   slot: null,
   goTo: null,
+  isLowered: false,
   told: null,
   match: null,
   left: null,
