@@ -5,7 +5,7 @@ import { poll } from '@/kernel/scripts/lib/poll';
 export const FROM = Date.UTC(2026, 11, 23, 12);
 
 /** How long a scene is given to come to what it is about, on the machine's clock. */
-const SCENE_MS = 180_000;
+const SCENE_MS = 600_000;
 
 export const say = (line: string): void => {
   process.stdout.write(`${line}\n`);
