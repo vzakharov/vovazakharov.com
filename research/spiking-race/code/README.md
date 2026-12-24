@@ -102,11 +102,10 @@ first changes the words. Given `nudge`, it only measures.
   model's list of likeliest words that the word was drawn from.
 - An `evenly` row is a `wear` row whose racers pick evenly from that many of the
   likeliest words.
-- A `circles` row is about the last 20 words of a text that runs 40 words past
-  the opening phrase. `own` is how alike the gates' spikes for each of them are
-  to those for whichever earlier word they resemble most, as a cosine averaged
-  over the 20, in what the model says by itself after the opening phrase.
-  `ordinary` is the same for six passages it reads.
+- In a `circles` row, the model goes on by itself for 40 words after the opening
+  phrase. `own` is how alike the gates' spikes for a word are to those for
+  whichever earlier word they resemble most, as a cosine averaged over the last
+  20 words. `ordinary` is the same for six passages as long, which it reads.
 - In a `toll` row, spikes hold racers up: a gate that sends n of them takes 1 +
   `toll` × n times as long as a clear one. `time` is how long the words so far
   have lasted, in runs through clear gates.
