@@ -347,9 +347,9 @@ So five sessions at once, and a builder may start subagents. `death` and
   account this one cannot open. New frames go there as they land; its live edits
   are folded in by `pnpm board sync` before it is updated.
 - A preview worth keeping is a pre-release, since a slot keeps only its last
-  build: `cube-beings-1` (`a34b5d52c`, the fire) and `cube-beings-2`
-  (`61d2226be`, the dying scene), each with its frames. The next is his to name,
-  or the next thing worth showing.
+  build: `cube-beings-1` (`a34b5d52c`, the fire), `cube-beings-2` (`61d2226be`,
+  the dying scene) and `cube-beings-3` (`5168d6e2b`, the avenger that waits,
+  with a film of its attack).
 - Where to try it: https://claude.ai/artifact/NnLRQiSr3DTssvyaDsCDF2 opens a
   room of a cheap floor with a match, a mannequin and a portal about to lead to
   13, off a timetable computed a day ahead by the server's own brain
