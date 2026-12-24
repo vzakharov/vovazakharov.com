@@ -8,6 +8,7 @@ export {
   type Swift,
 } from './figure';
 export {
+  lightableIn,
   mannequinFeet,
   mannequinIn,
   mannequinMet,

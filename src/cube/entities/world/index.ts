@@ -47,7 +47,6 @@ export {
   holesOf,
   type InQuarter,
   type Quarter,
-  under,
 } from './model/hole';
 export { jumpOdds } from './model/jump-odds';
 export { landingsSeen } from './model/landing';
@@ -88,7 +87,7 @@ export {
   roomBeyond,
   wayThrough,
 } from './model/portal';
-export { PORTALS } from './model/portal-counts';
+export { hasPortals, PORTALS } from './model/portal-counts';
 export { doorwayMiddle, portalNear, portalsNear } from './model/portal-near';
 export { portalLaw, portalsOf } from './model/portals';
 export type {
