@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { roomKey } from '@/cube/entities/world';
+import { PORTALS, roomKey } from '@/cube/entities/world';
 
 import { NONE_NEAR, settingOf } from '../../setting.test-kit';
 import { mannequinFeet } from './figures';
@@ -48,12 +48,18 @@ describe('mannequinMet', () => {
     assert.ok(Math.max(...offs) > 0.05, 'farther out side-on');
   });
 
-  it('is nowhere where none stands, or none shows yet', () => {
+  it('is nowhere where none stands, none may be lit, or none shows yet', () => {
     const [stands] = standing;
     assert.ok(stands !== undefined);
     const from = { u: 0.5, v: 0.5 };
     const out = new Map([[roomKey(stands.setting.room), null]]);
     assert.equal(mannequinMet({ ...stands, mannequins: out }, from), null);
+    const shallow = { ...stands.setting.room, n: PORTALS.first - 1 };
+    const setting = { ...stands.setting, room: shallow };
+    const mannequins = new Map([[roomKey(shallow), 0]]);
+    const above = { ...stands, setting, mannequins };
+    assert.ok(mannequinIn(setting, shallow.n, NOW, mannequins) !== null);
+    assert.equal(mannequinMet(above, from), null);
     const unanswered = new Map<unknown, null>();
     const portalNear = () => unanswered.get(0);
     assert.equal(mannequinMet({ ...stands, portalNear }, from), null);

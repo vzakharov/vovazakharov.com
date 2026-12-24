@@ -10,17 +10,26 @@ import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 const isStorage = (over: object): over is DurableObjectStorage =>
   'sql' in over && 'transactionSync' in over;
 
-/**
- * An object's database, for tests: SQLite in memory behind the storage API
- * drizzle works through, with every migration in the directory `migrations`
- * made.
- */
-export function migratedDb(migrations: URL): DrizzleSqliteDODatabase {
+/** Rows of an old shape: what `fill` writes ahead of the migration `before`. */
+export type Old = { before: string; fill: (database: DatabaseSync) => void };
+
+/** SQLite in memory with every migration in the directory `migrations` made, over `old` rows if any. */
+export function migrated(migrations: URL, old?: Old): DatabaseSync {
   const database = new DatabaseSync(':memory:');
   for (const file of fs.readdirSync(migrations).toSorted()) {
+    if (file === `${old?.before}.sql`) old?.fill(database);
     if (file.endsWith('.sql'))
       database.exec(fs.readFileSync(new URL(file, migrations), 'utf8'));
   }
+  return database;
+}
+
+/** An object's database, for tests: `migrated`, behind the storage API drizzle works through. */
+export function migratedDb(
+  migrations: URL,
+  old?: Old,
+): DrizzleSqliteDODatabase {
+  const database = migrated(migrations, old);
   let depth = 0;
   const storage = {
     sql: {

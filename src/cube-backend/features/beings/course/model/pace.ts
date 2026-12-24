@@ -20,7 +20,7 @@ export const LUNGE = {
   from: 1,
   /** How much longer than the straight line to its quarry its way may be for it to have it in sight. */
   straight: 1.15,
-  /** The seconds a lunge lasts at most: past its reach is only one who went through a portal or down a hole. */
+  /** The seconds a lunge lasts at most: past its reach is only one who went through a portal. */
   lasts: 2.4,
   /** The seconds it stands spent after a lunge that missed. */
   rests: 2,

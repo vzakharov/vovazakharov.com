@@ -250,7 +250,7 @@ export function beingsOf({
       whole(() => {
         for (const life of lives.values()) {
           if (life.by !== account || isHomeward(life)) continue;
-          const told = warded(toldOf(life, ashore ? null : at, now));
+          const told = warded(toldOf(life, senses, ashore ? null : at, now));
           // A step within a room is not worth a write: a restart loses a stride.
           if (told.quarry?.room === life.quarry?.room) lives.set(life.id, told);
           else keep(told);

@@ -11,15 +11,12 @@ const { room: ROOM } = LOCATION.shape;
 
 /**
  * A point of a course: `t` seconds into it, `east` and `south` of the
- * north-west corner of the course's room in room sides, its feet `up` over
- * the slab, at `scale` of a whole body.
+ * north-west corner of the course's room in room sides.
  */
 const MARK = z.object({
   t: z.number(),
   east: z.number(),
   south: z.number(),
-  up: z.number(),
-  scale: z.number(),
 });
 
 export type Mark = z.infer<typeof MARK>;
@@ -70,8 +67,6 @@ function markAt({ marks }: Course, t: number): Mark {
     t,
     east: mix(from.east, to.east),
     south: mix(from.south, to.south),
-    up: mix(from.up, to.up),
-    scale: mix(from.scale, to.scale),
   };
 }
 
@@ -142,15 +137,13 @@ function split(w: number): [bigint, number] {
   return [BigInt(rooms), Math.min(w - rooms, 1 - Number.EPSILON)];
 }
 
-const EYE_ABOVE = { min: -0.25, max: 0.5 } as const;
-
 /** Where the body of `course` is at `now`, before its start or past its end at either's mark. */
 export function sampled(course: Course, now: number): Location {
   const t = Math.min(
     runsFor(course),
     Math.max(0, (now - course.starts) / 1000),
   );
-  const { east, south, up, scale } = markAt(course, t);
+  const { east, south } = markAt(course, t);
   const { n, x, y } = roomAt(course.room);
   const [roomsEast, u] = split(east);
   const [roomsSouth, v] = split(south);
@@ -158,11 +151,8 @@ export function sampled(course: Course, now: number): Location {
     room: roomKey({ n, x: x + roomsEast, y: y + roomsSouth }),
     u,
     v,
-    eyeAbove: Math.min(
-      EYE_ABOVE.max,
-      Math.max(EYE_ABOVE.min, up + EYE_HEIGHT * scale),
-    ),
-    scale,
+    eyeAbove: EYE_HEIGHT,
+    scale: 1,
     yaw: yawAt(course, t),
   };
 }
@@ -176,10 +166,6 @@ export const pointIn = (frame: Room, at: Location): Point => {
   return [Number(x - frame.x) + at.u, Number(y - frame.y) + at.v];
 };
 
-/** The feet of a body at `at`, over the slab. */
-export const feetOf = ({ eyeAbove, scale }: Location): number =>
-  eyeAbove - EYE_HEIGHT * scale;
-
 /** A course that stands at `at` for `seconds`, turned to `faces`. */
 export function standing(
   at: Location,
@@ -187,8 +173,8 @@ export function standing(
   seconds: number,
   faces: number | null = null,
 ): Course {
-  const { room, u, v, scale, yaw } = at;
-  const mark = { east: u, south: v, up: feetOf(at), scale };
+  const { room, u, v, yaw } = at;
+  const mark = { east: u, south: v };
   return {
     room,
     starts,
