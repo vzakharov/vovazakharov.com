@@ -85,3 +85,5 @@ and the corner itself come away with its trim.)
 > i logged out and logged in from another account, and I see the map that the other one had -- I suppose it's because we're not storing them with google drive? no need to fix here, just to understand.
 >
 > also for future (maybe after merging this one): let's keep figures of signed out players at the spot where they signed out
+
+> "More than you have" reads confusing, if not too final yet, let's change to "Not enough [cuble glyph]" (no need to re-polish after that)
