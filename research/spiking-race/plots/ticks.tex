@@ -7,10 +7,14 @@
     legend style={at={(0.5,-0.24)}, anchor=north, /tikz/every even column/.append style={column sep=8pt}},
     legend columns=2,
   ]
+    \addlegendimage{ink}
+    \addlegendimage{ink, dashed}
     \addplot[first] table[x=tick, y=silencehalf] {generated/ticks.dat};
     \addplot[first, dashed] table[x=tick, y=wordhalf] {generated/ticks.dat};
     \addplot[second] table[x=tick, y=silencewhole] {generated/ticks.dat};
     \addplot[second, dashed] table[x=tick, y=wordwhole] {generated/ticks.dat};
-    \legend{{Half a spike behind, from silence}, {Half a spike behind, from the last word}, {A whole spike behind, from silence}, {A whole spike behind, from the last word}}
+    \legend{{From silence}, {From the last word}}
+    \node[text=first, font=\footnotesize, anchor=south] at (axis cs:42,15) {half a spike behind};
+    \node[text=second, font=\footnotesize, anchor=south] at (axis cs:42,2.2) {a whole spike behind};
   \end{axis}
 \end{tikzpicture}

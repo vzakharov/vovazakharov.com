@@ -45,6 +45,7 @@ runs += [["steer.py", "job=blind", "count=40", f"seed={s}"] for s in SEEDS]
 runs += [["traffic.py", f"place={k}", f"need={need}"] for k in range(8) for need in (0.5, 1)]
 runs += [["roads.py", f"place={k}"] for k in range(4)]
 runs += [["endings.py", f"seed={s}"] for s in SEEDS]
+runs += [["paths.py", "nudge=40", f"eta={e}"] for e in (3e-6, 3e-8)]
 
 opts = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
 at_once = next((int(a) for a in sys.argv[1:] if a.isdigit()), os.cpu_count())

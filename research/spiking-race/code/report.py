@@ -184,6 +184,11 @@ def collisions():
     write("collisions.tex", out)
 
 
+def nudges():
+    for r in pick(exp="nudge"):
+        print(f"demo lessons at {r['eta']}, {r['places']} places: {r['new']:.1%} of the strands new, {r['lost']:.1%} lost")
+
+
 def bots():
     tastes = ("busiest", "any", "quietest")
     out = []
@@ -201,5 +206,5 @@ def bots():
         print(f"{taste}: {sum(r['waited'] for r in found) / sum(r['seconds'] for r in found):.0%} of the time spent waiting")
 
 
-for part in (quality, traffic, roads, steering, wear, route, collisions, bots):
+for part in (quality, traffic, roads, steering, wear, route, collisions, nudges, bots):
     part()

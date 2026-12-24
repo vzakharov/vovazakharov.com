@@ -12,7 +12,11 @@ so that the demo can show what the lessons changed.
 It writes the demo's brain, and prints how much the lessons changed. The walk
 takes about half an hour. Name a file in `raw` to keep what it measured there,
 and the same file in `of` to write the demo's brain from it anew.
-options: eta, seed, raw, of.
+
+With `nudge`, it writes nothing and teaches the sentences that lead to that many
+places, picked at random. Lessons far too small to teach anything then say how
+much of what changes is only the brain's own balance tipping over.
+options: eta, seed, raw, of, nudge.
 """
 
 from itertools import permutations
@@ -21,7 +25,7 @@ from pathlib import Path
 from lessons import *
 
 DEMO = Path(__file__).parents[3] / "src/tsim-demo/entities/race/rulebook/config"
-o = options(eta=3e-6, seed=1, raw="", of="")
+o = options(eta=3e-6, seed=1, raw="", of="", nudge=0)
 g = torch.Generator().manual_seed(o["seed"])
 N, SHOWN, POOL, SAMPLE = len(layers), 6, 96, 64
 # A strand is this wide, a wire has at most this many, and a neuron at least this many ways out and in.
@@ -112,9 +116,14 @@ def choose():
     return [pool[l][six[l]] for l in range(N)]
 
 
+def looking_at(gates):
+    """What a look at the brain after a text brings back: the spikes `gates` send, and the widths between them."""
+    return lambda x: (torch.stack([n[gates[l]] for l, n in enumerate(read(x))]), torch.stack([widths(l, gates[l], gates[l + 1]) for l in range(N - 1)]))
+
+
 def walk():
     gates = choose()
-    look = lambda x: (torch.stack([n[gates[l]] for l, n in enumerate(read(x))]), torch.stack([widths(l, gates[l], gates[l + 1]) for l in range(N - 1)]))
+    look = looking_at(gates)
     untaught, taught_, sends, depth = {}, {}, {}, {}
 
     def visit(k, x, lessons, found):
@@ -155,6 +164,34 @@ def strands(width):
     return (w / STRAND).round().clamp(max=WIDEST).maximum((ways_out | ways_in).float()).int()
 
 
+def changed(now, was):
+    """The share of the strands that are new, and the share that is lost."""
+    return {name: (d.clamp(min=0).sum() / was.sum()).item() for name, d in (("new", now - was), ("lost", was - now))}
+
+
+def nudge(places):
+    look = looking_at(choose())
+    above = {j: k for k in onward for j in range(first[k], first[k + 1])}
+    start = [p.clone() for p in taught]
+    wired = lambda x: strands(look(x)[1][None])
+    seen = []
+    for i in torch.randperm(len(onward) - 1, generator=g)[:places].tolist():
+        words, k = [], onward[i + 1]
+        while k:
+            words.insert(0, tokens(k))
+            k = above[k]
+        text = torch.cat([TITLE, *words], 1)
+        torch._foreach_copy_(taught, start)
+        was = wired(text)
+        for end in range(TITLE.shape[1], text.shape[1]):
+            learn(text[:, :end], text[0, end : end + 1], o["eta"])
+        seen.append((wired(text), was))
+    show(exp="nudge", eta=o["eta"], seed=o["seed"], places=places, **changed(*(torch.cat(s) for s in zip(*seen))))
+
+
+if o["nudge"]:
+    nudge(o["nudge"])
+    sys.exit()
 raw = torch.load(o["of"]) if o["of"] else walk()
 if o["raw"]:
     torch.save(raw, o["raw"])
@@ -165,5 +202,4 @@ write = lambda rows: ["".join(SIGNS[v] for v in row) for row in rows.flatten(1).
 )
 for lessons in (1, 5, 10):
     at = raw["lessons"] == lessons
-    new, lost = ((d.clamp(min=0).sum() / was[at].sum()).item() for d in (now[at] - was[at], was[at] - now[at]))
-    show(exp="paths", eta=o["eta"], seed=o["seed"], lessons=lessons, places=int(at.sum()), strands=was[at].sum().item() / int(at.sum()), new=new, lost=lost)
+    show(exp="paths", eta=o["eta"], seed=o["seed"], lessons=lessons, places=int(at.sum()), strands=was[at].sum().item() / int(at.sum()), **changed(now[at], was[at]))

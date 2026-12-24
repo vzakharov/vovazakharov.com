@@ -72,10 +72,10 @@ pnpm shoot:tsim
 retakes the pictures in `../shots`. Finally, `pnpm content:tex vova` rebuilds
 what the site serves of the paper.
 
-`words.py` and `paths.py` are no measurements. They write what the demo races
-through: the words, then the neurons, spikes and wires for every sentence those
-make, with the lessons taught on the way. The second takes about half an hour,
-and is run again whenever the first changes the words.
+`words.py` and `paths.py` write what the demo races through: the words, then the
+neurons, spikes and wires for every sentence those make, with the lessons taught
+on the way. The second takes about half an hour, and is run again whenever the
+first changes the words. Given `nudge`, it only measures.
 
 ## Reading the results
 
@@ -108,6 +108,9 @@ and is run again whenever the first changes the words.
   `looks` at 0 the team does not see the traffic. `won` counts the words it did
   win, `team_taught` the lessons it gave, and `team_took` adds up how many
   words' time its runs took, all over the laps so far.
+- A `nudge` row is for `places` of the demo's sentences: `new` and `lost` are
+  the shares of its strands that lessons at the learning rate `eta` add and
+  remove.
 - A run gives the same rows again only on the same kind of processor. On
   another, numbers round differently from the first measurement on and the run
   takes its own path, so compare means over seeds rather than rows.

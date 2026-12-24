@@ -7,7 +7,7 @@
     legend style={at={(0.97,0.06)}, anchor=south east},
   ]
     \addplot[first] table[x=size, y=runnerup] {generated/teams.dat};
-    \addplot[second] table[x=size, y=fullstop] {generated/teams.dat};
+    \addplot[second, dashed] table[x=size, y=fullstop] {generated/teams.dat};
     \legend{{To the second-choice word}, {To a full stop}}
   \end{axis}
 \end{tikzpicture}

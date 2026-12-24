@@ -109,9 +109,8 @@
   the model learns the word, even after a hundred lessons. If every spike in the
   way costs a racer time, a crowd teaches less and does less harm, and so does a
   team that cannot see the traffic. A team that sees it goes around. In our
-  playable demo, on neurons and lessons recorded from the model, every word adds
-  and removes connections on the road ahead. No person has raced the whole model
-  so far.
+  playable demo, on neurons and lessons recorded from the model, every word
+  redraws part of the road ahead. No person has raced the whole model so far.
 \end{abstract}
 
 \section{Introduction}
@@ -232,17 +231,20 @@ they teach it stays there for the next race.
 \begin{figure}[t]
   \centering
   \plot{track}
-  \alttext{A stretch of the track from layer 8 to layer 11, drawn as thin wires
+  \alttext{A stretch of the track from layer 2 to layer 5, drawn as thin wires
     between ring-shaped neurons. White and black pill-shaped spikes ride the
-    wires from left to right. An orange spark, labeled you, is in the air over a
-    black spike, and a blue one, labeled another racer, rides a layer ahead.}
+    wires from left to right. A solid orange spark, labeled you, is in the air
+    over a black spike with a purple outline, and a thick orange line runs on
+    from it. An open blue spark, labeled another racer, rides more than a layer
+    ahead. A few strands are dashed green lines, and a few are dotted pink ones.}
   \caption{The track, as the demo draws it. Everything moves from left to right.
     Circles are neurons: a ring shows how close one is to firing, and the dot
     inside which kind of spike it will send, white (plus) or black (minus).
-    Neurons that send many spikes are drawn larger, and their wires bolder. A
-    green strand is one that this race's lessons have added, a dotted pink one
-    they have taken away. The orange spark is you, and a spike outlined in purple
-    is about to hit you.}
+    Neurons that send many spikes are drawn larger, and their wires bolder. This
+    race's lessons have added the dashed green strands and taken away the dotted
+    pink ones. You are the solid orange spark, and the other racer is the open
+    blue one. The thick orange line is the way you have picked, and the black
+    spikes with a purple outline are about to hit you.}
   \label{fig:track}
 \end{figure}
 
@@ -263,10 +265,11 @@ the word added is a full stop, and goes to whoever has added the most words.
   \plot{riding}
   \alttext{Two close-ups. On the left, the orange spark sits inside a neuron whose
     ring is about half full, with a short dotted arc reaching back from the top
-    of the ring and orange wires leading on ahead. On the right, the
-    orange spark is in the air, with an orange-filled spike underneath it.}
+    of the ring and thick orange wires leading on ahead. On the right, the
+    orange spark is in the air, trailing an orange-filled spike.}
   \caption{Left: waiting at a neuron. The solid arc is its charge, the dotted one
-    the time you have waited, and the wires you can leave by are lit. Right: a
+    the time you have waited, and the thick wire is the one you have picked to
+    leave by. Right: a
     white spike you have jumped over is caught in your wake. It lands when you do
     and helps to fill the next ring.}
   \label{fig:riding}
@@ -296,8 +299,7 @@ have just left, if that neuron sends black.
   \centering
   \plot{words}
   \alttext{The last two layers of a run. Wires lead from the neurons of layer 18
-    to four open circles labeled full stop, comma, when and that. The circle for
-    that is the largest and has the most wires running into it.}
+    to four open circles, labeled with a full stop, a comma, when and that. The circle for that is the largest and has the most wires running into it.}
   \caption{The end of a run. The words are the ones the converted model finds
     likeliest at this point of the sentence, and the likelier a word is, the
     more wires lead to it.}
@@ -331,7 +333,11 @@ effect that one spike sent down it has on the neuron it reaches. The lessons are
 real too. For every sentence that can come out of a race, we taught the model its
 words one at a time and recorded these neurons after each. That can only be done
 if a race has one lesson per word, so in the demo only the word that wins is
-taught. Two more things are simpler there than in the design: the single opponent
+taught. At 40 places picked at random, the lessons so far had added 6\% of the
+strands and removed 7\%. Most of that has nothing to do with the words, though.
+Lessons a hundred times weaker, too weak to teach anything, added and removed
+5\% each: a neuron sends whole spikes, so the slightest push tips some of them
+over. Two more things are simpler there than in the design: the single opponent
 is played by the computer, and every race starts from the untaught model, where
 the design's model keeps what it learns.
 
@@ -537,7 +543,7 @@ fifth tick, far too early for a wave that moves on by one layer per tick.
 The demo is also far too tidy. We took 40 active gates in each of four places and
 counted how many of the strongest connections it takes to bring a gate half of
 its incoming traffic within one word. The median is 1,898 and the least 324, where
-a demo neuron has a handful. At each gate, 49\% of the traffic pushes against the
+a demo neuron hears from six others at most. At each gate, 49\% of the traffic pushes against the
 sign the gate finally sends, and half of all the traffic travels over connections
 that turn a plus into a minus or the other way around.
 
@@ -786,47 +792,42 @@ traffic does less harm the higher the penalty. At the largest its runs last almo
 twelve words each, it gives 315 lessons, and surprise ends at 1.13, hardly above the
 crowd's own 1.11.
 
-\subsection{Does a busy route slow the demo's racers down?}
+\subsection{Is a busy route quicker in the demo?}
 
 \begin{table}[t]
   \centering
   \small
   \caption{Seconds per word for computer players of the demo, by which neuron they
-    head for at each step: the busiest, any, or the quietest. Six races of up to
-    four and a half minutes for each entry.}
+    head for at each step: the busiest, any, or the quietest. Six races for each
+    entry, cut off after 261 seconds.}
   \label{tab:bots}
   \begin{tabular}{lrrr}
     \toprule
     & Busiest & Any & Quietest \\
     \midrule
     \addlinespace \multicolumn{4}{l}{\emph{Normal traffic}} \\
-Jumps over every spike & 51 & 54 & 52 \\
-Jumps over half & 59 & 58 & 61 \\
-Never jumps & 72 & 72 & 71 \\
+Jumps over every spike & 60 & 60 & 64 \\
+Jumps over half & 67 & 64 & 64 \\
+Never jumps & 73 & 72 & 73 \\
 \addlinespace \multicolumn{4}{l}{\emph{Three times the traffic}} \\
-Jumps over every spike & 62 & 50 & 50 \\
-Jumps over half & 74 & 63 & 59 \\
-Never jumps & 89 & 77 & 75 \\
+Jumps over every spike & 61 & 58 & 63 \\
+Jumps over half & 67 & 65 & 67 \\
+Never jumps & 77 & 77 & 77 \\
 
     \bottomrule
   \end{tabular}
 \end{table}
 
-In the demo it does, and more the longer the route is used
-(Table~\ref{tab:bots}). At normal traffic, computer players that head for the
-busiest neuron are about as fast over a whole race as those that head for the
-quietest, but they do not start out even. A follower of traffic that jumps over
-every spike needs 45 seconds for its first word and 55 for its fourth, and one
-that never jumps needs 66 for its first and 77 for its third. On the quietest
-route the same words take 51 and 52 seconds, and 70 and 72. So a busy route is
-the quicker one until a few finished runs have filled it with spikes. With three
-times the traffic everywhere, it is the slowest of the three for every player,
-however well it jumps.
+No route is much quicker than another (Table~\ref{tab:bots}). A busy neuron fires
+sooner but sends more spikes, and the two nearly even out. At normal traffic,
+computer players that head for the busiest neuron spend 31\% of their time
+waiting and have 26 spikes in their way per word. Those that head for the quietest
+wait for 38\% of it and have 16.
 
-What makes it quicker at first is the waiting. Quiet neurons fill slowly, so a
-player that avoids traffic spends 25\% of its time at normal traffic waiting,
-against 5\% for one that follows it, although no wait lasts more than five and a
-half seconds.
+Nor does the traffic resist much. Three times as much of it costs a player who
+never jumps four or five seconds a word, and one who jumps over every spike
+nothing. In the demo it pays more to jump well, which saves 9 to 19 seconds a word,
+than to pick a good way.
 
 \section{Discussion}
 
@@ -843,9 +844,9 @@ the model in some other way.
 
 \paragraph{The finish line decides more than the race.}
 What harms the model most is being taught words far more often than it would have
-said them. The same crowd, giving the same number of lessons, leaves it writing English when it arrives at
-words as often as the model finds them likely, and wrecks it when it picks evenly
-from the four words on offer. Nobody in that crowd means any harm. People at a
+said them. The same crowd, giving the same number of lessons, leaves it writing
+English when it arrives at words as often as the model finds them likely, and
+wrecks it when it picks evenly from the four words on offer. Nobody in that crowd means any harm. People at a
 finish line will not follow the model's odds of their own accord, so the game has
 to see to it. The demo makes a likely word easier to reach. Teaching only the
 winner's word helps as well, since it cuts the lessons from about 180 per word to

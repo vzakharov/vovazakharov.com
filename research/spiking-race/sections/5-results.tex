@@ -56,7 +56,7 @@ fifth tick, far too early for a wave that moves on by one layer per tick.
 The demo is also far too tidy. We took 40 active gates in each of four places and
 counted how many of the strongest connections it takes to bring a gate half of
 its incoming traffic within one word. The median is 1,898 and the least 324, where
-a demo neuron has a handful. At each gate, 49\% of the traffic pushes against the
+a demo neuron hears from six others at most. At each gate, 49\% of the traffic pushes against the
 sign the gate finally sends, and half of all the traffic travels over connections
 that turn a plus into a minus or the other way around.
 
@@ -267,14 +267,14 @@ traffic does less harm the higher the penalty. At the largest its runs last almo
 twelve words each, it gives 315 lessons, and surprise ends at 1.13, hardly above the
 crowd's own 1.11.
 
-\subsection{Does a busy route slow the demo's racers down?}
+\subsection{Is a busy route quicker in the demo?}
 
 \begin{table}[t]
   \centering
   \small
   \caption{Seconds per word for computer players of the demo, by which neuron they
-    head for at each step: the busiest, any, or the quietest. Six races of up to
-    four and a half minutes for each entry.}
+    head for at each step: the busiest, any, or the quietest. Six races for each
+    entry, cut off after 261 seconds.}
   \label{tab:bots}
   \begin{tabular}{lrrr}
     \toprule
@@ -285,18 +285,13 @@ crowd's own 1.11.
   \end{tabular}
 \end{table}
 
-In the demo it does, and more the longer the route is used
-(Table~\ref{tab:bots}). At normal traffic, computer players that head for the
-busiest neuron are about as fast over a whole race as those that head for the
-quietest, but they do not start out even. A follower of traffic that jumps over
-every spike needs 45 seconds for its first word and 55 for its fourth, and one
-that never jumps needs 66 for its first and 77 for its third. On the quietest
-route the same words take 51 and 52 seconds, and 70 and 72. So a busy route is
-the quicker one until a few finished runs have filled it with spikes. With three
-times the traffic everywhere, it is the slowest of the three for every player,
-however well it jumps.
+No route is much quicker than another (Table~\ref{tab:bots}). A busy neuron fires
+sooner but sends more spikes, and the two nearly even out. At normal traffic,
+computer players that head for the busiest neuron spend 31\% of their time
+waiting and have 26 spikes in their way per word. Those that head for the quietest
+wait for 38\% of it and have 16.
 
-What makes it quicker at first is the waiting. Quiet neurons fill slowly, so a
-player that avoids traffic spends 25\% of its time at normal traffic waiting,
-against 5\% for one that follows it, although no wait lasts more than five and a
-half seconds.
+Nor does the traffic resist much. Three times as much of it costs a player who
+never jumps four or five seconds a word, and one who jumps over every spike
+nothing. In the demo it pays more to jump well, which saves 9 to 19 seconds a word,
+than to pick a good way.
