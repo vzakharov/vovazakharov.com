@@ -63,3 +63,8 @@ While the rename was being checked:
 and the corner itself come away with its trim.)
 
 > maybe we don't need ammo on the map at all, and move scale back to bottom left?
+
+> (on the loose corner in plainer rooms) frankly neither looks convincing so i
+> just wouldn't touch it as we have more important things this run :)
+
+> btw when was the last time we updated the board?
