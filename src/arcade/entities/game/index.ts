@@ -1,3 +1,4 @@
+export * from './acts';
 export * from './critic';
 export * from './design';
 export * from './engine';

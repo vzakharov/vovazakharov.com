@@ -1,3 +1,6 @@
+/** All the way round, in radians. */
+export const TURN = 2 * Math.PI;
+
 export const clamp = (value: number, least = 0, most = 1): number =>
   Math.max(least, Math.min(most, value));
 
@@ -5,8 +8,22 @@ export const mix = (from: number, to: number, share: number): number =>
   from + (to - from) * share;
 
 /** What is left of `value` going round every `by`, never below zero. */
-export const modulo = (value: number, by: number): number =>
+export const cycled = (value: number, by: number): number =>
   ((value % by) + by) % by;
+
+/** Whichever of `all` costs least, the first of those that cost the same. */
+export function cheapest<T>(
+  all: readonly [T, ...T[]],
+  costOf: (one: T) => number,
+): T {
+  let [best] = all;
+  let least = costOf(best);
+  for (const one of all) {
+    const cost = costOf(one);
+    if (cost < least) [best, least] = [one, cost];
+  }
+  return best;
+}
 
 /** A number on [0, 1) of a whole place, the same each time: speckle. */
 export function speckle(x: number, y: number, seed = 0): number {

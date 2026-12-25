@@ -1,6 +1,8 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Design } from '@/arcade/entities/game';
 
+import { type Machine } from '../../machine';
+import { castOf, type Member } from '../../cast';
 import {
   type GunName,
   GUNS,
@@ -15,13 +17,11 @@ import {
   FILLS,
   type Font,
   fontOf,
+  type Glyphs,
   type Lettering,
   PENS,
   STANCES,
-  type Glyphs,
 } from '../../type';
-import type { Machine } from '../model/machine';
-import { castOf, type Member } from './cast';
 import { chosen, type Fixed, type View } from './choose';
 import { type Layout, layoutOf } from './layout';
 
@@ -100,7 +100,7 @@ const letteringOf = (
   glyphs: Glyphs | null,
   rolls: Rolls,
   isCoarse: boolean,
-): Omit<Lettering, 'isWire'> => ({
+): Lettering => ({
   glyphs,
   pen: rolls.among('pen', PENS),
   square: rolls.happens('square', 0.5),
@@ -183,7 +183,6 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
     lettering: {
       ...letteringOf(glyphs, rolls.under('logo'), wide < 320),
       ...PLAINER[CHIPS[chip].develops],
-      isWire,
     },
     goes: goesOf(design),
     phrase: (name, ways) => rolls.among(name, ways),

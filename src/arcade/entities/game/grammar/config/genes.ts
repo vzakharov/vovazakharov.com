@@ -51,6 +51,8 @@ export type AimGene = (typeof AIMS)[number];
 /** What makes something of a thing, and whoever it leaves needing to be moved. */
 export const CHANGES = [
   'touch',
+  /** By going into it, and winning the game that is in there. */
+  'enter',
   /** From above. */
   'stomp',
   /** In a dash. */

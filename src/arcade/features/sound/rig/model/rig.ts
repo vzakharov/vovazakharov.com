@@ -8,7 +8,6 @@ import {
   type Chip,
   chipOf,
   type Hit,
-  type Instrument,
   instrumentOf,
   kitOf,
   levelled,
@@ -90,7 +89,7 @@ export function* rigOf(
     levelled(samples, gain, trim.peakCap * LEVELS[part].peakCap);
 
   const player = (part: Singing) => {
-    const instrument: Instrument = instrumentOf(
+    const instrument = instrumentOf(
       chip,
       part,
       rolls.under(`instrument/${part}`),

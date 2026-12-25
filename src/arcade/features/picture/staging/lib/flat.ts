@@ -1,18 +1,19 @@
 import { isSolid } from '@/arcade/entities/game';
 
+import { type Member } from '../../cast';
 import {
   type Box,
   type Canvas,
   canvasOf,
+  cycled,
   dot,
   fill,
   lay,
-  modulo,
   type Span,
   type Spot,
 } from '../../canvas';
 import { INK, SLOT } from '../../colour';
-import type { Kit, Member } from '../../kit';
+import { type Kit } from '../../kit';
 import { GRAINS, WAYS } from '../../tiles';
 import {
   type Actor,
@@ -44,7 +45,7 @@ function eachCell(
     if (!along && (row < 0 || row >= tall)) continue;
     for (let column = from; column < to; column += 1) {
       if (!across && (column < 0 || column >= wide)) continue;
-      visit(modulo(column, wide), modulo(row, tall), {
+      visit(cycled(column, wide), cycled(row, tall), {
         x: origin.x + column * cell.wide,
         y: origin.y + row * cell.tall,
       });
@@ -52,7 +53,7 @@ function eachCell(
   }
 }
 
-/** Which of the cells about a cell hold the same as it, in `BESIDE`'s bits. */
+/** Which of the cells about a cell hold the same as it, in `NEIGHBOURS`'s bits. */
 function besideOf(
   kit: Kit,
   { game, world }: Playing,
@@ -64,8 +65,8 @@ function besideOf(
   const own = world.tiles[row * wide + column];
   let bits = 0;
   for (const [n, [dx, dy]] of WAYS.entries()) {
-    const x = across ? modulo(column + dx, wide) : column + dx;
-    const y = along ? modulo(row + dy, tall) : row + dy;
+    const x = across ? cycled(column + dx, wide) : column + dx;
+    const y = along ? cycled(row + dy, tall) : row + dy;
     if (x < 0 || y < 0 || x >= wide || y >= tall) continue;
     if (world.tiles[y * wide + x] === own) bits |= 1 << n;
   }
@@ -205,7 +206,7 @@ export function darken(
   const [px, py] = [origin.x + x * cell.wide, origin.y + y * cell.tall];
   const flicker = Math.sin(shown.scene.seconds * 9) * 0.12;
   const reach = dark + flicker;
-  const { wide } = canvas;
+  const { wide, dots } = canvas;
   for (let row = field.y; row < field.y + field.tall; row += 1) {
     const down = (row - py) / cell.tall;
     for (let column = field.x; column < field.x + field.wide; column += 1) {
@@ -213,7 +214,7 @@ export function darken(
       const far = across * across + down * down;
       if (far < (reach - 1) ** 2) continue;
       const isEdge = far < reach * reach && (row + column) % 2 === 0;
-      if (!isEdge) canvas.dots[row * wide + column] = INK.black;
+      if (!isEdge) dots[row * wide + column] = INK.black;
     }
   }
 }
@@ -235,17 +236,17 @@ export function layBodies(
   const isSide = laws.pull === 'down' && laws.turns === 0;
   if (laws.tail > 0) layTail(canvas, kit, scene, flat);
   for (const actor of actors) {
-    if (actor.isHidden) continue;
+    const { row, flip, nth, member, isHidden } = actor;
+    if (isHidden) continue;
     const picture = pictureOfActor(kit, actor, cell);
-    const { row, flip, nth } = actor;
-    const gleam = gleamOf(actor.member, actor, scene.seconds);
+    const gleam = gleamOf(member, actor, scene.seconds);
     eachPlace(kit, scene, actor, (spot) => {
       const { x, y } = place(spot);
       const corner = {
         x: x - picture.wide / 2,
         // Where things fall it stands with its foot where the body's is.
         y: isSide
-          ? y + actor.member.foot * cell.tall - picture.tall
+          ? y + member.foot * cell.tall - picture.tall
           : y - picture.tall / 2,
       };
       lay(canvas, picture, corner, { row, flip });

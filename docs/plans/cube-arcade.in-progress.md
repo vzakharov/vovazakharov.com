@@ -214,6 +214,30 @@ being one engine: one screen, things that meet. So a new law counts for more
 than any number of new games, and the repeats at the known end are the 26 known
 games being few.
 
+On the falling pieces Tetris needs:
+
+> Falling pieces
+>
+> might also make sense to generalize "falling", as in introduce something that
+> "falling" is a subset off
+
+He is right, and the engine had three fallings that knew nothing of each other:
+a heavy body's, a loose tile's, a piece's, two of them with a "down" of their
+own. The law above them is a **slope**: every cell has a height, and whatever is
+loose goes to the lower cell beside it. Falling is the slope whose height is the
+row. The others:
+
+- **to a side, or up**: wind, a river, a place lying on its side;
+- **to the middle**: pieces come in from all four edges and pile up round a
+  core;
+- **out from the middle**: everything slides to the walls;
+- **to the player**: rocks that come after whoever dug them loose.
+
+And a full `row` is all the cells of one height, so round a core it is a ring.
+The slope is one function that bodies, tiles and pieces read, and a twist says
+which it is (`inward`, `turning` and `flip` already do for bodies alone). The
+laws agent builds it, after Tetris holds with the plain fall.
+
 ## The idea
 
 **A game is a sentence in a language of laws, not a template with numbers.** The

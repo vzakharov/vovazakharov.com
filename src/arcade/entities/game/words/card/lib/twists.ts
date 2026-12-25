@@ -52,6 +52,11 @@ function effectTold(teller: Teller, rule: Rule, effect: Effect): Told | null {
       const figures = [YOU, 'meets', giver, 'gives', 'warp'] as const;
       return tell(4.4, figures, SAYS.warps, { K: giver });
     }
+    case 'enter': {
+      const door = endedIn(rule) ?? giver;
+      const figures = [YOU, 'meets', door, 'gives', 'warp'] as const;
+      return tell(8.6, figures, SAYS.enters, { K: door });
+    }
     case 'flip': {
       const figures = [a, 'meets', b, 'gives', 'falls'] as const;
       return tell(4.4, figures, SAYS.flips, { K: giver });

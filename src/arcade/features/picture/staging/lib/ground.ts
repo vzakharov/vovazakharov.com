@@ -2,16 +2,16 @@ import {
   type Box,
   type Canvas,
   canvasOf,
+  cycled,
   dot,
   fill,
   lay,
-  modulo,
   type Span,
   type Spot,
 } from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
-import type { Kit } from '../../kit';
+import { type Kit } from '../../kit';
 import { type Scenery, sceneryOf, sprinkle } from '../../scenery';
 
 /** Lays what is behind a board, gone by as far as `by`. */
@@ -41,8 +41,8 @@ export function groundOf(kit: Kit, cell: Span): Ground {
   const seed = rolls.whole('ground/seed', 0, 9999);
   if (kind === 'stars') {
     const count = rolls.whole('stars', 30, 80);
-    return (canvas, field, seconds, by) => {
-      const drift = { x: by.x + seconds * 6, y: by.y };
+    return (canvas, field, seconds, { x, y }) => {
+      const drift = { x: x + seconds * 6, y };
       sprinkle(canvas, field, { count, drift, seconds, seed });
     };
   }
@@ -73,7 +73,11 @@ export function groundOf(kit: Kit, cell: Span): Ground {
       }
     };
   }
-  if (kind === 'none') return () => {};
+  if (kind === 'none') {
+    return () => {
+      // The dark is ground enough.
+    };
+  }
   const scenery = rolls.weighed<Scenery>(
     'ground/scenery',
     isSide
@@ -140,7 +144,7 @@ export function backdropOf(kit: Kit, hasHorizon: boolean): Backdrop {
       else {
         // Laid twice over, for one end of it follows on the other.
         const part = canvasOf(box.wide, box.tall);
-        const gone = Math.round(modulo(turn, 1) * box.wide * 2) % box.wide;
+        const gone = Math.round(cycled(turn, 1) * box.wide * 2) % box.wide;
         lay(part, drawn, { x: -gone, y: 0 });
         lay(part, drawn, { x: box.wide - gone, y: 0 });
         lay(canvas, part, box);

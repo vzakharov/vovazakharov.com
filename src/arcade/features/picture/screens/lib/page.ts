@@ -1,7 +1,7 @@
 import { type Canvas, fill } from '../../canvas';
 import { INK } from '../../colour';
 import { CHIPS } from '../../hardware';
-import type { Kit } from '../../kit';
+import { type Kit } from '../../kit';
 
 /** A heading over a page the way the machine's maker likes them, and how far down the page goes on. */
 export function headOf(

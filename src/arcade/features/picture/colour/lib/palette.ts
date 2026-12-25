@@ -1,8 +1,9 @@
 import type { Rolls } from '@/arcade/shared/rolls';
 import type { Design, Kind, KindId } from '@/arcade/entities/game';
 
-import { FIRST, MAGENTA, RED, WISHES } from '../config/wishes';
-import { FACE, INK, ROW, ROWS, SKY, SLOT, type Slot } from '../model/inks';
+import { cheapest } from '../../canvas';
+import { FIRST, MAGENTA_HUE, RED_HUE, WISHES } from '../config/wishes';
+import { FACE, INK, INK_ROWS, ROW, SKY, SLOT, type Slot } from '../model/inks';
 import { contrast, lightOf, type Rgb } from '../model/rgb';
 import { apart, type Gun } from './guns';
 
@@ -29,30 +30,25 @@ function huesOf(
 ): Map<KindId, number> {
   const hues = new Map<KindId, number>();
   const order = kinds
-    .map((kind, id) => ({ id, role: kind.role }))
+    .map(({ role }, id) => ({ id, role }))
     .toSorted((a, b) => FIRST.indexOf(a.role) - FIRST.indexOf(b.role));
-  for (const { id, role } of order) {
-    if (role === 'ground') {
-      hues.set(id, ground);
-      continue;
-    }
-    const { hues: wished } = WISHES[role];
+  /** How far a hue is from what the kind wishes for, from the ground's and from those that are taken. */
+  const costOf = (id: KindId, role: Kind['role'], hue: number): number => {
     const dice = rolls.under(`hue/${String(id)}`);
-    const costs = Array.from({ length: 24 }, (_, n) => {
-      const hue = n * 15;
-      const far = Math.min(
-        ...wished.map((wish, nth) => apart(wish, hue) + nth * 9),
-      );
-      let cost = far + dice.share(String(n)) * 30;
-      for (const taken of hues.values()) {
-        cost += Math.max(0, 55 - apart(taken, hue)) * 1.4;
-      }
-      return { hue, cost: cost + Math.max(0, 40 - apart(ground, hue)) };
-    });
-    const best = costs.reduce((one, other) =>
-      other.cost < one.cost ? other : one,
+    const { hues: wished } = WISHES[role];
+    const far = Math.min(
+      ...wished.map((wish, nth) => apart(wish, hue) + nth * 9),
     );
-    hues.set(id, best.hue);
+    let cost = far + dice.share(String(hue / 15)) * 30;
+    for (const taken of hues.values()) {
+      cost += Math.max(0, 55 - apart(taken, hue)) * 1.4;
+    }
+    return cost + Math.max(0, 40 - apart(ground, hue));
+  };
+  const others = Array.from({ length: 23 }, (_, n) => (n + 1) * 15);
+  for (const { id, role } of order) {
+    const best = cheapest([0, ...others], (hue) => costOf(id, role, hue));
+    hues.set(id, role === 'ground' ? ground : best);
   }
   return hues;
 }
@@ -95,7 +91,7 @@ export function paletteOf(setting: Setting): Palette {
   const { kinds } = design;
   const ground = rolls.whole('ground', 0, 23) * 15;
   const hues = huesOf(kinds, ground, rolls);
-  const colours: Rgb[] = Array.from({ length: ROWS * 8 }, () => [0, 0, 0]);
+  const colours: Rgb[] = Array.from({ length: INK_ROWS * 8 }, () => [0, 0, 0]);
   const setRow = (row: number, paints: Record<Slot, Rgb>): void => {
     for (const slot of Object.values(SLOT)) {
       colours[row * 8 + slot] = paints[slot];
@@ -108,7 +104,7 @@ export function paletteOf(setting: Setting): Palette {
     const hue = hues.get(id) ?? 0;
     const second = hue + gap + rolls.whole(`second/${String(id)}`, -2, 2) * 15;
     setRow(ROW.kinds + id, paintsOf(setting, kind.role, hue, second));
-    if (kind.form === 'body' && kind.hued && spare < ROWS) {
+    if (kind.form === 'body' && kind.hued && spare < INK_ROWS) {
       setRow(spare, paintsOf(setting, kind.role, hue + 165, hue));
       rowsOfTwo.set(id, spare);
       spare += 1;
@@ -194,7 +190,7 @@ export function paletteOf(setting: Setting): Palette {
   colours[INK.rim] = isDay ? gun(0.16, 0.05, bottom) : gun(0.97, 0.03, 100);
   colours[INK.side] = gun(0.4, 0.17 * vivid, bottom + 30);
   // As hot as harm is, but never the colour of the walls it is seen among.
-  const hot = apart(ground, RED) < 40 ? MAGENTA : RED;
+  const hot = apart(ground, RED_HUE) < 40 ? MAGENTA_HUE : RED_HUE;
   colours[INK.harm] = isDay ? gun(0.48, 0.23, hot) : gun(0.6, 0.27, hot);
 
   const pale = gun(isDay ? 0.55 : 0.6, 0.21, 262);

@@ -4,7 +4,7 @@ import type { Box, Canvas, Spot } from '../model/canvas';
 export type Laid = { row?: number; flip?: boolean };
 
 /** An ink of a picture as it is where that is laid in a row: one of a row's own eight becomes this row's, any other stays what it is. */
-export const inRow = (ink: number, row: number): number =>
+export const inkInRow = (ink: number, row: number): number =>
   ink < 8 ? ink + row * 8 : ink;
 
 /** Lays `picture` over `canvas`, stretched to fill `box`. */
@@ -12,7 +12,7 @@ export function layStretched(
   canvas: Canvas,
   picture: Canvas,
   box: Box,
-  { row = 0, flip = false }: Laid = {},
+  { row = 0, flip = false } = {},
 ): void {
   const [left, top] = [Math.round(box.x), Math.round(box.y)];
   const wide = Math.round(box.x + box.wide) - left;
@@ -31,7 +31,7 @@ export function layStretched(
         : Math.floor(((x + 0.5) * picture.wide) / wide);
       const ink =
         picture.dots[taken + (flip ? picture.wide - 1 - across : across)] ?? 0;
-      if (ink !== 0) canvas.dots[into + x] = inRow(ink, row);
+      if (ink !== 0) canvas.dots[into + x] = inkInRow(ink, row);
     }
   }
 }

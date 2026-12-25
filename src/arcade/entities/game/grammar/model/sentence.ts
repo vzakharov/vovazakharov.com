@@ -122,10 +122,16 @@ export function readSentence(text: string): Reading {
   };
 }
 
-/** What is `said` written down the way `readSentence` reads it, what is not left out. */
+/** What a sentence ends with. */
+type Ending = { number?: string; heat: number };
+
+/**
+ * What is `said` written down the way `readSentence` reads it, what is not
+ * left out; without a number it is one act of more.
+ */
 export function spell(
   { aim, chain, perils, twists, control, plan }: Said,
-  { number, heat }: Numbers,
+  { number, heat }: Ending,
 ): string {
   const listed = (before: Part, genes: readonly string[] | null): string[] => {
     if (genes === null) return [`${before} ${ANYTHING}`];
@@ -138,7 +144,7 @@ export function spell(
     ...listed('with', twists),
     ...(control === null ? [] : [`as ${control}`]),
     ...(plan === null ? [] : [`in ${plan}`]),
-    `#${number}`,
+    ...(number === undefined ? [] : [`#${number}`]),
     ...(heat === 1 ? [] : [`heat ${String(heat)}`]),
   ].join(' ');
 }

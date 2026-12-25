@@ -38,23 +38,20 @@ export function makingOf(of: SoundOf): (rate: number) => Made {
   };
 }
 
-/** That sound for whoever measures it: `tape` is wound on by hand, with `voice` on it. */
+/** That sound for whoever measures it, all made, and a tape to play it on. */
 type Taped = Made & {
   rig: Rig;
   tape: Tape;
-  voice: Voice;
   /** What the machine's `nth` call puts on a tape. */
   called: (nth: number) => readonly Put[];
 };
 
 export function onTape(of: SoundOf, rate: number): Taped {
   const made = madeOf(of, rate);
-  const tape = tapeOf(rate);
   return {
     ...made,
     rig: finished(made.rigged()),
-    tape,
-    voice: made.playOn(tape),
+    tape: tapeOf(rate),
     called: (nth) => finished(made.calls.figure(nth)),
   };
 }

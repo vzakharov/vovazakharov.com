@@ -1,6 +1,6 @@
+import { type Playing } from '../../staging';
 import type { Spot } from '../../canvas';
-import type { Kit } from '../../kit';
-import type { Playing } from './actors';
+import { type Kit } from '../../kit';
 
 /** A side of what lies in cells: it runs along the net of the board, and is as long as it is straight. */
 export type Side = { from: Spot; to: Spot; kind: number };

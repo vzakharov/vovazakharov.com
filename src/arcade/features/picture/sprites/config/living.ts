@@ -16,11 +16,12 @@ import {
 
 const { main, shade, light, second, deep, dark, white } = SLOT;
 
+const HATS = ['brim', 'cone', 'crest', 'helmet', 'hair', 'horns'] as const;
+
 /** Something on the head, its foot at `top`, which tells one person from the next. */
 function hat({ among }: Growth, top: number): Part[] {
-  switch (
-    among('hat', ['brim', 'cone', 'crest', 'helmet', 'hair', 'horns'] as const)
-  ) {
+  const kind = among('hat', HATS);
+  switch (kind) {
     case 'brim': {
       return [
         box(0, top, 0.24, 0.16, second),
@@ -48,6 +49,9 @@ function hat({ among }: Growth, top: number): Part[] {
     }
     case 'horns': {
       return twin(limb([0.22, top + 0.14], [0.42, top - 0.2], 0.08, second));
+    }
+    default: {
+      throw new TypeError(`Not a hat: ${String(kind satisfies never)}`);
     }
   }
 }
@@ -82,7 +86,7 @@ const person = (growth: Growth): Part[] => {
 };
 
 const beast = (growth: Growth): Part[] => {
-  const { among, share, happens, sway } = growth;
+  const { among, share, happens, sway, eyes } = growth;
   const long = 0.5 + share('long') * 0.14;
   const foot = 0.74 + share('leg') * 0.14;
   const at = -0.24 - share('neck') * 0.16;
@@ -113,9 +117,7 @@ const beast = (growth: Growth): Part[] => {
     oval(0.5, at, 0.32, 0.28),
     box(0.76, at + 0.08, 0.18, 0.13, among('muzzle', [light, main])),
     bead(0.92, at + 0.02, 1, 1),
-    ...(growth.eyes === 'dots'
-      ? []
-      : [oval(0.52, at - 0.06, 0.14, 0.14, white)]),
+    ...(eyes === 'dots' ? [] : [oval(0.52, at - 0.06, 0.14, 0.14, white)]),
     bead(0.56, at - 0.06, 1, 1),
   ];
 };

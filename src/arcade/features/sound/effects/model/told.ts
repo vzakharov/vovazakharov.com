@@ -3,7 +3,7 @@ import { type Ask, type Cry, ways } from './ask';
 import type { Meaning } from './meaning';
 
 /** The least that can be said of the aim's coming nearer, for what happens all the time: two notes by turns. */
-function blip({ at, climbed, timbre, nth }: Ask): Cry {
+function blip({ at, climbed, timbre, repeats: nth }: Ask): Cry {
   const from = climbed + (nth % 2) * 2;
   return { tone: slide(at(from), at(from + 1), 4, { volume: 11, timbre }) };
 }
@@ -82,7 +82,7 @@ export const TOLD: Record<Meaning, (ask: Ask) => Cry> = {
       tone: shaking(slide(own - 14, own - 8, 16, { volume: 11, timbre }), 2, 4),
     }),
   ]),
-  plain: ({ own, timbre, nth }) => ({
+  plain: ({ own, timbre, repeats: nth }) => ({
     tone: slide(own - 5 + (nth % 3), own - 9, 4, { volume: 8, timbre }),
   }),
 };

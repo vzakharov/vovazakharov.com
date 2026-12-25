@@ -1,8 +1,9 @@
 import { YOU } from '@/arcade/entities/game';
 
-import { type Canvas, dot, fill, modulo, type Spot } from '../../canvas';
+import { type Member } from '../../cast';
+import { type Canvas, cycled, dot, fill, type Spot } from '../../canvas';
 import { INK } from '../../colour';
-import type { Kit, Member } from '../../kit';
+import { type Kit } from '../../kit';
 import type { Shown } from './actors';
 import { type Pop, popsOf } from './sparks';
 
@@ -77,7 +78,7 @@ export function gleamOf(
   seconds: number,
 ): number | null {
   if (thing.bearing !== 'want' || reach < 0.7) return null;
-  const turn = modulo(seconds + x * 0.13 + y * 0.21, EVERY);
+  const turn = cycled(seconds + x * 0.13 + y * 0.21, EVERY);
   return turn < LASTS ? turn / LASTS : null;
 }
 

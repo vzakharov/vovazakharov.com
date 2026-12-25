@@ -1,8 +1,9 @@
 import { YOU } from '@/arcade/entities/game';
 
+import { CRUMB } from '../../cast';
 import { type Canvas, fill, frame, type Spot } from '../../canvas';
 import { INK } from '../../colour';
-import { CRUMB, type Kit } from '../../kit';
+import { type Kit } from '../../kit';
 import type { Shown } from './actors';
 
 /** Paints all of the board, `side` dots to a cell, its corner at `at`; in the dark no more than the player. */

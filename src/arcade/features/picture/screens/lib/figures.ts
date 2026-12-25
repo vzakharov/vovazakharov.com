@@ -6,6 +6,7 @@ import {
   YOU,
 } from '@/arcade/entities/game';
 
+import { type Playing, type Shown } from '../../staging';
 import {
   type Box,
   type Canvas,
@@ -15,9 +16,8 @@ import {
   type Spot,
 } from '../../canvas';
 import { INK } from '../../colour';
-import type { Kit } from '../../kit';
+import { type Kit } from '../../kit';
 import { drawSign } from '../../signs';
-import type { Playing, Shown } from '../../views';
 
 /** How a machine shows how much there is of something. */
 const GAUGES = ['solid', 'cells', 'line', 'notches'] as const;
@@ -188,8 +188,8 @@ function figuresOf(
 
 /** Tells how the game stands, on the strips the layout keeps for it. */
 export function drawFigures(canvas: Canvas, kit: Kit, shown: Shown): void {
-  const { rolls, font, words } = kit;
-  const { arrangement, strips } = kit.layout;
+  const { rolls, font, words, layout } = kit;
+  const { arrangement, strips } = layout;
   const figures = figuresOf(canvas, kit, shown);
   const isLined = rolls.happens('lined', 0.35);
   for (const strip of strips) {

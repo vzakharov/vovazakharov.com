@@ -104,7 +104,9 @@ export function callsOf(
       : own;
     const figure = rolls.among(`figure/${String(nth)}`, figures);
     if (figure === 'says') {
-      const samples = said(spoken(chip, speaker, says, rate));
+      const spelt = yield* spoken(chip, speaker, says, rate);
+      yield;
+      const samples = said(spelt);
       return [{ samples, startsAt: 0, endsAt: Number.POSITIVE_INFINITY }];
     }
     return yield* figure === 'play'

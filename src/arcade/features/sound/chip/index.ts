@@ -1,7 +1,6 @@
 export {
   type Asked,
   type Hit,
-  type Instrument,
   instrumentOf,
   kitOf,
   type Loud,
