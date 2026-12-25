@@ -115,10 +115,7 @@ export function misshown(seen: Rgb): string | undefined {
  * everywhere: on some machines Chrome 158 loses the device under `swiftshader`,
  * while in a cloud container Chrome 159 leaves the canvas blank under `vulkan`.
  */
-const ANGLES = [
-  '--use-angle=vulkan',
-  '--use-angle=swiftshader',
-] as const;
+const ANGLES = ['--use-angle=vulkan', '--use-angle=swiftshader'] as const;
 
 /** One browser on one ANGLE backend. */
 const Attempt = z
