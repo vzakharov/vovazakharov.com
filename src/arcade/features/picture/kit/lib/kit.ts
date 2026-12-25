@@ -1,5 +1,5 @@
 import type { Rolls } from '@/arcade/shared/rolls';
-import type { Design, Words } from '@/arcade/entities/game';
+import type { Design } from '@/arcade/entities/game';
 
 import {
   type GunName,
@@ -18,16 +18,18 @@ import {
   type Lettering,
   PENS,
   STANCES,
+  type Glyphs,
 } from '../../type';
+import type { Machine } from '../model/machine';
 import { castOf, type Member } from './cast';
 import { chosen, type View } from './choose';
 import { type Layout, layoutOf } from './layout';
 
-/** What a picture of a machine is made for: its game, what is said of it, and its dice. */
-export type Machine = { design: Design; words: Words; rolls: Rolls };
-
 /** What is not left to the dice: hardware or a view asked for by name. */
 export type Fixed = { chip?: ChipName; view?: View };
+
+/** Which way a board goes on past its edges, in again at the far side. */
+export type Goes = { across: boolean; along: boolean };
 
 /** All that is a machine's own in how it looks. */
 export type Kit = Machine & {
@@ -40,6 +42,16 @@ export type Kit = Machine & {
   font: Font;
   lettering: Lettering;
   layout: Layout;
+  goes: Goes;
+  /** One of several ways of saying a thing, thrown under `name`. */
+  phrase: (name: string, ways: readonly [string, ...string[]]) => string;
+  /** Whether its tube draws lines, not dots. */
+  isWire: boolean;
+};
+
+const goesOf = ({ laws: { edges } }: Design): Goes => {
+  const both = edges === 'wrap' || edges === 'twist';
+  return { across: both || edges === 'tube', along: both };
 };
 
 const hourOf = (chip: ChipName, view: View, rolls: Rolls): Hour => {
@@ -53,9 +65,14 @@ const hourOf = (chip: ChipName, view: View, rolls: Rolls): Hour => {
 };
 
 /** The letters of a ROM, no wider than `room` dots each. */
-function faceOf(rolls: Rolls, isSmall: boolean, isWide: boolean): Font {
-  const isBold = !isSmall && rolls.happens('bold', 0.6);
+function faceOf(
+  glyphs: Glyphs | null,
+  rolls: Rolls,
+  { isSmall, isWide, isWire }: Record<'isSmall' | 'isWide' | 'isWire', boolean>,
+): Font {
+  const isBold = !isSmall && !isWire && rolls.happens('bold', 0.6);
   return fontOf({
+    glyphs,
     // Of dots twice as wide as tall, a letter has fewer.
     wide: isSmall ? 4 : isWide ? 4 : isBold ? rolls.among('wide', [6, 7]) : 5,
     tall: isSmall ? 5 : isWide ? 8 : rolls.among('tall', [7, 7, 8]),
@@ -67,7 +84,12 @@ function faceOf(rolls: Rolls, isSmall: boolean, isWide: boolean): Font {
   });
 }
 
-const letteringOf = (rolls: Rolls, isSmall: boolean): Lettering => ({
+const letteringOf = (
+  glyphs: Glyphs | null,
+  rolls: Rolls,
+  isSmall: boolean,
+): Omit<Lettering, 'isWire'> => ({
+  glyphs,
   pen: rolls.among('pen', PENS),
   square: rolls.happens('square', 0.5),
   waist: rolls.among('waist', [2, 3, 3, 4]),
@@ -84,7 +106,7 @@ const letteringOf = (rolls: Rolls, isSmall: boolean): Lettering => ({
 
 /** What `machine` looks like, the hardware as `fixed` where that is said. */
 export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
-  const { design, words, rolls } = machine;
+  const { design, rolls, glyphs } = machine;
   const own = chosen(design, rolls);
   const [chip, view] = [fixed.chip ?? own.chip, fixed.view ?? own.view];
   const { gun, wide, tall } = CHIPS[chip];
@@ -97,6 +119,7 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
     vivid: rolls.among('vivid', [0.75, 1, 1.15, 1.3]),
     rolls: rolls.under('colour'),
   });
+  const isWire = CHIPS[chip].monitor === 'vector';
   const sheet = sheetOf(
     {
       eyes: rolls.among('eyes', EYES),
@@ -108,11 +131,16 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
             ? rolls.among('outline', OUTLINES)
             : 6,
       slack: rolls.among('slack', [0.9, 1.3, 1.9]),
+      isWire,
     },
     rolls.under('sheet'),
   );
   const isSmall = tall < 240;
-  const font = faceOf(rolls.under('font'), isSmall, wide < 320 && !isSmall);
+  const font = faceOf(glyphs, rolls.under('font'), {
+    isSmall,
+    isWide: wide < 320 && !isSmall,
+    isWire,
+  });
   return {
     ...machine,
     chip,
@@ -120,9 +148,15 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
     palette,
     sheet,
     tiling: tilingOf(rolls.among('round', isSmall ? [0, 1] : [0, 2, 3, 4])),
-    cast: castOf(design, words, rolls.under('cast')),
+    cast: castOf(machine, isWire),
     font,
-    lettering: letteringOf(rolls.under('logo'), isSmall),
+    lettering: {
+      ...letteringOf(glyphs, rolls.under('logo'), isSmall),
+      isWire,
+    },
+    goes: goesOf(design),
+    phrase: (name, ways) => rolls.among(name, ways),
+    isWire,
     layout: layoutOf({ design, chip, view, font, rolls }),
   };
 }

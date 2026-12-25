@@ -35,6 +35,7 @@ const bevelled = (dot: Dot, thick: number): number => {
 export const WALLS = {
   /** A lit line round it, and nothing in it. */
   neon: (dot) => (lined(dot, 1, 2) ? main : 0),
+  frame: (dot) => (lined(dot, 0) ? main : 0),
   double: (dot) => (lined(dot, 0, 1) || lined(dot, 3, 4) ? main : 0),
   tube: (dot) =>
     lined(dot, 0)

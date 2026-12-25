@@ -1,6 +1,10 @@
-import { pick } from '@/kernel/shared/lib/collections';
-
-import type { Happening, KindId, Standing } from '@/arcade/entities/game';
+import {
+  type Happening,
+  type KindId,
+  type Standing,
+  TICKS,
+  YOU,
+} from '@/arcade/entities/game';
 
 import type { Score } from '../../score';
 import type { Deck } from './deck';
@@ -46,12 +50,15 @@ function followed(
     up: ((round - 1) % 5) + Math.floor(climbs * progress),
     beat: isBeaten
       ? {
-          next: (BEAT_TICKS - (tick % BEAT_TICKS)) / 30,
-          every: BEAT_TICKS / 30,
+          next: (BEAT_TICKS - (tick % BEAT_TICKS)) / TICKS,
+          every: BEAT_TICKS / TICKS,
         }
       : null,
   };
 }
+
+/** Whether a round that is lost is the last: one lost with lives to spare is begun again. */
+const isLast = ({ lives }: Standing): boolean => lives <= 1;
 
 const isLate = ({ time }: Standing): boolean => time !== null && time < LOW;
 
@@ -68,8 +75,11 @@ function turn(
   } else if (status !== last.status) {
     if (status === 'won') music.jingle(['won'], { goesOn: false });
     if (status === 'lost') {
-      // The player's own end is heard out first.
-      music.jingle(['lost'], { goesOn: false, after: died ? MOURNED : 0.1 });
+      // The player's own end is heard out first; with a life left, no more is said.
+      music.jingle(isLast(standing) ? ['lost'] : [], {
+        goesOn: false,
+        after: died ? MOURNED : 0.1,
+      });
     }
   } else if (died) music.rest(MOURNED);
   else if (isLate(standing) && !isLate(last)) {
@@ -85,6 +95,7 @@ export function conduct(rig: Rig, deck: Deck, isBeaten: boolean): Voice {
   /** What has happened since the last frame. */
   const heard = new Map<string, readonly [Happening, KindId]>();
   let last: Standing | null = null;
+  let isStopped = false;
   music.jingle(['coin', 'start'], { goesOn: true });
 
   return {
@@ -92,13 +103,21 @@ export function conduct(rig: Rig, deck: Deck, isBeaten: boolean): Voice {
       heard.set(`${what}/${String(kind)}`, [what, kind]);
     },
     follow: (standing) => {
-      const died = [...heard.values()].some(([what]) => what === 'die');
+      if (isStopped) return;
+      const isLost = standing.status === 'lost' && last?.status === 'playing';
+      // However a round is lost, whoever played it falls.
+      if (isLost) heard.set(`die/${String(YOU)}`, ['die', YOU]);
+      const happened = [...heard.values()];
+      const died = happened.some(([what]) => what === 'die');
       if (last !== null) turn(music, standing, last, died);
-      sound(heard, standing.progress);
+      sound(happened, standing.progress);
       heard.clear();
       music.goOn(followed(rig.score, standing, isBeaten));
       last = standing;
     },
-    ...pick(deck, 'stop'),
+    stop: () => {
+      isStopped = true;
+      deck.stop();
+    },
   };
 }

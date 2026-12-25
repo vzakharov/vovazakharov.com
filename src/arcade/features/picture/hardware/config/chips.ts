@@ -5,7 +5,7 @@ import type { GunName } from '../../colour';
 export type Monitor = 'raster' | 'mono' | 'vector' | 'lcd' | 'led';
 
 /** How a chip's inks become light. */
-type Develops =
+export type Develops =
   | 'plain'
   /** Two colours to every square of eight dots. */
   | 'clash'

@@ -26,13 +26,6 @@ import { popsOf, sparksOf } from './sparks';
 /** A board laid flat on a canvas: where its first cell is, how large each is, and what may be drawn on. */
 export type Flat = { origin: Spot; cell: Span; field: Box };
 
-/** Which way the board goes on past its edges. */
-const roundOf = ({ design }: Kit): { across: boolean; along: boolean } => {
-  const { edges } = design.laws;
-  const both = edges === 'wrap' || edges === 'twist';
-  return { across: both || edges === 'tube', along: both };
-};
-
 /** The cells of the board that `flat` shows, as they are painted: those past an edge that goes round are the ones there. */
 function eachCell(
   kit: Kit,
@@ -40,7 +33,7 @@ function eachCell(
   { origin, cell, field }: Flat,
   visit: (column: number, row: number, at: Spot) => void,
 ): void {
-  const { across, along } = roundOf(kit);
+  const { across, along } = kit.goes;
   const { wide, tall } = game;
   const from = Math.floor((field.x - origin.x) / cell.wide);
   const to = Math.ceil((field.x + field.wide - origin.x) / cell.wide);
@@ -65,7 +58,7 @@ function besideOf(
   column: number,
   row: number,
 ): number {
-  const { across, along } = roundOf(kit);
+  const { across, along } = kit.goes;
   const { wide, tall } = game;
   const own = world.tiles[row * wide + column];
   let bits = 0;
@@ -160,7 +153,7 @@ export function eachPlace(
   { x, y }: Spot,
   put: (at: Spot) => void,
 ): void {
-  const { across, along } = roundOf(kit);
+  const { across, along } = kit.goes;
   for (const dy of along ? [0, -game.tall, game.tall] : [0]) {
     for (const dx of across ? [0, -game.wide, game.wide] : [0]) {
       put({ x: x + dx, y: y + dy });
@@ -246,7 +239,7 @@ export function layBodies(
           canvas,
           String(nth),
           { x: x + 1, y: y - 3 },
-          { ink: INK.white, align: 'middle', shadow: INK.black },
+          { ink: INK.text, align: 'middle', shadow: INK.box },
         );
       }
     });
@@ -261,7 +254,7 @@ export function layBodies(
     kit.font.write(canvas, pop.text, place(pop), {
       ink: pop.ink,
       align: 'middle',
-      shadow: INK.black,
+      shadow: INK.box,
     });
   }
 }

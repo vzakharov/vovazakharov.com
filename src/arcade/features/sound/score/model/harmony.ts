@@ -3,7 +3,7 @@ import type { Rolls } from '@/arcade/shared/rolls';
 import { isSound, roundTo, type Scale } from '../lib/scale';
 
 /** How a chord likes to go to another, by how many degrees its root rises. */
-const MOVES = [0, 2, 1, 5, 2.5, 3, 2.5] as const;
+const ROOT_MOVES = [0, 2, 1, 5, 2.5, 3, 2.5] as const;
 
 /** What a phrase comes to rest on: home, or the chord that wants to go there. */
 export type Rest = 'home' | 'open';
@@ -36,8 +36,10 @@ export function chordsOf(
             [
               root,
               0.1 +
-                (MOVES[roundTo(root - last, 7)] ?? 0) *
-                  (isLast ? 0.3 + (MOVES[roundTo(next - root, 7)] ?? 0) : 1),
+                (ROOT_MOVES[roundTo(root - last, 7)] ?? 0) *
+                  (isLast
+                    ? 0.3 + (ROOT_MOVES[roundTo(next - root, 7)] ?? 0)
+                    : 1),
             ] as const,
         ),
       ),

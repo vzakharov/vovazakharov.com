@@ -29,7 +29,7 @@ export type Chip = Wiring & {
 };
 
 /** Levels in a table. */
-const LEVELS = 32;
+const STAGES = 32;
 
 /** One cycle of a few harmonics by dice, in the sixteen levels a table's memory has. */
 function tableOf(rolls: Rolls): Wave {
@@ -41,10 +41,10 @@ function tableOf(rolls: Rolls): Wave {
     const force = nth === 1 ? 1 : 0.35 + rolls.share(`force/${String(n)}`);
     return { nth, force: force / nth ** falls };
   });
-  const cycle = Array.from({ length: LEVELS }, (_, at) =>
+  const cycle = Array.from({ length: STAGES }, (_, at) =>
     partials.reduce(
       (sum, { nth, force }) =>
-        sum + force * Math.sin((2 * Math.PI * nth * (at + 0.5)) / LEVELS),
+        sum + force * Math.sin((2 * Math.PI * nth * (at + 0.5)) / STAGES),
       0,
     ),
   );
@@ -58,7 +58,7 @@ function tableOf(rolls: Rolls): Wave {
 const jumbleOf = (rolls: Rolls): Wave => ({
   shape: 'table',
   levels: Array.from(
-    { length: LEVELS },
+    { length: STAGES },
     (_, at) => rolls.whole(`jumble/${String(at)}`, 0, 15) / 7.5 - 1,
   ),
 });

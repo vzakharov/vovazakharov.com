@@ -120,9 +120,16 @@ export function scoreOf(
     }
   })();
 
-  const one = (passage: Passage): Passage => ({
-    ...passage,
-    notes: shared(passage.notes, chip.channels),
+  const one = ({ steps, pace: its, notes }: Passage): Passage => ({
+    steps,
+    pace: its,
+    notes: shared(
+      notes.map((note) => ({
+        ...note,
+        long: Math.min(note.long, steps - note.at),
+      })),
+      chip.channels,
+    ),
   });
   const { coin, start, won, lost, hurry } = jinglesOf(
     made.motif,

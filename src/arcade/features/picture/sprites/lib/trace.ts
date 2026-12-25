@@ -1,4 +1,4 @@
-import type { Canvas } from '../../canvas';
+import { type Canvas, canvasOf, line, type Span } from '../../canvas';
 import { SLOT, type Slot } from '../../colour';
 import type { Point } from '../model/parts';
 
@@ -100,4 +100,32 @@ export function traced(picture: Canvas, slack: number): Stroke[] {
           ];
     }),
   );
+}
+
+/** `strokes` drawn a dot thick, `span` large and turned by `turn` radians. */
+export function wired(
+  strokes: readonly Stroke[],
+  { wide, tall }: Span,
+  turn: number,
+): Canvas {
+  const canvas = canvasOf(wide, tall);
+  const [cosine, sine] = [Math.cos(turn), Math.sin(turn)];
+  const place = ([x, y]: Point): { x: number; y: number } => ({
+    x: ((x * cosine - y * sine + 1) / 2) * (wide - 1),
+    y: ((x * sine + y * cosine + 1) / 2) * (tall - 1),
+  });
+  // The outline last, for it is what a thing is known by.
+  for (const { points, ink } of strokes.toReversed()) {
+    for (const [n, to] of points.entries()) {
+      const from = points[n - 1];
+      if (from === undefined) continue;
+      line(
+        canvas,
+        place(from),
+        place(to),
+        ink === SLOT.dark ? SLOT.light : ink,
+      );
+    }
+  }
+  return canvas;
 }

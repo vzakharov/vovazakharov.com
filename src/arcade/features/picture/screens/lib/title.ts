@@ -9,8 +9,8 @@ import { logoOf } from '../../type';
 
 /** `title` in as many lines as sit well on a sign, no more than three. */
 export function broken(title: string, most: number): string[] {
-  const words = title.toUpperCase().split(' ');
-  if (title.length <= 9 || words.length === 1) return [title.toUpperCase()];
+  const words = title.split(' ');
+  if (title.length <= 9 || words.length === 1) return [title];
   const count = Math.min(most, title.length > 20 ? 3 : 2, words.length);
   const fair = title.length / count;
   const lines: string[] = [''];
@@ -54,6 +54,7 @@ type Title = (canvas: Canvas, prompt: string, seconds: number) => void;
 /** The machine's name, its cast, who made it and when, and a line that blinks. */
 export function titleOf(kit: Kit): Title {
   const { chip, words, font, sheet, palette, lettering } = kit;
+  const name = words.title;
   const rolls = kit.rolls.under('title');
   const { wide, tall, monitor } = CHIPS[chip];
   const isFine = tall >= 240;
@@ -64,7 +65,7 @@ export function titleOf(kit: Kit): Title {
     wide: wide - (wide >> 4),
     tall: Math.round(tall * rolls.among('tall', [0.32, 0.38, 0.44])),
   };
-  const logo = logoOf(broken(words.title, isFine ? 3 : 2), span, lettering);
+  const logo = logoOf(broken(name, isFine ? 3 : 2), span, lettering);
   const logoAt = {
     x: (wide - span.wide) >> 1,
     y: Math.round(tall * (isLow ? 0.36 : 0.09)),
@@ -167,9 +168,9 @@ export function titleOf(kit: Kit): Title {
     drawTroupe(canvas, seconds);
     lay(canvas, logo, logoAt);
     const middle = wide / 2;
-    const shadow = INK.black;
+    const shadow = INK.box;
     const foot = tall - font.leading * 2 - (isFine ? 6 : 0);
-    const by = `${words.maker.toUpperCase()} ${String(words.year)}`;
+    const by = `${words.maker} ${String(words.year)}`;
     const line = font.widthOf(`© ${by}`) < wide - 4 ? `© ${by}` : by;
     font.write(
       canvas,
@@ -182,15 +183,14 @@ export function titleOf(kit: Kit): Title {
       },
     );
     if (seconds % 1 < 0.62) {
-      const asked = prompt.toUpperCase();
       const scale =
         isFine &&
-        font.widthOf(asked, 2) < wide * 0.7 &&
+        font.widthOf(prompt, 2) < wide * 0.7 &&
         rolls.happens('large', 0.4)
           ? 2
           : 1;
       const y = foot - (isFine ? 8 : 1) - (scale - 1) * 7;
-      const long = font.widthOf(asked, scale);
+      const long = font.widthOf(prompt, scale);
       if (scene !== 'none') {
         fill(
           canvas,
@@ -200,12 +200,12 @@ export function titleOf(kit: Kit): Title {
             wide: long + 6,
             tall: font.leading * scale + 1,
           },
-          INK.black,
+          INK.box,
         );
       }
       font.write(
         canvas,
-        asked,
+        prompt,
         { x: middle, y },
         {
           ink: INK.accent,

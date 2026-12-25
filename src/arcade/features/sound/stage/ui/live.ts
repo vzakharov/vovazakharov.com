@@ -13,6 +13,7 @@ export function liveDeck(context: BaseAudioContext, out: AudioNode): Deck {
   master.connect(out);
   const channels = new Map<number, GainNode>();
   const live = new Set<AudioBufferSourceNode>();
+  const buffers = new WeakMap<Samples, AudioBuffer>();
   let isStopped = false;
 
   const channelOf = (channel: number): GainNode => {
@@ -24,12 +25,20 @@ export function liveDeck(context: BaseAudioContext, out: AudioNode): Deck {
     return made;
   };
 
-  const start = (samples: Samples, at: number, to: AudioNode): Sounding => {
-    const buffer = new AudioBuffer({
+  const bufferOf = (samples: Samples): AudioBuffer => {
+    const had = buffers.get(samples);
+    if (had !== undefined) return had;
+    const made = new AudioBuffer({
       ...pick(samples, 'length'),
       ...pick(context, 'sampleRate'),
     });
-    buffer.copyToChannel(samples, 0);
+    made.copyToChannel(samples, 0);
+    buffers.set(samples, made);
+    return made;
+  };
+
+  const start = (samples: Samples, at: number, to: AudioNode): Sounding => {
+    const buffer = bufferOf(samples);
     const source = new AudioBufferSourceNode(context, { buffer });
     const gain = new GainNode(context);
     source.connect(gain).connect(to);
@@ -49,7 +58,6 @@ export function liveDeck(context: BaseAudioContext, out: AudioNode): Deck {
   };
 
   return {
-    rate: context.sampleRate,
     now: () => context.currentTime,
     tune: (channel, samples, at) => start(samples, at, channelOf(channel)),
     over: (samples, at) => start(samples, at, master),

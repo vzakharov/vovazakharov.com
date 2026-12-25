@@ -50,6 +50,9 @@ function countered(bars: Bars, loud: number): Note[] {
   });
 }
 
+/** Whether two pitches so many semitones apart grate on each other. */
+const rubs = (apart: number): boolean => [1, 11].includes(roundTo(apart, 12));
+
 /** What goes with `line` over `bars`: a part of its own, for the channel under the tune's. */
 export function dressed(
   dress: Dress,
@@ -92,11 +95,19 @@ export function dressed(
     case 'echo': {
       const late = rolls.among('late', [2, 3, 3, 4]);
       const all = steps * chords.length;
-      return line.map(({ at, long, degree }) =>
-        sung('chord', { at: (at + late) % all, long }, pitchAt(scale, degree), {
-          loud: 0.45,
-        }),
-      );
+      return line.flatMap(({ at: from, long, degree }) => {
+        const at = (from + late) % all;
+        const pitch = pitchAt(scale, degree);
+        const isRubbed = line.some(
+          (tone) =>
+            tone.at < at + long &&
+            tone.at + tone.long > at &&
+            rubs(pitchAt(scale, tone.degree) - pitch),
+        );
+        return isRubbed
+          ? []
+          : [sung('chord', { at, long }, pitch, { loud: 0.45 })];
+      });
     }
     case 'shadow': {
       return line.flatMap(({ at, long, degree }) => {

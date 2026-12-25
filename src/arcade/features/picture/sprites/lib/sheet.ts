@@ -8,7 +8,7 @@ import { PLANS } from '../config/plans';
 import type { Eyes, Facing, Growth } from '../model/growth';
 import type { Part } from '../model/parts';
 import { outlined, rastered, shaded, type Shading } from './raster';
-import { type Stroke, traced } from './trace';
+import { type Stroke, traced, wired } from './trace';
 
 /** A thing there are pictures of: `key` is its own among a machine's things, its dice and its place on the sheet. */
 export type Thing = { key: number; figure: Figure; lit: boolean };
@@ -28,6 +28,8 @@ export type Manner = {
   outline: Slot | null;
   /** How far a line drawing may stray from the thing: the more, the plainer. */
   slack: number;
+  /** Whether pictures are the line drawings themselves, where they are large enough to be told from a blot. */
+  isWire: boolean;
 };
 
 /** A machine's pictures of things, each drawn once. */
@@ -41,6 +43,9 @@ export type Sheet = {
 
 /** How many dots each way a thing is before lines are drawn round it. */
 const TRACED = 34;
+
+/** How many dots each way a line drawing needs. */
+const WIRED = 11;
 
 /** Eight ways of looking are as many as an eye of three dots shows. */
 const EIGHTH = HEADINGS / 8;
@@ -76,6 +81,24 @@ export function sheetOf(manner: Manner, rolls: Rolls): Sheet {
   const keyOf = ({ key, lit }: Thing, { step, heading }: Pose): string =>
     `${String(key)}/${String(lit)}/${String(step)}/${String(heading)}`;
 
+  const lined: Sheet['lined'] = (thing, asked) => {
+    const pose = settled(thing, asked);
+    const key = keyOf(thing, pose);
+    const known = drawings.get(key);
+    if (known !== undefined) return known;
+    const drawing = traced(
+      rastered(grown(thing, pose), {
+        wide: TRACED,
+        tall: TRACED,
+        turn: 0,
+        margin: 1,
+      }),
+      manner.slack,
+    );
+    drawings.set(key, drawing);
+    return drawing;
+  };
+
   return {
     facing: ({ figure }) => PLANS[figure].facing,
     drawn: (thing, asked, { wide, tall }) => {
@@ -84,10 +107,16 @@ export function sheetOf(manner: Manner, rolls: Rolls): Sheet {
       const known = pictures.get(key);
       if (known !== undefined) return known;
       const turns = PLANS[thing.figure].facing === 'round';
+      const turn = turns ? (pose.heading / HEADINGS) * 2 * Math.PI : 0;
+      if (manner.isWire && Math.min(wide, tall) >= WIRED) {
+        const wire = wired(lined(thing, pose), { wide, tall }, turn);
+        pictures.set(key, wire);
+        return wire;
+      }
       const plain = rastered(grown(thing, pose), {
         wide,
         tall,
-        turn: turns ? (pose.heading / HEADINGS) * 2 * Math.PI : 0,
+        turn,
         margin: manner.outline === null || Math.min(wide, tall) < 9 ? 0 : 1,
       });
       const lit = shaded(plain, manner.shading);
@@ -96,23 +125,7 @@ export function sheetOf(manner: Manner, rolls: Rolls): Sheet {
       pictures.set(key, picture);
       return picture;
     },
-    lined: (thing, asked) => {
-      const pose = settled(thing, asked);
-      const key = keyOf(thing, pose);
-      const known = drawings.get(key);
-      if (known !== undefined) return known;
-      const drawing = traced(
-        rastered(grown(thing, pose), {
-          wide: TRACED,
-          tall: TRACED,
-          turn: 0,
-          margin: 1,
-        }),
-        manner.slack,
-      );
-      drawings.set(key, drawing);
-      return drawing;
-    },
+    lined,
   };
 }
 

@@ -3,7 +3,7 @@ import type { Design, Kind, KindId } from '@/arcade/entities/game';
 
 import { FIRST, WISHES } from '../config/wishes';
 import { FACE, INK, ROW, ROWS, SKY, SLOT, type Slot } from '../model/inks';
-import type { Rgb } from '../model/rgb';
+import { contrast, lightOf, type Rgb } from '../model/rgb';
 import { apart, type Gun } from './guns';
 
 /** How light it is behind the things: black, a deep colour, or daylight. */
@@ -115,24 +115,53 @@ export function paletteOf(setting: Setting): Palette {
     }
   }
 
+  const isDay = hour === 'day';
+  const daylight = gun(
+    0.86,
+    0.09 * vivid,
+    ground + rolls.among('sky', [180, 40, 110]),
+  );
   const behind = {
     night: gun(0, 0, 0),
     dusk: gun(0.25, 0.09 * vivid, ground + 20),
-    day: gun(0.86, 0.09 * vivid, ground + rolls.among('sky', [180, 40, 110])),
+    // Three guns full on or off have few colours that are as light as day.
+    day: lightOf(daylight) > 0.65 ? daylight : gun(1, 0, 0),
   }[hour];
-  const isDay = hour === 'day';
   const accent = hues.get(0) ?? 100;
+  const box = isDay ? gun(0.98, 0.02, ground) : gun(0, 0, 0);
+  const panel = isDay
+    ? gun(0.94, 0.04, ground)
+    : gun(0.24, 0.08 * vivid, ground);
+  const grounds = [behind, panel, box];
+  /** A colour words can be read in on any ground they are written on: as light as `light`, or as much lighter or darker as it takes. */
+  const written = (
+    light: number,
+    strong: number,
+    hue: number,
+    least: number,
+  ): Rgb => {
+    const step = isDay ? -0.04 : 0.04;
+    for (let at = light; at > 0 && at < 1; at += step) {
+      const colour = gun(at, strong, hue);
+      if (grounds.every((one) => contrast(colour, one) >= least)) return colour;
+    }
+    return isDay ? [0, 0, 0] : [255, 255, 255];
+  };
   Object.assign(colours, {
     [INK.back]: behind,
-    [INK.text]: isDay ? gun(0.2, 0.05, ground) : gun(0.97, 0.02, 100),
-    [INK.dim]: isDay ? gun(0.45, 0.08, ground) : gun(0.68, 0.1, ground),
-    [INK.accent]: gun(isDay ? 0.5 : 0.85, 0.19 * vivid, accent),
-    [INK.other]: gun(isDay ? 0.5 : 0.7, 0.23 * vivid, accent + 180 + gap / 4),
-    [INK.panel]: isDay
-      ? gun(0.94, 0.04, ground)
-      : gun(0.24, 0.08 * vivid, ground),
+    [INK.text]: written(isDay ? 0.2 : 0.97, isDay ? 0.05 : 0.02, ground, 7),
+    [INK.dim]: written(isDay ? 0.45 : 0.68, isDay ? 0.08 : 0.1, ground, 4),
+    [INK.accent]: written(isDay ? 0.5 : 0.85, 0.19 * vivid, accent, 4),
+    [INK.other]: written(
+      isDay ? 0.5 : 0.7,
+      0.23 * vivid,
+      accent + 180 + gap / 4,
+      4,
+    ),
+    [INK.panel]: panel,
     [INK.black]: gun(0, 0, 0),
     [INK.white]: gun(1, 0, 0),
+    [INK.box]: box,
   });
 
   const from = ground + rolls.whole('sky/from', -3, 3) * 20;

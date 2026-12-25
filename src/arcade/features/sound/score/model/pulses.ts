@@ -8,6 +8,7 @@ import {
   type Note,
   type Pace,
   type Passage,
+  struck,
   sung,
 } from './note';
 import { stepsOf } from './rhythm';
@@ -26,6 +27,7 @@ const BEATS = [
 export function heartOf(scale: Scale, rolls: Rolls, since = 0): Passage[] {
   const beats = rolls.among('beats', BEATS);
   const low = foldedInto(scale.tonic, 43);
+  const thumps = rolls.happens('thumps', 0.5);
   return [
     {
       steps: beats.length,
@@ -33,33 +35,36 @@ export function heartOf(scale: Scale, rolls: Rolls, since = 0): Passage[] {
         easy: 0.55 + 0.25 * rolls.share('easy'),
         pressed: 0.13 + 0.05 * rolls.share('pressed'),
       },
-      notes: beats.map((degree, at) =>
-        sung(
-          'bass',
-          { at, long: 0.3 },
-          low + pitchAt(scale, degree) - scale.tonic,
-          { since },
-        ),
-      ),
+      notes: beats.flatMap((degree, at) => {
+        const pitch = low + pitchAt(scale, degree) - scale.tonic;
+        const span = { at, long: 0.3 };
+        return [
+          sung('bass', span, pitch, { since }),
+          // Its octave, for a loudspeaker with nothing to say to the first.
+          sung('chord', span, pitch + 12, { since, loud: 0.8 }),
+          ...(thumps ? [struck(at, 'kick', 0.8, since)] : []),
+        ];
+      }),
     },
   ];
 }
 
-/** One note that wails up and down, now and then from further up. */
+/** One note that wails up and down and takes a breath, now and then from further up. */
 export function sirenOf(scale: Scale, rolls: Rolls): Passage[] {
   const depth = rolls.whole('depth', 3, 7);
   const low = foldedInto(scale.tonic, 55);
   const every = 0.32 + 0.4 * rolls.share('every');
   const over = rolls.among('over', [1, 2, 4]);
+  const breath = rolls.whole('breath', 1, 3);
   return [0, 0, over, 0].map((degree) => ({
-    steps: 4,
+    steps: 4 + breath,
     pace: { easy: every, pressed: every * 0.45 },
     notes: [
       sung(
         'lead',
         { at: 0, long: 4 },
         low + pitchAt(scale, degree) - scale.tonic,
-        { loud: 0.7, wail: { depth, rounds: 4 } },
+        { loud: 0.5, wail: { depth, rounds: 4 } },
       ),
     ],
   }));
@@ -85,7 +90,7 @@ export function phasesOf(
   const [over, under] = rolls.among('lengths', LENGTHS);
   const every = rolls.among('every', [1, 2, 2]);
   const figure = (name: string, length: number) =>
-    Array.from({ length }, (_, n) => rolls.whole(`${name}/${String(n)}`, 0, 4));
+    Array.from({ length }, (_, n) => rolls.whole(`${name}/${String(n)}`, 0, 3));
   const high = figure('high', over);
   const low = figure('low', under);
   const passage = (name: string, rest: 'home' | 'open'): Passage => {
@@ -138,8 +143,7 @@ const SCARES = {
 
 /** What is played while what hunts is scared. */
 export function scareOf(scale: Scale, rolls: Rolls): Passage {
-  const steps =
-    SCARES[rolls.among('scare', ['chirp', 'wobble', 'run', 'climb'] as const)];
+  const steps = rolls.among('scare', Object.values(SCARES));
   const each = 0.065 + 0.025 * rolls.share('each');
   const high = foldedInto(scale.tonic, 66);
   return {

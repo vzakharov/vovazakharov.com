@@ -2,11 +2,14 @@ import type { Rolls } from '@/arcade/shared/rolls';
 
 import type { Rgb } from '../../colour';
 import {
+  type Beam,
+  beamOf,
   type ChipName,
   CHIPS,
   clash,
   type Copper,
   type Develop,
+  type Develops,
   four,
   lamps,
   plain,
@@ -81,12 +84,37 @@ export const phosphorOf = (rolls: Rolls): Tint => {
 const ofFour = (rolls: Rolls): readonly Rgb[] => rolls.among('four', FOURS);
 const paperOf = (rolls: Rolls): Rgb => rolls.among('paper', PAPERS);
 
-/** What becomes of a machine's canvas on its way to the glass. */
-export function developOf({ chip, palette, rolls, view }: Kit): Develop {
-  switch (CHIPS[chip].develops) {
-    case 'beam':
+/** What a tube of lines glows in, where it is one colour. */
+const BEAMS: readonly Rgb[] = [
+  [120, 235, 255],
+  [110, 255, 140],
+  [225, 235, 255],
+  [255, 190, 90],
+];
+
+const beamColour = (rolls: Rolls): Rgb | null =>
+  rolls.happens('beam/one', 0.35) ? rolls.among('beam', BEAMS) : null;
+
+/** What puts a machine's picture on its glass: its canvas, and for a tube of lines what they are drawn with. */
+export function tubeOf(kit: Kit): { develop: Develop; beam: Beam | null } {
+  const { chip, palette, rolls } = kit;
+  const { develops, wide, tall } = CHIPS[chip];
+  if (develops !== 'beam') {
+    return { develop: developOf(kit, develops), beam: null };
+  }
+  const { colours } = palette;
+  const beam = beamOf({ wide, tall, colours, phosphor: beamColour(rolls) });
+  return { develop: beam.develop, beam };
+}
+
+function developOf(
+  { chip, palette, rolls, view }: Kit,
+  develops: Exclude<Develops, 'beam'>,
+): Develop {
+  switch (develops) {
     case 'plain': {
-      const isDark = palette.hour === 'night' && view === 'above';
+      const isDark =
+        palette.hour === 'night' && view === 'above' && chip !== 'early';
       const copper = rolls.weighed<Copper>('copper', [
         ['none', 5],
         ['sky', isDark ? 1.5 : 0],
@@ -109,6 +137,9 @@ export function developOf({ chip, palette, rolls, view }: Kit): Develop {
     case 'lamps': {
       return lamps(palette);
     }
+    default: {
+      throw new TypeError(`Not a way: ${String(develops satisfies never)}`);
+    }
   }
 }
 
@@ -120,6 +151,7 @@ export function glowOf(kit: Kit): Rgb {
     terminal: phosphorOf(rolls).lit,
     lcd: paperOf(rolls),
     led: [255, 70, 30],
+    vector: beamColour(rolls) ?? [150, 200, 255],
     office: ofFour(rolls)[1] ?? BLACK,
   };
   const ground = kit.cast.find(({ kind }) => kind.role === 'ground');

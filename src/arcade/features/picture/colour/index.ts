@@ -4,10 +4,13 @@ export {
   FACE,
   INK,
   inkOf,
+  isBehind,
+  isGround,
   ROW,
   ROWS,
   SKY,
   SLOT,
   type Slot,
+  WRITTEN,
 } from './model/inks';
-export { blend, lightOf, type Rgb } from './model/rgb';
+export { blend, contrast, lightOf, type Rgb } from './model/rgb';

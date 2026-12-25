@@ -84,7 +84,7 @@ export function popsOf({ design }: Kit, marks: readonly Mark[]): Pop[] {
         x,
         y: y - 0.5 - ago * 1.2,
         text: String(points),
-        ink: Math.floor(ago * 12) % 2 === 0 ? INK.white : INK.accent,
+        ink: Math.floor(ago * 12) % 2 === 0 ? INK.text : INK.accent,
       },
     ];
   });
