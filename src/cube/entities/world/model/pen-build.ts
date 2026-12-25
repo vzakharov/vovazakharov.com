@@ -93,7 +93,8 @@ export const PEN_BUILDS: Record<PenKind, Build> = {
     ],
     tip: [
       round(8, 'plastic', always(0xb8_ae_90), [
-        [0.62, 0.62],
+        [0.62, 0.78],
+        [0.622, 0.62],
         [0.7, 0.56],
         [0.84, 0.16],
       ]),
@@ -135,7 +136,8 @@ export const PEN_BUILDS: Record<PenKind, Build> = {
     ],
     tip: [
       round(12, 'plastic', always(0x3a_3a_3e), [
-        [0.64, 0.74],
+        [0.64, 0.92],
+        [0.642, 0.74],
         [0.72, 0.7],
         [0.78, 0.44],
         [0.782, 0.3],
