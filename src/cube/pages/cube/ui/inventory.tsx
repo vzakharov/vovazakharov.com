@@ -20,10 +20,10 @@ import type { MatchOrder } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
 import { laidOut, slotKeyOf } from '../lib/slots';
-import { Biro } from './biro';
 import { Cubles, type CublesDialog } from './cubles-mark';
 import { MatchboxLabel } from './matchbox-label';
 import classes from './matchboxes.module.scss';
+import { PenIcon } from './pen-icon';
 import { Sins, type WithSins } from './sins';
 import { type Jotting, SHEET_KEY } from './use-sheet';
 import type { Carried } from './walk-contract';
@@ -152,7 +152,7 @@ export function Inventory({
                   </Text>
                   <div className={classes['pens']}>
                     {held.pens.map(({ room, ...inked }) => (
-                      <Biro key={room} {...inked} />
+                      <PenIcon key={room} {...inked} />
                     ))}
                   </div>
                 </Group>
