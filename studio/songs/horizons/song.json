@@ -1,0 +1,127 @@
+{
+  "title": "Horizons",
+  "key": "Am",
+  "duration": 168,
+  "pickup": 0.098,
+  "tempo": 488889,
+  "master": 0.54,
+  "markers": [
+    [0.1, "First pick"],
+    [15.74, "Band in"],
+    [29.44, "Fill"],
+    [31.39, "Main riff"],
+    [61.85, "Look beyond"],
+    [66.57, "Keys"],
+    [78.33, "Build"],
+    [81.52, "If you had the chance"],
+    [93.97, "Band returns"],
+    [94.54, "The holes in our hearts"],
+    [110.12, "Too blind to unsee"],
+    [125.26, "Break"],
+    [140.9, "Watching from within"],
+    [159.1, "Tail"]
+  ],
+  "tracks": {
+    "Arpeggio": {
+      "instrument": "HzPick",
+      "effect": "HzGlass",
+      "db": -1,
+      "pan": 0,
+      "color": "459eac",
+      "channel": 0,
+      "live": true,
+      "insert": [0.5, 0.6, 0.56, 0.51]
+    },
+    "Clean chords": {
+      "instrument": "HzPick",
+      "effect": "HzGlass",
+      "db": -6,
+      "pan": -0.08,
+      "color": "5396bc",
+      "channel": 1,
+      "live": true,
+      "insert": [0.5, 0.5, 0.35, 0.57]
+    },
+    "Rhythm": {
+      "instrument": "HzBridge",
+      "effect": "HzIron",
+      "db": -2.9,
+      "pan": 0,
+      "color": "CB7040",
+      "channel": 2,
+      "live": true,
+      "insert": [0.5, 0.55, 0.68, 0.43]
+    },
+    "Lead": {
+      "instrument": "HzNeck",
+      "effect": "HzSolo",
+      "db": -12,
+      "pan": 0.05,
+      "color": "dc9a4f",
+      "channel": 3,
+      "live": true,
+      "insert": [0.5, 0.26, 0.45, 0.69]
+    },
+    "Bass": {
+      "instrument": "HzBass",
+      "effect": "HzBassAmp",
+      "db": 3.05,
+      "pan": 0,
+      "color": "9D74BE",
+      "channel": 4,
+      "live": true
+    },
+    "Drums": {
+      "instrument": "HzKit",
+      "effect": "HzSpace",
+      "db": 2.05,
+      "pan": 0,
+      "color": "C94B64",
+      "channel": 9,
+      "live": false,
+      "insert": [0.5, 0.57, 0.53, 0.31],
+      "controls": [0.4, 0.5, 0.5, 0.5]
+    },
+    "Chimes": {
+      "instrument": "HzKeys",
+      "effect": "HzSpace",
+      "db": -5,
+      "pan": 0.15,
+      "color": "6D97BD",
+      "channel": 5,
+      "live": false,
+      "insert": [0.5, 0.68, 0.86, 0.72]
+    },
+    "Strings": {
+      "instrument": "HzAir",
+      "effect": "HzSpace",
+      "db": -2.85,
+      "pan": 0,
+      "color": "5A9B79",
+      "channel": 6,
+      "live": false,
+      "controls": [0.5, 0.75, 0.49, 0.5]
+    },
+    "Low keys": {
+      "instrument": "HzAir",
+      "effect": "HzSpace",
+      "db": -5,
+      "pan": 0.04,
+      "color": "60a69d",
+      "channel": 7,
+      "live": false,
+      "controls": [0.5, 0.12, 0.6, 0.54]
+    },
+    "Coda": {
+      "instrument": "HzAir",
+      "effect": "HzSpace",
+      "db": -6.3,
+      "pan": 0,
+      "color": "547e70",
+      "channel": 8,
+      "live": false,
+      "controls": [0.5, 0.08, 0.42, 0.52],
+      "insert": [0.5, 0.63, 0.89, 0.76]
+    }
+  }
+}

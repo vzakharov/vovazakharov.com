@@ -1,0 +1,114 @@
+# Studio
+
+[Horizons · Studio 2.1 downloads](https://github.com/vzakharov/vovazakharov.com/releases/tag/horizons-studio-v2.1)
+include a REAPER session, plug-ins, a tracking mix, a listening master, dry
+recordings, printed stems and sheet music. The
+[song notes](songs/horizons/README.md) document the transcription choices and
+engraving.
+
+## Play or record
+
+Open `Studio/Horizons.RPP` after installing the 12 bundles for your platform.
+The MIDI is embedded. The separate type 1 MIDI file carries the same notes,
+clock and markers. Loading both at once will double every part. For playback
+without plug-ins, use the Printed mix project.
+
+| Computer             | Bundle directory   | VST3 location                        |
+| -------------------- | ------------------ | ------------------------------------ |
+| Apple Silicon        | aarch64-macos      | `~/Library/Audio/Plug-Ins/VST3`      |
+| Intel Mac or Rosetta | x86_64-macos       | `~/Library/Audio/Plug-Ins/VST3`      |
+| Linux x86-64         | x86_64-linux       | `~/.vst3`                            |
+| Windows x64          | x86_64-windows-gnu | `C:\Program Files\Common Files\VST3` |
+
+Keep each .vst3 bundle intact. Rescan in REAPER under Preferences → Plug-ins →
+VST. Search the FX browser for Horizons. The builds share class IDs with the
+previous version. Keep a backup of the old bundles if you need the earlier tone.
+Load only one version at a time. Linux x86-64 was tested in REAPER 7.86. The
+Windows and macOS bundles are untested on native hosts. They have no publisher
+signature or Apple notarization. On a Mac the native build below also performs
+local ad hoc signing.
+
+Each folder has a source child and a separate processor on the parent. For
+example, to replace the rhythm part, mute **Rhythm / MIDI**, unmute **Rhythm /
+Live DI**, choose a mono instrument input and arm just that child. Leave
+**Rhythm / HzIron** on. Match the input gain before adjusting the amp, then use
+the folder fader for balance. The same setup works for arpeggio, clean chords,
+lead and bass. The empty vocal track sits outside all folders. The FX chains
+directory contains one reusable parent preset per part.
+
+| Source   | Dry signal                            | Suggested insert                    |
+| -------- | ------------------------------------- | ----------------------------------- |
+| HzPick   | Plucked guitar pickup                 | HzGlass clean amp and modulation    |
+| HzBridge | Rhythm guitar bridge pickup           | HzIron overdrive and stereo cabinet |
+| HzNeck   | Lead pickup                           | HzSolo lead amp and stereo cabinet  |
+| HzBass   | Bass pickup                           | HzBassAmp parallel drive            |
+| HzKit    | Drum heads, shells, wires and cymbals | HzSpace room                        |
+| HzKeys   | Struck resonators                     | HzSpace                             |
+| HzAir    | Sustained oscillator pairs            | HzSpace                             |
+
+All controls use REAPER's own UI. Output is unity at 50%. Tone, touch and
+sustain shape new strikes. The effect controls set gain or decay and room send.
+The pickups produce dual mono. All amp, cabinet and room processing is
+downstream. The instruments accept MIDI note events and velocity. There is no
+album audio, sample library, vocal mask or backing track in the project.
+
+## Build and test
+
+Run these commands from this directory with Python 3.10+ and a C11 compiler. The
+Python session exporter needs only Mido. NumPy, SoundFile and SciPy support the
+print checks and listening master.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python plugins/build.py
+python session.py songs/horizons build/Horizons --alternates
+python -m unittest discover -s tests
+```
+
+The build verifies a pinned [Steinberg C interface](plugins/sdk.py) header using
+SHA-256. It downloads the header on the first build, or reads it from
+`build/sdk/vst3_c_api.h` for offline builds. Keep the
+[Steinberg license](plugins/Steinberg-LICENSE.txt) with redistributed bundles.
+Native builds use `CC` or `cc` with GCC-style flags. For cross builds install
+`ziglang==0.14.1` and pass a target from the table, for example
+`python plugins/build.py aarch64-macos`. The output is under `build/<target>`.
+The VST3 class order in `plugins/catalog.py` is persistent across sessions.
+
+## Reuse the setup for another performance
+
+1. Make a folder with a `song.json` and a `notes/` directory, following
+   [the Horizons settings](songs/horizons/song.json). The exporter accepts
+   fixed-tempo 4/4 with an optional sixteenth-note alignment bar. Tempo is
+   microseconds per quarter, pickup and duration are seconds, and master is a
+   linear gain. Use zero pickup for an immediate start.
+2. Use a unique track name for each lane. Set its source, insert, fader in dB,
+   pan from −1 to +1, RGB color, zero-based MIDI channel and optional live input
+   path (`live`). The four normalized values in `controls` and `insert` follow
+   the plug-in UI order. Each defaults to 0.5.
+3. Put the existing performance for each lane in `notes/<track name>.jsonl`.
+   Each line is a JSON array of start seconds, end seconds, MIDI key and
+   velocity. Times include the lead-in. End a note by the next attack of the
+   same key. Alternate files replace onsets in half-open time ranges.
+4. Run `python session.py songs/<folder> build/<session> --alternates`. The
+   1,920 PPQ MIDI and REAPER exports use the same event list. The session
+   exporter writes no recorded audio. Keep generated files under `build/`.
+
+## Print an existing session
+
+With the bundles installed and scanned, pass the path to the REAPER executable.
+Use a fresh destination. The print script renders the tracking mix and each
+source in isolation. It checks the dry and processed projects against the
+tracking print. Silence, clipping or a failed null check stops the export.
+
+```sh
+python prints.py songs/horizons build/prints --reaper /path/to/reaper
+python master.py build/prints/Horizons-Tracking.wav build/Horizons.wav
+```
+
+Dry recordings are 24-bit FLAC, mono for DI and stereo elsewhere. Their project
+restores the inserts and mixer settings. The stereo printed stems already
+include the master fader and add at unity. Both use 44.1 kHz. The listening WAV
+adds fixed equalization, gain and peak shaping. Use the tracking WAV for
+overdubs.
