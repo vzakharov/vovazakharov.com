@@ -12,7 +12,13 @@ import { piecework } from '../../dsp';
 import { type OutsideMix, SOUND_LAYERS } from '../../outdoors';
 import { air, hum, impulse, ROOM_LEVELS } from '../model/tone';
 import { bufferOf } from './buffer';
-import { followerOf } from './follower';
+import {
+  followerOf,
+  type Outlet,
+  outletOf,
+  type Speaker,
+  type WithContext,
+} from './follower';
 import { type Outdoors, outdoorsOf } from './outdoors';
 
 /** How `play` places its samples; what is left out is full, centred and dry. */
@@ -43,6 +49,10 @@ type Soundscape = CanDispose &
      * making the outside's loops, a little a frame, sounding or not.
      */
     setOutside: (mix: OutsideMix | null, seconds: number) => void;
+    /** What a sound straight in the ear is played into, null while nothing can be heard. */
+    speaker: () => Speaker | null;
+    /** A place in the room for what makes its own sound; null while nothing can be heard. */
+    outlet: () => Outlet | null;
     /** Samples made elsewhere — the voice's — through this room. */
     play: (samples: Float32Array, sampleRate: number, how?: Played) => void;
   };
@@ -63,8 +73,7 @@ type Place = {
   loops: AudioBufferSourceNode[];
 };
 
-type Rig = {
-  context: AudioContext;
+type Rig = WithContext & {
   master: GainNode;
   /** What goes from here goes through the reverb of whichever place is on. */
   sends: GainNode;
@@ -247,8 +256,25 @@ export function createSoundscape(): Soundscape {
   const isHeard = (): boolean =>
     rig?.context.state === 'running' && here !== undefined;
 
+  const follow: Following['follow'] = (strands) => {
+    if (rig?.context.state !== 'running') return null;
+    const { context, master, sends } = rig;
+    return followerOf(context, { out: master, sends }, strands);
+  };
+
   return {
     isHeard,
+    follow,
+    speaker() {
+      if (rig?.context.state !== 'running') return null;
+      const { context, master } = rig;
+      return { context, out: master };
+    },
+    outlet() {
+      if (rig?.context.state !== 'running') return null;
+      const { context, master, sends } = rig;
+      return outletOf(context, { out: master, sends });
+    },
     unlock() {
       if (rig === undefined) {
         if (typeof AudioContext === 'undefined') return;
@@ -316,11 +342,6 @@ export function createSoundscape(): Soundscape {
     },
     play(samples, sampleRate, how = {}) {
       emit(samples, sampleRate, how);
-    },
-    follow(strands) {
-      if (rig?.context.state !== 'running') return null;
-      const { context, master, sends } = rig;
-      return followerOf(context, { out: master, sends }, strands);
     },
     hush(left) {
       if (rig === undefined || rig.toneLeft === left) return;

@@ -19,7 +19,7 @@ import {
 
 /** A kind as a part to be played: what is asked for it, and what would not do. */
 export type Part = {
-  kind: KindId;
+  of: KindId;
   calls: ReadonlyArray<readonly [Trait, number]>;
   /** What it had best look like; none for what may look like anything. */
   figures: readonly Figure[];
@@ -171,7 +171,7 @@ export function partOf(design: Design, kind: KindId, shape: Kind): Part {
     ('count' in aim && 'of' in aim && aim.of === kind) ||
     (aim.want === 'none' && aim.of === kind && !isStrewn);
   return {
-    kind,
+    of: kind,
     isYou,
     isNuisance: ['hazard', 'ground'].includes(shape.role),
     calls: isYou

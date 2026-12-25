@@ -1,66 +1,151 @@
 import type { Glass } from '@/arcade/shared/glass';
 import { rollsOf } from '@/arcade/shared/rolls';
+import type { Found, Slot } from '@/arcade/entities/game';
+import { type Glyphs, paintBoot } from '@/arcade/features/picture';
 
-import type { Machine, Machines, Slot } from './machine';
+import { attracting } from './attract';
+import { holdingOf } from './holding';
+import type { Held, Machine, Machines } from './machine';
+import { playedBy, playedByExpert } from './plays';
+import { searchOn } from './search';
+
+/** How many machines keep their pictures and tunes at hand; any other makes them again. */
+const KEPT = 24;
+
+/** Seconds in which a search is most of the way through, as far as the glass lets on. */
+const SEARCHED_IN = 2.5;
+
+const summonCritic = (): Worker =>
+  new Worker(new URL('critic-worker.ts', import.meta.url), { type: 'module' });
 
 const nothing = (): void => undefined;
 
-/** Bars that roll by the clock in a machine's own colours. */
-function bars({ number }: Slot, seconds: number, glass: Glass): void {
-  const rolls = rollsOf(number);
-  const tints = [0, 1, 2].map((n) => rolls.share(`tint/${String(n)}`));
-  const { wide, tall, pixels } = glass;
-  for (let y = 0; y < tall; y += 1) {
-    const band = Math.floor(y / 16 + seconds * 4) % 8;
-    for (let x = 0; x < wide; x += 1) {
-      const at = (y * wide + x) * 4;
-      const lit = (Math.floor(x / 16) + band) % 8;
-      for (const [n, tint] of tints.entries()) {
-        pixels[at + n] = lit * 32 * (0.25 + 0.75 * tint);
-      }
-      pixels[at + 3] = 255;
-    }
-  }
-}
+/** What a machine is known by. */
+type Tag = {
+  key: string;
+  /** The number its boot is rolled from. */
+  number: string;
+  glyphs: Glyphs | null;
+};
 
-function machineOf(slot: Slot): Machine {
-  return {
-    slot,
-    isReady: () => true,
-    show: (epochMs, glass) => {
-      bars(slot, epochMs / 1000, glass);
-    },
-    marquee: (glass) => {
-      bars(slot, 0, glass);
-    },
-    call: () => nothing,
-    play: () => {
-      let ran = 0;
-      return {
-        frame: (seconds, input, glass) => {
-          ran += input === 0 ? seconds : seconds * 4;
-          bars(slot, ran, glass);
-        },
-        isOver: () => false,
-        dispose: nothing,
-      };
-    },
-  };
-}
+/** What has been found out of a machine: its sentence, and the verdict once there is one. */
+type Known = { text: string; verdict: Held['verdict'] };
+
+type CreateMachines = {
+  /** How many critics look for games at a time. */
+  crew?: number;
+  /** A critic. */
+  summon?: () => Worker;
+  /** The best score whoever is here has had with a sentence's game; null for none. */
+  bestOf?: (text: string) => number | null;
+};
+
+/** `slot`, as it is known among the asks. */
+const keyOf = ({ number, strangeness }: Slot): string =>
+  `${number}/${String(strangeness)}`;
 
 /** Machines for whoever stands them in a room or on a page; one lot is enough for all of them. */
-export function createMachines(): Machines {
+export function createMachines({
+  crew = 2,
+  summon = summonCritic,
+  bestOf = () => null,
+}: CreateMachines = {}): Machines {
   const machines = new Map<string, Machine>();
+  const known = new Map<string, Known>();
+  type Kept = { held: Held; attract: ReturnType<typeof attracting> };
+  const kept = new Map<string, Kept>();
+  let plays = 0;
+
+  const learn = (key: string, found: Found): void => {
+    known.set(key, found);
+    kept.delete(key);
+  };
+  const search = searchOn({ summon, crew, found: learn });
+
+  const made = ({ text, verdict }: Known, glyphs: Glyphs | null): Kept => {
+    const holding = holdingOf(text, glyphs);
+    if (!('game' in holding)) throw new Error(`Says no game: ${text}`);
+    const held = { ...holding, verdict };
+    return { held, attract: attracting(held, () => bestOf(text)) };
+  };
+  /** What `key` holds, made again where it was let go. */
+  const keeping = ({ key, glyphs }: Tag): Kept | null => {
+    const found = known.get(key);
+    if (found === undefined) return null;
+    const mine = kept.get(key) ?? made(found, glyphs);
+    // The one asked for last is the last to go.
+    kept.delete(key);
+    kept.set(key, mine);
+    const [oldest] = kept.keys();
+    if (kept.size > KEPT && oldest !== undefined) kept.delete(oldest);
+    return mine;
+  };
+  const machineOf = (tag: Tag): Machine => {
+    const since = performance.now();
+    const boot = (seconds: number, glass: Glass): void => {
+      const waited = (performance.now() - since) / 1000;
+      const done = 1 - Math.exp(-waited / SEARCHED_IN);
+      const { number, glyphs } = tag;
+      paintBoot({ rolls: rollsOf(number), glyphs, seconds, done }, glass);
+    };
+    const held = (): Held | null => keeping(tag)?.held ?? null;
+    return {
+      held,
+      show: (epochMs, glass) => {
+        const seconds = epochMs / 1000;
+        const mine = keeping(tag);
+        if (mine === null) boot(seconds, glass);
+        else mine.attract(seconds, glass);
+      },
+      marquee: (glass) => {
+        const mine = held();
+        if (mine === null) glass.pixels.fill(0);
+        else mine.picture.marquee(glass);
+      },
+      call: ({ context, out }, epochMs) =>
+        held()?.sound.call(context, out, epochMs / 1000) ?? nothing,
+      play: (heard) => {
+        const mine = held();
+        if (mine === null) return null;
+        plays += 1;
+        const seed = Math.floor(performance.timeOrigin + performance.now());
+        return playedBy(mine, heard, seed + plays);
+      },
+      demo: (heard) => {
+        const mine = held();
+        if (mine === null) return null;
+        return mine.verdict && playedByExpert(mine, heard);
+      },
+    };
+  };
+  const standing = (tag: Tag): Machine => {
+    const machine = machines.get(tag.key) ?? machineOf(tag);
+    machines.set(tag.key, machine);
+    return machine;
+  };
+
   return {
-    at: (slot) => {
-      const key = `${slot.number}/${String(slot.strangeness)}`;
-      const machine = machines.get(key) ?? machineOf(slot);
-      machines.set(key, machine);
-      return machine;
+    at: (slot, glyphs = null) => {
+      const key = keyOf(slot);
+      search.ask({ key, ask: 'find', slot });
+      const { number } = slot;
+      return standing({ key, number, glyphs });
     },
-    prefer: nothing,
+    saying: (text) => {
+      const holding = holdingOf(text, null);
+      if (!('game' in holding)) return holding;
+      const key = holding.text;
+      if (!known.has(key)) known.set(key, { text: key, verdict: null });
+      search.ask({ key, ask: 'judge', text: key });
+      return standing({ key, number: '0', glyphs: null });
+    },
+    prefer: (slots) => {
+      search.prefer(slots.map((slot) => keyOf(slot)));
+    },
     dispose: () => {
+      search.dispose();
       machines.clear();
+      kept.clear();
     },
   };
 }

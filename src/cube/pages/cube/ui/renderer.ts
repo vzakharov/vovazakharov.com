@@ -29,6 +29,7 @@ import { createUniforms, type FlameLit, uniformsOf } from '../lib/uniforms';
 import { createBoardTextures } from './board-textures';
 import { watchLoss } from './device-loss';
 import { FRAME_STAGES, type FrameStage } from './frame-stages';
+import { createGlasses } from './glasses';
 import { outsideOnce } from './outside';
 import { createPortalPass, type PortalPass, type Through } from './portal-pass';
 import { createPrograms, type Preparing, type SourceOf } from './programs';
@@ -120,12 +121,8 @@ export async function createRenderer(
   const format = navigator.gpu.getPreferredCanvasFormat();
   context.configure({ device, format, alphaMode: 'opaque' });
 
-  const {
-    layouts,
-    prepare,
-    outsideLens,
-    of: programOf,
-  } = createPrograms(device, format, sourceOf);
+  const programs = createPrograms(device, format, sourceOf);
+  const { layouts, prepare, outsideLens, of: programOf } = programs;
   const outside = outsideOnce(device, outsideLens);
 
   /** The frame's uniforms, as the lens reads them and as the low pass does. */
@@ -141,6 +138,7 @@ export async function createRenderer(
       device,
       programOf,
       createBoardTextures(device, layouts.board, sampler),
+      createGlasses(device, programs, sampler, onLost),
     );
   const own = stage();
   const bloom = createBloom(device);

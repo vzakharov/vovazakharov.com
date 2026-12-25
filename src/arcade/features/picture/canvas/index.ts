@@ -1,5 +1,5 @@
 export { edgesOf } from './lib/edges';
-export { type Laid, lay, layStretched } from './lib/lay';
+export { inRow, type Laid, lay, layStretched } from './lib/lay';
 export { clamp, mix, modulo, noise, screenAt, speckle } from './lib/noise';
 export {
   type Box,

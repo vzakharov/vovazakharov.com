@@ -53,6 +53,9 @@ function spread(
 /** What colour is behind everything, line by line, where a chip changes it as the beam goes down. */
 export type Copper = 'none' | 'sky' | 'bars';
 
+/** How far up the sky's inks what is behind everything goes: words are read over it. */
+const DIMMEST = 0.45;
+
 /** Every ink its own colour. */
 export function plain({ colours }: Palette, copper: Copper): Develop {
   const table = Uint32Array.from(colours, (colour) => packed(colour));
@@ -60,13 +63,13 @@ export function plain({ colours }: Palette, copper: Copper): Develop {
   const lineAt = (y: number, tall: number, seconds: number): number => {
     if (copper === 'none') return back;
     if (copper === 'sky') {
-      return table[INK.sky + Math.floor((y / tall) * SKY * 0.8)] ?? back;
+      return table[INK.sky + Math.floor((y / tall) * SKY * DIMMEST)] ?? back;
     }
     for (const [n, pace] of [0.7, 0.9, 1.3].entries()) {
       const middle = tall * (0.5 + 0.42 * Math.sin(seconds * pace + n * 2));
       const far = Math.abs(y - middle) / (tall * 0.05);
       if (far < 1) {
-        return table[INK.sky + Math.floor((1 - far) * SKY * 0.7)] ?? back;
+        return table[INK.sky + Math.floor((1 - far) * SKY * DIMMEST)] ?? back;
       }
     }
     return back;
@@ -183,11 +186,22 @@ export type Tint = {
   strips: ReadonlyArray<readonly [number, Rgb]>;
 };
 
+/** Whether a dot of a thing is where one part of it meets another, which only the dark between them tells apart where both are of one colour. */
+function isGap({ dots, wide }: Canvas, ink: number, at: number): boolean {
+  if (ink < ROW.scared * 8 || (ink & 7) !== SLOT.second) return false;
+  const main = (ink & ~7) + SLOT.main;
+  return dots[at - 1] === main || dots[at - wide] === main;
+}
+
 /** Light and no light, what is between being a screen of dots. */
 export function screened(palette: Palette, tint: Tint): Develop {
   const lights = lightsOf(palette);
   const dark = packed(tint.unlit);
   const main = packed(tint.lit);
+  const half = packed(blend(tint.unlit, tint.lit, 0.62));
+  // Where there is no other colour, the player is the light at its strongest.
+  const hot = packed(blend(tint.lit, [255, 255, 255], 0.6));
+  const isTinted = tint.strips.length > 0;
   return (canvas, glass) => {
     let [line, lit] = [-1, main];
     spread(canvas, glass, (ink, x, y) => {
@@ -196,7 +210,11 @@ export function screened(palette: Palette, tint: Tint): Develop {
         const strip = tint.strips.find(([end]) => y < end * canvas.tall);
         lit = strip === undefined ? main : packed(strip[1]);
       }
-      return (lights[ink] ?? 0) > screenAt(x, y) ? lit : dark;
+      // Letters that matter less are less bright: a screen of dots is no letter.
+      if (ink === INK.dim && !isTinted) return half;
+      if (isGap(canvas, ink, y * canvas.wide + x)) return dark;
+      const isLit = (lights[ink] ?? 0) > screenAt(x, y);
+      return isLit ? (ink >> 3 === ROW.kinds && !isTinted ? hot : lit) : dark;
     });
   };
 }
@@ -212,7 +230,7 @@ export function segments(palette: Palette, paper: Rgb, dark: Rgb): Develop {
     return ink < INK.sky && !isBehind(ink);
   });
   const prints = colours.map((colour, ink) => {
-    if (ink === INK.panel) return blend(paper, dark, 0.09);
+    if (ink === INK.panel) return blend(paper, dark, 0.055);
     if (ink >= INK.sky && ink < INK.logo) {
       return blend(paper, colour, 0.28 + 0.2 * (lights[ink] ?? 0));
     }
@@ -228,15 +246,7 @@ export function segments(palette: Palette, paper: Rgb, dark: Rgb): Develop {
     const litAt = (at: number): boolean => isLit[dots[at] ?? 0] === true;
     spread(canvas, glass, (ink, x, y) => {
       const at = y * wide + x;
-      if (isLit[ink] === true) {
-        // A gap runs between two segments of one thing.
-        const isSecond = ink >= ROW.scared * 8 && (ink & 7) === SLOT.second;
-        const beside = dots[at - 1] ?? 0;
-        const above = dots[at - wide] ?? 0;
-        const isMain = (other: number): boolean =>
-          other >> 3 === ink >> 3 && (other & 7) === SLOT.main;
-        if (!isSecond || (!isMain(beside) && !isMain(above))) return segment;
-      }
+      if (isLit[ink] === true && !isGap(canvas, ink, at)) return segment;
       const table = litAt(at - wide * 2 - 1) ? shaded : under;
       return table[ink] ?? 0;
     });
@@ -249,22 +259,32 @@ const LAMP = [
   0.2,
 ];
 
+const RED: Rgb = [255, 44, 24];
+const AMBER: Rgb = [255, 170, 30];
+const GREEN: Rgb = [80, 255, 90];
+
 /** Round lamps with the dark between them, red, amber and green. */
-export function lamps({ colours }: Palette): Develop {
-  const unlit: Rgb = [34, 17, 17];
+export function lamps({ colours, quiet }: Palette): Develop {
+  const unlit: Rgb = [30, 15, 15];
   const table = colours.map((colour, ink) => {
-    const isOff = ink === INK.back || lightOf(colour) < 0.08;
+    const isOff = isBehind(ink) || lightOf(colour) < 0.08;
+    const isYou = ink >> 3 === ROW.kinds;
     const [red, green, blue] = colour;
     const cool = Math.max(green, blue);
     const lit: Rgb =
-      red > 90 && green > 90
-        ? [255, 176, 32]
-        : red >= cool
-          ? [255, 48, 28]
-          : [90, 255, 70];
+      isYou || (green > 90 && red <= 90)
+        ? GREEN
+        : red >= cool && green <= 90
+          ? RED
+          : AMBER;
     const base = isOff
       ? unlit
-      : blend(unlit, lit, clamp(0.35 + lightOf(colour)));
+      : blend(
+          unlit,
+          quiet.includes(ink >> 3) ? AMBER : lit,
+          // What the place is made of glows no more than it has to.
+          quiet.includes(ink >> 3) ? 0.42 : clamp(0.55 + lightOf(colour)),
+        );
     return LAMP.map((share) =>
       packed([
         Math.min(255, Math.round(base[0] * share)),

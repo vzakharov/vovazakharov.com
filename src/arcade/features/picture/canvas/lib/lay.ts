@@ -3,6 +3,10 @@ import type { Box, Canvas, Spot } from '../model/canvas';
 /** What row of inks a picture is laid in, and whether it is turned about. */
 export type Laid = { row?: number; flip?: boolean };
 
+/** An ink of a picture as it is where that is laid in a row: one of a row's own eight becomes this row's, any other stays what it is. */
+export const inRow = (ink: number, row: number): number =>
+  ink < 8 ? ink + row * 8 : ink;
+
 /** Lays `picture` over `canvas`, stretched to fill `box`. */
 export function layStretched(
   canvas: Canvas,
@@ -27,7 +31,7 @@ export function layStretched(
         : Math.floor(((x + 0.5) * picture.wide) / wide);
       const ink =
         picture.dots[taken + (flip ? picture.wide - 1 - across : across)] ?? 0;
-      if (ink !== 0) canvas.dots[into + x] = ink + row * 8;
+      if (ink !== 0) canvas.dots[into + x] = inRow(ink, row);
     }
   }
 }

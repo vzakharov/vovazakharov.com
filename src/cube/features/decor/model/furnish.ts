@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { scaled } from '@/gpu/shared/view';
 
 import { pathHash, roll, type Rolled, rollWith } from '@/dice/shared/roll';
@@ -114,16 +116,29 @@ function along(
   return runs.at(-1)?.[1] ?? null;
 }
 
-/** `made` stood in the room where try `t` puts it, or null where it cannot go. */
+/** How far apart two things of one row stand. */
+const ROW_GAP = 0.008;
+
+/** The wall a thing was stood at, and from where to where along it. */
+type Berth = { side: number; from: number; until: number };
+
+/** One thing where it was stood. */
+type Berthed = Berth & { quads: Quad[] };
+
+/** Which place a thing is tried in: the last of its row's other side, or the draw's own. */
+type Try = { t: number; beside: { of: Berth; isAfter: boolean } | null };
+
+/** `made` stood in the room where `at` puts it, or null where it cannot go. */
 function stood(
   { closed }: Setting,
   { quads, off }: Made,
   cornered: boolean,
-  spot: ReturnType<Draw['spot']['at']>,
-  t: number,
-): Quad[] | null {
+  { spot }: Draw,
+  { t, beside }: Try,
+): Berthed | null {
+  const { side: sided, along: share, end } = spot.at({ t });
   const sides = closed.flatMap((isClosed, side) => (isClosed ? [side] : []));
-  const side = sides[Math.floor(spot.side * sides.length)];
+  const side = beside?.of.side ?? sides[Math.floor(sided * sides.length)];
   if (side === undefined) return null;
   // Along the east wall southwards, the north side is behind and the south
   // ahead; every other wall is that one turned.
@@ -152,27 +167,83 @@ function stood(
           ] as const,
         ]
   ).filter(([first, last]) => first <= last);
-  const ends = [
-    ...(shut(3) ? [runs.at(0)?.[0]] : []),
-    ...(shut(1) ? [runs.at(-1)?.[1]] : []),
-  ];
-  const corner = ends[Math.floor(spot.end * ends.length)];
-  const start =
-    cornered && t < 2 && corner !== undefined
+  const placeBeside = (): number | null => {
+    if (beside === null) return null;
+    const { of, isAfter } = beside;
+    const at = isAfter ? of.until + ROW_GAP : of.from - ROW_GAP - wide;
+    return runs.some(([first, last]) => first <= at && at <= last) ? at : null;
+  };
+  const placeDrawn = (): number | null => {
+    const ends = [
+      ...(shut(3) ? [runs.at(0)?.[0]] : []),
+      ...(shut(1) ? [runs.at(-1)?.[1]] : []),
+    ];
+    const corner = ends[Math.floor(end * ends.length)];
+    return cornered && t < 2 && corner !== undefined
       ? corner
-      : along(runs, spot.along);
+      : along(runs, share);
+  };
+  const start = beside === null ? placeDrawn() : placeBeside();
   if (start === null) return null;
   const about = spun(side, 0.5);
-  return carriedQuads(
-    quads,
-    ([x, y, z]) =>
-      about([
-        1 - WALL_HALF - off - (z - own.least[2]),
-        y,
-        start + (x - own.least[0]),
-      ]),
-    ([x, y, z]) => spun(side, 0)([-z, y, x]),
-  );
+  return {
+    side,
+    from: start,
+    until: start + wide,
+    quads: carriedQuads(
+      quads,
+      ([x, y, z]) =>
+        about([
+          1 - WALL_HALF - off - (z - own.least[2]),
+          y,
+          start + (x - own.least[0]),
+        ]),
+      ([x, y, z]) => spun(side, 0)([-z, y, x]),
+    ),
+  };
+}
+
+/** The places a thing is tried in, those beside `last` of its row first. */
+const triesAfter = (last: Berth | null): Try[] => [
+  ...(last === null
+    ? []
+    : [true, false].map((isAfter) => ({
+        t: 0,
+        beside: { of: last, isAfter },
+      }))),
+  ...Array.from({ length: TRIES }, (_, t) => ({ t, beside: null })),
+];
+
+/** A room being stood: its zones to keep clear, and what each thing in it takes up. */
+type Filling = {
+  setting: Setting;
+  zones: readonly Bounds[];
+  taken: readonly Bounds[];
+};
+
+/** `made` in the first of its places that is free, or null where none is. */
+function settled(
+  { setting, zones, taken }: Filling,
+  made: Made,
+  recipe: Recipe,
+  draw: Draw,
+  last: Berth | null,
+): Berthed | null {
+  for (const at of triesAfter(last)) {
+    const placed = stood(setting, made, recipe.cornered === true, draw, at);
+    if (placed === null) continue;
+    const bounds = boundsOf(placed.quads);
+    if (
+      within(bounds, INSIDE) &&
+      placed.quads.every((quad) => isClear(boundsOf([quad]), zones)) &&
+      !taken.some(
+        (other) => overlap(bounds, other, APART) || crowds(bounds, other),
+      )
+    ) {
+      return placed;
+    }
+  }
+  return null;
 }
 
 /**
@@ -212,48 +283,68 @@ export const standingParts = (
       })),
     }));
 
+/** A thing where it was stood, in its room's frame. */
+export type Stood = { thing: Thing; quads: Quad[] };
+
 /** `furnish`'s room as each thing was stood, by name. */
 export function stoodIn(
   setting: Setting,
   decor: readonly Furnishing[],
-): Array<{ thing: Thing; quads: Quad[] }> {
+): Stood[] {
   const rolled = rollWith(Decor, pathHash(String(setting.grain)));
   const zones = clearZones(setting);
   const taken: Bounds[] = [];
-  const room: Array<{ thing: Thing; quads: Quad[] }> = [];
+  const room: Stood[] = [];
   let quads = 0;
   for (const { thing, perRoom } of decor) {
     const recipe = RECIPES[thing];
     const draws = rolled.thing.at(thing);
     const count = Math.floor(perRoom) + (draws.extra < perRoom % 1 ? 1 : 0);
+    let last: Berth | null = null;
     for (let i = 0; i < count; i += 1) {
       const draw = draws.item.at({ i });
       const made = make(setting, recipe, draw);
       if (quads + made.quads.length > MOST_QUADS.room) continue;
-      for (let t = 0; t < TRIES; t += 1) {
-        const placed = stood(
-          setting,
-          made,
-          recipe.cornered === true,
-          draw.spot.at({ t }),
-          t,
-        );
-        if (placed === null) continue;
-        const bounds = boundsOf(placed);
-        if (
-          within(bounds, INSIDE) &&
-          placed.every((quad) => isClear(boundsOf([quad]), zones)) &&
-          !taken.some(
-            (other) => overlap(bounds, other, APART) || crowds(bounds, other),
-          )
-        ) {
-          taken.push(bounds);
-          room.push({ thing, quads: placed });
-          quads += placed.length;
-          break;
-        }
-      }
+      const placed: Berthed | null = settled(
+        { setting, zones, taken },
+        made,
+        recipe,
+        draw,
+        recipe.rowed === true ? last : null,
+      );
+      if (placed === null) continue;
+      last = placed;
+      const { quads: own } = placed;
+      taken.push(boundsOf(own));
+      room.push({ thing, quads: own });
+      quads += own.length;
     }
   }
   return room;
+}
+
+/**
+ * One `thing` more in `setting`'s room, for a share of `chance` of the rooms,
+ * clear of all that is `taken` there: null in the rest, and where it has no
+ * place. It moves nothing `stoodIn` stands.
+ */
+export function stoodBesides(
+  setting: Setting,
+  thing: Thing,
+  chance: number,
+  taken: readonly Bounds[],
+): Stood | null {
+  const rolled = rollWith(Decor, pathHash(String(setting.grain)));
+  const draws = rolled.thing.at(thing);
+  if (draws.extra >= chance) return null;
+  const recipe = RECIPES[thing];
+  const draw = draws.item.at({ i: 0 });
+  const placed = settled(
+    { setting, zones: clearZones(setting), taken },
+    make(setting, recipe, draw),
+    recipe,
+    draw,
+    null,
+  );
+  return placed === null ? null : { thing, ...pick(placed, 'quads') };
 }

@@ -44,11 +44,14 @@ export type Verdict = {
   novices: number;
 };
 
+/** The seed the critic plays from, which its best play is shown again from. */
+export const CRITIC_SEED = 11;
+
 /** How long a round is watched at most, whatever it says itself. */
 const LONGEST = 130 * TICKS;
 
 /** The shortest round that is a game: whoever sees what is coming is quick. */
-const SHORTEST = 4 * TICKS;
+export const SHORTEST = 4 * TICKS;
 
 /** How many rounds a beginner is given to show how hard it is. */
 export const NOVICES = 4;

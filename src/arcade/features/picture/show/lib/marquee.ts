@@ -65,7 +65,7 @@ export function marqueeOf(own: Kit): (glass: Glass) => void {
       depth: Math.max(3, lettering.depth),
     });
     lay(canvas, logo, { x: margin, y: (tall - span.tall) >> 1 });
-    const edge = rolls.among('edge', [INK.gleam, INK.side, INK.accent]);
+    const edge = rolls.among('edge', [INK.white, INK.side, INK.accent]);
     fill(canvas, { x: 0, y: 0, wide, tall: 2 }, edge);
     fill(canvas, { x: 0, y: tall - 2, wide, tall: 2 }, edge);
     plain(palette, 'none')(canvas, glass, 0);

@@ -5,10 +5,11 @@ import { CHIPS } from '../../hardware';
 import { type Fixed, kitOf, type Machine } from '../../kit';
 import type { Scene } from '../../scene';
 import {
-  drawCard,
+  cardOf,
   drawFigures,
   drawOver,
   drawScores,
+  drawStatus,
   titleOf,
 } from '../../screens';
 import { painterOf, shownOf } from '../../views';
@@ -21,6 +22,8 @@ export type Picture = {
   paint: (scene: Scene, glass: Glass) => void;
   /** Paints the lit panel over the machine: its name as a sign. Its glass is wide and low, e.g. 320×80. */
   marquee: (glass: Glass) => void;
+  /** How many pages the card has: they come by turns, `PAGE_STANDS` seconds each. */
+  cardPages: number;
 };
 
 /** `value` once it is first wanted, and the same from then on. */
@@ -40,6 +43,7 @@ export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
   const { develop, beam } = tubeOf(kit);
   const title = once(() => titleOf(kit));
   const painter = once(() => painterOf(kit, beam));
+  const card = once(() => cardOf(kit));
   const marquee = once(() => marqueeOf(kit));
   return {
     paint: (scene, glass) => {
@@ -50,7 +54,7 @@ export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
           break;
         }
         case 'card': {
-          drawCard(canvas, kit, scene.kin, scene.seconds);
+          card().draw(canvas, scene.kin, scene.seconds);
           break;
         }
         case 'scores': {
@@ -60,7 +64,9 @@ export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
         case 'game': {
           const shown = shownOf(kit, scene);
           painter()(canvas, shown);
-          drawFigures(canvas, kit, shown);
+          if (kit.layout.arrangement === 'letters') {
+            drawStatus(canvas, kit, shown);
+          } else drawFigures(canvas, kit, shown);
           if (scene.over !== null) {
             drawOver(canvas, kit, scene.over, scene.seconds);
           }
@@ -71,6 +77,9 @@ export function pictureOf(machine: Machine, fixed?: Fixed): Picture {
     },
     marquee: (glass) => {
       marquee()(glass);
+    },
+    get cardPages() {
+      return card().pages;
     },
   };
 }

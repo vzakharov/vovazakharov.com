@@ -4,10 +4,12 @@ import { AIMS, type LinkGene, PERILS, TWISTS } from '../config/genes';
 import { linksFor, startOn } from './compile';
 import { settingsOf } from './finish';
 import { complete, type Said } from './invent';
-import type { Part } from './sentence';
+import type { Part, PARTS } from './sentence';
 
 /** What each part of a sentence could say, the rest of it standing as it is. */
-export type Options = Readonly<Record<Part, readonly string[]>>;
+export type Options = {
+  readonly [P in Part]: ReadonlyArray<(typeof PARTS)[P][number]>;
+};
 
 /** The links that could stand last in `chain`, or next where something more has to. */
 function lastLinks(
@@ -35,9 +37,9 @@ export function optionsFor(said: Said, rolls: Rolls): Options {
     as: [],
     in: [],
   };
-  const { aim, control } = said;
+  const { aim, chain, perils, twists, control } = said;
   if (aim === null) return none;
-  const by = lastLinks(aim, said.chain ?? [], rolls);
+  const by = lastLinks(aim, chain ?? [], rolls);
   const whole = complete(
     { ...said, perils: [], twists: [], control: null, plan: null },
     rolls,
@@ -46,9 +48,9 @@ export function optionsFor(said: Said, rolls: Rolls): Options {
   const { draft, link, peril, twist, isFitting } = startOn(aim, rolls, 1);
   for (const gene of whole.chain) link(gene);
   const against = PERILS.filter((gene) => isFitting.peril(gene));
-  for (const gene of said.perils ?? []) peril(gene);
+  for (const gene of perils ?? []) peril(gene);
   const odd = TWISTS.filter((gene) => isFitting.twist(gene));
-  for (const gene of said.twists ?? []) twist(gene);
+  for (const gene of twists ?? []) twist(gene);
   const settings = settingsOf(draft);
   return {
     aim: AIMS,

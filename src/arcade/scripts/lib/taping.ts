@@ -1,7 +1,6 @@
 /** A machine's sound put on a tape: nothing here is heard, and all of it can be measured. */
 import type { SampleRated, Timed } from '@/kernel/shared/typings';
 
-import { blankGlass } from '@/arcade/shared/glass';
 import {
   begin,
   gameOf,
@@ -31,6 +30,7 @@ const UNSEEN: Picture = {
   marquee: () => {
     // Nor from the street.
   },
+  cardPages: 1,
 };
 
 /** A beginner at the machine from the coin on, and another coin after each last life. */
@@ -65,12 +65,11 @@ export function playTaped(
         },
       },
       seed,
-      says: { won: '', lost: '' },
+      says: { won: () => '', lost: '' },
     });
     return { moves, session };
   };
 
-  const glass = blankGlass();
   let { moves, session } = begun();
   for (let at = 0; at < seconds - TAIL; at += FRAME) {
     tape.wind(at);
@@ -79,10 +78,9 @@ export function playTaped(
       ({ moves, session } = begun());
     }
     const played = moves;
-    session.frame(
+    session.run(
       FRAME,
       (tick) => played[Math.floor(tick / every) % played.length] ?? 0,
-      glass,
     );
   }
   session.dispose();

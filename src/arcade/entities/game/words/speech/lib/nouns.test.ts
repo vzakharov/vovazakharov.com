@@ -6,7 +6,9 @@ import { pluralOf, withArticle } from './nouns';
 describe('pluralOf', () => {
   it('knows the regular ones by their last letters', () => {
     assert.deepEqual(
-      ['MOTH', 'BUS', 'BEACH', 'PONY', 'KEY', 'CUP OF TEA'].map(pluralOf),
+      ['MOTH', 'BUS', 'BEACH', 'PONY', 'KEY', 'CUP OF TEA'].map((one) =>
+        pluralOf(one),
+      ),
       ['MOTHS', 'BUSES', 'BEACHES', 'PONIES', 'KEYS', 'CUPS OF TEA'],
     );
   });
@@ -14,10 +16,9 @@ describe('pluralOf', () => {
 
 describe('withArticle', () => {
   it('goes by how a word begins', () => {
-    assert.deepEqual(['MOTH', 'EGG', 'UMBRELLA'].map(withArticle), [
-      'A MOTH',
-      'AN EGG',
-      'AN UMBRELLA',
-    ]);
+    assert.deepEqual(
+      ['MOTH', 'EGG', 'UMBRELLA'].map((one) => withArticle(one)),
+      ['A MOTH', 'AN EGG', 'AN UMBRELLA'],
+    );
   });
 });

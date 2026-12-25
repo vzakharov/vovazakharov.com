@@ -2,6 +2,7 @@ import type { Held, Signed, SignKind } from '@/cube/entities/world';
 import type { MatchOrder, Pressing, Said } from '@/cube/features/player';
 
 import type { MatchesPrompt } from '../lib/matches-prompt';
+import type { Leaving } from './arcade-seat';
 import type { CubeScene } from './cube-scene-contract';
 import type { PillPrompt } from './pill-prompt';
 import type { WithHeld } from './use-inventory';
@@ -12,14 +13,24 @@ import type { Deathly } from './walk-death';
  * What a press of the hand does where the body stands, a sign aside, what
  * the body has just found there, or the key that runs.
  */
-export type Way = 'wake' | 'climb' | 'gone' | 'run' | 'answer' | 'hang-up';
+export type Way =
+  | 'wake'
+  | 'climb'
+  | 'gone'
+  | 'run'
+  | 'answer'
+  | 'hang-up'
+  | 'play'
+  | 'leave';
 
 /**
  * The scene walked, which a button on screen can answer a question and
- * do as a key does in, and the page order a matchbox in.
+ * do as a key does in, and the page order a matchbox in; at an arcade machine,
+ * whose stick and button may be on screen, it can be left.
  */
 export type Walk = CubeScene &
-  Pressing & {
+  Pressing &
+  Leaving & {
     answer: (said: Said) => void;
     order: (order: MatchOrder) => void;
   };

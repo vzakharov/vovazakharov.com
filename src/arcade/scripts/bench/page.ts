@@ -7,7 +7,7 @@ import {
   spell,
   type Verdict,
 } from '@/arcade/entities/game';
-import { type Session, sessionOf } from '@/arcade/widgets/machine';
+import { sessionOf } from '@/arcade/widgets/machine';
 import { blankGlass, type Glass } from '@/arcade/shared/glass';
 
 import { type Answer, type Ask, CRITIC_SEED } from './asks';
@@ -36,7 +36,7 @@ const hands = handsOn(at('stick'), at('press'));
 
 let cabinet: Cabinet | null = null;
 let verdict: Verdict | null = null;
-let session: Session | null = null;
+let session: ReturnType<typeof sessionOf> | null = null;
 let isDemo = false;
 let shownFor = 0;
 let isMute = recall('mute', false);
@@ -216,7 +216,7 @@ function start(asDemo: boolean): void {
     picture,
     voice,
     seed: asDemo ? CRITIC_SEED : 1 + Math.floor(performance.now()),
-    says: words,
+    says: { won: () => words.won, lost: words.lost },
   });
   if (asDemo) return;
   glassAt.focus({ preventScroll: true });
@@ -280,11 +280,11 @@ function frame(now: number): void {
     } else {
       const { design } = cabinet;
       const moves = verdict?.moves ?? [];
-      session.frame(
-        gone,
+      session.run(
+        Math.min(0.2, gone),
         isDemo ? (tick) => moves[Math.floor(tick / moveOf(design))] ?? 0 : held,
-        glass,
       );
+      session.paint(glass);
       const isDemoDone = isDemo && session.standing().status !== 'playing';
       if (session.isOver() || (isDemoDone && (shownFor += gone) > 2.2)) {
         silence();

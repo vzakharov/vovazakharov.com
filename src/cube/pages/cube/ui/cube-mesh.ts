@@ -49,13 +49,14 @@ import {
   type WithLots,
   withOpen,
 } from '@/cube/entities/world';
-import { type Cctv, cctvsIn, furnish, lyingIn } from '@/cube/features/decor';
+import { type Cctv, cctvsIn, equipped, lyingIn } from '@/cube/features/decor';
 import type { NearPortals } from '@/cube/features/happenings';
 import { labelOf } from '@/cube/features/player';
 
 import { FAR } from '../lib/camera';
 import { pack, type RoomLook, type Scenery } from '../lib/mesh';
 import { roomLooks } from '../lib/room-look';
+import { standingIn, type StandingMachine } from '../lib/standing-machines';
 import type { Rooms } from '../lib/watching';
 import { plantedWelcome } from '../lib/welcome';
 import type { Boards } from './board-textures';
@@ -104,8 +105,8 @@ export type RoomsInView = { rooms: Rooms };
  * lying in the rooms not `emptied`, its boards, `stood`, a frame's moving quads
  * where the view has their rooms, `leaf`, the leaf of the door it was built
  * open as a frame's `door` swings it, `plaques`, those hanging at an instant,
- * the settings of the rooms whose happenings it shows, and the cameras hung in
- * them.
+ * the settings of the rooms whose happenings it shows, and the cameras hung and
+ * the arcade machines standing in them.
  */
 export type Mesh = RoomsInView &
   KnownOfRooms & {
@@ -116,6 +117,7 @@ export type Mesh = RoomsInView &
     plaques: (epochMs: number) => Plaques;
     settings: readonly Setting[];
     cctvs: readonly Cctv[];
+    machines: readonly StandingMachine[];
   };
 
 /** Drawn from a mesh. */
@@ -229,11 +231,12 @@ export async function build(
   const settings = [...full.near, ...full.below].map((room) =>
     settingOf(walls, rolledTraits, room, holeOf(room)),
   );
-  const things = settings.flatMap((setting) =>
-    inPlace(
-      furnish(setting, themeOf(setting.room.n).decor),
-      placed(pose, setting.room),
-    ),
+  const stands = settings.map((setting) => ({
+    setting,
+    ...equipped(setting, themeOf(setting.room.n).decor),
+  }));
+  const things = stands.flatMap(({ setting, quads }) =>
+    inPlace(quads, placed(pose, setting.room)),
   );
   const welcome = await plantedWelcome();
   const finds = new Map(
@@ -290,6 +293,9 @@ export async function build(
     lyingIn: (room) => finds.get(roomKey(room)) ?? null,
     settingOf: (room) => known.get(roomKey(room)) ?? null,
     settings,
+    machines: stands.flatMap(({ setting, cabinets }) =>
+      standingIn(setting, cabinets, pose, lookOf),
+    ),
     cctvs: cctvsIn(walls, lots, full.near),
     rooms: new Map(
       [...full.near, ...full.below, ...full.above].map((room) => [

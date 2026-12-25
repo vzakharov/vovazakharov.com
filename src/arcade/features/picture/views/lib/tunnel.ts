@@ -102,13 +102,13 @@ export const tunnelGazeOf = (kit: Kit): Gaze =>
 
 /** Round the inside of a well, whose far end is the top of the board; it turns so that the player is always at its foot. */
 export function tunnelOf(kit: Kit): Painter {
-  const { design, layout, rolls } = kit;
+  const { design, layout } = kit;
   const { field } = layout;
   const { wide, tall } = design.board;
   const well = wellIn(field, tall);
   const gaze = gazeBy(kit, well);
   const { rounds, downs } = wallOf(field, well);
-  const floor = floorOf(rolls);
+  const floor = floorOf(kit);
   const backdrop = backdropOf(kit, false);
   return (canvas, shown) => {
     const { scene, actors } = shown;

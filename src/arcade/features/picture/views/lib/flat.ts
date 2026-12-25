@@ -21,7 +21,8 @@ import {
   type Shown,
   tailOf,
 } from './actors';
-import { popsOf, sparksOf } from './sparks';
+import { gleamOf, layGleam, writeOver } from './cues';
+import { sparksOf } from './sparks';
 
 /** A board laid flat on a canvas: where its first cell is, how large each is, and what may be drawn on. */
 export type Flat = { origin: Spot; cell: Span; field: Box };
@@ -125,8 +126,12 @@ export function layTiles(
   eachCell(kit, scene, flat, (column, row, { x, y }) => {
     const tile = tileAt(kit, scene, column, row, flat.cell);
     if (tile === null) return;
-    const { picture, at, row: inks } = tile;
+    const { picture, member, at, row: inks } = tile;
     lay(canvas, picture, { x: x + at.x, y: y + at.y }, { row: inks });
+    const gleam = gleamOf(member, { x: column, y: row }, scene.seconds);
+    if (gleam === null) return;
+    const [right, top] = [flat.cell.wide * 0.75, flat.cell.tall * 0.25];
+    layGleam(canvas, { x: x + right, y: y + top }, right / 2, gleam);
   });
 }
 
@@ -217,23 +222,37 @@ export function darken(
 export function layBodies(
   canvas: Canvas,
   kit: Kit,
-  { scene, actors }: Shown,
+  shown: Shown,
   flat: Flat,
 ): void {
+  const { scene, actors } = shown;
   const { origin, cell } = flat;
   const place = ({ x, y }: Spot): Spot => ({
     x: origin.x + x * cell.wide,
     y: origin.y + y * cell.tall,
   });
-  if (kit.design.laws.tail > 0) layTail(canvas, kit, scene, flat);
+  const { laws } = kit.design;
+  const isSide = laws.pull === 'down' && laws.turns === 0;
+  if (laws.tail > 0) layTail(canvas, kit, scene, flat);
   for (const actor of actors) {
     if (actor.isHidden) continue;
     const picture = pictureOfActor(kit, actor, cell);
     const { row, flip, nth } = actor;
+    const gleam = gleamOf(actor.member, actor, scene.seconds);
     eachPlace(kit, scene, actor, (spot) => {
       const { x, y } = place(spot);
-      const corner = { x: x - picture.wide / 2, y: y - picture.tall / 2 };
+      const corner = {
+        x: x - picture.wide / 2,
+        // Where things fall it stands with its foot where the body's is.
+        y: isSide
+          ? y + actor.member.foot * cell.tall - picture.tall
+          : y - picture.tall / 2,
+      };
       lay(canvas, picture, corner, { row, flip });
+      if (gleam !== null) {
+        const at = { x: x + picture.wide / 4, y: corner.y + picture.tall / 4 };
+        layGleam(canvas, at, picture.wide * 0.3, gleam);
+      }
       if (nth !== null) {
         kit.font.write(
           canvas,
@@ -250,11 +269,5 @@ export function layBodies(
     const tall = Math.max(1, Math.round(spark.size * cell.tall));
     fill(canvas, { x: x - wide / 2, y: y - tall / 2, wide, tall }, spark.ink);
   }
-  for (const pop of popsOf(kit, scene.marks)) {
-    kit.font.write(canvas, pop.text, place(pop), {
-      ink: pop.ink,
-      align: 'middle',
-      shadow: INK.box,
-    });
-  }
+  writeOver(canvas, kit, shown, place);
 }

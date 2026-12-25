@@ -6,8 +6,8 @@ import { type ChipName, CHIPS } from '../../hardware';
 import type { Font } from '../../type';
 import type { View } from './choose';
 
-/** Where the figures stand about the board: above and below, all above, or beside it. */
-type Arrangement = 'bars' | 'top' | 'left' | 'right';
+/** Where the figures stand about the board: above and below, all above, beside it, or in letters beside it. */
+type Arrangement = 'bars' | 'top' | 'left' | 'right' | 'letters';
 
 /** How a glass is shared out between a board and its figures. */
 export type Layout = {
@@ -31,14 +31,38 @@ type Parts = {
   rolls: Rolls;
 };
 
+/** The least room there is beside a board of letters, in letters. */
+const LETTERED = 13;
+
+/** A glass that holds nothing but letters: the board one to a cell, and as many beside it as there is room for. */
+function letteredOf(board: Span, font: Font, { wide, tall }: Span): Layout {
+  const room = wide - LETTERED * font.pitch - 14;
+  const cell = {
+    wide: Math.min(10, Math.floor(room / board.wide)),
+    tall: Math.min(13, Math.floor((tall - 12) / board.tall)),
+  };
+  const field = { x: 0, y: 0, wide: board.wide * cell.wide + 12, tall };
+  const from = field.wide + 4;
+  return {
+    arrangement: 'letters',
+    field,
+    cell,
+    strips: [{ x: from, y: 0, wide: wide - from, tall }],
+  };
+}
+
 /** The parts of a machine's glass, the board on it whole and as large as there is room for where the view shows it so. */
 export function layoutOf({ design, chip, view, font, rolls }: Parts): Layout {
   const { wide, tall } = CHIPS[chip];
   const { board } = design;
+  if (chip === 'terminal' && view === 'above') {
+    return letteredOf(board, font, { wide, tall });
+  }
   const fits = view === 'above';
   // How many times as wide as tall a dot is.
   const stretch = (320 / wide) * (tall / 240);
-  const line = font.leading + (tall < 240 ? 0 : 1);
+  // The fewest lamps there are cannot spare one more between a letter and the board.
+  const line = tall < 100 ? font.tall + 1 : font.leading + Number(tall === 240);
   const column = COLUMN * font.pitch + 6;
   const shares: ReadonlyArray<readonly [Arrangement, Box, readonly Box[]]> = [
     [
@@ -75,14 +99,11 @@ export function layoutOf({ design, chip, view, font, rolls }: Parts): Layout {
     const isAside = arrangement === 'left' || arrangement === 'right';
     if (isAside && (isTiny || !fits)) return false;
     if (isTiny && arrangement === 'bars') return false;
-    return !fits || cellIn(field) >= most * (isAside ? 0.82 : 0.99);
+    return !fits || cellIn(field) >= most * 0.99;
   });
   const [arrangement, field, strips] = rolls.weighed(
     'layout',
-    (near.length > 0 ? near : shares.slice(1, 2)).map((one) => [
-      one,
-      one[0] === 'left' || one[0] === 'right' ? 0.5 : 1,
-    ]),
+    (near.length > 0 ? near : shares.slice(1, 2)).map((one) => [one, 1]),
   );
   const side = Math.max(2, cellIn(field));
   return {

@@ -12,6 +12,8 @@ import type COPY from '../config/messages/en.json';
 import type { MatchesPrompt } from '../lib/matches-prompt';
 import { PLAY_QUERY } from '../lib/play';
 import { AccountDialog, type AccountWorded } from './account-dialog';
+import { ArcadeTouch } from './arcade-touch';
+import { CornerButtons } from './corner-buttons';
 import classes from './cube.module.scss';
 import { onEscape } from './escape';
 import { FrameRate } from './frame-rate';
@@ -265,6 +267,8 @@ export function CubeCanvas({
   if (missing) return <p className={classes['notice']}>{unsupported}</p>;
   /** Whether the hands are the player's to use, with nothing over the walk. */
   const isPlaying = free && !paused && !inventoryOpen;
+  /** Whether the player is at an arcade machine, which no map then covers. */
+  const isSeated = way === 'leave';
   const boxes = inventory.held?.matchboxes ?? [];
   const hints = hintsWorded(touch, hintsCopy);
   /** Whether what was paid is told over the walk: seen, indoors and with no menu on it. */
@@ -297,18 +301,12 @@ export function CubeCanvas({
         </p>
       )}
       {touch && free && !paused && (
-        <div className={classes['corner']}>
-          <button type="button" className={classes['menu']} onClick={onMenu}>
-            {tapped.menu}
-          </button>
-          <button
-            type="button"
-            className={classes['menu']}
-            onClick={openOwnInventory}
-          >
-            {inventoryCopy.title}
-          </button>
-        </div>
+        <CornerButtons
+          buttons={[
+            { label: tapped.menu, onPress: onMenu },
+            { label: inventoryCopy.title, onPress: openOwnInventory },
+          ]}
+        />
       )}
       <FrameRate {...{ passTimes, timing }} />
       <ToldLine
@@ -318,24 +316,30 @@ export function CubeCanvas({
         onThanked={world.thanked}
       />
       {isRead && <SpentLine {...pick(offerCopy, 'cubles')} told={toldCopy} />}
-      <Atlas {...{ here, lots, touch }} copy={hints.atlas} onWhole={lower}>
-        {isPlaying && (
-          <MatchCount {...{ boxes, out }} copy={inventoryCopy.matchbox} />
-        )}
-        {touch && isPlaying && out !== null && (
-          <HandButtons
-            copy={tapped.hands}
-            onPress={(what) => {
-              sceneRef.current?.press(what);
-            }}
-          />
-        )}
-      </Atlas>
+      {!isSeated && (
+        <Atlas {...{ here, lots, touch }} copy={hints.atlas} onWhole={lower}>
+          {isPlaying && (
+            <MatchCount {...{ boxes, out }} copy={inventoryCopy.matchbox} />
+          )}
+          {touch && isPlaying && out !== null && (
+            <HandButtons
+              copy={tapped.hands}
+              onPress={(what) => {
+                sceneRef.current?.press(what);
+              }}
+            />
+          )}
+        </Atlas>
+      )}
+      {isSeated && touch && (
+        <ArcadeTouch copy={tapped.arcade} sitting={sceneRef} />
+      )}
       <Hint
         prompt={offer === null && !inventoryOpen ? matches : null}
         isTaxRead={isRead && offer === null && !inventoryOpen}
         onBack={goOn}
-        {...{ pill, isHandsUp }}
+        {...{ pill }}
+        isHandsUp={isHandsUp || isSeated}
         copy={hints}
         {...pick(offerCopy, 'cubles')}
         answers={touch ? tapped.answers : KEYS}

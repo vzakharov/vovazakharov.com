@@ -79,7 +79,7 @@ function seenBy(kit: Kit, stand: Stand): Painter {
   const { goes } = kit;
   const { field, hasHorizon, walls, farthest, before } = stand;
   const gaze = gazeBy(stand);
-  const floor = floorOf(kit.rolls);
+  const floor = floorOf(kit);
   const backdrop = backdropOf(kit, hasHorizon);
   let depths = new Float32Array(0);
   return (canvas, shown) => {
@@ -142,7 +142,7 @@ function floorStand(kit: Kit): Stand {
     hasHorizon: false,
     walls: rolls.among('floor/walls', [0.5, 0.7]),
     farthest: least + tall + 2,
-    swell: 1.3,
+    swell: 1.55,
     before: null,
     leaves: null,
   };

@@ -109,6 +109,7 @@ const fixed = {
   view: VIEWS.find((view) => view === values.view),
 };
 const sample = named(DESIGNS, values.of);
+const only = values.only?.split(',');
 const moments = values.at.split(',').map(Number);
 
 const rows = (positionals[0] ?? '1,2,3').split(',').map((number): Glass[] => {
@@ -135,9 +136,9 @@ const rows = (positionals[0] ?? '1,2,3').split(',').map((number): Glass[] => {
   const stood = blankGlass(320, 240);
   stood.pixels.set(sign.pixels, 320 * 80 * 4);
   return [
-    ...(values.only === undefined ? [stood] : []),
+    ...(only === undefined ? [stood] : []),
     ...scenes
-      .filter(({ show }) => values.only === undefined || show === values.only)
+      .filter(({ show }) => only?.includes(show) ?? true)
       .map((scene) => {
         const glass = blankGlass(320, 240);
         picture.paint(scene, glass);
