@@ -44,9 +44,9 @@ async function judged(play: Log): Promise<Outcome | null> {
 /**
  * Has scores recorded on `floor`. The page's word is not taken for one: the
  * play is run over again from the presses the world was told of while it was on,
- * to its last life or to where its player got up, before anybody pays. An hour of it may take seconds, so an account has as
- * much judged as it has had the time to play, and the longest play there is in
- * advance.
+ * to its last life or to where its player got up, before anybody pays. An hour
+ * of it may take seconds, so an account has as much judged as it has had the
+ * time to play, and the longest play there is in advance.
  */
 export function recordingOn(floor: Floor, { clock }: WithClock) {
   const { ledger, write } = floor;

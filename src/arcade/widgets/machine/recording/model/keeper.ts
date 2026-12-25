@@ -13,7 +13,7 @@ export type Keeper = {
   kept: (game: WithText) => readonly Row[] | null;
   /** Hears of the play somebody is at, every frame until their turn is over. */
   hear: (play: Play) => void;
-  /** What a machine asks about the score of a play lost at it; null for nothing. */
+  /** What a machine asks about the score of a play that somebody is done with; null for nothing. */
   offer: (play: Play) => Offer | null;
 };
 
