@@ -15,6 +15,7 @@ export {
   UNALTERED,
   type WithAltered,
 } from './model/altered';
+export { armsHand } from './model/arms-hand';
 export {
   arrivedHome,
   arrivedOn,
@@ -60,6 +61,9 @@ export {
   placed,
 } from './model/frame';
 export { faces, HOLE_SIDE } from './model/geometry';
+export { grippingHand, handAxes, type WhichHand } from './model/grip';
+export { type Axes, CM, hand, inAxes, padOf, turnedAbout } from './model/hand';
+export { HAND_LOOSE, HAND_PINCH, heldBetween } from './model/hand-shape';
 export { firstPortal, hintFacets, hintsSeen } from './model/hint';
 export {
   floorsOf,
@@ -75,7 +79,7 @@ export {
 } from './model/hole';
 export { jumpOdds } from './model/jump-odds';
 export { landingsSeen } from './model/landing';
-export { loft, type Ring } from './model/loft';
+export { loft } from './model/loft';
 export {
   burningAt,
   MATCH,
@@ -92,11 +96,15 @@ export {
   type HungFlat,
   type SignMount,
 } from './model/mount';
+<<<<<<< HEAD
 export { ownPen, ownSheet } from './model/own';
 export { capAt, type LyingPen, penQuads, purchaseOfPen } from './model/pen';
 export { PEN_SHAPES } from './model/pen-build';
 export { FIRST_PEN, inkOf } from './model/pen-ink';
 export { PILL_RADIUS, pillQuads } from './model/pill';
+=======
+export { pillQuads } from './model/pill';
+>>>>>>> origin/claude/cube-keeping-8EhGS
 export { plant } from './model/plant';
 export { planted, plantedWord } from './model/planted';
 export { type Plaque, plaqueQuads, plaquesSeen } from './model/plaque';

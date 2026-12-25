@@ -1,8 +1,10 @@
 import {
   blended,
   burningAt,
+  CM,
   cross,
   dot,
+  inAxes,
   MATCH,
   MATCHBOX,
   matchboxQuads,
@@ -28,7 +30,6 @@ import {
   upToView,
   viewOf,
 } from '../../../body';
-import { CM, inAxes } from '../../../hand';
 import {
   acrossPinch,
   type Coming,

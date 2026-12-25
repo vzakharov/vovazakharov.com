@@ -79,6 +79,7 @@ export function pack(
     else ranges.push({ n, firstVertex: at / VERTEX_WORDS, count: FAN.length });
     for (const corner of FAN) {
       const [x, y, z] = corners[corner];
+<<<<<<< HEAD
       floats.set([x, y, z], at + AT.position);
       floats.set(normals?.[corner] ?? normal, at + AT.normal);
       floats.set(
@@ -90,6 +91,23 @@ export function pack(
         at + AT.local,
       );
       floats.set(printed?.[corner] ?? TEX[corner], at + AT.tex);
+=======
+      const [nx, ny, nz] = normals?.[corner] ?? normal;
+      const [u, v] = TEX[corner];
+      // Word by word: a list made for each field costs more than all the rest,
+      // on every frame something moves.
+      floats[at + AT.position] = x;
+      floats[at + AT.position + 1] = y;
+      floats[at + AT.position + 2] = z;
+      floats[at + AT.normal] = nx;
+      floats[at + AT.normal + 1] = ny;
+      floats[at + AT.normal + 2] = nz;
+      floats[at + AT.local] = (x - origin[0]) / side;
+      floats[at + AT.local + 1] = (y - origin[1]) / side;
+      floats[at + AT.local + 2] = (z - origin[2]) / side;
+      floats[at + AT.tex] = u;
+      floats[at + AT.tex + 1] = v;
+>>>>>>> origin/claude/cube-keeping-8EhGS
       words[at + AT.kind] = kind;
       words[at + AT.seed] = seed;
       words[at + AT.flags] = flags;

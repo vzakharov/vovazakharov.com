@@ -1,5 +1,12 @@
 import {
+<<<<<<< HEAD
+=======
+  type Axes,
+  blended,
+  CM,
+>>>>>>> origin/claude/cube-keeping-8EhGS
   dot,
+  inAxes,
   MATCHBOX,
   plus,
   squared,
@@ -9,7 +16,6 @@ import {
 } from '@/cube/entities/world';
 
 import type { View } from '../../../body';
-import { type Axes, CM, inAxes } from '../../../hand';
 import { acrossPinch, shutAround } from './pinch';
 
 /** How far shut a hand is on the box, its lid and floor between the pads. */

@@ -14,6 +14,7 @@ const THERE = { ...HERE, x: 90n };
 const inView = (room: Room) => ({
   rooms: new Map([[roomKey(room), room]]),
   settingOf: () => null,
+  isAfar: () => false,
 });
 
 const at = (room: Room) => ({

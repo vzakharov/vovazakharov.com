@@ -1,6 +1,9 @@
 import {
   cross,
   dot,
+  hand,
+  HAND_LOOSE,
+  inAxes,
   plus,
   type Pose,
   type Quad,
@@ -11,8 +14,11 @@ import {
 } from '@/cube/entities/world';
 
 import { glimpse, type Look, type Player, viewOf } from '../../../body';
+<<<<<<< HEAD
 import { hand, inAxes, LOOSE } from '../../../hand';
 import { type HeldSheet, type InHands, pocketingHand } from '../../find';
+=======
+>>>>>>> origin/claude/cube-keeping-8EhGS
 import { matchHands, thrownQuads } from '../../match';
 import { takingHand } from './held';
 
@@ -58,7 +64,7 @@ function lookedAt(pose: Pose, look: Look, t: number): Quad[] {
       ],
       scale,
       { n, x, y },
-      LOOSE,
+      HAND_LOOSE,
     );
   });
 }

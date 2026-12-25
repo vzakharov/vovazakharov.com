@@ -125,8 +125,13 @@ theirs about it.
   revenant standing by looks at the figure.
 - A signed-in player's body, live or left standing, wears a badge with its
   `shownId`, on the operator's word: "let's have "dahnencode names" of signed-in
-  players as badges on them". The server adds the name to a body's presence, as
-  an optional field that a page built before it passes over.
+  players as badges on them", "think office badges with a clip". It has an ID
+  photo of the faceless head all players share, and its letters are in the
+  script of the floor it is on. The server adds the name to a body's presence,
+  as an optional field that a page built before it passes over.
+- Every player's body ends its arms in the first-person hands, held loose, while
+  mannequins and revenants keep their stumps, on the operator's word: "wouldn't
+  that be beautifully weird?"
 
 ### Words
 

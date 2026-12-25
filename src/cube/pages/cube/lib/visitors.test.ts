@@ -149,7 +149,8 @@ describe('nearby walkers', () => {
     assert.ok(Math.abs(track.from.v + 0.02) < 1e-8);
     const walking = shown(track, 1.5 * MOVE_MS);
     const still = shown(track, 6 * MOVE_MS);
-    assert.equal(still.length, 36);
+    const boxes = someoneAt(bodyOn(track, 6 * MOVE_MS), 0, true);
+    assert.equal(boxes.length, 36, 'each limb is straight');
     assert.notDeepEqual(walking, still);
     assert.deepEqual(still, shown(moved(undefined, at, 0), 6 * MOVE_MS));
     const legs = still.slice(0, 12).flatMap(({ corners }) => corners);

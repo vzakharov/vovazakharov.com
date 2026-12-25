@@ -115,7 +115,7 @@ const uttered = (syllable: string, leans: boolean): Uttered[] =>
     ...(leans && isVowel(phone) && { stress: true }),
   }));
 
-/** The syllables of `name`, whole from its end, as it is counted. */
+/** The syllables of `name`, three letters each from its end, so only the first may be short. */
 const syllablesOf = (name: string): string[] =>
   name.replaceAll('-', '').match(/[a-z]{1,3}(?=(?:[a-z]{3})*$)/g) ?? [];
 
