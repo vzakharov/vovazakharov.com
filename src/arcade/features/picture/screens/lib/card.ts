@@ -94,7 +94,7 @@ export const PAGE_STANDS = 4.5;
 /** A machine's card: how many pages it has, and what paints the one whose turn it is. */
 export type Card = {
   pages: number;
-  draw: (canvas: Canvas, kin: string, seconds: number) => void;
+  draw: (canvas: Canvas, closing: string, seconds: number) => void;
 };
 
 /**
@@ -155,7 +155,7 @@ export function cardOf(kit: Kit): Card {
 
   return {
     pages: pages.length,
-    draw: (canvas, kin, seconds) => {
+    draw: (canvas, closing, seconds) => {
       headOf(kit, heading).draw(canvas);
       const nth = Math.floor(seconds / PAGE_STANDS) % pages.length;
       const page = pages[nth];
@@ -182,7 +182,7 @@ export function cardOf(kit: Kit): Card {
       }
       if (pages.length > 1) drawMarks(canvas, nth);
       if (!isFine) return;
-      const said = fine.wrapped(kin, wide - 8)[0] ?? '';
+      const said = fine.wrapped(closing, wide - 8)[0] ?? '';
       const at = { x: wide / 2, y: tall - fine.leading };
       fine.write(canvas, said, at, { ink: INK.other, align: 'middle' });
     },
