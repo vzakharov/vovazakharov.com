@@ -15,6 +15,11 @@ const WORDED = {
   why: COPY.why.replace('{price}', String(SCORE_PRICE)),
 };
 
+/** Loads the page afresh, at the game its address says. */
+const startAnew = (): void => {
+  globalThis.location.reload();
+};
+
 /** The account window as the arcade opens it. */
 export function ArcadeAccount({ opened, onClose }: Openable) {
   return (
@@ -24,7 +29,7 @@ export function ArcadeAccount({ opened, onClose }: Openable) {
       account={useHeld()}
       owned={useTold()}
       copy={WORDED}
-      onLoggedOut={onClose}
+      onLoggedOut={startAnew}
     />
   );
 }
