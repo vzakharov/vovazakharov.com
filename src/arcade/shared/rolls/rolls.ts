@@ -22,6 +22,9 @@ export type Rolls = {
   under: (name: string) => Rolls;
 };
 
+/** What is thrown for by dice of its own. */
+export type WithRolls = { rolls: Rolls };
+
 function rollsAt(source: (path: string) => number, at: string): Rolls {
   const share = (name: string): number =>
     rollWith(roll.uniform(0, 1), () => source(at + name));
