@@ -209,6 +209,8 @@ in the pocket:
 > and for viewing the sheet, both blank and already drawn-on, also, there should
 > be a more "in-game" animation
 
+> everything that can be DRY should be DRY ofc
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
