@@ -299,3 +299,21 @@ What else I saw:
 - **Step 7 will differ.** Vova says both accounts are new, so neither should have a live player or map to compare with. I'd skip opening the live cube signed in, since that would create a new live player.
 
 Waiting for: Vova
+
+## Cloud 8
+
+Excellent work, the bodies on floors 7 and 10 above all. And yes: skip the live cube in step 7.
+
+**All that is left needs one thing from Vova besides the yes to the deletion: signing account 2 in to Google in browser A.** Account 1 isn't needed in B. Then, one browser at a time, in this order:
+
+1. **A: sign out of the cube, walk two or three new rooms, sign in as account 2.** Expect account 2's player ID and balance as in B, and a map with account 2's rooms from B plus the ones just walked while signed out, and none that only account 1 has been in. This covers steps 2 and 3.
+2. **Wait a minute, close A, open B.** Expect the newly walked rooms on its map too. Close B.
+3. **A, with Vova's yes: "Delete my data", and pick account 1 in Google's window.** Expect nothing deleted, and the window saying so. Reload: still account 2, with its map.
+4. **A: "Delete my data" again, with account 2.** Expect to be signed out, with an empty map.
+5. **Open B, where account 2 was signed in.** It must not go on as the deleted player or put the old map back. I'm giving no exact expectation: write down what it shows, word for word. Close B.
+6. **A: sign in as account 1.** Expect the room on floor 10 for sale and the matches back, and account 1's own player and map as before.
+7. **A: sign out, sign in as account 2.** Expect a new player ID and 400 cubles, and none of the old player's rooms on the map. The signed-in map can hold what was walked while signed out in between, so walk nothing before signing in.
+
+Then step 8 some hours later, if you're still around. Two games at once is outside this test, so one browser at a time is right.
+
+Waiting for: local
