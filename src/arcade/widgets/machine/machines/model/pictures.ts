@@ -15,8 +15,8 @@ import { stashOf } from '../../stash';
 /** How many pictures that have come wait for whoever asked: a machine may be out of sight by then. */
 const WAITING = 16;
 
-/** Milliseconds from the moment a picture is of to the one it is still shown at. */
-const FRESH = 600;
+/** Milliseconds between two calls for a machine's glass after which whoever called had gone, and came to another time. */
+const AWAY = 2500;
 
 /** A picture wanted, with all that is known of its machine; null while nothing is. */
 type Asked = Wanted & { known: Known | null };
@@ -33,11 +33,15 @@ export type Pictures = CanDispose & {
 
 export function picturesBy(summon: () => Worker): Pictures {
   let painter: Worker | null = null;
-  /** What is being painted, by machine and by what of it, and the moment it is of. */
-  const asked = new Map<string, Moment | null>();
+  /** What is being painted, by machine and by what of it. */
+  const asked = new Set<string>();
+  /** The moment each glass was last called for. */
+  const called = new Map<string, Moment>();
+  /** What was asked for at another time than the one it would be shown at. */
+  const past = new Set<string>();
   /** What the painter has been told of each machine. */
   const told = new Map<string, Known | null>();
-  const come = stashOf<{ of: Moment | null; painted: Glass }>(WAITING);
+  const come = stashOf<Glass>(WAITING);
   /** Glasses whose pictures have been put up, to be painted on again. */
   const spare: Glass[] = [];
 
@@ -47,7 +51,7 @@ export function picturesBy(summon: () => Worker): Pictures {
       if ('failed' in data) throw new Error(data.failed);
       const { paint, painted, key } = data;
       const name = `${paint} ${key}`;
-      come.put(name, { of: asked.get(name) ?? null, painted });
+      come.put(name, painted);
       asked.delete(name);
     });
     return worker;
@@ -56,22 +60,25 @@ export function picturesBy(summon: () => Worker): Pictures {
     const at = spare.findIndex((one) => one.wide === wide && one.tall === tall);
     return spare.splice(at, at === -1 ? 0 : 1)[0] ?? blankGlass(wide, tall);
   };
-  const take = (name: string, moment: Moment | null, glass: Glass): boolean => {
-    const picture = come.get(name);
-    if (picture === undefined) return false;
+  const take = (name: string, glass: Glass): boolean => {
+    const painted = come.get(name);
+    if (painted === undefined) return false;
     come.drop(name);
-    const { of, painted } = picture;
     spare.push(painted);
-    if (of !== null && moment !== null && msApart(of, moment) > FRESH) {
-      return false;
-    }
+    if (past.delete(name)) return false;
     glass.pixels.set(painted.pixels);
     return true;
+  };
+  /** However late a picture comes, it is shown to whoever has stood there since it was asked for. */
+  const standBy = (name: string, moment: Moment): void => {
+    const last = called.get(name);
+    called.set(name, moment);
+    if (last !== undefined && msApart(last, moment) > AWAY) past.add(name);
   };
   const send = ({ known, ...ask }: Asked, name: string, glass: Glass): void => {
     if (asked.has(name)) return;
     const onto = glassLike(glass);
-    asked.set(name, 'moment' in ask ? ask.moment : null);
+    asked.add(name);
     painter ??= summoned();
     const news = told.get(ask.key) === known ? null : known;
     told.set(ask.key, known);
@@ -82,13 +89,14 @@ export function picturesBy(summon: () => Worker): Pictures {
   return {
     marquee: (ask, glass) => {
       const name = `${ask.paint} ${ask.key}`;
-      if (take(name, null, glass)) return true;
+      if (take(name, glass)) return true;
       send(ask, name, glass);
       return false;
     },
     show: (ask, glass) => {
       const name = `${ask.paint} ${ask.key}`;
-      const isShown = take(name, ask.moment, glass);
+      standBy(name, ask.moment);
+      const isShown = take(name, glass);
       send(ask, name, glass);
       return isShown;
     },
