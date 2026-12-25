@@ -1,0 +1,92 @@
+{
+  "total": {
+    "inputTokens": 22,
+    "cacheWrite5mTokens": 148199,
+    "cacheWrite1hTokens": 70758,
+    "cacheReadTokens": 1103787,
+    "outputTokens": 8943,
+    "thinkingTokens": 2529,
+    "responses": 11,
+    "costUsd": 1.7067644000000002
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-25T10:33:47.926Z",
+    "contextTokens": 117135,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 42042,
+      "cacheReadTokens": 60421,
+      "outputTokens": 658,
+      "thinkingTokens": 0,
+      "responses": 1,
+      "costUsd": 0.3615882
+    }
+  },
+  "sessionId": "69a76829-76d8-5559-81fb-960e2598078b",
+  "branch": "claude/print-job-hang-1pm8ho",
+  "cwd": "/home/user/vovazakharov.com",
+  "openingPrompt": "/merge claude/print-job-hang-1pm8ho",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkBS6KtZDwbLS1Bvk6d",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-25T10:33:42.702Z",
+  "lastResponseAt": "2026-12-25T10:35:01.715Z",
+  "pricesAsOf": "2026-12-15",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 9,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 70758,
+    "cacheReadTokens": 408746,
+    "outputTokens": 3261,
+    "thinkingTokens": 416,
+    "responses": 4,
+    "costUsd": 0.7130692000000002
+  },
+  "subagents": {
+    "inputTokens": 13,
+    "cacheWrite5mTokens": 148199,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 695041,
+    "outputTokens": 5682,
+    "thinkingTokens": 2113,
+    "responses": 7,
+    "costUsd": 0.9936952
+  },
+  "byRate": {
+    "claude-opus-5-6/standard": {
+      "inputTokens": 22,
+      "cacheWrite5mTokens": 148199,
+      "cacheWrite1hTokens": 70758,
+      "cacheReadTokens": 1103787,
+      "outputTokens": 8943,
+      "thinkingTokens": 2529,
+      "responses": 11,
+      "costUsd": 1.7067644000000002
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 10,
+    "matched": 10,
+    "matchedTableUsd": 1.6570326000000002,
+    "matchedEventUsd": 1.6570326000000002,
+    "unseen": {}
+  },
+  "operatorWords": {
+    "chat": 19,
+    "review": 0,
+    "threads": 0
+  },
+  "reviewPosts": {},
+  "threadPosts": {},
+  "branchLines": {
+    ".md": 27,
+    ".ts": 165
+  }
+}
