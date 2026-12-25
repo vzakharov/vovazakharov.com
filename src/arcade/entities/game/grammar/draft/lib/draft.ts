@@ -167,6 +167,14 @@ export function amendBody(
   if (body !== null) draft.kinds[kind] = { ...body, ...rest };
 }
 
+/** Has bodies of `kind` come back when they are gone, or an aim that wants them could be out of reach. */
+export function comesBack(draft: Draft, kind: KindId): void {
+  const stock = bodyIn(draft, kind)?.stock;
+  if (stock === undefined) return;
+  const again = Math.max(stock.again, 40);
+  amendBody(draft, kind, { stock: { ...stock, again } });
+}
+
 /** Changes what the tile `kind` is, as far as `rest` says. */
 export function amendTile(
   draft: Draft,

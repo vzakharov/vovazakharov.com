@@ -1,10 +1,4 @@
-import {
-  downOf,
-  eastOf,
-  headingOf,
-  HEADINGS,
-  lengthOf,
-} from '@/arcade/shared/headings';
+import { headingOf, HEADINGS, lengthOf } from '@/arcade/shared/headings';
 
 import {
   type Effect,
@@ -35,11 +29,13 @@ import {
   OFF,
   paceOf,
   pick,
+  placeOf,
   PLAYER,
   real,
   remove,
   removeAll,
   rowOf,
+  send,
   setMark,
   setReal,
   STUN,
@@ -89,7 +85,7 @@ export const spot = (
 /** Costs the player a life, and the game where it was the last. */
 export function die(game: Game, world: World, tell: Tell): void {
   if (whole(world, AT.safe) > 0 || kindOf(world, PLAYER) !== YOU) return;
-  tell('die', YOU, real(world, PLAYER, X), real(world, PLAYER, Y));
+  tell('die', YOU, ...placeOf(world, PLAYER));
   removeAll(game, world, YOU);
   world.whole[AT.lives] = whole(world, AT.lives) - 1;
   world.whole[AT.away] = TICKS;
@@ -177,9 +173,7 @@ function fling(
   const { drive, heavy } = game.bodies[kindOf(world, body)] ?? {};
   if (drive?.do !== 'drift' && heavy !== true)
     setMark(world, body, STUN, -REELS);
-  setMark(world, body, HEADING, heading);
-  setReal(world, body, VX, eastOf(heading) * speed);
-  setReal(world, body, VY, downOf(heading) * speed);
+  send(world, body, heading, speed);
 }
 
 const speedOf = (world: World, body: number): number => {

@@ -2,7 +2,7 @@ import { chanceAt } from '@/arcade/shared/chance';
 import { downOf, eastOf, HEADINGS } from '@/arcade/shared/headings';
 
 import { type KindId, TICKS, YOU } from '../../../design';
-import { gapAcross, gapAlong } from './board';
+import { cellAt, gapAcross, gapAlong } from './board';
 import type { Game } from './game';
 import {
   AT,
@@ -29,6 +29,37 @@ import {
 } from './world';
 
 export const NOBODY = -1;
+
+export const placeOf = (
+  world: World,
+  body: number,
+): readonly [number, number] => [real(world, body, X), real(world, body, Y)];
+
+export const cellOf = (game: Game, world: World, body: number): number =>
+  cellAt(game, real(world, body, X), real(world, body, Y));
+
+/** How far to the right and how far down `other` is from `body`, the shorter way round. */
+export const towards = (
+  game: Game,
+  world: World,
+  body: number,
+  other: number,
+): readonly [number, number] => [
+  gapAcross(game, real(world, body, X), real(world, other, X)),
+  gapAlong(game, real(world, body, Y), real(world, other, Y)),
+];
+
+/** Has `body` face `heading` and go that way at `speed`. */
+export function send(
+  world: World,
+  body: number,
+  heading: number,
+  speed: number,
+): void {
+  setMark(world, body, HEADING, heading);
+  setReal(world, body, VX, eastOf(heading) * speed);
+  setReal(world, body, VY, downOf(heading) * speed);
+}
 
 /** The next draw on [0, 1) of the world's own chance. */
 export function chance(world: World): number {
@@ -81,13 +112,11 @@ export function bring(
       ? pick(world, 4) * quarter
       : // Never quite along an axis, which would drift to and fro for ever.
         pick(world, 4) * quarter + 2 + pick(world, quarter - 3));
-  const pace = paceOf(game, world, kind);
   setReal(world, body, X, x);
   setReal(world, body, Y, y);
-  setReal(world, body, VX, gait === 'free' ? eastOf(way) * pace : 0);
-  setReal(world, body, VY, gait === 'free' ? downOf(way) * pace : 0);
   setMark(world, body, KIND, kind + 1);
-  setMark(world, body, HEADING, way);
+  if (gait === 'free') send(world, body, way, paceOf(game, world, kind));
+  else setMark(world, body, HEADING, way);
   setMark(world, body, FUSE, fuse);
   const counts = AT.counts + kind;
   const { aim } = game.design;
@@ -138,8 +167,7 @@ export function apart(
   one: number,
   other: number,
 ): number {
-  const dx = gapAcross(game, real(world, one, X), real(world, other, X));
-  const dy = gapAlong(game, real(world, one, Y), real(world, other, Y));
+  const [dx, dy] = towards(game, world, one, other);
   return dx * dx + dy * dy;
 }
 

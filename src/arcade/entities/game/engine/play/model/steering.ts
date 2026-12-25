@@ -10,8 +10,8 @@ import { type Control, TICKS, YOU } from '../../../design';
 import { type Bump, guidePiece, PULL, setOff } from '../../laws';
 import {
   AT,
-  cellAt,
   cellBeside,
+  cellOf,
   type Game,
   gapAcross,
   gapAlong,
@@ -26,9 +26,11 @@ import {
   NOBODY,
   OFF,
   paceOf,
+  placeOf,
   PLAYER,
   pullAt,
   real,
+  send,
   setMark,
   setReal,
   stickOf,
@@ -41,7 +43,7 @@ import {
   X,
   Y,
 } from '../../world';
-import { BEAT } from './drives';
+import { isOffBeat } from './drives';
 
 const QUARTER = HEADINGS / 4;
 const HALF = HEADINGS / 2;
@@ -104,12 +106,11 @@ function step(
     }
     return;
   }
-  const { time } = game.design.laws;
-  if (time === 'beat' && whole(world, AT.tick) % BEAT !== 0) return;
+  if (isOffBeat(game, world)) return;
   const back = (now + HALF) % HEADINGS;
   const turnsBack = wanted === back && whole(world, AT.tail) > 0;
   if (wanted >= 0 && !turnsBack) {
-    const here = cellAt(game, real(world, PLAYER, X), real(world, PLAYER, Y));
+    const here = cellOf(game, world, PLAYER);
     const ahead = cellBeside(
       game,
       here,
@@ -156,7 +157,7 @@ function lift(
     falls = Math.max(falls - (PULL * 1.9) / TICKS / TICKS, -0.3);
   if (beats && !flaps && mark(world, PLAYER, GROUNDED) === 1) {
     falls = -LEAP / TICKS;
-    tell('jump', YOU, real(world, PLAYER, X), real(world, PLAYER, Y));
+    tell('jump', YOU, ...placeOf(world, PLAYER));
   }
   setVelocity(world, px * falls + ax * slides, py * falls + ay * slides);
 }
@@ -217,7 +218,7 @@ function swing(game: Game, world: World, pace: number): void {
   world.whole[AT.peg] = peg + 1;
   const heading = mark(world, PLAYER, HEADING);
   if (peg === NOBODY) {
-    setVelocity(world, eastOf(heading) * pace, downOf(heading) * pace);
+    send(world, PLAYER, heading, pace);
     return;
   }
   const [dx, dy] = from(peg);
@@ -276,9 +277,7 @@ export function steerPlayer(
     case 'float':
     case 'hand': {
       const way = held ? headingOf(sx, sy) : heading;
-      setMark(world, PLAYER, HEADING, way);
-      const go = held ? pace : 0;
-      setVelocity(world, eastOf(way) * go, downOf(way) * go);
+      send(world, PLAYER, way, held ? pace : 0);
       return;
     }
     case 'skid': {

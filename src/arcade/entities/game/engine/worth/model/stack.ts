@@ -2,17 +2,14 @@ import { NOTHING, YOU } from '../../../design';
 import { eachRun, filledIn, restingCells, type Run } from '../../laws';
 import {
   AT,
-  cellAt,
+  cellOf,
   type Game,
   heightOf,
   kindOf,
   OFF,
-  real,
   tileAt,
   whole,
   type World,
-  X,
-  Y,
 } from '../../world';
 
 /** What there is to be said for a heap and against it, as one who fills rows weighs it. */
@@ -44,7 +41,7 @@ function haunted(game: Game, world: World): ReadonlySet<number> {
   if (kinds.every((kind) => game.bodies[kind] === null)) return heights;
   for (let body = 1; body < whole(world, AT.bodies); body += 1) {
     if (!kinds.includes(kindOf(world, body))) continue;
-    const cell = cellAt(game, real(world, body, X), real(world, body, Y));
+    const cell = cellOf(game, world, body);
     heights.add(heightOf(game, world, cell));
   }
   return heights;

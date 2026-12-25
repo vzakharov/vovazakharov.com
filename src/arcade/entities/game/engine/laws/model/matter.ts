@@ -8,8 +8,8 @@ import {
 import {
   AT,
   bring,
-  cellAt,
   cellBeside,
+  cellOf,
   columnOf,
   type Game,
   heightOf,
@@ -19,15 +19,13 @@ import {
   NOBODY,
   OFF,
   pick,
+  placeOf,
   PLAYER,
-  real,
   rowOf,
   type Tell,
   tileAt,
   whole,
   type World,
-  X,
-  Y,
 } from '../../world';
 import { happens } from './places';
 
@@ -179,7 +177,7 @@ export function closeTrail(game: Game, world: World, tell: Tell): void {
   const isFree = (cell: number) => tileAt(world, cell) === NOTHING;
   for (let body = PLAYER + 1; body < whole(world, AT.bodies); body += 1) {
     if (kindOf(world, body) === NOBODY) continue;
-    const at = cellAt(game, real(world, body, X), real(world, body, Y));
+    const at = cellOf(game, world, body);
     flood(game, at, seen, isFree);
   }
   let taken = 0;
@@ -191,5 +189,5 @@ export function closeTrail(game: Game, world: World, tell: Tell): void {
   }
   world.whole[AT.score] =
     whole(world, AT.score) + taken * 5 * whole(world, AT.round);
-  tell('close', fills, real(world, PLAYER, X), real(world, PLAYER, Y));
+  tell('close', fills, ...placeOf(world, PLAYER));
 }

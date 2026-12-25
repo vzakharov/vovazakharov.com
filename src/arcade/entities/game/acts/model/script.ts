@@ -7,6 +7,7 @@ import {
   complete,
   type Genome,
   type Misfit,
+  NOTHING_SAID,
   readSentence,
   type Said,
   spell,
@@ -38,15 +39,6 @@ export type Script = WithActs<Act> & WithNumber;
 
 /** What a text says, before the dice have filled in what it leaves open. */
 export type ScriptReading = WithActs<SaidAct> & WithNumber & Unread;
-
-const NOTHING_SAID: Said = {
-  aim: null,
-  chain: null,
-  perils: null,
-  twists: null,
-  control: null,
-  plan: null,
-};
 
 /** One act's words, and those in its brackets; null where it has none. */
 type Cut = { said: string; inside: string | null };

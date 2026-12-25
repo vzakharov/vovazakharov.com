@@ -23,7 +23,7 @@ const LONGEST = 4;
 /** As much of a genome as somebody has said; null for what the dice are to say. */
 export type Said = { [Part in keyof Genome]: Genome[Part] | null };
 
-const NOTHING_SAID: Said = {
+export const NOTHING_SAID: Said = {
   aim: null,
   chain: null,
   perils: null,

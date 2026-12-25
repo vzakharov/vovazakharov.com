@@ -2,6 +2,7 @@ import { chanceAt } from '@/arcade/shared/chance';
 
 import { type Control, type Design, isFaller } from '../../design';
 import {
+  BEAT,
   blankWorld,
   copyWorld,
   foresee,
@@ -37,9 +38,11 @@ export const NOVICE: Hand = { sight: 6, tries: 6, slips: 0.1, isHuman: true };
 
 /** How many ticks a move is held for. */
 export const moveOf = ({ laws }: Design): number =>
-  laws.time === 'beat' ? 9 : 6;
+  laws.time === 'beat' ? BEAT : 6;
 
 const SQUARE = [0, PAD.right, PAD.down, PAD.left, PAD.up];
+const ACROSS = [0, PAD.left, PAD.right];
+const LEAPING = [...ACROSS, PAD.up, PAD.up | PAD.left, PAD.up | PAD.right];
 
 /** The ways a stick is worth holding under each control. */
 const HELD: Record<Control, readonly number[]> = {
@@ -47,13 +50,13 @@ const HELD: Record<Control, readonly number[]> = {
   glide: SQUARE,
   float: STICKS,
   skid: STICKS,
-  ship: [0, PAD.left, PAD.right, PAD.up, PAD.up | PAD.left, PAD.up | PAD.right],
-  run: [0, PAD.left, PAD.right, PAD.up, PAD.up | PAD.left, PAD.up | PAD.right],
-  flap: [0, PAD.left, PAD.right, PAD.up, PAD.up | PAD.left, PAD.up | PAD.right],
-  rail: [0, PAD.left, PAD.right],
+  ship: LEAPING,
+  run: LEAPING,
+  flap: LEAPING,
+  rail: ACROSS,
   rim: SQUARE,
   swing: [0],
-  turret: [0, PAD.left, PAD.right],
+  turret: ACROSS,
   tilt: STICKS,
   hand: STICKS,
   drop: SQUARE,

@@ -23,6 +23,7 @@ import {
   leads,
   type Link,
   type Need,
+  nothingMore,
   pace,
   plot,
   ROAMING,
@@ -59,10 +60,6 @@ const isBall = (draft: Draft, { of }: Asked): boolean =>
 /** Whether it is a ball, or may be made one, as whatever is between two sides may. */
 const isBatted = (draft: Draft, asked: Asked): boolean =>
   isBall(draft, asked) || (draft.rival !== null && areIdle(draft, asked));
-
-const nothingMore = (draft: Draft): void => {
-  draft.need = { need: 'nothing' };
-};
 
 /** Has them all go about in one way, with the player after them or before them. */
 function sendOff(

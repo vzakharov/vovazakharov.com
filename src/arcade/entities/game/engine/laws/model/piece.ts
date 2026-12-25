@@ -13,6 +13,7 @@ import {
   bring,
   cellAt,
   cellBeside,
+  cellOf,
   type Game,
   gapAcross,
   gapAlong,
@@ -30,6 +31,7 @@ import {
   paceOf,
   PAD,
   pick,
+  placeOf,
   PLAYER,
   real,
   removeAll,
@@ -266,13 +268,13 @@ function comeOn(game: Game, world: World, way: number, tell: Tell): void {
   const [dx, dy] = stepOf(way);
   world.whole[AT.way] = way;
   for (const part of partsOf(world)) {
-    const cell = cellAt(game, real(world, part, X), real(world, part, Y));
+    const cell = cellOf(game, world, part);
     const under = cellBeside(game, cell, dx, dy);
     setReal(world, part, dx === 0 ? MY : MX, dx + dy);
     for (let body = 1; body < whole(world, AT.bodies); body += 1) {
       const kind = kindOf(world, body);
       if (kind === NOBODY || kind === YOU) continue;
-      const at = cellAt(game, real(world, body, X), real(world, body, Y));
+      const at = cellOf(game, world, body);
       if (at === under) meet(game, world, part, body, OFF, tell);
       if (kindOf(world, PLAYER) !== YOU) return;
     }
@@ -290,7 +292,7 @@ function sink(game: Game, world: World, tell: Tell): void {
     return;
   }
   const of = game.design.falling?.of ?? NOTHING;
-  tell('drop', of, real(world, PLAYER, X), real(world, PLAYER, Y));
+  tell('drop', of, ...placeOf(world, PLAYER));
   for (const cell of cellsOf(game, spot)) lay(game, world, cell, of);
   removeAll(game, world, YOU);
   enterPiece(game, world, tell);
