@@ -27,6 +27,8 @@ const NONE_PINNED: HungBoards = { key: '', boards: [] };
  */
 const WIDTH = 420;
 const HEIGHT = (WIDTH * JOTTED_ON.tall) / JOTTED_ON.wide;
+/** The smallest the sheet is drawn anew, which is as it is seen from across the restroom. */
+const DRAWN_TO = 4;
 
 /** The drawing pin: how far from the sheet's top its middle is, and its radius, in the sheet's widths. */
 const TACK = { down: 0.055, radius: 0.026 };
@@ -36,15 +38,20 @@ const BRASS = {
   under: 'rgb(0 0 0 / 28%)',
 };
 
-/** `drawing` on the sheet hung in the restroom of key `room`, a pin through it, as a canvas to upload. */
-function drawPinned(room: string, drawing: Drawing): OffscreenCanvas {
-  const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
+/** `drawing` on the sheet hung in the restroom of key `room`, a pin through it, as a canvas to upload to a `level` of its texture. */
+function drawPinned(
+  room: string,
+  drawing: Drawing,
+  level: number,
+): OffscreenCanvas {
+  const width = WIDTH >> level;
+  const canvas = new OffscreenCanvas(width, HEIGHT >> level);
   const context = canvas.getContext('2d');
   if (context === null) throw new Error('No 2D canvas to pin a drawing on');
   drawSheet(context, canvas, room);
   drawInk(context, drawing, canvas);
-  const [x, y] = [WIDTH / 2, WIDTH * TACK.down];
-  const radius = WIDTH * TACK.radius;
+  const [x, y] = [width / 2, width * TACK.down];
+  const radius = width * TACK.radius;
   const dab = (dx: number, dy: number, size: number, fill: string): void => {
     context.fillStyle = fill;
     context.beginPath();
@@ -89,8 +96,9 @@ export function pinnedAt(
       const pinned = drawings.get(room);
       const drawing = pinned === undefined ? null : drawingOf(room, pinned);
       if (drawing === null) return [];
-      const image = () => drawPinned(room, drawing);
-      return [{ id: `drawing/${room}/${pinned}`, image, scenery }];
+      const id = `drawing/${room}/${pinned}`;
+      const image = (level: number) => drawPinned(room, drawing, level);
+      return [{ id, image, drawnTo: DRAWN_TO, scenery }];
     });
     return boards.length === 0
       ? NONE_PINNED

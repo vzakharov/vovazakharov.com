@@ -12,7 +12,12 @@ import type { Scenery } from '../lib/mesh';
  * without it.
  */
 export type Boards = WithId & {
-  image: () => GPUCopyExternalImageSource & { width: number; height: number };
+  /** The picture for a `level` of the texture's mips, each half the size of the last, the whole being 0. */
+  image: (
+    level: number,
+  ) => GPUCopyExternalImageSource & { width: number; height: number };
+  /** The last level `image` draws, where halving the whole would lose what is on it; those past it are halved. */
+  drawnTo?: number;
   scenery: Scenery;
 };
 
@@ -52,8 +57,8 @@ export function boardTexturesOn(
     maxAnisotropy: 8,
   });
 
-  const painted = (image: Boards['image']): GPUTexture => {
-    const source = image();
+  const painted = ({ image, drawnTo = 0 }: Boards): GPUTexture => {
+    const source = image(0);
     const { width, height } = source;
     const texture = device.createTexture({
       size: [width, height],
@@ -64,13 +69,23 @@ export function boardTexturesOn(
         GPUTextureUsage.COPY_DST |
         GPUTextureUsage.RENDER_ATTACHMENT,
     });
-    device.queue.copyExternalImageToTexture({ source }, { texture }, [
-      width,
-      height,
-    ]);
+    const upload = (
+      level: ReturnType<Boards['image']>,
+      mipLevel: number,
+    ): void => {
+      device.queue.copyExternalImageToTexture(
+        { source: level },
+        { texture, mipLevel },
+        [level.width, level.height],
+      );
+    };
+    upload(source, 0);
     const encoder = device.createCommandEncoder();
     halver(texture).fill(encoder);
     device.queue.submit([encoder.finish()]);
+    for (let level = 1; level <= drawnTo; level += 1) {
+      upload(image(level), level);
+    }
     return texture;
   };
 
@@ -80,10 +95,11 @@ export function boardTexturesOn(
       { texture: GPUTexture; group: GPUBindGroup }
     >();
     return {
-      groupOf: ({ id, image }) => {
+      groupOf: (boards) => {
+        const { id } = boards;
         const known = textures.get(id);
         if (known !== undefined) return known.group;
-        const texture = painted(image);
+        const texture = painted(boards);
         const group = device.createBindGroup({
           layout,
           entries: [

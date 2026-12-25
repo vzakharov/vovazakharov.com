@@ -15,7 +15,12 @@ const BLUE = { ink: 0x1f_29_6f };
 const RED = { ink: 0xb0_28_30 };
 const OLIVE = { ink: 0x6f_6f_00 };
 
-const FULL = { width: JOTTED_ON.wide, height: JOTTED_ON.tall };
+/** A canvas `share` of a pixel to the sheet's unit. */
+const sheetOf = (share: number) => ({
+  width: JOTTED_ON.wide * share,
+  height: JOTTED_ON.tall * share,
+});
+const FULL = sheetOf(1);
 
 /** A context that keeps what it is told to draw: each path with the ink and the width it is drawn in. */
 function noted() {
@@ -75,9 +80,9 @@ const marksOf = (drawing: Drawing, sized = FULL): string[] => {
 };
 
 /** The mean width `stroke`'s lines are drawn in. */
-const widthOf = (stroke: Stroke): number => {
+const widthOf = (stroke: Stroke, sized = FULL): number => {
   const { context, widths } = noted();
-  drawInk(context, [stroke], FULL);
+  drawInk(context, [stroke], sized);
   return widths.reduce((sum, width) => sum + width, 0) / widths.length;
 };
 
@@ -124,6 +129,17 @@ describe('drawInk', () => {
 
   it('draws a fast stroke thinner than a slow one', () => {
     assert.ok(widthOf(straight(100)) < widthOf(straight(6)) * 0.8);
+  });
+
+  it('keeps a line from being lost on a small canvas, and leaves it as drawn on others', () => {
+    const own = widthOf(wave);
+    const [near, far, farther, farthest] = [0.3, 0.15, 0.075, 0.01].map(
+      (share) => widthOf(wave, sheetOf(share)) / own,
+    );
+    assert.ok(near !== undefined && Math.abs(near - 1) < 0.08);
+    assert.ok(far !== undefined && far > 1.4);
+    assert.ok(farther !== undefined && farther > 2.5);
+    assert.ok(farthest !== undefined && farthest < 3.5);
   });
 
   it('draws each stroke in its own ink, whatever is under it', () => {

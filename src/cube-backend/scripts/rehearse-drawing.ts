@@ -97,6 +97,25 @@ const ring = (x: number, y: number, wide: number, tall: number): Point[] =>
     return [x + wide * Math.cos(turn), y + tall * Math.sin(turn)];
   });
 
+/** How far a hand at its ease goes between two of a mouse's moves, as a share of the sheet. */
+const MOVE = 0.025;
+
+/** `stroke` with as many points on its straights as a hand would leave there. */
+const byHand = (stroke: readonly Point[]): Point[] =>
+  stroke.flatMap((from, at) => {
+    const to = stroke[at + 1];
+    if (to === undefined) return [from];
+    const [across, down] = [to[0] - from[0], to[1] - from[1]];
+    const moves = Math.max(1, Math.round(Math.hypot(across, down) / MOVE));
+    return Array.from(
+      { length: moves },
+      (_, move): Point => [
+        from[0] + (across * move) / moves,
+        from[1] + (down * move) / moves,
+      ],
+    );
+  });
+
 /** Somebody in a crown, with a long smile, as a child draws them. */
 const BODY: Point[][] = [
   ring(0.5, 0.3, 0.17, 0.12),
@@ -181,7 +200,7 @@ async function drawnOn(
     const [first, last] = [stroke[0], stroke.at(-1)];
     assert.ok(first && last);
     await mouse('mousePressed', first);
-    await inTurn(stroke, async (point) => {
+    await inTurn(byHand(stroke), async (point) => {
       await mouse('mouseMoved', point);
     });
     await mouse('mouseReleased', last);

@@ -1,6 +1,6 @@
 import type { Ranged, Sized, WithWidth } from '@/kernel/shared/typings';
 
-import { clamp01, lerp } from '@/scene/shared/lib/ease';
+import { clamp, clamp01, lerp } from '@/scene/shared/lib/ease';
 import type { Point } from '@/scene/shared/lib/plane';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
@@ -65,6 +65,9 @@ const rolled = rollWith(Ink, (path) => word(`cube/ink/${path}`));
 
 /** The line's width in the sheet's units, under a slow pen and under a fast one. */
 const WIDE = { slow: 5, fast: 3.3 };
+/** The least a fast line is wide in pixels, as long as that makes it no more than `BOLDEST` times its own width. */
+const THINNEST = 0.8;
+const BOLDEST = 3;
 /** The spacing of points past which a pen goes no faster. */
 const FASTEST = 110;
 /** The share of a line's points a drop is left at, at the slowest. */
@@ -185,11 +188,14 @@ function heldTo(heading: Point, chord: Point): Point {
   };
 }
 
-/** The places of the line from point `i` of `points` to the next, `step` apart at the most. */
+/** How a line is laid: how far apart its places are at the most, and how many times its own width it is. */
+type Laid = { step: number; bold: number };
+
+/** The places of the line from point `i` of `points` to the next. */
 function placesFrom(
   points: readonly Point[],
   i: number,
-  step: number,
+  { step, bold }: Laid,
 ): Place[] {
   const [a, b] = [points[i], points[i + 1]];
   if (a === undefined || b === undefined) return [];
@@ -222,6 +228,7 @@ function placesFrom(
       acrossX: -dy / per,
       acrossY: dx / per,
       width:
+        bold *
         lerp(WIDE.slow, WIDE.fast, fast) *
         (1 + 0.05 * full) *
         (1 - 0.5 * lifts * t),
@@ -294,8 +301,9 @@ function inkPart(
   context: Inking,
   stroke: Stroke,
   { from, to }: Ranged,
-  step: number,
+  laid: Laid,
 ): void {
+  const ball = WIDE.slow * laid.bold;
   const points = placesOf(stroke);
   const tones = tonesOf(stroke);
   const [first] = points;
@@ -304,16 +312,16 @@ function inkPart(
     // The ball put down, and rolling from there.
     const { size } = rolled.at.at(first);
     const rests = points.length === 1 ? 1.9 : 1.55 - hasteAt(points, 0);
-    dot(context, first, WIDE.slow * size * rests);
+    dot(context, first, ball * size * rests);
   }
   for (let i = from; i < to; i += 1) {
-    const places = placesFrom(points, i, step);
+    const places = placesFrom(points, i, laid);
     for (const thread of THREADS) inkThread(context, places, tones, thread);
     const end = places.at(-1);
     const point = points[i + 1];
     if (end === undefined || point === undefined) continue;
     const { drop, size } = rolled.at.at(point);
-    if (drop < DROPS * (1 - end.haste)) dot(context, end, WIDE.slow * size * 2);
+    if (drop < DROPS * (1 - end.haste)) dot(context, end, ball * size * 2);
   }
 }
 
@@ -321,9 +329,10 @@ function inkPart(
 function inUnits(
   context: Inking,
   { width, height }: Sized,
-  ink: (step: number) => void,
+  ink: (laid: Laid) => void,
 ): void {
   const unit = width / JOTTED_ON.wide;
+  const bold = clamp(THINNEST / (WIDE.fast * unit), 1, BOLDEST);
   context.save();
   context.scale(unit, height / JOTTED_ON.tall);
   context.lineCap = 'round';
@@ -331,7 +340,7 @@ function inUnits(
   // One ink twice is no darker, so a line's parts show no joins; where two
   // cross, each takes out the light the other let by, whichever is on top.
   context.globalCompositeOperation = 'darken';
-  ink(Math.max(2, 1.25 / unit));
+  ink({ step: Math.max(2, 1.25 / unit), bold });
   context.restore();
 }
 
@@ -339,17 +348,14 @@ function inUnits(
  * Draws `drawing` in ballpoint, each stroke in its own ink, over a canvas
  * `width` by `height` pixels, whatever of the paper is there showing through:
  * the faster the pen went, the farther apart its points and the thinner the
- * line.
+ * line. On a canvas so small that a line would be lost, it is wider than the
+ * pen left it.
  */
 export function drawInk(context: Inking, drawing: Drawing, sized: Sized): void {
-  inUnits(context, sized, (step) => {
+  inUnits(context, sized, (laid) => {
     for (const stroke of drawing) {
-      inkPart(
-        context,
-        stroke,
-        { from: 0, to: stroke.points.length / 2 - 1 },
-        step,
-      );
+      const whole = { from: 0, to: stroke.points.length / 2 - 1 };
+      inkPart(context, stroke, whole, laid);
     }
   });
 }
@@ -368,7 +374,7 @@ export function drawPart(
   part: Ranged,
   sized: Sized,
 ): void {
-  inUnits(context, sized, (step) => {
-    inkPart(context, stroke, part, step);
+  inUnits(context, sized, (laid) => {
+    inkPart(context, stroke, part, laid);
   });
 }
