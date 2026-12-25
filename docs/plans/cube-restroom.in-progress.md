@@ -138,6 +138,10 @@ word; Part II is shelved in `docs/cube-pinned/`.
 ## Team
 
 - Lead: this session. World law, protocol, sheet, pin, server, wiring, board.
+- Interior (subagent, local branch `claude/cube-restroom-interior`): the layout,
+  the pin spot, the tiles, the RESTROOM sign, `pnpm restroom:cube`.
+- Jotter (subagent, local branch `claude/cube-restroom-jotter`): the ink, the
+  pen, the dialog, keeping the drawing in the browser.
 
 ## State
 
