@@ -154,7 +154,7 @@ export const BOARD_WEIGHTS: ReadonlyArray<readonly [BoardName, number]> = [
   ['bells', 15],
   ['pair', 11],
   ['beeper', 8],
-  ['circuits', 9],
+  ['circuits', 4],
 ];
 
 /** How wide a pulse can be, as a share of its cycle. */
