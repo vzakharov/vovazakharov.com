@@ -341,3 +341,15 @@ score behind. So:
   left.
 - **Getting up with a score that has a place on the table asks about it first**,
   by the same question as at the end.
+
+## What the privacy page says of a score
+
+Asked whether the privacy page may say that a recorded score is public:
+
+> okay -- but pseudonymous still (not trackable to google id)
+
+Taken: the page says both, in a part of its own on the arcade.
+
+Told that anyone can type a sentence on `/arcade` and put a score on a public
+table for that game: "I don't understand". It was no question for him: every
+sentence is a game with a table of its own, and stays so.
