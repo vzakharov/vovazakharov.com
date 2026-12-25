@@ -70,6 +70,10 @@ export const SAYS = {
     '{K:FALL} WHEN YOU DIG UNDER {K.it}.',
     'DIG UNDER {K.a} AND STAND WELL BACK.',
   ],
+  topples: [
+    'PUSH {K.a} OFF AN EDGE TO BRING IT DOWN.',
+    '{K:FALL} WHEN YOU PUSH {K.it} OFF.',
+  ],
   slides: [
     'TIP THE FLOOR AND {K:SLIDE}.',
     '{K:SLIDE} WHICHEVER WAY THE FLOOR TIPS.',

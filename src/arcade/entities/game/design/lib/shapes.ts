@@ -1,13 +1,7 @@
+import { FOUR_WAYS } from '../config/four-ways';
 import type { Shape } from '../model/design';
 
 type Cell = Shape[number];
-
-const BESIDE = [
-  [1, 0],
-  [0, 1],
-  [-1, 0],
-  [0, -1],
-] as const;
 
 /** `shape` pushed into the corner, its cells row by row. */
 function settledShape(shape: Shape): Shape {
@@ -51,7 +45,7 @@ export function everyShape(count: number): readonly Shape[] {
     const grown = new Map<string, Shape>();
     for (const shape of shapes) {
       for (const [x, y] of shape) {
-        for (const [dx, dy] of BESIDE) {
+        for (const [dx, dy] of FOUR_WAYS) {
           const isTaken = shape.some(
             ([ax, ay]) => ax === x + dx && ay === y + dy,
           );

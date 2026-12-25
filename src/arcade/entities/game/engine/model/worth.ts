@@ -1,4 +1,11 @@
-import { type Aim, type KindId, type Lead, NOTHING, YOU } from '../../design';
+import {
+  type Aim,
+  FOUR_WAYS,
+  type KindId,
+  type Lead,
+  NOTHING,
+  YOU,
+} from '../../design';
 import { progressOf } from './aims';
 import {
   cellAt,
@@ -33,13 +40,6 @@ import {
 
 const FAR = 99;
 
-const BESIDE = [
-  [1, 0],
-  [0, 1],
-  [-1, 0],
-  [0, -1],
-] as const;
-
 /** How many steps each cell is from the player, written anew by every look that reads it. */
 const steps = new Int16Array(MOST_CELLS);
 const queue = new Int16Array(MOST_CELLS);
@@ -55,7 +55,7 @@ function pace(game: Game, world: World): void {
   for (let head = 0; head < last; head += 1) {
     const cell = queue[head] ?? 0;
     const next = (steps[cell] ?? FAR) + 1;
-    for (const [dx, dy] of BESIDE) {
+    for (const [dx, dy] of FOUR_WAYS) {
       const beside = cellBeside(game, cell, dx, dy);
       if (beside === OFF || (steps[beside] ?? 0) <= next) continue;
       // What is shut still has a distance: that of stopping in front of it.
@@ -154,7 +154,7 @@ function unlaid(
   }
   for (let laid = 0; laid < FAR && now.length > 0; laid += 1) {
     for (let cell = now.pop(); cell !== undefined; cell = now.pop()) {
-      for (const [dx, dy] of BESIDE) {
+      for (const [dx, dy] of FOUR_WAYS) {
         const next = cellBeside(game, cell, dx, dy);
         if (next === OFF) continue;
         const tile = tileAt(world, next);
