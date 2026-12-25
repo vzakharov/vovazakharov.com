@@ -37,8 +37,6 @@ export {
   type Told,
   WALK_STRIDE,
 } from './body';
-<<<<<<< HEAD
-export { grippingHand } from './hand';
 export {
   type Controls,
   type Glow,
@@ -48,9 +46,6 @@ export {
   labelOf,
   labelWelcome,
 } from './hands';
-=======
-export { type Glow, glowOf, handsOf, labelOf, labelWelcome } from './hands';
->>>>>>> origin/main
 export { bindInput, type Press, type Pressing } from './input';
 export {
   type Aim,

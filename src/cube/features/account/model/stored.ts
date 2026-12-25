@@ -1,8 +1,9 @@
-<<<<<<< HEAD
-import { IDENTITY, type Identity } from '@/cube/entities/player';
-=======
-import { IDENTITY, type Identity, OPENER, type Opener } from './identity';
->>>>>>> origin/main
+import {
+  IDENTITY,
+  type Identity,
+  OPENER,
+  type Opener,
+} from '@/cube/entities/player';
 
 const IDENTITY_KEY = 'cube.player';
 

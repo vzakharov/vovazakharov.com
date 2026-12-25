@@ -159,11 +159,14 @@ function pageOn(join: World['join']) {
 
 export type Page = ReturnType<typeof pageOn>;
 
+/** All `page` was told of bodies, in order. */
+export const presences = ({ told }: Page): Presence[] =>
+  told.flatMap((event) => ('news' in event || 'seat' in event ? [] : [event]));
+
 /** The bodies `page` has in sight, by id, as it was last told of each. */
-export function inSight({ told }: Page) {
+export function inSight(page: Page) {
   const seen = new Map<string, Presence>();
-  for (const event of told) {
-    if ('news' in event) continue;
+  for (const event of presences(page)) {
     if (event.pose === null) seen.delete(event.id);
     else seen.set(event.id, event);
   }

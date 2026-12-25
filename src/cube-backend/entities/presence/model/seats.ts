@@ -142,7 +142,7 @@ export class Seats {
     };
 
     return {
-      ...pick(body, 'film'),
+      ...pick(body, 'film', 'wear'),
       move: (movement: Movement): void => {
         body.move(movement);
         const { pose, ashore } = movement;

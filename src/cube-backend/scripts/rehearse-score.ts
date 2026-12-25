@@ -19,14 +19,14 @@ import path from 'node:path';
 import { pick } from '@/kernel/shared/lib/collections';
 
 import { finished } from '@/arcade/shared/steps';
-import { type Outcome, outcomeOf,type Replay } from '@/arcade/entities/game';
+import { type Outcome, outcomeOf, type Replay } from '@/arcade/entities/game';
 
 import {
   ARCADE_KEY,
   type Entry,
   SCORE_PRICE,
+  shownId,
 } from '@/cube/shared/backend-protocol';
-import { shownId } from '@/cube/entities/player';
 
 import { framesIn, FROM, isSo, once, SLOWED } from './lib/rehearsal-cues';
 import { entriesOf } from './lib/rehearsal-heard';

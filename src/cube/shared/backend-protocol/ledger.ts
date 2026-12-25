@@ -73,15 +73,6 @@ const WRITTEN = z.object({ seq: z.number().int().positive() });
 const OF_ROOM = WRITTEN.extend({ room: ROOM_KEY });
 
 /**
-<<<<<<< HEAD
- * How one lasting thing stands: a room's `find`, once taken; a `room`,
- * once sold, and the public ID it is sold to; a room's `mannequin`, once lit —
- * out, or back for good, posed as in the lingering act of that `beat`; a
- * `player`'s balance and their matchboxes, in the order they found or refilled
- * them; the best `scores` recorded at an arcade machine in one game, for another
- * the machine comes to hold has its own, each under the public ID of the player
- * who won it, which it keeps, as a room does, once nobody goes by that any more.
-=======
  * Whose cubles made a thing what it is, how many, and when, in milliseconds
  * since the epoch: enough to undo it by.
  */
@@ -104,30 +95,21 @@ const BOUGHT = OF_ROOM.extend({ receipt: RECEIPT.optional() });
  * `matches` that was; a `room`, once sold, and the public ID it is sold to; a
  * room's `mannequin`, once lit — out, or back for good, posed as in the
  * lingering act of that `beat`; a `player`'s balance and their matchboxes, in
- * the order they found or refilled them; or a thing `undone`, as it was before
- * anybody changed it, `thing` being what `thingOf` answers for the entry it
- * replaces.
->>>>>>> origin/main
+ * the order they found or refilled them; the best `scores` recorded at an
+ * arcade machine in one game, for another the machine comes to hold has its
+ * own, each under the public ID of the player who won it; or a thing `undone`,
+ * as it was before anybody changed it, `thing` being what `thingOf` answers for
+ * the entry it replaces.
  *
  * Every entry is published in the repository.
  */
 export const ENTRY = z.discriminatedUnion('about', [
-<<<<<<< HEAD
-  OF_ROOM.extend({ about: z.literal('find') }),
-  OF_ROOM.extend({ ...LOT.shape, about: z.literal('room') }),
-  OF_ROOM.extend({
-=======
   BOUGHT.extend({
     about: z.literal('find'),
     matches: z.number().int().positive().optional(),
   }),
+  BOUGHT.extend({ ...LOT.shape, about: z.literal('room') }),
   BOUGHT.extend({
-    about: z.literal('room'),
-    owner: BYTES_32,
-    mount: MOUNT,
-  }),
-  BOUGHT.extend({
->>>>>>> origin/main
     about: z.literal('mannequin'),
     beat: z.number().int().nullable(),
   }),
@@ -137,15 +119,12 @@ export const ENTRY = z.discriminatedUnion('about', [
     balance: CUBLES,
     matchboxes: z.array(CARRIED_BOX),
   }),
-<<<<<<< HEAD
   WRITTEN.extend({
     ...SCORED.shape,
     about: z.literal('scores'),
     best: z.array(RECORDED).max(LISTED),
   }),
-=======
   WRITTEN.extend({ about: z.literal('undone'), thing: z.string().min(1) }),
->>>>>>> origin/main
 ]);
 
 export type Entry = z.infer<typeof ENTRY>;
@@ -162,18 +141,17 @@ export const ENTRIES = z.array(ENTRY);
 /** Each thing's entry, by `thingOf`. */
 export type Ledger = ReadonlyMap<string, Entry>;
 
+/** What `thingOf` answers for a table of scores begins so. */
+export const SCORES_PREFIX = 'scores/';
+
 /** What `thingOf` answers for a table of scores: the same in every minor part of the version, by which a sentence says one game. */
 export const scoresAt = ({ machine, text, version }: ScoredAt): string =>
-  `scores/${machine}/${String(version.major)}/${text}`;
+  `${SCORES_PREFIX}${machine}/${String(version.major)}/${text}`;
 
 /** The one thing `entry` is about: two entries with one answer replace each other. */
 export function thingOf(entry: Writing): string {
-<<<<<<< HEAD
-  if (entry.about === 'scores') return scoresAt(entry);
-  return `${entry.about}/${entry.about === 'player' ? entry.player : entry.room}`;
-}
-=======
   if (entry.about === 'undone') return entry.thing;
+  if (entry.about === 'scores') return scoresAt(entry);
   return `${entry.about}/${entry.about === 'player' ? entry.player : entry.room}`;
 }
 
@@ -188,7 +166,11 @@ export function pocketOwnerOf(entry: Writing): string | null {
     : null;
 }
 
-/** The player who made a thing what `entry` says it is; null where it does not say. */
+/** Whether `entry` is about a table of scores, one undone included. */
+export const isOfScores = (entry: Writing): boolean =>
+  thingOf(entry).startsWith(SCORES_PREFIX);
+
+/** The one player who made a thing what `entry` says it is; null where it does not say, or says it of several. */
 export function doerOf(entry: Writing): string | null {
   switch (entry.about) {
     case 'player': {
@@ -202,6 +184,7 @@ export function doerOf(entry: Writing): string | null {
     case 'mannequin': {
       return entry.receipt?.by ?? null;
     }
+    case 'scores':
     case 'undone': {
       return null;
     }
@@ -210,7 +193,6 @@ export function doerOf(entry: Writing): string | null {
     }
   }
 }
->>>>>>> origin/main
 
 /**
  * `ledger` with `entries` laid over it: of two about one thing the later

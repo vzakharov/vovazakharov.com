@@ -1,2 +1,1 @@
-export { shownId } from './lib/public-id';
-export { IDENTITY, type Identity } from './model/identity';
+export { IDENTITY, type Identity, OPENER, type Opener } from './model/identity';

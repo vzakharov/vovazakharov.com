@@ -9,8 +9,8 @@ import {
   type Recorded,
   SCORE_PRICE,
   scoresAt,
+  shownId,
 } from '@/cube/shared/backend-protocol';
-import { shownId } from '@/cube/entities/player';
 import type { WithTold, WorldLink } from '@/cube/features/link';
 
 import type { Playing } from './playing';

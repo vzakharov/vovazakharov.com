@@ -142,8 +142,12 @@ export function CubeCanvas({
     close: closeInventory,
     opened: inventoryOpen,
   } = inventory;
-  const account = useAccount(hold);
-  const { held, open: openAccount, close: closeAccount } = account;
+  const {
+    held,
+    opened: accountOpen,
+    open: openAccount,
+    close: closeAccount,
+  } = useAccount(hold);
   const viewer = held.identity?.id ?? null;
   const told = useTold();
   const { altered, purse, gift } = told;
@@ -387,11 +391,7 @@ export function CubeCanvas({
         }}
       />
       <AccountDialog
-<<<<<<< HEAD
-        {...pick(account, 'opened')}
-=======
         opened={!paused && (accountOpen || held.step.at !== 'idle')}
->>>>>>> origin/main
         account={held}
         owned={told}
         copy={accountCopy}

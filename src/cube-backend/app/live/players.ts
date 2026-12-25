@@ -46,12 +46,17 @@ export type WithLedger = { ledger: ServerLedger };
 /** The world's time, in milliseconds since the epoch. */
 export type WithClock = { clock: () => number };
 
-<<<<<<< HEAD
-/** What knows where players are, and what hunts them. */
-type Finding = WithLedger & {
-  beings: Beings;
-  players: ReadonlyMap<string, Player>;
-};
+/** Everybody who has a page open, by public ID. */
+type Present = { players: ReadonlyMap<string, Player> };
+
+/** The same, told of a change once it has held. */
+export type WithPlayers = WithAfter & Present;
+
+/** What of the world knows where a player is. */
+type Finding = WithLedger & Present & { beings: Beings };
+
+/** What of the world has to be told where one now is. */
+type Knowing = Finding & WithClock & WithAfter;
 
 /** Where `account` left, where a being hunts it and no other page of its has it walking. */
 export function leftBy(
@@ -62,18 +67,6 @@ export function leftBy(
   const place = ledger.placeOf(account);
   return place === null || place.ashore ? {} : { left: place.pose };
 }
-
-/** What of the world has to know where a player is. */
-type Knowing = Finding & WithClock & { after: Commits['after'] };
-=======
-/** Everybody who has a page open, by public ID, told of a change once it has held. */
-export type WithPlayers = WithAfter & {
-  players: ReadonlyMap<string, Player>;
-};
-
-/** What of the world has to know where a player is. */
-type Knowing = WithLedger & WithClock & WithPlayers & { beings: Beings };
->>>>>>> origin/main
 
 /** Has a player be at a pose they came to by no way that could be followed there. */
 export type Carry = (account: string, pose: Location) => void;

@@ -318,10 +318,8 @@ export class Rooms {
         viewer.filmed = new Set(film);
         this.#catchUp(viewer);
       },
-<<<<<<< HEAD
       /** The rooms it watches the players in, the same set until it watches others. */
       watched: () => (viewer.shares ? viewer.watched : NOTHING),
-=======
       /** Has the body wear `badge` from now on, none for null, and tells those who see it. */
       wear: (badge: string | null) => {
         if ((worn.badge ?? null) === badge) return;
@@ -330,7 +328,6 @@ export class Rooms {
         const pose = room?.occupants.get(id)?.pose ?? null;
         if (pose !== null) this.#appear({ id, pose, ...worn }, pose);
       },
->>>>>>> origin/main
       /** Takes the body out of its room, its eye staying on what it watches. */
       leave,
       close: () => {

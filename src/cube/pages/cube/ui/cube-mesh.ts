@@ -52,13 +52,8 @@ import {
   type WithLots,
   withOpen,
 } from '@/cube/entities/world';
-<<<<<<< HEAD
 import { type Cctv, cctvsIn, equipped, lyingIn } from '@/cube/features/decor';
-import type { NearPortals } from '@/cube/features/happenings';
-=======
-import { type Cctv, cctvsIn, furnish, lyingIn } from '@/cube/features/decor';
 import type { Badge, NearPortals, StoodIn } from '@/cube/features/happenings';
->>>>>>> origin/main
 import { labelOf } from '@/cube/features/player';
 
 import { FAR } from '../lib/camera';
@@ -118,22 +113,14 @@ export type Viewed = RoomsInView & Afar;
 /**
  * One room's view: its faces, the pill taken left off its shelf and the finds
  * lying in the rooms not `emptied`, its boards, `stood`, a frame's moving quads
-<<<<<<< HEAD
- * where the view has their rooms, `leaf`, the leaf of the door it was built
- * open as a frame's `door` swings it, `plaques`, those hanging at an instant,
- * the settings of the rooms whose happenings it shows, and the cameras hung and
- * the arcade machines standing in them.
- */
-export type Mesh = RoomsInView &
-  WithMachines &
-=======
  * where the view has their rooms, the `badges` among them near enough to read,
  * `leaf`, the leaf of the door it was built open as a frame's `door` swings it,
  * `plaques`, those hanging at an instant, the settings of the rooms whose
- * happenings it shows, and the cameras hung in them.
+ * happenings it shows, and the cameras hung and the arcade machines standing in
+ * them.
  */
 export type Mesh = Viewed &
->>>>>>> origin/main
+  WithMachines &
   KnownOfRooms & {
     faces: (taken: InRoomOf | null, emptied: Emptied) => Scenery;
     stood: (moving: readonly Quad[]) => Scenery;

@@ -1,23 +1,15 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-<<<<<<< HEAD
-import type { Refusal } from '@/cube/shared/backend-protocol';
-import type { Identity } from '@/cube/entities/player';
-=======
 import { random32, type Refusal } from '@/cube/shared/backend-protocol';
 import { keeping } from '@/cube/shared/keeping';
->>>>>>> origin/main
+import type { Identity, Opener } from '@/cube/entities/player';
 
 import { forgotten, opened } from './backend';
 import { keepKey, keptKey, markOf } from './cube-key';
 import { folder } from './drive';
 import { driveCopy, type DriveState } from './drive-copy';
 import { askGoogle } from './google';
-<<<<<<< HEAD
-import { dropWallets, remember, rememberedIdentity, storage } from './stored';
-=======
 import { type Grant, grantFor } from './grant';
-import type { Identity, Opener } from './identity';
 import {
   dropWallets,
   remember,
@@ -26,7 +18,6 @@ import {
   rememberOpener,
   storage,
 } from './stored';
->>>>>>> origin/main
 
 /** What Google's answer is for: signing in, or deleting the player's data. */
 type Intent = 'enter' | 'erase';

@@ -2,6 +2,7 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import {
   type Gift,
+  isOfScores,
   type Ledger,
   type Location,
   type News,
@@ -103,15 +104,10 @@ export function telling(told: Told, news: News): Told {
       return {
         ...told,
         ledger,
-<<<<<<< HEAD:src/cube/features/link/lib/told.ts
         // The mesh is rebuilt when this changes, and shows neither what players hold nor what they scored.
         altered: news.entries.some(
-          ({ about }) => about !== 'player' && about !== 'scores',
+          (entry) => pocketOwnerOf(entry) === null && !isOfScores(entry),
         )
-=======
-        // The mesh is rebuilt when this changes, which no player's entry asks for.
-        altered: news.entries.some((entry) => pocketOwnerOf(entry) === null)
->>>>>>> origin/main:src/cube/pages/cube/lib/told.ts
           ? alteredBy(ledger)
           : altered,
         purse,

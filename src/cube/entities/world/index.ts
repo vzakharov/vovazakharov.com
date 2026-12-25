@@ -4,20 +4,8 @@ export {
   encodeAddress,
   type Hatched,
 } from './model/address';
-export {
-<<<<<<< HEAD
-=======
-  type Altered,
-  alteredBy,
-  type Held,
-  type Purse,
-  purseOf,
-  UNALTERED,
-  type WithAltered,
-} from './model/altered';
 export { armsHand } from './model/arms-hand';
 export {
->>>>>>> origin/main
   arrivedHome,
   arrivedOn,
   lookingOut,
@@ -58,7 +46,15 @@ export {
 export { faces, HOLE_SIDE } from './model/geometry';
 export { grippingHand, handAxes, type WhichHand } from './model/grip';
 export { type Axes, CM, hand, inAxes, padOf, turnedAbout } from './model/hand';
-export { HAND_LOOSE, HAND_PINCH, heldBetween } from './model/hand-shape';
+export {
+  BALL_AT,
+  HAND_LOOSE,
+  HAND_PINCH,
+  type HandPose,
+  heldBetween,
+  OVER_BALL,
+  PRESSING,
+} from './model/hand-shape';
 export { firstPortal, hintFacets, hintsSeen } from './model/hint';
 export {
   floorsOf,

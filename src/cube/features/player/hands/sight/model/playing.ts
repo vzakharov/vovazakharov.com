@@ -1,14 +1,18 @@
 import {
+  BALL_AT,
   blended,
   type Facet,
+  OVER_BALL,
+  padOf,
   type Pose,
+  PRESSING,
   type Quad,
   times,
   type Vec3,
+  type WhichHand,
 } from '@/cube/entities/world';
 
 import { viewOf } from '../../../body';
-import { BALL_AT, OVER_BALL, padOf, PRESSING } from '../../../hand';
 import { type Coming, fromEye, touchingHand } from '../../hold';
 
 /** Where a panel has a stick and a button to touch, in its room's frame. */
@@ -43,7 +47,7 @@ export function handsPlaying(
   if (raised <= 0) return [];
   const { scale } = pose;
   const from = fromEye(viewOf(pose), scale);
-  const coming = (at: Vec3, side: 'left' | 'right'): Coming => {
+  const coming = (at: Vec3, side: WhichHand): Coming => {
     const own = ([ahead, aside, over]: Vec3): Vec3 =>
       from([ahead, side === 'right' ? aside : -aside, over]);
     return {

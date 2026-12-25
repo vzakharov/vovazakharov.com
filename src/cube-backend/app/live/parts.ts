@@ -12,7 +12,7 @@ import type { Beings } from '@/cube-backend/features/beings';
 import type { Reach } from '@/cube-backend/features/beings/index.no-browser';
 
 import type { Serving } from '../api/answer';
-import type { Rules } from './orders';
+import type { Rules } from './floor';
 import type { WithClock } from './players';
 
 /** What a page says over its socket, pings aside. */

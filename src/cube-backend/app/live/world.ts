@@ -5,23 +5,10 @@ import {
   type Death,
   type Denial,
   type Entry,
-<<<<<<< HEAD
-  type Ledger,
-  MATCH_BURNS_FOR,
-=======
-  FILMING,
-  type Location,
-  MOVEMENT,
->>>>>>> origin/main
   type Movement,
   type News,
   shownId,
 } from '@/cube/shared/backend-protocol';
-<<<<<<< HEAD
-import { type Altered, alteredBy } from '@/cube/entities/ledger';
-import { roomKey } from '@/cube/entities/world';
-=======
->>>>>>> origin/main
 
 import { opened, sealed } from '@/cube-backend/shared/session';
 import {
@@ -31,37 +18,19 @@ import {
 } from '@/cube-backend/entities/ledger';
 import { Rooms, Seats } from '@/cube-backend/entities/presence';
 import type { Beings } from '@/cube-backend/features/beings';
-import type { Reach } from '@/cube-backend/features/beings/index.no-browser';
 
 import { arrived, isKept, owedBy, readiedWhere, settledBy } from './arriving';
 import { chronicleIn } from './chronicle';
 import { type Commits, commitsIn } from './commits';
 import { type Figures, figuresIn } from './figures';
-import type { Floor, Rules } from './floor';
+import type { Floor } from './floor';
 import { forgets } from './forgetting';
 import { gifted } from './gift';
-<<<<<<< HEAD
-import type { Floor, Order } from './orders';
+import type { Order } from './orders';
 import { SAID, type WorldParts } from './parts';
 import { carrying, type Guest, leftBy, type Player } from './players';
-import { recordingOn } from './recording';
-=======
-import type { Order } from './orders';
-import { carrying, type Guest, type Player, type WithClock } from './players';
 import { reachIn } from './reaching';
-
-/** What a page says over its socket, pings aside. */
-const SAID = z.union([COMMAND, MOVEMENT, FILMING]);
-
-type WorldParts = Rules &
-  Serving &
-  WithDb &
-  WithClock & {
-    beings: (reach: Reach) => Beings;
-    /** Has `call` run at an instant, or never, in place of what was asked before. */
-    wake: (at: number | null, call: () => void) => void;
-  };
->>>>>>> origin/main
+import { recordingOn } from './recording';
 
 /**
  * The one world every player shares, over the sockets and the SQL it is given.
@@ -129,11 +98,8 @@ export class World {
         players: this.#players,
       }),
     };
-<<<<<<< HEAD
     this.#record = recordingOn(this.#floor, parts);
-=======
     for (const account of this.#ledger.placed()) this.#figures.stand(account);
->>>>>>> origin/main
   }
 
   /** Has a socket join the world; `hear` takes one message at a time, in order. */
@@ -325,11 +291,7 @@ export class World {
     return death;
   }
 
-<<<<<<< HEAD
-  /** Has `guest` be nobody's, its player out of the rooms once no other page of theirs walks there. */
-=======
-  /** Has `guest` be nobody's, its player gone once it was their last, and a figure of them left there. */
->>>>>>> origin/main
+  /** Has `guest` be nobody's, and a figure of its player stand where they left once no other page of theirs walks there. */
   #part(guest: Guest): void {
     const { account } = guest;
     guest.account = null;
@@ -340,17 +302,8 @@ export class World {
     if (player.guests.size === 0) this.#players.delete(account);
     if ([...player.guests].some((other) => other.at !== null)) return;
     const { at, dead } = player;
-<<<<<<< HEAD
-    if (at === null) return;
-    player.at = null;
-    this.#commit(() => {
-      this.#ledger.keepPlace(account, at);
-      // Where the dead lie is no news to what still hunts: they rise elsewhere.
-      if (!dead) this.#whereabouts(account, at);
-      this.#beings.parted(account);
-    });
-=======
     if (at !== null) {
+      player.at = null;
       this.#commit(() => {
         this.#ledger.keepPlace(account, at);
         // Where the dead lie is no news to what still hunts: they rise elsewhere.
@@ -359,7 +312,6 @@ export class World {
       });
     }
     this.#figures.stand(account);
->>>>>>> origin/main
     this.tick();
   }
 

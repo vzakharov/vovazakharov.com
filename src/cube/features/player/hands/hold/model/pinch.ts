@@ -6,6 +6,7 @@ import {
   HAND_LOOSE,
   HAND_PINCH,
   handAxes,
+  type HandPose,
   heldBetween,
   inAxes,
   type Located,
@@ -22,25 +23,13 @@ import {
   type WhichHand,
 } from '@/cube/entities/world';
 
-<<<<<<< HEAD
-import {
-  type Axes,
-  between,
-  CM,
-  hand,
-  type HandPose,
-  inAxes,
-  LOOSE,
-  padOf,
-  PINCH,
-  turnedAbout,
-} from '../../../hand';
+/** A hand `shut` of the way closed on what its thumb and forefinger hold. */
+const pinched = (shut: number): HandPose =>
+  heldBetween(HAND_LOOSE, HAND_PINCH, shut);
 
-=======
->>>>>>> origin/main
 /** Where the thumb's and the forefinger's pads are, in a hand's axes, in cm, `shut` of the way closed. */
 function padsAt(shut: number): { thumb: Vec3; forefinger: Vec3 } {
-  const pose = heldBetween(HAND_LOOSE, HAND_PINCH, shut);
+  const pose = pinched(shut);
   return { thumb: padOf(pose, 4), forefinger: padOf(pose, 0) };
 }
 
@@ -115,11 +104,7 @@ export function touchingHand(
   const { at, arm } = coming;
   const wrist = minus(at, times(inAxes(axes, spot), scale * CM));
   return hand(wrist, axes, scale, room, {
-<<<<<<< HEAD
     ...pose,
-=======
-    ...heldBetween(HAND_LOOSE, HAND_PINCH, shut),
->>>>>>> origin/main
     sleeve: Math.hypot(...minus(wrist, arm)) / (scale * CM),
   });
 }
@@ -133,8 +118,7 @@ export const pinchingHand = (
   shut: number,
   scale: number,
   room: Room,
-): Quad[] =>
-  touchingHand(coming, between(LOOSE, PINCH, shut), PINCH_AT, scale, room);
+): Quad[] => touchingHand(coming, pinched(shut), PINCH_AT, scale, room);
 
 /** The way from the forefinger's pad to the thumb's in a hand of `axes`, unit. */
 export const acrossPinch = (axes: Axes): Vec3 =>

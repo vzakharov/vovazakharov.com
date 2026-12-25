@@ -2,19 +2,15 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-<<<<<<< HEAD
-  type Entry,
-  type Ledger,
-  overlaid,
-  type ScoredAt,
-=======
   doerOf,
   type Entry,
+  isOfScores,
   type Ledger,
   overlaid,
   pocketOwnerOf,
->>>>>>> origin/main
+  type ScoredAt,
   thingOf,
+  type Writing,
 } from './ledger';
 
 const PLAYER = 'p'.repeat(43);
@@ -36,16 +32,14 @@ const SERVER: readonly Entry[] = [
 ];
 const NONE: Ledger = new Map();
 
-<<<<<<< HEAD
 /** A machine, and a game it holds. */
 const PLAYED: ScoredAt = {
   machine: '10/1/2/0',
   text: 'hunt #1',
   version: { major: 0, minor: 0 },
 };
-=======
+
 const undone = (thing: string) => ({ about: 'undone', thing }) as const;
->>>>>>> origin/main
 
 describe('overlaid', () => {
   it('keeps the repo’s entry until the server has a later one', () => {
@@ -93,6 +87,18 @@ describe('pocketOwnerOf', () => {
         undone(thingOf(find)),
       ].map((entry) => pocketOwnerOf(entry)),
       [PLAYER, PLAYER, null, null, null],
+    );
+  });
+});
+
+describe('isOfScores', () => {
+  it('is so of a table of scores, undone as well, and of nothing else', () => {
+    const table: Writing = { about: 'scores', ...PLAYED, best: [] };
+    assert.deepEqual(
+      [table, undone(thingOf(table)), ...REPO].map((entry) =>
+        isOfScores(entry),
+      ),
+      [true, true, ...REPO.map(() => false)],
     );
   });
 });

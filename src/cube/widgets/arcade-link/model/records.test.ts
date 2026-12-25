@@ -12,8 +12,8 @@ import {
   overlaid,
   type Recorded,
   SCORE_PRICE,
+  shownId,
 } from '@/cube/shared/backend-protocol';
-import { shownId } from '@/cube/entities/player';
 import { NOBODY_SIGNED_IN, toldFrom } from '@/cube/features/link';
 
 import { playSaid, SAT_AT } from './fake-seats';

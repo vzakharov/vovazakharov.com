@@ -17,7 +17,7 @@ import type { AtEpoch } from '@/cube/shared/lib/clock';
 
 import type { Playing } from '@/cube-backend/entities/presence';
 
-import { charged, type Floor, type Ready } from './orders';
+import { charged, type Floor, type Ready } from './floor';
 import type { WithClock } from './players';
 
 /** Who asks for a score to be recorded, and what they play as they do; null for nothing. */

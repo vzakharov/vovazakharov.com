@@ -4,22 +4,21 @@ export {
   ENTRIES,
   ENTRY,
   type Entry,
+  isOfScores,
   type Ledger,
   LEDGER_PATH,
   type Matchbox,
   MATCHBOX_HOLDS,
   overlaid,
-<<<<<<< HEAD
-  type Recorded,
-  SCORE_PRICE,
-  type ScoredAt,
-  scoresAt,
-  type Sold,
-=======
   POCKET_PREFIX,
   pocketOwnerOf,
   type Receipt,
->>>>>>> origin/main
+  type Recorded,
+  SCORE_PRICE,
+  type ScoredAt,
+  SCORES_PREFIX,
+  scoresAt,
+  type Sold,
   thingOf,
   type ToldGame,
   type WithSold,
@@ -48,7 +47,6 @@ export {
   SCREAM_CARRIES,
   WAY_THROUGH,
 } from './presence';
-export { shownId } from './shown-id';
 export {
   ARCADE_KEY,
   type AtMachine,
@@ -62,6 +60,7 @@ export {
   SEATING,
   type Seating,
 } from './seat';
+export { shownId } from './shown-id';
 export {
   BYTES_32,
   FORGET_REQUEST,

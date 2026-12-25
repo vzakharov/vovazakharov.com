@@ -4,7 +4,6 @@ import {
   CUBLES_MARK,
   formatCubles,
 } from '@/cube/entities/cuble/index.node-safe';
-import { shownId } from '@/cube/entities/player';
 import {
   calledAs,
   type Facet,

@@ -21,7 +21,7 @@ import {
   type CublesDialog,
   type WithCubles,
 } from '@/cube/entities/cuble';
-import { type Identity, shownId } from '@/cube/entities/player';
+import type { Identity } from '@/cube/entities/player';
 import {
   beginErase,
   cancel,
@@ -34,14 +34,8 @@ import {
 } from '@/cube/features/account';
 import type { Owned } from '@/cube/features/link';
 
-<<<<<<< HEAD:src/cube/widgets/account-window/ui/account-dialog.tsx
 import type { AccountCopy } from '../config/account-copy';
 import { formatDay } from '../lib/format-day';
-=======
-import type COPY from '../config/messages/en.json';
-import { formatDay } from '../lib/figures';
-import { Cubles, type CublesDialog, type WithCubles } from './cubles-mark';
->>>>>>> origin/main:src/cube/pages/cube/ui/account-dialog.tsx
 import { GoogleButton } from './google-button';
 
 type WithAccountCopy = { copy: AccountCopy };
@@ -50,29 +44,18 @@ type WithAccountCopy = { copy: AccountCopy };
 type WithAccount = {
   account: Held;
   owned: Owned;
-  /** Hears that they have signed out. */
+  /** Hears that they have signed out for good, for the page to be loaded anew. */
   onLoggedOut: () => void;
 };
 
 type AccountDialogProps = CublesDialog & WithAccountCopy & WithAccount;
 
-/**
-<<<<<<< HEAD:src/cube/widgets/account-window/ui/account-dialog.tsx
-=======
- * Signs out and then loads the page afresh at its start menu, whatever address
- * started the walk: the walk is left with the player who took it.
- */
-const logOutToMenu = (): void => {
-  logOut()
-    .finally(() => {
-      location.assign(location.pathname);
-    })
-    .catch(reportError);
-};
-
 /** Where the player's Drive is behind this browser, what that means and the way out of it. */
-function DriveBehind({ account, copy }: WithAccountCopy & WithAccount) {
-  switch (account.drive) {
+function DriveBehind({
+  drive,
+  copy,
+}: WithAccountCopy & { drive: Held['drive'] }) {
+  switch (drive) {
     case 'kept': {
       return null;
     }
@@ -92,13 +75,12 @@ function DriveBehind({ account, copy }: WithAccountCopy & WithAccount) {
       );
     }
     default: {
-      return account.drive satisfies never;
+      return drive satisfies never;
     }
   }
 }
 
 /**
->>>>>>> origin/main:src/cube/pages/cube/ui/account-dialog.tsx
  * A signed-in account: what it holds, once the world has said, the name its
  * public ID is shown by, and the ways out — signing out, or deleting the data.
  */
@@ -130,13 +112,12 @@ function SignedIn({
           {copy.unstorable}
         </Text>
       )}
-      <DriveBehind account={held} {...{ copy }} />
+      <DriveBehind {...pick(held, 'drive')} {...{ copy }} />
       <Group justify="space-between">
         <Button
           variant="subtle"
           onClick={() => {
-            logOut();
-            onLoggedOut();
+            logOut().finally(onLoggedOut).catch(reportError);
           }}
         >
           {copy.logOut}

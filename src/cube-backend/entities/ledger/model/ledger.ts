@@ -22,13 +22,11 @@ import {
   type Entry,
   type Gift,
   LOCATION,
-<<<<<<< HEAD
+  POCKET_PREFIX,
   type Recorded,
   type ScoredAt,
+  SCORES_PREFIX,
   scoresAt,
-=======
-  POCKET_PREFIX,
->>>>>>> origin/main
   thingOf,
   type ToldGame,
   type Writing,
@@ -52,6 +50,9 @@ const DAY_MS = 24 * HOUR_MS;
 
 /** What a player has to themselves: their cubles, and their matchboxes. */
 export type Pocket = Extract<Writing, { about: 'player' }>;
+
+/** The best scores of one game at one machine. */
+type Table = Extract<Entry, { about: 'scores' }>;
 
 const emptyPocket = (player: string): Pocket => ({
   about: 'player',
@@ -128,6 +129,11 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
       .all()
       .map((row) => ENTRY.parse(row.entry));
 
+  const tables = (): Table[] =>
+    entries(like(entry.thing, `${SCORES_PREFIX}%`)).flatMap((held) =>
+      held.about === 'scores' ? [held] : [],
+    );
+
   return {
     write,
     pocketOf,
@@ -140,12 +146,16 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
 
     /** The scores recorded in one game, on every machine that has held it. */
     wonIn: ({ text, version }: ToldGame): Recorded[] =>
-      entries(like(entry.thing, 'scores/%')).flatMap((held) =>
-        held.about === 'scores' &&
-        held.text === text &&
-        held.version.major === version.major
-          ? held.best
-          : [],
+      tables()
+        .filter(
+          (held) => held.text === text && held.version.major === version.major,
+        )
+        .flatMap(({ best }) => best),
+
+    /** The tables of scores with one of `account`'s among them, oldest first. */
+    scoredBy: (account: string): Table[] =>
+      tables().filter(({ best }) =>
+        best.some(({ player }) => player === account),
       ),
 
     /** Every entry, oldest first. */

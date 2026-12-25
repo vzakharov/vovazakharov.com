@@ -26,13 +26,8 @@ import type { Laddered } from '@/cube/entities/island';
 import { SKY_METRES } from '@/cube/widgets/outdoors';
 
 import type { OutsideLens } from '../lib/outside-lens';
-<<<<<<< HEAD
 import { createUniforms, type SeenBy, uniformsOf } from '../lib/uniforms';
-import { createBoardTextures } from './board-textures';
-=======
-import { createUniforms, type FlameLit, uniformsOf } from '../lib/uniforms';
 import { BOARD_FORMAT, createBoardTextures } from './board-textures';
->>>>>>> origin/main
 import { watchLoss } from './device-loss';
 import { FRAME_STAGES, type FrameStage } from './frame-stages';
 import { createGlasses } from './glasses';
@@ -143,17 +138,13 @@ export async function createRenderer(
   const texturing = () =>
     createBoardTextures(device, layouts.board, sampler, halver);
 
-<<<<<<< HEAD
   const stage = (): Stage =>
     createStage(
       device,
       programOf,
-      createBoardTextures(device, layouts.board, sampler),
+      texturing,
       createGlasses(device, programs, sampler, onLost),
     );
-=======
-  const stage = (): Stage => createStage(device, programOf, texturing);
->>>>>>> origin/main
   const own = stage();
   const bloom = createBloom(device);
   /** The scene pass's targets, and the rooms' drawn whole over the outside. */

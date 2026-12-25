@@ -2,14 +2,9 @@ import { encode } from 'dahnencode';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-<<<<<<< HEAD
 import { isVowel } from '@/sound/shared/speech';
 import { FRAME_SECONDS, trackOf } from '@/sound/shared/speech/index.test-only';
 
-import { sayable, SYLLABLES } from '@/cube/shared/sayable';
-
-=======
->>>>>>> origin/main
 import { named, syllabled } from './name';
 import { callerOf } from './voice';
 
