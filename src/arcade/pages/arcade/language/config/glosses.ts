@@ -118,6 +118,7 @@ export const GLOSSES: {
     dash: 'a dash',
     hush: 'a way to stop time',
     blink: 'a jump through space',
+    bags: 'heavy things, waiting to come down on somebody',
     flip: 'a way to turn gravity over',
   },
   as: {
