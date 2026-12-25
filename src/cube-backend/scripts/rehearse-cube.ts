@@ -22,7 +22,7 @@ import { type Facing, type Room, roomAt, roomKey } from '@/cube/entities/world';
 
 import { endOf } from '@/cube-backend/features/beings';
 
-import { FROM, once } from './lib/rehearsal-cues';
+import { FROM, once, SLOWLY } from './lib/rehearsal-cues';
 import { beingSeenBy, newsOf } from './lib/rehearsal-heard';
 import {
   eyeBefore,
@@ -32,7 +32,7 @@ import {
   walkFrom,
 } from './lib/rehearsal-places';
 import { type PlayerPage, rehearsed } from './lib/rehearsal-rig';
-import { lit, minuteOn, onTo, SLOWLY, stageOf } from './lib/rehearsal-stage';
+import { lit, minuteOn, onTo, stageOf } from './lib/rehearsal-stage';
 import { isStandingBy } from './lib/standing-by';
 
 import { say } from '@/kernel/scripts/lib/say';
