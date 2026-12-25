@@ -22,18 +22,39 @@ Three follow-ups to #319, in the operator's words:
 > container. but if the person is not logged in then locally. this should be
 > "married" in a DRY way
 
-## The split: two slices, a PR each
+## The split: two slices, built in parallel
+
+The operator's condition for two PRs rather than one: "if you think you can
+handle both in parallel from one session (with whatever subsessions you need)".
 
 - **Parent issue** — "What the cube keeps of a player, in the world and with
   them".
 - **Slice 1, this PR** — "Figures of players who are away, and a deletion that
   leaves nothing behind". Nearly all of it is the world's server and its ledger.
-- **Slice 2** — "What a player keeps goes with them, in Drive or in the
-  browser". The page, Google's sign-in and one new endpoint.
+- **Slice 2, a PR of its own** — "What a player keeps goes with them, in Drive
+  or in the browser". The page, Google's sign-in and one new endpoint.
 
-The boundary is worth merging at: every find taken before slice 1 is live is one
-whose taker nobody recorded, while slice 2 waits for a Google client secret that
-only the operator can create. No open issue covers either slice.
+Two PRs, because every find taken before slice 1 is live is one whose taker
+nobody recorded, while slice 2 waits for a Google client secret that only the
+operator can create. No open issue covers either.
+
+**One session leads both.** It builds slice 1 on this branch and starts one
+subsession, which builds slice 2 on `claude/cube-keeping-8EhGS` off `main`, with
+this plan as its brief. The lead reviews that PR, answers for it, and is the one
+the operator talks to.
+
+**Where the two meet, slice 1 has the say**, and slice 2 merges it in as soon as
+it is pushed:
+
+- `account.ts` `erase` and `POST /forget`: slice 1 sets the order (the server
+  first, Drive after) and the session it sends; slice 2 only widens what is
+  deleted in Drive.
+- `answer.ts`: slice 2 adds a route and touches no other.
+- `privacy.md`: slice 1 writes "What is public" and "Deleting it"; slice 2
+  writes "Signing in to the cube with Google" and "In your browser".
+
+There is one preview Worker for both slots, so the two are tried on the preview
+in turn, slice 1 first.
 
 ## Slice 1, in full
 
@@ -150,36 +171,85 @@ theirs about it.
 - `pnpm rehearse:*` on the preview, plus a deletion there while a mannequin
   burns.
 
-## Slice 2, coarse
+## Slice 2, in full
 
-**When may the page write to Drive, days after a sign-in?** Google's token lasts
-about an hour, and a new one in the browser takes a click and a window. The way
-through is a refresh token that lives **in the player's browser and nowhere
-else**:
+### Writing to Drive days after a sign-in
 
-- Sign-in asks Google for a code instead of a token. The Worker swaps it, using
-  a client secret, and hands both tokens to the page.
-- Later the page sends its refresh token to the Worker and gets a fresh access
-  token back. The Worker keeps and logs neither, so the server still holds no
-  link from a Google account to an ID. The risk noted in `cube-payments/plan.md`
-  is about a Worker holding one.
-- Signing out drops it from the browser; deleting the data revokes it.
-- The cost: Google shows its consent screen at each sign-in, since that is what
-  guarantees a refresh token, and somebody who gets into that browser's storage
-  can open the cube's folder, as they can already use the session kept there.
+Google's token lasts about an hour, and a new one in the browser takes a click
+and a window. So the page keeps a refresh token, **in the player's browser and
+nowhere else**:
 
-**One way of keeping things.** A `keeping` feature holds named sections, each
-with a schema and a rule for merging two copies: the map a union of its rows,
-which `import` already does; the map and run switches, the later change wins.
-Sections are filed in the browser by player, or by nobody while signed out, and
-everything in the cube reads and writes only that. Drive is a second copy behind
-it: read and merged at sign-in, written every few minutes and on leaving, in a
-file of its own beside `cube.json`. "Delete my data" then empties the whole
-folder rather than one file. The identity and its session stay outside, local.
+- **Signing in asks Google for a code**: `response_type=code`,
+  `access_type=offline`, `prompt=consent` (which is what guarantees a refresh
+  token) and PKCE, so that a code is of use only to the page that asked.
+- **`POST /google`** on the Worker takes `{ code, verifier }` or `{ refresh }`,
+  adds the client secret, and answers with what Google gave. The redirect
+  address is made of the caller's origin, which must be one of `ORIGINS`. It
+  stores and logs neither token.
+- The refresh token is kept beside the identity (`stored.ts`), never in a
+  section and never in Drive. Signing out drops it; deleting the data revokes it
+  at Google.
+- **Google turning it down** (`invalid_grant`: access withdrawn, or six months
+  unused) drops it and leaves the player signed in, with everything kept in the
+  browser until their next sign-in. The account window says so.
+- Players signed in today have none, and are in that same state until they next
+  sign in.
+- **The code must stay out of the visit statistics.** It comes back in the
+  address's query, which they record, where today's token comes after a `#`,
+  which they do not. First try whether Google honours `response_mode=fragment`;
+  otherwise `/cube/signed-in` goes uncounted.
+- `GOOGLE_CLIENT_SECRET` joins `CUBE_SECRET` in the `--secrets-file` of both
+  `deploy.yml` and `preview.yml`. A changed secret has to change the bundle hash
+  that `deploy.yml` skips by, or the Worker would never get it.
 
-**The operator sets up**: the client secret from Google Cloud as the GitHub
-secret `GOOGLE_CLIENT_SECRET`, and checks that the consent screen is published,
-since Google ends refresh tokens after 7 days for an app in testing.
+### One way of keeping things
+
+- **A new `cube/features/keeping`** holds sections, each with a name, a schema
+  and a rule for merging two copies. The map is a union of its rows, as `import`
+  has it already. The map and run switches carry when they were set, and the
+  later wins.
+- **Everything is filed by whose it is**: a public ID, or nobody while signed
+  out. `openAtlas` and `storedSwitch` keep their callers and read and write
+  through it, following the account as it changes.
+- **A new IndexedDB database**, since `openKept` opens version 1 only. The old
+  `cube-map` is taken in once, as the signed-in player's, or as nobody's, and
+  then deleted. It may hold several players' walks mixed together, which nothing
+  can tell apart.
+- **Signing in** reads Drive, merges in what the browser has of that player and
+  of nobody, empties nobody's, and writes back.
+- **While signed in** it writes to Drive a few minutes after a change and when
+  the page is hidden, each time reading and merging first, so that two devices
+  never drop each other's walks.
+- **Signing out** writes once more and then clears that player's things from the
+  browser. If the write fails they stay, filed under the player and unseen by
+  others.
+- **In Drive** it is one file, `kept.json`, packed by `shared/console`'s `pack`
+  and beside `cube.json`. `drive.ts` is split into reading, writing and emptying
+  the folder, and "Delete my data" empties all of it.
+- The portals' cache (`portals-near.ts`) stays outside: it is worked out from
+  the seed and is nobody's.
+
+### Words, and what the operator sets up
+
+- `privacy.md`: what the folder holds, the refresh token and where it lives,
+  what the browser keeps signed in and signed out, and the date.
+- `docs/cube-payments/plan.md`: drop the bullet on the map, and correct §
+  "Risks" on refresh tokens.
+- **The operator** puts the client secret from Google Cloud into the GitHub
+  secret `GOOGLE_CLIENT_SECRET`, and checks that the consent screen is
+  published: for an app in testing, Google ends refresh tokens after 7 days.
+  Until then slice 2 can be built and tested, but not tried with a real Google
+  account.
+
+### Tests
+
+- Merging: the union of two maps, the later switch, a copy that does not parse.
+- Filing: one player never sees another's; nobody's joins the first to sign in
+  and is then empty; a failed last write survives signing out.
+- `POST /google` against a fake Google: both ways in, a refusal, an origin not
+  on the list, and nothing of either token in the log.
+- Drive: the folder emptied whole; a write that merges what another device
+  wrote.
 
 ## Answered by the operator
 
@@ -203,8 +273,8 @@ Given in the "Cube beings" session, which relayed them here.
 
 - **The refresh token in the browser** (slice 2). (a) As above. (b) No refresh
   token: Drive is written at sign-in and for about an hour after, and what is
-  walked later waits for the next sign-in. **Assumed: a.** It does not hold up
-  slice 1.
+  walked later waits for the next sign-in. **Assumed: a.** Slice 2 is built this
+  way unless the operator says otherwise.
 
 ## DRY notes
 
@@ -217,7 +287,7 @@ Given in the "Cube beings" session, which relayed them here.
   once the erased name and the reason not to hunt, so no flag is added.
 - **A figure is an occupant of `Rooms`** by the paths players' bodies take, with
   no new wire message and nothing new drawn.
-- **Slice 2** has one store with a second copy behind it, in place of a local
+- **`keeping`** is one store with a second copy behind it, in place of a local
   and a Drive version of each thing kept.
 
 ## Decided against
