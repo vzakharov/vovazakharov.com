@@ -29,4 +29,5 @@ export {
   rankOf,
   turnOf,
   vie,
+  zealOf,
 } from './model/vying';

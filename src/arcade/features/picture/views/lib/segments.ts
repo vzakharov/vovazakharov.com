@@ -174,6 +174,6 @@ export function segmentsOf(kit: Kit): Painter {
     }
     darken(canvas, kit, shown, { origin: board, cell, field: board });
     if (goes.across || goes.along) wipe(canvas, kit);
-    writeOver(canvas, kit, shown, placeOf);
+    writeOver(canvas, kit, shown, ({ x, y, up }) => placeOf({ x, y: y - up }));
   };
 }

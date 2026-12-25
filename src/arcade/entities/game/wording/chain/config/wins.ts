@@ -57,6 +57,11 @@ export const WINS_BY = {
   ],
   crashed: ['CRASH {K} INTO EACH OTHER {n} TIMES'],
   points: ['MAKE {n} POINTS'],
+  laps: [
+    'GO ROUND {n} TIMES, BY EVERY {K.one}',
+    'GO {n} TIMES ROUND. MISS NO {K.one}',
+    'DO {n} LAPS, PAST EVERY {K.one}',
+  ],
   ordered: [
     'HAVE {W} {do} {K.the} IN THE ORDER THEY LIGHT UP',
     'GET {W} TO {K.the} AS THEY LIGHT UP',

@@ -5,6 +5,7 @@ export {
   gapAcross,
   gapAlong,
   isOpen,
+  isShut,
   isSolid,
   lay,
   OFF,

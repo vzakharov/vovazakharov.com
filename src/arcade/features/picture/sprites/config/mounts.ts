@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { SLOT } from '../../colour';
 import type { Growth, Plan } from '../model/growth';
 import { area, box, keeled, limb, oval, type Part } from '../model/parts';
@@ -57,8 +59,8 @@ const gun = ({ share }: Growth): Part[] => {
 
 /** What somebody sits in whose own picture would not tell which way they are turned: all of them turn. */
 export const MOUNTS = {
+  ...pick(THINGS, 'craft'),
   kart: { facing: 'round', grow: kart },
-  craft: THINGS.craft,
   gun: { facing: 'round', grow: gun },
 } satisfies Record<string, Plan>;
 export type Mount = keyof typeof MOUNTS;

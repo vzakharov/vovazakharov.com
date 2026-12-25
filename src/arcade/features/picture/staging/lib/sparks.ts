@@ -13,8 +13,11 @@ import type { Patch } from '../model/sight';
 /** A bit of something flying, in cells. */
 export type Spark = Patch & WithInk;
 
-/** A few letters rising from where something happened. */
-export type Pop = Spot & WithText & WithInk;
+/** A place in cells, and how many of them over it something is written. */
+export type Written = Spot & { up: number };
+
+/** A few letters over where something happened, or over somebody. */
+export type Pop = Written & WithText & WithInk;
 
 /** How what happens is seen: how many bits, for how long, how far, how large each, and whether they come in rather than go out. */
 type Burst = Reach &
@@ -86,7 +89,8 @@ export function popsOf({ design }: Kit, marks: readonly Mark[]): Pop[] {
     return [
       {
         x,
-        y: y - 0.5 - ago * 1.2,
+        y,
+        up: 0.5 + ago * 1.2,
         text: String(points),
         ink: Math.floor(ago * 12) % 2 === 0 ? INK.text : INK.accent,
       },

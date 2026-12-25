@@ -81,15 +81,20 @@ export const PLAN_WEIGHTS: Record<Plan, number> = {
 };
 
 /** What the player is, under each way of steering. */
-type Player = WithSpeed & WithPlace & { gait: Body['gait'] };
+type Player = WithSpeed &
+  WithPlace & {
+    gait: Body['gait'];
+    /** How much of its speed one steered so keeps on a way that turns; all of it unless told. */
+    keeps?: number;
+  };
 
 export const PLAYERS: Record<Control, Player> = {
   walk: { speed: 7, gait: 'cells', place: 'centre' },
   glide: { speed: 6.5, gait: 'cells', place: 'centre' },
   float: { speed: 7, gait: 'free', place: 'centre' },
-  skid: { speed: 9, gait: 'free', place: 'centre' },
-  ship: { speed: 9, gait: 'free', place: 'centre' },
-  car: { speed: 11, gait: 'free', place: 'centre' },
+  skid: { speed: 9, gait: 'free', place: 'centre', keeps: 0.75 },
+  ship: { speed: 9, gait: 'free', place: 'centre', keeps: 0.6 },
+  car: { speed: 11, gait: 'free', place: 'centre', keeps: 0.5 },
   run: { speed: 7.5, gait: 'free', place: 'bottom' },
   flap: { speed: 7.5, gait: 'free', place: 'bottom' },
   rail: { speed: 11, gait: 'free', place: 'bottom' },

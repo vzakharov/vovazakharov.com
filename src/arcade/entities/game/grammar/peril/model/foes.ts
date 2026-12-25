@@ -98,7 +98,7 @@ const VIED = new Set<Aim['want']>(['none', 'tally', 'order']);
 
 /** Whether somebody else could come to the aim first, by meeting what it is about. */
 const isVied = (draft: Draft): boolean => {
-  const { aim, quarry, falling, rival } = draft;
+  const { aim, quarry, falling, rival, kinds } = draft;
   const [of = YOU] = quarry;
   return (
     roomIn(draft) > 1 &&
@@ -106,7 +106,7 @@ const isVied = (draft: Draft): boolean => {
     rival === null &&
     VIED.has(aim.want) &&
     quarry.length === 1 &&
-    draft.kinds[of]?.stock.place !== 'everywhere' &&
+    kinds[of]?.stock.place !== 'everywhere' &&
     doneTo(draft, of, 'b') !== null &&
     steersBy(draft, MATCHED)
   );

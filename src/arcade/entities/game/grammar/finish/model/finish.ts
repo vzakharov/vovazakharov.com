@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import type { Rolls } from '@/arcade/shared/rolls';
 
 import {
@@ -155,7 +157,7 @@ function idleDrive(draft: Draft, rolls: Rolls): Drive {
 function gaitOf(draft: Draft, { drive }: Body, rolls: Rolls): Partial<Body> {
   const { laws, board, control } = draft;
   if (laws.time === 'beat' || NARROW.has(board.plan)) return { gait: 'cells' };
-  if (drive.do === 'vie') return { gait: PLAYERS[control].gait };
+  if (drive.do === 'vie') return pick(PLAYERS[control], 'gait');
   // Under one who falls, everybody is on the ground.
   if (control === 'drop') return { gait: 'free', heavy: true };
   if (isFaller(control)) {
@@ -264,14 +266,14 @@ function placeFor(draft: Draft, place: Place): Place {
 /** Half the width of a loop's road, in cells. */
 const ROAD = 1.5;
 
-/** Has those who vie with the player be nearly as fast, and begin where they do. */
+/** Has those who vie with the player be nearly as fast as they get to be there, and begin where they do. */
 function match(draft: Draft, rolls: Rolls): void {
-  const { speed } = PLAYERS[draft.control];
+  const { speed, keeps = 1 } = PLAYERS[draft.control];
   const isOnRoad = draft.board.plan === 'loop';
   for (const [kind, being] of draft.kinds.entries()) {
     if (being.form !== 'body' || being.drive.do !== 'vie') continue;
     amendBody(draft, kind, {
-      speed: pace(draft, speed * (0.8 + 0.12 * rolls.share('zeal'))),
+      speed: pace(draft, speed * keeps * (0.8 + 0.12 * rolls.share('zeal'))),
       ...(isOnRoad ? { stock: { ...being.stock, place: 'start' } } : {}),
     });
   }

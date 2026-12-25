@@ -255,7 +255,7 @@ export function layBodies(
   shown: Shown,
   flat: Flat,
 ): void {
-  const { scene, actors } = shown;
+  const { scene, actors, beads } = shown;
   const { origin, cell } = flat;
   const place = ({ x, y }: Spot): Spot => ({
     x: origin.x + x * cell.wide,
@@ -267,7 +267,7 @@ export function layBodies(
   // A body goes out over an edge that does not stop it, and its picture with it.
   const isShutAcross = laws.edges === 'wall';
   const isShutAlong = isShutAcross || laws.edges === 'tube';
-  if (shown.beads.length > 0) layBeads(canvas, shown, flat);
+  if (beads.length > 0) layBeads(canvas, shown, flat);
   for (const actor of actors) {
     const { inkRow, flip, nth, member, isHidden } = actor;
     if (isHidden) continue;
@@ -307,5 +307,5 @@ export function layBodies(
     const tall = Math.max(1, Math.round(spark.across * cell.tall));
     fill(canvas, { x: x - wide / 2, y: y - tall / 2, wide, tall }, spark.ink);
   }
-  writeOver(canvas, kit, shown, place);
+  writeOver(canvas, kit, shown, ({ x, y, up }) => place({ x, y: y - up }));
 }

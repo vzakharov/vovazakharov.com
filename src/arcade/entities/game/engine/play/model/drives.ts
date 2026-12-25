@@ -8,7 +8,7 @@ import {
 } from '@/arcade/shared/headings';
 
 import { type Body, type Drive, type KindId, YOU } from '../../../design';
-import { type Bump, rally, setOff, tracedAt, vie } from '../../law';
+import { type Bump, rally, setOff, tracedAt, vie, zealOf } from '../../law';
 import {
   AT,
   cellBeside,
@@ -16,7 +16,6 @@ import {
   chance,
   type Game,
   HEADING,
-  HUE,
   isOpen,
   isPlayerIn,
   kindOf,
@@ -53,10 +52,6 @@ const FORESIGHT = 3;
 
 /** How far they turn in a tick, in headings. */
 const VEERS = 3;
-
-/** How fast one who vies is beside the fastest of them. */
-const zealOf = (world: World, body: number): number =>
-  1 - 0.04 * mark(world, body, HUE);
 
 /** How many ticks a beat lasts, where time goes in beats. */
 export const BEAT = 9;
@@ -241,7 +236,10 @@ function driveFree(
   if (drive.do === 'vie') {
     const way = vie(game, world, body, drive, FORESIGHT);
     if (way !== null) {
-      go(turnedTowards(now, headingOf(...way), VEERS), zealOf(world, body));
+      go(
+        turnedTowards(now, headingOf(...way), VEERS),
+        zealOf(game, world, body),
+      );
       return;
     }
   }

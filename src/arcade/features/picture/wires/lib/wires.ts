@@ -19,6 +19,7 @@ import {
   sparksOf,
   swollen,
   writeOver,
+  writtenBy,
 } from '../../staging';
 import { contoursOf, type Side } from './contours';
 
@@ -341,7 +342,7 @@ export function wiresOf(
       const seen = sight(x, y, 0.4);
       if (seen !== null) beam.point(seen, ink, Math.min(1.5, across * 8));
     }
-    writeOver(canvas, kit, shown, ({ x, y }) => sight(x, y, 1));
+    writeOver(canvas, kit, shown, writtenBy(sight, holds));
     before?.(canvas, shown);
   };
 }

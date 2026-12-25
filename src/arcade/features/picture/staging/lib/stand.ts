@@ -22,6 +22,7 @@ import {
   type Seen,
   type Sighting,
   swollen,
+  writtenBy,
 } from '../model/sight';
 import type { Shown } from './actors';
 import { gleamOf, layGleam, writeOver } from './cues';
@@ -230,5 +231,5 @@ export function layStanding(
       );
     }
   }
-  writeOver(canvas, kit, shown, ({ x, y }) => sight(x, y, 1));
+  writeOver(canvas, kit, shown, writtenBy(sight, holds));
 }

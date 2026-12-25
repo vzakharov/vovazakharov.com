@@ -1,3 +1,5 @@
+import { pick } from '@/kernel/shared/lib/collections';
+
 import { downOf, eastOf } from '@/arcade/shared/headings';
 import {
   bodiesSeen,
@@ -63,8 +65,8 @@ const postsOf = (gate: Actor): Actor[] =>
 /** The line across the road from post to post. */
 const lineOf = (gate: Actor): Bead[] =>
   [-1, -0.5, 0, 0.5, 1].map((across) => ({
+    ...pick(gate, 'inkRow'),
     ...besideOf(gate, across),
-    inkRow: gate.inkRow,
   }));
 
 /** Every body to be drawn, the player last so as to be over the others. */

@@ -1,6 +1,7 @@
-import type { Drive, KindId } from '../../../design';
+import { type Drive, type KindId, lapsOf } from '../../../design';
 import {
   AT,
+  cellBeside,
   cellOf,
   columnOf,
   countOf,
@@ -9,6 +10,7 @@ import {
   gapAlong,
   GOT,
   HUE,
+  isShut,
   kindOf,
   mark,
   nearest,
@@ -179,15 +181,54 @@ export function rankOf(game: Game, world: World): Nth | null {
   return { nth: ahead.length + 1, among: others.length + 1 };
 }
 
+/**
+ * How fast `body`, who vies, is just now, beside the pace of its kind: no two
+ * the same, and each the faster the farther the player is ahead of it, and the
+ * slower the farther behind, so that whoever plays has company.
+ */
+export function zealOf(game: Game, world: World, body: number): number {
+  const theirs = vyingIn(game, world).reduce((sum, { got }) => sum + got, 0);
+  const behind = gotByPlayer(game, world, theirs) - mark(world, body, GOT);
+  const own = 1 - 0.04 * mark(world, body, HUE);
+  return own * Math.min(1.4, Math.max(0.8, 1 + 0.12 * behind));
+}
+
 /** Which time round the order the player is on; null where once is all. */
-export function lapOf(game: Game, world: World): Nth | null {
-  const { aim, kinds } = game.design;
-  if (aim.want !== 'order') return null;
-  const many = Math.max(1, kinds[aim.of]?.stock.count ?? 1);
-  const among = Math.ceil(aim.count / many);
-  if (among < 2) return null;
-  const nth = Math.floor(whole(world, AT.next) / many) + 1;
+export function lapOf({ design }: Game, world: World): Nth | null {
+  const among = lapsOf(design);
+  const { aim } = design;
+  if (aim.want !== 'order' || among < 2) return null;
+  const nth = Math.floor((whole(world, AT.next) * among) / aim.count) + 1;
   return { nth: Math.min(among, nth), among };
+}
+
+/**
+ * The way back to the middle of its cell for `body`, where a corner of the
+ * wall is between some of it and the next one: `own` and `next` are how far
+ * the middles of the two are from it. Null where nothing catches it.
+ */
+function caughtBy(
+  game: Game,
+  world: World,
+  body: number,
+  own: readonly [number, number],
+  next: readonly [number, number],
+): readonly [number, number] | null {
+  const here = cellOf(game, world, body);
+  const spare = 0.5 - (game.bodies[kindOf(world, body)]?.halfWidth ?? 0);
+  const [offX, offY] = own;
+  const [stepX, stepY] = [
+    Math.round(next[0] - offX),
+    Math.round(next[1] - offY),
+  ];
+  // Past its own cell on the side away from the middle.
+  const [asideX, asideY] =
+    stepX === 0 ? [-Math.sign(offX), stepY] : [stepX, -Math.sign(offY)];
+  const isPast = Math.abs(stepX === 0 ? offX : offY) > spare;
+  if (!isPast || (stepX === 0 && stepY === 0)) return null;
+  const corner = cellBeside(game, here, asideX, asideY);
+  if (corner !== OFF && !isShut(game, tileAt(world, corner))) return null;
+  return stepX === 0 ? [offX, 0] : [0, offY];
 }
 
 /**
@@ -213,9 +254,11 @@ export function vie(
   if (here === to && !isTile) return towards(game, world, body, wanted);
   const steps = stepsTo(game, world, to);
   if ((steps[here] ?? NO_WAY) >= NO_WAY) return null;
-  const at = onward(game, steps, here, far);
-  return [
-    gapAcross(game, real(world, body, X), columnOf(game, at) + 0.5),
-    gapAlong(game, real(world, body, Y), rowOf(game, at) + 0.5),
+  const gapTo = (cell: number): readonly [number, number] => [
+    gapAcross(game, real(world, body, X), columnOf(game, cell) + 0.5),
+    gapAlong(game, real(world, body, Y), rowOf(game, cell) + 0.5),
   ];
+  const next = onward(game, world, steps, here, 1);
+  const caught = caughtBy(game, world, body, gapTo(here), gapTo(next));
+  return caught ?? gapTo(onward(game, world, steps, here, far));
 }

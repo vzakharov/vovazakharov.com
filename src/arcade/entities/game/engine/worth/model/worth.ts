@@ -35,9 +35,9 @@ import { heapWorth } from './stack';
 
 /** How far what cannot be got to is, on a board that is seen whole, and on one that is not. */
 const FAR = 99;
-const FARTHEST = 999;
+const FAR_ON_VAST = 999;
 
-const farIn = (game: Game): number => (isVast(game) ? FARTHEST : FAR);
+const farIn = (game: Game): number => (isVast(game) ? FAR_ON_VAST : FAR);
 
 /** How many steps each cell is from the player, written anew by every look that reads it. */
 const steps = new Int16Array(MOST_CELLS);

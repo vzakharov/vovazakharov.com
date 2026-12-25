@@ -177,5 +177,10 @@ export const SAYS = {
     'THE WALLS ARE CLOSING IN.',
     'THE ROOM GETS SMALLER. THIS IS NORMAL.',
   ],
+  vast: [
+    'THERE IS MORE OF IT THAN YOU SEE.',
+    'IT GOES ON PAST THE EDGE OF THE SCREEN.',
+    'THE SMALL MAP SHOWS ALL OF IT.',
+  ],
   digs: ['YOU CAN DIG THROUGH {K}.', 'WALK INTO {K} TO DIG.'],
 } as const satisfies Record<string, readonly string[]>;

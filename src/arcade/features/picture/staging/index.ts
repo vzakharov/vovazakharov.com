@@ -30,4 +30,5 @@ export {
   type Sighting,
   swollen,
   type Walled,
+  writtenBy,
 } from './model/sight';
