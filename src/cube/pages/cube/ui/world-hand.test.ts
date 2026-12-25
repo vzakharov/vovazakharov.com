@@ -8,6 +8,7 @@ import {
   fineOf,
   matchboxPriceOf,
   matchesPriceOf,
+  ownPen,
   roomKey,
   type Vec3,
 } from '@/cube/entities/world';
@@ -237,6 +238,17 @@ describe('worldHand with a match in the hands', () => {
     // The box in the hands keeps its key while the last of its matches burns.
     hand.slot(2, { ...FRESH, state: 'lit' });
     assert.deepEqual(hand.heard(PLAYER).match, { box: '9/0/1' });
+  });
+
+  it('has a pen looked at once, whatever a matchbox is ordered to do', () => {
+    const { hand } = handOf(holding(0, 3));
+    const pen = { room: '9/1/1', kind: 'crayon', ink: 0x10_40_80 } as const;
+    hand.order({ pen });
+    hand.order('away');
+    const { match, penSeen } = hand.heard(PLAYER);
+    assert.equal(match, 'away');
+    assert.deepEqual(penSeen, ownPen(pen));
+    assert.equal(hand.heard(PLAYER).penSeen, null);
   });
 
   it('tells the hands how many are left in their box, and what comes after it', () => {

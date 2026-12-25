@@ -4,7 +4,6 @@ import { fillSlots } from '@/kernel/shared/i18n';
 import { cx } from '@/kernel/shared/lib/class-names';
 
 import type { Matchbox } from '@/cube/shared/backend-protocol';
-import type { MatchOrder } from '@/cube/features/player';
 
 import type COPY from '../config/messages/en.json';
 import { laidOut, slotKeyOf } from '../lib/slots';
@@ -12,6 +11,7 @@ import inventory from './inventory.module.scss';
 import { MatchboxLabel } from './matchbox-label';
 import classes from './matchboxes.module.scss';
 import type { WithBoxes } from './use-matchboxes';
+import type { Ordered } from './walk-contract';
 
 type MatchboxCopy = (typeof COPY)['inventory']['matchbox'];
 
@@ -19,8 +19,8 @@ type MatchboxCopy = (typeof COPY)['inventory']['matchbox'];
 export const matchesWorded = (matches: number, { one, left }: MatchboxCopy) =>
   matches === 1 ? one : fillSlots(left, { left: matches });
 
-/** Hears what is to become of a matchbox. */
-export type Ordering = { onOrder: (order: MatchOrder) => void };
+/** Hears what is to be done with a thing carried. */
+export type Ordering = { onOrder: (order: Ordered) => void };
 
 type WordedOrdering = Ordering & { copy: MatchboxCopy };
 

@@ -65,9 +65,9 @@ function lyingFor({ n, x, y }: Pose, find: Takeable): ThingAt | null {
 /**
  * The hands of a body at `pose` with something `found`, and the find from when
  * the world has let it go. The hand stays on the find while the body walks by,
- * as far as an arm goes, and comes along from there. A sheet spread out is up
- * from the pocket, and one the body's `act` is pinning goes on to its wall.
- * `halfAcross` is how much the screen shows to each side per unit ahead.
+ * as far as an arm goes, and comes along from there. One the player had already
+ * is up from the pocket, and a sheet the body's `act` is pinning goes on to its
+ * wall. `halfAcross` is how much the screen shows to each side per unit ahead.
  */
 export function pocketingHand(
   { pose, act }: Player,
@@ -80,9 +80,9 @@ export function pocketingHand(
   const from = fromEye(view, scale);
   const looked = foundOf(found);
   const { out, shut, up, down, helping } = looked;
-  const { stage, told, find } = found;
+  const { stage, told, find, wasCarried } = found;
   const hold = holdOf(found, looked, view, scale, halfAcross);
-  const lying = stage === 'spread' ? null : lyingFor(pose, find);
+  const lying = wasCarried ? null : lyingFor(pose, find);
   const shoulder = from(SHOULDER);
   const pocket = from(POCKET);
   /** How far the hand is still able to stay by where the find lay. */

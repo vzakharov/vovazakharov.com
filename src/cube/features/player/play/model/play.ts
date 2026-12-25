@@ -206,8 +206,8 @@ const isCalledAway = (
 /**
  * What the hands have by the end of a frame `dt` seconds long that made of
  * `player` one that has `acted`: a find they have just set out for, `aim`'s, or
- * what they had, unless they are called away from it. A sheet comes out only of
- * a body that stands, and stays with one that is pinning it up.
+ * what they had, unless they are called away from it. A sheet or a pen of the
+ * player's own comes out only of a body that stands, and a sheet stays with one that is pinning it up.
  */
 function findingAfter(
   player: Player,
@@ -220,7 +220,7 @@ function findingAfter(
   const isPinning =
     act?.act === 'pinning' || (act === null && acted.act?.act === 'pinning');
   if (isPinning) {
-    const heard = { told: null, spread: null, isPinning };
+    const heard = { told: null, spread: null, penSeen: null, isPinning };
     return foundAfter(acted.found, heard, dt);
   }
   const isReaching = act === null && aim?.at === 'find';
@@ -234,6 +234,7 @@ function findingAfter(
       // What is told in the frame of the press is of another question.
       told: isReaching ? null : input.told,
       spread: act === null ? input.spread : null,
+      penSeen: act === null ? input.penSeen : null,
       isPinning,
     },
     dt,

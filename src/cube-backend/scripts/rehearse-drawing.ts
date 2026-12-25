@@ -277,6 +277,14 @@ await rehearsed(async ({ hurry, player, worldNow }) => {
   await reads('Held back');
   await shoot('held-back');
 
+  // Out of the pocket for a look.
+  await page.click('Pens 2');
+  await page.click('View');
+  await page.drawn(8);
+  await shoot('a-pen-looked-at');
+  await page.drawn(6);
+  await shoot('its-cap-off');
+
   // Out of the stall, so as not to stand before it.
   await page.standAt(eyeBy(sheet.room, sheet.found.at, AT_HAND));
   const other = await player();

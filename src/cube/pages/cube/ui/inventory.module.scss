@@ -43,6 +43,14 @@
 .things {
   display: flex;
   flex-wrap: wrap;
+  gap: 16px 8px;
+  align-items: center;
+}
+
+// One of several, over what is done with it.
+.thing {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
   align-items: center;
 }

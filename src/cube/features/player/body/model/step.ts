@@ -3,6 +3,7 @@ import { positiveTurn } from '@/cube/shared/lib/turn';
 import type {
   Gazing,
   LooseSheet,
+  LyingPen,
   Pose,
   ThingAt,
   Vec3,
@@ -76,13 +77,19 @@ export type Touched = {
 export type WithTold = { told: Told | null };
 
 /**
+ * What a frame tells the hands: the world's answer, and a pen of the player's own
+ * to bring up for a look, given once, null for none.
+ */
+export type HandsTold = WithTold & { penSeen: LyingPen | null };
+
+/**
  * What the page has for a frame: `told`, the world's answer to what the hands
  * ask of it, and `match`, what becomes of the matchbox in them, each null while
  * nothing is said; how many matches are `left` in that box, null where nobody
- * says; and its `successor`, the box to come up in its place once it is empty,
- * null where there is none.
+ * says; its `successor`, the box to come up in its place once it is empty, null
+ * where there is none; and the `penSeen` for a while.
  */
-export type Answered = WithTold & {
+export type Answered = HandsTold & {
   match: MatchOrder | null;
   left: number | null;
   successor: string | null;
@@ -137,6 +144,7 @@ export const STILL: Input = {
   match: null,
   left: null,
   successor: null,
+  penSeen: null,
 };
 
 const clamp = (value: number, bound: number): number =>

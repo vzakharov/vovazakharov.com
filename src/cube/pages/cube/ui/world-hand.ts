@@ -2,6 +2,8 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import type { Asked } from '@/cube/shared/backend-protocol';
 import {
+  type LyingPen,
+  ownPen,
   type Room,
   roomKey,
   type Takeable,
@@ -28,7 +30,7 @@ import { ownWorld, thingKey } from '../lib/own-world';
 import { keyed, slotKeyOf, successorOf } from '../lib/slots';
 import type { WorldLink } from '../lib/world-link';
 import type { Known } from './cube-mesh';
-import type { Handed } from './walk-contract';
+import type { Handed, Ordered } from './walk-contract';
 import type { Hanging } from './walk-sheet';
 
 /** Seconds what came of an act stays told. */
@@ -67,6 +69,8 @@ export function worldHand(
   let offered: Offered | null = null;
   /** What is to become of the matchbox, which the next frame hears. */
   let order: MatchOrder | null = null;
+  /** The pen to be looked at, which the next frame hears. */
+  let penSeen: LyingPen | null = null;
 
   const tell = (prompt: MatchesPrompt | null): void => {
     const next = JSON.stringify(prompt);
@@ -214,8 +218,11 @@ export function worldHand(
     /** Whether `player` firing at `target` goes ahead, as `goesAhead` has it. */
     fire: (target: Vec3 | null, player: Player): boolean =>
       goesAhead({ aim: null, target }, player),
-    /** Has the matchbox in the hands, or another, do `next`. */
-    order: command,
+    /** Has `next` done: with the matchbox in the hands, with another, or with a pen. */
+    order: (next: Ordered): void => {
+      if (typeof next === 'object' && 'pen' in next) penSeen = ownPen(next.pen);
+      else command(next);
+    },
     /** Has the matchbox of key `slot` come out with `match` in the hands, or go away where it is out. */
     slot: (slot: number, match: Player['match']): void => {
       const box = keyed(boxes(), boxOut(match))[slot - 1]?.room;
@@ -223,12 +230,13 @@ export function worldHand(
     },
     /** What the world, the keys and the inventory have to say to the next frame of `player`, once. */
     heard: ({ match }: Player): Answered => {
-      const next = order;
+      const next = { match: order, penSeen };
       order = null;
+      penSeen = null;
       const inHand = boxes().find(({ room }) => room === match?.box);
       return {
+        ...next,
         told: question?.told ?? null,
-        match: next,
         left: inHand?.matches ?? null,
         successor: match === null ? null : successorOf(boxes(), match.box),
       };

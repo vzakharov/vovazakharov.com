@@ -1,3 +1,4 @@
+import type { CarriedPen } from '@/cube/shared/backend-protocol';
 import type { Held, Room, Signed, SignKind } from '@/cube/entities/world';
 import type { MatchOrder, Pressing, Said } from '@/cube/features/player';
 
@@ -15,15 +16,18 @@ import type { SheetHooks } from './walk-sheet';
  */
 export type Way = 'wake' | 'climb' | 'gone' | 'run' | 'answer' | 'hang-up';
 
+/** What the page can have done with what the player carries: a matchbox ordered in or out, or a `pen` looked at. */
+export type Ordered = MatchOrder | { pen: CarriedPen };
+
 /**
  * The scene walked, which a button on screen can answer a question and
- * do as a key does in, and the page order a matchbox in, or have the sheet that
- * is out pinned up where the player stands.
+ * do as a key does in, and the page order something carried in, or have the
+ * sheet that is out pinned up where the player stands.
  */
 export type Walk = CubeScene &
   Pressing & {
     answer: (said: Said) => void;
-    order: (order: MatchOrder) => void;
+    order: (order: Ordered) => void;
     pin: () => void;
   };
 

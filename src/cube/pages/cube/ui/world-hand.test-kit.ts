@@ -38,6 +38,7 @@ export const reachingFor = (find: Takeable): Player => ({
     foundFor: 0,
     overFor: 0,
     held: null,
+    wasCarried: false,
     told: null,
   },
 });

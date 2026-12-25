@@ -70,7 +70,8 @@
       "takeOut": "Draw on it"
     },
     "pens": {
-      "title": "Pens"
+      "title": "Pens",
+      "view": "View"
     },
     "balance": "You have {balance}",
     "reserved": "Held back for what you pinned: {reserved}",

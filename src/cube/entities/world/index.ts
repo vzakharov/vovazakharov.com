@@ -92,6 +92,7 @@ export {
   type HungFlat,
   type SignMount,
 } from './model/mount';
+export { ownPen, ownSheet } from './model/own';
 export { capAt, chargeForPen, type LyingPen, penQuads } from './model/pen';
 export { PEN_SHAPES } from './model/pen-build';
 export { FIRST_PEN, inkOf } from './model/pen-ink';
@@ -198,7 +199,6 @@ export {
 export { closedSides, inPlace, type Setting, settingOf } from './model/setting';
 export {
   type LooseSheet,
-  ownSheet,
   SHEET_SIZE,
   SHEET_TACK,
   sheetBack,

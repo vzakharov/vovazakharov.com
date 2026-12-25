@@ -64,8 +64,19 @@ const ownedKinds = (
     owned: pens.length,
     children: (
       <div className={classes['things']}>
-        {pens.map(({ room, ...inked }) => (
-          <PenIcon key={room} {...inked} />
+        {pens.map((pen) => (
+          <div key={pen.room} className={classes['thing']}>
+            <PenIcon {...pick(pen, 'kind', 'ink')} />
+            <Button
+              size="xs"
+              variant="default"
+              onClick={() => {
+                onOrder({ pen });
+              }}
+            >
+              {copy.pens.view}
+            </Button>
+          </div>
         ))}
       </div>
     ),

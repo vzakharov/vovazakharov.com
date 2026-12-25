@@ -5,17 +5,18 @@ import { isOpenable, type Takeable, type Vec3 } from '@/cube/entities/world';
 import { type Cue, type Cued, NO_CUES } from './cue';
 import { drawerAt, isDrawnBetween, LOOKED_OVER_BY, UP_BY } from './drawer';
 import { rise } from './ease';
-import type { Spread, WithSpread, WithTold } from './step';
+import type { HandsTold, WithSpread, WithTold } from './step';
 
 /**
  * A `find` a hand has gone to: `reaching` for it; `asking`, the hand on it, for
  * as long as the world has not `told` whether it may be had; then `raising` it
  * to the eyes, to be looked over there, and pocketing it, or `withdrawing`
- * without it. A sheet of the player's own is `spread`, out of the pocket. The
- * stage has lasted `foundFor` seconds, but for the last: that is how far up the
- * sheet is, going back as it goes down. `overFor` is how far a sheet is turned
- * over, in seconds as well, and `held` where a spread one is, `heldFor` seconds
- * on its way there.
+ * without it. One that `wasCarried` was the player's already, and comes out of
+ * the pocket: a pen is `raising` from there, and a sheet is `spread`. The stage
+ * has lasted `foundFor` seconds, but for the last: that is how far up the sheet
+ * is, going back as it goes down. `overFor` is how far a sheet is turned over, in
+ * seconds as well, and `held` where a spread one is, `heldFor` seconds on its
+ * way there.
  */
 export type Found = WithTold & {
   find: Takeable;
@@ -23,6 +24,7 @@ export type Found = WithTold & {
   foundFor: number;
   overFor: number;
   held: { at: Vec3; heldFor: number } | null;
+  wasCarried: boolean;
 };
 
 /** The find in a body's hand or on its way there, null where there is none: it walks on meanwhile. */
@@ -68,14 +70,24 @@ const doneWith = (find: Takeable): keyof typeof LOOKS =>
         ? 'read'
         : 'glanced';
 
+const JUST_BEGUN = { foundFor: 0, overFor: 0, held: null } as const;
+
 /** A hand setting out for `find`. */
 export const reachedFor = (find: Takeable): Found => ({
+  ...JUST_BEGUN,
   find,
   stage: 'reaching',
-  foundFor: 0,
-  overFor: 0,
-  held: null,
+  wasCarried: false,
   told: null,
+});
+
+/** `find`, the player's own, starting out of the pocket into `stage`. */
+const outOfPocket = (find: Takeable, stage: 'raising' | 'spread'): Found => ({
+  ...JUST_BEGUN,
+  find,
+  stage,
+  wasCarried: true,
+  told: 'done',
 });
 
 /** Whether `found` is a sheet spread out, its face to the eyes and where it is to be. */
@@ -173,32 +185,37 @@ function turnedOver(
 }
 
 /**
- * `was`, what is in the hands, as the player's own sheet is to be spread: a
- * sheet they have just taken goes on from where it is, once it is up, and
- * anything else that is theirs is in the pocket. A find that is not theirs yet
- * is left to be had or not.
+ * What a body hears of what it has found, what of the player's own it is to
+ * bring out, and whether it `isPinning` up a sheet it held open.
  */
-function broughtOut(was: Found | null, { sheet, held }: Spread): Found {
+type Heard = HandsTold & WithSpread & { isPinning: boolean };
+
+/**
+ * `was`, what is in the hands, as the player's own sheet is to be spread, or
+ * else a pen of theirs looked at: a sheet they have just taken goes on from
+ * where it is, once it is up, and anything else that is theirs is in the
+ * pocket. A find that is not theirs yet is left to be had or not.
+ */
+function broughtOut(
+  was: Found | null,
+  { spread, penSeen }: Heard,
+): Found | null {
   if (was !== null && was.stage !== 'raising') return was;
+  if (spread === null) {
+    return penSeen === null ? was : outOfPocket(penSeen, 'raising');
+  }
   if (was?.find.as === 'haunted-sheet') {
     const { downFrom, goneBy } = LOOKS.read;
     const { foundFor: t } = was;
     if (t < UP_BY) return was;
     const upFor = UP_BY * (1 - ramp(t, downFrom, goneBy));
-    return { ...was, stage: 'spread', foundFor: upFor };
+    return { ...was, stage: 'spread', foundFor: upFor, wasCarried: true };
   }
   return {
-    find: sheet,
-    stage: 'spread',
-    foundFor: 0,
-    overFor: 0,
-    held: { at: held, heldFor: SETTLE_TIME },
-    told: 'done',
+    ...outOfPocket(spread.sheet, 'spread'),
+    held: { at: spread.held, heldFor: SETTLE_TIME },
   };
 }
-
-/** What a body hears of what it has found, and whether it `isPinning` up a sheet it held open. */
-type Heard = WithTold & WithSpread & { isPinning: boolean };
 
 const heldFor = ({ held }: Found): number => held?.heldFor ?? 0;
 
@@ -223,15 +240,14 @@ function spreadAfter(
  * `was`, what a hand has found, `dt` seconds on, null once it is pocketed or
  * given up. The hand closes on it and stays there until the world has `told`,
  * which it may have before that. The sheet of `spread` comes out of the pocket
- * for as long as it is given.
+ * for as long as it is given, and the pen of `penSeen` for a look.
  */
 export function foundAfter(
   was: Found | null,
   heard: Heard,
   dt: number,
 ): Cued & WithFound {
-  const { spread } = heard;
-  const now = spread === null ? was : broughtOut(was, spread);
+  const now = broughtOut(was, heard);
   if (now === null) return { found: null, cues: NO_CUES };
   const { find, stage, foundFor } = now;
   if (stage === 'spread') {
