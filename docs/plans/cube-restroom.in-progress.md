@@ -215,6 +215,11 @@ in the pocket:
 
 > pinning, too, should be animated
 
+> sheets shouldn't be that expensive, I think 20 per sheet and 5 per pen would
+> do (on deep floors)
+>
+> also, let's make all kinds of pens: markers, pencils, crayons
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
