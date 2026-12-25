@@ -25,7 +25,7 @@ const NONE_PINNED: HungBoards = { key: '', boards: [] };
  */
 const WIDTH = 420;
 const HEIGHT = (WIDTH * JOTTED_ON.tall) / JOTTED_ON.wide;
-/** The smallest the sheet is drawn anew, which is as it is seen from across the restroom. */
+/** The last level the sheet is drawn anew at: its size as seen from across the restroom. */
 const DRAWN_TO = 4;
 
 /** The drawing pin: how far from the sheet's top its middle is, and its radius, in the sheet's widths. */
@@ -36,7 +36,7 @@ const BRASS = {
   under: 'rgb(0 0 0 / 28%)',
 };
 
-/** `drawing` on the sheet hung in the restroom of key `room`, a pin through it, as a canvas to upload to a `level` of its texture. */
+/** The sheet hung in the restroom of key `room`, with `drawing` on it and a pin through it, for a `level` of its texture. */
 function drawPinned(
   room: string,
   drawing: Drawing,

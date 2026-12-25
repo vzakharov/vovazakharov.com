@@ -142,18 +142,18 @@ export function ledgerIn(db: DrizzleSqliteDODatabase) {
         ),
       ),
 
-    /** Keeps what is drawn on the drawing pinned in the restroom of key `room`. */
+    /** Keeps the drawing pinned in the restroom of key `room`. */
     keepDrawn: (room: string, strokes: Drawing): void => {
       db.insert(drawn).values({ room, strokes }).run();
     },
 
-    /** What is drawn on the drawing in the restroom of key `room`, null where none hangs. */
+    /** The drawing in the restroom of key `room`, null where none hangs. */
     drawnIn: (room: string): Drawing | null => {
       const row = db.select().from(drawn).where(eq(drawn.room, room)).get();
       return row === undefined ? null : STROKES.parse(row.strokes);
     },
 
-    /** Keeps nothing of what was drawn in the restroom of key `room`. */
+    /** Drops the drawing in the restroom of key `room`. */
     dropDrawn: (room: string): void => {
       db.delete(drawn).where(eq(drawn.room, room)).run();
     },

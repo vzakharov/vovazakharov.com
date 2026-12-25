@@ -40,7 +40,7 @@ const Rolls = roll.struct({
   }),
 });
 
-/** How far the first pen lies from square to the matchbox beside it, in radians: put down, not laid out. */
+/** How far the first pen, put down by the matchbox, lies from square to it, in radians. */
 const ASKEW = 0.5;
 
 /** `top` with `find` on it, which nothing else may lie on or under. */
@@ -75,12 +75,11 @@ function firstPen(welcome: Find, tops: readonly Top[]): LyingPen | null {
 }
 
 /**
- * The pen lying in `setting`'s room, stood with `decor`, its floor's own unless
- * given, beside `find`, what else lies there for the taking: the first of each
- * player where that is their welcome, and elsewhere one rolled for the room,
- * about as often as a matchbox is, where the room has a desk or a lab bench for
- * it to lie on; null in nearly every room. Its ink is the room's own. Whether it
- * has been taken is the world's to know.
+ * The pen lying in `setting`'s room beside `find`, what else lies there for the
+ * taking; null in nearly every room. Where `find` is a player's welcome it is
+ * their first; elsewhere a room with something to write at has one about as
+ * often as any room has a matchbox. `decor` is its floor's own unless given.
+ * Whether it has been taken is the world's to know.
  */
 export function penIn(
   setting: Setting,

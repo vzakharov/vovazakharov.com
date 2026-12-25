@@ -157,7 +157,7 @@ export class World {
     return this.#ledger.all();
   }
 
-  /** What is drawn on the drawing in the restroom of key `room`, which anybody may see; null where none hangs. */
+  /** The drawing in the restroom of key `room`, which anybody may see; null where none hangs. */
   drawnIn(room: string): Drawing | null {
     return this.#ledger.drawnIn(room);
   }

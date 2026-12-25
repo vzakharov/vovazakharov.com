@@ -57,7 +57,10 @@ export const ledgerOf =
   async (): Promise<string> =>
     (await asked(namespace, ray, LEDGER_PATH)).text();
 
-/** What is drawn in each restroom of the world of `namespace`, by its key, as the JSON of `STROKES`, `null` where nothing is. */
+/**
+ * The drawing in a restroom of the world of `namespace`, by the room's key, as
+ * the JSON of `STROKES`, `null` where none hangs.
+ */
 export const drawnIn =
   (namespace: DurableObjectNamespace, ray: string | null) =>
   async (room: string): Promise<string> =>

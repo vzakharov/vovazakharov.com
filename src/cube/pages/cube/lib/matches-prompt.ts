@@ -31,11 +31,12 @@ export type Drawable = 'draw' | 'needs-pen' | 'needs-sheet';
 
 /**
  * The line under the view. By a find, a pen or a sheet of paper, how to `take`
- * it, once one can draw or lacks a thing to, what is next, and by the place for
- * a drawing, how to `pin` one; with a matchbox in the hands, how to `strike` a
+ * it, and with paper or a pen just picked up, what is next; by the place for a
+ * drawing, how to `pin` one. With a matchbox in the hands, how to `strike` a
  * match or be done with the box, how to be done with one left to `burn`, or, by
- * a mannequin, to `light` them; that the player is `short` of the price; or why
- * the world refused, or would. `key` is the matchbox's, null where it has none.
+ * a mannequin, to `light` them. Or else that the player is `short` of the price,
+ * or why the world refused, or would. `key` is the matchbox's, null where it has
+ * none.
  */
 export type Line =
   | { says: 'take' | 'pin' | 'light' | 'short' | Drawable }

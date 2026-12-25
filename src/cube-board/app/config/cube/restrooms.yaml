@@ -70,8 +70,8 @@ items:
     fresh: true
   - id: restroom-mark
     type: sticky
-    updated: [2026-12-25T08:00:07.000Z, agent:cube]
+    updated: [2026-12-25T09:30:02.000Z, agent:cube]
     box: [11708, 14740, 380, yellow]
     icon: 🔎
-    text: 'Vova: “restrooms should be marked, but inconspicuously”. So no word on the door. There’s a small plate beside it with a toilet on it, and you have to walk up to see that'
+    text: 'Vova: “restrooms should be marked, but inconspicuously”. So there’s a small plate beside the door with a toilet on it, and you have to walk up to see that'
     fresh: true
