@@ -61,8 +61,8 @@ describe('syllabled', () => {
 });
 
 describe('named', () => {
-  it('leans on the first syllable and on the one after the hyphen', () => {
-    const { sounds } = named('mey-buzbof');
+  it('leans on the first name and on the surname', () => {
+    const { sounds } = named('Mey Buzbof');
     const leant = sounds.filter(({ stress }) => stress === true);
     assert.deepEqual(
       leant.map(({ phone }) => phone),
@@ -70,20 +70,30 @@ describe('named', () => {
     );
   });
 
+  it('breaks between a first name and a surname, and nowhere in one name', () => {
+    const [two, one] = ['Mey Buzbof', 'Cbabbab'].map((name) =>
+      named(name)
+        .sounds.map(({ phone }) => phone)
+        .join(' '),
+    );
+    assert.equal(two, 'm ey pau b ah z b aa f');
+    assert.equal(one, 'k ah b ae b b ae b');
+  });
+
   it('lasts as long whichever syllables it is of', () => {
     const voice = callerOf(1, 1);
     const short = [
-      'b',
-      'eb',
-      'cab',
-      'cbab',
-      'zebcab',
-      'cbabbab',
-      'eb-babbab',
-      'jag',
-      'jig-jinjeg',
+      'B',
+      'Eb',
+      'Cab',
+      'Cbab',
+      'Zebcab',
+      'Cbabbab',
+      'Eb Babbab',
+      'Jag',
+      'Jig Jinjeg',
     ];
-    const whole = EVERY.map((each) => `${each}-${each}${each}`);
+    const whole = EVERY.map((each) => `${each} ${each}${each}`);
     for (const name of [...short, ...whole]) {
       const { sounds } = named(name);
       const line = { text: name, phones: sounds, tune: 'fall' } as const;

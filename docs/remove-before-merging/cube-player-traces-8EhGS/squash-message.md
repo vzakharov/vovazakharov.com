@@ -11,7 +11,7 @@ again, with nothing of it in the public ledger. The dead have no such
 figure, nor does anybody out on the island.
 
 A signed-in player's body, there or left standing, wears an office badge
-on a clip with their short name, lettered as that floor's signs are, and
+on a clip with their name, lettered as that floor's signs are, and
 an ID photo of the faceless head all players share. The name leads to
 the player's public entries, which the privacy policy now says. Signed
 out, a player wears none and leaves no figure. Every player's body ends
@@ -19,7 +19,7 @@ in the hands its owner sees; a mannequin has stumps.
 
 Every room is now called by letters, B for a floor's first and DEX for
 its 238th. The dahnencode package says them, and players' names too,
-some of which get shorter. Six syllables in it borrow a j.
+now a first name and a surname. Six syllables in it borrow a j.
 
 The public ledger now says of every change cubles paid for who paid, how
 much and when, so that any of it can be undone. No screen of the game

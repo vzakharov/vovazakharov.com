@@ -104,11 +104,11 @@ export function syllabled(syllable: string): Sound {
   return [...before, ...rhyme];
 }
 
-/** The hyphen: how long it is held, in beats. */
-const HYPHEN: Uttered = { ...PAUSE, beats: 0.12 };
+/** Between a first name and a surname: how long it is held, in beats. */
+const BREAK: Uttered = { ...PAUSE, beats: 0.12 };
 
 /** What stands in, unheard, for the name of a player who has none. */
-const NOBODYS = 'nam-namnam';
+const NOBODYS = 'Nam Namnam';
 
 const uttered = (syllable: string, leans: boolean): Uttered[] =>
   syllabled(syllable).map((phone) => ({
@@ -118,21 +118,25 @@ const uttered = (syllable: string, leans: boolean): Uttered[] =>
 
 /** The syllables of `name`, three letters each from its end, so only the first may be short. */
 const syllablesOf = (name: string): string[] =>
-  name.replaceAll('-', '').match(/[a-z]{1,3}(?=(?:[a-z]{3})*$)/g) ?? [];
+  name
+    .toLowerCase()
+    .replace(' ', '')
+    .match(/[a-z]{1,3}(?=(?:[a-z]{3})*$)/g) ?? [];
 
 /**
- * The word for `name`, a player's public one such as `mey-buzbof` or `cbab`,
- * leaning on the first syllable and on the one before the last, where the
- * hyphen of a name of three stands; for null, a crackle.
+ * The word for `name`, a player's `shownId`, such as `Mey Buzbof` or `Cbab`,
+ * leaning on the first syllable and, in a name of three, on the second, before
+ * which it breaks where a surname starts there; for null, a crackle.
  * Every one lasts as long, so that all who hear a line hear the rest of it
  * together.
  */
 export function named(name: string | null): Word {
-  const syllables = syllablesOf(name ?? NOBODYS);
+  const said = name ?? NOBODYS;
+  const syllables = syllablesOf(said);
   const sounds = syllables.flatMap((syllable, at) => {
     const isPair = at > 0 && at === syllables.length - 2;
     return [
-      ...(isPair ? [HYPHEN] : []),
+      ...(isPair && said.includes(' ') ? [BREAK] : []),
       ...uttered(syllable, at === 0 || isPair),
     ];
   });

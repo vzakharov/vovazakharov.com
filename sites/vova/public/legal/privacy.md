@@ -35,7 +35,7 @@ The cube’s server mixes your Google account ID, your key and a secret only the
 
 To know which key is yours, the server keeps an account record. It is filed under a code made from your Google account ID and the same secret, and holds a fingerprint of your key, the fingerprints of keys you retired, and whether the account is banned. It holds no name, email address or Google account ID.
 
-The cube’s account window shows you your player ID. While you are in the cube, others near you see your body and where it goes. If you’re signed in, it wears a badge with your short name, up to three syllables the cube makes from your player ID, and once you leave, it stays standing where you left it, badge and all, until you come back and move, or delete your data. Anybody who reads the badge can work out which player ID is yours, as the next part says.
+The cube’s account window shows you your player ID. While you are in the cube, others near you see your body and where it goes. If you’re signed in, it wears a badge with your cube name, a first name and a surname the cube makes up from your player ID, and once you leave, it stays standing where you left it, badge and all, until you come back and move, or delete your data. Anybody who reads the badge can work out which player ID is yours, as the next part says.
 
 ## What is public
 
