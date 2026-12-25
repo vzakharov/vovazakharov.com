@@ -31,7 +31,8 @@ everybody shares costs 9 cubles, and the server replays the presses
 before it believes one. Tables start empty and hold players' public IDs
 only, which the privacy page now says. `/arcade`, unlisted, is an
 endless row of the same machines and a board to write one's own
-sentence on, with the cube's own account, purse and recorded scores.
+sentence on, with the cube's own account and purse; anyone sees the
+scores recorded there, signed in or not.
 
 Each preview slot has a cube backend and a world of its own, a third
 slot included, so two branches no longer share one ledger.
