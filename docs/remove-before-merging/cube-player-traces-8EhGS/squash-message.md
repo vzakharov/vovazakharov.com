@@ -7,35 +7,27 @@ left everything behind for good: rooms nobody could buy, finds nobody
 could take, revenants hunting someone who could never return.
 
 Whoever leaves signed in now stands where they left until they walk
-again, with nothing of it in the public ledger. The dead have no such
-figure, nor does anybody out on the island.
+again, unless they are dead or out on the island; the public ledger
+holds nothing of it. A signed-in player's body, there or left standing,
+wears an office badge with an ID photo of the faceless head all players
+share and their name, lettered as that floor's signs are. The name leads
+to the player's public entries. Signed out, a player has neither badge
+nor figure. Every player's body ends in the hands its owner sees; a
+mannequin has stumps.
 
-A signed-in player's body, there or left standing, wears an office badge
-on a clip with their name, lettered as that floor's signs are, and
-an ID photo of the faceless head all players share. The name leads to
-the player's public entries, which the privacy policy now says. Signed
-out, a player wears none and leaves no figure. Every player's body ends
-in the hands its owner sees; a mannequin has stumps.
+The dahnencode package names rooms and players. A room goes by letters,
+B for a floor's first and DEX for its 238th. A player has a first name
+and a surname, Foc Muqwib, made from the public ID whenever it is shown
+and stored nowhere. Six syllables borrow a j.
 
-Every room is now called by letters, B for a floor's first and DEX for
-its 238th. The dahnencode package says them, and players' names too,
-now a first name and a surname. Six syllables in it borrow a j.
-
-The public ledger now says of every change cubles paid for who paid, how
-much and when, so that any of it can be undone. No screen of the game
-shows that. What leaves the world as it was, a trip or a gift, is not
-written.
-
-Deleting your data puts the world back as it was. The rooms go on sale
-and the finds back in place, through a new kind of ledger entry that
-says a thing is undone, which open pages and the nightly copy both
-follow. Mannequins the player lit walk home as after a kill, a burning
-one by way of its shower, their entries naming nobody.
-
-The page now names the player to delete by its session, checked against
-the Google account before anything goes, so picking another account in
-Google's window no longer deletes that one's key. The privacy policy
-says all of this.
+The public ledger says who paid for each change, how much and when, so
+that any of it can be undone. Deleting your data does undo it: a new
+kind of entry puts rooms back on sale and finds back in place, on open
+pages and in the nightly copy alike, and mannequins the player lit walk
+home, their entries naming nobody. The page names the player to delete
+by its session, so picking another account in Google's window no longer
+deletes that one's key. The privacy policy covers badges, receipts and
+deletion.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
