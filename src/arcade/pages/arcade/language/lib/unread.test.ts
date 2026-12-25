@@ -37,8 +37,8 @@ describe('a link that cannot be read', () => {
 
   it('has a word named that does not go with the rest', () => {
     assert.match(
-      unreadOf({ why: { gene: 'enter', fits: [] }, isAnew: false }).why,
-      /no game together: “enter” /,
+      toldAt('#hunt-by-shoot-against-marchers-as-ship-in-open-7').why,
+      /no game together: “ship” does not go/,
     );
     assert.match(
       unreadOf({ why: { gene: '', fits: [] }, isAnew: false }).why,
