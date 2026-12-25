@@ -184,36 +184,29 @@ blank PNG — a capture that reads as a page with nothing on it.
 
 ## Published, for someone else to look at
 
-Three slots each serve one site built from a branch: slot 1 at
+Two slots each serve one site built from a branch: slot 1 at
 `https://preview.vovazakharov.com`, slot 2 at
-`https://preview2.vovazakharov.com`, slot 3 at
-`https://preview3.vovazakharov.com`, so three branches can be up at once.
+`https://preview2.vovazakharov.com`, so two branches can be up at once.
 **Publish there only when the operator asks**, since they ordinarily pull the
 branch and run the dev server themselves. The ask is
-`/preview live [<site>] [1|2|3]`, or any wording that names a host — «на
-превью», «на второе превью», «выложи на превью», "on preview" — and, on an
-unmerged branch, a plain «задеплой» or "deploy" (`.claude/rules/deployment.md`
-says when it means production instead); a bare `/preview` or «посмотри, как
-выглядит» is the screenshot pass above. With no site named, publish the one the
-branch changes, and ask only when it changes several. Offer it, without
-publishing, when the change is one that setup cannot show: a phone layout, a
-browser or machine they do not develop on, or behaviour that only a real host
-has. **Once a session has published a branch, it republishes after each visible
-change it pushes, unasked** — the operator looking at the preview is looking at
-that branch, in the same slot.
+`/preview live [<site>] [1|2]`, or any wording that names a host — «на превью»,
+«на второе превью», «выложи на превью», "on preview" — and, on an unmerged
+branch, a plain «задеплой» or "deploy" (`.claude/rules/deployment.md` says when
+it means production instead); a bare `/preview` or «посмотри, как выглядит» is
+the screenshot pass above. With no site named, publish the one the branch
+changes, and ask only when it changes several. Offer it, without publishing,
+when the change is one that setup cannot show: a phone layout, a browser or
+machine they do not develop on, or behaviour that only a real host has. **Once a
+session has published a branch, it republishes after each visible change it
+pushes, unasked** — the operator looking at the preview is looking at that
+branch, in the same slot.
 
-**Slot 3 alone has a cube Worker and a world of its own.** Slots 1 and 2 share
-one, so a vova preview published to either sets the server both pages talk to,
-and a branch that changes the cube's server loses its change to the next such
-publish. That branch goes to slot 3.
-
-**With no slot named, the slot is the one this branch already holds, else
-whichever of 1 and 2 was published to longest ago** — the other is likelier to
-be in someone's hands right now. Each receiver's one commit says which branch
-holds it and since when:
+**With no slot named, the slot is the one this branch already holds, else the
+one published to longest ago** — the other is likelier to be in someone's hands
+right now. Each receiver's one commit says which branch holds it and since when:
 
 ```bash
-for host in {preview,preview2,preview3}.vovazakharov.com; do
+for host in preview.vovazakharov.com preview2.vovazakharov.com; do
   gh api "repos/vzakharov/$host/commits/gh-pages" \
     --jq "\"$host \(.commit.committer.date) \(.commit.message)\""
 done
@@ -222,7 +215,7 @@ done
 Name the slot in the report, so the operator knows which link is theirs.
 
 ```bash
-gh workflow run preview.yml --ref <branch> -f site=<site> -f slot=<1|2|3>
+gh workflow run preview.yml --ref <branch> -f site=<site> -f slot=<1|2>
 gh run watch "$(gh run list --workflow=preview.yml --branch=<branch> \
   --limit 1 --json databaseId --jq '.[0].databaseId')"
 ```

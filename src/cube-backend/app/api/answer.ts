@@ -54,7 +54,6 @@ export const ORIGINS = new Set([
   'https://vovazakharov.com',
   'https://preview.vovazakharov.com',
   'https://preview2.vovazakharov.com',
-  'https://preview3.vovazakharov.com',
   'http://localhost:3000',
 ]);
 

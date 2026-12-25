@@ -76,8 +76,8 @@ alts with no quota to tune).
 
 - **`backends/cube/`** is a router, as `sites/*/app/` is: `index.ts` re-exports
   the handler and the `Account` Durable Object, beside `wrangler.jsonc` (a
-  `preview` and a `preview3` environment). `pnpm worker:cube` deploys it; vet
-  runs it with `--dry-run`. The checkers read `backends/*/` as a router.
+  `preview` environment of its own). `pnpm worker:cube` deploys it; vet runs it
+  with `--dry-run`. The checkers read `backends/*/` as a router.
 - **`src/cube-backend/`**, a MASD child of `cube`:
   - `shared/crypto` — `keyed(secret, label, ...parts)`, the labelled HMAC behind
     the public ID, A and the session, and `digest` (SHA-256), over WebCrypto.
@@ -113,8 +113,8 @@ alts with no quota to tune).
   before its build, deploys the Worker with its secrets through
   `--secrets-file`, unless the hash of its bundle and secrets matches the live
   one's, kept in the Actions cache; `preview.yml` deploys the `preview`
-  environment, or `preview3` for slot 3, with `CUBE_PREVIEW_SECRET` in place of
-  `CUBE_SECRET` for a vova preview. Both builds refuse to run without
+  environment with `CUBE_PREVIEW_SECRET` in place of `CUBE_SECRET` for a vova
+  preview. Both builds refuse to run without
   the Worker's address (repo variables `CUBE_BACKEND_URL`,
   `CUBE_BACKEND_PREVIEW_URL`). Wrangler comes through pnpm, so no setup script
   or toolchain action changed.
@@ -202,7 +202,7 @@ built. What is left, each a PR of its own:
    Workers' `workers.dev` addresses once first deployed.
 4. In Google Cloud project `vovazakharov-cube`: the Drive API enabled,
    `drive.appdata` on the consent screen, and `/cube/signed-in` on every host
-   serving the cube (production, every preview slot, `localhost:3000`) among the
+   serving the cube (production, both preview slots, `localhost:3000`) among the
    web client's redirect URIs.
 5. That client's secret as the GitHub secret `GOOGLE_CLIENT_SECRET`, and the
    consent screen published.
