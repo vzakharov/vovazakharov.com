@@ -16,7 +16,6 @@ import type { Programs } from './programs';
 /** A machine to be given pictures. */
 type Glazed = WithId & Glazing;
 
-/** The machines' live glasses on a stage. */
 /** What holds things on the GPU and draws them in a pass that is under way. */
 export type Drawable = CanDispose & {
   /** Draws all there is of it, seen through `group`. */
@@ -25,6 +24,7 @@ export type Drawable = CanDispose & {
 
 export type WithGlasses = { glasses: Glasses };
 
+/** The machines' live glasses on a stage. */
 export type Glasses = Drawable & {
   /** Replaces the machines that have a picture: `paint` gives each its own. */
   upload: (machines: readonly Glazed[]) => void;
