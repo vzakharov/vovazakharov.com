@@ -93,12 +93,20 @@ def pickup(dry, notes):
     for a, b, key, v in notes:
         if b < 78.26 or a >= 92.58:
             continue
+        # Relax the fretting hand gradually through the tom roll. Respect a
+        # different written release when the phrase is edited.
+        hold = key == 33 and abs(a - 78.494) < 0.002 and abs(b - 85.831) < 0.002
+        if hold:
+            b += 0.274
         i = max(lo, round(a * SR))
         stop = min(len(y), hi, round((b + 0.16) * SR))
         if i >= stop:
             continue
         t = np.arange(i - round(a * SR), stop - round(a * SR)) / SR
-        y[i:stop] += sustain(t, key, v, b - a, a - FIRST)
+        voice = sustain(t, key, v, b - a, a - FIRST)
+        if hold:
+            voice *= np.interp(t + a, [85.73, 85.87, 86.044, 86.125, 86.25], [1, 0.76, 0.88, 0.4, 0])
+        y[i:stop] += voice
     y[lo:hi] = dry[lo:hi] * (1 - blend) + blend * y[lo:hi]
     return y
 

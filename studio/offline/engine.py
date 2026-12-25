@@ -59,9 +59,10 @@ def render(name, params, frames, events=(), audio=None):
     return np.frombuffer(result.stdout, dtype=np.float32).reshape(frames, 2)
 
 
-def instrument(song, key, frames):
+def instrument(song, key, frames, exclude=()):
     track = song.tracks[key]
-    audio = render(track["instrument"], track.get("controls", DEFAULT), frames, schedule(song, key))
+    events = [e for e in schedule(song, key) if e[1] not in exclude]
+    audio = render(track["instrument"], track.get("controls", DEFAULT), frames, events)
     if track["live"]:
         if not np.array_equal(audio[:, 0], audio[:, 1]):
             raise ValueError(f"Expected a mono pickup for {key}")

@@ -1,10 +1,10 @@
 # Studio
 
-[Horizons · Studio 2.5](https://github.com/vzakharov/vovazakharov.com/releases/tag/horizons-studio-v2.5)
-plays in REAPER without plug-ins. This edition revises the clean melody,
-pre-chorus strums and lead playing in the break. It includes eleven editable
-MIDI parts and six dry tracks. See the [offline guide](offline/README.md) to
-rebuild the mix, edit notes or reamp live recordings. The score still applies.
+[Horizons · Studio 2.6](https://github.com/vzakharov/vovazakharov.com/releases/tag/horizons-studio-v2.6)
+plays in REAPER without plug-ins. This edition revises the drums, pre-chorus
+strumming and bass timing at the break. It includes eleven editable MIDI parts
+and six dry tracks. See the [offline guide](offline/README.md) to rebuild the
+mix, edit notes or reamp live recordings. The score still applies.
 
 ## Real-time edition
 

@@ -1,4 +1,4 @@
-# Horizons · Studio 2.5
+# Horizons · Studio 2.6
 
 Open `Horizons.RPP` next to its `Media` folder. No plug-ins or downloads are
 needed to play it. The eleven folders each play a processed stereo print at
@@ -10,7 +10,7 @@ also have muted audio from before the amp. The lead is a stereo pair. The other
 five are mono. Solo one dry track and unmute it to hear the pickup directly.
 Leave the corresponding print muted while auditioning a replacement.
 
-**Edits require a new render.** The 2.5 sounds run offline. The
+**Edits require a new render.** The 2.6 sounds run offline. The
 [2.2 session](https://github.com/vzakharov/vovazakharov.com/releases/tag/horizons-studio-v2.2)
 has the real-time VST3 instruments, inserts and alternative performances. The
 written notes are identical in both editions. Use the same score and parts. The
@@ -67,7 +67,7 @@ Import the resulting stereo print at zero in the corresponding folder with its
 fader centered at unity. Mute the old print and the dry recording. The new print
 includes the amp, panning, ambience and fader moves. The lead chain processes
 only the break. For real-time tracking with headphones, use the 2.2 inserts.
-Reamp the dry performance here for the 2.5 mix. To match the break on guitar,
+Reamp the dry performance here for the 2.6 mix. To match the break on guitar,
 play the lead with its lower octave or record the lower line separately and
 combine the takes before reamping. The octave is part of the synthesized dry
 performance. The amp will leave the choice to you.
@@ -104,11 +104,23 @@ extraction or time-varying mask from a recording enter the render.
   change in groups of three against two ringing kick heads. Edit the note in the
   MIDI or change the accents in `verse_bass.py`. The claps, beater, tom roll and
   cymbal releases follow the drum events in `hands.py` and `roll.py`.
-- At 1:25 two rhythm guitars strum the same chords with different emphasis on D4
-  and E4. In `entrance.py` a waveguide models each plucked string. Shared notes
-  can ring through a change in picking direction. The close microphones and
-  early reflections are part of the amp path. `mix.py` holds the section levels.
-  Timing in these modules assumes the Horizons arrangement.
+- The C kit plays the shells. `shells.py` adds stick and beater contact, wire
+  movement, resonant heads and room reflections. `bronze.py` plays the two
+  crashes and the open and closed hats in stereo. Thousands of inharmonic modes
+  radiate in pairs, with a different rise and decay for each frequency band.
+  Pedal closures damp the open hat. For a separate stereo stem use
+  `bronze.overheads(notes, frames)` with the drum note array and the project
+  length in samples. Its level is already included in the Drums print.
+- The first strum at 1:25 lands around the kick. `strum.py` models the string,
+  pick pressure, direction and release. A string shared by two chords can keep
+  vibrating through the next strum. `entrance.py` rides the two amps over a 236
+  ms window, keeping the pick and the final choke audible. `mix.py` brings out
+  the clean high C. The bass sustains through the tom roll.
+- At 2:05, `pocket.py` brings the bass attacks toward the toms and lets the
+  first low A ring into the next. The upstroke is lighter on both rhythm tracks.
+  These changes are part of the dry performance. The special bass fingering
+  switches off when the pitches or timing of the three notes change. These
+  gestures and mixer moves follow the Horizons arrangement.
 - In the 2:05–2:24 break, `strokes.py` connects neighboring notes, doubles the
   lead an octave below and brings the falling notes forward by up to 162 ms near
   2:08. These are performance choices in the renderer. The score and MIDI retain
@@ -161,8 +173,9 @@ candidate. The script checks loudness after writing the WAV files to within 0.05
 LU. Compare the answers with the private key after the reviewer commits to a
 ranking. Keep private recordings and test excerpts out of git.
 
-Two AI listeners compared short, level-matched excerpts with Studio 2.4. Both
-preferred the new pre-chorus in two excerpts. They split on the first run at
-2:08 and both chose the octave-doubled take at 2:16. Earlier tests were mixed on
-the pick attack and clean melody. These comparisons guided the arrangement. They
-cover only a few passages and one model family.
+Two AI listeners compared short level-matched excerpts against Studio 2.5. Both
+preferred the new strums, the accents at the break and the shorter crash in
+isolation. They could barely distinguish the first crash versions under the
+guitars. The two lighter strumming variants tied. The final mix uses the one
+with a little more pick definition and a further bass adjustment on the floor
+tom. These tests cover a few passages with one model family.
