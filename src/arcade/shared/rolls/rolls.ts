@@ -1,9 +1,9 @@
-import { pathHash } from '@/dice/shared/roll';
+import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
 /**
- * A machine's dice, thrown by name. What is thrown depends on what came up
- * before, so there is no schema to say it all in; a name thrown twice comes up
- * the same, and a new name moves none of the others.
+ * A machine's dice, thrown by name: `rollWith` a leaf at a time, since what is
+ * thrown next depends on what came up, which no one schema can say. A name
+ * thrown twice comes up the same, and a new name moves none of the others.
  */
 export type Rolls = {
   /** On [0, 1). */
@@ -23,17 +23,22 @@ export type Rolls = {
 };
 
 function rollsAt(source: (path: string) => number, at: string): Rolls {
-  const share = (name: string): number => source(at + name) / 2 ** 32;
+  const share = (name: string): number =>
+    rollWith(roll.uniform(0, 1), () => source(at + name));
   const whole = (name: string, least: number, most: number): number =>
-    least + Math.floor(share(name) * (most - least + 1));
+    least + rollWith(roll.pick(most - least + 1), () => source(at + name));
   return {
     share,
     whole,
     happens: (name, chance) => share(name) < chance,
     among: (name, values) => {
-      const value = values[whole(name, 0, values.length - 1)];
-      if (value === undefined)
+      const value =
+        values.length === 0
+          ? undefined
+          : values[whole(name, 0, values.length - 1)];
+      if (value === undefined) {
         throw new Error(`Nothing to choose: ${at}${name}`);
+      }
       return value;
     },
     weighed: (name, values) => {

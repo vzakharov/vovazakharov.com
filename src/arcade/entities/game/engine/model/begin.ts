@@ -62,7 +62,7 @@ export function begin(
     if (kind === YOU) continue;
     const { place, count, more } = stock;
     if (count === 0) continue;
-    if (place === 'everywhere' || place === 'lattice') {
+    if (place === 'everywhere' || place === 'lattice' || place === 'floor') {
       strew(game, world, kind, place);
       continue;
     }

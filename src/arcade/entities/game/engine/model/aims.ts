@@ -131,7 +131,10 @@ export function progressOf(game: Game, world: World): number {
     }
     case 'cover': {
       const free = Math.max(1, whole(world, AT.free));
-      return Math.min(1, countOf(world, aim.of) / free / aim.share);
+      // A solid one is laid round the edges to begin with, and that was not won.
+      const given = game.solid[aim.of] === 1 ? game.cells - free : 0;
+      const won = Math.max(0, countOf(world, aim.of) - given);
+      return Math.min(1, won / free / aim.share);
     }
     case 'apart': {
       const middle = game.wide / 2;

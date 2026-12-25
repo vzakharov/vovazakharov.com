@@ -115,7 +115,7 @@ function wayInCells(
       kind,
       cellBeside(game, here, Math.round(eastOf(way)), Math.round(downOf(way))),
     );
-  if (drive.do === 'stream') return now;
+  if (drive.do === 'stream') return drive.way === 'down' ? QUARTER : now;
   if (drive.do === 'patrol' || drive.do === 'drift') {
     if (isFree(now)) return now;
     if (drive.do === 'drift') return isFree(back) ? back : null;
@@ -205,7 +205,8 @@ function driveFree(
     return;
   }
   if (drive.do === 'stream') {
-    go(eastOf(now) >= 0 ? 0 : HALF);
+    if (drive.way === 'down') go(QUARTER);
+    else go(eastOf(now) >= 0 ? 0 : HALF);
     return;
   }
   if (drive.do === 'circle') {
