@@ -21,8 +21,10 @@ import path from 'node:path';
 
 import { MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
 import {
+  BALLPOINT_BLUE,
   type Find,
   fineOf,
+  inkOf,
   matchboxPriceOf,
   matchesPriceOf,
   roomKey,
@@ -302,12 +304,15 @@ async function view({ shoot, asPhone, prompt }: CubePage): Promise<void> {
   );
 }
 
+/** Some of everything a player can have. */
 const HAVING = {
   balance: 1840,
   reserved: 0,
   matchboxes: collection(20),
-  pens: [],
-  sheet: null,
+  pens: [BALLPOINT_BLUE, inkOf(8, 0.4), inkOf(140, 0.6), inkOf(290, 0.2)].map(
+    (ink, i) => ({ room: `9/${String(i)}/7`, ink }),
+  ),
+  sheet: { room: '9/2/5', beat: 0 },
 };
 
 /** The row a number key brings up with a box in the hands, and on a phone the buttons by them. */

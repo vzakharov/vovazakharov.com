@@ -52,21 +52,22 @@
     "nobody": "Sign in to carry things.",
     "empty": "You carry nothing.",
     "matchbox": {
+      "title": "Matchboxes",
       "one": "1 match",
       "left": "{left} matches",
       "none": "Empty",
+      "empties": "{count} empty",
       "counted": "Matches: {left} in this box, {total} in all",
       "takeOut": "Take out",
       "view": "View",
       "putBack": "Put away"
     },
     "sheet": {
-      "title": "Sheet of paper",
+      "title": "Paper",
       "takeOut": "Draw on it"
     },
     "pens": {
-      "one": "A pen",
-      "many": "{count} pens"
+      "title": "Pens"
     },
     "balance": "You have {balance}",
     "reserved": "Held back for what you pinned: {reserved}",
