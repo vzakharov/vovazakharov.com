@@ -1,7 +1,14 @@
-import { type Deed, type KindId, NOTHING, YOU } from '../../../design';
+import {
+  type Deed,
+  isFaller,
+  type KindId,
+  NOTHING,
+  YOU,
+} from '../../../design';
 import { effectOf } from '../../reading';
-import { PRESSED, PUSHED } from '../config/hands';
+import { PRESSED, PUSHED, PUSHED_ASLOPE } from '../config/hands';
 import { GOES, SAYS } from '../config/sayings';
+import { ANOTHER_WAY, WAYS_DOWN } from '../config/ways-down';
 import {
   type Figures,
   isOfButton,
@@ -60,9 +67,17 @@ export function buttonTold({ design: { deed }, tell }: Teller): Told[] {
   return [tell(8.7, pressed(deed), PRESSED[deed.do], named, said)];
 }
 
-export function stickTold({ design: { control, kinds }, tell }: Teller): Told {
+export function stickTold({ design, tell }: Teller): Told {
+  const { control, kinds, laws } = design;
   const isPlain = control === 'walk' || control === 'float';
   const need = control === 'drop' ? 8.6 : isPlain ? 1 : 2.2;
+  const aslope = WAYS_DOWN[laws.pull] ?? (laws.turns > 0 ? ANOTHER_WAY : null);
+  if (isFaller(control) && aslope !== null) {
+    const { sign, way } = aslope;
+    const figures = ['stick', 'gives', YOU, 'falls', sign] as const;
+    const patterns = PUSHED_ASLOPE[control];
+    return tell(Math.max(6, need), figures, patterns, {}, { way });
+  }
   if (control !== 'swing') {
     return tell(need, ['stick', 'gives', YOU], PUSHED[control]);
   }

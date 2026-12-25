@@ -1,5 +1,6 @@
 import {
   FOUR_WAYS,
+  isPlumb,
   isToPoint,
   type KindId,
   NOTHING,
@@ -158,9 +159,8 @@ const LAYERS: Record<Plan, Layer | null> = {
   maze,
   caves,
   ledges: (game, world, wall) => {
-    const { pull } = game.design.laws;
-    const isPlain = pull === 'none' || pull === 'down';
-    (isPlain ? ledges : terraces)(game, world, wall);
+    const along = isPlumb(game.design.laws.pull) ? ledges : terraces;
+    along(game, world, wall);
   },
   rooms,
   pillars: (game, world, wall) => {

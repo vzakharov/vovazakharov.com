@@ -9,6 +9,7 @@ import {
   type Design,
   type Drive,
   isFaller,
+  isPlumb,
   type KindId,
   NOTHING,
   type Place,
@@ -219,10 +220,7 @@ const isWaitedFor = ({ aim }: Draft): boolean =>
 
 /** Whether the player runs or flaps where the ground is not simply below. */
 const isAslope = ({ laws }: Draft, control: Control): boolean =>
-  isFaller(control) &&
-  control !== 'drop' &&
-  laws.pull !== 'none' &&
-  laws.pull !== 'down';
+  isFaller(control) && control !== 'drop' && !isPlumb(laws.pull);
 
 /** The places in mid-air, which only ground below brings within reach. */
 const HANGING = new Set<Place>(['centre', 'clump', 'ranks', 'top']);
