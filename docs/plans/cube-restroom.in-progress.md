@@ -220,6 +220,11 @@ in the pocket:
 >
 > also, let's make all kinds of pens: markers, pencils, crayons
 
+And on the sheet's price again:
+
+> re. sheet price.. although.. sheets are pretty rare, right, can't make them
+> that cheap? wdyt?
+
 ## Design
 
 - **The name is `restroom`**, on the door as well. Floor 13 is already the
