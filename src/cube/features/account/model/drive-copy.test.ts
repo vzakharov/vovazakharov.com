@@ -19,6 +19,7 @@ import { type FakeGoogle, fakeGoogle, REFRESH } from './google.test-kit';
 import type { Opener } from './identity';
 
 const KEY = 'k'.repeat(43);
+const NEW_KEY = 'n'.repeat(43);
 
 const NONE: Kept = { seen: [], switches: [] };
 
@@ -33,6 +34,11 @@ async function roomsInDrive({ folder }: FakeGoogle): Promise<number[]> {
 
 const inDrive = async (kept: Kept): Promise<string> =>
   JSON.stringify({ kept: await pack(kept) });
+
+/** Leaves `key` as the cube key in the player's Drive. */
+const putKey = ({ folder }: FakeGoogle, key: string): void => {
+  folder.set('local-cube.json', JSON.stringify({ key }));
+};
 
 /** Anna's page with her Drive open to it, in a browser of its own. */
 async function annasPage(rooms: readonly number[] = []) {
@@ -67,7 +73,7 @@ beforeEach(async () => {
   mock.timers.enable({ apis: ['setTimeout'] });
   freshBrowser();
   google = fakeGoogle();
-  google.folder.set('local-cube.json', JSON.stringify({ key: KEY }));
+  putKey(google, KEY);
   reported = [];
   Object.assign(globalThis, {
     reportError: (error: unknown) => reported.push(error),
@@ -126,10 +132,7 @@ describe('opening a player’s Drive', () => {
   });
 
   it('writes and takes nothing where the account began anew on another device', async () => {
-    google.folder.set(
-      'local-cube.json',
-      JSON.stringify({ key: 'n'.repeat(43) }),
-    );
+    putKey(google, NEW_KEY);
     const anew = await inDrive({ ...NONE, seen: [room(9)] });
     google.folder.set('local-kept.json', anew);
     const { keeping, copy, states } = await annasPage([1]);
@@ -149,10 +152,7 @@ describe('opening a player’s Drive', () => {
     const { keeping, copy, states } = await annasPage([1]);
     copy.open(ANNA, opener);
     await toldOf(states, 1);
-    google.folder.set(
-      'local-cube.json',
-      JSON.stringify({ key: 'n'.repeat(43) }),
-    );
+    putKey(google, NEW_KEY);
     google.folder.delete('local-kept.json');
     await keeping.see([room(2)]);
     copy.hurry();
@@ -183,6 +183,20 @@ describe('writing what changes', () => {
     copy.hurry();
     await turn();
     assert.equal(states.length, 3);
+  });
+
+  it('makes no second try half a minute after a hurried write', async () => {
+    const { keeping, copy, states } = await annasPage();
+    copy.open(ANNA, opener);
+    await toldOf(states, 1);
+    await keeping.see([room(1)]);
+    copy.hurry();
+    await toldOf(states, 2);
+    google.isUp = false;
+    mock.timers.tick(30_000);
+    await copy.shut();
+    await turn();
+    assert.deepEqual(reported, []);
   });
 
   it('tries again minutes after Drive failed', async () => {
