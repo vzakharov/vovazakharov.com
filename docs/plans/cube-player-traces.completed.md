@@ -125,8 +125,9 @@ theirs about it.
   revenant standing by looks at the figure.
 - A signed-in player's body, live or left standing, wears a badge with its
   `shownId`, on the operator's word: "let's have "dahnencode names" of signed-in
-  players as badges on them". The server adds the name to a body's presence, as
-  an optional field that a page built before it passes over.
+  players as badges on them", "think office badges with a clip". The server adds
+  the name to a body's presence, as an optional field that a page built before
+  it passes over.
 
 ### Words
 

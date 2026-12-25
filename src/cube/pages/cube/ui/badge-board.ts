@@ -9,22 +9,37 @@ import type { Boards } from './board-textures';
 /** The floor a badge is lettered as on: the first, so that it says the same wherever it is worn. */
 const LETTERED_ON = 1;
 
-const ENAMEL = hsl(218, 0.4, 0.17);
-const BRASS = hsl(42, 0.5, 0.55);
-const IVORY = hsl(44, 0.6, 0.92);
+const LAMINATE = hsl(48, 0.12, 0.93);
+const RIM = hsl(210, 0.05, 0.72);
+const STRIP = hsl(205, 0.22, 0.48);
+const INK = hsl(215, 0.2, 0.16);
 
-/** How tall the letters are where the name leaves room for it, as a share of the badge's height. */
-const CAP = 0.5;
+/** How tall the strip along the top is, and the letters where the name leaves room for them, as shares of the card's height. */
+const STRIPED = 0.17;
+const CAP = 0.22;
 
-/** A badge as a canvas to upload: `says` in ivory on enamel, in a brass edge. */
+/** Where the middles of a name's lines are, as shares of the card's height. */
+const LINES = { 1: [0.6], 2: [0.45, 0.75] } as const;
+
+/**
+ * A badge's card as a canvas to upload: a strip of colour, and `says` under it,
+ * broken after its hyphen, as a card so small has no room for letters that can
+ * be read otherwise.
+ */
 function drawBadge(says: string): OffscreenCanvas {
-  const { canvas, write } = letteredBoard(
+  const { canvas, fill, write } = letteredBoard(
     LETTERED_ON,
-    ENAMEL,
-    BRASS,
+    LAMINATE,
+    RIM,
     Math.round(BOARD_WIDE / BADGE_SHAPE),
   );
-  write(says, canvas.height * CAP, IVORY, 0.5);
+  fill(STRIP, STRIPED);
+  const [first = '', rest] = says.split('-');
+  const lines = rest === undefined ? [first] : [`${first}-`, rest];
+  const heights = rest === undefined ? LINES[1] : LINES[2];
+  for (const [at, height] of heights.entries()) {
+    write(lines[at] ?? '', canvas.height * CAP, INK, height);
+  }
   return canvas;
 }
 

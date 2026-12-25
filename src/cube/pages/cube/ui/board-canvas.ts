@@ -17,9 +17,11 @@ const BORDER = 14;
 /** The nib's width, as a share of the capitals' height. */
 export const BOARD_NIB = 0.15;
 
-/** A board being lettered: its canvas, and the two ways ink goes on it. */
+/** A board being lettered: its canvas, and the ways colour goes on it. */
 type Lettered = {
   canvas: OffscreenCanvas;
+  /** Colours the board between the borders, `share` of its height down from the top. */
+  fill: (colour: Rgb, share: number) => void;
   /**
    * `lines`, `wide` em across, centred on `height` of the board, an em `cap`
    * px or as few as fit them between the borders.
@@ -75,6 +77,10 @@ export function letteredBoard(
   };
   return {
     canvas,
+    fill: (colour, share) => {
+      context.fillStyle = cssRgb(colour);
+      context.fillRect(BORDER, BORDER, BOARD_WIDE - 2 * BORDER, tall * share);
+    },
     ink,
     write: (text, cap, colour, height, { lead, hand } = {}) => {
       const shift = lead?.advance ?? 0;

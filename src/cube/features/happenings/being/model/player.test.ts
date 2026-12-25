@@ -38,7 +38,7 @@ describe('a badge', () => {
   it('is on no body without a name', () => {
     const { badge: _, ...nobody } = player;
     assert.equal(badgeOf(nobody, 0), null);
-    assert.equal(playerAt(player, 0).length - playerAt(nobody, 0).length, 6);
+    assert.equal(playerAt(player, 0).length - playerAt(nobody, 0).length, 18);
   });
 
   it('faces the way the body does, read left to right from in front', () => {
@@ -53,18 +53,24 @@ describe('a badge', () => {
     assert.ok(dot(unit(turned), face.normal) > 0.99);
   });
 
-  it('is on the left breast, clear of the plate behind it', () => {
+  it('is on the left breast, clear of the card behind it', () => {
     const { face } = worn();
     const [x, up, z] = middle(face.corners);
     assert.ok(up > 0.22 && up < 0.3, `${up} up`);
     assert.ok(z < 0.5, 'to the body’s left');
     const skin = playerAt(player, 0).flatMap(({ corners }) =>
       corners.filter(
-        ([, y, south]) => Math.abs(y - up) < 0.02 && Math.abs(south - z) < 0.03,
+        ([, y, south]) => Math.abs(y - up) < 0.01 && Math.abs(south - z) < 0.02,
       ),
     );
     assert.ok(skin.length > 0);
     assert.ok(skin.every(([ahead]) => ahead < x));
+  });
+
+  it('hangs plumb from a chest that leans over it, and off that chest', () => {
+    const going = { footfalls: 3.3, swiftness: 1 };
+    const { face } = worn({ going });
+    assert.ok(Math.abs(face.normal[1]) < 1e-9);
   });
 
   it('goes with the chest, up and down with a run', () => {

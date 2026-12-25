@@ -160,7 +160,7 @@ const posterBoards = (
   }));
 
 /** How many room sides from the middle of the eye's room a badge is lettered: past it nobody could read one. */
-const READ_WITHIN = 2.5;
+const READ_WITHIN = 1.5;
 
 /** The badges of `worn` that an eye at `pose` may read, each in its frame. */
 const readable = (pose: Pose, worn: readonly Badge[]): Badge[] =>
