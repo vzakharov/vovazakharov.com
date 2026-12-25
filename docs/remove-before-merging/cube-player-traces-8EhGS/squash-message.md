@@ -19,7 +19,7 @@ in the hands its owner sees; a mannequin has stumps.
 
 Every room is now called by letters, B for a floor's first and DEX for
 its 238th. The dahnencode package says them, and players' names too,
-some of which get shorter.
+some of which get shorter. Six syllables in it borrow a j.
 
 The public ledger now says of every change cubles paid for who paid, how
 much and when, so that any of it can be undone. No screen of the game
