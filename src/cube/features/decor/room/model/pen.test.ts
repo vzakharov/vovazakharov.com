@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { PEN_KINDS } from '@/cube/shared/backend-protocol';
-import type { Furnishing } from '@/cube/shared/lib/thing';
+import type { PenKind } from '@/cube/shared/backend-protocol';
+import type { Furnished } from '@/cube/shared/lib/thing';
 import {
   type Find,
   lyingAt,
@@ -29,35 +29,59 @@ const shut = (grain: number): Setting => ({
   isRestroom: false,
 });
 
-const OFFICE: readonly Furnishing[] = [
-  { thing: 'desk', perRoom: 0.7 },
-  { thing: 'crate', perRoom: 2 },
-  { thing: 'cardboard-box', perRoom: 1 },
-];
+const LAB: Furnished = { decor: [{ thing: 'lab-bench', perRoom: 0.7 }] };
+const STORE: Furnished = {
+  decor: [
+    { thing: 'crate', perRoom: 2 },
+    { thing: 'cardboard-box', perRoom: 1 },
+  ],
+};
+const OFFICE: Furnished = {
+  decor: [{ thing: 'desk', perRoom: 0.7 }, ...STORE.decor],
+};
+const LECTURES: Furnished = {
+  decor: [
+    { thing: 'whiteboard', perRoom: 0.4 },
+    { thing: 'chair-stack', perRoom: 0.8 },
+  ],
+};
+const NURSERY: Furnished = {
+  strewn: ['crayon'],
+  decor: [
+    { thing: 'bed', perRoom: 0.8 },
+    { thing: 'bookshelf', perRoom: 0.4 },
+  ],
+};
 
-type Found = { setting: Setting; find: Find | null; pen: LyingPen };
+type Found = {
+  furnished: Furnished;
+  setting: Setting;
+  find: Find | null;
+  pen: LyingPen;
+};
 
-const search = (decor: readonly Furnishing[]): Found[] =>
-  Array.from({ length: GRAINS }, (_, grain) => shut(grain)).flatMap(
+const search = (furnished: Furnished, grains = GRAINS): Found[] =>
+  Array.from({ length: grains }, (_, grain) => shut(grain)).flatMap(
     (setting) => {
-      const find = findIn(setting, decor);
-      const pen = penIn(setting, find, decor);
-      return pen === null ? [] : [{ setting, find, pen }];
+      const find = findIn(setting, furnished.decor);
+      const pen = penIn(setting, find, furnished);
+      return pen === null ? [] : [{ furnished, setting, find, pen }];
     },
   );
 
 const office = search(OFFICE);
+const lab = search(LAB, GRAINS / 2);
+const lectures = search(LECTURES, GRAINS / 10);
+const nursery = search(NURSERY);
+const everywhere = [office, lab, lectures, nursery].flat();
 
 /** What `pen` takes up where it lies. */
 const spaceOf = (pen: LyingPen): Bounds =>
   boundsOf(penQuads(lyingAt(pen), 1, pen.room, pen));
 
-/** The things of `setting`'s room whose top `pen` lies on. */
-const thingsUnder = (
-  { setting, pen }: Found,
-  decor: readonly Furnishing[],
-): string[] =>
-  stoodIn(setting, decor)
+/** The things of its room whose top a pen lies on. */
+const thingsUnder = ({ furnished, setting, pen }: Found): string[] =>
+  stoodIn(setting, furnished.decor)
     .filter(({ quads }) =>
       quads.some((quad) => {
         const { least, most } = boundsOf([quad]);
@@ -71,39 +95,63 @@ const thingsUnder = (
     )
     .map(({ thing }) => thing);
 
+/** How many of the rooms furnished as `furnished` have a `thing` in them. */
+const having = ({ decor }: Furnished, thing: string, grains = GRAINS): number =>
+  Array.from({ length: grains }, (_, grain) =>
+    stoodIn(shut(grain), decor),
+  ).filter((things) => things.some((each) => each.thing === thing)).length;
+
+/** Asserts that `found` are of `kinds` and no others, each about as often. */
+function areAlike(found: readonly Found[], kinds: readonly PenKind[]): void {
+  assert.deepEqual(new Set(found.map(({ pen }) => pen.kind)), new Set(kinds));
+  for (const kind of kinds) {
+    const count = found.filter(({ pen }) => pen.kind === kind).length;
+    const share = (count / found.length) * kinds.length;
+    assert.ok(share > 0.75 && share < 1.25, `${kind}: ${String(share)}`);
+  }
+}
+
 describe('penIn', () => {
   it('lies in about as many of the rooms with a desk as a matchbox does of any', () => {
-    const desks = Array.from({ length: GRAINS }, (_, grain) =>
-      stoodIn(shut(grain), OFFICE),
-    ).filter((things) => things.some(({ thing }) => thing === 'desk'));
-    const share = (office.length / desks.length) * (ONE_ROOM_IN / BOXES);
+    const share =
+      (office.length / having(OFFICE, 'desk')) * (ONE_ROOM_IN / BOXES);
     assert.ok(share > 0.8 && share < 1.1, String(share));
   });
 
-  it('lies on a desk or a lab bench and on nothing else', () => {
-    assert.ok(office.length > 100);
-    for (const each of office) {
-      assert.ok(thingsUnder(each, OFFICE).includes('desk'));
-    }
-    const lab: readonly Furnishing[] = [{ thing: 'lab-bench', perRoom: 0.7 }];
-    assert.ok(search(lab).length > 100);
-    assert.deepEqual(search(OFFICE.slice(1)), []);
+  it('is what one writes with at a desk or a lab bench, and lies on nothing else there', () => {
+    for (const each of office) assert.ok(thingsUnder(each).includes('desk'));
+    for (const each of lab) assert.ok(thingsUnder(each).includes('lab-bench'));
+    areAlike(office, ['ballpoint', 'pencil']);
+    areAlike(lab, ['ballpoint', 'pencil', 'marker']);
+    assert.deepEqual(search(STORE), []);
   });
 
-  it('is of any kind about as often', () => {
-    for (const kind of PEN_KINDS) {
-      const share =
-        office.filter(({ pen }) => pen.kind === kind).length / office.length;
-      assert.ok(share > 0.17 && share < 0.33, `${kind}: ${String(share)}`);
+  it('is a marker in the tray of every third whiteboard', () => {
+    const boards = having(LECTURES, 'whiteboard', GRAINS / 10);
+    const share = lectures.length / boards;
+    assert.ok(share > 0.28 && share < 0.36, String(share));
+    areAlike(lectures, ['marker']);
+    for (const each of lectures) {
+      assert.ok(thingsUnder(each).includes('whiteboard'));
     }
+  });
+
+  it('lies on the floor and on things alike where its kind is strewn about', () => {
+    areAlike(nursery, ['crayon']);
+    const share = (nursery.length / GRAINS) * (ONE_ROOM_IN / BOXES);
+    assert.ok(share > 0.8 && share < 1.1, String(share));
+    const onBed = nursery.filter((each) => thingsUnder(each).includes('bed'));
+    const onFloor = nursery.filter(({ pen }) => pen.at[1] < 0.001);
+    assert.equal(onBed.length + onFloor.length, nursery.length);
+    assert.ok(Math.min(onBed.length, onFloor.length) > nursery.length / 4);
   });
 
   it('lies inside the room, in nothing, the room’s find included', () => {
     let beside = 0;
-    for (const { setting, find, pen } of office) {
+    for (const { furnished, setting, find, pen } of everywhere) {
       const space = spaceOf(pen);
       assert.ok(within(space, INSIDE));
-      for (const { quads } of stoodIn(setting, OFFICE)) {
+      for (const { quads } of stoodIn(setting, furnished.decor)) {
         for (const quad of quads) {
           assert.ok(!overlap(boundsOf([quad]), space, -1e-6));
         }
@@ -119,8 +167,8 @@ describe('penIn', () => {
   });
 
   it('is the same for the same setting, and of its own ink in each', () => {
-    for (const { setting, find, pen } of office) {
-      assert.deepEqual(penIn(setting, find, OFFICE), pen);
+    for (const { furnished, setting, find, pen } of everywhere) {
+      assert.deepEqual(penIn(setting, find, furnished), pen);
     }
     const inks = new Set(office.map(({ pen }) => pen.ink));
     assert.ok(inks.size > 0.98 * office.length);

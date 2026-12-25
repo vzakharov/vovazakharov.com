@@ -38,7 +38,7 @@ import {
   topsOf,
 } from './find';
 import { stoodIn } from './furnish';
-import { desksIn, penIn } from './pen';
+import { penIn, writtenAt } from './pen';
 
 type WithBox = { box: Find };
 type WithPen = { pen: LyingPen };
@@ -138,7 +138,8 @@ export function firstPen(
     .flatMap((setting) => {
       const { room } = setting;
       const find = lyingIn(setting, { box });
-      return desksIn(setting, find, themeOf(room.n).decor).map((tops) => ({
+      const { decor } = themeOf(room.n);
+      return writtenAt(setting, FIRST_PEN.kind, find, decor).map((tops) => ({
         room,
         tops,
         isUnderBox:
@@ -208,4 +209,4 @@ export const penLyingIn = (
 ): LyingPen | null =>
   roomKey(setting.room) === roomKey(pen.room)
     ? pen
-    : penIn(setting, find, themeOf(setting.room.n).decor);
+    : penIn(setting, find, themeOf(setting.room.n));

@@ -2,20 +2,24 @@ import { pick } from '@/kernel/shared/lib/collections';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import { PEN_KINDS } from '@/cube/shared/backend-protocol';
-import type { Furnishing } from '@/cube/shared/lib/thing';
+import type { PenKind } from '@/cube/shared/backend-protocol';
+import type { Furnished, Furnishing } from '@/cube/shared/lib/thing';
 import {
   type Find,
   inkOf,
   lyingAt,
   type LyingPen,
   matchboxQuads,
+  minus,
   PEN_SHAPES,
+  type Quad,
   type Setting,
 } from '@/cube/entities/world';
 
 import {
   BOXES,
+  floorUnder,
+  isOffHole,
   laidOn,
   ONE_ROOM_IN,
   pointOn,
@@ -23,16 +27,34 @@ import {
   SPOTS_TRIED,
   type Top,
   topsOf,
+  topsUp,
 } from './find';
 import { type Stood, stoodIn } from './furnish';
 
-/** What somebody works at with a pen in hand, and so the only things one is left on. */
-const WRITTEN_AT = new Set<Stood['thing']>(['desk', 'lab-bench']);
+/** The pens left in a kind of place, and the share of rooms with one there, of those that have the place. */
+type Leaving = { kinds: readonly PenKind[]; share: number };
+
+/** As many rooms as have a matchbox. */
+const AS_BOXES = BOXES / ONE_ROOM_IN;
+
+/** A tray is where a pen is looked for, and there are few of them. */
+const IN_TRAY = 1 / 3;
+
+/** How wide a top is at the least for a pen to be put down on it: any of them can be, with as much again to spare. */
+const NARROWEST =
+  2 * Math.max(...Object.values(PEN_SHAPES).map(({ wide }) => wide));
+
+/** What somebody writes at, and with what. */
+const WRITTEN_AT: Partial<Record<Stood['thing'], Leaving>> = {
+  desk: { kinds: ['ballpoint', 'pencil'], share: AS_BOXES },
+  'lab-bench': { kinds: ['ballpoint', 'pencil', 'marker'], share: AS_BOXES },
+  whiteboard: { kinds: ['marker'], share: IN_TRAY },
+};
 
 const Rolls = roll.struct({
   pen: roll.struct({
     here: roll.uniform(0, 1),
-    kind: roll.pick(PEN_KINDS.length),
+    kind: roll.uniform(0, 1),
     hue: roll.uniform(0, 360),
     depth: roll.uniform(0, 1),
     spot: SPOTS,
@@ -56,40 +78,82 @@ const occupied = (find: Find | null, top: Top): Top =>
       };
 
 /**
- * The desks and lab benches of `setting`'s room, stood with `decor`, each as
- * the tops of it a pen may lie on beside `find`, what else lies in the room for
- * the taking.
+ * The things of `setting`'s room, stood with `decor`, that a pen of `kind` is
+ * left on by whoever wrote there, each as the tops of it one may lie on beside
+ * `find`, what else lies in the room for the taking.
  */
-export const desksIn = (
+export const writtenAt = (
   setting: Setting,
+  kind: PenKind,
   find: Find | null,
   decor: readonly Furnishing[],
 ): Top[][] =>
   stoodIn(setting, decor)
-    .filter(({ thing }) => WRITTEN_AT.has(thing))
-    .map((desk) => topsOf([desk]).map((top) => occupied(find, top)));
+    .filter(({ thing }) => WRITTEN_AT[thing]?.kinds.includes(kind) ?? false)
+    .map((desk) => topsUp(desk, NARROWEST).map((top) => occupied(find, top)));
 
 /**
- * The pen rolled for `setting`'s room, stood with `decor`, beside `find`, what
- * else lies there for the taking; null in nearly every room. A room with
- * something to write at has one about as often as any room has a matchbox.
- * Whether it has been taken is the world's to know.
+ * Which way a pen as `long` as that lies on `quad`: any, as `yaw` has it, or
+ * one of the two along it where it is too narrow for the rest, as a tray is.
+ */
+function wayOn(
+  { corners: [a, b, c] }: Quad,
+  long: number,
+  yaw: number,
+): number {
+  const [across, along] = [minus(b, a), minus(c, b)];
+  const isAcross = Math.hypot(...across) > Math.hypot(...along);
+  const [longer, shorter] = isAcross ? [across, along] : [along, across];
+  if (Math.hypot(...shorter) > long) return yaw;
+  return Math.atan2(longer[2], longer[0]) + (yaw < Math.PI ? 0 : Math.PI);
+}
+
+/**
+ * The pen rolled for `setting`'s room, furnished as `furnished`, beside `find`,
+ * what else lies there for the taking; null in nearly every room. It lies where
+ * somebody wrote with one of its kind, or, being of a kind that is strewn about
+ * the floor, on anything a find is left on and under one's feet. Whether it has
+ * been taken is the world's to know.
  */
 export function penIn(
   setting: Setting,
   find: Find | null,
-  decor: readonly Furnishing[],
+  { decor, strewn = [] }: Furnished,
 ): LyingPen | null {
   const { pen } = rollWith(Rolls, pathHash(String(setting.grain)));
-  if (pen.here * ONE_ROOM_IN >= BOXES) return null;
-  const kind = PEN_KINDS[pen.kind] ?? PEN_KINDS[0];
-  const tops = desksIn(setting, find, decor).flat();
+  const leftAt = (thing: Stood['thing']): readonly PenKind[] => {
+    const { kinds, share } = WRITTEN_AT[thing] ?? { kinds: [], share: 0 };
+    return pen.here < share ? kinds : [];
+  };
+  const about = pen.here < AS_BOXES ? strewn : [];
+  // Standing a room's things is most of the work, and few rooms have any need of it.
+  const isAnywhere = decor.some(({ thing }) => leftAt(thing).length > 0);
+  if (about.length === 0 && !isAnywhere) return null;
+  const things = stoodIn(setting, decor);
+  const all = things.flatMap(({ quads }) => quads);
+  const places = [
+    ...things.flatMap((thing) =>
+      topsUp(thing, NARROWEST).map((top) => ({
+        top,
+        kinds: leftAt(thing.thing),
+      })),
+    ),
+    ...[...topsOf(things), floorUnder(setting, all)].map((top) => ({
+      top,
+      kinds: about,
+    })),
+  ].filter(({ kinds }) => kinds.length > 0);
   for (let t = 0; t < SPOTS_TRIED; t += 1) {
     const spot = pen.spot.at({ t });
-    const top = tops[Math.floor(spot.top * tops.length)];
-    if (top === undefined) return null;
+    const { top, kinds = [] } =
+      places[Math.floor(spot.top * places.length)] ?? {};
+    const kind = kinds[Math.floor(pen.kind * kinds.length)];
+    if (top === undefined || kind === undefined) return null;
     const at = pointOn(top.quad, spot.across, spot.along);
-    const place = laidOn(top, PEN_SHAPES[kind], at, spot.yaw);
+    if (!isOffHole(setting, at)) continue;
+    const shape = PEN_SHAPES[kind];
+    const yaw = wayOn(top.quad, shape.long, spot.yaw);
+    const place = laidOn(occupied(find, top), shape, at, yaw);
     if (place === null) continue;
     return {
       ...pick(setting, 'room'),

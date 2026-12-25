@@ -4,7 +4,7 @@ import { assemble, vec3f, type Wgsl, wgsl } from '@/gpu/shared/shader';
 
 import type { Sound } from '@/cube/shared/lib/acoustics';
 import type { Rgb } from '@/cube/shared/lib/colour';
-import type { Furnishing } from '@/cube/shared/lib/thing';
+import type { Furnished } from '@/cube/shared/lib/thing';
 
 import { CORE } from '../lib/core';
 import { STUFF } from '../lib/stuff.shader.generated';
@@ -19,17 +19,17 @@ import { STUFF } from '../lib/stuff.shader.generated';
  *   fn themeLens(l: Lens) -> vec3f                 a pixel of the frame an eye
  *                                                  on this floor sees
  */
-export type FloorTheme = Named & {
-  /** The air's colour: what shows where no face is drawn. */
-  air: Rgb;
-  /** Half a corner pillar's thickness, in room sides; 0 for none. */
-  pillar: number;
-  /** The share of rooms whose lamps have failed. */
-  dark: number;
-  shader: Wgsl;
-  sound: Sound;
-  decor: readonly Furnishing[];
-};
+export type FloorTheme = Named &
+  Furnished & {
+    /** The air's colour: what shows where no face is drawn. */
+    air: Rgb;
+    /** Half a corner pillar's thickness, in room sides; 0 for none. */
+    pillar: number;
+    /** The share of rooms whose lamps have failed. */
+    dark: number;
+    shader: Wgsl;
+    sound: Sound;
+  };
 
 /**
  * What stands at the head of a floor's shader. A material is chosen by the

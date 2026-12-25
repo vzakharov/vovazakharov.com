@@ -15,6 +15,7 @@ import {
   type Quad,
   type Setting,
   type Vec3,
+  type WithQuads,
 } from '@/cube/entities/world';
 
 import { type Bounds, boundsOf, INSIDE, overlap } from '../../place';
@@ -102,7 +103,7 @@ const Rolls = roll.struct({
 export type Top = { quad: Quad; thing: readonly Quad[] };
 
 /** A room's floor, all but wall face to wall face, under `over`. */
-function floorUnder({ room }: Setting, over: readonly Quad[]): Top {
+export function floorUnder({ room }: Setting, over: readonly Quad[]): Top {
   const from = INSIDE.least[0] + OFF_WALLS;
   const to = INSIDE.most[0] - OFF_WALLS;
   const corners: Quad['corners'] = [
@@ -122,7 +123,7 @@ function floorUnder({ room }: Setting, over: readonly Quad[]): Top {
 }
 
 /** Whether `[x, z]` is a step from `setting`'s hole, or it has none. */
-const isOffHole = ({ hole }: Setting, [u, , v]: Vec3): boolean =>
+export const isOffHole = ({ hole }: Setting, [u, , v]: Vec3): boolean =>
   hole === null || fromHole({ u, v }, hole) > HOLE_SIDE / 2 + 0.06;
 
 /** Whether `[x, z]` is over the flat, convex `quad`. */
@@ -191,24 +192,23 @@ export function laidOn(
     : { at: [at[0], highest + LIFT, at[2]], yaw };
 }
 
-/** The tops of `things` that a find may be left on, and a standing eye looks down on. */
+/** The tops of a thing built of `quads` that a standing eye looks down on, all wider than `narrowest`. */
+export const topsUp = ({ quads }: WithQuads, narrowest: number): Top[] =>
+  quads
+    .filter(
+      ({ normal, corners }) => normal[1] > 0.999 && corners[0][1] <= HIGHEST,
+    )
+    .map((quad) => ({ quad, thing: quads }))
+    .filter(({ quad }) => {
+      const { least, most } = boundsOf([quad]);
+      return Math.min(most[0] - least[0], most[2] - least[2]) > narrowest;
+    });
+
+/** The tops of `things` that a find may be left on. */
 export const topsOf = (things: readonly Stood[]): Top[] =>
   things
     .filter(({ thing }) => LEFT_ON.has(thing))
-    .flatMap(({ quads }) =>
-      quads
-        .filter(
-          ({ normal, corners }) =>
-            normal[1] > 0.999 && corners[0][1] <= HIGHEST,
-        )
-        .map((quad) => ({ quad, thing: quads }))
-        .filter(({ quad }) => {
-          const { least, most } = boundsOf([quad]);
-          return (
-            Math.min(most[0] - least[0], most[2] - least[2]) > MATCHBOX.wide
-          );
-        }),
-    );
+    .flatMap((thing) => topsUp(thing, MATCHBOX.wide));
 
 /**
  * The find rolled for `setting`'s room, stood with `decor` as `furnish`
