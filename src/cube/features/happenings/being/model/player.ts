@@ -2,6 +2,7 @@ import type { Scaling } from '@/scene/shared/lib/plane';
 
 import type { Badged } from '@/cube/shared/backend-protocol';
 import {
+  armsHand,
   cross,
   type Facet,
   facet,
@@ -117,6 +118,18 @@ function clipped(room: Room, joints: Joints) {
   return { parts, face };
 }
 
+/** A mannequin's body, its arms cut short for a player's own hands. */
+const HANDED = { ...DUMMY, sleeves: 0.26 };
+
+/** Both of a player's hands, thumbs ahead and palms to the thighs while the arms hang. */
+const handsAt = ({ room, scale }: SomePlayer, { arms, side }: Joints): Quad[] =>
+  (['left', 'right'] as const).flatMap((which, index) => {
+    const { elbow, hand } = arms[index === 0 ? 0 : 1];
+    const inward = which === 'left' ? side : times(side, -1);
+    const along = unit(minus(hand, elbow));
+    return armsHand(hand, along, inward, which, scale, room);
+  });
+
 /** How a body with a player in it holds itself. */
 function stanceOf({ going }: SomePlayer, seconds: number): Stance {
   const stride = strideOf(going);
@@ -127,16 +140,29 @@ function stanceOf({ going }: SomePlayer, seconds: number): Stance {
   };
 }
 
-const standing = (player: SomePlayer, seconds: number) => {
+const standing = (player: SomePlayer, seconds: number, dress = DUMMY) => {
   const { room, feet, yaw, scale } = player;
   const stance = stanceOf(player, seconds);
-  return bodyOf(room, feet, yaw, GROWN * scale, stance, DUMMY);
+  return bodyOf(room, feet, yaw, GROWN * scale, stance, dress);
 };
 
-/** `player` at `seconds` on the clock, a badge they wear with the blank card it has from afar. */
-export function playerAt(player: SomePlayer, seconds: number): Quad[] {
-  const { legs, trunk, arms, skull, joints } = standing(player, seconds);
-  const quads = [...legs, ...trunk, ...arms, ...skull];
+/**
+ * `player` at `seconds` on the clock, a badge they wear with the blank card it
+ * has from afar: a mannequin's body with the hands a player sees as their own,
+ * or, `fromAfar`, with a mannequin's stumps.
+ */
+export function playerAt(
+  player: SomePlayer,
+  seconds: number,
+  fromAfar = false,
+): Quad[] {
+  const { legs, trunk, arms, skull, joints } = standing(
+    player,
+    seconds,
+    fromAfar ? DUMMY : HANDED,
+  );
+  const hands = fromAfar ? [] : handsAt(player, joints);
+  const quads = [...legs, ...trunk, ...arms, ...hands, ...skull];
   return player.badge === undefined
     ? quads
     : [...quads, ...clipped(player.room, joints).parts];

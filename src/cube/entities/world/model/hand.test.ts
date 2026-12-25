@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-  cross,
-  dot,
-  minus,
-  PILL_RADIUS,
-  type Vec3,
-} from '@/cube/entities/world';
+import { cross3 as cross, dot3 as dot, type Vec3 } from '@/gpu/shared/view';
 
 import { type Axes, CM, hand, padOf } from './hand';
-import { between, LOOSE, PINCH, RUNG_AT, RUNG_GRIP } from './hand-shape';
+import {
+  HAND_LOOSE,
+  HAND_PINCH,
+  heldBetween,
+  RUNG_AT,
+  RUNG_GRIP,
+} from './hand-shape';
+import { PILL_RADIUS } from './pill';
+import { minus } from './quad';
 
 const ROOM = { n: 1, x: 0n, y: 0n };
 const RIGHT: Axes = [
@@ -23,15 +25,17 @@ const apart = (a: Vec3, b: Vec3): number => Math.hypot(...minus(a, b));
 
 describe('padOf', () => {
   it('closes a pinch’s thumb and forefinger on a pill’s width', () => {
-    const gap = apart(padOf(PINCH, 0), padOf(PINCH, 4)) * CM;
+    const gap = apart(padOf(HAND_PINCH, 0), padOf(HAND_PINCH, 4)) * CM;
     assert.ok(Math.abs(gap - 2 * PILL_RADIUS) < 0.1 * PILL_RADIUS);
-    assert.ok(apart(padOf(LOOSE, 0), padOf(LOOSE, 4)) * CM > 4 * PILL_RADIUS);
+    assert.ok(
+      apart(padOf(HAND_LOOSE, 0), padOf(HAND_LOOSE, 4)) * CM > 4 * PILL_RADIUS,
+    );
   });
 
   it('folds a pinch’s other fingers short of the forefinger', () => {
-    const [fore] = padOf(PINCH, 0);
+    const [fore] = padOf(HAND_PINCH, 0);
     for (const index of [1, 2, 3] as const) {
-      assert.ok(padOf(PINCH, index)[0] < fore - 1);
+      assert.ok(padOf(HAND_PINCH, index)[0] < fore - 1);
     }
   });
 
@@ -48,13 +52,13 @@ describe('padOf', () => {
   });
 });
 
-describe('between', () => {
+describe('heldBetween', () => {
   it('is its ends at 0 and 1 and halfway at a half', () => {
-    assert.deepEqual(between(LOOSE, PINCH, 0), LOOSE);
-    assert.deepEqual(between(LOOSE, PINCH, 1), PINCH);
-    const half = between(LOOSE, RUNG_GRIP, 0.5);
-    assert.equal(half.oppose, (LOOSE.oppose + RUNG_GRIP.oppose) / 2);
-    const [loose, grip] = [LOOSE.curls[2][1], RUNG_GRIP.curls[2][1]];
+    assert.deepEqual(heldBetween(HAND_LOOSE, HAND_PINCH, 0), HAND_LOOSE);
+    assert.deepEqual(heldBetween(HAND_LOOSE, HAND_PINCH, 1), HAND_PINCH);
+    const half = heldBetween(HAND_LOOSE, RUNG_GRIP, 0.5);
+    assert.equal(half.oppose, (HAND_LOOSE.oppose + RUNG_GRIP.oppose) / 2);
+    const [loose, grip] = [HAND_LOOSE.curls[2][1], RUNG_GRIP.curls[2][1]];
     assert.ok(loose !== undefined && grip !== undefined);
     assert.equal(half.curls[2][1], (loose + grip) / 2);
   });
@@ -62,8 +66,12 @@ describe('between', () => {
 
 describe('hand', () => {
   it('draws each pose with the same quads, wound the way they face', () => {
-    const loose = hand([0, 0, 0], RIGHT, 1, ROOM, LOOSE);
-    for (const pose of [PINCH, RUNG_GRIP, between(LOOSE, PINCH, 0.4)]) {
+    const loose = hand([0, 0, 0], RIGHT, 1, ROOM, HAND_LOOSE);
+    for (const pose of [
+      HAND_PINCH,
+      RUNG_GRIP,
+      heldBetween(HAND_LOOSE, HAND_PINCH, 0.4),
+    ]) {
       const quads = hand([0, 0, 0], RIGHT, 1, ROOM, pose);
       assert.equal(quads.length, loose.length);
       for (const { corners, normal } of quads) {
@@ -76,7 +84,7 @@ describe('hand', () => {
   it('runs its sleeve as far back up the arm as the pose says', () => {
     const backOf = (sleeve: number): number =>
       Math.min(
-        ...hand([0, 0, 0], RIGHT, 1, ROOM, { ...LOOSE, sleeve }).flatMap(
+        ...hand([0, 0, 0], RIGHT, 1, ROOM, { ...HAND_LOOSE, sleeve }).flatMap(
           ({ corners }) => corners.map(([along]) => along),
         ),
       );

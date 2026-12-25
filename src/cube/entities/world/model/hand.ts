@@ -1,17 +1,11 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
 import {
-  cross,
-  dot,
-  loft,
-  minus,
-  plus,
-  type Quad,
-  type Ring,
-  type Room,
-  times,
+  cross3 as cross,
+  dot3 as dot,
+  scaled as times,
   type Vec3,
-} from '@/cube/entities/world';
+} from '@/gpu/shared/view';
 
 import {
   type Curl,
@@ -23,6 +17,9 @@ import {
   sleeveOf,
   type Slice,
 } from './hand-shape';
+import { loft, type Ring } from './loft';
+import { minus, plus, type Quad } from './quad';
+import type { Room } from './room';
 
 /** `a·x + b·y + c·z`. */
 export const inAxes = (
@@ -39,9 +36,23 @@ export type Axes = readonly [along: Vec3, across: Vec3, through: Vec3];
 /** A centimetre of a whole body, in room sides. */
 export const CM = 0.002;
 
-/** How many quads go round a digit, and round the palm and the sleeve. */
-const DIGIT_SIDES = 8;
-const BROAD_SIDES = 12;
+/**
+ * How finely a hand is made: how many quads go round a digit, and round the
+ * palm and the sleeve; and which rings are kept of those a digit, a nail and
+ * the palm have, from the palm or the wrist out, every one where not given.
+ */
+export type Fineness = {
+  digitSides: number;
+  palmSides: number;
+  kept?: Record<'digit' | 'nail' | 'palm', readonly number[]>;
+};
+
+/** As the eyes it belongs to see it. */
+const FINE: Fineness = { digitSides: 8, palmSides: 12 };
+
+/** Those of `all` at the places in `kept`, or all of them. */
+const only = <T>(all: readonly T[], kept?: readonly number[]): readonly T[] =>
+  kept === undefined ? all : all.filter((_, at) => kept.includes(at));
 
 /** A slice of the palm or the sleeve as a ring in the hand's own axes. */
 const sliced = ([along, across, wide, thick]: Slice): Ring => ({
@@ -198,7 +209,8 @@ export function padOf(pose: HandPose, index: 0 | 1 | 2 | 3 | 4): Vec3 {
 
 /**
  * One hand's quads, its wrist at `wrist`, at `scale` of a whole body's, held
- * as `pose` has it. `axes` that are left-handed make a left hand.
+ * as `pose` has it, out of the `sleeve` its pose gives it. `axes` that are
+ * left-handed make a left hand.
  */
 export function hand(
   wrist: Vec3,
@@ -206,6 +218,8 @@ export function hand(
   scale: number,
   room: Room,
   pose: HandPose,
+  { digitSides, palmSides, kept }: Fineness = FINE,
+  sleeve = sleeveOf(pose.sleeve),
 ): Quad[] {
   const placed = (at: Vec3): Vec3 =>
     plus(wrist, times(inAxes(axes, at), scale * CM));
@@ -219,8 +233,11 @@ export function hand(
   const digits = digitsOf(pose).flatMap(([digit, curl]) => {
     const { rings, nail } = digitRings(digit, curl);
     return [
-      ...loft(stood(rings), room, { surface: 'skin', sides: DIGIT_SIDES }),
-      ...loft(stood(nail), room, {
+      ...loft(stood(only(rings, kept?.digit)), room, {
+        surface: 'skin',
+        sides: digitSides,
+      }),
+      ...loft(stood(only(nail, kept?.nail)), room, {
         surface: 'skin',
         ...pick(NAIL, 'paint', 'arc'),
         sides: 3,
@@ -228,13 +245,13 @@ export function hand(
     ];
   });
   return [
-    ...loft(stood(sleeveOf(pose.sleeve).map((slice) => sliced(slice))), room, {
+    ...loft(stood(sleeve.map((slice) => sliced(slice))), room, {
       surface: 'fabric',
-      sides: BROAD_SIDES,
+      sides: palmSides,
     }),
-    ...loft(stood(PALM.map((slice) => sliced(slice))), room, {
+    ...loft(stood(only(PALM, kept?.palm).map((slice) => sliced(slice))), room, {
       surface: 'skin',
-      sides: BROAD_SIDES,
+      sides: palmSides,
     }),
     ...digits,
   ];

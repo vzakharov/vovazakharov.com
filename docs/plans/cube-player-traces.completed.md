@@ -128,6 +128,9 @@ theirs about it.
   players as badges on them", "think office badges with a clip". The server adds
   the name to a body's presence, as an optional field that a page built before
   it passes over.
+- Every player's body ends its arms in the first-person hands, held loose, while
+  mannequins and revenants keep their stumps, on the operator's word: "wouldn't
+  that be beautifully weird?"
 
 ### Words
 

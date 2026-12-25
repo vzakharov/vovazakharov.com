@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { Vec3 } from '@/cube/entities/world';
+import type { Vec3 } from '@/gpu/shared/view';
 
 import { grippingHand } from './grip';
 import { CM } from './hand';

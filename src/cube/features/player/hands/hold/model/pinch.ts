@@ -1,31 +1,28 @@
 import {
+  type Axes,
+  CM,
   cross,
+  hand,
+  HAND_LOOSE,
+  HAND_PINCH,
+  heldBetween,
+  inAxes,
   type Located,
   minus,
+  padOf,
   plus,
   type Quad,
   type Room,
   squared,
   times,
+  turnedAbout,
   unit,
   type Vec3,
 } from '@/cube/entities/world';
 
-import {
-  type Axes,
-  between,
-  CM,
-  hand,
-  inAxes,
-  LOOSE,
-  padOf,
-  PINCH,
-  turnedAbout,
-} from '../../../hand';
-
 /** Where the thumb's and the forefinger's pads are, in a hand's axes, in cm, `shut` of the way closed. */
 function padsAt(shut: number): { thumb: Vec3; forefinger: Vec3 } {
-  const pose = between(LOOSE, PINCH, shut);
+  const pose = heldBetween(HAND_LOOSE, HAND_PINCH, shut);
   return { thumb: padOf(pose, 4), forefinger: padOf(pose, 0) };
 }
 
@@ -104,7 +101,7 @@ export function pinchingHand(
   const { at, arm } = coming;
   const wrist = minus(at, times(inAxes(axes, PINCH_AT), scale * CM));
   return hand(wrist, axes, scale, room, {
-    ...between(LOOSE, PINCH, shut),
+    ...heldBetween(HAND_LOOSE, HAND_PINCH, shut),
     sleeve: Math.hypot(...minus(wrist, arm)) / (scale * CM),
   });
 }

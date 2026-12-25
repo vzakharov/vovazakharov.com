@@ -34,6 +34,28 @@ const middle = ([a, , c]: Quad['corners']): Vec3 => [
   (a[2] + c[2]) / 2,
 ];
 
+const skinOf = (fromAfar: boolean) =>
+  playerAt(player, 0, fromAfar).filter(({ surface }) => surface === 'skin');
+
+describe('a player’s hands', () => {
+  it('are at the end of each arm, and from afar are left off', () => {
+    const across = skinOf(false).map(({ corners }) => middle(corners)[2]);
+    assert.ok(across.some((z) => z < 0.45));
+    assert.ok(across.some((z) => z > 0.55));
+    assert.equal(skinOf(true).length, 0);
+  });
+
+  it('hang to the thighs, clear of the floor and below the hips', () => {
+    const { badge: _, ...idle } = player;
+    const going = { footfalls: 0, swiftness: 0 };
+    const heights = playerAt({ ...idle, going }, 0)
+      .filter(({ surface }) => surface === 'skin')
+      .map(({ corners }) => middle(corners)[1] / 0.35);
+    assert.ok(Math.min(...heights) > 0.33);
+    assert.ok(Math.max(...heights) < 0.5);
+  });
+});
+
 describe('a badge', () => {
   it('is on no body without a name', () => {
     const { badge: _, ...nobody } = player;

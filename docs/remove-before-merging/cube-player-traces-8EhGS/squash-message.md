@@ -13,7 +13,8 @@ figure, nor does anybody out on the island.
 A signed-in player's body, there or left standing, wears an office badge
 on a clip with their short name, so it can be told from a mannequin. The
 name leads to the player's public entries, which the privacy policy now
-says. Signed out, a player wears none and leaves no figure.
+says. Signed out, a player wears none and leaves no figure. Every
+player's body ends in the hands its owner sees; a mannequin has stumps.
 
 Every room is now called by letters, B for a floor's first and DEX for
 its 238th. The dahnencode package says them, and players' names too,

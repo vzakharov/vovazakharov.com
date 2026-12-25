@@ -13,10 +13,10 @@ import {
 } from '@/cube/features/happenings';
 
 import { bodyOn, type Track, type Whoever } from '../lib/visitors';
-import type { RoomsInView, Settings } from './cube-mesh';
+import type { Settings, Viewed } from './cube-mesh';
 
 /** The rooms bodies are drawn in, and what is known of them. */
-export type InView = RoomsInView & Settings;
+export type InView = Viewed & Settings;
 
 type Among = {
   /** The page's own body, which a being may look at though nothing here draws it. */
@@ -32,7 +32,7 @@ type Among = {
 export function bodiesDrawn(
   tracks: ReadonlyMap<string, Track>,
   { own, shows }: Among,
-  { rooms, settingOf }: InView,
+  { rooms, settingOf, isAfar }: InView,
   floors: ReadonlySet<number>,
   { epochMs, portalNear }: AtEpoch & NearPortals,
 ) {
@@ -57,7 +57,7 @@ export function bodiesDrawn(
             being.back.beat,
           );
     const someone = { ...bodyOn(track, now, players), poses };
-    quads.push(...someoneAt(someone, epochMs));
+    quads.push(...someoneAt(someone, epochMs, isAfar(someone)));
     const light = firelightOf(someone, epochMs);
     if (light !== null) fires.push(light);
     const badge = being === undefined ? badgeOf(someone, epochMs / 1000) : null;
