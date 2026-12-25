@@ -3,7 +3,7 @@ import type { CanDispose } from '@/kernel/shared/typings';
 import { blankGlass, type Glass } from '@/arcade/shared/glass';
 
 import type { Known } from './held';
-import { type Moment,msApart } from './moment';
+import { type Moment, msApart } from './moment';
 import type { PaintAsk, Painted, Wanted } from './paint-asks';
 import { stashOf } from './stash';
 

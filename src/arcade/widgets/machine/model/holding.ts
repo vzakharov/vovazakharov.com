@@ -1,6 +1,6 @@
 import { pick } from '@/kernel/shared/lib/collections';
 
-import { type Rolls, rollsOf } from '@/arcade/shared/rolls';
+import { rollsOf } from '@/arcade/shared/rolls';
 import {
   completeScript,
   type Design,
@@ -23,7 +23,7 @@ import {
   type Picture,
   pictureOf,
 } from '@/arcade/features/picture';
-import { type Sound, soundOf } from '@/arcade/features/sound';
+import { type Composer, type Sound, soundOf } from '@/arcade/features/sound';
 
 import { sayingsOf } from './sayings';
 
@@ -54,29 +54,15 @@ export type Trouble =
   | { unknown: readonly string[] }
   | { gene: string; fits: readonly string[] };
 
-type Dressed = {
-  dice: Rolls;
-  glyphs: Glyphs | null;
-  says: ReadonlyMap<Designed, Words>;
-};
+/** Who composes the sound of an act: the `nth` of the sentence `text`, in the order of `everyAct`, which calls itself `name`. */
+export type ComposerOf = (text: string, nth: number, name: string) => Composer;
 
-function castOf(designed: Designed, by: Dressed): Cast {
-  const { genome, design, inside } = designed;
-  const { dice, glyphs, says } = by;
-  const words = says.get(designed);
-  if (words === undefined) throw new Error('An act says nothing');
-  // The same dice for every act, so that they are one machine's.
-  const shown = { design, words, glyphs, rolls: dice.under('look') };
-  const rolls = dice.under('sound');
-  return {
-    genome,
-    ...pick(shown, 'design', 'words'),
-    game: gameOf(design),
-    picture: pictureOf(shown),
-    sound: soundOf({ design, rolls, name: words.title }),
-    inside: inside && castOf(inside, by),
-  };
-}
+export type Dressing = {
+  /** What a machine is lettered in; null for Latin. */
+  glyphs?: Glyphs | null;
+  /** Without one, its sound is composed where it is asked for. */
+  composerOf?: ComposerOf;
+};
 
 /**
  * What `text` says, made whole: the same sentence is the same machine wherever
@@ -84,7 +70,7 @@ function castOf(designed: Designed, by: Dressed): Cast {
  */
 export function holdingOf(
   text: string,
-  glyphs: Glyphs | null,
+  { glyphs = null, composerOf }: Dressing = {},
   sayings?: readonly Words[],
 ): Holding | Trouble {
   const reading = readScript(text);
@@ -92,22 +78,38 @@ export function holdingOf(
   if (unknown.length > 0) return { unknown };
   const script = completeScript(reading);
   if ('gene' in script) return script;
+  const spelled = spellScript(script);
   const designs = designsOf(script) ?? [];
-  const said = sayings ?? sayingsOf(designs, number);
-  const says = new Map(
-    everyAct(designs).flatMap((act, nth) => {
-      const words = said[nth];
-      return words === undefined ? [] : [[act, words] as const];
-    }),
-  );
+  const all = everyAct(designs);
+  const says = sayings ?? sayingsOf(designs, number);
   const dice = rollsOf(number);
-  const acts = designs.map((one) => castOf(one, { dice, glyphs, says }));
+
+  const castOf = (designed: Designed): Cast => {
+    const { genome, design, inside } = designed;
+    const nth = all.indexOf(designed);
+    const words = says[nth];
+    if (words === undefined) throw new Error(`An act says nothing: ${text}`);
+    // The same dice for every act, so that they are one machine's.
+    const shown = { design, words, glyphs, rolls: dice.under('look') };
+    const { title: name } = words;
+    const rolls = dice.under('sound');
+    const by = composerOf?.(spelled, nth, name);
+    return {
+      genome,
+      ...pick(shown, 'design', 'words'),
+      game: gameOf(design),
+      picture: pictureOf(shown),
+      sound: soundOf({ design, rolls, name, by }),
+      inside: inside && castOf(inside),
+    };
+  };
+  const acts = designs.map((one) => castOf(one));
   const [first] = acts;
   if (first === undefined) return { gene: '', fits: [] };
   const { design, words, genome } = first;
   return {
     ...first,
-    text: spellScript(script),
+    text: spelled,
     look: lookOf({ design, words, glyphs, rolls: dice.under('look') }),
     kin: nearestTo(genome),
     acts,

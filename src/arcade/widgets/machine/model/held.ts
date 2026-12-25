@@ -7,9 +7,8 @@ import {
   verdictOn,
   type Words,
 } from '@/arcade/entities/game';
-import type { Glyphs } from '@/arcade/features/picture';
 
-import { type Cast, type Holding, holdingOf } from './holding';
+import { type Cast, type Dressing, type Holding, holdingOf } from './holding';
 
 /** What has been found out of a machine, in words a worker can be told. */
 export type Known = WithText & {
@@ -29,9 +28,9 @@ export type Held = Holding & {
 
 export function heldOf(
   { text, sayings, verdicts }: Known,
-  glyphs: Glyphs | null,
+  dressing: Dressing,
 ): Held {
-  const holding = holdingOf(text, glyphs, sayings);
+  const holding = holdingOf(text, dressing, sayings);
   if (!('game' in holding)) throw new Error(`Says no game: ${text}`);
   const seen = verdicts ?? [];
   const all = everyAct(holding.acts).flatMap((act, nth) => {

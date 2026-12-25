@@ -3,6 +3,7 @@ import type { WithKey } from '@/kernel/shared/typings';
 import { everyAct, type Slot } from '@/arcade/entities/game';
 import type { Glyphs } from '@/arcade/features/picture';
 
+import { compositionsBy } from './compositions';
 import { type Held, heldOf, type Known } from './held';
 import { holdingOf } from './holding';
 import type { Machine, Machines } from './machine';
@@ -23,6 +24,11 @@ const summonCritic = (): Worker =>
 const summonPainter = (): Worker =>
   new Worker(new URL('painter-worker.ts', import.meta.url), { type: 'module' });
 
+const summonComposer = (): Worker =>
+  new Worker(new URL('composer-worker.ts', import.meta.url), {
+    type: 'module',
+  });
+
 const nothing = (): void => undefined;
 
 /** What a machine is known by. */
@@ -39,6 +45,8 @@ type CreateMachines = {
   summon?: () => Worker;
   /** Whoever paints what machines show while nobody plays them. */
   engage?: () => Worker;
+  /** Whoever composes what they sound like. */
+  commission?: () => Worker;
   /** The best score whoever is here has had with a sentence's game; null for none. */
   bestOf?: (text: string) => number | null;
 };
@@ -52,12 +60,14 @@ export function createMachines({
   crew = 2,
   summon = summonCritic,
   engage = summonPainter,
+  commission = summonComposer,
   bestOf = () => null,
 }: CreateMachines = {}): Machines {
   const machines = new Map<string, Machine>();
   const known = new Map<string, Known>();
   const kept = stashOf<Held>(KEPT);
   const pictures = picturesBy(engage);
+  const { composerOf, dispose: silence } = compositionsBy(commission);
   let plays = 0;
 
   const learn = (key: string, found: Known): void => {
@@ -70,7 +80,7 @@ export function createMachines({
   const keeping = ({ key, glyphs }: Tag): Held | null => {
     const found = known.get(key);
     if (found === undefined) return null;
-    const mine = kept.get(key) ?? heldOf(found, glyphs);
+    const mine = kept.get(key) ?? heldOf(found, { glyphs, composerOf });
     kept.put(key, mine);
     return mine;
   };
@@ -128,7 +138,7 @@ export function createMachines({
       return standing({ key, number, glyphs });
     },
     saying: (text) => {
-      const holding = holdingOf(text, null);
+      const holding = holdingOf(text);
       if (!('game' in holding)) return holding;
       const key = holding.text;
       if (!known.has(key)) {
@@ -144,6 +154,7 @@ export function createMachines({
     dispose: () => {
       search.dispose();
       pictures.dispose();
+      silence();
       machines.clear();
       kept.clear();
     },
