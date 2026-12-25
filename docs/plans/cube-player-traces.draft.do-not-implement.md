@@ -38,20 +38,12 @@ Two PRs, because every find taken before slice 1 is live is one whose taker
 nobody recorded, while slice 2 waits for a Google client secret that only the
 operator can create. No open issue covers either.
 
-**One session leads both.** It builds slice 1 on this branch and starts one
-subsession, which builds slice 2 on `claude/cube-keeping-8EhGS` off `main`, with
-this plan as its brief. The lead reviews that PR, answers for it, and is the one
-the operator talks to.
-
-**Where the two meet, slice 1 has the say**, and slice 2 merges it in as soon as
-it is pushed:
-
-- `account.ts` `erase` and `POST /forget`: slice 1 sets the order (the server
-  first, Drive after) and the session it sends; slice 2 only widens what is
-  deleted in Drive.
-- `answer.ts`: slice 2 adds a route and touches no other.
-- `privacy.md`: slice 1 writes "What is public" and "Deleting it"; slice 2
-  writes "Signing in to the cube with Google" and "In your browser".
+**This session leads and writes no code**: "you lead, whatever subsessions you
+create do actual stuff". One subsession builds each slice, with this plan as its
+brief: slice 1 on this branch, slice 2 on `claude/cube-keeping-8EhGS` off
+`main`. The lead reviews both, tries them on the preview, and is the only one
+the operator talks to. Where both touch a file, slice 2 merges slice 1 in and
+adapts.
 
 There is one preview Worker for both slots, so the two are tried on the preview
 in turn, slice 1 first.
