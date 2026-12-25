@@ -28,6 +28,21 @@ done; chat in English.
 3. A page outside the cube, `/arcade`, a wall of machines to browse and play? —
    **Yes, and not indexed.** It is also how the generator is judged.
 4. May a machine name its nearest real relative ("61% Qix")? — **Yes.**
+5. Where on the scale do most machines stand? — **It goes with depth**: cousins
+   of known games near the top, the never seen far down.
+
+Steering since, verbatim:
+
+> as your turn never ended, the harness is only giving me summaries, and it
+> never reported the questions verbatim. perhaps makes sense to also make that
+> clarification in the carte-blanche skill itself
+
+> (side question, we're using rolledWith for any randomized stuff throughout,
+> right?)
+
+Designs, looks, tunes and words roll through `shared/rolls`, which is `rollWith`
+a leaf at a time; only a game under way draws from the generator in its own
+state, because a copied world has to play on alike.
 
 ## The idea
 
