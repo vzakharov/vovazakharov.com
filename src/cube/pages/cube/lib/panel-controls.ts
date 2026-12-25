@@ -97,7 +97,6 @@ export function touchedOn(panel: Facet, leant: Leant): Controls {
       button,
       scaled(normal, stands + (1 - leant.buttonDown) * WAITS),
     ),
-    faces: normal,
   };
 }
 

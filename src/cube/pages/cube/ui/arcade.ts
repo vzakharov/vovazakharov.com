@@ -251,7 +251,7 @@ export function openArcade(ears: Ears | null, world: World | null): Arcade {
               : smoothstep(RISES_FROM, 1, glided);
             return [
               ...controlsOf(panel, leant),
-              ...handsPlaying(pose, touchedOn(panel, leant), raised),
+              ...handsPlaying(pose, panel, touchedOn(panel, leant), raised),
             ];
           }
           return Math.hypot(x - eye[0], y - eye[1], z - eye[2]) > TOLD_WITHIN
