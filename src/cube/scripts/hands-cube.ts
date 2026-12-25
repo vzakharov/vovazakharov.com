@@ -17,9 +17,10 @@
  *   pnpm hands:cube --light 5 --dark 14 --unlit 43   # on those floors
  */
 
-import { MATCH_BURNS_FOR } from '@/cube/shared/backend-protocol';
+import { MATCH_BURNS_FOR, PEN_KINDS } from '@/cube/shared/backend-protocol';
 import {
   fineOf,
+  inkOf,
   matchboxPriceOf,
   matchesPriceOf,
   roomKey,
@@ -259,12 +260,17 @@ async function view({ shoot, asPhone, prompt }: CubePage): Promise<void> {
   );
 }
 
+/** Some of everything a player can have. */
 const HAVING = {
   balance: 1840,
   reserved: 0,
   matchboxes: collection(20),
-  pens: [],
-  sheet: null,
+  pens: PEN_KINDS.map((kind, i) => ({
+    room: `9/${String(i)}/7`,
+    kind,
+    ink: inkOf(8 + 90 * i, 0.4),
+  })),
+  sheet: { room: '9/2/5', beat: 0 },
 };
 
 /** The row a number key brings up with a box in the hands, and on a phone the buttons by them. */

@@ -103,6 +103,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
+
+  // Three across a phone, where two make the collection twice as long.
+  @media (width <= 600px) {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 16px 12px;
+  }
 }
 
 .kept {
@@ -111,18 +117,6 @@
   gap: 8px;
 }
 
-.pensTitle {
-  flex: none;
-}
-
-.pens {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 6px;
-  justify-content: flex-end;
-}
-
-// An empty box, among those with matches in them.
 .keptEmpty .label {
   opacity: 0.45;
 }
@@ -134,18 +128,26 @@
   min-height: 22px;
 }
 
-.keptKey {
-  min-width: 22px;
-  padding: 0 6px;
-  border: 1px solid rgb(255 255 255 / 45%);
-  border-radius: 4px;
-  text-align: center;
-  font:
-    600 12px / 20px system-ui,
-    sans-serif;
+// The line the empty boxes are behind, and they under it.
+.fold {
+  margin-top: 16px;
 
-  // A phone has no keys to press.
-  @media (hover: none) {
-    display: none;
+  // As far out to either side as its padding, so that it starts where they do.
+  summary {
+    width: fit-content;
+    margin: 0 -8px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    color: var(--mantine-color-dimmed);
+    font-size: 14px;
+    cursor: pointer;
+
+    &:hover {
+      color: rgb(255 255 255 / 100%);
+    }
+  }
+
+  &[open] summary {
+    margin-bottom: 12px;
   }
 }
