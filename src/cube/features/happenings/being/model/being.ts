@@ -317,11 +317,16 @@ const timed = (being: Being, epochMs: number) => ({
 /**
  * Any body but the viewer's own at `epochMs`, in its room's frame: a
  * mannequin at its gait, and on a being what its state puts on it — flames,
- * soot, steam, a face. The same for every viewer of one instant.
+ * soot, steam, a face. The same for every viewer of one instant, but that a
+ * player's hands are left out `fromAfar`.
  */
-export function someoneAt(someone: Someone, epochMs: number): Quad[] {
+export function someoneAt(
+  someone: Someone,
+  epochMs: number,
+  fromAfar = false,
+): Quad[] {
   const { room, scale, being, going } = someone;
-  if (being === undefined) return playerAt(someone, epochMs / 1000);
+  if (being === undefined) return playerAt(someone, epochMs / 1000, fromAfar);
   const { seconds, age } = timed(being, epochMs);
   const { feet, yaw, stance, share } = stoodAt(someone, being, epochMs, age);
   const { legs, joints, ...upper } = bodyOf(

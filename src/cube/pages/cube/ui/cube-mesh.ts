@@ -32,6 +32,7 @@ import {
   placed,
   planted,
   plaquesSeen,
+  plus,
   type Pose,
   type Quad,
   type Room,
@@ -44,13 +45,15 @@ import {
   signPost,
   signsSeen,
   slabRooms,
+  times,
   traits,
+  type Vec3,
   withBelow,
   type WithLots,
   withOpen,
 } from '@/cube/entities/world';
 import { type Cctv, cctvsIn, furnish, lyingIn } from '@/cube/features/decor';
-import type { Badge, NearPortals } from '@/cube/features/happenings';
+import type { Badge, NearPortals, StoodIn } from '@/cube/features/happenings';
 import { labelOf } from '@/cube/features/player';
 
 import { FAR } from '../lib/camera';
@@ -100,6 +103,12 @@ export type Emptied = Altered['taken'];
 
 export type RoomsInView = { rooms: Rooms };
 
+/** Whether what stands at a place of a room is too far from the eye for its smallest parts to be made out. */
+type Afar = { isAfar: (at: StoodIn) => boolean };
+
+/** The rooms an eye sees, and how far off things are in them. */
+export type Viewed = RoomsInView & Afar;
+
 /**
  * One room's view: its faces, the pill taken left off its shelf and the finds
  * lying in the rooms not `emptied`, its boards, `stood`, a frame's moving quads
@@ -108,7 +117,7 @@ export type RoomsInView = { rooms: Rooms };
  * `plaques`, those hanging at an instant, the settings of the rooms whose
  * happenings it shows, and the cameras hung in them.
  */
-export type Mesh = RoomsInView &
+export type Mesh = Viewed &
   KnownOfRooms & {
     faces: (taken: InRoomOf | null, emptied: Emptied) => Scenery;
     stood: (moving: readonly Quad[]) => Scenery;
@@ -159,8 +168,15 @@ const posterBoards = (
     ),
   }));
 
-/** How many room sides from the middle of the eye's room a badge is lettered: past it nobody could read one. */
-const READ_WITHIN = 2.5;
+/**
+ * How many room sides from the middle of the eye's room a player's badge is
+ * lettered and their hands are drawn: past it nobody could tell.
+ */
+const TOLD_WITHIN = 1.5;
+
+/** Whether a point of `pose`'s frame is too far off to tell a letter or a finger. */
+const isPastTelling = ([east, up, south]: Vec3): boolean =>
+  Math.hypot(east - 0.5, up, south - 0.5) >= TOLD_WITHIN;
 
 /** The badges of `worn` that an eye at `pose` may read, each in its frame. */
 const readable = (pose: Pose, worn: readonly Badge[]): Badge[] =>
@@ -168,10 +184,7 @@ const readable = (pose: Pose, worn: readonly Badge[]): Badge[] =>
     const { room } = face;
     const [near] = inPlace([face], placed(pose, room));
     if (near === undefined) return [];
-    const [[east, up, south]] = near.corners;
-    return Math.hypot(east - 0.5, up, south - 0.5) < READ_WITHIN
-      ? [{ says, face: near }]
-      : [];
+    return isPastTelling(near.corners[0]) ? [] : [{ says, face: near }];
   });
 
 /** How far past a wall's face a quad still counts as the wall's own, in room sides. */
@@ -287,6 +300,10 @@ export async function build(
         ),
         lookOf,
       ),
+    isAfar: ({ room, feet }) => {
+      const { origin, roomSide } = placed(pose, room);
+      return isPastTelling(plus(origin, times(feet, roomSide)));
+    },
     badges: (worn) => badgeBoards(readable(pose, worn), paper),
     boards: [
       ...signBoards(pose, signed, lots, copy, paper),

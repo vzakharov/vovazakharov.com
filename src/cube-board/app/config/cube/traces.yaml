@@ -7,17 +7,17 @@ items:
     text: 'Built: what you leave behind, and how to take it back'
   - id: trace-img-left
     type: image
-    updated: [2026-12-25T11:25:01.000Z, agent:cube]
+    updated: [2026-12-25T14:40:01.000Z, agent:cube]
     box: [10478, 14220, 790]
     src: images/traces-left.webp
-    text: 'Lex-Yitsag has closed the tab. The body stays where they left it, badge and all. When they come back it waits for them to take a step, and then it’s simply them again'
+    text: 'Somebody has closed the tab. The body stays where they left it, badge and all, lettered as the signs of its floor are. When they come back it waits for them to take a step, and then it’s simply them again'
     fresh: true
   - id: trace-img-beside
     type: image
-    updated: [2026-12-25T11:25:02.000Z, agent:cube]
+    updated: [2026-12-25T14:40:02.000Z, agent:cube]
     box: [11298, 14220, 790]
     src: images/traces-beside.webp
-    text: 'A player and a mannequin. Vova: “let’s have ‘dahnencode names’ of signed-in players as badges on them”. Read one, and you can look up what they’ve bought'
+    text: 'A player and a mannequin. Vova: “let’s have ‘dahnencode names’ of signed-in players as badges on them”, and then “think office badges with a clip”. The ID photo fits everybody, as nobody has a face. Read one, and you can look up what they’ve bought. The hands are the ones you see as your own'
     fresh: true
   - id: trace-forever
     type: sticky

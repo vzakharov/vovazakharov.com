@@ -7,10 +7,10 @@ items:
     text: Meeting other players from floor 7 onward
   - id: presence-body
     type: sticky
-    updated: [2026-12-25T11:25:03.000Z, agent:cube]
+    updated: [2026-12-25T14:00:03.000Z, agent:cube]
     box: [10478, 7210, 380, green]
     icon: 🚶
-    text: 'Other players look like the shop mannequins, minus the stand and, if they’re signed in, plus a name badge. Their arms and legs swing as they walk. Watch someone take a pill and you’ll see them shrink. You can walk through each other.'
+    text: 'Other players look like the shop mannequins, minus the stand and with the hands you see as your own. If they’re signed in, they wear a name badge. Their arms and legs swing as they walk. Watch someone take a pill and you’ll see them shrink. You can walk through each other.'
     fresh: true
   - id: presence-sound
     type: sticky

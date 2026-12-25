@@ -34,11 +34,33 @@ const middle = ([a, , c]: Quad['corners']): Vec3 => [
   (a[2] + c[2]) / 2,
 ];
 
+const skinOf = (fromAfar: boolean) =>
+  playerAt(player, 0, fromAfar).filter(({ surface }) => surface === 'skin');
+
+describe('a player’s hands', () => {
+  it('are at the end of each arm, and from afar are left off', () => {
+    const across = skinOf(false).map(({ corners }) => middle(corners)[2]);
+    assert.ok(across.some((z) => z < 0.45));
+    assert.ok(across.some((z) => z > 0.55));
+    assert.equal(skinOf(true).length, 0);
+  });
+
+  it('hang to the thighs, clear of the floor and below the hips', () => {
+    const { badge: _, ...idle } = player;
+    const going = { footfalls: 0, swiftness: 0 };
+    const heights = playerAt({ ...idle, going }, 0)
+      .filter(({ surface }) => surface === 'skin')
+      .map(({ corners }) => middle(corners)[1] / 0.35);
+    assert.ok(Math.min(...heights) > 0.33);
+    assert.ok(Math.max(...heights) < 0.5);
+  });
+});
+
 describe('a badge', () => {
   it('is on no body without a name', () => {
     const { badge: _, ...nobody } = player;
     assert.equal(badgeOf(nobody, 0), null);
-    assert.equal(playerAt(player, 0).length - playerAt(nobody, 0).length, 6);
+    assert.equal(playerAt(player, 0).length - playerAt(nobody, 0).length, 18);
   });
 
   it('faces the way the body does, read left to right from in front', () => {
@@ -53,18 +75,24 @@ describe('a badge', () => {
     assert.ok(dot(unit(turned), face.normal) > 0.99);
   });
 
-  it('is on the left breast, clear of the plate behind it', () => {
+  it('is on the left breast, clear of the card behind it', () => {
     const { face } = worn();
     const [x, up, z] = middle(face.corners);
     assert.ok(up > 0.22 && up < 0.3, `${up} up`);
     assert.ok(z < 0.5, 'to the body’s left');
     const skin = playerAt(player, 0).flatMap(({ corners }) =>
       corners.filter(
-        ([, y, south]) => Math.abs(y - up) < 0.02 && Math.abs(south - z) < 0.03,
+        ([, y, south]) => Math.abs(y - up) < 0.01 && Math.abs(south - z) < 0.02,
       ),
     );
     assert.ok(skin.length > 0);
     assert.ok(skin.every(([ahead]) => ahead < x));
+  });
+
+  it('hangs plumb from a chest that leans over it, and off that chest', () => {
+    const going = { footfalls: 3.3, swiftness: 1 };
+    const { face } = worn({ going });
+    assert.ok(Math.abs(face.normal[1]) < 1e-9);
   });
 
   it('goes with the chest, up and down with a run', () => {
