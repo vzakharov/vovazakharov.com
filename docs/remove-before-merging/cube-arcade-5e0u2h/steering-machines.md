@@ -353,3 +353,12 @@ Taken: the page says both, in a part of its own on the arcade.
 Told that anyone can type a sentence on `/arcade` and put a score on a public
 table for that game: "I don't understand". It was no question for him: every
 sentence is a game with a table of its own, and stays so.
+
+## The Cube board
+
+> oh, btw, have we updated the board?
+
+It had not been: his earlier "when building the board don't generate the
+artifact itself" was read as said of the review board, and was said of the
+Cube board, whose cards are files of this repo (`src/cube-board/`). So the
+branch brings its own cards, and nobody here publishes the artifact.
