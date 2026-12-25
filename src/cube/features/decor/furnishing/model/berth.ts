@@ -27,12 +27,11 @@ const TRIES = 6;
 /** What a thing, or a room of them, is built of. */
 export type Built = { quads: Quad[] };
 
+/** How far off its wall a thing stands. */
+type OffWall = { off: number };
+
 /** One thing made in its own frame: as a wall behind it leaves it seen, and from all round. */
-export type Made = Built & {
-  round: readonly Quad[];
-  /** How far off its wall it stands. */
-  off: number;
-};
+export type Made = Built & OffWall & { round: readonly Quad[] };
 
 /** A thing's draws of the places it is tried in. */
 type Spots = {
@@ -58,15 +57,17 @@ function along(
 /** How far apart two things of one row stand. */
 const ROW_GAP = 0.008;
 
-/** The wall a thing has its back to. */
+/** The wall a thing has its back to, and its place along it. */
 type Backed = {
   wall: number;
   /** Whether it stands off that wall, in the middle of the floor. */
   isMidway: boolean;
+  /** Where along it the thing begins. */
+  firstAt: number;
 };
 
 /** Where a thing was stood: its wall, and from where to where along it. */
-export type Berth = Backed & { firstAt: number; lastAt: number };
+export type Berth = Backed & { lastAt: number };
 
 /** How far off its wall the back of what stands in the middle of the floor is. */
 const TO_MIDDLE = 0.5 - WALL_HALF + ROW_GAP / 2;
@@ -87,24 +88,23 @@ const placeBeside = (
 ): number => (isAfter ? of.lastAt + ROW_GAP : of.firstAt - ROW_GAP - wide);
 
 /** Where a thing is carried to. */
-type At = Backed & { off: number; start: number };
+type At = Backed & OffWall;
 
 /** `quads` carried to where they start along `wall`, `off` it. */
-function berthed(quads: readonly Quad[], { off, start, ...at }: At): Berthed {
+function berthed(quads: readonly Quad[], { off, ...at }: At): Berthed {
   const own = boundsOf(quads);
-  const { wall } = at;
+  const { wall, firstAt } = at;
   const about = spun(wall, 0.5);
   return {
     ...at,
-    firstAt: start,
-    lastAt: start + own.most[0] - own.least[0],
+    lastAt: firstAt + own.most[0] - own.least[0],
     quads: carriedQuads(
       quads,
       ([x, y, z]) =>
         about([
           1 - WALL_HALF - off - (z - own.least[2]),
           y,
-          start + (x - own.least[0]),
+          firstAt + (x - own.least[0]),
         ]),
       ([x, y, z]) => spun(wall, 0)([-z, y, x]),
     ),
@@ -167,7 +167,7 @@ function stood(
       ([first, last]) => start !== null && first <= start && start <= last,
     );
   if (start === null || !isFree) return null;
-  return berthed(quads, { wall: side, off, start, isMidway: false });
+  return berthed(quads, { wall: side, off, firstAt: start, isMidway: false });
 }
 
 /**
@@ -183,7 +183,12 @@ function stoodMidway(
   const wide = most[0] - least[0];
   const start = isAfter ? 0.5 + AISLE : 0.5 - AISLE - wide;
   if (start < WALKWAY || start + wide > 1 - WALKWAY) return null;
-  return berthed(round, { wall, off: TO_MIDDLE, start, isMidway: true });
+  return berthed(round, {
+    wall,
+    off: TO_MIDDLE,
+    firstAt: start,
+    isMidway: true,
+  });
 }
 
 /** The places on either side of `last` in its row. */
