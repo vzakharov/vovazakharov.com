@@ -103,7 +103,7 @@ export function openKeeping(onError: (error: unknown) => void): Keeping {
     const asked = whose;
     const database = await opening.promise;
     if (database === undefined) return;
-    // What nobody wrote is by now theirs who has signed in since.
+    // Written signed out, it belongs to whoever has signed in meanwhile.
     const owner = asked === null || asked === UNOWNED ? whose : asked;
     if (owner === null) return;
     await putInto(database, owner, kept);

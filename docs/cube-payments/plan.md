@@ -98,18 +98,19 @@ alts with no quota to tune).
     preview hosts and `localhost:3000`.
 - **`src/cube/shared/backend-protocol/`** — the wire schemas, `GOOGLE_CLIENT_ID`
   and `base64url`, read by both sides.
-- **The browser** (`cube/features/account`): `drive.ts` reads or makes the key
-  in `cube.json` in the app folder; `backend.ts` posts to the Worker at the
+- **The browser** (`cube/features/account`): `cube-key.ts` reads and keeps the
+  key in `cube.json` in the app folder; `backend.ts` posts to the Worker at the
   build-time `NEXT_PUBLIC_CUBE_BACKEND` (`localhost:8787` when unset). The
   account's ID is the public ID, kept under `cube.player` with the
   session, which lasts 30 days past the last visit. The account dialog walks the
   steps, offers "Delete my data" (`/forget`, then the Drive file), and on
   `other`/`retired` offers to start over.
 - **Deploy**: `deploy.yml`'s `deploy-cube-worker` job, gated with vova and run
-  before its build, deploys the Worker with `CUBE_SECRET` through
-  `--secrets-file`, unless its bundle's hash matches the live one's, kept in the
-  Actions cache; `preview.yml` deploys the `preview` environment with
-  `CUBE_PREVIEW_SECRET` for a vova preview. Both builds refuse to run without
+  before its build, deploys the Worker with its secrets through
+  `--secrets-file`, unless the hash of its bundle and secrets matches the live
+  one's, kept in the Actions cache; `preview.yml` deploys the `preview`
+  environment with `CUBE_PREVIEW_SECRET` in place of `CUBE_SECRET` for a vova
+  preview. Both builds refuse to run without
   the Worker's address (repo variables `CUBE_BACKEND_URL`,
   `CUBE_BACKEND_PREVIEW_URL`). Wrangler comes through pnpm, so no setup script
   or toolchain action changed.
@@ -119,8 +120,8 @@ alts with no quota to tune).
 ### One-click sign-in
 
 - **One window asks for the Drive folder alone**: the cube's own button opens
-  Google's OAuth window within the click, with `response_type=code`, PKCE and scope
-  `drive.appdata`. Asked beside `openid`, the folder showed as a box Google
+  Google's OAuth window within the click, with `response_type=code`, PKCE and
+  scope `drive.appdata`. Asked beside `openid`, the folder showed as a box Google
   leaves unticked, which a player clicking through misses; asked alone, it is
   one Allow. The Worker learns the account from the Drive token, so nothing else
   is asked. Google hears nothing until the button is pressed.

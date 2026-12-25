@@ -65,7 +65,7 @@ describe('filing by player', () => {
     assert.deepEqual(told.slice(0, 2), ['left', 'joined']);
   });
 
-  it('keeps nothing once closed', async () => {
+  it('keeps nothing once finished', async () => {
     const page = await pageOf(ANNA);
     page.finish();
     await page.see([room(1)]);

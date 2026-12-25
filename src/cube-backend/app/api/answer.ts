@@ -142,8 +142,9 @@ async function forget(request: Request, context: Answering): Promise<Response> {
 
 /**
  * `POST /google`: Google's tokens for a code its window came back with, or for
- * a refresh token, which takes the client's secret. They pass through: nothing
- * of them is kept or logged, and what this answers names no account.
+ * a refresh token; Google gives them only against the client's secret. They
+ * pass through: nothing of them is kept or logged, and the answer names no
+ * account.
  */
 async function google(request: Request, context: Answering): Promise<Response> {
   const origin = request.headers.get('Origin');

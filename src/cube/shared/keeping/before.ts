@@ -43,8 +43,8 @@ async function mapBefore(take: (kept: Kept) => Promise<void>): Promise<void> {
 }
 
 /**
- * Hands `take` the switches kept the old way, as set before any that says
- * when it was, then removes them.
+ * Hands `take` the switches kept the old way, dated so that any set since
+ * wins over them, then removes them.
  */
 async function switchesBefore(
   take: (kept: Kept) => Promise<void>,

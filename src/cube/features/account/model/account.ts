@@ -116,7 +116,7 @@ const enter = (identity: Identity): void => {
 const keepFor = async (owner: string | null): Promise<void> =>
   keeping.belongTo(owner).catch(reportError);
 
-/** Opens the signed-in player's Drive by `refresh`, once their things are in place on this browser. */
+/** Opens the Drive of player `id` by `refresh`; `keepFor` has by then made the page theirs. */
 function openDrive(id: string, refresh: string, pass?: Grant['pass']): void {
   hold({ ...held, drive: 'kept' });
   copy.open(id, refresh, pass);

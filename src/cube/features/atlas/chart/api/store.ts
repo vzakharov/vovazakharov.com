@@ -47,8 +47,8 @@ const wallOf = (door: DoorWall): DoorWall =>
  * so it is never kept; that a portal was found is the player's, so it is, as a
  * record of its own. Sights are held in memory as they arrive and written
  * behind; a browser that keeps nothing leaves the map remembering for the
- * page's life alone, which `remembers` says. Another player's page starts
- * blank; one who signs in on it keeps what was walked signed out.
+ * page's life alone, which `remembers` says. The map goes blank when its
+ * player leaves the page; one who signs in keeps what was walked signed out.
  */
 export type Atlas = {
   /** Floor `n` as seen so far, asked for on the first call; empty until read. */

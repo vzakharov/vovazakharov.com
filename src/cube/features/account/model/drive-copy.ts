@@ -58,7 +58,7 @@ export function driveCopy(
   told: (state: DriveState) => void,
 ): DriveCopy {
   let link: Link | null = null;
-  /** What has each Drive open just now. */
+  /** The pass each Drive was last opened with. */
   const passes = new WeakMap<Link, Pass>();
   let changed = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -75,7 +75,7 @@ export function driveCopy(
     return known.bearer;
   };
 
-  /** Makes one of the two copies `to` leads to; answers what both now hold. */
+  /** Merges the player's Drive copy and this browser's; answers what both now hold. */
   const merged = async (to: Link): Promise<Kept | null> => {
     changed = false;
     const token = await tokenFor(to);
