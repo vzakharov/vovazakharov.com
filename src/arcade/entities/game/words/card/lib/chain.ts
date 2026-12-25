@@ -1,0 +1,116 @@
+import { type KindId, NOTHING, YOU } from '../../../design';
+import { type Act, actsOf, secondsOf } from '../../reading';
+import { SAYS } from '../config/sayings';
+import { aimActs, aimTold, orderedBy } from './aim';
+import { buttonTold, isPressed, stickTold, wayTold } from './hand';
+import { actTold, type Teller, type Told } from './teller';
+
+/** What becomes of a thing that is only left alone. */
+function ripeningTold({ design, cast, tell }: Teller): Told[] {
+  return design.kinds.flatMap((kind, from) => {
+    if (kind.form === 'body' || kind.fades === undefined) return [];
+    const { into, after } = kind.fades;
+    const verb = into === NOTHING ? null : cast.turned(from, into);
+    if (verb === null) return [];
+    const isWanted = 'of' in design.aim && design.aim.of === into;
+    const said = { do: verb, n: secondsOf(after) };
+    const figures = [from, 'time', 'gives', into] as const;
+    return [tell(isWanted ? 9 : 4, figures, SAYS.ripens, { K: from }, said)];
+  });
+}
+
+/** What ground is won by, where it is closed off. */
+function enclosingTold({ design: { laws }, tell }: Teller): Told[] {
+  const { trail, fills } = laws;
+  if (fills === NOTHING) return [];
+  const figures = [trail, 'meets', 'edge', 'gives', fills] as const;
+  return [tell(9, figures, SAYS.encloses, { W: trail, K: fills })];
+}
+
+/** What is put over the edge, where that is the only end of it there is. */
+function oustingTold({ design, tell }: Teller, acts: readonly Act[]): Told[] {
+  const { aim, laws } = design;
+  if (aim.want !== 'none' || laws.edges !== 'void' || acts.length > 0) {
+    return [];
+  }
+  const { of } = aim;
+  const figures = [of, 'meets', 'edge', 'gives', 'gone'] as const;
+  return [tell(9, figures, SAYS.ousts, { K: of })];
+}
+
+/** The things the player has to have a way with for the aim to come about. */
+function moved(teller: Teller, acts: readonly Act[]): readonly KindId[] {
+  const { aim, kinds } = teller.design;
+  const wanted: KindId[] = [];
+  switch (aim.want) {
+    case 'apart': {
+      wanted.push(aim.left, aim.right);
+      break;
+    }
+    case 'together':
+    case 'penned': {
+      wanted.push(aim.of);
+      break;
+    }
+    case 'joined': {
+      wanted.push(aim.by);
+      break;
+    }
+    case 'order': {
+      wanted.push(orderedBy(teller) ?? YOU);
+      break;
+    }
+    case 'none': {
+      const isPushed = kinds.findIndex(
+        (kind) => kind.form === 'tile' && kind.shoved,
+      );
+      if (acts.length === 0 && isPushed !== -1) wanted.push(isPushed);
+      break;
+    }
+    case 'many':
+    case 'tally':
+    case 'last':
+    case 'band':
+    case 'cover': {
+      break;
+    }
+    default: {
+      throw new TypeError(`Not an aim: ${JSON.stringify(aim satisfies never)}`);
+    }
+  }
+  for (const { who, whom } of acts) {
+    if (who === YOU) continue;
+    const isMoved = isPressed(teller, who) || wayTold(teller, 0, who) !== null;
+    wanted.push(isMoved ? who : whom);
+  }
+  return [...new Set(wanted)];
+}
+
+/** Link by link from what the hand does to what the round is won by. */
+export function chainTold(teller: Teller): Told[] {
+  const acts = aimActs(teller);
+  const agents = new Set([...acts.map(({ who }) => who), orderedBy(teller)]);
+  /** What makes an agent fit for its work, or the thing fit for it. */
+  const before = actsOf(teller.design).filter(
+    ({ into, isCost, why }) =>
+      !isCost && why === 'means' && into !== null && agents.has(into),
+  );
+  const steps = [...before, ...acts].filter(
+    // What the aim's own line already shows.
+    ({ who, isCounted }) =>
+      !(isCounted && teller.design.kinds[who]?.role === 'place'),
+  );
+  const ways = [...before.map(({ whom }) => whom), ...moved(teller, acts)];
+  return [
+    stickTold(teller),
+    ...buttonTold(teller),
+    ...ways.flatMap(
+      (kind, nth) => wayTold(teller, nth === 0 ? 8.5 : 7.5, kind) ?? [],
+    ),
+    ...enclosingTold(teller),
+    ...steps.map((act, nth) => actTold(teller, nth < 2 ? 9 : 7.2, act)),
+    ...oustingTold(teller, acts),
+    ...ripeningTold(teller),
+    aimTold(teller),
+  ];
+}

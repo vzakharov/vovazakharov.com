@@ -4,7 +4,9 @@ import {
   type KindId,
   NOTHING,
   type Rule,
+  type Terms,
   type Which,
+  type Why,
   YOU,
 } from '../../../design';
 
@@ -14,38 +16,66 @@ export type Act = {
   whom: KindId;
   /** What becomes of it; null where that is its end. */
   into: KindId | null;
-  rule: Rule;
-  /** Whether it is only what doing the rule's real work costs: the shot that is gone when it has hit. */
+  terms: Terms;
+  why: Why;
+  /** Whether it is only what doing the real work costs: the shot that is gone when it has hit. */
   isCost: boolean;
+  /** Whether the aim counts it. */
+  isCounted: boolean;
+  /** Whether it costs the player a life, wherever they are. */
+  isFatal: boolean;
 };
 
 const otherOf = (which: Which): Which => (which === 'a' ? 'b' : 'a');
 
-type IsMeansParams = { whom: KindId };
+const has = (rule: Rule, what: Effect['do']): boolean =>
+  rule.does.some((effect) => effect.do === what);
 
-/** Who is done to what by whom, rule by rule. */
-export const actsOf = ({ kinds, rules }: Design): readonly Act[] =>
-  rules.flatMap((rule) => {
-    const acts = rule.does.flatMap((effect) => {
-      if (effect.do !== 'end' && effect.do !== 'turn') return [];
-      return [
-        {
-          who: rule[otherOf(effect.to)],
-          whom: rule[effect.to],
-          into: effect.do === 'turn' ? effect.into : null,
-          rule,
-        },
-      ];
-    });
-    const isMeans = acts.map(({ whom }) =>
-      ['shot', 'tool'].includes(kinds[whom]?.role ?? ''),
-    );
-    const isAllMeans = isMeans.every(Boolean);
-    return acts.map((act, nth) => ({
-      ...act,
-      isCost: isMeans[nth] === true && (!isAllMeans || nth > 0),
-    }));
-  });
+/** Who is done to what by whom, rule by rule and then tile by tile. */
+export function actsOf(design: Design): readonly Act[] {
+  const { kinds, rules, reactions } = design;
+  const isMeans = (kind: KindId): boolean =>
+    ['shot', 'tool'].includes(kinds[kind]?.role ?? '');
+  return [
+    ...rules.flatMap((rule) => {
+      const done = rule.does.flatMap((effect) => {
+        if (effect.do !== 'end' && effect.do !== 'turn') return [];
+        const into = effect.do === 'turn' ? effect.into : null;
+        return [{ who: rule[otherOf(effect.to)], whom: rule[effect.to], into }];
+      });
+      const isAllMeans = done.every(({ whom }) => isMeans(whom));
+      const isCrash = rule.a === rule.b;
+      return done.map((act, nth) => ({
+        ...act,
+        terms: rule.terms,
+        why: rule.why,
+        isCost: isCrash
+          ? act.into === null && done.length > 1
+          : isMeans(act.whom) && (!isAllMeans || nth > 0),
+        isCounted: has(rule, 'tally'),
+        isFatal: has(rule, 'cost'),
+      }));
+    }),
+    ...reactions.flatMap(({ a, b, into: [toA, toB], why }) =>
+      [
+        { who: b, whom: a, to: toA },
+        { who: a, whom: b, to: toB },
+      ]
+        .filter(({ whom, to }) => whom !== to)
+        .map(({ who, whom, to }) => ({
+          who,
+          whom,
+          // What becomes the very thing that did it is eaten up by it.
+          into: to === who || to === NOTHING ? null : to,
+          terms: 'any' as const,
+          why,
+          isCost: false,
+          isCounted: false,
+          isFatal: false,
+        })),
+    ),
+  ];
+}
 
 /** The first effect of a kind that a rule has, if it has one. */
 export const effectOf = <Do extends Effect['do']>(
@@ -73,16 +103,11 @@ export type Turn = {
  * out: what stands at the beginning is what is turned.
  */
 export function turnsOf(design: Design): readonly Turn[] {
-  const { kinds, reactions } = design;
-  const isRipening = false;
+  const { kinds } = design;
   const all: Turn[] = [
     ...actsOf(design).flatMap(({ whom, into, isCost }) =>
-      into === null || isCost ? [] : [{ from: whom, into, isRipening }],
+      into === null || isCost ? [] : [{ from: whom, into, isRipening: false }],
     ),
-    ...reactions.flatMap(({ a, b, into }) => [
-      { from: a, into: into[0], isRipening },
-      { from: b, into: into[1], isRipening },
-    ]),
     ...kinds.flatMap((kind, from) => {
       if (kind.form === 'body' || kind.fades === undefined) return [];
       const { into } = kind.fades;

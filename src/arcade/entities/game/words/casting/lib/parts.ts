@@ -6,7 +6,7 @@ import {
   YOU,
 } from '../../../design';
 import { type Entry, type Trait, TRAITS } from '../../lexicon';
-import { type Act, actsOf, handlesOf, isDeath } from '../../reading';
+import { type Act, actsOf, effectOf, isDeath } from '../../reading';
 import type { Figure } from '../../speech';
 import {
   ALIVE,
@@ -21,6 +21,7 @@ import {
 export type Part = {
   kind: KindId;
   calls: ReadonlyArray<readonly [Trait, number]>;
+  /** What it had best look like; none for what may look like anything. */
   figures: readonly Figure[];
   /** Goes by a will of its own; `null` for what a thing or a creature could do alike. */
   alive: boolean | null;
@@ -104,15 +105,33 @@ function byNature(shape: Kind): Call {
   };
 }
 
-const LAID: Call = { laid: 4 };
-
-function byHandle(design: Design, kind: KindId): Call {
-  const handles = handlesOf(design, kind);
-  if (handles.includes('lay')) return LAID;
-  if (handles.includes('build')) return { laid: 2, wall: 2 };
-  if (handles.includes('trail')) return { trace: 4 };
-  return handles.includes('fill') ? { grows: 2, trace: 2 } : {};
+/** What is asked of a thing for the way the player comes by it. */
+function byHand({ deed, laws }: Design, kind: KindId): Call {
+  if (deed !== null && 'kind' in deed && deed.kind === kind) {
+    if (deed.do === 'lay') return { laid: 4 };
+    if (deed.do === 'build') return { laid: 2, wall: 2 };
+  }
+  if (laws.trail === kind) return { trace: 4 };
+  return laws.fills === kind ? { grows: 2, trace: 2 } : {};
 }
+
+/** What can be knocked about and kept in the air. */
+const BOUNCY: readonly Figure[] = [
+  'ball',
+  'wheel',
+  'fruit',
+  'egg',
+  'skull',
+  'cake',
+];
+
+const isKnocked = ({ rules }: Design, kind: KindId): boolean =>
+  rules.some(
+    (rule) =>
+      rule.a === YOU &&
+      rule.b === kind &&
+      (effectOf(rule, 'bounce') ?? effectOf(rule, 'fling'))?.to === 'b',
+  );
 
 const pairsOf = (call: Call): ReadonlyArray<readonly [Trait, number]> =>
   TRAITS.flatMap((trait) => {
@@ -162,11 +181,15 @@ export function partOf(design: Design, kind: KindId, shape: Kind): Part {
             BY_ROLE[shape.role],
             byAim(design, kind, acts),
             byNature(shape),
-            byHandle(design, kind),
+            byHand(design, kind),
             isDeadly && shape.role !== 'foe' ? { hurts: 1.5 } : {},
           ]),
         ),
-    figures: isYou ? BY_CONTROL[control] : [],
+    figures: isYou
+      ? BY_CONTROL[control]
+      : isKnocked(design, kind) && shape.role === 'tool'
+        ? BOUNCY
+        : [],
     alive: isWilful ? true : isLoose ? null : false,
     mass: shape.form === 'body' ? -5 : isStrewn ? 1.5 : isCounted ? -4 : -0.5,
   };
@@ -192,7 +215,8 @@ export function fitOf(part: Part, { traits, figure, mass }: Entry): number {
     asked.add(trait);
     if (traits.has(trait)) fit += weight;
   }
-  if (part.isYou) return fit + (part.figures.includes(figure) ? 2 : 0);
+  if (part.figures.includes(figure)) fit += part.isYou ? 2 : 5;
+  if (part.isYou) return fit;
   for (const [trait, cost] of pairsOf(OUT_OF_PLACE)) {
     if (traits.has(trait) && !asked.has(trait)) fit -= cost;
   }
