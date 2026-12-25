@@ -51,6 +51,9 @@ export type Timed = { seconds: number };
 /** How long a thing lasts, or has gone on, in the ticks of its module's clock. */
 export type Ticked = { ticks: number };
 
+/** When a thing is over, by its module's clock: the last tick of a play, the second a shower stops. */
+export type Until = { until: number };
+
 /** How far along a thing is, from 0 to 1: a run to its door, a round to its aim. */
 export type WithProgress = { progress: number };
 

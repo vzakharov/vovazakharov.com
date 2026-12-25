@@ -1,5 +1,5 @@
 import { pick } from '@/kernel/shared/lib/collections';
-import type { Seeded, WithText } from '@/kernel/shared/typings';
+import type { Seeded, Until, WithText } from '@/kernel/shared/typings';
 
 import type { WithScore } from '@/arcade/shared/table';
 
@@ -19,11 +19,11 @@ export const bareOf = (designs: readonly Designed[]): Bare[] =>
     inside: inside === null ? null : (bareOf([inside])[0] ?? null),
   }));
 
-/**
- * A play as it was told of: the sentence of its game, its seed, and what was
- * pressed `until` a tick of it.
- */
-export type Log = WithText & Seeded & Pressed & { until: number };
+/** All it takes to have a play over again: its game's sentence, its seed, and what was pressed. */
+export type Repeatable = WithText & Seeded & Pressed;
+
+/** A play as it was told of, `until` a tick of it. */
+export type Log = Repeatable & Until;
 
 /** What came of a play: its score, and whether it was played to its last life. */
 export type Outcome = WithScore & { isLost: boolean };

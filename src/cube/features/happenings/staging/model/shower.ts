@@ -1,3 +1,5 @@
+import type { Until } from '@/kernel/shared/typings';
+
 import type { WithAlong } from '@/scene/shared/lib/plane';
 
 import {
@@ -280,7 +282,7 @@ export const shower: Act = ({ setting, age, chance }) => {
 };
 
 /** A shower running: the foot of its water, and when it stops, in seconds since the epoch. */
-export type Running = { foot: Vec3; until: number };
+export type Running = Until & { foot: Vec3 };
 
 /** The shower running in `setting`'s room on floor `n` at `now`, if one is. */
 export function showerIn(

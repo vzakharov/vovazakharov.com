@@ -5,7 +5,12 @@ export {
   doorsOf,
   everyAct,
 } from './model/designs';
-export { type Log, type Outcome, outcomeOf } from './model/outcome';
+export {
+  type Log,
+  type Outcome,
+  outcomeOf,
+  type Repeatable,
+} from './model/outcome';
 export {
   type CanEnd,
   type Coin,
@@ -13,12 +18,7 @@ export {
   type Playthrough,
   playthroughOf,
 } from './model/playthrough';
-export {
-  type Pressed,
-  type Presses,
-  pressesRead,
-  pressing,
-} from './model/presses';
+export { type Presses, pressesRead, pressing } from './model/presses';
 export { type Run, type Staged } from './model/run';
 export {
   type Act,

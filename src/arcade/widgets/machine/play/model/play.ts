@@ -1,7 +1,7 @@
-import type { CanDispose, Seeded, WithText } from '@/kernel/shared/typings';
+import type { CanDispose } from '@/kernel/shared/typings';
 
 import type { Glass } from '@/arcade/shared/glass';
-import type { Lasting, Pressed } from '@/arcade/entities/game';
+import type { Lasting, Repeatable } from '@/arcade/entities/game';
 
 /** A play as it runs here, whoever's it is. */
 export type Running = Lasting & CanDispose;
@@ -12,12 +12,10 @@ export type Handled = {
   frame: (seconds: number, input: number, glass: Glass) => void;
 };
 
-/** One play at a machine: its game's sentence, its seed and its presses are the play itself, to have over again to the bit. */
+/** One play at a machine, to be had over again to the bit. */
 export type Play = Running &
   Handled &
-  WithText &
-  Seeded &
-  Pressed & {
+  Repeatable & {
     /** Whether a round has been won that the expert never got through. */
     isFeat: () => boolean;
   };
