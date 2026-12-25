@@ -57,7 +57,7 @@ export function searchOn({ summon, crew, found }: SearchOn): Search {
       if (idle === undefined || ask === undefined) return;
       waiting.delete(ask.key);
       idle.isBusy = true;
-      idle.worker.postMessage(ask);
+      idle.worker.postMessage(ask, []);
     }
   }
 

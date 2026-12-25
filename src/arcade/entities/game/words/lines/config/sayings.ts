@@ -1,5 +1,3 @@
-import type { Edges, Loss } from '../../../design';
-
 /** How a thing goes about, where the player has to know it. */
 export const GOES = {
   chase: ['{K:RUN} AFTER {W}.', '{K:CHASE} {W}.', '{K:WANT} {W}. BADLY.'],
@@ -18,40 +16,6 @@ export const GOES = {
     '{K:COME} THE WAY YOU CAME. DO NOT GO BACK.',
   ],
 } as const satisfies Record<string, readonly string[]>;
-
-export const LOSES: Record<Loss['when'], readonly string[]> = {
-  fewer: [
-    'WITH FEWER THAN {n} {K.units} YOU LOSE.',
-    'NEVER BE DOWN TO FEWER THAN {n} {K.units}.',
-  ],
-  more: [
-    'MORE THAN {n} {K.units} AND YOU LOSE.',
-    'NEVER LET THERE BE MORE THAN {n} {K.units}.',
-  ],
-  empty: [
-    'WHEN THE {meter} RUNS OUT, SO DO YOU.',
-    'NO {meter}, NO {Y.one}.',
-    'WATCH YOUR {meter}. IT RUNS OUT.',
-  ],
-  late: [
-    '{at} CLOSES IN {n} SECONDS.',
-    'YOU HAVE {n} SECONDS.',
-    'THE BELL GOES IN {n} SECONDS.',
-    'THE LAST BUS LEAVES IN {n} SECONDS.',
-    'YOUR COIN IS GOOD FOR {n} SECONDS.',
-  ],
-};
-
-/** What is past the edge. */
-export const PAST_EDGE: Record<Exclude<Edges, 'wall'>, readonly string[]> = {
-  wrap: [
-    'LEAVE ON ONE SIDE, COME BACK ON THE OTHER.',
-    'THERE IS NO EDGE. YOU ONLY COME BACK ROUND.',
-  ],
-  twist: ['LEAVE ON ONE SIDE, COME BACK UPSIDE DOWN.'],
-  tube: ['OUT ON THE LEFT IS IN ON THE RIGHT.'],
-  void: ['DO NOT FALL OFF THE EDGE.', 'THE FLOOR ENDS AT THE EDGE. SO DO YOU.'],
-};
 
 export const SAYS = {
   /** Somebody else's doing, where it is wanted and where it is not. */
@@ -126,7 +90,7 @@ export const SAYS = {
   multiplies: [
     '{K:MULTIPLY}.',
     '{K:MAKE} MORE {K.many}. DO NOT ASK HOW.',
-    'THERE {K:BE} MORE BY THE MINUTE.',
+    'EVERY MINUTE BRINGS MORE {K.many}.',
   ],
   spreads: [
     '{K:SPREAD}.',

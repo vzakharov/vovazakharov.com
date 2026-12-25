@@ -2,7 +2,7 @@ import { clamp01 } from '@/scene/shared/lib/ease';
 
 import { pathHash, roll, rollWith } from '@/dice/shared/roll';
 
-import type { Slot } from '@/arcade/widgets/machine';
+import type { Slot } from '@/arcade/entities/game';
 
 import { DEEPEST_FLOOR, type Setting } from '@/cube/entities/world';
 

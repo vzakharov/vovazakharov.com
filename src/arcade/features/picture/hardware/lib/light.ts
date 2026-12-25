@@ -22,7 +22,7 @@ export function lightsOf({ quiet }: Palette): Float32Array {
     }
   }
   for (let n = 0; n < SKY; n += 1) lights[INK.sky + n] = (0.4 * n) / SKY;
-  for (let n = 0; n < FACE; n += 1) lights[INK.logo + n] = 1 - (0.6 * n) / FACE;
+  for (let n = 0; n < FACE; n += 1) lights[INK.logo + n] = 1 - (0.4 * n) / FACE;
   const own = {
     [INK.text]: 1,
     [INK.dim]: 1,
@@ -30,7 +30,7 @@ export function lightsOf({ quiet }: Palette): Float32Array {
     [INK.other]: 1,
     [INK.white]: 1,
     [INK.rim]: 1,
-    [INK.side]: 0.34,
+    [INK.side]: 0.2,
     [INK.harm]: 1,
   };
   for (const [ink, light] of Object.entries(own)) lights[Number(ink)] = light;

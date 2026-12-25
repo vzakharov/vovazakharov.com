@@ -105,18 +105,3 @@ export const HARMS: ByFigure = {
   cake: ['SPLAT', 'CHOKE'],
   worm: ['SWALLOW', 'BITE'],
 };
-
-/** What is done with a thing that is touched and stays. */
-export const TOUCHES: Partial<ByFigure> = {
-  person: ['GREET', 'TAP'],
-  beast: ['PAT'],
-  bell: ['RING'],
-  lamp: ['TAP'],
-  key: ['PLAY', 'TAP'],
-  letter: ['TAP'],
-  hand: ['SHAKE'],
-  door: ['KNOCK ON'],
-  house: ['VISIT'],
-};
-
-export const TOUCHES_ANYTHING = ['TOUCH', 'TAP', 'VISIT'] as const;

@@ -100,12 +100,7 @@ describe('conduct', () => {
 
 /** The `nth` call of a machine, made to its end. */
 function figured(number: string, nth: number): readonly Put[] {
-  const { calls } = tapedPlay(machineOf(number), 0.6, {}, RATE);
-  const making = calls.figure(nth);
-  for (;;) {
-    const step = making.next();
-    if (step.done === true) return step.value;
-  }
+  return tapedPlay(machineOf(number), 0.6, {}, RATE).called(nth);
 }
 
 describe('calls', () => {

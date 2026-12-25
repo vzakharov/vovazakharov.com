@@ -36,6 +36,7 @@ import {
 import { beingsHeard, showersNear } from '../lib/bodies-near';
 import { FIRST_ROOM } from '../lib/eye-room';
 import type { Body } from '../lib/visitors';
+import type { Ears } from './arcade-sound';
 import { rolledTraits } from './cube-mesh';
 import type { Heard } from './going-on';
 import { type Telephone, telephone } from './telephone';
@@ -43,6 +44,8 @@ import { type Telephone, telephone } from './telephone';
 /** What the ear hears: the body's own cues, and the rooms' sounds. */
 export type Hearing = CanDispose & {
   phone: Telephone;
+  /** Where an arcade machine is heard. */
+  arcade: Ears;
   footfall: (cue: SoundCue) => void;
   /** Told every frame whether the page says a gift is in, which chimes once. */
   gift: (isSaid: boolean) => void;
@@ -181,6 +184,7 @@ export function hear(
 
   return {
     phone,
+    arcade: pick(scape, 'speaker', 'outlet'),
     footfall: (cue) => {
       scape.cue(cue);
     },

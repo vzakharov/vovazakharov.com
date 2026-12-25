@@ -222,6 +222,8 @@ export const ARRANGED_CHANGES = {
       draft.aim.want !== 'tally' &&
       change.into !== 'same' &&
       change.why === 'aim' &&
+      // Two tiles that meet have no effects, so what burns feeds no meter.
+      !change.also.some((effect) => effect.do === 'meter') &&
       roomIn(draft) > 1,
     write: (draft, change, rolls) => {
       const fire = add(

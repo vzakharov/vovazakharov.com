@@ -137,7 +137,9 @@ fn thrownFragment(in: Varying) -> @location(0) vec4f {
   let across = 1.0 - smoothstep(0.1, 1.0, abs(in.tex.x * 2.0 - 1.0));
   let pool = across * (1.0 - away) * (1.0 - away) * smoothstep(-0.05, 0.1, away);
   let share = select(0.17 - 0.11 * away, 0.16 * pool, in.paint == POOL_PART);
-  return vec4f(thrown.rgb * share, 0.0);
+  // Eyes used to the dark find a dim glass's light sooner than a bright one's.
+  let found = 0.5 / (0.12 + max(thrown.r, max(thrown.g, thrown.b)));
+  return vec4f(thrown.rgb * share * found, 0.0);
 }
 `,
   VERTEX,

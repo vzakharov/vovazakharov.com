@@ -5,6 +5,7 @@ import {
   isUnderWay,
   type Standing,
   standingOf,
+  type Tell,
   tick,
   TICKS,
   type World,
@@ -59,22 +60,23 @@ export function sessionOf(seat: Seat): Session {
   const { game, picture, voice, seed, says } = seat;
   let world = begin(game, seed);
   /** What has happened, by the clock. */
-  let marks: Array<Omit<Mark, 'ago'> & { at: number }> = [];
+  let marks: Array<{ of: Mark; at: number }> = [];
   let clock = 0;
   /** Ticks gone by that have not been run. */
   let owed = 0;
   /** Seconds since the round ended. */
   let over = 0;
 
+  const tell: Tell = (what, kind, x, y) => {
+    marks.push({ of: { what, kind, x, y, ago: 0 }, at: clock - owed / TICKS });
+    voice?.hear(what, kind);
+  };
   const ticked = (hands: Hands): void => {
     while (owed >= 1 && isUnderWay(world)) {
       owed -= 1;
       const input =
         typeof hands === 'number' ? hands : hands(standingOf(game, world).tick);
-      tick(game, world, input, (what, kind, x, y) => {
-        marks.push({ what, kind, x, y, at: clock - owed / TICKS });
-        voice?.hear(what, kind);
-      });
+      tick(game, world, input, tell);
     }
   };
   const goOn = (): void => {
@@ -113,7 +115,7 @@ export function sessionOf(seat: Seat): Session {
           game,
           world,
           since: isUnderWay(world) ? Math.min(1, owed) : 1,
-          marks: marks.map(({ at, ...mark }) => ({ ...mark, ago: clock - at })),
+          marks: marks.map(({ of, at }) => ({ ...of, ago: clock - at })),
           over: lineOver(standingOf(game, world)),
         },
         glass,

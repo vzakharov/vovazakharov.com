@@ -53,6 +53,9 @@ function spread(
 /** What colour is behind everything, line by line, where a chip changes it as the beam goes down. */
 export type Copper = 'none' | 'sky' | 'bars';
 
+/** How far up the sky's inks what is behind everything goes: words are read over it. */
+const DIMMEST = 0.45;
+
 /** Every ink its own colour. */
 export function plain({ colours }: Palette, copper: Copper): Develop {
   const table = Uint32Array.from(colours, (colour) => packed(colour));
@@ -60,13 +63,13 @@ export function plain({ colours }: Palette, copper: Copper): Develop {
   const lineAt = (y: number, tall: number, seconds: number): number => {
     if (copper === 'none') return back;
     if (copper === 'sky') {
-      return table[INK.sky + Math.floor((y / tall) * SKY * 0.8)] ?? back;
+      return table[INK.sky + Math.floor((y / tall) * SKY * DIMMEST)] ?? back;
     }
     for (const [n, pace] of [0.7, 0.9, 1.3].entries()) {
       const middle = tall * (0.5 + 0.42 * Math.sin(seconds * pace + n * 2));
       const far = Math.abs(y - middle) / (tall * 0.05);
       if (far < 1) {
-        return table[INK.sky + Math.floor((1 - far) * SKY * 0.7)] ?? back;
+        return table[INK.sky + Math.floor((1 - far) * SKY * DIMMEST)] ?? back;
       }
     }
     return back;

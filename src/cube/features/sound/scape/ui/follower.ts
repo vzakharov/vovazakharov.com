@@ -2,8 +2,19 @@ import { keptIn } from '@/kernel/shared/cache';
 
 import type { Rendering } from '@/cube/shared/lib/rendering';
 
-import type { Follower, LetGo } from '../../bodies';
+import type { Follower, LetGo, Movable } from '../../bodies';
 import { bufferOf } from './buffer';
+
+export type WithContext = { context: AudioContext };
+
+/** Where what makes its own sound plays it. */
+export type Speaker = WithContext & { out: AudioNode };
+
+/** A place in the room that something else plays into, on the one strand it has. */
+export type Outlet = Movable<'heard'> & Speaker;
+
+/** Where everything sounds: straight, and through the room. */
+type Ends = Record<'out' | 'sends', AudioNode>;
 
 /** Seconds a source takes to close most of the way to a new place or level. */
 const FOLLOWS = 0.04;
@@ -20,9 +31,9 @@ const bufferFor = (
 /** A moving source in `context`, heard at `out` and, through the room, at `sends`. */
 export function followerOf<Strand extends string>(
   context: BaseAudioContext,
-  { out, sends }: Record<'out' | 'sends', AudioNode>,
+  { out, sends }: Ends,
   strands: readonly Strand[],
-): Follower<Strand> {
+): Follower<Strand> & { gains: ReadonlyMap<Strand, GainNode> } {
   const wall = new BiquadFilterNode(context, { type: 'lowpass', Q: -3 });
   // The levels already account for distance. HRTF adds direction alone.
   const panner = new PannerNode(context, {
@@ -51,6 +62,7 @@ export function followerOf<Strand extends string>(
   };
 
   return {
+    gains,
     place: ({ position: [x, y, z], dulledAt, reverb, levels }) => {
       ease(panner.positionX, x);
       ease(panner.positionY, y);
@@ -88,6 +100,22 @@ export function followerOf<Strand extends string>(
         dry.disconnect();
         wet.disconnect();
       }, tail * 1000);
+    },
+  };
+}
+
+/** An outlet in `context`, heard at `ends`. */
+export function outletOf(context: AudioContext, ends: Ends): Outlet {
+  const { gains, place, letGo } = followerOf(context, ends, ['heard']);
+  const out = new GainNode(context);
+  for (const gain of gains.values()) out.connect(gain);
+  return {
+    context,
+    out,
+    place,
+    letGo: (tail) => {
+      out.gain.setTargetAtTime(0, context.currentTime, tail / 6);
+      letGo(tail);
     },
   };
 }

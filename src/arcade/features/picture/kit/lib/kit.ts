@@ -8,7 +8,7 @@ import {
   type Palette,
   paletteOf,
 } from '../../colour';
-import { type ChipName, CHIPS } from '../../hardware';
+import { type ChipName, CHIPS, type Develops } from '../../hardware';
 import { EYES, OUTLINES, SHADINGS, type Sheet, sheetOf } from '../../sprites';
 import { type Tiling, tilingOf } from '../../tiles';
 import {
@@ -99,7 +99,7 @@ const fineOf = (glyphs: Glyphs | null, rolls: Rolls): Font =>
 const letteringOf = (
   glyphs: Glyphs | null,
   rolls: Rolls,
-  isSmall: boolean,
+  isCoarse: boolean,
 ): Omit<Lettering, 'isWire'> => ({
   glyphs,
   pen: rolls.among('pen', PENS),
@@ -109,12 +109,20 @@ const letteringOf = (
   bar: rolls.among('bar', [0.5, 0.7, 0.85]),
   lean: rolls.among('lean', [0, 0, 0.18, -0.1]),
   stance: rolls.among('stance', STANCES),
-  fill: rolls.among('fill', FILLS),
-  rim: isSmall ? 0 : rolls.among('rim', [0, 1, 1, 2]),
-  depth: isSmall ? 1 : rolls.among('depth', [0, 2, 4, 6]),
+  // A pattern takes more dots than a letter has where they are few.
+  fill: rolls.among('fill', isCoarse ? ['fade', 'split'] : FILLS),
+  rim: isCoarse ? 0 : rolls.among('rim', [0, 1, 1, 2]),
+  depth: isCoarse ? 1 : rolls.among('depth', [0, 2, 4, 6]),
   across: rolls.among('across', [1, -1, 0]),
   down: 1,
 });
+
+/** What a sign does without where the hardware would make holes in its letters of it. */
+const PLAINER: Partial<Record<Develops, Partial<Lettering>>> = {
+  screened: { fill: 'fade' },
+  clash: { fill: 'split', rim: 0, depth: 2 },
+  beam: { stance: 'flat', rim: 0, depth: 2 },
+};
 
 /** What `machine` looks like, the hardware as `fixed` where that is said. */
 export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
@@ -153,11 +161,15 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
     rolls.under('sheet'),
   );
   const isSmall = tall < 240;
-  const font = faceOf(glyphs, rolls.under('font'), {
+  const dice = rolls.under('font');
+  const usual = faceOf(glyphs, dice, {
     isSmall,
     isWide: wide < 320 && !isSmall,
     isWire,
   });
+  const fine = wide < 320 ? usual : fineOf(glyphs, dice);
+  // On a glass of letters there is one to a cell, and never room enough beside them.
+  const font = chip === 'terminal' ? fine : usual;
   return {
     ...machine,
     chip,
@@ -167,12 +179,10 @@ export function kitOf(machine: Machine, fixed: Fixed = {}): Kit {
     tiling: tilingOf(rolls.among('round', isSmall ? [0, 1] : [0, 2, 3, 4])),
     cast: castOf(machine, isWire),
     font,
-    fine:
-      isSmall || CHIPS[chip].wide < 320
-        ? font
-        : fineOf(glyphs, rolls.under('font')),
+    fine,
     lettering: {
-      ...letteringOf(glyphs, rolls.under('logo'), isSmall),
+      ...letteringOf(glyphs, rolls.under('logo'), wide < 320),
+      ...PLAINER[CHIPS[chip].develops],
       isWire,
     },
     goes: goesOf(design),
