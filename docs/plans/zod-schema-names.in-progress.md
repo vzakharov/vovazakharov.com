@@ -1,9 +1,3 @@
-> ⛔ **DRAFT — DO NOT IMPLEMENT.** This plan is not approved. Do not edit source
-> while this file is named `*.draft.do-not-implement.md` — prep and spikes go in
-> `tmp/`. On an explicit operator go-ahead, `git mv` it to `*.in-progress.md`
-> and delete this banner (quoting the go-ahead in the commit) _before_ touching
-> code.
-
 # One name shape for zod schemas: `fooSchema`
 
 Every variable holding a zod schema is named in camelCase ending in `Schema`,
@@ -126,15 +120,3 @@ That is right because no page changes, and step 5 is the evidence.
   gets no line repeating it.
 - **The rename script is thrown away.** After this lands, the rule stops new
   cases one at a time.
-
-## Open questions
-
-Each has its recommendation already written in above.
-
-1. **Which shape?**
-   - a. `fooSchema`, type `Foo` _(recommended)_
-   - b. `Foo` for both schema and type
-   - c. `FOO`, type `Foo`
-2. **Do building-block schemas follow the same rule?**
-   - a. Yes _(recommended)_
-   - b. No, only schemas that are exported or parsed with
