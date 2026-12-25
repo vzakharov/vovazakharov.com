@@ -10,11 +10,11 @@
     "costUsd": 329.6192862000002
   },
   "estimate": {
-    "at": "2026-12-24T11:24:30.164Z",
+    "at": "2026-12-25T04:05:41.158Z",
     "subjectLine": "feat: burnable mannequins that hunt, on a server-held cube world",
     "parts": [
       {
-        "hours": 18.0,
+        "hours": 17.0,
         "grade": "senior",
         "role": "producer",
         "comment": "Eleven packages across server, art, sound and play need scoping, briefs, merges and one coherent build."
