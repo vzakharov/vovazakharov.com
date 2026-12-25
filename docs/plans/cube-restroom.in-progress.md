@@ -443,11 +443,19 @@ On what the pens' tab is to be called:
 - **{J} brings the sheet out wherever the player stands**, and on a phone a
   button beside the matches' does, for as long as they hold one; the inventory's
   own button stays. Beats the inventory alone, which nothing on screen leads to.
-- **The inventory has a tab for each kind of thing**: matchboxes, paper, pens.
+- **The inventory has two tabs, by what the things are for**: matchboxes, and
+  drawing, which holds the sheet and the pens. A drawing takes both, so they are
+  looked for together. His word, over one tab for each kind.
 - **Each pen in it has a View**, as an empty matchbox has: the pen comes up from
   the pocket and goes through the same look as one just taken, and gives way to
   whatever else the hands are wanted for. A button and no key: {V} is for the
   box in the hands, and no pen stays in them.
+- **In the code all four kinds are a `pen`**, and none of them is ever called
+  just that: its `kind` is `ballpoint`, `pencil`, `marker` or `crayon`. A pen is
+  what leaves a line, as in a plotter or a browser's pointer events. Beats
+  `implement`, which reads as a verb, and `marker` and `stylus`, one a kind of
+  its own and the other without ink. The ledger's entries say `pen` too, so
+  another word has to come before the merge.
 
 ### In the hands
 
@@ -543,15 +551,16 @@ On what the pens' tab is to be called:
 - **The pens of the top floors, counted room by room**: none on floor 2 but the
   free one, 1 crayon on 3, 2 markers on 5, 84 pencils on 7, 1,458 crayons on 9,
   and on 11 902 ballpoints, 966 pencils and 882 markers; none on 4, 6, 8 and 10.
-  A pen follows the usual price curve, so that crayon costs 6,299,999 cubles.
+  The school holds one pen whatever its kinds, so it stays with crayons alone. A
+  pen follows the usual price curve, so that crayon costs 6,299,999 cubles.
 - **Asked and not answered**: whether pens on desks and lab benches are to be
   one in 15 instead of one in 46, three ballpoints to a pencil at desks and 3 :
   2 : 1 with markers at benches, whiteboards at one in six instead of one in
-  three, a marker at 15 cubles and the rest at 5; what the tab of the pens is
-  called, "Pens & pencils" or "Scribblers" proposed; whether the school, floor
-  3, is to have pens of all four kinds; whether to fix, in a PR of its own, that
-  the tag of the teleport tax hides the price of what is in reach while E still
-  buys it.
+  three, a marker at 15 cubles and the rest at 5; whether floor 63 is to have
+  whiteboards in 6% of its rooms instead of 24%, and floor 26 in 9% instead of
+  1.5%, stood before its chairs, which would make one marker to three
+  whiteboards rare enough; whether to fix, in a PR of its own, that the tag of
+  the teleport tax hides the price of what is in reach while E still buys it.
 - **Not taken from the `/five-percent` review**: keeping an unpinned drawing in
   the player's Drive. It is minutes of work between finding a sheet and pinning
   it, and the file it would go into is another branch's, still unmerged.
