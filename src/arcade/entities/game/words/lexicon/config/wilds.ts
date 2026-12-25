@@ -111,7 +111,7 @@ export const WILDS: readonly Told[] = [
       'HAY BALE crate pushed wall',
       'MUD water trace grows mass',
       'COWBELL bell rung laid',
-      'SHEARS/SHEARS tool shot',
+      'SHEARS/SHEARS tool shot mass',
       'PIGLET blob tame shy loot',
     ],
     changes: [

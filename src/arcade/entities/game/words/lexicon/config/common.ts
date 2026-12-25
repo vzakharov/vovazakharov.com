@@ -1,5 +1,5 @@
 /** What turns up anywhere, for a part that a theme has nobody to play. */
-export const COMMON: readonly string[] = [
+export const STRANGERS_TOLD: readonly string[] = [
   'WALL brick wall',
   'STONE stone wall',
   'BOULDER stone heavy hurts',
@@ -64,7 +64,7 @@ export const RIPENINGS: readonly string[] = [
  * What can be done to somebody or to something, and undone, where its theme
  * says nothing of what it might become.
  */
-export const DEEDS = {
+export const DONE_TO_ANY = {
   somebody: [
     ['TAME', 'SPOOK'],
     ['FREEZE', 'THAW'],

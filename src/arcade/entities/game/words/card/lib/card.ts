@@ -1,5 +1,6 @@
 import type { Design } from '../../../design';
 import type { Cast } from '../../casting';
+import type { Speaker } from '../../speech';
 import type { CardLine } from '../model/line';
 import { chainTold } from './chain';
 import { perilsTold } from './perils';
@@ -14,8 +15,12 @@ export const MOST_LINES = 5;
  * fear, then what is odd. Where there is more to say than room, what the player
  * would find out soonest without being told is left out.
  */
-export function cardOf(design: Design, cast: Cast): readonly CardLine[] {
-  const teller = tellerOf(design, cast);
+export function cardOf(
+  design: Design,
+  cast: Cast,
+  speaker: Speaker,
+): readonly CardLine[] {
+  const teller = tellerOf(design, cast, speaker);
   const needs = new Map<string, Told>();
   for (const line of [
     ...chainTold(teller),

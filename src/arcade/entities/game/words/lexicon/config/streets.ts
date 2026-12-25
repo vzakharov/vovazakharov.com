@@ -95,7 +95,7 @@ export const STREETS: readonly Told[] = [
   },
   {
     at: 'THE MAP ROOM',
-    meter: 'PROVISIONS',
+    meter: 'RUM',
     nouns: [
       'MAPMAKER person hero',
       'GALLEON craft hero floats',

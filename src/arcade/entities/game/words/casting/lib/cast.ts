@@ -24,13 +24,14 @@ export type Cast = {
   feud: (who: KindId, whom: KindId) => string | null;
 };
 
-/** How many themes are looked into, and how many of the best the dice choose among. */
-const LOOKED = 14;
-const CHOICE = [5, 4, 3, 2, 1] as const;
+/** How many themes are dealt, how many of those looked into, and how many of the best the dice choose among. */
+const DEALT = 26;
+const LOOKED = 10;
+const CHOICE = [4, 3, 3, 2, 2] as const;
 
 /** How far luck can put a noun, and a theme, before its betters. */
 const LUCK = 2.5;
-const THEME_LUCK = 6;
+const THEME_LUCK = 8;
 
 /** What a noun from outside the theme loses by it. */
 const STRANGER = 2;
@@ -55,11 +56,14 @@ function chosen(design: Design, rolls: Rolls): Casting {
   const parts = design.kinds.map((shape, kind) => partOf(design, kind, shape));
   const plot = plotOf(design, parts);
   const strangers = lucky(ANYWHERE, rolls.under('anywhere'), STRANGER);
-  const themes = THEMES.map((theme) => ({
-    theme,
-    promise:
-      promiseOf(theme, parts) + THEME_LUCK * rolls.share(`theme/${theme.at}`),
-  }))
+  const themes = rolls
+    .shuffled('themes', THEMES)
+    .slice(0, DEALT)
+    .map((theme) => ({
+      theme,
+      promise:
+        promiseOf(theme, parts) + THEME_LUCK * rolls.share(`theme/${theme.at}`),
+    }))
     .toSorted((one, other) => other.promise - one.promise)
     .slice(0, LOOKED);
   const castings = themes

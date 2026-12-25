@@ -1,4 +1,4 @@
-export { DEEDS, PIECES } from './config/common';
+export { DONE_TO_ANY, PIECES } from './config/common';
 export {
   ANYWHERE,
   doneTo,

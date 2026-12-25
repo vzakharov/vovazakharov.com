@@ -1,10 +1,8 @@
-import type { Aim, KindId } from '../../../design';
+import { type Aim, type KindId, YOU } from '../../../design';
 import { type Act, actsOf, effectOf, secondsOf } from '../../reading';
-import { WINS, WINS_BY } from '../config/sayings';
-import { type Teller, type Told, verbOf } from './teller';
-
-/** Nothing is needed more than to know what is wanted. */
-const NEEDED = 10;
+import { TOUCHES, TOUCHES_ANYTHING } from '../config/verbs';
+import { WINS, WINS_BY } from '../config/wins';
+import { isOfButton, type Teller, type Told, verbOf } from './teller';
 
 const isPlace = ({ design: { kinds } }: Teller, kind: KindId): boolean =>
   kinds[kind]?.role === 'place';
@@ -26,31 +24,38 @@ export const orderedBy = ({ design: { rules } }: Teller): KindId | undefined =>
 
 type AimOf<Want extends Aim['want']> = Extract<Aim, { want: Want }>;
 
+/** Who does `act`, where that is somebody the player only sets on it. */
+const setOn = (teller: Teller, { who }: Act): boolean =>
+  who !== YOU && !isOfButton(teller, who);
+
 function noneTold(teller: Teller, { of }: AimOf<'none'>): Told {
-  const { design, tell } = teller;
+  const { design, want } = teller;
   const [act] = aimActs(teller);
-  if (act?.whom === of && act.into !== null) {
-    const figures = ['all', act.into, 'gives', 'round'] as const;
+  if (act?.whom === of && act.who !== of) {
+    const figures =
+      act.into === null
+        ? (['all', of, 'gone', 'gives', 'round'] as const)
+        : (['all', act.into, 'gives', 'round'] as const);
+    const patterns = setOn(teller, act) ? WINS_BY.others : WINS_BY.yours;
     const said = { do: verbOf(teller, act) };
-    return tell(NEEDED, figures, WINS_BY.turned, { K: of }, said);
+    return want(figures, patterns, { K: of, W: act.who }, said);
   }
   const cover = design.kinds.findIndex(
     (kind) => kind.form === 'tile' && kind.shoved && kind.role === 'quarry',
   );
-  if (cover !== -1 && act?.whom !== of) {
+  if (cover !== -1 && act === undefined) {
     const figures = ['all', of, 'meets', cover, 'gives', 'round'] as const;
-    return tell(NEEDED, figures, WINS_BY.covered, { K: of, W: cover });
+    return want(figures, WINS_BY.covered, { K: of, W: cover });
   }
   const figures = ['all', of, 'gone', 'gives', 'round'] as const;
-  return tell(NEEDED, figures, WINS.none, { K: of });
+  return want(figures, WINS.none, { K: of });
 }
 
 function tallyTold(teller: Teller, { count: n }: AimOf<'tally'>): Told {
-  const { tell } = teller;
+  const { want } = teller;
   const [act] = aimActs(teller);
   if (act === undefined) {
-    return tell(
-      NEEDED,
+    return want(
       ['many', 'points', 'gives', 'round'],
       WINS_BY.points,
       {},
@@ -60,27 +65,27 @@ function tallyTold(teller: Teller, { count: n }: AimOf<'tally'>): Told {
   const { who, whom, into, terms } = act;
   if (who === whom) {
     const figures = ['many', whom, 'meets', whom, 'gives', 'round'] as const;
-    return tell(NEEDED, figures, WINS_BY.crashed, {}, { n });
+    return want(figures, WINS_BY.crashed, { K: whom }, { n });
   }
   if (isPlace(teller, who)) {
     const isSorted = terms === 'same-hue';
     const met = isSorted ? 'colour' : 'meets';
     const figures = ['many', whom, met, who, 'gives', 'round'] as const;
-    const pattern = isSorted ? WINS_BY.sorted : WINS_BY.there;
-    return tell(NEEDED, figures, pattern, { K: whom, Q: who }, { n });
+    const patterns = isSorted ? WINS_BY.sorted : WINS_BY.there;
+    return want(figures, patterns, { K: whom, Q: who }, { n });
   }
-  if (into !== null) {
-    const figures = ['many', into, 'gives', 'round'] as const;
-    const said = { n, do: verbOf(teller, act) };
-    return tell(NEEDED, figures, WINS_BY.turnedSome, { K: whom }, said);
-  }
-  const figures = ['many', whom, 'gone', 'gives', 'round'] as const;
-  return tell(NEEDED, figures, WINS.tally, { K: whom }, { n });
+  const figures =
+    into === null
+      ? (['many', whom, 'gone', 'gives', 'round'] as const)
+      : (['many', into, 'gives', 'round'] as const);
+  const patterns = setOn(teller, act) ? WINS_BY.othersSome : WINS.tally;
+  const said = { n, do: verbOf(teller, act) };
+  return want(figures, patterns, { K: whom, W: who }, said);
 }
 
 /** What the round is won by. */
 export function aimTold(teller: Teller): Told {
-  const { design, tell } = teller;
+  const { design, cast, speaker, want } = teller;
   const { aim } = design;
   switch (aim.want) {
     case 'none': {
@@ -91,45 +96,50 @@ export function aimTold(teller: Teller): Told {
     }
     case 'many': {
       const figures = ['many', aim.of, 'gives', 'round'] as const;
-      return tell(NEEDED, figures, WINS.many, { K: aim.of }, { n: aim.count });
+      return want(figures, WINS.many, { K: aim.of }, { n: aim.count });
     }
     case 'last': {
       const n = secondsOf(aim.ticks);
-      return tell(NEEDED, ['time', 'gives', 'round'], WINS.last, {}, { n });
+      return want(['time', 'gives', 'round'], WINS.last, {}, { n });
     }
     case 'band': {
       const { of, least, most, ticks } = aim;
       const figures = ['many', of, 'time', 'gives', 'round'] as const;
       const said = { least, most, n: secondsOf(ticks) };
-      return tell(NEEDED, figures, WINS.band, { K: of }, said);
+      return want(figures, WINS.band, { K: of }, said);
     }
     case 'cover': {
       const figures = ['many', aim.of, 'gives', 'round'] as const;
       const n = Math.round(aim.share * 100);
-      return tell(NEEDED, figures, WINS.cover, { K: aim.of }, { n });
+      return want(figures, WINS.cover, { K: aim.of }, { n });
     }
     case 'apart': {
       const { left, right } = aim;
       const figures = [left, 'left', right, 'right', 'gives', 'round'] as const;
-      return tell(NEEDED, figures, WINS.apart, { K: left, Q: right });
+      return want(figures, WINS.apart, { K: left, Q: right });
     }
     case 'together': {
       const figures = ['all', aim.of, 'together', 'gives', 'round'] as const;
-      return tell(NEEDED, figures, WINS.together, { K: aim.of });
+      return want(figures, WINS.together, { K: aim.of });
     }
     case 'joined': {
       const { from, to, by } = aim;
       const figures = [from, by, to, 'gives', 'round'] as const;
-      return tell(NEEDED, figures, WINS.joined, { K: from, Q: to, W: by });
+      return want(figures, WINS.joined, { K: from, Q: to, W: by });
     }
     case 'penned': {
       const figures = ['all', aim.of, 'shut', 'gives', 'round'] as const;
-      return tell(NEEDED, figures, WINS.penned, { K: aim.of });
+      return want(figures, WINS.penned, { K: aim.of });
     }
     case 'order': {
-      const by = orderedBy(teller) ?? 0;
+      const by = orderedBy(teller) ?? YOU;
       const figures = [by, 'meets', 'order', aim.of, 'gives', 'round'] as const;
-      return tell(NEEDED, figures, WINS.order, { K: aim.of });
+      const patterns = by === YOU ? WINS.order : WINS_BY.ordered;
+      const { figure = 'bell' } = cast.subjects[aim.of] ?? {};
+      const said = {
+        do: speaker.rolls.among('order', TOUCHES[figure] ?? TOUCHES_ANYTHING),
+      };
+      return want(figures, patterns, { K: aim.of, W: by }, said);
     }
     default: {
       throw new TypeError(`Not an aim: ${JSON.stringify(aim satisfies never)}`);
