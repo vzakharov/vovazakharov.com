@@ -125,10 +125,10 @@ and passed on what he said:
 > I don't think it makes sense to postpone receipts
 
 So a find's `receipt.by` stays in the ledger and the game shows it nowhere, and
-receipts go into that pull request, ported from `ef9b553c5` under the same
-names. Its session sends the commit once it is in: this branch then merges it
-and drops its own copy. Forgetting a deleted player's sheets, pens, drawings and
-strokes stays this branch's, on top of what that one forgets.
+receipts went into that pull request, ported from `ef9b553c5` under the same
+names, and this branch has merged its head (`a76a9fe6fc`) and dropped its own
+copy: **that one lands first**. Forgetting a deleted player's sheets, pens,
+drawings and strokes is this branch's, on top of what that one forgets.
 
 Then, once the sheet, the jotter and the pin were wired together:
 
@@ -233,14 +233,10 @@ publishes the board next takes them along.
   left to undo, so its earlier receipt goes with it. A mannequin that comes back
   keeps the receipt it was lit under. Beats an append-only list of purchases,
   which grows without end. An entry written before receipts has none.
-- **It contradicts `claude/cube-player-traces-8EhGS`** (its pull request is
-  still a draft), which writes down privately who took a find and says that no
-  entry does. The operator's "all public" is the later word; whichever branch
-  lands second takes it in, and the receipt's `by` stands in for that branch's
-  `account` column.
-- **A deletion meets receipts and drawings**, which that branch's `undone` does
-  not know yet: a mannequin's receipt names whoever lit it, a deleted player's
-  drawing goes from the wall with its strokes, and its reserved cubles with it.
+- **A deleted player's drawing goes from the wall** with its strokes and its
+  reserved cubles, and the sheets and pens they took lie in the world again. The
+  restroom may then be drawn in by somebody else, so a page tells drawings of
+  one room apart by the moment they were pinned.
 - **The strokes stay out of the public ledger**, which every page load and every
   build carries whole and git keeps for good. The ledger says that a restroom
   has a drawing; its strokes are asked of the Worker by whoever comes near.
@@ -283,9 +279,10 @@ publishes the board next takes them along.
 
 ## Part II, for the shelf
 
-- Each made happening is a folder of its own behind one registry, played only
-  while the drawing it came from says it is alive. Taking one out is a change in
-  the ledger, at once and with no deploy; its code goes at leisure. No branches.
+- `docs/cube-pinned/plan.md`. Each made happening is a folder of its own behind
+  one registry, played only while the drawing it came from says it is alive.
+  Taking one out is a change in the ledger, at once and with no deploy; its code
+  goes at leisure. No branches.
 
 ## Team
 
@@ -303,12 +300,14 @@ publishes the board next takes them along.
   board's first cards, in `restrooms.yaml`.
 - **Walked in a browser** by `pnpm rehearse:drawing`, from the first pen to a
   second player looking at the drawing, against a server of its own.
-- **In flight**: pinning inside a stall, each restroom's colours and the plate.
-- **Left**: walking it again once the stall is in; reconciling receipts with the
-  pull request above; forgetting a deleted player's things; privacy and About
-  copy, and the ledger's paragraph in `src/cube/CLAUDE.md`; the word for the
-  sheet; the board's frames of a restroom; the preview; the pull request; the
-  shelf doc.
+- **Merged since**: the player-traces branch; pinning inside a stall, each
+  restroom's colours and the plate, wired at `ae3c9af3b2`; forgetting a deleted
+  player's things; the shelf doc.
+- **In flight**: walking it again with the stall; the interior agent's last
+  tuning, from a sheet of eight restrooms side by side.
+- **Left**: privacy and About copy; the word for the sheet; the board's frames
+  of a restroom; the build and the vet run, never run on this branch; the
+  preview; the pull request.
 
 ## DRY notes
 
