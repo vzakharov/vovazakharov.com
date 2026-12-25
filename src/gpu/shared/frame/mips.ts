@@ -23,7 +23,7 @@ export type MipChain = {
 export const levelsOf = (width: number, height: number): number =>
   1 + Math.floor(Math.log2(Math.max(width, height)));
 
-/** `texture`'s chain;the texture must be a render attachment of `format`. */
+/** `texture`'s chain; the texture must be a render attachment of `format`. */
 export type Halver = (texture: GPUTexture) => MipChain;
 
 /** Halves textures of `format` down their mips, a bilinear tap a texel. */

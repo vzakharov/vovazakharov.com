@@ -68,6 +68,27 @@ describe('the figure of a player who is away', () => {
     assert.notEqual(now[0], figure);
   });
 
+  it('goes at the hello of a page that already stands somewhere', async () => {
+    const { world, anna, boris } = await watching();
+    anna.close();
+    const page = world.page();
+    await page.stand(DEEP);
+    assert.equal(inSight(boris).size, 2);
+    const session = await world.sessionOf(ANNA);
+    await page.ask({ do: 'hello', since: 0, session });
+    assert.equal(inSight(boris).size, 1);
+    page.close();
+    assert.equal(inSight(boris).size, 1);
+  });
+
+  it('is not left beside a body whose page says hello again', async () => {
+    const { world, anna, boris } = await watching();
+    const [body] = inSight(boris).keys();
+    const session = await world.sessionOf(ANNA);
+    await anna.ask({ do: 'hello', since: 0, session });
+    assert.deepEqual([...inSight(boris).keys()], [body]);
+  });
+
   it('is what a being looks at once no page of theirs is open', async () => {
     const { world, anna, boris } = await watching();
     anna.close();

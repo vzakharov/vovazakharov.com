@@ -261,6 +261,8 @@ export class World {
     const account = isGood ? bearer.publicId : null;
     guest.mark = isGood ? bearer.mark : null;
     const death = account === null ? null : this.#enter(guest, account);
+    // Whoever already stands somewhere is seen there, and not where they left too.
+    if (account !== null && guest.at !== null) this.#figures.drop(account);
     guest.body.wear(account === null ? null : shownId(account));
     // A death that waited comes first, so nothing is seen before it.
     if (death !== null) guest.send({ news: 'death', death });
