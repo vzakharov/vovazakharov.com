@@ -5,7 +5,7 @@ A web session outlives its container, and the next one gets a rebuilt
 transcript: it can start at the last compaction, the subagents' files
 are gone, and its records may name no request id. The Stop hook priced
 that file alone and replaced the session's row on `cost-ledger` with the
-result. One session fell from $329.62 to $8.03 overnight; two others,
+result. One session fell from $329.62 to $8.03 overnight; three others,
 whose telemetry had outlived the transcript, were billed twice for the
 same calls.
 
