@@ -362,3 +362,13 @@ It had not been: his earlier "when building the board don't generate the
 artifact itself" was read as said of the review board, and was said of the
 Cube board, whose cards are files of this repo (`src/cube-board/`). So the
 branch brings its own cards, and nobody here publishes the artifact.
+
+## Who sees the scores on `/arcade`
+
+> Shall I let everyone on /arcade see the high scores without signing in,
+> before we merge?
+>
+> yes
+
+So a table there shows every visitor what is kept on it, as the cube's does,
+and signing in is only for adding a score.
