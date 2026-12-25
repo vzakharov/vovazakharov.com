@@ -6,24 +6,33 @@ import {
   YOU,
 } from '../../../design';
 import { actsOf } from '../../reading';
-import { EDGED, SAYS } from '../config/sayings';
+import { PAST_EDGE, SAYS } from '../config/sayings';
 import { killersOf } from './perils';
 import { actTold, type Teller, type Told } from './teller';
 
 /** Which of the two a rule's effect came from, where one of them is the player. */
 const giverOf = ({ a, b }: Rule): KindId => (a === YOU ? b : a);
 
+/** What besides the player is gone when a rule has been through it. */
+const endedIn = (rule: Rule): KindId | undefined =>
+  rule.does.flatMap((effect) =>
+    effect.do === 'end' && rule[effect.to] !== YOU ? [rule[effect.to]] : [],
+  )[0];
+
 /** What comes of a meeting besides one's being the end of the other; null where it goes without saying. */
 function effectTold(teller: Teller, rule: Rule, effect: Effect): Told | null {
   const { design, tell } = teller;
-  const { a, b } = rule;
+  const { a, b, does } = rule;
   const giver = giverOf(rule);
   switch (effect.do) {
     case 'meter': {
       if (effect.by <= 0) return null;
       const need = design.aim.want === 'last' ? 8.8 : 6.5;
       const figures = [a, 'meets', b, 'gives', 'time'] as const;
-      return tell(need, figures, SAYS.gives, { K: giver });
+      const spent = endedIn(rule) ?? giver;
+      return a === YOU
+        ? tell(need, figures, SAYS.gives, { K: giver })
+        : tell(need, figures, SAYS.earns, { K: spent });
     }
     case 'scare': {
       const foe = killersOf(teller).find(
@@ -49,16 +58,13 @@ function effectTold(teller: Teller, rule: Rule, effect: Effect): Told | null {
     }
     case 'bring': {
       const { kind, at } = effect;
-      const from = rule.does.flatMap((one) =>
-        one.do === 'end' && rule[one.to] !== YOU ? [rule[one.to]] : [],
-      )[0];
-      const whole = from ?? giver;
+      const whole = endedIn(rule) ?? giver;
       const figures = [whole, 'gone', 'gives', 'many', kind] as const;
       const pattern = at === 'here' ? SAYS.breaks : SAYS.brings;
       return tell(4.2, figures, pattern, { W: whole, K: kind });
     }
     case 'score': {
-      if (rule.does.length > 1) return null;
+      if (does.length > 1) return null;
       const figures = [a, 'meets', b, 'gives', 'points'] as const;
       return tell(2.5, figures, SAYS.scores, { K: giver });
     }
@@ -82,16 +88,17 @@ function effectTold(teller: Teller, rule: Rule, effect: Effect): Told | null {
 
 function lawsTold({ design: { laws, kinds }, tell }: Teller): Told[] {
   const lines: Told[] = [];
-  const edged = EDGED[laws.edges];
-  if (laws.edges === 'void' && edged !== null) {
-    lines.push(tell(6.2, [YOU, 'meets', 'edge', 'gives', 'death'], edged));
-  } else if (edged !== null) {
-    lines.push(tell(3, ['edge', 'gives', 'edge'], edged));
+  const { edges, time, closing } = laws;
+  if (edges === 'void') {
+    const figures = [YOU, 'meets', 'edge', 'gives', 'death'] as const;
+    lines.push(tell(6.2, figures, PAST_EDGE.void));
+  } else if (edges !== 'wall') {
+    lines.push(tell(3, ['edge', 'gives', 'edge'], PAST_EDGE[edges]));
   }
-  if (laws.time === 'yours') {
-    lines.push(tell(4.6, ['stick', 'gives', 'time'], SAYS.yours));
+  if (time === 'yours') {
+    lines.push(tell(4.6, ['stick', 'gives', 'time'], SAYS.timed));
   }
-  if (laws.closing > 0) {
+  if (closing > 0) {
     lines.push(tell(4.8, ['time', 'gives', 'edge', 'after', YOU], SAYS.closes));
   }
   const dug = kinds.findIndex((kind) => kind.form === 'tile' && kind.dug);
@@ -104,13 +111,24 @@ function lawsTold({ design: { laws, kinds }, tell }: Teller): Told[] {
 
 /** What is odd about the place, and what is good for something besides the aim. */
 export function twistsTold(teller: Teller): Told[] {
-  const { design } = teller;
-  return [
-    ...design.rules.flatMap((rule) =>
-      rule.does.flatMap((effect) => effectTold(teller, rule, effect) ?? []),
+  const { rules } = teller.design;
+  const gifts = rules.map((rule) => ({
+    rule,
+    told: rule.does.flatMap((effect) => effectTold(teller, rule, effect) ?? []),
+  }));
+  /** What is good for something, which says that it is to be touched. */
+  const given = new Set(
+    gifts.flatMap(({ rule, told }) =>
+      rule.a === YOU && told.length > 0 ? [rule.b] : [],
     ),
-    ...actsOf(design)
-      .filter(({ why, isCost }) => why === 'means' && !isCost)
+  );
+  return [
+    ...gifts.flatMap(({ told }) => told),
+    ...actsOf(teller.design)
+      .filter(
+        ({ who, whom, why, isCost }) =>
+          why === 'means' && !isCost && !(who === YOU && given.has(whom)),
+      )
       .map((act) => actTold(teller, 4.1, act)),
     ...lawsTold(teller),
   ];

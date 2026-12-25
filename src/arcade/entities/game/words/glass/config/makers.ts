@@ -1,18 +1,17 @@
 /** Halves of a name that means nothing and sounds like a factory. */
 export const FIRST_HALVES = [
   'AKA',
-  'DAI',
   'FUJO',
-  'GEN',
   'HANA',
   'HOKU',
+  'INO',
   'KIRI',
   'KUMO',
   'MARU',
   'MORI',
+  'MOTO',
   'NAGA',
   'NISHI',
-  'OKI',
   'RYU',
   'SHIRO',
   'TAKA',
@@ -21,10 +20,10 @@ export const FIRST_HALVES = [
 ] as const;
 
 export const SECOND_HALVES = [
-  'DEN',
   'DORI',
   'GAWA',
   'KEI',
+  'MARO',
   'MATIC',
   'MURA',
   'RON',
@@ -32,32 +31,31 @@ export const SECOND_HALVES = [
   'TEK',
   'TOMO',
   'TRONIC',
-  'WA',
 ] as const;
 
-export const PLACES = [
-  'ATLANTIC',
-  'BIG LAKE',
-  'CHERRY HILL',
-  'EASTERN',
-  'EVENING STAR',
+export const MAKERS_PLACES = [
+  'CHERRY PIT',
+  'CROOKED MILE',
+  'DRY LAKE',
+  'EVENING TRAIN',
+  'FOUR COUSINS',
   'GOLDEN GOAT',
-  'GREAT PLAINS',
-  'HARBOUR',
-  'LUCKY SEVEN',
-  'NORTHERN',
-  'OAK STREET',
+  'LITTLE THUNDER',
+  'LOST PIER',
+  'LUCKY SIX',
+  'OLD UMBRELLA',
+  'SECOND BEST',
   'SECOND NATIONAL',
-  'SILVER SPOON',
-  'SOUTH PIER',
-  'THREE BROTHERS',
+  'THURSDAY',
+  'TIN SPOON',
   'UPPER VALLEY',
+  'WET HARBOUR',
 ] as const;
 
-export const TRADES_OF_MAKERS = [
+export const MAKERS_TRADES = [
   'AMUSEMENTS',
   'COIN CO.',
-  'ELECTRIC',
+  'ELECTRIC GAMES',
   'GAMES',
   'JUKEBOX CO.',
   'LEISURE',

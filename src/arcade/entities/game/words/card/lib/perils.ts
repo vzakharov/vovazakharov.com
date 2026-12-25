@@ -1,12 +1,14 @@
 import { type KindId, type Loss, NOTHING, YOU } from '../../../design';
 import { actsOf, effectOf, isDeath, secondsOf } from '../../reading';
-import { LOSES, LOSES_ALL, SAYS } from '../config/sayings';
+import { LOSES, SAYS } from '../config/sayings';
+import { HARMS } from '../config/verbs';
+import { SHUNS } from '../config/voices';
 import { goingTold } from './hand';
-import { actTold, type Teller, type Told } from './teller';
+import { actTold, type Said, type Teller, type Told } from './teller';
 
 /** The most kinds one line can warn of, and the most letters it can do it in. */
 const MOST = 4;
-const LONGEST = 60;
+const LONGEST = 56;
 
 /** What it is the player's end to touch. */
 export const killersOf = ({ design: { rules } }: Teller): readonly KindId[] => [
@@ -16,6 +18,24 @@ export const killersOf = ({ design: { rules } }: Teller): readonly KindId[] => [
     ),
   ),
 ];
+
+/** What is said of `kinds`, all of them deadly, by whether the player has other business with them. */
+function warningOf(
+  { cast, design: { rules }, speaker: { voice, rolls } }: Teller,
+  kinds: readonly KindId[],
+): { patterns: readonly string[]; said?: Said } {
+  const isMet = (kind: KindId): boolean =>
+    rules.some((rule) => rule.a === YOU && rule.b === kind && !isDeath(rule));
+  if (kinds.every((kind) => isMet(kind))) return { patterns: SAYS.kills };
+  if (kinds.some((kind) => isMet(kind))) return { patterns: SAYS.killsAll };
+  const [only = YOU, ...others] = kinds;
+  if (others.length > 0 || rolls.happens('shunned', 0.5)) {
+    return { patterns: SHUNS[voice] };
+  }
+  const { figure = 'person' } = cast.subjects[only] ?? {};
+  const does = cast.feud(only, YOU) ?? rolls.among('harm', HARMS[figure]);
+  return { patterns: SAYS.harms, said: { do: does } };
+}
 
 /** All that is deadly, as many to a line as go in it. */
 function deathsTold(teller: Teller): Told[] {
@@ -38,7 +58,8 @@ function deathsTold(teller: Teller): Told[] {
   return lines.map((kinds, nth) => {
     const met = kinds.length > 2 ? [] : (['meets', YOU] as const);
     const figures = [...kinds, ...met, 'gives', 'death'] as const;
-    return tell(nth === 0 ? 7 : 5.5, figures, SAYS.kills, { K: kinds });
+    const { patterns, said } = warningOf(teller, kinds);
+    return tell(nth === 0 ? 7 : 5.5, figures, patterns, { K: kinds }, said);
   });
 }
 
@@ -48,7 +69,7 @@ function lossTold({ design, tell }: Teller, loss: Loss): Told {
       const { of, than } = loss;
       if (than === 1) {
         const figures = ['all', of, 'gone', 'gives', 'death'] as const;
-        return tell(6.5, figures, LOSES_ALL, { K: of });
+        return tell(6.5, figures, SAYS.losesAll, { K: of });
       }
       const figures = ['many', of, 'gone', 'gives', 'death'] as const;
       return tell(6.5, figures, LOSES.fewer, { K: of }, { n: than });
@@ -122,7 +143,8 @@ function increaseTold({ design: { kinds, aim }, tell }: Teller): Told[] {
 export function perilsTold(teller: Teller): Told[] {
   const { design } = teller;
   const against = actsOf(design).filter(
-    ({ whom, why, isCost }) => why === 'peril' && whom !== YOU && !isCost,
+    ({ who, whom, why, isCost }) =>
+      why === 'peril' && who !== YOU && whom !== YOU && !isCost,
   );
   const foes = design.kinds.flatMap((_, kind) => {
     const isFoe =

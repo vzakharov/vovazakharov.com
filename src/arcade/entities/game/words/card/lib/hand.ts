@@ -1,10 +1,15 @@
 import { type Deed, type KindId, NOTHING, YOU } from '../../../design';
 import { effectOf } from '../../reading';
-import { GOES, GOES_OTHERWISE, PRESSED, PUSHED, SAYS } from '../config/sayings';
-import type { Sign } from '../model/line';
-import type { Named, Said, Teller, Told } from './teller';
-
-type Figures = ReadonlyArray<KindId | Sign>;
+import { PRESSED, PUSHED } from '../config/hands';
+import { GOES, SAYS } from '../config/sayings';
+import {
+  type Figures,
+  isOfButton,
+  type Named,
+  type Said,
+  type Teller,
+  type Told,
+} from './teller';
 
 function pressed(deed: Deed): Figures {
   switch (deed.do) {
@@ -78,48 +83,53 @@ export function goingTold(
   const shape = kinds[kind];
   if (shape?.form !== 'body') return null;
   const { drive } = shape;
-  const pattern = GOES[drive.do];
-  if (pattern === null) return null;
-  const say = (figures: Figures, whom: KindId = YOU): Told =>
-    tell(need, figures, pattern, { K: kind, W: whom });
+  const say = (
+    patterns: readonly string[],
+    figures: Figures,
+    whom: KindId = YOU,
+  ): Told => tell(need, figures, patterns, { K: kind, W: whom });
   switch (drive.do) {
     case 'chase': {
-      return say([kind, 'after', drive.whom], drive.whom);
+      return say(GOES.chase, [kind, 'after', drive.whom], drive.whom);
     }
     case 'flee': {
-      return say([kind, 'away', drive.whom], drive.whom);
+      return say(GOES.flee, [kind, 'away', drive.whom], drive.whom);
     }
     case 'follow': {
-      return say([kind, 'after', drive.tile], drive.tile);
+      return say(GOES.follow, [kind, 'after', drive.tile], drive.tile);
     }
     case 'circle': {
-      return say([kind, 'together', drive.whom], drive.whom);
+      return say(GOES.circle, [kind, 'together', drive.whom], drive.whom);
     }
     case 'mimic': {
       return drive.sign === 1
-        ? say([YOU, 'left', kind, 'left'])
-        : tell(need, [YOU, 'left', kind, 'right'], GOES_OTHERWISE, { K: kind });
+        ? say(GOES.mimic, [YOU, 'left', kind, 'left'])
+        : say(GOES.mirror, [YOU, 'left', kind, 'right']);
     }
     case 'stalk': {
-      return say([kind, 'behind', YOU]);
+      return say(GOES.stalk, [kind, 'behind', YOU]);
     }
     case 'statue': {
-      return say(['stick', 'gives', kind, 'after', YOU]);
+      return say(GOES.statue, ['stick', 'gives', kind, 'after', YOU]);
     }
     case 'echo': {
-      return say([kind, 'after', YOU, 'time']);
+      return say(GOES.echo, [kind, 'after', YOU, 'time']);
+    }
+    case 'still':
+    case 'drift':
+    case 'wander':
+    case 'patrol':
+    case 'march':
+    case 'stream': {
+      return null;
     }
     default: {
-      return null;
+      throw new TypeError(
+        `Not a drive: ${JSON.stringify(drive satisfies never)}`,
+      );
     }
   }
 }
-
-/** Whether `kind` comes of the button, whose line says all there is to it. */
-export const isPressed = (
-  { design: { deed } }: Teller,
-  kind: KindId,
-): boolean => deed !== null && 'kind' in deed && deed.kind === kind;
 
 /** How the player gets a thing to where it does what it does, the surest way; null where there is none. */
 export function wayTold(
@@ -130,7 +140,7 @@ export function wayTold(
   const { design, tell } = teller;
   const { rules, kinds, laws, control } = design;
   const shape = kinds[kind];
-  if (kind === YOU || shape === undefined || isPressed(teller, kind)) {
+  if (kind === YOU || shape === undefined || isOfButton(teller, kind)) {
     return null;
   }
   const met = rules.filter(({ a, b }) => a === YOU && b === kind);
@@ -145,7 +155,8 @@ export function wayTold(
   );
   if (isKnocked || (shape.form === 'tile' && shape.shoved)) {
     const figures = [YOU, 'meets', kind, 'gives', 'away'] as const;
-    return tell(need, figures, SAYS.pushes, { K: kind });
+    const patterns = isKnocked ? SAYS.bats : SAYS.pushes;
+    return tell(need, figures, patterns, { K: kind });
   }
   if (laws.trail === kind && kind !== NOTHING) {
     return tell(need, [YOU, 'gives', kind], SAYS.leaves, { K: kind });

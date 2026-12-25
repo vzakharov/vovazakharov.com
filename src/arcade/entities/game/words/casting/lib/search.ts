@@ -75,10 +75,10 @@ function turnedFrom(
   { isRipening }: Turn,
   isNuisance: boolean,
 ): readonly Choice[] {
-  const { traits, figure } = root;
+  const { one, traits, figure } = root;
   const isNew = ({ does }: Turned): boolean => does !== turned?.does;
   const known = [...changes, ...(isRipening ? RIPENED : [])]
-    .filter((change) => change.was === root.one && isNew(change))
+    .filter((change) => change.was === one && isNew(change))
     .map(({ now, does, undoes }) => ({
       entry: { ...now, traits },
       root,

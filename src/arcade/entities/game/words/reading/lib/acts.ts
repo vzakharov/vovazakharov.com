@@ -38,17 +38,18 @@ export function actsOf(design: Design): readonly Act[] {
     ['shot', 'tool'].includes(kinds[kind]?.role ?? '');
   return [
     ...rules.flatMap((rule) => {
-      const done = rule.does.flatMap((effect) => {
+      const { a, b, does, terms, why } = rule;
+      const done = does.flatMap((effect) => {
         if (effect.do !== 'end' && effect.do !== 'turn') return [];
         const into = effect.do === 'turn' ? effect.into : null;
         return [{ who: rule[otherOf(effect.to)], whom: rule[effect.to], into }];
       });
       const isAllMeans = done.every(({ whom }) => isMeans(whom));
-      const isCrash = rule.a === rule.b;
+      const isCrash = a === b;
       return done.map((act, nth) => ({
         ...act,
-        terms: rule.terms,
-        why: rule.why,
+        terms,
+        why,
         isCost: isCrash
           ? act.into === null && done.length > 1
           : isMeans(act.whom) && (!isAllMeans || nth > 0),

@@ -1,9 +1,15 @@
-import { type KindId, NOTHING, YOU } from '../../../design';
-import { type Act, actsOf, secondsOf } from '../../reading';
+import {
+  type Aim,
+  type Kind,
+  type KindId,
+  NOTHING,
+  YOU,
+} from '../../../design';
+import { type Act, actsOf, secondsOf, turnsOf } from '../../reading';
 import { SAYS } from '../config/sayings';
 import { aimActs, aimTold, orderedBy } from './aim';
-import { buttonTold, isPressed, stickTold, wayTold } from './hand';
-import { actTold, type Teller, type Told } from './teller';
+import { buttonTold, stickTold, wayTold } from './hand';
+import { actTold, isOfButton, type Teller, type Told } from './teller';
 
 /** What becomes of a thing that is only left alone. */
 function ripeningTold({ design, cast, tell }: Teller): Told[] {
@@ -13,9 +19,14 @@ function ripeningTold({ design, cast, tell }: Teller): Told[] {
     const verb = into === NOTHING ? null : cast.turned(from, into);
     if (verb === null) return [];
     const isWanted = 'of' in design.aim && design.aim.of === into;
+    const isRipening = turnsOf(design).some(
+      (turn) => turn.isRipening && turn.from === from && turn.into === into,
+    );
     const said = { do: verb, n: secondsOf(after) };
     const figures = [from, 'time', 'gives', into] as const;
-    return [tell(isWanted ? 9 : 4, figures, SAYS.ripens, { K: from }, said)];
+    const patterns = isRipening ? SAYS.ripens : SAYS.lapses;
+    const named = { K: from, Q: into };
+    return [tell(isWanted ? 9 : 4, figures, patterns, named, said)];
   });
 }
 
@@ -38,10 +49,16 @@ function oustingTold({ design, tell }: Teller, acts: readonly Act[]): Told[] {
   return [tell(9, figures, SAYS.ousts, { K: of })];
 }
 
+/** Whether what is wanted comes of `kind` when it is left alone. */
+const isSeed = (kind: Kind, aim: Aim): boolean =>
+  kind.form === 'tile' && 'of' in aim && kind.fades?.into === aim.of;
+
 /** The things the player has to have a way with for the aim to come about. */
 function moved(teller: Teller, acts: readonly Act[]): readonly KindId[] {
   const { aim, kinds } = teller.design;
-  const wanted: KindId[] = [];
+  const wanted: KindId[] = kinds.flatMap((kind, seed) =>
+    isSeed(kind, aim) ? [seed] : [],
+  );
   switch (aim.want) {
     case 'apart': {
       wanted.push(aim.left, aim.right);
@@ -80,7 +97,7 @@ function moved(teller: Teller, acts: readonly Act[]): readonly KindId[] {
   }
   for (const { who, whom } of acts) {
     if (who === YOU) continue;
-    const isMoved = isPressed(teller, who) || wayTold(teller, 0, who) !== null;
+    const isMoved = isOfButton(teller, who) || wayTold(teller, 0, who) !== null;
     wanted.push(isMoved ? who : whom);
   }
   return [...new Set(wanted)];
@@ -100,13 +117,16 @@ export function chainTold(teller: Teller): Told[] {
     ({ who, isCounted }) =>
       !(isCounted && teller.design.kinds[who]?.role === 'place'),
   );
-  const ways = [...before.map(({ whom }) => whom), ...moved(teller, acts)];
+  const ways = [
+    ...before.map(({ whom }) => whom),
+    ...moved(teller, acts),
+  ].flatMap((kind, nth) => wayTold(teller, nth === 0 ? 8.5 : 7.5, kind) ?? []);
+  // What the floor does to a thing says what the stick does to the floor.
+  const isSaid = teller.design.control === 'tilt' && ways.length > 0;
   return [
-    stickTold(teller),
+    ...(isSaid ? [] : [stickTold(teller)]),
     ...buttonTold(teller),
-    ...ways.flatMap(
-      (kind, nth) => wayTold(teller, nth === 0 ? 8.5 : 7.5, kind) ?? [],
-    ),
+    ...ways,
     ...enclosingTold(teller),
     ...steps.map((act, nth) => actTold(teller, nth < 2 ? 9 : 7.2, act)),
     ...oustingTold(teller, acts),
