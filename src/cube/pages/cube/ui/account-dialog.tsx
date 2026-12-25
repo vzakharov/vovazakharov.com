@@ -227,6 +227,9 @@ export function AccountDialog({
           cancel();
           onClose();
         }}
+        // A step's outcome is for the player to see, so only a button leaves it.
+        closeOnClickOutside={step.at === 'idle'}
+        closeOnEscape={step.at === 'idle'}
         title={identity === null ? copy.titleOut : copy.titleIn}
         closeButtonProps={{ 'aria-label': copy.close }}
         centered

@@ -51,9 +51,9 @@ The cube’s server runs on [Cloudflare Workers](https://www.cloudflare.com/priv
 
 The site remembers your choice of light or dark theme in your browser’s local storage, and the cube keeps your map of it and your settings in a database of its own in your browser, whether you are signed in or not.
 
-Once you sign in, the cube also keeps your player ID in local storage, a session that signs you in again for up to 30 days after your last visit, and the refresh token described above. The map and settings are then filed under your player ID, and whatever you walked in that browser signed out becomes part of them. The page copies them to your Drive about half a minute after they change. If you close it sooner, they are copied the next time you open the cube in that browser, as long as you are still signed in.
+Once you sign in, the cube also keeps your player ID in local storage, a session that signs you in again for up to 30 days after your last visit, and the refresh token described above, with a fingerprint of your key that tells the cube the Drive is still yours to write to. The map and settings are then filed under your player ID, and whatever you walked in that browser signed out becomes part of them. The page copies them to your Drive about half a minute after they change. If you close it sooner, they are copied the next time you open the cube in that browser, as long as you are still signed in.
 
-When you sign out, the cube writes to your Drive once more, and then removes the session, the refresh token, your map and your settings from the browser. If your Drive could not be reached, the map and settings stay in the browser under your player ID, and the cube shows them to nobody but you when you next sign in there. Everything else stays on your device until you clear the site’s data in your browser.
+When you sign out, the cube writes to your Drive once more, and then removes the session, the refresh token, the fingerprint, your map and your settings from the browser. If your Drive could not be reached, the map and settings stay in the browser under your player ID, and the cube shows them to nobody but you when you next sign in there. Everything else stays on your device until you clear the site’s data in your browser.
 
 ## Who else sees it
 

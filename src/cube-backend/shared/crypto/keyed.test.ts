@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { digest, keyed } from './keyed';
+import { keyed } from './keyed';
 
 const SUB = '110169484474386276334';
 const KEY = new Uint8Array(32).fill(7);
@@ -26,15 +26,6 @@ describe('keyed', () => {
     assert.notEqual(
       await keyed('secret', 'id', 'ab', 'c'),
       await keyed('secret', 'id', 'a', 'bc'),
-    );
-  });
-});
-
-describe('digest', () => {
-  it('is SHA-256 in base64url', async () => {
-    assert.equal(
-      await digest(KEY),
-      'S7Bvjk46dxXSAdVz0KpCN2LlXavWGiwCJ4-lbMbSlOA',
     );
   });
 });

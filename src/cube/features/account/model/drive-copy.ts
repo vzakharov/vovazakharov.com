@@ -11,9 +11,10 @@ import {
   newTo,
 } from '@/cube/shared/keeping';
 
-import { keptKey } from './cube-key';
+import { keptKey, markOf } from './cube-key';
 import { folder } from './drive';
 import { grantFor, type Pass, WithdrawnError } from './grant';
+import type { Opener } from './identity';
 
 const FILE = 'kept.json';
 
@@ -37,12 +38,12 @@ const LEAVES_WITHIN_MS = 15_000;
 export type DriveState = 'kept' | 'late' | 'shut';
 
 /** Whose Drive is open to this page, and what opens it. */
-type Link = { player: string; refresh: string };
+type Link = Opener & { player: string };
 
 /** The second copy of what a signed-in player keeps, in their own Drive. */
 export type DriveCopy = {
-  /** Opens `owner`'s Drive by `refresh`, and by `pass` while it lasts, and merges the two copies. */
-  open: (owner: string, refresh: string, pass?: Pass | null) => void;
+  /** Opens `owner`'s Drive by `opener`, and by `pass` while it lasts, and merges the two copies. */
+  open: (owner: string, opener: Opener, pass?: Pass | null) => void;
   /** Writes what has changed now rather than in a while: the page may be going. */
   hurry: () => void;
   /** Writes once more, and once that is done drops the player's things from this browser. */
@@ -82,8 +83,11 @@ export function driveCopy(
   const merged = async (to: Link): Promise<Kept | null> => {
     changed = false;
     const token = await tokenFor(to);
-    // Emptied by "Delete my data" on another device, it is to stay empty.
-    if ((await keptKey(token)) === null) throw new WithdrawnError();
+    // Another device may have deleted the player's data, and the account begun
+    // anew since: the folder is then no more this player's to read or write.
+    const key = await keptKey(token);
+    if (key === null || (await markOf(key)) !== to.mark)
+      throw new WithdrawnError();
     const packed = HELD.parse(await folder.read(token, FILE));
     const theirs = KEPT_COPY.parse(
       packed === null ? {} : await unpack(packed.kept),
@@ -144,8 +148,8 @@ export function driveCopy(
   });
 
   return {
-    open: (owner, refresh, pass = null) => {
-      link = { player: owner, refresh };
+    open: (owner, opener, pass = null) => {
+      link = { player: owner, ...opener };
       if (pass !== null) passes.set(link, pass);
       write();
     },

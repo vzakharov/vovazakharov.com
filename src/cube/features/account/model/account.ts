@@ -4,18 +4,18 @@ import { random32, type Refusal } from '@/cube/shared/backend-protocol';
 import { keeping } from '@/cube/shared/keeping';
 
 import { forgotten, opened } from './backend';
-import { keepKey, keptKey } from './cube-key';
+import { keepKey, keptKey, markOf } from './cube-key';
 import { folder } from './drive';
 import { driveCopy, type DriveState } from './drive-copy';
 import { askGoogle } from './google';
 import { type Grant, grantFor } from './grant';
-import type { Identity } from './identity';
+import type { Identity, Opener } from './identity';
 import {
   dropWallets,
   remember,
   rememberedIdentity,
-  rememberedRefresh,
-  rememberRefresh,
+  rememberedOpener,
+  rememberOpener,
   storage,
 } from './stored';
 
@@ -104,7 +104,7 @@ const stepTo = (step: SignInStep): void => {
 
 /** The player's things in their Drive, beside this browser's. */
 const copy = driveCopy(keeping, (drive) => {
-  if (drive === 'shut' && store !== null) rememberRefresh(store, null);
+  if (drive === 'shut' && store !== null) rememberOpener(store, null);
   hold({ ...held, drive });
 });
 
@@ -116,10 +116,10 @@ const enter = (identity: Identity): void => {
 const keepFor = async (owner: string | null): Promise<void> =>
   keeping.belongTo(owner).catch(reportError);
 
-/** Opens the Drive of player `id` by `refresh`; `keepFor` has by then made the page theirs. */
-function openDrive(id: string, refresh: string, pass?: Grant['pass']): void {
+/** Opens the Drive of player `id` by `opener`; `keepFor` has by then made the page theirs. */
+function openDrive(id: string, opener: Opener, pass?: Grant['pass']): void {
   hold({ ...held, drive: 'kept' });
-  copy.open(id, refresh, pass);
+  copy.open(id, opener, pass);
 }
 
 /**
@@ -143,8 +143,8 @@ export function boot(): void {
     return;
   }
   enter(kept);
-  const refresh = store === null ? null : rememberedRefresh(store);
-  if (refresh !== null) openDrive(kept.id, refresh);
+  const opener = store === null ? null : rememberedOpener(store);
+  if (opener !== null) openDrive(kept.id, opener);
 }
 
 /**
@@ -156,7 +156,7 @@ function leave(step: SignInStep): void {
   turnedAway = null;
   if (store !== null) {
     remember(store, null);
-    rememberRefresh(store, null);
+    rememberOpener(store, null);
   }
   copy.shut().catch(reportError);
   hold({ ...NOBODY, ...pick(held, 'storable'), step });
@@ -176,8 +176,8 @@ export async function logOut(): Promise<void> {
 }
 
 /**
- * Drops whatever step is under way, and what Google proved for it; a window
- * of Google's still open answers no one.
+ * Drops whatever step is under way, and what Google proved for it, closing
+ * Google's window where the browser lets the page.
  */
 export const cancel = (): void => {
   abandon?.();
@@ -231,9 +231,10 @@ async function admit({ pass, refresh }: Grant, key: string): Promise<void> {
   const id = answer.publicId;
   await keepFor(id);
   enter({ id, ...pick(answer, 'session') });
-  if (store !== null) rememberRefresh(store, refresh);
-  if (refresh !== null) {
-    openDrive(id, refresh, pass);
+  const opener = refresh === null ? null : { refresh, mark: await markOf(key) };
+  if (store !== null) rememberOpener(store, opener);
+  if (opener !== null) {
+    openDrive(id, opener, pass);
     return;
   }
   hold({ ...held, drive: 'shut' });
@@ -269,7 +270,7 @@ async function erase(
 function viaGoogle(intent: Intent): void {
   const player = held.identity;
   shown(intent, async () => {
-    const asking = askGoogle();
+    const asking = askGoogle(store);
     abandon = asking.abandon;
     stepTo({ at: 'google' });
     const proof = await asking.answered;

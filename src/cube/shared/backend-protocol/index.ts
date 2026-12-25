@@ -1,4 +1,4 @@
-export { base64url, base64urlBytes, random32 } from './base64url';
+export { base64url, base64urlBytes, digest, random32 } from './base64url';
 export {
   doerOf,
   ENTRIES,

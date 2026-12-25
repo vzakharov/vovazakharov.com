@@ -4,6 +4,7 @@ import { errorFields, type Logger } from '@/backend/shared/log';
 
 import {
   base64urlBytes,
+  digest,
   FORGET_REQUEST,
   GOOGLE_PATH,
   GOOGLE_REQUEST,
@@ -14,7 +15,7 @@ import {
   SIGNED_IN_PATH,
 } from '@/cube/shared/backend-protocol';
 
-import { digest, keyed } from '@/cube-backend/shared/crypto';
+import { keyed } from '@/cube-backend/shared/crypto';
 import {
   granted,
   UnverifiedError,
